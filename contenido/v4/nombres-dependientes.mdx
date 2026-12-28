@@ -13,19 +13,19 @@ Las líneas 5 y 9 dicen lo mismo, una dentro de una plantilla y otra fuera:
   </Respuesta>
 </Predice>
 
-El error dice que `p` no está declarado, y declararlo era lo que quería hacer la línea. En <C id="simbolos-y-contexto">El contexto manda</C> pasaba lo mismo. El compilador ha leído un producto, y a un producto le falta un `p`. Con `std::vector<int>` puede ir a mirar qué es `value_type`. Con `Lista` no hay todavía ningún sitio donde mirar.
+El error dice que `p` no está declarado, y declararlo era lo que quería hacer la línea. Como en <C id="simbolos-y-contexto">El contexto manda</C>, el compilador ha leído un producto, y a un producto le falta un `p`. Con `std::vector<int>` puede ir a mirar qué es `value_type`, pero con `Lista` no hay todavía ningún sitio donde mirar.
 
 ## Lo que no se sabe al leer
 
 <Desarrolla tema="que-es-dependiente" />
 
-El compilador lee una plantilla entera antes de saber con qué se va a rellenar (<C id="instanciacion">Qué ocurre al usar una plantilla</C>). La mayor parte se entiende igual. Lo que cambia según el argumento, no, y a un nombre así se le llama <Define id="nombre-dependiente">nombre dependiente</Define>. `Lista::value_type` es uno. Para una lista puede ser un tipo, para otra un número, y para otra una función o una plantilla más.
+El compilador lee una plantilla entera antes de saber con qué se va a rellenar (<C id="instanciacion">Qué ocurre al usar una plantilla</C>). La mayor parte se entiende igual, pero hay nombres que son una cosa u otra según el argumento, y a esos se les llama <Define id="nombre-dependiente">nombres dependientes</Define>. `Lista::value_type` es uno, porque para una lista puede ser un tipo, para otra un número, y para otra una función o una plantilla más.
 
 Hay que decidir ya qué se está leyendo, porque de eso depende dónde acaba cada cosa y qué significa cada símbolo. La norma manda leerlo como un valor, salvo en los sitios donde solo cabe un tipo <F id="08-spec-2026-eel-temp-res" en="párrs. 4 y 5" />. Lo que se decide al leer vale para todas las veces que se use:
 
 <Codigo ejemplo="nombres-dependientes/asterisco" archivo="producto.cpp" resalta="3,6,9,14" />
 
-En `Caja`, `algo` es un 6, y la línea 14 multiplica y da 42. En `Lista`, `algo` es un tipo. Al rellenar la plantilla con ella no se vuelve a leer la línea de otra manera, y GCC lo explica muy bien:
+En `Caja`, `algo` es un 6, y la línea 14 multiplica y da 42. En `Lista` es un tipo, pero al rellenar la plantilla con ella la línea no se vuelve a leer de otra manera, y GCC lo explica muy bien:
 
 <Salida ejemplo="nombres-dependientes/asterisco" paso="lista" />
 
@@ -61,7 +61,7 @@ La palabra anuncia que lo que viene detrás es un tipo, y con eso la línea 10 s
 
 <Salida ejemplo="nombres-dependientes/typename" paso="sin-clang" />
 
-`typename` es una promesa de quien escribe la plantilla, y se comprueba al rellenarla. Por ponerlo delante de un número no se convierte en un tipo. Esta función promete que `algo` lo será:
+`typename` es una promesa de quien escribe la plantilla, y se comprueba al rellenarla, porque un número no se convierte en un tipo por ponérselo delante. Esta función promete que `algo` lo será:
 
 <Codigo ejemplo="nombres-dependientes/asterisco" archivo="miente.cpp" resalta="12,17,19" />
 
@@ -83,7 +83,7 @@ Un nombre puede llevar la `T` por dentro y conocerse ya. En esta pila, `Datos` e
 
 <Desarrolla tema="menos-typename-en-cpp20" />
 
-Detrás de `using Valor =` no puede ir un número. Tampoco dentro de los ángulos de un `static_cast`, ni delante del nombre de un miembro que se está declarando. En esos sitios no hay nada que aclarar, y aun así hasta C++17 había que escribir la palabra. Nina Ranns y Daveed Vandevoorde propusieron quitarla. Decían que era gastar sitio en el código para hacerlo más difícil de leer <F id="08-paper-2018-ranns-p0634r3-down-with-typename" en="«Summary»" />. Desde C++20, esto compila:
+Detrás de `using Valor =` no puede ir un número, ni tampoco dentro de los ángulos de un `static_cast` o delante del nombre de un miembro que se está declarando. En esos sitios no hay nada que aclarar, y aun así hasta C++17 había que escribir la palabra. Nina Ranns y Daveed Vandevoorde propusieron quitarla, y decían que era gastar sitio en el código para hacerlo más difícil de leer <F id="08-paper-2018-ranns-p0634r3-down-with-typename" en="«Summary»" />. Desde C++20, esto compila:
 
 <Codigo ejemplo="nombres-dependientes/sin-typename" archivo="sitios.cpp" resalta="5-7,11-12" />
 
@@ -99,7 +99,7 @@ Hay un caso que sorprende. El parámetro de un método no lo necesita, como se v
 
 <Salida ejemplo="nombres-dependientes/sin-typename" paso="parametro-clang" />
 
-La culpa es de los paréntesis. Fuera de una clase, `int contar(…)` puede ser una función con sus parámetros, y también una variable a la que se le da valor entre paréntesis, como en `int nota(7)`. Dentro de una clase no se puede dar valor a un miembro así, y la duda no existe. La norma pone el ejemplo de una plantilla que quería ser una función y se queda en una variable de tipo `void` <F id="08-spec-2026-eel-temp-res" en="ejemplo 5" />.
+La culpa es de los paréntesis. Fuera de una clase, `int contar(…)` puede ser una función con sus parámetros, y también una variable a la que se le da valor entre paréntesis, como en `int nota(7)`. Dentro de una clase no se puede dar valor a un miembro así, de modo que la duda no existe. La norma pone el ejemplo de una plantilla que quería ser una función y se queda en una variable de tipo `void` <F id="08-spec-2026-eel-temp-res" en="ejemplo 5" />.
 
 <Comparativa titulo="Dónde hace falta `typename` desde C++20">
 
@@ -115,7 +115,7 @@ La culpa es de los paréntesis. Fuera de una clase, `int contar(…)` puede ser 
 
 </Comparativa>
 
-No hace falta aprenderse la tabla. Si se pone donde sobra, no pasa nada, y si falta donde hace falta, el compilador lo dice. Cuando un mismo tipo sale varias veces, lo cómodo es ponerle un nombre en la primera línea de la función, `using Valor = Lista::value_type;`, y escribir `Valor` en las demás. Así no hay que poner ningún `typename`, ni en esa línea ni en las siguientes.
+No hace falta aprenderse la tabla, porque si se pone donde sobra no pasa nada, y si falta donde hace falta, el compilador lo dice. Cuando un mismo tipo sale varias veces, lo cómodo es ponerle un nombre en la primera línea de la función, `using Valor = Lista::value_type;`, y escribir `Valor` en las demás. Así no hay que poner ningún `typename`, ni en esa línea ni en las siguientes.
 
 ## Un menor que o una lista
 
@@ -129,7 +129,7 @@ En `main` se llama con `ana.campo<1>()`. Dentro de `escribir`, la misma llamada 
 
 <Salida ejemplo="nombres-dependientes/menor-que" paso="sin-clang" />
 
-En `main` el compilador sabe que `ana` es una `Ficha` y que `campo` es una plantilla, así que el `<` abre la lista de sus argumentos. En `escribir` no sabe qué es `ficha`, y lee `ficha.campo < 0`, una comparación. Lo que sigue, `> ()`, sería otra, con unos paréntesis vacíos en el lado derecho. GCC 15 cuenta las dos cosas. Primero avisa de que falta la palabra, y después da los errores que salen de haberlo leído como una comparación:
+En `main` el compilador sabe que `ana` es una `Ficha` y que `campo` es una plantilla, así que el `<` abre la lista de sus argumentos. En `escribir` no sabe qué es `ficha`, y lee `ficha.campo < 0`, una comparación. Lo que sigue, `> ()`, sería otra, con unos paréntesis vacíos en el lado derecho. GCC 15 primero avisa de que falta la palabra, y después da los errores que salen de haberlo leído como una comparación:
 
 <Salida ejemplo="nombres-dependientes/menor-que" paso="sin" />
 
@@ -137,7 +137,7 @@ Ha habido error porque unos paréntesis vacíos no son ninguna cuenta. Con algo 
 
 <Codigo ejemplo="nombres-dependientes/comparar" archivo="termometro.cpp" resalta="4,8" />
 
-El `campo` de un termómetro es un número. `cosa.campo<0>(1)` pregunta si 20 es menor que 0, que es `false`, y después si ese `false` es mayor que 1. GCC avisa de que quizá falte la palabra, sigue adelante y el programa contesta eso:
+El `campo` de un termómetro es un número, así que `cosa.campo<0>(1)` pregunta si 20 es menor que 0, que es `false`, y después si ese `false` es mayor que 1. GCC avisa de que quizá falte la palabra, sigue adelante y el programa contesta eso:
 
 <Salida ejemplo="nombres-dependientes/comparar" paso="gcc" />
 
@@ -145,7 +145,7 @@ Clang 21 no lo deja pasar, y su error no habla de ninguna palabra que falte. Dic
 
 <Salida ejemplo="nombres-dependientes/comparar" paso="clang" />
 
-Ninguno de los dos puede saber qué tenía en la cabeza quien la escribió. La norma tampoco lo deja a su criterio, y en ese sitio un `<` sin la palabra es siempre un menor que <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.3, ejemplo 1" />.
+Ninguno de los dos puede saber qué tenía en la cabeza quien la escribió, y la norma tampoco lo deja a su criterio. En ese sitio, un `<` sin la palabra es siempre un menor que <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.3, ejemplo 1" />.
 
 Con `template` delante del nombre se dice que es una plantilla <F id="08-spec-2026-eel-temp-names" en="párr. 3" />. Va detrás de un punto, de una flecha o de `::`, y las tres están en este programa:
 
@@ -174,9 +174,9 @@ La línea 16 lleva las dos palabras, porque `De` es una plantilla y `De<int>` es
   </Respuesta>
 </Predice>
 
-Si `Hija` fuera una clase corriente, habría llamado al de la base. Un método ve lo que su clase hereda. Aquí `avisar()` no lleva argumentos ni depende de nada, así que se busca al leer la plantilla, y en ese momento la base no se conoce. El compilador se la salta y sigue hacia fuera <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.2, nota 1" />.
+Si `Hija` fuera una clase corriente, habría llamado al de la base, porque un método ve lo que su clase hereda. Aquí `avisar()` no lleva argumentos ni depende de nada, así que se busca al leer la plantilla, cuando la base todavía no se conoce, y el compilador se la salta y sigue hacia fuera <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.2, nota 1" />.
 
-Podría parecer que basta con mirar en la plantilla `Base`, que está escrita ahí mismo. No basta, porque para algún tipo puede haber una `Base` distinta:
+Tampoco le basta con mirar en la plantilla `Base`, que está escrita ahí mismo, porque para algún tipo puede haber una `Base` distinta:
 
 <Codigo ejemplo="nombres-dependientes/base" archivo="especial.cpp" resalta="8-9,14,19,21" />
 
@@ -196,7 +196,7 @@ La otra es decir de qué clase es, con `Base<T>::avisar()`, y tiene un efecto qu
 
 <Salida ejemplo="nombres-dependientes/base-virtual" paso="nieta" />
 
-Con `this->` se llama al método que tenga el objeto, que es una `Nieta`. Con el nombre de la clase delante se llama al de esa clase, tenga el objeto lo que tenga <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.7.3, párr. 16" />. Quien solo quería que el compilador encontrara el nombre ha apagado de paso el `virtual`, y por eso lo normal es escribir `this->`.
+Con `this->` se llama al método que tenga el objeto, que es una `Nieta`, y con el nombre de la clase delante, al de esa clase, tenga el objeto lo que tenga <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.7.3, párr. 16" />. Quien solo quería que el compilador encontrara el nombre ha apagado de paso el `virtual`, y por eso lo normal es escribir `this->`.
 
 Cuando fuera no hay nada que se llame igual, el error es de los que se arreglan en un momento. Lo malo es que sí lo haya, como en `sin_nada`, porque entonces compila y llama a otro.
 
@@ -225,7 +225,7 @@ Se detiene en el primero en el que aparezca el nombre, y los demás quedan tapad
   </Respuesta>
 </Predice>
 
-Buscar va antes que elegir. El de fuera encaja mejor y no ha llegado a presentarse. Dentro de `Alarma` es peor todavía, porque su método tapa a los otros dos y no acepta un número:
+Buscar va antes que elegir, y el de fuera, que encajaba mejor, no ha llegado a presentarse. Dentro de `Alarma` es peor todavía, porque su método tapa a los otros dos y no acepta un número:
 
 <Salida ejemplo="nombres-dependientes/ambitos" paso="clase-clang" />
 
@@ -235,7 +235,7 @@ Lo que tapa ni siquiera tiene que ser una función. Esta línea guarda en una va
 
 <Salida ejemplo="nombres-dependientes/mismo-nombre" paso="igual" />
 
-Una variable existe desde que se ha escrito su nombre, antes de llegar al `=` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.2, párr. 1" />. Cuando el compilador lee `contar(lista)`, el `contar` que tiene más cerca es la variable que está creando, y un `long` no se puede llamar. Se arregla cambiándole el nombre a la variable, o con `::contar(lista)`.
+Una variable existe desde que se ha escrito su nombre, antes de llegar al `=` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.2, párr. 1" />. Por eso, cuando el compilador lee `contar(lista)`, el `contar` que tiene más cerca es la variable que está creando, y un `long` no se puede llamar. Se arregla cambiándole el nombre a la variable, o con `::contar(lista)`.
 
 Un `using namespace` cambia lo que se ve, y no donde uno esperaría. `app` trae aquí todo lo de `lib`:
 
@@ -243,7 +243,7 @@ Un `using namespace` cambia lo que se ve, y no donde uno esperaría. `app` trae 
 
 <Salida ejemplo="nombres-dependientes/ambitos" paso="directiva" />
 
-Los nombres de `lib` no entran en `app`. Se ven como si estuvieran en el espacio que contiene a los dos, que es el global <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.3, párr. 2.2" />. Allí se encuentran a la vez el `avisar` de `lib` y el de fuera, y entonces sí se elige, y gana el que pide un `int`. Si `app` tuviera un `avisar` suyo, taparía a los dos, aunque no sirviera. Es lo que hacen las líneas 11 a 13 si se activan:
+Los nombres de `lib` no entran en `app`. Quedan a la vista como si estuvieran en el espacio que contiene a los dos, que es el global <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.3, párr. 2.2" />. Allí se encuentran a la vez el `avisar` de `lib` y el de fuera, y entonces sí se elige, y gana el que pide un `int`. Si `app` tuviera un `avisar` suyo, taparía a los dos aunque no sirviera, y es lo que hacen las líneas 11 a 13 si se activan:
 
 <Salida ejemplo="nombres-dependientes/ambitos" paso="tapar-clang" />
 
@@ -292,7 +292,7 @@ Se ha llamado a la de `geo`:
 
 La de `app` estaba más cerca, y solo le ha servido para tapar a la del espacio global. A la hora de elegir da igual por qué camino ha llegado cada una, y un punto no se convierte en `double`.
 
-De ahí sale una manera de leer los errores de este capítulo. Si `Alarma` tuviera un método `avisar(int)`, la línea 17 no compilaría, y GCC diría que no puede convertir un `geo::Punto` en `int`. De la función de `geo`, que es la que se quería, no diría una palabra. Cuando el mensaje no nombra la función que esperabas, no hay que mirar si encaja, porque no se ha llegado a verla. Lo que ha fallado es la búsqueda.
+De ahí sale una manera de leer los errores de este capítulo. Si `Alarma` tuviera un método `avisar(int)`, la línea 17 no compilaría, y GCC diría que no puede convertir un `geo::Punto` en `int`, sin decir una palabra de la función de `geo`, que es la que se quería. Cuando el mensaje no nombra la función que esperabas, no hay que mirar si encaja, porque no se ha llegado a verla. Lo que ha fallado es la búsqueda.
 
 Con ese método en medio, la segunda búsqueda no se hace. Tampoco si la primera ha encontrado una función declarada dentro del bloque o algo que no sea una función. Y se puede impedir a propósito poniendo el nombre entre paréntesis, que es lo que hace la línea 19 del programa del punto:
 
@@ -310,7 +310,7 @@ Una función amiga de `Punto` es de `geo`, y con `geo::` delante no se la encuen
 
 <Salida ejemplo="nombres-dependientes/amiga" paso="apellido" />
 
-`friend` dice que la función existe y que puede tocar lo privado de la clase. No pone su nombre a la vista en `geo` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1, nota 1" />. Solo da con ella la búsqueda que mira dentro de la clase del argumento, y para eso tiene que haber un argumento de esa clase. En la línea 22 hay unas llaves con dos números, y tampoco compila:
+`friend` dice que la función existe y que puede tocar lo privado de la clase, pero no pone su nombre a la vista en `geo` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1, nota 1" />. Solo da con ella la búsqueda que mira dentro de la clase del argumento, y para eso tiene que haber un argumento de esa clase. En la línea 22 hay unas llaves con dos números, y tampoco compila:
 
 <Salida ejemplo="nombres-dependientes/amiga" paso="llaves" />
 
@@ -347,7 +347,7 @@ Aquí al menos el programa no compila. Este sí:
   </Respuesta>
 </Predice>
 
-`1L` es un `long`. La función nueva pide un `long`, la de `app` pide un `double`, y gana la que no tiene que convertir nada. Las guías de C++ aconsejan no llamar dentro de una plantilla a una función sin calificar, salvo que se quiera que otros la puedan cambiar <F id="07-guide-2026-isocpp-core-guidelines" en="T.69" />. El consejo vale también fuera de las plantillas cuando se llama a una función propia con tipos ajenos. Con `app::registrar(…)`, `lib` puede crecer lo que quiera.
+`1L` es un `long`, que es justo lo que pide la función nueva. La de `app` pide un `double`, así que gana la que no tiene que convertir nada. Las guías de C++ aconsejan no llamar dentro de una plantilla a una función sin calificar, salvo que se quiera que otros la puedan cambiar <F id="07-guide-2026-isocpp-core-guidelines" en="T.69" />. El consejo vale también fuera de las plantillas cuando se llama a una función propia con tipos ajenos. Con `app::registrar(…)`, `lib` puede crecer lo que quiera.
 
 ### Cuando se quiere que contesten
 
@@ -357,7 +357,7 @@ Otras veces lo que se busca es precisamente eso. `geo::Mapa` tiene un `swap` que
 
 <Salida ejemplo="nombres-dependientes/swap" paso="swap" />
 
-`std::swap(a, b)` hace lo que dice, y llama al de `std`, que construye un mapa y asigna otros dos. No mira en `geo`. Escribir solo `swap(a, b)` tampoco sirve para todo, porque con dos `int` no hay espacio de nombres donde mirar:
+`std::swap(a, b)` hace lo que dice, y llama al de `std`, que construye un mapa y asigna otros dos, y no mira en `geo`. Escribir solo `swap(a, b)` tampoco sirve para todo, porque con dos `int` no hay espacio de nombres donde mirar:
 
 <Salida ejemplo="nombres-dependientes/swap" paso="solo-adl-clang" />
 
@@ -391,9 +391,9 @@ Aquí hay uno de cada. La clase `Rollo` no tiene ningún método, y su `begin` e
 
 <Salida ejemplo="nombres-dependientes/comienzo" paso="comienzo" />
 
-Además comprueba una cosa que `std::begin` no mira. El vector de la línea 18 se destruye al acabar esa línea, y `primera` señalaría a una memoria que ya no es de nadie. `std::ranges::begin` no lo acepta. `std::begin`, en la 21, sí. <Epi c="observacion">Con `-Wall -Wextra`, GCC 15 compila la línea 21 sin decir nada, y Clang 21 avisa.</Epi>
+Además comprueba una cosa que `std::begin` no mira. El vector de la línea 18 se destruye al acabar esa línea, y `primera` señalaría a una memoria que ya no es de nadie, así que `std::ranges::begin` no lo acepta. `std::begin`, en la 21, sí. <Epi c="observacion">Con `-Wall -Wextra`, GCC 15 compila la línea 21 sin decir nada, y Clang 21 avisa.</Epi>
 
-Que sea un objeto tiene otra consecuencia. La búsqueda por los argumentos solo se hace si la primera ha encontrado funciones, o nada. Si ha encontrado un objeto, se llama a ese objeto, y nadie más puede contestar en su lugar. Lo que hay dentro sí busca, y se ve mejor haciendo uno:
+Que sea un objeto tiene otra consecuencia. Como la búsqueda por los argumentos solo se hace si la primera ha encontrado funciones, o nada, cuando lo que encuentra es un objeto se llama a ese objeto, y nadie más puede contestar en su lugar. Lo que hay dentro sí busca, y se ve mejor haciendo uno:
 
 <Codigo ejemplo="nombres-dependientes/objetos" archivo="pintar.cpp" resalta="5,7-14,16,23,27-31" />
 
@@ -421,7 +421,7 @@ Aquí hay tres funciones `medir`, y la plantilla está en medio:
   </Respuesta>
 </Predice>
 
-`probar(2.5)` y `medir(2.5)` no llaman a lo mismo. `medir(x)` depende de `T`, y se busca dos veces. La búsqueda de siempre se hace con lo que había al escribir la plantilla, y allí solo estaba la de `int`. La que va por los argumentos se repite al rellenarla, y ve también lo que se ha declarado después <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 4" />. Un `double` no tiene espacio de nombres, así que esa segunda búsqueda no le añade nada. `geo::Punto` sí, y su `medir` aparece aunque esté escrito más abajo.
+`probar(2.5)` y `medir(2.5)` no llaman a lo mismo. `medir(x)` depende de `T`, y se busca dos veces. La búsqueda de siempre se hace con lo que había al escribir la plantilla, y allí solo estaba la de `int`, mientras que la que va por los argumentos se repite al rellenarla, y ve también lo que se ha declarado después <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 4" />. Un `double` no tiene espacio de nombres, así que esa segunda búsqueda no le añade nada. `geo::Punto` sí, y su `medir` aparece aunque esté escrito más abajo.
 
 Si la línea 12 se pusiera antes de la 9, `probar(2.5)` llamaría a la de `double`. Es un programa que cambia de resultado al mover una línea. <Epi c="observacion">Con `-Wall -Wextra`, ni GCC ni Clang avisan de nada.</Epi>
 
@@ -433,7 +433,7 @@ En ese programa, `geo::medir` está detrás de la plantilla y delante de `main`.
 
 <Salida ejemplo="nombres-dependientes/despues" paso="despues" />
 
-GCC y Clang dejan el cuerpo de `probar` para el final del archivo, y para entonces `medir` ya está. Pero una función se puede rellenar en dos sitios, como se contó en <C id="instanciacion">Qué ocurre al usar una plantilla</C>. Uno es ese, y el otro, justo detrás de la declaración que la usa, que aquí es `main`. Allí no hay todavía ningún `medir`. Si no da lo mismo hacerlo en un sitio que en otro, el programa está mal y nadie tiene la obligación de decirlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.4.1, párr. 7" />.
+GCC y Clang dejan el cuerpo de `probar` para el final del archivo, y para entonces `medir` ya está. Pero una función se puede rellenar en dos sitios, como se contó en <C id="instanciacion">Qué ocurre al usar una plantilla</C>. Uno es ese, y el otro, justo detrás de la declaración que la usa, que aquí es `main`, donde no hay todavía ningún `medir`. Si no da lo mismo hacerlo en un sitio que en otro, el programa está mal y nadie tiene la obligación de decirlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.4.1, párr. 7" />.
 
 Que lo acepten los dos compiladores no lo arregla, y otro puede hacer lo contrario. Con `medir` escrita antes de `main`, los dos sitios ven lo mismo.
 
@@ -449,7 +449,7 @@ La línea 21 funciona. La 22 hace lo mismo, a través de un iterador que escribe
 
 El error sale en un archivo de la biblioteca, que es donde está escrito el `<<`. La búsqueda de siempre parte de ahí, encuentra los operadores de `std` y se para, sin llegar al global. La de los argumentos mira en `std`, que es donde se declaró `std::pair`. El nombre `Pareja` no cuenta, así que ninguna de las dos llega a mirar en el espacio global.
 
-Meter el operador en `std` haría que apareciera, y la norma lo prohíbe <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.2.1, párr. 1" />. La salida es tener un tipo propio. Si `Pareja` es una `struct`, la búsqueda va a donde está declarada, y encuentra el operador que tiene al lado:
+Meter el operador en `std` haría que apareciera, pero la norma lo prohíbe <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.2.1, párr. 1" />, así que la salida es tener un tipo propio. Si `Pareja` es una `struct`, la búsqueda va a donde está declarada, y encuentra el operador que tiene al lado:
 
 <Salida ejemplo="nombres-dependientes/operador" paso="propio" />
 
@@ -494,7 +494,7 @@ La marca es `::`, y va antes de los ángulos. Si falta, el compilador lo ve como
 
 <Salida ejemplo="nombres-dependientes/rust" paso="sin" />
 
-`L::Item` no necesita ninguna palabra delante. La función ha dicho en la línea 1 que `L` cumple `IntoIterator`, y ese rasgo declara que `Item` es un tipo. El compilador no tiene que esperar a saber qué es `L`, porque ya se le ha contado lo que hace falta (<C id="rasgos-en-rust">Rasgos y genéricos en Rust</C>). Los conceptos de C++20 también dicen qué se le pide a un tipo (<C id="conceptos">Conceptos</C>), pero entre los sitios que se libran del `typename` no hay ninguno que dependa de ellos <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.1, párr. 4" />.
+`L::Item` no necesita ninguna palabra delante, porque la función ha dicho en la línea 1 que `L` cumple `IntoIterator`, y ese rasgo declara que `Item` es un tipo. Con eso el compilador ya sabe lo que hace falta y no tiene que esperar a saber qué es `L` (<C id="rasgos-en-rust">Rasgos y genéricos en Rust</C>). Los conceptos de C++20 también dicen qué se le pide a un tipo (<C id="conceptos">Conceptos</C>), pero entre los sitios que se libran del `typename` no hay ninguno que dependa de ellos <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.1, párr. 4" />.
 
 ## Ejercicios
 

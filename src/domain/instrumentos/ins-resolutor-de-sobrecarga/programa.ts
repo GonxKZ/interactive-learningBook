@@ -109,9 +109,7 @@ function leer(cabecera: string, llamada: string): Programa {
       suya: seLlamaIgual ? deducir(molde, { argumentos: dados, escritos: [] }, taller) : null,
     };
   });
-  const valen = estudiadas.flatMap(({ suya }, cual) =>
-    suya === null || suya.fallo !== null ? [] : [{ cual, suya }],
-  );
+  const valen = estudiadas.flatMap(({ suya }, cual) => (suya?.fallo !== null ? [] : [{ cual, suya }]));
   return {
     nombre,
     argumentos: dados.map(({ texto, operando }) => ({
@@ -123,7 +121,7 @@ function leer(cabecera: string, llamada: string): Programa {
       firma,
       seLlamaIgual,
       huecos: suya === null || molde.huecos.length === 0 ? null : losHuecos(suya),
-      llegadas: suya === null || suya.fallo !== null ? [] : suya.llegadas.map(llegada),
+      llegadas: suya?.fallo !== null ? [] : suya.llegadas.map(llegada),
       fallo: suya === null || suya.fallo === null ? null : elFallo(suya.fallo, molde, dados.length),
       borrada: molde.impedimento !== null,
     })),

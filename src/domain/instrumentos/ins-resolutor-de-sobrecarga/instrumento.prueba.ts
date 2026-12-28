@@ -21,7 +21,7 @@ function contar(estado: Estado): readonly string[] {
 }
 const elegida = (funciones: string, llamada: string): string | null => {
   const final = comoAcaba(terminar(motor, abrir(funciones, llamada)));
-  return final?.clase === 'una' ? (final.firma ?? null) : (final?.clase ?? null);
+  return final?.clase === 'una' ? final.firma : (final?.clase ?? null);
 };
 
 const MOSTRAR = `void mostrar(int);

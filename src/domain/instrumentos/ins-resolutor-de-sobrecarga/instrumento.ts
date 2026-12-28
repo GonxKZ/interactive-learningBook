@@ -140,7 +140,8 @@ export function comparaciones(estado: Pick<Estado, 'programa' | 'quitadas'>): re
   const [ultima, ...mas] = enPie;
   if (ultima === undefined || mas.length > 0) return hechas;
   for (const caida of valen(estado)) {
-    const duelo = caida === ultima ? undefined : entreEllas(estado.programa, caida, ultima);
+    const duelo: Duelo | undefined =
+      caida === ultima ? undefined : entreEllas(estado.programa, caida, ultima);
     if (duelo !== undefined && duelo.gana !== ultima) {
       enPie = [...enPie, caida];
       hechas.push({ duelo, enPie, repesca: caida });
@@ -596,9 +597,7 @@ const pierdeEnAlgo = (estado: Estado): boolean => {
   if (final?.clase !== 'una') return false;
   return valen(estado).some((otra) => {
     const duelo = entreEllas(estado.programa, final.cual, otra);
-    return (
-      duelo !== undefined && duelo.enCada.some((cuenta) => (duelo.una === final.cual ? cuenta : -cuenta) > 0)
-    );
+    return duelo?.enCada.some((cuenta) => (duelo.una === final.cual ? cuenta : -cuenta) > 0) === true;
   });
 };
 

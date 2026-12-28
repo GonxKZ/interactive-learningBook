@@ -38,7 +38,7 @@ function comoEsta(estado: Props['estado'], lugar: Lugar): ComoEsta {
   return barrera !== undefined || lasQueHay(estado).length > 0 ? 'no-se-llega' : 'sin-mirar';
 }
 
-function loQueHay(lugar: Lugar, hay: Que, como: ComoEsta): string {
+function loQueHay(hay: Que, como: ComoEsta): string {
   if (hay === 'variable') return 'variable';
   if (hay === 'funcion') return 'avisar()';
   return como === 'no-esta' ? 'no está' : 'nada';
@@ -72,7 +72,7 @@ function Sitio({
       }
     >
       <code>{codigo}</code>
-      <b data-hay={hay}>{loQueHay(lugar, hay, como)}</b>
+      <b data-hay={hay}>{loQueHay(hay, como)}</b>
     </div>
   );
 }

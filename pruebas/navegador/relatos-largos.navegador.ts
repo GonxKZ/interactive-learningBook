@@ -5,6 +5,7 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import fc from 'fast-check';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
@@ -19,7 +20,11 @@ let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);
   const { bien, avisos } = await construir('relatos-largos', {
-    'v1/dram.mdx': `${PARRAFO}\n\n<Lamina id="lam-celda-dram" />\n`,
+    'v1/dram.mdx': [
+      PARRAFO,
+      '<Lamina id="lam-celda-dram" />',
+      ...Array.from({ length: 30 }, () => `${PARRAFO}Se puede [volver a la lámina](#lam-celda-dram).`),
+    ].join('\n\n'),
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(
@@ -28,10 +33,12 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => servidor.cerrar());
 
-const relato = (page: Page): Locator => page.locator('.levantable .relato[data-presente]');
-const sigue = (page: Page): Locator => page.locator('.levantable .vuelta');
-const atras = (page: Page): Locator => page.locator('.levantable .vuelta-atras');
-const cuenta = (page: Page): Locator => page.locator('.levantable .linea-de-vuelta span');
+/** La de la página. Mientras pasa una hoja del libro puede haber otra, copiada en ella. */
+const LAMINA = 'main .levantable';
+const relato = (page: Page): Locator => page.locator(`${LAMINA} .relato[data-presente]`);
+const sigue = (page: Page): Locator => page.locator(`${LAMINA} .vuelta`);
+const atras = (page: Page): Locator => page.locator(`${LAMINA} .vuelta-atras`);
+const cuenta = (page: Page): Locator => page.locator(`${LAMINA} .linea-de-vuelta span`);
 
 /**
  * Toca un botón donde se ve, como quien lee. Con `click()`, si algo lo tapa, Playwright mueve la página hasta que deja de
@@ -62,15 +69,16 @@ async function preparar(
   await page.setViewportSize({ width, height });
   await ponerLetra(page, letra);
   await page.goto(`${servidor.origen}/libro/dram/#lam-celda-dram`);
-  const lamina = page.locator('.levantable');
+  const lamina = page.locator(LAMINA);
   await expect(lamina).toHaveAttribute('data-viva', '');
   const nombre = lamina.locator('.hilo-de-paradas a[data-senala]').filter({ visible: true }).last();
   const pieza = (await nombre.getAttribute('data-senala')) ?? '';
   await lamina.locator(`.relato[data-pieza="${pieza}"]`).evaluate(
     (suyo, { parrafo, cuantos }) => {
+      const cita = suyo.querySelector('.ed-f');
       for (let i = 1; i <= cuantos; i += 1) {
         const otro = document.createElement('p');
-        otro.textContent = `Párrafo ${String(i)}. ${parrafo}`;
+        otro.append(`Párrafo ${String(i)}. ${parrafo}`, cita?.cloneNode(true) ?? '');
         suyo.append(otro);
       }
       const enlace = document.createElement('a');
@@ -91,9 +99,19 @@ async function abrir(page: Page, ventana: readonly [number, number], letra: numb
   await expect(relato(page)).toHaveAttribute('data-pieza', pieza);
 }
 
+/** Empieza un caso con pasos muy largos. Con menos movimiento, los siguientes no pasan solos: se tocan. */
+async function abrirUnCaso(page: Page): Promise<void> {
+  await preparar(page, [390, 844], 100);
+  await page.locator(`${LAMINA} .relato[data-caso-de] [data-paso]`).evaluateAll((pasos, parrafo) => {
+    for (const paso of pasos) paso.append(` ${parrafo.repeat(4)}`);
+  }, PARRAFO);
+  await page.locator(`${LAMINA} .casos a[data-caso]`).first().click();
+  await expect(relato(page)).toHaveAttribute('data-en-paso', '');
+}
+
 /** Lo que dice la última línea, si cabe en un renglón sin salirse ni pisarse. Si no, qué le pasa. */
 const ultimaLinea = (page: Page): Promise<string> =>
-  page.locator('.levantable .linea-de-vuelta').evaluate((linea) => {
+  page.locator(`${LAMINA} .linea-de-vuelta`).evaluate((linea) => {
     const marco = linea.getBoundingClientRect();
     const trozos = [...linea.children]
       .filter((uno) => getComputedStyle(uno).visibility === 'visible')
@@ -116,6 +134,8 @@ interface Hoja {
   /** Las que se ven a medias, o debajo de la última línea. */
   readonly cortadas: readonly string[];
   readonly todas: number;
+  /** El lugar de la primera palabra de lo que tiene el foco, si es algo del texto. */
+  readonly enfocada: number | null;
 }
 
 const leer = (page: Page): Promise<Hoja> =>
@@ -124,14 +144,19 @@ const leer = (page: Page): Promise<Hoja> =>
     const linea = suyo.parentElement?.querySelector('.linea-de-vuelta, .vuelta')?.getBoundingClientRect();
     const suelo =
       linea === undefined || linea.height === 0 ? marco.bottom : Math.min(marco.bottom, linea.top);
-    // Quien escucha la página oye también el nombre de cada obra citada, que no se ve y no cuenta aquí.
+    // Quien escucha la página oye también el nombre de cada obra citada, que no se ve. Y la fuente que se abre cuelga de
+    // la palabra que la ha abierto. Nada de eso cuenta aquí.
     const textos = document.createTreeWalker(suyo, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (nodo) => {
       if (!(nodo instanceof Element)) return NodeFilter.FILTER_ACCEPT;
       const { display, clipPath } = getComputedStyle(nodo);
-      return display === 'none' || clipPath !== 'none' ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+      return display === 'none' || clipPath !== 'none' || nodo.matches('[popover]')
+        ? NodeFilter.FILTER_REJECT
+        : NodeFilter.FILTER_SKIP;
     });
     const vistas: number[] = [];
     const cortadas: string[] = [];
+    const foco = document.activeElement;
+    let enfocada: number | null = null;
     let todas = 0;
     for (let nodo = textos.nextNode(); nodo !== null; nodo = textos.nextNode()) {
       for (const { index, 0: palabra } of (nodo.textContent ?? '').matchAll(/\S+/gu)) {
@@ -152,10 +177,11 @@ const leer = (page: Page): Promise<Hoja> =>
           )
         )
           cortadas.push(palabra);
+        if (foco !== suyo && suyo.contains(foco) && foco?.contains(nodo) === true) enfocada ??= todas;
         todas += 1;
       }
     }
-    return { vistas, cortadas, todas };
+    return { vistas, cortadas, todas, enfocada };
   });
 
 /** Pulsa «sigue» hasta que se acaba, y devuelve lo que se ha leído en cada hoja. */
@@ -267,6 +293,325 @@ test('al agrandar la letra se sigue por la primera palabra que se estaba leyendo
   await expect.poll(() => leer(page)).toEqual(antes);
 });
 
+/** Un teléfono: de pie o tumbado, con la barra del navegador a la vista o no, y con la letra que haya puesto su dueño. */
+interface Telefono {
+  readonly tumbado: boolean;
+  readonly barra: boolean;
+  readonly letra: number;
+}
+const DE_PIE: Telefono = { tumbado: false, barra: false, letra: 100 };
+
+/** Por dónde va quien lee. */
+interface Lectura {
+  readonly telefono: Telefono;
+  /** La última hoja que ha elegido, y con qué teléfono. */
+  readonly elegida: { readonly telefono: Telefono; readonly hoja: Hoja };
+  /** La palabra que tiene que seguir viendo. */
+  readonly palabra: number;
+}
+
+/** Lo que queda después de algo que pasa mientras se lee: el teléfono, y si quien lee ha ido a otra hoja. */
+interface Despues {
+  readonly telefono: Telefono;
+  readonly otraHoja?: boolean;
+}
+type Suceso = (page: Page, telefono: Telefono) => Promise<Despues>;
+
+/**
+ * Espera a que nada se mueva y a que la hoja del libro haya caído. Rehacer las páginas tarda varios fotogramas, y a mitad
+ * todo parece en su sitio.
+ */
+const quieto = (page: Page): Promise<void> =>
+  page.evaluate(async (lamina) => {
+    const comoEsta = (): string => {
+      const suyo = document.querySelector(`${lamina} .relato[data-presente]`);
+      const { left, width, height } = suyo?.getBoundingClientRect() ?? new DOMRect();
+      return [left, width, height, suyo?.scrollLeft, suyo?.scrollWidth].join();
+    };
+    let [antes, iguales] = ['', 0];
+    while (iguales < 12) {
+      await new Promise((listo) => requestAnimationFrame(listo));
+      const ahora = comoEsta();
+      iguales = ahora === antes && document.querySelector('.vuelo') === null ? iguales + 1 : 0;
+      antes = ahora;
+    }
+  }, LAMINA);
+
+async function poner(page: Page, telefono: Telefono): Promise<Telefono> {
+  const { tumbado, barra, letra } = telefono;
+  await ponerLetra(page, letra);
+  await page.setViewportSize(
+    tumbado ? { width: 844, height: 390 } : { width: 390, height: barra ? 790 : 844 },
+  );
+  await quieto(page);
+  return telefono;
+}
+
+/** Toca por su primera línea lo último de esa clase que se ve en la hoja. Si no hay nada, no hace nada. */
+async function tocarElUltimo(page: Page, cuales: string): Promise<boolean> {
+  const sitio = await relato(page).evaluate((suyo, selector) => {
+    const { left, right } = suyo.getBoundingClientRect();
+    const cajas = [...suyo.querySelectorAll(selector)].flatMap((uno) => uno.getClientRects()[0] ?? []);
+    const caja = cajas.findLast((una) => una.width > 0 && una.left > left - 1 && una.right < right + 1);
+    return caja === undefined ? null : { x: caja.left + caja.width / 2, y: caja.top + caja.height / 2 };
+  }, cuales);
+  if (sitio !== null) await page.mouse.click(sitio.x, sitio.y);
+  return sitio !== null;
+}
+
+const fuente = (page: Page): Locator => page.locator('[data-ed-panel]');
+
+/** Mira que aquello a lo que ha ido el foco esté en el relato y se vea, y devuelve su primera palabra. */
+async function loEnfocado(page: Page): Promise<number> {
+  const { vistas, enfocada } = await leer(page);
+  expect(enfocada, 'el foco no está en el relato').not.toBeNull();
+  expect(vistas).toContain(enfocada);
+  return enfocada ?? NaN;
+}
+
+/** Cierra la fuente, y el foco vuelve a su palabra. Si estaba en otra hoja, se va a esa. */
+async function cerrarLaFuente(page: Page): Promise<{ readonly otraHoja: boolean }> {
+  const { vistas } = await leer(page);
+  await page.keyboard.press('Escape');
+  await expect(fuente(page)).toBeHidden();
+  await quieto(page);
+  return { otraHoja: !vistas.includes(await loEnfocado(page)) };
+}
+
+/** La página en la que se está, como la oye quien no la ve. */
+const laPagina = (page: Page): Locator => page.locator('[data-aviso]');
+
+/** Pasa la hoja del libro por la punta de una esquina. Más arriba, en un teléfono, puede haber algo que se toca. */
+async function porLaEsquina(page: Page, paso: 'anterior' | 'siguiente'): Promise<void> {
+  const caja = await page.locator(`.agarre[data-paso="${paso}"]`).boundingBox();
+  expect(caja, 'no hay hoja que pasar').not.toBeNull();
+  if (caja === null) return;
+  const x = paso === 'anterior' ? caja.x + 3 : caja.x + caja.width - 3;
+  await page.mouse.click(x, caja.y + caja.height - 3);
+}
+
+/**
+ * Con la hoja del libro ya caída, toca en el pie el nombre de lo que se estaba leyendo. En el papel, los demás nombres
+ * dejan menos sitio para leerlo.
+ */
+async function tocarSuNombre(page: Page): Promise<void> {
+  await quieto(page);
+  const suyo = await relato(page).evaluate(({ dataset }) => [dataset['pieza'], dataset['casoDe']] as const);
+  const [pieza = '', caso = ''] = suyo;
+  await page.locator(`${LAMINA} figcaption :is(a[data-senala="${pieza}"], a[data-caso="${caso}"])`).click();
+  await quieto(page);
+}
+
+/** Va a la página de antes, hace algo allí, vuelve a la lámina y toca otra vez lo que estaba leyendo. */
+async function salirYVolver(
+  page: Page,
+  fuera: () => Promise<unknown> = () => quieto(page),
+  salir: () => Promise<void> = () => page.keyboard.press('ArrowLeft'),
+): Promise<void> {
+  const pagina = (await laPagina(page).textContent()) ?? '';
+  await salir();
+  await expect(laPagina(page)).not.toHaveText(pagina);
+  await fuera();
+  await page.evaluate(() => {
+    location.hash = 'lam-celda-dram';
+  });
+  await expect(page.locator(LAMINA)).toBeInViewport({ ratio: 0.9 });
+  await tocarSuNombre(page);
+}
+
+const PASAR = {
+  sigue: async (page, telefono) => {
+    const { vistas } = await leer(page);
+    const dice = await sigue(page).innerText();
+    await tocar(page, sigue(page));
+    expect((await leer(page)).vistas[0]).toBe(dice === 'sigue' ? (vistas.at(-1) ?? NaN) + 1 : 0);
+    return { telefono, otraHoja: true };
+  },
+  atrás: async (page, telefono) => {
+    if (await atras(page).isHidden()) return { telefono };
+    const { vistas } = await leer(page);
+    await tocar(page, atras(page));
+    expect((await leer(page)).vistas.at(-1)).toBe((vistas[0] ?? NaN) - 1);
+    return { telefono, otraHoja: true };
+  },
+} satisfies Record<string, Suceso>;
+
+const girado = (telefono: Telefono): Telefono => ({ ...telefono, tumbado: !telefono.tumbado });
+
+const CAMBIAR_DE_TAMANO = {
+  'girar el teléfono': async (page, telefono) => ({ telefono: await poner(page, girado(telefono)) }),
+  'sale o se esconde la barra': async (page, telefono) => ({
+    telefono: await poner(page, { ...telefono, barra: !telefono.barra }),
+  }),
+  'cambiar la letra': async (page, telefono) => ({
+    telefono: await poner(page, { ...telefono, letra: telefono.letra === 100 ? 150 : 100 }),
+  }),
+} satisfies Record<string, Suceso>;
+
+const DE_UNA_PIEZA = {
+  ...PASAR,
+  ...CAMBIAR_DE_TAMANO,
+  'abrir una fuente y cerrarla': async (page, telefono) => {
+    if (!(await tocarElUltimo(page, '.ed-f'))) return { telefono };
+    await expect(fuente(page)).toBeVisible();
+    return { telefono, ...(await cerrarLaFuente(page)) };
+  },
+  'abrir una fuente, girar y cerrarla': async (page, telefono) => {
+    const hay = await tocarElUltimo(page, '.ed-f');
+    if (hay) await expect(fuente(page)).toBeVisible();
+    const ahora = await poner(page, girado(telefono));
+    if (!hay) return { telefono: ahora };
+    await expect(fuente(page), 'se ha cerrado al girar').toBeVisible();
+    return { telefono: ahora, ...(await cerrarLaFuente(page)) };
+  },
+  'pasar la página y volver': async (page, telefono) => {
+    await salirYVolver(page);
+    return { telefono };
+  },
+  'pasar la página con una fuente abierta, y volver': async (page, telefono) => {
+    if (await tocarElUltimo(page, '.ed-f')) await expect(fuente(page)).toBeVisible();
+    await salirYVolver(page, undefined, () => porLaEsquina(page, 'anterior'));
+    await expect(fuente(page)).toBeHidden();
+    return { telefono };
+  },
+  'pasar la página, girar y volver': async (page, telefono) => {
+    await salirYVolver(page, () => poner(page, girado(telefono)));
+    return { telefono: girado(telefono) };
+  },
+  'mirar otra pieza y volver a esta': async (page, telefono) => {
+    const nombres = page.locator(`${LAMINA} .hilo-de-paradas a[data-senala]`);
+    const suya = (await relato(page).getAttribute('data-pieza')) ?? '';
+    await nombres.filter({ visible: true }).first().click();
+    await nombres.and(page.locator(`[data-senala="${suya}"]`)).click();
+    await quieto(page);
+    expect((await leer(page)).vistas[0]).toBe(0);
+    return { telefono, otraHoja: true };
+  },
+} satisfies Record<string, Suceso>;
+
+const DE_UN_CASO = {
+  ...PASAR,
+  ...CAMBIAR_DE_TAMANO,
+  'tocar un paso': async (page, telefono) => {
+    if (!(await tocarElUltimo(page, '[data-paso]'))) return { telefono };
+    await loEnfocado(page);
+    return { telefono, otraHoja: true };
+  },
+  // Al tocarlo otra vez, el caso empieza por su primer paso.
+  'pasar la página y volver': async (page, telefono) => {
+    await salirYVolver(page);
+    expect((await leer(page)).vistas).toContain(0);
+    return { telefono, otraHoja: true };
+  },
+} satisfies Record<string, Suceso>;
+
+/** Mira que la hoja esté entera, que sea la que dice la última línea y que en ella siga lo que se estaba leyendo. */
+async function sigueAhi(
+  page: Page,
+  { elegida, palabra }: Lectura,
+  { telefono, otraHoja = false }: Despues,
+): Promise<Lectura> {
+  const vista = await leer(page);
+  const { vistas, enfocada } = vista;
+  expect(vista.cortadas).toEqual([]);
+  const [cual, cuantas] = (await cuenta(page).innerText()).split(' de ').map(Number);
+  expect([cual === 1, cual === cuantas]).toEqual([vistas[0] === 0, vistas.at(-1) === vista.todas - 1]);
+  if (otraHoja)
+    return { telefono, elegida: { telefono, hoja: vista }, palabra: enfocada ?? vistas[0] ?? NaN };
+  const { tumbado, letra, barra } = elegida.telefono;
+  const soloLineas = telefono.tumbado === tumbado && telefono.letra === letra;
+  if (soloLineas && telefono.barra === barra) expect(vistas).toEqual(elegida.hoja.vistas);
+  // De la palabra que empezaba la hoja puede haberse quedado en la de antes el primer trozo, con su guion. Y con unas
+  // líneas más o menos, la palabra entera: entonces se ve casi todo lo demás.
+  const sigue = vistas.includes(palabra) || vistas.includes(palabra - 1);
+  expect(
+    sigue || (soloLineas && vistas.some((una) => elegida.hoja.vistas.includes(una))),
+    `se iba por la palabra ${String(palabra)} y se ven de la ${String(vistas[0])} a la ${String(vistas.at(-1))}`,
+  ).toBe(true);
+  return { telefono, elegida, palabra };
+}
+
+test('con una fuente abierta se gira, se pasa la página, se vuelve y se gira otra vez, y se sigue en la misma hoja', async ({
+  page,
+}) => {
+  await abrir(page, [390, 844], 100);
+  await tocar(page, sigue(page));
+  const antes = await leer(page);
+  expect(await tocarElUltimo(page, '.ed-f')).toBe(true);
+  await expect(fuente(page)).toBeVisible();
+  await poner(page, girado(DE_PIE));
+  // Sigue abierta, y detrás de ella, lo que se estaba leyendo.
+  await expect(fuente(page)).toBeVisible();
+  const tumbado = await leer(page);
+  expect(tumbado.vistas).toContain(antes.vistas[0]);
+  // Al tocar la esquina, la fuente se cierra y la hoja del libro pasa volando.
+  const pagina = (await laPagina(page).textContent()) ?? '';
+  await porLaEsquina(page, 'anterior');
+  await expect(laPagina(page)).not.toHaveText(pagina);
+  await expect(fuente(page)).toBeHidden();
+  await porLaEsquina(page, 'siguiente');
+  await expect(laPagina(page)).toHaveText(pagina);
+  await tocarSuNombre(page);
+  expect((await leer(page)).vistas).toEqual(tumbado.vistas);
+  await poner(page, DE_PIE);
+  expect((await leer(page)).vistas).toEqual(antes.vistas);
+});
+
+const LECTURAS: readonly {
+  readonly que: string;
+  readonly abrirlo: (page: Page) => Promise<void>;
+  readonly primero: string;
+  readonly sucesos: Readonly<Record<string, Suceso>>;
+  /** Lo que ha pedido quien lee en su sistema. Con el movimiento normal, un caso pasa solo de un paso al siguiente. */
+  readonly movimientos: readonly ('reduce' | 'no-preference')[];
+}[] = [
+  {
+    que: 'el relato de una pieza',
+    abrirlo: (page) => abrir(page, [390, 844], 100),
+    primero: 'sigue',
+    sucesos: DE_UNA_PIEZA,
+    movimientos: ['reduce', 'no-preference'],
+  },
+  {
+    que: 'un caso, paso a paso',
+    abrirlo: abrirUnCaso,
+    primero: 'tocar un paso',
+    sucesos: DE_UN_CASO,
+    movimientos: ['reduce'],
+  },
+];
+
+for (const { que, abrirlo, primero, sucesos, movimientos } of LECTURAS)
+  for (const semilla of [1, 2, 3])
+    test(`leyendo ${que}, pase lo que pase se sigue por donde se iba (${String(semilla)})`, async ({
+      context,
+    }) => {
+      test.setTimeout(400_000);
+      const nombres = Object.keys(sucesos);
+      await fc.assert(
+        fc.asyncProperty(
+          // Lo que más se hace es pasar la hoja. Así se llega lejos del principio, que es donde cuesta volver.
+          fc.array(fc.constantFrom('sigue', 'sigue', ...nombres), { minLength: 3, maxLength: 9 }),
+          fc.constantFrom(...movimientos),
+          async (seguidos, reducedMotion) => {
+            const page = await context.newPage();
+            await page.emulateMedia({ reducedMotion });
+            await abrirlo(page);
+            await quieto(page);
+            const hoja = await leer(page);
+            let lectura: Lectura = { telefono: DE_PIE, elegida: { telefono: DE_PIE, hoja }, palabra: 0 };
+            for (const nombre of [primero, ...seguidos]) {
+              const { telefono } = lectura;
+              const despues = (await sucesos[nombre]?.(page, telefono)) ?? { telefono };
+              lectura = await sigueAhi(page, lectura, despues);
+            }
+            await page.close();
+          },
+        ),
+        { seed: semilla, numRuns: 6, interruptAfterTimeLimit: 300_000 },
+      );
+    });
+
 test.describe('con el dedo', () => {
   test.use({ hasTouch: true, isMobile: true });
 
@@ -293,7 +638,7 @@ test.describe('con el dedo', () => {
     await conElDedo(atras(page));
     await expect(cuenta(page)).toHaveText(/^1 de /u);
     // Con la lengüeta de una solapa pasa lo mismo.
-    await page.locator('.levantable .linea-de-vuelta').evaluate((linea) => {
+    await page.locator(`${LAMINA} .linea-de-vuelta`).evaluate((linea) => {
       const solapa = document.createElement('details');
       solapa.append(document.createElement('summary'));
       solapa.firstElementChild?.append('Ver');
@@ -305,6 +650,25 @@ test.describe('con el dedo', () => {
     await page.touchscreen.tap(3, 841);
     await expect(lugar).not.toHaveText(pagina);
   });
+
+  test('al deslizar el dedo por el relato se pasa la página, como en el resto del libro', async ({
+    page,
+  }) => {
+    await abrir(page, [390, 844], 100);
+    const pagina = (await laPagina(page).textContent()) ?? '';
+    const caja = await relato(page).boundingBox();
+    expect(caja).not.toBeNull();
+    if (caja === null) return;
+    const chrome = await page.context().newCDPSession(page);
+    const enElRelato = (lado: number) => [
+      { x: caja.x + lado * caja.width, y: caja.y + caja.height / 2, id: 0 },
+    ];
+    await chrome.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: enElRelato(0.2) });
+    for (const lado of [0.3, 0.4, 0.5, 0.6, 0.7, 0.8])
+      await chrome.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: enElRelato(lado) });
+    await chrome.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(laPagina(page)).not.toHaveText(pagina);
+  });
 });
 
 test('con el tabulador se llega a lo que está en la última hoja, y se ve entera', async ({ page }) => {
@@ -312,8 +676,29 @@ test('con el tabulador se llega a lo que está en la última hoja, y se ve enter
   const hojas = await leerEntero(page);
   await tocar(page, sigue(page));
   await relato(page).locator('a').last().focus();
-  expect(await leer(page)).toEqual(hojas.at(-1));
+  expect((await leer(page)).vistas).toEqual(hojas.at(-1)?.vistas);
   await expect(cuenta(page)).toHaveText(`${String(hojas.length)} de ${String(hojas.length)}`);
+});
+
+test('al cerrar una fuente del relato, las flechas pasan la página', async ({ page }) => {
+  await abrir(page, [1366, 768], 100);
+  expect(await tocarElUltimo(page, '.ed-f')).toBe(true);
+  await expect(fuente(page)).toBeVisible();
+  await cerrarLaFuente(page);
+  const pagina = (await laPagina(page).textContent()) ?? '';
+  await page.keyboard.press('ArrowLeft');
+  await expect(laPagina(page)).not.toHaveText(pagina);
+});
+
+test('las hojas tapadas de una lámina no se llevan el tabulador desde otra página', async ({ page }) => {
+  await abrir(page, [390, 844], 100);
+  const deLaLamina = (await laPagina(page).textContent()) ?? '';
+  await page.keyboard.press('ArrowRight');
+  await expect(laPagina(page)).not.toHaveText(deLaLamina);
+  const pagina = (await laPagina(page).textContent()) ?? '';
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.paginas > p a:focus')).toBeInViewport();
+  await expect(laPagina(page)).toHaveText(pagina);
 });
 
 test('al volver a la primera hoja con el teclado, el foco pasa a «sigue»', async ({ page }) => {
@@ -326,7 +711,7 @@ test('al volver a la primera hoja con el teclado, el foco pasa a «sigue»', asy
 
 test('si los nombres de los casos no dejan sitio para leer, se lee al tocar una pieza', async ({ page }) => {
   const { nombre } = await preparar(page, [390, 844], 100);
-  await page.locator('.levantable .casos').evaluate((casos) => {
+  await page.locator(`${LAMINA} .casos`).evaluate((casos) => {
     for (let i = 1; i <= 14; i += 1) {
       const otro = document.createElement('li');
       otro.textContent = `Un caso con un nombre de cinco palabras, ${String(i)}`;
@@ -349,7 +734,7 @@ test('al pasar a otra pieza se empieza por el principio, y si cabe entera no se 
 }) => {
   await abrir(page, [1366, 768], 100);
   const [primera] = await leerEntero(page);
-  const nombres = page.locator('.levantable .hilo-de-paradas a[data-senala]').filter({ visible: true });
+  const nombres = page.locator(`${LAMINA} .hilo-de-paradas a[data-senala]`).filter({ visible: true });
   await nombres.first().click();
   await expect(sigue(page)).toBeHidden();
   await nombres.last().click();

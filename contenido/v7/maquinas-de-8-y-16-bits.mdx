@@ -120,11 +120,11 @@ Lo que hacían los programas era ceñirse a unas pocas casillas. Abrash propone,
 
 La tarjeta tiene 256 KiB y la ventana por la que se ve es de 64. Caben porque la memoria está partida en cuatro planos de 64 KiB que comparten las mismas direcciones. En la dirección 0 hay cuatro bytes, uno por plano, y un registro que se llama *Map Mask* dice en cuáles se guarda lo que escriba el procesador <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 23, «Color Plane Manipulation»" />.
 
-Parece un estorbo, y es lo que buscábamos: un encargo que valga por muchos. En la lámina está la primera línea de la cometa, repartida en sus cuatro planos. Pinta la columna 6, pinta después cuatro columnas de golpe y cuenta cuántas veces escribe el procesador en cada caso.
+Parece un estorbo, pero gracias a eso un solo encargo puede valer por muchos, que es lo que buscábamos. En la lámina está la primera línea de la cometa, repartida en sus cuatro planos. Pinta la columna 6, pinta después cuatro columnas de golpe y cuenta cuántas veces escribe el procesador en cada caso.
 
 <Lamina id="lam-memoria-de-video-vga" />
 
-Un píxel ha costado una escritura, y cuatro iguales, también una. Lo que hay que llevar a cambio es la cuenta de los planos.
+Un píxel ha costado una escritura, y cuatro iguales, también una. A cambio hay que llevar la cuenta de los planos.
 
 El modo 13h la lleva por ti y esconde todo lo demás. La tarjeta elige el plano ella sola según la dirección, y el programa ve 64 000 bytes seguidos. Es muy cómodo, y deja 192 KiB a los que no se puede llegar <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 31, «Reading and Writing Pixels»" />.
 
@@ -219,11 +219,11 @@ En este programa, el color reservado es el punto:
 
 Entre la segunda y la tercera solo cambia el orden. Lo que se pinta después tapa lo que había, así que se va de lo más lejano a lo más cercano. Se le llama <T id="algoritmo-del-pintor" adelanto="pintar de lo más lejano a lo más cercano">algoritmo del pintor</T>, y sirve mientras se sepa quién está delante de quién. Con dos dibujos planos es fácil. Con las paredes de una casa hay que pensarlo bastante más, y ahí empieza <C id="tres-dimensiones-sin-gpu">Tres dimensiones sin GPU</C>.
 
-En la lámina hay una nave más grande con un paisaje detrás, y se ven los números de los que sale todo. Quítale la máscara, muévela sin borrar la de antes y llévala hasta el borde de la derecha. Y cuenta cuántos píxeles mira el programa para acabar pintando cuántos.
+En la lámina hay una nave más grande con un paisaje detrás, y se ven los números de los que sale todo. Quítale la máscara, muévela sin borrar la de antes, llévala hasta el borde de la derecha y fíjate en cuántos píxeles mira el programa y cuántos acaba pintando.
 
 <Lamina id="lam-sprite-con-mascara" />
 
-Mira 256 y pinta 106. Preguntar en cada píxel sale caro. Un 386 copia una fila sin mirar a cuatro ciclos por cada cuatro bytes, uno por píxel, con `REP MOVSD` <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, REP" />. Para mirarlo antes, lo menos que se puede hacer en ensamblador es leerlo, que son 4 ciclos, compararlo, 2, no saltar, 3, y escribirlo, otros 2. Son 11, y si es transparente salen más, porque un salto que se da cuesta 7 y lo que se tarde en cargar la instrucción siguiente <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, MOV, CMP y Jcc" />.
+Mira 256 para pintar 106, y preguntar en cada uno sale caro. Un 386 copia una fila sin mirar a cuatro ciclos por cada cuatro bytes, uno por píxel, con `REP MOVSD` <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, REP" />. Para mirarlo antes, lo menos que se puede hacer en ensamblador es leerlo, que son 4 ciclos, compararlo, 2, no saltar, 3, y escribirlo, otros 2. Son 11, y si es transparente salen más, porque un salto que se da cuesta 7 y lo que se tarde en cargar la instrucción siguiente <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, MOV, CMP y Jcc" />.
 
 DOOM no pregunta. Guarda cada figura por columnas, y cada columna es una lista de tramos. De cada tramo se apunta en qué fila empieza, cuántos píxeles tiene y cuáles son. Los huecos no están en ningún sitio. `V_DrawPatch` va de tramo en tramo y copia <F id="id-software-1997-linuxdoom-1-10" en="v_video.c, V_DrawPatch" />. La decisión se tomó una vez, cuando se preparó el dibujo.
 

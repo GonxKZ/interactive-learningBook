@@ -23,12 +23,23 @@ const LISTA_LARGA = Array.from(
     `${i + 1}. Con el **hilo** número ${i + 1} van ${'muchos, '.repeat(i % 9)}más de los que _hacen falta_.`,
 ).join('\n');
 
+const PARA_ELEGIR = `<p><label><input type="radio" name="hilos" value="uno" /> Uno</label> <label><input type="radio" name="hilos" value="dos" checked /> Dos</label></p>`;
+
+/** Una lámina sin dibujar, que son fichas con mucho texto. Mira si le falta el dibujo para saber cómo se coloca. */
+const SIN_DIBUJO = `<figure class="lamina">
+<figcaption>Una lámina sin dibujar</figcaption>
+<p class="lamina__sin-dibujo">Todavía no tiene dibujo.</p>
+<ol>${Array.from({ length: 60 }, (_, i) => `<li>La pieza ${i + 1} <em>hace</em> lo suyo.</li>`).join('')}</ol>
+<p>Esto es lo que deja fuera.</p>
+<p>Y de aquí sale.</p>
+</figure>`;
+
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);
   const { bien, avisos } = await construir('lectura', {
     'v2/procesos.mdx': await readFile(new URL('pruebas/pagina/v2/procesos.mdx', RAIZ), 'utf8'),
-    'v2/hilos.mdx': `Un proceso puede tener varios hilos.\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |\n\n${LISTA_LARGA}\n\nY ya está.`,
+    'v2/hilos.mdx': `Un proceso puede tener varios hilos.\n\n${PARA_ELEGIR}\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |\n\n${SIN_DIBUJO}\n\n${LISTA_LARGA}\n\nY ya está.`,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/lectura/dist/', RAIZ)));
@@ -198,6 +209,23 @@ test('pasar la hoja no vuelve a cargar la letra, aunque haya hojas de estilo ent
   // Si Chrome no las cargara de nuevo con una hoja así, lo de arriba no probaría nada.
   await page.addStyleTag({ content: '@layer componentes { .de-prueba { color: blue } }' });
   await expect(page.locator('body')).toHaveAttribute('data-cargas', /[1-9]/u);
+});
+
+test('al pasar la hoja, lo que estaba elegido en la página sigue elegido', async ({ page }) => {
+  await abrir(page, EN_TELEFONO, '/libro/hilos/');
+  const elegida = page.locator('.hojas > .paginas input[value="dos"]');
+  await expect(elegida).toBeChecked();
+  const enLasCopias = await page.evaluate(() => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    return [...document.querySelectorAll<HTMLInputElement>('.vuelo input[value="dos"]')].map(
+      (una) => una.checked,
+    );
+  });
+  expect(enLasCopias).toContain(true);
+  expect(enLasCopias).not.toContain(false);
+  await expect(elegida).toBeChecked();
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(elegida).toBeChecked();
 });
 
 test('nada de lo que se pone y se quita al pasar la hoja obliga a componer el capítulo', async ({ page }) => {
@@ -568,13 +596,36 @@ test('con movimiento reducido la página cambia sin doblarse', async ({ page }) 
 });
 
 // Lo difícil es una página que empieza a mitad de algo: cada ventana dice qué tiene que quedar partido en ella.
-for (const { nombre, ventana, partido, ruta = CAPITULO, hojear = null } of [
+for (const { nombre, ventana, partido, ruta = CAPITULO, hojear = null, estilo = '' } of [
   { nombre: 'abierto por dos páginas', ventana: EN_PAPEL, partido: 'tabla' },
   { nombre: 'en un teléfono', ventana: EN_TELEFONO, partido: 'P' },
   { nombre: 'en un teléfono pequeño', ventana: { width: 320, height: 640 }, partido: 'astro-code' },
   // De un bloque que sigue en otras páginas se copia solo lo de esta.
   { nombre: 'en una lista muy larga', ventana: EN_PAPEL, partido: 'OL', ruta: '/libro/hilos/' },
   { nombre: 'en una lista, en un teléfono', ventana: EN_TELEFONO, partido: 'OL', ruta: '/libro/hilos/' },
+  // Lo que pide empezar página, o no partirse, y no cabe en una: en la copia empieza donde cayó el corte.
+  {
+    nombre: 'en una lista que empieza página',
+    ventana: EN_PAPEL,
+    partido: 'OL',
+    ruta: '/libro/hilos/',
+    estilo: '.paginas > ol { break-before: column }',
+  },
+  {
+    nombre: 'en una lista que no quería partirse',
+    ventana: EN_PAPEL,
+    partido: 'OL',
+    ruta: '/libro/hilos/',
+    estilo: '.paginas > ol { break-inside: avoid }',
+  },
+  {
+    nombre: 'en una lámina sin dibujar',
+    ventana: EN_PAPEL,
+    partido: 'lamina',
+    ruta: '/libro/hilos/',
+    estilo:
+      '.lamina { display: grid; gap: 1rem } .lamina:has(> .lamina__sin-dibujo) { display: block } .lamina > * { margin: 0 }',
+  },
   { nombre: 'en un temario', ventana: EN_PAPEL, partido: 'temario', ruta: '/volumenes/2/' },
   { nombre: 'en el glosario', ventana: EN_PAPEL, partido: 'GLO-ESTRATOS', ruta: '/glosario/', hojear: 9 },
 ] satisfies readonly {
@@ -584,9 +635,19 @@ for (const { nombre, ventana, partido, ruta = CAPITULO, hojear = null } of [
   readonly ruta?: string;
   /** Cuántas hojas se pasan, si no son todas. */
   readonly hojear?: number;
+  /** Reglas que se añaden a las del libro. */
+  readonly estilo?: string;
 }[]) {
   test(`la hoja que se dobla lleva las mismas líneas que la página, ${nombre}`, async ({ page }) => {
     test.setTimeout(120_000);
+    await page.route(servidor.origen + ruta, async (una) => {
+      const respuesta = await una.fetch();
+      const pagina = await respuesta.text();
+      await una.fulfill({
+        response: respuesta,
+        body: pagina.replace('</head>', `<style>${estilo}</style></head>`),
+      });
+    });
     await abrir(page, ventana, ruta);
     const { miradas, distintas, total, partidos, llevan } = await page.evaluate(async (hojear) => {
       const paginas = document.querySelector('.hojas > .paginas');

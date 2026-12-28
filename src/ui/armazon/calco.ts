@@ -115,9 +115,15 @@ function hermanos(primero: Element, ultimo: Element): readonly ChildNode[] {
 
 const FORZADO = /^(?:column|page|always|left|right)$/u;
 
-function sinIdentificadores<Copia extends Element>(copia: Copia): Copia {
-  copia.removeAttribute('id');
-  for (const con of copia.querySelectorAll('[id]')) con.removeAttribute('id');
+/**
+ * Ni `id` ni `name`. De las opciones que se llaman igual solo una puede estar marcada: al poner la copia en el documento, la
+ * suya desmarcaría la que ha elegido quien lee.
+ */
+function sinNombres<Copia extends Element>(copia: Copia): Copia {
+  for (const uno of [copia, ...copia.querySelectorAll('[id], [name]')]) {
+    uno.removeAttribute('id');
+    uno.removeAttribute('name');
+  }
   return copia;
 }
 
@@ -162,13 +168,13 @@ function copiaDe(elemento: Element): Element {
   vaciarLoQueNoSeVe(elemento, copia);
   sinEstilos(copia);
   for (const dentro of copia.querySelectorAll('*')) mudo(dentro);
-  return sinIdentificadores(mudo(copia));
+  return sinNombres(mudo(copia));
 }
 
 /** El mismo elemento sin nada dentro. Conserva su etiqueta y sus clases, que es lo que miran las reglas. */
 function vacioDe(elemento: Element | null): HTMLElement {
   const vacio = elemento?.cloneNode(false);
-  return vacio instanceof HTMLElement ? sinIdentificadores(vacio) : document.createElement('div');
+  return vacio instanceof HTMLElement ? sinNombres(vacio) : document.createElement('div');
 }
 
 /** Ocupa el sitio de todo lo que había antes de lo primero que se copia. */
@@ -217,8 +223,11 @@ function dejarCortarAntes(bloque: Element): void {
 
 /** Con menos que esto dentro, no compensa buscar qué parte se ve. */
 const POCO = 40;
-/** Se copian enteros: una lámina no se parte, y las reglas de una tabla o de un listado miran todos sus renglones. */
-const DE_UNA_PIEZA = '[data-caja], .codigo, .salida, table, pre';
+/**
+ * Se copian enteros: una lámina no se parte y, si aún no tiene dibujo, sus reglas miran si le falta; las de una tabla o un
+ * listado miran todos sus renglones.
+ */
+const DE_UNA_PIEZA = '[data-caja], .lamina, .codigo, .salida, table, pre';
 
 /** Lo que lleva dentro algo que sigue en otras páginas, o nada si hay que copiarlo entero. */
 function loDeDentro(
@@ -268,8 +277,9 @@ function seguirLaCuenta(caja: HTMLElement, primero: Element, antes: number): voi
     caja.style.counterReset = `${contador} ${String(antes * Number(suma))}`;
 }
 
-/** Dónde empieza la caja queda en una página de antes: que no le quite sitio al hueco. */
+/** Dónde empieza la caja queda en una página de antes: que no le quite sitio al hueco ni salte a otra. */
 function quitarSuPrincipio(caja: HTMLElement, original: Element): void {
+  caja.style.breakBefore = 'auto';
   caja.style.marginBlockStart = '0';
   // Con `clone`, el borde y el relleno se repiten en cada página.
   if (getComputedStyle(original).boxDecorationBreak === 'clone') return;
@@ -331,6 +341,8 @@ function recortar(
   if (abre === undefined) return { copia: copiaDe(bloque.elemento), principio: null };
 
   const caja = vacioDe(bloque.elemento);
+  // Está en más de una página, lo pidieran o no sus reglas: aquí tampoco puede irse entera a la siguiente.
+  caja.style.breakInside = 'auto';
   const {
     copias,
     principio: masAdentro,

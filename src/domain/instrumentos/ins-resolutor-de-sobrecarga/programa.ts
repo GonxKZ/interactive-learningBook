@@ -69,6 +69,12 @@ const CORTO: Readonly<Record<Exclude<FalloDeDeduccion['clase'], 'cuantos'>, stri
   limite: '',
 };
 
+/** El programa del lector, partido en dos: la última línea es la llamada. */
+export function partir(texto: string): { readonly funciones: string; readonly llamada: string } {
+  const lineas = texto.trimEnd().split('\n');
+  return { funciones: lineas.slice(0, -1).join('\n'), llamada: lineas.at(-1) ?? '' };
+}
+
 export function leerPrograma(funciones: string, llamada: string): Programa | { readonly error: string } {
   try {
     return leer(funciones.trimEnd(), llamada.trim().replace(/;*$/u, ';'));
@@ -138,9 +144,9 @@ function laLlamada(taller: Taller, desde: number): { nombre: string; dados: read
   const [sentencia, otra] = taller.analisis.sentencias.filter((una) => una.desde > desde);
   if (otra !== undefined) throw new Queja('Escribe una sola llamada.');
   if (sentencia?.clase !== 'expresion' || sentencia.expresion.clase !== 'llamada')
-    throw new Queja('Escribe una llamada, como `f(1);`.');
+    throw new Queja('La última línea tiene que ser una llamada, como `f(1);`.');
   const { funcion, argumentos } = sentencia.expresion;
-  if (funcion.clase !== 'nombre') throw new Queja('Escribe una llamada, como `f(1);`.');
+  if (funcion.clase !== 'nombre') throw new Queja('La última línea tiene que ser una llamada, como `f(1);`.');
   if (desglosar(funcion.nombre) !== null)
     throw new Queja('Aquí los huecos de una plantilla se deducen. No escribas nada entre `<` y `>`.');
   return { nombre: funcion.nombre, dados: argumentos.map((uno) => dado(uno, taller)) };

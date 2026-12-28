@@ -59,29 +59,28 @@ test('dos hilos que se cruzan no compilan, y al devolver la tercera gana ella', 
   await expect(final(mesa)).toHaveText('No compila. No hay una mejor que todas.');
 });
 
-test('el lector escribe sus funciones y su llamada', async ({ page }) => {
+const programa = (mesa: Locator): Locator => mesa.getByRole('textbox', { name: 'Tu programa' });
+async function escribir(mesa: Locator, texto: string): Promise<void> {
+  await programa(mesa).fill(texto);
+  await mesa.getByRole('button', { name: 'Empezar con esto' }).click();
+}
+
+test('el lector escribe otro programa entero, con otros nombres', async ({ page }) => {
   const mesa = await abrir(page, 'libre');
-  const [funciones, llamada] = [
-    mesa.getByRole('textbox', { name: 'Las funciones' }),
-    mesa.getByRole('textbox', { name: 'La llamada' }),
-  ];
   await tira(mesa).press('End');
   await expect(final(mesa)).toHaveText('La llamada es a ver(int&).');
-  await llamada.fill('ver(7);');
-  await llamada.press('Tab');
+  await escribir(mesa, 'void ver(int&);\nvoid ver(int&&);\nver(7);');
   await tira(mesa).press('End');
   await expect(final(mesa)).toHaveText('La llamada es a ver(int&&).');
-  await funciones.fill('struct Metros { Metros(int); };\nvoid ver(Metros);\nvoid ver(...);');
-  await funciones.press('Tab');
+  await escribir(mesa, 'struct Metros { Metros(int); };\nvoid medir(Metros);\nvoid medir(...);\nmedir(7);');
+  await expect(pieza(mesa, 'llamada')).toHaveText('medir(7)');
   await tira(mesa).press('End');
-  await expect(final(mesa)).toHaveText('La llamada es a ver(Metros).');
+  await expect(final(mesa)).toHaveText('La llamada es a medir(Metros).');
 });
 
 test('si no se entiende, se dice por qué, y el dibujo se queda como estaba', async ({ page }) => {
   const mesa = await abrir(page, 'libre');
-  const llamada = mesa.getByRole('textbox', { name: 'La llamada' });
-  await llamada.fill('mirar(n);');
-  await llamada.press('Tab');
+  await escribir(mesa, 'void ver(int);\nmirar(7);');
   await expect(mesa.getByRole('alert')).toContainText('Ninguna de las funciones se llama');
   await expect(pieza(mesa, 'llamada')).toHaveText('ver(n)');
 });

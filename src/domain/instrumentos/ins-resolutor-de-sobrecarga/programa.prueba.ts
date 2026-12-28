@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { leerPrograma } from './programa.ts';
+import { leerPrograma, partir } from './programa.ts';
 import type { Programa } from './programa.ts';
 
 const leer = (funciones: string, llamada: string): Programa => {
@@ -24,6 +24,14 @@ void mostrar(char, int);
 void apuntar(char);`;
 
 describe('lo que se lee', () => {
+  test('de un programa entero, la última línea es la llamada', () => {
+    expect(partir('void f(int);\nvoid f(long);\n\nf(1);\n\n')).toEqual({
+      funciones: 'void f(int);\nvoid f(long);\n',
+      llamada: 'f(1);',
+    });
+    expect(partir('f(1);')).toEqual({ funciones: '', llamada: 'f(1);' });
+  });
+
   test('las funciones, como están escritas, y a cuál se llama', () => {
     const { nombre, funciones } = leer(MOSTRAR, "mostrar('A');");
     expect(nombre).toBe('mostrar');
@@ -141,7 +149,7 @@ describe('lo que no se puede leer', () => {
       'Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.',
     ],
     ['void f(int);', 'g(1);', 'Ninguna de las funciones se llama `g`.'],
-    ['void f(int);', '1 + 2;', 'Escribe una llamada, como `f(1);`.'],
+    ['void f(int);', '1 + 2;', 'La última línea tiene que ser una llamada, como `f(1);`.'],
     ['void f(int);', 'f(1); f(2);', 'Escribe una sola llamada.'],
     ['void f(int);', 'f();', 'Dale algún argumento. Sin ellos no hay nada que comparar.'],
     ['void f(int);', 'f(x);', 'Nadie ha declarado `x`.'],

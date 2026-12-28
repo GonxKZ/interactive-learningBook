@@ -59,6 +59,8 @@ ${PARRAFO}
 declare global {
   /** Las veces que el libro se ha repartido en páginas. */
   var repartos: number;
+  /** Lo que se le ha hecho a las hojas de estilo con la página ya cargada. */
+  var enLosEstilos: string[];
 }
 
 let servidor: Servidor;
@@ -123,6 +125,93 @@ const paginas = (pagina: Page) =>
       return { dice: Number(cifra.textContent), cae: cae + 2 };
     });
   });
+
+test('ni al abrir ni al cambiar la ventana se toca una hoja de estilo', async ({ page }) => {
+  // Con cualquier cambio en una, aunque no le llegue a nadie, Chrome da por nuevas las letras y lo compone todo otra vez.
+  await page.addInitScript(() => {
+    globalThis.enLosEstilos = [];
+    const apuntar = (que: string): void => {
+      globalThis.enLosEstilos.push(que);
+    };
+    for (const cual of ['insertRule', 'deleteRule', 'replace', 'replaceSync'] as const) {
+      const suyo: unknown = Reflect.get(CSSStyleSheet.prototype, cual);
+      if (typeof suyo !== 'function') throw new Error(`Chrome ya no tiene «${cual}» ahí`);
+      Reflect.defineProperty(CSSStyleSheet.prototype, cual, {
+        value(this: CSSStyleSheet, ...orden: unknown[]): unknown {
+          apuntar(cual);
+          return Reflect.apply(suyo, this, orden);
+        },
+      });
+    }
+    for (const [de, cual] of [
+      [CSSStyleRule.prototype, 'style'],
+      [Document.prototype, 'adoptedStyleSheets'],
+    ] as const) {
+      const suyo = Reflect.getOwnPropertyDescriptor(de, cual);
+      if (suyo === undefined) throw new Error(`Chrome ya no tiene «${cual}» ahí`);
+      Reflect.defineProperty(de, cual, {
+        ...suyo,
+        get(this: unknown): unknown {
+          apuntar(cual);
+          return suyo.get?.call(this);
+        },
+        set(this: unknown, valor: unknown): void {
+          apuntar(cual);
+          suyo.set?.call(this, valor);
+        },
+      });
+    }
+    addEventListener('load', () => {
+      new MutationObserver((cambios) => {
+        for (const { addedNodes } of cambios)
+          for (const nodo of addedNodes)
+            if (nodo instanceof Element && nodo.matches('style, link[rel="stylesheet"]'))
+              apuntar(nodo.outerHTML.slice(0, 80));
+      }).observe(document, { subtree: true, childList: true });
+    });
+  });
+  await abrir(page);
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await calma(page);
+  expect(await page.evaluate(() => globalThis.enLosEstilos)).toEqual([]);
+});
+
+/** En qué página acaba el capítulo, y cuál es la primera de las dos que se ven. Se cuentan desde el 1. */
+const alFinal = (pagina: Page) =>
+  pagina.evaluate(() => {
+    const libro = document.querySelector('[data-libro]');
+    const hoja = document.querySelector('.paginas');
+    if (libro === null || hoja === null) throw new Error('No hay libro');
+    const ancho = hoja.clientWidth / Number(getComputedStyle(libro).getPropertyValue('--hojas'));
+    const trozos = [...hoja.children].flatMap((bloque) => [...bloque.getClientRects()]);
+    const ultimo = Math.max(...trozos.map(({ left }) => left)) - hoja.getBoundingClientRect().left;
+    return {
+      ultima: Math.floor((ultimo + hoja.scrollLeft) / ancho) + 1,
+      seVe: hoja.scrollLeft / ancho + 1,
+    };
+  });
+
+test('con páginas pares y con impares se llega al último pliego, y no a la penúltima página otra vez', async ({
+  page,
+}) => {
+  await abrir(page);
+  // Una página más cada vez: de las dos veces, en una son impares.
+  const vistas: number[] = [];
+  for (let vez = 0; vez < 2; vez += 1) {
+    await page.keyboard.press('End');
+    const { ultima, seVe } = await alFinal(page);
+    expect(seVe, `con ${ultima} páginas`).toBeCloseTo(ultima % 2 === 0 ? ultima - 1 : ultima, 1);
+    vistas.push(ultima);
+    await page.evaluate(() => {
+      const parrafo = document.createElement('p');
+      parrafo.textContent = 'Una página más.';
+      parrafo.style.breakBefore = 'column';
+      document.querySelector('.paginas')?.append(parrafo);
+    });
+    await calma(page);
+  }
+  expect(vistas[1]).toBe((vistas[0] ?? 0) + 1);
+});
 
 for (const [ancho, alto] of [
   [1440, 900],

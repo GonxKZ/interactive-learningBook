@@ -26,6 +26,9 @@
   /* — Quién corre ————————————————————————————————————————————————————————————————— */
 
   .corutina-partitura {
+    /* Lo que ocupa el renglón de los datos que llegan. */
+    --llegan: 0px;
+
     position: relative;
     display: grid;
     grid-auto-rows: var(--carril);
@@ -33,6 +36,16 @@
       transparent 0 calc(var(--carril) - var(--trazo)),
       var(--linea) 0 var(--carril)
     );
+  }
+
+  .corutina-partitura[data-espera] {
+    --llegan: 0.875rem;
+
+    grid-template-rows: repeat(var(--carriles), var(--carril)) var(--llegan);
+  }
+
+  .corutina-llegan {
+    line-height: var(--llegan);
   }
 
   /* El nombre y la cuenta. El resto del carril es para el hilo. */
@@ -59,7 +72,7 @@
 
   .corutina-hilo {
     position: absolute;
-    inset-block: 0;
+    inset-block: 0 var(--llegan);
     inset-inline: calc(var(--nombre) + var(--bola)) var(--bola);
     pointer-events: none;
   }
@@ -88,18 +101,28 @@
     vector-effect: non-scaling-stroke;
   }
 
-  /* Ha llegado un dato, el primero por encima de la línea o el segundo por debajo, en el carril de quien corría entonces. */
+  /* Ha llegado un dato. */
   .corutina .corutina-llegada {
     position: absolute;
-    inset-block-start: calc(var(--carril) * var(--y) + var(--debajo) * (var(--carril) - 0.75rem));
+    inset-block-start: calc(100% + 1px);
     inset-inline-start: calc(100% * var(--en));
     /* Justo el número. En un teléfono, un paso mide poco más. */
     inline-size: 0.4375rem;
     background: var(--tinta);
     color: var(--papel-elevado);
-    line-height: 0.6875rem;
+    line-height: 0.75rem;
     text-align: center;
     translate: -50%;
+  }
+
+  /* Hasta el carril de quien corría entonces. */
+  .corutina-llegada::before {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: calc(50% - 0.5px);
+    block-size: calc((var(--carriles) - var(--y) - 0.5) * var(--carril));
+    border-inline-start: 1px dashed var(--tinta);
+    content: '';
   }
 
   .corutina-bola {
@@ -241,6 +264,11 @@
     }
 
     /* Un paso mide menos que un número. Que el dato ha llegado se ve en su línea. */
+    .corutina-partitura[data-espera] {
+      --llegan: 0px;
+    }
+
+    .corutina-llegan,
     .corutina .corutina-llegada {
       display: none;
     }

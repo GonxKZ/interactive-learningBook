@@ -1,6 +1,7 @@
 /**
  * Arriba, un carril por cada uno que puede correr, y el hilo del control, que está siempre en el de quien corre. La corutina
- * tiene debajo una banda mientras existe su marco: donde el hilo no pasa por ella, está parada.
+ * tiene debajo una banda mientras existe su marco: donde el hilo no pasa por ella, está parada. Al pie, cuándo ha llegado
+ * cada dato, con una raya hasta quien corría entonces.
  *
  * Debajo, su cuerpo. Cada línea en la que se puede parar lleva al lado las tres preguntas de `co_await`, que se van
  * contestando. Las que la paran se quedan marcadas. Tocar uno de los dos datos hace que llegue.
@@ -70,13 +71,14 @@ function Partitura({ estado, paso, pasos, pieza }: Pick<Props, 'estado' | 'paso'
         : `calc(${carrilDe(antes)} + ${carrilDe(corre) - carrilDe(antes)} * max(0, (var(--t) - 0.7) / 0.3))`,
   };
   return (
-    <div className="corutina-partitura" style={medidas}>
+    <div className="corutina-partitura" data-espera={si(cuerpo === 'espera')} style={medidas}>
       {carriles.map((quien) => (
         <p key={quien} data-corre={si(corre === quien && fin === null)} {...pieza(quien)}>
           <code>{nombreDe(quien, estado)}</code>
           {quien !== 'otra' && <small data-valor>{cuentaDe(quien, estado)}</small>}
         </p>
       ))}
+      {cuerpo === 'espera' && <small className="corutina-llegan">llegan</small>}
       <div className="corutina-hilo" aria-hidden="true">
         <svg viewBox={`0 0 ${largo} ${carriles.length}`} preserveAspectRatio="none">
           {nace !== null && (
@@ -94,7 +96,6 @@ function Partitura({ estado, paso, pasos, pieza }: Pick<Props, 'estado' | 'paso'
           const medidas: Medidas = {
             '--en': (cuando - 0.5) / largo,
             '--y': carrilDe(turnos[cuando - 1] ?? 'main'),
-            '--debajo': dato - 1,
           };
           return (
             <small key={dato} className="corutina-llegada" style={medidas}>
@@ -220,8 +221,12 @@ function Vista({ estado, paso, pasos, pieza, actuar }: Props) {
         <Partitura estado={estado} paso={paso} pasos={pasos} pieza={pieza} />
         <div className="corutina-cuerpo">
           <p className="corutina-preguntas" aria-hidden="true">
-            {PREGUNTAS.map((pregunta) => (
-              <small key={pregunta}>await_{pregunta}</small>
+            {PREGUNTAS.map((pregunta, i) => (
+              <small key={pregunta}>
+                {/* Con decirlo en la primera basta, y así caben las tres en media hoja. */}
+                {i === 0 && 'await_'}
+                {pregunta}
+              </small>
             ))}
           </p>
           {SITIOS.map((sitio) => (

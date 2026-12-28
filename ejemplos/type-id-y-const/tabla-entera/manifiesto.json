@@ -1,0 +1,32 @@
+{
+  "id": "type-id-y-const/tabla-entera",
+  "titulo": "Las dieciséis conversiones entre punteros a puntero",
+  "archivos": ["tabla.cpp", "casilla.c", "en-c.sh"],
+  "pasos": [
+    {
+      "id": "cpp-gcc",
+      "titulo": "En C++, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "char** -> char const**: no" } }
+    },
+    {
+      "id": "cpp-clang",
+      "titulo": "En C++, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "char** -> char const**: no" } }
+    },
+    {
+      "id": "c-gcc",
+      "titulo": "En C, con GCC",
+      "orden": "bash en-c.sh gcc",
+      "espera": { "clase": "exito", "salida": { "contiene": "char** -> char const* const*: no" } }
+    },
+    {
+      "id": "c-clang",
+      "titulo": "En C, con Clang",
+      "orden": "bash en-c.sh clang",
+      "espera": { "clase": "exito", "salida": { "contiene": "char** -> char const* const*: no" } }
+    }
+  ],
+  "determinista": true
+}

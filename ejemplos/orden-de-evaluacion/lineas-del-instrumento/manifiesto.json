@@ -1,0 +1,32 @@
+{
+  "id": "orden-de-evaluacion/lineas-del-instrumento",
+  "titulo": "Lo que da cada línea del instrumento",
+  "archivos": [
+    "lineas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp14",
+      "titulo": "Con las reglas de C++14",
+      "orden": "for c in g++ clang++; do $c -std=c++14 -w lineas.cpp -o p && ./p | sed \"s/^/$c /\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++ asigna-numeros: a b"
+        }
+      }
+    },
+    {
+      "id": "cpp17",
+      "titulo": "Con las de C++17",
+      "orden": "for c in g++ clang++; do $c -std=c++17 -w lineas.cpp -o p && ./p | sed \"s/^/$c /\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++ asigna-numeros: b a"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

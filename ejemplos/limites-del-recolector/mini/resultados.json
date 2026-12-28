@@ -1,8 +1,8 @@
 {
   "id": "limites-del-recolector/mini",
-  "huella": "9dbea2b9ea02dca711a61aebaa91e4ec563c50042cf2ab0906d02b2399c873c4",
+  "huella": "2f28da5eb1cf8f8c3876712d69359ef49ddb44a3585af79cb5c62d05760983d0",
   "huellas": {
-    "manifiesto": "efb591dca17b09cd377cb158daa0da64fe7c7b8fe2f98a8cdc212a21ba4aca79",
+    "manifiesto": "7f3d96698a682b0721569cbcfd38737e069fb7f6cf51ae9c8f48b10df831cd04",
     "archivos": [
       {
         "nombre": "recolector.ts",
@@ -19,6 +19,10 @@
       {
         "nombre": "ejecuta.ts",
         "huella": "4ad016d70b083298872b333446cdb18edad806bf5dd6b03f09d0e88ccc4a5a03"
+      },
+      {
+        "nombre": "traza.ts",
+        "huella": "de51676b372e3f0e974694ebc6803df375bd83c0bf0652fcd7bbd6445bead75d"
       },
       {
         "nombre": "camino.l",
@@ -54,9 +58,9 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:19:41.230Z",
+  "ejecutado": "2026-12-28T12:52:52.643Z",
   "herramientas": {
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "node": "v24.21.0"
   },
@@ -99,6 +103,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "había 9, quedan 3; textos, 194\nhabía 9, quedan 3; textos, 200\nhola, 99\n",
+      "errores": ""
+    },
+    {
+      "id": "traza",
+      "orden": "node traza.ts camino.l recogida 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "MIRA                  QUEDAN POR MIRAR\n                      principal  (0, 0)  [(10, 0), (11, 0)]  sigue  [nada, nada]\n[nada, nada]          principal  (0, 0)  [(10, 0), (11, 0)]  sigue\nsigue                 principal  (0, 0)  [(10, 0), (11, 0)]  código de sigue\ncódigo de sigue       principal  (0, 0)  [(10, 0), (11, 0)]\n[(10, 0), (11, 0)]    principal  (0, 0)  (10, 0)  (11, 0)\n(11, 0)               principal  (0, 0)  (10, 0)\n(10, 0)               principal  (0, 0)\n(0, 0)                principal\nprincipal             código de principal\ncódigo de principal   -\nSOBRAN                (6, 0)  [(6, 0), (7, 0)]  (7, 0)  [(7, 0), (8, 0)]  (8, 0)  [(8, 0), (9, 0)]  (9, 0)  [(9, 0), (10, 0)]\n",
+      "errores": ""
+    },
+    {
+      "id": "devuelve",
+      "orden": "node traza.ts camino.l devuelve 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes                 principal  (0, 0)  [(0, 0), (1, 0)]  0  20  0  sigue  [(0, 0), (1, 0)]  [(1, 0), (2, 0)]\nen medio              principal  (0, 0)  [(0, 0), (1, 0)]  0  20  0\ndespués               principal  (0, 0)  [(0, 0), (1, 0)]  0  20  0  [(1, 0), (2, 0)]\n",
       "errores": ""
     }
   ]

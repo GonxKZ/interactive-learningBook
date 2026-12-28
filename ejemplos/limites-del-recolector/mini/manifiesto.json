@@ -6,6 +6,7 @@
     "con-prisa.ts",
     "guarda-textos.ts",
     "ejecuta.ts",
+    "traza.ts",
     "camino.l",
     "nombres.l",
     "contador.l",
@@ -68,6 +69,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "hola, 99"
+        }
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "La tercera recogida, objeto por objeto",
+      "orden": "node traza.ts camino.l recogida 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SOBRAN"
+        }
+      }
+    },
+    {
+      "id": "devuelve",
+      "titulo": "La pila mientras se devuelve un tramo",
+      "orden": "node traza.ts camino.l devuelve 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en medio"
         }
       }
     }

@@ -311,6 +311,36 @@ const recorrer = (page: Page): Promise<{ readonly hojas: number; readonly fallos
     return { hojas, fallos };
   });
 
+test('las obras citadas siguen al texto, sin dejar una página a medias', async ({ page }) => {
+  test.setTimeout(240_000);
+  for (const { width, height } of VENTANAS) {
+    await page.setViewportSize({ width, height });
+    for (const ruta of CAPITULOS) {
+      await page.goto(`${servidor.origen}/libro/${ruta.slice(3)}/`);
+      await page.waitForSelector('[data-libro][data-abierto]');
+      const sobra = await page.evaluate(() => {
+        const lista = document.querySelector('.paginas > .ed-obras-citadas');
+        const antes = lista?.previousElementSibling;
+        const caja = lista?.closest('.paginas');
+        const [empieza, acaba] = [lista?.getClientRects()[0], [...(antes?.getClientRects() ?? [])].at(-1)];
+        if (!(caja instanceof HTMLElement) || empieza === undefined || acaba === undefined) return null;
+        // En la misma columna, detrás. En la siguiente, solo si aquí no cabían ya el título y una obra.
+        if (Math.abs(empieza.left - acaba.left) < 60) return 0;
+        const fondo = caja.getBoundingClientRect().bottom - parseFloat(getComputedStyle(caja).paddingBottom);
+        const titulo = parseFloat(getComputedStyle(caja).fontSize) * 12;
+        return Math.max(0, Math.round(fondo - acaba.bottom - titulo));
+      });
+      expect(sobra, `${ruta} a ${width} × ${height}`).toBe(0);
+    }
+  }
+  await page.emulateMedia({ media: 'print' });
+  const salto = await page.evaluate(() => {
+    const lista = document.querySelector('.paginas > .ed-obras-citadas');
+    return lista === null ? null : getComputedStyle(lista).breakBefore;
+  });
+  expect(salto, 'al imprimir').toBe('auto');
+});
+
 for (const ruta of [...CAPITULOS, SIN_LAMINA]) {
   test(`${ruta}: se pasan todas sus hojas, y ninguna se queda clavada ni se mueve sola`, async ({ page }) => {
     test.setTimeout(180_000);

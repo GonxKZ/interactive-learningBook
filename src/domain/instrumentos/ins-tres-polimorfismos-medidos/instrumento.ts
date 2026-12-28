@@ -144,7 +144,7 @@ function examinarManera(estado: Estado, manera: Manera): PiezaViva {
     id: manera,
     padre: null,
     nombre: COMO_SE_LLAMA[manera],
-    valor: `${viajes} ${viajes === 1 ? 'viaje' : 'viajes'} y ${fallos} ${fallos === 1 ? 'fallo' : 'fallos'}`,
+    valor: `${viajes} ${viajes === 1 ? 'viaje' : 'viajes'} y ${fallos} ${fallos === 1 ? 'salto fallado' : 'saltos fallados'}`,
     explicacion: QUE_ES[manera],
     partes: zonas.flatMap(({ linea, lineas }) =>
       Array.from({ length: lineas }, (_, i) => lineaDe(manera, linea + i)),
@@ -285,14 +285,18 @@ const escenarios: Mesa<Configuracion, Estado, Accion, Suceso>['escenarios'] = [
     fotogramas: [8, CUANTAS],
     prediccion: {
       pregunta: '¿Qué le pasa a la de `virtual` al ordenar sus punteros?',
-      opciones: ['Falla menos y trae menos', 'Falla menos y trae más', 'Falla lo mismo y trae menos'],
+      opciones: [
+        'Falla menos saltos y hace menos viajes',
+        'Falla menos saltos y hace más viajes',
+        'Falla los mismos saltos y hace menos viajes',
+      ],
       segun: 'las-dos-historias',
       correcta: ([{ estado: antes }, { estado: despues }]) => {
         if (despues.cuentas.virtual.fallos >= antes.cuentas.virtual.fallos) return 2;
         return viajesDe(despues, 'virtual') > viajesDe(antes, 'virtual') ? 1 : 0;
       },
       explicacion: ([{ estado: antes }, { estado: despues }]) =>
-        `Los fallos bajan de ${antes.cuentas.virtual.fallos} a ${despues.cuentas.virtual.fallos} y los viajes suben de ${viajesDe(antes, 'virtual')} a ${viajesDe(despues, 'virtual')}. Los objetos siguen donde estaban, y ahora se recorren tres veces a saltos. En el ejemplo, con un millón de figuras, tarda más que antes: ${numeroEscrito(MEDIDO.ordenadas.virtual)} veces lo que la plantilla, en vez de ${numeroEscrito(MEDIDO.desordenadas.virtual)}.`,
+        `Los saltos fallados bajan de ${antes.cuentas.virtual.fallos} a ${despues.cuentas.virtual.fallos} y los viajes suben de ${viajesDe(antes, 'virtual')} a ${viajesDe(despues, 'virtual')}. Los objetos siguen donde estaban, y ahora se recorren tres veces a saltos. En el ejemplo, con un millón de figuras, tarda más que antes: ${numeroEscrito(MEDIDO.ordenadas.virtual)} veces lo que la plantilla, en vez de ${numeroEscrito(MEDIDO.desordenadas.virtual)}.`,
     },
   },
   {

@@ -134,13 +134,13 @@ test('las respuestas salen de las historias', () => {
       ? []
       : [prediccion.opciones[prediccion.correcta([uno, final(comparar.configuracion)])]];
   });
-  expect(respuestas).toEqual(['El triple', 'Falla menos y trae más']);
+  expect(respuestas).toEqual(['El triple', 'Falla menos saltos y hace más viajes']);
 });
 
 const porManera = (estado: Estado, manera: Manera): string => motor.examinar(estado, manera)?.valor ?? '';
 test('cada línea dice qué lleva y dónde está', () => {
   const estado = acabar('desordenadas');
-  expect(porManera(estado, 'virtual')).toBe('15 viajes y 16 fallos');
+  expect(porManera(estado, 'virtual')).toBe('15 viajes y 16 saltos fallados');
   const mirar = (id: string): readonly [string, string] => {
     const pieza = motor.examinar(estado, id);
     return [pieza?.explicacion ?? '', pieza?.valor ?? ''];

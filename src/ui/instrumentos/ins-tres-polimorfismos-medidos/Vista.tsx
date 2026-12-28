@@ -113,11 +113,8 @@ function UnaManera({
     <div className="tres-manera">
       <p {...pieza(manera)}>
         <code>{manera}</code>
-        <span>
-          <b data-valor>
-            {viajes} {viajes === 1 ? 'viaje' : 'viajes'} y {fallos} {fallos === 1 ? 'fallo' : 'fallos'}
-          </b>
-        </span>
+        <b>{viajes}</b>
+        <b>{fallos}</b>
       </p>
       <div className="tres-memoria">
         {zonasDe(manera, orden).map((zona, cual) =>
@@ -150,6 +147,10 @@ function UnaManera({
 
 const Vista = ({ estado, sucesos, paso, pieza }: Props) => (
   <Dibujo paso={paso} mira="[data-llega]">
+    <p className="tres-cabecera" aria-hidden>
+      <span>viajes</span>
+      <span>saltos fallados</span>
+    </p>
     {MANERAS.map((manera) => (
       <UnaManera key={manera} estado={estado} sucesos={sucesos} manera={manera} pieza={pieza} />
     ))}

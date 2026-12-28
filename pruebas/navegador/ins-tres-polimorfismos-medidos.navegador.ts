@@ -30,29 +30,20 @@ async function abrir(pagina: Page, escena: string, ancho = 1100, alto = 900): Pr
   return mesa;
 }
 
-const cuenta = (mesa: Locator): Promise<string[]> =>
-  mesa
-    .locator('[data-valor]')
-    .filter({ hasText: /viajes?/u })
-    .allTextContents();
+/** Los viajes y los saltos fallados de cada manera. */
+const cuenta = (mesa: Locator): Promise<string[]> => mesa.locator('.tres-manera > p > b').allTextContents();
 
-test('ordenar la lista quita los fallos, y a la virtual le cuesta más viajes', async ({ page }) => {
+test('al ordenar la lista se fallan menos saltos, y a la virtual le cuesta más viajes', async ({ page }) => {
   const mesa = await abrir(page, 'libre');
   await mesa.getByRole('radio', { name: 'Como llegaron', exact: true }).check();
   await tira(mesa).press('End');
-  await expect
-    .poll(() => cuenta(mesa))
-    .toEqual(['15 viajes y 16 fallos', '9 viajes y 16 fallos', '5 viajes y 0 fallos']);
+  await expect.poll(() => cuenta(mesa)).toEqual(['15', '16', '9', '16', '5', '0']);
   await mesa.getByRole('radio', { name: 'La lista ordenada', exact: true }).check();
   await tira(mesa).press('End');
-  await expect
-    .poll(() => cuenta(mesa))
-    .toEqual(['22 viajes y 3 fallos', '9 viajes y 3 fallos', '5 viajes y 0 fallos']);
+  await expect.poll(() => cuenta(mesa)).toEqual(['22', '3', '9', '3', '5', '0']);
   await mesa.getByRole('radio', { name: 'Pedidas en orden', exact: true }).check();
   await tira(mesa).press('End');
-  await expect
-    .poll(() => cuenta(mesa))
-    .toEqual(['15 viajes y 3 fallos', '9 viajes y 3 fallos', '5 viajes y 0 fallos']);
+  await expect.poll(() => cuenta(mesa)).toEqual(['15', '3', '9', '3', '5', '0']);
 });
 
 test('con una caché en la que cabe todo, el orden de la lista ya no cuesta viajes', async ({ page }) => {
@@ -60,7 +51,7 @@ test('con una caché en la que cabe todo, el orden de la lista ya no cuesta viaj
   await mesa.getByRole('radio', { name: 'La lista ordenada', exact: true }).check();
   await mesa.getByRole('radio', { name: '16', exact: true }).check();
   await tira(mesa).press('End');
-  await expect.poll(async () => (await cuenta(mesa))[0]).toBe('15 viajes y 3 fallos');
+  await expect.poll(async () => (await cuenta(mesa)).slice(0, 2)).toEqual(['15', '3']);
 });
 
 test('en un teléfono se toca una línea y dice qué hay en ella', async ({ page }) => {

@@ -1,12 +1,32 @@
 @import '../formas/formas.css';
 
 @layer componentes {
+  /* Las dos cifras de cada manera, en columna debajo de lo que son. */
+  .tres-cabecera,
   .tres-manera > p {
-    display: flex;
-    gap: var(--e3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3rem 6rem;
     align-items: center;
-    justify-content: space-between;
+    text-align: end;
+  }
+
+  .tres-cabecera {
+    margin-block-end: -0.5rem;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.2;
+  }
+
+  .tres-cabecera > :first-child {
+    grid-column: 2;
+  }
+
+  .tres-manera > p {
     min-block-size: var(--dedo);
+  }
+
+  .tres-manera > p > code {
+    text-align: start;
   }
 
   .tres-manera code,
@@ -142,8 +162,17 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
+    .tres-cabecera,
     .tres-manera > p {
-      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .tres-cabecera > :first-child {
+      grid-column: 1;
+    }
+
+    .tres-manera > p > code {
+      grid-column: 1 / -1;
     }
 
     .tres-tiempos {

@@ -345,16 +345,22 @@ const lamina: Lamina = {
         { pieza: 'trozo/numero', texto: 'Y ahí está el 92. Una cuenta y una lectura.' },
         {
           pieza: 'lista/primero',
-          texto: 'En la lista se empieza por el primer nodo, porque de los otros no se sabe nada.',
+          texto:
+            'En la lista solo se sabe dónde está el primero, así que se empieza por la posición 0 y se cuenta.',
+        },
+        {
+          pieza: 'nodo/siguiente',
+          texto: 'La dirección del 14 está escrita en el nodo del 3. Con ella se llega a la posición 1.',
         },
         {
           pieza: 'nodo/siguiente',
           texto:
-            'Del 3 se salta al 14, del 14 al 15 y del 15 al 92. Cada salto necesita la dirección que ha traído el anterior.',
+            'La del 15 está en el del 14. Hasta que no se ha leído ese nodo no se puede ir a buscar el siguiente.',
         },
         {
-          pieza: 'nodo/numero',
-          texto: 'Es el mismo 92. Para llegar al de la posición mil harían falta mil saltos.',
+          pieza: 'nodo/siguiente',
+          texto:
+            'Y con otro salto, el mismo 92. Han sido tres. Para llegar al de la posición mil harían falta mil.',
         },
       ],
     },
@@ -478,18 +484,22 @@ const lamina: Lamina = {
     },
     {
       id: 'lista-vacia',
-      titulo: 'Una lista vacía, y el primero que entra',
+      titulo: 'Una lista vacía, y los dos primeros que entran',
       pasos: [
         {
           pieza: 'lista',
           texto:
             'Sin ningún nodo, las dos direcciones del objeto son la suya: el centinela va delante y detrás de sí mismo.',
         },
-        { pieza: 'nodo', texto: 'Entra el 3. Sus dos vecinos son el centinela.' },
         {
-          pieza: 'lista/ultimo',
+          pieza: 'nodo',
           texto:
-            'El primero y el último son el mismo nodo, y nadie ha tenido que preguntar si la lista estaba vacía.',
+            'Entra el 3. Sus dos vecinos son el centinela, y para el objeto es a la vez el primero y el último.',
+        },
+        {
+          pieza: 'nodo',
+          texto:
+            'Entra el 14 detrás de él. Se escriben cuatro direcciones, igual que con el 3, y ninguna de las dos veces se ha preguntado si la lista estaba vacía.',
         },
       ],
     },

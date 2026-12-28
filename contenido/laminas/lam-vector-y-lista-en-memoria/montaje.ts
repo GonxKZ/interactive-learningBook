@@ -9,7 +9,7 @@
  * En una mudanza, el trozo de antes está detrás del nuevo. Un nodo que entra se pone entre los dos renglones: puede estar
  * en cualquier sitio, porque a él se llega por su dirección.
  */
-import { atril, caja, conCamara, flecha, letra } from '#dominio/montaje/formas.ts';
+import { atril, caja, conCamara, dePie, flecha, letra } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { CABEN, REPOSO } from './casos.ts';
@@ -311,6 +311,18 @@ function elNodo(estado: Estado, cual: Cual, { dice, siguiente, anterior }: Nodo)
   ];
 }
 
+/** Delante del nodo al que ha llegado quien los cuenta, por qué posición va. Por ahí no pasa ningún cordel. */
+function laCuenta(estado: Estado): readonly Solido[] {
+  const { cuenta } = estado.lista;
+  if (cuenta === null) return [];
+  return [
+    dePie('cuenta', cuenta.pieza, [xDelNodo(cuenta.en, 2), 0, 7.5], [6.2, 1.7, 0.3], 'oro', {
+      ...{ renglones: [`posición ${cuenta.en}`], cuerpo: 1.1, letra: 'interfaz', echada: 34 },
+      luz: luzDe(estado, 'cuenta'),
+    }),
+  ];
+}
+
 const CUALES = ['0', '1', '2', '3', 'nuevo'] as const satisfies readonly Cual[];
 
 function laLista(estado: Estado): readonly Solido[] {
@@ -342,6 +354,7 @@ function laLista(estado: Estado): readonly Solido[] {
       const nodo = nodos[cual];
       return nodo === undefined ? [] : elNodo(estado, cual, nodo);
     }),
+    ...laCuenta(estado),
     ...(losDemas
       ? [
           caja(

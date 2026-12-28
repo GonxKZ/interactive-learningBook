@@ -52,6 +52,8 @@ export interface Lista {
   readonly ultimo: Destino;
   readonly cuantos: number;
   readonly losDemas: boolean;
+  /** El nodo al que ha llegado quien va contando desde el primero, y de qué pieza se habla mientras tanto. */
+  readonly cuenta: { readonly en: '0' | '1' | '2' | '3'; readonly pieza: string } | null;
 }
 
 export interface Estado {
@@ -81,7 +83,10 @@ const NODOS = {
   '2': { dice: 15, siguiente: '3', anterior: '1' },
   '3': { dice: 92, siguiente: 'los-demas', anterior: '2' },
 } as const satisfies Lista['nodos'];
-const LISTA: Lista = { nodos: NODOS, primero: '0', ultimo: 'los-demas', cuantos: HAY, losDemas: true };
+const LISTA: Lista = {
+  ...{ nodos: NODOS, primero: '0', ultimo: 'los-demas', cuantos: HAY, losDemas: true },
+  cuenta: null,
+};
 
 export const REPOSO: Estado = { vector: VECTOR, lista: LISTA, cuenta: {}, luces: [] };
 
@@ -141,6 +146,13 @@ const SOLO_EL_3 = { '0': { ...EL_3, siguiente: 'centinela' } } as const satisfie
 const CON_UNO: Partial<Lista> = {
   ...{ nodos: SOLO_EL_3, primero: '0', ultimo: '0', cuantos: 1, losDemas: false },
 };
+const EL_3_Y_EL_14 = {
+  '0': EL_3,
+  '1': { ...EL_14, siguiente: 'centinela' },
+} as const satisfies Lista['nodos'];
+const CON_DOS: Partial<Lista> = {
+  ...{ nodos: EL_3_Y_EL_14, primero: '0', ultimo: '1', cuantos: 2, losDemas: false },
+};
 
 const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'recorrer-el-vector': [
@@ -169,9 +181,22 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'el-cuarto-en-cada-una': [
     delVector({}, 'vector-inicio', 'cordel-inicio'),
     delVector({}, numero(92)),
-    deLaLista({}, 'lista-primero', 'cordel-primero'),
-    deLaLista({}, ...['0', '1', '2'].flatMap((i) => [`siguiente-${i}`, `cordel-siguiente-${i}`])),
-    deLaLista({}, 'guardado-3'),
+    deLaLista(
+      { cuenta: { en: '0', pieza: 'lista/primero' } },
+      ...['cuenta', 'nodo-0', 'lista-primero', 'cordel-primero'],
+    ),
+    deLaLista(
+      { cuenta: { en: '1', pieza: 'nodo/siguiente' } },
+      ...['cuenta', 'nodo-1', 'siguiente-0', 'cordel-siguiente-0'],
+    ),
+    deLaLista(
+      { cuenta: { en: '2', pieza: 'nodo/siguiente' } },
+      ...['cuenta', 'nodo-2', 'siguiente-1', 'cordel-siguiente-1'],
+    ),
+    deLaLista(
+      { cuenta: { en: '3', pieza: 'nodo/siguiente' } },
+      ...['cuenta', 'nodo-3', 'siguiente-2', 'cordel-siguiente-2', 'guardado-3'],
+    ),
   ],
   'leer-una-casilla-libre': [
     delVector({}, 'vector-inicio', 'cordel-inicio'),
@@ -224,8 +249,16 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   ],
   'lista-vacia': [
     deLaLista(VACIA, 'lista-primero', 'lista-ultimo', 'cordel-primero', 'cordel-ultimo'),
-    deLaLista(CON_UNO, 'siguiente-0', 'anterior-0', 'cordel-siguiente-0', 'cordel-anterior-0'),
-    deLaLista(CON_UNO, 'lista-primero', 'lista-ultimo', 'cordel-primero', 'cordel-ultimo'),
+    deLaLista(
+      CON_UNO,
+      ...['lista-primero', 'cordel-primero', 'lista-ultimo', 'cordel-ultimo'],
+      ...['siguiente-0', 'cordel-siguiente-0', 'anterior-0', 'cordel-anterior-0'],
+    ),
+    deLaLista(
+      CON_DOS,
+      ...['lista-ultimo', 'cordel-ultimo', 'siguiente-0', 'cordel-siguiente-0'],
+      ...['siguiente-1', 'cordel-siguiente-1', 'anterior-1', 'cordel-anterior-1'],
+    ),
   ],
 };
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;

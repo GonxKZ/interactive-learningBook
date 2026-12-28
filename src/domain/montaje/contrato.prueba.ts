@@ -197,7 +197,8 @@ describe('los pasos en los que no ocurre nada', () => {
     ],
   };
   const sinMotivo = (modulo: Exportado) => pasosSinMotivo(modulo, [deTres]);
-  const es = (paso: number) => expect.stringContaining(`el paso ${String(paso)} es igual que el anterior`);
+  const es = (paso: number): string =>
+    `En «sube», el paso ${String(paso)} es igual que el anterior y solo se señala otra cosa. Haz que ocurra algo, o di por qué no en \`SIN_CAMBIO\`, en «sube/${String(paso)}»`;
 
   it('ninguno, si cada uno cambia de sitio o de letra, por fuera o por dentro', () => {
     expect(sinMotivo(con3(con(0), con(1), con(2)))).toEqual([]);

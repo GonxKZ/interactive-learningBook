@@ -37,31 +37,24 @@ jobs:
         with:
           ref: ${{ inputs.rama }}
       - uses: ./.github/actions/preparar
-      # De esta misma versión: así valen también para una rama que se abrió antes de que existieran.
-      - name: Traer las fotos
-        if: inputs.fotos
+      # Las herramientas son de esta versión, y las láminas, de la rama que se pide.
+      - name: Traer el fotógrafo
         run: |
           git fetch --quiet --depth=1 origin "$GITHUB_SHA"
-          git checkout FETCH_HEAD -- pruebas/navegador/fotos.navegador.ts
-      # Lo que se escribe en el formulario llega como variables: así nunca se ejecuta como parte de la orden.
-      - name: Medir
+          git show FETCH_HEAD:.github/laminas.mjs > "$RUNNER_TEMP/laminas.mjs"
+          sed -i -E 's/^(\s*integrations: )\[.*\],$/\1[react(), mdx()],/' astro.config.ts
+      - name: Fotografiar
         shell: bash
         env:
           CUALES: ${{ inputs.cuales }}
-          ARCHIVOS: ${{ inputs.archivos }}${{ inputs.fotos && ' fotos.navegador.ts' || '' }}
-          FOTOS: ${{ inputs.fotos && format('{0}/fotos', runner.temp) || '' }}
+          CHROME_ARGS: --enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist
         run: |
-          read -ra nombres <<<"$ARCHIVOS"
-          pnpm navegador --workers=3 --grep="$CUALES" "${nombres[@]/#/pruebas/navegador/}"
+          (ASTRO_DEV_BACKGROUND=0 node node_modules/astro/bin/astro.mjs dev --port 4591 --host 127.0.0.1 > "$RUNNER_TEMP/taller.log" 2>&1 &)
+          for _ in $(seq 100); do curl -s -m 20 -o /dev/null http://127.0.0.1:4591/src/ui/estilo/tokens.css && break; sleep 1; done
+          read -ra cuales <<<"$CUALES"
+          TALLER="$PWD" node "$RUNNER_TEMP/laminas.mjs" 4591 "$RUNNER_TEMP/fotos" "${cuales[@]}" || { tail -20 "$RUNNER_TEMP/taller.log"; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: fallos
-          path: test-results
-          if-no-files-found: ignore
-          retention-days: 2
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always() && inputs.fotos
+        if: always()
         with:
           name: fotos
           path: ${{ runner.temp }}/fotos

@@ -4,7 +4,7 @@
  * al fondo, de dónde ha venido todo, con dos montones: lo que ha viajado y lo que se usa. Un piso son 128 bytes.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, cartela, conCamara, flecha, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, cartela, conCamara, flecha, medidaDe, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -125,7 +125,11 @@ function carriles(estado: Estado): readonly Solido[] {
       'dice/sectores',
       'sectores',
       [7.6, 0, LETREROS],
-      { renglones: [`${String(sectoresDe(estado).length)} sectores`], cuerpo: 0.95, ancho: 11.4 },
+      {
+        renglones: [enciende === 'warp' ? '…' : `${String(sectoresDe(estado).length)} sectores`],
+        cuerpo: 0.95,
+        ancho: 11.4,
+      },
       { luz: luzDe(estado, 'sectores') },
     ),
   ];
@@ -197,6 +201,8 @@ const varios = (
   copias: { cuantas: [cuantos, 1, 1], paso: [paso, 1, 1] },
 });
 
+const [ANCHO_DE_LA_CUENTA] = medidaDe({ renglones: ['viajan 1024'], cuerpo: 1.15 });
+
 /** Los cuatro sectores de una línea, uno al lado de otro. */
 const piso4 = (id: string, [x, y, z]: V3, material: Material, mas: Mas): Solido => ({
   ...caja(id, 'dram', [x - 1.5 * 0.86, y, z], [0.78, 0.34, 2.2], material, mas),
@@ -208,6 +214,7 @@ function memorias(estado: Estado): readonly Solido[] {
   const viajan = sectoresDe(estado).length / EN_UNA_LINEA;
   const [MONTON, VIAJA, USA] = [2.7, FONDO - 1.6, FONDO + 1.4];
   const enCuenta = enciende === 'dram';
+  const contado = enCuenta || enciende === null;
   const nombre = (id: string, pieza: string, dice: string, x: number, z: number): readonly Solido[] =>
     cartela(id, pieza, [x, 0, z], { renglones: [dice], cuerpo: 1.15 });
   return [
@@ -235,7 +242,12 @@ function memorias(estado: Estado): readonly Solido[] {
       'dice/bytes',
       'dram',
       [MONTON + 6.9, 0, USA],
-      { renglones: [`viajan ${String(viajan * 128)}`, 'se usan 128'], cuerpo: 1.15 },
+      {
+        renglones: [`viajan ${contado ? String(viajan * 128) : '…'}`, 'se usan 128'],
+        cuerpo: 1.15,
+        // Lo que mide con el número más largo, para que no cambie al contar.
+        ancho: ANCHO_DE_LA_CUENTA,
+      },
       { luz: luzDe(estado, 'dram') },
     ),
   ];

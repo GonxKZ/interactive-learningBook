@@ -119,9 +119,16 @@ function memoria(estado: Estado): readonly Solido[] {
         cuerpo: 1.3,
       }),
     ),
-    // La palabra de más de cada fila. Aparcadas a un lado, o ya metidas en la tabla, donde caen en diagonal.
+    // La palabra de más de cada fila. Aparcadas a un lado, en su bandeja, o ya metidas en la tabla, donde caen en diagonal.
+    caja(
+      'relleno/bandeja',
+      'relleno',
+      [xDe(BANCOS) + 0.6, 0, (-(BANCOS - 1) * FONDO) / 2],
+      [0.95, 0.08, BANCOS * FONDO + 0.15],
+      'resina',
+    ),
     ...Array.from({ length: BANCOS }, (_, fila) => {
-      const [x, y, z] = dentro ? celdaDe(33 * fila + 32) : [xDe(BANCOS) + 0.6, 0, -fila * FONDO];
+      const [x, y, z] = dentro ? celdaDe(33 * fila + 32) : [xDe(BANCOS) + 0.6, 0.08, -fila * FONDO];
       return caja(`relleno/${String(fila)}`, 'relleno', [x, y, z], [0.7, 0.12, 0.17], 'oxido', {
         luz: luzDe(estado, 'relleno', 0.9),
         turno: 0.2,
@@ -161,6 +168,8 @@ const pasadasDe = (estado: Estado): number => Math.max(...pedidosDe(estado).map(
 function carriles(estado: Estado): readonly Solido[] {
   const { piden, momento } = estado;
   const pide = momento !== 'antes';
+  // Hasta que no salen no se sabe cuántas veces ha habido que ir.
+  const contadas = momento === 'fuera' || momento === 'pasando';
   const palabra = PIDEN[piden];
   return [
     {
@@ -181,7 +190,7 @@ function carriles(estado: Estado): readonly Solido[] {
     ).flat(),
     ...cartela(
       'dice/piden',
-      'carril',
+      'palabra',
       [-6.3, 0, LETREROS],
       {
         renglones: [
@@ -200,7 +209,7 @@ function carriles(estado: Estado): readonly Solido[] {
       [6.5, 0, LETREROS],
       {
         renglones: [
-          pide ? `${String(pasadasDe(estado))} ${pasadasDe(estado) === 1 ? 'pasada' : 'pasadas'}` : '…',
+          contadas ? `${String(pasadasDe(estado))} ${pasadasDe(estado) === 1 ? 'pasada' : 'pasadas'}` : '…',
         ],
         cuerpo: 1.2,
         ancho: 12.4,

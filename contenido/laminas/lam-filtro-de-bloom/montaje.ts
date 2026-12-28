@@ -5,7 +5,7 @@
  * porque el filtro no sabe quién subió cada una. Los sitios son los que da el programa del capítulo.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, cartela, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, cartela, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 /** Los tres sitios de cada una, seguidos y por bloques. */
@@ -101,6 +101,8 @@ function filas(estado: Estado): readonly Solido[] {
   const luzDe = (pieza: string): number => (estado.cual === pieza ? 0.3 : 0);
   return [
     caja('tabla', 'bits', [0, 0, FILA.seguidos], [BITS * PASO + 0.4, SUELO, 1.7], 'carton'),
+    // La ranura en la que se hunden las que están a cero. Con ella se ven las treinta y dos a la vez al mirar esas.
+    caja('ceros/ranura', 'bits/ceros', [0, SUELO, FILA.seguidos], [BITS * PASO, 0.04, 0.95], 'resina'),
     ...[0, BITS - 1].flatMap((bit) =>
       cartela(`numero/${String(bit)}`, 'bits', [xDe('seguidos', bit) * 1.13, 0, FILA.seguidos], {
         renglones: [String(bit)],
@@ -120,6 +122,11 @@ function filas(estado: Estado): readonly Solido[] {
         { tono: -0.15, luz: luzDe(deBloque(bloque)) },
       ),
     ),
+    tarjeta('bloques/dice', 'bloques', [-10.4, 0, FILA.bloques + 1.6], {
+      renglones: ['por bloques'],
+      cuerpo: 0.8,
+      grosor: 0.12,
+    }),
     ...Array.from({ length: BITS }, (_, bit) =>
       clavija(estado, 'bloques', bit, deBloque(Math.floor(bit / 8))),
     ),

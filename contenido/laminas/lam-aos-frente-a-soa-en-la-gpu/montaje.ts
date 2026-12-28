@@ -159,7 +159,7 @@ function juntas(estado: Estado): readonly Solido[] {
       enciende === null || suya,
     ),
     ...cartela('juntas/dice', 'juntas', [JUNTAS, 0, LETRERO], {
-      renglones: [lee === 'todo' ? 'p[i]' : 'p[i].x', '32 sectores'],
+      renglones: [lee === 'todo' ? 'p[i]' : 'p[i].x', viajan ? '32 sectores' : '…'],
       cuerpo: 1.1,
       ancho: 13.6,
     }),
@@ -170,6 +170,8 @@ function aparte(estado: Estado): readonly Solido[] {
   const { lee, enciende } = estado;
   const [equis, demas] = ['aparte/equis', 'aparte/los-demas'] as const;
   const todo = lee === 'todo';
+  // Con los ocho campos no se sabe cuántos son hasta que se han visto los otros siete.
+  const contado = enciende === null || enciende === demas || (!todo && enciende === equis);
   return [
     caja(
       'aparte',
@@ -206,7 +208,7 @@ function aparte(estado: Estado): readonly Solido[] {
       enciende === null || enciende === equis,
     ),
     ...cartela('aparte/dice', 'aparte', [APARTE, 0, LETRERO], {
-      renglones: todo ? ['x[i], y[i], z[i]…', '32 sectores'] : ['x[i]', '4 sectores'],
+      renglones: [todo ? 'x[i], y[i], z[i]…' : 'x[i]', contado ? `${todo ? '32' : '4'} sectores` : '…'],
       cuerpo: 1.1,
       ancho: 13.6,
     }),

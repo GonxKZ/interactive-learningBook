@@ -4,7 +4,7 @@
  * de la que se habla, y al pasar a otra cambian sus letras.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, flecha, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -142,6 +142,8 @@ function panel({ cual, seCuenta }: Estado): readonly Solido[] {
   const [izquierda, derecha] = [6.1, 12.5];
   const todo = filas * RENGLON + 0.3;
   const [, fondoY, fondoZ] = alto(todo / 2, X);
+  /** El centro de los cinco renglones negros. */
+  const tablero = alto((LENGUAJES.length * RENGLON) / 2 + 0.15, X);
   return [
     caja(
       'panel/tabla',
@@ -167,39 +169,25 @@ function panel({ cual, seCuenta }: Estado): readonly Solido[] {
       { renglones: [rotulo], cuerpo: CUERPO, ancho: izquierda + derecha, fondo: RENGLON - 0.1, grosor: 0.12 },
       { giro, luz: seCuenta ? 0.6 : 0 },
     ),
-    ...LENGUAJES.flatMap((lenguaje, i): readonly Solido[] => [
-      tarjeta(
-        `panel/lenguaje/${lenguaje}`,
-        pieza,
-        alto(renglon(i + 1), X - derecha / 2 - 0.05),
-        {
-          renglones: [lenguaje],
-          cuerpo: CUERPO,
-          ancho: izquierda - 0.1,
-          fondo: RENGLON - 0.1,
-          grosor: 0.12,
-          material: 'resina',
-          tinta: 'claro',
-          letra: 'interfaz',
-        },
-        { giro },
-      ),
-      tarjeta(
-        `panel/nombre/${lenguaje}`,
-        pieza,
-        alto(renglon(i + 1), X + izquierda / 2),
-        {
-          renglones: [en[i] ?? ''],
-          cuerpo: CUERPO,
-          ancho: derecha,
-          fondo: RENGLON - 0.1,
-          grosor: 0.12,
-          material: 'resina',
-          tinta: 'claro',
-        },
-        { giro },
-      ),
-    ]),
+    // De una pieza: con una tarjeta por nombre, la rendija de una a otra se ve en unos renglones y en otros no.
+    caja('panel/negro', pieza, tablero, [izquierda + derecha, 0.12, LENGUAJES.length * RENGLON], 'resina', {
+      giro,
+      impresos: LENGUAJES.flatMap((lenguaje, i) => {
+        const baja = (i - (LENGUAJES.length - 1) / 2) * RENGLON;
+        return [
+          letra(lenguaje, CUERPO, [-derecha / 2, baja], { tinta: 'claro', letra: 'interfaz' }),
+          letra(en[i] ?? '', CUERPO, [izquierda / 2, baja], { tinta: 'claro' }),
+        ];
+      }),
+    }),
+    caja(
+      'panel/raya',
+      pieza,
+      [X + (izquierda - derecha) / 2, tablero[1] + 0.07, tablero[2] + 0.07],
+      [0.12, 0.12, LENGUAJES.length * RENGLON],
+      'aluminio',
+      { giro },
+    ),
   ];
 }
 

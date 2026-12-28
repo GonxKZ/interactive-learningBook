@@ -2,10 +2,10 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva, RelacionViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { escribir, limpiar } from './expresion.ts';
+import { escribir, leer, limpiar, seLee, sueltasDe } from './expresion.ts';
 import type { Expresion, NoSeLee } from './expresion.ts';
-import { ARGUMENTOS, FUERA, PROCEDIMIENTOS, preparar } from './procedimientos.ts';
-import type { IdProcedimiento, Instruccion, Llamada, Preparado } from './procedimientos.ts';
+import { ANCHO, ARGUMENTOS, FUERA, PROCEDIMIENTOS, preparar } from './procedimientos.ts';
+import type { Instruccion, Llamada, Preparado } from './procedimientos.ts';
 
 export type Configuracion = Llamada;
 
@@ -13,6 +13,8 @@ export type Configuracion = Llamada;
 export interface Apunte {
   readonly parametro: string;
   readonly valor: number;
+  /** Si se ha calculado para guardar algo en él, el sitio que es: `v[1]`. */
+  readonly sitio: string | null;
 }
 
 export interface Memoria {
@@ -31,18 +33,16 @@ export interface Estado extends Configuracion {
   readonly preparado: Preparado | NoSeLee;
   readonly donde: number;
   readonly memoria: Memoria;
-  readonly veces: Readonly<Record<string, number>>;
+  /** Uno por cada vez que se ha calculado un argumento, desde que se entró. */
+  readonly apuntes: readonly Apunte[];
+  /** Los del último paso. */
   readonly ultimos: readonly Apunte[];
   readonly pasos: number;
   readonly fin: 'bien' | 'no-acaba' | Tropiezo | null;
 }
 
 export type Accion =
-  | { readonly tipo: 'sigue' }
-  | { readonly tipo: 'cambia-el-procedimiento'; readonly procedimiento: IdProcedimiento }
-  | { readonly tipo: 'cambia-un-argumento'; readonly parametro: string; readonly texto: string }
-  | { readonly tipo: 'cambia-el-modo'; readonly parametro: string }
-  | { readonly tipo: 'cambia-el-renombrado'; readonly renombra: boolean };
+  { readonly tipo: 'sigue' } | { readonly tipo: 'cambia-el-modo'; readonly parametro: string };
 
 interface ConPiezas {
   readonly piezas: readonly IdPieza[];
@@ -54,6 +54,8 @@ export type Suceso =
       readonly instruccion: Instruccion;
       readonly valor: number;
       readonly apuntes: readonly Apunte[];
+      /** La variable en la que ha escrito, si ha escrito en alguna. */
+      readonly destino: IdPieza | null;
       readonly acaba: boolean;
     } & ConPiezas)
   | ({ readonly tipo: 'tropieza'; readonly porque: string } & ConPiezas)
@@ -65,7 +67,6 @@ export type Suceso =
 export const AL_EMPEZAR = { variables: { i: 3, t: 7 }, v: [2, 4, 1, 3] } as const;
 /** Con la fórmula que se quiera puede no acabar nunca, así que se corta. */
 export const MAXIMO = 80;
-const ANCHO = 24;
 
 export const conComa = (valor: number): string => String(Number(valor.toFixed(4))).replace('.', ',');
 
@@ -89,7 +90,7 @@ function empezar({ procedimiento, argumentos, porValor, renombra }: Configuracio
     preparado,
     donde: 0,
     memoria: { ...AL_EMPEZAR, dentro: Object.fromEntries(dentro.map((cual) => [cual, null])) },
-    veces: Object.fromEntries(parametros.map((cual) => [cual, 0])),
+    apuntes: [],
     ultimos: [],
     pasos: 0,
     fin: null,
@@ -107,12 +108,17 @@ interface Sitio {
   readonly lugar: number;
 }
 
+const nombreDe = ({ de, nombre, lugar }: Sitio): string => (de === 'v' ? `${nombre}[${lugar}]` : nombre);
+
+const piezaDe = ({ de, nombre, lugar }: Sitio): IdPieza =>
+  de === 'v' ? `fuera/${nombre}/${lugar}` : `${de === 'dentro' ? 'dentro' : 'fuera'}/${nombre}`;
+
 /** Calcula expresiones con la memoria de ahora, y apunta cada argumento que haya habido que calcular. */
 function calculadora({ variables, v, dentro }: Memoria, apuntes: Apunte[]) {
   const sitioDe = (e: Expresion): Sitio => {
     if (e.tipo === 'argumento') {
       const sitio = sitioDe(e.expresion);
-      apuntes.push({ parametro: e.parametro, valor: leerDe(sitio) ?? 0 });
+      apuntes.push({ parametro: e.parametro, valor: leerDe(sitio) ?? 0, sitio: nombreDe(sitio) });
       return sitio;
     }
     if (e.tipo === 'elemento') {
@@ -134,7 +140,7 @@ function calculadora({ variables, v, dentro }: Memoria, apuntes: Apunte[]) {
         return e.valor;
       case 'argumento': {
         const valor = valorDe(e.expresion);
-        apuntes.push({ parametro: e.parametro, valor });
+        apuntes.push({ parametro: e.parametro, valor, sitio: null });
         return valor;
       }
       case 'opera': {
@@ -162,10 +168,15 @@ function guardar(memoria: Memoria, { de, nombre, lugar }: Sitio, valor: number):
   return { ...memoria, [de]: { ...memoria[de], [nombre]: valor } };
 }
 
+/** Un argumento por valor se calcula al entrar, cuando las variables de dentro aún no existen. */
+const antesDeEntrar = (memoria: Memoria): Memoria => ({ ...memoria, dentro: {} });
+
 interface Hecho {
   readonly memoria: Memoria;
   readonly donde: number;
   readonly valor: number;
+  /** Dónde ha escrito. */
+  readonly en: Sitio | null;
 }
 
 function hacer(
@@ -181,29 +192,69 @@ function hacer(
   switch (instruccion.tipo) {
     case 'entra': {
       const sitio: Sitio = { de: 'dentro', nombre: instruccion.parametro, lugar: 0 };
-      const valor = enSuSitio(sitio, valorDe(instruccion.valor));
-      apuntes.push({ parametro: instruccion.parametro, valor });
-      return { memoria: guardar(memoria, sitio, valor), donde: donde + 1, valor };
+      const { valorDe: alEntrar } = calculadora(antesDeEntrar(memoria), apuntes);
+      const valor = enSuSitio(sitio, alEntrar(instruccion.valor));
+      apuntes.push({ parametro: instruccion.parametro, valor, sitio: null });
+      return { memoria: guardar(memoria, sitio, valor), donde: donde + 1, valor, en: sitio };
     }
     case 'asigna': {
       // Primero se sabe dónde se va a guardar y después qué, en ese orden.
       const sitio = sitioDe(instruccion.donde);
       const valor = enSuSitio(sitio, valorDe(instruccion.valor));
-      return { memoria: guardar(memoria, sitio, valor), donde: donde + 1, valor };
+      return { memoria: guardar(memoria, sitio, valor), donde: donde + 1, valor, en: sitio };
     }
-    case 'empieza':
-      return { memoria: guardar(memoria, sitioDe(instruccion.variable), 1), donde: donde + 1, valor: 1 };
+    case 'empieza': {
+      const sitio = sitioDe(instruccion.variable);
+      return { memoria: guardar(memoria, sitio, 1), donde: donde + 1, valor: 1, en: sitio };
+    }
     case 'mira': {
       const [ahora, hasta] = [valorDe(instruccion.variable), valorDe(instruccion.hasta)];
-      return { memoria, donde: ahora > hasta ? instruccion.fuera : donde + 1, valor: hasta };
+      return { memoria, donde: ahora > hasta ? instruccion.fuera : donde + 1, valor: hasta, en: null };
     }
     case 'avanza': {
       const sitio = sitioDe(instruccion.variable);
       const valor = (leerDe(sitio) ?? 0) + 1;
-      return { memoria: guardar(memoria, sitio, valor), donde: instruccion.vuelve, valor };
+      return { memoria: guardar(memoria, sitio, valor), donde: instruccion.vuelve, valor, en: sitio };
     }
   }
 }
+
+/** Cada vez que se ha calculado ese argumento. */
+export const delArgumento = ({ apuntes }: Estado, parametro: string): readonly Apunte[] =>
+  apuntes.filter((uno) => uno.parametro === parametro);
+
+/** Las variables que mira ahora un argumento, y por qué. Uno por valor deja de mirar en cuanto se calcula. */
+function loQueMira({ preparado, memoria, argumentos, porValor }: Estado, parametro: string) {
+  const leido = leer(argumentos[parametro] ?? '', FUERA);
+  const vaPorValor = porValor.includes(parametro);
+  if (preparado.tipo === 'no-se-lee' || !seLee(leido)) return [];
+  if (vaPorValor && memoria.dentro[parametro] !== null) return [];
+  const { sitioDe } = calculadora(vaPorValor ? antesDeEntrar(memoria) : memoria, []);
+  const texto = escribir(leido);
+  const porque = (sitio: Sitio): string => {
+    if (sitio.de === 'dentro')
+      return `Quien llama tiene otra \`${sitio.nombre}\`, y aquí se confunde con esta.`;
+    if (vaPorValor || leido.tipo === 'opera') return `Hace falta para calcular \`${texto}\`.`;
+    if (leido.tipo === 'variable') return 'Es esa misma variable, sin ninguna copia.';
+    return texto === nombreDe(sitio)
+      ? 'Es ese mismo elemento, sin ninguna copia.'
+      : `Ahora mismo, \`${texto}\` es \`${nombreDe(sitio)}\`.`;
+  };
+  const miradas = new Map<IdPieza, string>();
+  for (const suelta of sueltasDe(leido))
+    try {
+      const sitio = sitioDe(suelta);
+      miradas.set(piezaDe(sitio), porque(sitio));
+    } catch (error) {
+      // El índice se sale del array, así que ahora no mira ninguno.
+      if (!(error instanceof NoSePuede)) throw error;
+    }
+  return [...miradas].map(([pieza, explicacion]) => ({ pieza, explicacion }));
+}
+
+/** Las variables que mira ahora un argumento, sin las que solo dicen qué elemento es. */
+export const dondeMira = (estado: Estado, parametro: string): readonly IdPieza[] =>
+  loQueMira(estado, parametro).map(({ pieza }) => pieza);
 
 const textoDe = ({ preparado }: Estado, linea: number): string =>
   preparado.tipo === 'preparado'
@@ -228,23 +279,26 @@ function examinarArgumento(estado: Estado, parametro: string): PiezaViva | null 
   const texto = estado.argumentos[parametro];
   if (texto === undefined) return null;
   const porValor = estado.porValor.includes(parametro);
-  const cuantas = estado.veces[parametro] ?? 0;
-  const relaciones: RelacionViva[] =
-    estado.preparado.tipo === 'preparado'
-      ? [
+  const cuantas = delArgumento(estado, parametro).length;
+  const relaciones: readonly RelacionViva[] =
+    estado.preparado.tipo === 'no-se-lee'
+      ? []
+      : [
           porValor
             ? {
-                tipo: 'copia',
+                tipo: 'alimenta',
                 hacia: `dentro/${parametro}`,
                 explicacion: 'Se calcula al entrar y se guarda en una variable nueva.',
               }
             : {
-                tipo: 'equivale',
+                tipo: 'transforma',
                 hacia: 'programa',
                 explicacion: `Está escrito en todos los sitios donde ponía \`${parametro}\`.`,
               },
-        ]
-      : [];
+          ...loQueMira(estado, parametro).map(
+            ({ pieza, explicacion }) => ({ tipo: 'apunta', hacia: pieza, explicacion }) as const,
+          ),
+        ];
   return {
     id: `argumentos/${parametro}`,
     padre: 'argumentos',
@@ -261,20 +315,39 @@ function examinarArgumento(estado: Estado, parametro: string): PiezaViva | null 
 
 function examinar(estado: Estado, id: string): PiezaViva | null {
   const { procedimiento, preparado, memoria, argumentos } = estado;
-  const [cual = '', parte] = id.split('/');
+  const [cual = '', parte, lugar] = id.split('/');
+  if (lugar !== undefined) {
+    const valor = /^[1-9]\d*$/u.test(lugar) ? memoria.v[Number(lugar) - 1] : undefined;
+    if (cual !== 'fuera' || parte !== 'v' || valor === undefined) return null;
+    return {
+      ...SUELTA,
+      id,
+      padre: 'fuera/v',
+      nombre: `\`v[${lugar}]\``,
+      valor: conComa(valor),
+      explicacion: 'Es un elemento del array de quien llama.',
+    };
+  }
   if (parte !== undefined) {
     if (cual === 'argumentos') return examinarArgumento(estado, parte);
     if (cual === 'fuera') {
-      const valor =
-        parte === 'v' ? memoria.v.map(conComa).join(', ') : dicho(memoria.variables[parte] ?? null);
-      if (parte !== 'v' && !(parte in memoria.variables)) return null;
-      return {
-        ...SUELTA,
-        id,
-        padre: 'fuera',
-        nombre: parte === 'v' ? 'El array `v`' : `\`${parte}\``,
-        valor,
+      const deQuienLlama = {
+        ...{ id, padre: 'fuera', relaciones: [] },
         explicacion: 'Es de quien llama, y sigue ahí cuando el procedimiento acaba.',
+      };
+      if (parte === 'v')
+        return {
+          ...deQuienLlama,
+          nombre: 'El array `v`',
+          valor: memoria.v.map(conComa).join(', '),
+          partes: memoria.v.map((_, donde) => `fuera/v/${donde + 1}`),
+        };
+      if (!(parte in memoria.variables)) return null;
+      return {
+        ...deQuienLlama,
+        nombre: `\`${parte}\``,
+        valor: dicho(memoria.variables[parte]),
+        partes: [],
       };
     }
     if (cual !== 'dentro' || !(parte in memoria.dentro)) return null;
@@ -350,8 +423,8 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
 
 const RAICES: readonly IdPieza[] = ['programa', 'argumentos', 'fuera', 'dentro'];
 
-const todas = (estado: Estado): readonly IdPieza[] =>
-  RAICES.flatMap((id) => [id, ...(examinar(estado, id)?.partes ?? [])]);
+const todas = (estado: Estado, desde: readonly IdPieza[] = RAICES): readonly IdPieza[] =>
+  desde.flatMap((id) => [id, ...todas(estado, examinar(estado, id)?.partes ?? [])]);
 
 const cambiadas = (antes: Estado, ahora: Estado): readonly IdPieza[] =>
   [...new Set([...todas(antes), ...todas(ahora)])].filter((id) =>
@@ -368,35 +441,34 @@ function seguir(estado: Estado): Transicion<Estado, Suceso> {
     return { estado: cortado, sucesos: [{ tipo: 'no-acaba', piezas: cambiadas(estado, cortado) }] };
   }
   const apuntes: Apunte[] = [];
-  const contadas = (): Readonly<Record<string, number>> =>
-    Object.fromEntries(
-      Object.entries(estado.veces).map(([cual, antes]) => [
-        cual,
-        antes + apuntes.filter(({ parametro }) => parametro === cual).length,
-      ]),
-    );
   try {
-    const { memoria, donde: sigue, valor } = hacer(instruccion, estado, preparado.enteras, apuntes);
+    const { memoria, donde: sigue, valor, en } = hacer(instruccion, estado, preparado.enteras, apuntes);
     const acaba = sigue >= preparado.instrucciones.length;
     const siguiente: Estado = {
       ...estado,
       memoria,
       donde: sigue,
-      veces: contadas(),
+      apuntes: [...estado.apuntes, ...apuntes],
       ultimos: apuntes,
       pasos: pasos + 1,
       fin: acaba ? 'bien' : null,
     };
     return {
       estado: siguiente,
-      sucesos: [{ tipo: 'hace', instruccion, valor, apuntes, acaba, piezas: cambiadas(estado, siguiente) }],
+      sucesos: [
+        {
+          ...{ tipo: 'hace', instruccion, valor, apuntes, acaba },
+          destino: en === null ? null : piezaDe(en),
+          piezas: cambiadas(estado, siguiente),
+        },
+      ],
     };
   } catch (error) {
     if (!(error instanceof NoSePuede)) throw error;
     const porque = error.message;
     const parado: Estado = {
       ...estado,
-      veces: contadas(),
+      apuntes: [...estado.apuntes, ...apuntes],
       ultimos: apuntes,
       fin: { tipo: 'tropiezo', porque },
     };
@@ -405,14 +477,6 @@ function seguir(estado: Estado): Transicion<Estado, Suceso> {
       sucesos: [{ tipo: 'tropieza', porque, piezas: cambiadas(estado, parado) }],
     };
   }
-}
-
-function volverAEmpezar(estado: Estado, nueva: Partial<Configuracion>): Transicion<Estado, Suceso> {
-  const siguiente = empezar({ ...estado, ...nueva });
-  return {
-    estado: siguiente,
-    sucesos: [{ tipo: 'vuelve-a-empezar', piezas: cambiadas(estado, siguiente) }],
-  };
 }
 
 const enLista = (partes: readonly string[]): string =>
@@ -449,28 +513,18 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     switch (accion.tipo) {
       case 'sigue':
         return seguir(estado);
-      case 'cambia-el-procedimiento':
-        return volverAEmpezar(estado, {
-          procedimiento: accion.procedimiento,
-          argumentos: ARGUMENTOS[accion.procedimiento],
-          porValor: [],
-        });
-      case 'cambia-un-argumento':
-        if (!(accion.parametro in estado.argumentos))
-          return { estado, sucesos: [{ tipo: 'no-hay', parametro: accion.parametro }] };
-        return volverAEmpezar(estado, {
-          argumentos: { ...estado.argumentos, [accion.parametro]: accion.texto },
-        });
       case 'cambia-el-modo': {
         const { parametro } = accion;
         if (!(parametro in estado.argumentos)) return { estado, sucesos: [{ tipo: 'no-hay', parametro }] };
         const porValor = estado.porValor.includes(parametro)
           ? estado.porValor.filter((cual) => cual !== parametro)
           : [...estado.porValor, parametro];
-        return volverAEmpezar(estado, { porValor });
+        const siguiente = empezar({ ...estado, porValor });
+        return {
+          estado: siguiente,
+          sucesos: [{ tipo: 'vuelve-a-empezar', piezas: cambiadas(estado, siguiente) }],
+        };
       }
-      case 'cambia-el-renombrado':
-        return volverAEmpezar(estado, { renombra: accion.renombra });
     }
   },
   siguiente: ({ preparado, fin }) =>
@@ -481,16 +535,10 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         const linea = lineaDe(estado);
         return linea === null ? 'No queda nada por hacer' : `Ejecuta \`${textoDe(estado, linea).trim()}\``;
       }
-      case 'cambia-el-procedimiento':
-        return `Pasa a \`${accion.procedimiento}\``;
-      case 'cambia-un-argumento':
-        return `Le pasa a \`${accion.parametro}\` otro argumento`;
       case 'cambia-el-modo':
         return estado.porValor.includes(accion.parametro)
           ? `Pasa \`${accion.parametro}\` por nombre`
           : `Pasa \`${accion.parametro}\` por valor`;
-      case 'cambia-el-renombrado':
-        return accion.renombra ? 'Cambia los nombres que chocan' : 'Deja los nombres como están';
     }
   },
   narrar: (suceso) => {
@@ -517,7 +565,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   invariantes: [
     {
       nombre: 'un argumento por valor se calcula una vez como mucho',
-      seCumple: ({ porValor, veces: cuantas }) => porValor.every((cual) => (cuantas[cual] ?? 0) <= 1),
+      seCumple: (estado) => estado.porValor.every((cual) => delArgumento(estado, cual).length <= 1),
     },
     {
       nombre: 'quien llama conserva lo que tenía',

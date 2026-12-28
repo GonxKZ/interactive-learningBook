@@ -371,8 +371,6 @@ Cada mensaje pasa por el núcleo. La lectura de antes necesita cuatro, tuyo al s
 
 Aun así, en los ordenadores corrientes no ganaron. Hoy corren donde no los ves. Los hay en aparatos empotrados y, según los mismos apuntes, en el procesador aparte que Apple dedica a guardar secretos <F id="03-guia_curso-2024-mit-61810-l-org" en="«What's the current situation?»" />. Si esperabas un ganador, no lo hay. El libro de xv6, que ha elegido ser monolítico, dice que nadie ha podido demostrar cuál de las dos organizaciones es mejor <F id="03-libro-2025-xv6-riscv-rev5" en="§2.3, pág. 24" />.
 
-<Lamina id="lam-donde-vive-cada-servicio" />
-
 ## Repartir sin esconder
 
 <Desarrolla tema="exonucleo" />
@@ -386,6 +384,14 @@ La dificultad es comprobar sin entender. Pon dos programas que esperan paquetes 
 Con ese núcleo tan delgado, las operaciones básicas iban entre diez y cien veces más rápido que en Ultrix, el Unix que DEC vendía para la misma máquina <F id="03-paper-1995-engler-exokernel-1995" en="pág. 1" />. El reverso es que cada programa carga con decisiones que antes tomaba el sistema, y dos programas con bibliotecas distintas tienen que ponerse de acuerdo si quieren compartir un archivo.
 
 Al principio descartamos que el reparto lo llevara una biblioteca, porque cualquiera podía saltársela. La de aquí te la puedes saltar cuando quieras. De quién es cada cosa lo sigue vigilando el núcleo, así que solo te estropeas a ti.
+
+Para comparar los tres repartos, pídeles lo mismo. En cada ordenador de la lámina, un programa quiere 100 bytes de un archivo, a partir del 5000, y lo que está encima del oro es lo que corre con todos los permisos. Haz que los lean y después que los vuelvan a leer, porque es a la segunda, con el bloque ya en la memoria y el disco parado, cuando más se diferencian. ¿Quién se había quedado el bloque en cada uno, y qué le cuesta a tu programa llegar hasta él?
+
+<Lamina id="lam-donde-vive-cada-servicio" />
+
+En el monolítico lo tenía el núcleo, y hay que entrar a por él. En el micronúcleo lo tenía el servidor de archivos, que es otro programa, y son dos mensajes, el de pedir y el de contestar. En el exonúcleo no lo tenía nadie más que tu programa, que lo saca de su propia memoria y no le pide nada a nadie.
+
+Si lo que falla es el código de los archivos, el que sale peor parado es el primero, porque ese código está encima del oro y puede llevarse por delante el ordenador entero. En los otros dos se pierde un programa, el servidor que usaban todos o el que llevaba la biblioteca mala. Pero los tres tienen debajo un núcleo, y un error ahí puede pararlo todo, tenga el tamaño que tenga.
 
 ## Un núcleo con demostración
 

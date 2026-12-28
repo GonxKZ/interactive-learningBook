@@ -312,8 +312,8 @@ const ARRANQUE = { x: -21.4, z: -13, ancho: 10.4, fondo: 5 } as const;
 const RUTINAS = { x: -6.5, z: -8.9, ancho: 17, fondo: 12.6 } as const;
 const PANEL = { x: 10.7, z: -8.9, ancho: 15.2, fondo: 12.6 } as const;
 const PILA = { x: 23, z: -8.9, ancho: 7.8, fondo: 12.6 } as const;
-/** En la misma bandeja, la pila de siempre y la que se guarda aparte. */
-const PILAS = { pila: PILA.x - 1.75, aparte: PILA.x + 2.05 } as const;
+/** En la misma bandeja, la pila que se guarda aparte, al lado de la puerta que la pide, y la de siempre. */
+const PILAS = { aparte: PILA.x - 2.05, pila: PILA.x + 1.75 } as const;
 const RUTINA_Z: Readonly<Record<Puerta, number>> = { '8': -11.7, '13': -9.15, '14': -6.6, reloj: -4.05 };
 /** En la tarjeta de una rutina, a la derecha del nombre: dónde se para la bola y dónde va su dibujo. */
 const EN_LA_RUTINA = { bola: RUTINAS.x + 3.1, dibujo: RUTINAS.x + 6.1 } as const;
@@ -452,9 +452,11 @@ function programa({
       ...suyo,
     });
   };
-  /** Los que no caben se quedan en el aire, detrás del último escalón. */
+  /** Los que no caben se quedan en el aire, detrás del último escalón y de dos en dos. */
   const enSuPila = (lugar: number): V3 => {
-    if (seApunta === 'fuera') return [PILAS.pila, ALTO + 2.8 + lugar * 0.9, -15.6 - lugar * 1.3];
+    const fila = Math.floor(lugar / 2);
+    if (seApunta === 'fuera')
+      return [PILA.x + (lugar % 2 === 0 ? -1.75 : 1.75), ALTO + 2.4 + fila, -15.6 - fila * 1.2];
     return seApunta === 'aparte' ? enLaPila(lugar, PILAS.aparte) : enLaPila(deAntes + lugar);
   };
   const suPila = seApunta === 'aparte' ? 'ist' : 'pila';
@@ -951,7 +953,7 @@ function nucleo(estado: Estado): readonly Solido[] {
       tono: va === 'rutina' && puerta === cual ? 0.4 : 0.1,
       aparte: JUNTO,
       turno: 0.45,
-      impresos: [codigo(texto, 1.2, [-2.3, 0])],
+      impresos: [codigo(texto, 1.25, [-2.3, 0])],
     });
   /** Los bytes de una puerta, de cuatro en cuatro, como los dibuja el manual. */
   const enElPanel = (columna: number, fila: number, cuantos = 1): V3 => [
@@ -1096,7 +1098,8 @@ function nucleo(estado: Estado): readonly Solido[] {
         luz: traida ? 0.6 : 0,
         aparte: traida ? ENCIMA : [0, 0, 0],
         turno: 0.2,
-        impresos: [codigo('página', 0.84)],
+        // En el disco está debajo de los platos, y no hay quien lo lea.
+        impresos: traida ? [codigo('página', 0.84)] : [],
       },
     ),
     caja(
@@ -1208,7 +1211,7 @@ function nucleo(estado: Estado): readonly Solido[] {
       tono: 0.2,
       aparte: JUNTO,
       turno: 0.6,
-      impresos: [letra('pila', 1.2, [-1.75, 5.25]), letra('aparte', 0.95, [2.05, 5.25])],
+      impresos: [letra('aparte', 0.95, [-2.05, 5.25]), letra('pila', 1.2, [1.75, 5.25])],
     }),
     ...(['pila', 'aparte'] as const).flatMap((cual) =>
       Array.from({ length: ESCALONES }, (_, lugar): Solido => {

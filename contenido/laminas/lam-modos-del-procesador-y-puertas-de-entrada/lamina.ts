@@ -741,7 +741,7 @@ const lamina: Lamina = {
           texto: 'La 3 cae fuera de la tabla. Eso es un fallo, el 13, y su puerta también cae fuera.',
         },
         {
-          pieza: 'puerta',
+          pieza: 'idt',
           texto: 'Un fallo dentro de otro pide la 8. Tampoco está, y al tercero el procesador se para.',
         },
         {

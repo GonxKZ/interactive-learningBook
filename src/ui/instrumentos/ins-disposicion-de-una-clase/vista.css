@@ -127,8 +127,11 @@
 
   .clase-memoria {
     display: grid;
-    grid-template-rows: repeat(var(--filas), var(--byte));
+    grid-auto-rows: var(--byte);
     grid-template-columns: 1.25rem repeat(8, minmax(0, 1fr));
+    align-content: start;
+    /* Sitio para todos aunque los cambien por `double`. Si creciera, movería lo que hay detrás. */
+    min-block-size: calc(var(--filas) * var(--byte));
   }
 
   .clase-memoria > small {
@@ -191,6 +194,13 @@
     border: var(--trazo) solid var(--linea-firme);
     font-size: 0.75rem;
     line-height: calc(1.5rem - 2 * var(--trazo));
+  }
+
+  /* En un teléfono caben cuatro filas. La quinta solo hace falta con cinco `double`, y entonces crece. */
+  @container vista (17rem <= width < 22rem) {
+    .clase-memoria {
+      min-block-size: calc(min(var(--filas), 4) * var(--byte));
+    }
   }
 
   /* En media hoja, el atributo y su miembro caben justos en un renglón. */

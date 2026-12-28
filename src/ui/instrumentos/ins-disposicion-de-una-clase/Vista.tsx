@@ -90,10 +90,8 @@ const enSuFila = (desde: number, bytes: number): Medidas => ({
 });
 
 function Memoria({ estado, objeto, pieza }: Comunes & { readonly objeto: Objeto }) {
-  // Sitio para todos aunque los cambien por `double`. Si creciera, movería lo que hay detrás.
-  const filas = estado.miembros.length;
   const llenas = Math.max(1, Math.ceil((objeto.mide ?? objeto.ocupa) / FILA));
-  const medidas: Medidas = { '--filas': filas };
+  const medidas: Medidas = { '--filas': estado.miembros.length };
   return (
     <div className="clase-memoria" style={medidas}>
       {Array.from({ length: llenas }, (_, fila) => (

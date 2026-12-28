@@ -368,7 +368,7 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       id,
       padre: null,
       nombre: 'Fuera de los objetos',
-      valor: `${loDeFuera(estado).length}`,
+      valor: `${loDeFuera(estado).length} ${loDeFuera(estado).length === 1 ? 'cosa' : 'cosas'}`,
       explicacion: 'Lo que es de la clase y no de cada objeto. Está una sola vez en todo el programa.',
       partes: loDeFuera(estado),
       relaciones: [],

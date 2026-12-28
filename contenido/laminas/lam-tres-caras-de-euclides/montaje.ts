@@ -1,29 +1,30 @@
 /**
- * Las tres versiones de Euclides en un biombo de tres hojas. A la izquierda, la receta en tiras de papel. En el
- * centro, la burbuja con sus flechas. A la derecha, el programa, con el `while` recortado como una pinza que abraza
- * las órdenes que repite.
+ * Las tres versiones de Euclides en un biombo de tres hojas, cada una con los números debajo. A la izquierda, la receta
+ * en tiras de papel y la hoja en la que se hacen las cuentas. En el centro, la burbuja con sus flechas. A la derecha, el
+ * programa, con el `while` recortado como una pinza que abraza las órdenes que repite, y los sitios de la memoria.
  *
  * Al elegir una pieza se encienden las que hacen lo mismo en las otras dos hojas, con un hilo entre ellas. Cuáles
  * son lo dicen las relaciones de la lámina, así que el dibujo y la leyenda no se pueden contradecir.
  *
+ * En la memoria cada número va en su ficha: al cambiar de sitio se la ve pasar. En la hoja no se mueve nada, porque lo
+ * escrito se queda escrito y la pareja nueva va en otra fila.
+ *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel. Los
  * sitios de cada hoja se dan en su propio plano, desde el centro de su borde de abajo, y `enLaHoja` los coloca.
  */
+import { anchoDeLetra } from '#dominio/montaje/camara.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { CASOS, EN_EL_PAPEL } from './casos.ts';
+import type { Estado, Fila, Guardado } from './casos.ts';
 import lamina from './lamina.ts';
 
-export interface Estado {
-  /** La pieza que ha tocado el lector, o `null` si no ha tocado ninguna. */
-  readonly pieza: string | null;
-  /** En un recorrido, las que ya se han contado de entre las que hacen lo mismo. Se encienden una a una. */
-  readonly contadas?: readonly string[];
-  /** Cuánto valen `a` y `b`. Sin ellos, el dibujo enseña solo los nombres. */
-  readonly pareja?: Pareja;
-}
+export { CONTAR } from './casos.ts';
+export const REPOSO: Estado = EN_EL_PAPEL;
 
-type Pareja = readonly [a: number, b: number];
-
-export const REPOSO: Estado = { pieza: null };
+/** Al tocar una pieza se encienden las que hacen lo mismo, con los números del papel. */
+export const alMirar = (pieza: string): Estado => ({ ...EN_EL_PAPEL, pieza });
 
 const PAREJAS = lamina.relaciones.filter(({ tipo }) => tipo === 'equivale');
 
@@ -42,17 +43,17 @@ export function igualesA(pieza: string | null): ReadonlySet<string> {
   return iguales.size > 1 ? iguales : new Set();
 }
 
-const ANCHO = 12.6;
-const ALTO = 17;
+type Cual = 'palabras' | 'dibujo' | 'programa';
+
+const ALTO = 18.6;
+const ANCHOS: Readonly<Record<Cual, number>> = { palabras: 11.6, dibujo: 14.6, programa: 11.6 };
 /** Lo que se cierra cada hoja de los lados hacia quien mira. */
 const GRADOS = 26;
 
-type Cual = 'palabras' | 'dibujo' | 'programa';
-
 const HOJAS: Readonly<Record<Cual, { readonly en: V3; readonly giro: number }>> = (() => {
   const vuelta = (GRADOS * Math.PI) / 180;
-  const lejos = ANCHO / 2 + 0.25 + (ANCHO / 2) * Math.cos(vuelta);
-  const cerca = (ANCHO / 2) * Math.sin(vuelta);
+  const lejos = ANCHOS.dibujo / 2 + 0.25 + (ANCHOS.palabras / 2) * Math.cos(vuelta);
+  const cerca = (ANCHOS.palabras / 2) * Math.sin(vuelta);
   return {
     palabras: { en: [-lejos, 0, cerca], giro: GRADOS },
     dibujo: { en: [0, 0, 0], giro: 0 },
@@ -95,27 +96,34 @@ const circulo = (radio: number): Puntos =>
 
 /** Dónde está el centro de cada pieza, en el plano de su hoja. De aquí salen los sitios y los hilos. */
 const SITIOS: Readonly<Record<string, readonly [Cual, number, number]>> = {
-  'palabras/empieza': ['palabras', 0, 12.9],
-  'palabras/divide': ['palabras', 0, 10.1],
-  'palabras/para': ['palabras', 0, 7.3],
-  'palabras/respuesta': ['palabras', 0.6, 5.1],
-  'palabras/repite': ['palabras', 0, 2.6],
-  'dibujo/inicio': ['dibujo', -4.5, 8.7],
-  'dibujo/burbuja': ['dibujo', 0, 8.4],
-  'dibujo/vuelta': ['dibujo', 0, 14.6],
-  'dibujo/vuelta/guarda': ['dibujo', -4.3, 12.4],
-  'dibujo/vuelta/accion': ['dibujo', 4, 12.2],
-  'dibujo/salida': ['dibujo', 2.6, 5.2],
-  'dibujo/final': ['dibujo', 0, 2.5],
-  'programa/parametros': ['programa', 0, 12.7],
-  'programa/mientras': ['programa', 0, 9.9],
-  'programa/resto': ['programa', 0.8, 7.9],
-  'programa/pasar': ['programa', 0.8, 5.7],
-  'programa/devolver': ['programa', 0, 2.2],
+  'palabras/empieza': ['palabras', 0, 15.55],
+  'palabras/divide': ['palabras', 0, 13.05],
+  'palabras/para': ['palabras', 0, 10.55],
+  'palabras/respuesta': ['palabras', 0.9, 8.6],
+  'palabras/repite': ['palabras', 0, 6.12],
+  'palabras/cuenta': ['palabras', 0, 2.6],
+  'dibujo/inicio': ['dibujo', -5.6, 9.4],
+  // Un poco a la izquierda: lo que se escribe al lado de la flecha que vuelve es más largo por la derecha.
+  'dibujo/burbuja': ['dibujo', -0.5, 8.8],
+  'dibujo/vuelta': ['dibujo', -0.5, 15.3],
+  'dibujo/vuelta/guarda': ['dibujo', -4.75, 13.6],
+  'dibujo/vuelta/accion': ['dibujo', 4.45, 13.6],
+  'dibujo/salida': ['dibujo', 2.1, 5.05],
+  'dibujo/final': ['dibujo', -0.5, 2.3],
+  'programa/parametros': ['programa', 0, 15.55],
+  'programa/mientras': ['programa', 0, 13.5],
+  'programa/resto': ['programa', 0.75, 11.7],
+  'programa/pasar': ['programa', 0.75, 9.65],
+  'programa/devolver': ['programa', 0, 6.1],
+  'programa/sitios': ['programa', 0, 2.6],
 };
 
 interface Recorte {
   readonly id: string;
+  /** La pieza que es, si no se llama igual. */
+  readonly pieza?: string;
+  /** Dónde va, si no es en el sitio de su pieza. */
+  readonly en?: readonly [Cual, number, number];
   readonly contorno: Puntos;
   readonly impresos?: readonly Impreso[];
   readonly sale?: number;
@@ -124,13 +132,14 @@ interface Recorte {
 
 /** Un recorte de papel pegado a su hoja, un poco despegado para que haga sombra. */
 function recorte(
-  { id, contorno, impresos = [], sale = 0.35, turno }: Recorte,
+  { id, pieza = id, en = SITIOS[pieza], contorno, impresos = [], sale = 0.35, turno }: Recorte,
   luces: ReadonlySet<string>,
 ): Solido {
-  const [cual, x, y] = SITIOS[id] ?? ['dibujo', 0, 0];
+  if (en === undefined) throw new RangeError(`«${id}» no tiene sitio en el biombo`);
+  const [cual, x, y] = en;
   return {
     id,
-    pieza: id,
+    pieza,
     forma: 'hoja',
     en: enLaHoja(cual, [x, y], sale),
     giro: [90, HOJAS[cual].giro, 0],
@@ -138,98 +147,317 @@ function recorte(
     grosor: 0.1,
     material: 'papel',
     tono: 0.25,
-    luz: luces.has(id) ? 1 : 0,
+    luz: luces.has(pieza) ? 1 : 0,
     aparte: deFrente(cual, 4 + turno * 3),
     turno,
   };
 }
 
-const tira = (
+/** En los papeles pequeños los números van con las cifras juntas, como salen en la pantalla. */
+const cifras = (numero: number): string => String(numero).replace('-', '−');
+
+/** De aquí en adelante, un número no cabe al lado de otra cosa. */
+const LARGO = 5;
+
+/** Lo que vale una variable. Si el número es largo, va en otro renglón. */
+const loQueVale = (nombre: string, numero: number): readonly string[] =>
+  cifras(numero).length > LARGO ? [`${nombre} =`, cifras(numero)] : [`${nombre} = ${cifras(numero)}`];
+
+/** El cuerpo de letra con el que algo cabe en un ancho, sin pasar de uno. */
+const cuerpoPara = (texto: string, ancho: number, comoMucho: number): number =>
+  Math.min(comoMucho, ancho / anchoDeLetra(texto, 1));
+
+/** Lo que va de un renglón al siguiente en una tira, y lo que mide la letra. Más pequeña no se leería con el biombo entero a la vista. */
+const RENGLON = 0.98;
+const CUERPO = 0.87;
+/** Lo que ocupa a lo ancho una tira de las hojas de los lados. */
+const DE_LADO_A_LADO = 11.3;
+
+type Renglon = string | Omit<Impreso, 'en'>;
+
+function tira(
   id: string,
   ancho: number,
   turno: number,
-  renglones: readonly string[],
-  letra: Impreso['letra'],
-): Recorte => ({
-  id,
-  turno,
-  contorno: rectangulo(ancho, 0.75 + renglones.length * 0.85),
-  impresos: renglones.map((texto, renglon) => ({
-    texto,
-    en: [0, (renglon - (renglones.length - 1) / 2) * 0.85] as const,
-    cuerpo: 0.62,
-    ...(letra === undefined ? {} : { letra }),
-  })),
-});
+  renglones: readonly Renglon[],
+  letra: NonNullable<Impreso['letra']>,
+): Recorte {
+  // Todos sus renglones, con la misma letra: la del más largo.
+  const fijos = renglones.filter((renglon) => typeof renglon === 'string');
+  const cuerpo = Math.min(...fijos.map((renglon) => cuerpoPara(renglon, ancho - 0.3, CUERPO)));
+  return {
+    id,
+    turno,
+    contorno: rectangulo(ancho, 0.42 + renglones.length * RENGLON),
+    impresos: renglones.map((renglon, i) => ({
+      ...(typeof renglon === 'string' ? { texto: renglon, cuerpo } : renglon),
+      en: [0, (i - (renglones.length - 1) / 2) * RENGLON],
+      letra,
+    })),
+  };
+}
 
 /** La pinza del `while`: la orden arriba, la llave que cierra abajo y un brazo que las une. */
 const PINZA: Puntos = [
-  [-5.5, -0.85],
-  [5.5, -0.85],
-  [5.5, 0.85],
-  [-4.3, 0.85],
-  [-4.3, 5.6],
-  [-2.5, 5.6],
-  [-2.5, 6.6],
-  [-5.5, 6.6],
+  [-DE_LADO_A_LADO / 2, -0.8],
+  [DE_LADO_A_LADO / 2, -0.8],
+  [DE_LADO_A_LADO / 2, 0.8],
+  [-4.4, 0.8],
+  [-4.4, 5.3],
+  [-2.7, 5.3],
+  [-2.7, 6.3],
+  [-DE_LADO_A_LADO / 2, 6.3],
 ];
 
-/** Los dos círculos del dibujo dicen los nombres y, mientras se cuenta la cuenta, también lo que valen. */
-function conSusValores({ pieza, pareja }: Estado, uno: Recorte): Recorte {
-  if (pareja === undefined) return uno;
-  const dice = (nombre: string, vale: string): Recorte => ({
-    ...uno,
-    impresos: [
-      { texto: nombre, en: [0, -0.55], cuerpo: 0.75, letra: 'codigo' },
-      { texto: vale, en: [0, 0.5], cuerpo: 0.8, letra: 'codigo' },
-    ],
+/** Los renglones de un círculo, uno encima de otro. */
+const enUnCirculo = (renglones: readonly string[], ancho: number, comoMucho: number): readonly Impreso[] =>
+  renglones.map((texto, i) => ({
+    texto,
+    en: [0, (i - (renglones.length - 1) / 2) * 1.15],
+    cuerpo: cuerpoPara(texto, ancho, comoMucho),
+    letra: 'codigo',
+  }));
+
+/** Todo lo que va recortado en papel. Junto a lo que vale siempre va, con otra tinta, lo que vale en este momento. */
+function recortes({ pareja: [a, b], respuesta, comparten, escrito = {} }: Estado): readonly Recorte[] {
+  const ahora = (texto: string, ancho: number): Renglon => ({
+    texto,
+    cuerpo: cuerpoPara(texto, ancho, CUERPO),
+    tinta: 'acento',
   });
-  const [a, b] = pareja;
-  if (uno.id === 'dibujo/burbuja') return dice('a, b', `${String(a)}, ${String(b)}`);
-  return uno.id === 'dibujo/final' && pieza === uno.id ? dice('a', String(a)) : uno;
+  const [mientras = ''] = escrito['programa/mientras'] ?? ['while (b != 0) {'];
+  return [
+    tira('palabras/empieza', DE_LADO_A_LADO, 0.3, ['Toma los dos números.'], 'interfaz'),
+    tira(
+      'palabras/divide',
+      DE_LADO_A_LADO,
+      0.3,
+      ['Divide el primero', 'entre el segundo y', 'quédate con el resto.'],
+      'interfaz',
+    ),
+    tira('palabras/para', DE_LADO_A_LADO, 0.3, ['Si el resto es cero,'], 'interfaz'),
+    tira('palabras/respuesta', 9.5, 0.3, ['la respuesta es', 'el segundo.'], 'interfaz'),
+    tira(
+      'palabras/repite',
+      DE_LADO_A_LADO,
+      0.3,
+      escrito['palabras/repite'] ?? ['Si no, repite con', 'el segundo y el resto.'],
+      'interfaz',
+    ),
+    {
+      id: 'dibujo/burbuja',
+      contorno: circulo(2.9),
+      impresos: enUnCirculo([...loQueVale('a', a), ...loQueVale('b', b)], 5, 0.95),
+      turno: 0.5,
+    },
+    tira(
+      'dibujo/vuelta/guarda',
+      4.9,
+      0.8,
+      ['b ≠ 0', ahora(`${cifras(b)} ≠ 0`, 4.6), ahora(b === 0 ? 'no' : 'sí', 4.6)],
+      'codigo',
+    ),
+    tira(
+      'dibujo/vuelta/accion',
+      5.5,
+      0.8,
+      ['a, b :=', 'b, a mod b', ...(b === 0 ? [''] : [ahora(`${cifras(b)}, ${cifras((a % b) + 0)}`, 5.25)])],
+      'codigo',
+    ),
+    tira('dibujo/salida', 3, 0.8, ['b = 0'], 'codigo'),
+    {
+      id: 'dibujo/final',
+      contorno: circulo(1.75),
+      impresos: enUnCirculo(respuesta === undefined ? ['a'] : ['a', cifras(respuesta)], 2.9, 0.95),
+      turno: 0.5,
+    },
+    ...(comparten === undefined
+      ? []
+      : [
+          {
+            ...tira(
+              'comparten',
+              4.75,
+              0.9,
+              [
+                'Dividen',
+                'a los dos',
+                ahora(`${comparten.slice(0, 2).join(', ')},`, 4.5),
+                ahora(comparten.slice(2).join(' y '), 4.5),
+              ],
+              'interfaz',
+            ),
+            pieza: 'dibujo/burbuja',
+            en: ['dibujo', -4.8, 3.3],
+          } satisfies Recorte,
+        ]),
+    tira('programa/parametros', DE_LADO_A_LADO, 0.3, ['int mcd(int a, int b)'], 'codigo'),
+    {
+      id: 'programa/mientras',
+      contorno: PINZA,
+      impresos: [
+        { texto: mientras, en: [-0.9, 0], cuerpo: CUERPO, letra: 'codigo' },
+        { texto: '}', en: [-5, 5.8], cuerpo: CUERPO, letra: 'codigo' },
+      ],
+      turno: 0.3,
+    },
+    { ...tira('programa/resto', 8.9, 0.8, ['int resto = a % b;'], 'codigo'), sale: 0.7 },
+    {
+      ...tira('programa/pasar', 8.9, 0.8, escrito['programa/pasar'] ?? ['a = b;', 'b = resto;'], 'codigo'),
+      sale: 0.7,
+    },
+    tira('programa/devolver', DE_LADO_A_LADO, 0.3, ['return a;'], 'codigo'),
+  ];
 }
 
-const RECORTES: readonly Recorte[] = [
-  tira('palabras/empieza', 11, 0.3, ['Toma los dos números.'], 'interfaz'),
-  tira(
-    'palabras/divide',
-    11,
-    0.3,
-    ['Divide el primero entre', 'el segundo y quédate', 'con el resto.'],
-    'interfaz',
-  ),
-  tira('palabras/para', 11, 0.3, ['Si el resto es cero,'], 'interfaz'),
-  tira('palabras/respuesta', 9.8, 0.3, ['la respuesta es', 'el segundo.'], 'interfaz'),
-  tira('palabras/repite', 11, 0.3, ['Si no, repite con', 'el segundo y el resto.'], 'interfaz'),
-  {
-    id: 'dibujo/burbuja',
-    contorno: circulo(2.3),
-    impresos: [{ texto: 'a, b', en: [0, 0], cuerpo: 1.1, letra: 'codigo' }],
-    turno: 0.5,
-  },
-  tira('dibujo/vuelta/guarda', 3.2, 0.8, ['b ≠ 0'], 'codigo'),
-  tira('dibujo/vuelta/accion', 4.3, 0.8, ['a, b :=', 'b, a mod b'], 'codigo'),
-  tira('dibujo/salida', 3.2, 0.8, ['b = 0'], 'codigo'),
-  {
-    id: 'dibujo/final',
-    contorno: circulo(1.45),
-    impresos: [{ texto: 'a', en: [0, 0], cuerpo: 1.2, letra: 'codigo' }],
-    turno: 0.5,
-  },
-  tira('programa/parametros', 11, 0.3, ['int mcd(int a, int b)'], 'codigo'),
-  {
-    id: 'programa/mientras',
-    contorno: PINZA,
-    impresos: [
-      { texto: 'while (b != 0) {', en: [-1, 0], cuerpo: 0.62, letra: 'codigo' },
-      { texto: '}', en: [-4.8, 6.1], cuerpo: 0.62, letra: 'codigo' },
-    ],
-    turno: 0.3,
-  },
-  { ...tira('programa/resto', 8.6, 0.8, ['int resto = a % b;'], 'codigo'), sale: 0.7 },
-  { ...tira('programa/pasar', 8.6, 0.8, ['a = b;', 'b = resto;'], 'codigo'), sale: 0.7 },
-  tira('programa/devolver', 11, 0.3, ['return a;'], 'codigo'),
+/** Una orden que se quita del programa cae al pie de su hoja, y se queda apoyada en ella. */
+const caida = (solido: Solido): Solido => ({
+  ...solido,
+  en: enLaHoja('programa', [0.75, 0.62], 0.6),
+  giro: [60, HOJAS.programa.giro, 0],
+});
+
+/** Las columnas de la hoja de cuentas: dónde está el medio de cada una y lo ancha que es. */
+type Columnas = readonly (readonly [nombre: string, x: number, ancho: number])[];
+const COLUMNAS: Columnas = [
+  ['primero', -3.75, 3.7],
+  ['segundo', 0, 3.7],
+  ['resto', 3.75, 3.7],
 ];
+/** Con un número largo en la primera, las otras dos se estrechan para hacerle sitio. */
+const CON_UNO_LARGO: Columnas = [
+  ['primero', -3, 4.8],
+  ['segundo', 1.25, 3.6],
+  ['resto', 4.25, 2.5],
+];
+const columnasDe = (filas: readonly Fila[]): Columnas =>
+  filas.some(({ primero }) => cifras(primero).length > LARGO) ? CON_UNO_LARGO : COLUMNAS;
+/** Las filas que se ven a la vez. Si hay más, las primeras se van por arriba. */
+const SE_VEN = 3;
+const DE_FILA = 1.12;
+
+/** La hoja en la que se hacen las cuentas, con una tira por vuelta. */
+function laCuenta({ filas, respuesta }: Estado, luces: ReadonlySet<string>): readonly Solido[] {
+  const pieza = 'palabras/cuenta';
+  const [, , medio] = SITIOS[pieza] ?? ['palabras', 0, 0];
+  const numeros = ({ primero, segundo, division }: Fila): readonly string[] => [
+    cifras(primero),
+    cifras(segundo),
+    ...(division === undefined ? [] : [division === 'no se puede' ? '?' : cifras(division.sobra)]),
+  ];
+  const primera = Math.max(0, filas.length - SE_VEN);
+  const columnas = columnasDe(filas);
+  // Los tres nombres, con la misma letra: la del que más apretado va.
+  const deLosNombres = Math.min(...columnas.map(([texto, , ancho]) => cuerpoPara(texto, ancho, 0.92)));
+  return [
+    recorte(
+      {
+        id: pieza,
+        contorno: rectangulo(DE_LADO_A_LADO, 4.5),
+        impresos: columnas.map(([texto, x]) => ({
+          texto,
+          en: [x, -1.72],
+          cuerpo: deLosNombres,
+          letra: 'interfaz',
+        })),
+        sale: 0.2,
+        turno: 0.3,
+      },
+      luces,
+    ),
+    ...filas.slice(primera).map((fila, i) => {
+      const esLaUltima = i + primera === filas.length - 1;
+      return recorte(
+        {
+          id: `fila-${String(i + primera)}`,
+          pieza,
+          en: ['palabras', 0, medio + 0.65 - i * DE_FILA],
+          contorno: rectangulo(DE_LADO_A_LADO - 0.4, 1),
+          impresos: numeros(fila).map((texto, columna) => {
+            const [, x = 0, ancho = 0] = columnas[columna] ?? [];
+            return {
+              texto,
+              en: [x, 0],
+              cuerpo: cuerpoPara(texto, ancho, CUERPO),
+              letra: 'codigo',
+              // La respuesta de la receta es el segundo número de la última división, si se ha podido hacer.
+              ...(respuesta !== undefined &&
+                esLaUltima &&
+                columna === 1 &&
+                fila.division !== 'no se puede' && { tinta: 'acento' }),
+            };
+          }),
+          sale: 0.42,
+          turno: 0.5,
+        },
+        luces,
+      );
+    }),
+  ];
+}
+
+/** Dónde está el medio de cada sitio de la memoria. */
+const CASILLAS = [
+  ['a', -3.7],
+  ['b', 0],
+  ['resto', 3.7],
+] as const;
+
+/** Los sitios de la memoria, cada uno con su nombre encima y una ficha dentro. El de `resto` no está siempre. */
+function laMemoria({ memoria }: Estado, luces: ReadonlySet<string>): readonly Solido[] {
+  const pieza = 'programa/sitios';
+  const luz = luces.has(pieza) ? 1 : 0;
+  const [, , y] = SITIOS[pieza] ?? ['programa', 0, 0];
+  const giro: V3 = [90, HOJAS.programa.giro, 0];
+  const ficha = ({ vale, ficha: id }: Guardado, x: number): Solido => ({
+    id,
+    pieza,
+    forma: 'caja',
+    en: enLaHoja('programa', [x, y], 0.3),
+    giro,
+    mide: [2.95, 0.14, 1.5],
+    material: 'papel',
+    tono: 0.25,
+    luz,
+    aparte: deFrente('programa', 8.5),
+    turno: 0.8,
+    impresos: [
+      { texto: cifras(vale), en: [0, 0], cuerpo: cuerpoPara(cifras(vale), 2.8, 0.95), letra: 'codigo' },
+    ],
+  });
+  return CASILLAS.flatMap(([nombre, x]) => {
+    const guardado = memoria[nombre];
+    if (nombre === 'resto' && guardado === undefined) return [];
+    return [
+      {
+        id: `sitio-${nombre}`,
+        pieza,
+        forma: 'hoja',
+        en: enLaHoja('programa', [x, y], 0.12),
+        giro,
+        hoja: { contorno: rectangulo(3.5, 2.1), huecos: [rectangulo(3.1, 1.7)] },
+        grosor: 0.4,
+        material: 'aluminio',
+        luz,
+        aparte: deFrente('programa', 5),
+        turno: 0.4,
+      } satisfies Solido,
+      recorte(
+        {
+          id: `nombre-${nombre}`,
+          pieza,
+          en: ['programa', x, y + 1.75],
+          contorno: rectangulo(nombre === 'resto' ? 3 : 1.4, 1.05),
+          impresos: [{ texto: nombre, en: [0, 0], cuerpo: CUERPO, letra: 'codigo' }],
+          sale: 0.2,
+          turno: 0.4,
+        },
+        luces,
+      ),
+      ...(guardado === undefined || guardado === null ? [] : [ficha(guardado, x)]),
+    ];
+  });
+}
 
 interface Flecha {
   readonly pieza: string;
@@ -240,9 +468,9 @@ interface Flecha {
 
 /** Las tres flechas del dibujo. La que vuelve sale de la burbuja y regresa a ella por arriba. */
 const FLECHAS: readonly Flecha[] = [
-  { pieza: 'dibujo/inicio', desde: [-6, 9], hasta: [-2.7, 8.4], arco: 0.5 },
-  { pieza: 'dibujo/vuelta', desde: [1.9, 9.9], hasta: [-1.9, 10.1], arco: 4.6 },
-  { pieza: 'dibujo/salida', desde: [0, 6.1], hasta: [0, 4.3], arco: 0 },
+  { pieza: 'dibujo/inicio', desde: [-7.1, 9.6], hasta: [-3.7, 9], arco: 0.5 },
+  { pieza: 'dibujo/vuelta', desde: [1.4, 11], hasta: [-1.9, 11.4], arco: 4.1 },
+  { pieza: 'dibujo/salida', desde: [-0.5, 5.9], hasta: [-0.5, 4.4], arco: 0 },
 ];
 
 function flecha({ pieza, desde, hasta, arco }: Flecha, luces: ReadonlySet<string>): readonly Solido[] {
@@ -285,10 +513,11 @@ function flecha({ pieza, desde, hasta, arco }: Flecha, luces: ReadonlySet<string
   ];
 }
 
+/** Cortos, para que se lean también en un teléfono con el biombo entero a la vista. */
 const TITULOS: Readonly<Record<Cual, string>> = {
-  palabras: 'Con palabras',
-  dibujo: 'Con un dibujo',
-  programa: 'Con un programa',
+  palabras: 'Palabras',
+  dibujo: 'Dibujo',
+  programa: 'Programa',
 };
 
 const BIOMBO: readonly Solido[] = (['palabras', 'dibujo', 'programa'] as const).map((cual) => ({
@@ -298,8 +527,8 @@ const BIOMBO: readonly Solido[] = (['palabras', 'dibujo', 'programa'] as const).
   en: HOJAS[cual].en,
   giro: [90, HOJAS[cual].giro, 0],
   hoja: {
-    contorno: rectangulo(ANCHO, ALTO).map(([x, z]) => [x, z - ALTO / 2] as const),
-    impresos: [{ texto: TITULOS[cual], en: [0, -ALTO + 1.5], cuerpo: 1 }],
+    contorno: rectangulo(ANCHOS[cual], ALTO).map(([x, z]) => [x, z - ALTO / 2] as const),
+    impresos: [{ texto: TITULOS[cual], en: [0, -ALTO + 1.28], cuerpo: 1.72 }],
   },
   grosor: 0.25,
   material: 'carton',
@@ -308,73 +537,87 @@ const BIOMBO: readonly Solido[] = (['palabras', 'dibujo', 'programa'] as const).
 }));
 
 /** Lo que hay del centro de una pieza a su borde. Las flechas no tienen recorte, y se les ata por la cola o la punta. */
-const medioAncho = (id: string): number => {
-  const suyo = RECORTES.find((uno) => uno.id === id)?.contorno ?? [[1.6, 0]];
+const medioAncho = (id: string, suyos: readonly Recorte[]): number => {
+  if (id === 'palabras/cuenta' || id === 'programa/sitios') return DE_LADO_A_LADO / 2;
+  const suyo = suyos.find((uno) => uno.id === id)?.contorno ?? [[1.6, 0]];
   return Math.max(...suyo.map(([x]) => Math.abs(x)));
 };
+
+const ORDEN = ['palabras', 'dibujo', 'programa'] as const;
+
+/** Un trozo de hilo, y la hoja en la que está. */
+interface Trozo {
+  readonly cual: Cual;
+  readonly desde: readonly [number, number];
+  readonly hasta: readonly [number, number];
+}
+
+/** El camino recto de un punto de una hoja a otro de otra, por el papel: un trozo en cada hoja por la que pasa. */
+function porElPapel(
+  [deCual, x0, y0]: readonly [Cual, number, number],
+  [aCual, x1, y1]: readonly [Cual, number, number],
+): readonly Trozo[] {
+  const [primera, ultima] = [ORDEN.indexOf(deCual), ORDEN.indexOf(aCual)];
+  /** Lo que hay por el papel desde el borde izquierdo del biombo hasta un punto de una hoja. */
+  const andado = (cual: Cual, x: number): number =>
+    ORDEN.slice(0, ORDEN.indexOf(cual)).reduce((suma, una) => suma + ANCHOS[una], ANCHOS[cual] / 2 + x);
+  const [sale, llega] = [andado(deCual, x0), andado(aCual, x1)];
+  const altura = (cual: Cual, x: number): number =>
+    y0 + ((y1 - y0) * (andado(cual, x) - sale)) / (llega - sale);
+  return ORDEN.slice(primera, ultima + 1).map((cual) => {
+    const [izquierda, derecha] = [
+      cual === deCual ? x0 : -ANCHOS[cual] / 2,
+      cual === aCual ? x1 : ANCHOS[cual] / 2,
+    ];
+    return { cual, desde: [izquierda, altura(cual, izquierda)], hasta: [derecha, altura(cual, derecha)] };
+  });
+}
 
 /**
  * Un hilo entre cada dos piezas encendidas que hacen lo mismo. Va de borde a borde pegado a la hoja, por debajo de los
  * recortes, así que lo que haya en medio lo tapa y se sigue leyendo.
  */
-const hilosEntreIguales = (luces: ReadonlySet<string>): readonly Solido[] =>
+const hilosEntreIguales = (luces: ReadonlySet<string>, suyos: readonly Recorte[]): readonly Solido[] =>
   PAREJAS.flatMap(({ desde, hacia }) => {
     const [de, a] = [SITIOS[desde], SITIOS[hacia]];
     if (de === undefined || a === undefined || !luces.has(desde) || !luces.has(hacia)) return [];
-    return [
-      {
-        id: `igual-${desde}-${hacia}`,
-        forma: 'hilo',
-        en: enLaHoja(de[0], [de[1] + medioAncho(desde), de[2]], 0.2),
-        hasta: enLaHoja(a[0], [a[1] - medioAncho(hacia), a[2]], 0.2),
-        radio: 0.08,
-        arco: -1.8,
-        material: 'papel',
-        tono: -0.4,
-        luz: 1,
-        aparte: [0, 0, 5],
-        turno: 0.5,
-      },
-    ];
+    const trozos = porElPapel(
+      [de[0], de[1] + medioAncho(desde, suyos), de[2]],
+      [a[0], a[1] - medioAncho(hacia, suyos), a[2]],
+    );
+    return trozos.map((trozo): Solido => ({
+      id: `igual-${desde}-${hacia}-${trozo.cual}`,
+      forma: 'hilo',
+      en: enLaHoja(trozo.cual, trozo.desde, 0.2),
+      hasta: enLaHoja(trozo.cual, trozo.hasta, 0.2),
+      radio: 0.08,
+      material: 'papel',
+      tono: -0.4,
+      luz: 1,
+      aparte: deFrente(trozo.cual, 0),
+      turno: 0.1,
+    }));
   });
 
 export function montaje(estado: Estado): Montaje {
-  const luces = estado.contadas === undefined ? igualesA(estado.pieza) : new Set(estado.contadas);
+  const luces = estado.encendidas === undefined ? igualesA(estado.pieza) : new Set(estado.encendidas);
+  const suyos = recortes(estado);
   return {
     metros: 0.01,
-    pose: { mira: [0, 8.2, 2], distancia: 78, grados: 0, altura: 12 },
+    pose: { mira: [0, 9, 2], distancia: 82, grados: 0, altura: 12 },
     solidos: [
       ...BIOMBO,
-      ...RECORTES.map((uno) => recorte(conSusValores(estado, uno), luces)),
+      ...suyos.map((uno) => {
+        const hecho = recorte(uno, luces);
+        return uno.id === estado.quitada ? caida(hecho) : hecho;
+      }),
+      ...laCuenta(estado, luces),
+      ...laMemoria(estado, luces),
       ...FLECHAS.flatMap((una) => flecha(una, luces)),
-      ...hilosEntreIguales(luces),
+      ...hilosEntreIguales(luces, suyos),
     ],
   };
 }
 
-/** Lo que valen `a` y `b` en cada paso de la cuenta de 1071 y 462. */
-const LA_CUENTA: readonly Pareja[] = [
-  [1071, 462],
-  [1071, 462],
-  [462, 147],
-  [462, 147],
-  [147, 21],
-  [21, 0],
-  [21, 0],
-  [21, 0],
-];
-
-/** En cada paso se enciende su pieza, junto a las que ya se han contado de entre las que hacen lo mismo. */
-export function estadoDelPaso(recorrido: string, paso: number): Estado {
-  const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
-  const pieza = pasos[paso]?.pieza;
-  if (pieza === undefined)
-    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
-  const iguales = igualesA(pieza);
-  const contadas = pasos
-    .slice(0, paso + 1)
-    .map((uno) => uno.pieza)
-    .filter((una) => una === pieza || iguales.has(una));
-  const pareja = recorrido === 'tres-vueltas' ? LA_CUENTA[paso] : undefined;
-  return { pieza, contadas, ...(pareja !== undefined && { pareja }) };
-}
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso(CASOS[suRecorrido(CASOS, recorrido)].pasos, paso).estado) satisfies EstadoDelPaso<Estado>;

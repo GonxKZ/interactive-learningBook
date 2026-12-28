@@ -29,7 +29,7 @@ const DE_ATRAS = { fondo: 2.6, sube: 1.3 } as const;
 const DE_DELANTE = { fondo: 3.7, casillas: 2.45, numeros: 0.85 } as const;
 const DE_LA_LINEA = { fondo: 2.1, sube: 1.1 } as const;
 /** El de lo que se busca, por encima de los arcos. */
-const CARTEL = { ancho: 1.9, alto: 1.5, sube: 2.1, delante: 1.1 } as const;
+const CARTEL = { ancho: 1.9, alto: 1.5, sube: 2.1, delante: 9.9 } as const;
 const atras = atril([0, 8.6, -5.2]);
 const delante = atril([0, 0.6, 4]);
 const abajo = atril([0, 0, 8.2]);
@@ -230,9 +230,9 @@ function loQueSeBusca({ busca, cuantas, linea }: Estado): readonly Solido[] {
   const { x: numero, en, piso } = busca;
   const pieza = `pisos/${PISOS[piso] ?? 'uno'}`;
   const caido = en > cuantas;
-  const dondeEstaria =
+  const dondeEstaria: V3 =
     en > QUINCE
-      ? abajo.punto(xDe(en - linea.desde), -CARTEL.delante)
+      ? [xDe(en - linea.desde), 0, CARTEL.delante]
       : delante.punto(xDe(en), DE_DELANTE.numeros, TABLA);
   const [x, y, z] = caido ? dondeEstaria : detrasDe(en);
   const sube = caido ? 0.05 : CARTEL.sube;

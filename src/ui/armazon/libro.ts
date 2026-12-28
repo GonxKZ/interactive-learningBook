@@ -137,8 +137,11 @@ export function abrirLibro(libro: HTMLElement): void {
       total,
       Math.max(1, Math.floor((x - paginas.getBoundingClientRect().left + paginas.scrollLeft) / ancho) + 1),
     );
-  const paginaDe = (elemento: Element | Range): number | null => {
-    const caja = [...elemento.getClientRects()].find(({ width, height }) => width + height > 0);
+  /** El sitio de algo. Lo que no cabe en una lámina queda tapado a su derecha, a la altura de otra página: vale el de ella. */
+  const suSitio = (algo: Element | Range): Element | Range =>
+    algo instanceof Element ? (algo.closest('[data-caja]') ?? algo) : algo;
+  const paginaDe = (algo: Element | Range): number | null => {
+    const caja = [...suSitio(algo).getClientRects()].find(({ width, height }) => width + height > 0);
     return caja === undefined ? null : paginaEn(caja.left);
   };
 
@@ -679,7 +682,7 @@ export function abrirLibro(libro: HTMLElement): void {
   paginas.addEventListener('focusin', ({ target }) => {
     if (vuelo !== null || enfocando || !(target instanceof HTMLElement) || target === paginas) return;
     // Lo que empieza en la hoja anterior y sigue en esta ya se ve: volver a su principio quitaría lo que se ha tocado.
-    const asoma = [...target.getClientRects()].some(
+    const asoma = [...suSitio(target).getClientRects()].some(
       ({ left, width, height }) => width + height > 0 && pliegoDe(paginaEn(left), hojas) === pagina,
     );
     if (asoma) {

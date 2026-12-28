@@ -24,12 +24,12 @@ export type Accion =
   | { readonly tipo: 'seguir' }
   | { readonly tipo: 'subir' | 'otro-tipo' | 'alternar'; readonly miembro: string };
 
-type Cambio = {
+interface Cambio {
   readonly miembro: Miembro;
   /** Lo que medía y lo que mide, si ya se sabía. */
   readonly media: number | null;
   readonly mide: number | null;
-};
+}
 export type Suceso =
   | ({ readonly cambian: readonly IdPieza[] } & (
       | { readonly tipo: 'colocado'; readonly miembro: Miembro; readonly colocacion: Colocacion }

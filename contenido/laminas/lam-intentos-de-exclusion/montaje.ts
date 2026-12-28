@@ -110,7 +110,7 @@ const FILAS = [
   { alto: 1.6, z: -8.6 },
   { alto: 0.4, z: -1.5 },
 ] as const;
-const TARIMA = { ancho: 4.3, alto: 0.5, fondo: 2.4 } as const;
+const TARIMA = { ancho: 4.7, alto: 0.5, fondo: 2.4 } as const;
 const CARRETE = { ancho: 1.75, alto: 1.4 } as const;
 const PALO = 2.6;
 /** A qué distancia del centro de la mesa está cada palo. */
@@ -205,7 +205,7 @@ function elTurno(
   ];
 }
 
-const DONDE_ESTA = { dentro: 1, espera: 3.15, 'a-otra-cosa': 4.4 } as const;
+const DONDE_ESTA = { dentro: 1, espera: 3.35, 'a-otra-cosa': 4.4 } as const;
 
 function laMesa(estado: Estado, intento: Intento, titulo: string, pasa: string): readonly Solido[] {
   const [x, y, z] = mesaDe(intento);
@@ -220,7 +220,7 @@ function laMesa(estado: Estado, intento: Intento, titulo: string, pasa: string):
       [TARIMA.ancho, TARIMA.alto, TARIMA.fondo],
       'oro',
       {
-        impresos: nadie ? [letra('dentro', 1.12, [0, 0], { letra: 'interfaz' })] : [],
+        impresos: nadie ? [letra('dentro', 1.26, [0, 0], { letra: 'interfaz' })] : [],
       },
     ),
     ...HILOS.flatMap((hilo) =>
@@ -275,7 +275,7 @@ function laMemoria(estado: Estado): readonly Solido[] {
       tono: -0.2,
     });
   return [
-    caja('memoria', 'memoria', [0, 0, MEMORIA.z], [ANCHO, MEMORIA.alto, 4], 'resina'),
+    caja('memoria', 'memoria', [0, 0, MEMORIA.z], [ANCHO, MEMORIA.alto, 4], 'oxido'),
     ...HILOS.flatMap((hilo) =>
       laBandera(
         `bandera-${hilo}-memoria`,

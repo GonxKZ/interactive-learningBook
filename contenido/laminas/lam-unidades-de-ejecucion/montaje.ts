@@ -347,7 +347,7 @@ function losCambios({ cambia }: Estado): readonly Solido[] {
   const [nx, y, z0] = enElTablero('nucleo', 0);
   const [px, , z1] = enElTablero('planificador', 1);
   const [suyo, delOtro] = [nx + REGLETA[0] / 2 + 0.1, px - REGLETA[0] / 2 - 0.1];
-  const como = { tendida: cambia, arco: 1.3, radio: 0.13 };
+  const como = { tendida: cambia, arco: 0.55, radio: 0.13 };
   const mas: Mas = { luz: cambia ? 1 : 0 };
   return [
     ...flecha('sale-a', 'planificador', [suyo, y + 0.4, z0 + 0.5], [delOtro, y + 0.4, z1], como, mas),

@@ -493,7 +493,7 @@
   }
 
   /* La línea que une un paso con el siguiente. */
-  .relato li:not(:last-child) [data-paso]::after {
+  .relato li:not(:last-child, [data-ultimo]) [data-paso]::after {
     content: '';
     position: absolute;
     inset: 1.5em auto 0.1em 0.27em;

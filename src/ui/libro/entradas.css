@@ -1,0 +1,134 @@
+/*
+ * Los huecos de un caso en los que quien lee pone sus números (`entradas.ts`). Se quedan a la vista mientras se cuenta: los
+ * pasos se pasan por su lado, o por debajo si solo hay una columna.
+ */
+@layer componentes {
+  :root:not([data-js]) .levantable :is(.con-otros, .huecos) {
+    display: none;
+  }
+
+  .levantable .con-otros {
+    color: var(--acento);
+    font-style: italic;
+    text-decoration: underline 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .levantable .con-otros:is(:hover, :focus-visible) {
+    text-decoration-thickness: 2px;
+  }
+
+  .levantable .huecos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.4rem 0.9rem;
+    margin-block-end: 0.7em;
+    line-height: 1.2;
+    hyphens: none;
+  }
+
+  .huecos .hueco-con-signo {
+    display: flex;
+    align-items: end;
+  }
+
+  .huecos label {
+    display: grid;
+    gap: 0.4em;
+    color: var(--tinta-secundaria);
+    font-size: 0.86em;
+  }
+
+  .huecos :is(input, .signo) {
+    box-sizing: border-box;
+    block-size: 2rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    /* Con menos de 16 píxeles, el iPhone acerca la página al tocar el hueco. */
+    font: max(16px, 1rem) / 1 var(--letra-prosa);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .huecos input {
+    inline-size: calc(var(--cifras) * 1ch + 1.1em);
+    padding: 0 0.45em;
+    border-radius: 0;
+    text-align: end;
+  }
+
+  .huecos .signo {
+    inline-size: 2rem;
+    margin-inline-start: -1px;
+    text-align: center;
+  }
+
+  .huecos .signo:is(:hover, :focus-visible) {
+    color: var(--acento);
+  }
+
+  .huecos :is([type='submit'], .los-del-libro) {
+    min-block-size: 2rem;
+    color: var(--acento);
+    text-decoration: underline 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .huecos .los-del-libro {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .huecos:not([data-cambiados]) .los-del-libro {
+    display: none;
+  }
+
+  .huecos .aviso {
+    flex-basis: 100%;
+  }
+
+  .huecos .aviso:empty {
+    display: none;
+  }
+
+  /* Los pasos que hacían falta con otros números y con estos no (`entradas.ts`). */
+  .relato li[data-sobra] {
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  @media not print {
+    :root[data-js] .relato.con-huecos {
+      display: flex;
+      flex-direction: column;
+    }
+
+    :root[data-js] .relato.con-huecos > ol {
+      position: relative;
+      flex: 1;
+      min-block-size: 0;
+    }
+
+    /* En el libro abierto, el título y los huecos se quedan en la primera columna, y los pasos van en las demás. */
+    @container lamina (inline-size >= 1000px) and (block-size >= 24rem) {
+      :root[data-js] .relato.con-huecos {
+        display: grid;
+        grid-template: auto auto minmax(0, 1fr) / repeat(var(--columnas), minmax(0, 1fr));
+        column-gap: var(--medianil);
+      }
+
+      :root[data-js] .relato.con-huecos > ol {
+        grid-area: 1 / 2 / -1 / -1;
+        columns: calc(var(--columnas) - 1);
+      }
+    }
+  }
+
+  @media print {
+    .levantable :is(.con-otros, .huecos) {
+      display: none;
+    }
+  }
+}

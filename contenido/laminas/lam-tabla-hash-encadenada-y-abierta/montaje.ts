@@ -592,6 +592,8 @@ function abierta(estado: Estado): readonly Solido[] {
     return lineaDe(casilla) === suLinea ? 'abierta/linea' : 'abierta';
   };
   const mas = { aparte: [0, 1.6, 0], turno: 0.6 } as const;
+  /** Un poco hacia delante, porque por detrás llegan los hilos. */
+  const cifra = (de: number) => letra(String(de), 1.6, [0, 0.2]);
   const pareja = (
     [clave, valor]: readonly [clave: number, valor: number],
     [x, y, z]: V3,
@@ -602,11 +604,11 @@ function abierta(estado: Estado): readonly Solido[] {
     return [
       caja(id, pieza, [x - W / 2, y, z], CELDA, 'papel', {
         ...{ ...mas, tono: 0.2, luz },
-        impresos: [letra(String(clave), 1.6)],
+        impresos: [cifra(clave)],
       }),
       caja(`${id}-valor`, pieza, [x + W / 2, y, z], CELDA, 'oro', {
         ...{ ...mas, tono: 0.25, luz },
-        impresos: [letra(String(valor), 1.6)],
+        impresos: [cifra(valor)],
       }),
     ];
   };
@@ -684,10 +686,10 @@ function abierta(estado: Estado): readonly Solido[] {
         id,
         null,
         [
-          [derecha, altoDe(casillas[de]), Z.abierta + 0.9],
+          [derecha, altoDe(casillas[de]), Z.abierta + 1.12],
           [derecha, SUELO + 0.2, delante],
           [izquierda, SUELO + 0.2, delante],
-          [izquierda, altoDe(casillas[a]), Z.abierta + 0.9],
+          [izquierda, altoDe(casillas[a]), Z.abierta + 1.12],
         ],
         { radio: 0.13 },
         como,

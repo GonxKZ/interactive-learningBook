@@ -460,7 +460,8 @@ function mascara(estado: Estado): readonly Solido[] {
               [
                 enX(i),
                 SUELO + (typeof suyas[i] === 'number' ? TAPADA.alto : 0.15) + 0.05,
-                Z.casillas - TAPADA.fondo / 2 + 0.35,
+                // En una caja destapada, hasta el borde: más adelante pisaría la clave.
+                Z.casillas - TAPADA.fondo / 2 + (abiertas.includes(i) ? 0.2 : 0.35),
               ],
               { arco: 0.6, radio: 0.13 },
               { ...mas, luz: Math.max(0.15, mira === i ? 1 : luz) },
@@ -522,7 +523,7 @@ function casillas(estado: Estado): readonly Solido[] {
             luz: abierta && mira === i && enciende === 'candidata' ? 1 : 0,
             aparte: abierta ? [0, 1.2, 0] : [0, 0, 0],
             turno: 0.8,
-            impresos: abierta ? [letra(texto, 1.35)] : [],
+            impresos: abierta ? [letra(texto, 1.35, [0, 0.25])] : [],
           },
         );
       return [

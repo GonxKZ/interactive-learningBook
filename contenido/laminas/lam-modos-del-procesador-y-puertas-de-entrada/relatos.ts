@@ -10,6 +10,7 @@ export const OBRAS: Readonly<Record<string, string>> = {
   intel1: 'intel-2026-sdm-vol1',
   intel2: 'intel-2025-sdm-vol2a',
   ostep: '03-libro-2023-ostep-06-cpu-mechanisms',
+  ostep2: '03-libro-2023-ostep-02-intro',
   xv6: '03-libro-2018-xv6-x86-rev11',
 };
 
@@ -221,7 +222,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si un programa lo intenta',
         parrafos: [
-          'Leerlos puede. Copia `cs`, se queda con los dos últimos bits y le sale 3. Para cambiarlos no tiene ninguna instrucción. Hay una, `lretq`, que al volver de una función carga un `cs` nuevo, y con ella el nivel solo puede quedarse como está o perder permisos.{intel §8.5.2, pág. 8-20}',
+          'Leerlos puede. Copia `cs`, se queda con los dos últimos bits y le sale 3. Cambiarlos, solo para quedarse con menos permiso. Lo haría `lretq`, que al volver de una función carga un `cs` nuevo, y el procesador no deja que el nuevo tenga más que el de ahora.{intel §6.8.6, pág. 6-20} Desde el 3, que es el que menos tiene, eso es no poder cambiarlos.',
         ],
       },
       {
@@ -407,6 +408,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Puede tener menos',
         parrafos: [
           '256 es el máximo, porque el número ocupa un byte. Las puertas que no se usan se dejan con un bit que dice que ahí no hay nada, y el que llegue a una provoca otro fallo.{intel §7.10, pág. 7-10} Con [ninguna](caso:sin-tabla) no se puede atender ni el primero.',
+        ],
+      },
+      {
+        titulo: 'Cuando podía escribir en ella cualquiera',
+        parrafos: [
+          'Los primeros PC no tenían niveles, y la tabla empezaba en la dirección 0 de la memoria.{intel §12.7.1, pág. 12-8} DOS dejaba que un programa escribiera donde quisiera.{ostep2 p. 15} Podía cambiar la puerta del reloj y poner en ella la dirección de una función suya, y desde entonces la función corría con cada aviso, también cuando ya estaba funcionando otro programa.',
+          'Lo mismo podía pasar sin querer, con un puntero mal calculado. Todo seguía bien hasta el primer aviso que pasara por esa puerta, y entonces el procesador saltaba adonde dijeran esos bytes. Ahora la tabla está en la memoria del núcleo, y un programa [no llega](caso:colarse) ni a leerla.',
         ],
       },
       {

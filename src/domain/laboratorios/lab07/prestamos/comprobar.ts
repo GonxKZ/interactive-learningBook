@@ -8,6 +8,8 @@
  */
 import { ESTATICA, regionesDe } from './mir.ts';
 import type { Cuerpo, Dura, ModoDePrestar, Motivo, Operando, Region, Sitio, Tramo } from './mir.ts';
+import { seguirCaminos } from './polonius.ts';
+import type { PorCaminos } from './polonius.ts';
 
 export type Codigo =
   | 'E0381'
@@ -67,6 +69,10 @@ export interface Comprobacion {
   /** Lo que puede estar vacío en cada paso, contando con todas las vueltas de los bucles y también sin ellas. */
   readonly vacios: Vacios;
   readonly vaciosSinVueltas: Vacios;
+  /** Las variables que todavía se van a leer al llegar a cada paso. */
+  readonly vivas: readonly ReadonlySet<number>[];
+  /** Con `polonius`, de qué préstamos ha podido salir cada región en cada paso. */
+  readonly porCaminos: PorCaminos | null;
 }
 
 /** Lo que puede estar vacío antes y después de cada paso: el número de la variable, y los de sus campos. */
@@ -80,6 +86,8 @@ export interface Vacios {
  * dura hasta que se cierra el bloque de quien lo lleva, como antes.
  */
 export type Reglas = 'usos' | 'llaves';
+/** Con `polonius` se cuenta por caminos, que es lo que hace `rustc` con `-Zpolonius=next`. No se elige en la mesa. */
+export type Cuenta = Reglas | 'polonius';
 
 /** Quién exige que una región dure, y en qué línea. */
 type Culpable = Pick<Dura, 'linea' | 'motivo'>;
@@ -179,7 +187,7 @@ function deFrente({ siguientes }: Cuerpo): readonly number[] {
 function vivasEn(
   cuerpo: Cuerpo,
   anteriores: readonly (readonly number[])[],
-  reglas: Reglas,
+  cuenta: Cuenta,
 ): readonly ReadonlySet<number>[] {
   const vivas = cuerpo.pasos.map(() => new Set<number>());
   const pendientes = new Set([...cuerpo.pasos.keys()].toReversed());
@@ -200,7 +208,7 @@ function vivasEn(
     if (este.clase === 'asignar' && este.valor.clase === 'prestar') antes.add(este.valor.sitio.local);
     if (destino !== null && destino.camino.length > 0) antes.add(destino.local);
     // Sin mirar los usos, a una variable con nombre se la da por usada hasta su llave.
-    if (reglas === 'llaves' && este.clase === 'acabar' && cuerpo.locales[este.local]?.nombre !== null)
+    if (cuenta === 'llaves' && este.clase === 'acabar' && cuerpo.locales[este.local]?.nombre !== null)
       antes.add(este.local);
     // Lo que se devuelve está en la variable 0.
     if (este.clase === 'devolver') antes.add(0);
@@ -239,6 +247,16 @@ function ocupar(cuerpo: Cuerpo, vivas: readonly ReadonlySet<number>[]): readonly
   return regiones;
 }
 
+/** Quien pone otro valor en la variable, o la deja morir, se olvida de lo que tenía prestado. */
+function seOlvida(cuerpo: Cuerpo, prestado: Sitio, punto: number): boolean {
+  const paso = cuerpo.pasos[punto];
+  const escrito = paso?.clase === 'asignar' ? paso.a : null;
+  return (
+    (paso?.clase === 'acabar' && paso.local === prestado.local) ||
+    (escrito !== null && chocan(prestado, escrito, 'honda'))
+  );
+}
+
 /** Los préstamos que hay que vigilar: lo que está detrás de una referencia compartida no lo puede cambiar nadie. */
 function prestamosDe(
   cuerpo: Cuerpo,
@@ -258,13 +276,7 @@ function prestamosDe(
     for (let punto = pendientes.pop(); punto !== undefined; punto = pendientes.pop()) {
       if (puntos.has(punto) || !region.has(punto)) continue;
       puntos.add(punto);
-      const paso = cuerpo.pasos[punto];
-      const escrito = paso?.clase === 'asignar' ? paso.a : null;
-      // Quien pone otro valor en la variable, o la deja morir, se olvida de lo que tenía prestado.
-      const acaba =
-        (paso?.clase === 'acabar' && paso.local === prestamo.sitio.local) ||
-        (escrito !== null && chocan(prestamo.sitio, escrito, 'honda'));
-      if (!acaba) pendientes.push(...(cuerpo.siguientes[punto] ?? []));
+      if (!seOlvida(cuerpo, prestamo.sitio, punto)) pendientes.push(...(cuerpo.siguientes[punto] ?? []));
     }
     const activa =
       prestamo.modo === 'en-dos-fases'
@@ -333,14 +345,26 @@ class Comprobador {
   private readonly vacios: Vacios;
   private readonly vaciosSinVueltas: Vacios;
   private readonly estrenadas: readonly ReadonlySet<number>[];
+  private readonly vivas: readonly ReadonlySet<number>[];
+  private readonly porCaminos: PorCaminos | null;
 
-  constructor(cuerpo: Cuerpo, reglas: Reglas) {
+  constructor(cuerpo: Cuerpo, cuenta: Cuenta) {
     this.cuerpo = cuerpo;
     this.anteriores = anterioresDe(cuerpo);
     this.orden = enOrden(cuerpo);
     this.llega = new Set(this.orden);
-    this.regiones = ocupar(cuerpo, vivasEn(cuerpo, this.anteriores, reglas));
-    this.prestamos = prestamosDe(cuerpo, this.regiones, this.llega);
+    this.vivas = vivasEn(cuerpo, this.anteriores, cuenta);
+    this.regiones = ocupar(cuerpo, this.vivas);
+    const prestamos = prestamosDe(cuerpo, this.regiones, this.llega);
+    const olvida = (cual: number, paso: number): boolean => {
+      const suyo = prestamos[cual];
+      return suyo !== undefined && seOlvida(cuerpo, suyo.sitio, paso);
+    };
+    this.porCaminos = cuenta === 'polonius' ? seguirCaminos(cuerpo, this.vivas, prestamos, olvida) : null;
+    this.prestamos = prestamos.map((uno, cual) => ({
+      ...uno,
+      puntos: this.porCaminos?.puntos[cual] ?? uno.puntos,
+    }));
     const orden = deFrente(cuerpo);
     this.turnos = this.prestamos
       .map(({ paso }, cual) => ({ cual, llega: orden.indexOf(paso) }))
@@ -438,6 +462,8 @@ class Comprobador {
       ),
       vacios: this.vacios,
       vaciosSinVueltas: this.vaciosSinVueltas,
+      vivas: this.vivas,
+      porCaminos: this.porCaminos,
     };
   }
 
@@ -642,6 +668,13 @@ class Comprobador {
     );
   }
 
+  /** ¿Se queda con él en este paso alguien que dura más que la función? */
+  private seEscapa(cual: number, paso: number, { region, puntos }: Prestamo): boolean {
+    return this.porCaminos === null
+      ? puntos.has(paso) && this.deLaFirma(region).length > 0
+      : this.porCaminos.seEscapa[cual]?.has(paso) === true;
+  }
+
   /** Lo que se sabe por la firma: ¿dura `mayor` por lo menos lo que `menor`? */
   private seSabe(mayor: Region, menor: Region): boolean {
     const vistas = new Set([mayor]);
@@ -791,8 +824,7 @@ class Comprobador {
     if (!para) return;
     for (const [cual, prestamo] of this.prestamos.entries())
       if (
-        prestamo.puntos.has(paso) &&
-        this.deLaFirma(prestamo.region).length > 0 &&
+        this.seEscapa(cual, paso, prestamo) &&
         chocan(prestamo.sitio, entero(prestamo.sitio.local), 'somera')
       )
         this.noViveBastante(paso, cual, prestamo);
@@ -838,5 +870,5 @@ class Comprobador {
   }
 }
 
-export const comprobarCuerpo = (cuerpo: Cuerpo, reglas: Reglas = 'usos'): Comprobacion =>
-  new Comprobador(cuerpo, reglas).comprobar();
+export const comprobarCuerpo = (cuerpo: Cuerpo, cuenta: Cuenta = 'usos'): Comprobacion =>
+  new Comprobador(cuerpo, cuenta).comprobar();

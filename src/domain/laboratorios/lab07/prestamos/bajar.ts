@@ -186,18 +186,22 @@ class Bajador {
     const universales = firma.regiones.map((nombre, lugar) => ({ region: lugar + 1, nombre }));
     const deEntrada = new Set(firma.parametros.flatMap(regionesDe));
     const soloSalen = ({ region }: { readonly region: Region }): boolean => !deEntrada.has(region);
+    const locales = this.locales.map(({ tipo, ...local }): Local => ({
+      ...local,
+      tipo: this.resolver(tipo ?? NADA),
+    }));
     return {
       nombre: funcion.nombre,
-      locales: this.locales.map(({ tipo, ...local }): Local => ({
-        ...local,
-        tipo: this.resolver(tipo ?? NADA),
-      })),
+      locales,
+
       pasos: this.pasos,
       siguientes: this.siguientes,
       llaves,
       regiones: this.cuantasRegiones,
       duran: this.duran,
+      detrasDeMut: new Set(locales.flatMap(({ tipo }) => this.detrasDeMut(tipo))),
       recibidas,
+
       estropeado: this.estropeado,
       sabidas: [
         ...firma.cotas,
@@ -335,7 +339,21 @@ class Bajador {
     return this.camposDe(nombre).some((campo) => mira(campo, 'co')) ? 'inv' : 'co';
   }
 
+  private detrasDeMut(tipo: Tipo, sentido: Sentido = 'co'): readonly Region[] {
+    if (tipo.clase === 'vec' || tipo.clase === 'box') return this.detrasDeMut(tipo.de, sentido);
+    if (tipo.clase === 'estructura')
+      return tipo.regiones.filter(
+        (_, lugar) => sentido === 'inv' || this.sentidoDe(tipo.nombre, lugar) === 'inv',
+      );
+    if (tipo.clase !== 'referencia') return [];
+    return [
+      ...(sentido === 'inv' ? [tipo.region] : []),
+      ...this.detrasDeMut(tipo.a, tipo.exclusiva ? 'inv' : sentido),
+    ];
+  }
+
   /** Un valor de tipo `de` va a parar a un sitio de tipo `a`. Los dos tienen que ser el mismo, salvo las regiones. */
+
   private encajar(de: Tipo, a: Tipo, sentido: Sentido = 'co', motivo: Motivo = 'paso'): void {
     const [uno, otro] = [this.resolver(de), this.resolver(a)];
     if (uno.clase === 'entero' || otro.clase === 'entero') {
@@ -369,6 +387,22 @@ class Bajador {
       this.noCasan(uno, otro);
     }
   }
+  /**
+   * Los operandos se calculan de uno en uno, pero lo que exige cada uno se exige en el paso que los gasta todos, que es
+   * el que venga después de `hacer`.
+   */
+  private juntos<T>(hacer: (encajar: (de: Tipo, a: Tipo, motivo?: Motivo) => void) => T): T {
+    const suyas = new Set<number>();
+    const hecho = hacer((de, a, motivo) => {
+      const desde = this.duran.length;
+      this.encajar(de, a, 'co', motivo);
+      for (let cual = desde; cual < this.duran.length; cual++) suyas.add(cual);
+    });
+    this.duran.forEach((una, cual) => {
+      if (suyas.has(cual)) this.duran[cual] = { ...una, paso: this.pasos.length };
+    });
+    return hecho;
+  }
   private noCasan(uno: Tipo, otro: Tipo): never {
     return this.fuera(
       `hay un valor de tipo \`${escribirTipo(uno)}\` donde hace falta \`${escribirTipo(otro)}\``,
@@ -401,6 +435,10 @@ class Bajador {
     const local =
       this.locales.push({ nombre: null, tipo, cambia: true, parametro: false, linea: this.linea }) - 1;
     return { local, camino: [] };
+  }
+  /** El temporal del que se presta algo muere al acabar la sentencia, o con el bloque si es un `let` el que lo presta. */
+  private muereConLaSentencia({ local }: Sitio, extiende: 'let' | 'no'): void {
+    this.ambitos.at(extiende === 'let' ? -2 : -1)?.push(local);
   }
   private acabar(local: number, conPlaza: boolean): void {
     const { tipo } = this.locales[local] ?? { tipo: null };
@@ -584,8 +622,8 @@ class Bajador {
     const leido = this.valorPara(valor, esperado, 'no');
     this.linea = lugar.linea;
     const { sitio, tipo } = this.lugar(lugar, true);
-    this.encajar(leido.tipo, tipo, 'co', 'guardar');
     if (this.seDestruye(tipo)) this.emitir({ clase: 'destruir', sitio, cambia: true, linea: this.linea });
+    this.encajar(leido.tipo, tipo, 'co', 'guardar');
     this.asignar(sitio, { clase: 'usar', operando: leido.operando });
   }
 
@@ -787,6 +825,7 @@ class Bajador {
           argumentos: [prestado.operando, indice.operando],
           linea: this.linea,
         });
+        this.muereConLaSentencia(puntero, extiende);
         return this.seguir({ sitio: puntero, tipo: elemento });
       }
       case 'numero':
@@ -803,8 +842,7 @@ class Bajador {
         const { operando, tipo } = this.valor(expresion, null, extiende);
         const sitio = this.temporal(tipo);
         this.asignar(sitio, { clase: 'usar', operando });
-        // El temporal muere con la sentencia, o con el bloque si es un `let` el que lo presta.
-        this.ambitos.at(extiende === 'let' ? -2 : -1)?.push(sitio.local);
+        this.muereConLaSentencia(sitio, extiende);
         return { sitio, tipo: this.resolver(tipo) };
       }
     }
@@ -893,6 +931,7 @@ class Bajador {
     if (leido.tipo.clase !== 'referencia' || !leido.tipo.exclusiva) return leido;
     const sitio = this.temporal(leido.tipo);
     this.asignar(sitio, { clase: 'usar', operando: leido.operando });
+    this.muereConLaSentencia(sitio, 'no');
     return this.prestarSitio(this.seguir({ sitio, tipo: leido.tipo }), modo);
   }
   /** Donde hace falta un `&str` sirve un `&String`, que se queda en lo que señala. */
@@ -964,12 +1003,14 @@ class Bajador {
         const deseado = esperado?.clase === 'vec' ? esperado.de : null;
         if (deseado === null && expresion.elementos.length === 0) return this.fuera(SIN_ELEMENTO);
         let de = deseado === null ? null : this.conRegionesNuevas(deseado);
-        const operandos = expresion.elementos.map((elemento) => {
-          const leido = de === null ? this.valor(elemento, null) : this.valorPara(elemento, de, 'no');
-          de ??= this.conRegionesNuevas(leido.tipo);
-          this.encajar(leido.tipo, de);
-          return leido.operando;
-        });
+        const operandos = this.juntos((encajar) =>
+          expresion.elementos.map((elemento) => {
+            const leido = de === null ? this.valor(elemento, null) : this.valorPara(elemento, de, 'no');
+            de ??= this.conRegionesNuevas(leido.tipo);
+            encajar(leido.tipo, de);
+            return leido.operando;
+          }),
+        );
         return this.juntar(operandos, { clase: 'vec', de: de ?? NADA });
       }
       case 'estructura': {
@@ -979,13 +1020,15 @@ class Bajador {
         const regiones = suya.regiones.map(() => this.region());
         const tipo: Tipo = { clase: 'estructura', nombre: expresion.nombre, regiones };
         const faltan = new Set(suya.campos.keys());
-        const operandos = expresion.campos.map(({ nombre, valor }) => {
-          const campo = this.tipoDelCampo(tipo, nombre);
-          if (!faltan.delete(nombre)) this.fuera(`el campo \`${nombre}\` está dos veces`, true);
-          const leido = this.valorPara(valor, campo, 'no', extiende);
-          this.encajar(leido.tipo, campo);
-          return leido.operando;
-        });
+        const operandos = this.juntos((encajar) =>
+          expresion.campos.map(({ nombre, valor }) => {
+            const campo = this.tipoDelCampo(tipo, nombre);
+            if (!faltan.delete(nombre)) this.fuera(`el campo \`${nombre}\` está dos veces`, true);
+            const leido = this.valorPara(valor, campo, 'no', extiende);
+            encajar(leido.tipo, campo);
+            return leido.operando;
+          }),
+        );
         const [falta] = faltan;
         if (falta !== undefined) return this.fuera(`falta el campo \`${falta}\``, true);
         return this.juntar(operandos, tipo);
@@ -1042,13 +1085,15 @@ class Bajador {
         `\`${nombre}\` recibe ${contar(parametros.length, 'valor', 'valores')} y aquí hay ${argumentos.length}`,
         true,
       );
-    return parametros.map((parametro, lugar) => {
-      const argumento = argumentos[lugar];
-      if (argumento === undefined) return CONSTANTE;
-      const leido = this.valorPara(argumento, parametro, 'dos-fases');
-      this.encajar(leido.tipo, parametro, 'co', 'argumento');
-      return leido.operando;
-    });
+    return this.juntos((encajar) =>
+      parametros.map((parametro, lugar) => {
+        const argumento = argumentos[lugar];
+        if (argumento === undefined) return CONSTANTE;
+        const leido = this.valorPara(argumento, parametro, 'dos-fases');
+        encajar(leido.tipo, parametro, 'argumento');
+        return leido.operando;
+      }),
+    );
   }
 
   private deFuncion(

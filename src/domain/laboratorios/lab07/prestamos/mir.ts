@@ -121,6 +121,12 @@ export interface Cuerpo {
   }[];
   readonly regiones: number;
   readonly duran: readonly Dura[];
+  /**
+   * Las regiones que están detrás de un `&mut`. Escribiendo a través de él se les puede meter un préstamo sin tocar la
+   * variable que las lleva en su tipo.
+   */
+  readonly detrasDeMut: ReadonlySet<Region>;
+
   /** Lo que se sabe de las regiones de la firma sin mirar el cuerpo. */
   readonly sabidas: readonly { readonly mayor: Region; readonly menor: Region }[];
   /** Las regiones de cada parámetro dentro de la función, y la de la firma con la que coincide cada una. */

@@ -465,7 +465,7 @@ const lamina: Lamina = {
           texto: 'Para `f(int)` basta con leer la variable. Eso no cuenta, y es exacta.',
         },
         { pieza: 'rangos/conversion', texto: 'Para `f(double)` hay que convertir el 7 en un 7.0.' },
-        { pieza: 'rangos', texto: 'Gana la del peldaño más alto. `f` recibe el 7 como estaba.' },
+        { pieza: 'rangos/exacta', texto: 'Gana la del peldaño más alto. `f` recibe el 7 como estaba.' },
       ],
     },
     {
@@ -477,7 +477,7 @@ const lamina: Lamina = {
           texto: 'Para `f(int)`, el 65 pasa de `char` a `int`. Es una promoción.',
         },
         { pieza: 'rangos/conversion', texto: 'Para `f(double)`, pasa a ser un 65.0. Es una conversión.' },
-        { pieza: 'rangos', texto: 'Gana la promoción, y `f` recibe un 65.' },
+        { pieza: 'rangos/promocion', texto: 'Gana la promoción, y `f` recibe un 65.' },
       ],
     },
     {
@@ -486,7 +486,38 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'rangos/conversion', texto: 'De `long` a `int` hay una conversión, aunque el 7 quepa.' },
         { pieza: 'rangos/conversion', texto: 'De `long` a `double`, otra.' },
-        { pieza: 'rangos', texto: 'Están en el mismo peldaño. No gana ninguna, y la llamada no compila.' },
+        {
+          pieza: 'rangos/conversion',
+          texto: 'Están en el mismo peldaño. No gana ninguna, y la llamada no compila.',
+        },
+      ],
+    },
+    {
+      id: 'dos-exactas',
+      titulo: '`f(p)` con un `int*`, entre `f(int*)` y `f(int const*)`',
+      pasos: [
+        { pieza: 'rangos/exacta', texto: 'Para `f(int*)` basta con leer `p`. Es exacta.' },
+        {
+          pieza: 'puntero/const',
+          texto:
+            'Para `f(int const*)` hay que añadir un `const`. Con eso no baja de peldaño, y también es exacta.',
+        },
+        {
+          pieza: 'rangos/exacta',
+          texto: 'Son dos en el mismo peldaño, y aun así gana `f(int*)`. La otra hace lo mismo y algo más.',
+        },
+      ],
+    },
+    {
+      id: 'const-o-volatile',
+      titulo: '`f(p)` con el mismo puntero, entre `f(int const*)` y `f(int volatile*)`',
+      pasos: [
+        { pieza: 'puntero/const', texto: 'Para la primera se añade un `const`. Es exacta.' },
+        { pieza: 'puntero/const', texto: 'Para la segunda, un `volatile`. Es exacta también.' },
+        {
+          pieza: 'rangos/exacta',
+          texto: 'Cada una hace algo que la otra no hace. No gana ninguna, y no compila.',
+        },
       ],
     },
     {
@@ -502,7 +533,10 @@ const lamina: Lamina = {
           pieza: 'rangos/usuario',
           texto: 'A `std::string` se llega con un constructor, un peldaño más abajo.',
         },
-        { pieza: 'rangos', texto: 'Gana la estándar. Se llama a la del `bool`, y del texto no queda nada.' },
+        {
+          pieza: 'rangos/conversion',
+          texto: 'Gana la estándar. Se llama a la del `bool`, y del texto no queda nada.',
+        },
       ],
     },
     {

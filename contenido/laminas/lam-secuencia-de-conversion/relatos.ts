@@ -75,7 +75,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Qué se puede perder',
         parrafos: [
           'Los decimales, si se va [de `double` a `int`](caso:un-tres-con-nueve). La parte que no cabe, si se va [de un entero a otro más pequeño](caso:trescientos-en-un-byte). Alguna cifra, si se va [de un entero grande a un `float`](caso:un-float-justo). Y casi todo, si se va [a un `bool`](caso:un-bool).',
-          'El compilador los hace sin preguntar. Avisa solo si se lo pides, con `-Wconversion` en GCC.',
+          'El compilador los hace sin preguntar. Si lo que se pierde es un número escrito en la misma línea, avisa por su cuenta: de `std::uint8_t n = 300;` avisan GCC y Clang, y de `int n = 3.9;`, solo Clang. Si está en una variable, no dice nada ninguno de los dos hasta que se lo pides con `-Wconversion`.',
         ],
       },
       {
@@ -103,7 +103,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuándo se usa',
         parrafos: [
-          'Poco. En las demás conversiones de la lámina se queda vacío. Tampoco cuenta al [elegir una función](rangos/exacta).',
+          'Poco. En las demás conversiones de la lámina se queda vacío.',
+          'Al elegir una función no baja a ninguna [de peldaño](rangos/exacta), y puede desempatar. Si hay una versión para punteros `noexcept` y otra para los corrientes, a una función `noexcept` le toca la suya, porque con esa no hay que quitar nada.',
         ],
       },
     ],
@@ -132,6 +133,12 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Por qué va el último',
         parrafos: [
           'Porque trabaja sobre el puntero que haya salido de [los otros pasos](estandar). El número que guarda no cambia. Cambia lo que el compilador te dejará hacer con él.',
+        ],
+      },
+      {
+        titulo: 'Si hay una versión con const y otra sin él',
+        parrafos: [
+          'Para las dos vale lo que tienes, y las dos son [exactas](rangos/exacta). [Gana la que no lleva `const`](caso:dos-exactas), que no necesita este paso. Así se escribe una función para mirar y otra para cambiar con el mismo nombre, y cada llamada va a la suya.',
         ],
       },
     ],
@@ -295,7 +302,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De un entero a otro más pequeño',
         parrafos: [
-          'Se le quita, o se le suma, 256 las veces que haga falta si el destino es de un byte. [Un 300 se queda en 44](caso:trescientos-en-un-byte), y un −1, en 255. Con 32 bits es lo mismo, con 4 294 967 296 en vez de 256.{cpp23 §7.3.9, párr. 3, p. 101}',
+          'Se le quita, o se le suma, 256 las veces que haga falta para que quepa en el byte. Si es un byte sin signo, que va de 0 a 255, [un 300 se queda en 44](caso:trescientos-en-un-byte) y un −1, en 255. Si tiene signo y va de −128 a 127, el −1 cabe y no cambia, y el que cambia es un 200, que se queda en −56. Con 32 bits es lo mismo, con 4 294 967 296 en vez de 256.{cpp23 §7.3.9, párr. 3, p. 101}',
         ],
       },
       {
@@ -412,13 +419,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Qué peldaño le toca a cada una',
         parrafos: [
-          'El del peor de sus pasos.{cpp23 §12.2.4.2.2, párr. 3, p. 348} De [`Perro*` a `Animal const*`](puntero) se leen, se convierten y se califican cosas. Leer y calificar no cuentan, y convertir sí. Es una [conversión](rangos/conversion).',
+          'El del peor de sus pasos.{cpp23 §12.2.4.2.2, párr. 3, p. 348} De [`Perro*` a `Animal const*`](puntero) se leen, se convierten y se califican cosas. Leer y calificar no bajan de peldaño, y convertir sí. Es una [conversión](rangos/conversion).',
         ],
       },
       {
         titulo: 'Si hay dos en el mismo peldaño',
         parrafos: [
-          'Muchas veces [no gana ninguna](caso:un-empate) y la llamada no compila. Es mejor que elegir una sin decir cuál.',
+          'Se mira si una hace todo lo que hace la otra y algo más. En ese caso [gana la que hace menos](caso:dos-exactas).{cpp23 §12.2.4.3, párr. 3, p. 353}',
+          'Si cada una hace algo distinto, casi siempre [no gana ninguna](caso:un-empate) y la llamada no compila. Es mejor que elegir una sin decir cuál.',
         ],
       },
       {
@@ -438,10 +446,17 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué pasos no cuentan',
+        titulo: 'Qué pasos no bajan de aquí',
         parrafos: [
           'Los tres que no cambian el valor: la [categoría](estandar/categoria), las [excepciones](estandar/excepciones) y la [calificación](estandar/calificacion).{cpp23 §12.2.4.2.2, tabla 19, p. 348} Para `f(int)` con una variable hay que leerla, y sigue siendo exacta.',
           'Un texto entre comillas con una `f(char const*)` también lo es. Cambiar el array por un puntero es del primer paso. Así se arregla el lío de [`anotar`](caso:un-texto): se añade una versión que reciba `char const*`.',
+        ],
+      },
+      {
+        titulo: 'Si hay dos exactas',
+        parrafos: [
+          '[Con un `int*`](caso:dos-exactas) se llega igual de bien a `f(int*)` y a `f(int const*)`, y no hay empate. La segunda necesita lo mismo que la primera y además un `const`, así que gana la primera. Leer la variable no se tiene en cuenta en esta comparación, y los otros dos pasos sí.{cpp23 §12.2.4.3, párr. 3, p. 353}',
+          '[Entre `f(int const*)` y `f(int volatile*)`](caso:const-o-volatile) cada una añade una cosa. Ninguna hace menos que la otra, y no compila.',
         ],
       },
     ],
@@ -463,7 +478,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las que parecen promociones',
         parrafos: [
-          'De `int` a `long` no se pierde nada, y no es una promoción. Tampoco de `char` a `short`. Solo cuentan las que acaban en `int`, o en `unsigned` si en `int` no cabe, y la de `float` a `double`. Las otras son [conversiones](rangos/conversion) corrientes, y por eso [`f(largo)`](caso:un-empate) empata.',
+          'De `int` a `long` no se pierde nada, y no es una promoción. Tampoco de `char` a `short`. Cuentan las que llevan un tipo pequeño a `int`, o a `unsigned` si en `int` no cabe, y la de `float` a `double`. Las otras son [conversiones](rangos/conversion) corrientes, y por eso [`f(largo)`](caso:un-empate) empata.',
+          'Hay una excepción para las enumeraciones. Una que tenga un valor de cinco mil millones no cabe en ninguno de los dos, y se promociona a `long`.{cpp23 §7.3.7, párr. 3, p. 101}',
         ],
       },
     ],

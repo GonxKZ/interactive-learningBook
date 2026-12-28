@@ -1,8 +1,8 @@
 /**
  * Un tablero que se lee de izquierda a derecha. Arriba, los cuatro pasos que admite la norma. Debajo, dos renglones en los
  * que se convierte algo: cada ficha cae en la columna del paso que gasta y lleva el tipo y el valor que quedan. Delante,
- * una secuencia con una conversión propia en medio. A la derecha, la escalera de quién gana, con un cartel en el peldaño
- * del que se ha elegido.
+ * una secuencia con una conversión propia en medio. A la derecha, la escalera de quién gana. Al elegir, el cartel de arriba
+ * dice la llamada y hay otro en el peldaño del que se ha elegido.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, dePie, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
@@ -128,6 +128,23 @@ const CONVERSIONES = {
     fichas: [
       [1, ['char', '65']],
       [2, ['double', '65.0']],
+    ],
+  },
+  'p-tal-cual': { fila: 'puntero', escrito: ['f(', 'p)'], fichas: [[1, ['int*', '0x1000']]] },
+  'p-con-const': {
+    fila: 'puntero',
+    escrito: ['f(', 'p)'],
+    fichas: [
+      [1, ['int*', '0x1000']],
+      [4, ['int const*', '0x1000']],
+    ],
+  },
+  'p-con-volatile': {
+    fila: 'puntero',
+    escrito: ['f(', 'p)'],
+    fichas: [
+      [1, ['int*', '0x1000']],
+      [4, ['int volatile*', '0x1000']],
     ],
   },
   'largo-a-int': {
@@ -259,11 +276,18 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   ],
   'un-empate': [
     { ...enElTablero('largo-a-int', 2), eligen: { funciones: { conversion: 'f(int)' } } },
-    { ...enElTablero('largo-a-double', 2), eligen: { funciones: { conversion: 'f(int) f(double)' } } },
-    {
-      ...enElTablero('largo-a-double', 2),
-      eligen: { funciones: { conversion: 'f(int) f(double)' }, gana: 'empate' },
-    },
+    { ...enElTablero('largo-a-double', 2), eligen: { funciones: { conversion: 'las dos' } } },
+    { ...enElTablero('largo-a-double', 2), eligen: { funciones: { conversion: 'las dos' }, gana: 'empate' } },
+  ],
+  'dos-exactas': [
+    { ...enElTablero('p-tal-cual', 1), eligen: { funciones: { exacta: 'f(int*)' } } },
+    { ...enElTablero('p-con-const', 2), eligen: { funciones: { exacta: 'las dos' } } },
+    { ...enElTablero('p-tal-cual', 1), eligen: { funciones: { exacta: 'f(int*)' }, gana: 'exacta' } },
+  ],
+  'const-o-volatile': [
+    { ...enElTablero('p-con-const', 2), eligen: { funciones: { exacta: 'f(int const*)' } } },
+    { ...enElTablero('p-con-volatile', 2), eligen: { funciones: { exacta: 'las dos' } } },
+    { ...enElTablero('p-con-volatile', 2), eligen: { funciones: { exacta: 'las dos' }, gana: 'empate' } },
   ],
   'un-texto': [
     { ...enElTablero('texto-a-bool', 1), eligen: { funciones: {} } },
@@ -482,13 +506,22 @@ const HUELLA = (DELANTE - ATRAS) / RANGOS.length;
 const altoDel = (peldano: number): number => (RANGOS.length - peldano) * 0.65;
 const zDel = (peldano: number): number => ATRAS + (peldano + 0.5) * HUELLA;
 const peldanoDe = (cual: Rango): number => RANGOS.findIndex(([suyo]) => suyo === cual);
+const ALTO_DEL_CARTEL = 1.7;
+/** La función se escribe tan grande como el nombre de su peldaño, si cabe. */
+const cuerpoEnElPeldano = (funcion: string, delNombre: number): number =>
+  Math.min(delNombre, (ESCALERA.ancho - 0.4) / (0.6 * Math.max(1, funcion.length)));
+
+/** El peldaño más bajo de los que llevan solo conversiones del lenguaje. Si hay un empate, es ahí. */
+const deLaNorma = (eligen: Estado['eligen']): Rango | undefined =>
+  (['conversion', 'promocion', 'exacta'] as const).find((cual) => eligen?.funciones[cual] !== undefined);
 
 /** El mejor, detrás y más alto. Al elegir, en cada peldaño está la función a la que se llega por él. */
-function escalera({ eligen }: Estado): readonly Solido[] {
-  const gana = eligen?.gana;
-  const enQue = gana === undefined ? 0 : peldanoDe(gana === 'empate' ? 'conversion' : gana);
-  const seVe = eligen === undefined || gana !== undefined;
-  const cartel = eligen === undefined ? 'la mejor' : gana === 'empate' ? 'empate' : 'gana';
+function escalera({ eligen, haciendo }: Estado): readonly Solido[] {
+  const gana = eligen?.gana === 'empate' ? deLaNorma(eligen) : eligen?.gana;
+  const enQue = gana === undefined ? 0 : peldanoDe(gana);
+  const llamada = haciendo === undefined ? '' : conversionDe(haciendo.que).escrito.join('');
+  // Al elegir, la llamada sube, y así cabe debajo quien gana.
+  const alzado = eligen === undefined ? 0 : ALTO_DEL_CARTEL + 0.1;
   return [
     caja(
       'suelo-rangos',
@@ -507,28 +540,52 @@ function escalera({ eligen }: Estado): readonly Solido[] {
         'aluminio',
         {
           tono: i % 2 === 0 ? 0 : -0.12,
-          luz: gana === cual ? 1 : funcion === undefined ? 0 : 0.4,
+          luz: eligen?.gana === cual ? 1 : funcion === undefined ? 0 : 0.4,
           aparte: [0, (RANGOS.length - i) * 0.4, 0],
           turno: 0,
           impresos: [
             letra(nombre, delNombre, [0, -0.35], { letra: 'interfaz' }),
             eligen === undefined
               ? letra(ejemplo, delEjemplo, [0, 1.15], { letra: 'interfaz' })
-              : letra(funcion ?? '', 1.05, [0, 1.15]),
+              : letra(funcion ?? '', cuerpoEnElPeldano(funcion ?? '', delNombre), [0, 1.15]),
           ],
         },
       );
     }),
+    caja(
+      'poste-del-cartel',
+      'rangos',
+      [ESCALERA.x, 0, ATRAS - 0.2],
+      [0.4, SUELO + altoDel(0) + alzado + 0.3, 0.3],
+      'aluminio',
+    ),
     dePie(
       'cartel',
       'rangos',
-      [ESCALERA.x, SUELO + altoDel(enQue), zDel(enQue) - HUELLA / 2 + 0.05],
-      [6.6, seVe ? 1.7 : 0.05, 0.25],
+      [ESCALERA.x, SUELO + altoDel(0) + alzado, ATRAS + 0.05],
+      [9, ALTO_DEL_CARTEL, 0.25],
       'cobre',
       {
-        renglones: seVe ? [cartel] : [],
-        cuerpo: 1.35,
+        renglones: [eligen === undefined ? 'la mejor' : llamada],
+        cuerpo: eligen === undefined ? 1.35 : 1.3,
+        letra: eligen === undefined ? 'interfaz' : 'codigo',
+        echada: 25,
+        aparte: [0, RANGOS.length * 0.4, 0],
+        turno: 0,
+      },
+    ),
+    // Por encima del que gana no hay ninguna función, y el cartel puede tapar un poco ese peldaño.
+    dePie(
+      'gana',
+      'rangos',
+      [ESCALERA.x, SUELO + altoDel(enQue), zDel(enQue) - HUELLA / 2 + 0.05],
+      [6.6, gana === undefined ? 0.05 : ALTO_DEL_CARTEL, 0.25],
+      'cobre',
+      {
+        renglones: gana === undefined ? [] : [eligen?.gana === 'empate' ? 'empate' : 'gana'],
+        cuerpo: 1.4,
         letra: 'interfaz',
+        echada: 25,
         luz: gana === undefined ? 0 : 1,
         aparte: [0, (RANGOS.length - enQue) * 0.4, 0],
         turno: 0,
@@ -538,13 +595,11 @@ function escalera({ eligen }: Estado): readonly Solido[] {
 }
 
 function solidos(estado: Estado): readonly Solido[] {
-  const { haciendo, propia: suya, eligen } = estado;
-  const quieta = haciendo === undefined && suya === undefined && eligen === undefined;
+  const { haciendo, propia: conLaTuya, eligen } = estado;
+  const quieta = haciendo === undefined && conLaTuya === undefined && eligen === undefined;
   const canto = ESCALERA.x - ESCALERA.ancho / 2;
-  const deLaNorma = (['conversion', 'promocion', 'exacta'] as const).find(
-    (cual) => eligen?.funciones[cual] !== undefined,
-  );
-  const llega = peldanoDe(deLaNorma ?? 'conversion');
+  const suya = deLaNorma(eligen);
+  const llega = peldanoDe(suya ?? 'conversion');
   return [
     ...escalera(estado),
     ...estandar(estado),
@@ -556,7 +611,7 @@ function solidos(estado: Estado): readonly Solido[] {
       'estandar',
       [DERECHA - 0.2, SUELO + 0.2, zDel(llega)],
       [canto + 0.2, SUELO + altoDel(llega), zDel(llega)],
-      { tendida: quieta || deLaNorma !== undefined, arco: 0.9 },
+      { tendida: quieta || suya !== undefined, arco: 0.9 },
     ),
     ...flecha(
       'la-tuya',

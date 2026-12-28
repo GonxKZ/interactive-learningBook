@@ -10,9 +10,9 @@ import type { Etapa, Tuberia } from './programa.ts';
 export interface Elemento {
   /** Qué lugar ocupa en la fuente, contando desde uno. */
   readonly id: number;
-  /** Lo que valía al salir de la fuente. */
-  readonly salio: Valor;
   readonly valor: Valor;
+  /** Lo que valía al salir de cada fila por la que ha pasado, empezando por la fuente. */
+  readonly pasos: readonly Valor[];
   /** En qué fila está: la 0 es la fuente, después las operaciones y al final la última. */
   readonly en: number;
   /**
@@ -92,8 +92,8 @@ export function arrancar(programa: string): Estado {
       fuente?.tipo === 'lista'
         ? fuente.valores.map((valor, lugar) => ({
             id: lugar + 1,
-            salio: valor,
             valor,
+            pasos: [valor],
             en: 0,
             como: 'espera',
           }))
@@ -180,7 +180,15 @@ function bajar(estado: Estado, { etapas, final }: Tuberia, elemento: Elemento): 
   switch (destino.tipo) {
     case 'pasa':
       return {
-        estado: { ...estado, memorias, elementos: mover(estado, id, { en: fila, valor: destino.valor }) },
+        estado: {
+          ...estado,
+          memorias,
+          elementos: mover(estado, id, {
+            en: fila,
+            valor: destino.valor,
+            pasos: [...elemento.pasos, destino.valor],
+          }),
+        },
         hechos: [{ tipo: 'pasa', elemento: id, fila, antes: valor }],
       };
     case 'falla':
@@ -277,11 +285,11 @@ function pedir(estado: Estado, tuberia: Tuberia): Paso {
   const { fuente } = tuberia;
   if (estado.bucle === 0 && fuente.tipo === 'iterate') {
     // El siguiente se calcula al pedirlo, y no antes.
-    const anterior = estado.elementos.at(-1)?.salio;
+    const anterior = estado.elementos.at(-1)?.pasos[0];
     const valor = anterior === undefined ? fuente.primero : siguienteDe(fuente, anterior);
     const id = estado.elementos.length + 1;
     if (valor === null) return fallo(estado, id - 1, 0);
-    const nuevo: Elemento = { id, salio: valor, valor, en: 0, como: 'va' };
+    const nuevo: Elemento = { id, valor, pasos: [valor], en: 0, como: 'va' };
     return {
       estado: { ...estado, elementos: [...estado.elementos, nuevo], va: id },
       hechos: [{ tipo: 'pide', elemento: id }],

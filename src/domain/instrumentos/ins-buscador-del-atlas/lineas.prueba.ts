@@ -287,12 +287,15 @@ const CASOS: Readonly<Record<Simbolo, readonly Caso[]>> = {
   ],
 };
 
+type Respuesta = Pregunta['respuestas'][number];
+
 /** Contesta a la clave de un símbolo con esas respuestas, y devuelve también las que ha usado. */
 function contestar(simbolo: Simbolo, dichas: readonly string[]) {
   let nodo: Destino = CLAVE[simbolo];
-  const usadas: Pregunta['respuestas'][number][] = [];
+  const usadas: Respuesta[] = [];
   for (const dice of dichas) {
-    const suya = typeof nodo === 'string' ? undefined : nodo.respuestas.find((una) => una.dice === dice);
+    const suya: Respuesta | undefined =
+      typeof nodo === 'string' ? undefined : nodo.respuestas.find((una) => una.dice === dice);
     if (suya === undefined) throw new Error(`«${SE_ESCRIBE[simbolo]}» no tiene la respuesta «${dice}»`);
     usadas.push(suya);
     nodo = suya.sigue;

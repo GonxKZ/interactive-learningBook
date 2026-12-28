@@ -28,6 +28,9 @@ const PRIMERO = `Un proceso puede tener varios hilos. ${'Todos leen y escriben l
 
 const PARA_ELEGIR = `<p><label><input type="radio" name="hilos" value="uno" /> Uno</label> <label><input type="radio" name="hilos" value="dos" checked /> Dos</label></p>`;
 
+/** Un elemento propio que ocupa varias páginas. En la copia deja de ser de HTML. */
+const PROPIO = `<ed-larga>${Array.from({ length: 70 }, (_, i) => `<div>Lo que va en el puesto ${i + 1} de una caja muy larga.</div>`).join('')}</ed-larga>`;
+
 /** Una lámina sin dibujar, que son fichas con mucho texto. Mira si le falta el dibujo para saber cómo se coloca. */
 const SIN_DIBUJO = `<figure class="lamina">
 <figcaption>Una lámina sin dibujar</figcaption>
@@ -42,7 +45,7 @@ test.beforeAll(async () => {
   test.setTimeout(600_000);
   const { bien, avisos } = await construir('lectura', {
     'v2/procesos.mdx': await readFile(new URL('pruebas/pagina/v2/procesos.mdx', RAIZ), 'utf8'),
-    'v2/hilos.mdx': `${PRIMERO}\n\n${PARA_ELEGIR}\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |\n\n${SIN_DIBUJO}\n\n${LISTA_LARGA}\n\nY ya está.`,
+    'v2/hilos.mdx': `${PRIMERO}\n\n${PARA_ELEGIR}\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |\n\n${SIN_DIBUJO}\n\n${LISTA_LARGA}\n\n${PROPIO}\n\nY ya está.`,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/lectura/dist/', RAIZ)));
@@ -642,6 +645,14 @@ for (const { nombre, ventana, partido, ruta = CAPITULO, hojear = null, estilo = 
     ruta: '/libro/hilos/',
     estilo:
       '.lamina { display: grid; gap: 1rem } .lamina:has(> .lamina__sin-dibujo) { display: block } .lamina > * { margin: 0 }',
+  },
+  // Lo de dentro casi llena la página: con el margen que la caja tiene en su principio, ya no cabría.
+  {
+    nombre: 'en un elemento propio',
+    ventana: EN_TELEFONO,
+    partido: 'ED-LARGA',
+    ruta: '/libro/hilos/',
+    estilo: 'ed-larga { display: block; margin-block: 3rem }',
   },
   { nombre: 'en un temario', ventana: EN_PAPEL, partido: 'temario', ruta: '/volumenes/2/' },
   { nombre: 'en el glosario', ventana: EN_PAPEL, partido: 'GLO-ESTRATOS', ruta: '/glosario/', hojear: 9 },

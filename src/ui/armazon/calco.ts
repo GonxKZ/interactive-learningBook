@@ -116,6 +116,22 @@ function hermanos(primero: Element, ultimo: Element): readonly ChildNode[] {
 const FORZADO = /^(?:column|page|always|left|right)$/u;
 
 /**
+ * Por dónde se parte la copia lo dice la página, no las reglas de cada bloque: el corte cayó antes de él, cayó dentro, o ya
+ * había empezado en una página anterior, y entonces aquí no lleva margen, ni relleno ni borde por arriba.
+ *
+ * Va en una marca, que `libro.css` convierte en reglas, y no en `style`. Un elemento propio, como `<ed-ejercicio>`, en la copia
+ * no es de HTML (`mudo`), y ahí `style` es un atributo más: conservaba su margen, no cabía, y la copia salía corrida una página.
+ */
+type Corte = 'antes' | 'dentro' | 'empezado' | 'empezado-con-borde';
+
+const marcar = (copia: Element, corte: Corte): void => {
+  copia.setAttribute(
+    'data-corte-de-pagina',
+    `${copia.getAttribute('data-corte-de-pagina') ?? ''} ${corte}`.trim(),
+  );
+};
+
+/**
  * Ni `id` ni `name`. De las opciones que se llaman igual solo una puede estar marcada: al poner la copia en el documento, la
  * suya desmarcaría la que ha elegido quien lee.
  */
@@ -221,13 +237,13 @@ export function vaConElSiguiente(elemento: Element): boolean {
  * dentro da igual.
  */
 function dejarCortarAntes(bloque: Element): void {
-  const primeros: HTMLElement[] = [];
-  for (let uno: Element | null = bloque; uno instanceof HTMLElement; uno = uno.firstElementChild) {
+  const primeros: Element[] = [];
+  for (let uno: Element | null = bloque; uno !== null; uno = uno.firstElementChild) {
     primeros.push(uno);
-    if (uno.dataset['caja'] !== undefined) break;
+    if (uno.hasAttribute('data-caja')) break;
   }
   const sueltos = primeros.filter((uno) => !FORZADO.test(getComputedStyle(uno).breakBefore));
-  for (const uno of sueltos) uno.style.breakBefore = 'auto';
+  for (const uno of sueltos) marcar(uno, 'antes');
 }
 
 // — De un bloque largo, lo de esta página ——————————————————————————————————————————————————
@@ -288,16 +304,6 @@ function seguirLaCuenta(caja: HTMLElement, primero: Element, antes: number): voi
     caja.style.counterReset = `${contador} ${String(antes * Number(suma))}`;
 }
 
-/** Dónde empieza la caja queda en una página de antes: que no le quite sitio al hueco ni salte a otra. */
-function quitarSuPrincipio(caja: HTMLElement, original: Element): void {
-  caja.style.breakBefore = 'auto';
-  caja.style.marginBlockStart = '0';
-  // Con `clone`, el borde y el relleno se repiten en cada página.
-  if (getComputedStyle(original).boxDecorationBreak === 'clone') return;
-  caja.style.paddingBlockStart = '0';
-  caja.style.borderBlockStartWidth = '0';
-}
-
 /** Con sus mismos hermanos delante, aunque no se vean ni ocupen nada: hay reglas que los cuentan. */
 const escondidos = (cuantos: number, etiqueta: string): readonly HTMLElement[] =>
   Array.from({ length: Math.max(0, cuantos) }, () => {
@@ -353,7 +359,7 @@ function recortar(
 
   const caja = vacioDe(bloque.elemento);
   // Está en más de una página, lo pidieran o no sus reglas: aquí tampoco puede irse entera a la siguiente.
-  caja.style.breakInside = 'auto';
+  marcar(caja, 'dentro');
   const {
     copias,
     principio: masAdentro,
@@ -373,7 +379,13 @@ function recortar(
       caja.append(...escondidos(cuantosDelante(antes) - 1, etiqueta), hueco);
     } else caja.append(...escondidos(cuantosDelante(antes), etiqueta));
   }
-  if (principio !== null) quitarSuPrincipio(caja, bloque.elemento);
+  // Donde empieza la caja queda en una página de antes: que no le quite sitio al hueco ni salte a otra. Con `clone`, el
+  // borde y el relleno se repiten en cada página.
+  if (principio !== null)
+    marcar(
+      caja,
+      getComputedStyle(bloque.elemento).boxDecorationBreak === 'clone' ? 'empezado-con-borde' : 'empezado',
+    );
   caja.append(...copias);
   if (!completo) caja.append(corte());
   return { copia: mudo(caja), principio };

@@ -594,6 +594,25 @@
     content: none;
   }
 
+  /* Por dónde se parte la copia lo decide la página, digan lo que digan las reglas de cada bloque (calco.ts). */
+  .cara [data-corte-de-pagina~='antes'] {
+    break-before: auto !important;
+  }
+
+  .cara [data-corte-de-pagina~='dentro'] {
+    break-inside: auto !important;
+  }
+
+  .cara :is([data-corte-de-pagina~='empezado'], [data-corte-de-pagina~='empezado-con-borde']) {
+    margin-block-start: 0 !important;
+    break-before: auto !important;
+  }
+
+  .cara [data-corte-de-pagina~='empezado'] {
+    padding-block-start: 0 !important;
+    border-block-start-width: 0 !important;
+  }
+
   .franja {
     inset-inline-start: 50%;
     transform-origin: 0 0;

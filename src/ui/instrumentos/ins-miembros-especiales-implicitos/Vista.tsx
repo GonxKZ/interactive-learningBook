@@ -46,34 +46,37 @@ const Marca = ({ quien }: { readonly quien: Quien | null }) => (
   </svg>
 );
 
-const Clase = ({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) => (
-  <code className="miembros__clase" {...pieza('clase')}>
-    {'struct Estela {\n'}
-    {estado.declaradas.length === 0
-      ? '    // ninguna\n'
-      : estado.declaradas.map((cual) => `    ${DECLARACION[cual]}\n`).join('')}
-    {'};'}
-  </code>
+const enCodigo = (declaradas: readonly Funcion[]): string =>
+  [
+    'struct Estela {',
+    ...(declaradas.length === 0 ? ['    // ninguna'] : declaradas.map((cual) => `    ${DECLARACION[cual]}`)),
+    '};',
+  ].join('\n');
+
+/** Donde se eligen las funciones, guarda sitio para las siete y no se mueve lo de debajo. */
+const Clase = ({ estado, escena, pieza }: Pick<Props, 'estado' | 'escena' | 'pieza'>) => (
+  <div className="miembros__clase" {...pieza('clase')}>
+    {escena === 'declara-tu' && (
+      <code data-callado aria-hidden>
+        {enCodigo(FUNCIONES)}
+      </code>
+    )}
+    <code>{enCodigo(estado.declaradas)}</code>
+  </div>
 );
 
-const USA: Readonly<Partial<Record<Especial, string>>> = {
-  copia: 'no está, se usa el de copia',
-  'asigna-copia': 'no está, se usa la de copia',
-};
-
-function dice(funcion: Especial, declaradas: readonly Funcion[]): string {
+/** Quién la pone. Si falta y se usa otra, lo dice la flecha. */
+function dice(funcion: Especial, quien: Quien): string {
   const femenina = funcion.startsWith('asigna');
-  switch (quienPone(funcion, declaradas)) {
+  switch (quien) {
     case 'tu':
       return femenina ? 'la has declarado tú' : 'lo has declarado tú';
     case 'compilador':
       return femenina ? 'la pone el compilador' : 'lo pone el compilador';
     case 'eliminada':
       return femenina ? 'eliminada' : 'eliminado';
-    case 'no-esta': {
-      const otra = enSuLugar(funcion, declaradas);
-      return otra === null ? 'no está' : (USA[otra] ?? 'no está');
-    }
+    case 'no-esta':
+      return 'no está';
   }
 }
 
@@ -84,6 +87,7 @@ function Lineas({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'r
       {ESPECIALES.map((funcion, i) => {
         const mirada = i < miradas;
         const pasa = loQuePasa(funcion, declaradas);
+        const quien = quienPone(funcion, declaradas);
         const sitio: Medidas = { gridRow: i + 1 };
         return (
           <div
@@ -95,10 +99,10 @@ function Lineas({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'r
             data-pasa={mirada ? pasa : undefined}
             {...pieza(idDeFuncion(funcion))}
           >
-            <Marca quien={mirada ? quienPone(funcion, declaradas) : null} />
+            <Marca quien={mirada ? quien : null} />
             <code>{LINEA[funcion]}</code>
             <b data-valor>{mirada ? PASA[pasa] : '?'}</b>
-            <small>{mirada ? dice(funcion, declaradas) : NOMBRES[funcion]}</small>
+            <small>{mirada ? dice(funcion, quien) : NOMBRES[funcion]}</small>
           </div>
         );
       })}
@@ -123,10 +127,10 @@ function Lineas({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'r
   );
 }
 
-const Vista = ({ estado, pieza, relacion, paso }: Props) => (
+const Vista = ({ estado, escena, pieza, relacion, paso }: Props) => (
   <Dibujo paso={paso} mira="[data-ahora]">
     <div className="miembros">
-      <Clase estado={estado} pieza={pieza} />
+      <Clase estado={estado} escena={escena} pieza={pieza} />
       <Lineas estado={estado} pieza={pieza} relacion={relacion} />
     </div>
   </Dibujo>

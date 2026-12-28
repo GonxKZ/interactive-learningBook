@@ -13,16 +13,28 @@
     }
   }
 
-  .formas .miembros__clase {
+  .miembros__clase {
+    display: grid;
     padding: 0.25rem 0.5rem;
     border: var(--trazo) solid var(--linea-firme);
     border-radius: 2px;
     background: var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  .miembros__clase > code {
+    grid-area: 1 / 1;
+    padding: 0;
+    background: none;
     font-family: var(--letra-codigo);
     font-size: 0.75rem;
-    line-height: 1.125rem;
+    line-height: 1rem;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+  }
+
+  .miembros__clase > [data-callado] {
+    visibility: hidden;
   }
 
   .miembros__lineas {
@@ -47,7 +59,9 @@
     line-height: 1.2;
   }
 
+  /* La línea va entera en su renglón, y lo que pasa, debajo de ella. */
   .miembros__fila > code {
+    grid-column: 2 / -1;
     padding: 0;
     background: none;
     font-family: var(--letra-codigo);
@@ -56,11 +70,14 @@
   }
 
   .miembros__fila > b {
+    grid-row: 2;
+    grid-column: 3;
     font-weight: inherit;
   }
 
   .miembros__fila > small {
-    grid-column: 2 / -1;
+    grid-row: 2;
+    grid-column: 2;
     color: var(--tinta-secundaria);
     font-size: var(--letra-chica);
     line-height: 1rem;
@@ -133,7 +150,7 @@
   }
 
   @container vista (max-width: 12rem) {
-    .formas .miembros__clase,
+    .miembros__clase > code,
     .miembros__fila,
     .miembros__fila > code {
       font-size: 0.5rem;

@@ -10,12 +10,12 @@ export const PUNTO = 7;
 const ENTRE = 6;
 const CURVA = 9;
 /** Con esto, dos letras de dos caminos quedan a más de un dedo una de otra. */
-const FILA = 28;
+const FILA = 31;
 /** Lo que mide de alto la ficha de unas letras. */
-export const FICHA = 19;
+export const FICHA = 20;
 /** Lo que se aparta de lo de dentro el camino que vuelve, por arriba, y el que se lo salta, por abajo. */
 const VUELTA = 11;
-const LETRA = 7.7;
+const LETRA = 7.9;
 
 export interface Punto {
   readonly x: number;
@@ -54,7 +54,7 @@ interface Medida {
   readonly eje: number;
 }
 
-const anchoDeFicha = (escrita: string): number => Math.max(17, Array.from(escrita).length * LETRA + 7);
+const anchoDeFicha = (escrita: string): number => Math.max(17, Array.from(escrita).length * LETRA + 6);
 const recto = (de: Punto, a: Punto): string => `M${de.x} ${de.y}H${a.x}`;
 /** Sale en horizontal, cambia de altura y llega en horizontal. */
 const suave = (de: Punto, a: Punto): string => {

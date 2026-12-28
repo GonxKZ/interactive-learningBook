@@ -66,5 +66,5 @@ test.prop([expresion])(
 it('el de los enteros cabe en un teléfono', () => {
   const { ancho, alto } = planoDe(automataDe('0|[1-9](_?[0-9])*'));
   expect(ancho).toBeLessThanOrEqual(300);
-  expect(alto).toBeLessThanOrEqual(110);
+  expect(alto).toBeLessThanOrEqual(120);
 });

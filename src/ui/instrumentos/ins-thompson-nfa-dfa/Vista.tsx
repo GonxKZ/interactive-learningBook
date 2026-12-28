@@ -41,12 +41,12 @@ function Tira({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 
 /** La ficha de un paso que se da leyendo. Alrededor responde un cuadro en el que cabe el dedo. */
 const Letras = ({ x, y, ancho, escrita }: NonNullable<Camino['ficha']>) => {
-  const dedo = Math.max(ancho, 27);
+  const dedo = Math.max(ancho, 30);
   return (
     <>
-      <rect className="thompson-dedo" x={x + (ancho - dedo) / 2} y={y - 4} width={dedo} height={FICHA + 8} />
+      <rect className="thompson-dedo" x={x + (ancho - dedo) / 2} y={y - 5} width={dedo} height={FICHA + 10} />
       <rect className="thompson-letra" x={x} y={y} width={ancho} height={FICHA} rx={2} />
-      <text x={x + ancho / 2} y={y + FICHA / 2 + 4.5}>
+      <text x={x + ancho / 2} y={y + FICHA / 2 + 5}>
         {escrita}
       </text>
     </>

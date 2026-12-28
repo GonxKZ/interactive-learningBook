@@ -45,7 +45,7 @@ const PIEZA: Readonly<Record<Hilo, Pieza>> = {
   despues: 'quien-llega-despues',
 };
 /** De atrás adelante: donde salen las canicas, la barrera, el hueco y donde acaban las que leen. */
-const EN_Z = { sale: -4.1, barrera: 0.6, hueco: 2.6, acaba: 5.6 } as const;
+const EN_Z = { sale: -3.5, barrera: 0.6, hueco: 2.6, acaba: 5.6 } as const;
 const CANICA = 1.7;
 const RANURA = { ancho: 2, hondo: 0.35 } as const;
 const laMesa: readonly Solido[] = [
@@ -97,7 +97,7 @@ const losNombres = (estado: Estado): readonly Solido[] => [
       ['despues', 'impuesto'],
     ] as const
   ).map(([hilo, dice]) =>
-    ficha(`nombre/${hilo}`, PIEZA[hilo], [CARRIL[hilo], SUELO, EN_Z.sale - 1.9], {
+    ficha(`nombre/${hilo}`, PIEZA[hilo], [CARRIL[hilo] * 1.05, SUELO, EN_Z.sale - 3.3], {
       dice,
       veces: 1.04,
       luz: luzDe(PIEZA[hilo], estado),

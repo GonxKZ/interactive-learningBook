@@ -28,7 +28,8 @@ test.prop([tipos])('se enseñan tantos valores como dice la cuenta, y todos dist
   const todos = valores(tipo);
   expect(BigInt(todos.length)).toBe(cuantos(tipo));
   expect(new Set(todos).size).toBe(todos.length);
-  expect(figuraDe(tipo)?.filas.flatMap((fila) => fila.valores)).toEqual(todos);
+  const enLaFigura = figuraDe(tipo)?.filas.flatMap((fila) => fila.valores) ?? [];
+  expect(enLaFigura.toSorted()).toEqual(todos.toSorted());
 });
 
 test.prop([tipos])('lo que se escribe se vuelve a leer igual', (tipo) => {

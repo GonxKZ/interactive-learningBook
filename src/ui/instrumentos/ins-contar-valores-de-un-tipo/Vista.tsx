@@ -47,10 +47,14 @@ function Escrito({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 
 // — Los valores ——————————————————————————————————————————————————————————————————————————————————
 
-function Rejilla({ figura, pieza }: { readonly figura: Figura; readonly pieza: Reparte | null }) {
-  const { columnas, filas } = figura;
-  const masLarga = Math.max(...filas.map((fila) => fila.valores.length));
-  const medidas: Medidas = { '--columnas': masLarga };
+function Rejilla({
+  figura: { columnas, filas },
+  pieza,
+}: {
+  readonly figura: Figura;
+  readonly pieza: Reparte | null;
+}) {
+  const medidas: Medidas = { '--columnas': Math.max(...filas.map((fila) => fila.valores.length)) };
   /** Cuántos valores hay en las filas de encima. */
   const antesDe = (cual: number): number =>
     filas.slice(0, cual).reduce((suma, fila) => suma + fila.valores.length, 0);
@@ -66,21 +70,18 @@ function Rejilla({ figura, pieza }: { readonly figura: Figura; readonly pieza: R
           ))}
         </>
       )}
-      {filas.map((fila, i) => {
-        const desde = antesDe(i);
-        return (
-          <div key={i} className="contar__fila">
-            <small>{fila.rotulo}</small>
-            {fila.valores.map((valor, k) => (
-              <i
-                key={valor}
-                className="contar__valor"
-                {...(pieza === null ? {} : pieza(idDeValor(desde + k)))}
-              />
-            ))}
-          </div>
-        );
-      })}
+      {filas.map((fila, i) => (
+        <div key={i} className="contar__fila">
+          <small>{fila.rotulo}</small>
+          {fila.valores.map((valor, k) => (
+            <i
+              key={valor}
+              className="contar__valor"
+              {...(pieza === null ? {} : pieza(idDeValor(antesDe(i) + k)))}
+            />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -139,6 +140,7 @@ const Cuentas = ({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) => (
     {porHacer(estado).map((tipo, i) => {
       const hecho = i < estado.contados;
       const total = enCifras(cuantos(tipo));
+      const toda = cuenta(tipo) === total ? total : `${cuenta(tipo)} = ${total}`;
       return (
         <span
           key={i}
@@ -148,9 +150,12 @@ const Cuentas = ({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) => (
           {...pieza(idDeCuenta(i))}
         >
           <code>{escribir(tipo)}</code>
-          <b data-valor>
-            {hecho ? (cuenta(tipo) === total ? total : `${cuenta(tipo)} = ${total}`) : 'por contar'}
-          </b>
+          <span className="contar__total">
+            <b data-callado aria-hidden>
+              {toda}
+            </b>
+            <b data-valor>{hecho ? toda : 'por contar'}</b>
+          </span>
         </span>
       );
     })}

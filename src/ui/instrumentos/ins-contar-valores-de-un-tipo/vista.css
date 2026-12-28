@@ -37,14 +37,16 @@
 
   .contar__rejilla {
     display: grid;
-    grid-template-columns: minmax(3.5rem, max-content) repeat(var(--columnas), minmax(var(--dedo), 2.25rem));
+    grid-template-columns: minmax(3.5rem, max-content) repeat(var(--columnas), minmax(var(--dedo), 1fr));
     gap: 3px;
     align-items: center;
+    inline-size: max-content;
     max-inline-size: 100%;
   }
 
   /* Los rótulos largos parten renglón antes que quitarle sitio a las casillas. */
   .contar__rejilla[data-suma] {
+    inline-size: auto;
     grid-template-columns: minmax(3.5rem, 1fr) repeat(var(--columnas), minmax(var(--dedo), 2.25rem));
   }
 
@@ -73,6 +75,14 @@
     border-radius: 3px;
     background: var(--acento-suave);
     print-color-adjust: exact;
+  }
+
+  /* Lo que mide la casilla si hay sitio. */
+  .contar__valor::before {
+    display: block;
+    inline-size: 2.25rem;
+    max-inline-size: 100%;
+    content: '';
   }
 
   .contar__valor:is([data-elegida], [data-senalada]) {
@@ -141,10 +151,21 @@
     overflow-wrap: anywhere;
   }
 
-  .contar__cuenta > b {
+  /* La cuenta entera guarda su sitio desde el principio. */
+  .contar__total {
+    display: grid;
+    justify-items: end;
     margin-inline-start: auto;
+  }
+
+  .contar__total > b {
+    grid-area: 1 / 1;
     font-weight: inherit;
     overflow-wrap: anywhere;
+  }
+
+  .contar__total > [data-callado] {
+    visibility: hidden;
   }
 
   .contar__cuenta[data-hecha] {

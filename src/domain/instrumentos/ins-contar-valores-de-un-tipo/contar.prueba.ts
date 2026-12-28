@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { figuraDe } from './figura.ts';
 import { leer } from './leer.ts';
 import { cuantos, cuenta, enCifras, escribir, porContar, valores } from './tipos.ts';
 import type { Tipo } from './tipos.ts';
@@ -65,6 +66,21 @@ describe('la cuenta', () => {
       'variant<bool, optional<bool>>',
       'pair<variant<bool, optional<bool>>, Palo>',
     ]);
+  });
+});
+
+describe('la figura de un producto', () => {
+  it('pone la última parte en columnas', () => {
+    expect(figuraDe(tipoDe('pair<Fallo, bool>'))?.columnas).toEqual(['false', 'true']);
+  });
+
+  it('y si sus palabras son largas, en filas', () => {
+    const figura = figuraDe(tipoDe('pair<bool, Fallo>'));
+    expect(figura?.columnas).toEqual(['false', 'true']);
+    expect(figura?.filas.map(({ rotulo }) => rotulo)).toEqual(valores(tipoDe('Fallo')));
+    expect(figura?.filas[0]?.valores).toEqual(
+      valores(tipoDe('pair<bool, Fallo>')).filter((_, i) => i % 3 === 0),
+    );
   });
 });
 

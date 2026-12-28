@@ -21,21 +21,34 @@ export const PUNTOS = 256n;
 const enTantos = (lista: readonly string[], de: number): readonly (readonly string[])[] =>
   Array.from({ length: Math.ceil(lista.length / de) }, (_, i) => lista.slice(i * de, (i + 1) * de));
 
-/** La última parte va en columnas, y las demás, juntas, en filas. */
+/** ¿Cabe cada valor en una casilla que se pueda tocar? */
+export const seTocan = (figura: Figura): boolean =>
+  figura.filas.length <= CABEN.filas && figura.filas.every((fila) => fila.valores.length <= CABEN.columnas);
+
+const palabraMasLarga = (rotulos: readonly string[]): number =>
+  Math.max(0, ...rotulos.flatMap((rotulo) => rotulo.split(' ')).map((palabra) => palabra.length));
+
+/**
+ * La última parte va en columnas, y las demás, juntas, en filas. Encima de una columna hay poco sitio, y si así sobra
+ * alguna palabra se cambian.
+ */
 function rejilla(partes: readonly Tipo[], todos: readonly string[]): Figura {
   const ultima = partes.at(-1);
-  const columnas = ultima === undefined ? [] : valores(ultima);
-  const primeras = partes.slice(0, -1);
-  const rotulos = valores({ clase: 'producto', nombre: 'tuple', partes: primeras }).map((uno) =>
+  const suyos = ultima === undefined ? [] : valores(ultima);
+  const cada = Math.max(1, suyos.length);
+  const primeros = valores({ clase: 'producto', nombre: 'tuple', partes: partes.slice(0, -1) }).map((uno) =>
     uno.slice(1, -1),
   );
-  return {
-    columnas,
-    filas: enTantos(todos, Math.max(1, columnas.length)).map((suyos, i) => ({
-      rotulo: rotulos[i] ?? '',
-      valores: suyos,
-    })),
+  const derecha: Figura = {
+    columnas: suyos,
+    filas: enTantos(todos, cada).map((fila, i) => ({ rotulo: primeros[i] ?? '', valores: fila })),
   };
+  const girada: Figura = {
+    columnas: primeros,
+    filas: suyos.map((rotulo, i) => ({ rotulo, valores: todos.filter((_, k) => k % cada === i) })),
+  };
+  const mejor = partes.length > 1 && palabraMasLarga(primeros) < palabraMasLarga(suyos);
+  return mejor && seTocan(girada) ? girada : derecha;
 }
 
 /** `null` si hay tantos que no se pueden enseñar uno a uno. */
@@ -74,7 +87,3 @@ export function figuraDe(tipo: Tipo): Figura | null {
       );
   }
 }
-
-/** ¿Cabe cada valor en una casilla que se pueda tocar? */
-export const seTocan = (figura: Figura): boolean =>
-  figura.filas.length <= CABEN.filas && figura.filas.every((fila) => fila.valores.length <= CABEN.columnas);

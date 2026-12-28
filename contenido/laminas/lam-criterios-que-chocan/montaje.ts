@@ -158,7 +158,7 @@ const mesa = (
     }),
   ];
 };
-const DE_HOARE = 'los cinco de Hoare';
+const DE_HOARE = 'los de Hoare';
 const mesas: readonly Solido[] = [
   // A la derecha, que por ahí no sube ninguna columna que lo tape.
   ...mesa('hoare', DE_HOARE, DETRAS, [

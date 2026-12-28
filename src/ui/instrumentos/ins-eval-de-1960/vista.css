@@ -353,7 +353,7 @@
 
     .sarta-pila,
     .sarta-lista {
-      font-size: max(11px, 0.4375rem);
+      font-size: max(11px, min(0.4375rem, 5.9cqi));
     }
 
     .sarta-chapa {

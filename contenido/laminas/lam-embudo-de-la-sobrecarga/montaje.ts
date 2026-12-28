@@ -1,149 +1,334 @@
 /**
  * Un embudo, de detrás adelante. Al fondo está la llamada. Después, las cuatro que se llaman igual, cada una en el
- * espacio en el que se ha encontrado, y las que no pueden recibir una carta se quedan a los lados, torcidas y con su
- * motivo. Por el centro pasan dos, y delante queda una. En la última fila están también las preguntas que hacen falta si
- * hay empate, por orden, y la que se hace cuando ya está elegida.
+ * espacio en el que se ha encontrado. Delante de cada una se ve cómo le llega el argumento: si puede recibirlo, su ficha
+ * está en alto, sobre tantas placas como buena es la manera de llegar, y si no, tirada en la mesa con el motivo. En la
+ * última fila cae la que gana. A su lado están las preguntas que se hacen por orden si hay empate, y la que se hace
+ * cuando ya está elegida.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
-import type { Material, Montaje, Solido } from '#dominio/montaje/montaje.ts';
+import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { COLUMNAS, LA_DEL_PAPEL, PLACAS, SITUACIONES } from './situaciones.ts';
+import type { Argumento, Candidata, Columna, Cual, Desempate, Situacion } from './situaciones.ts';
 
-export interface Estado {
-  /** Cuántos pasos de los ocho se han dado: la llamada, cuatro candidatas, dos viables y la mejor. */
-  readonly van: number;
+type Hasta = 0 | 1 | 2 | 3 | 4;
+
+export interface Estado extends Situacion {
+  /** Cuántas de las cuatro se han buscado ya, y de cuántas se sabe si pueden, en el orden de `COLUMNAS`. */
+  readonly reunidas: Hasta;
+  readonly juzgadas: Hasta;
+  /** Cuántos desempates se han preguntado. */
+  readonly preguntados: 0 | 1 | 2 | 3;
+  readonly elegida: boolean;
+  /** Si ya se ha mirado que la elegida se pueda usar. */
+  readonly mirada: boolean;
   readonly mira?: string;
 }
 
-const [LLAMADA, NUMERO, TEXTO, CARTA, COPIAS, PUEDE_NUMERO, PUEDE_CARTA, MEJOR] = [
-  1, 2, 3, 4, 5, 6, 7, 8,
-] as const;
+type Avance = Pick<Estado, 'reunidas' | 'juzgadas' | 'preguntados' | 'elegida' | 'mirada'>;
+const NADA: Avance = { reunidas: 0, juzgadas: 0, preguntados: 0, elegida: false, mirada: false };
+const reunidas = (cuantas: Hasta): Avance => ({ ...NADA, reunidas: cuantas });
+const juzgadas = (cuantas: Hasta, preguntados: Estado['preguntados'] = 0): Avance => ({
+  ...NADA,
+  reunidas: 4,
+  juzgadas: cuantas,
+  preguntados,
+});
+const elegida = (preguntados: Estado['preguntados'] = 0): Avance => ({
+  ...juzgadas(4, preguntados),
+  elegida: true,
+});
+const FIN: Avance = { ...elegida(), mirada: true };
 
-export const REPOSO: Estado = { van: MEJOR };
+export const REPOSO: Estado = { ...LA_DEL_PAPEL, ...elegida() };
+
+type Paso = readonly [mira: string, avance: Avance];
+const pasos = (cual: Cual, ...suyos: readonly Paso[]): readonly Estado[] =>
+  suyos.map(([mira, avance]) => ({ ...SITUACIONES[cual], ...avance, mira }));
+
 export const estadoDelPaso = pasosDe<Estado>({
-  'una-carta': [
-    { van: LLAMADA, mira: 'llamada' },
-    { van: NUMERO, mira: 'candidatas/numero' },
-    { van: TEXTO, mira: 'candidatas/texto' },
-    { van: CARTA, mira: 'candidatas/carta' },
-    { van: COPIAS, mira: 'candidatas/copias' },
-    { van: PUEDE_NUMERO, mira: 'viables/numero' },
-    { van: PUEDE_CARTA, mira: 'viables/carta' },
-    { van: MEJOR, mira: 'mejor' },
-  ],
-  'si-hay-empate': [
-    { van: MEJOR, mira: 'empate/corriente' },
-    { van: MEJOR, mira: 'empate/particular' },
-    { van: MEJOR, mira: 'empate/exigente' },
-    { van: MEJOR, mira: 'despues' },
-  ],
+  'una-carta': pasos(
+    'una-carta',
+    ['llamada', NADA],
+    ['candidatas/numero', reunidas(1)],
+    ['candidatas/texto', reunidas(2)],
+    ['candidatas/carta', reunidas(3)],
+    ['candidatas/copias', reunidas(4)],
+    ['viables/numero', juzgadas(1)],
+    ['viables/texto', juzgadas(2)],
+    ['viables/carta', juzgadas(3)],
+    ['viables/copias', juzgadas(4)],
+    ['mejor', elegida()],
+    ['despues', FIN],
+  ),
+  'con-copias': pasos(
+    'con-copias',
+    ['llamada', NADA],
+    ['candidatas/copias', reunidas(4)],
+    ['viables/carta', juzgadas(3)],
+    ['viables/copias', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'con-un-siete': pasos(
+    'con-un-siete',
+    ['llamada', NADA],
+    ['candidatas/numero', reunidas(2)],
+    ['candidatas/carta', reunidas(4)],
+    ['viables/numero', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'con-un-texto': pasos(
+    'con-un-texto',
+    ['llamada', reunidas(4)],
+    ['viables/numero', juzgadas(1)],
+    ['viables/texto', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'con-un-bool': pasos(
+    'con-un-bool',
+    ['candidatas/numero', reunidas(4)],
+    ['viables/numero', juzgadas(1)],
+    ['viables/texto', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'la-de-fuera': pasos(
+    'la-de-fuera',
+    ['llamada', NADA],
+    ['candidatas/carta', reunidas(4)],
+    ['viables/numero', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'con-explicit': pasos(
+    'con-explicit',
+    ['llamada', reunidas(4)],
+    ['viables/numero', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'un-valor-por-defecto': pasos(
+    'un-valor-por-defecto',
+    ['candidatas/copias', reunidas(4)],
+    ['viables/copias', juzgadas(4)],
+    ['empate', juzgadas(4, 3)],
+    ['mejor', elegida(3)],
+  ),
+  'cada-una-gana-en-uno': pasos(
+    'cada-una-gana-en-uno',
+    ['llamada', NADA],
+    ['candidatas/numero', reunidas(4)],
+    ['viables/numero', juzgadas(3)],
+    ['viables/copias', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'nadie-puede': pasos(
+    'nadie-puede',
+    ['llamada', NADA],
+    ['candidatas/copias', reunidas(4)],
+    ['viables/carta', juzgadas(3)],
+    ['viables/copias', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'la-mejor-borrada': pasos(
+    'la-mejor-borrada',
+    ['candidatas/carta', reunidas(4)],
+    ['viables/carta', juzgadas(4)],
+    ['mejor', elegida()],
+    ['despues', FIN],
+  ),
+  'una-plantilla-que-empata': pasos(
+    'una-plantilla-que-empata',
+    ['candidatas/texto', reunidas(4)],
+    ['viables/texto', juzgadas(4)],
+    ['empate/corriente', juzgadas(4, 1)],
+    ['mejor', elegida(1)],
+  ),
+  'una-plantilla-que-gana': pasos(
+    'una-plantilla-que-gana',
+    ['candidatas/texto', reunidas(4)],
+    ['viables/texto', juzgadas(2)],
+    ['viables/carta', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'una-postal': pasos(
+    'una-postal',
+    ['llamada', NADA],
+    ['candidatas/texto', reunidas(4)],
+    ['viables/texto', juzgadas(2)],
+    ['viables/carta', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'dos-plantillas': pasos(
+    'dos-plantillas',
+    ['llamada', NADA],
+    ['candidatas/numero', reunidas(4)],
+    ['viables/numero', juzgadas(1)],
+    ['viables/texto', juzgadas(4)],
+    ['empate/corriente', juzgadas(4, 1)],
+    ['empate/particular', juzgadas(4, 2)],
+    ['mejor', elegida(2)],
+  ),
+  'la-que-exige-mas': pasos(
+    'la-que-exige-mas',
+    ['candidatas/numero', reunidas(4)],
+    ['viables/numero', juzgadas(1)],
+    ['viables/texto', juzgadas(4)],
+    ['empate/particular', juzgadas(4, 2)],
+    ['empate/exigente', juzgadas(4, 3)],
+    ['mejor', elegida(3)],
+  ),
+  'la-que-no-cumple': pasos(
+    'la-que-no-cumple',
+    ['llamada', NADA],
+    ['candidatas/numero', reunidas(1)],
+    ['viables/texto', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'una-plantilla-que-no-entra': pasos(
+    'una-plantilla-que-no-entra',
+    ['candidatas/numero', reunidas(1)],
+    ['candidatas/texto', reunidas(2)],
+    ['viables/carta', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'una-letra': pasos(
+    'una-letra',
+    ['llamada', reunidas(4)],
+    ['viables/numero', juzgadas(1)],
+    ['viables/texto', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
+  'un-long': pasos(
+    'un-long',
+    ['llamada', reunidas(4)],
+    ['viables/numero', juzgadas(1)],
+    ['viables/texto', juzgadas(4)],
+    ['empate', juzgadas(4, 3)],
+    ['mejor', elegida(3)],
+  ),
+  'con-puntos-suspensivos': pasos(
+    'con-puntos-suspensivos',
+    ['candidatas/texto', reunidas(4)],
+    ['viables/texto', juzgadas(2)],
+    ['viables/numero', juzgadas(4)],
+    ['mejor', elegida()],
+  ),
 }) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
-const CUERPO = 1.2;
-const RENGLON = 1.45;
+const CUERPO = 1.22;
 const HONDO = 3.3;
+/** Las de la lista quedan más lejos, y con la letra del mismo tamaño no se leerían en un teléfono. */
+const CANDIDATA = { cuerpo: 1.38, hondo: 3.6 } as const;
+/** Lo que baja de un renglón al siguiente, por cada unidad de cuerpo. */
+const RENGLON = 1.19;
 /** Un renglón de más atrás se ve más pequeño. Con esto los dos miden lo mismo, y el libro los enseña a la vez. */
 const PARES = 0.025;
-/** Las cuatro columnas. Las dos que pasan están en medio. */
-const X = { texto: -15.8, numero: -5.1, carta: 5.3, copias: 16.1 } as const;
+/** Las cuatro columnas: las dos del espacio global a la izquierda y las dos de `correo` a la derecha. */
+const X: Readonly<Record<Columna, number>> = { texto: -15.8, numero: -5.2, carta: 5.3, copias: 16 };
+const ANCHO: Readonly<Record<Columna, number>> = { texto: 10.6, numero: 10, carta: 10.2, copias: 10.4 };
 /** De detrás adelante. */
-const Z = { llamada: -9.4, candidatas: -5.4, espacio: -2.8, viables: 1, mejor: 5.4 } as const;
+const Z = { llamada: -10.6, candidatas: -6.3, espacio: -3.7, viables: 1.5, mejor: 6.6 } as const;
 
 const SUBE: Mas = { aparte: [0, 1.2, 0], turno: 0.3 };
+const luzDe = (mira: string | undefined, ...piezas: readonly string[]): number =>
+  mira !== undefined && piezas.includes(mira) ? 1 : 0;
 
 interface Ficha {
-  readonly en: readonly [x: number, z: number];
+  readonly en: V3;
   readonly renglones: readonly string[];
   readonly ancho: number;
   readonly alto?: number;
+  readonly hondo?: number;
   readonly material?: Material;
   readonly cuerpo?: number;
   readonly letra?: 'codigo' | 'interfaz';
   readonly tinta?: 'claro';
-  /** Lo que todavía no se ha encontrado deja solo su huella. */
-  readonly hay?: boolean;
 }
 function ficha(id: string, pieza: string, que: Ficha, mas: Mas = {}): Solido {
-  const { en, renglones, ancho, alto = 0.6, material = 'papel', cuerpo = CUERPO, hay = true, tinta } = que;
-  return caja(
-    id,
-    pieza,
-    [en[0], SUELO, en[1]],
-    [ancho, hay ? alto : 0.05, renglones.length > 1 ? HONDO : 2.1],
-    hay ? material : 'papel',
-    {
-      impresos: hay
-        ? renglones.map((texto, i) => {
-            const baja = (i - (renglones.length - 1) / 2) * RENGLON;
-            return letra(texto, cuerpo * (1 - PARES * baja), [0, baja], {
-              letra: que.letra ?? 'codigo',
-              ...(tinta !== undefined && { tinta }),
-            });
-          })
-        : [],
-      ...SUBE,
-      ...mas,
-    },
-  );
+  const { en, renglones, ancho, alto = 0.6, material = 'papel', cuerpo = CUERPO, tinta } = que;
+  const hondo = que.hondo ?? (renglones.length === 1 ? 2.5 : HONDO);
+  return caja(id, pieza, en, [ancho, alto, hondo], material, {
+    impresos: renglones.map((texto, i) => {
+      const baja = (i - (renglones.length - 1) / 2) * RENGLON * cuerpo;
+      return letra(texto, cuerpo * (1 - PARES * baja), [0, baja], {
+        letra: que.letra ?? 'codigo',
+        ...(tinta !== undefined && { tinta }),
+      });
+    }),
+    ...SUBE,
+    ...mas,
+  });
 }
+/** Lo que todavía no se sabe deja solo su huella. */
+const huella = (id: string, pieza: string, en: V3, ancho: number): Solido =>
+  caja(id, pieza, en, [ancho, 0.05, HONDO], 'papel', SUBE);
 
-function llamada({ mira }: Estado): readonly Solido[] {
+function laLlamada({ llamada, mira }: Estado): readonly Solido[] {
   return [
-    caja('suelo-llamada', 'llamada', [0, 0, Z.llamada], [14, SUELO, 2.7], 'carton'),
+    caja('suelo-llamada', 'llamada', [0, 0, Z.llamada], [14, SUELO, 2.9], 'carton'),
     ficha(
       'llamada',
       'llamada',
-      { en: [0, Z.llamada], renglones: ['enviar(carta)'], ancho: 12.6, alto: 0.9, cuerpo: 1.35 },
-      { luz: mira === 'llamada' ? 1 : 0 },
+      { en: [0, SUELO, Z.llamada], renglones: [llamada], ancho: 12.6, alto: 0.9, cuerpo: 1.52 },
+      { luz: luzDe(mira, 'llamada') },
     ),
   ];
 }
 
-const CANDIDATAS = [
-  { id: 'texto', renglones: ['enviar(string', 'const&)'], ancho: 10.8, desde: TEXTO },
-  { id: 'numero', renglones: ['enviar(int)'], ancho: 9.4, desde: NUMERO },
-  { id: 'carta', renglones: ['enviar(Carta', 'const&)'], ancho: 10.2, desde: CARTA },
-  { id: 'copias', renglones: ['enviar(Carta', 'const&, int)'], ancho: 10.2, desde: COPIAS },
-] as const;
-
-/** Las cuatro, cada una en el espacio en el que está, y el hilo que ha llegado hasta ella. */
-function candidatas({ van, mira }: Estado): readonly Solido[] {
-  const fondo = 6.2;
-  const espacio = (id: 'global' | 'correo', x: number, texto: string, enX: number): readonly Solido[] => [
+/** Las cuatro, cada una en el espacio en el que está, y el hilo que ha llegado hasta la que se ha encontrado. */
+function lasCandidatas({ candidatas, reunidas: cuantas, mira }: Estado): readonly Solido[] {
+  const fondo = 6;
+  // El rótulo va entre las dos, para que no le pasen por encima los hilos que bajan de cada una.
+  const espacio = (
+    id: 'global' | 'correo',
+    x: number,
+    dice: string,
+    tipo: 'codigo' | 'interfaz',
+  ): readonly Solido[] => [
     caja(
       `suelo-${id}`,
       'candidatas',
-      [x, 0, Z.candidatas - HONDO / 2 - 0.4 + fondo / 2],
-      [21.4, SUELO, fondo],
+      [x, 0, Z.candidatas - CANDIDATA.hondo / 2 - 0.3 + fondo / 2],
+      [21.2, SUELO, fondo],
       'carton',
-      { tono: id === 'global' ? 0 : -0.15 },
+      { tono: id === 'global' ? 0 : -0.15, luz: luzDe(mira, 'candidatas') * 0.5 },
     ),
-    caja(`espacio-${id}`, 'candidatas', [enX, SUELO, Z.espacio], [10.2, 0.1, 1.7], 'carton', {
+    caja(`espacio-${id}`, 'candidatas', [x, SUELO, Z.espacio], [9, 0.1, 1.7], 'carton', {
       tono: 0.3,
-      impresos: [letra(texto, 1.2, [0, 0], { letra: id === 'global' ? 'interfaz' : 'codigo' })],
+      impresos: [letra(dice, 1.28, [0, 0], { letra: tipo })],
       ...SUBE,
     }),
   ];
   return [
-    ...espacio('global', -10.8, 'espacio global', X.texto),
-    ...espacio('correo', 10.8, 'correo', X.copias),
-    ...CANDIDATAS.flatMap(({ id, renglones, ancho, desde }) => {
+    ...espacio('global', -10.7, 'espacio global', 'interfaz'),
+    ...espacio('correo', 10.7, 'correo', 'codigo'),
+    ...COLUMNAS.flatMap((id, i) => {
       const pieza = `candidatas/${id}`;
-      const luz = mira === pieza ? 1 : 0;
+      const { firma, entra } = candidatas[id];
+      const luz = luzDe(mira, pieza, 'candidatas');
+      const en: V3 = [X[id], SUELO, Z.candidatas];
+      const vista = cuantas > i;
       return [
-        ficha(
-          `candidata-${id}`,
-          pieza,
-          { en: [X[id], Z.candidatas], renglones, ancho, hay: van >= desde },
-          { luz },
-        ),
+        !vista
+          ? huella(`candidata-${id}`, pieza, en, ANCHO[id])
+          : ficha(
+              `candidata-${id}`,
+              pieza,
+              {
+                en,
+                renglones: firma,
+                ancho: ANCHO[id],
+                ...CANDIDATA,
+                ...(!entra && { alto: 0.2, material: 'carton' }),
+              },
+              { luz: luz * (entra ? 1 : 0.4), ...(!entra && { tono: -0.45 }) },
+            ),
         ...flecha(
           `llega-a-${id}`,
           pieza,
-          [Math.sign(X[id]) * (Math.abs(X[id]) > 10 ? 5.4 : 2.4), SUELO + 0.9, Z.llamada + 1],
-          [X[id], SUELO + 0.6, Z.candidatas - HONDO / 2 + 0.1],
-          { tendida: van >= desde, arco: 0.8 },
+          [Math.sign(X[id]) * (Math.abs(X[id]) > 10 ? 5.4 : 2.4), SUELO + 0.9, Z.llamada + 1.1],
+          [X[id], SUELO + 0.6, Z.candidatas - CANDIDATA.hondo / 2 + 0.1],
+          { tendida: vista && entra, arco: 0.8 },
           { ...SUBE, luz },
         ),
       ];
@@ -151,150 +336,237 @@ function candidatas({ van, mira }: Estado): readonly Solido[] {
   ];
 }
 
-const VIABLES = [
-  { id: 'numero', renglones: ['Carta a int', 'operator int'], ancho: 10, desde: PUEDE_NUMERO },
-  { id: 'carta', renglones: ['ya es Carta', 'sin convertir'], ancho: 10.4, desde: PUEDE_CARTA },
-] as const;
-const FUERA = [
-  { id: 'texto', renglones: ['no hay camino', 'a un texto'], gira: 7 },
-  { id: 'copias', renglones: ['le falta un', 'argumento'], gira: -7 },
-] as const;
+const PLACA = 0.5;
+const ENCIMA = 0.3;
+const esMotivo = (recibe: Candidata['recibe']): recibe is readonly [string, string] =>
+  typeof recibe[0] === 'string';
+const altoDe = ({ manera, conAlgoMas }: Argumento): number =>
+  PLACAS[manera] * PLACA - (conAlgoMas === true ? PLACA / 2 : 0);
 
-/** Las dos que pueden, en el centro. Las otras dos caen fuera de su bandeja. */
-function viables({ van, mira }: Estado): readonly Solido[] {
+/** Un montón de placas y, encima, la ficha que dice qué hay que hacer. */
+function monton(
+  id: string,
+  columna: Columna,
+  argumento: Argumento,
+  [x, ancho]: readonly [number, number],
+  mira: string | undefined,
+): readonly Solido[] {
+  const { dice, manera, conAlgoMas } = argumento;
+  const cuantas = PLACAS[manera];
   return [
-    caja('suelo-viables', 'viables', [0.1, 0, Z.viables], [21.6, SUELO, HONDO + 0.7], 'carton', {
-      tono: 0.15,
-    }),
-    ...VIABLES.flatMap(({ id, renglones, ancho, desde }) => {
-      const pieza = `viables/${id}`;
-      const luz = mira === pieza ? 1 : 0;
-      const hay = van >= desde;
-      return [
-        ficha(`viable-${id}`, pieza, { en: [X[id], Z.viables], renglones, ancho, alto: 0.8, hay }, { luz }),
-        ...flecha(
-          `pasa-${id}`,
-          pieza,
-          [X[id], SUELO + 0.6, Z.candidatas + HONDO / 2 - 0.1],
-          [X[id], SUELO + 0.8, Z.viables - HONDO / 2 + 0.1],
-          { tendida: hay, arco: 0.7 },
-          { ...SUBE, luz },
-        ),
-      ];
-    }),
-    ...FUERA.map(({ id, renglones, gira }) =>
-      ficha(
-        `fuera-${id}`,
-        `candidatas/${id}`,
-        {
-          en: [X[id], Z.viables],
-          renglones,
-          ancho: 9.6,
-          alto: 0.4,
-          material: 'carton',
-          cuerpo: 1.15,
-          letra: 'interfaz',
-          hay: van >= PUEDE_CARTA,
-        },
-        { giro: [0, van >= PUEDE_CARTA ? gira : 0, 0], tono: van >= PUEDE_CARTA ? -0.4 : 0 },
+    ...Array.from({ length: cuantas }, (_, i) =>
+      caja(
+        `placa-${id}-${String(i)}`,
+        'placas',
+        [x, SUELO + i * PLACA, Z.viables],
+        [ancho, i === cuantas - 1 && conAlgoMas === true ? PLACA / 2 : PLACA, HONDO],
+        'carton',
+        { ...SUBE, tono: i % 2 === 0 ? 0.35 : -0.35, luz: luzDe(mira, 'placas') },
       ),
+    ),
+    ficha(
+      `llega-${id}`,
+      `viables/${columna}`,
+      {
+        en: [x, SUELO + altoDe(argumento), Z.viables],
+        renglones: dice,
+        ancho,
+        alto: ENCIMA,
+        letra: 'interfaz',
+      },
+      { luz: luzDe(mira, `viables/${columna}`, 'viables') },
     ),
   ];
 }
 
-const DESEMPATES = [
-  { id: 'corriente', renglones: ['1 función', 'corriente'], x: -17.7, ancho: 7.4, alto: 1.1 },
-  { id: 'particular', renglones: ['2 la más', 'particular'], x: -9.7, ancho: 8, alto: 0.8 },
-  { id: 'exigente', renglones: ['3 la más', 'exigente'], x: -2.1, ancho: 6.6, alto: 0.5 },
-] as const;
-const ELEGIDA = { x: 7.7, ancho: 11.6, alto: 1.4 } as const;
+/** Delante de cada candidata, cómo le llega lo que se le da. La que no puede se queda en la mesa, con el motivo. */
+function lasViables({ candidatas, reunidas: buscadas, juzgadas: cuantas, mira }: Estado): readonly Solido[] {
+  return COLUMNAS.flatMap((id, i) => {
+    const pieza = `viables/${id}`;
+    const { entra, recibe } = candidatas[id];
+    // De la que no ha entrado en la lista se sabe desde que se busca.
+    const sabida = (entra ? cuantas : buscadas) > i;
+    const x = X[id];
+    const puede = sabida && !esMotivo(recibe);
+    const suelo = caja(
+      `suelo-viable-${id}`,
+      'viables',
+      [x, 0, Z.viables],
+      [ANCHO[id], puede ? SUELO : 0.06, HONDO + 0.6],
+      'carton',
+      { tono: 0.15, luz: luzDe(mira, 'viables') * 0.5 },
+    );
+    const alto = esMotivo(recibe) ? 0 : altoDe(recibe[0]);
+    const hilo = flecha(
+      `pasa-${id}`,
+      pieza,
+      [x, SUELO + 0.6, Z.candidatas + CANDIDATA.hondo / 2 - 0.1],
+      [x, SUELO + alto + ENCIMA, Z.viables - HONDO / 2 + 0.1],
+      { tendida: puede, arco: 0.6 },
+      { ...SUBE, luz: luzDe(mira, pieza) },
+    );
+    if (!sabida) return [suelo, huella(`llega-${id}`, pieza, [x, 0.06, Z.viables], 9.6), ...hilo];
+    if (esMotivo(recibe))
+      return [
+        suelo,
+        ficha(
+          `llega-${id}`,
+          pieza,
+          {
+            en: [x, 0.06, Z.viables],
+            renglones: recibe,
+            ancho: 9.6,
+            alto: 0.3,
+            material: 'carton',
+            letra: 'interfaz',
+          },
+          {
+            ...(entra && { giro: [0, x < 0 ? 6 : -6, 0] }),
+            tono: entra ? -0.4 : -0.2,
+            luz: luzDe(mira, pieza, 'viables') * 0.6,
+          },
+        ),
+        ...hilo,
+      ];
+    const [uno, otro] = recibe;
+    const medio = (ANCHO[id] - 0.2) / 2;
+    return [
+      suelo,
+      ...(otro === undefined
+        ? monton(id, id, uno, [x, ANCHO[id] - 0.2], mira)
+        : [
+            ...monton(id, id, uno, [x - medio / 2 - 0.05, medio - 0.1], mira),
+            ...monton(`${id}-2`, id, otro, [x + medio / 2 + 0.05, medio - 0.1], mira),
+          ]),
+      ...hilo,
+    ];
+  });
+}
 
-/** La elegida, lo que se pregunta antes si hay empate y lo que se pregunta después. */
-function final({ van, mira }: Estado): readonly Solido[] {
-  const hay = van >= MEJOR;
-  const luz = mira === 'mejor' ? 1 : 0;
-  const detras = SUELO + ELEGIDA.alto;
+const DESEMPATES = [
+  { id: 'corriente', renglones: ['1 función', 'corriente'], x: -17.6, ancho: 7.4 },
+  { id: 'particular', renglones: ['2 la más', 'particular'], x: -9.8, ancho: 7.6 },
+  { id: 'exigente', renglones: ['3 la que', 'más exige'], x: -2.1, ancho: 7.2 },
+] as const satisfies readonly {
+  readonly id: Desempate;
+  readonly renglones: readonly [string, string];
+  readonly x: number;
+  readonly ancho: number;
+}[];
+const ELEGIDA = { x: 8, ancho: 11.8 } as const;
+const DESPUES = { x: 17.9, ancho: 7.2 } as const;
+const FILA = HONDO + 0.7;
+
+/** Las preguntas que se hacen si hay empate. La que no decide se tumba, y la que decide se queda en alto. */
+function losDesempates({ preguntados, decide, elegida: ya, mira }: Estado): readonly Solido[] {
   return [
-    caja('suelo-empate', 'empate', [-10.1, 0, Z.mejor], [22.9, SUELO, HONDO + 0.7], 'carton'),
-    ...DESEMPATES.flatMap(({ id, renglones, x, ancho, alto }) => {
+    caja('suelo-empate', 'empate', [-9.95, 0, Z.mejor], [23.1, SUELO, FILA], 'carton', {
+      luz: luzDe(mira, 'empate') * 0.5,
+    }),
+    ...DESEMPATES.flatMap(({ id, renglones, x, ancho }, i) => {
       const pieza = `empate/${id}`;
-      const suya = mira === pieza;
+      const preguntado = preguntados > i;
+      const este = preguntado && decide === id;
+      const alto = este ? 1.7 : preguntado ? 0.15 : 0.7;
       return [
         ficha(
           `desempate-${id}`,
           pieza,
-          { en: [x, Z.mejor], renglones, ancho, alto, cuerpo: 1.15, letra: 'interfaz' },
-          { luz: suya ? 1 : 0 },
+          {
+            en: [x, SUELO, Z.mejor],
+            renglones,
+            ancho,
+            alto,
+            letra: 'interfaz',
+            ...(preguntado && !este && { material: 'carton' }),
+          },
+          { luz: luzDe(mira, pieza), ...(preguntado && !este && { tono: -0.45 }) },
         ),
         ...flecha(
           `decide-${id}`,
           pieza,
           [x + ancho / 2 - 0.4, SUELO + alto, Z.mejor - 1.3],
-          [ELEGIDA.x - ELEGIDA.ancho / 2 + 0.5, detras, Z.mejor - 1.3],
-          { tendida: suya, arco: 1.4 },
+          [ELEGIDA.x - ELEGIDA.ancho / 2 + 0.5, SUELO + (ya ? 1.4 : 0.05), Z.mejor - 1.3],
+          { tendida: este, arco: 1.2 },
           SUBE,
         ),
       ];
     }),
-    caja(
-      'suelo-mejor',
-      'mejor',
-      [ELEGIDA.x, 0, Z.mejor],
-      [ELEGIDA.ancho + 0.6, SUELO, HONDO + 0.7],
-      'carton',
+  ];
+}
+
+/** Del pie de un montón. Desde lo alto, el hilo taparía lo que dicen las fichas de al lado. */
+const salidaDe = (id: Columna): V3 => [X[id], SUELO + 0.25, Z.viables + HONDO / 2];
+/** Adónde llega cada una, para que dos a la vez no se crucen. */
+const LLEGADA: Readonly<Record<Columna, number>> = { texto: -4, numero: -2, carta: 0, copias: 3.5 };
+
+function laMejor(estado: Estado): readonly Solido[] {
+  const { llegan, dice, elegida: ya, mirada, prohibida = false, mira } = estado;
+  const gana = llegan.length === 1;
+  const alto = ya && gana ? 1.4 : 0.5;
+  const pregunta: readonly [string, string] = !mirada
+    ? ['¿se puede', 'usar?']
+    : prohibida
+      ? ['no: está', 'borrada']
+      : ['sí, se', 'puede usar'];
+  return [
+    caja('suelo-mejor', 'mejor', [ELEGIDA.x, 0, Z.mejor], [ELEGIDA.ancho + 0.6, SUELO, FILA], 'carton'),
+    !ya
+      ? huella('mejor', 'mejor', [ELEGIDA.x, SUELO, Z.mejor], ELEGIDA.ancho)
+      : ficha(
+          'mejor',
+          'mejor',
+          {
+            en: [ELEGIDA.x, SUELO, Z.mejor],
+            renglones: dice,
+            ancho: ELEGIDA.ancho,
+            alto,
+            material: gana ? 'laca' : 'papel',
+            letra: gana ? 'codigo' : 'interfaz',
+            ...(gana && { tinta: 'claro' }),
+          },
+          { luz: luzDe(mira, 'mejor') },
+        ),
+    ...COLUMNAS.flatMap((id) =>
+      flecha(
+        `gana-${id}`,
+        'mejor',
+        salidaDe(id),
+        [ELEGIDA.x + LLEGADA[id], SUELO + alto, Z.mejor - HONDO / 2 + 0.15],
+        { tendida: ya && llegan.includes(id), arco: 0.5 },
+        { ...SUBE, luz: luzDe(mira, 'mejor') },
+      ),
     ),
-    ficha(
-      'mejor',
-      'mejor',
-      {
-        en: [ELEGIDA.x, Z.mejor],
-        renglones: ['correo::enviar', '(Carta const&)'],
-        ancho: ELEGIDA.ancho,
-        alto: ELEGIDA.alto,
-        material: 'laca',
-        tinta: 'claro',
-        hay,
-      },
-      { luz },
-    ),
-    ...flecha(
-      'gana',
-      'mejor',
-      [X.carta + 1, SUELO + 0.4, Z.viables + HONDO / 2 + 0.05],
-      [ELEGIDA.x, detras, Z.mejor - HONDO / 2 + 0.1],
-      { tendida: hay, arco: 0.2 },
-      { ...SUBE, luz },
-    ),
-    caja('suelo-despues', 'despues', [17.8, 0, Z.mejor], [7.8, SUELO, HONDO + 0.7], 'carton'),
+    caja('suelo-despues', 'despues', [DESPUES.x, 0, Z.mejor], [DESPUES.ancho + 0.6, SUELO, FILA], 'carton'),
     ficha(
       'despues',
       'despues',
       {
-        en: [17.8, Z.mejor],
-        renglones: ['¿se puede', 'usar?'],
-        ancho: 7.2,
-        alto: 0.5,
-        cuerpo: 1.15,
+        en: [DESPUES.x, SUELO, Z.mejor],
+        renglones: pregunta,
+        ancho: DESPUES.ancho,
+        alto: mirada ? 0.9 : 0.5,
         letra: 'interfaz',
       },
-      { luz: mira === 'despues' ? 1 : 0 },
+      { luz: luzDe(mira, 'despues') },
     ),
     ...flecha(
       'se-mira',
       'despues',
-      [ELEGIDA.x + ELEGIDA.ancho / 2 - 0.5, detras, Z.mejor - 1.3],
-      [14.8, SUELO + 0.5, Z.mejor - 1.3],
-      { tendida: mira === 'despues', arco: 0.8 },
+      [ELEGIDA.x + ELEGIDA.ancho / 2 - 0.5, SUELO + alto, Z.mejor - 1.3],
+      [DESPUES.x - DESPUES.ancho / 2 + 0.5, SUELO + 0.9, Z.mejor - 1.3],
+      { tendida: mirada, arco: 0.8 },
       SUBE,
     ),
   ];
 }
 
 const solidos = (estado: Estado): readonly Solido[] => [
-  ...llamada(estado),
-  ...candidatas(estado),
-  ...viables(estado),
-  ...final(estado),
+  ...laLlamada(estado),
+  ...lasCandidatas(estado),
+  ...lasViables(estado),
+  ...losDesempates(estado),
+  ...laMejor(estado),
 ];
 
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */

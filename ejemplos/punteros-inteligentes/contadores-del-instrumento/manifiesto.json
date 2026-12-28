@@ -1,0 +1,26 @@
+{
+  "id": "punteros-inteligentes/contadores-del-instrumento",
+  "titulo": "Cuándo se devuelve cada trozo, y un ciclo con un solo dueño",
+  "archivos": ["textura.cpp", "sentido.cpp", "pedir.hpp"],
+  "pasos": [
+    {
+      "id": "junta",
+      "titulo": "Con make_shared",
+      "orden": "g++ -std=c++23 -Wall -Wextra textura.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "devuelve 1016" } }
+    },
+    {
+      "id": "aparte",
+      "titulo": "Con new",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAPARTE textura.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "devuelve 1000" } }
+    },
+    {
+      "id": "un-sentido",
+      "titulo": "Un ciclo en el que uno solo mira",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address sentido.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "muere a\nmuere b" } }
+    }
+  ],
+  "determinista": true
+}

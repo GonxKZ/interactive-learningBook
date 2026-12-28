@@ -1,0 +1,53 @@
+{
+  "id": "punteros-inteligentes/contadores-del-instrumento",
+  "huella": "d242e72ed2bac6cd80653c23274502e8e4d2be6eb37d09f3afd965be647497eb",
+  "huellas": {
+    "manifiesto": "e897975f1632a56b084276b843ebe592c577a652e78568015a75ea7409315fa1",
+    "archivos": [
+      {
+        "nombre": "textura.cpp",
+        "huella": "feac7dc16aafd01db4a92795fb9f9ad5b2a54f4585935ba2cc9774052f009401"
+      },
+      {
+        "nombre": "sentido.cpp",
+        "huella": "592e1b38b8e2762511a5272a29d819a1649bd343c14ca74e4491aebb8c8b663e"
+      },
+      {
+        "nombre": "pedir.hpp",
+        "huella": "993f6223427aba19c2ce70cdec33ad7b5687868231a98789cf49509d7739b59f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T05:49:01.119Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "junta",
+      "orden": "g++ -std=c++23 -Wall -Wextra textura.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    pide 1016\nse va el dueño\n    muere la textura\nse va el que miraba\n    devuelve 1016\n",
+      "errores": ""
+    },
+    {
+      "id": "aparte",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAPARTE textura.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    pide 1000\n    pide 24\nse va el dueño\n    muere la textura\n    devuelve 1000\nse va el que miraba\n    devuelve 24\n",
+      "errores": ""
+    },
+    {
+      "id": "un-sentido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address sentido.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    pide 40\n    pide 40\nse va la variable b\nse va la variable a\nmuere a\nmuere b\n    devuelve 40\n    devuelve 40\n",
+      "errores": ""
+    }
+  ]
+}

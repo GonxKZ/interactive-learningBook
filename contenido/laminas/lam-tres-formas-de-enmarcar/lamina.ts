@@ -28,6 +28,9 @@ const lamina: Lamina = {
       categoria: 'observacion',
       queEs: 'Dieciséis renglones. Cada uno acaba en `\\r\\n`.',
       porQue: 'Se diseñó para poder escribirlo a mano y leerlo con cualquier herramienta.',
+      detalle: [
+        'En el dibujo la tira está cortada cada 42 bytes, para que quepa. El número de la izquierda dice por qué byte va.',
+      ],
       cita: http11('§2.1'),
     },
     {

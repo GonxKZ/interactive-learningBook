@@ -1,0 +1,12 @@
+---
+/** Las tres escenas de lo que cuesta lanzar, cada una como sale en el capítulo. */
+import { costeDeLanzar } from '#dominio/instrumentos/ins-coste-de-lanzar/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-coste-de-lanzar">
+  <h2 id="muestra-ins-coste-de-lanzar">Lo que cuesta lanzar</h2>
+  {costeDeLanzar.escenarios.map(({ id }) => (
+    <Mesa mesa={costeDeLanzar.ficha.id} escena={id} />
+  ))}
+</section>

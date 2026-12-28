@@ -61,9 +61,13 @@ Las otras respuestas también son exactas:
 
 </Comparativa>
 
-Las dos primeras se dan mucho en plantillas con un parámetro `T&&`, donde `T` puede ser una referencia (<C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>). Se quita la referencia antes de preguntar, con algo que está en el apartado siguiente.
+<Instrumento id="ins-consultor-de-rasgos" escena="donde-esta-el-const" />
 
-<Instrumento id="ins-consultor-de-rasgos" />
+Una pregunta se fija en lo de fuera y no pasa de ahí, aunque casi todas se saltan un `const`. Si lo de fuera es una referencia, hablan de ella:
+
+<Instrumento id="ins-consultor-de-rasgos" escena="con-una-referencia" />
+
+Las dos primeras de la tabla se dan mucho en plantillas con un parámetro `T&&`, donde `T` puede ser una referencia (<C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>). Se quita la referencia antes de preguntar, con algo que está en el apartado siguiente.
 
 ## Tipos que salen de otros
 
@@ -89,7 +93,9 @@ En `<type_traits>` hay unos cuantos de estos <F id="08-spec-2026-eel-meta-trans-
 
 </Comparativa>
 
-Las líneas 19 a 23 del programa comprueban las cinco filas.
+Las líneas 19 a 23 del programa comprueban las cinco filas. Con `std::remove_const_t` y `std::remove_pointer_t` se quitan de una en una las otras capas:
+
+<Instrumento id="ins-consultor-de-rasgos" escena="quitar-capas" />
 
 ### Para qué se quieren
 

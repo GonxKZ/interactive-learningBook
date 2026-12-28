@@ -74,6 +74,7 @@ const lamina: Lamina = {
   pregunta: '¿Cómo se sabe qué está vivo en un bucle, si cada bloque depende del otro?',
   omite: [
     'Las cuentas de en medio, `%4` y `%6`. Nacen y mueren dentro de su bloque.',
+    'La `i`. La escribe `para.1.vuelta` antes de leerla, y no hace falta al entrar en ningún bloque.',
     'Los conjuntos dentro de cada bloque, línea a línea. Aquí solo están los del principio de cada uno.',
     'La lista de trabajo. La lámina enseña vueltas enteras, en las que se evalúan los cuatro bloques.',
   ],

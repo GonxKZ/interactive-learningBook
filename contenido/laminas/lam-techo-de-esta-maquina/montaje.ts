@@ -90,7 +90,7 @@ function tejado({ enciende }: Estado): readonly Solido[] {
         luz: luzSi(enciende, 'memoria'),
         impresos: [
           letra('la memoria', 1.5, [0, -0.9], { letra: 'interfaz' }),
-          letra('13,7 bytes por ciclo', 1.15, [0, 1], { letra: 'interfaz' }),
+          letra('13,7 bytes por ciclo', 1.35, [0, 1], { letra: 'interfaz' }),
         ],
       },
     ),
@@ -106,7 +106,7 @@ function tejado({ enciende }: Estado): readonly Solido[] {
         luz: luzSi(enciende, 'calculo'),
         impresos: [
           letra('el cálculo', 1.3, [enElLlano((ESQUINA + DERECHA) / 2 + 0.7), 0.2], { letra: 'interfaz' }),
-          letra('de 8 en 8', 1.15, [enElLlano((DERECHA + ASOMA) / 2 + 0.2), -0.5]),
+          letra('de 8 en 8', 1.35, [enElLlano((DERECHA + ASOMA) / 2 + 0.2), -0.5]),
           letra('32', 1.3, [enElLlano((DERECHA + ASOMA) / 2 + 0.2), 1.2]),
         ],
       },
@@ -180,7 +180,7 @@ function pisos({ enciende, mejoras }: Estado): readonly Solido[] {
           {
             ...comun,
             tono: -0.06,
-            impresos: [letra(texto, 1.05, [0, fondo / 2 - 2.2]), letra(dice, 1.3, [0, fondo / 2 - 0.85])],
+            impresos: [letra(texto, 1.3, [0, fondo / 2 - 2.25]), letra(dice, 1.25, [0, fondo / 2 - 0.85])],
           },
         ),
       ];
@@ -281,7 +281,7 @@ function reglas(): readonly Solido[] {
     ),
     tarjeta('que-mide-la-del-suelo', null, [(DERECHA + ASOMA) / 2 + 0.6, 0, REGLA.z + 0.1], {
       renglones: ['cuentas', 'por byte'],
-      cuerpo: 0.95,
+      cuerpo: 0.98,
       ancho: 6,
       letra: 'interfaz',
       grosor: 0.2,

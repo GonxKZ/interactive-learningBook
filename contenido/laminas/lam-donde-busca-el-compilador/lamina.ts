@@ -345,7 +345,7 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'fuera/espacio', texto: 'En este programa `app` no tiene ningún `avisar`.' },
         { pieza: 'fuera/global', texto: 'Fuera tampoco lo hay, y no quedan más sitios.' },
-        { pieza: 'freno', texto: 'No dar con nada no es un impedimento, y la barrera se levanta.' },
+        { pieza: 'freno', texto: 'No dar con nada no es un impedimento, así que la barrera se levanta.' },
         { pieza: 'tipos/suyo', texto: 'El tipo de `p` lleva a `geo`, y allí están las dos.' },
         { pieza: 'reunidas', texto: 'Se llama a la de `geo`, sin haberla nombrado en ninguna parte.' },
       ],

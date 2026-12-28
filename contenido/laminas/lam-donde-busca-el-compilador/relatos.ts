@@ -66,7 +66,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La variable `p`, un `geo::Punto` con un 3 y un 4 dentro. Esos números dan igual para saber a qué función se llama, y eso que aquí el compilador los tiene delante, escritos en el programa. Solo mira el tipo.',
+          'La variable `p`, un `geo::Punto` con un 3 y un 4 dentro. Esos números no cuentan para saber a qué función se llama, y eso que aquí el compilador los tiene delante, escritos en el programa. Solo mira el tipo.',
         ],
       },
       {
@@ -127,19 +127,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Una variable que se llama igual',
+        titulo: 'Una variable tapa todas las funciones',
         parrafos: [
-          '[Un `bool avisar = true;`](caso:una-variable-igual) tapa todas las funciones `avisar` del programa, y la llamada deja de compilar. Es un error de los que despistan, porque la función sigue estando donde estaba. Pasa lo mismo cuando se guarda un tamaño en una variable que se llama `size` y unas líneas más abajo se quiere llamar a `size(v)`.',
+          'Con [un `bool avisar = true;`](caso:una-variable-igual) en medio, la llamada deja de compilar. Es un error de los que despistan, porque las cuatro funciones siguen estando donde estaban. Pasa lo mismo cuando se guarda un tamaño en una variable que se llama `size` y unas líneas más abajo se quiere llamar a `size(v)`.',
         ],
       },
       {
-        titulo: 'Una función declarada aquí mismo',
+        titulo: 'Declararla aquí también cierra el otro camino',
         parrafos: [
           'Se usa poco, pero dentro de una función se puede escribir [`void avisar(int);`](caso:declarada-en-el-bloque), que dice que hay una así y que está escrita en otra parte. Tapa a las de fuera y, como la variable, [no deja mirar](freno) en el tipo del argumento.',
         ],
       },
       {
-        titulo: 'Un `using`',
+        titulo: 'Un `using` lo deja abierto',
         parrafos: [
           '[`using lib::avisar;`](caso:un-using-en-el-bloque) trae aquí el nombre de una función de otra biblioteca, que tapa lo de fuera pero sí deja mirar en el argumento. Con `std::swap` se hace a propósito, porque después de `using std::swap;` la línea `swap(a, b);` llama a la función que traiga el tipo, y si no trae ninguna, a la de `std`.',
         ],
@@ -151,7 +151,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Como la llamada está en un método, después del bloque se mira en su clase, con todo lo que tenga. Cuenta también lo que está escrito más abajo, porque el compilador deja los cuerpos de los métodos para cuando ya conoce la clase entera.{norma §11.4.1, párrs. 7 y 8} Así, un método puede llamar a otro sin poner nada delante, y da igual cuál se escribiera primero.',
+          'Como la llamada está en un método, después del bloque se mira en su clase, con todo lo que tenga. Cuenta también lo que está escrito más abajo, porque el compilador deja los cuerpos de los métodos para cuando ya conoce la clase entera.{norma §11.4.1, párrs. 7 y 8} Así, un método puede llamar a otro sin poner nada delante, estén en el orden que estén.',
         ],
       },
       {
@@ -163,7 +163,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un método tapa a todas las de fuera',
         parrafos: [
-          '[Si `Alarma` tiene un `avisar(int)`](caso:un-metodo-en-medio), la búsqueda se para en él. A ese método no le sirve un punto, así que el programa no compila, y da igual que en `geo` haya una función hecha para puntos. Quien quiera esa tiene que escribir `geo::avisar(p)`.',
+          '[Si `Alarma` tiene un `avisar(int)`](caso:un-metodo-en-medio), la búsqueda se para en él. A ese método no le sirve un punto, así que el programa no compila, aunque en `geo` haya una función hecha para puntos. Quien quiera esa tiene que escribir `geo::avisar(p)`.',
           'Un método privado de una clase base tapa igual, porque primero se busca, luego se elige, y solo al final se mira si hay permiso para usar lo elegido.{norma §6.5.1, párr. 1} El error dice entonces que es privado.',
         ],
       },
@@ -192,9 +192,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Solo lo que ya se ha leído',
+        titulo: 'Mover unas líneas cambia a quién se llama',
         parrafos: [
-          'El compilador lee de arriba abajo, y fuera de las clases no ve lo que viene después. [Con la función escrita debajo de `Alarma`](caso:escrita-mas-abajo) la búsqueda sigue hacia fuera, da con la global y se la llama, así que el programa compila y hace otra cosa solo porque unas líneas han cambiado de sitio. Se evita declarando cada función en una cabecera, que se lee al principio.',
+          'El compilador lee de arriba abajo, y fuera de las clases no ve lo que viene después. [Con la función escrita debajo de `Alarma`](caso:escrita-mas-abajo) la búsqueda sigue hacia fuera, da con la global y se la llama, así que el programa compila y hace otra cosa. Se evita declarando cada función en una cabecera, que se lee al principio.',
         ],
       },
       {
@@ -420,7 +420,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con una sola también hay sorpresas',
         parrafos: [
-          'Que haya una y valga no quiere decir que sea la que se quería. [Con la de `app` escrita más abajo](caso:escrita-mas-abajo), a la bandeja llega solo la global, y se la llama sin ningún aviso.',
+          '[Con la de `app` escrita más abajo](caso:escrita-mas-abajo), a la bandeja llega solo la global. Vale, y se la llama sin ningún aviso, aunque no sea la que se quería.',
         ],
       },
     ],

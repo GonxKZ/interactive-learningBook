@@ -83,7 +83,7 @@ Un nombre puede llevar la `T` por dentro y conocerse ya. En esta pila, `Datos` e
 
 <Desarrolla tema="menos-typename-en-cpp20" />
 
-Detrás de `using Valor =` no puede ir un número, ni tampoco dentro de los ángulos de un `static_cast` o delante del nombre de un miembro que se está declarando. En esos sitios no hay nada que aclarar, y aun así hasta C++17 había que escribir la palabra. Nina Ranns y Daveed Vandevoorde propusieron quitarla, y decían que era gastar sitio en el código para hacerlo más difícil de leer <F id="08-paper-2018-ranns-p0634r3-down-with-typename" en="«Summary»" />. Desde C++20, esto compila:
+Detrás de `using Valor =` no puede ir un número, ni tampoco dentro de los ángulos de un `static_cast` o delante del nombre de un miembro que se está declarando. En esos sitios no hay nada que aclarar, y aun así hasta C++17 había que escribir la palabra. Nina Ranns y Daveed Vandevoorde propusieron quitarla porque, decían, era gastar sitio en el código para hacerlo más difícil de leer <F id="08-paper-2018-ranns-p0634r3-down-with-typename" en="«Summary»" />. Desde C++20, esto compila:
 
 <Codigo ejemplo="nombres-dependientes/sin-typename" archivo="sitios.cpp" resalta="5-7,11-12" />
 
@@ -93,7 +93,7 @@ Con C++17, Clang lo acepta como una extensión y avisa de cada uno:
 
 GCC, con esa versión, lo rechaza. Mucho código sigue llevando esos `typename` porque es anterior a 2020 o porque se tiene que poder compilar con las dos, y no estorban.
 
-Hay un caso que sorprende. El parámetro de un método no lo necesita, como se ve en la línea 7, y el de una función suelta sí:
+El parámetro de un método no lo necesita, como se ve en la línea 7, y el de una función suelta sí:
 
 <Codigo ejemplo="nombres-dependientes/sin-typename" archivo="parametro.cpp" resalta="4" />
 
@@ -357,7 +357,7 @@ Otras veces lo que se busca es precisamente eso. `geo::Mapa` tiene un `swap` que
 
 <Salida ejemplo="nombres-dependientes/swap" paso="swap" />
 
-`std::swap(a, b)` hace lo que dice, y llama al de `std`, que construye un mapa y asigna otros dos, y no mira en `geo`. Escribir solo `swap(a, b)` tampoco sirve para todo, porque con dos `int` no hay espacio de nombres donde mirar:
+`std::swap(a, b)` hace lo que dice. Llama al de `std`, que construye un mapa y asigna otros dos, sin mirar en `geo`. Escribir solo `swap(a, b)` tampoco sirve para todo, porque con dos `int` no hay espacio de nombres donde mirar:
 
 <Salida ejemplo="nombres-dependientes/swap" paso="solo-adl-clang" />
 
@@ -393,7 +393,7 @@ Aquí hay uno de cada. La clase `Rollo` no tiene ningún método, y su `begin` e
 
 Además comprueba una cosa que `std::begin` no mira. El vector de la línea 18 se destruye al acabar esa línea, y `primera` señalaría a una memoria que ya no es de nadie, así que `std::ranges::begin` no lo acepta. `std::begin`, en la 21, sí. <Epi c="observacion">Con `-Wall -Wextra`, GCC 15 compila la línea 21 sin decir nada, y Clang 21 avisa.</Epi>
 
-Que sea un objeto tiene otra consecuencia. Como la búsqueda por los argumentos solo se hace si la primera ha encontrado funciones, o nada, cuando lo que encuentra es un objeto se llama a ese objeto, y nadie más puede contestar en su lugar. Lo que hay dentro sí busca, y se ve mejor haciendo uno:
+Que sea un objeto tiene otra consecuencia. La búsqueda por los argumentos solo se hace si la primera ha encontrado funciones, o nada, así que cuando da con un objeto se llama a ese objeto y nadie más puede contestar en su lugar. Lo que hay dentro sí busca, y se ve mejor haciendo uno:
 
 <Codigo ejemplo="nombres-dependientes/objetos" archivo="pintar.cpp" resalta="5,7-14,16,23,27-31" />
 
@@ -421,7 +421,7 @@ Aquí hay tres funciones `medir`, y la plantilla está en medio:
   </Respuesta>
 </Predice>
 
-`probar(2.5)` y `medir(2.5)` no llaman a lo mismo. `medir(x)` depende de `T`, y se busca dos veces. La búsqueda de siempre se hace con lo que había al escribir la plantilla, y allí solo estaba la de `int`, mientras que la que va por los argumentos se repite al rellenarla, y ve también lo que se ha declarado después <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 4" />. Un `double` no tiene espacio de nombres, así que esa segunda búsqueda no le añade nada. `geo::Punto` sí, y su `medir` aparece aunque esté escrito más abajo.
+`probar(2.5)` y `medir(2.5)` no llaman a lo mismo. `medir(x)` depende de `T`, y se busca dos veces. La búsqueda de siempre se hace con lo que había al escribir la plantilla, y allí solo estaba la de `int`. La que va por los argumentos se repite al rellenarla, y ve también lo que se ha declarado después <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 4" />. Un `double` no tiene espacio de nombres, así que esa segunda búsqueda no le añade nada. `geo::Punto` sí, y su `medir` aparece aunque esté escrito más abajo.
 
 Si la línea 12 se pusiera antes de la 9, `probar(2.5)` llamaría a la de `double`. Es un programa que cambia de resultado al mover una línea. <Epi c="observacion">Con `-Wall -Wextra`, ni GCC ni Clang avisan de nada.</Epi>
 

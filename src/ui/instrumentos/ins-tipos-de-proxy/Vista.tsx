@@ -130,8 +130,7 @@ function Llamadas({ estado, pieza }: Con) {
         const llamada = llamadas[antes + i];
         if (llamada === undefined)
           return (
-            <div key={`hueco-${i}`} aria-hidden>
-              <p>&nbsp;</p>
+            <div key={`hueco-${i}`} data-hueco="" aria-hidden>
               <span className="proxy__flechas" />
             </div>
           );

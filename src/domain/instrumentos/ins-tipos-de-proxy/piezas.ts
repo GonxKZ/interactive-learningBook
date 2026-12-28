@@ -127,7 +127,7 @@ const deLaTienda = (mundo: Tienda): LosTres => ({
     nombre: 'La tienda',
     valor:
       mundo.que === 'compra'
-        ? `${mundo.monedas} monedas, ${cuantos(mundo.compras, 'compra', 'compras')}`
+        ? `${cuantos(mundo.compras, 'compra', 'compras')}, ${mundo.monedas} monedas`
         : cuantos(mundo.precios, 'precio', 'precios'),
     explicacion:
       mundo.que === 'compra' && mundo.pensadaParaEsto

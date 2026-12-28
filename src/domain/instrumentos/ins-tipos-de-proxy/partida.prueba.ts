@@ -91,7 +91,7 @@ describe('la mochila', () => {
 
   it('un hilo solo cierra y abre dos veces, como en `cerrojo.cpp`', () => {
     const { llamadas, mundo } = hastaElFinal(laMochila(false, [], ['una cuerda']));
-    expect(llamadas.map(({ llama }) => llama)).toEqual(['cuantas()', 'mete(una cuerda)']);
+    expect(llamadas.map(({ llama }) => llama)).toEqual(['cuantas()', 'mete(cuerda)']);
     expect(salidaDe('apoderados', 'cerrojo')).toContain(
       '  cierra\n  abre\n  cierra\n  mete una cuerda\n  abre\n',
     );

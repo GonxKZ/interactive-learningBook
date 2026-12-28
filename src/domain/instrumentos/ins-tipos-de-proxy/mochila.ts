@@ -48,7 +48,8 @@ export const losQuePueden = (mochila: Mochila): readonly number[] =>
 
 export const comoSeEscribe = ({ llama, cosa }: HiloDeLaMochila): string => {
   if (llama === null) return '';
-  return llama === 'cuantas' ? 'cuantas()' : `${llama}(${cosa})`;
+  // Sin el artículo, que la línea es corta.
+  return llama === 'cuantas' ? 'cuantas()' : `${llama}(${cosa.split(' ').at(-1) ?? cosa})`;
 };
 
 /** Se mete, si es que cabe o si no se mira. */

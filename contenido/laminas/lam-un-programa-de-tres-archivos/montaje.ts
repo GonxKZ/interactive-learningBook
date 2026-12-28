@@ -1,7 +1,7 @@
 /**
  * Lo tuyo va al fondo, de izquierda a derecha: los tres archivos, el compilador y los dos objetos. A la derecha todo
  * entra en el enlazador, y de él sale hacia la izquierda el ejecutable. Lo del sistema está delante. Lo que un archivo
- * pide y no tiene son cuatro vasitos vacíos, uno por cada byte a cero.
+ * pide y no tiene son cuatro vasitos vacíos, uno por cada byte a cero. En el ejecutable están los mismos, llenos.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
@@ -61,9 +61,11 @@ interface Renglon {
   readonly id: string;
   readonly pieza: string;
   readonly texto: string;
-  /** Cuatro bytes a cero al final, que son un hueco. */
-  readonly hueco?: boolean;
+  /** Los cuatro bytes del final, donde va una dirección. Vacíos, son un hueco. */
+  readonly bytes?: Bytes;
 }
+type Bytes = readonly [string, string, string, string];
+const SIN_RELLENAR: Bytes = ['', '', '', ''];
 interface Mesa {
   readonly pieza: string;
   readonly titulo: string;
@@ -141,9 +143,14 @@ const OBJETO_PRINCIPAL: Mesa = {
     {
       ancho: 13,
       renglones: [
-        { id: 'falta-printf', pieza: 'objeto-principal/falta-printf', texto: 'printf', hueco: true },
-        { id: 'falta-avanza', pieza: 'objeto-principal/falta-avanza', texto: 'avanza', hueco: true },
-        { id: 'falta-pasos_dados', pieza: 'objeto-principal/falta-pasos', texto: 'pasos_dados', hueco: true },
+        { id: 'falta-printf', pieza: 'objeto-principal/falta-printf', texto: 'printf', bytes: SIN_RELLENAR },
+        { id: 'falta-avanza', pieza: 'objeto-principal/falta-avanza', texto: 'avanza', bytes: SIN_RELLENAR },
+        {
+          id: 'falta-pasos_dados',
+          pieza: 'objeto-principal/falta-pasos',
+          texto: 'pasos_dados',
+          bytes: SIN_RELLENAR,
+        },
       ],
     },
   ],
@@ -160,7 +167,7 @@ const OBJETO_FISICA: Mesa = {
         { id: 'define-avanza', pieza: 'objeto-fisica/avanza', texto: 'avanza' },
         { id: 'define-pasos_dados', pieza: 'objeto-fisica/pasos', texto: 'pasos_dados' },
         { id: 'define-rapidez', pieza: 'objeto-fisica', texto: 'rapidez' },
-        { id: 'falta-hypotf', pieza: 'objeto-fisica/falta-hypotf', texto: 'hypotf', hueco: true },
+        { id: 'falta-hypotf', pieza: 'objeto-fisica/falta-hypotf', texto: 'hypotf', bytes: SIN_RELLENAR },
       ],
     },
   ],
@@ -182,9 +189,9 @@ const EJECUTABLE: Mesa = {
     {
       ancho: 12.6,
       renglones: [
-        { id: 'llamada', pieza: 'ejecutable/llamada', texto: 'e8 2c 01 00 00' },
+        { id: 'llamada', pieza: 'ejecutable/llamada', texto: 'e8', bytes: ['2c', '01', '00', '00'] },
         { id: 'copia-avanza', pieza: 'ejecutable/avanza', texto: '12b0 avanza' },
-        { id: 'lectura', pieza: 'ejecutable/lectura', texto: '48 8d 05' },
+        { id: 'lectura', pieza: 'ejecutable/lectura', texto: '48 8d 05', bytes: ['94', '2d', '00', '00'] },
       ],
     },
     {
@@ -203,7 +210,8 @@ const anchoDe = ({ columnas }: Mesa): number =>
 const centroDe = (mesa: Mesa): number => mesa.en[0] + anchoDe(mesa) / 2;
 const frenteDe = ({ en, filas }: Mesa): number => en[1] + fondoDe(filas);
 
-const HUECO = 3.2;
+const BYTE = 1.35;
+const HUECO = 4 * BYTE;
 /** Dónde cae cada renglón, por su id: su centro y lo que mide a lo ancho. */
 const SITIOS = new Map(
   MESAS.flatMap(({ en: [desde, z], columnas }) =>
@@ -212,7 +220,7 @@ const SITIOS = new Map(
         desde + 0.4 + columnas.slice(0, columna).reduce((suma, otra) => suma + otra.ancho + 0.3, 0);
       return renglones.flatMap((renglon, fila): readonly [string, { en: V3; mide: number }][] => {
         if (renglon === null) return [];
-        const mide = ancho - (renglon.hueco === true ? HUECO + 0.15 : 0);
+        const mide = ancho - (renglon.bytes === undefined ? 0 : HUECO + 0.15);
         return [[renglon.id, { en: [izquierda + mide / 2, SUELO, z + (fila + 1.5) * RENGLON + 0.15], mide }]];
       });
     }),
@@ -220,6 +228,38 @@ const SITIOS = new Map(
 );
 const sitio = (id: string): { readonly en: V3; readonly mide: number } =>
   SITIOS.get(id) ?? { en: [0, 0, 0], mide: 0 };
+
+/** Dónde va cada uno de los cuatro bytes de un renglón, detrás de lo que lleva escrito. */
+const bytesX = (id: string, lugar: number): V3 => {
+  const { en, mide } = sitio(id);
+  return [en[0] + mide / 2 + 0.15 + (lugar + 0.5) * BYTE, SUELO, en[2]];
+};
+
+/** Un byte de una dirección: un vasito vacío o, si ya se sabe, lleno y con lo que vale. */
+function vasito(id: string, pieza: string, dice: string, en: V3, mas: Mas): readonly Solido[] {
+  const [x, y, z] = en;
+  return [
+    {
+      id,
+      pieza,
+      forma: 'vaso',
+      en,
+      mide: [BYTE - 0.06, 0.5, 1.45],
+      pared: 0.09,
+      lleno: dice === '' ? 0 : 1,
+      material: 'papel',
+      ...mas,
+    },
+    ...(dice === ''
+      ? []
+      : [
+          caja(`${id}/dice`, pieza, [x, y + 0.5, z], [BYTE - 0.16, 0.06, 1.3], 'papel', {
+            ...mas,
+            impresos: [letra(dice, 1.15)],
+          }),
+        ]),
+  ];
+}
 
 function mesas({ mira }: Estado): readonly Solido[] {
   return MESAS.flatMap((mesa, turno) => {
@@ -240,7 +280,7 @@ function mesas({ mira }: Estado): readonly Solido[] {
       ...columnas.flatMap(({ renglones }) =>
         renglones.flatMap((renglon): readonly Solido[] => {
           if (renglon === null) return [];
-          const { id, pieza: deQuien, texto, hueco = false } = renglon;
+          const { id, pieza: deQuien, texto, bytes = [] } = renglon;
           const { en: donde, mide } = sitio(id);
           const luce = mira.includes(id) ? 1 : 0;
           return [
@@ -249,23 +289,9 @@ function mesas({ mira }: Estado): readonly Solido[] {
               luz: luce,
               impresos: [letra(texto, CUERPO)],
             }),
-            ...(hueco
-              ? [0, 1, 2, 3].map(
-                  (byte) =>
-                    ({
-                      id: `${id}-${String(byte)}`,
-                      pieza: deQuien,
-                      forma: 'vaso',
-                      en: [donde[0] + mide / 2 + 0.15 + (byte + 0.5) * (HUECO / 4), SUELO, donde[2]],
-                      mide: [HUECO / 4 - 0.06, 0.5, 1.25],
-                      pared: 0.09,
-                      lleno: 0,
-                      material: 'papel',
-                      ...mas,
-                      luz: luce,
-                    }) satisfies Solido,
-                )
-              : []),
+            ...bytes.flatMap((byte, lugar) =>
+              vasito(`${id}-${String(lugar)}`, deQuien, byte, bytesX(id, lugar), { ...mas, luz: luce }),
+            ),
           ];
         }),
       ),
@@ -298,12 +324,14 @@ const CLANG_Z = [
   (DETRAS + frenteDe(PRINCIPAL)) / 2,
   (SEGUNDO + (frenteDe(FISICA) + frenteDe(OBJETO_FISICA)) / 2) / 2,
 ] as const;
-const LD: V3 = [19.5, 0, frenteDe(OBJETO_FISICA) + ENTRE + 1.6];
-const ARRANQUE: V3 = [19.5, 0, LD[2] + 3.6];
+/** Lejos de `fisica.o`, para que se vea la flecha que entra. */
+const LD: V3 = [19.5, 0, frenteDe(OBJETO_FISICA) + 3.3];
+const ALTO_DE_LD = 1.4;
+const ARRANQUE: V3 = [19.5, 0, LD[2] + 3.2];
 /** Lo que ya estaba en el sistema, en una fila delante del ejecutable. */
 const SISTEMA_Z = frenteDe(EJECUTABLE) + 2;
 const CARGADOR: V3 = [sitio('necesita-libm').en[0], 0, SISTEMA_Z];
-const LIBC: V3 = [sitio('llamada').en[0], 0, SISTEMA_Z];
+const LIBC: V3 = [sitio('copia-avanza').en[0], 0, SISTEMA_Z];
 const LIBM: V3 = [sitio('parada-hypotf').en[0] - 0.4, 0, SISTEMA_Z];
 
 function programas({ mira }: Estado): readonly Solido[] {
@@ -322,7 +350,7 @@ function programas({ mira }: Estado): readonly Solido[] {
         ejemplar: String(i + 1),
       }),
     ),
-    bloque('enlazador', 'enlazador', LD, [8.6, 2, 3.2], 'ld'),
+    bloque('enlazador', 'enlazador', LD, [8.6, ALTO_DE_LD, 2.8], 'ld'),
     // Cinco objetos que ya venían hechos.
     ...[0, 1, 2, 3, 4].map((i) =>
       bloque(
@@ -386,27 +414,27 @@ function flechas({ caminos = [] }: Estado): readonly Solido[] {
       'entra-principal',
       'enlazador',
       [derecha(OBJETO_PRINCIPAL) - 0.2, SUELO, frenteDe(OBJETO_PRINCIPAL) - 0.6],
-      [derecha(OBJETO_FISICA) + 0.3, 2, LD[2] - 1.3],
+      [derecha(OBJETO_FISICA) + 0.3, ALTO_DE_LD, LD[2] - 1.1],
       0.3,
     ),
     ...siempre(
       'entra-fisica',
       'objeto-fisica',
       [LD[0] - 1, SUELO, frenteDe(OBJETO_FISICA) - 0.1],
-      [LD[0] - 1, 2, LD[2] - 1.3],
+      [LD[0] - 1, ALTO_DE_LD, LD[2] - 1.1],
       0.5,
     ),
     ...siempre(
       'entra-arranque',
       'arranque',
       [LD[0] - 3.6, 1.4, ARRANQUE[2] - 1.1],
-      [LD[0] - 3.6, 2, LD[2] + 1.2],
+      [LD[0] - 3.6, ALTO_DE_LD, LD[2] + 1.1],
       0.4,
     ),
     ...siempre(
       'sale-de-ld',
       'enlazador',
-      [LD[0] - 4.2, 1.2, LD[2]],
+      [LD[0] - 4.2, 0.9, LD[2]],
       [derecha(EJECUTABLE) - 0.2, SUELO, LD[2]],
       0.5,
     ),
@@ -441,7 +469,8 @@ function flechas({ caminos = [] }: Estado): readonly Solido[] {
     ...entonces(
       'trescientos-bytes',
       'ejecutable/llamada',
-      borde('llamada', 1),
+      // Desde el último de los cuatro bytes, por fuera de sus números.
+      [bytesX('llamada', 3)[0] + BYTE / 2, SUELO + 0.5, sitio('llamada').en[2]],
       borde('copia-avanza', 1),
       0.8,
     ),

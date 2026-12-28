@@ -53,7 +53,7 @@
   }
 
   /* Tres renglones, que es lo que ocupa una cuenta larga en media página. */
-  .pereza__cuenta {
+  .pereza .pereza__cuenta {
     box-sizing: border-box;
     block-size: calc(3 * 1.125rem + 0.5rem + 2 * var(--trazo-firme));
     padding: 0.25rem 0.375rem;

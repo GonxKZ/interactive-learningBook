@@ -94,7 +94,7 @@ Al abrir un Pull Request empiezan todas a la vez, en máquinas distintas. Un bor
 | Mil casos al azar | Las propiedades que cambian, con mil casos nuevos | 1 min |
 | Construcción | El contenido entero y el libro construido | de 14 a 18 min |
 | Páginas en Chrome (8) | El libro, abierto y usado, con sus comprobaciones de accesibilidad | de 10 a 20 min |
-| Dibujos en Chrome (6) | Cada simulador que tenga que ver con el cambio, medido en todos sus pasos | de 7 a 33 min |
+| Dibujos en Chrome (8) | Cada simulador que tenga que ver con el cambio, medido en todos sus pasos | de 7 a 33 min |
 | Láminas en 3D (2) | Levantar una lámina, moverla y devolverla al papel | de 3 a 10 min |
 | Lista para fusionar | Reúne lo anterior y dice qué falta | unos segundos |
 

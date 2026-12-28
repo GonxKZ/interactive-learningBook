@@ -105,7 +105,7 @@
     clip-path: inset(-3px calc(100% * (1 - var(--va)) - 1px) -3px 0);
   }
 
-  .coste-raya svg {
+  .coste-raya > div > svg {
     display: block;
     block-size: 100%;
     inline-size: 100%;
@@ -124,14 +124,12 @@
     stroke: none;
   }
 
-  .coste-raya > div > svg > .coste-gana-la-excepcion {
+  .coste-raya path.coste-gana-la-excepcion {
     fill: var(--acento-suave);
-    clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
   }
 
-  .coste-raya > div > svg > .coste-ganan-los-codigos {
+  .coste-raya path.coste-ganan-los-codigos {
     fill: var(--papel-hundido);
-    clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
   }
 
   .coste-cuenta > .coste-dicho {

@@ -37,7 +37,7 @@ function Precios({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'sucesos' | 
     ultima !== undefined && (como === 'bien' ? ultima.mal === 0 : ultima.mal > 0) ? '' : undefined;
   return (
     <div className="coste-precios">
-      <span className="coste-niveles">{niveles === 1 ? 'A un nivel' : `A ${niveles} niveles`}</span>
+      <span className="coste-niveles">{niveles === 1 ? 'Un nivel' : `${niveles} niveles`}</span>
       <span>si va bien</span>
       <span>si falla</span>
       {MANERAS.map((manera) => {
@@ -82,9 +82,13 @@ function LaCuenta({ estado, paso, pasos, pieza }: Pick<Props, 'estado' | 'paso' 
       <div className="coste-raya">
         <div aria-hidden>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            {/* Lo de encima del cero lleva el color de la excepción, y lo de debajo, el de los códigos. */}
-            <path className="coste-gana-la-excepcion" d={`${raya}V50Z`} />
-            <path className="coste-ganan-los-codigos" d={`${raya}V50Z`} />
+            {/* Cada mitad recorta lo suyo: encima del cero, el color de la excepción, y debajo, el de los códigos. */}
+            <svg y="0" width="100" height="50" viewBox="0 0 100 50" preserveAspectRatio="none">
+              <path className="coste-gana-la-excepcion" d={`${raya}V50Z`} />
+            </svg>
+            <svg y="50" width="100" height="50" viewBox="0 50 100 50" preserveAspectRatio="none">
+              <path className="coste-ganan-los-codigos" d={`${raya}V50Z`} />
+            </svg>
             <path d={raya} />
           </svg>
         </div>

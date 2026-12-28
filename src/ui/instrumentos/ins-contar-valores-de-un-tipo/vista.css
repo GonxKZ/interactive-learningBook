@@ -1,0 +1,176 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .formas .contar__tipo {
+    padding: 0.125rem 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.875rem;
+    line-height: 1.625rem;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .contar__tipo > [data-contado] {
+    border-block-end: 2px solid var(--acento);
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+    box-decoration-break: clone;
+  }
+
+  /* — Los valores ———————————————————————————————————————————————————————————— */
+
+  .contar__figura {
+    display: grid;
+    font-size: var(--letra-chica);
+    line-height: 1rem;
+  }
+
+  .contar__figura > div {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+
+  .contar__figura > [data-callado] {
+    visibility: hidden;
+  }
+
+  .contar__rejilla {
+    display: grid;
+    grid-template-columns: minmax(3.5rem, max-content) repeat(var(--columnas), minmax(var(--dedo), 2.25rem));
+    gap: 3px;
+    align-items: center;
+    max-inline-size: 100%;
+  }
+
+  /* Los rótulos largos parten renglón antes que quitarle sitio a las casillas. */
+  .contar__rejilla[data-suma] {
+    grid-template-columns: minmax(3.5rem, 1fr) repeat(var(--columnas), minmax(var(--dedo), 2.25rem));
+  }
+
+  .contar__fila {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .contar__rejilla small {
+    overflow-wrap: anywhere;
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+    text-align: end;
+  }
+
+  .contar__rejilla .contar__columna {
+    align-self: end;
+    text-align: center;
+  }
+
+  .contar__valor {
+    min-block-size: var(--dedo);
+    border: var(--trazo) solid var(--acento);
+    border-radius: 3px;
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  .contar__valor:is([data-elegida], [data-senalada]) {
+    background: var(--acento);
+  }
+
+  /* En una suma, cada alternativa va separada de la anterior. */
+  .contar__rejilla[data-suma] > .contar__fila + .contar__fila {
+    padding-block-start: 3px;
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .contar__puntos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.375rem;
+  }
+
+  .contar__puntos > span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .contar__puntos i {
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: 50%;
+    background: var(--acento);
+    print-color-adjust: exact;
+  }
+
+  .formas .contar__muchos {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-de-dato);
+    line-height: 1.5rem;
+  }
+
+  /* — Las cuentas ———————————————————————————————————————————————————————————— */
+
+  .contar__cuentas {
+    display: grid;
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .contar__cuenta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--dedo);
+    padding-inline: 0.25rem;
+    border-inline-start: 3px solid transparent;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-de-dato);
+    line-height: 1.25rem;
+  }
+
+  .contar__cuenta > code {
+    min-inline-size: 0;
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .contar__cuenta > b {
+    margin-inline-start: auto;
+    font-weight: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .contar__cuenta[data-hecha] {
+    color: var(--tinta);
+  }
+
+  .contar__cuenta[data-ahora] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* Con la letra al doble en un teléfono, el rótulo va encima de sus casillas. */
+  @container vista (max-width: 12rem) {
+    .formas .contar__tipo,
+    .contar__cuenta,
+    .contar__cuenta > code {
+      font-size: 0.5rem;
+    }
+
+    .contar__figura {
+      font-size: 0.4375rem;
+    }
+
+    .contar__rejilla,
+    .contar__rejilla[data-suma] {
+      grid-template-columns: minmax(1.5rem, 1fr) repeat(var(--columnas), minmax(var(--dedo), 1fr));
+    }
+  }
+}

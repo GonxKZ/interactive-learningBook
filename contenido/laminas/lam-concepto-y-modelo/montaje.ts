@@ -68,7 +68,16 @@ const TIPOS: readonly Tipo[] = [
     ancho: 22.6,
     material: 'ceramica',
   },
-  { id: 'circulo', tipo: 'Circulo', dato: '3', bytes: 4, relleno: 4, x: 18.6, ancho: 12.6, material: 'oro' },
+  {
+    id: 'circulo',
+    tipo: 'Circulo',
+    dato: '3',
+    bytes: 4,
+    relleno: 4,
+    x: 18.6,
+    ancho: 12.6,
+    material: 'oxido',
+  },
 ];
 
 /** De delante atrás: la lista, lo que lleva, las tablas, y otra vez lo mismo para la copia. */
@@ -102,7 +111,7 @@ function lista(estado: Estado, cual: Lista): readonly Solido[] {
       'documento',
       [-11, SUELO, z],
       { renglones: [cual === 'original' ? 'doc' : 'copia'], cuerpo: cuerpoEn(z), ancho: 6, grosor: 0.2 },
-      { luz: enLista ? 0.5 : 0 },
+      { luz: enLista ? 0.5 : 0, ...SUBE },
     ),
     ...TIPOS.map(({ id }, i) =>
       caja(

@@ -1,0 +1,46 @@
+{
+  "id": "patrones-de-juegos/pool",
+  "huella": "0cdd09e40534a1a63854aab1be93f1eb7c5fde3f36ee227d1c880c5542d5e8e7",
+  "huellas": {
+    "manifiesto": "633d2a06bf46f3da361634a6bf4828136c13412be95262cd3aff45b0e2487549",
+    "archivos": [
+      {
+        "nombre": "monton.cpp",
+        "huella": "b6cda2c5f13bb063e51705db361cb8beb2c7933b397ad5257d5ae6c89ad78613"
+      },
+      {
+        "nombre": "monton.sh",
+        "huella": "5321074d0221d357647bd6396f248194cfc4ecd6e01971b47061d6d8b6d2fe4e"
+      },
+      {
+        "nombre": "llena.cpp",
+        "huella": "4e2914aa5477d87b155e24454a81f312369576098992652faf8180b1b320e36c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:11:15.450Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "monton",
+      "orden": "bash monton.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " cada  chispas    montón    pool    libre   trozos  el mayor\n    1      new      1128       0      868      255        14\n    1     pool       256     649      222        1       222\n    4      new       988       0      866      102        48\n    4     pool       120     649      218        1       218\n   20      new       952       0      867       50        70\n   20     pool        84     649      218        1       218\n",
+      "errores": ""
+    },
+    {
+      "id": "llena",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror llena.cpp -o llena && ./llena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la del soplete echa humo: true\n\npiden 300, caben 100     nacen  cortadas   les quedaba\nno se crea                 100         0             0\nse quitan las viejas       300       200             6\n",
+      "errores": ""
+    }
+  ]
+}

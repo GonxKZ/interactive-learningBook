@@ -1,0 +1,37 @@
+{
+  "id": "luz-y-materiales/sombras",
+  "huella": "4ed6fdf17c07dfe0a992966baf91b343f7376888f2158c2ef0fd0b2d1503c68c",
+  "huellas": {
+    "manifiesto": "622c0f5f0288c3f65c5679197a91b7ae5c96ff3a014fe080ca5af34f1c7321b2",
+    "archivos": [
+      {
+        "nombre": "sombra.cpp",
+        "huella": "8fec08ffee0e419171c75565dd059ebcc835d3aaf574be2027c598609e1ded4f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:35:48.327Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sesgo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror sombra.cpp -o sombra && ./sombra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin ajustar              restando 25 cm           restando 2,5 m\n..#..##.##..#..##.##..   ......................   ......................\n..#..##.##..#..##.##..   ......................   ......................\n..#..##.##..#..##.##..   ......................   ......................\n..#..##T######.##.##..   .......T######........   .......T...###........\n..#..##T######.##.##..   .......T######........   .......T...###........\n..#..##T######.##.##..   .......T######........   .......T...###........\n..#..##T######.##.##..   .......T######........   .......T...###........\n..#..##.##..#..##.##..   ......................   ......................\n..#..##.##..#..##.##..   ......................   ......................\n..#..##.##..#..##.##..   ......................   ......................\n",
+      "errores": ""
+    },
+    {
+      "id": "casillas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror sombra.cpp -o sombra && ./sombra casillas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casillas del mapa   ancho de una   suelo mal, de cada mil\n     16 × 16             62.5 cm                  20.0\n     64 × 64             15.6 cm                   6.0\n    256 × 256             3.9 cm                   0.8\n",
+      "errores": ""
+    }
+  ]
+}

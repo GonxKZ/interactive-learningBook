@@ -1,0 +1,72 @@
+{
+  "id": "de-cuda-a-sass/en-linea",
+  "titulo": "PTX escrito dentro de C++",
+  "archivos": ["carril.cu", "reloj.cu", "mal.cu"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "ptx",
+      "titulo": "marca, en PTX",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx carril.cu -o - | sed -n '/entry/,/^}/p' | grep -v '^$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mov.u32 %r1, %laneid;"
+        }
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "marca, en SASS",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -cubin carril.cu -o carril.cubin\ncuobjdump -sass carril.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SR_LANEID"
+        }
+      }
+    },
+    {
+      "id": "sin-volatile",
+      "titulo": "La espera, sin volatile",
+      "orden": "nvcc -std=c++20 -arch=sm_89 reloj.cu -o reloj && ./reloj",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tope"
+        }
+      }
+    },
+    {
+      "id": "ptx-sin-volatile",
+      "titulo": "El bucle, sin volatile",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx reloj.cu -o - | sed -n '/entry/,/^}/p' | sed -n '/begin inline/,/bra/p' | grep -v '^$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "%clock"
+        }
+      }
+    },
+    {
+      "id": "con-volatile",
+      "titulo": "La espera, con volatile",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DVOLATILE=volatile reloj.cu -o reloj && ./reloj",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sola"
+        }
+      }
+    },
+    {
+      "id": "mal",
+      "titulo": "Una instrucción que no existe",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx mal.cu -o mal.ptx && echo 'nvcc ha dejado el PTX sin quejarse'\nptxas -arch=sm_89 mal.ptx -o mal.cubin",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Not a name of any known instruction"
+      }
+    }
+  ]
+}

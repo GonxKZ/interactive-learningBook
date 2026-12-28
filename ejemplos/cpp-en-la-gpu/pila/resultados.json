@@ -1,0 +1,65 @@
+{
+  "id": "cpp-en-la-gpu/pila",
+  "huella": "80d2e5e953145c9e8223bc9c75b70977285818a8d9bee92b26c9cdbd6a307ce0",
+  "huellas": {
+    "manifiesto": "7915654433d3d23b67ad72a1477556ae67d0ab74cc020daa583bce019596d2fa",
+    "archivos": [
+      {
+        "nombre": "arbol.cu",
+        "huella": "864eead7f86bbca18ea3c71af30c969826259fc81e9c9446435d5ece8c2c40b3"
+      },
+      {
+        "nombre": "coste.cu",
+        "huella": "4f8962962ff31432725740b5d0840f5945842652d16371df933ed54007f537ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:44:42.284Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.1
+  },
+  "pasos": [
+    {
+      "id": "marco",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -Xptxas -v -c arbol.cu 2>&1 | c++filt | grep -A1 'properties for suma'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ptxas info    : Function properties for suma(Nodo const*, int)\n    32 bytes stack frame, 32 bytes spill stores, 32 bytes spill loads\n",
+      "errores": ""
+    },
+    {
+      "id": "por-defecto",
+      "orden": "nvcc -std=c++20 -arch=sm_89 arbol.cu -o arbol\n./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pila de 1024 bytes por hilo\n    10 niveles: suma 10, no error\n    31 niveles: suma 31, no error\n    32 niveles: suma -1, an illegal memory access was encountered\n",
+      "errores": ""
+    },
+    {
+      "id": "mas",
+      "orden": "./arbol 65536",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pila de 65536 bytes por hilo\n    10 niveles: suma 10, no error\n    31 niveles: suma 31, no error\n    32 niveles: suma 32, no error\n  1000 niveles: suma 1000, no error\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "nvcc -std=c++20 -arch=sm_89 coste.cu -o coste\n./coste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "36 SM x 48 warps x 32 hilos = 55296 hilos\n  4096 bytes por hilo:  162 MiB menos libres\n 32768 bytes por hilo: 1674 MiB menos libres\n 65536 bytes por hilo: 3402 MiB menos libres\n131072 bytes por hilo: 6858 MiB menos libres\n262144 bytes por hilo: out of memory\n",
+      "errores": ""
+    }
+  ]
+}

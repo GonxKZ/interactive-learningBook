@@ -1,0 +1,34 @@
+{
+  "id": "verificar-rust/maximo",
+  "titulo": "El mayor de tres, con una especificación que se queda corta",
+  "archivos": [
+    "maximo.rs",
+    "completa.rs"
+  ],
+  "pasos": [
+    {
+      "id": "corta",
+      "titulo": "Que ninguno lo pase",
+      "orden": "kani --output-format=terse maximo.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "VERIFICATION:- SUCCESSFUL"
+        }
+      }
+    },
+    {
+      "id": "completa",
+      "titulo": "Y que sea uno de los tres",
+      "orden": "kani -Z concrete-playback --concrete-playback=print --output-format=terse completa.rs",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "m == a || m == b || m == c"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,50 @@
+{
+  "id": "comportamiento-indefinido/desborda",
+  "huella": "708b8dc10a2c1c37f46908e5e66e3648e1442f0ae3f71158cf896667726b125b",
+  "huellas": {
+    "manifiesto": "aedac2a2b64fbe1b0afd9025235da85b36548e598f41f9a4c20d10a8cf514508",
+    "archivos": [
+      {
+        "nombre": "desborda.c",
+        "huella": "fa94c2ffc2580c14439c0af43962b40e52cb540e302c100330ba999dc5d66223"
+      },
+      {
+        "nombre": "prueba.c",
+        "huella": "86c90fd0cf6b4c3175c5042a880d4ea8c62f1c76f25d5949e7c3e8e6a8951076"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:31:33.261Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "niveles",
+      "orden": "for con in \"gcc -O0\" \"gcc -O2\" \"clang -O0\" \"clang -O2\" \"gcc -O2 -fwrapv\" \"clang -O2 -fwrapv\"; do\n  $con -std=c23 desborda.c prueba.c -o desborda\n  printf \"%-18s %s\\n\" \"$con\" \"$(./desborda)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O0            1  1500000000\ngcc -O2            1  1500000000\nclang -O0          0  -647483648\nclang -O2          1  1500000000\ngcc -O2 -fwrapv    0  -647483648\nclang -O2 -fwrapv  0  -647483648\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o0",
+      "orden": "gcc -O0 -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - desborda.c | sed -n '/^doble_y_mitad:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb' | sed 's/ *# .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doble_y_mitad:\n\tpush\trbp\n\tmov\trbp, rsp\n\tmov\tDWORD PTR -4[rbp], edi\n\tmov\teax, DWORD PTR -4[rbp]\n\tpop\trbp\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o0",
+      "orden": "clang -O0 -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - desborda.c | sed -n '/^doble_y_mitad:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb'| grep -v Lfunc | sed 's/ *# .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doble_y_mitad:\n\tpush\trbp\n\tmov\trbp, rsp\n\tmov\tdword ptr [rbp - 4], edi\n\tmov\teax, dword ptr [rbp - 4]\n\tshl\teax\n\tmov\tecx, 2\n\tcdq\n\tidiv\tecx\n\tpop\trbp\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

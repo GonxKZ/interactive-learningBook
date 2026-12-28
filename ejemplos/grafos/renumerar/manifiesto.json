@@ -1,0 +1,41 @@
+{
+  "id": "grafos/renumerar",
+  "titulo": "Las líneas que se traen",
+  "archivos": [
+    "grafo.hpp",
+    "ciudad.hpp",
+    "azar.hpp",
+    "lineas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciudad",
+      "titulo": "Una ciudad de 2048 por 2048 esquinas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lineas.cpp -o lineas && ./lineas ciudad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^por niveles +\\d+ +\\d+$"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "azar",
+      "titulo": "Dos millones de vértices y 16 millones de aristas al azar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lineas.cpp -o lineas && ./lineas azar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^por niveles +\\d+ +\\d+$"
+        }
+      },
+      "limites": {
+        "segundos": 400
+      }
+    }
+  ],
+  "determinista": false
+}

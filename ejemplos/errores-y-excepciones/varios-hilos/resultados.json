@@ -1,0 +1,29 @@
+{
+  "id": "errores-y-excepciones/varios-hilos",
+  "huella": "2e16308015e427c90706ee5fe99bb08f4f50104a751e7da79cad7c602654a94a",
+  "huellas": {
+    "manifiesto": "db8c1b966423e65bb293ee4474cd68345664bb19aa6a409dfd14d7c3c6fdf801",
+    "archivos": [
+      {
+        "nombre": "partes.cpp",
+        "huella": "62e535dc40baa1495b2748cc0fadf545a62ca486378b628fdf72ad5d4483a9b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:34:36.869Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra partes.cpp -o partes && ./partes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suman 27\nla nota 3 es negativa\nla nota 0 es negativa\n",
+      "errores": ""
+    }
+  ]
+}

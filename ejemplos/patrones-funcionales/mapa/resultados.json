@@ -1,0 +1,33 @@
+{
+  "id": "patrones-funcionales/mapa",
+  "huella": "751515821ae8b0c5425d7105c215b1e9b496cef76103a7445c6a889f1bed4eb2",
+  "huellas": {
+    "manifiesto": "1e1391132c063e2cd768cb2c5970a29b45ed5c3520e611aa73b8874835fbf215",
+    "archivos": [
+      {
+        "nombre": "contar.rs",
+        "huella": "77acef7b18f8bf1a8692741803a851b5a774a74e5e6f3364605ff0097c199465"
+      },
+      {
+        "nombre": "mapa.rs",
+        "huella": "00cd596b194294f50fc5f3a2931b95f632c797b44bd56a80053ff1a2ffbde869"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:02:48.331Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "mapa",
+      "orden": "rustc --edition 2024 -D warnings mapa.rs && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Some(330.1) y None\nde Vec<u32> a Vec<f32>: 0 peticiones\nen el mismo sitio: true\nde Vec<f32> a Vec<f64>: 1 peticiones\ndos map: 2 peticiones, uno: 1, iguales: true\n",
+      "errores": ""
+    }
+  ]
+}

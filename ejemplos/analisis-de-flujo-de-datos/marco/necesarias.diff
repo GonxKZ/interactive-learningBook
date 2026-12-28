@@ -1,0 +1,11 @@
+--- vivas.ts
++++ vivas.ts
+@@ -6,0 +7,3 @@
++// Lo que no puede fallar ni se nota si nadie usa su resultado.
++const SIN_MAS = ['copia', 'menor_e', 'mayor_e', 'igual_e'];
++
+@@ -13 +16,3 @@
+-  cruza({ destino, operandos }, despues) {
++  cruza({ destino, operacion, operandos }, despues) {
++    const sobra = destino !== null && !despues.has(destino);
++    if (sobra && SIN_MAS.includes(operacion)) return despues;

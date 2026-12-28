@@ -1,0 +1,21 @@
+{
+  "id": "luz-y-materiales/visibilidad",
+  "titulo": "Guardar solo qué triángulo se ve",
+  "archivos": [
+    "visible.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La normal, guardada y rehecha",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror visible.cpp -o visible && ./visible",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la mayor diferencia entre las dos      0.0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

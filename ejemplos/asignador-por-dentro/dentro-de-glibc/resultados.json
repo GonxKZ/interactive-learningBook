@@ -1,0 +1,70 @@
+{
+  "id": "asignador-por-dentro/dentro-de-glibc",
+  "huella": "d3d3107ae526834df18b73759ebc7a3012e21464f82f00d94f10cce619f85ebd",
+  "huellas": {
+    "manifiesto": "ef9b592b57fe33b615b348f1fd7f17d048dc63bfdafe639c1a3b00419bdbc568",
+    "archivos": [
+      {
+        "nombre": "cabecera.c",
+        "huella": "b0c8eba6ed33428e60902066962ff924e8059cd1ee8b87fe53c663e35469bb16"
+      },
+      {
+        "nombre": "tres.c",
+        "huella": "e8b0d481d3d0fd9fe27e41abd0446deb7be4b12bf265da2531dc0fba1307766b"
+      },
+      {
+        "nombre": "dos-veces.c",
+        "huella": "86d89522255dfe433c86e3d3867eaccfea13e1b125db566de99df71865682d1b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:14:16.578Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "etiqueta",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -g cabecera.c -o cabecera && gdb -q -batch -ex 'break free' -ex run -ex up -ex 'print ((size_t *)a)[-1]' -ex 'print ((size_t *)b)[-1]' ./cabecera 2>/dev/null | grep '^\\$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "$1 = 33\n$2 = 113\n",
+      "errores": ""
+    },
+    {
+      "id": "arena",
+      "orden": "gcc -std=gnu23 -g cabecera.c -o cabecera && gdb -q -batch -ex 'break main' -ex run -ex 'ptype struct malloc_state' ./cabecera 2>/dev/null | sed -n '/^type/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "type = struct malloc_state {\n    __libc_lock_t mutex;\n    int flags;\n    mchunkptr top;\n    mchunkptr last_remainder;\n    mchunkptr bins[254];\n    unsigned int binmap[4];\n    struct malloc_state *next;\n    struct malloc_state *next_free;\n    size_t attached_threads;\n    size_t system_mem;\n    size_t max_system_mem;\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "ajustes",
+      "orden": "gcc -std=gnu23 -g cabecera.c -o cabecera && gdb -q -batch -ex 'break free' -ex run -ex 'print mp_.mmap_threshold' -ex 'print mp_.trim_threshold' -ex 'print mp_.tcache_count' -ex 'print mp_.tcache_max_bytes' ./cabecera 2>/dev/null | grep '^\\$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "$1 = 131072\n$2 = 131072\n$3 = 16\n$4 = 1041\n",
+      "errores": ""
+    },
+    {
+      "id": "cuarenta",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -g tres.c -o tres && gdb -q -batch -ex run -ex 'frame function main' -ex 'print tcache->num_slots[1]' -ex 'print ((size_t *)p[0])[-1]' -ex 'print ((size_t *)p[15])[-1]' -ex 'print ((size_t *)p[16])[-1]' ./tres 2>/dev/null | grep '^\\$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "$1 = 16\n$2 = 33\n$3 = 33\n$4 = 737\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-veces",
+      "orden": "gcc -std=gnu23 -Wno-use-after-free dos-veces.c -o dos-veces && ./dos-veces",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "free(): double free detected in tcache 2\n"
+    }
+  ]
+}

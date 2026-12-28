@@ -1,0 +1,24 @@
+GPU0:
+	deviceType        = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+	deviceName        = NVIDIA GeForce RTX 4070 Laptop GPU
+	maxComputeSharedMemorySize                      = 49152
+	maxComputeWorkGroupInvocations                  = 1024
+	subgroupSize                      = 32
+	minSubgroupSize                                                               = 32
+	maxSubgroupSize                                                               = 32
+GPU1:
+	deviceType        = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU
+	deviceName        = AMD Radeon 780M Graphics (RADV PHOENIX)
+	maxComputeSharedMemorySize                      = 65536
+	maxComputeWorkGroupInvocations                  = 1024
+	subgroupSize                      = 64
+	minSubgroupSize                                                               = 32
+	maxSubgroupSize                                                               = 64
+GPU2:
+	deviceType        = PHYSICAL_DEVICE_TYPE_CPU
+	deviceName        = llvmpipe (LLVM 22.1.2, 256 bits)
+	maxComputeSharedMemorySize                      = 32768
+	maxComputeWorkGroupInvocations                  = 1024
+	subgroupSize                      = 8
+	minSubgroupSize                                                               = 8
+	maxSubgroupSize                                                               = 8

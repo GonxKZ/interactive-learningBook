@@ -1,0 +1,38 @@
+{
+  "id": "unsafe-rust/liberado",
+  "titulo": "Leer una caja que ya se ha liberado",
+  "archivos": [
+    "liberado.rs"
+  ],
+  "pasos": [
+    {
+      "id": "tres-veces",
+      "titulo": "Tres ejecuciones seguidas",
+      "orden": "rustc --edition 2024 -O liberado.rs -o l && ./l && ./l && ./l",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "asan",
+      "titulo": "Con AddressSanitizer",
+      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zsanitizer=address liberado.rs -o l && ./l",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "miri",
+      "titulo": "Con Miri",
+      "orden": "miri liberado.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "has been freed"
+      }
+    }
+  ],
+  "determinista": false
+}

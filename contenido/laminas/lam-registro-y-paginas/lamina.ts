@@ -22,6 +22,9 @@ const piezas: readonly Pieza[] = [
     porQue:
       'Cuenta todo lo que ha pasado en el orden en que ha pasado. Con él se puede arreglar cualquier página.',
     sinElla: 'Después de un corte habría que creerse lo que hubiera en las páginas.',
+    detalle: [
+      'Los apuntes que cambian una página son de su color. En amarillo van las confirmaciones, y en blanco, el punto de control.',
+    ],
     termino: 'registro-de-escritura-anticipada',
     cita: REGLAS,
   },

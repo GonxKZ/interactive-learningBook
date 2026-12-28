@@ -1,0 +1,32 @@
+{
+  "id": "luz-y-materiales/sombras",
+  "titulo": "La sombra de una tapia",
+  "archivos": [
+    "sombra.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sesgo",
+      "titulo": "El mismo mapa con tres ajustes",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror sombra.cpp -o sombra && ./sombra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin ajustar"
+        }
+      }
+    },
+    {
+      "id": "casillas",
+      "titulo": "Con más y con menos casillas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror sombra.cpp -o sombra && ./sombra casillas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "256 × 256"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,56 @@
+{
+  "id": "repartir-carga-y-maquinas/maglev",
+  "titulo": "La tabla de Maglev y las conexiones que se cortan",
+  "archivos": [
+    "tabla.py",
+    "conexiones.py",
+    "pesos.py"
+  ],
+  "pasos": [
+    {
+      "id": "siete",
+      "titulo": "Siete casillas y tres servidores",
+      "orden": "python3 tabla.py siete",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin B1       B0 B0 B0 B0 B2 B2 B2"
+        }
+      }
+    },
+    {
+      "id": "compara",
+      "titulo": "Tres maneras de repartir 65 537 casillas",
+      "orden": "python3 tabla.py compara",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 Maglev                       99.2 %     100.7 %    0.6 %"
+        }
+      }
+    },
+    {
+      "id": "conexiones",
+      "titulo": "Diez mil conexiones cuando algo cambia",
+      "orden": "python3 -B conexiones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el resto, y apuntando                 0.0 %     0.0 %   85.8 %"
+        }
+      }
+    },
+    {
+      "id": "pesos",
+      "titulo": "Un servidor que vale por dos",
+      "orden": "python3 -B pesos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "si s3 vale por dos: 11916 casillas, y s4, 5958"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

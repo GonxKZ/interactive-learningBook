@@ -1,0 +1,61 @@
+{
+  "id": "estructuras-aproximadas/cuco",
+  "huella": "76174a0670870c4c338a5476584ea65de62618658ac9533475756b07a38acfee",
+  "huellas": {
+    "manifiesto": "e4c09fbd7e410d4f352934044e62b9e18827ee6dad3e6e72d6db12779b08b28c",
+    "archivos": [
+      {
+        "nombre": "cuco.py",
+        "huella": "0b35d87037e4ade5202266ee1a4b18b71a84deb1502e41ca5f8c89489484e1d8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:37:12.181Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "llenar",
+      "orden": "python3 cuco.py llenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "huellas por cubo   ocupado al primer fallo\n               1                      51 %\n               2                      88 %\n               4                      96 %\n               8                      99 %\n",
+      "errores": ""
+    },
+    {
+      "id": "lleno",
+      "orden": "python3 cuco.py lleno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15857 claves dentro, y con la siguiente mete da False\nsi se pregunta por ella, quizá\nde las 15857 de antes, contesta que no a 1\n",
+      "errores": ""
+    },
+    {
+      "id": "tasa",
+      "orden": "python3 cuco.py tasa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bits de huella    medida    2b/2^f   bits/clave   Bloom con esa tasa\n             6  11,136 %  12,500 %          6,3                  4,6\n             8   2,893 %   3,125 %          8,4                  7,4\n            10   0,732 %   0,781 %         10,5                 10,2\n            12   0,192 %   0,195 %         12,6                 13,0\n            14   0,048 %   0,049 %         14,7                 15,9\n",
+      "errores": ""
+    },
+    {
+      "id": "quitar",
+      "orden": "python3 cuco.py quitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "borradas 30000 que estaban: se pierden 0\nde las borradas, 24 siguen saliendo como quizá\nborradas 60000 que no estaban: quita 48 huellas y se pierden 48\n",
+      "errores": ""
+    },
+    {
+      "id": "repetida",
+      "orden": "python3 cuco.py repetida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 cabe\n 2 cabe\n 3 cabe\n 4 cabe\n 5 cabe\n 6 cabe\n 7 cabe\n 8 cabe\n 9 no cabe\n10 no cabe\n",
+      "errores": ""
+    }
+  ]
+}

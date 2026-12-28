@@ -1,0 +1,47 @@
+{
+  "id": "rx-fma-partida",
+  "titulo": "Dieciséis números en una instrucción, en dos y en cuatro",
+  "archivo": "mezclar.c",
+  "capas": [
+    {
+      "id": "de-16-en-16",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=gnu23 -O3 -march=znver4 -mprefer-vector-width=512 -fno-pic -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "de-8-en-8",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=gnu23 -O3 -march=znver4 -mprefer-vector-width=256 -fno-pic -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "sin-juntar",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=gnu23 -O3 -march=znver4 -mprefer-vector-width=256 -ffp-contract=off -fno-pic -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "y[i] * por + x[i]",
+      "texto": "Una multiplicación y una suma por cada número. Son 32 cuentas en total."
+    },
+    {
+      "capa": "de-16-en-16",
+      "contiene": "vfmadd132ps",
+      "texto": "Una sola instrucción hace las 32 cuentas, en un registro `zmm` de 512 bits. Las unidades de este núcleo tienen 256, y la hacen en dos ciclos seguidos."
+    },
+    {
+      "capa": "de-8-en-8",
+      "contiene": "vfmadd213ps",
+      "texto": "Aquí van en dos instrucciones, con registros `ymm`. Como hay dos unidades, pueden salir las dos en el mismo ciclo."
+    },
+    {
+      "capa": "sin-juntar",
+      "contiene": "vmulps\tymm1",
+      "texto": "Con `-ffp-contract=off`, GCC no puede juntar la multiplicación y la suma, porque se redondearía una vez menos. Las multiplicaciones van por un lado y las sumas por otro."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "traits-y-sfinae/deteccion",
+  "titulo": "¿Se puede escribir esto?",
+  "determinista": true,
+  "archivos": [
+    "vaciar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "vaciar",
+      "titulo": "Un vector, un número y un texto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra vaciar.cpp -o vaciar && ./vaciar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[] 0\ntrue false\n[]"
+        }
+      }
+    },
+    {
+      "id": "vaciar-clang",
+      "titulo": "Un vector, un número y un texto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vaciar.cpp -o vaciar && ./vaciar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[] 0\ntrue false\n[]"
+        }
+      }
+    }
+  ]
+}

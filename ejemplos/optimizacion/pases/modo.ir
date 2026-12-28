@@ -1,0 +1,28 @@
+modo(n.1)
+entrada:
+  paso.1 = copia 1
+  suma.1 = copia 0
+  i.cuenta.1 = copia 0
+  i.limite.1 = copia n.1
+  salta para.1.mira
+para.1.mira:
+  paso.2 = phi entrada: paso.1, si.1.fin: paso.4
+  suma.2 = phi entrada: suma.1, si.1.fin: suma.3
+  i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3
+  %5 = menor_e i.cuenta.2, i.limite.1
+  si %5, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta @4
+  i.1 = copia i.cuenta.2
+  %7 = mayor_e paso.2, 1
+  si %7, si.1.cierto, si.1.fin
+si.1.cierto:
+  paso.3 = copia 3
+  salta si.1.fin
+si.1.fin:
+  paso.4 = phi para.1.vuelta: paso.2, si.1.cierto: paso.3
+  suma.3 = suma_e suma.2, paso.4 @8
+  i.cuenta.3 = suma_e i.cuenta.2, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve suma.2

@@ -1,0 +1,63 @@
+{
+  "id": "latencia-o-caudal/seno",
+  "huella": "af9acdd951df5bf8646477c51879ca6342c8cf2f64101aa643683f87cd72f800",
+  "huellas": {
+    "manifiesto": "b06d732e9605c6ac0ac344a720d1439fb93dafff9ee0ad6ec84387432c22a370",
+    "archivos": [
+      {
+        "nombre": "seno.h",
+        "huella": "6944eb438750f03ba150b671f70bc0c83cd06ecb1508c2abafdb3fb3ec07107d"
+      },
+      {
+        "nombre": "bucles.h",
+        "huella": "eb8a3399d30dffb552b601efe03ea3b34c9bfe568d8f84c3b1a98f5ff9e61217"
+      },
+      {
+        "nombre": "bucles.cpp",
+        "huella": "2b5719cabceac182a6cd0ac8a5ed11d820c66a25688dfefb7a276f86e953982d"
+      },
+      {
+        "nombre": "gpu.cu",
+        "huella": "10d54548bd22b9331c4c3992f3b154a5751fa99cce0bf92908187de2f650ea87"
+      },
+      {
+        "nombre": "cpu.cpp",
+        "huella": "b8d60c26dea89eb5b0c34131d121bcde5ffb85920d77af36f1072574146a8cb0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:04:37.985Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.24
+  },
+  "pasos": [
+    {
+      "id": "gpu",
+      "orden": "g++ -std=c++20 -O3 -march=znver4 -Wall -Wextra -c bucles.cpp\nnvcc -std=c++20 -O3 -arch=sm_89 gpu.cu bucles.o -o seno && ./seno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " senos  el kernel, ms     con las copias, ms\n     1            2.3                   47.5\n    10           11.7                   56.8\n   100          119.3                  164.3\n",
+      "errores": ""
+    },
+    {
+      "id": "divisiones",
+      "orden": "g++ -std=c++20 -O3 -march=znver4 -c bucles.cpp\nfor f in recibido fijo; do\n  objdump -d --no-show-raw-insn -C bucles.o | sed -n \"/<$f(/,/^$/p\" > $f.asm\n  echo \"$f: $(grep -c 'vdivps.*zmm' $f.asm) de dieciséis números, $(grep -c vdivss $f.asm) de uno\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recibido: 0 de dieciséis números, 1 de uno\nfijo: 10 de dieciséis números, 40 de uno\n",
+      "errores": ""
+    }
+  ]
+}

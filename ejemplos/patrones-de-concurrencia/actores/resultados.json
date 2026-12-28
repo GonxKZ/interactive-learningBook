@@ -1,0 +1,41 @@
+{
+  "id": "patrones-de-concurrencia/actores",
+  "huella": "647bfb93687e4945a38eeaecda8ce135bfc43a5e42338c584b65e84fc05e37b2",
+  "huellas": {
+    "manifiesto": "004e4e8399a05ade5b7e729135216637b3bd72b845bbdccc4c07028dc6036c1b",
+    "archivos": [
+      {
+        "nombre": "actores.hpp",
+        "huella": "9eb26937d6acca957f1e18e7e552d9f31c70906f0e18b8919dbb8d314441ffa0"
+      },
+      {
+        "nombre": "usa.cpp",
+        "huella": "b4649d780a0d90b2a3ec8cba9ca5db3ddb13c81216ff8d58eb35ebe4fb81eebc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:41:35.116Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "usa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 usa.cpp -o usa && ./usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100000 partidas, 32 bytes cada una\nun mensaje, 32 bytes\n1000000 jugadas y 200000 que llegaron después del mate\n",
+      "errores": ""
+    },
+    {
+      "id": "carreras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 -g -fsanitize=thread usa.cpp -o carreras && ./carreras > /dev/null && echo sin carreras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin carreras\n",
+      "errores": ""
+    }
+  ]
+}

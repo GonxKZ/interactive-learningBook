@@ -1,0 +1,99 @@
+{
+  "id": "recoleccion-generacional/barreras",
+  "huella": "466bd142b6e5aee66ac7c98f5cce8ea0f20fba509b4b5210efb7dd48ea3e43f9",
+  "huellas": {
+    "manifiesto": "4ad5f2a07d8741f52633f2ee46e943b1863898ea54baef259530cb9c23727cb7",
+    "archivos": [
+      {
+        "nombre": "Pon.java",
+        "huella": "fa1992cac57738bc7dbfa2cb45238532f74393429d2c55761cd9daeb88bd82c1"
+      },
+      {
+        "nombre": "desarma.py",
+        "huella": "4ae4b39c1354ddede476a97ae7781a7999bd85726294660ddd123a7a8893c101"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:23:50.992Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "epsilon",
+      "orden": "javac Pon.java && java -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "test   rsi,rsi\nje     0x39\nmov    r10,rdx\nmov    DWORD PTR [rsi+0x10],r10d\n",
+      "errores": ""
+    },
+    {
+      "id": "serial",
+      "orden": "java -XX:+UseSerialGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "test   rsi,rsi\nje     0x4e\nmov    r10,rdx\nmov    DWORD PTR [rsi+0x10],r10d\nmov    r10,rsi\nshr    r10,0x9\nmovabs r11,‹A›\nmov    BYTE PTR [r11+r10*1],r12b\n",
+      "errores": ""
+    },
+    {
+      "id": "entero",
+      "orden": "java -XX:+UseSerialGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::cuenta Pon 2>/dev/null | python3 desarma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mov    DWORD PTR [rsi+0xc],edx\n",
+      "errores": ""
+    },
+    {
+      "id": "en-array",
+      "orden": "java -XX:+UseSerialGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::ponEn Pon 2>/dev/null | python3 desarma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mov    r11d,DWORD PTR [rsi+0xc]\ncmp    edx,r11d\njae    0x60\nmov    r11d,DWORD PTR [rsi+0x8]\ncmp    r11d,0x1270\njne    0x80\nlea    r10,[rsi+rdx*4+0x10]\nmov    r8,rcx\nmov    DWORD PTR [r10],r8d\nshr    r10,0x9\nmovabs r11,‹A›\nmov    BYTE PTR [r11+r10*1],r12b\n",
+      "errores": ""
+    },
+    {
+      "id": "parallel",
+      "orden": "java -XX:+UseParallelGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "test   rsi,rsi\nje     0x4e\nmov    r10,rdx\nmov    DWORD PTR [rsi+0x10],r10d\nmov    r10,rsi\nshr    r10,0x9\nmovabs r11,‹A›\nmov    BYTE PTR [r11+r10*1],r12b\n",
+      "errores": ""
+    },
+    {
+      "id": "g1",
+      "orden": "java -XX:+UseG1GC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mov    rbx,rdx\nmov    rbp,rsi\ntest   rsi,rsi\nje     0xe6\ncmp    BYTE PTR [r15+0x40],0x0\njne    0x77\nmov    r10,rbp\nmov    r11,rbx\nmov    DWORD PTR [rbp+0x10],r11d\nmov    r11,rbx\nxor    r11,r10\nshr    r11,0x14\ntest   r11,r11\nje     0x64\ntest   rbx,rbx\nje     0x64\nshr    r10,0x9\nmovabs rdi,‹A›\nadd    rdi,r10\ncmp    BYTE PTR [rdi],0x2\njne    0x9f\n",
+      "errores": ""
+    },
+    {
+      "id": "g1-largo",
+      "orden": "java -XX:+UseG1GC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py largo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lock add DWORD PTR [rsp-0x40],0x0\ncmp    BYTE PTR [rdi],0x0\nje     0x64\nmov    BYTE PTR [rdi],r12b\ntest   r10,r10\njne    0xd4\n",
+      "errores": ""
+    },
+    {
+      "id": "zgc",
+      "orden": "java -XX:+UseZGC -XX:+ZGenerational -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "test   rsi,rsi\nje     0x51\ntest   DWORD PTR [rsi+0x10],0xeae0\njne    0x68\nmov    r10,rdx\nshl    r10,0xd\nor     r10,0x1510\nmov    QWORD PTR [rsi+0x10],r10\n",
+      "errores": ""
+    },
+    {
+      "id": "shenandoah",
+      "orden": "java -XX:+UseShenandoahGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mov    rbx,rdx\nmov    rbp,rsi\ntest   rsi,rsi\nje     0x6e\ntest   BYTE PTR [r15+0x28],0x2\njne    0x46\nmov    r10,rbx\nmov    DWORD PTR [rbp+0x10],r10d\n",
+      "errores": ""
+    }
+  ]
+}

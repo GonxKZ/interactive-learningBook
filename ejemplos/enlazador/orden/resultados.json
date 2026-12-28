@@ -1,0 +1,111 @@
+{
+  "id": "enlazador/orden",
+  "huella": "5ac5e4283a54c9eb1d9dd73782c5aeaac625f90e862512f7b04a993042171c73",
+  "huellas": {
+    "manifiesto": "558a5bcea55805c4ebc306df1092b0bf4416d78251f7cb16ff2477d6f9496419",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      },
+      {
+        "nombre": "viento.c",
+        "huella": "60eb89a44649d5ce54b2d3bafa1a73ae0bc3be9979c22f27cb35ce2987200a81"
+      },
+      {
+        "nombre": "atajo.c",
+        "huella": "d0d23ba388d29279895c3369923d9019063d63f4f017e7938f6b5267f0edda6c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:18:37.771Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "delante",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c viento.c\nar rcs libfisica.a fisica.o viento.o\nclang libfisica.a principal.o -lm -o particulas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: principal.o: in function `main':\nprincipal.c:(.text+0x30): undefined reference to `avanza'\n/usr/bin/x86_64-linux-gnu-ld.bfd: principal.c:(.text+0x5a): undefined reference to `rapidez'\n/usr/bin/x86_64-linux-gnu-ld.bfd: principal.c:(.text+0x8f): undefined reference to `avanza'\n/usr/bin/x86_64-linux-gnu-ld.bfd: principal.c:(.text+0xb9): undefined reference to `rapidez'\n/usr/bin/x86_64-linux-gnu-ld.bfd: principal.c:(.text+0xea): undefined reference to `avanza'\n/usr/bin/x86_64-linux-gnu-ld.bfd: principal.c:(.text+0x114): undefined reference to `rapidez'\n/usr/bin/x86_64-linux-gnu-ld.bfd: principal.c:(.text+0x13c): undefined reference to `pasos_dados'\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    },
+    {
+      "id": "detras",
+      "orden": "clang principal.o libfisica.a -lm -o particulas && ./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x=0.2500 y=0.3875 rapidez=2.6462\npaso 2: x=0.5000 y=0.0000 rapidez=4.5220\npaso 3: x=0.7500 y=0.4900 rapidez=2.2004\npasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "otros",
+      "orden": "for e in lld mold; do\n  clang -fuse-ld=$e libfisica.a principal.o -lm -o particulas\n  echo \"$e:\"; ./particulas | tail -1\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lld:\npasos dados: 3; una partícula ocupa 28 bytes\nmold:\npasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "indice",
+      "orden": "nm -s libfisica.a | sed -n '/index/,/^$/p' | grep .",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Archive index:\navanza in fisica.o\npasos_dados in fisica.o\nrapidez in fisica.o\nsopla in viento.o\n",
+      "errores": ""
+    },
+    {
+      "id": "glibc",
+      "orden": "cd /usr/lib/x86_64-linux-gnu; ar t libc.a | wc -l\nnm -s libc.a 2> /dev/null | grep -E '^(printf|malloc|strlen) in'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2233\nprintf in printf.o\nmalloc in malloc.o\nstrlen in strlen.o\n",
+      "errores": ""
+    },
+    {
+      "id": "entran",
+      "orden": "clang principal.o libfisica.a -lm -o particulas\nnm particulas | grep -E ' (avanza|rapidez|sopla)$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000000012b0 T avanza\n0000000000001320 T rapidez\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-veces",
+      "orden": "clang -std=c23 -O2 -c atajo.c\nclang principal.o fisica.o atajo.o -lm -o particulas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: atajo.o: in function `rapidez':\natajo.c:(.text+0x0): multiple definition of `rapidez'; fisica.o:fisica.c:(.text+0x70): first defined here\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    },
+    {
+      "id": "dos-en-biblioteca",
+      "orden": "clang principal.o atajo.o libfisica.a -lm -o particulas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: libfisica.a(fisica.o): in function `rapidez':\nfisica.c:(.text+0x70): multiple definition of `rapidez'; atajo.o:atajo.c:(.text+0x0): first defined here\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    },
+    {
+      "id": "matematicas",
+      "orden": "clang -lm principal.o fisica.o -o particulas && ./particulas | tail -1\ngcc -lm principal.o fisica.o -o particulas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "pasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: fisica.o: in function `rapidez':\nfisica.c:(.text+0x7b): undefined reference to `hypotf'\ncollect2: error: ld returned 1 exit status\n"
+    }
+  ]
+}

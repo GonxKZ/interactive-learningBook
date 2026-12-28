@@ -1,0 +1,70 @@
+{
+  "id": "nombres-dependientes/adl",
+  "huella": "bd6a5cada3af637c6dbe846d66414b0a8971d14d5453889d13690e5ab4fee97a",
+  "huellas": {
+    "manifiesto": "8fa67470d18290aabc8ffcfbda442d3eb6a09cf3196d49c00150b1a6656d63fb",
+    "archivos": [
+      {
+        "nombre": "punto.cpp",
+        "huella": "c3b80a641beee4faefc1bc46f6ee4df8953a7f784a95bb44a607f6d17aab6e9e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:23:39.621Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "punto",
+      "orden": "g++ -std=c++23 -Wall -Wextra punto.cpp -o punto && ./punto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(3, 4)\n25\nsin apellido\n",
+      "errores": ""
+    },
+    {
+      "id": "punto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra punto.cpp -o punto && ./punto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(3, 4)\n25\nsin apellido\n",
+      "errores": ""
+    },
+    {
+      "id": "parentesis",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPARENTESIS punto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "punto.cpp: In function ‘int main()’:\npunto.cpp:19:19: error: ‘norma’ was not declared in this scope; did you mean ‘geo::norma’?\n   19 |     std::cout << (norma)(p) << '\\n';\n      |                   ^~~~~\n      |                   geo::norma\npunto.cpp:7:5: note: ‘geo::norma’ declared here\n    7 | int norma(Punto p) { return p.x * p.x + p.y * p.y; }\n      |     ^~~~~\n"
+    },
+    {
+      "id": "parentesis-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPARENTESIS punto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "punto.cpp:19:19: error: use of undeclared identifier 'norma'; did you mean 'geo::norma'?\n   19 |     std::cout << (norma)(p) << '\\n';\n      |                   ^~~~~\n      |                   geo::norma\npunto.cpp:7:5: note: 'geo::norma' declared here\n    7 | int norma(Punto p) { return p.x * p.x + p.y * p.y; }\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "entero",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DENTERO punto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "punto.cpp: In function ‘int main()’:\npunto.cpp:22:18: error: ‘norma’ was not declared in this scope; did you mean ‘geo::norma’?\n   22 |     std::cout << norma(7) << '\\n';\n      |                  ^~~~~\n      |                  geo::norma\npunto.cpp:7:5: note: ‘geo::norma’ declared here\n    7 | int norma(Punto p) { return p.x * p.x + p.y * p.y; }\n      |     ^~~~~\n"
+    },
+    {
+      "id": "entero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DENTERO punto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "punto.cpp:22:18: error: use of undeclared identifier 'norma'; did you mean 'geo::norma'?\n   22 |     std::cout << norma(7) << '\\n';\n      |                  ^~~~~\n      |                  geo::norma\npunto.cpp:7:5: note: 'geo::norma' declared here\n    7 | int norma(Punto p) { return p.x * p.x + p.y * p.y; }\n      |     ^\npunto.cpp:22:24: error: no viable conversion from 'int' to 'Punto'\n   22 |     std::cout << norma(7) << '\\n';\n      |                        ^\npunto.cpp:4:8: note: candidate constructor (the implicit copy constructor) not viable: no known conversion from 'int' to 'const Punto &' for 1st argument\n    4 | struct Punto {\n      |        ^~~~~\npunto.cpp:4:8: note: candidate constructor (the implicit move constructor) not viable: no known conversion from 'int' to 'Punto &&' for 1st argument\n    4 | struct Punto {\n      |        ^~~~~\npunto.cpp:7:17: note: passing argument to parameter 'p' here\n    7 | int norma(Punto p) { return p.x * p.x + p.y * p.y; }\n      |                 ^\n2 errors generated.\n"
+    }
+  ]
+}

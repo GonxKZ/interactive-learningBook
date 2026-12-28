@@ -1,0 +1,29 @@
+{
+  "id": "consultas-de-intervalo/buscar",
+  "huella": "4235281050b1db406d38ce4c18bce50fa78fb0d66f5343d5dfd32eca5d2b1751",
+  "huellas": {
+    "manifiesto": "a49fefea2dfa398adc95d68995cf85dcf732615d729999bbb3cbc03d4c9aa960",
+    "archivos": [
+      {
+        "nombre": "buscar.py",
+        "huella": "b8d17980b6590a483fbe429560877e3cf4a1a6151d1241026408e1853a9e3c9c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:35:57.077Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "buscar",
+      "orden": "python3 buscar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sitio       1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16\nclientes    0  2  0  0  1  1  0  4  4  0  0  1  0  2  3  0\nacumulados  0  2  2  2  3  4  4  8 12 12 12 13 13 15 18 18\n\n        mirando   de 1993   de 1995\nel  2.º       2         4         2\nel  8.º       8         8         8\nel 12.º       9        11         9\nel 13.º      12        13        12\n\nmil pruebas sin ceros: el de 1993 acierta 1000 y el de 1995, 1000\nmil pruebas con ceros: el de 1993 acierta 616 y el de 1995, 1000\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "envoltorio-de-invocacion/promesa",
+  "huella": "38f7cd255c4d106f9b2fc5a611768e621bad81016d90c1962f89b54566f71112",
+  "huellas": {
+    "manifiesto": "d3530293c2f493e7ed658e84cb66921fd567c8478ee35e2666cb415e32657135",
+    "archivos": [
+      {
+        "nombre": "promete.cpp",
+        "huella": "a2c23e90085223735c018f9c95395c5c466b6a527808c47732a7a66d453db591"
+      },
+      {
+        "nombre": "de-mas.cpp",
+        "huella": "f4136ec7eaa82639fc85f5b032e068015b30f251b08aa45cbe4e4725e644898f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:55:23.767Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "promete",
+      "orden": "g++ -std=c++23 -Wall -Wextra promete.cpp -o promete && ./promete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false\nfalse false\ntrue false\n",
+      "errores": ""
+    },
+    {
+      "id": "promete-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra promete.cpp -o promete && ./promete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false\nfalse false\ntrue false\n",
+      "errores": ""
+    },
+    {
+      "id": "de-mas",
+      "orden": "g++ -std=c++23 -Wall -Wextra de-mas.cpp -o de-mas && ./de-mas",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no hay archivo\n"
+    },
+    {
+      "id": "de-mas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra de-mas.cpp -o de-mas && ./de-mas",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no hay archivo\n"
+    }
+  ]
+}

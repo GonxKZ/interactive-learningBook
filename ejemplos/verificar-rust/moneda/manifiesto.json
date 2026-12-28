@@ -1,0 +1,21 @@
+{
+  "id": "verificar-rust/moneda",
+  "titulo": "Una moneda que se tira la primera vez que se mira",
+  "archivos": [
+    "moneda.rs"
+  ],
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "titulo": "Mirarla dos veces",
+      "orden": "kani --output-format=terse moneda.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "VERIFICATION:- SUCCESSFUL"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

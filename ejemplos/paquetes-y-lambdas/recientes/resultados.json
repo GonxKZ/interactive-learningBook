@@ -1,0 +1,38 @@
+{
+  "id": "paquetes-y-lambdas/recientes",
+  "huella": "b5267ae0307e9def82581568ee77fb44fc90e13a1851a32668712defdf170f6c",
+  "huellas": {
+    "manifiesto": "c3962826b374880d4fc8d80ad7597627793088486f47381045d25b40ea62bf83",
+    "archivos": [
+      {
+        "nombre": "recientes.cpp",
+        "huella": "126981694318fef42bce9e11e8cf4ca81026471c87d452c67752f5fe93d03585"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:03:52.481Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "recientes",
+      "orden": "g++ -std=c++23 -Wall -Wextra recientes.cpp -o recientes && ./recientes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{9, 5, 3} 16\n12 3628800\n",
+      "errores": ""
+    },
+    {
+      "id": "recientes-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra recientes.cpp -o recientes && ./recientes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{9, 5, 3} 16\n12 3628800\n",
+      "errores": ""
+    }
+  ]
+}

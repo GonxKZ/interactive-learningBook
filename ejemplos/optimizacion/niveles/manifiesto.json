@@ -1,0 +1,41 @@
+{
+  "id": "optimizacion/niveles",
+  "titulo": "Lo que hay detrás de -O2",
+  "archivos": ["orden.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "opciones",
+      "titulo": "Opciones que enciende GCC en cada nivel",
+      "orden": "for nivel in O0 O1 O2 O3 Os; do\n  echo \"-$nivel: $(gcc -$nivel -Q --help=optimizers | grep -c enabled)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-O2: "
+        }
+      }
+    },
+    {
+      "id": "cadena",
+      "titulo": "Los pases que más se repiten en la cadena -O2 de LLVM",
+      "orden": "clang -std=c23 -O2 -S -emit-llvm orden.c\nopt -passes='default<O2>' -print-pipeline-passes -disable-output orden.ll |\n  tr ',()' '\\n' | sed 's/<.*//' | grep -vE '^$|^(function|cgscc|devirt|loop|loop-mssa)$|require|invalidate' > pases.txt\necho \"$(wc -l < pases.txt) pases, $(sort -u pases.txt | wc -l) distintos\"\nsort pases.txt | uniq -c | sort -k1,1nr -k2 | head -n 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "instcombine"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "Los mismos cuatro pases, en dos órdenes",
+      "orden": "clang -std=c23 -O2 -Xclang -disable-llvm-passes -fno-discard-value-names -S -emit-llvm orden.c\nfor cadena in sroa,sccp,instsimplify,simplifycfg simplifycfg,instsimplify,sccp,sroa; do\n  echo \"$cadena\"\n  opt -passes=$cadena -S orden.ll | sed -n '/^entry/,/^}/p' | grep -v '^$'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "phi"
+        }
+      }
+    }
+  ]
+}

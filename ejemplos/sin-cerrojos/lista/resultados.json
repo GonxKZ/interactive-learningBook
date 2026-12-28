@@ -1,0 +1,40 @@
+{
+  "id": "sin-cerrojos/lista",
+  "huella": "75d049194636703ce42fa9ece1162562f80463d86b94cc06c8c956a2be6c99e5",
+  "huellas": {
+    "manifiesto": "3e9d08614bcf70787ac0990be6fa6ba931b4931e694a14390ee2d336a242f4e7",
+    "archivos": [
+      {
+        "nombre": "lista.h",
+        "huella": "a46189406605d54c9a4ce5b2ba8a9c78da5b0c0760e1395f2f8c111b78e5b7c6"
+      },
+      {
+        "nombre": "lista.cpp",
+        "huella": "a2ba1331dc74fbd09fa7c5d0e0fa4fe7eabceb30c045f7fa757f6231c85c4ee2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:33:16.823Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.14
+  },
+  "pasos": [
+    {
+      "id": "lista",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quitar en un paso\n  clave             0    1    2    3    4    5    6    7\n  entra - sale      1  167  218  262  244  209   37   67\n  en la lista       1    1    0    0    1    0    0    0\nquitar en dos pasos\n  clave             0    1    2    3    4    5    6    7\n  entra - sale      1    1    0    1    1    0    1    0\n  en la lista       1    1    0    1    1    0    1    0\n",
+      "errores": ""
+    }
+  ]
+}

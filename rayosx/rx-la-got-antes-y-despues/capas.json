@@ -1,0 +1,33 @@
+{"id":"rx-la-got-antes-y-despues","huella":"985f057e37c3dcac4d4e0fa4e93a420eb482b5410f1d89ef484d4b73fe6e35d6","huellas":{"manifiesto":"b6883b6421055e913f9558a100ad095860ea3b0705a53df64309ad2dc4844a61","archivos":[{"nombre":"acceso.c","huella":"c9b84844f3f5be700ddb75ca08e0fad40595155a8e6a5fbed7a5916020c90dd8"}]},"generado":"2026-12-23T08:10:40.681Z","herramientas":{"gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"visible","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fpic -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fpic -fcf-protection=none -S -o - acceso.c"},"lineas":[
+{"texto":"leer:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"\tmovq\tpasos_dados@GOTPCREL(%rip), %rax","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":23}]},
+{"texto":"\tmovl\t(%rax), %eax","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":23}]},
+{"texto":"\tret","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"pasos_dados:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":20}]},
+{"texto":"\t.zero\t4","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":20}]}
+]},
+{"id":"oculta","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fpic -fvisibility=hidden -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fpic -fvisibility=hidden -fcf-protection=none -S -o - acceso.c"},"lineas":[
+{"texto":"leer:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"\tmovl\tpasos_dados(%rip), %eax","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"pasos_dados:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":20}]},
+{"texto":"\t.zero\t4","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":20}]}
+]},
+{"id":"ejecutable","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fpie -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fpie -fcf-protection=none -S -o - acceso.c"},"lineas":[
+{"texto":"leer:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"\tmovl\tpasos_dados(%rip), %eax","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"pasos_dados:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":20}]},
+{"texto":"\t.zero\t4","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":20}]}
+]},
+{"id":"bytes-visible","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2 -fpic -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fpic -fcf-protection=none -c -o acceso.o acceso.c && objdump -drw acceso.o"},"lineas":[
+{"texto":"0000000000000000 <leer>:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"   0:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 7 <leer+0x7>\t3: R_X86_64_REX_GOTPCRELX\tpasos_dados-0x4","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":23}]},
+{"texto":"   7:\t8b 00                \tmov    (%rax),%eax","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":23}]},
+{"texto":"   9:\tc3                   \tret","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]}
+]}
+]}

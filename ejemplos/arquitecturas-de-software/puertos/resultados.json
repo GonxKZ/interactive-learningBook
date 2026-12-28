@@ -1,0 +1,33 @@
+{
+  "id": "arquitecturas-de-software/puertos",
+  "huella": "e14c589db90cd495e4641626bb89470b487d724912b60095b39bd716a9bddef1",
+  "huellas": {
+    "manifiesto": "15e31e7be17a87d53562c1477bf84f4bcb9539c5349c201e131fec69e7bbff68",
+    "archivos": [
+      {
+        "nombre": "partida.hpp",
+        "huella": "1ae78c85b2be0fd724ba0cdb16c0ba9ff04c1f9ed510ccea31c8035323eb1654"
+      },
+      {
+        "nombre": "tres.cpp",
+        "huella": "00abc32afac4ae864a3a6dbf0191419795f9ef92c84afab2d3a12f68bc59085f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:29:53.364Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una persona  *(1, 0)  *(2, 0)  *(2, 1)\notro programa  *(2, 0)  *(2, 1)\nuna prueba, sin pantalla: no se sale por la izquierda, bien\n",
+      "errores": ""
+    }
+  ]
+}

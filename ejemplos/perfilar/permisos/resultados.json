@@ -1,0 +1,37 @@
+{
+  "id": "perfilar/permisos",
+  "huella": "4c1b3e7a0ec46c91d9a12a1f280156f5e8d7367b0d599b2747495bc9e3996aaa",
+  "huellas": {
+    "manifiesto": "7221bd1fd30af4dd9a1d482628bbf5f6e56039464214e9c6c5865516cb835bd5",
+    "archivos": [
+      {
+        "nombre": "contador.cpp",
+        "huella": "b08497c4f82824ef3886b6caf4e2da95f594636962486fd7f05b523511ca8078"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:58:38.248Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "nivel",
+      "orden": "cat /proc/sys/kernel/perf_event_paranoid",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    },
+    {
+      "id": "pedir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "perf_event_open: Permission denied\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "patrones-funcionales/ejercicios",
+  "huella": "68e7a22375d3c9e38296084f5a2a0779cf7a1e42583bef58f96478406650977d",
+  "huellas": {
+    "manifiesto": "f90aef4f9e808a290f8cbd324e0c787fb443516ece3959240cd56cb22e4aa0fd",
+    "archivos": [
+      {
+        "nombre": "cadena.cpp",
+        "huella": "0dc12a9fce7681bffde43ac9ad5b55387c93b74786258165d8da8ea00fef55b1"
+      },
+      {
+        "nombre": "nichos.rs",
+        "huella": "f2b0fd804a0efc0631dd1c1658eb35e91e1f40ca3ba1157930bb389b4ed3a0f1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:01:35.101Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cadena",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror cadena.cpp -o cadena && ./cadena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "52        312\n12        línea mala: nadie corre tanto\nabandona  línea mala: abandona no es un número\n",
+      "errores": ""
+    },
+    {
+      "id": "nichos",
+      "orden": "rustc --edition 2024 -D warnings nichos.rs && ./nichos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n8\n8\n100\n16\n",
+      "errores": ""
+    }
+  ]
+}

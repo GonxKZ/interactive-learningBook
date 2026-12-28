@@ -1,0 +1,130 @@
+{
+  "id": "grafo-del-fotograma/fotograma",
+  "huella": "5fd117cad71ebfddd730ba18282c26728e7af74678cc497b71eeb9a2e0351eec",
+  "huellas": {
+    "manifiesto": "fccf37f1f18fe9ae263cf9b37dde6ca9ffd4207c118e080f609d3103734ba702",
+    "archivos": [
+      {
+        "nombre": "grafo.hpp",
+        "huella": "f6c6e0e974f9ebd23a211415288745192e771c9779e7b5effa72d9b930bfb001"
+      },
+      {
+        "nombre": "escena.hpp",
+        "huella": "ed9fbcf7ec948fd934554ee4d9d8a71f936fb9329225f977ea827249fa50a809"
+      },
+      {
+        "nombre": "pases.hpp",
+        "huella": "a0e698d96ab4a4790b4a72275485504e9f55f4c0520bdf588f93f50c351fa0e3"
+      },
+      {
+        "nombre": "tarjeta.hpp",
+        "huella": "d0ec6a3033a6c64bf15e580b852e2ee433e04f0784f4838ebdb2305675b8cef1"
+      },
+      {
+        "nombre": "fotograma.cpp",
+        "huella": "00bebe61514c508d8bb85b8fa00a8c276cadce8e8025e6bff4a7fc31b7062111"
+      },
+      {
+        "nombre": "azar.cpp",
+        "huella": "90765c7acaa25c83cdc4ef871a7ba49374f2718e8a30643930d9a6900e64079f"
+      },
+      {
+        "nombre": "coste.cpp",
+        "huella": "2ecaac471b481a4b9358ed984f2687f50c728c2bcd900e5b3b1466698c45c9e1"
+      },
+      {
+        "nombre": "coste.sh",
+        "huella": "af9dc0d3ed33ec9595bc681c69116420950ab8840bc88dd13138e5fb3a46ee5d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:04:30.379Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pases",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror fotograma.cpp -o fotograma && ./fotograma pases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 sombras\n     lee      nada\n     escribe  mapa de sombras\n 2 profundidad\n     lee      nada\n     escribe  profundidad\n 3 geometría\n     lee      profundidad\n     escribe  color, normales, material\n 4 oclusión\n     lee      profundidad, normales\n     escribe  oclusión\n 5 difuminar\n     lee      oclusión\n     escribe  oclusión suave\n 6 iluminar\n     lee      profundidad, color, normales, material, mapa de sombras, oclusión suave\n     escribe  luz\n 7 desenfocar\n     lee      profundidad, luz\n     escribe  luz enfocada\n 8 brillos\n     lee      luz enfocada\n     escribe  brillos\n 9 tono\n     lee      luz enfocada, brillos\n     escribe  imagen\n10 alisar\n     lee      imagen\n     escribe  imagen lisa\n11 ver normales\n     lee      normales\n     escribe  vista de normales\n12 presentar\n     lee      imagen lisa, pantalla\n     escribe  pantalla\n",
+      "errores": ""
+    },
+    {
+      "id": "memoria",
+      "orden": "./fotograma memoria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                      MB    pases  empieza\nmapa de sombras     16,8    1 a 6      0,0\nprofundidad          8,3    2 a 7     33,4\ncolor                8,3    3 a 6     41,7\nnormales             8,3    3 a 6     50,1\nmaterial             8,3    3 a 6     58,4\noclusión             2,1    4 a 5     16,8\noclusión suave       2,1    5 a 6     66,7\nluz                 16,6    6 a 7     16,8\nluz enfocada        16,6    7 a 9      0,0\nbrillos              4,1    8 a 9     25,0\nimagen               8,3   9 a 10     16,6\nimagen lisa          8,3  10 a 12      0,0\n\ncada una en su sitio           108,4 MB\npor orden de llegada            70,9 MB\nde mayor a menor                68,8 MB\na la vez, en el peor pase       68,8 MB\n",
+      "errores": ""
+    },
+    {
+      "id": "igual",
+      "orden": "./fotograma igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 073 600 píxeles, 0 distintos\n",
+      "errores": ""
+    },
+    {
+      "id": "revisar",
+      "orden": "./fotograma revisar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se juega\n  11 pases  sombras, profundidad, geometría, oclusión, difuminar, iluminar, desenfocar, brillos, tono, alisar, presentar\n  sobran    ver normales\n  memoria   68,8 MB\nse enseñan las normales\n   4 pases  profundidad, geometría, ver normales, presentar\n  sobran    sombras, oclusión, difuminar, iluminar, desenfocar, brillos, tono, alisar\n  memoria   33,3 MB\n",
+      "errores": ""
+    },
+    {
+      "id": "barreras",
+      "orden": "./fotograma barreras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes de geometría\n    profundidad       la ha escrito profundidad\nantes de oclusión\n    normales          la ha escrito geometría\nantes de difuminar\n    oclusión          la ha escrito oclusión\nantes de iluminar\n    luz               hereda el sitio de lo que usó difuminar\n    color             la ha escrito geometría\n    material          la ha escrito geometría\n    mapa de sombras   la ha escrito sombras\n    oclusión suave    la ha escrito difuminar\nantes de desenfocar\n    luz enfocada      hereda el sitio de lo que usó iluminar\n    luz               la ha escrito iluminar\nantes de brillos\n    brillos           hereda el sitio de lo que usó desenfocar\n    luz enfocada      la ha escrito desenfocar\nantes de tono\n    imagen            hereda el sitio de lo que usó iluminar\n    imagen            hereda el sitio de lo que usó difuminar\n    imagen            hereda el sitio de lo que usó desenfocar\n    brillos           la ha escrito brillos\nantes de alisar\n    imagen lisa       hereda el sitio de lo que usó iluminar\n    imagen lisa       hereda el sitio de lo que usó tono\n    imagen            la ha escrito tono\nantes de presentar\n    imagen lisa       la ha escrito alisar\n20 barreras en 9 sitios\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-barreras",
+      "orden": "./fotograma sin-barreras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                   pasos píxeles mal\ncon todas las barreras               601           0\nsin ninguna                           70     957 062\nsin ninguna, cada una en su sitio     70     116 443\nfalta la de antes de iluminar        542   1 129 406\nlo mismo, cada una en su sitio       542           0\n",
+      "errores": ""
+    },
+    {
+      "id": "colas",
+      "orden": "./fotograma colas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "todo en una cola\n  la oclusión se guarda del pase 3 al 4\n  mientras se pintan las sombras, 52,2 MB\n  el fotograma entero, 68,8 MB\noclusión y difuminar, en la otra cola\n  la oclusión se guarda del pase 3 al 5\n  mientras se pintan las sombras, 54,3 MB\n  el fotograma entero, 68,8 MB\n",
+      "errores": ""
+    },
+    {
+      "id": "humo",
+      "orden": "./fotograma humo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el pase del humo               barreras   pasos\nno está                              20     601\nlee la profundidad                   21     602\ndice que la cambia                   22     661\n",
+      "errores": ""
+    },
+    {
+      "id": "azar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror azar.cpp -o azar && ./azar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10000 grafos, 95270 pases, sobran 43142\npases mal quitados o mal dejados         0\nlecturas que encuentran otra cosa        0\ncon las vidas un pase más cortas      9307 grafos fallan\nparejas que tocan los mismos bytes  118652\nde esas, sin barrera entre medias        0\n\nllegan a lo mínimo, por llegada       4340\nllegan a lo mínimo, por tamaño        7864\n\ncon un pase en la otra cola           4983\nde esos, se pisan las dos colas          0\nde esos, piden más memoria             589\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror coste.cpp -o coste && bash coste.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " pases   declarar     quitar      vidas   repartir   barreras\n    50      66300       3800       3300      31100      89500\n   100     102800       6200       6800      88900     372200\n   200     173000      11300      13300     270200    1461900\n   400     322100      21600      26900     990700    6188100\n",
+      "errores": ""
+    }
+  ]
+}

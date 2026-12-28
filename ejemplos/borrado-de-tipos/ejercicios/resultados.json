@@ -1,0 +1,98 @@
+{
+  "id": "borrado-de-tipos/ejercicios",
+  "huella": "babf98df6f787a233ed148a3854ed445ea4ae667d456f3772ce1fc91099f45a8",
+  "huellas": {
+    "manifiesto": "4913047a63795a2fe7e21ee262c52eb4116184d5f0c4e40318ba2f8b54b1a097",
+    "archivos": [
+      {
+        "nombre": "cabe.cpp",
+        "huella": "408860b2a175fffe26de95b9dd3851de0b61750e90ff54c2f314de3c99e16ab7"
+      },
+      {
+        "nombre": "tareas.cpp",
+        "huella": "710789933f76a844a3b98c7ffbedafe9d9c3068df1b93d716f0d6d55bdb54062"
+      },
+      {
+        "nombre": "igual.cpp",
+        "huella": "504b3d9e79247e9f7834aa9b2b6eaaa58c99ef7761d59014889ce5889f2844c2"
+      },
+      {
+        "nombre": "colgada.cpp",
+        "huella": "b4349cf72a01dd8b50280d65274ea3a60c5912c8dcb396a32684c07dec967438"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:44:34.972Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cabe",
+      "orden": "g++ -std=c++23 -Wall -Wextra cabe.cpp -o cabe && ./cabe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 1 0 1 \n",
+      "errores": ""
+    },
+    {
+      "id": "cabe-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cabe.cpp -o cabe && ./cabe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 1 0 1 \n",
+      "errores": ""
+    },
+    {
+      "id": "tareas",
+      "orden": "g++ -std=c++23 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin nada\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "tareas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin nada\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -Wall -Wextra igual.cpp -o igual && ./igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false false\n",
+      "errores": ""
+    },
+    {
+      "id": "igual-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra igual.cpp -o igual && ./igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false false\n",
+      "errores": ""
+    },
+    {
+      "id": "colgada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address colgada.cpp -o colgada && ./colgada 2>&1 | grep SUMMARY | sed -E 's/ [^ ]*colgada.cpp/ colgada.cpp/; s/(cpp:[0-9]+).*/\\1/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SUMMARY: AddressSanitizer: stack-use-after-return colgada.cpp:6\n",
+      "errores": ""
+    },
+    {
+      "id": "colgada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -g -fsanitize=address colgada.cpp -o colgada && ./colgada 2>&1 | grep SUMMARY | sed -E 's/ [^ ]*colgada.cpp/ colgada.cpp/; s/(cpp:[0-9]+).*/\\1/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SUMMARY: AddressSanitizer: stack-use-after-return colgada.cpp:6\n",
+      "errores": ""
+    }
+  ]
+}

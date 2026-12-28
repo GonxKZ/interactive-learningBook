@@ -1,0 +1,20 @@
+{
+  "id": "asignador-por-dentro/un-millon",
+  "titulo": "Lo que le cuesta al sistema un millón de malloc",
+  "archivos": ["millon.c"],
+  "pasos": [
+    {
+      "id": "fallos",
+      "titulo": "Contar los fallos de página",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 millon.c -o millon && ./millon",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "llamadas",
+      "titulo": "Las llamadas al sistema entre los dos getrusage",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 millon.c -o millon && strace ./millon 2>&1 | sed -n '/^getrusage/,/^getrusage/p' | sed 's/{.*}/{…}/'",
+      "espera": { "clase": "exito", "salida": { "contiene": "brk" } }
+    }
+  ],
+  "determinista": false
+}

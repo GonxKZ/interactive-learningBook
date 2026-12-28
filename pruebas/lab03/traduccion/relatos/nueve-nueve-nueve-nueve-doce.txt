@@ -7,7 +7,7 @@ La dirección se parte en cuatro números de nueve bits y uno de doce. Cada uno 
   · En ninguna: solo cambia el desplazamiento
 Para `x` se leen las líneas 170, 341, 170 y 344; para `y`, las líneas 170, 341, 170 y 345. Una página mide 4096 bytes, así que avanzar 4096 deja igual el desplazamiento y suma uno al último índice. Por eso las páginas vecinas comparten casi todo el camino.
 
-== La variable `x`, en 0x555555558010 ==
+== Leer `x` ==
 1. El núcleo 0 quiere leer `x` (0x555555558010) (0 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `x` (0x555555558010) en modo usuario. [nucleo-0/tarea]
 2. El núcleo 0 lee una línea de la PML4 (1 acceso a la RAM)
@@ -134,7 +134,7 @@ Para `x` se leen las líneas 170, 341, 170 y 344; para `y`, las líneas 170, 341
     Excepciones: 0
     Avisos a otros núcleos: 0
 
-== La variable `y`, en 0x555555559010 ==
+== Leer `y` ==
 1. El núcleo 0 quiere leer `y` (0x555555559010) (0 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `y` (0x555555559010) en modo usuario. [nucleo-0/tarea]
 2. El núcleo 0 lee una línea de la PML4 (1 acceso a la RAM)

@@ -1,0 +1,9 @@
+{
+  "id": "patrones-de-concurrencia/propio",
+  "titulo": "Una cuenta para cada hilo",
+  "archivos": ["cuentas.hpp", "usa.cpp", "cuesta.sh"],
+  "pasos": [
+    {"id": "cuesta", "titulo": "Instrucciones por sumar uno", "orden": "bash cuesta.sh", "espera": {"clase": "exito", "salida": {"contiene": "con thread_local"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

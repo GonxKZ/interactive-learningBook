@@ -1,0 +1,33 @@
+{
+  "id": "leer-cualquier-linea/arbol",
+  "titulo": "La línea, en el árbol de Clang",
+  "determinista": true,
+  "archivos": [
+    "llamar.cpp",
+    "arbol.sh"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "Antes de rellenar la plantilla",
+      "orden": "bash arbol.sh antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CallExpr '<dependent type>'"
+        }
+      }
+    },
+    {
+      "id": "despues",
+      "titulo": "Con `Por` y con `int`",
+      "orden": "bash arbol.sh despues",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CXXOperatorCallExpr 'int' '()'"
+        }
+      }
+    }
+  ]
+}

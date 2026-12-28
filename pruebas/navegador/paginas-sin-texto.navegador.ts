@@ -121,7 +121,6 @@ async function gestosDe(pagina: Page, ancho: number, alto: number) {
 
 let servidor: Servidor;
 test.describe('en un capítulo con una lámina más alta que la página', () => {
-  test.describe.configure({ mode: 'default' });
   test.beforeAll(async () => {
     test.setTimeout(240_000);
     const { bien, avisos } = await construir('paginas-sin-texto', { 'v2/procesos.mdx': CAPITULO });

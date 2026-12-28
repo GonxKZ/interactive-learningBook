@@ -1,0 +1,50 @@
+{
+  "id": "rx-sondeo-de-swim",
+  "titulo": "Una pregunta de 76 bytes con seis noticias encima",
+  "archivo": "sondeo.c",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=gnu23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "[sizeof=12, align=4]",
+      "texto": "Una noticia. Once bytes de datos y uno de relleno."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "[sizeof=76, align=4]",
+      "texto": "La pregunta y su respuesta miden lo mismo. Sin noticias bastarían los cuatro primeros bytes."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "uint32_t vida",
+      "texto": "Solo la sube la propia máquina, cuando se entera de que sospechan de ella."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "cmpb\t$2, %cl",
+      "texto": "Lo primero es mirar si ya se la había dado por caída. De ahí no se vuelve."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "cmpl\t%eax, 4(%rdi)",
+      "texto": "Compara las dos vidas. Si son distintas, vale la noticia de la más alta."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "cmpb\t%cl, %dl",
+      "texto": "Con la misma vida, «sospechosa» puede más que «viva»."
+    }
+  ]
+}

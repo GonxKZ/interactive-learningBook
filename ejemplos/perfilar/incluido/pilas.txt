@@ -1,0 +1,7 @@
+main 20
+main;cargar 20
+main;cargar;leer_linea 40
+main;cargar;leer_linea;reservar 120
+main;dibujar 160
+main;dibujar;dibujar 40
+main;dibujar;dibujar;reservar 100

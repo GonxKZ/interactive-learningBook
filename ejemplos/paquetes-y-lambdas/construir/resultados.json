@@ -1,0 +1,38 @@
+{
+  "id": "paquetes-y-lambdas/construir",
+  "huella": "629c3e175bbe8f8cad1b0c48d168919ce0c224635daa5b98921504887f802961",
+  "huellas": {
+    "manifiesto": "9de1efec2290fb2dcc83e656de7453f9b8b472c218d92caf1eb2df1637478d1b",
+    "archivos": [
+      {
+        "nombre": "construir.cpp",
+        "huella": "acfce10ca9a3157695aae729fc6adba617e3600558c0d3976fd17ce73ec0fd79"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:22:40.218Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "construir",
+      "orden": "g++ -std=c++23 -Wall -Wextra construir.cpp -o construir && ./construir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana 31, y queda «Ana»\nAna 32, y queda «»\n",
+      "errores": ""
+    },
+    {
+      "id": "construir-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra construir.cpp -o construir && ./construir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana 31, y queda «Ana»\nAna 32, y queda «»\n",
+      "errores": ""
+    }
+  ]
+}

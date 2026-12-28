@@ -10,6 +10,7 @@ const lamina: Lamina = {
     'Las lambdas, que tienen una forma propia y su capítulo.',
     '`friend`, `explicit` y las demás palabras que se tratan enteras en otro sitio.',
     'Lo que cambia en una plantilla, salvo `requires`.',
+    'Qué piezas no pueden ir juntas. Con `static` no valen `virtual` ni el `const` de detrás, y con la flecha se pone `auto` delante.',
   ],
   fuentes: [{ recurso: CPP23, lugar: '§9.3.4.6, párr. 12' }],
   piezas: [

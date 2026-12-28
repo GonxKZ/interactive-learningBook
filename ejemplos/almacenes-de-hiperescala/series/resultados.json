@@ -1,0 +1,37 @@
+{
+  "id": "almacenes-de-hiperescala/series",
+  "huella": "98272f72bbb49dd91f064fceeb25f6f49b7b1aea39f150bb5bcaaacf21a68883",
+  "huellas": {
+    "manifiesto": "c2d4cc4f2f55211d1bc980326d8de617d037d927ef19c196abbac9639cf71a7d",
+    "archivos": [
+      {
+        "nombre": "gorilla.py",
+        "huella": "d66359827ce85cdfac19313f91c9032f764baa31c76205a6534932a99a46e976"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:44:41.867Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "figura",
+      "orden": "python3 gorilla.py figura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabecera            64 bits\n12, a las 2:01:02   78 bits\n12, a las 2:02:02   10 bits   101111110 0\n24, a las 2:03:02   15 bits   0 11010110000011\n167 bits, 20.9 bytes en lugar de 48\n",
+      "errores": ""
+    },
+    {
+      "id": "medidas",
+      "orden": "python3 gorilla.py medidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos horas, a una medida por minuto\n                               bits, la hora  el valor  bytes por punto\nun interruptor que no cambia             2.0       1.0             0.51\npeticiones por minuto                    2.0      10.2             1.64\ngrados, con un decimal                   2.0      41.7             5.51\nlos mismos, en décimas                   2.0       6.8             1.23\nun número cualquiera                     2.0      57.9             7.51\n\n24.5  4038800000000000      245  406ea00000000000\n24.6  403899999999999a      246  406ec00000000000\n24.7  4038b33333333333      247  406ee00000000000\n",
+      "errores": ""
+    }
+  ]
+}

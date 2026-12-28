@@ -1,0 +1,21 @@
+{
+  "id": "herencia-y-despacho/mezcla",
+  "titulo": "Una sobrecarga y una virtual a la vez",
+  "archivos": [
+    "mezcla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos decisiones",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezcla.cpp -o mezcla && ./mezcla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Color, un nodo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

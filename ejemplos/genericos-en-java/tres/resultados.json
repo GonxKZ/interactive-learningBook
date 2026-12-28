@@ -1,0 +1,58 @@
+{
+  "id": "genericos-en-java/tres",
+  "huella": "9e7c1c7f9d35f8a6c128b15575b00f7ff9aab008299c8fc29128623ed7501d37",
+  "huellas": {
+    "manifiesto": "a198b5b68d5c2e6b762461081e1c3c81e255c7165f8707bdbbc5b57bae722cd1",
+    "archivos": [
+      {
+        "nombre": "caja.cpp",
+        "huella": "6a3274375df8fe296600c243d4777291a71985f1c0a8474e762c0ee55854268b"
+      },
+      {
+        "nombre": "caja.rs",
+        "huella": "decf52ca215a8a9c2beef86b29411e6c3676ade0f75513ca46c9f646caf56f5d"
+      },
+      {
+        "nombre": "Tres.java",
+        "huella": "5b3267a0aed74a6a1ebe6f4578a13487c5e610c9e07b5919c8466e6901e19663"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:18:44.148Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 caja.cpp -o caja && ./caja && nm -C caja | grep -c 'Caja<.*dame'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1945 27000\nENIAC\n4 8 32\nclases distintas\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 caja.rs -o cajarust && ./cajarust && nm -C cajarust | grep -c 'Caja<.*dame'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1945 27000\nENIAC\n4\n8\n24\ncaja::Caja<i32>\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Tres.java && java Tres && javap -p 'Tres$Caja' | grep -c dame",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1945 27000.0\nENIAC\nla misma clase\n1\n",
+      "errores": ""
+    }
+  ]
+}

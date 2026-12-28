@@ -1,0 +1,14 @@
+x = 0, atómica
+y = 0, atómica
+
+hilo 1:
+    x = 1, seq_cst
+    y = 1, release
+
+hilo 2:
+    r1 = y += 1, seq_cst
+    r2 = y, relaxed
+
+hilo 3:
+    y = 3, seq_cst
+    r3 = x, seq_cst

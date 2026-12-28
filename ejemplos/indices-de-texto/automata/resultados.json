@@ -1,0 +1,45 @@
+{
+  "id": "indices-de-texto/automata",
+  "huella": "1d1403b66f1e2a48fd654076aab8bd12211115ce83fd1e37af5f6e755e2d9ef9",
+  "huellas": {
+    "manifiesto": "8742e366da5b6f467e206969ae78fa0067d31eb8c93a2d070167f1c2a592151a",
+    "archivos": [
+      {
+        "nombre": "automata.py",
+        "huella": "a19c6a09c273604f65c4dd16dfebeadf3cccddaa83a7da0c3125e86e2585d893"
+      },
+      {
+        "nombre": "libro.txt",
+        "huella": "240874cb558fd5307f79596fbc7dc12dd77e92ca75ed34a8edb4f308d9e9b478"
+      },
+      {
+        "nombre": "trozos.py",
+        "huella": "0de2d5ee9096784ff3049118b2e4b08bb65ee23761882d9c22d723757272fa42"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:27:53.705Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "automata",
+      "orden": "python3 automata.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0: a → 5, p → 1, t → 7  final\n1: a → 2\n2: t → 3\n3: a → 4\n4: t → 6\n5: t → 7  final\n6: a → 8\n7: a → 9\n8:   final\n9: t → 6  final\n\nletras  textos  estados  flechas\n     3      27        5        5\n     4      81        7        8\n     5     243        9       11\n     6     729       11       14\n     7    2187       13       17\n     8    6561       15       20\n     9   19683       17       23\n    10   59049       19       26\n\nal azar: 100000 letras, 1.62 estados y 2.54 flechas por letra\nlibro: 112627 letras, 1.53 estados y 2.16 flechas por letra\n",
+      "errores": ""
+    },
+    {
+      "id": "trozos",
+      "orden": "python3 trozos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "patata: 15, 15 y 15\ncocoloco: 27, 27 y 27\naaaaaa: 6, 6 y 6\nde 5000 textos al azar, dan lo mismo en 5000\n",
+      "errores": ""
+    }
+  ]
+}

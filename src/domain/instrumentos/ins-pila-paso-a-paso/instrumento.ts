@@ -4,7 +4,7 @@ import { registro64 } from '../ins-decodificador/x86-nombres.ts';
 import { enBytes } from '../ins-paso-a-paso/ensamblar.ts';
 import { ejecutar, encender, valorDe } from '../ins-paso-a-paso/maquina.ts';
 import type { Paso, Zona } from '../ins-paso-a-paso/maquina.ts';
-import { comoDireccion, deHex, enUtf8 } from '../ins-paso-a-paso/numeros.ts';
+import { comoDireccion, deHex, enPocoSitio, enUtf8 } from '../ins-paso-a-paso/numeros.ts';
 import { examinarComun, piezasDistintas, SE_DEVUELVEN } from '../ins-paso-a-paso/piezas.ts';
 import type { Vista } from '../ins-paso-a-paso/piezas.ts';
 import {
@@ -124,8 +124,8 @@ const palabras = (desde: number, hasta: number): readonly number[] =>
 const idDePalabra = (direccion: number): string => `palabra-${(TECHO - direccion) / 8}`;
 const direccionDePalabra = (numero: number): number => TECHO - 8 * numero;
 
-/** Cuántas palabras de la pila caben en una página. */
-export const PALABRAS_A_LA_VISTA = 8;
+/** Cuántas palabras de la pila se ven a la vez: el marco más grande de los programas, con lo que llama, son siete. */
+export const PALABRAS_A_LA_VISTA = 7;
 /**
  * La primera que se ve. La página baja hasta lo más hondo a lo que se ha llegado, para que lo que se suelta siga a la
  * vista, y sube lo justo para enseñar entero el marco en marcha.
@@ -442,8 +442,11 @@ interface Acabado {
 }
 const codigoDe = ({ estado }: Acabado): number | null =>
   estado.maquina.final?.tipo === 'termina' ? estado.maquina.final.codigo : null;
+/** Va en una frase: con la letra al doble, una dirección entera no cabe a lo ancho de un teléfono. */
 const comoAcaba = ({ estado }: Acabado): string =>
-  estado.maquina.final === null ? 'Sigue en marcha.' : deFinal(estado.maquina.final);
+  estado.maquina.final === null
+    ? 'Sigue en marcha.'
+    : deFinal(estado.maquina.final).replaceAll(/0x[\da-f]{9,}/gu, enPocoSitio);
 const enRdi = ({ estado }: Acabado): bigint =>
   valorDe(estado.maquina, Array.from({ length: 16 }, (_, numero) => registro64(numero)).indexOf('rdi'));
 
@@ -460,7 +463,7 @@ export const mesaDeLaPila: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'La pila se puede leer y escribir, y no se puede ejecutar.',
     ],
     omite: [
-      'De la pila se enseñan 112 bytes, 64 a la vez. Por encima hay otros 4096 que no se ven, y en Linux puede crecer hasta 8 MiB.',
+      'De la pila se enseñan 112 bytes, 56 a la vez. Por encima hay otros 4096 que no se ven, y en Linux puede crecer hasta 8 MiB.',
       'Las banderas y algunos registros están, porque el programa los usa, y no se dibujan.',
       'Las direcciones son las mismas en cada ejecución. En Linux cambian, y eso estorba a quien quiere escribir una dirección falsa.',
       'El canario también es siempre el mismo. En Ubuntu es un número al azar en cada proceso, y solo su primer byte es fijo, un cero.',

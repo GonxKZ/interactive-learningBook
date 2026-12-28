@@ -1,0 +1,129 @@
+{
+  "id": "cpp26/lenguaje",
+  "huella": "caa7d12115645c57cb62bee40e2bb833256b6007386a087645036021cfd4751e",
+  "huellas": {
+    "manifiesto": "3c1a2c9304ebf49c82f4a8cc452d0397a6065cddc8e67bde43b4b7841ca10056",
+    "archivos": [
+      {
+        "nombre": "paquete.cpp",
+        "huella": "f71de55ec6b0520ea24c359c03a87428576d36059f86d43d55c6863a9837a7df"
+      },
+      {
+        "nombre": "sin-nombre.cpp",
+        "huella": "831b883203f51538b70a196b1aac8741d25bf13974cae69b569496c65963fa52"
+      },
+      {
+        "nombre": "mensaje.cpp",
+        "huella": "cae902147afecfb61eb6a3976191a6f1b3398b2982c89409d252ee7d7139d569"
+      },
+      {
+        "nombre": "motivo.cpp",
+        "huella": "4a6cf2140312f2f636b6f66819c15e6a6341a4d892d41b3e6e25a4545fa384c2"
+      },
+      {
+        "nombre": "condicion.cpp",
+        "huella": "3d8ec06ab925c5a672f7ce9b96bf9bc2544e05203c9c024addb7335ba2f8509d"
+      },
+      {
+        "nombre": "colocar.cpp",
+        "huella": "9c250d4b3e8fc9d15c6a3259214361336c4897534c956487d7e59c8051d8bc3c"
+      },
+      {
+        "nombre": "amigos.cpp",
+        "huella": "6b68729ca7a0a937d8e6dcb430df4962ba8592bd8e9fbbe162d62fbee6e0cb0b"
+      },
+      {
+        "nombre": "embed.cpp",
+        "huella": "cd271a149439ad6158361ab8ea2074312c0ae40695d48d3fc5076a72db9104be"
+      },
+      {
+        "nombre": "atributo.cpp",
+        "huella": "796520759a20a20ef0625c09790ca4c73c7cdf59a70af2f752a83aa9c0d1df4a"
+      },
+      {
+        "nombre": "desde-void.cpp",
+        "huella": "4ecd33a41fa6a8aef30dfe319615e0dffead7229b9b3c4638c175dbf002900a4"
+      },
+      {
+        "nombre": "repartir.cpp",
+        "huella": "b39b2fb4e7190d0f5632428fd9ca6a6bd3935dd45a360906d66ad1db6eee6a15"
+      },
+      {
+        "nombre": "plegadas.cpp",
+        "huella": "8a81fad58d1190cfbba4648168051eb9247ebcb50d555878ee869fee5efbec51"
+      },
+      {
+        "nombre": "indeterminada.cpp",
+        "huella": "4ba31ef99a6646453b71623b3614c840b22dcf2d8e5ee1b6c78532a054098683"
+      },
+      {
+        "nombre": "excepcion.cpp",
+        "huella": "5e160028c2dbe25b128807a4778e52c7e363b8dc3ffeda0816c1517a3a4f1c24"
+      },
+      {
+        "nombre": "base-virtual.cpp",
+        "huella": "b7fa660b383f8c2693c32d1a69af35ba73daca11a6581e1357f4616bbf5542c9"
+      },
+      {
+        "nombre": "ligadura-constexpr.cpp",
+        "huella": "4224d6e1c6ff8d50fe5167cb0afc91ed654ea08b37ad182c3ffa1190d274819a"
+      },
+      {
+        "nombre": "union-trivial.cpp",
+        "huella": "816700f8c41c5c1ad4c1fd32291602ef100e277d3014003c393ed86ee0533a15"
+      },
+      {
+        "nombre": "de-conceptos.cpp",
+        "huella": "e51c0cc5e9df9d864d98f6f298ce7b700ad3e162400743c6cd300f09d4aac4d7"
+      },
+      {
+        "nombre": "contrato.cpp",
+        "huella": "9955f2ef98aba4128ecf8b6ae250f733747250f8fb1d3783c5232bd5656475ef"
+      },
+      {
+        "nombre": "reflexion.cpp",
+        "huella": "2e7c4e6050e0ecb9e1f715bfbf995e1763d7c16a7f559f9e801546d8d793827d"
+      },
+      {
+        "nombre": "expansion.cpp",
+        "huella": "4aeb0d7c82983d3e59064faa9bffb04c334b5bac3446866d2c0d1f152ee4248b"
+      },
+      {
+        "nombre": "hola.txt",
+        "huella": "b221d9dbb083a7f33428d7c2a3c3198ae925614d70210e28716ccaa7cd4ddb79"
+      },
+      {
+        "nombre": "macros-de-n5050.txt",
+        "huella": "e84956e6822c3147ecda4aefbb5917d691a45785fe859217b7fa6222b598f01d"
+      },
+      {
+        "nombre": "tabla.sh",
+        "huella": "38707ae110e50fd32d489ee60d7c2b82519acfad54be33368c70276f6f5a7220"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:24:36.790Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "novedad                             GCC 15.2      Clang 21.1\nindexar un paquete                  sí            sí\nuna variable sin nombre, _          sí            sí\nun mensaje hecho en static_assert   sí            sí\nel motivo de un = delete            sí            sí\nrepartir un objeto en un if         sí            sí\nnew en un sitio dado, al compilar   sí            sí\nun paquete entero de amigos         sí            sí\nlos bytes de un archivo, #embed     sí            sí, avisa\nun atributo en una ligadura         sí            sí\nleer desde un void*, al compilar    sí            sí\nun paquete en una ligadura          no            sí\ncomparar restricciones plegadas     no            sí\n[[indeterminate]]                   no hace caso  no hace caso\nlanzar y recoger, al compilar       no            no\nuna base virtual, al compilar       no            no\nuna ligadura constexpr              no            no\nuna unión con un string dentro      no            no\nun concepto como parámetro          no            no\ncontratos                           no            no\nreflexión                           no            no\nrepetir al compilar, template for   no            no\ncon los dos: 10 de 21\n",
+      "errores": ""
+    },
+    {
+      "id": "matriz",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh todo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "novedad                             documento  N5050       GCC           Clang         macro: N5050   GCC     Clang\nindexar un paquete                  P2662R3    §7.5.5.4    sí            sí            202311         202311  202311\nuna variable sin nombre, _          P2169R4    §6.4.1      sí            sí            202306         202306  202306\nun mensaje hecho en static_assert   P2741R3    §9.1        sí            sí            202306         202306  202306\nel motivo de un = delete            P2573R2    §9.6.3      sí            sí            202403         202403  202403\nrepartir un objeto en un if         P0963R3    §9.7        sí            sí            no tiene\nnew en un sitio dado, al compilar   P2747R2    §7.7.2      sí            sí            202406         202406  202406\nun paquete entero de amigos         P2893R3    §11.8.4     sí            sí            202403         202403  202403\nlos bytes de un archivo, #embed     P1967R14   §15.4       sí            sí, avisa     202502         202502  no\nun atributo en una ligadura         P0609R3    §9.1        sí            sí            202411         202403  202411\nleer desde un void*, al compilar    P2738R1    §7.7.2      sí            sí            202406         202406  202406\nun paquete en una ligadura          P1061R10   §9.7        no            sí            202411         202403  202411\ncomparar restricciones plegadas     P2963R3    §13.5.2.5   no            sí            no tiene\n[[indeterminate]]                   P2795R5    §9.13.6     no hace caso  no hace caso  no tiene\nlanzar y recoger, al compilar       P3068R5    §7.7.2      no            no            202411         no      no\nuna base virtual, al compilar       P3533R2    §9.2.6      no            no            202506         no      no\nuna ligadura constexpr              P2686R4    §9.1        no            no            no tiene\nuna unión con un string dentro      P3074R7    §11.5       no            no            202603         no      no\nun concepto como parámetro          P2841R7    §13.2       no            no            202502         no      no\ncontratos                           P2900R14   §6.11       no            no            202502         no      no\nreflexión                           P2996R13   §7.6.2.10   no            no            202603         no      no\nrepetir al compilar, template for   P1306R5    §8.7        no            no            202506         no      no\n",
+      "errores": ""
+    }
+  ]
+}

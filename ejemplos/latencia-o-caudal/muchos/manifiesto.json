@@ -1,0 +1,21 @@
+{
+  "id": "latencia-o-caudal/muchos",
+  "titulo": "La misma lectura, con uno y con miles",
+  "archivos": [
+    "muchos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "muchos",
+      "titulo": "De uno a cincuenta y cinco mil",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 muchos.cu -o muchos && ./muchos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "55296"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

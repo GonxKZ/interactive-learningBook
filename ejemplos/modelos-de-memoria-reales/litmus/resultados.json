@@ -1,0 +1,68 @@
+{
+  "id": "modelos-de-memoria-reales/litmus",
+  "huella": "86c91d63f046473cf301d6170a7c971d7c1a46821b30f4b0e8cc7d97ec9959bd",
+  "huellas": {
+    "manifiesto": "b0b728ad0e5be7c1555dffc1e63e5fc027842255e3545d1b8748f93f972858a6",
+    "archivos": [
+      {
+        "nombre": "pruebas.hpp",
+        "huella": "f9f94ee4a6903bac45db1971f4b2f0c96640afea53c9578c3afb02a56526c09c"
+      },
+      {
+        "nombre": "pruebas.cpp",
+        "huella": "8c338122b1c7ed695c9139ea0198f96024fe7a10432a0f7c39da9e9bc4c5308b"
+      },
+      {
+        "nombre": "corre.cpp",
+        "huella": "1b9a0f332f1574eb3479d273cc99910d47f84b594083857a31f8ee780d6571ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:16:30.052Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.58
+  },
+  "pasos": [
+    {
+      "id": "aviso",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pruebas.cpp corre.cpp -o corre && ./corre aviso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aviso, 1048576 vueltas\nr1 r2 \n0  0    917145\n0  1     12682\n1  0         0  <-\n1  1    118749\n",
+      "errores": ""
+    },
+    {
+      "id": "del-futuro",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pruebas.cpp corre.cpp -o corre && ./corre del-futuro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "del-futuro, 1048576 vueltas\nr1 r2 \n0  0    852660\n0  1     97074\n1  0     98842\n1  1         0  <-\n",
+      "errores": ""
+    },
+    {
+      "id": "testigos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pruebas.cpp corre.cpp -o corre && ./corre testigos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "testigos, 1048576 vueltas\nr1 r2 r3 r4 \n0  0  0  0    402526\n0  0  0  1     46000\n0  0  1  0     19749\n0  0  1  1     95339\n0  1  0  0     70211\n0  1  0  1        57\n0  1  1  0     27015\n0  1  1  1     69779\n1  0  0  0     10856\n1  0  0  1     19447\n1  0  1  0         0  <-\n1  0  1  1      5985\n1  1  0  0    104826\n1  1  0  1     46284\n1  1  1  0      5216\n1  1  1  1    125286\n",
+      "errores": ""
+    },
+    {
+      "id": "n6",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pruebas.cpp corre.cpp -o corre && ./corre n6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n6, 1048576 vueltas\nr1 r2 x\n1  0  1    305381  <-\n1  0  2    599001\n1  2  1    128217\n1  2  2     15977\n",
+      "errores": ""
+    }
+  ]
+}

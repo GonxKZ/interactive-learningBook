@@ -1,0 +1,11 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/tamano-en-el-tipo",
+  "titulo": "Una función para arrays de diez, y otra para todos",
+  "archivos": ["diez.rs", "trozo.rs", "olvida.c"],
+  "pasos": [
+    { "id": "diez", "titulo": "Con el tamaño en el tipo, en Rust", "orden": "rustc diez.rs", "espera": { "clase": "no-compila", "diagnostico": "expected an array with a size of 10, found one with a size of 20" } },
+    { "id": "trozo", "titulo": "Con un trozo de array, en Rust", "orden": "rustc trozo.rs && ./trozo", "espera": { "clase": "exito", "salida": { "contiene": "20" } } },
+    { "id": "olvida", "titulo": "En C, que olvida el tamaño al llamar", "orden": "gcc olvida.c -o olvida && ./olvida", "espera": { "clase": "avisa", "diagnostico": "will return size of" } }
+  ],
+  "determinista": true
+}

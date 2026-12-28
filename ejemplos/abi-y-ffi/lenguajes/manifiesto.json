@@ -1,0 +1,141 @@
+{
+  "id": "abi-y-ffi/lenguajes",
+  "titulo": "Las partículas de C, desde otros tres lenguajes",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "particula.py",
+    "usa.py",
+    "sin_decirlo.py",
+    "cambiada.py",
+    "desde_rust.rs",
+    "sin_repr.rs",
+    "tamanos.rs",
+    "DesdeJava.java",
+    "SinHueco.java"
+  ],
+  "pasos": [
+    {
+      "id": "biblioteca",
+      "titulo": "La biblioteca",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared fisica.c -lm -o libfisica.so\nnm -D --defined-only libfisica.so",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T rapidez"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "Desde Python",
+      "orden": "python3 usa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez 5.0"
+        }
+      }
+    },
+    {
+      "id": "sin-tipo",
+      "titulo": "Sin decir qué devuelve",
+      "orden": "python3 sin_decirlo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez 0"
+        }
+      }
+    },
+    {
+      "id": "sin-envolver",
+      "titulo": "Un argumento sin tipo",
+      "orden": "python3 -c \"from usa import *; fisica.avanza(byref(p), 0.25)\" 2>&1 >/dev/null | tail -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Don't know how to convert"
+        }
+      }
+    },
+    {
+      "id": "cambiada",
+      "titulo": "Con los campos en otro orden",
+      "orden": "python3 cambiada.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez 10.0"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Desde Rust",
+      "orden": "rustc --edition 2024 -L . -C link-arg=-Wl,-rpath,'$ORIGIN' desde_rust.rs\n./desde_rust",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez 5"
+        }
+      }
+    },
+    {
+      "id": "avisa",
+      "titulo": "Sin `#[repr(C)]`",
+      "orden": "rustc --edition 2024 -L . -C link-arg=-Wl,-rpath,'$ORIGIN' sin_repr.rs 2>&1 |\n  grep -A 9 'not FFI-safe' | head -10",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "unspecified layout"
+        }
+      }
+    },
+    {
+      "id": "sin-repr",
+      "titulo": "Y lo que calcula",
+      "orden": "./sin_repr",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "edad está en el byte 20"
+        }
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "La misma `struct`, a la manera de cada uno",
+      "orden": "rustc --edition 2024 -A dead_code tamanos.rs && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "como en C: 16 bytes"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Desde Java",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java DesdeJava.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez 5.0"
+        }
+      }
+    },
+    {
+      "id": "sin-hueco",
+      "titulo": "Sin contar los tres bytes de relleno",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java SinHueco.java 2>&1 | head -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Invalid alignment constraint"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

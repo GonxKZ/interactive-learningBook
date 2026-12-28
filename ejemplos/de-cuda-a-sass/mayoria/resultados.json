@@ -1,0 +1,31 @@
+{
+  "id": "de-cuda-a-sass/mayoria",
+  "huella": "202cf39ff6b52217db2fa284ed97b7e8681d24c2cc22825d090972f29bb65b9c",
+  "huellas": {
+    "manifiesto": "449abd3b437860bbb6ea408c92799b9f29ab90f55e689d2dab9905887d916afd",
+    "archivos": [
+      {
+        "nombre": "mayoria.cu",
+        "huella": "77e5446690e042cabfe8844377ede57154ceb4fe57553c222232ac10c899b7cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:58:15.476Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -cubin mayoria.cu -o mayoria.cubin\nfor f in _Z7con_cppPj _Z7con_ptxPj; do\n  echo $f\n  cuobjdump -sass -fun $f mayoria.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_Z7con_cppPj\n0000  IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;\n0010  MOV R2, c[0x0][0x160] ;\n0020  IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x164] ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  LDG.E R0, [R2.64+0x4] ;\n0050  LDG.E R5, [R2.64+0x8] ;\n0060  LDG.E R4, [R2.64+0xc] ;\n0070  LOP3.LUT R5, R4, R0, R5, 0xe8, !PT ;\n0080  STG.E [R2.64], R5 ;\n0090  EXIT ;\n_Z7con_ptxPj\n0000  IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;\n0010  MOV R2, c[0x0][0x160] ;\n0020  IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x164] ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  LDG.E R0, [R2.64+0x4] ;\n0050  LDG.E R5, [R2.64+0x8] ;\n0060  LDG.E R4, [R2.64+0xc] ;\n0070  LOP3.LUT R5, R0, R5, R4, 0xe8, !PT ;\n0080  STG.E [R2.64], R5 ;\n0090  EXIT ;\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "maquinas-de-8-y-16-bits/cuentas",
+  "huella": "1170651264248d6d28363571c3fe1ec35cea81af371f5e68d2ebc73c3442b845",
+  "huellas": {
+    "manifiesto": "449acb7fe192b6324284e475aeaeca1b2283fb05d1aff96dd250beb78f41ec60",
+    "archivos": [
+      {
+        "nombre": "cuentas.c",
+        "huella": "f9202b52ac803af017a39c0cd8d90e43c565f2ade180384684af6a821d1cc945"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:24:27.379Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror cuentas.c -o cuentas && ./cuentas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un color, píxel a píxel       23.04 ms   138 %\nun color, de dos en dos        11.52 ms    69 %\nun color, de cuatro en cuatro   5.76 ms    34 %\nel fondo, con los latches     24.96 ms   149 %\nveinte cometas                 4.35 ms    26 %\n",
+      "errores": ""
+    }
+  ]
+}

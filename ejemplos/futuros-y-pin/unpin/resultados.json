@@ -1,0 +1,29 @@
+{
+  "id": "futuros-y-pin/unpin",
+  "huella": "cd65ef9978725fbbb2b76201760571b91c78d94bc3142cb753f8afcf0b15a3e8",
+  "huellas": {
+    "manifiesto": "a355f387f149293137643300e77b75c44a8a558d8656c054bda6ace82584d697",
+    "archivos": [
+      {
+        "nombre": "unpin.rs",
+        "huella": "84c08017343568d431c687a836871f081ae6e23786cf83eb302eae8bc9744655"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:11:41.281Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "tipos",
+      "orden": "rustc --edition 2024 unpin.rs && ./unpin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "i32          sí\nString       sí\n*const u8    sí\nSuelta       sí\nAtada        no\nVec<Atada>   no\n&mut Atada   sí\nBox<Atada>   sí\n",
+      "errores": ""
+    }
+  ]
+}

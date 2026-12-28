@@ -1,0 +1,9 @@
+---
+/** Todas las escenas de la máquina de estados y el hilo, una debajo de otra. */
+import { mesaDeEstadosOHilo } from '#dominio/instrumentos/ins-maquina-de-estados-o-hilo/instrumento.ts';
+import Mesa from '#ui/laboratorio/Mesa.astro';
+---
+
+{mesaDeEstadosOHilo.escenarios.map(({ id }) => (
+  <Mesa mesa="ins-maquina-de-estados-o-hilo" escena={id} />
+))}

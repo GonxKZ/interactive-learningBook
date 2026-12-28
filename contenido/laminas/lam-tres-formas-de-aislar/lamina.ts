@@ -15,7 +15,7 @@ const lamina: Lamina = {
     'Pone uno de cada clase. En una máquina puede haber cientos de contenedores y decenas de máquinas virtuales.',
     'La máquina virtual es de las que hace KVM, que son un proceso más de Linux. Con un hipervisor que ocupa toda la máquina, como ESX, no hay ningún Linux debajo.',
     'El grosor de las capas no dice nada. Lo que importa es cuáles hay y de quién es cada una.',
-    'No dibuja la red ni los discos, que también pasan por el núcleo o por el hipervisor.',
+    'No dibuja la red, que también pasa por el núcleo o por el hipervisor.',
   ],
   fuentes: [CLONE('CLONE_NEWNS a CLONE_NEWUTS'), OSTEP('§B.1'), BORG('§2.3 y §6')],
   piezas: [

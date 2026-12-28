@@ -1,0 +1,46 @@
+{
+  "id": "rx-concepto-sin-coste",
+  "titulo": "La misma función, sin restricción y con ella",
+  "archivo": "doble.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "template <std::integral T>",
+      "texto": "La condición se comprueba al compilar y después no queda nada de ella."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "_Z5atadaITkSt8integraliET_S0_:",
+      "texto": "Lo único que cambia es el nombre. El `Tk` y lo que le sigue dicen que `T` lleva un concepto delante."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "_Z5atadaIiET_S0_,",
+      "texto": "Un segundo nombre para la misma función, el que le ponía GCC antes de guardar en él la restricción. Así sigue enlazando lo que se compiló con una versión más vieja."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "_Z12con_clausulaIiQ8integralIT_EES0_S0_:",
+      "texto": "La `Q` presenta la cláusula `requires`. Clang escribe aquí otra cosa."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "Qsr3stdE8integral",
+      "texto": "El mismo trozo en Clang. Como el nombre no es igual, un archivo compilado con uno no encuentra la función del otro."
+    }
+  ]
+}

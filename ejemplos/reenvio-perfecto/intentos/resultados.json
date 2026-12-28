@@ -1,0 +1,70 @@
+{
+  "id": "reenvio-perfecto/intentos",
+  "huella": "2d911981ef3f7cb2d5398ae11239680f53a53ed987ff00b6b353f35ac37b4b6b",
+  "huellas": {
+    "manifiesto": "a03fa076a0a4754220fb100accddb1648c7c4ce5a58054827454b8fc77fd23fe",
+    "archivos": [
+      {
+        "nombre": "intentos.cpp",
+        "huella": "20a09f5ee6e747a1b1dfd5dc15ff5e12e636508c54fa10bf0380e34d1db590bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:00:53.500Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "intentos",
+      "orden": "g++ -std=c++23 -Wall -Wextra intentos.cpp -o intentos && ./intentos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Hola, Ana\n8\n",
+      "errores": ""
+    },
+    {
+      "id": "intentos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra intentos.cpp -o intentos && ./intentos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Hola, Ana\n8\n",
+      "errores": ""
+    },
+    {
+      "id": "temporal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTEMPORAL intentos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "intentos.cpp: In function ‘int main()’:\nintentos.cpp:19:34: error: cannot bind non-const lvalue reference of type ‘std::__cxx11::basic_string<char>&’ to an rvalue of type ‘std::string’ {aka ‘std::__cxx11::basic_string<char>’}\n   19 |     con_referencia(saludar, std::string(\"Ana\"));\n      |                                  ^~~~~~~~~~~~~\nintentos.cpp:8:29: note: initializing argument 2 of ‘void con_referencia(F, T&) [with F = void (*)(const std::__cxx11::basic_string<char>&); T = std::__cxx11::basic_string<char>]’\n    8 | void con_referencia(F f, T& x) { f(x); }\n      |                          ~~~^\n"
+    },
+    {
+      "id": "temporal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTEMPORAL intentos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "intentos.cpp:19:5: error: no matching function for call to 'con_referencia'\n   19 |     con_referencia(saludar, std::string(\"Ana\"));\n      |     ^~~~~~~~~~~~~~\nintentos.cpp:8:6: note: candidate function [with F = void (*)(const std::basic_string<char> &), T = std::basic_string<char>] not viable: expects an lvalue for 2nd argument\n    8 | void con_referencia(F f, T& x) { f(x); }\n      |      ^                   ~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "cambiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCAMBIAR intentos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "intentos.cpp: In instantiation of ‘void con_const(F, const T&) [with F = void (*)(int&); T = int]’:\nintentos.cpp:22:14:   required from here\n   22 |     con_const(subir, nota);\n      |     ~~~~~~~~~^~~~~~~~~~~~~\nintentos.cpp:11:36: error: binding reference of type ‘int&’ to ‘const int’ discards qualifiers\n   11 | void con_const(F f, T const& x) { f(x); }\n      |                                   ~^~~\n"
+    },
+    {
+      "id": "cambiar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCAMBIAR intentos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "intentos.cpp:11:37: error: binding reference of type 'int' to value of type 'const int' drops 'const' qualifier\n   11 | void con_const(F f, T const& x) { f(x); }\n      |                                     ^\nintentos.cpp:22:5: note: in instantiation of function template specialization 'con_const<void (*)(int &), int>' requested here\n   22 |     con_const(subir, nota);\n      |     ^\n1 error generated.\n"
+    }
+  ]
+}

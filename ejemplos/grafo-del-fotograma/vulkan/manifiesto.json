@@ -1,0 +1,82 @@
+{
+  "id": "grafo-del-fotograma/vulkan",
+  "titulo": "Dos imágenes de Vulkan en la misma memoria",
+  "archivos": [
+    "vulkan.h",
+    "maquina.hpp",
+    "barrera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "campos",
+      "titulo": "Dónde está cada campo de la barrera",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-missing-field-initializers barrera.cpp -o barrera -l:libvulkan.so.1 && ./barrera campos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "72"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Lo que pide el controlador para cada imagen",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json && ./barrera tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "profundidad"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "compartir",
+      "titulo": "Dos imágenes en el mismo sitio",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json && ./barrera compartir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "204"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "sombras",
+      "titulo": "Un mapa de sombras que se pinta y se lee",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json && ./barrera sombras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "valla",
+      "titulo": "Preguntar por una valla antes y después de esperar",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json && ./barrera valla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acabado"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

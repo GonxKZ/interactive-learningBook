@@ -1,0 +1,10 @@
+{
+  "id": "compiladores-que-se-compilan/tes",
+  "titulo": "Las T, en un programa",
+  "archivos": ["tes.py", "mudanza.py", "atajo.py"],
+  "pasos": [
+    {"id": "mudanza", "titulo": "De la máquina A a la B", "orden": "python3 mudanza.py", "espera": {"clase": "exito", "salida": {"contiene": "T(de='BCPL', a='B', en='B')"}}},
+    {"id": "atajo", "titulo": "Directamente en la B", "orden": "python3 atajo.py", "espera": {"clase": "termina-con", "codigo": 1}}
+  ],
+  "determinista": true
+}

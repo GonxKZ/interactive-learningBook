@@ -1,0 +1,33 @@
+{
+  "id": "sin-conocer-la-cache/calor",
+  "huella": "6d804e9b5ed5f3c62de8597c46aa2c6b8acdc0afcf609217ed5ed2d9a3ed2c69",
+  "huellas": {
+    "manifiesto": "a8ab6d10dcf2495b09e84269e0211e777ea7574d886feb26cacfd491e1459025",
+    "archivos": [
+      {
+        "nombre": "calor.cpp",
+        "huella": "af814ca1d533a8b57da40d4f6165b4d21f2b6df816f09641ebc668a45a4c8011"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "ed32bb8796b680aa9ccdca3b6ed30d8cd4dab9e86d8fb36c5b8d6faff0ec07de"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:16:48.156Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra calor.cpp -o calor && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 de 3 dan los mismos bits\ncómo       instr.        L1        L2       TLB\npasos        13.0    0.2500    0.2500   0.00392\ntrapecios    63.2    0.0039    0.0039   0.00006\nbase         13.2    0.0039    0.0039   0.00006\n",
+      "errores": ""
+    }
+  ]
+}

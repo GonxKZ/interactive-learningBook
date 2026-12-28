@@ -1,0 +1,57 @@
+{
+  "id": "mover-lo-vivo/copia",
+  "huella": "5017f40445b33516679acf7fda380f0a00b8f733a2549c985550ebf24e7029dc",
+  "huellas": {
+    "manifiesto": "c59f91016a2f094b080163f9c05fb3d45f488430d9cec2423a7a0db8d768128c",
+    "archivos": [
+      {
+        "nombre": "cheney.py",
+        "huella": "70420dbf5c394c1893d34276e885b2be2ddc6978181f2f39ccb97008aab2e0ac"
+      },
+      {
+        "nombre": "siete.py",
+        "huella": "7eaa0c28c13a1ab879518f1bd94711fd9fe7163c644997bdc473740d02de1c8d"
+      },
+      {
+        "nombre": "sin_nota.py",
+        "huella": "c92325288fef5792043cbaf4a16d617672bd1846dec8f779959d6cdd074bcb7a"
+      },
+      {
+        "nombre": "cuanto.py",
+        "huella": "1524cd008978acc4ec12530caad7404a274f40205a825ac11b4c13a042a0ed35"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:33:06.495Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "siete",
+      "orden": "python3 siete.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes: 0:f(18, ·)  3:e(0, ·)  6:d(3, ·)  9:c(3, ·)  12:x(6, ·)  15:b(6, 3)  18:a(15, 9) \n\nmira=21 libre=24  21:a(15, 9)\nmira=24 libre=30  21:a(24, 27)  24:b(6, 3)  27:c(3, ·)\nmira=27 libre=36  21:a(24, 27)  24:b(30, 33)  27:c(3, ·)  30:d(3, ·)  33:e(0, ·)\nmira=30 libre=36  21:a(24, 27)  24:b(30, 33)  27:c(33, ·)  30:d(3, ·)  33:e(0, ·)\nmira=33 libre=36  21:a(24, 27)  24:b(30, 33)  27:c(33, ·)  30:d(33, ·)  33:e(0, ·)\nmira=36 libre=39  21:a(24, 27)  24:b(30, 33)  27:c(33, ·)  30:d(33, ·)  33:e(36, ·)  36:f(18, ·)\n\ndespués: 21:a(24, 27)  24:b(30, 33)  27:c(33, ·)  30:d(33, ·)  33:e(36, ·)  36:f(21, ·)\nla primera celda de cada sitio viejo: [36, 33, 30, 27, 'x', 24, 21]\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-nota",
+      "orden": "python3 sin_nota.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mira=21 libre=24  21:arriba(3, 6)\nmira=24 libre=30  21:arriba(24, 27)  24:uno(0, ·)  27:otro(0, ·)\nmira=27 libre=33  21:arriba(24, 27)  24:uno(30, ·)  27:otro(0, ·)  30:abajo(·, ·)\nmira=30 libre=36  21:arriba(24, 27)  24:uno(30, ·)  27:otro(33, ·)  30:abajo(·, ·)  33:abajo(·, ·)\nmira=33 libre=36  21:arriba(24, 27)  24:uno(30, ·)  27:otro(33, ·)  30:abajo(·, ·)  33:abajo(·, ·)\n\nhabía 4 objetos y hay 5 copias: 21:arriba(24, 27)  24:uno(30, ·)  27:otro(33, ·)  30:abajo(·, ·)  33:abajo(·, ·)\n",
+      "errores": ""
+    },
+    {
+      "id": "cuanto",
+      "orden": "python3 cuanto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada mitad   recogidas   MB copiados\n    1.5 MB          37            37\n      2 MB          18            18\n      3 MB           9             9\n      6 MB           3             3\n     11 MB           1             1\n",
+      "errores": ""
+    }
+  ]
+}

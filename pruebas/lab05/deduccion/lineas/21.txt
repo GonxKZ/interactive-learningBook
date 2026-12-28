@@ -19,7 +19,7 @@ f(p, p);
   [Escribir la función que sale] Con `Ts = <int, int>`, los parámetros quedan así: `f(int *, int *)`.
   [Pasar `p`] `p` llega a `int *` tal como es.
   [Pasar `p`] `p` llega a `int *` tal como es.
-  [Elegir entre las que valen] `template <class T, class... Ts> int f(T &&x, Ts *... xs)` y `template <class... Ts> long f(Ts *... xs)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de una no encaja sobre el de la otra, ni al revés. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+  [Elegir entre las que valen] `template <class T, class... Ts> int f(T &&x, Ts *... xs)` y `template <class... Ts> long f(Ts *... xs)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de una no encaja sobre el de la otra, ni al revés. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
 
 template <class T, class... Ts> int f(T &&x, Ts *...xs); template <class... Ts> long f(Ts *...xs);
 f(3);
@@ -30,7 +30,7 @@ f(3);
   [Decidir `Ts`] Para el paquete `Ts` no ha llegado ningún argumento, y se queda vacío.
   [Escribir la función que sale] Con `T = int` y `Ts = <>`, los parámetros quedan así: `f(int &&)`.
   [Pasar `3`] `int &&` se liga a un temporal en el que se guarda `3`.
-  [Apoyar `*` sobre `int`] `*` sobre `int`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `*` sobre `int`] `*` sobre `int`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class... Ts> long f(Ts *... xs)`] `template <class... Ts> long f(Ts *... xs)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Se queda con la llamada `template <class T, class... Ts> int f(T &&x, Ts *... xs)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
 
@@ -311,7 +311,7 @@ f(p, {1, 2});
   [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *, std::initializer_list<int>)`.
   [Pasar `p`] `p` llega a `int *` tal como es.
   [Pasar `{1, 2}`] `{1, 2}` llena `std::initializer_list<int>` elemento a elemento.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T *x, std::initializer_list<int> y)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T *x, std::initializer_list<int> y)`. Reciben los argumentos igual de bien, y esta es más concreta: el patrón de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
 
 void h1(int &&); void k1(int &); template <class T> void f(void (*x)(T &));
 f(h1);
@@ -380,8 +380,8 @@ struct S { int n; S &yo() &; };
 extern int *p;
 struct Otra { int n; }; template <class T> void f(T S::*x);
 f(p);
-  => error: `T S::*x` no encaja sobre `p`. El molde pide un puntero a miembro, y debajo hay un puntero: `int *`.
-  [Apoyar `S::*` sobre `*`] `S::*` sobre `*`. El molde pide un puntero a miembro, y debajo hay un puntero: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `T S::*x` no encaja sobre `p`. El patrón pide un puntero a miembro, y debajo hay un puntero: `int *`.
+  [Apoyar `S::*` sobre `*`] `S::*` sobre `*`. El patrón pide un puntero a miembro, y debajo hay un puntero: `int *`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(T S::*x)`] `template <class T> void f(T S::*x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 struct S { int n; S &yo() &; };
@@ -410,8 +410,8 @@ f(&Otra::n);
 extern int *p;
 struct Otra { int n; }; template <class T, class U> void f(T U::*x);
 f(p);
-  => error: `T U::*x` no encaja sobre `p`. El molde pide un puntero a miembro, y debajo hay un puntero: `int *`.
-  [Apoyar `U::*` sobre `*`] `U::*` sobre `*`. El molde pide un puntero a miembro, y debajo hay un puntero: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `T U::*x` no encaja sobre `p`. El patrón pide un puntero a miembro, y debajo hay un puntero: `int *`.
+  [Apoyar `U::*` sobre `*`] `U::*` sobre `*`. El patrón pide un puntero a miembro, y debajo hay un puntero: `int *`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T, class U> void f(T U::*x)`] `template <class T, class U> void f(T U::*x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 int muchos(int, ...); template <class R, class A> void f(R (*x)(A));
@@ -460,10 +460,10 @@ f(g);
 
 int s1(); int s2() noexcept; template <class T> void f(T (*x)() noexcept);
 f(s1);
-  => error: `T (*x)() noexcept` no encaja sobre `s1`. El molde pide una función `noexcept`, y esta puede lanzar.
+  => error: `T (*x)() noexcept` no encaja sobre `s1`. El patrón pide una función `noexcept`, y esta puede lanzar.
   [Preparar la pareja `T (*x)() noexcept` sobre `s1`] Se pide un valor, y las funciones no se copian: llega un puntero, `int (*)()`. Lo dice `[temp.deduct.call]` ¶2.2.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `()` sobre `()`] `()` sobre `()`. El molde pide una función `noexcept`, y esta puede lanzar. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `()` sobre `()`] `()` sobre `()`. El patrón pide una función `noexcept`, y esta puede lanzar. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(T (*x)() noexcept)`] `template <class T> void f(T (*x)() noexcept)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 int s1(); int s2() noexcept; template <class T> void f(T (*x)() noexcept);
@@ -522,6 +522,6 @@ f(s2);
 enum class E { uno, dos };
 enum class E { uno }; template <class T> void f(std::vector<T> x);
 f(E::uno);
-  => error: `std::vector<T> x` no encaja sobre `E::uno`. El molde pide un `std::vector` con algo dentro, y debajo hay `E`.
-  [Apoyar `std::vector<T>` sobre `E`] `std::vector<T>` sobre `E`. El molde pide un `std::vector` con algo dentro, y debajo hay `E`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `std::vector<T> x` no encaja sobre `E::uno`. El patrón pide un `std::vector` con algo dentro, y debajo hay `E`.
+  [Apoyar `std::vector<T>` sobre `E`] `std::vector<T>` sobre `E`. El patrón pide un `std::vector` con algo dentro, y debajo hay `E`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(std::vector<T> x)`] `template <class T> void f(std::vector<T> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.

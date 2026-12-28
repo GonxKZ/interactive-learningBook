@@ -1,0 +1,54 @@
+{
+  "id": "envoltorio-de-invocacion/miembro",
+  "huella": "237dc9dd396946e11a46331cf39c1bdc8675aec2249ca58819f2e01d94bcfb70",
+  "huellas": {
+    "manifiesto": "11588bbb94ca4727cf5f2c36c1787e34ec10bdb435e466edc5cc421cfb3efe42",
+    "archivos": [
+      {
+        "nombre": "edad.cpp",
+        "huella": "c0927b80fa5153cd56529378fdf15786690d1fdd743855b94c8bed47b8c4d1d5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:54:45.945Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "edad",
+      "orden": "g++ -std=c++23 -Wall -Wextra edad.cpp -o edad && ./edad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "31\n",
+      "errores": ""
+    },
+    {
+      "id": "edad-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra edad.cpp -o edad && ./edad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "31\n",
+      "errores": ""
+    },
+    {
+      "id": "parentesis",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPARENTESIS edad.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "edad.cpp: In instantiation of ‘decltype(auto) con_parentesis(F&&, Args&& ...) [with F = int Persona::*; Args = {Persona&}]’:\nedad.cpp:22:38:   required from here\n   22 |     std::println(\"{}\", con_parentesis(&Persona::edad, ana));\n      |                        ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~\nedad.cpp:11:30: error: expression cannot be used as a function\n   11 |     return std::forward<F>(f)(std::forward<Args>(args)...);\n      |            ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "parentesis-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPARENTESIS edad.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "edad.cpp:11:12: error: called object type 'int Persona::*' is not a function or function pointer\n   11 |     return std::forward<F>(f)(std::forward<Args>(args)...);\n      |            ^~~~~~~~~~~~~~~~~~\nedad.cpp:22:24: note: in instantiation of function template specialization 'con_parentesis<int Persona::*, Persona &>' requested here\n   22 |     std::println(\"{}\", con_parentesis(&Persona::edad, ana));\n      |                        ^\n1 error generated.\n"
+    }
+  ]
+}

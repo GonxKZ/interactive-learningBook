@@ -1,0 +1,30 @@
+{
+  "id": "viaje-de-una-suma/pantalla",
+  "huella": "ec71bf57941b66ae062c0600463983224f4638f954705ab3de5cfbbe347c4c71",
+  "huellas": {
+    "manifiesto": "70afc678a53b6786f1f2c1918115ec0e28d0fb8e0d527e5f7a434319aaef3bae",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "bf8c6d82d596be851804b45e3d7f2203cad5d5d5c1eb64759647c16ab1003028"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:06:01.971Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "escribir",
+      "orden": "gcc -std=c23 -O2 -Wall suma.c -o suma && strace -e trace=write ./suma 2>&1 >/dev/null | head -1\n./suma | od -An -tx1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "write(1, \"8392358.0\\n\", 10)             = 10\n 38 33 39 32 33 35 38 2e 30 0a\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "recoleccion-generacional/tarjetas",
+  "titulo": "Mil escrituras juntas y mil repartidas",
+  "archivos": [
+    "Tarjetas.java"
+  ],
+  "pasos": [
+    {
+      "id": "cuantas",
+      "titulo": "Tarjetas que se han mirado al recoger",
+      "orden": "javac Tarjetas.java\nfor c in ninguna seguidas revueltas; do echo \"$c: $(java -XX:+UseG1GC -Xms512m -Xmx512m -Xlog:gc+phases=trace Tarjetas $c | grep -m 1 'Scanned Cards' | grep -oE 'Sum: [0-9]+' | cut -d ' ' -f 2) tarjetas\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tarjetas"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

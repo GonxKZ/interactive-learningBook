@@ -1,0 +1,41 @@
+{
+  "id": "verificar-rust/maximo",
+  "huella": "dc487173c421c8bafcfb914653e4286922f870fc88b4b8a460f829d47fa8bf65",
+  "huellas": {
+    "manifiesto": "ebb2cc4c4611e81f6a5b18b26bad70dacd497dd5d7f7a5d163c4a5c2e05076da",
+    "archivos": [
+      {
+        "nombre": "maximo.rs",
+        "huella": "8db2dee4ba75bc82cb284e856c2a8710ae00e08302e235baf0e51dae0daf3c5e"
+      },
+      {
+        "nombre": "completa.rs",
+        "huella": "29c6041fb8a11af044abbcfc683ea4f9a5203c6f532a732bfca696add8ac9f82"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:08.308Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "kani": "Kani Rust Verifier 0.69.0 (standalone)",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "corta",
+      "orden": "kani --output-format=terse maximo.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Kani Rust Verifier 0.69.0 (standalone)\nCBMC 6.11.0\nChecking harness ninguno_lo_pasa...\n\nVERIFICATION RESULT:\n ** 0 of 1 failed\n\nVERIFICATION:- SUCCESSFUL\n\nManual Harness Summary:\nComplete - 1 successfully verified harnesses, 0 failures, 1 total.\n",
+      "errores": ""
+    },
+    {
+      "id": "completa",
+      "orden": "kani -Z concrete-playback --concrete-playback=print --output-format=terse completa.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "Kani Rust Verifier 0.69.0 (standalone)\nCBMC 6.11.0\nChecking harness es_uno_de_los_tres...\n\nVERIFICATION RESULT:\n ** 1 of 2 failed\nFailed Checks: assertion failed: m == a || m == b || m == c\n File: \"completa.rs\", line 11, in es_uno_de_los_tres\n\nVERIFICATION:- FAILED\n\nConcrete playback unit test for `es_uno_de_los_tres`:\n```\n/// Test generated for harness `es_uno_de_los_tres` \n///\n/// Check for `panic`: \"assertion failed: m == a || m == b || m == c\"\n\n#[test]\nfn kani_concrete_playback_es_uno_de_los_tres_6792773605155056482() {\n    let concrete_vals: Vec<Vec<u8>> = vec![\n        // 18\n        vec![18],\n        // 0\n        vec![0],\n        // 4\n        vec![4],\n    ];\n    kani::concrete_playback_run(concrete_vals, es_uno_de_los_tres);\n}\n```\nINFO: To automatically add the concrete playback unit test(s) to the src code, run Kani with `--concrete-playback=inplace`.\nManual Harness Summary:\nVerification failed for - es_uno_de_los_tres\nComplete - 0 successfully verified harnesses, 1 failures, 1 total.\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "corutinas-en-cpp/fallos",
+  "huella": "c0fc90def7a739cfb09d9552bf0b4f59f762c39545faad2b65f2e0017e4b7c8c",
+  "huellas": {
+    "manifiesto": "a8dd5ad834da82a1411d158d7b8d4fa90c405dabf1bee8d8215ef61798d713fd",
+    "archivos": [
+      {
+        "nombre": "tarea.hpp",
+        "huella": "1bfbe5e262b8b7ead94f166f843084cbbdc3e72a8853da68774f44d180248946"
+      },
+      {
+        "nombre": "generador.hpp",
+        "huella": "65f4005e44d890d1db87e5e222fd0cc37bb73ee572bdaade0321bb026b1d298e"
+      },
+      {
+        "nombre": "entrega.cpp",
+        "huella": "8b15afa68d5cf3cec9e926ee6115b21555869441323a67947dec74ca5637ef20"
+      },
+      {
+        "nombre": "generador-roto.cpp",
+        "huella": "7f05e2653aaeac60166c76b44c193e87cdf164a76a5f7e6760c203b1db97f455"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:01:41.866Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "entrega",
+      "orden": "g++ -std=c++23 -Wall -Wextra entrega.cpp -o entrega && ./entrega",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  leo «443»\npuerto 443\n  leo «ochenta»\n  no vale. Uso el 8080\npuerto 8080\n",
+      "errores": ""
+    },
+    {
+      "id": "generador",
+      "orden": "g++ -std=c++23 -Wall -Wextra generador-roto.cpp -o generador-roto && ./generador-roto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1: 6\n2: 12\n3: no se puede dividir entre cero\n",
+      "errores": ""
+    }
+  ]
+}

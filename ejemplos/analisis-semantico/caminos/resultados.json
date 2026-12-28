@@ -1,0 +1,68 @@
+{
+  "id": "analisis-semantico/caminos",
+  "huella": "9196b85868496938345d4986026e6c3d3db95c6d61c029bc583b06bb1565ea4a",
+  "huellas": {
+    "manifiesto": "f0c8e1a1e81416d411f2a085f0a448fa7d6ad67ceef15dc77de29896a49675f7",
+    "archivos": [
+      {
+        "nombre": "Mesas.java",
+        "huella": "41817df704570bd63647cf2da6dbfe4fb626f11f62fe2ad129e27d93c56141d8"
+      },
+      {
+        "nombre": "Signo.java",
+        "huella": "43a39b18cd0f50369a13e6a9923cd0a11194f41703631e793a5f86e843799cde"
+      },
+      {
+        "nombre": "signo.c",
+        "huella": "7a2d169c5210f139106bfa144cb4c5f5d545cce7ab19cc21d6349382420236e6"
+      },
+      {
+        "nombre": "signo.rs",
+        "huella": "2195b46715df2db48fd9fc613507877afd5df374d1f9f0307bd1864f830eefba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:38:51.083Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -c signo.c\nclang -std=c23 -c signo.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "signo.c: In function ‘signo’:\nsigno.c:5:1: warning: control reaches end of non-void function [-Wreturn-type]\n    5 | }\n      | ^\nsigno.c:5:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]\n    5 | }\n      | ^\n1 warning generated.\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Signo.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Signo.java:6: error: missing return statement\n    }\n    ^\n1 error\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --crate-type=lib signo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0317]: `if` may be missing an `else` clause\n --> signo.rs:4:5\n  |\n1 | pub fn signo(n: i32) -> &'static str {\n  |                         ------------ expected `&'static str` because of this return type\n...\n4 |     if n == 0 { return \"cero\"; }\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&str`, found `()`\n  |\n  = note: `if` expressions without `else` evaluate to `()`\n  = help: consider adding an `else` block that evaluates to the expected type\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0317`.\n"
+    },
+    {
+      "id": "sin-valor",
+      "orden": "javac Mesas.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Mesas.java:5: error: variable mesas might not have been initialized\n        return 4 * mesas;\n                   ^\n1 error\n"
+    }
+  ]
+}

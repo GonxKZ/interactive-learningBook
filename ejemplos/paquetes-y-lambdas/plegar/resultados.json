@@ -1,0 +1,130 @@
+{
+  "id": "paquetes-y-lambdas/plegar",
+  "huella": "e02b2b4d66afff1fa2cccb8ec531badb4b38dd32d52b211a3a1fb18091a7ad3d",
+  "huellas": {
+    "manifiesto": "7b578403993a693c61fe6b9df4fbbe0d4b9bbd1a1b9f4ca35d368a610b3b844a",
+    "archivos": [
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "df252749608ee6f8e78d51c8d331d5b135bcb240406efb651c7c22c4cb59ac96"
+      },
+      {
+        "nombre": "vacios.cpp",
+        "huella": "218208b3744bccf72518967c9f87e3321a367beb9fd594c49fb8cc9506ac4b47"
+      },
+      {
+        "nombre": "vacio.cpp",
+        "huella": "c94b54fb912f9ed2caf92b3232ec23121da9085077edc557da324cbe5c8d04c5"
+      },
+      {
+        "nombre": "precedencia.cpp",
+        "huella": "7dcff51924e77082c91b74f21eca789598ceadfe659c86505c63d1229e2f023b"
+      },
+      {
+        "nombre": "sin-parentesis.cpp",
+        "huella": "144378690a69de04c36230cbb04e652463a362c82c78c3acc7b7802df42caa16"
+      },
+      {
+        "nombre": "corto.cpp",
+        "huella": "c7c10493e50d2d054bc6db0cebf55d5e9fd930337c1f9d24f174bae39bfa0571"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:16:42.995Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuatro",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 9\n85 -91\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 9\n85 -91\n",
+      "errores": ""
+    },
+    {
+      "id": "vacios",
+      "orden": "g++ -std=c++23 -Wall -Wextra vacios.cpp -o vacios && ./vacios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false 0\n",
+      "errores": ""
+    },
+    {
+      "id": "vacios-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vacios.cpp -o vacios && ./vacios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false 0\n",
+      "errores": ""
+    },
+    {
+      "id": "vacio",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c vacio.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "vacio.cpp: In instantiation of ‘int resta(auto:1 ...) [with auto:1 = {}]’:\nvacio.cpp:3:26:   required from here\n    3 | int main() { return resta(); }\n      |                     ~~~~~^~\nvacio.cpp:1:36: error: fold of empty expansion over operator-\n    1 | int resta(auto... n) { return (... - n); }\n      |                               ~~~~~^~~~\n"
+    },
+    {
+      "id": "vacio-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c vacio.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "vacio.cpp:1:32: error: unary fold expression has empty expansion for operator '-' with no fallback value\n    1 | int resta(auto... n) { return (... - n); }\n      |                                ^\nvacio.cpp:3:21: note: in instantiation of function template specialization 'resta<>' requested here\n    3 | int main() { return resta(); }\n      |                     ^\n1 error generated.\n"
+    },
+    {
+      "id": "precedencia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c precedencia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "precedencia.cpp: In function ‘int dobles(auto:1 ...)’:\nprecedencia.cpp:1:43: error: no unexpanded parameter packs in binary fold [-Wtemplate-body]\n    1 | int dobles(auto... n) { return (0 + ... + 2 * n); }\n      |                                           ^\nprecedencia.cpp:1:44: error: expected ‘)’ before ‘*’ token [-Wtemplate-body]\n    1 | int dobles(auto... n) { return (0 + ... + 2 * n); }\n      |                                ~           ^~\n      |                                            )\nprecedencia.cpp: In instantiation of ‘int dobles(auto:1 ...) [with auto:1 = {int, int, int}]’:\nprecedencia.cpp:3:27:   required from here\n    3 | int main() { return dobles(1, 2, 3); }\n      |                     ~~~~~~^~~~~~~~~\nprecedencia.cpp:1:16: warning: unused parameter ‘n#0’ [-Wunused-parameter]\n    1 | int dobles(auto... n) { return (0 + ... + 2 * n); }\n      |            ~~~~^~~~~\nprecedencia.cpp:1:16: warning: unused parameter ‘n#1’ [-Wunused-parameter]\nprecedencia.cpp:1:16: warning: unused parameter ‘n#2’ [-Wunused-parameter]\n"
+    },
+    {
+      "id": "precedencia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c precedencia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "precedencia.cpp:1:45: error: expression not permitted as operand of fold expression\n    1 | int dobles(auto... n) { return (0 + ... + 2 * n); }\n      |                                           ~~^~~\n      |                                           (   )\n1 error generated.\n"
+    },
+    {
+      "id": "sin-parentesis",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-parentesis.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-parentesis.cpp: In function ‘int suma(auto:1 ...)’:\nsin-parentesis.cpp:1:30: error: parameter packs not expanded with ‘...’: [-Wtemplate-body]\n    1 | int suma(auto... n) { return n + ...; }\n      |                              ^\nsin-parentesis.cpp:1:30: note:         ‘n’\nsin-parentesis.cpp:1:31: error: expected ‘;’ before ‘+’ token [-Wtemplate-body]\n    1 | int suma(auto... n) { return n + ...; }\n      |                               ^~\n      |                               ;\nsin-parentesis.cpp:1:34: error: expected primary-expression before ‘...’ token [-Wtemplate-body]\n    1 | int suma(auto... n) { return n + ...; }\n      |                                  ^~~\n"
+    },
+    {
+      "id": "corto",
+      "orden": "g++ -std=c++23 -Wall -Wextra corto.cpp -o corto && ./corto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "miro el 2, miro el 4, miro el 7, false\n",
+      "errores": ""
+    },
+    {
+      "id": "corto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra corto.cpp -o corto && ./corto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "miro el 2, miro el 4, miro el 7, false\n",
+      "errores": ""
+    }
+  ]
+}

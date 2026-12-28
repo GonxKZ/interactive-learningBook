@@ -1,0 +1,46 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/barajado",
+  "huella": "1f3d5839c16f3ba6b3be996b790aba7ece13b19987f591ac18a5926224598cfb",
+  "huellas": {
+    "manifiesto": "745bdfe1bc5fd56126945253cb9e84fd013497292d7646100815302e65d5433b",
+    "archivos": [
+      {
+        "nombre": "barajado.cu",
+        "huella": "4776c73b948123bb968bb28980222bec52ca9f318ca712e090e2fc3bfab9529c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:10:31.765Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 33.53
+  },
+  "pasos": [
+    {
+      "id": "rondas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 barajado.cu -o barajado && ./barajado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carril         0   1   2   3   4   5   6   7\n\n__shfl_down_sync\nal empezar     3   1   4   1   5   9   2   6\ndistancia 4    8  10   6   7  10  18   4  12\ndistancia 2   14  17  16  25  14  30   8  24\ndistancia 1   31  33  41  39  44  38  32  48\n\n__shfl_xor_sync\nal empezar     3   1   4   1   5   9   2   6\ndistancia 4    8  10   6   7   8  10   6   7\ndistancia 2   14  17  14  17  14  17  14  17\ndistancia 1   31  31  31  31  31  31  31  31\n\nlos 32: el carril 0 tiene 124 y el 21, con xor, 124\n",
+      "errores": ""
+    },
+    {
+      "id": "redux",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin barajado.cu -o barajado.cubin && cuobjdump -sass -fun '_Z10de_una_vezPi' barajado.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R2, SR_TID.X ;\n0020  MOV R3, 0x4 ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  IMAD.WIDE.U32 R2, R2, R3, c[0x0][0x160] ;\n0050  LDG.E R0, [R2.64] ;\n0060  REDUX.SUM.S32 UR6, R0 ;\n0070  MOV R5, UR6 ;\n0080  STG.E [R2.64], R5 ;\n0090  EXIT ;\n",
+      "errores": ""
+    }
+  ]
+}

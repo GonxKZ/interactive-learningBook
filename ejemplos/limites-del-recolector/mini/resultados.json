@@ -1,0 +1,105 @@
+{
+  "id": "limites-del-recolector/mini",
+  "huella": "9dbea2b9ea02dca711a61aebaa91e4ec563c50042cf2ab0906d02b2399c873c4",
+  "huellas": {
+    "manifiesto": "efb591dca17b09cd377cb158daa0da64fe7c7b8fe2f98a8cdc212a21ba4aca79",
+    "archivos": [
+      {
+        "nombre": "recolector.ts",
+        "huella": "9dadbf3fcf3e7365495752e6e92f77c050854ba33e10ee0c29bcc62f9368ba2a"
+      },
+      {
+        "nombre": "con-prisa.ts",
+        "huella": "61471bfe6f8f4832f70a04c485b058bec4add7fba2028f4267960a0bbba409fc"
+      },
+      {
+        "nombre": "guarda-textos.ts",
+        "huella": "ff8086fc708cf6e699be754c588f29614d0c15255066453344bde874adac2659"
+      },
+      {
+        "nombre": "ejecuta.ts",
+        "huella": "4ad016d70b083298872b333446cdb18edad806bf5dd6b03f09d0e88ccc4a5a03"
+      },
+      {
+        "nombre": "camino.l",
+        "huella": "dcc3ae02b2b61de5f90fbff3f52b5f24de26892c2f585870e9f587c8cda4e944"
+      },
+      {
+        "nombre": "nombres.l",
+        "huella": "b1676bfe2d0526ab85619205d787d167b85ae1cb0126c849b13f2414015fea11"
+      },
+      {
+        "nombre": "contador.l",
+        "huella": "45326adfdc5b5ce7af132eadc30ed140e2f60719e529b4f18fd346a8207b6904"
+      },
+      {
+        "nombre": "arbol.ts",
+        "huella": "75987c5fe64e0abee15feb3fc856c85ac1040da2e1ce1d6a9c82c954756d2819"
+      },
+      {
+        "nombre": "codigo.ts",
+        "huella": "8d52641db8b6290e4fa100fb74ec6beb46c9da9b327bf73de5719f6db8454ac3"
+      },
+      {
+        "nombre": "compilador.ts",
+        "huella": "00d54ad3a629218181b33fc7b8a93fb491adacaec00b128d0c999495a2fb1172"
+      },
+      {
+        "nombre": "leer.ts",
+        "huella": "4bbb39695a33fd6f1e0c55f2c3a91aa36b2018d0d00a3343f9f5b5f02cde22f0"
+      },
+      {
+        "nombre": "maquina.ts",
+        "huella": "12bdafe06e9a7db7140dd4f0bc73b1468de8362b8de0120bfdec115188b7bc53"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:19:41.230Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "camino",
+      "orden": "node ejecuta.ts camino.l --cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "había 9, quedan 8; textos, 0\nhabía 17, quedan 7; textos, 0\nhabía 15, quedan 7; textos, 0\nhabía 15, quedan 7; textos, 0\nhabía 15, quedan 7; textos, 0\nacaba en x = 21\n",
+      "errores": ""
+    },
+    {
+      "id": "con-prisa",
+      "orden": "node ejecuta.ts camino.l --con-prisa && node ejecuta.ts contador.l --con-prisa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "acaba en x = 21\na: 3, b: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "estres",
+      "orden": "for p in camino contador; do echo \"$p, metiendo antes: $(node ejecuta.ts $p.l --estres)\"; echo \"$p, con prisa: $(node ejecuta.ts $p.l --con-prisa --estres)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "camino, metiendo antes: acaba en x = 21\ncamino, con prisa: se rompe en la línea 5: no es una estructura\ncontador, metiendo antes: a: 3, b: 1\ncontador, con prisa: se rompe en la línea 4: no está\n",
+      "errores": ""
+    },
+    {
+      "id": "textos",
+      "orden": "node ejecuta.ts nombres.l --cuenta | tail -n 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "había 9, quedan 3; textos, 3\nhabía 9, quedan 3; textos, 3\nhola, 99\n",
+      "errores": ""
+    },
+    {
+      "id": "textos-raiz",
+      "orden": "node ejecuta.ts nombres.l --guarda-textos --cuenta | tail -n 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "había 9, quedan 3; textos, 194\nhabía 9, quedan 3; textos, 200\nhola, 99\n",
+      "errores": ""
+    }
+  ]
+}

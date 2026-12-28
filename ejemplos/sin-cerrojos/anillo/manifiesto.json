@@ -1,0 +1,28 @@
+{
+  "id": "sin-cerrojos/anillo",
+  "titulo": "Uno mete y otro saca",
+  "archivos": [
+    "anillo.h",
+    "cerrojo.h",
+    "reloj.h",
+    "anillo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "anillo",
+      "titulo": "Cinco mil datos de un núcleo a otro",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra anillo.cpp -o anillo && ./anillo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "anillo con copia +[1-9]\\d*\\n[\\s\\S]*cada \\d+ datos\\nquien saca, una vez cada \\d+"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

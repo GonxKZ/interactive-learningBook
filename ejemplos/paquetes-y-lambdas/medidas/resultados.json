@@ -1,0 +1,58 @@
+{
+  "id": "paquetes-y-lambdas/medidas",
+  "huella": "a989abc462e88f569c0ea0d76b120e18b7ccb165ad3b881f99218a7c6c0057f6",
+  "huellas": {
+    "manifiesto": "ef75552f49e02c4e634a60ce1ba0816e1e4285a456465c05fc9f40e2ac84982a",
+    "archivos": [
+      {
+        "nombre": "medidas.cpp",
+        "huella": "bbc612601fb97d711cd0192e78572443b09f0d9ca19d0ecb46f184b6c5ca9188"
+      },
+      {
+        "nombre": "funcion.cpp",
+        "huella": "351fdaf48926fdd1c0e393843693c39f37005a106959594122f01785ca5767b2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:59:10.264Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra medidas.cpp -o medidas && ./medidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[]         1\n[n]        4\n[&n]       8\n[r]        4\n[s]       32\n[&n, &s]  16\nfunction  32\n",
+      "errores": ""
+    },
+    {
+      "id": "medidas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra medidas.cpp -o medidas && ./medidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[]         1\n[n]        4\n[&n]       8\n[r]        4\n[s]       32\n[&n, &s]  16\nfunction  32\n",
+      "errores": "medidas.cpp:16:49: warning: lambda capture 's' is not used [-Wunused-lambda-capture]\n   16 |     std::println(\"[&n, &s]  {:2}\", sizeof([&n, &s] { return n; }));\n      |                                              ~~~^\n1 warning generated.\n"
+    },
+    {
+      "id": "funcion",
+      "orden": "g++ -std=c++23 -Wall -Wextra funcion.cpp -o funcion && ./funcion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos long: 16 bytes, 0 peticiones\ntres long: 24 bytes, 1 peticiones\nun shared_ptr: 16 bytes, 1 peticiones\n",
+      "errores": ""
+    },
+    {
+      "id": "funcion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra funcion.cpp -o funcion && ./funcion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos long: 16 bytes, 0 peticiones\ntres long: 24 bytes, 1 peticiones\nun shared_ptr: 16 bytes, 1 peticiones\n",
+      "errores": ""
+    }
+  ]
+}

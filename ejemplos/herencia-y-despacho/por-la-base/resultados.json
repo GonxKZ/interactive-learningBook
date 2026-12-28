@@ -1,0 +1,41 @@
+{
+  "id": "herencia-y-despacho/por-la-base",
+  "huella": "4f05af4c802e4063fed12690e280d6c315f1e15e2be39be9e3573f4dac88ac2a",
+  "huellas": {
+    "manifiesto": "58935e4058eb4ec9fc52b37fc4deb8e67ecaf826ea8413fbf000d0a25b0abe4d",
+    "archivos": [
+      {
+        "nombre": "sin.cpp",
+        "huella": "44365453c1debfe4b890c5634fa2f424e0fab532511d880dd93d5323006ce31a"
+      },
+      {
+        "nombre": "con.cpp",
+        "huella": "8b2091b5b55a7fc2e2fdfb00149b252f32391d2d81c6a898c86951f28a9a7ab2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:52.121Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin.cpp -o sin && ./sin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 y 0\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "g++ -std=c++23 -Wall -Wextra con.cpp -o con && ./con",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 y 2\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "conceptos/no-comprueba",
+  "huella": "2f82723457b63876a1a99ef487b782ae95146e23815578a9e14376bb65b03155",
+  "huellas": {
+    "manifiesto": "7dae55aea4b646440187a58902a4dcfc7766c4182e7842be02d8f2438d339270",
+    "archivos": [
+      {
+        "nombre": "tamano.cpp",
+        "huella": "3aad834d518f3365e54a91b4f7c2d8417c38a8ecf4a512c6067710e532033fec"
+      },
+      {
+        "nombre": "sueltos.cpp",
+        "huella": "32dcf7d89edc2f4027bc6bd3c3c412bc69134c236211465f388a9085cd443c95"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:07:56.347Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tamano",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "double true true\nchar   true false\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "double true true\nchar   true false\n",
+      "errores": ""
+    },
+    {
+      "id": "sueltos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sueltos.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "sueltos.cpp:5:34: warning: testing if a concept-id is a valid expression; add ‘requires’ to check satisfaction [-Wmissing-requires]\n    5 | concept ConConcepto = requires { std::integral<T>; };\n      |                                  ^\n      |                                  requires \n"
+    },
+    {
+      "id": "sueltos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -Werror -c sueltos.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

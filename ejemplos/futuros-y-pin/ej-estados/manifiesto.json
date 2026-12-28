@@ -1,0 +1,21 @@
+{
+  "id": "futuros-y-pin/ej-estados",
+  "titulo": "Dos esperas",
+  "archivos": [
+    "estados.rs"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Lo que miden",
+      "orden": "rustc --edition 2024 estados.rs && ./estados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "larga ocupa 4176 bytes\ncorta ocupa 80 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

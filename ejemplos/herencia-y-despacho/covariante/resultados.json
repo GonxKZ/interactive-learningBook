@@ -1,0 +1,29 @@
+{
+  "id": "herencia-y-despacho/covariante",
+  "huella": "36160e528b1b610d3a467eef76a1d8542caf655d2944f697d1016e5b6218103c",
+  "huellas": {
+    "manifiesto": "aabab0f00e54f0baaec0aa9443205298b920b828ae6adc9c26700852f8217c13",
+    "archivos": [
+      {
+        "nombre": "clonar.cpp",
+        "huella": "25aab8269c35d40980323731b364becada4a12bbd3441610023dfb7dadab8c5f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:27.831Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address clonar.cpp -o clonar && ./clonar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 y 7\n",
+      "errores": ""
+    }
+  ]
+}

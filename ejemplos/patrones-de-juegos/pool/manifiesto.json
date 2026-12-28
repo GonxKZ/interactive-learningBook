@@ -1,0 +1,10 @@
+{
+  "id": "patrones-de-juegos/pool",
+  "titulo": "Las chispas de una batalla",
+  "archivos": ["monton.cpp", "monton.sh", "llena.cpp"],
+  "pasos": [
+    {"id": "monton", "titulo": "El montón, después de la batalla", "orden": "bash monton.sh", "espera": {"clase": "exito", "salida": {"contiene": "el mayor"}}, "limites": {"segundos": 900}},
+    {"id": "llena", "titulo": "Lo que queda de la anterior, y una reserva sin sitio", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror llena.cpp -o llena && ./llena", "espera": {"clase": "exito", "salida": {"contiene": "les quedaba"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

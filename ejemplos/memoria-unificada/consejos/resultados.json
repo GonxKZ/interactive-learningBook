@@ -1,0 +1,37 @@
+{
+  "id": "memoria-unificada/consejos",
+  "huella": "f6c4f1cfa1caf5e925c655c1e6b8ea62a78b6a709b00bf3d024710ab1e646f41",
+  "huellas": {
+    "manifiesto": "e09c18416fff48dc4b13005fd7d4ecab93435705fc8b361ba0e046812b89dbcc",
+    "archivos": [
+      {
+        "nombre": "consejos.cu",
+        "huella": "22413362806cfe08f685bd056a19cd53803e8e97e070bb4268acb3df244b534e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:46:37.733Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.46
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 consejos.cu -o consejos && ./consejos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leen los dos, por turnos               la CPU, ms  el kernel, ms\nsin decir nada                              97.61          57.56\ncasi siempre se lee                         36.75           0.36\nque se quede en la CPU                      36.90           5.39\nque se quede en la GPU                     749.95          51.99\n",
+      "errores": ""
+    }
+  ]
+}

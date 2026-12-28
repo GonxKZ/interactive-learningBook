@@ -1,0 +1,49 @@
+{
+  "id": "caminos-y-flujos/bateria",
+  "huella": "103ae8e4fb2792567ae0ef5bf917fcda32cba80a34fc2ad914fff4439cc7182f",
+  "huellas": {
+    "manifiesto": "7026b986ffcfcd35ee8a2b92d9a24709a336719f9d1870743fdf0581e84d1ee2",
+    "archivos": [
+      {
+        "nombre": "montes.hpp",
+        "huella": "9e7a5fc26bb74f48dfc2b8c7ce30f3d83cf0c86de4734bd210289d8d43f3c8a6"
+      },
+      {
+        "nombre": "bateria.cpp",
+        "huella": "f0aeba82e6eae66c241ecb9929cfbb6306031723cfe174d504176aa05c13ea44"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:15:01.263Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pasadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 bateria.cpp -o bateria && ./bateria pasadas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desde Valle    Valle  Puerto    Lago  Ermita    Faro    Sima\nDijkstra           0      36      34      41      34      23\npasada 1           0      36      34       -       -       -\npasada 2           0      36      25      41      41       -\npasada 3           0      36      25      32      32      30\npasada 4           0      36      25      32      25      21\npasada 5           0      36      25      32      25      14\n",
+      "errores": ""
+    },
+    {
+      "id": "altura",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 bateria.cpp -o bateria && ./bateria altura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tramo              gasto  sin la altura\nSima   -> Ermita      32       7\nFaro   -> Sima       -11       4\nErmita -> Faro        -7       3\nLago   -> Faro         7      12\nLago   -> Ermita       7       2\nPuerto -> Lago       -11       9\nValle  -> Lago        34      24\nValle  -> Puerto      36       6\nFaro   -> Valle        3       8\n",
+      "errores": ""
+    },
+    {
+      "id": "errata",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 bateria.cpp -o bateria && ./bateria errata",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Faro -> Sima -> Ermita -> Faro, -1 en cada vuelta\n",
+      "errores": ""
+    }
+  ]
+}

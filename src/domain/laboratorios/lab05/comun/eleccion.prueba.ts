@@ -108,7 +108,7 @@ describe('después, la que no es una plantilla y la más concreta', () => {
 
   it('si ninguna es más concreta, se dice si encajan o si no', () => {
     expect(eleccionDe(una('T x', 'const T &x'), 'f(i);')).toContain(
-      'el molde de cada una encaja sobre el de la otra',
+      'el patrón de cada una encaja sobre el de la otra',
     );
     expect(eleccionDe(una('T x, int y', 'int x, T y'), 'f(1, 2);')).toContain('ni al revés');
   });

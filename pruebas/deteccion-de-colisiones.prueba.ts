@@ -77,7 +77,7 @@ describe('la lámina del triángulo y el rombo', () => {
     const vueltas = [...texto.matchAll(/está a ([\d.]+)/gu)].map(([, n = '']) =>
       String(Number(n)).replace('.', ','),
     );
-    expect(valor(distancia, 'mas-proximo')).toBe(vueltas.join('; ').replace(/; (?=[^;]*$)/u, ' y '));
+    expect(valor(distancia, 'distancias')).toBe(vueltas.join('; ').replace(/; (?=[^;]*$)/u, ' y '));
     expect(texto).toContain('distancia 1.109, entre (2.08, 1.38) y (3.00, 2.00)');
     expect(valor(distancia, 'respuesta')).toBe('(2,08, 1,38)');
     expect(valor(distancia, 'respuesta', 2)).toBe('1,109');

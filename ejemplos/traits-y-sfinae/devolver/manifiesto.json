@@ -1,0 +1,69 @@
+{
+  "id": "traits-y-sfinae/devolver",
+  "titulo": "Lo que solo hace este `if`",
+  "determinista": true,
+  "archivos": [
+    "devolver.cpp",
+    "sin-else.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "devolver",
+      "titulo": "Un número y un puntero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 Ana"
+        }
+      }
+    },
+    {
+      "id": "devolver-clang",
+      "titulo": "Un número y un puntero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 Ana"
+        }
+      }
+    },
+    {
+      "id": "corriente",
+      "titulo": "Dos tipos con un `if` corriente, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORRIENTE devolver.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "inconsistent deduction for auto return type"
+      }
+    },
+    {
+      "id": "corriente-clang",
+      "titulo": "Dos tipos con un `if` corriente, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORRIENTE devolver.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "'auto' in return type deduced as 'double' here but deduced as 'int'"
+      }
+    },
+    {
+      "id": "sin-else",
+      "titulo": "Sin el `else`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-else.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "request for member ‘size’ in ‘x’"
+      }
+    },
+    {
+      "id": "sin-else-clang",
+      "titulo": "Sin el `else`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-else.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not a structure or union"
+      }
+    }
+  ]
+}

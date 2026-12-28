@@ -1,0 +1,173 @@
+{
+  "id": "inferencia/w",
+  "huella": "ef69f09c174bd78712d565f3e606182e2b02caa346233d87c470e2bcfbf6efe9",
+  "huellas": {
+    "manifiesto": "f6865a7703295f9707f4307a0d78b882118cf4109937e4c31626998c6a587cbc",
+    "archivos": [
+      {
+        "nombre": "ml.py",
+        "huella": "c0b9fa20b109cee6f8b9555134f35995c2dadbe6725e5ce4609288c15f8a1658"
+      },
+      {
+        "nombre": "tipos.py",
+        "huella": "844682f166177c4bb030ef6e0447364716c80635cca4420dee15f06ce20ca594"
+      },
+      {
+        "nombre": "ecuaciones.py",
+        "huella": "713f8c81794472b12c6da9ed82dad2be13aa9f66b2c513711198ed836782d52d"
+      },
+      {
+        "nombre": "w.py",
+        "huella": "aabf33e7a26800d401c9db9590970b4b9d0e29f11c2793c4cf6b8872e636a3f3"
+      },
+      {
+        "nombre": "ejecuta.py",
+        "huella": "f418407a49304733689f208899cadeeeffcdfb34f3a79a667c927be7fe3ecccd"
+      },
+      {
+        "nombre": "listas.py",
+        "huella": "5f0150394053da371d00b41c3c5313dc638cf82ec8878a368916e00d46b19e9a"
+      },
+      {
+        "nombre": "censo.py",
+        "huella": "6a8f6daa427399c858c924c168214ad57ce4773593c7f8df21c462f310313edd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:53:08.997Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ecuaciones",
+      "orden": "python3 ecuaciones.py 'fn f => fn g => fn x => f (g x)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el programa entero: t1 -> t2 -> t3 -> t5\npor g x          t2 = t3 -> t4\npor f (g x)      t1 = t4 -> t5\n",
+      "errores": ""
+    },
+    {
+      "id": "resueltas",
+      "orden": "python3 ecuaciones.py --resuelve 'fn f => fn g => fn x => f (g x)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el programa entero: t1 -> t2 -> t3 -> t5\nt2 = t3 -> t4                    queda t1 -> (t3 -> t4) -> t3 -> t5\nt1 = t4 -> t5                    queda (t4 -> t5) -> (t3 -> t4) -> t3 -> t5\n",
+      "errores": ""
+    },
+    {
+      "id": "suma",
+      "orden": "python3 ecuaciones.py --resuelve 'fn x => x + 1'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el programa entero: t1 -> t3\nint -> int -> int = t1 -> t2     queda int -> t3\nint -> int = int -> t3           queda int -> int\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-veces",
+      "orden": "python3 ecuaciones.py --resuelve 'fn f => fn x => f (f x)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el programa entero: t1 -> t2 -> t4\nt1 = t2 -> t3                    queda (t2 -> t3) -> t2 -> t4\nt2 -> t3 = t3 -> t4              queda (t4 -> t4) -> t4 -> t4\n",
+      "errores": ""
+    },
+    {
+      "id": "composicion",
+      "orden": "python3 w.py 'fn f => fn g => fn x => f (g x)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fn f => fn g => fn x => f (g x)\n  : ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b\n",
+      "errores": ""
+    },
+    {
+      "id": "let",
+      "orden": "python3 w.py 'let id = fn x => x in (id 1, id true)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "let id = fn x => x in (id 1, id true)\n  : int * bool\n",
+      "errores": ""
+    },
+    {
+      "id": "parametro",
+      "orden": "python3 w.py 'fn f => (f 1, f true)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fn f => (f 1, f true)\n  : no tiene. int no puede ser bool\n",
+      "errores": ""
+    },
+    {
+      "id": "a-si-misma",
+      "orden": "python3 w.py 'fn x => x x'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fn x => x x\n  : no tiene. t1 tendría que ser t1 -> t2, y se contiene a sí misma\n",
+      "errores": ""
+    },
+    {
+      "id": "de-fuera",
+      "orden": "python3 w.py 'fn x => let y = x in (y, y)' 'fn x => let f = fn y => (y, x) in (f 2, f true)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fn x => let y = x in (y, y)\n  : 'a -> 'a * 'a\nfn x => let f = fn y => (y, x) in (f 2, f true)\n  : 'a -> (int * 'a) * (bool * 'a)\n",
+      "errores": ""
+    },
+    {
+      "id": "caja",
+      "orden": "python3 w.py 'let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)\n  : no tiene. int no puede ser bool\n",
+      "errores": ""
+    },
+    {
+      "id": "caja-suelta",
+      "orden": "python3 w.py --sin-restriccion 'let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)\n  : (int -> int) * bool\n",
+      "errores": ""
+    },
+    {
+      "id": "caja-ejecutada",
+      "orden": "python3 ejecuta.py 'let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)\n  sale mal: se ha sumado true, que no es un entero\n",
+      "errores": ""
+    },
+    {
+      "id": "contador",
+      "orden": "python3 ejecuta.py 'let r = ref 1 in (r := !r + 1, !r)' 'let g = fn a => fn b => fn c => fn d => fn e => d in (g, !(1, 2))'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "let r = ref 1 in (r := !r + 1, !r)\n  = (2, 2)\nlet g = fn a => fn b => fn c => fn d => fn e => d in (g, !(1, 2))\n  sale mal: se ha usado (1, 2) como si fuera una caja\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-tipo",
+      "orden": "python3 ejecuta.py '(fn f => (f 1, f true)) (fn x => x)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(fn f => (f 1, f true)) (fn x => x)\n  = (1, true)\n",
+      "errores": ""
+    },
+    {
+      "id": "listas",
+      "orden": "python3 listas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fix (fn map => fn f => fn l =>\n  si (null l) nil (cons (f (hd l)) (map f (tl l))))\n  : ('a -> 'b) -> 'a list -> 'b list\ncons 1 (cons true nil)\n  : no tiene. int no puede ser bool\nfix (fn largo => fn l => si (null l) 0 (largo (tl l) + 1))\n  : 'a list -> int\n",
+      "errores": ""
+    },
+    {
+      "id": "censo",
+      "orden": "python3 censo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con tipo  11443 va bien      0 sale mal\nsin tipo   4490 va bien   5934 sale mal\n",
+      "errores": ""
+    }
+  ]
+}

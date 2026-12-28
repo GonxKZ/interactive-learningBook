@@ -1,0 +1,25 @@
+{
+  "id": "raft/miembros",
+  "titulo": "Pasar de tres máquinas a cinco",
+  "archivos": [
+    "miembros.py"
+  ],
+  "pasos": [
+    {
+      "id": "listas",
+      "titulo": "Qué listas pueden convivir",
+      "orden": "python3 miembros.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no pueden"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

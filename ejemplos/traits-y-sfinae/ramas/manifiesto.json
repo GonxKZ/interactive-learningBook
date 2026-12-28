@@ -1,0 +1,32 @@
+{
+  "id": "traits-y-sfinae/ramas",
+  "titulo": "Con `if constexpr`",
+  "determinista": true,
+  "archivos": [
+    "tamano.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tamano",
+      "titulo": "Un texto y un número, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4\n4"
+        }
+      }
+    },
+    {
+      "id": "tamano-clang",
+      "titulo": "Un texto y un número, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4\n4"
+        }
+      }
+    }
+  ]
+}

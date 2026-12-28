@@ -1,0 +1,185 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const cpp26 = (lugar: string) => ({ recurso: '07-spec-2026-wg21-cpp26-n5050', lugar });
+const p2900 = (lugar: string) => ({ recurso: '08-paper-2025-berne-p2900r14-contracts', lugar });
+
+const lamina: Lamina = {
+  id: 'lam-donde-viven-los-contratos',
+  titulo: 'De la cabecera al aviso',
+  pregunta:
+    '¿Quién interviene desde que se escribe un contrato hasta que alguien se entera de que no se cumple?',
+  omite: [
+    'Se dibuja un solo archivo de cada clase. En un programa hay muchos, y cada uno se puede compilar con otra opción.',
+    'La comprobación aparece dentro de la función. Un compilador también puede ponerla donde se llama, o en los dos sitios.',
+    'Lo que se evalúa al compilar no pasa por aquí. Si falla, el compilador lo dice y no hay programa.',
+  ],
+  fuentes: [cpp26('§6.11 y §9.4'), p2900('§3.5')],
+  piezas: [
+    {
+      id: 'cabecera',
+      padre: null,
+      nombre: '`cuenta.hpp`',
+      categoria: 'norma',
+      queEs: 'La declaración, con sus condiciones.',
+      porQue: 'Es lo que leen quien llama y quien escribe la función.',
+      termino: 'contrato',
+    },
+    {
+      id: 'cabecera/pre',
+      padre: 'cabecera',
+      nombre: '`pre`',
+      categoria: 'norma',
+      queEs: 'Lo que tiene que cumplir quien llama.',
+      porQue: 'Si falla, hay que buscar el error en la llamada.',
+      termino: 'asercion-de-contrato',
+    },
+    {
+      id: 'cabecera/post',
+      padre: 'cabecera',
+      nombre: '`post`',
+      categoria: 'norma',
+      queEs: 'Lo que promete la función.',
+      porQue: 'Si falla, hay que buscar el error en su cuerpo.',
+      termino: 'asercion-de-contrato',
+    },
+    {
+      id: 'llamada',
+      padre: null,
+      nombre: 'Quien llama',
+      categoria: 'norma',
+      queEs: 'Otro archivo, que incluye la cabecera.',
+      porQue: 'No escribe nada especial para que se compruebe su llamada.',
+    },
+    {
+      id: 'cuerpo',
+      padre: null,
+      nombre: '`cuenta.cpp`',
+      categoria: 'norma',
+      queEs: 'El cuerpo de la función.',
+      porQue: 'Las condiciones de la cabecera se miran alrededor de él sin que haya que repetirlas.',
+    },
+    {
+      id: 'cuerpo/dentro',
+      padre: 'cuerpo',
+      nombre: '`contract_assert`',
+      categoria: 'norma',
+      queEs: 'Una condición a mitad de la función.',
+      porQue: 'Es cosa de quien la escribe, y por eso no está en la cabecera.',
+      termino: 'asercion-de-contrato',
+    },
+    {
+      id: 'opcion',
+      padre: null,
+      nombre: 'La opción al compilar',
+      categoria: 'implementacion',
+      queEs: 'Lo que decide con qué semántica se miran.',
+      porQue:
+        'La norma deja la elección a la implementación, y lo corriente es una opción para cada archivo.',
+      sinElla: 'Se recomienda avisar y parar.',
+      termino: 'semantica-de-evaluacion',
+      cita: cpp26('§6.11.2, párr. 2 y 3'),
+    },
+    {
+      id: 'comprobacion',
+      padre: null,
+      nombre: 'La comprobación',
+      categoria: 'implementacion',
+      queEs: 'El código máquina que mira la condición.',
+      porQue: 'Con *ignore* no se genera, y con las otras tres, sí.',
+    },
+    {
+      id: 'objeto',
+      padre: null,
+      nombre: 'El informe del fallo',
+      ingles: 'contract_violation',
+      categoria: 'norma',
+      queEs: 'Un objeto con el sitio, la condición, la clase y la semántica.',
+      porQue: 'Lo prepara la implementación, y el programa solo puede leerlo.',
+      cita: p2900('§3.7.3'),
+    },
+    {
+      id: 'manejador',
+      padre: null,
+      nombre: 'El manejador',
+      categoria: 'norma',
+      queEs: 'La función que recibe el informe.',
+      porQue:
+        'Hay uno para todo el programa, y el tuyo ocupa el sitio del que trae la biblioteca al enlazar.',
+      termino: 'manejador-de-violaciones',
+      cita: cpp26('§6.11.3'),
+    },
+    {
+      id: 'final',
+      padre: null,
+      nombre: 'Lo que pasa después',
+      categoria: 'norma',
+      queEs: 'El programa sigue o se acaba.',
+      porQue: 'Depende de la semántica, y no de lo que haya escrito el manejador, salvo que lance.',
+      cita: cpp26('§6.11.2, párr. 10 a 14'),
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'describe',
+      desde: 'cabecera',
+      hacia: 'llamada',
+      explicacion: 'Le dice lo que tiene que cumplir.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'cabecera',
+      hacia: 'cuerpo',
+      explicacion: 'Le dice lo que puede dar por hecho y lo que tiene que devolver.',
+    },
+    {
+      tipo: 'traduce',
+      desde: 'cabecera/pre',
+      hacia: 'comprobacion',
+      explicacion: 'Se mira antes de empezar el cuerpo.',
+    },
+    { tipo: 'traduce', desde: 'cabecera/post', hacia: 'comprobacion', explicacion: 'Se mira al volver.' },
+    { tipo: 'traduce', desde: 'cuerpo/dentro', hacia: 'comprobacion', explicacion: 'Se mira al pasar.' },
+    {
+      tipo: 'controla',
+      desde: 'opcion',
+      hacia: 'comprobacion',
+      explicacion: 'Dice si se genera y qué hace al fallar.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'comprobacion',
+      hacia: 'objeto',
+      explicacion: 'Lo rellena cuando la condición es falsa.',
+    },
+    { tipo: 'alimenta', desde: 'objeto', hacia: 'manejador', explicacion: 'Es lo único que recibe.' },
+    {
+      tipo: 'precede',
+      desde: 'manejador',
+      hacia: 'final',
+      explicacion: 'Cuando vuelve se sigue o se acaba.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'opcion',
+      hacia: 'final',
+      explicacion: 'Con *observe* se sigue, y con *enforce* se acaba.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'falla',
+      titulo: 'Una llamada que pide de más',
+      pasos: [
+        { pieza: 'llamada', texto: 'Pide 300 con un saldo de 100.' },
+        { pieza: 'cabecera/pre', texto: 'La condición es `gasto <= saldo`.' },
+        { pieza: 'opcion', texto: 'Este archivo se compiló para avisar y parar.' },
+        { pieza: 'comprobacion', texto: 'Compara los dos números. Es falso.' },
+        { pieza: 'objeto', texto: 'Se apunta la línea, la condición y que era una precondición.' },
+        { pieza: 'manejador', texto: 'Lo lee, escribe un mensaje y vuelve.' },
+        { pieza: 'final', texto: 'El programa se acaba. El cuerpo no ha llegado a empezar.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

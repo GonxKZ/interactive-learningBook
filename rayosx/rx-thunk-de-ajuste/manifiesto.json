@@ -1,0 +1,15 @@
+{
+  "id": "rx-thunk-de-ajuste",
+  "titulo": "Una función con dos entradas",
+  "archivo": "avisar.cpp",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c++23" },
+    { "id": "ir", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c++23 -O1" },
+    { "id": "ensamblador", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O1 -fno-stack-protector" },
+    { "id": "maquina", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c++23 -O1 -fno-stack-protector" }
+  ],
+  "notas": [
+    { "capa": "ensamblador", "contiene": "cmpb $0, 24(%rdi)", "texto": "La función de verdad. En `rdi` está la dirección de la celda, y `al_dia` está 24 bytes más allá." },
+    { "capa": "ensamblador", "contiene": "subq $8, %rdi", "texto": "La otra entrada. Aquí `rdi` trae la dirección del `Observador`, y con ocho menos es la de la celda." }
+  ]
+}

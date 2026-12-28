@@ -1,0 +1,50 @@
+{
+  "id": "conceptos/diagnostico",
+  "titulo": "Ordenar una lista",
+  "determinista": true,
+  "archivos": [
+    "ordenar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ordenar",
+      "titulo": "El mensaje entero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c ordenar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "constraints not satisfied"
+      }
+    },
+    {
+      "id": "ordenar-clang",
+      "titulo": "El mensaje entero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c ordenar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not satisfy 'random_access_range'"
+      }
+    },
+    {
+      "id": "porques",
+      "titulo": "Solo los porqués de Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c ordenar.cpp 2>&1 | grep -E \"error:|note: because\" | sed -E 's|^/.*/||; s/^ordenar/ordenar/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "because 'std::list<int> &' does not satisfy 'random_access_range'"
+        }
+      }
+    },
+    {
+      "id": "final",
+      "titulo": "Las cuatro últimas líneas de GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c ordenar.cpp 2>&1 | grep -E \"required for the satisfaction|note:.*base of\" | cut -c1-110 | sed -E \"s|^/.*/||\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "is not a base of"
+        }
+      }
+    }
+  ]
+}

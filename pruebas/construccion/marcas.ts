@@ -1,8 +1,16 @@
 /**
  * Las marcas que se quedan sin dibujar: un acento grave, un `[[termino]]`, una `**negrita**` o una `*cursiva*`.
- * El asterisco de «S* y R*» y los corchetes de «[K65]» son de la obra que se cita, y no cuentan.
+ * El asterisco de «S* y R*» y los corchetes de «[K65]» son de la obra que se cita, y no cuentan. Tampoco los dos de la
+ * función log**, que van detrás de su nombre y no abren nada.
  */
-const MARCA = /`|\[\[|\*\*|(?<![\w*])\*(?=\S)[^*\n]{1,80}(?<=\S)\*(?![\w*])/u;
+const MARCA = /`|\[\[|(?<![\w*])\*\*|\*\*(?=\w)|(?<![\w*])\*(?=\S)[^*\n]{1,80}(?<=\S)\*(?![\w*])/u;
+
+/** Los atributos de C++, que se escriben entre los mismos corchetes que un término. */
+const ATRIBUTO =
+  /\[\[(?:nodiscard|noreturn|deprecated|fallthrough|maybe_unused|likely|unlikely|no_unique_address|assume)\b[^\]<]*\]\]/gu;
+
+/** Uno que no toca ninguna palabra, como el de una multiplicación o los de una cabecera que lo acepta todo. */
+const ASTERISCO = /\*(?![\p{L}*])(?<![\p{L}*]\*)/gu;
 
 /**
  * Los trozos con una marca fuera del código, tal como se leen, como los dice un lector de pantalla o como los
@@ -15,7 +23,15 @@ export function marcasSueltas(html: string): readonly string[] {
     .slice(html.indexOf('<body'))
     // El texto de un programa o de su salida, tal como se copia.
     .replace(/<template id="[^"]*-texto"[^>]*>.*?<\/template>/gsu, '')
-    .replace(/<(script|style|pre|code|textarea|annotation)\b[^>]*>.*?<\/\1>|<!--.*?-->/gsu, '');
+    .replace(/<(script|style|pre|code|textarea|annotation)\b[^>]*>.*?<\/\1>|<!--.*?-->/gsu, '')
+    // En la letra de un dibujo y en los nombres que lo rodean, `**p` es un puntero a un puntero. Con otros dos detrás
+    // ya sería una negrita.
+    .replace(/<svg\b.*?<\/svg>|<a\b[^>]*\sclass="nombre"[^>]*>[^<]*<\/a>/gsu, (dibujo) =>
+      dibujo
+        .replace(/\*\*(?=[a-z_][^*<]*<)/gu, '')
+        .replace(ATRIBUTO, '')
+        .replace(ASTERISCO, ''),
+    );
   const dichos = [...sinCodigo.matchAll(/\s(?:aria-label|title|alt|data-lugar)="([^"]*)"/gu)].map(
     ([, dicho = '']) => dicho,
   );

@@ -1,0 +1,14 @@
+{
+  "id": "varias-gpu/dos-velocidades",
+  "titulo": "Un trabajo entre dos procesadores distintos",
+  "archivos": ["repartir.cpp"],
+  "pasos": [
+    {
+      "id": "repartir",
+      "titulo": "Repartir antes de empezar o sobre la marcha",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra repartir.cpp -o repartir && ./repartir",
+      "espera": { "clase": "exito", "salida": { "patron": "^sobre la marcha" } }
+    }
+  ],
+  "determinista": true
+}

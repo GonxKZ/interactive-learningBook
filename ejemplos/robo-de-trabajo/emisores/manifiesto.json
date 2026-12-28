@@ -1,0 +1,44 @@
+{
+  "id": "robo-de-trabajo/emisores",
+  "titulo": "Describir el trabajo antes de hacerlo",
+  "archivos": [
+    "cola.h",
+    "equipo.h",
+    "dibujo.h",
+    "emisores.cpp",
+    "falta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "emisores",
+      "titulo": "Un reparto en dos, descrito y después hecho",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra emisores.cpp -o emisores && ./emisores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "van 0 filas\\n45306042 vueltas, y van 512 filas"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "falta",
+      "titulo": "La biblioteca de este GCC",
+      "orden": "g++ -std=c++26 falta.cpp -o falta && ./falta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "no trae"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

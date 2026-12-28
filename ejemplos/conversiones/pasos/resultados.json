@@ -1,0 +1,29 @@
+{
+  "id": "conversiones/pasos",
+  "huella": "72efc076cef87eb831a4734deee82aaf6f001c434aade560b442654c51f47983",
+  "huellas": {
+    "manifiesto": "a4ae0b0f27d3efd01856284939063b118f30370ed49f6c1d656b089a38a2e034",
+    "archivos": [
+      {
+        "nombre": "pasos.cpp",
+        "huella": "4fc0d6f3a692f65cdb4d54b0ba9c035bef4e2fa1a07800dc9ae40ebb261cbaeb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:52:48.350Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "arbol",
+      "orden": "clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump -fno-color-diagnostics pasos.cpp | grep -oE \"(numero|donde|animal) .*cinit|ImplicitCastExpr.*\" | sed -E \"s/0x[0-9a-f]+ //g; s/<(col|line)[^>]*> ?//g\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "numero 'double' cinit\nImplicitCastExpr 'double' <IntegralToFloating>\nImplicitCastExpr 'char' <LValueToRValue>\ndonde 'const int *' cinit\nImplicitCastExpr 'const int *' <NoOp>\nImplicitCastExpr 'int *' <ArrayToPointerDecay>\nanimal 'const Animal *' cinit\nImplicitCastExpr 'const Animal *' <DerivedToBase (Animal)>\nImplicitCastExpr 'Perro *' <LValueToRValue>\n",
+      "errores": ""
+    }
+  ]
+}

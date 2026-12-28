@@ -1,0 +1,49 @@
+{
+  "id": "perfilar/mismas-instrucciones",
+  "huella": "aeaacfc840201c8f7424ece0a0a0434d7af18db3be7612ff1ce9831de0ea241a",
+  "huellas": {
+    "manifiesto": "a709b1d939d011dccbf41704d25eef4e59d9eff9bbc75cc253cf8ae5e558b09e",
+    "archivos": [
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "paseos.cpp",
+        "huella": "d875c61a64ad71faa7d8e8db7fe1503a9fa760a893ec1a47eb3ff7fb001199ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:04:06.947Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.49
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -g paseos.cpp -o paseos && valgrind -q --tool=callgrind --callgrind-out-file=cuenta ./paseos contar && callgrind_annotate --auto=no --inclusive=yes cuenta | sed -nE 's/^ *([0-9,]+) .*:(en_orden|a_saltos)\\b.*/\\1 \\2/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8,388,614 a_saltos\n8,388,614 en_orden\n",
+      "errores": ""
+    },
+    {
+      "id": "ciclos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra paseos.cpp -o paseos && ./paseos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en_orden    11.1 ciclos por casilla\na_saltos   444.7 ciclos por casilla\n",
+      "errores": ""
+    }
+  ]
+}

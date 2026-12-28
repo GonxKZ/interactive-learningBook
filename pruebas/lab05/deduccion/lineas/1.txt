@@ -317,7 +317,7 @@ template <class T> void f(const T &x);
 f(3);
   => sale: void
   [Preparar la pareja `const T &x` sobre `3`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int &)`.
   [Pasar `3`] `const int &` se liga a un temporal en el que se guarda `3`.
@@ -327,7 +327,7 @@ template <class T> void f(const T &x);
 f(ci);
   => sale: void
   [Preparar la pareja `const T &x` sobre `ci`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int &)`.
   [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
@@ -337,7 +337,7 @@ template <class T> void f(const T &x);
 f(a);
   => sale: void
   [Preparar la pareja `const T &x` sobre `a`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const T` sobre `int[3]`] `const T` sobre `int[3]`. El hueco se queda con lo que hay debajo: `int[3]`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `int[3]`] `const T` sobre `int[3]`. El hueco se queda con lo que hay debajo: `int[3]`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int[3]`.
   [Escribir la función que sale] Con `T = int[3]`, los parámetros quedan así: `f(const int (&)[3])`.
   [Pasar `a`] `const int (&)[3]` se liga a `a`, sin copiar nada.
@@ -357,7 +357,7 @@ template <class T> void f(const T &x);
 f(vi);
   => sale: void
   [Preparar la pareja `const T &x` sobre `vi`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const T` sobre `volatile int`] `const T` sobre `volatile int`. El hueco se queda con lo que hay debajo: `volatile int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `volatile int`] `const T` sobre `volatile int`. El hueco se queda con lo que hay debajo: `volatile int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `volatile int`.
   [Escribir la función que sale] Con `T = volatile int`, los parámetros quedan así: `f(const volatile int &)`.
   [Pasar `vi`] `const volatile int &` se liga a `vi`, sin copiar nada.

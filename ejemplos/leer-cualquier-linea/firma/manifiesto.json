@@ -1,0 +1,32 @@
+{
+  "id": "leer-cualquier-linea/firma",
+  "titulo": "La misma firma y dos funciones distintas",
+  "determinista": true,
+  "archivos": [
+    "firma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "firma",
+      "titulo": "Las dos funciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra firma.cpp -o firma && ./firma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[\"do\", \"re\", \"mi\"] [\"\", \"\", \"\"]"
+        }
+      }
+    },
+    {
+      "id": "firma-clang",
+      "titulo": "Las dos funciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra firma.cpp -o firma && ./firma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[\"do\", \"re\", \"mi\"] [\"\", \"\", \"\"]"
+        }
+      }
+    }
+  ]
+}

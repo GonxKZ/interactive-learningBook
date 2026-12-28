@@ -1,0 +1,33 @@
+{
+  "id": "futuros-y-pin/despertar",
+  "huella": "42970a924e568b5ab093583c2753fd6b2020001e69b6dd687d50bae7b90e6cca",
+  "huellas": {
+    "manifiesto": "95ceaebfcb384fd38246d291fb919346b24c5f038f7ce4563b6afedceb27ae51",
+    "archivos": [
+      {
+        "nombre": "despertar.rs",
+        "huella": "878c0071ecbfa82c8c7ca751c64c274e60f514c19ca1f2bd10bbe14ca02f7b85"
+      },
+      {
+        "nombre": "temporizador.rs",
+        "huella": "41e7a1e4801ade767cdac9f3dc2898704d3dae2b787bd44aaa1b8c6c91e8279e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:10:03.872Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 despertar.rs && ./despertar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿ha preguntado más de diez mil veces? true\ndurmiendo ha preguntado 2 veces\n",
+      "errores": ""
+    }
+  ]
+}

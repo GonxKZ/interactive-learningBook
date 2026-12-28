@@ -1,0 +1,18 @@
+{
+  "id": "detectores-de-memoria/etiquetas-de-verdad",
+  "titulo": "La nota de los 300 MB con HWASan",
+  "archivos": ["nota.c", "cuarenta.sh"],
+  "pasos": [
+    {
+      "id": "cuarenta",
+      "titulo": "Leer la nota cuarenta veces",
+      "orden": "clang -std=c23 -g -fsanitize=hwaddress -fsanitize-hwaddress-experimental-aliasing nota.c -o nota && sh cuarenta.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "^avisa (2[5-9]|3\\d|40) veces de 40$" }
+      },
+      "limites": { "segundos": 300 }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,29 @@
+{
+  "id": "arquitecturas-de-software/pila",
+  "huella": "464b87b616524bb7b103d55c66d49acad293259e3cf2a405a0eb03647466e2f2",
+  "huellas": {
+    "manifiesto": "702efc473a364686c55db312a2170975cf16af19c0e17c238a37e0976195cd2f",
+    "archivos": [
+      {
+        "nombre": "pila.cpp",
+        "huella": "bbdf59bb03d4039b422178d14668cf09c03fa0f6e92592d850fd7dfcb67f3b6f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:29:46.593Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pila",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 pila.cpp -o pila && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin arrancar\n  vidas[1] = 200, lo dice el ejecutable\n  no hay nadie que sepa escribir\nen marcha\n  vidas[1] = 3, lo dice el proceso\nmirando atrás en una grabación que solo guardó vidas[1]\n  vidas[1] = 7, lo dice la grabación\n  vidas[2] = 300, lo dice el proceso\nha terminado\n  vidas[1] = 200, lo dice el ejecutable\n",
+      "errores": ""
+    }
+  ]
+}

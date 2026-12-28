@@ -1,0 +1,24 @@
+{
+  "id": "patrones-paralelos/comillas",
+  "titulo": "Contar comas a trozos sin saber si se está entre comillas",
+  "archivos": [
+    "comillas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comillas",
+      "titulo": "Cuatro trozos, y dos posibilidades en cada uno",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 comillas.cpp -o comillas && ./comillas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "De una vez, 5"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

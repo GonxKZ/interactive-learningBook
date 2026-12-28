@@ -1,0 +1,534 @@
+Este programa suma 1 a mil números. Copia los resultados en otro array, lo hace muchas veces y dice cuántos ciclos ha tardado cada una. `fijar` y `ciclos` son los de <C id="arrays-vectores-y-listas" />, y `[[gnu::noipa]]` le pide a GCC que llame a la función sin mirar lo que hay dentro.
+
+<Codigo ejemplo="medir/dieciseis-letras" archivo="suma.cpp" region="suma" />
+
+Lo lanzamos con una variable de entorno que se llama `NOTA`. El programa no la lee, y nadie más tampoco. La primera vez va vacía y la segunda lleva dieciséis equis. Para no fiarnos de una sola ejecución hemos hecho ochenta con cada nota, mezcladas, y de cada grupo nos hemos quedado con la de en medio.
+
+<Salida ejemplo="medir/dieciseis-letras" paso="dos" />
+
+Con la nota escrita va más despacio. El ejecutable es el mismo, los números son los mismos y el procesador también.
+
+<Predice id="con-treinta-y-dos" pregunta="¿Qué va a pasar con una nota de treinta y dos equis?">
+  <Opcion>Irá todavía más despacio</Opcion>
+  <Opcion>Irá como con dieciséis</Opcion>
+  <Opcion correcta>Irá como con la nota vacía</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="medir/dieciseis-letras" paso="mas" />
+
+Con 32 vuelve a ir como al principio, con 48 otra vez despacio, y así hasta donde se quiera probar.
+
+  </Respuesta>
+</Predice>
+
+La diferencia está entre un 8 y un 10 %. Muchas mejoras de verdad son más pequeñas, así que alguien que probara la suya con una nota más larga podría creer que ha estropeado el programa. Al final del capítulo sabrás qué hace la nota. Antes hace falta saber medir, porque la tabla de arriba no salió a la primera.
+
+## Qué quieres saber
+
+<Desarrolla tema="que-se-quiere-saber" />
+
+«Mi cambio lo ha hecho un 5 % más rápido» deja casi todo sin decir. Un servidor que tarda 10 ms en contestar puede atender ochocientas peticiones por segundo si lleva ocho a la vez, y un cambio puede bajar los 10 ms a 9 y a la vez dejar las ochocientas en menos de setecientas, porque ahora solo lleva seis. Lo primero es la <T id="latencia">latencia</T>, lo que espera uno. Lo segundo es cuánto trabajo sale en un segundo, y a quien paga los servidores le importa más.
+
+Antes de medir conviene escribir la pregunta entera, con cuatro cosas:
+
+- qué se mide, lo que tarda una vez o cuántas salen por segundo;
+- con qué datos y con cuánto trabajo a la vez, porque un servidor sin nadie se porta de otra manera que uno lleno;
+- qué número va a representar a todas las medidas, que casi nunca son iguales;
+- contra qué se compara, con su versión, su compilador y sus opciones.
+
+En el experimento de la nota, la pregunta era cuántos ciclos tarda una llamada cuando los dos arrays están ya en la caché, comparando dos entornos. Si los arrays fueran mil veces mayores, casi todo el tiempo se iría en esperar a la memoria y puede que la nota no se notara.
+
+## El reloj también tarda
+
+<Desarrolla tema="relojes" />
+
+Medir algo es mirar un reloj, hacerlo y volver a mirar. Mirar el reloj cuesta, y hay relojes de muchas clases. Este programa lee seis. De cada uno dice cuántos ciclos cuesta leerlo y qué pasa en un millón de lecturas seguidas: cuántas dan lo mismo que la anterior y cuántas dan menos.
+
+<Codigo ejemplo="medir/relojes" archivo="relojes.cpp" region="leer" />
+
+<Salida ejemplo="medir/relojes" paso="ejecutar" />
+
+`CLOCK_MONOTONIC` es el <T id="reloj-monotono" adelanto="Un reloj que nunca retrocede, aunque alguien cambie la hora del ordenador.">reloj monótono</T> de Linux. Leerlo cuesta 89 ciclos, porque la hora se calcula <C id="llamadas-al-sistema" a="mil-veces-la-hora">sin entrar en el núcleo</C>. El que lleva `COARSE` en el nombre es más barato. Da la hora del último latido del núcleo del sistema, que en este llega cada milisegundo, y casi todas las lecturas repiten la anterior. El de `CPUTIME` cuenta solo el tiempo que el proceso ha estado en un procesador. Esa cuenta la lleva el núcleo, así que para leerla hay que entrar en él, y cuesta treinta veces más.
+
+Las otras tres filas no preguntan a nadie. `rdtsc` y `rdpru` son instrucciones que leen <T id="contador-del-procesador" adelanto="Un registro que lleva la cuenta de algo que pasa en el núcleo, como los ciclos o los fallos de caché.">contadores del procesador</T>. La última es la función `ciclos`, la misma `rdpru` con un `lfence` a cada lado.
+
+Mira la fila de `rdpru`. Algunas veces, la segunda lectura da un número menor que la primera. El contador no ha ido hacia atrás. Lo que pasa es que el procesador <C id="fuera-de-orden">ejecuta las instrucciones cuando puede</C>, y esas veces ha hecho antes la lectura que iba después. Con cosas cortas, eso basta para que un cálculo parezca tardar menos de lo que tarda, o menos que nada. `lfence` lo impide. <Epi c="implementacion">No empieza hasta que han acabado todas las instrucciones de antes, y ninguna de después empieza hasta que acaba ella</Epi> <F id="intel-2026-sdm-vol3a" en="§11.3, p. 11-19, nota 3" />. Eso lo dice el manual de Intel. En este procesador, que es de AMD, lo hemos comprobado contando, y con las dos `lfence` no sale ninguna al revés. A cambio, la lectura cuesta casi cuatro veces más.
+
+Así que ningún reloj sirve para medir de una vez algo que dure cien ciclos. Se repite muchas veces entre las dos lecturas y se divide, y para eso está el bucle de cien vueltas del primer programa.
+
+<Codigo ejemplo="medir/relojes" archivo="frecuencia.cpp" region="main" />
+
+<Salida ejemplo="medir/relojes" paso="frecuencia" />
+
+`rdtsc` y `rdpru` no cuentan lo mismo. El primero avanza siempre 3992 veces por microsegundo, vaya como vaya el procesador, y es un cronómetro muy bueno. El segundo cuenta los ciclos que de verdad ha dado este núcleo. Cuando hicimos esta prueba el portátil estaba ahorrando batería e iba a 1,4 GHz, casi tres veces más despacio que lo que supone `rdtsc`. Un resultado en segundos medido ese día no se podría comparar con otro de la semana anterior. En ciclos, y si los datos no salen de la caché, sí. La memoria principal no va al ritmo del núcleo, y lo que se espera por ella cambia de ciclos cuando cambia la frecuencia.
+
+En el curso del MIT aconsejan no usar `rdtsc`, porque en algunas máquinas daba números distintos en cada núcleo o no avanzaba al mismo ritmo <F id="mit-6172-2018-lec10" en="diap. 22" />. En las que Linux anuncia `constant_tsc`, como esta, el ritmo es fijo. Pero sigue sin contar ciclos.
+
+## Un bucle que no está
+
+<Desarrolla tema="el-compilador-vacia-el-banco" />
+
+Queremos saber cuánto cuesta sumar cuadrados. Esta función mira el reloj, los suma y vuelve a mirarlo.
+
+<Codigo ejemplo="medir/bucle-que-no-esta" archivo="cuadrados.cpp" region="sin" />
+
+<Predice
+  id="cien-veces-mas"
+  pregunta="Con mil vueltas del bucle ha tardado 66 ciclos. ¿Cuánto tardará con cien mil?"
+>
+  <Opcion>Unos 6600 ciclos</Opcion>
+  <Opcion correcta>66 ciclos</Opcion>
+  <Opcion>Bastantes más de 6600, porque la suma ya no cabrá en un registro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="medir/bucle-que-no-esta" paso="ejecutar" />
+
+En la primera fila da igual cuántas vueltas sean. Los 66 ciclos son lo que cuesta mirar el reloj dos veces.
+
+  </Respuesta>
+</Predice>
+
+Mil vueltas en 66 ciclos ya era para sospechar. Serían quince multiplicaciones por ciclo. En el ensamblador se ve lo que ha pasado:
+
+<RayosX id="rx-banco-que-se-borra" />
+
+`suma` se calcula y nadie la usa. Como quitar ese cálculo no cambia nada de lo que el programa hace, un compilador que optimiza lo quita, y quien escribió el banco de pruebas solo ve un número pequeño y se lo cree.
+
+La segunda función hace que alguien necesite la suma. Es una línea, y no añade ninguna instrucción:
+
+<Diseccion id="dis-usar-un-valor" />
+
+La biblioteca de medir de Google trae la misma idea con el nombre de `DoNotOptimize`, y avisa de hasta dónde llega. Obliga a tener el resultado, pero no a calcularlo de la manera que uno ha escrito <F id="google-2026-benchmark-guide" en="«Preventing Optimization»" />. Si el compilador conoce ya las entradas, hará la cuenta al compilar y entregará una constante. Por eso en `cuadrados.cpp` el número de vueltas se lee de una variable `volatile`, que el compilador no puede dar por sabida.
+
+Se puede sospechar sin saber leer ensamblador. Basta con hacer la prueba con el doble de trabajo. Si no tarda más o menos el doble, lo que se está midiendo es otra cosa.
+
+## La primera vez cuesta más
+
+<Desarrolla tema="calentar-y-repetir" />
+
+El siguiente programa pide 16 MiB y escribe en cada línea de caché, de principio a fin. Lo hace seis veces.
+
+<Codigo ejemplo="medir/primera-pasada" archivo="pasadas.cpp" region="pasadas" />
+
+<Salida ejemplo="medir/primera-pasada" paso="ejecutar" />
+
+La primera pasada cuesta por línea más de diez veces lo que cuestan las otras. `malloc` había dado direcciones sin memoria detrás. En cada página, la primera escritura provoca un <T id="fallo-de-pagina">fallo de página</T>, el núcleo busca un marco de página y lo llena de ceros. Son 4095 fallos para 4096 páginas. En la segunda pasada no hay ninguno.
+
+Las pasadas de después tampoco son iguales entre sí. Los 16 MiB son justo lo que mide la L3, que se comparte con los demás programas, y cada vez quedan dentro más o menos líneas.
+
+En otros programas, lo caro de la primera vez es otra cosa. En Java, además de cargar las clases, el código empieza interpretándose y se compila mientras corre. Por eso, quien mide allí separa lo que tarda en arrancar de lo que tarda cuando ya está todo compilado, y las toma como dos preguntas distintas <F id="georges-2007-statistical-eval" en="§2.1.2, p. 4" />.
+
+Se suele hacer una pasada sin apuntarla y empezar a medir después. Está bien si lo que importa es el programa ya caliente. Un comando que se lanza, trabaja 20 ms y termina no llega a calentarse nunca, y ahí la primera pasada es la única que hay.
+
+## El vecino de núcleo
+
+<Desarrolla tema="el-ruido-de-la-maquina" />
+
+Con el reloj claro, el bucle en su sitio y los datos calientes, toca repetir. Hemos medido cien mil veces la suma del principio, la misma con los mismos datos, y hemos contado cuántas veces sale cada tiempo, de diez en diez ciclos. Lo hacemos dos veces. En la segunda hemos puesto un hilo nuestro en el <T id="hilo-hardware">hilo hardware</T> de al lado, que comparte núcleo con el que mide.
+
+<Salida ejemplo="medir/vecino" paso="ejecutar" />
+
+La primera línea es la carga, los hilos que querían procesador en el último minuto, en los últimos cinco y en los últimos quince. Son unos cuarenta, y el ordenador tiene dieciséis hilos hardware. Otros programas estaban trabajando, y eso es lo que nos interesa.
+
+Sin tocar nada salen dos grupos. En unas 6500 medidas, la suma tarda alrededor de 135 ciclos. En casi todas las demás, entre 200 y 290. En medio no hay nada. Con nuestro hilo al lado, el grupo rápido desaparece.
+
+Los dos hilos hardware de un núcleo se reparten sus unidades de cálculo y sus cachés, así que cuando el vecino descansa la suma tiene el núcleo entero, y cuando trabaja se queda con la parte que le toque. La suma no sabe nada de esto, y desde fuera lo que se ve es un programa que a veces tarda la mitad más y a veces casi el doble.
+
+La máquina mueve las medidas por muchos sitios a la vez. Estos son los que más:
+
+| Qué cambia | Qué se puede hacer | Qué queda si no se puede |
+| --- | --- | --- |
+| La frecuencia del procesador, y el turbo, que la sube un rato si no se calienta | Fijarla | Medir en ciclos, y apuntar a cuánto iba |
+| El vecino de núcleo | Apagar un hilo hardware de cada pareja | Repetir en ratos distintos |
+| Los demás programas | Cerrarlos, o reservar núcleos para la prueba | Apuntar la carga antes y después |
+| El sitio donde corre el hilo | Atarlo a un procesador, como hace `fijar` | |
+| Dónde caen el código y los datos | Se ve más abajo | |
+
+Casi todo lo de la segunda columna está en la guía de LLVM, que promete variaciones de menos de un 0,1 % si se hace entero <F id="llvm-2026-benchmarking-tips" en="«Linux»" />. En el MIT midieron lo que se gana. Repitieron cien veces un programa que cuenta números primos. Con los dos hilos por núcleo y el turbo puestos, las ejecuciones más lentas pasaban en más de un 20 % a la más rápida. Sin ellos, ninguna llegó al 1 % <F id="mit-6172-2018-lec10" en="diap. 11 y 12" />.
+
+Para eso hay que ser administrador de la máquina, y a menudo no se puede. Los programas de este capítulo no han cambiado nada del ordenador. Lo que queda entonces es contar con el ruido y medir de manera que no engañe.
+
+## El mismo programa contra sí mismo
+
+<Desarrolla tema="prueba-a-a" />
+
+Has cambiado algo, has medido una vez cada versión y la nueva tarda un 5 % menos. ¿Cuánto habría salido si no hubieras cambiado nada? Eso se puede medir. Se toma el mismo código, se le llama A la mitad de las veces y B la otra mitad, y se comparan. Es una <Define id="prueba-a-a">prueba A/A</Define>.
+
+<Codigo ejemplo="medir/contra-si-mismo" archivo="muestras.cpp" region="muestras" />
+
+Aquí están las sesenta medidas. Cada una es la media de mil llamadas. Elige una pareja y piensa qué habrías concluido con ella.
+
+<Lamina id="lam-distribucion-de-tiempos" recorrido="una-vez-o-treinta" />
+
+En la segunda pareja B tarda veintitrés veces más que A. Al programa debieron de quitarle el procesador a mitad de la medida, y el contador siguió corriendo mientras lo usaba otro. En la quinta gana B por un 8 %.
+
+El orden en que se mide también cuenta. Lo cómodo es medir treinta veces A y luego treinta veces B. Hemos hecho quinientas veces ese experimento, y otras quinientas barajando las sesenta medidas. Con las reglas de los dos apartados que vienen se decide en cada uno si alguna versión gana, y como son la misma no debería ganar casi nunca.
+
+<Salida ejemplo="medir/contra-si-mismo" paso="ordenes" />
+
+Midiendo primero una y luego la otra, el experimento encuentra una ganadora que no existe una vez de cada siete u ocho. El vecino se pone a trabajar o se para, y se queda así un buen rato. Si ese rato coincide con las de B, las treinta salen lentas y todas de acuerdo, que es justo lo que se esperaría de una versión peor. Barajando, se lo reparten las dos.
+
+Por eso los programas de este capítulo mezclan las versiones que comparan. La de las notas hacía rondas con una ejecución de cada una.
+
+## Con qué número te quedas
+
+<Desarrolla tema="minimo-mediana-y-media" />
+
+De sesenta medidas hay que sacar un número para cada versión. Con estas se ve que la media es delicada. La de B es 381 ciclos, y solo dos de sus treinta medidas llegan a tanto. Una sola, la de 4807, la ha subido desde 229.
+
+En el curso del MIT hacen esta pregunta. Mides cien veces un programa que siempre hace lo mismo, en un ordenador con algo de ruido de fondo. ¿Qué número representa mejor lo que tarda el programa? Responden que el mínimo, porque el ruido solo puede sumar tiempo, y la medida más pequeña es la que menos ruido lleva <F id="mit-6172-2018-lec10" en="diap. 28 y 29" />.
+
+Es un buen razonamiento y tiene una condición. En el experimento del principio, las notas de 0, de 32 y de 64 letras tendrían que salir iguales, porque las tres van en el grupo rápido. Hemos repetido las ochenta rondas y esta vez sacamos tres números de cada nota, el menor, el de en medio y la media.
+
+<Predice
+  id="cual-se-equivoca"
+  pregunta="¿Cuál de los tres números saldrá más distinto en esas tres notas, que deberían ser iguales?"
+>
+  <Opcion correcta>El menor</Opcion>
+  <Opcion>El de en medio</Opcion>
+  <Opcion>La media</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="medir/dieciseis-letras" paso="restos" />
+
+El menor es 197 en dos y 136 en la otra. Con la nota de 64 letras, alguna ejecución ha pillado al vecino de núcleo descansando, y con las otras dos, en ochenta intentos, ninguna. La última columna la explicaremos después.
+
+  </Respuesta>
+</Predice>
+
+Quien se quedara con el menor diría que con 64 letras el programa va un 30 % más rápido que con 32. El mínimo es bueno cuando todas las versiones han tenido ocasión de correr sin ruido. En un ordenador apartado para medir, eso pasa siempre. En uno ocupado hay que comprobar que el mínimo de cada una sale varias veces, porque si ha salido una sola es una casualidad.
+
+La mediana, la medida que deja tantas por encima como por debajo, aguanta mejor. Para moverla tiene que cambiar la mitad de las medidas. En esta tabla se lleva cuatro ciclos como mucho entre las filas rápidas, y otros cuatro entre las lentas.
+
+La elección depende de lo que se vaya a hacer con el número. En esas mismas transparencias hay una lista, de la que sale esta <F id="mit-6172-2018-lec10" en="diap. 30" />:
+
+| Lo que se quiere | El número |
+| --- | --- |
+| Atender cuantas más peticiones, mejor | La media, porque el total es la suma de todas |
+| Gastar lo menos posible en la factura | La media |
+| Que quepa en una máquina con 100 MB | El máximo |
+| Que casi todas las peticiones acaben en 100 ms | Un percentil alto, como el 90 |
+| Saber si un cambio en el código lo hace más rápido | El mínimo en una máquina tranquila, la mediana en las demás |
+
+La última fila es nuestra. La media no es un error cuando lo que se paga es el total. Si una de cada mil peticiones cuesta diez segundos de procesador, esos diez segundos están en la factura, y la mediana no los ve.
+
+## Un intervalo en vez de un número
+
+<Desarrolla tema="intervalos-de-confianza" />
+
+Las medianas de A y de B son 214,7 y 214,0. Si se repitiera el experimento saldrían otras parecidas. Falta saber cuánto de parecidas, porque de eso depende si siete décimas quieren decir algo.
+
+La cuenta de toda la vida se hace con la media. Se toma la desviación típica $s$, que dice cuánto se suelen apartar las medidas de su media, y el número de medidas $n$. Con 30 o más, la media verdadera está a menos de unas $2s/\sqrt{n}$ de la que ha salido, 95 veces de cada 100 <F id="georges-2007-statistical-eval" en="§3.2.1, p. 6" />.
+
+<Ecuacion id="ec-margen-de-la-media" />
+
+Los dos extremos forman un <Define id="intervalo-de-confianza">intervalo de confianza</Define> del 95 %. La raíz es una mala noticia. Para que el margen sea la mitad hay que medir cuatro veces más. Con medidas que se mueven un 5 %, un margen de medio punto pide cuatrocientas, y uno diez veces menor, cuarenta mil. Con menos de 30 medidas, además, el 2 se queda corto, y se cambia por un número algo mayor de la tabla de Student. Con 6 medidas es 2,57.
+
+<Predice
+  id="cuantas-aciertan"
+  pregunta="De cada cien ejecuciones de un programa, 99 tardan unos 100 ciclos y una tarda 5000. Se toman 30, se calcula el intervalo del 95 % y se mira si contiene la media verdadera. ¿Cuántas veces la contendrá, de cada cien que se haga?"
+>
+  <Opcion>95</Opcion>
+  <Opcion>Alrededor de 80</Opcion>
+  <Opcion correcta>Alrededor de 25</Opcion>
+  <Respuesta>
+
+La media verdadera es 149. Para acercarse a ella tiene que caer en la muestra alguna de las lentas, y en tres de cada cuatro muestras de 30 no cae ninguna, porque 0,99³⁰ es 0,74. Cuando no cae ninguna, todas las medidas son casi 100, el intervalo sale muy estrecho y la media verdadera queda fuera.
+
+  </Respuesta>
+</Predice>
+
+Lo hemos hecho dos mil veces con cada tamaño de muestra, con ese programa imaginario y con otro más tranquilo, cuyos tiempos se reparten en forma de campana alrededor de 100. Están los intervalos de la media y otros de la mediana, que explicamos ahora.
+
+<Salida ejemplo="medir/cobertura" paso="ejecutar" />
+
+En la segunda fila, el 95 % solo se cumple con mil medidas o más. La fórmula no avisa de nada, porque una muestra a la que le faltan los casos raros es igual que la de un programa que no los tiene. En un ordenador compartido los hay siempre.
+
+Con la mediana hay otra manera, y se puede razonar con una moneda. Cada medida tiene una probabilidad de un medio de quedar por debajo de la mediana verdadera, sea cual sea la forma en que se reparten los tiempos. Treinta medidas son treinta tiradas. Ordénalas. Para que la mediana verdadera quede por debajo de la décima harían falta nueve caras o menos, y eso pasa dos veces de cada cien. Por el otro lado, igual. Así que entre la décima medida y la vigésimo primera está la mediana verdadera unas 96 veces de cada 100.
+
+<Codigo ejemplo="medir/contra-si-mismo" archivo="estadistica.hpp" region="mediana" />
+
+Las dos filas de la mediana lo confirman. Con los tropiezos acierta lo mismo que sin ellos. La última línea dice cuántas medidas quedan fuera por cada lado, que con treinta son nueve.
+
+Para decidir se calculan los dos intervalos y se mira si se pisan. Si se pisan, con esas medidas no se puede decir que las versiones sean distintas. Si no, casi seguro que lo son, aunque siempre queda un pequeño riesgo de que haya sido el azar <F id="georges-2007-statistical-eval" en="§3.3, p. 7" />. Los de A y B van de 210,8 a 217,4 y de 212,0 a 216,1. No gana nadie, y es la respuesta buena.
+
+En 2007, tres investigadores de Gante miraron cómo medían cincuenta artículos sobre Java. Solo en cuatro había intervalos de confianza, y en los demás, un número suelto <F id="georges-2007-statistical-eval" en="p. 4" />.
+
+Lo que ninguna de las dos cuentas arregla son las medidas que dependen unas de otras. Si el vecino trabaja a ratos, treinta seguidas se parecen a unas pocas. Hay que espaciarlas y mezclarlas, como antes.
+
+## Las dieciséis letras
+
+<Desarrolla tema="sesgo-por-disposicion" />
+
+Ya podemos volver a la nota. Las variables de entorno se guardan al principio de la memoria de cada proceso, <C id="del-archivo-al-proceso" a="lo-primero-que-hay-en-la-pila">encima de la pila</C>. La pila empieza donde acaban ellas y crece hacia abajo. Con una nota dieciséis letras más larga, todo lo que hay en la pila está 16 bytes más abajo, y allí están `entran` y `salen`.
+
+Con `-march=x86-64-v3`, el bucle suma los números de ocho en ocho y escribe 32 bytes de una vez. <Epi c="implementacion">En este procesador, una escritura que está a caballo entre dos trozos de 32 bytes ocupa dos ciclos en lugar de uno</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.6.2, p. 17" />. Si `salen` empieza en un múltiplo de 32, no hay ninguna a caballo. Si empieza 16 bytes después, lo están las 128. La columna `resto` de la tabla es eso, lo que sobra al dividir la dirección de `salen` entre 32. Va a la par que los ciclos.
+
+Con la guía en la mano, 128 escrituras a dos ciclos serían 256. La tabla da algo menos. En las filas de resto 16, la ejecución más rápida tardó 225 ciclos las tres veces, que son 1,8 por escritura. De esos 225 no baja aunque el vecino descanse, porque lo que hace esperar son las escrituras. Con resto 0, la más rápida de todas, que debió de pillar al vecino descansando, tardó 136, poco más de un ciclo por escritura.
+
+De 136 a 225 hay un 65 %, y la nota solo costaba un 9. En casi todas las ejecuciones el vecino estaba trabajando, y entonces el bucle bien colocado tampoco baja de 197. Lo que se ve en la mediana es la parte de la diferencia que el vecino no ha tapado.
+
+La ABI obliga a que la pila empiece en un múltiplo de 16. Por eso la nota solo puede dejarla en un resto o en el otro, y con cada dieciséis letras más vuelve a cambiar.
+
+Podría ser casualidad que las dos cosas cambien juntas. Para comprobarlo hemos quitado la nota y hemos movido cada array por su lado.
+
+<Codigo ejemplo="medir/dieciseis-letras" archivo="por-separado.cpp" region="mover" />
+
+<Salida ejemplo="medir/dieciseis-letras" paso="por-separado" />
+
+Mover el que se lee no cambia nada. Mover el que se escribe, sí, aunque en ese rato la máquina estaba más llena y la diferencia ha salido menor. Las lecturas a caballo también cuestan doble, pero aquí hay de sobra con qué pagarlo, porque este procesador puede empezar dos lecturas de 32 bytes en cada ciclo y una sola escritura <F id="amd-2023-sog-zen4-57647" en="p. 39" />.
+
+No hace falta una nota. El nombre con el que se lanza el programa también está en esa zona, y si lo cambias por otro más largo puede pasar lo mismo <F id="slotin-2022-alg13-benchmark_noise" en="último apartado" />. El nombre de usuario y la carpeta en la que estás son variables de entorno.
+
+A una ventaja que viene del montaje y no de lo que se compara se le llama <Define id="sesgo-de-medida">sesgo de medida</Define>, y tiene una propiedad muy mala. Repetir no lo quita. El ruido unas veces ayuda a una versión y otras a la otra, y con muchas medidas se compensa. El sesgo empuja siempre hacia el mismo lado, y con más medidas solo se consigue un intervalo más estrecho alrededor de un número equivocado.
+
+<Hito id="ms-2009-rigorous-benchmarking-coz">En 2009</Hito>, Todd Mytkowicz, Amer Diwan, Matthias Hauswirth y Peter Sweeney publicaron un artículo que se titula *Cómo producir datos erróneos sin hacer nada que esté claramente mal*. Uno de sus experimentos es este mismo, con un bucle de tres sumas y una variable de entorno que nadie usa. Según su tamaño, el programa tardaba a menudo un 33 % más, y en un caso, cerca de un 300 % <F id="mytkowicz-2009-wrong-data" en="p. 266" />.
+
+Después lo buscaron en programas grandes. Querían saber si `-O3` mejora a `-O2`, que es una pregunta corriente, y cambiaron el orden en que se le dan los archivos al <T id="enlazador">enlazador</T>. Con el intérprete de Perl, según el orden, `-O3` salía un 8 % peor o un 10 % mejor <F id="mytkowicz-2009-wrong-data" en="p. 269" />. Encontraron lo mismo en todos los procesadores que probaron y con dos compiladores. De los 133 artículos que revisaron, ninguno se preocupaba lo bastante de que pudiera pasarle <F id="mytkowicz-2009-wrong-data" en="p. 265" />.
+
+## Barajar la memoria
+
+<Desarrolla tema="aleatorizar-la-disposicion" />
+
+Para ver el efecto de la nota tuvimos que lanzar el programa con `setarch -R`, que le pide a Linux que no <T id="aleatorizacion-de-direcciones">baraje las direcciones</T>. Sin esa orden, la pila empieza en un sitio distinto cada vez, y la nota deja de mandar. Hemos repetido las ochenta rondas así, y esta vez agrupamos por el resto.
+
+<Salida ejemplo="medir/dieciseis-letras" paso="suelto" />
+
+La diferencia sigue estando. Ahora cada ejecución cae en un lado o en el otro a cara o cruz, sin que tenga nada que ver con la nota. Lo que era sesgo se ha convertido en ruido, y el ruido sí se compensa repitiendo. Es la primera de las dos recetas de Mytkowicz y los suyos: hacer el experimento con muchos montajes elegidos al azar y tratar el conjunto <F id="mytkowicz-2009-wrong-data" en="p. 266" />.
+
+Hay que fijarse en qué se repite. Lanzar el programa una vez y medir mil veces dentro no sirve, porque las mil tienen la pila en el mismo sitio. Hace falta lanzarlo muchas veces. Y con el código no basta ni eso, porque Linux mueve el ejecutable de página en página, y dentro de ellas las funciones quedan siempre igual colocadas, como las dejó el enlazador.
+
+Charlie Curtsinger y Emery Berger lo resumen diciendo que un ejecutable es una sola muestra de todas las colocaciones posibles, se ejecute las veces que se ejecute <F id="curtsinger-berger-2013-stabilizer" en="p. 1" />. En 2013 hicieron Stabilizer, que cambia de sitio las funciones, los marcos de la pila y los objetos del montón mientras el programa corre, cada medio segundo <F id="curtsinger-berger-2013-stabilizer" en="p. 4" />. Una ejecución larga pasa así por muchas colocaciones, buenas y malas, y lo que tarda es la suma de todas. Al ser una suma de muchas cosas independientes, los tiempos se reparten casi siempre en forma de campana, y las cuentas estadísticas que lo necesitan se pueden usar.
+
+Con esa herramienta volvieron a preguntar por `-O3`, esta vez en LLVM. Había programas a los que ayudaba y otros a los que estorbaba, y en el conjunto de los dieciocho no pudieron distinguir su efecto del ruido <F id="curtsinger-berger-2013-stabilizer" en="pp. 2 y 8" />.
+
+## Una de cada cien
+
+<Desarrolla tema="latencias-y-percentiles" />
+
+Hasta aquí el programa hacía siempre lo mismo y las diferencias eran un estorbo. En un servicio son lo que se quiere conocer. Unas peticiones encuentran el dato en la caché y otras no, unas llegan solas y otras detrás de veinte, y al que le toca la mala le da igual lo que tarden las demás.
+
+Para describirlas se ordenan de menor a mayor y se leen algunas posiciones. El <Define id="percentil">percentil</Define> 99, que se escribe p99, es la medida que no pasan 99 de cada 100. El p50 es la mediana. Con el p50, el p99 y el p99,9 se sabe cómo le va a la mayoría y cómo le va a la mala suerte.
+
+Una de cada cien parece poco. Jeffrey Dean y Luiz André Barroso cuentan qué pasa cuando, para contestar, hay que preguntar a muchos servidores y esperar a todos <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 76" />. Cada uno tarda 10 ms casi siempre y un segundo una vez de cada cien.
+
+<Ecuacion id="ec-alguna-lenta" />
+
+Con un servidor, una petición de cada cien espera un segundo. Con cien servidores, 63 de cada cien. Basta con que uno vaya lento, y entre cien casi siempre hay alguno. Lo que antes era mala suerte es ahora lo normal.
+
+En la misma página hay medidas de un servicio de Google que reparte cada petición entre muchas máquinas. Una máquina cualquiera contesta en 10 ms o menos 99 de cada 100 veces. Para tener las respuestas de todas, el p99 es de 140 ms, y de esos, la mitad se van en esperar al último 5 % <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="pp. 76 y 77" />. Allí proponen no quedarse esperando. Si una máquina no contesta en 10 ms, se le pide lo mismo a otra y se usa la primera respuesta que llegue. En una prueba, con un 2 % más de peticiones, el p99,9 bajó de 1800 ms a 74 <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 77" />.
+
+De esto salen dos reglas para leer percentiles. No se pueden promediar, porque el p99 del conjunto no es la media de los p99 de cada máquina. Hay que juntar las medidas y volver a ordenarlas. Y hacen falta muchas. Con cien peticiones, el p99 lo decide una sola.
+
+## Las peticiones que no se hicieron
+
+<Desarrolla tema="omision-coordinada" />
+
+Queremos medir un servidor que contesta en 0,1 ms. El cliente que lo prueba hace una petición cada milisegundo durante diez segundos y apunta lo que tarda cada una. A mitad de la prueba, el servidor se queda parado 100 ms. Puede ser el <T id="recoleccion-de-basura">recolector de basura</T>, un disco lento o una copia de seguridad.
+
+Este servidor y sus clientes son de mentira. El reloj es una variable, y así no hay más ruido que el que ponemos.
+
+<Codigo ejemplo="medir/servidor" archivo="servidor.py" region="servidor" />
+
+Un cliente se puede escribir de dos maneras. El primero pide, espera la respuesta y, cuando toca, vuelve a pedir. El segundo pide a su hora, haya llegado la respuesta anterior o no.
+
+<Codigo ejemplo="medir/servidor" archivo="servidor.py" region="clientes" />
+
+<Predice
+  id="que-p99-sale"
+  pregunta="El servidor ha estado parado 100 ms de los 10 000 que dura la prueba. ¿Qué p99 dará cada cliente?"
+>
+  <Opcion>Los dos, unos 100 ms</Opcion>
+  <Opcion>Los dos, 0,1 ms, porque la parada es solo un 1 % del tiempo</Opcion>
+  <Opcion correcta>El primero, 0,1 ms, y el segundo, unos 10</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="medir/servidor" paso="ejecutar" />
+
+El que espera hace 9901 peticiones. Una tarda 100 ms y las demás, 0,1. El otro hace las diez mil, y las que llegaron durante la parada esperaron cada una lo que quedaba y, además, la cola. Cuando el servidor vuelve hay cien peticiones esperando, y mientras las atiende, a 0,1 ms cada una, siguen llegando otras. Entre unas y otras esperan más de ciento diez, que ya son más de una de cada cien. El p99 deja fuera las cien peores, y la peor de las que quedan esperó 10 ms.
+
+  </Respuesta>
+</Predice>
+
+El primer cliente ha apuntado bien todas sus medidas. Le faltan 99, que son las que habría hecho durante la parada y las que habrían salido mal, porque mientras el servidor iba bien preguntaba mil veces por segundo y cuando se paró se quedó callado esperando. A esto se le llama <Define id="omision-coordinada">omisión coordinada</Define>, porque el cliente deja de preguntar al compás de los problemas del servidor.
+
+Aquí tienes los dos clientes con una prueba más corta, para verlos petición a petición. Con treinta peticiones el p99 no dice nada, y miramos el p90.
+
+<Instrumento id="ins-omision-coordinada" escena="una-parada" />
+
+Medir más rato no lo arregla. Se arregla cambiando desde cuándo se cuenta. Una petición que tocaba a las 12:00:00 y no pudo salir hasta un segundo después ha tardado un segundo más de lo que dice el cronómetro que arrancó al salir. El tercer cliente de la tabla también espera cada respuesta, pero cuenta desde la hora que tocaba.
+
+<Codigo ejemplo="medir/servidor" archivo="servidor.py" region="corregido" />
+
+<Instrumento id="ins-omision-coordinada" escena="desde-su-hora" />
+
+Sale igual porque este servidor atiende de una en una. A la petición le da lo mismo esperar en la cola del servidor que en la del cliente. Con un servidor que atienda varias a la vez, un cliente que las manda de una en una no lo pone a prueba, y ahí hay que mandarlas a su hora de verdad.
+
+## Quién manda el ritmo
+
+<Desarrolla tema="carga-abierta-y-cerrada" />
+
+Un cliente que pide a horas decididas de antemano pone una <Define id="carga-de-ritmo-fijo">carga de ritmo fijo</Define>. En inglés la llaman *open loop*, bucle abierto, porque lo que tarda la respuesta no vuelve a la entrada. El cliente que espera es un bucle cerrado. Cuanto más lento va el servidor, menos le piden.
+
+Se nota también sin paradas. Este servidor tarda 12 ms en cada petición y toca una cada 10, así que no puede con todas.
+
+<Instrumento id="ins-omision-coordinada" escena="no-da-abasto" />
+
+El que espera dice que todo va bien, 12 ms cada vez. Como no pide hasta que le contestan, ha bajado el ritmo hasta el que el servidor aguanta, y quien mirara solo sus latencias no sabría que el servicio se ha quedado pequeño. En Google recomiendan probar cada pieza con más carga de la que aguanta, hasta que se rompa, para saber dónde está el límite y qué hace al pasarlo <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Load test components until they break»" />. Un cliente que espera no puede hacer esa prueba.
+
+Cada uno contesta a una pregunta. El bucle cerrado dice cuántas peticiones por segundo es capaz de sacar el servidor con un número fijo de clientes, y se parece a un programa que lee un archivo tras otro, o a cincuenta personas en una oficina que no piden nada nuevo hasta que ven la pantalla. El de ritmo fijo dice cuánto esperará la gente si llega a ese ritmo, y se parece a un sitio web, donde el que entra ahora no sabe que otro está esperando.
+
+## Para que lo repita otro
+
+<Desarrolla tema="un-informe-que-se-pueda-repetir" />
+
+El resultado de una medida es el número y todo lo que hace falta para volver a obtenerlo. Estas son las cosas que se han colado en este capítulo sin que nadie las mirara, y que otra persona tendría que saber:
+
+- El procesador, y a qué frecuencia iba de verdad.
+- El compilador, su versión y todas las opciones. Sin `-march=x86-64-v3` no habría historia de la nota.
+- El sistema y si barajaba las direcciones.
+- Los datos, y si estaban ya en la caché.
+- La carga de la máquina, antes y después.
+- Cuántas veces se lanzó el programa, cuántas se midió dentro de cada una y en qué orden.
+- Todas las medidas, y no solo el resumen. Quien las tenga puede sacar otro percentil, o ver que había dos grupos.
+
+El programa que sigue lo hace todo y cabe en una página. Compara dos versiones de un bucle con las piezas del capítulo.
+
+<Codigo ejemplo="medir/dos-divisiones" archivo="banco.cpp" region="banco" />
+
+En el tercer ejercicio lo usarás.
+
+## Hasta dónde llega una medida
+
+<Desarrolla tema="lo-que-no-demuestra-una-medicion" />
+
+Con todo eso hecho, el experimento de la nota dice que ese programa, compilado con esas opciones y con el vecino trabajando, tarda cerca de un 9 % más en este Zen 4 cuando `salen` empieza a mitad de un trozo de 32 bytes. No dice qué pasará en un procesador de Intel, ni con otro compilador, ni en el Zen que venga después.
+
+Lo mismo pasa con mirar el ensamblador. Es mejor que imaginárselo, y enseña lo que un compilador ha hecho una vez.
+
+<Mito n={19} />
+
+Una medida sí puede demostrar que algo es falso. Si alguien dice que una variable de entorno que no se lee no puede cambiar lo que tarda un programa, basta con un caso en contra. En la otra dirección hace falta una razón, y la razón se busca donde se promete, en la norma o en el manual. La nuestra está en la página 17 del de AMD, y la medida se hizo para ver si se cumplía.
+
+La próxima vez que un cambio salga un 3 % mejor, haz primero la prueba A/A. Si con el mismo programa también sale un 3 %, todavía no sabes nada. Y si la mejora es de verdad, queda por saber si esa parte del programa pesa lo bastante para que alguien la note, que es de lo que trata <C id="perfilar" />.
+
+## Ejercicios
+
+<Ejercicio id="cuantas-hacen-falta" titulo="Cuántas veces hay que medir" tipo="lapiz">
+
+Un programa tarda 200 ms de media, y sus medidas se apartan de ella unos 8 ms, repartidas en forma de campana.
+
+1. ¿Qué margen tiene la media de 36 medidas, con un 95 % de confianza?
+2. Crees que un cambio lo baja a 199 ms. ¿Cuántas medidas de cada versión harían falta para que los dos intervalos no se pisaran?
+3. Cada medida dura lo que dura el programa. ¿Cuánto tardarías en hacer las de las dos versiones?
+4. Has conseguido que se aparten solo 2 ms, cerrando los demás programas. ¿Cuántas hacen falta ahora?
+
+<Pista>
+
+Para que no se pisen, cada margen tiene que ser menor que la mitad de la diferencia.
+
+</Pista>
+
+<Solucion>
+
+1. 2 · 8 / √36 son 2,7 ms.
+2. La diferencia es de 1 ms y cada margen no puede pasar de 0,5. De 2 · 8 / √n = 0,5 sale √n = 32, y son 1024 medidas de cada una.
+3. Son 2048 ejecuciones de unos 0,2 s, casi siete minutos.
+4. √n = 2 · 2 / 0,5 = 8, y con 64 basta. Con cuatro veces menos ruido se necesitan dieciséis veces menos medidas.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="sin-que-se-entere" titulo="Que el cliente no se entere" tipo="instrumento">
+
+<Instrumento id="ins-omision-coordinada" escena="libre" />
+
+El cliente espera cada respuesta y tú paras el servidor 50 ms cada vez.
+
+1. ¿Cuántas veces puedes pararlo sin que el p90 pase de 2 ms?
+2. ¿Qué parte de la prueba ha estado parado el servidor cuando lo consigues?
+3. ¿Da igual pararlo cinco veces seguidas que repartidas?
+
+<Pista>
+
+Al que espera, cada parada le cuesta una medida mala. Y le quita unas cuantas buenas.
+
+</Pista>
+
+<Solucion>
+
+1. Repartidas, dos. Seguidas, cuatro.
+2. Con cuatro seguidas son 200 ms de 300, dos tercios de la prueba. Un p90 de 2 ms es compatible con un servidor que casi siempre está parado.
+3. No. Cuatro paradas seguidas son una sola espera, y el cliente apunta una sola medida mala. Repartidas, cada una deja la suya. En los dos casos se pierden también cinco buenas por parada, y con la quinta seguida quedan seis medidas. Una mala entre seis ya es más de una de cada diez.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="tres-divisiones" titulo="Dividir entre ocho" tipo="codigo">
+
+Alguien ha cambiado `x / 8.0f` por `x * 0.125f` en un bucle, porque multiplicar es más rápido que dividir. Compara las dos versiones con el banco de pruebas del capítulo, y añade otra comparación con `x / 7.0f`.
+
+1. ¿Se distinguen las dos primeras? ¿Por qué?
+2. ¿Y dividir entre siete?
+3. ¿Por qué no se puede cambiar `x / 7.0f` por `x * (1 / 7.0f)`?
+
+<Pista>
+
+Antes de creer el resultado, mira el ensamblador de las tres funciones.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="medir/dos-divisiones" archivo="banco.cpp" region="versiones" />
+
+<Salida ejemplo="medir/dos-divisiones" paso="ejecutar" />
+
+1. No. En el ensamblador, las dos funciones tienen la misma multiplicación. 0,125 es una potencia de 2 y un `float` la guarda exacta, así que multiplicar por ella da siempre lo mismo que dividir entre 8, y GCC hace el cambio solo. Era una prueba A/A sin que nadie lo supiera.
+2. Sí, y de sobra. Ahí hay una división de verdad.
+3. 1/7 no es exacto en un `float`. Al redondearlo antes de multiplicar, algunos resultados cambian en el último bit. El compilador no puede hacerlo sin permiso, y ese permiso es `-ffast-math`.
+
+Fíjate en las medidas sueltas. Hay alguna de más de mil ciclos, y con la media habrían decidido ellas.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="otra-nota" titulo="Sin permiso para 32 bytes" tipo="lapiz">
+
+Compilamos el programa de la nota con `-O3` y sin `-march=x86-64-v3`. GCC solo puede usar entonces los registros de 16 bytes que tienen todos los x86 de 64 bits.
+
+1. ¿Seguirá mandando la nota? Razónalo con lo que sabes de dónde puede empezar la pila.
+2. ¿Tardará más o menos que antes?
+3. Un compañero mide las dos versiones en su ordenador y dice que con `-march=x86-64-v3` la suma tarda un 50 % menos. A ti te sale un 45. ¿Puede ser que ninguno se haya equivocado?
+
+<Solucion>
+
+<Salida ejemplo="medir/dieciseis-letras" paso="sin-avx" />
+
+1. No. La pila empieza siempre en un múltiplo de 16, y las escrituras son de 16 bytes. Ninguna puede quedar a caballo entre dos trozos de 32.
+2. Casi el doble, porque hace falta el doble de escrituras. Para ir al paso de antes tendrían que caber dos en cada ciclo, y este procesador solo empieza una <F id="amd-2023-sog-zen4-57647" en="p. 39" />.
+3. Puede ser. Basta con que su nombre de usuario o la carpeta en la que está mida unas letras más. Están en el entorno, y en su ordenador la versión nueva puede haber caído en el lado bueno y en el tuyo, en el malo. La versión de 16 bytes no lo nota, y con ella el sesgo entra solo en un lado de la comparación.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-mediras" titulo="Qué medirías" tipo="diseno">
+
+Di en cada caso qué medirías, con qué clase de carga y con qué número te quedarías.
+
+1. Una función que calcula el resumen de un mensaje y que se llama millones de veces.
+2. Un buscador que pregunta a doscientas máquinas por cada consulta.
+3. Un comando que convierte una imagen y termina.
+4. Una base de datos en la que cada noche entran diez millones de filas, y tiene que acabar antes de las seis.
+5. El programa de pagos de una tienda que espera diez veces más gente de lo normal el viernes.
+
+<Solucion>
+
+1. Los ciclos por byte, con los mensajes ya en la caché y de los tamaños que haya de verdad. La mediana de muchas ejecuciones del programa, lanzado cada vez de nuevo y mezclado con la versión anterior.
+2. Los percentiles altos de una máquina, porque con doscientas casi todas las consultas se topan con la peor de cada cien. Con el p99,9 de una se puede calcular lo que esperará la mayoría.
+3. Lo que tarda entero, desde que se lanza, con la primera vez incluida. Es la única que verá quien lo use. Y dos veces, con la imagen en la memoria y recién leída del disco.
+4. Las filas por segundo durante una carga completa. Aquí nadie espera por una fila, y la media es lo que dice a qué hora se acaba. Hay que hacerla con los diez millones, porque el índice crece y las últimas pueden costar más.
+5. Los percentiles con una carga de ritmo fijo de diez veces la de un viernes, y también con quince, para saber qué hace cuando no puede. Con un cliente que espere, la prueba saldría bien aunque el programa no diera abasto.
+
+</Solucion>
+</Ejercicio>

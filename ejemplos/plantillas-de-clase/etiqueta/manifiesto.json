@@ -1,0 +1,88 @@
+{
+  "id": "plantillas-de-clase/etiqueta",
+  "titulo": "Un texto dentro del tipo",
+  "determinista": true,
+  "archivos": [
+    "etiqueta.cpp",
+    "literal.cpp",
+    "privado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "etiqueta",
+      "titulo": "Dos medidas con su unidad, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra etiqueta.cpp -o etiqueta && ./etiqueta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.8 metros"
+        }
+      }
+    },
+    {
+      "id": "etiqueta-clang",
+      "titulo": "Dos medidas con su unidad, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra etiqueta.cpp -o etiqueta && ./etiqueta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.8 metros"
+        }
+      }
+    },
+    {
+      "id": "mezclar",
+      "titulo": "Asignar segundos a metros, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEZCLAR etiqueta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator=’"
+      }
+    },
+    {
+      "id": "mezclar-clang",
+      "titulo": "Asignar segundos a metros, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEZCLAR etiqueta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable overloaded '='"
+      }
+    },
+    {
+      "id": "literal",
+      "titulo": "El texto directamente, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c literal.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "string literals can never be used in this context"
+      }
+    },
+    {
+      "id": "literal-clang",
+      "titulo": "El texto directamente, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c literal.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "pointer to subobject of string literal is not allowed in a template argument"
+      }
+    },
+    {
+      "id": "privado",
+      "titulo": "Una clase con su dato privado, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c privado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "because it is not structural"
+      }
+    },
+    {
+      "id": "privado-clang",
+      "titulo": "Una clase con su dato privado, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c privado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not a structural type"
+      }
+    }
+  ]
+}

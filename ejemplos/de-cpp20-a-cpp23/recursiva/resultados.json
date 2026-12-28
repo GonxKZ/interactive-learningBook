@@ -1,0 +1,54 @@
+{
+  "id": "de-cpp20-a-cpp23/recursiva",
+  "huella": "804278809e64a3f260ddd85972cb7f77b940772caf54eec105fda3e656e3e2e5",
+  "huellas": {
+    "manifiesto": "3808b3e0aadcfea60ab0490e863711e6d968c10a9aaa2c793b1bb69a5dd96fab",
+    "archivos": [
+      {
+        "nombre": "arbol.cpp",
+        "huella": "cc8bf513e94bd1923c88a30e74b4f1652942997472ddb81afffbfb46c4e1eedd"
+      },
+      {
+        "nombre": "base.cpp",
+        "huella": "0b3875e5a0c4264a8e79a0a025f9c20b215fabb0b5d38adc266b6e01733f8d2a"
+      },
+      {
+        "nombre": "olvidada.cpp",
+        "huella": "a3191f19dacad02802d526d366d8a5c583d12513dc00f2733ac6f17bfc2a001a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:22:03.909Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "arbol",
+      "orden": "g++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    },
+    {
+      "id": "base",
+      "orden": "g++ -std=c++23 -Wall -Wextra base.cpp -o base && ./base",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Hola, soy Rex\nHola, soy R-7\n",
+      "errores": ""
+    },
+    {
+      "id": "olvidada",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c olvidada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "olvidada.cpp:5:72: error: no member named 'nombre' in 'ConSaludo'\nolvidada.cpp:13:51: note: in instantiation of function template specialization 'ConSaludo::saluda<ConSaludo>' requested here\n"
+    }
+  ]
+}

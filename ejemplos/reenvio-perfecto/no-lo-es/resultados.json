@@ -1,0 +1,138 @@
+{
+  "id": "reenvio-perfecto/no-lo-es",
+  "huella": "0bab427a7e51a6d4ba096463931006bac04a76bed6fcc6976e59d510d5aeebac",
+  "huellas": {
+    "manifiesto": "00ca91eed01bd4dba6b08bd46fc1bc85a479f84934bfc2edd046cc5e86ae225f",
+    "archivos": [
+      {
+        "nombre": "no-lo-es.cpp",
+        "huella": "7c799e54ad7cb2f75bbed1aa0a77ad2e1fc8a0aeb84a135e1c51dd7a6d705ce2"
+      },
+      {
+        "nombre": "bits.cpp",
+        "huella": "d9c48d1d81e82c3799fd7adfd3dc619e0a66db644f5b8e3debcffbd5c2adcc60"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:36:06.379Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "no-lo-es",
+      "orden": "g++ -std=c++23 -Wall -Wextra no-lo-es.cpp -o no-lo-es && ./no-lo-es",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "no-lo-es-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra no-lo-es.cpp -o no-lo-es && ./no-lo-es",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCONSTANTE no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:29:15: error: cannot bind rvalue reference of type ‘const int&&’ to lvalue of type ‘int’\n   29 |     constante(nota);\n      |               ^~~~\nno-lo-es.cpp:5:16: note: initializing argument 1 of ‘void constante(const T&&) [with T = int]’\n    5 | void constante(T const&&) {}\n      |                ^~~~~~~~~\n"
+    },
+    {
+      "id": "constante-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCONSTANTE no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp:29:5: error: no matching function for call to 'constante'\n   29 |     constante(nota);\n      |     ^~~~~~~~~\nno-lo-es.cpp:5:6: note: candidate function [with T = int] not viable: expects an rvalue for 1st argument\n    5 | void constante(T const&&) {}\n      |      ^         ~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "lista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLISTA no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:32:11: error: cannot bind rvalue reference of type ‘std::vector<int, std::allocator<int> >&&’ to lvalue of type ‘std::vector<int, std::allocator<int> >’\n   32 |     lista(notas);\n      |           ^~~~~\nno-lo-es.cpp:8:12: note: initializing argument 1 of ‘void lista(std::vector<T>&&) [with T = int]’\n    8 | void lista(std::vector<T>&&) {}\n      |            ^~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "lista-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLISTA no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp:32:5: error: no matching function for call to 'lista'\n   32 |     lista(notas);\n      |     ^~~~~\nno-lo-es.cpp:8:6: note: candidate function [with T = int] not viable: expects an rvalue for 1st argument\n    8 | void lista(std::vector<T>&&) {}\n      |      ^     ~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "sobre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSOBRE no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:38:20: error: class template argument deduction failed:\n   38 |     Sobre otro(nota);\n      |                    ^\nno-lo-es.cpp:38:20: error: no matching function for call to ‘Sobre(int&)’\nno-lo-es.cpp:38:20: note: there are 2 candidates\nno-lo-es.cpp:17:14: note: candidate 1: ‘Sobre(T&&) -> Sobre<T> [with T = int]’ (near match)\n   17 |     explicit Sobre(T&&) {}\n      |              ^~~~~\nno-lo-es.cpp:17:14: note: conversion of argument 1 would be ill-formed:\nno-lo-es.cpp:38:16: error: cannot bind rvalue reference of type ‘int&&’ to lvalue of type ‘int’\n   38 |     Sobre otro(nota);\n      |                ^~~~\nno-lo-es.cpp:16:8: note: candidate 2: ‘template<class T> Sobre(Sobre<T>) -> Sobre<T>’\n   16 | struct Sobre {\n      |        ^~~~~\nno-lo-es.cpp:16:8: note: template argument deduction/substitution failed:\nno-lo-es.cpp:38:20: note:   mismatched types ‘Sobre<T>’ and ‘int’\n   38 |     Sobre otro(nota);\n      |                    ^\n"
+    },
+    {
+      "id": "sobre-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSOBRE no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp:38:11: error: no viable constructor or deduction guide for deduction of template arguments of 'Sobre'\n   38 |     Sobre otro(nota);\n      |           ^\nno-lo-es.cpp:17:14: note: candidate function [with T = int] not viable: expects an rvalue for 1st argument\n   17 |     explicit Sobre(T&&) {}\n      |              ^     ~~~\nno-lo-es.cpp:17:14: note: implicit deduction guide declared as 'template <typename T> explicit Sobre(T &&) -> Sobre<T>'\nno-lo-es.cpp:16:8: note: candidate template ignored: could not match 'Sobre<T>' against 'int'\n   16 | struct Sobre {\n      |        ^\nno-lo-es.cpp:16:8: note: implicit deduction guide declared as 'template <typename T> Sobre(Sobre<T>) -> Sobre<T>'\n1 error generated.\n"
+    },
+    {
+      "id": "caja",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCAJA no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:35:16: error: cannot bind rvalue reference of type ‘int&&’ to lvalue of type ‘int’\n   35 |     caja.poner(nota);\n      |                ^~~~\nno-lo-es.cpp:12:16: note: initializing argument 1 of ‘void Caja<T>::poner(T&&) [with T = int]’\n   12 |     void poner(T&&) {}\n      |                ^~~\n"
+    },
+    {
+      "id": "caja-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCAJA no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp:35:16: error: rvalue reference to type 'int' cannot bind to lvalue of type 'int'\n   35 |     caja.poner(nota);\n      |                ^~~~\nno-lo-es.cpp:12:19: note: passing argument to parameter here\n   12 |     void poner(T&&) {}\n      |                   ^\n1 error generated.\n"
+    },
+    {
+      "id": "bits",
+      "orden": "g++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[false, true, false]\n",
+      "errores": ""
+    },
+    {
+      "id": "bits-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[false, true, false]\n",
+      "errores": ""
+    },
+    {
+      "id": "una",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DUNA bits.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bits.cpp: In function ‘int main()’:\nbits.cpp:7:22: error: cannot bind non-const lvalue reference of type ‘std::_Bit_reference&’ to an rvalue of type ‘std::_Bit_iterator::reference’\n    7 |     for (auto& luz : luces) luz = false;\n      |                      ^~~~~\n"
+    },
+    {
+      "id": "una-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DUNA bits.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bits.cpp:7:16: error: non-const lvalue reference to type 'reference' (aka 'std::_Bit_reference') cannot bind to a temporary of type 'reference' (aka 'std::_Bit_reference')\n    7 |     for (auto& luz : luces) luz = false;\n      |                ^   ~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_bvector.h:1065:7: note: selected 'begin' function with iterator type 'iterator' (aka 'std::_Bit_iterator')\n 1065 |       begin() _GLIBCXX_NOEXCEPT\n      |       ^\n1 error generated.\n"
+    }
+  ]
+}

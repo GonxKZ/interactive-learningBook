@@ -1,0 +1,83 @@
+{
+  "id": "comportamiento-indefinido/cuatro",
+  "huella": "262c1698c8484290fa5f47553db59bd532e9c445836e4362f4fff7295a4652a2",
+  "huellas": {
+    "manifiesto": "a4fc1a556a9bd97ffb4865ffc18db6fcba6d47d8af6a20b92f6638cf7bdc86e2",
+    "archivos": [
+      {
+        "nombre": "casos.c",
+        "huella": "d8ca72d64cfbf90edb95e5af2ddab116a05e5831e4c8f3f2a44bfb2c58a693a9"
+      },
+      {
+        "nombre": "casos.h",
+        "huella": "28da29516d0587e1c61511a064d917cb17f8ab61507c38f1e8fe59f622676e17"
+      },
+      {
+        "nombre": "prueba.c",
+        "huella": "3feae9ae24603f0d01914c3c788fa3d2dd3cb98316a274d102e088efa755fb20"
+      },
+      {
+        "nombre": "opciones.sh",
+        "huella": "d5387499e05860165a2e26c67a3094963612fe70527fd285e1d82ecb54719fe3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:31:49.475Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "bash opciones.sh gcc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "opciones                         crece  da_la_vuelta  apaga  relee\n-O0                              1      0             muere  1073741824\n-O2                              1      0             muere  1\n-fwrapv                          0      0             muere  1\n-fno-strict-overflow             0      1             muere  1\n-fno-delete-null-pointer-checks  1      0             -1     1\n-fno-strict-aliasing             1      0             muere  1073741824\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "bash opciones.sh clang",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "opciones                         crece  da_la_vuelta  apaga  relee\n-O0                              0      1             muere  1073741824\n-O2                              1      0             muere  1\n-fwrapv                          0      0             muere  1\n-fno-strict-overflow             0      1             muere  1\n-fno-delete-null-pointer-checks  1      0             -1     1\n-fno-strict-aliasing             1      0             muere  1073741824\n",
+      "errores": ""
+    },
+    {
+      "id": "ubsan-clang",
+      "orden": "clang -std=c23 -w -fsanitize=undefined -fno-sanitize-recover=undefined casos.c prueba.c -o prueba\nfor caso in crece da_la_vuelta apaga relee; do\n  echo \"$caso: $(./prueba $caso 2>&1 | head -n 1)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "crece: casos.c:3:30: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'\nda_la_vuelta: casos.c:5:57: runtime error: pointer index expression with base 0xffffffffffffffff overflowed to 0x00000000000f\napaga: casos.c:8:21: runtime error: member access within null pointer of type 'struct lampara'\nrelee: 1073741824\n",
+      "errores": ""
+    },
+    {
+      "id": "ubsan-gcc",
+      "orden": "gcc -std=c23 -w -fsanitize=undefined -fno-sanitize-recover=undefined casos.c prueba.c -o prueba\nfor caso in crece da_la_vuelta apaga relee; do\n  echo \"$caso: $(./prueba $caso 2>&1 | head -n 1)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "crece: 1\nda_la_vuelta: 0\napaga: casos.c:8:9: runtime error: member access within null pointer of type 'struct lampara'\nrelee: 1073741824\n",
+      "errores": ""
+    },
+    {
+      "id": "las-tres",
+      "orden": "gcc -std=c23 -O2 -fno-strict-overflow -fno-strict-aliasing \\\n  -fno-delete-null-pointer-checks casos.c prueba.c -o prueba\nfor caso in crece da_la_vuelta apaga relee; do\n  echo \"$caso: $(./prueba $caso)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "crece: 0\nda_la_vuelta: 1\napaga: -1\nrelee: 1073741824\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "for cc in gcc clang; do\n  echo \"$cc: $($cc -std=c23 -O2 -Wall -Wextra -c casos.c 2>&1 | grep warning)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc: \nclang: casos.c:5:61: warning: pointer comparison always evaluates to false [-Wtautological-compare]\n1 warning generated.\n",
+      "errores": ""
+    }
+  ]
+}

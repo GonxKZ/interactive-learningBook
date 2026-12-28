@@ -1,0 +1,29 @@
+{
+  "id": "diseno-orientado-a-datos/interruptor",
+  "huella": "30c1ea583c599ba41582e3272197481e0fc7f91be48a6fb35f831550b98c8bfe",
+  "huellas": {
+    "manifiesto": "72c5a91e005cb78b2cffa0182bc9172087fbfcf2b444d2533bf4d621da0c31a6",
+    "archivos": [
+      {
+        "nombre": "bits.py",
+        "huella": "778d8e13780081e6c078a0ba266f8a33860e93e561e3ada42d6ebdf6d56d1b01"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:45:42.794Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "python3 bits.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                      cambios  zlib, bytes   bits por fotograma\nuna moneda al aire       5033         1261                1,000\ncambia cada segundo       172          283                0,125\ncambia cada minuto          3           29                0,004\nno cambia nunca             0           18                0,000\n\ntraer su línea en cada fotograma: 640000 bytes\n",
+      "errores": ""
+    }
+  ]
+}

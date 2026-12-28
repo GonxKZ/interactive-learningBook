@@ -1,0 +1,600 @@
+/*
+ * El programa y, al lado, la memoria de cada protección que lo ejecuta. A la izquierda de la memoria, los hilos que
+ * salen de las variables, que es todo lo que sabe el programa. A la derecha, los que solo sigue quien la guarda.
+ */
+@layer componentes {
+  .defensas {
+    --fila: 1.625rem;
+    /* Cuánto se agranda el alto de todo. Con la letra al doble, una fila son dos renglones. */
+    --escala: 1;
+    /* Las rayas de lo liberado, más suaves que una línea: encima se sigue leyendo. */
+    --trama: color-mix(in oklab, var(--linea) 70%, var(--papel-elevado));
+    /* Lo que se desliza asoma 5 px por cada lado: con esto, el programa y la memoria no se tocan. */
+    --hueco: 0.75rem;
+    --alto-del-programa: calc(var(--programa) * 1rem);
+    --alto-de-la-memoria: calc(var(--memoria) * 1rem);
+    display: grid;
+    /* La memoria ocupa lo suyo y el programa lo que quede, y nunca menos de cuatro líneas. */
+    grid-template: minmax(6.75rem, 1fr) minmax(0, var(--alto-de-la-memoria)) / minmax(0, 1fr);
+    gap: var(--hueco) var(--e4);
+    /* Lo mismo en todos los pasos: la memoria crece por dentro. */
+    block-size: min(24rem, var(--alto-del-programa) + var(--hueco) + var(--alto-de-la-memoria));
+    max-block-size: var(--alto-de-dibujo);
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .defensas[data-varias] {
+    grid-template-rows: minmax(9rem, 1fr) minmax(0, var(--alto-de-la-memoria));
+  }
+
+  .banco-fotogramas .defensas {
+    block-size: auto;
+    max-block-size: none;
+    grid-template-rows: auto auto;
+  }
+
+  .defensas :is(b, i, em, code, small) {
+    font: inherit;
+  }
+
+  .defensas p {
+    margin: 0;
+  }
+
+  /* Un renglón del programa no es una palabra suelta en mitad de un párrafo. */
+  .defensas code {
+    padding: 0;
+    background: none;
+  }
+
+  /* — El programa ———————————————————————————————————————————————————————————— */
+
+  .defensas-linea {
+    display: grid;
+    grid-template-columns: 1.125rem minmax(0, 1fr) auto;
+    align-items: center;
+    min-block-size: var(--fila);
+    padding-inline-start: 0.375rem;
+  }
+
+  .defensas-linea[data-cuando='pendiente'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .defensas-linea[data-cuando='ahora'] {
+    background: var(--papel-hundido);
+    box-shadow: inset 0.1875rem 0 0 var(--tinta);
+  }
+
+  .defensas-numero {
+    color: var(--tinta-secundaria);
+  }
+
+  .defensas-codigo {
+    display: grid;
+    padding-block: 0.125rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* Lo que está mal, a lápiz debajo de su línea. */
+  .defensas .defensas-codigo em {
+    font-family: var(--letra-prosa);
+    font-size: 0.75rem;
+    font-style: italic;
+    line-height: 1rem;
+  }
+
+  .defensas .defensas-codigo em::before {
+    content: '↳ ';
+  }
+
+  /* Quién se ha dado cuenta en esa línea. Si hay varias protecciones, cada sello dice de cuál es y van debajo. */
+  .defensas-sellos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-inline-start: 0.375rem;
+  }
+
+  .defensas[data-varias] .defensas-sellos {
+    grid-column: 2 / -1;
+    padding-block-end: 0.25rem;
+    padding-inline-start: 0;
+  }
+
+  .defensas .defensas-sello {
+    padding-inline: 0.3125rem;
+    border: 1px solid var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+  }
+
+  .defensas .defensas-sello i {
+    font-weight: 400;
+  }
+
+  .defensas-sello[data-sello='avisa'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .defensas-sello[data-sello='muere'] {
+    border-style: dashed;
+  }
+
+  /* — Una protección ————————————————————————————————————————————————————————— */
+
+  .defensas-puesto + .defensas-puesto {
+    margin-block-start: 0.75rem;
+  }
+
+  .defensas .defensas-nombre {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    align-items: baseline;
+    margin-block-end: 0.25rem;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+    font-family: var(--letra-interfaz);
+  }
+
+  .defensas .defensas-nombre b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .defensas-cuerpo {
+    --variables: 3.75rem;
+    --hilos: 1.25rem;
+    --por-dentro: 0.75rem;
+    --sombra: 0rem;
+    display: grid;
+    grid-template-columns: var(--variables) var(--hilos) minmax(0, 1fr);
+  }
+
+  .defensas-puesto[data-clase='sombra'] .defensas-cuerpo {
+    --sombra: 2rem;
+    --por-dentro: 0.5rem;
+  }
+
+  .defensas-variables,
+  .defensas-plano {
+    position: relative;
+    block-size: calc(var(--alto) * var(--escala) * 1rem);
+  }
+
+  .defensas-memoria,
+  .defensas-sombra {
+    position: absolute;
+    inset-block-start: 0;
+    block-size: calc(var(--alto) * var(--escala) * 1rem);
+  }
+
+  .defensas-memoria {
+    inset-inline: 0 calc(var(--por-dentro) + var(--sombra));
+  }
+
+  .defensas-sombra {
+    inset-inline-end: var(--por-dentro);
+    inline-size: var(--sombra);
+  }
+
+  .defensas-variable,
+  .defensas-trozo,
+  .defensas-renglon,
+  .defensas-resumen,
+  .defensas-limite {
+    position: absolute;
+    inset-block-start: calc(var(--y) * var(--escala) * 1rem);
+    inset-inline: 0;
+    box-sizing: border-box;
+  }
+
+  /* — Las variables —————————————————————————————————————————————————————————— */
+
+  .defensas-variable {
+    display: grid;
+    align-content: center;
+    block-size: var(--fila);
+    padding-inline: 0.25rem 0;
+    /* Entre una y otra se ve una raya de papel, y responde al dedo el alto entero. */
+    border: solid transparent;
+    border-width: 1px 0.1875rem 1px 0;
+    border-inline-end-color: var(--tinta);
+    background: var(--papel-hundido) padding-box;
+    line-height: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .defensas-variable small {
+    color: var(--tinta-secundaria);
+    letter-spacing: -0.02em;
+  }
+
+  /* Se hizo para un bloque que ya no está. Lo que guarda no ha cambiado. */
+  .defensas-variable[data-vieja] {
+    border-inline-end-style: double;
+    background: repeating-linear-gradient(90deg, var(--linea) 0 1px, transparent 1px 4px) padding-box;
+  }
+
+  .defensas-variable[data-vieja] > span {
+    text-decoration: line-through 1px;
+  }
+
+  .defensas-variable[data-vieja] > * {
+    justify-self: start;
+    background: var(--papel-elevado);
+  }
+
+  /* El lacre de una capacidad. */
+  .defensas-variable[data-etiqueta]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.1875rem;
+    inset-inline-end: 0.1875rem;
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border: 1px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--tinta);
+  }
+
+  .defensas-variable[data-etiqueta='rota']::after {
+    border-style: dashed;
+    background: linear-gradient(135deg, transparent 45%, var(--tinta) 45% 55%, transparent 55%);
+  }
+
+  /* — Los hilos —————————————————————————————————————————————————————————————— */
+
+  .defensas-hilos {
+    inline-size: 100%;
+    block-size: calc(var(--alto) * var(--escala) * 1rem);
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--tinta);
+  }
+
+  .defensas-hilos[data-lado='derecha'] {
+    position: absolute;
+    inset: 0 0 auto auto;
+    inline-size: var(--por-dentro);
+    stroke: var(--tinta-secundaria);
+  }
+
+  .defensas-hilos path {
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .defensas-hilos path[data-vieja] {
+    stroke-dasharray: 3 2.5;
+  }
+
+  .defensas-hilos path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.5px;
+  }
+
+  /* — La memoria ————————————————————————————————————————————————————————————— */
+
+  .defensas-trozo {
+    block-size: calc(var(--alto) * var(--escala) * 1rem);
+    box-shadow: 0 0 0 1px var(--tinta-secundaria);
+  }
+
+  .defensas-titulo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    block-size: calc(var(--fila) * var(--escala));
+    padding-inline-start: 0.25rem;
+    font-family: var(--letra-interfaz);
+    line-height: 0.75rem;
+  }
+
+  .defensas .defensas-titulo b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Está en la misma memoria que los datos: por eso se puede pisar. */
+  .defensas-cabecera {
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    padding-inline: 0.375rem;
+    background: var(--canto);
+    border-inline-start: 1px solid var(--linea-firme);
+  }
+
+  .defensas-cabecera[data-pisada] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .defensas-fila {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    block-size: calc(var(--fila) * var(--escala));
+    background: var(--papel-elevado);
+    border-block-start: 0.5px solid var(--linea-firme);
+    box-sizing: border-box;
+  }
+
+  .defensas-byte {
+    grid-column: span var(--cuantos, 1);
+    overflow: hidden;
+    line-height: 0.75rem;
+    /* A media página, entre un byte y otro no cabe un espacio entero. */
+    word-spacing: -0.25em;
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  /* Varios juntos se reparten el ancho, y cada uno queda en medio de su casilla. */
+  .defensas-byte[style] {
+    padding-inline: calc((100% / var(--cuantos) - 2ch) / 2);
+    text-align-last: justify;
+  }
+
+  /* Liberado: el recorte ya no está, y lo que había escrito se sigue leyendo. */
+  .defensas-trozo:is([data-situacion='libre'], [data-situacion='retirado']) {
+    box-shadow: 0 0 0 1px var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .defensas-trozo[data-situacion='libre'] .defensas-fila {
+    background: repeating-linear-gradient(135deg, var(--papel-elevado) 0 5px, var(--trama) 5px 6px);
+  }
+
+  .defensas-trozo:is([data-situacion='cuarentena'], [data-situacion='retirado']) .defensas-fila {
+    background: repeating-linear-gradient(90deg, var(--papel-elevado) 0 3px, var(--trama) 3px 4px);
+  }
+
+  /* Lo de al lado de un bloque, tapado con papel de calco. */
+  .defensas-byte[data-como='fuera'] {
+    background: repeating-linear-gradient(45deg, var(--papel-elevado) 0 2px, var(--linea-firme) 2px 3px);
+  }
+
+  /* Nadie ha escrito ahí. */
+  .defensas-byte[data-como='vacio'] {
+    background: var(--canto);
+    box-shadow: inset 0 1px 2px var(--sombra-leve);
+  }
+
+  .defensas-byte[data-nuevo] {
+    background: var(--acento-suave);
+    color: var(--tinta);
+  }
+
+  .defensas-byte[data-tocado] {
+    position: relative;
+    box-shadow: inset 0 0 0 1.5px var(--tinta);
+  }
+
+  .defensas-byte[data-tocado='escribe'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  /* No ha llegado a tocarlo. */
+  .defensas-byte[data-tocado='no']::after {
+    content: '';
+    position: absolute;
+    inset: 1.5px;
+    background:
+      linear-gradient(
+        to top right,
+        transparent calc(50% - 1px),
+        var(--tinta) 0 calc(50% + 1px),
+        transparent 0
+      ),
+      linear-gradient(
+        to bottom right,
+        transparent calc(50% - 1px),
+        var(--tinta) 0 calc(50% + 1px),
+        transparent 0
+      );
+  }
+
+  .defensas-byte[data-tocado='no'] {
+    color: transparent;
+  }
+
+  .defensas-limite {
+    inset-inline: -0.375rem auto;
+    inline-size: 0.25rem;
+    block-size: calc(var(--alto) * var(--escala) * 1rem);
+    border: 1.5px solid var(--tinta);
+    border-inline-end: 0;
+    pointer-events: none;
+  }
+
+  .defensas-limite[data-etiqueta='rota'] {
+    border-style: dotted;
+  }
+
+  /* — La sombra —————————————————————————————————————————————————————————————— */
+
+  .defensas-resumen {
+    display: grid;
+    grid-template-columns: 0.5rem 1.5rem;
+    block-size: calc(var(--fila) * var(--escala));
+  }
+
+  .defensas-resumen svg {
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--linea);
+    stroke: none;
+    pointer-events: none;
+  }
+
+  .defensas-resumen path[data-encendida] {
+    fill: var(--acento);
+  }
+
+  .defensas-cifras {
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 0 0.5px var(--tinta-secundaria);
+    background: var(--papel-elevado);
+  }
+
+  .defensas-cifras[data-cifras='fa'],
+  .defensas-cifras[data-cifras='fd'] {
+    background: var(--tinta-secundaria);
+    color: var(--papel-elevado);
+  }
+
+  /* — Debajo ————————————————————————————————————————————————————————————————— */
+
+  .defensas-renglon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.375rem;
+    align-items: center;
+    align-content: center;
+    block-size: calc(var(--fila) * var(--escala));
+    line-height: 0.75rem;
+  }
+
+  .defensas-renglon > span {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+  }
+
+  .defensas-listas {
+    position: absolute;
+    inset-block-start: calc(var(--y) * var(--escala) * 1rem);
+    inset-inline: 0 var(--por-dentro);
+    block-size: calc(var(--alto) * var(--escala) * 1rem);
+  }
+
+  .defensas-plano > .defensas-renglon {
+    inset-inline: 0 var(--por-dentro);
+  }
+
+  .defensas-plano > .defensas-renglon,
+  .defensas-listas .defensas-renglon {
+    border-block-start: var(--trazo) dashed var(--linea-firme);
+  }
+
+  .defensas-memoria > .defensas-renglon {
+    padding-inline-start: 0.25rem;
+    background: repeating-linear-gradient(135deg, transparent 0 6px, var(--linea) 6px 7px);
+    box-shadow: 0 0 0 1px var(--linea-firme);
+  }
+
+  .defensas-memoria > .defensas-renglon > * {
+    background: var(--papel-elevado);
+  }
+
+  /* — Una hoja ancha ————————————————————————————————————————————————————————— */
+
+  @container vista (min-width: 28rem) {
+    .defensas:not([data-varias]) {
+      grid-template: minmax(0, 1fr) / minmax(0, 0.8fr) minmax(0, 1fr);
+      block-size: min(22rem, max(var(--alto-del-programa), var(--alto-de-la-memoria)));
+    }
+
+    .defensas[data-varias] {
+      grid-template-rows: 12rem minmax(0, 1fr);
+      block-size: 26rem;
+    }
+
+    .defensas[data-varias] .defensas-puestos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem var(--e4);
+      align-content: start;
+    }
+
+    .defensas[data-varias] .defensas-puesto {
+      margin-block-start: 0;
+    }
+  }
+
+  /* — Con la letra al doble —————————————————————————————————————————————————— */
+
+  /*
+   * No hay sitio para los hilos: las variables van delante, cada una con lo que guarda. Los ocho bytes de una fila van en
+   * dos renglones, y todo mide el doble de alto, que es lo que hace falta para partir los rótulos.
+   */
+  @container vista (max-width: 13rem) {
+    .defensas {
+      --escala: 2;
+      grid-template-rows: 5.5rem minmax(0, 1fr);
+      block-size: 24rem;
+      /* El rótulo de una historia puede partirse en dos renglones, y la tira tiene que caber debajo. */
+      max-block-size: calc(var(--alto-de-dibujo) - 1.5rem);
+    }
+
+    .defensas-linea {
+      grid-template-columns: 1.125rem minmax(0, 1fr);
+    }
+
+    .defensas .defensas-sellos {
+      grid-column: 2;
+      padding-inline-start: 0;
+      padding-block-end: 0.25rem;
+    }
+
+    .defensas-cuerpo {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline-start: 0.375rem;
+    }
+
+    .defensas-variables {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      block-size: auto;
+      margin-block-end: 0.375rem;
+    }
+
+    .defensas-variable {
+      position: relative;
+      inset: auto;
+      padding-inline-end: 0.25rem;
+    }
+
+    .defensas-variable[data-etiqueta] {
+      padding-inline-end: 0.75rem;
+    }
+
+    .defensas-fila {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .defensas-titulo {
+      padding-inline-start: 0.125rem;
+      letter-spacing: -0.02em;
+    }
+
+    /* «mide» encima y el número debajo, para que quepa entero el nombre del bloque. */
+    .defensas-cabecera {
+      inline-size: min-content;
+      padding-inline: 0.1875rem;
+      text-align: center;
+    }
+
+    /* La sombra se estrecha para que quepan cuatro bytes en un renglón. */
+    .defensas-puesto[data-clase='sombra'] .defensas-cuerpo {
+      --sombra: 1.375rem;
+      --por-dentro: 0.375rem;
+    }
+
+    .defensas-resumen {
+      grid-template-columns: 0.25rem 1.125rem;
+    }
+
+    .defensas-hilos[data-lado='izquierda'] {
+      display: none;
+    }
+  }
+}

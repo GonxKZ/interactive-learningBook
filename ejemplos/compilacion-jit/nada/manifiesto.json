@@ -1,0 +1,21 @@
+{
+  "id": "compilacion-jit/nada",
+  "titulo": "Una medida que no mide nada",
+  "archivos": [
+    "Nada.java"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Lo que ocupa cada método compilado",
+      "orden": "javac Nada.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=quiet '-XX:CompileCommand=print,Nada::raices*' Nada 2>&1 | grep -A5 'method (c2).*  4  *Nada' | grep -E 'raices|main code' | sed 's/.*Nada/Nada/; s/.*main code.* = /    bytes: /' | sed '/%/d'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "raicesSumadas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

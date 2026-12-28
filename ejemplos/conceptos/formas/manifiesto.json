@@ -1,0 +1,91 @@
+{
+  "id": "conceptos/formas",
+  "titulo": "Una restricción escrita de varias maneras",
+  "determinista": true,
+  "archivos": [
+    "formas.cpp",
+    "dos-huecos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "formas",
+      "titulo": "Cuatro veces el doble, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra formas.cpp -o formas && ./formas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 14 14 14\n2"
+        }
+      }
+    },
+    {
+      "id": "formas-clang",
+      "titulo": "Cuatro veces el doble, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra formas.cpp -o formas && ./formas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 14 14 14\n2"
+        }
+      }
+    },
+    {
+      "id": "con-double",
+      "titulo": "Una variable que tenía que ser entera, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_DOUBLE formas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not satisfy placeholder constraints"
+      }
+    },
+    {
+      "id": "con-double-clang",
+      "titulo": "Una variable que tenía que ser entera, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_DOUBLE formas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced type 'double' does not satisfy 'integral'"
+      }
+    },
+    {
+      "id": "dos-huecos",
+      "titulo": "Un `int` y un `long`, con dos `auto`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-huecos.cpp -o dos-huecos && ./dos-huecos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3"
+        }
+      }
+    },
+    {
+      "id": "dos-huecos-clang",
+      "titulo": "Un `int` y un `long`, con dos `auto`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dos-huecos.cpp -o dos-huecos && ./dos-huecos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3"
+        }
+      }
+    },
+    {
+      "id": "con-t",
+      "titulo": "Un `int` y un `long`, con una sola `T`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_T dos-huecos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types"
+      }
+    },
+    {
+      "id": "con-t-clang",
+      "titulo": "Un `int` y un `long`, con una sola `T`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_T dos-huecos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types"
+      }
+    }
+  ]
+}

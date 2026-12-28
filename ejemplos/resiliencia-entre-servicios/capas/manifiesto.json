@@ -1,0 +1,32 @@
+{
+  "id": "resiliencia-entre-servicios/capas",
+  "titulo": "Insistir en cada capa",
+  "archivos": [
+    "capas.py"
+  ],
+  "pasos": [
+    {
+      "id": "todas",
+      "titulo": "De una a cinco capas",
+      "orden": "python3 capas.py todas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "243"
+        }
+      }
+    },
+    {
+      "id": "presupuesto",
+      "titulo": "Con un tope",
+      "orden": "python3 capas.py presupuesto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.61"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

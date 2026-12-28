@@ -1,0 +1,21 @@
+{
+  "id": "ordenar/enemigo",
+  "titulo": "Una lista hecha para que tarde",
+  "archivos": [
+    "enemigo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Quicksort y std::sort, cada uno con la peor lista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 enemigo.cpp -o enemigo && ./enemigo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +64000 +\\d+ +\\d+ +\\d{10} +\\d{7}$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

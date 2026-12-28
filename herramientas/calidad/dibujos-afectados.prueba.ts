@@ -70,6 +70,7 @@ describe('qué dibujos se miran cuando cambian unos archivos', () => {
         'src/ui/instrumentos/ins-uno/geometria.prueba.ts',
         'src/ui/instrumentos/ins-uno/DIBUJO.md',
         'src/domain/curriculo/plan.ts',
+        'src/ui/evidencia/ejecucion/escena.ts',
       ),
     ).toEqual({ cuales: [], porque: 'nada de lo que cambia llega a un dibujo' });
   });
@@ -89,6 +90,7 @@ describe('con los archivos del libro', () => {
     'herramientas/auditoria/nucleo/analisis/blancos.ts',
     'pruebas/laboratorio/medidas-de-hoja.ts',
     'pruebas/navegador/vistas.navegador.ts',
+    'pruebas/navegador/sitio-de-tu-historia.navegador.ts',
   ])('%s obliga a mirarlos todos', (comun) => {
     expect(dibujosAfectadosPor([comun])).toEqual({
       cuales: 'todos',

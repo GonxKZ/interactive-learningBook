@@ -1,0 +1,15 @@
+class Pila<T> {
+  datos: T[] = [];
+  meter(x: T): void { this.datos.push(x); }
+}
+class Persona { nombre = 'Ada'; edad = 36; }
+const enteros = new Pila<number>();
+const decimales = new Pila<number>();
+const textos = new Pila<string>();
+const personas = new Pila<Persona>();
+const pilas: Pila<any>[] = [enteros, decimales, textos, personas];
+for (let i = 0; i < 4; i++)
+  for (let j = i + 1; j < 4; j++)
+    console.log(i, j, pilas[i]!.meter === pilas[j]!.meter ? 'mismo' : 'otro',
+      pilas[i]!.constructor === pilas[j]!.constructor ? 'misma' : 'otra');
+console.log('se llama ' + enteros.constructor.name);

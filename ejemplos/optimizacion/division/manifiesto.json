@@ -1,0 +1,19 @@
+{
+  "id": "optimizacion/division",
+  "titulo": "Dividir lo mismo en cada vuelta",
+  "archivos": ["mezcla.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "Lo que genera Clang",
+      "orden": "clang -O2 -fno-vectorize -fno-unroll-loops -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - mezcla.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#\\|^.Lfunc' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "idiv"
+        }
+      }
+    }
+  ]
+}

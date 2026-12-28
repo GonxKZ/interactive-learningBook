@@ -1,0 +1,16 @@
+{
+  "id": "rx-llamada-virtual",
+  "titulo": "Llamar a una función y llamar a la que toque",
+  "archivo": "llamada.cpp",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c++23" },
+    { "id": "ir", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c++23 -O2" },
+    { "id": "ensamblador", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fno-stack-protector" },
+    { "id": "maquina", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fno-stack-protector" }
+  ],
+  "notas": [
+    { "capa": "ensamblador", "contiene": "call _Z6sueltaRK4Nodo@PLT", "texto": "La función de siempre. Su nombre está en la instrucción." },
+    { "capa": "ensamblador", "contiene": "movq (%rdi), %rax", "texto": "Los ocho primeros bytes del objeto, la dirección de la tabla de su clase." },
+    { "capa": "ensamblador", "contiene": "call *8(%rax)", "texto": "`valor` es la segunda función virtual y está en el byte 8 de la tabla. Se lee la dirección que hay ahí y se salta a ella." }
+  ]
+}

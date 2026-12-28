@@ -1,0 +1,41 @@
+{
+  "id": "recolectar-basura/contar",
+  "huella": "2d6dcd83bb05c199b6e154675d25affb47af4e68cd91a795a3c9abc1f851ba99",
+  "huellas": {
+    "manifiesto": "2ead9042e517819da3b72bcaa2583653406757f930aa6a9c33fe968633de4855",
+    "archivos": [
+      {
+        "nombre": "prestada.py",
+        "huella": "32ae087bb823ad24dcd42cdb11b437e32a33e0a4d7f87d78453c2362f35a3936"
+      },
+      {
+        "nombre": "diferido.py",
+        "huella": "da78b3db72b02dedc63755380e7c7bba7a01c9b15fecc18e37930698697aa0a1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:37.629Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "prestada",
+      "orden": "python3 prestada.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una variable: 1\ny dos sitios de una lista: 3\n  6           RESUME                   0\n\n  7           LOAD_FAST_BORROW         0 (cancion)\n              LOAD_ATTR                0 (minutos)\n              RETURN_VALUE\n",
+      "errores": ""
+    },
+    {
+      "id": "diferido",
+      "orden": "python3 diferido.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "todas: 2060\nsolo las del montón: 60\n",
+      "errores": ""
+    }
+  ]
+}

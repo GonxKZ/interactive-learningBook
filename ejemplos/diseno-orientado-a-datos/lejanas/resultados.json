@@ -1,0 +1,29 @@
+{
+  "id": "diseno-orientado-a-datos/lejanas",
+  "huella": "ca83b02a711157c8f41711a8ff5544a78d68b02f8edc0998b4ec49936e05e185",
+  "huellas": {
+    "manifiesto": "1d4a65ca89c1623a9eb23e969b568e5cb16fd01f8c0b8f22a52a2f20718fd489",
+    "archivos": [
+      {
+        "nombre": "lejanas.cpp",
+        "huella": "38972c8f0574db5550196c7d563c772ab8c2dcd3a8595938fa09d1ff9e56aae7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:09:59.844Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror lejanas.cpp -o lejanas && ./lejanas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                    bien    con el ++i de más\nninguna chispa      bien    bien\nninguna lejana      bien    bien\ntodas lejanas       bien    MAL\nuna sola            bien    bien\ncae otra lejana     bien    MAL\n",
+      "errores": ""
+    }
+  ]
+}

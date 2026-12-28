@@ -1,0 +1,21 @@
+{
+  "id": "conversiones/pasos",
+  "titulo": "Los pasos, vistos por el compilador",
+  "archivos": [
+    "pasos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "arbol",
+      "titulo": "Las conversiones que apunta Clang",
+      "orden": "clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump -fno-color-diagnostics pasos.cpp | grep -oE \"(numero|donde|animal) .*cinit|ImplicitCastExpr.*\" | sed -E \"s/0x[0-9a-f]+ //g; s/<(col|line)[^>]*> ?//g\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "numero 'double' cinit\nImplicitCastExpr 'double' <IntegralToFloating>\nImplicitCastExpr 'char' <LValueToRValue>"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

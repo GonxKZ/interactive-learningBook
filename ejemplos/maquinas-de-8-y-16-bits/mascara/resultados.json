@@ -1,0 +1,29 @@
+{
+  "id": "maquinas-de-8-y-16-bits/mascara",
+  "huella": "0e1e1205fd26b6854effe8f27b54fb028770cdc749ada82fe1110c75dcdc4823",
+  "huellas": {
+    "manifiesto": "9ae94c08035e33b5877fd38ba95d9ed7833b4fa78e51d6571c3ac7fcb70efe6a",
+    "archivos": [
+      {
+        "nombre": "mascara.c",
+        "huella": "fa99f81e05c27e5742d9a9804fd8f0382c0066ea2766c76650aa1ed4c7b8b495"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:39:12.279Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror mascara.c -o mascara && ./mascara",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     |                      |                     \n   ..^^^..           |      ^^^             |      ^^^            \n   .^^^..__....      |     ^^^^^__          |     ^^^^^__         \n   ^^^^=[__]>>.      |    ^^^^=[__]>>       |    ^^^^^^^_]>>      \n   ...I.o..o...      |       I o  o         |       I o  o        \n~~~~~~~~~~~~~~~~~~~~ | ~~~~~~~~~~~~~~~~~~~~ | ~~~~~~~~~~~~~~~~~~~~\n",
+      "errores": ""
+    }
+  ]
+}

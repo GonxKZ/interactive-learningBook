@@ -1,0 +1,20 @@
+{
+  "id": "viaje-de-una-suma/vuelta",
+  "titulo": "El número diez millones de la lista",
+  "archivos": ["vuelta.c", "sitio.c"],
+  "pasos": [
+    {
+      "id": "vuelta",
+      "titulo": "Dos vueltas del bucle, por dentro",
+      "orden": "gcc -std=c23 -O2 -Wall vuelta.c -o vuelta && ./vuelta",
+      "espera": { "clase": "exito", "salida": { "patron": "^  queda   5001633\\.0" } }
+    },
+    {
+      "id": "sitio",
+      "titulo": "En qué parte de la memoria está",
+      "orden": "gcc -std=c23 -O1 -Wall sitio.c -o sitio && ./sitio",
+      "espera": { "clase": "exito", "salida": { "patron": "^x\\[10000000\\] está en el byte 2576 de su página y en el 16 " } }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,24 @@
+{
+  "id": "arquitecturas-de-software/avisos",
+  "titulo": "Dos que escuchan el mismo aviso",
+  "archivos": [
+    "avisos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "avisos",
+      "titulo": "Apuntados en un orden y en el otro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 avisos.cpp -o avisos && ./avisos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en el disco 20"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,9 @@
+{
+  "id": "patrones-de-juegos/anillo",
+  "titulo": "Dos maneras de saber si está llena",
+  "archivos": ["anillo.cpp"],
+  "pasos": [
+    {"id": "anillo", "titulo": "Contra una cola que va bien, un millón de veces", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 anillo.cpp -o anillo && ./anillo", "espera": {"clase": "exito", "salida": {"contiene": "contando caben 16"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

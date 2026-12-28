@@ -7,7 +7,7 @@ Hay seis marcos. A reserva cinco páginas y B, otras cinco. A usa cuatro y B emp
   ✓ Termina A, que es el que más ocupa
 Una escritura no puede devolver un error, así que alguien tiene que dejar su sitio. El sistema operativo elige al que más ocupa, y A recibe SIGKILL sin haber hecho nada raro. En la otra historia, la petición de B se rechaza al principio, cuando todavía puede hacer algo. Pero este programa no mira si le han dicho que no, y termina con SIGSEGV la primera vez que escribe.
 
-== Como suele hacer Linux ==
+== Como Linux ==
 1. El proceso A reserva 5 páginas privadas, en `datos` (0 fallos)
   El proceso A ya tiene 5 páginas de direcciones en `datos`, a partir de `0x7f3a00000000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-a/datos, proceso-a, cuentas]
 2. El proceso B reserva 5 páginas privadas, en `datos` (0 fallos)
@@ -127,7 +127,7 @@ Una escritura no puede devolver un error, así que alguien tiene que dejar su si
     Páginas escritas en el disco: 0
     (03-especificacion-2025-man-man2_getrusage, ru_minflt y ru_majflt)
 
-== Sin prometer de más ==
+== Solo lo que hay ==
 1. El proceso A reserva 5 páginas privadas, en `datos` (0 fallos)
   El proceso A ya tiene 5 páginas de direcciones en `datos`, a partir de `0x7f3a00000000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-a/datos, proceso-a, cuentas]
 2. El proceso B reserva 5 páginas privadas, en `datos` (0 fallos)

@@ -1,0 +1,59 @@
+{
+  "id": "cuatro-regimenes-de-memoria/pausas",
+  "titulo": "Cuánto se para el programa",
+  "archivos": [
+    "Arbol.java",
+    "resume.py",
+    "soltar.c",
+    "medir.py",
+    "tres.txt"
+  ],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "Las pausas de tres recolectores",
+      "orden": "javac Arbol.java && for g in Serial G1 Z; do java -XX:+Use\"$g\"GC $([ $g = Z ] && echo -XX:+ZGenerational) -Xmx256m -Xlog:gc,gc+phases:file=r Arbol > n; python3 resume.py $g < r; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Serial"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "procesador",
+      "titulo": "Lo que gastan los tres",
+      "orden": "javac Arbol.java && python3 medir.py 3 < tres.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ZGC"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "soltar",
+      "titulo": "Soltar en C un árbol de golpe",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltar.c -o s && ./s",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "soltar 524287 nodos"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

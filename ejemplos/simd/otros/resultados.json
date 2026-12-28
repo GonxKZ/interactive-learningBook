@@ -1,0 +1,48 @@
+{
+  "id": "simd/otros",
+  "huella": "4103e41e0a5d3604e0f72e3b530603ad1de8f4b7d8223f21f5c12dae98ac0931",
+  "huellas": {
+    "manifiesto": "4e255d8d6eeb10d7923450779561603d622c29f417eb93e4a72798532ae8fa45",
+    "archivos": [
+      {
+        "nombre": "escala.c",
+        "huella": "3daff19169857af032eb482e1440b75a1036981941b56c0e4068bc5839d9a57a"
+      },
+      {
+        "nombre": "bucle.sh",
+        "huella": "63913939b11c2f626d33ab614ecdde8dfdf2e29cd89faab1aaf86577a0dbf4fa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:26:26.809Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "neon",
+      "orden": "sh bucle.sh --target=aarch64-linux-gnu",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma_escalada:\n\tcmp\tw2, #1\n\tb.lt\t.LBB0_8\n\tcmp\tw2, #4\n\tmov\tw8, w2\n\tb.hs\t.LBB0_3\n\tmov\tx9, xzr\n\tb\t.LBB0_6\n.LBB0_3:\n\tand\tx9, x8, #0x7ffffffc\n\tmov\tx10, x1\n\tmov\tx11, x0\n\tmov\tx12, x9\n.LBB0_4:\n\tldr\tq1, [x10], #16\n\tldr\tq2, [x11]\n\tsubs\tx12, x12, #4\n\tfmla\tv2.4s, v1.4s, v0.s[0]\n\tstr\tq2, [x11], #16\n\tb.ne\t.LBB0_4\n\tcmp\tx9, x8\n\tb.eq\t.LBB0_8\n.LBB0_6:\n\tlsl\tx11, x9, #2\n\tsub\tx8, x8, x9\n\tadd\tx10, x0, x11\n\tadd\tx11, x1, x11\n.LBB0_7:\n\tldr\ts1, [x11], #4\n\tldr\ts2, [x10]\n\tsubs\tx8, x8, #1\n\tfmadd\ts1, s0, s1, s2\n\tstr\ts1, [x10], #4\n\tb.ne\t.LBB0_7\n.LBB0_8:\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "sve",
+      "orden": "sh bucle.sh --target=aarch64-linux-gnu -march=armv9-a -DCON_PREDICADO",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma_escalada:\n\tcmp\tw2, #1\n\tb.lt\t.LBB0_3\n\tmov\tw8, w2\n\tmov\tz0.s, s0\n\tptrue\tp0.s\n\twhilelo\tp1.s, xzr, x8\n\tmov\tx9, xzr\n.LBB0_2:\n\tld1w\t{ z1.s }, p1/z, [x1, x9, lsl #2]\n\tld1w\t{ z2.s }, p1/z, [x0, x9, lsl #2]\n\tfmad\tz1.s, p0/m, z0.s, z2.s\n\tst1w\t{ z1.s }, p1, [x0, x9, lsl #2]\n\tincw\tx9\n\twhilelo\tp1.s, x9, x8\n\tb.mi\t.LBB0_2\n.LBB0_3:\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "rvv",
+      "orden": "sh bucle.sh --target=riscv64-linux-gnu -march=rv64gcv -mabi=lp64d -DCON_PREDICADO \\\n  -mllvm -force-tail-folding-style=data-with-evl",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma_escalada:\n\tblez\ta2, .LBB0_3\n\tli\ta3, 0\n.LBB0_2:\n\tsub\ta4, a2, a3\n\tslli\ta5, a3, 2\n\tvsetvli\ta6, a4, e32, m2, ta, ma\n\tadd\ta4, a1, a5\n\tadd\ta5, a5, a0\n\tvle32.v\tv8, (a4)\n\tvle32.v\tv10, (a5)\n\tvfmacc.vf\tv10, fa0, v8\n\tadd\ta3, a3, a6\n\tvse32.v\tv10, (a5)\n\tbne\ta3, a2, .LBB0_2\n.LBB0_3:\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

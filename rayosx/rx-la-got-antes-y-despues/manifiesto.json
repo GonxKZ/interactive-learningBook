@@ -1,0 +1,52 @@
+{
+  "id": "rx-la-got-antes-y-despues",
+  "titulo": "Una variable propia, antes y después de esconderla",
+  "archivo": "acceso.c",
+  "capas": [
+    { "id": "visible", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2 -fpic -fcf-protection=none" },
+    { "id": "oculta", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2 -fpic -fvisibility=hidden -fcf-protection=none" },
+    { "id": "ejecutable", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2 -fpie -fcf-protection=none" },
+    { "id": "bytes-visible", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O2 -fpic -fcf-protection=none" }
+  ],
+  "notas": [
+    {
+      "capa": "visible",
+      "contiene": "GOTPCREL",
+      "texto": "Lee la casilla de la GOT que tiene la dirección de pasos_dados. La casilla sí está a una distancia conocida, porque va dentro de la propia biblioteca."
+    },
+    {
+      "capa": "visible",
+      "contiene": "(%rax), %eax",
+      "texto": "La segunda lectura. Con la dirección en la mano, por fin se lee la variable."
+    },
+    {
+      "capa": "oculta",
+      "contiene": "pasos_dados(%rip)",
+      "texto": "Nadie de fuera puede poner otra en su lugar, así que se lee directamente. Queda una lectura de las dos."
+    },
+    {
+      "capa": "ejecutable",
+      "contiene": "pasos_dados(%rip)",
+      "texto": "El ejecutable es el primero en el que se busca cada nombre. Si define una variable, la suya es la que vale."
+    }
+  ],
+  "explicadas": [
+    {
+      "id": "norma",
+      "explica": "semantica",
+      "variante": "C23, una lectura",
+      "categoria": "norma",
+      "cita": { "recurso": "04-especificacion-2024-wg14-c23-n3220", "lugar": "§6.2.2, párr. 2, y §6.3.3.1, párr. 2" },
+      "lineas": [
+        {
+          "texto": "Tiene enlace externo. En todo el programa hay un solo pasos_dados, lo nombre quien lo nombre.",
+          "en": "int pasos_dados = 0;"
+        },
+        {
+          "texto": "Se lee el valor que tenga en ese momento. C no sabe nada de tablas ni de bibliotecas.",
+          "en": "return pasos_dados;"
+        }
+      ]
+    }
+  ]
+}

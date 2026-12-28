@@ -1,0 +1,54 @@
+{
+  "id": "traits-y-sfinae/sfinae",
+  "huella": "05656c4c42affa007bbd932a988fe279abbf7a93d68cf3c0f3c8ff1bc4c3a60e",
+  "huellas": {
+    "manifiesto": "f8f04c5998bf378547c29e73c8346d2445bffca60248ce4621ed510de5430f14",
+    "archivos": [
+      {
+        "nombre": "sfinae.cpp",
+        "huella": "b8282ed875ab1f69a6d34593f16da16a9464fbd3f678f6f072cfe5c01c1664db"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:08:12.610Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra sfinae.cpp -o sfinae && ./sfinae",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "algo con value_type\notra cosa\n",
+      "errores": ""
+    },
+    {
+      "id": "medir-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sfinae.cpp -o sfinae && ./sfinae",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "algo con value_type\notra cosa\n",
+      "errores": ""
+    },
+    {
+      "id": "duro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDURO sfinae.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sfinae.cpp: In instantiation of ‘struct Envoltorio<int>’:\nsfinae.cpp:16:30:   required by substitution of ‘template<class T> typename Envoltorio<T>::tipo envolver(T) [with T = int]’\n   16 | typename Envoltorio<T>::tipo envolver(T x) { return x; }\n      |                              ^~~~~~~~\nsfinae.cpp:24:13:   required from here\n   24 |     envolver(7);\n      |     ~~~~~~~~^~~\nsfinae.cpp:11:29: error: static assertion failed: solo tipos grandes\n   11 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\nsfinae.cpp:11:29: note: the comparison reduces to ‘(4 >= 8)’\n"
+    },
+    {
+      "id": "duro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDURO sfinae.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sfinae.cpp:11:19: error: static assertion failed due to requirement 'sizeof(int) >= 8': solo tipos grandes\n   11 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ^~~~~~~~~~~~~~\nsfinae.cpp:16:10: note: in instantiation of template class 'Envoltorio<int>' requested here\n   16 | typename Envoltorio<T>::tipo envolver(T x) { return x; }\n      |          ^\nsfinae.cpp:24:5: note: while substituting deduced template arguments into function template 'envolver' [with T = int]\n   24 |     envolver(7);\n      |     ^\nsfinae.cpp:11:29: note: expression evaluates to '4 >= 8'\n   11 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\n1 error generated.\n"
+    }
+  ]
+}

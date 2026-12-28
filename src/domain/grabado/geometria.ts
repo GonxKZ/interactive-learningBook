@@ -135,9 +135,13 @@ export function area(poligono: readonly Punto[]): number {
   return total / 2;
 }
 
-/** Lo que queda de un polígono convexo dentro de otro. */
+/**
+ * Lo que queda de un polígono convexo dentro de otro. Al partir una hoja con huecos salen triángulos que son una raya, y
+ * dentro de una raya no cabe nada.
+ */
 export function recortar(sujeto: readonly Punto[], ventana: readonly Punto[]): readonly Punto[] {
   const giro = Math.sign(area(ventana));
+  if (giro === 0) return [];
   let salida = [...sujeto];
   ventana.forEach((p, i) => {
     const q = ventana[(i + 1) % ventana.length] ?? p;

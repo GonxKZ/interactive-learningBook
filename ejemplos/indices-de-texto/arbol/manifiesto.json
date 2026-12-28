@@ -1,0 +1,33 @@
+{
+  "id": "indices-de-texto/arbol",
+  "titulo": "El árbol de sufijos de «patata»",
+  "determinista": true,
+  "archivos": [
+    "arbol.py",
+    "forma.py"
+  ],
+  "pasos": [
+    {
+      "id": "arbol",
+      "titulo": "El árbol, las búsquedas y lo que crece",
+      "orden": "python3 arbol.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "«ata» está en \\[1, 3\\](.|\\n)*todo aes +6001"
+        }
+      }
+    },
+    {
+      "id": "forma",
+      "titulo": "El mismo árbol, desde el array",
+      "orden": "python3 forma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de 5000 textos al azar, sale el mismo árbol en 5000"
+        }
+      }
+    }
+  ]
+}

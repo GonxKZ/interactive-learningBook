@@ -1,0 +1,60 @@
+{
+  "id": "conceptos/cuerpo",
+  "titulo": "Un cuerpo que pide más de lo que dice",
+  "determinista": true,
+  "archivos": [
+    "menor.cpp",
+    "menor.rs"
+  ],
+  "pasos": [
+    {
+      "id": "menor",
+      "titulo": "Con números, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra menor.cpp -o menor && ./menor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "menor-clang",
+      "titulo": "Con números, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra menor.cpp -o menor && ./menor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "arquetipo",
+      "titulo": "Con un tipo que solo tiene lo que se pide, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_ARQUETIPO menor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator<’"
+      }
+    },
+    {
+      "id": "arquetipo-clang",
+      "titulo": "Con un tipo que solo tiene lo que se pide, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_ARQUETIPO menor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "La misma función en Rust",
+      "orden": "rustc --edition 2024 menor.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0369]"
+      }
+    }
+  ]
+}

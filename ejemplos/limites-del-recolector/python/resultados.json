@@ -1,0 +1,29 @@
+{
+  "id": "limites-del-recolector/python",
+  "huella": "a4e412bddfe055e495d3660545bb83d924f56350b7640270f00d00b30bb7258f",
+  "huellas": {
+    "manifiesto": "c6b5aed5872a64c20ccdcd6473ae6bf2dbfd1148174406da65f1c7d6fa1d0aba",
+    "archivos": [
+      {
+        "nombre": "ciclo.py",
+        "huella": "fa325a40efd03fa2605e5126216181c3206ce9cb4ceeac1c286375ebf2094054"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:19:37.193Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ciclo",
+      "orden": "python3 ciclo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno suelto\n  __del__ de suelto, que aún llega a None\ndos que se apuntan\nnadie los tiene ya, y no ha pasado nada\n  __del__ de a, que aún llega a b\n  __del__ de b, que aún llega a a\ngc.collect() encuentra 2\n",
+      "errores": ""
+    }
+  ]
+}

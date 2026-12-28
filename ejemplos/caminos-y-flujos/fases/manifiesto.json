@@ -1,0 +1,26 @@
+{
+  "id": "caminos-y-flujos/fases",
+  "titulo": "De uno en uno o por niveles",
+  "archivos": [
+    "red.hpp",
+    "dinic.hpp",
+    "fases.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Personas y turnos al azar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 fases.cpp -o fases && ./fases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100000     93901"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

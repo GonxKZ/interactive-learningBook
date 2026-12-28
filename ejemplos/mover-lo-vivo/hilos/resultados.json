@@ -1,0 +1,45 @@
+{
+  "id": "mover-lo-vivo/hilos",
+  "huella": "6b9bcfdc8e60e6c100e90418e7374ac2b40aa8356175c93d972e47308bf4f76f",
+  "huellas": {
+    "manifiesto": "fc097290e773190ce62555f73a2ba2fa57d2e832a7885c193a30f7fd5ba271ee",
+    "archivos": [
+      {
+        "nombre": "Hilos.java",
+        "huella": "3d65812c6189ef0c1b5730e03d42915050331bc1b576ed7099fbb0e07f758b29"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:33:20.746Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52
+  },
+  "pasos": [
+    {
+      "id": "con",
+      "orden": "javac Hilos.java 2>/dev/null; java -XX:+UseSerialGC -Xms512m -Xmx512m Hilos 2>/dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de cada mil parejas, pegadas: 1000 y 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "sin",
+      "orden": "java -XX:+UseSerialGC -XX:-UseTLAB -Xms512m -Xmx512m Hilos 2>/dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de cada mil parejas, pegadas: 855 y 855\n",
+      "errores": ""
+    }
+  ]
+}

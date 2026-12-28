@@ -1,0 +1,22 @@
+{
+  "id": "recoleccion-concurrente/ej-al-reves",
+  "titulo": "Quitar antes de poner",
+  "archivos": [
+    "al_reves.py",
+    "ordenes.py"
+  ],
+  "pasos": [
+    {
+      "id": "al-reves",
+      "titulo": "Todos los órdenes",
+      "orden": "python3 al_reves.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de_insercion: en 3 de 30"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

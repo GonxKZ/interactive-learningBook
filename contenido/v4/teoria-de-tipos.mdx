@@ -1,0 +1,667 @@
+Esta función recibe un valor de cualquier tipo y devuelve otro del mismo tipo. Debajo hay una versión aparte para `int`, y escribirla es legal.
+
+<Codigo ejemplo="teoria-de-tipos/identidad" archivo="igual.cpp" resalta="4-7,9-12" />
+
+<Predice id="la-que-miente" pregunta="Se la llama con un texto, con una letra y con un 5. ¿Qué escribe?" ejemplo="teoria-de-tipos/identidad" paso="igual">
+  <Opcion salida={'hola\na\n5'}>`hola`, `a` y `5`</Opcion>
+  <Opcion salida={'hola\na\n0'}>`hola`, `a` y `0`</Opcion>
+  <Opcion>No compila, porque `igual` está definida dos veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="teoria-de-tipos/identidad" paso="igual" />
+
+  </Respuesta>
+</Predice>
+
+Si se quita la especialización, sale un 5, y para saberlo no hace falta leer el cuerpo. Basta con la firma, porque la función recibe un `T` del que no sabe nada y tiene que devolver un `T`, y como no puede sumarle uno ni crear otro, solo le queda devolver el que le han dado.
+
+Ese razonamiento es un teorema, y hay lenguajes en los que se cumple siempre. En C++ lo rompen cuatro líneas. En este capítulo se ve qué se puede saber de un programa mirando sus tipos, de dónde salen esas garantías y cuáles da C++.
+
+## Una palabra para cuatro cosas
+
+<Desarrolla tema="taxonomia-de-cardelli-y-wegner" />
+
+Cuando algo se puede usar con más de un tipo se dice que hay <Define id="polimorfismo">polimorfismo</Define>. Christopher Strachey distinguió dos clases en 1967, y en <Hito id="ms-1985-cardelli-wegner-polymorphism-taxonomy">1985</Hito> Luca Cardelli y Peter Wegner las repartieron en cuatro <F id="05-1985-cardelli-wegner-on-understanding-types-polymorphism" en="figura 1, pág. 4" />. Las cuatro están en este programa:
+
+<Codigo ejemplo="teoria-de-tipos/ramas" archivo="ramas.cpp" resalta="4-7,16-18,20-25,27-29" />
+
+<Salida ejemplo="teoria-de-tipos/ramas" paso="ramas" />
+
+`segundo` es <T id="polimorfismo-parametrico">polimorfismo paramétrico</T>. El tipo es un parámetro más y la función hace lo mismo con todos.
+
+`dos_veces` pide un `Animal` y se le da un `Perro`, que también lo es. A esto lo llamaron <Define id="polimorfismo-de-inclusion">polimorfismo de inclusión</Define>, y lo añadieron ellos para que cupieran los lenguajes con objetos.
+
+`nombre` son dos funciones que se llaman igual. Es sobrecarga, y si cada una tuviera su propio nombre el programa sería el mismo.
+
+`mitad` solo acepta un `double`, y como el 7 es un entero, el compilador lo convierte antes de llamar sin que nadie lo haya escrito. Esa conversión es una <Define id="coercion">coerción</Define>.
+
+Las dos primeras son el polimorfismo *universal*, un solo código para una infinidad de tipos, incluidos los que aún no se han inventado. Las otras dos son el <T id="polimorfismo-ad-hoc">polimorfismo ad hoc</T>, que vale para unos cuantos y puede hacer algo distinto con cada uno.
+
+<Lamina id="lam-arbol-del-polimorfismo" recorrido="cuantos-codigos" />
+
+A veces no se puede decir en qué rama está algo sin mirar dentro del compilador. Con `3 + 4`, `3.0 + 4`, `3 + 4.0` y `3.0 + 4.0` caben tres explicaciones, y Cardelli y Wegner las ponen todas <F id="05-1985-cardelli-wegner-on-understanding-types-polymorphism" en="§1.3, pág. 5" />. Puede haber cuatro sumas, una para cada pareja, o dos, una de enteros y otra de reales, con una coerción cuando se mezclan, o solo la de reales, a la que los enteros llegan siempre convertidos. C++ hace lo segundo, con una suma para cada tipo de número <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.4, párr. 1" />.
+
+Una plantilla de C++ también tiene algo de las dos ramas. Hay un solo código escrito, y el compilador saca de él una función distinta para cada tipo (<C id="instanciacion">Qué ocurre al usar una plantilla</C>). Por eso se puede permitir que una de ellas sea otra cosa, y es por donde ha entrado el 0.
+
+## No saber nada de `T`
+
+<Desarrolla tema="parametrico-segun-reynolds-y-milner" />
+
+En <Hito id="ms-1974-reynolds-milner-parametric-polymorphism">1974</Hito>, John Reynolds planteó el problema con una función que ordena. En un lenguaje con tipos hay que escribir una para cada tipo de array, y en uno sin tipos se pierde la comprobación. Propuso que los tipos se pudieran pasar como un parámetro especial, usado de una manera tan limitada que el compilador pudiera seguir comprobándolo todo <F id="05-1974-reynolds-towards-a-theory-of-type-structure" en="pág. 2" />. Cuatro años después, Robin Milner publicó un algoritmo con el que el compilador los deduce y el programa no tiene que escribirlos <F id="05-1978-milner-theory-of-type-polymorphism" en="pág. 348" />. Está explicado en <C id="inferencia-de-tipos">Tipos que se deducen</C>.
+
+En la notación que quedó, el tipo de `igual` se escribe `∀T. T → T`. Se lee «para todo tipo `T`, recibe un `T` y da un `T`». El «para todo» obliga a que el cuerpo sirva con cualquiera, y eso le quita casi todo lo que podría hacer.
+
+<Diseccion id="dis-identidad-parametrica" />
+
+Rust se lo toma al pie de la letra. Aquí se intenta devolver un valor recién creado en vez de `x`:
+
+<Codigo ejemplo="teoria-de-tipos/saber" archivo="otra.rs" resalta="2" />
+
+<Salida ejemplo="teoria-de-tipos/saber" paso="rust" />
+
+El error está dentro de la función y sale aunque nadie la llame, porque de `T` no se ha dicho que se pueda crear de la nada. Quien quiera hacerlo tiene que escribirlo en la firma, `fn igual<T: Default>`, y entonces el tipo ya no promete lo mismo.
+
+El mismo programa en C++ compila y escribe un 0:
+
+<Codigo ejemplo="teoria-de-tipos/saber" archivo="otra.cpp" resalta="5" />
+
+C++ no mira si `T{}` tiene sentido para cualquier `T`, sino que espera a saber que es un `int`, y para un `int` lo tiene.
+
+Quedan dos maneras de cumplir `∀T. T → T` sin devolver `x`, que son no terminar nunca y terminar con un fallo, y por eso el teorema lleva siempre una coletilla, «si termina sin fallar».
+
+## Teoremas gratis
+
+<Desarrolla tema="teoremas-gratis" />
+
+En 1989, Philip Wadler empezó un artículo con un truco. Pide que se escriba una función polimórfica en un papel y que se le diga solo su tipo, y a cambio dice un teorema que la función cumple <F id="08-paper-1989-wadler-theorems-for-free" en="pág. 1" />.
+
+Su primer ejemplo recibe una lista de `T` y devuelve otra lista de `T`. No puede fabricar elementos ni mirar los que hay, así que todo lo que puede hacer es cambiarlos de sitio, repetirlos o quitar algunos, y tiene que decidirlo sin saber cuánto vale ninguno. Entonces da igual transformar cada elemento antes de llamarla o después, y con una función `a` cualquiera se cumple siempre esto:
+
+```cpp
+a_cada_uno(a, r(v)) == r(a_cada_uno(a, v))
+```
+
+Estas cuatro funciones de C++ tienen ese tipo:
+
+<Codigo ejemplo="teoria-de-tipos/listas" archivo="listas.hpp" resalta="8,14,20,26-27" />
+
+El programa prueba el teorema con las 121 listas de hasta cuatro elementos que se pueden hacer con 0, 1 y 2. Lo hace con dos transformaciones, sumar uno y cambiar el signo:
+
+<Codigo ejemplo="teoria-de-tipos/listas" archivo="teorema.cpp" resalta="25-34" />
+
+<Predice id="ordenada-y-el-signo" pregunta="Al sumar uno, `ordenada` cumple el teorema en las 121 listas. Al cambiar el signo, ¿en cuántas?">
+  <Opcion>En las 121</Opcion>
+  <Opcion>En ninguna</Opcion>
+  <Opcion correcta>En 13</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="teoria-de-tipos/listas" paso="teorema" />
+
+  </Respuesta>
+</Predice>
+
+Al cambiar el signo se da la vuelta al orden. Solo se salvan las listas que son iguales al derecho y al revés después de ordenadas, la vacía y las doce que repiten un único número.
+
+`solo_pares` pregunta si `T` es un entero y mira los valores. Como sumar uno convierte los pares en impares, con esa transformación solo cumple el teorema la lista vacía. Con el cambio de signo lo cumplen todas, porque un número par sigue siendo par, y quien hubiera probado solo con esa habría creído que la función no miraba nada.
+
+Las dos tienen la misma firma que `al_reves`, y las dos hacen algo que la firma no cuenta. `ordenada` necesita que los elementos se puedan comparar. En los lenguajes de Wadler, una función que ordena recibe la comparación como argumento, y entonces el teorema pide que la transformación respete ese orden <F id="08-paper-1989-wadler-theorems-for-free" en="figura 1" />.
+
+A tratar todos los tipos igual porque no se puede averiguar cuál es se le llama <Define id="parametricidad">parametricidad</Define>, y Wadler la sacó de otro artículo de Reynolds. Allí, en 1983, la presentaba en una fábula. El profesor Descartes enseña que un número complejo es un par de reales, y el profesor Bessel, que es una longitud y un ángulo. Un error cambia de aula a los dos grupos después de la primera clase y nadie se da cuenta, porque a partir de ese día los dos profesores solo hablan de sumar, multiplicar y conjugar. Su moraleja es que los tipos sirven para obligar a mantener esas separaciones <F id="05-1983-reynolds-types-abstraction-parametric-polymorphism" en="pág. 513" />.
+
+En C++, una plantilla puede averiguar de quién se trata. Lo hace una especialización, un `if constexpr`, un `sizeof(T)` o un simple `<`. Así que la firma de una plantilla no demuestra nada, y lo que hace hay que leerlo en su documentación.
+
+En Rust hay que pedir en la firma casi todo lo que se quiera hacer con un `T`, y con eso la firma dice mucho más. Tampoco llega a demostrarlo, porque `size_of` se puede llamar con cualquiera. Esta función da la vuelta a la lista cuando sus elementos ocupan un byte:
+
+<Codigo ejemplo="teoria-de-tipos/listas" archivo="callada.rs" resalta="2,10,12-13" />
+
+<Salida ejemplo="teoria-de-tipos/listas" paso="callada" />
+
+Pasar de `u8` a `i32` antes de llamarla o después da dos listas distintas, y el teorema dice que tenía que dar lo mismo.
+
+## Pedir lo que hace falta
+
+<Desarrolla tema="clases-de-tipos" />
+
+`ordenada` tiene un motivo para comparar. Casi ninguna función útil funciona con *cualquier* tipo, y el comité que diseñaba Haskell se encontró con eso al llegar a la suma y a la igualdad <F id="05-1989-wadler-blott-how-to-make-adhoc-polymorphism-less-adhoc" en="pág. 2" />. Si `cuadrado(x)` es `x * x`, ¿qué tipo tiene?
+
+Decir que hay una versión para enteros y otra para decimales sale caro. Una función que devuelva los cuadrados de tres números tendría ocho versiones, y con más argumentos, muchas más <F id="05-1989-wadler-blott-how-to-make-adhoc-polymorphism-less-adhoc" en="pág. 2" />. Y decir que vale para cualquier tipo es mentira. <Hito id="ms-1989-wadler-blott-type-classes">Wadler y Stephen Blott</Hito> propusieron las <T id="clase-de-tipos">clases de tipos</T>. Se declara una clase `Num` con las operaciones que hacen falta, se escribe cómo las hace cada tipo, y el tipo de `square` pasa a ser `Num a => a -> a`. Se lee «para todo `a` que esté en `Num`». El artículo está fechado en octubre de 1988 y se presentó en un congreso en enero de 1989.
+
+También explican cómo se traduce a un lenguaje que no las tiene. La función recibe un argumento más, un diccionario con las operaciones de ese tipo <F id="05-1989-wadler-blott-how-to-make-adhoc-polymorphism-less-adhoc" en="figura 2, pág. 4" />. En C++ se puede escribir a mano:
+
+<Codigo ejemplo="teoria-de-tipos/diccionario" archivo="diccionario.cpp" resalta="4-8,19-22" />
+
+<Salida ejemplo="teoria-de-tipos/diccionario" paso="diccionario" />
+
+`cuadrados` sigue sin saber nada de `T`, porque lo que puede hacer con él se lo han dado y está a la vista en la firma. Un <T id="rasgo" adelanto="una lista de operaciones que un tipo declara tener">rasgo</T> de Rust es la misma idea, y de buscar las operaciones de cada tipo se encarga el compilador:
+
+<Codigo ejemplo="teoria-de-tipos/diccionario" archivo="rasgo.rs" resalta="1-4,15-17" />
+
+Un <T id="concepto" adelanto="una condición con nombre que se le pone a un parámetro de plantilla">concepto</T> de C++20 se escribe de una manera parecida y comprueba menos. Este pide la multiplicación, y la función usa además una resta:
+
+<Codigo ejemplo="teoria-de-tipos/diccionario" archivo="de-mas.cpp" resalta="4-7,11" />
+
+<Salida ejemplo="teoria-de-tipos/diccionario" paso="de-mas" />
+
+Compila y funciona, porque `int` sabe restar, y fallará el día que alguien la llame con una clase que multiplique y no reste, con un error que saldrá dentro de `cuadrado`. En Rust falla ahora:
+
+<Salida ejemplo="teoria-de-tipos/diccionario" paso="de-mas-rust" />
+
+<Comparativa titulo="Quién comprueba las operaciones que se piden">
+
+| | Clase de tipos | Rasgo de Rust | Concepto de C++20 |
+|---|---|---|---|
+| Un tipo cumple si | Alguien ha escrito su `instance` <F id="05-1989-wadler-blott-how-to-make-adhoc-polymorphism-less-adhoc" en="pág. 3" /> | Alguien ha escrito su `impl` <F id="10-2026-the-rust-reference-print" en="[items.impl.trait]" /> | Las expresiones compilan <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.1, párr. 1" /> |
+| Se comprueba a quien llama | Sí | Sí | Sí |
+| Se comprueba el cuerpo de la función | Sí | Sí | No, hasta que se usa con un tipo |
+
+</Comparativa>
+
+La primera fila explica las otras, porque quien escribe un `impl` se compromete y el compilador puede fiarse de esa lista. Los detalles están en <C id="conceptos">Conceptos</C> y en <C id="rasgos-en-rust">Rasgos y genéricos en Rust</C>.
+
+## Un tipo que no se dice
+
+<Desarrolla tema="existenciales" />
+
+En una función genérica, `T` lo elige quien la llama. A veces se quiere lo contrario, que lo elija quien crea el valor y no se lo cuente a nadie. Aquí hay dos contadores hechos de maneras distintas, uno con un número y otro con palotes:
+
+<Codigo ejemplo="teoria-de-tipos/oculto" archivo="contador.cpp" resalta="9-13,14-20,24-25,43-44" />
+
+<Salida ejemplo="teoria-de-tipos/oculto" paso="contador" />
+
+Los dos están en el mismo vector y se usan igual, aunque uno guarde un número y el otro una cadena. Quien recorre el vector sabe que dentro de cada `Contador` hay *algún* tipo que sabe avanzar y leer, y no puede saber cuál.
+
+John Mitchell y Gordon Plotkin dieron un tipo a esos valores en 1988. Si `∀T` es «para todo tipo», este es `∃T`, «existe un tipo `T` con estas operaciones» <F id="08-paper-1988-mitchell-plotkin-existential-types" en="pág. 474" />. Por eso se llaman <Define id="tipo-existencial">tipos existenciales</Define>. Con ellos un tipo abstracto con sus funciones es un valor más, que se puede pasar, devolver y elegir en un `if`. Ponen de ejemplo decidir así, con el programa en marcha, entre dos implementaciones de lo mismo <F id="08-paper-1988-mitchell-plotkin-existential-types" en="págs. 475 y 476" />.
+
+`std::function<int(int)>` es uno de estos tipos. Dentro hay una función, una lambda o cualquier cosa que se pueda llamar, y solo se sabe eso. En Java lo es una variable de tipo `List<?>`, y en Rust, un `Box<dyn Contador>`. La técnica de la clase `Contador` se llama <T id="borrado-de-tipos" adelanto="guardar un valor de cualquier tipo detrás de una interfaz fija, sin que el tipo se vea desde fuera">borrado de tipos</T>.
+
+Se paga con lo que ya no se puede escribir. No hay manera de preguntar si dos contadores llevan dentro lo mismo, porque uno puede tener un número y el otro una cadena. La operación necesitaría dos valores del *mismo* `T`, y el tipo solo dice que cada uno tiene el suyo.
+
+## Lo que promete un «sí» del compilador
+
+<Desarrolla tema="solidez" />
+
+En el mismo artículo de 1978 está la frase más citada de todo este campo, que los programas bien tipados no pueden «ir mal» <F id="05-1978-milner-theory-of-type-polymorphism" en="pág. 348" />. «Ir mal» tenía ahí un significado exacto. Milner definió qué da cada expresión del lenguaje, con un valor aparte para las que no tienen sentido, y demostró que una expresión con tipo nunca da ese valor. A la propiedad de un sistema de tipos que cumple lo que promete se le llama <Define id="solidez">solidez</Define>.
+
+En 1994, Andrew Wright y Matthias Felleisen lo plantearon de otra manera, y de ella sale lo que se enseña hoy. Se mira el programa paso a paso, y va mal cuando se *atasca*, es decir, cuando no ha terminado y no hay ningún paso que dar. Robert Harper lo cuenta en su libro partido en dos afirmaciones, la segunda de ellas posterior al artículo <F id="05-2016-harper-practical-foundations-programming-languages-abridged" en="teorema 6.1 y §6.4" />. La primera se llama *preservación*, y dice que si un programa tiene un tipo y da un paso, el resultado tiene ese mismo tipo. La segunda es el *progreso*, y dice que un programa con tipo o ha terminado o puede dar un paso.
+
+Juntas dan lo que se busca. Un programa con tipo no está atascado, y como después de cada paso sigue teniendo tipo, tampoco lo estará después.
+
+Se puede ver entero en un lenguaje muy pequeño. Tiene el 1, `verdadero` y `falso`, la suma, `<` y «si… entonces… si no». Estas son sus reglas para los tipos y para los pasos:
+
+<Codigo ejemplo="teoria-de-tipos/progreso" archivo="lenguaje.hpp" resalta="32-44,51-73" />
+
+`1 + verdadero` no tiene tipo, y se atasca. Para comprobar las dos afirmaciones, otro programa escribe todas las expresiones de hasta tres pisos, que son 115 203, y ejecuta cada una hasta el final:
+
+<Salida ejemplo="teoria-de-tipos/progreso" paso="todos" />
+
+Las tres primeras líneas son con las reglas buenas. De las 1542 expresiones que tienen tipo no se atasca ninguna. Hay otras 15 149 que no lo tienen y acaban bien. Una es «si verdadero entonces 1, si no falso», que da un 1 y se rechaza porque sus dos ramas no coinciden. Es el precio de decidir sin ejecutar, y no hay manera de evitarlo del todo, porque un comprobador que acertara siempre tendría que saber qué rama se va a tomar, y en un lenguaje completo eso no se puede calcular <F id="06-2023-krishnamurthi-plai-3ed-v3-2-5" en="«Soundness»" />.
+
+En las otras tres líneas se ha quitado una condición. El tipo del «si» sale de la primera rama, y la otra no se mira. Ahora se aceptan más programas, y 6289 de los que tienen tipo se atascan. Uno es «(si falso entonces 1, si no verdadero) + 1».
+
+Haber probado 115 203 casos no es una demostración. El teorema habla de todas las expresiones, de cualquier tamaño, y se demuestra por inducción sobre las reglas. Se ve que cada regla lo respeta, suponiendo que las piezas con las que se forma ya lo respetaban. Harper lo hace en dos páginas para un lenguaje parecido <F id="05-2016-harper-practical-foundations-programming-languages-abridged" en="§§6.1 y 6.2" />.
+
+También hay que leer bien qué se ha prometido. Un programa con tipo puede no acabar nunca, puede calcular algo que nadie quería y puede dividir por cero. Harper trata esa división como un error comprobado, que el sistema de tipos no descarta y que por eso el programa mira al ejecutar <F id="05-2016-harper-practical-foundations-programming-languages-abridged" en="§6.3" />.
+
+## C++ se queda fuera
+
+<Desarrolla tema="cpp-y-la-solidez" />
+
+<Codigo ejemplo="teoria-de-tipos/errores" archivo="tres.cpp" resalta="14,15,18-20" />
+
+Este programa tiene todos sus tipos bien. GCC y Clang lo compilan con `-Wall -Wextra` sin decir nada. En la primera mitad, `static_cast` afirma que un animal es un perro, y se lee un miembro que no está ahí. En la segunda, `primera` se refiere a una casilla de un vector que después se ha mudado. Con AddressSanitizer se ven las dos:
+
+<Salida ejemplo="teoria-de-tipos/errores" paso="asan-molde" />
+
+<Salida ejemplo="teoria-de-tipos/errores" paso="asan-vector" />
+
+Sin él, el programa escribe un número y termina como si nada. En <C id="que-es-un-tipo">Qué es un tipo</C> se llamó a esto un error no atrapado. Java tiene el mismo molde y no puede asegurar al compilar que esté bien, así que lo mira al ejecutar:
+
+<Codigo ejemplo="teoria-de-tipos/errores" archivo="Tres.java" resalta="9" />
+
+<Salida ejemplo="teoria-de-tipos/errores" paso="java" />
+
+El programa se ha parado, y lo ha hecho en la línea del error. Lo que el compilador no puede saber de ese molde se comprueba al ejecutar, y por eso el molde no abre un agujero. C++ decidió no cobrar esas comprobaciones a quien no las pide, y dice que el comportamiento es <T id="comportamiento-indefinido">indefinido</T>. Cardelli llama a los lenguajes así *débilmente comprobados*, porque detectan unas operaciones peligrosas y otras no. Pone a C de ejemplo, por la aritmética de punteros y los moldes <F id="08-paper-1996-cardelli-type-systems" en="pág. 4" />.
+
+De aquí salen tres costumbres:
+
+- Que compile sin avisos quiere decir que compila. Las pruebas se pasan con AddressSanitizer y con UndefinedBehaviorSanitizer, que ponen al ejecutar parte de lo que falta.
+- Las construcciones que saltan por encima de los tipos son pocas y se pueden buscar con el editor, porque casi todas tienen un nombre. Son `reinterpret_cast`, `static_cast` hacia una clase derivada, las uniones y los moldes de C. Para una referencia que se queda colgando, como la del segundo error, y para un índice que se pasa del final no hay ninguna palabra que buscar.
+- Para casi todos esos moldes hay una alternativa que comprueba. `std::variant` recuerda qué guarda y una `union` no. `dynamic_cast` mira el objeto y `static_cast` se fía.
+
+Rust ha elegido otro reparto. Todo eso está permitido dentro de un bloque `unsafe`, que se ve desde lejos, y quien lo escribe responde de que el código de fuera no pueda provocar comportamiento indefinido a través de él <F id="10-2026-the-rust-reference-print" en="[undefined.soundness]" />.
+
+## Dónde vale otro tipo
+
+<Desarrolla tema="subtipado" />
+
+Si un `Perro` vale en cualquier sitio donde se pida un `Animal`, se dice que `Perro` es un subtipo de `Animal`, y a la relación se le llama <Define id="subtipado">subtipado</Define>. Falta por decidir quién dice que vale.
+
+En C++, dos clases tienen esa relación si una declara que hereda de la otra. Es la versión nominal, la de los nombres. La otra es la estructural, en la que basta con tener lo que se pide, y es como funciona un concepto. Con el mismo `Robot` se ven las dos:
+
+<Codigo ejemplo="teoria-de-tipos/bolsa" archivo="forma.cpp" resalta="9-11,13-16,26,28" />
+
+<Salida ejemplo="teoria-de-tipos/bolsa" paso="nombre" />
+
+`Robot` tiene su `voz()`, y con eso le vale a `oir_por_forma`. `oir_por_nombre` lo rechaza, porque no ha dicho en ningún sitio que sea un `Animal`.
+
+Ninguna de las dos mira qué hace `voz()`. Barbara Liskov y Jeannette Wing señalaron el hueco en 1994, con una pila y una cola. Las dos tienen una operación para meter y otra para sacar, con los mismos tipos, y por las firmas cualquiera de ellas podría ser subtipo de la otra <F id="05-1994-liskov-wing-behavioral-notion-of-subtyping" en="pág. 1812" />:
+
+<Codigo ejemplo="teoria-de-tipos/bolsa" archivo="bolsa.cpp" resalta="15-16,23-26" />
+
+<Salida ejemplo="teoria-de-tipos/bolsa" paso="bolsa" />
+
+Compila, y `meter_y_quitar` ya no hace lo que su nombre dice, porque quien la escribió daba por hecho que lo último que entra es lo primero que sale. Lo que Liskov y Wing piden es que todo lo que se pueda demostrar de los objetos de un tipo siga siendo cierto con los del subtipo. Es el <T id="requisito-de-subtipo" adelanto="lo que se puede demostrar de los objetos de un tipo tiene que valer también para los de sus subtipos">requisito de subtipo</T>, y ningún compilador lo comprueba.
+
+Las dos sí pueden ser subtipos de una *bolsa*, que solo promete devolver algo de lo que se metió, sin decir qué. La pila cumple esa promesa y la cola también <F id="05-1994-liskov-wing-behavioral-notion-of-subtyping" en="págs. 1814 y 1833" />. Cuanto menos promete el tipo de arriba, más cosas caben debajo.
+
+## Perros, animales y listas de perros
+
+<Desarrolla tema="varianza" />
+
+Un `Perro` es un `Animal`. Parece natural que un vector de perros sea un vector de animales, y C++ no lo acepta:
+
+<Codigo ejemplo="teoria-de-tipos/varianza" archivo="caja.cpp" resalta="9-11,15" />
+
+<Salida ejemplo="teoria-de-tipos/varianza" paso="caja" />
+
+`adoptar` enseña por qué. Recibe una casa de animales y mete un gato, que es algo que se puede hacer con cualquier casa de animales, y si se le pudiera dar la perrera habría un gato en un sitio donde todos los demás creen que solo hay perros.
+
+Java sí lo permite con los arrays. Un `String[]` se puede guardar en una variable de tipo `Object[]`:
+
+<Codigo ejemplo="teoria-de-tipos/varianza" archivo="Caja.java" resalta="3,5" />
+
+<Salida ejemplo="teoria-de-tipos/varianza" paso="java" />
+
+Compila, y para que no acabe un número entre los textos, el programa tiene que mirar cada vez que se guarda algo en un array de objetos si ese algo cabe <F id="09-2026-jls27" en="§10.5" />. Lo pagan también los programas que nunca lo hacen mal.
+
+A qué le pasa a la relación entre dos tipos cuando se meten dentro de otro se le llama <Define id="varianza">varianza</Define>, y hay tres casos:
+
+<Comparativa titulo="Si `Perro` es un `Animal`, ¿qué es una caja de perros?">
+
+| | La caja de perros | Es segura si |
+|---|---|---|
+| Covariante | Vale como caja de animales | De la caja solo se saca |
+| Contravariante | Al revés, la de animales vale como caja de perros | En la caja solo se mete |
+| Invariante | Ni una cosa ni la otra | Se hacen las dos cosas |
+
+</Comparativa>
+
+De un vector se saca y se mete, así que solo le va la tercera. Los genéricos de Java son también invariantes, y cada función puede decir para qué quiere la lista. Con `? extends Number` promete que solo va a sacar, y puede aceptar una lista de enteros. Con `? super Integer` promete que solo va a meter enteros, y puede aceptar una de números:
+
+<Codigo ejemplo="teoria-de-tipos/varianza" archivo="Listas.java" resalta="5,11" />
+
+<Salida ejemplo="teoria-de-tipos/varianza" paso="listas" />
+
+### Las funciones también son cajas
+
+Hace falta una función que reciba un perro y devuelva un animal. ¿Sirve una que acepta cualquier animal y siempre devuelve un perro?
+
+<Codigo ejemplo="teoria-de-tipos/varianza" archivo="funciones.cpp" resalta="13,20" />
+
+<Salida ejemplo="teoria-de-tipos/varianza" paso="funciones" />
+
+Sirve, porque solo le van a dar perros y sabe tratar con cualquier animal, y porque le van a pedir un animal y un perro lo es. Una función vale por otra si acepta lo mismo o más y devuelve lo mismo o algo más concreto. Es contravariante en lo que recibe y covariante en lo que devuelve. Al contrario no puede ser:
+
+<Salida ejemplo="teoria-de-tipos/varianza" paso="al-contrario" />
+
+A una función que solo sabe de perros le acabaría llegando un gato.
+
+C++ aplica solo la mitad de la regla a las funciones virtuales. La de la clase derivada puede devolver un puntero más concreto que la de la base <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.7.3, párr. 8" />, y los parámetros tienen que ser los mismos. Donde la contravarianza aparece de verdad es en los punteros a miembro. Uno que apunta a un miembro de `Animal` se convierte solo en uno de `Perro`, al revés que los punteros corrientes. Una nota de la norma avisa de que parece del revés, y dice que es necesario para que los tipos sean seguros <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.13, nota 48" />.
+
+## Contar valores
+
+<Desarrolla tema="productos-y-sumas" />
+
+Un tipo se puede mirar como el conjunto de los valores que puede tener. `bool` tiene dos y un `enum` con los cuatro palos de la baraja tiene cuatro. Al combinarlos se puede echar la cuenta, y esta plantilla la hace al compilar:
+
+<Codigo ejemplo="teoria-de-tipos/contar" archivo="contar.hpp" resalta="19,21,23" />
+
+<Predice id="contar-tres" pregunta="¿Cuántos valores tienen `pair<Palo, bool>`, `variant<Palo, bool>` y `optional<Palo>`?">
+  <Opcion>6, 8 y 4</Opcion>
+  <Opcion correcta>8, 6 y 5</Opcion>
+  <Opcion>8, 4 y 5</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="teoria-de-tipos/contar" paso="contar" />
+
+  </Respuesta>
+</Predice>
+
+En una pareja hay que elegir las dos cosas, así que se multiplica, 4 · 2. Es un <Define id="tipo-producto">tipo producto</Define>, como cualquier `struct` y como `std::tuple`. En una variante hay una de las dos, así que se suma, 4 + 2. Es un <Define id="tipo-suma">tipo suma</Define>. Un `optional` es una suma con un valor más, el de no tener nada, y `std::expected<T, E>` suma los de `T` y los de `E`.
+
+Las reglas de la escuela siguen valiendo. `std::monostate` tiene un solo valor, y una pareja con él no añade nada, igual que multiplicar por uno. Bartosz Milewski desarrolla este álgebra en su libro, con ejemplos en C++ y en Haskell <F id="08-book-2019-milewski-ctfp" en="cap. 6, §6.4" />.
+
+<Instrumento id="ins-contar-valores-de-un-tipo" />
+
+Sirve para encontrar estados que no deberían existir. Una conexión puede estar parada, conectando, conectada o caída por uno de tres motivos. Son seis situaciones. Escrita con dos `bool` y un `optional`, salen 2 · 2 · 4 = 16 valores:
+
+<Codigo ejemplo="teoria-de-tipos/conexion" archivo="conexion.cpp" resalta="8-12,20,33" />
+
+La línea 33 crea una conexión que está conectando, conectada y caída a la vez, y compila. Con la variante no hay manera de escribirla:
+
+<Diseccion id="dis-variant-como-suma" />
+
+<Salida ejemplo="teoria-de-tipos/conexion" paso="conexion" />
+
+`std::visit` pide además una respuesta para cada caso. Si a `Ver` se le quita el de `Conectada`, el programa deja de compilar. Por eso, cuando alguien añada un quinto estado, el compilador irá señalando todos los sitios en los que falta tratarlo, que en un programa grande son difíciles de encontrar a mano.
+
+La cuenta tiene una nota al pie. Si al cambiar de un caso a otro se lanza una excepción a mitad, una `std::variant` puede quedarse sin ninguno, y `valueless_by_exception()` lo dice <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.3.6, párr. 2" />.
+
+## Una demostración que se puede ejecutar
+
+<Desarrolla tema="curry-howard" />
+
+En 1934, Haskell Curry se dio cuenta de una coincidencia. El tipo de una función que recibe un `A` y da un `B` se puede leer como «`A` implica `B`», y los tipos para los que hay una función resultaban ser las implicaciones que se pueden demostrar <F id="05-2015-wadler-propositions-as-types" en="§3, pág. 3" />. William Howard lo llevó mucho más lejos en unas notas que repartió en 1969 y que no se publicaron hasta <Hito id="ms-1980-curry-howard-dependent-types">1980</Hito>, en un libro dedicado a Curry por sus ochenta años <F id="08-paper-1980-howard-formulae-as-types" en="pág. 479" />. A lo que encontraron se le llama <Define id="correspondencia-de-curry-howard">correspondencia de Curry y Howard</Define>:
+
+<Comparativa titulo="Lo que se lee en cada lado">
+
+| En lógica | En un programa |
+|---|---|
+| Una proposición | Un tipo |
+| Una demostración | Un valor de ese tipo |
+| `A` y `B` | `std::pair<A, B>`. Hay que dar las dos cosas |
+| `A` o `B` | `std::variant<A, B>`. Hay que dar una, y decir cuál |
+| `A` implica `B` | Una función que con un `A` hace un `B` |
+| Algo falso | Un tipo sin valores |
+
+</Comparativa>
+
+Con esta tabla, tres plantillas de C++ son tres demostraciones:
+
+<Codigo ejemplo="teoria-de-tipos/demostraciones" archivo="pruebas.cpp" resalta="9,15-17,23" />
+
+La tercera demuestra que si `A` implica `B` y `B` implica `C`, entonces `A` implica `C`. Su cuerpo no hace otra cosa que llamar a una función con lo que da la otra, y por eso `encadenar` sirve también para encadenar dos cálculos.
+
+C++ no vale para demostrar nada, y se ve intentando algo falso, que cualquier cosa implica cualquier otra:
+
+<Codigo ejemplo="teoria-de-tipos/demostraciones" archivo="falsa.cpp" resalta="6" />
+
+<Salida ejemplo="teoria-de-tipos/demostraciones" paso="falsa" />
+
+Compila sin avisos, aunque la función promete un `B` y no lo da nunca, porque lanza. En Rust se consigue lo mismo con una función que se llama a sí misma para siempre. Para que un tipo demuestre algo, todas las funciones tienen que terminar con un valor, y los lenguajes hechos para demostrar lo exigen. Coq rechaza una función recursiva si no ve que termina, porque con un bucle sin fin se podría demostrar cualquier teorema <F id="08-book-2019-chlipala-cpdt" en="cap. 7, pág. 121" />. Con él está demostrado el compilador de C del que habla <C id="semantica-formal">Decir exactamente qué hace un programa</C>.
+
+## Usar algo una sola vez
+
+<Desarrolla tema="lineales-y-afines" />
+
+En la lógica de siempre, una hipótesis se puede usar diez veces o ninguna. Si hoy es jueves, sigue siéndolo después de haberlo dicho. Jean-Yves Girard quitó en 1987 las dos reglas que lo permiten, la de repetir y la de tirar, y a lo que queda lo llamó lógica lineal <F id="08-paper-1987-girard-linear-logic" en="§§II.1 y II.2, págs. 4 y 5" />. En ella, una premisa se gasta al usarla.
+
+En un programa hay valores que se comportan así. Un billete, una reserva y un permiso para escribir en un archivo no deberían duplicarse. Un tipo cuyos valores hay que usar exactamente una vez es un <Define id="tipo-lineal">tipo lineal</Define>. Si se pueden usar como mucho una vez, es un <Define id="tipo-afin">tipo afín</Define>, que permite tirarlos.
+
+`std::unique_ptr` no se puede copiar, y se parece mucho a un tipo afín:
+
+<Codigo ejemplo="teoria-de-tipos/una-vez" archivo="mover.cpp" resalta="10,11" />
+
+<Salida ejemplo="teoria-de-tipos/una-vez" paso="mover" />
+
+La línea 10 se ha llevado la ficha y la 11 la vuelve a mirar. Los dos compiladores lo dan por bueno, y si en vez de compararla se escribiera `*ficha`, el programa seguiría un puntero nulo sin que nadie hubiera avisado. Rust no deja ni nombrarla:
+
+<Salida ejemplo="teoria-de-tipos/una-vez" paso="rust" />
+
+Eso es ser afín. Lineal no es, porque una reserva se puede quedar sin confirmar y no protesta nadie:
+
+<Codigo ejemplo="teoria-de-tipos/una-vez" archivo="olvidar.rs" resalta="10,11" />
+
+<Salida ejemplo="teoria-de-tipos/una-vez" paso="olvidar" />
+
+Lo que hacen Rust y C++ con lo que se olvida es llamar a su destructor (<C id="raii">Liberar al salir del ámbito</C>). Para la memoria y los archivos es suficiente. Para la reserva habría que decidir qué hacer en el destructor, si anularla o quejarse, y si se decide mal, los tipos ya no dicen nada. Cómo sigue Rust la pista de cada valor está en <C id="prestamos">Prestar un valor sin entregarlo</C>.
+
+## Tipos con un número dentro
+
+<Desarrolla tema="dependientes" />
+
+`Matriz<2, 3>` y `Matriz<3, 1>` son dos tipos distintos, y la firma del producto dice cuáles encajan:
+
+<Codigo ejemplo="teoria-de-tipos/matrices" archivo="matriz.cpp" resalta="5,10,11" />
+
+<Salida ejemplo="teoria-de-tipos/matrices" paso="al-reves" />
+
+Multiplicar una de 3 × 1 por una de 2 × 3 es un error de tipos. Las cuentas también caben en la firma, y una función que ponga una matriz debajo de otra puede devolver `Matriz<F1 + F2, C>`.
+
+El límite aparece cuando el número no se conoce hasta que el programa corre:
+
+<Codigo ejemplo="teoria-de-tipos/matrices" archivo="al-ejecutar.cpp" resalta="5,6" />
+
+<Salida ejemplo="teoria-de-tipos/matrices" paso="al-ejecutar" />
+
+En la teoría de Per Martin-Löf no existe ese límite. Un tipo puede depender de un valor cualquiera, y habla de familias de tipos con uno para cada elemento de otro <F id="08-paper-1980-martin-lof-dependent-types" en="pág. 26" />. Son los <Define id="tipo-dependiente">tipos dependientes</Define>. «Lista de `n` textos» es un tipo aunque `n` lo haya escrito una persona hace un segundo.
+
+<Hito id="ms-2019-chlipala-cpdt-dependent-types-practice">Adam Chlipala</Hito> empieza su capítulo sobre ellos con esas listas, que llevan la longitud en el tipo, y con lo que se gana. Si el tipo dice cuántos elementos hay, el compilador puede ver que un índice se sale, y no hace falta comprobarlo al ejecutar <F id="08-book-2019-chlipala-cpdt" en="§8.1, pág. 139" />. El precio es que hay que demostrarle las cosas. Si una función devuelve una lista de `n + m` y otra pide una de `m + n`, no basta con saber que son iguales, porque alguien tiene que escribir la demostración, y por Curry y Howard esa demostración es otro programa.
+
+Una plantilla con números es la parte de esto que se puede hacer sin demostrar nada, porque `F1` y `F2` siempre acaban siendo constantes y al compilador le basta con sumarlas y comparar los resultados.
+
+## Lo que una función hace además de devolver
+
+<Desarrolla tema="efectos" />
+
+`int leer()` dice que devuelve un entero. No dice si lee un archivo, si pide memoria, si cambia algo o si puede lanzar una excepción. A eso se le llama *efectos*, y un sistema de efectos es uno en el que el tipo también los cuenta y el compilador los comprueba.
+
+Quien ha programado en Java ha usado uno:
+
+<Codigo ejemplo="teoria-de-tipos/efectos" archivo="Efectos.java" resalta="4,9" />
+
+<Salida ejemplo="teoria-de-tipos/efectos" paso="java" />
+
+`throws IOException` es parte de lo que promete `leer`, y quien la llama tiene que atender la excepción o declararla a su vez.
+
+La norma de C++ solo tiene un efecto en los tipos. Desde C++17, `noexcept` es parte del tipo de la función <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 12" />:
+
+<Codigo ejemplo="teoria-de-tipos/efectos" archivo="tipo.cpp" resalta="6,8,9" />
+
+<Salida ejemplo="teoria-de-tipos/efectos" paso="tipo" />
+
+La línea 8 vale, porque una función que no lanza sirve donde se admite una que sí <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.14, párr. 1" />. La 9 no. Es la misma relación que hay entre un perro y un animal, porque una función que no lanza es un caso particular de función.
+
+La diferencia con Java es que aquí nadie comprueba el cuerpo. La función de este programa promete no lanzar y lanza:
+
+<Codigo ejemplo="teoria-de-tipos/efectos" archivo="miente.cpp" resalta="4,5" />
+
+<Salida ejemplo="teoria-de-tipos/efectos" paso="miente" />
+
+El `catch` no llega a verla, porque cuando una excepción intenta salir de una función `noexcept` se llama a `std::terminate` <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 5" />.
+
+<Epi c="implementacion">Clang 21 tiene además un atributo propio, `[[clang::nonblocking]]`, para código de audio y de tiempo real. Con `-Wfunction-effects` sí mira el cuerpo.</Epi> En la segunda función hay un `new`:
+
+<Codigo ejemplo="teoria-de-tipos/efectos" archivo="sin-reservar.cpp" resalta="5,6" />
+
+<Salida ejemplo="teoria-de-tipos/efectos" paso="nonblocking" />
+
+## Por dónde seguir leyendo
+
+<Desarrolla tema="libros-de-teoria" />
+
+Los libros de <Hito id="ms-2016-harper-pierce-formal-pl-foundations">teoría de tipos</Hito> suelen empezar por el cálculo lambda, y viniendo de C++ cuesta ver a dónde van. Cada uno tiene un capítulo por el que se entra mejor. De todos hay una versión gratuita y legal, salvo del de Pierce, que solo tiene en abierto el índice.
+
+<Comparativa titulo="Un libro según lo que busques">
+
+| Libro | Qué ofrece | Por dónde empezar |
+|---|---|---|
+| Benjamin Pierce, *Types and Programming Languages* <F id="08-ref-2002-pierce-tapl" en="índice" /> | El manual más completo, con los programas que comprueban cada sistema | El 3 y el 8, con un lenguaje casi igual al de este capítulo. Después el 15, de subtipado |
+| Robert Harper, *Practical Foundations for Programming Languages* <F id="05-2016-harper-practical-foundations-programming-languages-abridged" en="índice" /> | Todas las construcciones de un lenguaje con la misma notación | El 6, sobre la solidez, y si algún símbolo se resiste, el 4 y el 5 |
+| Shriram Krishnamurthi, *Programming Languages: Application and Interpretation* <F id="06-2023-krishnamurthi-plai-3ed-v3-2-5" en="índice" /> | Aprender escribiendo intérpretes y comprobadores | «Introduction to Types» y «Safety and Soundness» |
+| Bartosz Milewski, *Category Theory for Programmers* <F id="08-book-2019-milewski-ctfp" en="índice" /> | La parte algebraica, con código en C++ y en Haskell | El 2 y el 6 |
+| Jean-Yves Girard, Yves Lafont y Paul Taylor, *Proofs and Types* <F id="08-book-1989-girard-proofs-and-types" en="índice" /> | De la lógica a los tipos, en menos de doscientas páginas | El 3, dedicado a la correspondencia de Curry y Howard |
+| Adam Chlipala, *Certified Programming with Dependent Types* <F id="08-book-2019-chlipala-cpdt" en="índice" /> | Escribir programas junto con su demostración | El 2, que compila expresiones y demuestra que el compilador acierta |
+
+</Comparativa>
+
+Si solo vas a leer uno, que sea el de Krishnamurthi. Casi todo lo que enseña se puede ejecutar. Y si lo que te ha gustado es lo de Curry y Howard, el artículo de Wadler cuenta la historia entera en trece páginas <F id="05-2015-wadler-propositions-as-types" en="págs. 1 a 13" />.
+
+## Ejercicios
+
+<Ejercicio id="un-teorema-y-como-romperlo" titulo="Un teorema y cómo romperlo" tipo="codigo">
+
+`template <class T> T elige(T a, T b);` solo tiene esta firma. Si fuera paramétrica de verdad y siempre terminara, ¿cuántas funciones distintas podría ser? Después escribe el teorema gratis de `std::vector<T> f(std::vector<T> const&)`, una función que lo cumpla y una especialización que lo rompa.
+
+<Pista>
+
+Para la primera pregunta, cuenta cuántos valores de tipo `T` hay a mano dentro de la función.
+
+</Pista>
+
+<Solucion>
+
+`elige` solo puede ser dos, la que devuelve `a` y la que devuelve `b`. No puede decidir entre ellos mirándolos, así que tiene que ser siempre el mismo. Harper hace este mismo razonamiento <F id="05-2016-harper-practical-foundations-programming-languages-abridged" en="§16.3" />.
+
+El teorema de `f` es el del capítulo. Transformar cada elemento antes o después de llamarla da lo mismo. Quedarse con uno de cada dos lo cumple, y la versión para `int` no:
+
+<Codigo ejemplo="teoria-de-tipos/ejercicios" archivo="romper.cpp" resalta="5-9,11-14" />
+
+<Salida ejemplo="teoria-de-tipos/ejercicios" paso="romper" />
+
+El 42 no estaba en la lista. Una función paramétrica no puede devolver un elemento que no le hayan dado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="diez-construcciones" titulo="Diez construcciones en cuatro ramas" tipo="lapiz">
+
+Coloca cada una en el árbol de Cardelli y Wegner. Alguna va en dos ramas.
+
+1. `std::sort` con un vector de textos y con uno de números
+2. `std::cout << 7` y `std::cout << "siete"`
+3. `double x = 7;`
+4. `figura->dibujar()`, con `dibujar` virtual
+5. `std::vector<T>`
+6. `1 + 2.5`
+7. `std::string s = "hola";`
+8. `Animal& a = perro;`
+9. `void escribir(auto const& x)`
+10. `std::abs(-3)` y `std::abs(-3.5)`
+
+<Pista>
+
+Pregúntate cuántos códigos ha escrito alguien, y si el argumento llega tal cual o cambiado.
+
+</Pista>
+
+<Solucion>
+
+Paramétrico son 1, 5 y 9. El 9 es una plantilla, aunque no se vea la palabra.
+
+De inclusión son 4 y 8. En el 8 no se convierte el perro en nada, solo se le mira como animal.
+
+Sobrecarga son 2 y 10.
+
+Coerción son 3 y 7. En el 7 se llama a un constructor de `std::string` que nadie ha escrito en esa línea.
+
+El 6 va en dos, porque se elige la suma de `double` y se convierte el 1. El 1 también tiene algo de otra rama. `std::sort` usa `<`, que en cada tipo es una función distinta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantos-valores" titulo="Cuántos valores" tipo="instrumento">
+
+Cuenta los valores de `variant<bool, optional<bool>>`, de esa variante emparejada con un `Palo`, de `optional<monostate>` y de `variant<bool, bool>`. Compruébalo con el instrumento. ¿Cuántas funciones distintas hay que reciban un `bool` y devuelvan un `Palo`?
+
+<Instrumento id="ins-contar-valores-de-un-tipo" />
+
+<Pista>
+
+En la última, una función queda decidida cuando se sabe qué da con `true` y qué da con `false`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="teoria-de-tipos/ejercicios" paso="cuantos" />
+
+El primero es 2 + (1 + 2). El tercero tiene dos valores, los mismos que un `bool`. En el cuarto hay cuatro y no dos, porque la variante recuerda si el `true` estaba en el primer sitio o en el segundo. Por eso se le llama también *unión etiquetada*.
+
+Funciones de `bool` a `Palo` hay 4 · 4 = 16, cuatro posibilidades para `true` y otras cuatro para `false`. En general son `b` elevado a `a`, y hay quien llama a los tipos función *exponenciales*.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ocho-conversiones" titulo="Ocho conversiones" tipo="lapiz">
+
+`Perro` hereda de `Animal`. ¿Cuáles de estas conversiones hace C++ sin que se le pida? Para cada una que no, piensa qué se rompería.
+
+1. `Perro*` a `Animal*`
+2. `vector<Perro*>` a `vector<Animal*>`
+3. `unique_ptr<Perro>` a `unique_ptr<Animal>`
+4. `Perro**` a `Animal**`
+5. `function<void(Animal*)>` a `function<void(Perro*)>`
+6. `function<void(Perro*)>` a `function<void(Animal*)>`
+7. `int**` a `int const**`
+8. `void (*)() noexcept` a `void (*)()`
+
+<Pista>
+
+En las que llevan dos asteriscos, imagina que alguien escribe a través del puntero convertido.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="teoria-de-tipos/ejercicios" paso="cuales" />
+
+Con la 4 se podría guardar la dirección de un gato en una variable que es un puntero a perro. Es el problema del vector con otra ropa.
+
+La 7 sorprende más. A través de un `int const**` se podría guardar la dirección de una constante en un `int*` corriente, y escribir después en ella. Se conoce la salida, que es `int const* const*`, donde ya no se puede escribir en medio.
+
+La 3 vale porque un `unique_ptr` se mueve. El de perros se queda vacío, y no hay dos nombres para lo mismo. La 6 no vale porque a la función le llegaría cualquier animal.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-regla-de-menos" titulo="Una regla de menos" tipo="lapiz">
+
+En el lenguaje pequeño, alguien cambia la regla de `<` y deja comparar también dos valores lógicos, sin tocar los pasos. ¿Falla la preservación o el progreso? Escribe el programa más corto que lo demuestre. ¿Y si a la vez se añade un paso que diga que `falso < verdadero` da `verdadero`, y los otros tres casos?
+
+<Pista>
+
+Preservación habla de lo que queda después de dar un paso. Progreso, de si hay paso.
+
+</Pista>
+
+<Solucion>
+
+Falla el progreso. `verdadero < verdadero` tiene tipo, no es un valor y no hay ningún paso que dar.
+
+Con los cuatro casos añadidos vuelve a cumplirse todo. El programa tiene un paso, y lo que da es un valor lógico, que es el tipo que decía la regla.
+
+Es la manera normal de ampliar un lenguaje. Se añade una regla de tipos con los pasos que le corresponden, y se vuelven a demostrar los dos teoremas para lo nuevo, porque lo que ya estaba demostrado no habla de ello.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-pedido-imposible" titulo="Un pedido que no puede existir" tipo="diseno">
+
+Una tienda guarda cada pedido así:
+
+```cpp
+struct Pedido {
+    bool pagado;
+    std::optional<Fecha> pagado_el;
+    bool enviado;
+    std::optional<std::string> seguimiento;
+};
+```
+
+Escribe tres valores que compilen y no tengan sentido. Rediseña el tipo para que no se puedan escribir, y haz que «enviar» solo se pueda llamar con un pedido pagado. ¿Qué se pierde?
+
+<Pista>
+
+Empieza por la lista de situaciones, y mira qué datos existen en cada una.
+
+</Pista>
+
+<Solucion>
+
+Pagado y sin fecha de pago, sin pagar y con fecha, y enviado sin haberse pagado, por ejemplo. Una respuesta que se defiende tiene un tipo para cada situación:
+
+<Codigo ejemplo="teoria-de-tipos/ejercicios" archivo="pedido.cpp" resalta="9-17,22-24" />
+
+`enviar` recibe un `Pagado`, así que mandar algo sin cobrar es un error de compilación. Quien llama tiene que haber mirado antes en qué estado está, y lo hace el `std::get_if`.
+
+Se pierde comodidad en dos sitios. Leer la fecha de pago de un pedido cualquiera obliga a pasar por los casos. Y si la tienda empieza a admitir envíos contra reembolso, hay que cambiar el tipo y todo lo que lo usa, que es mucho más trabajo que poner un `bool` a `true`. También es lo que se quería, que nadie pueda hacerlo sin que se note.
+
+</Solucion>
+
+</Ejercicio>

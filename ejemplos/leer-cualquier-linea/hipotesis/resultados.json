@@ -1,0 +1,58 @@
+{
+  "id": "leer-cualquier-linea/hipotesis",
+  "huella": "c22e0d066b4771aaa2780143e316a348864b85ba7bd39643e09b0d4f9302d28f",
+  "huellas": {
+    "manifiesto": "0b9bf725a9457f11968a11386a134e2eda63b34082f5724146a940de269b1c6c",
+    "archivos": [
+      {
+        "nombre": "hipotesis.cpp",
+        "huella": "96c332eee03309f2ce12624ee0fb32de93bf5e4bf790c76d6b0d47e96de315dc"
+      },
+      {
+        "nombre": "pregunta.cpp",
+        "huella": "d3de4714420f04d7f26ed900ff858051ba9a4c12985be6af39af94a9aa006507"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:34:02.307Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "hipotesis",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c hipotesis.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "hipotesis-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c hipotesis.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "pregunta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c pregunta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pregunta.cpp: In function ‘int main()’:\npregunta.cpp:8:26: error: aggregate ‘Ver<std::vector<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, std::allocator<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > > > > > tipo’ has incomplete type and cannot be defined\n    8 |     Ver<decltype(copia)> tipo;\n      |                          ^~~~\n"
+    },
+    {
+      "id": "pregunta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c pregunta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pregunta.cpp:8:26: error: implicit instantiation of undefined template 'Ver<std::vector<__gnu_cxx::__normal_iterator<int *, std::vector<int>>>>'\n    8 |     Ver<decltype(copia)> tipo;\n      |                          ^\npregunta.cpp:3:30: note: template is declared here\n    3 | template <typename T> struct Ver;\n      |                              ^\n1 error generated.\n"
+    }
+  ]
+}

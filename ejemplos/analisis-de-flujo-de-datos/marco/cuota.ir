@@ -1,0 +1,7 @@
+cuota(n)
+entrada:
+  a = mul_e n, 3
+  b = suma_e a, 2
+  a = mul_e b, b
+  %3 = resta_e a, n
+  devuelve %3

@@ -1,0 +1,72 @@
+{
+  "id": "patologias-concurrentes/sin-bloqueo",
+  "huella": "9154ba3deed9b7d1d5b05a590d59afd706e826e1a26422ca11eef1c160bdc36c",
+  "huellas": {
+    "manifiesto": "57d3ad32e49d59825f8d32e6b7274cee1899ee8898db38d7312dcabfb8095d13",
+    "archivos": [
+      {
+        "nombre": "taquilla.cpp",
+        "huella": "9e6bb09b8f0160d1ffb8c139e6e2f191bea824eca847bd99908b4a8a7c3a75d3"
+      },
+      {
+        "nombre": "arranque.cpp",
+        "huella": "d3772397c769059fce157ac7fc4b11cfde0ec435e660ae90184339936c76855d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:01:27.809Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 62.38
+  },
+  "pasos": [
+    {
+      "id": "taquilla",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra taquilla.cpp -o taquilla && ./taquilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de mil días, con asientos vendidos de más: 118\nasientos libres al acabar el peor día: -3\n",
+      "errores": ""
+    },
+    {
+      "id": "junta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -DJUNTA taquilla.cpp -o taquilla && ./taquilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de mil días, con asientos vendidos de más: 0\nasientos libres al acabar el peor día: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "taquilla-vigilada",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread taquilla.cpp -o taquilla && ./taquilla 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de mil días, con asientos vendidos de más: 359\nasientos libres al acabar el peor día: -3\n",
+      "errores": ""
+    },
+    {
+      "id": "arranque",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra arranque.cpp -o arranque && for i in $(seq 1000); do ./arranque; done | awk '/ 25$/ { bien++ } END { print \"escucha en el 25:\", bien; print \"en cualquier otro:\", NR - bien }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escucha en el 25: 877\nen cualquier otro: 123\n",
+      "errores": ""
+    },
+    {
+      "id": "arranque-vigilado",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread arranque.cpp -o arranque && ./arranque 2>&1 >/dev/null | grep -E 'WARNING|of size|arranque.cpp:1[0-9]$|arranque.cpp:1[0-9] ' | grep -v SUMMARY | sed -E 's/ \\(pid=.*//; s/ \\(arranque\\+0x.*//; s/ at 0x[0-9a-f]*//; s|/[^ ]*/||' >&2",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "",
+      "errores": "WARNING: ThreadSanitizer: data race\n  Write of size 4 by main thread:\n    #0 Servicio::Servicio(int) arranque.cpp:14\n    #1 main arranque.cpp:19\n  Previous read of size 4 by thread T1:\n    #7 Servicio::Servicio(int)::{lambda()#1}::operator()() const arranque.cpp:13\n"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "programacion-dinamica/edicion",
+  "huella": "11b7e93a37c21bd0c883387ca0679c9fba4d0eb5ae409890419e92c0520cfde2",
+  "huellas": {
+    "manifiesto": "55b7a1b28a2459eb90e407d7a065f2e2b3b57596012d6f844f582ee30a90443b",
+    "archivos": [
+      {
+        "nombre": "veces.py",
+        "huella": "6ce46ac6b6804e1fcb08419f788ad8f0cbadba22604448dad8c703b1f04b4402"
+      },
+      {
+        "nombre": "tabla.py",
+        "huella": "05b92f56f1794653724a60dff0d045e021a31b0d4ef6fdf5da6d73dca7358a0f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:51:10.386Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "veces",
+      "orden": "python3 veces.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin memoria: de maceta a carpeta hay 3 cambios, y 29737 cálculos\n                  c     a     r     p     e     t     a\n         3653  5336  2364   912   292    72    12     1\n      m  4942  3653  1683   681   231    61    11     1\n      a  1666  1289   681   321   129    41     9     1\n      c   462   377   231   129    63    25     7     1\n      e    98    85    61    41    25    13     5     1\n      t    14    13    11     9     7     5     3     1\n      a     1     1     1     1     1     1     1     1\n\ncon memoria: de maceta a carpeta hay 3 cambios, y 56 cálculos\n                  c     a     r     p     e     t     a\n            1     1     1     1     1     1     1     1\n      m     1     1     1     1     1     1     1     1\n      a     1     1     1     1     1     1     1     1\n      c     1     1     1     1     1     1     1     1\n      e     1     1     1     1     1     1     1     1\n      t     1     1     1     1     1     1     1     1\n      a     1     1     1     1     1     1     1     1\n\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "python3 tabla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "         c  a  r  p  e  t  a\n      0  1  2  3  4  5  6  7\n   m  1  1  2  3  4  5  6  7\n   a  2  2  1  2  3  4  5  6\n   c  3  2  2  2  3  4  5  6\n   e  4  3  3  3  3  3  4  5\n   t  5  4  4  4  4  4  3  4\n   a  6  5  4  5  5  5  4  3\n\ncambiar la m por una c\nponer una r\ncambiar la c por una p\n",
+      "errores": ""
+    }
+  ]
+}

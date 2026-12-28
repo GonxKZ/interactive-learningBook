@@ -1,0 +1,36 @@
+{
+  "id": "grafos/fallos",
+  "huella": "3b5f9d61c570a43808933372d26be4adae762c1f7016c1ce0c89f6305c6b1e4a",
+  "huellas": {
+    "manifiesto": "2338be5c9c89105138f13363a0beee3d0bb40d61e0177d1824bb2f6a58def8e3",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "f96b17417760d35eeddcc430afa15a7a6928e4158048ca20101b54d3d76659d6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:24:44.639Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 36.66
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "millones de líneas          la cuenta      una caché  con los bits\nla cola                         0.5          0.5          0.5\ninicio                          4.2          4.4          4.4\nvecinos                        10.5          6.0          6.0\npadre                          33.8         29.6          4.4\nlos bits                        0.0          0.0          3.3\nen total                       49.0         40.6         18.6\n",
+      "errores": ""
+    }
+  ]
+}

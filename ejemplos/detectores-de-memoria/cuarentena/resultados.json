@@ -1,0 +1,45 @@
+{
+  "id": "detectores-de-memoria/cuarentena",
+  "huella": "f48784e43c3348525889510f57f920b9302de6cf4aa4564ba3a9704a415bb09a",
+  "huellas": {
+    "manifiesto": "feb76a84eeec1536e447ed83a27f910360c3be0f9d4ec0ae5dfeea228165c139",
+    "archivos": [
+      {
+        "nombre": "nota.c",
+        "huella": "f9f3902d0a2a0ca967fe5f1942b71c12cbfe63e77f34c9a910815414536d39d3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:27:02.711Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cien",
+      "orden": "gcc -std=c23 -g -fsanitize=address nota.c -o nota && ./nota 100 2>&1 | grep -E 'ERROR|nota.c:|located|freed|allocated' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x888›\n    #3 ‹D› in main nota.c:16\n‹A› is located 0 bytes inside of 24-byte region [‹A›,‹A+0x18›)\nfreed by thread T0 here:\n    #1 ‹D-0x6b› in main nota.c:9\npreviously allocated by thread T0 here:\n    #1 ‹D-0x96› in main nota.c:7\nSUMMARY: AddressSanitizer: heap-use-after-free nota.c:16 in main\n"
+    },
+    {
+      "id": "trescientos",
+      "orden": "gcc -std=c23 -g -fsanitize=address nota.c -o nota && ./nota 300",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la nota dice: abracadabra\n",
+      "errores": ""
+    },
+    {
+      "id": "cuarentena-grande",
+      "orden": "gcc -std=c23 -g -fsanitize=address nota.c -o nota && ASAN_OPTIONS=quarantine_size_mb=1000 ./nota 300 2>&1 | grep -E 'ERROR|nota.c:' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x888›\n    #3 ‹D› in main nota.c:16\n    #1 ‹D-0x6b› in main nota.c:9\n    #1 ‹D-0x96› in main nota.c:7\nSUMMARY: AddressSanitizer: heap-use-after-free nota.c:16 in main\n"
+    }
+  ]
+}

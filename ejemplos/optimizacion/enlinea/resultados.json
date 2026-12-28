@@ -1,0 +1,41 @@
+{
+  "id": "optimizacion/enlinea",
+  "huella": "cde628ead6fd88ba476c24a8f54129691669b2d6a1e10af4d552b166af00f43a",
+  "huellas": {
+    "manifiesto": "4023f31837b88aec7901c1dd18c7deba256705c64d41048eeb7812b02afc4520",
+    "archivos": [
+      {
+        "nombre": "copias.c",
+        "huella": "4422a039bf21f31b9b35a2093f309dc7505802d1470a31d500a8bd9580b49ab2"
+      },
+      {
+        "nombre": "cubo.c",
+        "huella": "2052543c051dba74b45d41a10b29fd943f5c916faa7be8999de8ed96b90e7bec"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:48:21.980Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cubo",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - cubo.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cubo:\n\tmovaps\txmm1, xmm0\n\tmulss\txmm0, xmm0\n\tmulss\txmm0, xmm1\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano",
+      "orden": "for opcion in -DLLAMAR -DCOPIAR; do\n  gcc -std=c23 -O2 $opcion -c copias.c\n  echo \"$opcion $(size copias.o | awk 'NR == 2 { print $1 }') bytes\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-DLLAMAR 545 bytes\n-DCOPIAR 1014 bytes\n",
+      "errores": ""
+    }
+  ]
+}

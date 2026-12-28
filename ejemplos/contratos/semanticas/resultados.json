@@ -1,0 +1,61 @@
+{
+  "id": "contratos/semanticas",
+  "huella": "1efac45420c046cddefa756018dde60d9a9fc424648ac97ade79725b6ace34cf",
+  "huellas": {
+    "manifiesto": "290ec382112df15df7e0ef4e7a3da98cdee4d3cf6a2197a94ad22c368295a856",
+    "archivos": [
+      {
+        "nombre": "a-mano.cpp",
+        "huella": "1862d592b1ea46dadca9ede3999775c8fa2ee6396703818a84bb0db499cdf647"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:19:18.340Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ignore",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano ignore",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan -200\nel programa sigue\n",
+      "errores": ""
+    },
+    {
+      "id": "observe",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano observe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no se cumple: gasto <= saldo\nquedan -200\nel programa sigue\n",
+      "errores": ""
+    },
+    {
+      "id": "enforce",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano enforce",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "no se cumple: gasto <= saldo\n",
+      "errores": ""
+    },
+    {
+      "id": "quick-enforce",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano quick-enforce",
+      "codigoDeSalida": null,
+      "senal": "SIGILL",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "lanzar",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano enforce lanzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "atrapada: gasto <= saldo\nel programa sigue\n",
+      "errores": ""
+    }
+  ]
+}

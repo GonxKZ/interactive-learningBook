@@ -1,0 +1,33 @@
+{
+  "id": "deduccion-de-plantillas/ajustes",
+  "titulo": "Tres patrones y tres argumentos",
+  "determinista": true,
+  "archivos": [
+    "nombre.hpp",
+    "ajustes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ajustes",
+      "titulo": "Lo que queda en `T`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ajustes.cpp -o ajustes && ./ajustes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int const"
+        }
+      }
+    },
+    {
+      "id": "ajustes-clang",
+      "titulo": "Lo que queda en `T`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ajustes.cpp -o ajustes && ./ajustes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int const"
+        }
+      }
+    }
+  ]
+}

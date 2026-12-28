@@ -1,0 +1,29 @@
+{
+  "id": "del-triangulo-al-pixel/cuello",
+  "huella": "3941c91db2a2c1e9fb39a4bda7d64a28788d76ab12cb877b88f8ba9736047a32",
+  "huellas": {
+    "manifiesto": "6de656c5ba3c2f9f6aa9109375a84e90f47412a2643dd123458a66b897b70103",
+    "archivos": [
+      {
+        "nombre": "cuello.cpp",
+        "huella": "d3edfb4c1377064f6081f08ecff01ff009726c770f068666035f466e8b1a739c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:49:07.362Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuello.cpp -o cuello && ./cuello",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el fotograma tarda 19.0 ms\n  color de 16 bits en vez de 32          19.0 ms\n  la mitad de píxeles                    10.0 ms  <\n  la mitad de pasos por fragmento        10.0 ms  <\n  la mitad de pasos por vértice          19.0 ms\n  vértices de 16 bytes                   19.0 ms\n  la mitad de triángulos                 19.0 ms\n  la mitad de llamadas                   19.0 ms\n\nse deja el sombreador de fragmentos en 100 pasos\nel fotograma tarda 10.0 ms\n  color de 16 bits en vez de 32          10.0 ms\n  la mitad de píxeles                    10.0 ms\n  la mitad de pasos por fragmento        10.0 ms\n  la mitad de pasos por vértice          10.0 ms\n  vértices de 16 bytes                   10.0 ms\n  la mitad de triángulos                 10.0 ms\n  la mitad de llamadas                    8.6 ms  <\n",
+      "errores": ""
+    }
+  ]
+}

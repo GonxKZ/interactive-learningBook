@@ -1,0 +1,29 @@
+{
+  "id": "arquitecturas-de-software/avisos",
+  "huella": "efb99a22fb18c0770c24af9fdb1f3259a49068206fd5594c17ef4f56196cbd5b",
+  "huellas": {
+    "manifiesto": "1d32f1775dfa1436e8378139eae0493c291410cf4fb1d06a0680d3741f5c4078",
+    "archivos": [
+      {
+        "nombre": "avisos.cpp",
+        "huella": "4444d1e65aaab40b73eb13a46e3517739bd64a60aa54f5cdbaa098a1e1ba701c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:29:09.268Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "avisos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 avisos.cpp -o avisos && ./avisos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se apunta antes quien cuenta\n  en la pantalla 70, en el disco 70\nse apunta antes quien guarda\n  en la pantalla 70, en el disco 20\n",
+      "errores": ""
+    }
+  ]
+}

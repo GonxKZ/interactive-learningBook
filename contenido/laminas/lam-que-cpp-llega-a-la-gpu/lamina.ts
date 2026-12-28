@@ -1,0 +1,262 @@
+import type { Pieza } from '#dominio/anatomia/anatomia.ts';
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const guia = (lugar: string) => ({ recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar });
+
+/** Lo que ha contestado `nvcc` 13.4 o el programa ya en marcha, con el ejemplo del que sale. */
+const contesta = (valor: string, ejemplo: string): Pick<Pieza, 'cifras'> => ({
+  cifras: [
+    {
+      nombre: 'Al probarlo',
+      valor,
+      categoria: 'observacion',
+      matiz: `según \`ejemplos/cpp-en-la-gpu/${ejemplo}\``,
+    },
+  ],
+});
+
+const lamina: Lamina = {
+  id: 'lam-que-cpp-llega-a-la-gpu',
+  titulo: 'Qué parte de C++ llega a un kernel',
+  pregunta: '¿Qué se puede usar sin pensarlo, qué tiene condiciones y qué no está?',
+  omite: [
+    'El código de teselas, que tiene más restricciones.',
+    'Las decenas de detalles de cada norma. Están en las tablas 40 a 44 de la guía.',
+    'Los módulos de C++20, que tampoco se admiten en el código de dispositivo.',
+  ],
+  fuentes: [guia('§5.3, págs. 536 a 601')],
+  piezas: [
+    {
+      id: 'igual',
+      padre: null,
+      nombre: 'Lo que se resuelve al compilar',
+      categoria: 'implementacion',
+      queEs: 'Las partes de C++ que ya no existen cuando se genera el PTX.',
+      porQue: 'Si el compilador lo ha dejado todo decidido, a la tarjeta le da igual cómo estaba escrito.',
+      sinElla: 'Habría que escribir los kernels en algo parecido a C.',
+    },
+    {
+      id: 'igual/plantillas',
+      padre: 'igual',
+      nombre: 'Plantillas y conceptos',
+      ingles: 'templates, concepts',
+      categoria: 'implementacion',
+      queEs: 'Un kernel puede ser una plantilla. Con cada tipo sale uno distinto.',
+      porQue: 'La sustitución la hace el mismo compilador que en la CPU, con los mismos mensajes.',
+      sinElla: 'Habría que copiar el kernel una vez por cada tipo de dato.',
+      termino: 'plantilla-de-funcion',
+      ...contesta('Con `int` suma con `IADD3`, y con `double`, con `DADD`', 'generico'),
+      cita: guia('§5.3.4, tabla 43, pág. 542'),
+    },
+    {
+      id: 'igual/constexpr',
+      padre: 'igual',
+      nombre: 'Lo que se calcula al compilar',
+      ingles: 'constexpr, consteval',
+      categoria: 'implementacion',
+      queEs: 'Una constante, o una función a la que se llama para calcular una constante.',
+      porQue: 'Al kernel solo llega el resultado.',
+      termino: 'funcion-constexpr',
+      cita: guia('§5.3.11.3 y §5.3.14.2, págs. 591 y 601'),
+    },
+    {
+      id: 'condiciones',
+      padre: null,
+      nombre: 'Lo que está con condiciones',
+      categoria: 'implementacion',
+      queEs: 'Existe en la tarjeta y se comporta de otra manera, o hay que prepararlo.',
+      porQue:
+        'Cada una necesita algo que en la CPU pone el sistema, como una pila que crece o un montón que crece.',
+      sinElla: 'No se podría recorrer un árbol en un kernel, por ejemplo.',
+    },
+    {
+      id: 'condiciones/lambdas',
+      padre: 'condiciones',
+      nombre: 'Lambdas que vienen de la CPU',
+      ingles: 'extended lambdas',
+      categoria: 'implementacion',
+      queEs: 'Con `--extended-lambda` y la marca `__device__`, se le pueden pasar a un kernel.',
+      porQue: 'Se copian dentro del kernel, así que lo que usan también se tiene que poder copiar.',
+      termino: 'lambda-de-dispositivo',
+      ...contesta('Capturar por referencia no compila', 'lambdas'),
+      cita: guia('§5.3.8.4, págs. 559 a 565'),
+    },
+    {
+      id: 'condiciones/virtuales',
+      padre: 'condiciones',
+      nombre: 'Funciones virtuales',
+      ingles: 'virtual functions',
+      categoria: 'implementacion',
+      queEs: 'Funcionan si el objeto se ha construido en la GPU.',
+      porQue: 'Cada objeto lleva la dirección de una tabla, y la de la CPU apunta a código de la CPU.',
+      termino: 'funcion-virtual',
+      ...contesta('Copiado desde la CPU, «misaligned address»', 'figuras'),
+      cita: guia('§5.3.10.6.5, pág. 587'),
+    },
+    {
+      id: 'condiciones/memoria',
+      padre: 'condiciones',
+      nombre: '`malloc` y `new`',
+      categoria: 'implementacion',
+      queEs: 'Sacan la memoria de un montón que tiene el tamaño fijo desde el principio.',
+      porQue: 'Desde un kernel no se le puede pedir más memoria al controlador.',
+      sinElla: 'Cada hilo tendría que trabajar con lo que la CPU le hubiera reservado antes de empezar.',
+      termino: 'monton-del-dispositivo',
+      ...contesta('Cuando se acaba devuelven un puntero nulo, sin ningún error', 'monton'),
+      cita: guia('§5.3.7.4, págs. 551 y 552'),
+    },
+    {
+      id: 'condiciones/recursion',
+      padre: 'condiciones',
+      nombre: 'Recursión',
+      ingles: 'recursion',
+      categoria: 'implementacion',
+      queEs: 'Las funciones `__device__` se pueden llamar a sí mismas, y los kernels no.',
+      porQue: 'La pila de cada hilo se aparta antes de empezar, y hay decenas de miles de hilos.',
+      termino: 'recursion',
+      ...contesta('Con 1024 bytes de pila llega a 31 niveles', 'pila'),
+      cita: guia('§5.3.10.5.1, pág. 582'),
+    },
+    {
+      id: 'condiciones/de-la-cpu',
+      padre: 'condiciones',
+      nombre: 'Funciones `constexpr` de la CPU',
+      ingles: 'relaxed constexpr',
+      categoria: 'implementacion',
+      queEs:
+        'Con `--expt-relaxed-constexpr` se compilan también para la GPU, aunque no lleven ninguna marca.',
+      porQue: 'Así se puede usar parte de la biblioteca estándar sin esperar a que nadie la adapte.',
+      ...contesta('`std::sort` ordena bien. Con `std::vector` compila y el resultado está mal', 'cinco'),
+      cita: guia('§5.3.11.3, págs. 591 a 593'),
+    },
+    {
+      id: 'no-esta',
+      padre: null,
+      nombre: 'Lo que no está',
+      categoria: 'implementacion',
+      queEs: 'Lo que `nvcc` rechaza en cuanto lo ve en código para la GPU.',
+      porQue: 'Necesita un sistema en marcha alrededor del programa, y en la tarjeta no lo hay.',
+      sinElla: 'Habría que haberlo escrito para miles de hilos a la vez.',
+    },
+    {
+      id: 'no-esta/excepciones',
+      padre: 'no-esta',
+      nombre: 'Excepciones',
+      ingles: 'exceptions',
+      categoria: 'implementacion',
+      queEs: '`throw`, `try` y `catch`.',
+      porQue: 'Para salir de varias funciones de golpe hacen falta unas tablas y alguien que las lea.',
+      sinElla: 'En la GPU ya se vive sin ellas. Un kernel avisa con un código, o se para con `assert`.',
+      termino: 'excepcion',
+      ...contesta('«device code does not support exception handling»', 'normas'),
+      cita: guia('§5.3.10.1, pág. 575'),
+    },
+    {
+      id: 'no-esta/rtti',
+      padre: 'no-esta',
+      nombre: '`typeid` y `dynamic_cast`',
+      ingles: 'run-time type information',
+      categoria: 'implementacion',
+      queEs: 'Preguntarle a un objeto de qué tipo es con el programa en marcha.',
+      porQue:
+        'Hace falta una descripción de cada tipo, y en la tabla del objeto `nvcc` deja su hueco a cero.',
+      termino: 'rtti',
+      ...contesta("«The operator 'dynamic_cast' is not allowed in device code»", 'normas'),
+      cita: guia('§5.3.10.1, pág. 575'),
+    },
+    {
+      id: 'no-esta/corutinas',
+      padre: 'no-esta',
+      nombre: 'Corrutinas',
+      ingles: 'coroutines',
+      categoria: 'implementacion',
+      queEs: 'Funciones que se paran a la mitad y siguen más tarde.',
+      porQue: 'Guardan sus variables en memoria que piden al empezar.',
+      ...contesta('«device code does not support coroutines»', 'normas'),
+      cita: guia('§5.3.4, tabla 43, pág. 544'),
+    },
+    {
+      id: 'no-esta/por-hilo',
+      padre: 'no-esta',
+      nombre: '`thread_local`',
+      categoria: 'implementacion',
+      queEs: 'Una variable global de la que cada hilo tiene la suya.',
+      porQue: 'Una variable local ya es de cada hilo y dura lo mismo que él.',
+      ...contesta('«cannot use thread_local specifier»', 'normas'),
+      cita: guia('§5.3.1, tabla 40, pág. 539'),
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'compite',
+      desde: 'igual/plantillas',
+      hacia: 'condiciones/virtuales',
+      explicacion:
+        'Las dos sirven para que el mismo kernel trate varios tipos. Con la plantilla se decide al compilar.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'condiciones/lambdas',
+      hacia: 'igual/plantillas',
+      explicacion: 'El kernel que recibe una lambda es una plantilla.',
+    },
+    {
+      tipo: 'transforma',
+      desde: 'igual/constexpr',
+      hacia: 'condiciones/de-la-cpu',
+      explicacion: 'La misma función, llamada con datos que solo se conocen en marcha.',
+    },
+    {
+      tipo: 'compite',
+      desde: 'condiciones/memoria',
+      hacia: 'condiciones/recursion',
+      explicacion: 'El montón y la pila de los hilos salen de la misma memoria de la tarjeta.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'no-esta/corutinas',
+      hacia: 'condiciones/memoria',
+      explicacion: 'Una corrutina guarda sus variables en memoria dinámica.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'condiciones/de-la-cpu',
+      hacia: 'no-esta/excepciones',
+      explicacion:
+        'Muchas funciones de la biblioteca lanzan una si algo va mal, y ahí es donde fallan sin avisar.',
+    },
+    {
+      tipo: 'compite',
+      desde: 'condiciones/virtuales',
+      hacia: 'no-esta/rtti',
+      explicacion: 'Se puede llamar a la función de cada tipo, y no preguntar qué tipo es.',
+    },
+    {
+      tipo: 'compite',
+      desde: 'condiciones/recursion',
+      hacia: 'no-esta/por-hilo',
+      explicacion: 'Lo que es de cada hilo va en su pila.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'antes-de-usar-algo',
+      titulo: 'Antes de usar una parte de C++ en un kernel',
+      pasos: [
+        { pieza: 'igual', texto: 'Lo que se queda decidido al compilar funciona como en la CPU.' },
+        {
+          pieza: 'condiciones',
+          texto:
+            'Lo que necesita memoria, pila o una dirección se puede usar, y hay que mirar de dónde salen.',
+        },
+        { pieza: 'no-esta', texto: 'Lo que necesita un sistema que lo atienda no suele estar.' },
+        {
+          pieza: 'condiciones/de-la-cpu',
+          texto: 'Con la opción, una función de `std::` puede compilar y dar mal. Hay que probarla.',
+        },
+      ],
+    },
+  ],
+};
+
+export default lamina;

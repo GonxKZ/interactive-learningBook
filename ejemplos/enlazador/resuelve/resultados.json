@@ -1,0 +1,70 @@
+{
+  "id": "enlazador/resuelve",
+  "huella": "b2d40468a06d5f83ced7a3d51319270752dad9f751ed36c23c7adc00fd48a909",
+  "huellas": {
+    "manifiesto": "e66022afae4dc3b54cc5032a3b9e78c2e7febadf06b262356cea0798b175d40c",
+    "archivos": [
+      {
+        "nombre": "objetos.py",
+        "huella": "bd228cca836d3ac590f9fc0e5fef0e887838a58abe816ab0050f12d471a5e36c"
+      },
+      {
+        "nombre": "resuelve.py",
+        "huella": "e64e9bf9254b7ac65892d01b76f22961f53e3d68a897f76b72158f3ae00e92c4"
+      },
+      {
+        "nombre": "recuerda.py",
+        "huella": "0d93c09b16885e561d2d1fe852e0747f4ca66481d3ab4f01ffd529a19db420dc"
+      },
+      {
+        "nombre": "mueve.c",
+        "huella": "e871599da2160f0fd66fe83c625114051e6c1d1ef74d2308f5d2c4b41cd596e2"
+      },
+      {
+        "nombre": "suelo.c",
+        "huella": "b2cef50ea8a9f0144973eca3afb40648cc11cf102914dbda8090c00ad650c573"
+      },
+      {
+        "nombre": "choca.c",
+        "huella": "6cbafc15c078137af720e3a555132e21f67c741a01dc84d770ebabbc07835b58"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "91a9df23d07501bc19063ee7ee13d4511d2d2308cbe1cdb13bddc547a6f31649"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:08:50.860Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ciclo",
+      "orden": "gcc -std=c23 -c mueve.c suelo.c choca.c principal.c\nar rcs libmundo.a mueve.o suelo.o\nar rcs libchoques.a choca.o\npython3 resuelve.py principal.o libmundo.a libchoques.a",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entra principal.o\nentra libmundo.a:mueve.o\nentra libchoques.a:choca.o\nfaltan: altura_del_suelo, printf\n",
+      "errores": ""
+    },
+    {
+      "id": "repetida",
+      "orden": "python3 resuelve.py principal.o libmundo.a libchoques.a libmundo.a",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entra principal.o\nentra libmundo.a:mueve.o\nentra libchoques.a:choca.o\nentra libmundo.a:suelo.o\nfaltan: printf\n",
+      "errores": ""
+    },
+    {
+      "id": "con-memoria",
+      "orden": "python3 recuerda.py libmundo.a libchoques.a principal.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entra principal.o\nentra libmundo.a:mueve.o\nentra libchoques.a:choca.o\nentra libmundo.a:suelo.o\nfaltan: printf\n",
+      "errores": ""
+    }
+  ]
+}

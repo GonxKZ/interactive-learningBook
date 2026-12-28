@@ -1,0 +1,40 @@
+{
+  "id": "modelo-de-memoria-de-gpu/adelantar",
+  "titulo": "Una lectura corriente que el compilador adelanta",
+  "archivos": [
+    "correo.cu"
+  ],
+  "pasos": [
+    {
+      "id": "correo",
+      "titulo": "Cartas nuevas y viejas detrás de un aviso",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 correo.cu -o correo && ./correo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^aviso leído con acquire +[0-9]+ +0$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "Los accesos a la memoria del kernel con relaxed",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin correo.cu -o correo.cubin && cuobjdump -sass correo.cubin | sed -n '/Function : .*6correo.*E0E/,/Function : .*6cuenta/p' | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E ' (LDG?|STG?|MEMBAR)[.]| EXIT'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG.E"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,25 @@
+{
+  "id": "arquitecturas-de-software/puertos",
+  "titulo": "Una partida y tres maneras de manejarla",
+  "archivos": [
+    "partida.hpp",
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Una persona, un programa y una prueba",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por la izquierda, bien"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "del-triangulo-al-pixel/ramas",
+  "titulo": "Un `if` para 32 fragmentos a la vez",
+  "archivos": [
+    "grupos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Juntos o al azar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror grupos.cpp -o grupos && ./grupos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "96.9 %"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

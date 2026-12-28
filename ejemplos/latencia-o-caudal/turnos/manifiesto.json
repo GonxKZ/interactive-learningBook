@@ -1,0 +1,21 @@
+{
+  "id": "latencia-o-caudal/turnos",
+  "titulo": "Un núcleo que cambia de hilo cuando espera",
+  "archivos": [
+    "turnos.py"
+  ],
+  "pasos": [
+    {
+      "id": "turnos",
+      "titulo": "De uno a seis hilos",
+      "orden": "python3 turnos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100%"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

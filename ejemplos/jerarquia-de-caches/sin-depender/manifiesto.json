@@ -1,0 +1,21 @@
+{
+  "id": "jerarquia-de-caches/sin-depender",
+  "titulo": "Las mismas líneas, en el mismo orden, con las señas delante o detrás",
+  "archivos": [
+    "depende.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir las dos maneras",
+      "orden": "gcc -Wall -Wextra -O2 depende.c -o depende && ./depende",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^Por la lista de paradas +[\\d.]+ ns por línea$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

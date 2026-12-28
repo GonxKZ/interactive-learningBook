@@ -1,0 +1,37 @@
+{
+  "id": "ocupacion/techos",
+  "huella": "d364f4e37d4061730aca871430920eaa9a0b95926c01df09f9505ec1616f197e",
+  "huellas": {
+    "manifiesto": "0c9309840148649cdeaeeffd67933a4da5997b4b6070ba628a466f401baa507e",
+    "archivos": [
+      {
+        "nombre": "techos.cu",
+        "huella": "d63aebafee2708c7a1e5b6e95c027f780395b9c9fa9c2306788b70855b3ffa6b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:16:20.490Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 58.32
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 techos.cu -o techos && ./techos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            TFLOP/s, con los datos en la\nFLOP/byte     memoria        L2        L1\n     0.5       0.12      0.79      5.14\n     2.0       0.49      3.15     13.34\n     8.0       1.98     12.58     16.61\n    32.0       7.89     19.34     20.86\n   128.0      21.80     22.23     22.48\n   512.0      22.81     22.84     22.91\n",
+      "errores": ""
+    }
+  ]
+}

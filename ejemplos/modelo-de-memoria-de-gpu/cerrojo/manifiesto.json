@@ -1,0 +1,91 @@
+{
+  "id": "modelo-de-memoria-de-gpu/cerrojo",
+  "titulo": "Cien mil sumas con un cerrojo que no ordena la memoria",
+  "archivos": [
+    "cerrojo.cu",
+    "cien-mil.cu",
+    "por-bloque.cu",
+    "cerrojos.cu",
+    "distancia.cu",
+    "arreglos.cu",
+    "para-ver.cu"
+  ],
+  "pasos": [
+    {
+      "id": "cien-mil",
+      "titulo": "Treinta y dos bloques suman 3125 veces cada uno",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cien-mil.cu -o cien-mil && ./cien-mil",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^total = 3[0-9]{3}$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "por-bloque",
+      "titulo": "Lo último que ha escrito cada bloque",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-bloque.cu -o por-bloque && ./por-bloque",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^total = 3[0-9]{3}$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "distancia",
+      "titulo": "El mismo cerrojo, con el total más cerca o más lejos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 distancia.cu -o distancia && ./distancia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +4 bytes +100000 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "arreglos",
+      "titulo": "Con vallas, con acquire y release, y con volatile",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 arreglos.cu -o arreglos && ./arreglos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^vallas de GPU +100000 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "Una vuelta con acquire y release, en SASS",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin para-ver.cu -o para-ver.cubin && cuobjdump -sass -fun '_Z8una_sumaPiS_' para-ver.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CCTL.IVALL"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

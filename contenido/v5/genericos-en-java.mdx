@@ -1,0 +1,616 @@
+Para componer un cartel hay que saber cuántas letras tiene el título más largo. Los títulos los apunta un método que lleva en el programa muchos años, de cuando las listas de Java no decían qué guardaban:
+
+<Codigo ejemplo="genericos-en-java/cartel" archivo="Archivo.java" region="apunta" />
+
+<Codigo ejemplo="genericos-en-java/cartel" archivo="Cartel.java" region="ancho" />
+
+<Codigo ejemplo="genericos-en-java/cartel" archivo="Cartel.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/cartel" paso="falla" />
+
+En una `List<String>` ha entrado el número 1944 y nadie ha protestado. El que protesta es el bucle, en la línea 8 de `Cartel.java`, la del `for`. Dice que un `Integer` no se puede convertir en `String`, y en esa línea no hay ninguna conversión escrita.
+
+Para encontrarla hay que mirar el archivo compilado:
+
+<Salida ejemplo="genericos-en-java/cartel" paso="bytecodes" />
+
+En la posición 19 se pide el siguiente título, y lo que promete `next` es un `Object`. En la 24 hay un `checkcast`, que mira si ese objeto es un `String`. Si lo es, el programa sigue. Si no, lanza la excepción. Esa instrucción la ha puesto el compilador, y si la ha puesto será que no se fía de la lista.
+
+<Codigo ejemplo="genericos-en-java/cartel" archivo="Misma.java" region="uso" />
+
+<Predice id="dos-listas-una-clase" pregunta="¿Qué imprime la primera de las dos últimas líneas?">
+  <Opcion>`false`, porque una guarda textos y la otra, números</Opcion>
+  <Opcion correcta>`true`</Opcion>
+  <Opcion>No compila, porque son dos tipos distintos</Opcion>
+  <Respuesta>
+  <Salida ejemplo="genericos-en-java/cartel" paso="misma" />
+
+  Hay una sola clase, `ArrayList`. Lo que iba entre ángulos lo ha leído el compilador, lo ha comprobado y lo ha quitado. Cuando el programa arranca ya no está.
+
+  </Respuesta>
+</Predice>
+
+Una clase con parámetros de tipo da lugar a muchos tipos, `ArrayList<String>`, `ArrayList<Integer>` y todos los que quieras, y <Epi c="norma">al ejecutar comparten la misma clase</Epi> <F id="09-2026-jls27" en="§8.1.2, p. 252" />. Quitar los tipos al compilar se llama <Define id="borrado-de-genericos">borrado</Define>, y este capítulo cuenta por qué se hace y qué se escapa por el camino.
+
+## Un programa con conversiones a mano da el mismo archivo
+
+<Desarrolla tema="por-que-borrar" />
+
+Las primeras colecciones de Java guardaban objetos, sin decir de qué clase. `add` recibía un `Object` y `get` devolvía un `Object`. Quien sacaba un título tenía que escribir la conversión:
+
+<Codigo ejemplo="genericos-en-java/antes" archivo="antes/Cartel.java" region="uso" />
+
+Ese `(String)` se escribía en todas partes, y si algún día entraba un número el error salía al sacarlo. En 1998 Gilad Bracha, Martin Odersky, David Stoutamire y Philip Wadler presentaron <Hito id="ms-1998-gj-java-generics-erasure">GJ</Hito>, un Java con parámetros de tipo. Decían que añadir genéricos a un lenguaje que ya existe era casi rutina, y que lo que casi nadie había resuelto era qué hacer con el código escrito antes <F id="08-paper-1998-bracha-odersky-wadler-gj" en="§1, p. 1" />.
+
+El JDK 1.2 iba a salir con una biblioteca entera de colecciones sin genéricos. Si `Collection<String>` y `Collection` fueran tipos incompatibles, el día que alguien pasara la biblioteca a genéricos habría que reescribir todos los programas que la usaban, o poner código que convirtiera unas colecciones en otras. Y de muchas bibliotecas solo se tenía el archivo compilado <F id="08-paper-1998-bracha-odersky-wadler-gj" en="§1, pp. 1 y 2" />.
+
+Por eso GJ se definió como una traducción a Java corriente. El compilador comprueba los tipos, los quita y escribe las conversiones donde antes las escribía una persona. El mismo programa, con genéricos:
+
+<Codigo ejemplo="genericos-en-java/antes" archivo="ahora/Cartel.java" region="uso" />
+
+Compilo los dos y comparo los archivos byte a byte:
+
+<Salida ejemplo="genericos-en-java/antes" paso="compara" />
+
+Con uno de esos `.class` en la mano no hay manera de saber cuál de los dos programas se escribió con genéricos. La máquina virtual no tuvo que cambiar, y un programa nuevo podía usar la biblioteca vieja que ya estaba instalada en los navegadores <F id="08-paper-1998-bracha-odersky-wadler-gj" en="§1, p. 2" />.
+
+Los genéricos llegaron a Java con la versión 5, en septiembre de 2004 <F id="09-2026-jvms27" en="tabla 1.2-A, p. 4, y tabla 4.7-A, p. 112" />. La especificación dice que no guardar los tipos fue una de las decisiones más controvertidas del lenguaje, y da el motivo. Los programas se hacen con piezas de gente distinta. Si dos bibliotecas dependen una de la otra y las dos tienen que cambiar el mismo día, no cambia ninguna. Con el borrado, cada una se pasa a genéricos cuando le viene bien y las demás siguen funcionando <F id="09-2026-jls27" en="§4.7, p. 80" />.
+
+Se podía haber hecho de otra manera. En 2001 Andrew Kennedy y Don Syme, de Microsoft, contaron cómo añadían genéricos a la máquina virtual de .NET. Tocaron la propia máquina, y cada objeto sabe de qué es: un `List<string>` se distingue de un `List<Object>` con el programa en marcha, y una lista de `int` guarda enteros <F id="08-paper-2001-kennedy-syme-clr-generics" en="§1.2, p. 2" />. Con las listas de Java no se puede hacer ninguna de las dos.
+
+## Cómo se borra una clase a mano
+
+<Desarrolla tema="traduccion-de-gj" />
+
+Una caja guarda un dato y sabe compararse con otras cajas del mismo tipo:
+
+<Codigo ejemplo="genericos-en-java/caja" archivo="Caja.java" region="caja" />
+
+`T extends Comparable<T>` le pone un límite a `T`. Vale cualquier tipo que se sepa comparar con otro de su mismo tipo, como `Integer` o `String`, y a ese límite se le llama cota. `Comparable` es una interfaz de la biblioteca con un solo método, `compareTo`, que contesta con un número negativo, cero o positivo según quién vaya antes. La caja también la implementa, y su `compareTo` recibe una `Caja<T>`.
+
+Las reglas del borrado caben en un párrafo <F id="09-2026-jls27" en="§4.6, p. 79" />. De un tipo con ángulos se quitan los ángulos, y `Caja<T>` se queda en `Caja`. Una variable de tipo se cambia por su cota, y aquí todas las `T` pasan a ser `Comparable`. Si no tiene cota es `Object`, y si tiene varias, la primera. Un array se borra por sus elementos, así que `T[]` sería aquí `Comparable[]`. Lo demás se queda como está.
+
+Con eso ya se puede escribir la clase que sale:
+
+<Codigo ejemplo="genericos-en-java/caja" archivo="borrada/Caja.java" region="caja" />
+
+Hay un método más. Para qué sirve se ve en un momento. Compilo la genérica y la que he borrado a mano, pido a `javap` las instrucciones de las dos y dejo solo las líneas que no coinciden, con `<` las de la primera y `>` las de la segunda:
+
+<Salida ejemplo="genericos-en-java/caja" paso="iguales" />
+
+Son todas declaraciones. Las instrucciones de los cuatro métodos, contando el constructor, son idénticas. Lo que hace `javac` con una clase genérica lo puede hacer una persona con un lápiz.
+
+## Una comprobación en cada sitio que la necesita
+
+<Desarrolla tema="conversiones-insertadas" />
+
+La clase `Caja` borrada está bien hecha por dentro, pero quien la usa ha perdido algo. Su `dame` devuelve un `Comparable`, y el que tenía una `Caja<Integer>` esperaba un `Integer`. Ahí es donde entra la conversión, en el código del que llama. A la caja le he añadido un método que resta dos:
+
+<RayosX id="rx-metodo-puente" />
+
+Busca `una.dame()` en la última función. Le corresponden tres instrucciones. La primera llama a `dame`, que ya solo promete un `Comparable`. La segunda es la comprobación, `checkcast`, y la tercera saca el `int` de dentro del `Integer`. Con `otra.dame()` se hace todo otra vez. Dentro de la propia caja, en cambio, no hay ningún `checkcast` detrás de leer `dato`, porque ahí nadie necesita que sea un `Integer`.
+
+Los autores de GJ daban una garantía sobre estas conversiones: si el compilador no ha avisado de nada, ninguna de las que él añade puede fallar <F id="08-paper-1998-bracha-odersky-wadler-gj" en="§1, p. 2" />. En el programa del cartel falló una, y es que el compilador sí había avisado. Luego vuelvo a ese aviso.
+
+Cuando se ha colado algo, conviene saber qué líneas lo descubren. `t` es una `List<String>` que tiene dentro un 1944:
+
+<Predice id="que-linea-falla" pregunta="¿Cuál de estas líneas falla?">
+  <Opcion>`Object o = t.get(0);`</Opcion>
+  <Opcion correcta>`t.get(0).hashCode();`</Opcion>
+  <Opcion>`t.contains("ENIAC");`</Opcion>
+  <Respuesta>
+  <Salida ejemplo="genericos-en-java/donde" paso="donde" />
+
+  Un `Integer` tiene `hashCode` como todos los objetos, y aun así falla. Para el compilador `t.get(0)` es un `String`, lo que se llama es el `hashCode` de `String`, y delante de la llamada pone la comprobación.
+
+  </Respuesta>
+</Predice>
+
+La comprobación aparece cuando la línea necesita que aquello sea un texto. Guardarlo en un `Object`, imprimir la lista entera o preguntar si contiene algo no lo necesita, y el año pasa por todos esos sitios sin que se note. Una lista así se puede copiar, contar y guardar durante meses, porque ninguna de esas operaciones mira de qué clase es cada elemento, y el programa solo se cae el día que alguien lee ese elemento como lo que dice el tipo.
+
+Comprobar obliga a ir hasta el objeto, porque <C id="objetos-en-java">su clase está escrita en la cabecera</C>. Si después se va a llamar a un método suyo, había que ir de todas formas. Donde se nota es en los sitios que solo iban a mover la referencia de un lado a otro.
+
+## El método que nadie ha escrito
+
+<Desarrolla tema="metodos-puente" />
+
+Falta explicar el segundo `compareTo`. Yo he escrito uno, y en el archivo hay dos:
+
+<Salida ejemplo="genericos-en-java/caja" paso="metodos" />
+
+Para la máquina virtual, un método es su nombre con su <C id="jvm">descriptor</C>, que dice qué recibe y qué devuelve. Al borrar los tipos, mi método recibe una `Caja`. El que pide `Comparable`, borrada también, recibe un `Object`. Antes de borrar, uno cumplía con lo que pedía el otro. Después son dos métodos distintos, y `Caja` no tendría el que le piden.
+
+El compilador añade el que falta:
+
+<Salida ejemplo="genericos-en-java/caja" paso="puente" />
+
+Recibe un `Object`, comprueba que es una `Caja` y llama al mío. Es un <Define id="metodo-puente">método puente</Define>. En el archivo va marcado con un bit que dice que lo ha hecho el compilador <F id="09-2026-jvms27" en="§4.6, pp. 105 y 106" />, y al ejecutar se le puede preguntar:
+
+<Codigo ejemplo="genericos-en-java/caja" archivo="Metodos.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/caja" paso="reflexion" />
+
+En el laboratorio se pueden quitar los puentes, cosa que `javac` no deja hacer. Hay una `Hucha` que hereda de `Buzon<Integer>` y además suma lo que le echan. Mira cuánto vale `total` al final de cada historia:
+
+<Laboratorio id="lab06" escena="el-puente/el-puente" />
+
+El puente también pilla errores. Este método compara dos cosas cualesquiera, y le paso una caja y un texto:
+
+<Codigo ejemplo="genericos-en-java/caja" archivo="Compara.java" region="compara" />
+
+<Codigo ejemplo="genericos-en-java/caja" archivo="Compara.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/caja" paso="compara" />
+
+Según el mensaje, el fallo está en la línea 2 de `Caja.java`. Es la que dice `class Caja<T extends…`, donde no hay nada que ejecutar. El puente no está escrito en ninguna línea, y <Epi c="observacion">`javac` le pone la de la clase</Epi>. Cuando un `ClassCastException` señale la declaración de una clase, piensa en un puente.
+
+### Dos métodos que Java no deja escribir
+
+Un `Iterator<Integer>` tiene que tener un `next` que devuelva `Integer`. Borrada, la interfaz pide uno que devuelva `Object`:
+
+<Codigo ejemplo="genericos-en-java/caja" archivo="Cuenta.java" region="cuenta" />
+
+<Salida ejemplo="genericos-en-java/caja" paso="cuenta" />
+
+Los dos `next` reciben lo mismo, nada, y solo cambia lo que devuelven. En Java no se pueden escribir los dos:
+
+<Codigo ejemplo="genericos-en-java/caja" archivo="DosNext.java" region="dos" />
+
+<Salida ejemplo="genericos-en-java/caja" paso="dos-next" />
+
+En el archivo compilado sí caben, porque el descriptor incluye lo que se devuelve. GJ se explicaba como una traducción a Java corriente, y este es el único sitio donde esa traducción no se puede escribir en Java y hay que ir directamente a los bytecodes <F id="08-paper-1998-bracha-odersky-wadler-gj" en="§3.1, p. 7" />.
+
+## Quién metió el año
+
+<Desarrolla tema="tipos-crudos-y-contaminacion" />
+
+Vuelvo al cartel. El método `apunta` recibe una `List`, a secas. Una clase genérica usada sin sus ángulos es un <Define id="tipo-crudo">tipo crudo</Define>. Existe para que el código viejo pueda hablar con el nuevo, y la especificación desaconseja usarlo en programas nuevos y avisa de que quizá se prohíba en una versión futura <F id="09-2026-jls27" en="§4.8, pp. 81 y 82" />.
+
+A una variable de tipo `List` se le puede dar una `List<String>` sin que nadie diga nada <F id="09-2026-jls27" en="§4.8, p. 83" />. Desde ese momento hay dos maneras de llegar a la misma lista. Una sabe que es de textos y la otra no. Por la segunda se puede meter cualquier cosa, y ahí el compilador avisa:
+
+<Salida ejemplo="genericos-en-java/cartel" paso="aviso" />
+
+Hay que pedírselo con `-Xlint:unchecked`. Si no, solo dice que ese archivo hace operaciones sin comprobar, en dos líneas que se pierden entre las demás. También avisa por el título, que estaba bien. No sabe si la lista es de textos, así que protesta por las dos.
+
+Lo que queda es una variable de tipo `List<String>` que lleva a una lista que no es de textos. La especificación lo llama <Define id="contaminacion-del-heap">contaminación del heap</Define>. <Epi c="norma">Para que ocurra, en algún sitio tiene que haber habido un aviso de estos, o un array de genéricos metido en una variable de otro tipo</Epi> <F id="09-2026-jls27" en="§4.12.2, p. 99" />.
+
+El error y su causa están en archivos distintos. En la escena que viene se ve con un buzón. En la segunda historia, el objeto es de una clase que hereda de `Buzon<String>`, y el fallo sale en su sitio:
+
+<Laboratorio id="lab06" escena="el-puente/el-error-llega-tarde" />
+
+Con las listas de la biblioteca se puede hacer algo parecido. `Collections.checkedList` envuelve una lista en otra que sí sabe de qué es, porque se lo dices, y que lo comprueba al meter:
+
+<Codigo ejemplo="genericos-en-java/cartel" archivo="Vigilado.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/cartel" paso="vigilado" />
+
+Las dos primeras líneas de la traza son de la biblioteca, y la tercera es `Archivo.apunta`, línea 7, que es donde se mete el año. En un programa grande, cambiar una línea por esta y volver a ejecutarlo ahorra mucho tiempo de búsqueda. Después se quita, porque comprueba cada elemento que entra.
+
+La clase del buzón de cartas es otra manera de conseguir lo mismo, y ya la aconsejaban los autores de GJ. Su ejemplo es una lista de canales seguros en la que un atacante, con código sin genéricos, podría meter uno que no lo fuera. Si se declara una clase propia que hereda de `LinkedList<SecureChannel>`, el nombre de esa clase no se borra, y sus puentes comprueban lo que entra <F id="08-paper-1998-bracha-odersky-wadler-gj" en="§6, pp. 10 y 11" />.
+
+### Con `List`, con `List<?>` y con `List<Object>`
+
+Las tres parecen decir lo mismo, que no importa de qué sea la lista, y el compilador las trata de manera distinta. Aquí se intenta meter el año por cada una:
+
+<Codigo ejemplo="genericos-en-java/formas" archivo="Formas.java" region="formas" />
+
+<Salida ejemplo="genericos-en-java/formas" paso="formas" />
+
+Por la cruda entra, con un aviso. `List<?>` es una lista de un tipo que no se sabe cuál es, y como podría ser de textos no deja meter nada, salvo `null`, que vale para cualquier tipo. `List<Object>` es una lista en la que cabe todo. La de títulos no lo es, y se rechaza antes de llegar a usarla. Si un método tiene que admitir listas de cualquier cosa y no va a meter nada, lo suyo es `List<?>`, que no obliga a renunciar a las comprobaciones.
+
+Hay una anotación, `@SuppressWarnings("unchecked")`, que calla el aviso. Con ella dices que lo has mirado tú. Si te has equivocado, la garantía de las conversiones ya no vale y nadie te lo va a recordar, así que conviene ponerla en la declaración más pequeña que se pueda y no en la clase entera.
+
+## Lo que ya no se puede preguntar
+
+<Desarrolla tema="lo-que-no-se-puede-hacer" />
+
+Un objeto lleva escrita su clase, y ahí se acaba lo que sabe de sí mismo. A una lista se le puede preguntar si es una lista. Si es de textos, no:
+
+<Codigo ejemplo="genericos-en-java/prohibido" archivo="Pregunta.java" region="pregunta" />
+
+<Salida ejemplo="genericos-en-java/prohibido" paso="pregunta" />
+
+El compilador rechaza la pregunta porque al ejecutar no habría manera de contestarla. Estas dos sí las deja:
+
+<Codigo ejemplo="genericos-en-java/prohibido" archivo="SePuede.java" region="pregunta" />
+
+La interrogación de `List<?>` quiere decir «de lo que sea», que es lo único que se puede saber de un objeto cualquiera. En la segunda, el compilador ya sabe que `c` es una colección de textos. Si resulta que es una lista, tiene que ser de textos, y basta con mirar la clase.
+
+Tampoco se puede crear nada de tipo `T`:
+
+<Codigo ejemplo="genericos-en-java/prohibido" archivo="Pila.java" region="pila" />
+
+<Salida ejemplo="genericos-en-java/prohibido" paso="pila" />
+
+Para hacer un objeto hay que saber de qué clase, y en `Pila.class` no va a estar escrito. Quien lo sabe es quien crea la pila, así que se lo tiene que decir. Lo corriente es pasarle funciones que hagan lo que ella no puede:
+
+<Codigo ejemplo="genericos-en-java/prohibido" archivo="PilaBuena.java" region="pila" />
+
+<Codigo ejemplo="genericos-en-java/prohibido" archivo="PilaBuena.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/prohibido" paso="pila-buena" />
+
+`IntFunction<T[]>` es una función que recibe un entero y da un array de `T`, y `Supplier<T>`, una que no recibe nada y da un `T`. Con los dos puntos se escriben sin escribirlas. `StringBuilder[]::new` hace un array de la longitud que le pidan, y `StringBuilder::new`, un `StringBuilder` vacío.
+
+Dos métodos con el mismo nombre tienen que distinguirse después de borrar:
+
+<Codigo ejemplo="genericos-en-java/prohibido" archivo="Imprenta.java" region="dos" />
+
+<Salida ejemplo="genericos-en-java/prohibido" paso="imprenta" />
+
+Los dos se quedarían en `compone(List)`. La especificación lo prohíbe y dice que es por el borrado <F id="09-2026-jls27" en="§8.4.8.3, p. 310" />. La salida es darles nombres distintos.
+
+Y no hay excepciones genéricas:
+
+<Codigo ejemplo="genericos-en-java/prohibido" archivo="Fallo.java" region="fallo" />
+
+<Salida ejemplo="genericos-en-java/prohibido" paso="fallo" />
+
+Un `catch` elige mirando la clase de la excepción que llega. Un `catch (Fallo<String> e)` y un `catch (Fallo<Integer> e)` buscarían la misma, y el segundo no se ejecutaría nunca.
+
+## Un array recuerda de qué es
+
+<Desarrolla tema="arrays-frente-a-genericos" />
+
+Los arrays estaban en Java desde el principio y no se borran. Un `String[]` sabe al ejecutar que es de textos:
+
+<Codigo ejemplo="genericos-en-java/arrays" archivo="Covariante.java" region="uso" />
+
+<Predice id="donde-se-queja-el-array" pregunta="¿Cuándo sale el error?">
+  <Opcion>Al compilar, en la segunda línea</Opcion>
+  <Opcion>Al compilar, en la tercera</Opcion>
+  <Opcion correcta>Al ejecutar la tercera</Opcion>
+  <Respuesta>
+  <Salida ejemplo="genericos-en-java/arrays" paso="covariante" />
+
+  Compila sin un aviso. Un `String[]` se puede usar donde se pide un `Object[]`, y meter un número en un `Object[]` es correcto. Al ejecutar, el array mira lo que le dan, ve que no es un texto y lo rechaza.
+
+  </Respuesta>
+</Predice>
+
+Que un array de textos sirva como array de objetos es práctico. Un método que ordene un `Object[]` vale para todos. A eso se le llama ser covariante, y la palabra se explica en <C id="teoria-de-tipos">Lo que dice la teoría de tipos</C>. El precio es que <Epi c="norma">cada vez que se guarda una referencia en un array, la máquina comprueba si cabe</Epi> <F id="09-2026-jvms27" en="aastore, p. 410" />.
+
+Con una lista, el mismo programa se para en la segunda línea:
+
+<Codigo ejemplo="genericos-en-java/arrays" archivo="Invariante.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/arrays" paso="invariante" />
+
+El `ArrayList` no puede mirar lo que le dan, porque no sabe de qué es. Como la tercera línea no se va a poder rechazar, hay que prohibir la segunda. GJ lo razona así <F id="08-paper-1998-bracha-odersky-wadler-gj" en="§4, p. 8" />, y de ahí sale algo que sorprende la primera vez. `String` es un `Object`, y `List<String>` no es una `List<Object>`.
+
+Los dos sistemas se llevan mal cuando se juntan. Si un `T[]` se hace con una conversión, dentro del método va todo bien:
+
+<Codigo ejemplo="genericos-en-java/arrays" archivo="Pareja.java" region="pareja" />
+
+<Codigo ejemplo="genericos-en-java/arrays" archivo="Pareja.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/arrays" paso="pareja" />
+
+El array se ha creado de `Object`, y nada lo convierte en otra cosa. La conversión `(T[])`, borrada, es `(Object[])` y no comprueba nada. Quien llama ha pedido un `String[]`, le han puesto un `checkcast` y ahí salta. En 1998 `new T[2]` compilaba con un aviso y daba también un `Object[]` <F id="08-paper-1998-bracha-odersky-wadler-gj" en="§7.1, pp. 11 y 12" />. Java prefirió prohibirlo <F id="09-2026-jls27" en="§15.10.1, p. 615" />.
+
+El truco sirve si el array no sale nunca de la clase. Es lo que hace la lista de la biblioteca:
+
+<Salida ejemplo="genericos-en-java/arrays" paso="lista-por-dentro" />
+
+Guarda un `Object[]` y tiene un método para uso interno que saca los elementos ya convertidos.
+
+### Un array de listas
+
+Un array que no sepa de qué es no puede comprobar lo que le meten, y por eso la especificación prohíbe crear uno de `List<String>` <F id="09-2026-jls27" en="§10.5, p. 416" />. Hay un sitio en el que se crea sin escribirlo. Un método que admite cuantos argumentos le quieran dar, con los tres puntos, los recibe en un array que hace el compilador:
+
+<Codigo ejemplo="genericos-en-java/arrays" archivo="Varias.java" region="varias" />
+
+<Codigo ejemplo="genericos-en-java/arrays" archivo="Varias.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/arrays" paso="varias" />
+
+El array que se ha hecho es de `List`, sin más. Al meter una lista de números mira si es una lista, ve que sí y la acepta. Es la otra manera de contaminar el heap, sin ningún tipo crudo de por medio, y el compilador avisa dos veces, en el método y en la llamada.
+
+## Una lista de números es una lista de cajas
+
+<Desarrolla tema="genericos-y-cajas" />
+
+<Codigo ejemplo="genericos-en-java/numeros" archivo="DeInt.java" region="lista" />
+
+<Salida ejemplo="genericos-en-java/numeros" paso="de-int" />
+
+Hace falta una referencia, y un `int` no lo es. `ArrayList` se ha compilado una sola vez, con `Object` donde ponía `T`, y sus instrucciones mueven referencias. Para mover un `int` harían falta otras, y un array distinto por dentro. Con una clase para todos no hay sitio, así que cada número va dentro de un objeto `Integer`, su <T id="boxing">caja</T>.
+
+En <C id="objetos-en-java">el capítulo de los objetos</C> salía la cuenta de la memoria. Un millón de números ocupa cinco veces más en la lista que en un `int[]`. Lo que cuesta leerlos se ve aquí. Estos dos métodos suman:
+
+<Codigo ejemplo="genericos-en-java/numeros" archivo="Suma.java" region="sumas" />
+
+Esto es `total += v[i]` en el array:
+
+<Salida ejemplo="genericos-en-java/numeros" paso="del-array" />
+
+Y esto es `total += v.get(i)` en la lista:
+
+<Salida ejemplo="genericos-en-java/numeros" paso="de-la-lista" />
+
+Donde había un `iaload` hay una llamada a `get`, una comprobación y otra llamada para abrir la caja. En la memoria, el array se lee de un salto. En la lista se va del objeto `ArrayList` a su array, del array a la caja y de la caja al número. La máquina virtual traduce los bytecodes mientras el programa corre y puede quitar las dos llamadas, como se verá al hablar de <C id="compilacion-jit">ese otro compilador</C>. Los saltos se quedan, porque la lista ya está hecha así en la memoria y los números están donde están.
+
+En la escena se puede cambiar la lista por el array y ver cuántas líneas de caché se traen:
+
+<Laboratorio id="lab06" escena="una-lista-de-numeros/cajas-o-numeros" />
+
+Las cajas traen también una trampa. `List` tiene dos métodos `remove`, uno que recibe una posición y otro que recibe un objeto:
+
+<Codigo ejemplo="genericos-en-java/numeros" archivo="Quita.java" region="uso" />
+
+<Predice id="quitar-el-uno" pregunta="¿Qué queda en la lista?">
+  <Opcion>`[2, 3]`</Opcion>
+  <Opcion correcta>`[1, 3]`</Opcion>
+  <Opcion>`[1, 2, 3]`</Opcion>
+  <Respuesta>
+  Quedan el 1 y el 3. El 1 que se ha escrito es un `int`, hay un `remove(int)`, y se ha quitado lo que había en la posición 1. Para quitar el número hay que dar la caja:
+
+  <Codigo ejemplo="genericos-en-java/numeros" archivo="Quita.java" region="caja" />
+
+  <Salida ejemplo="genericos-en-java/numeros" paso="quita" />
+
+  </Respuesta>
+</Predice>
+
+En una `List<String>` esto no pasa, porque un texto nunca se confunde con una posición.
+
+## Listas de algo que es un número
+
+<Desarrolla tema="comodines-y-varianza" />
+
+Que `List<Integer>` no sea una `List<Number>` evita el error del array y estropea métodos que no iban a hacer nada malo. Este solo lee:
+
+<Codigo ejemplo="genericos-en-java/comodines" archivo="Suma.java" region="suma" />
+
+<Codigo ejemplo="genericos-en-java/comodines" archivo="Suma.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/comodines" paso="suma" />
+
+El compilador mira lo que dice el parámetro, que es una lista en la que se puede meter cualquier `Number`. Si dejara pasar la de enteros, `suma` podría añadirle un 0,5. Hay que poder decir «una lista de algo que es un `Number`, y no me importa de qué»:
+
+<Codigo ejemplo="genericos-en-java/comodines" archivo="SumaBien.java" region="suma" />
+
+<Codigo ejemplo="genericos-en-java/comodines" archivo="SumaBien.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/comodines" paso="suma-bien" />
+
+La interrogación es un <Define id="comodin">comodín</Define>. `List<? extends Number>` admite una lista de `Integer`, una de `Double` y una de `Number`. A cambio, no deja meter nada que no sea `null`:
+
+<Codigo ejemplo="genericos-en-java/comodines" archivo="Mete.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/comodines" paso="mete" />
+
+`CAP#1` es el nombre que `javac` le da a ese tipo que existe y no se sabe cuál es. Podría ser `Double`, y en una lista de `Double` no cabe el 1944. Sacar sí se puede, porque sea el que sea es un `Number`.
+
+Para meter está el otro. `List<? super Integer>` es una lista en la que cabe un `Integer`, y puede ser, por ejemplo, de `Integer`, de `Number` o de `Object`:
+
+<Codigo ejemplo="genericos-en-java/comodines" archivo="Saca.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/comodines" paso="saca" />
+
+Ahora se mete sin problemas y lo que falla es sacar. Lo que hay dentro puede ser de `Object`, y eso es todo lo que el compilador promete.
+
+Un método que copia de una lista a otra saca de la primera y mete en la segunda. Si las dos se piden del mismo tipo, sirve de poco:
+
+<Codigo ejemplo="genericos-en-java/comodines" archivo="Firme.java" region="copia" />
+
+<Codigo ejemplo="genericos-en-java/comodines" archivo="Firme.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/comodines" paso="firme" />
+
+`T` no puede ser `Integer` y `Number` a la vez. Con un comodín en cada lado vale para todas las copias que tienen sentido:
+
+<Diseccion id="dis-copiar-con-comodines" />
+
+<Codigo ejemplo="genericos-en-java/comodines" archivo="Copia.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/comodines" paso="copia" />
+
+Para elegir basta con preguntarse qué hace el método con la lista. Si solo saca, `extends`. Si solo mete, `super`. Si hace las dos cosas, el tipo sin comodín, porque es el único que permite ambas.
+
+Según la especificación, los comodines salen de un trabajo de Atsushi Igarashi y Mirko Viroli de 2002, que venía de otros anteriores. El más antiguo que cita es de 1989, de Pierre America, sobre un lenguaje llamado POOL <F id="09-2026-jls27" en="§4.5.1, pp. 76 y 77" />. Al compilar se borran como todo lo demás. Después de borrar, `copia` recibe dos `List`.
+
+## Lo que sí queda escrito
+
+<Desarrolla tema="atributo-signature" />
+
+Hay algo que no encaja. Si los tipos se borran, `javap` no debería saber que la clase se declaró como `Caja<T extends Comparable<T>>`, y lo ha escrito. Esta clase tiene un método que devuelve una `List<String>`:
+
+<Codigo ejemplo="genericos-en-java/firma" archivo="Catalogo.java" region="catalogo" />
+
+<Salida ejemplo="genericos-en-java/firma" paso="firma" />
+
+El descriptor es lo que usa la máquina virtual, y dice `List` a secas. Debajo hay otra línea, `Signature`, con el tipo entero. Es un añadido que va en el archivo al lado del método. Las declaraciones de clases, campos y métodos que usan genéricos lo llevan <F id="09-2026-jvms27" en="§4.7.9, p. 134" />, y también es de 1998. GJ necesitaba compilar un archivo contra otro ya compilado y guardó ahí los tipos, en un sitio que la máquina virtual no mira <F id="08-paper-1998-bracha-odersky-wadler-gj" en="§9, p. 14" />.
+
+El que lo lee es el compilador. Aquí se compila un programa que usa mal `titulos()`, teniendo a mano solo `Catalogo.class`:
+
+<Codigo ejemplo="genericos-en-java/firma" archivo="Usa.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/firma" paso="usa" />
+
+Sabe que de esa lista salen textos, y lo ha sacado del `.class`. Se puede comprobar cambiando una letra. Una máquina virtual tiene que ignorar los añadidos que no conoce <F id="09-2026-jvms27" en="§4.7.1, p. 115" />, y `javac` hace lo mismo. Con `sed` cambio `Signature` por `Signatura` dentro del archivo, y vuelvo a compilar:
+
+<Salida ejemplo="genericos-en-java/firma" paso="sin-firma" />
+
+Ahora habla de `Object`. Para el compilador, `titulos()` ha pasado a devolver una `List` cruda, como si la hubieran escrito en 1998.
+
+El otro que lo lee es el propio programa, si lo pide:
+
+<Codigo ejemplo="genericos-en-java/firma" archivo="Lee.java" region="clases" />
+
+<Codigo ejemplo="genericos-en-java/firma" archivo="Lee.java" region="uso" />
+
+<Salida ejemplo="genericos-en-java/firma" paso="lee" />
+
+Las dos primeras preguntas se hacen a una declaración, la de la clase `Titulos` y la del campo `años`, y contestan con el tipo entero. La tercera se hace al objeto que hay en `años`. Es un `ArrayList` como todos los demás, y lo único que puede decir es lo que pone en su clase, `AbstractList<E>`. Una biblioteca que tenga que rellenar una lista a partir de un texto puede averiguar que va de enteros si mira el campo. Mirando la lista, no.
+
+## La misma caja en C++ y en Rust
+
+<Desarrolla tema="java-en-el-comparador" />
+
+En C++ y en Rust una caja se escribe casi igual:
+
+<Codigo ejemplo="genericos-en-java/tres" archivo="caja.cpp" region="caja" />
+
+<Codigo ejemplo="genericos-en-java/tres" archivo="caja.rs" region="caja" />
+
+`noinline` e `inline(never)` están para que las funciones no desaparezcan dentro de `main` y se puedan contar. En los tres lenguajes hago una caja con un entero, otra con un decimal y otra con un texto:
+
+<Codigo ejemplo="genericos-en-java/tres" archivo="caja.cpp" region="uso" />
+
+El de Rust también imprime lo que ocupan, y añade el nombre del tipo de la primera. El de Java solo pregunta si las dos primeras son de la misma clase. Detrás de cada programa cuento cuántos `dame` hay en lo compilado:
+
+<Salida ejemplo="genericos-en-java/tres" paso="cpp" />
+
+<Salida ejemplo="genericos-en-java/tres" paso="rust" />
+
+<Salida ejemplo="genericos-en-java/tres" paso="java" />
+
+En C++ hay tres funciones, y las cajas ocupan 4, 8 y 32 bytes, lo que ocupa lo que llevan dentro. Rust hace igual, y su texto mide 24. En Java hay un `dame` para las tres, y las tres son de la misma clase. Su caja mide lo mismo lleve lo que lleve, y el entero está fuera, en otro objeto. En la máquina virtual de Java 21, con sus opciones de fábrica, son 16 bytes cada uno, 12 de cabecera y 4 de la referencia o del número.
+
+Con una copia por tipo, el compilador sabe en cada una cuánto mide `T` y qué función es `compareTo`, y puede hacer con ella lo que haría con una clase escrita para enteros. A cambio, compila más código y el programa crece con cada tipo. Con una sola copia, `Caja.class` ocupa lo mismo se use con un tipo o con cien, y se puede compilar una biblioteca sin saber con qué la van a usar. .NET mezcla las dos cosas. Hace una copia para `int`, otra para `double`, y una que comparten todas las clases <F id="08-paper-2001-kennedy-syme-clr-generics" en="§4.1, p. 7" />.
+
+En el laboratorio está la caja del principio, compilada método a método y usada después desde una variable de tipo `Comparable`:
+
+<Laboratorio id="lab06" escena="el-puente/java-borrado-y-puente" />
+
+La lámina reúne lo que pasa con una `Caja<Integer>`, desde lo que se escribe hasta lo que hay en la memoria:
+
+<Lamina id="lam-borrado" />
+
+## Un tipo que no lo dice todo
+
+Con genéricos se puede escribir una interfaz como `Stream<T>`, por la que pasan elementos de uno en uno. La biblioteca la usa en sitios que se parecen poco. `titulos.stream()` recorre una lista que está en la memoria, y `Files.lines` va leyendo un archivo línea a línea. Las dos devuelven un `Stream<String>`, y caben en la misma lista:
+
+<Codigo ejemplo="genericos-en-java/abiertos" archivo="Abiertos.java" region="uso" />
+
+A esta máquina virtual le he puesto un tope de 256 archivos abiertos:
+
+<Salida ejemplo="genericos-en-java/abiertos" paso="abiertos" />
+
+De la lista se pueden sacar mil. Del archivo no, porque cada uno de esos `Stream` tiene detrás un archivo abierto que alguien debe cerrar. El tipo dice que salen textos, y dice la verdad. De dónde salen, y si hay algo que cerrar después, no aparece en `Stream<String>` ni antes de borrar ni después. Java llama *stream* a cosas que tienen poco que ver, y de eso va <C id="dos-streams">el capítulo siguiente</C>.
+
+## Ejercicios
+
+<Ejercicio id="borra-estas-dos" titulo="Borra estas dos" tipo="lapiz">
+
+Escribe en un papel cómo quedan estas dos clases después de borrar los tipos, con las conversiones y los métodos que añada el compilador:
+
+<Codigo ejemplo="genericos-en-java/ejercicios" archivo="PorLargo.java" region="clase" />
+
+<Codigo ejemplo="genericos-en-java/ejercicios" archivo="Mejor.java" region="clase" />
+
+En la segunda, `T extends Number & Comparable<T>` pide las dos cosas. Tiene que ser un número y se tiene que poder comparar.
+
+<Pista>
+
+En `PorLargo`, mira qué método pide `Comparator` cuando se le quitan los ángulos. En `Mejor`, `T` se queda en una sola de sus cotas, y `compareTo` está en la otra.
+
+</Pista>
+
+<Solucion>
+
+A `PorLargo` le sale un puente que recibe dos `Object`, los comprueba y llama al que está escrito:
+
+<Salida ejemplo="genericos-en-java/ejercicios" paso="por-largo" />
+
+En `Mejor`, `T` pasa a ser `Number`, que es la primera cota. Con el campo y con los dos métodos no hay que hacer nada más. Pero `Number` no tiene `compareTo`, así que dentro de `prueba` aparece una conversión que no es para quien llama:
+
+<Salida ejemplo="genericos-en-java/ejercicios" paso="mejor" />
+
+La línea queda como `((Comparable) otro).compareTo(mejor)`. No hay ningún puente, porque la clase no implementa ninguna interfaz ni hereda de otra genérica.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-lista-de-uno" titulo="Tres números y una lista de uno" tipo="codigo">
+
+`Arrays.asList` recibe elementos sueltos o un array, y devuelve una lista. Su declaración empieza por `static <T> List<T> asList(T... a)`. ¿Qué dos números imprime esto?
+
+<Codigo ejemplo="genericos-en-java/ejercicios" archivo="Tres.java" region="uso" />
+
+1. Explica el segundo.
+2. ¿Qué tipo tiene la lista que devuelve `Arrays.asList(años)`?
+3. Haz con esos tres años una `List<Integer>`.
+
+<Pista>
+
+`T` tiene que ser una referencia. ¿Qué hay en esa línea que lo sea?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="genericos-en-java/ejercicios" paso="tres" />
+
+1. `T` no puede ser `int`. Un `int[]` entero sí es un objeto, así que el compilador toma `T = int[]` y entiende que le has dado un solo elemento, el array.
+2. `List<int[]>`. Con `List<Integer> l = Arrays.asList(años);` no habría compilado, y te habrías enterado antes.
+3. Hay que hacer las cajas, y se le puede pedir a la biblioteca:
+
+<Codigo ejemplo="genericos-en-java/ejercicios" archivo="Tres.java" region="arreglo" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-42-en-la-mano" titulo="Un 42 donde iban cartas" tipo="instrumento">
+
+En la escena «El error llega tarde», `BuzonDeCartas` paraba el 42 en la puerta. Quédate en la mesa libre con ese programa y con dos líneas, una que eche el 42 con una variable cruda y otra que saque lo que haya.
+
+Consigue que el 42 entre y salga sin que salte ningún error. Hay que cambiar dos cosas.
+
+<Laboratorio id="lab06" escena="el-puente/libre" />
+
+¿Qué pasa si solo cambias una de las dos?
+
+<Pista>
+
+Lo que comprueba al entrar es el puente. Lo que comprueba al salir es la línea que recibe el valor.
+
+</Pista>
+
+<Solucion>
+
+La primera es quitar los puentes. En `BuzonDeCartas` ya no hay ningún `echa(Object)`, así que la máquina sube a `Buzon` y guarda el 42 sin mirarlo. La segunda es sacarlo también con una variable cruda, que lo recibe en un `Object`.
+
+Si solo quitas los puentes, el 42 entra, y el error salta al sacarlo, porque una línea que espera un `String` lleva su `checkcast`. Si solo cambias la variable con la que sacas, el puente sigue ahí y el 42 no llega a entrar. Lo que sale entonces es un `null`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-object-que-sobra" titulo="Un Object que parece sobrar" tipo="diseno">
+
+Una biblioteca tenía un `static Object de(Collection c)` que daba el mayor de una colección. Alguien la pasa a genéricos y prepara dos versiones, que solo se distinguen en la cota. Esta es la segunda:
+
+<Codigo ejemplo="genericos-en-java/compatible" archivo="nueva/Mayor.java" region="mayor" />
+
+La primera es igual y dice `T extends Comparable<T>`. Todas las clases son `Object`, así que nombrarlo no quita ni añade ninguna.
+
+1. ¿Qué devuelve `de`, ya borrado, en cada versión?
+2. Hay un programa compilado contra la biblioteca vieja, y nadie lo va a volver a compilar. ¿Con cuál de las dos seguirá funcionando?
+3. En la biblioteca de Java, el parecido se llama `Collections.max` y recibe una `Collection<? extends T>`, con `T` comparable con `? super T`. ¿Por qué un comodín es de un tipo y el otro, del otro?
+
+<Pista>
+
+La máquina busca el método por su nombre y su descriptor, y en el descriptor va lo que devuelve.
+
+</Pista>
+
+<Solucion>
+
+1. En la primera, un `Comparable`, y en la segunda, un `Object`, que es la primera de sus dos cotas.
+2. Con la segunda. El programa pide un `de` que devuelve `Object`, y para la máquina virtual el que devuelve `Comparable` es otro. Con la primera versión pasa esto:
+
+<Salida ejemplo="genericos-en-java/compatible" paso="estrecha" />
+
+El código fuente compilaría con las dos, y por eso no se nota hasta que alguien ejecuta un programa antiguo. La especificación lo trata como quitar un método y poner otro <F id="09-2026-jls27" en="§13.4.15, p. 486" />. La biblioteca de Java hizo lo mismo que la segunda. `Collections.max` devuelve un `Object`, aunque `javap` no escriba esa cota:
+
+<Salida ejemplo="genericos-en-java/ejercicios" paso="max" />
+
+3. De la colección solo se saca, y por eso `extends`. Al `compareTo` se le da un elemento, y por eso `super`. Si una clase `Clarinete` hereda de `Instrumento`, y es `Instrumento` la que implementa `Comparable<Instrumento>`, una lista de clarinetes también tiene un mayor.
+
+</Solucion>
+
+</Ejercicio>

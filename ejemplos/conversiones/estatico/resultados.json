@@ -1,0 +1,42 @@
+{
+  "id": "conversiones/estatico",
+  "huella": "ed5ca338519faea16c78dedce77a667cbe0e5de8dff137e69d574dc2fa06ff5a",
+  "huellas": {
+    "manifiesto": "0d5c412968d11f3ce6c6bab4f2b4f4a773cd2db08af71a71fc4200ed3c74dbb3",
+    "archivos": [
+      {
+        "nombre": "estatico.cpp",
+        "huella": "dfff6e3d5f885ce6a8d8080e733b68226516017efcbedc4fe311531273db6c04"
+      },
+      {
+        "nombre": "prohibido.cpp",
+        "huella": "d88aab0eea06756a5bb4a77d46d132f47249e43986ad392c94888eb8e869c557"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:54:53.664Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra estatico.cpp -o estatico && ./estatico",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 true 3.5 3\n",
+      "errores": ""
+    },
+    {
+      "id": "prohibido",
+      "orden": "clang++ -std=c++23 -c prohibido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prohibido.cpp:1:29: error: static_cast from 'int *' to 'float *' is not allowed\n    1 | float ver(int* p) { return *static_cast<float*>(p); }\n      |                             ^~~~~~~~~~~~~~~~~~~~~~\nprohibido.cpp:2:36: error: static_cast from 'const int *' to 'int *' is not allowed\n    2 | int quitar(int const* p) { return *static_cast<int*>(p); }\n      |                                    ^~~~~~~~~~~~~~~~~~~~\nprohibido.cpp:3:31: error: reinterpret_cast from 'double' to 'int' is not allowed\n    3 | int partir(double d) { return reinterpret_cast<int>(d); }\n      |                               ^~~~~~~~~~~~~~~~~~~~~~~~\nprohibido.cpp:4:39: error: const_cast from 'const float *' to 'int *' is not allowed\n    4 | int* cambiar(float const* p) { return const_cast<int*>(p); }\n      |                                       ^~~~~~~~~~~~~~~~~~~\n4 errors generated.\n"
+    }
+  ]
+}

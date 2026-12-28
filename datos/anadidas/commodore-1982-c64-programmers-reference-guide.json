@@ -1,0 +1,23 @@
+{
+  "id": "commodore-1982-c64-programmers-reference-guide",
+  "title": "Commodore 64 Programmer's Reference Guide",
+  "authors": ["Commodore Business Machines"],
+  "year": 1982,
+  "first_year": 1982,
+  "edition": "primera edición, transcrita a texto por Project 64 en junio de 1996 (C64PRG10.TXT)",
+  "opened": "2026-12-23",
+  "chapters": ["maquinas-de-8-y-16-bits"],
+  "category": "especificacion",
+  "topic_folder": "15_videojuegos_motores_dod_y_ecs",
+  "subtopics": ["Commodore 64", "VIC-II", "sprites por hardware", "caracteres programables"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://c64.ch/programming/c64prg10.txt",
+  "access_group": "author_or_institutional_repo",
+  "access_type": "version_autor_o_repositorio_institucional",
+  "license": "Copyright 1982 de Commodore. La transcripción de Project 64 se ofrece gratis para conservar el manual",
+  "license_family": "Proprietary / Copyrighted (Official Free or Reference)",
+  "related_ids": ["15_lib_1997_abrash_graphics_programming_black_book_complete"],
+  "why_essential": "El manual con el que se programaba un C64, escrito por quien lo fabricaba. Dice dónde está cada byte de la pantalla, cuántos sprites pone el circuito de vídeo y cuándo se puede tocar la imagen sin que parpadee.",
+  "web_ready_summary": "El capítulo 3 cuenta los gráficos, con sus mapas de caracteres, sus sprites y su registro de trama. El apéndice N es la hoja del VIC-II, el circuito que saca la imagen."
+}

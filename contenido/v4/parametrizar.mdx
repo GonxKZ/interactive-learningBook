@@ -1,0 +1,505 @@
+Este programa de C ordena ocho notas con `qsort`, la función de ordenar de la biblioteca. Las notas son enteros. La función que las compara la escribió alguien para otra cosa, y las lee como si fueran `double`:
+
+<Codigo ejemplo="parametrizar/notas" archivo="notas.c" resalta="4-8,11-12" />
+
+<Predice id="la-comparacion-equivocada" pregunta="Se compila con `-Wall -Wextra`. ¿Qué pasa?">
+  <Opcion>No compila</Opcion>
+  <Opcion>Compila con un aviso</Opcion>
+  <Opcion>Compila y las ordena bien, porque un entero también cabe en un `double`</Opcion>
+  <Opcion correcta>Compila sin decir nada y las deja desordenadas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="parametrizar/notas" paso="notas" />
+
+  </Respuesta>
+</Predice>
+
+`qsort` ha hecho su trabajo. Ha preguntado cuál de cada dos iba antes y ha hecho caso de las respuestas, que eran absurdas. Nadie ha comparado el tipo del array con el de la función, porque en la llamada no queda escrito ninguno de los dos. Ni siquiera `clang -Weverything`, que enciende todos los avisos que hay, dice nada de los tipos.
+
+Se puede tener una sola función que ordene cualquier cosa y que el compilador siga mirando los tipos. En este capítulo se ve cómo lo consigue C++, qué se hacía antes y qué se gana y se pierde con cada manera.
+
+## El tipo se pierde en la llamada
+
+<Desarrolla tema="void-pierde-el-tipo" />
+
+`qsort` recibe cuatro cosas, y en ninguna pone `int` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.5.2" />:
+
+<Diseccion id="dis-qsort" />
+
+Un `const void *` es una dirección sin nada más. C convierte en él cualquier puntero sin que haya que escribirlo, y también al revés, así que quien escribe la comparación tiene que saber de memoria qué hay al otro lado. Si se equivoca, el compilador ve dos conversiones permitidas.
+
+La función del programa lee ocho bytes donde había cuatro. Mira dos notas a la vez, la que le han dado y la siguiente, y las toma por un único `double`. Cuando le toca la última, no hay siguiente, y lee lo que haya detrás del array. Eso ya es <T id="comportamiento-indefinido">comportamiento indefinido</T>, y lo es también por otros dos motivos, porque la dirección puede no servir para un `double` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 7" /> y porque allí no hay ninguno <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 7" />. UndefinedBehaviorSanitizer ve lo de la dirección, al ejecutar:
+
+<Salida ejemplo="parametrizar/notas" paso="vigilado" />
+
+En C++, la misma equivocación con `std::sort` sale de otra manera. La comparación recibe dos `double` y las notas son enteros:
+
+<Codigo ejemplo="parametrizar/notas" archivo="ordena.cpp" resalta="5,8-9" />
+
+<Salida ejemplo="parametrizar/notas" paso="ordena" />
+
+Las ha ordenado bien. El compilador sabe que en el vector hay `int`, sabe que la función pide `double`, y convierte cada nota antes de llamarla. Y si la función pide algo a lo que un `int` no se puede convertir, como un puntero a `double`, el programa no compila:
+
+<Salida ejemplo="parametrizar/notas" paso="punteros" />
+
+El mensaje es feo y sale de un archivo que no has escrito, y aun así dice lo que pasa, que había un `int` y se pedía un `const double *`.
+
+Hay otra diferencia. `qsort` ya está compilado dentro de la biblioteca y llama a la comparación por su dirección, una vez por cada pareja que mira. Con `std::sort`, el compilador fabrica una función para ese tipo de vector y ese tipo de comparación. Si la comparación es el `<` de los elementos o una lambda, sabe cuál es y la puede meter dentro. Con una función como `menor` solo sabe que recibirá la dirección de alguna, y ahí se parece más a `qsort`. Estos son cinco millones de enteros al azar, ordenados con su `<`:
+
+<Salida ejemplo="parametrizar/medir" paso="medir" />
+
+<Epi c="observacion">Es el mejor tiempo de cinco, con el ordenador ocupado en otras cosas. Los milisegundos cambiarán en el tuyo, y la proporción se ha repetido con GCC y con Clang.</Epi> En <C id="datos-y-operaciones">Datos y operaciones</C> se miró por dentro lo que cuesta una comparación que viene de fuera.
+
+<Instrumento id="ins-qsort-frente-a-sort" />
+
+## Tres salidas que ya existían
+
+<Desarrolla tema="tres-salidas-antiguas" />
+
+Para ver el problema de cerca basta con algo más corto que ordenar. Queremos el mayor de dos valores, y lo queremos para `int`, para `double` y para textos.
+
+La primera salida es copiar. Se escribe una función para cada tipo, y en C++ las tres se pueden llamar igual:
+
+<Codigo ejemplo="parametrizar/puntero" archivo="copias.cpp" resalta="4-6" />
+
+Es lo más claro y lo más rápido. También es la misma línea escrita tres veces, y si mañana hay que cambiarla, alguien cambiará dos. Para un tipo que se invente después no hay función hasta que alguien la escriba, y quien escribe una biblioteca no puede saber cuáles serán.
+
+La segunda es la de `qsort`. Una sola función que recibe direcciones sin tipo, y otra que le dice cómo comparar:
+
+<Codigo ejemplo="parametrizar/puntero" archivo="puntero.c" resalta="8-10,16,19" />
+
+<Predice id="siete-o-nueve" pregunta="En la línea 19 se le da un 7 entero y un 9.0 `double`, con la comparación de enteros. ¿Qué escribe la última línea?" ejemplo="parametrizar/puntero" paso="puntero">
+  <Opcion salida={'entre 3 y 7, 7\nentre 7 y 9.0, 9'}>Que el mayor es el 9</Opcion>
+  <Opcion salida={'entre 3 y 7, 7\nentre 7 y 9.0, 7'}>Que el mayor es el 7</Opcion>
+  <Opcion>No compila, porque los dos no son del mismo tipo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="parametrizar/puntero" paso="puntero" />
+
+  </Respuesta>
+</Predice>
+
+<Epi c="observacion">Los cuatro primeros bytes de 9.0 son cero, y para la comparación ese es el valor del segundo.</Epi> Esta vez el error ni siquiera se nota, porque el 7 que sale parece un resultado.
+
+La tercera salida es una <T id="macro">macro</T>, y tiene su propio apartado. Antes, las tres juntas, al lado de la que viene después:
+
+<Lamina id="lam-tres-salidas-antes-de-las-plantillas" recorrido="que-pierde-cada-una" />
+
+## Una macro repite lo que has escrito
+
+<Desarrolla tema="macros" />
+
+Una macro no sabe nada de tipos. Cambia unas palabras por otras antes de que el compilador empiece, y por eso `MAX` vale para cualquier cosa que tenga un `>`:
+
+<Codigo ejemplo="parametrizar/macro" archivo="macro.c" resalta="3,7" />
+
+<Predice id="i-dos-veces" pregunta="`i` vale 5 y `j` vale 3. ¿Qué escribe?" ejemplo="parametrizar/macro" paso="macro">
+  <Opcion salida="m = 5, i = 6">`m = 5, i = 6`</Opcion>
+  <Opcion salida="m = 6, i = 6">`m = 6, i = 6`</Opcion>
+  <Opcion salida="m = 6, i = 7">`m = 6, i = 7`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="parametrizar/macro" paso="macro" />
+
+  </Respuesta>
+</Predice>
+
+`i++` está escrito una vez y se ha ejecutado dos. Lo que ha compilado GCC es esto:
+
+<Salida ejemplo="parametrizar/macro" paso="cambiada" />
+
+La macro repite sus parámetros, y con ellos lo que se haya escrito en la llamada. Con una variable no pasa nada, y con una función que tarda, o que escribe en un archivo, pasa dos veces. GCC y Clang lo dejan pasar sin avisar.
+
+Tampoco tiene <T id="ambito">ámbito</T>. Desde su línea hasta un `#undef`, o hasta el final del archivo, cualquier `max(` es ella, aunque haya una función con ese nombre en otra parte:
+
+<Codigo ejemplo="parametrizar/macro" archivo="max.cpp" resalta="2,5" />
+
+<Salida ejemplo="parametrizar/macro" paso="max" />
+
+La línea 5 está bien, y el primer error señala la 2, dentro de un texto que nadie ha escrito ahí. Si la macro viniera de un archivo incluido, estaría en una página que quizá no hayas abierto nunca.
+
+Y con todo, fue lo que se usó. Antes de que hubiera plantillas, Stroustrup y sus compañeros escribían las listas y los vectores de C++ con macros, y lo mejor que supo decir de ellas es que sirvieron para probar la idea <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="pág. 37" />. Muchas de las plantillas de su propuesta de 1988 ya habían funcionado así en programas de verdad <F id="08-paper-1988-stroustrup-parameterized-types" en="§14, pág. 16" />.
+
+## Una función con un hueco
+
+<Desarrolla tema="plantilla-de-funcion" />
+
+Las tres funciones de `copias.cpp` solo se diferencian en una palabra. Si esa palabra se deja sin decidir, queda esto:
+
+<Codigo ejemplo="parametrizar/maximo" archivo="maximo.cpp" resalta="4-7,10-12" />
+
+<Salida ejemplo="parametrizar/maximo" paso="maximo" />
+
+Es una <Define id="plantilla">plantilla</Define>, y en concreto una <Define id="plantilla-de-funcion">plantilla de función</Define>. La primera línea dice que hay un hueco y que se va a llamar `T`. A partir de ahí, `T` se usa como cualquier otro tipo.
+
+<Diseccion id="dis-maximo" />
+
+La plantilla no es una función todavía. Es un molde del que el compilador saca las que hagan falta. La norma la define como un conjunto ilimitado de funciones emparentadas <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.7.1, párr. 1" />. Al ver `maximo(3, 7)`, el compilador pone `int` en el hueco y ya tiene una función como cualquier otra, que se llama `maximo<int>`.
+
+Aquí se han pedido dos, y se puede comprobar que son dos:
+
+<RayosX id="rx-maximo-por-tipo" />
+
+Salen de la misma línea y solo coinciden en el `ret` del final. Una compara enteros y copia uno de los dos. A la otra le basta `maxsd`, que ya da el mayor de dos `double`. Eso es lo que `qsort` no puede hacer, porque cuando se compiló nadie sabía qué iba a ordenar.
+
+En 1988, Stroustrup explicaba la idea diciendo que se trata de *expandir* la plantilla como una macro, una vez por cada juego de argumentos, y a continuación avisaba de que no es solo eso, porque respeta los ámbitos y la sintaxis <F id="08-paper-1988-stroustrup-parameterized-types" en="§4, pág. 3" />. A las funciones y los tipos que se escriben dejando un hueco para otro tipo se los llama <Define id="generico">genéricos</Define>, y casi todos los lenguajes con tipos tienen hoy los suyos.
+
+## Dos listas y dos momentos
+
+<Desarrolla tema="dos-listas-de-parametros" />
+
+`maximo` tiene dos listas de parámetros. Entre `<` y `>` va `T`, un <Define id="parametro-de-plantilla">parámetro de plantilla</Define>. Entre paréntesis van `a` y `b`, que son los de siempre.
+
+La primera se rellena al compilar, y para entonces cada llamada tiene ya su función. La segunda se rellena al ejecutar, cada vez que se la llama. Stroustrup eligió los ángulos en parte para que se notara esa diferencia, y en parte porque los paréntesis ya se usaban en C++ para demasiadas cosas <F id="08-paper-1988-stroustrup-parameterized-types" en="§2, pág. 2" />.
+
+Lo que se pone en el hueco es un <Define id="argumento-de-plantilla">argumento de plantilla</Define>. En las llamadas de antes no lo hemos escrito. El compilador ha visto dos `int` y ha deducido que `T` es `int`, y las reglas para deducirlo ocupan un capítulo entero, <C id="deduccion-de-plantillas">Cómo se deduce T</C>. También se puede decir a mano:
+
+<Codigo ejemplo="parametrizar/maximo" archivo="a-mano.cpp" resalta="9-10" />
+
+<Predice id="a-mano" pregunta="Las dos líneas reciben un 1 y un 2.5. ¿Qué escriben?" ejemplo="parametrizar/maximo" paso="a-mano">
+  <Opcion salida={'2.5\n2.5'}>2.5 las dos</Opcion>
+  <Opcion salida={'2.5\n2'}>2.5 la primera y 2 la segunda</Opcion>
+  <Opcion>Ninguna compila, porque los argumentos son de tipos distintos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="parametrizar/maximo" paso="a-mano" />
+
+  </Respuesta>
+</Predice>
+
+Una vez dicho que `T` es `double`, `maximo<double>` es una función que pide dos `double`, y el 1 se convierte como en cualquier llamada <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.2, párr. 7" />. Con `maximo<int>` se convierte el 2.5, y pierde los decimales. GCC no dice nada y Clang avisa.
+
+En el hueco no puede ir algo que se sepa después. `maximo<leer_tipo_del_teclado()>` no tiene sentido, porque cuando alguien llegue al teclado el compilador hará tiempo que ha terminado.
+
+## `class` también vale para `int`
+
+<Desarrolla tema="class-y-typename" />
+
+En muchos programas pone `template <class T>`. Es lo mismo que `template <typename T>`, y la norma lo dice con esas palabras, que no hay ninguna diferencia de significado entre las dos <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.2, párr. 2" />. El borrador de hoy conserva la misma frase <F id="08-spec-2026-eel-temp-param" en="párr. 7" />.
+
+Una plantilla se puede declarar con una y definir con la otra, y hasta cambiarle el nombre al hueco:
+
+<Codigo ejemplo="parametrizar/palabras" archivo="palabras.cpp" resalta="3-4,10-11" />
+
+<Salida ejemplo="parametrizar/palabras" paso="palabras" />
+
+Los dos compiladores la toman por una sola plantilla. El nombre `T` es una costumbre, y sale a cuenta poner uno con significado cuando hay más de un hueco.
+
+La palabra `class` engaña, porque parece que `T` tenga que ser una clase. Stroustrup la eligió porque le parecía apropiada y porque así no hacía falta reservar otra palabra, y ya entonces explicaba que ahí quiere decir «cualquier tipo» <F id="08-paper-1988-stroustrup-parameterized-types" en="§2, pág. 2" />. En este libro se usa `typename`, salvo cuando se cita código ajeno.
+
+## La misma `T` dos veces
+
+<Desarrolla tema="mismo-t-dos-veces" />
+
+`T` aparece en los dos parámetros, y es una sola. Si un argumento dice que `T` es `int` y el otro dice que es `double`, no hay `T` que valga:
+
+<Codigo ejemplo="parametrizar/maximo" archivo="mezcla.cpp" resalta="4,9" />
+
+<Salida ejemplo="parametrizar/maximo" paso="mezcla-clang" />
+
+El mensaje de Clang se entiende a la primera. Ha sacado dos tipos distintos para el mismo parámetro, `int` y `double`, así que ha descartado la plantilla. La norma manda deducir cada pareja por su lado y juntar después los resultados, y si no coinciden, la deducción falla <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.6, párr. 2" />.
+
+Con una función corriente que pidiera dos `double`, la misma llamada compilaría, y a primera vista esto parece un paso atrás. Pero aquí el compilador no tiene por dónde decidir qué quieres, porque si pone `int` el resultado es 2 y si pone `double` es 2.5.
+
+A quien compara dos medidas que deberían ser del mismo tipo, este error le avisa de que no lo son. Y cuando mezclarlas es a propósito, se dice, con `maximo<double>` o convirtiendo uno de los dos. En el ejercicio 4 hay tres arreglos.
+
+## Lo que la firma recuerda
+
+<Desarrolla tema="conservar-relaciones" />
+
+En `T maximo(T a, T b)` hay tres `T`, y dos ya las hemos usado. La de delante dice que lo que sale es del mismo tipo que lo que entra. Si entran dos enteros, sale un entero, y el compilador lo sabe:
+
+<Codigo ejemplo="parametrizar/maximo" archivo="relacion.cpp" resalta="9" />
+
+<Salida ejemplo="parametrizar/maximo" paso="relacion" />
+
+El `maximo` de `puntero.c` devuelve un `void *`, y se puede guardar en un puntero a lo que sea. Que lo que sale es del mismo tipo que lo que entró es verdad, lo sabe quien la escribió, y no hay dónde ponerlo. Una firma con `T` guarda esa relación, y por eso el tipo no se pierde al pasar por la función.
+
+Cuidado con pedirle más. La firma dice que sale un `T` y no dice cuál. Este programa compara dos partidas que han empatado:
+
+<Codigo ejemplo="parametrizar/cual" archivo="cual.cpp" resalta="7,16-17,19" />
+
+<Salida ejemplo="parametrizar/cual" paso="cual" />
+
+Gana Ana, porque `a < b` es falso cuando empatan y entonces se devuelve `a`. Con `b < a ? a : b` ganaría Zoe, con la misma firma y el mismo derecho a llamarse `maximo`. Y lo que sale es una copia, así que cambiar `mejor` no toca a ninguna de las dos.
+
+En <C id="teoria-de-tipos">Lo que dice la teoría de tipos</C> se vio hasta dónde se puede llegar leyendo solo el tipo de una función, y Wadler enseñó que en algunos lenguajes ese tipo da teoremas enteros <F id="08-paper-1989-wadler-theorems-for-free" en="pág. 1" />. En C++ no los da, y lo que la función hace con los empates tiene que estar escrito en su documentación.
+
+## Lo que la firma no dice
+
+<Desarrolla tema="requisitos-implicitos" />
+
+`maximo` no vale para cualquier tipo, y en ninguna parte pone para cuáles. Aquí se la llama con una clase que no tiene `<`:
+
+<Codigo ejemplo="parametrizar/maximo" archivo="sin-menor.cpp" resalta="3,6-8,11" />
+
+<Salida ejemplo="parametrizar/maximo" paso="sin-menor" />
+
+El error está en la línea 3, dentro de la plantilla, y quien se ha equivocado está en la 11. El compilador da las dos. «In instantiation of» es la función que estaba fabricando, y «required from here», la llamada que la ha pedido. En un mensaje largo, esa segunda línea suele ser la que hay que buscar primero.
+
+`maximo` pide además que `T` se pueda copiar, porque recibe los dos por valor y devuelve uno. Para saberlo hay que leer el cuerpo, y ese es el defecto de estas plantillas. Aquí son cuatro líneas. Con las de la biblioteca, una equivocación de una línea puede dar setenta de mensajes, como enseñan con una captura en un curso de Stanford <F id="08-course-2026-stanford-cs106l-09" en="diap. 29" />.
+
+A veces es peor que haya `<`, porque el tipo cumple lo que se pide y hace otra cosa:
+
+<Codigo ejemplo="parametrizar/maximo" archivo="literales.cpp" resalta="10-11" />
+
+<Predice id="dos-literales" pregunta="La primera línea compara dos `std::string` y escribe `Zoe`. ¿Qué escribe la segunda?">
+  <Opcion>`Zoe`</Opcion>
+  <Opcion>`Ana`</Opcion>
+  <Opcion correcta>Una o la otra, según cómo se compile</Opcion>
+  <Respuesta>
+
+Con GCC, sin optimizar y con `-O2`:
+
+<Salida ejemplo="parametrizar/maximo" paso="literales" />
+
+<Salida ejemplo="parametrizar/maximo" paso="literales-o2" />
+
+  </Respuesta>
+</Predice>
+
+`"Zoe"` y `"Ana"` llegan a la función como `const char*`, y `<` compara las dos direcciones. Cuál de las dos está antes depende de dónde haya dejado cada texto el compilador, y para dos objetos que no tienen nada que ver la norma no dice qué tiene que salir <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.9, párr. 4 y 5" />. No hay ningún aviso, porque comparar punteros está permitido.
+
+Los <T id="concepto" adelanto="una condición con nombre que se le pone a un parámetro de plantilla">conceptos</T> de C++20 sirven para escribir en la firma lo que se pide, y se explican en <C id="conceptos">Conceptos</C>. Con uno, el error de la clase sin `<` saldría en la llamada. El de los dos textos seguiría ahí, porque un `const char*` tiene su `<`.
+
+## Una plantilla que nadie usa
+
+<Desarrolla tema="sin-uso-no-hay-codigo" />
+
+En este archivo, `nunca` llama a una función que no existe en ninguna parte:
+
+<Codigo ejemplo="parametrizar/sin-uso" archivo="nunca.cpp" resalta="1-4,11-12" />
+
+<Predice id="nunca" pregunta="¿Compila?">
+  <Opcion>No, porque `esto_no_existe` no está declarada</Opcion>
+  <Opcion correcta>Sí, sin avisos</Opcion>
+  <Opcion>Sí, y falla al enlazar</Opcion>
+  <Respuesta>
+
+Compila. En el archivo objeto hay cuatro funciones, y `nunca` no es ninguna de ellas:
+
+<Salida ejemplo="parametrizar/sin-uso" paso="nunca" />
+
+  </Respuesta>
+</Predice>
+
+De `maximo` han salido dos, porque alguien la ha llamado con dos tipos. De `nunca` no ha salido nada, y el compilador tiene prohibido fabricar lo que no hace falta <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 11" />. Sobre `x.esto_no_existe()` no puede opinar hasta saber qué es `x`, porque quizá alguien llegue un día con una clase que tenga esa función.
+
+Lo que no depende de `T` sí se mira. Si se quita la `x.` y queda la llamada sola, ya no hay nada que esperar:
+
+<Salida ejemplo="parametrizar/sin-uso" paso="siempre" />
+
+En medio hay un terreno peligroso. Esta plantilla declara un array de −1 elementos sea cual sea `T`, así que no hay ningún tipo con el que funcione:
+
+<Codigo ejemplo="parametrizar/sin-uso" archivo="imposible.cpp" resalta="3" />
+
+Los dos compiladores la aceptan sin un aviso. Para la norma, un archivo con una plantilla de la que no puede salir nada válido está mal, y el compilador no está obligado a decirlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.1, párr. 6.1" />.
+
+Que una plantilla compile quiere decir poco mientras no se la llame. Por eso las pruebas de una biblioteca de plantillas tienen que usar cada función al menos con un tipo, y mejor con varios que se parezcan poco. Cómo se fabrica cada función, dónde acaba y qué pasa cuando la piden dos archivos es el tema de <C id="instanciacion">Qué ocurre al usar una plantilla</C>.
+
+## De dónde venía la idea
+
+<Desarrolla tema="genericos-antes-de-cpp" />
+
+A partir de 1973, en el MIT, el grupo de Barbara Liskov fue diseñando CLU. Querían que los tipos escritos por el programador fueran iguales que los del lenguaje, y los arrays del lenguaje llevaban un tipo dentro. Así que un tipo propio también tenía que poder llevarlo. A un `array`, a secas, lo llamaban un generador de tipos. Se le da `int` y produce el tipo `array[int]` <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.7, pág. 13" />.
+
+Se encontraron con el problema de los requisitos. Para saber si algo está en un conjunto hay que poder comparar, y no todos los tipos se comparan. Al principio pensaban mirarlo al ejecutar. Lo que acabaron haciendo, y publicaron en 1977 <F id="08-ref-1977-liskov-abstraction-clu" en="el artículo" />, es una cláusula `where` en la que se escribe qué operaciones tiene que tener el tipo. Dentro del módulo solo se pueden usar esas, y al ponerle un tipo concreto el compilador comprueba que las tenga <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.7, pág. 13" />.
+
+Por otro camino, en 1978 Robin Milner explicó cómo se podía escribir una función sin poner ningún tipo y que el compilador encontrara el más general que le va <F id="05-1978-milner-theory-of-type-polymorphism" en="pág. 352" />. Era lo que hacía ya ML, un lenguaje en el que nadie tiene que declarar huecos. Ada puso los suyos con la palabra `generic`, y en ella cada versión hay que pedirla antes de usarla.
+
+En <Hito id="ms-1988-cpp-templates-stl">1988</Hito>, C++ no tenía nada de eso, y por no tenerlo tampoco tenía una buena biblioteca de listas y vectores. Bjarne Stroustrup presentó en un congreso una propuesta que empezaba comparando dos caminos <F id="08-paper-1988-stroustrup-parameterized-types" en="§1, pág. 1" />. El de Smalltalk es guardar objetos de cualquier clase y mirar al ejecutar qué son. Es muy flexible, sale caro y el compilador no puede avisar de los errores. El de CLU es pasar los tipos como argumentos y comprobarlos al compilar, y en los lenguajes que lo habían seguido había dado herramientas lentas y complicadas.
+
+Tomó el segundo, con dos cambios. Nadie tiene que pedir las versiones una por una, al contrario que en Ada <F id="08-paper-1988-stroustrup-parameterized-types" en="§5.4, pág. 7" />. Y nadie tiene que escribir lo que se le pide a `T`, al contrario que en CLU. Pensaba que esas listas serían largas y no harían el lenguaje más seguro, y dejó dicho que, si la experiencia enseñaba otra cosa, se podrían añadir más tarde sin romper nada <F id="08-paper-1988-stroustrup-parameterized-types" en="§5.2, pág. 6" />. Se añadieron en C++20, treinta y dos años después.
+
+El resumen del artículo termina con un aviso de que nada de aquello estaba hecho. Las plantillas llegaron con la versión 3.0 de su compilador <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="pág. 33" />.
+
+## Un algoritmo que no sabe qué recorre
+
+<Desarrolla tema="programacion-generica" />
+
+Aquel mismo año, en julio, David Musser y Alexander Stepanov presentaron en Roma un artículo que se titula «Generic Programming» <F id="08-paper-1988-musser-stepanov-generic-programming" en="portada" />. La palabra es la misma y hablan de otra cosa. Les interesaban los algoritmos.
+
+Su método empieza por un algoritmo concreto que ya funciona bien. Se mira qué usa de verdad de los datos, y se escribe otra vez pidiendo solo eso. Para ordenar una <T id="lista-enlazada" adelanto="unos elementos sueltos por la memoria en los que cada uno guarda la dirección del siguiente">lista enlazada</T>, decían, bastan cuatro operaciones, que son ir al siguiente, cambiar cuál es el siguiente, saber si se ha acabado y comparar dos <F id="08-paper-1988-musser-stepanov-generic-programming" en="§1, pág. 2" />. A eso lo llamaron <Define id="programacion-generica">programación genérica</Define>.
+
+Otro de sus ejemplos es buscar. ¿Qué hace falta para buscar en algo? Una posición, una manera de ir a la siguiente, saber si se ha llegado al final y poder mirar lo que hay <F id="08-paper-1988-musser-stepanov-generic-programming" en="§3, págs. 5 y 6" />. En C++ queda así:
+
+<Codigo ejemplo="parametrizar/buscar" archivo="buscar.cpp" resalta="6-10,17-19" />
+
+<Salida ejemplo="parametrizar/buscar" paso="buscar" />
+
+El mismo `buscar` ha recorrido un vector, una lista enlazada y un trozo de un array de letras. No sabe cuál es cuál. Solo usa `!=`, `*` y `++`, y los tres los tienen un puntero corriente y las posiciones que dan `begin` y `end`. A esas posiciones se las llama <T id="iterador" adelanto="una posición dentro de una estructura, que se puede avanzar y mirar como un puntero">iteradores</T>.
+
+La última línea del programa busca algo que no está. En el artículo, `Find` devuelve además un sí o no, porque sus autores no querían suponer que hubiera una posición de sobra para decir «no estaba» <F id="08-paper-1988-musser-stepanov-generic-programming" en="§3, pág. 6" />. En C++ siempre la hay, la de detrás del último, y es lo que devuelven `buscar` y `std::find_if`.
+
+Aquello estaba escrito en Ada. Con las plantillas se podía hacer en C++, y en 1995 Stepanov y Meng Lee publicaron la descripción de una biblioteca entera construida así, la STL. Los algoritmos no saben nada de las estructuras, así que se pueden usar los de la biblioteca con estructuras propias y los propios con las de la biblioteca <F id="08-paper-1995-stepanov-lee-stl" en="§1, pág. 3" />. `std::sort` viene de allí, y su historia está en <C id="contenedores-iteradores-y-algoritmos">Un algoritmo para cualquier contenedor</C>.
+
+Hay una condición más, que en el artículo está en la primera frase y se olvida a menudo. Se parte de algoritmos concretos y *eficientes*. Una versión general que tarda el doble que la particular no la va a usar nadie que tenga prisa, y todo el mundo volvería a copiar. Con las plantillas, el código que sale para un vector de enteros es el que se habría escrito a mano para un vector de enteros.
+
+## Ejercicios
+
+<Ejercicio id="cuantas-funciones" titulo="Contar funciones" tipo="lapiz">
+
+¿Cuántas funciones `maximo` distintas hay en el archivo objeto de este programa?
+
+<Codigo ejemplo="parametrizar/ejercicios" archivo="cuantas.cpp" />
+
+<Pista>
+
+Lo que cuenta es qué tipo acaba en el hueco en cada llamada. En la última, piensa qué hace el `+` de delante con un `short`.
+
+</Pista>
+
+<Solucion>
+
+Cinco, aunque haya siete llamadas. Los tipos son `int`, `unsigned`, `double`, `char` y `short`.
+
+`maximo<double>(1, 2.5)` y `maximo(1.0, 2.0)` usan la misma, porque da igual que el tipo se escriba o se deduzca. `maximo(corto, corto)` es la de `short`. En `+corto` el `short` se convierte en `int`, como en cualquier cuenta, y la última llamada usa la misma que la primera.
+
+<Salida ejemplo="parametrizar/ejercicios" paso="cuantas" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-salidas" titulo="Elegir la salida" tipo="lapiz">
+
+De las cuatro maneras de tener un `maximo` para muchos tipos (copiar, `void *`, macro y plantilla), di cuál usarías en cada caso y por qué.
+
+1. Una biblioteca de C que se entrega ya compilada, y que tiene que ordenar los tipos de quien la use.
+2. Un programa de C++ que solo compara `int` y `double`, y que no va a crecer.
+3. Una biblioteca de C++ que se entrega con su código.
+4. Un programa de C en el que `maximo` se llama millones de veces con enteros.
+
+<Pista>
+
+Fíjate en quién sabe el tipo, si quien escribe la función o quien la llama, y en si el compilador va a tener delante las dos cosas a la vez.
+
+</Pista>
+
+<Solucion>
+
+1. `void *` y una función para comparar, como `qsort`. En C no hay plantillas, y una macro obligaría a entregar el código. Cuando la biblioteca se compila, los tipos aún no existen.
+2. Dos funciones que se llamen igual. Se leen antes que una plantilla. `maximo(1, 2.5)` tampoco compila así, y el mensaje habla de dos funciones que tienes a la vista.
+3. Una plantilla.
+4. Una función para enteros. Con `void *` se paga una llamada por la dirección cada vez, y con una macro alguien acabará escribiendo `MAX(i++, j)`.
+
+En la 2 vale también la plantilla. Lo que no se gana nada es escribir algo general para dos casos que no van a ser tres.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-sola-vez" titulo="Quitar la macro" tipo="codigo">
+
+Cambia la macro `MAX` de `macro.c` por una plantilla y pasa el programa a C++. Antes de ejecutarlo, di cuánto van a valer `m` e `i` y por qué no sale lo mismo.
+
+<Pista>
+
+Al llamar a una función, cada argumento se calcula una vez, antes de entrar.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="parametrizar/ejercicios" archivo="una-vez.cpp" resalta="3-6,10" />
+
+<Salida ejemplo="parametrizar/ejercicios" paso="una-vez" />
+
+`i++` se ejecuta una vez, da 5 y deja `i` en 6. La función recibe un 5 y un 3, y ya no importa cuántas veces se use `a` dentro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-arreglos" titulo="Tres arreglos para un entero y un decimal" tipo="codigo">
+
+Con `int n = 3;`, `maximo(n, 2.5)` no compila. Arréglalo de tres maneras. En dos solo puedes tocar la llamada, y en la tercera, solo la plantilla.
+
+<Pista>
+
+En la llamada puedes decir cuál es `T` o hacer que los dos argumentos sean ya del mismo tipo. En la plantilla puede haber dos huecos, y entonces hay que pensar qué devuelve.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="parametrizar/ejercicios" archivo="arreglos.cpp" resalta="8-11,15-17" />
+
+<Salida ejemplo="parametrizar/ejercicios" paso="arreglos" />
+
+La tercera línea divide entre dos para que se vea que el resultado es un `double`, y sale 1.5. En `maximo_mezclado` no se puede poner `A` ni `B` como tipo de vuelta, porque con cualquiera de los dos habría un caso en el que se perderían los decimales. Con `auto`, el tipo es el de la expresión que hay detrás de `return`, y un `?:` con un `int` y un `double` es un `double`.
+
+A cambio, `maximo_mezclado` acepta también lo que `maximo` rechazaba con razón, como comparar una temperatura en grados con un número de fichas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-tamanos" titulo="Ordenar cosas de tres tamaños" tipo="codigo">
+
+Mide `qsort` y `std::sort` con un millón de `int`, con un millón de `double` y con un millón de fichas de 64 bytes que se ordenan por un entero que llevan dentro. Antes de medir, di en cuál de los tres casos crees que habrá menos diferencia.
+
+<Pista>
+
+Mover una ficha cuesta más que mover un entero. Una manera de no moverlas es ordenar una lista con sus direcciones. Piensa qué se gana con eso y dónde queda entonces cada ficha que hay que mirar.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="parametrizar/grandes" archivo="grandes.cpp" resalta="21-25,44-49" />
+
+<Salida ejemplo="parametrizar/grandes" paso="grandes" />
+
+Lo que se suele esperar es que con las fichas las dos se acerquen, porque mover 64 bytes tapa lo que cuesta la llamada. <Epi c="observacion">Aquí ha salido al revés, y es donde más se separan.</Epi> Para saber por qué hay que mirar qué fichas se comparan. Este programa apunta las direcciones que recibe cada comparación y cuenta en cuántas están las dos cerca de las de la vez anterior:
+
+<Codigo ejemplo="parametrizar/grandes" archivo="vecinas.cpp" resalta="16-25,41,45-48" />
+
+<Salida ejemplo="parametrizar/grandes" paso="vecinas" />
+
+<Epi c="observacion">Hasta 32 bytes, el `qsort` de la glibc 2.43 mueve los elementos. A partir de ahí ordena una lista de direcciones y deja las fichas en su sitio hasta el final.</Epi> Mover una dirección es más barato que mover 64 bytes. Pero las fichas que tocan juntas están repartidas por toda la memoria, y casi cada comparación tiene que ir a buscarlas lejos. `std::sort` sí mueve los 64 bytes, y lo que compara después lo tiene al lado.
+
+Ni la norma de C ni la de C++ dicen con qué algoritmo se ordena, y con otra biblioteca puede salir otra cosa. Por qué cuesta tanto ir a buscar un dato que no está cerca se cuenta en <C id="cache">El muro de memoria</C>.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="requisitos-de-media" titulo="Escribir lo que la firma calla" tipo="diseno">
+
+Esta plantilla calcula una media:
+
+<Codigo ejemplo="parametrizar/ejercicios" archivo="media.cpp" resalta="4-9" />
+
+Escribe el comentario que pondrías encima para quien solo vaya a leer la firma. Tiene que decir qué se le pide a `T` y qué pasa con los casos raros. Después di qué ocurre con un vector de `int`, con uno vacío y con uno de `std::string`.
+
+<Pista>
+
+Recorre el cuerpo línea a línea y apunta cada operación que usa un `T`. Hay cuatro. La cuarta es devolverlo.
+
+</Pista>
+
+<Solucion>
+
+De `T` se necesita:
+
+- que se pueda crear sin darle nada, y que lo que salga sea el cero de la suma, por `T total{}`;
+- que tenga `+=` con otro `T`;
+- que se pueda dividir entre un `int`, y que lo que dé se convierta en `T`;
+- que se pueda copiar o mover, para devolverlo.
+
+Lo primero no lo comprueba nadie. Un tipo que al crearse empezara en 1 compilaría y daría medias equivocadas.
+
+Con `int` compila y tira los decimales, que en una media es casi siempre un error:
+
+<Salida ejemplo="parametrizar/ejercicios" paso="media" />
+
+Con un vector vacío se divide entre cero. Para la norma es comportamiento indefinido con cualquier tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.5, párr. 4" />. En la práctica, los `double` de casi todos los ordenadores dan un NaN y el `int` suele parar el programa. El comentario tiene que decir que el vector no puede estar vacío. Con `std::string` no compila, y el error habla de una división que quien llama no ha escrito:
+
+<Salida ejemplo="parametrizar/ejercicios" paso="media-texto" />
+
+Un comentario que sirve sería: «Media de los elementos de `v`, que no puede estar vacío. `T{}` tiene que ser el cero de su suma, y `T` se tiene que poder dividir entre un entero. Con un tipo entero, el resultado se redondea hacia cero.»
+
+</Solucion>
+
+</Ejercicio>

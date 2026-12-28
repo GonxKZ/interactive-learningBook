@@ -1,0 +1,25 @@
+{
+  "id": "almacenes-de-hiperescala/grafo",
+  "titulo": "Los comentarios de una foto",
+  "archivos": [
+    "listas.py"
+  ],
+  "pasos": [
+    {
+      "id": "listas",
+      "titulo": "Una lista que cambia",
+      "orden": "python3 listas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sabe de listas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

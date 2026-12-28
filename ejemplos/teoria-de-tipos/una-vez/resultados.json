@@ -1,0 +1,63 @@
+{
+  "id": "teoria-de-tipos/una-vez",
+  "huella": "5aad738982bd9f3c11e59cfcbb1958e0c33e5e62376304cb71dad4159c3cace4",
+  "huellas": {
+    "manifiesto": "18319296930af120d6e8980f1711c58f39d11433770c0c11d45f13a4512fe436",
+    "archivos": [
+      {
+        "nombre": "mover.cpp",
+        "huella": "f9985720669257b621ff8773c8cfc277a6039fce0d676120ff178b759fc1b984"
+      },
+      {
+        "nombre": "mover.rs",
+        "huella": "b2b94d78da9b44d864f4c36a32e851d70e7bff0fbd112b63b60d67b36fc9f350"
+      },
+      {
+        "nombre": "olvidar.rs",
+        "huella": "36444e4d7b1c66a2da67f23675e279d379f77a6b92edbbf74edd84251fb83605"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:27:24.327Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "mover",
+      "orden": "g++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardada la 7\nme he quedado sin ficha\n",
+      "errores": ""
+    },
+    {
+      "id": "mover-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardada la 7\nme he quedado sin ficha\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 mover.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `ficha`\n --> mover.rs:8:16\n  |\n6 |     let ficha = Box::new(7);\n  |         ----- move occurs because `ficha` has type `Box<i32>`, which does not implement the `Copy` trait\n7 |     guardar(ficha);\n  |             ----- value moved here\n8 |     println!(\"{ficha}\");\n  |                ^^^^^ value borrowed here after move\n  |\nnote: consider changing this parameter type in function `guardar` to borrow instead if owning the value isn't necessary\n --> mover.rs:1:19\n  |\n1 | fn guardar(ficha: Box<i32>) {\n  |    -------        ^^^^^^^^ this parameter takes ownership of the value\n  |    |\n  |    in this function\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n7 |     guardar(ficha.clone());\n  |                  ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    },
+    {
+      "id": "olvidar",
+      "orden": "rustc --edition 2024 olvidar.rs && ./olvidar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mesa 4 confirmada\nla 9 se ha quedado sin confirmar\n",
+      "errores": ""
+    }
+  ]
+}

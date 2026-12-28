@@ -1,0 +1,416 @@
+Un juego con sombreado diferido no pinta la imagen de una vez. Primero apunta a qué distancia queda cada píxel, luego su color, hacia dónde mira la superficie y lo pulida que está, y al final calcula la luz con todo eso, como se cuenta en <C id="luz-y-materiales">Luz creíble</C>. Cada resultado intermedio es una textura del tamaño de la pantalla, o mayor, así que las doce que usa el fotograma de este capítulo a 1920 por 1080 ocupan entre todas 108,4 MB.
+
+<Predice
+  id="cuanta-memoria-basta"
+  pregunta="Dos texturas que nunca hacen falta a la vez pueden ocupar el mismo sitio. ¿Con cuántos MB basta para las doce?"
+  ejemplo="grafo-del-fotograma/fotograma"
+  paso="memoria"
+>
+  <Opcion>Con unos 100, porque casi todas se usan hasta el final</Opcion>
+  <Opcion correcta>Con unos 69</Opcion>
+  <Opcion>Con unos 17, lo que ocupa la más grande</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="grafo-del-fotograma/fotograma" paso="memoria" />
+
+La segunda columna dice entre qué pases hace falta cada una, y la tercera, en qué MB empieza. En el pase 6, el de la luz, están vivas siete a la vez, y esas ya suman 68,8.
+
+  </Respuesta>
+</Predice>
+
+Para repartir así la memoria hay que saber de antemano qué va a leer y a escribir cada parte del fotograma. También hace falta saberlo para no leer una textura mientras se está pintando. Con OpenGL se ocupaba el controlador, que vigilaba cada textura y hacía esperar a quien tuviera que esperar, pero Vulkan le deja las dos cosas al programa. Un motor tiene docenas de pases y cambian con los ajustes, con el nivel y con lo que haga el jugador. *Battlefield 4* ya tenía 54 <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 10" />.
+
+<Lamina id="lam-grafo-de-un-fotograma-diferido" recorrido="de-la-escena-a-la-pantalla" />
+
+El programa del que salen los números de este capítulo pinta de verdad los doce pases, con unas bolas sobre un suelo de baldosas. Los pinta con la CPU, para poder mirar cada byte de cada textura.
+
+## Un pase dice qué lee y qué escribe
+
+<Desarrolla tema="pases-y-recursos" />
+
+Un <Define id="pase-de-render">pase</Define> es un trozo del fotograma que lee unas texturas y pinta otras. El de geometría lee la profundidad y pinta tres:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="pases.hpp" region="geometria" />
+
+Ahí hay dos funciones. La que recibe `pase` se ejecuta en el momento, y apunta qué texturas hacen falta. La que devuelve, `pintar::geometria`, es la que pinta, y se guarda para más tarde. De momento no se ha tocado ni un píxel. Los doce pases han apuntado esto:
+
+<Salida ejemplo="grafo-del-fotograma/fotograma" paso="pases" />
+
+Si se dibuja una flecha de cada pase a lo que escribe, y otra de cada textura a quien la lee, sale el <Define id="grafo-de-fotograma">grafo del fotograma</Define>. Yuri O'Donnell lo presentó en 2017, con el motor Frostbite, y su primer ejemplo es un fotograma como este con menos pases <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 16" />. Las flechas no pueden formar un círculo, porque solo se lee lo que ya ha pintado alguien, y si un pase cambia una textura, la cambiada cuenta como otra.
+
+Nadie escribe las flechas. Salen de juntar lo que cada pase ha dicho por su cuenta. Quien programa las sombras no necesita saber cómo se calcula la luz, y le basta con dejar su mapa donde lo encuentren.
+
+## Primero se describe el fotograma y después se pinta
+
+<Desarrolla tema="inmediato-y-retenido" />
+
+Lo corriente es dar las órdenes a la GPU según se van decidiendo. La función de las sombras pide una textura, la pinta y sigue. A eso se le llama modo inmediato, y es fácil de escribir y de seguir. Lo malo es que en ningún momento sabe nadie lo que viene después, así que tampoco se sabe si esa textura la va a leer alguien, ni cuándo se puede soltar.
+
+Con el grafo, lo que se construye primero es una descripción del fotograma entero. Entre la descripción y las órdenes cabe un paso que lo mira todo:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="grafo.hpp" region="compila" />
+
+Después solo queda recorrer los pases y llamar a la función que guardó cada uno. Cuando la descripción se conserva se habla de modo retenido, y lo normal es guardarla y tocar solo lo que cambie. En Frostbite se tira y se vuelve a hacer en cada fotograma, porque lo que hay que dibujar depende de lo que haga el jugador o de que empiece una escena de vídeo <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 19" />. Así no hay que arreglar nada cuando algo cambia. Se lo pueden permitir porque los pases son pocos, aunque cada uno dibuje miles de cosas.
+
+## Un handle no tiene memoria hasta que se compila
+
+<Desarrolla tema="recursos-virtuales" />
+
+La variable `color` del pase de geometría es un <T id="handle">handle</T>, y dentro solo lleva un número:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="grafo.hpp" region="handle" />
+
+Crear una textura es añadir una fila a una lista, con su nombre y su tamaño. La memoria se busca más tarde, y solo si alguien llega a usarla <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 24" />. Eso permite declarar cosas sin saber todavía si harán falta. El ejemplo de O'Donnell es la profundidad. Para dibujar en tres dimensiones siempre se necesita, pero unos juegos la pintan antes en su propio pase y otros la dejan para el de geometría, así que se crea al principio y la estrena el primero que llegue.
+
+Además, un pase puede preguntar cuánto mide la textura que le dan y pedir otra de la mitad. Uno que reduzca imágenes sirve así para cualquiera, sin que nadie le diga la resolución.
+
+Lo que puede hacer un pase con los handles es esto:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="grafo.hpp" region="obra" />
+
+Fíjate en `cambia`. Pintar encima de una textura devuelve un handle nuevo, y el de antes deja de valer. Si alguien lo usa después, el programa se para mientras se declara el fotograma, antes de mandar nada a la GPU, y así queda escrito quién pinta primero cuando dos pases pintan en la misma textura <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 23" />.
+
+Hay texturas que no son de este fotograma. Una es la pantalla, que la pone el sistema. Otra es la imagen anterior, si se guarda para suavizar la de ahora. Esas se traen de fuera, el grafo no toca su memoria, y pintar en ellas cuenta como algo que alguien va a ver <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 21" />. El fotograma del laboratorio se parece a este y guarda la luz para el siguiente. Mira qué pasa si nadie le dice al grafo que tiene que durar:
+
+<Laboratorio id="lab10" escena="fotograma/lo-que-sobrevive" />
+
+## Se empieza por lo que nadie lee
+
+<Desarrolla tema="compilar-el-grafo" />
+
+Al compilar se cuentan dos cosas, cuántos pases leen cada textura y cuántas de las que pinta cada pase hacen falta. Lo que no lee nadie va a una pila, y desde ahí se tira hacia atrás:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="grafo.hpp" region="sobra" />
+
+Un pase sobra cuando ya no hace falta nada de lo que pinta. Como al quitarlo deja de leer, puede que otra textura se quede sin su último lector y que caiga también el pase que la había pintado. En nuestro fotograma pasa con `ver normales`, que copia las normales en una vista que no mira nadie. Está siempre declarado y no cuesta casi nada, porque nunca llega a pintar.
+
+Es el mismo recuento que lleva un `shared_ptr`. Su punto débil son los ciclos, como se ve en <C id="punteros-inteligentes">Punteros inteligentes</C>, y aquí solo puede haber uno, el de un pase consigo mismo. En la primera versión de este programa, un pase que volvía a leer lo que él mismo acababa de pintar contaba como su propio lector, y no se quitaba nunca. Por eso `lee` comprueba quién es el autor antes de apuntar nada.
+
+Con lo que queda se apunta entre qué pases vive cada textura:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="grafo.hpp" region="vidas" />
+
+El último pase también cuenta. Si uno lee una textura y pinta otra, las dos están vivas a la vez aunque la primera ya no vuelva a hacer falta.
+
+## Para ver las normales se apaga la luz sola
+
+<Desarrolla tema="pases-que-se-descartan-solos" />
+
+Cuando algo sale mal iluminado, se quiere ver en la pantalla qué normales se han guardado. El pase que las copia ya estaba declarado:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="pases.hpp" region="revisar" />
+
+Basta con que el último pase lea esa vista en lugar de la imagen:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="pases.hpp" region="presentar" />
+
+<Predice
+  id="cuantos-pases-quedan"
+  pregunta="Con `a.revisa` a verdadero, ¿cuántos de los doce pases se ejecutan?"
+  ejemplo="grafo-del-fotograma/fotograma"
+  paso="revisar"
+>
+  <Opcion>Los doce, y al final se enseña otra textura</Opcion>
+  <Opcion>Once, todos menos el que alisa la imagen</Opcion>
+  <Opcion correcta>Cuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="grafo-del-fotograma/fotograma" paso="revisar" />
+
+La imagen lisa se queda sin lectores y sobra `alisar`. Sin él sobra `tono`, y así hacia atrás hasta las sombras.
+
+  </Respuesta>
+</Predice>
+
+En ningún sitio pone que al revisar no se calcule la luz. Sin el grafo habría que escribirlo en cada pase, con un `if` en el de las sombras, otro en el de la oclusión y otro en el de la luz, y quien añadiera un pase nuevo tendría que acordarse de poner el suyo. O'Donnell lo cuenta como una manera de tener el código más separado, porque el pase de la luz no tiene que saber que existe una vista para depurar <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 29" />.
+
+También se puede quitar de más. Si un pase deja unos números para que la CPU los lea, el grafo no lo ve y lo da por inútil. Esos pases hay que marcarlos a mano <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 21" />.
+
+## El grafo cabe en unos cuantos arrays
+
+<Desarrolla tema="estructuras-planas" />
+
+Aunque se dibuje con flechas, dentro no hay nodos enlazados. Hay un array de pases, otro de recursos, otro de versiones y dos con lo que se lee y lo que se escribe:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="grafo.hpp" region="arrays" />
+
+Un handle es un sitio del array de versiones, y las lecturas de un pase son un tramo del array de lecturas. En Frostbite también son arrays planos, y los handles, posiciones <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 26" />.
+
+Los pases están en el orden en que se declararon, y en ese orden se ejecutan. Como nadie puede leer algo que todavía no se ha declarado, quien lee va siempre detrás de quien pinta, y por eso `apunta_vidas` acaba en una sola pasada, de principio a fin, sin tener que buscar antes en qué orden se puede recorrer el grafo.
+
+Estas son las instrucciones que gasta la CPU en cada parte, con fotogramas de más o menos pases:
+
+<Salida ejemplo="grafo-del-fotograma/fotograma" paso="coste" />
+
+Con cincuenta pases son unas 194 000 instrucciones entre todo. A mil millones por segundo, que es poco para un núcleo de hoy, no llegan a 0,2 milisegundos. Las tres primeras columnas crecen al ritmo de los pases. Las otras dos crecen mucho más deprisa, porque comparan cada textura con todas las demás. Con cien pases todavía da igual, y con miles habría que hacerlo de otra manera.
+
+## Dos texturas que no coinciden van en el mismo sitio
+
+<Desarrolla tema="memoria-de-vida-corta" />
+
+Una textura que se pinta y se gasta dentro del mismo fotograma es un <Define id="recurso-transitorio">recurso transitorio</Define>. Las doce lo son. La pantalla, o una imagen que se guarde para el fotograma siguiente, no.
+
+<Ecuacion id="ec-lo-que-ocupa-una-textura" />
+
+Repartirles el sitio se parece a lo que hace un `malloc`, el de <C id="asignador-por-dentro">Un asignador por dentro</C>, con una ventaja enorme. Aquí se sabe de antemano cuándo se va a pedir y a soltar cada cosa. Se cogen de una en una, y cada textura va al primer hueco que no use otra mientras ella vive:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="grafo.hpp" region="reparte" />
+
+El orden en que se cogen importa. Según van apareciendo en el fotograma salen 70,9 MB, y de mayor a menor, 68,8, que es justo lo que hay vivo en el peor pase. No siempre se llega. Para saber si el programa se equivoca se han hecho diez mil fotogramas al azar, y en cada uno se marca la memoria con el nombre de quien la pinta y se mira si quien lee encuentra lo que buscaba. También se cogen de dos en dos los pases que tocan los mismos bytes, si alguno de los dos los pinta, y se mira que haya una barrera entre ellos:
+
+<Salida ejemplo="grafo-del-fotograma/fotograma" paso="azar" />
+
+Ninguna lectura encuentra otra cosa y ninguna pareja se queda sin barrera. La línea de las vidas más cortas comprueba la propia prueba. Si se apuntan las vidas un pase más cortas de lo que son, se da cuenta en más de nueve mil. De mayor a menor se llega a lo mínimo en 7864, y por orden de llegada, en 4340.
+
+La imagen con las doce texturas separadas y con todas juntas es la misma:
+
+<Salida ejemplo="grafo-del-fotograma/fotograma" paso="igual" />
+
+<Instrumento id="ins-vida-de-los-recursos" />
+
+### Lo que se ahorra depende de la máquina
+
+En una PlayStation 4, el motor reserva un rango grande de direcciones virtuales y pone y quita memoria física por detrás <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 42" />. En una Xbox One la memoria se reparte por páginas, así que los trozos de una textura ni siquiera tienen que ir seguidos <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="pp. 45 y 46" />. En un PC con DirectX 12 hay que pedir montones enteros. Uno muy grande no se puede encoger sin parar la GPU o gastar más memoria mientras tanto, y con muchos pequeños se pierde sitio entre ellos <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="pp. 43 y 44" />.
+
+O'Donnell dio las cifras de un mismo fotograma a 1280 por 720. Sin compartir eran 147 MB. Compartiendo se quedaban en 80 en el PC, 77 en la PlayStation 4 y 76 en la Xbox One <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="pp. 54–57" />. A 4K, en el PC, se pasaba de 1042 a 472, y él bromeaba con que por fin quedaba sitio para texturas de 16 000 por 16 000 en los globos oculares <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="pp. 59 y 60" />.
+
+## Quien hereda la memoria también tiene que esperar
+
+<Desarrolla tema="barreras-por-compartir" />
+
+Los pases se mandan en orden, pero la GPU no acaba uno antes de empezar el siguiente. Tiene muchas unidades, y en cuanto alguna queda libre le da trabajo del pase que venga, de modo que dos pases seguidos se solapan casi siempre. Si el segundo lee lo que pinta el primero, puede leerlo a medias.
+
+Una <Define id="barrera-de-gpu">barrera</Define> es una orden que se pone entre los dos. Lo de después no empieza hasta que lo de antes ha acabado, y lo que estuviera pintado en alguna caché queda donde los demás lo puedan leer. Ponerlas a mano en cincuenta pases es una fuente constante de errores. Con el grafo salen solas:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="grafo.hpp" region="barreras" />
+
+La última condición no tiene que ver con leer. Dos texturas distintas en el mismo sitio son, para la GPU, la misma memoria, y si no se le dice nada puede pintar la segunda mientras alguien lee todavía la primera. Por eso quien estrena un sitio usado espera a los que estuvieron antes, aunque no lea nada de ellos <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 50" />. En nuestro fotograma salen todas estas:
+
+<Salida ejemplo="grafo-del-fotograma/fotograma" paso="barreras" />
+
+Son veinte, y se ponen en nueve sitios. Las que van delante del mismo pase se mandan juntas, para que la GPU se pare una vez y no cuatro. Alguna sobra. `imagen` espera a `iluminar`, a `difuminar` y a `desenfocar`, y bastaba con el último, que ya había esperado a los otros dos. Como van en el mismo sitio, quitarlas no ahorraría ninguna parada.
+
+El segundo que lee una textura ya no espera, y eso vale porque en este programa todos leen igual. En una tarjeta, la barrera dice también en qué parte del pase se va a leer y con qué forma, y con la profundidad no coinciden. `geometría` la usa para comparar y `oclusión` la lee como una textura cualquiera. Entre los dos haría falta otra barrera aunque nadie la haya vuelto a pintar, así que un motor de verdad apunta en cada `lee` para qué se lee.
+
+Para ver qué pasa sin ellas hemos hecho una GPU de mentira. Parte cada textura en sesenta bandas y pinta una de cada pase en cada paso. Cada pase empieza un paso después que el anterior, y si tiene una barrera delante, espera a que hayan acabado todos los de antes.
+
+<Predice
+  id="una-barrera-de-menos"
+  pregunta="Cada textura tiene su propio sitio, y se quita solo la barrera que hay delante de `iluminar`. ¿Cuántos de los dos millones de píxeles salen mal?"
+  ejemplo="grafo-del-fotograma/fotograma"
+  paso="sin-barreras"
+>
+  <Opcion correcta>Ninguno</Opcion>
+  <Opcion>Unas cuantas filas, donde un pase alcanza al otro</Opcion>
+  <Opcion>Más de la mitad</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="grafo-del-fotograma/fotograma" paso="sin-barreras" />
+
+Es la última fila. La luz va siempre una banda por detrás de lo que necesita, y cuando llega a leerla ya está pintada.
+
+  </Respuesta>
+</Predice>
+
+La barrera hacía falta y la imagen ha salido perfecta. En otra tarjeta, o el día que el pase de antes tarde un poco más, saldrá mal, y ese error no se ve hasta que lo encuentra un jugador. Con las texturas compartiendo memoria, la misma falta estropea más de la mitad de la imagen. La luz está en el sitio de la oclusión y ocupa ocho veces más por píxel, así que en ocho pasos la ha borrado entera, con `difuminar` todavía leyéndola.
+
+Tampoco se trata de poner barreras por si acaso. Con todas, el fotograma tarda 601 pasos, y sin ninguna, 70. La diferencia es tiempo en el que la GPU está medio vacía.
+
+## Una barrera de Vulkan dice quién acaba, quién espera y cómo queda la imagen
+
+<Desarrolla tema="barreras-de-vulkan" />
+
+Entre el pase de geometría y el de la luz, la textura del color pasa de pintarse a leerse. En Vulkan se escribe así:
+
+<Codigo ejemplo="grafo-del-fotograma/vulkan" archivo="barrera.cpp" region="barrera" />
+
+La llamada lleva las etapas. La primera es la que tiene que haber acabado, la salida de color. La segunda es la que no puede empezar, el sombreador de píxeles. Todo lo demás puede seguir solapándose, y los vértices del pase de la luz no tienen por qué esperar. Los accesos dicen qué hay que sacar de las cachés, y para quién <F id="15_lib_2024_overvoorde_vulkan_tutorial_complete_book" en="pp. 151 y 153" />.
+
+<Diseccion id="dis-barrera-de-imagen" />
+
+Los dos `Layout` son otra cosa. Una GPU no guarda los píxeles fila a fila, y la mejor manera de tenerlos colocados depende de lo que se vaya a hacer con ellos <F id="15_lib_2024_overvoorde_vulkan_tutorial_complete_book" en="p. 143" />. La barrera aprovecha la espera para cambiarlos de una manera a otra. Si lo que había da igual, se dice que venía de `VK_IMAGE_LAYOUT_UNDEFINED`, y no se convierte nada <F id="15_lib_2024_overvoorde_vulkan_tutorial_complete_book" en="p. 151" />. Es lo que toca con una textura que estrena un sitio usado, porque lo que hay ahí son los píxeles de otra.
+
+### La memoria se pide aparte de la imagen
+
+En Vulkan una imagen nace sin memoria. Primero se pregunta cuánta quiere, luego se reserva, y luego se le da. Nada impide darle la misma a dos:
+
+<Codigo ejemplo="grafo-del-fotograma/vulkan" archivo="barrera.cpp" region="juntas" />
+
+<Salida ejemplo="grafo-del-fotograma/vulkan" paso="compartir" />
+
+Una se pinta de un gris y se copia fuera. Después se pinta la otra de un gris más claro, y al volver a copiar la primera sale lo que hay en ese sitio. Cuánta memoria quiere cada una lo dice el controlador:
+
+<Salida ejemplo="grafo-del-fotograma/vulkan" paso="tamanos" />
+
+Este es el de Mesa, que dibuja con la CPU y pide lo justo, pero otro puede pedir más, por ejemplo para guardar al lado los datos con los que comprime la imagen <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 47" />, y por eso se le pregunta.
+
+Con este controlador tampoco se nota si falta una barrera. Al programa del apartado siguiente le faltaba una, pintaba quinientas veces la misma imagen sin esperar entre una y otra, y todo salía bien. Lo encontró el validador de Khronos, una biblioteca que se pone en medio mientras se desarrolla y compara cada llamada con lo que piden las reglas <F id="15_lib_2024_overvoorde_vulkan_tutorial_complete_book" en="p. 39" />.
+
+## Los semáforos ordenan colas y las vallas avisan a la CPU
+
+<Desarrolla tema="semaforos-y-vallas" />
+
+Una barrera sirve dentro de una cola. Una tarjeta suele tener varias, para dibujar, para calcular y para copiar, y entre ellas hace falta otra cosa. Un semáforo de Vulkan se nombra en dos trabajos, en uno para encenderlo al acabar y en otro para esperarlo antes de empezar <F id="15_lib_2024_overvoorde_vulkan_tutorial_complete_book" en="pp. 96 y 97" />. La CPU manda los dos seguidos y se va. La espera ocurre en la GPU.
+
+Una valla es para la CPU. Se le da a la cola junto con el trabajo, y se enciende cuando el trabajo ha acabado:
+
+<Codigo ejemplo="grafo-del-fotograma/vulkan" archivo="barrera.cpp" region="valla" />
+
+<Salida ejemplo="grafo-del-fotograma/vulkan" paso="valla" />
+
+Mandar un trabajo vuelve enseguida, mucho antes de que esté hecho. Hasta que la valla no se enciende, la CPU no puede tocar lo que la GPU está leyendo, y eso incluye el búfer con las órdenes, que se vuelve a grabar en cada fotograma <F id="15_lib_2024_overvoorde_vulkan_tutorial_complete_book" en="p. 98" />. Cuántos fotogramas se dejan a medias sin esperar es lo que se discutía en <C id="trabajos-del-fotograma">Repartir un fotograma</C>.
+
+<Secuencia id="sec-dos-colas-y-una-valla" />
+
+Se llaman como los semáforos entre hilos de <C id="esperar-y-avisar">Esperar y avisar</C>, y hacen menos. Aquellos llevan una cuenta y puede haber muchos hilos esperando. Estos solo están encendidos o apagados, y el trabajo que los espera los apaga al empezar. Hay otra clase, los de línea de tiempo. Una valla la tiene que apagar la CPU a mano, porque es ella quien decide cuándo la vuelve a usar <F id="15_lib_2024_overvoorde_vulkan_tutorial_complete_book" en="p. 98" />.
+
+## Lo que va a la vez necesita sitio a la vez
+
+<Desarrolla tema="calculo-asincrono" />
+
+Mientras se pintan las sombras, la GPU trabaja sobre todo con triángulos, y las unidades que hacen cuentas están medio paradas. El <Define id="calculo-asincrono">cálculo asíncrono</Define> usa la cola de cálculo para darles algo mientras tanto. Vale cualquier pase que no lea lo que se está pintando ni pinte lo que se está leyendo, y eso lo tiene que mirar quien lo aparta, porque nuestro grafo no lo comprueba. La oclusión y las sombras cumplen, y es el ejemplo que pone O'Donnell <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="pp. 32 y 33" />.
+
+El trabajo de la otra cola empieza donde le habría tocado, y nadie sabe cuándo acaba hasta que lo espera el primer pase de la cola principal que lee algo suyo. Hasta ahí no se puede soltar ninguna de sus texturas, aunque el pase que las leía fuera antes en la lista:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="grafo.hpp" region="aparte" />
+
+<Salida ejemplo="grafo-del-fotograma/fotograma" paso="colas" />
+
+La oclusión sin difuminar se guarda un pase más, y mientras se pintan las sombras hay 2,1 MB más ocupados. El fotograma entero sigue en 68,8, porque lo que manda es el pase de la luz y ahí no ha cambiado nada. Otras veces sí sube. En los fotogramas al azar, al pasar un pase a la otra cola hizo falta más memoria en 589 de 4983.
+
+Que se pueda hacer tampoco quiere decir que convenga. Las dos colas comparten la memoria de la tarjeta, y si los dos pases leen mucho se estorban. Como el grafo sabe qué texturas usa cada uno, pero no lo que le cuesta leerlas, en Frostbite lo decide una persona, pase a pase <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 31" />. O'Donnell enseña un caso en el que solaparlos da exactamente igual, y avisa de que a veces va peor <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 52" />.
+
+## Con el fotograma delante se ve lo que sobra
+
+<Desarrolla tema="ver-el-fotograma-entero" />
+
+En Frostbite el grafo se puede guardar y abrir en un navegador. Se ve quién pinta cada textura, quién la lee y qué sitio de la memoria ocupa <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 18" />. Con esa imagen encontraron memoria mal repartida y pases que podían ir en la otra cola <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 62" />.
+
+En el nuestro también se encuentran cosas. Los 68,8 MB los pone un solo pase, el de la luz, así que mover los demás de sitio no baja la cuenta, y lo único que la baja es darle menos cosas que leer. Una de las seis sobra casi entera. El material tiene cuatro bytes por píxel y el programa solo usa uno, el de lo pulido. Los otros tres son 6,2 MB que se guardan durante cuatro pases y que no mira nadie.
+
+El mapa de sombras se pinta el primero y no se lee hasta el sexto. Son 16,8 MB esperando durante cuatro pases, y aquí no molestan porque en esos cuatro hay menos memoria ocupada que en el de la luz. En un fotograma con el peor momento al principio, bajarlo hasta justo antes de la luz sería lo primero que probar. En el del laboratorio se puede hacer, y cambia algo que no es la memoria:
+
+<Laboratorio id="lab10" escena="fotograma/el-mismo-trabajo-en-otro-orden" />
+
+## Frostbite reescribió en 2016 lo que llevaba creciendo desde 2007
+
+<Desarrolla tema="historia-de-una-reescritura" />
+
+El código que dibujaba el mundo en Frostbite tenía unas 4000 líneas en 2007. En 2016 iba por 15 000, con funciones de más de 2000 <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 11" />. Daba las órdenes según las iba decidiendo, y cada textura se pedía y se soltaba a mano. En la Xbox One hay 32 MB de memoria muy rápida, y meter ahí las texturas que tocaba en cada momento era artesanía que varios equipos habían resuelto cada uno a su manera. El estudio que necesitaba algo distinto se hacía una copia del código y la cambiaba, y luego costaba mucho juntarlas otra vez.
+
+Lo rehicieron <Hito id="ms-2022-framegraph-pbrt4-rtgems-lumen">alrededor del grafo</Hito> para dejar de llevar a mano los pases y la memoria <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 12" />. Empezaron metiendo trozos enormes del código viejo en un solo pase, tal como estaban, y luego los fueron partiendo y cambiando las texturas pedidas a mano por otras del grafo <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 35" />.
+
+El grafo se acaba donde empieza lo que no sabe. Conoce qué lee cada pase y no lo que tarda, y por eso no puede decidir solo en qué orden irían mejor ni cuáles sacar a la otra cola. En 2017 eso lo dejaban para más adelante <F id="15_pap_2017_odonnell_framegraph_frostbite_gdc" en="p. 34" />. Tampoco se entera de lo que un pase lee sin decirlo, y ahí vuelven a faltar las barreras. Y todo se decide en la CPU, antes de que la GPU haya visto la escena. Si es la GPU quien descubre que no hay ninguna luz que calcular, el pase ya está en la lista y su memoria, reservada. Que la GPU decida también su propio trabajo es de lo que trata <C id="dibujo-dirigido-por-gpu">La GPU decide qué dibujar</C>.
+
+<Ejercicio id="seis-pases-a-mano" titulo="Reparte la memoria a mano" tipo="lapiz">
+
+Estos pases se ejecutan en orden. Entre paréntesis va lo que ocupa cada textura en MB.
+
+1. Pinta A (8).
+2. Lee A y pinta B (4).
+3. Lee A y pinta C (8).
+4. Lee B y C y pinta D (16).
+5. Lee D y pinta E (8).
+6. Lee E y pinta en la pantalla.
+
+¿Entre qué pases vive cada textura? ¿Cuánta memoria hace falta como poco? Busca un reparto que no use más.
+
+<Pista>
+
+Suma lo que está vivo en cada pase. En el cuarto se leen dos y se pinta otra.
+
+</Pista>
+
+<Pista>
+
+Empieza por D, que es la mayor, y coloca después las dos que coinciden con ella en el cuarto pase.
+
+</Pista>
+
+<Solucion>
+
+A vive del 1 al 3, B del 2 al 4, C del 3 al 4, D del 4 al 5 y E del 5 al 6. Lo que hay vivo en cada pase es 8, 12, 20, 28, 24 y 8 MB, así que hacen falta 28. Sin compartir serían 44.
+
+Un reparto que llega justo pone D en los MB del 0 al 16, C del 16 al 24 y B del 24 al 28. A coincide con B y C, y no con D, así que va del 0 al 8. E coincide solo con D, y va del 16 al 24, donde estaba C.
+
+Si se cogen por orden de llegada, A ocupa del 0 al 8, B del 8 al 12 y C del 12 al 20. A D le quedan libres los 8 primeros, que no le bastan, y acaba del 20 al 36. Son 8 MB de más.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-se-quite-solo" titulo="Haz que un pase se quite solo" tipo="instrumento">
+
+<Instrumento id="ins-vida-de-los-recursos" />
+
+1. Consigue que el pase de las sombras deje de ejecutarse sin quitarlo de la lista.
+2. ¿Qué otras cosas han dejado de hacer falta?
+3. Ahora haz que se ejecute un pase que no aporta nada a la imagen.
+
+<Pista>
+
+Las sombras las lee un solo pase.
+
+</Pista>
+
+<Solucion>
+
+1. Hay que dejar el mapa de sombras sin lectores. Vale con que la luz no lo lea, o con que nadie lea la luz, por ejemplo enseñando las normales.
+2. En el primer caso, nada más. El mapa ocupa 16,8 MB que ya no hay que reservar, y ninguna otra textura dependía de él. En el segundo cae también todo lo que solo servía para la luz, que son la oclusión, el difuminado y los pases que venían detrás.
+3. Basta con que pinte en algo que viene de fuera, como la pantalla o la imagen que se guarda para el fotograma siguiente. El grafo da por hecho que eso lo va a mirar alguien, y no puede saber si es verdad.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="de-pintar-a-leer" titulo="De la profundidad a las sombras" tipo="codigo">
+
+El pase de las sombras pinta un mapa de profundidad desde el sol, y el de la luz lo lee en el sombreador de píxeles. Escribe la barrera que va entre los dos.
+
+La profundidad se comprueba y se escribe en dos etapas, `VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT`, antes del sombreador, y `VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT`, después. El acceso es `VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT`, y la imagen está en `VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL`.
+
+<Pista>
+
+Parte de la barrera del color y pregúntate por cada línea si aquí cambia. Hay cinco cosas que sí.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="grafo-del-fotograma/vulkan" archivo="barrera.cpp" region="sombras" />
+
+Del lado de antes cambian el acceso, la forma y la etapa, que aquí son dos. Cambia la imagen, y cambia qué parte de ella es, que ahora es profundidad y no color. Todo lo que habla de quien lee se queda como estaba, porque lee en el mismo sitio.
+
+Hay que nombrar las dos. Una barrera hace esperar y además saca de las cachés lo que se ha escrito. Si se pone solo `LATE`, se espera también a las etapas de antes, que ya habrán acabado, pero lo que haya escrito `EARLY` puede seguir en una caché. La especificación solo promete los accesos de las etapas que se nombran. Con solo `EARLY` ni siquiera se espera a las hojas de un árbol, cuyo sombreador descarta píxeles y no deja escribir la profundidad hasta el final. Las dos faltas darían muchas veces una imagen correcta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="humo-sin-estorbar" titulo="Humo que no estorbe" tipo="diseno">
+
+Hay que añadir un pase que dibuje humo. Necesita la profundidad, para que las motas no se vean a través de las bolas, y su resultado se suma a la imagen en el pase `tono`. ¿En qué textura pinta, qué declara y en qué parte de la lista lo pones? Piensa quién va a tener que esperarlo.
+
+<Pista>
+
+La profundidad se puede usar para comparar sin escribir en ella.
+
+</Pista>
+
+<Solucion>
+
+Pinta en una textura suya, que puede ser de la mitad de tamaño porque el humo no tiene detalles finos. De la profundidad declara que la lee:
+
+<Codigo ejemplo="grafo-del-fotograma/fotograma" archivo="pases.hpp" region="humo" />
+
+La otra rama es un error fácil de cometer. Como la profundidad se pone de destino para poder comparar con ella, se declara que se cambia. El programa pinta exactamente lo mismo, y el grafo entiende que los de después tienen que leer lo que deje el humo:
+
+<Salida ejemplo="grafo-del-fotograma/fotograma" paso="humo" />
+
+Leyéndola, el humo se solapa con la geometría, que también la lee, y el fotograma solo se alarga un paso. Diciendo que la cambia, la geometría espera a que acabe el humo, y son sesenta más.
+
+En la lista puede ir en cualquier sitio entre `profundidad` y `tono`. Cuanto antes se pinte, más tiempo habrá que guardar su textura, que ocupa 4,1 MB, y pintado detrás de la luz no contaría en el peor pase. Si pintara directamente sobre la luz se ahorraría la textura, y a cambio quedaría metido entre `iluminar` y `desenfocar`, esperando a uno y haciendo esperar al otro.
+
+</Solucion>
+
+</Ejercicio>

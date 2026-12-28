@@ -1,0 +1,33 @@
+{
+  "id": "reenvio-perfecto/maleta",
+  "titulo": "Una maleta que pasa por un mostrador",
+  "determinista": true,
+  "archivos": [
+    "maleta.hpp",
+    "mostrador.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mostrador",
+      "titulo": "Directamente y por el mostrador, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mostrador.cpp -o mostrador && ./mostrador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movida facturada\ncopiada facturada"
+        }
+      }
+    },
+    {
+      "id": "mostrador-clang",
+      "titulo": "Directamente y por el mostrador, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mostrador.cpp -o mostrador && ./mostrador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movida facturada\ncopiada facturada"
+        }
+      }
+    }
+  ]
+}

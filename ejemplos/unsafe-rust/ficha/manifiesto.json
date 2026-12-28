@@ -1,0 +1,40 @@
+{
+  "id": "unsafe-rust/ficha",
+  "titulo": "Una función que comprueba el índice, y lo comprueba mal",
+  "archivos": [
+    "ficha.rs",
+    "fija.rs"
+  ],
+  "pasos": [
+    {
+      "id": "optimizado",
+      "titulo": "Optimizado, con el índice 4",
+      "orden": "rustc --edition 2024 -O ficha.rs -o f && ./f 3 && ./f 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Some('7')"
+        }
+      }
+    },
+    {
+      "id": "depurando",
+      "titulo": "Sin optimizar, con el índice 4",
+      "orden": "rustc --edition 2024 ficha.rs -o f && ./f 4",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "fija",
+      "titulo": "Optimizado, con el 4 escrito en el programa",
+      "orden": "rustc --edition 2024 -O fija.rs -o f && ./f",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGILL"
+      }
+    }
+  ],
+  "determinista": true
+}

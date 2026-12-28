@@ -1,0 +1,48 @@
+{
+  "id": "robo-de-trabajo/cola",
+  "huella": "b0650f7e040a26e01a4ef7c4fa7cba4b909c818caa6fcc05c3b7de0378e0c75b",
+  "huellas": {
+    "manifiesto": "511ecae2a5d4ae573a4d36506a9e0704aea1666589d96960e273274e0c7d09d4",
+    "archivos": [
+      {
+        "nombre": "cola.h",
+        "huella": "29f0ce55057055c74912fa8896f0c6cecff83707ebd933cbf570f1ee890643e4"
+      },
+      {
+        "nombre": "repetidas.cpp",
+        "huella": "0993188e461cc14678858ccd6c46fdf7a5e0ddfe85b9adc6b32ac939250b1ece"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:41:30.261Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 30.04
+  },
+  "pasos": [
+    {
+      "id": "con-valla",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra repetidas.cpp -o repetidas && ./repetidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin hacer 0, hechas una vez 6000000, repetidas 0\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-valla",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra \"-DVALLA=std::atomic_signal_fence(seq_cst)\" repetidas.cpp -o repetidas && ./repetidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin hacer 60201, hechas una vez 5879598, repetidas 60201\n",
+      "errores": ""
+    }
+  ]
+}

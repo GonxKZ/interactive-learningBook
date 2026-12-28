@@ -1,0 +1,92 @@
+{
+  "id": "limites-del-recolector/archivos",
+  "titulo": "Mil archivos sin cerrar",
+  "archivos": [
+    "Abre.java",
+    "Recoge.java",
+    "Cierra.java",
+    "abre.py",
+    "guarda.py",
+    "saludo.txt"
+  ],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "Java, sin cerrarlos",
+      "orden": "javac Abre.java && ulimit -n 256 && java Abre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abiertos 252, y el siguiente falla"
+        }
+      }
+    },
+    {
+      "id": "registro",
+      "titulo": "Las veces que pasa el recolector",
+      "orden": "javac Abre.java && ulimit -n 256 && java -Xlog:gc:stdout:tags Abre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y el siguiente falla"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Java, llamando al recolector cada 50, cada 100 y cada 200",
+      "orden": "javac Abre.java Recoge.java && ulimit -n 256 && for cada in 50 100 200; do bien=0; for vez in 1 2 3 4 5 6 7 8 9 10; do java Recoge $cada | grep -q 1000 && bien=$((bien + 1)); done; echo \"cada $cada, acaba $bien de 10\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cada 200, acaba"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "Python",
+      "orden": "ulimit -n 256 && python3 abre.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abiertos los 1000"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Python, con los avisos puestos",
+      "orden": "ulimit -n 256 && python3 -X dev abre.py 2>&1 | head -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ResourceWarning"
+        }
+      }
+    },
+    {
+      "id": "en-circulo",
+      "titulo": "Python, con un ciclo",
+      "orden": "ulimit -n 256 && python3 guarda.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y el siguiente falla"
+        }
+      }
+    },
+    {
+      "id": "cierra",
+      "titulo": "Java, cerrándolos",
+      "orden": "javac Cierra.java && ulimit -n 256 && java Cierra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abiertos los 1000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

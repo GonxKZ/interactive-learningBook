@@ -1,0 +1,69 @@
+{
+  "id": "iteradores-y-rangos/coste",
+  "huella": "a1f6bb3a087336c9da5d6f70a2f951aca45ef0dcf0f002c2c779a14612dcb2f1",
+  "huellas": {
+    "manifiesto": "9e89f1a55032841c53c6a665a9458b922e39a42585f48426ff32dabda18591c9",
+    "archivos": [
+      {
+        "nombre": "suma.cpp",
+        "huella": "16cd7e4a316352c474f0180f768ed462966dd90e43637286f779548b79d727ae"
+      },
+      {
+        "nombre": "fallos.cpp",
+        "huella": "926e6c56ceb9645af5981e025ce3fb57b3705353405bdbc2b1ff849aa6fa846e"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "ab1e7d8f9d642f100f2156dbbb54d0b9cae565baa478891742f6ba0f809ff07d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:13:12.443Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.75
+  },
+  "pasos": [
+    {
+      "id": "fallos",
+      "orden": "g++ -std=c++23 -O2 -g suma.cpp fallos.cpp -o fallos && for que in nada vista bucle; do valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./fallos $que 2>&1 >/dev/null | awk -v q=$que '/Mispredicts/ {gsub(\",\", \"\"); printf \"%-6s %7d\\n\", q, $3}'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nada     18536\nvista   518783\nbucle   518934\n",
+      "errores": ""
+    },
+    {
+      "id": "fallos-clang",
+      "orden": "clang++ -std=c++23 -O2 -g suma.cpp fallos.cpp -o fallos && for que in nada vista bucle; do valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./fallos $que 2>&1 >/dev/null | awk -v q=$que '/Mispredicts/ {gsub(\",\", \"\"); printf \"%-6s %7d\\n\", q, $3}'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nada     18382\nvista   518669\nbucle    18532\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -O2 suma.cpp medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nbarajados     vista / bucle = 0.9\npares delante vista / bucle = 0.8\n",
+      "errores": ""
+    },
+    {
+      "id": "medir-clang",
+      "orden": "clang++ -std=c++23 -O2 suma.cpp medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nbarajados     vista / bucle = 7.1\npares delante vista / bucle = 1.2\n",
+      "errores": ""
+    }
+  ]
+}

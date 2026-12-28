@@ -1,0 +1,50 @@
+{
+  "id": "rx-append-entries",
+  "titulo": "Lo que ocupa un AppendEntries y lo que cuesta comprobarlo",
+  "archivo": "append.c",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=gnu23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "[sizeof=40, align=8]",
+      "texto": "Un latido. Son 36 bytes de datos y cuatro de relleno."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "16 |   uint64_t de_la_previa",
+      "texto": "Con esta y la de arriba se sabe si coincide todo lo que hay delante."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "12 |   unsigned char[] orden",
+      "texto": "La orden empieza en el 12 y la estructura mide 16. Si se manda `sizeof` más el largo, van cuatro bytes de sobra."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "cmpq\t(%rdi), %rax",
+      "texto": "El mandato de quien lo manda contra el propio. Si es menor, no se mira nada más."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "cmpq\t8(%rdi), %rax",
+      "texto": "Si la de delante está más allá del final, hay un hueco."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "movq\t-8(%rcx,%rax,8), %rax",
+      "texto": "Una sola lectura del registro, tenga mil entradas o un millón."
+    }
+  ]
+}

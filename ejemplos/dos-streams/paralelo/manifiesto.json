@@ -1,0 +1,45 @@
+{
+  "id": "dos-streams/paralelo",
+  "titulo": "Una tubería repartida entre cuatro hilos",
+  "archivos": [
+    "Quien.java",
+    "Orden.java",
+    "Interfiere.java"
+  ],
+  "pasos": [
+    {
+      "id": "quien",
+      "titulo": "Ocho números y cuatro hilos",
+      "orden": "javac Quien.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Quien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "main"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "Quién respeta el orden",
+      "orden": "javac Orden.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 2 3 4 5 6 7 8 9"
+        }
+      }
+    },
+    {
+      "id": "interfiere",
+      "titulo": "Añadir a la lista mientras se recorre",
+      "orden": "javac Interfiere.java && java Interfiere 2>&1 | grep -v 'at java.base'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ConcurrentModificationException"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,74 @@
+{
+  "id": "deduccion-de-plantillas/ctad",
+  "huella": "349a1631cf256721d2fdee02f096114bacf8ba9db707cb68de160022f2278c17",
+  "huellas": {
+    "manifiesto": "fba0281848e1f05e286caeee1b22ea6e837987edb584a56e23a62aa775bafd1d",
+    "archivos": [
+      {
+        "nombre": "ctad.cpp",
+        "huella": "5a689ba555a31d157a654cd67e319505bec5a48e20d94d8adbcb0c96d071e3f2"
+      },
+      {
+        "nombre": "todo-o-nada.cpp",
+        "huella": "8fac502268ed018b9a2f555c8d4193455041c94fd98e0fb9a26400cf357b85e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:15:42.756Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ctad",
+      "orden": "g++ -std=c++23 -Wall -Wextra ctad.cpp -o ctad && ./ctad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ctad-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ctad.cpp -o ctad && ./ctad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "todo-o-nada",
+      "orden": "g++ -std=c++23 -Wall -Wextra todo-o-nada.cpp -o todo-o-nada && ./todo-o-nada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    },
+    {
+      "id": "todo-o-nada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra todo-o-nada.cpp -o todo-o-nada && ./todo-o-nada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    },
+    {
+      "id": "mitad",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMITAD todo-o-nada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "todo-o-nada.cpp: In function ‘int main()’:\ntodo-o-nada.cpp:8:19: error: wrong number of template arguments (1, should be 2)\n    8 |     std::array<int> mitad{7, 9, 4};\n      |                   ^\nIn file included from /usr/include/c++/15/bits/stl_algobase.h:64,\n                 from /usr/include/c++/15/array:45,\n                 from todo-o-nada.cpp:1:\n/usr/include/c++/15/bits/stl_pair.h:99:12: note: provided for ‘template<class _Tp, long unsigned int _Nm> struct std::array’\n   99 |     struct array;\n      |            ^~~~~\ntodo-o-nada.cpp:8:21: error: scalar object ‘mitad’ requires one element in initializer\n    8 |     std::array<int> mitad{7, 9, 4};\n      |                     ^~~~~\n"
+    },
+    {
+      "id": "mitad-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMITAD todo-o-nada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "todo-o-nada.cpp:8:10: error: too few template arguments for class template 'array'\n    8 |     std::array<int> mitad{7, 9, 4};\n      |          ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/array:102:12: note: template is declared here\n  101 |   template<typename _Tp, std::size_t _Nm>\n      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  102 |     struct array\n      |            ^\n1 error generated.\n"
+    }
+  ]
+}

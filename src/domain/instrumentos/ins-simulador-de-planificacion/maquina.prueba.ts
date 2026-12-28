@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   alternativas,
   avanzar,
+  candidatosDe,
   iniciar,
   leQueda,
   leToca,
@@ -296,6 +297,7 @@ describe('las colas que aprenden', () => {
     const { estado, sucesos } = correr(con('mlfq', 'A:95+5', { impulso: 30 }), 1);
     expect(sucesos.filter(({ tipo }) => tipo === 'impulso')).toHaveLength(1);
     expect(estado.proximoImpulso).toBe(120);
+    expect(estado.impulsos).toEqual([95]);
   });
 
   it('las demás políticas no hacen caso del impulso', () => {
@@ -406,5 +408,43 @@ describe('los números de la configuración', () => {
     expect(enorme.reglas).toMatchObject({ cuanto: 10_000, cambio: 1000, impulso: null });
     expect(enorme.trabajos[0]).toMatchObject({ llega: 10_000, dura: 10_000, billetes: 100, disco: null });
     expect(listos(enorme)).toEqual([]);
+  });
+});
+
+describe('lo que se decide en cada trozo', () => {
+  const elecciones = (configuracion: Configuracion, pasos?: number) =>
+    correr(configuracion, pasos).estado.tramos.map(({ elecciones: suyas = [] }) =>
+      suyas
+        .map(
+          ({ cuando, nivel, candidatos }) =>
+            `${String(cuando)}@${String(nivel)} ${candidatos.map(({ nombre, medida }) => `${nombre}${String(medida)}`).join(' ')}`,
+        )
+        .join('; '),
+    );
+
+  it('se apunta con lo que miraba la política, en el orden de la cola', () => {
+    expect(elecciones(con('stcf', 'A:0+20 B:5+10'))).toEqual(['0@2 A20', '5@2 A15 B10', '15@2 A15']);
+    expect(elecciones(con('sjf', 'A:0+20 B:0+10'))).toEqual(['0@2 A20 B10', '10@2 A20']);
+    expect(elecciones(con('fifo', 'A:0+3 B:0+4'))).toEqual(['0@2 A0 B0', '3@2 B0']);
+    expect(elecciones(con('pasos', 'A:0+10 B:0+10'), 1)).toEqual(['0@2 A0 B0']);
+  });
+
+  it('si sigue el mismo, solo se apunta cuando podía haber cambiado algo', () => {
+    // A corre solo hasta el 12: al bajar de cola se apunta, y cuando llega B, también.
+    expect(elecciones(con('mlfq', 'A:0+30 B:12+5'))).toEqual([
+      '0@2 A2; 10@1 A1',
+      '12@2 A1 B2',
+      '17@1 A1; 25@0 A0',
+    ]);
+    expect(elecciones(con('turnos', 'A:0+30'))).toEqual(['0@2 A0']);
+  });
+
+  it('en la cola están los listos, y nadie más', () => {
+    const estado = iniciar(con('loteria', 'A:0+5 B:0+5 C:9+5'));
+    expect(candidatosDe(estado).map(({ nombre }) => nombre)).toEqual(['A', 'B']);
+  });
+
+  it('un rato parado o retenido no se elige', () => {
+    expect(elecciones(con('fifo', 'A:4+1'))).toEqual(['', '4@2 A0']);
   });
 });

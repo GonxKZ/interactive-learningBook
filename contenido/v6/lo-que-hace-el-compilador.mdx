@@ -1,0 +1,618 @@
+Esta función suma los cuadrados de unos números.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/llamada" archivo="sumas.cpp" region="suma" />
+
+Quien los eleva al cuadrado está en otro archivo.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/llamada" archivo="cuentas.cpp" region="todo" resalta="1" />
+
+La hemos compilado con `-O2` y la hemos medido con cuatro mil números.
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="separados" />
+
+<Predice id="con-flto" pregunta="Volvemos a compilar los mismos archivos con una opción más, `-flto`. ¿Cuánto tarda ahora cada vuelta?">
+  <Opcion>Lo mismo, porque hay que hacer las mismas cuentas</Opcion>
+  <Opcion>Unos 10 ciclos</Opcion>
+  <Opcion correcta>Unos 3 ciclos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="juntos" />
+
+Sumar dos `double` tarda tres ciclos en este procesador <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 139" />, y cada suma necesita la anterior. De la llamada no queda nada.
+
+  </Respuesta>
+</Predice>
+
+Lo único que le faltaba al compilador era ver el otro archivo. En <C id="optimizacion" /> abrimos un compilador para mirar cómo cambia un programa sin que se note. Aquí lo miraremos desde fuera, con un reloj, y casi siempre encontraremos algo que sabía hacer y no ha hecho porque no podía asegurar que estuviera bien. Hay tres dudas que se repiten: qué hay en otro archivo, si dos punteros llevan al mismo sitio y a qué función va una llamada virtual. Las tres se le pueden quitar.
+
+<Nota titulo="Cómo se ha medido">
+
+El programa se queda fijo en un núcleo y le pregunta a él, con la instrucción `rdpru`, cuántos ciclos ha dado antes y después de cien repeticiones. Se apunta la más corta. Contar ciclos en vez de segundos quita de en medio la frecuencia, que en un portátil cambia a cada momento. Los datos caben en la caché, salvo donde se diga otra cosa.
+
+</Nota>
+
+## Lo que hay que poder asegurar
+
+<Desarrolla tema="lo-que-puede-demostrar" />
+
+Las dos funciones siguientes preguntan en cada vuelta cuánto mide el texto. La primera cuenta las aes y la segunda cambia las mayúsculas por minúsculas y al revés.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/longitud" archivo="longitud.c" region="cuenta" />
+
+<Codigo ejemplo="lo-que-hace-el-compilador/longitud" archivo="longitud.c" region="cambia" />
+
+`strlen` no tiene apuntada la respuesta. Recorre el texto hasta que encuentra el 0 del final, así que ejecutadas al pie de la letra las dos dan $n$ paseos por un texto de $n$ letras.
+
+<Predice id="dos-strlen" pregunta="Hemos contado las instrucciones que ejecutan con 10 000, 20 000 y 40 000 letras. ¿Qué pasa al doblar el texto?">
+  <Opcion>En las dos se doblan</Opcion>
+  <Opcion>En las dos se multiplican por cuatro</Opcion>
+  <Opcion correcta>En `cuenta_aes` se doblan y en `cambia` se multiplican por cuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="lo-que-hace-el-compilador/longitud" paso="contar" />
+
+GCC ha sacado `strlen` del bucle de `cuenta_aes` y la llama una vez. En el de `cambia` la ha dejado donde estaba. La tercera fila es la función que viene ahora.
+
+  </Respuesta>
+</Predice>
+
+En `cambia` podemos sacar `strlen` del bucle a mano.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/longitud" archivo="longitud.c" region="una-vez" />
+
+Con 40 000 letras, esta ejecuta casi siete mil veces menos instrucciones que `cambia`. GCC no la ha escrito así por su cuenta, y tenía un motivo. `cuenta_aes` no escribe en el texto, y entonces `strlen` contesta siempre lo mismo. `cambia` escribe una letra en cada vuelta. Para que el texto pasara a medir otra cosa tendría que escribir un 0 en alguna parte, y al cambiar una letra de mayúscula a minúscula eso no pasa. Con letras es verdad. Mira qué hacen las dos con un texto que tiene un espacio.
+
+<Salida ejemplo="lo-que-hace-el-compilador/longitud" paso="espacio" />
+
+El bit que distingue la `a` de la `A` vale 32, y el espacio es justo el byte 32. Al cambiárselo sale un 0 (en la salida lo hemos pintado como un `0`), el texto pasa a medir cuatro letras y `cambia` se para a la mitad. La que mide una sola vez llega hasta el final. Con un espacio en el texto las dos funciones no hacen lo mismo, así que sacar `strlen` del bucle habría sido cambiar el programa.
+
+Un compilador puede hacer lo que quiera mientras no se note desde fuera, que es la {/* sin enlazar: regla como si */}regla «como si» de <C id="optimizacion" />. Tiene que valer con cualquier dato que le pueda llegar a la función, y para demostrarlo solo cuenta con lo que está escrito. Si no llega a estar seguro, deja lo que había. Muchas veces quien programa sabe algo que en el código no pone. En casi todo el capítulo lo que haremos es ponerlo.
+
+Estas son las optimizaciones que más vas a encontrar.
+
+<Comparativa titulo="Las optimizaciones más comunes y su condición">
+
+| Optimización | Qué cambia | Qué hace falta saber |
+|---|---|---|
+| Propagar constantes | Pone el número en lugar del nombre <F id="mit-6172-2018-lec09" en="p. 11" /> | Que por ahí siempre vale lo mismo |
+| Quitar cuentas repetidas | Guarda el resultado de la primera <F id="mit-6172-2018-lec09" en="p. 11" /> | Que los datos no han cambiado entre las dos |
+| Sacar del bucle | Hace una vez lo que da siempre lo mismo <F id="mit-6172-2018-lec09" en="p. 11" /> | <Epi c="observacion">Que dentro no se escribe nada de lo que lee</Epi> |
+| Quitar código muerto | Borra lo que no usa nadie <F id="mit-6172-2018-lec09" en="p. 12" /> | Que además no se nota desde fuera |
+| Insertar funciones | Copia el cuerpo en el sitio de la llamada <F id="mit-6172-2018-lec09" en="p. 11" /> | <Epi c="observacion">Qué función es, y tener su cuerpo delante</Epi> |
+| Reducir la fuerza | Cambia una cuenta por otra más barata <F id="mit-6172-2018-lec09" en="p. 12" /> | Que dan lo mismo con cualquier dato |
+| Vectorizar | Hace varias vueltas con una instrucción <F id="mit-6172-2018-lec09" en="p. 12" /> | <Epi c="observacion">Que una vuelta no necesita lo que escribe otra</Epi> |
+
+</Comparativa>
+
+## Hacer menos cuentas
+
+<Desarrolla tema="reglas-de-bentley" />
+
+Jon Bentley reunió reglas para que un programa trabaje menos. En el curso 6.172 del MIT las han puesto al día, y se han quedado con las que solo tratan de trabajo <F id="mit-6172-2018-lec02" en="p. 5" />. Llaman *trabajo* al total de operaciones que ejecuta el programa con unos datos <F id="mit-6172-2018-lec02" en="p. 2" />. Son veintidós, en cuatro grupos. Más adelante en el mismo curso vuelven a sacar la lista y tachan las que el compilador no hace por ti <F id="mit-6172-2018-lec09" en="p. 11" />. Quedan sin tachar doce.
+
+<Comparativa titulo="Las reglas de Bentley del curso del MIT, y a quién le tocan">
+
+| Grupo | El compilador | Tú |
+|---|---|---|
+| Datos | Ninguna <F id="mit-6172-2018-lec09" en="p. 11" /> | Las siete: empaquetar, guardar algo de más para no buscarlo, calcular antes, calcular al compilar, recordar resultados, esperar a que haga falta y saltarse los ceros <F id="mit-6172-2018-lec02" en="p. 6" /> |
+| Lógica | Constantes, cuentas repetidas, álgebra, no seguir preguntando cuando ya se sabe, y a veces ordenar o juntar preguntas <F id="mit-6172-2018-lec09" en="p. 11" /> | Un camino corto para el caso corriente <F id="mit-6172-2018-lec09" en="p. 11" /> |
+| Bucles | Sacar cuentas, desenrollar, y a veces juntar bucles y quitar vueltas inútiles <F id="mit-6172-2018-lec09" en="p. 11" /> | Poner un centinela al final <F id="mit-6172-2018-lec09" en="p. 11" /> |
+| Funciones | Insertarlas y quitar la recursión del final <F id="mit-6172-2018-lec09" en="p. 11" /> | Dejar de llamarse cuando queda poco <F id="mit-6172-2018-lec09" en="p. 11" /> |
+
+</Comparativa>
+
+En este capítulo tenemos las dos columnas. El `strlen` de `cuenta_aes` lo ha sacado GCC, y el de `cambia` lo has tenido que sacar tú.
+
+La primera fila es tuya entera. Cómo se guardan los datos se nota en todo el programa, y cambiarlo pide saber para qué son. Vamos a aplicar una de esas reglas, la de no hacer cuentas que no sirven. En un juego hay partículas que ya han muerto y siguen en el array esperando a que alguien las aproveche. Esta función las mueve a todas.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/muertas" archivo="muertas.cpp" region="todas" />
+
+Esta otra se salta las muertas.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/muertas" archivo="muertas.cpp" region="vivas" resalta="3" />
+
+Con la mitad de las partículas muertas, repartidas al azar, la segunda ejecuta la cuarta parte menos de instrucciones.
+
+<Salida ejemplo="lo-que-hace-el-compilador/muertas" paso="instrucciones" />
+
+<Predice id="menos-trabajo" pregunta="Hay 131 072 partículas. ¿Cuánto tarda la segunda, comparada con la primera?">
+  <Opcion>La cuarta parte menos, lo mismo que en instrucciones</Opcion>
+  <Opcion>Algo menos, aunque no tanto</Opcion>
+  <Opcion correcta>Más del triple</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="lo-que-hace-el-compilador/muertas" paso="ciclos" />
+
+El `if` sale unas veces que sí y otras que no, sin ningún orden. El procesador tiene que apostar por un lado antes de saberlo, falla casi una de cada dos veces, y en cada fallo tira lo que llevaba adelantado.
+
+  </Respuesta>
+</Predice>
+
+Hay otra cosa que no se ve en el código fuente. En `mueve_todas`, GCC mueve cuatro partículas a la vez. Con el `if` en medio va de una en una.
+
+La misma medida, con cuatro mil partículas, habría dicho otra cosa.
+
+<Salida ejemplo="lo-que-hace-el-compilador/muertas" paso="pocas" />
+
+Son pocas, y son las mismas en las cien repeticiones. El procesador acaba sabiéndose de memoria la lista de vivas y muertas y ya no falla. Una prueba demasiado pequeña mide lo bien que se aprende la prueba, y de cómo lo hace hablamos en <C id="prediccion-de-saltos" />.
+
+Reducir el trabajo es una buena primera idea, y así lo dicen en el curso, en la misma página en la que avisan de que no siempre reduce el tiempo <F id="mit-6172-2018-lec02" en="p. 3" />. En los ejercicios hay una manera de no mover las muertas que sí sale a cuenta.
+
+## Copiar la función donde se la llama
+
+<Desarrolla tema="insertar-funciones" />
+
+Volvamos a la suma de cuadrados. Este es el bucle con los archivos compilados por separado.
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="bucle" />
+
+Este, con `-flto`.
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="bucle-junto" />
+
+GCC ha copiado el cuerpo de `cuadrado` en el lugar de la llamada, que es lo que en <C id="optimizacion" /> llamamos {/* sin enlazar: expansión en línea */}expansión en línea, y aquí diremos *insertar*. Una vez dentro, ha podido hacer más. Lee los números de dos en dos y los multiplica con un solo `mulpd`. Las sumas las hace de una en una, porque son de decimales y en otro orden podrían dar otro resultado, y esos tres ciclos por suma son los que quedan.
+
+Con enteros el orden da igual, y se nota.
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="enteros" />
+
+La primera línea es sin `-flto` y la segunda, con él. Ahorrarse la llamada es solo el principio. Mientras había una llamada en medio, el compilador no podía juntar varias vueltas, ni sacar cuentas del bucle, ni saber qué constantes entran. Se le puede preguntar por qué no la ha insertado.
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="no-se-ve" />
+
+`function body not available`. El cuerpo no está. Cuando compila `sumas.cpp`, GCC solo tiene de `cuadrado` lo que pone en `cuentas.hpp`, que es cómo se la llama. Cada archivo con lo que incluye es una <T id="unidad-de-traduccion">unidad de traducción</T>, y se compila sin mirar las demás.
+
+En C++, lo corriente es poner las funciones pequeñas enteras en la cabecera, con `inline` delante. La palabra lleva a engaño. La norma dice que con ella se prefiere que la función se inserte, y a continuación que nadie está obligado a hacerlo <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.2.8, p. 213" />. Lo que sí hace es dejar que el mismo cuerpo esté en varias unidades sin que el enlazador proteste (<C id="unidades-de-traduccion" />). Con eso el compilador ya lo puede ver, y él decide.
+
+A veces decide que no. Cada llamada insertada es otra copia del cuerpo, y si el código crece demasiado deja de caber en la caché de instrucciones <F id="mit-6172-2018-lec09" en="p. 41" />. En <C id="optimizacion" /> una función pequeña copiada en ocho sitios casi doblaba lo que ocupaba el archivo.
+
+## Un total que va y vuelve de la pila
+
+<Desarrolla tema="el-precio-de-la-convencion-de-llamada" />
+
+Mira otra vez el bucle con la llamada. Hay dos instrucciones que no salen de ninguna línea del programa. Antes de llamar, `movsd QWORD PTR [rsp+0x8],xmm1` guarda en la pila el total que se lleva sumado, y después otra lo vuelve a coger.
+
+`cuadrado` no toca `xmm1`, pero eso está en el otro archivo y quien compila este no lo sabe. Lo que sabe es la <T id="convencion-de-llamada">convención de llamada</T>, que dice qué registros tiene que devolver una función como los encontró. Un valor que haya que conservar durante una llamada se pone en uno de esos. En Linux no hay ninguno que sirva para un `double`.
+
+<Comparativa titulo="Registros que una función tiene que devolver como estaban, en 64 bits">
+
+| | Linux | Windows |
+|---|---|---|
+| Enteros y direcciones | `rbx`, `rbp` y de `r12` a `r15` <F id="agner-2023-calling-conventions" en="p. 10, tabla 4" /> | Esos y además `rsi` y `rdi` <F id="agner-2023-calling-conventions" en="p. 10, tabla 4" /> |
+| Vectoriales | Ninguno <F id="agner-2023-calling-conventions" en="p. 10, tabla 4" /> | De `xmm6` a `xmm15`, sus 128 bits de abajo <F id="agner-2023-calling-conventions" en="p. 10, tabla 4" /> |
+
+</Comparativa>
+
+GCC sabe compilar una función con la convención de Windows, aunque el programa sea de Linux. Basta con ponerle un atributo.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/llamada" archivo="sumas.cpp" region="windows" />
+
+`cuadrado_en_windows` está en `cuentas.cpp`, tampoco se puede insertar y calcula lo mismo.
+
+<Predice id="en-windows" pregunta="La de Linux tardaba unos 12 ciclos por vuelta. ¿Y esta?">
+  <Opcion>Lo mismo, porque la llamada sigue estando</Opcion>
+  <Opcion correcta>Menos de la mitad</Opcion>
+  <Opcion>Un poco más, porque hay más registros que conservar</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="windows" />
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="bucle-windows" />
+
+El total se queda en `xmm6` durante la llamada, y no pasa por la memoria.
+
+  </Respuesta>
+</Predice>
+
+Para saber de dónde salían los doce ciclos de antes hemos medido por separado las partes de aquel bucle. La primera medida es de un bucle que solo guarda el total en la pila, lo vuelve a leer y le suma un 1. La última, de uno que llama a una función vacía.
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="partes" />
+
+Tres de los doce son la suma y los otros nueve, guardar y leer. Cada vuelta tiene que esperar al total de la anterior, que está en la pila, y esas tres cosas van una detrás de otra. La llamada cuesta unos cinco y no se nota, porque no espera a ningún total y el procesador la va haciendo mientras tanto. Con la convención de Windows, de esa espera solo queda la suma, que son tres. Entonces lo que más tarda es la llamada.
+
+Windows tampoco lo regala. Una función que necesite más de los seis registros vectoriales que se pueden pisar tiene que guardar los demás al entrar y devolverlos al salir. Aquí lo paga una vez `suma_en_windows`, fuera del bucle. Cada convención apuesta por una clase de programa, y no se cambia función a función, porque todos los que llaman tienen que estar de acuerdo (<C id="abi-y-ffi" />). Lo que está en tu mano es que en los bucles que más pesan no queden llamadas.
+
+## El viento que cambia mientras sopla
+
+<Desarrolla tema="alias" />
+
+Esta función suma el mismo empujón a la velocidad de todas las partículas.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/viento" archivo="viento.cpp" region="empuja" />
+
+<Predice id="viento-dentro" pregunta="`vx` son seis unos, y como viento le damos la dirección del primero, `empuja(vx, &vx[0], 6)`. ¿Qué queda en `vx`?">
+  <Opcion>2 2 2 2 2 2</Opcion>
+  <Opcion correcta>2 3 3 3 3 3</Opcion>
+  <Opcion>2 3 4 5 6 7</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="lo-que-hace-el-compilador/viento" paso="mismo-sitio" />
+
+En la primera vuelta el viento vale 1 y el primer número pasa a valer 2. Ese número es el viento, así que a los demás se les suma 2.
+
+  </Respuesta>
+</Predice>
+
+El viento es aquí el primer número de `vx`, y deja de ser el mismo en cuanto el bucle escribe en él. Es difícil que alguien quiera un viento así, y es lo que dice el programa. Si GCC leyera el viento una vez y sumara de cuatro en cuatro, saldrían seis doses. Con `-O2` lo vuelve a leer en cada vuelta y suma de uno en uno, y lo paga siempre, también cuando el viento está en otro sitio. A esa duda la llamamos <T id="aliasing">aliasing</T>.
+
+Se la podemos quitar de dos maneras. Una es prometerle que los dos punteros no se cruzan, con <T id="restrict">`restrict`</T>. En C++ no existe, y GCC y Clang lo admiten con dos guiones bajos delante.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/viento" archivo="viento.cpp" region="restrict" />
+
+La otra es copiar el viento a una variable de la función.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/viento" archivo="viento.cpp" region="copia" />
+
+A una variable de la que nadie tiene la dirección no se llega con un puntero. Aquí no hay ninguna promesa que se pueda incumplir, es C++ corriente y dice con más claridad lo que queríamos, que el viento es el que había al empezar.
+
+<Salida ejemplo="lo-que-hace-el-compilador/viento" paso="ciclos" />
+
+Casi cuatro veces menos, y con las dos igual. Si te equivocas con `restrict`, el programa tiene comportamiento indefinido y nadie está obligado a avisarte. Si te equivocas con la copia, el programa hace lo que pone. Siempre que valga la copia, es mejor.
+
+Con `-O3`, GCC también vectoriza la primera sin que le digas nada.
+
+<Salida ejemplo="lo-que-hace-el-compilador/viento" paso="o3" />
+
+*Loop versioned* quiere decir que ha escrito dos bucles, el rápido y el prudente. Al entrar compara las direcciones y elige uno. No ha resuelto la duda al compilar y la ha dejado para cuando el programa corra, a cambio de más código y de una pregunta en cada llamada.
+
+## Una llamada que no dice a quién
+
+<Desarrolla tema="desvirtualizar" />
+
+Un dibujo tiene círculos y rectángulos, y cada uno sabe calcular su área.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/areas" archivo="formas.hpp" region="formas" />
+
+<Codigo ejemplo="lo-que-hace-el-compilador/areas" archivo="suma.cpp" region="suma" />
+
+`forma->area()` es una {/* sin enlazar: función virtual */}llamada virtual. Dentro de cada objeto hay un puntero a la tabla de su clase, y la dirección de la función se busca ahí en cada vuelta. Hemos medido el bucle con repartos distintos.
+
+<Salida ejemplo="lo-que-hace-el-compilador/areas" paso="normal" />
+
+Las filas de 12 ciclos se parecen mucho a las del principio, donde la llamada iba siempre a la misma función y se sabía cuál. Buscar la dirección en una tabla apenas se nota si está en la caché y el procesador acierta a dónde se va a saltar. Con mitad y mitad falla a menudo, y sube a más de 21. Lo caro, en los dos casos, es que la función no se puede insertar.
+
+Con `-flto` el compilador tiene delante las dos áreas.
+
+<Salida ejemplo="lo-que-hace-el-compilador/areas" paso="lto" />
+
+Sigue igual. Ver los cuerpos no le dice a cuál de los dos va la llamada, porque depende de cada objeto. Para saberlo tiene que ayudarle algo más.
+
+<RayosX id="rx-llamada-virtual-promovida" />
+
+- En `de_un_rectangulo`, el tipo lleva `final`. Nadie puede heredar de `Rectangulo`, así que un `Rectangulo&` es un rectángulo seguro, y la llamada desaparece.
+- En `de_un_circulo` podría llegar algo que herede de `Circulo` y calcule el área de otra manera. En este archivo no hay nada así, y GCC apuesta a que será un círculo corriente. Saca de la tabla la dirección de la función, la compara con la de `Circulo::area` y, si es esa, sigue con el cuerpo ya insertado. Si no lo es, salta a la que haya sacado. El manual lo llama llamada directa especulativa, y dice que se prueba cuando el conjunto de funciones posibles es pequeño, mejor si es una <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-fdevirtualize-speculatively»" />. Clang no lo hace aquí.
+- En `de_una_forma` no hay nada que apostar.
+
+Falta un caso. Si se compila el programa entero y en todo él hay una sola clase que herede de `Forma`, la llamada solo puede ir a un sitio. Este programa solo tiene círculos, y a Clang le hemos dicho que no habrá más clases que las que ve.
+
+<Salida ejemplo="lo-que-hace-el-compilador/areas" paso="una-clase" />
+
+<Salida ejemplo="lo-que-hace-el-compilador/areas" paso="bucle-una-clase" />
+
+Ya no hay ni comparación. A cambio hemos prometido algo sobre el programa entero, y la promesa se rompe si después carga una biblioteca que trae otra forma.
+
+## Todos los archivos a la vez
+
+<Desarrolla tema="optimizar-con-el-programa-entero" />
+
+Llevamos medio capítulo usando `-flto` sin decir qué hace. Se compila igual, archivo a archivo, y lo que cambia es lo que se guarda en cada `.o`.
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="objeto" />
+
+El archivo normal tiene el código de las tres funciones, cada una con su `ret`. En el otro no hay ni una instrucción. Hay secciones con el programa en la <T id="representacion-intermedia">representación intermedia</T> de GCC, a medio compilar. Cuando el enlazador las encuentra, se las devuelve al compilador, que ya las tiene todas y genera el código entonces. De ahí el nombre, *link-time optimization* o LTO, que es como se llama a optimizar entre módulos cuando se hace al enlazar <F id="llvm-2026-lto" en="«Description»" />.
+
+Con todo delante se puede insertar una función de otro archivo, y no es lo único. Mira el nombre que le ha puesto GCC a la función en la última línea del bucle sin llamada, `suma(double const*, int) [clone .constprop.0]`. *Constprop* es propagación de constantes. Ha visto que en todo el programa `suma` se llama siempre con 4096, y ha hecho una copia en la que `n` ya no está. También puede quitar las funciones a las que no llama nadie, cosa que un archivo suelto no puede saber, y contar las clases que heredan de otra, como en el apartado anterior.
+
+Hay que pagarlo. Con un `.o` normal, cambiar una línea obliga a compilar un archivo y enlazar. Con LTO, enlazar es compilar otra vez el programa entero. Si se junta todo en un solo módulo hay que tenerlo a la vez en la memoria, y una parte del trabajo ya no se puede repartir entre varios núcleos <F id="johnson-2017-thinlto" en="§1, p. 111" />.
+
+## Cada archivo con un resumen de los demás
+
+<Desarrolla tema="thinlto" />
+
+Para insertar `cuadrado` en `suma` no hacía falta tener delante el programa entero. Bastaba con saber que `cuadrado` existe, que es muy corta y en qué archivo está.
+
+De ahí sale <Define id="thinlto">ThinLTO</Define>, que publicaron en 2017 Teresa Johnson, Mehdi Amini y Xinliang David Li <F id="johnson-2017-thinlto" en="p. 111" />. Trabaja en tres pasos <F id="clang-2026-thinlto" en="«Introduction»" />.
+
+1. Cada archivo se compila por su lado y deja en el `.o` su representación intermedia y un resumen.
+2. Al enlazar se juntan solo los resúmenes, y con ellos se decide qué función necesita cada archivo de los demás. Es lo único que no se puede repartir.
+3. Cada archivo se termina de compilar por su lado, a la vez que los otros, y coge copias de lo que le han dicho.
+
+Esto es lo que ponen los resúmenes de nuestros dos archivos. Hemos dejado lo que importa.
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="resumen" />
+
+`cuadrado` son dos instrucciones, y nadie ha prohibido insertarla. `suma` son quince, y llama a la número 2 de su lista, que está en la última línea y es `cuadrado`. (El número del final, `guid`, se calcula con el nombre, y con él se encuentran los de un archivo y otro.) Con eso basta.
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="importa" />
+
+Los mismos tres ciclos. En el artículo solo se copian funciones de menos de 100 instrucciones. A las que llama una función copiada se les pide que tengan menos de 70, y así cada vez menos, porque cuanto más lejos están, menos probable es que se acaben insertando <F id="johnson-2017-thinlto" en="§4, p. 114" />. Si hay un perfil y la llamada es de las que más se ejecutan, el límite sube a 300 <F id="johnson-2017-thinlto" en="§8, p. 116" />.
+
+## Contarle lo que pasa de verdad
+
+<Desarrolla tema="optimizacion-guiada-por-perfil" />
+
+Con la suma de áreas nos hemos quedado en 12 ciclos. El compilador no puede saber que en tus dibujos casi todo son círculos, porque eso está en los datos. Se le puede enseñar, ejecutando el programa una vez con datos de verdad. A compilar con lo que se ha apuntado en una ejecución se le llama <Define id="optimizacion-guiada-por-perfil">optimización guiada por perfil</Define>, o PGO. Con GCC son tres órdenes.
+
+1. Compilar con `-fprofile-generate`. El programa sale con contadores por todas partes.
+2. Ejecutarlo. Al terminar deja sus cuentas en un archivo.
+3. Compilar otra vez con `-fprofile-use`, que las lee.
+
+Lo hemos hecho con un dibujo en el que el 98 % de las formas son círculos, y además con `-flto`. En el perfil pone cuántas veces se ha ejecutado cada camino y a qué funciones ha ido cada llamada virtual. Clang deja verlo.
+
+<Salida ejemplo="lo-que-hace-el-compilador/areas" paso="clang" />
+
+Este es el bucle que genera GCC con el suyo.
+
+<Salida ejemplo="lo-que-hace-el-compilador/areas" paso="bucle" />
+
+Se entra por la mitad, en el `mov rdi`. Con tres lecturas se llega del array al objeto, del objeto a la tabla de su clase y de la tabla a la dirección de la función, y esa dirección se compara con la de `Circulo::area`, que está en `r12`. Si es la misma, `je` va a la primera línea, donde está el área del círculo ya insertada. Si no lo es, se guarda el total y se hace la llamada. Es la misma apuesta de `de_un_circulo`, y esta vez no sale del código. Sale del perfil. Se llama <Define id="promocion-de-llamada-indirecta">promoción de llamada indirecta</Define>.
+
+<Predice id="sin-circulos" pregunta="El perfil decía que casi todo eran círculos. ¿Qué pasa si le damos un dibujo que solo tiene rectángulos?">
+  <Opcion>Calcula mal las áreas</Opcion>
+  <Opcion>Tarda bastante más que sin perfil</Opcion>
+  <Opcion correcta>Tarda lo mismo que sin perfil</Opcion>
+  <Respuesta>
+
+Mal no puede calcular, porque la comparación se hace siempre. Cuando no acierta, lo que se añade es comparar y no saltar, y como con todo rectángulos el procesador adivina que no va a saltar, no se nota. Es la última fila de la segunda tabla que viene ahora.
+
+  </Respuesta>
+</Predice>
+
+Hacen falta las dos cosas, el perfil y el cuerpo. Con el perfil solo, sin `-flto`, GCC sabe a quién hay que insertar y no lo tiene.
+
+<Salida ejemplo="lo-que-hace-el-compilador/areas" paso="sin-lto" />
+
+Con las dos, los dibujos con un 98 % de círculos pasan de 12 ciclos a menos de 4.
+
+<Salida ejemplo="lo-que-hace-el-compilador/areas" paso="perfil" />
+
+En Clang, con ThinLTO y su perfil, pasa lo mismo que en GCC con los dos.
+
+<Salida ejemplo="lo-que-hace-el-compilador/areas" paso="clang-perfil" />
+
+### Una función que no salió en el perfil
+
+Nuestro perfil valía también para dibujos muy distintos. No siempre hay tanta suerte. Este programa tiene dos funciones, una que mueve las partículas y otra que cuenta las que tocan el suelo.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/perfil" archivo="particulas.cpp" region="mueve" />
+
+<Codigo ejemplo="lo-que-hace-el-compilador/perfil" archivo="particulas.cpp" region="tocan" />
+
+Sin perfil tardan esto.
+
+<Salida ejemplo="lo-que-hace-el-compilador/perfil" paso="sin-perfil" />
+
+Ahora sacamos el perfil de una ejecución en la que solo se cuentan las que tocan el suelo, y medimos las dos.
+
+<Salida ejemplo="lo-que-hace-el-compilador/perfil" paso="con-tocan" />
+
+La que salía en el perfil va ocho veces más rápido. La otra va peor que si no hubiera perfil. En el tamaño de cada una se ve qué ha hecho GCC.
+
+<Salida ejemplo="lo-que-hace-el-compilador/perfil" paso="tamano" />
+
+A la que más se ejecutaba le ha dedicado 224 bytes. Con `-fprofile-use` se encienden varias optimizaciones que alargan el código, como desenrollar bucles o vectorizar todos los que se pueda <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-fprofile-use»" />. Lo que en el perfil no se ha ejecutado nunca se compila para que ocupe poco, aunque vaya más lento <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-fprofile-partial-training»" />, y `mueve` se ha quedado en 85 bytes. (En `con-mueve` el perfil era el de la otra, y es `tocan_el_suelo` la que ha encogido.) Un perfil dice lo que importa y también lo que no. Si tu prueba no pasa por el menú, para el compilador el menú da igual.
+
+De `tocan_el_suelo` hay además un trozo suelto de 23 bytes, *la parte fría*. Dentro de una función también se separan los caminos que casi no se usan, y se llevan a otra zona del programa. Los que sí se usan quedan seguidos, con menos saltos por medio y menos caché ocupada con código que no se va a ejecutar <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-freorder-blocks-and-partition»" />. En este instrumento eres tú quien pone el perfil.
+
+<Instrumento id="ins-disposicion-por-perfil" escena="un-error-que-casi-no-pasa" />
+
+## El perfil que ya tienes en marcha
+
+<Desarrolla tema="perfiles-de-produccion" />
+
+En un servidor grande cuesta encontrar una buena ejecución de prueba. El código cambia muy deprisa, hacen falta otros muchos servicios para que funcione, y los datos de verdad no se pueden guardar así como así. Además, un programa lleno de contadores va tan despacio que ya no se comporta igual <F id="chen-2016-autofdo" en="§1, p. 12" />.
+
+La idea de AutoFDO es no usar ninguna prueba. El programa que ya está funcionando, sin contadores, se mira de vez en cuando con el contador de muestras del propio procesador, y con esas muestras se compila la versión siguiente <F id="chen-2016-autofdo" en="§1, p. 12" />. Un procesador puede recordar los últimos saltos que ha dado, y leer esa lista cada cierto tiempo cuesta muy poco <F id="panchenko-2019-bolt" en="§2.1, p. 2" />.
+
+Así el perfil llega siempre tarde, porque es de la versión anterior. Si se apunta «línea 412 del archivo», añadir una línea al principio lo descoloca todo. Por eso se apunta la función y cuántas líneas hay desde que empieza, y un cambio en una función no estropea las demás. En una de sus aplicaciones, que cambiaba muy deprisa, un perfil de tres semanas perdía un 2 o un 3 % de rendimiento, y uno de seis meses conservaba todavía la mitad de la mejora <F id="chen-2016-autofdo" en="§5.3, p. 20" />.
+
+Midieron las dos cosas en sus servidores. Con el perfil de contadores ganaban un 12,4 % de media y con el de muestras, un 10,5 % <F id="chen-2016-autofdo" en="tabla 1, p. 19" />. En la misma página hay otra tabla, con programas de prueba conocidos, y en ella la optimización con perfil hizo que `462.libquantum` fuera un 10,4 % más lento. Aunque el perfil sea perfecto, quien decide qué hacer con él sigue siendo un compilador, y a veces se equivoca.
+
+## Cambiar de sitio lo ya compilado
+
+<Desarrolla tema="optimizar-el-binario-enlazado" />
+
+Al volver a llevar las muestras al código fuente se pierde algo. Imagina una función con un `if`, copiada en los dos sitios que la llaman.
+
+```cpp
+int daño(int golpe) {
+    if (golpe > 0) return golpe * 2;  // desde `ataca` siempre es verdad
+    return 0;                         // desde `cura`, nunca
+}
+```
+
+En el programa compilado hay dos copias del `if`, y en cada una se va siempre por el mismo lado. En el código fuente solo hay uno. Si al sumar las muestras de las dos copias sale mitad y mitad, el compilador ya no puede saber qué camino conviene poner primero en cada sitio. El ejemplo es, con otros nombres, el de los autores de BOLT <F id="panchenko-2019-bolt" en="§2.2 y figura 2, p. 3" />.
+
+BOLT es un <Define id="optimizador-de-binarios">optimizador de binarios</Define>. Coge el ejecutable ya enlazado y las muestras, que hablan justo de esas direcciones, y lo escribe otra vez con el código en otro orden. Pone seguidos los bloques que se ejecutan uno detrás de otro, aparta los que casi no se usan y junta las funciones que se llaman entre ellas <F id="llvm-2026-bolt-readme" en="«Step 3»" />. También inserta alguna función muy corta <F id="panchenko-2019-bolt" en="tabla 1, p. 5" />, pero vectorizar un bucle ya no le toca a él. Lo que mejora sobre todo es cuánto código útil cabe en la caché.
+
+En los programas de los centros de datos de Facebook, que ya tenían las funciones ordenadas con un perfil, ganó un 5,4 % de media. El que más ganó fue HHVM, el que ejecuta el PHP de sus servidores web, con un 8,0 %, y además llevaba LTO. Allí los fallos de la caché de instrucciones bajaron un 18 % <F id="panchenko-2019-bolt" en="§6.1, p. 7" />. Con los propios GCC y Clang ganó hasta un 20,4 % sobre lo que ya daban el perfil y LTO <F id="panchenko-2019-bolt" en="«Abstract», p. 1" />. Son programas enormes. En los bucles de este capítulo, que caben en unas pocas líneas de caché, no habría nada que ganar. Aquí no lo hemos podido ejecutar, y las cifras son de sus autores.
+
+<Hito id="ms-2019-thinlto-autofdo-bolt">Estas tres herramientas</Hito> resuelven lo mismo en tres sitios del camino, y cada una sabe algo que las otras no.
+
+<Lamina id="lam-capas-de-optimizacion" />
+
+## Trucos que no hace falta escribir
+
+<Desarrolla tema="trucos-que-ya-sabe" />
+
+Dividir dos enteros de 32 bits tarda en este procesador entre 10 y 13 ciclos, y multiplicarlos, 3 <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 127" />. Por eso, cuando el divisor se sabe al compilar, no se divide.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/siete" archivo="siete.c" region="entre-siete" />
+
+<Salida ejemplo="lo-que-hace-el-compilador/siete" paso="entre-siete" />
+
+No hay ningún `div`. En vez de dividir entre 7, multiplica por algo muy parecido a un séptimo y desplaza <F id="agner-2026-optimizing-cpp" en="§15.5, p. 153" />. Para que salga exacto hace falta una constante de 33 bits, que no cabe en un registro de 32, y las tres instrucciones de en medio hacen la cuenta en dos partes. En los ejercicios verás de dónde sale. Quien conozca el truco puede escribirlo a mano.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/siete" archivo="siete.c" region="a-mano" />
+
+<Salida ejemplo="lo-que-hace-el-compilador/siete" paso="iguales" />
+
+Sale el mismo código, instrucción a instrucción, y `x / 7` se entiende. Que las dos dan lo mismo lo hemos comprobado con los 4 294 967 296 números que caben en 32 bits.
+
+<Salida ejemplo="lo-que-hace-el-compilador/siete" paso="todos" />
+
+Dividir entre 8 sin dividir es más conocido, y hay quien lo escribe siempre como `x >> 3`. Con enteros con signo eso está mal.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/siete" archivo="siete.c" region="entre-ocho" />
+
+<Salida ejemplo="lo-que-hace-el-compilador/siete" paso="entre-ocho" />
+
+GCC desplaza, y antes suma 7 si el número es negativo. En C, −1 entre 8 es 0, y desplazado se queda en −1, como se ve en la segunda línea de la salida de antes. Quien ponga el desplazamiento a mano tiene que acordarse, y el compilador se acuerda siempre.
+
+También reconoce algunos bucles. Este cuenta cuántos bits están a 1. En cada vuelta borra uno.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/siete" archivo="siete.c" region="cuenta-unos" />
+
+Le hemos dicho a GCC, con `-march=native`, que use todo lo que tiene este procesador.
+
+<Salida ejemplo="lo-que-hace-el-compilador/siete" paso="unos" />
+
+Hay una instrucción que hace justo eso, y ha visto que el bucle era ella. Escribe lo que quieres decir y, si dudas, mira lo que sale.
+
+## Preguntarle qué ha hecho
+
+<Desarrolla tema="preguntar-al-compilador" />
+
+Leer ensamblador es lento. Los compiladores tienen informes en los que cuentan qué han hecho y qué no, y hemos usado ya unos cuantos.
+
+<Comparativa titulo="Cómo se pide el informe">
+
+| Pregunta | GCC | Clang |
+|---|---|---|
+| ¿Qué ha insertado? | <Epi c="observacion">`-fopt-info-inline-optimized`</Epi> | <Epi c="observacion">`-Rpass=inline`</Epi> |
+| ¿Qué no, y por qué? | <Epi c="observacion">`-fopt-info-inline-missed`</Epi> | <Epi c="observacion">`-Rpass-missed=inline`</Epi> |
+| ¿Qué bucles ha vectorizado? | <Epi c="observacion">`-fopt-info-vec-optimized`</Epi> | <Epi c="observacion">`-Rpass=loop-vectorize`</Epi> |
+| ¿Qué bucles no, y por qué? | <Epi c="observacion">`-fopt-info-vec-missed-internals`</Epi> | <Epi c="observacion">`-Rpass-analysis=loop-vectorize`</Epi> |
+| ¿Qué no ha podido sacar de un bucle? | <Epi c="observacion">No lo cuenta</Epi> | <Epi c="observacion">`-Rpass-missed=licm`</Epi> |
+
+</Comparativa>
+
+Con `-flto` hay que pedirlo al enlazar, que es cuando pasan las cosas.
+
+Este es el informe de GCC sobre las tres maneras de empujar con el viento.
+
+<Salida ejemplo="lo-que-hace-el-compilador/viento" paso="informe" />
+
+<Diseccion id="dis-mensaje-de-vectorizar" />
+
+Las líneas 9 y 16 son los bucles con `restrict` y con la copia. La 3 es la primera función, y el motivo que da despista. Dice que no hay un tipo de vector para leer `vx[i]`, y a los otros dos bucles, que también leen `vx[i]`, no les ha faltado. Con una palabra más en la opción cuenta lo que ha hecho por el camino.
+
+<Salida ejemplo="lo-que-hace-el-compilador/viento" paso="dentro" />
+
+Primero ha probado con vectores de 16 bytes, y después con unos de 8. En los dos casos ha chocado con lo mismo, no sabe si `*viento` y `vx[i]` se cruzan y haría falta comprobarlo al ejecutar, que con `-O2` no lo hace. Al final ha probado con 4 bytes, donde solo cabe un `float`, y ahí ya no hay vector que valga. El informe corto da el motivo del último intento.
+
+Clang, con la misma función, lo dice a la primera.
+
+<Salida ejemplo="lo-que-hace-el-compilador/viento" paso="clang" />
+
+*El bucle puede invalidar su valor*, y la columna 42 es la lectura del viento. Después lo ha vectorizado de todas formas, porque Clang ya escribe con `-O2` los dos bucles que GCC deja para `-O3`. En el curso del MIT avisan de lo mismo. Los informes son largos, están escritos en la jerga del compilador y no siempre lo cuentan todo <F id="mit-6172-2018-lec09" en="p. 8" />. Sirven para saber dónde mirar. Si un bucle importa, mídelo antes y después, y no te quedes con que el informe diga *optimized*.
+
+## Ejercicios
+
+<Ejercicio id="dos-totales" titulo="Dos totales a la vez" tipo="lapiz">
+
+Esta función lleva dos cuentas en el mismo bucle.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/llamada" archivo="dos-totales.cpp" region="dos" />
+
+`cuadrado` sigue en otro archivo. Con la tabla de registros delante, ¿cuántos `double` hay que guardar en la pila antes de cada llamada en Linux? ¿Y con la convención de Windows?
+
+<Pista>
+
+Además de los dos totales, busca otro `double` que se lea antes de llamar y se use después.
+
+</Pista>
+
+<Solucion>
+
+En Linux, tres. Los dos totales y `pesos[i]`. En Windows, ninguno dentro del bucle, porque caben en `xmm6`, `xmm7` y `xmm8`, que hay que guardar una vez al entrar en la función.
+
+<Salida ejemplo="lo-que-hace-el-compilador/llamada" paso="dos-totales" />
+
+El peso no hacía falta guardarlo, porque sigue en la memoria. GCC lo guarda y también lo vuelve a leer del array, dos líneas antes del final, para sumarlo al total de los pesos.
+
+En el bucle de Windows hay una escritura, `movups XMMWORD PTR [rdi],xmm0`, y no es para conservar nada durante la llamada. Escribe los dos totales en la estructura que devuelve la función, que con esa convención va en la memoria. GCC la pone al día en cada vuelta, aunque bastaba con hacerlo al final.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-septimo" titulo="De dónde sale 0x24924925" tipo="lapiz">
+
+Con los números de 33 bits que hagan falta, `x / 7` se puede calcular como $\lfloor x \cdot m / 2^{35} \rfloor$, donde $m$ es $2^{32}$ más el número que se ve en el ensamblador, `0x24924925`. Comprueba que $7m = 2^{35} + 3$, y con eso demuestra que la cuenta sale exacta para cualquier $x$ de 32 bits. ¿Por qué hacen falta la resta, el desplazamiento y la suma?
+
+<Pista>
+
+Escribe $x \cdot m / 2^{35}$ como $x/7$ más un error, y compara el error con lo que le falta a $x/7$, en el peor caso, para llegar al entero siguiente.
+
+</Pista>
+
+<Solucion>
+
+`0x24924925` es 613 566 757, así que $m = 4\,908\,534\,053$ y $7m = 34\,359\,738\,371$, que es $2^{35} + 3$. Entonces
+
+$$
+\frac{x \cdot m}{2^{35}} = \frac{x}{7} + \frac{3x}{7 \cdot 2^{35}}
+$$
+
+Como $x < 2^{32}$, el error es menor que $3/56$. El resto de dividir entre 7 es como mucho 6, de modo que a $x/7$ le falta por lo menos $1/7$ para llegar al entero siguiente, y $1/7$ es $8/56$. El error no llega, y al quitar los decimales sale lo mismo.
+
+<Ecuacion id="ec-entre-siete" />
+
+$m$ tiene 33 bits. El programa multiplica por `0x24924925` y se queda con la parte de arriba, $q$, que es $\lfloor x \cdot (m - 2^{32}) / 2^{32} \rfloor$. Falta sumar la $x$ que corresponde al bit que se ha dejado fuera, y dividir entre 8. Pero $x + q$ puede no caber en 32 bits. En su lugar calcula $(x - q)/2 + q$, que es $(x + q)/2$ y siempre cabe, y divide entre 4, que es lo que falta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-virtuales" titulo="La suma de áreas, sin perfil" tipo="codigo">
+
+Haz que la suma de áreas inserte las dos funciones sin perfil, sin `-flto` y sin que importe cuántos círculos haya. Puedes cambiar cómo se guardan las formas. ¿Qué se pierde?
+
+<Pista>
+
+La duda era de qué clase es cada objeto. Mira a ver dónde podrías ponerlos para que no hiciera falta preguntarlo.
+
+</Pista>
+
+<Solucion>
+
+Se puede tener un array para cada clase.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/areas" archivo="por-tipos.cpp" region="por-tipos" />
+
+<Salida ejemplo="lo-que-hace-el-compilador/areas" paso="por-tipos" />
+
+Con mitad y mitad eran más de 21 ciclos, y ahora son 3. De cada bucle se sabe qué función llama, y en ninguno hay un salto que adivinar.
+
+Se pierde el orden entre un círculo y un rectángulo, y si había que pintarlos de atrás adelante, el orden importa. Y añadir una clase obliga a tocar `Formas` y todas las funciones que la recorren, mientras que con las virtuales bastaba con escribir la clase. Compensa si las clases son pocas y se conocen desde el principio.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="las-vivas-delante" titulo="No mover las muertas, y que salga a cuenta" tipo="diseno">
+
+`mueve_las_vivas` ejecutaba menos instrucciones y tardaba más, porque en cada partícula había que adivinar si estaba viva. Propón una manera de no mover las muertas en la que no haya nada que adivinar, y di qué se rompe en el resto del juego.
+
+<Pista>
+
+La función rápida es `mueve_todas`. ¿Qué tendría que pasar para poder llamarla solo con las vivas?
+
+</Pista>
+
+<Solucion>
+
+Se pueden tener siempre las vivas delante.
+
+<Codigo ejemplo="lo-que-hace-el-compilador/muertas" archivo="muertas.cpp" region="junta" />
+
+Después se llama a `mueve_todas` con las que haya. Contando los ciclos entre todas las partículas, también las muertas, sale la mitad que moviéndolas todas.
+
+<Salida ejemplo="lo-que-hace-el-compilador/muertas" paso="juntas" />
+
+No hay que repartirlas en cada paso. Cuando muere una, se cambia por la última viva y se cuenta una menos, y eso se hace una vez por muerte. Lo que se rompe son los índices. Si algo del juego recordaba que su partícula era la 40, ahora la 40 es otra. Hay que apuntar a dónde se ha mudado cada una, o dejar de guardar índices.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,41 @@
+{
+  "id": "futuros-y-pin/proyectar",
+  "huella": "9bcc4da88f84d7897c03a18b7e20d18c0f454fa705815225d869f98e5acb732e",
+  "huellas": {
+    "manifiesto": "7563c72a2383526109ab4e1e56f53e6952b3938c248b11195d134aeca942939b",
+    "archivos": [
+      {
+        "nombre": "limite.rs",
+        "huella": "018f2a4db8682951ffd85fda552eef538777d376ea85e9eab5dfcff7f4329811"
+      },
+      {
+        "nombre": "lista.rs",
+        "huella": "743379450d04a65a4f86a73323dc49a88e19d1ee97e965f85adb48371cf40b2c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:11:10.004Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "limite",
+      "orden": "rustc --edition 2024 limite.rs && ./limite",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Some(\"hecho\")\nNone\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "rustc --edition 2024 lista.rs && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "esperan [\"Ada\", \"Grace\"]\nesperan [\"Ada\"]\n",
+      "errores": ""
+    }
+  ]
+}

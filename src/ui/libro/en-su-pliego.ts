@@ -5,6 +5,9 @@
  *
  * Para buscar sitio se aparta: lo que va pegado al bloque siguiente, como el párrafo que presenta un listado, dejaría de
  * estarlo con ella en medio y el texto caería en otra página. Y después de ponerla se mira dónde ha quedado.
+ *
+ * Lo mismo se hace con un programa grabado cuando la ventana es baja y su lámina ocupa las dos páginas. Si la ventana
+ * crece y vuelve a caber en una, regresa a donde lo puso el autor.
  */
 import { medirBloques, vaConElSiguiente } from '../armazon/calco.ts';
 import type { Bloque } from '../armazon/calco.ts';
@@ -16,9 +19,10 @@ const origenes = new WeakMap<HTMLElement, Comment>();
 /** Los sitios que se prueban delante de donde la puso el autor y, si ahí no hay ninguno bueno, detrás. */
 const PRUEBAS = { delante: 3, detras: 2 } as const;
 
-interface Pareja {
-  readonly lamina: HTMLElement;
-  readonly otraMitad: HTMLElement;
+/** Lo que se lleva junto a un pliego: una lámina y la mitad que le guarda la otra página, o un programa grabado. */
+interface Pieza {
+  readonly primera: HTMLElement;
+  readonly todas: readonly HTMLElement[];
   readonly origen: Comment;
 }
 
@@ -45,10 +49,28 @@ function suOtraMitad(lamina: HTMLElement): HTMLElement | null {
 function origenDe(lamina: HTMLElement): Comment {
   const suyo = origenes.get(lamina);
   if (suyo !== undefined) return suyo;
-  const origen = document.createComment('lámina');
+  const origen = document.createComment('pliego');
   lamina.before(origen);
   origenes.set(lamina, origen);
   return origen;
+}
+
+const laminasDe = (paginas: HTMLElement): readonly HTMLElement[] => [
+  ...paginas.querySelectorAll<HTMLElement>(':scope > .levantable'),
+];
+
+const grabadosDe = (paginas: HTMLElement): readonly HTMLElement[] => [
+  ...paginas.querySelectorAll<HTMLElement>(':scope > es-ejecucion'),
+];
+
+/** Si un programa grabado ocupa un pliego en esta ventana. Lo decide su hoja de estilos, que sabe lo que mide. */
+const pideSuPliego = (grabado: HTMLElement): boolean => getComputedStyle(grabado).breakBefore === 'column';
+
+/** En el orden en que los escribió el autor, estén ahora donde estén. */
+export function comoLosEscribio(elementos: readonly HTMLElement[]): readonly HTMLElement[] {
+  if (!elementos.some((uno) => origenes.has(uno))) return elementos;
+  const suSitio = (uno: HTMLElement): Node => origenes.get(uno) ?? uno;
+  return elementos.toSorted((a, b) => (vieneDespues(suSitio(a), suSitio(b)) ? -1 : 1));
 }
 
 /** La página en la que empieza algo, contada desde 1. */
@@ -92,7 +114,7 @@ function sitiosPara(origen: Comment, bloques: readonly Bloque[], hojas: number):
 const colocados = new WeakMap<HTMLElement, string>();
 
 /**
- * Dónde está cada lámina y dónde acaba lo último que se lee antes. Si nada de eso ha cambiado, el texto sigue llenando
+ * Dónde está cada pieza y dónde acaba lo último que se lee antes. Si nada de eso ha cambiado, el texto sigue llenando
  * las páginas de antes hasta la misma línea.
  */
 function comoEstan(paginas: HTMLElement, ancho: number, hojas: number): string {
@@ -100,19 +122,20 @@ function comoEstan(paginas: HTMLElement, ancho: number, hojas: number): string {
   const enElLibro = ({ right, bottom }: DOMRect): string =>
     [right - left + paginas.scrollLeft, bottom - top].map(Math.round).join();
   const texto = document.createRange();
-  const laminas = [...paginas.querySelectorAll<HTMLElement>(':scope > .levantable')].map((lamina) => {
-    let anterior = lamina.previousElementSibling;
+  const piezas = [...laminasDe(paginas), ...grabadosDe(paginas).filter(pideSuPliego)].map((pieza) => {
+    let anterior = pieza.previousElementSibling;
     while (anterior?.getClientRects().length === 0) anterior = anterior.previousElementSibling;
     if (anterior !== null) texto.selectNodeContents(anterior);
     const renglon = anterior === null ? undefined : [...texto.getClientRects()].at(-1);
     return [
-      lamina.id,
-      enElLibro(lamina.getBoundingClientRect()),
+      pieza.id,
+      // Un programa grabado sigue en otras páginas, con su listado: cuenta dónde empieza.
+      enElLibro(pieza.getClientRects()[0] ?? pieza.getBoundingClientRect()),
       anterior === null ? '' : enElLibro(anterior.getBoundingClientRect()),
       renglon === undefined ? '' : enElLibro(renglon),
     ].join(' ');
   });
-  return [ancho, paginas.clientHeight, hojas, ...laminas].join('\n');
+  return [ancho, paginas.clientHeight, hojas, ...piezas].join('\n');
 }
 
 export function ponerEnSuPliego(paginas: HTMLElement, ancho: number, hojas: number): void {
@@ -128,46 +151,50 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
   const enfocado = document.activeElement;
   juntarParrafos(paginas);
   for (const hueco of paginas.querySelectorAll(':scope > [data-en-blanco]')) hueco.remove();
-  const parejas = [...paginas.querySelectorAll<HTMLElement>(':scope > .levantable')].flatMap(
-    (lamina): Pareja[] => {
-      const otraMitad = suOtraMitad(lamina);
-      return otraMitad === null ? [] : [{ lamina, otraMitad, origen: origenDe(lamina) }];
-    },
+  const { piden = [], caben = [] } = Object.groupBy(grabadosDe(paginas), (uno) =>
+    pideSuPliego(uno) ? 'piden' : 'caben',
   );
-  const apartar = ({ lamina, otraMitad }: Pareja): void => {
-    for (const suyo of [lamina, otraMitad]) suyo.style.display = 'none';
-    paginas.append(lamina, otraMitad);
+  for (const cabe of caben) origenes.get(cabe)?.after(cabe);
+  const piezas: readonly Pieza[] = [
+    ...laminasDe(paginas).flatMap((primera) => {
+      const otraMitad = suOtraMitad(primera);
+      return otraMitad === null ? [] : [{ primera, todas: [primera, otraMitad], origen: origenDe(primera) }];
+    }),
+    ...piden.map((primera) => ({ primera, todas: [primera], origen: origenDe(primera) })),
+  ];
+  const apartar = ({ todas }: Pieza): void => {
+    for (const suyo of todas) suyo.style.display = 'none';
+    paginas.append(...todas);
   };
-  const poner = ({ lamina, otraMitad }: Pareja, detrasDe: Element, sigue: HTMLElement | null): boolean => {
-    detrasDe.after(...[lamina, otraMitad, sigue].filter((uno) => uno !== null));
-    for (const suyo of [lamina, otraMitad]) suyo.style.removeProperty('display');
-    return paginaDe(lamina, paginas, ancho) % hojas === 1 % hojas;
+  const poner = ({ primera, todas }: Pieza, detrasDe: Element, sigue: HTMLElement | null): boolean => {
+    detrasDe.after(...todas, ...(sigue === null ? [] : [sigue]));
+    for (const suyo of todas) suyo.style.removeProperty('display');
+    return paginaDe(primera, paginas, ancho) % hojas === 1 % hojas;
   };
 
-  for (const pareja of parejas) apartar(pareja);
+  for (const pieza of piezas) apartar(pieza);
   // En el orden en que se leen, que es el de sus orígenes: la que se movió ya no está donde estaba.
-  for (const pareja of parejas.toSorted((a, b) => (vieneDespues(a.origen, b.origen) ? -1 : 1))) {
+  for (const pieza of piezas.toSorted((a, b) => (vieneDespues(a.origen, b.origen) ? -1 : 1))) {
     const bloques = medirBloques(paginas, ancho);
-    const puesta = sitiosPara(pareja.origen, bloques, hojas).some(({ bloque, sigue }) => {
+    const puesta = sitiosPara(pieza.origen, bloques, hojas).some(({ bloque, sigue }) => {
       const segunda =
         sigue === undefined
           ? null
           : partirParrafo(sigue, (letra) => paginaDe(letra, paginas, ancho) > bloque.hasta);
-      if (poner(pareja, segunda === null ? bloque.elemento : (sigue ?? bloque.elemento), segunda))
-        return true;
-      apartar(pareja);
+      if (poner(pieza, segunda === null ? bloque.elemento : (sigue ?? bloque.elemento), segunda)) return true;
+      apartar(pieza);
       if (segunda !== null) juntarParrafo(segunda);
       return false;
     });
     if (puesta) continue;
     // Un capítulo que no llega a llenar un pliego: se deja una página en blanco, como en cualquier libro.
     const ultimo =
-      bloques.findLast(({ elemento }) => !vieneDespues(pareja.origen, elemento)) ?? bloques.at(-1);
-    if (ultimo === undefined || poner(pareja, ultimo.elemento, null)) continue;
+      bloques.findLast(({ elemento }) => !vieneDespues(pieza.origen, elemento)) ?? bloques.at(-1);
+    if (ultimo === undefined || poner(pieza, ultimo.elemento, null)) continue;
     const enBlanco = document.createElement('div');
     enBlanco.className = 'otra-mitad';
     enBlanco.dataset['enBlanco'] = '';
-    pareja.lamina.before(enBlanco);
+    pieza.primera.before(enBlanco);
   }
   // Al cambiarla de sitio, el navegador quita el foco de lo que hubiera dentro.
   if (enfocado instanceof HTMLElement && document.activeElement !== enfocado)

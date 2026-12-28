@@ -1,0 +1,32 @@
+{
+  "id": "envoltorio-de-invocacion/intermediario",
+  "titulo": "Llamar a través de otro",
+  "determinista": true,
+  "archivos": [
+    "llamar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "llamar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra llamar.cpp -o llamar && ./llamar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8"
+        }
+      }
+    },
+    {
+      "id": "llamar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llamar.cpp -o llamar && ./llamar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8"
+        }
+      }
+    }
+  ]
+}

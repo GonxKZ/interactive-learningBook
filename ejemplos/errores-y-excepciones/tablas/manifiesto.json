@@ -1,0 +1,44 @@
+{
+  "id": "errores-y-excepciones/tablas",
+  "titulo": "La tabla de una función",
+  "archivos": [
+    "puerto.cpp",
+    "tabla.py"
+  ],
+  "pasos": [
+    {
+      "id": "codigo",
+      "titulo": "El código",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 -fno-stack-protector -fcf-protection=none -c puerto.cpp && objdump -d -M intel --no-show-raw-insn -r -C puerto.o | sed -n '/>:/,$p' | sed -E -e ':a; N; $!ba; s/call +[^\\n]*\\n[^\\n]*PLT32\\t([^\\n]*)-0x4/call   \\1/g'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_Unwind_Resume"
+        }
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "La tabla, leída",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 -fno-stack-protector -fcf-protection=none -c puerto.cpp && objcopy -O binary -j .gcc_except_table puerto.o tabla.bin && python3 -I tabla.py tabla.bin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "catch 1 o limpiar"
+        }
+      }
+    },
+    {
+      "id": "bytes",
+      "titulo": "La tabla, byte a byte",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 -fno-stack-protector -fcf-protection=none -c puerto.cpp && objcopy -O binary -j .gcc_except_table puerto.o tabla.bin && od -An -tx1 tabla.bin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ff 9b"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

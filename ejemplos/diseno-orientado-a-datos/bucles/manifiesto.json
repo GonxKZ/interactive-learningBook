@@ -1,0 +1,66 @@
+{
+  "id": "diseno-orientado-a-datos/bucles",
+  "titulo": "Lo que el compilador puede dar por seguro",
+  "archivos": [
+    "fantasma.cpp",
+    "bucles.cpp",
+    "usar.cpp",
+    "ensenar.sh",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ensamblador",
+      "titulo": "Las lecturas que sobran",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra fantasma.cpp -o fantasma && sh ensenar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mide_copias"
+        }
+      }
+    },
+    {
+      "id": "fantasmas",
+      "titulo": "Lecturas e instrucciones por chispa",
+      "orden": "sh contar.sh fantasmas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copias"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sumas",
+      "titulo": "La suma en otro orden",
+      "orden": "g++ -std=c++23 -O3 -Wall -Wextra -Wpedantic -Werror bucles.cpp usar.cpp -o usar && ./usar sumas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocho montones"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Instrucciones por elemento de ocho bucles",
+      "orden": "g++ -std=c++23 -O3 -Wall -Wextra -Wpedantic -Werror bucles.cpp usar.cpp -o usar && sh contar.sh bucles",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "arrastra"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,51 @@
+{
+  "id": "especializar-y-sobrecargar/en-su-lugar",
+  "titulo": "Tres maneras de tener una versión aparte",
+  "determinista": true,
+  "archivos": [
+    "parcial.cpp",
+    "vaciar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "parcial",
+      "titulo": "Especialización parcial de una función, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c parcial.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "partial specialization ‘vaciar<T*>’ is not allowed"
+      }
+    },
+    {
+      "id": "parcial-clang",
+      "titulo": "Especialización parcial de una función, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c parcial.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "function template partial specialization is not allowed"
+      }
+    },
+    {
+      "id": "vaciar",
+      "titulo": "Tres vectores vaciados, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra vaciar.cpp -o vaciar && ./vaciar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 0 0\n3 3 3\n0"
+        }
+      }
+    },
+    {
+      "id": "vaciar-clang",
+      "titulo": "Tres vectores vaciados, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vaciar.cpp -o vaciar && ./vaciar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 0 0\n3 3 3\n0"
+        }
+      }
+    }
+  ]
+}

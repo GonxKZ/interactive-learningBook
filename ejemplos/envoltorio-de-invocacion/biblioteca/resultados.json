@@ -1,0 +1,74 @@
+{
+  "id": "envoltorio-de-invocacion/biblioteca",
+  "huella": "2449808223e84de8297ca76573bc49d1853211000b54fc02b8965c993b4ce523",
+  "huellas": {
+    "manifiesto": "9c3c1b0fe2b22d3b0a48b01aee3c6742baae2ae7ba70c01746e023da17f850e4",
+    "archivos": [
+      {
+        "nombre": "hilo.cpp",
+        "huella": "feb794be64713a92f766cc1ca58a8dc03a5a95d92f680860a9f4029631e2ed70"
+      },
+      {
+        "nombre": "otros.cpp",
+        "huella": "718a21c6a34d5cbe792c2dc31c5b2e0a0882b2cdcbfc1a3c3865cbacc4bc9219"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:52:51.620Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "hilo",
+      "orden": "g++ -std=c++23 -Wall -Wextra hilo.cpp -o hilo && ./hilo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n",
+      "errores": ""
+    },
+    {
+      "id": "hilo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra hilo.cpp -o hilo && ./hilo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n",
+      "errores": ""
+    },
+    {
+      "id": "tal-cual",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTAL_CUAL hilo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from /usr/include/c++/15/stop_token:40,\n                 from /usr/include/c++/15/thread:44,\n                 from hilo.cpp:3:\n/usr/include/c++/15/bits/std_thread.h: In instantiation of ‘std::thread::thread(_Callable&&, _Args&& ...) [with _Callable = void (&)(int&); _Args = {int&}; <template-parameter-1-3> = void]’:\nhilo.cpp:10:28:   required from here\n   10 |     std::thread{subir, nota}.join();\n      |                            ^\n/usr/include/c++/15/bits/std_thread.h:168:72: error: static assertion failed: std::thread arguments must be invocable after conversion to rvalues\n  168 |                                       typename decay<_Args>::type...>::value,\n      |                                                                        ^~~~~\n/usr/include/c++/15/bits/std_thread.h:168:72: note: ‘std::integral_constant<bool, false>::value’ evaluates to false\n/usr/include/c++/15/bits/std_thread.h: In instantiation of ‘struct std::thread::_Invoker<std::tuple<void (*)(int&), int> >’:\n/usr/include/c++/15/bits/std_thread.h:247:13:   required from ‘struct std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)(int&), int> > >’\n  247 |         _Callable               _M_func;\n      |                                 ^~~~~~~\n/usr/include/c++/15/bits/std_thread.h:175:29:   required from ‘std::thread::thread(_Callable&&, _Args&& ...) [with _Callable = void (&)(int&); _Args = {int&}; <template-parameter-1-3> = void]’\n  175 |         _M_start_thread(_State_ptr(new _State_impl<_Wrapper>(\n      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~\n  176 |               std::forward<_Callable>(__f), std::forward<_Args>(__args)...)),\n      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nhilo.cpp:10:28:   required from here\n   10 |     std::thread{subir, nota}.join();\n      |                            ^\n/usr/include/c++/15/bits/std_thread.h:302:11: error: no type named ‘type’ in ‘struct std::thread::_Invoker<std::tuple<void (*)(int&), int> >::__result<std::tuple<void (*)(int&), int> >’\n  302 |           _M_invoke(_Index_tuple<_Ind...>)\n      |           ^~~~~~~~~\n/usr/include/c++/15/bits/std_thread.h:306:9: error: no type named ‘type’ in ‘struct std::thread::_Invoker<std::tuple<void (*)(int&), int> >::__result<std::tuple<void (*)(int&), int> >’\n  306 |         operator()()\n      |         ^~~~~~~~\n"
+    },
+    {
+      "id": "tal-cual-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTAL_CUAL hilo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from hilo.cpp:3:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/thread:44:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/stop_token:40:\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_thread.h:167:17: error: static assertion failed due to requirement '__is_invocable<void (*)(int &), int>::value': std::thread arguments must be invocable after conversion to rvalues\n  167 |         static_assert( __is_invocable<typename decay<_Callable>::type,\n      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  168 |                                       typename decay<_Args>::type...>::value,\n      |                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nhilo.cpp:10:5: note: in instantiation of function template specialization 'std::thread::thread<void (&)(int &), int &, void>' requested here\n   10 |     std::thread{subir, nota}.join();\n      |     ^\nIn file included from hilo.cpp:3:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/thread:44:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/stop_token:40:\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_thread.h:301:31: error: no type named 'type' in 'std::thread::_Invoker<std::tuple<void (*)(int &), int>>::__result<std::tuple<void (*)(int &), int>>'\n  301 |           typename __result<_Tuple>::type\n      |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_thread.h:247:13: note: in instantiation of template class 'std::thread::_Invoker<std::tuple<void (*)(int &), int>>' requested here\n  247 |         _Callable               _M_func;\n      |                                 ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_thread.h:175:33: note: in instantiation of template class 'std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)(int &), int>>>' requested here\n  175 |         _M_start_thread(_State_ptr(new _State_impl<_Wrapper>(\n      |                                        ^\nhilo.cpp:10:5: note: in instantiation of function template specialization 'std::thread::thread<void (&)(int &), int &, void>' requested here\n   10 |     std::thread{subir, nota}.join();\n      |     ^\nIn file included from hilo.cpp:3:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/thread:44:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/stop_token:40:\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_thread.h:305:29: error: no type named 'type' in 'std::thread::_Invoker<std::tuple<void (*)(int &), int>>::__result<std::tuple<void (*)(int &), int>>'\n  305 |         typename __result<_Tuple>::type\n      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_thread.h:255:13: error: type 'std::thread::_Invoker<std::tuple<void (*)(int &), int>>' does not provide a call operator\n  255 |         _M_run() { _M_func(); }\n      |                    ^~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_thread.h:250:4: note: in instantiation of member function 'std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)(int &), int>>>::_M_run' requested here\n  250 |           _State_impl(_Args&&... __args)\n      |           ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_thread.h:175:33: note: in instantiation of function template specialization 'std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)(int &), int>>>::_State_impl<void (&)(int &), int &>' requested here\n  175 |         _M_start_thread(_State_ptr(new _State_impl<_Wrapper>(\n      |                                        ^\nhilo.cpp:10:5: note: in instantiation of function template specialization 'std::thread::thread<void (&)(int &), int &, void>' requested here\n   10 |     std::thread{subir, nota}.join();\n      |     ^\n4 errors generated.\n"
+    },
+    {
+      "id": "otros",
+      "orden": "g++ -std=c++23 -Wall -Wextra otros.cpp -o otros && ./otros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n7\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "otros-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra otros.cpp -o otros && ./otros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n7\n7\n",
+      "errores": ""
+    }
+  ]
+}

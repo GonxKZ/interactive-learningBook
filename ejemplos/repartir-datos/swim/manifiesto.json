@@ -1,0 +1,41 @@
+{
+  "id": "repartir-datos/swim",
+  "titulo": "Rumores y sondeos en un grupo de máquinas",
+  "archivos": [
+    "rumores.py",
+    "sondeo.py"
+  ],
+  "pasos": [
+    {
+      "id": "rumores",
+      "titulo": "Las rondas que tarda una noticia",
+      "orden": "python3 rumores.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10000"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "sondeo",
+      "titulo": "Lo que cuesta y lo que falla preguntar",
+      "orden": "python3 sondeo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.57"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{"id":"rx-bucle-de-cas","huella":"ad0ec1888b0439db9815e215e03da5f1d1d3f3b72ebdede4f7083f29ae9c580f","huellas":{"manifiesto":"f7f3a1d7c443e318c2fcfd3c86e94bba07c38f00aa9854079049d5b6c4c19724","archivos":[{"nombre":"mete.cpp","huella":"d1eb3bcc72d1884028dc11d57cdc8c6d3ce79e37c7013a596ee3c709db8cc89c"}]},"generado":"2026-12-23T16:43:15.859Z","herramientas":{"g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"ensamblador","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -S -o - mete.cpp"},"lineas":[
+{"texto":"_Z4meteRSt6atomicIP4NodoES1_:","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":49}]},
+{"texto":"\tendbr64","origenes":[{"linea":10,"columna":50,"lineaFinal":10,"columnaFinal":51}]},
+{"texto":"\tmovq\t(%rdi), %rax","origenes":[{"linea":11,"columna":19,"lineaFinal":11,"columnaFinal":37}]},
+{"texto":".L2:","origenes":[]},
+{"texto":"\tmovq\t%rax, 8(%rsi)","origenes":[{"linea":13,"columna":9,"lineaFinal":13,"columnaFinal":27}]},
+{"texto":"\tlock cmpxchgq\t%rsi, (%rdi)","origenes":[{"linea":14,"columna":15,"lineaFinal":14,"columnaFinal":73}]},
+{"texto":"\tjne\t.L2","origenes":[{"linea":14,"columna":14,"lineaFinal":14,"columnaFinal":73}]},
+{"texto":"\tret","origenes":[{"linea":15,"columna":1,"lineaFinal":15,"columnaFinal":2}]}
+]},
+{"id":"maquina","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -c -o mete.o mete.cpp && objdump -drw mete.o"},"lineas":[
+{"texto":"0000000000000000 <_Z4meteRSt6atomicIP4NodoES1_>:","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":49}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":10,"columna":50,"lineaFinal":10,"columnaFinal":51}]},
+{"texto":"   4:\t48 8b 07             \tmov    (%rdi),%rax","origenes":[{"linea":11,"columna":19,"lineaFinal":11,"columnaFinal":37}]},
+{"texto":"   7:\t48 89 46 08          \tmov    %rax,0x8(%rsi)","origenes":[{"linea":13,"columna":9,"lineaFinal":13,"columnaFinal":27}]},
+{"texto":"   b:\tf0 48 0f b1 37       \tlock cmpxchg %rsi,(%rdi)","origenes":[{"linea":14,"columna":15,"lineaFinal":14,"columnaFinal":73}]},
+{"texto":"  10:\t75 f5                \tjne    7 <_Z4meteRSt6atomicIP4NodoES1_+0x7>","origenes":[{"linea":14,"columna":14,"lineaFinal":14,"columnaFinal":73}]},
+{"texto":"  12:\tc3                   \tret","origenes":[{"linea":15,"columna":1,"lineaFinal":15,"columnaFinal":2}]}
+]}
+]}

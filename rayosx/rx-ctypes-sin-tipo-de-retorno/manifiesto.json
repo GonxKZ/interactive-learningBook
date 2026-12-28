@@ -1,0 +1,53 @@
+{
+  "id": "rx-ctypes-sin-tipo-de-retorno",
+  "titulo": "Recoger un resultado declarado de dos maneras",
+  "archivo": "guarda.c",
+  "capas": [
+    {
+      "id": "float",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -DRESULTADO=float"
+    },
+    {
+      "id": "int",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -DRESULTADO=int"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "float",
+      "contiene": "movss\t%xmm0",
+      "texto": "El resultado se recoge de xmm0, que es donde rapidez lo ha dejado."
+    },
+    {
+      "capa": "int",
+      "contiene": "movl\t%eax",
+      "texto": "El 5 sigue en xmm0. Aquí se recoge lo que hubiera en eax, que es lo que hace ctypes si no se le dice otra cosa."
+    }
+  ],
+  "explicadas": [
+    {
+      "id": "abi",
+      "explica": "semantica",
+      "variante": "Lo que fija la ABI",
+      "categoria": "abi",
+      "cita": {
+        "recurso": "system-v-2025-amd64-psabi",
+        "lugar": "§3.2.3, «Returning of Values»"
+      },
+      "lineas": [
+        {
+          "texto": "Un float se devuelve en xmm0 y un int en eax. La función no deja ninguna señal de cuál ha usado.",
+          "en": "RESULTADO rapidez(const void *particula);"
+        },
+        {
+          "texto": "Quien llama elige el registro según el tipo que tenga apuntado.",
+          "en": "ultima = rapidez(particula);"
+        }
+      ]
+    }
+  ]
+}

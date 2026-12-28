@@ -1,0 +1,49 @@
+{
+  "id": "arquitecturas-de-software/tuberia",
+  "huella": "93ec7c258e1654b593482e1f2014c9c5c47682a77da850effce20e7e0cae3b14",
+  "huellas": {
+    "manifiesto": "8643d0e31f3253088f74952c82d816cf7431f188efdb0613d86b5644394b4942",
+    "archivos": [
+      {
+        "nombre": "filtros.hpp",
+        "huella": "cd483804a12ae7a9651223bd1950f2f0aa7420e2c2b080a5192c8742d48336c4"
+      },
+      {
+        "nombre": "genera.cpp",
+        "huella": "0b0c40bebb2d6b1a5d4238eb37c122c2cce4cf131fbeaf45a88649780b69f51e"
+      },
+      {
+        "nombre": "gira.cpp",
+        "huella": "c6e16147bd0d4481741b9c8a141f741477dd4956777c4b7698c62d9dd77fbcb4"
+      },
+      {
+        "nombre": "mide.cpp",
+        "huella": "3412995c3be4acd80c8ff10deeb5624bb3f183bd515453015684f589df71fa94"
+      },
+      {
+        "nombre": "junto.cpp",
+        "huella": "b8af90935532d8a79eb5a0c616cc10b160692f60b7a7072885b94067d5e0050e"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "b2cf0ab67762c3b0a3dd1c7e9aa1dac09a91e882734608701fad0ae67e401e13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:31:25.910Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "bash contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "genera | gira | mide   -59.8454 a 79.846, 0 a 139.682\njunto                  -59.8454 a 79.846, 0 a 139.682\n\nmillones de instrucciones\n  genera  465\n  gira    805\n  mide    344\n  junto     4\n\npor las dos tuberías pasan 4377970 bytes\n",
+      "errores": ""
+    }
+  ]
+}

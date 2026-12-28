@@ -1,0 +1,377 @@
+{
+  "id": "analisis-de-flujo-de-datos/marco",
+  "huella": "7dcb081b55b39607290ade4364c089213d20fe77d6b4bbfee754c7fc03fad6b2",
+  "huellas": {
+    "manifiesto": "915e7416f3b694ad23487ebc84d5907c3f6e3f42d1a5dcbea3ebca560267cd3a",
+    "archivos": [
+      {
+        "nombre": "alazar.ts",
+        "huella": "b64a2785d015aff54581b5ecc42f7dcc8e411aa911244a61b6819c91d09d70b8"
+      },
+      {
+        "nombre": "alterna.ir",
+        "huella": "18075a67984eb4ce9641a63be289dae40c5b5097ae4be7d834ccded9db66ef51"
+      },
+      {
+        "nombre": "alterna.l",
+        "huella": "3914e69ae64678c0d9e12da5bfe443b413bdfec0a17d6e3fdaa7dd4393bc51cd"
+      },
+      {
+        "nombre": "area.ir",
+        "huella": "7ff1a3fe5606bebf5b5c9ded1c4161d75493025b20abb3c34e607012d0f82665"
+      },
+      {
+        "nombre": "area.l",
+        "huella": "0954d298e0ca3a85f99014a9aefa53d9635a9c354d9eaabb902a2af8460169be"
+      },
+      {
+        "nombre": "basura.ts",
+        "huella": "eeb37703745ad3f8f0fe22778cdae16a38ebd68d573fbf5807b53b5ab3321da1"
+      },
+      {
+        "nombre": "cadena.ir",
+        "huella": "317e3e3a0e9b2a7eee513f1d819468fc3a34b8f9da87af1eee5451ca7b36ea4b"
+      },
+      {
+        "nombre": "cadena.l",
+        "huella": "c36f5e3f277674a62bc300d3678abbba0b3d3dcef1d56edbe508cef3375e43a8"
+      },
+      {
+        "nombre": "camino.ir",
+        "huella": "c1a72ae259738fd1ea304b857a438aa6dede51b84b1ba94e762e277b348fd861"
+      },
+      {
+        "nombre": "camino.l",
+        "huella": "f4b5b40d7d24434b5c0dbf9b884bb53f62ddc956766fb153426e29a0edd8920a"
+      },
+      {
+        "nombre": "conjuntos.ts",
+        "huella": "e6c80bf2f1da63b3cfb87876c3433af02d91849f5dfd6eaa3bd7cc15b006449c"
+      },
+      {
+        "nombre": "constantes.ts",
+        "huella": "99c3da9cb9fcebda8731dfb4a698f48092a3e579416af32c217ec11229e81049"
+      },
+      {
+        "nombre": "corre.ts",
+        "huella": "8214e8ccf629aa0facd35e2af12d08315cd191513e3746a3dbcda880d8d71b45"
+      },
+      {
+        "nombre": "cuota.ir",
+        "huella": "abb9ca7f7df0d7e49ba34be6beebe45d97918b273b5ae6abff519d9cc481a47e"
+      },
+      {
+        "nombre": "cuota.l",
+        "huella": "746a9c81020dbf2eb11b516ba27ebdcfe2982ca46cd2b75cde1bbab61bd575d5"
+      },
+      {
+        "nombre": "definiciones.ts",
+        "huella": "f21f2e2d0576584c5aaba1b9f79d9faca09371a015072c4a3221ba78b9c50a4d"
+      },
+      {
+        "nombre": "disponibles.ts",
+        "huella": "4f8275371eb3ad99b83a10ea23c79f486e49f83791d5b75c5f5b4a9c6485a42b"
+      },
+      {
+        "nombre": "ejecuta.ts",
+        "huella": "d713e0edcd7f4fb89193912198c38cc4d20cdc5a2a9ad7dee4a663d5b02579b1"
+      },
+      {
+        "nombre": "espera.ir",
+        "huella": "44a5661fc0c3f0333558f6525997db8b4f9d7fa18228e3e748e2b9f15e70ea7c"
+      },
+      {
+        "nombre": "grafo.ts",
+        "huella": "2328b8feb520cffa90cc78e2b4b2a81e8a93aeb5ddbd55828ff95eb35fb5617b"
+      },
+      {
+        "nombre": "intervalos.ts",
+        "huella": "de4eb7fe7d6775dac3b8b852ac734a2ba72f373528293248ef5b339be42914a6"
+      },
+      {
+        "nombre": "ir.ts",
+        "huella": "72ab721eab8c2ef7e31f5fc2c0292c3250530aacfe3c1bf0378bba3f6455cf44"
+      },
+      {
+        "nombre": "marco.ts",
+        "huella": "a516496ca18f47207f2afdced42059046f1d9f5d1ee6bc1ae83cc49d26bf761b"
+      },
+      {
+        "nombre": "necesarias.diff",
+        "huella": "bcabd655a4ca1833d9b94365675b03d9de2a8c57c277eeacb98ddfc947e9d675"
+      },
+      {
+        "nombre": "ordenes.ts",
+        "huella": "89da60705eb7d719dc114e2b3be7dffb2186d51685b68ef3bcbf013f470f2ee8"
+      },
+      {
+        "nombre": "precio.ir",
+        "huella": "103b298b2ff6d7ebebcf065327073f25c3b26e640cdfe2568b4aeda81a71dcfb"
+      },
+      {
+        "nombre": "prueba.ts",
+        "huella": "0ea7fd26deadf9e4d3ede0d86e90910931264f164de06cb4ac9c4c8b4af517cf"
+      },
+      {
+        "nombre": "reparte.ir",
+        "huella": "a21cff2493c5df5eb2bce94c399541aaa7a2668aa95e429d8c76c7d50510f0b7"
+      },
+      {
+        "nombre": "reparte.l",
+        "huella": "deb455403ed2a8837b5e031c170fb1da54a646d6c2e7510c059468371dc188fe"
+      },
+      {
+        "nombre": "resuelve.ts",
+        "huella": "e40a563a48ec90a8ef2b17fbaa35d1aa416967e598242b25919362b6440e8896"
+      },
+      {
+        "nombre": "signos.ts",
+        "huella": "83d07fd2dad98a38cd45df6adfe58bc24ae22657f89d41887d1864e1943001b8"
+      },
+      {
+        "nombre": "sobra.ir",
+        "huella": "6df1cd483d97b5915198dc2908599cb29124ca2a26f4dc11fdd7097377d0fb3a"
+      },
+      {
+        "nombre": "sobra.l",
+        "huella": "72572a0c0609d470a3c20129ed9c8693b1bf7725355d3b8aeaa8670bdf95a192"
+      },
+      {
+        "nombre": "soluciones.ts",
+        "huella": "df4ad745d8e287ecac25c54b761fafcddf0e0aae19be4b96c5a5ec9cd7148da4"
+      },
+      {
+        "nombre": "suma.ir",
+        "huella": "befe2948c93f6524b459cd92a39e67631346f2b460a5ca95d37a52dc92ac48ca"
+      },
+      {
+        "nombre": "suma.l",
+        "huella": "e79e534c59d9cf6cebef536c325498f769fc4afe2b631870a50d539ba3f884b2"
+      },
+      {
+        "nombre": "tabla.ts",
+        "huella": "df77340903b917932a0de03f74b8dcacc5336a69638fe195c8f21bfb88d247b5"
+      },
+      {
+        "nombre": "tres.ir",
+        "huella": "59d80f1ab3f9772f22099db50767818d57be46ef7f3c2ed6f484c3a82de85fc5"
+      },
+      {
+        "nombre": "tres.l",
+        "huella": "95716eebf54e389d1cc58fe6a34eca43ec09463caa7058f9a616a2ae72018cdb"
+      },
+      {
+        "nombre": "ultimo.ir",
+        "huella": "f2b3318fe114315a3f0f5a90bd8c56f4d303a00025e9011d8e465250608848b5"
+      },
+      {
+        "nombre": "ultimo.l",
+        "huella": "72abf3dd39374d416eb181c6eebd56a7688cbd75402787400b0266bbc4783a5b"
+      },
+      {
+        "nombre": "vaiven.ts",
+        "huella": "356df41ac81db4f988a87852f0cf85361db5ab8ca5afd582b8f1c766a5c1f217"
+      },
+      {
+        "nombre": "ver.ts",
+        "huella": "1732dc62a399d5e0fcb8953c4ddce20ee8b8c7f0530d76f95e8a415bf661ad5a"
+      },
+      {
+        "nombre": "vivas.ts",
+        "huella": "e77cb4656a90eaea1ba0228c1b93c60d98dd9433d7a201af808ed96d1881b310"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:13:23.136Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "vivas-cuota",
+      "orden": "node ver.ts vivas cuota.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entrada:\n  a = mul_e n, 3     n\n  b = suma_e a, 2    a, n\n  a = mul_e b, b     b, n\n  %3 = resta_e a, n  a, n\n  devuelve %3        %3\n",
+      "errores": ""
+    },
+    {
+      "id": "basura-cuota",
+      "orden": "node basura.ts cuota.ir 4 5 6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     n   a   b\nentrada:\n  a = mul_e n, 3     sí  ·   ·\n  b = suma_e a, 2    sí  sí  ·\n  a = mul_e b, b     sí  ·   sí\n  %3 = resta_e a, n  sí  sí  ·\n  devuelve %3        ·   ·   ·\n",
+      "errores": ""
+    },
+    {
+      "id": "basura-camino",
+      "orden": "node basura.ts camino.ir $(seq -5 25)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                n   doble  r\nentrada:\n  doble = mul_e n, 2            sí  ·      ·\n  r = copia 0                   sí  ?      ·\n  %3 = mayor_e n, 10            sí  ?      sí\n  si %3, si.1.cierto, si.1.fin  ?   ?      sí\nsi.1.cierto:\n  r = copia 1                   ?   ?      ·\n  salta si.1.fin                ?   ?      sí\nsi.1.fin:\n  %4 = menor_e n, 5             ?   ?      sí\n  si %4, si.2.cierto, si.2.fin  ·   ?      sí\nsi.2.cierto:\n  %5 = igual_e r, 1             ·   ?      sí\n  si %5, si.3.cierto, si.3.fin  ·   ?      sí\nsi.3.cierto:\n  r = copia doble               ·   ?      ·\n  salta si.3.fin                ·   ·      ?\nsi.3.fin:\n  salta si.2.fin                ·   ·      sí\nsi.2.fin:\n  devuelve r                    ·   ·      sí\n",
+      "errores": ""
+    },
+    {
+      "id": "corre-sobra",
+      "orden": "node corre.ts sobra.ir 4000000000000000000\ngrep -v mul_e sobra.ir > sin.ir\nnode corre.ts sin.ir 4000000000000000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desbordamiento\n800000000000000000\n",
+      "errores": ""
+    },
+    {
+      "id": "vivas-camino",
+      "orden": "node ver.ts vivas camino.ir entra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque       al entrar\nentrada      n\nsi.1.cierto  doble, n\nsi.1.fin     doble, n, r\nsi.2.cierto  doble, r\nsi.3.cierto  doble\nsi.3.fin     r\nsi.2.fin     r\n",
+      "errores": ""
+    },
+    {
+      "id": "vivas-suma",
+      "orden": "node ver.ts vivas suma.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entrada:\n  s = copia 0                       hasta\n  i.cuenta = copia 1                hasta, s\n  i.limite = copia hasta            hasta, i.cuenta, s\n  salta para.1.mira                 i.cuenta, i.limite, s\npara.1.mira:\n  %4 = menor_e i.cuenta, i.limite   i.cuenta, i.limite, s\n  si %4, para.1.vuelta, para.1.fin  %4, i.cuenta, i.limite, s\npara.1.vuelta:\n  gasta                             i.cuenta, i.limite, s\n  i = copia i.cuenta                i.cuenta, i.limite, s\n  %6 = mul_e i, i                   i, i.cuenta, i.limite, s\n  s = suma_e s, %6                  %6, i.cuenta, i.limite, s\n  i.cuenta = suma_e i.cuenta, 1     i.cuenta, i.limite, s\n  salta para.1.mira                 i.cuenta, i.limite, s\npara.1.fin:\n  devuelve s                        s\n",
+      "errores": ""
+    },
+    {
+      "id": "vueltas-suma",
+      "orden": "node ver.ts vivas suma.ir vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entrada\n  vuelta 1  hasta\n  vuelta 2  hasta\n  vuelta 3  hasta\npara.1.mira\n  vuelta 1  i.cuenta, i.limite, s\n  vuelta 2  i.cuenta, i.limite, s\n  vuelta 3  i.cuenta, i.limite, s\npara.1.vuelta\n  vuelta 1  i.cuenta, s\n  vuelta 2  i.cuenta, i.limite, s\n  vuelta 3  i.cuenta, i.limite, s\npara.1.fin\n  vuelta 1  s\n  vuelta 2  s\n  vuelta 3  s\n",
+      "errores": ""
+    },
+    {
+      "id": "soluciones",
+      "orden": "node soluciones.ts suma.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "variable  está viva al entrar en\nhasta     entrada\nhasta     entrada, para.1.mira, para.1.vuelta\ns         para.1.mira, para.1.vuelta, para.1.fin\ni.cuenta  para.1.mira, para.1.vuelta\ni.limite  para.1.mira, para.1.vuelta\ni         ·\n",
+      "errores": ""
+    },
+    {
+      "id": "vaiven",
+      "orden": "node vaiven.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta 1  ¿está x al entrar en «espera»? sí\nvuelta 2  ¿está x al entrar en «espera»? no\nvuelta 3  ¿está x al entrar en «espera»? sí\nvuelta 4  ¿está x al entrar en «espera»? no\nvuelta 5  ¿está x al entrar en «espera»? sí\nvuelta 6  ¿está x al entrar en «espera»? no\ny así siempre\n",
+      "errores": ""
+    },
+    {
+      "id": "intervalos",
+      "orden": "node intervalos.ts suma.ir para.1.mira i.cuenta 6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta 1  i.cuenta va de 1 a 1\nvuelta 2  i.cuenta va de 1 a 2\nvuelta 3  i.cuenta va de 1 a 3\nvuelta 4  i.cuenta va de 1 a 4\nvuelta 5  i.cuenta va de 1 a 5\nvuelta 6  i.cuenta va de 1 a 6\n…\n",
+      "errores": ""
+    },
+    {
+      "id": "lista-suma",
+      "orden": "node ver.ts vivas suma.ir lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se evalúa      al entrar              quedan en la lista\npara.1.vuelta  i.cuenta, s            para.1.fin, para.1.mira, entrada\npara.1.fin     s                      para.1.mira, entrada\npara.1.mira    i.cuenta, i.limite, s  entrada, para.1.vuelta\nentrada        hasta                  para.1.vuelta\npara.1.vuelta  i.cuenta, i.limite, s  para.1.mira\npara.1.mira    i.cuenta, i.limite, s  ·\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenes",
+      "orden": "for f in suma reparte camino; do\n  echo \"$f\"\n  node ordenes.ts $f.ir\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma\n4 bloques\n              vueltas  al revés  lista  al revés  todos los órdenes\nvivas         12       12        6      8         5 a 8\ndefiniciones  12       16        7      10        6 a 10\nreparte\n6 bloques\n              vueltas  al revés  lista  al revés  todos los órdenes\nvivas         18       18        11     15        7 a 18\ndefiniciones  18       30        11     19        10 a 21\ncamino\n7 bloques\n              vueltas  al revés  lista  al revés  todos los órdenes\nvivas         14       35        7      20        7 a 20\ndefiniciones  14       35        7      16        7 a 19\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-cadena",
+      "orden": "node ordenes.ts cadena.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "17 bloques\n              vueltas  al revés  lista  al revés  todos los órdenes\nvivas         34       51        17     47        ·\ndefiniciones  34       170       17     83        ·\n",
+      "errores": ""
+    },
+    {
+      "id": "definiciones-suma",
+      "orden": "node ver.ts definiciones suma.ir entra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque         al entrar\nentrada        hasta@1\npara.1.mira    hasta@1, i.cuenta@15, i.cuenta@4, i.limite@5, i@12, s@14, s@3\npara.1.vuelta  hasta@1, i.cuenta@15, i.cuenta@4, i.limite@5, i@12, s@14, s@3\npara.1.fin     hasta@1, i.cuenta@15, i.cuenta@4, i.limite@5, i@12, s@14, s@3\n",
+      "errores": ""
+    },
+    {
+      "id": "disponibles-area",
+      "orden": "node ver.ts disponibles area.ir entra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque         al entrar\nentrada        ·\npara.1.mira    n * k\npara.1.vuelta  i.cuenta < i.limite, n * k\nsi.1.cierto    i > 2, i.cuenta < i.limite, n * k\nsi.1.fin       i > 2, i.cuenta < i.limite, n * k\npara.1.fin     i.cuenta < i.limite, n * k\n",
+      "errores": ""
+    },
+    {
+      "id": "disponibles-nada",
+      "orden": "node ver.ts disponibles-desde-nada area.ir entra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque         al entrar\nentrada        ·\npara.1.mira    ·\npara.1.vuelta  i.cuenta < i.limite\nsi.1.cierto    i > 2, i.cuenta < i.limite\nsi.1.fin       i > 2, i.cuenta < i.limite\npara.1.fin     i.cuenta < i.limite\n",
+      "errores": ""
+    },
+    {
+      "id": "constantes-precio",
+      "orden": "node ver.ts constantes precio.ir entra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque       al entrar\nentrada      n=varía, socio=varía\nsi.1.cierto  descuento=0, margen=5, n=varía, socio=varía\nsi.1.fin     descuento=varía, margen=5, n=varía, socio=varía\n",
+      "errores": ""
+    },
+    {
+      "id": "constantes-tres",
+      "orden": "node ver.ts constantes tres.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entrada:\n  x = copia 1                      socio=varía\n  y = copia 2                      socio=varía, x=1\n  si socio, si.1.cierto, si.1.fin  socio=varía, x=1, y=2\nsi.1.cierto:\n  x = copia 2                      socio=varía, x=1, y=2\n  y = copia 1                      socio=varía, x=2, y=2\n  salta si.1.fin                   socio=varía, x=2, y=1\nsi.1.fin:\n  %3 = suma_e x, y                 socio=varía, x=varía, y=varía\n  devuelve %3                      %3=varía, socio=varía, x=varía, y=varía\n",
+      "errores": ""
+    },
+    {
+      "id": "prueba",
+      "orden": "node prueba.ts 5000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "funciones al azar       5000\nlíneas ejecutadas       743662\nfallos de vivas         0\nfallos de definiciones  0\nfallos de disponibles   0\nfallos de constantes    0\n",
+      "errores": ""
+    },
+    {
+      "id": "vivas-ultimo",
+      "orden": "node ver.ts vivas ultimo.ir | sed -n '/vuelta:/,/salta/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "para.1.vuelta:\n  gasta                             antes, i.cuenta, i.limite, s\n  i = copia i.cuenta                antes, i.cuenta, i.limite, s\n  penultimo = copia antes           antes, i, i.cuenta, i.limite, s\n  antes = copia i                   i, i.cuenta, i.limite, s\n  s = suma_e s, i                   antes, i, i.cuenta, i.limite, s\n  i.cuenta = suma_e i.cuenta, 1     antes, i.cuenta, i.limite, s\n  salta para.1.mira                 antes, i.cuenta, i.limite, s\n",
+      "errores": ""
+    },
+    {
+      "id": "necesarias",
+      "orden": "patch -s vivas.ts necesarias.diff\nnode ver.ts vivas ultimo.ir | sed -n '/vuelta:/,/salta/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "para.1.vuelta:\n  gasta                             i.cuenta, i.limite, s\n  i = copia i.cuenta                i.cuenta, i.limite, s\n  penultimo = copia antes           i, i.cuenta, i.limite, s\n  antes = copia i                   i, i.cuenta, i.limite, s\n  s = suma_e s, i                   i, i.cuenta, i.limite, s\n  i.cuenta = suma_e i.cuenta, 1     i.cuenta, i.limite, s\n  salta para.1.mira                 i.cuenta, i.limite, s\n",
+      "errores": ""
+    },
+    {
+      "id": "vivas-alterna",
+      "orden": "node ver.ts vivas alterna.ir entra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque         al entrar\nentrada        n\npara.1.mira    baja, i.cuenta, i.limite, sube\npara.1.vuelta  baja, i.cuenta, i.limite, sube\nsi.1.cierto    baja, i, i.cuenta, i.limite\nsi.1.falso     i, i.cuenta, i.limite, sube\nsi.1.fin       baja, i.cuenta, i.limite, sube\npara.1.fin     baja\n",
+      "errores": ""
+    },
+    {
+      "id": "signos",
+      "orden": "node signos.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + b  b -  b 0  b +\na -    -    -    ?\na 0    -    0    +\na +    ?    +    +\n\na - b  b -  b 0  b +\na -    ?    -    -\na 0    +    0    -\na +    +    +    ?\n\na * b  b -  b 0  b +\na -    +    0    -\na 0    0    0    0\na +    -    0    +\n\na / b  b -  b 0   b +\na -    ?    nada  ?\na 0    0    nada  0\na +    ?    nada  ?\n\n",
+      "errores": ""
+    }
+  ]
+}

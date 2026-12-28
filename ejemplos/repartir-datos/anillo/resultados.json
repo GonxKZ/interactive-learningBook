@@ -1,0 +1,81 @@
+{
+  "id": "repartir-datos/anillo",
+  "huella": "ab7c0bca1f728c543ad0cd09b734472a74db27366c3233a7912c9e58eb7aa6ef",
+  "huellas": {
+    "manifiesto": "aa901f69f55261fab7b49547de9e2b7624ea2f2a264132378fef624b93a9cf1b",
+    "archivos": [
+      {
+        "nombre": "anillo.py",
+        "huella": "4ff39bf68116b2fef607489607d3bd610f448cda2be0aa264950cac8b5a6d2e7"
+      },
+      {
+        "nombre": "resto.py",
+        "huella": "eecb5193de4cec6a2d6519a79340b39429d6e187b37a67f023e559769d2d8006"
+      },
+      {
+        "nombre": "puntos.py",
+        "huella": "1f6f8354b5e56dab34300148cdca8303fc7a0806f2e6966a1842cf0c87ff2bfa"
+      },
+      {
+        "nombre": "propiedades.py",
+        "huella": "c38954d7bc6262981f6619182aa98ce6d8e85f8b1dbde3b1a414660344476b00"
+      },
+      {
+        "nombre": "particiones.py",
+        "huella": "817defcf0a9a20a77c184cedbf212d16acf2f72be25449ef8f6af1e75404d8e1"
+      },
+      {
+        "nombre": "rango.py",
+        "huella": "9bc079883183fd83890ac64508f0760c8efd88fb31d61e04aa92f863142978bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:46:38.974Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "resto",
+      "orden": "python3 resto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               cambian de máquina     van a una que ya estaba\n               resto     anillo          resto     anillo\nde   4 a   5     80 %       22 %           60 %        0 %\nde  10 a  11     91 %       10 %           82 %        0 %\nde 100 a 101     99 %        1 %           98 %        0 %\nde   4 a   8     50 %       53 %            0 %        0 %\n",
+      "errores": ""
+    },
+    {
+      "id": "puntos",
+      "orden": "python3 puntos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "puntos   la más cargada   la menos   si se cae una, la heredan\n     1           2.92         0.10              1\n    10           1.53         0.57              6\n   100           1.16         0.85              9\n  1000           1.04         0.95              9\n",
+      "errores": ""
+    },
+    {
+      "id": "propiedades",
+      "orden": "python3 propiedades.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con puntos al azar   500 círculos y ningún fallo\na distancias iguales falla con la semilla 0\n",
+      "errores": ""
+    },
+    {
+      "id": "particiones",
+      "orden": "python3 particiones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "máquinas   trozos de cada una      cambian\n       2   32 32                        32\n       3   22 21 21                     21\n       4   16 16 16 16                  16\n       5   13 13 13 13 12               12\n       6   11 11 11 10 11 10            10\n",
+      "errores": ""
+    },
+    {
+      "id": "rango",
+      "orden": "python3 rango.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            visitas de cada una     las de hoy     para listar un día\npor_rango    25k  25k  25k  25k        0    0    0 1000       1 máquina\npor_hash     25k  25k  25k  25k      246  254  226  274       4 máquinas\n",
+      "errores": ""
+    }
+  ]
+}

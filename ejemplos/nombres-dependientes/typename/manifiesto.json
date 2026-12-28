@@ -1,0 +1,73 @@
+{
+  "id": "nombres-dependientes/typename",
+  "titulo": "El mayor de cualquier lista",
+  "determinista": true,
+  "archivos": [
+    "mayor.cpp",
+    "actual.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mayor",
+      "titulo": "De un vector y de una lista enlazada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 2.5"
+        }
+      }
+    },
+    {
+      "id": "mayor-clang",
+      "titulo": "De un vector y de una lista enlazada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 2.5"
+        }
+      }
+    },
+    {
+      "id": "sin",
+      "titulo": "Sin un `typename`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN mayor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "need ‘typename’ before ‘Lista::const_iterator’"
+      }
+    },
+    {
+      "id": "sin-clang",
+      "titulo": "Sin un `typename`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN mayor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "missing 'typename' prior to dependent type name 'Lista::const_iterator'"
+      }
+    },
+    {
+      "id": "actual",
+      "titulo": "Un tipo de la propia clase, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra actual.cpp -o actual && ./actual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false"
+        }
+      }
+    },
+    {
+      "id": "actual-clang",
+      "titulo": "Un tipo de la propia clase, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra actual.cpp -o actual && ./actual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false"
+        }
+      }
+    }
+  ]
+}

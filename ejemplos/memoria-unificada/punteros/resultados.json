@@ -1,0 +1,37 @@
+{
+  "id": "memoria-unificada/punteros",
+  "huella": "758fea08b767fefeed1c11df54e2b7b66327ce29dea614ed161897fca946ea62",
+  "huellas": {
+    "manifiesto": "24e256ab1ceef1f918c91b69209d962dff969e60a4f95ea04b094797ec3e2de5",
+    "archivos": [
+      {
+        "nombre": "arbol.cu",
+        "huella": "cf3b73891f94d5bededdf451a9b1f985bfa325badbe8194958a49fe6f46aeaec"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:30:06.968Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 41.56
+  },
+  "pasos": [
+    {
+      "id": "buscar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 arbol.cu -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de búsquedas, 75 encontradas\nlas mismas en la CPU,   75 encontradas\n",
+      "errores": ""
+    }
+  ]
+}

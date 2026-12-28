@@ -1,0 +1,32 @@
+{
+  "id": "subsuncion-de-restricciones/gana",
+  "titulo": "Dos funciones que sirven",
+  "determinista": true,
+  "archivos": [
+    "gana.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gana",
+      "titulo": "Un `int` y un `unsigned`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra gana.cpp -o gana && ./gana",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entero con signo\nentero"
+        }
+      }
+    },
+    {
+      "id": "gana-clang",
+      "titulo": "Un `int` y un `unsigned`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra gana.cpp -o gana && ./gana",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entero con signo\nentero"
+        }
+      }
+    }
+  ]
+}

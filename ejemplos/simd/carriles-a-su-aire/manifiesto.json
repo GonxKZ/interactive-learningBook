@@ -1,0 +1,38 @@
+{
+  "id": "simd/carriles-a-su-aire",
+  "titulo": "Dieciséis partículas que caen a la vez",
+  "archivos": [
+    "caida.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "Ciclos por partícula",
+      "orden": "clang++ -std=c++23 -O2 -march=x86-64-v4 caida.cpp -o caida && ./caida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "vienen +\\d+ +[23]\\d +\\d+ %\\nordenadas por altura +\\d+ +1\\d +9\\d %"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Qué pasa si cada carril necesita un número distinto de vueltas?",
+    "magnitud": "Ciclos por partícula",
+    "unidad": "ciclos",
+    "variable": "El orden en el que están las partículas",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite doscientas veces y se apunta la más corta, a la que se le resta lo que cuesta medir una función vacía.",
+      "Ordenarlas también cuesta, y ese tiempo no está contado."
+    ]
+  }
+}

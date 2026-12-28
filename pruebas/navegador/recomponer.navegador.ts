@@ -61,7 +61,6 @@ declare global {
   var repartos: number;
 }
 
-test.describe.configure({ mode: 'default' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);
@@ -74,17 +73,12 @@ test.beforeAll(async () => {
 test.afterAll(() => servidor.cerrar());
 
 async function abrir(pagina: Page, ancho = 1440, alto = 900): Promise<void> {
-  // Cada reparto empieza poniendo a cero las hojas de más, y acaba poniendo las que hacen falta.
+  // Cada reparto acaba escribiendo en el libro cuántos pliegos tiene, aunque sean los mismos.
   await pagina.addInitScript(() => {
     globalThis.repartos = 0;
     new MutationObserver((cambios) => {
-      globalThis.repartos += cambios.filter(({ oldValue }) => /--pliegos: ?0;/u.test(oldValue ?? '')).length;
-    }).observe(document, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['style'],
-      attributeOldValue: true,
-    });
+      globalThis.repartos += cambios.length;
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-pliegos'] });
   });
   await pagina.emulateMedia({ reducedMotion: 'reduce' });
   await pagina.setViewportSize({ width: ancho, height: alto });
@@ -280,9 +274,20 @@ test('la tabla que se va a otra página al ordenarla se lleva la vista con ella'
 });
 
 test('las líneas que faltan salen a la vista, aunque el botón esté al pie de la página', async ({ page }) => {
+  const boton = page.locator('.salida-resto > summary');
   await abrir(page);
   await llevarAlPie(page, 'figure.salida', '.salida-resto > summary');
-  const boton = page.locator('.salida-resto > summary');
+  // Encima del botón hay siempre las mismas líneas. Para que quede al pie, la página mide lo justo para ellas y para él.
+  const sobra = await boton.evaluate((suyo) => {
+    const hoja = suyo.closest('.paginas');
+    if (hoja === null) throw new Error('No está en el libro');
+    const { paddingBlockEnd } = getComputedStyle(hoja);
+    return (
+      hoja.getBoundingClientRect().bottom - parseFloat(paddingBlockEnd) - suyo.getBoundingClientRect().bottom
+    );
+  });
+  await abrir(page, 1440, 900 - Math.max(0, Math.floor(sobra) - 12));
+  await llevarAlPie(page, 'figure.salida', '.salida-resto > summary');
   await boton.scrollIntoViewIfNeeded();
   await calma(page);
   const antes = await pliegoDe(boton);

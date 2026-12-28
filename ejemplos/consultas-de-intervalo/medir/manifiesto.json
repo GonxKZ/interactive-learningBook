@@ -1,0 +1,87 @@
+{
+  "id": "consultas-de-intervalo/medir",
+  "titulo": "Los mismos árboles, con cronómetro",
+  "archivos": [
+    "medir.cpp",
+    "arboles.h",
+    "ciclos.h"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Fenwick y segmentos en tres tamaños",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fopenmp-simd -march=x86-64-v3 medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "segmentos sin saltos"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "vueltas",
+      "titulo": "Las mismas vueltas, o cada vez las que toquen",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fopenmp-simd -march=x86-64-v3 medir.cpp -o medir && ./medir vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las que dan 6 vueltas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "primeras",
+      "titulo": "Cambiar solo las 256 primeras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fopenmp-simd -march=x86-64-v3 medir.cpp -o medir && ./medir primeras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2^22"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "todos",
+      "titulo": "Con huecos y con nodos de dieciséis",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fopenmp-simd -march=x86-64-v3 medir.cpp -o medir && ./medir todos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nodos de 16"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "pequenos",
+      "titulo": "Listas cortas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fopenmp-simd -march=x86-64-v3 medir.cpp -o medir && ./medir pequenos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16384 números"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,41 @@
+{
+  "id": "recoleccion-concurrente/freno",
+  "huella": "7a7401059335c64c25d44fa0b1a0b02d7202e4facf44b176736c8787021532bd",
+  "huellas": {
+    "manifiesto": "95b25df8f1c5b09120ff9765a7058c0d37b6e8446a10ddc313ccfbe35541bc74",
+    "archivos": [
+      {
+        "nombre": "Cache.java",
+        "huella": "b2cc958c0b19a7677f0a4522ef405f93bbaa128e9fc76dbf895c58571699864e"
+      },
+      {
+        "nombre": "freno.sh",
+        "huella": "dbaf67f0f8ef78f9a5be998c9503d1ab4a7bcb797cf869f8a038d21d549db5c9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:14:28.794Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 36.27
+  },
+  "pasos": [
+    {
+      "id": "freno",
+      "orden": "javac Cache.java && bash freno.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Como viene\nla vuelta más larga, 40.9 ms\nrecogidas acabadas con el programa parado: 0\nSin freno\nla vuelta más larga, 550.7 ms\nrecogidas acabadas con el programa parado: 6\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "mover-lo-vivo/sumar",
+  "huella": "35262a9f5b86bb8ddaf925ebae01a51dbfea490fa439b74aec38f9a7b6beda93",
+  "huellas": {
+    "manifiesto": "12babad2aa1e374a74d2445960817f54464e17430736c731e5bcc3fec5e9ad54",
+    "archivos": [
+      {
+        "nombre": "Sumar.java",
+        "huella": "1fed80a55ed6b4fae62cc39479066c42a4589c0c2344c0f29391c95e2976bab3"
+      },
+      {
+        "nombre": "desarma.py",
+        "huella": "9be3676410edab90c4ab502b7f408e692d5fc44cc82380994368501f6f88d875"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:34:02.398Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "sumar",
+      "orden": "javac Sumar.java && java -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Sumar::nuevo -XX:CompileCommand=print,Sumar::nuevo Sumar 2>/dev/null | python3 desarma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mov    DWORD PTR [rsp],edx\nmov    ebp,esi\nmov    rax,QWORD PTR [r15+0x1b8]\nmov    r10,rax\nadd    r10,0x18\ncmp    r10,QWORD PTR [r15+0x1c8]\njae    0x75\nmov    QWORD PTR [r15+0x1b8],r10\nprefetchnta BYTE PTR [r10+0x100]\nmov    QWORD PTR [rax],0x1\nmov    DWORD PTR [rax+0x8],0x1000a08\nmov    DWORD PTR [rax+0x14],r12d\nmov    DWORD PTR [rax+0xc],ebp\nmov    r11d,DWORD PTR [rsp]\nmov    DWORD PTR [rax+0x10],r11d\n",
+      "errores": ""
+    }
+  ]
+}

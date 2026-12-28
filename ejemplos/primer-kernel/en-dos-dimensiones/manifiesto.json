@@ -1,0 +1,21 @@
+{
+  "id": "primer-kernel/en-dos-dimensiones",
+  "titulo": "Seis bloques de 4 por 4 sobre una tabla de 10 por 6",
+  "archivos": [
+    "quien.cu"
+  ],
+  "pasos": [
+    {
+      "id": "quien",
+      "titulo": "El bloque que ha escrito cada casilla",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 quien.cu -o quien && ./quien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "96 hilos para 60 casillas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

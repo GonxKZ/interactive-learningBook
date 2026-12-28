@@ -1,0 +1,29 @@
+{
+  "id": "programacion-dinamica/matrices",
+  "huella": "2cc6356db3b760ec4720a783ac2e1ef19465cac2972de22a2c0e95ed53aa5b3e",
+  "huellas": {
+    "manifiesto": "c7e75ea149a0f6880160aceeb767724f772133c2e9e3ce6335bd59e4b619d088",
+    "archivos": [
+      {
+        "nombre": "orden.py",
+        "huella": "e174b6e860b9f9624787e68a15f7f27efc8bcd86618e549c32f624fc6ffcc4c1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:01:51.884Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "python3 orden.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de derecha a izquierda  (A(B(CD)))     103 000\nla más barata primero   ((A(BC))D)      60 200\nel de la tabla          ((AB)(CD))       7 000\nel resultado es el mismo: True\n\n           A      B      C      D\n    A      0   1000   1500   7000\n    B             0    200   3000\n    C                    0   1000\n    D                           0\n",
+      "errores": ""
+    }
+  ]
+}

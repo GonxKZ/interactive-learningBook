@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/fallos-por-orden",
+  "huella": "f64dcac5765e09afb6d6ecb66645a8c2216cebe63cf5c4993992afe15fdea848",
+  "huellas": {
+    "manifiesto": "41e7fe997f42b7028d1e965b99209013d9e62cdf08f93ad4782e43d76d35f3c9",
+    "archivos": [
+      {
+        "nombre": "ordenes.c",
+        "huella": "891436cb6e4b7fe8cd0be2060e66e4a168a5d06a5b70736d59027bb790a0a6a7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:12:16.689Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -Wall -Wextra -O1 ordenes.c -o ordenes && for orden in ijk ikj jki; do echo \"$orden: $(valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=8192,8,64 --toggle-collect=$orden ./ordenes $orden 2>&1 | awk '/D1  misses/ { gsub(\",\", \"\", $4); print $4 }') fallos\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ijk: 14806021 fallos\nikj: 1742401 fallos\njki: 27705601 fallos\n",
+      "errores": ""
+    }
+  ]
+}

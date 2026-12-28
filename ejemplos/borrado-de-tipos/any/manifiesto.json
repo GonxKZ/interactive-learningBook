@@ -1,0 +1,32 @@
+{
+  "id": "borrado-de-tipos/any",
+  "titulo": "Una caja para cualquier cosa",
+  "determinista": true,
+  "archivos": [
+    "any.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "any",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra any.cpp -o any && ./any",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8\n5\ntrue\nbad any_cast\n16 bytes"
+        }
+      }
+    },
+    {
+      "id": "any-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra any.cpp -o any && ./any",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8\n5\ntrue\nbad any_cast\n16 bytes"
+        }
+      }
+    }
+  ]
+}

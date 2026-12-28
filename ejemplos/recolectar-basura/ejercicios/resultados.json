@@ -1,0 +1,41 @@
+{
+  "id": "recolectar-basura/ejercicios",
+  "huella": "bd072879e3b542aba190a2f252b2e33afcb3dab44dbb55f0a993989e5996c5c6",
+  "huellas": {
+    "manifiesto": "b887e5f6b8b0e22bbb376610cda3675fb178ff23a571eb239e89403d01a8e26f",
+    "archivos": [
+      {
+        "nombre": "diez.py",
+        "huella": "3144fe4f3719b42991288a9781dd2631f706291b85853f13216780cfbcf91312"
+      },
+      {
+        "nombre": "orden.py",
+        "huella": "3bffdb16fe78220cf6362f5b90dedeb87dca6175783cdfac56fbed292013f8f8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:39.857Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "diez",
+      "orden": "python3 diez.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a  pendientes: f b c\nf  pendientes: b c g\nb  pendientes: c g d\nc  pendientes: g d e\ng  pendientes: d e\nd  pendientes: e\ne  pendientes: \nblancos: h i j\ncuentas: a=2 b=2 c=1 d=2 e=2 f=2 g=1 h=1 i=1 j=0\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "python3 orden.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumando antes:  tercero +1, segundo -1, se va segundo, tercero -1\nrestando antes: segundo -1, se va segundo, tercero -1, se va tercero, tercero +1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "estructuras-aproximadas/xor",
+  "titulo": "Tres casillas y un o exclusivo",
+  "archivos": [
+    "xor.py"
+  ],
+  "pasos": [
+    {
+      "id": "seis",
+      "titulo": "Seis contraseñas en doce casillas",
+      "orden": "python3 xor.py seis",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "su huella"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "tasa",
+      "titulo": "Cien mil claves",
+      "orden": "python3 xor.py tasa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no están"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

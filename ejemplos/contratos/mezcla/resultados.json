@@ -1,0 +1,57 @@
+{
+  "id": "contratos/mezcla",
+  "huella": "9e8afde1fe234670e1f0247e419d13fb85094d4b72e1b12e3ed1cd2ffdfb013a",
+  "huellas": {
+    "manifiesto": "ddfca44229fd7eeaef2af92ff7202a3fc52e50b5584825440f3458e08e031424",
+    "archivos": [
+      {
+        "nombre": "saldo.hpp",
+        "huella": "7b7857b35dfe08815b65feeee66d0dddff507d0e9b8ca73084ebc0cd59416b6a"
+      },
+      {
+        "nombre": "tienda.cpp",
+        "huella": "289403d4cef8976f36edd3fa332a238f63553012770b8057feaf238673b23984"
+      },
+      {
+        "nombre": "banco.cpp",
+        "huella": "05a2027f43c6518fe8ec5939c31fcf70c21e09f6557e0e1c5439c1ea5c9ba5ee"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "d0217598cbc3ebfae7b7b775692d763ec3cb1f11bc7641626c4dfbbb54eda5bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:31:14.256Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tienda-antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-semantic=default:ignore -c tienda.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-continuation-mode=on -c banco.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -c principal.cpp && g++ principal.o tienda.o banco.o -o cuentas -lstdc++exp && ./cuentas 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la tienda, -200\nel banco, -200\n",
+      "errores": ""
+    },
+    {
+      "id": "banco-antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-semantic=default:ignore -c tienda.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-continuation-mode=on -c banco.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -c principal.cpp && g++ principal.o banco.o tienda.o -o cuentas -lstdc++exp && ./cuentas 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contract violation in function descontar at saldo.hpp:3: gasto <= saldo\n[continue:on]\nla tienda, -200\ncontract violation in function descontar at saldo.hpp:3: gasto <= saldo\n[continue:on]\nel banco, -200\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -O2 -fcontract-semantic=default:ignore -c tienda.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -O2 -fcontract-continuation-mode=on -c banco.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -O2 -c principal.cpp && g++ principal.o tienda.o banco.o -o cuentas -lstdc++exp && ./cuentas 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la tienda, -200\ncontract violation in function descontar at saldo.hpp:3: gasto <= saldo\n[continue:on]\nel banco, -200\n",
+      "errores": ""
+    }
+  ]
+}

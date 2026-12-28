@@ -1,0 +1,30 @@
+{
+  "id": "optimizacion/formula",
+  "titulo": "La suma de los menores que n",
+  "archivos": ["comprueba.c", "suma.c", "volatil.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "todos",
+      "titulo": "Con los 4294967296 valores de n",
+      "orden": "clang -std=c23 -O2 -c suma.c\ngcc -std=c23 -O2 -Wall -Wextra comprueba.c suma.o -o comprueba\n./comprueba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintas: 0"
+        }
+      }
+    },
+    {
+      "id": "volatil",
+      "titulo": "La misma función, con «volatile» en la cuenta",
+      "orden": "clang -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - volatil.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#\\|^.Lfunc' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "inc"
+        }
+      }
+    }
+  ]
+}

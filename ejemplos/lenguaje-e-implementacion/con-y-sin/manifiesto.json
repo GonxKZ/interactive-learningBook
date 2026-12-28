@@ -1,0 +1,34 @@
+{
+  "id": "lenguaje-e-implementacion/con-y-sin",
+  "titulo": "El mismo bucle con el JIT y sin él",
+  "archivos": [
+    "dias.js",
+    "Dias.java",
+    "mide.sh"
+  ],
+  "determinista": false,
+  "pasos": [
+    {
+      "id": "node",
+      "titulo": "JavaScript en node",
+      "orden": "sh mide.sh \"node dias.js\" \"node --jitless dias.js\" 1000 100000 50000000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "50000000"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Java en HotSpot",
+      "orden": "javac Dias.java\nsh mide.sh \"java Dias\" \"java -Xint Dias\" 50000000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "50000000"
+        }
+      }
+    }
+  ]
+}

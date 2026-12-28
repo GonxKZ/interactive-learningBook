@@ -1,0 +1,30 @@
+{
+  "id": "optimizacion/enlinea",
+  "titulo": "Copiar el cuerpo de una función",
+  "archivos": ["copias.c", "cubo.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "cubo",
+      "titulo": "Una potencia que se sabe cuál es",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - cubo.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mulss"
+        }
+      }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Ocho llamadas y ocho copias",
+      "orden": "for opcion in -DLLAMAR -DCOPIAR; do\n  gcc -std=c23 -O2 $opcion -c copias.c\n  echo \"$opcion $(size copias.o | awk 'NR == 2 { print $1 }') bytes\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1014 bytes"
+        }
+      }
+    }
+  ]
+}

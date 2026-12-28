@@ -1,0 +1,50 @@
+{
+  "id": "rx-pagina-con-ranuras",
+  "titulo": "Una página con ranuras y cómo se llega a un registro",
+  "archivo": "pagina.c",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=gnu23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "[sizeof=4, align=2]",
+      "texto": "Cuatro bytes por ranura. Con 16 bits se llega hasta el 65535, y sobra para una página de 4096."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "[sizeof=16, align=8]",
+      "texto": "La cabecera. Las ranuras empiezan justo detrás, en el byte 16."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "cmpw\t$0, 18(%rdi,%rax,4)",
+      "texto": "Mira en la ranura cuánto ocupa el registro. Si es cero, se borró."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "movzwl\t16(%rdi,%rax,4), %eax",
+      "texto": "Lee de la ranura en qué byte empieza."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "addq\t%rdi, %rax",
+      "texto": "Se lo suma a la dirección de la página. Da igual en qué marco esté."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "shll\t$2, %ecx",
+      "texto": "Las ranuras que hay, por los cuatro bytes de cada una."
+    }
+  ]
+}

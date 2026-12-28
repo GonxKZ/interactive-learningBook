@@ -1,0 +1,74 @@
+{
+  "id": "nombres-dependientes/sin-typename",
+  "huella": "752ca222586ac9f28e5efb7e0f1b6caf90594c9cfe66429e471b4db203271b97",
+  "huellas": {
+    "manifiesto": "b152fadc13e9ad19f08587dc9896d160e2470b074428fa9d74dcfbbdc2925836",
+    "archivos": [
+      {
+        "nombre": "sitios.cpp",
+        "huella": "7d229d8eedc1b7525d1ed93c684bdc54da8b32e622a5880507175626c5aa6359"
+      },
+      {
+        "nombre": "parametro.cpp",
+        "huella": "b621bdf1a75e071002f5870039c51281e4195d0a0d5c1222ad6305f1f259077d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:19:23.053Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sitios",
+      "orden": "g++ -std=c++23 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "sitios-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "viejo",
+      "orden": "g++ -std=c++17 -c sitios.cpp 2>&1 | grep error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sitios.cpp:5:19: error: need ‘typename’ before ‘Lista::value_type’ because ‘Lista’ is a dependent scope [-Wtemplate-body]\nsitios.cpp:6:5: error: need ‘typename’ before ‘Lista::value_type’ because ‘Lista’ is a dependent scope [-Wtemplate-body]\nsitios.cpp:7:18: error: ‘Lista::value_type’ is not a type [-Wtemplate-body]\nsitios.cpp:7:44: error: ‘primero’ was not declared in this scope [-Wtemplate-body]\nsitios.cpp:11:1: error: need ‘typename’ before ‘Lista::value_type’ because ‘Lista’ is a dependent scope\nsitios.cpp:17:39: error: ‘el_primero’ was not declared in this scope\nsitios.cpp:19:20: error: ‘struct Resumen<std::vector<int> >’ has no member named ‘primero’\n",
+      "errores": ""
+    },
+    {
+      "id": "viejo-clang",
+      "orden": "clang++ -std=c++17 -c sitios.cpp 2>&1 | grep warning:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sitios.cpp:5:19: warning: missing 'typename' prior to dependent type name 'Lista::value_type' is a C++20 extension [-Wc++20-extensions]\nsitios.cpp:6:5: warning: missing 'typename' prior to dependent type name 'Lista::value_type' is a C++20 extension [-Wc++20-extensions]\nsitios.cpp:7:18: warning: missing 'typename' prior to dependent type name 'Lista::value_type' is a C++20 extension [-Wc++20-extensions]\nsitios.cpp:11:1: warning: missing 'typename' prior to dependent type name 'Lista::value_type' is a C++20 extension [-Wc++20-extensions]\nsitios.cpp:12:24: warning: missing 'typename' prior to dependent type name 'Lista::value_type' is a C++20 extension [-Wc++20-extensions]\n",
+      "errores": ""
+    },
+    {
+      "id": "parametro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c parametro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "parametro.cpp:4:32: error: ‘Lista::value_type’ is not a type\n    4 | int contar(Lista const& lista, Lista::value_type buscado) {\n      |                                ^~~~~\n"
+    },
+    {
+      "id": "parametro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c parametro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "parametro.cpp:4:32: error: missing 'typename' prior to dependent type name 'Lista::value_type'\n    4 | int contar(Lista const& lista, Lista::value_type buscado) {\n      |                                ^~~~~~~~~~~~~~~~~\n      |                                typename \n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "patrones-funcionales/cadena",
+  "huella": "b82e04a9206db41e333076730bcc44327956ab9b44f3295e7dfcd1cc1938aefc",
+  "huellas": {
+    "manifiesto": "62b2e96d9ae1b3b295b3cdde7dc5b105f75e2c93a84a659b7b6bb59a1eb65cfe",
+    "archivos": [
+      {
+        "nombre": "carrera.hpp",
+        "huella": "8112954aaa0a087428211ffd11681f0bbfa5c7f3d3aa336fc152f1ab53c44d53"
+      },
+      {
+        "nombre": "llama.cpp",
+        "huella": "d4a99970ab02afd11215f7c95c8a0d3118e6eaf6839a8a552cc8a0b68b140d13"
+      },
+      {
+        "nombre": "consulta.cpp",
+        "huella": "345e114fca348faa471d6e592a113b816ddce97df71f305fdc37ebb66ce75d5c"
+      },
+      {
+        "nombre": "cuesta.sh",
+        "huella": "eab4f29d759c28b142573f0f2d44d7da4d431c325cafc844fee4885a21cfbb19"
+      },
+      {
+        "nombre": "carrera.rs",
+        "huella": "4f6e30b5b1d00e79543245e187050de5d22b0557a8bfb6aa47d8cc1f5ce5c922"
+      },
+      {
+        "nombre": "iguales.sh",
+        "huella": "4a692237c752ab27aedcbe43d8ea60a7bfdb94ce5932a4a79d24a30af686cd97"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:01:11.507Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuesta",
+      "orden": "bash cuesta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  con if  encadenada\ng++                 54,8      65,4\nclang++             35,6      35,6\n850 de 1000, 510000018642\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "bash iguales.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_match: 27 instrucciones\ncon_pregunta: las mismas\nencadenada: las mismas\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "paquetes-y-lambdas/genericas",
+  "huella": "e6a76271350bb3ab5f9925672cad2becab1770785eef87e6d1f42fca8c829a5a",
+  "huellas": {
+    "manifiesto": "035eff4a4d91ff80ff7d07beccb68ba0f014f4cf58140572e9ca604f7a2bca9f",
+    "archivos": [
+      {
+        "nombre": "mayor.cpp",
+        "huella": "726b27c5420d3bc4b3daa02d365c4a2f4f7b034fdf80e14b68a29581b1dc0c79"
+      },
+      {
+        "nombre": "mismo.cpp",
+        "huella": "e4d07f752f30994d8e02dc098b6e78fe29aef79eedf06c83bb9854caf2923543"
+      },
+      {
+        "nombre": "entero.cpp",
+        "huella": "bb0f7d425f0951ec3681cc51934d6531b69f41dad892131cda586d6c3bd902da"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:02:16.688Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mayor",
+      "orden": "g++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 2.5\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "mayor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 2.5\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "mismo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c mismo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mismo.cpp: In function ‘int main()’:\nmismo.cpp:3:17: error: no match for call to ‘(main()::<lambda(T, T)>) (int, double)’\n    3 |     return mayor(1, 2.5);\n      |            ~~~~~^~~~~~~~\nmismo.cpp:2:19: note: there is 1 candidate\n    2 |     auto mayor = []<typename T>(T a, T b) { return a < b ? b : a; };\n      |                   ^\nmismo.cpp:2:18: note: candidate 1: ‘template<class T> main()::<lambda(T, T)>’\n    2 |     auto mayor = []<typename T>(T a, T b) { return a < b ? b : a; };\n      |                  ^\nmismo.cpp:2:18: note: template argument deduction/substitution failed:\nmismo.cpp:3:17: note:   deduced conflicting types for parameter ‘T’ (‘int’ and ‘double’)\n    3 |     return mayor(1, 2.5);\n      |            ~~~~~^~~~~~~~\n"
+    },
+    {
+      "id": "mismo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c mismo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mismo.cpp:3:12: error: no matching function for call to object of type '(lambda at mismo.cpp:2:18)'\n    3 |     return mayor(1, 2.5);\n      |            ^~~~~\nmismo.cpp:2:18: note: candidate template ignored: deduced conflicting types for parameter 'T' ('int' vs. 'double')\n    2 |     auto mayor = []<typename T>(T a, T b) { return a < b ? b : a; };\n      |                  ^\n1 error generated.\n"
+    },
+    {
+      "id": "entero",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c entero.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "entero.cpp:5:12: error: no matching function for call to object of type '(lambda at entero.cpp:4:18)'\n    5 |     return mitad(2.5);\n      |            ^~~~~\nentero.cpp:4:18: note: candidate template ignored: constraints not satisfied [with T = double]\n    4 |     auto mitad = []<std::integral T>(T n) { return n / 2; };\n      |                  ^\nentero.cpp:4:21: note: because 'double' does not satisfy 'integral'\n    4 |     auto mitad = []<std::integral T>(T n) { return n / 2; };\n      |                     ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/concepts:109:24: note: because 'is_integral_v<double>' evaluated to false\n  109 |     concept integral = is_integral_v<_Tp>;\n      |                        ^\n1 error generated.\n"
+    }
+  ]
+}

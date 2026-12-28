@@ -1,0 +1,110 @@
+{
+  "id": "recoleccion-generacional/barreras",
+  "titulo": "Lo que se ejecuta al guardar una referencia",
+  "archivos": [
+    "Pon.java",
+    "desarma.py"
+  ],
+  "pasos": [
+    {
+      "id": "epsilon",
+      "titulo": "Con Epsilon, que no recoge",
+      "orden": "javac Pon.java && java -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "DWORD PTR [rsi+0x10],r10d"
+        }
+      }
+    },
+    {
+      "id": "serial",
+      "titulo": "Con Serial",
+      "orden": "java -XX:+UseSerialGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "shr    r10,0x9"
+        }
+      }
+    },
+    {
+      "id": "entero",
+      "titulo": "Guardar un int, con Serial",
+      "orden": "java -XX:+UseSerialGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::cuenta Pon 2>/dev/null | python3 desarma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "DWORD PTR [rsi+0xc],edx"
+        }
+      }
+    },
+    {
+      "id": "en-array",
+      "titulo": "Guardar una referencia en un array, con Serial",
+      "orden": "java -XX:+UseSerialGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::ponEn Pon 2>/dev/null | python3 desarma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[rsi+rdx*4+0x10]"
+        }
+      }
+    },
+    {
+      "id": "parallel",
+      "titulo": "Con Parallel",
+      "orden": "java -XX:+UseParallelGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "shr    r10,0x9"
+        }
+      }
+    },
+    {
+      "id": "g1",
+      "titulo": "Con G1",
+      "orden": "java -XX:+UseG1GC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "shr    r11,0x14"
+        }
+      }
+    },
+    {
+      "id": "g1-largo",
+      "titulo": "Con G1, cuando la referencia va a otra región",
+      "orden": "java -XX:+UseG1GC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py largo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lock"
+        }
+      }
+    },
+    {
+      "id": "zgc",
+      "titulo": "Con ZGC por generaciones",
+      "orden": "java -XX:+UseZGC -XX:+ZGenerational -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "shl    r10,0xd"
+        }
+      }
+    },
+    {
+      "id": "shenandoah",
+      "titulo": "Con Shenandoah",
+      "orden": "java -XX:+UseShenandoahGC -Xmx256m -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand='dontinline,Pon::*' -XX:CompileCommand=print,Pon::pon Pon 2>/dev/null | python3 desarma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "BYTE PTR [r15+0x28],0x2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

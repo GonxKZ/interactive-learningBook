@@ -1,0 +1,65 @@
+{
+  "id": "reflexion/a-mano",
+  "huella": "81941f75c8c88d980f425d408d7c31985cec327e4a3bf257b585324108e42e8d",
+  "huellas": {
+    "manifiesto": "68c55d8d7ec42b5120df022e69858e0258c8da64ffa71881d98755797e039131",
+    "archivos": [
+      {
+        "nombre": "nombre.cpp",
+        "huella": "a0ef8a9e4a99501cb1ef65b98b8cff170ab986c7055aa797e6108585851197d4"
+      },
+      {
+        "nombre": "ficha.cpp",
+        "huella": "ec43041a98625fefdf32ac1df0bb809aa264107373ab931c4a63353029763d30"
+      },
+      {
+        "nombre": "json.cpp",
+        "huella": "9579f7846c7886ee8db81999f4e11e85939e09a3726d126b2e9a2af7d18c020b"
+      },
+      {
+        "nombre": "columnas.cpp",
+        "huella": "5b073f13e71b138ca857effbdb7f70d77755a9321e72145a7412d7da8875ca0a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:38:24.503Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombre.cpp -o nombre && ./nombre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el duende está andando\nel duende está ?\n",
+      "errores": ""
+    },
+    {
+      "id": "ficha",
+      "orden": "g++ -std=c++23 -Wall -Wextra ficha.cpp -o ficha && ./ficha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x       float   byte  0, mide 4\ny       float   byte  4, mide 4\nvecinas int     byte  8, mide 4\nmasa    double  byte 16, mide 8\n",
+      "errores": ""
+    },
+    {
+      "id": "json",
+      "orden": "g++ -std=c++23 -Wall -Wextra json.cpp -o json && ./json",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{\"donde\": {\"x\": 1, \"y\": 2.5}, \"vecinas\": 7, \"masa\": 0.25}\n",
+      "errores": ""
+    },
+    {
+      "id": "columnas",
+      "orden": "g++ -std=c++23 -Wall -Wextra columnas.cpp -o columnas && ./columnas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 4000 8000 12000, 20000 bytes\n",
+      "errores": ""
+    }
+  ]
+}

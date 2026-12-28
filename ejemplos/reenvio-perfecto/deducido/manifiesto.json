@@ -1,0 +1,33 @@
+{
+  "id": "reenvio-perfecto/deducido",
+  "titulo": "Cuatro argumentos para un `T&&`",
+  "determinista": true,
+  "archivos": [
+    "nombre.hpp",
+    "deducido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "deducido",
+      "titulo": "Lo que se deduce, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra deducido.cpp -o deducido && ./deducido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T = int&"
+        }
+      }
+    },
+    {
+      "id": "deducido-clang",
+      "titulo": "Lo que se deduce, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra deducido.cpp -o deducido && ./deducido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T = int &"
+        }
+      }
+    }
+  ]
+}

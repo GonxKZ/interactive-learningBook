@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/punteros",
+  "huella": "33e78e1ed7ff7ded7df0bf7a6471571e1e6fe14e435bb118a5800e4d4365b0a1",
+  "huellas": {
+    "manifiesto": "d7059f35c4773730110819822b1ddbb408ec496fce67ea33a04f2285f6e2cf73",
+    "archivos": [
+      {
+        "nombre": "punteros.cu",
+        "huella": "b06b15d28635fe560f0f60b28e7656167d747da5094b9a9f949e8ca4258c5b12"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:17:36.189Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.83
+  },
+  "pasos": [
+    {
+      "id": "preguntar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 punteros.cu -o punteros && ./punteros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "malloc            ‹A›   no es de CUDA\ncudaHostRegister  ‹A+0x20›   CPU, fijada\ncudaMallocHost    ‹B›   CPU, fijada\ncudaMalloc        ‹C›   GPU\n\nde malloc a la GPU y de la GPU a la fijada: 5\n",
+      "errores": ""
+    }
+  ]
+}

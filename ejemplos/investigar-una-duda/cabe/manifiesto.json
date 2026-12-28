@@ -1,0 +1,65 @@
+{
+  "id": "investigar-una-duda/cabe",
+  "titulo": "¿Cabe uno más?",
+  "archivos": [
+    "cabe.c"
+  ],
+  "pasos": [
+    {
+      "id": "cuatro",
+      "titulo": "Dos compiladores y dos niveles",
+      "orden": "for c in clang gcc; do for o in 0 2; do\n  $c -std=c23 -Wall -Wextra -O$o cabe.c -o cabe; echo \"$c -O$o  $(./cabe 2147483647)\"\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -O0  2147483647: 0"
+        }
+      }
+    },
+    {
+      "id": "pequenos",
+      "titulo": "UBSan con números que caben",
+      "orden": "clang -std=c23 -g -fsanitize=undefined cabe.c -o cabe && ./cabe 5 2147483646",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483646: 1"
+        }
+      }
+    },
+    {
+      "id": "mayor",
+      "titulo": "UBSan con el mayor",
+      "orden": "./cabe 2147483647 2>&1 | grep -v SUMMARY",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "signed integer overflow"
+        }
+      }
+    },
+    {
+      "id": "gcc-calla",
+      "titulo": "El UBSan de GCC con el mayor",
+      "orden": "gcc -std=c23 -g -O0 -fsanitize=undefined cabe.c -o cabe && ./cabe 2147483647",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647: 1"
+        }
+      }
+    },
+    {
+      "id": "gcc-codigo",
+      "titulo": "Lo que ha hecho GCC con la función",
+      "orden": "objdump -d --no-show-raw-insn cabe | sed -n '/<cabe_uno_mas>:/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "$0x1,%eax"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

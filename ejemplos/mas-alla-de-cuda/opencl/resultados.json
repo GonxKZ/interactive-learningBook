@@ -1,0 +1,80 @@
+{
+  "id": "mas-alla-de-cuda/opencl",
+  "huella": "7308760cdbb2298cea6396e25e717e7ffa25abbe506b4ba21aa060b96da00a04",
+  "huellas": {
+    "manifiesto": "91427177e1655c7caba96bd60c909eb381e9fe10534acd588c35d4099c9d086c",
+    "archivos": [
+      {
+        "nombre": "suma.cl",
+        "huella": "bb1a1ac7128df8bbbf60bed87bbe0dcdce8e409196b29b826c07042bb38b482c"
+      },
+      {
+        "nombre": "lanzar.c",
+        "huella": "c0565775adcead16984dfcf95d56c6a8243e986cdcfdf0adf57a381857e23459"
+      },
+      {
+        "nombre": "suma.cu",
+        "huella": "6e5ea7ad5a4c8382fe2f7c4c91e303cb6495e5663bfb0c3192dc2b545714344d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:05:07.877Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "nvdisasm": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "preguntar",
+      "orden": "nvcc lanzar.c -lOpenCL -o lanzar && ./lanzar preguntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "plataforma              OpenCL 3.0 CUDA 13.2.88\ndispositivo             NVIDIA GeForce RTX 4070 Laptop GPU\nversión                 OpenCL 3.0 CUDA\nlenguaje de los kernels OpenCL C 1.2 \nintermedios que admite  ninguno\n",
+      "errores": ""
+    },
+    {
+      "id": "sumar",
+      "orden": "nvcc lanzar.c -lOpenCL -o lanzar && ./lanzar sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1048576 sumas, mal 0\n",
+      "errores": ""
+    },
+    {
+      "id": "binario",
+      "orden": "nvcc lanzar.c -lOpenCL -o lanzar\n./lanzar binario | sed -n '/^\\/\\/ Based/,/^.address/p;/envreg3/,/setp/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "// Based on NVVM 7.0.1\n//\n\n.version 9.2\n.target sm_89, texmode_independent\n.address_size 64\n\tmov.b32 \t%r1, %envreg3;\n\tcvt.s64.s32 \t%rd6, %r1;\n\tmov.u32 \t%r2, %ntid.x;\n\tmov.u32 \t%r3, %ctaid.x;\n\tmul.wide.s32 \t%rd7, %r2, %r3;\n\tmov.u32 \t%r4, %tid.x;\n\tcvt.s64.s32 \t%rd8, %r4;\n\tadd.s64 \t%rd9, %rd8, %rd6;\n\tadd.s64 \t%rd1, %rd9, %rd7;\n\tsetp.ge.u64 \t%p1, %rd1, %rd5;\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc lanzar.c -lOpenCL -o lanzar && ./lanzar binario > opencl.ptx\nptxas -arch=sm_89 opencl.ptx -o opencl.cubin\nnvcc -arch=sm_89 -cubin suma.cu -o cuda.cubin\nfor de in cuda opencl; do\n  nvdisasm -c $de.cubin | grep -E '/\\*[0-9a-f]{4}\\*/' | grep -vE 'NOP|BRA' > $de.txt\n  echo \"$de: $(wc -l < $de.txt) instrucciones\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuda: 16 instrucciones\nopencl: 25 instrucciones\n",
+      "errores": ""
+    },
+    {
+      "id": "intermedio",
+      "orden": "clang --target=spirv64 -cl-std=CL3.0 -O2 -c suma.cl -o suma.spv\nstat -c '%s bytes' suma.spv\nod -A n -t x4 -N 8 suma.spv\nnvcc lanzar.c -lOpenCL -o lanzar && ./lanzar intermedio suma.spv",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1368 bytes\n 07230203 00010400\nclCreateProgramWithIL devuelve -59\n",
+      "errores": ""
+    },
+    {
+      "id": "texto",
+      "orden": "clang --target=spirv64 -cl-std=CL3.0 -O2 -S suma.cl -o - | sed -n '1,2p;/OpMemoryModel/p;/%43 = OpLabel/,/OpBranch /p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tOpCapability Kernel\n\tOpCapability Addresses\n\tOpMemoryModel Physical64 OpenCL\n\t%43 = OpLabel\n\t%21 = OpInBoundsPtrAccessChain %3 %12 %18\n\t%22 = OpLoad %2 %21 Aligned 4\n\t%23 = OpInBoundsPtrAccessChain %3 %13 %18\n\t%24 = OpLoad %2 %23 Aligned 4\n\t%25 = OpFAdd %2 %22 %24\n\t%26 = OpInBoundsPtrAccessChain %3 %14 %18\n\tOpStore %26 %25 Aligned 4\n\tOpBranch %44\n",
+      "errores": ""
+    }
+  ]
+}

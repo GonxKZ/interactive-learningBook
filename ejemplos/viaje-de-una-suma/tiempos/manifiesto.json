@@ -1,0 +1,21 @@
+{
+  "id": "viaje-de-una-suma/tiempos",
+  "titulo": "Lo que tarda la misma suma en cada sitio",
+  "archivos": ["lista.h", "cadenas.c", "cpu.c", "Suma.java", "suma.py", "tarjeta.cu"],
+  "pasos": [
+    {
+      "id": "cadenas",
+      "titulo": "Sumas que esperan a la anterior y sumas que no",
+      "orden": "gcc -std=gnu23 -O2 -Wall cadenas.c -o cadenas && ./cadenas",
+      "espera": { "clase": "exito", "salida": { "patron": "^ 2 cadenas: 1\\.(4[6-9]|5[0-4])" } }
+    },
+    {
+      "id": "tabla",
+      "titulo": "La tabla entera",
+      "orden": "gcc -std=gnu23 -O2 -march=native -fopenmp cpu.c -o cpu && ./cpu\njavac Suma.java && java Suma\npython3 suma.py\nnvcc -std=c++20 -arch=sm_89 tarjeta.cu -o tarjeta && ./tarjeta",
+      "espera": { "clase": "exito", "salida": { "patron": "^GPU, copiando antes la lista" } },
+      "limites": { "segundos": 600, "memoriaMiB": 8192 }
+    }
+  ],
+  "determinista": false
+}

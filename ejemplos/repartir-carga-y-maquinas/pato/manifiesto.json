@@ -1,0 +1,21 @@
+{
+  "id": "repartir-carga-y-maquinas/pato",
+  "titulo": "Apagar un servidor con peticiones a medias",
+  "archivos": [
+    "apagar.py"
+  ],
+  "pasos": [
+    {
+      "id": "apagar",
+      "titulo": "De golpe y avisando",
+      "orden": "python3 apagar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "avisando: contestan 60 de 60"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

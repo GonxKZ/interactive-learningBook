@@ -1,0 +1,21 @@
+{
+  "id": "verificar-rust/contrato",
+  "titulo": "Una función con su contrato, y otra que se fía de él",
+  "archivos": [
+    "contrato.rs"
+  ],
+  "pasos": [
+    {
+      "id": "demuestra",
+      "titulo": "Las dos",
+      "orden": "kani -Z function-contracts -Z stubbing --output-format=terse contrato.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 successfully verified harnesses, 0 failures"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

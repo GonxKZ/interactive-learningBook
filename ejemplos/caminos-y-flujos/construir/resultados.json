@@ -1,0 +1,29 @@
+{
+  "id": "caminos-y-flujos/construir",
+  "huella": "dcde9bfee78fab22490a5002db269b119fc7fec6f7f981f51947e25419a15210",
+  "huellas": {
+    "manifiesto": "e76c0916b145bc00e6de69a5d210f4f3b74d73dbd472fd26efcfaf807804d46e",
+    "archivos": [
+      {
+        "nombre": "construir.cpp",
+        "huella": "b5d30c7b0be7f4e08805f4aec6df873a680e6886a42bcb1d5c0ee7b8f5a78b44"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:19:42.623Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 construir.cpp -o construir && ./construir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tablero.hpp  tarda 4, y está a los  4 segundos\ntablero.o    tarda 9, y está a los 13 segundos\nprincipal.o  tarda 6, y está a los 10 segundos\nfichas.png   tarda 3, y está a los  3 segundos\njuego        tarda 2, y está a los 15 segundos\nuno detrás de otro, 24 segundos\nlo que manda: juego <- tablero.o <- tablero.hpp\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "streams-y-grafos/solapar",
+  "titulo": "El mismo trabajo repartido en trozos y en streams",
+  "archivos": [
+    "solapar.cu",
+    "pocos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "streams",
+      "titulo": "Dieciséis trozos en más o menos streams",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 solapar.cu -o solapar && ./solapar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +16 +3 +\\d+\\.\\d ms +\\d+\\.\\d ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "trozos",
+      "titulo": "Cuatro streams y más o menos trozos",
+      "orden": "./solapar trozos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +4096 +4 +\\d+\\.\\d ms +\\d+\\.\\d ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "pocos",
+      "titulo": "Con tres trozos de memoria en la GPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pocos.cu -o pocos && ./pocos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "numeros mal: 0"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

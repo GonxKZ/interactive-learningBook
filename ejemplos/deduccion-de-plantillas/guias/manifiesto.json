@@ -1,0 +1,136 @@
+{
+  "id": "deduccion-de-plantillas/guias",
+  "titulo": "Decirle qué clase es",
+  "determinista": true,
+  "archivos": [
+    "pila.cpp",
+    "pareja.cpp",
+    "texto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pila",
+      "titulo": "Con la guía, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pila.cpp -o pila && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Zoe"
+        }
+      }
+    },
+    {
+      "id": "pila-clang",
+      "titulo": "Con la guía, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pila.cpp -o pila && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Zoe"
+        }
+      }
+    },
+    {
+      "id": "pila-sin",
+      "titulo": "Sin la guía, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_GUIA pila.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter ‘T’"
+      }
+    },
+    {
+      "id": "pila-sin-clang",
+      "titulo": "Sin la guía, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_GUIA pila.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument 'T'"
+      }
+    },
+    {
+      "id": "pareja-sin",
+      "titulo": "Un número y un texto, sin guía, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c pareja.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "array used as initializer"
+      }
+    },
+    {
+      "id": "pareja-sin-clang",
+      "titulo": "Un número y un texto, sin guía, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c pareja.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot initialize an array element of type 'char'"
+      }
+    },
+    {
+      "id": "pareja",
+      "titulo": "Un número y un texto, con guía, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_GUIA pareja.cpp -o pareja && ./pareja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 hola"
+        }
+      }
+    },
+    {
+      "id": "pareja-clang",
+      "titulo": "Un número y un texto, con guía, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCON_GUIA pareja.cpp -o pareja && ./pareja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 hola"
+        }
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "Con la guía, guarda un `std::string`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_GUIA texto.cpp -o texto && ./texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "texto-clang",
+      "titulo": "Con la guía, guarda un `std::string`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCON_GUIA texto.cpp -o texto && ./texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "texto-sin",
+      "titulo": "Sin la guía, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra texto.cpp -o texto && ./texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "texto-sin-clang",
+      "titulo": "Sin la guía, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra texto.cpp -o texto && ./texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "errores-y-excepciones/expected",
+  "titulo": "Un valor o un fallo",
+  "archivos": [
+    "usar.cpp",
+    "usar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "Con std::expected",
+      "orden": "g++ -std=c++23 -Wall -Wextra usar.cpp -o usar && ./usar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "localhost:8080"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Con Result",
+      "orden": "rustc --edition 2024 usar.rs -o usar && ./usar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NoVale"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

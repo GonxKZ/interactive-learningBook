@@ -1,0 +1,30 @@
+{
+  "id": "errores-y-excepciones/relevo",
+  "titulo": "Una excepción que cambia de hilo",
+  "archivos": [
+    "hilo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "recoger",
+      "titulo": "Guardarla y volver a lanzarla",
+      "orden": "g++ -std=c++23 -Wall -Wextra hilo.cpp -o hilo && ./hilo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en el hilo principal"
+        }
+      }
+    },
+    {
+      "id": "sin-recoger",
+      "titulo": "Sin guardarla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DSIN_RECOGER hilo.cpp -o hilo && ./hilo",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": true
+}

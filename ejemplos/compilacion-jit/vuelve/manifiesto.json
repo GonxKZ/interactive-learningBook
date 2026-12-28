@@ -1,0 +1,32 @@
+{
+  "id": "compilacion-jit/vuelve",
+  "titulo": "Un objeto que no se había creado",
+  "archivos": [
+    "Vuelve.java"
+  ],
+  "pasos": [
+    {
+      "id": "vuelve",
+      "titulo": "El programa",
+      "orden": "javac Vuelve.java && java -Xbatch Vuelve",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Vec[x=1944.0, y=1.0]"
+        }
+      }
+    },
+    {
+      "id": "crea",
+      "titulo": "Lo que hace la máquina en la última llamada",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+TraceDeoptimization Vuelve | grep -A3 'TRAP.*prueba' | sed -E 's/ *(pc|relative_pc|debug_id|compile_id|thread|unloaded_class_index)=[^ ]*//g; s/ *\\(@0x[^)]*\\)//g; s/ in thread 0x.*//; s/<0x[0-9a-f]*> //' | grep -E 'TRAP|REALLOC|object'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "REALLOC"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

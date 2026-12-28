@@ -1,0 +1,41 @@
+{
+  "id": "errores-y-excepciones/jerarquia",
+  "huella": "7073411f1fabd63c43b5f0030402fcfcba602b231399b449e0bc04927910b6b6",
+  "huellas": {
+    "manifiesto": "c322fefabdb43cf161eef1e2744e0c6eab9329808123e57e9f80816c9ee26be9",
+    "archivos": [
+      {
+        "nombre": "estandar.cpp",
+        "huella": "08942bd1e063144dd171badd88969bae2d4ddd33b11cd78a8cce454271a8ac13"
+      },
+      {
+        "nombre": "orden.cpp",
+        "huella": "adf808e6b846f9f2629af7809343e27fcfb7a31717b63110fdd21d3c987e8135"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:32:40.493Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "estandar",
+      "orden": "g++ -std=c++23 -Wall -Wextra estandar.cpp -o estandar && ./estandar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres.at(7)             std::out_of_range          de logic_error    «vector::_M_range_check: __n (which is 7) >= this->size() (which is 3)»\nstoi(\"hola\")           std::invalid_argument      de logic_error    «stoi»\nstoi(\"99999999999\")    std::out_of_range          de logic_error    «stoi»\ntres.resize(mucho)     std::length_error          de logic_error    «vector::_M_default_append»\nnew char[mucho / 4]    std::bad_alloc             de exception      «std::bad_alloc»\nnada.value()           std::bad_optional_access   de exception      «bad optional access»\nninguna()              std::bad_function_call     de exception      «bad_function_call»\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un error de lógica\n",
+      "errores": "orden.cpp: In function ‘int main()’:\norden.cpp:10:7: warning: exception of type ‘std::out_of_range’ will be caught by earlier handler [-Wexceptions]\norden.cpp:8:7: note: for type ‘std::logic_error’\n"
+    }
+  ]
+}

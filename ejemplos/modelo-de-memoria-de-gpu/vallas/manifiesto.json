@@ -1,0 +1,41 @@
+{
+  "id": "modelo-de-memoria-de-gpu/vallas",
+  "titulo": "Las tres vallas de CUDA, en SASS y en ciclos",
+  "archivos": [
+    "vallas.cu",
+    "coste.cu"
+  ],
+  "pasos": [
+    {
+      "id": "sass",
+      "titulo": "Lo que hay entre las dos escrituras de cada kernel",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin vallas.cu -o vallas.cubin && cuobjdump -sass vallas.cubin | grep -oE 'Function : .*|(STG|MEMBAR|ERRBAR|CCTL)[^;]*;' | sed -E 's/Function : _Z[0-9]+(.*)Pi/\\1/; t; s/^/    /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MEMBAR.SC.SYS"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "coste",
+      "titulo": "Ciclos de cada valla y de cada lectura, con un solo hilo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 --extended-lambda coste.cu -o coste && ./coste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^leer x con acquire, y después y +"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

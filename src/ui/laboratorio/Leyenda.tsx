@@ -1,10 +1,12 @@
 /**
  * Lo que se lee al pie de la lámina. Cada parte guarda desde el principio el sitio de lo más largo que tendrá que
- * decir en esta historia: al pasar de un paso a otro cambian las palabras y no se mueve nada de la página.
+ * decir en la historia del libro: al pasar de un paso a otro cambian las palabras y no se mueve nada de la página. En
+ * la del lector tampoco, y si algo no cabe, sigue a la vuelta.
  */
 import type { ReactNode } from 'react';
 import { Aspa, Casilla } from '../libro/papel/Casilla.tsx';
 import { Marcado } from '../texto/Marcado.tsx';
+import { Hueco } from './Hueco.tsx';
 import { Molde } from './Molde.tsx';
 import type { Relato } from './relato.ts';
 import { avisoDeFuturo, CIERRES, LO_ELIGES_TU } from './textos.ts';
@@ -17,6 +19,19 @@ export function Apilado({ moldes, children }: { readonly moldes: ReactNode; read
         {moldes}
       </div>
       {children}
+    </div>
+  );
+}
+
+function MoldeDeOpcion({ texto }: { readonly texto: string }) {
+  return (
+    <div>
+      <span className="casilla">
+        <Aspa />
+        <span>
+          <Molde texto={texto} />
+        </span>
+      </span>
     </div>
   );
 }
@@ -44,14 +59,7 @@ function MoldeDeRelato({
           <p className="banco__molde-aparte" data-molde={LO_ELIGES_TU} />
           <div className="banco__acciones">
             {posibles.map((una) => (
-              <div key={una}>
-                <span className="casilla">
-                  <Aspa />
-                  <span>
-                    <Molde texto={una} />
-                  </span>
-                </span>
-              </div>
+              <MoldeDeOpcion key={una} texto={una} />
             ))}
           </div>
         </>
@@ -66,6 +74,8 @@ export interface RelatoDeAhora extends Relato {
   readonly enEspera: boolean;
   /** Los que tendrá que contar en algún paso. */
   readonly todos: readonly Relato[];
+  /** Las que habrá que elegir en algún paso. */
+  readonly opciones: readonly string[];
 }
 
 export function Relatos({
@@ -74,20 +84,25 @@ export function Relatos({
   alElegir,
 }: {
   readonly relatos: readonly RelatoDeAhora[];
-  /** Falta contestar la pregunta: aún no se cuenta nada. */
+  /** Falta contestar la pregunta: aún no ha ocurrido nada y no hay nada que elegir. */
   readonly cerrada: boolean;
   readonly alElegir: (pista: number, cual: number) => void;
 }) {
   return (
     <div className="banco__relatos">
-      {relatos.map(({ rotulo, texto, cierre, posibles, enEspera, todos }, pista) => (
-        <Apilado
-          key={pista}
-          moldes={todos.map((relato, lugar) => (
-            <MoldeDeRelato key={lugar} rotulo={rotulo} relato={relato} />
-          ))}
-        >
-          {!cerrada && (
+      {relatos.map(({ rotulo, texto, enEspera, todos, opciones, ...suyo }, pista) => {
+        const { cierre, posibles } = cerrada ? { cierre: null, posibles: [] } : suyo;
+        return (
+          <Hueco
+            key={pista}
+            leido={[texto, cierre, ...posibles].join(' ')}
+            moldes={todos.map((relato, lugar) => (
+              <MoldeDeRelato key={lugar} rotulo={rotulo} relato={relato} />
+            ))}
+            enteros={opciones.map((una) => (
+              <MoldeDeOpcion key={una} texto={una} />
+            ))}
+          >
             <div className="banco__relato" data-en-espera={enEspera ? '' : undefined}>
               <p>
                 {rotulo !== null && (
@@ -118,9 +133,9 @@ export function Relatos({
                 </>
               )}
             </div>
-          )}
-        </Apilado>
-      ))}
+          </Hueco>
+        );
+      })}
     </div>
   );
 }
@@ -128,19 +143,16 @@ export function Relatos({
 /** Lo que le ha pasado a la historia por lo que ha hecho el lector, y cómo volver atrás. */
 export function Recado({
   texto,
-  cambiable,
   alDeshacer,
   alReiniciar,
 }: {
   readonly texto: string | null;
-  /** En esta escena se puede decidir algo, así que hará falta el sitio. */
-  readonly cambiable: boolean;
   readonly alDeshacer: (() => void) | null;
   readonly alReiniciar: (() => void) | null;
 }) {
-  if (!cambiable && texto === null) return null;
   return (
-    <Apilado
+    <Hueco
+      leido={texto ?? ''}
       moldes={
         <p className="banco__molde-aparte">
           <span data-molde={`${avisoDeFuturo(10)} Borra lo último o vuelve a la del libro.`} />
@@ -165,7 +177,7 @@ export function Recado({
           )}
         </p>
       )}
-    </Apilado>
+    </Hueco>
   );
 }
 
@@ -173,27 +185,30 @@ export interface InvarianteDeAhora {
   readonly nombre: string;
   /** En qué historias se ha roto en este paso, por su rótulo. */
   readonly rotoEn: readonly string[];
-  /** En cuáles se rompe en algún paso: hay que guardar sitio para decirlo. */
-  readonly seRompeEn: readonly string[];
 }
 
 const dondeSeRompe = (rotulos: readonly string[]): string =>
   rotulos.some((rotulo) => rotulo !== '') ? ` (${rotulos.join(' y ')})` : '';
 
-export function Invariantes({ invariantes }: { readonly invariantes: readonly InvarianteDeAhora[] }) {
+export function Invariantes({
+  invariantes,
+  rotulos,
+}: {
+  readonly invariantes: readonly InvarianteDeAhora[];
+  /** Los de todas las historias. En la del lector se puede romper en cualquiera, y hay que guardar sitio para decirlo. */
+  readonly rotulos: readonly string[];
+}) {
   return (
     <ul className="banco__invariantes" aria-label="Lo que la teoría dice que siempre se cumple">
-      {invariantes.map(({ nombre, rotoEn, seRompeEn }) => (
+      {invariantes.map(({ nombre, rotoEn }) => (
         <li key={nombre}>
           <Apilado
             moldes={
-              seRompeEn.length > 0 && (
-                <p data-roto="">
-                  <span data-molde="Se ha roto: " />
-                  <Molde texto={nombre} />
-                  <Molde texto={dondeSeRompe(seRompeEn)} />
-                </p>
-              )
+              <p data-roto="">
+                <span data-molde="Se ha roto: " />
+                <Molde texto={nombre} />
+                <Molde texto={dondeSeRompe(rotulos)} />
+              </p>
             }
           >
             <p data-roto={rotoEn.length > 0 ? '' : undefined}>

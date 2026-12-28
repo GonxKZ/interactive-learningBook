@@ -1,0 +1,36 @@
+{
+  "id": "semantica-formal/termina",
+  "titulo": "La división de Hoare, en Python",
+  "archivos": ["division.py"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "cinco",
+      "titulo": "Diecisiete entre cinco",
+      "orden": "python3 division.py 17 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 y sobran 2"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "cero",
+      "titulo": "Diecisiete entre cero, con un segundo de plazo",
+      "orden": "timeout 1 python3 division.py 17 0 || echo \"sin respuesta en un segundo\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin respuesta"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    }
+  ]
+}

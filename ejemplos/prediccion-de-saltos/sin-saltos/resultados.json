@@ -1,0 +1,53 @@
+{
+  "id": "prediccion-de-saltos/sin-saltos",
+  "huella": "622c742d2d1e496447f4450201aada9ada8362c430d4101f3dc584970c935fa0",
+  "huellas": {
+    "manifiesto": "3cd02ebc46f83b1e8482442e06f37fa07dd75d6f08a2f3ba3b4a76b8e23d8090",
+    "archivos": [
+      {
+        "nombre": "sumar.c",
+        "huella": "6113fa2d7246dc8bcd8d9df3ef83d27d20088d5f7d6dc634c191a1f0641dca26"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "07959605c414f7bdda52babe7dd078f9058b8a2c0d325494b0512223909fc5a3"
+      },
+      {
+        "nombre": "ciclos.h",
+        "huella": "0a871e0988a5eb5744db97f113ae4c047069c13034c168cbb141d44146395b68"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:47:31.810Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.78
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -O1 -fno-if-conversion -fno-if-conversion2 sumar.c medir.c -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desordenados: 3.0 ciclos por número, suma 95568952\nordenados:    2.5 ciclos por número, suma 95568952\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=suma_grandes sumar | sed -n '/^<suma_grandes>:/,/ret/p' | grep -v nop",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<suma_grandes>:\n\tendbr64\n\ttest   esi,esi\n\tjle    <suma_grandes+0x3e>\n\tmov    rdx,rdi\n\tmovsxd rsi,esi\n\tadd    rdi,rsi\n\tmov    esi,0x0\n\tmov    r8d,0x0\n\tmovzx  ecx,BYTE PTR [rdx]\n\tmovzx  eax,cl\n\ttest   cl,cl\n\tcmovns eax,r8d\n\tcdqe\n\tadd    rsi,rax\n\tadd    rdx,0x1\n\tcmp    rdx,rdi\n\tjne    <suma_grandes+0x20>\n\tmov    rax,rsi\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

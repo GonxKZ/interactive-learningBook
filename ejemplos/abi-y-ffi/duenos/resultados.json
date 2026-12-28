@@ -1,0 +1,99 @@
+{
+  "id": "abi-y-ffi/duenos",
+  "huella": "d76a365a245c6506dff8243646f1474965ede09ad03cb274d61cdb8409a17f97",
+  "huellas": {
+    "manifiesto": "426af0b3d6283e3243a3d38eae5896e3e9fbc9defe6b839b2f18e41a775b97f5",
+    "archivos": [
+      {
+        "nombre": "textos.h",
+        "huella": "abb3ce538665c7c52729ebde44fbfb0a04ef38ba75208ca0910871afaf30a8f6"
+      },
+      {
+        "nombre": "textos.c",
+        "huella": "5b577aa7cdea468b9e3434c1682ba2664112fe0ecedbb92bd50c2a939d80aa4f"
+      },
+      {
+        "nombre": "pierde.py",
+        "huella": "42fa7ea19a82568c9fa49290149e81bf1d9a53806eecbba0c251de3e0f817199"
+      },
+      {
+        "nombre": "devuelve.py",
+        "huella": "204f74d626dc9be20c2d4c94c331223804ca1e2ad5ec439ffa241d28379cc54f"
+      },
+      {
+        "nombre": "cruzado.cpp",
+        "huella": "79e8cb8a36a0d92a4e7e879642a46d64e3c51775e6912691113a74711f48b2cc"
+      },
+      {
+        "nombre": "recuerda.c",
+        "huella": "536e7b74908cdca29dedbbef4e6ef26e555bd5838a0f9d632a270690138a5f41"
+      },
+      {
+        "nombre": "se_va.py",
+        "huella": "290cc7ded87457d82aa22f3920d5a5df615cc19c352961fc26df8224de9fe6ce"
+      },
+      {
+        "nombre": "Cerrada.java",
+        "huella": "7ae8f600f0f94bd2f27c5629df6b3bdaeed3b4e5c9118f1d8584c5c3c93e6438"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:34:26.371Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "pierde",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared textos.c -o libtextos.so\npython3 pierde.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "b'casilla 999' y quedan 1000 sin liberar\n",
+      "errores": ""
+    },
+    {
+      "id": "devuelve",
+      "orden": "python3 devuelve.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "'casilla 999' y quedan 0 sin liberar\n",
+      "errores": ""
+    },
+    {
+      "id": "cruzado",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -c textos.c\ng++ -std=c++23 -Wall -Wextra -g -fsanitize=address cruzado.cpp textos.o -o cruzado\n./cruzado 2>&1 | grep -oE 'AddressSanitizer: alloc.*\\]\\)|SUMMARY.*(mismatch)|^casilla 3'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AddressSanitizer: alloc-dealloc-mismatch (malloc vs operator delete [])\nSUMMARY: AddressSanitizer: alloc-dealloc-mismatch\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-avisar",
+      "orden": "g++ -std=c++23 -w cruzado.cpp textos.o -o suelto && ./suelto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casilla 3\n",
+      "errores": ""
+    },
+    {
+      "id": "se-va",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared recuerda.c -o librecuerda.so\npython3 se_va.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dentro, ¿es un 7? True\nfuera, ¿es un 7? False\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Cerrada.java 2>&1 | grep -v '^\\s*at '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dentro: 7\nException in thread \"main\" java.lang.IllegalStateException: Already closed\n",
+      "errores": ""
+    }
+  ]
+}

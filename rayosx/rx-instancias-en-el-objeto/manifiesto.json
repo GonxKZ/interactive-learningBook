@@ -1,0 +1,47 @@
+{
+  "id": "rx-instancias-en-el-objeto",
+  "titulo": "Dónde queda la instancia y dónde quien la llama",
+  "archivo": "usa.cpp",
+  "capas": [
+    {
+      "id": "gcc-o0",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O0"
+    },
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "bytes-o0",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O0"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "return maximo(a, b);",
+      "texto": "La línea que pide la instancia."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "call\t_Z6maximoIiET_S0_S0_",
+      "texto": "Llama a la instancia por su nombre decorado, como a cualquier función."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "cmpl",
+      "texto": "La comparación, ya con enteros de 4 bytes."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmovge",
+      "texto": "Con `-O2` la comparación está dentro de `usa`, y no queda ninguna llamada."
+    }
+  ]
+}

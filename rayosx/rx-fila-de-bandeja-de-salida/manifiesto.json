@@ -1,0 +1,50 @@
+{
+  "id": "rx-fila-de-bandeja-de-salida",
+  "titulo": "El cambio y su mensaje, en la misma escritura",
+  "archivo": "apunte.c",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=gnu23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "[sizeof=16, align=8]",
+      "texto": "La reserva. Es el cambio, y con esto bastaría si no hubiera que contárselo a nadie."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "[sizeof=24, align=8]",
+      "texto": "El mensaje. Lleva el número de la reserva, un número suyo para reconocerlo si llega dos veces y siete bytes de relleno detrás de `que`."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "[sizeof=48, align=8]",
+      "texto": "Los dos juntos, con ocho bytes delante. La bandeja añade 24 bytes a un apunte que habría ocupado otros 24."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "movl\t$40, %esi",
+      "texto": "La suma cubre los dos. Si se va la luz con el apunte a medio escribir, no cuadra y al arrancar no se hace caso de ninguno."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "callq\twrite@PLT",
+      "texto": "Una sola escritura, de 48 bytes. No hay ningún momento entre el cambio y el mensaje."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "callq\tfdatasync@PLT",
+      "texto": "Y una sola espera al disco. Con dos bases de datos habría dos."
+    }
+  ]
+}

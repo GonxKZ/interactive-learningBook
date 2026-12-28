@@ -1,0 +1,55 @@
+{
+  "id": "analisis-semantico/caminos",
+  "titulo": "Lo que cada compilador exige de los caminos",
+  "archivos": ["Mesas.java", "Signo.java", "signo.c", "signo.rs"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "GCC y Clang",
+      "orden": "gcc -std=c23 -Wall -c signo.c\nclang -std=c23 -c signo.c",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "javac",
+      "orden": "javac Signo.java",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "rustc",
+      "orden": "rustc --crate-type=lib signo.rs",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "sin-valor",
+      "titulo": "Una variable que puede no tener valor",
+      "orden": "javac Mesas.java",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ]
+}

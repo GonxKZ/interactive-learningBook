@@ -1,0 +1,14 @@
+{
+  "id": "viaje-de-una-suma/ej-trozos",
+  "titulo": "La lista en más o menos trozos",
+  "archivos": ["trozos.c"],
+  "pasos": [
+    {
+      "id": "trozos",
+      "titulo": "El error, con la lista partida en trozos",
+      "orden": "gcc -std=c23 -O2 -Wall trozos.c -o trozos && ./trozos",
+      "espera": { "clase": "exito", "salida": { "patron": "^en  4: +\\+0\\.4 +cada uno: +\\+42\\.1" } }
+    }
+  ],
+  "determinista": true
+}

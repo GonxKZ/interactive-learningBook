@@ -1,0 +1,71 @@
+{
+  "id": "estructuras-aproximadas/cuentas",
+  "titulo": "Contar visitas en pocos contadores",
+  "archivos": [
+    "cuentas.py",
+    "justo.py"
+  ],
+  "pasos": [
+    {
+      "id": "ver",
+      "titulo": "Páginas muy vistas y poco vistas",
+      "orden": "python3 cuentas.py ver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de más"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "garantia",
+      "titulo": "Cuántas pasan del tope",
+      "orden": "python3 cuentas.py garantia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "prometido"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "elegir",
+      "titulo": "El tamaño que pide cada garantía",
+      "orden": "python3 cuentas.py elegir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "contadores"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "justo",
+      "titulo": "Subir solo lo que hace falta",
+      "orden": "python3 justo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LoJusto"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

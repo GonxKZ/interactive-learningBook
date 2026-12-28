@@ -1,0 +1,10 @@
+{
+  "id": "idiomas-de-cpp-y-rust/cortafuegos",
+  "titulo": "Un juego de ocho niveles que se vuelve a compilar",
+  "archivos": ["vector2.hpp", "a-la-vista.hpp", "a-la-vista.cpp", "escondido.hpp", "escondido.cpp", "crudo.hpp", "crudo.cpp", "cambia.sh", "mide.cpp", "mide.sh"],
+  "pasos": [
+    {"id": "mide", "titulo": "Lo que ocupa un emisor", "orden": "bash mide.sh", "espera": {"clase": "exito", "salida": {"contiene": "8 bytes"}}, "limites": {"segundos": 300}},
+    {"id": "cambia", "titulo": "Cambiar una línea de la clase y contar", "orden": "bash cambia.sh", "espera": {"clase": "exito", "salida": {"contiene": "con un puntero crudo"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

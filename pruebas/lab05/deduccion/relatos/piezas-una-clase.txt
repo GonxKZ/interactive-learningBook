@@ -12,10 +12,10 @@ linea · La línea = 0 de 12 pasos
       → habla hueco-1-1: El parámetro nombra este hueco.
       → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
       capa-1-1-1 · `T` sobre `int` = Sin apoyar
-        El molde todavía no ha llegado a esta capa.
+        El patrón todavía no ha llegado a esta capa.
     hueco-1-1 · El hueco `T` = Vacío
       Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
-    funcion-1 · Lo que sale del molde = Sin escribir
+    funcion-1 · Lo que sale del patrón = Sin escribir
       Con los huecos llenos, la plantilla se convierte en una función de verdad.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `3` en `T` = Sin pasar
@@ -30,10 +30,10 @@ linea · La línea = 0 de 12 pasos
       → habla hueco-2-1: El parámetro nombra este hueco.
       → precede llegada-2-1: Primero se deduce, y después se mira si el argumento llega.
       capa-2-1-1 · `const T` sobre `int` = Sin apoyar
-        El molde todavía no ha llegado a esta capa.
+        El patrón todavía no ha llegado a esta capa.
     hueco-2-1 · El hueco `T` = Vacío
       Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
-    funcion-2 · Lo que sale del molde = Sin escribir
+    funcion-2 · Lo que sale del patrón = Sin escribir
       Con los huecos llenos, la plantilla se convierte en una función de verdad.
       → necesita hueco-2-1: Lleva puesto lo que hay en este hueco.
     llegada-2-1 · `3` en `const T &` = Sin pasar
@@ -47,7 +47,7 @@ linea · La línea = 0 de 12 pasos
       `3` es un prvalue de tipo `int`. Se pone `Caja<T>` encima de `int`.
       → habla hueco-3-1: El parámetro nombra este hueco.
       capa-3-1-1 · `Caja<T>` sobre `int` = Sin apoyar
-        El molde todavía no ha llegado a esta capa.
+        El patrón todavía no ha llegado a esta capa.
     hueco-3-1 · El hueco `T` = Vacío
       Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
   eleccion · La que se queda con la llamada = Por elegir
@@ -70,7 +70,7 @@ linea · La línea = 6 de 12 pasos
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     hueco-1-1 · El hueco `T` = `int`
       De `T` solo habla una pareja, y dice `int`.
-    funcion-1 · Lo que sale del molde = `Caja<int>`
+    funcion-1 · Lo que sale del patrón = `Caja<int>`
       Con `T = int`, sale `Caja<int>`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `3` en `T` = Llega
@@ -85,11 +85,11 @@ linea · La línea = 6 de 12 pasos
       → habla hueco-2-1: El parámetro nombra este hueco.
       → precede llegada-2-1: Primero se deduce, y después se mira si el argumento llega.
       capa-2-1-1 · `const T` sobre `int` = `T = int`
-        `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+        `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-2-1: De aquí sale lo que va en ese hueco.
     hueco-2-1 · El hueco `T` = Se dice `int`
       Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
-    funcion-2 · Lo que sale del molde = Sin escribir
+    funcion-2 · Lo que sale del patrón = Sin escribir
       Con los huecos llenos, la plantilla se convierte en una función de verdad.
       → necesita hueco-2-1: Lleva puesto lo que hay en este hueco.
     llegada-2-1 · `3` en `const T &` = Sin pasar
@@ -103,7 +103,7 @@ linea · La línea = 6 de 12 pasos
       `3` es un prvalue de tipo `int`. Se pone `Caja<T>` encima de `int`.
       → habla hueco-3-1: El parámetro nombra este hueco.
       capa-3-1-1 · `Caja<T>` sobre `int` = Sin apoyar
-        El molde todavía no ha llegado a esta capa.
+        El patrón todavía no ha llegado a esta capa.
     hueco-3-1 · El hueco `T` = Vacío
       Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
   eleccion · La que se queda con la llamada = Por elegir
@@ -126,7 +126,7 @@ linea · La línea = No compila
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     hueco-1-1 · El hueco `T` = `int`
       De `T` solo habla una pareja, y dice `int`.
-    funcion-1 · Lo que sale del molde = `Caja<int>`
+    funcion-1 · Lo que sale del patrón = `Caja<int>`
       Con `T = int`, sale `Caja<int>`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `3` en `T` = Llega
@@ -141,26 +141,26 @@ linea · La línea = No compila
       → habla hueco-2-1: El parámetro nombra este hueco.
       → precede llegada-2-1: Primero se deduce, y después se mira si el argumento llega.
       capa-2-1-1 · `const T` sobre `int` = `T = int`
-        `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+        `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-2-1: De aquí sale lo que va en ese hueco.
     hueco-2-1 · El hueco `T` = `int`
       De `T` solo habla una pareja, y dice `int`.
-    funcion-2 · Lo que sale del molde = `Caja<int>`
+    funcion-2 · Lo que sale del patrón = `Caja<int>`
       Con `T = int`, sale `Caja<int>`.
       → necesita hueco-2-1: Lleva puesto lo que hay en este hueco.
     llegada-2-1 · `3` en `const T &` = Llega
       `const int &` se liga a un temporal en el que se guarda `3`.
       → necesita funcion-2: El parámetro es uno de los de esta función.
   molde-3 · `template <class T> Caja(Caja<T>) -> Caja<T>` = No vale
-    Tiene un hueco: `T`. Está siempre: es la que recibe otro objeto que ya es una `Caja`. `Caja<T>` no encaja sobre `3`. El molde pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`.
+    Tiene un hueco: `T`. Está siempre: es la que recibe otro objeto que ya es una `Caja`. `Caja<T>` no encaja sobre `3`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`.
     → compite molde-1: Se llama igual y también se mira para esta línea.
     → compite molde-2: Se llama igual y también se mira para esta línea.
     pareja-3-1 · `Caja<T>` sobre `3` = No encaja
       `3` es un prvalue de tipo `int`. Se pone `Caja<T>` encima de `int`.
       → habla hueco-3-1: El parámetro nombra este hueco.
       capa-3-1-1 · `Caja<T>` sobre `int` = No encajan
-        `Caja<T>` sobre `int`. El molde pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+        `Caja<T>` sobre `int`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
     hueco-3-1 · El hueco `T` = Vacío
       Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
   eleccion · La que se queda con la llamada = Empatan
-    `template <class T> Caja(T)` y `template <class T> Caja(const T &)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de cada una encaja sobre el de la otra. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+    `template <class T> Caja(T)` y `template <class T> Caja(const T &)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de cada una encaja sobre el de la otra. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.

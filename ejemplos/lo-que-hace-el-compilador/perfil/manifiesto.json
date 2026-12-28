@@ -1,0 +1,84 @@
+{
+  "id": "lo-que-hace-el-compilador/perfil",
+  "titulo": "Un perfil de cada mitad del programa",
+  "archivos": [
+    "particulas.cpp",
+    "medir.hpp",
+    "entrenar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "sin-perfil",
+      "titulo": "Sin perfil",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 particulas.cpp -o sin-perfil && ./sin-perfil mueve tocan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^mueve +[23]\\.\\d.*\\ntocan_el_suelo +[34]\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-tocan",
+      "titulo": "Con un perfil en el que solo se cuentan",
+      "orden": "sh entrenar.sh tocan && ./con-tocan mueve tocan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^mueve +[345]\\.\\d.*\\ntocan_el_suelo +0\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-mueve",
+      "titulo": "Con un perfil en el que solo se mueven",
+      "orden": "sh entrenar.sh mueve && ./con-mueve mueve tocan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^mueve +[123]\\.\\d.*\\ntocan_el_suelo +[34]\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Lo que ocupa cada función",
+      "orden": "for v in sin-perfil con-mueve con-tocan; do\n  echo \"$v\"\n  nm -CSn -td --defined-only $v | sed \"s/(.*float)//\" | awk '/mueve|tocan/ { printf \"  %4d bytes  %s%s\\n\", $2, $4, /cold/ ? \", la parte fría\" : \"\" }'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "con-tocan",
+    "pregunta": "¿Qué pasa con lo que el perfil no ha visto?",
+    "magnitud": "Ciclos por partícula",
+    "unidad": "ciclos",
+    "variable": "La función que se ejecutó mientras se apuntaba",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite cien veces y se apunta la más corta.",
+      "Las cuatro mil partículas caben en la caché de primer nivel."
+    ]
+  }
+}

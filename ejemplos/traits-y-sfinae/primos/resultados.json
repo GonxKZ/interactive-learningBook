@@ -1,0 +1,38 @@
+{
+  "id": "traits-y-sfinae/primos",
+  "huella": "017c99414ebf42a66358d78a463b1b147825db2b85a7ec0375b35b1f6821f8ab",
+  "huellas": {
+    "manifiesto": "f4b9ba5d7d588defb2361e300f74d16414b04a3cfc9bb968ce772670f3b506f5",
+    "archivos": [
+      {
+        "nombre": "primos.cpp",
+        "huella": "612d5dc316764ab62b8ed9b6d33b35d758d5e5a0bfc982e0b780a6bc40f9ca13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:07:15.751Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "primos",
+      "orden": "g++ -std=c++23 -c primos.cpp 2>&1 | grep error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primos.cpp:19:43: error: conversion from ‘int’ to non-scalar type ‘Primo<19>’ requested\nprimos.cpp:19:43: error: conversion from ‘int’ to non-scalar type ‘Primo<17>’ requested\nprimos.cpp:19:43: error: conversion from ‘int’ to non-scalar type ‘Primo<13>’ requested\nprimos.cpp:19:43: error: conversion from ‘int’ to non-scalar type ‘Primo<11>’ requested\nprimos.cpp:19:43: error: conversion from ‘int’ to non-scalar type ‘Primo<7>’ requested\nprimos.cpp:19:43: error: conversion from ‘int’ to non-scalar type ‘Primo<5>’ requested\nprimos.cpp:19:43: error: conversion from ‘int’ to non-scalar type ‘Primo<3>’ requested\nprimos.cpp:19:43: error: conversion from ‘int’ to non-scalar type ‘Primo<2>’ requested\n",
+      "errores": ""
+    },
+    {
+      "id": "primos-clang",
+      "orden": "clang++ -std=c++23 -c primos.cpp 2>&1 | grep error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primos.cpp:19:36: error: no viable conversion from 'int' to 'Primo<2>'\nprimos.cpp:19:36: error: no viable conversion from 'int' to 'Primo<3>'\nprimos.cpp:19:36: error: no viable conversion from 'int' to 'Primo<5>'\nprimos.cpp:19:36: error: no viable conversion from 'int' to 'Primo<7>'\nprimos.cpp:19:36: error: no viable conversion from 'int' to 'Primo<11>'\nprimos.cpp:19:36: error: no viable conversion from 'int' to 'Primo<13>'\nprimos.cpp:19:36: error: no viable conversion from 'int' to 'Primo<17>'\nprimos.cpp:19:36: error: no viable conversion from 'int' to 'Primo<19>'\n",
+      "errores": ""
+    }
+  ]
+}

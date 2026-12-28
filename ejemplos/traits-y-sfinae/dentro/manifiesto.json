@@ -1,0 +1,54 @@
+{
+  "id": "traits-y-sfinae/dentro",
+  "titulo": "Dónde sale el error",
+  "determinista": true,
+  "archivos": [
+    "ordenar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sort",
+      "titulo": "Con `std::sort`, y GCC",
+      "orden": "g++ -std=c++23 -c ordenar.cpp 2>&1 | tee salida | grep error: | head -1\nwc -l < salida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stl_algo.h"
+        }
+      }
+    },
+    {
+      "id": "sort-clang",
+      "titulo": "Con `std::sort`, y Clang",
+      "orden": "clang++ -std=c++23 -c ordenar.cpp 2>&1 | tee salida | grep error: | head -1\nwc -l < salida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stl_algo.h"
+        }
+      }
+    },
+    {
+      "id": "ranges",
+      "titulo": "Con `std::ranges::sort`, y GCC",
+      "orden": "g++ -std=c++23 -c -DCONCEPTO ordenar.cpp 2>&1 | tee salida | grep error: | head -1\nwc -l < salida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ordenar.cpp:9"
+        }
+      }
+    },
+    {
+      "id": "ranges-clang",
+      "titulo": "Con `std::ranges::sort`, y Clang",
+      "orden": "clang++ -std=c++23 -c -DCONCEPTO ordenar.cpp 2>&1 | tee salida | grep error: | head -1\nwc -l < salida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ordenar.cpp:9"
+        }
+      }
+    }
+  ]
+}

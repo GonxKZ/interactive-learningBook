@@ -1,0 +1,32 @@
+{
+  "id": "iteradores-y-rangos/principio",
+  "titulo": "Una tubería que cuenta lo que hace",
+  "determinista": true,
+  "archivos": [
+    "pares.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pares",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pares.cpp -o pares && ./pares",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lista\npar(1) par(2) cuadrado(2) = 4\npar(3) par(4) cuadrado(4) = 16\npar(5) par(6) cuadrado(6) = 36"
+        }
+      }
+    },
+    {
+      "id": "pares-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pares.cpp -o pares && ./pares",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lista\npar(1) par(2) cuadrado(2) = 4\npar(3) par(4) cuadrado(4) = 16\npar(5) par(6) cuadrado(6) = 36"
+        }
+      }
+    }
+  ]
+}

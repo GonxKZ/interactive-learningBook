@@ -1,0 +1,54 @@
+{
+  "id": "pruebas-que-buscan/estados",
+  "titulo": "Todo lo que puede pasar en un mundo de tres casillas",
+  "archivos": [
+    "mundo.py"
+  ],
+  "pasos": [
+    {
+      "id": "casilla",
+      "titulo": "Seguir a una partícula por su casilla",
+      "orden": "python3 mundo.py casilla 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cree que es la 1"
+        }
+      }
+    },
+    {
+      "id": "id",
+      "titulo": "Seguirla por su número",
+      "orden": "python3 mundo.py id 6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se cumple"
+        }
+      }
+    },
+    {
+      "id": "id-corto",
+      "titulo": "Con números de tres bits",
+      "orden": "python3 mundo.py id-corto 8",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se cumple"
+        }
+      }
+    },
+    {
+      "id": "id-corto-9",
+      "titulo": "Una partícula más",
+      "orden": "python3 mundo.py id-corto 9",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cree que es la 8"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

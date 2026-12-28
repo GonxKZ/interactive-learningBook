@@ -1,0 +1,25 @@
+{
+  "id": "estructuras-aproximadas/pelar",
+  "titulo": "Cuántas casillas hacen falta",
+  "archivos": [
+    "pelar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pelar",
+      "titulo": "Diez intentos con cada tamaño",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pelar.cpp -o pelar && ./pelar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuse"
+        }
+      },
+      "limites": {
+        "segundos": 580,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

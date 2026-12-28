@@ -1,0 +1,41 @@
+{
+  "id": "programacion-dinamica/reduccion",
+  "titulo": "Un problema resuelto con el programa de otro",
+  "archivos": [
+    "reduccion.py",
+    "camaras.py"
+  ],
+  "pasos": [
+    {
+      "id": "reduccion",
+      "titulo": "Un bocadillo convertido en puntos y rayas",
+      "orden": "python3 reduccion.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acierta en 500"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "camaras",
+      "titulo": "Como mucho el doble",
+      "orden": "python3 camaras.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 y bastaban 6"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

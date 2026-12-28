@@ -1,0 +1,30 @@
+{
+  "id": "indices-de-texto/automata",
+  "titulo": "El autómata de sufijos",
+  "determinista": true,
+  "archivos": ["automata.py", "libro.txt", "trozos.py"],
+  "pasos": [
+    {
+      "id": "automata",
+      "titulo": "Los estados, las flechas y los topes",
+      "orden": "python3 automata.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "10 +59049 +19 +26"
+        }
+      }
+    },
+    {
+      "id": "trozos",
+      "titulo": "Los trozos distintos, de tres maneras",
+      "orden": "python3 trozos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de 5000 textos al azar, dan lo mismo en 5000"
+        }
+      }
+    }
+  ]
+}

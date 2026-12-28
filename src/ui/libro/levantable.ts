@@ -24,6 +24,7 @@ import { niveles } from '#dominio/montaje/montaje.ts';
 import type { Montaje, Pose, V3 } from '#dominio/montaje/montaje.ts';
 import type { Agarre, Escena, Hallazgo } from '#ui/motor/motor.ts';
 import { prefiereMenosMovimiento } from '#ui/movimiento/movil.ts';
+import { laminaDe } from './al-acercarse.ts';
 import { hayQueGastarPoco } from './gastar-poco.ts';
 import { escribir, ponerVuelta } from './vuelta.ts';
 import type { Vuelta } from './vuelta.ts';
@@ -1357,24 +1358,21 @@ function atender(lamina: Levantable, raiz: HTMLElement, palabra: HTMLElement): v
   });
 }
 
-export function prepararLevantables(): void {
-  for (const raiz of document.querySelectorAll<HTMLElement>('.levantable:not([data-viva])')) {
-    const lamina = new Levantable(raiz);
-    for (const palabra of document.querySelectorAll<HTMLElement>('[data-senala], [data-caso], [data-paso]')) {
-      const suLamina =
-        palabra.dataset['deLamina'] ?? palabra.closest<HTMLElement>('.levantable')?.dataset['lamina'];
-      if (suLamina === raiz.dataset['lamina']) atender(lamina, raiz, palabra);
-    }
-    // El aviso se da en el libro y no sube de ahí.
-    const libro = raiz.closest<HTMLElement>('[data-libro]');
-    libro?.addEventListener('libro:antes-de-pasar', ({ detail }) => {
-      const { enElAire } = lamina;
-      const recogida = lamina.posar(AL_PASAR);
-      // Si estaba en el papel no hay nada que recoger, y la hoja pasa en el momento.
-      if (enElAire) detail.esperar(recogida);
-    });
-    libro?.addEventListener('libro:pagina-quieta', () => {
-      lamina.amoldar(true);
-    });
-  }
+/** Una lámina que despierta: desde aquí, lo que se toque en ella o en el texto que lleva a ella lo atiende. */
+export function prepararLevantable(raiz: HTMLElement): void {
+  if (raiz.dataset['viva'] !== undefined) return;
+  const lamina = new Levantable(raiz);
+  for (const palabra of document.querySelectorAll<HTMLElement>('[data-senala], [data-caso], [data-paso]'))
+    if (laminaDe(palabra) === raiz.dataset['lamina']) atender(lamina, raiz, palabra);
+  // El aviso se da en el libro y no sube de ahí.
+  const libro = raiz.closest<HTMLElement>('[data-libro]');
+  libro?.addEventListener('libro:antes-de-pasar', ({ detail }) => {
+    const { enElAire } = lamina;
+    const recogida = lamina.posar(AL_PASAR);
+    // Si estaba en el papel no hay nada que recoger, y la hoja pasa en el momento.
+    if (enElAire) detail.esperar(recogida);
+  });
+  libro?.addEventListener('libro:pagina-quieta', () => {
+    lamina.amoldar(true);
+  });
 }

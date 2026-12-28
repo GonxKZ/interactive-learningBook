@@ -1,0 +1,42 @@
+{
+  "id": "conversiones/promociones",
+  "huella": "ff90b24d83e7187306ac9450e0d7785f33c3f5f0ddbfcd215513f648ea007802",
+  "huellas": {
+    "manifiesto": "34c2c168023ce10a45666ce53b830bda26c25980d8346bd7f6e3c9b64bb53a9c",
+    "archivos": [
+      {
+        "nombre": "tipo.hpp",
+        "huella": "1a1e00443b3786d911186e39908f710c0acba8d1a3d6a4fdf3d434a46ba5169d"
+      },
+      {
+        "nombre": "pequenos.cpp",
+        "huella": "60594d21a583a289b5690473ab314c656b3e0cfe27a74c1dc9316e9df813e092"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:53:10.384Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -w pequenos.cpp -o pequenos && ./pequenos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c + c             int            130\n+c                int            65\nsi + si           int            2\n~si               int            -2\ns + s             int            60000\ncopas + copas     int            2\nhoy.dia - 30      int            -7\nhoy.segundos - 90 unsigned       4294967266\nf + f             float          1\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -w pequenos.cpp -o pequenos && ./pequenos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c + c             int            130\n+c                int            65\nsi + si           int            2\n~si               int            -2\ns + s             int            60000\ncopas + copas     int            2\nhoy.dia - 30      int            -7\nhoy.segundos - 90 unsigned       4294967266\nf + f             float          1\n",
+      "errores": ""
+    }
+  ]
+}

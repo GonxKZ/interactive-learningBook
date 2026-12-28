@@ -2,7 +2,7 @@
  * Cuál de varias plantillas se queda con la llamada: entre las que se pueden llamar, la que mejor recibe los
  * argumentos y, si empatan, la más concreta ([over.match.best.general] ¶2).
  *
- * «Más concreta» tiene una prueba: si el molde de una encaja sobre los parámetros de la otra y al revés no,
+ * «Más concreta» tiene una prueba: si el patrón de una encaja sobre los parámetros de la otra y al revés no,
  * la segunda es la más concreta. `T*` admite menos cosas que `T`, así que gana.
  */
 import { comparar } from './conversiones.ts';
@@ -139,19 +139,19 @@ function porElMolde(a: Molde, b: Molde, dados: number, taller: Taller): Duelo {
       ? {
           quien,
           porque:
-            'Reciben los argumentos igual de bien, y el molde de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no.',
+            'Reciben los argumentos igual de bien, y el patrón de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no.',
           regla: '[temp.deduct.partial] ¶9',
         }
       : {
           quien,
           porque:
-            'Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no.',
+            'Reciben los argumentos igual de bien, y esta es más concreta: el patrón de la otra encaja sobre el suyo, y al revés no.',
           regla: `${REGLA} ¶2.5`,
         };
   }
   if (!suya)
     return empate(
-      'Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de una no encaja sobre el de la otra, ni al revés.',
+      'Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de una no encaja sobre el de la otra, ni al revés.',
     );
   const [miPaquete, suPaquete] = [leSobraUnPaquete(a, b), leSobraUnPaquete(b, a)];
   if (miPaquete !== suPaquete)
@@ -165,7 +165,7 @@ function porElMolde(a: Molde, b: Molde, dados: number, taller: Taller): Duelo {
     if (b.exigencias.length === 0 && a.exigencias.length > 0) return masExigente(-1);
   }
   return empate(
-    'Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de cada una encaja sobre el de la otra.',
+    'Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de cada una encaja sobre el de la otra.',
   );
 }
 
@@ -206,7 +206,7 @@ function mismosMoldes(uno: Molde, otro: Molde, taller: Taller): boolean {
 
 const masExigente = (quien: number): Duelo => ({
   quien,
-  porque: 'Los dos moldes son iguales, y este además exige algo.',
+  porque: 'Los dos patrones son iguales, y este además exige algo.',
   regla: '[temp.func.order] ¶6',
 });
 
@@ -284,7 +284,7 @@ const NUMERO_INVENTADO = 918_273;
 type Respuestas = ReturnType<typeof respuestasDe>;
 
 /**
- * Pone el molde de `otra` encima de los parámetros de `una`, con un tipo inventado en cada hueco de esta. De
+ * Pone el patrón de `otra` encima de los parámetros de `una`, con un tipo inventado en cada hueco de esta. De
  * cada parámetro da lo que contesta cada hueco, o `null` si no encaja.
  */
 function ponerEncima(una: Molde, otra: Molde, taller: Taller): (posicion: number) => Respuestas | null {
@@ -330,7 +330,7 @@ function ponerEncima(una: Molde, otra: Molde, taller: Taller): (posicion: number
 }
 
 /**
- * ¿Encaja el molde de `otra` sobre los parámetros de `una`? Entonces todo lo que admite `una` lo admite `otra`,
+ * ¿Encaja el patrón de `otra` sobre los parámetros de `una`? Entonces todo lo que admite `una` lo admite `otra`,
  * y `una` es al menos tan concreta ([temp.deduct.partial] ¶10).
  */
 function esAlMenosTanConcreta(

@@ -1,0 +1,39 @@
+{
+  "id": "corutinas-en-cpp/dentro-del-marco",
+  "huella": "625b4aa2f84b26beecec822d969c3094d9f9d1efd7ade1fdb284cc8aa0994584",
+  "huellas": {
+    "manifiesto": "066337b74b642c7040da9cf257ea460d1e17e5d44dac67365a8be4f8cfe3d803",
+    "archivos": [
+      {
+        "nombre": "marco.cpp",
+        "huella": "4f643635f28f95dc6498fc49e44b3f4be4133d0e24f85e7f5ca37752dc396c1f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:06:20.536Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -no-pie marco.cpp -o marco && nm -C marco > simbolos.txt && ./marco simbolos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el marco ocupa 64 bytes\nparada antes de empezar\n  +0  de_siete_en_siete [clone .actor]\n  +8  de_siete_en_siete [clone .destroy]\n  +16 0x0   <- la promesa\n  +24 0x100\n  +32 0x10c\n  +40 bytes 02 00 01 00 01 00 00 00\n  +48 0x0\n  +56 0x0\nparada en el primer co_yield\n  +0  de_siete_en_siete [clone .actor]\n  +8  de_siete_en_siete [clone .destroy]\n  +16 0x100   <- la promesa\n  +24 0x100\n  +32 0x10c\n  +40 bytes 04 00 01 00 01 01 00 00\n  +48 0x100\n  +56 0x0\nacabada\n  +0  0x0\n  +8  de_siete_en_siete [clone .destroy]\n  +16 0x107   <- la promesa\n  +24 0x100\n  +32 0x10c\n  +40 bytes 06 00 01 00 01 01 00 00\n  +48 0x10e\n  +56 0x0\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -no-pie marco.cpp -o marco && nm -C marco > simbolos.txt && ./marco simbolos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el marco ocupa 56 bytes\nparada antes de empezar\n  +0  de_siete_en_siete [clone .resume]\n  +8  de_siete_en_siete [clone .destroy]\n  +16 0x0   <- la promesa\n  +24 0x100\n  +32 0x10c\n  +40 0x0\n  +48 0x0\nparada en el primer co_yield\n  +0  de_siete_en_siete [clone .resume]\n  +8  de_siete_en_siete [clone .destroy]\n  +16 0x100   <- la promesa\n  +24 0x100\n  +32 0x10c\n  +40 0x100\n  +48 0x1\nacabada\n  +0  0x0\n  +8  de_siete_en_siete [clone .destroy]\n  +16 0x107   <- la promesa\n  +24 0x100\n  +32 0x10c\n  +40 0x10e\n  +48 0x1\n",
+      "errores": ""
+    }
+  ]
+}

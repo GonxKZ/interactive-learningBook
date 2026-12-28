@@ -1,0 +1,41 @@
+{
+  "id": "maquinas-de-8-y-16-bits/fuera",
+  "titulo": "Lo que no cabe en coma fija",
+  "archivos": [
+    "fuera.c"
+  ],
+  "pasos": [
+    {
+      "id": "cabe",
+      "titulo": "Un punto a media unidad de los ojos",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror fuera.c -o fuera && ./fuera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "200 * 200 = -25536.000"
+        }
+      }
+    },
+    {
+      "id": "cerca",
+      "titulo": "A una milésima",
+      "orden": "./fuera 0.001",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100 / z = -30247.385"
+        }
+      }
+    },
+    {
+      "id": "encima",
+      "titulo": "A una cienmilésima",
+      "orden": "./fuera 0.00001",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGFPE"
+      }
+    }
+  ],
+  "determinista": true
+}

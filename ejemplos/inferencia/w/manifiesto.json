@@ -1,0 +1,195 @@
+{
+  "id": "inferencia/w",
+  "titulo": "El algoritmo de Milner en Python",
+  "archivos": [
+    "ml.py",
+    "tipos.py",
+    "ecuaciones.py",
+    "w.py",
+    "ejecuta.py",
+    "listas.py",
+    "censo.py"
+  ],
+  "pasos": [
+    {
+      "id": "ecuaciones",
+      "titulo": "Las igualdades de la composición",
+      "orden": "python3 ecuaciones.py 'fn f => fn g => fn x => f (g x)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "t1 = t4 -> t5"
+        }
+      }
+    },
+    {
+      "id": "resueltas",
+      "titulo": "Una igualdad detrás de otra",
+      "orden": "python3 ecuaciones.py --resuelve 'fn f => fn g => fn x => f (g x)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "queda (t4 -> t5) -> (t3 -> t4) -> t3 -> t5"
+        }
+      }
+    },
+    {
+      "id": "suma",
+      "titulo": "Lo que exige una suma",
+      "orden": "python3 ecuaciones.py --resuelve 'fn x => x + 1'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "queda int -> int"
+        }
+      }
+    },
+    {
+      "id": "dos-veces",
+      "titulo": "Las de aplicar dos veces",
+      "orden": "python3 ecuaciones.py --resuelve 'fn f => fn x => f (f x)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "queda (t4 -> t4) -> t4 -> t4"
+        }
+      }
+    },
+    {
+      "id": "composicion",
+      "titulo": "El tipo de la composición",
+      "orden": "python3 w.py 'fn f => fn g => fn x => f (g x)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "('a -> 'b) -> ('c -> 'a) -> 'c -> 'b"
+        }
+      }
+    },
+    {
+      "id": "let",
+      "titulo": "La misma función con dos tipos",
+      "orden": "python3 w.py 'let id = fn x => x in (id 1, id true)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int * bool"
+        }
+      }
+    },
+    {
+      "id": "parametro",
+      "titulo": "Lo mismo con un parámetro",
+      "orden": "python3 w.py 'fn f => (f 1, f true)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no tiene"
+        }
+      }
+    },
+    {
+      "id": "a-si-misma",
+      "titulo": "Una función que se recibe a sí misma",
+      "orden": "python3 w.py 'fn x => x x'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se contiene a sí misma"
+        }
+      }
+    },
+    {
+      "id": "de-fuera",
+      "titulo": "Un let que usa algo de fuera",
+      "orden": "python3 w.py 'fn x => let y = x in (y, y)' 'fn x => let f = fn y => (y, x) in (f 2, f true)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "'a -> 'a * 'a"
+        }
+      }
+    },
+    {
+      "id": "caja",
+      "titulo": "Cambiar lo que hay en la caja",
+      "orden": "python3 w.py 'let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int no puede ser bool"
+        }
+      }
+    },
+    {
+      "id": "caja-suelta",
+      "titulo": "Sin la restricción",
+      "orden": "python3 w.py --sin-restriccion 'let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(int -> int) * bool"
+        }
+      }
+    },
+    {
+      "id": "caja-ejecutada",
+      "titulo": "Lo que pasa al ejecutarlo",
+      "orden": "python3 ejecuta.py 'let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sale mal: se ha sumado true"
+        }
+      }
+    },
+    {
+      "id": "contador",
+      "titulo": "Primero se suma y después se guarda",
+      "orden": "python3 ejecuta.py 'let r = ref 1 in (r := !r + 1, !r)' 'let g = fn a => fn b => fn c => fn d => fn e => d in (g, !(1, 2))'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "= (2, 2)"
+        }
+      }
+    },
+    {
+      "id": "sin-tipo",
+      "titulo": "Un programa sin tipo que va bien",
+      "orden": "python3 ejecuta.py '(fn f => (f 1, f true)) (fn x => x)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "= (1, true)"
+        }
+      }
+    },
+    {
+      "id": "listas",
+      "titulo": "Map y dos más",
+      "orden": "python3 listas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "('a -> 'b) -> 'a list -> 'b list"
+        }
+      }
+    },
+    {
+      "id": "censo",
+      "titulo": "Todos los programas pequeños",
+      "orden": "python3 censo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con tipo  11443 va bien      0 sale mal"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    }
+  ],
+  "determinista": true
+}

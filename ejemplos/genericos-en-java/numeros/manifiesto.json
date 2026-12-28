@@ -1,0 +1,32 @@
+{
+  "id": "genericos-en-java/numeros",
+  "titulo": "Una lista de números",
+  "archivos": ["DeInt.java", "Suma.java", "Quita.java"],
+  "pasos": [
+    {
+      "id": "de-int",
+      "titulo": "Una lista de int",
+      "orden": "javac DeInt.java",
+      "espera": { "clase": "no-compila", "diagnostico": "unexpected type" }
+    },
+    {
+      "id": "del-array",
+      "titulo": "Sumar una casilla del array",
+      "orden": "javac Suma.java && javap -c Suma | sed -n '/suma(int/,/ireturn/p' | sed -n '/iload_1/,/istore_1/p' | head -n 6",
+      "espera": { "clase": "exito", "salida": { "contiene": "iaload" } }
+    },
+    {
+      "id": "de-la-lista",
+      "titulo": "Sumar una casilla de la lista",
+      "orden": "javap -c Suma | sed -n '/suma(java.util.List/,/ireturn/p' | sed -n '/iload_1/,/istore_1/p' | head -n 8",
+      "espera": { "clase": "exito", "salida": { "contiene": "intValue" } }
+    },
+    {
+      "id": "quita",
+      "titulo": "Quitar el 1, dos veces",
+      "orden": "javac Quita.java && java Quita",
+      "espera": { "clase": "exito", "salida": { "contiene": "[1, 3]" } }
+    }
+  ],
+  "determinista": true
+}

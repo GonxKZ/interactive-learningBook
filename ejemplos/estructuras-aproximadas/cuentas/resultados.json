@@ -1,0 +1,57 @@
+{
+  "id": "estructuras-aproximadas/cuentas",
+  "huella": "36b77499f98a17bc52921e38cf8f23aa29c5ef045c65871aba5ee4f750b0cd57",
+  "huellas": {
+    "manifiesto": "c6422c0a008ef378807899886953759659968e6444d46dafe61c638213b58d06",
+    "archivos": [
+      {
+        "nombre": "cuentas.py",
+        "huella": "095b160700bd2b2a0b2ebddc491a80d6c72fcdfc2fe6013e43442012afec7ba6"
+      },
+      {
+        "nombre": "justo.py",
+        "huella": "3aa50bb43f5dfbf778b4cb7700df85a62e69b24d48339a55f2e3f1a3323b3d45"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:37:03.235Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "python3 cuentas.py ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "300000 visitas a 34314 páginas, en 10000 contadores\npágina        visitas   dice   de más\npág-1           26163  26190       27\npág-2           13351  13379       28\npág-3            8744   8784       40\npág-10           2582   2623       41\npág-100           270    326       56\npág-1000           26     46       20\npág-5000            5     52       47\npág-20000           3     27       24\npág-49999           1     32       31\n",
+      "errores": ""
+    },
+    {
+      "id": "garantia",
+      "orden": "python3 cuentas.py garantia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ancho  filas  el tope   lo pasan   prometido   la peor\n  500      5     1631     0,00 %       0,7 %       709\n 2000      1      408     3,96 %      36,8 %     26470\n 2000      2      408     0,17 %      13,5 %      2087\n 2000      3      408     0,00 %       5,0 %       441\n 2000      5      408     0,00 %       0,7 %       176\n10000      1       82     3,99 %      36,8 %     26163\n",
+      "errores": ""
+    },
+    {
+      "id": "elegir",
+      "orden": "python3 cuentas.py elegir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de más, como mucho   fallan   ancho  filas  contadores\n    1 de cada   100    1/100     272      5        1360\n    1 de cada  1000    1/100    2719      5       13595\n    1 de cada  1000  1/10000    2719     10       27190\n    1 de cada 10000    1/100   27183      5      135915\n",
+      "errores": ""
+    },
+    {
+      "id": "justo",
+      "orden": "python3 justo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "CountMin no se queda corto en 2000 pruebas\nLoJusto no se queda corto en 2000 pruebas\n\nde más, por página\nCountMin   de media  37,1   la peor  176\nLoJusto    de media  19,4   la peor   85\n",
+      "errores": ""
+    }
+  ]
+}

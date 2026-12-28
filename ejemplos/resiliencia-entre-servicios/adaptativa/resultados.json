@@ -1,0 +1,29 @@
+{
+  "id": "resiliencia-entre-servicios/adaptativa",
+  "huella": "639b0c57a4954366408b170e9623abd0155460c830f007cab9ec34fec9ca06e8",
+  "huellas": {
+    "manifiesto": "06e66fdc8a219cbe787eee9a49b1f9767585f80b6103bae506e576748ab39841",
+    "archivos": [
+      {
+        "nombre": "adaptativa.py",
+        "huella": "e5bbf1b5c1eb066919cc64c8b0973829b692254eb508eb3fa070918e03868d78"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:49:12.792Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "adaptativa",
+      "orden": "python3 adaptativa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el servidor puede con 100 por segundo\nquieren mandar   llegan con K = 2   llegan con K = 1,1\n            80                 80                   80\n           150                150                  110\n           400                201                  109\n          1000                199                  109\n",
+      "errores": ""
+    }
+  ]
+}

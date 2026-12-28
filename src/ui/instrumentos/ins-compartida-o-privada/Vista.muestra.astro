@@ -1,0 +1,12 @@
+---
+/** Las cuatro escenas del archivo entre el disco y dos procesos, cada una como sale en el capítulo. */
+import { mesaDelArchivo } from '#dominio/instrumentos/ins-compartida-o-privada/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-compartida-o-privada">
+  <h2 id="muestra-compartida-o-privada">Un archivo entre el disco y dos procesos</h2>
+  {mesaDelArchivo.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelArchivo.ficha.id} escena={id} />
+  ))}
+</section>

@@ -1,0 +1,32 @@
+{
+  "id": "parametrizar/cual",
+  "titulo": "Qué devuelve maximo cuando empatan",
+  "determinista": true,
+  "archivos": [
+    "cual.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cual",
+      "titulo": "Dos partidas de 120 puntos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cual.cpp -o cual && ./cual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gana Ana\nes el mismo objeto: false"
+        }
+      }
+    },
+    {
+      "id": "cual-clang",
+      "titulo": "Dos partidas de 120 puntos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cual.cpp -o cual && ./cual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gana Ana\nes el mismo objeto: false"
+        }
+      }
+    }
+  ]
+}

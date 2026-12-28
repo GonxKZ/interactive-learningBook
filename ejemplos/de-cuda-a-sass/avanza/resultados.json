@@ -1,0 +1,144 @@
+{
+  "id": "de-cuda-a-sass/avanza",
+  "huella": "01c4f8aaa0f36bc68b49985da0d772d196a7bfd73ddf14bd13957d0df8abdd4d",
+  "huellas": {
+    "manifiesto": "b8701ed37717b91d0bcd9f609210212074ea0f83110c8df559121b8a09bf0bb3",
+    "archivos": [
+      {
+        "nombre": "avanza.cu",
+        "huella": "da31999d1acd8127e85e12f3847c16266cc37d801990214fd23539294e3ba12f"
+      },
+      {
+        "nombre": "fases.sh",
+        "huella": "332236a5fdab236e1b898d2fea35367239271cd836b8602e1c3d289ee3680cc3"
+      },
+      {
+        "nombre": "vidas.awk",
+        "huella": "a78ed865ec74eb24faa223bbb3995793b8535e6d33d46cfdc2e1f719ad9acd03"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:05:44.643Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "nvdisasm": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "sin-decir-nada",
+      "orden": "nvcc -std=c++20 avanza.cu -o primero && ./primero",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "222: the provided PTX was compiled with an unsupported toolchain.\n",
+      "errores": ""
+    },
+    {
+      "id": "para-esta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 avanza.cu -o avanza && ./avanza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la última está en 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "dentro",
+      "orden": "for programa in primero avanza; do\n  cuobjdump --list-elf --list-ptx $programa\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ELF file    1: primero.1.sm_75.cubin\nELF file    2: primero.2.sm_75.cubin\nPTX file    1: primero.1.sm_75.ptx\nELF file    1: avanza.1.sm_89.cubin\nELF file    2: avanza.2.sm_89.cubin\nPTX file    1: avanza.1.sm_89.ptx\n",
+      "errores": ""
+    },
+    {
+      "id": "fases",
+      "orden": "sh fases.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc        avanza.cu  -> avanza.cpp4.ii\ncudafe++   avanza.cpp4.ii  -> avanza.cudafe1.cpp\ngcc        avanza.cu  -> avanza.cpp1.ii\ncicc       avanza.cpp1.ii  -> avanza.cudafe1.c avanza.ptx\nptxas      avanza.ptx  -> avanza.sm_89.cubin\nfatbinary  avanza.sm_89.cubin avanza.ptx  -> avanza.fatbin.c\ngcc        avanza.cudafe1.cpp  -> avanza.o\nnvlink     avanza.o  -> avanza_dlink.sm_89.cubin\nfatbinary  avanza_dlink.sm_89.cubin  -> avanza_dlink.fatbin.c\ngcc        link.stub avanza_dlink.fatbin.c  -> avanza_dlink.o\ng++        avanza_dlink.o avanza.o  -> avanza\n",
+      "errores": ""
+    },
+    {
+      "id": "ptx",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx avanza.cu -o avanza.ptx\nsed -n '/^.version/,$p' avanza.ptx | grep -v '^$\\|globl'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".version 9.4\n.target sm_89\n.address_size 64\n.visible .entry _Z6avanzaPfPKfif(\n\t.param .u64 _Z6avanzaPfPKfif_param_0,\n\t.param .u64 _Z6avanzaPfPKfif_param_1,\n\t.param .u32 _Z6avanzaPfPKfif_param_2,\n\t.param .f32 _Z6avanzaPfPKfif_param_3\n)\n{\n\t.reg .pred \t%p<2>;\n\t.reg .f32 \t%f<5>;\n\t.reg .b32 \t%r<6>;\n\t.reg .b64 \t%rd<8>;\n\tld.param.u64 \t%rd1, [_Z6avanzaPfPKfif_param_0];\n\tld.param.u64 \t%rd2, [_Z6avanzaPfPKfif_param_1];\n\tld.param.u32 \t%r2, [_Z6avanzaPfPKfif_param_2];\n\tld.param.f32 \t%f1, [_Z6avanzaPfPKfif_param_3];\n\tmov.u32 \t%r3, %ctaid.x;\n\tmov.u32 \t%r4, %ntid.x;\n\tmov.u32 \t%r5, %tid.x;\n\tmad.lo.s32 \t%r1, %r3, %r4, %r5;\n\tsetp.ge.s32 \t%p1, %r1, %r2;\n\t@%p1 bra \t$L__BB0_2;\n\tcvta.to.global.u64 \t%rd3, %rd2;\n\tmul.wide.s32 \t%rd4, %r1, 4;\n\tadd.s64 \t%rd5, %rd3, %rd4;\n\tld.global.f32 \t%f2, [%rd5];\n\tcvta.to.global.u64 \t%rd6, %rd1;\n\tadd.s64 \t%rd7, %rd6, %rd4;\n\tld.global.f32 \t%f3, [%rd7];\n\tfma.rn.f32 \t%f4, %f2, %f1, %f3;\n\tst.global.f32 \t[%rd7], %f4;\n$L__BB0_2:\n\tret;\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -cubin avanza.cu -o avanza.cubin\ncuobjdump -sass avanza.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/STG/,/EXIT/{/EXIT/q}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R4, SR_CTAID.X ;\n0020  S2R R3, SR_TID.X ;\n0030  IMAD R4, R4, c[0x0][0x0], R3 ;\n0040  ISETP.GE.AND P0, PT, R4, c[0x0][0x170], PT ;\n0050  @P0 EXIT ;\n0060  MOV R5, 0x4 ;\n0070  ULDC.64 UR4, c[0x0][0x118] ;\n0080  IMAD.WIDE R2, R4, R5, c[0x0][0x168] ;\n0090  IMAD.WIDE R4, R4, R5, c[0x0][0x160] ;\n00a0  LDG.E R2, [R2.64] ;\n00b0  LDG.E R7, [R4.64] ;\n00c0  FFMA R7, R2, c[0x0][0x174], R7 ;\n00d0  STG.E [R4.64], R7 ;\n00e0  EXIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "en-bits",
+      "orden": "cuobjdump -sass avanza.cubin | grep -A1 'IMAD R4' | sed 's/^ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/*0030*/                   IMAD R4, R4, c[0x0][0x0], R3 ;                /* 0x0000000004047a24 */\n/* 0x001fca00078e0203 */\n",
+      "errores": ""
+    },
+    {
+      "id": "generaciones",
+      "orden": "for gpu in sm_75 sm_89 sm_120; do\n  nvcc -std=c++20 -arch=$gpu -cubin avanza.cu -o otra.cubin\n  echo $gpu\n  cuobjdump -sass otra.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/STG/,/EXIT/{/EXIT/q}' | grep 'IMAD.WIDE\\|LDG\\|FFMA\\|STG'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sm_75\n0070  IMAD.WIDE R2, R4, R5, c[0x0][0x168] ;\n0080  IMAD.WIDE R4, R4, R5, c[0x0][0x160] ;\n0090  LDG.E.SYS R2, [R2] ;\n00a0  LDG.E.SYS R7, [R4] ;\n00b0  FFMA R7, R2, c[0x0][0x174], R7 ;\n00c0  STG.E.SYS [R4], R7 ;\nsm_89\n0080  IMAD.WIDE R2, R4, R5, c[0x0][0x168] ;\n0090  IMAD.WIDE R4, R4, R5, c[0x0][0x160] ;\n00a0  LDG.E R2, [R2.64] ;\n00b0  LDG.E R7, [R4.64] ;\n00c0  FFMA R7, R2, c[0x0][0x174], R7 ;\n00d0  STG.E [R4.64], R7 ;\nsm_120\n00c0  IMAD.WIDE R2, R7, 0x4, R2 ;\n00d0  LDG.E R2, desc[UR4][R2.64] ;\n00e0  IMAD.WIDE R4, R7, 0x4, R4 ;\n00f0  LDG.E R7, desc[UR4][R4.64] ;\n0100  FFMA R7, R2, UR6, R7 ;\n0110  STG.E desc[UR4][R4.64], R7 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "la-virtual-mas-baja",
+      "orden": "for virtual in 75 89; do\n  nvcc -std=c++20 -gencode arch=compute_$virtual,code=sm_89 -cubin avanza.cu -o otra.cubin\n  cuobjdump -sass otra.cubin | grep '/\\*' > por-$virtual.txt\ndone\ncmp por-75.txt por-89.txt && echo 'el mismo SASS'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el mismo SASS\n",
+      "errores": ""
+    },
+    {
+      "id": "varias",
+      "orden": "nvcc -std=c++20 -gencode arch=compute_75,code=[sm_75,sm_89,compute_75] avanza.cu -o varias\ncuobjdump --list-elf --list-ptx varias\nCUDA_DISABLE_PTX_JIT=1 ./varias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ELF file    1: varias.1.sm_75.cubin\nELF file    2: varias.2.sm_89.cubin\nELF file    3: varias.3.sm_75.cubin\nELF file    4: varias.4.sm_89.cubin\nPTX file    1: varias.1.sm_75.ptx\nla última está en 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "forzar",
+      "orden": "CUDA_FORCE_PTX_JIT=1 ./avanza",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "222: the provided PTX was compiled with an unsupported toolchain.\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-jit",
+      "orden": "CUDA_DISABLE_PTX_JIT=1 ./primero",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "223: PTX JIT compilation was disabled\n",
+      "errores": ""
+    },
+    {
+      "id": "recursos",
+      "orden": "cuobjdump --dump-resource-usage avanza.cubin | grep -A1 Function",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " Function _Z6avanzaPfPKfif:\n  REG:10 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:376 TEXTURE:0 SURFACE:0 SAMPLER:0\n",
+      "errores": ""
+    },
+    {
+      "id": "vidas",
+      "orden": "nvdisasm -c -plr -lrm narrow avanza.cubin | awk -f vidas.awk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "MOV R1, c[0x0][0x28] ;                         1  ^\nS2R R4, SR_CTAID.X ;                           2  :  ^\nS2R R3, SR_TID.X ;                             3  : ^:\nIMAD R4, R4, c[0x0][0x0], R3 ;                 3  : vx\nISETP.GE.AND P0, PT, R4, c[0x0][0x170], PT ;   2  :  v\n@P0 EXIT ;                                     2  :  :\nMOV R5, 0x4 ;                                  3  :  :^\nULDC.64 UR4, c[0x0][0x118] ;                   3  :  ::\nIMAD.WIDE R2, R4, R5, c[0x0][0x168] ;          5  :^^vv\nIMAD.WIDE R4, R4, R5, c[0x0][0x160] ;          5  :::xx\nLDG.E R2, [R2.64] ;                            5  :xv::\nLDG.E R7, [R4.64] ;                            5  :: vv ^\nFFMA R7, R2, c[0x0][0x174], R7 ;               5  :v :: x\nSTG.E [R4.64], R7 ;                            4  :  vv v\nEXIT ;                                         1  :\n",
+      "errores": ""
+    }
+  ]
+}

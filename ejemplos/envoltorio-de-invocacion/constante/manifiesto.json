@@ -1,0 +1,51 @@
+{
+  "id": "envoltorio-de-invocacion/constante",
+  "titulo": "Llamar mientras se compila",
+  "determinista": true,
+  "archivos": [
+    "cuadrado.cpp",
+    "con.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin constexpr, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cuadrado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to non-‘constexpr’ function"
+      }
+    },
+    {
+      "id": "sin-clang",
+      "titulo": "Sin constexpr, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cuadrado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "static assertion expression is not an integral constant expression"
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con constexpr, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra con.cpp -o con && ./con",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leo 9"
+        }
+      }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "Con constexpr, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con.cpp -o con && ./con",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leo 9"
+        }
+      }
+    }
+  ]
+}

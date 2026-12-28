@@ -1,0 +1,43 @@
+{
+  "id": "asignadores-multinucleo/productor",
+  "titulo": "Un hilo pide y otro libera",
+  "archivos": [
+    "productor.c"
+  ],
+  "pasos": [
+    {
+      "id": "se-lo-queda",
+      "titulo": "Cada hilo se queda lo que libera",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 productor.c -o productor && ./productor se-lo-queda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ronda 1000: +7\\d{4} KiB"
+        }
+      }
+    },
+    {
+      "id": "buzon",
+      "titulo": "Los bloques vuelven al montón de su dueño",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 productor.c -o productor && ./productor buzon",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ronda 1000: +\\d{3} KiB"
+        }
+      }
+    },
+    {
+      "id": "malloc",
+      "titulo": "Lo mismo con el malloc de glibc",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 productor.c -o productor && ./productor malloc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ronda 1000: +\\d{3} KiB"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

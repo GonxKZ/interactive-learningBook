@@ -1,0 +1,26 @@
+{
+  "id": "genericos-en-java/tres",
+  "titulo": "La misma caja en tres lenguajes",
+  "archivos": ["caja.cpp", "caja.rs", "Tres.java"],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 caja.cpp -o caja && ./caja && nm -C caja | grep -c 'Caja<.*dame'",
+      "espera": { "clase": "exito", "salida": { "contiene": "clases distintas" } }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 caja.rs -o cajarust && ./cajarust && nm -C cajarust | grep -c 'Caja<.*dame'",
+      "espera": { "clase": "exito", "salida": { "contiene": "caja::Caja<i32>" } }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Tres.java && java Tres && javap -p 'Tres$Caja' | grep -c dame",
+      "espera": { "clase": "exito", "salida": { "contiene": "la misma clase" } }
+    }
+  ],
+  "determinista": true
+}

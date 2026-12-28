@@ -1,0 +1,514 @@
+@layer componentes {
+  .formato {
+    /* En un teléfono, una tira de 32 bits no cabe con las dos reglas, y se baja a verla. */
+    max-block-size: var(--alto-de-dibujo);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--e3);
+    /* El cono de la lupa va por detrás de las reglas, y no por detrás de la hoja. */
+    isolation: isolate;
+    font-variant-numeric: tabular-nums;
+    /* Lo que sobresale por los lados de las dos reglas: el infinito y los letreros. */
+    --vuelo: 1.5rem;
+    --alto-del-letrero: 1.625rem;
+    /* Cuánto lleva hecho el paso que se está viendo, de 0 a 1. */
+    --t: clamp(0, calc(var(--paso) - var(--llega-en) + 1), 1);
+  }
+
+  /* — Las cuentas ————————————————————————————————————————————————————————— */
+
+  /* Una debajo de otra y con la misma letra: así se ve en qué cifra empiezan a separarse. */
+  .formato__cuentas {
+    display: grid;
+  }
+
+  .formato__cuenta {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    align-items: center;
+    min-block-size: 1.5625rem;
+    border-block-end: var(--trazo) solid var(--linea);
+    color: var(--tinta-secundaria);
+    font: 0.8125rem / 1.25 var(--letra-interfaz);
+  }
+
+  .formato__cuenta > :nth-child(2) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--letra-codigo);
+    font-size: 0.875rem;
+  }
+
+  .formato__cuenta > b {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .formato__cuenta > i:nth-child(2) {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-style: normal;
+  }
+
+  /* — Las dos reglas ———————————————————————————————————————————————————————— */
+
+  .formato__reglas {
+    display: grid;
+    grid-template: 'regla' 3.125rem 'cono' 0.75rem 'lupa' 5.125rem / minmax(0, 1fr);
+    margin-inline: var(--vuelo);
+  }
+
+  /* — La regla entera ———————————————————————————————————————————————————— */
+
+  .formato__regla {
+    grid-area: regla;
+    align-self: end;
+    position: relative;
+    block-size: 1.625rem;
+    border-block-end: var(--trazo-firme) solid var(--tinta);
+  }
+
+  .formato__regla > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .formato__regla > svg path {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1px;
+  }
+
+  .formato__ventana {
+    position: absolute;
+    inset-block: 0;
+    box-sizing: border-box;
+  }
+
+  /* Tantos números que las rayas se tocan. */
+  .formato__ventana[data-juntas] {
+    background: repeating-linear-gradient(90deg, var(--tinta-secundaria) 0 1px, transparent 1px 2px) bottom /
+      100% 55% no-repeat;
+    opacity: 0.55;
+  }
+
+  /* La del número, con su corchete por arriba. */
+  .formato__ventana[data-pieza] {
+    border: var(--trazo-firme) solid var(--tinta);
+    border-block-end: 0;
+    background-color: color-mix(in oklab, var(--acento) 16%, transparent);
+    opacity: 1;
+  }
+
+  .formato[data-llega='ventana'] .formato__ventana[data-pieza] {
+    clip-path: inset(0 calc(100% * (1 - min(1, 2 * var(--t)))) 0 0);
+  }
+
+  .formato__infinito {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    display: grid;
+    place-items: center;
+    inline-size: var(--vuelo);
+    color: var(--tinta-secundaria);
+    line-height: 1;
+  }
+
+  .formato__regla[data-reves] .formato__infinito {
+    inset-inline: auto 100%;
+  }
+
+  .formato__infinito[data-pieza] {
+    box-sizing: border-box;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-block-end: 0;
+    background: color-mix(in oklab, var(--acento) 16%, transparent);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Dónde cae el número: una cuña que baja hasta la regla. */
+  .formato__aqui {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: -0.45rem;
+    border: 0.3rem solid transparent;
+    border-block: 0.45rem solid var(--acento);
+    border-block-end: 0;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .formato__aqui::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: -0.5px;
+    block-size: 1.6rem;
+    border-inline-start: 1px solid var(--acento);
+  }
+
+  .formato[data-llega='ventana'] .formato__aqui {
+    translate: 0 calc(-0.375rem * (1 - min(1, 2 * var(--t))));
+    opacity: min(1, 4 * var(--t));
+  }
+
+  /* Encima de la regla: por debajo salen la lupa y la plomada, y las cifras se leerían sobre ellas. */
+  .formato__medida {
+    position: absolute;
+    inset-block-end: calc(100% + 0.625rem);
+    inset-inline-start: calc(100% * var(--en));
+    color: var(--tinta-secundaria);
+    font: 0.75rem / 1 var(--letra-codigo);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  /* — De la regla a la lupa —————————————————————————————————————————————— */
+
+  .formato__cono {
+    grid-area: cono;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    z-index: -1;
+  }
+
+  .formato__cono path {
+    fill: color-mix(in oklab, var(--acento) 9%, transparent);
+  }
+
+  .formato__cono .formato__plomada,
+  .formato__punto {
+    stroke: var(--acento);
+  }
+
+  .formato__cono .formato__plomada {
+    fill: none;
+    stroke-width: 2px;
+    stroke-dasharray: 5 3;
+  }
+
+  .formato[data-llega='ventana'] .formato__cono,
+  .formato[data-llega='punto'] .formato__plomada {
+    clip-path: inset(0 0 calc(100% * (1 - var(--t))) 0);
+  }
+
+  /* — La lupa ————————————————————————————————————————————————————————————— */
+
+  .formato__lupa {
+    grid-area: lupa;
+    position: relative;
+    block-size: 3.5rem;
+    border-block-end: var(--trazo-firme) solid var(--tinta);
+    background: linear-gradient(color-mix(in oklab, var(--acento) 9%, transparent), transparent 85%);
+  }
+
+  /* Sale de su sitio en la regla y se agranda hasta ocupar todo el ancho. */
+  .formato[data-llega='ventana'] .formato__lupa {
+    transform-origin: 0 0;
+    translate: calc(100% * var(--de) * (1 - var(--t))) calc(-2.4rem * (1 - var(--t)));
+    scale: calc(var(--ancho) + (1 - var(--ancho)) * var(--t)) calc(0.35 + 0.65 * var(--t));
+  }
+
+  .formato[data-llega='ventana'] .formato__lupa :is(i, .formato__extremos) {
+    opacity: calc(4 * var(--t) - 3);
+  }
+
+  /* La ventana sigue por los dos lados. */
+  .formato__lupa[data-ampliada]::before,
+  .formato__lupa[data-ampliada]::after {
+    content: '';
+    position: absolute;
+    inset-block-end: calc(-1 * var(--trazo-firme));
+    inline-size: var(--vuelo);
+    border-block-end: var(--trazo-firme) dotted var(--linea-firme);
+  }
+
+  .formato__lupa[data-ampliada]::before {
+    inset-inline-end: 100%;
+  }
+
+  .formato__lupa[data-ampliada]::after {
+    inset-inline-start: 100%;
+  }
+
+  .formato__marca,
+  .formato__punto,
+  .formato__error {
+    position: absolute;
+    inset-block-end: 0;
+  }
+
+  .formato__marca {
+    block-size: 0.6rem;
+    border-inline-start: 1px solid var(--tinta-secundaria);
+    translate: -50%;
+  }
+
+  /* La fracción de cada raya, o su último bit. */
+  .formato__marca > i {
+    position: absolute;
+    inset-block-start: calc(100% + 0.25rem);
+    inset-inline-start: 0;
+    color: var(--tinta-secundaria);
+    font: normal 0.6875rem / 1 var(--letra-codigo);
+    translate: -50%;
+  }
+
+  .formato__marca[data-elegida] > i {
+    color: var(--tinta);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .formato__extremos {
+    position: absolute;
+    inset-block-start: calc(100% + 0.9375rem);
+    inset-inline: calc(-1 * var(--vuelo));
+    display: flex;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+    font: 0.75rem / 1 var(--letra-codigo);
+  }
+
+  .formato__punto {
+    block-size: 100%;
+    border-inline-start: 2px dashed var(--acento);
+    translate: -50%;
+  }
+
+  .formato[data-llega='punto'] .formato__punto {
+    clip-path: inset(0 0 calc(100% * (1 - var(--t))) 0);
+  }
+
+  /* Lo que se pierde al guardar: del número a su vecino. */
+  .formato__error {
+    block-size: 0.3rem;
+    background: var(--acento);
+    transform-origin: 100% 0;
+  }
+
+  .formato__error[data-hacia='derecha'] {
+    transform-origin: 0 0;
+  }
+
+  .formato[data-llega='elegido'] .formato__error {
+    scale: var(--t) 1;
+  }
+
+  /* Los letreros de los vecinos, cada uno en su mitad. No se mueven: lo que cambia es a dónde lleva su hilo. */
+  .formato__vecinos,
+  .formato__hilos {
+    position: absolute;
+    inset-inline: calc(-1 * var(--vuelo));
+  }
+
+  .formato__vecinos {
+    inset-block-start: 0.25rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--e1);
+    align-items: center;
+    justify-items: center;
+    block-size: var(--alto-del-letrero);
+    pointer-events: none;
+  }
+
+  .formato__vecino {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    box-sizing: border-box;
+    min-inline-size: 1.5rem;
+    max-inline-size: 100%;
+    padding: 0 var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font: 0.875rem / 1.5rem var(--letra-codigo);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .formato__vecino:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .formato__vecino[data-elegido] {
+    border: var(--trazo-firme) solid var(--tinta);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Del letrero a su raya: un tramo tumbado y otro de pie, como en un plano. */
+  .formato__hilos {
+    inset-block: calc(0.25rem + var(--alto-del-letrero)) 0;
+    pointer-events: none;
+  }
+
+  .formato__hilo {
+    position: absolute;
+    inset: 0;
+    color: var(--linea-firme);
+    --baja: 0.125rem;
+    --suya: calc(var(--vuelo) + (100% - 2 * var(--vuelo)) * var(--en));
+    --letrero: calc(100% * var(--centro));
+  }
+
+  .formato__hilo[data-elegido] {
+    color: var(--tinta);
+  }
+
+  .formato__hilo[data-rodea] {
+    --baja: 0.5rem;
+  }
+
+  .formato__hilo::before,
+  .formato__hilo::after {
+    content: '';
+    position: absolute;
+  }
+
+  .formato__hilo::before {
+    inset-block-start: 0;
+    inset-inline-start: min(var(--suya), var(--letrero));
+    inline-size: calc(max(var(--suya), var(--letrero)) - min(var(--suya), var(--letrero)));
+    block-size: var(--baja);
+    border-block-end: var(--trazo-firme) solid currentcolor;
+  }
+
+  .formato__hilo[data-rodea='vecino-de-abajo']::before {
+    border-inline-start: var(--trazo-firme) solid currentcolor;
+  }
+
+  .formato__hilo[data-rodea='vecino-de-arriba']::before {
+    border-inline-end: var(--trazo-firme) solid currentcolor;
+  }
+
+  .formato__hilo::after {
+    inset-block: var(--baja) 0;
+    inset-inline-start: var(--suya);
+    border-inline-start: var(--trazo-firme) solid currentcolor;
+    translate: -50%;
+  }
+
+  .formato[data-llega='vecinos'] :is(.formato__vecinos, .formato__hilos) {
+    clip-path: inset(calc(100% * (1 - var(--t))) 0 0 0);
+  }
+
+  /* — Los bits ————————————————————————————————————————————————————————————— */
+
+  /* Lo que dice cada campo, encima de lo más largo que puede decir: así el grupo mide siempre lo mismo. */
+  .formato__pie {
+    display: grid;
+    font-size: 0.75rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .formato__pie > * {
+    grid-area: 1 / 1;
+  }
+
+  .formato__reserva {
+    visibility: hidden;
+  }
+
+  /* — Según el ancho ———————————————————————————————————————————————————————— */
+
+  /* En una página entera, las tres cuentas van una al lado de otra. */
+  @container vista (min-width: 28rem) {
+    .formato__cuentas {
+      /* El error es lo más largo que se escribe: «1,49011611938 · 10⁻⁹». */
+      grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr);
+      column-gap: var(--e4);
+    }
+
+    .formato__cuenta {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      min-block-size: 2.75rem;
+    }
+  }
+
+  @container vista (max-width: 27.99rem) {
+    .formato {
+      gap: var(--e2);
+    }
+  }
+
+  /* Con 32 bits hay que bajar a ver los últimos, y el borde cae entre dos filas de casillas. */
+  @container vista (12rem < width < 28rem) {
+    .formato:has(.bits__desde) {
+      max-block-size: calc(var(--alto-de-dibujo) - 0.9rem);
+    }
+  }
+
+  /*
+   * Con la letra al doble en un teléfono, cada cosa ocupa dos renglones y se escriben menos. No cabe todo a la vez, y lo
+   * primero que se ve son las dos reglas. Se deja un hueco para que la tira quepa debajo.
+   */
+  @container vista (max-width: 12rem) {
+    .formato__reglas {
+      order: -1;
+    }
+
+    .formato {
+      max-block-size: calc(var(--alto-de-dibujo) - 1rem);
+      --vuelo: 1rem;
+      --alto-del-letrero: 2rem;
+    }
+
+    .formato__cuenta {
+      grid-template-columns: minmax(0, 1fr);
+      min-block-size: 3.25rem;
+    }
+
+    .formato__cuenta > :nth-child(2) {
+      min-block-size: 2rem;
+      font-size: 0.75rem;
+      line-height: 1rem;
+    }
+
+    .formato__reglas {
+      grid-template-rows: 3.125rem 0.875rem 6.5rem;
+    }
+
+    .formato__lupa {
+      block-size: 4rem;
+    }
+
+    .formato__vecino {
+      padding-inline: 0.125rem;
+      font-size: 0.6875rem;
+      line-height: 0.9375rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    /* De cuatro medidas quedan el cero, el final de la regla y, si es corta, la de en medio. */
+    .formato__medida:nth-last-child(3 of .formato__medida):not(:nth-child(1 of .formato__medida)),
+    .formato__medida[data-largo]:nth-last-child(2 of .formato__medida),
+    .formato__marca:not([data-elegida]) > i[data-largo] {
+      display: none;
+    }
+
+    .formato__extremos {
+      display: grid;
+    }
+
+    .formato__extremos > :last-child {
+      justify-self: end;
+    }
+
+    .formato__infinito {
+      font-size: 0.75em;
+    }
+  }
+}

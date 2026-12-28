@@ -1,0 +1,21 @@
+{
+  "id": "indices-de-texto/dc3",
+  "titulo": "El array de sufijos, por tercios",
+  "determinista": true,
+  "archivos": [
+    "dc3.py"
+  ],
+  "pasos": [
+    {
+      "id": "dc3",
+      "titulo": "Comprobado contra ordenar a mano",
+      "orden": "python3 dc3.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de 20000 textos al azar, bien 20000"
+        }
+      }
+    }
+  ]
+}

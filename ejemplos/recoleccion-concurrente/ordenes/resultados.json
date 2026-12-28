@@ -1,0 +1,41 @@
+{
+  "id": "recoleccion-concurrente/ordenes",
+  "huella": "9c9a4b8add1d16f01a54621d7c9fb9fda21dde8899f8cc5f499789bff53f424c",
+  "huellas": {
+    "manifiesto": "9775be2a53f6f52ff7f4b7976034cb77b7e6f56b4478bcd0626c4180364cf682",
+    "archivos": [
+      {
+        "nombre": "ordenes.py",
+        "huella": "8923a3cea98e49cfcf5c39fa08090a5b7fcf742cdbc0a3f65c7f8f422c44050f"
+      },
+      {
+        "nombre": "soltar.py",
+        "huella": "66251cc29b1d321d3b2b14992564c0c4005a62265b807028597bf0c7ce57646a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:30:01.233Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "mudanza",
+      "orden": "python3 ordenes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ninguna: en 1 de 33 órdenes, c se queda blanco\n    mira b, b→c, a→nada, mira a\nde_insercion: en 0 de 45 órdenes, c se queda blanco\nde_borrado: en 0 de 37 órdenes, c se queda blanco\n",
+      "errores": ""
+    },
+    {
+      "id": "soltar",
+      "orden": "python3 soltar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de_insercion: en 3 de 11 órdenes, c se queda blanco\nde_borrado: en 0 de 16 órdenes, c se queda blanco\n",
+      "errores": ""
+    }
+  ]
+}

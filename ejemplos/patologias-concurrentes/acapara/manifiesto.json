@@ -1,0 +1,25 @@
+{
+  "id": "patologias-concurrentes/acapara",
+  "titulo": "Un hilo que no suelta",
+  "archivos": [
+    "acapara.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dos",
+      "titulo": "Cuántas veces entra el otro mientras espera",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra acapara.cpp -o acapara && ./acapara",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "por turno +[0-2] +[0-2] +\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

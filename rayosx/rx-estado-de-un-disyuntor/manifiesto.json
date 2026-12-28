@@ -1,0 +1,44 @@
+{
+  "id": "rx-estado-de-un-disyuntor",
+  "titulo": "Un disyuntor entero en 24 bytes",
+  "archivo": "disyuntor.rs",
+  "capas": [
+    {
+      "id": "ensamblador",
+      "genera": "ensamblador",
+      "opciones": "--crate-type=lib -C opt-level=2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ensamblador",
+      "contiene": "movl\t16(%rdi), %ecx",
+      "texto": "El contador de fallos está en el byte 16, aunque sea el primero que escribimos. El compilador de Rust ha puesto delante los dos números de ocho bytes."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "jb\t.LBB0_4",
+      "texto": "Cerrado. Son dos lecturas, una resta y un salto, y es lo que pasa en casi todas las llamadas."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "cmpxchgq\t%rsi, (%rdi)",
+      "texto": "Medio abierto. Si la hora sigue siendo la que leímos, se cambia por la de ahora. De los hilos que lleguen a la vez, solo uno la encuentra sin cambiar."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "movl\t$0, 16(%rdi)",
+      "texto": "Esta escritura se salta si ya había un cero. Si se hiciera siempre, cada llamada que sale bien le quitaría la línea de caché a los demás núcleos."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "incl\t16(%rdi)",
+      "texto": "Un fallo más, sumado de una vez aunque fallen varios hilos juntos."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": ".asciz",
+      "texto": "El disyuntor de pagos entero, 24 bytes contando el cero que añade `.asciz`. El «0u» son los bytes 30 y 75, que en hexadecimal y leídos del revés son 7530, los 30 000 ms de la pausa."
+    }
+  ]
+}

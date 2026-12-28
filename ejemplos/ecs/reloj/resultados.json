@@ -1,0 +1,48 @@
+{
+  "id": "ecs/reloj",
+  "huella": "e09b8ab9c2357b7cf7014ce7d9d6a145c25b9df5eed2c0c259cb773a9d9eec34",
+  "huellas": {
+    "manifiesto": "5e0387ba8abc83415a7e435eaae3fe4826cc2e87be274895b69563cd7681b5c6",
+    "archivos": [
+      {
+        "nombre": "componentes.hpp",
+        "huella": "d693417cc05c3a7862d0c7cfd01002148caeefd4ef322b5cec234dae558b668d"
+      },
+      {
+        "nombre": "almacenes.hpp",
+        "huella": "0d41d14d92475350663f09cd9bc0920d568f61d1f09b23228fe6d487bbd6bd99"
+      },
+      {
+        "nombre": "tablas.hpp",
+        "huella": "85453019c91f3cef75cb947a74d8f2cd3c9b65ae5e1b05a03a8398065dec8f52"
+      },
+      {
+        "nombre": "reloj.cpp",
+        "huella": "ebcc76dc732e82eac0d7363adc366db2a2a7faafe88346d285da323e7cec99a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:59:07.072Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.1
+  },
+  "pasos": [
+    {
+      "id": "cruce",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror reloj.cpp -o reloj && ./reloj",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               recorrer (ns)        cambiar (ns)    se cruzan en\nentidades   tablas  almacenes   tablas  almacenes   (cambios)\n10000         1.13       3.27       63          8           117\n100000        1.09       6.62       74          9          2556\n1000000       1.17      32.35       88         10        119024\n",
+      "errores": ""
+    }
+  ]
+}

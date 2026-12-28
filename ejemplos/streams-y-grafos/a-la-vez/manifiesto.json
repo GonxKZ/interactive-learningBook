@@ -1,0 +1,56 @@
+{
+  "id": "streams-y-grafos/a-la-vez",
+  "titulo": "Cuándo se ejecutan dos kernels a la vez",
+  "archivos": [
+    "a-la-vez.cu",
+    "sitio.cu"
+  ],
+  "pasos": [
+    {
+      "id": "varios",
+      "titulo": "Kernels de un bloque",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 a-la-vez.cu -o a-la-vez && ./a-la-vez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +32 +2\\d\\d\\.\\d ms +\\d+\\.\\d ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "sitio",
+      "titulo": "Un kernel que ocupa la GPU y otro que quiere entrar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sitio.cu -o sitio && ./sitio 48 1 36 71 72 73 144",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SM: 36"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "sitio-de-16",
+      "titulo": "Lo mismo con bloques más pequeños",
+      "orden": "./sitio 16 179 180",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SM: 36"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,41 @@
+{
+  "id": "programacion-dinamica/todos-los-pares",
+  "titulo": "De cada pueblo a todos los demás",
+  "archivos": [
+    "pares.c",
+    "caminos.py"
+  ],
+  "pasos": [
+    {
+      "id": "pares",
+      "titulo": "Con k fuera y con k dentro",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 pares.c -o pares && ./pares",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con k dentro, 1 vez:       39754 mal"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "caminos",
+      "titulo": "Por dónde se va",
+      "orden": "python3 caminos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en 28800 coinciden"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

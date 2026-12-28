@@ -1,0 +1,22 @@
+{
+  "id": "diseno-orientado-a-datos/reloj-de-estados",
+  "titulo": "Lo que se tarda en trabajar con uno de cuatro estados",
+  "archivos": [
+    "mudar.hpp",
+    "reloj.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "El mejor de cuarenta fotogramas de cada manera",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror reloj.cpp -o reloj && ./reloj",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^   40 % +\\d\\.\\d\\d ms"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

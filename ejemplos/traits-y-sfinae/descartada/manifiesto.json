@@ -1,0 +1,103 @@
+{
+  "id": "traits-y-sfinae/descartada",
+  "titulo": "Lo que se mira y lo que no",
+  "determinista": true,
+  "archivos": [
+    "descartada.cpp",
+    "fuera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "descartada",
+      "titulo": "Un número y un puntero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra descartada.cpp -o descartada && ./descartada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "número 7\npuntero a 7"
+        }
+      }
+    },
+    {
+      "id": "descartada-clang",
+      "titulo": "Un número y un puntero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra descartada.cpp -o descartada && ./descartada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "número 7\npuntero a 7"
+        }
+      }
+    },
+    {
+      "id": "punto",
+      "titulo": "Algo que no es ninguna de las dos cosas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPUNTO descartada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "escribir solo sabe de números y de punteros"
+      }
+    },
+    {
+      "id": "punto-clang",
+      "titulo": "Algo que no es ninguna de las dos cosas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPUNTO descartada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "escribir solo sabe de números y de punteros"
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Un miembro que no existe, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra fuera.cpp -o fuera && ./fuera",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "dentro-clang",
+      "titulo": "Un miembro que no existe, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fuera.cpp -o fuera && ./fuera",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "suelta",
+      "titulo": "Un nombre que no depende de `T`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSUELTA fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "there are no arguments to ‘no_declarada’ that depend on a template parameter"
+      }
+    },
+    {
+      "id": "suelta-clang",
+      "titulo": "Un nombre que no depende de `T`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSUELTA fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'no_declarada'"
+      }
+    },
+    {
+      "id": "fuera",
+      "titulo": "Fuera de una plantilla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DFUERA fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "request for member ‘no_existe’"
+      }
+    },
+    {
+      "id": "fuera-clang",
+      "titulo": "Fuera de una plantilla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DFUERA fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not a structure or union"
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "de-cpp20-a-cpp23/deduce",
+  "huella": "f1008f5f11403abad01227362538e297675a36500887f454a2405cb3bdf9c8b7",
+  "huellas": {
+    "manifiesto": "e875d6f08c694c32512dd4a9603f48e1ecf7a8d4354abd89749be09b4badcb04",
+    "archivos": [
+      {
+        "nombre": "deduce.cpp",
+        "huella": "e7a9a9b4f2a67594d732ff04d93c318b9ca3ba89f474e9bf0b398322b8b64e86"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:16:38.634Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra deduce.cpp -o deduce && ./deduce",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a: Cinta &\na: const Cinta &\na: Cinta &&\nb: const Cinta &\nc: Cinta\nquedan 60 metros\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,562 @@
+`facturar` se queda con la maleta que le den. `mostrador` recibe una y se la pasa a `facturar`, sin hacer nada más. Las maletas dicen cuándo las copian y cuándo las mueven:
+
+<Codigo ejemplo="reenvio-perfecto/maleta" archivo="maleta.hpp" resalta="4-8,10" />
+
+<Codigo ejemplo="reenvio-perfecto/maleta" archivo="mostrador.cpp" resalta="4-5,9-10" />
+
+<Predice id="por-el-mostrador" pregunta="Las dos maletas se entregan con `std::move`. ¿Qué escriben las dos llamadas?" ejemplo="reenvio-perfecto/maleta" paso="mostrador">
+  <Opcion salida={'movida facturada\nmovida facturada'}>Las dos lo mismo, «movida facturada»</Opcion>
+  <Opcion salida={'movida facturada\ncopiada facturada'}>La primera, «movida», y la segunda, «copiada»</Opcion>
+  <Opcion salida={'movida facturada\nfacturada'}>La segunda ni se copia ni se mueve</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reenvio-perfecto/maleta" paso="mostrador" />
+
+  </Respuesta>
+</Predice>
+
+Esa copia no la ha pedido nadie. Quien llama ha dicho que la maleta azul ya no le hace falta, y `mostrador` no se lo ha contado a `facturar`. Con un vector de un millón de elementos sería un millón de copias, y con algo que no se puede copiar, como un `std::unique_ptr`, el programa ni siquiera compilaría.
+
+## Una función en medio
+
+<Desarrolla tema="el-problema" />
+
+Mucho código consiste en recibir unos argumentos y dárselos a otra función. Lo hacen `std::make_unique`, el `emplace_back` de un vector y cualquiera que apunte una llamada antes de hacerla. La función que está en medio no sabe qué quiere la otra, así que lo único seguro es entregarle cada cosa como ha llegado. Una variable que se puede cambiar tiene que seguir pudiéndose cambiar, y un temporal, vaciar.
+
+Hay dos maneras de recibir sin copiar que existen desde siempre, y a cada una se le escapa algo:
+
+<Codigo ejemplo="reenvio-perfecto/intentos" archivo="intentos.cpp" resalta="4-5,7-8,10-11,15-16,19,22" />
+
+Con `T&` se puede subir la nota, y no se le puede dar un temporal, como el texto de la línea 19:
+
+<Salida ejemplo="reenvio-perfecto/intentos" paso="temporal-clang" />
+
+Con `T const&` entra todo, y todo se vuelve constante por el camino. `subir` ya no puede cambiar la nota:
+
+<Salida ejemplo="reenvio-perfecto/intentos" paso="cambiar-clang" />
+
+Se podrían escribir las dos versiones y dejar que el compilador elija. Con dos argumentos harían falta cuatro, con tres, ocho, y con cuatro, dieciséis. Esa cuenta la hacían en 2006 Howard Hinnant, Bjarne Stroustrup y Bronek Kozicki, con una función que construye un objeto y tiene que aceptar lo mismo que su constructor <F id="07-paper-2006-n2027-rvalue-references" en="«Perfect Forwarding»" />. Y ni así se movería nada, porque un temporal seguiría entrando por la versión constante.
+
+## Un `T&&` que lo acepta todo
+
+<Desarrolla tema="referencia-de-reenvio" />
+
+`T&&` es una referencia a rvalue, y en <C id="mover">Mover un objeto</C> se vio que no se liga a una variable. Cuando `T` se deduce de la llamada pasa otra cosa:
+
+<Codigo ejemplo="reenvio-perfecto/deducido" archivo="deducido.cpp" resalta="5-6,9-14" />
+
+<Predice id="t-con-una-variable" pregunta="`nota` es una variable de tipo `int`. ¿Qué pasa en `recibir(nota)`?">
+  <Opcion>No compila, porque una variable no entra por `&&`</Opcion>
+  <Opcion>Compila, y `T` es `int`</Opcion>
+  <Opcion correcta>Compila, y `T` es `int&`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reenvio-perfecto/deducido" paso="deducido" />
+
+  </Respuesta>
+</Predice>
+
+Las cuatro llamadas compilan. En <C id="deduccion-de-plantillas">Cómo se deduce T</C> quedó pendiente una regla, y es esta. Si el parámetro es `T&&`, sin nada más, y el argumento es un lvalue de tipo A, `T` se deduce como `A&` y no como `A` <F id="08-spec-2026-eel-temp-deduct-call" en="párr. 3" />. A un parámetro así se le llama <Define id="referencia-de-reenvio">referencia de reenvío</Define>:
+
+<Diseccion id="dis-referencia-de-reenvio" />
+
+La columna de la izquierda es la que interesa. `T` guarda ahí más que un tipo. Si ha llegado una variable, lleva un `&`, y si ha llegado un temporal o un `std::move`, no lo lleva. El `const` de `fija` también está. Mirando `T` se sabe cómo ha llegado el argumento, y es lo que hay que contarle a la función siguiente.
+
+La última llamada escribe lo mismo que la del 7. Desde dentro no se distingue un temporal de una variable entregada con `std::move`, y tampoco hace falta, porque de los dos se puede sacar lo que llevan sin que nadie lo eche de menos.
+
+La idea de los dos `&` fue de John Spicer, en una reunión que tuvo en 2002 con Dave Abrahams y Howard Hinnant <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.3" />.
+
+## Dos referencias seguidas
+
+<Desarrolla tema="colapso" />
+
+Con `T` igual a `int&`, el parámetro `T&&` sería un `int& &&`, una referencia a una referencia, y de esas no hay <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.3, párr. 5" />. Escrita a mano no compila:
+
+<Codigo ejemplo="reenvio-perfecto/colapso" archivo="colapso.cpp" resalta="3-4,6-9,12-13,16" />
+
+<Salida ejemplo="reenvio-perfecto/colapso" paso="a-mano-clang" />
+
+Cuando la segunda referencia sale de rellenar un nombre, como `Una` o `T`, el compilador se queda con una sola. Es el <Define id="colapso-de-referencias">colapso de referencias</Define>, y las cuatro parejas posibles están en las líneas 6 a 9:
+
+<Lamina id="lam-colapso-de-referencias" recorrido="las-cuatro" />
+
+Con que haya un `&` en la pareja, el resultado es `&`. Para que salga `&&` tienen que serlo los dos <F id="07-spec-2026-eel-dcl-ref" en="párr. 6" />. Ocurre en las plantillas, en los alias y en `decltype`, que es el caso de la línea 13.
+
+<Laboratorio id="lab05" escena="deduccion/colapsar-referencias" />
+
+Con esta regla y la anterior se explica la tabla de antes. La deducción pone el `&` dentro de `T`, y al juntarlo con el `&&` del parámetro queda una referencia corriente a la variable.
+
+<Instrumento id="ins-colapsador-de-referencias" />
+
+## Los que se le parecen
+
+<Desarrolla tema="cuando-no-es-de-reenvio" />
+
+Dos `&` detrás de un tipo no bastan. La regla pide que el parámetro sea exactamente `T&&`, y que esa `T` sea de la función y se deduzca en la llamada. Estos cuatro no cumplen:
+
+<Codigo ejemplo="reenvio-perfecto/no-lo-es" archivo="no-lo-es.cpp" resalta="4-5,7-8,10-12,15-17,24-27,29,32,35,38" />
+
+<Comparativa titulo="Qué es cada `&&`">
+
+| El parámetro | Es una referencia | Porque |
+|---|---|---|
+| `T&&`, en una plantilla de función | De reenvío | `T` se deduce y no lleva nada delante |
+| `T const&&` | A rvalue | Lleva un `const` |
+| `std::vector<T>&&` | A rvalue | `T` se deduce, y el parámetro es un vector |
+| `T&&`, en un método de `Caja<T>` | A rvalue | `T` se decidió al escribir `Caja<int>` |
+| `T&&`, en el constructor de `Sobre<T>` | A rvalue | `T` es de la clase, aunque se deduzca al llamar |
+| `auto&&` | De reenvío | `auto` es una `T` sin nombre |
+
+</Comparativa>
+
+Con `std::move`, las cuatro compilan. Con una variable, cada una da su error, y el de `Caja` es el más claro:
+
+<Salida ejemplo="reenvio-perfecto/no-lo-es" paso="caja-clang" />
+
+También es la que más se confunde, porque el parámetro está escrito igual, `T&&`. Pero la llamada no deduce nada, y al construir la `Caja<int>` el parámetro ya era un `int&&`. Por eso un `std::vector` necesita dos `push_back`, uno con `T const&` y otro con `T&&` <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.5" />.
+
+El constructor de `Sobre` engaña más. En `Sobre otro(nota)` nadie ha escrito la `T`, y el compilador la deduce del argumento. Tiene todo lo que pide la regla menos una cosa, que la `T` es la de la clase, y la norma deja fuera ese caso expresamente <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 3" />.
+
+`auto&&` sí reenvía, y viene bien en un bucle que no sabe qué va a encontrar:
+
+<Codigo ejemplo="reenvio-perfecto/no-lo-es" archivo="bits.cpp" resalta="5,7,9" />
+
+`std::vector<bool>` puede guardar cada valor en un bit, y no hay referencias a un bit. Al recorrerlo da unos objetos pequeños que hacen ese papel <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.12.1, párrs. 3 y 4" />, y son temporales. La línea 7 no compila, porque `auto&` pide una variable. `auto&&` acepta lo que venga, y a través de esos objetos se cambian los bits:
+
+<Salida ejemplo="reenvio-perfecto/no-lo-es" paso="bits" />
+
+## `std::forward` es un molde
+
+<Desarrolla tema="std-forward" />
+
+Ya se sabe cómo ha llegado cada argumento, y falta entregarlo. Con pasar el parámetro no basta, porque dentro de la función tiene un nombre, y un nombre es un lvalue aunque su tipo lleve `&&` (<C id="categorias-de-valor">Categorías de valor</C>). `reenviar` le devuelve lo que era:
+
+<Codigo ejemplo="reenvio-perfecto/forward" archivo="reenviar.cpp" resalta="5-8,10-11,13-14,18-20" />
+
+<Salida ejemplo="reenvio-perfecto/forward" paso="reenviar" />
+
+La variable se copia, que es lo que tiene que pasar. El temporal de la línea 19 se mueve. El de la 20 pasa por `sin_reenviar` y se copia.
+
+`reenviar` solo cambia el tipo de una referencia, y no toca la maleta. Si `T` es `Maleta`, convierte a `Maleta&&`. Si `T` es `Maleta&`, el `&&` se junta con ese `&`, queda `Maleta&`, y todo sigue como estaba. En la biblioteca se llama `std::forward`, y lo que devuelve es eso mismo, `static_cast<T&&>(t)` <F id="07-spec-2026-eel-forward" en="párr. 3" />:
+
+<Diseccion id="dis-forward" />
+
+Recibir por `T&&` y entregar con `std::forward<T>` es lo que se llama <Define id="reenvio-perfecto">reenvío perfecto</Define>.
+
+La `T` hay que escribirla siempre. Sin ella no compila:
+
+<Salida ejemplo="reenvio-perfecto/forward" paso="sin-t-clang" />
+
+`std::remove_reference_t<T>` está en un sitio del que no se deduce nada, y se ha puesto así a propósito. El argumento, `maleta`, es siempre un lvalue, y si `T` saliera de él, la respuesta sería siempre que ha llegado una variable. La `forward` que proponían en 2006 llevaba ya ese freno, con una plantilla `identity` <F id="07-paper-2006-n2027-rvalue-references" en="«Perfect Forwarding»" />.
+
+La de la biblioteca tiene una segunda versión, para cuando lo que se le da es un rvalue, como el resultado de otra llamada. Con ella no se puede hacer pasar un temporal por una variable <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.2.4, párr. 2" />:
+
+<Salida ejemplo="reenvio-perfecto/forward" paso="al-reves" />
+
+Al ejecutar no queda nada de esto:
+
+<RayosX id="rx-forward-no-genera-codigo" />
+
+Sin optimizar, los dos mostradores tienen las mismas instrucciones y se distinguen en a quién llaman. Ni ahí hay una llamada a `std::forward`. <Epi c="implementacion">En libstdc++ 15 lleva `__always_inline__`, que obliga a meterla en la función que la usa.</Epi>
+
+## Siempre, o solo cuando toca
+
+<Desarrolla tema="forward-y-move" />
+
+`std::move` también es un molde. Convierte sin preguntar, y `std::forward` mira antes `T`:
+
+<Codigo ejemplo="reenvio-perfecto/quitar" archivo="quitar.cpp" resalta="8-9,11-12,15-16,18" />
+
+<Predice id="lo-que-queda-de-ana" pregunta="`ana` se apunta dos veces, una con cada función. ¿Qué escriben las líneas 17 y 19?" ejemplo="reenvio-perfecto/quitar" paso="quitar">
+  <Opcion salida={'[Ana, la del segundo]\n[Ana, la del segundo]'}>El nombre las dos veces</Opcion>
+  <Opcion salida={'[Ana, la del segundo]\n[]'}>El nombre, y después nada</Opcion>
+  <Opcion salida={'[]\n[]'}>Nada, ninguna de las dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reenvio-perfecto/quitar" paso="quitar" />
+
+  </Respuesta>
+</Predice>
+
+Quien escribe `apuntar_mal(ana)` no ha dado permiso para vaciar nada. Lo ha dado la función por su cuenta, y `ana` se ha quedado sin letras. Desde fuera, las dos llamadas se escriben igual.
+
+<Comparativa titulo="Cómo se pasa cada parámetro la última vez que se usa">
+
+| El parámetro es | Se pasa así | Con lo otro |
+|---|---|---|
+| `T&&`, con `T` deducida | `std::forward<T>(x)` | `std::move` vacía la variable de quien ha llamado |
+| `Maleta&&` | `std::move(x)` | `std::forward<Maleta>(x)` hace lo mismo, y despista a quien lo lee |
+| `Maleta` | `std::move(x)` | Con `x` a secas se copia una vez más |
+| `Maleta const&` | `x` | `std::move` no sirve de nada, porque una constante se copia igual |
+
+</Comparativa>
+
+En una lambda con `auto&&` no hay ninguna `T` que escribir, y se usa `decltype`:
+
+<Codigo ejemplo="reenvio-perfecto/quitar" archivo="lambda.cpp" resalta="8-10,12-13" />
+
+<Salida ejemplo="reenvio-perfecto/quitar" paso="lambda" />
+
+`decltype(nombre)` da el tipo del parámetro, que es `std::string&` con una variable y `std::string&&` con un temporal. En el segundo caso `T` habría sido `std::string`, sin nada detrás. Da lo mismo, porque `&&` con `&&` se queda en `&&`.
+
+## Con cuantos lleguen
+
+<Desarrolla tema="reenviar-paquetes" />
+
+Con un <T id="paquete-de-parametros" adelanto="un solo nombre para todos los argumentos que lleguen, sean cuantos sean">paquete de parámetros</T>, la misma pareja vale para cualquier número de argumentos (<C id="paquetes-y-lambdas">Paquetes y lambdas</C>):
+
+<Codigo ejemplo="reenvio-perfecto/paquetes" archivo="crear.cpp" resalta="10-11,14-17,20-22" />
+
+<Salida ejemplo="reenvio-perfecto/paquetes" paso="crear" />
+
+El constructor de `Viaje` pide tres cosas distintas, un texto que solo va a leer, una maleta que puede vaciar y una variable que tiene que cambiar. Las tres le llegan bien. Los puntos suspensivos van detrás de toda la expresión, y la repiten con cada argumento y su tipo. `crear` hace lo mismo que `std::make_unique`, que en la norma se define con esa línea <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.1.5, párr. 2" />.
+
+`emplace_back` recibe también los argumentos del constructor, y construye el objeto en el hueco que el vector le tiene reservado <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.2.4, párr. 83" />:
+
+<Codigo ejemplo="reenvio-perfecto/paquetes" archivo="emplace.cpp" resalta="8,12-13,15,17,20,22" />
+
+<Salida ejemplo="reenvio-perfecto/paquetes" paso="emplace" />
+
+Con un 20, la línea 15 hace un bulto, `push_back` lo mueve al vector y el primero se tira, mientras que `emplace_back` construye el suyo ya en su sitio. Con un bulto que ya existe, las dos lo copian, y usar `emplace_back` como si fuera la versión rápida de `push_back` no gana nada. Solo ahorra algo cuando se le dan las piezas, y a cambio acepta cosas que quizá no querías:
+
+<Codigo ejemplo="reenvio-perfecto/paquetes" archivo="diez.cpp" resalta="5-7,9" />
+
+<Salida ejemplo="reenvio-perfecto/paquetes" paso="diez" />
+
+`push_back(3)` no compila, porque un 3 no es una fila. `emplace_back(3)` construye una con lo que le han dado, y `std::vector<int>(3)` son tres ceros. Ese constructor es `explicit` <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.2" /> para que nadie lo use sin decirlo, y aquí se usa sin que se vea en ninguna parte.
+
+## Lo que no se puede reenviar
+
+<Desarrolla tema="cuando-falla" />
+
+Estas cuatro llamadas compilan si se hacen directamente. A través de `pasar`, ninguna:
+
+<Codigo ejemplo="reenvio-perfecto/fallos" archivo="fallos.cpp" resalta="6-7,9-12,14-15,18,24-27,29-32,34,37,40,43" />
+
+<Comparativa titulo="Lo que se pierde al pasar por otra función">
+
+| Se escribe | Directamente | A través de `pasar` |
+|---|---|---|
+| `{7, 9, 4}` | Se construye el vector que pide el parámetro | Las llaves no tienen tipo, y no hay de dónde sacar `T` |
+| `0` | Es un puntero nulo | Es un `int`, y un `int` no se convierte en puntero |
+| `doble`, que son dos funciones | Se elige la que pide el parámetro | No se sabe cuál es, y no hay de dónde sacar `T`. Con el nombre de una plantilla pasa lo mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 6" /> |
+| `hoy.dia`, un campo de bits | Se copia en un `int` temporal | `T&&` sería una referencia sin `const`, y no se liga a unos bits |
+
+</Comparativa>
+
+El más raro es el segundo. Un 0 vale como puntero nulo solo si está escrito tal cual en ese sitio <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.12, párr. 1" />. Dentro de `pasar` ya no es un número que alguien ha escrito, y es un parámetro de tipo `int` que casualmente vale 0:
+
+<Salida ejemplo="reenvio-perfecto/fallos" paso="cero-clang" />
+
+Lo mismo pasa con `NULL`. En cambio `nullptr` tiene su propio tipo, que se deduce y se reenvía como cualquier otro. En las líneas 29 a 32 están las cuatro llamadas arregladas, y el arreglo es siempre dar algo que ya tenga el tipo que hace falta. El `+` de la última saca de los bits un número corriente.
+
+Hay más cosas que se notan, aunque compilen, cuando se pone una función en medio. Están en <C id="envoltorio-de-invocacion">Un envoltorio que lo reúne todo</C>.
+
+### Dónde está tu línea
+
+El error de la fila del 0 señala la línea 7, que está dentro de `pasar`. Quien ha escrito la llamada no ha tocado esa línea, y a lo mejor ni sabe que existe. La suya está más abajo, en la nota que empieza por «in instantiation of». Clang la pone detrás del error y GCC delante, donde dice «required from here». Cuando el mensaje hable de un archivo que no es tuyo, busca en esas notas la primera línea que sí lo sea.
+
+Quien escribe la función de en medio puede hacer que el error salga en su sitio. Basta con decir en ella qué se le va a pedir al argumento:
+
+<Codigo ejemplo="reenvio-perfecto/donde" archivo="donde.cpp" resalta="6-7,9-11,15,17" />
+
+<Salida ejemplo="reenvio-perfecto/donde" paso="fuera-clang" />
+
+Ahora la primera línea del mensaje es la de la llamada, y debajo se dice qué condición no se cumple (<C id="conceptos">Conceptos</C>).
+
+### Una constante que no está en ninguna parte
+
+El quinto caso compila sin quejas:
+
+<Codigo ejemplo="reenvio-perfecto/fallos" archivo="constante.cpp" resalta="4-6,8,10-11,14-15" />
+
+Y falla al enlazar:
+
+<Salida ejemplo="reenvio-perfecto/fallos" paso="constante-clang" />
+
+`plazas` tiene su valor escrito en la clase, y para leerlo no hace falta más. Para reenviarlo hace falta una referencia, y entonces `plazas` tiene que estar en algún sitio de la memoria. Eso pide una definición fuera de la clase, `int const Clase::plazas;` <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.9.3, párr. 4" />, que aquí nadie ha escrito.
+
+<Epi c="observacion">Con `-O2`, el mismo programa se enlaza y escribe los dos 30, en GCC y en Clang.</Epi> El reenvío desaparece, la dirección deja de hacer falta y el fallo no se ve hasta que alguien compila sin optimizar. Con `static constexpr int plazas = 30;` se arregla. Desde C++17, un miembro `constexpr` es también `inline` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.6, párr. 1" />, y entonces esa línea es ya su definición <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.9.3, párr. 4" />. Con C++14 sigue haciendo falta la de fuera.
+
+### Un constructor que se lo queda todo
+
+`Persona` acepta cualquier cosa que sirva para hacer un nombre, y la reenvía:
+
+<Codigo ejemplo="reenvio-perfecto/goloso" archivo="goloso.cpp" resalta="9-11,13,17-20,24-26,29" />
+
+Copiar `fija` funciona. Copiar `ana` no:
+
+<Salida ejemplo="reenvio-perfecto/goloso" paso="copia-clang" />
+
+En `Persona copia(ana)` hay dos candidatos. El constructor de copia pide un `Persona const&`, mientras que la plantilla, con `T` igual a `Persona&`, pide un `Persona&`, y como para eso no hay que añadir ningún `const`, encaja mejor y gana <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.3, párr. 3.2.6" />, y después intenta hacer un `std::string` con una persona. Con `fija`, que ya es constante, las dos encajan igual, y en un empate se prefiere la que no es plantilla <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.1, párr. 2.4" />.
+
+El `requires` de la línea 11 pide que con lo que llegue se pueda construir un `std::string`. Con una persona no se puede, y las dos se copian:
+
+<Salida ejemplo="reenvio-perfecto/goloso" paso="requisito" />
+
+La tercera es la copia de una `Alumna`, que hereda de `Persona` y le pasa a su constructor el objeto entero. Si la condición fuera que `T` no sea `Persona`, una `Alumna` la cumpliría, volvería a ganar la plantilla y no compilaría. Es mejor pedir lo que hace falta que prohibir lo que ha dado problemas.
+
+Una función que recibe por `T&&` acepta casi todo, y casi siempre mejor que las demás que se llamen igual. Si hay otras versiones, hay que decirle qué no debe aceptar.
+
+## El mismo argumento dos veces
+
+<Desarrolla tema="reenviar-dos-veces" />
+
+Un nombre tiene que ir a dos listas:
+
+<Codigo ejemplo="reenvio-perfecto/dos-veces" archivo="dos-veces.cpp" resalta="8-12,14-18,22-24" />
+
+<Predice id="eva-dos-veces" pregunta="El nombre de Eva llega como temporal, y `apuntar_mal` lo reenvía a las dos listas. ¿Cómo queda la de socios?">
+  <Opcion>Con el nombre de Eva, como la de alumnos</Opcion>
+  <Opcion correcta>Con un texto vacío en su sitio</Opcion>
+  <Opcion>Sin nadie en ese sitio</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reenvio-perfecto/dos-veces" paso="dos-veces" />
+
+  </Respuesta>
+</Predice>
+
+Con `ana` no ha pasado nada, porque una variable se copia las dos veces, mientras que el temporal se lo ha llevado entero el primer `push_back` y al segundo le ha llegado lo que quedaba. <Epi c="observacion">Con `-Wall -Wextra`, ni GCC ni Clang avisan.</Epi> Un programa que siempre se haya probado con variables no enseña el fallo.
+
+`std::forward` se pone en el último uso, y en los anteriores va el nombre a secas. Así está hecho `apuntar`, y Zoe sale en las dos listas. En un bucle ninguna vuelta sabe si es la última, y ahí no se reenvía.
+
+## Devolver lo que ha llegado
+
+<Desarrolla tema="devolver-lo-reenviado" />
+
+`contando` escribe algo y devuelve su argumento, para poder ponerla alrededor de cualquier expresión:
+
+<Codigo ejemplo="reenvio-perfecto/devolver" archivo="devolver.cpp" resalta="5-8,11-14,19-20,23,26" />
+
+<Salida ejemplo="reenvio-perfecto/devolver" paso="devolver" />
+
+Con una variable, `decltype(auto)` devuelve un `std::string&`, y la línea 19 cambia `ana` de verdad. Con un temporal devuelve un `std::string&&`, y eso es un peligro. El temporal de la línea 26 dura hasta que acaba esa línea <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 6.9" />, y `mala` sigue refiriéndose a él en la siguiente. AddressSanitizer lo encuentra al ejecutar:
+
+<Salida ejemplo="reenvio-perfecto/devolver" paso="colgante" />
+
+GCC lo sospecha antes, al compilar. Clang no dice nada:
+
+<Salida ejemplo="reenvio-perfecto/devolver" paso="aviso" />
+
+`contando_bien` devuelve `T`. Con una variable, `T` es `std::string&`, y sale la misma referencia. Con un temporal es `std::string`, y sale un objeto nuevo, construido moviendo el que ha llegado. `segura` se liga a ese objeto y lo mantiene vivo (<C id="referencias">Referencias</C>).
+
+La primera manera hace falta cuando se devuelve lo que ha devuelto otra función, que puede ser una referencia a algo que sí sigue ahí. Con lo que ha llegado como argumento, la segunda es la que no da sustos.
+
+## El objeto también llega
+
+<Desarrolla tema="el-objeto-tambien" />
+
+En `ficha.nombre()` hay un argumento fuera de los paréntesis, la ficha, y también puede llegar de varias maneras. En <C id="categorias-de-valor">Categorías de valor</C> se vio que un método puede tener una versión para cada una:
+
+<Codigo ejemplo="reenvio-perfecto/objeto" archivo="cuatro.cpp" resalta="9-11,18-20" />
+
+<Salida ejemplo="reenvio-perfecto/objeto" paso="cuatro" />
+
+De una ficha que se va a seguir usando se copia el nombre, y de una que se da por perdida se saca. Son tres funciones con el mismo cuerpo, y con la de `const&&` serían cuatro. Los autores de una de las novedades de C++23 ponían como ejemplo `std::optional`, donde la misma función está escrita cuatro veces <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§3, «Motivation»" />. Lo que propusieron fue poder declarar el objeto como un parámetro más, con `this` delante <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 7" />, y entonces puede ser una referencia de reenvío:
+
+<Codigo ejemplo="reenvio-perfecto/objeto" archivo="una.cpp" resalta="10-11,20-22,24-25" />
+
+<Salida ejemplo="reenvio-perfecto/objeto" paso="una" />
+
+`yo` es la ficha, y `Yo` se deduce como cualquier `T`, con su `&` y su `const`. `std::forward<Yo>(yo).nombre_` es el miembro de una ficha reenviada, y si la ficha se puede vaciar, su nombre también. Cuando lo que se devuelve no está dentro del objeto y solo se llega a ello por un puntero, eso ya no vale, y C++23 trae `std::forward_like`, que copia a una cosa cómo ha llegado otra <F id="07-spec-2026-eel-forward" en="párrs. 5 y 6" />.
+
+El camino de esa propuesta, con sus ocho versiones, está en <C id="historia-de-cpp">De C con clases a C++26</C>.
+
+## En Rust no hay nada que reenviar
+
+El mismo mostrador, en Rust, acepta que le digan qué hacer con lo que recibe:
+
+<Codigo ejemplo="reenvio-perfecto/rust" archivo="maleta.rs" resalta="11-13,16-18" />
+
+<Salida ejemplo="reenvio-perfecto/rust" paso="maleta" />
+
+En `mostrador` no hay ninguna marca. Quien llama escribe `&mia` si la presta y `mia` si la entrega, y se ve en la llamada. `T` es `&Maleta` la primera vez y `Maleta` la segunda. Un nombre que se pasa a otra función se entrega, salvo que sea de un tipo que se copie solo, y no hay que pedirlo (<C id="prestamos">Prestar un valor sin entregarlo</C>). En C++, `mostrador(mia)` se escribe igual para prestar y para copiar, y la referencia de reenvío está para averiguar qué ha llegado.
+
+## Ejercicios
+
+<Ejercicio id="ocho-llamadas" titulo="Ocho llamadas" tipo="lapiz">
+
+Con `template <typename T> void f(T&&);`, di qué es `T` y qué es `T&&` en cada una.
+
+```cpp
+int leer();
+int& guardada();
+
+int nota = 7;
+int const fija = 7;
+int& otra = nota;
+int&& prestada = 7;
+
+f(nota);
+f(fija);
+f(otra);
+f(prestada);
+f(std::move(prestada));
+f(leer());
+f(guardada());
+f("hola");
+```
+
+<Pista>
+
+Lo primero es saber si el argumento es un lvalue. El tipo con el que se declaró no lo dice.
+
+</Pista>
+
+<Solucion>
+
+<Comparativa titulo="Lo que se deduce en cada llamada">
+
+| Llamada | `T` | `T&&` |
+|---|---|---|
+| `f(nota)` | `int&` | `int&` |
+| `f(fija)` | `int const&` | `int const&` |
+| `f(otra)` | `int&` | `int&` |
+| `f(prestada)` | `int&` | `int&` |
+| `f(std::move(prestada))` | `int` | `int&&` |
+| `f(leer())` | `int` | `int&&` |
+| `f(guardada())` | `int&` | `int&` |
+| `f("hola")` | `char const (&)[5]` | `char const (&)[5]` |
+
+</Comparativa>
+
+`prestada` se declaró con `&&`, y es un nombre, o sea, un lvalue. `guardada()` no tiene nombre, y también lo es, porque la función devuelve un `int&`. La última sorprende más. Un texto entre comillas es un array que está en la memoria todo el tiempo, y de los literales que trae el lenguaje es el único que es un lvalue <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.1, párr. 1" />.
+
+El compilador está de acuerdo con las ocho:
+
+<Codigo ejemplo="reenvio-perfecto/ejercicios" archivo="seis.cpp" resalta="8-9,20-27" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="move-o-forward" titulo="Qué va en cada hueco" tipo="lapiz">
+
+Todas estas funciones meten `s` en `lista`, que es un `std::vector<std::string>`, y no la vuelven a usar. Di qué escribirías en lugar de cada comentario, `s`, `std::move(s)` o `std::forward`.
+
+```cpp
+void a(std::string&& s) { lista.push_back(/* 1 */); }
+
+template <typename T>
+void b(T&& s) { lista.push_back(/* 2 */); }
+
+template <typename T>
+struct Lista {
+    std::vector<T> lista;
+    void c(T&& s) { lista.push_back(/* 3 */); }
+};
+
+void d(std::string s) { lista.push_back(/* 4 */); }
+
+void e(std::string const& s) { lista.push_back(/* 5 */); }
+
+auto f = [](auto&& s) { lista.push_back(/* 6 */); };
+```
+
+<Pista>
+
+Pregúntate en cada una si puede haber llegado la variable de alguien que la quiere conservar.
+
+</Pista>
+
+<Solucion>
+
+1. `std::move(s)`. Solo entran rvalues.
+2. `std::forward<T>(s)`. Puede haber llegado cualquier cosa.
+3. `std::move(s)`. Parece la segunda, y la `T` es la de la clase, así que solo entran rvalues.
+4. `std::move(s)`. `s` es una copia de la función, y se puede vaciar sin molestar a nadie.
+5. `s`. No se puede mover una constante.
+6. `std::forward<decltype(s)>(s)`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-que-lo-acepta-todo" titulo="Antes de que la mesa conteste" tipo="instrumento">
+
+En la mesa hay una plantilla con `T&&` y dos llamadas, una con una variable y otra con un número. Antes de avanzar, di qué va a haber en `T` en cada una y cómo queda el parámetro.
+
+<Laboratorio id="lab05" escena="deduccion/la-referencia-que-lo-acepta-todo" />
+
+<Pista>
+
+Mira si el argumento tiene nombre.
+
+</Pista>
+
+<Solucion>
+
+Con `i`, `T` es `int&`, y el parámetro es una referencia corriente. Con el 3, `T` es `int`, y el parámetro es un `int&&`. La mesa enseña los dos pasos por separado, primero lo que se deduce y después cómo se juntan las dos referencias.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="apuntar-a-un-alumno" titulo="Construirlo en su sitio" tipo="codigo">
+
+`Clase` guarda un vector de alumnos, y un `Alumno` se construye con un nombre y un vector de notas. Escribe `apuntar`, que recibe lo que pida el constructor de `Alumno`, lo construye en el vector y devuelve una referencia al que acaba de hacer. Comprueba que un vector de notas entregado con `std::move` no se copia.
+
+<Pista>
+
+Para saber si un vector se ha copiado, guarda antes su `data()` y compáralo con el de después.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="reenvio-perfecto/ejercicios" archivo="apuntar.cpp" resalta="9,14-17,25-28" />
+
+<Salida ejemplo="reenvio-perfecto/ejercicios" paso="apuntar" />
+
+Las notas del alumno están en la misma dirección que las del vector que se entregó. `emplace_back` devuelve una referencia al nuevo desde C++17, y basta con devolverla. Deja de valer en cuanto el vector crezca y mueva a los alumnos a otro sitio.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contar-llamadas" titulo="Contar sin estorbar" tipo="codigo">
+
+Escribe `contar(f, args...)`, que suma uno a un contador, llama a `f` con esos argumentos y devuelve lo que ella devuelva. Tiene que servir para `contar(el_mas_largo, ana, marta) += "!"`, donde `el_mas_largo` devuelve una referencia al más largo de dos textos.
+
+<Pista>
+
+¿Qué tipo tiene que devolver `contar` para que se pueda escribir algo a la izquierda del `+=`?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="reenvio-perfecto/ejercicios" archivo="cronometro.cpp" resalta="7-11,13,17" />
+
+<Salida ejemplo="reenvio-perfecto/ejercicios" paso="cronometro" />
+
+Aquí `decltype(auto)` es lo que hace falta, porque lo que se devuelve sale de `f` y no de los argumentos. Con `auto`, el `!` se le pondría a una copia. Con un puntero a miembro en lugar de una función no compilaría, y de eso se ocupa <C id="envoltorio-de-invocacion">Un envoltorio que lo reúne todo</C>.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="como-guardarla" titulo="Una clase que se queda con algo" tipo="diseno">
+
+El constructor de una clase recibe una maleta y la guarda. Puede pedirla por `Maleta const&`, por valor y moverla después, o por `T&&` y reenviarla. Prueba las tres con una variable, con un temporal y con un `std::move`. ¿Cuál escribirías?
+
+<Pista>
+
+Cuenta las copias primero. Una mudanza de más cuesta poco casi siempre, y una copia puede costar mucho.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="reenvio-perfecto/ejercicios" archivo="guardar.cpp" resalta="5-8,10-13,15-20" />
+
+<Salida ejemplo="reenvio-perfecto/ejercicios" paso="guardar" />
+
+La primera copia siempre. La tercera hace lo justo en los tres casos. La segunda la iguala con un temporal recién hecho, y con los otros dos hace una mudanza más.
+
+Para una clase corriente, la segunda suele bastar. Se escribe en una línea, dice en el parámetro qué recibe y no necesita ningún `requires`. La tercera pide una plantilla, que tiene que estar en la cabecera, y acepta de todo si no se le pone freno. Merece la pena cuando mover también es caro, como en un `std::array` grande, o cuando la clase es ella misma una plantilla que no sabe qué va a guardar.
+
+</Solucion>
+
+</Ejercicio>

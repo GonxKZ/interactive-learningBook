@@ -1,0 +1,32 @@
+{
+  "id": "recoleccion-generacional/regiones",
+  "titulo": "G1 y sus trozos",
+  "archivos": [
+    "Edades.java"
+  ],
+  "pasos": [
+    {
+      "id": "regiones",
+      "titulo": "Las regiones de cada recogida",
+      "orden": "javac Edades.java\njava -XX:+UseG1GC -Xms256m -Xmx256m -Xlog:gc+init,gc+heap Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | grep -E 'Region Size|GC\\([01]\\) (Eden|Survivor|Old)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Heap Region Size: 1M"
+        }
+      }
+    },
+    {
+      "id": "objetivo",
+      "titulo": "Pidiendo pausas de 200 ms y de 5",
+      "orden": "for ms in 200 5; do echo \"objetivo, $ms ms\"; java -XX:+UseG1GC -Xms1g -Xmx1g -XX:MaxGCPauseMillis=$ms -Xlog:gc+heap Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | grep Eden; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "objetivo, 5 ms"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

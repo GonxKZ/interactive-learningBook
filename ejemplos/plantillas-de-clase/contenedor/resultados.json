@@ -1,0 +1,102 @@
+{
+  "id": "plantillas-de-clase/contenedor",
+  "huella": "1501cf0c90800c4a912a2ab55751e90576c121e2560c773e8d68006be3b98cef",
+  "huellas": {
+    "manifiesto": "4716c57fe3a8f3304360287dec9221681f9dd21bd0b8915a1b6964429b9c5b0d",
+    "archivos": [
+      {
+        "nombre": "contenedor.cpp",
+        "huella": "218876b7d413b1a3fb4c94cab980c8b7115fabaf745208012484398115a65e9d"
+      },
+      {
+        "nombre": "antes.cpp",
+        "huella": "32dd19b4b22b9e01cb3331f5310cab64a34eb60dbc7e8cbf122edaee0e9ac13e"
+      },
+      {
+        "nombre": "tipo.cpp",
+        "huella": "e33410ca180cfa8beece3327cb1884ff3ce891e27d10c97d5878dfaddc62ba3b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:46:59.522Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contenedor",
+      "orden": "g++ -std=c++23 -Wall -Wextra contenedor.cpp -o contenedor && ./contenedor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 9\n",
+      "errores": ""
+    },
+    {
+      "id": "contenedor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contenedor.cpp -o contenedor && ./contenedor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 9\n",
+      "errores": ""
+    },
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++14 -c antes.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "antes.cpp:12:22: error: type/value mismatch at argument 2 in template parameter list for ‘template<class T, template<class> class Contenedor> struct Pila’\n   12 | Pila<int, std::vector> pila;\n      |                      ^\nantes.cpp:12:22: note:   expected a template of type ‘template<class> class Contenedor’, got ‘template<class _Tp, class _Alloc> class std::vector’\n"
+    },
+    {
+      "id": "despues",
+      "orden": "g++ -std=c++17 -c antes.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "despues-clang",
+      "orden": "clang++ -std=c++17 -c antes.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "con-array",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_ARRAY antes.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "antes.cpp:10:21: error: type/value mismatch at argument 2 in template parameter list for ‘template<class T, template<class> class Contenedor> struct Pila’\n   10 | Pila<int, std::array> pila;\n      |                     ^\nantes.cpp:10:21: note:   expected a template of type ‘template<class> class Contenedor’, got ‘template<class _Tp, long unsigned int _Nm> struct std::array’\n"
+    },
+    {
+      "id": "con-array-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_ARRAY antes.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "antes.cpp:10:16: error: too few template arguments for class template 'array'\n   10 | Pila<int, std::array> pila;\n      |                ^\nantes.cpp:10:16: note: template template argument has different template parameters than its corresponding template template parameter\nantes.cpp:4:49: note: previous template template parameter is here\n    4 | template <typename T, template <typename> class Contenedor>\n      |                       ~~~~~~~~~~~~~~~~~~~       ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/array:102:12: note: template is declared here\n  101 |   template<typename _Tp, std::size_t _Nm>\n      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  102 |     struct array\n      |            ^\n1 error generated.\n"
+    },
+    {
+      "id": "tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "tipo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "dos-streams/energia",
+  "titulo": "La energía de una nube de partículas",
+  "archivos": ["Energia.java", "Parejas.java"],
+  "pasos": [
+    {
+      "id": "energia",
+      "titulo": "La de cada una, sumada de tres maneras",
+      "orden": "javac Energia.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Energia",
+      "espera": { "clase": "exito", "salida": { "contiene": "partículas" } }
+    },
+    {
+      "id": "parejas",
+      "titulo": "La de los empujes, y cuánto le toca a cada trozo",
+      "orden": "javac Parejas.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Parejas",
+      "espera": { "clase": "exito", "salida": { "contiene": "16 trozos de 64" } }
+    }
+  ],
+  "determinista": false
+}

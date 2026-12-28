@@ -17,7 +17,7 @@ export const Eje = ({ hasta, salto }: { readonly hasta: number; readonly salto: 
   <span className="tiempo-eje" aria-hidden>
     {numerosDelEje(hasta, salto).map((numero) => (
       <i key={numero} style={enElInstante(numero)}>
-        {numero}
+        <span>{numero}</span>
       </i>
     ))}
   </span>

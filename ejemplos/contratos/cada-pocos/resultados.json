@@ -1,0 +1,29 @@
+{
+  "id": "contratos/cada-pocos",
+  "huella": "7fd027132a68da55d6c17ee5c0efa0578dc397bf30d60f804a3527dfdf947ccd",
+  "huellas": {
+    "manifiesto": "fd5b9c5e1827c4bd473052504b6e8cd89057e5299da433309e9f2c76ef457867",
+    "archivos": [
+      {
+        "nombre": "limite.cpp",
+        "huella": "2b016a713b9c863eb446ebd6f1648769e294b748e9aa6ee2e09295bd96ce861a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:18:55.645Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-continuation-mode=on limite.cpp -o limite && ./limite",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. no se cumple: gasto <= saldo\n2. no se cumple: gasto <= saldo\n3. no se cumple: gasto <= saldo\ny van 1000\ny van 2000\ntotal -3118700\n",
+      "errores": ""
+    }
+  ]
+}

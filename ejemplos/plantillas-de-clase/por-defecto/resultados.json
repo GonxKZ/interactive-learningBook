@@ -1,0 +1,86 @@
+{
+  "id": "plantillas-de-clase/por-defecto",
+  "huella": "4454c7573da3020b4198b16849c510c5b8a5708dc8204c6498ce63499396698e",
+  "huellas": {
+    "manifiesto": "c0cdc3ff0a49cae0e00f97e645444725281c9e0769f21dc991dda0b70b53709a",
+    "archivos": [
+      {
+        "nombre": "bufer.cpp",
+        "huella": "9a6fff3cb8d98e178f76c8885d8d6236ec72710d0e9427d4af802937a1b4a819"
+      },
+      {
+        "nombre": "contado.cpp",
+        "huella": "9ccf400f6b21f415c5e5026e7fd71282bad1089bd63bf928bbfb3a3fc57fe2fb"
+      },
+      {
+        "nombre": "enlazar.cpp",
+        "huella": "93e7987fde893ea320530bac120aefa36d647180533ed0486d97e8dbcd050645"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:49:05.849Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bufer",
+      "orden": "g++ -std=c++23 -Wall -Wextra bufer.cpp -o bufer && ./bufer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 64 16\n",
+      "errores": ""
+    },
+    {
+      "id": "bufer-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bufer.cpp -o bufer && ./bufer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 64 16\n",
+      "errores": ""
+    },
+    {
+      "id": "contado",
+      "orden": "g++ -std=c++23 -Wall -Wextra contado.cpp -o contado && ./contado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pide sitio para 1\npide sitio para 2\nlibera el de 1\npide sitio para 4\nlibera el de 2\nlibera el de 4\n",
+      "errores": ""
+    },
+    {
+      "id": "contado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contado.cpp -o contado && ./contado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pide sitio para 1\npide sitio para 2\nlibera el de 1\npide sitio para 4\nlibera el de 2\nlibera el de 4\n",
+      "errores": ""
+    },
+    {
+      "id": "mezclar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEZCLAR contado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "contado.cpp: In function ‘int main()’:\ncontado.cpp:31:30: error: conversion from ‘vector<[...],Cuenta<int>>’ to non-scalar type ‘vector<[...],std::allocator<int>>’ requested\n   31 |     std::vector<int> otras = notas;\n      |                              ^~~~~\n"
+    },
+    {
+      "id": "mezclar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEZCLAR contado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "contado.cpp:31:22: error: no viable conversion from 'vector<[...], Cuenta<int>>' to 'vector<[...], (default) std::allocator<int>>'\n   31 |     std::vector<int> otras = notas;\n      |                      ^       ~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_vector.h:631:7: note: candidate constructor not viable: no known conversion from 'Contado<int>' (aka 'vector<int, Cuenta<int>>') to 'const vector<int> &' for 1st argument\n  631 |       vector(const vector& __x)\n      |       ^      ~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_vector.h:650:7: note: candidate constructor not viable: no known conversion from 'Contado<int>' (aka 'vector<int, Cuenta<int>>') to 'vector<int> &&' for 1st argument\n  650 |       vector(vector&&) noexcept = default;\n      |       ^      ~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_vector.h:708:7: note: candidate constructor not viable: no known conversion from 'Contado<int>' (aka 'vector<int, Cuenta<int>>') to 'initializer_list<value_type>' (aka 'initializer_list<int>') for 1st argument\n  708 |       vector(initializer_list<value_type> __l,\n      |       ^      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_vector.h:572:7: note: explicit constructor is not a candidate\n  572 |       vector(const allocator_type& __a) _GLIBCXX_NOEXCEPT\n      |       ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_vector.h:586:7: note: explicit constructor is not a candidate\n  586 |       vector(size_type __n, const allocator_type& __a = allocator_type())\n      |       ^\n1 error generated.\n"
+    },
+    {
+      "id": "enlazar",
+      "orden": "g++ -std=c++23 enlazar.cpp -o enlazar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: in function `main':\nenlazar.cpp:(.text+0xbb): undefined reference to `guardar(std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, int, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, int> > > const&)'\ncollect2: error: ld returned 1 exit status\n"
+    }
+  ]
+}

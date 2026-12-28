@@ -1,0 +1,49 @@
+{
+  "id": "diseno-orientado-a-datos/buscar",
+  "titulo": "Buscar una clave y encontrar las más cercanas",
+  "archivos": [
+    "claves.cpp",
+    "cerca.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "igual",
+      "titulo": "Las tres búsquedas encuentran lo mismo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror claves.cpp -o claves && ./claves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Lo que cuesta cada búsqueda",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror claves.cpp -o claves && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "siguiendo"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "cerca",
+      "titulo": "Las ocho luces más cercanas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cerca.cpp -o cerca && ./cerca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30552"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

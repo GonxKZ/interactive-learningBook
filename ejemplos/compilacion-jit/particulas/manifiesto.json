@@ -1,0 +1,32 @@
+{
+  "id": "compilacion-jit/particulas",
+  "titulo": "Un paso de mil partículas",
+  "archivos": [
+    "Particulas.java"
+  ],
+  "pasos": [
+    {
+      "id": "avanza",
+      "titulo": "Los bytes que pide cada partícula",
+      "orden": "javac Particulas.java && java -Xbatch Particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paso 200: 64 bytes"
+        }
+      }
+    },
+    {
+      "id": "sin-analisis",
+      "titulo": "Sin el análisis de escape",
+      "orden": "java -Xbatch -XX:-DoEscapeAnalysis Particulas | grep 'paso 200'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paso 200: 128 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

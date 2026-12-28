@@ -1,0 +1,32 @@
+{
+  "id": "repartir-carga-y-maquinas/paquete",
+  "titulo": "El paquete que Maglev mete dentro de otro",
+  "archivos": [
+    "paquete.py"
+  ],
+  "pasos": [
+    {
+      "id": "bytes",
+      "titulo": "Los 24 bytes que van delante",
+      "orden": "python3 paquete.py bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "45 00 00 38 00 00 40 00 40 2f 22 7a"
+        }
+      }
+    },
+    {
+      "id": "caben",
+      "titulo": "Los que caben en un segundo",
+      "orden": "python3 paquete.py caben",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1500 bytes     812 744 por segundo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

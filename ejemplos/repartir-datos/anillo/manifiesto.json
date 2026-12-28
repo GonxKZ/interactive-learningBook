@@ -1,0 +1,90 @@
+{
+  "id": "repartir-datos/anillo",
+  "titulo": "Repartir con el resto, con un círculo y con trozos iguales",
+  "archivos": [
+    "anillo.py",
+    "resto.py",
+    "puntos.py",
+    "propiedades.py",
+    "particiones.py",
+    "rango.py"
+  ],
+  "pasos": [
+    {
+      "id": "resto",
+      "titulo": "Añadir máquinas con el resto y con el anillo",
+      "orden": "python3 resto.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "80 %"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "puntos",
+      "titulo": "Cuánto se carga cada máquina según sus puntos",
+      "orden": "python3 puntos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "propiedades",
+      "titulo": "Que las claves solo se muevan hacia la nueva",
+      "orden": "python3 propiedades.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "500 círculos y ningún fallo"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "particiones",
+      "titulo": "Sesenta y cuatro trozos que cambian de dueño",
+      "orden": "python3 particiones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "13 13 13 13 12"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "rango",
+      "titulo": "Cien días de visitas, por rango y por hash",
+      "orden": "python3 rango.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 máquina"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -20,7 +20,7 @@ Pide la siguiente página (0 ns)
   Hay un fallo de página a medias: primero hay que terminar de atenderlo.
 El proceso B pide la página 5 para escribir en ella (0 ns)
   Hay un fallo de página a medias: primero hay que terminar de atenderlo.
-Mide el conjunto de trabajo de cada proceso en sus últimas 2 peticiones (0 ns)
+Mide el conjunto de trabajo en sus últimas 2 peticiones (0 ns)
   Hay un fallo de página a medias: primero hay que terminar de atenderlo.
 Termina de atender la página 2 de B (100 ns)
   El disco no guarda nada de la página 2 de B: el sistema operativo llena de ceros el marco 0. [memoria/marco-0, cuentas, proceso-b/peticion-1]
@@ -42,13 +42,13 @@ El proceso B pide la página 100 (400 ns)
   Solo se pueden pedir las páginas de la 0 a la 99.
 El proceso Z pide la página 1 (400 ns)
   No hay ningún proceso que se llame Z.
-Mide el conjunto de trabajo de cada proceso en su última petición (10 ms)
+Mide el conjunto de trabajo en su última petición (10 ms)
   El conjunto de trabajo de cada proceso se mide ahora en su última petición.
   La página 5 de B no está entre las que ha usado el proceso B en su última petición: sale del conjunto de trabajo y deja libre el marco 1. [memoria/marco-1, proceso-b/conjunto-de-trabajo]
   La página 5 de B está sucia: se escribe en el disco antes de dejar libre el marco 1. [memoria/marco-1, disco/b-5, disco, cuentas]
-Mide el conjunto de trabajo de cada proceso en su última petición (10 ms)
+Mide el conjunto de trabajo en su última petición (10 ms)
   La ventana ya tenía ese tamaño.
-Mide el conjunto de trabajo de cada proceso en sus últimas 21 peticiones (10 ms)
+Mide el conjunto de trabajo en sus últimas 21 peticiones (10 ms)
   La ventana tiene que medir entre 1 y 20 peticiones.
 El proceso B pide la página 5 (10 ms)
   La página 6 de B no está entre las que ha usado el proceso B en su última petición: sale del conjunto de trabajo y deja libre el marco 0. [memoria/marco-0, proceso-b/conjunto-de-trabajo]
@@ -161,7 +161,7 @@ Pide la siguiente página (0 ns)
   Hay un fallo de página a medias: primero hay que terminar de atenderlo.
 El proceso B pide la página 5 para escribir en ella (0 ns)
   Hay un fallo de página a medias: primero hay que terminar de atenderlo.
-Mide el conjunto de trabajo de cada proceso en sus últimas 2 peticiones (0 ns)
+Mide el conjunto de trabajo en sus últimas 2 peticiones (0 ns)
   Hay un fallo de página a medias: primero hay que terminar de atenderlo.
 Termina de atender la página 2 de B (100 ns)
   El disco no guarda nada de la página 2 de B: el sistema operativo llena de ceros el marco 0. [memoria/marco-0, cuentas, proceso-b/peticion-1]
@@ -187,11 +187,11 @@ El proceso B pide la página 100 (400 ns)
   Solo se pueden pedir las páginas de la 0 a la 99.
 El proceso Z pide la página 1 (400 ns)
   No hay ningún proceso que se llame Z.
-Mide el conjunto de trabajo de cada proceso en su última petición (400 ns)
+Mide el conjunto de trabajo en su última petición (400 ns)
   El conjunto de trabajo de cada proceso se mide ahora en su última petición.
-Mide el conjunto de trabajo de cada proceso en su última petición (400 ns)
+Mide el conjunto de trabajo en su última petición (400 ns)
   La ventana ya tenía ese tamaño.
-Mide el conjunto de trabajo de cada proceso en sus últimas 21 peticiones (400 ns)
+Mide el conjunto de trabajo en sus últimas 21 peticiones (400 ns)
   La ventana tiene que medir entre 1 y 20 peticiones.
 El proceso B pide la página 5 (500 ns)
   La página 5 de B está en el marco 1: acierto. [memoria/marco-1, cuentas, proceso-b/peticion-2]

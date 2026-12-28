@@ -1,0 +1,21 @@
+{
+  "id": "maquinas-de-8-y-16-bits/recorte",
+  "titulo": "Una nave que sale por los bordes",
+  "archivos": [
+    "recorte.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En cuatro sitios",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror recorte.c -o recorte && ./recorte",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "]>>------------- ----------------"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

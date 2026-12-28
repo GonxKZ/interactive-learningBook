@@ -1,0 +1,29 @@
+{
+  "id": "consultas-de-intervalo/perezosa",
+  "huella": "35d020b112a7afa33fe2c23a586d68552f571deddaa25a4fce08f4e44bf1f462",
+  "huellas": {
+    "manifiesto": "8950fabc45f930d8047283be95ed8a0a746cbf093df80f142df51b5718ed84b6",
+    "archivos": [
+      {
+        "nombre": "perezosa.py",
+        "huella": "b4bfa325c7308ba52d338aaa6265be1e06ad4e1524cbce12c7da2c7284327a54"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:53:56.600Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "perezosa",
+      "orden": "python3 perezosa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "componiendo el último gana   2000 de 2000 bien\ncomponiendo al revés           65 de 2000 bien\n\nse suben los 365 y queda apuntado en 1 nodo\nse pregunta por un día, que vale 11 \ny ahora está apuntado en 7 nodos\n",
+      "errores": ""
+    }
+  ]
+}

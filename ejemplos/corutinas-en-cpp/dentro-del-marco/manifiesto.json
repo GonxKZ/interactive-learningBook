@@ -1,0 +1,32 @@
+{
+  "id": "corutinas-en-cpp/dentro-del-marco",
+  "titulo": "El marco, palabra a palabra",
+  "archivos": [
+    "marco.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -no-pie marco.cpp -o marco && nm -C marco > simbolos.txt && ./marco simbolos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".actor"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -no-pie marco.cpp -o marco && nm -C marco > simbolos.txt && ./marco simbolos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".resume"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

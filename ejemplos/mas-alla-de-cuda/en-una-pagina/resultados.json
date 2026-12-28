@@ -1,0 +1,48 @@
+{
+  "id": "mas-alla-de-cuda/en-una-pagina",
+  "huella": "19ad22328386393e9d8cc8ecf49e837d88d1bc68fa45757d189676b5d290b88c",
+  "huellas": {
+    "manifiesto": "1044e4135f0fc9ac98516e086519808626f62ccb2fc88c667783df60e08e9f75",
+    "archivos": [
+      {
+        "nombre": "suma.wgsl",
+        "huella": "037641c326497f2d6023f4491eaa9da6e8baf87cf31bd922ecd62d5d9fd028bd"
+      },
+      {
+        "nombre": "pedidos.wgsl",
+        "huella": "721e6c372ebab2e253bc07df21d2cb6064b4c8131c2c60c9b95f431373a583a8"
+      },
+      {
+        "nombre": "lanzar.js",
+        "huella": "8417c978c21acaba4324de024b5713c5b83e7e840dfabb669f904f6a351ab7e0"
+      },
+      {
+        "nombre": "pagina.html",
+        "huella": "5f5a51e372e4ec6f0e96bfae44674469402c845b999b8e2ff6c409116071bc61"
+      },
+      {
+        "nombre": "capturar.mjs",
+        "huella": "e3658d1bf5f2c30059857440fe62819b69ff6559e5ede763b7b7cbe60e559b9e"
+      },
+      {
+        "nombre": "captura.txt",
+        "huella": "1a54dac2975596c38548793d6e28e9b38bbb13f003dfc2641e3a13cf510486ba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:03:19.921Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "cat captura.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                       nvidia lovelace          amd rdna-3  google swiftshader\nhilos por subgrupo                  32                  64                   4\ncon_32                           65536               32768               65536\ncon_los_que_haya                 65536               65536               65536\npor_grupos                       65536               65536               65536\nhecha                            65536               65536               65536\npedidos                          65536               65536           no quiere\n",
+      "errores": ""
+    }
+  ]
+}

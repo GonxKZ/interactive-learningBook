@@ -1,0 +1,41 @@
+{
+  "id": "sin-conocer-la-cache/palabra",
+  "huella": "a660bbb623d0ec33b1103b33cb8c7e4834c4e186318635a273ca60049bf24eb9",
+  "huellas": {
+    "manifiesto": "72b23cc09c9b750b89e3474eca3a52fa2abeae16bbfe019979af2b550c54dfbb",
+    "archivos": [
+      {
+        "nombre": "palabra.py",
+        "huella": "cd0ae75a9e85ae899d01e6f69b509eeedcc160f19d3209ceb9b6582a34862e46"
+      },
+      {
+        "nombre": "bocetos.py",
+        "huella": "12d002642609945209ef51c82a1f3d73753027ac9aa2ad88d2da64645f901eab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:20:52.526Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 palabra.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "claves  11111000 11100101 11011010 11000000 10111111 10101001 10010100 10001001\n− 70 ×8 01000110 01000110 01000110 01000110 01000110 01000110 01000110 01000110\n        10110010 10011111 10010100 01111010 01111001 01100011 01001110 01000011\nquedan  10000000 10000000 10000000 00000000 00000000 00000000 00000000 00000000\nmenores que 70: 5\nigual que contarlas, con las 128 que hay: sí\n",
+      "errores": ""
+    },
+    {
+      "id": "bocetos",
+      "orden": "python3 bocetos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0010110010110101  00100\n0010110011100001  00110\n0110000000010111  01001\n0110111100010000  01100\n1010001101011100  10010\n1010001101011111  10011\n^^  ^    ^    ^\nen el mismo orden: sí\n\n0111000000000000  01000\nmenores que ella: 4, y según los bocetos, 2\n",
+      "errores": ""
+    }
+  ]
+}

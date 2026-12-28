@@ -1,7 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { repartirDibujos } from './dibujos-que-se-miran.ts';
+import { alternados, repartirDibujos } from './dibujos-que-se-miran.ts';
 
 const DIBUJADOS = ['ins-uno', 'ins-dos', 'lab02/cache'] as const;
+
+describe('en qué orden se miran', () => {
+  const lista = [
+    ...Array.from({ length: 30 }, (_, i) => `ins-${i}`),
+    ...Array.from({ length: 12 }, (_, i) => `lab-${i}`),
+  ];
+
+  it('están todos, y cada máquina se lleva su parte de los laboratorios', () => {
+    const orden = alternados(lista);
+    expect(orden.toSorted()).toEqual(lista.toSorted());
+    const trozos = Array.from({ length: 6 }, (_, cual) => orden.slice(cual * 7, cual * 7 + 7));
+    expect(trozos.map((trozo) => trozo.filter((id) => id.startsWith('lab')).length)).toEqual([
+      2, 2, 2, 2, 2, 2,
+    ]);
+  });
+
+  it('con menos dibujos que máquinas no se pierde ninguno', () => {
+    expect(alternados(['uno', 'dos'])).toEqual(['uno', 'dos']);
+  });
+});
 
 describe('qué dibujos se miran en Chrome', () => {
   it.each([{}, { DIBUJOS: '' }, { DIBUJOS: 'todos' }])('todos, con %j', (entorno) => {

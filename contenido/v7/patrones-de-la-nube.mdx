@@ -1,0 +1,500 @@
+Ana quiere volar a Lima el martes, dormir allí cuatro noches y pagarlo todo junto. Las reservas las hacen tres programas que no se conocen. El de la compañía aérea tiene su base de datos, el del hotel tiene la suya y el del banco también. Si el banco dice que no cuando ya están reservados el avión y la habitación, alguien tiene que cancelarlos, y ninguna de las tres bases de datos sabe que forman parte del mismo viaje.
+
+Hacia 1987 ya había quien se peleaba con esto en un solo ordenador, porque un viaje también puede ser demasiado largo para una <T id="transaccion">transacción</T>.
+
+## Una reserva que dura tres días
+
+<Desarrolla tema="transacciones-largas" />
+
+Héctor García-Molina y Kenneth Salem llamaban <Define id="transaccion-de-larga-duracion">transacciones de larga duración</Define> a las que tardan mucho más que las otras, a veces horas o días. Unas calculan mucho, otras tocan muchísimos datos, y otras esperan a que una persona se decida <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§1, p. 1" />. Lo normal en una base de datos es guardar los <T id="cerrojo">cerrojos</T> hasta el final. Si la transacción de Ana reserva el vuelo y se queda esperando a que elija hotel, nadie más puede reservar en ese vuelo.
+
+Cambiar los cerrojos por otra cosa no lo arregla. Los autores lo razonan así, y vale para cualquier mecanismo. Si lo que ha tocado la larga no se puede dar por bueno hasta que termine, quien lo necesite tendrá que esperarla, o trabajar y arriesgarse a que lo aborten <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§1, p. 2" />.
+
+Hay además un efecto que crece muy deprisa. Una transacción que toca más filas tiene más ocasiones de quedarse esperando a otra, y también de tener lo que otra espera. Los dos citan un análisis de Jim Gray y otros según el cual los interbloqueos crecen con la cuarta potencia del tamaño <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§1, p. 1" />. Para verlo hemos simulado diez transacciones que cogen a la vez cerrojos al azar de una tabla de 15 000 filas, de uno en uno, y abortan si se forma un ciclo.
+
+<Predice id="el-doble-de-cerrojos" pregunta="Con diez cerrojos por transacción, unas treinta de cada millón acaban en un interbloqueo. ¿Cuántas serán con veinte?" ejemplo="patrones-de-la-nube/interbloqueos" paso="cuarta">
+  <Opcion>Unas sesenta, el doble</Opcion>
+  <Opcion>Unas ciento veinte, cuatro veces más</Opcion>
+  <Opcion salida="544">Más de quinientas</Opcion>
+  <Respuesta>
+  Más de quinientas. Al doblar el tamaño, la cuarta potencia multiplica por 16, y aquí ha salido algo más.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="patrones-de-la-nube/interbloqueos" paso="cuarta" />
+
+No sale 16 justo por dos razones. Quien pide el primer cerrojo no tiene todavía ninguno y no puede cerrar un ciclo, y ese comienzo pesa más en las transacciones cortas. Con cuarenta, además, se espera bastante, y quien está parado tarda más en soltar los suyos.
+
+## Confirmar a trozos
+
+<Desarrolla tema="la-saga-de-1987" />
+
+En <Hito id="ms-1987-sagas-long-lived-transactions">su artículo</Hito>, García-Molina y Salem miran la transacción larga y ven que casi nunca hace falta que sea una. A quien reserva cinco asientos en vuelos distintos le da lo mismo que otros reserven entre medias. Lo que no quiere es acabar con tres.
+
+Una <Define id="saga">saga</Define> es eso mismo escrito como una lista de transacciones cortas, T1, T2 y las que hagan falta. Cada una confirma y suelta sus cerrojos. Con cada una se escribe además otra que anula lo que hizo, C1, C2 y así hasta la penúltima, porque si la última confirma ya no hay nada que anular. El sistema promete que pasará una de dos cosas. O se ejecutan todas, o se ejecutan unas cuantas y después sus compensaciones, empezando por la más reciente <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§1, p. 2" />.
+
+De las cuatro letras de ACID ha caído una. La saga sale entera o no sale, y lo que confirma se queda, pero mientras dura los demás ven lo que lleva hecho. En el laboratorio, la compra de una tienda pasa por cuatro servicios y el último dirá que no:
+
+<Laboratorio id="lab11" escena="fallos/deshacer-lo-hecho" />
+
+No todas las tareas largas se pueden partir. Una que saque dinero de una cuenta y lo meta en otra dos pasos después deja un rato en el que ese dinero no está en ningún sitio, y quien sume todas las cuentas en ese momento verá que falta. El arreglo que dan es apuntarlo en una tabla de dinero en camino. La suma cuadra otra vez, a condición de que quien suma se acuerde de mirar esa tabla <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§9, p. 10" />.
+
+### Cancelar deja rastro
+
+<Desarrolla tema="compensar-no-es-deshacer" />
+
+Cuando una transacción aborta, la base de datos pone los valores que había antes. Con una <Define id="transaccion-compensatoria">transacción compensatoria</Define> eso no se puede hacer. En el vuelo de Ana quedaban diez asientos. Ella reserva uno y quedan nueve. Luego reserva Bea, y quedan ocho. Si la cancelación de Ana escribiera el diez de antes, el asiento de Bea volvería a estar en venta. Tiene que sumar uno a lo que haya, que ahora son ocho.
+
+Con el dinero pasa igual. Una compra cobrada y cancelada deja en la cuenta un cargo y una devolución, y a veces la devolución es menor, porque cancelar un vuelo tiene un precio <F id="16_gui_2026_microsoft_cloud_pattern_compensating_transaction" en="«Solution»" />. Lo que hay que escribir en la compensación depende de las reglas de cada negocio y no lo puede adivinar ninguna base de datos.
+
+Los autores lo dicen con dos ejemplos. Si ya has mandado una carta, puedes mandar otra explicando el error. Si la transacción ha disparado un misil, puede que no haya compensación posible <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§9, p. 9" />.
+
+Una compensación también falla. Puede cortarse a la mitad, y como nadie sabe si llegó a confirmar, hay que poder repetirla sin que sume dos veces. Y puede ser que no salga nunca, por un error en el programa. En ese caso no queda otra que avisar a una persona, y los autores lo admiten sin entusiasmo. Dicen que no es una solución elegante y que es práctica <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§6, p. 7" />.
+
+Tampoco hay que compensar a la primera. Si el hotel está lleno, a la mayoría le parecerá mejor que le ofrezcan otro antes que quedarse sin avión <F id="16_gui_2026_microsoft_cloud_pattern_compensating_transaction" en="«Solution»" />.
+
+## Una libreta para no perderse
+
+<Desarrolla tema="sagas-entre-servicios" />
+
+El artículo pensaba en una sola base de datos, y dice de pasada que lo mismo se puede hacer en una distribuida <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§1, p. 3" />. Hoy se usa sobre todo para eso. Cuando una empresa reparte su programa en servicios y cada uno tiene sus datos, el de vuelos no puede abrir una transacción que incluya al de hoteles. Existe la manera de confirmar a la vez en varias bases de datos, que se cuenta en <C id="transacciones-distribuidas" />, y obliga a todas a esperarse con los cerrojos cogidos. La saga se conforma con transacciones locales y mensajes <F id="16_gui_2026_microsoft_cloud_pattern_saga" en="«Challenges in microservices architectures» y «Solution»" />.
+
+Este es uno de nuestros servicios. En la cuenta hay asientos, habitaciones o euros, según cuál sea:
+
+<Codigo ejemplo="patrones-de-la-nube/viaje" archivo="servicios.py" region="servicio" />
+
+La clave de `hecho` es el nombre del paso, por ejemplo `ana-T3`. Se guarda en la misma transacción que el cambio, y si ya estaba, el cambio no se repite. La operación es <T id="operacion-idempotente">idempotente</T>.
+
+Quien lleva la saga necesita una libreta. Apunta en su propia base de datos cuántos pasos se han dado y en qué sentido va:
+
+<Codigo ejemplo="patrones-de-la-nube/viaje" archivo="saga.py" region="saga" />
+
+Todo lo delicado está entre dar un paso y apuntarlo. Son dos bases de datos y dos confirmaciones, y el programa se puede apagar en medio. Para comprobar que no pasa nada lo matamos de verdad, en todos los puntos que hay después de una confirmación, y lo volvemos a arrancar:
+
+<Codigo ejemplo="patrones-de-la-nube/viaje" archivo="apagones.py" region="todos" />
+
+<Predice id="matar-la-saga" pregunta="Con tres pasos y dinero de sobra hay seis sitios donde cortar. Si los servicios no miran la clave, ¿en cuántos queda mal el viaje?" ejemplo="patrones-de-la-nube/viaje" paso="apagones">
+  <Opcion>En ninguno, porque la saga sabe por dónde iba</Opcion>
+  <Opcion salida="(9, 9, 200)     sin clave           6     3">En tres</Opcion>
+  <Opcion>En los seis</Opcion>
+  <Respuesta>
+  En tres, los que caen entre dar un paso y apuntarlo. Al arrancar, la libreta dice que ese paso no se ha dado, y se da otra vez. Los otros tres cortes caen después de apuntar, y ahí la libreta tiene razón.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="patrones-de-la-nube/viaje" paso="apagones" />
+
+En las dos últimas filas Ana solo tiene 200 euros. La saga va hacia delante, el banco se niega y vuelve atrás, y se puede cortar en nueve sitios. Con la clave acaba siempre con los diez asientos y las diez habitaciones que había. Sin ella hay cuatro cortes que dejan un asiento o una habitación de más o de menos.
+
+### Seguir en vez de volver
+
+<Desarrolla tema="hacia-atras-o-hacia-delante" />
+
+Cancelar lo hecho es la recuperación hacia atrás, y para eso hacen falta las compensaciones. También se puede ir hacia delante y dar los pasos que faltan. Para eso hace falta otra cosa, que después del corte se sepa cuáles eran.
+
+En el artículo se habla de puntos de guardado, en los que el programa deja escrito su estado. Tras un corte se compensa lo que haya después del último y se sigue desde ahí. Si hay uno detrás de cada paso no se compensa nunca nada, y entonces la saga es una lista de programas en un archivo y un número que dice por cuál va <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§5, p. 6" />. Es más o menos lo que hace la nuestra mientras nadie se niega.
+
+Ir solo hacia delante sirve cuando todos los pasos acaban saliendo si se insiste. Su ejemplo es un banco que calcula los intereses de todas las cuentas una por una. Si falla la 5000 no hay que quitarles los intereses a las otras <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§5, p. 6" />.
+
+Al apagarse el ordenador se pierde también el programa que estaba en marcha, y con él las compensaciones que iba a hacer. Les preocupaba tanto que dedican un apartado a guardar el código en la misma base de datos <F id="16_pap_1987_garcia_molina_salem_sagas_sigmod" en="§3, pp. 4-5" />. Ahora el problema es otro. Una saga que dura tres días puede empezar con una versión del programa y acabar con la siguiente, y si en la nueva los pasos han cambiado de orden, el 2 de la libreta ya no quiere decir lo mismo.
+
+### El pago, en medio
+
+<Desarrolla tema="compensables-pivote-y-reintentables" />
+
+En un viaje se mezclan las dos cosas, y el orden de los pasos deja de dar igual. Reservar un asiento se puede cancelar y emitir el billete se puede repetir. Entre unos y otros está el paso que decide, que la guía de Microsoft llama <Define id="transaccion-pivote">transacción pivote</Define> <F id="16_gui_2026_microsoft_cloud_pattern_saga" en="«Key concepts in the Saga pattern»" />. Antes van los que se pueden compensar. Después, los que se repiten hasta que salen.
+
+<Lamina id="lam-saga-con-pivote" />
+
+Si el correo fuera delante del pago, cada vez que fallara una tarjeta habría que mandar otro pidiendo perdón. Si el hotel fuera detrás, podría no haber habitación con el dinero ya cobrado. Lo que puede decir que no tiene que ir antes, y después del pivote solo quedan pasos a los que les puede fallar la red y nada más.
+
+## Sin nadie que dé las órdenes
+
+<Desarrolla tema="coreografia-u-orquestacion" />
+
+En nuestra saga hay un coordinador que pide cada paso y espera la respuesta. A eso se le llama <Define id="orquestacion">orquestación</Define>. Se puede prescindir de él. El servicio de hoteles escucha lo que publica el de vuelos, y cuando oye «vuelo reservado» hace su parte y publica «hotel reservado». Eso es una <Define id="coreografia">coreografía</Define>.
+
+<Codigo ejemplo="patrones-de-la-nube/viaje" archivo="coreografia.py" region="coreografia" />
+
+<Laboratorio id="lab11" escena="fallos/nadie-manda" />
+
+Con nuestros servicios, contando lo que se mandan y lo que se escribe, sale esto:
+
+<Salida ejemplo="patrones-de-la-nube/viaje" paso="coreografia" />
+
+Los mensajes bajan a la mitad, porque un «hecho» sirve de respuesta y de orden para el siguiente. El último es para Ana, que está esperando. La columna de los apuntes a cero engaña un poco. El coordinador ya no apunta nada, pero cada servicio tiene que asegurarse de que su aviso sale aunque se apague justo después de confirmar, y para eso también hay que escribir algo.
+
+Lo que se paga de verdad está en `reacciona`. Aquí toda la lista de pasos cabe en una función porque la hemos escrito junta. En una coreografía real cada rama está en el programa de un equipo distinto. La pregunta de en qué paso está el viaje de Ana no la puede contestar nadie, y para meter el alquiler del coche entre el hotel y el pago hay que cambiar dos servicios que no son el del coche. La guía de Microsoft la aconseja para pocos servicios y flujos sencillos, y cuando crece prefiere un coordinador, que a cambio es una pieza más que se puede apagar <F id="16_gui_2026_microsoft_cloud_pattern_saga" en="«Choreography» y «Orchestration»" />.
+
+## El último asiento
+
+<Desarrolla tema="anomalias-de-las-sagas" />
+
+Queda un asiento. Ana lo reserva, y mientras el banco piensa llega Bea. Ve que no quedan y se va. Después el banco rechaza la tarjeta de Ana, la saga cancela y el avión sale con ese asiento vacío.
+
+Bea ha leído un dato que luego se deshizo, que es lo que en <C id="transacciones" /> era una lectura sucia. Allí lo evitaba la base de datos. Entre sagas nadie lo evita, y los pasos se pueden mezclar de cualquier manera. Los hemos probado todos, con este recorrido:
+
+<Codigo ejemplo="patrones-de-la-nube/anomalias" archivo="ordenes.py" region="ordenes" />
+
+Cada saga es una lista de pasos que cambian unos datos comunes. Mirar si queda y restar van en el mismo paso, porque si fueran en dos se podrían quedar las dos con el mismo asiento. Los de Ana y Bea son estos:
+
+<Codigo ejemplo="patrones-de-la-nube/anomalias" archivo="ordenes.py" region="sucia" />
+
+<Predice id="bea-se-queda-sin-asiento" pregunta="Hay cuatro órdenes posibles. ¿En cuántos se va Bea y al final sobra el asiento?" ejemplo="patrones-de-la-nube/anomalias" paso="ordenes">
+  <Opcion>En ninguno, porque Ana lo acaba soltando</Opcion>
+  <Opcion salida="lectura sucia                    4    2">En dos</Opcion>
+  <Opcion>En todos menos en uno</Opcion>
+  <Respuesta>
+  En dos, los que hacen que Bea llegue entre que Ana aparta el asiento y lo suelta. En la vida real, cuántas veces pase depende de lo que tarde el banco.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="patrones-de-la-nube/anomalias" paso="ordenes" />
+
+El primer remedio es decir la verdad. El asiento de Ana está en el aire, y se apunta así. Es un cerrojo semántico, que en la base de datos es un campo como cualquier otro y que solo respeta quien sabe lo que quiere decir:
+
+<Codigo ejemplo="patrones-de-la-nube/anomalias" archivo="ordenes.py" region="cerrojo-semantico" />
+
+Aquí Bea espera a que se sepa. También podría apuntarse en una lista, o irse sabiendo que quizá quede uno. El segundo remedio es cambiar el orden y cobrar antes de tocar el asiento. Si el banco dice que no, no ha llegado a verse nada. A cambio puede pasar que se cobre a dos personas por el último asiento y haya que devolverle el dinero a una, así que solo compensa si lo que falla casi siempre es el pago.
+
+Las otras dos anomalías también tienen nombre conocido. En la actualización perdida, dos sagas leen el precio del billete, una le suma la maleta y otra el asiento con más sitio, y la que escribe última borra lo de la otra. Se quita escribiendo «suma 30» en vez de «pon 130», porque las sumas dan lo mismo en cualquier orden. En la lectura no repetible, a Ana le dicen 60 euros y cuando va a pagar son 90. Se quita volviendo a leer antes de cobrar, y si ha cambiado se le vuelve a preguntar. La lista de remedios es de la guía de Microsoft, y el último es no usar una saga para lo que valga mucho, y pagar en esos casos una transacción distribuida <F id="16_gui_2026_microsoft_cloud_pattern_saga" en="«Strategies to address data anomalies»" />.
+
+## Una máquina para cada cosa
+
+<Desarrolla tema="escala-casi-infinita" />
+
+En 2007, Pat Helland se preguntó qué pasaría si todo lo que tiene una empresa creciera casi sin límite. Habría más clientes, más pedidos y más artículos, y cada uno seguiría siendo pequeño. No caben en una máquina, así que se reparten entre muchas, y de vez en cuando se vuelven a repartir <F id="16_pap_2007_helland_life_beyond_distributed_transactions_cidr" en="§1, p. 2" />.
+
+A cada una de esas cosas la llama entidad. Un pedido es una entidad, con todos sus datos y un número que la distingue. Una entidad cabe en una máquina y está siempre entera en una sola. Lo que no se puede saber es si dos entidades están en la misma, porque hoy quizá sí y mañana no. De ahí saca su regla. Una transacción solo puede tocar una entidad, y dar por hecho que dos vecinas seguirán siéndolo es un error que las pruebas no encuentran y que aparece el día que se mueven <F id="16_pap_2007_helland_life_beyond_distributed_transactions_cidr" en="§2, p. 5" />.
+
+La regla se lleva por delante algo que en una base de datos ni se nota. Buscar un cliente por su correo necesita un índice, y las entradas de ese índice están repartidas por el correo, en otras máquinas que las de los clientes. No se pueden cambiar en la misma transacción. El índice va por detrás, y quien lo use tiene que contar con ello <F id="16_pap_2007_helland_life_beyond_distributed_transactions_cidr" en="§2, p. 6" />.
+
+El artículo se titula «Life beyond Distributed Transactions, an Apostate’s Opinion». El autor cuenta que había dedicado buena parte de su carrera a defender esas transacciones, y que ahora le recordaban a la línea Maginot, una fortaleza carísima que los alemanes rodearon en 1940. Los programas grandes que veía a su alrededor no las usaban, y lo que ponían en su lugar no tenía ni nombre <F id="16_pap_2007_helland_life_beyond_distributed_transactions_cidr" en="«Abstract», p. 1, y §1, p. 2" />.
+
+### Acordarse de lo que ya te han dicho
+
+<Desarrolla tema="mensajes-al-menos-una-vez" />
+
+Si una transacción no puede tocar dos entidades, la primera le tiene que mandar un mensaje a la segunda. Y los mensajes llegan <T id="entrega-al-menos-una-vez">al menos una vez</T>, a veces dos, y a veces el segundo antes que el primero.
+
+Algunos se pueden repetir sin más. Preguntar un precio no cambia nada. Para los demás, la entidad tiene que recordar que ya los atendió, y lo que contestó, porque si llega otra vez hay que contestar lo mismo. Ese recuerdo va con la entidad y se muda de máquina con ella, y por eso no lo puede llevar la cola de mensajes. Helland lo organiza por interlocutor. Un pedido con cinco artículos tiene cinco conversaciones, una con cada artículo del almacén, y en cada una apunta qué ha pedido y qué le han dicho. A cada conversación la llama actividad <F id="16_pap_2007_helland_life_beyond_distributed_transactions_cidr" en="§5, pp. 7-9" />.
+
+La tabla `hecho` de nuestros servicios es lo más sencillo que se le parece. Hay un caso que no cubre. En el laboratorio, el coordinador se cansa de esperar a pagos y manda cancelar, y el cobro que daba por perdido llega después:
+
+<Laboratorio id="lab11" escena="fallos/la-orden-que-llega-tarde" />
+
+Con nuestros servicios, si `ana-C3` llega antes que `ana-T3`, el banco le da a Ana 300 euros que nadie le había cobrado y se los quita al rato. En los dos casos se arregla igual. La anulación se apunta aunque no haya nada que anular, y cuando llega el cobro se encuentra con ella y no hace nada.
+
+### Apartar sin prometer
+
+<Desarrolla tema="operaciones-tentativas" />
+
+El pedido necesita saber si queda un artículo antes de cobrar, y el almacén no puede dejarlo vendido sin saber si se va a cobrar. Uno de los dos tiene que aceptar no saberlo durante un rato. Helland llama <Define id="operacion-tentativa">operación tentativa</Define> a pedir algo quedándose con el derecho a cancelarlo. El almacén aparta el artículo, y más tarde le llegará una confirmación o una cancelación <F id="16_pap_2007_helland_life_beyond_distributed_transactions_cidr" en="§6, p. 9" />.
+
+En una transacción distribuida esa duda la guardan los cerrojos, y nadie puede tocar la fila. Aquí la guarda el negocio en un campo que dice «apartado para el pedido 8812», y el almacén puede seguir trabajando con el resto.
+
+Quien aparta algo se puede apagar y no volver, así que lo apartado lleva un plazo. Es lo que se ve al comprar una entrada con un reloj en marcha. Cuando vence, el almacén cancela por su cuenta, y si la confirmación llega un segundo después le toca decir que no. Por eso conviene que el plazo sea mucho mayor que lo que suele tardar el pago, y que el de quien paga acabe antes que el de quien guarda.
+
+## Guardar la reserva y contarlo
+
+<Desarrolla tema="bandeja-de-salida" />
+
+Todo lo anterior cuenta con que después de confirmar sale un mensaje. Confirmar y mandarlo son dos cosas en dos sitios, la base de datos y la cola, y entre una y otra se puede apagar el programa. Hay dos órdenes posibles:
+
+<Codigo ejemplo="patrones-de-la-nube/viaje" archivo="bandeja.py" region="dos-sitios" />
+
+Helland lo pinta como una pesadilla. El programa manda el mensaje, la transacción aborta y no queda memoria de haber causado algo que sin embargo ha ocurrido <F id="16_pap_2007_helland_life_beyond_distributed_transactions_cidr" en="§3, p. 6" />. La salida es no tocar la cola todavía. El mensaje se guarda en una tabla de la misma base de datos y en la misma transacción que el cambio, y esa tabla es la <Define id="bandeja-de-salida">bandeja de salida</Define>. Otro proceso la va vaciando:
+
+<Codigo ejemplo="patrones-de-la-nube/viaje" archivo="bandeja.py" region="bandeja" />
+
+<Predice id="repartir-la-bandeja" pregunta="Matamos las tres maneras en todos los puntos y al arrancar solo se reparte lo que esté en la bandeja. ¿Qué error puede quedar con la bandeja?" ejemplo="patrones-de-la-nube/viaje" paso="bandeja">
+  <Opcion>Que una reserva no se cuente nunca</Opcion>
+  <Opcion>Que se cuente una reserva que no existe</Opcion>
+  <Opcion salida="con_bandeja              9         0           0          3">Que una reserva se cuente dos veces</Opcion>
+  <Respuesta>
+  Que se cuente dos veces. Quien reparte manda el mensaje y después lo borra. Si se apaga entre las dos cosas, al volver lo encuentra ahí y lo manda otra vez.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="patrones-de-la-nube/viaje" paso="bandeja" />
+
+Al arrancar, nadie le pide a ninguna de las tres que repita la reserva. Las dos primeras maneras dejan entonces errores que no se pueden arreglar, porque nadie sabe que falta un aviso o que sobra. Un aviso repetido sí se nota, con la clave de siempre. La bandeja cambia dos errores que no tienen arreglo por uno que sí.
+
+Esa clave es el número de la bandeja, y tiene una trampa. SQLite le da a cada fila nueva el mayor número que haya más uno, así que al vaciarse la tabla volvería a empezar por el 1, y quien recibe los avisos tiraría por repetidos unos que son nuevos. Por eso la tabla se crea con `AUTOINCREMENT`, que no vuelve a usar un número aunque se borre su fila.
+
+Lo que hace que funcione se ve en los bytes. Este es un apunte del registro de una base de datos muy pequeña, con la reserva y su mensaje:
+
+<RayosX id="rx-fila-de-bandeja-de-salida" />
+
+En vez de vaciar una tabla se puede leer el propio registro de la base de datos, donde están todos los cambios en orden, y sacar de ahí los mensajes. Se ahorra la segunda escritura, y a cambio los demás ven cómo son tus tablas por dentro <F id="16_gui_2026_microsoft_cloud_pattern_strangler_fig" en="«Problems and considerations»" />.
+
+## Guardar lo que ha pasado
+
+<Desarrolla tema="almacenar-eventos" />
+
+Ana tiene 1300 puntos de viajera y dice que le tendrían que salir más. En la base de datos pone 1300, y con eso no se le puede contestar nada.
+
+En 2005 Martin Fowler describió una manera de guardar los datos con la que sí. En vez del número se guarda cada cosa que lo ha cambiado, en orden, y el número se calcula cuando hace falta. A eso le llamó <Define id="almacenar-eventos">almacenar eventos</Define>, *event sourcing* <F id="16_gui_2005_fowler_event_sourcing" en="«How it Works»" />. La tabla solo sabe crecer:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="puntos.py" region="guarda" />
+
+Y el estado sale de aplicarlos uno detrás de otro:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="puntos.py" region="aplica" />
+
+Con cuatro eventos ya se le pueden hacer preguntas que a un número suelto no:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="puntos.py" region="preguntas" />
+
+<Salida ejemplo="patrones-de-la-nube/eventos" paso="puntos" />
+
+Ana tiene 1420 puntos hasta que alguien ve que el vuelo del 3 de febrero no lo hizo ella. Eso es lo que echa de menos. El evento no se borra. Se añade otro que lo corrige, como hacen los contables, que tampoco borran un apunte equivocado. El nuevo es del 1 de abril y dice que corrige el 2, así que tiene dos fechas, la de cuándo se supo y la de lo que corrige:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="puntos.py" region="vale-desde" />
+
+Con ellas salen dos respuestas para el 1 de marzo, los 470 que creíamos ese día y los 350 que tenía de verdad, y a veces hace falta cada una. Si a Ana le dieron algo aquel día por tener más de 400, la que lo explica es la primera.
+
+Las dos ventanillas del final han leído los mismos 950 puntos y quieren gastar 600. El número de cada evento hace de árbitro. Las dos intentan escribir el 2, la segunda no puede, y tiene que volver a leer. Entonces ve que quedan 350. Es un <T id="control-optimista">control optimista</T> que sale gratis con la clave de la tabla.
+
+Fowler ponía de ejemplo los programas de control de versiones, donde nadie pregunta para qué sirve poder volver al martes <F id="16_gui_2005_fowler_event_sourcing" en="«How it Works»" />.
+
+### Repasar sin molestar a los de fuera
+
+<Desarrolla tema="eventos-y-mundo-exterior" />
+
+La primera vez que se aplica un evento se manda un correo. Al volver a calcular el estado se aplican todos otra vez, y a Ana le llegarían los correos de tres años. Los de fuera no saben que esto es un repaso. Todo lo que sale tiene que pasar por una puerta que sí lo sepa <F id="16_gui_2005_fowler_event_sourcing" en="«External Updates»" />:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="mundo.py" region="pasarela" />
+
+`Cambio` es el problema contrario. Al canjear los puntos se pregunta a cuánto está el dólar. Si se repasa en diciembre un canje de febrero, hace falta el dólar de febrero. O el otro sistema sabe decir el de una fecha, o se guarda lo que contestó <F id="16_gui_2005_fowler_event_sourcing" en="«External Queries»" />.
+
+<Salida ejemplo="patrones-de-la-nube/eventos" paso="mundo" />
+
+En la segunda línea se ha repasado sin cuidado. Hay cuatro correos de más y los seis euros de Ana valen menos dólares que cuando los cobró.
+
+Para echar atrás un evento sin repasarlo todo, tiene que decir cuánto ha cambiado. «Suma 950» se deshace restando. Con «ahora tiene 950» no se puede, porque no dice lo que había <F id="16_gui_2005_fowler_event_sourcing" en="«Reversing Events»" />.
+
+### Los eventos de hace siete años
+
+<Desarrolla tema="eventos-en-produccion" />
+
+Los eventos no se cambian y el programa que los lee sí. En 2019 nuestra tabla guardaba millas. Hoy `aplica` busca `km`, y con un evento de entonces no hace nada ni se queja:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="versiones.py" region="sube" />
+
+<Salida ejemplo="patrones-de-la-nube/eventos" paso="versiones" />
+
+En la primera línea se ve el `None` del vuelo de 2019. Si detrás viene otro evento, el programa intenta sumarle algo a ese `None` y entonces sí se para. Cada función pasa un evento de una versión a la siguiente al leerlo, y en el disco se queda como estaba. Cuando salga la cuarta solo hay que escribir una más <F id="16_gui_2026_microsoft_cloud_pattern_event_sourcing" en="«Problems and considerations»" />.
+
+También cambian las reglas. Desde el 18 de noviembre se da un punto cada 8 kilómetros, y los vuelos de antes siguen valiendo lo de antes. La regla vieja se tiene que quedar en el programa para siempre, con su fecha. De los eventos de la versión 2 no se sabe el día, y `de_2_a_3` lo deja en blanco. Si pusiera el 1 de enero para salir del paso, dentro de dos años nadie sabría qué fechas son de verdad. Qué hacer con los que no la tienen lo dice la regla:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="versiones.py" region="regla" />
+
+Con diez mil eventos, sumarlos todos cada vez que alguien abre la página es demasiado. Se guarda de vez en cuando una instantánea, que es el estado con el número del último evento que lleva dentro:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="largo.py" region="instantanea" />
+
+<Salida ejemplo="patrones-de-la-nube/eventos" paso="largo" />
+
+Aquí la última foto es la del 9900, que es lo peor que puede tocar. Las fotos se pueden tirar y volver a hacer. Si se cambia una regla hay que tirarlas, porque están calculadas con la anterior.
+
+Queda un problema que no es de rendimiento. Si Ana pide que borren sus datos, hay una ley que le da la razón y una tabla de la que no se borra nada. Lo más limpio es no meter en los eventos ni su nombre ni su correo, solo un número, y tener lo demás en una tabla corriente. Si ya están dentro, se cifran con una clave distinta para cada persona, y para borrarla se tira la clave <F id="16_gui_2026_microsoft_cloud_pattern_event_sourcing" en="«Problems and considerations»" />.
+
+<Instrumento id="ins-proyeccion-de-eventos" escena="una-cuenta" />
+
+## Uno para escribir y otro para leer
+
+<Desarrolla tema="cqrs" />
+
+La compañía quiere una pantalla con los billetes vendidos en cada ruta. Para vender uno hay que mirar si queda asiento, si la tarifa sigue abierta y si el pasajero puede viajar. Para la pantalla hay que contar cientos de miles. Si las dos cosas usan las mismas tablas, a una le sobran índices que la frenan y a la otra le faltan.
+
+<Define id="cqrs">CQRS</Define> son las siglas de *Command Query Responsibility Segregation*, que Fowler le había oído a Greg Young. Quiere decir que haya un modelo para cambiar los datos y otro para leerlos <F id="16_gui_2011_fowler_cqrs" en="«CQRS»" />. Lo mínimo es que sean dos clases distintas sobre las mismas tablas. La de vender comprueba reglas y no sabe hacer listas. La de leer hace listas y no puede cambiar nada. Así no hay dos copias de los datos ni nada que sincronizar.
+
+Con dos almacenes, cada uno es del tipo que le va mejor. Lo que se vende va a una base de datos con transacciones, y lo que se enseña, a otra con las cuentas ya hechas. Para que la segunda se entere hacen falta mensajes, y con ellos vuelve todo lo de antes, la bandeja de salida y los repetidos <F id="16_gui_2026_microsoft_cloud_pattern_cqrs" en="«Separate models in different data stores»" />.
+
+### Lo acabo de comprar y no sale
+
+<Desarrolla tema="cqrs-con-eventos" />
+
+Si lo que se escribe son eventos, ya hay algo que leer en orden. El modelo de leer es una <Define id="proyeccion-de-lectura">proyección</Define>, una tabla hecha para una pregunta que se va poniendo al día con cada evento:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="lectura.py" region="proyecta" />
+
+`visto` está en la misma base de datos que `ventas` y se cambia en la misma transacción, así que un evento repetido no se cuenta dos veces.
+
+<Predice id="recien-comprado" pregunta="Se guarda una venta más de Vigo-Bilbao y se leen las ventas antes de llamar a `proyecta`. ¿Cuántas salen de Vigo-Bilbao?" ejemplo="patrones-de-la-nube/eventos" paso="lectura">
+  <Opcion>Dos, porque ya está guardada</Opcion>
+  <Opcion salida="recién leído {'Madrid-Lima': 2, 'Vigo-Bilbao': 1}">Una</Opcion>
+  <Opcion>Ninguna hasta que alguien la recalcule entera</Opcion>
+  <Respuesta>
+  Una. La venta está en los eventos y la proyección no la ha visto todavía.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="patrones-de-la-nube/eventos" paso="lectura" />
+
+Es <T id="consistencia-eventual">consistencia eventual</T>, y para una pantalla con las ventas del día da igual. Para quien acaba de comprar no da igual. Paga, vuelve a sus viajes y no está. En la tercera línea se arregla de la manera más directa. Al guardar se sabe el número del evento, y quien va a leer dice «enséñamelo cuando hayas llegado al 4»:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="lectura.py" region="espera" />
+
+Otras veces basta con que la pantalla añada lo que acaba de hacer esa persona, sin preguntar a nadie. Lo que no se puede hacer es decidir con la proyección. Si para vender el último asiento se mira la tabla de leer, se puede vender dos veces.
+
+Lo bueno de tener los eventos es que mañana se puede pedir otra tabla, los billetes por día de la semana, y empezarla desde el primer evento. Sale con los datos de tres años el mismo día que se inventa.
+
+## Una planta que se come el árbol
+
+<Desarrolla tema="higuera-estranguladora" />
+
+En 2001 Fowler estaba de vacaciones en la selva de Queensland y vio higueras estranguladoras. Germinan en un hueco de otro árbol, bajan las raíces hasta el suelo y suben hasta la luz. El árbol de dentro a veces se muere, y queda la higuera con su forma <F id="16_gui_2004_fowler_strangler_fig_application" en="«Strangler Fig»" />.
+
+Le recordó a cómo jubilaban programas viejos algunos compañeros suyos. Escribir otro entero y cambiarlo un domingo les había salido mal casi siempre, porque tarda mucho y los usuarios no pueden esperar a que esté para pedir algo nuevo, y porque nadie sabe todo lo que hacía el viejo <F id="16_gui_2004_fowler_strangler_fig_application" en="«Strangler Fig»" />. Con la <Define id="higuera-estranguladora">higuera estranguladora</Define> se pone una fachada delante, y se van pasando las rutas de una en una:
+
+<Codigo ejemplo="patrones-de-la-nube/higuera" archivo="fachada.py" region="fachada" />
+
+Para saber qué hacía el viejo no basta con leer el manual. Antes de cambiar una ruta se puede tener a la nueva a la sombra. Se le pasan las mismas peticiones, contesta la vieja y se apuntan las diferencias. Aquí la nueva está escrita según el manual, con once céntimos el kilómetro y 30 euros la maleta:
+
+<Predice id="lo-que-dice-el-manual" pregunta="De mil peticiones de precio, ¿en cuántas contesta algo distinto la nueva?" ejemplo="patrones-de-la-nube/higuera" paso="sombra">
+  <Opcion>En ninguna, porque el manual dice cómo se calcula</Opcion>
+  <Opcion>En unas pocas raras</Opcion>
+  <Opcion salida="498 respuestas distintas de 1000">En casi la mitad</Opcion>
+  <Respuesta>
+  En casi la mitad. La vieja quita los céntimos y la nueva redondea, y por ese euro salen 483. En las otras 15 la vieja no cobraba la segunda maleta, porque eran vuelos cortos, cosa que no estaba escrita en ningún sitio.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="patrones-de-la-nube/higuera" paso="sombra" />
+
+Quien vea casi quinientas diferencias de un euro y dé la causa por sabida no encontrará las quince de treinta. Ahora hay que preguntar a alguien si lo de la maleta era una oferta o un fallo. A lo mejor hay clientes que cuentan con ella.
+
+Esto vale para lo que solo contesta. Si la ruta cobra, no se puede probar la nueva a la sombra sin cobrar dos veces. Los datos tampoco se dejan partir tan bien como las rutas, y durante el cambio los dos programas suelen necesitar las mismas tablas. Además la fachada es un salto más en cada petición, y si se cae se cae todo <F id="16_gui_2026_microsoft_cloud_pattern_strangler_fig" en="«Problems and considerations»" />. Se quita al acabar, y mucha gente no acaba nunca. Se pasan las rutas fáciles, las difíciles se quedan donde estaban y a partir de entonces hay que mantener dos programas y una fachada.
+
+## La factura
+
+<Desarrolla tema="lo-que-cuestan-los-patrones" />
+
+Si los asientos, las habitaciones y el dinero estuvieran en una sola base de datos, el viaje de Ana sería una transacción, con una escritura en el disco y ningún mensaje. Partido en tres servicios con coordinador son seis mensajes y seis confirmaciones, tres de los pasos y tres de la libreta. Si el tercero dice que no, son diez mensajes y nueve confirmaciones. Con mensajes de medio milisegundo no se nota. Con un proveedor que contesta en 300, reservar cuesta casi un segundo, y arrepentirse, segundo y medio.
+
+La bandeja añade una fila por mensaje, que se escribe con el cambio y se borra después. En los rayos X, el apunte pasa de 24 bytes a 48. No hay otra espera al disco, que es lo que más cuesta, pero alguien tiene que mirar la tabla de vez en cuando, y lo que tarda en mirar es lo que tardan en enterarse los demás.
+
+Los diez mil eventos de la cuenta de prueba ocupan 300 048 bytes, y el número que se saca de ellos tiene seis cifras. El registro no deja de crecer nunca. Cada proyección es otra copia de una parte de los datos, y cada una necesita un programa que la ponga al día y alguien que se dé cuenta si se para.
+
+Falta lo que no se mide en bytes. Con una transacción, un error a mitad de camino no deja nada. Con una saga hay que escribir la compensación de cada paso y probarla, y las compensaciones se ejecutan poco, en días malos y con prisa.
+
+### Lo que dicen quienes los inventaron
+
+<Desarrolla tema="cuando-sobran" />
+
+Fowler avisa en el primer párrafo de su nota sobre CQRS. Dice que a la mayoría de los sistemas les añade una complejidad arriesgada, y más abajo, que en la mayoría de los casos que había visto no había ido bien <F id="16_gui_2011_fowler_cqrs" en="«CQRS» y «When to use it»" />. Si lo que se hace es crear, leer, cambiar y borrar fichas, un solo modelo está bien. Si lo que pesa son cuatro informes, se copian los datos por la noche a otra base de datos y se hacen allí.
+
+Microsoft desaconseja almacenar eventos en aplicaciones sencillas, en prototipos y en las que van a durar poco, en datos que apenas cambian, y cuando el equipo no lo ha hecho nunca <F id="16_gui_2026_microsoft_cloud_pattern_event_sourcing" en="«When to use this pattern»" />. Fowler añade que ponerlo después en un programa que no se pensó así es muy difícil, y que si se va a necesitar es mejor decidirlo al principio <F id="16_gui_2005_fowler_event_sourcing" en="«When to Use It»" />. Las dos cosas a la vez dejan una pregunta para el primer día, si alguien va a querer saber cómo se llegó hasta aquí. En un banco la respuesta es sí. En la lista de la compra, no.
+
+No hay que decidirlo para todo el sistema. Los puntos de Ana pueden ser eventos y su dirección una fila corriente.
+
+Con la saga la pregunta viene antes. Si el vuelo y el hotel son de empresas distintas, no hay elección. Si los dos servicios son tuyos, los lleva el mismo equipo y cada operación los toca a los dos, puede que estén mal partidos, y que juntar sus tablas sea menos trabajo que coordinarlos. De cuándo se parten y cuándo no trata <C id="dividir-un-sistema" />.
+
+Todo lo que hemos visto da por hecho que un servicio que no contesta acabará contestando, y que repetir es gratis. Cuando muchos repiten a la vez contra uno que se está recuperando deja de serlo, y de eso se encarga <C id="resiliencia-entre-servicios" />.
+
+## Ejercicios
+
+<Ejercicio id="un-viaje-con-coche" titulo="Un viaje con coche" tipo="lapiz">
+
+Un viaje tiene estos pasos, que ahora están en este orden: mandar el correo de confirmación, cobrar, reservar el vuelo, sumar los puntos de viajera, reservar el hotel y reservar un coche. El coche es de una empresa que no deja cancelar.
+
+Ordénalos. Di cuál es el pivote y escribe la compensación de cada paso que la tenga.
+
+<Pista>
+
+Hay dos pasos de los que no se vuelve. Solo uno puede ser el pivote, y el otro tiene que ir detrás.
+
+</Pista>
+
+<Solucion>
+
+Primero el vuelo y el hotel, que se cancelan. Después el cobro, y detrás el coche, los puntos y el correo.
+
+El problema es el coche, porque puede decir que no y además no se cancela. Si va detrás del cobro y no quedan coches, ya se ha cobrado. Si va delante y el cobro falla, hay un coche alquilado que no quiere nadie. Hay que elegir a cuál le das el papel de pivote. Con el coche justo antes del cobro se pierde un alquiler cada vez que falla una tarjeta. Con el coche justo después hay que devolver la parte del coche cada vez que no quedan. Si a la empresa se le puede pedir primero cuántos quedan, y al banco que retenga el dinero sin cobrarlo, casi todos los fallos salen antes. Entonces el orden es vuelo, hotel, retener el dinero, coche, cobrar lo retenido, puntos y correo, y el pivote es el coche.
+
+Las compensaciones son cancelar el vuelo, cancelar el hotel y soltar el dinero retenido. Detrás del pivote no hay ninguna. Cobrar lo retenido, sumar los puntos y mandar el correo se repiten con la misma clave hasta que salgan.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="avisos-repetidos" titulo="Avisos que llegan dos veces" tipo="codigo">
+
+Un programa da 100 puntos por cada reserva. Le llegan los avisos de una bandeja de salida, cada uno con su número, y cualquiera puede llegar dos veces y en otro orden. Escribe la función que atiende un aviso, y una prueba que la convenza de que da igual cómo lleguen.
+
+<Pista>
+
+Guarda en algún sitio los números que ya has visto. La parte difícil es decidir en qué transacción. Para la prueba, tres avisos repetidos son seis llegadas, y se pueden probar todas las maneras de ordenarlas.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="patrones-de-la-nube/viaje" archivo="puntos_repetidos.py" region="consumidor" />
+
+Si el número se guardara en una transacción y los puntos en otra, un corte entre las dos daría los puntos dos veces o ninguna, según cuál fuera primero.
+
+<Codigo ejemplo="patrones-de-la-nube/viaje" archivo="puntos_repetidos.py" region="prueba" />
+
+<Salida ejemplo="patrones-de-la-nube/viaje" paso="repetidos" />
+
+Seis llegadas en las que cada aviso sale dos veces se ordenan de 90 maneras. Guardar solo el último número visto no valdría. Si el 3 llega antes que el 2, el 2 se daría por visto. `proyecta` sí lo hacía así, y podía porque lee los eventos en orden de una tabla.
+
+La tabla `visto` crece con cada aviso. Se pueden borrar los que tengan más de unos días, y con eso se acepta que un repetido que llegue más tarde se cuente.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-que-quieren-el-ultimo" titulo="Dos que quieren el último" tipo="lapiz">
+
+Ana y Bea empiezan a la vez una saga para el último asiento. Las dos leen que queda uno, a las dos se les cobra y las dos lo reservan escribiendo «quedan 0». ¿Qué anomalía es? Di dos maneras de evitarla y qué ve en cada una la que se queda sin asiento.
+
+<Pista>
+
+Fíjate en que las dos escriben un valor calculado con lo que leyeron.
+
+</Pista>
+
+<Solucion>
+
+Es una actualización perdida. La segunda escritura borra la primera, y como las dos ponen 0 ni siquiera se nota en los datos. Hay dos billetes y un asiento.
+
+Una manera es que el paso de reservar reste uno y se niegue si el resultado es negativo, todo en la misma transacción, que es lo que hace `cambia`. Entonces la segunda recibe un no. Si eso pasa antes de cobrar, solo ve que se ha agotado. Si pasa después, ve un cargo y una devolución. Conviene reservar antes.
+
+La otra es un cerrojo semántico. La primera deja el asiento apartado a su nombre, y la segunda ve que está en el aire y puede esperar por si la primera no paga. Le dirán que no más tarde que con la otra manera, y a veces le dirán que sí.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-patron-hace-falta" titulo="Qué hace falta aquí" tipo="diseno">
+
+Di qué patrones usarías en cada caso y cuáles no, aunque estén de moda:
+
+1. Una biblioteca de barrio con préstamos y devoluciones, en un solo servidor.
+2. Las cuentas de un casino en línea, que una autoridad puede pedir en cualquier momento.
+3. Una tienda en la que el pedido, el almacén y el correo son tres servicios.
+4. Un programa de nóminas de 1995 que hay que cambiar sin dejar de pagar ningún mes.
+
+<Pista>
+
+Pregúntate en cada uno cuántas bases de datos hay, si alguien va a preguntar por el pasado y quién se entera de los cambios.
+
+</Pista>
+
+<Solucion>
+
+**La biblioteca.** Ninguno. Hay una base de datos, y prestar un libro es una transacción. Una tabla de préstamos con la fecha de salida y la de vuelta ya guarda la historia que hace falta.
+
+**El casino.** Almacenar eventos, porque van a preguntar cómo se llegó a cada saldo, y con instantáneas, porque hay cuentas con miles de jugadas. Una o dos proyecciones para las pantallas. Una apuesta toca la cuenta de una persona, así que no hace falta ninguna saga. Los datos personales, fuera de los eventos.
+
+**La tienda.** Una saga corta. Son tres pasos, y el correo no se puede compensar y va al final. Con tan pocos se puede hacer una coreografía, y yo pondría un coordinador si se espera que crezca. Los avisos, con bandeja de salida. CQRS no hace falta para nada de esto.
+
+**Las nóminas.** La higuera. Se puede calcular cada mes con los dos programas y pagar con el viejo hasta que lleven un tiempo saliendo iguales. Las diferencias hay que mirarlas una por una, porque algunas serán fallos del viejo de los que ya depende alguien.
+
+</Solucion>
+
+</Ejercicio>

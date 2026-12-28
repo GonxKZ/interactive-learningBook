@@ -1,0 +1,51 @@
+{
+  "id": "rx-visit-como-tabla",
+  "titulo": "Lo que queda de `std::visit` después de compilar",
+  "archivo": "area.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "std::visit(Area{}, figura)",
+      "texto": "La única llamada. No hay ningún `if` ni ningún `switch` escritos."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movzbl\t16(%rdi), %eax",
+      "texto": "Lee el índice, que va detrás de los 16 bytes del valor."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmpb\t$2, %al",
+      "texto": "Lo compara con 2. Con dos saltos separa el 2, los mayores y los menores."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "testb\t%al, %al",
+      "texto": "De los que quedan, separa el 0 del 1."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "leaq\t.LJTI0_0(%rip), %rcx",
+      "texto": "Una tabla con cuatro distancias, una por alternativa."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "jmpq\t*%rax",
+      "texto": "Salta a donde diga la entrada del índice. No es una llamada, y no vuelve a ningún sitio."
+    }
+  ]
+}

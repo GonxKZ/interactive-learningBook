@@ -1,0 +1,74 @@
+{
+  "id": "nombres-dependientes/menor-que",
+  "huella": "9e5ace1a3e06cfed1f004c508c3e29fbd87cb9f1af92c20e9d82938165fb7ac0",
+  "huellas": {
+    "manifiesto": "2ce788a70b57b0788511663d5e0a1a8d76843830906c0806d812636ac765c27e",
+    "archivos": [
+      {
+        "nombre": "ficha.cpp",
+        "huella": "ab39fa06aa6f424af7dd4a279f8755aaf3139787747fcda6cbcec804ba36c85f"
+      },
+      {
+        "nombre": "tres.cpp",
+        "huella": "90011c70b6c7f547da6b3b8c1f0b76c741d7521a682a3b8e8d9c1bc1237b0ff7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:20:32.252Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ficha",
+      "orden": "g++ -std=c++23 -Wall -Wextra ficha.cpp -o ficha && ./ficha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "31\nAna\n",
+      "errores": ""
+    },
+    {
+      "id": "ficha-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ficha.cpp -o ficha && ./ficha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "31\nAna\n",
+      "errores": ""
+    },
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN ficha.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ficha.cpp: In function ‘void escribir(const T&)’:\nficha.cpp:15:30: warning: expected ‘template’ keyword before dependent template name [-Wmissing-template-keyword]\n   15 |     std::println(\"{}\", ficha.campo<0>());\n      |                              ^~~~~\n      |                              template\nficha.cpp:15:39: error: expected primary-expression before ‘)’ token [-Wtemplate-body]\n   15 |     std::println(\"{}\", ficha.campo<0>());\n      |                                       ^\nficha.cpp: In instantiation of ‘void escribir(const T&) [with T = Ficha]’:\nficha.cpp:24:13:   required from here\n   24 |     escribir(ana);\n      |     ~~~~~~~~^~~~~\nficha.cpp:15:35: error: invalid operands of types ‘<unresolved overloaded function type>’ and ‘int’ to binary ‘operator<’\n   15 |     std::println(\"{}\", ficha.campo<0>());\n      |                        ~~~~~~~~~~~^~\n"
+    },
+    {
+      "id": "sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN ficha.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ficha.cpp:15:30: error: missing 'template' keyword prior to dependent template name 'campo'\n   15 |     std::println(\"{}\", ficha.campo<0>());\n      |                              ^    ~~~\n1 error generated.\n"
+    },
+    {
+      "id": "tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 7 0\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 7 0\n",
+      "errores": ""
+    }
+  ]
+}

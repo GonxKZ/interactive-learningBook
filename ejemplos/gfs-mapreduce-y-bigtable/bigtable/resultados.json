@@ -1,0 +1,57 @@
+{
+  "id": "gfs-mapreduce-y-bigtable/bigtable",
+  "huella": "fb2a706645114d9a56835d74d5e6003bdf39a4109970ba86d6e9785c2b989224",
+  "huellas": {
+    "manifiesto": "5cfe4cad06a7db2d20ce1f17a7ca04d60ef0b9cf614b17593608a7a10e6e0ddd",
+    "archivos": [
+      {
+        "nombre": "claves.py",
+        "huella": "de0747f2110fb158a0c5a3cc9d22b2a3392b81f33191284eeb9a44a2eb7f7eda"
+      },
+      {
+        "nombre": "grupos.py",
+        "huella": "f8453745b79f71c1b26aa6bfd2c7bca7b302b23ad410ce0f12a75e336df11087"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:11:42.624Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "filas",
+      "orden": "python3 claves.py filas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por la dirección                con la máquina del revés\ncnn.com/deportes                com.cnn.www/\ngoogle.com/                     com.cnn/deportes\nmail.google.com/                com.google.mail/\nmaps.google.com/index.html      com.google.maps/index.html\nwww.cnn.com/                    com.google/\nzoo.org/                        org.zoo/\n",
+      "errores": ""
+    },
+    {
+      "id": "celdas",
+      "orden": "python3 claves.py celdas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "com.cnn      language:          t4   ...00 ff ff ff ff ff ff ff fb\ncom.cnn.www  anchor:cnnsi.com   t9   ...00 ff ff ff ff ff ff ff f6\ncom.cnn.www  anchor:my.look.ca  t8   ...00 ff ff ff ff ff ff ff f7\ncom.cnn.www  contents:          t6   ...00 ff ff ff ff ff ff ff f9\ncom.cnn.www  contents:          t5   ...00 ff ff ff ff ff ff ff fa\ncom.cnn.www  contents:          t3   ...00 ff ff ff ff ff ff ff fc\n",
+      "errores": ""
+    },
+    {
+      "id": "grupos",
+      "orden": "python3 grupos.py grupos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "para saber el idioma de las 2000 páginas se leen\n  todo en el mismo archivo:   14808.6 kB\n  el contenido, aparte:         128.0 kB\n",
+      "errores": ""
+    },
+    {
+      "id": "comprime",
+      "orden": "python3 grupos.py comprime",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada bloque de 64 KB comprimido por su lado, con zlib\n  las de un sitio, juntas    6.8 a 1\n  mezcladas                  2.2 a 1\n",
+      "errores": ""
+    }
+  ]
+}

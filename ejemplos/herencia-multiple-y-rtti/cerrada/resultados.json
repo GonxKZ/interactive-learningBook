@@ -1,0 +1,49 @@
+{
+  "id": "herencia-multiple-y-rtti/cerrada",
+  "huella": "27049b33dba54ea260cc0722cf6af0e0eee2b7b2a220432037761847ad687096",
+  "huellas": {
+    "manifiesto": "94e03437fa06887e582a2dc3b9e8683bb620e1b69478507f204a92b6395d1d12",
+    "archivos": [
+      {
+        "nombre": "con-moldes.cpp",
+        "huella": "3e85bf598196eb9d193b66747207b22bb963b030c43f3f7876bab88cb7ec6cf7"
+      },
+      {
+        "nombre": "con-variant.cpp",
+        "huella": "8fd940b71f7d27183607a10332d0f7808183a6ffd195ba91e092b56a5fa385dc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:30:53.449Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "moldes",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-moldes.cpp -o con-moldes && ./con-moldes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n2 (vieja)\n?\n",
+      "errores": ""
+    },
+    {
+      "id": "variant",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-variant.cpp -o con-variant && ./con-variant",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n2 (vieja)\ntotal\n",
+      "errores": ""
+    },
+    {
+      "id": "olvido",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DOLVIDO -c con-variant.cpp 2>&1 | grep -o 'error: no type named.*Escribir, const Texto.*'; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "error: no type named ‘type’ in ‘struct std::invoke_result<Escribir, const Texto&>’\nerror: no type named ‘type’ in ‘struct std::__invoke_result<Escribir, const Texto&>’\n",
+      "errores": ""
+    }
+  ]
+}

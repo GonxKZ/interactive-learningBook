@@ -1,0 +1,33 @@
+{
+  "id": "deduccion-de-plantillas/paquetes",
+  "titulo": "Muchos tipos y un tamaño",
+  "determinista": true,
+  "archivos": [
+    "nombre.hpp",
+    "paquetes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "paquetes",
+      "titulo": "Tres argumentos, ninguno y dos arrays, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra paquetes.cpp -o paquetes && ./paquetes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3: int double char\n0:\n3 5"
+        }
+      }
+    },
+    {
+      "id": "paquetes-clang",
+      "titulo": "Tres argumentos, ninguno y dos arrays, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra paquetes.cpp -o paquetes && ./paquetes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3: int double char\n0:\n3 5"
+        }
+      }
+    }
+  ]
+}

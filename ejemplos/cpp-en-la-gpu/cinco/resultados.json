@@ -1,0 +1,58 @@
+{
+  "id": "cpp-en-la-gpu/cinco",
+  "huella": "4368b9d0038058ff29399d1fb202324425be6ebbcf3bf69cc9237c0d887b5162",
+  "huellas": {
+    "manifiesto": "d6a4b5fb9b4d418fd1ebd1b7ae60e604e5671f5d8be72f30f8dd93d81be1d5e6",
+    "archivos": [
+      {
+        "nombre": "cinco.cu",
+        "huella": "dd87fa281ed26241d1872f514977b8f86ad2b27f06b2789c8c09b6099c7bede6"
+      },
+      {
+        "nombre": "tabla.sh",
+        "huella": "0a4d5479bf982a2af728276ce73690bc1865241cd54fb31bb2a03b660190f04e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:48:11.905Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "sh tabla.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                    sin opción   con --expt-relaxed-constexpr\nstd::vector         no compila    mal\nthrow               no compila    no compila\ntypeid              no compila    no compila\nconstexpr propia    no compila    bien\nstd::sort           no compila    bien\n",
+      "errores": ""
+    },
+    {
+      "id": "vector",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCUAL=1 -c cinco.cu 2>&1 | grep -m1 error: | sed 's/ (note:.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/include/c++/15/bits/allocator.h(168): error: calling a constexpr __host__ function(\"__new_allocator\") from a __global__ function(\"kernel\") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this\n",
+      "errores": ""
+    },
+    {
+      "id": "throw",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCUAL=2 -c cinco.cu",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cinco.cu(16): error: device code does not support exception handling\n      if (x[0] != 3) throw 1;\n                     ^\n\n1 error detected in the compilation of \"cinco.cu\".\n"
+    },
+    {
+      "id": "typeid",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCUAL=3 -c cinco.cu 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cinco.cu(19): error: The operator 'typeid' is not allowed in device code\n      x[0] = typeid(x[0]) == typeid(int) ? 7 : 0;\n             ^\n",
+      "errores": ""
+    }
+  ]
+}

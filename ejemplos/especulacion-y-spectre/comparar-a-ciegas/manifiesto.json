@@ -1,0 +1,21 @@
+{
+  "id": "especulacion-y-spectre/comparar-a-ciegas",
+  "titulo": "Comparar una clave de dos maneras",
+  "archivos": [
+    "comparar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y medir con 0, 8, 16, 24 y 32 letras acertadas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 comparar.c -o comparar && ./comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "\\n +0 +\\d{1,2} +\\d{1,2}\\n(.*\\n){2} +24 +\\d\\d +\\d{1,2}$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

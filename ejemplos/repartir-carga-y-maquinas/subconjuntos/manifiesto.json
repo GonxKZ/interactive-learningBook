@@ -1,0 +1,32 @@
+{
+  "id": "repartir-carga-y-maquinas/subconjuntos",
+  "titulo": "Unos pocos servidores para cada cliente",
+  "archivos": [
+    "subconjuntos.py"
+  ],
+  "pasos": [
+    {
+      "id": "reparto",
+      "titulo": "Al azar y por rondas",
+      "orden": "python3 subconjuntos.py reparto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "90 cada uno, al azar        90      66  73 %   109 121 %"
+        }
+      }
+    },
+    {
+      "id": "caidas",
+      "titulo": "Lo que recibe el que más si se apagan unos cuantos",
+      "orden": "python3 subconjuntos.py caidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "del 0 al 8                   10.00       1.11"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,40 @@
+{
+  "id": "sin-cerrojos/pila",
+  "huella": "abbbad36509812c8b4195854d57d42cc13d9f664899e920b13168d3b58ac4410",
+  "huellas": {
+    "manifiesto": "feecb11953a88aef8046c349b8435ae4a84931a8b168b39178e608aaba7bfc82",
+    "archivos": [
+      {
+        "nombre": "pilas.h",
+        "huella": "e1c402a1ac01a253ba36c660d60b7a02378ad85d80e387920d4d5c321649f6a8"
+      },
+      {
+        "nombre": "cuadra.cpp",
+        "huella": "9f22c3b1d892c500947352674a9bb4340925f22f2fecbc64b475df788ae8a20b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:33:49.591Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.06
+  },
+  "pasos": [
+    {
+      "id": "cuadra",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuadra.cpp -o cuadra && ./cuadra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos   sacados una vez     repite de media  lo peor\n    1    500000 de 500000            0.00        0\n    2   1000000 de 1000000           0.01        9\n    4   2000000 de 2000000           0.05       15\n    8   4000000 de 4000000           0.08       49\n",
+      "errores": ""
+    }
+  ]
+}

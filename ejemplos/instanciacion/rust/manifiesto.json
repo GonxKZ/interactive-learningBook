@@ -1,0 +1,31 @@
+{
+  "id": "instanciacion/rust",
+  "titulo": "Una versión por tipo y una sola comprobación",
+  "determinista": true,
+  "archivos": [
+    "maximo.rs",
+    "sin-pedir.rs"
+  ],
+  "pasos": [
+    {
+      "id": "maximo",
+      "titulo": "Tres tipos, tres funciones",
+      "orden": "rustc --edition 2024 maximo.rs -o maximo && ./maximo\nnm -C maximo | grep -o \"maximo::maximo.*\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "maximo::maximo::<i32>"
+        }
+      }
+    },
+    {
+      "id": "sin-pedir",
+      "titulo": "Sin decir que se tiene que poder comparar",
+      "orden": "rustc --edition 2024 --crate-type lib sin-pedir.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "binary operation `<` cannot be applied to type `T`"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "maquinas-de-8-y-16-bits/pagina",
+  "titulo": "Dos páginas y un registro que se lee una vez por fotograma",
+  "archivos": [
+    "pagina.c"
+  ],
+  "pasos": [
+    {
+      "id": "despues",
+      "titulo": "Esperar al sincronismo y pedir la página después",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror pagina.c -o pagina && ./pagina",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ve la 1 y se dibuja en la 1  <- a la vista"
+        }
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Pedir la página y esperar después",
+      "orden": "./pagina antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ve la 1 y se dibuja en la 0\n"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

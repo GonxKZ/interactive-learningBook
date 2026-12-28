@@ -1,0 +1,41 @@
+{
+  "id": "robo-de-trabajo/cola",
+  "titulo": "La cola de Chase y Lev",
+  "archivos": [
+    "cola.h",
+    "repetidas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con-valla",
+      "titulo": "Seis millones de tareas y tres ladrones",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra repetidas.cpp -o repetidas && ./repetidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sin hacer 0, hechas una vez 6000000, repetidas 0"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sin-valla",
+      "titulo": "La misma prueba sin la valla",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra \"-DVALLA=std::atomic_signal_fence(seq_cst)\" repetidas.cpp -o repetidas && ./repetidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "repetidas [1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

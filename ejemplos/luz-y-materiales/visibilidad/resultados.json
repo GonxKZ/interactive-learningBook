@@ -1,0 +1,29 @@
+{
+  "id": "luz-y-materiales/visibilidad",
+  "huella": "d29e7530f212886c3d4dbc0929c423cc684e02d32471138929145e29c5cc8cdd",
+  "huellas": {
+    "manifiesto": "8941f987373c1a0284209e18d50098eb1234c713a22c700d2395e07194c4c6e8",
+    "archivos": [
+      {
+        "nombre": "visible.cpp",
+        "huella": "3351c3000177b90c5132568498069f154fd2b1780716bac6d54eae7262c075bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:35:50.777Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror visible.cpp -o visible && ./visible",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "184658 píxeles cubiertos, escritos 295104 veces\nnormales calculadas al guardar      295104\nnormales calculadas después         184658\nla mayor diferencia entre las dos      0.0\n\n655360 triángulos, y se ven 50877\ncon 24 bytes por muestra    6.3 MB\ncon 4 bytes por muestra     1.0 MB\n",
+      "errores": ""
+    }
+  ]
+}

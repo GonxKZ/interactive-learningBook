@@ -1,0 +1,27 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/celdas",
+  "titulo": "Contar partículas por celda de tres maneras",
+  "archivos": [
+    "kernels.cu",
+    "medir.h",
+    "celdas.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Lo que tarda cada una según cuántas caen en la misma celda",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 celdas.cu -o celdas && ./celdas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^100 % .*ms$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

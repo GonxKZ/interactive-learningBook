@@ -1,0 +1,37 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/maximo",
+  "huella": "14b9d76937913598c35fc9a36f42af99f1df3060ed12ae6de0456467550afeda",
+  "huellas": {
+    "manifiesto": "2e351732729f5dcee9a47744439ecfcb74f7ab704b655a0ca541c17453872708",
+    "archivos": [
+      {
+        "nombre": "maximo.cu",
+        "huella": "2e63361b94fcfffebf0d4278806bf24866cf0ce0818c4c2a0941e47aeeab636b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:17:34.850Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.74
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 maximo.cu -o maximo && ./maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  0  37  74  11  48  85  22  59  96  33  70   7  44  81  18  55\n 92  29  66   3  40  77  14  51  88  25  62  99  36  73  10  47\n\nel mayor 99, el mayor de los pares 96, y 32 carriles bien\n",
+      "errores": ""
+    }
+  ]
+}

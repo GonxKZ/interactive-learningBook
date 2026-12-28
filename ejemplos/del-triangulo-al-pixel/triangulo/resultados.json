@@ -1,0 +1,46 @@
+{
+  "id": "del-triangulo-al-pixel/triangulo",
+  "huella": "0f760b1ec367207b95df4091d0f334cb8f0991b4953b879607e2e0fca3b5bb6f",
+  "huellas": {
+    "manifiesto": "b759966f1579e5a56b4d8e3645a1c1eba3a854cc88a1bad048052d76fe190932",
+    "archivos": [
+      {
+        "nombre": "bytes.cpp",
+        "huella": "e1e813e14ed7765ae6a4c3d25ef8ac79662cb164539af7ca8d382d22372aba78"
+      },
+      {
+        "nombre": "triangulo.gltf",
+        "huella": "485d057e5de6f31d06acbc9176306b5be5ab593c667c7f93760d7bdffe3e34d3"
+      },
+      {
+        "nombre": "leer.py",
+        "huella": "d01f7083b9ba680ba96b665c5507c400bfef04f40c59b0958182a68925b9eff6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:51:32.661Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bytes.cpp -o bytes && ./bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  0   00 00 00 00  00 00 80 3f  00 00 00 00  ff 00 00 ff\n 16   00 00 80 bf  00 00 40 bf  00 00 00 00  00 ff 00 ff\n 32   00 00 80 3f  00 00 40 bf  00 00 00 00  00 00 ff ff\n\nvértice 0  ( 0.00,  1.00,  0.00)  color (255, 0, 0, 255)\nvértice 1  (-1.00, -0.75,  0.00)  color (0, 255, 0, 255)\nvértice 2  ( 1.00, -0.75,  0.00)  color (0, 0, 255, 255)\n",
+      "errores": ""
+    },
+    {
+      "id": "gltf",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bytes.cpp -o bytes && ./bytes > n && python3 leer.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "POSITION  (0.0, 1.0, 0.0) (-1.0, -0.75, 0.0) (1.0, -0.75, 0.0)\nCOLOR_0   (255, 0, 0, 255) (0, 255, 0, 255) (0, 0, 255, 255)\n",
+      "errores": ""
+    }
+  ]
+}

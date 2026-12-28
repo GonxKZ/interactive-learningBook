@@ -1,0 +1,29 @@
+{
+  "id": "herencia-multiple-y-rtti/flujos",
+  "huella": "5db0e951090b22fa6ff3ea4de9e19f1f8cb6720edd788f4bb58b6e5bc79fae0a",
+  "huellas": {
+    "manifiesto": "2f0911cf7ae575e526de57058689907f865d9fa594a9519fb90049cebf1934b1",
+    "archivos": [
+      {
+        "nombre": "flujos.cpp",
+        "huella": "79f20fa2f0f02f04e07ecc8917426770cb78477ed513540b29884c47e71167cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:31:13.695Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra flujos.cpp -o flujos && ./flujos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entrada en el 0, salida en el 16, estado en el 24\n¿ha llegado la salida al final? sí\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "medir/lo-que-dice-el-compilador",
+  "huella": "b0c21a22a48da08cb5eeb8cf3adfbb9a8582b3f1eb1133dc9815e2188a8245e0",
+  "huellas": {
+    "manifiesto": "ec5f28e655ae00bf955815b71b49d2d5bbbdd7ee05762130317cb5949619d87b",
+    "archivos": [
+      {
+        "nombre": "producto.c",
+        "huella": "57c19b74e1815409e88018073d1f87841b46a53f82c38be6f466244d431ad619"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:30:39.628Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "corriente",
+      "orden": "gcc -O2 producto.c -o producto && ./producto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "resto = 0\n",
+      "errores": ""
+    },
+    {
+      "id": "con-avx",
+      "orden": "gcc -O2 -march=x86-64-v3 producto.c -o producto && ./producto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "resto = -8.67362e-19\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "conceptos/clausula",
+  "titulo": "Las dos cosas que se llaman requires",
+  "determinista": true,
+  "archivos": [
+    "clausula.cpp",
+    "sin-parentesis.cpp",
+    "fuera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clausula",
+      "titulo": "Una pregunta en el sitio de la condición, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra clausula.cpp -o clausula && ./clausula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42\ntictic\nno se suma"
+        }
+      }
+    },
+    {
+      "id": "clausula-clang",
+      "titulo": "Una pregunta en el sitio de la condición, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra clausula.cpp -o clausula && ./clausula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42\ntictic\nno se suma"
+        }
+      }
+    },
+    {
+      "id": "sin-parentesis",
+      "titulo": "Una condición sin paréntesis, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-parentesis.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "must be enclosed in parentheses"
+      }
+    },
+    {
+      "id": "sin-parentesis-clang",
+      "titulo": "Una condición sin paréntesis, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-parentesis.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "parentheses are required"
+      }
+    },
+    {
+      "id": "fuera",
+      "titulo": "Una pregunta fuera de una plantilla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands of types ‘int*’ and ‘int*’"
+      }
+    },
+    {
+      "id": "fuera-clang",
+      "titulo": "Una pregunta fuera de una plantilla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression ('int *' and 'int *')"
+      }
+    }
+  ]
+}

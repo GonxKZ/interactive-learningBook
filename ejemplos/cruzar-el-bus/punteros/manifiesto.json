@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/punteros",
+  "titulo": "De quién es un puntero",
+  "archivos": [
+    "punteros.cu"
+  ],
+  "pasos": [
+    {
+      "id": "preguntar",
+      "titulo": "Lo que sabe CUDA de cuatro punteros",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 punteros.cu -o punteros && ./punteros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CPU, fijada"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

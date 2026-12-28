@@ -1,0 +1,42 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/sumar",
+  "huella": "d52f834fcd063584633772725e924d9fbcc20ca1459ba1b68b89bd00029c2a0f",
+  "huellas": {
+    "manifiesto": "0ce87ed8f8a0cee1cb19c569a0b6d8a378da52f13ee7dcc17e5a66d65e6e8e2b",
+    "archivos": [
+      {
+        "nombre": "Sumar.java",
+        "huella": "d303687b1c60305927ce7bce8aa7a20684ba7f432afc81c3158eafcd3a3ee07f"
+      },
+      {
+        "nombre": "sumar.py",
+        "huella": "842dcc613ae132e5af4bdc824e53d721c889fb6c5376767fa1659b26cc7d4595"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:01:15.389Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "java Sumar.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "43\n4200000000000000000000000000000000000001\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 sumar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "43\n4200000000000000000000000000000000000001\n4 6\n",
+      "errores": ""
+    }
+  ]
+}

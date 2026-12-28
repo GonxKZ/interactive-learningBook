@@ -1,0 +1,21 @@
+{
+  "id": "disenar-un-sistema/corte",
+  "titulo": "Una subida que se corta",
+  "archivos": [
+    "corte.py"
+  ],
+  "pasos": [
+    {
+      "id": "corte",
+      "titulo": "Lo que queda en cada momento",
+      "orden": "python3 corte.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guarda y apunta               al final            0       2             0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

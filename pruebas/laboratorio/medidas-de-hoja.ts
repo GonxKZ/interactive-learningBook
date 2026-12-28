@@ -37,8 +37,19 @@ export function piezasQueNoSeVen(): readonly string[] {
     return false;
   };
 
-  for (const dibujo of document.querySelectorAll('[data-momento]')) {
-    if (!dibujo.checkVisibility()) continue;
+  // Cada toque repasa la página entera. Se esconden las hojas de los demás momentos: con mil quinientos, mirarlos todos
+  // llevaba más de diez minutos.
+  const dibujos = [...document.querySelectorAll('[data-momento]')].filter((dibujo) =>
+    dibujo.checkVisibility(),
+  );
+  const hojas = new Set(dibujos.map((dibujo) => dibujo.closest('section')));
+  const esconder = document.createElement('style');
+  esconder.textContent = '[data-otro-momento] { display: none !important; }';
+  document.head.append(esconder);
+  for (const hoja of hojas) hoja?.toggleAttribute('data-otro-momento', true);
+  for (const dibujo of dibujos) {
+    const suya = dibujo.closest('section');
+    suya?.removeAttribute('data-otro-momento');
     const momento = dibujo.getAttribute('data-momento') ?? '';
     for (const pieza of dibujo.querySelectorAll('[data-pieza]')) {
       const id = pieza.getAttribute('data-pieza') ?? '';
@@ -64,7 +75,10 @@ export function piezasQueNoSeVen(): readonly string[] {
         caja.bottom > marco.bottom + MARGEN;
       if (fuera && !seDesplaza(pieza, dibujo)) anotar('se sale del dibujo');
     }
+    suya?.toggleAttribute('data-otro-momento', true);
   }
+  for (const hoja of hojas) hoja?.removeAttribute('data-otro-momento');
+  esconder.remove();
   return defectos;
 }
 

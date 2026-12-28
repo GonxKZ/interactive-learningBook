@@ -55,6 +55,9 @@ export function contenido(): AstroIntegration {
         logger.info(texto);
       },
       'astro:server:setup': ({ server, logger }) => {
+        // Las pruebas levantan servidores que no vigilan archivos. Ahí el aviso no lo lee nadie, y cada comprobación
+        // pide casi un gigabyte: con seis a la vez, GitHub apagaba la máquina.
+        if (server.config.server.watch === null) return;
         let espera: NodeJS.Timeout | undefined;
         const avisar = async (): Promise<void> => {
           const { bien, texto } = await comprobarElLibro(proyecto);

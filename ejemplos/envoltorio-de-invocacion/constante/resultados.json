@@ -1,0 +1,58 @@
+{
+  "id": "envoltorio-de-invocacion/constante",
+  "huella": "27152ca64074c9121754c4c9a2b2ca668a7a19f9ec1b8fe07dbd13da7fa86dbc",
+  "huellas": {
+    "manifiesto": "04188af6fdec2a8865a6e98a3b2b6ab599e5738c4c1c106b7d0c7cb663a406e6",
+    "archivos": [
+      {
+        "nombre": "cuadrado.cpp",
+        "huella": "a01df5c25033ea4cbf9ee7aaa36f0bd774f5ca43ae45f46e44a8d0b613370e44"
+      },
+      {
+        "nombre": "con.cpp",
+        "huella": "7e85b5e128466a50cc232958d7dd53ad9a6921894e43abf79c9442e5d1f6672e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:52:56.033Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cuadrado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cuadrado.cpp:14:36: error: non-constant condition for static assertion\n   14 | static_assert(invocar(cuadrado, 4) == 16);\n      |               ~~~~~~~~~~~~~~~~~~~~~^~~~~\ncuadrado.cpp:14:22: error: call to non-‘constexpr’ function ‘decltype(auto) invocar(F&&, Args&& ...) [with F = int (&)(int); Args = {int}]’\n   14 | static_assert(invocar(cuadrado, 4) == 16);\n      |               ~~~~~~~^~~~~~~~~~~~~\ncuadrado.cpp:8:16: note: ‘decltype(auto) invocar(F&&, Args&& ...) [with F = int (&)(int); Args = {int}]’ declared here\n    8 | decltype(auto) invocar(F&& f, Args&&... args) {\n      |                ^~~~~~~\n"
+    },
+    {
+      "id": "sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cuadrado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cuadrado.cpp:14:15: error: static assertion expression is not an integral constant expression\n   14 | static_assert(invocar(cuadrado, 4) == 16);\n      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~\ncuadrado.cpp:14:15: note: non-constexpr function 'invocar<int (&)(int), int>' cannot be used in a constant expression\ncuadrado.cpp:8:16: note: declared here\n    8 | decltype(auto) invocar(F&& f, Args&&... args) {\n      |                ^\n1 error generated.\n"
+    },
+    {
+      "id": "con",
+      "orden": "g++ -std=c++23 -Wall -Wextra con.cpp -o con && ./con",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leo 9\n",
+      "errores": ""
+    },
+    {
+      "id": "con-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con.cpp -o con && ./con",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leo 9\n",
+      "errores": ""
+    }
+  ]
+}

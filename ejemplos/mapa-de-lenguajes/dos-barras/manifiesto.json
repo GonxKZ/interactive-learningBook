@@ -1,0 +1,20 @@
+{
+  "id": "mapa-de-lenguajes/dos-barras",
+  "titulo": "Un comentario con dos barras, en el C de antes y en el de después",
+  "archivos": ["ocho.c"],
+  "pasos": [
+    {
+      "id": "c90",
+      "titulo": "Con las reglas de la primera norma de C",
+      "orden": "gcc -std=c90 ocho.c -o ocho",
+      "espera": { "clase": "no-compila", "diagnostico": "C++ style comments are not allowed in ISO C90" }
+    },
+    {
+      "id": "c99",
+      "titulo": "Con las de la siguiente",
+      "orden": "gcc -std=c99 -Wall -Wextra -pedantic ocho.c -o ocho && ./ocho",
+      "espera": { "clase": "exito", "salida": { "contiene": "8" } }
+    }
+  ],
+  "determinista": true
+}

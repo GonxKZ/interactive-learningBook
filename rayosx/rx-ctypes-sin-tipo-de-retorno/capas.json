@@ -1,0 +1,24 @@
+{"id":"rx-ctypes-sin-tipo-de-retorno","huella":"bd42f834a0c53e561c7c4fe620f65c0482a05a057e62beb566cff9886c5c37f8","huellas":{"manifiesto":"975c2c60f5b77f5156f35bfb311caf0b9194945b20a3f91286e058c2f5a4dba2","archivos":[{"nombre":"guarda.c","huella":"094dd4161b5be7f877c3f5acad7fa27573d6c2a5dc3f39dd67715a23513204fa"}]},"generado":"2026-12-23T09:26:56.120Z","herramientas":{"gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"float","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none -DRESULTADO=float","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fcf-protection=none -DRESULTADO=float -S -o - guarda.c"},"lineas":[
+{"texto":"guarda:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":35}]},
+{"texto":"\tsubq\t$8, %rsp","origenes":[{"linea":5,"columna":36,"lineaFinal":5,"columnaFinal":37}]},
+{"texto":"\tcall\trapidez@PLT","origenes":[{"linea":6,"columna":14,"lineaFinal":6,"columnaFinal":32}]},
+{"texto":"\tmovss\t%xmm0, ultima(%rip)","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":32}]},
+{"texto":"\taddq\t$8, %rsp","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"ultima:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\t.zero\t4","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":17}]}
+]},
+{"id":"int","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none -DRESULTADO=int","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fcf-protection=none -DRESULTADO=int -S -o - guarda.c"},"lineas":[
+{"texto":"guarda:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":35}]},
+{"texto":"\tsubq\t$8, %rsp","origenes":[{"linea":5,"columna":36,"lineaFinal":5,"columnaFinal":37}]},
+{"texto":"\tcall\trapidez@PLT","origenes":[{"linea":6,"columna":14,"lineaFinal":6,"columnaFinal":32}]},
+{"texto":"\tmovl\t%eax, ultima(%rip)","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":32}]},
+{"texto":"\taddq\t$8, %rsp","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"ultima:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\t.zero\t4","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":17}]}
+]}
+]}

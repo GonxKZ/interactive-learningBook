@@ -1,0 +1,59 @@
+{
+  "id": "de-cuda-a-sass/separado",
+  "huella": "b1c2cf9459bb36ed266b6b31552459a5fcdced85f177688c62ab8ca8b97e4573",
+  "huellas": {
+    "manifiesto": "9bd0f74511d1eff1f3255a8258bf7451ce24e0986739f146d716bf34cd1a0f30",
+    "archivos": [
+      {
+        "nombre": "avanza.cu",
+        "huella": "85a32cbcb160c4473939640e7fbb258c58de12bd0e27d6f2813f549960243afe"
+      },
+      {
+        "nombre": "freno.cu",
+        "huella": "971e9b93b4175d7ac52283c7ce8a420f1a53cd2d34547b6a255289f1d7a96bcf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:53:57.323Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "por-defecto",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -c avanza.cu",
+      "codigoDeSalida": 255,
+      "senal": null,
+      "salida": "",
+      "errores": "ptxas fatal   : Unresolved extern function '_Z5frenaf'\n"
+    },
+    {
+      "id": "con-rdc",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -rdc=true -c avanza.cu freno.cu\nnvcc -arch=sm_89 -dlink -cubin avanza.o freno.o -o juntos.cubin\nfor f in _Z6avanzaPfS_if _Z5frenaf; do\n  echo $f\n  cuobjdump -sass -fun $f juntos.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/STG/,/EXIT/{/EXIT/q}; /RET/q'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_Z6avanzaPfS_if\n0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R2, SR_CTAID.X ;\n0020  S2R R3, SR_TID.X ;\n0030  IMAD R2, R2, c[0x0][0x0], R3 ;\n0040  ISETP.GE.AND P0, PT, R2, c[0x0][0x170], PT ;\n0050  @P0 EXIT ;\n0060  MOV R17, 0x4 ;\n0070  ULDC.64 UR36, c[0x0][0x118] ;\n0080  IMAD.WIDE R16, R2, R17, c[0x0][0x168] ;\n0090  LDG.E R4, [R16.64] ;\n00a0  MOV R20, 0x0 ;\n00b0  MOV R21, 0x0 ;\n00c0  CALL.ABS.NOINC 0x0 ;\n00d0  MOV R7, 0x4 ;\n00e0  STG.E [R16.64], R4 ;\n00f0  IMAD.WIDE R6, R2, R7, c[0x0][0x160] ;\n0100  LDG.E R3, [R6.64] ;\n0110  FFMA R3, R4, c[0x0][0x174], R3 ;\n0120  STG.E [R6.64], R3 ;\n0130  EXIT ;\n_Z5frenaf\n0000  FMUL R4, R4, 0.98000001907348632812 ;\n0010  RET.ABS.NODEC R20 0x0 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "falta",
+      "orden": "nvcc -arch=sm_89 -dlink avanza.o -o juntos.o",
+      "codigoDeSalida": 255,
+      "senal": null,
+      "salida": "",
+      "errores": "nvlink error   : Undefined reference to '_Z5frenaf' in 'avanza.o'\n"
+    },
+    {
+      "id": "dlto",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -rdc=true -dlto -c avanza.cu freno.cu\nnvcc -arch=sm_89 -dlto -dlink -cubin avanza.o freno.o -o juntos.cubin\ncuobjdump -sass juntos.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/STG.*R4/,/EXIT/{/EXIT/q}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R4, SR_CTAID.X ;\n0020  S2R R3, SR_TID.X ;\n0030  IMAD R4, R4, c[0x0][0x0], R3 ;\n0040  ISETP.GE.AND P0, PT, R4, c[0x0][0x170], PT ;\n0050  @P0 EXIT ;\n0060  MOV R5, 0x4 ;\n0070  ULDC.64 UR4, c[0x0][0x118] ;\n0080  IMAD.WIDE R2, R4, R5, c[0x0][0x168] ;\n0090  LDG.E R0, [R2.64] ;\n00a0  IMAD.WIDE R4, R4, R5, c[0x0][0x160] ;\n00b0  FMUL R7, R0, 0.98000001907348632812 ;\n00c0  STG.E [R2.64], R7 ;\n00d0  LDG.E R0, [R4.64] ;\n00e0  FFMA R9, R7, c[0x0][0x174], R0 ;\n00f0  STG.E [R4.64], R9 ;\n0100  EXIT ;\n",
+      "errores": ""
+    }
+  ]
+}

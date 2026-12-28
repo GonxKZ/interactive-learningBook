@@ -1,0 +1,499 @@
+Este programa de C suma los cuadrados de los mil primeros números:
+
+<Codigo ejemplo="lenguaje-e-implementacion/sin-ejecutable" archivo="cuadrados.c" />
+
+Lo voy a ejecutar sin compilarlo hasta el final. `clang` lo deja en una forma intermedia, y `lli`, que viene con LLVM, la va leyendo y haciendo lo que dice. Se lo he pedido con `--force-interpreter`, porque por su cuenta habría compilado cada función al ir a usarla. No sale ningún ejecutable:
+
+<Salida ejemplo="lenguaje-e-implementacion/sin-ejecutable" paso="c" />
+
+Tengo el mismo programa en Java. Si a `java` se le da un archivo de texto en vez de una clase, lo compila él, lo ejecuta y no deja nada en la carpeta (`cuadrados.ll` es la forma intermedia de antes):
+
+<Salida ejemplo="lenguaje-e-implementacion/sin-ejecutable" paso="java" />
+
+Y lo tengo en Python. Esta vez lo pide otro programa con `import`, y al acabar hay un archivo nuevo:
+
+<Salida ejemplo="lenguaje-e-implementacion/sin-ejecutable" paso="python" />
+
+Casi todo el mundo ha oído que C se compila, que Python se interpreta y que Java está en medio. Aquí C se ha interpretado, Java se ha ejecutado desde el texto y el que ha dejado un archivo compilado en el disco es Python. Los tres programas estaban bien y los tres han dado el mismo número, así que algo falla en la frase.
+
+## Lo que promete un lenguaje
+
+<Desarrolla tema="definicion-frente-a-implementacion" />
+
+Quien dice que Python se interpreta está hablando de un programa, el que se instala al bajar Python. Se llama CPython y es una implementación. El lenguaje es otra cosa, un acuerdo sobre lo que significa cada texto, y ese acuerdo puede estar en varios sitios.
+
+El de C está en un documento, la norma. Ningún compilador es el oficial. Si GCC hace algo distinto de lo que pone la norma, quien se equivoca es GCC.
+
+El de Python está repartido. Hay una referencia escrita y hay un programa, CPython, al que se mira cuando la referencia no lo aclara. A un programa que hace ese papel se le llama implementación de referencia. La documentación procura separar las dos cosas. Dice que `id(x)` da un número distinto para cada objeto, y en un aparte, bajo el rótulo «detalle de la implementación de CPython», que ese número es su dirección en la memoria <F id="08-guide-2026-python-datamodel" en="§3.1" />. Lo primero es Python. Lo segundo puede ser falso en otra implementación o en la versión que viene.
+
+Java tiene dos documentos, uno para el lenguaje y otro para la máquina que lo ejecuta. El segundo dice que esa máquina no es interpretada por naturaleza, y que igual se puede construir compilando sus instrucciones para un procesador, con microcódigo o directamente en silicio <F id="09-2026-jvms27" en="§1.2, p. 2" />.
+
+Interpretar y compilar son maneras de construir una implementación. En los apuntes de un curso de compiladores de Cornell hay ejemplos al revés de lo habitual. Se puede hacer un intérprete de Rust, un compilador de Python que trabaje antes de ejecutar y uno de C++ que trabaje durante la ejecución <F id="06-2020-cornell-cs6120-lesson-11-dynamic-compilers-jit" en="«Dynamic Compilers»" />. Cuando alguien habla de un lenguaje interpretado, añaden, suele querer decir que es difícil escribirle un buen compilador.
+
+Queda por ver cómo se puede prometer algo sobre un programa sin decir cómo se ejecuta.
+
+## Una máquina que solo está en el papel
+
+<Desarrolla tema="maquina-abstracta-de-c" />
+
+La norma de C no puede decir qué hace cada procesador con una suma, porque hay muchos y saldrán otros. Lo que hace es inventarse uno. El significado de un programa es lo que haría una <Define id="maquina-abstracta">máquina abstracta</Define>, y en ella, dice el texto, las cuestiones de optimización no tienen importancia <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.4, p. 14" />. La máquina calcula todas las expresiones, en el orden que toca, y guarda en cada variable lo que se le ha dicho.
+
+Nadie ha construido esa máquina ni hace falta. La norma añade enseguida que una implementación de verdad puede saltarse una parte de una expresión si averigua que su valor no se usa y que no se pierde ningún efecto necesario.
+
+Estas dos funciones dan vueltas sin hacer nada en ellas:
+
+```c
+void espera(int vueltas) {
+  for (int i = 0; i < vueltas; i++) {}
+}
+
+void espera_volatile(int vueltas) {
+  for (volatile int j = 0; j < vueltas; j++) {}
+}
+```
+
+En la máquina abstracta, `espera(1000000)` pone una variable a cero, la compara, le suma uno, la vuelve a comparar y sigue así un millón de veces.
+
+<Predice id="que-queda-de-espera" pregunta="¿Cuántas instrucciones quedan de `espera` al compilar con `-O2`, sin contar la de volver?">
+  <Opcion>Las cuatro o cinco del bucle</Opcion>
+  <Opcion>Una, que pone la variable a un millón</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+La función entra y sale. La variable no se usa después, así que tampoco hay que dejarla en ningún valor.
+
+  </Respuesta>
+</Predice>
+
+<RayosX id="rx-un-bucle-que-nadie-nota" />
+
+Con `-O0`, clang escribe más o menos lo que haría la máquina abstracta, paso por paso. Con `-O2`, de la primera función solo queda `retq`. De la segunda queda el bucle entero, y la única diferencia entre las dos es una palabra.
+
+## Lo que se nota desde fuera
+
+<Desarrolla tema="comportamiento-observable" />
+
+Para saber qué se puede quitar hay que saber qué se tiene que conservar, y la norma lo dice en una lista de tres cosas <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.4, p. 14" />:
+
+- Los accesos a objetos <T id="volatile">`volatile`</T> se hacen tal como los haría la máquina abstracta.
+- Al acabar el programa, lo que ha quedado escrito en los archivos es lo que habría escrito ella.
+- La conversación con quien está delante ocurre como se espera. Si el programa pregunta algo, la pregunta sale antes de quedarse esperando la respuesta.
+
+Eso es el <Define id="comportamiento-observable">comportamiento observable</Define>. Lo que no está en la lista no hay que respetarlo. No está lo que vale una variable a mitad de una función, ni en qué orden se calculan dos cosas que no se estorban, ni cuánto se tarda. Por eso `espera` está bien compilada aunque no espere. Quien la escribió quería que pasara el tiempo, y de eso C no promete nada.
+
+En `espera_volatile`, cada lectura y cada escritura del contador están en el primer punto de la lista. El compilador puede creer que sobran, y tiene que hacerlas.
+
+Hay una condición. Todo esto vale para programas que cumplen las reglas del lenguaje. Si uno se sale de un array, la norma ya no le promete nada, ni siquiera lo que hizo antes de salirse. Lo que se puede hacer con ese permiso se ve en <C id="comportamiento-indefinido" />.
+
+La lista deja mucho sitio libre. `lli` ha leído el programa de los cuadrados de una en una instrucción y un ejecutable lo habría hecho en un suspiro, y los dos son C porque los dos escriben 332833500.
+
+## Traducir y hacer
+
+<Desarrolla tema="compilar-e-interpretar" />
+
+Un <T id="compilador">compilador</T> lee un programa y escribe otro que hace lo mismo. Cuando termina, el programa todavía no se ha ejecutado. Un <Define id="interprete">intérprete</Define> lee un programa y lo hace. Cuando termina no ha escrito nada, y si se quiere otra vez el resultado hay que volver a empezar.
+
+Con esas dos definiciones se pueden mirar los programas de cada día. `clang` es un compilador y nada más. El Ruby de antes de la versión 1.9 era un intérprete y nada más. Leía el texto, hacía con él un <T id="arbol-de-sintaxis-abstracta" adelanto="el programa puesto en forma de árbol, con lo que va dentro de cada cosa colgando de ella">árbol</T> y lo recorría <F id="06-2021-nystrom-crafting-interpreters-02-map-of-the-territory" en="§2.2.2" />. Y luego está `python3`, que da el resultado como un intérprete y por el camino traduce el programa a otra forma, que es lo que ha guardado en `__pycache__`. Es un intérprete que lleva un compilador dentro.
+
+Robert Nystrom lo compara con preguntar si un tomate es fruta o verdura <F id="06-2021-nystrom-crafting-interpreters-02-map-of-the-territory" en="§2.3" />. La primera palabra es de los botánicos y la segunda de los cocineros, y nada impide que valgan las dos. Un programa puede traducir y además ejecutar, y casi todos los que ejecutan lenguajes hoy hacen las dos cosas. Lo que los distingue es cuándo traducen, a qué y qué parte.
+
+<Lamina id="lam-del-texto-a-la-ejecucion" />
+
+En la lámina hay cinco caminos. El primero, recorrer el árbol, lo escribirás tú en <C id="interprete" />. Los otros cuatro ocupan lo que queda de este capítulo.
+
+## Instrucciones para un procesador que no existe
+
+<Desarrolla tema="bytecode-y-maquina-virtual" />
+
+Recorrer el árbol es lento, porque en cada vuelta de un bucle hay que volver a visitar los mismos nodos. Se puede traducir el programa una vez a algo más cómodo. Si se traduce a <T id="codigo-maquina">código máquina</T> hay que escribir un traductor para cada procesador. La otra posibilidad es inventarse un procesador, traducir para él y escribir un programa que haga de ese procesador. Las instrucciones que se inventan se llaman <Define id="bytecode">bytecode</Define>, porque el número que identifica a cada una suele caber en un byte, y el programa que las ejecuta es una <T id="maquina-virtual-de-proceso" adelanto="un programa que hace de procesador para las instrucciones de un lenguaje">máquina virtual</T>.
+
+Aquí están las de Java para tres sumas:
+
+<RayosX id="rx-tres-sumas-de-java" />
+
+`iadd` suma dos enteros y `dadd`, dos decimales. Para juntar textos no hay ninguna instrucción, y se llama a un método. Quien ejecute esto no tiene que averiguar qué clase de suma es. Lo ha decidido `javac` mirando los tipos.
+
+En 1996, los autores de Java lo presentaron como la manera de repartir programas por la red. Quien vendía un programa tenía que prepararlo para el PC, para el Macintosh y para «cincuenta y siete sabores» de Unix, y con un formato que no fuera de ningún ordenador bastaba con prepararlo una vez <F id="05-1996-gosling-mcgilton-java-wp-04-architecture-neutral-portable-robust" en="§4.1.1" />. La idea tenía veinte años. Citan como antecedente el p-System de la Universidad de California en San Diego, que desde mediados de los setenta se había llevado a muchos ordenadores de ocho bits.
+
+El bytecode también ocupa poco. En el Smalltalk del que se habla más abajo, el código máquina de un método medía unas cinco veces lo que su bytecode <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 298" />.
+
+Lo que se pierde es velocidad. Un procesador tiene circuitos para traer la instrucción siguiente, separar sus partes y saltar a lo que haya que hacer. La máquina virtual hace esas tres cosas con instrucciones normales, y las repite por cada bytecode, aunque el bytecode solo sume dos números. En <C id="maquina-virtual" /> construirás una y se verá cuánto pesa.
+
+Que haya bytecode no dice todavía cómo se va a ejecutar. Se puede interpretar, como acabo de contar, o usarlo como parada en el camino hacia el código máquina.
+
+## Traducir antes de repartir
+
+<Desarrolla tema="compilacion-anticipada" />
+
+El camino de C es llegar hasta el código máquina en el ordenador de quien hace el programa, y repartir el ejecutable. Es la <Define id="compilacion-aot">compilación anticipada</Define>, que en inglés se abrevia AOT. Quien recibe el programa no necesita un compilador ni espera a que trabaje, y quien lo prepara puede dejarlo optimizando el rato que quiera.
+
+A cambio, el compilador trabaja sin haber visto el programa en marcha. No sabe en qué procesador se ejecutará, y si usa una instrucción que solo tienen los nuevos, en los viejos no funciona. No sabe qué lado de un `if` se toma casi siempre. (Se le puede decir. Se compila, se ejecuta con datos de ejemplo apuntando por dónde pasa y se compila otra vez con los apuntes. Es la <T id="optimizacion-guiada-por-perfil" adelanto="compilar dos veces, la segunda con lo que se apuntó al ejecutar la primera">optimización guiada por perfiles</T>.)
+
+Y en algunos lenguajes hay algo peor que no sabe. En esta función de JavaScript no pone por ningún lado qué son `a` y `b`:
+
+<Codigo ejemplo="lenguaje-e-implementacion/v8" archivo="suma.js" region="suma" />
+
+Pueden ser enteros, decimales o textos, y distintos en cada llamada. Un compilador que no pueda esperar tiene que escribir código para todos los casos, y casi todo ese código será para preguntar qué ha llegado. Python tiene el mismo problema. Con `javac` no pasaba porque los tipos estaban escritos.
+
+## Traducir con el programa ya en marcha
+
+<Desarrolla tema="compilar-mientras-se-ejecuta" />
+
+Si lo que falta es ver el programa funcionando, se puede compilar entonces. Eso es la <Define id="compilacion-jit">compilación sobre la marcha</Define>, o JIT, por *just in time*. John Aycock escribió una historia de la idea y usa una definición muy amplia, cualquier traducción que se haga después de que el programa haya empezado <F id="05-2003-aycock-brief-history-of-jit" en="p. 97" />.
+
+Con esa definición, la cosa es tan vieja como los lenguajes. El primer ejemplo publicado que encuentra es el artículo de <C id="lisp">Lisp</C> de 1960 <F id="05-2003-aycock-brief-history-of-jit" en="§2.1, p. 98" />. McCarthy cuenta en una lista de detalles que las funciones compiladas iban unas sesenta veces más rápido que interpretadas, y que compilar era tan rápido que no valía la pena perforar el resultado en tarjetas para otro día <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="p. 30" />. Se compilaba, se usaba y se tiraba.
+
+Quedaba por decidir qué se compila. Lo primero que apetece es compilarlo todo, y suele ser mala idea, porque compilar lleva tiempo y el programa está esperando. En 1974, Gilbert Hansen hizo un FORTRAN que se optimizaba solo mientras corría, y para eso tuvo que contestar a tres preguntas, qué trozos optimizar, cuándo y cómo <F id="05-2003-aycock-brief-history-of-jit" en="§2.5, p. 100" />. Su respuesta sigue siendo la de casi todos. A cada trozo se le pone un contador, y cuando el contador llega a un número, se compila. Cada vez que vuelve a llegar se le hace una pasada más.
+
+Funciona porque los programas se repiten mucho en muy poco sitio. La mayor parte del tiempo se va en una parte pequeña del código, y con unos cuantos contadores se encuentra.
+
+## Un Smalltalk que cupo en un ordenador normal
+
+<Desarrolla tema="traduccion-dinamica-de-smalltalk" />
+
+En Smalltalk no hay más que <C id="objetos-y-abstraccion">objetos que se mandan mensajes</C>, y a principios de 1982 solo iba a una velocidad aceptable en máquinas que no se vendían y a las que se les podía cambiar el microcódigo <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 297" />. L. Peter Deutsch y Allan Schiffman lo querían en un ordenador con un microprocesador corriente. No podían cambiar el bytecode, porque buena parte del sistema, con su depurador, estaba escrita en Smalltalk y contaba con que fuera ese.
+
+Lo que hicieron, y contaron en 1984, fue dejarlo como estaba y traducirlo a escondidas. Cuando se va a ejecutar un método, tiene que estar en código máquina. Si no está, la llamada falla, entra el traductor, traduce ese método y la llamada sigue <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 298" />. Lo traducido se guarda en la memoria. Si hace falta sitio se tira, sin guardarlo en el disco, porque cuesta menos volver a traducirlo que leerlo.
+
+Tenían cinco versiones que se podían cambiar por otra, y las midieron con las mismas pruebas:
+
+<Comparativa titulo="Un mismo Smalltalk, interpretado y traducido, en 1984">
+
+| Cómo | Tamaño de los métodos | Tiempo |
+| --- | --- | --- |
+| Intérprete | 1 <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 301" /> | 1 <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 301" /> |
+| Traductor sencillo | 2,35 <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 301" /> | 0,686 <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 301" /> |
+| El mismo, con caché en línea | 3,45 <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 301" /> | 0,625 <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 301" /> |
+| Traductor que optimiza | 5 <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 301" /> | 0,564 <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 301" /> |
+| El mismo, con caché en línea | 5,03 <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 301" /> | 0,515 <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 301" /> |
+
+</Comparativa>
+
+El mejor tardaba la mitad que el intérprete y ocupaba cinco veces más. La caché en línea de la tabla es la otra idea del artículo, y ha durado más que el propio Smalltalk.
+
+## Preguntar una vez y apuntar la respuesta
+
+<Desarrolla tema="cache-en-linea" />
+
+En Smalltalk, dibujar una figura es mandarle un mensaje. Hasta sumar dos números lo es. Para saber qué hacer con un mensaje hay que buscar el método en la clase del objeto, y si no está, en la clase de la que hereda, y así hacia arriba. En Python se escribe en dos líneas:
+
+<Codigo ejemplo="lenguaje-e-implementacion/cache" archivo="envios.py" region="busca" />
+
+Eso se hace en cada envío. Deutsch y Schiffman se fijaron en que, en un punto dado del programa, el objeto que llega suele ser de la misma clase que el de la última vez <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 300" />. La línea que dibuja los botones casi siempre recibe botones. Así que el resultado de la búsqueda se puede apuntar en la propia línea:
+
+<Codigo ejemplo="lenguaje-e-implementacion/cache" archivo="envios.py" region="envio" />
+
+Un `Envio` es un sitio del código, y recuerda una clase y un método. Si llega un objeto de esa clase, usa el método sin buscarlo. Si llega otro, busca y se queda con lo nuevo. Es una <Define id="cache-en-linea">caché en línea</Define>, y el nombre viene de dónde está, metida entre las instrucciones. En aquel Smalltalk, lo que había al principio era una llamada a la rutina que busca. La primera vez, la rutina escribía encima de esa llamada otra que iba directa al método, y al lado, la clase. Los autores avisan de que un programa que se modifica a sí mismo está mal visto, y de que ellos lo hacen con cuidado.
+
+Voy a mandar mil veces el mensaje `area` desde el mismo sitio. Primero a mil círculos, luego a 500 círculos seguidos de 500 cuadrados, y después a los mismos mil, uno de cada clase.
+
+<Predice id="uno-de-cada" pregunta="¿Cuántas veces habrá que buscar el método en la última tanda, la que alterna un círculo y un cuadrado?">
+  <Opcion>Dos, una por cada clase</Opcion>
+  <Opcion>500, la mitad</Opcion>
+  <Opcion correcta>Mil</Opcion>
+  <Respuesta>
+  <Salida ejemplo="lenguaje-e-implementacion/cache" paso="envios" />
+
+  Solo se recuerda la última clase, y la última siempre es la otra. Los objetos son los mismos que en la segunda tanda, donde bastaba con buscar dos veces.
+
+  </Respuesta>
+</Predice>
+
+En los programas de verdad acertaba alrededor del 95 % de las veces, según lo que midieron ellos y lo que midió por su lado un grupo de Berkeley <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 300" />. Quiere decir que en 95 de cada cien envíos el objeto era de la misma clase que el anterior que había pasado por allí. Con una sola tabla para todo el programa, que es lo que se usaba antes, se llegaba al 85 o al 90.
+
+Un acierto así no hace el programa veinte veces más rápido. En sus pruebas ganaban un 9 o un 10 %, cuando a mano habían calculado cerca de un 20, y reconocen que no saben explicar la diferencia <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 300" />. Con todo, la idea está hoy en la máquina de Java <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§6" />, en <C id="cpython-en-marcha">la de Python</C> y en los navegadores. Para quien vino después, lo más valioso era que en ese hueco queda escrito qué ha pasado por ahí.
+
+## Un lenguaje que no se dejaba compilar
+
+<Desarrolla tema="self-y-los-prototipos-rapidos" />
+
+<Hito id="ms-1987-ungar-self-prototypes-jit">En 1987</Hito>, David Ungar y Randall Smith presentaron Self, que llevaba lo de los mensajes hasta el final. Smalltalk tenía clases y variables, y ellos quitaron las dos cosas. Los objetos se crean copiando otro objeto, y leer un dato es mandarse un mensaje a uno mismo, que en inglés es *self* <F id="05-1987-ungar-smith-self-power-of-simplicity" en="p. 2" />. Buscaban un lenguaje con pocas ideas y que diera para mucho.
+
+Para quien tenía que ejecutarlo era un problema muy serio. Donde C suma dos variables, Self manda varios mensajes, y cada mensaje es una búsqueda y una llamada. Los que hicieron sus compiladores escribieron que, si no se metían unas funciones dentro de otras, el rendimiento sería pésimo <F id="05-1992-holzle-chambers-ungar-dynamic-deoptimization" en="p. 1" />.
+
+De ahí salieron varias técnicas que siguen en uso <F id="05-1992-holzle-chambers-ungar-dynamic-deoptimization" en="§2.1, p. 2" />. Se compila una versión de cada método para cada clase de objeto que lo recibe, y dentro de esa versión ya se sabe a quién van los mensajes a uno mismo. Como se sabe, no hace falta buscar, y el método llamado se puede copiar en el sitio de la llamada. Y cuando un valor puede ser de dos tipos, lo que viene detrás se compila dos veces, una para cada uno.
+
+El segundo de sus compiladores hacía un código muy bueno y tardaba en hacerlo entre 15 y 35 veces más que el primero, tanto que muchos usuarios no lo quisieron <F id="05-2003-aycock-brief-history-of-jit" en="§2.7.2, p. 102" />. Lo arreglaron de dos maneras. Dejaron de compilar los casos raros, y en su lugar ponían una salida que llamaba otra vez al compilador si algún día hacía falta. Y en el tercero empezaban compilando deprisa y mal, contaban, y solo volvían a compilar a conciencia lo que se usaba mucho, con lo que habían visto pasar por cada envío. La máquina virtual de Java y las de los navegadores están hechas con esa receta.
+
+## Depurar un código que ya no se parece al tuyo
+
+<Desarrolla tema="desoptimizar-para-depurar" />
+
+En Self se programaba con el programa en marcha, y había que poder pararlo en cualquier línea. Con el código optimizado no era fácil. El ejemplo del artículo cabe en un renglón <F id="05-1992-holzle-chambers-ungar-dynamic-deoptimization" en="§2.2.3, pp. 2 y 3" />:
+
+```text
+i := 3; j := 4; k := i + j;
+```
+
+El compilador ve que la suma da siempre 7 y escribe directamente `k := 7`. Ahora alguien para el programa justo antes de la última orden, cambia `j` por 10 y le dice que siga. Espera un 13, y saldrá un 7, porque la suma no está. Con las funciones copiadas dentro de otras pasa algo parecido. Si `A` llama a `B` y el compilador ha metido `B` dentro de `A`, en la pila hay un solo <T id="marco-de-llamada">marco</T>, y quien mire quién ha llamado a quién no verá a `B`.
+
+Lo normal era conformarse, y o se optimizaba o se depuraba. Urs Hölzle, Craig Chambers y David Ungar encontraron otra salida en 1992. Mientras nadie mira, corre el código optimizado. Si alguien lo para, se cambia en ese momento por el que no lo está, como si nunca se hubiera optimizado. Es la <Define id="desoptimizacion">desoptimización</Define>.
+
+Para hacerlo, el compilador tiene que dejar notas. En cada sitio en el que el programa se puede parar, dice qué funciones estaban en marcha y dónde está cada una de sus variables, que puede ser un registro, un hueco de la pila o un número que ya se sabía, como el 7. Con esa nota se quita el marco optimizado, se ponen en su lugar los que habría, uno por función, se rellenan y se sigue <F id="05-1992-holzle-chambers-ungar-dynamic-deoptimization" en="§3.2, pp. 4 y 5" />.
+
+Las notas estorban al optimizador, que no puede perder ningún valor que alguien vaya a pedir. Por eso solo hay notas al entrar en una función y al final de cada vuelta de un bucle, que son los únicos sitios en los que se deja parar <F id="05-1992-holzle-chambers-ungar-dynamic-deoptimization" en="§3.4, p. 6" />. Entre dos de ellos pasan unas pocas docenas de instrucciones, y nadie nota el retraso.
+
+## Apostar, si se puede volver
+
+<Desarrolla tema="especular-y-volver-atras" />
+
+Con una vuelta atrás que funciona en cualquier momento, el compilador puede hacer algo que antes era una temeridad, escribir código que solo vale si se cumple una condición que no ha podido demostrar.
+
+HotSpot, la máquina virtual de Java, lo hace desde hace más de veinte años. Empieza interpretando el bytecode, y cuenta cuántas veces se entra en cada método y cuántas vueltas dan sus bucles. Pasado un límite, lo compila <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§2" />. Al hacerlo mira qué ha apuntado el intérprete. Si en una llamada siempre ha llegado un objeto de la misma clase, copia allí el método de esa clase, y delante pone una comprobación. No escribe qué hacer si falla. En ese lado deja lo que llaman una trampa poco común, *uncommon trap*, que es un trampolín de vuelta al intérprete <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§5 y §6" />.
+
+Al caer en ella se desoptimiza, igual que en Self, y la llamada que estaba a medias la termina el intérprete. El código se marca para que no lo use nadie más, y el método se vuelve a compilar cuando toque, ya sin suponer aquello. A esto se le llama <Define id="optimizacion-especulativa">optimización especulativa</Define>.
+
+El resultado del programa no se arriesga. En cada sitio por el que se puede salir está anotado cuánto vale cada variable, y el intérprete sigue desde esa misma instrucción, sin repetir lo que ya estaba hecho. Lo que se juega es tiempo. Si la suposición se cumple, se ahorra en cada llamada. Si no se cumple, se han pagado una compilación, una vuelta atrás y otra compilación.
+
+<Instrumento id="ins-especular-y-volver" escena="llega-un-texto" />
+
+En esta mesa los precios están inventados, para que la historia quepa en veinte llamadas. Compilar de verdad cuesta lo que miles de sumas. Mira en qué momento sale a cuenta haber compilado en «Siempre lo mismo», y qué ocurre cuando en medio llega un solo texto.
+
+## Una suma de V8, por dentro
+
+<Desarrolla tema="leer-una-desoptimizacion" />
+
+Todo lo anterior se puede ver en una función de una línea. V8 es la máquina de JavaScript que llevan Node y Chrome, y tiene opciones para enseñar lo que hace. Voy a llamar 200 000 veces a `suma` con enteros y después una con textos:
+
+<Codigo ejemplo="lenguaje-e-implementacion/v8" archivo="suma.js" />
+
+Primero la compila a bytecode:
+
+<Salida ejemplo="lenguaje-e-implementacion/v8" paso="bytecode" />
+
+`Ldar a1` carga el segundo argumento y `Add a0` le suma el primero. Es una suma para todo, porque en el texto no pone de qué. El `[0]` del final es el número de un hueco, y en él se apunta lo que ha pasado por esa suma. V8 lo enseña si se le piden sus funciones internas. Aquí se mira cuatro veces, y entre medias se suma algo:
+
+<Salida ejemplo="lenguaje-e-implementacion/v8" paso="apunte" />
+
+`SignedSmall` son enteros pequeños, `Number` es cualquier número y `Any`, cualquier cosa. Es la caché en línea de Smalltalk puesta en una suma. Lo apuntado se va ensanchando y no se estrecha, así que después de un texto ese hueco ya no volverá a decir `Number`.
+
+V8 llama *Smi* a los enteros pequeños, y los guarda de una forma especial. En Node, un valor ocupa ocho bytes. Si el último bit es un 1, los ocho dicen dónde está un objeto. Si es un 0, en la mitad de arriba hay un entero y no hace falta ningún objeto. Con eso ya se puede leer el código máquina que sale después de las 200 000 llamadas. He quitado la entrada y la salida de la función:
+
+<Salida ejemplo="lenguaje-e-implementacion/v8" paso="codigo" />
+
+La primera columna es la posición de cada instrucción. En la 19 se lee `a`. `testb` mira su último bit, y `jnz` salta a la posición `a0` si es un 1, o sea, si `a` no es un entero pequeño. `sarq` baja la mitad de arriba y deja el número, y el `movl` que viene detrás pone a cero la otra mitad del registro. Luego se hace lo mismo con `b`. La suma es la de la posición 47. Detrás, `jo` salta a `a8` si el resultado no cabe, y `shlq` lo vuelve a poner en la mitad de arriba. Son dieciséis instrucciones, y una de ellas es la suma.
+
+Abajo están las tres salidas, y V8 ha apuntado el motivo de cada una. En las dos primeras lo que ha llegado no era un Smi. En la tercera, la suma se ha desbordado.
+
+Deutsch y Schiffman tenían un caso especial para `+`, porque en Smalltalk también era un mensaje. Su traductor escribía una comprobación de que los dos eran enteros pequeños, la suma y una comprobación de que cabía. Si algo fallaba, se mandaba el mensaje de siempre <F id="05-1984-deutsch-schiffman-efficient-smalltalk80" en="p. 300" />. Cuarenta años después las tres piezas son las mismas, y ha cambiado lo que pasa cuando fallan.
+
+Al llegar los textos se ve la vuelta atrás. Este es el aviso que escribe V8, sin las direcciones de memoria, y debajo lo que imprime el programa:
+
+<Salida ejemplo="lenguaje-e-implementacion/v8" paso="traza" />
+
+*Bailout* es saltar en paracaídas. `deopt-eager` quiere decir que se abandona el código en ese mismo momento, sin esperar a que acabe la función. El motivo es `not a Smi`, y la salida, la número 0, la que está en `a0`. `bytecode offset 2` es por dónde tiene que seguir el intérprete, y en la lista del bytecode el 2 es justo `Add`. La suma se hace allí, con los textos, y el programa no se entera.
+
+El código compilado se ha tirado. Si después se vuelve a llamar 200 000 veces con enteros, V8 compila otra vez, y lo que sale es esto:
+
+<Salida ejemplo="lenguaje-e-implementacion/v8" paso="segunda" />
+
+Lee los dos argumentos, prepara un dato más que necesita la rutina y llama a `Add`, una suma general que mira ella lo que le ha llegado. Ya no hay comprobaciones ni salidas, porque no se supone nada. Una sola llamada con textos ha hecho que todas las demás, que eran de enteros, pierdan su instrucción. Esto explica un consejo que se da a quien escribe JavaScript que tenga que ir rápido, que a una misma función le lleguen siempre datos de la misma clase.
+
+(Para que la salida sea la misma cada vez he apagado el compilador intermedio de V8 y le he hecho compilar sin otros hilos. En un uso normal hay más pasos, y la vuelta atrás puede ser desde otro nivel.)
+
+## Cuánto se gana
+
+<Desarrolla tema="medir-el-jit" />
+
+El JIT se puede apagar. En Node se hace con `--jitless`, y en Java con `-Xint`, que lo deja todo en manos del intérprete. Así se puede ejecutar el mismo programa de las dos maneras y comparar. Este bucle suma restos:
+
+<Codigo ejemplo="lenguaje-e-implementacion/con-y-sin" archivo="dias.js" region="bucle" />
+
+Mido el tiempo de procesador que gasta el proceso entero, para contar también lo que trabaja el hilo que compila, y divido lo que gasta sin JIT entre lo que gasta con él:
+
+<Salida ejemplo="lenguaje-e-implementacion/con-y-sin" paso="node" />
+
+Con cincuenta millones de vueltas, el intérprete gasta varias veces más. Con cien mil andan parecidos, y con mil gasta menos el que no compila. Compilar tiene un precio que se paga una vez, y cada vuelta en código máquina devuelve un poco. En mil vueltas no da tiempo. Los números de las dos primeras filas bailan bastante de una medida a otra, así que quédate con quién va delante.
+
+El mismo bucle en Java, solo con el tamaño grande:
+
+<Salida ejemplo="lenguaje-e-implementacion/con-y-sin" paso="java" />
+
+De una medida como esta no se puede sacar que JavaScript gane más que Java con su JIT, ni que uno sea más rápido que otro. Es un bucle, en un ordenador, con la forma que mejor le viene a un compilador. Un programa que pasa el rato esperando a la red no notaría nada. En el documento de 1996 se decía que el bytecode de Java convertido en código máquina iba más o menos como C o C++ <F id="05-1996-gosling-mcgilton-java-wp-08-performance-comparisons" en="§8.1" />. Las únicas cifras que daba, justo encima, eran del intérprete.
+
+En <C id="compilacion-jit" /> se mira esto con más cuidado, y también cómo se mide un programa que cambia mientras se le mide.
+
+## Grabar una vuelta
+
+<Desarrolla tema="jit-por-trazas-y-metatrazas" />
+
+V8 y HotSpot compilan funciones. Hay otra manera de elegir qué se compila, y parte de que los programas pasan casi todo el tiempo en bucles y de que las vueltas de un bucle se parecen <F id="05-2012-bolz-meta-tracing-jit-rpython-thesis" en="§2.3, p. 15" />. Cuando un bucle ha dado bastantes vueltas, el intérprete graba la siguiente. Apunta cada operación que hace, en fila, y al llegar otra vez al principio deja de grabar. Esa lista se llama traza, y es lo que compila un <T id="jit-de-trazas" adelanto="un compilador que traduce el camino que siguió una vuelta de un bucle en lugar de funciones enteras">JIT de trazas</T>.
+
+Este bucle suma los números, y resta los que acaban en cero:
+
+```python
+while i < n:
+    if i % 10 == 0:
+        s = s - i
+    else:
+        s = s + i
+    i = i + 1
+```
+
+Lo he pasado a mano a un bytecode de ocho instrucciones para un intérprete pequeño que graba la cuarta vuelta:
+
+<Codigo ejemplo="lenguaje-e-implementacion/trazas" archivo="traza.py" region="programa" />
+
+En esa vuelta `i` vale 3, y no pasa por la resta. En la traza no puede salir. Lo que sale es una comprobación, que se llama guarda:
+
+<Salida ejemplo="lenguaje-e-implementacion/trazas" paso="solo-traza" />
+
+No hay saltos ni ramas, y por eso es tan fácil de optimizar. Cada guarda dice en qué instrucción del bytecode hay que seguir si falla. El trozo que da vueltas por la traza es corto:
+
+<Codigo ejemplo="lenguaje-e-implementacion/trazas" archivo="traza.py" region="ejecuta" />
+
+<Predice id="vueltas-en-la-traza" pregunta="El bucle da mil vueltas. Tres se interpretan antes de grabar y otra se graba. ¿Cuántas de las demás se dan enteras en la traza?">
+  <Opcion>Las 996</Opcion>
+  <Opcion correcta>Unas novecientas</Opcion>
+  <Opcion>Solo las que van hasta el primer número acabado en cero</Opcion>
+  <Respuesta>
+  <Salida ejemplo="lenguaje-e-implementacion/trazas" paso="cuenta" />
+
+  Las que se salen son una de cada diez, más la última, en la que falla la guarda del final. En esas, lo que queda de vuelta lo hace el intérprete, y la siguiente entra otra vez en la traza.
+
+  </Respuesta>
+</Predice>
+
+Si una guarda falla a menudo se graba otra traza que empieza en ella, y así el bucle acaba teniendo una para cada camino que se usa <F id="05-2012-bolz-meta-tracing-jit-rpython-thesis" en="§2.3, p. 16" />. Una función llamada desde el bucle no necesita nada especial. Lo que hace se graba como todo lo demás, y en la traza queda copiada.
+
+PyPy es otra implementación de Python, y usa este sistema de una manera curiosa. Su intérprete está escrito en RPython, una parte de Python que se puede compilar. Quienes lo hicieron no querían escribir un JIT para Python, porque luego habría que escribir otro para Ruby y otro para el lenguaje siguiente. Lo que graban es el intérprete. El programa que se está ejecutando es Python, pero las operaciones que se apuntan son las que hace el intérprete para ejecutarlo <F id="05-2012-bolz-meta-tracing-jit-rpython-thesis" en="§4.1, p. 25" />. Así, quien escriba en RPython un intérprete de cualquier lenguaje se encuentra con un JIT casi hecho. Lo llaman *meta-tracing*, metatrazas. Para que en la traza salga una vuelta del programa y no una del intérprete hay que darle un par de pistas, y cuáles son se cuenta en <C id="compilacion-jit" />.
+
+## Lo que corre a tu lado
+
+<Desarrolla tema="runtime" />
+
+Este programa escribe un saludo y cuántos hilos tiene su proceso:
+
+<Codigo ejemplo="lenguaje-e-implementacion/runtime" archivo="hola.c" />
+
+Lo he escrito también en Python, en JavaScript y en Java. Estos son los cuatro saludos, en ese orden:
+
+<Salida ejemplo="lenguaje-e-implementacion/runtime" paso="hilos" />
+
+El programa de Java no crea ningún hilo. Los nombres dicen qué hacen los demás. Linux los corta a quince letras:
+
+<Salida ejemplo="lenguaje-e-implementacion/runtime" paso="java" />
+
+`C1` y `C2` son los dos compiladores de HotSpot. `G1` y `GC` son el recolector, que busca la memoria que ya no usa nadie. `Finalizer` y `Reference Handler` avisan cuando un objeto desaparece, y `Signal Dispatcher` atiende las señales del sistema. Los dos que se llaman `java` son el que arrancó el programa y el que ejecuta `main`. Para escribir una línea se han puesto en marcha dos compiladores y un recolector.
+
+Todo eso es el <Define id="runtime">runtime</Define>, lo que tiene que estar funcionando mientras el programa corre para que se cumpla lo que promete el lenguaje. Suele llevar el recolector, la carga de módulos, las excepciones y los hilos. En un lenguaje que va dentro de una máquina virtual está en ella. En Go, que se compila antes, va una copia dentro de cada ejecutable, con su recolector <F id="06-2021-nystrom-crafting-interpreters-02-map-of-the-territory" en="§2.1.8" />. C también tiene uno, aunque sea pequeño. Antes de `main` alguien prepara los argumentos, y después alguien vacía los archivos que se han quedado a medias.
+
+Como es parte de la implementación, un mismo lenguaje puede tener varios muy distintos. CPython recupera un objeto en cuanto nadie lo apunta. Su propia documentación pide que no se cuente con ello, porque otras implementaciones actúan de otra forma <F id="08-guide-2026-python-datamodel" en="§3.1" />. PyPy no lleva esa cuenta <F id="05-2026-pypy-architecture-overview" en="«Garbage Collectors»" />. Su recolector pasa de vez en cuando, y un programa que abre archivos y no los cierra puede ir bien en el primero y quedarse sin descriptores en el segundo. El lenguaje es el mismo, y el programa se fiaba de algo que el lenguaje no había prometido.
+
+## Las tres implementaciones de L
+
+<Desarrolla tema="tres-implementaciones-de-l" />
+
+En lo que queda de volumen vas a construir un lenguaje pequeño, que se llama L, y lo vas a ejecutar de tres maneras. Se parece a esto:
+
+<Codigo ejemplo="bajar-a-llvm/de-l" archivo="suma.l" />
+
+La primera implementación recorre el árbol del programa, y está en <C id="interprete" />. La segunda lo compila a un bytecode y lo ejecuta con una <C id="maquina-virtual">máquina virtual</C>. La tercera lo pasa a la forma intermedia de LLVM, y de ahí sale un <C id="bajar-a-llvm">ejecutable</C> como los de C.
+
+Para que las tres sean L hace falta haber dicho antes qué es L sin nombrar a ninguna. Es lo que hacía la norma de C con su lista. En L se tiene que ver igual lo que el programa escribe. Si falla, el fallo tiene que ser el mismo, en la misma línea y después de haber escrito lo mismo. Y como L pone un límite a los pasos que puede dar un programa, los tres tienen que contar los pasos igual, o uno se pararía antes que otro. No tienen que coincidir ni el tiempo ni la memoria.
+
+Comprobarlo con unos cuantos programas elegidos no convence a nadie. En cada capítulo hay un programa que inventa otros al azar, los ejecuta con dos implementaciones y compara las salidas. Este es el final del último, con el intérprete a un lado y lo que sale de LLVM al otro:
+
+<Salida ejemplo="bajar-a-llvm/de-l" paso="compara" />
+
+L no tendrá JIT. En L los tipos se saben antes de ejecutar, como en Java, y sus programas acaban enseguida. Con lo que has visto en este capítulo, ya puedes decir por qué no compensaría.
+
+## Ejercicios
+
+<Ejercicio id="cuando-traduce" titulo="Cuándo traduce y a qué" tipo="lapiz">
+
+Di de cada uno de estos programas a qué traduce, cuándo lo hace y qué queda en el disco cuando acaba:
+
+1. `clang`, con un programa de C.
+2. CPython, con un módulo que se importa.
+3. `java Cuadrados.java`.
+4. Node, con `suma.js`.
+5. Un navegador que recibe una página con JavaScript.
+
+¿Cuáles son intérpretes?
+
+<Pista>
+
+Hay uno que no ejecuta nada, y dos que hacen lo mismo.
+
+</Pista>
+
+<Solucion>
+
+1. A código máquina, antes de ejecutar. Queda el ejecutable, y `clang` no lo ejecuta.
+2. A bytecode, al importar. Queda el `.pyc`, para no repetirlo la próxima vez.
+3. A bytecode, y después HotSpot pasa a código máquina lo que se use mucho. No queda nada en el disco.
+4. A bytecode en cuanto hace falta cada función, y a código máquina las que se usan mucho, con un compilador rápido y otro mejor. No queda nada.
+5. Lo mismo que Node, si es Chrome, porque llevan la misma máquina. Algunos navegadores guardan el bytecode de las páginas que se visitan a menudo.
+
+Del 2 al 5 ejecutan el programa que se les da, y en ese sentido son intérpretes. Los cuatro llevan dentro al menos un compilador. El 1 es el único que no ejecuta nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuando-compilar" titulo="El mejor momento" tipo="instrumento">
+
+En esta historia hay veinticuatro llamadas. Las tres primeras traen enteros, y a partir de la cuarta, una de cada dos trae un decimal:
+
+<Instrumento id="ins-especular-y-volver" escena="elige-el-umbral" />
+
+1. Busca con cuántas llamadas conviene compilar para gastar lo menos posible.
+2. Con dos se gasta más que con una. ¿Por qué, si en las dos se compila dos veces?
+3. ¿Serviría ese número para otro programa?
+
+<Solucion>
+
+1. Con cuatro. La cuarta llamada es la primera que trae un decimal, y en ese momento se compila un código que vale para enteros y decimales. No se vuelve a compilar, y se gastan 140 pasos. Con cinco son 148, porque se interpreta una llamada más.
+2. Con una se gastan 204, y con dos, 220. En los dos casos el primer código solo sabe de enteros y se tira al llegar el decimal. Después de tirarlo hay que volver a llegar al número. Con uno se compila enseguida, y con dos hay que interpretar otra llamada antes. Al principio también se interpreta una más.
+3. No. Depende de cuándo llega el primer dato distinto, y eso no se sabe hasta que llega. Esperar más hace que se vea más y que se interprete más. Por eso las máquinas de verdad tienen un número fijo, elegido probando con muchos programas, y una vuelta atrás por si acaso.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="donde-se-cruzan" titulo="Dónde se cruzan" tipo="codigo">
+
+Copia `dias.js` con este final, que escribe los microsegundos de procesador que ha gastado:
+
+<Codigo ejemplo="lenguaje-e-implementacion/con-y-sin" archivo="dias.js" />
+
+1. Ejecútalo con `node dias.js 50000000` y con `node --jitless dias.js 50000000`. Repite con diez veces menos vueltas, y otra vez con diez veces menos. ¿Qué le pasa a la proporción?
+2. Sin JIT, ¿cuánto cambia el tiempo cuando se divide entre diez el número de vueltas? ¿Y con él?
+3. Busca más o menos el número de vueltas con el que empatan.
+
+<Pista>
+
+Escribe el gasto con JIT como una cantidad fija más un poco por cada vuelta.
+
+</Pista>
+
+<Solucion>
+
+1. Va bajando, y con pocas vueltas llega a ponerse por debajo de 1. No baja siempre al mismo paso, porque Node tiene dos compiladores. El rápido entra enseguida y el que optimiza tarda más en hacerlo y en acabar. Con mil vueltas hay veces en las que no llega a empezar, y con diez mil ya trabajan los dos, de modo que el precio se paga en dos plazos.
+2. Sin JIT se divide también, más o menos entre diez, mientras no se llegue a números tan pequeños que lo que se mide es el arranque. Con JIT baja menos, porque hay una parte que no depende de las vueltas, lo que cuesta compilar.
+3. En el ordenador de este libro está alrededor de cien mil. Si compilar cuesta $C$, una vuelta interpretada $a$ y una compilada $b$, empatan cuando $n \cdot a = C + n \cdot b$, o sea, en $n = C / (a - b)$. Un bucle con más trabajo dentro de cada vuelta tendría $a - b$ mayor y empataría antes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="java-sin-jvm" titulo="Java sin máquina virtual" tipo="diseno">
+
+Quieres convertir `Cuadrados.java` en un ejecutable que funcione en un ordenador sin Java:
+
+<Codigo ejemplo="lenguaje-e-implementacion/sin-ejecutable" archivo="Cuadrados.java" />
+
+1. ¿Qué partes del runtime tendrías que meter en el archivo? ¿Cuáles sobran?
+2. En otro programa hay una línea `Class.forName(args[0])`, que carga la clase cuyo nombre se escribe al arrancar. ¿Qué cambia?
+3. ¿Qué optimizaciones de las de este capítulo pierdes? ¿Hay alguna que ganes?
+
+<Solucion>
+
+1. Lo que hay detrás de `System.out.println`, que es bastante, porque pasa el número a texto, lo codifica y lo manda al sistema. Algo que pida memoria para el texto y para `args`, y un recolector, aunque aquí no llegue a pasar. Las excepciones, porque casi cualquier método puede lanzar una. Sobran el intérprete, los dos compiladores, el verificador y el <T id="cargador-de-clases" adelanto="la parte de la JVM que busca cada clase la primera vez que hace falta y la mete en la memoria">cargador de clases</T>, ya que no va a llegar bytecode nuevo.
+2. Deja de saberse qué clases hacen falta. O se mete el cargador con un intérprete, y se está otra vez al principio, o se pide a quien compila una lista de las clases que se podrán cargar y las demás dan error. Lo segundo es lo que hacen los compiladores anticipados de Java, y el programa ya no se comporta igual que en la JVM.
+3. No se puede suponer lo que se vería en marcha, y no hay adónde volver si algo falla. A cambio, si se sabe que no se cargarán más clases, se sabe seguro qué métodos existen, y algunas cosas que la JVM tenía que suponer y vigilar aquí se demuestran. También se ahorra el arranque.
+
+</Solucion>
+
+</Ejercicio>

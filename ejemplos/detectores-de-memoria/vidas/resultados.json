@@ -1,0 +1,37 @@
+{
+  "id": "detectores-de-memoria/vidas",
+  "huella": "955226968ce2b31a5eba876dd334c9c0093cd279c412b0c18dc7bdd48193aa86",
+  "huellas": {
+    "manifiesto": "fff7dd03454fad7ce6a00b54b4e00f2b65487b6271c7a6b87fff33d9b76fcf82",
+    "archivos": [
+      {
+        "nombre": "vidas.c",
+        "huella": "331e62503e8fab5305b713d782c61e958496d76247f122b0549a64c9f6864aee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:27:38.407Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "clang -std=c23 -g -O0 -fsanitize=memory vidas.c -o vidas && ./vidas 2>&1 | grep -E 'WARNING|vidas.c:|SUMMARY' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 ‹A› in main vidas.c:5:15\nSUMMARY: MemorySanitizer: use-of-uninitialized-value vidas.c:5:15 in main\n"
+    },
+    {
+      "id": "optimizado",
+      "orden": "clang -std=c23 -g -O1 -fsanitize=memory vidas.c -o vidas && ./vidas; echo \"código $?\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "te quedan pocas\ncódigo 0\n",
+      "errores": ""
+    }
+  ]
+}

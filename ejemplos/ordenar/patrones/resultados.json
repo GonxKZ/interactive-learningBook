@@ -1,0 +1,46 @@
+{
+  "id": "ordenar/patrones",
+  "huella": "ade2ab6ca3c3f0937c362208bf1e3097137541854e72b3934e887e34215c5251",
+  "huellas": {
+    "manifiesto": "b837308f72045508fd343bbc29ee24dbeeb88f5d04f50e1d8e8c09f66ce1fa88",
+    "archivos": [
+      {
+        "nombre": "entradas.hpp",
+        "huella": "8afb04a7b864f020861f03fa074e9bd4a7bf26f5d3be828b5ce7e84f35c3483f"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "05bf6364ae9262810f4faa89f512f7fd1a52926e844cacec39c46b31f63fd862"
+      },
+      {
+        "nombre": "contar.rs",
+        "huella": "d90e44d0c7b2ee70156120a0a349e12e6639cd9c086503d43839fdb7c021ad82"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:00:27.327Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "comparaciones por elemento  std::sort  std::stable_sort\nal azar                         25.58             19.81\nen orden                        25.63             11.00\nal revés                        18.13              9.29\nal revés, por parejas           20.23             10.86\ndieciséis valores               18.35             19.42\nen orden, y mil sueltos         33.24             15.39\ndos mitades en orden            55.86             11.50\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 -O contar.rs -o contar-rs && ./contar-rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "comparaciones por elemento  sort_unstable   sort\nal azar                             20.66  20.89\nen orden                             1.00   1.00\nal revés                             1.00   1.00\nal revés, por parejas               22.48  21.77\ndieciséis valores                    5.20   5.20\nen orden, y mil sueltos             21.24  13.46\ndos mitades en orden                24.83   2.00\n",
+      "errores": ""
+    }
+  ]
+}

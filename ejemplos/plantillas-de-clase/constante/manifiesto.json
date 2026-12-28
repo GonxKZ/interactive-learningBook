@@ -1,0 +1,32 @@
+{
+  "id": "plantillas-de-clase/constante",
+  "titulo": "Un 3 y otro 3 que no son del mismo tipo",
+  "determinista": true,
+  "archivos": [
+    "constante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "constante",
+      "titulo": "`Constante<3>` y `Constante<3u>`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-1 4294967295"
+        }
+      }
+    },
+    {
+      "id": "constante-clang",
+      "titulo": "`Constante<3>` y `Constante<3u>`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-1 4294967295"
+        }
+      }
+    }
+  ]
+}

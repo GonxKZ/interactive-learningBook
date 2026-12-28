@@ -1,0 +1,54 @@
+{
+  "id": "patrones-de-juegos/tipos",
+  "huella": "584a7dc1d9d10110194718f7c823383280199b996128731d825de49204a52594",
+  "huellas": {
+    "manifiesto": "1f3d7c7e54ca7df6b08607aafd4de080102f2f4d071aab2b39938f21e377392e",
+    "archivos": [
+      {
+        "nombre": "drones.txt",
+        "huella": "5807528ed6ca529d9ead13fa64702006cf42ce07e5bfba4625670f4e1c2f1678"
+      },
+      {
+        "nombre": "tipos.hpp",
+        "huella": "ef218cd64082d413f2573bad380346119c95e8b6683ca8d267e9b8b23ef5c80a"
+      },
+      {
+        "nombre": "carga.cpp",
+        "huella": "0159e28bc11f2fea9e8c8423c56d9861dab74011646d82749107dd3c7efa943a"
+      },
+      {
+        "nombre": "leer.cpp",
+        "huella": "a933645b7be9ac0f2f0dce94a0e979a5d6b6b065cd0bf62536142ebbadb30c70"
+      },
+      {
+        "nombre": "leer.sh",
+        "huella": "fbe0c8a95a3a7dd8974a7191f84a99c60c93d68c0c81d531e5b12bf1a80239a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:42:22.972Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "carga",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror carga.cpp -o carga && ./carga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "preguntando al padre\n  dron        velocidad 6\n  pesado      velocidad 6\n  bombardero  velocidad 4\n  y ahora, el pesado: 9\ncopiando al cargar\n  dron        velocidad 6\n  pesado      velocidad 6\n  bombardero  velocidad 4\n  y ahora, el pesado: 6\nun dron ocupa 16 bytes, y con una clase por tipo, 16\nrapido sale de dorn, que no existe\n",
+      "errores": ""
+    },
+    {
+      "id": "leer",
+      "orden": "bash leer.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una clase por tipo             8\ncopiando al cargar             4\npreguntando a los padres      13\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "especulacion-y-spectre/cuatro-distancias",
+  "huella": "8a5c32bec4d478bb37c0cbb30bf725f1e1618b761bdf84f046cd2b5d7b19e866",
+  "huellas": {
+    "manifiesto": "dca0646993c05e04b9114a698dce9ed4b4d1c231bb975e56877c54dd5ee0e43a",
+    "archivos": [
+      {
+        "nombre": "distancias.c",
+        "huella": "29ba2841521b8bfc0f6441373917b6811622647cf170d5d250ff1e0735ba78f5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:55:22.878Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.9
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 distancias.c -o distancias && ./distancias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           una lectura   dieciséis en cadena\nrecién leída                   280               440\ntras leer otros 256 KiB          320               800\ntras leer otros 2 MiB            520              1960\ntras clflush                    1200             15000\n",
+      "errores": ""
+    }
+  ]
+}

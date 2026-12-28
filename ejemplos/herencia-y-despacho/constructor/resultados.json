@@ -1,0 +1,38 @@
+{
+  "id": "herencia-y-despacho/constructor",
+  "huella": "f764171b9de45eb2dacca26c2413439b72d8a76dd1fc6037a75406ec35780204",
+  "huellas": {
+    "manifiesto": "a6065e33dccb56654221f7f24bf137744527e3b0d78b7577d9e89a4c521c54b0",
+    "archivos": [
+      {
+        "nombre": "construir.cpp",
+        "huella": "87d6ecad1123ad9c1febb8ab73ec1b2bd29983a249def80390601891e95462e7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:26:09.376Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra construir.cpp -o construir && ./construir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al construir el Nodo:   soy un Nodo\nal construir el Numero: soy un Numero\nya hecho:               soy un Numero\nal destruir el Nodo:    soy un Nodo\n",
+      "errores": ""
+    },
+    {
+      "id": "tablas",
+      "orden": "g++ -std=c++23 -O0 -c construir.cpp && objdump -dr -C construir.o | awk '/>:$/ {f = $0; sub(/^[0-9a-f]+ </, \"\", f); sub(/>:$/, \"\", f)} /vtable for/ {t = $NF; sub(/[+]0x.*/, \"\", t); print f \" guarda la tabla de \" t}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Nodo::Nodo() guarda la tabla de Nodo\nNodo::~Nodo() guarda la tabla de Nodo\nNumero::Numero() guarda la tabla de Numero\nNumero::~Numero() guarda la tabla de Numero\n",
+      "errores": ""
+    }
+  ]
+}

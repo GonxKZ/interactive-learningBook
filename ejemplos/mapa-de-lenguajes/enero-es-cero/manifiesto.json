@@ -1,0 +1,32 @@
+{
+  "id": "mapa-de-lenguajes/enero-es-cero",
+  "titulo": "El 15 de enero de 2026 en cuatro lenguajes",
+  "archivos": ["mes.js", "Mes.java", "mes.c", "mes.py"],
+  "pasos": [
+    {
+      "id": "js",
+      "titulo": "En JavaScript",
+      "orden": "node mes.js",
+      "espera": { "clase": "exito", "salida": { "contiene": "0 126" } }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java, con la clase de 1996",
+      "orden": "javac -nowarn Mes.java 2>/dev/null && java Mes",
+      "espera": { "clase": "exito", "salida": { "contiene": "0 126" } }
+    },
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "clang -std=c23 -Wall -Wextra mes.c -o mes && ./mes",
+      "espera": { "clase": "exito", "salida": { "contiene": "0 126, que es el 15/01/2026" } }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 mes.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "1 2026" } }
+    }
+  ],
+  "determinista": true
+}

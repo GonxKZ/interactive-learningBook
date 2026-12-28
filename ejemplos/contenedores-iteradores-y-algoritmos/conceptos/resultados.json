@@ -1,0 +1,58 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/conceptos",
+  "huella": "7d3b09d78e61180c62b8d524c72a86cca88127eefd95e52ef4803f1b916cfab4",
+  "huellas": {
+    "manifiesto": "6992f582f96662889897c3d8569b3c08e103e81041b0b185ec69fda73ab47376",
+    "archivos": [
+      {
+        "nombre": "etiqueta.cpp",
+        "huella": "e7f589a7b3db44ce53e241f1d67f6b32363372015c15cc92245c393773793a6e"
+      },
+      {
+        "nombre": "escalera.cpp",
+        "huella": "80990b1f02aac6f0dbd3781c701b483f703eaa41b6411950c87bce173847f373"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:23:22.213Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "etiqueta",
+      "orden": "g++ -std=c++23 -Wall -Wextra etiqueta.cpp -o etiqueta && ./etiqueta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un salto\n2 pasos\nun salto\n2 pasos\n40 40\n",
+      "errores": ""
+    },
+    {
+      "id": "etiqueta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra etiqueta.cpp -o etiqueta && ./etiqueta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un salto\n2 pasos\nun salto\n2 pasos\n40 40\n",
+      "errores": ""
+    },
+    {
+      "id": "escalera",
+      "orden": "g++ -std=c++23 -Wall -Wextra escalera.cpp -o escalera && ./escalera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int*           contiguo\nvector         contiguo\ndeque          aleatorio\nlist           bidireccional\nforward_list   de avance\nistream        de entrada\nback_inserter  de salida\n",
+      "errores": ""
+    },
+    {
+      "id": "escalera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escalera.cpp -o escalera && ./escalera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int*           contiguo\nvector         contiguo\ndeque          aleatorio\nlist           bidireccional\nforward_list   de avance\nistream        de entrada\nback_inserter  de salida\n",
+      "errores": ""
+    }
+  ]
+}

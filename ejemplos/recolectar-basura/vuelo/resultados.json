@@ -1,0 +1,46 @@
+{
+  "id": "recolectar-basura/vuelo",
+  "huella": "a0c843ae179d7292632bbe7cc3fc3196183fb746de9972cb8415e5db37ecd7b7",
+  "huellas": {
+    "manifiesto": "a155ccf339f0c6fc290a83ee42ee636bdf2ae1eb99c1ad795e7d1d4f4bd329b2",
+    "archivos": [
+      {
+        "nombre": "Vuelo.java",
+        "huella": "b4a2887f26956feeba83b7c394428a1c9ca9ca7e45190071487b5d1890812ceb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:56:54.846Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "registro",
+      "orden": "javac Vuelo.java && java -Xbatch -XX:+UseSerialGC -Xms64m -Xmx64m -Xlog:gc Vuelo | sed 's/^.*GC/GC/; s/ [0-9.,]*ms$//; /Using Serial/d'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GC(0) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(1) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(2) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(3) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(4) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(5) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(6) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(7) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(8) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(9) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(10) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(11) Pause Young (Allocation Failure) 18M->1M(61M)\nGC(12) Pause Young (Allocation Failure) 18M->1M(61M)\nVec2[x=43.99999999999994, y=-640.1800000000203]\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "for cabe in 16 32 64 128; do java -Xbatch -XX:+UseSerialGC -Xms\"$cabe\"m -Xmx\"$cabe\"m -Xlog:gc Vuelo | grep -c Pause | sed \"s/^/$cabe MB, pausas: /\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 MB, pausas: 52\n32 MB, pausas: 26\n64 MB, pausas: 13\n128 MB, pausas: 6\n",
+      "errores": ""
+    },
+    {
+      "id": "paradas",
+      "orden": "java -Xbatch -XX:+UseSerialGC -Xms64m -Xmx64m -Xlog:safepoint Vuelo | grep -o 'Safepoint \".*Allocation\"' | sort | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     13 Safepoint \"GenCollectForAllocation\"\n",
+      "errores": ""
+    }
+  ]
+}

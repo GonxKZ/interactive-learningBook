@@ -31,6 +31,14 @@
     }
   }
 
+  /* Una página en blanco, para que lo que ocupa dos no empiece en la derecha. Solo la hay con el libro abierto. */
+  html[data-js] .paginas > .otra-mitad[data-en-blanco] {
+    display: block;
+    block-size: var(--caja-alto);
+    margin: 0;
+    break-before: column;
+  }
+
   /* Un párrafo que empieza antes de la lámina y acaba detrás: ni sangra al seguir ni deja corta su última línea. */
   .paginas > [data-sigue] {
     margin-block-start: 0;

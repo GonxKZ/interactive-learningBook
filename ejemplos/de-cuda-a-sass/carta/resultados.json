@@ -1,0 +1,106 @@
+{
+  "id": "de-cuda-a-sass/carta",
+  "huella": "da8c3cf7a8637a22eb6f4a7fb913c58ea9c702f5d404ae103d0b8ecee39c2b64",
+  "huellas": {
+    "manifiesto": "a86e8f13f6c7937320c8426c3e2ac2487e737348fc3d5e5390ff09bd473d715d",
+    "archivos": [
+      {
+        "nombre": "carta.cu",
+        "huella": "278dccd14b7f888f41a220ec1906f2a85beb70a07341bd1d6d74fad0d0ef9b7b"
+      },
+      {
+        "nombre": "referencia.cu",
+        "huella": "02688c1c1e76ec72eb591787e6fa361051f813d4e1e6d38f036c00e67050b551"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:11:12.884Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.29
+  },
+  "pasos": [
+    {
+      "id": "ptx",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx carta.cu -o - | grep 'ld.global\\|st.global'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tst.global.u32 [%rd4], %r25;\n\tst.global.release.gpu.u32 [%rd23], %r25;\n\tld.global.u32 %r13, [%rd4];\n\tld.global.u32 \t%r16, [%rd14];\n\tld.global.u32 \t%r17, [%rd16];\n\tld.global.u32 \t%r18, [%rd18];\n\tld.global.acquire.gpu.u32 %r14, [%rd11];\n\tld.global.u32 %r15, [%rd4];\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -arch=sm_89 carta.cu -o carta\ncuobjdump -sass carta | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'LDG\\|STG\\|CCTL\\|MEMBAR'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0140  LDG.E R10, [R10.64] ;\n0160  LDG.E R2, [R8.64] ;\n0180  LDG.E R2, [R2.64] ;\n01a0  LDG.E R4, [R4.64] ;\n01c0  LDG.E.STRONG.GPU R7, [R6.64] ;\n0210  CCTL.IVALL ;\n0260  STG.E [R10.64], R5 ;\n0280  MEMBAR.ALL.GPU ;\n02a0  STG.E.STRONG.GPU [R2.64], R5 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "cuentas",
+      "orden": "./carta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes  aviso  después       veces\n    0      0        0      354125\n    0      1        0       55562\n    1      0        1        1281\n    1      1        1    12696232\n",
+      "errores": ""
+    },
+    {
+      "id": "otras-versiones",
+      "orden": "/usr/local/cuda-13.1/bin/nvcc -std=c++20 -arch=sm_89 carta.cu -o carta-13.1\n./carta-13.1\nCUDA_FORCE_PTX_JIT=1 ./carta-13.1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes  aviso  después       veces\n    0      0        0      349418\n    0      1        0       90717\n    1      0        1         295\n    1      1        1    12666770\nantes  aviso  después       veces\n    0      0        0      351932\n    0      1        0       91204\n    1      0        1         386\n    1      1        1    12663678\n",
+      "errores": ""
+    },
+    {
+      "id": "sass-valla",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCON_VALLA carta.cu -o valla\ncuobjdump -sass valla | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'LDG\\|STG\\|CCTL\\|MEMBAR'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0140  LDG.E R17, [R10.64] ;\n0160  LDG.E R2, [R8.64] ;\n0180  LDG.E R2, [R2.64] ;\n01a0  LDG.E R4, [R4.64] ;\n01c0  LDG.E.STRONG.GPU R6, [R6.64] ;\n01d0  MEMBAR.ALL.GPU ;\n01f0  CCTL.IVALL ;\n0200  LDG.E R10, [R10.64] ;\n0290  STG.E [R10.64], R5 ;\n02b0  MEMBAR.ALL.GPU ;\n02d0  STG.E.STRONG.GPU [R2.64], R5 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "cuentas-valla",
+      "orden": "./valla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes  aviso  después       veces\n    0      0        1      385991\n    0      1        1       23707\n    1      0        1        1594\n    1      1        1    12695908\n",
+      "errores": ""
+    },
+    {
+      "id": "sass-relajada",
+      "orden": "nvcc -std=c++20 -arch=sm_89 '-DORDEN=\".relaxed.gpu\"' carta.cu -o relajada\ncuobjdump -sass relajada | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'LDG\\|STG\\|CCTL\\|MEMBAR'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0140  LDG.E.STRONG.GPU R12, [R10.64] ;\n0160  LDG.E R2, [R8.64] ;\n0180  LDG.E R2, [R2.64] ;\n01a0  LDG.E R4, [R4.64] ;\n01c0  LDG.E.STRONG.GPU R7, [R6.64] ;\n01d0  CCTL.IVALL ;\n01e0  LDG.E.STRONG.GPU R14, [R10.64] ;\n0270  STG.E [R10.64], R5 ;\n0290  MEMBAR.ALL.GPU ;\n02b0  STG.E.STRONG.GPU [R2.64], R5 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "cuentas-relajada",
+      "orden": "./relajada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes  aviso  después       veces\n    0      0        1      372004\n    0      1        1       38471\n    1      0        1        1699\n    1      1        1    12695026\n",
+      "errores": ""
+    },
+    {
+      "id": "referencia",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx referencia.cu -o - | grep 'ld.relaxed'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tld.relaxed.gpu.b32 %r1,[%rd1];\n",
+      "errores": ""
+    }
+  ]
+}

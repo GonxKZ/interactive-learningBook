@@ -1,0 +1,74 @@
+{
+  "id": "de-dibujar-a-calcular/dibujo",
+  "huella": "3afbc7855c5df727a6d4e662bb86824e990dfe49c0eb4dec9021845c04a1389f",
+  "huellas": {
+    "manifiesto": "f02a8b17b548695472b5eaa60061726920b5f6c4a433ba9b66de12c61e60a8be",
+    "archivos": [
+      {
+        "nombre": "suma.py",
+        "huella": "fecd04d5c90bb37e39e9102419c8d930c4af9e2e63e67989bdde6f1289a6a8c5"
+      },
+      {
+        "nombre": "suma.frag",
+        "huella": "213986ff6fe676b8a5cc1e520c2bff37d7c89ba77e35fa8a59792172bc930e9f"
+      },
+      {
+        "nombre": "a-otro-sitio.py",
+        "huella": "414aed992ccf917aabc9298431b10099ac51bba72ead384ff3991f46d74e2c9c"
+      },
+      {
+        "nombre": "a-otro-sitio.frag",
+        "huella": "6a7568107be25922b9118b56ad4a2f79c67b4d1059df0793e0f1ac11ceb93653"
+      },
+      {
+        "nombre": "reduce.py",
+        "huella": "9993b9e2cfa829a494974ec68e6767af0238afcc323e1be83ffe0c454db27710"
+      },
+      {
+        "nombre": "de-cuatro.frag",
+        "huella": "11f9c6948f1f10daa1ff15d27164ac5c6f1517bf0518331886338bfa43a57b5e"
+      },
+      {
+        "nombre": "rectangulo.vert",
+        "huella": "220612ab80e780aa58c170441f5be911dbe033f62ced79885f2dd970bf81e08f"
+      },
+      {
+        "nombre": "tarjeta.py",
+        "huella": "c5dbc64e380d238f3a7e4a9353cef05f1931fa7bc4f65f708a81a980f1ff2913"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:59:00.636Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "suma",
+      "orden": "nvidia-smi --query-gpu=name --format=csv,noheader; python3 suma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\nlos cinco primeros puntos: 1000 1001 1002 1003 1004\npuntos que no valen lo que deben: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "a-otro-sitio",
+      "orden": "python3 a-otro-sitio.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "a-otro-sitio.frag no compila\n0(8) : error C7565: assignment to varying 'gl_FragCoord'\n"
+    },
+    {
+      "id": "reduce",
+      "orden": "python3 reduce.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 dibujos, y queda un punto que vale 3670016\nen la CPU: 3670016\n",
+      "errores": ""
+    }
+  ]
+}

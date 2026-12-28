@@ -1,0 +1,21 @@
+{
+  "id": "inferencia/dos-maneras",
+  "titulo": "Un signo para dos sumas",
+  "archivos": [
+    "suma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "objdump",
+      "titulo": "Dos funciones en la máquina",
+      "orden": "g++ -O1 -c suma.cpp && objdump -d --no-show-raw-insn -M intel -C suma.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "addsd"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

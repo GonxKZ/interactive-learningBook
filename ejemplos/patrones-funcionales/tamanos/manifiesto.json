@@ -1,0 +1,11 @@
+{
+  "id": "patrones-funcionales/tamanos",
+  "titulo": "Lo que ocupa no tener un valor",
+  "archivos": ["ocupan.cpp", "ocupan.rs", "bytes.rs"],
+  "pasos": [
+    {"id": "cpp", "titulo": "En C++", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupan.cpp -o ocupan && ./ocupan", "espera": {"clase": "exito", "salida": {"contiene": "std::optional<double>"}}, "limites": {"segundos": 300}},
+    {"id": "rust", "titulo": "En Rust", "orden": "rustc --edition 2024 -D warnings ocupan.rs && ./ocupan", "espera": {"clase": "exito", "salida": {"contiene": "Option<Option<bool>>"}}, "limites": {"segundos": 300}},
+    {"id": "bytes", "titulo": "Tres Option en un byte", "orden": "rustc --edition 2024 -D warnings bytes.rs && ./bytes", "espera": {"clase": "exito", "salida": {"contiene": "Some(None)"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

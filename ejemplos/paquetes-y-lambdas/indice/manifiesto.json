@@ -1,0 +1,100 @@
+{
+  "id": "paquetes-y-lambdas/indice",
+  "titulo": "Pedir uno por su posición",
+  "archivos": [
+    "ultimo.cpp",
+    "en-la-firma.cpp",
+    "antes.cpp",
+    "fuera.cpp",
+    "variable.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ultimo",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++26 -Wall -Wextra ultimo.cpp -o ultimo && ./ultimo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola x"
+        }
+      }
+    },
+    {
+      "id": "ultimo-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra ultimo.cpp -o ultimo && ./ultimo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola x"
+        }
+      }
+    },
+    {
+      "id": "en-la-firma",
+      "titulo": "En el tipo de vuelta, con GCC 15.2",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c en-la-firma.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "sorry, unimplemented: mangling type pack index"
+      }
+    },
+    {
+      "id": "en-la-firma-clang",
+      "titulo": "En el tipo de vuelta, con Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c en-la-firma.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Con una tupla, en C++17",
+      "orden": "g++ -std=c++23 -Wall -Wextra antes.cpp -o antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    },
+    {
+      "id": "fuera",
+      "titulo": "Uno que no está, con GCC",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "pack index"
+      }
+    },
+    {
+      "id": "fuera-clang",
+      "titulo": "Uno que no está, con Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid index 5 for pack"
+      }
+    },
+    {
+      "id": "variable",
+      "titulo": "Con una variable",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c variable.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "constant expression"
+      }
+    },
+    {
+      "id": "variable-gcc",
+      "titulo": "Con una variable, con GCC",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c variable.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "constant expression"
+      }
+    }
+  ],
+  "determinista": true
+}

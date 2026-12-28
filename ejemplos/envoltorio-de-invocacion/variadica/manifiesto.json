@@ -1,0 +1,28 @@
+{
+  "id": "envoltorio-de-invocacion/variadica",
+  "titulo": "Un intermediario para un solo argumento",
+  "determinista": true,
+  "archivos": [
+    "una.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "una",
+      "titulo": "Con dos argumentos y con ninguno, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c una.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘llamar(int (&)(int, int), int, int)’"
+      }
+    },
+    {
+      "id": "una-clang",
+      "titulo": "Con dos argumentos y con ninguno, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c una.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'llamar'"
+      }
+    }
+  ]
+}

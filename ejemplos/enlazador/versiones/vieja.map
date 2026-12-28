@@ -1,0 +1,4 @@
+FISICA_1 {
+    global: rapidez;
+    local: *;
+};

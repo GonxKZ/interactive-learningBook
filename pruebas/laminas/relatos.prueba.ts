@@ -138,7 +138,6 @@ const SIN_CONTAR = [
   'lam-disposicion-van-emde-boas',
   'lam-distribucion-de-tiempos',
   'lam-dominancia-y-phi',
-  'lam-donde-busca-el-compilador',
   'lam-donde-vive-cada-servicio',
   'lam-donde-vive-cada-variable',
   'lam-donde-viven-los-contratos',

@@ -29,7 +29,7 @@ const FICHA = {
   cola: [-14.4, 0.45, -3.2],
   procesar: [-14.4, 1.25, 0.2],
   verde: [LUCES.verde.x + 0.2, 1.6, -1.4],
-  funcionando: [2.7, 2.2, -3.6],
+  funcionando: [2.5, 2.2, -3.6],
   salida: [14.2, 0.5, -0.2],
   averiado: [18.4, 1.5, -1.6],
 } as const satisfies Readonly<Record<string, V3>>;
@@ -342,7 +342,7 @@ function programa(estado: Estado): readonly Solido[] {
             'ficha',
             'cola',
             FICHA[ficha.en],
-            { renglones: ficha.dice, cuerpo: 0.95, ancho: 5.8, grosor: 0.2 },
+            { renglones: ficha.dice, cuerpo: 0.95, ancho: 5.2, grosor: 0.2 },
             {
               giro: [28, 0, 0],
               luz: estado.enciende === null ? 0.3 : 1,

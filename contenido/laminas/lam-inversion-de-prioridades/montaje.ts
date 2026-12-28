@@ -130,7 +130,8 @@ function gradas(estado: Estado): readonly Solido[] {
     const [alto, z] = [alturaDe(prioridad), zDe(prioridad)];
     const tiene = id === 'meteo' && estado.prestada ? 3 : prioridad;
     const delNumero = id === 'meteo' ? 'prioridad-prestada' : id;
-    const enElNumero: V3 = [IZQUIERDA + 0.95, alturaDe(tiene), z];
+    // El prestado sube por fuera de las gradas, para que se siga viendo el de la fila de detrás.
+    const enElNumero: V3 = [IZQUIERDA + (tiene === prioridad ? 0.95 : -0.95), alturaDe(tiene), z];
     return [
       caja(
         `grada/${id}`,
@@ -157,8 +158,8 @@ function gradas(estado: Estado): readonly Solido[] {
             caja(
               'sube/numero',
               'prioridad-prestada',
-              [enElNumero[0], alto, z],
-              [0.5, alturaDe(tiene) - alto, 0.5],
+              [enElNumero[0], 0, z],
+              [0.5, alturaDe(tiene), 0.5],
               'oro',
             ),
           ]),

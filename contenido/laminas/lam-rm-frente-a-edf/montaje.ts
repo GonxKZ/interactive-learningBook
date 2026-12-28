@@ -1,7 +1,7 @@
 /**
  * Dos vías de 35 milisegundos, una por regla, con un bloque por cada milisegundo de trabajo. Los bloques se levantan según
- * corre el tiempo. En medio, las dos tiras de llegadas, que valen para las dos vías. En el lado de fuera de cada una, en
- * bajo, el trabajo que ya ha llegado y está esperando.
+ * corre el tiempo. En medio, las dos tiras de llegadas, que valen para las dos vías. Detrás de los bloques, en bajo, el
+ * trabajo que ya ha llegado y está esperando.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, cartela, conCamara, letra, pasosDe } from '#dominio/montaje/formas.ts';
@@ -47,10 +47,9 @@ const MS = 0.86;
 /** Las tiras se alargan por la izquierda, y ahí va la tarjeta de su tarea. */
 const NOMBRE = 6.6;
 const xDe = (ms: number): number => (ms - TODO / 2) * MS + NOMBRE / 2;
-const VIA: Readonly<Record<Regla, { readonly z: number; readonly fuera: 1 | -1 }>> = {
-  rm: { z: -2.75, fuera: -1 },
-  edf: { z: 2.75, fuera: 1 },
-};
+const VIA: Readonly<Record<Regla, number>> = { rm: -2.75, edf: 2.75 };
+/** En cada vía, los bloques van delante: detrás no tapan nada, porque lo que espera está casi a ras. */
+const [DELANTE, DETRAS] = [0.55, -0.85];
 const SUELO = 0.35;
 const MATERIAL = { A: 'cobre', B: 'laca' } as const;
 
@@ -71,7 +70,7 @@ function leQueda(regla: Regla, tarea: Tarea, ms: number): boolean {
 const milisegundos = Array.from({ length: TODO }, (_, ms) => ms);
 
 function via(estado: Estado, regla: Regla): readonly Solido[] {
-  const { z, fuera } = VIA[regla];
+  const z = VIA[regla];
   const pasados = estado[regla];
   const cronograma = `cronograma-${regla}`;
   return [
@@ -89,7 +88,7 @@ function via(estado: Estado, regla: Regla): readonly Solido[] {
               caja(
                 `${regla}/${String(ms)}`,
                 piezaDe(regla, quien, ms),
-                [xDe(ms + 0.5), SUELO, z - fuera * 0.55],
+                [xDe(ms + 0.5), SUELO, z + DELANTE],
                 [MS - 0.07, ya ? (quien === 'A' ? 1.1 : 0.8) : 0.06, 1.3],
                 MATERIAL[quien],
                 {
@@ -107,7 +106,7 @@ function via(estado: Estado, regla: Regla): readonly Solido[] {
             caja(
               `${regla}/espera/${tarea}/${String(ms)}`,
               piezaDe(regla, tarea, ms),
-              [xDe(ms + 0.5), SUELO, z + fuera * 0.85],
+              [xDe(ms + 0.5), SUELO, z + DETRAS],
               [MS - 0.07, 0.16, 0.75],
               MATERIAL[tarea],
               { tono: -0.3, turno: 0.1 + ms * 0.02 },
@@ -121,7 +120,7 @@ function via(estado: Estado, regla: Regla): readonly Solido[] {
 /** El milisegundo que B no llegó a hacer, caído de la vía, y el listón de su plazo. */
 function fallo(estado: Estado): readonly Solido[] {
   const cae = estado.rm >= 7;
-  const { z } = VIA.rm;
+  const z = VIA.rm;
   return [
     caja('fallo/liston', 'rm-fallo', [xDe(7), SUELO, z], [0.12, cae ? 1.5 : 0.1, 2.9], 'oxido', {
       luz: luzDe(estado, 'rm-fallo'),
@@ -129,7 +128,7 @@ function fallo(estado: Estado): readonly Solido[] {
     caja(
       'fallo/resto',
       'rm-fallo',
-      cae ? [xDe(7.6), 0, z - 2.3] : [xDe(6), SUELO + 0.16, z - 0.85],
+      cae ? [xDe(7.6), 0, z - 2.3] : [xDe(6), SUELO + 0.16, z + DETRAS],
       [MS - 0.07, 0.8, 0.9],
       'laca',
       {
@@ -173,7 +172,7 @@ const liston = (id: string, ms: number, material: 'estaño' | 'oro', luz: number
     caja(
       `${id}/${regla}`,
       id,
-      [xDe(ms), SUELO, VIA[regla].z],
+      [xDe(ms), SUELO, VIA[regla]],
       [0.1, material === 'oro' ? 1 : 1.55, 2.9],
       material,
       { luz },
@@ -187,11 +186,16 @@ const letreros = (estado: Estado): readonly Solido[] => {
   };
   // Corridos a la derecha, para dejar a la vista el trozo que se cae.
   const [enMedio, derecha] = [xDe(16.3), xDe(TODO) - 3.7];
-  return (['rm', 'edf'] as const).flatMap((regla) => [
+  return (
+    [
+      ['rm', -6],
+      ['edf', 6],
+    ] as const
+  ).flatMap(([regla, z]) => [
     ...cartela(
       `dice/${regla}`,
       `regla-${regla}`,
-      [enMedio, 0, VIA[regla].fuera * 6],
+      [enMedio, 0, z],
       {
         renglones: [regla === 'rm' ? 'RM: la más frecuente' : 'EDF: la que vence antes'],
         cuerpo: 0.95,
@@ -202,7 +206,7 @@ const letreros = (estado: Estado): readonly Solido[] => {
     ...cartela(
       `cuenta/${regla}`,
       `cronograma-${regla}`,
-      [derecha, 0, VIA[regla].fuera * 6],
+      [derecha, 0, z],
       { renglones: [pierde(regla)], cuerpo: 0.95, ancho: 9.2 },
       { luz: luzDe(estado, `cronograma-${regla}`) },
     ),

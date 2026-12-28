@@ -260,7 +260,8 @@ function circuitos(estado: Estado): readonly Solido[] {
         flecha(
           `${pieza}/deja/${puesto}`,
           pieza,
-          [x + 3.9, 0.7, CIRCUITOS + 1],
+          // Del lado de la cola a la que va, para no cruzar su letrero.
+          [x + (PUESTOS[puesto].x < x ? -3.9 : 3.9), 0.7, CIRCUITOS + 1],
           [PUESTOS[puesto].x + PRIMERO, 0.95, COLAS],
           { arco: 1.4, radio: 0.12, tendida: colas[puesto] === recado },
           { luz: suya === 0 ? 0 : 1 },

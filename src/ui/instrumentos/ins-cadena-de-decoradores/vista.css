@@ -28,6 +28,11 @@
     color: var(--tinta-secundaria);
   }
 
+  .capas__entrada {
+    display: grid;
+    gap: 0.1875rem;
+  }
+
   /* — Los bytes ————————————————————————————————————————————————————————————————— */
 
   /* Tiene su sitio aunque no haya pasado ninguno. */

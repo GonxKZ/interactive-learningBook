@@ -13,7 +13,7 @@ f({"a", 7}, i);
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(std::initializer_list<std::string_view> x, T y);
 f({"a", nullptr}, i);
-  => error: Con un puntero nulo se podía hacer un `std::string_view` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  => error: Un `std::string_view` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.
   [Preparar la pareja `std::initializer_list<std::string_view> x` sobre `"a"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
   [Mirar la pareja `std::initializer_list<std::string_view> x` sobre `"a"`] En `std::initializer_list<std::string_view> x` no queda ningún hueco, así que de `"a"` no se deduce nada. Ya se verá si llega.
   [Mirar la pareja `std::initializer_list<std::string_view> x` sobre `nullptr`] En `std::initializer_list<std::string_view> x` no queda ningún hueco, así que de `nullptr` no se deduce nada. Ya se verá si llega.
@@ -22,7 +22,7 @@ f({"a", nullptr}, i);
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(std::initializer_list<std::string_view>, int)`.
   [Pasar `{"a", nullptr}`] `{"a", nullptr}` llena `std::initializer_list<std::string_view>` elemento a elemento.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string_view` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+  [Usar la que se ha elegido] Un `std::string_view` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(std::initializer_list<std::string> x, T y);
@@ -53,7 +53,7 @@ f({"a", vis}, i);
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(std::initializer_list<std::string> x, T y);
 f({"a", 0}, i);
-  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  => error: Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.
   [Preparar la pareja `std::initializer_list<std::string> x` sobre `"a"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
   [Mirar la pareja `std::initializer_list<std::string> x` sobre `"a"`] En `std::initializer_list<std::string> x` no queda ningún hueco, así que de `"a"` no se deduce nada. Ya se verá si llega.
   [Mirar la pareja `std::initializer_list<std::string> x` sobre `0`] En `std::initializer_list<std::string> x` no queda ningún hueco, así que de `0` no se deduce nada. Ya se verá si llega.
@@ -62,7 +62,7 @@ f({"a", 0}, i);
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(std::initializer_list<std::string>, int)`.
   [Pasar `{"a", 0}`] `{"a", 0}` llena `std::initializer_list<std::string>` elemento a elemento.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+  [Usar la que se ha elegido] Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
 template <class T> void f(T x, const volatile int &y);

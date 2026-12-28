@@ -227,7 +227,7 @@ f(i, 'a');
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);
 f(i, nada);
-  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  => error: Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Mirar la pareja `std::string y` sobre `nada`] En `std::string y` no queda ningún hueco, así que de `nada` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
@@ -240,12 +240,12 @@ f(i, nada);
   [Pasar `i`] `i` llega a `int` tal como es.
   [Pasar `nada`] `nada` cae en los `...`, que aceptan cualquier cosa.
   [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T x, std::string y)`. Recibe mejor `nada`: aquí sirve para construir un `std::string`, y en la otra cae en los `...`. Lo dice `[over.match.best.general]` ¶2.1.
-  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+  [Usar la que se ha elegido] Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);
 f(i, 0);
-  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  => error: Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Mirar la pareja `std::string y` sobre `0`] En `std::string y` no queda ningún hueco, así que de `0` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
@@ -258,43 +258,43 @@ f(i, 0);
   [Pasar `i`] `i` llega a `int` tal como es.
   [Pasar `0`] `0` cae en los `...`, que aceptan cualquier cosa.
   [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T x, std::string y)`. Recibe mejor `0`: aquí sirve para construir un `std::string`, y en la otra cae en los `...`. Lo dice `[over.match.best.general]` ¶2.1.
-  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+  [Usar la que se ha elegido] Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string y);
 f(i, nullptr);
-  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  => error: Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Mirar la pareja `std::string y` sobre `nullptr`] En `std::string y` no queda ningún hueco, así que de `nullptr` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
   [Pasar `i`] `i` llega a `int` tal como es.
   [Pasar `nullptr`] `nullptr` se convierte en `std::string`.
-  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+  [Usar la que se ha elegido] Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string y);
 f(i, nada);
-  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  => error: Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Mirar la pareja `std::string y` sobre `nada`] En `std::string y` no queda ningún hueco, así que de `nada` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
   [Pasar `i`] `i` llega a `int` tal como es.
   [Pasar `nada`] `nada` se convierte en `std::string`.
-  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+  [Usar la que se ha elegido] Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string y);
 f(i, 0);
-  => error: Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  => error: Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Mirar la pareja `std::string y` sobre `0`] En `std::string y` no queda ningún hueco, así que de `0` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
   [Pasar `i`] `i` llega a `int` tal como es.
   [Pasar `0`] `0` se convierte en `std::string`.
-  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+  [Usar la que se ha elegido] Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string y);
@@ -322,26 +322,26 @@ f(i, d);
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view y);
 f(i, nullptr);
-  => error: Con un puntero nulo se podía hacer un `std::string_view` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  => error: Un `std::string_view` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Mirar la pareja `std::string_view y` sobre `nullptr`] En `std::string_view y` no queda ningún hueco, así que de `nullptr` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string_view)`.
   [Pasar `i`] `i` llega a `int` tal como es.
   [Pasar `nullptr`] `nullptr` se convierte en `std::string_view`.
-  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string_view` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+  [Usar la que se ha elegido] Un `std::string_view` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view y);
 f(i, 0);
-  => error: Con un puntero nulo se podía hacer un `std::string_view` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.
+  => error: Un `std::string_view` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Mirar la pareja `std::string_view y` sobre `0`] En `std::string_view y` no queda ningún hueco, así que de `0` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, std::string_view)`.
   [Pasar `i`] `i` llega a `int` tal como es.
   [Pasar `0`] `0` se convierte en `std::string_view`.
-  [Usar la que se ha elegido] Con un puntero nulo se podía hacer un `std::string_view` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
+  [Usar la que se ha elegido] Un `std::string_view` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila. Lo dice `[dcl.fct.def.delete]` ¶2.
 
 extern int i;
 extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada; template <class T> void f(T x, std::string_view y);

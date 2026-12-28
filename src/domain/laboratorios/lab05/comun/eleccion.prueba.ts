@@ -227,10 +227,10 @@ describe('con `nullptr` y con los textos de la biblioteca', () => {
 
   it.each(['nullptr', '0', 'nada'])('un texto se elige para `%s`, y en C++23 no se puede hacer', (dado) => {
     expect(alUsarla(una('T x, std::string y', 'T x, ...'), `f(i, ${dado});`)).toBe(
-      'Con un puntero nulo se podía hacer un `std::string` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.',
+      'Un `std::string` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.',
     );
     expect(alUsarla(una('T x, const std::string_view &y', 'T x, ...'), `f(i, ${dado});`)).toContain(
-      'un `std::string_view` hasta C++20',
+      'Un `std::string_view` no se puede hacer con un puntero nulo.',
     );
     // Si gana otra, da igual cómo se haga el texto.
     expect(alUsarla(una('T x, int *y', 'T x, std::string y'), `f(i, ${dado});`)).toBeNull();

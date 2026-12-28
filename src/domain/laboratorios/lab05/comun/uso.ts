@@ -84,7 +84,7 @@ function deUnPunteroNulo({ tipo, nulo }: Operando, hacia: Tipo): Impide | null {
   const texto = escribirTipo(sinCv(hacia.clase === 'referencia' ? hacia.a : hacia));
   return (nulo || esNulo(tipo)) && TEXTOS.has(texto)
     ? no(
-        `Con un puntero nulo se podía hacer un \`${texto}\` hasta C++20. En C++23 hay para eso un constructor borrado, así que la línea no compila.`,
+        `Un \`${texto}\` no se puede hacer con un puntero nulo. Hasta C++20 compilaba y fallaba al ejecutarse, y desde C++23 hay para ese caso un constructor borrado, así que la línea no compila.`,
         '[dcl.fct.def.delete] ¶2',
       )
     : null;

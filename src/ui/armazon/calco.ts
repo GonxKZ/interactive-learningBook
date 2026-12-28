@@ -179,9 +179,42 @@ function vaciarLoQueNoSeVe(elemento: Element, copia: Element): void {
   });
 }
 
+/** Lo que se ha elegido en una lista desplegable no viaja con el nodo. */
+function elegirLoMismo(elemento: Element, copia: Element): void {
+  const suyas = copia.querySelectorAll('option');
+  elemento.querySelectorAll('option').forEach(({ selected }, i) => {
+    suyas[i]?.toggleAttribute('selected', selected);
+  });
+}
+
+/**
+ * Por dónde va lo que se corre dentro del texto, como un relato largo por su segunda hoja o un listado ancho. Tampoco viaja, y
+ * se apunta en el propio elemento para que la copia se lo lleve. Mirarlo al copiar obligaría a preguntárselo a todo lo que hay
+ * en la página. El aviso no sube hasta aquí, pero al bajar se oye.
+ */
+export function apuntarLoQueSeCorre(paginas: HTMLElement): void {
+  paginas.addEventListener(
+    'scroll',
+    ({ target }) => {
+      if (!(target instanceof HTMLElement) || target === paginas) return;
+      target.setAttribute('data-corrido', `${String(target.scrollLeft)} ${String(target.scrollTop)}`);
+    },
+    { capture: true, passive: true },
+  );
+}
+
+/** Deja una copia por donde iba el original. Tiene que estar ya en el documento. */
+export function correr(copia: Element): void {
+  for (const uno of copia.querySelectorAll('[data-corrido]')) {
+    const [left = 0, top = 0] = (uno.getAttribute('data-corrido') ?? '').split(' ').map(Number);
+    uno.scrollTo({ left, top, behavior: 'instant' });
+  }
+}
+
 function copiaDe(elemento: Element): Element {
   const copia = elemento.cloneNode(true);
   if (!(copia instanceof Element)) throw new TypeError('Un bloque del texto es un elemento');
+  elegirLoMismo(elemento, copia);
   vaciarLoQueNoSeVe(elemento, copia);
   sinEstilos(copia);
   for (const dentro of copia.querySelectorAll('*')) mudo(dentro);
@@ -463,5 +496,6 @@ export function calcar(
       Number.parseFloat(paddingBlockStart);
     hueco.style.blockSize = `${String(Math.max(0, bloque.arriba - (altura - paraMedir)))}px`;
   }
+  correr(copia);
   return cara;
 }

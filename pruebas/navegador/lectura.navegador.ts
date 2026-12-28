@@ -26,7 +26,9 @@ const LISTA_LARGA = Array.from(
 /** Con más renglones que su capitular, que si no entraría en el párrafo de debajo. */
 const PRIMERO = `Un proceso puede tener varios hilos. ${'Todos leen y escriben la misma memoria, y cada uno lleva su pila. '.repeat(4)}`;
 
-const PARA_ELEGIR = `<p><label><input type="radio" name="hilos" value="uno" /> Uno</label> <label><input type="radio" name="hilos" value="dos" checked /> Dos</label></p>`;
+const PARA_ELEGIR = `<p><label><input type="radio" name="hilos" value="uno" /> Uno</label> <label><input type="radio" name="hilos" value="dos" checked /> Dos</label> <select aria-label="Cuántos procesos"><option>Uno</option><option>Dos</option></select></p>
+
+<div class="se-corre"><p>${'Una línea que no cabe y hay que correrla. '.repeat(6)}</p></div>`;
 
 /** Una nota va al margen si la siguen dos párrafos, y el segundo puede haber quedado en otra página. */
 const CON_NOTA = `<aside class="ed-nota" data-hueco="margen"><p>Una nota al margen, con sus líneas.</p></aside>
@@ -245,6 +247,42 @@ test('al pasar la hoja, lo que estaba elegido en la página sigue elegido', asyn
   expect(enLasCopias).not.toContain(false);
   await expect(hojaEnElAire(page)).toHaveCount(0);
   await expect(elegida).toBeChecked();
+});
+
+test('lo que se ha corrido y lo que se ha elegido en una lista siguen igual en la hoja que vuela', async ({
+  page,
+}) => {
+  await abrir(page, EN_TELEFONO, '/libro/hilos/');
+  await page.addStyleTag({ content: '.se-corre { overflow-x: auto; white-space: nowrap }' });
+  await page.locator('.hojas > .paginas select').selectOption('Dos');
+  const corrida = page.locator('.hojas > .paginas .se-corre');
+  await corrida.evaluate((una) => {
+    una.scrollLeft = 120;
+  });
+  await expect(corrida).toHaveAttribute('data-corrido', '120 0');
+  // La hoja va en franjas, y cada una lleva su copia. Se miran todas, en todos los fotogramas, hasta pasar la de la pregunta.
+  const { corridas, elegidas, aLaVez } = await page.evaluate(async () => {
+    const [corridas, elegidas] = [new Set<number>(), new Set<string>()];
+    let aLaVez = 0;
+    const enElAire = () => document.querySelector('.vuelo') !== null;
+    const fotograma = () => new Promise(requestAnimationFrame);
+    for (let hoja = 0; hoja < 6 && (corridas.size === 0 || elegidas.size === 0); hoja += 1) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      while (!enElAire()) await fotograma();
+      while (enElAire()) {
+        const suyas = document.querySelectorAll('.vuelo .se-corre');
+        aLaVez = Math.max(aLaVez, suyas.length);
+        for (const { scrollLeft } of suyas) corridas.add(scrollLeft);
+        for (const { value } of document.querySelectorAll<HTMLSelectElement>('.vuelo select'))
+          elegidas.add(value);
+        await fotograma();
+      }
+    }
+    return { corridas: [...corridas], elegidas: [...elegidas], aLaVez };
+  });
+  expect(corridas).toEqual([120]);
+  expect(elegidas).toEqual(['Dos']);
+  expect(aLaVez).toBeGreaterThan(1);
 });
 
 test('nada de lo que se pone y se quita al pasar la hoja obliga a componer el capítulo', async ({ page }) => {

@@ -185,7 +185,7 @@
 
   .reintento__butaca > svg {
     grid-row: 1;
-    inline-size: 2.75rem;
+    inline-size: 2.25rem;
     fill: var(--papel-elevado);
     stroke: var(--tinta-secundaria);
     stroke-width: 1.5;

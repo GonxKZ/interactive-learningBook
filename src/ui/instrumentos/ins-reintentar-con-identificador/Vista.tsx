@@ -19,6 +19,7 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
+import { Butaca, Persona } from './figuras.tsx';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDeLosReintentos>;
@@ -33,13 +34,6 @@ function loQueLleva({ paquete, dice }: EnCamino, conIdentificador: boolean): str
   if (dice !== null) return `butaca ${dice.butaca}, ${dice.estado}`;
   return paquete.clase === 'peticion' && conIdentificador ? IDENTIFICADOR : 'una entrada';
 }
-
-/** La cabeza y los hombros de Ana. */
-const Persona = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM3 22q0-8 9-8t9 8z" />
-  </svg>
-);
 
 /* — La red ———————————————————————————————————————————————————————————————————————— */
 
@@ -93,15 +87,6 @@ function Red({ estado, pieza, relacion }: Con) {
 }
 
 /* — La tienda —————————————————————————————————————————————————————————————————————— */
-
-/** Una butaca de cine vista de frente: el respaldo, los brazos y el asiento. */
-const Butaca = () => (
-  <svg viewBox="0 0 40 30" aria-hidden="true" focusable="false">
-    <path d="M9 17V6q0-4 4-4h14q4 0 4 4v11" />
-    <path d="M9 17h22v9H9zM9 26v2M31 26v2" />
-    <path d="M4 13q0-2 2.5-2T9 13v13H6q-2 0-2-2zM36 13q0-2-2.5-2T31 13v13h3q2 0 2-2z" />
-  </svg>
-);
 
 function Tienda({ estado, pieza, relacion }: Con) {
   const { entradas, intentos, conIdentificador, apuntada, olvidada } = estado;

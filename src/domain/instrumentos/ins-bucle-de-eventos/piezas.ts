@@ -9,7 +9,7 @@ export const idDeTarea = ({ id }: Tarea): IdPieza => `tarea-${id}`;
 export const idDeEscrito = (lugar: number): IdPieza => `escrito/${lugar + 1}`;
 
 const COLAS = ['en-marcha', 'microtareas', 'esperan', 'temporizadores'] as const;
-type Cola = (typeof COLAS)[number];
+export type Cola = (typeof COLAS)[number];
 
 /** Las tareas que hay en cada sitio, en el orden en que saldrán. */
 export function tareasEn(estado: Estado, cola: Cola): readonly Tarea[] {

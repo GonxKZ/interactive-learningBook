@@ -1,0 +1,12 @@
+---
+/** Las escenas del reloj y el sumador, cada una como sale en el capítulo. */
+import { mesaDelReloj } from '#dominio/instrumentos/ins-reloj-y-camino-critico/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-reloj">
+  <h2 id="muestra-ins-reloj">Hasta dónde se puede apurar el reloj</h2>
+  {mesaDelReloj.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelReloj.ficha.id} escena={id} />
+  ))}
+</section>

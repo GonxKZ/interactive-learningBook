@@ -5,7 +5,7 @@ const lamina: Lamina = {
   titulo: 'A mitad de una copia',
   pregunta: '¿Qué hay en cada lado cuando ya se han copiado cinco objetos y falta uno?',
   omite: [
-    'Las direcciones y los nombres son los del programa `siete.py`, justo antes de repasar la copia de `d`.',
+    'Que la memoria es una sola fila. Aquí está doblada por la mitad, y por eso en el sitio viejo los números crecen hacia la izquierda.',
     'El tamaño de las cabeceras. Aquí la primera celda guarda un nombre, y en un recolector de verdad, la clase.',
     'Que hoy casi nadie parte el montón por la mitad. Se copia de una zona grande a otra pequeña, porque casi nada sobrevive.',
   ],
@@ -19,16 +19,17 @@ const lamina: Lamina = {
       nombre: 'El sitio viejo',
       ingles: 'fromspace',
       categoria: 'ilustracion',
-      queEs: 'La mitad en la que se han ido creando los objetos. Está llena.',
+      queEs: 'La mitad en la que `siete.py` ha ido creando sus objetos. Está llena.',
       porQue: 'Todo lo que haga falta se va a sacar de aquí, y después no quedará nada que mirar.',
     },
     {
       id: 'origen/copiado',
       padre: 'origen',
-      nombre: 'Un objeto que ya se ha ido',
+      nombre: 'Los que ya se han ido',
       categoria: 'ilustracion',
-      queEs: 'El sitio de `a`. Los campos siguen, y donde estaba el nombre hay una dirección.',
-      porQue: 'Quien llegue preguntando por él sabrá a dónde ha ido.',
+      queEs:
+        'Los sitios de `a`, `b`, `c`, `d` y `e`. Los campos siguen, y donde estaba el nombre hay una dirección.',
+      porQue: 'Quien llegue preguntando por uno de ellos sabrá a dónde ha ido.',
     },
     {
       id: 'origen/nota',
@@ -36,7 +37,7 @@ const lamina: Lamina = {
       nombre: 'La dirección nueva',
       ingles: 'forwarding pointer',
       categoria: 'ilustracion',
-      queEs: 'Un 21, escrito encima de lo que había.',
+      queEs: 'Un número escrito encima del nombre. En el sitio de `a` pone 21, que es donde está ahora.',
       porQue:
         'Es lo único que hay que recordar de cada objeto, y no ocupa memoria nueva, porque su sitio ya no lo usa nadie.',
       termino: 'puntero-de-reenvio',
@@ -44,7 +45,7 @@ const lamina: Lamina = {
     {
       id: 'origen/sin-copiar',
       padre: 'origen',
-      nombre: 'Uno al que no se ha llegado todavía',
+      nombre: 'El que falta por copiar',
       categoria: 'ilustracion',
       queEs: 'El sitio de `f`. Está entero.',
       porQue: 'Alguna copia lo señala. Cuando le toque el turno a esa copia, vendrán a por él.',
@@ -52,7 +53,7 @@ const lamina: Lamina = {
     {
       id: 'origen/basura',
       padre: 'origen',
-      nombre: 'Uno al que no se va a llegar',
+      nombre: 'El que no señala nadie',
       categoria: 'ilustracion',
       queEs: 'El sitio de `x`. Ninguna copia lo señala.',
       porQue: 'Nadie lo visita, ni siquiera para borrarlo.',
@@ -150,7 +151,7 @@ const lamina: Lamina = {
       tipo: 'apunta',
       desde: 'origen/nota',
       hacia: 'destino/hechas',
-      explicacion: 'Dice dónde está ahora `a`.',
+      explicacion: 'Dice dónde está ahora cada uno.',
     },
     {
       tipo: 'apunta',
@@ -189,7 +190,10 @@ const lamina: Lamina = {
         { pieza: 'marcas/donde', texto: 'Por aquí entran.' },
         { pieza: 'destino/pendientes', texto: 'Aquí esperan.' },
         { pieza: 'marcas/mira', texto: 'Y por aquí salen.' },
-        { pieza: 'destino/libre', texto: 'Cuando las dos marcas se juntan, lo que hay después está libre.' },
+        {
+          pieza: 'marcas/donde',
+          texto: 'Cuando se juntan las dos marcas ya no espera nadie. Lo que hay detrás está libre.',
+        },
       ],
     },
   ],

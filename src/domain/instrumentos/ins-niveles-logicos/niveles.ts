@@ -28,6 +28,25 @@ export function leer(niveles: number, mv: number): number | null {
   return Math.min(niveles - 1, Math.round((mv * (niveles - 1)) / VDD));
 }
 
+/** Un trozo de la alimentación en el que siempre se lee lo mismo, en milivoltios y con los dos extremos dentro. */
+export interface Zona {
+  readonly simbolo: number | null;
+  readonly desde: number;
+  readonly hasta: number;
+}
+
+/** Las zonas en las que se reparte la alimentación, de abajo arriba. */
+export function zonasDe(niveles: number): readonly Zona[] {
+  const empiezan = Array.from({ length: VDD + 1 }, (_, mv) => mv).filter(
+    (mv) => mv === 0 || leer(niveles, mv) !== leer(niveles, mv - 1),
+  );
+  return empiezan.map((desde, lugar) => ({
+    simbolo: leer(niveles, desde),
+    desde,
+    hasta: (empiezan[lugar + 1] ?? VDD + 1) - 1,
+  }));
+}
+
 /** El ruido más grande que nunca cambia un símbolo, en milivoltios. */
 export function margenDe(niveles: number): number {
   if (niveles === 2) return Math.min(TENSIONES.vil - SALIDA_BAJA, SALIDA_ALTA - TENSIONES.vih);

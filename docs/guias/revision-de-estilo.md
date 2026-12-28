@@ -343,7 +343,7 @@ Mejor: «de 1000 a 1200 pesetas».
 
 Una coma también puede separar millares, a la inglesa. Dos grupos («1,048,576») no pueden ser otra cosa y saltan. Uno solo («1,024») no se ve, porque también es un decimal bien escrito.
 
-Un punto entre cifras también puede ser una versión o un apartado, así que un decimal con punto solo salta si detrás va una unidad («2.5 GHz»). Cinco cifras seguidas saltan si se está contando algo («65536 páginas») y callan si son un nombre («el 80386», «ISO 14882»). Las asignaturas del MIT («6.172») se reconocen si la frase dice que lo son.
+Un punto entre cifras también puede ser una versión o un apartado, así que un decimal con punto solo salta si detrás va una unidad (`2.5 GHz`). Cinco cifras seguidas saltan si se está contando algo (`65536 páginas`) y callan si son un nombre («el 80386», «ISO 14882»). Las asignaturas del MIT («6.172») se reconocen si la frase dice que lo son.
 
 #### `linea-de-separacion`
 

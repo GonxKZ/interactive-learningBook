@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bloquesDe, plieguesDe, tramosDe } from './tramos.ts';
+import { bloquesDe, empiezaLargo, plieguesDe, tramosDe } from './tramos.ts';
 
 const parrafo = (palabras: number) => `<p>${Array.from({ length: palabras }, () => 'ola').join(' ')}</p>`;
 
@@ -65,6 +65,35 @@ describe('los tramos que tapa cada hoja', () => {
 
   it('sin nada que tapar no hay hojas', () => {
     expect(tramosDe('  \n')).toEqual([]);
+  });
+});
+
+describe('si lo primero es largo', () => {
+  const programa = (lineas: number): string =>
+    `<pre class="codigo-texto"><code>${'x\n'.repeat(lineas)}</code></pre>`;
+  it.each([
+    ['un programa', `<figure class="codigo" id="a"><figcaption>a.rs</figcaption>${programa(20)}</figure>`],
+    ['con su hoja de estilos delante', `<style>p{}</style><figure class="salida">${programa(9)}</figure>`],
+    ['un listado sin marco', programa(20)],
+    ['un párrafo', parrafo(120)],
+    ['texto suelto', `<code>x</code> ${'ola '.repeat(120)}`],
+    ['una lista', `<ol>${'<li>a</li>'.repeat(9)}</ol>`],
+    ['una tabla', `<div class="tabla"><table>${'<tr><td>a</td></tr>'.repeat(9)}</table></div>`],
+  ])('%s se puede partir entre dos páginas', (_, html) => {
+    expect(empiezaLargo(tramosDe(html + parrafo(5)))).toBe(true);
+  });
+
+  it.each([
+    ['lo que cabe bajo una hoja', parrafo(60)],
+    ['un dibujo, que no se parte', `<figure><svg><text>${'ola '.repeat(120)}</text></svg></figure>`],
+    ['un componente', `<es-rayosx>${parrafo(200)}</es-rayosx>`],
+    ['nada', ''],
+  ])('%s, no', (_, html) => {
+    expect(empiezaLargo(tramosDe(html))).toBe(false);
+  });
+
+  it('solo cuenta lo primero', () => {
+    expect(empiezaLargo(tramosDe(parrafo(60) + parrafo(200)))).toBe(false);
   });
 });
 

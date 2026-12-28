@@ -2,6 +2,11 @@
 
 Cómo se convierte tu capítulo en páginas, qué puedes esperar de ellas y cómo verlo mientras lo escribes. Por qué es así está en [0016](../adr/0016-un-libro-con-paginas.md).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/paginas-oscuro.svg">
+  <img src="../diagramas/paginas.svg" alt="Cómo se convierte un capítulo en páginas. El capítulo es una sola tira de texto y dibujos, en orden. El navegador la corta en columnas del tamaño de la pantalla. En un portátil se ven dos páginas y la hoja se dobla al pasar. En un teléfono se ve una, y salen más. Un mismo párrafo, el 12, tiene la misma dirección en todas: almohadilla p12." width="838">
+</picture>
+
 ## Lo que pone el libro por ti
 
 Un capítulo es solo su texto. El archivo `contenido/v2/procesos.mdx` empieza directamente por el primer párrafo, sin título ni datos arriba. Lo demás sale del plan (`contenido/plan/volumen-2.ts`):

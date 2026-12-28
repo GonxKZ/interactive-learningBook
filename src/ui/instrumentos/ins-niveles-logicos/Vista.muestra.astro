@@ -1,0 +1,12 @@
+---
+/** Las escenas del cable con ruido, cada una como sale en el capítulo. */
+import { mesaDeNiveles } from '#dominio/instrumentos/ins-niveles-logicos/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-niveles">
+  <h2 id="muestra-ins-niveles">Un mensaje por un cable con ruido</h2>
+  {mesaDeNiveles.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeNiveles.ficha.id} escena={id} />
+  ))}
+</section>

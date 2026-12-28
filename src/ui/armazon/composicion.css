@@ -851,6 +851,50 @@
       display: none;
     }
 
+    /*
+     * Si lo primero es un programa o un párrafo largo, entero dejaría media página en blanco antes que él. El papel tapa
+     * cinco renglones, y abierta sigue en la página de al lado. Para que el rótulo no cambie de sitio, abierta pide lo
+     * mismo que cerrada: el bloque de delante no pinta nada, no se parte y mide lo que el rótulo y el papel.
+     */
+    .paginas .ed-solapa[data-larga] {
+      --tapa: calc(5 * var(--renglon));
+      --rotulo-y-papel: calc(2.75rem + var(--tapa));
+    }
+
+    .paginas .ed-solapa[data-larga]::before {
+      content: '';
+      display: block;
+      block-size: var(--rotulo-y-papel);
+      margin-block-end: calc(-1 * var(--rotulo-y-papel));
+      break-inside: avoid;
+      break-after: avoid;
+    }
+
+    /*
+     * Con un tamaño puesto a mano, lo que se desborda por debajo del papel no pide otra página. Al cerrarla, el texto se ve
+     * hasta que baja el papel, y sin el recorte se leería encima de lo que viene detrás. La sombra del papel sí asoma.
+     */
+    .paginas .ed-solapa[data-larga]:not([open]) .ed-tramo:first-child {
+      contain: size;
+      block-size: var(--tapa);
+      clip-path: inset(-1rem -100vw -6px);
+    }
+
+    .paginas .ed-solapa[data-larga] .ed-tramo:first-child > .ed-hoja {
+      inset-block-end: auto;
+      block-size: var(--tapa);
+    }
+
+    /* El sitio de los primeros renglones ya está pedido. Un punto o una fila de seis pedirían más, y se llevarían el rótulo. */
+    .paginas .ed-solapa[data-larga] .ed-tramo:first-child,
+    .paginas .ed-solapa[data-larga] .ed-tramo:first-child :is(li, tr, pre, .codigo-marco, .salida-marco) {
+      break-inside: auto;
+    }
+
+    .paginas .ed-solapa[data-larga] .ed-tramo:first-child :is(tr, .linea, .sl) {
+      break-after: auto;
+    }
+
     /* Con más debajo, el papel acaba en el primer tramo, y ahí lleva la esquina doblada. */
     .paginas .ed-tramo:first-child:not(:last-child) .ed-pliegue:not(:has(.ed-pliegue))::before {
       clip-path: polygon(

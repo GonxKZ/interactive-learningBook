@@ -1,4 +1,5 @@
 /** Lo que se mide en una hoja de momentos abierta en Chrome. */
+import { fotografiar } from '#herramientas/auditoria/navegador/foto.ts';
 import type { Page } from '@playwright/test';
 
 /**
@@ -262,7 +263,8 @@ export async function momentosQueSeVenIguales(pagina: Page): Promise<readonly st
   for (const dibujo of await pagina.locator('[data-momento]:visible').all()) {
     const momento = (await dibujo.getAttribute('data-momento')) ?? '';
     const comparada = (await dibujo.getAttribute('data-comparada')) !== null;
-    const captura = (await dibujo.screenshot({ animations: 'disabled' })).toString('base64');
+    const foto = await fotografiar(({ timeout }) => dibujo.screenshot({ animations: 'disabled', timeout }));
+    const captura = foto.toString('base64');
     const imagen = `${comparada ? 'comparada' : 'sola'} ${captura}`;
     const otro = vistos.get(imagen);
     if (otro === undefined) vistos.set(imagen, momento);

@@ -124,9 +124,11 @@ El caso que se paraba ahora termina:
 
 <Salida ejemplo="trabajos-del-fotograma/trabajos" paso="fibras" />
 
-El último número dice cuántas fibras llegó a haber en uso. En la tercera línea son 13. Cada uno de los seis hilos necesita una para trabajar, y hay siete esperando, los seis trabajos y el que los lanzó. En la última línea solo había 12, y se paró. El límite sigue existiendo, y ha pasado de contarse en hilos a contarse en fibras, que son mucho más baratas. ¿Cuánto más?
+El último número dice cuántas fibras llegó a haber en uso. En la tercera línea son 13. Cada uno de los seis hilos necesita una para trabajar, y hay siete esperando, los seis trabajos y el que los lanzó. En la última línea solo había 12, y se paró. Quítale una fibra al dibujo de abajo y verás en qué momento pasa. Después haz que quien espera duerma a su hilo, como al principio, y mira qué se queda en la cola.
 
 <Instrumento id="ins-planificador-de-trabajos" />
+
+El límite sigue existiendo. Con hilos basta con que esperen tantos como hay. Con fibras tienen que esperar más de las que sobran, y se pueden poner muchas, porque son mucho más baratas. ¿Cuánto más?
 
 ## Una fibra es una pila y unos registros
 

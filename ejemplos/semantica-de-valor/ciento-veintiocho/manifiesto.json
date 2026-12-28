@@ -1,0 +1,20 @@
+{
+  "id": "semantica-de-valor/ciento-veintiocho",
+  "titulo": "Lo que pone el compilador en cada una de las 128 combinaciones",
+  "archivos": ["combinaciones.cpp", "clases.inc"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -w combinaciones.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "0010000 si copia copia copia copia" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -w combinaciones.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "0010000 si copia copia copia copia" } }
+    }
+  ],
+  "determinista": true
+}

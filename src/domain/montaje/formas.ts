@@ -3,6 +3,7 @@
  * medida de lo que llevan, flechas, árboles y la cámara desde la que se ve todo. Todo da sólidos corrientes, que se
  * pueden cambiar uno a uno con `{ ...solido, luz: 1 }`.
  */
+import { cuaternion, girar, suma } from './algebra.ts';
 import { anchoDeLetra, camaraDe, proyectar } from './camara.ts';
 import type { Impreso, Material, Montaje, Pose, Solido, V3 } from './montaje.ts';
 
@@ -31,6 +32,59 @@ export const letra = (
   mas: Partial<Pick<Impreso, 'tinta' | 'letra'>> = {},
 ): Impreso => ({ texto, en, cuerpo, letra: 'codigo', ...mas });
 
+/** El renglón, de alto, y el aire que queda alrededor de la letra, en veces su cuerpo. */
+const RENGLON = 1.25;
+const AIRE = 0.6;
+
+export interface Placa extends Omit<Mas, 'impresos' | 'giro'> {
+  /** De arriba abajo. Un renglón vacío deja su hueco. */
+  readonly renglones?: readonly string[];
+  readonly cuerpo?: number;
+  readonly letra?: Impreso['letra'];
+  readonly tinta?: Impreso['tinta'];
+  /** Los grados que se echa hacia atrás, como un atril. Con 0 está a plomo. */
+  readonly echada?: number;
+}
+
+/**
+ * Una placa de pie, con la letra de cara a quien lee. Se apoya en el canto de abajo de su espalda, que es `en`, y mide
+ * de ancho, de alto y de grueso.
+ */
+export function dePie(
+  id: string,
+  pieza: string | null,
+  [x, y, z]: V3,
+  [ancho, alto, grueso]: V3,
+  material: Material,
+  { renglones = [], cuerpo = 1, letra: cual = 'codigo', tinta, echada = 0, ...mas }: Placa = {},
+): Solido {
+  const atras = (echada * Math.PI) / 180;
+  const centro: V3 = [x, y + (alto / 2) * Math.cos(atras), z - (alto / 2) * Math.sin(atras)];
+  return caja(id, pieza, centro, [ancho, grueso, alto], material, {
+    ...mas,
+    giro: [90 - echada, 0, 0],
+    impresos: impresosDe(renglones, cuerpo, cual, tinta),
+  });
+}
+
+/** Unos renglones, uno debajo de otro y en medio de su cara. */
+const impresosDe = (
+  renglones: readonly string[],
+  cuerpo: number,
+  cual: Impreso['letra'],
+  tinta: Impreso['tinta'],
+): readonly Impreso[] =>
+  renglones.flatMap((texto, i) =>
+    texto === ''
+      ? []
+      : [
+          letra(texto, cuerpo, [0, (i - (renglones.length - 1) / 2) * RENGLON * cuerpo], {
+            ...(cual !== undefined && { letra: cual }),
+            ...(tinta !== undefined && { tinta }),
+          }),
+        ],
+  );
+
 export interface Tarjeta {
   /** De arriba abajo. Un renglón vacío deja su hueco. */
   readonly renglones: readonly string[];
@@ -43,10 +97,6 @@ export interface Tarjeta {
   readonly letra?: Impreso['letra'];
   readonly tinta?: Impreso['tinta'];
 }
-
-/** El renglón, de alto, y el aire que queda alrededor de la letra, en veces su cuerpo. */
-const RENGLON = 1.25;
-const AIRE = 0.6;
 
 /** Lo que mide una tarjeta con esos renglones, a lo ancho y a lo hondo. */
 export const medidaDe = ({
@@ -64,16 +114,7 @@ export function tarjeta(id: string, pieza: string | null, en: V3, que: Tarjeta, 
   const { renglones, cuerpo = 1, grosor = 0.4, material = 'papel', letra: cual = 'codigo', tinta } = que;
   const [ancho, fondo] = medidaDe(que);
   return caja(id, pieza, en, [ancho, grosor, fondo], material, {
-    impresos: renglones.flatMap((texto, i) =>
-      texto === ''
-        ? []
-        : [
-            letra(texto, cuerpo, [0, (i - (renglones.length - 1) / 2) * RENGLON * cuerpo], {
-              letra: cual,
-              ...(tinta !== undefined && { tinta }),
-            }),
-          ],
-    ),
+    impresos: impresosDe(renglones, cuerpo, cual, tinta),
     ...mas,
   });
 }
@@ -106,6 +147,22 @@ export function cartela(
       impresos: [],
     }),
   ];
+}
+
+/**
+ * La misma pieza en cuesta, de cara a quien lee: tumbada, su letra se vería a la mitad de alto. Lo que era el centro de
+ * su base pasa a ser el de su borde de delante, y desde ahí sube hacia atrás.
+ */
+export function enCuesta(solido: Solido, grados = 35): Solido {
+  if (!('mide' in solido)) throw new RangeError(`«${solido.id}» no tiene una cara que inclinar`);
+  const [x, y, z] = solido.en;
+  const angulo = (grados * Math.PI) / 180;
+  const medio = solido.mide[2] / 2;
+  return {
+    ...solido,
+    en: [x, y + medio * Math.sin(angulo), z - medio * Math.cos(angulo)],
+    giro: [grados, 0, 0],
+  };
 }
 
 /** Los sitios de `cuantos` puestos a la misma distancia, con el centro de la fila en `centro`. */
@@ -180,20 +237,28 @@ export function celdas(
   });
 }
 
-/** De dónde a dónde llegan unos sólidos. Lo que gira y los hilos cuentan por sus extremos. */
+const combinar = (xs: readonly number[], ys: readonly number[], zs: readonly number[]): readonly V3[] =>
+  xs.flatMap((x) => ys.flatMap((y) => zs.map((z): V3 => [x, y, z])));
+
+/** De dónde a dónde llegan unos sólidos, ya girados y con sus copias. De un hilo cuentan sus dos puntas. */
 export function limites(solidos: readonly Solido[]): readonly [minimo: V3, maximo: V3] {
   const puntos = solidos.flatMap((solido): readonly V3[] => {
-    const [x, y, z] = solido.en;
-    if (solido.forma === 'hilo') return [solido.en, solido.hasta];
-    if (solido.forma === 'nube' || solido.forma === 'hoja') return [solido.en];
+    const { en, giro, copias } = solido;
+    if (solido.forma === 'hilo') return [en, solido.hasta];
+    if (solido.forma === 'nube' || solido.forma === 'hoja') return [en];
     const [ancho, alto, fondo] = solido.mide;
-    const [masX, masY, masZ] = (solido.copias?.cuantas ?? [1, 1, 1]).map(
-      (n, eje) => (n - 1) * (solido.copias?.paso[eje] ?? 0),
+    const gira = giro === undefined ? null : cuaternion(giro);
+    const esquinas = combinar([-ancho / 2, ancho / 2], [0, alto], [-fondo / 2, fondo / 2]).map((esquina) =>
+      gira === null ? esquina : girar(esquina, gira),
     );
-    return [
-      [x - ancho / 2, y, z - fondo / 2],
-      [x + ancho / 2 + (masX ?? 0), y + alto + (masY ?? 0), z + fondo / 2 + (masZ ?? 0)],
-    ];
+    /** Lo que se aparta la última copia de la primera. Cada una gira en su sitio, y la fila no gira con ellas. */
+    const hastaLaUltima = (eje: 0 | 1 | 2): readonly number[] => {
+      const ultima = ((copias?.cuantas[eje] ?? 1) - 1) * (copias?.paso[eje] ?? 0);
+      return ultima === 0 ? [0] : [0, ultima];
+    };
+    return combinar(hastaLaUltima(0), hastaLaUltima(1), hastaLaUltima(2)).flatMap((aparte) =>
+      esquinas.map((esquina) => suma(suma(en, aparte), esquina)),
+    );
   });
   const de = (eje: 0 | 1 | 2, cual: (...n: readonly number[]) => number): number =>
     cual(...puntos.map((p) => p[eje]));
@@ -264,6 +329,37 @@ export function flecha(
       mide: [bola, bola, bola],
     },
   ];
+}
+
+/**
+ * Una flecha que va por donde se le dice y dobla en cada punto, para rodear lo que lleva letra. Al revés que `flecha`,
+ * recogida espera donde acaba.
+ */
+export function flechaConCodos(
+  id: string,
+  pieza: string | null,
+  puntos: readonly V3[],
+  { radio = 0.08, tendida = true, material = 'cobre' }: Omit<Flecha, 'arco'> = {},
+  mas: Mas = {},
+): readonly Solido[] {
+  const [x, y, z] = puntos.at(-1) ?? [0, 0, 0];
+  const comun = { ...(pieza !== null && { pieza }), material, luz: tendida ? 1 : 0, ...mas };
+  return puntos.slice(1).flatMap((punta, i): readonly Solido[] => {
+    const de: V3 = tendida ? (puntos[i] ?? punta) : [x, y - 0.1, z];
+    const a: V3 = tendida ? punta : [x, y - 0.09, z];
+    const ultima = i === puntos.length - 2;
+    const bola = tendida ? radio * (ultima ? 4 : 2) : 0.002;
+    return [
+      { ...comun, id: `${id}/${String(i)}`, forma: 'hilo', en: de, hasta: a, radio: tendida ? radio : 0.001 },
+      {
+        ...comun,
+        id: `${id}/${ultima ? 'punta' : `codo-${String(i)}`}`,
+        forma: 'esfera',
+        en: [a[0], a[1] - bola / 2, a[2]],
+        mide: [bola, bola, bola],
+      },
+    ];
+  });
 }
 
 export interface Rama {

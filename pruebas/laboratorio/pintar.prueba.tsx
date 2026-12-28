@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import type { IdMotor } from '#dominio/compartido/identificadores.ts';
 import { Banco } from '#ui/laboratorio/Banco.tsx';
 import { Fotogramas } from '#ui/laboratorio/Fotogramas.tsx';
-import { respuestasDe } from '#ui/laboratorio/preparar.ts';
+import { opcionesDe, respuestasDe } from '#ui/laboratorio/preparar.ts';
 import { registro } from '#ui/laboratorio/registro.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, VistaRegistrada } from '#ui/laboratorio/vista.ts';
@@ -56,7 +56,13 @@ function pintar(registrada: VistaRegistrada, escena: string): string {
   const respuestas = respuestasDe(registrada, [escena]);
   return renderToStaticMarkup(
     <>
-      <Banco registrada={registrada} escena={escena} escenas={[escena]} respuestas={respuestas} />
+      <Banco
+        registrada={registrada}
+        escena={escena}
+        escenas={[escena]}
+        respuestas={respuestas}
+        opciones={opcionesDe(registrada, [escena])}
+      />
       <Fotogramas registrada={registrada} escena={escena} respuesta={respuestas[escena] ?? null} />
     </>,
   );

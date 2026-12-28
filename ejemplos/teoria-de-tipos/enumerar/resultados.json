@@ -1,0 +1,29 @@
+{
+  "id": "teoria-de-tipos/enumerar",
+  "huella": "edf4de2a16c537c37ea62a1f2c054655dc43c639fbc46cca8fd321cce07fd82a",
+  "huellas": {
+    "manifiesto": "aeb1b7ecc03e263b3d63ba1770da91f44b30c57afb0f3f60cbf06f3b0d693cbe",
+    "archivos": [
+      {
+        "nombre": "enumerar.cpp",
+        "huella": "e0d01acd05e56c332a72002e1c86f6bc6669cea755c61ebc2a061d470b448c31"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T06:29:05.981Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra enumerar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "monostate: 1\nbool: 2\nPalo: 4\noptional<Palo>: 5\noptional<monostate>: 2\noptional<optional<bool>>: 4\npair<Palo, bool>: 8\npair<Palo, monostate>: 4\npair<pair<bool, bool>, optional<bool>>: 12\nvariant<Palo, bool>: 6\nvariant<bool, bool>: 4\nvariant<bool, optional<bool>>: 5\npair<variant<bool, optional<bool>>, Palo>: 20\npair<bool, variant<Palo, bool>>: 12\nvariant<pair<bool, Palo>, pair<bool, bool>>: 12\nfunction<bool, Palo>: 16\nfunction<Palo, bool>: 16\nfunction<optional<bool>, bool>: 8\n",
+      "errores": ""
+    }
+  ]
+}

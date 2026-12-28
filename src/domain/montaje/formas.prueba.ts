@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { cuaternion, girar } from './algebra.ts';
+import { cuaternion, girar, suma } from './algebra.ts';
 import { anchoDeLetra, camaraDe, proyectar } from './camara.ts';
 import {
   bandeja,
@@ -8,8 +8,11 @@ import {
   cartela,
   celdas,
   conCamara,
+  dePie,
+  enCuesta,
   enFila,
   flecha,
+  flechaConCodos,
   letra,
   limites,
   medidaDe,
@@ -59,6 +62,49 @@ describe('caja y letra', () => {
       letra: 'interfaz',
       tinta: 'claro',
     });
+  });
+});
+
+describe('dePie', () => {
+  it('se apoya en su canto de abajo y crece hacia arriba, con el grueso hacia quien lee', () => {
+    const [de, a] = limites([dePie('p', null, [2, 1, -3], [8, 5, 0.5], 'papel')]);
+    [-2, 1, -3].forEach((borde, eje) => {
+      expect(de[eje]).toBeCloseTo(borde);
+    });
+    [6, 6, -2.5].forEach((borde, eje) => {
+      expect(a[eje]).toBeCloseTo(borde);
+    });
+  });
+
+  it('echada hacia atrás no se hunde en lo que la sostiene, y se queda donde se apoya', () => {
+    fc.assert(
+      fc.property(unidadV3, mide, fc.integer({ min: 0, max: 90 }), (en, [ancho, grueso, alto], echada) => {
+        const [de, a] = limites([dePie('p', null, en, [ancho, alto, grueso], 'papel', { echada })]);
+        expect(de[1]).toBeCloseTo(en[1]);
+        expect(a[2]).toBeGreaterThanOrEqual(en[2] - 1e-9);
+        expect(a[1]).toBeLessThanOrEqual(en[1] + alto + grueso + 1e-9);
+      }),
+    );
+  });
+
+  it('lleva los renglones de una tarjeta, y lo que se añade manda', () => {
+    const { impresos, luz, giro } = dePie('p', 'q', [0, 0, 0], [8, 5, 0.5], 'laca', {
+      renglones: ['uno', '', 'dos'],
+      cuerpo: 0.8,
+      letra: 'interfaz',
+      tinta: 'claro',
+      luz: 1,
+    });
+    expect(impresos).toEqual(
+      tarjeta('t', null, [0, 0, 0], {
+        renglones: ['uno', '', 'dos'],
+        cuerpo: 0.8,
+        letra: 'interfaz',
+        tinta: 'claro',
+      }).impresos,
+    );
+    expect(luz).toBe(1);
+    expect(giro).toEqual([90, 0, 0]);
   });
 });
 
@@ -211,6 +257,22 @@ describe('limites y bandeja', () => {
     ]);
   });
 
+  it('lo que gira ocupa lo que ocupa girado, y sus copias se apartan sin girar', () => {
+    const [de, a] = limites([
+      {
+        ...caja('a', null, [10, 0, 0], [6, 1, 2], 'papel', { giro: [0, 90, 0] }),
+        copias: { cuantas: [2, 1, 1], paso: [8, 0, 0] },
+      },
+    ]);
+    // Cada una gira un cuarto de vuelta en su sitio y su largo va hacia el fondo. La fila sigue yendo hacia la derecha.
+    [9, 0, -3].forEach((borde, eje) => {
+      expect(de[eje]).toBeCloseTo(borde);
+    });
+    [19, 1, 3].forEach((borde, eje) => {
+      expect(a[eje]).toBeCloseTo(borde);
+    });
+  });
+
   it('la bandeja los rodea a todos y queda justo debajo', () => {
     fc.assert(
       fc.property(cajas, (unas) => {
@@ -234,6 +296,72 @@ describe('flecha', () => {
     expect(suelto).toMatchObject({ hasta: [0, 1.01, 0], arco: 0, luz: 0, radio: 0.001 });
     expect(suelto).not.toHaveProperty('pieza');
     expect(sinPunta).toMatchObject({ mide: [0.002, 0.002, 0.002] });
+  });
+});
+
+describe('flechaConCodos', () => {
+  const camino = fc.array(unidadV3, { minLength: 2, maxLength: 7 });
+
+  it('pasa por todos los puntos en orden, y la bola grande está en el último', () => {
+    fc.assert(
+      fc.property(camino, (puntos) => {
+        const solidos = flechaConCodos('f', 'p', puntos, { radio: 0.1 });
+        const tramos = solidos.flatMap((uno) => (uno.forma === 'hilo' ? [[uno.en, uno.hasta]] : []));
+        expect(tramos).toEqual(puntos.slice(1).map((a, i) => [puntos[i], a]));
+        const bolas = solidos.flatMap((uno) => (uno.forma === 'esfera' ? [[uno.id, uno.mide[0]]] : []));
+        expect(bolas.at(-1)).toEqual(['f/punta', 0.4]);
+        expect(bolas.slice(0, -1).every(([, ancha]) => ancha === 0.2)).toBe(true);
+      }),
+    );
+  });
+
+  it('recogida son los mismos sólidos, juntos donde acaba y casi sin verse', () => {
+    fc.assert(
+      fc.property(camino, (puntos) => {
+        const recogida = flechaConCodos('f', null, puntos, { tendida: false }, { turno: 1 });
+        expect(recogida.map(({ id }) => id)).toEqual(flechaConCodos('f', null, puntos).map(({ id }) => id));
+        const [desde, hasta] = limites(recogida);
+        const [x, y, z] = puntos.at(-1) ?? [0, 0, 0];
+        [
+          [x, desde[0], hasta[0]],
+          [y - 0.1, desde[1], hasta[1]],
+          [z, desde[2], hasta[2]],
+        ].forEach(([donde = 0, de, a]) => {
+          expect(de).toBeCloseTo(donde, 1);
+          expect(a).toBeCloseTo(donde, 1);
+        });
+        expect(recogida.every(({ luz, turno }) => luz === 0 && turno === 1)).toBe(true);
+      }),
+    );
+  });
+});
+
+describe('enCuesta', () => {
+  const grados = fc.integer({ min: 1, max: 89 });
+
+  it('apoya su borde de delante donde se pide, y desde ahí sube hacia atrás', () => {
+    fc.assert(
+      fc.property(unidadV3, mide, grados, (en, medida, cuanto) => {
+        const puesta = enCuesta(caja('a', 'p', en, medida, 'papel'), cuanto);
+        const borde = (lado: number): V3 =>
+          suma(puesta.en, girar([0, 0, (lado * medida[2]) / 2], cuaternion(puesta.giro ?? [0, 0, 0])));
+        borde(1).forEach((donde, eje) => {
+          expect(donde).toBeCloseTo(en[eje] ?? NaN, 6);
+        });
+        expect(borde(-1)[1]).toBeGreaterThan(en[1]);
+        expect(borde(-1)[2]).toBeLessThan(en[2]);
+      }),
+    );
+  });
+
+  it('lo demás se queda como estaba, y si no se dice cuánto, se inclina 35 grados', () => {
+    const suya = tarjeta('a', 'p', [0, 0, 0], { renglones: ['hola'] }, { luz: 1 });
+    expect(enCuesta(suya)).toEqual({ ...suya, en: enCuesta(suya).en, giro: [35, 0, 0] });
+  });
+
+  it('un hilo no tiene cara que inclinar', () => {
+    const [hilo] = flecha('a', 'p', [0, 0, 0], [1, 0, 0]);
+    expect(() => enCuesta(hilo ?? caja('b', 'p', [0, 0, 0], [1, 1, 1], 'papel'))).toThrow(RangeError);
   });
 });
 

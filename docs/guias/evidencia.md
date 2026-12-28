@@ -2,9 +2,22 @@
 
 Lo que el libro enseña como salida de un programa lo ha escrito ese programa al ejecutarse en esta máquina, nunca una persona ([ADR 0008](../adr/0008-evidencia-generada.md)). Esta guía cuenta cómo se escribe un ejemplo, cómo se pide que se siga paso a paso o que se vea por rayos X, qué hace la herramienta con todo ello y qué hacer cuando protesta.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/la-evidencia-oscuro.svg">
+  <img src="../diagramas/la-evidencia.svg" alt="De dónde sale un resultado. Un programa y lo que se espera de él se ejecutan aparte, sin red y con límites. Lo que ocurre se guarda junto a la huella del programa. El capítulo enseña ese archivo. Si alguien cambia el programa y no lo vuelve a ejecutar, la huella no coincide y la comprobación lo dice." width="838">
+</picture>
+
+## Qué hace falta
+
+Los programas se ejecutan aislados del resto de la máquina, y eso pide Linux con [bubblewrap](https://github.com/containers/bubblewrap), `prlimit` y el systemd del usuario. Hacen falta además los compiladores de lo que vayas a ejecutar: GCC o Clang para C y C++, `rustc`, Java, Python o el de CUDA. Las versiones que se han usado están escritas en cada `resultados.json` y en cada `capas.json`.
+
+Para los rayos X de un kernel hacen falta `nvcc` y `nvdisasm`, que vienen con el [CUDA Toolkit](https://developer.nvidia.com/cuda-downloads), y `llvm-objcopy`, que viene con LLVM. No hace falta tener una GPU, porque el kernel se compila y no se ejecuta.
+
+Para leer el libro, escribir texto o dibujar no hace falta nada de esto, porque los resultados ya están guardados en el repositorio.
+
 ## Un ejemplo en cinco minutos
 
-**1. Crea su carpeta.** `ejemplos/<capítulo>/<nombre>/`, con nombres en minúsculas, cifras y guiones: `ejemplos/memoria-virtual/copia-en-escritura/`. El identificador del ejemplo es `memoria-virtual/copia-en-escritura`.
+**1. Crea su carpeta.** `ejemplos/<capítulo>/<nombre>/`, con nombres en minúsculas, cifras y guiones: `ejemplos/fallos-de-pagina/copiar-al-escribir/`. El identificador del ejemplo es `fallos-de-pagina/copiar-al-escribir`.
 
 **2. Escribe el programa.** Quince líneas que enseñen una sola cosa valen más que cien que lo enseñen todo.
 
@@ -12,25 +25,25 @@ Lo que el libro enseña como salida de un programa lo ha escrito ese programa al
 
 ```json
 {
-  "id": "memoria-virtual/copia-en-escritura",
-  "titulo": "El hijo no copia la memoria hasta que escribe",
+  "id": "fallos-de-pagina/copiar-al-escribir",
+  "titulo": "Quién copia las páginas después de fork, y cuándo",
   "archivos": ["copia.c"],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
-      "orden": "gcc -std=c23 -Wall -O0 copia.c -o copia && ./copia",
-      "espera": { "clase": "exito", "salida": { "contiene": "el padre sigue viendo 1" } }
+      "orden": "gcc -std=gnu23 -Wall -O2 copia.c -o copia && ./copia",
+      "espera": { "clase": "exito", "salida": { "contiene": "el hijo escribe" } }
     }
   ],
-  "determinista": true
+  "determinista": false
 }
 ```
 
 **4. Ejecútalo:**
 
 ```sh
-pnpm ejemplos memoria-virtual/copia-en-escritura
+pnpm ejemplos fallos-de-pagina/copiar-al-escribir
 ```
 
 Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente lo que verá el lector.
@@ -38,8 +51,8 @@ Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente
 **5. Úsalo** en el capítulo y sube la carpeta entera, con `resultados.json`:
 
 ```mdx
-<Codigo ejemplo="memoria-virtual/copia-en-escritura" archivo="copia.c" region="hijo" />
-<Salida ejemplo="memoria-virtual/copia-en-escritura" paso="ejecutar" />
+<Codigo ejemplo="fallos-de-pagina/copiar-al-escribir" archivo="copia.c" region="fork" />
+<Salida ejemplo="fallos-de-pagina/copiar-al-escribir" paso="ejecutar" />
 ```
 
 Los catorce ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y cinco que se siguen paso a paso.
@@ -57,7 +70,7 @@ Los catorce ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por le
 | Que lo descubre un detector | `-fsanitize=thread` en la orden y `{ "clase": "detectado-por", "herramienta": "thread", "aviso": "data race" }` | `<Salida … />` | `carrera-entre-hilos` |
 | Un trozo del código | `// region: nombre` y `// endregion` en el archivo | `<Codigo ejemplo="…" archivo="…" region="nombre" />` | |
 | El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | `lista-enlazada`, `objeto-que-se-mueve`, `nombres-en-python`, `referencias-en-java` |
-| Cómo baja una construcción hasta la máquina | una carpeta `rayosx/rx-nombre/` ([rayos X](#rayos-x)) | `<RayosX id="rx-nombre" />` | |
+| Cómo baja una construcción hasta la máquina | una carpeta `rayosx/<rx-nombre>/` ([rayos X](#rayos-x)) | `<RayosX id="rx-nombre" />` | |
 
 Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Para seguir el programa paso a paso, además, `pnpm ejecuciones <capítulo>/<nombre>`. Los rayos X van aparte, con `pnpm rayosx rx-<nombre>`.
 
@@ -67,7 +80,7 @@ Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<no
 |---|---|
 | `id` | `<capítulo>/<nombre>`, igual que la carpeta. |
 | `titulo` | Lo que enseña, como lo diría el capítulo. |
-| `archivos` | Todo lo que el ejemplo necesita, en el orden en que quieres mostrarlo. Puede haber subcarpetas: `src/main.rs`. Lo que no está aquí no se copia y no existe para el programa. |
+| `archivos` | Todo lo que el ejemplo necesita, en el orden en que quieres mostrarlo. Puede haber subcarpetas: `fuentes/main.rs`. Lo que no está aquí no se copia y no existe para el programa. |
 | `pasos` | Lo que se ejecuta, en orden. Al menos uno. |
 | `determinista` | `true` si dos ejecuciones escriben lo mismo. `false` si hay hilos que compiten, tiempos, números al azar o memoria sin inicializar. |
 
@@ -79,7 +92,7 @@ Cada paso:
 | `titulo` | Lo que hace, para el lector. |
 | `orden` | Se ejecuta con `bash -c` en la carpeta del ejemplo. Los pasos comparten la carpeta: lo que compila uno lo puede ejecutar el siguiente. |
 | `espera` | Qué tiene que ocurrir (ver abajo). |
-| `limites` | Opcional: `{ "segundos": 300, "memoriaMiB": 4096 }`. Por omisión, 120 s y 2.048 MiB. |
+| `limites` | Opcional: `{ "segundos": 300, "memoriaMiB": 4096 }`. Por omisión, 120 s y 2048 MiB. |
 
 ## Qué puede esperar un paso
 
@@ -115,7 +128,7 @@ Cada ejecución empieza en una copia nueva de los archivos declarados, montada e
 - no ve tu carpeta personal ni el repositorio, y no puede escribir fuera de su carpeta;
 - no tiene red;
 - ve las mismas herramientas del sistema que tú, en el mismo orden. Rust y Node, si los instalaste en tu carpeta personal, se montan aparte;
-- tiene como mucho 120 s de reloj, 2.048 MiB de memoria (contando lo que escriba en `/tmp`), 512 procesos, archivos de 256 MiB y 1 MiB de salida por canal. Lo que se pase se corta y el paso falla, sin guardar nada;
+- tiene como mucho 120 s de reloj, 2048 MiB de memoria (contando lo que escriba en `/tmp`), 512 procesos, archivos de 256 MiB y 1 MiB de salida por canal. Lo que se pase se corta y el paso falla, sin guardar nada;
 - si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite;
 - si algún archivo suyo incluye `<linux/kvm.h>`, ve `/dev/kvm` y puede crear máquinas virtuales. Los demás ejemplos no lo ven. En un equipo sin `/dev/kvm`, o que no deje abrirlo, `pnpm ejemplos` lo salta, dice por qué y deja `resultados.json` como estaba. Con `pnpm ejecuciones` no se puede: el programa que se graba paso a paso no ve `/dev/kvm`.
 
@@ -270,10 +283,10 @@ Los títulos no forman parte de la huella: corregir una frase no obliga a ejecut
 Para que el lector vea avanzar el programa línea a línea, con sus pilas, su memoria dinámica y sus punteros, añade al manifiesto del ejemplo la clave `ejecucion` y pide que se grabe:
 
 ```sh
-pnpm ejecuciones memoria-virtual/copia-en-escritura
+pnpm ejecuciones ambito-y-vida/ocultar
 ```
 
-La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++, Rust, Python y Java. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
+La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++, Rust, Python y Java. En el capítulo se enseña con `<Ejecucion id="ambito-y-vida/ocultar" />`.
 
 ```json
 "ejecucion": {
@@ -293,7 +306,7 @@ La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y 
 | `programa` | La orden que lanza lo que se observa: `./ocultar` en C, C++ y Rust; `python3 nombres.py` en Python; `java Paso` en Java. |
 | `funciones` | Opcional. Solo se para dentro de estas funciones. Por omisión, en todas las de los archivos del ejemplo. |
 | `region` | Opcional. Solo se para en las líneas de esa región. |
-| `instantes` | Opcional. Cuántos instantes se guardan como mucho, entre 1 y 5.000. Por omisión, 500. |
+| `instantes` | Opcional. Cuántos instantes se guardan como mucho, entre 1 y 5000. Por omisión, 500. |
 | `comentarios` | Opcional. Lo que el libro dice mientras el programa está en una línea. |
 
 Un comentario no lleva número de línea, porque cambiaría en cuanto alguien añadiese otra por encima. `en` es un trozo del texto de su línea, copiado tal cual, que no puede estar en ninguna otra línea del ejemplo; si el ejemplo tiene varios archivos, `archivo` dice en cuál buscarla. El comentario aparece en todos los instantes en que el programa está en esa línea.
@@ -334,7 +347,7 @@ La información de depuración de Rust dice dónde está cada variable, pero no 
 
 Se graban y se enseñan igual que los demás. Como no se sabe lo que ocupa cada dato, en el dibujo va uno por fila, sin escala, y la frase dice a qué objeto lleva cada nombre, sin hablar de bytes ni de direcciones.
 
-En estos lenguajes una variable no es un trozo de memoria: es un nombre que lleva a un objeto, y el lenguaje no dice dónde está ni cuánto ocupa. La grabación tiene el mismo formato que las demás, con estas diferencias:
+En estos lenguajes una variable es un nombre que lleva a un objeto, y el lenguaje no dice dónde está ni cuánto ocupa. La grabación tiene el mismo formato que las demás, con estas diferencias:
 
 - cada objeto es un bloque de la memoria dinámica, y cada variable que lleva a él lo señala con `apuntaA`. El desplazamiento, los `bytes` y la `representacion` son `null`: no se saben. Un 0 en `bytes` sí es un dato, y dice que no ocupa nada;
 - las partes de un bloque son los elementos o los atributos del objeto. Un elemento se llama por su índice o por su clave, como `[0]` o `['ana']`. Los de un conjunto, que no tienen orden, van ordenados por su valor;
@@ -377,7 +390,7 @@ Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de códig
 }
 ```
 
-Con `pnpm rayosx rx-suma` se genera `capas.json`, que se sube con lo demás. Mientras no esté, `pnpm evidencia:comprobar` avisa sin fallar y la página dice que está en obras. Sabe hacer las capas de C, C++, Rust, Java y Python; las de CUDA tienen el formato fijado y llegan después.
+Con `pnpm rayosx rx-suma` se genera `capas.json`, que se sube con lo demás. Mientras no esté, `pnpm evidencia:comprobar` avisa sin fallar y la página dice que está en obras. Sabe hacer las capas de C, C++, Rust, Java, Python y CUDA.
 
 Si una nota no encuentra su línea, la orden falla y te enseña las líneas que hay, pero deja escrito `capas.json`: corriges la nota y no hace falta volver a compilar. Cambiar un texto tampoco obliga a generar nada.
 
@@ -398,8 +411,8 @@ Cada capa generada:
 | `id` | Nombre estable. Con él la eligen el capítulo (`<RayosX id="rx-suma" capas={["x86-o2"]} />`) y las notas. `fuente` está reservado para la capa del propio código. |
 | `genera` | Qué capa (tabla siguiente). |
 | `compilador` | Solo en C y C++: `gcc`, que es el de omisión, o `clang`. El árbol, el LLVM IR, la disposición y todo lo que no es para x86-64 solo lo da Clang, y ahí no hace falta decirlo. |
-| `arquitectura` | `x86-64`, que es la de omisión, `aarch64` o `riscv64`. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. |
-| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. En Rust, `-C opt-level=2`, y `--crate-type=lib` si el archivo no tiene `main`. Ni `-g`, ni `-S`, ni `-c`, ni `-o`, ni `--emit`: eso lo pone la herramienta según la capa. |
+| `arquitectura` | `x86-64`, que es la de omisión, `aarch64` o `riscv64`. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. En CUDA es la de la GPU, como `sm_89`, y hay que decirla siempre, porque cada generación tiene sus instrucciones. |
+| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. En Rust, `-C opt-level=2`, y `--crate-type=lib` si el archivo no tiene `main`. Ni `-g`, ni `-S`, ni `-c`, ni `-o`, ni `--emit`: eso lo pone la herramienta según la capa. En CUDA, tampoco `-arch`, `-ptx`, `-cubin` ni `-lineinfo`. |
 | `fichas` | Solo en el LLVM IR: qué etiquetas se enseñan, como `["tbaa"]`. Las instrucciones las llevan detrás (`!tbaa !5`), y al final de la capa salen las fichas a las que apuntan (`!5 = !{…}`). Si no pides ninguna, se quitan todas, que suelen estorbar. |
 
 | `genera` | Profundidad | Lenguajes |
@@ -434,13 +447,14 @@ El compilador señala un punto, como la línea 11, columna 11, donde está el `+
 - Hay líneas sin origen: las etiquetas de los saltos, los textos y los números que el compilador guarda aparte, el relleno entre funciones y un `__asm__` escrito fuera de ellas.
 - Con `-O2` hay además instrucciones que el compilador no sabe de dónde salen, porque las ha creado él al mover o al juntar cuentas. Un depurador diría que son de la línea anterior. Aquí se quedan sin origen. Una nota sobre una de ellas no puede llevar `de`.
 
-### En Rust, en Java y en Python
+### Los programas en Rust, Java, Python y CUDA
 
 Se hace igual: una vez como lo pide el autor, y otra pidiendo además de dónde sale cada cosa. Cambia lo que sabe decir cada herramienta.
 
 - **Rust.** En la capa `mir`, rustc dice dónde empieza y dónde acaba el código de cada línea. Más abajo solo dice dónde empieza, y el origen es la expresión más grande que empiece ahí: en `s > 9`, leer `s` también sale de `s > 9`. Con optimización, los saltos de `a && b` se funden, y salen de la condición entera. Lo que se destruye al acabar un bloque sale de su llave de cierre. Lo que viene de una macro de la biblioteca, como `println!`, sale de la llamada en el ensamblador, y de ningún sitio en el MIR. Las funciones de la biblioteca que rustc copia en tu programa se enseñan sin origen: con `--crate-type=lib`, sin `main`, hay muchas menos.
 - **Java.** javac dice de qué sentencia y de qué condición sale cada instrucción. Dentro de ellas, la herramienta recorre las expresiones en el orden en que Java obliga a evaluarlas y reparte las instrucciones. Si no cuadran todas, no reparte ninguna, y la sentencia entera es el origen. En `for (int x : v)`, el índice y la longitud que nadie ha escrito salen de `for (int x : v)`. No tienen origen el constructor que añade javac, lo que genera un `record` ni las comparaciones con `hashCode` de un `switch` sobre textos.
 - **Python.** CPython guarda dónde empieza y dónde acaba el código de cada instrucción, y es lo que enseña el módulo `dis`. Cuando una no sale de ninguna parte, como el `return None` del final o el salto que cierra un bucle, CPython le copia el sitio de la anterior: aquí se queda sin origen. De la salida de `dis` se quitan los números de línea y las direcciones de los objetos, que cambian cada vez.
+- **CUDA.** nvcc apunta dónde empieza cada sentencia, y no cada expresión, así que todo lo que hace falta para `c[i] = a[i] + b[i]` sale de la sentencia entera. Si hay varias en una línea, solo sitúa la primera, y el origen va desde ella hasta el final de la línea. Para el SASS, nvdisasm dice de qué línea del PTX viene cada instrucción, y con eso se llega a la misma sentencia. Lo que se añade al pasar de PTX a SASS lo sitúa donde no es, y la herramienta le busca su sitio: una barrera sale del `release`, del `acquire` o de la valla que la pide, y `BSSY` y `BSYNC`, del salto que separa a los hilos. No tienen origen `NOP`, `YIELD` ni las funciones que nvcc añade por su cuenta, como la división lenta. Con una `region`, esas funciones no se enseñan.
 
 La capa `bytecode-jvm` lleva todas las clases del archivo, también las que no tienen nombre. La `bytecode-cpython` lleva el módulo y, detrás, cada función y cada clase.
 
@@ -485,6 +499,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `usa «cortexm»… y aquí no está instalado`, `usa «miri»…`, `usa «kani»…` o `usa «vectores»…` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes), [Miri](#programas-de-rust-con-miri), [Kani](#demostrar-con-kani), [Highway y vectorclass](#simd-con-highway-o-con-la-biblioteca-de-agner-fog)). |
 | `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
 | `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |
+| `no encuentro «nvcc» ni «nvdisasm»` | Instala el CUDA Toolkit. No hace falta tener una GPU. |
 | `el depurador no se ha parado en ninguna línea` | Falta `-g` en `preparar`, o el programa no pasa por las `funciones` o la `region` que pides. |
 | `el programa pasa de 500 instantes` | Nadie va a recorrer quinientos. Baja las vueltas de los bucles, mira solo una parte con `funciones` o `region`, o di con `instantes` dónde se corta. |
 | `con el depurador escribe…, y sin él…` | El programa se comporta de otra manera cuando lo siguen. Suele depender del tiempo o del orden de los hilos: pon `"determinista": false`. |

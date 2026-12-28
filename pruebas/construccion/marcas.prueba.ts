@@ -48,6 +48,22 @@ describe('las marcas de los textos que van en un atributo', () => {
     expect(pagina('<p>**p = 5;</p>')).toEqual(['**p = 5;']);
   });
 
+  it('en un simulador, dos asteriscos son lo que diga su lenguaje, y una negrita solo si se abren y se cierran', () => {
+    const banco = (dentro: string) => pagina(`<estratos-banco data-x>${dentro}</estratos-banco>`);
+    expect(banco('<p>La fórmula: A + B**C*(E+F)</p><b>**</b>')).toEqual([]);
+    expect(banco('<p aria-label="La fórmula: A + B**C*(E+F)">x**2 + y**2</p>')).toEqual([]);
+    expect(banco('<b aria-label="**q = &#x27;X&#x27;;: no compila" title="**q">**q</b>')).toEqual([]);
+    expect(banco('<p>Es **así**, y no `asá`</p><p>**dos palabras**</p>')).toEqual([
+      'Es **así**, y no `asá`',
+      '**dos palabras**',
+    ]);
+    expect(banco('<p aria-label="**así**">[[puntero]]</p>')).toEqual(['[[puntero]]', '**así**']);
+    // Lo que se imprime de él, también.
+    expect(pagina('<noscript><b>B</b><i>**</i><b>C</b><p>**así**</p></noscript>')).toEqual(['**así**']);
+    // Fuera de ellos sigue contando también la que se ha quedado abierta.
+    expect(pagina('<p>**así</p>')).toEqual(['**así']);
+  });
+
   it('en un dibujo, un asterisco que no toca ninguna palabra no abre una cursiva', () => {
     expect(pagina('<svg><text>Accept: */*</text><text>2 * 3 * 4</text></svg>')).toEqual([]);
     expect(pagina('<svg><text>*así*</text><text>**así**</text></svg>')).toEqual(['*así*', '**así**']);

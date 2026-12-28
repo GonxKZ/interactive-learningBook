@@ -8,6 +8,11 @@ Es un libro de lectura larga y, a la vez, un conjunto de instrumentos. Necesita 
 
 ## Decisión
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/cinco-lineas-oscuro.svg">
+  <img src="../diagramas/cinco-lineas.svg" alt="Las cinco clases de verdad del libro, cada una con su tipo de línea. Norma, línea continua y gruesa: lo exige un documento. Implementación, línea continua y fina: así lo hace este programa, en esta versión. ABI, línea de trazo y punto: lo acuerdan dos piezas para entenderse. Observación medida, línea graduada, como una regla: ocurrió aquí, al ejecutarlo. Ilustración, línea discontinua: es un modelo más sencillo que lo real." width="838">
+</picture>
+
 **Dos tintas.** Los buenos libros técnicos se imprimían con negro y una sola tinta más. Cada volumen tiene la suya; dentro de un volumen no hay más colores. Los ocho tonos comparten luminosidad y croma en `OKLCH`, de modo que ninguno pesa más que otro.
 
 **Tramas, no colores, para las capas.** El libro trata de estratos superpuestos, así que los volúmenes se distinguen como los materiales en un corte técnico: por su trama. La trama funciona en blanco y negro, en papel y para quien no distingue los colores.
@@ -32,8 +37,8 @@ Es un libro de lectura larga y, a la vez, un conjunto de instrumentos. Necesita 
 
 ## Alternativas descartadas
 
-- **Un color por concepto.** Con ocho volúmenes, cinco categorías y doce laboratorios acaba siendo un muestrario.
-- **Tarjetas con sombra para agrupar.** La separación la dan el espacio, las líneas y la trama.
+- Un color por concepto. Con ocho volúmenes, cinco categorías y doce laboratorios acaba siendo un muestrario.
+- Tarjetas con sombra para agrupar. La separación la dan el espacio, las líneas y la trama.
 
 ## Consecuencias
 

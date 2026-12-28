@@ -82,7 +82,8 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Lo que hace el compilador',
       categoria: 'norma',
-      queEs: 'Las reglas de la norma, con su nombre.',
+      queEs:
+        'Las reglas de la norma, con su nombre. En la tabla, donde no hay nada, esa regla no se usa con ese tipo.',
       porQue: 'Son pocas. La lista parece larga porque unas llevan a otras.',
     },
     {
@@ -141,7 +142,10 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'Se prueba primero con los constructores que reciben una `std::initializer_list`.',
       porQue: 'Lo que hay entre las llaves se quiere guardar como elementos.',
-      detalle: ['Si no hay ninguno que valga, se miran los demás.'],
+      detalle: [
+        'Si no hay ninguno que valga, se miran los demás.',
+        'Un número no tiene constructores. Se queda con lo que hay entre las llaves, si cabe sin perder nada.',
+      ],
       termino: 'inicializacion-de-lista',
       cita: { recurso: CPP23, lugar: '§12.2.2.8, párr. 1' },
     },
@@ -241,7 +245,7 @@ const lamina: Lamina = {
       tipo: 'traduce',
       desde: 'formas/llaves',
       hacia: 'reglas/lista',
-      explicacion: 'Si el tipo tiene uno de esos constructores.',
+      explicacion: 'Si el tipo tiene uno de esos constructores, o si es un número.',
     },
     {
       tipo: 'traduce',
@@ -279,6 +283,7 @@ const lamina: Lamina = {
       hacia: 'tipos/agregado',
       explicacion: 'Los valores van a `x` y a `y`.',
     },
+    { tipo: 'describe', desde: 'reglas/lista', hacia: 'tipos/numero', explicacion: 'El 65 es su valor.' },
     { tipo: 'describe', desde: 'reglas/lista', hacia: 'tipos/texto', explicacion: 'El 65 es una letra.' },
     { tipo: 'describe', desde: 'reglas/lista', hacia: 'tipos/vector', explicacion: 'El 65 es un elemento.' },
     { tipo: 'describe', desde: 'reglas/directa', hacia: 'tipos/vector', explicacion: 'El 65 es cuántos.' },

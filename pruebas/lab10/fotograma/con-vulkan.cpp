@@ -7,6 +7,9 @@
 //
 // - las parejas de pases que, grabadas solas y sin ninguna barrera, dan un aviso;
 // - cuántos avisos da el fotograma entero con sus barreras.
+//
+// Lo segundo solo no basta. En Vulkan, esperar a un evento es esperar a todo lo que se grabó antes, y así una
+// barrera puede tapar la falta de otra. Las parejas, que se graban solas, no lo dejan pasar.
 #include <array>
 #include <cstdint>
 #include <cstdlib>

@@ -1,3 +1,4 @@
+// region: senos
 __global__ void senos(const float* x, float* y, int n) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
@@ -9,3 +10,4 @@ __global__ void senos(const float* x, float* y, int n) {
     }
     y[i] = suma;
 }
+// endregion

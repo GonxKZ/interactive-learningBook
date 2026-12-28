@@ -1,0 +1,417 @@
+/*
+ * La mesa va en un cuadrado, y todo lo que hay en él se coloca en tantos por ciento de su lado. Así crece a la vez. Los
+ * palillos y los filósofos se mueven de un sitio a otro cuando cambian de paso.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .redonda {
+    --letra: 0.6875rem;
+    --leyenda: 0.9375rem;
+    --siguen: max(24px, 1.8125rem);
+    --turnos: 0px;
+    --hueco: 4px;
+    --lado: min(
+      100cqi,
+      var(--alto-de-dibujo, 28rem) - var(--leyenda) - var(--siguen) - var(--turnos) - 3 * var(--hueco),
+      26rem
+    );
+    --u: calc(var(--lado) / 100);
+    --mesa: color-mix(in oklab, var(--tinta) 5%, var(--papel-elevado));
+
+    display: grid;
+    gap: var(--hueco);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .redonda:has(button) {
+    --turnos: max(44px, 3.125rem);
+  }
+
+  .redonda,
+  .redonda * {
+    box-sizing: border-box;
+  }
+
+  .redonda :where(b, i, small, p) {
+    margin: 0;
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .redonda__hoja {
+    position: relative;
+    inline-size: var(--lado);
+    block-size: var(--lado);
+  }
+
+  .redonda__hoja > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    pointer-events: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.25;
+  }
+
+  .redonda__hoja path,
+  .redonda__hoja circle {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* — El tablero y los cuerpos ———————————————————————————————————————————————————————————— */
+
+  .redonda__tablero {
+    fill: var(--mesa);
+    stroke: var(--linea-firme);
+    stroke-width: 1.5;
+  }
+
+  .redonda__silla {
+    fill: var(--linea-firme);
+    stroke: none;
+  }
+
+  .redonda__hombros {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .redonda__brazo {
+    stroke: var(--tinta);
+    stroke-linecap: round;
+    stroke-width: 4;
+  }
+
+  .redonda__piensa {
+    stroke: var(--linea-firme);
+  }
+
+  /* — Los platos ———————————————————————————————————————————————————————————————— */
+
+  .redonda__plato {
+    position: absolute;
+    display: grid;
+    inset-block-start: calc(var(--y) * 1%);
+    inset-inline-start: calc(var(--x) * 1%);
+    place-items: center;
+    inline-size: 9%;
+    block-size: 9%;
+    border: 1.25px solid var(--tinta-secundaria);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    font-size: var(--letra);
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+    print-color-adjust: exact;
+    translate: -50% -50%;
+  }
+
+  /* — Los palillos ———————————————————————————————————————————————————————————————— */
+
+  /* La caja es recta y pequeña, para que no pise a las de al lado. El palillo gira dentro y sobresale por los dos lados. */
+  .redonda__palillo {
+    position: absolute;
+    display: grid;
+    inset-block-start: calc(var(--y) * 1%);
+    inset-inline-start: calc(var(--x) * 1%);
+    place-items: center;
+    inline-size: max(24px, 11.5%);
+    block-size: max(24px, 11.5%);
+    translate: -50% -50%;
+  }
+
+  /* Más gordo por donde se coge. El número va encima, cerca de ese extremo. */
+  .redonda__palillo > i {
+    position: absolute;
+    inset-block-start: calc(50% - 6.5 * var(--u));
+    inset-inline-start: calc(50% - 1.1 * var(--u));
+    inline-size: calc(2.2 * var(--u));
+    block-size: calc(18.5 * var(--u));
+    background: var(--tinta-secundaria);
+    clip-path: polygon(0 0, 100% 0, 72% 100%, 28% 100%);
+    print-color-adjust: exact;
+    rotate: var(--g);
+    transform-origin: 50% calc(6.5 * var(--u));
+  }
+
+  .redonda__palillo > b {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--letra) + 3px);
+    block-size: calc(var(--letra) + 3px);
+    border-radius: 50%;
+    background: var(--mesa);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra);
+    line-height: 1;
+    print-color-adjust: exact;
+  }
+
+  .redonda__palillo[data-como='cogido'] > i {
+    background: var(--tinta);
+  }
+
+  .redonda__palillo[data-como='cogido'] > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .redonda__palillo[data-como='reservado'] > i {
+    background: var(--acento);
+  }
+
+  /* La etiqueta de quien lo ha pedido, prendida de una esquina. Va por delante del palillo de al lado. */
+  .redonda__palillo:has(small) {
+    z-index: 1;
+  }
+
+  .redonda__palillo > small {
+    position: absolute;
+    display: grid;
+    inset-block-start: -6px;
+    inset-inline-end: -6px;
+    place-items: center;
+    inline-size: calc(var(--letra) + 6px);
+    block-size: calc(var(--letra) + 6px);
+    border: 1.25px solid var(--acento);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    color: var(--acento);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra);
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+    print-color-adjust: exact;
+  }
+
+  /* — Los filósofos ————————————————————————————————————————————————————————————————— */
+
+  .redonda__filosofo {
+    position: absolute;
+    display: grid;
+    inset-block-start: calc(var(--y) * 1%);
+    inset-inline-start: calc(var(--x) * 1%);
+    place-items: center;
+    inline-size: max(24px, 13%);
+    block-size: max(24px, 13%);
+    border: 1.75px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    font-size: 0.8125rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+    print-color-adjust: exact;
+    translate: -50% -50%;
+  }
+
+  .redonda__filosofo[data-lleva='piensa'] {
+    border: 1.5px dashed var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .redonda__filosofo[data-lleva='1'] {
+    background: var(--acento-suave);
+  }
+
+  .redonda__filosofo[data-lleva='2'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .redonda__filosofo[data-ahora] {
+    outline: 2.5px solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  .redonda__palillo,
+  .redonda__filosofo {
+    transition: inset 0.25s;
+  }
+
+  .redonda__palillo > i {
+    transition: rotate 0.25s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .redonda__palillo,
+    .redonda__palillo > i,
+    .redonda__filosofo {
+      transition: none;
+    }
+  }
+
+  /* — Las esperas ———————————————————————————————————————————————————————————————— */
+
+  .redonda__espera {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  .redonda__espera[data-encendida] {
+    stroke-width: 4;
+  }
+
+  .redonda__espera > .redonda__punta {
+    fill: var(--acento);
+    stroke: none;
+  }
+
+  .redonda__hoja .redonda__rayas {
+    stroke: var(--tinta);
+    stroke-width: 1.75;
+  }
+
+  /* — Las sillas ————————————————————————————————————————————————————————————————— */
+
+  .redonda__sillas {
+    position: absolute;
+    display: grid;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    justify-items: start;
+    min-block-size: 24px;
+    padding: 1px 2px;
+  }
+
+  .redonda__sillas > span {
+    display: flex;
+    gap: 2px;
+  }
+
+  /* El asiento y, arriba, el respaldo. */
+  .redonda__sillas i {
+    inline-size: calc(var(--lado) * 0.05);
+    block-size: calc(var(--lado) * 0.05);
+    border: 1px dashed var(--linea-firme);
+    border-radius: 2px;
+  }
+
+  .redonda__sillas [data-libre] {
+    border: 1px solid var(--tinta-secundaria);
+    border-block-start: 3px solid var(--tinta-secundaria);
+    print-color-adjust: exact;
+  }
+
+  .redonda__sillas > small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+  }
+
+  /* — Al pie ——————————————————————————————————————————————————————————————————— */
+
+  .redonda__leyenda {
+    display: flex;
+    justify-self: stretch;
+    justify-content: space-between;
+    block-size: var(--leyenda);
+  }
+
+  .redonda__leyenda > small {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .redonda__leyenda i {
+    block-size: 11px;
+    print-color-adjust: exact;
+  }
+
+  .redonda__leyenda [data-que='plato'] {
+    inline-size: 11px;
+    border: 1.25px solid var(--tinta-secundaria);
+    border-radius: 50%;
+  }
+
+  .redonda__leyenda [data-que='rayas'] {
+    inline-size: 11px;
+    background: repeating-linear-gradient(90deg, var(--tinta) 0 1.75px, transparent 1.75px 4.5px);
+  }
+
+  .redonda__siguen {
+    justify-self: stretch;
+    block-size: var(--siguen);
+  }
+
+  .redonda__siguen > span {
+    display: block;
+    min-block-size: 24px;
+  }
+
+  .redonda__siguen b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .redonda__siguen[data-nadie] b {
+    text-decoration: underline wavy;
+    text-underline-offset: 3px;
+  }
+
+  .redonda__turnos {
+    display: grid;
+    justify-self: stretch;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--hueco);
+  }
+
+  .redonda__turnos > button {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    block-size: var(--turnos);
+    padding: 0;
+    border: 1px solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+    line-height: 1.05;
+  }
+
+  .redonda__turnos b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .redonda__turnos small {
+    font-size: var(--letra);
+    text-align: center;
+  }
+
+  .redonda__turnos > button:disabled {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Con la letra al doble en un teléfono, la mesa crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .redonda {
+      --lado: max(100cqi, 330px);
+      --letra: 15px;
+      --leyenda: 20px;
+      --siguen: 44px;
+
+      inline-size: var(--lado);
+      font-size: 16px;
+    }
+
+    .redonda:has(button) {
+      --turnos: 60px;
+    }
+
+    .redonda__filosofo {
+      font-size: 20px;
+    }
+  }
+}

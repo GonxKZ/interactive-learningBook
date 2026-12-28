@@ -66,7 +66,8 @@ const rust: readonly Pieza[] = [
     padre: 'rust',
     nombre: 'La dueña de cada valor',
     categoria: 'norma',
-    queEs: 'La variable o el campo que lo tiene. Quien programa elige si va en la pila o en el montón.',
+    queEs:
+      'La variable o el campo que lo tiene. Aquí son dos variables de `larga-fuera.rs`, el programa que no compilaba, y los números son sus líneas.',
     porQue: "El valor se destruye cuando ella desaparece, valga lo que valga cualquier `'a`.",
     sinElla: 'No se sabría cuándo destruirlo.',
     termino: 'propietario',
@@ -77,7 +78,8 @@ const rust: readonly Pieza[] = [
     nombre: "El nombre `'a`",
     categoria: 'norma',
     queEs: 'Un conjunto de puntos del programa. En el ejecutable no queda nada de él.',
-    porQue: 'Sirve para comparar dónde se usa una referencia con dónde vive lo que mira.',
+    porQue:
+      'Sirve para comparar dónde se usa una referencia con dónde vive lo que mira. Aquí se usa en la línea 12, la del trozo rosa, y `otra` se destruye en la 11.',
     termino: 'tiempo-de-vida',
     cita: nomicon,
   },
@@ -88,10 +90,11 @@ const lamina: Lamina = {
   titulo: 'Regiones que guardan y regiones que comparan',
   pregunta: 'Las dos se llaman regiones. ¿Cuál decide dónde está un valor?',
   omite: [
+    'De `elimpair.sml`, el programa del manual, solo está el par. Faltan el `if` que elige entre dos y lo que se hace después con él.',
     'En el ML Kit, lo que cabe en una palabra de la máquina, como un entero, no va a ninguna región.',
     'El ML Kit puede llevar además un recolector de basura, que viene encendido si no se le dice otra cosa.',
   ],
-  fuentes: [kit('§1.2 y §2.3'), nomicon],
+  fuentes: [kit('§1.2, §2.3 y §3.4, figura 3.1'), nomicon],
   piezas: [...elKit, ...rust],
   relaciones: [
     {
@@ -127,8 +130,11 @@ const lamina: Lamina = {
         { pieza: 'inferencia', texto: 'El compilador reparte los valores entre regiones.' },
         { pieza: 'region', texto: 'Cada región es memoria de verdad.' },
         { pieza: 'cima', texto: 'Se quitan de arriba abajo, enteras.' },
-        { pieza: 'duena', texto: 'En Rust, cuándo se libera algo lo dice su dueña.' },
-        { pieza: 'nombre', texto: "Y `'a` solo comprueba que nadie mire después." },
+        { pieza: 'duena', texto: 'En Rust, cada valor se libera en la línea en la que desaparece su dueña.' },
+        {
+          pieza: 'nombre',
+          texto: "Y `'a` solo compara. Llega hasta la línea 12 y `otra` acaba en la 11, así que no compila.",
+        },
       ],
     },
   ],

@@ -392,9 +392,23 @@ La que salía en el perfil va ocho veces más rápido. La otra va peor que si no
 
 A la que más se ejecutaba le ha dedicado 224 bytes. Con `-fprofile-use` se encienden varias optimizaciones que alargan el código, como desenrollar bucles o vectorizar todos los que se pueda <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-fprofile-use»" />. Lo que en el perfil no se ha ejecutado nunca se compila para que ocupe poco, aunque vaya más lento <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-fprofile-partial-training»" />, y `mueve` se ha quedado en 85 bytes. (En `con-mueve` el perfil era el de la otra, y es `tocan_el_suelo` la que ha encogido.) Un perfil dice lo que importa y también lo que no. Si tu prueba no pasa por el menú, para el compilador el menú da igual.
 
-De `tocan_el_suelo` hay además un trozo suelto de 23 bytes, *la parte fría*. Dentro de una función también se separan los caminos que casi no se usan, y se llevan a otra zona del programa. Los que sí se usan quedan seguidos, con menos saltos por medio y menos caché ocupada con código que no se va a ejecutar <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-freorder-blocks-and-partition»" />. En este instrumento eres tú quien pone el perfil.
+De `tocan_el_suelo` hay además un trozo suelto de 23 bytes, *la parte fría*. Dentro de una función también se separan los caminos que casi no se usan, y se llevan a otra zona del programa. Los que sí se usan quedan seguidos, con menos saltos por medio y menos caché ocupada con código que no se va a ejecutar <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-freorder-blocks-and-partition»" />.
+
+Se ve mejor con una función en la que puedan pasar varias cosas. Esta dice cuánto se cobra por un pedido:
+
+<Codigo ejemplo="lo-que-hace-el-compilador/disposicion" archivo="cobrar.cpp" region="cobrar" />
+
+La hemos compilado sin perfil y con veintisiete perfiles distintos, y hemos seguido al procesador instrucción a instrucción para apuntar por dónde pasa.
 
 <Instrumento id="ins-disposicion-por-perfil" escena="un-error-que-casi-no-pasa" />
+
+En el programa sin perfil los tres `if` están en medio, en el orden en que se escribieron, y no entrar en uno cuesta un salto. Con el perfil, lo que se hace casi siempre va seguido. Es una apuesta, y se puede perder:
+
+<Instrumento id="ins-disposicion-por-perfil" escena="el-perfil-de-otra-tienda" />
+
+En este eres tú quien pone el perfil. Pongas el que pongas, GCC escribe dos veces la comparación del vale, una para los pedidos en los que faltan unidades y otra para los demás. Así nadie tiene que saltar a otro sitio para hacerla:
+
+<Instrumento id="ins-disposicion-por-perfil" escena="pon-tu-el-perfil" />
 
 ## El perfil que ya tienes en marcha
 

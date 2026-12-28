@@ -177,7 +177,7 @@ const lamina: Lamina = {
       nombre: 'Volver',
       ingles: 'Return',
       categoria: 'implementacion',
-      queEs: 'Entrega el resultado y la memoria tal como queda.',
+      queEs: 'Sale del método. Entrega el resultado y la memoria tal como queda.',
       porQue: 'Lo que no llegue hasta aquí por ninguna flecha no sirve para nada, y se quita.',
       cita: { recurso: PALECZNY, lugar: '§4' },
     },
@@ -240,6 +240,12 @@ const lamina: Lamina = {
       hacia: 'guarda',
       explicacion: 'Solo se escribe si se ha llegado hasta aquí.',
     },
+    {
+      tipo: 'controla',
+      desde: 'junta',
+      hacia: 'sale',
+      explicacion: 'Se sale del método cuando se ha pasado por aquí.',
+    },
     { tipo: 'alimenta', desde: 'phi', hacia: 'sale', explicacion: 'Es lo que devuelve el método.' },
     {
       tipo: 'alimenta',
@@ -271,6 +277,7 @@ const lamina: Lamina = {
         { pieza: 'si/positivo', texto: 'Por aquí tampoco.' },
         { pieza: 'junta', texto: 'Los dos caminos acaban en el mismo sitio.' },
         { pieza: 'guarda', texto: 'Lo primero que de verdad necesitaba permiso.' },
+        { pieza: 'sale', texto: 'Para salir del método también hace falta.' },
       ],
     },
     {

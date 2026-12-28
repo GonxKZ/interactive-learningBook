@@ -130,7 +130,11 @@ Es el <Define id="recorrido-en-profundidad">recorrido en profundidad</Define>, o
 
 <Codigo ejemplo="grafos/profundidad" archivo="profundidad.cpp" region="dfs" />
 
-No sirve para las distancias, porque a una página se puede llegar dando un rodeo. Lo que da es otra cosa. Un reloj avanza cada vez que se entra en un vértice o se sale de él, y se apuntan las dos horas (en inglés, *pre* y *post* <F id="dpv-2006-ch03" en="p. 98" />):
+No sirve para las distancias, porque a una página se puede llegar dando un rodeo. Lo que da es otra cosa. Un reloj avanza cada vez que se entra en un vértice o se sale de él, y se apuntan las dos horas (en inglés, *pre* y *post* <F id="dpv-2006-ch03" en="p. 98" />). Recorre tú las ocho páginas.
+
+<Instrumento id="ins-recorridos" escena="las-ocho-paginas" />
+
+Esto es lo que escribe el programa, con una raya por página:
 
 <Salida ejemplo="grafos/profundidad" paso="ejecutar" />
 
@@ -260,6 +264,10 @@ Una es fijarse en quién se cuelga de quién. Cada jefe lleva un número, el *ra
 
 <Codigo ejemplo="grafos/conjuntos" archivo="conjuntos.hpp" region="unir" />
 
+Con siete elementos ya se nota. En este dibujo cada uno cuelga de aquel al que apunta, y las dos historias hacen las mismas uniones.
+
+<Instrumento id="ins-union-find" escena="en-fila" />
+
 Para tener un árbol de rango 1 hacen falta dos elementos. Para uno de rango 2, juntar dos de rango 1, que son cuatro. En uno de rango k hay por lo menos 2ᵏ, y con n elementos ninguna altura pasa de log₂ n <F id="dpv-2006-ch05" en="pp. 145 y 146" />.
 
 La otra es aprovechar el paseo. Quien sube desde un elemento hasta el jefe vuelve a pasar por el camino y los deja a todos apuntando directamente a él. La próxima vez estarán a un paso. El rango no se toca, y desde entonces es solo un tope de la altura:
@@ -270,7 +278,7 @@ La otra es aprovechar el paseo. Quien sube desde un elemento hasta el jefe vuelv
 
 Con las dos cosas, de media ni siquiera se sigue un enlace por búsqueda. Fíjate en la última tabla. Aplanando sin mirar el rango queda una cadena de casi diez mil, y aun así las búsquedas han costado un enlace cada una, porque solo se ha preguntado por el primero y su camino es el único que se ha aplanado. Quien pregunte después por el segundo tendrá que seguirla entera.
 
-<Instrumento id="ins-union-find" />
+<Instrumento id="ins-union-find" escena="aplanar" />
 
 Aplanar tiene una pega que no se ve en la tabla. Una pregunta como «¿están juntos?» escribe en la memoria. Si dos hilos preguntan a la vez, los dos están modificando, y hace falta el mismo cuidado que si los dos escribieran a propósito.
 
@@ -412,7 +420,7 @@ Sale un algoritmo al revés que el de Kruskal. Se empieza con todas las aristas 
 
 Con el rango puesto y sin aplanar, busca una serie de uniones que deje el árbol más alto que puedas con dieciséis elementos. ¿Cuántos harían falta para que tuviera altura 5?
 
-<Instrumento id="ins-union-find" />
+<Instrumento id="ins-union-find" escena="libre" />
 
 <Pista>
 
@@ -431,7 +439,7 @@ Se juntan de dos en dos, luego las parejas de dos en dos, luego los grupos de cu
 
 Dibuja las ocho páginas del capítulo y recórrelas en profundidad. Cambia el orden en que se miran los enlaces de `café` para que la arista de `café` a `molino` pase a ser del árbol. ¿Qué otra cambia de clase? ¿Puede desaparecer la que va hacia atrás?
 
-<Instrumento id="ins-recorridos" />
+<Instrumento id="ins-recorridos" escena="libre" />
 
 <Pista>
 

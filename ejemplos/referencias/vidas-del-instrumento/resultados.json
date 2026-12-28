@@ -1,0 +1,54 @@
+{
+  "id": "referencias/vidas-del-instrumento",
+  "huella": "12bc96c0fa4d52fb46fcd150653f58d5ee5afc298963517f6d89d0cff00dc8b7",
+  "huellas": {
+    "manifiesto": "32b007785a24d5a51ce2c36b13e701d14823ac776e1aaf591dfd885581b2cbce",
+    "archivos": [
+      {
+        "nombre": "vidas.cpp",
+        "huella": "d8c0f92b52c18f16293614f8bc710db31edc73baa712980e479ca27574687f71"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T06:18:33.966Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-cpp20",
+      "orden": "g++ -std=c++20 -w vidas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelto: nace muere ; }\ndirecta: nace ; encendido muere }\ncampo: nace ; encendido muere }\nfuncion: nace muere ; apagado }\nllaves: nace ; encendido muere }\nparentesis: nace muere ; apagado }\nnew: nace muere ; apagado }\nvalor: nace ; encendido muere }\nbucle: nace muere apagado apagado }\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-cpp23",
+      "orden": "g++ -std=c++23 -w vidas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelto: nace muere ; }\ndirecta: nace ; encendido muere }\ncampo: nace ; encendido muere }\nfuncion: nace muere ; apagado }\nllaves: nace ; encendido muere }\nparentesis: nace muere ; apagado }\nnew: nace muere ; apagado }\nvalor: nace ; encendido muere }\nbucle: nace encendido encendido muere }\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-cpp20",
+      "orden": "clang++ -std=c++20 -w vidas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelto: nace muere ; }\ndirecta: nace ; encendido muere }\ncampo: nace ; encendido muere }\nfuncion: nace muere ; apagado }\nllaves: nace ; encendido muere }\nparentesis: nace muere ; apagado }\nnew: nace muere ; apagado }\nvalor: nace ; encendido muere }\nbucle: nace muere apagado apagado }\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-cpp23",
+      "orden": "clang++ -std=c++23 -w vidas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelto: nace muere ; }\ndirecta: nace ; encendido muere }\ncampo: nace ; encendido muere }\nfuncion: nace muere ; apagado }\nllaves: nace ; encendido muere }\nparentesis: nace muere ; apagado }\nnew: nace muere ; apagado }\nvalor: nace ; encendido muere }\nbucle: nace encendido encendido muere }\n",
+      "errores": ""
+    }
+  ]
+}

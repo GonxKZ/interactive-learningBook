@@ -340,7 +340,8 @@ const lamina: Lamina = {
       porQue: 'Cada compilador tenía su manera de decirlo.',
       seLee: 'quien llame a doble debería usar lo que devuelve',
       ejemplo: '[[nodiscard]] int doble(int n);',
-      cuidado: '`v[[]{ return 0; }()]` no compila. Dos `[` seguidos empiezan siempre un atributo.',
+      cuidado:
+        '`v[[]{ return 0; }()]` no compila. Dos `[` seguidos empiezan siempre un atributo. Este en concreto, `nodiscard`, llegó en C++17.',
       desde: 'C++11',
       lugar: '§9.12.1',
       capitulo: 'funciones',

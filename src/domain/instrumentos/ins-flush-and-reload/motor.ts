@@ -257,7 +257,7 @@ function examinarGrupo(estado: Estado, id: IdPieza): PiezaViva | null {
       return {
         ...comun,
         nombre: 'La víctima',
-        valor: estado.fase === 'leida' ? 'ha leído' : 'en espera',
+        valor: estado.fase === 'leida' ? 'ha leído una' : 'en espera',
         explicacion: COMO_VA[estado.fase],
         relaciones: [{ tipo: 'alimenta', hacia: 'cache', explicacion: 'Lo que lee se queda en la caché.' }],
       };

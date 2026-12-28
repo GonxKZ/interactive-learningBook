@@ -33,6 +33,9 @@ export interface Estado extends Configuracion {
   /** El primer caso que no cumplió la regla, y el más pequeño que se ha encontrado desde entonces. */
   readonly primero: Hallazgo | null;
   readonly menor: Hallazgo | null;
+  /** Los que no la cumplían, del primero al menor, y los que ha propuesto el lector. */
+  readonly camino: readonly Caso[];
+  readonly propuestos: readonly Hallazgo[];
   readonly intentos: number;
   readonly acabado: boolean;
 }
@@ -70,6 +73,18 @@ const DICHO: Readonly<Record<Veredicto, string>> = {
   'pila-agotada': 'abre demasiadas llamadas',
   'id-cambiado': 'cambia un `id`',
 };
+
+/** Los casos que han salido al azar, en orden. No hay que guardarlos: con la misma semilla salen los mismos. */
+export function sorteados({ generador, semilla, azar, nombres, tope }: Estado): readonly Caso[] {
+  const casos: Caso[] = [];
+  let sigue = semilla;
+  while (sigue !== azar && casos.length < tope) {
+    const [caso, despues] = casoAlAzar(generador, sigue, nombres.length);
+    casos.push(caso);
+    sigue = despues;
+  }
+  return casos;
+}
 
 const fuenteDe = ({ funcion, regla }: Pick<Configuracion, 'funcion' | 'regla'>): string =>
   `${funcion}\n${regla}`;
@@ -128,7 +143,7 @@ function piezaDelFallo(estado: Estado, id: IdPieza): PiezaViva | null {
 }
 
 function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
-  const { generador, probados, ultimo, nombres, dicho } = estado;
+  const { generador, probados, ultimo, nombres, dicho, lote, tope } = estado;
   const base = { id, padre: null, partes: [], relaciones: [] };
   switch (id) {
     case 'funcion':
@@ -165,19 +180,11 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
         ...base,
         nombre: 'Casos probados',
         valor: String(probados),
-        explicacion: 'Se prueban de unos cuantos en unos cuantos, hasta que uno falla o se llega al tope.',
-        partes: ultimo === null ? [] : ['casos/ultimo'],
+        explicacion:
+          ultimo === null
+            ? `Se prueban de ${lote} en ${lote}, hasta que uno falla o se llega a ${tope}.`
+            : `El último ha sido ${escribir(nombres, ultimo.caso)}. Con él, la función ${DICHO[ultimo.veredicto]}.`,
       };
-    case 'casos/ultimo':
-      return ultimo === null
-        ? null
-        : {
-            ...base,
-            padre: 'casos',
-            nombre: 'El último',
-            valor: escribir(nombres, ultimo.caso),
-            explicacion: `Con él, la función ${DICHO[ultimo.veredicto]}.`,
-          };
     default:
       return piezaDelFallo(estado, id);
   }
@@ -202,7 +209,8 @@ function buscar(antes: Estado): Transicion<Estado, Suceso> {
     ultimo = { caso, veredicto };
     probados += 1;
     if (veredicto !== 'cumple') {
-      const estado: Estado = { ...antes, azar, ultimo, probados, primero: ultimo, menor: ultimo };
+      const encontrado = { primero: ultimo, menor: ultimo, camino: [caso] };
+      const estado: Estado = { ...antes, azar, ultimo, probados, ...encontrado };
       return {
         estado,
         sucesos: [
@@ -231,7 +239,12 @@ function encoger(antes: Estado, menor: Hallazgo): Transicion<Estado, Suceso> {
     const veredicto = comprobar(fuenteDe(antes), caso);
     if (veredicto !== 'cumple') {
       const intentos = antes.intentos + lugar + 1;
-      const estado: Estado = { ...antes, menor: { caso, veredicto }, intentos };
+      const estado: Estado = {
+        ...antes,
+        menor: { caso, veredicto },
+        camino: [...antes.camino, caso],
+        intentos,
+      };
       const escrito = escribir(antes.nombres, caso);
       const piezas = cambiadas(antes, estado);
       return { estado, sucesos: [{ tipo: 'encoge', escrito, veredicto, despues: lugar, piezas }] };
@@ -263,11 +276,13 @@ function proponer(antes: Estado, propuesto: Caso): Transicion<Estado, Suceso> {
   const estado: Estado = {
     ...antes,
     ultimo: suyo,
+    propuestos: [...antes.propuestos, suyo],
     probados: antes.probados + 1,
     ...(mejora
       ? {
           primero: antes.primero ?? suyo,
           menor: suyo,
+          camino: [...antes.camino, caso],
           acabado: false,
         }
       : {}),
@@ -335,6 +350,8 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     ultimo: null,
     primero: null,
     menor: null,
+    camino: [],
+    propuestos: [],
     intentos: 0,
     acabado: configuracion.tope < 1,
   }),
@@ -350,9 +367,14 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       seCumple: (estado) => estado.menor === null || falla(estado, estado.menor),
     },
     {
-      nombre: 'al encoger, el caso nunca crece',
-      seCumple: ({ primero, menor }) =>
-        primero === null ? menor === null : menor !== null && tamanoDe(menor.caso) <= tamanoDe(primero.caso),
+      nombre: 'el camino va del primer caso al menor, y cada uno es más pequeño que el anterior',
+      seCumple: ({ camino, primero, menor }) =>
+        camino.at(0)?.join() === primero?.caso.join() &&
+        camino.at(-1)?.join() === menor?.caso.join() &&
+        camino.every((caso, lugar) => {
+          const antes = camino[lugar - 1];
+          return antes === undefined || tamanoDe(caso) < tamanoDe(antes);
+        }),
     },
     {
       nombre: 'el intérprete y la máquina virtual dicen lo mismo del último caso',

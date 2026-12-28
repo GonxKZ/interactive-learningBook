@@ -20,6 +20,8 @@ const lamina: Lamina = {
   omite: [
     'Las seis secciones se ejecutan una detrás de otra. El artículo no dice cómo se iban cargando en la memoria, y aquí se ponen en fila.',
     'Las tablas que llena la sección 1 eran varias. El artículo no da sus nombres y aquí son una pieza.',
+    'Las instrucciones van dichas con palabras. En los ficheros llevaban un código de tres letras.',
+    'Las veces de la tabla PRED son las de ejecutar este bucle una sola vez.',
   ],
   fuentes: [cita('p. 191 a 198'), historia('§3, p. 171 y 172')],
   piezas: [
@@ -166,6 +168,9 @@ const lamina: Lamina = {
       queEs: 'Un trozo de programa con una sola entrada y una sola salida.',
       porQue: 'Dentro no hay nada que decidir. Si se entra, se hace entero.',
       sinElla: 'Habría que contar cuántas veces se pasa por cada instrucción.',
+      detalle: [
+        'En el ejemplo, A pone `I` en 1, B es la vuelta entera, desde que se trae `SUM` hasta que se pregunta si van cinco, y C es lo que viene detrás del bucle.',
+      ],
       cita: cita('p. 195'),
     },
     {

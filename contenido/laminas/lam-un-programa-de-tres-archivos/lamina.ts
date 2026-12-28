@@ -19,7 +19,7 @@ const lamina: Lamina = {
   titulo: 'Tres archivos y dónde acaba cada nombre',
   pregunta: '¿Quién escribe cada nombre del programa, quién lo usa y quién acaba encontrándolo?',
   omite: [
-    'De las tres llamadas a `avanza` y las cuatro a `printf` se dibuja una de cada. Las demás siguen el mismo camino.',
+    'De las tres llamadas a `avanza` y las cuatro a `printf` se dibuja una de cada, y las tres a `rapidez` no salen. Siguen el mismo camino que las de `avanza`.',
     'Los cinco objetos de arranque van juntos. En la orden del enlazador están de uno en uno.',
     'El ensamblador no aparece como programa aparte porque Clang lo lleva dentro. GCC llama a `as`.',
     'De `libm` y de `libc` solo se enseña lo que usa este programa. La primera tiene cientos de funciones, y la segunda, miles.',

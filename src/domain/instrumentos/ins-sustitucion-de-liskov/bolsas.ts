@@ -23,7 +23,7 @@ const NOMBRES: Readonly<Record<Candidato, string>> = {
   pila: 'una pila',
   cola: 'una cola',
   conjunto: 'un conjunto, que no guarda repetidos',
-  creciente: 'una bolsa que se ensancha cuando se llena',
+  creciente: 'una bolsa elástica, que se ensancha cuando se llena',
 };
 export const nombreDe = (candidato: Candidato): string => NOMBRES[candidato];
 

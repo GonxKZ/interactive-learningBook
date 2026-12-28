@@ -13,7 +13,7 @@ const lamina: Lamina = {
   titulo: 'Los documentos de C, de 1978 a 2026',
   pregunta: '¿En qué documento está escrito cada cosa y cuándo llega a un compilador?',
   omite: [
-    'Las fechas exactas de cada votación. Cada edición está en el año que da la página del comité.',
+    'Las fechas exactas de cada votación. Cada edición está en el año que da la página del comité, y cada compilador, en el que salió.',
     'Las correcciones que se publicaron entre ediciones, salvo la enmienda de 1995.',
     'Los demás documentos que el comité ha publicado aparte, como los de C para sistemas empotrados o el de código seguro.',
     'Las versiones de los compiladores que faltan. Solo están las que hacen falta para seguir a `_Countof`.',
@@ -157,7 +157,7 @@ const lamina: Lamina = {
       nombre: 'Borradores',
       categoria: 'ilustracion',
       queEs:
-        'Los documentos con la norma entera que el comité deja leer gratis. Cada uno lleva una N y un número.',
+        'Los documentos con la norma entera que el comité deja leer gratis. Cada uno lleva una N y un número. Cada paquete de un montón son quinientas páginas.',
       porQue: 'La norma se vende. El borrador más parecido se puede abrir en cualquier navegador.',
       termino: 'borrador-de-trabajo',
       cita: { recurso: PROYECTOS, lugar: '«Similar draft»' },
@@ -169,6 +169,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'C99 con sus tres correcciones ya puestas.',
       porQue: 'Para leer C99 sin tener al lado tres documentos más.',
+      detalle: ['Tiene 552 páginas.'],
       cita: { recurso: PROYECTOS, lugar: '«Similar draft»' },
     },
     {
@@ -178,6 +179,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'El último borrador de C11 antes de publicarla.',
       porQue: 'Es el que se cita cuando se habla de C11.',
+      detalle: ['Tiene 701 páginas.'],
       cita: { recurso: PROYECTOS, lugar: '«Similar draft»' },
     },
     {
@@ -187,6 +189,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'Un primer borrador de C23, casi idéntico a C17.',
       porQue: 'Es el que da el comité a quien busca el texto de C17.',
+      detalle: ['Tiene 535 páginas.'],
       cita: { recurso: PROYECTOS, lugar: '«Similar draft»' },
     },
     {
@@ -197,6 +200,7 @@ const lamina: Lamina = {
       queEs:
         'El primer borrador de C2y. Se diferencia de C23 en una nota al pie, y por eso se usa para citarla.',
       porQue: 'Es el texto de C23 que se puede leer sin pagar.',
+      detalle: ['Tiene 759 páginas.'],
       cita: { recurso: C23, lugar: 'portada' },
     },
     {
@@ -207,6 +211,7 @@ const lamina: Lamina = {
       queEs: 'Cómo iba C2y el 21 de octubre de 2026.',
       porQue: 'Quien hace un compilador necesita saber qué se ha aprobado ya.',
       sinElla: 'Cada equipo programaría la versión de la propuesta que tuviera a mano.',
+      detalle: ['Tiene 793 páginas.'],
       cifras: [
         {
           nombre: '__STDC_VERSION__',

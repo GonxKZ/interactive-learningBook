@@ -50,7 +50,7 @@ export const mesaDeLaSustitucion: Mesa<Configuracion, Estado, Accion, Suceso> = 
       horizonte: 8,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: '¿En cuál de los dos programas deja de ser verdad algo?',
+        pregunta: '¿En cuál de las dos historias deja de ser verdad algo?',
         opciones: CUAL,
         correcta: ([bolsa, pila]) =>
           (bolsa.estado.rota === null ? 0 : 1) + (pila.estado.rota === null ? 0 : 2),

@@ -142,6 +142,20 @@ describe('lo que cuenta en cada paso', () => {
   });
 });
 
+describe('lo que recuerda de los pasos anteriores', () => {
+  it('apunta lo que valía cada punto, con los mandos como se dejaron en ese paso', () => {
+    const toca = (entrada: string, valor: 0 | 1): Accion => ({ tipo: 'toque', entrada, valor });
+    const baja = toca('s', 0);
+    expect(motor.iniciar(srSuelto).historia).toEqual([]);
+    expect(dar(srSuelto, [baja]).estado.historia).toEqual([]);
+    expect(dar(srSuelto, [baja, paso, paso, toca('s', 1), toca('r', 0), paso]).estado.historia).toEqual([
+      { s: 0, r: 1, q: 0, 'q-barra': 1 },
+      { s: 0, r: 1, q: 1, 'q-barra': 1 },
+      { s: 1, r: 0, q: 1, 'q-barra': 0 },
+    ]);
+  });
+});
+
 describe('lo que se lee en cada pieza', () => {
   it('un latch dice si está abierto y qué bit tiene, y qué puertas lleva dentro', () => {
     const { estado } = dar(flanco, []);
@@ -166,6 +180,16 @@ describe('lo que se lee en cada pieza', () => {
     const { estado: arriba } = dar(flanco, [reloj(1), paso, paso, paso]);
     expect(motor.examinar(arriba, 'primero')?.valor).toBe('cerrado, con un 1');
     expect(motor.examinar(arriba, 'segundo')?.valor).toBe('abierto, deja pasar un 1');
+  });
+
+  it('un latch que se cierra con el dato a medio llegar no dice que tenga un bit', () => {
+    const conPrisa: Configuracion = { ...flanco, guarda: 1, entradas: {} };
+    const baja: Accion = { tipo: 'toque', entrada: 'd', valor: 0 };
+    const { estado } = dar(conPrisa, [baja, paso, reloj(1), paso, paso, paso]);
+    expect(motor.examinar(estado, 'primero')).toMatchObject({
+      valor: 'cerrado, a medias',
+      explicacion: 'Se cerró con el dato a medio llegar, y sus dos puertas cruzadas no paran de cambiar.',
+    });
   });
 
   it('una puerta dice de dónde le llegan sus entradas, cuánto valen y quién la mira', () => {
@@ -240,10 +264,14 @@ describe('las comprobaciones que vigilan el motor', () => {
   const suelto = motor.iniciar(srSuelto);
 
   it('aceptan los estados buenos', () => {
-    expect(seCumplen(suelto)).toEqual([true, true, true]);
-    expect(seCumplen(motor.iniciar({ ...srSuelto, entradas: { s: 0, r: 0 } }))).toEqual([true, true, true]);
-    expect(seCumplen(motor.iniciar(anilloDe(3)))).toEqual([true, true, true]);
-    expect(seCumplen(motor.iniciar(anilloDe(2)))).toEqual([true, true, true]);
+    for (const bueno of [
+      suelto,
+      motor.iniciar({ ...srSuelto, entradas: { s: 0, r: 0 } }),
+      motor.iniciar(anilloDe(3)),
+      motor.iniciar(anilloDe(2)),
+      dar(anilloDe(3), [paso, paso]).estado,
+    ])
+      expect(seCumplen(bueno)).toEqual([true, true, true, true]);
   });
 
   it('protestan si las dos salidas dicen lo mismo sin que estén pulsados los dos mandos', () => {
@@ -259,8 +287,13 @@ describe('las comprobaciones que vigilan el motor', () => {
   });
 
   it('protestan si un anillo impar dice que está quieto', () => {
-    expect(seCumplen({ ...motor.iniciar(anilloDe(3)), quieto: true })).toEqual([false, true, false]);
+    expect(seCumplen({ ...motor.iniciar(anilloDe(3)), quieto: true })).toEqual([false, true, false, true]);
     expect(seCumplen({ ...suelto, inversores: 3 })[2]).toBe(true);
+  });
+
+  it('protestan si falta o sobra algún paso de los que ha dado', () => {
+    expect(seCumplen({ ...suelto, paso: 1 })[3]).toBe(false);
+    expect(seCumplen({ ...suelto, historia: [suelto.bits] })[3]).toBe(false);
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escritor, numeroEscrito } from './numeros.ts';
+import { enteroLeido, escritor, numeroEscrito } from './numeros.ts';
 
 describe('un número escrito', () => {
   it.each([
@@ -43,5 +43,23 @@ describe('un número escrito', () => {
 
   it.each([NaN, Infinity, -Infinity])('no escribe lo que no es un número: %d', (numero) => {
     expect(() => numeroEscrito(numero)).toThrow(RangeError);
+  });
+});
+
+describe('un entero escrito a mano', () => {
+  it.each([
+    ['80', 80n],
+    [' 1 634 ', 1634n],
+    ['16\u202F384', 16_384n],
+    ['−5', -5n],
+    ['-5', -5n],
+    ['+5', 5n],
+    ['18446744073709551615', 18_446_744_073_709_551_615n],
+  ])('se lee «%s»', (escrito, entero) => {
+    expect(enteroLeido(escrito)).toBe(entero);
+  });
+
+  it.each(['', ' ', '1,5', '1.634', '0x50', 'cinco', '−', '5−'])('«%s» no es un entero', (escrito) => {
+    expect(enteroLeido(escrito)).toBeNull();
   });
 });

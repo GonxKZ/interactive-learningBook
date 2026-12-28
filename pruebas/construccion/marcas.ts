@@ -9,6 +9,12 @@ const MARCA = /`|\[\[|(?<![\w*])\*\*|\*\*(?=\w)|(?<![\w*])\*(?=\S)[^*\n]{1,80}(?
 const ATRIBUTO =
   /\[\[(?:nodiscard|noreturn|deprecated|fallthrough|maybe_unused|likely|unlikely|no_unique_address|assume)\b[^\]<]*\]\]/gu;
 
+/**
+ * Una negrita entera, que se abre y se cierra en el mismo texto, o dos asteriscos que no lo son: un puntero a un puntero en
+ * C, elevar a una potencia en FORTRAN y en Python.
+ */
+const NEGRITA_O_ASTERISCOS = /(?<!\w)\*\*(?=\S)[^*<>"\n]{1,200}(?<=\S)\*\*|\*\*/gu;
+
 /** Uno que no toca ninguna palabra, como el de una multiplicación o los de una cabecera que lo acepta todo. */
 const ASTERISCO = /\*(?![\p{L}*])(?<![\p{L}*]\*)/gu;
 
@@ -24,13 +30,15 @@ export function marcasSueltas(html: string): readonly string[] {
     // El texto de un programa o de su salida, tal como se copia.
     .replace(/<template id="[^"]*-texto"[^>]*>.*?<\/template>/gsu, '')
     .replace(/<(script|style|pre|code|textarea|annotation)\b[^>]*>.*?<\/\1>|<!--.*?-->/gsu, '')
-    // En la letra de un dibujo y en los nombres que lo rodean, `**p` es un puntero a un puntero. Con otros dos detrás
-    // ya sería una negrita.
-    .replace(/<svg\b.*?<\/svg>|<a\b[^>]*\sclass="nombre"[^>]*>[^<]*<\/a>/gsu, (dibujo) =>
-      dibujo
-        .replace(/\*\*(?=[a-z_][^*<]*<)/gu, '')
-        .replace(ATRIBUTO, '')
-        .replace(ASTERISCO, ''),
+    // En un dibujo, en los nombres que lo rodean y en un simulador se escribe código sin decir que lo es. Los momentos de un
+    // simulador que se imprimen van aparte, en un `<noscript>`.
+    .replace(
+      /<(estratos-banco|noscript|svg)\b.*?<\/\1>|<a\b[^>]*\sclass="nombre"[^>]*>[^<]*<\/a>/gsu,
+      (dibujo) =>
+        dibujo
+          .replace(NEGRITA_O_ASTERISCOS, (trozo) => (trozo === '**' ? '' : trozo))
+          .replace(ATRIBUTO, '')
+          .replace(ASTERISCO, ''),
     );
   const dichos = [...sinCodigo.matchAll(/\s(?:aria-label|title|alt|data-lugar)="([^"]*)"/gu)].map(
     ([, dicho = '']) => dicho,

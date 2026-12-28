@@ -22,7 +22,7 @@ const lamina: Lamina = {
   titulo: 'C++, de 1979 a 2026',
   pregunta: '¿Qué trajo cada edición, dónde se lee y desde cuándo se puede usar?',
   omite: [
-    'Los días exactos de cada votación y de cada publicación. Cada edición está en el año que lleva su nombre.',
+    'Los días exactos de cada votación y de cada publicación. Cada edición está en el año que lleva su nombre, y cada compilador, en el que salió.',
     'Microsoft C++ y EDG. El capítulo solo usa las tablas de GCC y de Clang.',
     'Los demás documentos que ISO ha publicado aparte, como los de conceptos, módulos, sistema de archivos o paralelismo.',
     'La biblioteca de cada compilador, que va a otro ritmo que el lenguaje.',
@@ -222,7 +222,7 @@ const lamina: Lamina = {
       nombre: 'Se lee gratis en',
       categoria: 'ilustracion',
       queEs:
-        'El borrador que más se parece a cada edición. Todos avisan en la primera página de que están «incomplet» e «incorrekt».',
+        'El borrador que más se parece a cada edición. Cada paquete de un montón son quinientas páginas. Todos avisan en la primera de que están «incomplet» e «incorrekt».',
       porQue: 'ISO vende la norma. El comité deja abiertos sus borradores.',
       termino: 'borrador-de-trabajo',
       cita: { recurso: N5055, lugar: '«New papers»' },
@@ -235,6 +235,7 @@ const lamina: Lamina = {
       queEs: 'De octubre de 2005. Es C++03 con lo primero que se había votado para la edición siguiente.',
       porQue: 'El texto exacto de C++03 no está abierto. Este se le acerca.',
       sinElla: 'Habría que comprarlo o fiarse de un resumen.',
+      detalle: ['Tiene 879 páginas.'],
       cita: { recurso: N1905, lugar: 'portada' },
     },
     {
@@ -244,6 +245,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'De enero de 2012, el primero después de publicarse C++11.',
       porQue: 'El texto que se aprobó se vende. Este es el que vino detrás.',
+      detalle: ['Tiene 1324 páginas.'],
       cita: { recurso: N3337, lugar: 'portada' },
     },
     {
@@ -254,6 +256,7 @@ const lamina: Lamina = {
       queEs: 'De noviembre de 2014, el que se usa para C++14.',
       porQue:
         'Es el que está abierto. Lleva dentro alguna cosa de C++17, como las expresiones de plegado de su §5.1.3, así que hay que mirar de qué edición es cada una.',
+      detalle: ['Tiene 1368 páginas.'],
       cita: { recurso: N4296, lugar: 'portada y §5.1.3' },
     },
     {
@@ -263,6 +266,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'De marzo de 2017, el que se usa para C++17.',
       porQue: 'Su `__cplusplus` ya es el de C++17.',
+      detalle: ['Tiene 1622 páginas.'],
       cita: { recurso: N4659, lugar: 'portada y §19.8' },
     },
     {
@@ -272,6 +276,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'De abril de 2020, el que se usa para C++20.',
       porQue: 'Ya están dentro los conceptos, los rangos, las corutinas y los módulos.',
+      detalle: ['Tiene 1834 páginas.'],
       cita: { recurso: N4861, lugar: 'portada' },
     },
     {
@@ -281,6 +286,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'De mayo de 2023, el que se usa para C++23.',
       porQue: 'Es el que se cita en este libro cuando se habla de C++ sin decir más.',
+      detalle: ['Tiene 2134 páginas.'],
       cita: { recurso: N4950, lugar: 'portada' },
     },
     {
@@ -290,6 +296,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'Del 1 de junio de 2026. El final de C++26 y el principio de C++29.',
       porQue: 'Es el texto que se mandó a los países.',
+      detalle: ['Tiene 2679 páginas.'],
       cita: { recurso: N5051, lugar: '«New papers»' },
     },
     {
@@ -300,6 +307,7 @@ const lamina: Lamina = {
       queEs: 'Del 16 de julio de 2026. C++29 con lo que se votó en junio.',
       porQue: 'Aquí está `turno++` con `= default`.',
       sinElla: 'Lo votado solo se podría leer juntando propuestas sueltas.',
+      detalle: ['Tiene 2737 páginas.'],
       cita: { recurso: N5054, lugar: 'portada y §12.4.7.2' },
     },
     {

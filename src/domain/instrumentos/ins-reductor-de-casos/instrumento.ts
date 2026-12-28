@@ -84,7 +84,7 @@ export const mesaDelReductor: Mesa<Configuracion, Estado, Accion, Suceso> = {
         correcta: ([{ estado: trozos }, { estado: sueltas }]) =>
           cual(trozos.quedan.length, sueltas.quedan.length),
         explicacion: ([{ estado: trozos }, { estado: sueltas }]) =>
-          `A trozos quedan ${trozos.quedan.length} líneas después de ${trozos.pruebas} pruebas, y de una en una, ${sueltas.quedan.length} después de ${sueltas.pruebas}. La declaración de \`total\` no se puede quitar mientras otra línea la use, y la primera línea de un \`si\` no se va sin su llave.`,
+          `A trozos quedan ${trozos.quedan.length} líneas después de ${trozos.pruebas.length} pruebas, y de una en una, ${sueltas.quedan.length} después de ${sueltas.pruebas.length}. La declaración de \`total\` no se puede quitar mientras otra línea la use, y la primera línea de un \`si\` no se va sin su llave.`,
       },
       fotogramas: [0, 1, 2, 4, 8, 24],
     },
@@ -116,7 +116,7 @@ export const mesaDelReductor: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'a-mano',
       titulo: 'Termínalo tú',
       invitacion:
-        'De una en una, el reductor se para antes de tiempo. Déjalo llegar al final y elige tú varias líneas a la vez.',
+        'De una en una, el reductor se para antes de tiempo. Déjalo llegar al final. Después toca las líneas que te sobren y prueba sin ellas.',
       configuracion: { programa: PEDIDO, criterio: 'mismo-fallo', estrategia: 'de-una-en-una' },
       horizonte: 70,
       prediccion: {

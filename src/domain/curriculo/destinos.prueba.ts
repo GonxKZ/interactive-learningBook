@@ -165,7 +165,7 @@ describe('lo que está mal escrito', () => {
     expect(desdePilas('medicion:pilas/recursivo')).toEqual({
       clase: 'error',
       que: 'el ejemplo «pilas/recursivo» no tiene medidas',
-      arreglo: 'Mídelo con «pnpm mediciones», que las guarda en su carpeta',
+      arreglo: 'Escribe «medicion» en su manifiesto y guarda sus repeticiones en medidas.json',
     });
   });
 

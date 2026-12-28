@@ -1,0 +1,65 @@
+{
+  "id": "punteros-inteligentes/contadores-del-instrumento",
+  "huella": "6f260ddaa962505f4c5da1129431e393ed6a906165ac47647f913daa096d2248",
+  "huellas": {
+    "manifiesto": "8b6a7d6476fa7d3aa6416a41300071ab459357db8c91e08cbcdfaa848508e9fc",
+    "archivos": [
+      {
+        "nombre": "textura.cpp",
+        "huella": "feac7dc16aafd01db4a92795fb9f9ad5b2a54f4585935ba2cc9774052f009401"
+      },
+      {
+        "nombre": "sentido.cpp",
+        "huella": "592e1b38b8e2762511a5272a29d819a1649bd343c14ca74e4491aebb8c8b663e"
+      },
+      {
+        "nombre": "ordenes.cpp",
+        "huella": "0f7dec497426ea6c5174bdbfbda2fec3ef887c10f56152ab834588133a72e263"
+      },
+      {
+        "nombre": "pedir.hpp",
+        "huella": "993f6223427aba19c2ce70cdec33ad7b5687868231a98789cf49509d7739b59f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T07:00:00.365Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "junta",
+      "orden": "g++ -std=c++23 -Wall -Wextra textura.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    pide 1016\nse va el dueño\n    muere la textura\nse va el que miraba\n    devuelve 1016\n",
+      "errores": ""
+    },
+    {
+      "id": "aparte",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAPARTE textura.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    pide 1000\n    pide 24\nse va el dueño\n    muere la textura\n    devuelve 1000\nse va el que miraba\n    devuelve 24\n",
+      "errores": ""
+    },
+    {
+      "id": "un-sentido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address sentido.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    pide 40\n    pide 40\nse va la variable b\nse va la variable a\nmuere a\nmuere b\n    devuelve 40\n    devuelve 40\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenes",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenes.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "observador | a, muere a | b, muere b, devuelve a, devuelve b\ndueno | a | b\nobservador | a, muere a | b->otro, devuelve a | b, muere b, devuelve b\ndueno | a | b->otro, muere a, devuelve a | b, muere b, devuelve b\nobservador | b | a, muere a, muere b, devuelve b, devuelve a\ndueno | b | a\nobservador | b | a->otro, muere b, devuelve b | a, muere a, devuelve a\ndueno | b | a->otro, muere b, devuelve b | a, muere a, devuelve a\nobservador | a->otro | a, muere a | b, muere b, devuelve a, devuelve b\ndueno | a->otro | a | b, muere b, muere a, devuelve a, devuelve b\nobservador | a->otro | a, muere a | b->otro, devuelve a | b, muere b, devuelve b\ndueno | a->otro | a | b->otro, muere a, devuelve a | b, muere b, devuelve b\nobservador | a->otro | b, muere b, devuelve b | a, muere a, devuelve a\ndueno | a->otro | b, muere b, devuelve b | a, muere a, devuelve a\nobservador | a->otro | b->otro | a, muere a, devuelve a | b, muere b, devuelve b\ndueno | a->otro | b->otro | a, muere a, devuelve a | b, muere b, devuelve b\nobservador | a->otro | b->otro | b, muere b, devuelve b | a, muere a, devuelve a\ndueno | a->otro | b->otro | b, muere b, devuelve b | a, muere a, devuelve a\nobservador | b->otro | a, muere a, devuelve a | b, muere b, devuelve b\ndueno | b->otro | a, muere a, devuelve a | b, muere b, devuelve b\nobservador | b->otro | b | a, muere a, muere b, devuelve b, devuelve a\ndueno | b->otro | b | a, muere a, muere b, devuelve b, devuelve a\nobservador | b->otro | b | a->otro, muere b, devuelve b | a, muere a, devuelve a\ndueno | b->otro | b | a->otro, muere b, devuelve b | a, muere a, devuelve a\nobservador | b->otro | a->otro | a, muere a, devuelve a | b, muere b, devuelve b\ndueno | b->otro | a->otro | a, muere a, devuelve a | b, muere b, devuelve b\nobservador | b->otro | a->otro | b, muere b, devuelve b | a, muere a, devuelve a\ndueno | b->otro | a->otro | b, muere b, devuelve b | a, muere a, devuelve a\n",
+      "errores": ""
+    }
+  ]
+}

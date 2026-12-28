@@ -210,17 +210,21 @@ export function leer(texto: string): Lectura {
   }
 }
 
-const suelto = (nodo: Nodo): string =>
+/** Lo que se hace con el texto de cada trozo antes de ponerlo en el de fuera. */
+type Envoltura = (nodo: Nodo, texto: string) => string;
+const talCual: Envoltura = (_, texto) => texto;
+
+const suelto = (nodo: Nodo, envuelve: Envoltura): string =>
   nodo.clase === 'constante' ||
   nodo.clase === 'nombre' ||
   nodo.clase === 'pareja' ||
-  escribirMira(nodo) !== null
-    ? escribir(nodo)
-    : `(${escribir(nodo)})`;
+  escribirMira(nodo, envuelve) !== null
+    ? escribir(nodo, envuelve)
+    : `(${escribir(nodo, envuelve)})`;
 
-const escribirMira = (nodo: Nodo): string | null =>
+const escribirMira = (nodo: Nodo, envuelve: Envoltura): string | null =>
   nodo.clase === 'llamada' && nodo.funcion.clase === 'nombre' && nodo.funcion.cual === '!'
-    ? `!${suelto(nodo.dato)}`
+    ? `!${suelto(nodo.dato, envuelve)}`
     : null;
 
 const signoDe = (nodo: Nodo): Signo | null =>
@@ -231,37 +235,68 @@ const operacionDe = (nodo: Nodo): Signo | null =>
   nodo.clase === 'llamada' && nodo.funcion.clase === 'llamada' ? signoDe(nodo.funcion.funcion) : null;
 
 /** Lo que va a un lado de un signo. Entre paréntesis si, sin ellos, se leería otra cosa. */
-function deLado(nodo: Nodo, signo: Signo, derecho: boolean): string {
+function deLado(nodo: Nodo, signo: Signo, derecho: boolean, envuelve: Envoltura): string {
   const suyo = operacionDe(nodo);
-  if (suyo === null) return nodo.clase === 'llamada' ? escribir(nodo) : suelto(nodo);
+  if (suyo === null) return nodo.clase === 'llamada' ? escribir(nodo, envuelve) : suelto(nodo, envuelve);
   const seLeeBien = suyo === signo ? !derecho : suyo === '+';
-  return seLeeBien ? escribir(nodo) : `(${escribir(nodo)})`;
+  return seLeeBien ? escribir(nodo, envuelve) : `(${escribir(nodo, envuelve)})`;
 }
 
 /** El trozo de programa, con los paréntesis que hacen falta. A una suma a medias se le ve que le falta un lado. */
-export function escribir(nodo: Nodo): string {
+export const escribir = (nodo: Nodo, envuelve: Envoltura = talCual): string =>
+  envuelve(nodo, textoDe(nodo, envuelve));
+
+function textoDe(nodo: Nodo, envuelve: Envoltura): string {
+  const texto = (uno: Nodo): string => escribir(uno, envuelve);
   switch (nodo.clase) {
     case 'constante':
       return String(nodo.valor);
     case 'nombre':
       return nodo.cual;
     case 'funcion':
-      return `fn ${nodo.parametro} => ${escribir(nodo.cuerpo)}`;
+      return `fn ${nodo.parametro} => ${texto(nodo.cuerpo)}`;
     case 'let':
-      return `let ${nodo.nombre} = ${escribir(nodo.valor)} in ${escribir(nodo.cuerpo)}`;
+      return `let ${nodo.nombre} = ${texto(nodo.valor)} in ${texto(nodo.cuerpo)}`;
     case 'pareja':
-      return `(${escribir(nodo.uno)}, ${escribir(nodo.otro)})`;
+      return `(${texto(nodo.uno)}, ${texto(nodo.otro)})`;
     case 'llamada': {
       const { funcion, dato } = nodo;
-      const mira = escribirMira(nodo);
+      const mira = escribirMira(nodo, envuelve);
       if (mira !== null) return mira;
       const aMedias = signoDe(funcion);
-      if (aMedias !== null) return `${deLado(dato, aMedias, false)} ${aMedias}`;
+      if (aMedias !== null) return `${deLado(dato, aMedias, false, envuelve)} ${aMedias}`;
       const signo = operacionDe(nodo);
-      if (signo !== null) return `${escribir(funcion)} ${deLado(dato, signo, true)}`;
+      if (signo !== null) return `${texto(funcion)} ${deLado(dato, signo, true, envuelve)}`;
       const seguida = funcion.clase === 'llamada' && operacionDe(funcion) === null;
-      const antes = escribirMira(funcion) === null && (seguida || suelto(funcion) === escribir(funcion));
-      return `${antes ? escribir(funcion) : `(${escribir(funcion)})`} ${suelto(dato)}`;
+      const antes =
+        escribirMira(funcion, envuelve) === null && (seguida || suelto(funcion, envuelve) === texto(funcion));
+      return `${antes ? texto(funcion) : `(${texto(funcion)})`} ${suelto(dato, envuelve)}`;
     }
   }
+}
+
+/** Lo que lleva dentro cada trozo, de izquierda a derecha. */
+export function dentroDe(nodo: Nodo): readonly Nodo[] {
+  switch (nodo.clase) {
+    case 'constante':
+    case 'nombre':
+      return [];
+    case 'funcion':
+      return [nodo.cuerpo];
+    case 'llamada':
+      return [nodo.funcion, nodo.dato];
+    case 'let':
+      return [nodo.valor, nodo.cuerpo];
+    case 'pareja':
+      return [nodo.uno, nodo.otro];
+  }
+}
+
+/** El programa en tres: lo que hay delante de un trozo, el trozo y lo que hay detrás. */
+export function partirPor(arbol: Nodo, numero: number): readonly [string, string, string] {
+  // El programa va en un renglón, así que el salto de línea no puede ser suyo.
+  const [antes = '', suyo = '', detras = ''] = escribir(arbol, (nodo, texto) =>
+    nodo.numero === numero ? `\n${texto}\n` : texto,
+  ).split('\n');
+  return [antes, suyo, detras];
 }

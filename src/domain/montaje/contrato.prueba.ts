@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Recorrido } from '../anatomia/anatomia.ts';
-import { defectosDelMontaje, leerMontaje, pasosDe, suNumero, suPaso, suRecorrido } from './contrato.ts';
+import {
+  defectosDelMontaje,
+  leerMontaje,
+  pasosDe,
+  pasosSinMotivo,
+  suNumero,
+  suPaso,
+  suRecorrido,
+} from './contrato.ts';
 import type { Exportado } from './contrato.ts';
 import type { Montaje, Solido } from './montaje.ts';
 
@@ -158,6 +166,85 @@ describe('lo que le falta a un montaje', () => {
     };
     expect(loQueDice(modulo, 'roto', 'otro')).toEqual(['No lo conozco', expect.stringContaining('«otro»')]);
     expect(loQueDice({}, 'roto', 'otro')).toEqual(['No exporta `montaje`']);
+  });
+});
+
+describe('los pasos en los que no ocurre nada', () => {
+  const hilo = (radio: number, luz: number): readonly Solido[] => [
+    { id: 'h', forma: 'hilo', en: [0, 0, 0], hasta: [1, 0, 0], radio, luz, material: 'cobre' },
+    {
+      id: 'h/punta',
+      forma: 'esfera',
+      en: [1, -radio * 2, 0],
+      mide: [radio * 4, radio * 4, radio * 4],
+      luz,
+      material: 'cobre',
+    },
+  ];
+  /** De un montaje por paso, el módulo que los exporta. */
+  const con3 = (...pasos: readonly Montaje[]): Exportado => ({
+    montaje: (paso: number) => pasos[paso] ?? con(0),
+    REPOSO: 9,
+    estadoDelPaso: (cual: string, paso: number) => suNumero([suRecorrido(['sube'], cual), 1, 2], paso),
+  });
+  const conSolidos = (...solidos: readonly Solido[]): Montaje => ({ ...con(0), solidos });
+  const deTres: Recorrido = {
+    ...recorrido('sube'),
+    pasos: [
+      { pieza: 'a', texto: 'Uno.' },
+      { pieza: 'b', texto: 'Dos.' },
+      { pieza: 'c', texto: 'Tres.' },
+    ],
+  };
+  const sinMotivo = (modulo: Exportado) => pasosSinMotivo(modulo, [deTres]);
+  const es = (paso: number) => expect.stringContaining(`el paso ${String(paso)} es igual que el anterior`);
+
+  it('ninguno, si cada uno cambia de sitio o de letra, por fuera o por dentro', () => {
+    expect(sinMotivo(con3(con(0), con(1), con(2)))).toEqual([]);
+    const dentro = (suyo: Montaje): Montaje => ({
+      ...con(1),
+      dentro: { pieza: 'a', en: [0, 0, 0], montaje: suyo },
+    });
+    expect(sinMotivo(con3(con(1), dentro(con(1)), dentro(con(2))))).toEqual([]);
+    expect(sinMotivo(con3(dentro(con(1)), dentro(con(2)), dentro(con(2))))).toEqual([es(3)]);
+  });
+
+  it('encender otra pieza no es que ocurra algo, ni engordar un hilo', () => {
+    const luces = [0, 1, 0].map((luz) => conSolidos({ ...caja('una', 0), luz }));
+    expect(sinMotivo(con3(...luces))).toEqual([es(2), es(3)]);
+    const hilos = [conSolidos(...hilo(0.07, 0)), conSolidos(...hilo(0.12, 1)), conSolidos(...hilo(0.12, 1))];
+    expect(sinMotivo(con3(...hilos))).toEqual([es(2), es(3)]);
+  });
+
+  it('una esfera que no es la punta de un hilo sí cuenta', () => {
+    const bola = (x: number): Montaje =>
+      conSolidos({ id: 'bola', forma: 'esfera', en: [x, 0, 0], mide: [1, 1, 1], material: 'papel' });
+    expect(sinMotivo(con3(bola(0), bola(1), bola(2)))).toEqual([]);
+  });
+
+  it('donde la luz es el dato, encenderse cuenta', () => {
+    const luces = [0, 1, 1].map((luz) => conSolidos({ ...caja('una', 0), luz }));
+    expect(sinMotivo({ ...con3(...luces), LA_LUZ_ES: 'Lo encendido conduce.' })).toEqual([es(3)]);
+    expect(sinMotivo({ ...con3(...luces), LA_LUZ_ES: ' ' })).toEqual([es(2), es(3)]);
+  });
+
+  it('se puede explicar un paso, o el recorrido entero si no cambia nada en él', () => {
+    const quieto = con3(con(0), con(0), con(1));
+    expect(sinMotivo(quieto)).toEqual([es(2)]);
+    expect(sinMotivo({ ...quieto, SIN_CAMBIO: { 'sube/2': 'Se espera.' } })).toEqual([]);
+    expect(sinMotivo({ ...quieto, SIN_CAMBIO: { 'sube/2': '' } })).toEqual([es(2)]);
+    expect(sinMotivo({ ...con3(con(0), con(0), con(0)), SIN_CAMBIO: { sube: 'Se compara.' } })).toEqual([]);
+  });
+
+  it('explicar un paso en el que sí pasa algo, o que no existe, es un defecto', () => {
+    const sobra = (cual: string) =>
+      `En «${cual}» sí cambia algo, o no hay tal paso: quítalo de \`SIN_CAMBIO\``;
+    const modulo = con3(con(0), con(0), con(1));
+    const dicho = (SIN_CAMBIO: Readonly<Record<string, string>>) =>
+      defectosDelMontaje({ ...modulo, SIN_CAMBIO }, [deTres]);
+    expect(dicho({ 'sube/2': 'Se espera.' })).toEqual([]);
+    expect(dicho({ 'sube/3': 'x', 'sube/9': 'x' })).toEqual([sobra('sube/3'), sobra('sube/9')]);
+    expect(dicho({ 'baja/2': 'x' })).toEqual(['`SIN_CAMBIO` explica «baja/2», que no es ningún recorrido']);
   });
 });
 

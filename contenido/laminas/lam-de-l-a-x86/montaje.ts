@@ -108,11 +108,11 @@ const ROTULO = 1.9;
 const fondoDe = (renglones: number): number => ROTULO + renglones * RENGLON + 2 * MARGEN;
 const de = (texto: string): number => texto.length * LETRA + 0.9;
 
-const IZQUIERDA = -30.4;
+const IZQUIERDA = -31.9;
 const ENTRE = 1.2;
 
 /** Lo que mide cada columna. Las dos lecturas y la multiplicación comparten la primera. */
-const COLUMNAS = { cuenta: 16.6, bifurca: 13.2, resultado: 13.2, falla: 13.4 } as const;
+const COLUMNAS = { cuenta: 18, bifurca: 14, resultado: 14, falla: 13.4 } as const;
 const CUENTA = IZQUIERDA + MARGEN;
 const BIFURCA = CUENTA + COLUMNAS.cuenta;
 const FIN_DEL_PRIMERO = BIFURCA + COLUMNAS.bifurca + MARGEN;
@@ -151,7 +151,7 @@ const MESAS: readonly Mesa[] = [
         x: CUENTA + (i * COLUMNAS.cuenta) / 2,
         ancho: COLUMNAS.cuenta / 2,
         renglon: 0,
-        corre: i === 0 ? -0.8 : 0.8,
+        corre: i === 0 ? -0.5 : 0.5,
       })),
       {
         id: 'intrinseca/0',
@@ -295,7 +295,7 @@ function mesa(una: Mesa, turno: number, { hechas, mira = [] }: Estado): readonly
       [rotuloX + deAncho / 2, SUELO, z + MARGEN + ROTULO / 2 - 0.1],
       [deAncho, 0.1, ROTULO - 0.2],
       'carton',
-      { ...mas, tono: CLARO, impresos: [letra(rotulo, CUERPO)] },
+      { ...mas, tono: CLARO, impresos: [letra(rotulo, CUERPO, [0, -0.18])] },
     ),
     ...tarjetas
       .filter((una) => hechas.includes(una.pieza))
@@ -498,7 +498,9 @@ const HILOS: readonly Hilo[] = [
   },
   {
     id: 'falla-mensaje',
-    puntos: [corrido(sitioDe('falla/acaba'), 2.2, 0.95), corrido(sitioDe('mensaje/2'), 2.2, -0.95)],
+    pieza: 'falla',
+    // Acaba entre dos fichas, para que el marco llegue hasta ellas sin que la bola pise un número.
+    puntos: [corrido(sitioDe('falla/acaba'), 2.2, 0.95), corrido(sitioDe('mensaje/2'), 2.2, 0.4)],
     arco: 0.8,
   },
   {

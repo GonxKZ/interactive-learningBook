@@ -66,7 +66,7 @@ function Probadas({
           </span>
           {ultimas > 0 && (
             <span className="sintesis__ultimas">
-              {ultimas === 1 ? 'la última' : `las ${entero(ultimas)} últimas`}
+              {ultimas === 1 ? 'la última' : `últimas ${entero(ultimas)}`}
             </span>
           )}
         </p>

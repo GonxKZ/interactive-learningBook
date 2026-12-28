@@ -52,7 +52,7 @@
   .sintesis__probadas p {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--e3);
+    column-gap: var(--e2);
     align-content: start;
     justify-content: space-between;
     min-block-size: calc(2 * var(--dedo));
@@ -71,7 +71,7 @@
   }
 
   .sintesis__ultimas::before {
-    inline-size: 1.25rem;
+    inline-size: 1rem;
     border-block-end: 1px solid var(--tinta-secundaria);
     content: '';
   }
@@ -178,7 +178,7 @@
 
   .formas > .sintesis__plano {
     flex: 0 1 18rem;
-    min-block-size: 8rem;
+    min-block-size: 6.75rem;
   }
 
   .sintesis__plano > div {
@@ -381,6 +381,19 @@
     }
 
     .sintesis__plano > div {
+      grid-area: 2 / 2;
+    }
+
+    /* Los números no caben uno al lado de otro: cada largo va en su renglón. */
+    .sintesis__largos {
+      grid-template: repeat(5, auto) / max-content minmax(0, 1fr) max-content;
+      grid-auto-flow: column;
+      align-items: center;
+      line-height: 1.25rem;
+      text-align: start;
+    }
+
+    .sintesis__largos > small + i {
       grid-area: 2 / 2;
     }
 

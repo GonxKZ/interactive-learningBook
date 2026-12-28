@@ -1,5 +1,5 @@
 /** Cada expresión es una curva, y cada ejemplo, un punto por el que tiene que pasar. */
-import { CANDIDATAS, calcular } from '#dominio/instrumentos/ins-sintetizar-una-expresion-de-l/expresion.ts';
+import { calcular } from '#dominio/instrumentos/ins-sintetizar-una-expresion-de-l/expresion.ts';
 import type { Expresion } from '#dominio/instrumentos/ins-sintetizar-una-expresion-de-l/expresion.ts';
 
 /** De −4 a 4 caben todos los ejemplos que salen solos, y todos se pueden tocar. */

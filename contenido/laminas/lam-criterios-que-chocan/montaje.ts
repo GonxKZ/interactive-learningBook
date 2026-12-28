@@ -5,7 +5,7 @@
  * cada uno no se puede dibujar.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, enFila, flecha, letra } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, enFila, flecha, flechaConCodos, letra } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { estadoDelPaso as delCaso, LO_QUE_PIDE, REPOSO } from './casos.ts';
@@ -18,12 +18,12 @@ interface Columna {
   readonly id: Criterio;
   readonly dice: readonly string[];
 }
-/** En este orden no se cruza ninguna barra, y los que se ayudan quedan al lado. */
+/** En este orden no se cruza ninguna barra, y dos que chocan nunca están a más de columna y media. */
 const HOARE: readonly Columna[] = [
   { id: 'hoare/sencillez', dice: ['sencillez'] },
   { id: 'hoare/traduccion', dice: ['traducción', 'rápida'] },
-  { id: 'hoare/seguridad', dice: ['seguridad'] },
   { id: 'hoare/codigo', dice: ['código', 'eficiente'] },
+  { id: 'hoare/seguridad', dice: ['seguridad'] },
   { id: 'hoare/legibilidad', dice: ['legibilidad'] },
 ];
 const DESPUES: readonly Columna[] = [
@@ -36,24 +36,31 @@ const DESPUES: readonly Columna[] = [
 
 const CLARO = 0.35;
 const SUELO = 0.4;
-const CUERPO = 1.65;
+/** La letra más grande que cabe en una columna, con un tope para que no baile de una a otra. */
+const CUERPO = 2;
 
 /* — Las columnas —————————————————————————————————————————————————————————————————— */
 
 const ANCHO = 9.8;
-const FONDO = 9.2;
-const PASO = ANCHO + 2.4;
-const DETRAS = -7.4;
-const DELANTE = 7.7;
+const FONDO = 10;
+const PASO = ANCHO + 1.7;
+const DETRAS = -7.8;
+const DELANTE = 8.1;
 const ALTO = { sube: 3.4, igual: 1.7, baja: 0.35 } as const;
 
+/** Las dos filas van corridas media columna: así, dos que chocan están cerca y caben juntas en la pantalla de un teléfono. */
+const CORRE = { detras: PASO / 4, delante: -PASO / 4 } as const;
 const EQUIS = enFila(HOARE.length, PASO).map(([x]) => x);
 const enSuFila = (
   fila: readonly Columna[],
+  corre: number,
   z: number,
 ): readonly (readonly [string, readonly [number, number]])[] =>
-  fila.map(({ id }, i) => [id, [EQUIS[i] ?? 0, z]]);
-const SITIO = new Map([...enSuFila(HOARE, DETRAS), ...enSuFila(DESPUES, DELANTE)]);
+  fila.map(({ id }, i) => [id, [(EQUIS[i] ?? 0) + corre, z]]);
+const SITIO = new Map([
+  ...enSuFila(HOARE, CORRE.detras, DETRAS),
+  ...enSuFila(DESPUES, CORRE.delante, DELANTE),
+]);
 const sitioDe = (cual: Criterio): readonly [x: number, z: number] => SITIO.get(cual) ?? [0, 0];
 
 const altoDe = (cual: Criterio, { sube = {}, baja = {} }: Estado): number => {
@@ -65,12 +72,15 @@ const altoDe = (cual: Criterio, { sube = {}, baja = {} }: Estado): number => {
 const JUNTAS: Mas = { aparte: [0, 1.4, 0], turno: 0.2 };
 
 /** El nombre arriba y la tarjeta debajo, cada uno siempre en su sitio. */
-const EL_NOMBRE = -2.3;
-const LA_TARJETA = 2.15;
-const DE_LA_TARJETA = 1.55;
+const EL_NOMBRE = -2.5;
+const LA_TARJETA = 2.3;
+/** Lo que ocupa cada letra de ancho, en cuerpos. */
+const AVANCE = 0.42;
 
-const enRenglones = (dice: readonly string[], cuerpo: number, z: number): readonly Impreso[] =>
-  dice.map((texto, i) => letra(texto, cuerpo, [0, z + (i - (dice.length - 1) / 2) * 1.95]));
+const enRenglones = (dice: readonly string[], z: number): readonly Impreso[] => {
+  const cuerpo = Math.min(CUERPO, (ANCHO - 1) / (AVANCE * Math.max(...dice.map((uno) => uno.length))));
+  return dice.map((texto, i) => letra(texto, cuerpo, [0, z + (i - (dice.length - 1) / 2) * 2.15]));
+};
 
 const columnas = (estado: Estado): readonly Solido[] =>
   [...HOARE, ...DESPUES].flatMap(({ id, dice }) => {
@@ -81,15 +91,15 @@ const columnas = (estado: Estado): readonly Solido[] =>
       caja(id, id, [x, SUELO, z], [ANCHO, alto, FONDO], 'papel', {
         ...JUNTAS,
         luz: estado.mira === id ? 1 : 0,
-        impresos: enRenglones(dice, CUERPO, EL_NOMBRE),
+        impresos: enRenglones(dice, EL_NOMBRE),
       }),
-      caja(`${id}/tarjeta`, id, [x, SUELO + alto, z + LA_TARJETA], [ANCHO - 0.5, 0.12, 4.3], 'papel', {
+      caja(`${id}/tarjeta`, id, [x, SUELO + alto, z + LA_TARJETA], [ANCHO - 0.5, 0.12, 4.7], 'papel', {
         ...JUNTAS,
         turno: 0.3,
         // Las de un caso se distinguen de las que solo dicen qué pide cada uno.
         luz: suya === undefined ? 0 : 0.45,
         tono: suya === undefined ? CLARO : 0,
-        impresos: enRenglones(suya ?? LO_QUE_PIDE[id], DE_LA_TARJETA, 0),
+        impresos: enRenglones(suya ?? LO_QUE_PIDE[id], 0),
       }),
     ];
   });
@@ -107,32 +117,38 @@ function tapete({ mira, con }: Estado): readonly Solido[] {
 
 const LARGO = PASO * (HOARE.length - 1) + ANCHO + 1;
 const ROTULO = 2.2;
-const DEL_ROTULO = 1.75;
+const DEL_ROTULO = 1.9;
 const deAncho = (rotulo: string): number => rotulo.length * DEL_ROTULO * 0.45 + 1;
 const mesa = (
   id: string,
   rotulo: string,
-  z: number,
+  [x, z]: readonly [number, number],
   [rotuloX, rotuloZ]: readonly [number, number],
 ): readonly Solido[] => {
   const desde = Math.min(z - FONDO / 2, rotuloZ - ROTULO / 2) - 0.5;
   const hasta = Math.max(z + FONDO / 2, rotuloZ + ROTULO / 2) + 0.5;
   return [
-    caja(`mesa-${id}`, id, [0, 0, (desde + hasta) / 2], [LARGO, SUELO, hasta - desde], 'carton'),
+    caja(`mesa-${id}`, id, [x, 0, (desde + hasta) / 2], [LARGO, SUELO, hasta - desde], 'carton'),
     caja(`rotulo-${id}`, id, [rotuloX, SUELO, rotuloZ], [deAncho(rotulo), 0.1, ROTULO], 'carton', {
       tono: CLARO,
       impresos: [letra(rotulo, DEL_ROTULO)],
     }),
   ];
 };
-const DE_HOARE = 'los de Hoare';
 const mesas: readonly Solido[] = [
-  // A la derecha, para no estorbar al arco, y tan atrás que no lo tape la columna de delante cuando sube.
-  ...mesa('hoare', DE_HOARE, DETRAS, [
-    LARGO / 2 - 0.5 - deAncho(DE_HOARE) / 2,
-    DETRAS - FONDO / 2 - 2.9 - ROTULO / 2,
-  ]),
-  ...mesa('despues', 'los que pidieron otros', DELANTE, [0, DELANTE + FONDO / 2 + 0.4 + ROTULO / 2]),
+  // Tan atrás que no lo tapen la columna de delante cuando sube ni la flecha que pasa por detrás de ella.
+  ...mesa(
+    'hoare',
+    'los de Hoare',
+    [CORRE.detras, DETRAS],
+    [CORRE.detras, DETRAS - FONDO / 2 - 4.8 - ROTULO / 2],
+  ),
+  ...mesa(
+    'despues',
+    'los que pidieron otros',
+    [CORRE.delante, DELANTE],
+    [CORRE.delante, DELANTE + FONDO / 2 + 0.4 + ROTULO / 2],
+  ),
 ];
 
 /* — Las barras y las flechas —————————————————————————————————————————————————————— */
@@ -142,7 +158,7 @@ interface Barra {
   readonly entre: readonly [Criterio, Criterio];
   /** Dónde se apoya en cada una, desde el centro de la columna. */
   readonly dx: readonly [number, number];
-  readonly por?: 'detras' | 'lado';
+  readonly alLado?: boolean;
 }
 const BARRAS: readonly Barra[] = [
   { id: 'sencillez-ortogonalidad', entre: ['hoare/sencillez', 'despues/ortogonalidad'], dx: [-2.4, -2.4] },
@@ -155,20 +171,25 @@ const BARRAS: readonly Barra[] = [
   {
     id: 'seguridad-codigo',
     entre: ['hoare/seguridad', 'hoare/codigo'],
-    dx: [ANCHO / 2, -ANCHO / 2],
-    por: 'lado',
+    dx: [-ANCHO / 2, ANCHO / 2],
+    alLado: true,
   },
-  { id: 'traduccion-codigo', entre: ['hoare/traduccion', 'hoare/codigo'], dx: [2.4, -2.4], por: 'detras' },
+  {
+    id: 'traduccion-codigo',
+    entre: ['hoare/traduccion', 'hoare/codigo'],
+    dx: [ANCHO / 2, -ANCHO / 2],
+    alLado: true,
+  },
 ];
 
 function barras(estado: Estado): readonly Solido[] {
-  return BARRAS.flatMap(({ id, entre: [una, otra], dx, por }) => {
+  return BARRAS.flatMap(({ id, entre: [una, otra], dx, alLado = false }) => {
     const punta = (cual: Criterio, corre: number, haciaDelante: boolean): V3 => {
       const [x, z] = sitioDe(cual);
       const borde = haciaDelante ? FONDO / 2 : -FONDO / 2;
-      return [x + corre, SUELO + altoDe(cual, estado) - 0.18, por === 'lado' ? z + 0.9 : z + borde];
+      return [x + corre, SUELO + altoDe(cual, estado) - 0.18, alLado ? z + 0.9 : z + borde];
     };
-    const de = punta(una, dx[0], por !== 'detras');
+    const de = punta(una, dx[0], true);
     const a = punta(otra, dx[1], false);
     const seCuenta = estado.choque === id;
     const comun = {
@@ -179,8 +200,7 @@ function barras(estado: Estado): readonly Solido[] {
       ...JUNTAS,
     } as const;
     return [
-      // La de la traducción y el código pasa por encima de la seguridad, que está en medio.
-      { ...comun, id, forma: 'hilo', en: de, hasta: a, radio: 0.13, arco: por === 'detras' ? 3.2 : 0 },
+      { ...comun, id, forma: 'hilo', en: de, hasta: a, radio: 0.13 },
       ...[de, a].map(([x, y, z], i): Solido => ({
         ...comun,
         id: `${id}/${String(i)}`,
@@ -201,17 +221,25 @@ const AYUDAS: readonly (readonly [Ayuda, de: Criterio, a: Criterio])[] = [
 const flechas = (estado: Estado): readonly Solido[] =>
   AYUDAS.flatMap(([id, de, a]) => {
     if (estado.ayudas?.includes(id) !== true) return [];
-    const [deX, z] = sitioDe(de);
+    const [deX, fila] = sitioDe(de);
     const [aX] = sitioDe(a);
-    const hacia = Math.sign(aX - deX);
-    const enElBorde = ANCHO / 2 - 0.5;
-    return flecha(
+    const alBorde = Math.sign(aX - deX) * (ANCHO / 2 - 0.5);
+    const z = fila - FONDO / 2 + 0.7;
+    const sale: V3 = [deX + alBorde, SUELO + altoDe(de, estado), z];
+    const alto = SUELO + altoDe(a, estado) + 0.1;
+    const mas = { luz: 1, ...JUNTAS };
+    const alLado = Math.abs(aX - deX) < 1.5 * PASO;
+    if (alLado)
+      return flecha(`ayuda-${id}`, null, sale, [aX - alBorde, alto, z], { arco: 1, radio: 0.13 }, mas);
+    // La que salta una columna la rodea por detrás, y así ni ella ni su sombra le pisan el nombre.
+    const llega = aX - 0.6 * alBorde;
+    const porDetras = z - 1.4;
+    return flechaConCodos(
       `ayuda-${id}`,
       null,
-      [deX + hacia * enElBorde, SUELO + altoDe(de, estado), z - FONDO / 2 + 0.7],
-      [aX - hacia * enElBorde, SUELO + altoDe(a, estado) + 0.1, z - FONDO / 2 + 0.7],
-      { arco: 1, radio: 0.13 },
-      { luz: 1, ...JUNTAS },
+      [sale, [sale[0], alto, porDetras], [llega, alto, porDetras], [llega, alto, z]],
+      { radio: 0.13 },
+      mas,
     );
   });
 

@@ -73,7 +73,8 @@ it('en la tarjeta de cada criterio caben sus renglones', () => {
       [sube, baja, igual].flatMap((unas) => Object.values(unas ?? {})),
     ),
   );
-  expect(tarjetas.flat().filter((renglon) => renglon.length > 13)).toEqual([]);
+  // Con más de once la letra sale más pequeña, y en un teléfono no se leería. Esta no se puede partir.
+  expect(tarjetas.flat().filter((renglon) => renglon.length > 11)).toEqual(['x.multiply(y)']);
   expect(
     Object.values(LO_QUE_PIDE)
       .flat()

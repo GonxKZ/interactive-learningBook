@@ -8,7 +8,7 @@ export type Criterio =
   | `hoare/${'sencillez' | 'traduccion' | 'seguridad' | 'codigo' | 'legibilidad'}`
   | `despues/${'ortogonalidad' | 'por-dentro' | 'crecer' | 'salida' | 'comodidad'}`;
 
-/** Lo que pone en su tarjeta, en uno o dos renglones de trece letras como mucho. */
+/** Lo que pone en su tarjeta, en uno o dos renglones de once letras. Si hay más, la letra sale más pequeña. */
 export type Tarjetas = Readonly<Partial<Record<Criterio, readonly string[]>>>;
 
 /** Los que chocan, cada uno con el nombre de su barra. */
@@ -79,10 +79,10 @@ const [ORTOGONALIDAD, POR_DENTRO, CRECER, SALIDA, COMODIDAD] = [
 
 const DIEZ_NO_ES_VEINTE = ['10 no es 20'];
 const UNA_POR_TAMANO = ['una función', 'por tamaño'];
-const SIN_MALLOC = ['malloc no se', 'puede hacer'];
+const SIN_MALLOC = ['sin malloc'];
 const UN_MOLDE = ['(int *) p'];
 const CON_UN_IGUAL = ['n = 0'];
-const SOLO_EL_TROZO = ['solo el trozo', 'que cambia'];
+const SOLO_LO_QUE_CAMBIA = ['solo lo que', 'cambia'];
 
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'el-indice-de-mas': [
@@ -104,7 +104,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       mira: SEGURIDAD,
       con: CODIGO,
       choque: 'seguridad-codigo',
-      sube: { [SEGURIDAD]: ['no se puede', 'salir'], [CODIGO]: ['sin comprobar', 'nada'] },
+      sube: { [SEGURIDAD]: ['no se puede', 'salir'], [CODIGO]: ['sin mirar', 'nada'] },
     },
   ],
   'el-tamano-del-array': [
@@ -126,7 +126,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       mira: CRECER,
       con: SEGURIDAD,
       choque: 'seguridad-crecer',
-      sube: { [CRECER]: ['suma 10', 'y suma 20'], [SEGURIDAD]: ['sabe cuántos', 'le han dado'] },
+      sube: { [CRECER]: ['suma 10', 'y suma 20'], [SEGURIDAD]: ['sabe', 'cuántos son'] },
     },
   ],
   'el-repartidor-de-memoria': [
@@ -134,7 +134,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       mira: SEGURIDAD,
       con: SALIDA,
       choque: 'seguridad-salida',
-      sube: { [SEGURIDAD]: ['un entero es', 'un entero'] },
+      sube: { [SEGURIDAD]: ['cada cosa,', 'su tipo'] },
       baja: { [SALIDA]: SIN_MALLOC },
     },
     {
@@ -142,7 +142,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       con: SEGURIDAD,
       choque: 'seguridad-salida',
       sube: { [SALIDA]: UN_MOLDE },
-      baja: { [SEGURIDAD]: ['se cree lo', 'que le digas'] },
+      baja: { [SEGURIDAD]: ['se lo cree'] },
     },
     {
       mira: SALIDA,
@@ -158,7 +158,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       con: LEGIBILIDAD,
       choque: 'legibilidad-comodidad',
       sube: { [COMODIDAD]: CON_UN_IGUAL },
-      baja: { [LEGIBILIDAD]: ['se pierden 7', 'partículas'] },
+      baja: { [LEGIBILIDAD]: ['faltan 7', 'partículas'] },
     },
     {
       mira: LEGIBILIDAD,
@@ -180,7 +180,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       con: SEGURIDAD,
       choque: 'seguridad-comodidad',
       sube: { [COMODIDAD]: ['sin llaves'] },
-      baja: { [SEGURIDAD]: ['se mueve y es', 'otra cosa'] },
+      baja: { [SEGURIDAD]: ['se mueve', 'y cambia'] },
     },
     {
       mira: SEGURIDAD,
@@ -196,7 +196,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       con: SENCILLEZ,
       choque: 'sencillez-por-dentro',
       sube: { [POR_DENTRO]: ['devuelve', 'un error'] },
-      baja: { [SENCILLEZ]: ['que lo repita', 'el programa'] },
+      baja: { [SENCILLEZ]: ['lo repite', 'el programa'] },
     },
     {
       mira: SENCILLEZ,
@@ -211,7 +211,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       mira: SENCILLEZ,
       con: CRECER,
       choque: 'sencillez-crecer',
-      sube: { [SENCILLEZ]: ['el + siempre', 'es el mismo'] },
+      sube: { [SENCILLEZ]: ['un solo +'] },
       baja: { [CRECER]: ['x.multiply(y)'] },
     },
     {
@@ -227,14 +227,14 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       mira: ORTOGONALIDAD,
       con: SENCILLEZ,
       choque: 'sencillez-ortogonalidad',
-      baja: { [ORTOGONALIDAD]: ['struct sí,', 'array no'], [SENCILLEZ]: ['una excepción', 'que saberse'] },
+      baja: { [ORTOGONALIDAD]: ['struct sí,', 'array no'], [SENCILLEZ]: ['excepción', 'que saberse'] },
     },
     {
       mira: ORTOGONALIDAD,
       con: SENCILLEZ,
       choque: 'sencillez-ortogonalidad',
       sube: { [ORTOGONALIDAD]: ['(2+3i)² es', '-5 + 12i'] },
-      baja: { [SENCILLEZ]: ['una pieza más', 'que saberse'] },
+      baja: { [SENCILLEZ]: ['otra pieza', 'que saberse'] },
     },
   ],
   'el-compilador-que-optimiza': [
@@ -249,26 +249,26 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       mira: TRADUCCION,
       con: CODIGO,
       choque: 'traduccion-codigo',
-      sube: { [TRADUCCION]: ['un compilador', 'que no piensa'], [CODIGO]: ['ya sale', 'decente'] },
+      sube: { [TRADUCCION]: ['traduce', 'tal cual'], [CODIGO]: ['ya sale', 'decente'] },
     },
   ],
   'compilar-por-trozos': [
     {
       mira: TRADUCCION,
       con: SEGURIDAD,
-      sube: { [TRADUCCION]: SOLO_EL_TROZO },
-      baja: { [SEGURIDAD]: ['ve un lado', 'de la llamada'] },
+      sube: { [TRADUCCION]: SOLO_LO_QUE_CAMBIA },
+      baja: { [SEGURIDAD]: ['solo ve', 'un archivo'] },
     },
     {
       mira: SEGURIDAD,
       con: TRADUCCION,
-      sube: { [SEGURIDAD]: ['ve los dos', 'lados'] },
+      sube: { [SEGURIDAD]: ['lo ve todo'] },
       baja: { [TRADUCCION]: ['otra vez', 'todo'] },
     },
     {
       mira: SEGURIDAD,
       con: TRADUCCION,
-      sube: { [SEGURIDAD]: ['lee los tipos', 'del otro'], [TRADUCCION]: SOLO_EL_TROZO },
+      sube: { [SEGURIDAD]: ['lee los', 'tipos'], [TRADUCCION]: SOLO_LO_QUE_CAMBIA },
     },
   ],
   'lo-que-eligio-c': seguidos(
@@ -287,7 +287,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       sube: { [COMODIDAD]: CON_UN_IGUAL },
       baja: { [LEGIBILIDAD]: ['¿o quería', 'n == 0?'] },
     },
-    { mira: POR_DENTRO, sube: { [POR_DENTRO]: ['se traduce de', 'una pasada'] } },
+    { mira: POR_DENTRO, sube: { [POR_DENTRO]: ['de una', 'pasada'] } },
   ),
   'lo-que-eligio-pascal': seguidos(
     { mira: SEGURIDAD, sube: { [SEGURIDAD]: DIEZ_NO_ES_VEINTE } },
@@ -299,7 +299,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     {
       mira: TRADUCCION,
       con: SENCILLEZ,
-      sube: { [TRADUCCION]: ['un compilador', 'pequeño'] },
+      sube: { [TRADUCCION]: ['compilador', 'pequeño'] },
       ayudas: ['sencillez-traduccion'],
     },
     {

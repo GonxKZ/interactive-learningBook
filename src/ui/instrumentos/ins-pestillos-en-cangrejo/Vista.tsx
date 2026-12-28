@@ -1,6 +1,7 @@
 /**
- * Arriba, los hilos, que son cangrejos. Debajo, el árbol. Quien tiene cogida una página se agarra a ella con una pinza,
- * que es de su color y va siempre en el mismo sitio del borde. Si la pinza está abierta es que todavía la espera.
+ * Arriba, los hilos, que son cangrejos. Debajo, el árbol. Quien tiene cogida una página se cuelga de ella con una pinza,
+ * que es de su color y va siempre en el mismo sitio del borde de abajo, para que no parezca de la página de al lado. Si la
+ * pinza está abierta y a trazos es que todavía la espera.
  *
  * Cada página tiene su sitio desde el principio, también la que se va a crear, para que nada se corra al partirlas. Una
  * recién creada va a rayas mientras no cuelgue de ninguna de arriba.
@@ -76,8 +77,8 @@ const Pinza = ({
       <path
         d={
           abierta
-            ? 'M6 0v4M6 4Q1 5 1 11M6 4q5 1 5 7'
-            : 'M6 0v3M6 3Q1 3.5 2 9q.5 2.5 3 2.5L6 8l1 3.5q2.5 0 3-2.5Q11 3.5 6 3z'
+            ? 'M6 12V8M1 1q0 6 5 7 5-1 5-7'
+            : 'M6 12V9M6 9Q1 8.5 2 3 2.5.5 5 .5L6 4 7 .5q2.5 0 3 2.5 1 5.5-4 6z'
         }
       />
     </svg>

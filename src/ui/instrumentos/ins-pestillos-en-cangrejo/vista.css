@@ -80,6 +80,11 @@
 
   /* — El árbol —————————————————————————————————————————————————————————————————— */
 
+  /* Debajo de las hojas también hace falta sitio para las pinzas. */
+  .cangrejo__arbol {
+    padding-block-end: 1rem;
+  }
+
   .cangrejo__piso {
     position: relative;
     block-size: 2.5rem;
@@ -96,7 +101,7 @@
     justify-items: start;
   }
 
-  /* El final del cable, por detrás de la letra y de las pinzas. */
+  /* El final del cable, por detrás de la letra. */
   .cangrejo__arbol > :not(:first-child) .cangrejo__pagina:not([data-suelta])::before {
     position: absolute;
     inset-block: 0 calc(100% - 0.875rem);
@@ -141,13 +146,13 @@
     text-underline-offset: 2px;
   }
 
-  /* Detrás de la letra, cada hilo en su sitio. Se agarran al borde de arriba. */
+  /* Cada hilo en su sitio. Muerden el borde de abajo, y caben tres sin salirse de la página. */
   .cangrejo__pagina > .cangrejo__pinza {
     position: absolute;
-    inset-block-start: 0.125rem;
-    inset-inline-start: calc(0.5625rem + 0.75rem * var(--lugar));
+    inset-block-start: calc(100% - 0.3125rem);
+    inset-inline-start: calc(0.6875rem * var(--lugar) - 1px);
     inline-size: 0.75rem;
-    block-size: 0.9375rem;
+    block-size: 0.875rem;
     fill: var(--papel-elevado);
     stroke: var(--tinta);
     stroke-linecap: round;
@@ -158,14 +163,15 @@
     fill: var(--acento);
   }
 
+  /* Abierta, debajo del borde y sin tocarlo. */
   .cangrejo__pagina > .cangrejo__pinza[data-espera] {
-    fill: none;
+    inset-block-start: calc(100% + 1px);
+    fill: var(--papel-hundido);
     stroke-dasharray: 2 2;
   }
 
-  /* La raíz tiene el nombre más largo. */
-  .cangrejo__arbol > :first-child .cangrejo__pinza {
-    margin-inline-start: 0.75rem;
+  .cangrejo__pagina > .cangrejo__pinza[data-de='mete'][data-espera] {
+    fill: var(--acento-suave);
   }
 
   .cangrejo__ramas,
@@ -181,7 +187,9 @@
     block-size: 1.5rem;
   }
 
+  /* Ocupa el sitio de las pinzas, que van encima. */
   .cangrejo__derecha {
     block-size: 0.75rem;
+    margin-block-end: -0.75rem;
   }
 }

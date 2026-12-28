@@ -291,6 +291,13 @@
     }
   }
 
+  /* En un teléfono estrecho, «ha mirado 3 de 8» no cabe al lado de la llamada y el 0 del final sí. Van siempre debajo. */
+  @container vista (max-width: 17rem) {
+    .valor-respuesta > span {
+      flex-basis: 100%;
+    }
+  }
+
   /* Con la letra al doble en un teléfono no caben los ocho, y el dibujo se desliza hacia un lado. */
   @container vista (max-width: 12rem) {
     .valor-bytes {

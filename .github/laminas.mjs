@@ -56,6 +56,14 @@ const MARCOS = { ancho: [1108, 324], estrecho: [340, 323] };
 async function pagina(id, tamano, tema) {
   const [width, height] = MARCOS[tamano];
   const p = await navegador.newPage({ viewport: { width, height }, deviceScaleFactor: 1, colorScheme: tema });
+  // Sin tarjeta gráfica, el libro se queda con la estampa. Aquí hay que dejar que el motor pinte con el procesador, como en
+  // `conElProcesador` de `pruebas/navegador/modulos.ts`.
+  if (/swiftshader/u.test(process.env.CHROME_ARGS ?? '')) await p.addInitScript(() => {
+    const pedir = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (tipo, opciones) { return pedir.call(this, tipo, { ...opciones, failIfMajorPerformanceCaveat: false }); };
+    const extension = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function (cual) { return cual === 'WEBGL_debug_renderer_info' ? null : extension.call(this, cual); };
+  });
   await p.routeWebSocket(/./u, () => {});
   await p.route('**/taller/como-en-el-libro/**', (ruta) => ruta.fulfill({ contentType: 'text/html; charset=utf-8', body: PAGINA }));
   p.on('console', (m) => { if (m.type() === 'error' && !/guion\.ts|404/u.test(m.text())) dice(id, tema, m.text().slice(0, 300)); });

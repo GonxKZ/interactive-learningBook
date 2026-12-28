@@ -1,0 +1,12 @@
+---
+/** Las escenas del periodo de gracia, cada una como sale en el capítulo. */
+import { mesaDeLaEspera } from '#dominio/instrumentos/ins-periodo-de-gracia/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-gracia">
+  <h2 id="muestra-gracia">A quién hay que esperar</h2>
+  {mesaDeLaEspera.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaEspera.ficha.id} escena={id} />
+  ))}
+</section>

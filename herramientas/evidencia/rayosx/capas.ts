@@ -1,7 +1,7 @@
 /** De lo que pide el manifiesto a las capas, cada línea con el código del que sale. */
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { PROFUNDIDAD_DE_CAPA } from '#dominio/evidencia/evidencia.ts';
+import { ARQUITECTURAS, PROFUNDIDAD_DE_CAPA } from '#dominio/evidencia/evidencia.ts';
 import type {
   Arquitectura,
   CapaDeRayosX,
@@ -23,11 +23,16 @@ import type { Declaracion } from './arbol.ts';
 import { capaDeCPython } from './bytecode.ts';
 import { compilar, enElTaller, NoSePuedeRadiografiar } from './compilar.ts';
 import type { Compilado, LineaCompilada, Taller } from './compilar.ts';
+import { capaDeCuda } from './cuda.ts';
 import { leerDisposicion } from './disposicion.ts';
 import { leerIntermedia, sinNumerarFichas } from './intermedia.ts';
 import type { PuntoDeUnArchivo } from './intermedia.ts';
 import { capaDeJava } from './java.ts';
 import { capaDeMir, comoSinInformacion, origenesDeRust, SITUAR_EN_RUST } from './rust.ts';
+
+/** Para qué procesador se compila. La de una GPU solo la llevan las capas de CUDA, que van por su lado. */
+const procesadorDe = ({ arquitectura }: CapaGeneradaPedida): Arquitectura =>
+  ARQUITECTURAS.find((una) => una === arquitectura) ?? 'x86-64';
 
 const TRIPLES: Readonly<Record<Arquitectura, string>> = {
   'x86-64': 'x86_64-linux-gnu',
@@ -67,6 +72,22 @@ export interface Orden {
   readonly desensamblador: string;
 }
 
+/** Con «-o -», nvcc escribe el PTX donde se vea. El SASS va dentro de un cubin, y hay que abrirlo. */
+function ordenDeCuda(
+  { genera, opciones, arquitectura = 'sm_89' }: CapaGeneradaPedida,
+  archivo: string,
+): Orden {
+  const compilador = ['nvcc', ...palabras(opciones), `-arch=${arquitectura}`].join(' ');
+  const cubin = archivo.replace(/\.cu$/u, '.cubin');
+  const desensamblador = genera === 'sass' ? 'nvdisasm -c' : '';
+  const completa =
+    genera === 'sass'
+      ? `${compilador} -cubin -o ${cubin} ${archivo} && ${desensamblador} ${cubin}`
+      : `${compilador} -ptx -o - ${archivo}`;
+  // La de quien compila, que es la del anfitrión. La de la GPU ya va en la orden.
+  return { compilador, completa, programa: 'nvcc', arquitectura: 'x86-64', desensamblador };
+}
+
 const TRIPLES_DE_RUST: Readonly<Record<Arquitectura, string>> = {
   'x86-64': 'x86_64-unknown-linux-gnu',
   aarch64: 'aarch64-unknown-linux-gnu',
@@ -80,7 +101,7 @@ const DE_RUSTC: Partial<Record<CapaGenerable, string>> = {
 };
 
 function ordenDeRust(capa: CapaGeneradaPedida, archivo: string): Orden {
-  const arquitectura = capa.arquitectura ?? 'x86-64';
+  const arquitectura = procesadorDe(capa);
   const compilador = [
     'rustc',
     ...(arquitectura === 'x86-64' ? [] : [`--target=${TRIPLES_DE_RUST[arquitectura]}`]),
@@ -108,11 +129,12 @@ export function ordenDe(capa: CapaGeneradaPedida, archivo: string): Orden {
     const completa = `${compilador} ${archivo} && javap -c -p *.class`;
     return { compilador, completa, programa: 'javac', arquitectura: 'x86-64', desensamblador: 'javap' };
   }
+  if (lenguajeDeRayosX(archivo)?.nombre === 'CUDA') return ordenDeCuda(capa, archivo);
   if (lenguajeDeRayosX(archivo)?.nombre === 'Rust') return ordenDeRust(capa, archivo);
   const enCMasMas = lenguajeDeRayosX(archivo)?.nombre === 'C++';
   const quien = compiladorDe(capa);
   const programa = quien === 'gcc' ? (enCMasMas ? 'g++' : 'gcc') : enCMasMas ? 'clang++' : 'clang';
-  const arquitectura = capa.arquitectura ?? 'x86-64';
+  const arquitectura = procesadorDe(capa);
   const compilador = [
     programa,
     ...(arquitectura === 'x86-64' ? [] : [`--target=${TRIPLES[arquitectura]}`]),
@@ -149,7 +171,7 @@ export function nombreDelCompilador(programa: string, version: string | undefine
   const numero = /(\d+\.\d+)(?:\.\d+)?(?!.*\d+\.\d+\.\d+)/u.exec(version ?? '')?.[1] ?? '';
   // De Java solo se dice la versión mayor: las demás cifras son arreglos de seguridad.
   if (programa === 'javac') return `javac ${/\d+/u.exec(version ?? '')?.[0] ?? ''}`.trim();
-  if (programa === 'rustc') return `rustc ${numero}`.trim();
+  if (programa === 'rustc' || programa === 'nvcc') return `${programa} ${numero}`.trim();
   const nombre = programa === 'python3' ? 'CPython' : programa.startsWith('clang') ? 'Clang' : 'GCC';
   return `${nombre} ${numero}`.trim();
 }
@@ -317,9 +339,26 @@ export function programasDe({ capas, archivo }: ManifiestoDeRayosX): readonly st
   const deLasCapas = capas.flatMap((capa) => {
     const { programa, desensamblador } = ordenDe(capa, archivo);
     const [desensambla = ''] = desensamblador.split(' ');
-    return ['codigo-maquina', 'bytecode-jvm'].includes(capa.genera) ? [programa, desensambla] : [programa];
+    return ['codigo-maquina', 'bytecode-jvm', 'sass'].includes(capa.genera)
+      ? [programa, desensambla]
+      : [programa];
   });
   return [...new Set(deLasCapas)];
+}
+
+const DE_CUDA: ReadonlySet<string> = new Set(['nvcc', 'nvdisasm']);
+
+/** Los programas que hacen falta y no están en esta máquina, dicho para el autor; `null` si están todos. */
+export function queFalta(
+  manifiesto: ManifiestoDeRayosX,
+  herramientas: Readonly<Record<string, string>>,
+): string | null {
+  const faltan = programasDe(manifiesto).filter((programa) => !Object.hasOwn(herramientas, programa));
+  if (faltan.length === 0) return null;
+  const cuales = `no encuentro ${faltan.map((programa) => `«${programa}»`).join(' ni ')}`;
+  return faltan.some((programa) => DE_CUDA.has(programa))
+    ? `${cuales}. Vienen con el CUDA Toolkit, y no hace falta tener una GPU`
+    : cuales;
 }
 
 /** Los puntos de la primera instrucción situada de cada función. */
@@ -430,6 +469,10 @@ async function lineasDe(
   if (capa.genera === 'bytecode-jvm') {
     return capaDeJava(taller, { javac: orden.compilador, completa: orden.completa }, archivo, codigo);
   }
+  if (capa.genera === 'ptx' || capa.genera === 'sass') {
+    const { compilador: nvcc, completa, desensamblador } = orden;
+    return capaDeCuda(taller, { genera: capa.genera, nvcc, desensamblador, completa }, archivo, codigo);
+  }
   if (lenguajeDeRayosX(archivo)?.nombre === 'Rust') return lineasDeRust(taller, capa, orden, archivo, codigo);
   const triple = `--target=${TRIPLES[orden.arquitectura]}`;
   const clang = lenguajeDeRayosX(archivo)?.nombre === 'C++' ? 'clang++' : 'clang';
@@ -534,8 +577,6 @@ async function lineasDe(
         : capaDeCodigoMaquina(suyo, origenes, archivo, orden.arquitectura);
     }
     case 'mir':
-    case 'ptx':
-    case 'sass':
       // No llega aquí: `ordenDe` ya ha dicho que no se sabe generar.
       return [];
   }
@@ -573,6 +614,8 @@ export async function generarCapas(
   pedido: Radiografiable,
 ): Promise<readonly CapaDeRayosX[]> {
   const { manifiesto, codigo, herramientas } = pedido;
+  const falta = queFalta(manifiesto, herramientas);
+  if (falta !== null) throw new NoSePuedeRadiografiar(falta);
   const capas: CapaDeRayosX[] = [];
   for (const capa of manifiesto.capas) {
     const { completa, programa, arquitectura } = ordenDe(capa, manifiesto.archivo);

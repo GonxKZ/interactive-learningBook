@@ -440,7 +440,11 @@ const lamina: Lamina = {
       titulo: 'Una idea que crece',
       pasos: [
         { pieza: 'compilar/constexpr', texto: 'En C++11, `constexpr` admitía un `return` y poco más.' },
-        { pieza: 'compilar/bucles', texto: 'En C++14 cupieron variables y bucles.' },
+        {
+          pieza: 'compilar/bucles',
+          texto:
+            'En C++14 cupieron variables y bucles. Va encima de lo que amplía, y en el costado sigue el color de C++11.',
+        },
         { pieza: 'compilar/consteval', texto: 'En C++20 se pudo obligar a que ocurriera al compilar.' },
         {
           pieza: 'compilar/if-consteval',
@@ -456,8 +460,15 @@ const lamina: Lamina = {
       id: 'las-cuatro',
       titulo: 'Las cuatro grandes de C++20',
       pasos: [
-        { pieza: 'plantillas/conceptos', texto: 'Los conceptos cambian cómo se escribe una plantilla.' },
-        { pieza: 'recorrer/rangos', texto: 'Los rangos están hechos con ellos.' },
+        {
+          pieza: 'plantillas/conceptos',
+          texto:
+            'Los conceptos cambian cómo se escribe una plantilla. No amplían nada de antes, y están en el suelo.',
+        },
+        {
+          pieza: 'recorrer/rangos',
+          texto: 'Los rangos están hechos con ellos, y amplían el `for` de C++11, que tienen debajo.',
+        },
         { pieza: 'llamar/corutinas', texto: 'Las corutinas cambian lo que es llamar a una función.' },
         { pieza: 'repartir/modulos', texto: 'Los módulos, cómo se ven unos archivos a otros.' },
       ],
@@ -467,7 +478,10 @@ const lamina: Lamina = {
       titulo: 'Lo que faltaba por deducir',
       pasos: [
         { pieza: 'deducir/auto', texto: 'Primero se dedujo el tipo de una variable.' },
-        { pieza: 'deducir/clases', texto: 'Luego, el de una clase con huecos.' },
+        {
+          pieza: 'deducir/clases',
+          texto: 'Luego, el de una clase con huecos. Encima, porque amplía lo de antes.',
+        },
         { pieza: 'deducir/objeto', texto: 'En C++23, el del objeto con el que se llama.' },
         { pieza: 'llamar/lambdas', texto: 'Y con eso una lambda ya sabe quién es.' },
       ],

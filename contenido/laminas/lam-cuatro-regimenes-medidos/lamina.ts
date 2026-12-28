@@ -8,6 +8,10 @@ const wilson: Cita = {
   recurso: '09-1992-wilson-uniprocessor-garbage-collection-techniques',
   lugar: '§2.4',
 };
+const recolectorDePython: Cita = {
+  recurso: '09-2026-cpython-garbage-collector',
+  lugar: '«GC for the default build»',
+};
 const epsilon: Cita = { recurso: '09-2018-jep-318-epsilon-noop-gc', lugar: '«Summary»' };
 
 const quienDecide: readonly Pieza[] = [
@@ -26,6 +30,7 @@ const quienDecide: readonly Pieza[] = [
     categoria: 'observacion',
     queEs: 'Cada nodo se pide y se suelta por separado. Ocupa 32 bytes, y la mitad no son del nodo.',
     porQue: 'Vale para objetos que mueren cada uno en su momento.',
+    detalle: ['Lo dorado son los dos punteros del nodo, y lo gris, lo que añade el asignador.'],
   },
   {
     id: 'arena',
@@ -67,6 +72,7 @@ const quienDecide: readonly Pieza[] = [
     categoria: 'observacion',
     queEs: 'Como `Box`, con dos contadores en cada nodo, que pasa a ocupar 48 bytes.',
     porQue: 'En el árbol no hay nada compartido y es solo un gasto. Si lo hay, evita copias.',
+    detalle: ['Los contadores son los trozos de cobre.'],
   },
   {
     id: 'cpython',
@@ -75,6 +81,10 @@ const quienDecide: readonly Pieza[] = [
     categoria: 'observacion',
     queEs: 'Cuenta en todos los objetos y de vez en cuando busca ciclos.',
     porQue: 'Es el que más tarda, y casi todo es del intérprete y no de liberar.',
+    detalle: [
+      'Un nodo son 48 bytes: los dos punteros, el contador, el tipo y dos palabras para buscar ciclos.',
+    ],
+    cita: recolectorDePython,
   },
   {
     id: 'recolector',
@@ -160,10 +170,11 @@ const lamina: Lamina = {
   titulo: 'Quién decide y de dónde sale el hueco',
   pregunta: '¿Qué versiones del árbol comparten algo, y qué paga cada una?',
   omite: [
+    'Casi todos los nodos. Hay tres en lugar del millón que llega a estar vivo, y lo demás va a esa escala. En 128 MiB caben dieciséis de estos, y en 32, cuatro.',
     'Los segundos, que son de una máquina y están en las tablas.',
     'G1 y ZGC, que hacen parte del trabajo con el programa en marcha.',
   ],
-  fuentes: [hertz, berger, wilson, epsilon],
+  fuentes: [hertz, berger, wilson, recolectorDePython, epsilon],
   piezas: [...quienDecide, ...deDondeSale],
   relaciones: [
     usa('malloc', 'lista-de-huecos', 'Sesenta y siete millones de veces.'),

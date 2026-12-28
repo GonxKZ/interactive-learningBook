@@ -3,7 +3,7 @@
   "titulo": "Una valla de bloque, una de GPU, un `release` y un `acquire`",
   "archivo": "vallas.cu",
   "capas": [
-    { "id": "ptx", "genera": "ptx" },
-    { "id": "sass", "genera": "sass" }
+    { "id": "ptx", "genera": "ptx", "arquitectura": "sm_89", "opciones": "-std=c++20" },
+    { "id": "sass", "genera": "sass", "arquitectura": "sm_89", "opciones": "-std=c++20" }
   ]
 }

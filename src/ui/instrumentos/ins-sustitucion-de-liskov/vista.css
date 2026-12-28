@@ -1,0 +1,371 @@
+/* Un tubo con bolas y, a su lado o debajo, la hoja con lo que promete. */
+@import '../formas/formas.css';
+@import '../comun/mando.css';
+
+@layer componentes {
+  .sustituye__uso {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e2);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  /* — Lo que se le pide ————————————————————————————————————————————————————————— */
+
+  .sustituye__programa {
+    position: relative;
+    padding-block-end: 0.75rem;
+  }
+
+  .sustituye__cinta {
+    display: grid;
+    grid-template-columns: repeat(var(--sitios), minmax(0, 1fr));
+    box-sizing: border-box;
+    min-block-size: 2.5rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    print-color-adjust: exact;
+  }
+
+  .sustituye__encargo {
+    display: grid;
+    gap: 0;
+    place-content: center;
+    justify-items: center;
+    border-inline-end: var(--trazo) dashed var(--linea-firme);
+    line-height: 1.25;
+  }
+
+  .sustituye__encargo:last-child {
+    border-inline-end: 0;
+  }
+
+  .sustituye__encargo > small {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+  }
+
+  .sustituye__encargo > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Lo que sale lleva su flecha: es una respuesta, y no algo que se da. */
+  .sustituye__encargo[data-que='saca']:not([data-como='falta']) > b::before {
+    content: '→ ';
+  }
+
+  .sustituye__encargo[data-como='falta'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .sustituye__encargo[data-como='ultimo'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* De la cinta al tubo. */
+  .sustituye__manda {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc(50% - 0.375rem);
+    inline-size: 0.75rem;
+    block-size: 0.625rem;
+    background: var(--tinta-secundaria);
+    clip-path: polygon(38% 0, 62% 0, 62% 35%, 100% 35%, 50% 100%, 0 35%, 38% 35%);
+    print-color-adjust: exact;
+  }
+
+  .sustituye__manda[data-encendida],
+  .sustituye__cumple[data-encendida] {
+    background: var(--acento);
+  }
+
+  /* — El tubo ——————————————————————————————————————————————————————————————————— */
+
+  .sustituye__objeto {
+    --bola: min(100%, 2rem);
+
+    display: grid;
+    grid-template-rows: 2.625rem auto auto;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 2.25rem));
+    row-gap: 0.125rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sustituye__tubo {
+    position: relative;
+    grid-row: 1;
+    grid-column: 2 / span var(--tope);
+    align-self: stretch;
+    box-sizing: border-box;
+    border-block: 2.5px solid var(--tinta);
+    /* Un sitio por cada bola que cabe. */
+    background: radial-gradient(
+        circle closest-side,
+        transparent 72%,
+        var(--linea-firme) 75% 80%,
+        transparent 84%
+      )
+      0 0 / calc(100% / var(--tope)) 100%;
+    background-color: var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  /* El fondo cerrado va por fuera, para que la primera bola caiga en su sitio. La cola no lo tiene. */
+  .sustituye__objeto:not([data-es='cola']) > .sustituye__tubo {
+    margin-inline-start: -5px;
+    border-inline-start: 5px solid var(--tinta);
+    border-start-start-radius: 5px;
+    border-end-start-radius: 5px;
+  }
+
+  /* La boca se abre un poco. */
+  .sustituye__tubo::after {
+    position: absolute;
+    inset-block: -7px;
+    inset-inline-end: -5px;
+    inline-size: 5px;
+    background: var(--tinta);
+    clip-path: polygon(
+      0 4.5px,
+      100% 0,
+      100% 3px,
+      0 7px,
+      0 calc(100% - 7px),
+      100% calc(100% - 3px),
+      100% 100%,
+      0 calc(100% - 4.5px)
+    );
+    content: '';
+    print-color-adjust: exact;
+  }
+
+  .sustituye__objeto[data-es='cola'] > .sustituye__tubo::before {
+    position: absolute;
+    inset-block: -7px;
+    inset-inline-start: -5px;
+    inline-size: 5px;
+    background: var(--tinta);
+    clip-path: polygon(
+      0 0,
+      100% 4.5px,
+      100% 7px,
+      0 3px,
+      0 calc(100% - 3px),
+      100% calc(100% - 7px),
+      100% calc(100% - 4.5px),
+      0 100%
+    );
+    content: '';
+    print-color-adjust: exact;
+  }
+
+  /* El conjunto tiene una rejilla en la boca, y la elástica, los pliegues de un fuelle. */
+  .sustituye__objeto[data-es='conjunto'] > .sustituye__tubo {
+    margin-inline-end: -2px;
+    border-inline-end: 2px dashed var(--tinta);
+  }
+
+  .sustituye__objeto[data-es='creciente'] > .sustituye__tubo {
+    border-block-style: double;
+    border-block-width: 5px;
+  }
+
+  .sustituye__tubo[data-marca='mal'] {
+    background-color: var(--acento-suave);
+  }
+
+  .sustituye__bola {
+    z-index: 1;
+    display: grid;
+    grid-row: 1;
+    grid-column: calc(var(--columna) + 1);
+    place-items: center;
+    place-self: center;
+    box-sizing: border-box;
+    inline-size: var(--bola);
+    aspect-ratio: 1;
+    border: 1.5px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: 0.9375rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 1;
+    print-color-adjust: exact;
+  }
+
+  .sustituye__bola[data-como='entra'],
+  .sustituye__bola[data-como='sale'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .sustituye__bola[data-como='rebota'],
+  .sustituye__bola[data-como='esperada'] {
+    border: 2.5px dashed var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  /* De una punta a otra del tubo. */
+  .sustituye__cota {
+    grid-row: 2;
+    grid-column: 2 / span var(--tope);
+    box-sizing: border-box;
+    block-size: 0.3125rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    border-block-start: 0;
+  }
+
+  .sustituye__como {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-self: center;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  /* — La hoja ——————————————————————————————————————————————————————————————————— */
+
+  .sustituye__contrato {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding: 0.375rem 0.5rem 0.5rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    box-shadow: 0 1px 3px var(--sombra-leve);
+    print-color-adjust: exact;
+  }
+
+  /* La chincheta de la que cuelga la hoja. */
+  .sustituye__cumple {
+    position: absolute;
+    inset-block-start: -0.25rem;
+    inset-inline-start: calc(50% - 0.3125rem);
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: 50%;
+    background: var(--tinta-secundaria);
+    box-shadow: 0 1px 2px var(--sombra-leve);
+    print-color-adjust: exact;
+  }
+
+  .sustituye__titulo {
+    font-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .sustituye__titulo > span {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--dedo);
+  }
+
+  .sustituye__promesa {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    gap: 0.25rem;
+    align-items: center;
+    min-block-size: var(--dedo);
+    padding-block: 1px;
+    border-block-start: var(--trazo) solid var(--linea);
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .sustituye__promesa > span {
+    grid-column: 2;
+  }
+
+  .sustituye__marca {
+    grid-row: 1;
+    grid-column: 1;
+    inline-size: 0.875rem;
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* Lo que no dice nadie va en claro, en el sitio que tiene en la otra hoja. */
+  .sustituye__promesa[data-calla] {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  /* La hoja se rasga por aquí, y lo de debajo se corre. */
+  .sustituye__promesa[data-rota] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
+    print-color-adjust: exact;
+  }
+
+  .sustituye__promesa[data-rota] > .sustituye__marca {
+    stroke: var(--tinta);
+    stroke-width: 2.5;
+  }
+
+  .sustituye__promesa[data-rota]::after {
+    position: absolute;
+    inset-block-end: -4px;
+    inset-inline: -0.5625rem;
+    z-index: 1;
+    block-size: 7px;
+    background: var(--papel);
+    clip-path: polygon(
+      0 30%,
+      5% 0,
+      11% 45%,
+      18% 5%,
+      26% 50%,
+      33% 10%,
+      41% 45%,
+      49% 0,
+      57% 50%,
+      64% 8%,
+      72% 48%,
+      80% 5%,
+      88% 45%,
+      95% 0,
+      100% 35%,
+      100% 80%,
+      95% 50%,
+      88% 100%,
+      80% 55%,
+      72% 98%,
+      64% 58%,
+      57% 100%,
+      49% 50%,
+      41% 95%,
+      33% 60%,
+      26% 100%,
+      18% 55%,
+      11% 95%,
+      5% 50%,
+      0 80%
+    );
+    box-shadow: none;
+    content: '';
+    print-color-adjust: exact;
+  }
+
+  .sustituye__promesa[data-rota] ~ .sustituye__promesa {
+    translate: 3px 0;
+  }
+
+  /* Con la letra al doble, los encargos en dos filas. */
+  @container vista (max-width: 12rem) {
+    .sustituye__cinta {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      min-block-size: 5rem;
+    }
+  }
+}

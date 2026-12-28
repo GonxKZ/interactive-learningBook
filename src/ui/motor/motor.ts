@@ -221,8 +221,9 @@ export class Motor implements Pintor {
     this.programas = new Programas(gl);
     this.preparandoUtiles = prepararUtiles(gl);
     this.reajuste = new ResizeObserver(this.recolocar);
-    this.cercania = new IntersectionObserver(([entrada]) => {
-      this.visible = entrada?.isIntersecting ?? true;
+    this.cercania = new IntersectionObserver((avisos) => {
+      // Con el equipo ocupado llegan varios juntos: que el lienzo aún no estaba en la página y que ya se ve. Vale el último.
+      this.visible = avisos.at(-1)?.isIntersecting ?? true;
       if (this.visible) this.agendar();
     });
     this.cercania.observe(lienzo);

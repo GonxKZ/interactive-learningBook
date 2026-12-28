@@ -18,6 +18,7 @@ import {
   PROFUNDIDADES_EXPLICADAS,
 } from '#dominio/evidencia/evidencia.ts';
 import type {
+  ArquitecturaDeGpu,
   DatoEnMemoria,
   Ejecucion,
   ManifiestoDeEjemplo,
@@ -278,11 +279,16 @@ const elemento = z.custom<Elemento>(
   'un elemento se escribe «clase:nombre», como «termino:linea-de-cache»',
 );
 
+const arquitecturaDeGpu = z.custom<ArquitecturaDeGpu>(
+  (valor) => typeof valor === 'string' && /^sm_\d+[a-z]?$/u.test(valor),
+  'una GPU se nombra como en nvcc, «sm_89»',
+);
+
 const capaGenerada = z.strictObject({
   id: algo,
   genera: z.enum(CAPAS_GENERABLES),
   compilador: z.exactOptional(z.enum(['gcc', 'clang'])),
-  arquitectura: z.exactOptional(z.enum(ARQUITECTURAS)),
+  arquitectura: z.exactOptional(z.union([z.enum(ARQUITECTURAS), arquitecturaDeGpu])),
   opciones: z.exactOptional(algo),
   fichas: z.exactOptional(
     z.array(z.string().regex(/^[a-z][\w.]*$/u, 'una ficha se nombra sin el «!», como «tbaa»')).min(1),

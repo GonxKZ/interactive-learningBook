@@ -1,9 +1,11 @@
 /**
  * Arriba, los hilos, con lo que acaba de hacer cada uno. Debajo, las fibras: una ficha llena la tiene un hilo, una rayada
- * está parada con un trabajo a medias, y dentro pone cuántos le faltan. Las rayadas son las que se acaban.
+ * está parada con un trabajo a medias, y dentro pone cuántos le faltan. Las rayadas son las que se acaban. Sin fibras hay
+ * una ficha por hilo, y la rayada es la pila de uno que duerme.
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { mesaDelPlanificador } from '#dominio/instrumentos/ins-planificador-de-trabajos/instrumento.ts';
+import { cuantasFibras } from '#dominio/instrumentos/ins-planificador-de-trabajos/motor.ts';
 import type { Hecho } from '#dominio/instrumentos/ins-planificador-de-trabajos/motor.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
@@ -24,7 +26,10 @@ const MARCAS: Readonly<Record<Hecho, Marca | undefined>> = {
   sigue: undefined,
   'acaba-todo': undefined,
   'sin-fibra': 'mal',
+  'se-duerme': undefined,
+  duerme: undefined,
 };
+const DORMIDO: readonly Hecho[] = ['se-duerme', 'duerme'];
 
 const valorDe = (estado: Props['estado'], id: IdPieza): string =>
   mesaDelPlanificador.motor.examinar(estado, id)?.valor ?? '';
@@ -37,7 +42,13 @@ function Hilos({ estado, pieza }: DeEstado) {
         if (hilo === undefined) return <span key={cual} className="fibras-hilo" aria-hidden />;
         const id = `hilo/${String(cual)}`;
         return (
-          <span key={cual} className="fibras-hilo formas-caja" data-marca={MARCAS[hilo.hace]} {...pieza(id)}>
+          <span
+            key={cual}
+            className="fibras-hilo formas-caja"
+            data-marca={MARCAS[hilo.hace]}
+            data-duerme={DORMIDO.includes(hilo.hace) ? '' : undefined}
+            {...pieza(id)}
+          >
             <small>hilo {cual}</small>
             <b data-valor>{valorDe(estado, id)}</b>
           </span>
@@ -51,7 +62,7 @@ function Fibras({ estado, pieza }: DeEstado) {
   return (
     <div className="fibras-todas">
       {hastaN(TOPES.fibras).map((cual) => {
-        if (cual > estado.configuracion.fibras)
+        if (cual > cuantasFibras(estado.configuracion))
           return <span key={cual} className="fibras-ficha" aria-hidden />;
         const id = `fibra/${String(cual)}`;
         const parada = estado.paradas.find(({ fibra }) => fibra === cual);

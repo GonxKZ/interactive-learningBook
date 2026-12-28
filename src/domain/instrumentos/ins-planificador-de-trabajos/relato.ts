@@ -1,7 +1,7 @@
 /** Lo que se cuenta de cada turno: qué han hecho los hilos, juntando a los que han hecho lo mismo. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
-import type { Accion, Estado, Suceso } from './motor.ts';
+import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 
 const CIFRAS = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
 const enLetras = (cuantos: number): string => CIFRAS[cuantos] ?? String(cuantos);
@@ -18,14 +18,19 @@ const plural = (cuantos: number, palabra: string): string =>
 
 type Hacen = Extract<Suceso, { tipo: 'hacen' }>;
 
-function hacen({ que, quienes, configuracion, ocupadas, maximo, solo }: Hacen): string {
+/** Lo que lanza el primero de todos. */
+const loLanzaTodo = ({ quienes, esperan }: Configuracion): string =>
+  `${quienes === 'personajes' ? 'empieza el fotograma, lanza' : 'lanza'} ${plural(esperan, PALABRAS[quienes].padre)}`;
+
+function hacen({ que, quienes, configuracion, ocupadas, maximo, solo, losDemas }: Hacen): string {
   const { padre, hijo } = PALABRAS[configuracion.quienes];
+  const sinFibras = configuracion.para === 'el-hilo';
   const cuantos = quienes.length;
   const hilos = conMayuscula(plural(cuantos, 'hilo'));
   const varios = cuantos > 1;
   switch (que) {
     case 'lanza-todo':
-      return `El hilo ${String(quienes[0] ?? 1)} ${configuracion.quienes === 'personajes' ? 'empieza el fotograma. Lanza' : 'lanza'} ${plural(configuracion.esperan, padre)} y tiene que esperar${configuracion.esperan === 1 ? 'lo' : 'los'}. Deja su fibra en la lista y coge otra.`;
+      return `El hilo ${String(quienes[0] ?? 1)} ${loLanzaTodo(configuracion)} y tiene que esperar${configuracion.esperan === 1 ? 'lo' : 'los'}. Deja su fibra en la lista y coge otra.`;
     case 'lanza': {
       const suyos = plural(configuracion.hijos, hijo);
       const lo = configuracion.hijos === 1 ? 'lo' : 'los';
@@ -34,20 +39,31 @@ function hacen({ que, quienes, configuracion, ocupadas, maximo, solo }: Hacen): 
         : `${hilos} coge un ${padre}, lanza ${suyos} y tiene que esperar${lo}.`;
       return ocupadas === null ? queHacen : `${queHacen} Hay ${String(ocupadas)} fibras ocupadas.`;
     }
+    case 'se-duerme': {
+      const suyos = plural(configuracion.hijos, hijo);
+      const hasta = `hasta que acabe${configuracion.hijos === 1 ? '' : 'n'}`;
+      return varios
+        ? `${hilos} cogen un ${padre} cada uno, lanzan ${suyos} y se duermen ${hasta}.`
+        : `${hilos} coge un ${padre}, lanza ${suyos} y se duerme ${hasta}.`;
+    }
+    case 'duerme':
+      return varios ? 'Los demás siguen dormidos.' : 'El otro sigue dormido.';
     case 'hijo':
       return varios ? `${hilos} hacen un ${hijo} cada uno.` : `${hilos} hace un ${hijo}.`;
     case 'sigue':
+      if (sinFibras)
+        return varios
+          ? `${conMayuscula(plural(cuantos, padre))} ya tienen todos sus ${hijo}s. Sus hilos se despiertan y los acaban.`
+          : `Un ${padre} ya tiene todos sus ${hijo}s. Su hilo se despierta y lo acaba.`;
       return varios
         ? `${conMayuscula(plural(cuantos, padre))} ya tienen todos sus ${hijo}s, y acaban.`
         : `Un ${padre} ya tiene todos sus ${hijo}s, y acaba.`;
     case 'acaba-todo':
       return `${configuracion.quienes === 'personajes' ? 'El fotograma ya lo tiene todo' : configuracion.esperan === 1 ? 'El que lo lanzó ya lo tiene' : 'El que los lanzó ya los tiene todos'}, y acaba. Han llegado a hacer falta ${String(maximo)} fibras.`;
     case 'nada':
-      return solo
-        ? 'Nadie tiene nada que hacer.'
-        : varios
-          ? 'Los demás no tienen nada que hacer.'
-          : 'El otro no tiene nada que hacer.';
+      if (solo) return 'Nadie tiene nada que hacer.';
+      if (!losDemas) return `${hilos} no tiene${varios ? 'n' : ''} nada que hacer.`;
+      return varios ? 'Los demás no tienen nada que hacer.' : 'El otro no tiene nada que hacer.';
   }
 }
 
@@ -56,12 +72,24 @@ function texto(suceso: Suceso): string {
     case 'hacen':
       return hacen(suceso);
     case 'sin-fibras': {
-      const { hilo, otros, configuracion } = suceso;
-      const { fibras } = configuracion;
-      const coge = otros
-        ? 'coge otro y también tendría que esperar'
-        : `coge un ${PALABRAS[configuracion.quienes].padre} y tendría que esperar`;
-      return `El hilo ${String(hilo)} ${coge}, pero ${fibras === 1 ? 'la única fibra está ocupada' : `las ${String(fibras)} fibras están ocupadas`}. Se para todo.`;
+      const { hilo, raiz, otros, configuracion } = suceso;
+      const { fibras, esperan } = configuracion;
+      const coge = raiz
+        ? `${loLanzaTodo(configuracion)} y tendría que esperar${esperan === 1 ? 'lo' : 'los'}`
+        : otros
+          ? 'coge otro y también tendría que esperar'
+          : `coge un ${PALABRAS[configuracion.quienes].padre} y tendría que esperar`;
+      return `El hilo ${String(hilo)} ${coge}, pero ${fibras === 1 ? 'la única fibra está ocupada' : `las ${String(fibras)} fibras están ocupadas`}. El programa se rinde.`;
+    }
+    case 'dormidos':
+      return `No queda ninguno despierto, y en la cola hay ${enLaCola(suceso)}. No acaba nunca.`;
+    case 'han-acabado': {
+      const { maximo, configuracion } = suceso;
+      const { esperan, quienes } = configuracion;
+      const { padre } = PALABRAS[quienes];
+      const todos =
+        esperan === 1 ? `Ya ha acabado el ${padre}` : `Ya han acabado los ${enLetras(esperan)} ${padre}s`;
+      return `${todos}. Ha llegado a haber ${plural(maximo, 'hilo')} dormido${maximo === 1 ? '' : 's a la vez'}.`;
     }
     case 'no-procede':
       return 'Ya no hay nada más que hacer.';
@@ -73,7 +101,7 @@ export function narrar(suceso: Suceso): Narracion {
   if (suceso.tipo === 'no-procede') return { texto: texto(suceso), piezas: ['cola'] };
   const { hilos } = suceso.configuracion;
   // Cuando se acaba o se para, los demás se quedan sin nada que hacer.
-  const seCierra = suceso.tipo === 'sin-fibras' || suceso.que === 'acaba-todo';
+  const seCierra = suceso.tipo !== 'hacen' || suceso.que === 'acaba-todo';
   const quienes = seCierra ? Array.from({ length: hilos }, (_, cual) => cual + 1) : suceso.quienes;
   const fibras = suceso.tipo === 'hacen' ? suceso.tocadas.map((cual) => `fibra/${String(cual)}`) : [];
   return { texto: texto(suceso), piezas: [...quienes.map(deHilo), ...fibras, 'fibras', 'cola'] };

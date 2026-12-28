@@ -34,6 +34,17 @@
     text-align: end;
   }
 
+  /* Dormido, con la misma trama que la pila que se queda ocupada. */
+  .fibras .fibras-hilo[data-duerme] {
+    border: var(--trazo-firme) solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 3px, var(--papel-elevado) 3px 6px);
+  }
+
+  .fibras-hilo[data-duerme] > :is(small, b) {
+    padding: 1px 2px;
+    background: var(--papel-elevado);
+  }
+
   .fibras-renglon {
     display: flex;
     flex-wrap: wrap;

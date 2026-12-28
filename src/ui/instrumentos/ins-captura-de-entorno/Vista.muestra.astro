@@ -1,0 +1,12 @@
+---
+/** La escena de la captura, como sale en el capítulo. */
+import { mesaDeLaCaptura } from '#dominio/instrumentos/ins-captura-de-entorno/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-captura-de-entorno">
+  <h2 id="muestra-ins-captura-de-entorno">La variable que se va de la pila</h2>
+  {mesaDeLaCaptura.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaCaptura.ficha.id} escena={id} />
+  ))}
+</section>

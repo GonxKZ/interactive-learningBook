@@ -69,9 +69,11 @@ Estos balanceadores eran unos aparatos que se compraban. Se ponían de dos en do
 
 Todas las máquinas Maglev de un centro de datos le dicen al router que la dirección virtual es suya. Para él son varios caminos igual de buenos, y cuando le pasa eso reparte entre ellos con un hash, una función que traen los routers y que se llama ECMP. Cada Maglev recibe su parte de las conexiones y trabajan todas a la vez. Al principio las tenían también por parejas, con la mitad de las máquinas sin hacer nada <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§4.1.1, p. 8" />. Si el programa de una deja de ir bien, la propia máquina retira el anuncio, y el router deja de contar con ella.
 
+Una Maglev es un ordenador corriente con un cable de 10 Gb/s, y por ella pasa todo lo que la gente le pide a la web. ¿Cómo puede dar abasto? En la lámina hay una conexión entera, desde el navegador hasta el servidor que la atiende. Síguela primero sin tocar nada y después estropéala. Puedes apagar la Maglev por la que iba, o el servidor. Puedes escribir la dirección nueva encima de la vieja en vez de envolver el paquete, y hacer que la respuesta vuelva por donde vino.
+
 <Lamina id="lam-camino-de-un-paquete-por-maglev" />
 
-La respuesta no vuelve por donde vino el paquete. El servidor sabe a quién contestar, porque el remite está en el paquete de dentro y nadie lo ha tocado. Le contesta él mismo y firma con la dirección virtual, que es a la que había escrito el navegador. Se llama <Define id="retorno-directo-del-servidor">retorno directo del servidor</Define>. Una página ocupa mucho más que la petición que la pide, y de ella Maglev no ve nada, solo los acuses de recibo que va mandando el navegador.
+La respuesta no vuelve por donde vino el paquete, y por eso da abasto. El servidor sabe a quién contestar, porque el remite está en el paquete de dentro y nadie lo ha tocado. Le contesta él mismo y firma con la dirección virtual, que es a la que había escrito el navegador. Se llama <Define id="retorno-directo-del-servidor">retorno directo del servidor</Define>. Una página de 73 000 bytes son cincuenta paquetes de los grandes, y si volvieran por Maglev, su cable se llenaría con las de unas 16 000 personas por segundo. Como van derechos, de cada página solo ve la petición y los acuses de recibo que va mandando el navegador, y por el mismo cable caben los de más de 170 000.
 
 ### Sin pasar por Linux
 

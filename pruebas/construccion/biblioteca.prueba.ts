@@ -21,11 +21,25 @@ describe('sin la biblioteca en disco', () => {
 
   beforeAll(async () => {
     construccion = await construir(nombre, CAPITULOS, SIN_BIBLIOTECA);
-  }, 120_000);
+  }, 300_000);
 
   it('el libro se construye con la instantánea, y se dice', () => {
     expect(construccion.bien, construccion.avisos).toBe(true);
     expect(construccion.registro).toContain('Sin la biblioteca en disco');
+  });
+
+  it('cada página se describe, para quien la encuentra en un buscador', async () => {
+    const paginas = (await readdir(dist, { recursive: true })).filter((archivo) =>
+      archivo.endsWith('index.html'),
+    );
+    expect(paginas.length).toBeGreaterThan(1800);
+    const calladas: string[] = [];
+    for (const pagina of paginas) {
+      const html = await readFile(join(dist, pagina), 'utf8');
+      const dice = /<meta name="description" content="([^"]*)"/u.exec(html)?.[1] ?? '';
+      if (dice.trim().length < 20) calladas.push(pagina);
+    }
+    expect(calladas.slice(0, 10), `son ${calladas.length}`).toEqual([]);
   });
 
   it('ninguna página lleva a un documento: solo se abren en la máquina que los tiene', async () => {

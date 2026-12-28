@@ -360,13 +360,86 @@ const lamina: Lamina = {
   ],
   recorridos: [
     {
+      id: 'cambia-el-pie',
+      titulo: 'Compilar un compilador',
+      pasos: [
+        {
+          pieza: 't/en',
+          texto: 'Recién escrito es un texto en C. Lo que dice se puede leer, y ninguna máquina lo ejecuta.',
+        },
+        { pieza: 't/en', texto: 'Pasa por un compilador que escribe x86. Solo ha cambiado el pie.' },
+        {
+          pieza: 't/en',
+          texto: 'Con otro que escriba ARM, el pie es ARM. Este corre en un ARM y sigue escribiendo x86.',
+        },
+      ],
+    },
+    {
+      id: 'tres-que-existen',
+      titulo: 'Tres que existen',
+      pasos: [
+        {
+          pieza: 't',
+          texto: 'El gcc de un ordenador corriente. Lee C, escribe x86 y está hecho de instrucciones x86.',
+        },
+        {
+          pieza: 't/a',
+          texto: 'clang, cuando se le pide `--target=aarch64-linux-gnu`. Corre aquí y escribe para un ARM.',
+        },
+        {
+          pieza: 't/de',
+          texto:
+            'El primer compilador de arroba, el lenguaje de este capítulo. Escribe C, y del resto se encarga gcc.',
+        },
+      ],
+    },
+    {
       id: 'mudarse',
       titulo: 'De la máquina A a la B',
       pasos: [
         { pieza: 'mudanza/viejo', texto: 'En A hay un compilador que funciona.' },
         { pieza: 'mudanza/fuente', texto: 'Se le cambia el generador de código. Está escrita en BCPL.' },
         { pieza: 'mudanza/cruzado', texto: 'El viejo la compila. Sale uno que corre en A y escribe para B.' },
-        { pieza: 'mudanza/nuevo', texto: 'El cruzado compila la misma fuente, y sale el que se copia a B.' },
+        { pieza: 'mudanza/nuevo', texto: 'El cruzado compila la misma fuente. Este tiene la B en el pie.' },
+        { pieza: 'mudanza/nuevo', texto: 'Se copia a la máquina B, y allí se ejecuta.' },
+      ],
+    },
+    {
+      id: 'copiar-el-cruzado',
+      titulo: 'Copiar demasiado pronto',
+      pasos: [
+        { pieza: 'mudanza/cruzado', texto: 'Con una sola compilación ya sale uno que escribe para B.' },
+        { pieza: 'mudanza/cruzado', texto: 'Lo copias a B y no corre. El pie dice A.' },
+        {
+          pieza: 'mudanza/nuevo',
+          texto: 'Falta una vuelta, y hay que darla en A. De ella sale el del pie B.',
+        },
+      ],
+    },
+    {
+      id: 'empezar-por-la-b',
+      titulo: 'Empezar por la B',
+      pasos: [
+        { pieza: 'mudanza/fuente', texto: 'La fuente nueva se copia derecha a la máquina nueva.' },
+        { pieza: 'mudanza/fuente', texto: 'Allí es un texto que nadie sabe leer.' },
+        { pieza: 'mudanza/viejo', texto: 'En A sí lo hay, y por eso se empieza en ella.' },
+      ],
+    },
+    {
+      id: 'con-un-compilador-de-c',
+      titulo: 'Con un compilador de otro lenguaje',
+      pasos: [
+        { pieza: 'mudanza/fuente', texto: 'Imagina que en A solo hubiera un compilador de C.' },
+        { pieza: 'mudanza/fuente', texto: 'Un pie que dice BCPL no encaja en un brazo que dice C.' },
+      ],
+    },
+    {
+      id: 'un-ano-despues',
+      titulo: 'Un año después, en la B',
+      pasos: [
+        { pieza: 'mudanza/nuevo', texto: 'En B hay ya un compilador, y la máquina A se puede apagar.' },
+        { pieza: 'mudanza/fuente', texto: 'Le añades algo al lenguaje. La fuente ha cambiado y está en B.' },
+        { pieza: 'mudanza/nuevo', texto: 'La compila el que hay, y sale el de la versión siguiente.' },
       ],
     },
     {
@@ -378,7 +451,26 @@ const lamina: Lamina = {
           texto: 'El compilador de Pascal está escrito en Pascal, y no hay ninguno.',
         },
         { pieza: 'pascal/a-mano', texto: 'Uno del equipo lo traduce a mano a otro lenguaje.' },
-        { pieza: 'pascal/primero', texto: 'La copia compila la fuente, y ya no hace falta la copia.' },
+        { pieza: 'pascal/primero', texto: 'La copia compila la fuente, y sale un compilador de Pascal.' },
+        { pieza: 'pascal/primero', texto: 'La copia se tira. A partir de aquí la fuente la compila él.' },
+      ],
+    },
+    {
+      id: 'primero-en-fortran',
+      titulo: 'El intento anterior',
+      pasos: [
+        { pieza: 'pascal/fuente', texto: 'El primero lo escribieron en Fortran, que sí tenía compilador.' },
+        { pieza: 'pascal/fuente', texto: 'Después había que pasarlo a Pascal, y no hubo manera.' },
+        { pieza: 'pascal/fuente', texto: 'Lo volvieron a escribir desde el principio, ya en Pascal.' },
+      ],
+    },
+    {
+      id: 'un-error-en-la-copia',
+      titulo: 'Si la copia llevara un error',
+      pasos: [
+        { pieza: 'pascal/a-mano', texto: 'Imagina que al copiar se cuela un número mal puesto. Es el cubo.' },
+        { pieza: 'pascal/primero', texto: 'La fuente está bien, y lo que sale lleva el error.' },
+        { pieza: 'pascal/primero', texto: 'Sin la copia el error sigue ahí, y en la fuente no se ve.' },
       ],
     },
     {
@@ -388,7 +480,40 @@ const lamina: Lamina = {
         { pieza: 'gcc/el-de-antes', texto: 'El que hay en la máquina compila la fuente.' },
         { pieza: 'gcc/una', texto: 'Lo que sale es GCC, y sus instrucciones las ha escrito otro.' },
         { pieza: 'gcc/dos', texto: 'Compila la misma fuente. Ahora las ha escrito GCC.' },
-        { pieza: 'gcc/tres', texto: 'La compila otra vez, y se compara con la anterior.' },
+        { pieza: 'gcc/tres', texto: 'La segunda la compila otra vez.' },
+        { pieza: 'gcc/tres', texto: 'Se comparan las dos últimas, y son iguales byte a byte.' },
+      ],
+    },
+    {
+      id: 'la-primera-con-la-segunda',
+      titulo: 'La primera y la segunda',
+      pasos: [
+        { pieza: 'gcc/dos', texto: 'Dos etapas hechas, con la misma fuente las dos.' },
+        {
+          pieza: 'gcc/una',
+          texto: 'No son iguales, y está bien. Cada una la ha escrito un compilador distinto.',
+        },
+      ],
+    },
+    {
+      id: 'no-salen-iguales',
+      titulo: 'Cuando no salen iguales',
+      pasos: [
+        { pieza: 'gcc/dos', texto: 'Imagina que el compilador deja escrita la hora en lo que compila.' },
+        { pieza: 'gcc/tres', texto: 'La tercera lleva otra hora, y ya no son el mismo archivo.' },
+        { pieza: 'gcc/tres', texto: 'Sin la hora vuelven a coincidir. No había nada mal traducido.' },
+      ],
+    },
+    {
+      id: 'iguales-y-mal',
+      titulo: 'Iguales, y con un error',
+      pasos: [
+        {
+          pieza: 'gcc/fuente',
+          texto: 'La fuente traduce mal una cosa que el propio GCC no usa. Es el cubo.',
+        },
+        { pieza: 'gcc/una', texto: 'La primera etapa sale con él.' },
+        { pieza: 'gcc/tres', texto: 'Las tres lo llevan, y las dos últimas son iguales.' },
       ],
     },
     {
@@ -397,11 +522,61 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'caminos/dudoso', texto: 'Te dan un ejecutable.' },
         { pieza: 'caminos/fuente', texto: 'Y la fuente de la que dicen que sale.' },
+        { pieza: 'caminos/otro', texto: 'Buscas otro compilador del mismo lenguaje, hecho por otra gente.' },
+        { pieza: 'caminos/aparte', texto: 'Compila la fuente. Sus bytes no se pueden comparar todavía.' },
         {
-          pieza: 'caminos/aparte',
-          texto: 'La compilas con otro compilador. Los bytes todavía no se pueden comparar.',
+          pieza: 'caminos/comprobado',
+          texto: 'Lo que ha salido la compila otra vez. Estos sí, y son iguales que los del dudoso.',
         },
-        { pieza: 'caminos/comprobado', texto: 'Con lo que ha salido la compilas otra vez. Estos sí.' },
+      ],
+    },
+    {
+      id: 'demasiado-pronto',
+      titulo: 'Comparar demasiado pronto',
+      pasos: [
+        { pieza: 'caminos/aparte', texto: 'La fuente, compilada una vez por el de confianza.' },
+        { pieza: 'caminos/aparte', texto: 'No es igual que el dudoso, y no hay ninguna trampa.' },
+      ],
+    },
+    {
+      id: 'con-una-trampa',
+      titulo: 'Con una trampa dentro',
+      pasos: [
+        { pieza: 'caminos/dudoso', texto: 'Este lleva algo que su fuente no cuenta. Es el cubo.' },
+        { pieza: 'caminos/aparte', texto: 'Por el otro camino no entra, porque en la fuente no está.' },
+        { pieza: 'caminos/comprobado', texto: 'No coinciden, y ahora sí tendrían que coincidir.' },
+      ],
+    },
+    {
+      id: 'consigo-mismo',
+      titulo: 'Compilarlo consigo mismo',
+      pasos: [
+        { pieza: 'caminos/dudoso', texto: 'Le das la fuente limpia al propio dudoso.' },
+        { pieza: 'caminos/dudoso', texto: 'Sale otro con la trampa, igual que él. No se descubre nada.' },
+      ],
+    },
+    {
+      id: 'la-misma-trampa',
+      titulo: 'Si los dos llevan la misma',
+      pasos: [
+        { pieza: 'caminos/otro', texto: 'El de confianza lleva la misma trampa que el dudoso.' },
+        { pieza: 'caminos/aparte', texto: 'Se la pasa a lo que compila.' },
+        { pieza: 'caminos/comprobado', texto: 'Y este a lo siguiente. Coinciden, y los dos están mal.' },
+      ],
+    },
+    {
+      id: 'escrita-en-la-fuente',
+      titulo: 'Si la trampa está en la fuente',
+      pasos: [
+        {
+          pieza: 'caminos/fuente',
+          texto: 'Esta vez las líneas de más están escritas, a la vista de cualquiera.',
+        },
+        { pieza: 'caminos/aparte', texto: 'El de confianza las traduce como todas las demás.' },
+        {
+          pieza: 'caminos/comprobado',
+          texto: 'Coinciden, y es verdad que uno sale de la otra. Falta leerla.',
+        },
       ],
     },
   ],

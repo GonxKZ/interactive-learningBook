@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 24 de diciembre de 2026.
+Última actualización: 28 de diciembre de 2026.
 
 Aquí solo figura como terminado lo que está fusionado y comprobado. Cada cifra procede de una ejecución real.
 

@@ -52,7 +52,8 @@
     min-inline-size: 0;
     min-block-size: 44px;
     margin: 0;
-    padding: 0;
+    /* Sin este margen, dos títulos seguidos se leen como uno. */
+    padding: 0 0.3em;
     border: 0;
     background: none;
     color: var(--tinta);

@@ -33,7 +33,7 @@ En C++ las tres se llaman `std::abs` <F id="07-spec-2023-wg21-cpp23-n4950" en="�
 
 Ya no hay que acordarse de cuál toca, y además se puede escribir `distancia`. Dentro de la plantilla nadie sabe todavía si `T` será un `int` o un `double`, y con tres nombres distintos no habría manera de poner el bueno. Gran parte de la biblioteca de C++ está hecha así, con llamadas a un nombre que vale para muchos tipos.
 
-A cambio, alguien tiene que decidir a cuál se refiere cada llamada. <C id="funciones">Funciones</C> lo contaba por encima, con dos que se distinguían a simple vista. Aquí están las reglas enteras.
+A cambio, alguien tiene que decidir a cuál se refiere cada llamada. <C id="funciones">Funciones</C> lo contaba por encima, con dos que se distinguían a simple vista, pero hay llamadas en las que cuesta adivinarlo.
 
 ## Reunir, descartar y elegir
 
@@ -76,7 +76,7 @@ Con `::enviar(carta)` se envía un 3, que son las páginas de la carta, y nadie 
 
 ### La que se ha quedado fuera de la lista
 
-Es un fallo difícil de ver, porque el programa compila y hace algo parecido a lo que se quería. Aquí se ha olvidado el `std::`:
+En este programa alguien se ha olvidado el `std::` delante de `abs`:
 
 <Codigo ejemplo="especializar-y-sobrecargar/absoluto" archivo="sin-std.cpp" resalta="1,4" />
 

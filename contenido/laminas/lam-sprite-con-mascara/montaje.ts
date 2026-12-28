@@ -47,30 +47,30 @@ export { REPOSO } from './casos.ts';
 export const estadoDelPaso = pasosDe(CASOS) satisfies EstadoDelPaso<Estado>;
 
 /**
- * Las dieciséis primeras casillas de la paleta. El metal refleja lo que tiene al lado y no sale igual en el sprite que en
- * la imagen, así que los de la nave y los del cielo no son de metal. El único azul que hay es el del silicio, que cambia de
- * color según se mira, y aquí cada número tiene que tener el suyo desde cualquier sitio.
+ * Las dieciséis primeras casillas de la paleta. Cada número tiene que tener el mismo color en el sprite, en la imagen y
+ * aquí, se mire desde donde se mire. Un metal refleja lo que tiene al lado y el silicio cambia de color con el ángulo, así
+ * que no hay ninguno de los dos, y el `electrodo`, que es metal a medias, no llega a notarse. Por eso tampoco hay azules.
  */
 type Pintura = readonly [Material, number];
 const PALETA: readonly Pintura[] = [
   ['resina', 0],
-  ['tungsteno', -0.6],
+  ['oxido', -0.95],
   ['laca', 0.1],
-  ['oro', -0.55],
-  ['oro', -0.05],
-  ['cobre', -0.75],
+  ['electrodo', -0.85],
+  ['electrodo', -0.5],
+  ['carton', -1],
   ['carton', -0.6],
   ['oxido', -0.1],
   ['plastico', 0.35],
-  ['estaño', -0.2],
+  ['oxido', -0.5],
   ['laca', 0.9],
-  ['cobre', -0.35],
-  ['cobre', 0.35],
+  ['laca', 0.45],
+  ['carton', -0.2],
   ['ceramica', 0.3],
   ['electrodo', -0.05],
   ['papel', 0.4],
 ];
-const OCASO: Pintura = ['cobre', -0.5];
+const OCASO: Pintura = ['electrodo', -0.75];
 const pintura = (numero: number, { ocho }: Estado): Pintura =>
   numero === CIELO && ocho === 'ocaso' ? OCASO : (PALETA[numero] ?? ['papel', 0]);
 

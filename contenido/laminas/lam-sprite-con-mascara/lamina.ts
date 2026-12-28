@@ -418,10 +418,10 @@ const lamina: Lamina = {
       titulo: 'Cambiar un color de la paleta',
       pasos: [
         { pieza: 'paleta', texto: 'El 8 es el gris del cielo.' },
-        { pieza: 'fondo', texto: 'Se le pone naranja y atardece. En la imagen no se ha escrito nada.' },
+        { pieza: 'fondo', texto: 'Se le pone ocre y atardece. En la imagen no se ha escrito nada.' },
         {
           pieza: 'sprite',
-          texto: 'La nave tiene seis píxeles con un 8, y también se han puesto naranjas.',
+          texto: 'La nave tiene seis píxeles con un 8, y también se han puesto ocres.',
         },
       ],
     },

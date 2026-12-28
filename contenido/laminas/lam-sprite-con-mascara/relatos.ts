@@ -253,7 +253,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'No se mezcla con lo de debajo',
         parrafos: [
           'La nave tapa del todo o no tapa. Por eso tiene los bordes en escalera, y por eso no se puede pintar así un cristal que deje ver algo de lo que hay detrás.',
-          'Tampoco serviría hacer la media de los dos números. Entre el 8 y el 14 está el 11. El 8 es gris y el 14, amarillo, y el 11 es de color cobre. El número es una casilla de [la paleta](paleta), y las casillas de al lado no tienen por qué parecerse.',
+          'Tampoco serviría hacer la media de los dos números. Entre el 8 y el 14 está el 11. El 8 es gris y el 14, amarillo, y el 11 es verde. El número es una casilla de [la paleta](paleta), y las casillas de al lado no tienen por qué parecerse.',
         ],
       },
       {
@@ -404,7 +404,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una para todos',
         parrafos: [
-          'La nave, la luna y el cielo usan la misma. [Cambia la casilla 8](caso:otro-ocho). El cielo entero se pone naranja sin que el programa escriba nada en [la imagen](resultado), y con él, seis píxeles de la nave que llevaban ese número.',
+          'La nave, la luna y el cielo usan la misma. [Cambia la casilla 8](caso:otro-ocho). El cielo entero se pone ocre sin que el programa escriba nada en [la imagen](resultado), y con él, seis píxeles de la nave que llevaban ese número.',
           'Es un susto corriente. Se retoca un color para una cosa y cambia en otra. Conviene repartirse la tabla, unas casillas para la nave y otras para el fondo, aunque haya algún color repetido.',
         ],
       },

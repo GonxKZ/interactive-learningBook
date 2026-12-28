@@ -115,9 +115,7 @@ export function colocarTaller(
 
 /** A qué altura está el borde de arriba de una variable. */
 export const alturaDe = ({ tira, suelo }: Taller, una: VariableColocada): number =>
-  una.encima
-    ? tira - ALTO.hilos - (una.fila + 1) * altoDe(una)
-    : suelo + ALTO.hilos + una.fila * altoDe(una);
+  una.encima ? tira - ALTO.hilos - (una.fila + 1) * altoDe(una) : suelo + ALTO.hilos + una.fila * altoDe(una);
 
 const redondo = (medida: number): number => Math.round(medida * 1000) / 1000;
 

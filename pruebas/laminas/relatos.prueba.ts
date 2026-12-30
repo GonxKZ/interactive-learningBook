@@ -60,7 +60,6 @@ const SIN_CONTAR = [
   'lam-camino-de-un-paquete-por-maglev',
   'lam-camino-de-una-copia',
   'lam-camino-de-una-interrupcion',
-  'lam-caminos-de-un-byte',
   'lam-capas-de-const',
   'lam-capas-de-descarte',
   'lam-capas-de-optimizacion',

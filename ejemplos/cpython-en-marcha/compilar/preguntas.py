@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import tokenize
+import traceback
 
 COMO_ESTA = """\
 def mitad(x):
@@ -84,6 +85,22 @@ print("constantes:", varias.__code__.co_consts)
 vaciada = funcion(COMO_ESTA)
 vaciada.__code__ = vaciada.__code__.replace(co_consts=())
 print("con la lista vacía, mitad(7) da", vaciada(7))
+
+print("[el hueco del salto]")
+otra = funcion(COMO_ESTA)
+salto = next(una for una in dis.get_instructions(otra) if una.opname == "POP_JUMP_IF_FALSE").offset
+for valor in (7, 5, 7, 7):
+    otra(valor)
+hueco = otra.__code__._co_code_adaptive[salto + 2 : salto + 4]
+print("después de llamarla con 7, 5, 7 y 7:", f"{int.from_bytes(hueco, sys.byteorder):016b}")
+
+print("[dos divisiones en un renglón]")
+renglon = "a / b + c / d"
+try:
+    eval(compile(renglon, "cuenta.py", "eval"), {"a": 1, "b": 1, "c": 1, "d": 0})
+except ZeroDivisionError as ese:
+    marco = traceback.TracebackException.from_exception(ese).stack[-1]
+    print(f"{renglon} con la d a cero, se subraya", renglon[marco.colno : marco.end_colno])
 
 print("[sin el archivo]")
 with tempfile.TemporaryDirectory() as carpeta:

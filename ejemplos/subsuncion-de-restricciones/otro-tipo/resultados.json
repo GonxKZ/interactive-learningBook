@@ -1,16 +1,20 @@
 {
   "id": "subsuncion-de-restricciones/otro-tipo",
-  "huella": "b353e40ad87d56d73088558aa168aca8fbf961d0f352f946485dba3ab13f352a",
+  "huella": "6d04617c5dab95582c69e8fd3221fcfc24dfb462663a22f1ee17b3371d7df223",
   "huellas": {
-    "manifiesto": "1992978f674fa877c18aac547edb97073aa86b12ee42b1b69582bfb6004d825f",
+    "manifiesto": "49618a380b4489c2c888f9b3a853d81a825dd88409955d6143371a91cef525a0",
     "archivos": [
       {
         "nombre": "otro-tipo.cpp",
         "huella": "523f7dce1c0dff3d366575ddfd95c6b3c5f7c72a539554d2ebec470a3307940d"
+      },
+      {
+        "nombre": "cruzadas.cpp",
+        "huella": "5bdf5db3856f2cdf7de8f2980b11da3840678bf595d009cd31abedb0661710e7"
       }
     ]
   },
-  "ejecutado": "2026-12-30T11:34:17.093Z",
+  "ejecutado": "2026-12-30T11:41:50.656Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -49,6 +53,22 @@
       "senal": null,
       "salida": "",
       "errores": "otro-tipo.cpp:17:14: error: call to 'ver' is ambiguous\n   17 | int main() { ver(7, 8); }\n      |              ^~~\notro-tipo.cpp:11:6: note: candidate function [with T = int, U = int]\n   11 | void ver(T, U) { std::println(\"corto el primero\"); }\n      |      ^\notro-tipo.cpp:15:6: note: candidate function [with T = int, U = int]\n   15 | void ver(T, U) { std::println(\"entero\"); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "cruzadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra cruzadas.cpp -o cruzadas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cruzadas.cpp: In function ‘int main()’:\ncruzadas.cpp:7:17: error: call of overloaded ‘ver(int, int)’ is ambiguous\n    7 | int main() { ver(7, 8); }\n      |              ~~~^~~~~~\ncruzadas.cpp:7:17: note: there are 2 candidates\ncruzadas.cpp:4:6: note: candidate 1: ‘void ver(auto:11, auto:12) [with auto:11 = int; auto:12 = int]’\n    4 | void ver(std::integral auto, auto) { std::println(\"entero el primero\"); }\n      |      ^~~\ncruzadas.cpp:5:6: note: candidate 2: ‘void ver(auto:13, auto:14) [with auto:13 = int; auto:14 = int]’\n    5 | void ver(auto, std::integral auto) { std::println(\"entero el segundo\"); }\n      |      ^~~\n"
+    },
+    {
+      "id": "cruzadas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cruzadas.cpp -o cruzadas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cruzadas.cpp:7:14: error: call to 'ver' is ambiguous\n    7 | int main() { ver(7, 8); }\n      |              ^~~\ncruzadas.cpp:4:6: note: candidate function [with auto:1 = int, auto:2 = int]\n    4 | void ver(std::integral auto, auto) { std::println(\"entero el primero\"); }\n      |      ^\ncruzadas.cpp:5:6: note: candidate function [with auto:1 = int, auto:2 = int]\n    5 | void ver(auto, std::integral auto) { std::println(\"entero el segundo\"); }\n      |      ^\n1 error generated.\n"
     }
   ]
 }

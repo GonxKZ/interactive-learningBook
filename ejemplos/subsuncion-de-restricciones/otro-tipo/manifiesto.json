@@ -3,7 +3,8 @@
   "titulo": "La misma pregunta para dos tipos",
   "determinista": true,
   "archivos": [
-    "otro-tipo.cpp"
+    "otro-tipo.cpp",
+    "cruzadas.cpp"
   ],
   "pasos": [
     {
@@ -41,6 +42,24 @@
       "id": "con-u-clang",
       "titulo": "Una pregunta por T y la otra por U, con Clang",
       "orden": "clang++ -std=c++23 -Wall -Wextra -DCUAL=U otro-tipo.cpp -o otro-tipo",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "cruzadas",
+      "titulo": "Cada una pregunta por un argumento, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cruzadas.cpp -o cruzadas",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "cruzadas-clang",
+      "titulo": "Cada una pregunta por un argumento, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cruzadas.cpp -o cruzadas",
       "espera": {
         "clase": "no-compila",
         "diagnostico": "is ambiguous"

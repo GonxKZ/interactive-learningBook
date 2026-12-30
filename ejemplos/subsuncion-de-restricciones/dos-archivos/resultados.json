@@ -1,0 +1,62 @@
+{
+  "id": "subsuncion-de-restricciones/dos-archivos",
+  "huella": "c43418d1233eac59a616cd2b94c7665c0b942a1183332bcbf89a7ef1e69944cb",
+  "huellas": {
+    "manifiesto": "a5ae29085dca8f2b12edf20a2dbd6a5a05d64b73251d2bc872b7ebcf0996b0de",
+    "archivos": [
+      {
+        "nombre": "entero.hpp",
+        "huella": "3a03ca7363d001005e89ab9ca3d0d77e2cae04f052e4fb43ada3d7113923babb"
+      },
+      {
+        "nombre": "corto.hpp",
+        "huella": "b20b76848a299f47b3258ea062e32481b39528a95956babc8f61f925d4ea0d49"
+      },
+      {
+        "nombre": "uno.cpp",
+        "huella": "f85a9102dba35e7c7d888011a592d664f9cd3b2ad18c388255c033790c14f9b4"
+      },
+      {
+        "nombre": "dos.cpp",
+        "huella": "0c02e499a515f82258a5f309f82560fb469269b9fee9e9881d227607741e3c4e"
+      },
+      {
+        "nombre": "main.cpp",
+        "huella": "cfb89c4a1b8f5bc10bc996c976695f4f9cd92f15d5265ced416cd69e048b0400"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T11:58:06.290Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dos-archivos",
+      "orden": "g++ -std=c++23 -Wall -Wextra main.cpp uno.cpp dos.cpp -o dos-archivos && ./dos-archivos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno.cpp  entero\ndos.cpp  entero y corto\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-archivos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra main.cpp uno.cpp dos.cpp -o dos-archivos && ./dos-archivos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno.cpp  entero\ndos.cpp  entero y corto\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres-clang",
+      "orden": "clang++ -std=c++23 -c uno.cpp dos.cpp\nfor o in uno.o dos.o; do echo \"$o  $(nm -j $o | grep ver)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno.o  _Z3verITkSt8integraliEPKcT_\ndos.o  _Z3verITk5CortoiEPKcT_\n",
+      "errores": ""
+    }
+  ]
+}

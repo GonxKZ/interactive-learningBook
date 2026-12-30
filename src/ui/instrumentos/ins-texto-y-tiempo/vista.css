@@ -6,7 +6,8 @@
 @layer componentes {
   .tyt {
     --tab: 2ch;
-    --cola: 0.875rem;
+    /* Donde vuelven las flechas, y donde cabe el último número si se escribe en el último paso. */
+    --cola: 1.375rem;
     --letra: 0.75rem / 1rem var(--letra-codigo);
     --ancho-de-ambito: 0.875rem;
     --alto-de-barra: 0.9375rem;
@@ -33,18 +34,50 @@
     --trazo-que-cruza: 1px;
     --tinta-que-cruza: var(--linea-firme);
     --fondo-de-llamada: transparent;
+    --letra-de-valor: 0.75rem;
+    --letra-de-ambito: 0.6875rem;
+    --alto-de-memoria: 1.75rem;
+    --bajo-la-memoria: 1.375rem;
+    /* Lo que se separa del presente la primera flecha, y cada una de la anterior. */
+    --flecha: 0.5rem;
+    --entre-flechas: 0.25rem;
 
     display: grid;
     gap: var(--e2);
-    grid-template-columns: minmax(0, 1fr);
+    /* Si no cabe entero en su página, el programa se desliza. Lo que imprime y la memoria se ven siempre. */
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    max-block-size: var(--alto-de-dibujo);
     color: var(--tinta);
     font: var(--letra);
+  }
+
+  /*
+   * Estos dos programas los escribe quien lee, y pueden ser más largos o más cortos. La hoja mide siempre lo mismo, para
+   * que lo de debajo no se mueva al cambiar de programa.
+   */
+  .tyt:is([data-clase='parentesis'], [data-clase='libre']) {
+    --alto-fijo: min(var(--alto-de-dibujo, 100rem), var(--alto-justo));
+
+    block-size: var(--alto-fijo);
+  }
+
+  .tyt[data-clase='parentesis'] {
+    --alto-justo: 25rem;
+  }
+
+  .tyt[data-clase='libre'] {
+    --alto-justo: 22.5rem;
+  }
+
+  /* En papel sale entero. */
+  .banco-fotogramas .tyt {
+    block-size: auto;
+    max-block-size: none;
   }
 
   /* Un programa largo se queda en un teléfono con las líneas en las que pasa algo. El número dice cuáles faltan. */
   @container vista (max-width: 25.49rem) {
     .tyt[data-largo] {
-      --cola: 1rem;
       --fila-viva: minmax(1.0625rem, auto);
       --fila-andamio: 0;
       --fila-vacia: 0;
@@ -72,15 +105,15 @@
       --fila-andamio: 0;
       --fila-vacia: 0;
       --se-ve-el-andamio: none;
-      --alto-del-plano: 18.875rem;
+      --alto-justo: 23rem;
     }
 
     .tyt[data-alto] .tyt__eje {
       display: none;
     }
 
-    .tyt[data-alto] .tyt__regla {
-      font-size: 0;
+    .tyt[data-alto] .tyt__regla > i {
+      display: none;
     }
 
     .tyt[data-alto] .tyt__linea > code {
@@ -149,12 +182,7 @@
     isolation: isolate;
   }
 
-  /* Los bloques que aún no se han pedido guardan su sitio, a lo alto y a lo ancho. */
-  .tyt[data-clase='parentesis'] .tyt__plano {
-    align-content: start;
-    min-block-size: var(--alto-del-plano, 20.5rem);
-  }
-
+  /* Los bloques que aún no se han pedido guardan su sitio también a lo ancho. */
   .tyt[data-clase='parentesis'] .tyt__linea:first-of-type > code {
     min-inline-size: 28ch;
   }
@@ -298,7 +326,7 @@
     border-width: 1px 0 1px 1.5px;
     background: var(--papel-hundido);
     color: var(--tinta-secundaria);
-    line-height: 0.6875rem;
+    line-height: var(--letra-de-ambito);
   }
 
   .tyt__ambito > span {
@@ -307,7 +335,7 @@
     top: 0.25rem;
     right: 0;
     left: 0;
-    font-size: 0.6875rem;
+    font-size: var(--letra-de-ambito);
     writing-mode: vertical-rl;
     rotate: 180deg;
   }
@@ -458,7 +486,7 @@
     overflow: clip;
     padding-inline-start: 0.1875rem;
     border-inline-start: 1px solid var(--acento);
-    font-size: 0.75rem;
+    font-size: var(--letra-de-valor);
     white-space: nowrap;
     opacity: calc((var(--ahora) - var(--en) - 0.9) * 20);
   }
@@ -513,7 +541,7 @@
   .tyt__flecha {
     position: relative;
     grid-column: tiempo / fin;
-    inline-size: calc(0.5rem + var(--orden) * 0.25rem);
+    inline-size: calc(var(--flecha) + var(--orden) * var(--entre-flechas));
     margin-inline-start: calc((100% - var(--cola)) * var(--ahora) / var(--columnas));
     border: 1.5px solid var(--tinta);
     border-inline-start: 0;
@@ -580,6 +608,7 @@
   .tyt__diagnostico {
     display: grid;
     gap: var(--e1);
+    max-block-size: calc(0.55 * var(--alto-fijo, 22.5rem));
   }
 
   .tyt__diagnostico > p {
@@ -605,8 +634,8 @@
 
   .tyt__memoria {
     position: relative;
-    block-size: 1.75rem;
-    margin-block-end: 1.375rem;
+    block-size: var(--alto-de-memoria);
+    margin-block-end: var(--bajo-la-memoria);
     background: var(--papel-hundido);
     box-shadow: inset 0 0 0 1px var(--linea);
   }
@@ -639,7 +668,7 @@
 
   .tyt__marca {
     position: absolute;
-    inset-block: -0.25rem -1.25rem;
+    inset-block: -0.25rem calc(0.125rem - var(--bajo-la-memoria));
     inset-inline-start: calc(100% * var(--desde) / var(--caben));
     display: grid;
     align-items: end;
@@ -647,6 +676,45 @@
     border-inline-start: 2px solid var(--tinta);
     color: var(--tinta-secundaria);
     font: italic var(--cuerpo-nota) / 1 var(--letra-prosa);
+  }
+
+  /* A la derecha de la marca ya no hay sitio para su nombre. */
+  .tyt__marca[data-al-final] {
+    inset-inline: auto calc(100% * (1 - var(--desde) / var(--caben)));
+    border-inline-start: 0;
+    border-inline-end: 2px solid var(--tinta);
+  }
+
+  /*
+   * Con la letra al doble, la página se queda en la mitad de ancho que de letra. El dibujo crece hasta donde da el papel,
+   * y todo a la vez: los renglones del programa siguen cabiendo sin partirse a media palabra.
+   */
+  @container vista (width < 10.5rem) {
+    .tyt[data-clase] {
+      --cuerpo: clamp(11px, 5cqi, 0.6875rem);
+      --cuerpo-nota: var(--cuerpo);
+      --cuerpo-rotulo: var(--cuerpo);
+      --letra: var(--cuerpo) / 1.3 var(--letra-codigo);
+      --letra-de-valor: var(--cuerpo);
+      --letra-de-ambito: var(--cuerpo);
+      --tab: 1.5ch;
+      --cola: calc(1.75 * var(--cuerpo));
+      --flecha: calc(0.7 * var(--cuerpo));
+      --entre-flechas: calc(0.35 * var(--cuerpo));
+      --ancho-de-ambito: calc(1.1 * var(--cuerpo));
+      --alto-de-barra: calc(1.3 * var(--cuerpo));
+      --bajo-el-renglon: calc(1.75 * var(--cuerpo));
+      --fila-extra: calc(1.75 * var(--cuerpo));
+      --fila-de-ejes: calc(2.75 * var(--cuerpo));
+      --fila-viva: auto;
+      --alto-de-memoria: calc(2.25 * var(--cuerpo));
+      --bajo-la-memoria: calc(1.75 * var(--cuerpo));
+      gap: var(--e1);
+    }
+
+    .tyt[data-clase] .tyt__eje {
+      display: none;
+    }
   }
 
   /* Sin los colores del libro, la vida sigue siendo un relleno y el sitio, un contorno. */

@@ -23,6 +23,7 @@ import {
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
 import { Marcado } from '../../texto/Marcado.tsx';
+import { useSeguir } from '../comun/asomar.ts';
 import { ajustes } from './ajustes.ts';
 import { disponer } from './geometria.ts';
 import type { Barra, Fila, Flecha, Franja, Trozo } from './geometria.ts';
@@ -188,7 +189,7 @@ function Salida({
   const [diagnostico] = errores.flatMap(({ regla }) => DIAGNOSTICOS[regla] ?? []);
   if (diagnostico !== undefined)
     return (
-      <div className="tyt__diagnostico">
+      <div className="tyt__diagnostico banco__desliza">
         <p>
           <strong>No compila.</strong> <Marcado texto={diagnostico.enClaro} />
         </p>
@@ -274,7 +275,12 @@ function Memoria({
           <i>{rotuloDeBloque(maquina, objeto)}</i> {bytes} B
         </span>
       ))}
-      <span className="tyt__marca" style={con({ desde: hastaDonde })} {...pieza('memoria/marca')}>
+      <span
+        className="tyt__marca"
+        data-al-final={marca(hastaDonde > CABEN * 0.75)}
+        style={con({ desde: hastaDonde })}
+        {...pieza('memoria/marca')}
+      >
         marca
       </span>
     </div>
@@ -290,8 +296,11 @@ const CABE_AL_LADO = 36;
 /** Con más filas, en un teléfono hay que apretarlas. */
 const CABE_EN_UN_TELEFONO = 16;
 
-function Vista({ estado, anterior, configuracion, pasos, pieza, relacion }: Props) {
+function Vista({ estado, anterior, configuracion, paso, pasos, pieza, relacion }: Props) {
   const { maquina } = estado;
+  // Un programa que no cabe entero se desliza en su hoja, y siempre se ve la línea por la que va.
+  const antesDeEmpezar = paso === 0 && lineaActual(maquina) === null;
+  const hoja = useSeguir<HTMLDivElement>(antesDeEmpezar ? '.tyt__linea' : '[data-ahora]', paso);
   const plano = disponer(maquina);
   const fin = maquina.final?.clase ?? '';
   return (
@@ -303,68 +312,70 @@ function Vista({ estado, anterior, configuracion, pasos, pieza, relacion }: Prop
       data-final={fin}
       style={con({ columnas: Math.max(pasos, maquina.paso) + 1, franjas: plano.columnasDeFranjas })}
     >
-      <div
-        className="tyt__plano"
-        data-auditoria="permite-blanco-pequeno: cada pieza mide lo que mide su renglón, y todas se recorren con el teclado; permite-blancos-juntos: son palabras de un mismo renglón; permite-cruce: las letras llevan un halo de papel que corta los trazos"
-        style={{
-          gridTemplateRows: ['var(--fila-de-ejes)', ...plano.filas.flatMap(altosDe)].join(' '),
-        }}
-      >
-        <span className="tyt__eje" aria-hidden="true">
-          texto ↓
-        </span>
-        <span className="tyt__regla" aria-hidden="true">
-          tiempo →
-          {numerosHasta(pasos).map((paso) => (
-            <span key={paso} style={con({ a: paso })}>
-              {paso}
-            </span>
-          ))}
-        </span>
-        <span className="tyt__futuro" />
-        {/* En una capa aparte: si una se mueve, el banco la pone por encima de lo quieto, y son el fondo. */}
-        <span className="tyt__fondo">
-          {plano.regiones.map(({ llamada, desde, hasta, tiempo }) => (
-            <span
-              key={llamada}
-              className="tyt__llamada"
-              style={con({ a: tiempo.desde, w: largoDe(tiempo) }, enFilas(desde, hasta))}
-              {...pieza(piezaDeLlamada(llamada))}
-            />
-          ))}
-        </span>
-        {plano.filas
-          .filter(({ clase }) => clase !== 'vacia')
-          .map((fila) => (
-            <Linea key={fila.numero} fila={fila} maquina={maquina} pieza={pieza} />
-          ))}
-        {plano.franjas.map((franja) => (
-          <Ambito key={franja.declaracion.id} franja={franja} pieza={pieza} />
-        ))}
-        {plano.tramos.map(({ paso, carril, antes }) => (
-          <Fragment key={paso}>
-            {antes !== null && antes !== carril && (
+      <div ref={hoja} className="tyt__hoja banco__desliza">
+        <div
+          className="tyt__plano"
+          data-auditoria="permite-blanco-pequeno: cada pieza mide lo que mide su renglón, y todas se recorren con el teclado; permite-blancos-juntos: son palabras de un mismo renglón; permite-cruce: las letras llevan un halo de papel que corta los trazos"
+          style={{
+            gridTemplateRows: ['var(--fila-de-ejes)', ...plano.filas.flatMap(altosDe)].join(' '),
+          }}
+        >
+          <span className="tyt__eje" aria-hidden="true">
+            texto ↓
+          </span>
+          <span className="tyt__regla" aria-hidden="true">
+            <i>tiempo →</i>
+            {numerosHasta(pasos).map((paso) => (
+              <span key={paso} style={con({ a: paso })}>
+                {paso}
+              </span>
+            ))}
+          </span>
+          <span className="tyt__futuro" />
+          {/* En una capa aparte: si una se mueve, el banco la pone por encima de lo quieto, y son el fondo. */}
+          <span className="tyt__fondo">
+            {plano.regiones.map(({ llamada, desde, hasta, tiempo }) => (
               <span
-                className="tyt__salto"
-                aria-hidden="true"
-                data-sube={marca(carril < antes)}
-                style={con({ a: paso }, enFilas(Math.min(antes, carril) + 1, Math.max(antes, carril)))}
+                key={llamada}
+                className="tyt__llamada"
+                style={con({ a: tiempo.desde, w: largoDe(tiempo) }, enFilas(desde, hasta))}
+                {...pieza(piezaDeLlamada(llamada))}
               />
-            )}
-            <span
-              className="tyt__tramo"
-              aria-hidden="true"
-              style={con({ a: paso }, enFilas(carril, carril))}
-            />
-          </Fragment>
-        ))}
-        {plano.barras.map((barra) => (
-          <Objeto key={barra.objeto.id} barra={barra} pieza={pieza} />
-        ))}
-        <span className="tyt__ahora" aria-hidden="true" />
-        {plano.flechas.map((flecha) => (
-          <Puntero key={flecha.objeto} flecha={flecha} pieza={pieza} relacion={relacion} />
-        ))}
+            ))}
+          </span>
+          {plano.filas
+            .filter(({ clase }) => clase !== 'vacia')
+            .map((fila) => (
+              <Linea key={fila.numero} fila={fila} maquina={maquina} pieza={pieza} />
+            ))}
+          {plano.franjas.map((franja) => (
+            <Ambito key={franja.declaracion.id} franja={franja} pieza={pieza} />
+          ))}
+          {plano.tramos.map(({ paso, carril, antes }) => (
+            <Fragment key={paso}>
+              {antes !== null && antes !== carril && (
+                <span
+                  className="tyt__salto"
+                  aria-hidden="true"
+                  data-sube={marca(carril < antes)}
+                  style={con({ a: paso }, enFilas(Math.min(antes, carril) + 1, Math.max(antes, carril)))}
+                />
+              )}
+              <span
+                className="tyt__tramo"
+                aria-hidden="true"
+                style={con({ a: paso }, enFilas(carril, carril))}
+              />
+            </Fragment>
+          ))}
+          {plano.barras.map((barra) => (
+            <Objeto key={barra.objeto.id} barra={barra} pieza={pieza} />
+          ))}
+          <span className="tyt__ahora" aria-hidden="true" />
+          {plano.flechas.map((flecha) => (
+            <Puntero key={flecha.objeto} flecha={flecha} pieza={pieza} relacion={relacion} />
+          ))}
+        </div>
       </div>
       {configuracion.clase === 'parentesis' ? (
         <Memoria maquina={maquina} anterior={anterior?.maquina ?? null} pieza={pieza} />
@@ -382,6 +393,7 @@ export default registrarVista(mesaDeTextoYTiempo, {
   Vista,
   ajustes,
   ajustables: ['parentesis', 'libre'],
+  altoFijo: true,
   viajes: ({ sucesos, anterior, estado: { maquina } }) => {
     const [aqui, antes] = [lineaActual(maquina), lineaActual(anterior.maquina)];
     const vuelta = maquina.llamadas.findLast(({ hasta }) => hasta === maquina.paso)?.lineaDeLlamada ?? null;

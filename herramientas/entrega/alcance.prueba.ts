@@ -108,6 +108,11 @@ describe('las rutas que lleva escritas una prueba', () => {
     expect(lee).toContain('pruebas/editorial/ejemplos/tarifa.json');
   });
 
+  it('una ruta escrita a trozos se lee entera, y una lista de nombres no es una ruta', () => {
+    expect(enLaPrueba("join(process.cwd(), 'ejemplos', 'bits')").lee).toEqual(['ejemplos/bits']);
+    expect(enLaPrueba("['ejemplos', 'bits'].includes(una)").lee).toEqual([]);
+  });
+
   it('lo que se nombra en un comentario no se lee', () => {
     const texto = `/**
  * Lo compara con \`medidas.json\`.

@@ -86,6 +86,10 @@ const TODA_LA_CARPETA = /^\.?[^./]+(?:\/\*\*(?:\/.*)?)?$/u;
 /** En un comentario se nombran archivos que no se abren. Solo los que ocupan sus renglones: detrás de unas comillas, `/*` es un comodín. */
 const COMENTARIO = /^[ \t]*(?:\/\*[\s\S]*?\*\/|\/\/.*$)/gmu;
 
+/** `join(process.cwd(), 'pruebas', 'visores')` es `pruebas/visores`. */
+const POR_TROZOS = /\b(?:join|resolve)\((?:[^()]|\([^()]*\))*\)/gu;
+const unir = (llamada: string): string => llamada.replace(/['"`]\s*,\s*['"`]/gu, '/');
+
 /** Lo que está al lado de quien lo abre: `'medidas.json'`, `'relatos/*.txt'` o `new URL('muestras', import.meta.url)`. */
 const CON_SU_NOMBRE = /(?<=['"`])[\w*-][^\s'"`:]*\.[a-z]\w*(?=['"`])/gu;
 const CON_SU_URL = /(?<=['"`])[\w*-][^\s'"`:]*(?=['"`]\s*,\s*import\.meta\.url)/gu;
@@ -102,7 +106,8 @@ export function escritas(
   const suelto = texto
     .replace(COMENTARIO, '')
     .replace(RECORRE, '')
-    .replace(/\$\{[^{}]*\}/gu, '*');
+    .replace(/\$\{[^{}]*\}/gu, '*')
+    .replace(POR_TROZOS, unir);
   const raiz = `(?:${raices.map((una) => una.replaceAll('.', String.raw`\.`)).join('|')})`;
   const halladas = (patron: RegExp): readonly string[] => Array.from(suelto.matchAll(patron), ([una]) => una);
   const deLaRaiz = new RegExp(`^${raiz}(?:/|$)`, 'u');

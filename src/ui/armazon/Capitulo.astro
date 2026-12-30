@@ -12,6 +12,8 @@ import katexSimbolosEnNegrita from 'katex/dist/fonts/KaTeX_Math-BoldItalic.woff2
 import katexVariables from 'katex/dist/fonts/KaTeX_Math-Italic.woff2?url';
 import katexTamano1 from 'katex/dist/fonts/KaTeX_Size1-Regular.woff2?url';
 import katexTamano2 from 'katex/dist/fonts/KaTeX_Size2-Regular.woff2?url';
+import katexTamano3 from 'katex/dist/fonts/KaTeX_Size3-Regular.woff2?url';
+import katexTamano4 from 'katex/dist/fonts/KaTeX_Size4-Regular.woff2?url';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { FichaDeCapitulo, Vecino } from '#aplicacion/lectura/capitulo.ts';
 import { direccionDeVolumen, ROMANOS } from '#aplicacion/lectura/volumenes.ts';
@@ -40,6 +42,8 @@ const KATEX: Readonly<Record<LetraDeKatex, string>> = {
   'AMS-Regular': katexAms,
   'Size1-Regular': katexTamano1,
   'Size2-Regular': katexTamano2,
+  'Size3-Regular': katexTamano3,
+  'Size4-Regular': katexTamano4,
 };
 
 const { ficha, apartados } = Astro.props;

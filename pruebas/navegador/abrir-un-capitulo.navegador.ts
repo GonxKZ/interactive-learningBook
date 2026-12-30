@@ -21,13 +21,13 @@ test.afterAll(() => servidor?.cerrar());
 for (const capitulo of ['dram', 'coherencia', 'raii', 'memoria-virtual'])
   test(`en «${capitulo}», las letras están antes de repartirlo en páginas`, async ({ page }) => {
     await page.addInitScript(() => {
-      // Lo que se pide desde que el libro está abierto, con su familia y sus caracteres.
+      // Las que llegan con el libro ya abierto, con su familia y sus caracteres.
       const tarde = new Set<string>();
       Object.assign(globalThis, { tarde });
-      document.fonts.addEventListener('loading', () => {
+      document.fonts.addEventListener('loadingdone', ({ fontfaces }) => {
         if (document.querySelector('[data-libro][data-abierto]') === null) return;
-        for (const { family, weight, style, unicodeRange, status } of document.fonts)
-          if (status === 'loading') tarde.add([family, weight, style, unicodeRange.slice(0, 40)].join(' '));
+        for (const { family, weight, style, unicodeRange } of fontfaces)
+          tarde.add([family, weight, style, unicodeRange.slice(0, 40)].join(' '));
       });
     });
     await page.goto(`${servidor?.origen ?? ''}/libro/${capitulo}/`);

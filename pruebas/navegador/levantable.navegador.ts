@@ -753,13 +753,13 @@ test('desde Intro hasta el primer cambio pasan menos de 50 milisegundos, y la re
         new Promise((listo) => {
           new MutationObserver((_vistos, observador) => {
             observador.disconnect();
-            // Lo que se manda desde un fotograma llega cuando ya se ha pintado.
+            // Lo que se encarga desde un fotograma llega cuando ya se ha pintado. Con la mayor prisa, porque si no se queda
+            // detrás de lo que el libro hace después, que es dibujar la lámina.
             requestAnimationFrame(() => {
-              const { port1, port2 } = new MessageChannel();
-              port1.onmessage = () => {
+              const pintado = (): void => {
                 listo(performance.now() - pulsada);
               };
-              port2.postMessage(null);
+              void scheduler.postTask(pintado, { priority: 'user-blocking' });
             });
           }).observe(donde, que);
         });
@@ -779,5 +779,5 @@ test('desde Intro hasta el primer cambio pasan menos de 50 milisegundos, y la re
   await cliente.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const todas = tardan.map(({ primero, respuesta }) => `${primero.toFixed(0)} y ${respuesta.toFixed(0)}`);
   expect(enMedio(tardan.map(({ primero }) => primero)), todas.join(' · ')).toBeLessThan(50);
-  expect(enMedio(tardan.map(({ respuesta }) => respuesta)), todas.join(' · ')).toBeLessThan(200);
+  expect(enMedio(tardan.map(({ respuesta }) => respuesta)), todas.join(' · ')).toBeLessThan(100);
 });

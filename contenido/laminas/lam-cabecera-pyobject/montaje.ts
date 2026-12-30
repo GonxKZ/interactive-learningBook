@@ -34,7 +34,7 @@ const LISTON = { alto: 0.4, fondo: FILA - 0.12 } as const;
 /** Por dónde empiezan las palabras de cada objeto. */
 const X = { entero: -21, particula: -4, clase: 7.9 } as const;
 /** El ancho de la columna con el número de cada byte. */
-const NUMEROS = 2.1;
+const NUMEROS = 2.2;
 /** La columna de lo que hay al otro lado de los punteros: su tablero, lo que está atado y lo que se ha soltado. */
 const COLUMNA = { x: -8.25, ancho: 6.7 } as const;
 const FICHA = { x: -7.1, ancho: 2.8, alto: 0.6 } as const;
@@ -62,7 +62,8 @@ const siEsta = (esta: boolean, solidos: readonly Solido[]): readonly Solido[] =>
   esta ? solidos : solidos.map(guardado);
 
 /** El cuerpo de letra de siempre o, si así no cabe en una palabra, el que quepa. */
-const cuerpoPara = (texto: string): number => Math.min(1.02, (PALABRA - 0.3) / anchoDeLetra(texto, 1));
+const cuerpoPara = (texto: string, siempre = 1.02): number =>
+  Math.min(siempre, (PALABRA - 0.3) / anchoDeLetra(texto, 1));
 
 interface Trozo {
   readonly id: string;
@@ -299,7 +300,7 @@ function laParticula(estado: Estado): readonly Solido[] {
         [NUMEROS - 0.15, 0.1, LISTON.fondo],
         'papel',
         // Suben con las palabras y con el cordel del tipo, que si no los taparía.
-        { tono: -0.12, impresos: [letra(String(byte).replace('-', '−'), 0.96)], ...SUBE },
+        { tono: -0.12, impresos: [letra(String(byte).replace('-', '−'), 1.08)], ...SUBE },
       ),
     ]);
   const palabra = (
@@ -311,7 +312,17 @@ function laParticula(estado: Estado): readonly Solido[] {
   ): readonly Solido[] => {
     const luz = Math.max(luzDe(id), luzDeTrozo(trozo), luzDeTodo);
     return siEsta(esta, [
-      liston({ id, x0, nivel, byte, dice: texto, cuerpo: cuerpoPara(texto), luz, borrado }),
+      liston({
+        id,
+        x0,
+        nivel,
+        byte,
+        dice: texto,
+        // La de más arriba está más lejos que las otras, y con la misma letra no se leería.
+        cuerpo: cuerpoPara(texto, byte === -32 ? 1.08 : 1.02),
+        luz,
+        borrado,
+      }),
     ]);
   };
 
@@ -622,6 +633,11 @@ function laColumna(estado: Estado): readonly Solido[] {
 function laPaginaDelPadre(pagina: LaParticula['pagina'], contador: string, luz: number): readonly Solido[] {
   const [z, copiada] = [zDe(52), pagina === 'copiada'];
   const [izquierda, ancho] = [COLUMNA.x - COLUMNA.ancho / 2 + 0.15, COLUMNA.ancho - 0.3];
+  // Sin página, su contador se guarda debajo del de la partícula. En su sitio, la cámara se alejaría para que cupiera.
+  const suyo =
+    pagina === null
+      ? { x: X.particula + PALABRA / 4, z: zDe(0), ancho: PALABRA / 2 - 0.2 }
+      : { x: izquierda + ancho / 2, z: z - (copiada ? 0.55 : 0.9), ancho: ancho - 0.3 };
   return [
     ...siEsta(pagina !== null, [
       caja('del-padre', 'particula', [COLUMNA.x, TABLERO, z], [ancho, 0.3, 2.3], 'carton', {
@@ -641,8 +657,8 @@ function laPaginaDelPadre(pagina: LaParticula['pagina'], contador: string, luz: 
       caja(
         'del-padre-contador',
         'contador',
-        [izquierda + ancho / 2, TABLERO + 0.3, z - 0.55],
-        [ancho - 0.3, 0.35, 1],
+        [suyo.x, TABLERO + 0.3, suyo.z],
+        [suyo.ancho, 0.35, 1],
         'cobre',
         { impresos: [letra(contador === '2' ? '1' : contador, 1.02)], luz, ...SUBE },
       ),

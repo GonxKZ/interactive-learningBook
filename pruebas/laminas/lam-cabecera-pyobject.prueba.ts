@@ -10,12 +10,13 @@ import { RELATOS } from '#contenido/laminas/lam-cabecera-pyobject/relatos.ts';
 import { camaraDeEstampa } from '#dominio/grabado/geometria.ts';
 import { conPasoAdelante } from '#dominio/libro/encuadre.ts';
 import { PAPELES } from '#dominio/libro/estampas.ts';
-import { esquinasDelLetrero, letrerosDe } from '#dominio/libro/legible.ts';
+import { altoDeLetra, esquinasDelLetrero, LEGIBLE, letrerosDe } from '#dominio/libro/legible.ts';
 import { miradaDe } from '#dominio/libro/llamadas.ts';
 import { planoDe } from '#dominio/libro/plano.ts';
 import { leerMontaje } from '#dominio/montaje/contrato.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 import medido from '../../ejemplos/pyobject/situaciones/resultados.json';
+import { ANCHOS } from './anchos.ts';
 
 const el = (id: string, estado: Estado): Solido => {
   const solido = montaje(estado).solidos.find((uno) => uno.id === id);
@@ -366,6 +367,18 @@ it('en cada paso se enciende la pieza de la que se habla, y solo lo que tiene qu
       ).toEqual([]);
     });
 });
+
+it.each(Object.values(ANCHOS).filter(({ tamano }) => tamano === 'ancho'))(
+  'con el libro abierto, en un papel de $ancho píxeles, se lee todo sin acercarse a nada',
+  ({ ancho, alto }) => {
+    const { reposo } = planoDe(lamina, leerMontaje({ montaje, REPOSO, estadoDelPaso }));
+    const mirada = miradaDe(camaraDeEstampa(conPasoAdelante(reposo.ancho), ancho, alto));
+    const pequenas = letrerosDe(montaje(REPOSO).solidos)
+      .map((letrero) => ({ texto: letrero.texto, mide: altoDeLetra(letrero, mirada) }))
+      .filter(({ mide }) => mide < LEGIBLE);
+    expect(pequenas).toEqual([]);
+  },
+);
 
 describe('lo que se enciende se ve entero, sin que el borde del papel corte su letra', () => {
   const { casos } = planoDe(lamina, leerMontaje({ montaje, REPOSO, estadoDelPaso }));

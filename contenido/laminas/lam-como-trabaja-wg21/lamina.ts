@@ -7,6 +7,7 @@ const P2900 = '08-paper-2025-berne-p2900r14-contracts';
 const P2996 = '08-paper-2025-childers-p2996r13-reflection';
 const N5050 = '07-spec-2026-wg21-cpp26-n5050';
 const N5051 = '07-spec-2026-wg21-n5051-editors-report';
+const N5054 = '07-spec-2026-wg21-cpp29-n5054';
 const N5055 = '07-spec-2026-wg21-n5055-editors-report';
 const GCC = '07-spec-2026-gcc-cxx-status';
 const CLANG = '07-spec-2026-clang-cxx-status';
@@ -30,6 +31,8 @@ const lamina: Lamina = {
     { recurso: P2996, lugar: '«Revision History» y §4.1.1' },
     { recurso: N5055, lugar: '«Core working group polls» y «Library working group polls»' },
     { recurso: N5051, lugar: '«New papers»' },
+    { recurso: N5050, lugar: '§6.10.2.2, §15.12, §16.3.2.4, §21.4.1 y el anexo C' },
+    { recurso: N5054, lugar: '§12.4.7.2, p. 411' },
     { recurso: GCC, lugar: 'las filas de P0734R0, P0847R7, P2900R14, P2996R13 y P3668R4' },
     { recurso: CLANG, lugar: 'las mismas filas' },
   ],
@@ -524,7 +527,7 @@ const lamina: Lamina = {
         {
           pieza: 'diseno/ewg',
           texto:
-            'Falta decidir si un concepto puede ir solo, como si fuera un tipo. A mediados de 2018 EWG aprueba por mucho dos respuestas que no caben en el mismo lenguaje.',
+            'Falta decidir si un concepto puede ir solo, como si fuera un tipo. A mediados de 2018 EWG aprueba por mucho dos respuestas, la P1079 de Stroustrup y la P0745 de Herb Sutter, y las dos no caben en el mismo lenguaje.',
         },
         {
           pieza: 'diseno/ewg',

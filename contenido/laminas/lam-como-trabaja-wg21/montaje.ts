@@ -177,8 +177,7 @@ export const estadoDelPaso = pasosDe<Estado>({
       mira: ['borrador'],
     },
     {
-      carpeta: papel('P1079', 'template')(0, 'ewg'),
-      otra: papel('P0745', 'otra forma')(0, 'lewg'),
+      carpeta: papel('P1079', 'y P0745R0')(0, 'ewg'),
       edicion: 'C++20',
       mira: ['diseno/ewg'],
     },
@@ -259,10 +258,9 @@ export const estadoDelPaso = pasosDe<Estado>({
     { carpeta: lasFibras(24, 'origen'), edicion: 'C++29', mira: ['papel/version'] },
     { carpeta: lasFibras(24, 'cwg'), otra: lasFibras(24, 'lwg'), edicion: 'C++29', mira: ['texto'] },
     {
-      carpeta: lasFibras(24, 'cwg'),
-      otra: lasFibras(24, 'lwg'),
+      carpeta: lasFibras(24, 'cwg', 'sin votar'),
+      otra: lasFibras(24, 'lwg', 'sin votar'),
       edicion: 'C++29',
-      por: 'cwg',
       mira: ['pleno'],
     },
   ],

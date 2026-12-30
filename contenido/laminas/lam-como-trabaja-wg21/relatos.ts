@@ -12,7 +12,6 @@ export const OBRAS: Readonly<Record<string, string>> = {
   p2900: '08-paper-2025-berne-p2900r14-contracts',
   p2996: '08-paper-2025-childers-p2996r13-reflection',
   n5050: '07-spec-2026-wg21-cpp26-n5050',
-  n5051: '07-spec-2026-wg21-n5051-editors-report',
   n5054: '07-spec-2026-wg21-cpp29-n5054',
   n5055: '07-spec-2026-wg21-n5055-editors-report',
   gcc: '07-spec-2026-gcc-cxx-status',
@@ -24,7 +23,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Para pedirle algo a C++ hay que escribirlo. Contarlo en una reunión no sirve, porque lo que se discute y se vota es un documento, y alguien tiene que ir a presentarlo.{hopl4 p. 20} Los que piden algo llevan una P delante del número, y los del propio comité, como los borradores y las actas, una N.',
+          'Para pedirle algo a C++ hay que escribirlo. Contarlo en una reunión no sirve, porque lo que [va de mesa en mesa](caso:por-los-grupos) hasta que se vota es un documento, y alguien tiene que ir a presentarlo.{hopl4 p. 20} Los que piden algo llevan una P delante del número, y los del propio comité, como los borradores y las actas, una N.',
         ],
       },
       {
@@ -380,7 +379,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los conceptos perdieron aquí',
         parrafos: [
-          'En 2016 se quedaron en [25 a favor y 31 en contra](caso:conceptos). Desde 2013 había un compilador que los hacía, y aun así volvió a oírse que faltaba experiencia. A Stroustrup le pareció que a favor votaban los que usan C++ y en contra, los técnicos del lenguaje, aunque él mismo avisa de que puede sonar a despecho.{hopl4 p. 87}',
+          'En 2016 se quedaron en [25 a favor y 31 en contra](caso:conceptos). En 2013 ya había un compilador que los hacía, y aun así, tres años después, volvió a oírse que faltaba experiencia. A Stroustrup le pareció que a favor votaban los que usan C++ y en contra, los técnicos del lenguaje, aunque él mismo avisa de que puede sonar a despecho.{hopl4 p. 87}',
           'Como se veía venir, le habían preguntado delante de todos si quería pedir que la edición se retrasara uno o dos años para darles tiempo. Dijo que no, porque si se espera por una propuesta aparecerán otras que merezcan la misma espera, y C++17 salió sin ellos.{hopl4 p. 112}',
         ],
       },

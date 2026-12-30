@@ -217,7 +217,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De dónde salió cada cosa',
         parrafos: [
-          'Lo primero que apuntaron fue el ámbito léxico, que [Scheme](scheme) tenía desde 1975,{evolucion p. 37} y se exigió que el intérprete y el compilador [dieran lo mismo](caso:de-quien-es-la-x).{libro nodo 6} De las máquinas Lisp vino [poder decir qué datos pueden faltar](caso:un-dato-de-menos).{evolucion p. 37} En `MAPCAR` ganó [el orden de MacLisp](caso:recorrer-una-lista).{libro nodo 90}',
+          'Lo primero que apuntaron fue el ámbito léxico, que [Scheme](scheme) tenía desde 1975,{evolucion p. 37} y se exigió que, hasta donde se pudiera, el intérprete y el compilador [dieran lo mismo](caso:de-quien-es-la-x).{libro nodo 6} De las máquinas Lisp vino [poder decir qué datos pueden faltar](caso:un-dato-de-menos).{evolucion p. 37} En `MAPCAR` ganó [el orden de MacLisp](caso:recorrer-una-lista).{libro nodo 90}',
           'Cuando dos de los de antes no coincidían, y no había un buen motivo para otra cosa, estaba dicho a cuál parecerse. Primero, al de las máquinas Lisp, después a MacLisp y por último a Interlisp.{libro nodo 6}',
         ],
       },

@@ -1,0 +1,44 @@
+{
+  "id": "pyobject/situaciones",
+  "titulo": "Lo que cambia en la memoria de un objeto en cada situación",
+  "archivos": ["mirar.py", "particula.py", "vida.py", "clase.py", "enteros.py"],
+  "pasos": [
+    {
+      "id": "particula",
+      "titulo": "Las palabras de una partícula",
+      "orden": "python3 particula.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "ya no valen | 0 | 0 | 0 | orden" }
+      }
+    },
+    {
+      "id": "vida",
+      "titulo": "Cuándo se destruye y cuándo no",
+      "orden": "python3 vida.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "gc.collect() se lleva 1 · sigue viva: False" }
+      }
+    },
+    {
+      "id": "clase",
+      "titulo": "Lo que cambia en la clase",
+      "orden": "python3 clase.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "p.__call__ = f · tp_call 0 · 'Particula' object is not callable" }
+      }
+    },
+    {
+      "id": "enteros",
+      "titulo": "La memoria de unos cuantos enteros",
+      "orden": "python3 enteros.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "una más:        contador 0 | desborde 1 | marcas 5" }
+      }
+    }
+  ],
+  "determinista": true
+}

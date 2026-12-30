@@ -224,9 +224,9 @@ const lamina: Lamina = {
         },
         { pieza: 'nodo/hijos', texto: 'Buscando el 39 hay nueve, y hace falta la tercera.' },
         {
-          pieza: 'nodo/ultimos',
+          pieza: 'nodo/hijos',
           texto:
-            'Buscando el 77 hay diecinueve. Toca el vigésimo hijo, que está en la cuarta, y la que sobra es la tercera.',
+            'Buscando el 77 hay diecinueve. El vigésimo hijo está en la cuarta, y ahora es la tercera la que no hace falta.',
         },
       ],
     },
@@ -240,9 +240,9 @@ const lamina: Lamina = {
             'Buscando el 3 no hay ninguna clave menor. Toca el primer hijo, donde cuelga todo lo que no pasa de 4.',
         },
         {
-          pieza: 'nodo/ultimos',
+          pieza: 'nodo/hijos',
           texto:
-            'Buscando el 90 son menores las veinte, y toca el último. De él cuelga todo lo que pasa de 80.',
+            'Buscando el 90 son menores las veinte. Toca el último hijo, del que cuelga todo lo que pasa de 80, y la tercera línea no se ha llegado a pedir.',
         },
       ],
     },
@@ -268,12 +268,12 @@ const lamina: Lamina = {
         {
           pieza: 'nodo/mezcla',
           texto:
-            'Así queda un nodo cuando se parte uno lleno, con diez claves y once hijos. En las casillas vacías de las claves se pone el entero más grande que hay.',
+            'Así queda un nodo cuando se parte uno lleno, con diez claves y once hijos. En las casillas de clave que sobran se pone el entero más grande que hay, que aquí es el ∞.',
         },
         {
           pieza: 'nodo/hijos',
           texto:
-            'Buscando el 39 salen nueve menores, como antes. El entero más grande no es menor que nada, así que se puede contar sin mirar cuántas casillas están ocupadas.',
+            'Buscando el 39 salen nueve menores, igual que con el nodo lleno. El ∞ no es menor que nada, así que se puede contar sin mirar cuántas casillas están ocupadas.',
         },
         {
           pieza: 'nodo/hijos',
@@ -313,9 +313,9 @@ const lamina: Lamina = {
         {
           pieza: 'nodo/claves',
           texto:
-            'Se quedan las diez primeras. El 44 sube al nodo de arriba, y las nueve de detrás se van a un nodo nuevo con sus diez hijos.',
+            'Se quedan las diez primeras. El 44 sube al nodo de arriba, y las nueve de detrás se van a un nodo nuevo, del que se ve la primera línea. Con ellas se van también sus diez hijos.',
         },
-        { pieza: 'nodo/mezcla', texto: 'Ahora sí cabe. El 22 es menor que 44, así que entra en esta mitad.' },
+        { pieza: 'nodo/claves', texto: 'Ahora sí cabe. El 22 es menor que 44, así que entra en esta mitad.' },
       ],
     },
     {
@@ -323,7 +323,7 @@ const lamina: Lamina = {
       titulo: 'El mismo nodo con un solo puntero',
       pasos: [
         {
-          pieza: 'nodo/ultimos',
+          pieza: 'nodo/hijos',
           texto: 'De los 256 bytes del nodo, 168 son direcciones. En cada búsqueda se usa una.',
         },
         {

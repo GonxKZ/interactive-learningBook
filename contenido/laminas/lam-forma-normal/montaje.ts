@@ -136,8 +136,9 @@ const SUELO = 0.4;
 /** Lo que mide de fondo una tarjeta con dos renglones, y lo que se separan. */
 const DE_DOS_RENGLONES = 3.3;
 const RENGLON = 1.65;
-/** Lo menos que mide una letra para que se lea también en el papel, y el aire que se le deja a los lados. */
-const SE_LEE = 1.46;
+/** Lo menos que mide una letra para que se lea también en el papel, la del nombre de una caja abierta y el aire de los lados. */
+const SE_LEE = 1.53;
+const EN_LA_TIRA = 1.46;
 const AIRE = 0.55;
 const FICHA = { ancho: 7.4, alto: 0.6 } as const;
 const HUECO = 7.8;
@@ -179,7 +180,7 @@ const codigo = (dice: string): Renglon => ({ dice, letra: 'codigo' });
 const palabras = (dice: string): Renglon => ({ dice, letra: 'interfaz' });
 /** Lo que mide un renglón con la letra de uno. La de las palabras es más estrecha que la del código. */
 const loQueMide = ({ dice, letra: cual }: Renglon): number =>
-  anchoDeLetra(dice, 1) * (cual === 'interfaz' ? 0.87 : 1);
+  anchoDeLetra(dice, 1) * (cual === 'interfaz' ? 0.78 : 1);
 
 /** Unos renglones en medio de un ancho, con la letra tan grande como quepa y sin pasar de `tope`. */
 const escritos = (
@@ -399,7 +400,7 @@ const tapa = (
     {
       mide: [ancho - 0.3, puesta ? delante - detras - 0.3 : TIRA],
       renglones: [nombre],
-      tope: puesta ? 2.1 : SE_LEE,
+      tope: puesta ? 2.1 : EN_LA_TIRA,
       sube: puesta ? 0 : 0.12,
       grosor: puesta ? grosor : 0.5,
     },

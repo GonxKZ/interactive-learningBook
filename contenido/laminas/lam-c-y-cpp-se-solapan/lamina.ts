@@ -572,6 +572,11 @@ const lamina: Lamina = {
           texto:
             'En C se escribe la lista a mano, con un tipo y su función en cada renglón. C++ no tiene `_Generic`.',
         },
+        {
+          pieza: 'solo-cpp/dos',
+          texto:
+            'En esa lista no hay ningún renglón para un `long`, y C no prueba a convertirlo en otra cosa. Tampoco compila.',
+        },
       ],
     },
     {

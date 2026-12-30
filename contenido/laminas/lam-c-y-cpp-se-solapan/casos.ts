@@ -161,6 +161,13 @@ const unaLista = (...nombres: readonly Nombre[]): readonly Bloque[] => [
 
 const DOS_EFES = ['int f(int n) { return 2 * n; }', 'double f(double n) { return 2 * n; }'] as const;
 const CHOCAN: Resultado = { dice: ['conflicting types for ‘f’;', 'have ‘double(double)’'] };
+/** La misma elección, escrita a mano en C. */
+const LISTA_DE_TIPOS = [
+  '#define f(n) _Generic(n, \\',
+  '    int: f_int, \\',
+  '    double: f_double)(n)',
+] as const;
+const SIN_LISTAS: Resultado = { dice: ['‘_Generic’ was not', 'declared in this scope'] };
 /** Un 2 va a la de los enteros y un 0,75, a la de los decimales. */
 const cadaUnoALaSuya = (lenguaje: Lenguaje, entera: string, decimal: string): Resultado => ({
   bloques: [
@@ -533,15 +540,25 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
     {
       mira: 'solo-cpp/dos',
       de: 'solo-cpp/dos',
-      programa: [
-        '#define f(n) _Generic(n, \\',
-        '    int: f_int, \\',
-        '    double: f_double)(n)',
-        'f(2)  f(0.75)',
-      ],
+      programa: [...LISTA_DE_TIPOS, 'f(2)  f(0.75)'],
       renglones: [0, 1, 2],
       c: cadaUnoALaSuya('c', 'f_int', 'f_double'),
-      cpp: { dice: ['‘_Generic’ was not', 'declared in this scope'] },
+      cpp: SIN_LISTAS,
+    },
+    {
+      mira: 'solo-cpp/dos',
+      de: 'solo-cpp/dos',
+      programa: [...LISTA_DE_TIPOS, 'f(3L)'],
+      renglones: [3],
+      c: {
+        bloques: [
+          { texto: 'f_int', rotulo: 'int' },
+          { texto: '3L', rotulo: 'long', sitios: 0.6, material: 'papel', luz: true },
+          { texto: 'f_double', rotulo: 'double', sitios: 1.35 },
+        ],
+        dice: ['not compatible', 'with any', 'association'],
+      },
+      cpp: SIN_LISTAS,
     },
   ],
   'una-constante': [

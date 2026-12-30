@@ -18,7 +18,7 @@ const GRABADOS: Readonly<Record<string, readonly Titulo[]>> = {
   'la-promesa': ['poner.c', 'poner.c', 'poner.c', 'poner-guiones.c'],
   'tres-millones': ['fila.c con 3', 'fila.c con 2000000', 'fila.c con 3000000', 'vector.cpp con 3000000'],
   'dos-listas': ['punto.c', 'mesa.c', 'alias.c', 'nodo.c'],
-  'dos-funciones': ['efes.c', 'efes.c', 'larga.c', 'elige.c'],
+  'dos-funciones': ['efes.c', 'efes.c', 'larga.c', 'elige.c', 'elige-larga.c'],
   'una-constante': ['tamano.c', 'tamano23.c', 'exacto.c', 'exacto-f.c'],
   area: [
     'area.c con area(3.0, 4.0)',

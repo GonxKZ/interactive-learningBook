@@ -54,8 +54,7 @@ dos-listas) for f in punto mesa alias nodo; do en_los_dos $f.c; done ;;
 dos-funciones)
     en_los_dos efes.c
     $como_cpp -x c++ -c efes.c -o efes.o && nombres efes ' T _Z1f'
-    en_los_dos larga.c
-    en_los_dos elige.c ;;
+    for f in larga elige elige-larga; do en_los_dos $f.c; done ;;
 una-constante) for f in tamano tamano23 exacto exacto-f; do en_los_dos $f.c; done ;;
 area)
     for llamada in 'area(3.0, 4.0)' 'area(3, 4)'; do

@@ -1,8 +1,8 @@
 {
   "id": "c-frente-a-cpp/en-los-dos",
-  "huella": "c89ff1f2e885163292ee0b77440394770fbd46c29ab05582398ccbf482cba2fd",
+  "huella": "1ba6ad405287b697c37e15c0f6a84e851d6f8dc514a41f43452d2aa5878a88bc",
   "huellas": {
-    "manifiesto": "6475eed217ca2bec77b774efd2346ddc3af85d5243d735659cf2656512948e72",
+    "manifiesto": "a797d637bdf540021d1f305f89bc2c7d6da0855c67fccedcb0281675cfb07240",
     "archivos": [
       {
         "nombre": "absoluto.c",
@@ -55,6 +55,10 @@
       {
         "nombre": "efes.c",
         "huella": "7fa5b8c2cb11828e83969f9fec9016804fdd04f6f0b56eec1293fc4561633504"
+      },
+      {
+        "nombre": "elige-larga.c",
+        "huella": "ea576e91b408819bf23e0019cf9ae16e40a7fd8a3b0353a543ba6126e9154983"
       },
       {
         "nombre": "elige.c",
@@ -142,7 +146,7 @@
       },
       {
         "nombre": "probar.sh",
-        "huella": "502fd7040b5db0c787dfb666da3b075563bf6ed6c3ced0e730bef0ebc76df4d8"
+        "huella": "114be949685503e647567bb1f25aff12109dedd090ba7692bc48b69af35de00d"
       },
       {
         "nombre": "punto.c",
@@ -186,7 +190,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-30T09:13:47.917Z",
+  "ejecutado": "2026-12-30T12:45:22.897Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
@@ -246,7 +250,7 @@
       "orden": "bash probar.sh dos-funciones",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "== efes.c\nC\n    no: conflicting types for ‘f’; have ‘double(double)’\nC++\n    4\n    1.5\n    efes.o  T _Z1fd\n    efes.o  T _Z1fi\n== larga.c\nC\n    no: conflicting types for ‘f’; have ‘double(double)’\nC++\n    no: call of overloaded ‘f(long int)’ is ambiguous\n== elige.c\nC\n    4\n    1.5\nC++\n    no: expected primary-expression before ‘int’\n    no: expected primary-expression before ‘double’\n    no: ‘_Generic’ was not declared in this scope\n",
+      "salida": "== efes.c\nC\n    no: conflicting types for ‘f’; have ‘double(double)’\nC++\n    4\n    1.5\n    efes.o  T _Z1fd\n    efes.o  T _Z1fi\n== larga.c\nC\n    no: conflicting types for ‘f’; have ‘double(double)’\nC++\n    no: call of overloaded ‘f(long int)’ is ambiguous\n== elige.c\nC\n    4\n    1.5\nC++\n    no: expected primary-expression before ‘int’\n    no: expected primary-expression before ‘double’\n    no: ‘_Generic’ was not declared in this scope\n== elige-larga.c\nC\n    no: ‘_Generic’ selector of type ‘long int’ is not compatible with any association\nC++\n    no: expected primary-expression before ‘int’\n    no: expected primary-expression before ‘double’\n    no: ‘_Generic’ was not declared in this scope\n",
       "errores": ""
     },
     {

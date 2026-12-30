@@ -1,24 +1,24 @@
-import gc
-
-from _testinternalcapi import hamt
-from palabras import Palabra, con
-
-arbol = con("cama", "mesa", "silla", "lámpara", "taza")
-for texto in ("silla", "taza", "pantalla", "alfombra"):
-    Palabra.comparadas = 0
-    vale = arbol.get(Palabra(texto))
-    print(f"{texto}: {vale}, claves comparadas: {Palabra.comparadas}")
+from palabras import Palabra, con, cuenta
 
 
-def raiz(arbol):
-    return next(nombre for uno in gc.get_referents(arbol) if (nombre := type(uno).__name__) != "type")
+def busca(arbol, *textos, clave=Palabra):
+    for texto in textos:
+        Palabra.comparadas = 0
+        vale = arbol.get(clave(texto))
+        print(f"{texto}: {vale}, claves comparadas: {Palabra.comparadas}")
 
 
-numeros = hamt()
-for n in range(17):
-    numeros = numeros.set(n, n)
-    if n >= 15:
-        print(f"con {n + 1} ramas: {raiz(numeros)}")
-for n in (16, 15):
-    numeros = numeros.delete(n)
-    print(f"se quita una, y con {n}: {raiz(numeros)}")
+cinco = con("cama", "mesa", "silla", "lámpara", "taza")
+busca(cinco, "silla", "taza", "pantalla", "alfombra")
+busca(con("mancha", desde=cinco), "mancha")
+busca(con("descosido", "limosnador"), "descosido", "limosnador")
+
+
+class SiempreSiete(Palabra):
+    def __hash__(self):
+        return 7
+
+
+todas = ("cama", "mesa", "silla", "lámpara", "taza")
+cuenta("si el hash diera siempre 7", con(*todas, clave=SiempreSiete))
+busca(con(*todas, clave=SiempreSiete), *todas, clave=SiempreSiete)

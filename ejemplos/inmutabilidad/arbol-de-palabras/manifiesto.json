@@ -1,7 +1,7 @@
 {
   "id": "inmutabilidad/arbol-de-palabras",
   "titulo": "Unas palabras en el HAMT de CPython, con los nodos que crea cada cambio",
-  "archivos": ["palabras.py", "busca.py"],
+  "archivos": ["palabras.py", "busca.py", "diecisiete.py"],
   "pasos": [
     {
       "id": "cambiar",
@@ -11,9 +11,15 @@
     },
     {
       "id": "buscar",
-      "titulo": "Contar las comparaciones y ver cuándo cambia la clase de la raíz",
+      "titulo": "Contar cuántas claves se comparan en cada búsqueda",
       "orden": "python3 -B busca.py",
       "espera": { "clase": "exito", "salida": { "contiene": "alfombra: None, claves comparadas: 0" } }
+    },
+    {
+      "id": "diecisiete",
+      "titulo": "Ver con cuántas ramas cambia la raíz de clase",
+      "orden": "python3 -B diecisiete.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "con 17 ramas: la raíz es hamt_array_node" } }
     }
   ],
   "determinista": true

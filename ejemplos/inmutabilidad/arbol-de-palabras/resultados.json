@@ -1,20 +1,24 @@
 {
   "id": "inmutabilidad/arbol-de-palabras",
-  "huella": "c15343226d5d4e0554de99ff75c94b72f4f76d886b822b2c766a0f39b1465b90",
+  "huella": "f9d374cbf2ed0898fc7dec9fab82658749c583aca100aa0a7c63ef2550693af8",
   "huellas": {
-    "manifiesto": "8e2915b7cb00c2fd7499a06526af5a39b43196af4bd63797c4046c2ddeb0c477",
+    "manifiesto": "14facc297c752fe1bac645888e66221eeac8ad08653e766f66c2b9552d1e5761",
     "archivos": [
       {
         "nombre": "palabras.py",
-        "huella": "c78156e7ce757e8766c1ddb1cc6d52c5a4dc88928d207b79403db8e0c60bba86"
+        "huella": "3e885fa35122ea45abfc19f719ccca783fa2ca736679a930bb6e7bf1119ac496"
       },
       {
         "nombre": "busca.py",
-        "huella": "4986df17f2a9148e21368be76d5721174733962453e7e54c6098213d388b6393"
+        "huella": "cd510aa3ae23222822940f26ea0cf8de01ae9445c3636818abbda65a0cb00636"
+      },
+      {
+        "nombre": "diecisiete.py",
+        "huella": "1c0057a6f7f9ff307c54e64793079915b4cedc68bb3f730d02492141c6be296b"
       }
     ]
   },
-  "ejecutado": "2026-12-30T11:08:42.844Z",
+  "ejecutado": "2026-12-30T11:40:32.510Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -26,7 +30,7 @@
       "orden": "python3 -B palabras.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "cuatro palabras, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse pone taza, nodos nuevos: 2\n    hamt_bitmap_node de 112 bytes: otro nodo, lámpara, silla, cama\n    hamt_bitmap_node de 80 bytes: mesa, taza\nse pone plato, nodos nuevos: 1\n    hamt_bitmap_node de 128 bytes: mesa, lámpara, silla, plato, cama\nsilla pasa a valer 6, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: otro nodo, lámpara, silla, cama\n    hamt_bitmap_node de 80 bytes: mesa, taza\nse quita taza, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\ndos con el mismo hash, nodos nuevos: 2\n    hamt_bitmap_node de 64 bytes: otro nodo\n    hamt_collision_node de 80 bytes: limosnador, descosido\n",
+      "salida": "un árbol vacío, nodos nuevos: 0\n    hamt_bitmap_node de 48 bytes: \ncuatro palabras, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse pone taza, nodos nuevos: 2\n    hamt_bitmap_node de 112 bytes: otro nodo, lámpara, silla, cama\n    hamt_bitmap_node de 80 bytes: mesa, taza\nse pone plato, nodos nuevos: 1\n    hamt_bitmap_node de 128 bytes: mesa, lámpara, silla, plato, cama\nsilla pasa a valer 6, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse quita taza, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse pone mancha, nodos nuevos: 3\n    hamt_bitmap_node de 112 bytes: otro nodo, lámpara, silla, cama\n    hamt_bitmap_node de 80 bytes: otro nodo, taza\n    hamt_bitmap_node de 80 bytes: mancha, mesa\ndos con el mismo hash, nodos nuevos: 2\n    hamt_bitmap_node de 64 bytes: otro nodo\n    hamt_collision_node de 80 bytes: limosnador, descosido\nponer taza otra vez con un 4 devuelve el mismo árbol: True\n",
       "errores": ""
     },
     {
@@ -34,7 +38,15 @@
       "orden": "python3 -B busca.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "silla: 5, claves comparadas: 1\ntaza: 4, claves comparadas: 1\npantalla: None, claves comparadas: 1\nalfombra: None, claves comparadas: 0\ncon 16 ramas: hamt_bitmap_node\ncon 17 ramas: hamt_array_node\nse quita una, y con 16: hamt_array_node\nse quita una, y con 15: hamt_bitmap_node\n",
+      "salida": "silla: 5, claves comparadas: 1\ntaza: 4, claves comparadas: 1\npantalla: None, claves comparadas: 1\nalfombra: None, claves comparadas: 0\nmancha: 6, claves comparadas: 1\ndescosido: 9, claves comparadas: 1\nlimosnador: 10, claves comparadas: 2\nsi el hash diera siempre 7, nodos nuevos: 2\n    hamt_bitmap_node de 64 bytes: otro nodo\n    hamt_collision_node de 128 bytes: taza, lámpara, silla, mesa, cama\ncama: 4, claves comparadas: 1\nmesa: 4, claves comparadas: 2\nsilla: 5, claves comparadas: 3\nlámpara: 7, claves comparadas: 4\ntaza: 4, claves comparadas: 5\n",
+      "errores": ""
+    },
+    {
+      "id": "diecisiete",
+      "orden": "python3 -B diecisiete.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 16 ramas: la raíz es hamt_bitmap_node, y los nodos nuevos, {'hamt_bitmap_node': 1}\ncon 17 ramas: la raíz es hamt_array_node, y los nodos nuevos, {'hamt_array_node': 1, 'hamt_bitmap_node': 17}\nse quita una, y con 16: la raíz es hamt_array_node, y los nodos nuevos, {'hamt_array_node': 1}\nse quita otra, y con 15: la raíz es hamt_bitmap_node, y los nodos nuevos, {'hamt_bitmap_node': 1}\n",
       "errores": ""
     }
   ]

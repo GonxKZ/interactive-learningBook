@@ -38,10 +38,10 @@ def huecos(nodo):
             yield "otro nodo"
 
 
-def con(*textos, desde=hamt()):
+def con(*textos, desde=hamt(), clave=Palabra):
     arbol = desde
     for texto in textos:
-        arbol = arbol.set(Palabra(texto), len(texto))
+        arbol = arbol.set(clave(texto), len(texto))
     return arbol
 
 
@@ -56,10 +56,13 @@ if __name__ == "__main__":
     # region: cambios
     cuatro = con("cama", "mesa", "silla", "lámpara")
     cinco = con("taza", desde=cuatro)
+    cuenta("un árbol vacío", hamt())
     cuenta("cuatro palabras", cuatro)
     cuenta("se pone taza", cinco, cuatro)
     cuenta("se pone plato", con("plato", desde=cuatro), cuatro)
-    cuenta("silla pasa a valer 6", cinco.set(Palabra("silla"), 6), cinco)
+    cuenta("silla pasa a valer 6", cuatro.set(Palabra("silla"), 6), cuatro)
     cuenta("se quita taza", cinco.delete(Palabra("taza")), cinco)
+    cuenta("se pone mancha", con("mancha", desde=cinco), cinco)
     cuenta("dos con el mismo hash", con("descosido", "limosnador"))
+    print("poner taza otra vez con un 4 devuelve el mismo árbol:", con("taza", desde=cinco) is cinco)
     # endregion

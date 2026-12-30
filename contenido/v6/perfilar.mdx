@@ -110,7 +110,7 @@ En la prueba, un hilo lee mil veces las cartas y otro mil veces las noticias. Sa
 
 <Salida ejemplo="perfilar/varios-hilos" paso="ejecutar" />
 
-`main` no está en ninguna de las dos, porque la pila de un hilo empieza en su propia función.
+`main` no está en ninguna de las dos, porque <C id="hilos" a="la-pila-de-un-hilo-tiene-el-tamaño-puesto-de-antemano">cada hilo tiene su pila</C>, y empieza en la función que se le ha dado.
 
 ## Miles de pilas en un dibujo
 
@@ -137,9 +137,9 @@ De izquierda a derecha no pasa el tiempo. Las cajas van por orden alfabético pa
 
 Un dibujo que no se ha visto nunca se lee de arriba abajo. Se buscan los tramos más anchos del borde de arriba, porque una caja ancha sin nada encima es una función que está gastando el procesador ella misma. De ahí se va bajando, de la que trabaja a la que se lo ha pedido, hasta dar con una que se pueda cambiar. En el nuestro, el tramo más ancho es de `contar_palabras`, y al bajar se ve que quien más trabajo le da es `leer_cartas`.
 
-Las torres altas llaman la atención, y la altura solo dice cuántas funciones hay a medias. Una que se llame a sí misma veinte veces levanta veinte pisos aunque apenas gaste. El dibujo tampoco dice cuántas veces se ha llamado a cada función. Una caja ancha puede ser de una llamada muy larga o de un millón muy cortas <F id="gregg-2026-cpu-flamegraphs" en="«3. Description»" />, y con muestras no hay manera de distinguirlas. Para eso hacen falta los apuntes de antes.
+Las torres altas llaman la atención, pero la altura solo dice cuántas funciones hay a medias. Una que se llame a sí misma veinte veces levanta veinte pisos aunque apenas gaste. El dibujo tampoco dice cuántas veces se ha llamado a cada función. Una caja ancha puede ser de una llamada muy larga o de un millón muy cortas <F id="gregg-2026-cpu-flamegraphs" en="«3. Description»" />, y con muestras no hay manera de distinguirlas. Para eso hacen falta los apuntes de antes.
 
-Lo más fácil es equivocarse al comparar dos, porque los anchos son partes de un total y el total también cambia. Si alguien consigue leer las cartas en la mitad de tiempo, de cada cien muestras de antes quedan setenta, que son 30 de las cartas, 30 de las noticias y 10 de los avisos. Las noticias han pasado del 30 al 43 % sin que nadie las toque, y parece que van peor. Por eso se comparan las muestras o los segundos, y no los tantos por ciento.
+Donde más fácil es equivocarse es al comparar dos, porque los anchos son partes de un total y el total también cambia. Si alguien consigue leer las cartas en la mitad de tiempo, de cada cien muestras de antes quedan setenta, que son 30 de las cartas, 30 de las noticias y 10 de los avisos. Las noticias han pasado del 30 al 43 % sin que nadie las toque, y parece que van peor. Por eso se comparan las muestras o los segundos, y no los tantos por ciento.
 
 En la lámina está este dibujo al lado de otro. Son del mismo programa, con otras opciones del compilador:
 
@@ -232,7 +232,9 @@ Cada núcleo lleva unos cuantos registros que suman uno cuando pasa algo dentro 
 
 En el paseo hemos juntado dos herramientas para sacar un número que con ellos sale de una vez. Son cuatro instrucciones por casilla. En orden tardan 11,1 ciclos, un <T id="ipc">IPC</T> de 0,36. A saltos, 444,7, que es un IPC de 0,009. Un IPC tan bajo dice que el núcleo se pasa casi todo el tiempo esperando.
 
-Un contador dice cuántas veces ha pasado algo, y lo que interesa es cuánto tiempo se ha ido en ello. Mil millones de fallos de caché son muchos si el programa ha leído dos mil millones de veces, y si ha leído un billón, casi no se notan <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.9, p. 85" />. Por eso se mira cada cuántas instrucciones pasa y se pone al lado lo que cuesta. Bakhvalov lo hizo con Stockfish, que juega al ajedrez. Falla un salto cada 215 instrucciones y ejecuta 1,8 por ciclo, así que hay un fallo cada 120 ciclos <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.11, pp. 92 y 93" />. Como cada uno cuesta entre 10 y 25 <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.8, p. 84" />, se llevan entre el 8 y el 21 % del tiempo, y merece la pena buscar esos saltos. CloverLeaf, que calcula cómo se mueve un fluido, falla uno cada 2416 instrucciones y ejecuta 0,2 por ciclo <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.11, p. 92" />. Entre un fallo y otro pasan unos doce mil ciclos, y aunque desaparecieran todos no se ganaría ni un cuarto de punto.
+Un contador dice cuántas veces ha pasado algo, y lo que interesa es cuánto tiempo se ha ido en ello. Mil millones de fallos de caché son muchos si el programa ha leído dos mil millones de veces, y si ha leído un billón, casi no se notan <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.9, p. 85" />. Por eso se mira cada cuántas instrucciones pasa y se pone al lado lo que cuesta.
+
+Bakhvalov lo hizo con Stockfish, que juega al ajedrez. Falla un salto cada 215 instrucciones y ejecuta 1,8 por ciclo, así que hay un fallo cada 120 ciclos <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.11, pp. 92 y 93" />. Cada uno cuesta entre 10 y 25 <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.8, p. 84" />, y a nosotros nos salieron unos veinte en <C id="prediccion-de-saltos" a="contar-los-ciclos-de-un-fallo-con-un-cronómetro" />. Se llevan entonces entre el 8 y el 21 % del tiempo, y merece la pena buscar esos saltos. CloverLeaf, que calcula cómo se mueve un fluido, falla uno cada 2416 instrucciones y ejecuta 0,2 por ciclo <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.11, p. 92" />. Entre un fallo y otro pasan unos doce mil ciclos, y aunque desaparecieran todos no se ganaría ni un cuarto de punto.
 
 Los contadores también sirven para muestrear. Se pone uno de forma que se desborde cada cierto número de sucesos, y al desbordarse interrumpe al programa <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.4.2, pp. 111 y 112" />. Estorba menos que una señal, por debajo del 1 % <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.4.1, p. 111" />. Contando ciclos sale un perfil como el nuestro. Contando fallos de caché sale el reparto de los fallos, y se ve qué función los provoca aunque no sea la que más tiempo gasta.
 

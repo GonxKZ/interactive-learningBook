@@ -37,7 +37,7 @@ export interface Parada {
    * Si su nombre se escribe en la estampa: en todas, o solo en la que va a lo ancho del libro. El sitio lo busca
    * `llamadas.ts`.
    */
-  readonly enLaEstampa?: 'siempre' | 'a-lo-ancho';
+  readonly enLaEstampa?: 'siempre' | 'a-lo-ancho' | 'en-estrecho';
   /** Con `false` no sale en el hilo de paradas: se llega tocándola o desde otra pieza. */
   readonly enElHilo?: boolean;
   /** Si la parada enseña varias iguales a la vez: a cuál se acerca al volver a tocarla, y desde dónde se mira cada una. */

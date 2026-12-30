@@ -15,7 +15,7 @@ import type { Plano } from './con-su-montaje.ts';
 import { conPasoAdelante, encuadrar, PASO_ADELANTE } from './encuadre.ts';
 import type { Hueco } from './encuadre.ts';
 import type { MontajeLeido } from '../montaje/contrato.ts';
-import { nombresDeLaEstampa, PAPELES } from './estampas.ts';
+import { nombradorDe, PAPELES } from './estampas.ts';
 import type { Tamano } from './estampas.ts';
 import { esquinasDelLetrero, laMasPequena, LEGIBLE, letrerosDe, letrerosDePieza } from './legible.ts';
 import type { Acercarse, Letrero } from './legible.ts';
@@ -68,12 +68,13 @@ const SE_PIERDE = 0.17;
 const DE_CERCA = { desde: 1.4, hasta: 2 } as const;
 /** Un dibujo apaisado cabe mejor girado en una página estrecha. Se gira si con eso sale al menos así de grande. */
 const GIRADO = { grados: -52, desde: 1.3 } as const;
-/** Cuántas piezas lleva el hilo, cuántos nombres la estampa y cuántas letras, como mucho, un nombre. */
+/** Cuántas piezas lleva el hilo. */
 const EN_EL_HILO = 16;
-const NOMBRES: Readonly<Record<Tamano, { readonly cuantos: number; readonly letras: number }>> = {
-  ancho: { cuantos: 9, letras: 30 },
-  estrecho: { cuantos: 4, letras: 20 },
-};
+/** Cuántos nombres lleva la estampa, con cuántas piezas más se prueba si alguno no cabe y lo largo que puede ser uno. */
+const NOMBRES = {
+  ancho: { cuantos: 9, suplentes: 6, letras: 30 },
+  estrecho: { cuantos: 4, suplentes: 4, letras: 20 },
+} as const satisfies Readonly<Record<Tamano, object>>;
 
 const TAMANOS = ['ancho', 'estrecho'] as const satisfies readonly Tamano[];
 
@@ -481,38 +482,40 @@ export function planoDe(
     return paradas;
   };
   const nombreDe = (id: IdPieza): string => piezas.find((una) => una.id === id)?.nombre ?? '';
-  /** Los nombres que caben en una estampa sin tapar nada ni cruzar otra pieza. */
+  /** Los nombres que caben en una estampa sin tapar nada, ni cruzar otra pieza, ni tachar lo que hay escrito. */
   const nombradasEn = (tamano: Tamano): ReadonlySet<IdPieza> => {
-    const { cuantos, letras } = NOMBRES[tamano];
+    const { cuantos, suplentes, letras } = NOMBRES[tamano];
     const cortas = dibujadas.filter((id) => Array.from(nombreDe(id)).length <= letras);
-    let elegidas = principales(cortas, comparar, cuantos);
-    // Al quitar uno se recolocan los demás, y puede que a otro le toque peor sitio: se mira hasta que quepan todos.
-    for (;;) {
-      const quedan = elegidas;
-      const paradas = sinNombres.map((parada): Parada => ({
-        ...parada,
-        ...(quedan.has(parada.pieza) ? { enLaEstampa: 'siempre' } : {}),
-      }));
-      const guion: Guion = {
-        reposo: { ancho: poseCorta(reposo.ancho), estrecho: poseCorta(reposo.estrecho) },
-        paradas,
-        montajeEn: () => enReposo,
-        casos: {},
-      };
-      elegidas = new Set(
-        nombresDeLaEstampa(guion, tamano, nombreDe).flatMap(({ pieza, pisa, tapa }) =>
-          pisa === 0 && tapa === 0 ? [pieza] : [],
+    const candidatas = [...principales(cortas, comparar, cuantos + suplentes)];
+    const nombrar = nombradorDe(enReposo.solidos, poseCorta(reposo[tamano]), tamano, nombreDe);
+    /** De unas cuantas, las que no tienen un sitio limpio si se escriben todas. */
+    const sinSitio = (cuales: readonly IdPieza[]): readonly IdPieza[] => {
+      const limpios = new Set(
+        nombrar(piezas.flatMap(({ id }) => (cuales.includes(id) ? [id] : []))).flatMap((una) =>
+          una.pisa + una.tapa + una.tacha === 0 ? [una.pieza] : [],
         ),
       );
-      if (elegidas.size === quedan.size) return elegidas;
+      return cuales.filter((id) => !limpios.has(id));
+    };
+    // Se quitan de una en una, empezando por la que menos importa: con una menos, a otra le puede quedar sitio.
+    let elegidas = candidatas.slice(0, cuantos);
+    for (let malas = sinSitio(elegidas); malas.length > 0; malas = sinSitio(elegidas))
+      elegidas = elegidas.filter((id) => id !== malas.at(-1));
+    // En el hueco que dejan se prueba con las siguientes.
+    for (const otra of candidatas.slice(cuantos)) {
+      if (elegidas.length === cuantos) break;
+      const conElla = [...elegidas, otra];
+      if (sinSitio(conElla).length === 0) elegidas = conElla;
     }
+    return new Set(elegidas);
   };
   const [aLoAncho, enEstrecho] = [nombradasEn('ancho'), nombradasEn('estrecho')];
   return {
     reposo: { ancho: poseCorta(reposo.ancho), estrecho: poseCorta(reposo.estrecho) },
     paradas: sinNombres.map((parada): Parada => {
-      if (!aLoAncho.has(parada.pieza)) return parada;
-      return { ...parada, enLaEstampa: enEstrecho.has(parada.pieza) ? 'siempre' : 'a-lo-ancho' };
+      const [enUna, enOtra] = [aLoAncho.has(parada.pieza), enEstrecho.has(parada.pieza)];
+      if (!enUna && !enOtra) return parada;
+      return { ...parada, enLaEstampa: enUna && enOtra ? 'siempre' : enUna ? 'a-lo-ancho' : 'en-estrecho' };
     }),
     casos: Object.fromEntries(recorridos.map((recorrido) => [recorrido.id, casoDe(recorrido)])),
   };

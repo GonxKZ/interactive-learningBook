@@ -1,6 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
-import { analizarMarcado, aTextoPlano, escribirMarcado } from './marcado.ts';
+import { faltasDeTexto } from '#aplicacion/laboratorio/texto.ts';
+import { analizarMarcado, aTextoPlano, citarCodigo, escribirMarcado } from './marcado.ts';
 import type { Fragmento } from './marcado.ts';
 
 const especiales = fc.constantFrom(
@@ -65,6 +66,18 @@ describe('leyes del marcado', () => {
       for (const fuente of [`${palabra}${marca}${texto}${marca}`, `${marca}${texto}${marca}${palabra}`]) {
         expect(analizarMarcado(fuente).errores).not.toEqual([]);
       }
+    },
+  );
+
+  test.prop([conMarcas], { examples: [['`('], ['(`'], ['«'], ['»`']] })(
+    'lo que escribe otro se cita entero, y sus paréntesis y sus comillas no se le cuentan a la frase',
+    (escrito) => {
+      const citado = citarCodigo(escrito);
+      expect(aTextoPlano(citado, String)).toBe(
+        escrito === '' || escrito.includes('`') ? `«${escrito}»` : escrito,
+      );
+      expect(faltasDeTexto(`Lee ${citado} y sigue.`, 'frase')).toEqual([]);
+      expect(faltasDeTexto(`Lee (${citado} y sigue.`, 'frase')).toEqual(['abre (, pero no lo cierra']);
     },
   );
 

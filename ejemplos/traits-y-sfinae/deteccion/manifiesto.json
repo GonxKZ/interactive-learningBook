@@ -3,7 +3,10 @@
   "titulo": "¿Se puede escribir esto?",
   "determinista": true,
   "archivos": [
-    "vaciar.cpp"
+    "vaciar.cpp",
+    "olvido.cpp",
+    "pronto.cpp",
+    "entera.cpp"
   ],
   "pasos": [
     {
@@ -26,6 +29,90 @@
         "salida": {
           "contiene": "[] 0\ntrue false\n[]"
         }
+      }
+    },
+    {
+      "id": "olvido",
+      "titulo": "Con otro tipo por defecto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra olvido.cpp -o olvido && ./olvido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "olvido-clang",
+      "titulo": "Con otro tipo por defecto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra olvido.cpp -o olvido && ./olvido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "pronto",
+      "titulo": "Preguntando antes de tiempo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pronto.cpp -o pronto && ./pronto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "pronto-clang",
+      "titulo": "Preguntando antes de tiempo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pronto.cpp -o pronto && ./pronto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "sin-preguntar",
+      "titulo": "Sin preguntar antes de tiempo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DSIN_PREGUNTAR pronto.cpp -o pronto && ./pronto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "sin-preguntar-clang",
+      "titulo": "Sin preguntar antes de tiempo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DSIN_PREGUNTAR pronto.cpp -o pronto && ./pronto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "entera",
+      "titulo": "Pidiendo primero el tamaño, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c entera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid application of ‘sizeof’ to incomplete type ‘Carta’"
+      }
+    },
+    {
+      "id": "entera-clang",
+      "titulo": "Pidiendo primero el tamaño, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c entera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid application of 'sizeof' to an incomplete type 'Carta'"
       }
     }
   ]

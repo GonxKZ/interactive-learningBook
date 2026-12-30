@@ -1,0 +1,28 @@
+{
+  "id": "evaluacion-perezosa/agujero-negro",
+  "titulo": "Una suma que se necesita a sí misma",
+  "archivos": [
+    "agujero.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con la marca puesta",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 agujero.c -o agujero && ./agujero",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "sin-marca",
+      "titulo": "La misma suma sin la marca",
+      "orden": "sed '/codigo = en_ello/d' agujero.c > sin.c && gcc -std=c23 -O2 sin.c -o sin && exec ./sin > /dev/null",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

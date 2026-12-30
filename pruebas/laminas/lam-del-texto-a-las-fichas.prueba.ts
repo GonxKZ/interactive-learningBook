@@ -29,7 +29,7 @@ interface Corte {
 const RENGLON =
   /^ *(?<columna>\d+) {2}(?<clase>\S+) +(?<texto>.*?) *por (?<camino>[\d ]+) · vale tras (?<vale>.+)$/u;
 const numeros = (escritos = ''): readonly number[] => (escritos.match(/\d+/gu) ?? []).map(Number);
-const cortesDe = (paso: string, { texto }: Linea): readonly Corte[] => {
+const cortesDe = (paso: string, { texto }: Pick<Linea, 'texto'>): readonly Corte[] => {
   const [, detras = ''] = loQueDijo(paso).split(`«${texto}»\n`);
   const suyos = detras.split('\n\n')[0]?.split('\n') ?? [];
   const cortes = suyos.flatMap((renglon): readonly Corte[] => {
@@ -138,6 +138,9 @@ describe('lo que dice L', () => {
   it('lo que se cuenta y no se dibuja también es verdad', () => {
     const conEsta = (linea: string): readonly string[] => errores(enSuelo(linea));
     expect(conEsta('    si p . y < 0.0 y p . vy < 0.0 {')).toEqual([]);
+    expect(conEsta('    si py < 0.0 y p.vy < 0.0 {')).toEqual(['py no está declarado aquí.']);
+    // En el sitio de la segunda `y`, a la gramática sí le importa qué nombre es.
+    expect(conEsta('    si p.y < 0.0 p p.vy < 0.0 {')).toContain('Entre 0.0 y p falta algo.');
     expect(conEsta('    si p.y < 0.0y p.vy < 0.0 {')).toContain('0.0y no es un número ni un nombre.');
     expect(conEsta('    si p.si < 0.0 y p.vy < 0.0 {')).toContain(
       'si es una palabra de L y no puede ser un nombre.',
@@ -164,8 +167,11 @@ describe('los números de los relatos', () => {
     const cuantos = Array.from(buena.texto).filter((signo) => signo === ' ').length;
     expect([buena.texto.length, cuantos, buena.fichas.length]).toEqual([31, 12, 13]);
     expect(numeros(loQueDijo('camina').split('\n\n')[0]?.split('\n').at(-1))).toEqual([31, 13, 52]);
-    expect(leido('automata')).toContain('los 31 caracteres de la línea cuestan 52 consultas');
-    expect(LINEAS.apretada.texto).toHaveLength(31 - 5);
+    const trozos = cortesDe('camina', buena);
+    expect(trozos.map(({ camino }) => camino.length).reduce((a, b) => a + b, -1)).toBe(52);
+    expect(trozos.filter(({ clase }) => clase === 'hueco')).toHaveLength(9);
+    expect(leido('automata')).toContain('en 22 trozos, trece fichas y nueve huecos');
+    expect(leido('automata')).toContain('Son 31 y otras 21, que hacen 52 consultas');
     expect([LINEAS.pegada.fichas.length, LINEAS.sinPunto.fichas.length]).toEqual([11, 12]);
     expect(LINEAS.troceada.fichas).toHaveLength(19);
     for (const [signo, codigo] of [
@@ -180,9 +186,9 @@ describe('los números de los relatos', () => {
 
   it('los de la tabla', () => {
     const deCada = loQueDijo('casillas').split('sin la de las palabras reservadas');
-    expect(numeros(deCada[0])).toEqual([57, 47, 91, 5187, 1842]);
+    expect(numeros(deCada[0])).toEqual([57, 47, 91, 35, 5187, 1842]);
     expect(numeros(deCada[1]).slice(0, 3)).toEqual([23, 13, 72]);
-    for (const numero of ['57', '47', '91', '5187', '1842', '23', '72'])
+    for (const numero of ['57', '47', '91', '35', '5187', '1842', '23', '72'])
       expect(leido('automata')).toMatch(new RegExp(String.raw`\b${numero}\b`, 'u'));
   });
 
@@ -194,11 +200,29 @@ describe('los números de los relatos', () => {
   });
 
   it('los de los ceros seguidos se suman', () => {
-    const consultas = (ceros: number): number => (ceros * (ceros + 1)) / 2;
-    expect(consultas(10)).toBe(55);
-    expect(consultas(1000)).toBe(500_500);
-    // En `007` se ve: la marca se queda en el primer cero, y para el segundo se vuelve a leer lo que faltaba.
-    const deCeros = cortesDe('camina', LINEAS.ceros).filter(({ clase }) => clase === 'entero');
-    expect(deCeros.map(({ camino }) => camino.length - 1)).toEqual([3, 2, 1]);
+    // Desde cada cero se lee hasta el `;`, que también se mira.
+    const consultas = (ceros: number): number => ((ceros + 1) * (ceros + 2)) / 2 - 1;
+    const diez = cortesDe('camina', { texto: '    sea n = 0000000000;' });
+    const deCada = diez.filter(({ clase }) => clase === 'entero').map(({ camino }) => camino.length);
+    expect(deCada).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
+    expect(deCada.reduce((a, b) => a + b)).toBe(consultas(10));
+    expect(consultas(10)).toBe(65);
+    expect(consultas(1000)).toBe(501_500);
+    expect(leido('ultimo-bueno')).toContain('que suman 65. Con mil ceros serían 501 500.');
+  });
+
+  it('los de los espacios que se pueden quitar', () => {
+    const cortes = (texto: string): readonly string[] =>
+      partirEnFichas(texto).fichas.flatMap(({ clase, lexema }) => (clase === 'fin' ? [] : [lexema]));
+    const trece = buena.fichas.map(({ texto }) => texto);
+    expect(cortes(LINEAS.apretada.texto)).toEqual(trece);
+    expect(LINEAS.apretada.texto).toHaveLength(31 - 5);
+    // Sin el sangrado, tampoco cambian. Con uno menos de los otros tres, sí.
+    const sinSangrado = LINEAS.apretada.texto.trimStart();
+    expect(cortes(sinSangrado)).toEqual(trece);
+    const quedan = Array.from(sinSangrado.matchAll(/ /gu), ({ index }) => index);
+    expect(quedan).toHaveLength(3);
+    for (const cual of quedan)
+      expect(cortes(sinSangrado.slice(0, cual) + sinSangrado.slice(cual + 1))).not.toEqual(trece);
   });
 });

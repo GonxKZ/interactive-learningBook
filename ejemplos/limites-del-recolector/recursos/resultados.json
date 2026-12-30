@@ -1,0 +1,89 @@
+{
+  "id": "limites-del-recolector/recursos",
+  "huella": "2b330bb4b910d19c4e7c079da9fed4c6a39ca847e165146ccd553424ccaf6501",
+  "huellas": {
+    "manifiesto": "07331b07cc3e032b3b901eb1ea709db32d81a56f423370cb9d7a2ee7b6ca0cfb",
+    "archivos": [
+      {
+        "nombre": "Numeros.java",
+        "huella": "adc52e37608a6e9248b1f368a477520bb12d8b96d0d5830e5ac713d09280844a"
+      },
+      {
+        "nombre": "Pesa.java",
+        "huella": "485b4c001b32eb3828317b7069755d4694d42888c76abbfdc5660e3fddd89878"
+      },
+      {
+        "nombre": "Insiste.java",
+        "huella": "bd024a6b2cd5f4124c50134c9fa6ffd694344b8a11f9b36762fd10af6bbc20d1"
+      },
+      {
+        "nombre": "Cerrojo.java",
+        "huella": "4a870cdbfb5a3a6efa5257b5ac59b508ac0359957d11adf946aba765a50393ee"
+      },
+      {
+        "nombre": "Copia.java",
+        "huella": "29e9db5a82582979acadc251a55fed4bb5ebb9d47a24bedaed95e3f674751b15"
+      },
+      {
+        "nombre": "saludo.txt",
+        "huella": "133ee989293f92736301280c6f14c89d521200c17dcdcecca30cd20705332d44"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:48:05.213Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 52.65
+  },
+  "pasos": [
+    {
+      "id": "numeros",
+      "orden": "javac Numeros.java && java Numeros > escrito.txt 2> errores.txt < /dev/null; cat escrito.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0  /dev/null\n1  escrito.txt\n2  errores.txt\n3  /usr/lib/jvm/java-21-openjdk-amd64/lib/modules\n4  saludo.txt\n5  libre\n",
+      "errores": ""
+    },
+    {
+      "id": "pesa",
+      "orden": "javac Pesa.java && java Pesa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada archivo abierto, 176 bytes del montón\nen eden caben 24 MiB, que son 142987 archivos\n",
+      "errores": ""
+    },
+    {
+      "id": "insiste",
+      "orden": "javac Insiste.java && ulimit -n 256 && java Insiste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin cerrar, los 1000 en 344 ms, con 8 recogidas\ncerrando, los 1000 en 40 ms\nno-existe.txt (No such file or directory), después de 10 recogidas\n",
+      "errores": ""
+    },
+    {
+      "id": "cerrojo",
+      "orden": "javac Cerrojo.java && java Cerrojo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se acaba el hilo caja: For input string: \"12,50\"\ndos segundos después de recoger: java.util.concurrent.locks.ReentrantLock@45ee12a7[Locked by thread caja]\n",
+      "errores": ""
+    },
+    {
+      "id": "copia",
+      "orden": "javac Copia.java && java Copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con finally: No space left on device. Tras 20 intentos quedan abiertos 20\ncon try: No space left on device. Tras 20 intentos quedan abiertos 0\n",
+      "errores": ""
+    }
+  ]
+}

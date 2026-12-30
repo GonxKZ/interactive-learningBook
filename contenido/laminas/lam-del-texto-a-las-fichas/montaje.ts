@@ -51,7 +51,8 @@ function linea(estado: Estado): readonly Solido[] {
     esta.sueltos.includes(i) ||
     esta.fichas.some(({ desde, texto }) => i >= desde && i < desde + texto.length);
   const luzDe = (i: number, hueco: boolean): number => {
-    if (hueco && habla === 'huecos') return 1;
+    // Hablando de los huecos se encienden todos, y si se están leyendo, los leídos.
+    if (hueco && habla === 'huecos') return lee === undefined || (i >= lee.desde && i <= cabeza) ? 1 : 0;
     if (dice !== undefined && habla === 'texto') return esta.sueltos.includes(i) ? 1 : 0;
     if (i < cortados || lee === undefined) return 0;
     if (i === cabeza) return 1;
@@ -86,7 +87,7 @@ const COLUMNAS = 19;
  */
 const ELEGIDOS: ReadonlyMap<number, readonly [fila: number, columna: number]> = new Map([
   [0, [1, 7]],
-  [1, [2, 7]],
+  [1, [2, 6]],
   [4, [0, 7]],
   [3, [0, 8]],
   [20, [1, 5]],
@@ -302,7 +303,8 @@ function surcos({ linea: esta, cortados, habla, luces, empate, mira, dice }: Est
           pieza,
           [en[0], SUELO + 0.5, 1.2],
           [en[0], SUELO + 0.8, en[2] - 1.05],
-          { arco: 0.6, tendida: habla === pieza && luz === 1 },
+          // En reposo no cae ninguna: están todas en su surco.
+          { arco: 0.6, tendida: habla !== undefined && luz === 1 },
           cae,
         ),
       ];

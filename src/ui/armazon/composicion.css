@@ -56,10 +56,12 @@
 
   /*
    * El párrafo que presenta algo no se queda en la página anterior. Con un simulador sí puede: su cabecera casi llena una
-   * página, y para llevar el párrafo con ella Chrome lo partía en dos renglones sueltos y dejaba en blanco lo demás.
+   * página, y para llevar el párrafo con ella Chrome lo partía en dos renglones sueltos y dejaba en blanco lo demás. Y con
+   * una imagen que puede pasar a la página siguiente, para que el texto llene la suya (en-su-pliego.ts).
    */
-  .paginas > p:has(+ :is(ul, ol, pre, figure:not(.banco-marco), .tabla, blockquote)),
-  .paginas > p:has(+ [hidden] + :is(ul, ol, pre, figure:not(.banco-marco), .tabla, blockquote)) {
+  .paginas > p:has(+ :is(ul, ol, pre, figure:not(.banco-marco, [data-flota]), .tabla, blockquote)),
+  .paginas
+    > p:has(+ [hidden] + :is(ul, ol, pre, figure:not(.banco-marco, [data-flota]), .tabla, blockquote)) {
     break-after: avoid;
   }
 
@@ -80,7 +82,7 @@
 
   /* Una tabla se parte entre filas, con dos a cada lado como poco, y repite su cabecera. */
   .paginas thead,
-  .paginas tbody > tr:first-child {
+  .paginas tbody > tr:first-child:not(:last-child) {
     break-after: avoid;
   }
 

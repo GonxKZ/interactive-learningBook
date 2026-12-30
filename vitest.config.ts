@@ -17,6 +17,9 @@ export default defineConfig({
     globals: false,
     clearMocks: true,
     restoreMocks: true,
+    // `pruebas/arquitectura/reglas.prueba.ts` carga los tipos del proyecto entero, que ya no caben en los 4 GB que pone Node.
+    // Es un tope: las demás pruebas gastan lo de siempre.
+    execArgv: ['--max-old-space-size=8192'],
     // Con el código preparado para mutar, una prueba larga tarda varias veces más. De los mutantes que no acaban se
     // ocupa Stryker, que lleva su propio tiempo.
     testTimeout: process.env['MESAS_DE_LA_MUTACION'] === undefined ? 20_000 : 240_000,

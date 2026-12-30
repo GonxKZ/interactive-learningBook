@@ -166,7 +166,7 @@ Por arriba está lo más viejo. Como cada tarea se parte por la mitad, lo más v
 
 <Salida ejemplo="robo-de-trabajo/robo" paso="extremos" />
 
-Por abajo se roban migajas y hay que volver enseguida, y además el ladrón y el dueño irían a la misma punta, con lo que tendrían que ponerse de acuerdo en cada tarea. Con uno en cada lado solo se encuentran cuando queda una.
+Por abajo se roban trozos mucho más pequeños y hay que volver enseguida, y además el ladrón y el dueño irían a la misma punta, con lo que tendrían que ponerse de acuerdo en cada tarea. Con uno en cada lado solo se encuentran cuando queda una.
 
 ## La cola de Chase y Lev
 
@@ -249,7 +249,7 @@ Se ve cómo ha ido. Las zonas de fuera, que no cuestan nada, son casi enteras de
 
 Los porcentajes no son iguales porque el portátil estaba haciendo más cosas y a unos hilos les ha tocado menos procesador que a otros. En un reparto a mano, el que menos tuviera habría retrasado a todos, y aquí solo ha hecho menos.
 
-Se han hecho 1024 trozos con 38 robos. Que sean tan pocos no es suerte. Robert Blumofe y Charles Leiserson demostraron que, robando al azar, se tarda de media T₁/P + O(T∞) <F id="mit-6172-2018-lec07" en="diap. 58" />. Es el tope del voraz, y sin nadie que lleve la lista. En el curso del MIT dan la idea en cuatro líneas:
+Se han hecho 1024 trozos con 34 robos. Que sean tan pocos no es suerte. Robert Blumofe y Charles Leiserson demostraron que, robando al azar, se tarda de media T₁/P + O(T∞) <F id="mit-6172-2018-lec07" en="diap. 58" />. Es el tope del voraz, y sin nadie que lleve la lista. En el curso del MIT dan la idea en cuatro líneas:
 
 - En cada momento, un trabajador hace una tarea o intenta robar.
 - Lo que gastan entre todos trabajando es T₁.
@@ -266,7 +266,7 @@ Si los robos son pocos, da igual que sean caros. Lo que se repite un millón de 
 
 <Salida ejemplo="robo-de-trabajo/robo" paso="precio" />
 
-La unidad es una suma que espera a la anterior, un ciclo. Una tarea cuesta 14, y crear un hilo, más de ochenta mil. Con un cerrojo en la cola sale por algo más del doble, aunque nunca haya que esperar.
+La unidad es una suma que espera a la anterior, un ciclo, y de cada cosa se da la vez que menos ha tardado. Una tarea cuesta 21, y crear un hilo, unas noventa mil. Con un cerrojo en la cola sale por algo más del doble, aunque nunca haya que esperar.
 
 A esto le llaman en Cilk el principio de *primero el trabajo*. El camino sin robos tiene que parecerse todo lo posible a un programa sin hilos, y lo que haga falta de más se carga al que roba <F id="mit-6172-2018-lec13" en="diap. 26" />. Nuestra cola lo cumple. El dueño lee, escribe y pone una valla. El ladrón pone otra, compara siempre y a veces se va sin nada.
 
@@ -276,7 +276,7 @@ Importa porque hay que comparar con el programa sin hilos, y no con el paralelo 
 
 <Desarrolla tema="el-tamano-de-la-tarea" />
 
-Con tareas de una suma, catorce ciclos son muchísimo, así que se pone un umbral, y con menos elementos que eso ya no se crean más tareas y se sigue en serie.
+Con tareas de una suma, veintiún ciclos son muchísimo, así que se pone un umbral, y con menos elementos que eso ya no se crean más tareas y se sigue en serie.
 
 <Codigo ejemplo="robo-de-trabajo/robo" archivo="ordena.cpp" region="a-la-vez" />
 
@@ -288,7 +288,7 @@ Con umbral 1 hay una tarea por número, y el programa cuesta un tercio más ante
 
 Entre los dos extremos hay mucho sitio, y no hace falta afinar. Si cada tarea hace cien veces más trabajo del que cuesta crearla, el sobrecoste se queda en un 1 %. Después hay que comprobar que siguen quedando muchas más tareas que hilos.
 
-En el dibujo no hemos puesto umbral porque los trozos ya son grandes. El más barato tiene 256 puntos que se disparan a la primera vuelta. Aunque cada uno costase una sola suma, ya serían dieciocho veces lo que cuesta la tarea.
+En el dibujo no hemos puesto umbral porque los trozos ya son grandes. El más barato tiene 256 puntos que se disparan a la primera vuelta. Aunque cada uno costase una sola suma, ya serían doce veces lo que cuesta la tarea.
 
 ## Dos hermanas y una suma
 
@@ -344,7 +344,7 @@ Nuestro equipo es una biblioteca y no puede hacer eso. El que roba se lleva la t
 
 <Salida ejemplo="robo-de-trabajo/robo" paso="pilas" />
 
-Con un hilo son diez, una por cada tamaño, de 512 filas a una. Con ocho, alguna pila ha llegado a tener 18. Con tareas pequeñas no importa. En una recursión muy honda habría que contar con ello al decidir el tamaño de la pila.
+Con un hilo son diez, una por cada tamaño, de 512 filas a una. Con ocho, alguna pila ha llegado a tener 15. Con tareas pequeñas no importa. En una recursión muy honda habría que contar con ello al decidir el tamaño de la pila.
 
 ## Lo mismo en C++26
 

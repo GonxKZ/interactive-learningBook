@@ -1,0 +1,34 @@
+{
+  "id": "limites-del-recolector/excepcion",
+  "titulo": "Una excepción que guarda un archivo abierto",
+  "archivos": [
+    "apunta.py",
+    "texto.py",
+    "saludo.txt"
+  ],
+  "pasos": [
+    {
+      "id": "guardada",
+      "titulo": "Guardando la excepción",
+      "orden": "ulimit -n 256 && python3 apunta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y el siguiente falla"
+        }
+      }
+    },
+    {
+      "id": "solo-el-texto",
+      "titulo": "Guardando solo su texto",
+      "orden": "ulimit -n 256 && python3 texto.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abiertos los 1000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

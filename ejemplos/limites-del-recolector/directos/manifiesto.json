@@ -1,0 +1,14 @@
+{
+  "id": "limites-del-recolector/directos",
+  "titulo": "Memoria de fuera del montón, con un tope",
+  "archivos": ["Directos.java"],
+  "pasos": [
+    {
+      "id": "directos",
+      "titulo": "Con un tope de 64 MiB",
+      "orden": "javac Directos.java && java -XX:MaxDirectMemorySize=64m -Xlog:gc:file=r:none Directos && echo \"recogidas por un System.gc(): $(grep -c 'Pause.*System.gc()' r)\"",
+      "espera": { "clase": "exito", "salida": { "contiene": "recogidas por un System.gc(): 15" } }
+    }
+  ],
+  "determinista": false
+}

@@ -123,7 +123,8 @@ const conHoja = diseccion !== undefined && reclamarHoja(Astro.locals);
       <span>Se lee:</span> <Marcado texto={diseccion.seLee} />
     </p>
     <script>
-      import './diseccion-viva.ts';
+      import { traerAlAcercarse } from '#ui/armazon/al-acercarse.ts';
+      traerAlAcercarse('diseccion-viva', () => import('./diseccion-viva.ts'));
     </script>
   </figure>
 )}

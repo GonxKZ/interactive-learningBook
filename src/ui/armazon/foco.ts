@@ -4,6 +4,13 @@ import { hayDialogoEncima } from './encima.ts';
 const ENFOCABLES =
   'a[href], button:not(:disabled), summary, input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
 
+/**
+ * Lo que el tabulador se salta: lo que ahora no se ve, y lo que repite otra cosa, como los nombres de un dibujo. Si se le
+ * diera el foco a algo escondido no lo cogería, y la tecla no haría nada.
+ */
+const loCoge = (uno: HTMLElement): boolean =>
+  uno.tabIndex >= 0 && uno.checkVisibility({ visibilityProperty: true });
+
 interface Libro {
   readonly paginas: HTMLElement;
   /** El botón de pasar a la siguiente: es lo que hay después de lo último de esta página. */
@@ -30,7 +37,7 @@ export function llevarElTabulador({ paginas, siguiente, pagina, paginaDe, aLaVis
     const antes: HTMLElement[] = [];
     let aqui: HTMLElement | undefined;
     for (const uno of paginas.querySelectorAll<HTMLElement>(ENFOCABLES)) {
-      const suya = paginaDe(uno);
+      const suya = loCoge(uno) ? paginaDe(uno) : null;
       if (suya === null) continue;
       if (suya >= pagina()) {
         aqui = uno;

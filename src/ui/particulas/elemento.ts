@@ -111,19 +111,21 @@ class CajaDeParticulas extends HTMLElement {
     const alSalir = new AbortController();
     this.#alSalir = alSalir;
 
-    // Los pasos que trae dados se repiten cuando la caja está cerca, y no al cargar la página.
-    let atendida = false;
+    // Se pinta mientras se vea uno de los dos dibujos. Se miran ellos, y no la caja entera, porque en un teléfono ocupa
+    // varias páginas y un observador solo cuenta la primera: en la del dibujo no respondía a nada.
+    const seVen = new Set<Element>();
     const cerca = new IntersectionObserver(
-      ([entrada]) => {
-        this.#aLaVista = entrada?.isIntersecting ?? false;
-        if (!this.#aLaVista) return;
-        if (!atendida) this.#empezar(alSalir.signal);
-        atendida = true;
+      (avisos) => {
+        for (const { target, isIntersecting } of avisos) {
+          if (isIntersecting) seVen.add(target);
+          else seVen.delete(target);
+        }
+        this.#aLaVista = seVen.size > 0;
         this.#pedirImagen();
       },
       { rootMargin: '50%' },
     );
-    cerca.observe(this);
+    for (const dibujo of this.querySelectorAll('.caja, .plano')) cerca.observe(dibujo);
     const tamano = new ResizeObserver(() => {
       this.#medir();
     });
@@ -154,6 +156,8 @@ class CajaDeParticulas extends HTMLElement {
       this.#imagen = 0;
       this.#marcha(false);
     });
+    // Este archivo llega cuando hay una caja cerca, y los pasos que trae dados se repiten ya.
+    this.#empezar(alSalir.signal);
   }
 
   disconnectedCallback(): void {

@@ -19,10 +19,12 @@ const lamina: Lamina = {
     'Una clase con funciones virtuales guarda algo más en cada objeto. Eso se cuenta en el capítulo de la herencia.',
   ],
   fuentes: [
-    cpp23('§6.7.2, §7.5.2, §11.4.1, §11.4.9.3 y §11.8.1'),
+    cpp23('§§6.7.1 a 6.7.3, 7.5.2, 7.6.5, 11.4, 11.8.1, 11.9.3 y 14.3'),
     itanium('§3.1.2.1 y §5.1.2'),
-    guia('C.2 y C.40'),
-    psabi('§3.1.2 y §3.2.3'),
+    guia('C.2, C.40, C.90 y NL.16'),
+    psabi('§3.1.2 y §3.2.3, pp. 19, 26 y 28'),
+    { recurso: '05-1993-stroustrup-hopl2-history-of-cpp-1979-1991', lugar: '§§2.3 y 2.4, pp. 4, 7 y 14' },
+    { recurso: '07-guide-2026-stroustrup-faq', lugar: '«Why is this not a reference?»' },
   ],
   piezas: [
     {
@@ -55,6 +57,20 @@ const lamina: Lamina = {
       ],
       termino: 'invariante-de-clase',
       cita: guia('C.2'),
+    },
+    {
+      id: 'clase/acceso',
+      padre: 'clase',
+      nombre: '`public` y `private`',
+      ingles: 'access specifiers',
+      categoria: 'norma',
+      queEs: 'Dicen en qué partes del programa se puede escribir el nombre de cada miembro.',
+      porQue:
+        'Con los gramos a la vista de todos, la promesa de la clase dependería de todas las líneas del programa.',
+      sinElla: 'Cualquiera podría dejar una ración en 0 gramos.',
+      detalle: ['Se comprueban al compilar, y en el ejecutable no queda nada de ellas.'],
+      termino: 'control-de-acceso',
+      cita: cpp23('§11.8.1, párr. 1'),
     },
     {
       id: 'clase/constructor',
@@ -255,6 +271,12 @@ const lamina: Lamina = {
   ],
   relaciones: [
     {
+      tipo: 'controla',
+      desde: 'clase/acceso',
+      hacia: 'clase/invariante',
+      explicacion: 'Deja fuera a quien podría romper la promesa.',
+    },
+    {
       tipo: 'describe',
       desde: 'clase',
       hacia: 'objeto',
@@ -355,42 +377,217 @@ const lamina: Lamina = {
   ],
   recorridos: [
     {
-      id: 'servir',
-      titulo: 'Qué pasa al escribir `comida.servir()`',
+      id: 'que-queda',
+      titulo: 'Dónde acaba cada línea de la clase',
       pasos: [
-        { pieza: 'clase/funciones', texto: 'El compilador ve que `servir` es pública y deja llamarla.' },
-        { pieza: 'programa/rdi', texto: 'Pone en `rdi` la dirección de `comida` y salta a la función.' },
-        { pieza: 'programa/servir', texto: 'La función suma 12 a esa dirección y escribe un 1.' },
         {
-          pieza: 'objeto/servida',
-          texto: 'El byte 12 pasa de 0 a 1. Los otros quince se quedan como estaban.',
+          pieza: 'objeto',
+          texto: 'De los tres miembros corrientes salen los 16 bytes que tiene cada ración.',
+        },
+        {
+          pieza: 'programa/servir',
+          texto:
+            'De `servir` y `servida` salen dos funciones, que están una sola vez en el ejecutable aunque haya un millón de raciones.',
+        },
+        {
+          pieza: 'clase/estatico',
+          texto: 'A esos 16 bytes la línea `static` no les añade ninguno, aunque también declara un miembro.',
+        },
+        {
+          pieza: 'programa/creadas',
+          texto: 'De ella sale una sola variable para todas, lejos de las raciones.',
+        },
+        {
+          pieza: 'clase/acceso',
+          texto:
+            'De `public` y `private` no sale nada, porque solo las lee el compilador. De la promesa, que es un comentario, tampoco.',
         },
       ],
     },
     {
       id: 'nacer',
-      titulo: 'Qué pasa al crear una ración',
+      titulo: 'Una ración que nace miembro a miembro',
       pasos: [
-        { pieza: 'objeto', texto: 'Hay 16 bytes reservados que todavía no son una ración.' },
-        { pieza: 'objeto/parte', texto: 'Nace la fracción, que llega ya comprobada.' },
-        { pieza: 'objeto/gramos', texto: 'Se guardan los gramos.' },
-        { pieza: 'objeto/servida', texto: 'Se pone el 0 que está escrito en su declaración.' },
+        {
+          pieza: 'objeto',
+          texto:
+            'Hay 16 bytes reservados que todavía no son una ración, porque el constructor no ha empezado.',
+        },
+        { pieza: 'objeto/parte', texto: 'Nace la fracción, que es el primer miembro y llega ya comprobada.' },
+        { pieza: 'objeto/gramos', texto: 'Detrás se guardan los gramos, sin mirar todavía si valen.' },
+        { pieza: 'objeto/servida', texto: 'En el `bool` se pone el 0 que está escrito en su declaración.' },
         {
           pieza: 'clase/constructor',
-          texto: 'El cuerpo mira los gramos. Si no valen, lanza y no hay ración.',
+          texto: 'Con los tres miembros hechos, el cuerpo mira los gramos y, como 250 es más que 0, sigue.',
         },
-        { pieza: 'programa/creadas', texto: 'Si valen, suma uno al contador de todas.' },
+        {
+          pieza: 'programa/creadas',
+          texto: 'Suma uno al contador de todas y termina. Ahora sí hay una ración.',
+        },
+      ],
+    },
+    {
+      id: 'sin-gramos',
+      titulo: 'Una ración de 0 gramos, que no llega a nacer',
+      pasos: [
+        {
+          pieza: 'objeto/gramos',
+          texto:
+            'El 0 se guarda igual que se habría guardado un 250, porque los miembros nacen antes de que nadie los mire.',
+        },
+        {
+          pieza: 'clase/constructor',
+          texto: 'El cuerpo pregunta si es más que 0 y, como no lo es, lanza una excepción.',
+        },
+        { pieza: 'objeto', texto: 'La fracción se destruye, y los 16 bytes vuelven a ser un hueco.' },
+        {
+          pieza: 'programa/creadas',
+          texto: 'No se ha llegado a la línea que suma, así que el contador sigue en 0.',
+        },
+      ],
+    },
+    {
+      id: 'servir',
+      titulo: '`comida.servir()`, hasta el byte que cambia',
+      pasos: [
+        {
+          pieza: 'clase/funciones',
+          texto: 'El compilador ve que `servir` es pública y deja llamarla desde fuera.',
+        },
+        { pieza: 'programa/rdi', texto: 'Pone en `rdi` la dirección de `comida` y salta a la función.' },
+        { pieza: 'programa/servir', texto: 'La función le suma 12 a esa dirección y escribe ahí un 1.' },
+        {
+          pieza: 'objeto/servida',
+          texto: 'El byte 12 pasa de 0 a 1, y los otros quince se quedan como estaban.',
+        },
+      ],
+    },
+    {
+      id: 'preguntar',
+      titulo: '`comida.servida()`, que lee ese byte y no lo toca',
+      pasos: [
+        {
+          pieza: 'programa/rdi',
+          texto: 'Al llamar a `servida`, en `rdi` va otra vez la dirección de `comida`.',
+        },
+        { pieza: 'objeto/servida', texto: 'La función suma 12 y lee ese byte, en el que ahora hay un 1.' },
+        {
+          pieza: 'programa/servida',
+          texto: 'Lo deja en `eax`, donde quien ha llamado va a recoger la respuesta.',
+        },
+      ],
+    },
+    {
+      id: 'otra-racion',
+      titulo: 'Se sirve la cena y no la comida',
+      pasos: [
+        {
+          pieza: 'objeto',
+          texto: 'Se crea `cena`, 1/2 de 400 gramos, con sus propios 16 bytes en otra dirección.',
+        },
+        { pieza: 'programa/rdi', texto: 'Al escribir `cena.servir()`, en `rdi` va la dirección de `cena`.' },
+        {
+          pieza: 'programa/servir',
+          texto: 'La función es la misma de antes, pero suma sus 12 a otra dirección y el 1 cae en la cena.',
+        },
+        {
+          pieza: 'objeto/servida',
+          texto: 'En `comida`, el byte 12 sigue en 0, porque a la función nadie le ha hablado de ella.',
+        },
+      ],
+    },
+    {
+      id: 'una-copia',
+      titulo: '`Racion otra = comida;`, y el contador ni se entera',
+      pasos: [
+        {
+          pieza: 'objeto',
+          texto: 'Los tres miembros se copian uno a uno, y quedan los mismos números en otros 16 bytes.',
+        },
+        {
+          pieza: 'programa/creadas',
+          texto:
+            'Hay dos raciones y el contador sigue en 1, porque de copiar se encarga otro constructor, que no suma.',
+        },
+      ],
+    },
+    {
+      id: 'por-detras',
+      titulo: 'Un 0 en los gramos sin pedirle permiso a la clase',
+      pasos: [
+        {
+          pieza: 'clase/acceso',
+          texto: '`comida.gramos_ = 0;` no compila, porque `gramos_` está debajo de `private`.',
+        },
+        {
+          pieza: 'objeto',
+          texto: '`std::memset(&comida, 0, 16);` compila, porque recibe una dirección y no nombra a nadie.',
+        },
+        {
+          pieza: 'clase/invariante',
+          texto:
+            'Quedan un 0 en los gramos y otro abajo en la fracción. La promesa ya no es verdad, y el programa sigue.',
+        },
+      ],
+    },
+    {
+      id: 'la-siguiente',
+      titulo: 'La ración siguiente de un array, sin relleno y con él',
+      pasos: [
+        {
+          pieza: 'objeto/relleno',
+          texto: 'Sin relleno empezaría en el 13, que no es múltiplo de 4, y ahí no puede ir un `int`.',
+        },
+        { pieza: 'objeto/relleno', texto: 'Con tres bytes más empieza en el 16, que sí lo es.' },
+      ],
+    },
+    {
+      id: 'los-nombres',
+      titulo: '`_ZN6Racion6servirEv`, leído por trozos',
+      pasos: [
+        {
+          pieza: 'programa/servir',
+          texto: 'Así se llama la función para el enlazador, que solo entiende nombres de una pieza.',
+        },
+        {
+          pieza: 'programa/servir',
+          texto:
+            '`6Racion`, `6servir` y una `v`, que quiere decir que no recibe nada. Juntos son `Racion::servir()`.',
+        },
+        {
+          pieza: 'programa/servida',
+          texto: 'En la otra hay una `K` delante, y es el `const` que promete no cambiar nada.',
+        },
+      ],
+    },
+    {
+      id: 'con-un-nulo',
+      titulo: '`servir()` con un puntero que no señala a nadie',
+      pasos: [
+        {
+          pieza: 'programa/rdi',
+          texto: 'Se escribe `ninguna->servir()` con un puntero nulo, y en `rdi` va un 0.',
+        },
+        {
+          pieza: 'programa/servir',
+          texto:
+            'La función no lo mira. Le suma 12, como a cualquier otra dirección, y va a escribir en la 12, que no es de nadie, así que el sistema para el programa.',
+        },
       ],
     },
     {
       id: 'en-c',
-      titulo: 'Lo que ha costado que sea una clase',
+      titulo: 'Las mismas dos instrucciones, escritas en C',
       pasos: [
-        { pieza: 'programa/servir', texto: 'La función de la clase son dos instrucciones.' },
+        {
+          pieza: 'programa/servir',
+          texto: 'La función de la clase son dos instrucciones, con el 12 escrito dentro.',
+        },
         { pieza: 'en-c', texto: 'La de C son las mismas dos, con el mismo 12.' },
         {
           pieza: 'clase/invariante',
-          texto: 'Lo que C no tiene es esto, y ya se había comprobado antes de llegar a las instrucciones.',
+          texto:
+            'Lo que C no tiene es esta promesa, que ya estaba comprobada antes de llegar a las instrucciones.',
         },
       ],
     },

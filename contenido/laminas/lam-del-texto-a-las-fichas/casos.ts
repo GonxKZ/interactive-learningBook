@@ -132,7 +132,7 @@ const veces = (cuantas: number, estado: number): readonly number[] =>
 
 const CASOS: Readonly<Record<string, readonly Estado[]>> = {
   'cortar-la-linea': [
-    { ...nueva(BUENA), cortados: 4, lee: { desde: 0, camino: [0, 1, 1, 1, 1], para: true }, habla: 'texto' },
+    { ...nueva(BUENA), cortados: 4, lee: { desde: 0, camino: [0, 1, 1, 1, 1], para: true }, habla: 'huecos' },
     { ...nueva(BUENA), cortados: 4, lee: { desde: 4, camino: [0, 20, 37], para: true }, habla: 'automata' },
     {
       ...nueva(BUENA),
@@ -180,6 +180,7 @@ const CASOS: Readonly<Record<string, readonly Estado[]>> = {
     { ...entera(LINEAS.pegada), habla: 'fichas', luces: [4, 13] },
   ],
   comentada: [
+    { ...nueva(LINEAS.comentada), lee: { desde: 0, camino: [0, 4] }, habla: 'texto' },
     { ...nueva(LINEAS.comentada), lee: { desde: 0, camino: [0, ...veces(12, 4)] }, habla: 'automata' },
     { ...entera(LINEAS.comentada), lee: { desde: 0, camino: [0, ...veces(31, 4)] }, habla: 'huecos' },
   ],

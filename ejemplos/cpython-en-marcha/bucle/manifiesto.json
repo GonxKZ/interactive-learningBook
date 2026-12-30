@@ -1,0 +1,33 @@
+{
+  "id": "cpython-en-marcha/bucle",
+  "titulo": "Un intérprete pequeño para bytecode de verdad",
+  "archivos": [
+    "area.py",
+    "interprete.py"
+  ],
+  "pasos": [
+    {
+      "id": "area",
+      "titulo": "Las instrucciones",
+      "orden": "python3 area.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8000 5701 2c05"
+        }
+      }
+    },
+    {
+      "id": "interprete",
+      "titulo": "Ejecutarlas",
+      "orden": "python3 interprete.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "da 21.0 y Python 21.0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

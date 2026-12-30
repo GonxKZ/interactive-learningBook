@@ -1,0 +1,41 @@
+{
+  "id": "bloques-y-teselas/filtro",
+  "titulo": "Desenfocar una imagen por pasadas y por franjas",
+  "archivos": [
+    "filtro.c",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "comprobar",
+      "titulo": "Los dos resultados",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 -march=x86-64-v3 filtro.c -o filtro && ./filtro pasadas && ./filtro franjas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "franjas"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Lo que viaja en cada una",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 -march=x86-64-v3 filtro.c -o filtro && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "franjas"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

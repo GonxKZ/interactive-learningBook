@@ -1,0 +1,74 @@
+{
+  "id": "especializar-y-sobrecargar/ignorada",
+  "huella": "64e86da2dc20bf3cc423bf01d8ddc034c911edd5e716e37ad76fb5039abd3b5f",
+  "huellas": {
+    "manifiesto": "6a2745983130c2f41bbf6437f7949a16d60d9981a32013badf451b07b4443a0f",
+    "archivos": [
+      {
+        "nombre": "guardar.cpp",
+        "huella": "c97c5e03aec77a22bcaea555299c9cb8e3d96a91b130cf4446175727603092fe"
+      },
+      {
+        "nombre": "arreglada.cpp",
+        "huella": "de32a14a7f7d79d6e4694e05bb908f972a40f337c357e0946c6d8bb2c5d9955d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:44:32.399Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "guardar",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardar(T*)\n",
+      "errores": ""
+    },
+    {
+      "id": "guardar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardar(T*)\n",
+      "errores": ""
+    },
+    {
+      "id": "despues",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDESPUES guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la escrita para int*\n",
+      "errores": ""
+    },
+    {
+      "id": "despues-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDESPUES guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la escrita para int*\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglada",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglada.cpp -o arreglada && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la escrita para int*\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arreglada.cpp -o arreglada && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la escrita para int*\n",
+      "errores": ""
+    }
+  ]
+}

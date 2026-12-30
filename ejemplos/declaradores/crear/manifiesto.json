@@ -1,0 +1,32 @@
+{
+  "id": "declaradores/crear",
+  "titulo": "Una función que devuelve un puntero a función",
+  "determinista": true,
+  "archivos": [
+    "crear.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "crear",
+      "titulo": "Elegir la búsqueda, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra crear.cpp -o crear && ./crear",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8\n9\n4"
+        }
+      }
+    },
+    {
+      "id": "crear-clang",
+      "titulo": "Elegir la búsqueda, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra crear.cpp -o crear && ./crear",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8\n9\n4"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "grafos/al-reves",
+  "huella": "6c2a0ec5b06f466056c1b1e6319e0c46c2e11be568f850789773b4ff92a1c3ac",
+  "huellas": {
+    "manifiesto": "dbb7246dc606515810dea71e3bb64905a924a1f93ed2dd0bcd92bda275cc6c5e",
+    "archivos": [
+      {
+        "nombre": "al-reves.cpp",
+        "huella": "e69d42fc6ebf25840ff4f6e49160594c34fecfb5a42b44b74ac51ce71496bfd6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:21:30.994Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined al-reves.cpp -o al-reves && ./al-reves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2000 grafos dados la vuelta, con las mismas aristas y los vecinos en orden\n",
+      "errores": ""
+    }
+  ]
+}

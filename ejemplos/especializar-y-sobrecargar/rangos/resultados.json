@@ -1,0 +1,74 @@
+{
+  "id": "especializar-y-sobrecargar/rangos",
+  "huella": "c4f767890f12d3415abbbd4df6c9558196dfffe8bf8155edb48c4307834b9a8d",
+  "huellas": {
+    "manifiesto": "1e91de1b7f8b5c72b029c50ee80bf82841646d4d6c747019d8f09e0e158158c1",
+    "archivos": [
+      {
+        "nombre": "rangos.cpp",
+        "huella": "9164d111569a70400f2d97bb01bb80187df5b789f28bf485e6c475272eb537fc"
+      },
+      {
+        "nombre": "detalles.cpp",
+        "huella": "050913652a42282d499fec07f0b76598d546dbea01dd7734a4c6d8aa9f8a2f4c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:49:41.817Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "rangos",
+      "orden": "g++ -std=c++23 -Wall -Wextra rangos.cpp -o rangos && ./rangos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "exacta\npromoción\nconversión\nconstructor\n",
+      "errores": ""
+    },
+    {
+      "id": "rangos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra rangos.cpp -o rangos && ./rangos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "exacta\npromoción\nconversión\nconstructor\n",
+      "errores": ""
+    },
+    {
+      "id": "detalles",
+      "orden": "g++ -std=c++23 -Wall -Wextra detalles.cpp -o detalles && ./detalles",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "std::string&\nstd::string const&\nstd::string&&\nMamifero\nvoid const*\n",
+      "errores": ""
+    },
+    {
+      "id": "detalles-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra detalles.cpp -o detalles && ./detalles",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "std::string&\nstd::string const&\nstd::string&&\nMamifero\nvoid const*\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOPIAR detalles.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "detalles.cpp: In function ‘int main()’:\ndetalles.cpp:30:11: error: call of overloaded ‘copiar(int)’ is ambiguous\n   30 |     copiar(7);\n      |     ~~~~~~^~~\ndetalles.cpp:30:11: note: there are 2 candidates\ndetalles.cpp:18:6: note: candidate 1: ‘void copiar(int)’\n   18 | void copiar(int) {}\n      |      ^~~~~~\ndetalles.cpp:19:6: note: candidate 2: ‘void copiar(const int&)’\n   19 | void copiar(int const&) {}\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "copiar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCOPIAR detalles.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "detalles.cpp:30:5: error: call to 'copiar' is ambiguous\n   30 |     copiar(7);\n      |     ^~~~~~\ndetalles.cpp:18:6: note: candidate function\n   18 | void copiar(int) {}\n      |      ^\ndetalles.cpp:19:6: note: candidate function\n   19 | void copiar(int const&) {}\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

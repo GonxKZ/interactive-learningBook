@@ -1,0 +1,41 @@
+{
+  "id": "cpython-en-marcha/bucle",
+  "huella": "0474831f6feb8d3e40367772d063abb66bcb0c83f7b2c09ddcd8384425e327cd",
+  "huellas": {
+    "manifiesto": "79110ebc656e36b5141dd66c029784f57bba1b8aebe89c6ed9b609ac6b9e81a0",
+    "archivos": [
+      {
+        "nombre": "area.py",
+        "huella": "b8617f778e51cfba33ed4272af5d128a6a87252b7161a0f28eb3757d37588a79"
+      },
+      {
+        "nombre": "interprete.py",
+        "huella": "3ba53e41a2b531e963da3f1e8d152ae2085b28454feb2633748e169bff83b11d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:54.589Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "area",
+      "orden": "python3 area.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  3           RESUME                   0\n\n  4           LOAD_FAST_BORROW_LOAD_FAST_BORROW 1 (base, altura)\n              BINARY_OP                5 (*)\n              LOAD_SMALL_INT           2\n              BINARY_OP               11 (/)\n              RETURN_VALUE\n8000 5701 2c05 0000 0000 0000 0000 0000 5e02 2c0b 0000 0000 0000 0000 0000 2300\n",
+      "errores": ""
+    },
+    {
+      "id": "interprete",
+      "orden": "python3 interprete.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "RESUME           - []\nLOAD_FAST_BORROW base, altura [6, 7]\nBINARY_OP        * [42]\nLOAD_SMALL_INT   - [42, 2]\nBINARY_OP        / [21.0]\nda 21.0 y Python 21.0\n",
+      "errores": ""
+    }
+  ]
+}

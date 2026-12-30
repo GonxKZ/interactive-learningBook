@@ -1,0 +1,55 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/invalidacion",
+  "titulo": "Un vector que se muda",
+  "determinista": false,
+  "archivos": [
+    "crecer.cpp",
+    "realojar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "crecer",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra crecer.cpp -o crecer && ./crecer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2 4 8 16 32 64 128 "
+        }
+      }
+    },
+    {
+      "id": "crecer-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra crecer.cpp -o crecer && ./crecer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2 4 8 16 32 64 128 "
+        }
+      }
+    },
+    {
+      "id": "realojar-asan",
+      "titulo": "Con AddressSanitizer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address realojar.cpp -o realojar && ./realojar 2>&1 | grep -E \"ERROR|READ of|freed by|is located\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "READ of size 4"
+        }
+      }
+    },
+    {
+      "id": "realojar-vigilado",
+      "titulo": "Con las comprobaciones de libstdc++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_DEBUG realojar.cpp -o realojar && ./realojar 2>&1 | grep -E \"^Error|state\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Error: attempt to dereference a singular iterator."
+        }
+      }
+    }
+  ]
+}

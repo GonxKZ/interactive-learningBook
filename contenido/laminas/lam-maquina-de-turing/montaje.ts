@@ -243,7 +243,7 @@ function tabla(ejecucion: Ejecucion, comparando: boolean): readonly Solido[] {
         impresos: COLUMNAS.map(({ titulo, x }) => ({
           texto: titulo,
           en: [x, -(TABLA.abajo + TABLA.alto - 1.3)] as const,
-          cuerpo: 0.95,
+          cuerpo: 1.16,
         })),
       },
       grosor: 0.2,
@@ -272,7 +272,7 @@ function tabla(ejecucion: Ejecucion, comparando: boolean): readonly Solido[] {
           impresos: textos.map((texto, i) => ({
             texto,
             en: [COLUMNAS[i]?.x ?? 0, 0] as const,
-            cuerpo: texto.length === 1 ? 1.3 : 0.95,
+            cuerpo: texto.length === 1 ? 1.3 : 0.98,
             letra: texto.length === 1 ? ('codigo' as const) : ('interfaz' as const),
           })),
         },

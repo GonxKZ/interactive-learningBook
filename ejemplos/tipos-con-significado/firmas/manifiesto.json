@@ -1,0 +1,44 @@
+{
+  "id": "tipos-con-significado/firmas",
+  "titulo": "Dos parámetros que se pueden cambiar de sitio",
+  "determinista": true,
+  "archivos": [
+    "cambiados.cpp",
+    "unidades.h",
+    "con-tipos.cpp",
+    "dos-versiones.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cambiados",
+      "titulo": "Con dos double",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra cambiados.cpp -o cambiados && ./cambiados; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "va a 0.2 metros por segundo\nva a 0.2 metros por segundo"
+        }
+      }
+    },
+    {
+      "id": "con-tipos",
+      "titulo": "Con un tipo para cada uno",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-tipos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "could not convert"
+      }
+    },
+    {
+      "id": "dos-versiones",
+      "titulo": "Dos versiones de la misma función",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra dos-versiones.cpp -o dos-versiones && ./dos-versiones; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "espera 2 segundos\nespera 2 fotogramas"
+        }
+      }
+    }
+  ]
+}

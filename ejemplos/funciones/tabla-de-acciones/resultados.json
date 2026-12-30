@@ -1,0 +1,62 @@
+{
+  "id": "funciones/tabla-de-acciones",
+  "huella": "28648414e8fc59184ff851c8465ea52123b4538dba9dd62235e4d06f13249d16",
+  "huellas": {
+    "manifiesto": "2307828e3a3674991e08e098b39bcea2534e328bece3826390ad86f63894f8b8",
+    "archivos": [
+      {
+        "nombre": "acciones.cpp",
+        "huella": "37e0e929d60ca41a5ebcb8c9b7550bc23f0975bc5832b52895d8628f1b10107d"
+      },
+      {
+        "nombre": "noexcept.cpp",
+        "huella": "a6bd95a5fd77727a233a8f202ff804719e56a8506a919888ad49937854e10c71"
+      },
+      {
+        "nombre": "al-reves.cpp",
+        "huella": "d73292964f7fd947846dd04a5ec90f37df871335bb92369530468a413d5a8510"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:16:23.762Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra acciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "acciones.cpp:9:26: error: cannot initialize an array element of type 'Accion' (aka 'int (*)(int, int) noexcept') with an lvalue of type 'int (int, int)': different exception specifications\n    9 |     Accion acciones[] = {curar, herir};\n      |                          ^~~~~\nacciones.cpp:9:33: error: cannot initialize an array element of type 'Accion' (aka 'int (*)(int, int) noexcept') with an lvalue of type 'int (int, int)': different exception specifications\n    9 |     Accion acciones[] = {curar, herir};\n      |                                 ^~~~~\n2 errors generated.\n"
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra acciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "acciones.cpp: In function ‘int main()’:\nacciones.cpp:9:38: error: invalid conversion from ‘int (*)(int, int)’ to ‘Accion’ {aka ‘int (*)(int, int) noexcept’} [-fpermissive]\n    9 |     Accion acciones[] = {curar, herir};\n      |                                      ^\n      |                                      |\n      |                                      int (*)(int, int)\nacciones.cpp:9:38: error: invalid conversion from ‘int (*)(int, int)’ to ‘Accion’ {aka ‘int (*)(int, int) noexcept’} [-fpermissive]\n    9 |     Accion acciones[] = {curar, herir};\n      |                                      ^\n      |                                      |\n      |                                      int (*)(int, int)\n"
+    },
+    {
+      "id": "noexcept",
+      "orden": "g++ -std=c++23 -Wall -Wextra noexcept.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra noexcept.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c al-reves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "al-reves.cpp:7:7: error: cannot initialize a variable of type 'Seria' (aka 'int (*)(int, int) noexcept') with an lvalue of type 'Cualquiera' (aka 'int (*)(int, int)'): different exception specifications\n    7 | Seria otra = una;\n      |       ^      ~~~\n1 error generated.\n"
+    }
+  ]
+}

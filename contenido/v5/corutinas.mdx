@@ -1,0 +1,479 @@
+Este generador tiene una función auxiliar para dos de sus tres textos:
+
+<Codigo ejemplo="corutinas/desde-otra-funcion" archivo="recorrido.py" />
+
+<Predice
+  id="parar-desde-otra"
+  pregunta="¿Qué lista sale?"
+  ejemplo="corutinas/desde-otra-funcion"
+  paso="sin-delegar"
+>
+  <Opcion salida="['uno', 'dos', 'tres']">`['uno', 'dos', 'tres']`</Opcion>
+  <Opcion salida="['tres']">`['tres']`</Opcion>
+  <Opcion salida="[<generator">Una lista con dos generadores y un texto</Opcion>
+  <Respuesta>
+  <Salida ejemplo="corutinas/desde-otra-funcion" paso="sin-delegar" />
+
+  El `yield` de `avisa` para a `avisa` y no a `recorrido`. Llamarla ha creado un generador nuevo, que se ha tirado sin usar, y lo mismo la segunda vez. El único `yield` que hay en el cuerpo de `recorrido` es el del final.
+
+  </Respuesta>
+</Predice>
+
+Un generador puede pararse en mitad de su trabajo, y no puede hacerlo desde dentro de otra función a la que haya llamado. En otros lenguajes sí se puede. La diferencia está en qué se guarda al parar, si una función o todas las que había a medias, y de ahí sale casi todo lo demás: cuánta memoria cuesta, qué funciones hay que cambiar y qué lenguajes han elegido cada cosa.
+
+## Una subrutina acaba y una corutina se para
+
+<Desarrolla tema="subrutina-frente-a-corutina" />
+
+Las funciones corrientes tienen una vida simple. Alguien las llama, se crea su <T id="marco-de-llamada">marco de llamada</T> encima de la <T id="pila">pila</T>, hacen lo suyo y al volver el marco desaparece. La próxima llamada empieza desde el principio, sin recordar nada.
+
+En <C id="corutinas-en-cpp" /> has visto funciones que no son así, y los generadores de <C id="evaluacion-perezosa" /> tampoco lo son. Ana Lúcia de Moura y Roberto Ierusalimschy recogen las dos cosas que tienen en común todas las corutinas, tal como las enunció Christopher Marlin en 1980. Los datos locales siguen valiendo lo mismo entre una llamada y la siguiente, y al volver a entrar se continúa por donde se había salido <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="p. 1" />.
+
+La idea es de los años sesenta. Se le atribuye a Melvin Conway, que las usó en un compilador de COBOL para que la parte que separa las palabras y la que analiza las frases pudieran llamarse la una a la otra <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="p. 1" />. Ninguna de las dos era la que mandaba. Con subrutinas corrientes, una habría tenido que ser el programa y la otra, una función que empieza de cero en cada llamada.
+
+Al pararse, una corutina le da el control a alguien, y lo que tenía entre manos se queda guardado. Ese «lo que tenía entre manos» se puede precisar bastante.
+
+## Lo que queda por hacer también es un valor
+
+<Desarrolla tema="continuaciones" />
+
+En mitad de la cuenta `1 + 2 * x`, cuando acaba de saberse cuánto vale `x`, falta multiplicar por dos y sumar uno. Eso que falta se puede escribir como una función:
+
+<Codigo ejemplo="corutinas/continuacion" archivo="elige.py" region="resto" />
+
+`resto(5)` da 11 y `resto(10)` da 21. A lo que queda por hacer a partir de un punto, convertido en algo que se puede guardar y usar, se le llama <Define id="continuacion">continuación</Define>. Aquí la hemos escrito a mano. En algunos lenguajes, como Scheme, el programa se la puede pedir a la máquina en cualquier momento.
+
+Tenerla permite cosas raras. `elige` recibe varias opciones y lo que hay que hacer después, y lo hace una vez con cada opción:
+
+<Codigo ejemplo="corutinas/continuacion" archivo="elige.py" region="elige" />
+
+<Salida ejemplo="corutinas/continuacion" paso="ejecutar" />
+
+Leído de arriba abajo, elige una `a`, elige una `b`, elige una `c` y las escribe si forman un triángulo rectángulo. Parece que acierta. Lo que hace es volver a cada elección con otra opción, y puede porque lo que venía detrás está en una función a la que se llama las veces que haga falta.
+
+Hay tres clases, y conviene distinguirlas:
+
+- La *completa* llega hasta el final del programa. Al usarla se abandona lo que se estuviera haciendo, porque el programa sigue por otro sitio y ya no vuelve.
+- La *parcial* llega hasta un límite que alguien ha marcado, y después vuelve a quien la ha usado. Las nuestras son así, funciones corrientes.
+- La *de un solo uso* solo se puede usar una vez. La segunda es un error.
+
+La última parece la más pobre y es la más barata. Nuestro `resto` se puede usar veinte veces porque es una función y no se gasta. Cuando la máquina guarda lo que queda por hacer tal como está, en la pila, seguir por ahí lo va cambiando. Para poder usarlo otra vez hay que copiarlo antes, y copiar una pila cuesta. Los que la propusieron se fijaron en que casi siempre se usan una sola vez <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="p. 2" />. Un generador parado es algo parecido a eso. Se le puede hacer seguir desde donde está, y al hacerlo ya no hay manera de volver a ese punto.
+
+## Tres preguntas para saber qué corutina es
+
+<Desarrolla tema="clasificacion-de-moura" />
+
+Moura e Ierusalimschy clasifican las corutinas de los lenguajes con tres preguntas <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="§2, pp. 4 a 6" />.
+
+La primera es *a quién le da el control*. Las asimétricas tienen dos operaciones, seguir a otra y parar, y al parar vuelven siempre a quien las hizo seguir. Un generador es así. Las simétricas tienen una sola, pasar el control a otra, y ninguna está por encima.
+
+Con las asimétricas se pueden hacer las simétricas. Cada una dice con `yield` a quién le toca, y un bucle pequeño se encarga de pasar el turno <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="§4.1, p. 13" />:
+
+<Codigo ejemplo="corutinas/simetricas" archivo="pingpong.py" region="jugadores" />
+
+<Codigo ejemplo="corutinas/simetricas" archivo="pingpong.py" region="reparto" />
+
+<Salida ejemplo="corutinas/simetricas" paso="ejecutar" />
+
+La segunda es *si es un valor como los demás*, que se guarda en una variable, se mete en una lista y se hace seguir desde cualquier sitio. En el lenguaje CLU las corutinas solo existían dentro de un `for`, y no se podían recorrer dos colecciones a la vez.
+
+La tercera es *si puede parar desde una llamada anidada*. Es la pregunta del principio. La que puede necesita guardar la pila, con todas las funciones que hay a medias, y se llama <Define id="corutina-con-pila">corutina con pila</Define>. La que solo puede parar en su propio cuerpo es una <Define id="corutina-sin-pila">corutina sin pila</Define>.
+
+| | A quién vuelve | Es un valor | Para desde otra función |
+|---|---|---|---|
+| Iteradores de CLU | A quien la llama | No, vive en un `for` | Sí |
+| Modula-2 | A la que diga | Sí | Sí |
+| Lua | A quien la llama | Sí | Sí |
+| Generadores de Python | A quien la llama | Sí | No |
+| Corutinas de C++20 | A quien la llama o a la que diga | Sí | No |
+
+La primera pregunta cambia la comodidad, porque unas se construyen con las otras. Las dos últimas cambian lo que se puede hacer. A una corutina que es un valor y puede parar desde cualquier función la llaman *completa* <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="§2.4, p. 6" />.
+
+## Una corutina con su propia pila
+
+<Desarrolla tema="corutinas-con-pila" />
+
+Para que una corutina conserve todas sus llamadas a medias basta con darle su propia pila y no tocarla mientras está parada. En <C id="rtos-por-dentro" /> cambiaste de tarea con quince instrucciones, que guardan seis registros en la pila de una, cambian el puntero de pila y sacan los seis de la otra. Aquí sirven las mismas, escritas para GCC:
+
+<Codigo ejemplo="corutinas/con-pila" archivo="corutina.h" region="cambia" />
+
+Lo que falta es envolverlas:
+
+<Codigo ejemplo="corutinas/con-pila" archivo="corutina.h" region="corutina" />
+
+`sigue` guarda la pila de quien llama y pasa a la de la corutina. `cede` hace el camino contrario. La única parte delicada es la primera vez, porque la corutina no se ha parado nunca y no hay nada que sacar de su pila. `crea` lo prepara a mano, con seis huecos a cero y la dirección de `arranca`, de modo que el primer `ret` caiga allí.
+
+Con eso, un recorrido de un árbol es una función recursiva corriente, que llama a `cede` cuando tiene una clave:
+
+<Codigo ejemplo="corutinas/con-pila" archivo="arbol.c" region="arbol" />
+
+<Salida ejemplo="corutinas/con-pila" paso="ejecutar" />
+
+`recorre` no sabe que es parte de una corutina. Cuando para, puede haber tres llamadas suyas a medias, y las tres siguen en la pila, donde estaban.
+
+La última línea es el precio. Para guardar tres marcos y unos registros se está usando una página entera, 4096 bytes, porque el sistema no da menos. Y eso contando lo que se ha llegado a tocar, que de direcciones se han reservado 64 KiB para cada una.
+
+Se ha pedido de más porque hay que elegir el tamaño antes de saber qué funciones se van a llamar. Gor Nishanov repasa las salidas que se han probado y ninguna es gratis <F id="09-2018-wg21-p1364r0-nishanov-fibers-under-magnifying-glass" en="pp. 3 y 4" />:
+
+- *Pilas muy pequeñas.* Hay que conocer lo que gasta cada función a la que se llegue, y equivocarse es escribir fuera de la pila.
+- *Pilas grandes con una página de guarda.* Se reservan direcciones de sobra y el sistema pone la memoria según se usa. Es lo que hacen los hilos.
+- *Pilas en trozos.* Cada función comprueba al entrar si cabe, y si no, pide otro trozo. Go lo dejó después de cinco años.
+- *Pilas que se mudan.* Cuando no cabe, se copia todo a otra más grande y se corrigen los punteros que señalaban a la vieja. Es lo que hace Go ahora, y exige saber dónde está cada puntero. En C no se sabe.
+
+## Con una pila propia se hace una continuación de un solo uso
+
+<Desarrolla tema="equivalencia-con-continuaciones" />
+
+Mucha gente creía que las corutinas podían hacer menos que las continuaciones. Moura e Ierusalimschy demuestran que una corutina completa puede hacer lo mismo que una continuación de un solo uso, y lo hacen de la manera más directa, escribiendo la una con la otra <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="§4.2, pp. 14 a 16" />.
+
+Ellos parten de las operaciones de una corutina. Aquí bajamos un escalón y la hacemos directamente con `cambia`, el cambio de pila que hay debajo de `sigue` y de `cede`. La idea es que, para guardar lo que queda por hacer, no hace falta copiarlo. Se deja en su pila y se sigue en otra nueva. La pila vieja es la continuación, y usarla es volver a ella:
+
+<Codigo ejemplo="corutinas/una-sola-vez" archivo="continuacion.c" region="continuacion" />
+
+`llama_con_el_resto` llama a una función y le da, como argumento, lo que el programa haría cuando ella volviera. La función puede volver como siempre o usar ese argumento desde cualquier profundidad. Sirve para salir de golpe. Esta multiplica una lista de números empezando por el final, y si encuentra un cero ya sabe el resultado:
+
+<Codigo ejemplo="corutinas/una-sola-vez" archivo="continuacion.c" region="producto" />
+
+<Salida ejemplo="corutinas/una-sola-vez" paso="ejecutar" />
+
+En la segunda lista ha encontrado el cero a la tercera llamada, y se han abandonado las tres sin hacer ningún producto. En la última línea, el programa intenta usar otra vez una continuación gastada. La pila a la que señalaba ha seguido adelante desde entonces y ya no contiene lo que contenía.
+
+En las dos direcciones se corresponden pieza a pieza:
+
+| Continuación de un solo uso | Corutina con pila |
+|---|---|
+| Guardar lo que queda | Crear una corutina y seguir en ella |
+| Usarla con un valor | Pasarle el control a la primera con ese valor |
+| Usarla por segunda vez | Hacer seguir a una que ya ha seguido |
+
+## La misma función, sin pila y a mano
+
+<Desarrolla tema="corutinas-sin-pila" />
+
+Una función que solo se para en su propio cuerpo no necesita guardar una pila. Mientras corre usa la de quien la ha llamado, y al parar solo hay que salvar por dónde iba y las variables que harán falta después. Así queda en C la función que cuenta desde 0:
+
+<Diseccion id="dis-cuenta-a-mano" />
+
+<Salida ejemplo="corutinas/a-mano" paso="ejecutar" />
+
+Son 16 bytes, y parar es un `return`. A esta manera de escribir una función se le llama *máquina de estados*. Se escriben a mano en programas que atienden a muchas conexiones cuando el lenguaje no ayuda <F id="09-2018-wg21-p1364r0-nishanov-fibers-under-magnifying-glass" en="p. 6" />.
+
+Esta es la misma función en C++20, que sabe hacerlo por su cuenta. El tipo `generador` es como el que construiste en <C id="corutinas-en-cpp" />, con un `operator new` que dice cuánto se le pide:
+
+<Codigo ejemplo="corutinas/compilador" archivo="cuenta.cpp" region="cuenta" />
+
+<Salida ejemplo="corutinas/compilador" paso="gcc" />
+
+El compilador ha hecho el mismo trabajo. Estas son las instrucciones con las que GCC 15.2 la hace seguir, sin las partes del principio y del final. `%rdi` tiene la dirección del marco, y `%ax`, el número que había en su byte 24:
+
+<Salida ejemplo="corutinas/compilador" paso="ensamblador" />
+
+`.L2` es nuestro `switch`. Con un 4 se va a `.L5`, que suma uno a `i` y compara con `hasta`. `.L12` es la parada: deja el valor, apunta otra vez el 4 y vuelve. Cada campo tiene su pareja:
+
+| A mano | En el marco de GCC |
+|---|---|
+| `estado` | Los 2 bytes a partir del 24 |
+| `i` | Los 4 a partir del 32 |
+| `hasta` | Los 4 a partir del 20 |
+| `valor` | Los 4 a partir del 16, dentro de la promesa |
+| Llamar a `sigue` | Llamar a la función cuya dirección está en el byte 0 |
+
+De más tiene dos punteros, uno para seguir y otro para destruirla, porque quien tiene una corutina de C++ no sabe de qué función es.
+
+La limitación de este capítulo también se ve en el `struct`. Tiene sitio para una función. Si `sigue` llamase a otra y fuese esa la que quisiera parar, sus variables estarían en la pila, y la pila es de quien llama.
+
+## Lo que hace falta al volver, y a veces más
+
+<Desarrolla tema="marco-de-la-corutina" />
+
+Para escribir ese `struct`, el compilador tiene que averiguar qué variables se usan después de cada parada. Se las llama *vivas*. Una variable que solo se usa antes no hace falta guardarla. Estas tres funciones de Rust tienen mil bytes y una parada:
+
+<Codigo ejemplo="corutinas/rust" archivo="estado.rs" region="funciones" />
+
+<Salida ejemplo="corutinas/rust" paso="ejecutar" />
+
+Una función `async` de Rust da un valor que contiene su estado, y se le puede preguntar cuánto mide. La primera ocupa 16 bytes, la suma y poco más. La segunda ocupa mil, aunque después de parar no use los datos. `datos` sigue en su ámbito, y el compilador la conserva por si acaso. Unas llaves lo arreglan. Qué son esos valores y quién los hace seguir se cuenta en <C id="futuros-y-pin" />.
+
+Cada compilador hace sus cuentas. Con las mismas tres funciones en C++, Clang se comporta como Rust:
+
+<Codigo ejemplo="corutinas/compilador" archivo="vivas.cpp" region="vivas" />
+
+<Salida ejemplo="corutinas/compilador" paso="vivas-clang" />
+
+GCC 15.2 guarda los mil bytes en las tres, con llaves y sin ellas:
+
+<Salida ejemplo="corutinas/compilador" paso="vivas-gcc" />
+
+Falta saber dónde se pone ese marco, y en eso los lenguajes también se separan. C++ lo pide al montón. A Geoff Romer y James Dennett, que estudiaron en 2018 si podían usar las corutinas en el código de Google, fue lo que más les preocupó. Cambiar una función normal por una corutina podía añadir una petición de memoria que nadie había escrito <F id="09-2018-wg21-p0973r0-romer-dennett-coroutines-ts-use-cases" en="p. 3" />. El compilador puede ahorrársela si ve que la corutina no vive más que quien la llama. Clang lo consigue con nuestra cuenta cuando se le pide que optimice, y el `operator new` no llega a escribir nada:
+
+<Salida ejemplo="corutinas/compilador" paso="clang-optimizado" />
+
+Es una optimización y puede no ocurrir. Rust va por otro lado. El estado es un valor corriente, y está donde lo pongas, en una variable, dentro del estado de otra función o en el montón si lo pides.
+
+<Lamina id="lam-que-guarda-cada-corutina" />
+
+| | Dónde está el estado | Cuánto en estos programas |
+|---|---|---|
+| A mano en C | Donde esté el `struct` | 16 bytes |
+| C++20 | En el montón, si el compilador no lo evita | 40 bytes con GCC, 32 con Clang |
+| Rust | Donde esté el valor | 16 bytes |
+| Python | Dentro del objeto generador | 208 bytes |
+| JVM, sin compilar | En objetos del montón, con los marcos copiados | 816 bytes y unos 107 por llamada |
+| JVM, ya compilado | En los mismos objetos | 248 bytes y unos 16 por llamada |
+| Con pila, en C | En su propia pila | 4096 bytes, con 64 KiB reservados |
+
+En Rust y en Java se ha medido otra función, así que la tabla sirve para hacerse una idea del tamaño y no para comparar byte a byte.
+
+## `yield` también sirve para recibir
+
+<Desarrolla tema="generadores-como-corutinas" />
+
+Los generadores de Python empezaron siendo de una sola dirección. Daban valores y no se les podía decir nada. En 2005, la PEP 342 los describía como *casi* corutinas, y añadió lo que faltaba <F id="09-2005-pep-0342-coroutines-via-generators" en="«Motivation»" />. `yield` pasó a ser una expresión, que vale lo que mande quien hace seguir al generador:
+
+<Codigo ejemplo="corutinas/media" archivo="media.py" />
+
+<Salida ejemplo="corutinas/media" paso="ejecutar" />
+
+En `x = yield resultado` hay una parada en medio de la línea. Se entrega `resultado`, y cuando llega el `send` siguiente, lo que se ha mandado es el valor de `yield` y se guarda en `x`. El primer `next` hace falta para llevar al generador hasta el primer `yield`, porque antes no hay nadie esperando un valor.
+
+Las otras dos novedades son para cuando algo va mal. `throw` hace que en el `yield` en el que está parado salte una excepción, y `close` le pide que acabe:
+
+<Codigo ejemplo="corutinas/avisos" archivo="lector.py" />
+
+<Salida ejemplo="corutinas/avisos" paso="ejecutar" />
+
+El `finally` se ha ejecutado aunque el bucle no acabase nunca. `close` también usa una excepción, que salta en la parada y va deshaciendo lo que haya. Hacía falta por una razón práctica. Quien llama a una función normal no sigue hasta que ella acaba, y para entonces sus `finally` ya se han ejecutado. Una corutina parada puede no seguir nunca, y si tiene un archivo abierto alguien tiene que poder decirle que lo cierre. A nuestras corutinas de C les falta eso. `tira` les quita la pila sin más, y si una función de dentro había pedido memoria, esa memoria se ha perdido.
+
+## Delegar en otro generador
+
+<Desarrolla tema="delegar-con-yield-from" />
+
+Queda por arreglar el programa del principio. Si `recorrido` quiere entregar lo que entrega `avisa`, tiene que recorrerla y volver a entregar cada valor. Con un `for` y un `yield` bastaría si solo se tratara de dar valores. Pero si alguien usa `send` o `throw`, hay que pasárselo también al de dentro, y escribir eso bien es bastante complicado. La PEP 380 pone el código que haría falta y propone `yield from` para no tener que escribirlo <F id="09-2009-pep-0380-yield-from" en="«Motivation» y «Formal Semantics»" />:
+
+<Codigo ejemplo="corutinas/desde-otra-funcion" archivo="arreglado.py" />
+
+<Salida ejemplo="corutinas/desde-otra-funcion" paso="delegando" />
+
+Lo que manda quien está fuera llega al generador de más adentro, y cuando este acaba, lo que devuelve con `return` es el valor de `yield from`. Así se puede partir una corutina en trozos:
+
+<Codigo ejemplo="corutinas/media" archivo="dos.py" />
+
+<Salida ejemplo="corutinas/media" paso="dos" />
+
+Sigue sin tener pila. Cada función que participa es un generador aparte, y todas las que hay entre la que para y la de fuera tienen que decir `yield from`. Una sola que lo olvide rompe la cadena, como al principio.
+
+También se nota en el trabajo. Cada valor sale parando a todos los generadores que tiene por encima, uno por uno. Este programa recorre dos árboles con las mismas 511 claves y cuenta las paradas:
+
+<Codigo ejemplo="corutinas/niveles" archivo="niveles.py" region="recorre" />
+
+<Salida ejemplo="corutinas/niveles" paso="ejecutar" />
+
+En el equilibrado hay nueve niveles, y salen unas ocho paradas por clave. En el otro cada nodo cuelga del anterior, la clave más honda atraviesa 511 generadores y las paradas son más de cien mil. La corutina de C, con cualquiera de los dos árboles, habría parado 511 veces.
+
+## Java se para a tres llamadas de profundidad
+
+<Desarrolla tema="continuaciones-en-la-jvm" />
+
+La máquina virtual de Java 21 tiene corutinas con pila en una clase interna, `jdk.internal.vm.Continuation`. No está pensada para usarla en un programa, puede cambiar o desaparecer, y hay que pedir permiso al compilador y a la máquina con `--add-exports`. Aquí sale porque con ella están hechos los <T id="hilo-virtual" adelanto="un hilo de Java que no ocupa un hilo del sistema mientras espera">hilos virtuales</T>:
+
+<Codigo ejemplo="corutinas/jvm" archivo="Parada.java" region="baja" />
+
+<Salida ejemplo="corutinas/jvm" paso="parada" />
+
+`yield` se llama desde el fondo, con tres `baja` a medias encima. `run` vuelve, y `main` puede hacer otra cosa. El segundo `run` sigue en el fondo y luego deshace los tres niveles. Ninguna de las llamadas intermedias ha tenido que decir nada.
+
+<RayosX id="rx-continuacion-jvm" />
+
+La JVM no le da a cada una una pila grande. Corre en la pila del hilo, y al parar copia sus marcos al montón. Allí las pilas son objetos que crecen y menguan según hace falta <F id="09-2023-jep-444-virtual-threads" en="«Memory use and interaction with garbage collection»" />. Se puede medir cuánto pide al parar según lo hondo que esté:
+
+<Salida ejemplo="corutinas/jvm" paso="bytes" />
+
+De 10 a 100 llamadas hay unos 107 bytes por cada una. Está ejecutado con `-Xint`, que le prohíbe a la JVM compilar, y lo que se copia son los marcos de su intérprete. Un método que se ha usado mucho se compila, y sus marcos solo llevan lo que le hace falta al código compilado. Después de doscientas mil paradas, las mismas llamadas ocupan esto:
+
+<Salida ejemplo="corutinas/jvm" paso="compilada" />
+
+Ahora son unos 16 bytes por llamada, seis veces menos. Es la cuarta de las salidas de antes, la de mudar los marcos, y Java puede hacerla porque sabe qué hay en cada uno y dónde están sus punteros.
+
+## Fibras o corutinas sin pila
+
+<Desarrolla tema="fibras-frente-a-corutinas" />
+
+En <Hito id="ms-2014-coroutines-fibers-loom-cpp20">2014</Hito>, el comité de C++ tenía encima de la mesa las dos opciones. Oliver Kowalke y Nat Goodspeed proponían una biblioteca de corutinas con pila, y encima otra de fibras. Una *fibra*, en su propuesta, es una corutina con un planificador. La corutina, cuando para, le da el control a quien la llamó. La fibra se lo da al planificador, que elige a cuál le toca <F id="09-2014-wg21-n4024-kowalke-goodspeed-distinguishing-coroutines-and-fiber" en="pp. 1 y 3" />. Un planificador que solo reparte turnos cabe en pocas líneas:
+
+<Codigo ejemplo="corutinas/turnos" archivo="turnos.py" region="planificador" />
+
+<Codigo ejemplo="corutinas/turnos" archivo="turnos.py" region="tareas" />
+
+<Salida ejemplo="corutinas/turnos" paso="ejecutar" />
+
+Se parece a tener tres hilos y hay uno solo. Nada ocurre a la vez, y cada tarea sigue hasta que quiere parar. Si una llama a algo que bloquea el hilo, como leer de un disco, bloquea a todas <F id="09-2014-wg21-n4024-kowalke-goodspeed-distinguishing-coroutines-and-fiber" en="p. 2" />.
+
+Gor Nishanov y Jim Radigan proponían corutinas sin pila hechas por el compilador, pensando en miles de millones de ellas y en que parar costase como llamar a una función. Con un megabyte de pila para cada una, unos pocos miles agotan las direcciones de un programa de 32 bits <F id="09-2014-wg21-n4134-nishanov-resumable-functions-v2" en="p. 4" />.
+
+En 2018 Nishanov escribió contra las fibras un informe entero, y recomienda no usarlas <F id="09-2018-wg21-p1364r0-nishanov-fibers-under-magnifying-glass" en="pp. 6 a 8" />. Cuenta que Solaris y Linux probaron a repartir muchas entre pocos hilos y volvieron a un hilo del sistema para cada uno. Windows tiene fibras desde 1996, y la recomendación es no usarlas. Pone también el problema de las bibliotecas que guardan cosas por hilo. Si una fibra empieza en un hilo y sigue en otro, esas cosas ya no son las suyas. Era una de las partes del debate, así que conviene leerlo sabiendo que defiende la suya. C++20 se quedó con las corutinas sin pila.
+
+Java eligió lo contrario, y explica por qué. Con corutinas sin pila habría dos clases de funciones, las que pueden parar y las que no, y dos versiones de cada biblioteca. Dicen que la mayoría de los lenguajes que han ido por ahí no podían hacer lo otro o estaban atados por decisiones anteriores, y ponen de ejemplo a Kotlin, a JavaScript y a C++ <F id="09-2023-jep-444-virtual-threads" en="«Alternatives»" />.
+
+Los dos razonamientos son compatibles, porque parten de sitios distintos:
+
+| | C++ | Java |
+|---|---|---|
+| Quién sabe dónde hay punteros en la pila | Nadie | La máquina virtual |
+| Se pueden mover los marcos | No | Sí |
+| A qué se llama a menudo | A código de C y del sistema | A código de Java |
+| Qué se quería evitar | Pagar por algo que no se usa | Cambiar todas las bibliotecas |
+
+Go está en el lado de Java, y paga cada vez que llama a una función de C, porque tiene que pasar a una pila normal <F id="09-2018-wg21-p1364r0-nishanov-fibers-under-magnifying-glass" en="p. 8" />.
+
+## Ejercicios
+
+<Ejercicio id="clasifica-cuatro" titulo="Clasificar cuatro corutinas" tipo="lapiz">
+
+Responde a las tres preguntas de Moura e Ierusalimschy para cada una, y di cuáles son completas.
+
+1. Las de `corutina.h`.
+2. La `Continuation` de Java que has visto.
+3. Las tareas de `turnos.py`.
+4. Una función `async` de Rust.
+
+<Pista>
+
+En la tercera, separa la corutina de quien reparte los turnos.
+
+</Pista>
+
+<Solucion>
+
+1. Asimétricas, porque `cede` vuelve a quien llamó a `sigue`. Son un valor, un puntero a `corutina`. Paran desde cualquier función. Son completas.
+2. Igual que las anteriores. `yield` vuelve al `run`, es un objeto y para desde el fondo de una recursión. Completa.
+3. Las tareas son generadores, así que son asimétricas, son valores y no paran desde otra función. No son completas. Que se turnen lo hace el planificador, y no cambia lo que son.
+4. Asimétrica, un valor, y sin pila. No es completa. Para llamar a otra función `async` y poder parar en ella hay que escribir `.await`, que hace el papel de `yield from`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-sobrevive" titulo="Lo que sobrevive a cada parada" tipo="lapiz">
+
+Este generador lee un archivo y entrega tres números:
+
+```python
+def informe(nombre):
+    lineas = open(nombre).readlines()
+    cuantas = len(lineas)
+    yield cuantas
+    largas = [l for l in lineas if len(l) > 80]
+    yield len(largas)
+    yield cuantas - len(largas)
+```
+
+1. Escribe qué variables están vivas en cada una de las tres paradas.
+2. ¿Cuáles guarda Python?
+3. El archivo ocupa 1 GB. Cambia una línea para que no siga en la memoria durante la segunda parada.
+
+<Pista>
+
+Una variable está viva si alguna línea posterior la lee antes de darle otro valor.
+
+</Pista>
+
+<Solucion>
+
+1. En la primera, `lineas` y `cuantas`. En la segunda, `cuantas` y `largas`. En la tercera, ninguna, porque después no queda nada por hacer.
+2. Todas las que existan, y `nombre` también. El generador lleva el marco completo, y Python no estudia cuáles harán falta. Una máquina de estados hecha por un compilador podría reutilizar en la segunda parada el sitio de `lineas`.
+3. Un `del lineas` detrás de la que crea `largas`. Los textos cortos se liberan ahí. Los largos siguen, porque `largas` los usa, y si son casi todos se habrá ganado poco. Guardando la cuenta en lugar de la lista, `largas = sum(len(l) > 80 for l in lineas)`, se pueden soltar todos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Instrumento id="ins-corutina-con-y-sin-pila" />
+
+<Ejercicio id="parar-en-el-fondo" titulo="Parar en el fondo" tipo="instrumento">
+
+En el instrumento hay un productor y un consumidor, en dos máquinas. Una guarda la pila entera al parar y la otra, el marco de una función. Mueve el `ceder` del productor a una función auxiliar, y después a otra que llame a esa.
+
+1. ¿Qué pasa en cada máquina?
+2. Arregla la que falla. ¿Cuántas funciones has tenido que cambiar?
+3. Compara lo que guardan las dos con una función auxiliar y con cinco, una dentro de otra.
+
+<Pista>
+
+En la máquina sin pila, quien llama a una función que para tiene que poder parar también.
+
+</Pista>
+
+<Solucion>
+
+1. En la que guarda la pila funciona igual que antes. En la otra es un error, porque la función auxiliar no es la corutina y no hay sitio para guardarla.
+2. Todas las que hay entre el productor y la que cede. Con dos auxiliares, las dos pasan a ser corutinas y las llamadas a ellas pasan a delegar.
+3. La que guarda la pila guarda un marco más por cada función, sin que nadie lo haya pedido. La otra, una corutina más por cada función, cada una con su propio marco. Los datos vivos son los mismos. Cambia que en una están seguidos y en la otra, cada uno por su lado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="paradas-en-el-arbol" titulo="Contar paradas sin ejecutar" tipo="codigo">
+
+Con `yield from`, una clave a profundidad `p`, contando la raíz como 1, para a `p` generadores antes de salir.
+
+1. Calcula cuántas paradas hay en un árbol lleno de 9 niveles y compruébalo con `niveles.py`.
+2. Escribe un generador que recorra el árbol con una pila propia, una lista de Python, y que solo pare una vez por clave.
+
+<Pista>
+
+En el nivel `p` hay 2 elevado a `p - 1` nodos. Para la segunda, mira el iterador hecho a mano de <C id="evaluacion-perezosa" />.
+
+</Pista>
+
+<Solucion>
+
+1. Son 1 · 1 + 2 · 2 + 3 · 4 + 4 · 8 + 5 · 16 + 6 · 32 + 7 · 64 + 8 · 128 + 9 · 256 = 4097, lo que da el programa.
+2. La pila de nodos pendientes sustituye a la de generadores:
+
+```python
+def recorre(arbol):
+    pendientes = []
+    while arbol is not None or pendientes:
+        while arbol is not None:
+            pendientes.append(arbol)
+            arbol = arbol[0]
+        _, clave, arbol = pendientes.pop()
+        yield clave
+```
+
+Con 511 claves para 511 veces, en los dos árboles. A cambio ya no se lee como «lo de la izquierda, la clave y lo de la derecha».
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cincuenta-mil-personajes" titulo="Cincuenta mil personajes" tipo="diseno">
+
+Un juego escrito en C++ tiene 50 000 personajes, y cada uno sigue un guion: camina hasta el pozo, espera tres segundos, saluda a quien pase. Quien escribe los guiones quiere usar funciones, y que `camina_hasta(pozo)` no vuelva hasta haber llegado. El juego avanza sesenta veces por segundo.
+
+1. Compara tres maneras de guardar por dónde va cada personaje, con pilas propias, con corutinas de C++20 y con máquinas de estados a mano. Calcula la memoria de cada una.
+2. ¿Qué tienen que saber quienes escriben los guiones en cada caso?
+3. Se añade el botón de guardar la partida. ¿Qué cambia?
+
+<Pista>
+
+Para la tercera, piensa qué habría que escribir en el archivo y si al cargarlo mañana seguiría valiendo.
+
+</Pista>
+
+<Solucion>
+
+1. Con pilas, una página como poco para cada personaje: 50 000 por 4096 son 205 millones de bytes, y si cada una lleva su página de guarda hay que reservar otro tanto en direcciones. Con corutinas de C++20, el marco del guion más el de la función que está esperando. Con unos 100 bytes por marco son diez millones. A mano, lo que quieras gastar, y con 16 bytes no llega a un millón.
+2. Con pilas, nada. Todo son funciones corrientes. Con corutinas, que `camina_hasta` es una corutina y que hay que poner `co_await` al llamarla, y también en cualquier función de las suyas que la use. A mano no pueden escribir el guion como una función, y tienen que partirlo en estados.
+3. Las dos primeras no se pueden guardar en un archivo. En una pila y en un marco hay direcciones de código y de memoria que mañana serán otras, y un parche del juego cambia todos los marcos. La máquina a mano sí, porque es un número y unos datos que se entienden solos. Muchos juegos acaban en un término medio, con guiones hechos con corutinas para lo que dura poco y estados explícitos para lo que hay que guardar. Otra salida es que el guion se ejecute en un intérprete propio, cuyo estado se sabe escribir.
+
+</Solucion>
+
+</Ejercicio>
+
+## Alguien tiene que decir cuándo
+
+En todos estos programas, una corutina para y otra función la hace seguir enseguida. `sigue`, `send`, `run` y el planificador de los platos hacen lo mismo, tirar de ella. Ninguna estaba esperando nada.
+
+Las que de verdad interesan esperan a que llegue un mensaje por la red o a que pasen tres segundos. Mientras tanto no hay que tirar de ellas, y cuando llegue el mensaje hay que saber a cuál. Con cien mil conexiones abiertas eso es un problema por sí solo, y el que lo resuelve es casi siempre un bucle que pregunta al sistema operativo qué ha pasado. Va en <C id="asincronia" />, con los hilos virtuales, que lo resuelven sin que se vea.

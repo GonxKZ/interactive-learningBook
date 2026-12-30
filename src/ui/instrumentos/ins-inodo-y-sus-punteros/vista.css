@@ -1,0 +1,261 @@
+/*
+ * El inodo arriba y, debajo, el camino: cada bloque mide el ancho entero de la lámina, y el abanico que baja del puntero
+ * dice que todo ese bloque sale de un número de cuatro bytes.
+ */
+@layer componentes {
+  .inodo {
+    max-block-size: var(--alto-de-dibujo);
+    font-size: 0.6875rem;
+    line-height: 1.2;
+  }
+
+  .inodo__lamina {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 0.25rem;
+    min-inline-size: 14.75rem;
+    block-size: clamp(17rem, calc(var(--alto-de-dibujo) - 10px), 24rem);
+  }
+
+  .inodo p {
+    margin: 0;
+    padding-block: 1rem;
+    font-size: inherit;
+    text-align: center;
+  }
+
+  .inodo b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El inodo ————————————————————————————————————————————————————————————————— */
+
+  .inodo__ficha {
+    display: grid;
+    grid-template-columns: repeat(40, minmax(0, 1fr));
+    grid-auto-rows: 1.5rem;
+    border: 1.5px solid var(--tinta);
+    /* Lo justo para que cada puntero directo pase de 24 píxeles en la hoja más estrecha. */
+    margin-inline: -2px;
+  }
+
+  .inodo__puntero {
+    display: grid;
+    grid-column: span 5;
+    place-items: center;
+    box-shadow: 0 0 0 0.5px var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .inodo__puntero:nth-child(n + 9) {
+    grid-column: span 4;
+  }
+
+  .inodo__puntero[data-especial] {
+    grid-column: span 8;
+    background: var(--papel-hundido);
+  }
+
+  .inodo__puntero[data-vacio] {
+    background: none;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+    text-decoration: line-through;
+  }
+
+  .inodo__puntero[data-se-sigue] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 2px var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El camino ———————————————————————————————————————————————————————————————— */
+
+  .inodo__camino {
+    display: grid;
+    align-content: start;
+    grid-auto-rows: auto;
+  }
+
+  .inodo__abanico {
+    inline-size: 100%;
+    block-size: clamp(0.625rem, calc((var(--alto-de-dibujo) - 15.25rem) / 6), 2rem);
+  }
+
+  .inodo__abanico path {
+    fill: none;
+    stroke: var(--tinta-tenue);
+    stroke-width: 1;
+    stroke-dasharray: 3 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .inodo__abanico path[data-andado] {
+    stroke: var(--tinta);
+    stroke-dasharray: none;
+  }
+
+  .inodo__abanico path[data-encendida] {
+    stroke: var(--tinta);
+    stroke-width: 2;
+  }
+
+  .inodo__bloque {
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    block-size: 1.75rem;
+    padding-inline: 0.375rem;
+    border: 1px dashed var(--tinta-secundaria);
+    background-origin: border-box;
+    white-space: nowrap;
+  }
+
+  /* Una raya por cada puntero no se vería: se ve la trama, y la que se sigue. */
+  .inodo__bloque[data-leido] {
+    border-style: solid;
+    border-color: var(--tinta);
+    background: repeating-linear-gradient(90deg, var(--linea-firme) 0 1px, transparent 1px 4px) var(--papel);
+  }
+
+  .inodo__bloque[data-leido][data-de-datos] {
+    background: repeating-linear-gradient(transparent 0 6px, var(--linea) 6px 7px) var(--papel);
+  }
+
+  .inodo__bloque > span {
+    z-index: 1;
+    padding-inline: 0.1875rem;
+    background: var(--papel);
+  }
+
+  .inodo__donde {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .inodo__marca {
+    position: absolute;
+    inset-block: -1px;
+    inset-inline-start: calc(var(--sitio) - 1.5px);
+    inline-size: 3px;
+    background: var(--acento);
+  }
+
+  .inodo__ahora {
+    opacity: clamp(0, calc((var(--paso, 0) - var(--este) + 0.1) * 20), 1);
+  }
+
+  /* — El archivo entero ————————————————————————————————————————————————————————— */
+
+  .inodo__abajo {
+    display: grid;
+  }
+
+  .inodo__elegir {
+    display: grid;
+    align-content: center;
+    gap: 0.25rem;
+    inline-size: 100%;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+    text-align: center;
+  }
+
+  button.inodo__elegir {
+    cursor: ew-resize;
+    touch-action: none;
+  }
+
+  .inodo__archivo {
+    position: relative;
+    display: block;
+    block-size: 1.125rem;
+    text-align: start;
+    box-shadow: inset 0 0 0 1px var(--tinta-secundaria);
+  }
+
+  .inodo__archivo > i {
+    position: absolute;
+    inset-block: 1px;
+  }
+
+  .inodo__archivo > i > span {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    margin: 0.125rem 0.25rem;
+    padding-inline: 0.1875rem;
+    background: var(--papel);
+    color: var(--tinta-secundaria);
+    font-style: normal;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .inodo__archivo > [data-con='directos'] {
+    background: var(--papel-hundido);
+  }
+
+  .inodo__archivo > [data-con='indirecto'] {
+    background: repeating-linear-gradient(90deg, var(--tinta-secundaria) 0 1px, transparent 1px 3px);
+  }
+
+  .inodo__archivo > [data-con='doble'] {
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 5px);
+  }
+
+  .inodo__archivo > .inodo__aqui {
+    inset-block: -0.25rem;
+    inline-size: 3px;
+    margin-inline-start: -1.5px;
+    background: var(--acento);
+  }
+
+  .inodo__gasto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 1.5rem;
+  }
+
+  /* — Con más sitio ————————————————————————————————————————————————————————————— */
+
+  @container vista (min-width: 27rem) {
+    .inodo {
+      font-size: 0.75rem;
+    }
+
+    .inodo__abajo {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .inodo__gasto {
+      display: grid;
+      justify-content: start;
+    }
+  }
+
+  @container vista (min-width: 36rem) {
+    .inodo {
+      font-size: 0.9375rem;
+    }
+
+    .inodo__ficha {
+      grid-auto-rows: 2rem;
+    }
+
+    .inodo__bloque {
+      block-size: 2.25rem;
+    }
+  }
+}

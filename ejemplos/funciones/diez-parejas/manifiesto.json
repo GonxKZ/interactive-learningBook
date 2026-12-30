@@ -1,0 +1,32 @@
+{
+  "id": "funciones/diez-parejas",
+  "titulo": "Diez parejas de declaraciones",
+  "archivos": [
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Las diez, según GCC",
+      "orden": "bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "error          int f(int);            int f(int) noexcept;"
+        }
+      }
+    },
+    {
+      "id": "tabla-clang",
+      "titulo": "Las diez, según Clang",
+      "orden": "sed -i 's/g++/clang++/' probar.sh && bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "error          int f(int);            int f(int) noexcept;"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

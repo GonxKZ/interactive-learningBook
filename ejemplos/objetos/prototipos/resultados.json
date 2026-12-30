@@ -1,0 +1,29 @@
+{
+  "id": "objetos/prototipos",
+  "huella": "721b9ef8591f6498a5e3fff66e29e4a9ca90536ebef1b10a47598df214bb71ed",
+  "huellas": {
+    "manifiesto": "f0630af2fa47f1ed2c36b6fd7dd05dee0c414cd2a84f7d13b9191bb7af24011f",
+    "archivos": [
+      {
+        "nombre": "copia.mjs",
+        "huella": "fbc84814c2260444da020302726370e582e932b27fefc0ab5bf2ccf207986a6b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:25.159Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "node copia.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 15\n6 0\n8 20 0\n",
+      "errores": ""
+    }
+  ]
+}

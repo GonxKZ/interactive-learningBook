@@ -1,0 +1,73 @@
+{
+  "id": "dos-streams/ejercicios",
+  "huella": "83a7c937233171ec960f1444a8c813f6819f1cde568a8fec44136770af23e30f",
+  "huellas": {
+    "manifiesto": "3a60c68f29b6f0da7aa462dedb7791b5a78544c981128ed3c56e194321054633",
+    "archivos": [
+      {
+        "nombre": "Traza.java",
+        "huella": "6bbb77152ec539433f1e7b6626a3a273804a2bced480c0cbedde421a0687f1b8"
+      },
+      {
+        "nombre": "Letras.java",
+        "huella": "ef0bd7c090cb9b5682e15705b1a7127b8b4362c6b7dc0c2096122f921f06c745"
+      },
+      {
+        "nombre": "Comprimido.java",
+        "huella": "c29274dcc68dcce628f04957c7f9eb1286d09efa54a94872b1d824721cb955ee"
+      },
+      {
+        "nombre": "Media.java",
+        "huella": "881e206b3d6c6923fd33666887d40eb2d20f688fd76d0e39cfb58ef58e35bef4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:06:29.995Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.31
+  },
+  "pasos": [
+    {
+      "id": "traza",
+      "orden": "javac Traza.java && java Traza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a:sol a:re b:re a:la b:la a:do b:do c:do [do] c:la [la] \n",
+      "errores": ""
+    },
+    {
+      "id": "letras",
+      "orden": "javac Letras.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Letras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{2=10778, 3=28447, 4=23083}\n{2=30000, 3=30000, 4=30000}\n",
+      "errores": ""
+    },
+    {
+      "id": "comprimido",
+      "orden": "printf 'do\\nsol\\nre\\n' | gzip > notas.gz && javac Comprimido.java && java Comprimido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "media",
+      "orden": "javac Media.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.125\n2.5\n2.25\n1.75\n2.0\n",
+      "errores": ""
+    }
+  ]
+}

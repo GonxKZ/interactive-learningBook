@@ -1,0 +1,69 @@
+{
+  "id": "unidades-de-traduccion/cuanto-texto",
+  "titulo": "Cuánto lee el compilador para cada unidad",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "principal.c",
+    "hola.cpp",
+    "reparte.awk"
+  ],
+  "pasos": [
+    {
+      "id": "lineas",
+      "titulo": "Antes y después de preprocesar",
+      "orden": "for f in principal fisica; do gcc -std=c23 -E $f.c > $f.i; done\nwc -l principal.c principal.i fisica.c fisica.i | sed '$d'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "principal.i"
+        }
+      }
+    },
+    {
+      "id": "arbol",
+      "titulo": "Quién incluye a quién en `principal.c`",
+      "orden": "gcc -std=c23 -H -fsyntax-only principal.c 2>&1 | grep '^\\.' > lista; wc -l < lista\nsed 's|/usr/lib/gcc/x86_64-linux-gnu/15|(gcc)|' lista | sed -n '1,10p;$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ". /usr/include/stdio.h"
+        }
+      }
+    },
+    {
+      "id": "reparto",
+      "titulo": "De qué archivo sale cada línea que no está vacía",
+      "orden": "gcc -std=c23 -E principal.c | awk -f reparte.awk | sort -rn | sed 's|/usr/include/||; s|/usr/lib/gcc/.*/||'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en total"
+        }
+      }
+    },
+    {
+      "id": "comunes",
+      "titulo": "Archivos que se leen en las dos unidades",
+      "orden": "for f in principal fisica; do\n  gcc -std=c23 -H -fsyntax-only $f.c 2>&1 | grep '^\\.' | tr -d '. ' | sort -u > $f.lista; done\nwc -l < principal.lista; wc -l < fisica.lista; comm -12 principal.lista fisica.lista | wc -l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\n"
+        }
+      }
+    },
+    {
+      "id": "hola",
+      "titulo": "Un `iostream` de C++",
+      "orden": "g++ -std=c++23 -E hola.cpp > hola.ii; wc -m hola.cpp hola.ii | sed '$d'\ng++ -std=c++23 -H -fsyntax-only hola.cpp 2>&1 | grep -c '^\\.'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola.ii"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

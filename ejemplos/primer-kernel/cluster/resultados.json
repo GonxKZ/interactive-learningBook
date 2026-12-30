@@ -1,0 +1,38 @@
+{
+  "id": "primer-kernel/cluster",
+  "huella": "2a803ba1e32bdca00effed80da770e15a4a9f53ab13231b7b63a18dbbac6a089",
+  "huellas": {
+    "manifiesto": "400bda5f23128762b69981a0b3a3d275b3f14c452b03acd68977e456c0f33e57",
+    "archivos": [
+      {
+        "nombre": "pareja.cu",
+        "huella": "4a3b574649eb25ab86e3e11d1fb28f792b625b778c9f4223a7867e1474480fc1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:32:00.318Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ada",
+      "orden": "nvcc -std=c++20 -arch=sm_89 pareja.cu -o pareja",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pareja.cu(4): error: __cluster_dims__ is not supported for this GPU architecture\n  __attribute__((global)) void __attribute__((cluster_dims(2))) quien_soy(int* sale) {\n                                              ^\n\npareja.cu(5): error: namespace \"cooperative_groups\" has no member \"this_cluster\"\n      sale[blockIdx.x] = cooperative_groups::this_cluster().block_rank();\n                                             ^\n\n2 errors detected in the compilation of \"pareja.cu\".\n"
+    },
+    {
+      "id": "hopper",
+      "orden": "nvcc -std=c++20 -arch=sm_90 -c pareja.cu && echo compila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    }
+  ]
+}

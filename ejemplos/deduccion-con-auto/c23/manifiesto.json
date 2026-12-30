@@ -1,0 +1,85 @@
+{
+  "id": "deduccion-con-auto/c23",
+  "titulo": "El auto de C",
+  "determinista": true,
+  "archivos": [
+    "inferir.c",
+    "inferir.cpp",
+    "no-vale.c",
+    "antiguo.c",
+    "antiguo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "C23, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra inferir.c -o inferir && ./inferir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 8 4"
+        }
+      }
+    },
+    {
+      "id": "c-clang",
+      "titulo": "C23, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra inferir.c -o inferir && ./inferir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 8 4"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "El mismo programa en C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra inferir.cpp -o inferir && ./inferir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 8 1"
+        }
+      }
+    },
+    {
+      "id": "no-vale",
+      "titulo": "Lo que C no admite, con GCC",
+      "orden": "gcc -std=c23 -pedantic-errors -c no-vale.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "auto"
+      }
+    },
+    {
+      "id": "no-vale-clang",
+      "titulo": "Lo que C no admite, con Clang",
+      "orden": "clang -std=c23 -pedantic-errors -c no-vale.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "auto"
+      }
+    },
+    {
+      "id": "antiguo",
+      "titulo": "El auto de siempre, en C",
+      "orden": "gcc -std=c23 -Wall -Wextra antiguo.c -o antiguo && ./antiguo; echo \"sale con $?\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sale con 7"
+        }
+      }
+    },
+    {
+      "id": "antiguo-cpp",
+      "titulo": "El auto de siempre, en C++",
+      "orden": "g++ -std=c++23 -c antiguo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "two or more data types"
+      }
+    }
+  ]
+}

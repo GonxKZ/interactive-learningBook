@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/senal",
+  "huella": "c4734afec84d8435323569a8bb24e47f9d4b4bef4fa115dd3dee0fd255aa78b9",
+  "huellas": {
+    "manifiesto": "35602d4c6a4f2bcb22a09e09c49d8d1dc356858e5ea6d447bb59bd68a746c314",
+    "archivos": [
+      {
+        "nombre": "senal.c",
+        "huella": "990a593772c6ebe2bdad11ebcb86e212aecf1cd13eefb97d43b3698a9265734c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:27:15.943Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra senal.c -o senal && ./senal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no había nadie\nestaba avisar\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra senal.c -o senal && ./senal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no había nadie\nestaba avisar\n",
+      "errores": ""
+    }
+  ]
+}

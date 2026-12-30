@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/quien-sobrevive",
+  "huella": "bb953a0b546cf054ce7775066f667416bb09a52873b727d1bfb3bb73750f1d65",
+  "huellas": {
+    "manifiesto": "0e1980ee99043e1a2927ac1689d1e65d1eb300574898a7698194cc93f91243e6",
+    "archivos": [
+      {
+        "nombre": "direcciones.cpp",
+        "huella": "77383b063cd16e9535eccb5e5477e3b1b94c9d55c1a016d5cc089fd86faaff09"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:54:28.855Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 direcciones.cpp -o direcciones && ./direcciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vector                 se ha mudado\nvector con reserve     quieto\ndeque                  quieto\nlist                   quieto\n",
+      "errores": ""
+    }
+  ]
+}

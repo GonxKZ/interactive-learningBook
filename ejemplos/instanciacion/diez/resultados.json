@@ -1,0 +1,47 @@
+{
+  "id": "instanciacion/diez",
+  "huella": "08024779e5f97e66b8331a471c0ed25b6537c6e489d6af17d5468117f3e7d34a",
+  "huellas": {
+    "manifiesto": "69ce0a24c76192e42f7f44e99e277f908ea04d036984ea567e59de907195b15d",
+    "archivos": [
+      {
+        "nombre": "maximo.hpp",
+        "huella": "177c48342dd832acc81f6b93519579ddd94dbf24a64e55af0b89535ee7790d99"
+      },
+      {
+        "nombre": "usa.cpp",
+        "huella": "ea12d25a9a3e5e51b22d49e4c6ea44c63d53ee971b0c775ef47a65e2366489fd"
+      },
+      {
+        "nombre": "main.cpp",
+        "huella": "2e4893a1df5d9a1f3d52348f5dea102e0aa43a869af51c1e5690545c72a2be55"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:25:39.793Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "diez",
+      "orden": "for n in 1 2 3 4 5 6 7 8 9 10; do\n  g++ -std=c++23 -DUSA=usa_$n -c usa.cpp -o usa_$n.o\ndone\ng++ -std=c++23 -c main.cpp\nnm -C *.o | grep -c maximo\ng++ *.o -o diez\nnm -C diez | grep -c maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "grupo",
+      "orden": "g++ -std=c++23 -c main.cpp\nnm -C main.o\nreadelf -gW main.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 W int maximo<int>(int, int)\n0000000000000000 T main\n\nCOMDAT group section [    1] `.group' [_Z6maximoIiET_S0_S0_] contains 1 sections:\n   [Index]    Name\n   [    6]   .text._Z6maximoIiET_S0_S0_\n",
+      "errores": ""
+    }
+  ]
+}

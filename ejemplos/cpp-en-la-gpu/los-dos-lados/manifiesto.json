@@ -1,0 +1,68 @@
+{
+  "id": "cpp-en-la-gpu/los-dos-lados",
+  "titulo": "Funciones para la CPU, para la GPU y para las dos",
+  "archivos": ["doble.cu", "quien.cu"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "avisa",
+      "titulo": "Compilar",
+      "orden": "nvcc -std=c++20 -arch=sm_89 doble.cu -o doble",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "is not allowed"
+      }
+    },
+    {
+      "id": "ejecuta",
+      "titulo": "Ejecutar",
+      "orden": "./doble",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en la GPU: 4, no error"
+        }
+      }
+    },
+    {
+      "id": "ptx",
+      "titulo": "El kernel en PTX",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx doble.cu -o - 2> /dev/null | sed -n '/entry/,/^}/p' | grep -v '^$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ret;"
+        }
+      }
+    },
+    {
+      "id": "error-de-verdad",
+      "titulo": "Pidiendo que sea un error",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -Werror cross-execution-space-call -c doble.cu",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not allowed"
+      }
+    },
+    {
+      "id": "quien-nvcc",
+      "titulo": "Dos funciones con el mismo nombre, con nvcc",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -c quien.cu",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has already been defined"
+      }
+    },
+    {
+      "id": "quien-clang",
+      "titulo": "Y con Clang",
+      "orden": "clang++ -std=c++20 -O2 -nocudainc -nocudalib --cuda-gpu-arch=sm_89 --cuda-device-only -S quien.cu -o - 2> /dev/null | grep st.global",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ", 2;"
+        }
+      }
+    }
+  ]
+}

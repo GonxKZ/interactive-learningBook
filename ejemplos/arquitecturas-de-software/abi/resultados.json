@@ -1,0 +1,45 @@
+{
+  "id": "arquitecturas-de-software/abi",
+  "huella": "9856c2584f07d437b7b21a700e1e7016bc48961d1da80b4580a892710e418dbd",
+  "huellas": {
+    "manifiesto": "1a3157d107f4f74ea330327cf87e909daf311d58fd1593eda72a185f00e5f270",
+    "archivos": [
+      {
+        "nombre": "particula-1.h",
+        "huella": "6fb69a284e9e8597eccd7746b65b4a5444c168fbf8a28f4925372d95a9e55435"
+      },
+      {
+        "nombre": "particula-2.h",
+        "huella": "58da032aee565e356a6981186583e5cd03e239488fe6744df0014b233eefa157"
+      },
+      {
+        "nombre": "iman.cpp",
+        "huella": "2bc9a5198a2ff6d0b09a384f72ff26d40b014f5d23a7af6145825d0a6df0e69c"
+      },
+      {
+        "nombre": "programa.cpp",
+        "huella": "28307162822ed73cc11d9a60910bf73b0d5c0243752b8e1d89e99f590471b2cf"
+      },
+      {
+        "nombre": "cruzar.sh",
+        "huella": "0f87340adb84d7d8d8f5fce36e0d51e14ed57c3fac771008a76d9de4a3a67a8c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:29:07.852Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cruzar",
+      "orden": "bash cruzar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "programa con particula-1.h\n  x 1  y 0  vx -1  vy 0\n  x 2  y 0  vx -1  vy 0\n  x 3  y 0  vx -1  vy 0\n  x 4  y 0  vx -1  vy 0\n  el complemento cree que miden 16, y miden 16\nprograma con particula-2.h\n  x 1  y 0  vx -1  vy 0\n  x 2  y -1  vx 0  vy 0\n  x 2  y 0  vx 0  vy 0\n  x 4  y 0  vx 0  vy 0\n  el complemento cree que miden 16, y miden 20\n",
+      "errores": ""
+    }
+  ]
+}

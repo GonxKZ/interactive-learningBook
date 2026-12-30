@@ -1,0 +1,45 @@
+{
+  "id": "motor-de-almacenamiento/ranuras",
+  "huella": "70519a207a3770f6dcc7a68b87ed85429deffc5370971cb4d07e929e875a2935",
+  "huellas": {
+    "manifiesto": "da462b750ddd0a37a2240cb808043507b45caf074532bab3178879ee4011d138",
+    "archivos": [
+      {
+        "nombre": "pagina.py",
+        "huella": "0d75fc8cea35aa1eb040a3ab16b74e3e7eace4c2a96ed68af594152f9bd29e27"
+      },
+      {
+        "nombre": "llenar.py",
+        "huella": "e5b1eb388d068cd25874b9f07e521d5211d9523513041ebf3e1fc709beaa9295"
+      },
+      {
+        "nombre": "reutilizar.py",
+        "huella": "13b00d57dcb5004d162025e5af59d8d57fd882e5ea621d96c4e77fae79b9cd82"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:45:27.637Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "llenar",
+      "orden": "python3 llenar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           ranuras   vivas  libres  la 9 en\nllena                          169     169       8     3903\nse borra una de cada dos       169      84       8     3903\nla siguiente no cabe\nse compacta                    169      84    1637     3994\ny ahora sí cabe                170      85    1612     3994\n",
+      "errores": ""
+    },
+    {
+      "id": "reutilizar",
+      "orden": "python3 reutilizar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Pagina          1018 veces, y acaba con 1018 ranuras\nQueReutiliza   10000 veces, y acaba con 1 ranuras\nBea Molina: EX1044;Irene Lara\n",
+      "errores": ""
+    }
+  ]
+}

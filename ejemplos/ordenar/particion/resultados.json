@@ -1,0 +1,45 @@
+{
+  "id": "ordenar/particion",
+  "huella": "5de4d76d29f78da819a32ee8426ec046a2cdbe8efe156945c3d31543ff692954",
+  "huellas": {
+    "manifiesto": "626e8edbf05fe3e5c23ff044398c5a780b7a7a84e3428c7abb87f47f1f5e13fb",
+    "archivos": [
+      {
+        "nombre": "particiones.hpp",
+        "huella": "8cc890d3e9d5fe8594058673e0566850a1ced7da9605ff056324ebe0aa9157f2"
+      },
+      {
+        "nombre": "ver.cpp",
+        "huella": "65409607862eb0a48de58ce207c26881a6aadc4d86e75a04fd8f1f581752c8cb"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "25469eeb00880784ef6fd8266d688f206f0ce3f8d6915589554d54a902532502"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:43:34.308Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ver.cpp -o ver && ./ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Lomuto, con el 30 de pivote\n 31   7  60  12  45  28  50   3  40  18  22  30 \n[ 7][31] 60  12  45  28  50   3  40  18  22  30 \n  7 [12] 60 [31] 45  28  50   3  40  18  22  30 \n  7  12 [28] 31  45 [60] 50   3  40  18  22  30 \n  7  12  28 [ 3] 45  60  50 [31] 40  18  22  30 \n  7  12  28   3 [18] 60  50  31  40 [45] 22  30 \n  7  12  28   3  18 [22] 50  31  40  45 [60] 30 \n  7  12  28   3  18  22 [30] 31  40  45  60 [50]\n7 intercambios, y el 30 ya está en su sitio\n\nHoare, con el 28 de pivote\n 31   7  60  12  45  28  50   3  40  18  22  30 \n[22]  7  60  12  45  28  50   3  40  18 [31] 30 \n 22   7 [18] 12  45  28  50   3  40 [60] 31  30 \n 22   7  18  12 [ 3] 28  50 [45] 40  60  31  30 \n3 intercambios, y a la izquierda quedan 6\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         comparaciones  intercambios  niveles\ntodos distintos    Lomuto       165036         85437       30\n                   Hoare        189925         30981       27\ndieciséis valores  Lomuto      3175752         37048      672\n                   Hoare        168839         53762       22\ntodos iguales      Lomuto     49995000          9999     9999\n                   Hoare        149214         64608       14\n",
+      "errores": ""
+    }
+  ]
+}

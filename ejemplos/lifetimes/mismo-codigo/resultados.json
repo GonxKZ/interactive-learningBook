@@ -1,0 +1,33 @@
+{
+  "id": "lifetimes/mismo-codigo",
+  "huella": "e43accc07651f30d71c3531532576a5321e16521fe19baca61ebc6e87dd4e7e4",
+  "huellas": {
+    "manifiesto": "2b658717d760c9d38509a0c0f4a919e852a32b5bcfe507e5d0f26b3e487eda35",
+    "archivos": [
+      {
+        "nombre": "corta.rs",
+        "huella": "62a0d0a20e372a23b0cf53ad43f0f5c7ed8db3b4b03db482ad9967a8c631ae6d"
+      },
+      {
+        "nombre": "larga.rs",
+        "huella": "f6115afda36d41545203a1e89052c5457862c383aabda33a92995b5597ab0c1d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:59:14.045Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "rustc --edition 2024 --crate-type=lib --crate-name notas -C opt-level=2 --emit=asm=corta.s corta.rs && rustc --edition 2024 --crate-type=lib --crate-name notas -C opt-level=2 --emit=asm=larga.s larga.rs && cmp corta.s larga.s && echo iguales && grep -A 5 '^segundo:' larga.s",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iguales\nsegundo:\n\t.cfi_startproc\n\tleaq\t4(%rdi), %rax\n\tretq\n.Lfunc_end0:\n\t.size\tsegundo, .Lfunc_end0-segundo\n",
+      "errores": ""
+    }
+  ]
+}

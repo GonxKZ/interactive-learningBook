@@ -1,0 +1,11 @@
+{
+  "id": "patrones-funcionales/copias",
+  "titulo": "Una función escrita y tres compiladas",
+  "archivos": ["resumen.rs", "copias.sh", "una-sola.rs", "dyn.sh"],
+  "pasos": [
+    {"id": "resumen", "titulo": "Acumular tres cosas distintas", "orden": "rustc --edition 2024 -D warnings -O resumen.rs && ./resumen", "espera": {"clase": "exito", "salida": {"contiene": "Suma(35843)"}}, "limites": {"segundos": 300}},
+    {"id": "copias", "titulo": "Lo que ocupa cada copia", "orden": "bash copias.sh", "espera": {"clase": "exito", "salida": {"contiene": "las_dos"}}, "limites": {"segundos": 300}},
+    {"id": "dyn", "titulo": "Ocho copias o una sola con dyn", "orden": "bash dyn.sh", "espera": {"clase": "exito", "salida": {"contiene": "copias"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

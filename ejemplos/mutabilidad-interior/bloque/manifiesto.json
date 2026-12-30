@@ -1,0 +1,21 @@
+{
+  "id": "mutabilidad-interior/bloque",
+  "titulo": "Lo que mantiene un Weak",
+  "archivos": [
+    "bloque.rs"
+  ],
+  "pasos": [
+    {
+      "id": "bloque",
+      "titulo": "El valor y su sitio",
+      "orden": "rustc --edition 2024 bloque.rs && ./bloque",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin el Weak, 0 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,51 @@
+{
+  "id": "rx-seqlock-lector",
+  "titulo": "Leer de un seqlock en dos procesadores",
+  "archivo": "lector.c",
+  "capas": [
+    {
+      "id": "x86",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fno-pic -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "arm",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding -fno-pic"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "atomic_thread_fence(memory_order_acquire);",
+      "texto": "La segunda mirada al número no puede hacerse antes que las lecturas de los datos."
+    },
+    {
+      "capa": "x86",
+      "de": "unsigned antes = atomic_load_explicit(&numero, memory_order_acquire);",
+      "contiene": "mov\tedx, DWORD PTR numero[rip]",
+      "texto": "Una lectura corriente. Este procesador hace las lecturas en el orden en que están escritas."
+    },
+    {
+      "capa": "x86",
+      "de": "unsigned luego = atomic_load_explicit(&numero, memory_order_relaxed);",
+      "contiene": "mov\tecx, DWORD PTR numero[rip]",
+      "texto": "La segunda mirada, detrás de los datos y sin nada en medio. La valla no ha dejado ninguna instrucción, pero sin ella GCC podría haber movido esta línea."
+    },
+    {
+      "capa": "arm",
+      "de": "unsigned antes = atomic_load_explicit(&numero, memory_order_acquire);",
+      "contiene": "ldar\tw11, [x8]",
+      "texto": "Una lectura que no deja que las de después se le adelanten."
+    },
+    {
+      "capa": "arm",
+      "de": "atomic_thread_fence(memory_order_acquire);",
+      "contiene": "dmb\tishld",
+      "texto": "Aquí la valla sí es una instrucción. Las lecturas de arriba acaban antes de que empiecen las de abajo."
+    }
+  ]
+}

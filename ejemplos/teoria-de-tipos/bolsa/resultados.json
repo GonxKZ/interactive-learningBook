@@ -1,0 +1,74 @@
+{
+  "id": "teoria-de-tipos/bolsa",
+  "huella": "771f9bba36f38fd1460bea5aaa1d8ca1e904a56a29accb326ee9fe46dd786488",
+  "huellas": {
+    "manifiesto": "569d227326afc95e824cd8d84cb313b3613415c962a8e2eb354e6e65cdeee7d6",
+    "archivos": [
+      {
+        "nombre": "bolsa.cpp",
+        "huella": "c0da6401e7c4c2b76418f9319bd3530a40bbe0babc1437d70b8ee9f89cf61a7b"
+      },
+      {
+        "nombre": "forma.cpp",
+        "huella": "4799c7b68fb5005c3cab570f0606b94f8d2a5aa49d057d53df7b9a82768bb0e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:23:10.805Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bolsa",
+      "orden": "g++ -std=c++23 -Wall -Wextra bolsa.cpp -o bolsa && ./bolsa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "he metido un 7 y ha salido un 7\nhe metido un 7 y ha salido un 1\n",
+      "errores": ""
+    },
+    {
+      "id": "bolsa-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bolsa.cpp -o bolsa && ./bolsa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "he metido un 7 y ha salido un 7\nhe metido un 7 y ha salido un 1\n",
+      "errores": ""
+    },
+    {
+      "id": "forma",
+      "orden": "g++ -std=c++23 -Wall -Wextra forma.cpp -o forma && ./forma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bip\n",
+      "errores": ""
+    },
+    {
+      "id": "forma-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra forma.cpp -o forma && ./forma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bip\n",
+      "errores": ""
+    },
+    {
+      "id": "nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPOR_NOMBRE forma.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "forma.cpp: In function ‘int main()’:\nforma.cpp:28:20: error: invalid initialization of reference of type ‘const Animal&’ from expression of type ‘Robot’\n   28 |     oir_por_nombre(Robot{});\n      |                    ^~~~~~~\nforma.cpp:21:35: note: in passing argument 1 of ‘void oir_por_nombre(const Animal&)’\n   21 | void oir_por_nombre(Animal const& x) {\n      |                     ~~~~~~~~~~~~~~^\n"
+    },
+    {
+      "id": "nombre-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPOR_NOMBRE forma.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "forma.cpp:28:5: error: no matching function for call to 'oir_por_nombre'\n   28 |     oir_por_nombre(Robot{});\n      |     ^~~~~~~~~~~~~~\nforma.cpp:21:6: note: candidate function not viable: no known conversion from 'Robot' to 'const Animal' for 1st argument\n   21 | void oir_por_nombre(Animal const& x) {\n      |      ^              ~~~~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

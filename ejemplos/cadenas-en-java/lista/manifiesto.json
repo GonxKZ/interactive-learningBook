@@ -1,0 +1,19 @@
+{
+  "id": "cadenas-en-java/lista",
+  "titulo": "Un año entre los títulos",
+  "archivos": [
+    "Lista.java"
+  ],
+  "pasos": [
+    {
+      "id": "lista",
+      "titulo": "Un entero en una lista de textos",
+      "orden": "javac Lista.java && java Lista",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

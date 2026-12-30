@@ -1,0 +1,41 @@
+{
+  "id": "dibujar-menos/llamadas",
+  "titulo": "Un bosque con una llamada por árbol o con una para todos",
+  "archivos": [
+    "gl.hpp",
+    "entorno.sh",
+    "arboles.cpp",
+    "precio.sh"
+  ],
+  "pasos": [
+    {
+      "id": "igual",
+      "titulo": "La misma imagen de las dos maneras",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror arboles.cpp -o arboles && ./arboles sueltos 100 16 4 && ./arboles juntos 100 16 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10000 llamadas"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "precio",
+      "titulo": "Lo que ejecuta la CPU por cada árbol",
+      "orden": "bash precio.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de más"
+        }
+      },
+      "limites": {
+        "segundos": 1800
+      }
+    }
+  ],
+  "determinista": false
+}

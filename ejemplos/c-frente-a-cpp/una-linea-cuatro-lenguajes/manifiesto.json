@@ -1,0 +1,52 @@
+{
+  "id": "c-frente-a-cpp/una-linea-cuatro-lenguajes",
+  "titulo": "La misma línea en C89, C17, C23 y C++",
+  "archivos": [
+    "media.c"
+  ],
+  "pasos": [
+    {
+      "id": "c89",
+      "titulo": "Como C89",
+      "orden": "gcc -std=c89 media.c -o p 2> /dev/null && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    },
+    {
+      "id": "c17",
+      "titulo": "Como C17",
+      "orden": "gcc -std=c17 media.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "type defaults to ‘int’ in declaration of ‘media’"
+      }
+    },
+    {
+      "id": "c23",
+      "titulo": "Como C23",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra media.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Como C++",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ media.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

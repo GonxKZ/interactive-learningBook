@@ -1,0 +1,73 @@
+{
+  "id": "colas-y-contrapresion/registro",
+  "huella": "aeb343207ba96a6165287e2070eeb29ecd6544246224820e97c0fd8b8a8868e0",
+  "huellas": {
+    "manifiesto": "bf6657488b866c1a3e186684100b74cdbfbf6d41767c8e39137c65dd52888d95",
+    "archivos": [
+      {
+        "nombre": "registro.py",
+        "huella": "2103a4c1d9e9f1dfec66a69b7dc68bba3c95c108ffbbd6f372bb7bdb208fbfc9"
+      },
+      {
+        "nombre": "escribe.py",
+        "huella": "b8c4742f19da930beff5d13fc027501d7a01d13fb29394e7b20212fe7a919d49"
+      },
+      {
+        "nombre": "atras.py",
+        "huella": "c5309917bd7f070816417a62a71d1e6d4ffa427667d5d6f87aab7667cc4728b0"
+      },
+      {
+        "nombre": "consume.py",
+        "huella": "613e7947965cd50c33742af3ab2dccf6503bbc42b12102fb59f03802e2946451"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:35:29.281Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "escribe",
+      "orden": "rm -rf ventas-0 && python3 escribe.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los sitios: 0 22 45 68 91 114 136 159 …\nventas-0/00000000000000000000.log  205 bytes\nventas-0/00000000000000000205.log  215 bytes\nventas-0/00000000000000000420.log  48 bytes\nen memoria: [0, 205, 420]\n\ndame desde el 324\n  324  venta 14: 68 €\n  348  venta 15: 15 €\n  el siguiente, el 372\n",
+      "errores": ""
+    },
+    {
+      "id": "atras",
+      "orden": "rm -rf ventas-0 && python3 atras.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el fallo: 190 468\narreglado, y otra vez desde el 0: 910 468\n\npasan los días y se borra el primer archivo\nquien no había leído nada: el 0 ya no está, y lo más viejo es el 205\n",
+      "errores": ""
+    },
+    {
+      "id": "despues",
+      "orden": "rm -rf ventas-0 tienda.db && python3 consume.py despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se cae con 5 mensajes en la mano, y vuelve por el 0\nventas cobradas: 0 1 2 0 1 2 3 4 5 6 7 8 9\nsin cobrar: ninguna\ncobradas dos veces: 0 1 2\n",
+      "errores": ""
+    },
+    {
+      "id": "antes",
+      "orden": "rm -rf ventas-0 tienda.db && python3 consume.py antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se cae con 5 mensajes en la mano, y vuelve por el 114\nventas cobradas: 0 1 2 5 6 7 8 9\nsin cobrar: 3 4\ncobradas dos veces: ninguna\n",
+      "errores": ""
+    },
+    {
+      "id": "juntos",
+      "orden": "rm -rf ventas-0 tienda.db && python3 consume.py juntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se cae con 5 mensajes en la mano, y vuelve por el 0\nventas cobradas: 0 1 2 3 4 5 6 7 8 9\nsin cobrar: ninguna\ncobradas dos veces: ninguna\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "genericos-o-virtuales/dos",
+  "titulo": "El mismo saludo, dos veces",
+  "determinista": true,
+  "archivos": [
+    "animales.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "animales",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra animales.cpp -o animales && ./animales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guau\nmiau\nguau\nmiau\n16 y 4 bytes"
+        }
+      }
+    },
+    {
+      "id": "animales-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra animales.cpp -o animales && ./animales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guau\nmiau\nguau\nmiau\n16 y 4 bytes"
+        }
+      }
+    },
+    {
+      "id": "funciones",
+      "titulo": "Las funciones que hay en el ejecutable, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra animales.cpp -o animales && nm -C animales | cut -d\" \" -f3- | grep \"::saludar\"",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "funciones-clang",
+      "titulo": "Las funciones que hay en el ejecutable, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra animales.cpp -o animales && nm -C animales | cut -d\" \" -f3- | grep \"::saludar\"",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

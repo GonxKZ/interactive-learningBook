@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/lista-que-recuerda",
+  "huella": "a3234f9a55b846845e576d81564c20df36307403e6b2b3d63a9560f40baa2873",
+  "huellas": {
+    "manifiesto": "95dd28236a668b7943b6a1fb85ab7d13c10c3fdf46da4fe8f927e296c29388cb",
+    "archivos": [
+      {
+        "nombre": "lista.py",
+        "huella": "68c0bb1070440eb56a0519d8d23df1a4181cae6bcb50ff80de668030183b9f5b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:01.486Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 lista.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89] con 10 sumas\n89 y siguen siendo 10\nla número 90 es 2880067194370816120 con 89\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+prisa(a, b)
+  c = copia b
+  d = copia b
+  e = suma_e a, c
+  f = suma_e a, b
+  g = suma_e d, e
+  h = suma_e g, f
+  devuelve h

@@ -1,0 +1,46 @@
+{
+  "id": "punteros-inteligentes/vista",
+  "huella": "4d127d5d66ef67dae5d4d7f2f379d113ee33cd3e36768442a840ec27e20ab028",
+  "huellas": {
+    "manifiesto": "fdee8477c9bea6ce0e7332bb8598400b2db6e18e4c7aac01402e56bb1bc0ab50",
+    "archivos": [
+      {
+        "nombre": "vista.cpp",
+        "huella": "e1956ee1caf84852a9b46261b0215f1394380801676db2625fe031e8686e23fb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:39:19.088Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c vista.cpp && echo compila sin avisos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila sin avisos\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c vista.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "vista.cpp:9:26: warning: object backing the pointer will be destroyed at the end of the full-expression [-Wdangling-gsl]\n"
+    },
+    {
+      "id": "detector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address vista.cpp -o vista && ./vista 2> aviso.txt || { grep -E 'ERROR' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "39 letras\n",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x848›\n"
+    }
+  ]
+}

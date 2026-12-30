@@ -1,0 +1,41 @@
+{
+  "id": "salir-del-proceso/descriptores",
+  "titulo": "Un servidor que se queda sin descriptores",
+  "archivos": [
+    "descriptores.c",
+    "disco.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un cliente en la puerta y ningún descriptor libre",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 descriptores.c -o descriptores && ./descriptores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Too many open files"
+        }
+      }
+    },
+    {
+      "id": "topes",
+      "titulo": "Los topes de esta máquina",
+      "orden": "cd /proc/sys; echo \"abiertos por proceso, ahora: $(ulimit -n)\"; echo \"abiertos por proceso, como mucho: $(cat fs/nr_open)\"; echo \"hilos en toda la máquina: $(cat kernel/threads-max)\"; echo \"trozos en el mapa de un proceso: $(cat vm/max_map_count)\"; echo \"cola de listen, como mucho: $(cat net/core/somaxconn)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1024"
+        }
+      }
+    },
+    {
+      "id": "disco",
+      "titulo": "Vigilar un archivo del disco",
+      "orden": "gcc -std=gnu23 -Wall -O1 disco.c -o disco && ./disco",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

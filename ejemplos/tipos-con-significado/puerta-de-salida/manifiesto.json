@@ -1,0 +1,31 @@
+{
+  "id": "tipos-con-significado/puerta-de-salida",
+  "titulo": "Un envoltorio que se convierte solo en int",
+  "determinista": true,
+  "archivos": [
+    "salida.cpp",
+    "explicita.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con GCC y con Clang",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra salida.cpp -o salida && ./salida; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true 20\ntrue 20"
+        }
+      }
+    },
+    {
+      "id": "explicita",
+      "titulo": "Con la conversión explícita",
+      "orden": "g++ -std=c++23 -Wall -Wextra explicita.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for"
+      }
+    }
+  ]
+}

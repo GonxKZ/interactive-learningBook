@@ -1,0 +1,65 @@
+{
+  "id": "mutabilidad-interior/refcell",
+  "huella": "c0b500fee86e879a1a559d9596fb873b922d1268355ac72927138a191afc8700",
+  "huellas": {
+    "manifiesto": "1524fb6568135d770a024c1e01306552869777d1ee8c216afed0b5edc2b4e99b",
+    "archivos": [
+      {
+        "nombre": "cuenta.rs",
+        "huella": "60f7adf9d2cc7100835a9eb322acfa460cd0e72fa0724e0920ff956c83eead25"
+      },
+      {
+        "nombre": "panico.rs",
+        "huella": "a5b1934b6e0547aeda3ecad612a7affb612c04e04e59ad588164477aed5f7594"
+      },
+      {
+        "nombre": "match.rs",
+        "huella": "173d2720e3a4fe921450991707ac59eab673d59945cc7ba366b87bf913bb98a8"
+      },
+      {
+        "nombre": "match-bien.rs",
+        "huella": "3178c92d120da8d1026521c67ce53651b414326fe81efc67990c81cbf8c0b925"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:04:01.934Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cuenta",
+      "orden": "rustc --edition 2024 cuenta.rs && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leyendo 7 y 8\n¿se puede escribir? false\n¿y ahora? true\n[7, 8, 9]\n16 bytes frente a 4\n",
+      "errores": ""
+    },
+    {
+      "id": "panico",
+      "orden": "rustc --edition 2024 panico.rs && ./panico",
+      "codigoDeSalida": 101,
+      "senal": null,
+      "salida": "llamar a Ada\ncomprar pan\n",
+      "errores": "\nthread 'main' (‹tid›) panicked at panico.rs:9:21:\nRefCell already borrowed\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    },
+    {
+      "id": "match",
+      "orden": "rustc --edition 2024 match.rs && ./match",
+      "codigoDeSalida": 101,
+      "senal": null,
+      "salida": "",
+      "errores": "\nthread 'main' (‹tid›) panicked at match.rs:6:19:\nRefCell already borrowed\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    },
+    {
+      "id": "match-bien",
+      "orden": "rustc --edition 2024 match-bien.rs && ./match-bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1]\n",
+      "errores": ""
+    }
+  ]
+}

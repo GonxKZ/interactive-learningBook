@@ -1,0 +1,29 @@
+{
+  "id": "esperar-y-avisar/cuenta-atras",
+  "huella": "c6ed8bc7ff084328ceed96ee99a43b2ef63fbe0aa7667f2256517607a271364d",
+  "huellas": {
+    "manifiesto": "d3d8e43eb3f77f27738455e1483e1c0aa3a08f5756468dcb012d39dcefa24ced",
+    "archivos": [
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "d1bcdd2e274aa64b32aab5cc7292b749a07b7a1cd047c1d52ab2a8d5a751c287"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:04:15.600Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuenta.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hechas 5 de 5\n",
+      "errores": ""
+    }
+  ]
+}

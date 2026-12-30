@@ -1,0 +1,29 @@
+{
+  "id": "construir-y-destruir/lanza-a-medias",
+  "huella": "8406873d7c573f88fe12e4a2ca1f1913e779edd4c1f8d51b3e09faf646f541cd",
+  "huellas": {
+    "manifiesto": "ad8f8f89bc62f81a177b086ab690db0dae6f0ef2f81dbe7f8196cc6cd1836293",
+    "archivos": [
+      {
+        "nombre": "lanza.cpp",
+        "huella": "6755c5f1ef52f9523edb3bb6e1beb3ee266328e93837cd5afb1a409118d634d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:23:31.370Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra lanza.cpp -o lanza && ./lanza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pide 4 bytes\nlibera 4 bytes\ncapturada\n",
+      "errores": ""
+    }
+  ]
+}

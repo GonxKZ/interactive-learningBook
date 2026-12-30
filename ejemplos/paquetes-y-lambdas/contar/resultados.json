@@ -1,0 +1,67 @@
+{
+  "id": "paquetes-y-lambdas/contar",
+  "huella": "534d2b9823819b1297fadf0937f9f5882e4da8ef99584162a0b3d3d8fc9f0a87",
+  "huellas": {
+    "manifiesto": "55ebcf114e64a1a299c1c50d5d81cb01cc605cd55df17bcd8aba7e8e656c26f5",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "0f7052d4e8ba52246d779c77c1fdb485497409af22853b4fbb2ea1dea4829aa5"
+      },
+      {
+        "nombre": "suma.c",
+        "huella": "1ab2069f76ebf998f6c52301e32b8a753f97007e256836aee5ea1c342d244631"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:14:06.081Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.74
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 y 0\n1 y 1\n3 y 3\n",
+      "errores": ""
+    },
+    {
+      "id": "contar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 y 0\n1 y 1\n3 y 3\n",
+      "errores": ""
+    },
+    {
+      "id": "funciones",
+      "orden": "g++ -std=c++23 -c contar.cpp && nm -C contar.o | grep -o \"void contar.*\" | LC_ALL=C sort",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "void contar<>()\nvoid contar<int, double, char>(int const&, double const&, char const&)\nvoid contar<int>(int const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "suma",
+      "orden": "gcc -std=c23 -Wall -Wextra suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n4\n",
+      "errores": ""
+    }
+  ]
+}

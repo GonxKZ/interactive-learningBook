@@ -1,0 +1,23 @@
+{
+  "id": "eggert-2017-rfc8085-udp-guidelines",
+  "title": "UDP Usage Guidelines",
+  "authors": ["L. Eggert", "G. Fairhurst", "G. Shepherd"],
+  "year": 2017,
+  "first_year": 2017,
+  "edition": "RFC 8085",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["UDP", "diseño de protocolos"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc8085.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Sustituye a RFC 5405, que es la que cita el libro de Grigorik.",
+  "web_ready_summary": "Lo que tiene que hacer por su cuenta quien construye un protocolo encima de UDP."
+}

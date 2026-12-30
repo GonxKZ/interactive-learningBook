@@ -1,0 +1,28 @@
+{
+  "id": "simbolos-y-contexto/comentario",
+  "titulo": "Un puntero detrás de una barra",
+  "determinista": true,
+  "archivos": [
+    "comentario.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c comentario.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "within comment"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c comentario.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "within block comment"
+      }
+    }
+  ]
+}

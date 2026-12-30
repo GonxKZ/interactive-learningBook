@@ -1,0 +1,85 @@
+{
+  "id": "prefijos/radix",
+  "titulo": "Ordenar separando por un bit cada vez",
+  "archivos": [
+    "separar.cu",
+    "pasadas.cu",
+    "memoria.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "pasadas",
+      "titulo": "Ocho claves de tres bits",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pasadas.cu -o pasadas && ./pasadas 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "000  001  010  100  100  101  110  111    0 1 2 4 4 5 6 7"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 6000
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Con la última pasada al revés",
+      "orden": "./pasadas 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "2 1 0 7 6 5 4 4$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "memoria",
+      "titulo": "Cuánta memoria pide CUB",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 memoria.cu -o memoria && ./memoria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^2\\^28 +1024 +1056\\.5 +32\\.5$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 6000
+      }
+    },
+    {
+      "id": "compilar",
+      "titulo": "Compilar la carrera",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 6000
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "2²⁴ claves, en la GPU y en la CPU",
+      "orden": "./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^CUB +\\d+\\.\\d$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

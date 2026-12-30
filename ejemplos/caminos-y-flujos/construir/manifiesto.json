@@ -1,0 +1,21 @@
+{
+  "id": "caminos-y-flujos/construir",
+  "titulo": "Lo que tarda en compilarse un juego",
+  "archivos": [
+    "construir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Nueve archivos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 construir.cpp -o construir && ./construir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lo que manda: juego <- tablero.o <- tablero.hpp"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

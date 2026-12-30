@@ -1,0 +1,19 @@
+// Un módulo escrito byte a byte. Su única función suma dos números.
+const modulo = (...segundo) =>
+  new Uint8Array([
+    ...[0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00], // la cabecera
+    ...[0x01, 0x07, 0x01, 0x60, 0x02, 0x7e, 0x7e, 0x01, 0x7e], // su tipo
+    ...[0x03, 0x02, 0x01, 0x00], // una función, de ese tipo
+    ...[0x0a, 0x09, 0x01, 0x07, 0x00], // un cuerpo de siete bytes
+    ...[0x20, 0x00], // local.get 0
+    ...segundo,
+    0x7c, // i64.add
+    0x0b, // end
+  ]);
+
+console.log(WebAssembly.validate(modulo(0x20, 0x01))); // local.get 1
+try {
+  new WebAssembly.Module(modulo(0x01, 0x01)); // dos `nop`
+} catch (error) {
+  console.log(error.message);
+}

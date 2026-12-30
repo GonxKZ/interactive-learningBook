@@ -1,0 +1,37 @@
+{
+  "id": "patrones-de-concurrencia/activo",
+  "huella": "2a1587bab45d85263f5da079537f9e39c89d268bb38c99648f7fac9e89f131fd",
+  "huellas": {
+    "manifiesto": "f66f94fd3de9de05543376fc8e926c69796e34481cf5a92f4d9a2e6c905fb55f",
+    "archivos": [
+      {
+        "nombre": "analista.hpp",
+        "huella": "1d9432515e743c1261d21166dd6a1cf0d786ba492ce65745bd8f4758e2a336e7"
+      },
+      {
+        "nombre": "fijo.hpp",
+        "huella": "529e06894f4ff1b2bebfeca495bdcd62a53672dc60215ff5838d1a15c418c0ca"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "b2d3994dc865416a744514904614b9631fe0a55d56c5c0d3b601be757c206d87"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:39:52.191Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con futuros: 2.03 peticiones de memoria por llamada\ncon sitios fijos: 0.00\ndicen lo mismo: true\n",
+      "errores": ""
+    }
+  ]
+}

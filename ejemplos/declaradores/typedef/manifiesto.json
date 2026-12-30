@@ -1,0 +1,26 @@
+{
+  "id": "declaradores/typedef",
+  "titulo": "Un alias escrito como una declaración",
+  "determinista": true,
+  "archivos": [
+    "typedef.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Los tres alias, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c typedef.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Los tres alias, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c typedef.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

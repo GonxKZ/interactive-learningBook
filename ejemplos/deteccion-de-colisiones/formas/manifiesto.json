@@ -1,0 +1,73 @@
+{
+  "id": "deteccion-de-colisiones/formas",
+  "titulo": "Dos formas convexas, y dónde se tocan",
+  "archivos": [
+    "plano.hpp",
+    "ejes.hpp",
+    "gjk.hpp",
+    "recorte.hpp",
+    "ejes.cpp",
+    "gjk.cpp",
+    "variedad.cpp",
+    "margen.cpp",
+    "fantasma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejes",
+      "titulo": "Buscar una recta que las separe",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror ejes.cpp -o ejes && ./ejes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se tocan 20178"
+        }
+      }
+    },
+    {
+      "id": "gjk",
+      "titulo": "La distancia entre un triángulo y un rombo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror gjk.cpp -o gjk && ./gjk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distancia 1.109"
+        }
+      }
+    },
+    {
+      "id": "variedad",
+      "titulo": "Los puntos de contacto de una caja en una mesa",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror variedad.cpp -o variedad && ./variedad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mesa 1 con caja 0"
+        }
+      }
+    },
+    {
+      "id": "margen",
+      "titulo": "Una caja con dos centímetros de margen",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror margen.cpp -o margen && ./margen",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GJK ya no sabe"
+        }
+      }
+    },
+    {
+      "id": "fantasma",
+      "titulo": "Una pelota que choca con nada",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror fantasma.cpp -o fantasma && ./fantasma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(-0.49, -0.18)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,9 @@
+{
+  "id": "patrones-funcionales/registro",
+  "titulo": "Un registro que se arrastra",
+  "archivos": ["contar.hpp", "registro.cpp"],
+  "pasos": [
+    {"id": "registro", "titulo": "Bytes pedidos para apuntar cada paso", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 registro.cpp -o registro && ./registro", "espera": {"clase": "exito", "salida": {"contiene": "arrastrado"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

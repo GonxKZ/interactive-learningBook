@@ -1,0 +1,40 @@
+{
+  "id": "arrays-vectores-y-listas/copiada",
+  "huella": "1bdde94430425d130ac976db71ae14083df1476547a1335c5a57b60300aa55e9",
+  "huellas": {
+    "manifiesto": "fb461f5f70164769f89f5150332de94433b8cc7ed2005c00e057e2ca645da102",
+    "archivos": [
+      {
+        "nombre": "copia.cpp",
+        "huella": "05db99c4c058116c4d9f2ac50d963238f479964818f357f813f1f373de6bfba0"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:00:56.415Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 36.82
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 copia.cpp -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista ordenada   suma 999043364    331.6 ciclos por número\nsu copia         suma 999043364      5.5 ciclos por número\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "conceptos/total",
+  "titulo": "La misma suma, con el requisito escrito y sin escribir",
+  "determinista": true,
+  "archivos": [
+    "total.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "numeros",
+      "titulo": "Con números, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra total.cpp -o total && ./total",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "numeros-clang",
+      "titulo": "Con números, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra total.cpp -o total && ./total",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "sin",
+      "titulo": "Compras, sin concepto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOMPRAS total.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator+’"
+      }
+    },
+    {
+      "id": "sin-clang",
+      "titulo": "Compras, sin concepto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCOMPRAS total.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Compras, con concepto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOMPRAS -DCON_CONCEPTO total.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "constraints not satisfied"
+      }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "Compras, con concepto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCOMPRAS -DCON_CONCEPTO total.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "'Compra' does not satisfy 'Sumable'"
+      }
+    }
+  ]
+}

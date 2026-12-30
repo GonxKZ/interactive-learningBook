@@ -1,0 +1,21 @@
+{
+  "id": "objetos/prototipos",
+  "titulo": "Copiar en vez de fabricar",
+  "archivos": [
+    "copia.mjs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Coches, camiones y una ambulancia",
+      "orden": "node copia.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 20 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

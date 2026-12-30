@@ -1,0 +1,28 @@
+{
+  "id": "limites-del-recolector/arena",
+  "huella": "a12d5e2c1492d42b978061f9557b0e37b3b890b951a07a9508742327ea56087d",
+  "huellas": {
+    "manifiesto": "3bafab8f7334700a4f15d2d8e4fd072e50b5511e6abd645bb434b7d96c5a6784",
+    "archivos": [
+      {
+        "nombre": "Prestada.java",
+        "huella": "4bb8a9bff35cd4192f002e5319e6b7b2d512e6e6a05147c267bb2cfda68f5098"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:18:37.295Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fuera",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Prestada.java 2>&1 | head -n 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dentro: 36.6\nException in thread \"main\" java.lang.IllegalStateException: Already closed\n",
+      "errores": ""
+    }
+  ]
+}

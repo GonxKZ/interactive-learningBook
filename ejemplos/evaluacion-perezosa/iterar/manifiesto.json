@@ -1,0 +1,33 @@
+{
+  "id": "evaluacion-perezosa/iterar",
+  "titulo": "Lo que hace un for",
+  "archivos": [
+    "iterador.py",
+    "Recorre.java"
+  ],
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "El for, escrito a mano",
+      "orden": "python3 iterador.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[3, 2, 1]"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Lo que pide un recorrido en Java",
+      "orden": "javac Recorre.java && java Recorre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recorrer 1000000 elementos pide 32 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

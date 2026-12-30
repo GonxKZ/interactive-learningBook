@@ -1,0 +1,38 @@
+{
+  "id": "reflexion/texto-del-compilador",
+  "huella": "31b0c32f12eb8bbe1bbd9dab4c5ae9aa92b290f54a8590ccd68588ae1b3e15a6",
+  "huellas": {
+    "manifiesto": "ca2649d16079c72aa9550b0bb801e7e3b259596fab3a9ad329e53ce64e3dcdb1",
+    "archivos": [
+      {
+        "nombre": "nombre.cpp",
+        "huella": "d96352d38ad55152f987a9dcb12e36ca46ecb1d6bd0911f04400dccb5ef66cc0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:39:39.088Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombre.cpp -o nombre && ./nombre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "constexpr std::string_view texto() [with auto Valor = Estado::andando; std::string_view = std::basic_string_view<char>]\nconstexpr std::string_view texto() [with auto Valor = (Estado)77; std::string_view = std::basic_string_view<char>]\nandando, ?, ?\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nombre.cpp -o nombre && ./nombre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "std::string_view texto() [Valor = Estado::andando]\nstd::string_view texto() [Valor = (Estado)77]\nandando, ?, ?\n",
+      "errores": ""
+    }
+  ]
+}

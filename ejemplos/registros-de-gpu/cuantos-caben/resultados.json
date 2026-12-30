@@ -1,0 +1,37 @@
+{
+  "id": "registros-de-gpu/cuantos-caben",
+  "huella": "6f17813ad73b91343a2fd19ef83cb38c1ece7941c5a28706f00c78e54d5de679",
+  "huellas": {
+    "manifiesto": "6a297f9017a4ec63d4fdc71316cd10ca700afaf6b2ab5dbca37e64c1edfdf53f",
+    "archivos": [
+      {
+        "nombre": "caben.cu",
+        "huella": "b31548da5725b6d2828bccd06ccbfcc46ccf38dc6c4e69195cf2d06b09276f82"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:07.182Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 18.14
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 caben.cu -o caben && ./caben",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tope  registros  bloques de 128  de 256\n  32         32       12 (48)        6 (48)\n  40         40       12 (48)        6 (48)\n  41         41       10 (40)        5 (40)\n  48         48       10 (40)        5 (40)\n  64         64        8 (32)        4 (32)\n  65         65        7 (28)        3 (24)\n  80         80        6 (24)        3 (24)\n  96         96        5 (20)        2 (16)\n 128        128        4 (16)        2 (16)\n 129        129        3 (12)        1 ( 8)\n 255        211        2 ( 8)        1 ( 8)\n",
+      "errores": ""
+    }
+  ]
+}

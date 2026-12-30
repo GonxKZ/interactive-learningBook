@@ -1,0 +1,33 @@
+{
+  "id": "clases/iguales",
+  "titulo": "Iguales no quiere decir el mismo",
+  "archivos": [
+    "iguales.cpp",
+    "reducida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "suelta",
+      "titulo": "Comparar tres fracciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra iguales.cpp -o iguales && ./iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos_cuartos"
+        }
+      }
+    },
+    {
+      "id": "reducida",
+      "titulo": "Compararlas ya reducidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra reducida.cpp -o reducida && ./reducida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true true"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

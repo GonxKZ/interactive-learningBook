@@ -1,0 +1,41 @@
+{
+  "id": "verificar-rust/de-dos-sitios",
+  "huella": "c75a22cf46249dce3770a8b3c2fbddc0166645e9003e9becf4245448546772b2",
+  "huellas": {
+    "manifiesto": "e4f20d2ff258e38519ff12b34155f08d5c687fbf9c08242050b51abc2e6a2778",
+    "archivos": [
+      {
+        "nombre": "despues.rs",
+        "huella": "0654757d5f796ef50b30b8e4d009509f6830eac1865153ad136d68f65b56314e"
+      },
+      {
+        "nombre": "antes.rs",
+        "huella": "fb4144e45d63314dcb18cbb71a565e4ea8bd3f8c2e7a142c2d4f00e421d74dcf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:37:27.958Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "despues",
+      "orden": "rustc --edition 2024 despues.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0506]: cannot assign to `y` because it is borrowed\n --> despues.rs:4:5\n  |\n3 |     let r = if x < y { &mut x } else { &mut y };\n  |                                        ------ `y` is borrowed here\n4 |     y = 20;\n  |     ^^^^^^ `y` is assigned to here but it was already borrowed\n5 |     *r = 10;\n  |     ------- borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0506`.\n"
+    },
+    {
+      "id": "antes",
+      "orden": "rustc --edition 2024 antes.rs -o a && ./a",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 20\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "tipos-con-significado/dos-alias",
+  "huella": "c8164cb42dd4f09704e60feffe4d3e96b6df035b819c5587fb30b826722896d8",
+  "huellas": {
+    "manifiesto": "2fb1f8bde7eff2b9b2db804e73fede5a52efc6be9e21d637972db63204809a1c",
+    "archivos": [
+      {
+        "nombre": "alias.cpp",
+        "huella": "f04cd8967357d844199cde28ecbc2e1704fa17f9bb2ca2170b88006d4a1e5b4b"
+      },
+      {
+        "nombre": "repetida.cpp",
+        "huella": "5f55b6acc558a80a7966a7d9e0bb1319dcbe7da980cc72286c0acffcb61799a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:49:39.978Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra alias.cpp -o alias && ./alias; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "eliminado el usuario 10\neliminado el usuario 10\n",
+      "errores": ""
+    },
+    {
+      "id": "repetida",
+      "orden": "g++ -std=c++23 repetida.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetida.cpp:5:6: error: redefinition of ‘void eliminar(IdProyecto)’\n    5 | void eliminar(IdProyecto proyecto) {}\n      |      ^~~~~~~~\nrepetida.cpp:4:6: note: ‘void eliminar(IdUsuario)’ previously defined here\n    4 | void eliminar(IdUsuario usuario) {}\n      |      ^~~~~~~~\n"
+    }
+  ]
+}

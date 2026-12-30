@@ -1,0 +1,29 @@
+{
+  "id": "antes-de-los-lenguajes/tres-registros",
+  "huella": "ec957d125b7eb276f3524b74f773b572e8c8b3af0e529f948002e82dcaa46072",
+  "huellas": {
+    "manifiesto": "6b42027b44695acf212544fc902c95cf6091b9f6ef0c399082b739f18ddff261",
+    "archivos": [
+      {
+        "nombre": "registros.c",
+        "huella": "54603c0af6f51a1cbf1dcdffee6f909b109295b67dbcd12ae033111a14d2ab36"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:50:27.298Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra registros.c -o registros && ./registros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por turno\n  I  I-- carga\n  J  IJ- carga\n  K  IJK carga\n  L  LJK carga\n  I  LIK carga\n  J  LIJ carga\n  L  LIJ \n  I  LIJ \n  J  LIJ \n  K  KIJ carga\n7 cargas\nel que más tarda en volver\n  I  I-- carga\n  J  IJ- carga\n  K  IJK carga\n  L  IJL carga\n  I  IJL \n  J  IJL \n  L  IJL \n  I  IJL \n  J  IJL \n  K  KJL carga\n5 cargas\n",
+      "errores": ""
+    }
+  ]
+}

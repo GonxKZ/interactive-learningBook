@@ -1,0 +1,41 @@
+{
+  "id": "pyobject/ej-fuga",
+  "huella": "726f0edf0146e8bf30d54551ad40d78466021fcfac648d3419331c48ee7daf38",
+  "huellas": {
+    "manifiesto": "2d0ca38712fec3495a555b1191e6a17210f93d1a407a482b46fa829c03deca35",
+    "archivos": [
+      {
+        "nombre": "fuga.py",
+        "huella": "6618e0bdcd526d58f09a17d1f1c631426a431a0114d8813364dda3b433d87857"
+      },
+      {
+        "nombre": "debil.py",
+        "huella": "68d9ce332afc0a188989b25a330aa0e812eb16a99dd30a587853180256971df7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:10.531Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "fuga",
+      "orden": "python3 fuga.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien ventanas cerradas: 100 MB\ntras recolectar: 0 MB\n",
+      "errores": ""
+    },
+    {
+      "id": "debil",
+      "orden": "python3 debil.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien ventanas cerradas: 0 MB\n",
+      "errores": ""
+    }
+  ]
+}

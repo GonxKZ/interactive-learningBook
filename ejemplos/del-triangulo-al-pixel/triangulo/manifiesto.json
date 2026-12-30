@@ -1,0 +1,34 @@
+{
+  "id": "del-triangulo-al-pixel/triangulo",
+  "titulo": "Los 48 bytes de un triángulo",
+  "archivos": [
+    "bytes.cpp",
+    "triangulo.gltf",
+    "leer.py"
+  ],
+  "pasos": [
+    {
+      "id": "ver",
+      "titulo": "Los bytes, y lo que hay en ellos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bytes.cpp -o bytes && ./bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vértice 2"
+        }
+      }
+    },
+    {
+      "id": "gltf",
+      "titulo": "El mismo archivo, leído con lo que dice un glTF",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bytes.cpp -o bytes && ./bytes > n && python3 leer.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "COLOR_0   (255, 0, 0, 255)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

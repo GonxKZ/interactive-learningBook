@@ -1,0 +1,32 @@
+{
+  "id": "contratos/efectos",
+  "titulo": "Un predicado que apunta algo",
+  "archivos": [
+    "apuntar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comprobando",
+      "titulo": "Comprobando",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts apuntar.cpp -o apuntar && ./apuntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "consultas: 3"
+        }
+      }
+    },
+    {
+      "id": "sin-mirar",
+      "titulo": "Sin comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-semantic=default:ignore apuntar.cpp -o apuntar && ./apuntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "consultas: 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

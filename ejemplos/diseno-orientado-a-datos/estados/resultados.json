@@ -1,0 +1,61 @@
+{
+  "id": "diseno-orientado-a-datos/estados",
+  "huella": "06bf6bc6d628108aaec82bbdb1472567ba77b79a2a3c4bbe2f9f0487d323a935",
+  "huellas": {
+    "manifiesto": "7ec5926c2e11c0a6b1312c89af09d0f9763cd74706b87b1d5ed99979f7b694df",
+    "archivos": [
+      {
+        "nombre": "estados.cpp",
+        "huella": "b448d44814e280f5fe081b977e7f078b75f3fee05b6c83f0c4ae94f81a175560"
+      },
+      {
+        "nombre": "mudar.hpp",
+        "huella": "c48ac32f7b546a651da2e4c7a5b7bc601ad88b12ee608e37781af611cfef8468"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "b62a4f38d5c52d01d8c2202f08d679df2b706d61114b112a0a47e57c8a825a81"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:29:29.542Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && ./estados igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pregunta  996408.6250\ncolumna   996408.6250\ntabla     996408.6250\n",
+      "errores": ""
+    },
+    {
+      "id": "arden",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && sh contar.sh pregunta columna tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              líneas  instrucciones  saltos fallados\npregunta       10001          51786              335\ncolumna          639          52378              337\ntabla            284           5646               11\n",
+      "errores": ""
+    },
+    {
+      "id": "clases",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && sh contar.sh virtuales por_clase",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              líneas  instrucciones  saltos fallados\nvirtuales       6271         159876             7487\npor_clase       3754          92500               35\n",
+      "errores": ""
+    },
+    {
+      "id": "cambian",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && sh contar.sh cambian",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cambian   enum en la nave   tablas   enum aparte\n    0 %            100002    25063         26624\n    1 %            100898    27989         26946\n    5 %            104512    36872         27401\n   10 %            108993    45555         27754\n   20 %            118072    61978         28357\n   40 %            136250    94504         29510\n",
+      "errores": ""
+    }
+  ]
+}

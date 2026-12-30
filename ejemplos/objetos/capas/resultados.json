@@ -1,0 +1,38 @@
+{
+  "id": "objetos/capas",
+  "huella": "bfaefff26827de434d484bb6426bf1fdc6e0926beb599a548ac890871210dab6",
+  "huellas": {
+    "manifiesto": "0def94a931955ca9ff31b64fdec0dee95fb01e940fb1f68cae2e93d2d699a9bc",
+    "archivos": [
+      {
+        "nombre": "capas.cpp",
+        "huella": "56e37cbc57e804292587f5112c779dd56fe37782a00d92f114a9602ee267a05e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:06.017Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra capas.cpp -o capas && ./capas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la cola hay 2\n",
+      "errores": ""
+    },
+    {
+      "id": "disposicion",
+      "orden": "clang++ -std=c++23 -fsyntax-only -Xclang -fdump-record-layouts capas.cpp | sed -n '/0 | struct camion/,/int toneladas/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "         0 | struct camion\n         0 |   struct vehiculo (base)\n         0 |     struct enlace (base)\n         0 |       enlace * siguiente\n         8 |     int ejes\n        12 |   int toneladas\n",
+      "errores": ""
+    }
+  ]
+}

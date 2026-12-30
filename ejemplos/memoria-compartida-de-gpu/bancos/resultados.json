@@ -1,0 +1,49 @@
+{
+  "id": "memoria-compartida-de-gpu/bancos",
+  "huella": "c27007f7846b8f4a1c363c94d42d082ef089b762c7de135ec0a2d23dcbee90b8",
+  "huellas": {
+    "manifiesto": "1bd80058dd5c20d11711dd5bf191c83256a8ad771ee04213e08239d39e651e67",
+    "archivos": [
+      {
+        "nombre": "bancos.cu",
+        "huella": "3bd13a33db1e53d66581ac7eb08a56f069e0e7aefebcea74dd35e0cdc1afaf0c"
+      },
+      {
+        "nombre": "al-azar.cu",
+        "huella": "558ec71d29a3c3d0e3cca29138251e178bebc008e90c9df3221ac78733369e25"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:10:37.134Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.44
+  },
+  "pasos": [
+    {
+      "id": "al-azar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 al-azar.cu -o al-azar && ./al-azar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Patrones de 400 en los que la cuenta se aparta mas de medio ciclo\ncarriles         32          16           8           4\n 8 bytes         198           0         263         326\n16 bytes         260         196           0         279\n\nDos float4 que chocan    pasadas    ciclos\nuno si y otro no               8       4.0\nde dos en dos                  8       4.0\nde tres en tres                8       8.0\nde cuatro en cuatro            8       4.0\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 bancos.cu -o bancos && ./bancos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "        4 bytes por carril     8 bytes por carril     16 bytes por carril\npaso    pasadas    ciclos      pasadas    ciclos      pasadas    ciclos\n   0          1       2.0            2       2.0            4       2.8\n   1          1       2.0            2       2.1            4       4.2\n   2          2       2.0            4       4.0            8       8.0\n   3          1       2.0            2       2.1            4       4.2\n   4          4       4.0            8       8.0           16      16.0\n   5          1       2.0            2       2.1            4       4.2\n   8          8       8.0           16      16.0           32      32.0\n  16         16      16.0           32      32.0           32      32.0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "nombres-en-python/contenedores",
+  "huella": "01bd243632066bc4c8e7549e61d638c68b2389bbeaa0f516e73d633c8705b79b",
+  "huellas": {
+    "manifiesto": "a78d2612c58cce57dac5b9badf951d2075943f24f670e91e0885f41e3c7fc04f",
+    "archivos": [
+      {
+        "nombre": "tablero.py",
+        "huella": "7929f2ca4c81f7458a4d2ecd077b848b493fd219242cb8ba247950a493e6d3cd"
+      },
+      {
+        "nombre": "filas.py",
+        "huella": "d6ac3759b4f87d30271264e4499254471b817d9772b3ef9db521918a9f9479af"
+      },
+      {
+        "nombre": "tupla.py",
+        "huella": "7a89518c6cb9fe32da638aa2550d39f58a3693d4dd33b94193310c336bca9151"
+      },
+      {
+        "nombre": "dentro.py",
+        "huella": "deeed6249671476a6e762b68d09b7a25cf3135304dc24063923b700058be6bf0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:30.039Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tablero",
+      "orden": "python3 tablero.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[[9, 0, 0], [9, 0, 0]]\nla misma fila: True\n",
+      "errores": ""
+    },
+    {
+      "id": "filas",
+      "orden": "python3 filas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[[9, 0, 0], [0, 0, 0]]\nla misma fila: False\n",
+      "errores": ""
+    },
+    {
+      "id": "tupla",
+      "orden": "python3 tupla.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "([0, 3, 8], 'azul')\n",
+      "errores": "Traceback (most recent call last):\n  File \"tupla.py\", line 7, in <module>\n    par[0] = [9]\n    ~~~^^^\nTypeError: 'tuple' object does not support item assignment\n"
+    },
+    {
+      "id": "dentro",
+      "orden": "python3 dentro.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n[0, 3, [...]]\nTrue 3\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "dificultar-el-ataque/destinos",
+  "titulo": "Un botón que llama a otra función",
+  "archivos": [
+    "pulsar.c"
+  ],
+  "pasos": [
+    {
+      "id": "normal",
+      "titulo": "Sin tocar el botón",
+      "orden": "clang -std=c23 -O1 -Wall -Wextra -flto -fvisibility=hidden -fuse-ld=lld -fsanitize=cfi-icall pulsar.c -o pulsar && ./pulsar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42"
+        }
+      }
+    },
+    {
+      "id": "sin-comprobar",
+      "titulo": "Con otra función y sin comprobar nada",
+      "orden": "clang -std=c23 -O1 -Wall -Wextra -flto -fvisibility=hidden -fuse-ld=lld pulsar.c -o pulsar && ./pulsar abre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abro todas"
+        }
+      }
+    },
+    {
+      "id": "otro-tipo",
+      "titulo": "La misma, comprobando los destinos",
+      "orden": "clang -std=c23 -O1 -Wall -Wextra -flto -fvisibility=hidden -fuse-ld=lld -fsanitize=cfi-icall pulsar.c -o pulsar && exec ./pulsar abre",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGILL"
+      }
+    },
+    {
+      "id": "mismo-tipo",
+      "titulo": "Otra función del mismo tipo, comprobando",
+      "orden": "clang -std=c23 -O1 -Wall -Wextra -flto -fvisibility=hidden -fuse-ld=lld -fsanitize=cfi-icall pulsar.c -o pulsar && ./pulsar cierra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cierro"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

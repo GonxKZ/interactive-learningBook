@@ -1,0 +1,45 @@
+{
+  "id": "contenedores/prohibir-hijos",
+  "huella": "806a93c579581e083ab1bd1e8db2ead03647105a9f2e81064093f317280008b9",
+  "huellas": {
+    "manifiesto": "4d7a7cdfe1a19302c0a9220e6d9f8d9a49952fc681ef8ef19839a27e639c78ff",
+    "archivos": [
+      {
+        "nombre": "solo-fork.c",
+        "huella": "aaf91f1b70e3ed07e6a4e68795975672713c1b0c399d3efac6618ebecdb0f0e0"
+      },
+      {
+        "nombre": "todas.c",
+        "huella": "1d8c8607c327d3440733becd5df89a14b040753682797abe24ee662d8ecf2fae"
+      },
+      {
+        "nombre": "hijo.c",
+        "huella": "72d14b8a3fe2e0e45fdd74be8d5fda4453f7a129e5cac2bfe7abe7b141d74f64"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:22:15.856Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "solo-fork",
+      "orden": "gcc -std=c23 -Wall -O2 hijo.c -o hijo && gcc -std=c23 -Wall -O2 solo-fork.c -o solo-fork && ./solo-fork",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tengo un hijo\n",
+      "errores": ""
+    },
+    {
+      "id": "todas",
+      "orden": "gcc -std=c23 -Wall -O2 hijo.c -o hijo && gcc -std=c23 -Wall -O2 todas.c -o todas && ./todas 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fork: Operation not permitted\n",
+      "errores": ""
+    }
+  ]
+}

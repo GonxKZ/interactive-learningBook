@@ -1,0 +1,38 @@
+{
+  "id": "matrices/precision",
+  "huella": "81e7a7bea53f664bec41de597d0346ae7659cf54dddddb7e9f4a2f83a0345222",
+  "huellas": {
+    "manifiesto": "877396b4de42764fc2fea2257dee89d1c8a667e66dabed27d138a12ce7c38fa8",
+    "archivos": [
+      {
+        "nombre": "precision.cu",
+        "huella": "b17afdadc3ae44e41185d3ede0cfe5f9a4aea71305417858af4204f32ca709ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:16:50.791Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "bits",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -Xcompiler -mfma,-ffp-contract=off precision.cu -lcublas -o precision && ./precision",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iguales que en cuBLAS, bit a bit\nbucle                           8.8 %\nbucle, sin FMA                  7.6 %\nbucle en dos tramos           100.0 %\nbucle en cuatro tramos         12.1 %\n",
+      "errores": ""
+    },
+    {
+      "id": "errores",
+      "orden": "./precision errores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "numeros entre -1 y 1, error relativo mayor\n  bucle                       9.9e-06\n  cuBLAS                      1.0e-05\n  cuBLAS con TF32             7.9e-03\nnumeros entre 0 y 1, error relativo mayor\n  bucle                       1.4e-06\n  cuBLAS                      7.9e-07\n  cuBLAS con TF32             1.8e-04\n",
+      "errores": ""
+    }
+  ]
+}

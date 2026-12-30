@@ -1,0 +1,42 @@
+{
+  "id": "primer-kernel/configuracion",
+  "huella": "9379cff012f5e165ae93a0f76f019984a0271ba7982f98c979d0db3104786f02",
+  "huellas": {
+    "manifiesto": "81277fd7ec97a7d3d877661b207f537090ef4e761081f426bac904507d879d57",
+    "archivos": [
+      {
+        "nombre": "limites.cu",
+        "huella": "f11eaeddb63798bdcceb257cfc619a3172b4ed43e5ed18843ed97b92c578ffac"
+      },
+      {
+        "nombre": "redondeo.cu",
+        "huella": "8855b6694c60bdb03b5c6435c816da3e6d2931af04f8cd176696c44068e0e03b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:32:24.293Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "redondeo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 redondeo.cu -o redondeo && ./redondeo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n = 1024, 4 bloques: hechos 1024, cudaSuccess\nn = 1000, 3 bloques: hechos  768, cudaSuccess\nn =  100, 0 bloques: hechos    0, cudaErrorInvalidValue\n",
+      "errores": ""
+    },
+    {
+      "id": "limites",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 limites.cu -o limites && ./limites",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos en un bloque   1024 como mucho\nlados de un bloque   1024 x 1024 x 64\nlados de la rejilla  2147483647 x 65535 x 65535\n",
+      "errores": ""
+    }
+  ]
+}

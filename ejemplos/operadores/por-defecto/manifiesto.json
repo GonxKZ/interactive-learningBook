@@ -1,0 +1,21 @@
+{
+  "id": "operadores/por-defecto",
+  "titulo": "Fracciones con la comparación del compilador",
+  "archivos": [
+    "ordenar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos preguntas",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1/2 == 2/4   false"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

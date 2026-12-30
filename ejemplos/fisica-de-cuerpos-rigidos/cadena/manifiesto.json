@@ -1,0 +1,32 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/cadena",
+  "titulo": "Bolas colgadas, con PBD y con XPBD",
+  "archivos": [
+    "cadena.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "una",
+      "titulo": "Una bola de 1 kg",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cadena.cpp -o cadena && ./cadena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "240      100         0.00 cm     9.80 cm"
+        }
+      }
+    },
+    {
+      "id": "veinte",
+      "titulo": "Una cadena de veinte",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cadena.cpp -o cadena && ./cadena cadena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "240        5         0.64 cm    20.57 cm"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "historia-de-c/anexo-k",
+  "huella": "0375895c77113ae5a10f74eb6b3ad5f9e64a0e87db69886837c1bfe6bc9519d6",
+  "huellas": {
+    "manifiesto": "f7d64504d0bc52d307c55c5ee673a06ecdc78f60388d8edff9c4327bbf77f289",
+    "archivos": [
+      {
+        "nombre": "acotada.c",
+        "huella": "79e8f82971f060588ebc8df0268beff13700b5da81ef4df29e017b679b102b92"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:45:33.360Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "preguntar",
+      "orden": "gcc -std=c11 -Wall -Wextra acotada.c -o acotada && ./acotada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin anexo K\ncon hilos\n",
+      "errores": ""
+    }
+  ]
+}

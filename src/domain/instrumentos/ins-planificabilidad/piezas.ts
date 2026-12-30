@@ -1,10 +1,10 @@
 /** Lo que se puede señalar: el reloj, el procesador, la cuenta hecha de antemano y cada tarea. */
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { cota, tiempoDeRespuesta, utilizacion } from './cuentas.ts';
+import { cota, loQueQuitan, tiempoDeRespuesta, utilizacion } from './cuentas.ts';
+import { trabajosDe } from './historia.ts';
+import { examinarHistoria, faltan, idDeHistoria, idDeTarea, idDeTrabajo } from './piezas-de-la-historia.ts';
 import { elegida, plazoDe, type Estado, type TareaViva } from './simulacion.ts';
-
-export const idDeTarea = (tarea: number): string => `tarea-${tarea + 1}`;
 
 export const porcentaje = (parte: number): string => `${(parte * 100).toFixed(1).replace('.', ',')}\u00a0%`;
 
@@ -90,6 +90,20 @@ const uso = ({ tareas }: Estado): PiezaViva => ({
   valor: porcentaje(utilizacion(tareas)),
   explicacion: `La parte del procesador que piden entre todas: ${tareas.map(({ computo, periodo }) => `${computo}/${periodo}`).join(' + ')}.`,
   termino: 'utilizacion-del-procesador',
+  partes: tareas.map((_, cual) => idDeParte(cual)),
+});
+
+/** Lo que pide una tarea, dentro de la suma. */
+export const idDeParte = (tarea: number): string => `cuentas/uso/${tarea + 1}`;
+
+const parteDe = ({ nombre, computo, periodo }: TareaViva, cual: number): PiezaViva => ({
+  ...suelta,
+  id: idDeParte(cual),
+  padre: 'cuentas/uso',
+  nombre: `Lo que pide «${nombre}»`,
+  valor: porcentaje(computo / periodo),
+  explicacion: `Necesita ${computo} ms de cada ${periodo}.`,
+  relaciones: [{ tipo: 'describe', hacia: idDeTarea(cual), explicacion: 'Es su parte del procesador.' }],
 });
 
 const cotaDeRm = ({ tareas }: Estado): PiezaViva => ({
@@ -102,8 +116,6 @@ const cotaDeRm = ({ tareas }: Estado): PiezaViva => ({
   termino: 'prioridad-por-frecuencia',
 });
 
-const falta = (queda: number): string => (queda === 1 ? 'le falta 1 ms' : `le faltan ${queda} ms`);
-
 function porQueEspera({ regla }: Estado, esta: TareaViva, otra: TareaViva): string {
   return regla === 'rm'
     ? `A «${otra.nombre}» le llega trabajo cada ${otra.periodo} ms y a esta, cada ${esta.periodo}.`
@@ -115,7 +127,8 @@ function ficha(estado: Estado, tarea: TareaViva, cual: number): PiezaViva {
   const leToca = elegida(estado);
   const otra = leToca === null || leToca === cual ? undefined : estado.tareas[leToca];
   const espera = tarea.queda > 0 && leToca !== null && otra !== undefined;
-  const como = tarea.queda === 0 ? 'ha acabado' : `${espera ? 'espera' : 'le toca'}, y ${falta(tarea.queda)}`;
+  const como =
+    tarea.queda === 0 ? 'ha acabado' : `${espera ? 'espera' : 'le toca'}, y ${faltan(tarea.queda)}`;
   return {
     id,
     padre: null,
@@ -128,23 +141,38 @@ function ficha(estado: Estado, tarea: TareaViva, cual: number): PiezaViva {
       cifra('Plazos incumplidos', String(tarea.incumplidos)),
       cifra('Lo más que ha tardado', tarea.hechos === 0 ? 'todavía nada' : `${tarea.peorRespuesta} ms`),
     ],
-    partes: [`${id}/trabajo`, `${id}/plazo`, ...(estado.regla === 'rm' ? [`${id}/respuesta`] : [])],
+    partes: [
+      `${id}/trabajo`,
+      `${id}/plazo`,
+      ...(estado.regla === 'rm' ? [`${id}/respuesta`] : []),
+      idDeHistoria(cual),
+    ],
     relaciones: espera
       ? [{ tipo: 'espera', hacia: idDeTarea(leToca), explicacion: porQueEspera(estado, tarea, otra) }]
       : [],
   };
 }
 
-const trabajo = (tarea: TareaViva, padre: string): PiezaViva => ({
+const trabajo = (estado: Estado, tarea: TareaViva, cual: number, padre: string): PiezaViva => ({
   ...suelta,
   id: `${padre}/trabajo`,
   padre,
   nombre: 'Trabajo entre manos',
-  valor: tarea.queda === 0 ? 'acabado' : `faltan ${tarea.queda} de ${tarea.computo} ms`,
+  valor:
+    tarea.queda === 0
+      ? 'acabado'
+      : `${tarea.queda === 1 ? 'falta' : 'faltan'} ${tarea.queda} de ${tarea.computo} ms`,
   explicacion:
     tarea.queda === 0
       ? `Llegó en el ${tarea.llego}. El siguiente llega en el ${plazoDe(tarea)}.`
       : `Llegó en el ${tarea.llego}. Si vence el plazo antes de que acabe, lo que falte se tira.`,
+  relaciones: trabajosDe(estado, cual)
+    .slice(-1)
+    .map(({ numero }) => ({
+      tipo: 'describe',
+      hacia: idDeTrabajo(cual, numero),
+      explicacion: 'Es el último que le ha llegado.',
+    })),
 });
 
 const plazo = (tarea: TareaViva, padre: string): PiezaViva => ({
@@ -176,6 +204,43 @@ function respuesta({ tareas }: Estado, tarea: TareaViva, cual: number, padre: st
     valor: pasos.join(' → '),
     explicacion: comoSale(tarea, pasos, cabe),
     termino: 'analisis-de-tiempo-de-respuesta',
+    partes: pasos.map((_, lugar) => idDeVuelta(cual, lugar)),
+  };
+}
+
+/** Una vuelta de la cuenta de la respuesta. La primera es la 1. */
+export const idDeVuelta = (tarea: number, lugar: number): string =>
+  `${idDeTarea(tarea)}/respuesta/vuelta-${lugar + 1}`;
+
+const enLista = new Intl.ListFormat('es', { type: 'conjunction' });
+const veces = (cuantas: number): string => (cuantas === 1 ? '1 vez' : `${cuantas} veces`);
+
+/** Lo que se añade a la última vuelta: por qué no hay otra. */
+function seAcaba({ periodo }: TareaViva, sale: number, cabe: boolean): string {
+  return cabe
+    ? ` En ${sale} ms no llega nadie más, y aquí se para.`
+    : ` Su plazo son ${periodo} ms, y ya se ha pasado.`;
+}
+
+function vuelta(estado: Estado, tarea: TareaViva, cual: number, lugar: number): PiezaViva | null {
+  const { pasos, cabe } = tiempoDeRespuesta(estado.tareas, cual);
+  const sale = pasos[lugar];
+  if (sale === undefined) return null;
+  const antes = pasos[lugar - 1];
+  const quitan = antes === undefined ? [] : loQueQuitan(estado.tareas, cual, antes);
+  const llegan = quitan.map((una) => `«${estado.tareas[una.tarea]?.nombre ?? ''}» llega ${veces(una.veces)}`);
+  const suma = [tarea.computo, ...quitan.map(({ ms }) => ms)].join(' + ');
+  return {
+    ...suelta,
+    id: idDeVuelta(cual, lugar),
+    padre: `${idDeTarea(cual)}/respuesta`,
+    nombre: `Vuelta ${lugar + 1} de la cuenta de «${tarea.nombre}»`,
+    valor: `${sale} ms`,
+    explicacion: `${
+      antes === undefined
+        ? `Se empieza por lo que necesita ella, ${sale} ms.`
+        : `En ${antes} ms, ${enLista.format(llegan)}. Con lo suyo delante, ${suma} = ${sale} ms.`
+    }${lugar === pasos.length - 1 ? seAcaba(tarea, sale, cabe) : ''}`,
   };
 }
 
@@ -192,24 +257,28 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
     case 'cuentas/cota':
       return estado.regla === 'rm' ? cotaDeRm(estado) : null;
     default:
-      return examinarTarea(estado, id);
+      return examinarParte(estado, id) ?? examinarTarea(estado, id);
   }
 }
 
+function examinarParte(estado: Estado, id: string): PiezaViva | null {
+  const cual = estado.tareas.findIndex((_, i) => idDeParte(i) === id);
+  const tarea = estado.tareas[cual];
+  return tarea === undefined ? null : parteDe(tarea, cual);
+}
+
 function examinarTarea(estado: Estado, id: string): PiezaViva | null {
-  const [, numero, parte] = /^tarea-([1-9]\d*)(?:\/(trabajo|plazo|respuesta))?$/u.exec(id) ?? [];
+  const [, numero, parte] = /^tarea-([1-9]\d*)(?:\/(.+))?$/u.exec(id) ?? [];
   const cual = Number(numero) - 1;
   const tarea = estado.tareas[cual];
   if (tarea === undefined) return null;
   const suya = idDeTarea(cual);
-  switch (parte) {
-    case undefined:
-      return ficha(estado, tarea, cual);
-    case 'trabajo':
-      return trabajo(tarea, suya);
-    case 'plazo':
-      return plazo(tarea, suya);
-    default:
-      return estado.regla === 'rm' ? respuesta(estado, tarea, cual, suya) : null;
-  }
+  if (parte === undefined) return ficha(estado, tarea, cual);
+  if (parte === 'trabajo') return trabajo(estado, tarea, cual, suya);
+  if (parte === 'plazo') return plazo(tarea, suya);
+  if (!parte.startsWith('respuesta')) return examinarHistoria(estado, cual, parte);
+  if (estado.regla === 'edf') return null;
+  if (parte === 'respuesta') return respuesta(estado, tarea, cual, suya);
+  const [, lugar] = /^respuesta\/vuelta-([1-9]\d*)$/u.exec(parte) ?? [];
+  return lugar === undefined ? null : vuelta(estado, tarea, cual, Number(lugar) - 1);
 }

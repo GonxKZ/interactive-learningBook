@@ -1,0 +1,30 @@
+{
+  "id": "de-cpp20-a-cpp23/traza",
+  "titulo": "Quién ha llamado a quién",
+  "archivos": [
+    "traza.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-biblioteca",
+      "titulo": "Sin enlazar lo que falta",
+      "orden": "LC_ALL=C g++ -std=c++23 -g traza.cpp -o traza 2>&1 | grep -o 'undefined reference.*' | head -n 1 >&2; exit 1",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined reference"
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "Con -lstdc++exp",
+      "orden": "g++ -std=c++23 -g traza.cpp -o traza -lstdc++exp && ./traza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee_archivo()"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

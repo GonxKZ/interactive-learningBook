@@ -1,0 +1,29 @@
+{
+  "id": "construir-y-destruir/temporales",
+  "huella": "38aeb61472ff02a790cd7fe735e42d94e519284b09020fe926e535220edc6e8e",
+  "huellas": {
+    "manifiesto": "20e74bb4d8ed44a66d316fe1804ae5eafc5ce2f05edde9da2c9aad73af696dd6",
+    "archivos": [
+      {
+        "nombre": "temporales.cpp",
+        "huella": "23b6f4c1512f8db39f583d7216956ec9077f08542abae994aecc2eb0774e1751"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:25:15.432Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra temporales.cpp -o temporales && ./temporales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una línea con dos temporales\n  nace dos\n  nace uno\n  uno y dos\n  muere uno\n  muere dos\ncon una referencia\n  nace tres\n  tres sigue aquí\nfin\n  muere tres\n",
+      "errores": ""
+    }
+  ]
+}

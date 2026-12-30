@@ -1,0 +1,36 @@
+{
+  "id": "patologias-concurrentes/barrera",
+  "huella": "f94c37adc0e417e9ca75fff54c248f16d715ba4c63f9148303a4f89d10284824",
+  "huellas": {
+    "manifiesto": "8d58374883d22436e3fb1198c9807154edb3c7572162dd4c77b6e51a80b459ae",
+    "archivos": [
+      {
+        "nombre": "barrera.cpp",
+        "huella": "2ca88ec5d6f1881d5edf66ae7ca2db8e433d8125cd3f4cfada87b752fe387a1f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:55:33.077Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.4
+  },
+  "pasos": [
+    {
+      "id": "gasto",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra barrera.cpp -o barrera && ./barrera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " hilos   girando  durmiendo\n     1       1.0        0.9\n     2       1.0        1.8\n     4      16.1        4.8\n     8      48.0        7.3\n    16     124.7       12.7\n",
+      "errores": ""
+    }
+  ]
+}

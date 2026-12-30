@@ -1,0 +1,37 @@
+{
+  "id": "operadores/dividir",
+  "huella": "628090f3f50d73b2bb56368f3b3a6e0a204a3c41ff6c1ad2e455e9d37ba3c797",
+  "huellas": {
+    "manifiesto": "4cf288d48d77c3c890b2d234fe569f9f3d9d45315d91350a4de89c3f457946b5",
+    "archivos": [
+      {
+        "nombre": "dividir.cpp",
+        "huella": "c20f74dd73a6fdaf755358a9b0cc5a9df671c6378b23ce1ce286896ab615d9e2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:21.602Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mal",
+      "orden": "g++ -std=c++23 -Wall -Wextra dividir.cpp -o dividir && ./dividir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6/6\n6/18\n",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DBIEN dividir.cpp -o dividir && ./dividir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6/6\n6/6\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "detectores-de-memoria/silencio",
+  "huella": "b6d738a3759abb661a10ff258c62aeff6dac06d32aaf0c900c9981ca75f38309",
+  "huellas": {
+    "manifiesto": "bc6f0972bfab8e28928bfbc96ee8f78b5f5e9b02a5932ac9bc393cc23dfd82fe",
+    "archivos": [
+      {
+        "nombre": "vidas.c",
+        "huella": "29e6ed2c30af5337e283cf53a826e828a2b25c60356e6b3a1ff423e930ee08f6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:24:43.021Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "con-memcheck",
+      "orden": "gcc -std=c23 -g vidas.c -o vidas && valgrind ./vidas 2>&1 >salida.bin | grep -vE 'HEAP|heap|in use|leaks|rerun' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›== Memcheck, a memory error detector\n==‹pid›== Copyright (C) 2002-2024, and GNU GPL'd, by Julian Seward et al.\n==‹pid›== Command: ./vidas\n==‹pid›== \n==‹pid›== Conditional jump or move depends on uninitialised value(s)\n==‹pid›==    at ‹A›: main (vidas.c:9)\n==‹pid›== \n==‹pid›== Syscall param write(buf) points to uninitialised byte(s)\n==‹pid›==    at ‹B›: write (write.c:26)\n==‹pid›==    by ‹A+0x30›: main (vidas.c:11)\n==‹pid›==  Address ‹C› is on thread 1's stack\n==‹pid›==  in frame #1, created by main (vidas.c:4)\n==‹pid›== \n==‹pid›== \n==‹pid›== \n==‹pid›== \n==‹pid›== Use --track-origins=yes to see where uninitialised values come from\n==‹pid›== ERROR SUMMARY: 2 errors from 2 contexts (suppressed: 0 from 0)\n"
+    }
+  ]
+}

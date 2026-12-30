@@ -1,0 +1,36 @@
+{
+  "id": "pyobject/ej-servidor",
+  "huella": "fe6da8ab1299de1198da2ba96d448ebf16a1b5096f3926edd2185dd7df1b4a3c",
+  "huellas": {
+    "manifiesto": "6749432c9f5386b09473f3a75b4e7cb230e4d3b4300114e90e2aa5f9c581ce3f",
+    "archivos": [
+      {
+        "nombre": "apretado.py",
+        "huella": "2e9f7909640132676ae8caa5b3a4536b2fec3723e2932c0db3502b190d73a680"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:43:16.874Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.06
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 apretado.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista -> 61 MiB\narray -> 0 MiB\n",
+      "errores": ""
+    }
+  ]
+}

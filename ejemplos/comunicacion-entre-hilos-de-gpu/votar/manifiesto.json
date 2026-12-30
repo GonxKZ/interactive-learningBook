@@ -1,0 +1,71 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/votar",
+  "titulo": "Preguntar a los carriles de un warp",
+  "archivos": [
+    "votar.cu",
+    "doce.cu"
+  ],
+  "pasos": [
+    {
+      "id": "votar",
+      "titulo": "Qué carriles tienen un número negativo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 votar.cu -o votar && ./votar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "00010000100001000010000100001000"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "La máscara, pedida dentro del if",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 doce.cu -o doce && ./doce",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +0 +000100010001 +12$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "tranquilos",
+      "titulo": "El mismo kernel sin el bucle que los separa",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DSIN_ENTRETENER doce.cu -o tranquilos && ./tranquilos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +0 +111111111111 +66$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "La máscara, pedida antes del if",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DBIEN doce.cu -o antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +0 +111111111111 +66$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

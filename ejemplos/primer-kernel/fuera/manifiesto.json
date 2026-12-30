@@ -1,0 +1,32 @@
+{
+  "id": "primer-kernel/fuera",
+  "titulo": "Un kernel que escribe donde no debe",
+  "archivos": [
+    "fuera.cu"
+  ],
+  "pasos": [
+    {
+      "id": "sin-avisar",
+      "titulo": "Lo que dice CUDA",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 fuera.cu -o fuera && ./fuera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperar: cudaSuccess"
+        }
+      }
+    },
+    {
+      "id": "sanitizador",
+      "titulo": "Lo que dice compute-sanitizer",
+      "orden": "compute-sanitizer --tool memcheck ./fuera | head -9",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "by thread (232,0,0) in block (3,0,0)"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

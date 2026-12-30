@@ -1,0 +1,42 @@
+{
+  "id": "prestamos/rechaza",
+  "titulo": "Un programa correcto que no compila",
+  "archivos": [
+    "buscar.rs",
+    "salidas.rs"
+  ],
+  "pasos": [
+    {
+      "id": "buscar",
+      "titulo": "Buscar una nota o crearla",
+      "orden": "rustc --edition 2024 buscar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    },
+    {
+      "id": "salidas",
+      "titulo": "Dos maneras de rodearlo",
+      "orden": "rustc --edition 2024 salidas.rs && ./salidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 y 8"
+        }
+      }
+    },
+    {
+      "id": "polonius",
+      "titulo": "El mismo, con Polonius",
+      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zpolonius=next buscar.rs && ./buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

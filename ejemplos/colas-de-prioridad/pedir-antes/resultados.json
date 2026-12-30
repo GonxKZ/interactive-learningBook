@@ -1,0 +1,52 @@
+{
+  "id": "colas-de-prioridad/pedir-antes",
+  "huella": "4bf50f8a2ed14916d0dd4c0960b05ddc02bb0ec86c479b76f8598530d2652e32",
+  "huellas": {
+    "manifiesto": "b9a28e617eed1a2d30f8b44565f9f15c2387814801422d1aaf9f58764fd2f2a5",
+    "archivos": [
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "17c06019fed74cdc62d3eedef65aab5d39380668364884a8bee40829d956cc08"
+      },
+      {
+        "nombre": "resumen.awk",
+        "huella": "13730e6e70981078e99311053b50f2662c3f417bd637526b6d49c81ad8018400"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:30:09.191Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.83
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir | tee medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024 sin-pedir 116.4\n1024 pidiendo-antes 116.6\n65536 sin-pedir 211.1\n65536 pidiendo-antes 184.9\n1048576 sin-pedir 749.0\n1048576 pidiendo-antes 351.8\n8388608 sin-pedir 2257.3\n8388608 pidiendo-antes 750.7\n1024 sin-pedir 108.3\n1024 pidiendo-antes 110.0\n65536 sin-pedir 176.0\n65536 pidiendo-antes 167.9\n1048576 sin-pedir 628.1\n1048576 pidiendo-antes 362.9\n8388608 sin-pedir 1941.6\n8388608 pidiendo-antes 752.7\n1024 sin-pedir 108.3\n1024 pidiendo-antes 116.3\n65536 sin-pedir 210.4\n65536 pidiendo-antes 187.4\n1048576 sin-pedir 929.4\n1048576 pidiendo-antes 403.1\n8388608 sin-pedir 2364.4\n8388608 pidiendo-antes 867.3\n1024 sin-pedir 118.9\n1024 pidiendo-antes 114.9\n65536 sin-pedir 251.6\n65536 pidiendo-antes 173.1\n1048576 sin-pedir 911.9\n1048576 pidiendo-antes 417.8\n8388608 sin-pedir 2145.6\n8388608 pidiendo-antes 787.1\n1024 sin-pedir 110.3\n1024 pidiendo-antes 119.1\n65536 sin-pedir 191.8\n65536 pidiendo-antes 178.5\n1048576 sin-pedir 1162.4\n1048576 pidiendo-antes 455.6\n8388608 sin-pedir 2463.8\n8388608 pidiendo-antes 844.7\n1024 sin-pedir 116.6\n1024 pidiendo-antes 121.2\n65536 sin-pedir 218.5\n65536 pidiendo-antes 182.6\n1048576 sin-pedir 947.9\n1048576 pidiendo-antes 429.5\n8388608 sin-pedir 2221.7\n8388608 pidiendo-antes 789.8\n",
+      "errores": ""
+    },
+    {
+      "id": "resumen",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "números                  1024    65536  1048576  8388608\nsin-pedir                 108      176      628     1942\npidiendo-antes            110      168      352      751\n",
+      "errores": ""
+    }
+  ]
+}

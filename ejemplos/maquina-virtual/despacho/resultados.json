@@ -1,0 +1,54 @@
+{
+  "id": "maquina-virtual/despacho",
+  "huella": "81d96276e055dd03de700987c63ae6501578f51984a3f60d68ecfcc97017bed5",
+  "huellas": {
+    "manifiesto": "9445bbd4e8cc90bf91375e455e97051260195701ed439a11860b1e85cf360324",
+    "archivos": [
+      {
+        "nombre": "despacho.c",
+        "huella": "ed8cb8b7fa3fcde09d94dfaed4afc67d61fd7641d11267b3007126944dfc1709"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:54:41.798Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "resultados",
+      "orden": "clang -std=gnu23 -Wall -Wextra -O2 despacho.c -o despacho\n./despacho switch && ./despacho goto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2001\n2001\n",
+      "errores": ""
+    },
+    {
+      "id": "saltos",
+      "orden": "for c in gcc clang; do for f in con_switch con_goto; do\n  $c -std=gnu23 -O2 despacho.c -o d\n  echo \"$c $f: $(objdump -d --no-show-raw-insn --disassemble=$f d | grep -c 'jmp  *\\*')\"\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc con_switch: 1\ngcc con_goto: 9\nclang con_switch: 1\nclang con_goto: 12\n",
+      "errores": ""
+    },
+    {
+      "id": "un-despacho",
+      "orden": "clang -std=gnu23 -O2 despacho.c -o d\nobjdump -d --no-show-raw-insn --disassemble=con_switch d | grep -B 7 'jmp  *\\*' | cut -f2-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mov    %r9,%rax\nadd    $0x4,%r9\nmov    (%rax),%edx\ncmp    $0x9,%rdx\nja     1190 <con_switch+0x30>\nmovslq (%rcx,%rdx,4),%rdx\nadd    %rcx,%rdx\njmp    *%rdx\n",
+      "errores": ""
+    },
+    {
+      "id": "una-carga",
+      "orden": "clang -std=gnu23 -O2 despacho.c -o d\nobjdump -d --no-show-raw-insn --disassemble=con_goto d | grep 'jmp  *\\*' -m2 -A0 -B 8 | tail -n 8 | cut -f2-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lea    0x4(%r8),%rax\nmovslq (%r8),%rdx\nmov    (%rsi,%rdx,8),%rdx\nmov    %rdx,(%r9)\nadd    $0x8,%r9\nadd    $0x8,%r8\nmovslq (%rax),%rax\njmp    *(%rcx,%rax,8)\n",
+      "errores": ""
+    }
+  ]
+}

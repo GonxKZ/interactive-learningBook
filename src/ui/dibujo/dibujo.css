@@ -10,6 +10,9 @@
 @layer componentes {
   .dibujo {
     --zoom: 1;
+    --ancho-en-pantalla: max(100cqi, var(--ancho-minimo, 0px));
+    /* Lo que ocupa en el lienzo un píxel de la pantalla, sin contar la cámara. */
+    --pixel: tan(atan2(var(--lienzo), var(--ancho-en-pantalla)));
     display: block;
     inline-size: 100%;
     block-size: auto;
@@ -186,17 +189,43 @@
     opacity: 0;
   }
 
+  /* En su lugar queda su número. Se deshace la escala del dibujo para que la letra mida siempre lo mismo. */
+  .dibujo .numero-solo {
+    visibility: hidden;
+  }
+
+  .dibujo .numero-solo[data-se-lee] {
+    visibility: visible;
+  }
+
+  .dibujo .numero-solo__marca {
+    transform: scale(calc(var(--pixel) / var(--zoom)));
+  }
+
+  .dibujo .numero-solo .marca__globo {
+    stroke-width: 1;
+  }
+
+  /*
+   * Si ni el número cabe, la pieza se quita y la representa la que la contiene: al tocar ahí se abre su ficha, con
+   * la lista de sus partes. Elegida desde la lista, vuelve a verse.
+   */
+  .dibujo .pieza[data-agrupada]:not([data-elegida], [data-senalada], [data-vecina]),
+  .dibujo .pieza[data-agrupada]:not([data-elegida], [data-senalada], [data-vecina]) * {
+    visibility: hidden;
+  }
+
   /* — Vínculos entre piezas: solo se ven los de lo que el lector tiene delante ———————— */
 
   .dibujo .dibujo__vinculos {
     --tenue: 1;
   }
 
-  .dibujo .vinculo {
+  .dibujo :is(.vinculo, .verbo) {
     display: none;
   }
 
-  .dibujo .vinculo[data-encendida] {
+  .dibujo :is(.vinculo, .verbo)[data-encendida] {
     display: inline;
   }
 
@@ -204,13 +233,17 @@
   .dibujo .vinculo__toque {
     fill: none;
     stroke: transparent;
-    stroke-width: calc(16 / var(--zoom));
+    stroke-width: calc(16 * var(--pixel) / var(--zoom));
     stroke-linejoin: round;
     pointer-events: stroke;
     cursor: pointer;
+
+    @media (pointer: coarse) {
+      stroke-width: calc(24 * var(--pixel) / var(--zoom));
+    }
   }
 
-  .dibujo .vinculo .rotulo text {
+  .dibujo .verbo .rotulo text {
     fill: var(--acento);
   }
 
@@ -218,11 +251,11 @@
     stroke-width: calc(3.5 / var(--zoom));
   }
 
-  .dibujo .vinculo[data-tocada] .verbo__fondo {
+  .dibujo .verbo[data-tocada] .verbo__fondo {
     fill: var(--acento);
   }
 
-  .dibujo .vinculo[data-tocada] .rotulo text {
+  .dibujo .verbo[data-tocada] .rotulo text {
     fill: var(--sobre-acento);
   }
 
@@ -233,14 +266,14 @@
     stroke-linejoin: round;
   }
 
-  .dibujo .vinculo .verbo__fondo {
+  .dibujo .verbo__fondo {
     fill: var(--papel);
     stroke: var(--acento);
     stroke-width: calc(1 / var(--zoom));
   }
 
   /* Un verbo que no se leería no deja su fondo vacío. */
-  .dibujo .vinculo:has(.rotulo[data-ilegible]) .verbo__fondo {
+  .dibujo .verbo:has(.rotulo[data-ilegible]) .verbo__fondo {
     visibility: hidden;
   }
 

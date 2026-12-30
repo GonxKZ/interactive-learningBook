@@ -1,0 +1,37 @@
+{
+  "id": "operadores/abierto",
+  "huella": "1375b536dd8550fd64080da27796cf05b78b25d47b0b9ac417e8f7dac0a02033",
+  "huellas": {
+    "manifiesto": "9a959e82a9b0e9e780afdad92a07478c52b9807d082bba88a64742285357a768",
+    "archivos": [
+      {
+        "nombre": "abierto.cpp",
+        "huella": "2782f7d4eb3228eacc3cb003f0f5114beb35f8d3a2bcc014fde1d4eb6a7ad391"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:00.263Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra abierto.cpp -o abierto && ./abierto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 1\nsolo está abierto el primero\n",
+      "errores": ""
+    },
+    {
+      "id": "sumar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DSUMAR -c abierto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "abierto.cpp: In function ‘int main()’:\nabierto.cpp:22:20: error: no match for ‘operator+’ in ‘c + d’ (operand types are ‘const Cuidadoso’ and ‘const Cuidadoso’)\nabierto.cpp:22:20: note: there is 1 candidate\nabierto.cpp:22:20: note: candidate 1: ‘operator+(int, int)’ (built-in)\nabierto.cpp:22:20: note: no known conversion for argument 2 from ‘const Cuidadoso’ to ‘int’\n"
+    }
+  ]
+}

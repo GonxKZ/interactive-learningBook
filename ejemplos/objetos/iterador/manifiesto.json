@@ -1,0 +1,33 @@
+{
+  "id": "objetos/iterador",
+  "titulo": "Recorrer sin saber cómo está guardado",
+  "archivos": [
+    "elementos.py",
+    "se_escapa.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con `yield` y con una función",
+      "orden": "python3 elementos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 17 24 3 17 24"
+        }
+      }
+    },
+    {
+      "id": "se-escapa",
+      "titulo": "Pedir un teléfono que no está",
+      "orden": "python3 se_escapa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "EnLista: ValueError"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,56 @@
+{
+  "id": "enlazador/lto",
+  "huella": "8f8ba340695d20a61a0a6a67bf617303afbebefdce089770619fbe2ff2ad1e6c",
+  "huellas": {
+    "manifiesto": "044b5cc219afbafbc6abac4f880adaf7ecdb2e4e4aec39314cf2a6320c00030e",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:06:49.772Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "gcc -std=c23 -O2 principal.c fisica.c -lm -o normal\nnm normal | grep -E ' T (main|avanza|rapidez)'\nobjdump -d normal | grep -oE 'call.*<(avanza|rapidez)>'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001270 T avanza\n00000000000010a0 T main\n00000000000012f0 T rapidez\ncall   1270 <avanza>\ncall   12f0 <rapidez>\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "gcc -std=c23 -O2 -flto principal.c fisica.c -lm -o junto\nnm junto | grep -E ' T (main|avanza|rapidez)'\nobjdump -d junto | grep -cE 'call.*<(avanza|rapidez)>'\n./junto | tail -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001080 T main\n0\npasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "objetos",
+      "orden": "for c in gcc clang; do $c -std=c23 -O2 -flto -c fisica.c -o con-$c.o; file con-$c.o; done\nreadelf -SW con-gcc.o | grep -c gnu.lto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con-gcc.o: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped\ncon-clang.o: LLVM IR bitcode\n17\n",
+      "errores": ""
+    }
+  ]
+}

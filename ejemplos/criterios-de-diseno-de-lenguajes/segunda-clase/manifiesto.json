@@ -1,0 +1,11 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/segunda-clase",
+  "titulo": "Elegir una función, y fabricar una",
+  "archivos": ["elige.c", "fabrica.c", "fabrica.py"],
+  "pasos": [
+    { "id": "elige", "titulo": "La expresión que ALGOL no dejaba escribir, en C", "orden": "gcc elige.c -lm -o elige && ./elige", "espera": { "clase": "exito", "salida": { "contiene": "0.909" } } },
+    { "id": "fabrica-c", "titulo": "Una función que fabrica funciones, en C", "orden": "clang -c fabrica.c", "espera": { "clase": "no-compila", "diagnostico": "function definition is not allowed here" } },
+    { "id": "fabrica-python", "titulo": "Lo mismo en Python", "orden": "python3 fabrica.py", "espera": { "clase": "exito", "salida": { "contiene": "10 15" } } }
+  ],
+  "determinista": true
+}

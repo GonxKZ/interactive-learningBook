@@ -1,0 +1,393 @@
+Este programa guarda páginas en una tabla, renueva una en cada vuelta y lee otra. Apunta además cuánto ha durado la vuelta más larga.
+
+<Codigo ejemplo="recoleccion-concurrente/pausas" archivo="Cache.java" region="renovar" />
+
+El número que recibe es el de páginas que hay vivas a la vez. Lo demás no cambia. Siempre son cuatro millones de vueltas y siempre crea lo mismo.
+
+<Predice
+  id="mas-paginas-vivas"
+  pregunta="Se ejecuta con 50 000 páginas, con 150 000 y con 450 000, y con cuatro recolectores de la JVM. ¿Qué les pasa a las pausas?"
+  ejemplo="recoleccion-concurrente/pausas"
+  paso="tamanos"
+>
+  <Opcion>Se quedan igual en los cuatro, porque la basura que hay que recoger es la misma</Opcion>
+  <Opcion>Crecen en los cuatro</Opcion>
+  <Opcion correcta>Crecen en dos, y en los otros dos no</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="recoleccion-concurrente/pausas" paso="tamanos" />
+
+  </Respuesta>
+</Predice>
+
+Con Parallel y con G1, las 450 000 páginas cuestan bastante más que las 50 000. Shenandoah y ZGC casi siempre se paran menos de una décima de milisegundo, haya las que haya. A Shenandoah se le escapa alguna de varios milisegundos, y tampoco crece con el montón.
+
+## Lo que se hace con el programa parado
+
+<Desarrolla tema="pausas-y-tamano-del-monton" />
+
+Los recolectores de los capítulos anteriores paran el programa, recorren lo que sigue vivo, lo mudan y corrigen las referencias. Lo que tardan depende de cuánto hay vivo, y mientras tanto no contesta nadie. Con un montón de unos megas no importa. Los autores de ZGC escribían que las pausas de G1 van de los milisegundos a los segundos <F id="09-2023-jep-439-generational-zgc" en="«Motivation»" />, y para un servidor que atiende a mucha gente un segundo es una eternidad.
+
+G1 lo reparte. Escoge en cada pausa las regiones que cree que le dará tiempo a vaciar, y si no se le dice otra cosa se propone no pasar de 200 ms. Es un objetivo y no una garantía, y más abajo hay una pausa que lo pasa de largo.
+
+ZGC y Shenandoah se plantean otra cosa. Los autores de ZGC se pusieron un límite de 10 ms, para montones de unos cientos de megas a muchos terabytes, y para conseguirlo dejaron para la pausa solo las raíces <F id="09-2018-jep-333-zgc-experimental" en="«Goals» y «Description»" />. Los de Shenandoah escribían que la pausa sería la misma con 200 MB que con 200 GB <F id="09-2019-jep-189-shenandoah-experimental" en="«Summary»" />. Marcar y mudar, que es lo que crece, lo hacen con el programa en marcha. Eso es la <Define id="recoleccion-concurrente">recolección concurrente</Define>, y este capítulo trata de lo que se rompe al intentarlo y de cómo se arregla.
+
+## A ratos, a la vez o entre varios
+
+<Desarrolla tema="incremental-concurrente-paralelo" />
+
+Hay tres maneras de que una pausa sea más corta, y sus nombres se confunden:
+
+| | Qué hace | Quién lo hace |
+|---|---|---|
+| Incremental | El trabajo se parte en trozos y el programa sigue entre uno y otro | CPython de la 3.14.0 a la 3.14.4, que mira en cada recolección una parte de los objetos viejos |
+| Paralela | Varios hilos del recolector trabajan juntos, con el programa parado | Parallel, y G1 al mudar los objetos jóvenes |
+| Concurrente | El recolector trabaja mientras el programa sigue | G1 al marcar los viejos. ZGC y Shenandoah, casi todo |
+
+Un mismo recolector puede ser las tres cosas en momentos distintos. Esto es lo que apunta G1 de su primera pausa y del primer marcado:
+
+<Salida ejemplo="recoleccion-concurrente/pausas" paso="g1" />
+
+Mudar los jóvenes, *evacuation*, lo hacen varios hilos dentro de la pausa. Marcar, *marking*, lo hacen otros tres a la vez que el programa.
+
+La palabra concurrente se usa aquí para el recolector y el programa. Que el recolector tenga un hilo o veinte es otra cuestión.
+
+## Un objeto que se pierde
+
+<Desarrolla tema="el-objeto-perdido" />
+
+En <C id="recolectar-basura">Saber qué memoria sigue viva</C> quedó un ejemplo a medias, el de Dijkstra y los demás. Un programa pasa un objeto de una mano a otra, y el recolector mira las manos por turno. En esta mesa puedes ser tú quien elija los turnos. `c` cuelga de `a`, el programa lo cuelga de `b` y después lo quita de `a`. En ningún momento deja de tenerlo.
+
+<Laboratorio id="lab07" escena="tres-colores/marcado-concurrente-sin-barrera" />
+
+La historia es una simulación. En una JVM no se puede hacer, porque el aviso que lo impide no se puede quitar. Lo que sí se puede es escribir el marcado en Python y probar todos los órdenes en que se mezclan los pasos de uno y de otro:
+
+<Codigo
+  ejemplo="recoleccion-concurrente/ordenes"
+  archivo="ordenes.py"
+  region="ordenes"
+  llamadas={['for gris in sorted(grises)', 'if programa:', 'barrera(antes']}
+>
+  1. Le toca al recolector. Puede coger cualquiera de los grises, y se prueban todos.
+  2. Le toca al programa, que cambia una flecha.
+  3. Lo que el programa avisa al recolector al cambiarla. De momento, nada.
+</Codigo>
+
+<Salida ejemplo="recoleccion-concurrente/ordenes" paso="mudanza" />
+
+Sin aviso se pierde en uno de los 33 órdenes, y sale escrito debajo. El recolector mira `b`, que aún no lleva a ningún sitio, y lo da por terminado. El programa pone `c` en `b` y lo quita de `a`. El recolector mira `a`, que ya no lleva a ningún sitio. Se han acabado los grises, `c` sigue blanco, y se libera con el programa usándolo.
+
+Tienen que pasar dos cosas. Un objeto negro empieza a apuntar a uno blanco, y desaparece el camino por el que el recolector iba a llegar a ese blanco. Con una sola no pasa nada. Es un orden de 33 en un ejemplo de tres objetos. En un servidor que cambia millones de flechas por segundo, acabaría saliendo, y el fallo se vería mucho después y en otro sitio.
+
+<Lamina id="lam-invariante-tricolor" />
+
+## Una regla que hay que mantener
+
+<Desarrolla tema="invariante-de-dijkstra" />
+
+La regla de que ningún negro apunte a un blanco está en la primera versión del artículo de Dijkstra, Leslie Lamport, Alain Martin, Carel Scholten y Elisabeth Steffens, de 1975. La llaman P1 y la presentan como una primera suposición, quizá no muy evidente, pero tampoco rara <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="EWD520-4" />. Con el programa parado se cumple sola. Con el programa en marcha se la puede saltar en cada escritura, y entonces es él quien tiene que hacer algo.
+
+Van descartando. El objeto negro del que sale la flecha tiene que seguir negro, porque los colores solo se oscurecen, y de eso depende que el recorrido acabe. El blanco al que llega no puede quedarse blanco. Pintarlo de negro tampoco vale, porque quizá apunte a otros blancos. Queda el gris, y dicen que por eso existe el gris. La regla para el programa es una línea. Al poner una flecha, sombrea su destino, que quiere decir pintarlo de gris si era blanco y dejarlo como esté si no.
+
+No les bastó. Poner la flecha y sombrear son dos pasos, y entre uno y otro hay un momento en que un negro apunta a un blanco. Para la versión en la que el recolector se puede colar ahí, tuvieron que cambiar P1 por otras dos condiciones más débiles <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="P2 y P3, EWD520-5" />. En la introducción cuentan que el ejercicio había sido instructivo y a ratos humillante, porque habían caído en casi todas las trampas lógicas en que se podía caer <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="EWD520-1" />.
+
+## Avisar de lo que se pone
+
+<Desarrolla tema="actualizacion-incremental" />
+
+Un aviso así va pegado a cada escritura de una referencia, y es una <T id="barrera-de-escritura">barrera de escritura</T> como la que apunta los punteros de viejos a jóvenes. La de Dijkstra mira la flecha nueva. En el programa son estas funciones, que reciben a dónde llevaba la flecha antes y a dónde lleva después, y devuelven a quién hay que pintar:
+
+<Codigo ejemplo="recoleccion-concurrente/ordenes" archivo="ordenes.py" region="barreras" />
+
+Con `de_insercion`, `c` se pinta de gris al ponerlo en `b`, y no se pierde en ninguno de los 45 órdenes. Hay más órdenes que antes porque ahora hay más grises que mirar.
+
+A las barreras que miran lo nuevo se les llama de <Define id="actualizacion-incremental">actualización incremental</Define>, porque el recolector va poniendo al día lo que ya había mirado. Hay otra versión, de Guy Steele, que en lugar de pintar el destino devuelve a gris el objeto negro que ha cambiado, y el recolector lo mira otra vez <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§3.2 y §3.3.2, pp. 20 a 22" />. Guarda menos basura, porque si la flecha se vuelve a quitar antes de la segunda mirada, el destino no queda pintado. A cambio, el trabajo puede ir hacia atrás.
+
+Las dos tienen el mismo problema con las variables locales. Un programa las cambia todo el rato, y poner una barrera en cada una saldría carísimo. Así que las raíces no avisan, y antes de dar el marcado por acabado hay que parar y volver a mirarlas. Si en ellas aparece algo blanco, el recorrido sigue, y esa última parada puede ser larga.
+
+## Avisar de lo que se quita
+
+<Desarrolla tema="instantanea-al-inicio" />
+
+Para perder un objeto hacen falta las dos cosas, así que basta con vigilar cualquiera de ellas. `de_borrado` vigila la otra. Antes de pisar una referencia, pinta de gris lo que había en ella. En la mesa, las dos historias van en el mismo orden, una con barrera y otra sin ella:
+
+<Laboratorio id="lab07" escena="tres-colores/barrera-satb" />
+
+Aquí sí hay ratos en que un negro apunta a un blanco, y no pasa nada, porque el camino viejo hacia ese blanco no se puede romper sin que el recolector se entere. Lo que se consigue es que acabe marcado todo lo que se alcanzaba al empezar. Es como si el recolector trabajara sobre una foto hecha en ese momento, y por eso se llama <Define id="instantanea-al-inicio">instantánea al inicio</Define>, o SATB por *snapshot at the beginning*. Lo que se crea después se da por vivo sin mirarlo <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§3.3.1, p. 20" />.
+
+<Predice
+  id="lo-que-muere-durante"
+  pregunta="El programa hace una sola cosa, quitar la flecha de `a` a `c`. Nadie más tiene a `c`, así que es basura. ¿Qué barrera la recoge en este mismo ciclo?"
+  ejemplo="recoleccion-concurrente/ordenes"
+  paso="soltar"
+>
+  <Opcion>Las dos, porque la basura no la alcanza nadie</Opcion>
+  <Opcion correcta>La de inserción, algunas veces. La de borrado, ninguna</Opcion>
+  <Opcion>La de borrado, porque es la que se entera de que se ha quitado</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="recoleccion-concurrente/ordenes" paso="soltar" />
+
+  </Respuesta>
+</Predice>
+
+La foto se hizo cuando `c` estaba en uso, y con la de borrado se queda hasta el ciclo siguiente. A esos objetos se les llama basura flotante. Con la de inserción se queda también si el recolector ya había llegado a él.
+
+<Laboratorio id="lab07" escena="tres-colores/insercion-o-borrado" />
+
+A cambio de esa basura, el final es fácil. Como lo que cuenta es la foto, las variables locales se miran al empezar y no hay que repetirlas. ZGC con generaciones usa esta barrera, y le basta con avisar la primera vez que se escribe en cada campo, porque lo que haya después en ese campo ya lo encontrará por otro lado <F id="09-2023-jep-439-generational-zgc" en="«SATB marking barriers»" />. G1 y Shenandoah también marcan así. En las opciones de la JVM, el modo normal de Shenandoah se llama `satb`.
+
+## Mudar lo que se está usando
+
+<Desarrolla tema="reubicacion-concurrente" />
+
+Marcar solo lee los objetos. Mudarlos es peor, porque durante un rato hay dos copias y el programa puede escribir en la que no es. Este recolector muda en dos pasos un contador que vale 5, y el programa le suma uno dos veces. Para cada suma lee primero dónde está el objeto, y después escribe:
+
+<Codigo ejemplo="recoleccion-concurrente/mover" archivo="mover.py" region="recolector" />
+
+<Codigo ejemplo="recoleccion-concurrente/mover" archivo="mover.py" region="programa" />
+
+Se prueban otra vez todos los órdenes, y se mira cuánto vale al final:
+
+<Salida ejemplo="recoleccion-concurrente/mover" paso="mover" />
+
+Tendría que valer 7 en todos. Sin barrera solo pasa en 3 de 15. En los demás, alguna suma se ha escrito en la copia vieja cuando la nueva ya estaba hecha. Avisar al escribir no lo arregla, porque el error está antes, cuando el programa leyó una dirección que ya no valía.
+
+### Leer con permiso
+
+<Desarrolla tema="barrera-de-lectura-de-baker" />
+
+Henry Baker lo resolvió en 1978, en Lisp y con un solo procesador. Quería que ninguna operación con listas tardara más que una cantidad fija, así que cada vez que se creaba una celda, el recolector mudaba unas pocas. Entre una y otra corría el programa, con medio montón mudado. Su truco es engañarlo. El programa cree que la mudanza terminó en el momento en que empezó, porque nunca ve una dirección vieja <F id="09-1978-baker-list-processing-in-real-time" en="§2, «The Method»" />.
+
+Para eso, las funciones que leen, `CAR` y `CDR`, miran lo que van a devolver. Si es una dirección de la mitad vieja, mudan el objeto en ese momento, guardan la nueva en la celda de la que han leído y devuelven la nueva. Las que escriben no necesitan nada, porque el programa no tiene ninguna dirección vieja que escribir. Es una <Define id="barrera-de-lectura">barrera de lectura</Define>, y en `mover.py` queda así:
+
+<Codigo
+  ejemplo="recoleccion-concurrente/mover"
+  archivo="mover.py"
+  region="barrera"
+  llamadas={['if m["ref"] == "viejo"', 'm["ref"] = "nuevo"', 'def copia_si_falta']}
+>
+  1. La referencia lleva al sitio viejo y hay una mudanza en marcha. Si nadie lo ha copiado todavía, lo copia el propio programa.
+  2. Corrige la referencia, y la próxima lectura no tendrá que hacer nada.
+  3. El recolector también mira antes si ya está copiado. Quien llega primero lo hace, y el otro lo respeta. Con dos hilos de verdad hace falta una instrucción atómica que decida quién ha sido el primero.
+</Codigo>
+
+Con ella, los 15 órdenes acaban en 7.
+
+El precio es otro. Un programa lee referencias muchas más veces de las que las escribe, y cada lectura lleva ahora una pregunta delante. Wilson escribía en 1992 que en un recolector que no mueve objetos, una barrera de lectura es un gasto innecesario <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§3.3, p. 20" />.
+
+### Una instrucción a medida
+
+<Desarrolla tema="pauseless-y-c4" />
+
+Azul vendía ordenadores hechos para ejecutar Java, con su propio procesador. En <Hito id="ms-2005-click-tene-pauseless-c4-gc">2005</Hito>, Cliff Click, Gil Tene y Michael Wolf contaron que le habían puesto una instrucción para la barrera de lectura <F id="09-2005-click-tene-wolf-the-pauseless-gc-algorithm" en="«Abstract»" />. Cada referencia lleva un bit que dice si el marcado ya ha pasado por ella, y la instrucción comprueba ese bit y que la página de destino no se esté mudando. Si algo no cuadra, salta a un trozo de código del recolector, que corrige la referencia y también la guarda corregida en el sitio del que se leyó. Lo llamaron curarse sola. Cada referencia mala molesta una vez.
+
+En el mismo artículo hay una advertencia sobre cómo se miden estas cosas. Compararon las pausas que declaraba cada recolector con lo que tardaban de verdad las operaciones de una prueba, y no coincidían. Los concurrentes, salvo el suyo, causaban retrasos entre dos y seis veces mayores que las pausas que apuntaban <F id="09-2005-click-tene-wolf-the-pauseless-gc-algorithm" en="§8, al comentar la tabla 1" />.
+
+En 2011, Tene, Balaji Iyengar y Wolf presentaron C4, que hace lo mismo en procesadores x86 corrientes. La instrucción se convirtió en unas cuantas, el sistema era un Linux modificado para cambiar páginas de sitio muy deprisa, y se añadieron generaciones, que se recogen por separado y a la vez <F id="09-2011-tene-iyengar-wolf-c4-continuously-concurrent-compacting-collecto" en="«Abstract»" />.
+
+## El color va en la referencia
+
+<Desarrolla tema="punteros-coloreados" />
+
+ZGC entró en OpenJDK en la 11, como experimento y solo para Linux <F id="09-2018-jep-333-zgc-experimental" en="«Goals» y «Building and Invoking»" />. Para saber en qué estado está cada referencia, lo escribe en la propia referencia, en bits que la dirección no necesita. Es un <Define id="puntero-coloreado">puntero coloreado</Define>. Java no deja ver esos bits, pero la clase `Unsafe` lee la memoria tal como está:
+
+<Codigo ejemplo="recoleccion-concurrente/color" archivo="Color.java" region="mirar" />
+
+Con G1, el campo guarda una dirección. Cambia cuando el objeto se muda, y leerlo no cambia nada:
+
+<Salida ejemplo="recoleccion-concurrente/color" paso="g1" />
+
+<Predice
+  id="leer-cambia-el-campo"
+  pregunta="Con ZGC, ¿cambia el campo cuando el programa solo lo lee?"
+  ejemplo="recoleccion-concurrente/color"
+  paso="zgc"
+>
+  <Opcion>No, porque leer no escribe</Opcion>
+  <Opcion correcta>Sí, si el recolector ha pasado desde la última lectura</Opcion>
+  <Opcion>Sí, cada vez que se lee</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="recoleccion-concurrente/color" paso="zgc" />
+
+  </Respuesta>
+</Predice>
+
+El segundo grupo de cifras es el color. Al recolectar pasa de `1000` a `0800` o a `0400`, y al leer vuelve a `1000`. Los dos últimos grupos son la dirección. Después de recolectar sigue siendo la vieja, aunque el objeto puede estar ya en otro sitio, y al leerlo se corrige.
+
+## Lo que se comprueba al leer
+
+<Desarrolla tema="barreras-de-carga" />
+
+A su barrera de lectura, en ZGC la llaman barrera de carga. El compilador la pone en todos los sitios donde el programa lee una referencia de un campo o de un array. Las que ya están en una variable local no la llevan, porque se corrigieron al leerlas.
+
+Tiene dos partes. La rápida está escrita en medio del código del programa y mira si el color es el bueno. Casi siempre lo es, y no hay más. Si no, llama a la lenta, que averigua si el objeto se ha mudado, busca la dirección nueva, la escribe en el campo con el color bueno y se la da al programa <F id="09-2023-jep-439-generational-zgc" en="«Fast paths and slow paths»" />. Es la segunda línea que cambiaba al leer.
+
+Cuál es el color bueno depende de la fase. Al empezar una, el recolector para un instante, cambia el color que se espera, y con eso todas las referencias del montón se vuelven sospechosas a la vez, sin tocar ninguna. Se van corrigiendo según las lee el programa o según pasa el recolector.
+
+Queda por decidir dónde se apunta la dirección nueva. En una copia con el programa parado iba en el objeto viejo. Shenandoah nació con un puntero de más en cada objeto, que llevaba a su copia buena <F id="09-2019-jep-189-shenandoah-experimental" en="«Description»" />. Se llega siempre, y se paga en memoria. Ya no lo lleva. <Epi c="observacion">En Java 21, un `Object` ocupa con él los mismos 16 bytes que con Serial.</Epi> ZGC lo apunta en una tabla aparte. Así puede volver a usar el sitio de los objetos mudados antes de haber corregido las referencias que llevaban a ellos <F id="09-2018-jep-333-zgc-experimental" en="«Description»" />. Si la nota estuviera dentro del objeto viejo, habría que conservarlo hasta que nadie la necesitara.
+
+El primer ciclo de ZGC en el programa del principio, sin las fases más cortas:
+
+<Salida ejemplo="recoleccion-concurrente/pausas" paso="z" />
+
+Las tres pausas están entre las fases concurrentes, y sirven para cambiar el color bueno y mirar las raíces.
+
+## Generaciones, también aquí
+
+<Desarrolla tema="generaciones-en-zgc" />
+
+El primer ZGC no tenía generaciones. Cada vez que pasaba tenía que marcar todo lo vivo, también lo que llevaba horas ahí. No se notaba en las pausas, pero sí en el procesador, y si el programa creaba objetos más deprisa de lo que tardaba un ciclo, se quedaba sin sitio. Desde el <Hito id="ms-2023-zgc-valhalla-modern-jvm">JDK 21</Hito>, de 2023, puede recoger los jóvenes por su cuenta y más a menudo <F id="09-2023-jep-439-generational-zgc" en="«Summary» y «Motivation»" />.
+
+Para eso necesita saber qué viejos apuntan a jóvenes, y añadió una barrera de escritura. Los colores que hacían falta ya no cabían donde estaban, y los pasó a los bits de abajo:
+
+<Salida ejemplo="recoleccion-concurrente/color" paso="zgc-generacional" />
+
+El último grupo es el color y lo de delante, la dirección. Puestos así, una sola instrucción de desplazamiento los quita y a la vez comprueba si eran los buenos <F id="09-2023-jep-439-generational-zgc" en="«No multi-mapped memory»" />. Cuántos sitios hay que desplazar depende del color, trece en unas filas y quince en otras, y por eso parece que la dirección ha ido tan lejos. Lo que hay en las variables locales va sin color.
+
+En el JDK 21 hay que pedirlo con `-XX:+ZGenerational`. En el 23 pasó a ser lo normal <F id="09-2024-jep-474-zgc-generational-default" en="«Summary»" /> y en el 24 se quitó el modo antiguo, para no mantener los dos <F id="09-2025-jep-490-zgc-remove-nongenerational" en="«Summary»" />. Shenandoah tiene también un modo con generaciones, que entró como experimental <F id="09-2025-jep-404-generational-shenandoah" en="«Summary»" />.
+
+## Lo que se paga
+
+<Desarrolla tema="lo-que-cuesta-la-baja-latencia" />
+
+El programa del principio apunta por dentro cuánto ha durado la vuelta más larga. Con 300 000 páginas:
+
+<Salida ejemplo="recoleccion-concurrente/pausas" paso="dentro" />
+
+Con Parallel y con G1 coincide con la pausa mayor, o casi. Con ZGC la pausa mayor no llega a la décima de milisegundo, y ha habido una vuelta cientos de veces más larga. Es lo que vieron los de Azul. En esos milisegundos el programa ha podido esperar turno, porque los hilos del recolector y otros programas también quieren procesador, o ha estado estrenando memoria o corrigiendo referencias él mismo. No los ha parado nadie, y en el registro no sale.
+
+<Predice
+  id="sin-holgura"
+  pregunta="Ahora son 900 000 páginas en los mismos 256 MiB, y más de la mitad del montón está vivo. ¿Cuánto dura con ZGC la vuelta más larga?"
+  ejemplo="recoleccion-concurrente/pausas"
+  paso="apretado"
+>
+  <Opcion>Lo mismo, porque las pausas de ZGC no dependen de lo que hay vivo</Opcion>
+  <Opcion>El triple, porque hay el triple de páginas</Opcion>
+  <Opcion correcta>Más de un segundo</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="recoleccion-concurrente/pausas" paso="apretado" />
+
+  </Respuesta>
+</Predice>
+
+Las pausas siguen siendo mínimas. Lo que ha pasado es que el programa ha pedido memoria y no quedaba. El recolector estaba trabajando, pero no había acabado, y el hilo ha tenido que esperarlo. La JVM lo apunta como *Allocation Stall* y no lo cuenta entre las pausas, y la peor de esas esperas dura lo mismo que la peor vuelta. Un recolector concurrente necesita terminar antes de que se llene lo que queda libre, y para eso hace falta más <T id="holgura-del-monton" adelanto="la memoria que se le da al programa por encima de la que ocupan sus objetos vivos">holgura</T> que con uno que pare.
+
+Shenandoah, con el mismo montón, no ha llegado a eso. Lleva un freno. Mientras hay una recolección en marcha, a quien pide memoria se le hace esperar un poco, para que no la gaste antes de que se recupere otra. Se puede quitar:
+
+<Codigo ejemplo="recoleccion-concurrente/freno" archivo="freno.sh" />
+
+<Salida ejemplo="recoleccion-concurrente/freno" paso="freno" />
+
+Sin él también se atasca, y tiene que acabar varias recogidas con el programa parado. Es la idea de Baker, un poco de peaje en cada `new` para no pagarlo de golpe. Esas esperas tampoco salen en la lista de pausas.
+
+Está también el procesador. Aquí va lo que gastan los cuatro con 300 000 páginas:
+
+<Salida ejemplo="recoleccion-concurrente/pausas" paso="gasto" />
+
+En las tres ocasiones en que lo he medido, ZGC ha gastado más que Parallel, entre un quinto y la mitad más. El orden de los otros dos ha cambiado de una a otra.
+
+Y lo que cuesta leer una referencia que está en la caché, dando vueltas a un anillo de 500 objetos:
+
+<Salida ejemplo="recoleccion-concurrente/leer" paso="leer" />
+
+A una lectura de tres nanosegundos, la barrera de ZGC le añade casi otro. Es un caso hecho para que se note, porque el bucle no hace otra cosa. Los autores se habían puesto como límite que un programa no rindiera más de un 15 % menos que con G1 <F id="09-2018-jep-333-zgc-experimental" en="«Goals»" />.
+
+En la documentación de Shenandoah pone que no es el recolector que los gobierne a todos, y que hay otros que dan prioridad a gastar menos procesador o menos memoria <F id="09-2019-jep-189-shenandoah-experimental" en="«Non-Goals»" />. Un cálculo que dura una noche no gana nada con pausas de una décima de milisegundo. Un servidor que contesta a miles de personas quizá sí, si hay memoria y núcleos de sobra para que el recolector no llegue tarde.
+
+## Ejercicios
+
+<Ejercicio id="esconder-un-objeto" titulo="Esconde un objeto" tipo="instrumento">
+
+Aquí el programa eres tú, y no hay barrera. Consigue que el recolector libere un objeto al que todavía llegas. Después escribe la lista de cambios que has hecho y di cuál habría avisado cada una de las dos barreras.
+
+<Laboratorio id="lab07" escena="tres-colores/esconder-un-objeto" />
+
+<Pista>
+
+Necesitas un objeto negro al que le quepa otra flecha, y uno blanco al que solo se llegue por un gris. ¿En qué momento hay de los dos?
+
+</Pista>
+
+<Solucion>
+
+Una manera. Deja que el recolector mire `a` y después `b`, que pasan a negro. `c` está gris, y `d` sigue blanco. Haz que `b` apunte a `d` y quita la flecha de `c` a `d`. El recolector mira `c`, no encuentra nada y acaba. `d` se libera, y con él `e`, aunque se llega a los dos desde `b`.
+
+La barrera de inserción habría avisado en el primer cambio, al poner `d` en `b`. La de borrado, en el segundo, al quitarlo de `c`. Cada una con el suyo basta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="al-reves" titulo="Quitar antes de poner" tipo="codigo">
+
+En `ordenes.py`, el programa pone `c` en `b` y después lo quita de `a`. Un programa también puede guardarlo en una variable local, quitarlo de `a` y ponerlo después en `b`. Cambia `MUDANZA` para que lo haga en ese orden. ¿En cuántos órdenes se pierde sin barrera, y qué pasa con cada una de las dos?
+
+<Codigo ejemplo="recoleccion-concurrente/ordenes" archivo="ordenes.py" region="mudanza" />
+
+<Pista>
+
+El programa sigue teniendo a `c` en la variable, y esa variable no aparece en el modelo. Piensa en qué momento puede acabar el marcado.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="recoleccion-concurrente/ej-al-reves" archivo="al_reves.py" />
+
+<Salida ejemplo="recoleccion-concurrente/ej-al-reves" paso="al-reves" />
+
+La de borrado sigue sin perderlo nunca. La de inserción ya no basta. Si el marcado acaba después de quitarlo de `a` y antes de ponerlo en `b`, nadie ha avisado todavía, y a `c` solo lo sujeta la variable. Por eso los recolectores que usan esa barrera tienen que parar al final y volver a mirar las variables locales. La de borrado avisa al quitarlo de `a`, que siempre va antes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="leer-un-registro" titulo="Leer un registro" tipo="lapiz">
+
+De un servidor con ZGC se quejan de que a veces una petición tarda dos segundos. En el registro hay miles de pausas, y la mayor es de 0,08 ms. También aparece varias veces al día una línea con `Allocation Stall`. Di qué está pasando, por qué no sale en las pausas y dos maneras de arreglarlo. Después di qué medirías para saber si te equivocas.
+
+<Pista>
+
+Hay una carrera entre lo que tarda un ciclo y lo que tarda el programa en llenar lo que queda libre.
+
+</Pista>
+
+<Solucion>
+
+El programa llena el montón antes de que el recolector acabe, y el hilo que pide memoria espera a que el ciclo termine. No es una pausa, porque los demás hilos pueden seguir si no piden nada.
+
+Se puede dar más memoria, con lo que cada ciclo tiene más tiempo, o crear menos objetos, con lo que se llena más tarde. También sirve dejar más núcleos libres, porque el ciclo acaba antes.
+
+Para saber si es eso, hay que apuntar a qué hora ha sido lenta cada petición y compararlo con la hora de esas líneas. Si no coinciden, la culpa es de otra cosa, y dar más memoria no arreglaría nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-barrera" titulo="Qué barrera necesita" tipo="diseno">
+
+Diseñas el recolector de un lenguaje para un aparato con 64 MB y un solo núcleo. El programa mueve un brazo mecánico y no puede dejar de contestar más de 2 ms. Casi todos sus objetos son pequeños y del mismo tamaño.
+
+Elige si mueve los objetos o no, si trabaja a ratos o a la vez, y qué barrera pondrías. Di qué garantizas y qué no.
+
+<Pista>
+
+Con un solo núcleo, trabajar a la vez es turnarse. Y si todos los objetos miden lo mismo, piensa qué se gana mudándolos.
+
+</Pista>
+
+<Solucion>
+
+Una posibilidad es no mover y trabajar a ratos. Con objetos del mismo tamaño, cualquier hueco sirve para cualquiera, así que mudarlos no hace falta, y sin mudanza no hace falta barrera de lectura. Queda una de escritura.
+
+La de borrado deja más basura para el ciclo siguiente, pero no obliga a repasar las variables locales al final, y ese repaso es justo lo que no tiene un límite claro. Cada vez que se crea un objeto se marcan unos pocos, como hacía Baker, y con eso cada operación tiene un tope.
+
+Se garantiza que ninguna operación pasa de ese tope. No se garantiza que haya memoria. Si el programa crea objetos más deprisa de lo que se marcan, se queda sin sitio, así que hay que calcular cuántos marcar por cada uno que se crea, con el máximo de objetos vivos que vaya a haber.
+
+</Solucion>
+
+</Ejercicio>

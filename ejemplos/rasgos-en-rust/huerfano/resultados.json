@@ -1,0 +1,53 @@
+{
+  "id": "rasgos-en-rust/huerfano",
+  "huella": "639107e9a6f35c2a95fb45418467edecf49ce8da8e8b5c1fd9a3d530656b78fd",
+  "huellas": {
+    "manifiesto": "ab3ac69aff8ea6d3db7e66f738ad202cd6f64ad27238bde9522d07808fe8c99d",
+    "archivos": [
+      {
+        "nombre": "no.rs",
+        "huella": "72edd7d0a5d53f8213de56ed70c4238f15be2748f6a6b8b7223a443a817dcfe0"
+      },
+      {
+        "nombre": "envuelto.rs",
+        "huella": "73f3cc7836767729997f1d75614e1c88806ffc4980f774da0ab625680bc34b6b"
+      },
+      {
+        "nombre": "metros.rs",
+        "huella": "efe68584b4d795c8dae88067bc86d550b870feeff86c10b0542ef56ab113bd88"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:11:42.520Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "no",
+      "orden": "rustc --edition 2024 no.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0117]: only traits defined in the current crate can be implemented for types defined outside of the crate\n --> no.rs:3:1\n  |\n3 | impl fmt::Display for Vec<u8> {\n  | ^^^^^^^^^^^^^^^^^^^^^^-------\n  |                       |\n  |                       `Vec` is not defined in the current crate\n  |\n  = note: impl doesn't have any local type before any uncovered type parameters\n  = note: for more information see https://doc.rust-lang.org/reference/items/implementations.html#orphan-rules\n  = note: define and implement a trait or new type instead\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0117`.\n"
+    },
+    {
+      "id": "envuelto",
+      "orden": "rustc --edition 2024 envuelto.rs && ./envuelto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 bytes\n24 y 24\n",
+      "errores": ""
+    },
+    {
+      "id": "metros",
+      "orden": "rustc --edition 2024 metros.rs && ./metros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2.5\n",
+      "errores": ""
+    }
+  ]
+}

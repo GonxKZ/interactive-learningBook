@@ -23,7 +23,8 @@ export interface LineaIntermedia {
 const TABLA = /^!(\d+) = (?:distinct )?!(\w+)\((.*)\)$/u;
 const CAMPO = /(\w+): ("(?:[^"\\]|\\.)*"|!\d+|[^,]+)/gu;
 const DE_CABECERA = /^(?:; ModuleID|source_filename|target |attributes |!|\s*#dbg_|; Function Attrs)/u;
-const DEFINE = /^(?:define\b[^@]*@("[^"]*"|[\w.$]+)\(|declare\b[^@]*@("[^"]*"|[\w.$]+)\(|[@%]("[^"]*"|[\w.$]+) = )/u;
+const DEFINE =
+  /^(?:define\b[^@]*@("[^"]*"|[\w.$]+)\(|declare\b[^@]*@("[^"]*"|[\w.$]+)\(|[@%]("[^"]*"|[\w.$]+) = )/u;
 /** Calcular dónde está lo que se va a leer es parte de leerlo. */
 const LEE = /^\s*%\S+ = (?:load|getelementptr)\b/u;
 const LLAMA = /^\s*(?:%\S+ = )?(?:(?:tail|musttail|notail) )?(?:call|invoke)\b/u;
@@ -43,10 +44,50 @@ const fueraDeComillas = (linea: string, cambiar: (trozo: string) => string): str
     .map((trozo, indice) => (indice % 2 === 0 ? cambiar(trozo) : trozo))
     .join('');
 
-const limpiar = (linea: string): string =>
+const ETIQUETA = /,? !(?<nombre>[A-Za-z][\w.]*) !(?:\d+|\{\})/gu;
+
+const limpiar = (linea: string, fichas: readonly string[]): string =>
   fueraDeComillas(linea, (trozo) =>
-    trozo.replaceAll(/,? ![A-Za-z][\w.]* !(?:\d+|\{\})/gu, '').replaceAll(/ #\d+(?=\s|$)/gu, ''),
+    trozo
+      .replaceAll(ETIQUETA, (entera, nombre: string) => (fichas.includes(nombre) ? entera : ''))
+      .replaceAll(/ #\d+(?=\s|$)/gu, ''),
   ).trimEnd();
+
+/** Los números de las fichas que nombra una línea, fuera de sus textos. */
+const nombradas = (linea: string): readonly string[] =>
+  linea
+    .replaceAll(/"(?:[^"\\]|\\.)*"/gu, '')
+    .match(/!\d+/gu)
+    ?.map(String) ?? [];
+
+/** Las fichas a las que llevan unas líneas, y las que hacen falta para leer esas, en el orden del archivo. */
+function fichasDe(texto: string, lineas: readonly LineaIntermedia[]): readonly string[] {
+  const escritas = new Map(
+    texto.split('\n').flatMap((linea) => {
+      const numero = /^(!\d+) = /u.exec(linea)?.[1];
+      return numero === undefined ? [] : [[numero, linea]];
+    }),
+  );
+  const pendientes = lineas.flatMap((linea) => nombradas(linea.texto));
+  const alcanzadas = new Set<string>();
+  for (let una = pendientes.pop(); una !== undefined; una = pendientes.pop()) {
+    if (alcanzadas.has(una)) continue;
+    alcanzadas.add(una);
+    pendientes.push(...nombradas(escritas.get(una) ?? ''));
+  }
+  return [...escritas].filter(([numero]) => alcanzadas.has(numero)).map(([, linea]) => linea);
+}
+
+/** El mismo texto con las fichas numeradas por orden de aparición: con depuración hay más y llevan otro número. */
+export function sinNumerarFichas(lineas: readonly LineaIntermedia[]): readonly string[] {
+  const numeros = new Map<string, string>();
+  const nuevo = (viejo: string): string => {
+    const suyo = numeros.get(viejo) ?? `!${String(numeros.size)}`;
+    numeros.set(viejo, suyo);
+    return suyo;
+  };
+  return lineas.map(({ texto }) => fueraDeComillas(texto, (trozo) => trozo.replaceAll(/!\d+/gu, nuevo)));
+}
 
 type Campos = ReadonlyMap<string, string>;
 
@@ -81,13 +122,15 @@ function leerPuntos(texto: string): (referencia: string) => readonly PuntoDeUnAr
   };
 }
 
+const sinSitio = (texto: string): LineaIntermedia => ({ texto, simbolo: null, hace: 'otra', puntos: [] });
+
 /** Las líneas que se enseñan. Las vacías se quedan una a una: separan las funciones. */
-export function leerIntermedia(texto: string): readonly LineaIntermedia[] {
+export function leerIntermedia(texto: string, fichas: readonly string[] = []): readonly LineaIntermedia[] {
   const puntosDe = leerPuntos(texto);
   const lineas: LineaIntermedia[] = [];
   for (const cruda of texto.split('\n')) {
     if (DE_CABECERA.test(cruda)) continue;
-    const limpia = limpiar(cruda);
+    const limpia = limpiar(cruda, fichas);
     if (limpia === '' && (lineas.at(-1)?.texto ?? '') === '') continue;
     const [, definida, declarada, global] = DEFINE.exec(limpia) ?? [];
     const simbolo = definida ?? declarada ?? global;
@@ -104,5 +147,6 @@ export function leerIntermedia(texto: string): readonly LineaIntermedia[] {
     lineas.push(...lineas.splice(primera).map((una) => ({ ...una, hace, puntos })));
   }
   while (lineas.at(-1)?.texto === '') lineas.pop();
-  return lineas;
+  const suyas = fichasDe(texto, lineas);
+  return [...lineas, ...(suyas.length > 0 ? ['', ...suyas] : []).map(sinSitio)];
 }

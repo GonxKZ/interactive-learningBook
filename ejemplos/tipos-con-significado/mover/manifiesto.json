@@ -1,0 +1,44 @@
+{
+  "id": "tipos-con-significado/mover",
+  "titulo": "Una partícula y un paso de tiempo",
+  "determinista": true,
+  "archivos": [
+    "mover.cpp",
+    "unidades.h",
+    "con-unidades.cpp",
+    "arreglado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "numeros",
+      "titulo": "Todo con double",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al cabo de un segundo está en 30\nal cabo de un segundo está en 30"
+        }
+      }
+    },
+    {
+      "id": "unidades",
+      "titulo": "Con unidades",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-unidades.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for"
+      }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Con la línea corregida",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra arreglado.cpp -o arreglado && ./arreglado; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al cabo de un segundo está en 3\nal cabo de un segundo está en 3"
+        }
+      }
+    }
+  ]
+}

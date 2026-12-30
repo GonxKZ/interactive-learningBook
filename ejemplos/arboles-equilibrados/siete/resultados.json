@@ -1,0 +1,49 @@
+{
+  "id": "arboles-equilibrados/siete",
+  "huella": "009b0f37189889e9f62d1eca7ceef31a146ab6e70ba1e65217ef6f82bfa487a8",
+  "huellas": {
+    "manifiesto": "e97ad36bfce986428f7dcf98a8c461330cd61bbdcea36ef0fada4810dea5ae59",
+    "archivos": [
+      {
+        "nombre": "nodo.hpp",
+        "huella": "1d43edccfb2d3879e60cc5f79b6584affa8ce9041ff074334ebc36ac68addfc6"
+      },
+      {
+        "nombre": "arboles.hpp",
+        "huella": "a46267cd875e27a8790457fb88464d9b5e3abd95be2455725e2ab6f10df92c86"
+      },
+      {
+        "nombre": "siete.cpp",
+        "huella": "f10b8dee8a343ed43460eac3b8fc9b0e9351c1f2a80cdc71ef6be402431dc512"
+      },
+      {
+        "nombre": "pisos.cpp",
+        "huella": "dc3ababa04ba552b48c7d398a4c1e4457c4d80c4da5afb8f62aa15a7de633774"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:58:13.659Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pisos",
+      "orden": "g++ -std=c++23 -Wall -Wextra pisos.cpp -o pisos && ./pisos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "piso         1    2    3    4    5    6    7    8    9   10   11   12\nrojinegro     1    2    4    6   10   14   22   30   46   62   94  126\nAVL           1    2    4    8   16   32   64  128\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AVL\n  con el 1, 0 giros  (1)\n  con el 2, 0 giros  (1 (2))\n  con el 3, 1 giros  ((1) 2 (3))\n  con el 4, 0 giros  ((1) 2 (3 (4)))\n  con el 5, 1 giros  ((1) 2 ((3) 4 (5)))\n  con el 6, 1 giros  (((1) 2 (3)) 4 (5 (6)))\n  con el 7, 1 giros  (((1) 2 (3)) 4 ((5) 6 (7)))\n  en total 4 giros, y 3 pisos\nLLRB\n  con el 1, 0 giros  (1)\n  con el 2, 1 giros  ((1) 2)\n  con el 3, 0 giros  ((1) 2 (3))\n  con el 4, 1 giros  ((1) 2 ((3) 4))\n  con el 5, 1 giros  (((1) 2 (3)) 4 (5))\n  con el 6, 1 giros  (((1) 2 (3)) 4 ((5) 6))\n  con el 7, 0 giros  (((1) 2 (3)) 4 ((5) 6 (7)))\n  en total 4 giros, y 3 pisos\nrojinegro\n  con el 1, 0 giros  (1)\n  con el 2, 0 giros  (1 (2))\n  con el 3, 1 giros  ((1) 2 (3))\n  con el 4, 0 giros  ((1) 2 (3 (4)))\n  con el 5, 1 giros  ((1) 2 ((3) 4 (5)))\n  con el 6, 0 giros  ((1) 2 ((3) 4 (5 (6))))\n  con el 7, 1 giros  ((1) 2 ((3) 4 ((5) 6 (7))))\n  en total 3 giros, y 4 pisos\nrojinegro, en otro orden\n  con el 4, 0 giros  (4)\n  con el 2, 0 giros  ((2) 4)\n  con el 6, 0 giros  ((2) 4 (6))\n  con el 1, 0 giros  (((1) 2) 4 (6))\n  con el 3, 0 giros  (((1) 2 (3)) 4 (6))\n  con el 5, 0 giros  (((1) 2 (3)) 4 ((5) 6))\n  con el 7, 0 giros  (((1) 2 (3)) 4 ((5) 6 (7)))\n  en total 0 giros, y 3 pisos\n",
+      "errores": ""
+    }
+  ]
+}

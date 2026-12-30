@@ -333,6 +333,7 @@ const libre: EscenarioDeReemplazo = {
     ],
     turno: 2,
     semilla: 7,
+    sePide: true,
   }),
   horizonte: 24,
   fotogramas: [0, 8],

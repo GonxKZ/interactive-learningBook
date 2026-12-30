@@ -1,0 +1,45 @@
+{
+  "id": "serializacion/crudo",
+  "huella": "87ce50371f54c56c0a831bf1d037b7cac58917c4b9076761ddfa998355c23d4d",
+  "huellas": {
+    "manifiesto": "db0ac5d91aa5da3dde8fea6d9dc7398c6446db97e6f51f7775ffdc13ad58f99a",
+    "archivos": [
+      {
+        "nombre": "particula.h",
+        "huella": "d25137ba20db8ac80fc2a16a7ffe552e1d3c4f8c3bd26d104580a5acdb3d25e7"
+      },
+      {
+        "nombre": "escribe.c",
+        "huella": "26e033895d03a8bb3beac4c708be49a4bebd0514eac58c4ea88017400e111ba3"
+      },
+      {
+        "nombre": "lee.c",
+        "huella": "cf59dd0582089b824f0142e3baddd1c5909df697172f1dc14a9fc5bd9545af49"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:53:26.608Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "igual",
+      "orden": "gcc -std=c23 -Wall escribe.c -o escribe && gcc -std=c23 -Wall lee.c -o lee && ./escribe && ./lee",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritos 28 bytes por partícula\nid 7           x 1.5        y -2.25      edad 300\nid 8           x 3          y 0.75       edad 12\nid 9           x -4         y 6.5        edad 45\nleídos de 28 en 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "version-2",
+      "orden": "gcc -std=c23 -Wall -DCON_MASA lee.c -o lee2 && ./lee2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "id 7           x 1.5        y -2.25      edad 8\nid 1077936128  x 0.75       y 0          edad 3229614080\nleídos de 32 en 32 bytes\n",
+      "errores": ""
+    }
+  ]
+}

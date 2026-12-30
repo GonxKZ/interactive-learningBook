@@ -1,0 +1,62 @@
+{
+  "id": "simbolos-y-contexto/asterisco-x",
+  "huella": "e64c14fe8b2dbd576e3a3e0ba110ac5301fc7ec95d0bff4f6f8e5a37ecc3d23d",
+  "huellas": {
+    "manifiesto": "a1cf55cdd428e3377cb91a49c26290dd4ac38a59f080d05e58a7d2a71afad6e3",
+    "archivos": [
+      {
+        "nombre": "tipo.cpp",
+        "huella": "864a25a81275e224745f40e65c3479a7f4a889b26142224eb08d9b8e85951ad8"
+      },
+      {
+        "nombre": "variable.cpp",
+        "huella": "b3d3bf1c94fda9dfadf0f290454d761cc414344b1974f2e084554146b9b91f4e"
+      },
+      {
+        "nombre": "nada.cpp",
+        "huella": "c8250f5759560f74aff76dfe0ec93760d17208f8684054059e012b7bc7e58461"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:38:05.833Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tipo.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "tipo.cpp: In function ‘void f()’:\ntipo.cpp:4:9: warning: unused variable ‘x’ [-Wunused-variable]\n    4 |     T * x;\n      |         ^\n"
+    },
+    {
+      "id": "variable",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c variable.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "variable.cpp: In function ‘void f()’:\nvariable.cpp:4:7: warning: statement has no effect [-Wunused-value]\n    4 |     T * x;\n      |     ~~^~~\n"
+    },
+    {
+      "id": "nada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c nada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "nada.cpp: In function ‘void f()’:\nnada.cpp:2:5: error: ‘T’ was not declared in this scope\n    2 |     T * x;\n      |     ^\nnada.cpp:2:9: error: ‘x’ was not declared in this scope\n    2 |     T * x;\n      |         ^\n"
+    },
+    {
+      "id": "nada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c nada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "nada.cpp:2:5: error: unknown type name 'T'\n    2 |     T * x;\n      |     ^\n1 error generated.\n"
+    }
+  ]
+}

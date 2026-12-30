@@ -1,0 +1,29 @@
+{
+  "id": "nombres-en-python/ej-deshacer",
+  "huella": "7df6987b85edccf5e3ab4a79a0df10d7281e76e4017c99488eb56fd01525a3fe",
+  "huellas": {
+    "manifiesto": "cab2a201dde5ba93b89b7a01b72f2e604240e3fee331be0c019aa3c7b3d19d24",
+    "archivos": [
+      {
+        "nombre": "deshacer.py",
+        "huella": "d6af01772829b7fbf99e009e49ec6195ccec570aa79ffd38cda8c34d1bf4648c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:32.916Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 deshacer.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[(6, 3), (8, -1)]\n[(3, 3), (9, -1)]\n[(0, 3), (10, -1)]\n",
+      "errores": ""
+    }
+  ]
+}

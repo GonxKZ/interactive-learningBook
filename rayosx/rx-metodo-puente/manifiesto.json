@@ -1,0 +1,30 @@
+{
+  "id": "rx-metodo-puente",
+  "titulo": "Una caja genérica, en bytecodes",
+  "archivo": "Caja.java",
+  "capas": [
+    {
+      "id": "bytecode",
+      "genera": "bytecode-jvm"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "de": "T dame() { return dato; }",
+      "contiene": "getfield",
+      "texto": "El campo ha quedado como `Comparable`, que es la cota de `T`. Aquí no se comprueba nada, porque nadie ha dicho todavía de qué es la caja."
+    },
+    {
+      "capa": "bytecode",
+      "de": "return una.dame() - otra.dame();",
+      "contiene": "   4: checkcast",
+      "texto": "Esta línea sabe que la caja es de `Integer`. `dame` solo promete un `Comparable`, y hay que mirarlo antes de abrir la caja del número."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "public int compareTo(java.lang.Object);",
+      "texto": "El puente. No sale de ninguna línea de las que se han escrito."
+    }
+  ]
+}

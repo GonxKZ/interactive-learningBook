@@ -1,0 +1,53 @@
+{
+  "id": "lifetimes/al-soltar",
+  "titulo": "Lo que puede mirar un destructor",
+  "archivos": [
+    "sin-drop.rs",
+    "con-drop.rs",
+    "vector.rs",
+    "vec.rs"
+  ],
+  "pasos": [
+    {
+      "id": "sin-drop",
+      "titulo": "Sin destructor",
+      "orden": "rustc --edition 2024 sin-drop.rs && ./sin-drop",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    },
+    {
+      "id": "con-drop",
+      "titulo": "Con destructor",
+      "orden": "rustc --edition 2024 con-drop.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    },
+    {
+      "id": "vector",
+      "titulo": "Un vector envuelto, con un destructor vacío",
+      "orden": "rustc --edition 2024 vector.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    },
+    {
+      "id": "vec",
+      "titulo": "El Vec de la biblioteca",
+      "orden": "rustc --edition 2024 vec.rs && ./vec",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

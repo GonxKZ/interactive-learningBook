@@ -1,0 +1,70 @@
+{
+  "id": "simd/positivos",
+  "titulo": "Sumar solo los positivos",
+  "archivos": [
+    "positivos.cpp",
+    "principal.cpp",
+    "medir.hpp",
+    "medir.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "De cinco maneras",
+      "orden": "sh medir.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "\\d+\\.\\d+ ciclos por número, con un salto\\n +[12]\\.\\d+ .*\\n +0\\."
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-sse",
+      "titulo": "De cuatro en cuatro",
+      "orden": "g++ -std=c++23 -O3 -c positivos.cpp\nobjdump -d --no-show-raw-insn --no-addresses -M intel positivos.o | c++filt |\n  sed -n '/^<suma_positivos/,/^$/p' | grep -v 'nop' | sed -n '/movdqu xmm/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pand"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-mascara",
+      "titulo": "De dieciséis en dieciséis",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v4 -c positivos.cpp\nobjdump -d --no-show-raw-insn --no-addresses -M intel positivos.o | c++filt |\n  sed -n '/^<suma_positivos/,/^$/p' | grep -v 'nop' | sed -n '/vmovdqu32 zmm/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "{k1}"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Cuánto se gana al cambiar una condición por una máscara?",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
+    "variable": "Lo que hace el compilador con el `if`",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite doscientas veces y se apunta la más corta, a la que se le resta lo que cuesta medir una función vacía.",
+      "Los números están al azar, mitad positivos y mitad negativos, y son 65 536. Con pocos, el procesador se aprende los saltos."
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "mas-alla-de-cuda/opencl",
+  "titulo": "La misma suma con OpenCL",
+  "archivos": [
+    "suma.cl",
+    "lanzar.c",
+    "suma.cu"
+  ],
+  "pasos": [
+    {
+      "id": "preguntar",
+      "titulo": "Lo que dice de sí mismo",
+      "orden": "nvcc lanzar.c -lOpenCL -o lanzar && ./lanzar preguntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "OpenCL C 1.2"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "sumar",
+      "titulo": "Un millón de sumas",
+      "orden": "nvcc lanzar.c -lOpenCL -o lanzar && ./lanzar sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "mal 0"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "binario",
+      "titulo": "El programa compilado",
+      "orden": "nvcc lanzar.c -lOpenCL -o lanzar\n./lanzar binario | sed -n '/^\\/\\/ Based/,/^.address/p;/envreg3/,/setp/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "texmode_independent"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "Las instrucciones de cada uno",
+      "orden": "nvcc lanzar.c -lOpenCL -o lanzar && ./lanzar binario > opencl.ptx\nptxas -arch=sm_89 opencl.ptx -o opencl.cubin\nnvcc -arch=sm_89 -cubin suma.cu -o cuda.cubin\nfor de in cuda opencl; do\n  nvdisasm -c $de.cubin | grep -E '/\\*[0-9a-f]{4}\\*/' | grep -vE 'NOP|BRA' > $de.txt\n  echo \"$de: $(wc -l < $de.txt) instrucciones\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "opencl: 2"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "intermedio",
+      "titulo": "Lo que hace con SPIR-V",
+      "orden": "clang --target=spirv64 -cl-std=CL3.0 -O2 -c suma.cl -o suma.spv\nstat -c '%s bytes' suma.spv\nod -A n -t x4 -N 8 suma.spv\nnvcc lanzar.c -lOpenCL -o lanzar && ./lanzar intermedio suma.spv",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "devuelve -59"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "El mismo SPIR-V, escrito",
+      "orden": "clang --target=spirv64 -cl-std=CL3.0 -O2 -S suma.cl -o - | sed -n '1,2p;/OpMemoryModel/p;/%43 = OpLabel/,/OpBranch /p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "OpFAdd"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "antes-de-los-lenguajes/tres-registros",
+  "titulo": "Cuatro índices para tres registros",
+  "archivos": ["registros.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La misma lista de usos, con dos maneras de elegir a quién se echa",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra registros.c -o registros && ./registros",
+      "espera": { "clase": "exito" }
+    }
+  ],
+  "determinista": true
+}

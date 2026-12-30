@@ -1,0 +1,46 @@
+{
+  "id": "instanciacion/compartida",
+  "huella": "07a01606fcaaece3bd16d708c8f4a2603fa6525422716514dff275161182b77f",
+  "huellas": {
+    "manifiesto": "34c8493bd1ae64e9ca6aff41b9af456da6ed10392cc55c5351fd93957ddcc7da",
+    "archivos": [
+      {
+        "nombre": "veces.hpp",
+        "huella": "51d79b50b6a3dbfdd8d4acf5d71de9c8b5fdc3ca01ebb8e5b0b836ea5a61c1a1"
+      },
+      {
+        "nombre": "uno.cpp",
+        "huella": "8356455b08c8204892411bf3bb2dc9b4a68efa8418e592ee46045e3095d4f8d9"
+      },
+      {
+        "nombre": "dos.cpp",
+        "huella": "8d9744b418ec71ed9dae804fd14b15f9bbad1f8b0341a009a1e88c8dc1de635d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:38:51.625Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compartida",
+      "orden": "g++ -std=c++23 uno.cpp dos.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3\n",
+      "errores": ""
+    },
+    {
+      "id": "compartida-clang",
+      "orden": "clang++ -std=c++23 uno.cpp dos.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3\n",
+      "errores": ""
+    }
+  ]
+}

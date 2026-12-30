@@ -1,0 +1,3 @@
+lista     = "[" , [ elementos ] , "]" ;
+elementos = elemento , [ "," , [ elementos ] ] ;
+elemento  = NOMBRE | lista ;

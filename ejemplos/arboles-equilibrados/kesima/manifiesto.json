@@ -1,0 +1,23 @@
+{
+  "id": "arboles-equilibrados/kesima",
+  "titulo": "Un árbol que sabe cuántas claves tiene",
+  "archivos": [
+    "nodo.hpp",
+    "arbol.hpp",
+    "probar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Comparar con un vector ordenado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 probar.cpp -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "menores que 25000                 993"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

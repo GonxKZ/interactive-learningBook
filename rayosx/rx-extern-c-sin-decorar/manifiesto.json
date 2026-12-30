@@ -1,0 +1,51 @@
+{
+  "id": "rx-extern-c-sin-decorar",
+  "titulo": "La misma función con nombre de C++ y con nombre de C",
+  "archivo": "sumar.cpp",
+  "capas": [
+    {
+      "id": "ir-o2",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "bytes-o2",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ir-o2",
+      "de": "int sumar(",
+      "contiene": "_Z5sumarii",
+      "texto": "El compilador ya le ha cambiado el nombre. `5sumar` es el nombre con sus letras contadas, y cada `i` es un parámetro `int`."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "int sumar_c(",
+      "contiene": "@sumar_c",
+      "texto": "Con `extern \"C\"` se queda como está escrito."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "int sumar(",
+      "contiene": "_Z5sumarii",
+      "texto": "La etiqueta con la que lo encontrará el enlazador."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "int sumar_c(",
+      "contiene": "sumar_c",
+      "texto": "La que buscaría un programa de C."
+    }
+  ]
+}

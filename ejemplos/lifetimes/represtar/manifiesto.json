@@ -1,0 +1,65 @@
+{
+  "id": "lifetimes/represtar",
+  "titulo": "Prestar lo que ya es prestado",
+  "archivos": [
+    "dos-veces.rs",
+    "con-let.rs",
+    "a-mano.rs",
+    "generica.rs",
+    "con-tipo.rs"
+  ],
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "titulo": "Pasar dos veces el mismo &mut",
+      "orden": "rustc --edition 2024 dos-veces.rs && ./dos-veces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 10, 11]"
+        }
+      }
+    },
+    {
+      "id": "con-let",
+      "titulo": "Guardarlo en otra variable",
+      "orden": "rustc --edition 2024 con-let.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Volver a prestarlo a mano",
+      "orden": "rustc --edition 2024 a-mano.rs && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 10, 11]"
+        }
+      }
+    },
+    {
+      "id": "generica",
+      "titulo": "Pasarlo a una función genérica",
+      "orden": "rustc --edition 2024 generica.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
+      }
+    },
+    {
+      "id": "con-tipo",
+      "titulo": "Guardarlo en una variable con el tipo escrito",
+      "orden": "rustc --edition 2024 con-tipo.rs && ./con-tipo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 10, 11]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

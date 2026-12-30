@@ -1,0 +1,21 @@
+{
+  "id": "herencia-multiple-y-rtti/por-dentro",
+  "titulo": "Una celda por dentro",
+  "archivos": [
+    "dentro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dónde está cada cosa",
+      "orden": "g++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Observador en el 8"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

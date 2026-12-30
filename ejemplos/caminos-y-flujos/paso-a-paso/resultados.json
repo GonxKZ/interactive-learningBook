@@ -1,0 +1,29 @@
+{
+  "id": "caminos-y-flujos/paso-a-paso",
+  "huella": "965c20144747b11f9d71623ddde28843759315cc45e29ee19f3cd9a53b59eab0",
+  "huellas": {
+    "manifiesto": "21eafb3b92c45294ffe37189036d0d34584a67b6b947ddb643c4a12fc7c2db94",
+    "archivos": [
+      {
+        "nombre": "dijkstra.cpp",
+        "huella": "e406d85f8533be1ee0f0a7921d2f18837110a75515788221daaeda380b5878cc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:20:31.058Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra dijkstra.cpp -o dijkstra && ./dijkstra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 5 2 9\n",
+      "errores": ""
+    }
+  ]
+}

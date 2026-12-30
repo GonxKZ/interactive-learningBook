@@ -1,0 +1,51 @@
+{
+  "id": "registros-de-gpu/restrict",
+  "huella": "f89ec99e6a558666520b5ce29cd1fcb71f3f28a59bb9c28b522bc434a8055275",
+  "huellas": {
+    "manifiesto": "edb684aab99288b16cbfb16fa6b7e655bd43f4a9a18da05ecb49b1a3fb258c69",
+    "archivos": [
+      {
+        "nombre": "escalar.cu",
+        "huella": "3f3fe74c5d9f98bdef65a7f7b43795ac159834b4aa8f0e5773a2dcb3ef0c6d25"
+      },
+      {
+        "nombre": "solapados.cu",
+        "huella": "bd40e94013641025de2620c81e164cda0f081f42c455b45b6e643550edb4417a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:56:49.795Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "sin-promesa",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin escalar.cu -o escalar.cubin && cuobjdump -sass -fun _Z7escalarPKfS0_Pf escalar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'LDG|STG|FMUL'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0070  LDG.E R9, [R4.64] ;\n00b0  LDG.E R8, [R2.64] ;\n00d0  FMUL R9, R8, R9 ;\n00e0  STG.E [R6.64], R9 ;\n00f0  LDG.E R0, [R2.64+0x4] ;\n0100  LDG.E R11, [R4.64] ;\n0110  FMUL R11, R0, R11 ;\n0120  STG.E [R6.64+0x4], R11 ;\n0130  LDG.E R0, [R2.64+0x8] ;\n0140  LDG.E R13, [R4.64] ;\n0150  FMUL R13, R0, R13 ;\n0160  STG.E [R6.64+0x8], R13 ;\n0170  LDG.E R0, [R2.64+0xc] ;\n0180  LDG.E R15, [R4.64] ;\n0190  FMUL R15, R0, R15 ;\n01a0  STG.E [R6.64+0xc], R15 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "con-promesa",
+      "orden": "cuobjdump -sass -fun _Z16escalar_restrictPKfS0_Pf escalar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'LDG|STG|FMUL'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0090  LDG.E.CONSTANT R2, [R2.64] ;\n00b0  LDG.E.CONSTANT R9, [R4.64] ;\n00c0  LDG.E.CONSTANT R11, [R4.64+0x4] ;\n00d0  LDG.E.CONSTANT R13, [R4.64+0x8] ;\n00e0  LDG.E.CONSTANT R15, [R4.64+0xc] ;\n0100  FMUL R9, R2.reuse, R9 ;\n0110  FMUL R11, R2.reuse, R11 ;\n0120  FMUL R13, R2.reuse, R13 ;\n0130  FMUL R15, R2, R15 ;\n0140  STG.E [R6.64], R9 ;\n0150  STG.E [R6.64+0x4], R11 ;\n0160  STG.E [R6.64+0x8], R13 ;\n0170  STG.E [R6.64+0xc], R15 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "solapados",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 solapados.cu -o solapados && ./solapados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin __restrict__  6 18 18 18\ncon __restrict__  6 6 6 6\n",
+      "errores": ""
+    }
+  ]
+}

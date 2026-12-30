@@ -1,0 +1,69 @@
+{
+  "id": "corutinas-en-cpp/sin-promesa",
+  "titulo": "Lo que pide el compilador",
+  "archivos": [
+    "pares.cpp",
+    "final.cpp",
+    "anidada.cpp",
+    "prohibidas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "nada",
+      "titulo": "Con un struct vacío",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c pares.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unable to find the promise type"
+      }
+    },
+    {
+      "id": "vacia",
+      "titulo": "Con un promise_type vacío",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DCON_PROMESA -c pares.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "yield_value"
+      }
+    },
+    {
+      "id": "anidada",
+      "titulo": "Parar desde una función de dentro",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c anidada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unable to find the promise type"
+      }
+    },
+    {
+      "id": "prohibidas",
+      "titulo": "Cuatro funciones que no pueden",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c prohibidas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "return statement not allowed"
+      }
+    },
+    {
+      "id": "final-gcc",
+      "titulo": "Lo mismo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c final.cpp && echo compila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    },
+    {
+      "id": "final",
+      "titulo": "Un final sin return_void",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c final.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "does not return a value"
+      }
+    }
+  ],
+  "determinista": true
+}

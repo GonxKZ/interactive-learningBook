@@ -1,0 +1,62 @@
+{
+  "id": "que-es-un-tipo/no-se-ejecuta",
+  "huella": "21035c6e3f38f9bda4049121137473ad66162a623dd9372a6505cc205f28d57d",
+  "huellas": {
+    "manifiesto": "d1cf20adffa068b284316d94d3c42df755cff25b30fd1ce6afa94252e044cdfb",
+    "archivos": [
+      {
+        "nombre": "nunca.cpp",
+        "huella": "2c963776d38362e05b320c535b8e192c119a968df326a54ee5119984fedd5d02"
+      },
+      {
+        "nombre": "nunca.py",
+        "huella": "1aba5ee7c31ff70f0ae1a83223dbb7aa855e6d795db871ed442efe640aca1f7f"
+      },
+      {
+        "nombre": "etiquetas.py",
+        "huella": "c421e4f4a48dd4f8d2c13b3b2991d84f6d2df9f1a007d77a6c05f23361e14f53"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:49.062Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra nunca.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "nunca.cpp: In function ‘int main()’:\nnunca.cpp:4:15: error: invalid operands of types ‘int’ and ‘const char [5]’ to binary ‘operator-’\n    4 |         n = n - \"hola\";\n      |             ~ ^ ~~~~~~\n      |             |   |\n      |             int const char [5]\n"
+    },
+    {
+      "id": "python",
+      "orden": "python3 nunca.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n vale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "python-pasa",
+      "orden": "python3 nunca.py algo",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Traceback (most recent call last):\n  File \"nunca.py\", line 5, in <module>\n    n = n - \"hola\"\n        ~~^~~~~~~~\nTypeError: unsupported operand type(s) for -: 'int' and 'str'\n"
+    },
+    {
+      "id": "etiquetas",
+      "orden": "python3 etiquetas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<class 'int'> 28\n<class 'str'> 45\n",
+      "errores": ""
+    }
+  ]
+}

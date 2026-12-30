@@ -1,0 +1,36 @@
+{
+  "id": "rx-rotacion-a-la-izquierda",
+  "titulo": "El mismo giro, con y sin la dirección del padre",
+  "archivo": "girar.cpp",
+  "capas": [
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-std=c++23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "contiene": "movq 16(%rdx), %rax",
+      "texto": "Lee la dirección del que sube. Antes ha leído la del que baja, y después leerá la de lo que cuelga entre los dos. Son tres lecturas."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movq %rcx, 16(%rdx)",
+      "texto": "Lo de en medio pasa a colgar del que baja. Es la primera de las tres escrituras."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movq %rax, (%rdi)",
+      "texto": "Quien señalaba al que baja señala ahora al que sube. Con esto se acaba, y no ha habido que comparar nada."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movq %rdi, 8(%rdx)",
+      "texto": "Aquí hay padres. Lo de en medio cambia de padre y hay que decírselo, si es que hay algo. Por eso lleva un salto delante."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "cmpq %rdi, 16(%rdx)",
+      "texto": "Desde el nodo se sabe quién es el padre y no de qué lado se cuelga de él. Hay que ir a mirarlo."
+    }
+  ]
+}

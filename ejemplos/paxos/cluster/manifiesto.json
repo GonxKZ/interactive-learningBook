@@ -1,0 +1,59 @@
+{
+  "id": "paxos/cluster",
+  "titulo": "El Cluster de «500 Lines», con cientos de semillas",
+  "archivos": [
+    "cluster.py",
+    "arreglos.py",
+    "probar.py",
+    "dos.py",
+    "LICENSE-500lines.txt"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Cuántas veces acaba",
+      "orden": "python3 probar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "e insiste en la buena"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Dos órdenes en la misma posición",
+      "orden": "python3 dos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "B tiene azul"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "La misma historia, mirando el número",
+      "orden": "python3 dos.py arreglado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "A tiene nada"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

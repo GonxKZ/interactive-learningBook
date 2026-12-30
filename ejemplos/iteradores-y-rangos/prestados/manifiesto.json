@@ -1,0 +1,50 @@
+{
+  "id": "iteradores-y-rangos/prestados",
+  "titulo": "Un iterador a algo que ya no está",
+  "determinista": true,
+  "archivos": [
+    "dangling.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dangling",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra dangling.cpp -o dangling && ./dangling",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9\n4\nfalse true"
+        }
+      }
+    },
+    {
+      "id": "dangling-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dangling.cpp -o dangling && ./dangling",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9\n4\nfalse true"
+        }
+      }
+    },
+    {
+      "id": "temporal",
+      "titulo": "Con un temporal, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTEMPORAL dangling.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator*’"
+      }
+    },
+    {
+      "id": "temporal-clang",
+      "titulo": "Con un temporal, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTEMPORAL dangling.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "(aka 'std::ranges::dangling') invalid"
+      }
+    }
+  ]
+}

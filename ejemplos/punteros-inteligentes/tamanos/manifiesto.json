@@ -1,0 +1,33 @@
+{
+  "id": "punteros-inteligentes/tamanos",
+  "titulo": "Lo que ocupa cada puntero",
+  "archivos": [
+    "tamanos.cpp",
+    "mas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seis tamaños",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "weak_ptr<int>                   16"
+        }
+      }
+    },
+    {
+      "id": "mas",
+      "titulo": "Cuatro eliminadores",
+      "orden": "g++ -std=c++23 -Wall -Wextra mas.cpp -o mas && ./mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c 40"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,74 @@
+{
+  "id": "c-frente-a-cpp/parentesis-vacios",
+  "huella": "984155e85aec49e5d61e97f2c1a9b4f17c117262da55a96f28e7961dfb3aa10f",
+  "huellas": {
+    "manifiesto": "21a5a7a91cc10e079c4c64805d37b133997a0c2398c2cec9002831fc56507335",
+    "archivos": [
+      {
+        "nombre": "area.c",
+        "huella": "05fe1e99922eeeb2b136fea6b519f9eb7bc6f320d8f9a85a66ee710944ea1811"
+      },
+      {
+        "nombre": "antigua.c",
+        "huella": "94af29fd776cd3c44be8c939394a3850cff416c892639a7128a96ad992ff21c7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:44:15.576Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c17",
+      "orden": "gcc -std=c17 -Wall -Wextra -c area.c && echo \"GCC no dice nada\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GCC no dice nada\n",
+      "errores": ""
+    },
+    {
+      "id": "c23",
+      "orden": "gcc -std=c23 -Wall -Wextra -c area.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "area.c: In function ‘main’:\narea.c:6:20: error: too many arguments to function ‘area’; expected 0, have 1\n    6 |     printf(\"%d\\n\", area(3));\n      |                    ^~~~ ~\narea.c:3:5: note: declared here\n    3 | int area();\n      |     ^~~~\narea.c: At top level:\narea.c:9:5: error: conflicting types for ‘area’; have ‘int(int,  int)’\n    9 | int area(int ancho, int alto) {\n      |     ^~~~\narea.c:3:5: note: previous declaration of ‘area’ with type ‘int(void)’\n    3 | int area();\n      |     ^~~~\n"
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c area.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "area.c: In function ‘int main()’:\narea.c:6:24: error: too many arguments to function ‘int area()’\n    6 |     printf(\"%d\\n\", area(3));\n      |                    ~~~~^~~\narea.c:3:5: note: declared here\n    3 | int area();\n      |     ^~~~\n"
+    },
+    {
+      "id": "antigua-c17",
+      "orden": "gcc -std=c17 -Wall -Wextra -c antigua.c && echo \"GCC no dice nada\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GCC no dice nada\n",
+      "errores": ""
+    },
+    {
+      "id": "antigua-c23",
+      "orden": "gcc -std=c23 -Wall -Wextra -c antigua.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "antigua.c: In function ‘area’:\nantigua.c:1:5: warning: old-style function definition [-Wold-style-definition]\n    1 | int area(ancho, alto)\n      |     ^~~~\n"
+    },
+    {
+      "id": "antigua-cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c antigua.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "antigua.c:1:10: error: ‘ancho’ was not declared in this scope\n    1 | int area(ancho, alto)\n      |          ^~~~~\nantigua.c:1:17: error: ‘alto’ was not declared in this scope; did you mean ‘auto’?\n    1 | int area(ancho, alto)\n      |                 ^~~~\n      |                 auto\nantigua.c:1:21: error: expression list treated as compound expression in initializer [-fpermissive]\n    1 | int area(ancho, alto)\n      |                     ^\nantigua.c:3:1: error: expected unqualified-id before ‘{’ token\n    3 | {\n      | ^\n"
+    }
+  ]
+}

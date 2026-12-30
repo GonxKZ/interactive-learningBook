@@ -1,0 +1,12 @@
+{
+  "id": "colas-y-contrapresion/sin-limite",
+  "titulo": "Llegan más de los que se atienden",
+  "archivos": ["reloj.py", "crece.py", "a_tiempo.py", "pico.py", "politicas.py"],
+  "pasos": [
+    { "id": "crece", "titulo": "De un segundo a un día", "orden": "python3 crece.py", "espera": { "clase": "exito", "salida": { "contiene": "1 día" } } },
+    { "id": "a-tiempo", "titulo": "Contestar a quien ya se ha ido", "orden": "python3 a_tiempo.py", "espera": { "clase": "exito", "salida": { "contiene": "30" } } },
+    { "id": "pico", "titulo": "Un minuto malo", "orden": "python3 pico.py", "espera": { "clase": "exito", "salida": { "contiene": "2.0" } } },
+    { "id": "politicas", "titulo": "La cola está llena", "orden": "python3 politicas.py", "espera": { "clase": "exito", "salida": { "contiene": "servir peor" } } }
+  ],
+  "determinista": true
+}

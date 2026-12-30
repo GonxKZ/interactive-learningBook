@@ -1,0 +1,73 @@
+{
+  "id": "archivos-objeto/dos-structs",
+  "huella": "857d0ef665df0905cfa67b45d3a05a84f300475b4fcc38b56a37c384e502a34a",
+  "huellas": {
+    "manifiesto": "a430fd1203656cfdc350c9bdae317014d99b360293c523c1cffc0f1627ec8040",
+    "archivos": [
+      {
+        "nombre": "disco.cpp",
+        "huella": "90a21f1d654b005544617ec32bcc387523da97385b8ed12afea2cdcffd9b5c7b"
+      },
+      {
+        "nombre": "pantalla.cpp",
+        "huella": "09b8a9d8a0f6718fc7b2645966c9bfba9ff1929f74123cd6a750d7deafdb56be"
+      },
+      {
+        "nombre": "fisica.cpp",
+        "huella": "3d35c967f0e5ffeebe4835a8607eeeb75055cdaee7dd870fb90804adde4a9203"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "e7d055fa18854c07a5c91dd2b00a8263ec82f21745568cbbd0c6ff9fdbaebd6f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:33:43.517Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "g++ -std=c++23 -Wall -Wextra disco.cpp pantalla.cpp -o programa && ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "disco: 24 bytes\npantalla: 24 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "g++ -std=c++23 -Wall -Wextra pantalla.cpp disco.cpp -o programa && ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "disco: 40 bytes\npantalla: 40 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "for orden in \"disco.cpp pantalla.cpp\" \"pantalla.cpp disco.cpp\"; do\n  echo \"$orden\"; g++ -std=c++23 -Wall -Wextra -O2 $orden -o programa && ./programa; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "disco.cpp pantalla.cpp\ndisco: 24 bytes\npantalla: 40 bytes\npantalla.cpp disco.cpp\ndisco: 24 bytes\npantalla: 40 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "cruza",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 fisica.cpp principal.cpp -o programa && ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "y = 1\n",
+      "errores": ""
+    },
+    {
+      "id": "lto",
+      "orden": "g++ -std=c++23 -O2 -flto fisica.cpp principal.cpp -o programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "fisica.cpp:1:8: warning: type ‘struct Particula’ violates the C++ One Definition Rule [-Wodr]\n    1 | struct Particula { float x, y, vx, vy; };\n      |        ^\nprincipal.cpp:2:8: note: a different type is defined in another translation unit\n    2 | struct Particula { double x, y, vx, vy; };\n      |        ^\nfisica.cpp:1:26: note: the first difference of corresponding definitions is field ‘x’\n    1 | struct Particula { float x, y, vx, vy; };\n      |                          ^\nprincipal.cpp:2:27: note: a field of same name but different type is defined in another translation unit\n    2 | struct Particula { double x, y, vx, vy; };\n      |                           ^\nfisica.cpp:1:8: note: type ‘float’ should match type ‘double’\n    1 | struct Particula { float x, y, vx, vy; };\n      |        ^\n"
+    }
+  ]
+}

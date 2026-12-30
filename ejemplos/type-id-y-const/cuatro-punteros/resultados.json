@@ -1,0 +1,38 @@
+{
+  "id": "type-id-y-const/cuatro-punteros",
+  "huella": "5e3a2b26193030dc3e783ee4ab049b9ab353828f53a29977ff86a0bb6e622861",
+  "huellas": {
+    "manifiesto": "fb4beee494622b7303ed6b68e62db338f54df8ec7335365ce439d6b70387f6d1",
+    "archivos": [
+      {
+        "nombre": "tabla.cpp",
+        "huella": "6689398aec4429a313c512c0e786a584a6f7318f91785dbba31acca1d5dfe320"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:51:05.314Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tabla.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tabla.cpp: In function ‘void probar()’:\ntabla.cpp:11:7: error: assignment of read-only variable ‘c’\n   11 |     c = &otro;  // no\n      |     ~~^~~~~~~\ntabla.cpp:12:7: error: assignment of read-only variable ‘d’\n   12 |     d = &otro;  // no\n      |     ~~^~~~~~~\ntabla.cpp:15:8: error: assignment of read-only location ‘* b’\n   15 |     *b = 30;  // no\n      |     ~~~^~~~\ntabla.cpp:17:8: error: assignment of read-only location ‘*(const int*)d’\n   17 |     *d = 30;  // no\n      |     ~~~^~~~\n"
+    },
+    {
+      "id": "tabla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tabla.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tabla.cpp:11:7: error: cannot assign to variable 'c' with const-qualified type 'int *const'\n   11 |     c = &otro;  // no\n      |     ~ ^\ntabla.cpp:5:12: note: variable 'c' declared const here\n    5 | int* const c = &uno;\n      | ~~~~~~~~~~~^~~~~~~~\ntabla.cpp:12:7: error: cannot assign to variable 'd' with const-qualified type 'const int *const'\n   12 |     d = &otro;  // no\n      |     ~ ^\ntabla.cpp:6:18: note: variable 'd' declared const here\n    6 | int const* const d = &uno;\n      | ~~~~~~~~~~~~~~~~~^~~~~~~~\ntabla.cpp:15:8: error: read-only variable is not assignable\n   15 |     *b = 30;  // no\n      |     ~~ ^\ntabla.cpp:17:8: error: read-only variable is not assignable\n   17 |     *d = 30;  // no\n      |     ~~ ^\n4 errors generated.\n"
+    }
+  ]
+}

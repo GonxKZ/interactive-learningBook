@@ -1,0 +1,57 @@
+{
+  "id": "semantica-de-valor/recorte",
+  "huella": "52bb1a7afac2de25208a6f7b818b33da0a6e6dae4ccfa64699df5e96d8ad7061",
+  "huellas": {
+    "manifiesto": "09fcac5f856d3b25cce07c734027b97874632882cc559e8ebee1a3d12b4b94c5",
+    "archivos": [
+      {
+        "nombre": "figuras.hpp",
+        "huella": "d58f6893f9cbfbf8ee29ccdf6c6803e937980ebf1307221c7166ed0b7f9381dc"
+      },
+      {
+        "nombre": "recortar.cpp",
+        "huella": "5f2d6874dbe29d96c337393864de56ae41196b9f25dcf9f78366b32a09a1686a"
+      },
+      {
+        "nombre": "mezclar.cpp",
+        "huella": "440044f3f400a8d51f430752f68a5aef75a9c2372e1163e90fb1fd621eea0305"
+      },
+      {
+        "nombre": "prohibida.cpp",
+        "huella": "6cb78e4df6828c20b8afc217632a83b61c5628de1ab9dc43dcf64fde743e88a8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:56:47.705Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "recortar",
+      "orden": "g++ -std=c++23 -Wall -Wextra recortar.cpp -o recortar && ./recortar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una Figura mide 24 bytes y un Circulo, 32\npor referencia   área 314.2\npor valor        área 0.0\nen un vector     área 0.0\n",
+      "errores": ""
+    },
+    {
+      "id": "mezclar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "chico está en (0, 0) y su radio es 1\n",
+      "errores": ""
+    },
+    {
+      "id": "prohibida",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c prohibida.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prohibida.cpp: In function ‘int main()’:\nprohibida.cpp:20:14: error: use of deleted function ‘Figura::Figura(const Figura&)’\nprohibida.cpp:4:5: note: declared here\nprohibida.cpp:20:14: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\nprohibida.cpp:16:16: note: initializing argument 1 of ‘void por_valor(Figura)’\n"
+    }
+  ]
+}

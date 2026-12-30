@@ -1,0 +1,96 @@
+{
+  "id": "medir/dieciseis-letras",
+  "huella": "52f77185a58928fe4aee579dd1124ae563c8bef2af72bdb79a9090b8b79fdae1",
+  "huellas": {
+    "manifiesto": "5e6088638fa1ba707f405c1e16bc6042d168e1b82c33104ec27110dc74af045b",
+    "archivos": [
+      {
+        "nombre": "suma.cpp",
+        "huella": "bb195b16caa24b8894ccfc7144432caaf2a007976dd23d377edc46c56eeab8b2"
+      },
+      {
+        "nombre": "por-separado.cpp",
+        "huella": "f3b830678240ca899ac05915c4e887212ceb7676b335d112237eb0689e1f7d26"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "rondas.sh",
+        "huella": "2c6ae2fe8a751c35d2550f4e9e6bb9547ed02b1a8e6a1ce679c0cb6f417f178e"
+      },
+      {
+        "nombre": "resumir.sh",
+        "huella": "7345ce912d78920417b232689d4d3bf932e98e9cea733a7cd5730453be678336"
+      },
+      {
+        "nombre": "resumen.awk",
+        "huella": "5dcbf89a0457d536c441d56d3ef3545f328cf7f6b3852e81f5466511d06de5e0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:50:30.008Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 71.56
+  },
+  "pasos": [
+    {
+      "id": "dos",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 | sh resumir.sh 1 \"letras ciclos\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letras     ciclos\n0             222\n16            239\n",
+      "errores": ""
+    },
+    {
+      "id": "mas",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 32 48 64 80 | sh resumir.sh 1 \"letras ciclos\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letras     ciclos\n0             218\n16            237\n32            219\n48            238\n64            220\n80            238\n",
+      "errores": ""
+    },
+    {
+      "id": "restos",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 32 48 64 80 | sh resumir.sh 1 \"letras menor mediana media resto\" \"-v TODO=1 -v RESTO=1\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letras      menor  mediana    media    resto\n0             197      217      218        0\n16            225      243      244       16\n32            197      221      222        0\n48            225      242      244       16\n64            136      219      219        0\n80            225      239      242       16\n",
+      "errores": ""
+    },
+    {
+      "id": "suelto",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES= sh rondas.sh 0 16 32 48 | sh resumir.sh 3 \"resto ciclos\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "resto      ciclos\n0             218\n16            240\n",
+      "errores": ""
+    },
+    {
+      "id": "por-separado",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra por-separado.cpp -o por-separado && ./por-separado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee en   escribe en   ciclos\n     0            0      261\n     0           16      270\n    16            0      261\n    16           16      270\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-avx",
+      "orden": "g++ -std=c++23 -O3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 32 48 | sh resumir.sh 1 \"letras ciclos\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letras     ciclos\n0             442\n16            433\n32            429\n48            440\n",
+      "errores": ""
+    }
+  ]
+}

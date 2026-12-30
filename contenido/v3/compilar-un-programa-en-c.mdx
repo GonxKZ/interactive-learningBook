@@ -1,0 +1,581 @@
+En diciembre de 2026, en un portátil con Ubuntu 26.04, escribimos `gcc principal.c fisica.c -lm`, ejecutamos lo que sale y una partícula cae, rebota en el suelo y vuelve a subir.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="detras" />
+
+Ahora la misma orden, con las mismas palabras, y con `-lm` un poco antes.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="delante" />
+
+Esta vez no hay programa. Fíjate en quién protesta. Has escrito `gcc`, y el que no encuentra `hypotf` es un tal `ld`. La última línea la firma otro, `collect2`, para contar que `ld` ha terminado mal. A ninguno de los dos lo has llamado. Prueba entonces con Clang, `clang -lm principal.c fisica.c`, y queda algo más raro todavía, porque <Epi c="observacion">con Clang funciona de las dos maneras</Epi>.
+
+Para entender ese error hay que saber quién trabaja entre la orden y el programa, y qué le entrega cada uno al siguiente. Se puede empezar por contarlos.
+
+<Predice id="cuantos-programas" pregunta="Escribes `gcc principal.c fisica.c -lm` y pulsas Intro. ¿Cuántos programas se ponen en marcha hasta que aparece el ejecutable?">
+  <Opcion>Uno, `gcc`</Opcion>
+  <Opcion>Dos, el compilador y el enlazador</Opcion>
+  <Opcion>Cuatro, uno por etapa</Opcion>
+  <Opcion correcta>Siete</Opcion>
+  <Respuesta>
+
+`strace` apunta las <T id="llamada-al-sistema">llamadas al sistema</T> que hace un programa y los que él lanza. Le hemos pedido solo las `execve`, que son las que ponen en marcha un programa, y ha apuntado estas siete.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="programas-gcc" />
+
+  </Respuesta>
+</Predice>
+
+## Quién trabaja cuando escribes `gcc`
+
+<Desarrolla tema="el-controlador" />
+
+El primero que se pone en marcha, `/usr/bin/gcc`, no sabe C. Lee la orden, decide qué hace falta para cumplirla, llama a los demás uno detrás de otro y al final borra los archivos que se han ido pasando. Un programa que hace ese trabajo se llama <Define id="controlador-del-compilador">controlador</Define>, *driver* en inglés. Se nota hasta en lo que ocupa.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="cuanto-ocupan" />
+
+El que sabe C es `cc1`. Lee un archivo `.c` y escribe las instrucciones como texto, en <T id="ensamblador">ensamblador</T>. Ha corrido dos veces, una con `principal.c` y otra con `fisica.c`, y la segunda no se acordaba de nada de la primera. Detrás de cada una va `as`, que convierte ese texto en bytes. Los dos últimos ven por fin los dos archivos a la vez. `ld` es el <T id="enlazador" adelanto="el programa que junta lo que se ha compilado por separado y rellena las direcciones que faltan">enlazador</T>, y `collect2`, un ayudante que GCC pone delante para que se llamen al arrancar ciertas funciones de inicio <F id="06-2026-gcc-internals-manual-gccint" en="§22, p. 787" />. En Linux casi todo su trabajo consiste en llamar a `ld`, y por eso firma la última línea del error.
+
+Al conjunto entero, del controlador al enlazador, con las cabeceras y las bibliotecas que cada uno trae, se le llama <Define id="cadena-de-herramientas">cadena de herramientas</Define>. Sus piezas se pueden cambiar de una en una. Con `-fuse-ld=lld`, por ejemplo, GCC llama a otro enlazador, el de LLVM <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.16, p. 279" />.
+
+<Secuencia id="sec-siete-programas" />
+
+Con Clang salen menos.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="programas-clang" />
+
+Son cuatro. Hay dos nombres y un solo programa, porque `clang` es a la vez el controlador y el compilador. Cuando recibe `-cc1` como primera palabra deja de hacer de controlador y compila. Lleva además el ensamblador dentro, así que no necesita llamar a `as`. Por fuera intenta parecerse a GCC todo lo que puede. Sus autores pusieron como primer objetivo del controlador que se pudiera colocar en el sitio de `gcc` sin tocar nada más <F id="06-2026-clang-driver-design-internals" en="«GCC Compatibility»" />, y de ahí que las dos órdenes se escriban igual.
+
+Antes de lanzar a nadie, el controlador de Clang hace un plan, y te lo enseña si se lo pides con `-ccc-print-phases` <F id="06-2026-clang-driver-design-internals" en="«Pipeline: Compilation Action Construction»" />.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="fases" />
+
+Se lee de dentro hacia fuera. La tarea 1 toma lo que da la 0, y entre llaves pone de cuál come cada una. Las dos ramas no se tocan hasta la 11, la única que recibe algo de los dos archivos. Son doce tareas para cuatro programas porque de las cinco primeras se encarga un solo `clang -cc1`, y de las cinco siguientes, otro.
+
+La opción que más vas a usar es `-###`. Escribe las órdenes que el controlador iba a dar y no ejecuta ninguna <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.2, p. 41" />. Hemos compilado solo `fisica.c`, con `clang -std=c23 -O2 -c fisica.c`, y esto es parte de lo que recibe `cc1`.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="orden-de-cc1" />
+
+Tus cinco palabras se han convertido en 58. `-triple` dice para qué procesador y qué sistema se compila. `-emit-obj`, que se quiere un objeto y no ensamblador. `-pic-is-pie` pide código que funcione en cualquier dirección, para un <T id="ejecutable">ejecutable</T> que se podrá cargar donde sea, y eso nadie lo había escrito. Lo ha decidido el controlador, que es donde cada distribución de Linux deja sus costumbres.
+
+Mira también qué no está. Si añades `-lm` a esa orden, `cc1` sigue sin recibirla, porque `-lm` es para `ld`. Cuando una opción no hace lo que esperabas, `-###` dice a quién le ha llegado.
+
+## El programa, en tres archivos
+
+<Desarrolla tema="el-programa-conductor" />
+
+Cada línea del programa está puesta para que a alguna etapa le ocurra algo con ella. La cabecera lleva lo que los dos `.c` tienen que saber en común.
+
+<Codigo ejemplo="compilar-un-programa-en-c/particulas" archivo="particulas.h" llamadas={['#include', '#define', 'bool viva', 'extern int', 'void avanza']}>
+  1. En C23, `bool` es una palabra del lenguaje y esta línea sobra. En C17 hace falta, y más abajo verás quién sigue hablando C17.
+  2. Una <T id="macro" adelanto="un nombre que se sustituye por un texto antes de compilar">macro</T>. La única etapa que verá la palabra `GRAVEDAD` es la primera.
+  3. Un campo de un byte entre otros de cuatro.
+  4. Esta <T id="declaracion">declaración</T> presenta la variable y no la crea. Dice que en alguna parte hay un `int` con ese nombre.
+  5. Un prototipo, la presentación de una función. Dice qué recibe y qué devuelve, y acaba en punto y coma porque lo que hace va en otro sitio.
+</Codigo>
+
+`fisica.c` mueve la partícula. Cada paso suma la gravedad a la velocidad y la velocidad a la posición, y si la partícula se ha metido en el suelo la devuelve a él y le da la vuelta a la velocidad, con un 10 % menos.
+
+<Codigo ejemplo="compilar-un-programa-en-c/particulas" archivo="fisica.c" llamadas={['int pasos_dados', 'static const', 'if (!p->viva)', 'hypotf']}>
+  1. Aquí sí se crea la variable. La usan los dos archivos y solo se define en uno.
+  2. Con `static`, `rebote` no se ve desde fuera de este archivo, y con `const`, nadie la va a cambiar.
+  3. `p->viva` es el campo `viva` de la partícula a la que apunta `p`, y `!`, «no». Una partícula que ya no está viva se queda donde estaba.
+  4. La raíz cuadrada de la suma de dos cuadrados, para `float`. Es de la <T id="biblioteca-estandar">biblioteca estándar</T> y nosotros no la hemos escrito.
+</Codigo>
+
+Y `principal.c` la llama tres veces y va escribiendo dónde está.
+
+<Codigo ejemplo="compilar-un-programa-en-c/particulas" archivo="principal.c" llamadas={['struct particula p', 'avanza(&p', '%zu']}>
+  1. Los campos se nombran con un punto delante. Los que no se nombran empiezan a cero.
+  2. `&p` es la dirección de `p`, para que `avanza` cambie esta partícula y no una copia.
+  3. `%zu` escribe un `size_t`, el tipo de lo que da `sizeof`.
+</Codigo>
+
+El primer paso se puede comprobar a mano. La velocidad vertical pasa de 0 a −9,8 · 0,25 = −2,45, y la altura, de 1 a 1 − 2,45 · 0,25 = 0,3875, que es lo que sale en pantalla. En el segundo la altura daría −0,8375. Toca el suelo, se queda en 0 y la velocidad se da la vuelta.
+
+De aquí en adelante la orden completa es `clang -std=c23 -O2 principal.c fisica.c -lm -o particulas`. La edición de C va escrita para que los dos compiladores entiendan lo mismo, y `-O2` pide que optimice.
+
+## Cuatro etapas, y algo que entregar al final de cada una
+
+<Desarrolla tema="cuatro-etapas" />
+
+El manual de GCC lo dice en una frase. Compilar puede llevar hasta cuatro etapas, preprocesar, compilar, ensamblar y enlazar, «siempre en ese orden» <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.2, p. 34" />. Se puede pedir al controlador que se pare detrás de cualquiera.
+
+| Etapa | La orden que se para ahí | Lo que queda |
+| --- | --- | --- |
+| Preprocesar | `clang -E fisica.c` | Un texto en C, en la pantalla. Guardado suele llamarse `fisica.i` |
+| Compilar | `clang -S fisica.c` | Ensamblador, en `fisica.s` |
+| Ensamblar | `clang -c fisica.c` | Un <T id="archivo-objeto" adelanto="código máquina de un solo archivo, con huecos y la lista de lo que falta">archivo objeto</T>, `fisica.o` |
+| Enlazar | `clang fisica.o principal.o -lm` | El ejecutable, `a.out` si no le pones nombre |
+
+La norma de C parte el mismo camino en ocho fases, y no en cuatro etapas. En las cuatro primeras cabe lo que hace el preprocesador, la séptima es la traducción y la octava junta las partes <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.2" />. De ensamblador no habla. <Epi c="implementacion">Pasar por un texto con instrucciones es costumbre de los compiladores</Epi>, y el propio Clang se lo salta si nadie se lo pide.
+
+Con `-save-temps` el controlador no borra lo que se van pasando, y se puede pesar.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="tamanos" />
+
+Los nombres van en el orden en que se hacen. El `.bc` es la <T id="representacion-intermedia" adelanto="la forma en que el compilador guarda el programa mientras trabaja con él, entre el lenguaje y las instrucciones">representación intermedia</T> de LLVM, la misma que escribiste para L en <C id="bajar-a-llvm">Bajar hasta LLVM</C>, guardada en binario. Clang la saca aparte porque con `-save-temps` lanza un programa para cada etapa en vez de hacerlas todas en uno.
+
+Hay dos saltos que piden una explicación. `fisica.c` tiene 462 bytes y lo que lee el compilador, 54 476. Y los dos objetos suman 4024 bytes, pero el ejecutable ocupa cuatro veces eso. Del primero se ocupa el apartado siguiente, y del segundo, el del enlazador.
+
+En esta lámina están los tres archivos y todo lo que sale de ellos. Elige un nombre, como `avanza` o `hypotf`, y síguelo desde que alguien lo escribe hasta que alguien lo encuentra.
+
+<Lamina id="lam-un-programa-de-tres-archivos" />
+
+## Lo que lee el compilador no es lo que has escrito
+
+<Desarrolla tema="el-texto-que-ve-el-compilador" />
+
+El <T id="preprocesador" adelanto="la primera etapa, que pega archivos y sustituye palabras sin saber qué significan">preprocesador</T> trabaja con palabras. Al llegar a `#include <math.h>` pega ahí ese archivo entero, que a su vez pide otros.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="lineas" />
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="cabeceras" />
+
+De 22 líneas a 1294, y casi ninguna es tuya. Los puntos dicen quién pide a quién. `math.h` pide `libc-header-start.h`, que pide `features.h`, y así hasta 35 veces. Los archivos distintos son 25, porque a algunos los piden varios. Los de `/usr/include` son de la biblioteca de C. El último, `stdbool.h`, está dentro de la carpeta de Clang, porque hay cabeceras que tiene que traer el propio compilador. Nuestra `particulas.h` va entre comillas para que se busque primero en la carpeta del programa.
+
+Entre tantas líneas solo nos hacía falta la 610, la que presenta `hypotf`. Dice que recibe dos `float` y devuelve otro. Lo que no está en las 1294 líneas es su código. `#include <math.h>` trae la presentación de la función, y de traer la función se encarga `-lm`, mucho más tarde y por otro camino.
+
+Lo tuyo está al final, y casi no ha cambiado. Esta es la diferencia entre el final de los dos archivos.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="cambios" />
+
+El comentario ha desaparecido y donde ponía `GRAVEDAD` pone `9.8f`. Desde aquí se trabaja con el número. La palabra solo volverá a salir en los mensajes de error, porque el preprocesador deja apuntado de qué línea ha salido cada trozo. Un <T id="depurador" adelanto="el programa con el que se para otro a mitad y se mira qué tiene dentro">depurador</T>, en cambio, no podrá decirte cuánto vale `GRAVEDAD`, salvo que compiles con GCC y `-g3`, que guarda también las macros <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.11, `-g3`" />. `rebote`, que es una <T id="variable">variable</T> con su tipo, sí llega a la etapa siguiente.
+
+## La misma cuenta, escrita de cuatro maneras
+
+<Desarrolla tema="tres-representaciones" />
+
+Sigue una sola línea, la que suma la gravedad:
+
+```c
+p->vy -= GRAVEDAD * dt;
+```
+
+Clang la convierte primero en un <T id="arbol-de-sintaxis-abstracta">árbol</T>. Le hemos quitado las direcciones y los números de línea para que quepa.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="arbol" />
+
+Arriba está el `-=`, y de él cuelgan lo que se cambia, `p->vy`, y lo que se le resta, un producto. Los tipos ya están puestos y también lo que no escribiste. `LValueToRValue` quiere decir «lee lo que hay ahí», y aparece cada vez que se usa el valor de una variable.
+
+El árbol todavía es C. La representación intermedia ya no lo es:
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="ir" />
+
+La primera línea calcula la dirección de `vy`, 16 bytes más allá de donde empieza la partícula. La segunda lee, la tercera hace las dos cuentas y la cuarta guarda. Los nombres de los campos han dejado de hacer falta en cuanto se ha sabido que `vy` está en el 16. En la tercera ha pasado algo más. `fmuladd` quiere decir «multiplica y suma», y no hay otra que multiplique y reste, así que Clang ha cambiado de signo la constante. $a - b \cdot c$ y $a + (-b) \cdot c$ dan lo mismo también con los redondeos. `0xC0239999A0000000` es ese −9,8, escrito con los 64 bits de un `double` aunque sea un `float`.
+
+GCC tiene su propia representación intermedia, que se llama GIMPLE. Parte cada expresión en pasos con tres operandos como mucho, aunque las llamadas a función pueden llevar más <F id="06-2026-gcc-internals-manual-gccint" en="§12, p. 249" /> y la escribe en algo parecido a C.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="gimple" />
+
+Ahí está la constante sin disimulos. El 9,8 que escribiste no cabe exacto en un `float`, que solo sabe sumar potencias de dos, y el más cercano es 9,80000019073486328125. Cambia un bit y verás el siguiente.
+
+<Bytes valor="9,8" tipo="float32" editable />
+
+Y en ensamblador, otra vez con Clang:
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="ensamblador" />
+
+`movss` trae la constante, `mulss` la multiplica por `dt`, que ha llegado en `%xmm0`, `addss` suma lo que hubiera en `16(%rdi)` y el último `movss` lo guarda en el mismo sitio. `%rdi` es `p`. El −9,8 se ha guardado aparte, en el sitio que lleva la etiqueta `.LCPI0_0`, con sus 32 bits puestos como un entero, `0xc11ccccd`.
+
+Cada etapa ha decidido lo suyo. En el árbol, los tipos y qué se lee. En la representación intermedia, el 16 y el signo. En el ensamblador, qué <T id="registro">registros</T> y qué instrucciones. Frank Pfenning reparte los compiladores igual en su curso de Carnegie Mellon, con una parte que entiende el lenguaje, otra en medio y otra que elige instrucciones y registros <F id="06-2014-cmu-15411-pfenning-01-overview" en="§4, p. L1.4" />. Los capítulos que siguen abren la de en medio y la última.
+
+En el instrumento eliges tú la línea. Prueba con `p->x += p->vx * dt;` y busca sus instrucciones, que no están donde uno espera.
+
+<Instrumento id="ins-etapas-del-programa-conductor" />
+
+## Un objeto sabe lo que le falta
+
+<Desarrolla tema="el-objeto-no-es-el-programa" />
+
+`fisica.o` y `principal.o` ya son <T id="codigo-maquina">código máquina</T>, y no se pueden ejecutar. `nm` lista los nombres que hay en cada uno. A cada nombre de un objeto se le llama <T id="simbolo" adelanto="un nombre con la dirección de lo que nombra, o con la nota de que falta">símbolo</T>. Hemos dejado fuera las constantes sin nombre propio, como la del −9,8.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="simbolos" />
+
+La letra dice qué es. `T` es código que está en este objeto, y `B`, una variable que empieza a cero. `U` es *undefined*, un nombre que se usa y que no está <F id="06-2026-gnu-binutils-manual" en="§3" />. Compara las dos listas. `avanza`, `rapidez` y `pasos_dados` le faltan al primero y están en el segundo. `printf` y `hypotf` no están en ninguno. Y `rebote` no aparece en ninguna parte, aunque es una variable y está escrita en `fisica.c`.
+
+¿Qué pone el compilador en una llamada a una función que no sabe dónde está?
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="huecos" />
+
+Pone ceros. `e8` es la orden de llamar y los cuatro bytes que siguen tendrían que decir adónde. Debajo de cada instrucción, `objdump` escribe la nota que va con ella, `R_X86_64_PLT32 avanza-0x4`, que se lee «cuando sepas dónde está `avanza`, rellena estos cuatro bytes». Es una <T id="relocalizacion" adelanto="la nota que dice qué hueco hay que rellenar y con qué dirección">relocalización</T>. En un objeto van juntos el código con huecos, los nombres que define, los que le faltan y las notas. Lo abriremos byte a byte en <C id="archivos-objeto">Archivos objeto</C>.
+
+Ahora un error que comete todo el mundo, el de olvidarse un archivo en la orden.
+
+<Predice
+  id="cuantas-quejas"
+  pregunta="En `principal.c`, la llamada a `avanza` está escrita una sola vez, dentro del bucle. Enlazamos el objeto que ha hecho Clang y nos olvidamos de `fisica.o`. ¿Cuántas veces protesta `ld` por `avanza`?"
+>
+  <Opcion>Una</Opcion>
+  <Opcion correcta>Tres</Opcion>
+  <Opcion>Ninguna, y el programa falla al ejecutarlo</Opcion>
+  <Respuesta>
+
+Hay una queja por cada hueco. Como el bucle da tres vueltas y eso se sabe al compilar, Clang con `-O2` ha escrito las tres seguidas y ha quitado el bucle. GCC lo ha dejado como estaba, con una sola llamada.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="sin-fisica" />
+
+  </Respuesta>
+</Predice>
+
+De paso has aprendido a reconocer un error. Si dice *undefined reference*, lo ha escrito el enlazador, aunque nombre una línea de tu programa, cosa que hace cuando compilas con `-g`. En esa línea no hay ningún error de C. Cada `.c` se ha compilado sin problemas, y casi siempre lo que falta es un archivo o una biblioteca en la orden. Otras veces el nombre está escrito de una manera en la cabecera y de otra en el `.c` que lo define.
+
+## El programa no empieza en `main`
+
+<Desarrolla tema="lo-que-anade-el-enlazador" />
+
+Esta es la orden con la que Clang llama al enlazador. Tú habías escrito dos objetos y `-lm`.
+
+<Diseccion id="dis-orden-del-enlazador" />
+
+Hay cinco objetos que nadie ha pedido. Están ya compilados, y tres los trae la biblioteca de C (`Scrt1.o`, `crti.o` y `crtn.o`) y dos GCC (`crtbeginS.o` y `crtendS.o`), que Clang aprovecha. Para saber para qué sirve el primero basta con enlazar un programa sin `main`.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="sin-main" />
+
+Quien echa de menos `main` es una función que se llama `_start`, y que está en `Scrt1.o`. <Epi c="norma">La norma de C dice que la función a la que se llama al arrancar el programa se llama `main`</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.3.2" />, y no dice quién la llama. Aquí es ella. Lo primero que se ejecuta de tu programa no lo has escrito tú.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="arranque" />
+
+En <C id="del-archivo-al-proceso" /> viste lo que hay en la pila cuando el sistema le cede el paso. `_start` recoge de ahí `argc` y la dirección de `argv`, alinea la pila a 16 bytes con el `and`, deja la dirección de `main` en `%rdi` y llama a una función de la biblioteca de C, `__libc_start_main`. Es esa función la que llama a `main`. Lo que devuelve `main` se lo pasa a `exit`, que cierra los archivos y termina. La nuestra no tiene ningún `return`, y da igual. Llegar a la llave que cierra `main` vale lo mismo que `return 0` <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.3.4" />. El `hlt` del final está por si alguien volviera, porque un programa normal no puede ejecutar esa instrucción y moriría en el acto.
+
+Los otros cuatro van por parejas. `crti.o` lleva el principio de dos funciones, `_init` y `_fini`, y `crtn.o`, el final. Lo que otros objetos pongan en esas <T id="seccion">secciones</T> queda en medio, porque el enlazador junta los trozos en el orden en que le llegan los archivos <F id="06-2026-gcc-internals-manual-gccint" en="§19.22.5, p. 723" />. `crtbeginS.o` y `crtendS.o`, que también van uno delante y otro detrás de los tuyos, llevan lo que GCC necesita que se ejecute antes de `main` y después. El orden de la lista importa, y tus objetos van en el centro.
+
+Eso explica una parte de lo que crece el ejecutable. La otra es relleno, para que el código, las constantes y las variables empiecen cada uno en su <T id="pagina">página</T>.
+
+## Tres huecos, y lo que acaba escrito en cada uno
+
+<Desarrolla tema="tres-llamadas-byte-a-byte" />
+
+El enlazador ya tiene todas las piezas. Las pone una detrás de otra, decide en qué dirección queda cada cosa y vuelve a las notas. Para verlo de cerca, esta función tiene los tres casos seguidos, una función que está en otro archivo tuyo, una que está en una biblioteca y una variable global.
+
+<RayosX id="rx-tres-llamadas-byte-a-byte" />
+
+En el objeto, las dos llamadas son iguales, un `e8` y cuatro ceros. La variable no. Se lee en dos pasos, uno que busca su dirección en una tabla y otro que va a esa dirección. Antes de ver qué hace el enlazador con nuestro programa, haz otra apuesta.
+
+<Predice
+  id="mismos-bytes"
+  pregunta="En `main` hay tres `call avanza`, y las tres van a la misma función. ¿Qué cuatro bytes habrá detrás del `e8` en el ejecutable?"
+>
+  <Opcion>Los mismos en las tres, la dirección de `avanza`</Opcion>
+  <Opcion correcta>Distintos en cada una</Opcion>
+  <Opcion>Ceros, hasta que el programa arranque</Opcion>
+  <Respuesta>
+
+Lo que se escribe es una distancia, y cada llamada está en un sitio. Detrás del `e8` hay `2c 01 00 00` en la primera, `cd 00 00 00` en la segunda y `72 00 00 00` en la tercera.
+
+  </Respuesta>
+</Predice>
+
+### La llamada a una función tuya
+
+Estas son las llamadas de `main` en el ejecutable, y con ellas la lectura de `pasos_dados`.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="rellenos" />
+
+La primera línea era en el objeto `e8 00 00 00 00`, y ahora es `e8 2c 01 00 00`. Tócala por partes.
+
+<Diseccion id="dis-llamada-a-avanza" />
+
+La cuenta es una resta. Cuando el procesador ejecuta el `call`, su <T id="contador-de-programa">contador de programa</T> apunta ya a la instrucción siguiente, y desde ahí se mide.
+
+<Ecuacion id="ec-distancia-de-una-llamada" />
+
+`avanza` está en `12b0` y la instrucción siguiente, en `1184`. La diferencia es `12c`, que son 300 bytes, y en la memoria se escribe con el byte pequeño delante.
+
+<Bytes valor={300} tipo="int32" />
+
+Así se entiende el `-0x4` de la nota. El enlazador sabe dónde está el hueco, en `1180`, y el procesador va a contar desde cuatro bytes más allá. El −4 corrige la diferencia. La <T id="abi" adelanto="el acuerdo entre compiladores, bibliotecas y sistema sobre tamaños, registros y formatos">ABI</T> de x86-64 lo escribe como una fórmula, L + A − P, donde L es el destino, A ese −4 y P el sitio del hueco <F id="system-v-2025-amd64-psabi" en="§4.4.1, tabla 4.9" />. Como es una distancia, sigue valiendo si el programa entero se carga en otra dirección.
+
+### La llamada a una función de fuera
+
+`e8 5d fe ff ff` va hacia atrás. Son −419 bytes, y no llevan a `printf`, sino a un sitio del propio ejecutable que `objdump` llama `printf@plt`. El enlazador no puede poner la distancia hasta `printf` porque `printf` está en `libc.so.6`, otro archivo, que se cargará cada vez en un lugar. Lo que hace es construir una parada intermedia, un salto que lee de una casilla la dirección verdadera. Las paradas forman la <T id="plt" adelanto="la lista de paradas del ejecutable, una por cada función que está en una biblioteca">PLT</T>, y las casillas, la <T id="got" adelanto="la tabla con las direcciones de lo que está en otros archivos">GOT</T>. Las cuatro llamadas a `printf` van a la misma parada, así que hay que rellenar una casilla y no cuatro.
+
+De rellenarla se ocupa el <T id="cargador">cargador</T>, y en este ejecutable espera a que alguien llame a `printf` por primera vez. El de GCC en Ubuntu las trae todas puestas antes de empezar, porque el controlador ha pasado `-z now` al enlazador <F id="06-2026-gnu-ld-linker-manual" en="§2.1, `-z now`" />. Como después ya no hay que escribir en las casillas, pueden quedar en solo lectura.
+
+### La lectura de una variable de otro archivo
+
+Con `pasos_dados` el enlazador ha hecho algo más que rellenar. En el objeto ponía `48 8b 05` y en el ejecutable pone `48 8d 05`. Ha cambiado un byte de la instrucción, y con él la instrucción. El `mov`, que iba a leer una dirección de la GOT, se ha convertido en un `lea`, que la calcula.
+
+Clang no sabía si `pasos_dados` acabaría en este ejecutable o en una biblioteca, y ha escrito el código que sirve para los dos casos, el que pasa por la tabla. Al enlazar se ve que está aquí mismo, a una distancia conocida, y la tabla sobra. La ABI permite el cambio y dice cómo se hace, y por eso la nota de este hueco se llama de otra manera, con una X al final <F id="system-v-2025-amd64-psabi" en="§B.2, tabla B.2" />. Queda una huella, porque la instrucción siguiente, `mov (%rax),%esi`, sigue leyendo en un segundo paso. Si el compilador hubiera sabido desde el principio dónde estaba la variable, habría bastado con una.
+
+## Por dónde llega `hypotf`
+
+<Desarrolla tema="bibliotecas-y-cargador" />
+
+Sin `-lm` el enlazador protesta igual que al principio.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="sin-lm" />
+
+`-l` pide una biblioteca, y `m` es su nombre. El enlazador le pone delante `lib` y detrás la terminación, y busca `libm.so` <F id="06-2026-gnu-ld-linker-manual" en="§2.1, `-l namespec`" />. A `printf` no ha hecho falta pedirla porque el controlador añade `-lc` por su cuenta. <Epi c="implementacion">Que las funciones de `<math.h>` estén en un archivo distinto es una costumbre de Unix</Epi>. La norma dice que existen, y no en qué biblioteca.
+
+Ya se puede resolver lo del principio. Esto es lo que le llega al enlazador en cada caso, en orden, cuando `-lm` se escribe delante.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="as-needed" />
+
+El GCC de Ubuntu mete `--as-needed` antes que nada. Con esa opción, el enlazador solo se queda con una biblioteca si, *en el momento de llegar a ella*, le falta algo que ella tiene, y lo que aparezca después no cuenta <F id="06-2026-gnu-ld-linker-manual" en="§2.1, `--as-needed`" />. Lee la orden de izquierda a derecha. Cuando se encuentra con `-lm` todavía no ha abierto ningún objeto, no le falta nada y la descarta. Luego abre `fisica.o`, que pide `hypotf`, y ya no queda nadie que la tenga. Clang no pasa esa opción hasta más tarde, así que la biblioteca se apunta aunque de momento no la necesite nadie.
+
+La costumbre de poner las bibliotecas al final viene de antes. Con una <T id="biblioteca-estatica" adelanto="objetos guardados juntos en un archivo, de los que el enlazador copia los que hacen falta">biblioteca estática</T>, un archivo `.a` lleno de objetos, `ld` la mira una vez, en el lugar en que está escrita, y saca solo los objetos que le hacen falta en ese momento <F id="06-2026-gnu-ld-linker-manual" en="§2.1, `-l namespec`" />. Ahí el orden importa con los dos compiladores.
+
+Si todo ha ido bien, ¿qué queda de `-lm` en el ejecutable? Un nombre.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="necesita" />
+
+El código de `hypotf` no está dentro. Lo trae el <T id="cargador">cargador</T> cada vez que ejecutas el programa, y con `LD_DEBUG` cuenta lo que va encontrando.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="al-arrancar" />
+
+A la primera la llama `_start`, y las otras dos son las nuestras, en el orden en que `main` las necesita. Para escribir la primera línea hace falta la rapidez, y por eso `hypotf` va antes que `printf`. Entre corchetes va una versión. No es la de la biblioteca instalada, que aquí es la 2.43, sino la de la función que se quiere. `hypotf` tiene una que apareció en la glibc 2.35, y el ejecutable la pide por su nombre. Si lo copias a un ordenador con una glibc más antigua, el cargador dirá que no encuentra `GLIBC_2.35` y el programa no llegará a empezar. Con el mismo texto compilado allí no pasaría.
+
+## Tres bytes que nadie ha pedido
+
+<Desarrolla tema="una-estructura-con-hueco" />
+
+El programa dice que una partícula ocupa 28 bytes. Sus campos suman 25, seis de cuatro bytes y uno de uno. `pahole` enseña dónde están los que faltan.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="hueco-de-la-struct" />
+
+La segunda columna es dónde empieza cada campo. `viva` está en el 20 y ocupa uno, y `edad` tendría que empezar en el 21. <Epi c="abi">Cada miembro va en el primer sitio libre que respete su <T id="alineacion">alineación</T></Epi> <F id="system-v-2025-amd64-psabi" en="§3.1.2, «Aggregates and Unions»" />, un `int` se alinea a cuatro y el 24 es el siguiente múltiplo. En medio quedan tres bytes de <T id="relleno">relleno</T>. Por qué es así y cómo se evita está en <C id="structs-por-dentro" />.
+
+Lo que interesa aquí es quién lo sabe. El 16 de `vy` ya lo viste en la representación intermedia y en `16(%rdi)`. Esos números se deciden al compilar cada archivo, y ya no se vuelve a preguntar por ellos. Hasta el 28 está escrito en el código, porque `sizeof p` se calcula al compilar y `main` se lo da a `printf` como una constante, `1c` en hexadecimal.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="tamano-en-el-codigo" />
+
+Si cambias el orden de los campos en `particulas.h` y recompilas solo `fisica.c`, los dos objetos dejarán de estar de acuerdo. `main` seguirá poniendo `vy` en el 16 y `avanza` la buscará en otro sitio. El enlazador no se enterará, porque en los objetos no hay campos, solo números. (`pahole` los ve porque hemos compilado con `-g`, que añade una descripción de los tipos para el depurador. Ni el enlazador ni el procesador la leen.)
+
+## Qué se queda por el camino con `-O2`
+
+<Desarrolla tema="lo-que-cambia-con-la-optimizacion" />
+
+Todo lo anterior se ha compilado con `-O2`. Con `-O0`, GCC deja más cosas en su sitio.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="sin-optimizar" />
+
+Con `-O0` aparece `rebote`, la variable que habíamos perdido. Con `-O2` no hay ninguna variable que se llame así. Lo que queda es una constante sin nombre propio, `.LC4`, que vale −0,9. GCC ha juntado el signo menos con el 0,9 de `-p->vy * rebote`, y Clang hace lo mismo. Tienen permiso los dos. `rebote` es `static`, así que nadie de fuera puede preguntar por ella, y es `const`, así que siempre vale lo mismo.
+
+Con `avanza` no han podido. Es una función corta que se llama desde un solo sitio, y lo normal sería copiar su código dentro de `main` y ahorrarse la llamada. Pero cuando se compila `principal.c`, `avanza` es una línea que acaba en punto y coma. Su código está en el otro archivo, y a ese le toca otro `cc1`.
+
+`-flto` cambia el reparto. Los objetos llevan dentro la representación intermedia, y se termina de compilar al enlazar, con los dos archivos delante.
+
+<Predice id="con-lto" pregunta="Compilamos con `clang -O2 -flto`. En `main` había tres llamadas a `avanza`. ¿Qué hay ahora en su lugar?">
+  <Opcion>Las tres llamadas, porque `avanza` sigue siendo una función</Opcion>
+  <Opcion>Tres copias de las cuentas de `avanza`</Opcion>
+  <Opcion correcta>Ni las llamadas ni las cuentas</Opcion>
+  <Respuesta>
+
+Clang ha metido `avanza` en `main`, ha visto que la partícula empieza siempre en el mismo sitio y ha hecho él las cuentas de los tres pasos. Solo quedan las llamadas a `hypotf` y a `printf`.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="con-lto" />
+
+  </Respuesta>
+</Predice>
+
+El compilador ha hecho las cuentas por adelantado, y las posiciones están escritas en el ejecutable, entre las constantes.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="posiciones-escritas" />
+
+Los ocho últimos bytes de la segunda línea, `00000000 0000d03f`, son el 0,25 del primer paso, un `double` con el byte pequeño delante. Detrás van 0,3875, 0,5, 0,75 y 0,49. La simulación ha ocurrido al compilar, y el programa solo lee los resultados. Con una partícula que saliera de un archivo no se podría.
+
+Adrian Sampson empieza su curso de Cornell preguntando qué es un compilador y por qué nos tendría que importar, y dice que «hacer que los programas vayan deprisa» es la respuesta simplista <F id="06-2020-cornell-cs6120-lesson-01-welcome-overview" en="«Gist»" />. Esto de aquí es esa parte, y tiene un precio. Con las cuentas ya hechas no hay dónde parar un depurador para ver cómo cae la partícula, y mientras se busca un fallo se compila con `-O0`. Qué puede hacer el compilador con tu programa, y con qué permiso, se cuenta en <C id="optimizacion" />.
+
+## Dos compiladores que no escriben lo mismo
+
+<Desarrolla tema="dos-compiladores-un-resultado" />
+
+Los dos ejecutables imprimen lo mismo hasta el último carácter, y son distintos.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="dos-compiladores" />
+
+Estas son las cuentas de `avanza` en cada uno.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="cuentas" />
+
+GCC hace una multiplicación y una suma por cada coordenada. Clang ha visto que `x` e `y` están juntas en la memoria y que con las dos se hace lo mismo, y las mueve a la vez. La `p` de `mulps` y `addps` es de *packed*, varios números en un registro. Por eso costaba encontrar en el instrumento las instrucciones de `p->x += p->vx * dt;`. Están juntas con las de la línea de debajo.
+
+Que impriman lo mismo no es casualidad. En un programa hay decisiones que ha tomado la norma, otras que ha tomado la ABI y otras que toma cada herramienta, y lo que se ve en pantalla depende casi todo de las dos primeras.
+
+<Comparativa titulo="Quién decide cada cosa en nuestro programa">
+
+| | Quién lo decide | Si cambias de compilador en este ordenador |
+| --- | --- | --- |
+| Que los campos van en el orden en que se declaran | La norma de C <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" /> | Igual |
+| Que `edad` empieza en el 24 y la partícula ocupa 28 | La ABI | Igual |
+| Que `p` llega en `%rdi` y `dt` en `%xmm0` | La ABI <F id="system-v-2025-amd64-psabi" en="§3.2.3" /> | Igual, y por eso se pueden mezclar objetos de los dos |
+| Lo que da `hypotf` | La biblioteca instalada | Igual, es el mismo archivo |
+| Qué instrucciones hacen la cuenta y en qué orden | El compilador | Cambia |
+| Qué opciones se añaden sin decirlo | El controlador, y quien lo empaquetó | Cambia |
+| Qué edición de C se habla si no se dice | El controlador | Cambia |
+
+</Comparativa>
+
+De la última fila ya tienes una prueba en `particulas.h`.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="edicion" />
+
+GCC 15 habla C23 si no le dices nada <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.4, p. 46" />, y Clang 21, C17 <F id="06-2026-clang-users-manual" en="«Differences between various standard modes»" />. En C17 `bool` no existe sin `<stdbool.h>`. Sin esa línea, la orden del principio funciona con GCC y Clang se para en la cabecera, con el mismo texto.
+
+La coincidencia de los resultados tampoco está asegurada. Compilamos otra vez para procesadores que saben multiplicar y sumar en una sola instrucción, con pasos de una décima, y pedimos las cifras exactas, en hexadecimal.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="ultimo-bit" />
+
+La altura del paso 10 acaba en `ea` en tres de los casos y en `e8` en el cuarto. Clang ha usado la instrucción que junta las dos cuentas, que redondea una vez en lugar de dos. La norma lo permite dentro de una misma expresión <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 8" />, y GCC con `-std=c23` prefiere no hacerlo <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, `-ffp-contract`" />. Es un bit, y con cuatro decimales no se ve. A quien compare dos simulaciones de un millón de pasos le hará perder una tarde. Con `-ffp-contract=off` coinciden.
+
+## Mirar lo que ha escrito el compilador
+
+<Desarrolla tema="ver-la-salida-del-compilador" />
+
+Compiler Explorer empezó en 2012 como una terminal partida en dos. En una mitad estaba el editor, y en la otra, una orden que compilaba el archivo una y otra vez y enseñaba el ensamblador, `watch gcc -S foo.cc -o -`. Hoy es una página, godbolt.org, que hace más de tres millones de compilaciones por semana <F id="06-2026-compiler-explorer-readme" en="«Overview»" />. Escribes a un lado y lees al otro.
+
+Sirve para preguntas cortas. Pega `particulas.h` y detrás `fisica.c`, sin la línea que incluye la cabecera, elige un compilador y pon `-O2`. Cada línea de C lleva el mismo color que las instrucciones que han salido de ella. Añade otro compilador al lado y verás las dos versiones de este capítulo. Para que lo que lees quepa en la cabeza, una función cada vez, con sus datos como parámetros. Si le das constantes, el compilador puede hacer la cuenta y dejarte sin nada que mirar, como ha pasado con `-flto`.
+
+Con un programa entero, o sin conexión, tienes lo mismo en tu máquina:
+
+| Quieres ver | Orden |
+| --- | --- |
+| Qué lee el compilador de verdad | `clang -E fisica.c` |
+| Qué cabeceras entran, y por culpa de quién | `clang -H -c fisica.c` |
+| El ensamblador, con los nombres | `clang -O2 -S fisica.c -o -` |
+| Los bytes, con los huecos y sus notas | `objdump -d -r fisica.o` |
+| Qué define un objeto y qué le falta | `nm fisica.o` |
+| Qué bibliotecas pide un ejecutable | `readelf -d particulas` |
+| Qué programas se van a lanzar, y con qué | `clang -###` y el resto de la orden |
+
+El ensamblador de `-S` viene con líneas que empiezan por punto, como `.cfi_startproc` o `.p2align`. Son instrucciones para el ensamblador, no para el procesador, y en una primera lectura se pueden saltar. Compiler Explorer las esconde. Las dos vistas no enseñan lo mismo. `-S` se para antes de ensamblar y conserva los nombres. `objdump` parte de los bytes y, si le das el ejecutable, enseña lo que se va a ejecutar, con los huecos ya rellenos.
+
+## El enlazador solo mira el nombre
+
+Queda una pregunta que ninguno de los siete programas ha hecho. En `sin-cabecera.c`, alguien ha preferido copiar la declaración de `avanza` a mano, y se ha equivocado en una palabra.
+
+<Codigo ejemplo="compilar-un-programa-en-c/particulas" archivo="sin-cabecera.c" resalta="9" />
+
+`avanza` sigue siendo la de `fisica.c`, que espera un `float`. Compilamos con `-Wall -Wextra`.
+
+<Predice
+  id="tipos-distintos"
+  pregunta="La partícula está a una altura de 1, y esta vez se da un solo paso de un cuarto de segundo. ¿Qué pasa?"
+>
+  <Opcion>El compilador se queja de que los tipos no coinciden</Opcion>
+  <Opcion>Se queja el enlazador</Opcion>
+  <Opcion>Imprime `x=0.2500 y=0.3875`, porque el `double` se convierte en `float`</Opcion>
+  <Opcion correcta>Imprime `x=0.0000 y=1.0000`, sin haberse movido</Opcion>
+  <Respuesta>
+
+Nadie dice nada, ni con GCC ni con Clang.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="tipos-distintos" />
+
+  </Respuesta>
+</Predice>
+
+`main` ha dejado en `%xmm0` los ocho bytes de un `double` y `avanza` ha leído cuatro. Los cuatro bajos de 0,25 son cero, y un paso que dura cero segundos no mueve nada.
+
+<Bytes valor="0,25" tipo="float64" />
+
+El `cc1` que compila `sin-cabecera.c` ve una declaración y una llamada que encajan. El de `fisica.c`, una función correcta. El enlazador es el único que tiene los dos objetos, y en ellos solo hay un nombre, `avanza`, que falta en uno y está en el otro. Los junta. La norma dice que las dos declaraciones tenían que ser compatibles y que, si no lo son, no promete nada <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.7, párr. 2" />.
+
+Con `-flto`, GCC sí tiene delante los dos textos y avisa.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="tipos-con-lto" />
+
+Y el resultado ha pasado a ser el bueno, porque al meter una función en la otra ha convertido el número. El programa sigue mal, y ahora parece que está bien. Nuestra `particulas.h` existe para que esto no ocurra. La incluyen los dos `.c`, y si `fisica.c` deja de coincidir con ella, el compilador lo dice. Es una costumbre, porque nada obliga a escribir una cabecera ni a incluirla.
+
+## Ejercicios
+
+<Ejercicio id="distancia-a-mano" titulo="La segunda llamada, a mano" tipo="lapiz">
+
+En el ejecutable, el segundo `call avanza` está en `11de` y `avanza`, en `12b0`. Sin mirar la salida, escribe los cinco bytes de la instrucción. Después haz lo mismo con el `call printf@plt` que está en `1229`, sabiendo que la parada está en `1030`.
+
+<Pista>
+
+Un `call` ocupa cinco bytes, y la distancia se mide desde la instrucción siguiente.
+
+</Pista>
+
+<Pista>
+
+La segunda sale negativa. En <T id="complemento-a-dos">complemento a dos</T> con 32 bits, −1 es `ffffffff`.
+
+</Pista>
+
+<Solucion>
+
+La siguiente al primero está en `11de` + 5 = `11e3`. La distancia es `12b0` − `11e3` = `cd`, y con el byte pequeño delante queda `e8 cd 00 00 00`.
+
+En el de `printf`, la siguiente está en `122e`. `1030` − `122e` = −`1fe`. Para escribirlo en complemento a dos se resta de 2³², `100000000` − `1fe` = `fffffe02`, y al darle la vuelta sale `e8 02 fe ff ff`.
+
+El fallo más corriente es medir desde el propio `call`. Da `d2` en el primero, cinco de más, y el programa saltaría cinco bytes más allá del principio de `avanza`, a mitad de una instrucción. Las dos soluciones están en la salida de `objdump` del apartado, en la tercera línea y en la cuarta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="seguir-la-edad" titulo="Sigue `p->edad++` hasta los bytes" tipo="codigo">
+
+La línea 16 de `fisica.c` suma uno a la edad de la partícula. Búscala en GIMPLE, en el ensamblador de Clang y en el ejecutable. ¿Cuántas operaciones es en cada sitio? ¿Dónde se ha escrito el 24, y quién lo ha calculado?
+
+<Pista>
+
+Las órdenes están en el capítulo. En vez de `9\.8`, busca `p->edad`. En el ensamblador ya no hay nombres de campo, así que busca `24(%rdi)`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="una-linea" />
+
+En GIMPLE son tres operaciones, leer, sumar y guardar, y el campo todavía tiene nombre. En ensamblador es una instrucción, `incl`, que hace las tres. En el ejecutable son tres bytes. El último, `18`, es el 24 en hexadecimal.
+
+El 24 lo ha puesto el compilador al traducir `p->edad`, contando los tres bytes de relleno. No hay ninguna nota para ese hueco porque no es un hueco. Si mañana la `struct` cambia, el enlazador no podrá corregirlo.
+
+Que sea una sola instrucción no quiere decir que ocurra de una vez. El procesador también lee, suma y guarda, y otro <T id="hilo">hilo</T> puede colarse en medio.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="con-y-sin-pie" titulo="Un byte que se ahorra, y quién lo ahorra" tipo="codigo">
+
+Compila `principal.c` con `-fpie` y con `-fno-pie`, en GCC y en Clang, y mira cómo se lee `pasos_dados` en cada objeto. ¿En cuál de los cuatro hace falta que el enlazador cambie una instrucción? ¿Qué está dando por hecho cada compilador?
+
+<Pista>
+
+`objdump -d -r principal.o | grep -B1 pasos_dados` enseña la instrucción y su nota.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="sin-pie" />
+
+Solo en `clang -fpie`. Es el único que pasa por la GOT, y su nota es la única que acaba en X.
+
+Con `-fno-pie`, los dos leen la variable de una vez con una distancia. GCC lo hace también con `-fpie`. Da por hecho que la variable estará en el ejecutable, aunque la defina otro archivo. Si resulta que está en una biblioteca compartida, el enlazador lo arregla de otra manera, reservando en el ejecutable una copia de la variable que usarán todos. Clang prefiere no contar con ese arreglo y paga una instrucción de más cuando no hacía falta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-recompilar" titulo="Qué hay que volver a hacer" tipo="diseno">
+
+El programa ha crecido hasta doscientos archivos `.c`, y todos incluyen `particulas.h`. Compilarlo entero lleva diez minutos. Di qué etapas hay que repetir, y en qué archivos, en cada uno de estos casos. Después propón un cambio en los archivos para que el segundo salga más barato.
+
+1. Cambias el cuerpo de `rapidez` en `fisica.c`.
+2. Cambias `GRAVEDAD` de 9,8 a 1,62, para simular la Luna.
+3. Quieres la glibc nueva, con un `hypotf` más rápido.
+
+<Pista>
+
+Para cada caso, pregunta qué archivos de los que lee cada programa han cambiado. El segundo no se ve en los `.c`.
+
+</Pista>
+
+<Solucion>
+
+En el primero se repiten las tres primeras etapas de `fisica.c` y se vuelve a enlazar. Los otros 199 objetos valen, porque de `rapidez` solo conocen el nombre, y si su distancia cambia es el enlazador quien rellena los huecos. Con `-flto` no se cumple. Parte del trabajo de compilar se deja para el enlazado, y se paga siempre.
+
+En el segundo hay que recompilar los doscientos. `GRAVEDAD` ha desaparecido al preprocesar, y en los objetos no queda ningún nombre por el que preguntar, así que una herramienta prudente recompila todo lo que incluye la cabecera. Es fácil que solo uno use la constante. Si es así, basta con llevársela a `fisica.c`, o con declarar en la cabecera `extern const float gravedad;` y definirla en un solo sitio. Entonces cambiarla cuesta un archivo. A cambio, los demás no saben cuánto vale al compilar, y ya no podrán hacer cuentas con ella por adelantado.
+
+En el tercero no se repite nada si la función nueva conserva su versión, que es lo normal cuando solo cambia la velocidad. El ejecutable guarda el nombre de la biblioteca y `GLIBC_2.35`, y en la próxima ejecución el cargador encontrará la nueva. Con otra versión seguiría usando la antigua, que la biblioteca conserva, hasta que lo enlazaras de nuevo. Si se hubiera enlazado de forma estática habría que volver a enlazar.
+
+La respuesta equivocada más frecuente es «en el segundo, solo `fisica.c`». Es la que daría alguien que recompila a mano, y deja a unos objetos con la gravedad de la Tierra y a otros con la de la Luna.
+
+</Solucion>
+
+</Ejercicio>

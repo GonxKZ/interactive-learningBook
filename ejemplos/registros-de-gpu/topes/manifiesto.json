@@ -1,0 +1,99 @@
+{
+  "id": "registros-de-gpu/topes",
+  "titulo": "Un kernel con 64 valores vivos, obligado a dejar sitio a más bloques",
+  "archivos": [
+    "mezclar.cu",
+    "topes.cu",
+    "por-bloques.cu",
+    "parejas.cu",
+    "contar.py"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "El mismo kernel, pidiendo sitio para uno, dos y hasta seis bloques",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 topes.cu -o topes && ./topes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +6 +40 +240 +6 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "ptxas-3",
+      "titulo": "Lo que dice el compilador cuando se piden tres bloques",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DSOLO_UNO=3 -Xptxas -v -cubin mezclar.cu -o tres.cubin 2>&1 | c++filt | grep -v time",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 bytes spill stores"
+        }
+      }
+    },
+    {
+      "id": "ptxas-6",
+      "titulo": "Lo que dice el compilador cuando se piden seis",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DSOLO_UNO=6 -Xptxas -v -cubin mezclar.cu -o seis.cubin 2>&1 | c++filt | grep -v time",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "504 bytes spill stores"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Los productos de antes del bucle y lo que hay en una vuelta, en cada versión",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin topes.cu -o topes.cubin && python3 contar.py topes.cubin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +6 +64 +0 +64 +47 +17$"
+        }
+      }
+    },
+    {
+      "id": "por-bloques",
+      "titulo": "Las versiones de tres y de seis, con uno a seis bloques para cada SM",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-bloques.cu -o por-bloques && ./por-bloques",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +6 +360 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "en-sass",
+      "titulo": "Las primeras escrituras y lecturas de la pila con seis bloques",
+      "orden": "cuobjdump -sass seis.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'c\\[0x0\\]\\[0x28\\]|STL|LDL' | sed -n 1,6p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "STL [R1+"
+        }
+      }
+    },
+    {
+      "id": "parejas",
+      "titulo": "Con seis bloques y multiplicando cada valor por el del otro extremo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -Xptxas -v -cubin parejas.cu -o parejas.cubin 2>&1 | c++filt | grep -v time",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 bytes spill stores"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

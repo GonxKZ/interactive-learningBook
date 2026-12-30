@@ -1,0 +1,33 @@
+{
+  "id": "genericos-comparados/mezcla",
+  "huella": "424e1fe1586149d0b3c693636e2d995194b36c6771a2a18e14550b0e9f254070",
+  "huellas": {
+    "manifiesto": "c2373caba9043ab588afc1c9dc31e28351ccce68377312da45060b159b1726fd",
+    "archivos": [
+      {
+        "nombre": "mezcla.ts",
+        "huella": "646725aab722457cd4965c1066c9a955c140416b3adaa0ffe81cc7d4b7839a23"
+      },
+      {
+        "nombre": "nodo.d.ts",
+        "huella": "cea954790dc4eba7441bf1c4c976f39926e227de42e56c0cf6a8532bfd640744"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:13:20.992Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "mezcla",
+      "orden": "tsc --strict --target es2024 mezcla.ts nodo.d.ts && node --expose-gc mezcla.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de números, a 10 bytes\ny con un texto más, a 26\n",
+      "errores": ""
+    }
+  ]
+}

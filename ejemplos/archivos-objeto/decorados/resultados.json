@@ -1,0 +1,92 @@
+{
+  "id": "archivos-objeto/decorados",
+  "huella": "f76236f27f5e0c486d42e1289e45e0de721fe18a2e0742ed75281cf4e97f02e6",
+  "huellas": {
+    "manifiesto": "e41f639cf85469812b86bd0faf4dde40050d7480c9078bf5aad4a06b28c78341",
+    "archivos": [
+      {
+        "nombre": "fisica.cpp",
+        "huella": "3d69266fa698a742bd8f0b4a5f01b9d8d448ef7dea3d9dbecc04b418686b0af7"
+      },
+      {
+        "nombre": "repetida.cpp",
+        "huella": "7455b4c8b4e7c31e6d42aebd07632508ca798e32af3dc2f05bcf4b11cd54624e"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "3618771cb2c07795e0790e578c0911a211058e82732292ae51857564507920be"
+      },
+      {
+        "nombre": "sin-c.cpp",
+        "huella": "00f81389f66aa3188cf45ca8f78560de3df981c02170434803e5e06d5a5b8f81"
+      },
+      {
+        "nombre": "fisica.cppm",
+        "huella": "f61471a1ab97f373e079838542a753c0688972ea67324b5b44b0fb900bd5fc4f"
+      },
+      {
+        "nombre": "modulo.cpp",
+        "huella": "3f46fc8c355ee07e923083f550b291321fd178afb88f255b5acf569e5974b294"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:32:09.977Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "nombres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c fisica.cpp && nm fisica.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000050 T _Z6avanzaR9Particulaf\n0000000000000020 T _ZN6fisica6avanzaER9Particulad\n0000000000000000 T _ZN6fisica6avanzaER9Particulaf\n0000000000000070 T altura\n",
+      "errores": ""
+    },
+    {
+      "id": "traducidos",
+      "orden": "nm -C fisica.o\necho _ZN6fisica6avanzaER9Particulaf | c++filt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000050 T avanza(Particula&, float)\n0000000000000020 T fisica::avanza(Particula&, double)\n0000000000000000 T fisica::avanza(Particula&, float)\n0000000000000070 T altura\nfisica::avanza(Particula&, float)\n",
+      "errores": ""
+    },
+    {
+      "id": "repetida",
+      "orden": "g++ -std=c++23 -c repetida.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetida.cpp:2:17: error: conflicting declaration of C function ‘void avanza(double)’\n    2 | extern \"C\" void avanza(double dt);\n      |                 ^~~~~~\nrepetida.cpp:1:17: note: previous declaration ‘void avanza(float)’\n    1 | extern \"C\" void avanza(float dt);\n      |                 ^~~~~~\n"
+    },
+    {
+      "id": "desde-c",
+      "orden": "gcc -std=c23 -Wall -Wextra -c principal.c\ng++ -std=c++23 -Wall -Wextra -c sin-c.cpp\ngcc principal.o sin-c.o -o programa",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: principal.o: in function `main':\nprincipal.c:(.text+0x13): undefined reference to `avanza'\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "desde-c-nombres",
+      "orden": "for o in principal sin-c; do echo \"$o.o:\"; nm $o.o; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "principal.o:\n                 U avanza\n0000000000000000 T main\nsin-c.o:\n0000000000000000 T _Z6avanzaf\n",
+      "errores": ""
+    },
+    {
+      "id": "modulo",
+      "orden": "clang++ -std=c++23 --precompile fisica.cppm -o fisica.pcm\nclang++ -std=c++23 -fmodule-file=fisica=fisica.pcm -c modulo.cpp\nnm modulo.o; nm -C modulo.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 T _ZW6fisica6avanzaRS_9Particulaf\n0000000000000000 T avanza@fisica(Particula@fisica&, float)\n",
+      "errores": ""
+    }
+  ]
+}

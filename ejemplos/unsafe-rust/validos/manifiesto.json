@@ -1,0 +1,51 @@
+{
+  "id": "unsafe-rust/validos",
+  "titulo": "Un bool que vale 2 y un texto que no es texto",
+  "archivos": [
+    "booleano.rs",
+    "texto.rs"
+  ],
+  "pasos": [
+    {
+      "id": "booleano",
+      "titulo": "Un bool con un 2 dentro",
+      "orden": "rustc --edition 2024 -O booleano.rs -o b && ./b",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^true true negra.+$"
+        }
+      }
+    },
+    {
+      "id": "booleano-miri",
+      "titulo": "El mismo, con Miri",
+      "orden": "miri booleano.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "expected a boolean"
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "Un String con medio carácter",
+      "orden": "rustc --edition 2024 -O texto.rs -o t && ./t",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "texto-miri",
+      "titulo": "El mismo, con Miri",
+      "orden": "miri texto.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "entering unreachable code"
+      }
+    }
+  ],
+  "determinista": true
+}

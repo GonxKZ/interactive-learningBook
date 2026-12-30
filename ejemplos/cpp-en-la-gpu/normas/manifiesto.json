@@ -1,0 +1,30 @@
+{
+  "id": "cpp-en-la-gpu/normas",
+  "titulo": "Qué norma se compila en cada lado",
+  "archivos": ["normas.cu", "falta.cu"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "cuales",
+      "titulo": "Sin decir nada, y con tres normas",
+      "orden": "for norma in '' -std=c++17 -std=c++20 -std=c++23; do\n  nvcc $norma -arch=sm_89 normas.cu -o normas\n  printf '%-12s' \"$norma\"; ./normas\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CPU 202302, GPU 202302"
+        }
+      }
+    },
+    {
+      "id": "falta",
+      "titulo": "Cinco cosas que no están",
+      "orden": "for cual in 1 2 3 4 5; do\n  nvcc -std=c++20 -arch=sm_89 -DCUAL=$cual -c falta.cu 2>&1 | grep -m1 -E 'error:|arning #'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "device code does not support coroutines"
+        }
+      }
+    }
+  ]
+}

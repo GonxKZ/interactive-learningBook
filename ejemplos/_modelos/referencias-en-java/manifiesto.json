@@ -10,5 +10,20 @@
       "espera": { "clase": "exito", "salida": { "contiene": "hola mundo" } }
     }
   ],
-  "determinista": true
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "java",
+    "preparar": "javac -g Paso.java",
+    "programa": "java Paso",
+    "comentarios": [
+      {
+        "en": "texto.append(\" mundo\");",
+        "texto": "`texto` es una copia de la referencia que tiene `saludo`: las dos llevan al mismo objeto."
+      },
+      {
+        "en": "System.out.println(saludo);",
+        "texto": "`saludo` sigue llevando al primer objeto. Del segundo ya no hay ninguna referencia, pero sigue ahí hasta que pase el recolector."
+      }
+    ]
+  }
 }

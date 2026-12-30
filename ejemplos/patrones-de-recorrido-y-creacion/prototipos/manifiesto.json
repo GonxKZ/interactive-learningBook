@@ -1,0 +1,11 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/prototipos",
+  "titulo": "Copiar algo que ya existe",
+  "archivos": ["clonar.cpp", "datos.py", "delegar.js"],
+  "pasos": [
+    {"id": "clonar", "titulo": "Dos demonios y un tridente", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror clonar.cpp -o clonar && ./clonar", "espera": {"clase": "exito", "salida": {"contiene": "copiando el puntero"}}, "limites": {"segundos": 600}},
+    {"id": "datos", "titulo": "Bichos que se apoyan en otros", "orden": "python3 datos.py", "espera": {"clase": "exito", "salida": {"contiene": "duende jefe"}}, "limites": {"segundos": 600}},
+    {"id": "delegar", "titulo": "Objetos sin clase en JavaScript", "orden": "node delegar.js", "espera": {"clase": "exito", "salida": {"contiene": "PUM"}}, "limites": {"segundos": 600}}
+  ],
+  "determinista": true
+}

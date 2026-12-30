@@ -1,0 +1,44 @@
+{
+  "id": "abi-y-ffi/excepcion",
+  "titulo": "Una excepción que atraviesa cuatro funciones",
+  "archivos": [
+    "programa.cpp",
+    "mirona.c"
+  ],
+  "pasos": [
+    {
+      "id": "sola",
+      "titulo": "El programa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -rdynamic programa.cpp -o programa\n./programa -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "main: se ha salido"
+        }
+      }
+    },
+    {
+      "id": "fases",
+      "titulo": "Lo que se pregunta a cada función",
+      "orden": "gcc -std=c23 -Wall -Wextra -fpic -shared mirona.c -o mirona.so\nLD_PRELOAD=./mirona.so ./programa -1 | c++filt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aquí se captura"
+        }
+      }
+    },
+    {
+      "id": "nadie",
+      "titulo": "Una que no captura nadie",
+      "orden": "LD_PRELOAD=./mirona.so ./programa 12 2>&1 | c++filt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "instance of 'int'"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

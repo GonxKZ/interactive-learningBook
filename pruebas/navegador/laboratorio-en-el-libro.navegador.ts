@@ -9,6 +9,7 @@ import type { Locator, Page } from '@playwright/test';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
+import { laminasQueNoCaben } from '../laboratorio/en-el-libro.ts';
 
 const PARRAFO =
   'Dos hilos del mismo proceso comparten la memoria. Si los dos suman uno a la misma cuenta sin ponerse de acuerdo, a veces una de las dos sumas se pierde.';
@@ -27,14 +28,38 @@ ${PARRAFO}
 ${PARRAFO}
 
 ${PARRAFO}
+
+<Mesa mesa="ins-muestra" escena="elige-el-orden" />
+
+${PARRAFO}
+`;
+/** Una escena sin pregunta ni ajustes, en un ejercicio con un enunciado de un renglón. */
+const EJERCICIO = `import Mesa from '#ui/laboratorio/Mesa.astro';
+
+<Ejercicio id="a-la-vez" titulo="Los dos a la vez" tipo="instrumento">
+
+Consigue que no se pierda ninguna suma.
+
+<Mesa mesa="ins-muestra" escena="con-y-sin" />
+
+<Solucion>
+
+Con el cerrojo.
+
+</Solucion>
+
+</Ejercicio>
 `;
 const ESCENAS = ['libre', 'con-y-sin'] as const;
+const CON_SOLAPA = 'elige-el-orden';
 
-test.describe.configure({ mode: 'default' });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
-  const { bien, avisos } = await construir('laboratorio-en-el-libro', { 'v2/procesos.mdx': CAPITULO });
+  test.setTimeout(600_000);
+  const { bien, avisos } = await construir('laboratorio-en-el-libro', {
+    'v2/procesos.mdx': CAPITULO,
+    'v2/hilos.mdx': EJERCICIO,
+  });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(
     fileURLToPath(new URL('../../.cache/construccion/laboratorio-en-el-libro/dist/', import.meta.url)),
@@ -220,4 +245,170 @@ test('la marca de la rueda no asoma en la página de antes', async ({ page }) =>
     return suya.getBoundingClientRect().top + marca - pie.getBoundingClientRect().top;
   });
   expect(asoma).toBeGreaterThanOrEqual(0);
+});
+
+/**
+ * Pone delante del simulador un hueco cada vez más alto, y dice a qué alturas se va entero a la página siguiente aunque en
+ * esta quepan su título y lo primero que lleva. `primero` es lo que tiene que caber.
+ */
+const seVaEntero = (marco: Locator, primero: string) =>
+  marco.evaluate((suyo, cual) => {
+    const paginas = suyo.closest('.paginas');
+    const titulo = suyo.querySelector('.banco__titulo');
+    const cosa = suyo.querySelector(cual);
+    if (paginas === null || titulo === null || cosa === null) throw new Error('Le falta algo a la lámina');
+    const { columnWidth, columnGap, paddingTop, paddingBottom } = getComputedStyle(paginas);
+    const caja = paginas.getBoundingClientRect();
+    const [cima, pie] = [caja.top + parseFloat(paddingTop), caja.bottom - parseFloat(paddingBottom)];
+    const paso = parseFloat(columnWidth) + parseFloat(columnGap);
+    const trozos = (una: Element): readonly DOMRect[] =>
+      [...una.getClientRects()].filter(({ width }) => width > 0);
+    const hueco = document.createElement('div');
+    suyo.before(hueco);
+    const pasos = Array.from({ length: 16 }, (_, i) => {
+      hueco.style.blockSize = `${((i + 1) * (pie - cima)) / 17}px`;
+      const [acaba, empieza, suya] = [trozos(hueco).at(-1), trozos(titulo)[0], trozos(cosa)[0]];
+      if (acaba === undefined || empieza === undefined || suya === undefined) throw new Error('No se ve');
+      const juntos = Math.abs(suya.left - empieza.left) < paso / 2 && suya.bottom > empieza.top;
+      return {
+        sobra: Math.round(pie - acaba.bottom),
+        pide: juntos ? suya.bottom - empieza.top : 0,
+        saltan: empieza.left - acaba.left > paso / 2,
+      };
+    });
+    hueco.remove();
+    // Lo que separa al simulador del texto de antes, con algo de más.
+    const aire = 40;
+    const pide = Math.max(...pasos.map((uno) => uno.pide));
+    if (pide === 0) throw new Error('Su título y lo primero que lleva no van nunca juntos');
+    return pasos.flatMap(({ sobra, saltan }) =>
+      saltan && sobra > pide + aire ? [`sobran ${sobra} px y pide ${Math.round(pide)}`] : [],
+    );
+  }, primero);
+
+for (const [ancho, alto] of [
+  [1366, 768],
+  [390, 844],
+] as const) {
+  test(`a ${ancho} × ${alto}, un simulador con pregunta o con ajustes empieza en la página del texto que lo presenta`, async ({
+    page,
+  }) => {
+    await abrir(page, ancho, alto);
+    const marco = (escena: string): Locator => page.locator(`.banco-marco[data-escena="${escena}"]`);
+    expect(await seVaEntero(marco('libre'), '.banco-ajuste')).toEqual([]);
+    expect(await seVaEntero(marco(CON_SOLAPA), '.banco-apuesta__opciones > li')).toEqual([]);
+  });
+}
+
+test('en un ejercicio, el título del simulador se queda con el enunciado, y el dibujo puede ir enfrente', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/libro/hilos/`);
+  await page.evaluate(() => document.fonts.ready);
+  expect(await seVaEntero(page.locator('.ed-ejercicio .banco-marco'), '.banco__invitacion')).toEqual([]);
+});
+
+/** Qué renglones de la respuesta se ven ahora, y en cuántas páginas cae la solapa. */
+const renglonesDe = (solapa: Locator) =>
+  solapa.evaluate((suya) => {
+    const caras = suya.querySelector('.hueco__caras');
+    const hoja = suya.querySelector('.solapa__hoja');
+    const paginas = document.querySelector('.paginas');
+    if (!caras || !hoja || !paginas) throw new Error('No es una solapa del libro');
+    const dentro = (renglon: DOMRect, caja: DOMRect | undefined): boolean =>
+      caja !== undefined &&
+      renglon.left >= caja.left - 1 &&
+      renglon.right <= caja.right + 1 &&
+      renglon.top >= caja.top - 1 &&
+      renglon.bottom <= caja.bottom + 1;
+    const todo = document.createRange();
+    todo.selectNodeContents(caras);
+    const renglones = [...todo.getClientRects()].filter(({ width, height }) => width * height > 0);
+    const pie = paginas.getBoundingClientRect().bottom - parseFloat(getComputedStyle(paginas).paddingBottom);
+    const cara = caras.getBoundingClientRect();
+    const [tapa] = hoja.getClientRects();
+    return {
+      todos: renglones.map((_, lugar) => lugar),
+      aLaVista: renglones.flatMap((renglon, lugar) =>
+        dentro(renglon, cara) && !dentro(renglon, tapa) && renglon.bottom <= pie + 1 ? [lugar] : [],
+      ),
+      paginas: suya.getClientRects().length,
+    };
+  });
+
+/** Con la máquina ocupada, el aviso de que algo se ha deslizado llega más tarde que la pulsación siguiente. */
+function avisarTarde(tarda: number): void {
+  addEventListener(
+    'scroll',
+    (suceso) => {
+      if (!suceso.isTrusted) return;
+      suceso.stopImmediatePropagation();
+      setTimeout(() => suceso.target?.dispatchEvent(new Event('scroll')), tarda);
+    },
+    { capture: true },
+  );
+}
+
+for (const tarda of [0, 300])
+  test(`una respuesta de más de una página sigue a la vuelta, y al levantar la solapa no se mueve la página (el aviso de que algo se ha deslizado tarda ${tarda} ms)`, async ({
+    page,
+  }) => {
+    if (tarda > 0) await page.addInitScript(avisarTarde, tarda);
+    // Una ventana baja y la letra al doble: la explicación de la muestra no cabe así en una página.
+    await abrir(page, 390, 600, 200);
+    const suya = lamina(page, CON_SOLAPA);
+    await dibujo(page, CON_SOLAPA).first().focus();
+    await expect(suya).toHaveAttribute('data-viva', '');
+    const solapa = suya.locator('.solapa');
+    const cuantasPaginas = () =>
+      page.locator('.paginas').evaluate((libro) => Math.round(libro.scrollWidth / libro.clientWidth));
+
+    expect(await renglonesDe(solapa)).toMatchObject({ aLaVista: [], paginas: 1 });
+    expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
+    const antes = await cuantasPaginas();
+
+    await suya.getByRole('button', { name: 'Prefiero mirar sin apostar' }).click();
+    await suya.getByRole('button', { name: /levanta la solapa/u }).click();
+    await expect(solapa).toHaveAttribute('data-levantada', '');
+    const { todos } = await renglonesDe(solapa);
+    await expect.poll(async () => (await renglonesDe(solapa)).aLaVista.length).toBeGreaterThan(0);
+    // Se le da la vuelta hasta la última cara. Entre todas se lee entera.
+    const leidos = new Set((await renglonesDe(solapa)).aLaVista);
+    const sigue = solapa.getByRole('button', { name: 'Sigue a la vuelta' });
+    await expect(sigue).toBeVisible();
+    while ((await sigue.count()) > 0) {
+      const vistos = leidos.size;
+      await sigue.click();
+      for (const lugar of (await renglonesDe(solapa)).aLaVista) leidos.add(lugar);
+      expect(leidos.size).toBeGreaterThan(vistos);
+    }
+    expect([...leidos].toSorted((uno, otro) => uno - otro)).toEqual(todos);
+    expect(await cuantasPaginas()).toBe(antes);
+    expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
+  });
+
+test('los fotogramas del papel no pesan en la pantalla, y al imprimir están los de todas las láminas', async ({
+  page,
+  browser,
+}) => {
+  const fotogramas = page.locator('.banco-marco .banco-fotograma');
+  await page.goto(`${servidor.origen}/libro/procesos/`);
+  await expect(page.locator('[data-libro][data-abierto]')).toBeAttached();
+  await expect(fotogramas).toHaveCount(0);
+
+  const sinGuiones = await browser.newContext({ javaScriptEnabled: false });
+  const quieta = await sinGuiones.newPage();
+  await quieta.goto(`${servidor.origen}/libro/procesos/`);
+  const cuantos = await quieta.locator('.banco-marco .banco-fotograma').count();
+  await sinGuiones.close();
+  expect(cuantos).toBeGreaterThan(2);
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(fotogramas).toHaveCount(cuantos);
+  await expect(fotogramas.first()).toBeVisible();
+  // Si se imprime dos veces, no salen dos veces.
+  await page.emulateMedia({ media: 'screen' });
+  await page.emulateMedia({ media: 'print' });
+  await expect(fotogramas).toHaveCount(cuantos);
 });

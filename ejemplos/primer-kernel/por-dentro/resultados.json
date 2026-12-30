@@ -1,0 +1,59 @@
+{
+  "id": "primer-kernel/por-dentro",
+  "huella": "74f377b517a58fa67e0ac55ba216f238d42576aa70e7ac718024ec206a4de892",
+  "huellas": {
+    "manifiesto": "1a1e0a990101b33babd8abba0d91ccf661dfa11f688453fbab263160866cd959",
+    "archivos": [
+      {
+        "nombre": "suma.cu",
+        "huella": "0b7e3a939a6135690012d61e882daad2a00dcca4402ab7c2fc34f4efbdc6df92"
+      },
+      {
+        "nombre": "esbozo.sh",
+        "huella": "9f2be3fd1defbd8656d89194c220873b89a84f58f88f49ae52bdf6831d14f082"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:55:53.656Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "llamada",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --keep -c suma.cu && grep '__cudaPushCallConfiguration((n' suma.cudafe1.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(__cudaPushCallConfiguration((n + 255) / 256, 256)) ? (void)0 : suma(a, b, c, n); \n",
+      "errores": ""
+    },
+    {
+      "id": "esbozo",
+      "orden": "sh esbozo.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "void __device_stub__Z4sumaPKfS0_Pfi(const float *__par0, const float *__par1, float *__par2, int __par3) {\n    __cudaLaunchPrologue(4);\n    __cudaSetupArgSimple(__par0, 0UL);\n    __cudaSetupArgSimple(__par1, 8UL);\n    __cudaSetupArgSimple(__par2, 16UL);\n    __cudaSetupArgSimple(__par3, 24UL);\n    __cudaLaunch(((char *)((void ( *)(const float *, const float *, float *, int))suma)));\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "ptx",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx suma.cu -o suma.ptx && sed -n '/^{/,/^}/p' suma.ptx | grep '%'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\t.reg .pred \t%p<2>;\n\t.reg .f32 \t%f<4>;\n\t.reg .b32 \t%r<6>;\n\t.reg .b64 \t%rd<11>;\n\tld.param.u64 \t%rd1, [_Z4sumaPKfS0_Pfi_param_0];\n\tld.param.u64 \t%rd2, [_Z4sumaPKfS0_Pfi_param_1];\n\tld.param.u64 \t%rd3, [_Z4sumaPKfS0_Pfi_param_2];\n\tld.param.u32 \t%r2, [_Z4sumaPKfS0_Pfi_param_3];\n\tmov.u32 \t%r3, %ctaid.x;\n\tmov.u32 \t%r4, %ntid.x;\n\tmov.u32 \t%r5, %tid.x;\n\tmad.lo.s32 \t%r1, %r3, %r4, %r5;\n\tsetp.ge.s32 \t%p1, %r1, %r2;\n\t@%p1 bra \t$L__BB0_2;\n\tcvta.to.global.u64 \t%rd4, %rd1;\n\tmul.wide.s32 \t%rd5, %r1, 4;\n\tadd.s64 \t%rd6, %rd4, %rd5;\n\tcvta.to.global.u64 \t%rd7, %rd2;\n\tadd.s64 \t%rd8, %rd7, %rd5;\n\tld.global.f32 \t%f1, [%rd8];\n\tld.global.f32 \t%f2, [%rd6];\n\tadd.f32 \t%f3, %f2, %f1;\n\tcvta.to.global.u64 \t%rd9, %rd3;\n\tadd.s64 \t%rd10, %rd9, %rd5;\n\tst.global.f32 \t[%rd10], %f3;\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -cubin suma.cu -o suma.cubin && cuobjdump -sass suma.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/STG/,/EXIT/{/EXIT/q}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R6, SR_CTAID.X ;\n0020  S2R R3, SR_TID.X ;\n0030  IMAD R6, R6, c[0x0][0x0], R3 ;\n0040  ISETP.GE.AND P0, PT, R6, c[0x0][0x178], PT ;\n0050  @P0 EXIT ;\n0060  MOV R7, 0x4 ;\n0070  ULDC.64 UR4, c[0x0][0x118] ;\n0080  IMAD.WIDE R4, R6, R7, c[0x0][0x168] ;\n0090  IMAD.WIDE R2, R6.reuse, R7.reuse, c[0x0][0x160] ;\n00a0  LDG.E R4, [R4.64] ;\n00b0  LDG.E R3, [R2.64] ;\n00c0  IMAD.WIDE R6, R6, R7, c[0x0][0x170] ;\n00d0  FADD R9, R4, R3 ;\n00e0  STG.E [R6.64], R9 ;\n00f0  EXIT ;\n",
+      "errores": ""
+    }
+  ]
+}

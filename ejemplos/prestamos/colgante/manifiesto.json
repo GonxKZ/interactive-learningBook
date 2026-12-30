@@ -1,0 +1,51 @@
+{
+  "id": "prestamos/colgante",
+  "titulo": "Referencias que duran más que lo que miran",
+  "archivos": [
+    "colgante.rs",
+    "devolver.rs",
+    "con-nombre.rs",
+    "valor.rs"
+  ],
+  "pasos": [
+    {
+      "id": "bloque",
+      "titulo": "Mirar algo de un bloque de dentro",
+      "orden": "rustc --edition 2024 colgante.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    },
+    {
+      "id": "devolver",
+      "titulo": "Devolver una referencia a una variable local",
+      "orden": "rustc --edition 2024 devolver.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0106]"
+      }
+    },
+    {
+      "id": "con-nombre",
+      "titulo": "Lo mismo, con un tiempo de vida escrito",
+      "orden": "rustc --edition 2024 con-nombre.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0515]"
+      }
+    },
+    {
+      "id": "valor",
+      "titulo": "Devolver el valor",
+      "orden": "rustc --edition 2024 valor.rs && ./valor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

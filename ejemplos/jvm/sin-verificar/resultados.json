@@ -1,0 +1,67 @@
+{
+  "id": "jvm/sin-verificar",
+  "huella": "34a33beace120c7dab6d27d6bc1c677f5ce7e3fa691bdfa0365a619fea2e9dc8",
+  "huellas": {
+    "manifiesto": "b33af0458f8f6aef51111612f44a8380ab684917e8bf8a49a6653a91c4a5c068",
+    "archivos": [
+      {
+        "nombre": "Cambiazo.java",
+        "huella": "73ed3a9f0204db550535d9ec034c56af80aae5aef9332ef933a1bdb6deea95e3"
+      },
+      {
+        "nombre": "cambia.py",
+        "huella": "813c15e1b57fa21c0a6753e81d22d16250b68ec35f610e9a5dd14b773d62b958"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:44:11.236Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "bien",
+      "orden": "javac Cambiazo.java && java Cambiazo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3208380\n",
+      "errores": ""
+    },
+    {
+      "id": "comprueba",
+      "orden": "python3 cambia.py && java -cp mal Cambiazo",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Error: Unable to initialize main class Cambiazo\nCaused by: java.lang.VerifyError: Bad type on operand stack\nException Details:\n  Location:\n    Cambiazo.mira(ILjava/lang/Object;)I @1: invokevirtual\n  Reason:\n    Type integer (current frame, stack[0]) is not assignable to 'java/lang/Object'\n  Current Frame:\n    bci: @1\n    flags: { }\n    locals: { integer, 'java/lang/Object' }\n    stack: { integer }\n  Bytecode:\n    0000000: 1ab6 0007 ac                           \n\n"
+    },
+    {
+      "id": "a-ciegas",
+      "orden": "java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:-CreateCoredumpOnCrash -XX:ErrorFile=informe.txt -cp mal Cambiazo > /dev/null; grep -o 'si_signo.*' informe.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si_signo: 11 (SIGSEGV), si_code: 1 (SEGV_MAPERR), si_addr: 0x0000000000bc6156\n",
+      "errores": ""
+    },
+    {
+      "id": "hexadecimal",
+      "orden": "printf '0x%016x\\n' 12345678",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0x0000000000bc614e\n",
+      "errores": ""
+    },
+    {
+      "id": "opciones",
+      "orden": "java -XX:+UnlockDiagnosticVMOptions -XX:+PrintFlagsFinal -version 2>/dev/null | grep -oE 'BytecodeVerif.*(true|false)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "BytecodeVerificationLocal                = false\nBytecodeVerificationRemote               = true\n",
+      "errores": ""
+    }
+  ]
+}

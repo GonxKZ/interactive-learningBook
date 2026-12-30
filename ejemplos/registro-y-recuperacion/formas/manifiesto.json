@@ -1,0 +1,21 @@
+{
+  "id": "registro-y-recuperacion/formas",
+  "titulo": "El mismo cambio, apuntado de tres maneras",
+  "archivos": [
+    "formas.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una fila nueva y mil saldos",
+      "orden": "python3 formas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "676 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

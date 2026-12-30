@@ -1,0 +1,40 @@
+{
+  "id": "rx-relajar-arista",
+  "titulo": "Relajar una arista",
+  "archivo": "relajar.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "gcc-o2",
+      "contiene": "leal (%rdx,%rcx), %esi",
+      "texto": "La suma. `rdx` es lo que se tarda hasta aquí y `rcx`, lo que dura la calle."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmpl (%rax), %esi",
+      "texto": "Aquí se va a la memoria, a ver lo que se sabía de la otra esquina."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jb .L4",
+      "texto": "Solo se salta si mejora, que es lo raro. Lo normal es seguir y volver."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movl %esi, (%rax)",
+      "texto": "Se apunta en la misma casilla que se acaba de leer, y no cuesta casi nada."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jmp _Z5meterR4Colajj",
+      "texto": "Meterla en la cola. Es un salto y no una llamada, porque después no queda nada por hacer y `meter` puede volver directamente a quien llamó a esta."
+    }
+  ]
+}

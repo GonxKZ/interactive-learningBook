@@ -1,0 +1,9 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/producto",
+  "titulo": "El producto de dos vectores, de dos maneras",
+  "archivos": ["producto.py"],
+  "pasos": [
+    { "id": "producto", "titulo": "Las dos dan lo mismo", "orden": "python3 producto.py", "espera": { "clase": "exito", "salida": { "contiene": "28" } } }
+  ],
+  "determinista": true
+}

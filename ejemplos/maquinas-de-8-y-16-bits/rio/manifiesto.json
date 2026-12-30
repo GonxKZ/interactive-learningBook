@@ -1,0 +1,21 @@
+{
+  "id": "maquinas-de-8-y-16-bits/rio",
+  "titulo": "Un dibujo que corre sin que cambie ninguno de sus píxeles",
+  "archivos": [
+    "rio.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres fotogramas",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror rio.c -o rio && ./rio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "#.,:-=+*#.,:-=+*"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

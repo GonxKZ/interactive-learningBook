@@ -1,0 +1,33 @@
+{
+  "id": "punteros-inteligentes/pedidas",
+  "huella": "293a2e0665131962b52720198df2bfa0a53ae017c83877e5fbd3bb248e61b1da",
+  "huellas": {
+    "manifiesto": "a2a1308ad327baa285fdd9fce8835e3601e109d998c3349540a8132f32e3dc0a",
+    "archivos": [
+      {
+        "nombre": "pedir.hpp",
+        "huella": "993f6223427aba19c2ce70cdec33ad7b5687868231a98789cf49509d7739b59f"
+      },
+      {
+        "nombre": "pedidas.cpp",
+        "huella": "6fe6afee5d6a578789cc8ba1a2ef828ca7a957b7edc1558154d5dde516087635"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:36:23.137Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra pedidas.cpp -o pedidas && ./pedidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "shared_ptr<Particula>(new Particula)\n    pide 16\n    pide 24\n    devuelve 16\n    devuelve 24\nmake_shared<Particula>()\n    pide 32\n    devuelve 32\n",
+      "errores": ""
+    }
+  ]
+}

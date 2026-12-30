@@ -1,0 +1,13 @@
+c = cambia 0 por 1
+si c == 0 ve a dentro
+otra: si c == 2 ve a dormir
+c = cambia 1 por 2
+si c == 0 ve a probar
+dormir: duerme si val == 2
+probar: c = cambia 0 por 2
+si c != 0 ve a otra
+dentro: DENTRO
+c = val--
+si c == 1 ve a fin
+val = 0
+despierta

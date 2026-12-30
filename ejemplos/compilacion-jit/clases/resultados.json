@@ -1,0 +1,46 @@
+{
+  "id": "compilacion-jit/clases",
+  "huella": "54fe90f8222ea49c41d7833a5887c89a21ff45ec50febc65da2b5c84010fa0ce",
+  "huellas": {
+    "manifiesto": "3c929ae3b4477e1eb6f4a076f6d404a6c138c480b79b59a7a30ae161d0b9058f",
+    "archivos": [
+      {
+        "nombre": "Clases.java",
+        "huella": "711144ea497deb09b23ea0827d7d880feb509c85b299c3b67b91b0100c353887"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:09:40.100Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dos",
+      "orden": "javac Clases.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Clases 1 1 0 | grep -E -A5 ' b  4 .*suma \\(' | grep -E '@ 27|TypeProfile' | sed 's/^ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "@ 27   Clases$Cuadrado::area (10 bytes)   inline (hot)\n@ 27   Clases$Circulo::area (14 bytes)   inline (hot)\n\\-> TypeProfile (20480/40960 counts) = Clases$Circulo\n\\-> TypeProfile (20480/40960 counts) = Clases$Cuadrado\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Clases 1 1 1 | grep -E -A5 ' b  4 .*suma \\(' | grep -E '@ 27|TypeProfile' | sed 's/^ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "@ 27   Clases$Forma::area (0 bytes)   virtual call\n",
+      "errores": ""
+    },
+    {
+      "id": "casi",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Clases 38 1 1 | grep -E -A5 ' b  4 .*suma \\(' | grep -E '@ 27|TypeProfile' | sed 's/^ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "@ 27   Clases$Cuadrado::area (10 bytes)   inline (hot)\n\\-> TypeProfile (38912/40960 counts) = Clases$Cuadrado\n",
+      "errores": ""
+    }
+  ]
+}

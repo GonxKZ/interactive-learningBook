@@ -1,0 +1,29 @@
+{
+  "id": "operadores/entra-y-sale",
+  "huella": "14db2d4b55dfd41d16d0ec21c202bc3cb3baeed56e38cddff7a255a6061f48b9",
+  "huellas": {
+    "manifiesto": "fe4355ad0b93f08a076a5f64a218819f515fa5b7cbb186325703c1be424c6ab4",
+    "archivos": [
+      {
+        "nombre": "vigilada.cpp",
+        "huella": "240a2ea498c8fbea9d35bb2ad20718cc4071f3f7f4bc3055e842c41e4c6b685e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:27.948Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra vigilada.cpp -o vigilada && ./vigilada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  entra\n  cae hasta 9\n  sale\ny otra vez\n  entra\n  cae hasta 6.5\n  sale\n",
+      "errores": ""
+    }
+  ]
+}

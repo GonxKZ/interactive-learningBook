@@ -1,0 +1,90 @@
+{
+  "id": "nombres-dependientes/base",
+  "huella": "e659911472333154045c4a7a23228ac8f8ae0fb2f67f6c77f1a9b8d392e4f2c0",
+  "huellas": {
+    "manifiesto": "57346ad0e6f319edf990351a35fc8bb4ad7f3a57293aa54cba6a85f53cb97c4e",
+    "archivos": [
+      {
+        "nombre": "base.cpp",
+        "huella": "1b6ae8603a8fd88cb00a73fe4087d7248ff5a8bc20bf39e18e2e960974d4ac8c"
+      },
+      {
+        "nombre": "especial.cpp",
+        "huella": "d29e462cfebc9a6dc49859d87acc81673786e5d789040a2bb6034411eb45d143"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:22:01.277Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "base",
+      "orden": "g++ -std=c++23 -Wall -Wextra base.cpp -o base && ./base",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el de fuera\nel de la base\nel de la base\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "base-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra base.cpp -o base && ./base",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el de fuera\nel de la base\nel de la base\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DVECES base.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "base.cpp: In member function ‘int Hija<T>::leer() const’:\nbase.cpp:19:31: error: ‘veces’ was not declared in this scope [-Wtemplate-body]\n   19 |     int leer() const { return veces; }\n      |                               ^~~~~\n"
+    },
+    {
+      "id": "veces-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DVECES base.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "base.cpp:19:31: error: use of undeclared identifier 'veces'\n   19 |     int leer() const { return veces; }\n      |                               ^~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "especial",
+      "orden": "g++ -std=c++23 -Wall -Wextra especial.cpp -o especial && ./especial",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 bytes\nhola\n",
+      "errores": ""
+    },
+    {
+      "id": "especial-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra especial.cpp -o especial && ./especial",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 bytes\nhola\n",
+      "errores": ""
+    },
+    {
+      "id": "vacia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DVACIA especial.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "especial.cpp: In instantiation of ‘void Hija<T>::con_this() [with T = void]’:\nespecial.cpp:21:26:   required from here\n   21 |     Hija<void>{}.con_this();\n      |     ~~~~~~~~~~~~~~~~~~~~~^~\nespecial.cpp:14:29: error: ‘struct Hija<void>’ has no member named ‘avisar’\n   14 |     void con_this() { this->avisar(); }\n      |                       ~~~~~~^~~~~~\n"
+    },
+    {
+      "id": "vacia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DVACIA especial.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "especial.cpp:14:29: error: no member named 'avisar' in 'Hija<void>'\n   14 |     void con_this() { this->avisar(); }\n      |                       ~~~~  ^\nespecial.cpp:21:18: note: in instantiation of member function 'Hija<void>::con_this' requested here\n   21 |     Hija<void>{}.con_this();\n      |                  ^\n1 error generated.\n"
+    }
+  ]
+}

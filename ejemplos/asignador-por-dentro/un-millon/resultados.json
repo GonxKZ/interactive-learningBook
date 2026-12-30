@@ -1,0 +1,38 @@
+{
+  "id": "asignador-por-dentro/un-millon",
+  "huella": "71e772ac2794de68d997844f19854392a2e85e44663d0df1625f495891f320bd",
+  "huellas": {
+    "manifiesto": "72b490df00bb48835c2da03b11eeadcedb689a60a3b614ad0896b15da65511c1",
+    "archivos": [
+      {
+        "nombre": "millon.c",
+        "huella": "4b103eaa5d75bee8f4668b1268a7c3e8efc2bacbc7289f509f3581cecde44b23"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:14:25.070Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "fallos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 millon.c -o millon && ./millon",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos de página: 1\n"
+    },
+    {
+      "id": "llamadas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 millon.c -o millon && strace ./millon 2>&1 | sed -n '/^getrusage/,/^getrusage/p' | sed 's/{.*}/{…}/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "getrusage(RUSAGE_SELF, {…}) = 0\nbrk(NULL)                               = ‹A›\nbrk(‹B›)                     = ‹B›\ngetrusage(RUSAGE_SELF, {…}) = 0\n",
+      "errores": ""
+    }
+  ]
+}

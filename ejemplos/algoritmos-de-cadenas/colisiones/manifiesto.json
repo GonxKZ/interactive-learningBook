@@ -1,0 +1,21 @@
+{
+  "id": "algoritmos-de-cadenas/colisiones",
+  "titulo": "Dos textos con el mismo hash",
+  "archivos": [
+    "morse.py"
+  ],
+  "pasos": [
+    {
+      "id": "morse",
+      "titulo": "Buscarlos, y probar con otro módulo",
+      "orden": "python3 morse.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coinciden 0 veces"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

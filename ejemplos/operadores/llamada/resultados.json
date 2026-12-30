@@ -1,0 +1,61 @@
+{
+  "id": "operadores/llamada",
+  "huella": "61d7dd86b46fbd5281a11594ee7e68ebc9e33ff9ac428bcf04c32fb329de148d",
+  "huellas": {
+    "manifiesto": "7072eaa5f75aa0fccbcd90466a180a6b61bdff416c2bb71078ecb61f66d04c15",
+    "archivos": [
+      {
+        "nombre": "fraccion.hpp",
+        "huella": "1e8d9849be8e8c8a10f6bc23e3755af0a79a3dd38c29b2742ba5d24fa356b3c0"
+      },
+      {
+        "nombre": "llamar.cpp",
+        "huella": "d8173edc9e12d23629f6638b826f5099d2e6db93864af7953ef94dde017e91cf"
+      },
+      {
+        "nombre": "tazas.cpp",
+        "huella": "d905dbef1a600a4200b982ef2af0233483b33422be9413778c8e03ae198ddfbd"
+      },
+      {
+        "nombre": "con-signo.cpp",
+        "huella": "97a6205022ce7a1db20f2aac59baa29461c0d1b6a210f9066eafc9943cacb385"
+      },
+      {
+        "nombre": "con-nombre.cpp",
+        "huella": "97d61f7515f6e843737b6bbe740ce36dcc8b9d4bcee82e31994214759a963b92"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:39:53.447Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tazas",
+      "orden": "g++ -std=c++23 -Wall -Wextra tazas.cpp -o tazas && ./tazas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5/4\n5/4\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra llamar.cpp -o llamar && ./llamar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5/6   5/6\n7/6\n1/3\n",
+      "errores": ""
+    },
+    {
+      "id": "mismo-codigo",
+      "orden": "for f in con-signo con-nombre; do g++ -std=c++23 -O2 -S $f.cpp -o - | grep -v \"\\.file\" > $f.s; done; cmp con-signo.s con-nombre.s && echo \"las dos funciones son iguales\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las dos funciones son iguales\n",
+      "errores": ""
+    }
+  ]
+}

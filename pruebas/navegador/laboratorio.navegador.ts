@@ -2,10 +2,10 @@
  * Las láminas que funcionan, en Chrome: lo que se ve entre un paso y el siguiente, el dedo en la tira del tiempo,
  * el teclado, y lo que queda sin JavaScript y en papel.
  */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { calentar } from '../laboratorio/calentar.ts';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -262,6 +262,15 @@ test('la respuesta está debajo de una solapa que no mueve la página', async ({
   await expect(debajo).not.toHaveAttribute('inert', '');
   await expect(debajo.getByText('No es esa: acierta «Sí».').last()).toBeVisible();
   expect((await uno.boundingBox())?.height).toBe(antes?.height);
+});
+
+test('por la solapa cerrada no se ve nada de lo que tapa', async ({ page }) => {
+  await abrir(page);
+  const solapa = banco(page, 0).locator('.solapa');
+  await solapa.scrollIntoViewIfNeeded();
+  const conRespuesta = await solapa.screenshot();
+  await page.addStyleTag({ content: '.solapa__debajo * { visibility: hidden !important }' });
+  expect((await solapa.screenshot()).equals(conRespuesta)).toBe(true);
 });
 
 for (const ancho of [320, 390, 516, 548, 1024, 1440]) {
@@ -654,8 +663,7 @@ for (const tema of ['light', 'dark'] as const) {
     await abrir(page);
     await boton(banco(page, 0), 'Prefiero mirar sin apostar').click();
     await pieza(banco(page, 0), 'cuenta').click();
-    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+    expect(await fallosDeAccesibilidad(page)).toEqual([]);
   });
 }
 
@@ -672,4 +680,86 @@ test('sin JavaScript y en papel quedan los fotogramas, y nada que tocar', async 
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.banco-fotograma').first()).toBeVisible();
   await expect(page.locator('.tira').first()).toBeHidden();
+});
+
+test.describe('una opción más larga que todas las que se sabían', () => {
+  /** Un botón de la primera lámina, y lo que hace falta para alargarlo y volver a medir su hueco. */
+  const prepararla = async (page: Page, cual: 'para decidir' | 'para volver' = 'para decidir') => {
+    await abrir(page, 390);
+    const uno = banco(page, 0);
+    await boton(uno, 'Prefiero mirar sin apostar').click();
+    const deDecidir = uno.locator('.banco__acciones button');
+    // En la del libro no hay a qué volver.
+    if (cual === 'para volver') await deDecidir.last().click();
+    const opcion = cual === 'para volver' ? uno.locator('.banco__cierre .toque').first() : deDecidir.first();
+    const caras = opcion.locator('xpath=ancestor::*[contains(@class, "hueco__caras")]');
+    return {
+      caras,
+      opcion,
+      letra: () => opcion.evaluate((una) => Number.parseFloat(getComputedStyle(una).fontSize)),
+      alto: async () => (await uno.boundingBox())?.height,
+      /** Hasta que mida tantas veces lo que su cara. */
+      alargar: (veces: number) =>
+        opcion.evaluate((suya: HTMLElement, cuantas) => {
+          const cara = suya.closest('.hueco__caras');
+          if (cara === null) throw new Error('El botón no está en un hueco');
+          const escrito = suya.querySelector('span') ?? suya;
+          while (suya.offsetHeight < cuantas * cara.clientHeight) escrito.append(', y otra más');
+        }, veces),
+      /**
+       * El hueco se vuelve a medir cuando cambia su ancho. Se le quita la marca en cada cambio, y cuando vuelve es que ha
+       * medido. Sin eso valdría la de la vez anterior, y si el ancho va y viene entre dos imágenes no se mide nada.
+       */
+      medirOtraVez: async () => {
+        for (const width of [380, 390]) {
+          await caras.evaluate((suyas) => {
+            suyas.removeAttribute('data-encoge');
+          });
+          await page.setViewportSize({ width, height: 900 });
+          await expect(caras).toHaveAttribute('data-encoge', '');
+        }
+      },
+    };
+  };
+
+  test('con la letra al doble encoge hasta caber, sin bajar de la que tenía, y nada se mueve', async ({
+    page,
+  }) => {
+    const { caras, opcion, letra, alto, alargar, medirOtraVez } = await prepararla(page);
+    const sinSubir = await letra();
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await expect.poll(letra).toBeGreaterThan(1.9 * sinSubir);
+    await expect(caras).not.toHaveAttribute('data-encoge');
+    const antes = await alto();
+
+    await alargar(1.2);
+    await medirOtraVez();
+    await expect.poll(alto).toBe(antes);
+    expect(await caras.evaluate((suyas) => suyas.scrollHeight - suyas.clientHeight)).toBeLessThan(2);
+    expect((await opcion.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    expect(await letra()).toBeGreaterThan(sinSubir);
+
+    // Por larga que sea. La medida sale también del ancho de la página, y de una a otra cambian unas décimas.
+    await alargar(9);
+    await medirOtraVez();
+    await expect.poll(alto).toBe(antes);
+    expect(Math.abs((await letra()) - sinSubir)).toBeLessThan(0.5);
+  });
+
+  test('los botones con los que se vuelve a la historia del libro también encogen', async ({ page }) => {
+    const { letra, alargar, medirOtraVez } = await prepararla(page, 'para volver');
+    const suya = await letra();
+    await alargar(9);
+    await medirOtraVez();
+    await expect.poll(letra).toBeLessThan(suya);
+  });
+
+  test('con la letra de siempre no baja de los 11 píxeles', async ({ page }) => {
+    const { letra, alargar, medirOtraVez } = await prepararla(page);
+    const suya = await letra();
+    await alargar(9);
+    await medirOtraVez();
+    await expect.poll(letra).toBeLessThan(suya);
+    expect(await letra()).toBeGreaterThanOrEqual(11);
+  });
 });

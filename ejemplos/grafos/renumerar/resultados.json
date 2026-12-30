@@ -1,0 +1,56 @@
+{
+  "id": "grafos/renumerar",
+  "huella": "ffde45067ec1714dee5ebedc4bfa125c9e18001b1789ffc756c6a0e1a92366de",
+  "huellas": {
+    "manifiesto": "a5d92f6d3fbb880bcc5371d1ad4b780f7fbe81bb54a7227b0a7f9b41d0c74e93",
+    "archivos": [
+      {
+        "nombre": "grafo.hpp",
+        "huella": "b6c5ffdafd999b412d67aac553fd75c8159bb377e7617f6f534dd134e3b9bb34"
+      },
+      {
+        "nombre": "ciudad.hpp",
+        "huella": "c9c57dddf69889304f55d050f88496dfcb6d429a018480e22de5665982548b71"
+      },
+      {
+        "nombre": "azar.hpp",
+        "huella": "a9f26d7208f2dfbbfce98f77651b49baeb22650137a08a1180ffdbcdd499adaf"
+      },
+      {
+        "nombre": "lineas.cpp",
+        "huella": "db36bd79957691afed7ca64e3e4fb1e17397cb9a2b394ffda3295995483cc837"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:23:57.417Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.42
+  },
+  "pasos": [
+    {
+      "id": "ciudad",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lineas.cpp -o lineas && ./lineas ciudad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada mil aristas      líneas a la L1  a la L2 (de 1 MiB)\npor filas                       885           110\nal azar                        1343           844\npor niveles                     145           109\n",
+      "errores": ""
+    },
+    {
+      "id": "azar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lineas.cpp -o lineas && ./lineas azar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada mil aristas      líneas a la L1  a la L2 (de 1 MiB)\nal azar                        1367          1269\npor niveles                    1365          1236\n",
+      "errores": ""
+    }
+  ]
+}

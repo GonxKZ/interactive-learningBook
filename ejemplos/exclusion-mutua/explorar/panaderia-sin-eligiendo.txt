@@ -1,0 +1,5 @@
+visto[yo] = numero[otro]
+numero[yo] = visto[yo] + 1
+espera numero[otro] == 0 o (numero[otro], otro) > (numero[yo], yo)
+DENTRO
+numero[yo] = 0

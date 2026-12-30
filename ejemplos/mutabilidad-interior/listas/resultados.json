@@ -1,0 +1,65 @@
+{
+  "id": "mutabilidad-interior/listas",
+  "huella": "90fed36b1723998086c9bd4312de49fa2890f1fcfb9f4d13e8ddfd5064e7d795",
+  "huellas": {
+    "manifiesto": "fb86ef82a322a1f8c7d6c43f68330df312df3472a69fa4034f52b709c1079a8f",
+    "archivos": [
+      {
+        "nombre": "pila.rs",
+        "huella": "63539c1db66bc68a86631481c71df026e1221166eadc20b5a21a5a653222cc36"
+      },
+      {
+        "nombre": "cola.rs",
+        "huella": "8725e8f47d0b94a3ba50b9e4b996079aa8bf91bbccd650e8f554d92ea47ed427"
+      },
+      {
+        "nombre": "mirar.rs",
+        "huella": "1bd716cef5ed8f25eb45686a117a3429c63cce069c0ffc7697ef011a2ecb0af0"
+      },
+      {
+        "nombre": "larga.rs",
+        "huella": "427633b76eab44ec2cf0d6cb4f096f630ea308a74404a89b050b7434bbb57253"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:07:09.091Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "pila",
+      "orden": "rustc --edition 2024 pila.rs && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una: 10 2 1\notra: 20 2 1\nel 2 tiene 3 dueños\n",
+      "errores": ""
+    },
+    {
+      "id": "cola",
+      "orden": "rustc --edition 2024 cola.rs && ./cola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primero Some(1)\nSome(3) Some(2)\nSome(1) None\n",
+      "errores": ""
+    },
+    {
+      "id": "mirar",
+      "orden": "rustc --edition 2024 mirar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0515]: cannot return value referencing temporary value\n  --> mirar.rs:15:9\n   |\n15 |         Some(&primero.borrow().valor)\n   |         ^^^^^^----------------^^^^^^^\n   |         |     |\n   |         |     temporary value created here\n   |         returns a value referencing data owned by the current function\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0515`.\n"
+    },
+    {
+      "id": "larga",
+      "orden": "rustc --edition 2024 larga.rs && ./larga",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "hecha\n",
+      "errores": "\nthread 'main' (3) has overflowed its stack\nfatal runtime error: stack overflow, aborting\n"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "enlazador/copia",
+  "titulo": "Una biblioteca compartida con una variable",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "principal.c",
+    "donde.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-fpic",
+      "titulo": "Sin `-fpic`",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpie -c fisica.c\ngcc -shared fisica.o -lm -o libfisica.so",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "recompile with -fPIC"
+      }
+    },
+    {
+      "id": "con-fpic",
+      "titulo": "Con `-fpic`",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared fisica.c -lm -o libfisica.so\ngcc -std=c23 -Wall -Wextra -O2 principal.c -L. -lfisica -Wl,-rpath,'$ORIGIN' -o particulas\n./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos dados: 3"
+        }
+      }
+    },
+    {
+      "id": "donde",
+      "titulo": "Dónde está `pasos_dados`",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 donde.c -L. -lfisica -Wl,-rpath,'$ORIGIN' -o donde && ./donde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la variable está en el ejecutable"
+        }
+      }
+    },
+    {
+      "id": "notas",
+      "titulo": "Quién la define y quién la usa",
+      "orden": "nm -D libfisica.so | grep pasos_dados; nm -D donde | grep pasos_dados\nreadelf -rW donde | awk '/pasos_dados/ {print $1, $3, $5}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R_X86_64_COPY"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

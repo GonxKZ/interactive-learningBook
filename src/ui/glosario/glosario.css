@@ -1,0 +1,413 @@
+/*
+ * El vocabulario como un corte del terreno que sigue de página en página: cada estrato es una franja de lado
+ * a lado de la hoja, más oscura cuanto más abajo. Al tocar una palabra, las suyas salen en una lámina suelta.
+ * Arriba, la forma; abajo, la tinta y el papel.
+ */
+@layer componentes {
+  /* — Forma: los estratos en la página ———————————————————————————————————————— */
+  glo-estratos {
+    display: block;
+  }
+  .glo-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2em 1.2em;
+    margin: 0 0 var(--renglon);
+    font: 0.8em / 1.5 var(--letra-interfaz);
+    break-after: avoid;
+  }
+  .glo-leyenda > span {
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+  }
+  .glo-leyenda [data-trama] {
+    flex: none;
+    width: 1.75rem;
+    height: 0.9rem;
+  }
+  /*
+   * Cada trozo de estrato lleva su propio margen, y sigue hasta el borde de abajo de la hoja. Eso queda fuera de
+   * la caja del texto: lo pinta su sombra, repetida a pasos más cortos que el trozo más bajo que puede salir. Llega
+   * de sobra, porque el título del siguiente puede haber saltado de página y dejar un hueco. La hoja lo recorta.
+   */
+  .glo-estrato,
+  glo-estratos::after {
+    --paso: calc(1.5 * var(--renglon));
+
+    margin-inline: calc(-1 * var(--blanco));
+    box-shadow:
+      0 var(--paso) var(--tierra),
+      0 calc(2 * var(--paso)) var(--tierra),
+      0 calc(3 * var(--paso)) var(--tierra),
+      0 calc(4 * var(--paso)) var(--tierra),
+      0 calc(5 * var(--paso)) var(--tierra),
+      0 calc(6 * var(--paso)) var(--tierra),
+      0 calc(7 * var(--paso)) var(--tierra),
+      0 calc(8 * var(--paso)) var(--tierra);
+  }
+  .glo-estrato {
+    padding: calc(var(--renglon) / 2) var(--blanco) calc(var(--renglon) * 0.75);
+    box-decoration-break: clone;
+  }
+  /* El suelo: donde acaba el último estrato, una línea, y debajo vuelve a haber papel. */
+  glo-estratos::after {
+    content: '';
+    display: block;
+    box-sizing: border-box;
+    block-size: var(--paso);
+    margin-block-start: calc(-1 * var(--paso));
+    pointer-events: none;
+  }
+  .glo-estrato h2,
+  .glo-capa h2 {
+    margin: 0;
+    font: 600 0.76em / var(--renglon) var(--letra-interfaz);
+  }
+  /* La línea de arriba va en el título: en el estrato saldría también en cada página en la que sigue. */
+  .glo-estrato h2 {
+    margin: calc(var(--renglon) / -2) calc(-1 * var(--blanco)) 0;
+    padding: calc(var(--renglon) / 2) var(--blanco) 0;
+    break-after: avoid;
+  }
+  .glo-estrato h2 span {
+    font-weight: var(--peso-normal);
+  }
+  .glo-estrato h2 span::before {
+    content: '· ';
+  }
+  /* Como un texto y no en cajas flexibles: así un estrato se parte entre dos páginas por cualquier renglón. */
+  .glo-estrato ul {
+    margin: 0 -1.6em 0 0;
+    padding: 0;
+    line-height: calc(1.5 * var(--renglon));
+    text-align: start;
+    list-style: none;
+  }
+  .glo-estrato li {
+    display: inline-block;
+    max-width: calc(100% - 1.6em);
+    margin: 0 1.6em 0 0;
+    overflow-wrap: anywhere;
+    vertical-align: baseline;
+  }
+  .glo-estrato a {
+    position: relative;
+    font-size: calc(1em * var(--cuerpo, 1));
+    line-height: 1;
+    text-decoration: none;
+  }
+  /* Una palabra corta se toca igual de bien, y el dedo no separa «bit» de sus vecinas. */
+  @media (pointer: coarse) {
+    .glo-estrato ul {
+      line-height: 2.75rem;
+    }
+    .glo-estrato a::before {
+      content: '';
+      position: absolute;
+      inset: calc(50% - 1.375rem) min(0px, 50% - 1.375rem);
+    }
+  }
+  .glo-estrato a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.18em;
+  }
+
+  /* — Forma: la lámina suelta ——————————————————————————————————————————————— */
+  .glo-lamina {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: calc(var(--hojas) * var(--ancho-hoja) - 1.5 * var(--blanco));
+    max-width: none;
+    height: calc(var(--alto-hoja) - 1.5 * var(--blanco));
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    /* Con la letra muy grande no caben el aviso y el corte: la lámina se desplaza. */
+    overflow: hidden auto;
+    border: 0;
+    font-size: var(--cuerpo-prosa);
+    view-transition-name: glo-lamina;
+  }
+  .glo-lamina[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .glo-aviso {
+    flex: none;
+    max-width: 38em;
+    margin: 0;
+    padding: calc(var(--blanco) * 0.6) var(--blanco) calc(var(--renglon) / 2);
+    font: min(0.94em, 6vw) / 1.4 var(--letra-prosa);
+    text-wrap: pretty;
+  }
+  .glo-corte {
+    position: relative;
+    flex: 1 0 12em;
+    /* Lo que no quepa no lo estira: salen menos palabras. */
+    min-height: 0;
+  }
+  .glo-capas {
+    display: grid;
+    grid-auto-rows: minmax(min-content, 1fr);
+    height: 100%;
+  }
+  .glo-capa {
+    position: relative;
+    display: grid;
+    align-items: center;
+    padding: 1.6rem var(--blanco) 0.6rem;
+  }
+  /* Va por delante de los hilos, con el fondo de su estrato: ninguno cruza las letras. */
+  .glo-capa h2 {
+    position: absolute;
+    inset: 0.2rem auto auto var(--blanco);
+    z-index: 2;
+    background: inherit;
+    line-height: 1.4;
+  }
+  .glo-capa ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 1rem;
+    align-items: center;
+    justify-content: space-evenly;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .glo-capa li {
+    position: relative;
+    z-index: 2;
+    max-width: 100%;
+    margin: 0;
+  }
+  .glo-capa a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.2em 0.75em;
+    font: 400 1em / 1.15 var(--letra-prosa);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .glo-capa [data-centro] a {
+    font-size: 1.5em;
+    font-weight: var(--peso-fuerte);
+  }
+  .glo-corte[data-apretada] .glo-capa {
+    padding-block: 1.45rem 0.3rem;
+  }
+  .glo-corte[data-apretada] .glo-capa ul {
+    gap: 0.45rem 0.5rem;
+  }
+  .glo-corte[data-apretada] .glo-capa a {
+    min-height: 2rem;
+    padding-inline: 0.5em;
+    font-size: 0.94em;
+  }
+  .glo-corte[data-apretada] .glo-capa [data-centro] a {
+    font-size: 1.25em;
+  }
+  .glo-hilos {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    /* Los hilos están sobre el papel, no pintados en él. */
+    filter: drop-shadow(0 1px 0.5px light-dark(oklch(0.3 0.03 80 / 0.25), oklch(0 0 0 / 0.7)));
+    pointer-events: none;
+  }
+  .glo-hilos path {
+    fill: none;
+    stroke-width: 1.25px;
+    stroke-linecap: round;
+  }
+  .glo-hilos path[data-directo] {
+    stroke-width: 2px;
+  }
+  .glo-hilos path[data-senalado] {
+    stroke-width: 3px;
+  }
+  .glo-vuelta {
+    flex: none;
+    align-self: start;
+    min-height: 2.75rem;
+    padding: 0 var(--blanco);
+    border: 0;
+    background: none;
+    font: italic 0.94em / 1.3 var(--letra-prosa);
+    cursor: pointer;
+  }
+
+  /* — Forma: el alfabético y lo de cada palabra ———————————————————————————— */
+  .paginas .glo-titulo {
+    break-before: column;
+  }
+  .glo-letra h3 {
+    margin: calc(var(--renglon) * 0.75) 0 0;
+    font: 600 1.3em / var(--renglon) var(--letra-prosa);
+    break-after: avoid;
+  }
+  .glo-letra ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .glo-letra li {
+    margin: 0;
+    padding-inline-start: 1.2em;
+    line-height: var(--renglon);
+    text-align: start;
+    text-indent: -1.2em;
+  }
+  @media (pointer: coarse) {
+    .glo-letra li {
+      line-height: 2.75rem;
+    }
+  }
+  .glo-letra a,
+  .glo-camino a {
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.18em;
+  }
+  .glo-letra i {
+    font-size: 0.9em;
+  }
+  .glo-camino {
+    margin-block-start: var(--renglon);
+  }
+  .glo-camino h2 {
+    margin: var(--renglon) 0 0;
+    font: 600 0.86em / var(--renglon) var(--letra-interfaz);
+    break-after: avoid;
+  }
+  .glo-camino :is(ol, ul) {
+    margin: 0;
+    padding: 0;
+    line-height: calc(1.35 * var(--renglon));
+    text-align: start;
+    list-style: none;
+  }
+  .glo-camino li {
+    display: inline;
+    margin: 0;
+  }
+  .glo-camino ol li:not(:last-child)::after {
+    content: ' → ' / '';
+  }
+  .glo-camino ul li:not(:last-child)::after {
+    content: ' · ' / '';
+  }
+
+  /* — Tinta y papel ———————————————————————————————————————————————————————— */
+  .glo-leyenda,
+  .glo-estrato h2,
+  .glo-capa h2,
+  .glo-letra i {
+    color: var(--tinta-secundaria);
+  }
+  :is(.glo-estrato, .glo-capa) {
+    --tierra: color-mix(in oklab, var(--papel), var(--papel-hundido) calc(var(--hondura, 0) * 100%));
+
+    background: var(--tierra);
+  }
+  .glo-estrato h2,
+  .glo-capa {
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+  glo-estratos::after {
+    --tierra: var(--papel);
+
+    border-block-end: var(--trazo-firme) solid var(--linea-firme);
+  }
+  :is(.glo-estrato, .glo-capa) a {
+    color: var(--acento);
+  }
+  :is(.glo-estrato, .glo-capa) a:focus-visible,
+  .glo-vuelta:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+  .glo-lamina {
+    color: var(--tinta);
+    background: var(--papel-elevado);
+    box-shadow:
+      0 1px 2px light-dark(oklch(0.3 0.03 80 / 0.3), oklch(0 0 0 / 0.7)),
+      0 1.6rem 3rem -1rem light-dark(oklch(0.3 0.03 80 / 0.45), oklch(0 0 0 / 0.8));
+  }
+  .glo-lamina::backdrop {
+    background: light-dark(oklch(0.3 0.03 80 / 0.12), oklch(0 0 0 / 0.35));
+  }
+  .glo-hilos path {
+    stroke: var(--linea-firme);
+  }
+  .glo-hilos :is(path[data-directo], path[data-senalado]) {
+    stroke: var(--acento);
+  }
+  .glo-capa a {
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px light-dark(oklch(0.3 0.03 80 / 0.06), oklch(1 0 0 / 0.07)),
+      0 1px 2px light-dark(oklch(0.3 0.03 80 / 0.22), oklch(0 0 0 / 0.6)),
+      0 0.6rem 1rem -0.6rem light-dark(oklch(0.3 0.03 80 / 0.25), oklch(0 0 0 / 0.7));
+  }
+  .glo-letra h3,
+  .glo-vuelta {
+    color: var(--acento);
+  }
+  .glo-letra a,
+  .glo-camino a {
+    color: var(--tinta);
+    text-decoration-color: var(--acento);
+  }
+
+  /* En papel las hojas son otras. */
+  @media print {
+    .glo-estrato,
+    glo-estratos::after {
+      box-shadow: none;
+    }
+  }
+}
+
+/* El viaje de cada palabra a la lámina. Mientras dura se puede seguir tocando. */
+:root:has(glo-estratos)::view-transition {
+  pointer-events: none;
+}
+:root:has(glo-estratos)::view-transition-group(*) {
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+:root:has(glo-estratos)::view-transition-old(root),
+:root:has(glo-estratos)::view-transition-new(root) {
+  animation-duration: 320ms;
+}
+/* Las palabras viajan por encima de la lámina: si no, las taparía hasta llegar. */
+:root:has(glo-estratos)::view-transition-group(*) {
+  z-index: 1;
+}
+:root:has(glo-estratos)::view-transition-group(root),
+:root:has(glo-estratos)::view-transition-group(glo-lamina) {
+  z-index: 0;
+}
+/* La lámina sale de entre las hojas y vuelve a ellas. */
+::view-transition-new(glo-lamina):only-child {
+  animation: glo-sale 520ms cubic-bezier(0.22, 0.8, 0.24, 1) backwards;
+}
+::view-transition-old(glo-lamina):only-child {
+  animation: glo-sale 360ms cubic-bezier(0.5, 0, 0.75, 0.3) reverse forwards;
+}
+@keyframes glo-sale {
+  from {
+    opacity: 0;
+    transform: translateY(7%) scale(0.965);
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "operadores/umbral",
+  "huella": "0ba51c06cebf7a101bff058c04aaefe898c71430701a17e57eaf3bcfcea67f79",
+  "huellas": {
+    "manifiesto": "21a3c8ebab59c65f2ce066e8fb9fc9de16ba1a1d96e0e98a8a6beb2fd150c27c",
+    "archivos": [
+      {
+        "nombre": "umbral.cpp",
+        "huella": "6a95ace6cd2124e4e3862d3d4bef88a72e5ab4253204935d5553d8e27bfd8d6e"
+      },
+      {
+        "nombre": "contador.cpp",
+        "huella": "3be17c179f1989846d25d92fbee39587fcb332b598874f97d82d6d674743a516"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:47:43.126Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contador",
+      "orden": "g++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c ha contado 0, y el que devuelve, 5\ncon std::ref, c ha contado 5\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra umbral.cpp -o umbral && ./umbral",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n3 por encima de 8\n4 por encima de 7\n4 con una lambda\n42\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "paradigmas/tres-ideas",
+  "titulo": "Objeto, clase y herencia, cada uno por su lado",
+  "archivos": [
+    "ideas.mjs",
+    "Hereda.java"
+  ],
+  "pasos": [
+    {
+      "id": "sin-clases",
+      "titulo": "Objetos sin ninguna clase",
+      "orden": "node ideas.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otra acaba en 154"
+        }
+      }
+    },
+    {
+      "id": "sin-herencia",
+      "titulo": "Una clase de la que no se puede heredar",
+      "orden": "javac Hereda.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot inherit from final Energia"
+      }
+    }
+  ],
+  "determinista": true
+}

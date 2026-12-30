@@ -1,0 +1,43 @@
+{
+  "id": "mover/rust",
+  "titulo": "Usar lo que ya se ha movido",
+  "archivos": [
+    "mover.rs",
+    "soltar.rs",
+    "mover.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 mover.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "borrow of moved value"
+      }
+    },
+    {
+      "id": "soltar",
+      "titulo": "Quién lo suelta en Rust",
+      "orden": "rustc --edition 2024 soltar.rs && ./soltar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se suelta la memoria"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

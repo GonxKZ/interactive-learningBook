@@ -141,7 +141,7 @@ const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 
     <Fragment set:html={texto} />
     {(siguiente !== null || ficha.dialogaCon.length > 0) && (
       <footer class="cierre">
-        <Otros clase="junto" entrada="Se lee bien junto a" capitulos={ficha.dialogaCon} />
+        <Otros clase="compania" entrada="Se lee bien junto a" capitulos={ficha.dialogaCon} />
         {siguiente !== null && (
           <p class="sigue">
             Sigue en el capítulo {siguiente.etiqueta},{' '}

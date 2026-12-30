@@ -1,0 +1,107 @@
+{
+  "id": "unidades-de-traduccion/texto",
+  "titulo": "Lo que el preprocesador hace con el texto, sin saber C",
+  "archivos": [
+    "tabla.c",
+    "puntos.txt",
+    "incrusta.c",
+    "tamano.c",
+    "ausente.c"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall tabla.c -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2: x=0.5 y=2.0"
+        }
+      }
+    },
+    {
+      "id": "tabla-pegada",
+      "titulo": "El texto que recibe el compilador",
+      "orden": "gcc -std=c23 -E -P tabla.c | sed -n '/salida\\[\\]/,/};/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "{2, 0.5f, 2.0f},"
+        }
+      }
+    },
+    {
+      "id": "incrusta",
+      "titulo": "Los bytes del archivo dentro del programa",
+      "orden": "gcc -std=c23 -Wall incrusta.c -o incrusta && ./incrusta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 bytes: {1, 0.0f"
+        }
+      }
+    },
+    {
+      "id": "incrusta-pegada",
+      "titulo": "En qué se convierte `#embed`",
+      "orden": "gcc -std=c23 -E -P incrusta.c | sed -n '/puntos\\[\\]/,/};/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "123,49,44,32,48,46,48,102"
+        }
+      }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Preguntar por un tipo",
+      "orden": "gcc -std=c23 -c tamano.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "missing binary operator"
+      }
+    },
+    {
+      "id": "tamano-clang",
+      "titulo": "La misma pregunta en Clang",
+      "orden": "clang -std=c23 -c tamano.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "function-like macro 'sizeof' is not defined"
+      }
+    },
+    {
+      "id": "ausente",
+      "titulo": "Preguntar por una macro que no existe",
+      "orden": "gcc -std=c23 -E -P ausente.c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int sin_gravedad;"
+        }
+      }
+    },
+    {
+      "id": "ausente-avisa",
+      "titulo": "La misma orden con -Wundef",
+      "orden": "gcc -std=c23 -Wundef -c ausente.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "-Wundef"
+      }
+    },
+    {
+      "id": "predefinidas",
+      "titulo": "Algunas de las macros que trae puestas GCC",
+      "orden": "gcc -std=c23 -dM -E - < /dev/null > todas; wc -l < todas\ngrep -E '__(STDC_VERSION|SIZEOF_INT|x86_64|linux|GNUC)__ ' todas | sort",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "__SIZEOF_INT__ 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

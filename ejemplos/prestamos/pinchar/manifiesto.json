@@ -1,0 +1,41 @@
+{
+  "id": "prestamos/pinchar",
+  "titulo": "Añadir a un vector mientras alguien mira dentro",
+  "archivos": [
+    "pinchar.cpp",
+    "pinchar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra pinchar.cpp -o pinchar && ./pinchar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^-?\\d+$"
+        }
+      }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "En C++, con un vigilante de memoria",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address pinchar.cpp -o pinchar && ./pinchar",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 pinchar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    }
+  ],
+  "determinista": false
+}

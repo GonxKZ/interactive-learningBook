@@ -1,0 +1,61 @@
+{
+  "id": "arboles-para-la-cache/partir",
+  "huella": "76977440d2c397db9a8bc5f074abbd28ddb1f33a36e21950caae4c39a095fec5",
+  "huellas": {
+    "manifiesto": "8c74656593e95ec5d9ea38cb49344dec98235008facb5dd1534dee8f545be04b",
+    "archivos": [
+      {
+        "nombre": "arbol-b.hpp",
+        "huella": "cc8f74d69bd97dc7f96f04b6a92a3821e4183fc488420c905f95a4a16a02b05c"
+      },
+      {
+        "nombre": "dibujar.hpp",
+        "huella": "64484f950a2c791b4c33676d93c3583bf848fedbecd48344397d16b9e5a6d845"
+      },
+      {
+        "nombre": "insertar.cpp",
+        "huella": "f6d11a8f38eaa370b46260551296395af32234e52c18a54620af831f836b185b"
+      },
+      {
+        "nombre": "quitar.cpp",
+        "huella": "3372eca4ba046c7f6b302320ffef79503c552e99471e1f100f5861d83a57e058"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "c31851c46cb2e0a6dfcd691e5fb2b265b6851f2a60f36cc444427df6bc5e3164"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:54:04.133Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "insertar",
+      "orden": "g++ -std=c++23 -Wall -Wextra insertar.cpp -o insertar && ./insertar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30  1  [30]\n70  1  [30 70]\n10  1  [10 30 70]\n50  1  [10 30 50 70]\n20  3  [30]  /  [10 20][50 70]\n80  1  [30]  /  [10 20][50 70 80]\n60  1  [30]  /  [10 20][50 60 70 80]\n40  3  [30 60]  /  [10 20][40 50][70 80]\n90  1  [30 60]  /  [10 20][40 50][70 80 90]\n15  1  [30 60]  /  [10 15 20][40 50][70 80 90]\n25  1  [30 60]  /  [10 15 20 25][40 50][70 80 90]\n35  1  [30 60]  /  [10 15 20 25][35 40 50][70 80 90]\n55  1  [30 60]  /  [10 15 20 25][35 40 50 55][70 80 90]\n65  1  [30 60]  /  [10 15 20 25][35 40 50 55][65 70 80 90]\n75  3  [30 60 75]  /  [10 15 20 25][35 40 50 55][65 70][80 90]\n45  3  [30 45 60 75]  /  [10 15 20 25][35 40][50 55][65 70][80 90]\n 5  5  [45]  /  [15 30][60 75]  /  [5 10][20 25][35 40][50 55][65 70][80 90]\n",
+      "errores": ""
+    },
+    {
+      "id": "quitar",
+      "orden": "g++ -std=c++23 -Wall -Wextra quitar.cpp -o quitar && ./quitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    [45]  /  [15 30][60 75]  /  [5 10][20 25][35 40][50 55][65 70][80 90]\n90  [15 30 45 60]  /  [5 10][20 25][35 40][50 55][65 70 75 80]\n80  [15 30 45 60]  /  [5 10][20 25][35 40][50 55][65 70 75]\n50  [15 30 45 65]  /  [5 10][20 25][35 40][55 60][70 75]\n 5  [30 45 65]  /  [10 15 20 25][35 40][55 60][70 75]\n25  [30 45 65]  /  [10 15 20][35 40][55 60][70 75]\n10  [30 45 65]  /  [15 20][35 40][55 60][70 75]\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40000 operaciones, siempre lo mismo que std::set y las reglas en pie\nquedan 249 claves, y ha llegado a tener 5 pisos\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "detectores-de-memoria/contador",
+  "huella": "6db6d91ac4c6a2fc93658d5ec05e811be2e51990d584abefb6be91842070c5ce",
+  "huellas": {
+    "manifiesto": "2b5f41f19236fa81ff6d058cf032af428b2cbd02865944bee928f403f7afacd1",
+    "archivos": [
+      {
+        "nombre": "contador.c",
+        "huella": "ce7e7a4d54a9116ad6340ec2e24a6b8884a6476d18f3f1a056a7534c78298f64"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:28:01.679Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cinco-veces",
+      "orden": "gcc -std=c23 -g contador.c -o contador && for i in 1 2 3 4 5; do ./contador; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2000 visitas\n1318 visitas\n2000 visitas\n2000 visitas\n1000 visitas\n",
+      "errores": ""
+    },
+    {
+      "id": "con-tsan",
+      "orden": "gcc -std=c23 -g -fsanitize=thread contador.c -o contador && ./contador 2>&1 | grep -E 'WARNING|size 4|contador.c:|Location|created by|visitas' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "WARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 4 at ‹A› by thread T2:\n    #0 contar contador.c:8 (contador+0x129d) (BuildId: db6c285d12a0a5c6745feb05b02b93430599540a)\n  Previous write of size 4 at ‹A› by thread T1:\n    #0 contar contador.c:8 (contador+0x12b5) (BuildId: db6c285d12a0a5c6745feb05b02b93430599540a)\n  Location is global 'visitas' of size 4 at ‹A› (contador+0x4014)\n  Thread T2 (tid=‹tid›, running) created by main thread at:\n    #1 main contador.c:15 (contador+0x133d) (BuildId: db6c285d12a0a5c6745feb05b02b93430599540a)\n  Thread T1 (tid=‹tid›, finished) created by main thread at:\n    #1 main contador.c:14 (contador+0x1320) (BuildId: db6c285d12a0a5c6745feb05b02b93430599540a)\nSUMMARY: ThreadSanitizer: data race contador.c:8 in contar\n2000 visitas\n"
+    }
+  ]
+}

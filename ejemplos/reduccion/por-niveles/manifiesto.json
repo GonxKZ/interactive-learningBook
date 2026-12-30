@@ -1,0 +1,25 @@
+{
+  "id": "reduccion/por-niveles",
+  "titulo": "Sumar 64 millones de números en cuatro lanzamientos",
+  "archivos": [
+    "suma.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y sumar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 suma.cu -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suma 301989876, en la CPU 301989876"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

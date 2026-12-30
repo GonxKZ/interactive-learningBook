@@ -1,0 +1,44 @@
+{
+  "id": "concurrencia-y-paralelismo/fib",
+  "huella": "cb3d0e7b0952bbf9099a732f4bd236bdc03d444be2422325c6aacafa93511c70",
+  "huellas": {
+    "manifiesto": "3bdabeaebc5899cf53e1b7a3a5bb1c34fe8ec62971026c6c1973812abf4940c1",
+    "archivos": [
+      {
+        "nombre": "fib.cpp",
+        "huella": "46d0171d020128773d35b941094767436926e0a921c1ee95da7826f637cf174b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:07:53.164Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.46
+  },
+  "pasos": [
+    {
+      "id": "con-openmp",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fopenmp fib.cpp -o fib && ./fib",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fib(32) = 2178309\n609 tareas, hilos que las hicieron: 4\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-openmp",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wno-unknown-pragmas fib.cpp -o fib && ./fib",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fib(32) = 2178309\n609 tareas, hilos que las hicieron: 1\n",
+      "errores": ""
+    }
+  ]
+}

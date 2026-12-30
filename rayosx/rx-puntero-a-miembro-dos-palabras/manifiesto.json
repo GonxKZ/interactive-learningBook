@@ -1,0 +1,39 @@
+{
+  "id": "rx-puntero-a-miembro-dos-palabras",
+  "titulo": "Las dos palabras de un puntero a función miembro",
+  "archivo": "miembro.cpp",
+  "capas": [
+    {
+      "id": "ir-o2",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ir-o2",
+      "de": "return &Pieza::girar;",
+      "contiene": "{ i64, i64 }",
+      "texto": "Devuelve dos números de 64 bits. El primero es la dirección de `girar` y el segundo, un cero."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "return &Pieza::pintar;",
+      "contiene": "i64 17",
+      "texto": "Aquí el primero no es una dirección. Es 1 más 16, el sitio de `pintar` en la tabla de funciones virtuales."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "(pieza.*accion)();",
+      "contiene": "test",
+      "texto": "Mira si el primer número es impar. Si lo es, la función es virtual y hay que buscarla en la tabla del objeto."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "recolectar-basura/cadena",
+  "titulo": "Marcar una lista muy larga",
+  "archivos": [
+    "cadena.c"
+  ],
+  "pasos": [
+    {
+      "id": "corta",
+      "titulo": "Cien mil nodos",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra cadena.c -o cadena && ./cadena 100000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100000 marcados"
+        }
+      }
+    },
+    {
+      "id": "larga",
+      "titulo": "Un millón",
+      "orden": "./cadena 1000000",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "con-lista",
+      "titulo": "Un millón, con la lista de pendientes",
+      "orden": "./cadena 1000000 con-lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000000 marcados"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

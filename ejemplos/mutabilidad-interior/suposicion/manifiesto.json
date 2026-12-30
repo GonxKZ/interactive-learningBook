@@ -1,0 +1,67 @@
+{
+  "id": "mutabilidad-interior/suposicion",
+  "titulo": "Leer dos veces",
+  "archivos": [
+    "leer.rs",
+    "leer.cpp",
+    "molde.rs",
+    "celda.rs",
+    "a-escondidas.rs"
+  ],
+  "pasos": [
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 --crate-type=lib -C opt-level=2 --emit=asm=salida.s leer.rs && grep -v '^[[:space:]]*\\.' salida.s | grep -v '^\\.L'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_celda:"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -O2 -S leer.cpp -o salida.s && grep -v '^[[:space:]]*\\.' salida.s | grep -v '^\\.L' | grep -v '^[0-9]:$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "normal:"
+        }
+      }
+    },
+    {
+      "id": "molde",
+      "titulo": "Cambiar a la fuerza",
+      "orden": "rustc --edition 2024 molde.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "assigning to `&T` is undefined behavior"
+      }
+    },
+    {
+      "id": "celda",
+      "titulo": "Una celda hecha a mano",
+      "orden": "rustc --edition 2024 celda.rs && ./celda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    },
+    {
+      "id": "a-escondidas",
+      "titulo": "El mismo molde, en dos pasos",
+      "orden": "rustc --edition 2024 a-escondidas.rs -o sin && echo \"sin optimizar: $(./sin)\" && rustc --edition 2024 -C opt-level=2 a-escondidas.rs -o con && echo \"optimizado: $(./con)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin optimizar: 2\noptimizado: 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

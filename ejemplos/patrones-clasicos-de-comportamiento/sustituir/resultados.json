@@ -1,0 +1,29 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/sustituir",
+  "huella": "327ab2b7354853dd2604b917601a75f2520c1a561d45057eaf1bcd81f92e556a",
+  "huellas": {
+    "manifiesto": "3535fa708491bcb7aa47d7d033312c8f82f9dadef4ee10a397631ce2b9e92b65",
+    "archivos": [
+      {
+        "nombre": "sustituir.cpp",
+        "huella": "34326e9e2c0683b5352b7673381653599911dcbb3a1cfd9e92225c8433321647"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:42:17.215Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror sustituir.cpp -o sustituir && ./sustituir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se pintan el cielo, el mar y el barco, y se deshace\n  con una pila se borra el barco\n  con una cola se borra el cielo\nsale lo último que se metió, de mil veces\n  con una pila 1000\n  con una cola 244\n",
+      "errores": ""
+    }
+  ]
+}

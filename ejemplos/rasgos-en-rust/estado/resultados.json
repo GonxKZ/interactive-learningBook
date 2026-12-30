@@ -1,0 +1,53 @@
+{
+  "id": "rasgos-en-rust/estado",
+  "huella": "c08b02355a9168235b38f06d0329dd4a29fadefde6ed2d0f658e699987d74d29",
+  "huellas": {
+    "manifiesto": "17d0a86dde8ae724dab10a789a79342c925fc8eba753c88b518fa3012ab8d1a9",
+    "archivos": [
+      {
+        "nombre": "archivo.rs",
+        "huella": "c418d407ba9d198262ba8e30a155d50192083396e323c9884b49f8c15d2f8d91"
+      },
+      {
+        "nombre": "cerrado.rs",
+        "huella": "41792b2a3762580e6c3e23dc6e35b20d9b9b7cc76ea5ec3efe9f91de1156a458"
+      },
+      {
+        "nombre": "viejo.rs",
+        "huella": "5003361649849dba7e5c62a30c4dd4af5fab57b36132eb97cb24f400de97ff94"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:41:35.771Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "archivo",
+      "orden": "rustc --edition 2024 archivo.rs && ./archivo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abre notas.txt\nlo que hay en notas.txt\n24 bytes\ncierra notas.txt\n",
+      "errores": ""
+    },
+    {
+      "id": "cerrado",
+      "orden": "rustc --edition 2024 cerrado.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0599]: no method named `leer` found for struct `Archivo<Cerrado>` in the current scope\n  --> cerrado.rs:36:28\n   |\n 6 | struct Archivo<Estado> {\n   | ---------------------- method `leer` not found for this struct\n...\n36 |     println!(\"{}\", archivo.leer());\n   |                            ^^^^ method not found in `Archivo<Cerrado>`\n   |\n   = note: the method was found for `Archivo<Abierto>`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+    },
+    {
+      "id": "viejo",
+      "orden": "rustc --edition 2024 viejo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `archivo`\n  --> viejo.rs:37:20\n   |\n35 |     let archivo = Archivo::nuevo(\"notas.txt\").abrir();\n   |         ------- move occurs because `archivo` has type `Archivo<Abierto>`, which does not implement the `Copy` trait\n36 |     let cerrado = archivo.cerrar();\n   |                           -------- `archivo` moved due to this method call\n37 |     println!(\"{}\", archivo.leer());\n   |                    ^^^^^^^ value borrowed here after move\n   |\nnote: `Archivo::<Abierto>::cerrar` takes ownership of the receiver `self`, which moves `archivo`\n  --> viejo.rs:27:15\n   |\n27 |     fn cerrar(self) -> Archivo<Cerrado> {\n   |               ^^^^\n\nwarning: unused variable: `cerrado`\n  --> viejo.rs:36:9\n   |\n36 |     let cerrado = archivo.cerrar();\n   |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_cerrado`\n   |\n   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nerror: aborting due to 1 previous error; 1 warning emitted\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "punteros-inteligentes/arbol",
+  "huella": "9a93c4bf86633804a53a72842028dc1610aa9f989a0f15b515cf0713c243b9c3",
+  "huellas": {
+    "manifiesto": "b9ee915ca963eab29d0ff0824a1ce5bf3dd3894a0725206268ca3be4d7135243",
+    "archivos": [
+      {
+        "nombre": "arbol.cpp",
+        "huella": "df7f8efbf23bc37847b924acb62299313f4106fa5d85d93e15280ac9628f51cc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:35:23.626Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address arbol.cpp -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "juego/texturas/suelo\nmuere juego\nmuere texturas\nsuelo\nmuere suelo\n",
+      "errores": ""
+    }
+  ]
+}

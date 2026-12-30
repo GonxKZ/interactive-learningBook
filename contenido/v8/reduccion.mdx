@@ -1,0 +1,569 @@
+En la CPU, sumar una lista es un bucle de una línea. El total va en un registro y cada número se le añade cuando le toca. En la GPU ese bucle lo ejecutaría un solo hilo, mientras decenas de miles esperan sin hacer nada.
+
+Repartir los números es fácil, porque el índice de cada hilo ya dice cuáles le tocan. Lo malo viene después. Cada hilo acaba con su propia suma en su propio registro, y nosotros queríamos una. Para juntarlas, los hilos tienen que pasarse datos y esperarse, y ahí es donde se va el tiempo.
+
+En 2007, Mark Harris, de NVIDIA, contó cómo lo había resuelto él. Escribió siete versiones del mismo kernel y las probó en una G80 con cuatro millones de enteros. Las siete daban la misma suma. La primera tardaba 8,054 milisegundos y la séptima 0,268, treinta veces menos <F id="17-2007-harris-reduction-cuda" en="p. 34" />.
+
+Vamos a repetir ese camino en la RTX 4070 de este portátil, con dieciséis veces más números. Uno de los arreglos de Harris se ha convertido con los años en un error de programación, otro no arreglaba lo que parecía, y la cuenta final no se parece a la suya.
+
+## Sumar por parejas
+
+<Desarrolla tema="un-arbol-por-bloque" />
+
+Con ocho números y ocho hilos, lo más rápido es sumar por parejas. En la primera vuelta, cuatro hilos suman cada uno dos números. Quedan cuatro sumas. En la segunda, dos hilos las juntan de dos en dos, y en la tercera uno solo suma lo que queda.
+
+```text
+5   2   0   9   4   4   1   6
+  7       9       8       7
+     16              15
+             31
+```
+
+Son siete sumas, las mismas que haría un bucle, porque cada una quita un número de en medio y al final tiene que quedar uno. Lo que cambia es la espera. El bucle da siete pasos seguidos y el árbol, tres. Con 128 números son siete vueltas, una por cada vez que 128 se puede partir por dos, y con mil millones serían treinta.
+
+Se puede hacer porque a los enteros les da igual dónde estén los paréntesis. Juntar muchos valores en uno de esta manera se llama <Define id="reduccion-paralela">reducción</Define>. Sirve la suma, y también el producto, el máximo o el *y* bit a bit. La resta no, porque (9 − 4) − 3 y 9 − (4 − 3) dan resultados distintos. Los `float` tampoco lo cumplen del todo, y al final del capítulo veremos cuánto se nota.
+
+Para que un hilo sume su número y el de otro, los dos números tienen que estar donde ambos los vean. Dentro de un bloque ese sitio es la <T id="memoria-compartida-de-bloque">memoria compartida</T>, y se esperan con la <T id="barrera-de-bloque">barrera</T> `__syncthreads()`:
+
+<Codigo ejemplo="reduccion/por-niveles" archivo="suma.cu" region="kernel" />
+
+Hasta la primera barrera, cada hilo copia su número a la memoria compartida. Los que se pasan del final de la lista ponen un cero, que no cambia la suma. Después viene el árbol. En cada vuelta, `d` es la distancia entre los dos números que se suman. Con `d` igual a 1, el hilo 0 suma los sitios 0 y 1, el hilo 2 suma el 2 y el 3, y los impares no hacen nada. Con `d` igual a 2, el hilo 0 suma el 0 y el 2, y el hilo 4 suma el 4 y el 6. La barrera de cada vuelta impide que alguien recoja una suma que todavía no está hecha. Al acabar, el total del bloque está en `s[0]` y el hilo 0 lo escribe en la memoria global.
+
+En el laboratorio, los 32 hilos de un warp suman así 32 números. Allí las distancias van al revés, de 16 a 1, y dentro de un rato verás por qué. Avanza vuelta a vuelta y fíjate en cuántos carriles trabajan.
+
+<Laboratorio id="lab12" escena="simt/arbol-de-reduccion" />
+
+### Un lanzamiento por nivel
+
+Un bloque de 128 hilos resuelve 128 números, y nosotros tenemos 2²⁶, que son 67 108 864. Hacen falta 524 288 bloques, y cada uno deja una suma parcial. Queda otra lista, más corta, con el mismo problema.
+
+No se puede seguir en el mismo kernel, porque `__syncthreads()` solo junta a los hilos de un bloque. Harris explica por qué CUDA no tenía una barrera para todos. En una GPU con muchos procesadores, el circuito saldría caro. Y si un bloque se quedara esperando a otro que todavía no ha entrado, no acabaría nunca, así que habría que lanzar solo los bloques que caben a la vez <F id="17-2007-harris-reduction-cuda" en="p. 4" />. El <T id="lanzamiento-cooperativo">lanzamiento cooperativo</T> que se añadió años después tiene todavía ese límite.
+
+La salida es terminar. Cuando un kernel acaba, el siguiente que se lanza en el mismo <T id="stream-cuda">stream</T> ve todo lo que ha escrito, y eso hace de barrera para la GPU entera. Lanzamos el mismo kernel una y otra vez, y cada vez lee lo que dejó el anterior:
+
+<Codigo ejemplo="reduccion/por-niveles" archivo="suma.cu" region="niveles" />
+
+Los parciales se turnan entre dos vectores, `a` y `b`. Con uno solo, un bloque escribiría su suma encima de números que otro no ha leído todavía.
+
+<Predice id="cuantos-lanzamientos" pregunta="¿Cuántas veces se lanza el kernel hasta que queda un solo número?">
+  <Opcion>Dos</Opcion>
+  <Opcion correcta>Cuatro</Opcion>
+  <Opcion>Siete</Opcion>
+  <Opcion>Veintiséis</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reduccion/por-niveles" paso="ejecutar" />
+
+Cada lanzamiento divide la lista por 128, que es 2⁷. Partimos de 2²⁶, y 26 entre 7 son 3,7, así que con tres lanzamientos no basta. En el cuarto quedan 32 números, y los otros 96 hilos del bloque ponen ceros.
+
+  </Respuesta>
+</Predice>
+
+Casi todo el trabajo está en el primer nivel. Los demás leen entre todos 528 416 números, menos del 1 % de los del primero. Lo que ocurra en ese primer lanzamiento decide el tiempo.
+
+## Lo más deprisa que se puede leer
+
+<Desarrolla tema="medir-contra-el-techo" />
+
+Antes de mejorar nada, conviene saber hasta dónde se puede llegar. Cada número ocupa 4 bytes y pide una suma. ¿Qué es más caro, traerlo o sumarlo?
+
+En cada <T id="sm">SM</T> de Ada hay 64 carriles que saben sumar enteros <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="p. 10" />, y esta GPU tiene 36 SM. Son 2304 sumas por ciclo, así que los 67 millones caben en unos 29 000 ciclos. A mil millones de ciclos por segundo, que para esta GPU es ir despacio, son 29 microsegundos.
+
+Traerlos es otra cosa, porque son 268 millones de bytes y esta GPU, como vimos en <C id="memoria-global-de-gpu">Memoria global</C>, lee como mucho a 249 GB/s. A esa velocidad tardan 1,08 milisegundos, casi cuarenta veces más que las sumas.
+
+Por eso una reducción se mide en GB/s. Una versión que lea a 249 no se puede mejorar, por muy bien que sume. Una que lea a 100 está perdiendo el tiempo en algo que no es leer, y merece la pena buscar en qué. Harris hizo la misma cuenta. Su G80 podía leer a 86,4 GB/s <F id="17-2007-harris-reduction-cuda" en="p. 6" /> y su primera versión leía a 2,083 <F id="17-2007-harris-reduction-cuda" en="p. 10" />.
+
+## Warps casi vacíos que cuestan como llenos
+
+<Desarrolla tema="version-1-ramas-divergentes" />
+
+El kernel que acabas de leer es la versión 1 de Harris. Para ver qué tiene de malo, este programa repite sus índices en la CPU, sin sumar nada. Recorre los 128 hilos de un bloque y en cada vuelta apunta en cuántos de los cuatro warps hay alguien sumando y cuántos carriles trabajan en ellos.
+
+<Codigo ejemplo="reduccion/quien-trabaja" archivo="contar.cpp" region="versiones" />
+
+Las versiones 2 y 3 vienen en los dos apartados siguientes. De momento, mira solo la primera.
+
+<Predice id="quinta-vuelta" pregunta="En la quinta vuelta `d` vale 16, así que suman los hilos múltiplos de 32. ¿Cómo quedan repartidos entre los warps?">
+  <Opcion>En un solo warp, con cuatro carriles trabajando</Opcion>
+  <Opcion>En dos warps, con dos carriles en cada uno</Opcion>
+  <Opcion correcta>En los cuatro warps, con un carril en cada uno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reduccion/quien-trabaja" paso="version-1" />
+
+Los hilos 0, 32, 64 y 96 son el primer carril de cada warp. La última columna, la de las pasadas, la explicamos en la versión siguiente.
+
+  </Respuesta>
+</Predice>
+
+Los hilos que suman están repartidos por igual, de manera que hasta la quinta vuelta los cuatro warps tienen trabajo. Un warp con un carril activo ocupa lo mismo que uno lleno, porque lanza las mismas instrucciones, así que las cinco primeras vueltas cuestan igual aunque en la primera haya 64 sumas y en la quinta solo cuatro. Es el mismo desperdicio de la <T id="divergencia-de-warp">divergencia</T>, llevado al extremo.
+
+Harris añade otra queja. El operador `%` le parece muy lento <F id="17-2007-harris-reduction-cuda" en="p. 9" />. Vamos a mirar las dos cosas por separado, porque aquí no pesan lo mismo.
+
+### Lo que cuesta un resto
+
+Esta es una vuelta del bucle en SASS, sacada del kernel compilado para esta GPU:
+
+<Salida ejemplo="reduccion/versiones" paso="vuelta-con-resto" />
+
+El `if` no ha dejado ningún salto. Las cinco instrucciones que calculan la dirección, leen, suman y escriben llevan delante `@!P1`, que las apaga en los carriles a los que no les toca. Aun así, los cuatro warps las lanzan todas en todas las vueltas, y la mayoría está ahí para calcular `t % (2 * d)`.
+
+El compilador ha escrito la división a mano. Pasa el divisor a coma flotante, saca su inverso con `MUFU.RCP`, vuelve a los enteros, multiplica y corrige el resultado hasta dos veces, por si se ha quedado corto. Son 17 instrucciones de las 28 de la vuelta. NVIDIA avisa de que una división entera o un resto pueden llegar a veinte, y da el remedio. Si el divisor es una potencia de dos, el resto son los bits de abajo <F id="17-2026-nvidia-cuda-best-practices-13-5" en="p. 76" />. Con `2 * d` siempre lo es:
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-1-con-mascara.cu" compara="version-1.cu" region="arbol" />
+
+<Salida ejemplo="reduccion/versiones" paso="vuelta-con-mascara" />
+
+De 28 instrucciones se queda en 12. El reparto entre los warps no ha cambiado y siguen trabajando los mismos carriles. Guarda esta variante, porque dentro de un momento va a decir algo que las siete de Harris no dicen.
+
+## Las mismas sumas en menos warps
+
+<Desarrolla tema="version-2-conflictos-de-bancos" />
+
+La segunda versión junta a los que trabajan. En lugar de preguntar a cada hilo si le toca, le da las sumas a los primeros. El hilo `t` hace la suma número `t` de la vuelta, que está en el sitio `2 * d * t`.
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-2.cu" compara="version-1.cu" region="arbol" />
+
+<Salida ejemplo="reduccion/quien-trabaja" paso="version-2" />
+
+Ahora la primera vuelta la hacen dos warps llenos, la segunda uno lleno, y las demás uno cada vez más vacío. Los otros warps hacen la comparación y esperan en la barrera.
+
+Mira la columna de las pasadas, que cuenta solo las de los números que cambian en la vuelta (con los que se leen saldría el triple, y en todas las versiones por igual). La memoria compartida tiene 32 <T id="banco-de-memoria-compartida">bancos</T>, y si varios carriles de un warp piden palabras distintas del mismo banco, salen de una en una. En la segunda vuelta, los 32 carriles piden las palabras 0, 4, 8 y así hasta la 124. Caen en ocho bancos, cuatro en cada uno, y hacen falta cuatro pasadas donde podría bastar una. Es un <T id="conflicto-de-bancos">conflicto de bancos</T>, y puedes verlo aquí con ese mismo paso:
+
+<Laboratorio id="lab12" escena="bancos/el-paso-que-lo-estropea" />
+
+En total son 23 pasadas, las mismas que en la versión 1. No es casualidad. En cada vuelta, las dos versiones tocan las mismas palabras. Imagina la memoria compartida como filas de 32, una palabra por banco. Las palabras de una vuelta están en las mismas columnas de todas las filas, así que cada fila que se toca pide su propia pasada. En la versión 1 cada fila la pide un warp distinto, y en la 2 las piden entre uno o dos, de manera que la cola se ha mudado de sitio y sigue siendo igual de larga.
+
+En la G80, este cambio dividió el tiempo por 2,33 <F id="17-2007-harris-reduction-cuda" en="p. 13" />. Aquí también mejora. Pero hemos cambiado dos cosas a la vez, porque con los warps medio vacíos se ha ido también el `%`. Para saber cuál de las dos era, está la variante que hemos guardado. <Epi c="observacion">En esta GPU, la versión 1 con la máscara tarda lo mismo que la versión 2, con menos de un 3 % de diferencia.</Epi> Juntar a los hilos aquí no ha servido de nada. Lo que se notaba era la división. Hicimos también la prueba contraria, una versión 2 en la que todos los hilos calculan el mismo resto sin necesitarlo, y vuelve a tardar como la 1. En la tabla del final están las cuatro.
+
+Quien midiera solo las siete versiones le echaría la culpa a la divergencia. Si dos cambios van juntos, la medida no dice cuál de los dos ha sido.
+
+## El árbol desde la otra punta
+
+<Desarrolla tema="version-3-direccionamiento-secuencial" />
+
+Los conflictos aparecen porque las sumas se van separando de vuelta en vuelta. Harris le dio la vuelta al bucle. En la primera, el hilo `t` suma los sitios `t` y `t + 64`. Las 64 sumas quedan en la primera mitad, unas al lado de otras. En la segunda, la distancia es 32, después 16, y así hasta 1 <F id="17-2007-harris-reduction-cuda" en="p. 14 y 15" />.
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-3.cu" compara="version-1.cu" region="arbol" />
+
+<Salida ejemplo="reduccion/quien-trabaja" paso="version-3" />
+
+Los que trabajan son siempre los primeros hilos, sin huecos, y tocan palabras seguidas. Un warp entero saca las suyas en una pasada, y de 23 hemos bajado a 8. En las cinco últimas vueltas siguen sobrando carriles, pero son de un solo warp y con menos de uno no se puede sumar.
+
+Hay una diferencia que la tabla no enseña. Las dos primeras versiones suman vecinos, y los números se juntan en el orden en el que estaban. Esta empieza sumando el 0 con el 64. A los enteros les da igual. A una operación en la que *a·b* no sea *b·a*, como multiplicar matrices o pegar trozos de texto, no, y con ella solo valen las dos primeras.
+
+En la G80, el cambio valió otras dos veces <F id="17-2007-harris-reduction-cuda" en="p. 16" />. <Epi c="observacion">Aquí, la versión 3 apenas mejora a la 2.</Epi> Las pasadas dicen dónde se hace cola, y no cuánto pesa esa cola al lado de las siete barreras, de la lectura y de lo que cuesta arrancar medio millón de bloques. Para verlo por dentro harían falta los contadores de la GPU, que en este portátil solo puede leer el administrador.
+
+## La mitad de los hilos leía un número y se iba
+
+<Desarrolla tema="version-4-sumar-al-cargar" />
+
+En la primera vuelta de la versión 3 suman 64 hilos de 128. Los otros 64 han leído un número, lo han dejado en la memoria compartida y ya no vuelven a hacer nada. Harris les dio trabajo. Cada hilo lee dos números en vez de uno, los suma en un registro y deja la suma <F id="17-2007-harris-reduction-cuda" en="p. 17 y 18" />.
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-4.cu" compara="version-3.cu" region="kernel" />
+
+El árbol no cambia, y ahora se ocupa de 256 números en vez de 128. Para leer los mismos bytes hacen falta la mitad de bloques, la mitad de árboles y la mitad de barreras.
+
+Cuando los datos están en la memoria global, este es el último cambio que se nota. <Epi c="observacion">Con 256 MiB, la versión 4 ya lee a menos de un 5 % del máximo, y ninguna de las siguientes la mejora en más de un 2 %.</Epi> No pueden. Desde aquí, la GPU espera a la memoria, y lo que haga de más mientras tanto sale gratis.
+
+Seguimos porque no todos los datos vienen de la memoria global. Si los números los acaba de escribir otro kernel y caben en los 32 MiB de la L2, llegan cuatro veces más deprisa, y entonces lo que frena vuelve a ser el kernel.
+
+## Cuando el warp ya no va a la par
+
+<Desarrolla tema="version-5-el-ultimo-warp" />
+
+Cuando `d` baja a 32, todos los que trabajan son del mismo warp. En 2007, los 32 hilos de un warp iban atados. Ejecutaban a la vez la misma instrucción <F id="17-2007-harris-reduction-cuda" en="p. 21" />, y Harris lo aprovecha. Si los 32 leen en el mismo momento y escriben en el mismo momento, no hace falta barrera entre una vuelta y la siguiente, y el `if` tampoco ahorra nada, porque el warp avanza igual con todos los carriles o con uno. Quitó las dos cosas en las seis últimas vueltas, y el tiempo bajó de 0,965 a 0,536 milisegundos <F id="17-2007-harris-reduction-cuda" en="p. 23" />.
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-5.cu" region="ultimo-warp" />
+
+La palabra `volatile` obliga a leer y a escribir la memoria en cada línea. Sin ella, el compilador podría guardarse `s[t]` en un registro hasta el final y los demás hilos no verían sus sumas.
+
+Escribir así, dando por hecho que los 32 hilos ejecutan cada línea a la vez sin haberlo pedido en ningún sitio, se llama <Define id="programacion-sincrona-por-warp">programación síncrona por warp</Define>. Dejó de valer con Volta, porque desde entonces cada hilo tiene su propio contador de programa y nada promete que vayan a la par (es la <T id="planificacion-independiente-de-hilos">planificación independiente</T>). El hardware procura llevarlos juntos, que es lo que le conviene, y por eso estos programas siguen dando bien casi siempre.
+
+Vamos a buscar el casi. Los dos kernels siguientes ponen un 1 en cada uno de los 64 sitios y los suman con las seis vueltas de 2007, escritas como un bucle:
+
+<Codigo ejemplo="reduccion/a-la-par" archivo="warp.cu" region="a-la-par" />
+
+<Codigo ejemplo="reduccion/a-la-par" archivo="warp.cu" region="kernels" />
+
+En el segundo, los 16 primeros carriles llegan a la función por una rama del `if` y los otros 16 por la otra. Cada hilo hace exactamente las mismas cuentas que en el primero, y el primero escribe 64.
+
+<Predice
+  id="sesenta-y-cuatro-unos"
+  pregunta="¿Qué escribe el segundo, compilado con optimización para esta GPU?"
+  ejemplo="reduccion/a-la-par"
+  paso="ejecutar"
+>
+  <Opcion>64</Opcion>
+  <Opcion>32</Opcion>
+  <Opcion salida="en dos ramas                  525">525</Opcion>
+  <Opcion>Un número distinto en cada ejecución</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reduccion/a-la-par" paso="ejecutar" />
+
+La GPU ha ejecutado entera la rama de los carriles 16 a 31 y después la otra. Cuando el carril 0 va a buscar `s[16]`, tendría que haber un 2, que es lo que hay ahí después de una vuelta. Encuentra un 48, porque el carril 16 ya ha hecho las seis. Con las dos mitades en ese orden, la cuenta da 525 cada vez. Si hubiera empezado por la otra mitad, saldrían 48.
+
+Compilado para el depurador, el mismo programa acierta:
+
+<Salida ejemplo="reduccion/a-la-par" paso="depurar" />
+
+  </Respuesta>
+</Predice>
+
+El `if` que rompe la suma no cambia lo que hace ningún hilo. Un compilador que repartiera el código así por su cuenta no estaría incumpliendo nada. Yuan Lin y Vinod Grover, de NVIDIA, lo dicen de esta clase de programas. Que funcionen depende de un comportamiento que puede cambiar de una GPU a otra, de una versión de CUDA a otra y hasta de una ejecución a la siguiente <F id="17-2018-lin-warp-level-primitives" en="§Implicit Warp-Synchronous Programming is Unsafe" />.
+
+El kernel que da 64 tiene el mismo defecto. No se ve en el resultado, pero hay una herramienta que sí lo ve, el detector de carreras de `compute-sanitizer`:
+
+<Salida ejemplo="reduccion/a-la-par" paso="sanitizador" />
+
+Hay un aviso por cada vuelta menos la primera. Un hilo lee el sitio que otro ha escrito en la vuelta anterior, y entre las dos cosas no hay nada que las ordene. En la primera vuelta no pasa, porque se leen los sitios 32 a 63 y esos no los escribe nadie.
+
+### Esperarse solo dentro del warp
+
+`__syncwarp()` hace esperar a los hilos de un warp, y solo a ellos. Cada vuelta necesita dos. La primera va entre leer y escribir, para que nadie pise un número que otro no ha leído. La segunda va después de escribir, para que la vuelta siguiente encuentre las sumas nuevas <F id="17-2018-lin-warp-level-primitives" en="§Warp Synchronization" />.
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-5-con-espera.cu" region="ultimo-warp" />
+
+Es fácil poner solo la segunda, y el artículo de Lin y Grover la enseña precisamente como error. Con las dos, el kernel de las dos ramas da 64 y el detector no encuentra nada:
+
+<Salida ejemplo="reduccion/a-la-par" paso="sanitizador-con-espera" />
+
+<Epi c="observacion">Con 256 MiB, las esperas no se notan. Con los datos en la L2 cuestan un poco, menos de una décima parte.</Epi> Es un precio pequeño por una suma que está bien aunque los hilos se separen, y desde aquí usaremos esta versión.
+
+## Que el compilador sepa cuántos son
+
+<Desarrolla tema="version-6-desenrollar-con-plantillas" />
+
+En todos los lanzamientos `blockDim.x` ha valido 128, pero al compilar eso no se sabe. El kernel tiene que preguntar en cada vuelta si ha acabado. Harris puso el tamaño del bloque como parámetro de una plantilla <F id="17-2007-harris-reduction-cuda" en="p. 25 y 26" />. Cada tamaño da un kernel distinto, y dentro de él `HILOS` es una constante.
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-6.cu" region="arbol" />
+
+Con la constante a la vista, el compilador sabe que `d` empieza en 64 y que a la siguiente ya es 32. Escribe esa única vuelta sin bucle y sin pregunta. Harris lo desenrollaba a mano, con un `if` por cada tamaño posible. Hoy lo hace nvcc.
+
+En la G80, el tiempo bajó 1,41 veces <F id="17-2007-harris-reduction-cuda" en="p. 28" />. <Epi c="observacion">Aquí no cambia.</Epi> A la versión 5 le quedaba una sola vuelta de bucle, y quitarla no se nota.
+
+La idea vale más que esta medida. En la versión 1, basta con escribir un 128 donde el bucle decía `blockDim.x`, sin tocar el `%`. De todo el kernel, estas son las instrucciones de lógica, las barreras y, si quedara alguna, la del inverso:
+
+<Salida ejemplo="reduccion/constante" paso="mascaras" />
+
+El compilador ha desenrollado las siete vueltas. En cada una conoce `d`, y en vez de dividir comprueba los bits de abajo con las máscaras 1, 3, 7 y así hasta la última. No queda ningún `MUFU.RCP`. Muchas de las cuentas lentas de un kernel están ahí porque el compilador no sabe algo que tú sí.
+
+## Más números y menos esperas
+
+<Desarrolla tema="version-7-varios-elementos-por-hilo" />
+
+Con el árbol hay un derroche que hasta ahora hemos ido tapando. Para sumar 1024 números con 1024 hilos hacen falta diez vueltas. La GPU guarda sitio para 10 240 sumas y solo se hacen 1023.
+
+Si a cada hilo le damos varios números, primero los suma él solo, sin esperar a nadie. Después viene el árbol, con menos hilos y menos vueltas. Con 128 hilos, cada uno suma sus ocho números en siete pasos, y el árbol pone otros siete. Catorce pasos en lugar de diez, y la octava parte de los hilos. De 10 240 sitios hemos pasado a 1792.
+
+Usar un algoritmo secuencial mientras hay de sobra para todos, y pasar al paralelo cuando queda poco, se llama <Define id="cascada-de-algoritmos">cascada de algoritmos</Define>. Harris la justifica con el teorema de Brent, que acota lo que tarda un cálculo cuando hay menos procesadores que cosas por hacer a la vez. Para una reducción de *N* números sale a cuenta usar unos *N* / log *N* hilos, y dice que en la práctica le ha ido mejor con menos todavía <F id="17-2007-harris-reduction-cuda" en="p. 30 y 31" />.
+
+<Ecuacion id="ec-pasos-de-una-cascada" />
+
+Baja *b* poco a poco y mira qué pasa con los pasos. Las primeras veces, quitar la mitad de los hilos no cuesta casi nada. Llega un momento en el que cada mitad que quitas dobla el tiempo.
+
+En una GPU, lo que hay que decidir es cuántos bloques se lanzan. Aquí lanzamos 16 por SM, 576 en total, y a cada hilo le tocan unos 910 números:
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-7.cu" region="kernel" />
+
+El `for` es el <T id="bucle-de-paso-de-rejilla">bucle de paso de rejilla</T>. Cada hilo da saltos del tamaño de la rejilla entera, y así los 32 de un warp leen en cada vuelta 32 números seguidos, que son justo una línea de 128 bytes. Si cada uno se llevara un tramo de la lista, los 32 tirarían cada vez de 32 líneas distintas.
+
+En un SM caben a la vez doce bloques de 128 hilos, porque el tope son 1536. Con 16 por SM quedan algunos esperando fuera, y en cuanto uno termina entra otro. Los 576 parciales se juntan con un segundo lanzamiento de un solo bloque, y los cuatro niveles se han quedado en dos.
+
+## Pasarse los números de registro a registro
+
+<Desarrolla tema="reducir-con-barajados" />
+
+Dentro de un warp hay un camino más corto que la memoria compartida. Con un <T id="shuffle-de-warp">barajado</T>, cada carril lee directamente el registro de otro:
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-8.cu" region="warp" />
+
+`__shfl_down_sync(máscara, x, d)` le da al carril *c* la `x` del carril *c + d*. Con distancias 16, 8, 4, 2 y 1, el carril 0 termina con la suma de los 32. A los que pedirían más allá del 31 les vuelve su propio valor <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="p. 659" />, y acumulan sumas que nadie va a mirar. La máscara `0xffffffff` dice que participan los 32 carriles, y la función los espera antes de mover nada. Es la misma espera que antes poníamos a mano.
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-8.cu" region="kernel" />
+
+Cada warp acaba con una suma, y en un bloque de 256 hilos son ocho. Cada uno deja la suya en la memoria compartida, y el primer warp las recoge después de la barrera y las suma de la misma manera.
+
+Lo que queda por hacer es juntar los bloques. En lugar de escribir una lista de parciales y volver a lanzar, el primer hilo de cada bloque añade su suma al total con `atomicAdd`. Es la <T id="privatizacion">privatización</T> de siempre. Cada bloque hace su cuenta aparte y solo se junta con los demás al final, así que en toda la suma hay 216 atómicos. Con eso basta un lanzamiento. El total tiene que empezar en cero, y de eso se encarga quien llama.
+
+### Instrucciones que hacen más
+
+<Desarrolla tema="cargas-anchas" />
+
+Faltan dos ahorros, y los dos son instrucciones que hacen más. `__reduce_add_sync` suma los 32 carriles de una vez, en las GPU de clase 8.0 en adelante y solo con enteros <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="p. 658" />. Y si el vector se lee como `int4`, cada hilo trae 16 bytes con una sola carga:
+
+<Codigo ejemplo="reduccion/versiones" archivo="version-9.cu" region="kernel" />
+
+El `suelto` es para las longitudes que no son múltiplo de cuatro, en las que sobran uno, dos o tres números que no llenan un `int4`. Quitando las cuentas de los índices, el kernel entero son estas nueve instrucciones:
+
+<Salida ejemplo="reduccion/versiones" paso="sass-9" />
+
+`LDG.E.128` lee los cuatro enteros, y `LDG.E`, el suelto. El primer `REDUX.SUM` suma el warp, `STS` deja la suma, `BAR.SYNC` espera al bloque, `LDS` la recoge y el segundo `REDUX.SUM` junta los ocho warps. El tercero no lo hemos escrito nosotros. Lo pone el compilador delante del atómico, por si llegaran a él varios carriles a la vez, como vimos en <C id="comunicacion-entre-hilos-de-gpu">Hilos que se pasan datos</C>. `RED` es el atómico.
+
+Leer 16 bytes de una vez ahorra instrucciones y no ahorra ni un byte. Con los datos en la L2 se nota, y esta versión es la más rápida de todas. Desde la memoria global, los bytes son los mismos y el tiempo queda casi igual.
+
+<RayosX id="rx-reduccion-moderna-en-sass" />
+
+## Cuánto se gana hoy
+
+<Desarrolla tema="de-30-veces-a-1-7" />
+
+Toca medirlas todas en la misma tanda, con 256 MiB que vienen de la memoria global. Al lado van CUB y Thrust, dos bibliotecas de NVIDIA que ya traen la reducción hecha.
+
+<Predice id="cuanto-se-gana-hoy" pregunta="Harris pasó de la primera versión a la última yendo treinta veces más rápido. En esta GPU, con 256 MiB, ¿cuánto más rápida es la 9 que la 1?">
+  <Opcion>Unas treinta veces, como en 2007</Opcion>
+  <Opcion>Unas diez veces</Opcion>
+  <Opcion>Unas cuatro veces</Opcion>
+  <Opcion correcta>Menos de dos veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reduccion/versiones" paso="medir" />
+
+La última columna es la de los 256 MiB. Entre paréntesis van los GB/s, para comparar con los 249 del máximo.
+
+  </Respuesta>
+</Predice>
+
+Las versiones son las mismas y los arreglos también. Lo que ha cambiado es el sitio que había para mejorar. La primera versión de Harris usaba el 2,4 % de lo que podía dar la memoria de su G80, así que por encima quedaba sitio para ir cuarenta veces más deprisa. En la 4070, la primera versión ya usa más de la mitad.
+
+La G80 tenía 128 núcleos CUDA <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="p. 11" /> y 86,4 GB/s. Esta tiene 4608 y una memoria de 256 GB/s sobre el papel. Es treinta y seis veces más de lo primero y tres veces más de lo segundo. De las instrucciones de sobra que en 2007 costaban treinta veces, buena parte se ejecuta ahora mientras llega el dato siguiente.
+
+La lámina pone las versiones en fila, con lo que quita cada una y lo que tardaba en la G80.
+
+<Lamina id="lam-siete-reducciones" />
+
+### La caché que cambiaba la respuesta
+
+<Desarrolla tema="la-l2-cambia-la-medida" />
+
+Harris medía con cuatro millones de enteros, que son 16 MiB. Lo natural era repetir su medida con su tamaño, y es lo primero que hicimos. Salió una mejora varias veces mayor que la que acabas de ver, y no era la de la memoria.
+
+La G80 no tenía L2 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="p. 11" />. La nuestra tiene 32 MiB, y 16 caben enteros. La primera repetición trae los datos y todas las demás los encuentran allí, así que para medir la memoria con ese tamaño hay que echarlos antes de cada intento. El programa lee 96 MiB de otra cosa, tres veces lo que cabe:
+
+<Codigo ejemplo="reduccion/versiones" archivo="medir.cu" region="vaciar" />
+
+La primera vez lo hicimos escribiendo, con un `memset`, y las versiones rápidas tardaban un 40 % de más. Una caché llena de datos escritos tiene que mandarlos a la memoria antes de soltarlos, y por el mismo camino por el que venían los nuestros. Leer no deja nada pendiente.
+
+<Epi c="observacion">Con la caché vaciada, las versiones de la 4 a la 9 vuelven a tardar casi lo mismo unas que otras, y leen casi a la misma velocidad que con 256 MiB.</Epi> Con los datos dentro, siguen mejorando hasta la última.
+
+Las dos medidas son buenas y contestan a preguntas distintas. Si tu reducción va detrás de un kernel que acaba de escribir esos 16 MiB, la tuya es la de la caché llena. Si suma un vector que ocupa media memoria, es la otra. Antes de copiar una optimización de un artículo, mira de dónde venían sus datos y de dónde vienen los tuyos.
+
+En el instrumento, cambia el tamaño del vector y mira dónde se juntan las líneas de las nueve versiones.
+
+<Instrumento id="ins-tamano-y-techo" />
+
+## Las que ya están escritas
+
+<Desarrolla tema="cub-y-thrust-para-reducir" />
+
+Escribir la reducción ha servido para entenderla. En un programa de verdad se llama a una biblioteca, y NVIDIA publica dos con el mismo repositorio. Thrust se parece a los algoritmos de la biblioteca de C++. CUB está más cerca del hardware y busca ir tan deprisa como permita cada GPU <F id="17-2026-nvidia-cccl-overview" en="§Overview" />. Con Thrust es una línea:
+
+<Codigo ejemplo="reduccion/bibliotecas" archivo="sumar.cu" region="thrust" />
+
+`thrust::device` dice que los punteros son de la GPU, y el 0 del final es el valor con el que empieza la cuenta. Devuelve un `int` a la CPU, así que tiene que esperar a que la GPU acabe y traer el resultado.
+
+CUB pide más:
+
+<Codigo ejemplo="reduccion/bibliotecas" archivo="sumar.cu" region="cub" />
+
+Se llama dos veces. La primera, con un puntero nulo, no suma nada y contesta cuántos bytes necesita para sus parciales. La segunda hace la suma y deja el resultado en la memoria de la GPU, sin esperar y sin traerlo. Parece incómodo, y es justo lo que quieres dentro de un bucle, porque el hueco se pide una sola vez y el kernel siguiente puede usar el total sin que haya cruzado el bus.
+
+<Epi c="observacion">En la tabla de antes, CUB va a la par de nuestra versión 8, y Thrust tarda más que cualquiera de las dos.</Epi> Por dentro, <Epi c="implementacion">Thrust llama a CUB</Epi>, y además pide y suelta su hueco en cada llamada y espera el resultado.
+
+Una versión propia tiene sentido cuando la suma va pegada a otro cálculo. Si el kernel que produce los datos los va sumando mientras los tiene en los registros, nadie tiene que volver a leer los 256 MiB.
+
+## Y si los números están en la CPU
+
+<Desarrolla tema="reducir-en-la-cpu-y-en-la-gpu" />
+
+Hasta aquí los datos ya estaban en la GPU. Si están en la CPU, primero hay que llevarlos, y con las velocidades que hemos ido midiendo en el libro se puede saber qué conviene sin escribir ni un programa.
+
+| Quién suma 256 MiB | Por dónde pasan | A cuánto | Tarda al menos |
+|---|---|---|---|
+| La GPU, con los datos allí | Su memoria | 249 GB/s | 1,1 ms |
+| Un hilo de la CPU | La memoria principal | 34 GB/s | 8 ms |
+| Todos los hilos de la CPU | La memoria principal | 89,6 GB/s como mucho | 3 ms |
+| La GPU, con los datos en la CPU | El bus y su memoria | 13 GB/s | 20 ms y 1,1 más |
+
+Los 34 GB/s son los que daba un hilo en <C id="dram">DRAM por dentro</C>, y los 89,6, los que prometen sus módulos. Los 13 del bus son de <C id="cruzar-el-bus">Cruzar el bus</C>.
+
+Un solo hilo de la CPU acaba antes de que hayan cruzado la mitad de los datos. La GPU podría sumar en un tiempo cero y perdería igual. Con una suma por número no hay cálculo que compense el viaje.
+
+Las cosas cambian si los datos se usan más de una vez. El viaje se paga una sola, y cada recorrido ahorra casi dos milisegundos frente a una CPU que aprovechara toda su memoria. Con once recorridos ya gana la GPU. Y si los números los ha calculado ella, la pregunta es la contraria, y traerlos a la CPU para sumarlos sería el error.
+
+## Con coma flotante, el orden se nota
+
+<Desarrolla tema="sumas-de-coma-flotante" />
+
+Cambiemos los enteros por 16 777 216 `float` entre 0 y 1. En <C id="error-numerico" a="cambiar-el-orden-cambia-el-resultado">Cuando sumar está mal</C> viste que cambiar el orden cambia el resultado. Una reducción no hace otra cosa que cambiar el orden, y además decide ella cuál.
+
+Este kernel es la versión 3 con `float`. Lo lanzamos por niveles, con 64, 128 y 256 hilos por bloque:
+
+<Codigo ejemplo="reduccion/orden" archivo="orden.cu" region="arbol" />
+
+En otra prueba, el primer nivel es el mismo y los 131 072 parciales se añaden a un total con un atómico por bloque, cada uno cuando llega:
+
+<Codigo ejemplo="reduccion/orden" archivo="orden.cu" region="un-atomico-por-bloque" />
+
+Para comparar, la CPU suma la lista en orden, una vez en `float` y otra en `double`. Esta última se equivoca tan poco que la daremos por exacta.
+
+<Predice id="quien-se-aleja-mas" pregunta="¿Cuál se aleja más de la suma exacta?">
+  <Opcion correcta>La CPU sumando en orden, en `float`</Opcion>
+  <Opcion>El árbol con 256 hilos por bloque</Opcion>
+  <Opcion>El árbol con 64 hilos por bloque</Opcion>
+  <Opcion>La de los atómicos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reduccion/orden" paso="ejecutar" />
+
+La CPU se pasa en 1223 unidades. Los árboles se quedan a menos de una, y los atómicos, a unas pocas.
+
+  </Respuesta>
+</Predice>
+
+La suma en orden falla por lo que ya sabes de los escalones. Cuando el total pasa de 2²², que es la mitad del camino, los `float` van de 0,5 en 0,5, y cada número que llega, entre 0 y 1, se convierte en un 0, en un 0,5 o en un 1. Casi todo el error nace en esa segunda mitad. Unos redondeos suben y otros bajan, y lo que queda al final depende de los números. Con otros habría salido otra cifra, a veces por debajo de la exacta.
+
+En el árbol se suman siempre cosas de un tamaño parecido, y cada número pasa por 24 sumas, mientras que en la CPU los primeros pasan por dieciséis millones. La <T id="cota-de-error">cota</T> lo dice en cifras. Con 24 sumas, γ₂₄ vale 1,4 · 10⁻⁶ y el error no puede pasar de unos 12. Con dieciséis millones de sumas seguidas, *nu* vale casi 1 y la cota no promete nada.
+
+<Instrumento id="ins-orden-de-suma" escena="arbol-llano" />
+
+El tamaño del bloque también se nota. Los tres árboles tienen 24 pisos y ponen los paréntesis en sitios distintos, y uno de los tres acaba en el `float` de al lado. NVIDIA lo avisa en su documento sobre coma flotante <F id="17-2026-nvidia-floating-point-13-5" en="§5.3, p. 20 del PDF" />.
+
+Con los atómicos hay algo más. Los parciales son los mismos en los cuatro intentos, y lo que cambia es el orden en el que llegan, que depende de cómo se reparten los bloques entre los SM y no lo decide el programa. <Epi c="observacion">En cada intento sale un número distinto, o casi en cada uno.</Epi> Con `float`, el atómico por bloque de las versiones 8 y 9 tendría ese defecto.
+
+CUB no lo tiene. <Epi c="implementacion">La documentación de `cub::DeviceReduce`, en la versión que trae CUDA 13.4, promete que la misma GPU repite el resultado, y avisa de que otra de distinta clase puede dar otro.</Epi> También dice que no admite operaciones en las que cambie algo al dar la vuelta a los operandos, las que dejaba fuera nuestra versión 3.
+
+## Cómo se sabe que está bien
+
+<Desarrolla tema="verificar-una-reduccion" />
+
+Con enteros se pide igualdad, sin margen. La referencia es un bucle de la CPU con el total en `long long`, y los datos se eligen para que la suma quepa en un `int`. Con 64 millones de números, en cuanto la media llega a 32 ya no cabe.
+
+Los datos de prueba tienen que ser distintos entre sí. Un vector de unos parece cómodo y tapa muchos errores. Un kernel que lea dos veces el mismo dato y se salte otro suma lo mismo. Los programas de este capítulo usan `i % 10`.
+
+Las longitudes también tienen que ser raras, porque en los bordes es donde se escapan los índices. Nos pasó con la versión 9. La primera que escribimos no tenía las líneas del `suelto`, acertaba con 2²² y con 2²⁶, y así estuvo hasta que alguien la probó con tres números. Estas son todas las versiones con doce longitudes, entre 2 y 16 777 215, y en la última línea aquella:
+
+<Salida ejemplo="reduccion/versiones" paso="longitudes" />
+
+Con `float` hay que permitir una diferencia, y decidirla antes de mirar el resultado. La referencia es la suma en `double`. El margen sale de la cota, y en el ejemplo de antes era 12. Si el error pasa de ahí, el fallo está en el kernel y no en el redondeo. Lo que no sirve es comparar con el bucle en `float` de la CPU, que es justo el que más se equivocaba.
+
+Y hay errores que el resultado no enseña. La versión 5 de Harris da la suma buena en esta GPU, con enteros y con cualquier tamaño que hemos probado. Solo la delata el detector de carreras. Pásalo una vez por cada kernel en el que unos hilos lean lo que otros escriben, aunque los números salgan bien.
+
+Una reducción tira casi todo lo que calcula. Por el camino aparecen las sumas de miles de trozos, y al final queda un número. Muchos programas necesitan precisamente las de en medio. Si cada hilo quiere escribir unos cuantos resultados en un mismo vector, tiene que saber cuántos han escrito todos los anteriores a él, y eso es una suma distinta para cada hilo. El árbol de este capítulo no la da, porque va pisando sus propios parciales. Cómo sacarlas todas de una vez se cuenta en <C id="scan-e-histograma">Sumas de prefijos, histogramas y ordenar</C>.
+
+## Ejercicios
+
+<Ejercicio id="niveles-de-la-version-4" titulo="Menos bloques, ¿menos niveles?" tipo="lapiz">
+
+La versión 4 suma 256 números por bloque en vez de 128. Calcula cuántos lanzamientos y cuántos bloques hacen falta en total para 2²⁶ y para 2²⁴ enteros, con la versión 3 y con la 4.
+
+<Pista>
+
+Cada nivel divide la lista por 2⁷ o por 2⁸, y si no es exacto se redondea hacia arriba.
+
+</Pista>
+
+<Solucion>
+
+Con 2²⁶, la versión 3 lanza 524 288, 4096, 32 y 1 bloques, 528 417 en total. La versión 4 lanza 262 144, 1024, 4 y 1, que son 263 173. Los niveles son cuatro en los dos casos, porque 26 / 8 = 3,25 también se redondea a cuatro.
+
+Con 2²⁴ sí cambia. La versión 3 necesita cuatro niveles y la 4 se queda en tres, porque 24 es múltiplo de 8.
+
+El error más fácil es dividir los exponentes y quedarse con la parte entera. El último nivel, aunque sea para juntar dos números, hay que lanzarlo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ocho-unos" titulo="Ocho unos mal sumados" tipo="lapiz">
+
+Repite a mano el experimento de las dos ramas, en pequeño. Hay ocho sitios con un 1 y cuatro carriles, que hacen tres vueltas con distancias 4, 2 y 1. ¿Cuánto vale `s[0]` si los cuatro van a la par? ¿Y si los carriles 2 y 3 hacen sus tres vueltas antes de que empiecen el 0 y el 1?
+
+<Pista>
+
+En cada vuelta, los carriles que van juntos leen todos antes de que escriba ninguno. Apunta los sitios 0 a 3 después de cada vuelta. Los sitios 4 a 7 no cambian nunca.
+
+</Pista>
+
+<Solucion>
+
+A la par, los sitios 0 a 3 pasan de 1, 1, 1, 1 a 2, 2, 2, 2, después a 4, 4, 3, 3 y en la última `s[0]` es 4 + 4 = 8.
+
+Si van antes el 2 y el 3, dejan un 6 en `s[2]` y un 4 en `s[3]`. Entonces empiezan el 0 y el 1. Con distancia 4 suman un 1 cada uno y tienen 2 y 2. Con distancia 2 recogen lo que han dejado los otros, y quedan 8 y 6. Con distancia 1, `s[0]` es 14.
+
+El carril 0 tenía que sumar ocho unos y ha contado algunos varias veces. Lo recogido en `s[2]` ya llevaba dentro el `s[3]`, y ese 3 lo vuelve a sumar por el lado del carril 1.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-warps-en-el-laboratorio" titulo="Darle la vuelta al bucle" tipo="instrumento">
+
+En la mesa del árbol de reducción, cambia el kernel para que un bloque de 64 hilos sume 64 números. Hay que poner `m[64]`, 64 hilos por bloque, y que `s` empiece en 32. Ejecútalo, toca la línea `m[i] += m[i + s]` y apunta cuántas veces se ha lanzado. Después cambia el bucle por el de la versión 1, con `s` de 1 a 32 y la condición `i % (2 * s) == 0`. Antes de ejecutarlo, piensa cuántas veces se lanzará ahora.
+
+<Pista>
+
+Con dos warps, en la versión 1 los hilos que suman están repartidos entre los dos hasta que solo queda uno.
+
+</Pista>
+
+<Solucion>
+
+Con el bucle de la versión 3 se lanza seis veces, una por vuelta, porque los hilos que trabajan caben siempre en el primer warp. Con el de la versión 1 se lanza once. Son dos veces en cada una de las cinco primeras vueltas, una por warp, y una en la última.
+
+Las sumas son 63 en los dos casos. Con un solo warp no se ve ninguna diferencia, y por eso la escena del principio no la enseñaba. Hacen falta por lo menos dos para que el trabajo se pueda repartir mal.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="escribir-el-maximo" titulo="El máximo de un vector" tipo="codigo">
+
+Escribe un kernel que encuentre el máximo de un vector de enteros con un solo lanzamiento, con barajados dentro del warp y un atómico al final. Pruébalo con un millón y tres números, todos negativos.
+
+<Pista>
+
+La función atómica es `atomicMax`. Piensa con qué valor empieza el total y qué pone un hilo al que no le toca ningún número.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="reduccion/maximo" archivo="maximo.cu" region="kernel" />
+
+<Salida ejemplo="reduccion/maximo" paso="ejecutar" />
+
+El valor que no cambia una suma es el 0. El que no cambia un máximo es `INT_MIN`, el menor entero que hay. Con un 0, y todos los números negativos, el kernel contestaría 0, que ni siquiera está en el vector. Para eso eran los negativos.
+
+Aquí hace el atómico el primer carril de cada warp y no se usa la memoria compartida. Son 1728 atómicos en lugar de 216, y el kernel es más corto. `__reduce_max_sync` ahorraría además las cinco vueltas.
+
+La máscara `0xffffffff` exige que los 32 carriles lleguen al barajado. Llegan todos, porque el `for` que no da ninguna vuelta no saca a nadie del kernel.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-respuestas-en-un-viaje" titulo="La suma, el mínimo y el máximo" tipo="diseno">
+
+En cada paso de una simulación quieres saber la suma, el mínimo y el máximo de un vector de 256 MiB que está en la memoria de la GPU. Con CUB son tres llamadas. ¿Cuánto tardan como poco, y cómo lo harías tú?
+
+<Pista>
+
+Cuenta los bytes que se leen en cada caso, no las operaciones.
+
+</Pista>
+
+<Solucion>
+
+Cada llamada vuelve a leer los 256 MiB, y a 249 GB/s son 1,08 milisegundos. Las tres pasan de 3,2.
+
+Un kernel propio lee cada número una vez y le hace tres cosas mientras lo tiene en un registro. Las operaciones se multiplican por tres y los bytes siguen siendo los mismos. Como las cuentas son unas cuarenta veces más baratas que la lectura, el tiempo se queda cerca de 1,1. Con la versión 9 hay que llevar tres acumulados por hilo, reducirlos con `__reduce_add_sync`, `__reduce_min_sync` y `__reduce_max_sync`, y acabar con tres atómicos.
+
+Tampoco hace falta escribirlo entero. `cub::DeviceReduce::Reduce` admite tu propia operación, y si le das los números convertidos en una estructura con los tres valores, una sola llamada los calcula a la vez.
+
+Y mejor aún, si el vector lo escribe otro kernel, esas tres cuentas se pueden hacer allí, antes de guardarlo. Entonces no se lee nada.
+
+</Solucion>
+
+</Ejercicio>

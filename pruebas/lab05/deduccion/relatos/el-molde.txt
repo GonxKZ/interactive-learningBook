@@ -1,0 +1,46 @@
+Lo que queda en el hueco
+El parámetro es un patrón de cartón con un hueco, `T`. Bájalo sobre el tipo de `nombre` y mira qué parte tapa el cartón y qué parte asoma.
+
+── La historia
+1. [Preparar la pareja `const T *x` sobre `nombre`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+     · pareja-1-1 linea
+2. [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+     · capa-1-1-1 linea
+3. [Apoyar `const T` sobre `const char`] `const T` sobre `const char`. El hueco se queda con lo que hay debajo: `char`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-2 hueco-1-1 linea
+4. [Decidir `T`] De `T` solo habla una pareja, y dice `char`.
+     · hueco-1-1 linea
+5. [Escribir la función que sale] Con `T = char`, los parámetros quedan así: `f(const char *)`.
+     · funcion-1 linea
+6. [Pasar `nombre`] `nombre` llega a `const char *` tal como es.
+     · llegada-1-1 linea
+
+linea · La línea = Compila
+  `f(nombre);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T> void f(const T *x)` = Vale
+    Tiene un hueco: `T`.
+    pareja-1-1 · `const T *x` sobre `nombre` = Encaja
+      `nombre` es un lvalue de tipo `const char *const`. Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3. Se pone `const T *` encima de `const char *`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `*` sobre `*` = Coinciden
+        `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+        capa-1-1-2 · `const T` sobre `const char` = `T = char`
+          `const T` sobre `const char`. El hueco se queda con lo que hay debajo: `char`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
+          → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `T` = `char`
+      De `T` solo habla una pareja, y dice `char`.
+    funcion-1 · Lo que sale del patrón = `f(const char *)`
+      Con `T = char`, los parámetros quedan así: `f(const char *)`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `nombre` en `const T *x` = Llega
+      `nombre` llega a `const char *` tal como es.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+── La pregunta
+¿Qué vale `T` en `f(nombre)`?
+(x) `char`
+( ) `const char`
+( ) `const char*`
+( ) `const char* const`
+`T = char`. El último `const` se cae antes de empezar, porque `x` es una copia del puntero. El `*` coincide con el del patrón, y el `const` que queda ya lo pone él. Lo que no está escrito en el patrón es lo que va en `T`.

@@ -1,0 +1,63 @@
+{
+  "id": "rx-argumentos-en-otro-orden",
+  "titulo": "Las mismas dos llamadas, en dos órdenes",
+  "archivo": "llamar.cpp",
+  "capas": [
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "compilador": "clang",
+      "opciones": "-std=c++23"
+    },
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O0"
+    },
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "clang",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2 -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "int llamar() { return sumar(a(), b()); }",
+      "contiene": "Function 'b' 'int ()'",
+      "texto": "La llamada a `b` cuelga de la de `sumar`, al mismo nivel que la de `a`. El árbol no dice cuál de las dos se hace antes."
+    },
+    {
+      "capa": "ir",
+      "de": "int llamar() { return sumar(a(), b()); }",
+      "contiene": "_Z1av",
+      "texto": "Clang lo decide aquí. A partir de esta línea ya hay un orden, `a` y después `b`."
+    },
+    {
+      "capa": "gcc",
+      "de": "int llamar() { return sumar(a(), b()); }",
+      "contiene": "call\t_Z1bv",
+      "texto": "GCC empieza por `b`. Aparta el resultado en `ebx` mientras llama a la otra."
+    },
+    {
+      "capa": "gcc",
+      "de": "int llamar() { return sumar(a(), b()); }",
+      "contiene": "mov\tesi, ebx",
+      "texto": "Lo que devolvió `b` va al segundo argumento. El orden de las llamadas ha cambiado, y el de los argumentos no."
+    },
+    {
+      "capa": "clang",
+      "de": "int llamar() { return sumar(a(), b()); }",
+      "contiene": "call\t_Z1av",
+      "texto": "Clang empieza por `a` y aparta el suyo en el mismo registro."
+    }
+  ]
+}

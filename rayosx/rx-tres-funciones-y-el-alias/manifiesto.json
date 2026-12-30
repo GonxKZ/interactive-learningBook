@@ -1,0 +1,37 @@
+{
+  "id": "rx-tres-funciones-y-el-alias",
+  "titulo": "Tres funciones que solo cambian en los tipos",
+  "archivo": "pregunta.c",
+  "capas": [
+    {
+      "id": "clang",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "sin-tipos",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -masm=intel -fno-strict-aliasing"
+    },
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "clang",
+      "contiene": "mov\teax, dword ptr [rdi]",
+      "texto": "Vuelve a leer. `b` podría ser la misma dirección que `a`, y entonces ahí hay un 2."
+    },
+    {
+      "capa": "clang",
+      "contiene": "mov\tdword ptr [rsi], 1073741824",
+      "texto": "Es el `2.0f`. Sus 32 bits, leídos como un entero, son 1 073 741 824."
+    }
+  ]
+}

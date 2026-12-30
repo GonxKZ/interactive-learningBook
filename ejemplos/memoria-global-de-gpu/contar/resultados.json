@@ -1,0 +1,29 @@
+{
+  "id": "memoria-global-de-gpu/contar",
+  "huella": "b74a1e513707c83b7ca8c54f20007f06ed7e7ca775cc35132430a1a5ce570913",
+  "huellas": {
+    "manifiesto": "d545c39c082fbd0e2f347d8eb1f12c13bb447d5efe9b6622e168c29be2a6af85",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "2f8e8b73cb012950d258ccae9ceb5705cb6a322fb426af82624412bec38afc52"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:42:56.436Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++20 -O2 -Wall contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                   sectores  lineas    usado\nfloat seguidos                            4       1    100 %\nfloat seguidos, 4 bytes corridos          5       2     80 %\ndouble seguidos                           8       2    100 %\ndouble de tres en tres                   24       6     33 %\nfloat en orden contrario                  4       1    100 %\nun float de una matriz, por columna       32      32     12 %\nfloat al azar en 1 MiB                   32      32     12 %\ntodos el mismo float                      1       1     12 %\n",
+      "errores": ""
+    }
+  ]
+}

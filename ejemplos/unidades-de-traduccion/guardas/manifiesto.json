@@ -1,0 +1,68 @@
+{
+  "id": "unidades-de-traduccion/guardas",
+  "titulo": "La misma cabecera incluida dos veces",
+  "archivos": [
+    "particula.h",
+    "dos-veces.c",
+    "suelo.h",
+    "dos-suelos.c",
+    "con-guarda.h",
+    "guardada.c",
+    "una-vez.h",
+    "copiada.c"
+  ],
+  "pasos": [
+    {
+      "id": "ediciones",
+      "titulo": "La `struct` repetida, en dos ediciones de C",
+      "orden": "for edicion in c17 c23; do for c in gcc clang; do\n  printf \"%-5s  -std=%s  \" $c $edicion\n  $c -std=$edicion -c dos-veces.c 2> /dev/null && echo compila || echo error\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc    -std=c23  compila"
+        }
+      }
+    },
+    {
+      "id": "c17",
+      "titulo": "El error de C17",
+      "orden": "gcc -std=c17 -c dos-veces.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "redefinition of"
+      }
+    },
+    {
+      "id": "suelo",
+      "titulo": "La función repetida, en C23",
+      "orden": "gcc -std=c23 -c dos-suelos.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "redefinition of"
+      }
+    },
+    {
+      "id": "guardada",
+      "titulo": "Lo que queda de `guardada.c`",
+      "orden": "gcc -std=c23 -E -P guardada.c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "struct particula una;"
+        }
+      }
+    },
+    {
+      "id": "copiada",
+      "titulo": "`#pragma once` y una copia del archivo",
+      "orden": "mkdir copia; cp una-vez.h copia/\nfor fecha in 2026-01-01 2026-01-02; do\n  touch -d 2026-01-01 una-vez.h; touch -d $fecha copia/una-vez.h\n  for c in gcc clang; do\n    printf \"la copia es del %s  %-5s  \" $fecha $c\n    $c -std=c23 -c copiada.c 2> /dev/null && echo compila || echo error\n  done\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2026-01-01  gcc    compila"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

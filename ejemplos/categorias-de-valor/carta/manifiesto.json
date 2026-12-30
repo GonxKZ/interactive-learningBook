@@ -1,0 +1,31 @@
+{
+  "id": "categorias-de-valor/carta",
+  "titulo": "El texto de una carta que se muere",
+  "archivos": [
+    "carta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "una",
+      "titulo": "Con una sola función",
+      "orden": "g++ -std=c++23 -g -fsanitize=address carta.cpp -o carta && ./carta",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Con una para cada caso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOS -g -fsanitize=address carta.cpp -o carta && ./carta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Querida Ada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,25 @@
+{
+  "id": "prefijos/desplegar",
+  "titulo": "Cada hilo escribe un número distinto de resultados",
+  "archivos": [
+    "desplegar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro hilos que escriben ocho números",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 desplegar.cu -o desplegar && ./desplegar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 numeros: 7 7 7 2 5 5 5 5"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 6000
+      }
+    }
+  ],
+  "determinista": true
+}

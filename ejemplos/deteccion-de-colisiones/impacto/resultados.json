@@ -1,0 +1,29 @@
+{
+  "id": "deteccion-de-colisiones/impacto",
+  "huella": "ac321a63d6b7d0bf83691d1a7c31e4b9b64c410299be6960280c9d749cc4b722",
+  "huellas": {
+    "manifiesto": "03a46a83a932bb81c9dae89666ebc705e523f61d340ce30b1aa39c17898de2e0",
+    "archivos": [
+      {
+        "nombre": "impacto.cpp",
+        "huella": "da3640913a7d8f7de083937483bbc06138a2f6de498118875a562da99b56da37"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:44.507Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror impacto.cpp -o impacto && ./impacto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  punta de apoyo    avanzando    partiendo     instante\n           40 mm           14           10       0.5400\n           20 mm           26           11       0.5200\n           10 mm           51           12       0.5100\n            5 mm          101           13       0.5050\n          2.5 mm          201           11       0.5024\n         1.25 mm          401           12       0.5012\na 5,5 radianes por paso: antes a 0.49 m, después a 0.97 m, y a la mitad a -0.77 m\n",
+      "errores": ""
+    }
+  ]
+}

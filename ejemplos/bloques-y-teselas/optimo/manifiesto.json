@@ -1,0 +1,25 @@
+{
+  "id": "bloques-y-teselas/optimo",
+  "titulo": "Una caché que conoce el futuro y otra que no",
+  "archivos": [
+    "optimo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los fallos de cada una",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra optimo.cpp -o optimo && ./optimo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el futuro"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

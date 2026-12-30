@@ -1,0 +1,20 @@
+{
+  "id": "antes-de-los-lenguajes/ensamblador",
+  "titulo": "Un ensamblador de dos pasadas para la máquina de dieciséis celdas",
+  "archivos": ["ensamblador.c", "producto.txt"],
+  "pasos": [
+    {
+      "id": "ensamblar",
+      "titulo": "Enseña la tabla de símbolos y los números que salen",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra ensamblador.c -o ensamblador && ./ensamblador producto.txt",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "mal-escrito",
+      "titulo": "Una etiqueta con una letra cambiada",
+      "orden": "sed 's/JUMP otra/JUMP orta/' producto.txt > mal.txt && ./ensamblador mal.txt",
+      "espera": { "clase": "termina-con", "codigo": 1 }
+    }
+  ],
+  "determinista": true
+}

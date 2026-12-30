@@ -1,0 +1,32 @@
+{
+  "id": "inicializacion/estrechar",
+  "huella": "bbdb23d1aaf78134f257e8d9ded7c872ed68419096ce8dec3ea76966970cd06b",
+  "huellas": {
+    "manifiesto": "5fb8ceadb4525d7ba3e1f8cd6505cc00ad33c766eeceee334388ed0af60ca284",
+    "archivos": [
+      {
+        "nombre": "cabe.cpp",
+        "huella": "3de753a2c8fbdfc349868f6d8feeae6f89c025463bbba81225560444490f0f1c"
+      },
+      {
+        "nombre": "tabla.sh",
+        "huella": "5677c874b87900dd3adb0837505d034ec9faec654084f9f761b7412bf15a23f1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:21:38.432Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "sh tabla.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        GCC    Clang\nint        {12.0}       error  error\nint        {3.7}        error  error\nchar       {65}         vale   vale\nchar       {300}        error  error\nchar       {n}          aviso  error\nunsigned   {-1}         error  error\nfloat      {0.1}        vale   vale\nfloat      {1e300}      error  error\nfloat      {16777217}   error  error\ndouble     {n}          aviso  error\nlong       {n}          vale   vale\nbool       {p}          aviso  error\n",
+      "errores": ""
+    }
+  ]
+}

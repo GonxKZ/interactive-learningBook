@@ -1,0 +1,29 @@
+{
+  "id": "herencia-y-despacho/pura-en-constructor",
+  "huella": "3e8d15387869e2016b6209517787067f1c0c6dfcba1e4b48ca75097f82916e1f",
+  "huellas": {
+    "manifiesto": "ef0339875672d49816a155fd96e35e561ef9d7b1956939f9d70b8d7a6289f74b",
+    "archivos": [
+      {
+        "nombre": "pura.cpp",
+        "huella": "9b6ceb7b321c666d96c3c4d16bb592900dbe133fc40eb67903159ecdc4b7dd15"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:23:04.178Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra pura.cpp -o pura && ./pura",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "pure virtual method called\nterminate called without an active exception\n"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "registros-de-gpu/textura",
+  "titulo": "Interpolar entre dos valores con la unidad de textura",
+  "archivos": [
+    "textura.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que devuelve la textura en ocho sitios",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 textura.cu -o textura && ./textura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.30078125    77.00"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

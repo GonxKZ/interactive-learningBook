@@ -1,0 +1,57 @@
+{
+  "id": "asincronia/cancelar",
+  "titulo": "Parar algo que está a medias",
+  "archivos": [
+    "limpia.py",
+    "mal.py",
+    "Interrumpe.java",
+    "Red.java"
+  ],
+  "pasos": [
+    {
+      "id": "limpia",
+      "titulo": "Una cancelación y un plazo",
+      "orden": "python3 limpia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ha acabado el plazo"
+        }
+      }
+    },
+    {
+      "id": "mal",
+      "titulo": "Dos que no hacen caso",
+      "orden": "python3 mal.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el otro hilo ha escrito el archivo"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Interrumpir un hilo de Java",
+      "orden": "java Interrumpe.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿le habían avisado? true"
+        }
+      }
+    },
+    {
+      "id": "red",
+      "titulo": "Interrumpir a uno que espera a la red",
+      "orden": "java Red.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hilo del sistema: un segundo después sigue esperando"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

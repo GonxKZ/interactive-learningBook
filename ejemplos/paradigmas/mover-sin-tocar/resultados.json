@@ -1,0 +1,30 @@
+{
+  "id": "paradigmas/mover-sin-tocar",
+  "huella": "73eb7a464ab0bab5b4029701ed1263fbfac9ea82600eef30d289f224131103ac",
+  "huellas": {
+    "manifiesto": "ff1e931ee9397355ac59b89325f520c68e65ce05fa9bc0ad8d0fc959e6cf609f",
+    "archivos": [
+      {
+        "nombre": "Pasos.java",
+        "huella": "485fc48f7255033bb93e9477827537ac2a4f78a99f22e5bb24c3925c67b1f5d5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:39:24.924Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "javac Pasos.java && java Pasos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la misma caja:     0 bytes\nuna caja por paso: 400001600 bytes\nacaban igual: true\n",
+      "errores": ""
+    }
+  ]
+}

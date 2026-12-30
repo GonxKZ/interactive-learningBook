@@ -1,0 +1,38 @@
+{
+  "id": "bajar-a-llvm/alloca-en-un-bucle",
+  "huella": "e243648692cafaf92a13b4f99c390847bce4a1c194f031f3babae71d337794fc",
+  "huellas": {
+    "manifiesto": "636bbece29c4c4329bd54a70313eccc07e71702cb32ffd42066ffa7288bcbedc",
+    "archivos": [
+      {
+        "nombre": "dentro.ll",
+        "huella": "00560fc60133388b1a90bf6c3498e03791f847251254ae8f08f245ebfb535bb4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:30:15.842Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "opt": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "clang -w -O0 dentro.ll -o dentro\n./dentro",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "mem2reg",
+      "orden": "opt -S -passes=mem2reg dentro.ll | sed -n '/^vuelta:/,/^$/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta:                                           ; preds = %vuelta, %entrada\n  %va.0 = phi i64 [ 0, %entrada ], [ %otra, %vuelta ]\n  %x = alloca i64, align 8\n  store i64 %va.0, ptr %x, align 4\n  %0 = load i64, ptr %x, align 4\n  %otra = add i64 %0, 1\n  %sigue = icmp slt i64 %otra, %n\n  br i1 %sigue, label %vuelta, label %fin\n\n",
+      "errores": ""
+    }
+  ]
+}

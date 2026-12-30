@@ -1,0 +1,10 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/sangria",
+  "titulo": "La sangría de Python, convertida en fichas",
+  "archivos": ["signo.py", "mezcla.py", "fichas.sh"],
+  "pasos": [
+    { "id": "fichas", "titulo": "Las fichas de cada línea", "orden": "sh fichas.sh signo.py", "espera": { "clase": "exito", "salida": { "contiene": "DEDENT return 1 NEWLINE" } } },
+    { "id": "mezcla", "titulo": "Un tabulador en una línea y ocho espacios en la otra", "orden": "python3 mezcla.py", "espera": { "clase": "no-compila", "diagnostico": "inconsistent use of tabs and spaces in indentation" } }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,227 @@
+/*
+ * Un telar: el número de cada fila, la columna F, los hilos y la columna L. A lo alto se cuenta en `--fila-alta`, y las
+ * bandas, las letras y los hilos usan la misma.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .telar {
+    --letra: 0.6875rem;
+    --patron: 1.875rem;
+    --cabeza: 1rem;
+    --numeros: 1.25rem;
+    --columna: 3rem;
+    --fila-alta: clamp(
+      22px,
+      (var(--alto-de-dibujo, 26rem) - var(--patron) - var(--cabeza) - 2.75rem) / var(--cuantas-filas),
+      2.25rem
+    );
+
+    display: grid;
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  .telar,
+  .telar * {
+    box-sizing: border-box;
+  }
+
+  .telar :where(b, i, small, sub, p) {
+    margin: 0;
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  /* — El patrón ————————————————————————————————————————————————————————————————— */
+
+  .telar__patron {
+    display: flex;
+    gap: 2px;
+    justify-self: center;
+    block-size: var(--patron);
+  }
+
+  .telar__patron > b {
+    display: grid;
+    place-items: center;
+    inline-size: 1.625rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    print-color-adjust: exact;
+  }
+
+  .telar__patron > [data-leida] {
+    border-color: var(--tinta);
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .telar__patron > [data-toca] {
+    border: 2px solid var(--acento);
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El marco ————————————————————————————————————————————————————————————————— */
+
+  .telar__marco {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--numeros) var(--columna) minmax(0, 1fr) var(--columna);
+  }
+
+  .telar__filas,
+  .telar__columna {
+    display: grid;
+    grid-template-rows: var(--cabeza) repeat(var(--cuantas-filas), var(--fila-alta));
+    font-family: var(--letra-codigo);
+  }
+
+  .telar__filas > span {
+    align-self: center;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+  }
+
+  .telar__columna {
+    position: relative;
+    text-align: center;
+  }
+
+  .telar__columna > small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+  }
+
+  .telar__columna > span {
+    display: flex;
+    gap: 1px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--linea-firme);
+    border-block-start-width: 0;
+    line-height: 1;
+  }
+
+  .telar__columna > small + span {
+    border-block-start-width: 1px;
+  }
+
+  .telar__columna sub {
+    align-self: end;
+    padding-block-end: 2px;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+    line-height: 1;
+    vertical-align: baseline;
+  }
+
+  .telar__columna > [data-tocada] {
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  .telar__columna > [data-tocada] > b {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Las bandas ————————————————————————————————————————————————————————————————— */
+
+  .telar__banda {
+    position: absolute;
+    inset-block-start: calc(var(--cabeza) + var(--desde) * var(--fila-alta));
+    block-size: calc(var(--cuantas) * var(--fila-alta));
+    pointer-events: none;
+    print-color-adjust: exact;
+  }
+
+  /* Las que quedan, del lado de F. */
+  .telar__ahora {
+    z-index: 1;
+    inset-inline: calc(var(--numeros) - 2px) calc(100% - var(--numeros) - var(--columna) - 2px);
+    border: 2.5px solid var(--tinta);
+    border-radius: 3px;
+  }
+
+  /* Las que se han mirado para llegar a ellas, del lado de L. */
+  .telar__miradas {
+    z-index: 1;
+    inset-inline: calc(100% - var(--columna) - 2px) -2px;
+    border: 1.5px dashed var(--tinta-secundaria);
+    border-radius: 3px;
+  }
+
+  /* — Los hilos ————————————————————————————————————————————————————————————————— */
+
+  .telar__hilos {
+    position: relative;
+    block-size: calc(var(--cuantas-filas) * var(--fila-alta));
+    margin-block-start: var(--cabeza);
+    margin-inline: 4px;
+  }
+
+  .telar__hilos > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    pointer-events: none;
+    stroke: var(--acento);
+    stroke-width: 2.25;
+  }
+
+  .telar__hilos path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .telar__hilos > i {
+    position: absolute;
+    inset-block-start: calc((var(--fila) + 0.5) * var(--fila-alta));
+    inset-inline-start: -2px;
+    inline-size: 8px;
+    block-size: 10px;
+    background: var(--acento);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    print-color-adjust: exact;
+    translate: 0 -50%;
+  }
+
+  .telar__quedan > span {
+    display: block;
+    align-content: center;
+    min-block-size: 24px;
+    font-size: 0.75rem;
+  }
+
+  .telar__quedan b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Con la letra al doble en un teléfono, el telar crece menos que la letra. */
+  @container vista (max-width: 12rem) {
+    .telar {
+      --letra: 15px;
+      --cabeza: 22px;
+      --numeros: 26px;
+      --columna: 58px;
+      --patron: 42px;
+      --fila-alta: 30px;
+
+      font-size: 18px;
+    }
+
+    .telar__patron > b {
+      inline-size: 30px;
+    }
+  }
+}

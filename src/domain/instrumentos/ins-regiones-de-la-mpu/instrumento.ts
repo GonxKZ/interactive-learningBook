@@ -52,7 +52,7 @@ export const mesaDeLaMpu: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'la-pantalla',
       titulo: 'La pantalla que se come una partícula',
       invitacion:
-        'El mismo programa, sin MPU y con una región sin permisos de 32 bytes en 0x20000820. Fíjate en la partícula 255.',
+        'El mismo programa, sin MPU y con una región sin permisos de 32 bytes en 0x20000820. Sigue los dos hasta que uno se pare.',
       configuracion: DEL_CAPITULO,
       comparar: {
         rotulos: ['Sin MPU', 'Con una región sin permisos'],

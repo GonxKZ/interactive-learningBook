@@ -1,0 +1,28 @@
+{
+  "id": "tipos-con-significado/dos-tipos",
+  "titulo": "Dos structs con un int dentro",
+  "determinista": true,
+  "archivos": [
+    "fuerte.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra fuerte.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "could not convert"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fuerte.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function"
+      }
+    }
+  ]
+}

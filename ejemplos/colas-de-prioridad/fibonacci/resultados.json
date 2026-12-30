@@ -1,0 +1,69 @@
+{
+  "id": "colas-de-prioridad/fibonacci",
+  "huella": "1bdd3a2d71c7a8fb006a8d5fa0eac20e69c3ed510d77e92399e5fcf47f10245e",
+  "huellas": {
+    "manifiesto": "a9abb420368a5fb6931bd9d0406aa028e3b87d317b66415db2de0972ea3639ca",
+    "archivos": [
+      {
+        "nombre": "fibonacci.hpp",
+        "huella": "79fc38c0ad97dbd6e05f3b9b53cbc3ca0c6e7be3c22c5b72fdba6e50d6e5356e"
+      },
+      {
+        "nombre": "dibujar.hpp",
+        "huella": "c07eeb048316c47c94b7fe314c5fec01090ea96811121474d92b5de1b6931f55"
+      },
+      {
+        "nombre": "ver.cpp",
+        "huella": "675926b6f6bf80488407ffd9daff14aa71e986b092dc9f2f14cf91eec105a3ae"
+      },
+      {
+        "nombre": "podar.cpp",
+        "huella": "7f8f6598f867df8885140e1a82cf58a5b918d5ce928b3d279f62e2bc7dac2df2"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "0e995330f3c274dea33333621642b02848631e25668cbca77075030c9c715748"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:06:17.927Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sacar",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se meten 17         3  7  9  12  15  18  22  25  28  31  34  40  45  50  60  66  71\nsale el 3, 15       7(9(15(28(66) 71) 22 34(50)) 12(25 45(60)) 18 31(40))\nsale el 7, 0        9(15(28(66) 71) 22 34(50))  12(25 45(60))  18  31(40)\nsale el 9, 3        12(25 45(60))  15(28(66) 31(34(50) 40) 71)  18(22)\n",
+      "errores": ""
+    },
+    {
+      "id": "bajar",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver bajar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar          7(9(15(28(66) 71) 22 34(50)) 12(25 45(60)) 18 31(40))\n71 baja a 5, 1      5  7(9(15*(28(66)) 22 34(50)) 12(25 45(60)) 18 31(40))\n28 baja a 4, 2      4(66)  5  7(9*(22 34(50)) 12(25 45(60)) 18 31(40))  15\n22 baja a 3, 2      3  4(66)  5  7(12(25 45(60)) 18 31(40))  9(34(50))  15\n",
+      "errores": ""
+    },
+    {
+      "id": "podar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 podar.cpp -o podar && ./podar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hijos de la raíz   nodos   después de podar\n               0       1                  1\n               1       2                  2\n               2       4                  3\n               3       8                  5\n               4      16                  8\n               5      32                 13\n               6      64                 21\n               7     128                 34\n               8     256                 55\n               9     512                 89\n              10    1024                144\n              11    2048                233\n              12    4096                377\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doscientas mil operaciones, con 295469 uniones y 74951 cortes, y siempre ha salido el menor\n",
+      "errores": ""
+    }
+  ]
+}

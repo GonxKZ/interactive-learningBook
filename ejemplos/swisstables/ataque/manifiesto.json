@@ -1,0 +1,45 @@
+{
+  "id": "swisstables/ataque",
+  "titulo": "Claves elegidas para que caigan todas en el mismo sitio",
+  "archivos": [
+    "suiza.hpp",
+    "ataque.cpp",
+    "ataque.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "Contra dos tablas de función conocida",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ataque.cpp -o ataque && ./ataque",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 40000 +\\d+\\.\\d\\d ms +\\d{3,}\\.\\d ms +\\d{3,}\\.\\d ms$"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Las mismas claves contra HashMap",
+      "orden": "rustc --edition 2024 -O ataque.rs -o ataque-rust && ./ataque-rust",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 40000 +\\d+\\.\\d\\d ms +\\(40000 dentro\\)$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "cpp",
+    "pregunta": "¿Cuánto se tarda en meter n claves elegidas para que choquen?",
+    "magnitud": "Tiempo de n inserciones",
+    "unidad": "ms",
+    "variable": "El número de claves",
+    "amenazas": [
+      "El procesador iba en modo de bajo consumo y con otros programas en marcha. Los tiempos sueltos no sirven, y lo que se mira es por cuánto se multiplican al doblar las claves.",
+      "De cada tamaño hay una sola medida del ataque, porque dura segundos."
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "dibujar-menos/esferas",
+  "huella": "7165855862c45f6ee381ed7c6129338667beabda089577bddaba199f1c1b5f23",
+  "huellas": {
+    "manifiesto": "853bb5324cba9490c75a704117c3e9c3e88bb7903fbb1b4c272328ced700f798",
+    "archivos": [
+      {
+        "nombre": "esferas.cpp",
+        "huella": "2c2402375414f7107664105eadc28b6cda8e9e874b7f6b065a1fc2c4b720574c"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "19080b4da8c679d977f19db49da00e04f7e17851b142bb8f73e748b50ea47aba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:04:09.813Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "bash contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "juntas    25,9 instrucciones por esfera, quedan 17133, huella 43256899f2c64671\ncolumnas  5,6 instrucciones por esfera, quedan 17133, huella 43256899f2c64671\n",
+      "errores": ""
+    }
+  ]
+}

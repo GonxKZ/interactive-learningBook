@@ -1,0 +1,30 @@
+{
+  "id": "prefijos/desplegar",
+  "huella": "ed325b78f6e51c4dd0c78cb10207ea256c24a8ea91bcf416cc37fef207a775c5",
+  "huellas": {
+    "manifiesto": "976b9839ebe7b582814d3af712d1b6a1bcd0812d128d4f3c61dcb11f8bb6ba19",
+    "archivos": [
+      {
+        "nombre": "desplegar.cu",
+        "huella": "b32d6108364c26f3013b431a42d1146aff6359f881f7d3415d5a55702df2697e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:14:33.351Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 desplegar.cu -o desplegar && ./desplegar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 numeros: 7 7 7 2 5 5 5 5\n",
+      "errores": ""
+    }
+  ]
+}

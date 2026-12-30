@@ -69,7 +69,8 @@ describe.each([
   it('dice de cada instrucción y de cada campo lo que se revisó al escribirlo', async () => {
     const vistas = new Set<string>();
     const esNueva = (texto: string): boolean => {
-      const plantilla = texto.replaceAll(NOMBRES_Y_NUMEROS, '·');
+      // `al` va entre comillas de código para que no se lea «al al». Por lo demás es un registro como otro.
+      const plantilla = texto.replaceAll('`', '').replaceAll(NOMBRES_Y_NUMEROS, '·');
       if (vistas.has(plantilla)) return false;
       vistas.add(plantilla);
       return true;

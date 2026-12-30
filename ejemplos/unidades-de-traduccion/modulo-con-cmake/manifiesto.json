@@ -1,0 +1,57 @@
+{
+  "id": "unidades-de-traduccion/modulo-con-cmake",
+  "titulo": "Un módulo construido con CMake y Ninja",
+  "archivos": [
+    "CMakeLists.txt",
+    "fisica.cppm",
+    "fisica.cpp",
+    "principal.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "construye",
+      "titulo": "El orden en que se hace todo",
+      "orden": "CXX=clang++ cmake -G Ninja -B obra > /dev/null\nninja -j1 -C obra | sed \"s|$PWD/||\"\n./obra/particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Generating CXX dyndep file"
+        }
+      }
+    },
+    {
+      "id": "necesita",
+      "titulo": "Lo que se averigua de `principal.cpp`",
+      "orden": "cat obra/CMakeFiles/particulas.dir/principal.cpp.o.ddi",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\"logical-name\": \"fisica\""
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "El orden que resulta",
+      "orden": "grep -v '^$\\|version\\|restat' obra/CMakeFiles/particulas.dir/CXX.dd | sed 's|CMakeFiles/particulas.dir/||g'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fisica.pcm"
+        }
+      }
+    },
+    {
+      "id": "con-make",
+      "titulo": "Con el generador de make",
+      "orden": "CXX=clang++ cmake -G \"Unix Makefiles\" -B otra 2>&1 | grep -A9 'Error' ",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Error"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

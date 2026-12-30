@@ -1,0 +1,25 @@
+{
+  "id": "reciclar-memoria-compartida/ordenes",
+  "titulo": "Todos los órdenes en que se mezclan un lector y quien libera",
+  "archivos": [
+    "ordenes.py"
+  ],
+  "pasos": [
+    {
+      "id": "buscar",
+      "titulo": "Probarlos todos con tres maneras de leer",
+      "orden": "python3 ordenes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "(falla(.|\\n)*){2}bien en los"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

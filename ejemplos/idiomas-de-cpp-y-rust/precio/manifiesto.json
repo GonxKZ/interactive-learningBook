@@ -1,0 +1,10 @@
+{
+  "id": "idiomas-de-cpp-y-rust/precio",
+  "titulo": "Cien mil chispas con los datos dentro y fuera",
+  "archivos": ["contar.hpp", "chispa.hpp", "chispa.cpp", "suma.cpp", "cuesta.sh", "disposicion.sh"],
+  "pasos": [
+    {"id": "disposicion", "titulo": "Lo que ve pahole en cada clase", "orden": "bash disposicion.sh", "espera": {"clase": "exito", "salida": {"contiene": "size: 8"}}, "limites": {"segundos": 300}},
+    {"id": "cuesta", "titulo": "Sumar un campo de cien mil", "orden": "bash cuesta.sh", "espera": {"clase": "exito", "salida": {"contiene": "barajadas"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

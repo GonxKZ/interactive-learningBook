@@ -1,0 +1,51 @@
+{
+  "id": "c-frente-a-cpp/constante-de-tamano",
+  "titulo": "Una constante como tamaño de un array",
+  "archivos": [
+    "turnos.c",
+    "turnos23.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Como C, en GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -c turnos.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "variably modified ‘turnos’ at file scope"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Como C, en Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -Wpedantic -c turnos.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "variable length array folded to constant array as an extension"
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Como C++, en los dos",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -Wpedantic -x c++ -c turnos.c && echo \"$c lo acepta\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++ lo acepta\nclang++ lo acepta"
+        }
+      }
+    },
+    {
+      "id": "constexpr",
+      "titulo": "Con constexpr, en C23 y en C++",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c turnos23.c && echo \"$c lo acepta\"; done; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -Wpedantic -x c++ -c turnos23.c && echo \"$c lo acepta\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc lo acepta\nclang lo acepta\ng++ lo acepta\nclang++ lo acepta"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

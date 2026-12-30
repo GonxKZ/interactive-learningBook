@@ -1,0 +1,58 @@
+{
+  "id": "especializar-y-sobrecargar/compiten",
+  "huella": "bba8edac2ad414d7c3fcdec5826296aa2a198c90901f549431a11ee162dd75cc",
+  "huellas": {
+    "manifiesto": "0d74911cab00fa565f0f19b1bbdfd7f728f4c382997f70a8ab42c824853a557e",
+    "archivos": [
+      {
+        "nombre": "escribir.cpp",
+        "huella": "852b26b0d3f9b16a0ad19dda280bb7b9d35f97b546e51c762b33e14b325b48be"
+      },
+      {
+        "nombre": "colecciones.cpp",
+        "huella": "93111cd72dd63a9aec783e6925f68dc1ee80b125fd0b66a517f7b99ff217984e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:37:54.020Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "escribir",
+      "orden": "g++ -std=c++23 -Wall -Wextra escribir.cpp -o escribir && ./escribir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int\nplantilla\nplantilla\nplantilla\n",
+      "errores": ""
+    },
+    {
+      "id": "escribir-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escribir.cpp -o escribir && ./escribir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int\nplantilla\nplantilla\nplantilla\n",
+      "errores": ""
+    },
+    {
+      "id": "colecciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra colecciones.cpp -o colecciones && ./colecciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 elementos\n3 letras\n",
+      "errores": ""
+    },
+    {
+      "id": "colecciones-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra colecciones.cpp -o colecciones && ./colecciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 elementos\n3 letras\n",
+      "errores": ""
+    }
+  ]
+}

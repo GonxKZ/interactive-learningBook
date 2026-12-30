@@ -1,0 +1,116 @@
+{
+  "id": "teoria-de-tipos/varianza",
+  "huella": "4d3bd5b0c4b463c6ef75ca5be5b4d934d5c1a2830592e60f21b9c2de9e4793d9",
+  "huellas": {
+    "manifiesto": "e3e9e3ad2658abc7b54f0ff40a3592c10c4052b1f49028f3e1f31205f03ab7f9",
+    "archivos": [
+      {
+        "nombre": "caja.cpp",
+        "huella": "a03f3e4ebd46baee9a484a3fc03056e80cb86214d3e8268fbdbf3780ef53b4b6"
+      },
+      {
+        "nombre": "Caja.java",
+        "huella": "dcb377a3e3cd6241a1e5b12dd12ca10d7ceff33d8685c6fe3831b523cd00c289"
+      },
+      {
+        "nombre": "Listas.java",
+        "huella": "8aa51d458bc12c0af6bd98b6b99b131dfc23d7eddec87a832e9815c13476d9c1"
+      },
+      {
+        "nombre": "NoVale.java",
+        "huella": "f7298247f3b9c36a1128fc67ddc6e867ce9965263ad3ced719615c42f7961eb8"
+      },
+      {
+        "nombre": "funciones.cpp",
+        "huella": "2c90d7a800d10fbeada0150cfe006500a51e435160f9ef000a208767e48c17f7"
+      },
+      {
+        "nombre": "al-contrario.cpp",
+        "huella": "cf1c2975a0a8a83755e5c9d847b7a9abe518666266c7dcf2dc168e1ab0529b88"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:28:00.488Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "caja",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c caja.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "caja.cpp: In function ‘int main()’:\ncaja.cpp:15:13: error: invalid initialization of reference of type ‘std::vector<Animal*>&’ from expression of type ‘std::vector<Perro*>’\n   15 |     adoptar(perrera);\n      |             ^~~~~~~\ncaja.cpp:9:36: note: in passing argument 1 of ‘void adoptar(std::vector<Animal*>&)’\n    9 | void adoptar(std::vector<Animal*>& casa) {\n      |              ~~~~~~~~~~~~~~~~~~~~~~^~~~\n"
+    },
+    {
+      "id": "caja-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c caja.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "caja.cpp:15:5: error: no matching function for call to 'adoptar'\n   15 |     adoptar(perrera);\n      |     ^~~~~~~\ncaja.cpp:9:6: note: candidate function not viable: no known conversion from 'std::vector<Perro *>' to 'std::vector<Animal *> &' for 1st argument\n    9 | void adoptar(std::vector<Animal*>& casa) {\n      |      ^       ~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Caja.java && java -cp . Caja 2>&1 || true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "asignado\nException in thread \"main\" java.lang.ArrayStoreException: java.lang.Integer\n\tat Caja.main(Caja.java:5)\n",
+      "errores": ""
+    },
+    {
+      "id": "listas",
+      "orden": "javac Listas.java && java -cp . Listas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10.0\n",
+      "errores": ""
+    },
+    {
+      "id": "no-vale",
+      "orden": "javac NoVale.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "NoVale.java:6: error: incompatible types: int cannot be converted to CAP#1\n        numeros.add(7);\n                    ^\n  where CAP#1 is a fresh type-variable:\n    CAP#1 extends Number from capture of ? extends Number\nNoVale.java:10: error: incompatible types: ArrayList<Integer> cannot be converted to List<Number>\n        List<Number> numeros = new ArrayList<Integer>();\n                               ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n2 errors\n"
+    },
+    {
+      "id": "funciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra funciones.cpp -o funciones && ./funciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "me traen un perro\ndevuelve un perro\n",
+      "errores": ""
+    },
+    {
+      "id": "funciones-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra funciones.cpp -o funciones && ./funciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "me traen un perro\ndevuelve un perro\n",
+      "errores": ""
+    },
+    {
+      "id": "al-contrario",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c al-contrario.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "al-contrario.cpp: In function ‘int main()’:\nal-contrario.cpp:13:50: error: conversion from ‘Animal*(Perro*)’ to non-scalar type ‘std::function<Animal*(Animal*)>’ requested\n   13 |     std::function<Animal*(Animal*)> hace_falta = solo_perros;\n      |                                                  ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "al-contrario-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c al-contrario.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "al-contrario.cpp:13:37: error: no viable conversion from 'Animal *(Perro *)' to 'std::function<Animal *(Animal *)>'\n   13 |     std::function<Animal*(Animal*)> hace_falta = solo_perros;\n      |                                     ^            ~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_function.h:377:7: note: candidate constructor not viable: no known conversion from 'Animal *(Perro *)' to 'nullptr_t' (aka 'std::nullptr_t') for 1st argument\n  377 |       function(nullptr_t) noexcept\n      |       ^        ~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_function.h:388:7: note: candidate constructor not viable: no known conversion from 'Animal *(Perro *)' to 'const function<Animal *(Animal *)> &' for 1st argument\n  388 |       function(const function& __x)\n      |       ^        ~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_function.h:406:7: note: candidate constructor not viable: no known conversion from 'Animal *(Perro *)' to 'function<Animal *(Animal *)> &&' for 1st argument\n  406 |       function(function&& __x) noexcept\n      |       ^        ~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_function.h:437:2: note: candidate template ignored: requirement '_Callable<Animal *(&)(Perro *), Animal *(*)(Perro *), std::__invoke_result<Animal *(*&)(Perro *), Animal *>>::value' was not satisfied [with _Functor = Animal *(&)(Perro *)]\n  437 |         function(_Functor&& __f)\n      |         ^\n1 error generated.\n"
+    }
+  ]
+}

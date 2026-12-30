@@ -1,0 +1,37 @@
+{
+  "id": "memoria-global-de-gpu/escalon",
+  "huella": "c4c4a0275153cfe1aa05f8fd472e1df452091ad7ec4462338c222b65bf843e0b",
+  "huellas": {
+    "manifiesto": "99bd57becbd60c7d71b7e377df832305f59bed743ccaa0c1426abbdcf85de2e8",
+    "archivos": [
+      {
+        "nombre": "escalon.cu",
+        "huella": "56d2d5401011d003f993445a79e91d9b0ad02473ecb1812c2d66ee847c22bdac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:49:36.252Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.65
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 escalon.cu -o escalon && ./escalon",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un lanzamiento que no lee nada: 5.5 us\n\n         GB/s, una pasada     GB/s, cada bloque\n  MiB     detras de otra        repite lo suyo\n    1                199                  2374\n    4                790                  5346\n    8               1126                  6863\n   16               1277                  8140\n   24               1373                  8666\n   28               1432                  9030\n   32               1439                  8934\n   36                252                  6156\n   40                247                  6296\n   48                247                  6170\n   64                247                  6445\n  128                248                  7128\n  256                249                  7477\n",
+      "errores": ""
+    }
+  ]
+}

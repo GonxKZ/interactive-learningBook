@@ -85,6 +85,23 @@ const CONCEPTOS_DE_CPP = [
   'std::default_initializable',
 ];
 
+/** Las que cambian un tipo por otro. Cada una se escribe de dos maneras: `std::decay_t<T>` y `typename std::decay<T>::type`. */
+const TRANSFORMACIONES_DE_CPP = [
+  'remove_reference',
+  'remove_const',
+  'remove_volatile',
+  'remove_cv',
+  'remove_cvref',
+  'remove_pointer',
+  'remove_extent',
+  'add_const',
+  'add_lvalue_reference',
+  'add_rvalue_reference',
+  'add_pointer',
+  'decay',
+  'type_identity',
+].flatMap((nombre) => [`std::${nombre}`, `std::${nombre}_t`]);
+
 const VALORES_DE_CPP = ['std::cout', 'std::endl'];
 
 /** Lo que puede llevar argumentos entre `<` y `>` y es un valor o una función: `std::forward<T>`. */
@@ -101,9 +118,19 @@ const PLANTILLAS_DE_VALOR_DE_CPP = [
   'std::make_shared',
   'std::is_same_v',
   'std::is_integral_v',
+  'std::is_floating_point_v',
+  'std::is_arithmetic_v',
   'std::is_const_v',
   'std::is_reference_v',
+  'std::is_lvalue_reference_v',
+  'std::is_rvalue_reference_v',
   'std::is_pointer_v',
+  'std::is_array_v',
+  'std::is_function_v',
+  'std::is_void_v',
+  'std::is_enum_v',
+  'std::is_class_v',
+  'std::is_member_pointer_v',
 ];
 
 const VALORES_DE_C = ['printf', 'malloc', 'free', 'strlen', 'memcpy', 'NULL'];
@@ -122,6 +149,7 @@ function tabla(lenguaje: Lenguaje): ReadonlyMap<string, ClaseDeNombre> {
     ['std', 'espacio'],
     ...TIPOS_DE_CPP.map((nombre): [string, ClaseDeNombre] => [nombre, 'tipo']),
     ...PLANTILLAS_DE_CPP.map((nombre): [string, ClaseDeNombre] => [nombre, 'plantilla']),
+    ...TRANSFORMACIONES_DE_CPP.map((nombre): [string, ClaseDeNombre] => [nombre, 'plantilla']),
     ...CONCEPTOS_DE_CPP.map((nombre): [string, ClaseDeNombre] => [nombre, 'concepto']),
     ...VALORES_DE_CPP.map((nombre): [string, ClaseDeNombre] => [nombre, 'valor']),
     ...PLANTILLAS_DE_VALOR_DE_CPP.map((nombre): [string, ClaseDeNombre] => [nombre, 'plantilla-de-valor']),

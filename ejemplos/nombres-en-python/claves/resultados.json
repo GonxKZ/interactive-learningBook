@@ -1,0 +1,53 @@
+{
+  "id": "nombres-en-python/claves",
+  "huella": "0b6c043230e979ce62420d32228503b3ecbecb8b67e8148b00b0cf7dc9246680",
+  "huellas": {
+    "manifiesto": "ee9abe007b852d10af4ce572c7043ea25ff1bcb4517e2d6334505fe9d99bd562",
+    "archivos": [
+      {
+        "nombre": "cuales.py",
+        "huella": "f8bd0fbfc9bcfcc76e5ae3923cb2cff7f863b548394714fae6d6e70896bd4eb3"
+      },
+      {
+        "nombre": "unos.py",
+        "huella": "2e077ac4ff5117a91b810b8d38905646c015d5122e19a5b6a423f269a63b6407"
+      },
+      {
+        "nombre": "perdida.py",
+        "huella": "0f3745592e6a57bf62a8a8a1aa91e2b90d156c658851865b3d3a4721aab8abfb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:28.017Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cuales",
+      "orden": "python3 cuales.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{5: 'vale'}\n{'azul': 'vale'}\n{(0, 3): 'vale'}\n[0, 3] no: cannot use 'list' as a dict key (unhashable type: 'list')\n(0, [3]) no: cannot use 'tuple' as a dict key (unhashable type: 'list')\n",
+      "errores": ""
+    },
+    {
+      "id": "unos",
+      "orden": "python3 unos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{1: 'cierto'}\n",
+      "errores": ""
+    },
+    {
+      "id": "perdida",
+      "orden": "python3 perdida.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está: True\nestá: False\ndentro hay 1 y es p: True\n",
+      "errores": ""
+    }
+  ]
+}

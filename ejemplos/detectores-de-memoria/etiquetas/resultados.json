@@ -1,0 +1,29 @@
+{
+  "id": "detectores-de-memoria/etiquetas",
+  "huella": "7d09f8e64dea582a810022ae1c5b04463472cd1258cafea427835389cab08766",
+  "huellas": {
+    "manifiesto": "4d89b2aaa3a565a1811cf6cc9bfc865713ae1e65548e58fbf66e9384bc3014b1",
+    "archivos": [
+      {
+        "nombre": "etiquetas.c",
+        "huella": "51fa15152532bd270ce6993959eb24114385935f7caea8feb6456911c01c85da"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:28:44.354Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra etiquetas.c -o etiquetas && ./etiquetas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "puntero 2a, memoria 2a: lee «abracadabra»\npuntero 2a, memoria 91: no coinciden\n",
+      "errores": ""
+    }
+  ]
+}

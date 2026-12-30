@@ -1,0 +1,381 @@
+Este programa crea un millón de puntos, los guarda en un array y baraja el array. Lo que se baraja son las referencias, y cada punto se queda en la memoria donde estaba. Después crea basura hasta que pasa el recolector:
+
+<Codigo ejemplo="mover-lo-vivo/orden" archivo="Orden.java" region="baraja" />
+
+`mira` cuenta cuántas parejas de vecinos del array están también pegadas en la memoria, de cada mil. Las direcciones las lee por una puerta trasera de Java que se llama `Unsafe`:
+
+<Codigo ejemplo="mover-lo-vivo/orden" archivo="Orden.java" region="juntos" />
+
+<Salida ejemplo="mover-lo-vivo/orden" paso="serial-nueva" />
+
+Recién creados están todos seguidos. Barajados, ninguno está al lado de su vecino. Y al final vuelven a estarlo, y en el orden nuevo, el que ha salido de barajar. Alguien ha cogido un millón de objetos y los ha puesto en fila sin que el programa lo pidiera.
+
+Lo ha hecho el recolector, al que nadie le había hablado de orden. Estaba <C id="recolectar-basura">buscando basura</C>, y le ha salido más barato llevarse a otro sitio lo que servía que andar limpiando alrededor. Este capítulo va de los recolectores que mueven los objetos, de cómo consiguen que el programa no se dé cuenta y de lo que pasa cuando no pueden hacerlo.
+
+## Los huecos que quedan al barrer
+
+<Desarrolla tema="barrer-y-dejar-huecos" />
+
+Un recolector que marca y barre no mueve nada. Cada objeto que sobra deja un hueco de su tamaño, y el hueco se apunta en una lista de sitios libres. Suele haber una lista para cada tamaño. En el recolector que se verá más abajo, el de Hans Boehm y Mark Weiser, crear un objeto pequeño era quitar el primero de la lista que le tocara, cuatro o cinco instrucciones <F id="09-1988-boehm-weiser-gc-uncooperative-environment" en="p. 7" />.
+
+Es lo mismo que hace `malloc`, y tiene <C id="asignador-por-dentro">el mismo problema</C>. Los huecos están repartidos entre los objetos que siguen vivos, y uno grande puede no caber en ninguno aunque sobre memoria. A ellos les pasó. Tenían listas para demasiados tamaños distintos, y a veces no podían recuperar casi la mitad de la memoria disponible, porque estaba en listas de tamaños que en ese momento nadie pedía <F id="09-1988-boehm-weiser-gc-uncooperative-environment" en="p. 11" />.
+
+<Laboratorio id="lab07" escena="tres-colores/barrido-y-huecos" />
+
+`malloc` tiene que aguantarse. Una vez entregado un bloque no lo puede cambiar de sitio <F id="09-1995-wilson-et-al-dynamic-storage-allocation-survey" en="p. 1" />, porque el programa ha copiado la dirección por todas partes y nadie sabe dónde. En Java las referencias las reparte la máquina virtual, que <C id="objetos-en-java">no deja ver el número</C> y por eso puede cambiarlo.
+
+## Pedir memoria es sumar
+
+<Desarrolla tema="reserva-por-incremento" />
+
+Si todo lo libre está junto, no hace falta ninguna lista. Se guarda la dirección donde empieza, se entrega y se le suma lo que se ha pedido. Es como la pila cuando se llama a una función, y se llama <Define id="reserva-por-incremento">reserva por incremento</Define>, o en inglés *bump allocation*. HotSpot la escribe entera en el código de quien pide. Estas son las que escribe el compilador C2 para `new Punto(x, y)`, todas las que se ejecutan si hay sitio:
+
+<Salida ejemplo="mover-lo-vivo/sumar" paso="sumar" />
+
+`r15` lleva a los datos del hilo, y en `[r15+0x1b8]` está la dirección de lo libre. Se copia en `r10` y se le suman 24 bytes, que es lo que ocupa el punto. Se compara con `[r15+0x1c8]`, donde acaba el sitio. Si no cabe, `jae` salta a pedir más. Si cabe, se guarda la dirección nueva y ya está hecha la reserva. Lo demás es rellenar el objeto, con las dos palabras de la cabecera y los dos campos. (`prefetchnta` le pide a la caché que vaya trayendo la memoria que se usará dentro de un rato.)
+
+Que los números sean del hilo tiene su motivo. Si dos hilos sumaran a la misma dirección habría que ponerlos de acuerdo en cada objeto. HotSpot le da a cada uno un trozo para él solo, y vuelve a pedir turno cuando se le acaba. Al trozo se le llama TLAB, *thread-local allocation buffer* <F id="09-2019-shipilev-quark-04-tlab-allocation" en="«Theory»" />. Aquí hay dos hilos creando un millón de puntos cada uno al mismo tiempo, y se cuenta cuántos han quedado pegados al anterior del mismo hilo:
+
+<Salida ejemplo="mover-lo-vivo/hilos" paso="con" />
+
+Y con los trozos apagados, con `-XX:-UseTLAB`:
+
+<Salida ejemplo="mover-lo-vivo/hilos" paso="sin" />
+
+Ahora los de uno se han metido entre los del otro. Aleksey Shipilëv midió lo que se pierde. Con un hilo, sin los trozos se tardaba unas diez veces más en crear cincuenta millones de objetos, y con dos, veinte <F id="09-2019-shipilev-quark-04-tlab-allocation" en="«Experiment»" />.
+
+Para poder pedir memoria así, alguien tiene que ir dejando lo libre todo junto. Hay dos maneras.
+
+## Empujarlos hacia un lado
+
+<Desarrolla tema="compactacion" />
+
+La primera es marcar lo que se alcanza y deslizarlo hacia un extremo del montón, como quien junta libros en una balda. Es la <Define id="compactacion">compactación</Define>. El montón de este ejemplo es una fila de celdas numeradas. Cada objeto ocupa tres, su nombre y dos referencias, y una referencia es el número de la celda en la que empieza otro objeto. Hay siete, y uno, `x`, no lo usa nadie:
+
+<Codigo ejemplo="mover-lo-vivo/compacta" archivo="compacta.py" region="pasadas" />
+
+Hacen falta tres vueltas <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.3, p. 10" />. En la primera se decide a dónde irá cada uno. En la segunda se cambian las referencias, que todavía señalan a los sitios viejos. La tercera los mueve. Aquí las direcciones nuevas están en un diccionario, y las dos últimas vueltas podrían cambiarse de orden. Un recolector de verdad las apunta dentro de los propios objetos para no gastar más memoria, y entonces tiene que corregir antes de mover, porque al mover uno se escribe encima de otro.
+
+<Salida ejemplo="mover-lo-vivo/compacta" paso="compacta" />
+
+`b` y `a` han bajado tres celdas, las de `x`, y las referencias que llevaban a ellos lo dicen. Los demás no se han movido. El orden es el mismo que antes, que es el orden en que se crearon.
+
+## Llevárselos a otra parte
+
+<Desarrolla tema="semiespacios" />
+
+La segunda manera es más bruta. Se parte el montón en dos mitades, y el programa solo crea objetos en una de ellas. Cuando se llena, se copian a la otra los objetos que se alcanzan, uno detrás de otro, y las mitades cambian de papel. Es la <Define id="recoleccion-por-copia">recolección por copia</Define>, y a cada mitad se le llama semiespacio <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.4.1, pp. 10 y 11" />. El primero que hizo algo así fue Marvin Minsky, para Lisp 1.5, y no tenía otra mitad. Copiaba los datos a un archivo en el disco y volvía a leerlos <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="nota 12, p. 10" />.
+
+Aquí no hay que marcar, luego calcular y luego mover. Se copia cada objeto la primera vez que se llega a él, y con eso basta. De la mitad vieja no se limpia nada. Lo que se ha quedado allí es basura por definición, y en la siguiente vuelta se escribirá encima.
+
+El precio está a la vista. De un gigabyte, el programa solo puede usar 512 MB, y en el peor de los casos no se recupera ni uno y hay que copiarlos todos.
+
+## Una cola que no se ve
+
+<Desarrolla tema="algoritmo-de-cheney" />
+
+Para copiar hay que recorrer los objetos, y para recorrerlos hace falta apuntar los que quedan pendientes. En <C id="recolectar-basura" /> eso era una lista de grises, que necesitaba memoria justo cuando no la había. C. J. Cheney encontró en 1970 la manera de no necesitarla, y su artículo ocupa dos páginas <F id="09-ref-1970-a-nonrecursive-list-compacting-algorithm-cacm-13-11-677-678" en="pp. 677 y 678" />.
+
+Las copias se ponen una detrás de otra, así que ya forman una fila. Solo hay que saber hasta cuál se ha repasado:
+
+<Codigo ejemplo="mover-lo-vivo/copia" archivo="cheney.py" region="recoge" />
+
+`libre` dice dónde irá la próxima copia y `mira`, cuál es la siguiente que hay que repasar. Repasar una es preguntar por los objetos que señala, traer los que falten y apuntar la dirección nueva. Los que se traen van al final. Cuando `mira` alcanza a `libre`, no queda nadie esperando.
+
+Estos son los siete objetos de antes. La mitad nueva empieza en la celda 21:
+
+<Codigo ejemplo="mover-lo-vivo/copia" archivo="siete.py" region="objetos" />
+
+<Salida ejemplo="mover-lo-vivo/copia" paso="siete" />
+
+Sigue la segunda línea con el dedo. Solo está copiado `a`, y ya se ha repasado, porque sus dos referencias, 24 y 27, son de la mitad nueva. `b` y `c` esperan, y todavía llevan números menores que 21. En la línea siguiente `b` está repasado y han entrado `d` y `e`. Al final todos los números son de este lado, y `x` no aparece. Nadie ha preguntado por él.
+
+<Lamina id="lam-semiespacios" />
+
+Primero sale `a`, luego los dos a los que señala y después los que señalan esos. Se recorre por niveles, porque el primero en llegar es el primero en ser repasado. Con los <C id="recolectar-basura">tres colores</C>, los que quedan detrás de `mira` son negros, los que hay entre las dos marcas son grises y los de la mitad vieja que nadie ha traído son blancos.
+
+<Laboratorio id="lab07" escena="tres-colores/copia-de-cheney" />
+
+## Una nota en el sitio viejo
+
+<Desarrolla tema="punteros-de-reenvio" />
+
+A `d` lo señala `b`, y a `e` lo señalan `b`, `c` y `d`. La segunda vez que se pregunta por `e`, ya no está. `lleva` se ocupa de eso:
+
+<Codigo ejemplo="mover-lo-vivo/copia" archivo="cheney.py" region="lleva" />
+
+Al copiar un objeto se escribe, encima del viejo, la dirección nueva. Es el <Define id="puntero-de-reenvio">puntero de reenvío</Define>, como el papel que deja en la puerta quien se ha mudado. El sitio ya no lo necesita nadie y se puede estropear. Los números que salían al final eran esos, y donde estaba `x` sigue poniendo `x`.
+
+Sin la nota, cada vez que se llegara a un objeto habría que copiarlo:
+
+<Codigo ejemplo="mover-lo-vivo/copia" archivo="sin_nota.py" region="lleva" />
+
+Lo pruebo con cuatro objetos en rombo. `arriba` señala a `uno` y a `otro`, y los dos señalan a `abajo`.
+
+<Predice id="rombo-sin-nota" pregunta="¿Qué se rompe al copiar el rombo sin dejar notas?">
+  <Opcion>El recolector no acaba nunca</Opcion>
+  <Opcion>Se pierde `abajo`</Opcion>
+  <Opcion correcta>`uno` y `otro` dejan de compartir `abajo`</Opcion>
+  <Opcion>Nada, solo tarda un poco más</Opcion>
+  <Respuesta>
+  <Salida ejemplo="mover-lo-vivo/copia" paso="sin-nota" />
+
+  Hay dos `abajo`, uno en la 30 y otro en la 33. Si el programa cambia algo en el que tiene `uno`, `otro` no se entera. Y con los siete objetos de antes, en los que `f` vuelve a señalar a `a`, no acabaría hasta llenar la memoria.
+
+  </Respuesta>
+</Predice>
+
+## Lo que cuesta depende de lo que se queda
+
+<Desarrolla tema="coste-proporcional-a-lo-vivo" />
+
+Copiar no visita la basura ni para borrarla. El trabajo de una recogida es el de copiar lo que está en uso, haya al lado un megabyte de restos o cien. De ahí sale una cuenta que parece una trampa. Un programa pide 20 MB en total, en objetos pequeños, y en cada momento solo usa uno. Con dos mitades de 3 MB, después de cada recogida quedan 2 MB libres. Se recoge una vez por cada 2 MB que se piden, unas diez, y se copian unos 10 MB, la mitad de lo que se ha pedido <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.4.2, p. 13" />.
+
+<Predice id="doble-de-sitio" pregunta="Si cada mitad pasa de 3 a 6 MB, ¿cuánto se copia en total?">
+  <Opcion>El doble, porque hay el doble de memoria que recoger</Opcion>
+  <Opcion>Lo mismo</Opcion>
+  <Opcion>La mitad</Opcion>
+  <Opcion correcta>Bastante menos de la mitad</Opcion>
+  <Respuesta>
+  <Salida ejemplo="mover-lo-vivo/copia" paso="cuanto" />
+
+  En cada recogida se copia lo mismo, un megabyte, y entre una y la siguiente caben cinco en lugar de dos. Con mitades de 11 MB solo se recoge una vez. (Con las de 3 salen nueve y no diez, porque la primera empieza vacía.)
+
+  </Respuesta>
+</Predice>
+
+Si lo que se usa son $V$ megabytes y cada mitad mide $S$, por cada megabyte que se pide se copian $V / (S - V)$. Dando más memoria, ese número baja todo lo que se quiera. A un programa que crea muchos objetos y los suelta enseguida le viene muy bien, y a uno que lo guarda todo, muy mal, porque $S - V$ se queda en nada y se copia sin parar.
+
+Con el barrido no se puede bajar tanto. Por mucha memoria que haya, cada objeto que se crea habrá que barrerlo algún día. Aunque la diferencia es menor de lo que parece. Si sobrevive uno de cada diez y barrer un objeto cuesta la décima parte que copiarlo, los dos gastan más o menos lo mismo <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.6, p. 15" />.
+
+<Laboratorio id="lab07" escena="tres-colores/copiar-o-barrer" />
+
+## Quién acaba al lado de quién
+
+<Desarrolla tema="orden-tras-mover" />
+
+Ya se puede explicar el array del principio. El recolector copió primero el array, y al repasarlo se fue encontrando los puntos en el orden en que estaban las referencias. Los puso en ese orden porque no tenía otro. Un recolector que compacta no habría hecho lo mismo, y para verlo no hay que cambiar de recolector. Los de Java copian cuando falta sitio para lo nuevo, y suelen compactar cuando recogen el montón entero, que es lo que pide `System.gc()`. He repetido el programa con tres recolectores, llenando la memoria (`nueva`) y con `System.gc()` (`entera`):
+
+<Salida ejemplo="mover-lo-vivo/orden" paso="los-tres" />
+
+Al copiar, los tres ordenan. Parallel y G1 no llegan a mil porque trabajan con varios hilos, y donde acaba el trozo de uno empieza el de otro. Si se les deja uno solo, con `-XX:ParallelGCThreads=1`, llegan:
+
+<Salida ejemplo="mover-lo-vivo/orden" paso="un-hilo" />
+
+Al recoger el montón entero, Serial y G1 dejan cero. Han juntado los puntos respetando el orden que tenían, que era el de antes de barajar.
+
+La raya que no encaja es la de Parallel con `System.gc()`. Lo que apunta mientras trabaja lo aclara:
+
+<Salida ejemplo="mover-lo-vivo/orden" paso="parallel-registro" />
+
+Hace dos recogidas. Primero una de lo nuevo, que copia y ordena, y luego la entera, que compacta y ya se los encuentra bien puestos.
+
+A quien recorre el array le importa mucho. Los puntos ocupan 16 bytes, y en una línea de caché caben cuatro. Si están en fila, una de cada cuatro lecturas tiene que ir a buscar una línea, y el procesador adivina cuál será. Si están revueltos, casi todas las lecturas van a la memoria, y no hay nada que adivinar. (Por qué cuesta tanto está en <C id="datos-y-cache" />.) Aquí se suman cuatro millones de puntos con Parallel, y se compara con lo que tardaba antes de barajar:
+
+<Salida ejemplo="mover-lo-vivo/recorrer" paso="recorrer" />
+
+La proporción cambia bastante de un ordenador a otro. En el de Shipilëv, recorrer un millón de textos revueltos costaba 16 350 microsegundos, y después de recoger, 4365. En orden desde el principio habían sido 4307. Con Epsilon, un recolector que no recoge nada, se quedó en 16 446 <F id="09-2019-shipilev-quark-11-moving-gc-locality" en="«Experiment»" />. En ese recorrido, no recoger nunca salía más caro que haber recogido.
+
+<Instrumento id="ins-localidad-tras-copiar" />
+
+<Laboratorio id="lab07" escena="tres-colores/el-orden-de-las-copias" />
+
+No siempre se gana. El orden en que se recorren las referencias puede no ser el que usa el programa, y Wilson pensaba en 1992 que el de creación, el que respeta la compactación, solía parecerse más <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.3, p. 10" />.
+
+## Con poca memoria y con mucha
+
+<Desarrolla tema="localidad-frente-a-espacio" />
+
+Copiar deja los objetos juntos y hace barato crear los nuevos. Barrer aprovecha el doble la memoria. Stephen Blackburn, Perry Cheng y Kathryn McKinley midieron en 2004 cuál de las dos cosas pesa más, con los dos recolectores escritos sobre la misma base y los mismos programas de Java <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="§1" />.
+
+Con la misma memoria para los dos, el que copiaba recogía entre una vez y media y el doble de veces que el otro <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="§5.4.1" />, y cuando la memoria era justa perdía por eso. Pero el programa, sin contar al recolector, iba entre un 7 y un 15 % más rápido con los objetos copiados <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="§5.3.1" />. Con memoria de sobra se recoge poco, eso pasa a ser lo importante, y gana copiar. El cambio llegaba cuando la memoria era 2,2 veces la mínima con la que el programa podía funcionar, en un Pentium 4, y cuatro veces en un PowerPC <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="§5.5" />.
+
+Buscaron de dónde salía la ventaja. Sumar a una dirección es más rápido que mirar una lista, un 11 % en su prueba, pero crear objetos era menos de la décima parte del tiempo, así que por ahí no se ganaba casi nada. Tampoco venía, en casi todos los programas, de haber ordenado los objetos viejos. Venía de que los recién creados estaban juntos, y un programa usa sobre todo lo que acaba de crear. Hubo dos excepciones, una de ellas una base de datos, que se pasaban el tiempo leyendo lo viejo, como hace quien recorre nuestro array <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="§5.3.1 y §5.3.2" />.
+
+## Saber qué es una dirección
+
+<Desarrolla tema="saber-que-es-un-puntero" />
+
+Mover un objeto obliga a corregir todas las referencias que lo señalan. Si se queda una sin cambiar, el programa leerá de un sitio en el que ya hay otra cosa. Y si se cambia un número que no era una referencia, se ha estropeado un dato. El recolector tiene que saber de cada palabra de la memoria qué es, y a eso se le llama ser un <Define id="recolector-exacto">recolector exacto</Define>.
+
+Dentro de un objeto es fácil, porque su clase dice en qué posiciones hay referencias. En la pila y en los registros no. Este método recibe dos puntos y un entero, y en medio llama a otro:
+
+<Codigo ejemplo="mover-lo-vivo/mapas" archivo="Mapas.java" region="medio" />
+
+Mientras `para` trabaja puede hacer falta recoger. En ese momento los tres datos están guardados en alguna parte. Esto es lo que escribe C2 justo antes de la llamada:
+
+<Salida ejemplo="mover-lo-vivo/mapas" paso="codigo" />
+
+Uno de los puntos ha ido a `[rsp+0x8]`, el entero a `[rsp]` y el otro punto a `rbp`. (La última es de relleno y no hace nada.) Quien mire esos sitios solo ve tres números. Por eso el compilador, que sí sabe qué es cada uno, deja una nota al lado de la llamada:
+
+<Salida ejemplo="mover-lo-vivo/mapas" paso="mapa" />
+
+*Oop* es como llama HotSpot a una referencia, por *ordinary object pointer*. En `rbp` hay una y a ocho bytes del final de la pila hay otra. Del entero no dice nada. Cuando el recolector mueva los puntos, escribirá las direcciones nuevas en esos dos sitios, y al volver de `para` el método las usará sin saber que han cambiado. El mapa vale en ese punto del código y en ningún otro. Hay uno en cada sitio donde el hilo se puede parar, y esa es la razón de que no se pueda parar en cualquiera.
+
+## Un recolector para un lenguaje que no colabora
+
+<Desarrolla tema="recolector-conservador" />
+
+En C nadie deja notas. En <Hito id="ms-1988-boehm-conservative-gc">1988</Hito>, Boehm y Weiser publicaron un recolector que funciona con programas de C y con compiladores que no saben que existe. El título habla de un entorno que no coopera. Marca y barre, y para marcar considera que cualquier palabra puede ser una dirección. Si el número coincide con el principio de un objeto de los suyos, da el objeto por alcanzado <F id="09-1988-boehm-weiser-gc-uncooperative-environment" en="p. 4" />. A los de esta clase se les llama <Define id="recolector-conservador">conservadores</Define>.
+
+Sigue existiendo, y es una biblioteca que se puede enlazar con cualquier programa. Aquí se le piden dos trozos de memoria, y sus direcciones no se guardan en punteros. Una va a una variable entera y la otra también, pero con los bits al revés:
+
+<Codigo ejemplo="mover-lo-vivo/conservador" archivo="conservador.c" region="enteros" />
+
+`GC_register_finalizer` deja dicho a qué función hay que llamar cuando el trozo se vaya.
+
+<Codigo ejemplo="mover-lo-vivo/conservador" archivo="conservador.c" region="recoge" />
+
+<Salida ejemplo="mover-lo-vivo/conservador" paso="conservador" />
+
+El primero se ha quedado porque había un entero con el mismo valor que su dirección. Podía ser una casualidad, un contador que ese día valiera justo eso, y el recolector no tiene forma de saberlo. Se equivoca hacia el lado que no hace daño. Al ponerlo a cero se va.
+
+Casualidades hay pocas. Las direcciones son números muy grandes, y los enteros de un programa suelen ser pequeños. También ayuda decirle qué trozos no llevan punteros, como un texto o una imagen, para que no los mire por dentro <F id="09-1988-boehm-weiser-gc-uncooperative-environment" en="p. 9" />. Los autores se lo pusieron a dos programas de C muy grandes, escritos por otros, y funcionaron sin tocar una línea <F id="09-1988-boehm-weiser-gc-uncooperative-environment" en="p. 3" />.
+
+Lo que no puede hacer es mover un objeto del que duda. Si trasladara el primer trozo tendría que cambiar `parece`, y si resultara ser un contador, habría cambiado un contador. Como este duda de todos, no mueve ninguno, y vuelven los huecos y las listas. Wilson añade otra ventaja de los que no mueven. Se puede pasar la dirección de un objeto a una función escrita en otro lenguaje y olvidarse del asunto <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.6, pp. 15 y 16" />.
+
+## Cambiar de lista en vez de cambiar de sitio
+
+<Desarrolla tema="cinta-de-baker" />
+
+Henry Baker había hecho en 1978 un recolector que copiaba poco a poco, mientras el programa seguía. En 1992 publicó otro que hacía lo mismo sin mover nada, y lo tituló «recolección de basura en tiempo real sin mareos». Como no mueve, sirve también donde hay punteros que el recolector no puede seguir <F id="09-1992-baker-the-treadmill-real-time-gc" en="resumen" />.
+
+Se dio cuenta de que las dos mitades no tenían que ser dos zonas de la memoria. Al copiar, un objeto pasa de un conjunto a otro, y al final lo que queda en el primero es basura. Para eso vale cualquier manera de decir en qué conjunto está cada uno. La suya es una lista. Cada objeto lleva dos punteros escondidos, al de antes y al de después, y «mudarse» consiste en soltarlo de una lista y engancharlo en la otra <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.5, p. 13" />. La dirección no cambia y no hay ninguna referencia que corregir. La basura tampoco hay que mirarla, porque la lista que sobra se convierte entera en la lista de sitios libres.
+
+Luego juntó todas las listas en un anillo, con cuatro marcas que separan los libres, los ya repasados, los que esperan y los que no se sabe todavía. Crear un objeto es avanzar una marca, y repasar otro, mover la de al lado <F id="09-1992-baker-the-treadmill-real-time-gc" en="«The treadmill optimization»" />. Como todo da vueltas, lo llamó cinta de andar.
+
+Se pierde lo que venía de tener lo libre junto. Con objetos de tamaños distintos vuelve a haber huecos, y cada uno gasta dos punteros más <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.5, p. 15" />.
+
+## Lo que se entera el programa
+
+<Desarrolla tema="mover-y-direcciones" />
+
+Un programa de Java no nota que un objeto se ha movido. `==` compara dos referencias, y las dos se han corregido. `System.identityHashCode` da un número que no puede cambiar mientras viva el objeto, y por eso no se saca de la dirección cada vez. La primera vez que alguien lo pide se apunta <C id="objetos-en-java">en la cabecera</C>, y viaja con él.
+
+Al que sí le afecta es al código de fuera. Una función de C que recibe un array de Java quiere una dirección, y no va a mirar si ha cambiado. JNI, la manera de llamar a C desde Java, tiene dos funciones para dársela:
+
+<Codigo ejemplo="mover-lo-vivo/prestar" archivo="prestar.c" region="mira" />
+
+<Salida ejemplo="mover-lo-vivo/prestar" paso="mira" />
+
+La primera saca una copia del array fuera del montón, donde nadie la va a mover, y al devolverla se copia de vuelta. La segunda da la dirección del array de verdad. Mientras C la tenga, ese array no se puede tocar.
+
+Para ver qué hace el recolector, un hilo entra en C y se queda medio segundo con la dirección. Entretanto, el otro llama a `System.gc()`:
+
+<Codigo ejemplo="mover-lo-vivo/prestar" archivo="Prestar.java" region="retiene" />
+
+<Predice id="quien-espera" pregunta="C tiene la dirección del array y otro hilo pide una recogida entera. ¿Qué hace G1 en Java 21?">
+  <Opcion>Recoge y mueve el array, y C se queda con una dirección mala</Opcion>
+  <Opcion correcta>Espera a que C la suelte</Opcion>
+  <Opcion>Recoge todo lo demás y deja el array quieto</Opcion>
+  <Respuesta>
+  <Salida ejemplo="mover-lo-vivo/prestar" paso="espera" />
+
+  Con una función de C lenta, el programa entero puede quedarse esperando. Entre esa versión y la 25 lo cambiaron:
+
+  <Salida ejemplo="mover-lo-vivo/prestar" paso="sujeta" />
+
+  Este G1 recoge con C dentro, y el trozo del montón donde está el array se queda como estaba.
+
+  </Respuesta>
+</Predice>
+
+Queda el gasto que no hemos arreglado. Un programa tiene siempre unos cuantos objetos que duran, su configuración, sus tablas, la ventana. Un recolector que copia se los lleva de un lado a otro en cada recogida, y los vuelve a traer en la siguiente, aunque no haya cambiado nada en ellos. Lo que se tira, en cambio, casi siempre se acababa de crear. Si se supiera distinguir a unos de otros se podría copiar solo donde merece la pena, y no haría falta tener vacía la mitad de la memoria. De eso trata <C id="recoleccion-generacional" />.
+
+## Ejercicios
+
+<Ejercicio id="cheney-a-mano" titulo="Seis objetos a mano" tipo="lapiz">
+
+En este montón, la primera celda de cada objeto dice cuánto mide y las demás son referencias. `·` es una referencia vacía.
+
+| Objeto | Empieza en | Celdas |
+| --- | --- | --- |
+| `s` | 0 | 2, · |
+| `r` | 2 | 3, 0, · |
+| `u` | 5 | 2, 2 |
+| `t` | 7 | 4, 13, 0, · |
+| `q` | 11 | 2, 7 |
+| `p` | 13 | 3, 2, 11 |
+
+Las raíces son dos variables, la primera con un 7 y la segunda con un 2. La mitad nueva empieza en la celda 20.
+
+1. Haz una recogida con el algoritmo de Cheney. Escribe en qué celda acaba cada objeto y qué referencias tiene.
+2. Dibuja los punteros de reenvío. ¿Qué queda en la celda 5?
+3. ¿Cuántas celdas se han copiado? ¿Y cuántas habría visitado un barrido?
+
+<Pista>
+
+Primero se copian los objetos a los que señalan las raíces, en su orden. `mira` avanza lo que mide cada objeto.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="mover-lo-vivo/ejercicios" paso="seis" />
+
+2. En la 0 hay un 30, en la 2 un 24, en la 7 un 20, en la 11 un 32 y en la 13 un 27. En la 5 sigue el 2 de `u`, que es su tamaño. En un recolector de verdad hay que poder distinguir una cosa de la otra, y el programa que ha hecho esta cuenta guarda las direcciones con el signo cambiado.
+3. Catorce. Barrer habría pasado por los seis objetos, que son dieciséis celdas, aunque de cada uno le bastaría con mirar la primera.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="java-25-no-ordena" titulo="El mismo recolector, dos años después" tipo="codigo">
+
+El programa `Orden` con Parallel y `System.gc()` hace esto en Java 25:
+
+<Salida ejemplo="mover-lo-vivo/orden" paso="parallel-25" />
+
+1. ¿Por qué ahora sale cero, si el recolector es el mismo?
+2. En Java 21 hay una opción, `-XX:-ScavengeBeforeFullGC`. Prueba `Orden` con ella. ¿Qué hace?
+3. Un compañero ha leído que `System.gc()` ordena los arrays y lo llama después de barajar. ¿Qué le dirías?
+
+<Solucion>
+
+1. Porque solo hace la recogida entera, que compacta. La que ordenaba era la de antes, la de lo nuevo.
+2. Quita la primera recogida, y sale cero también en Java 21.
+3. Que lo ordenaba una versión de un recolector, por un camino que nadie había prometido. En Java 25 no lo hace, y Serial y G1 no lo hacían antes. Además para el programa entero. Si necesita recorrerlos deprisa, lo que depende de él es crearlos en el orden en que los va a leer, o guardar los datos en arrays de números.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="esconder-una-direccion" titulo="Esconder una dirección" tipo="diseno">
+
+Con el recolector de Boehm y Weiser, un programa guarda la dirección de un trozo de mil bytes en una variable global de tipo entero. Piensa qué pasa si en vez de `p` guarda esto:
+
+1. `p + 500`.
+2. `p ^ clave`, con una clave que no cambia.
+3. La mitad alta en un entero y la baja en otro.
+
+Di en qué casos se quedará el trozo y pruébalo. Después busca una estructura de datos conocida que dejaría de funcionar con este recolector.
+
+<Solucion>
+
+<Salida ejemplo="mover-lo-vivo/ejercicios" paso="escondido" />
+
+El primero se queda. En el artículo de 1988 solo valía la dirección del principio, y reconocer las de dentro se daba como una posibilidad más cara (p. 9). La biblioteca de ahora las reconoce. En los otros dos, ningún número de la memoria se parece a la dirección, y el trozo se va aunque el programa pueda reconstruirla y usarla.
+
+Una lista en la que cada nodo guarda el del anterior y el siguiente juntos, con un XOR, para gastar un puntero en lugar de dos. El programa la recorre sin problemas, y el recolector no ve a nadie a partir del primer nodo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cual-para-quien" titulo="Barrer, juntar o copiar" tipo="diseno">
+
+Escoge entre los tres para cada caso, y di qué dato te haría cambiar de idea:
+
+1. Un servidor que tiene 32 GB, usa 2 y crea millones de objetos pequeños por segundo.
+2. Un programa de un reloj con 512 KB, de los que usa 400.
+3. Un editor de vídeo cuyos objetos son casi todos imágenes de varios megabytes.
+
+<Solucion>
+
+1. Copiar. Cada mitad tendría 16 GB y se usan 2, así que por cada gigabyte que se pide se copia la séptima parte de otro. Cambiaría si lo que se usa creciera hasta acercarse a los 16.
+2. No cabe copiar, porque en una mitad de 256 KB no entran 400. Juntar deja un solo hueco de 112 KB y necesita varias vueltas. Barrer es más sencillo y puede dejar huecos que no sirvan. Si todos los objetos fueran del mismo tamaño, barrer bastaría.
+3. Copiar una imagen de varios megabytes sale caro, y lo que se gana es poco, porque dentro ya está todo seguido. Muchos recolectores que copian guardan los objetos grandes aparte y no los mueven (Wilson, §2.6). Barrer va bien si los tamaños se repiten.
+
+</Solucion>
+
+</Ejercicio>

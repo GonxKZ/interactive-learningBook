@@ -1,0 +1,21 @@
+{
+  "id": "objetos/tarifa",
+  "titulo": "Una función que elige el objeto",
+  "archivos": [
+    "tarifa.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cobrar a un camión",
+      "orden": "g++ -std=c++23 -Wall -Wextra tarifa.cpp -o tarifa && ./tarifa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuota 2, tarifa 9"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

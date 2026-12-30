@@ -1,0 +1,582 @@
+Un vector de un millón de números ocupa ocho millones de bytes. Esta función hace uno y lo devuelve:
+
+<Codigo ejemplo="mover/millon" archivo="millon.cpp" region="crear" />
+
+Y este programa se lo va pasando de una variable a otra. `desde_antes` dice cuántos bytes se han pedido con `new` desde la última vez que se le preguntó:
+
+<Codigo ejemplo="mover/millon" archivo="millon.cpp" region="usar" />
+
+<Predice
+  id="ocho-millones"
+  pregunta="¿Al construir qué variables se piden ocho millones de bytes?"
+  ejemplo="mover/millon"
+  paso="ejecutar"
+>
+  <Opcion salida={'a  8000000 bytes\nb  8000000 bytes\nc  8000000 bytes\nd  8000000 bytes'}>Todas. Son cuatro vectores</Opcion>
+  <Opcion salida={'a  8000000 bytes\nb  0 bytes\nc  0 bytes\nd  0 bytes'}>Solo `a`. Las otras tres se mueven</Opcion>
+  <Opcion salida={'a  8000000 bytes\nb  0 bytes\nc  0 bytes\nd  8000000 bytes'}>`a` y `d`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="mover/millon" paso="ejecutar" />
+
+`a` los pide porque alguien tiene que hacer el vector, y sacarlo de la función no añade nada. `b` y `c` se quedan con lo que había. `d` se copia entero.
+
+  </Respuesta>
+</Predice>
+
+La última línea es igual que las dos anteriores, con su `std::move` y todo. Lo único distinto es el `const` que lleva `c`, y el compilador no ha avisado de nada.
+
+En esas cuatro líneas el compilador toma tres decisiones distintas, y cada una tiene su regla. Una es para los objetos que se devuelven, otra para los que se dan por acabados y la tercera para los que no se pueden tocar.
+
+## Copias que no quería nadie
+
+<Desarrolla tema="copias-que-sobran" />
+
+Copiar sirve cuando al final hacen falta dos. Si el original se tira en la línea siguiente, el trabajo no ha servido a nadie. Pasa al guardar lo que devuelve una función, al meter en un vector algo recién hecho y cada vez que un vector crece y tiene que llevarse sus elementos a un sitio más grande.
+
+Con C++98 no se podía evitar sin retorcer el programa. Aquí el vector es de mil números, que son ocho mil bytes:
+
+<Codigo ejemplo="mover/antes" archivo="cambiar.cpp" region="usar" />
+
+<Salida ejemplo="mover/antes" paso="cambiar" />
+
+`v = crear();` pide sitio para el vector que hace la función y otra vez para la copia. El primero se suelta en el punto y coma. Quien lo sabía escribía lo de abajo. Se hace un vector vacío y se le dice al temporal que cambie con él todo lo que tiene. `swap` solo intercambia unas direcciones, y al temporal le toca destruir el vacío.
+
+Funciona, y hay que acordarse de hacerlo cada vez. Además la frase está al revés, porque lo que se quiere decir es que `w` recibe lo de `crear()` y lo que se lee es que `crear()` se intercambia con algo.
+
+La biblioteca de 1998 lo intentó también por otro lado, con un puntero que suelta lo que señala. Se llamaba `std::auto_ptr`. Como un objeto no puede tener dos que lo suelten, su constructor de copia se lo quitaba al original:
+
+<Codigo ejemplo="mover/antes" archivo="auto.cpp" region="mirar" />
+
+<Salida ejemplo="mover/antes" paso="auto" />
+
+`mirar(a)` parece una llamada inofensiva. La función recibe una copia, escribe el número y termina, y `a` se ha quedado sin nada. Con esta clase hay que leer cada `=` y cada argumento pensando si detrás hay un puntero de estos. C++17 la quitó de la norma <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.3.12, párr. 1" />.
+
+La idea de `auto_ptr` era buena y el fallo estaba en cómo se pedía. Quitarle a alguien lo que tiene se escribía igual que hacerle una copia. Hacía falta que el lenguaje distinguiera las dos cosas.
+
+## Una referencia para lo que se va a tirar
+
+<Desarrolla tema="referencias-a-rvalue" />
+
+En septiembre de 2002, Howard Hinnant, Peter Dimov y Dave Abrahams presentaron al comité <Hito id="ms-2002-move-semantics-rvalue-refs">una propuesta</Hito> que empezaba separándolas. Una copia deja el origen como estaba. Un movimiento lo deja como diga cada tipo, igual que antes o con otra cosa dentro, y solo tiene que cumplir que siga siendo un objeto en buen estado. Quien pide mover está diciendo que le da lo mismo lo que le pase al original <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«Copy vs Move»" />. A trabajar así se le llama <Define id="semantica-de-movimiento">semántica de movimiento</Define>.
+
+Explicaban también por qué no bastaba con escribir una función en la biblioteca. Lo que más interesa mover son los temporales, porque nadie los va a echar de menos, y lo que no se puede mover nunca son las constantes. En C++98 las dos cosas entraban por la misma puerta, `const T&`, y desde dentro era muy difícil saber cuál de ellas había llegado <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«What is needed from the language»" />.
+
+`T&` tampoco valía. Una referencia que no es `const` no se liga a un temporal, y hay un buen motivo. Con una función que suma uno a un `int&`, si se le diera un `double` habría que hacer un `int` de paso y se sumaría uno a ese `int`, así que el `double` se quedaría como estaba sin que nadie se enterara. Los autores decían estar de acuerdo con la prohibición, y contaban que uno de ellos había perdido mucho tiempo con ese mismo error en un compilador antiguo que no la aplicaba. Añadían una sola excepción. No quieres ligar un temporal a una referencia que no es `const`, salvo cuando sí quieres <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«Binding temporaries to references»" />.
+
+Para esos casos pedían otra clase de referencia, escrita con dos `&`. La <Define id="referencia-a-rvalue">referencia a rvalue</Define>, `T&&`, se liga a lo que nadie va a volver a usar. Con las dos versiones de una función, el compilador elige según la <T id="categoria-de-valor">categoría</T> de lo que se le dé, como se vio en <C id="categorias-de-valor">Categorías de valor</C>.
+
+<Codigo ejemplo="mover/constante" archivo="espia.hpp" region="espia" />
+
+`Espia` no guarda nada y solo dice cuál de sus dos constructores se ha usado. Va a salir en muchos de los programas que siguen.
+
+La regla de hoy es más estricta que la de entonces. En la propuesta de 2002, y todavía en el resumen que hicieron en 2006, una `A&&` se podía ligar también a una variable corriente, `A&& r = a;` <F id="07-paper-2006-n2027-rvalue-references" en="«The rvalue reference»" />. En la norma eso es un error <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.4, párr. 5" />. Así, si una función tiene solo la versión `&&`, no hay manera de darle una variable sin decir a la vista que se da por perdida.
+
+## Quedarse con tres punteros
+
+<Desarrolla tema="constructor-de-movimiento" />
+
+¿Qué hace un vector con ese permiso? `Serie` es un vector de `double` escrito a mano, con los mismos tres punteros que el de la biblioteca. Uno al primer número, otro detrás del último y otro al final de lo reservado. Su constructor de copia tiene que pedir sitio y pasar los números:
+
+<Codigo ejemplo="mover/serie" archivo="serie.hpp" region="copiar" />
+
+El <Define id="constructor-de-movimiento">constructor de movimiento</Define> recibe una `Serie&&` y se queda con los tres punteros. Como el destructor de la otra se va a ejecutar igual, hay que dejarle algo que pueda soltar sin hacer daño:
+
+<Diseccion id="dis-constructor-de-movimiento" />
+
+`std::exchange` pone el segundo argumento en el primero y devuelve lo que había. Si se copiaran los punteros sin más, los dos objetos se creerían dueños de los mismos números y los dos los soltarían al acabar, que es uno de los errores que más cuesta encontrar porque el programa se rompe lejos de donde está el fallo.
+
+La asignación tiene una tarea más. El objeto de la izquierda ya existía, y tiene sus propios números que soltar:
+
+<Codigo ejemplo="mover/serie" archivo="serie.hpp" region="asignar" />
+
+La que mueve hace una serie nueva con lo de la otra, la intercambia con la propia y sale. `suya` se destruye en la llave y se lleva los números viejos. La que copia hace lo mismo empezando por una copia, y es la que se explicó en <C id="semantica-de-valor">Copiar un objeto</C>.
+
+Con unos avisos en `pedir` se ve quién gasta:
+
+<Codigo ejemplo="mover/serie" archivo="usar.cpp" region="usar" />
+
+<Salida ejemplo="mover/serie" paso="ejecutar" />
+
+Los dos movimientos no han pedido nada. La última línea de la salida viene de asignarle a `b` lo que ya tiene, que es raro y a veces pasa dentro de un algoritmo. Las C++ Core Guidelines piden que tampoco entonces se pierda nada <F id="07-guide-2026-isocpp-core-guidelines" en="C.65" />, y con el intercambio sale solo.
+
+El `std::vector` de verdad hace lo mismo. Esto es lo que GCC y Clang sacan de moverlo, y debajo está `std::move` por sí solo, que se verá enseguida:
+
+<RayosX id="rx-mover-son-tres-punteros" />
+
+<Epi c="implementacion">En la biblioteca de GCC un vector ocupa 24 bytes, los de tres direcciones.</Epi> Moverlo es leer 24 bytes, escribirlos en otro sitio y poner 24 ceros. No hay ningún bucle ni se llama a nadie, y los números siguen donde estaban:
+
+<Codigo ejemplo="mover/misma-direccion" archivo="direccion.cpp" region="usar" />
+
+<Salida ejemplo="mover/misma-direccion" paso="ejecutar" />
+
+<Lamina id="lam-mover-un-vector" recorrido="mover" />
+
+La norma pide que construir un contenedor a partir de otro que se mueve cueste lo mismo tenga los elementos que tenga <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.2.2.2, párr. 16" />. La excepción es `std::array`, que lleva los elementos dentro del propio objeto. Mover un `std::array` de mil números es copiar mil números, y mover un `int` es copiar un `int`. Solo se gana cuando el objeto tiene algo fuera. <Epi c="implementacion">Un `std::string` de hasta quince letras, en la biblioteca de GCC, tampoco lo tiene, porque las guarda dentro del propio objeto</Epi>. Mover «Ada» es copiar esas letras y vaciar el original, y por eso los textos de este capítulo son largos.
+
+Casi nunca hay que escribir estas dos funciones. Si una clase no declara destructor, ni copias, ni movimientos, el compilador los pone él, y mueve uno a uno los miembros y lo que haya heredado <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.5.3, párr. 8 y 14" />. Con un `std::vector` y un `std::string` dentro, la clase se mueve bien sin que nadie haga nada. Se escriben a mano cuando la clase cuida de un recurso ella misma.
+
+## Lo que hace `std::move`
+
+<Desarrolla tema="std-move-es-un-molde" />
+
+`Serie c = std::move(a);` tiene dos partes, y la que mueve es la de la izquierda. Esta función recibe una `std::string&&` y no hace nada con ella más que mirarla:
+
+<Codigo ejemplo="mover/molde" archivo="molde.cpp" region="casi" />
+
+<Codigo ejemplo="mover/molde" archivo="molde.cpp" region="usar" />
+
+<Predice
+  id="solo-el-permiso"
+  pregunta="`a` tiene 38 letras. ¿Cuántas le quedan después de `casi(std::move(a))`?"
+  ejemplo="mover/molde"
+  paso="ejecutar"
+>
+  <Opcion salida="después de llamarla, a tiene 0">Ninguna</Opcion>
+  <Opcion salida="después de llamarla, a tiene 38">Las 38</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="mover/molde" paso="ejecutar" />
+
+`a` se queda sin letras en la línea que construye `b`.
+
+  </Respuesta>
+</Predice>
+
+`std::move` recibe `a` y devuelve una referencia a `a`. El tipo de esa referencia es `std::string&&`, y con eso la expresión deja de ser un lvalue y pasa a ser un <T id="xvalue">xvalue</T>. No toca el objeto ni lo mira. Entera cabe en cuatro líneas:
+
+<Diseccion id="dis-std-move" />
+
+En los rayos X de arriba, `moldear` llama a `std::move` y lo que queda es copiar una dirección de un registro a otro, que es lo que hace cualquier función que devuelva su argumento.
+
+En 2002 lo contaban como una petición. Se pide que el tipo se mueva, sin saber si sabe hacerlo. Si tiene un constructor de movimiento, se mueve. Si solo tiene el de copia, se copia. Y si no tiene ninguno de los dos, no compila <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«Cast to rvalue»" />. Gracias a eso se puede escribir una sola función que intercambie dos objetos de cualquier tipo, moviendo los que se dejen.
+
+Llamarla y no recoger lo que devuelve no hace nada, y el compilador lo dice:
+
+<Codigo ejemplo="mover/molde" archivo="suelto.cpp" region="suelto" />
+
+<Salida ejemplo="mover/molde" paso="suelto" />
+
+En esta escena están los dos casos, y se puede seguir a `a` paso a paso:
+
+<Laboratorio id="lab05" escena="categorias/move-no-mueve" />
+
+## Mover una constante
+
+<Desarrolla tema="mover-algo-const" />
+
+Ya se puede contestar por qué `d` se copió entero. Con los espías se ve mejor:
+
+<Codigo ejemplo="mover/constante" archivo="constante.cpp" region="usar" />
+
+<Salida ejemplo="mover/constante" paso="ejecutar" />
+
+`std::move(fijo)` da una `const Espia&&`. El constructor de movimiento recibe una `Espia&&`, sin `const`, porque piensa vaciar lo que le den, y una referencia así no se liga a una constante. El de copia recibe una `const Espia&`, que se liga a cualquier cosa. Es el único que queda, y se elige.
+
+No es un error y por eso no hay aviso, ni en GCC ni en Clang con `-Wall -Wextra`. El programa hace lo que tiene que hacer, tardando más. Entre las comprobaciones de `clang-tidy` hay una para esto, `performance-move-const-arg`, y conviene tenerla puesta.
+
+Cuando el `const` está dos líneas más arriba se ve venir. Hay tres sitios en los que no:
+
+<Codigo ejemplo="mover/constante" archivo="sitios.cpp" region="tipos" />
+
+<Codigo ejemplo="mover/constante" archivo="sitios.cpp" region="usar" />
+
+<Salida ejemplo="mover/constante" paso="sitios" />
+
+Un miembro `const` hace que su clase se copie por ese lado aunque el resto se mueva. Lo que una lambda captura por copia es constante dentro de su cuerpo si no se escribe `mutable`, así que el `std::move(e)` de dentro no sirve. (La otra copia es la que hace la lambda al capturar.) Y lo que devuelve una función como `const Espia` se copia al dárselo a otra función, porque también es constante. Solo se libra `Espia a = fabricar();`, en el que no hay nada que mover, como se verá en «Un objeto que nace donde va a estar».
+
+## Dentro de la función vuelve a tener nombre
+
+<Desarrolla tema="parametro-con-nombre" />
+
+Una clase que hereda de otra tiene que mover también la parte heredada. Aquí hay dos que se distinguen en un par de `std::move`:
+
+<Codigo ejemplo="mover/heredar" archivo="heredar.cpp" region="mal" />
+
+<Codigo ejemplo="mover/heredar" archivo="heredar.cpp" region="bien" />
+
+<Salida ejemplo="mover/heredar" paso="ejecutar" />
+
+La primera es un constructor de movimiento que copia. Quien llama ha escrito `std::move(a)`, y el permiso ha llegado hasta el parámetro. Pero `otra` es un nombre, un nombre es un <T id="lvalue">lvalue</T>, y `Espia(otra)` elige la copia. El tipo del parámetro dice con qué se puede llamar a la función. Lo que se haga dentro con él hay que volver a decirlo.
+
+El motivo es el que se dio en el capítulo de las categorías. Un nombre se puede usar dos veces, y si la primera ya lo vaciara, la segunda leería otra cosa. La regla de las C++ Core Guidelines para estos parámetros es recibirlos por `&&` y escribir un `std::move` donde se consumen <F id="07-guide-2026-isocpp-core-guidelines" en="F.18" />. Conviene que sea el último sitio en el que aparecen.
+
+La segunda clase parece saltarse esa regla, ya que usa `otra.nombre` después de haber movido `otra`. Está bien. El constructor de `Espia` recibe una `Espia&&`, que solo alcanza la parte de `Espia`, y el nombre sigue sin tocar. Cada `std::move` da permiso para un trozo distinto.
+
+Con esto ya están las dos mitades de lo que casi todo el mundo cree cuando empieza:
+
+<Mito n={12} />
+
+## Lo que queda
+
+<Desarrolla tema="objeto-movido" />
+
+Después de mover, el original sigue ahí. Es un <Define id="objeto-movido">objeto movido</Define>, y se puede escribir su nombre como el de cualquier otro. Estos cinco se han dado a una función que se queda con lo que tengan y lo tira:
+
+<Codigo ejemplo="mover/movido" archivo="estado.cpp" region="mover" />
+
+<Salida ejemplo="mover/movido" paso="ejecutar" />
+
+Cada uno ha quedado de una manera, y no todas las respuestas valen lo mismo.
+
+| Tipo | Lo que dice la norma | Lo que se ha visto |
+| --- | --- | --- |
+| `std::unique_ptr` | queda nulo <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.1.3.2, párr. 18" /> | nulo |
+| `std::string` y `std::vector` | válido y sin especificar <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.6.15, párr. 1" /> | vacíos |
+| `int` | es una copia, y no cambia | 7 |
+| `std::optional` | si tenía algo, lo sigue teniendo <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.5.3.2, párr. 9" /> | tiene algo |
+
+«Válido y sin especificar» es lo que se dice de toda la biblioteca mientras no se diga otra cosa. Significa que el objeto está entero y que no se sabe qué tiene. A un vector así se le puede preguntar `empty()`, porque eso se le puede preguntar a cualquiera. `front()` solo vale si ha contestado que no está vacío, como siempre <F id="07-spec-2023-wg21-cpp23-n4950" en="§3.67" />. Lo que no se puede es contar con que esté vacío, aunque en esta máquina lo esté.
+
+El `std::optional` es el que más sorprende. Guarda un `std::string`, y al moverlo ha movido el texto de dentro. La caja sigue llena, con un texto movido.
+
+Lo que sí vale con todos es darles un valor nuevo. Leer un archivo línea a línea y guardarlas sin copiar se hace así, con la misma variable en cada vuelta:
+
+<Codigo ejemplo="mover/movido" archivo="reutilizar.cpp" region="bucle" />
+
+`std::getline` borra lo que haya en `linea` antes de escribir <F id="07-spec-2023-wg21-cpp23-n4950" en="§23.4.4.4, párr. 6" />, de modo que no importa cómo la dejara el `push_back`.
+
+En tus clases lo decides tú, y hay que escribirlo. Se puede prometer mucho o poco:
+
+- que queda como recién hecho y se puede seguir usando, como `Serie`, que con sus tres punteros nulos es una serie vacía;
+- que queda en un estado que se puede preguntar, y con el que no se puede hacer lo demás;
+- que solo se puede destruir y asignar. Es lo mínimo, porque el destructor se va a ejecutar, y `std::swap` y los algoritmos asignan encima.
+
+Las C++ Core Guidelines prefieren la primera siempre que se pueda, con el mismo valor que tendría un objeto hecho sin argumentos <F id="07-guide-2026-isocpp-core-guidelines" en="C.64" />.
+
+## Por qué un vector no se fía
+
+<Desarrolla tema="noexcept-y-vector" />
+
+Estas dos clases son iguales, con un texto de cuarenta letras dentro y dos contadores. A la segunda le falta una palabra en el constructor de movimiento:
+
+<Codigo ejemplo="mover/crece" archivo="crece.cpp" region="tipos" />
+
+De cada una se meten mil en un vector al que no se le ha dicho cuántos van a ser:
+
+<Codigo ejemplo="mover/crece" archivo="crece.cpp" region="llenar" />
+
+<Predice
+  id="sin-la-palabra"
+  pregunta="Cada vez que el vector se llena, tiene que llevar los elementos a un sitio más grande. ¿Qué hace con los de `SinPromesa`?"
+  ejemplo="mover/crece"
+  paso="ejecutar"
+>
+  <Opcion salida="sin noexcept       0 copias  1023 movimientos">Los mueve igual. Tienen constructor de movimiento</Opcion>
+  <Opcion salida="sin noexcept    1023 copias     0 movimientos">Los copia todos</Opcion>
+  <Opcion salida="sin noexcept     512 copias   511 movimientos">Mueve los que puede y copia el resto</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="mover/crece" paso="ejecutar" />
+
+Son 1023 porque <Epi c="implementacion">el vector de GCC dobla el sitio cada vez</Epi>, y se lleva 1, 2, 4, 8 y así hasta 512.
+
+  </Respuesta>
+</Predice>
+
+El constructor está escrito y funciona. El vector lo ha visto y no lo ha querido usar.
+
+Piensa en lo que pasaría si el movimiento del tercer elemento lanzara una excepción. Los dos primeros ya están en el sitio nuevo y en el viejo han quedado vacíos. No se puede seguir, y tampoco se puede volver atrás, porque devolverlos podría lanzar otra. Con copias no hay problema, porque el vector viejo sigue intacto y basta con tirar lo nuevo. `push_back` promete que, si falla, el vector se queda como estaba, y esa es la garantía fuerte de la que se habló en <C id="raii">RAII</C>. Los autores de la propuesta vieron este mismo caso en 2002, y su solución fue prohibir que esos constructores lanzaran <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«Exception safety and move»" />.
+
+La norma acabó con algo menos tajante. Exige que `push_back` no deje rastro si algo falla, y cada biblioteca busca cómo cumplirlo. <Epi c="implementacion">La de GCC pregunta si el tipo promete que no lanza, y si no lo promete y se puede copiar, copia.</Epi> La pregunta está en la propia norma, `std::move_if_noexcept`, que devuelve una `const T&` en ese caso y una `T&&` en los demás <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.2.4, párr. 11" />. Si el tipo no se puede copiar no le queda más remedio que moverlo, y entonces, si algo lanza, nadie dice cómo queda el vector <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.5, párr. 2" />.
+
+Con los textos de este programa, la palabra que falta son 1023 peticiones de memoria de más. Se puede hacer que el compilador vigile que está:
+
+<Codigo ejemplo="mover/crece" archivo="crece.cpp" region="comprobar" />
+
+En los movimientos que pone el compilador no hay que acordarse de nada, porque prometen no lanzar si lo prometen los de todos sus miembros <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 7 y 9" />. En los que se escriben a mano, casi siempre se puede prometer. Copiar punteros y poner nulos no falla nunca. No se puede cuando dejar vacío el origen obliga a pedir algo, y el artículo de 2002 ponía un ejemplo, un texto que tuviera siempre reservado al menos el sitio del cero final. Al quitarle el suyo habría que darle otro, y esa petición puede fallar. Si te encuentras en ese caso, suele ser mejor admitir un puntero nulo.
+
+## Un objeto que nace donde va a estar
+
+<Desarrolla tema="elision-garantizada" />
+
+Todavía mejor que mover es no tener que hacerlo. En este programa parece que haya tres objetos, el que hace `Espia()`, el que devuelve la función y `a`:
+
+<Codigo ejemplo="mover/directo" archivo="directo.cpp" region="usar" />
+
+Con C++14, y pidiéndole a GCC que no se ahorre nada, son tres:
+
+<Salida ejemplo="mover/directo" paso="cpp14" />
+
+Con C++17 y la misma opción queda uno:
+
+<Salida ejemplo="mover/directo" paso="cpp17" />
+
+Los compiladores llevaban mucho tiempo quitando esos dos movimientos por su cuenta. Lo que cambió Richard Smith en 2016 fue lo que significa el programa. Desde entonces un <T id="prvalue">prvalue</T> como `Espia()` no es un objeto. Dice cómo hay que empezar uno, y el objeto es el que se esté construyendo con él <F id="07-paper-2016-smith-p0135r1-copy-elision" en="cambio en 3.10" />. `Espia()` pasa por el `return`, llega a `a` y allí nace, una sola vez. A esto se le llama <Define id="elision-de-copia">elisión de copia</Define>, o elisión garantizada cuando se quiere decir que el compilador no puede elegir. El ejemplo de la norma es `T x = T(T(T()));`, que hace un solo `T` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.1, párr. 16.6.1" />.
+
+Como ya no hay ningún movimiento, tampoco hace falta que se pueda hacer. Esta clase los tiene prohibidos los dos:
+
+<Codigo ejemplo="mover/quieto" archivo="quieto.cpp" region="quieto" />
+
+<Codigo ejemplo="mover/quieto" archivo="quieto.cpp" region="usar" />
+
+En C++17 compila y escribe un 5. En C++14 no, aunque el compilador pensara ahorrárselos:
+
+<Salida ejemplo="mover/quieto" paso="cpp14" />
+
+Por eso hoy una función puede devolver un cerrojo o cualquier otra cosa que no pueda cambiar de sitio.
+
+En el ejecutable se ve cómo se hace. Quien llama prepara el sitio y le da a la función la dirección, como un argumento más:
+
+<RayosX id="rx-elision-sin-temporal" />
+
+En `llamar` se reservan 64 bytes en la pila, se pasa su dirección en `rdi` y se llama a la función. Al volver no hay nada que copiar.
+
+En esta escena hay cuatro sitios y un objeto, y se puede comparar con lo que hacía C++14:
+
+<Laboratorio id="lab05" escena="categorias/el-objeto-que-nunca-se-copio" />
+
+## Devolver una variable
+
+<Desarrolla tema="nrvo" />
+
+`crear`, la función del principio, no devuelve un prvalue. Tiene una variable, `v`, y devuelve `v`. Pero en los rayos X de antes `hacer` también tenía una, `g`, y el 7 se escribía directamente en el sitio de quien llamaba. La variable no tenía uno propio.
+
+Se llama <Define id="optimizacion-del-valor-devuelto">optimización del valor devuelto con nombre</Define>, y se abrevia NRVO. Stroustrup cuenta que ya en 1982 hacía algo parecido, reservar el resultado en la pila de quien llama, y que el problema era que no valía para funciones con un `return` más complicado <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.3" />. Sigue igual. La norma da permiso, y no obliga, cuando lo que va detrás del `return` es el nombre de una variable local que tiene el mismo tipo que devuelve la función <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.6, párr. 1.1" />. Estas son dos funciones:
+
+<Codigo ejemplo="mover/devolver" archivo="devolver.cpp" region="una" />
+
+<Codigo ejemplo="mover/devolver" archivo="devolver.cpp" region="dos" />
+
+En `una` no se copia ni se mueve nada. En `dos` hay dos variables que viven a la vez, y solo una puede estar en el sitio de quien llama. Como al nacer todavía no se sabe cuál se va a devolver, GCC las pone a las dos en su propia pila y mueve la elegida al salir.
+
+Los parámetros tampoco valen, y la norma los excluye. A un parámetro lo construye quien llama, antes de entrar en la función.
+
+Casi nunca se permite que quitar trabajo cambie lo que hace un programa, y aquí sí. Los avisos de `Espia` desaparecen, y si el constructor de copia contara algo importante, el número dependería del compilador. La norma lo permite aunque los constructores y el destructor tengan efectos que se puedan ver <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.6, párr. 1" />. Un constructor de copia tiene que hacer una copia y nada más.
+
+Para saber si se ha hecho están los contadores. GCC tiene además un aviso, `-Wnrvo`, que sale en las funciones en las que ha renunciado. Señala un solo `return`, el segundo de `dos`, aunque los dos mueven, así que sirve para encontrar la función y no para saber qué hace cada línea. La otra protesta es del apartado siguiente:
+
+<Salida ejemplo="mover/devolver" paso="avisos" />
+
+En esta máquina se puede probar con otras funciones y otros compiladores:
+
+<Instrumento id="ins-contador-de-copias-y-movimientos" />
+
+Con `-fno-elide-constructors` se le quita el permiso, y sale lo que costaría sin él:
+
+<Salida ejemplo="mover/devolver" paso="sin-elidir" />
+
+`una` ha pasado a mover. No ha pasado a copiar, y de eso se encarga la regla que falta.
+
+## Cuando no se puede ahorrar
+
+<Desarrolla tema="mover-al-devolver" />
+
+En `return x;`, si `x` es una variable de la función, nadie va a volver a usarla. El lenguaje la trata como si se hubiera escrito `std::move(x)`, sin que haya que escribirlo. Lo que ya pedía la propuesta de 2002 era una escalera. Si se puede no hacer nada, no se hace nada. Si no, se mueve. Si no se puede mover, se copia, y si tampoco, no compila <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«Moving from local values»" />.
+
+Tiene que ser el nombre solo. Estas dos se salen de la regla:
+
+<Codigo ejemplo="mover/devolver" archivo="devolver.cpp" region="condicional" />
+
+<Codigo ejemplo="mover/devolver" archivo="devolver.cpp" region="con-move" />
+
+<Salida ejemplo="mover/devolver" paso="ejecutar" />
+
+`b ? x : y` es una expresión que designa una de las dos, y como no es un nombre y sí es un lvalue, se copia. En la propuesta de 2002 esa misma línea estaba de ejemplo, y contaban con que se moviera <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«Moving from local values»" />. La norma no llegó a tanto. Con un `if` y dos `return`, como en `dos`, se mueve.
+
+`con_move` hace un movimiento que `una` no hacía. Al escribir `std::move(e)` lo que hay detrás del `return` deja de ser el nombre de una variable, y el permiso para ahorrárselo se pierde. Es el «prevents copy elision» del aviso de GCC, y las C++ Core Guidelines dicen que ponerlo ahí es siempre peor <F id="07-guide-2026-isocpp-core-guidelines" en="F.48" />. El `std::move` detrás de un `return` se reserva para lo que no es una variable local entera, como un miembro.
+
+Explicar cuándo se mueve sola una variable le ha costado a la norma varios intentos. Hasta C++20 se decía con dos búsquedas de constructor, una como si fuera un rvalue y, si no salía bien, otra como lvalue. Arthur O'Dwyer contaba que era difícil de programar y que por eso los compiladores no coincidían. En C++23 quedó en una frase, que ese nombre es un xvalue <F id="07-paper-2022-odwyer-p2266r3-simpler-implicit-move" en="Abstract" />. Lo que cambió con ella está al final de <C id="categorias-de-valor">Categorías de valor</C>.
+
+Con todo esto se puede volver al principio y poner cada línea en su sitio.
+
+| Lo que se escribe | Lo que pasa | Quién lo decide |
+| --- | --- | --- |
+| `T a = T();`, `return T();` | nace en su sitio | la norma, desde C++17 |
+| `return x;`, con `x` local | casi siempre nace en su sitio, y si no se mueve | el compilador, con permiso de la norma |
+| `T b = std::move(a);` | se mueve, si `T` sabe | quien escribe el programa y quien escribió `T` |
+| `T d = std::move(c);`, con `c` constante | se copia | el `const` |
+| `T b = a;` | se copia | la norma. `a` se puede volver a usar |
+
+## Lo que solo puede tener un dueño
+
+<Desarrolla tema="solo-movibles" />
+
+Hay cosas de las que no tiene sentido hacer una copia. ¿Qué sería la copia de un hilo que está a medias, o la de un archivo abierto por la mitad? Los tipos de la biblioteca que las guardan se dejan mover y no se dejan copiar:
+
+<Codigo ejemplo="mover/solo" archivo="solo.cpp" region="preguntar" />
+
+<Salida ejemplo="mover/solo" paso="ejecutar" />
+
+<Codigo ejemplo="mover/solo" archivo="solo.cpp" region="copiar" />
+
+<Salida ejemplo="mover/solo" paso="copiar" />
+
+Son <Define id="tipo-solo-movible">tipos solo movibles</Define>. Al leer uno ya se sabe algo del recurso. Hay un solo objeto que responde de él, y para que pase a otro alguien tiene que escribirlo. `std::unique_ptr` es el heredero de `std::auto_ptr`, y hace lo que aquel quería hacer. En la propuesta de 2002 había uno casi igual, `move_ptr`, y contaban que se podría meter en un vector sin peligro, porque nadie se lo podría llevar por accidente <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«move_ptr Example»" />. De él trata <C id="punteros-inteligentes">Punteros inteligentes</C>.
+
+El `Descriptor` de <C id="raii">RAII</C>, que tiene un archivo abierto y lo cierra al destruirse, se quedó en ese capítulo sin poder salir de la función donde se abría. Le faltaban estos dos:
+
+<Codigo ejemplo="mover/descriptor" archivo="descriptor.hpp" region="movimientos" />
+
+Los números de los archivos son de cero en adelante, y el -1 sirve para decir que no hay ninguno. El destructor lo mira antes de cerrar. Las copias no hace falta prohibirlas, porque al declarar un movimiento desaparecen solas <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.5.3, párr. 6" />. Ahora el archivo se abre en una función, pasa por una variable y acaba en un vector:
+
+<Codigo ejemplo="mover/descriptor" archivo="relevo.cpp" region="usar" />
+
+<Salida ejemplo="mover/descriptor" paso="ejecutar" />
+
+Se abre una vez y se cierra una vez. `uno` se destruye en su llave, antes que el vector, y no cierra nada porque ya no tiene nada.
+
+## En Rust no queda nada
+
+<Desarrolla tema="mover-en-rust" />
+
+Este programa tiene un descuido, y C++ lo deja pasar:
+
+<Codigo ejemplo="mover/rust" archivo="mover.cpp" region="usar" />
+
+<Salida ejemplo="mover/rust" paso="cpp" />
+
+La segunda línea sale en blanco. Está permitido, porque `a` es un texto en buen estado del que no se sabe qué tiene. El mismo programa en Rust no llega a existir:
+
+<Codigo ejemplo="mover/rust" archivo="mover.rs" region="usar" />
+
+<Salida ejemplo="mover/rust" paso="rust" />
+
+En Rust no hay `std::move`. Asignar ya es mover, salvo en los tipos que declaran `Copy`, como los números. Y después de mover, la variable se queda sin valor y no se puede leer hasta que se le dé otro <F id="10-2026-the-rust-reference-print" en="«Moved and copied types»" />. De vigilarlo se encarga el compilador.
+
+La otra diferencia está al acabar. En C++ hay dos objetos hasta el final, y los dos se destruyen:
+
+<Codigo ejemplo="mover/muere" archivo="muere.cpp" region="ficha" />
+
+<Salida ejemplo="mover/muere" paso="ejecutar" />
+
+En Rust se suelta una vez, y de la variable vieja no se acuerda nadie:
+
+<Codigo ejemplo="mover/rust" archivo="soltar.rs" region="ficha" />
+
+<Salida ejemplo="mover/rust" paso="soltar" />
+
+Tampoco hay constructores de movimiento que escribir. Mover es copiar los bytes del objeto a otro sitio, y todos los tipos tienen que estar preparados para que se haga sin preguntarles <F id="10-2026-rustonomicon-print" en="«Constructors»" />. A cambio, un objeto que guarde su propia dirección no se puede mover sin más, cuando en C++ basta con escribir el constructor que la corrija.
+
+De ahí sale una consecuencia que se nota al diseñar. En C++ una clase que se mueve necesita un estado vacío, aunque no lo quiera para nada más, porque algo hay que dejar atrás. Un `std::unique_ptr` puede ser nulo siempre, y quien recibe uno tiene que pensar en ello. El `Box` de Rust, que hace lo mismo, nunca es nulo <F id="10-2026-rust-std-boxed" en="«Memory layout»" />, porque el que se queda sin nada no se puede volver a mirar. Cómo hace el compilador para seguir la pista se cuenta en <C id="propiedad-en-rust">En Rust cada valor tiene un dueño</C>.
+
+## Ejercicios
+
+<Ejercicio id="cien-nombres" titulo="Cien nombres y 227 reservas" tipo="codigo">
+
+Esta clase guarda un texto y cuenta cuántas veces pide memoria. Está bien hecha y tiene las dos copias:
+
+<Codigo ejemplo="mover/nombres" archivo="nombres.cpp" region="clase" />
+
+Se meten cien en un vector:
+
+<Codigo ejemplo="mover/nombres" archivo="nombres.cpp" region="usar" />
+
+<Salida ejemplo="mover/nombres" paso="sin" />
+
+Di de dónde salen las 127 que sobran. Después escribe lo que falta para que sean cien.
+
+<Pista>
+
+El vector empieza con sitio para uno y va doblando. Al escribir los movimientos, fíjate en qué pregunta hace antes de usarlos, y en qué hace `duplicar` si alguien copia un nombre que ya se ha movido.
+
+</Pista>
+
+<Solucion>
+
+Al llegar a cien, el vector ha crecido siete veces, y se ha llevado 1, 2, 4, 8, 16, 32 y 64 nombres. Suman 127, y cada uno se ha copiado.
+
+<Codigo ejemplo="mover/nombres" archivo="nombres.cpp" region="mover" />
+
+<Salida ejemplo="mover/nombres" paso="con" />
+
+Si te siguen saliendo 227, te falta un `noexcept`. En esta clase el estado vacío es un puntero nulo, que antes no podía darse, y por eso `duplicar` empieza preguntando por él. Al añadir un movimiento hay que repasar todas las funciones que daban por hecho que había algo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cuatro-que-podrian" titulo="Cuatro funciones que podrían ahorrárselo" tipo="lapiz">
+
+Las cuatro devuelven un `Espia`. Para cada una, di si no pasa nada, si se mueve o si se copia, y cuál de ellas depende del compilador.
+
+<Codigo ejemplo="mover/tres-maneras" archivo="tres.cpp" region="funciones" />
+
+<Pista>
+
+Hazte las preguntas de la escalera por orden. Primero si es una variable local, si no es un parámetro y si tiene el mismo tipo que devuelve la función. Después, si se va a morir al volver.
+
+</Pista>
+
+<Solucion>
+
+Con GCC:
+
+<Salida ejemplo="mover/tres-maneras" paso="ejecutar" />
+
+En `un_parametro` hay un movimiento seguro, porque la norma excluye los parámetros. `otro_tipo` tampoco. La variable es una `Hija` y se devuelve un `Espia`, que ocupa otro sitio y es otro objeto. Se mueve la parte de `Espia`. Y `una_static` va a seguir viva después de volver, así que se copia.
+
+La que depende es `segun`. `x` y `y` no viven nunca a la vez, y las dos podrían estar en el sitio de quien llama. Clang lo hace:
+
+<Salida ejemplo="mover/tres-maneras" paso="clang" />
+
+GCC lo hace con la primera y mueve la segunda. Los dos cumplen, porque la norma solo da permiso.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="contar-los-que-sobran" titulo="El `std::move` que sobra" tipo="instrumento">
+
+Antes de poner la escena en marcha, di cuántos objetos van a nacer en cada programa y en qué momento muere cada uno.
+
+<Laboratorio id="lab05" escena="categorias/devolver-con-move" />
+
+Un compañero dice que con el `std::move` ve el movimiento y se queda más tranquilo, y que sin él no sabe si se copia. ¿Qué le contestas?
+
+<Pista>
+
+Mira la escalera del apartado «Cuando no se puede ahorrar» y busca en qué peldaño empieza cada una de las dos.
+
+</Pista>
+
+<Solucion>
+
+Con `return x;` nace un solo objeto, en el sitio de quien llama, y muere cuando muere `a`. Con `return std::move(x);` nacen dos, `x` y `a`, y `x` muere al salir de la función, ya vacía.
+
+Al compañero se le puede decir que sin el `std::move` lo peor que puede pasar es que se mueva, que es lo que él consigue siempre. La copia solo aparece si la clase no tiene movimientos, y en ese caso con `std::move` también se copiaría. Lo que está evitando es el primer peldaño.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="mover-y-destruir" titulo="Por qué C++ no destruye el origen" tipo="lapiz">
+
+La propuesta de 2002 dedica un apartado a un movimiento que destruyera el original, para no tener que inventarle un estado vacío. Lo descarta.
+
+Piensa en una clase `Hija` que hereda de `Madre`, y en un constructor que va pasando el objeto de un sitio a otro y destruyendo lo que deja atrás. ¿En qué orden lo harías? ¿Qué hay en cada sitio cuando vas por la mitad? ¿Por qué Rust no se encuentra con eso?
+
+<Pista>
+
+Al construir se empieza por la madre. Al destruir se empieza por la hija.
+
+</Pista>
+
+<Solucion>
+
+Si se mueve primero la madre, en el origen queda una hija entera encima de una madre destruida. Si se mueve primero la hija, en el destino hay una hija construida encima de una madre que todavía no existe. En los dos casos hay un momento en el que un objeto está roto, y el código de la clase podría estar usándolo. Los autores buscaron maneras de permitirlo con restricciones y les pareció que costaba demasiado para lo que se ganaba <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«Destructive move semantics»" />.
+
+En Rust no hay clases que hereden unas de otras, y mover no ejecuta código de nadie. Se copian los bytes de una vez, y no hay ninguna mitad en la que se pueda mirar.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="una-cola-con-cerrojo" titulo="Una cola con un cerrojo dentro" tipo="diseno">
+
+Una clase `Cola` guarda tareas en un `std::vector` y las protege con un `std::mutex`, porque la usan varios hilos. Un `std::mutex` no se puede copiar ni mover <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.6.4.2.2" />. Te piden que las colas se puedan devolver de una función y guardar en un vector.
+
+¿Qué le haces a la clase? Escribe también la frase que pondrías en la documentación sobre lo que queda después de mover.
+
+<Pista>
+
+Separa las dos peticiones. Una se cumple sin tocar nada.
+
+</Pista>
+
+<Solucion>
+
+Para devolverla no hace falta nada. Desde C++17, `return Cola(…);` hace el objeto en el sitio de quien llama, y no se mueve. Lo que no se puede es preparar una variable y devolverla al final, porque eso exige que haya un movimiento aunque luego no se use.
+
+Para guardarla en un vector sí, ya que el vector la tiene que llevar de un sitio a otro cuando crezca. Hay tres salidas. Escribir un constructor de movimiento que cierre el cerrojo de la otra, se lleve las tareas y estrene un cerrojo propio. Funciona, pero cerrar un cerrojo puede lanzar, y si se promete `noexcept` y llega a pasar se acaba el programa. Además la asignación tiene que cerrar dos sin que otro hilo los cierre al revés. Guardar en el vector `std::unique_ptr<Cola>`, con lo que las colas no se mueven nunca. O usar un `std::list` o un `std::deque` y hacer las colas dentro con `emplace_back`, porque al añadir por el final no mueven lo que ya tienen.
+
+Para una cola que usan varios hilos, la segunda o la tercera. Los otros hilos tienen la dirección de la cola, y si se mueve se quedan mirando a la vieja. La frase de la documentación sería que la cola no se mueve, y que quien quiera pasarla a otro pase un puntero.
+
+</Solucion>
+</Ejercicio>

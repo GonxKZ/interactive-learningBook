@@ -1,0 +1,36 @@
+{
+  "id": "swisstables/suma-de-float",
+  "huella": "5b393c5d5bdd91a819e08ca4392a462a91a86a1ee2f03aeac206a4c04f78e4f0",
+  "huellas": {
+    "manifiesto": "983f804f8d0dd6f64a411dfea958f5906532686ca3dc513276da0a0eb0596725",
+    "archivos": [
+      {
+        "nombre": "suma.rs",
+        "huella": "5abb8a1ceeb7e7986c6a1d96884419158bcf447b92f1d24e9f87ff8561f8fb0e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:45:27.261Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 28.44
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 -O suma.rs -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien tablas con los mismos diez mil números\nsumas distintas: 43\nde 9.787574 a 9.787636\n",
+      "errores": ""
+    }
+  ]
+}

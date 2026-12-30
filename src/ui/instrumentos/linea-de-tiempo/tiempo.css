@@ -1,0 +1,156 @@
+@layer componentes {
+  /*
+   * El papel en el que se escribe el tiempo. El instante que se ve sale de `--paso`, así que todo pasa también hacia
+   * atrás. Quien lo usa pone `--antes`, `--ahora`, `--este-paso`, `--minima` y `--ventana`.
+   */
+  .tiempo {
+    display: flex;
+    flex-direction: column;
+    max-block-size: var(--alto-de-dibujo);
+    --parte: clamp(0, var(--paso) - var(--este-paso) + 1, 1);
+    --instante: calc(var(--antes) + (var(--ahora) - var(--antes)) * var(--parte));
+    /* 1 con el paso acabado, que es cuando se puede tocar. */
+    --quieto: clamp(0, (var(--parte) - 0.999) * 1000, 1);
+    --cuenta: 2.75rem;
+    --dedo: 24px;
+    --alto-de-tira: 1.625rem;
+    --ms: max(var(--minima) * 1px, (100cqi - var(--cuenta) - 1.75rem) / var(--ventana));
+  }
+
+  .tiempo > * {
+    flex: none;
+  }
+
+  /* Es lo único que cede si no cabe todo: se desliza hacia los lados y, en una página baja, también hacia abajo. */
+  .tiempo > .tiempo-rollo {
+    display: grid;
+    flex: 1 1 auto;
+    min-block-size: 5.5rem;
+    margin: 0;
+    padding: 0;
+    /* Lo que se busca con el teclado no puede quedar debajo de lo que está fijo. */
+    scroll-padding: var(--cabecera, 0) var(--dedo) 0 var(--cuenta);
+  }
+
+  .tiempo-papel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* El dedo del último trozo cabe en el margen de la derecha. Que sobresalga no es motivo para deslizar. */
+    overflow-x: clip;
+    inline-size: max(100%, var(--cuenta) + var(--ancho) * var(--ms) + 1.75rem);
+  }
+
+  .tiempo-tira {
+    position: relative;
+    display: block;
+    block-size: var(--alto-de-tira);
+    margin-inline-start: var(--cuenta);
+    /* Lo que cae a la derecha del ahora sigue enrollado. Con el paso acabado se deja el sitio de un dedo. */
+    clip-path: inset(
+      -2px calc(100% - var(--instante) * var(--ms) - var(--quieto) * var(--dedo)) -2px calc(-1 * var(--dedo))
+    );
+  }
+
+  .tiempo-trozo,
+  .tiempo-bloque,
+  .tiempo-eje > i {
+    position: absolute;
+    box-sizing: border-box;
+    inset-inline-start: calc(var(--desde) * var(--ms));
+    inline-size: calc(var(--dura) * var(--ms));
+    font-style: normal;
+  }
+
+  /*
+   * Ocupa la zona en la que responde al dedo, que es más ancho que un trozo de 1 ms: lo que le falta lo coge de los de
+   * al lado. Lo que se ve va dentro, en su instante, y no responde.
+   */
+  .tiempo-trozo {
+    inset-block: 0;
+    outline: none;
+  }
+
+  .tiempo-trozo > * {
+    pointer-events: none;
+  }
+
+  .tiempo-bloque {
+    inset-block: 0;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--suya);
+  }
+
+  /* La marca de señalado va alrededor de lo que se ve, y no de la zona del dedo. */
+  .tiempo-trozo:is([data-senalada], [data-elegida], :focus-visible) > .tiempo-bloque {
+    outline: 1.5px solid var(--tinta);
+    outline-offset: -3px;
+  }
+
+  .tiempo-trozo:focus-visible > .tiempo-bloque {
+    outline-color: var(--foco);
+  }
+
+  .tiempo-trozo[data-vecina] > .tiempo-bloque {
+    outline: 1.5px dotted var(--tinta-secundaria);
+    outline-offset: -3px;
+  }
+
+  .tiempo-trozo > b {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * var(--ms));
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--dura) * var(--ms));
+    overflow: hidden;
+    container-type: inline-size;
+    color: var(--sobre-la-suya);
+    line-height: 0.75rem;
+  }
+
+  /* En un trozo de 1 ms no cabe la letra, y media letra no dice de quién es. Lo dicen su tinta y su carril. */
+  @container (inline-size < 0.625rem) {
+    .tiempo-trozo > b > span {
+      visibility: hidden;
+    }
+  }
+
+  .tiempo-eje {
+    position: relative;
+    display: block;
+    block-size: 1rem;
+    margin-inline-start: var(--cuenta);
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .tiempo-eje > i {
+    inline-size: auto;
+    padding-inline-start: 2px;
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    line-height: 0.875rem;
+  }
+
+  /* Las rayas que cruzan el papel pasan por detrás de los números. */
+  .tiempo-eje > i > span {
+    position: relative;
+    z-index: 2;
+    background: var(--papel-elevado);
+  }
+
+  .tiempo-ahora {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-start: calc(var(--cuenta) + var(--instante) * var(--ms));
+    border-inline-start: var(--trazo) solid var(--acento);
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .tiempo-bloque {
+      forced-color-adjust: none;
+    }
+  }
+}

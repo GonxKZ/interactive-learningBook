@@ -1,0 +1,548 @@
+Esta función suma los números menores que `n`.
+
+<Codigo ejemplo="optimizacion/formula" archivo="suma.c" />
+
+<Predice id="vueltas-de-la-suma" pregunta="La compilamos con Clang 21 y `-O2`, y la llamamos con un millón. ¿Cuántas vueltas da el bucle?">
+  <Opcion>Un millón</Opcion>
+  <Opcion>Menos, porque en cada vuelta suma varios números</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+No hay bucle. Quedan una multiplicación, una división entre 2 y unas pocas sumas.
+
+<RayosX id="rx-bucle-convertido-en-formula" />
+
+En la capa de GCC sí lo hay. Suma dos números en cada vuelta y da medio millón.
+
+  </Respuesta>
+</Predice>
+
+Cuando se le pide que optimice, un compilador cambia el programa que le han dado, y a veces lo que sale no se parece en nada a lo que entró. Alguien le ha tenido que dar permiso, y ese permiso tiene un límite. Para verlo de cerca escribiremos un optimizador pequeño para L, y con cada cosa que haga miraremos lo que hacen Clang y GCC con el mismo problema en C.
+
+## La misma suma, hecha de otra manera
+
+<Desarrolla tema="un-bucle-que-desaparece" />
+
+Los números menores que 6 son 0, 1, 2, 3, 4 y 5. Si juntas el primero con el último, el segundo con el penúltimo y los dos de en medio, las tres parejas suman 5, y el total es 15. Con cualquier `n` hay $n/2$ parejas que suman $n - 1$ cada una, y si `n` es impar, el número que se queda solo en el medio vale justo la mitad de eso. Para saber cuánto da el bucle no hace falta darlo.
+
+Clang lo escribe de una manera un poco distinta. Suma con la misma regla los números hasta el $n - 2$, y añade aparte el último.
+
+<Ecuacion id="ec-suma-sin-bucle" />
+
+Para llegar ahí no ha buscado la suma en ninguna lista. Un pase de LLVM calcula, si puede, cuántas vueltas va a dar cada bucle, y con eso, cuánto valdrá al salir cada variable que el bucle va cambiando. Si el bucle solo servía para llegar a ese valor, sobra <F id="06-2026-llvm-analysis-and-transform-passes" en="«indvars: Canonicalize Induction Variables»" />.
+
+Falta un detalle. `s` es un `unsigned` de 32 bits, y cuando se pasa del mayor vuelve a empezar por el 0. Con 92 683 la suma son 4 295 022 903, que ya no caben, y el bucle da 55 607. La fórmula tiene que dar lo mismo, y por eso hace la multiplicación en 64 bits. Si el producto se quedara en 32, los bits de arriba se perderían antes de dividir entre 2, y saldría otra cosa.
+
+`n` solo puede valer 4 294 967 296 cosas distintas. Son pocas para un ordenador, y las hemos probado todas.
+
+<Salida ejemplo="optimizacion/formula" paso="todos" />
+
+## Lo que se ve desde fuera
+
+<Desarrolla tema="regla-como-si" />
+
+La norma de C no habla de registros ni de instrucciones. Describe una *máquina abstracta*, que no existe, y dice qué haría esa máquina con el programa, expresión a expresión. Un compilador de verdad no tiene que hacer lo mismo por el mismo camino. Puede dejar sin evaluar una parte de una expresión si deduce que nadie va a usar su valor y que no tiene ningún efecto necesario <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.4, párr. 4" />.
+
+Lo que tiene que coincidir son tres cosas, y la norma las llama comportamiento observable <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.4, párr. 6" />.
+
+- Los accesos a variables <T id="volatile">`volatile`</T>, que se hacen uno por uno y como están escritos.
+- Lo que hay en los archivos cuando el programa termina.
+- Lo que se intercambia con quien lo está usando. Una pregunta tiene que salir en la pantalla antes de que el programa se pare a esperar la respuesta.
+
+Con lo demás puede hacer lo que quiera, siempre que desde fuera todo pase *como si* lo hubiera ejecutado la máquina abstracta. A ese permiso se le llama <Define id="regla-como-si">regla «como si»</Define>.
+
+En la lista no está el tiempo. Tampoco está la memoria que se gasta, ni lo que enseña un <T id="depurador" adelanto="un programa que ejecuta otro paso a paso y deja mirar sus variables">depurador</T> si lo paras a mitad de una función. `suma` recibe un número y devuelve otro, y nada de lo que hace entre medias se nota desde fuera.
+
+<Predice id="con-volatile" pregunta="Le ponemos `volatile` a `i`, que ni se devuelve ni sale de la función. ¿Qué hace Clang con `-O2`?">
+  <Opcion>La misma fórmula, porque el resultado es el mismo</Opcion>
+  <Opcion>El bucle, con `i` en un registro</Opcion>
+  <Opcion correcta>El bucle, con `i` en la memoria</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="optimizacion/formula" paso="volatil" />
+
+En cada vuelta lee `i` tres veces y la escribe una, que son las que hay en `s += i`, en `i++` y en `i < n`.
+
+  </Respuesta>
+</Predice>
+
+Para la norma, el programa compilado con `-O0` y el compilado con `-O2` son dos maneras igual de buenas de hacer lo que dice el código. A veces hacen cosas distintas y las dos valen. La norma no dice, por ejemplo, en qué orden se calculan los argumentos de una llamada <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.4" />. La máquina abstracta puede hacerlo de varias maneras, y al compilador le basta con acertar con una, que puede ser otra en cada nivel. Muchas otras veces es porque el programa tiene <T id="comportamiento-indefinido" adelanto="el de un programa que hace algo para lo que la norma no dice qué tiene que pasar">comportamiento indefinido</T>, y entonces la norma ya no dice qué tiene que verse. De eso va <C id="comportamiento-indefinido" />. A veces, pocas, el que se equivoca es el compilador.
+
+L es más exigente que C. De un programa de L se tiene que conservar lo que escribe, y además, si falla, el error y su línea, y las unidades de <C id="interprete">presupuesto</C> que gasta. Todo eso se ve desde fuera.
+
+## El número en lugar del nombre
+
+<Desarrolla tema="propagacion-de-constantes" />
+
+Esta función de un juego calcula cuánta vida quitan `n` golpes. El jugador es de nivel 1, y a partir del 6 habrá un regalo.
+
+<Codigo ejemplo="optimizacion/pases" archivo="golpes.l" />
+
+La hemos pasado a la <T id="representacion-intermedia">representación intermedia</T> y a la <T id="forma-ssa">forma SSA</T> con los programas de <C id="representacion-intermedia" />.
+
+<Salida ejemplo="optimizacion/pases" paso="golpes" />
+
+Hay una novedad. Las líneas que pueden parar el programa acaban en `@` y el número de su línea en L, que es el que habrá que enseñar si fallan.
+
+<Diseccion id="dis-linea-para-un-optimizador" />
+
+Sobran bastantes cosas. La condición del `si` es siempre falsa. `fuerza / 2` se calcula dos veces, y `critico` no lo usa nadie. No hace falta programar mal para que pase. Es lo que queda cuando se cambia una opción en un `sea` o un `const`, o cuando se copia dentro de una función el cuerpo de otra. Las iremos quitando con varios *pases*. Un pase recorre la función, hace una sola clase de cambio y deja otra función que hace lo mismo.
+
+El primero es la <Define id="propagacion-de-constantes">propagación de constantes</Define>. Averigua qué nombres valen siempre el mismo número y pone el número en su lugar. En <C id="analisis-de-flujo-de-datos" /> había que apuntar lo que se sabía de cada variable en cada punto. En SSA cada nombre se escribe en un solo sitio, y basta con una tabla para toda la función.
+
+<Salida ejemplo="optimizacion/pases" paso="constantes" />
+
+`nivel.1` vale 1, la comparación da falso, y el salto que dependía de ella va siempre al mismo sitio. El bloque que ponía el 10 ya no está. De las líneas que calculaban constantes no queda ninguna.
+
+Ahora con un `si` dentro del bucle.
+
+<Codigo ejemplo="optimizacion/pases" archivo="modo.l" />
+
+<Salida ejemplo="optimizacion/pases" paso="modo" />
+
+<Predice id="paso-en-el-bucle" pregunta="A `paso.4` le puede llegar un 3. ¿Puede saber el compilador, sin ejecutar nada, que al sumar vale siempre 1?">
+  <Opcion>No, porque de una φ a la que llegan dos números solo se puede decir que varía</Opcion>
+  <Opcion correcta>Sí</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="optimizacion/pases" paso="que-vale" />
+
+La primera columna es lo que se sabe si se junta lo que llega por todos los caminos. La segunda sale de no contar los que no se pueden tomar.
+
+  </Respuesta>
+</Predice>
+
+Aquí hay un círculo, porque `paso` podría valer 3 si se entrara en el `si`, y en el `si` se entraría si `paso` fuera mayor que 1. Un pase que mirase solo los valores diría que `paso` varía, y uno que mirase solo los caminos no sabría que la condición es falsa. Repetirlos no ayuda, porque ninguno de los dos llega a tener lo que necesita del otro.
+
+Mark Wegman y Kenneth Zadeck publicaron en 1991 cómo hacer las dos cosas a la vez <F id="06-1991-wegman-zadeck-constant-propagation-conditional-branches-sccp" en="§3.3 y §3.4, págs. 191 y 192" />. Al empezar se supone que solo se llega al primer bloque, y que de los nombres no se sabe nada. Un bloque se mira cuando se ha visto que se puede ir a él, y de un `si` con la condición ya sabida sale una sola flecha.
+
+<Codigo ejemplo="optimizacion/pases" archivo="constantes.ts" region="sigue" />
+
+Las φ solo cuentan lo que les llega por flechas que ya se han usado.
+
+<Codigo ejemplo="optimizacion/pases" archivo="constantes.ts" region="phi" />
+
+En `modo`, la primera vez que se mira `paso.2` solo se ha llegado desde `entrada`, y vale 1. Con un 1, `%7` es falso, y se va derecho a `si.1.fin`. De ahí se vuelve arriba con otro 1. Nada ha cambiado, y al bloque del 3 no ha llegado nadie.
+
+Es un análisis seguro, como los del capítulo anterior. No encuentra todas las constantes, y las que encuentra lo son en todas las ejecuciones <F id="06-1991-wegman-zadeck-constant-propagation-conditional-branches-sccp" en="pág. 181" />.
+
+## Cuentas que no mira nadie
+
+<Desarrolla tema="codigo-muerto" />
+
+En `golpes`, `critico.1` no aparece en ninguna otra línea. Se puede quitar, y entonces `%12`, que solo servía para calcularlo, tampoco lo usa nadie. Quitar esas líneas es la <Define id="eliminacion-de-codigo-muerto">eliminación de código muerto</Define>.
+
+Antes de tirar una línea hay que ver si se nota.
+
+<Codigo ejemplo="optimizacion/pases" archivo="muertas.ts" region="nota" />
+
+`gasta` no da ningún resultado, y tiene que quedarse para que el presupuesto se acabe en la misma vuelta. Las que pueden fallar se quedan aunque su resultado no lo quiera nadie, porque si se quitan desaparece también el error.
+
+En esta otra función, `blancas` dice a quién le toca jugar.
+
+<Codigo ejemplo="optimizacion/pases" archivo="turno.l" />
+
+<Predice id="blancas-se-quita" pregunta="Un pase quita las líneas cuyo resultado no usa ninguna otra, y repite hasta que no puede quitar más. ¿Se lleva las de `blancas`?">
+  <Opcion>Sí, porque la función no la devuelve ni la mira</Opcion>
+  <Opcion correcta>No quita ninguna</Opcion>
+  <Opcion>Solo la del principio</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="optimizacion/pases" paso="turno-sin-uso" />
+
+`blancas.3` lee `blancas.2`, y la φ de `blancas.2` lee `blancas.3`. Cada una es la excusa de la otra.
+
+  </Respuesta>
+</Predice>
+
+Hay otra manera de hacerlo, que es pensar al revés. En vez de buscar lo que sobra, se da todo por muerto y se va marcando lo que hace falta. Se empieza por lo que se nota y por lo que devuelve la función. Después se marca lo que usan esas líneas, y lo que usan las que se acaban de marcar.
+
+<Codigo ejemplo="optimizacion/pases" archivo="muertas.ts" region="vivas" llamadas={['todas.filter(seNota)', 'operandosDe(b.final)', 'usados.push(...i.operandos)']}>
+  1. Lo que se nota desde fuera.
+  2. Lo que deciden los saltos y lo que se devuelve.
+  3. Si una línea hace falta, sus datos también.
+</Codigo>
+
+A `blancas` no se llega desde ningún sitio, y desaparece entera.
+
+<Salida ejemplo="optimizacion/pases" paso="turno-muertas" />
+
+LLVM tiene un pase para cada manera. Al segundo lo llama *agresivo*, porque supone que todo está muerto mientras no se demuestre lo contrario <F id="06-2026-llvm-analysis-and-transform-passes" en="«adce» y «dce»" />.
+
+También se puede escribir para nada en la memoria.
+
+<Codigo ejemplo="optimizacion/escrituras" archivo="coloca.c" />
+
+<Salida ejemplo="optimizacion/escrituras" paso="gcc" />
+
+El primer 0 de `x` no lo lee nadie antes de que se escriba encima, y no está. GCC ha aprovechado para juntar las otras dos escrituras en una de 8 bytes, con el valor de `x` en los cuatro de abajo y el 0 de `y` en los de arriba.
+
+## Dos líneas que calculan lo mismo
+
+<Desarrolla tema="numeracion-de-valores" />
+
+`mitad.1` y `%15` son la misma división, y con una basta. Para verlo no vale con que las dos líneas estén escritas igual. En este trozo, `a` y `d` pueden ser distintas, porque entre medias cambia `b`.
+
+```txt
+a = suma_e b, c
+b = copia 3
+d = suma_e b, c
+```
+
+Lo que hay que comparar son los valores. En SSA eso ya está hecho, porque la segunda línea habría creado un nombre nuevo, `b.2`, y las dos sumas no se escribirían igual. Si en SSA dos líneas hacen la misma operación con los mismos nombres, dan lo mismo. Las φ son la excepción, porque lo que dan depende además de por dónde se ha llegado.
+
+A cada línea se le prepara una clave con la operación y sus datos. Si da igual el orden de los datos, se ordenan, para que `a + b` y `b + a` tengan la misma.
+
+<Codigo ejemplo="optimizacion/pases" archivo="valores.ts" region="clave" />
+
+Después se recorre la función apuntando cada clave con el nombre de su resultado.
+
+<Codigo ejemplo="optimizacion/pases" archivo="valores.ts" region="recorre" llamadas={['new Map(deArriba)', 'sencilla(i) ?? hechas.get(clave(i))', 'primero.set(i.destino, igual)', 'recorre(hijo, hechas)']}>
+  1. Cada bloque empieza sabiendo lo que ya está calculado en los que lo dominan, porque por ellos se ha pasado seguro.
+  2. ¿Hay algo que ya valga lo mismo?
+  3. Si lo hay, la línea se quita, y quien la usara usará el otro nombre.
+  4. Baja por el árbol de <T id="dominancia">dominadores</T>.
+</Codigo>
+
+Es una <Define id="numeracion-de-valores">numeración de valores</Define>. Se llama así porque en las primeras versiones a cada valor distinto se le daba un número, y dos expresiones con el mismo número eran la misma. Si solo mira un bloque, es *local*. Esta mira la función entera y es *global*. La que propuso Cliff Click en 1995 va más allá, y junta también dos cuentas iguales que estén en ramas distintas, porque después le busca un sitio a la que queda <F id="06-1995-click-global-code-motion-global-value-numbering" en="§1, pág. 246" />.
+
+La función `sencilla` busca otras maneras de no hacer una cuenta. Una copia vale lo que lo copiado, y sumar 0 o multiplicar por 1 deja lo que había. Adrian Sampson cuenta en su curso que la numeración es un sitio cómodo para meter varios pases que en los libros van por separado <F id="06-2020-cornell-cs6120-lesson-03-local-analysis-optimization" en="«Local Value Numbering»" />.
+
+<Salida ejemplo="optimizacion/pases" paso="valores" />
+
+Se han ido la segunda división, las copias y la suma del 0 que había dejado el pase de las constantes. Con las cuentas que pueden fallar no hay que tener ningún cuidado especial. Si una multiplicación está repetida y no cabe, el programa se para en la primera, y a la segunda no se habría llegado.
+
+## Sacar una cuenta del bucle
+
+<Desarrolla tema="mover-codigo" />
+
+`fuerza` no cambia mientras dura el bucle, así que `mitad.1` da lo mismo en todas las vueltas. Se puede calcular una vez, antes de entrar. A una cuenta así se la llama *invariante del bucle*, y sacarla es <Define id="invariante-de-bucle-movido">mover el invariante</Define>.
+
+El pase busca los saltos que vuelven a un bloque que los domina, y de ahí saca qué bloques forman cada bucle. Lo que cambia en él es lo que se escribe dentro. Una línea puede salir si ninguno de sus datos cambia, y cuando ha salido, su resultado deja de cambiar, lo que quizá permite que salga otra.
+
+<Codigo ejemplo="optimizacion/pases" archivo="bucles.ts" region="saca" />
+
+En la condición de `puedeFallar` está lo más delicado. Esta función suma `n` veces el área de un cuadrado.
+
+<Codigo ejemplo="optimizacion/pases" archivo="area.l" />
+
+<Predice id="area-sin-vueltas" pregunta="Si sacamos `lado * lado` y lo calculamos antes del bucle, ¿qué hace `area(0, 4000000000)`?">
+  <Opcion>Devuelve 0, como antes</Opcion>
+  <Opcion correcta>Falla</Opcion>
+  <Opcion>Devuelve otro número</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="optimizacion/pases" paso="cero-vueltas" />
+
+El cuadrado de cuatro mil millones no cabe en 64 bits. Con `n` a 0 no había que calcularlo nunca, y al ponerlo delante se calcula siempre. Una cuenta que no puede fallar se puede sacar aunque el bucle no llegue a dar ninguna vuelta, porque lo peor que pasa es que se hace una de más.
+
+  </Respuesta>
+</Predice>
+
+Click no saca las cuentas de los bucles una a una. Las arranca todas de sus bloques y las deja sueltas, atadas solo a los datos que necesitan, y después le busca un sitio a cada una. Hay un primer bloque en el que ya se podría hacer y un último en el que todavía llega a tiempo, y entre los dos elige el que esté dentro de menos bucles. Si hay varios, se queda con el último, por si el programa se va por otro lado y no hay que hacerla <F id="06-1995-click-global-code-motion-global-value-numbering" en="§2, pág. 248" />. Las divisiones, las llamadas y lo demás que puede fallar no se mueven de donde estaban. Nuestro pase hila un poco más fino, porque mira también entre qué se divide. En `golpes` saca del bucle la división entre 2, que da siempre un resultado, y deja dentro `mul_e mitad.1, mitad.1`, que podría no caber.
+
+En C, dividir entre 0 es {/* sin enlazar: comportamiento indefinido */}comportamiento indefinido, y un compilador tampoco puede meter una división que no se iba a hacer.
+
+<Codigo ejemplo="optimizacion/division" archivo="mezcla.c" />
+
+<Salida ejemplo="optimizacion/division" paso="clang" />
+
+Clang empieza preguntando si `n` es mayor que 0. Si no lo es, se va a `.LBB0_1` sin dividir. Si lo es, la primera vuelta iba a hacer la división de todas maneras, y se hace ahí, una vez, con `idiv`. El bucle son las cuatro instrucciones que van de `.LBB0_4` a `jne`.
+
+Con esto y con los otros pases, `golpes` se queda así.
+
+<Salida ejemplo="optimizacion/pases" paso="acabada" />
+
+<Lamina id="lam-una-funcion-pase-a-pase" />
+
+La hemos ejecutado después de cada pase, con mil golpes de fuerza 7.
+
+<Salida ejemplo="optimizacion/pases" paso="cuenta" />
+
+El resultado no cambia, y de catorce mil instrucciones quedan ocho mil. El pase que más quita es `valores`, y lo que quita son copias, una división repetida y una suma de 0.
+
+## El puntero que avanza
+
+<Desarrolla tema="variables-de-induccion" />
+
+La partícula de este programa ocupa 28 bytes. Para leer la altura de la partícula `i` hay que ir al principio del array, avanzar 28 veces `i` y sumar los 8 bytes que hay delante de `y`.
+
+<Codigo ejemplo="optimizacion/punteros" archivo="alturas.c" />
+
+Sin optimizar, eso es lo que se hace en cada vuelta.
+
+<Salida ejemplo="optimizacion/punteros" paso="sin-optimizar" />
+
+En una dirección de x86-64, el índice se puede multiplicar por 1, 2, 4 u 8, como vimos en <C id="generar-codigo" />. Por 28 no, y por eso está ahí `imul rdx, rax, 28`. Con `-O1` sale esto.
+
+<Salida ejemplo="optimizacion/punteros" paso="optimizado" />
+
+Del bucle han desaparecido la multiplicación y también `i`. `rax` empieza en la primera partícula, y en cada vuelta se le suman 28.
+
+Una variable que cambia siempre lo mismo en cada vuelta, como `i`, se llama *variable de inducción*. `28 * i + p` cambia siempre 28, así que también lo es. En lugar de calcularla desde cero se la puede ir aumentando, y una suma sustituye a una multiplicación y otra suma <F id="06-2020-cornell-cs6120-lesson-07-llvm-hands-on" en="«Induction Variable Elimination»" />. Después `i` solo servía para saber cuándo parar, y eso se puede preguntar comparando el puntero con el final del array. La multiplicación que queda, `imul rsi, rsi, 28`, calcula dónde está ese final y se hace una vez.
+
+## Copiar la función donde se la llama
+
+<Desarrolla tema="expansion-en-linea" />
+
+`potencia` multiplica un número por sí mismo las veces que se le diga.
+
+<Codigo ejemplo="optimizacion/enlinea" archivo="cubo.c" />
+
+<Salida ejemplo="optimizacion/enlinea" paso="cubo" />
+
+GCC ha puesto el cuerpo de `potencia` en el lugar de la llamada, que es la <Define id="expansion-en-linea">expansión en línea</Define>. Lo que se ahorra a primera vista es poco, una llamada, un `ret` y mover los argumentos. Lo que se gana de verdad viene después. Dentro de `cubo` se sabe que `exponente` es 3, y con eso el bucle da tres vueltas justas, que se pueden escribir una detrás de otra. La primera multiplica por 1 y sobra. Mientras `potencia` estaba al otro lado de una llamada, ningún pase que mirase `cubo` podía saber nada de eso.
+
+A cambio, cada llamada trae una copia. Hemos escrito una función de cuatro líneas y ocho que la llaman, y hemos compilado el archivo con las llamadas y con las copias.
+
+<Salida ejemplo="optimizacion/enlinea" paso="tamano" />
+
+Casi el doble, y eso que con las copias ya no hace falta guardar la original. El compilador decide en cada caso con reglas aproximadas. Desde `-O2`, GCC copia las funciones que calcula que ocupan menos que el código de llamarlas, y con las demás echa cuentas <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-finline-small-functions» y «-finline-functions»" />.
+
+Para copiar una función hay que verla. Si está en otro archivo `.c`, solo se conoce su declaración, y la llamada se queda. Se puede dejar esta parte del trabajo para el momento de enlazar, cuando ya están todos los archivos juntos, y es lo que hace `-flto`. Está en <C id="enlazador" />, y en <C id="lo-que-hace-el-compilador" /> mediremos lo que se gana.
+
+En L tampoco es gratis. Llamar a una función gasta una unidad de presupuesto y ocupa un nivel de la pila, y al copiarla hay que seguir gastándolos. Si no, un programa que se quedaba sin presupuesto en la línea 8 llegaría a la 9.
+
+## Dos punteros que quizá sean el mismo
+
+<Desarrolla tema="analisis-de-alias" />
+
+Estas tres funciones escriben por un puntero, después por otro, y devuelven lo que hay en el primero.
+
+<Codigo ejemplo="optimizacion/alias" archivo="pregunta.c" />
+
+Para devolver 1 directamente, sin leer otra vez `*a`, hay que saber que `b` no lleva al mismo sitio que `a`. En <C id="punteros-y-arrays" /> vimos que cuando dos punteros llevan al mismo sitio hay <T id="aliasing">aliasing</T>, y que la duda sola ya se paga. Contestar a esa pregunta por el compilador es trabajo del <Define id="analisis-de-alias">análisis de alias</Define>.
+
+Se le puede preguntar a LLVM. De cada función nos quedamos con lo que dice de la última lectura, `%3`, comparada con las dos escrituras. `%0` es `a`, y `%1` es `b`.
+
+<Salida ejemplo="optimizacion/alias" paso="llvm" />
+
+Las respuestas posibles son cuatro <F id="06-2026-llvm-alias-analysis-infrastructure" en="«Must, May, and No Alias Responses»" />.
+
+- `NoAlias`, nunca se tocan.
+- `MayAlias`, quizá.
+- `PartialAlias`, se tocan en parte. Es lo que pasa con un entero y el segundo de sus bytes.
+- `MustAlias`, empiezan siempre en la misma dirección.
+
+Con un sí seguro también se podría quitar la lectura, y la función devolvería el 2. Con un *quizá* hay que ponerse en los dos casos a la vez, y `dos_enteros` tiene que leer otra vez. En las otras dos la escritura del 2 nunca cae sobre `*a`, y el 1 sigue ahí.
+
+<RayosX id="rx-tres-funciones-y-el-alias" />
+
+En la primera capa, las tres escriben lo mismo y solo `dos_enteros` acaba leyendo de la memoria.
+
+El movimiento de invariantes también pregunta. Una lectura de memoria se puede sacar de un bucle si nada de lo que se escribe dentro puede caer en ese sitio <F id="06-2026-llvm-analysis-and-transform-passes" en="«licm: Loop Invariant Code Motion»" />. Aquí no.
+
+<Codigo ejemplo="optimizacion/alias" archivo="borra.c" resalta="3-5" />
+
+`main` le pasa como límite la dirección de uno de los números que va a borrar. Al llegar a él escribe un 0, que pasa a ser el límite, y el bucle se acaba.
+
+<Salida ejemplo="optimizacion/alias" paso="ejecuta" />
+
+Es un programa correcto, y el compilador tiene que respetarlo. En el bucle que genera GCC, `cmp DWORD PTR [rsi], eax` va a buscar el límite a la memoria en cada vuelta.
+
+<Salida ejemplo="optimizacion/alias" paso="gcc" />
+
+## Lo que promete `restrict` y lo que dicen los tipos
+
+<Desarrolla tema="restrict-y-tipos" />
+
+`con_restrict` y `entero_y_float` se han librado de la duda por dos razones distintas.
+
+En la primera lo ha prometido quien escribió la función. <T id="restrict">`restrict`</T> dice que a lo que se modifique a través de `a` no se llega por ningún otro camino mientras dure la función. La norma deja que el compilador no le haga ningún caso <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.4.2, párr. 6" />. Tampoco tiene que comprobar que sea verdad. (GCC avisa con `-Wall` si en una llamada se pasa dos veces el mismo puntero, y con `v` y `&v[2]` ya no dice nada.) Si no lo es, el programa tiene comportamiento indefinido, y en <C id="punteros-y-arrays" /> hay uno que por eso suma mal.
+
+En la segunda no lo ha prometido nadie. La norma solo deja leer lo que hay guardado con su tipo, con alguno muy parecido o byte a byte, así que si `b` llevara al mismo sitio que `a`, después de escribir ahí un `float` no se podría leer un `int` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 7" />. Es la regla de <C id="tipo-efectivo-y-aliasing" />. La segunda capa del rayos X se compiló con `-fno-strict-aliasing`, que le dice a Clang que no se fíe de los tipos, y ahí `entero_y_float` vuelve a leer.
+
+En el archivo de `borra` hay otra función que solo cambia en un tipo. En lugar de borrar enteros borra números con decimales.
+
+<Codigo ejemplo="optimizacion/alias" archivo="borra.c" resalta="7-9" />
+
+<Predice id="borra-floats" pregunta="¿Qué cambia en el código que genera GCC?">
+  <Opcion>Nada, porque un `float` también ocupa 4 bytes y un 0 se escribe igual</Opcion>
+  <Opcion>Lee el límite una vez, y el bucle sigue</Opcion>
+  <Opcion correcta>Ya no hay bucle</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="optimizacion/alias" paso="gcc-floats" />
+
+El límite es un `int`, y escribir en un `float` no lo puede cambiar. Entonces se sabe desde el principio cuántas vueltas habrá, y poner a 0 tantos bytes seguidos es justo lo que hace `memset`. La función multiplica el límite por 4 y salta a la de la biblioteca.
+
+  </Respuesta>
+</Predice>
+
+De una respuesta del análisis de alias puede depender mucho más que una lectura. Con un *quizá*, el límite se queda dentro del bucle, y entonces no se sabe cuántas vueltas van a ser. La fórmula del principio necesitaba saberlo, y `memset` también.
+
+## Qué hay detrás de `-O2`
+
+<Desarrolla tema="niveles-y-pases" />
+
+Los niveles son listas de pases. Con GCC se puede contar cuántas opciones de optimización tiene encendidas cada uno.
+
+<Salida ejemplo="optimizacion/niveles" paso="opciones" />
+
+Las 51 de `-O0` engañan. El manual avisa de que sin optimizar casi todos los pases están apagados, aunque su opción salga encendida en esta lista <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-O0»" />. Esto es lo que dice de los demás.
+
+<Comparativa titulo="Qué busca cada nivel de GCC">
+
+| Nivel | Qué pretende |
+|---|---|
+| `-O0` | Compilar deprisa y que el depurador enseñe lo que se espera. Es el que hay si no se dice nada <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-O0»" /> |
+| `-O1` | Mejorar el código sin tardar mucho <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-O1»" /> |
+| `-O2` | Casi todo lo que no obligue a elegir entre tamaño y velocidad <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-O2»" /> |
+| `-O3` | Lo de `-O2` y algunos pases más, muchos de ellos de bucles <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-O3»" /> |
+| `-Os` | Lo de `-O2`, menos lo que suele hacer crecer el código <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-Os»" /> |
+
+</Comparativa>
+
+LLVM deja ver la cadena entera, en orden. En la de `-O2` hemos contado los pases y nos hemos quedado con los que más salen.
+
+<Salida ejemplo="optimizacion/niveles" paso="cadena" />
+
+Los dos primeros son de limpieza. `instcombine` aplica reglas de álgebra a grupos de instrucciones, y `simplifycfg` arregla los caminos, como nuestro `caminos` <F id="06-2026-llvm-analysis-and-transform-passes" en="«instcombine» y «simplifycfg»" />. Salen ocho veces porque casi cualquier pase deja algo que recoger, y lo que se recoge puede dar trabajo a otro.
+
+El orden también cuenta. Estos son los mismos cuatro pases de LLVM en dos órdenes, sobre una función con el mismo `si` inútil que `golpes`.
+
+<Codigo ejemplo="optimizacion/niveles" archivo="orden.c" />
+
+<Salida ejemplo="optimizacion/niveles" paso="orden" />
+
+`sroa` pasa las variables de la memoria a registros. En el segundo orden va el último, y los otros tres han tenido que trabajar con `nivel` guardada en la memoria, donde no la miran. Al final queda a la vista una comparación entre 1 y 5 que ya no resuelve nadie.
+
+Con nuestros cinco pases hay 120 órdenes, y los hemos probado todos con `golpes`.
+
+<Salida ejemplo="optimizacion/pases" paso="ordenes" />
+
+Las mil instrucciones de diferencia son la suma del 0. Quien la quita es `valores`, y solo sabe que es un 0 si `constantes` ha pasado antes. Un compilador que no quiera depender tanto del orden puede repetir los pases que más ayudan a los otros, que es lo que hace LLVM con los dos primeros de la lista.
+
+<Instrumento id="ins-optimizador-de-l" escena="golpes" />
+
+## En L, el mismo error y en la misma línea
+
+<Desarrolla tema="optimizar-l" />
+
+En L hay cosas que se hacen muy fácilmente. No tiene punteros, así que a una variable solo se llega por su nombre. La excepción son las que captura una clausura, porque la función y el código de fuera comparten la misma <C id="interprete">celda</C>, y una llamada puede cambiarlas sin que se vea en la línea. De las demás se sabe siempre quién las escribe, y no hay que preguntar nada. Las estructuras no cambian después de crearse, porque `con` hace una nueva. Si se lee dos veces el campo de la misma estructura sale lo mismo, haya lo que haya entre las dos lecturas.
+
+Lo que cuesta más son los errores. En C, si una suma de `int` no cabe, el comportamiento es indefinido, y al compilador le basta con que las cosas salgan bien cuando cabe. En L está dicho lo que pasa. El programa se para, y dice por qué y en qué línea. Un pase tiene que contar con eso en cada cuenta.
+
+<Comparativa titulo="Lo que se puede hacer con una línea de L">
+
+| Línea | Si nadie usa el resultado | Si ya se ha calculado antes | Si está en un bucle y no cambia |
+|---|---|---|---|
+| Una comparación o una copia | Se quita | Se aprovecha el de antes | Se saca |
+| `div_e` entre 2 | Se quita | Se aprovecha el de antes | Se saca |
+| Una cuenta con `@`, como `mul_e` | Se queda | Se aprovecha el de antes | Se queda |
+| `gasta` | No tiene resultado | Se queda | Se queda |
+
+</Comparativa>
+
+¿Cómo se sabe que un pase no estropea nada? Hemos optimizado cinco mil funciones al azar, con los pases en cualquier orden, y las hemos ejecutado antes y después con ocho grupos de números cada una.
+
+<Salida ejemplo="optimizacion/pases" paso="prueba" />
+
+Más del 40 % de las ejecuciones acaban en error, y todas dan el mismo, en la misma línea y con el mismo gasto. Que salga un 0 no dice mucho si la prueba no es capaz de encontrar nada, así que la hemos repetido con un pase malo, el que saca de los bucles también lo que puede fallar.
+
+<Salida ejemplo="optimizacion/pases" paso="prueba-mala" />
+
+Una prueba así mira unos cuantos números. Alive2 es una herramienta que coge una función de LLVM antes y después de un pase, e intenta demostrar que la segunda no hace nada que la primera no pudiera hacer, con cualquier dato. Los bucles los desenrolla hasta un límite, y por encima no promete nada. Con ella se encontraron 47 errores en LLVM solo con pasarla por sus propias pruebas <F id="06-2021-lopes-lee-regehr-et-al-alive2-translation-validation-llvm" en="«Abstract»" />.
+
+## Ejercicios
+
+<Ejercicio id="dos-si-anidados" titulo="Un producto que se sabe" tipo="lapiz">
+
+<Codigo ejemplo="optimizacion/pases" archivo="anidados.l" />
+
+Con papel, haz la propagación de constantes de las dos maneras. Primero junta en cada φ lo que llega por todos los caminos. Después, solo lo que llega por los que se pueden tomar. ¿Qué devuelve la función según cada una?
+
+<Pista>
+
+Hay dos `si`. De uno se sabe siempre por dónde sale, y del otro no.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="optimizacion/pases" paso="anidados" />
+
+Por el segundo `si` se puede ir a los dos lados, y da igual. Si `n` es mayor que 0, `b` vuelve a valer 2, y si no, `a` vuelve a valer 4. Lo que estropea la primera cuenta es `b.4`, que viene del `sino` de fuera, donde no se entra nunca. Sin él, `b` vale 2 y el producto es 8.
+
+<Salida ejemplo="optimizacion/pases" paso="anidados-queda" />
+
+La multiplicación ya no está. Podía fallar, pero se ha hecho al compilar y se ha visto que cabe. Queda un `si` que no sirve para nada, porque sus dos lados llevan al mismo sitio. Nuestro `caminos` no sabe quitarlo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-orden-peor" titulo="El mismo programa, con los pases al revés" tipo="instrumento">
+
+En el instrumento, con `golpes`, pon los pases en un orden en el que se ejecuten al menos mil instrucciones más que con el de la escena. No quites ninguno. Después añade un solo pase al final de tu orden y recupera lo perdido.
+
+<Pista>
+
+Busca una pareja de pases en la que el segundo necesite algo que deja el primero.
+
+</Pista>
+
+<Solucion>
+
+Basta con poner «Simplificar cuentas» delante de «Propagar constantes». Cuando le toca, `extra` todavía es una φ, y sumar una φ no es sumar 0. Después las constantes ponen el 0, y ya no pasa nadie a quitarlo.
+
+Si se repite al final «Simplificar cuentas», la suma se va. Por eso en la cadena de LLVM hay pases que salen tantas veces.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-atajos" titulo="Dos atajos" tipo="codigo">
+
+A `sencilla`, en `valores.ts`, se le pueden añadir más reglas. Alguien propone estas dos.
+
+1. `x * 0` es 0.
+2. `x / x` es 1.
+
+Añádelas y ejecuta `node prueba.ts 5000 valores`. ¿Cuál hay que quitar, y qué se ve si se deja? ¿Valdría la primera con números con decimales?
+
+<Pista>
+
+La prueba enseña la primera función en la que algo cambia. Mira qué error daba antes.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="optimizacion/pases" archivo="atajos.diff" />
+
+<Salida ejemplo="optimizacion/pases" paso="atajos" />
+
+Sobra la segunda. Si `x` es 0, `x / x` es una división por cero, y el programa tiene que pararse ahí. En la función que enseña la prueba se paraba en la línea 3. Con la regla sigue hasta la 21, donde hay otra división por cero que es la que se acaba viendo.
+
+La primera vale con enteros, porque un producto por 0 siempre cabe. Con `Num` no, porque si `x` es infinito o no es un número, `x * 0.0` tampoco es un número. Con uno negativo da −0, que tampoco es lo mismo que 0.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sacar-el-area" titulo="Sacar el producto sin que se note" tipo="diseno">
+
+En `area`, `lado * lado` se queda dentro del bucle porque puede fallar. Propón una manera de hacerlo una sola vez sin que cambie nada de lo que se ve, tampoco cuando `n` es 0 ni cuando el presupuesto se acaba en la primera vuelta.
+
+<Pista>
+
+Clang sacaba la división de `mezcla` después de una pregunta. Fíjate además en qué va antes que el producto dentro de la vuelta.
+
+</Pista>
+
+<Solucion>
+
+Se puede separar la primera vuelta. Si `n` es mayor que 0, se hace aparte, en su orden, con el `gasta` delante y el producto detrás. Si el producto falla, falla ahí, que es donde habría fallado. Si no falla, ya se sabe que cabe, y las demás vueltas usan el resultado.
+
+<Codigo ejemplo="optimizacion/pases" archivo="pelada.ir" />
+
+<Salida ejemplo="optimizacion/pases" paso="pelada" />
+
+La primera columna son las instrucciones ejecutadas. Las dos funciones han pasado antes por `constantes` y `valores`, para que ninguna lleve copias. Con 1000 vueltas se ahorran las multiplicaciones de todas menos la primera, y con `n` a 0 no se calcula ningún producto.
+
+Preguntar por `n` y poner el producto delante del bucle no basta. Si el presupuesto se acaba al empezar la primera vuelta, el programa tiene que decir eso, y diría que hay un desbordamiento. A cambio, el código crece, porque el cuerpo del bucle está escrito dos veces.
+
+</Solucion>
+
+</Ejercicio>

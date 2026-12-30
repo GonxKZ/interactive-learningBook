@@ -1,0 +1,37 @@
+{
+  "id": "registros-de-gpu/la-pila",
+  "huella": "e0327dd22c387d81965d54abb30fefa5a3657e7dfebe3b942afee310e6ae075b",
+  "huellas": {
+    "manifiesto": "1273dd27928d0a52caa4ac7e04b7fb7664132cd9192a3824a9f441bcedc313a2",
+    "archivos": [
+      {
+        "nombre": "pila.cu",
+        "huella": "d7b2cdf723276427fd9428b62e8e4e1aa6666b3d5a891537de7efb228847630f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:06:26.845Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 33.48
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pila.cu -o pila && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de serie, 1024 bytes de pila por hilo\ncon  4096, la GPU tiene 169869312 bytes libres menos\ncon 16384, la GPU tiene 849346560 bytes libres menos\n",
+      "errores": ""
+    }
+  ]
+}

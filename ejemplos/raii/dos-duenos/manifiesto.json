@@ -1,0 +1,32 @@
+{
+  "id": "raii/dos-duenos",
+  "titulo": "Copiar al dueño de un archivo",
+  "archivos": [
+    "con-copia.cpp",
+    "descriptor.hpp",
+    "sin-copia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con-copia",
+      "titulo": "Pasar el objeto por valor",
+      "orden": "g++ -std=c++23 -w con-copia.cpp -o con-copia && ./con-copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "diario.txt: «comprar pan»"
+        }
+      }
+    },
+    {
+      "id": "sin-copia",
+      "titulo": "Con la copia prohibida",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-copia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    }
+  ],
+  "determinista": true
+}

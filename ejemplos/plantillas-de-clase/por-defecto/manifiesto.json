@@ -1,0 +1,83 @@
+{
+  "id": "plantillas-de-clase/por-defecto",
+  "titulo": "Lo que no has escrito y está en el tipo",
+  "determinista": true,
+  "archivos": [
+    "bufer.cpp",
+    "contado.cpp",
+    "enlazar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bufer",
+      "titulo": "Rellenar solo los primeros huecos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra bufer.cpp -o bufer && ./bufer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 64 16"
+        }
+      }
+    },
+    {
+      "id": "bufer-clang",
+      "titulo": "Rellenar solo los primeros huecos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bufer.cpp -o bufer && ./bufer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 64 16"
+        }
+      }
+    },
+    {
+      "id": "contado",
+      "titulo": "Un vector que cuenta la memoria que pide, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra contado.cpp -o contado && ./contado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pide sitio para 4"
+        }
+      }
+    },
+    {
+      "id": "contado-clang",
+      "titulo": "Un vector que cuenta la memoria que pide, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contado.cpp -o contado && ./contado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pide sitio para 4"
+        }
+      }
+    },
+    {
+      "id": "mezclar",
+      "titulo": "Con otro asignador ya es otro tipo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEZCLAR contado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "to non-scalar type"
+      }
+    },
+    {
+      "id": "mezclar-clang",
+      "titulo": "Con otro asignador ya es otro tipo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEZCLAR contado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable conversion"
+      }
+    },
+    {
+      "id": "enlazar",
+      "titulo": "Una función que nadie ha escrito",
+      "orden": "g++ -std=c++23 enlazar.cpp -o enlazar",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "std::less<"
+      }
+    }
+  ]
+}

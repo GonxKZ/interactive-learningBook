@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { idDeTabla } from './identificadores.ts';
 import { motor } from './motor.ts';
 import type { Accion, Estado } from './motor.ts';
 
@@ -14,7 +15,7 @@ function con(...acciones: readonly Accion[]): Estado {
 }
 
 const estado = con(poner(X, 1), { tipo: 'poner-varias', desde: X + 512, cuantas: 1, salto: 1 });
-const [, pml4, pdpt, pd, pt, otraPt] = motor.piezas(estado);
+const [pml4, pdpt, pd, pt, otraPt] = estado.tablas.map(idDeTabla);
 
 /** Lo que enseña una pieza. Las explicaciones se miran aparte. */
 function ver(id: string | undefined): object | null {
@@ -49,7 +50,7 @@ describe('las tablas', () => {
     expect(ver(id)).toEqual({
       nombre,
       valor,
-      padre: null,
+      padre: id === pt || id === otraPt ? 'piso-0' : null,
       partes: lineas.map((linea) => `${id ?? ''}/linea-${linea}`),
       termino: 'tabla-de-paginas',
       relaciones: [],
@@ -102,7 +103,7 @@ describe('las páginas y las cuentas', () => {
     expect(ver(`pagina-${X + 512}`)).toEqual({
       nombre: 'La página `0x555555758000`',
       valor: 'líneas 170, 341, 171 y 344',
-      padre: null,
+      padre: 'paginas',
       partes: [],
       termino: 'pagina',
       relaciones: [`necesita ${otraPt ?? ''}`],
@@ -124,5 +125,89 @@ describe('las páginas y las cuentas', () => {
     });
     expect(explica('cuentas')).toContain('tenga una línea escrita o las 512');
     expect(motor.examinar(estado, 'cuentas')?.cifras?.[2]?.matiz).toContain('48 bits');
+  });
+});
+
+describe('lo que va junto', () => {
+  it('las tablas de un piso, en cuanto hay más de una', () => {
+    expect(motor.piezas(estado)).toEqual(['cuentas', pml4, pdpt, pd, 'piso-0', 'paginas']);
+    expect(ver('piso-0')).toEqual({
+      nombre: 'Las 2 PT',
+      valor: '8 KiB entre todas',
+      padre: null,
+      partes: [pt, otraPt],
+      termino: 'tabla-de-paginas',
+      relaciones: [],
+      cifras: [],
+    });
+    expect(explica('piso-0')).toContain('caben 1024 líneas, y hay 3 ocupadas.');
+    expect(motor.examinar(estado, 'piso-1')).toBeNull();
+  });
+
+  it('las páginas, y a cuánto están la primera y la última', () => {
+    expect(ver('paginas')).toMatchObject({
+      nombre: 'Las 3 páginas',
+      valor: '12 KiB de datos',
+      padre: null,
+      partes: [X, X + 1, X + 512].map((pagina) => `pagina-${pagina}`),
+      termino: 'pagina',
+    });
+    expect(explica('paginas')).toContain('De la primera a la última hay 2 MiB.');
+  });
+
+  it('con una sola página no hay ningún grupo', () => {
+    const una = con({ tipo: 'poner-varias', desde: X, cuantas: 1, salto: 1 });
+    expect(motor.examinar(una, 'paginas')).toBeNull();
+    expect(motor.examinar(una, 'piso-0')).toBeNull();
+    expect(motor.piezas(una)).toEqual(['cuentas', pml4, pdpt, pd, pt, `pagina-${X}`]);
+    expect(motor.examinar(una, pt ?? '')?.padre).toBeNull();
+    expect(motor.examinar(una, `pagina-${X}`)?.padre).toBeNull();
+  });
+});
+
+describe('la página que está entrando', () => {
+  /** La segunda página, cuando ya se ha bajado de la PML4 a la PDPT. */
+  const aMedias = con(
+    { tipo: 'poner-varias', desde: X, cuantas: 1, salto: 1 },
+    { tipo: 'poner', pagina: X + 512 },
+    { tipo: 'seguir' },
+  );
+  const de = (id: string) => motor.examinar(aMedias, id);
+
+  it('es una pieza mientras entra, y dice qué toca', () => {
+    expect(motor.piezas(aMedias).slice(0, 2)).toEqual(['cuentas', 'la-que-entra']);
+    expect(motor.piezas(estado)).not.toContain('la-que-entra');
+    expect(motor.examinar(estado, 'la-que-entra')).toBeNull();
+    expect(de('la-que-entra')).toMatchObject({
+      nombre: 'La página `0x555555758000`, a medio poner',
+      valor: 'toca mirar la línea 341 de la PDPT',
+      padre: null,
+      partes: [3, 2, 1, 0].map((piso) => `la-que-entra/numero-${piso}`),
+      relaciones: [],
+    });
+    const alFinal = ['seguir', 'seguir'].reduce(
+      (antes) => motor.reducir(antes, { tipo: 'seguir' }).estado,
+      aMedias,
+    );
+    expect(motor.examinar(alFinal, 'la-que-entra')?.valor).toBe('toca apuntarla en la línea 344 de la PT');
+  });
+
+  it.each([
+    [3, 'PML4', '170, ya usado', 'del 47 al 39', 'el mismo número aquí pasa', 'tabla-3-0'],
+    [2, 'PDPT', '341, el que toca ahora', 'del 38 al 30', 'aquí y en los pisos de encima', 'tabla-2-170'],
+    [1, 'PD', '171, sin usar todavía', 'del 29 al 21', 'aquí y en los pisos de encima', pd ?? ''],
+    [0, 'PT', '344, sin usar todavía', 'del 20 al 12', 'aquí y en los pisos de encima', null],
+  ])('el número %i es el de la %s', (piso, siglas, valor, bits, comparte, tabla) => {
+    const numero = de(`la-que-entra/numero-${piso}`);
+    expect(numero).toMatchObject({ nombre: `El número de la ${siglas}`, valor, padre: 'la-que-entra' });
+    expect(numero?.explicacion).toContain(`Son los bits ${bits} de la dirección.`);
+    expect(numero?.explicacion).toContain(comparte);
+    expect(numero?.relaciones.map(({ hacia }) => hacia)).toEqual(tabla === null ? [] : [tabla]);
+    if (tabla !== null) expect(numero?.relaciones[0]?.explicacion).toContain('qué línea mirar');
+  });
+
+  it('no tiene más números que pisos hay', () => {
+    expect(de('la-que-entra/numero-4')).toBeNull();
+    expect(motor.examinar(estado, 'la-que-entra/numero-3')).toBeNull();
   });
 });

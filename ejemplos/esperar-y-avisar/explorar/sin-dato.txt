@@ -1,0 +1,9 @@
+1 hilo termina, una vez:
+    coge m
+    avisa c
+    suelta m
+
+1 hilo espera, una vez:
+    coge m
+    espera c
+    suelta m

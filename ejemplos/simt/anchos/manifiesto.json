@@ -1,0 +1,21 @@
+{
+  "id": "simt/anchos",
+  "titulo": "El mismo if, con los hilos repartidos en grupos cada vez más anchos",
+  "archivos": [
+    "anchos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un grupo sube y el siguiente baja",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 anchos.cu -o anchos && ./anchos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tarda la mitad desde ancho 32\n"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

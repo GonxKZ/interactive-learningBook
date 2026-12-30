@@ -1,0 +1,14 @@
+{
+  "id": "genericos-en-java/donde",
+  "titulo": "Dónde pone javac una comprobación",
+  "archivos": ["Donde.java"],
+  "pasos": [
+    {
+      "id": "donde",
+      "titulo": "Once líneas que leen el mismo año",
+      "orden": "javac Donde.java && java Donde",
+      "espera": { "clase": "exito", "salida": { "contiene": "falla" } }
+    }
+  ],
+  "determinista": true
+}

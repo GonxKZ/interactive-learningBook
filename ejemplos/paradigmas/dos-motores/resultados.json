@@ -1,0 +1,29 @@
+{
+  "id": "paradigmas/dos-motores",
+  "huella": "da5151e134abf30cab1734224a42024380add0dc09c5ab36406886355042765d",
+  "huellas": {
+    "manifiesto": "872ab0397ea72c26b30d19b63b91844eba07d6f48fb6aabc8bef32f55b784231",
+    "archivos": [
+      {
+        "nombre": "buscar.sh",
+        "huella": "68e0f2bd71db83108a2e1da4d071a7c3be0777e9f9bf7c45fb1c64a8aae08d87"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:36:02.819Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "buscar",
+      "orden": "bash buscar.sh 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "grep -E termina con 1\ngrep: (standard input): exceeded PCRE's backtracking limit\ngrep -P termina con 2\n",
+      "errores": ""
+    }
+  ]
+}

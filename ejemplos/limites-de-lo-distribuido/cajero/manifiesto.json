@@ -1,0 +1,21 @@
+{
+  "id": "limites-de-lo-distribuido/cajero",
+  "titulo": "Dos cajeros sin línea",
+  "archivos": [
+    "cajero.py"
+  ],
+  "pasos": [
+    {
+      "id": "topes",
+      "titulo": "El peor saldo con cada regla",
+      "orden": "python3 cajero.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "peor saldo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

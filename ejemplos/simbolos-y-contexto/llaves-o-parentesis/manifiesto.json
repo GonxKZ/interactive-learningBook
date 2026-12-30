@@ -1,0 +1,51 @@
+{
+  "id": "simbolos-y-contexto/llaves-o-parentesis",
+  "titulo": "Lo mismo entre paréntesis y entre llaves",
+  "determinista": true,
+  "archivos": [
+    "vectores.cpp",
+    "estrecha.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "vectores",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra vectores.cpp -o vectores && ./vectores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 1, 1] [3, 1]"
+        }
+      }
+    },
+    {
+      "id": "vectores-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vectores.cpp -o vectores && ./vectores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 1, 1] [3, 1]"
+        }
+      }
+    },
+    {
+      "id": "estrecha",
+      "titulo": "Un decimal entre llaves, con Clang",
+      "orden": "clang++ -std=c++23 -c estrecha.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot be narrowed"
+      }
+    },
+    {
+      "id": "estrecha-gcc",
+      "titulo": "Un decimal entre llaves, con GCC",
+      "orden": "g++ -std=c++23 -c estrecha.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "narrowing conversion"
+      }
+    }
+  ]
+}

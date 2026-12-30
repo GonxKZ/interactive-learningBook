@@ -1,0 +1,55 @@
+{
+  "id": "deduccion-con-auto/cuatro",
+  "titulo": "Cada palabra en su sitio",
+  "determinista": true,
+  "archivos": [
+    "partida.cpp",
+    "cambiar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "partida",
+      "titulo": "La partida, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra partida.cpp -o partida && ./partida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 casillas, 1 jugador, turno 1, fondo d01c1c"
+        }
+      }
+    },
+    {
+      "id": "partida-clang",
+      "titulo": "La partida, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra partida.cpp -o partida && ./partida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 casillas, 1 jugador, turno 1, fondo d01c1c"
+        }
+      }
+    },
+    {
+      "id": "cambiar",
+      "titulo": "Las doce sustituciones, con GCC",
+      "orden": "COMPILADOR=g++ bash cambiar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jugadores"
+        }
+      }
+    },
+    {
+      "id": "cambiar-clang",
+      "titulo": "Las doce sustituciones, con Clang",
+      "orden": "COMPILADOR=clang++ bash cambiar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jugadores"
+        }
+      }
+    }
+  ]
+}

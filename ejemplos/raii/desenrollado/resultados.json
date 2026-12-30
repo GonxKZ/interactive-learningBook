@@ -1,0 +1,29 @@
+{
+  "id": "raii/desenrollado",
+  "huella": "4bcb79fd8591fd7b1073dae2b05670e62186257b6852b899325afa795fb98ba5",
+  "huellas": {
+    "manifiesto": "ee403a94decee38eb0542a7270163239ba23422fb137f293250359619e936e46",
+    "archivos": [
+      {
+        "nombre": "subir.cpp",
+        "huella": "794a7cf3bf2570f30395d6499aa8df12fdaec86f1badf87af0e851d2e438fcf3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:11:47.324Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra subir.cpp -o subir && ./subir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace ventana\nnace simulación\nnace rejilla\nnace fuerza\nmuere fuerza\nmuere rejilla\nmuere simulación\ncapturada: una partícula sin masa\nmuere ventana\n",
+      "errores": ""
+    }
+  ]
+}

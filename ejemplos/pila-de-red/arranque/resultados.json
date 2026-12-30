@@ -1,0 +1,36 @@
+{
+  "id": "pila-de-red/arranque",
+  "huella": "eef4db199d5cb208f7b9843eb0a292f4c5cb802248043d060447cefa8b3a88a6",
+  "huellas": {
+    "manifiesto": "57d1162ad9e2b874ca3a3df03ba4c60e8bf7c96d9a90e48ec08405159e52e21a",
+    "archivos": [
+      {
+        "nombre": "arranque.c",
+        "huella": "9478fb3afd8a7d5a3922072fd36f91779ee7e6999fda36cfab7967ff669295f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:59:48.831Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 27.27
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 arranque.c -o arranque && ./arranque",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "van  10 segmentos, y la ventana queda en 20\nvan  20 segmentos, y la ventana queda en 40\nvan  40 segmentos, y la ventana queda en 80\ntres segundos sin mandar nada\nvan   1 segmentos, y la ventana queda en 10\n",
+      "errores": ""
+    }
+  ]
+}

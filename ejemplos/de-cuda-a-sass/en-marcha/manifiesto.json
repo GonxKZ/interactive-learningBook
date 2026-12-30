@@ -1,0 +1,53 @@
+{
+  "id": "de-cuda-a-sass/en-marcha",
+  "titulo": "Un polinomio compilado mientras el programa corre",
+  "archivos": ["polinomio.cpp"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "primero",
+      "titulo": "x² − 2",
+      "orden": "nvcc -std=c++20 polinomio.cpp -lcuda -lnvrtc -o polinomio\n./polinomio 1,0,-2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-2 -1 2 7"
+        }
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "Las cuentas de ese kernel",
+      "orden": "cuobjdump -sass polinomio.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'LDG\\|FFMA\\|STG'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "FFMA"
+        }
+      }
+    },
+    {
+      "id": "otro",
+      "titulo": "x³",
+      "orden": "./polinomio 1,0,0,0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 8 27"
+        }
+      }
+    },
+    {
+      "id": "error",
+      "titulo": "Un coeficiente mal escrito",
+      "orden": "./polinomio 1,dos",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "undefined"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/cuerdas",
+  "huella": "363166c19369175f1ea96d65886e518790e87ef73a018431bce2b9d9a085e215",
+  "huellas": {
+    "manifiesto": "b0876c94cb7f65840fcb5906af7124ab03a72af9fdc57f7954fe9911cbb01c1d",
+    "archivos": [
+      {
+        "nombre": "cuerdas.cpp",
+        "huella": "f6b0977a531de04d22d7761a659910b9f8083f448f0ae8b84d02a64a485d672f"
+      },
+      {
+        "nombre": "rejilla.hpp",
+        "huella": "a09299bea11ed984ef103470d2e2360ca60bf438ec41cc7581045652847e19e5"
+      },
+      {
+        "nombre": "comun.hpp",
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:02:18.551Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuerdas.cpp -o cuerdas && ./cuerdas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vueltas   parejas miradas   barras por paso   la peor barra\n      0            367380                 0        6965.9 %\n      1            373511              9000           3.3 %\n      5            373653             45000           0.4 %\n     20            373520            180000           0.0 %\nbarras con las dos partículas en líneas distintas: 34 %\n",
+      "errores": ""
+    }
+  ]
+}

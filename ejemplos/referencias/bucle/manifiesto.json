@@ -1,0 +1,42 @@
+{
+  "id": "referencias/bucle",
+  "titulo": "El mismo for en dos ediciones",
+  "determinista": true,
+  "archivos": [
+    "bucle.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp20",
+      "titulo": "C++20, con AddressSanitizer",
+      "orden": "g++ -std=c++20 -g -fsanitize=address bucle.cpp -o bucle && ./bucle",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-use-after-scope"
+      }
+    },
+    {
+      "id": "cpp23",
+      "titulo": "C++23, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra bucle.cpp -o bucle && ./bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1\n2\n3\nse vacía la caja"
+        }
+      }
+    },
+    {
+      "id": "cpp23-clang",
+      "titulo": "C++23, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bucle.cpp -o bucle && ./bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1\n2\n3\nse vacía la caja"
+        }
+      }
+    }
+  ]
+}

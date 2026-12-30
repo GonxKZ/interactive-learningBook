@@ -1,0 +1,517 @@
+Un array de cuatro casillas y un número que nadie comprueba.
+
+<Codigo ejemplo="dificultar-el-ataque/por-puestos" archivo="puestos.c" />
+
+`apunta` escribe un 1 en la casilla que le digan. `main` la llama nueve veces, con los puestos del 0 al 8, y cada vez lo hace un <T id="proceso">proceso</T> hijo distinto, para que si uno muere los demás sigan. Al acabar, `sigabbrev_np` da el nombre de la señal que lo mató.
+
+<Predice
+  id="nueve-puestos"
+  pregunta="El programa está compilado con las defensas de Ubuntu. Los puestos 4, 5, 6, 7 y 8 caen fuera del array. ¿En cuántos de esos cinco muere el proceso?"
+  ejemplo="dificultar-el-ataque/por-puestos"
+  paso="ejecutar"
+>
+  <Opcion>En los cinco</Opcion>
+  <Opcion correcta>En dos</Opcion>
+  <Opcion>En ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dificultar-el-ataque/por-puestos" paso="ejecutar" />
+
+Tres de las cinco escrituras no se notan. Y las dos muertes no se parecen.
+
+  </Respuesta>
+</Predice>
+
+Con el 5 sale `SIGABRT`, que es la señal que se manda un programa a sí mismo cuando se da cuenta de que algo va mal y prefiere pararse.
+
+Con el 7 sale `SIGSEGV`, y ahí nadie se ha dado cuenta de nada. El 1 ha caído encima de la <T id="direccion-de-vuelta">dirección de vuelta</T> de `apunta`. Al terminar, el procesador ha seguido por la dirección 1, donde no hay nada, y Linux lo ha matado. Al programa lo ha salvado que el 1 sea una dirección malísima, y quien quisiera entrar habría escrito otra.
+
+Hay miles de programas con un fallo así y no entran en todos, porque entre escribir fuera de sitio y mandar en el programa hay varios pasos, y a casi todos les han ido poniendo estorbos.
+
+## Los pasos que tienen que salirle bien
+
+<Desarrolla tema="dificultar-o-impedir" />
+
+Quien ataca quiere acabar ejecutando lo que él elija. Szekeres y otros ordenaron en 2013 el camino completo <F id="04-paper-2013-szekeres-sok-2013" en="pág. 3, figura 1" />. Este es el que lleva de un índice equivocado a un programa secuestrado, con quien estorba en cada paso.
+
+<Comparativa id="tab-pasos-de-un-ataque" titulo="De una escritura fuera de sitio a mandar en el programa">
+
+| Qué tiene que ocurrir | Quién lo estorba |
+|---|---|
+| Un índice o un puntero se sale de su objeto y el programa escribe con él | Comprobar que cabe |
+| Lo escrito cae sobre una dirección a la que el programa va a saltar | Que no se pueda escribir donde está |
+| El valor que queda es la dirección que le conviene | Colocar el programa al azar |
+| El programa salta con esa dirección | El canario, la pila sombra y la vigilancia de los destinos |
+| Lo que hay allí se ejecuta | Las páginas que no se pueden ejecutar |
+
+</Comparativa>
+
+Basta con que falle uno, pero no da igual cuál. Si se corta el primero, la escritura no ocurre y el dato que había al lado sigue como estaba, así que esa defensa *impide* el error. Las demás se ponen en medio cuando el programa ya está escribiendo donde no debe, y lo que hacen es que sea más difícil sacarle provecho a un error que ha ocurrido igual.
+
+La diferencia se nota en dos sitios. Uno es que el programa muere. A un servicio que muere cada vez que le mandan un nombre largo lo puede tirar cualquiera, tantas veces como quiera, y aunque sea mejor que dejarlo entrar sigue siendo una avería.
+
+El otro es que hay ataques que no recorren esos pasos. En <C id="errores-de-memoria" /> un apodo de 25 letras convertía a un jugador en administrador sin tocar ninguna dirección. Para ese, las cuatro filas de abajo no existen.
+
+Lo que sigue va recorriendo la tabla.
+
+## Un número que nadie debería tocar
+
+<Desarrolla tema="canario" />
+
+El puesto 5 de `casillas` no era ni del array ni de la dirección de vuelta. Ahí GCC había dejado un <Define id="canario">canario</Define>, un número que la función pone en la pila al entrar y comprueba antes de volver. Si ha cambiado, alguien ha escrito por el camino, y el programa se para sin llegar a usar la dirección de vuelta.
+
+En <C id="llamadas-y-pila" /> lo viste parar un desbordamiento. Aquí está lo que añade al código. Empieza por la primera capa, que no lleva ninguna protección, y pasa a la segunda.
+
+<RayosX id="rx-tres-finales-para-un-desbordamiento" />
+
+El número sale de `fs:40`, que es un sitio propio de cada <T id="hilo">hilo</T>. Allí lo dejó la biblioteca de C al arrancar, y es distinto en cada ejecución, porque si fuera siempre el mismo quien desborda el array podría escribir encima el valor correcto y seguir.
+
+Mira también lo que no cambia. `donde_me_digan` sale igual en las dos capas. <Epi c="implementacion">La opción que usa Ubuntu, `-fstack-protector-strong`, solo pone canario en las funciones que tienen un array propio o que le dan a otra la dirección de una variable suya.</Epi> Así el gasto se queda en las funciones que se pueden desbordar. Los canarios que se usaban en 2013 ya costaban de media menos de un 1 % <F id="04-paper-2013-szekeres-sok-2013" en="pág. 12, §VIII.B" />.
+
+### También cambia de sitio las variables
+
+El canario trae otra protección de la que se habla menos. Este programa declara un entero y después un array, y escribe a qué distancia han quedado.
+
+<Codigo ejemplo="dificultar-el-ataque/orden" archivo="orden.c" />
+
+<Salida ejemplo="dificultar-el-ataque/orden" paso="sin" />
+
+<Salida ejemplo="dificultar-el-ataque/orden" paso="con" />
+
+Un array se llena hacia las direcciones altas. Sin canario, `administrador` está 36 bytes por encima del principio de `apodo`, en el camino de un apodo demasiado largo. Con canario, GCC pone los arrays pegados a él y las demás variables por debajo, donde el desbordamiento no llega.
+
+Dentro de una `struct` no puede hacerlo, porque <Epi c="norma">los miembros van en el orden en que los escribiste</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2" />. Por eso el apodo de 25 letras seguía llegando a `administrador`.
+
+### Lo que no ve
+
+Vuelve a la salida del principio y mira los puestos con el canario en la cabeza.
+
+El 4 y el 6 son huecos que GCC ha dejado para que las direcciones queden alineadas. No se ha estropeado nada, y el error está ahí igual, esperando a que otro compilador ponga algo en ellos.
+
+El 7 es la dirección de vuelta. El canario está en el 5 y sigue intacto, porque nadie ha pasado por encima. Para llegar a la dirección de vuelta copiando un texto hay que pisar todo lo que queda en medio, mientras que con un índice se va derecho a la casilla que se quiera. Es una de las dos maneras corrientes de esquivarlo, y la otra es averiguar cuánto vale <F id="04-paper-2013-szekeres-sok-2013" en="pág. 12, §VIII.B" />.
+
+El 8 ya es del <T id="marco-de-llamada">marco</T> de `main`. `apunta` ha vuelto tan tranquila y ha dejado estropeado a quien la llamó.
+
+Falta una cosa que no sale en la lista. El canario se mira al volver. Todo lo que la función haga antes, como abrir un archivo o llamar a otra con un puntero de su marco, lo hace con los datos ya estropeados.
+
+## La misma copia, tres finales
+
+<Desarrolla tema="tres-finales" />
+
+El canario descubre el desbordamiento tarde. En las copias se puede hacer algo mejor, porque a veces el compilador sabe cuánto mide el destino.
+
+<Codigo ejemplo="dificultar-el-ataque/tres-finales" archivo="copia.c" />
+
+Son 40 bytes en un array de 16. La hemos compilado tres veces, con órdenes como esta, en la que cambian dos opciones.
+
+<Diseccion id="dis-las-protecciones-al-compilar" />
+
+<Predice
+  id="tres-finales"
+  pregunta="Se compila sin nada, solo con canario y solo con `_FORTIFY_SOURCE`. Las tres veces el programa muere. ¿En cuál de las tres no llega a salir «Hola»?"
+>
+  <Opcion>En la que no lleva nada</Opcion>
+  <Opcion>En la del canario</Opcion>
+  <Opcion correcta>En la de `_FORTIFY_SOURCE`</Opcion>
+  <Respuesta>
+
+Sin nada. Saluda y muere al volver, porque la dirección de vuelta es ahora un trozo de la frase:
+
+<Salida ejemplo="dificultar-el-ataque/tres-finales" paso="sin" />
+
+Con canario. Saluda, y se para un momento antes de usar esa dirección:
+
+<Salida ejemplo="dificultar-el-ataque/tres-finales" paso="canario" />
+
+Con `_FORTIFY_SOURCE`. La copia no se ha llegado a hacer:
+
+<Salida ejemplo="dificultar-el-ataque/tres-finales" paso="fortify" />
+
+  </Respuesta>
+</Predice>
+
+Las dos primeras han escrito 24 bytes en memoria ajena y después han seguido trabajando. La tercera ha comparado antes. De las tres, es la única que impide el error, y solo en esa línea.
+
+En la última capa de los rayos X se ve cómo. Donde ponía `memcpy` hay una llamada a `__memcpy_chk`, con un argumento más, el 16. Lo ha puesto el compilador, que sabe lo que mide `hueco`. En `donde_me_digan` no lo sabe, porque solo le ha llegado una dirección, y ha dejado el `memcpy` de siempre. Es la regla que decide si esta defensa existe o no en una línea tuya.
+
+### Cuánto es «cabe»
+
+Aun sabiendo el tamaño hay que decidir de qué. Aquí el apodo tiene 8 bytes y está dentro de una ficha de 12.
+
+<Codigo ejemplo="dificultar-el-ataque/campo" archivo="campo.c" />
+
+Se le pasa `Penelope1`, de nueve letras, las dos veces. Primero con `memcpy` y después con `strcpy`.
+
+<Salida ejemplo="dificultar-el-ataque/campo" paso="memcpy" />
+
+<Salida ejemplo="dificultar-el-ataque/campo" paso="strcpy" />
+
+`memcpy` ha dejado pasar un administrador nuevo. <Epi c="implementacion">Para las copias de bytes, la biblioteca de C toma como límite el final de la ficha entera, porque hay programas correctos que copian varios miembros de una vez. Para las de texto, con el 3 que trae Ubuntu, toma el final del miembro.</Epi>
+
+Las dos protecciones vienen puestas en el GCC de Ubuntu, y en otro sistema puede que no. Se le puede preguntar:
+
+```sh
+gcc -dM -E -O2 - < /dev/null | grep -E 'SSP|FORTIFY'
+```
+
+`-dM -E` hace que escriba las macros que trae definidas en vez de compilar. <Epi c="observacion">En nuestro portátil salen `__SSP_STRONG__` y `_FORTIFY_SOURCE`, las dos con un 3. Con `-O0` en lugar de `-O2` desaparece la segunda</Epi>, porque la comprobación depende de lo que el optimizador haya averiguado. La versión que depuras tiene menos defensas que la que entregas.
+
+## Lo que se puede escribir no se puede ejecutar
+
+<Desarrolla tema="escribir-o-ejecutar" />
+
+Supón que ha llegado hasta la dirección de vuelta. ¿Adónde la apunta? Lo más directo era meter unas instrucciones en el mismo texto que desbordaba el array y saltar a ellas, y por eso se puso la regla de que ninguna página se pueda a la vez escribir y ejecutar. Se escribe W⊕X, con el signo del «o» exclusivo entre la W de *write* y la X de *execute*. En Windows se llama DEP.
+
+La hace cumplir el procesador con los permisos de cada <T id="pagina">página</T>, así que no cuesta tiempo. En <C id="del-archivo-al-proceso" /> viste morir a un programa que saltaba a su propia pila.
+
+Hay programas que necesitan escribir código y ejecutarlo, como el navegador, que traduce JavaScript a instrucciones mientras la página está abierta. Se puede hacer por turnos.
+
+<Codigo ejemplo="dificultar-el-ataque/codigo-nuevo" archivo="codigo.c" />
+
+Pide una página que se puede escribir, copia en ella una función de seis bytes y llama a `mprotect`, que cambia los permisos <F id="03-especificacion-2025-man-man2_mprotect" en="DESCRIPTION" />. Desde ese momento se puede ejecutar y ya no se puede escribir.
+
+<Predice
+  id="codigo-nuevo"
+  pregunta="El segundo byte de la página es el 42 que devuelve la función. Después de llamarla, el programa lo cambia por un 43. ¿Qué pasa?"
+  ejemplo="dificultar-el-ataque/codigo-nuevo"
+  paso="ejecutar"
+>
+  <Opcion>Escribe «y ahora, 43»</Opcion>
+  <Opcion>Escribe «y ahora, 42»</Opcion>
+  <Opcion correcta>Muere en esa línea</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dificultar-el-ataque/codigo-nuevo" paso="ejecutar" />
+
+La página ya no es de escribir, ni siquiera para quien la escribió. Tendría que volver a llamar a `mprotect`.
+
+  </Respuesta>
+</Predice>
+
+Linux no obliga a cumplir la regla. Un programa puede pedir una página con los tres permisos y se la da. Se busca con una línea en `/proc/PID/maps`, donde esas zonas llevan `rwx`. <Epi c="observacion">En nuestro portátil, casi todos los procesos que tenían alguna eran de Chrome y de Node, los dos programas que ejecutan JavaScript.</Epi>
+
+### Con el código que ya estaba
+
+Quien no puede traer instrucciones usa las del programa. Lo más sencillo es apuntar la dirección de vuelta a una función entera de la biblioteca de C. Con más trabajo se llega mucho más lejos.
+
+Fíjate en lo que hace `ret`. Coge una dirección de la pila y salta a ella. Quien ha llenado la pila de direcciones suyas ha escrito también la del siguiente `ret`, y la del que va detrás. Si cada una lleva a un trozo de dos o tres instrucciones que acabe en `ret`, los trozos se van ejecutando uno tras otro, y la pila hace de programa. Es la *programación orientada al retorno*, o ROP. En una biblioteca grande como la de C suele haber trozos para construir cualquier cálculo <F id="04-paper-2013-szekeres-sok-2013" en="pág. 6, §III" />. Ningún byte de la pila se ejecuta, y W⊕X no tiene nada que decir.
+
+¿Cuántos sitios así hay? `ret` se escribe con un solo byte, `c3`. Este programa mira el código de la biblioteca de C que él mismo tiene cargada y los cuenta. `dl_iterate_phdr` llama a `mira` una vez por cada archivo que el <T id="cargador">cargador</T> puso en memoria.
+
+<Codigo ejemplo="dificultar-el-ataque/trozos" archivo="trozos.c" />
+
+Un desensamblador, `objdump`, encuentra en esa biblioteca estas:
+
+<Salida ejemplo="dificultar-el-ataque/trozos" paso="ret" />
+
+<Predice
+  id="trozos"
+  pregunta="Si `ret` es el byte `c3`, ¿cuántos bytes `c3` cuenta el programa?"
+  ejemplo="dificultar-el-ataque/trozos"
+  paso="contar"
+>
+  <Opcion>Menos de 6000</Opcion>
+  <Opcion>Los mismos, 6260</Opcion>
+  <Opcion correcta>Más de 8000</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dificultar-el-ataque/trozos" paso="contar" />
+
+Los que sobran están dentro de otras instrucciones.
+
+  </Respuesta>
+</Predice>
+
+Una función que devuelve 50 009 no tiene nada de raro:
+
+<Salida ejemplo="dificultar-el-ataque/trozos" paso="entera" />
+
+El número en hexadecimal es `c359`, y se guarda al revés, `59 c3`. Las instrucciones de x86 no miden todas lo mismo ni empiezan en un sitio fijo, y el procesador ejecuta lo que haya desde donde se le diga. Esto es lo que lee si entra un byte más tarde:
+
+<Salida ejemplo="dificultar-el-ataque/trozos" paso="por-dentro" />
+
+Ha aparecido un `ret` que nadie escribió. Se han propuesto compiladores que evitan estos accidentes, y no los quitan todos ni impiden usar funciones enteras <F id="04-paper-2013-szekeres-sok-2013" en="pág. 5, §II.C" />. Lo que queda es que quien ataca no sepa dónde están.
+
+## No decirle dónde está nada
+
+<Desarrolla tema="aslr-como-defensa" />
+
+Para escribir una dirección hay que saberla. ASLR, de *address space layout randomization*, es que Linux coloque el programa, sus bibliotecas, el montón y la pila en sitios distintos cada vez que arranca. ¿Cuánto de distintos? Este programa se ejecuta cien veces a sí mismo y apunta qué bits de cada dirección ha visto cambiar.
+
+<Codigo ejemplo="dificultar-el-ataque/bits" archivo="bits.c" />
+
+`popen` ejecuta una orden y deja leer lo que escriba. El `^` da un 1 en cada bit que no coincide con el de la primera vez, y `|=` los va juntando.
+
+<Salida ejemplo="dificultar-el-ataque/bits" paso="ejecutar" />
+
+Cada `f` son cuatro bits que han cambiado y cada `0`, cuatro que no. Los tres ceros de la derecha, en las dos primeras líneas, son los 4096 bytes de una página, que no se parte. `puts` tiene más, porque aquí la biblioteca de C cae siempre en múltiplos de 2 MiB, y le quedan 23 bits.
+
+Con 23 bits hay como mucho $2^{23}$ sitios, algo más de ocho millones. Quien apunte a ciegas a una función de la biblioteca acierta más o menos una vez de cada ocho millones, y cada fallo es un programa que muere y deja rastro. Parece mucho. A un servicio que se reinicie solo y aguante cien intentos por segundo se le pueden hacer en un día. En los ordenadores de 32 bits hay tan pocos sitios que probar es un ataque razonable <F id="04-paper-2013-szekeres-sok-2013" en="pág. 8, §V.A" />.
+
+De todas formas, casi nadie prueba.
+
+<Codigo ejemplo="dificultar-el-ataque/una-basta" archivo="cerca.c" />
+
+<Predice
+  id="una-basta"
+  pregunta="`exit` y `puts` son dos funciones de la biblioteca de C. El programa escribe dónde ha quedado cada una y a qué distancia están. Se ejecuta tres veces. ¿Cambia la distancia?"
+  ejemplo="dificultar-el-ataque/una-basta"
+  paso="ejecutar"
+>
+  <Opcion>Sí, cada vez es otra</Opcion>
+  <Opcion correcta>No, es siempre la misma</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dificultar-el-ataque/una-basta" paso="ejecutar" />
+
+Las letras están en lugar de seis direcciones que cambian en cada ejecución. La distancia no.
+
+  </Respuesta>
+</Predice>
+
+La biblioteca se mueve entera. Quien consiga leer una sola dirección de las suyas sabe dónde están todas las demás, porque la distancia está en el archivo, que es público. Ya no tiene que acertar nada.
+
+Y leer una es más fácil de lo que suena. Vale un <T id="desbordamiento-de-bufer">desbordamiento</T> que lea en vez de escribir, como el de `eco` en <C id="errores-de-memoria" />, o un mensaje de error que imprima un puntero con `%p` para ayudar a quien depura. En los ataques a navegadores que reunieron Szekeres y otros se repetía el mismo truco. Se cambia en memoria la longitud de un texto de JavaScript, y la propia página lo lee entero, con todo lo que hay detrás <F id="04-paper-2013-szekeres-sok-2013" en="pág. 7, tabla I" />. El canario tiene el mismo problema. También es un secreto, y también está en una memoria que se puede leer.
+
+## Vigilar adónde se salta
+
+<Desarrolla tema="flujo-de-control" />
+
+Queda el momento de saltar. Una llamada a otra función del mismo archivo lleva el destino escrito en la propia instrucción, en una página que no se puede cambiar, así que ahí no hay nada que se pueda estropear con una escritura. Los saltos que se pueden torcer son los que leen el destino de la memoria.
+
+Unos se protegen quitando el permiso de escribir donde está ese destino. Es lo que pasa con las funciones de las bibliotecas. Cada llamada a `puts` salta a lo que diga su casilla de la <T id="got" adelanto="tabla en la memoria con la dirección de cada función de fuera que usa el programa">GOT</T>, y en <C id="del-archivo-al-proceso" /> viste que el cargador rellena esa tabla al arrancar, la deja de solo lectura y un programa que intenta cambiarla muere. En Ubuntu viene puesto.
+
+Con otros dos no se puede, porque el programa necesita escribirlos mientras funciona. Son los `ret` y las llamadas a través de un <T id="puntero-a-funcion">puntero a función</T>. Para esos queda comprobar el destino justo antes de saltar, que se llama *integridad del flujo de control*, y por sus siglas en inglés, CFI.
+
+### Una segunda pila para las vueltas
+
+Con los `ret` se puede comprobar todo, porque para cada uno hay un solo destino bueno, el sitio desde el que se llamó. Basta con apuntarlo aparte. A esa copia se le llama *pila sombra*.
+
+GCC tiene una opción, `-finstrument-functions`, que mete una llamada a una función tuya al entrar en cada función y otra al salir. Con eso se hace una en diez líneas.
+
+<Codigo ejemplo="dificultar-el-ataque/pila-aparte" archivo="sombra.c" />
+
+`apunta` es la del principio. Se la llama con el 3, que cabe, y con el 7, que era el que pasaba por delante del canario sin que lo viera.
+
+<Salida ejemplo="dificultar-el-ataque/pila-aparte" paso="ejecutar" />
+
+El programa lleva también canario y otra vez no ha dicho nada. La pila sombra no depende de por dónde haya llegado la escritura ni guarda ningún secreto.
+
+La nuestra tiene un punto flojo evidente. `sombra` es un array como los demás, y quien pueda escribir en cualquier sitio cambiará las dos copias. Protegerla cambiando los permisos de la página cada vez que se usa hace el programa unas diez veces más lento <F id="04-paper-2013-szekeres-sok-2013" en="pág. 12, §VIII.B" />. Por eso acabó en el procesador. En los x86 que la tienen, `call` guarda la dirección en las dos pilas y `ret` las compara. Las páginas de la segunda llevan una marca que hace que las escrituras corrientes fallen <F id="intel-2026-sdm-vol1" en="§18.1.1" />.
+
+Que el procesador sepa hacerlo no quiere decir que se use. <Epi c="observacion">El de nuestro portátil la trae, y en `/proc/cpuinfo` sale `user_shstk`. Los ejecutables que hace GCC dicen que están preparados. Pero en `/proc/self/status`, la línea `x86_Thread_features`, que cuenta las que tiene puestas el proceso, está vacía.</Epi> Prueba en el tuyo.
+
+### Una lista de destinos para las llamadas
+
+Con un puntero a función no hay un solo destino bueno. Un botón puede llamar a cualquiera de las funciones que alguien le haya podido asignar. Lo que se hace es calcular antes de ejecutar cuáles son esas funciones y comprobar en cada llamada que el destino es una de ellas. Si no lo es, el programa se para sin saltar.
+
+<Codigo ejemplo="dificultar-el-ataque/destinos" archivo="pulsar.c" />
+
+El puntero está al lado de un rótulo de 8 letras. Para no depender de un desbordamiento, el propio programa lo cambia con `memcpy` si se le pide. Sin comprobar nada, el botón de doblar abre las puertas:
+
+<Salida ejemplo="dificultar-el-ataque/destinos" paso="sin-comprobar" />
+
+Clang sabe comprobarlo con `-fsanitize=cfi-icall`. <Epi c="implementacion">Pone juntas en una tabla las funciones del mismo tipo a las que se puede llegar con un puntero, y antes de cada llamada mira si la dirección cae en la tabla.</Epi> Necesita ver el programa entero, y por eso se compila además con `-flto`. `abre_todas` no recibe ningún entero, así que no está en la tabla de `accion`:
+
+<Salida ejemplo="dificultar-el-ataque/destinos" paso="otro-tipo" />
+
+`SIGILL` es la señal de instrucción ilegal. Cuando la comprobación falla, el programa ejecuta a propósito una que está solo para fallar.
+
+<Predice
+  id="mismo-tipo"
+  pregunta="`cierra` recibe un entero y devuelve otro, igual que `doble`. Con la comprobación puesta, el puntero del botón pasa a valer `cierra`. ¿Qué ocurre?"
+  ejemplo="dificultar-el-ataque/destinos"
+  paso="mismo-tipo"
+>
+  <Opcion>Muere con `SIGILL`</Opcion>
+  <Opcion>Sale «doble: 42»</Opcion>
+  <Opcion correcta>Se cierra una puerta</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dificultar-el-ataque/destinos" paso="mismo-tipo" />
+
+Es del tipo que se esperaba, y la comprobación no sabe más.
+
+  </Respuesta>
+</Predice>
+
+Lo que deja pasar una CFI depende de lo grande que sea el conjunto. La más sencilla tiene uno solo, con todas las funciones a las que apunta algún puntero <F id="04-paper-2013-szekeres-sok-2013" en="pág. 12, §VIII.B" />. Se parece a lo que hacen los procesadores de Intel que la traen. El compilador deja la instrucción `endbr64` al principio de las funciones a las que se pueda llegar por puntero, y el procesador falla si una llamada indirecta cae en otra cosa <F id="intel-2026-sdm-vol1" en="§18.1.2" />. Con eso ya no se puede entrar por la mitad de una instrucción. Se puede entrar por cualquier principio.
+
+Ahora sabes qué hace ese `endbr64` que habrás visto al desensamblar tus programas. En un procesador que no lo entiende no hace nada, y <Epi c="observacion">el de este portátil es de esos</Epi>.
+
+## Lo que se queda y lo que no
+
+<Desarrolla tema="lo-que-se-despliega" />
+
+En la lámina está el marco de `apunta`, con lo que pone cada defensa a su alrededor. Toca una y mira por dónde se la rodea.
+
+<Lamina id="lam-defensas-sobre-un-marco-de-llamada" />
+
+Todas se rodean por algún lado. Szekeres y otros se preguntaron por qué, si llevaban décadas proponiéndose defensas mejores, las que se usaban eran esas. Reunieron las cifras de cada una.
+
+<Comparativa id="tab-coste-y-despliegue" titulo="Lo que costaba cada defensa y si se usaba en 2013">
+
+| Defensa | Cuánto frena, de media y como mucho | ¿Se usaba? | Por dónde se rodea |
+|---|---|---|---|
+| Páginas que no se ejecutan | 0 % y 0 % | Sí | Reutilizando código |
+| Bibliotecas al azar | 0 % y 0 % | Sí | Leyendo una dirección |
+| Canario | 0 % y 5 % | Sí | Escribiendo sin pasar por encima |
+| Todo al azar, en 32 bits | 10 % y 26 % | No | Leyendo una dirección |
+| Pila sombra | 5 % y 12 % | No | Cambiando un puntero a función |
+| CFI, la primera que se publicó | 16 % y 45 % | No | Por las vueltas, que comprueba con poca precisión |
+| Comprobar cada acceso a memoria | 116 % y 300 % | No | No se le conocía ninguna |
+
+</Comparativa>
+
+Los números son los que dieron los autores de cada una, con programas y ordenadores distintos, así que solo sirven para hacerse una idea <F id="04-paper-2013-szekeres-sok-2013" en="pág. 13, tabla II" />.
+
+Lee la tercera columna. Los tres síes son los que de media no cuestan nada. Lo que pasa de un 10 % no suele llegar a usarse, dicen, y hay quien pone el límite en el 5 % <F id="04-paper-2013-szekeres-sok-2013" en="pág. 7, §IV.B" />. A la pila sombra, que se queda justo ahí, la frenaba además otra cosa. Los programas que deshacen varias llamadas de una vez, como los que usan excepciones, la confunden si nadie lo ha previsto, y no se puede poner una defensa que mate programas que están bien.
+
+De ahí sale su conclusión. Las defensas que se usaban eran las que no costaban nada, y las que no costaban nada se podían esquivar todas. Los ataques de su tabla I, que son de verdad, rodeaban varias a la vez.
+
+La fila de abajo es la única que corta el primer paso, y con ella un programa tarda más del doble. Desde entonces se ha buscado por dos caminos. Uno es escribir en lenguajes en los que casi ninguno de estos errores se puede cometer, y es lo que recomienda el informe de la Casa Blanca de 2024. El otro es que la comprobación la haga el procesador, para que salga barata <F id="04-paper-2024-whitehouse-oncd-2024" en="págs. 8 y 9" />. De ese segundo va <C id="defensas-de-memoria" />.
+
+## Ejercicios
+
+<Ejercicio id="cual-lo-para" titulo="Qué defensa para cada error" tipo="lapiz">
+
+Para cada uno de estos errores, di qué defensa del capítulo lo impide, cuál lo dificulta y cuáles no hacen nada.
+
+1. `strcpy` copia el nombre que llega por la red en un `char nombre[32]` local.
+2. `tabla[i] = v`, donde `i` y `v` llegan por la red y `tabla` es una variable global que tiene cerca un array de punteros a función.
+3. Un servicio devuelve tantos bytes de un array como le pidan, sin mirar cuántos tiene.
+4. Se usa un objeto después de liberarlo. En su sitio hay ya otro, y donde el primero tenía un puntero a función, el segundo tiene un texto que escribe el usuario.
+
+<Pista>
+
+Sigue la tabla de los pasos. ¿Hay copia? ¿Se pasa por encima de algo? ¿Se salta con lo que se ha estropeado?
+
+</Pista>
+
+<Solucion>
+
+1. Lo impide `_FORTIFY_SOURCE`, que conoce el tamaño de `nombre`. Si no está, el canario lo descubre al volver. ASLR y W⊕X dificultan lo que venga después.
+2. Ninguna lo impide. No es una copia, y `_FORTIFY_SOURCE` no mira los índices. El canario no interviene, porque `tabla` no está en la pila. Lo dificultan ASLR, que esconde qué dirección escribir, y la CFI, que solo deja llamar a funciones del mismo tipo.
+3. Ninguna lo impide ni lo dificulta si los bytes se mandan con una escritura corriente. No se cambia nada y no se salta. Y lo que devuelve puede llevar un canario o una dirección, con lo que además les quita el valor a otras dos defensas.
+4. Ninguna lo impide. Lo dificultan ASLR y la CFI, como en el segundo. El canario no, porque el objeto está en el montón.
+
+El fallo más habitual es confiar el segundo al canario. Solo sirve para la pila, y solo si se pasa por encima.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-linea-en-el-registro" titulo="Una línea en el registro" tipo="lapiz">
+
+Un servicio escribe esto cuando algo le va mal, y el mensaje le llega también al cliente:
+
+```txt
+error 17 en el manejador 0x7f3a1c287be0
+```
+
+El manejador es la función `puts` de la biblioteca de C. En el archivo de la biblioteca, que se puede descargar, `puts` está a `0x87be0` bytes del principio.
+
+1. ¿En qué dirección ha quedado la biblioteca?
+2. Antes de leer el mensaje, el cliente tenía que acertar uno entre $2^{23}$ sitios. ¿Entre cuántos ahora? ¿Y si el servicio se reinicia?
+3. ¿Qué cambiarías en el mensaje para que siga sirviendo a quien depura?
+
+<Pista>
+
+¿Qué tienen de particular los últimos cinco dígitos?
+
+</Pista>
+
+<Solucion>
+
+1. `0x7f3a1c287be0` menos `0x87be0` es `0x7f3a1c200000`. Es un múltiplo de 2 MiB, como tiene que ser en esta máquina, y eso confirma que la cuenta está bien.
+2. Uno. Sabe dónde está toda la biblioteca. Si el servicio se reinicia, vuelven a ser $2^{23}$, y basta con provocar otro error para volver a leerla.
+3. Escribir la distancia al principio de la biblioteca, `libc + 0x87be0`, o el nombre de la función. A quien depura le dice lo mismo, y no cuenta dónde ha quedado esta vez. La dirección completa, si hace falta, en un registro que no salga de la máquina.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hijos-iguales" titulo="Un hijo por cliente" tipo="lapiz">
+
+Un servicio crea con `fork` un proceso por cada cliente. Si uno muere, al siguiente cliente lo atiende un hijo nuevo. Este programa escribe el canario de tres hijos y la dirección de su `main`, y se ejecuta dos veces.
+
+<Salida ejemplo="dificultar-el-ataque/mismos-hijos" paso="ejecutar" />
+
+1. ¿Por qué coinciden los hijos de una misma ejecución?
+2. De los ocho bytes del canario, uno vale siempre `00`. ¿Cuántos valores posibles hay?
+3. Un desbordamiento puede ser de un solo byte, y si el byte que pisa el canario es por casualidad el que ya estaba, el hijo no muere. ¿Cuántos clientes hacen falta, como mucho, para que alguien averigüe el canario entero?
+4. ¿Cómo lo evitarías sin tocar el error?
+
+<Pista>
+
+Para la tercera, ¿cuántos intentos hacen falta para el primer byte? Una vez que se sabe, ¿hay que volver a adivinarlo?
+
+</Pista>
+
+<Solucion>
+
+1. `fork` copia el proceso entero, con su canario y con todo en la misma dirección. El azar se echa una vez, al arrancar el programa.
+2. Siete bytes, o sea $2^{56}$, unos 72 000 billones.
+3. Cada byte se prueba por separado, con 256 valores como mucho. Son $7 \times 256 = 1792$ clientes. El hijo solo contesta si ha muerto o no, y preguntado byte a byte basta para sacarle el número entero.
+4. Que cada hijo vuelva a ejecutar el programa con `exec` después del `fork`, porque así tiene su propio canario y sus propias direcciones, y lo averiguado con uno no vale para el siguiente. Cuesta el arranque de un programa por cliente. También ayuda hacer esperar cada vez más a los nuevos cuando mueren muchos hijos seguidos.
+
+Contestar $2^{56}$ a la tercera es suponer que hay que acertarlo de una vez.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="canario-a-mano" titulo="Un canario dentro de una struct" tipo="codigo">
+
+El canario del compilador no puede proteger a `administrador` de `apodo`, porque los dos están en la misma `struct`. Pon uno tuyo.
+
+```c
+struct ficha {
+    char apodo[24];
+    int administrador;
+};
+```
+
+Escribe una función `entra` que copie un apodo sin mirar si cabe, como en el error original, y que antes de fiarse de `administrador` descubra si alguien ha escrito de más. Pruébala con «Reina» y con «Reinas de los Siete Mares». Después di qué te deja sin proteger.
+
+<Pista>
+
+¿Dónde tiene que estar el miembro nuevo? ¿Por qué no vale con ponerle un número fijo?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="dificultar-el-ataque/guardian" archivo="ficha.c" />
+
+<Salida ejemplo="dificultar-el-ataque/guardian" paso="ejecutar" />
+
+`arc4random` da un número al azar de la biblioteca de C. Se pide una vez, al empezar.
+
+Tiene los mismos puntos flojos que el de verdad. No ve una escritura que se salte al guardián. Solo se entera si alguien pregunta, y con que se olvide en un sitio de los que leen `administrador` ya no sirve. Y sus 32 bits se aciertan antes que los 56 del otro.
+
+El arreglo es copiar con el tamaño y que no ocurra. Un guardián así tiene sentido mientras se busca el error, o cuando la copia la hace un código que no puedes cambiar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-activar" titulo="Qué activarías" tipo="diseno">
+
+Decide qué defensas pondrías en cada caso y cuáles no, y por qué.
+
+1. Un programa que lee vídeos que manda cualquiera y los convierte a otro formato.
+2. El programa de un termostato, en un microcontrolador sin tablas de páginas y con 64 KiB de memoria.
+3. Un cálculo de una noche que lee archivos generados por ti, en una máquina sin conexión.
+
+<Solucion>
+
+1. Todas las que no cuestan, y la CFI de Clang aunque cueste algo, porque los archivos los escribe otro y estos programas suelen llevar tablas de punteros a función, una por formato. Además lo metería en un <C id="contenedores">contenedor</C>, o en un proceso con un filtro de llamadas, que limitan lo que se puede hacer una vez dentro.
+2. ASLR necesita tablas de páginas, y no las hay. Queda el canario, que se puede poner aunque no haya sistema operativo si le das tú el número. Lo difícil es de dónde sacar uno al azar al encender. Muchos microcontroladores tienen una unidad que marca unas cuantas regiones como no ejecutables, y sirve para la pila.
+3. Dejaría las que vienen puestas, porque quitarlas no ahorra casi nada. Aquí no hay atacante. Lo que interesa es que el error se vea, porque un resultado equivocado por una escritura silenciosa es peor que un programa que muere. Un día de pruebas con los detectores de <C id="detectores-de-memoria" /> vale más que todas ellas.
+
+Si en la tercera contestaste que ninguna, piensa en los tres puestos del principio que no se notaban.
+
+</Solucion>
+
+</Ejercicio>

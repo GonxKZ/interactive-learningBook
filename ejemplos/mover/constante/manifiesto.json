@@ -1,0 +1,34 @@
+{
+  "id": "mover/constante",
+  "titulo": "Mover una constante",
+  "archivos": [
+    "espia.hpp",
+    "constante.cpp",
+    "sitios.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos std::move seguidos",
+      "orden": "g++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se copia"
+        }
+      }
+    },
+    {
+      "id": "sitios",
+      "titulo": "Tres const que no se ven venir",
+      "orden": "g++ -std=c++23 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se copia"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

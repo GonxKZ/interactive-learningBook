@@ -1,0 +1,10 @@
+{
+  "id": "patrones-de-juegos/ejercicios",
+  "titulo": "Los programas de los ejercicios",
+  "archivos": ["anillo8.cpp", "tipos.cpp"],
+  "pasos": [
+    {"id": "anillo8", "titulo": "Un anillo de ocho sitios", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror anillo8.cpp -o anillo8 && ./anillo8", "espera": {"clase": "exito", "salida": {"contiene": "esperan 2"}}, "limites": {"segundos": 300}},
+    {"id": "tipos", "titulo": "Tres clases y un archivo", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror tipos.cpp -o tipos && ./tipos", "espera": {"clase": "exito", "salida": {"contiene": "embiste"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

@@ -1,0 +1,33 @@
+{
+  "id": "interprete/cuentas",
+  "titulo": "Una función que recorre el árbol y devuelve un número",
+  "archivos": [
+    "cuentas.ts",
+    "traza.ts"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Evaluar los dos árboles",
+      "orden": "node cuentas.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 9"
+        }
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "En qué orden se visitan los nodos",
+      "orden": "node traza.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "  producto -> 6\nsuma -> 7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

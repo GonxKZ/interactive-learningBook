@@ -5,7 +5,7 @@ import { hex } from '../comun/direcciones.ts';
 import { esCanonica, LINEAS_POR_TABLA, tieneBit } from './arquitecturas.ts';
 import type { Arquitectura } from './arquitecturas.ts';
 import { empezar, esDireccion, noProcede } from './atender.ts';
-import { arquitecturaDe, lineaEn, nivelesDeLasTablas } from './consultas.ts';
+import { arquitecturaDe, lineaEn, nivelesDeLasTablas, seVeLaLinea } from './consultas.ts';
 import type { AccionDeTraduccion, EstadoDeTraduccion, Orden, SucesoDeTraduccion } from './tipos.ts';
 
 type Paso = Transicion<EstadoDeTraduccion, SucesoDeTraduccion>;
@@ -37,14 +37,29 @@ export function trozosDe({ bitsVirtuales, niveles }: Arquitectura): readonly Tro
 export const valorDelTrozo = ({ bit, ancho }: Trozo, direccion: bigint): number =>
   Number(BigInt.asUintN(ancho, direccion >> BigInt(bit)));
 
+/** Los índices, en decimal, que es como se numeran las líneas. El desplazamiento, también como se ve en la dirección. */
 export const leerTrozo = (trozo: Trozo, direccion: bigint): string => {
   const valor = valorDelTrozo(trozo, direccion);
-  return trozo.id === 'direccion/altos' ? hex(valor) : numeroEscrito(valor);
+  switch (trozo.id) {
+    case 'direccion/altos':
+      return hex(valor);
+    case 'direccion/desplazamiento':
+      return `${numeroEscrito(valor)} (${hex(valor)})`;
+    default:
+      return numeroEscrito(valor);
+  }
 };
+
+/** El lector mira otra dirección, del mismo proceso, y nadie la está usando. */
+const conOtraDireccion = (estado: EstadoDeTraduccion, direccion: bigint): EstadoDeTraduccion => ({
+  ...estado,
+  direccion,
+  mirada: { ...estado.mirada, enUnAcceso: false },
+});
 
 export function escribirDireccion(estado: EstadoDeTraduccion, direccion: bigint): Paso {
   return esDireccion(direccion)
-    ? { estado: { ...estado, direccion }, sucesos: [{ tipo: 'direccion-escrita', direccion }] }
+    ? { estado: conOtraDireccion(estado, direccion), sucesos: [{ tipo: 'direccion-escrita', direccion }] }
     : noProcede(estado, 'direccion-imposible');
 }
 
@@ -57,7 +72,7 @@ export function cambiarBit(estado: EstadoDeTraduccion, bit: number): Paso {
   const direccion = estado.direccion ^ (1n << BigInt(bit));
   const { id, nombre } = trozo;
   return {
-    estado: { ...estado, direccion },
+    estado: conOtraDireccion(estado, direccion),
     sucesos: [
       {
         tipo: 'bit-cambiado',
@@ -80,12 +95,13 @@ export function cambiarBitDeLinea(
     return noProcede(estado, 'sin-tabla');
   }
   const valor = lineaEn(estado.tablas, marco, linea) ^ (1n << BigInt(bit));
+  const retocado = {
+    ...estado,
+    retocadas: true,
+    tablas: { ...estado.tablas, [marco]: { ...tabla, [linea]: valor } },
+  };
   return {
-    estado: {
-      ...estado,
-      retocadas: true,
-      tablas: { ...estado.tablas, [marco]: { ...tabla, [linea]: valor } },
-    },
+    estado: retocado,
     sucesos: [
       {
         tipo: 'linea-retocada',
@@ -94,6 +110,7 @@ export function cambiarBitDeLinea(
         nivel: nivelesDeLasTablas(estado).get(marco) ?? 0,
         bit,
         encendido: tieneBit(valor, bit),
+        seVe: seVeLaLinea(retocado, { marco, linea }),
       },
     ],
   };

@@ -1,0 +1,32 @@
+{
+  "id": "paradigmas/bucle-y-tuberia",
+  "titulo": "Lo que escribe javac para cada estilo",
+  "archivos": [
+    "Energia.java"
+  ],
+  "pasos": [
+    {
+      "id": "bucle",
+      "titulo": "Los bytecodes del bucle",
+      "orden": "javac Energia.java && javap -c -p Energia | sed -n \"/ bucle(/,/^$/p\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "if_icmpge"
+        }
+      }
+    },
+    {
+      "id": "tuberia",
+      "titulo": "Los bytecodes de la tubería",
+      "orden": "javap -c -p Energia | sed -n \"/ tuberia(/,\\$p\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "invokedynamic"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

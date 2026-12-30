@@ -1,0 +1,32 @@
+testigos: r1=1 r2=0 r3=1 r4=0
+    x = 1   | y = 1   | r1 = x | r3 = y
+            |         | r2 = y | r4 = x
+
+testigos+lwsync: r1=1 r2=0 r3=1 r4=0
+    x = 1   | y = 1   | r1 = x | r3 = y
+            |         | lwsync | lwsync
+            |         | r2 = y | r4 = x
+
+testigos+sync: r1=1 r2=0 r3=1 r4=0
+    x = 1   | y = 1   | r1 = x | r3 = y
+            |         | sync   | sync
+            |         | r2 = y | r4 = x
+
+de oídas: r1=1 r2=1 r3=0
+    x = 1   | r1 = x  | r2 = y
+            | y = 1   | r3 = x
+
+de oídas+lwsync: r1=1 r2=1 r3=0
+    x = 1   | r1 = x  | r2 = y
+            | lwsync  | r3 = x
+            | y = 1   |
+
+banderas+lwsync: r1=0 r2=0
+    x = 1   | y = 1
+    lwsync  | lwsync
+    r1 = y  | r2 = x
+
+banderas+sync: r1=0 r2=0
+    x = 1   | y = 1
+    sync    | sync
+    r1 = y  | r2 = x

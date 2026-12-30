@@ -1,0 +1,41 @@
+{
+  "id": "nombres-en-python/alias",
+  "huella": "41cd49fce6d3dc2265856295454d69fb7e9604fd6d67b3fbf59d62cde1b23770",
+  "huellas": {
+    "manifiesto": "0a2b48afe0c86b568d48356b952a0aa634d99be03e4db33f4dbfb08f0c441263",
+    "archivos": [
+      {
+        "nombre": "antes.py",
+        "huella": "29b2415b8e321703585be5b2779cfeb66b579ff378bd8bd8e06131fd40b0b283"
+      },
+      {
+        "nombre": "elegida.py",
+        "huella": "d53617c12de1bbce1dbe6f845a46d94940140ce42101ff0701d4d319dd64df6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:25.639Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "python3 antes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:   [2, 5, 10]\nahora:   [2, 5, 10]\niguales: True\n",
+      "errores": ""
+    },
+    {
+      "id": "elegida",
+      "orden": "python3 elegida.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[3, 0, 0]\nla misma: True\n",
+      "errores": ""
+    }
+  ]
+}

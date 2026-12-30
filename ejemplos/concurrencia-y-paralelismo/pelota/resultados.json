@@ -1,0 +1,65 @@
+{
+  "id": "concurrencia-y-paralelismo/pelota",
+  "huella": "de08435abc7cc39d30d4479999b787c8194a716eb1c682c260eef202eaddf48f",
+  "huellas": {
+    "manifiesto": "816c9e910d59520da0bf1f3667f0b5f3c3eeabcfcd1c418be76fda2e322671c3",
+    "archivos": [
+      {
+        "nombre": "pelota.cpp",
+        "huella": "edf4569d2bced0abcf24ab1ba0d94404af0987fe73b9f37cf4075cd7afe767e9"
+      },
+      {
+        "nombre": "giro.cpp",
+        "huella": "6b3c62bd5886c9704d477cc172126d604abc83d668fded6f18a314c263eb684c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:12:51.253Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 72.47
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pelota.cpp -o pelota && ./pelota",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            la vuelta   se duerme\nun procesador               12.99 µs   0.00\ndos del mismo núcleo         1.93 µs   0.01\ndos de núcleos distintos     1.64 µs   0.00\n",
+      "errores": ""
+    },
+    {
+      "id": "con-posix",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -DPOSIX pelota.cpp -o pelota-posix && ./pelota-posix",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            la vuelta   se duerme\nun procesador               13.82 µs   0.56\ndos del mismo núcleo         4.78 µs   0.98\ndos de núcleos distintos    30.08 µs   0.98\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "g++ -std=c++23 -O2 -DTANDAS=4 pelota.cpp -o corta && strace -f -e trace=futex -o traza.txt ./corta > medidas.txt; grep -c 'FUTEX_WAKE,' traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2400\n",
+      "errores": ""
+    },
+    {
+      "id": "girar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra giro.cpp -o giro && ./giro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            sin nada     pausa  60 sumas\ndos del mismo núcleo          159 ns     78 ns     95 ns\ndos de núcleos distintos      132 ns    146 ns    133 ns\n",
+      "errores": ""
+    }
+  ]
+}

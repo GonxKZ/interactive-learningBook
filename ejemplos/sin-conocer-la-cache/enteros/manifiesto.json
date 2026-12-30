@@ -1,0 +1,58 @@
+{
+  "id": "sin-conocer-la-cache/enteros",
+  "titulo": "Conjuntos de enteros",
+  "archivos": [
+    "emde.hpp",
+    "pasos.cpp",
+    "sacar.cpp",
+    "prefijos.py"
+  ],
+  "pasos": [
+    {
+      "id": "pasos",
+      "titulo": "Árboles por los que pasa una búsqueda",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pasos.cpp -o pasos && ./pasos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "como mucho"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "prefijos",
+      "titulo": "Un trie x-fast",
+      "orden": "python3 prefijos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "como mucho: 6"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sacar",
+      "titulo": "Meter y sacar al azar, comparado con un conjunto",
+      "orden": "g++ -std=c++23 -O1 -Wall -Wextra -fsanitize=address,undefined sacar.cpp -o sacar && ./sacar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "iguales"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

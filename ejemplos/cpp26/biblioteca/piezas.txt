@@ -1,0 +1,20 @@
+to_string con las cifras justas|P2587R3|§27.4.5|string|__cpp_lib_to_string|202306
+views::concat|P2542R8|§25.7.18|ranges|__cpp_lib_ranges_concat|202403
+text_encoding|P1885R12|§28.4|text_encoding|__cpp_lib_text_encoding|202306
+sumar sin pasarse del tope|P0543R3|§26.10.17|numeric|__cpp_lib_saturation_arithmetic|202603
+copyable_function|P2548R6|§22.10.17.5|functional|__cpp_lib_copyable_function|202306
+function_ref|P0792R14|§22.10.17.6|functional|__cpp_lib_function_ref|202604
+inplace_vector|P0843R14|§23.3.16|inplace_vector|__cpp_lib_inplace_vector|202603
+optional<T&>|P2988R12|§22.5.4|optional|__cpp_lib_optional|202506
+indirect|P3019R14|§20.4.1|memory|__cpp_lib_indirect|202502
+polymorphic|P3019R14|§20.4.2|memory|__cpp_lib_polymorphic|202502
+hive|P0447R28|§23.3.9|hive|__cpp_lib_hive|202502
+simd|P1928R15|§29.10|simd|__cpp_lib_simd|202603
+álgebra lineal|P1673R13|§29.9|linalg|__cpp_lib_linalg|202511
+breakpoint|P2546R5|§19.7|debugging|__cpp_lib_debugging|202403
+hazard_pointer|P2530R3|§32.11.3|hazard_pointer|__cpp_lib_hazard_pointer|202306
+rcu_domain|P2545R4|§32.11.2|rcu|__cpp_lib_rcu|202306
+emisores y receptores|P2300R10|§33|execution|__cpp_lib_senders|202506
+contract_violation|P2900R14|§17.10|contracts|__cpp_lib_contracts|202502
+las funciones de la reflexión|P2996R13|§21.4|meta|__cpp_lib_reflection|202603
+vector endurecido|P3471R4|§23.3.13|vector|__cpp_lib_hardened_vector|202502

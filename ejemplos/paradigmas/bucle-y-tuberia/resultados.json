@@ -1,0 +1,38 @@
+{
+  "id": "paradigmas/bucle-y-tuberia",
+  "huella": "99b90a311678d4972b4932d33a080b7b261307484bece1e4403d97bddfb85e65",
+  "huellas": {
+    "manifiesto": "7ff6ce487df7bf0455b0423f70fa0c6edf729d4e88670f43ac4a4e15feae47e3",
+    "archivos": [
+      {
+        "nombre": "Energia.java",
+        "huella": "06e2ae4ee7dd184525ef0a0219c28eaec40cf2af9fa1bbf3d9612286d4e16a55"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:36:15.676Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bucle",
+      "orden": "javac Energia.java && javap -c -p Energia | sed -n \"/ bucle(/,/^$/p\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static int bucle(int[]);\n    Code:\n       0: iconst_0\n       1: istore_1\n       2: aload_0\n       3: astore_2\n       4: aload_2\n       5: arraylength\n       6: istore_3\n       7: iconst_0\n       8: istore        4\n      10: iload         4\n      12: iload_3\n      13: if_icmpge     41\n      16: aload_2\n      17: iload         4\n      19: iaload\n      20: istore        5\n      22: iload         5\n      24: ifle          35\n      27: iload_1\n      28: iload         5\n      30: iload         5\n      32: imul\n      33: iadd\n      34: istore_1\n      35: iinc          4, 1\n      38: goto          10\n      41: iload_1\n      42: ireturn\n\n",
+      "errores": ""
+    },
+    {
+      "id": "tuberia",
+      "orden": "javap -c -p Energia | sed -n \"/ tuberia(/,\\$p\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static int tuberia(int[]);\n    Code:\n       0: aload_0\n       1: invokestatic  #7                  // InterfaceMethod java/util/stream/IntStream.of:([I)Ljava/util/stream/IntStream;\n       4: invokedynamic #13,  0             // InvokeDynamic #0:test:()Ljava/util/function/IntPredicate;\n       9: invokeinterface #17,  2           // InterfaceMethod java/util/stream/IntStream.filter:(Ljava/util/function/IntPredicate;)Ljava/util/stream/IntStream;\n      14: invokedynamic #21,  0             // InvokeDynamic #1:applyAsInt:()Ljava/util/function/IntUnaryOperator;\n      19: invokeinterface #25,  2           // InterfaceMethod java/util/stream/IntStream.map:(Ljava/util/function/IntUnaryOperator;)Ljava/util/stream/IntStream;\n      24: invokeinterface #29,  1           // InterfaceMethod java/util/stream/IntStream.sum:()I\n      29: ireturn\n\n  private static int lambda$tuberia$1(int);\n    Code:\n       0: iload_0\n       1: iload_0\n       2: imul\n       3: ireturn\n\n  private static boolean lambda$tuberia$0(int);\n    Code:\n       0: iload_0\n       1: ifle          8\n       4: iconst_1\n       5: goto          9\n       8: iconst_0\n       9: ireturn\n}\n",
+      "errores": ""
+    }
+  ]
+}

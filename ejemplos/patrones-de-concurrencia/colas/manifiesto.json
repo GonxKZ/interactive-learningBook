@@ -1,0 +1,9 @@
+{
+  "id": "patrones-de-concurrencia/colas",
+  "titulo": "Encolar una jugada o su dirección",
+  "archivos": ["cola.h", "tablero.c"],
+  "pasos": [
+    {"id": "tablero", "titulo": "Tres jugadas y una pantalla lenta", "orden": "gcc -std=gnu23 -Wall -Wextra -Wpedantic -Werror tablero.c -o tablero && ./tablero", "espera": {"clase": "exito", "salida": {"contiene": "con punteros"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

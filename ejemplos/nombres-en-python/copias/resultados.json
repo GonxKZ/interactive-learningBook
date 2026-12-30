@@ -1,0 +1,41 @@
+{
+  "id": "nombres-en-python/copias",
+  "huella": "bd681eeb7a367e88e50604f07d08a8177f3f13f1da8ddf1f800e2586f95d06ab",
+  "huellas": {
+    "manifiesto": "6ab62d618a9c4c135e5a218572892cd781d8667eb2d8e0c46beeeef49c251c6c",
+    "archivos": [
+      {
+        "nombre": "guardar.py",
+        "huella": "8c6dafa9e361dab3d175530b387e295faaa453d853e02ea40ccf482e602ccaf0"
+      },
+      {
+        "nombre": "repetida.py",
+        "huella": "526c703969a067b4a09ff85b5ee6f33b0df121ffcfb1d831f00b5a6cc7135f9b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:30.046Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "guardar",
+      "orden": "python3 guardar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "otro nombre: [[3, 3], [9, -1], [5, 0]]\notra lista:  [[3, 3], [9, -1]]\notra entera: [[0, 3], [10, -1]]\n",
+      "errores": ""
+    },
+    {
+      "id": "repetida",
+      "orden": "python3 repetida.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿es la p de antes?       False\n¿una sola p, dos veces?  True\n¿se contiene a sí misma? True\n¿el mismo 1000?          True\n",
+      "errores": ""
+    }
+  ]
+}

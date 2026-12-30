@@ -1,0 +1,18 @@
+{
+  "id": "rx-swisstable-coincidencia-h2",
+  "titulo": "Comparar dieciséis bytes de una vez",
+  "archivo": "grupo.cpp",
+  "capas": [
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-std=c++23 -O2" },
+    { "id": "x86-v3", "genera": "ensamblador", "opciones": "-std=c++23 -O2 -march=x86-64-v3" },
+    { "id": "bytes-v3", "genera": "codigo-maquina", "opciones": "-std=c++23 -O2 -march=x86-64-v3" }
+  ],
+  "notas": [
+    { "capa": "x86-o2", "contiene": "movdqu (%rdi), %xmm1", "texto": "Carga los dieciséis bytes de control en un registro." },
+    { "capa": "x86-o2", "contiene": "punpcklbw %xmm0, %xmm0", "texto": "SSE2 no tiene una instrucción que copie un byte dieciséis veces. Esta deja dos copias, la siguiente cuatro y `pshufd` llena el registro con las dieciséis." },
+    { "capa": "x86-o2", "contiene": "pcmpeqb %xmm1, %xmm0", "texto": "Compara los dieciséis pares de bytes a la vez. Donde son iguales deja un byte de unos, y donde no, de ceros." },
+    { "capa": "x86-o2", "contiene": "pmovmskb %xmm0, %eax", "texto": "Junta el bit de más peso de cada byte en un número de 16 bits. Hay un 1 por cada casilla que coincide." },
+    { "capa": "x86-v3", "contiene": "vpbroadcastb", "texto": "AVX2 sí tiene la instrucción que copia un byte en todo el registro. En una búsqueda se hace una vez, aunque se miren varios grupos." },
+    { "capa": "x86-v3", "contiene": "vpcmpeqb", "texto": "Lee el grupo de la memoria y lo compara, todo en una instrucción." }
+  ]
+}

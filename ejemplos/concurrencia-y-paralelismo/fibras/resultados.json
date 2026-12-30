@@ -1,0 +1,29 @@
+{
+  "id": "concurrencia-y-paralelismo/fibras",
+  "huella": "ba1b9d174a94db330f1f38434ff7f0bd039b672264aaad64becf6d1bdfdbb8fa",
+  "huellas": {
+    "manifiesto": "1ad3afdc08c88d22719f5f5e6489bf9b18211fd4173fd4139af18e2d9f6b6f1a",
+    "archivos": [
+      {
+        "nombre": "fibras.cpp",
+        "huella": "321cd5550351b8ccd0688db0be06e62e7b59c9deda7def5a2a14c6695428f7d5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:07:48.472Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fotograma",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wno-clobbered fibras.cpp -o fibras && ./fibras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  fibra 1: empieza el fotograma\n  fibra 1: se queda esperando a los tres\n  fibra 2: mueve al personaje 1\n  fibra 2: mueve al personaje 2\n  fibra 2: mueve al personaje 3\n  fibra 1: dibuja, con los tres en su sitio\nfibras creadas: 2, hilos: 1\n",
+      "errores": ""
+    }
+  ]
+}

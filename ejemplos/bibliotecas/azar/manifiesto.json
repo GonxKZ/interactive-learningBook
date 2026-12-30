@@ -1,0 +1,96 @@
+{
+  "id": "bibliotecas/azar",
+  "titulo": "Números al azar con cuRAND y sin ella",
+  "archivos": [
+    "azar.cu",
+    "philox.h",
+    "reloj.h"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con cuRAND",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 azar.cu -lcurand -o azar",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Medir los generadores",
+      "orden": "./azar > tabla.txt",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "generar",
+      "titulo": "Lo que tarda cada generador",
+      "orden": "awk -v RS= 'NR == 1' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^Philox +\\d+\\.\\d ms +\\d\\.\\d+ ms"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "los-mismos",
+      "titulo": "Los mismos números en los dos sitios",
+      "orden": "awk -v RS= 'NR == 2' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "2\\^26 turnos: 0 distintos$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "en-el-kernel",
+      "titulo": "Pasar por la memoria o no",
+      "orden": "awk -v RS= 'NR == 3' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^generando en el kernel +\\d\\.\\d+$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "sobol",
+      "titulo": "Lo que se equivoca pi",
+      "orden": "awk -v RS= 'NR == 4' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +67108864 +0\\.0"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

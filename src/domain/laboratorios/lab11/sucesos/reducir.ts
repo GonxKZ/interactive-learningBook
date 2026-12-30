@@ -320,13 +320,24 @@ function loQueToca(marcha: Marcha, numero: number, hilo: Hilo): readonly Tarea[]
   );
 }
 
+/** Le pide una lectura al sistema. Si ya había llegado algo, vuelve hecha. */
+function entregarLectura(marcha: Marcha, conexion: number): void {
+  const antes = marcha.estado.nucleo;
+  const nucleo = pedirLectura(antes, conexion);
+  cambiar(marcha, { nucleo });
+  const [hecha] = nucleo.hechas.slice(antes.hechas.length);
+  if (hecha === undefined) return;
+  const quedan = buzonDe(nucleo, conexion).bytes;
+  marcha.sucesos.push({ tipo: 'lee-en-el-acto', conexion, bytes: hecha.bytes, quedan, colaIgual: false });
+}
+
 /** Entrega al sistema todo lo que el programa tenía pedido. */
 function entregarPedidas(marcha: Marcha): void {
   const { pedidas, ahora } = marcha.estado;
   cambiar(marcha, { pedidas: [] });
   for (const { que, conexion } of pedidas) {
     const { nucleo, discos } = marcha.estado;
-    if (que === 'lectura') cambiar(marcha, { nucleo: pedirLectura(nucleo, conexion) });
+    if (que === 'lectura') entregarLectura(marcha, conexion);
     else if (que === 'respuesta')
       cambiar(marcha, { nucleo: apuntarHecha(nucleo, { que, conexion, bytes: 0 }) });
     else {
@@ -492,7 +503,13 @@ function recogido(
   if (configuracion.modo === 'proactor') {
     const { nucleo: despues, recogidas } = recogerHechas(nucleo, cuantas);
     cambiar(marcha, { nucleo: despues });
-    marcha.sucesos.push({ tipo: 'recoge-hechas', ...delHilo(marcha, numero), hechas: recogidas, sinLlamar });
+    marcha.sucesos.push({
+      tipo: 'recoge-hechas',
+      ...delHilo(marcha, numero),
+      hechas: recogidas,
+      sinLlamar,
+      colaIgual: false,
+    });
     return recogidas.flatMap((hecha) => atenderHecha(marcha, numero, hecha));
   }
   const { nucleo: despues, avisos } = recogerAvisos(nucleo, configuracion.avisosPorVez);
@@ -647,6 +664,11 @@ const nada = (estado: EstadoDeSucesos, porque: string): TransicionDeSucesos => (
   sucesos: [{ tipo: 'no-procede', porque }],
 });
 
+/** Si la cola de lo hecho se ve igual: las mismas cosas, de las mismas conexiones y en el mismo orden. */
+const mismaCola = (una: readonly Hecha[], otra: readonly Hecha[]): boolean =>
+  una.length === otra.length &&
+  una.every(({ que, conexion }, lugar) => otra[lugar]?.que === que && otra[lugar].conexion === conexion);
+
 /** Ejecuta algo que cambia el estado, reparte los núcleos libres y cuenta quién se ha quedado sin ninguno. */
 function hacer(estado: EstadoDeSucesos, que: (marcha: Marcha) => void): TransicionDeSucesos {
   const marcha: Marcha = { estado, sucesos: [] };
@@ -657,7 +679,12 @@ function hacer(estado: EstadoDeSucesos, que: (marcha: Marcha) => void): Transici
       marcha.sucesos.push({ tipo: 'sin-nucleo', ...delHilo(marcha, hilo), delante });
     }
   });
-  return marcha;
+  // Hasta el final no se sabe: lo que se recoge puede dejar sitio, en el mismo paso, a otra lectura igual.
+  const colaIgual = mismaCola(estado.nucleo.hechas, marcha.estado.nucleo.hechas);
+  return {
+    estado: marcha.estado,
+    sucesos: marcha.sucesos.map((suceso) => ('colaIgual' in suceso ? { ...suceso, colaIgual } : suceso)),
+  };
 }
 
 /** Lo que cambia en una conexión cuando el lector la hace hablar con una petición nueva. */

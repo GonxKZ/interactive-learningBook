@@ -1,0 +1,30 @@
+{
+  "id": "cadenas-en-java/lista",
+  "huella": "66b6754a28526421b7de6e80099a1b4e93533899cb14d7f87a18798a9119e554",
+  "huellas": {
+    "manifiesto": "67100321955fc998a688d05e70742b29fab7c6473f752c5b875a5934ab926549",
+    "archivos": [
+      {
+        "nombre": "Lista.java",
+        "huella": "59f39b331c77838dc5d1c32a54928974fc531b72e671803598cc9c5117c950aa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:31:39.885Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lista",
+      "orden": "javac Lista.java && java Lista",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "hay 1\n",
+      "errores": "Exception in thread \"main\" java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')\n\tat Lista.main(Lista.java:17)\n"
+    }
+  ]
+}

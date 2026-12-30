@@ -1,0 +1,32 @@
+{
+  "id": "registros-de-gpu/de-192",
+  "titulo": "Bloques de 192 hilos con 50 registros",
+  "archivos": [
+    "de-192.cu"
+  ],
+  "pasos": [
+    {
+      "id": "poca",
+      "titulo": "Con una hoja de 192 float",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DHOJA=192 de-192.cu -o poca && ./poca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 bloques"
+        }
+      }
+    },
+    {
+      "id": "mucha",
+      "titulo": "Con una hoja de 24 KiB",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DHOJA=6144 de-192.cu -o mucha && ./mucha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 bloques"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

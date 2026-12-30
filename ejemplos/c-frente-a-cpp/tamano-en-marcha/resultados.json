@@ -1,0 +1,66 @@
+{
+  "id": "c-frente-a-cpp/tamano-en-marcha",
+  "huella": "f6c6900b8cca38ad0e7da0c986e8a048a9b73e9d7d00bdd279b3d7e9c43cb3c4",
+  "huellas": {
+    "manifiesto": "5075dd1d35ec2a049844d1e724c075df9125a23ca80dad9b5579df27972e4c99",
+    "archivos": [
+      {
+        "nombre": "copia.c",
+        "huella": "9b717868788fdb50a08f3a0ebac190596b0e6406593ed97cd21ebe47d9f0f762"
+      },
+      {
+        "nombre": "mapa.c",
+        "huella": "16921668b2cba1cd4ac57c16cedb5fffb51618b854ccfbab02b637abb317b83c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:56.859Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c copia.c -c mapa.c && echo \"$c los acepta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc los acepta\nclang los acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c copia.c && echo \"GCC no dice nada\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GCC no dice nada\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -x c++ -c copia.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "copia.c:2:15: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]\n    2 |     int copia[n];\n      |               ^\ncopia.c:2:15: note: function parameter 'n' with unknown value cannot be used in a constant expression\ncopia.c:1:16: note: declared here\n    1 | int ultimo(int n) {\n      |                ^\n1 warning generated.\n"
+    },
+    {
+      "id": "estricto",
+      "orden": "g++ -std=c++23 -pedantic-errors -x c++ -c copia.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "copia.c: In function ‘int ultimo(int)’:\ncopia.c:2:9: error: ISO C++ forbids variable length array ‘copia’ [-Wvla]\n    2 |     int copia[n];\n      |         ^~~~~\n"
+    },
+    {
+      "id": "mapa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c mapa.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mapa.c:1:52: error: use of parameter outside function body before ‘]’ token\n    1 | int primera(int filas, int columnas, int mapa[filas][columnas]) {\n      |                                                    ^\nmapa.c:1:62: error: use of parameter outside function body before ‘]’ token\n    1 | int primera(int filas, int columnas, int mapa[filas][columnas]) {\n      |                                                              ^\nmapa.c: In function ‘int primera(...)’:\nmapa.c:2:12: error: ‘mapa’ was not declared in this scope\n    2 |     return mapa[0][0];\n      |            ^~~~\n"
+    }
+  ]
+}

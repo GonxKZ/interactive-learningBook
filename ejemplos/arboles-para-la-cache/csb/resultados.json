@@ -1,0 +1,37 @@
+{
+  "id": "arboles-para-la-cache/csb",
+  "huella": "c5599c8f35111e553bbfdac0c813216751752c0bf115f3c690593378efe352d7",
+  "huellas": {
+    "manifiesto": "3afeff4d1e49bebe06295f0e0a8707666339f1df3b951f9640417c1546d6d8e3",
+    "archivos": [
+      {
+        "nombre": "arbol-csb.hpp",
+        "huella": "8de48c64a99ed61150e056e8783d6d3d32541742847d077ec5e69160b1b1c1ba"
+      },
+      {
+        "nombre": "arbol-mas.hpp",
+        "huella": "42121bd41447a3e74868e96026e2a2080ee2711293274d256897115ccd4cd398"
+      },
+      {
+        "nombre": "comparar.cpp",
+        "huella": "0a7cef7a91275b3977c100784dfe8595d40b96698b58edfe97c74914d18aa5ba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:56:02.661Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comparar.cpp -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un nodo interior de 64 bytes, con claves de 4 y punteros de 8\n  B+     4 claves y  5 punteros\n  CSB+  13 claves y  1 puntero\n\ncon un millón de claves, 10 pisos el B+ y 7 el CSB+\nun millón de búsquedas, y los dos dan lo mismo que lower_bound\n",
+      "errores": ""
+    }
+  ]
+}

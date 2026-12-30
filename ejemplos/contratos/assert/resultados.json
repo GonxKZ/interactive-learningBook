@@ -1,0 +1,77 @@
+{
+  "id": "contratos/assert",
+  "huella": "16e3c32fd9a0bddcb7f5445e89a6d2c503cef1db16651131484fe1857e18500e",
+  "huellas": {
+    "manifiesto": "a7b7e1426ee006c118e907c741a187cc72d6537c35edd4bb1c7eb6c1af87c84d",
+    "archivos": [
+      {
+        "nombre": "descontar.c",
+        "huella": "b4524b66fda4bb7e0eaa5f18a61b49f405f4e43e3ce79059175be0d9606eb7d8"
+      },
+      {
+        "nombre": "cobrar.c",
+        "huella": "023f4ebfb472c561c1a1e09fb095bbf16dcceb6ed4a220f74f60a8d0aebf3b94"
+      },
+      {
+        "nombre": "renombrado.c",
+        "huella": "1db2433e1d3ccb20b516d3a03fdb3eb8e7b552ff728cbd52f6f967aabaca4aa6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:18:53.332Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comprobado",
+      "orden": "gcc -std=c23 -Wall -Wextra descontar.c -o descontar && ./descontar",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "quedan 70\n",
+      "errores": "descontar: descontar.c:6: descontar: Assertion `gasto <= saldo' failed.\n"
+    },
+    {
+      "id": "sin-comprobar",
+      "orden": "gcc -std=c23 -Wall -Wextra -DNDEBUG descontar.c -o descontar && ./descontar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan 70\nquedan -200\n",
+      "errores": ""
+    },
+    {
+      "id": "cobrar",
+      "orden": "gcc -std=c23 -Wall -Wextra cobrar.c -o cobrar && ./cobrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la caja hay 42\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-cobrar",
+      "orden": "gcc -std=c23 -Wall -Wextra -DNDEBUG cobrar.c -o cobrar && ./cobrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la caja hay 0\n",
+      "errores": ""
+    },
+    {
+      "id": "nadie-lo-ve",
+      "orden": "gcc -std=c23 -Wall -Wextra -DNDEBUG renombrado.c -o renombrado && ./renombrado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan 70\n",
+      "errores": ""
+    },
+    {
+      "id": "renombrado",
+      "orden": "gcc -std=c23 -Wall -Wextra -fno-diagnostics-show-caret renombrado.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from renombrado.c:1:\nrenombrado.c: In function ‘descontar’:\nrenombrado.c:6:21: error: ‘saldo’ undeclared (first use in this function)\nrenombrado.c:6:21: note: each undeclared identifier is reported only once for each function it appears in\n"
+    }
+  ]
+}

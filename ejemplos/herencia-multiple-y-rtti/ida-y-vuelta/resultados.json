@@ -1,0 +1,41 @@
+{
+  "id": "herencia-multiple-y-rtti/ida-y-vuelta",
+  "huella": "22138faa29a6c1c1c554ce50a98361595ee1ee48214748bf6d04a1933c90a430",
+  "huellas": {
+    "manifiesto": "148dbf722be18fd02b8a80d3a5ff2e5829c6ee6c086c1fadff56b6789ece2c81",
+    "archivos": [
+      {
+        "nombre": "mal.cpp",
+        "huella": "577ba07f3c0e5229a3b1cfe9ba5b7fe58e111ec0e538dcad9b55eb2dc12d07dd"
+      },
+      {
+        "nombre": "bien.cpp",
+        "huella": "c0ff1375dc1790fb7f7041be0828ed69a7e900cd13499cb9c2af973d47bbac6e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:31:16.396Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mal",
+      "orden": "g++ -std=c++23 -Wall -Wextra mal.cpp -o mal && ./mal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿al día? sí\n",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "g++ -std=c++23 -Wall -Wextra bien.cpp -o bien && ./bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿al día? no\n",
+      "errores": ""
+    }
+  ]
+}

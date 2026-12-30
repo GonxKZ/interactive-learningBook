@@ -1,0 +1,73 @@
+{
+  "id": "deduccion-con-auto/decltype",
+  "titulo": "Preguntar por un tipo",
+  "determinista": true,
+  "archivos": [
+    "tipo.hpp",
+    "nombres.cpp",
+    "expresiones.cpp",
+    "suma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "nombres",
+      "titulo": "Cinco nombres, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombres.cpp -o nombres && ./nombres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "const Punto\ndouble\ndouble (*)(int)"
+        }
+      }
+    },
+    {
+      "id": "nombres-clang",
+      "titulo": "Cinco nombres, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nombres.cpp -o nombres && ./nombres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "const Punto\ndouble\ndouble (*)(int)"
+        }
+      }
+    },
+    {
+      "id": "expresiones",
+      "titulo": "Con paréntesis y sin ellos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra expresiones.cpp -o expresiones && ./expresiones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "numero sigue valiendo 7"
+        }
+      }
+    },
+    {
+      "id": "expresiones-clang",
+      "titulo": "Con paréntesis y sin ellos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra expresiones.cpp -o expresiones && ./expresiones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "numero sigue valiendo 7"
+        }
+      }
+    },
+    {
+      "id": "sin-llamar",
+      "titulo": "Una función que solo está declarada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "sin-llamar-clang",
+      "titulo": "Una función que solo está declarada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

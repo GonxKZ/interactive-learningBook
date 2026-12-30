@@ -1,0 +1,29 @@
+{
+  "id": "atencion/en-linea",
+  "huella": "bd630e01b9eec764760de6233aff8c2c3e85b6381c0f21311543463b024548ac",
+  "huellas": {
+    "manifiesto": "127de5a9529a2c31be90e4f5f8d04c366530c7f97d4d1868177ea0ab54f92011",
+    "archivos": [
+      {
+        "nombre": "en-linea.cpp",
+        "huella": "f49a789cb4ec8aa06165beb2cb2a3fb61ab581682ba7ef5aa2fca596b0bbec10"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:40:20.358Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++20 -O2 en-linea.cpp -o en-linea && ./en-linea",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la softmax de siempre, con los 12 puntos delante\n  mayor 4   suma 2.0280   resultado 72.5514\n\nde cuatro en cuatro, y olvidando cada tesela\n  mayor 2   corregir por 0.0000   suma 1.8711   acumulado  42.4540   cociente 22.6894\n  mayor 4   corregir por 0.1353   suma 1.4567   acumulado  90.4754   cociente 62.1114\n  mayor 4   corregir por 1.0000   suma 2.0280   acumulado 147.1329   cociente 72.5514\n\nsin restar el mayor, con todos los puntos 100 más altos\n  suma inf   cociente -nan\n",
+      "errores": ""
+    }
+  ]
+}

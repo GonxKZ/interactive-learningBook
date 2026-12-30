@@ -1,0 +1,50 @@
+{
+  "id": "historia-de-c/preguntar-por-un-rasgo",
+  "huella": "dc811e6f3cc88f0053ab033cb4c104631a435c2858a8bcf8a27703cb5ca2d18b",
+  "huellas": {
+    "manifiesto": "734c27696e45d44b65d76e8323fe08e06a950abd3a9b462c246c679f4c3c3463",
+    "archivos": [
+      {
+        "nombre": "por-edicion.c",
+        "huella": "62ef249b20530186022eff0c3ca6be1f06a70f16535c5d28174add0f5ec02bb4"
+      },
+      {
+        "nombre": "por-cabecera.c",
+        "huella": "3819975a8e699962b6f5ec79dbc9392ad4f37f2209327238d9f1a99c93f89686"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:45:36.382Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "edicion-gcc",
+      "orden": "gcc -std=c2y por-edicion.c -o cuantos",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "por-edicion.c: In function ‘main’:\npor-edicion.c:4:20: error: implicit declaration of function ‘_Countof’ [-Wimplicit-function-declaration]\n    4 | #define CUANTOS(v) _Countof(v)\n      |                    ^~~~~~~~\npor-edicion.c:11:21: note: in expansion of macro ‘CUANTOS’\n   11 |     printf(\"%zu\\n\", CUANTOS(notas));\n      |                     ^~~~~~~\npor-edicion.c:11:15: warning: format ‘%zu’ expects argument of type ‘size_t’, but argument 2 has type ‘int’ [-Wformat=]\n   11 |     printf(\"%zu\\n\", CUANTOS(notas));\n      |             ~~^\n      |               |\n      |               long unsigned int\n      |             %u\n"
+    },
+    {
+      "id": "edicion-clang",
+      "orden": "clang -std=c2y por-edicion.c -o cuantos && ./cuantos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "cabecera",
+      "orden": "gcc -std=c2y por-cabecera.c -o cuantos && ./cuantos && clang -std=c2y por-cabecera.c -o cuantos && ./cuantos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7, con una división\n7, con countof\n",
+      "errores": ""
+    }
+  ]
+}

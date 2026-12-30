@@ -1,0 +1,9 @@
+al que lo cuenta: r1=1 r2=1 r3=0
+    x = 1   | r1 = x  | r2 = y
+            | sync    | r3 = x
+            | y = 1   |
+
+al que lo oye: r1=1 r2=1 r3=0
+    x = 1   | r1 = x  | r2 = y
+            | y = 1   | sync
+            |         | r3 = x

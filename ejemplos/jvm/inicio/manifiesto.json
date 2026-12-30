@@ -1,0 +1,67 @@
+{
+  "id": "jvm/inicio",
+  "titulo": "Cuándo se ejecuta un bloque static",
+  "archivos": [
+    "Cuando.java",
+    "Orden.java",
+    "Falla.java"
+  ],
+  "pasos": [
+    {
+      "id": "cuando",
+      "titulo": "Qué despierta a una clase",
+      "orden": "javac *.java && java Cuando",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se inicializa Hija"
+        }
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "Lo que ha quedado de Hija.TOPE",
+      "orden": "javap -c Cuando | sed -n '/void main/,/return/p' | grep -E 'Hija|bipush'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bipush"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "Un campo leído antes de tiempo",
+      "orden": "java Orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "antes vale 0"
+        }
+      }
+    },
+    {
+      "id": "falla",
+      "titulo": "Una clase que no se puede inicializar",
+      "orden": "java Falla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Could not initialize class Ajustes"
+        }
+      }
+    },
+    {
+      "id": "va",
+      "titulo": "Con la propiedad puesta",
+      "orden": "java -Dhilos=4 Falla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

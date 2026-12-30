@@ -1,0 +1,80 @@
+import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
+
+const ecuacion: Ecuacion = {
+  id: 'ec-tiempo-de-bajar-por-paginas',
+  titulo: 'Cuánto conviene leer en cada viaje',
+  tex: 'T = (a + b\\,m)\\,\\log_{m + 1}(n + 1)',
+  seLee:
+    'El tiempo es lo que cuesta empezar a leer más lo que cuesta cada clave por las claves de una página, todo multiplicado por el logaritmo, en base eme más uno, de ene más uno.',
+  simbolos: [
+    {
+      id: 'a',
+      tex: 'a',
+      nombre: 'espera',
+      seLee: 'a',
+      queEs: 'Lo que se tarda en empezar a leer una página, se lea lo que se lea.',
+      unidad: 'ms',
+      minimo: 1,
+      maximo: 100,
+      paso: 1,
+      inicial: 50,
+      escala: 'lineal',
+    },
+    {
+      id: 'b',
+      tex: 'b',
+      nombre: 'tiempo por clave',
+      seLee: 'be',
+      queEs: 'Lo que tarda en pasar cada clave una vez que se ha empezado.',
+      unidad: 'ms',
+      minimo: 0.01,
+      maximo: 1,
+      paso: 0.01,
+      inicial: 0.09,
+      escala: 'lineal',
+    },
+    {
+      id: 'm',
+      tex: 'm',
+      nombre: 'claves por página',
+      seLee: 'eme',
+      queEs: 'Las que se leen de una vez. Muévelo y busca dónde deja de bajar el tiempo.',
+      unidad: null,
+      minimo: 1,
+      maximo: 5000,
+      paso: 1,
+      inicial: 120,
+      escala: 'logaritmica',
+    },
+    {
+      id: 'n',
+      tex: 'n',
+      nombre: 'claves en total',
+      seLee: 'ene',
+      queEs: 'Cuántas claves tiene el índice.',
+      unidad: null,
+      minimo: 100,
+      maximo: 1_000_000_000,
+      paso: 1,
+      inicial: 100_000,
+      escala: 'logaritmica',
+    },
+  ],
+  resultado: {
+    tex: 'T',
+    nombre: 'tiempo de una búsqueda',
+    seLee: 'te',
+    unidad: 'ms',
+    queEs: 'Un viaje por piso, si las páginas están llenas y ninguna estaba ya en la memoria.',
+  },
+  calcular: ({ a = 50, b = 0.09, m = 120, n = 100_000 }) => (a + b * m) * (Math.log(n + 1) / Math.log(m + 1)),
+  ejemplo: {
+    valores: { a: 50, b: 0.09, m: 120, n: 100_000 },
+    desarrollo: ['(50 + 0,09 · 120) · log₁₂₁(100 001)', '60,8 · 2,401', '146 ms'],
+  },
+  limites:
+    'Las páginas no suelen estar llenas, y las de arriba se quedan en la memoria, así que un disco de verdad da menos viajes. Bayer y McCreight cuentan además el tiempo de buscar dentro de la página, que aquí no está.',
+  cita: { recurso: 'bayer-mccreight-1970-btrees', lugar: 'pp. 134, 135 y 137' },
+};
+
+export default ecuacion;

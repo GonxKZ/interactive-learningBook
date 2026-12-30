@@ -1,0 +1,39 @@
+{
+  "id": "raii/sin-nombre",
+  "titulo": "Un guardián sin nombre",
+  "archivos": [
+    "sin-nombre.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mirar el cerrojo desde otro hilo",
+      "orden": "g++ -std=c++23 -w sin-nombre.cpp -o sin-nombre && ./sin-nombre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "echado  std::lock_guard<std::mutex> guardian{cerrojo};"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Lo que avisa GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c sin-nombre.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wunused-result]"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que avisa Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-nombre.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wvexing-parse]"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,74 @@
+{
+  "id": "traits-y-sfinae/preguntar",
+  "huella": "b788a23710b87e577a9c2e5ebcea7f003e472a88038ad8e0b919ab70fb0668e7",
+  "huellas": {
+    "manifiesto": "958235ee1862ea9e6a96f2b54b79e35524c0cbb1d2cd658a7aaa328b486959d1",
+    "archivos": [
+      {
+        "nombre": "tamano.cpp",
+        "huella": "877a3e37261cdb6f77c95a4d77d9b57cf6129c82533aed2a01c3a4d148f90cfe"
+      },
+      {
+        "nombre": "preguntas.cpp",
+        "huella": "38198aa6b94e9cee3569c8e2145564d98c860a563718b6ecce59cf5ae9f33d18"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:07:13.076Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tamano",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    },
+    {
+      "id": "numero",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNUMERO tamano.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tamano.cpp: In instantiation of ‘std::size_t ocupa(const T&) [with T = int; std::size_t = long unsigned int]’:\ntamano.cpp:16:29:   required from here\n   16 |     std::println(\"{}\", ocupa(7));\n      |                        ~~~~~^~~\ntamano.cpp:10:18: error: request for member ‘size’ in ‘x’, which is of non-class type ‘const int’\n   10 |         return x.size() * sizeof(x[0]);\n      |                ~~^~~~\ntamano.cpp:10:35: error: subscripted value is neither array nor pointer\n   10 |         return x.size() * sizeof(x[0]);\n      |                                 ~~^~~~\n"
+    },
+    {
+      "id": "numero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNUMERO tamano.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tamano.cpp:10:17: error: member reference base type 'const int' is not a structure or union\n   10 |         return x.size() * sizeof(x[0]);\n      |                ~^~~~~\ntamano.cpp:16:24: note: in instantiation of function template specialization 'ocupa<int>' requested here\n   16 |     std::println(\"{}\", ocupa(7));\n      |                        ^\n1 error generated.\n"
+    },
+    {
+      "id": "preguntas",
+      "orden": "g++ -std=c++23 -Wall -Wextra preguntas.cpp -o preguntas && ./preguntas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false true\ntrue\nfalse\ntrue\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "preguntas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra preguntas.cpp -o preguntas && ./preguntas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false true\ntrue\nfalse\ntrue\ntrue\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "exclusion-mutua/enlazar",
+  "huella": "af6b7c1eddd751cf0e2dc7b858727d0c6a15d2f2d2c1097b24260e88d44db584",
+  "huellas": {
+    "manifiesto": "a9dcff48ba1281556b7cc361ceb5838791d5a1f04ed431d9a7bd084f7755cd1a",
+    "archivos": [
+      {
+        "nombre": "cambia.c",
+        "huella": "2434ea187533c4f0c02b6217e105ede2db0c86812b9ea8fb2d50bb8d45b14633"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:47:16.126Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "x86",
+      "orden": "clang --target=x86_64-linux-gnu -std=c23 -O2 -ffreestanding -S -o - cambia.c | sed -n '/^cambia_si:/,/Lfunc_end/p' | grep -vE '^[#/]+ %|cfi|p2align|Lfunc_end' | sed -E 's/ +[#/]+ .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cambia_si:\n\tmovl\t%esi, %eax\n\tlock\t\tcmpxchgl\t%edx, (%rdi)\n\tsete\t%al\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "arm",
+      "orden": "clang --target=aarch64-linux-gnu -std=c23 -O2 -ffreestanding -S -o - cambia.c | sed -n '/^cambia_si:/,/Lfunc_end/p' | grep -vE '^[#/]+ %|cfi|p2align|Lfunc_end' | sed -E 's/ +[#/]+ .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cambia_si:\n.LBB0_1:\n\tldaxr\tw8, [x0]\n\tcmp\tw8, w1\n\tb.ne\t.LBB0_4\n\tstlxr\tw8, w2, [x0]\n\tcbnz\tw8, .LBB0_1\n\tmov\tw0, #1\n\tret\n.LBB0_4:\n\tmov\tw0, wzr\n\tclrex\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "arm-nuevo",
+      "orden": "clang --target=aarch64-linux-gnu -march=armv8.1-a -std=c23 -O2 -ffreestanding -S -o - cambia.c | sed -n '/^cambia_si:/,/Lfunc_end/p' | grep -vE '^[#/]+ %|cfi|p2align|Lfunc_end' | sed -E 's/ +[#/]+ .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cambia_si:\n\tmov\tw8, w1\n\tcasal\tw8, w2, [x0]\n\tcmp\tw8, w1\n\tcset\tw0, eq\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "riscv",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64gc -std=c23 -O2 -ffreestanding -S -o - cambia.c | sed -n '/^cambia_si:/,/Lfunc_end/p' | grep -vE '^[#/]+ %|cfi|p2align|Lfunc_end' | sed -E 's/ +[#/]+ .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cambia_si:\n.LBB0_1:\n\tlr.w.aqrl\ta3, (a0)\n\tbne\ta3, a1, .LBB0_3\n\tsc.w.rl\ta4, a2, (a0)\n\tbnez\ta4, .LBB0_1\n.LBB0_3:\n\txor\ta1, a1, a3\n\tseqz\ta0, a1\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

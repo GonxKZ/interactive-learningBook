@@ -1,0 +1,27 @@
+#version 460 core
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(binding = 0) uniform sampler2D de;
+layout(binding = 0, r32f) writeonly uniform image2D a;
+uniform int nivel;  // el que se escribe
+
+void main() {
+    ivec2 casilla = ivec2(gl_GlobalInvocationID.xy), tiene = imageSize(a);
+    if (any(greaterThanEqual(casilla, tiene))) return;
+    float lejos = 0.0;
+    if (nivel == 0) {  // del búfer de profundidad, que mide otra cosa
+        vec2 paso = vec2(textureSize(de, 0)) / vec2(tiene);
+        ivec2 desde = ivec2(floor(vec2(casilla) * paso));
+        ivec2 hasta = ivec2(ceil(vec2(casilla + 1) * paso));
+        for (int y = desde.y; y < hasta.y; y++)
+            for (int x = desde.x; x < hasta.x; x++)
+                lejos = max(lejos, texelFetch(de, ivec2(x, y), 0).r);
+    } else {
+        // region: reduce
+        ivec2 p = casilla * 2;  // las cuatro del nivel de abajo
+        for (int i = 0; i < 4; i++)
+            lejos = max(lejos,
+                texelFetch(de, p + ivec2(i & 1, i >> 1), nivel - 1).r);
+        // endregion
+    }
+    imageStore(a, casilla, vec4(lejos));
+}

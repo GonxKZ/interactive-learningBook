@@ -1,0 +1,65 @@
+{
+  "id": "prestamos/colgante",
+  "huella": "7e7148f6da26cd43505fd64e479ebe24efd9425d239907f9811f682039648c79",
+  "huellas": {
+    "manifiesto": "2769eb74b22e07867b55f712c3ff98ab5e8aab251967b80574c009a64b39d27d",
+    "archivos": [
+      {
+        "nombre": "colgante.rs",
+        "huella": "bc07625503cd12670d4fcc8d0f2a4531db3f2d183692d8c44ac9f6b2553cc976"
+      },
+      {
+        "nombre": "devolver.rs",
+        "huella": "882a31df247f4f7c360f25cf824cd572ce87589e7217798d7b30d25598954426"
+      },
+      {
+        "nombre": "con-nombre.rs",
+        "huella": "93c27e8d03de8b40cc0159825eefdbe1e4c573e8d349eac70f86e6d9a82a8876"
+      },
+      {
+        "nombre": "valor.rs",
+        "huella": "ea6dd0d87f83cf3d1fb8078dd0903287b317640966c9deabc79006b0d535ea7a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:21.069Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "bloque",
+      "orden": "rustc --edition 2024 colgante.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `notas` does not live long enough\n --> colgante.rs:5:18\n  |\n4 |         let notas = vec![7, 8, 9];\n  |             ----- binding `notas` declared here\n5 |         mejor = &notas[2];\n  |                  ^^^^^ borrowed value does not live long enough\n6 |     }\n  |     - `notas` dropped here while still borrowed\n7 |     println!(\"{mejor}\");\n  |                ----- borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "devolver",
+      "orden": "rustc --edition 2024 devolver.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0106]: missing lifetime specifier\n --> devolver.rs:1:16\n  |\n1 | fn saludo() -> &String {\n  |                ^ expected named lifetime parameter\n  |\n  = help: this function's return type contains a borrowed value, but there is no value for it to be borrowed from\nhelp: consider using the `'static` lifetime, but this is uncommon unless you're returning a borrowed value from a `const` or a `static`\n  |\n1 | fn saludo() -> &'static String {\n  |                 +++++++\nhelp: instead, you are more likely to want to return an owned value\n  |\n1 - fn saludo() -> &String {\n1 + fn saludo() -> String {\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0106`.\n"
+    },
+    {
+      "id": "con-nombre",
+      "orden": "rustc --edition 2024 con-nombre.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0515]: cannot return reference to local variable `texto`\n --> con-nombre.rs:3:5\n  |\n3 |     &texto\n  |     ^^^^^^ returns a reference to data owned by the current function\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0515`.\n"
+    },
+    {
+      "id": "valor",
+      "orden": "rustc --edition 2024 valor.rs && ./valor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+Yo mismo, como parámetro
+`leer` recibe su propio objeto escrito a la vista, con `this`. Es un parámetro como los demás, así que también se deduce.
+
+── `fija.leer()`
+1. [Preparar la pareja `Yo &&yo` sobre `fija`] Se pide una referencia. Se compara `Yo`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `const Nota &` en lugar de con `const Nota`. Lo dice `[temp.deduct.call]` ¶3.
+     · pareja-1-1 linea
+2. [Apoyar `Yo` sobre `const Nota &`] `Yo` sobre `const Nota &`. El hueco se queda con lo que hay debajo: `const Nota &`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+3. [Decidir `Yo`] De `Yo` solo habla una pareja, y dice `const Nota &`.
+     · hueco-1-1 linea
+4. [Escribir la función que sale] Con `Yo = const Nota &`, los parámetros quedan así: `leer(const Nota &)`.
+     · funcion-1 linea
+5. [Pasar `fija`] `const Nota &` se liga a `fija`, sin copiar nada.
+     · llegada-1-1 linea
+
+linea · La línea = Compila
+  `fija.leer();`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class Yo> void leer(Yo &&yo)` = Vale
+    Tiene un hueco: `Yo`.
+    pareja-1-1 · `Yo &&yo` sobre `fija` = Encaja
+      `fija` es un lvalue de tipo `const Nota`. Se pide una referencia. Se compara `Yo`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `const Nota &` en lugar de con `const Nota`. Lo dice `[temp.deduct.call]` ¶3. Se pone `Yo` encima de `const Nota &`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `Yo` sobre `const Nota &` = `Yo = const Nota &`
+        `Yo` sobre `const Nota &`. El hueco se queda con lo que hay debajo: `const Nota &`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `Yo` = `const Nota &`
+      De `Yo` solo habla una pareja, y dice `const Nota &`.
+    funcion-1 · Lo que sale del patrón = `leer(const Nota &)`
+      Con `Yo = const Nota &`, los parámetros quedan así: `leer(const Nota &)`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `fija` en `Yo &&yo` = Llega
+      `const Nota &` se liga a `fija`, sin copiar nada.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+── `Nota{1}.leer()`
+1. [Preparar la pareja `Yo &&yo` sobre `Nota{1}`] Se pide una referencia. Se compara `Yo`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+     · pareja-1-1 linea
+2. [Apoyar `Yo` sobre `Nota`] `Yo` sobre `Nota`. El hueco se queda con lo que hay debajo: `Nota`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+3. [Decidir `Yo`] De `Yo` solo habla una pareja, y dice `Nota`.
+     · hueco-1-1 linea
+4. [Escribir la función que sale] Con `Yo = Nota`, los parámetros quedan así: `leer(Nota &&)`.
+     · funcion-1 linea
+5. [Pasar `Nota{1}`] `Nota &&` se liga a un temporal en el que se guarda `Nota{1}`.
+     · llegada-1-1 linea
+
+linea · La línea = Compila
+  `Nota{1}.leer();`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class Yo> void leer(Yo &&yo)` = Vale
+    Tiene un hueco: `Yo`.
+    pareja-1-1 · `Yo &&yo` sobre `Nota{1}` = Encaja
+      `Nota{1}` es un prvalue de tipo `Nota`. Se pide una referencia. Se compara `Yo`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Se pone `Yo` encima de `Nota`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `Yo` sobre `Nota` = `Yo = Nota`
+        `Yo` sobre `Nota`. El hueco se queda con lo que hay debajo: `Nota`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `Yo` = `Nota`
+      De `Yo` solo habla una pareja, y dice `Nota`.
+    funcion-1 · Lo que sale del patrón = `leer(Nota &&)`
+      Con `Yo = Nota`, los parámetros quedan así: `leer(Nota &&)`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `Nota{1}` en `Yo &&yo` = Llega
+      `Nota &&` se liga a un temporal en el que se guarda `Nota{1}`.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+── La pregunta
+¿Qué vale `Yo` en `fija.leer()` y en `Nota{1}.leer()`?
+( ) `Nota` y `Nota`
+(x) `const Nota&` y `Nota`
+( ) `const Nota&` y `Nota&&`
+`Yo = const Nota&` y `Yo = Nota`. Es la regla de `T&&`, aplicada al objeto. Antes de C++23 había que escribir el mismo método hasta cuatro veces, con `&`, `const &`, `&&` y `const &&` detrás de los paréntesis. Ahora basta una plantilla.

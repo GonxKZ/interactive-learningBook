@@ -1,0 +1,41 @@
+{
+  "id": "gfs-mapreduce-y-bigtable/tuberias",
+  "titulo": "Trabajos que se lanzan cada cierto tiempo",
+  "archivos": [
+    "moire.py",
+    "encargos.py"
+  ],
+  "pasos": [
+    {
+      "id": "moire",
+      "titulo": "Tres trabajos que coinciden",
+      "orden": "python3 moire.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coinciden los tres"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "encargos",
+      "titulo": "Dos con el mismo encargo",
+      "orden": "python3 encargos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entero, de bea"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

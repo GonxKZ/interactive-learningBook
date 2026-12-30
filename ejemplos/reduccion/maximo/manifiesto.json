@@ -1,0 +1,25 @@
+{
+  "id": "reduccion/maximo",
+  "titulo": "El máximo de un vector, con barajados y un atómico por warp",
+  "archivos": [
+    "maximo.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y comparar con la CPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 maximo.cu -o maximo && ./maximo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GPU -5, CPU -5"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,93 @@
+{
+  "id": "deteccion-de-colisiones/formas",
+  "huella": "34aea0560b62e31fdc711e5c70efd0394e6d9a215fcc9927061e1499a143fa22",
+  "huellas": {
+    "manifiesto": "f3de31045e70edc29cdf0e82af6951b64b5253ccb0d4e1ff2b0dae0d0191d3ac",
+    "archivos": [
+      {
+        "nombre": "plano.hpp",
+        "huella": "2cdf6fd1fb3217c9c6e9cec9ce0d59428f4529bf24cb79e3282cb95ecce7455e"
+      },
+      {
+        "nombre": "ejes.hpp",
+        "huella": "f3f8a1cd4dd429ef29386aad3aaed8579ed8db28db04e007d93537675444322a"
+      },
+      {
+        "nombre": "gjk.hpp",
+        "huella": "ce4653c632b3e0dbfc1dd5d651e8a9bc60b5abcd4ba058d44702b2bfc62d7bbb"
+      },
+      {
+        "nombre": "recorte.hpp",
+        "huella": "07fd51a5a03646f0dd9f2add9fcb018500009eba64762999aa8ef299d12c2ca9"
+      },
+      {
+        "nombre": "ejes.cpp",
+        "huella": "d6b0ce9cce180d14880b0e9e9c527899c76246618a77abadc6ecf82eaffdcd37"
+      },
+      {
+        "nombre": "gjk.cpp",
+        "huella": "83df67a4febd20b25fde21b81e90ea6973595bd34e4bce066d99536485c8d8f9"
+      },
+      {
+        "nombre": "variedad.cpp",
+        "huella": "7834eb5c985fec2c5149e153ec49c3b14aea068a218191f569ab51ce4def7dde"
+      },
+      {
+        "nombre": "margen.cpp",
+        "huella": "41354eb5288224c64e8bc90f8bfb986e900abecbb7b8f3a2ff97c3654fb49315"
+      },
+      {
+        "nombre": "fantasma.cpp",
+        "huella": "21e30fbd401c214b1bc2285b3f6b63c358e3b0c6f056fefbe5bc0fe6d52d0bab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:27.295Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejes",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror ejes.cpp -o ejes && ./ejes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al lado, separadas           0.200 m, normal (1.00, 0.00)\nencima, metida un poco      -0.050 m, normal (0.00, 1.00)\nen la esquina, girada 45     0.349 m, normal (0.71, 0.71)\nen diagonal, separadas       0.400 m, normal (0.00, 1.00)\npalos de 4 m: de 41032 parejas que pasan, se tocan 20178\n",
+      "errores": ""
+    },
+    {
+      "id": "gjk",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror gjk.cpp -o gjk && ./gjk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las esquinas del rombo menos las del triángulo\n  (4, 1)  (1, 1)  (3, -2)\n  (5, 2)  (2, 2)  (4, -1)\n  (4, 3)  (1, 3)  (3, 0)\n  (3, 2)  (0, 2)  (2, -1)\nvuelta 1: (4, 1) \n    sirven (4, 1) y el más próximo, (4.00, 1.00), está a 4.123\nvuelta 2: (4, 1) (0, 2) \n    sirven (4, 1) (0, 2) y el más próximo, (0.47, 1.88), está a 1.940\nvuelta 3: (4, 1) (0, 2) (3, -2) \n    sirven (0, 2) (3, -2) y el más próximo, (0.96, 0.72), está a 1.200\nvuelta 4: (0, 2) (3, -2) (2, -1) \n    sirven (2, -1) (0, 2) y el más próximo, (0.92, 0.62), está a 1.109\ndistancia 1.109, entre (2.08, 1.38) y (3.00, 2.00)\n  lados esquinas restadas        vueltas     la que más\n      4               16            2.9              4\n      8               64            3.5              5\n     16              256            4.2              6\n     64             4096            5.6              8\n    256            65536            7.1             10\n",
+      "errores": ""
+    },
+    {
+      "id": "variedad",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror variedad.cpp -o variedad && ./variedad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caja en 0.2\n  en (-0.30, 0.49), 10 mm, caja 3 con caja 0\n  en (+0.70, 0.49), 10 mm, caja 0 con caja 1\ncaja en 0.4\n  en (-0.10, 0.49), 10 mm, caja 3 con caja 0\n  en (+0.90, 0.49), 10 mm, caja 0 con caja 1\ncaja en 0.6\n  en (+0.10, 0.49), 10 mm, caja 3 con caja 0\n  en (+1.00, 0.49), 10 mm, mesa 1 con caja 0\ncaja en 0.8\n  en (+0.30, 0.49), 10 mm, caja 3 con caja 0\n  en (+1.00, 0.49), 10 mm, mesa 1 con caja 0\ncon 0 mm de ventaja: 497 cambios en 1000 pasos\ncon 1 mm de ventaja: 0 cambios en 1000 pasos\n",
+      "errores": ""
+    },
+    {
+      "id": "margen",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror margen.cpp -o margen && ./margen",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a  10 mm: núcleos a 50 mm, no se meten\na   0 mm: núcleos a 40 mm, no se meten\na -10 mm: núcleos a 30 mm, metida 10 mm, normal (0, 1)\na -30 mm: núcleos a 10 mm, metida 30 mm, normal (0, 1)\na -50 mm: núcleos a  0 mm, GJK ya no sabe hacia dónde sacarla\n",
+      "errores": ""
+    },
+    {
+      "id": "fantasma",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror fantasma.cpp -o fantasma && ./fantasma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo más próximo es la esquina (0, 0), a 48 cm\nsin contacto acabaría en (-0.30, -0.50), a 20 cm de la caja\ncon el contacto acaba en (-0.49, -0.18)\nde (0, -60) m/s pasa a (-11.6, -40.7)\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "herencia-multiple-y-rtti/molde",
+  "titulo": "Cambiar el tipo sin cambiar la dirección",
+  "archivos": [
+    "convertir.cpp",
+    "molde.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "convertir",
+      "titulo": "Lo que hace la conversión",
+      "orden": "g++ -std=c++23 -O2 -c convertir.cpp && objdump -d -M intel --no-show-raw-insn -C convertir.o | sed -n '/>:/,$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lea    rax,[rdi+0x8]"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Con static_cast y con reinterpret_cast",
+      "orden": "g++ -std=c++23 -Wall -Wextra molde.cpp -o molde && ./molde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Celda::valor"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que dice Clang",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c molde.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "differently from"
+      }
+    },
+    {
+      "id": "sin-aviso",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c molde.cpp 2>&1 | wc -l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

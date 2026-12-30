@@ -1,0 +1,71 @@
+{
+  "id": "genericos-o-virtuales/medir",
+  "titulo": "Un millón de figuras, tres veces",
+  "determinista": false,
+  "archivos": [
+    "figuras.hpp",
+    "llenar.hpp",
+    "virtual.cpp",
+    "variant.cpp",
+    "plantilla.cpp",
+    "memoria.cpp",
+    "tiempo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "memoria",
+      "titulo": "La memoria que piden",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp memoria.cpp -o memoria && ./memoria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plantilla       3 peticiones, 13 bytes por figura\nvariant         1 peticiones, 24 bytes por figura\nvirtual   1000001 peticiones, 29 bytes por figura"
+        }
+      }
+    },
+    {
+      "id": "codigo",
+      "titulo": "Lo que ocupa cada función, con GCC",
+      "orden": "g++ -std=c++23 -O2 -c plantilla.cpp variant.cpp virtual.cpp memoria.cpp && nm -SC -t d plantilla.o variant.o virtual.o memoria.o | awk '/ T con_.*sumar/ {sub(/::.*/, \"\", $4); printf \"sumar, %-14s %3d bytes\\n\", $4, $2} /con_virtual::.*::area/ {a += $2} /vtable for con_virtual/ {t += $2} END {printf \"las tres area         %3d bytes\\nlas tres tablas       %3d bytes\\n\", a, t}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las tres tablas       120 bytes"
+        }
+      }
+    },
+    {
+      "id": "codigo-clang",
+      "titulo": "Lo que ocupa cada función, con Clang",
+      "orden": "clang++ -std=c++23 -O2 -c plantilla.cpp variant.cpp virtual.cpp memoria.cpp && nm -SC -t d plantilla.o variant.o virtual.o memoria.o | awk '/ T con_.*sumar/ {sub(/::.*/, \"\", $4); printf \"sumar, %-14s %3d bytes\\n\", $4, $2} /con_virtual::.*::area/ {a += $2} /vtable for con_virtual/ {t += $2} END {printf \"las tres area         %3d bytes\\nlas tres tablas       %3d bytes\\n\", a, t}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las tres tablas       120 bytes"
+        }
+      }
+    },
+    {
+      "id": "tiempo",
+      "titulo": "El tiempo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && for que in plantilla variant figuras_ordenadas virtual punteros_ordenados pedidas_en_orden; do ./tiempo $que 40; done | awk 'NR==1 {p = $2} {printf \"%-18s %4.1f\\n\", $1, $2 / p}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plantilla           1.0"
+        }
+      }
+    },
+    {
+      "id": "tiempo-clang",
+      "titulo": "El tiempo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && for que in plantilla variant figuras_ordenadas virtual punteros_ordenados pedidas_en_orden; do ./tiempo $que 40; done | awk 'NR==1 {p = $2} {printf \"%-18s %4.1f\\n\", $1, $2 / p}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plantilla           1.0"
+        }
+      }
+    }
+  ]
+}

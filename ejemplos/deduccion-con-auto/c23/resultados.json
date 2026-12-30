@@ -1,0 +1,95 @@
+{
+  "id": "deduccion-con-auto/c23",
+  "huella": "70e393a5b607ec10cf0132392c75a3ff2948d61fdbccfbd6aae44aa6e1bb8088",
+  "huellas": {
+    "manifiesto": "880ed8cbc416c43815c3a80e4f140d2010ecae6050e77fa7ce848daa2b472cf1",
+    "archivos": [
+      {
+        "nombre": "inferir.c",
+        "huella": "bc0fe43c67f2c99bc8e2acd9cf2a9849d06dd30d425d651c415fde35eeef8e8a"
+      },
+      {
+        "nombre": "inferir.cpp",
+        "huella": "12bf2787e03583f1d50a2518bdd2d7e21dec3b02c66e8a9433a2b29e239dcf3e"
+      },
+      {
+        "nombre": "no-vale.c",
+        "huella": "d0f7bafa28b6a444705994d1a0b2d0f1a8086ff6e9ffe89d1bd44b4e6a9d3dba"
+      },
+      {
+        "nombre": "antiguo.c",
+        "huella": "a0f0c8484ba1449fec833f5a2d3698ca5b724b9925f7f60958583b6238e2df88"
+      },
+      {
+        "nombre": "antiguo.cpp",
+        "huella": "dad6a7c8de61ef5ed9861f039588bc4752a93483aff89f81aa38757380f9cb1d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:37:39.441Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra inferir.c -o inferir && ./inferir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 8 4\n",
+      "errores": ""
+    },
+    {
+      "id": "c-clang",
+      "orden": "clang -std=c23 -Wall -Wextra inferir.c -o inferir && ./inferir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 8 4\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra inferir.cpp -o inferir && ./inferir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 8 1\n",
+      "errores": ""
+    },
+    {
+      "id": "no-vale",
+      "orden": "gcc -std=c23 -pedantic-errors -c no-vale.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-vale.c: In function ‘main’:\nno-vale.c:3:5: error: ‘auto’ requires an initialized data declaration\n    3 |     auto x;\n      |     ^~~~\nno-vale.c:4:5: error: ‘auto’ may only be used with a single declarator\n    4 |     auto a = 1, b = 2.5;\n      |     ^~~~\nno-vale.c:5:5: error: ‘auto’ requires a plain identifier, possibly with attributes, as declarator\n    5 |     auto *p = &nota;\n      |     ^~~~\n"
+    },
+    {
+      "id": "no-vale-clang",
+      "orden": "clang -std=c23 -pedantic-errors -c no-vale.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-vale.c:3:10: error: declaration of variable 'x' with deduced type 'auto' requires an initializer\n    3 |     auto x;\n      |          ^\nno-vale.c:4:5: error: 'auto' deduced as 'int' in declaration of 'a' and deduced as 'double' in declaration of 'b'\n    4 |     auto a = 1, b = 2.5;\n      |     ^        ~      ~~~\nno-vale.c:5:5: error: type inference of a declaration other than a plain identifier with optional trailing attributes is a Clang extension [-Werror,-Wauto-decl-extensions]\n    5 |     auto *p = &nota;\n      |     ^\n3 errors generated.\n"
+    },
+    {
+      "id": "antiguo",
+      "orden": "gcc -std=c23 -Wall -Wextra antiguo.c -o antiguo && ./antiguo; echo \"sale con $?\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sale con 7\n",
+      "errores": ""
+    },
+    {
+      "id": "antiguo-cpp",
+      "orden": "g++ -std=c++23 -c antiguo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "antiguo.cpp: In function ‘int main()’:\nantiguo.cpp:2:5: error: two or more data types in declaration of ‘nota’\n    2 |     auto int nota = 7;\n      |     ^~~~\nantiguo.cpp:3:12: error: ‘nota’ was not declared in this scope\n    3 |     return nota;\n      |            ^~~~\n"
+    }
+  ]
+}

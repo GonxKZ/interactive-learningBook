@@ -1,0 +1,66 @@
+{
+  "id": "referencias/nula",
+  "huella": "8c8a116638e0baecff9dd1c2885428acc8dc9822646a86ff9714ad4ee9c78590",
+  "huellas": {
+    "manifiesto": "83c5cf68cc9ea77645a38389cdb7141c0244e13a96150fa4cc8e73a6033b1303",
+    "archivos": [
+      {
+        "nombre": "nula.cpp",
+        "huella": "0e71461cfe4a12d5b218ed5b2259fd7e682986bd079c943dfbd0d6d33cd7eb57"
+      },
+      {
+        "nombre": "quiza.cpp",
+        "huella": "8114983d8bbec99c31ae1a1d1c4ed848193114d2bbc17ac2ded992b8896d01fd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:51:12.708Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "g++ -std=c++23 nula.cpp -o nula && ./nula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "g++ -std=c++23 -O2 nula.cpp -o nula && ./nula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilado",
+      "orden": "g++ -std=c++23 -g -fsanitize=undefined nula.cpp -o nula && ./nula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": "nula.cpp:7:32: runtime error: reference binding to null pointer of type 'int'\n"
+    },
+    {
+      "id": "quiza",
+      "orden": "g++ -std=c++23 -Wall -Wextra quiza.cpp -o quiza && ./quiza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\nno se ha presentado\n",
+      "errores": ""
+    },
+    {
+      "id": "quiza-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra quiza.cpp -o quiza && ./quiza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\nno se ha presentado\n",
+      "errores": ""
+    }
+  ]
+}

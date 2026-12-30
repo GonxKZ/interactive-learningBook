@@ -30,8 +30,8 @@ interface Grupo {
 }
 
 /**
- * Lo que cae al quitar estas piezas, en el orden en que cae, con la causa de cada caída. Las quitadas
- * no se cuentan. Es la respuesta a «¿y si no estuviera?»: varias a la vez no es lo mismo que una tras
+ * Lo que cae al quitar estas piezas, en el orden en que cae, con la causa de cada caída. Las partes caen
+ * a la vez que lo que las contiene. Las quitadas no se cuentan. Es la respuesta a «¿y si no estuviera?»: varias a la vez no es lo mismo que una tras
  * otra, porque un grupo de cinco réplicas aguanta cualquier caída suelta, pero no tres juntas.
  */
 export function caidasSin(
@@ -44,7 +44,12 @@ export function caidasSin(
     if (abajo.has(id)) return;
     abajo.add(id);
     caidas.set(id, causa);
+    caerPartesDe(id);
   };
+  const caerPartesDe = (id: IdPieza): void => {
+    for (const parte of indice.partes(id)) caer(parte.id, { tipo: 'parte', de: id });
+  };
+  for (const id of [...abajo]) caerPartesDe(id);
   // Cada grupo se reúne una sola vez y luego solo se cuentan sus bajas: así un grupo de miles de
   // réplicas cae tan deprisa como una cadena de miles de piezas.
   const grupos = new Map<string, Grupo>();
@@ -65,7 +70,6 @@ export function caidasSin(
   // El conjunto crece mientras se recorre: cada pieza caída se visita una sola vez. Lo que llega a una
   // pieza siempre viene de esta lámina.
   for (const actual of abajo) {
-    for (const parte of indice.partes(actual)) caer(parte.id, { tipo: 'parte', de: actual });
     for (const { relacion, sentido } of indice.vinculos(actual)) {
       if (sentido !== 'llega' || relacion.tipo !== 'necesita' || abajo.has(relacion.desde)) continue;
       const { desde: dependiente, quorum } = relacion;

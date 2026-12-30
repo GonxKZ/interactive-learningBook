@@ -1,0 +1,21 @@
+{
+  "id": "herencia-y-despacho/tres-virtuales",
+  "titulo": "Una tabla para predecir",
+  "archivos": [
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "volcado",
+      "titulo": "Las dos tablas",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c tres.cpp && sed -n '/^Vtable/,/^$/p' tres.cpp.*.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Suma::conmuta"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

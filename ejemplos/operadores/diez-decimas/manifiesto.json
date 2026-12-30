@@ -1,0 +1,22 @@
+{
+  "id": "operadores/diez-decimas",
+  "titulo": "Sumar diez veces una décima",
+  "archivos": [
+    "fraccion.hpp",
+    "sumar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con double y con Fraccion",
+      "orden": "g++ -std=c++23 -Wall -Wextra sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1/1  ¿es 1? true"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

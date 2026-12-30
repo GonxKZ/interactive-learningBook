@@ -1,0 +1,46 @@
+{
+  "id": "arrays-vectores-y-listas/a-la-vez",
+  "titulo": "Varias listas recorridas a la vez cuestan menos por salto que una",
+  "archivos": [
+    "a-la-vez.cpp",
+    "medir.hpp",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Cuarenta tandas por cada número de cadenas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 a-la-vez.cpp -o a-la-vez && ./a-la-vez | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^32( \\d+\\.\\d){40}$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La tanda más corta de cada caso",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +32 "
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuánto cuesta un salto si hay otros en marcha?",
+    "magnitud": "Ciclos por salto",
+    "unidad": "ciclos",
+    "variable": "Listas que se recorren a la vez",
+    "amenazas": [
+      "El procesador iba a 1,4 GHz, en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. De cada tamaño se dan todas las repeticiones, y en el texto se usa la más corta.",
+      "Cada salto cae en una página distinta, así que se mezclan los fallos de caché con los de la TLB."
+    ]
+  }
+}

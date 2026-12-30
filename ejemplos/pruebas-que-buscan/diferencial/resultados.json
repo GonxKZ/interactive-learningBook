@@ -1,0 +1,53 @@
+{
+  "id": "pruebas-que-buscan/diferencial",
+  "huella": "03d60fabfbc52be715b8dbe39fbdbee141fe4110433e6f299749eb16be4c2a42",
+  "huellas": {
+    "manifiesto": "004ca4c5de621e0aea78d1d765e494dbfc9166c7116041cb5945ef6e7603421e",
+    "archivos": [
+      {
+        "nombre": "diferencial.py",
+        "huella": "89ed54bb60e73d92ad2edf89e5ac92e119ec81cec87f150ff504f57fef0009e9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:01:10.370Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "a-medias",
+      "orden": "python3 diferencial.py a-medias 150",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a-medias: 150 programas, 0 con salidas distintas\nUBSan se queja de 59\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-signo",
+      "orden": "python3 diferencial.py sin-signo 150",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin-signo: 150 programas, 0 con salidas distintas\nUBSan se queja de 0\n",
+      "errores": ""
+    },
+    {
+      "id": "con-signo",
+      "orden": "python3 diferencial.py con-signo 150",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con-signo: 150 programas, 14 con salidas distintas\nUBSan se queja de 111\nde los distintos, se queja de 14\n",
+      "errores": ""
+    },
+    {
+      "id": "primero",
+      "orden": "cat primero.c\nfor c in gcc clang; do for o in 0 2; do\n  $c -std=c23 -w -O$o primero.c -o primero && echo \"$c -O$o: $(./primero)\"\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "#include <stdio.h>\nint main(int cuantos, char *[]) {\n    int a = (int)cuantos, b = 2, c = 3;\n    for (int i = 0; i < 5; i++) {\n        b = ((a - b) + (a > a));\n        a = ((c - 2147483647) + (c + 2147483647));\n        if (((b == a) + (5 - 5))) b = ((a < b) < (a == b));\n        c = ((a - 3) * (b - 3));\n        if (((a * b) * (b + 8))) b = ((b - 2147483647) < (a < b));\n        if (((b * c) * (a - 0))) b = ((5 + a) + (c < c));\n    }\n    printf(\"%u %u %u\\n\", (unsigned)a, (unsigned)b, (unsigned)c);\n}\ngcc -O0: 4275088294 0 159032040\ngcc -O2: 109872 109877 4294088344\nclang -O0: 4275088294 0 159032040\nclang -O2: 4275088294 0 159032040\n",
+      "errores": ""
+    }
+  ]
+}

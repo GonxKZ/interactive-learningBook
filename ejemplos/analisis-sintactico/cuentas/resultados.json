@@ -1,0 +1,54 @@
+{
+  "id": "analisis-sintactico/cuentas",
+  "huella": "bee38bbda0f09bc0a04644ed53c4046f94b6dee680b55b35adce13a60117ba92",
+  "huellas": {
+    "manifiesto": "4b14127240f597a76540a07ee8c74f5158360caf0e150e2428f46da27e37f60e",
+    "archivos": [
+      {
+        "nombre": "cuenta.bc",
+        "huella": "679673188002731ba2218fc718d8e848d11ade2020bbbbb0f92595b50fe7d8b1"
+      },
+      {
+        "nombre": "cuenta.js",
+        "huella": "f0441e0018e66a83ee9900d094832b78486a1400c767857452c5d2c6451a8494"
+      },
+      {
+        "nombre": "cuenta.py",
+        "huella": "5bf269d39844462dd920c62bd7d6d76ceb55819e5c6cec88801f8678abd72574"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:45:33.818Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 cuenta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-4\n",
+      "errores": ""
+    },
+    {
+      "id": "bc",
+      "orden": "bc cuenta.bc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    },
+    {
+      "id": "node",
+      "orden": "node cuenta.js 2>&1 | grep SyntaxError",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SyntaxError: Unary operator used immediately before exponentiation expression. Parenthesis must be used to disambiguate operator precedence\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "evaluar-al-compilar/primos",
+  "titulo": "Pedir memoria mientras se compila",
+  "archivos": [
+    "primos.cpp",
+    "se_queda.cpp",
+    "olvido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "primos",
+      "titulo": "Los primos hasta 100",
+      "orden": "g++ -std=c++23 -Wall -Wextra primos.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "25 primos, el último 97"
+        }
+      }
+    },
+    {
+      "id": "primos-clang",
+      "titulo": "Los primos hasta 100, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra primos.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "25 primos, el último 97"
+        }
+      }
+    },
+    {
+      "id": "se-queda",
+      "titulo": "Un vector que se quiere quedar, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c se_queda.cpp 2>&1 | grep -E \"error|note\" | grep -v \"/bits/\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se_queda.cpp:3:28: note: pointer to subobject of heap-allocated object is not a constant expression"
+        }
+      }
+    },
+    {
+      "id": "se-queda-gcc",
+      "titulo": "Un vector que se quiere quedar, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c se_queda.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "because it refers to a result of ‘operator new’"
+      }
+    },
+    {
+      "id": "olvido",
+      "titulo": "Sin delete, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c olvido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "allocated storage has not been deallocated"
+      }
+    },
+    {
+      "id": "olvido-clang",
+      "titulo": "Sin delete, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c olvido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "allocation performed here was not deallocated"
+      }
+    }
+  ],
+  "determinista": true
+}

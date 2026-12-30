@@ -1,0 +1,272 @@
+/* Dos plumas y un papel que baja. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* Con las separaciones de siempre no cabría entero en un teléfono. */
+  .formas:has(> .plumas-cada) {
+    gap: 0.5rem;
+  }
+
+  .plumas-cada {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0.25rem;
+  }
+
+  .plumas-cada > p {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    padding-block-end: 0.25rem;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .plumas-cada > p > small {
+    font-size: inherit;
+  }
+
+  .plumas-cada > p b {
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .plumas-cada > span {
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .plumas-cada > [data-puesta] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .plumas-cada > button,
+  .plumas-reloj > button {
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 0.125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-size: 0.8125rem;
+    line-height: 1.1;
+  }
+
+  .plumas-cada > button[aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .plumas-cada > button:enabled,
+  .plumas-reloj > button:enabled {
+    cursor: pointer;
+  }
+
+  .plumas-reloj > button {
+    font-size: 1.125rem;
+  }
+
+  .plumas-reloj > button:disabled {
+    color: var(--linea-firme);
+  }
+
+  /* — Los relojes ————————————————————————————————————————————————————————————————— */
+
+  .plumas-relojes {
+    display: grid;
+    row-gap: 0.25rem;
+  }
+
+  @container vista (width >= 27rem) {
+    .plumas-relojes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1rem;
+    }
+  }
+
+  .plumas-reloj {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  .plumas-reloj > span {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.375rem;
+    align-items: baseline;
+    min-block-size: 2.25rem;
+    align-content: center;
+    padding-inline-start: 0.5rem;
+    border-inline-start: 5px solid var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+
+  .plumas-reloj[data-quien='bea'] > span {
+    border-inline-start-style: double;
+    border-inline-start-color: var(--acento);
+  }
+
+  .plumas-reloj b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .plumas-reloj small {
+    font-size: 0.75rem;
+  }
+
+  .plumas-reloj small[data-valor] {
+    grid-column: 1 / -1;
+  }
+
+  /* — El papel ———————————————————————————————————————————————————————————————————— */
+
+  .plumas-papel {
+    position: relative;
+    block-size: 8.75rem;
+    border-inline: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .plumas-papel > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .plumas-papel path {
+    fill: none;
+    stroke: var(--linea);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .plumas-papel .plumas-pregunta {
+    stroke: var(--linea-firme);
+    stroke-dasharray: 2 4;
+  }
+
+  .plumas-papel .plumas-buena {
+    stroke: var(--tinta-secundaria);
+    stroke-dasharray: 6 3;
+  }
+
+  .plumas-papel .plumas-raya {
+    stroke: var(--tinta);
+    stroke-width: 2.25;
+    stroke-linejoin: round;
+  }
+
+  .plumas-papel .plumas-raya[data-quien='bea'] {
+    stroke: var(--acento);
+    stroke-dasharray: 5 2;
+  }
+
+  /* La punta de cada pluma. */
+  .plumas-papel > i {
+    position: absolute;
+    box-sizing: border-box;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border: 2px solid var(--papel-elevado);
+    border-radius: 50%;
+    background: var(--tinta);
+    translate: -50% -50%;
+  }
+
+  .plumas-papel > i[data-quien='bea'] {
+    border-radius: 0;
+    background: var(--acento);
+    rotate: 45deg;
+  }
+
+  .plumas-papel > small {
+    position: absolute;
+    /* Arriba, que las plumas salen del centro. */
+    inset-block-start: 0.125rem;
+    padding-inline: 0.1875rem;
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1.1;
+  }
+
+  .plumas-papel > small[data-donde='atrasa'] {
+    inset-inline-start: 0.125rem;
+  }
+
+  .plumas-papel > small[data-donde='adelanta'] {
+    inset-inline-end: 0.125rem;
+  }
+
+  /* — Lo que se separan ——————————————————————————————————————————————————————————— */
+
+  .plumas-final {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    font-family: var(--letra-interfaz);
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  .plumas-final > p {
+    display: grid;
+    align-content: end;
+    min-block-size: var(--dedo);
+  }
+
+  .plumas-final b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .plumas-final small {
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  /* Con la letra al doble, de dos en dos y uno debajo de otro. */
+  @container vista (max-width: 12rem) {
+    .plumas-cada {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 0.25rem;
+    }
+
+    .plumas-reloj {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .plumas-reloj > span {
+      grid-column: 1 / -1;
+      min-block-size: 3.75lh;
+    }
+
+    .plumas-final {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .plumas-papel > i {
+      forced-color-adjust: none;
+    }
+  }
+}

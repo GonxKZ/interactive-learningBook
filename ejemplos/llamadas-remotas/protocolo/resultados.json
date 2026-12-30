@@ -1,0 +1,213 @@
+{
+  "id": "llamadas-remotas/protocolo",
+  "huella": "86f53bbb79b06735e34aef0a5b510e94958d3f1d207e1f6f353245fa857462c4",
+  "huellas": {
+    "manifiesto": "228851b246407b7ee758f10cbe4e0e19389c5f5733958109e486c4ea3cd9919d",
+    "archivos": [
+      {
+        "nombre": "interfaz.py",
+        "huella": "962ce8b98a04f4f27db2d30ba2d92ece11899f63cb10493d796c7cb928349ac1"
+      },
+      {
+        "nombre": "taquilla.py",
+        "huella": "5503a062d32d193e22e3032104e32c6290ff347b5b30bc77d4585fef8a117652"
+      },
+      {
+        "nombre": "cabos.py",
+        "huella": "4090e7b7d54f387d33a8ca266163774e2d7f332b643038e17a86a91907512177"
+      },
+      {
+        "nombre": "paquetes.py",
+        "huella": "9a048e35a67c127011648c369fb7883a8e307f871225e63f3ce46d053446ca6f"
+      },
+      {
+        "nombre": "cliente.py",
+        "huella": "6bfe7e8697f944c3732fb4966d4a3b2cbe1422dc1476854c1a4d41fba62b242c"
+      },
+      {
+        "nombre": "servidor.py",
+        "huella": "8c44c8e83ef3c8d8815a28dc80024fc6ad7fe182174996d71e2ad5ffb07697c4"
+      },
+      {
+        "nombre": "red.py",
+        "huella": "8b11a131bdbc2d4ec40f5fd3a8c4929ba09448671ad7928c712080e7daa024d6"
+      },
+      {
+        "nombre": "ver.py",
+        "huella": "21655cc9de67b0c1f86a2ffc801b2b3f2d419b70f7613af1d629aead5a712b98"
+      },
+      {
+        "nombre": "todas.py",
+        "huella": "58447bf7b17c30275d868728dccf87c656d416000ee466ca0c38877cff2d655d"
+      },
+      {
+        "nombre": "contar.py",
+        "huella": "9ae16948734192d7d300e0b16829feccd5de17a4365aa0dc8cc5c9e6a6ae9d80"
+      },
+      {
+        "nombre": "sondeos.py",
+        "huella": "890597c184b7626fe700d0f9c3a0e5cee395a037b7ec00ad0efd8c22249abe9d"
+      },
+      {
+        "nombre": "charla.py",
+        "huella": "53981dbe927bfdc387a45c9607c721cb5a49462def8cb0e6790ec7321737682d"
+      },
+      {
+        "nombre": "de_verdad.py",
+        "huella": "003a240ff40421aa0b20b7ca0ee36da2829b2a88d0fa27f8ceb63c6bb77939a7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:43:17.014Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cabos",
+      "orden": "python3 cabos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "class TaquillaLejos:\n    def __init__(self, rpc, enlace):\n        self.rpc, self.enlace = rpc, enlace\n\n    def compra(self, nombre):\n        datos = pon_str(nombre)\n        datos = self.rpc.llama(self.enlace, 0, datos)\n        return saca_int(datos)[0]\n\n    def libres(self):\n        datos = bytes()\n        datos = self.rpc.llama(self.enlace, 1, datos)\n        return saca_int(datos)[0]\n\n\ndef despacha(servidor, cual, datos):\n    match cual:\n        case 0:\n            nombre, datos = saca_str(datos)\n            return pon_int(servidor.compra(nombre))\n        case 1:\n            return pon_int(servidor.libres())\n",
+      "errores": ""
+    },
+    {
+      "id": "seguidas",
+      "orden": "python3 ver.py seguidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n      2 ms  cliente → servidor  llamada 2\n      3 ms  servidor → cliente  resultado 2\n      4 ms  bea tiene la butaca 2\n      4 ms  cliente → servidor  llamada 3\n      5 ms  servidor → cliente  resultado 3\n      6 ms  caro tiene la butaca 3\n    155 ms  servidor → cliente  resultado 3, pide acuse\n    156 ms  cliente → servidor  acuse 3\n8 paquetes. Entradas vendidas: ana bea caro\n",
+      "errores": ""
+    },
+    {
+      "id": "despacio",
+      "orden": "python3 ver.py despacio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n    151 ms  servidor → cliente  resultado 1, pide acuse\n    152 ms  cliente → servidor  acuse 1\n   1002 ms  cliente → servidor  llamada 2\n   1003 ms  servidor → cliente  resultado 2\n   1004 ms  bea tiene la butaca 2\n   1153 ms  servidor → cliente  resultado 2, pide acuse\n   1154 ms  cliente → servidor  acuse 2\n8 paquetes. Entradas vendidas: ana bea\n",
+      "errores": ""
+    },
+    {
+      "id": "larga",
+      "orden": "python3 ver.py larga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n    100 ms  cliente → servidor  llamada 1, pide acuse\n    101 ms  servidor → cliente  acuse 1\n    106 ms  cliente → servidor  sondeo 1, pide acuse\n    107 ms  servidor → cliente  acuse 1\n    116 ms  cliente → servidor  sondeo 1, pide acuse\n    117 ms  servidor → cliente  acuse 1\n    134 ms  cliente → servidor  sondeo 1, pide acuse\n    135 ms  servidor → cliente  acuse 1\n    151 ms  servidor → cliente  resultado 1\n    152 ms  ana tiene la butaca 1\n10 paquetes. Entradas vendidas: ana\n",
+      "errores": ""
+    },
+    {
+      "id": "se-pierde-la-llamada",
+      "orden": "python3 ver.py se-pierde-la-llamada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n      2 ms  cliente → servidor  llamada 2   SE PIERDE\n    102 ms  cliente → servidor  llamada 2, pide acuse\n    103 ms  servidor → cliente  resultado 2\n    104 ms  bea tiene la butaca 2\n    104 ms  cliente → servidor  llamada 3\n    105 ms  servidor → cliente  resultado 3\n    106 ms  caro tiene la butaca 3\n    255 ms  servidor → cliente  resultado 3, pide acuse\n    256 ms  cliente → servidor  acuse 3\n9 paquetes. Entradas vendidas: ana bea caro\n",
+      "errores": ""
+    },
+    {
+      "id": "se-pierde-el-resultado",
+      "orden": "python3 ver.py se-pierde-el-resultado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n      2 ms  cliente → servidor  llamada 2\n      3 ms  servidor → cliente  resultado 2   SE PIERDE\n    102 ms  cliente → servidor  llamada 2, pide acuse\n    103 ms  servidor → cliente  resultado 2\n    104 ms  bea tiene la butaca 2\n    104 ms  cliente → servidor  llamada 3\n    105 ms  servidor → cliente  resultado 3\n    106 ms  caro tiene la butaca 3\n    255 ms  servidor → cliente  resultado 3, pide acuse\n    256 ms  cliente → servidor  acuse 3\n10 paquetes. Entradas vendidas: ana bea caro\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-tabla",
+      "orden": "python3 ver.py sin-tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n      2 ms  cliente → servidor  llamada 2\n      3 ms  servidor → cliente  resultado 2   SE PIERDE\n    102 ms  cliente → servidor  llamada 2, pide acuse\n    103 ms  servidor → cliente  resultado 2\n    104 ms  bea tiene la butaca 3\n    104 ms  cliente → servidor  llamada 3\n    105 ms  servidor → cliente  resultado 3\n    106 ms  caro tiene la butaca 4\n    255 ms  servidor → cliente  resultado 3, pide acuse\n    256 ms  cliente → servidor  acuse 3\n10 paquetes. Entradas vendidas: ana bea bea caro\n",
+      "errores": ""
+    },
+    {
+      "id": "cae-el-servidor",
+      "orden": "python3 ver.py cae-el-servidor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n      2 ms  cliente → servidor  llamada 2\n      3 ms  servidor → cliente  resultado 2   SE PIERDE\n     22 ms  el servidor se apaga\n     62 ms  vuelve, con otro reloj\n    102 ms  cliente → servidor  llamada 2, pide acuse\n    103 ms  servidor → cliente  rechazo 2\n    104 ms  bea no sabe si tiene entrada: el servidor ya no es el de antes\n6 paquetes. Entradas vendidas: ana bea\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-identificador",
+      "orden": "python3 ver.py sin-identificador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n      2 ms  cliente → servidor  llamada 2\n      3 ms  servidor → cliente  resultado 2   SE PIERDE\n     22 ms  el servidor se apaga\n     62 ms  vuelve, con otro reloj\n    102 ms  cliente → servidor  llamada 2, pide acuse\n    103 ms  servidor → cliente  resultado 2\n    104 ms  bea tiene la butaca 3\n6 paquetes. Entradas vendidas: ana bea bea\n",
+      "errores": ""
+    },
+    {
+      "id": "cae-el-cliente",
+      "orden": "python3 ver.py cae-el-cliente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n      2 ms  cliente → servidor  llamada 2\n      3 ms  servidor → cliente  resultado 2\n      4 ms  bea tiene la butaca 2\n      4 ms  cliente → servidor  llamada 3\n      5 ms  servidor → cliente  resultado 3\n      6 ms  caro tiene la butaca 3\n    155 ms  servidor → cliente  resultado 3, pide acuse\n    156 ms  cliente → servidor  acuse 3\n   1006 ms  el cliente se apaga y vuelve\n   1006 ms  cliente → servidor  llamada 1\n   1007 ms  servidor → cliente  resultado 1\n   1008 ms  dani tiene la butaca 4\n10 paquetes. Entradas vendidas: ana bea caro dani\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-conversacion",
+      "orden": "python3 ver.py sin-conversacion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n      2 ms  cliente → servidor  llamada 2\n      3 ms  servidor → cliente  resultado 2\n      4 ms  bea tiene la butaca 2\n      4 ms  cliente → servidor  llamada 3\n      5 ms  servidor → cliente  resultado 3\n      6 ms  caro tiene la butaca 3\n    155 ms  servidor → cliente  resultado 3, pide acuse\n    156 ms  cliente → servidor  acuse 3\n   1006 ms  el cliente se apaga y vuelve\n   1006 ms  cliente → servidor  llamada 1\n   1106 ms  cliente → servidor  llamada 1, pide acuse\n   1206 ms  cliente → servidor  llamada 1, pide acuse\n   1306 ms  cliente → servidor  llamada 1, pide acuse\n   1406 ms  cliente → servidor  llamada 1, pide acuse\n   1506 ms  dani no sabe si tiene entrada: no contesta\n13 paquetes. Entradas vendidas: ana bea caro\n",
+      "errores": ""
+    },
+    {
+      "id": "butaca-ajena",
+      "orden": "python3 ver.py butaca-ajena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n     52 ms  el cliente se apaga y vuelve\n     52 ms  cliente → servidor  llamada 1\n     53 ms  servidor → cliente  resultado 1\n     54 ms  dani tiene la butaca 1\n4 paquetes. Entradas vendidas: ana\n",
+      "errores": ""
+    },
+    {
+      "id": "todas",
+      "orden": "python3 todas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como en 1984, 26244 llamadas\n  contesta y se ha ejecutado 1 vez     11261\n  falla    y se ha ejecutado 0 veces   12819\n  falla    y se ha ejecutado 1 vez      2164\nsin la tabla de números, 26244 llamadas\n  contesta y se ha ejecutado 1 vez      4803\n  contesta y se ha ejecutado 2 veces    4759\n  contesta y se ha ejecutado 3 veces     579\n  contesta y se ha ejecutado 4 veces     317\n  contesta y se ha ejecutado 5 veces      66\n  contesta y se ha ejecutado 6 veces      25\n  contesta y se ha ejecutado 7 veces       5\n  contesta y se ha ejecutado 8 veces       1\n  falla    y se ha ejecutado 0 veces   13041\n  falla    y se ha ejecutado 1 vez      1244\n  falla    y se ha ejecutado 2 veces    1284\n  falla    y se ha ejecutado 3 veces      80\n  falla    y se ha ejecutado 4 veces      40\nsin comprobar el identificador, 26244 llamadas\n  contesta y se ha ejecutado 1 vez     23920\n  contesta y se ha ejecutado 2 veces    1674\n  falla    y se ha ejecutado 0 veces     106\n  falla    y se ha ejecutado 1 vez       537\n  falla    y se ha ejecutado 2 veces       7\n",
+      "errores": ""
+    },
+    {
+      "id": "sondeos",
+      "orden": "python3 sondeos.py 30",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el primer minuto, 13 sondeos\notro a los  1 min  5,660 s,  0 min 32,770 s después\notro a los  2 min 11,198 s,  1 min  5,538 s después\notro a los  4 min 22,272 s,  2 min 11,074 s después\notro a los  8 min 44,418 s,  4 min 22,146 s después\notro a los 13 min 44,420 s,  5 min  0,002 s después\notro a los 18 min 44,422 s,  5 min  0,002 s después\notro a los 23 min 44,424 s,  5 min  0,002 s después\notro a los 28 min 44,426 s,  5 min  0,002 s después\na los 30 min  0,002 s, llega el resultado\n",
+      "errores": ""
+    },
+    {
+      "id": "sondeos-apagado",
+      "orden": "python3 sondeos.py 30 12",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el primer minuto, 13 sondeos\notro a los  1 min  5,660 s,  0 min 32,770 s después\notro a los  2 min 11,198 s,  1 min  5,538 s después\notro a los  4 min 22,272 s,  2 min 11,074 s después\notro a los  8 min 44,418 s,  4 min 22,146 s después\notro a los 13 min 44,420 s,  5 min  0,002 s después\notro a los 13 min 44,520 s,  0 min  0,100 s después\notro a los 13 min 44,620 s,  0 min  0,100 s después\notro a los 13 min 44,720 s,  0 min  0,100 s después\na los 13 min 44,820 s, no contesta\n",
+      "errores": ""
+    },
+    {
+      "id": "charla",
+      "orden": "python3 charla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como_si_estuviera_aqui   61 llamadas,  2440 ms\nsabiendo_que_no           1 llamadas,    40 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "de-verdad",
+      "orden": "python3 de_verdad.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cliente 31 bytes\n    01 00 00 00 00 07 00 01 00 00 00 01\n    00 00 00 01 00 00 00 00 00 00 03 e8\n    00 00 00 03 61 6e 61\nservidor 28 bytes\n    02 00 00 00 00 07 00 01 00 00 00 01\n    00 00 00 01 00 00 00 00 00 00 03 e8\n    00 00 00 01\nbutaca 1\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "python3 contar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "seguidas                             8 paquetes\ncon medio segundo en medio          12 paquetes\nseguidas, se pierde el 4            10 paquetes\ncon medio segundo, se pierde el 2   14 paquetes\n",
+      "errores": ""
+    }
+  ]
+}

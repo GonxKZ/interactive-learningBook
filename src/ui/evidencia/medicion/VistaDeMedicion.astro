@@ -1,0 +1,199 @@
+---
+/**
+ * Una medición impresa: cada medida es un punto, la línea une las medianas y la barra es el intervalo en el que está
+ * la mediana. Debajo, en qué máquina se midió, y los números, uno a uno. Con JavaScript, tocar una columna la abre.
+ */
+import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
+import { escritor, numeroEscrito } from '#dominio/texto/numeros.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import hojaDeMedicion from './medicion.css?inline';
+import type { MedicionPreparada } from './preparar.ts';
+import { alturaDe, LIENZO, lineaPor, medidasEn, puntoEn, rayaEntre } from './trazo.ts';
+
+interface Props {
+  medicion: MedicionPreparada;
+  nombre: string;
+  ancla?: string | undefined;
+  /** La primera de la página lleva la hoja de estilos. */
+  conHoja: boolean;
+}
+const { medicion, nombre, ancla, conHoja } = Astro.props;
+const { pregunta, magnitud, unidad, variable, series, columnas, eje, marcas, repeticiones } = medicion;
+const { condiciones, amenazas } = medicion;
+const redondeado = escritor({ maximumSignificantDigits: 4 });
+const tope = marcas.at(-1) ?? 1;
+const porcentaje = (parte: number): string => `${(parte * 100).toFixed(3)}%`;
+const dibujos = series.map((serie, i) => {
+  const suyos = columnas.flatMap(({ puntos }, columna) =>
+    puntos.filter((punto) => punto.serie === i).map((punto) => ({ ...punto, columna })),
+  );
+  const puntos = suyos.map(({ x, resumen, repeticiones: todas, columna }) => ({
+    columna,
+    x: x * LIENZO,
+    mediana: alturaDe(resumen.mediana, tope),
+    intervalo:
+      resumen.intervalo === null
+        ? null
+        : { desde: alturaDe(resumen.intervalo.desde, tope), hasta: alturaDe(resumen.intervalo.hasta, tope) },
+    medidas: todas.toSorted((uno, otro) => uno - otro).map((valor) => alturaDe(valor, tope)),
+  }));
+  return {
+    serie,
+    puntos,
+    linea: lineaPor(puntos.map(({ x, mediana }) => [x, mediana])),
+    medianas: puntos.map(({ x, mediana }) => puntoEn(x, mediana)).join(''),
+    intervalos: puntos
+      .map(({ x, intervalo }) => (intervalo === null ? '' : rayaEntre(x, intervalo.desde, intervalo.hasta)))
+      .join(''),
+  };
+});
+const varias = series.length > 1;
+const debajo = eje.doblando ? `${variable}. Cada marca es el doble que la anterior` : variable;
+/** Los trozos impares llevan guion, como «-O2» o «7.0.0-48-generic», y no se parten por él. */
+const condicionesEnTrozos = condiciones.split(/(\S*-\S+)/u);
+const conIntervalo = columnas.some(({ puntos }) => puntos.some(({ resumen }) => resumen.intervalo !== null));
+const leyenda = conIntervalo
+  ? 'Cada punto pequeño es una medida. La línea une las medianas, y la barra ancha dice entre qué valores está la de verdad.'
+  : 'Cada punto pequeño es una medida, y la línea une las medianas. Hay muy pocas por columna para decir cuánto pueden cambiar.';
+---
+
+{conHoja && <style is:inline set:html={hojaDeMedicion} />}
+<es-medicion>
+  <figure class="medicion" id={ancla} data-elemento={`medicion:${nombre}`} aria-label={pregunta}>
+    <div class="md-lamina">
+      <p class="md-magnitud">
+        {magnitud}, en {unidad}
+      </p>
+      {varias && (
+        <ul class="md-series">
+          {series.map((serie, i) => (
+            <li data-serie={i}>
+              <svg viewBox="0 0 28 10" aria-hidden="true">
+                <path class="md-linea" d="M0 5H28" />
+                <path class="md-mediana" d="M14 5h0" />
+              </svg>
+              {serie}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div class="md-grafica" style={`--hueco:${eje.hueco.toFixed(5)}`}>
+        <div class="md-marcas" aria-hidden="true">
+          {marcas.map((marca) => (
+            <span style={`top:${porcentaje(1 - marca / tope)}`}>{numeroEscrito(marca)}</span>
+          ))}
+        </div>
+        <div class="md-lienzo">
+          <svg viewBox={`0 0 ${LIENZO} ${LIENZO}`} preserveAspectRatio="none" aria-hidden="true">
+            <path
+              class="md-renglones"
+              d={marcas
+                .slice(1)
+                .map((marca) => `M0 ${alturaDe(marca, tope)}H${LIENZO}`)
+                .join('')}
+            />
+            <path class="md-suelo" d={`M0 ${LIENZO}H${LIENZO}`} />
+            {dibujos.map(({ puntos, linea, medianas, intervalos }, i) => (
+              <g data-serie={i}>
+                <path class="md-intervalo" d={intervalos} />
+                {puntos.map((punto) => (
+                  <path
+                    class="md-medidas"
+                    data-columna={punto.columna}
+                    data-x={punto.x.toFixed(1)}
+                    data-y={punto.medidas.join(' ')}
+                    data-entre={
+                      punto.intervalo === null
+                        ? undefined
+                        : `${punto.intervalo.desde} ${punto.intervalo.hasta}`
+                    }
+                    data-mediana={punto.mediana}
+                    d={medidasEn(punto, 0, 0)}
+                  />
+                ))}
+                <path class="md-linea" d={linea} />
+                <path class="md-mediana" d={medianas} />
+              </g>
+            ))}
+          </svg>
+          {columnas.map(({ sitio, frase }, i) => (
+            <span
+              class="md-columna"
+              data-columna={i}
+              data-frase={frase}
+              style={`left:${porcentaje(sitio)}`}
+            />
+          ))}
+        </div>
+        <div class="md-rotulos" aria-hidden="true">
+          {columnas.map(({ sitio, rotulo, seEscribe }) => (
+            <span
+              style={`left:${porcentaje(sitio)}`}
+              data-estrecha={seEscribe.estrecha ? '' : undefined}
+              data-ancha={seEscribe.ancha ? '' : undefined}
+            >
+              {rotulo}
+            </span>
+          ))}
+        </div>
+      </div>
+      <p class="md-variable">{debajo}</p>
+      <p class="md-frase" data-lo-que-dice aria-live="polite">
+        {leyenda} <span class="md-invita">Toca una columna para abrirla.</span>
+      </p>
+    </div>
+    <p class="md-condiciones">
+      <b title={FICHAS_EPISTEMICAS.observacion.noSignifica}>{FICHAS_EPISTEMICAS.observacion.etiqueta}.</b>{' '}
+      {condicionesEnTrozos.map((trozo, i) => (i % 2 === 0 ? trozo : <span class="md-junto">{trozo}</span>))}
+    </p>
+    <details class="md-detalle">
+      <summary>Qué puede estar engañando en esta medida</summary>
+      <ul>
+        {amenazas.map((amenaza) => (
+          <li>
+            <Marcado texto={amenaza} />
+          </li>
+        ))}
+      </ul>
+    </details>
+    <details class="md-detalle">
+      <summary>Las {numeroEscrito(repeticiones)} medidas, una a una</summary>
+      <div class="md-tabla">
+        <table aria-label={`${magnitud}, todas las medidas`} style={`--columnas:${varias ? 4 : 3}`}>
+          <thead>
+            <tr>
+              <th scope="col">{variable}</th>
+              {varias && <th scope="col">Serie</th>}
+              <th scope="col">Mediana ({unidad})</th>
+              <th scope="col">Está entre</th>
+              <th scope="col" class="md-todas">
+                Medidas, en el orden en que se guardaron
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {columnas.flatMap(({ rotulo, puntos }) =>
+              puntos.map(({ serie, resumen, repeticiones: todas }) => (
+                <tr>
+                  <th scope="row">{rotulo}</th>
+                  {varias && <td>{series[serie]}</td>}
+                  <td>{redondeado(resumen.mediana)}</td>
+                  <td>
+                    {resumen.intervalo === null
+                      ? 'hay muy pocas'
+                      : `${redondeado(resumen.intervalo.desde)} y ${redondeado(resumen.intervalo.hasta)}`}
+                  </td>
+                  <td class="md-todas">{todas.map((una) => numeroEscrito(una)).join('\u00a0· ')}</td>
+                </tr>
+              )),
+            )}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </figure>
+</es-medicion>
+
+<script>
+  import './cliente.ts';
+</script>

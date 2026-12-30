@@ -1,0 +1,21 @@
+{
+  "id": "operadores/cuatro-clases",
+  "titulo": "La categoría de cuatro clases",
+  "archivos": [
+    "cuatro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntarle al compilador",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "weak_ordering"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

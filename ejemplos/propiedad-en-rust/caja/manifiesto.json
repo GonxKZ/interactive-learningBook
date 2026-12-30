@@ -1,0 +1,65 @@
+{
+  "id": "propiedad-en-rust/caja",
+  "titulo": "Cajas",
+  "archivos": [
+    "tamanos.rs",
+    "sin-caja.rs",
+    "lista.rs",
+    "larga.rs",
+    "larga-bien.rs"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Lo que ocupa una caja",
+      "orden": "rustc --edition 2024 tamanos.rs && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lo de dentro 4096, la caja 8\nOption<Box<i32>> 8\nOption<u64>      16"
+        }
+      }
+    },
+    {
+      "id": "sin-caja",
+      "titulo": "Un nodo dentro de otro",
+      "orden": "rustc --edition 2024 sin-caja.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0072]"
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Una lista de tres",
+      "orden": "rustc --edition 2024 lista.rs && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se destruye el 1\nse destruye el 2\nse destruye el 3"
+        }
+      }
+    },
+    {
+      "id": "larga",
+      "titulo": "Una lista de un millón",
+      "orden": "rustc --edition 2024 larga.rs && ./larga",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "larga-bien",
+      "titulo": "La misma, con un bucle",
+      "orden": "rustc --edition 2024 larga-bien.rs && ./larga-bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "liberados"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,41 @@
+{
+  "id": "corutinas/desde-otra-funcion",
+  "huella": "95fbf943ba300829ba71f14a583e1acc54f87db3195649ea4abb0e270818d6a5",
+  "huellas": {
+    "manifiesto": "380107a5ba7d92bbf8f0096924fb128320eb644408803df8929dfe09497fafad",
+    "archivos": [
+      {
+        "nombre": "recorrido.py",
+        "huella": "ab91dd21ae8d5f9b70aea61d8c5feca59c9b01b7b1985a77bc9285a1ebcbbe7d"
+      },
+      {
+        "nombre": "arreglado.py",
+        "huella": "cb195cb532d1e596a2e29fbe90b03ac950fde168d226e76be35159b4e3260d9f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:47.380Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "sin-delegar",
+      "orden": "python3 recorrido.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "['tres']\n",
+      "errores": ""
+    },
+    {
+      "id": "delegando",
+      "orden": "python3 arreglado.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "['uno', 'dos', 'tres']\n",
+      "errores": ""
+    }
+  ]
+}

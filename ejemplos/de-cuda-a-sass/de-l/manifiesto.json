@@ -1,0 +1,41 @@
+{
+  "id": "de-cuda-a-sass/de-l",
+  "titulo": "Una función de L en la GPU",
+  "archivos": ["mayor.ll", "lanza.cpp"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "ptx",
+      "titulo": "De LLVM a PTX",
+      "orden": "opt -O2 -S mayor.ll -o - | llc -mcpu=sm_89 -o mayor.ptx\nsed -n '/^.version/,/^.address/p; /entry/,/^}/p' mayor.ptx | grep -v '^$\\|//.*%bb\\|// --'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "max.s64"
+        }
+      }
+    },
+    {
+      "id": "primera",
+      "titulo": "La primera vez",
+      "orden": "nvcc -std=c++20 lanza.cpp -lcuda -o lanza\nexport CUDA_CACHE_PATH=$PWD/cache\n./lanza mayor.ptx primera.txt\nfind cache -type f | wc -l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 9 -1 41"
+        }
+      }
+    },
+    {
+      "id": "segunda",
+      "titulo": "La segunda",
+      "orden": "export CUDA_CACHE_PATH=$PWD/cache\n./lanza mayor.ptx segunda.txt\ncat primera.txt segunda.txt | awk 'NR == 1 { antes = $1 } NR == 2 { print ($1 * 10 < antes ? \"la segunda carga tarda menos de la décima parte\" : \"tardan parecido\") }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "menos de la décima parte"
+        }
+      }
+    }
+  ]
+}

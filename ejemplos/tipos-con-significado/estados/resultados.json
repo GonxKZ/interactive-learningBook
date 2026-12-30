@@ -1,0 +1,53 @@
+{
+  "id": "tipos-con-significado/estados",
+  "huella": "d0a3cf0a7d385650f17eb548490e833e9d8c01d78426a0bf646754df3d06023e",
+  "huellas": {
+    "manifiesto": "6f49cb9dd1ae4e508acb89b3e1e0c3f2b15c6df615ce1c7b241f798078f67528",
+    "archivos": [
+      {
+        "nombre": "banderas.cpp",
+        "huella": "ef05d60ade530cd33eae492d6f0c30118c1f25aaff61ca985d99f7f9e4311dff"
+      },
+      {
+        "nombre": "estados.cpp",
+        "huella": "70614d1cbb3cb5c62c1623e87e43d199ff7c850c1d988f81d9939e22b5228986"
+      },
+      {
+        "nombre": "falta.cpp",
+        "huella": "aa8de8c57c4914ff7a646bbb01dba6b2a52d81cb4389349a70a20266ce86665b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:57:45.839Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "banderas",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra banderas.cpp -o banderas && ./banderas; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pulsa para cargar\ncargando, 40 %\ncargando, 40 %\npulsa para cargar\ncargando, 40 %\ncargando, 40 %\n",
+      "errores": ""
+    },
+    {
+      "id": "estados",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra estados.cpp -o estados && ./estados; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pulsa para cargar\ncargando, 40 %\nno se pudo cargar: no hay archivo\npulsa para cargar\ncargando, 40 %\nno se pudo cargar: no hay archivo\n",
+      "errores": ""
+    },
+    {
+      "id": "falta",
+      "orden": "clang++ -std=c++23 -c falta.cpp 2>&1 | grep -m1 error",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/type_traits:3297:5: error: no type named 'type' in 'std::invoke_result<Pintar, Fallido &>'\n",
+      "errores": ""
+    }
+  ]
+}

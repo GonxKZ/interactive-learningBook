@@ -1,0 +1,37 @@
+{
+  "id": "mover/quieto",
+  "huella": "53f4d7003cc6d7e3a2dac46986f374c7dd9daf2a76021f82b572106f0ad1648d",
+  "huellas": {
+    "manifiesto": "9296cbbc032d609b058521884c89db719e07ecb8c84ad03184333dc1493d3005",
+    "archivos": [
+      {
+        "nombre": "quieto.cpp",
+        "huella": "55ef9b2d9e8db01a19e599114526dc98467f699937ac022e64e8334af64325ac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:54:41.838Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp17",
+      "orden": "g++ -std=c++17 -Wall -Wextra quieto.cpp -o quieto && ./quieto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp14",
+      "orden": "g++ -std=c++14 -fno-diagnostics-show-caret quieto.cpp -o quieto 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "quieto.cpp:11:25: error: use of deleted function ‘Quieto::Quieto(Quieto&&)’\nquieto.cpp:16:37: error: use of deleted function ‘Quieto::Quieto(Quieto&&)’\n",
+      "errores": ""
+    }
+  ]
+}

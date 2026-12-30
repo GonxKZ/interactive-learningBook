@@ -1,0 +1,33 @@
+{
+  "id": "mas-alla-de-cuda/directivas",
+  "titulo": "Un bucle de OpenMP que tenía que ir a la GPU",
+  "archivos": [
+    "sitio.c"
+  ],
+  "pasos": [
+    {
+      "id": "sitio",
+      "titulo": "Dónde se ha ejecutado",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fopenmp sitio.c -o sitio && ./sitio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ido a la CPU"
+        }
+      }
+    },
+    {
+      "id": "obligado",
+      "titulo": "Obligándole a ir a la GPU",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fopenmp sitio.c -o sitio\nOMP_TARGET_OFFLOAD=mandatory ./sitio 2>&1",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "patron": "MANDATORY"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

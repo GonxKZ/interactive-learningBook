@@ -1,0 +1,45 @@
+{
+  "id": "punteros-inteligentes/dos-punteros",
+  "huella": "3cfa4ab08acafeeceda88bf4e08c1e04eb60dfa7e854bfe75dc454f282a9ec18",
+  "huellas": {
+    "manifiesto": "13f5d5c4661bd66f8293da801c4e2a8a48552839b62484f44c5a84e0707de8c2",
+    "archivos": [
+      {
+        "nombre": "particulas.hpp",
+        "huella": "ba2b216d0182653fe59388449a5997e6ab38ffda84ab7015f8688d4b8fa69d83"
+      },
+      {
+        "nombre": "olvidar.cpp",
+        "huella": "59a46706c7f284edac648ee082c61b475b601010c2ade68258ac6093fae76805"
+      },
+      {
+        "nombre": "de-mas.cpp",
+        "huella": "b4b048b8809a639b55e9a28a14cfefa26aaa19c3cf2c0c7aea2676d5d5e0ac74"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:40:42.100Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "olvidar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address olvidar.cpp -o olvidar && ./olvidar 2> aviso.txt || { grep -vE '^ +#|^$|==ABORTING' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "3 y 1\n",
+      "errores": "=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\nDirect leak of 16 byte(s) in 1 object(s) allocated from:\nSUMMARY: AddressSanitizer: 16 byte(s) leaked in 1 allocation(s).\n"
+    },
+    {
+      "id": "de-mas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address de-mas.cpp -o de-mas && ./de-mas 2> aviso.txt || { grep -E 'ERROR|SUMMARY|bytes inside' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "3 y 1\n",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: attempting free on address which was not malloc()-ed: ‹A› in thread T0\n‹A› is located 16 bytes inside of 32-byte region [‹A-0x10›,‹A+0x10›)\nSUMMARY: AddressSanitizer: bad-free de-mas.cpp:12 in main\n"
+    }
+  ]
+}

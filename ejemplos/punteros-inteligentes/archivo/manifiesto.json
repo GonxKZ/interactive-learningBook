@@ -1,0 +1,21 @@
+{
+  "id": "punteros-inteligentes/archivo",
+  "titulo": "Un unique_ptr que cierra un archivo",
+  "archivos": [
+    "archivo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Uno que se abre y otro que no",
+      "orden": "g++ -std=c++23 -Wall -Wextra archivo.cpp -o archivo && ./archivo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no/existe/partida.txt: mal"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

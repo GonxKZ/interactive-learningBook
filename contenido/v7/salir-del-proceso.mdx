@@ -1,0 +1,739 @@
+Este servidor escucha en el puerto 7777 de su propia máquina, atiende a un cliente y le devuelve lo mismo que recibe. Es el servidor más pequeño que hace algo, y con él se puede contar cuánto cuesta cada mensaje.
+
+<Codigo ejemplo="salir-del-proceso/eco" archivo="eco.c" />
+
+Un cliente se conecta, manda `uno` y espera la vuelta. Hace lo mismo con `dos` y con `tres`, y cuelga.
+
+<Salida ejemplo="salir-del-proceso/eco" paso="ejecutar" />
+
+<Predice id="cuantas-llamadas" pregunta="¿Cuántas llamadas al sistema hace el servidor para atender a ese cliente, desde `accept` hasta el `close` de `cliente`, contando las dos?">
+  <Opcion>5</Opcion>
+  <Opcion>8</Opcion>
+  <Opcion correcta>9</Opcion>
+  <Opcion>14</Opcion>
+  <Respuesta>
+  Una para aceptarlo, dos por cada palabra y una para cerrar suman ocho. La novena es un `read` que devuelve 0. Así dice el núcleo que el otro ha colgado y que ya no llegará nada más.
+
+  <Salida ejemplo="salir-del-proceso/eco" paso="strace" />
+  </Respuesta>
+</Predice>
+
+Cada mensaje cuesta dos <T id="llamada-al-sistema">llamadas al sistema</T>, y en cada una se copian sus bytes. `read` los trae de la memoria del <T id="nucleo-del-sistema-operativo">núcleo del sistema operativo</T> a `trozo` y `write` los lleva de `trozo` a la memoria del núcleo. En <C id="llamadas-al-sistema" /> medimos lo que cuesta entrar y salir sin hacer nada, unos 400 ns en esta máquina. Con tres palabras da igual. Con un millón de mensajes por segundo, dos cruces por mensaje se llevan 0,8 segundos de cada segundo, y el servidor todavía no ha mirado ni un byte.
+
+Lo que queda por ver es cuánto de eso se puede quitar. Primero hay que saber qué hay al otro lado de esas llamadas.
+
+## Un socket es un descriptor con alguien al otro lado
+
+<Desarrolla tema="un-socket-por-dentro" />
+
+`socket` devuelve un 3, un <T id="descriptor-de-archivo">descriptor de archivo</T> como el que da `open`. Se lee con `read`, se escribe con `write` y se cierra con `close`. La diferencia está en lo que hay detrás del número. En lugar de un archivo hay un extremo de una conversación, con dos colas de bytes en la memoria del núcleo, una con lo que ha llegado y nadie ha leído y otra con lo que se ha escrito y todavía no se ha entregado. A ese extremo se le llama <Define id="socket">socket</Define>.
+
+La interfaz es la de Berkeley, y son ocho operaciones <F id="16_gui_2023_van_steen_tanenbaum_distributed_systems_4ed_slides" en="slides.04.pdf, diapositiva 21" />:
+
+<Comparativa titulo="Las ocho operaciones de un socket">
+
+| | Quién la usa | Qué hace el núcleo |
+|---|---|---|
+| **`socket`** | Los dos | Crea un extremo que todavía no está unido a nadie y da su descriptor |
+| **`bind`** | El servidor | Le pone una dirección y un puerto, para que lo encuentren |
+| **`listen`** | El servidor | Lo convierte en una puerta. Desde ahora admite conexiones y las pone en cola |
+| **`accept`** | El servidor | Saca la primera de la cola y da un descriptor nuevo para hablar con ella. Si no hay ninguna, espera |
+| **`connect`** | El cliente | Pide conexión a una dirección y un puerto |
+| **`send`** | Los dos | Copia bytes del programa a la cola de salida |
+| **`recv`** | Los dos | Copia bytes de la cola de entrada al programa. Si está vacía, espera |
+| **`close`** | Los dos | Suelta el extremo. Cuando no lo tiene abierto nadie más, avisa al otro lado |
+
+</Comparativa>
+
+Con un socket conectado, `write` y `read` hacen lo que `send` y `recv` sin opciones, y por eso el programa del principio no las nombra. Las líneas que más asustan en él son las de la dirección. Tócalas.
+
+<Diseccion id="dis-abrir-la-puerta" />
+
+En el programa hay dos sockets. `puerta` no transporta ni un byte, y solo sirve para que salgan de ella los demás. Cada `accept` da uno nuevo, y si se conectaran cien clientes habría 101 sockets abiertos. El núcleo sabe a cuál de los cien va cada paquete porque una conexión se distingue por cuatro números, la dirección y el puerto de cada lado, y los cien clientes no pueden coincidir en los cuatro.
+
+Lo que viaja por una conexión de este tipo es una fila de bytes, y nadie apunta dónde acababa cada `write`. Si el cliente manda `uno` y `dos` sin esperar, el servidor puede leer `unodos` de una vez, o `un` y luego `odos`. Quien necesite mensajes separados tiene que escribir en los propios bytes cuánto mide cada uno. Nuestro servidor se libra porque repite lo que llega sin entenderlo.
+
+### Conectarse a quien no contesta
+
+El segundo argumento de `listen` dice cuántas conexiones pueden esperar a que alguien las recoja. Este programa pone un 2 y no llama nunca a `accept`. Después intenta conectar seis clientes, y cada uno que lo consigue manda cuatro bytes. Como no dice ningún puerto, `bind` toma uno libre, y `getsockname` pregunta cuál. `SOCK_NONBLOCK` hace que `connect` y `write` no esperen, y que devuelvan un error si lo que se les pide no se puede hacer ahora mismo.
+
+<Codigo ejemplo="salir-del-proceso/cola" archivo="cola.c" />
+
+<Predice id="cola-de-listen" pregunta="Nadie ha llamado a `accept`. ¿Cuántos de los seis quedan conectados?" ejemplo="salir-del-proceso/cola" paso="ejecutar">
+  <Opcion salida="0 conectados y ningún accept">Ninguno</Opcion>
+  <Opcion salida="2 conectados y ningún accept">2</Opcion>
+  <Opcion salida="3 conectados y ningún accept">3</Opcion>
+  <Opcion salida="6 conectados y ningún accept">Los seis</Opcion>
+  <Respuesta>
+  Quien contesta al cliente es el núcleo de la máquina del servidor, y no espera al programa. Termina la conexión, la pone en la cola y guarda los bytes que lleguen.
+
+  <Salida ejemplo="salir-del-proceso/cola" paso="ejecutar" />
+
+  <Epi c="implementacion">Linux comprueba si las que esperan son *más* que el límite, y no si lo han alcanzado</Epi>, así que con un 2 caben tres. La línea está en `sk_acceptq_is_full`, en `include/net/sock.h`.
+  </Respuesta>
+</Predice>
+
+Un servidor puede estar parado en un punto de interrupción del depurador y sus clientes verán una conexión abierta y un `write` que ha salido bien. Que `write` devuelva 4 quiere decir que el núcleo ha aceptado cuatro bytes. Si alguien los ha leído solo lo puede decir la respuesta.
+
+<Epi c="implementacion">En Linux el número de `listen` cuenta las conexiones ya terminadas que nadie ha recogido, y el sistema lo recorta sin avisar a lo que diga `/proc/sys/net/core/somaxconn`, que desde Linux 5.4 vale 4096</Epi> <F id="man-pages-2026-listen" en="«NOTES»" />. Las que están a medio abrir van en otra cola. En <C id="pila-de-red" /> se ve qué se dicen las dos máquinas mientras tanto.
+
+## Dos procesos que se hablan sin salir de la máquina
+
+<Desarrolla tema="hablar-con-otro-proceso" />
+
+Un socket también sirve para hablar con otro <T id="proceso">proceso</T> de la misma máquina. Pasarle datos a otro proceso, sea como sea, se llama <Define id="comunicacion-entre-procesos">comunicación entre procesos</Define>. Hace falta porque, como viste en <C id="procesos" />, cada uno tiene su memoria y ninguno puede leer la del otro.
+
+Chrome abre las páginas en procesos aparte. En la versión que describe un libro de 2013, esos procesos no tocan la red. Cuando una página necesita una imagen, convierte la petición en una fila de bytes y se la manda al proceso principal del navegador, que es quien la descarga. En Linux esos bytes van por un `socketpair` <F id="16_lib_2013_posa_high_perf_networking_chrome" en="«Inter-process Communication and Multi-process Resource Loading»" />, una llamada que crea dos sockets ya unidos entre sí, sin puerto ni dirección. Como todo pasa por el proceso principal, puede limitar cuántas conexiones se abren y compartir la caché entre las páginas.
+
+Las bases de datos que atienden cada conexión con un proceso, como PostgreSQL, tienen otro problema. Todos sus procesos necesitan las mismas páginas del disco y la misma lista de cerrojos, y mandárselas de uno a otro sería copiarlas sin parar. Las ponen en memoria compartida, un trozo que el sistema coloca en el mapa de todos ellos <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§2.1.1, pág. 153" />. Lo que escribe uno lo ven los demás sin mandar nada. Los autores señalan el precio. Buena parte de lo que importa queda compartido, y se pierde una de las ventajas de tener procesos separados, que el error de uno no estropee a los otros <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§2.1.1, pág. 154" />.
+
+Con un programa se puede comparar. Un proceso le pasa a otro mil mensajes de 64 bytes, primero por un `socketpair` y después por un anillo en memoria compartida. El anillo es un array de ocho huecos con dos contadores. `cola` cuenta los mensajes que se han metido y `cabeza`, los que se han sacado. Cada contador lo escribe un solo proceso.
+
+<Codigo ejemplo="salir-del-proceso/mensajes" archivo="mensajes.c" region="anillo" />
+
+`_Atomic` avisa al compilador de que otro puede estar mirando esa variable, y de qué hace exactamente se ocupa <C id="ocurre-antes" />. La memoria sale de un `mmap` con `MAP_SHARED`, hecho antes de `fork`, como en <C id="archivos-en-memoria" />.
+
+<Predice id="llamadas-del-anillo" pregunta="Por el `socketpair`, `strace` cuenta 2000 llamadas para pasar los mil mensajes. ¿Y por el anillo?" ejemplo="salir-del-proceso/mensajes" paso="contar">
+  <Opcion salida="anillo: 0">0</Opcion>
+  <Opcion salida="anillo: 125">125, una por cada ocho mensajes</Opcion>
+  <Opcion salida="anillo: 1000">1000</Opcion>
+  <Respuesta>
+  <Salida ejemplo="salir-del-proceso/mensajes" paso="contar" />
+
+  Los dos procesos escriben y leen su propia memoria, y para eso no se pide permiso. El núcleo intervino una vez, al ponerles el mismo trozo en el mapa.
+  </Respuesta>
+</Predice>
+
+El anillo se ahorra las entradas en el núcleo, y a cambio cobra de otra manera. Mira los dos `while` sin cuerpo. Quien lo encuentra lleno, o vacío, da vueltas preguntando, y mientras las da ocupa un procesador entero. Si los mensajes llegan muy seguidos casi no espera. Si llega uno por segundo, gasta un segundo de procesador por mensaje. Para dormirse hasta que haya algo tendría que pedírselo al núcleo, y volverían las llamadas al sistema, aunque solo cuando no hay nada que hacer.
+
+<Comparativa titulo="Pasar un mensaje de 64 bytes a otro proceso">
+
+| | Por un `socketpair` | Por un anillo en memoria compartida |
+|---|---|---|
+| Llamadas al sistema | Dos, una en cada lado | Ninguna mientras los dos estén despiertos |
+| Copias | Dos, una de entrada al núcleo y otra de salida | Las que haga el programa. Aquí dos, y ninguna si el mensaje se construye ya en su hueco |
+| Si no hay nada que leer | El núcleo duerme al que espera y lo despierta | El que espera da vueltas, o pide dormirse con una llamada |
+| Si uno escribe donde no debe | El otro recibe un mensaje raro y puede rechazarlo | Le cambia la memoria al otro mientras la usa |
+
+</Comparativa>
+
+Guarda este anillo. Dentro de unas páginas vuelve a salir, con el núcleo en uno de los dos lados.
+
+## Cuando el límite pasó de la máquina al programa
+
+<Desarrolla tema="diez-mil-clientes" />
+
+En 1999, cdrom.com, uno de los sitios de descargas más visitados, tenía diez mil clientes conectados a la vez por una línea de un gigabit. Lo cuenta Dan Kegel en una página que empezó aquel año y siguió corrigiendo durante quince <F id="16_gui_1999_kegel_the_c10k_problem" en="«The C10K problem»" />. La página empieza diciendo que ya va siendo hora de que los servidores web hagan lo mismo. *C10K* son diez mil clientes, y <Define id="problema-c10k">problema C10K</Define> es el nombre que le quedó a conseguir que un solo servidor los atienda todos a la vez.
+
+Kegel hace la cuenta con una máquina que costaba unos 1200 dólares, y la hace para veinte mil. Tiene un procesador de 1000 MHz, 2 GB de memoria y una tarjeta de red de 1000 Mbit por segundo. Si se reparte a partes iguales, a cada cliente le tocan 50 000 ciclos por segundo, 100 KB de memoria y 50 kbit por segundo de red.
+
+Supón que cada uno pide cuatro kilobytes por segundo, que es el caso que pone él. Son 32 kbit y caben en los 50 de red. En 50 000 ciclos caben también de sobra las dos llamadas de nuestro servidor, incluso si cada una costara los dos mil ciclos que salían en esta máquina. Kegel concluye que el *hardware* «ya no es el cuello de botella» <F id="16_gui_1999_kegel_the_c10k_problem" en="«The C10K problem»" />.
+
+Falta mirar los 100 KB. La manera corriente de escribir un servidor era dar un hilo a cada cliente, y un hilo necesita una pila. Con pilas de 2 MB, un tamaño habitual entonces, y 1 GB de direcciones para el programa, en una máquina de 32 bits no cabían más de 512 <F id="16_gui_1999_kegel_the_c10k_problem" en="«4. Serve one client with each server thread»" />. Para diez mil harían falta veinte veces más direcciones de las que había, y el procesador se quedaba casi sin usar.
+
+<Nota titulo="Qué parte de esa cuenta es de 1999">
+
+El dato de cdrom.com es de 1999. Los precios y los megahercios son los de la versión de la página que se conserva, que Kegel retocó por última vez en 2014, con una corrección menor en 2019. El reparto vale igual con otros números, y al final del capítulo lo haces con los de tu máquina.
+
+</Nota>
+
+## Un hilo para cada cliente, o uno para todos
+
+<Desarrolla tema="repartir-clientes-entre-hilos" />
+
+Hoy la cuenta de los hilos sale de otra manera. En <C id="hilos" /> medimos que uno dormido ocupa unos 36 KB entre lo suyo y lo que el núcleo guarda de él, y las direcciones de un proceso de 64 bits no se acaban. Diez mil hilos son 360 MB. Dar un hilo a cada cliente sigue siendo la forma más fácil de escribir un servidor, y para muchos basta. Cada cliente tiene su hilo, con el bucle del principio dentro.
+
+<Codigo ejemplo="salir-del-proceso/cuatro-ecos" archivo="hilos.c" region="servir" />
+
+La otra forma es que un hilo atienda a muchos. No puede llamar a `read` sin más, porque si ese cliente está callado se queda dormido y los demás esperan con él. Tiene que preguntar antes cuáles tienen algo que leer. En Linux eso se hace con `epoll`. `epoll_create1` crea una lista vacía dentro del núcleo y devuelve un descriptor para manejarla. `epoll_ctl` añade un socket a la lista y dice qué interesa de él, aquí `EPOLLIN`, que haya algo que leer. `epoll_wait` duerme hasta que alguno lo tenga y deja en `listos` cuáles son.
+
+<Codigo ejemplo="salir-del-proceso/cuatro-ecos" archivo="nivel.c" />
+
+En `data.fd` el programa apunta lo que quiera, y el núcleo se lo devuelve tal cual con el aviso. Aquí es el descriptor, para saber de quién se habla. El −1 de `epoll_wait` significa que no hay prisa y que espere lo que haga falta.
+
+Este servidor tiene suerte, porque repetir lo que llega no obliga a recordar nada. Uno de verdad lee media petición, se va a atender a otro y vuelve un rato después. Lo que en la versión con hilos estaba en las variables locales de cada pila hay que guardarlo ahora en algún sitio, normalmente un `struct` por cliente con lo leído hasta el momento y el punto por el que iba. De ordenar ese código trata <C id="patrones-de-concurrencia" />, y <C id="asincronia" /> cuenta cómo un lenguaje puede escribirlo por ti.
+
+Kegel enumera más maneras de mezclar hilos y avisos, y dice que cinco combinaciones parecían las más usadas <F id="16_gui_1999_kegel_the_c10k_problem" en="«I/O Strategies»" />:
+
+<Comparativa titulo="Las cinco combinaciones de Kegel">
+
+| | Quién espera a los clientes | Qué dice el núcleo | Ejemplos de su página |
+|---|---|---|---|
+| Muchos clientes por hilo, aviso por nivel | Un hilo, con `poll` o similar | Este descriptor está listo | `select`, `poll`, `/dev/poll` |
+| Muchos clientes por hilo, aviso por flanco | Un hilo | Este descriptor acaba de cambiar | `kqueue`, `epoll` |
+| Muchos clientes por hilo, E/S asíncrona | Nadie. El hilo se entera al acabar | Esta operación ha terminado | `aio_read`, los puertos de terminación de Windows |
+| Un hilo por cliente | Cada hilo, dormido en su `read` | Aquí tienes los bytes | Java con hilos del sistema |
+| El servidor dentro del núcleo | El propio núcleo | No hay a quién decírselo | khttpd y TUX, de Linux |
+
+</Comparativa>
+
+La última suena drástica, y lo es. Un servidor metido en el núcleo no cruza ninguna frontera, y un error suyo tira la máquina. Kegel cuenta que en la lista de correo de Linux se prefirió otra cosa, añadir al núcleo los ganchos más pequeños posibles para que cualquier servidor corriente fuera más rápido <F id="16_gui_1999_kegel_the_c10k_problem" en="«5. Build the server code into the kernel»" />. Las otras cuatro se separan por lo que dice el núcleo y por cuándo lo dice.
+
+## El núcleo puede avisar antes o después
+
+<Desarrolla tema="aviso-de-listo-o-de-terminado" />
+
+`epoll_wait` dice que *ya se puede* leer. Los bytes siguen en la memoria del núcleo y falta ir a por ellos con `read`. Eso es un <Define id="aviso-de-disponibilidad">aviso de disponibilidad</Define>. La otra posibilidad es encargar la lectura entera, con el búfer en el que hay que dejarla, y que el núcleo hable cuando los bytes estén puestos. Entonces es un <Define id="aviso-de-terminacion">aviso de terminación</Define>.
+
+<Secuencia id="sec-listo-y-terminado" />
+
+De esa diferencia salen otras tres.
+
+El primer aviso puede ser falso al llegar. Entre que el núcleo lo da y el programa llega a `read` ha pasado un rato, y otro hilo ha podido leer esos bytes. Kegel avisa de que es solo una pista <F id="16_gui_1999_kegel_the_c10k_problem" en="«1. Serve many clients with each thread…»" />, y por eso los servidores de este tipo ponen sus sockets en modo no bloqueante. Si la pista falla, `read` contesta que ahora no hay nada y el hilo sigue con otro.
+
+El segundo necesita que el búfer exista desde el principio. Diez mil clientes callados son diez mil lecturas encargadas, cada una con su trozo de memoria esperando. Mientras dura el encargo esa memoria es del núcleo, y el programa no puede reutilizarla ni liberarla. Con el primer aviso basta un `trozo` para todos, porque se usa en el momento.
+
+Y con los archivos del disco solo sirve el segundo. Un archivo corriente cuenta siempre como listo, aunque para leerlo haya que esperar al disco. `epoll` ni siquiera admite uno en su lista:
+
+<Salida ejemplo="salir-del-proceso/descriptores" paso="disco" />
+
+Es el agujero de los servidores de un solo hilo. La primera vez que uno necesita una página que no está en la memoria, `read` lo duerme y con él se paran todos los clientes, también los que no querían nada del disco <F id="16_gui_1999_kegel_the_c10k_problem" en="«1. Serve many clients with each thread…»" />.
+
+Un programa montado sobre el primer aviso es un <T id="reactor">Reactor</T>, y montado sobre el segundo, un <T id="proactor">Proactor</T>. En <C id="patrones-de-concurrencia" /> los viste desde el programa. Lo que los separa es qué sabe hacer el núcleo que tienen debajo.
+
+### Lo que `poll` repite en cada pregunta
+
+A `poll` se le pasa la lista entera de descriptores cada vez, y el núcleo los mira uno por uno. Con diez mil clientes y tres activos, cada pregunta son diez mil comprobaciones para encontrar tres. Kegel dice que no tiene un límite fijo, pero que a partir de unos pocos miles se vuelve lento <F id="16_gui_1999_kegel_the_c10k_problem" en="«The traditional poll()»" />. `epoll` guarda la lista en el núcleo. Cuando llega un paquete a un socket, el núcleo lo apunta en la de los que están listos, y `epoll_wait` solo tiene que recogerla. El trabajo depende de los clientes que hablan y no de los que hay.
+
+## Un aviso que no se repite
+
+<Desarrolla tema="por-nivel-o-por-flanco" />
+
+Queda decidir qué pasa si el programa no lee todo lo que había. Aquí llegan diez bytes por un socket y el programa los lee de cuatro en cuatro, preguntando a `epoll_wait` antes de cada lectura. Pregunta cuatro veces, y cada una espera 50 milisegundos como mucho. Lo hace primero con las opciones de siempre y después con `EPOLLET`.
+
+<Codigo ejemplo="salir-del-proceso/flanco" archivo="flanco.c" />
+
+<Salida ejemplo="salir-del-proceso/flanco" paso="nivel" />
+
+<Predice id="flanco" pregunta="Con `EPOLLET`, después de leer los cuatro primeros bytes, ¿qué dice `epoll_wait` de los seis que quedan?" ejemplo="salir-del-proceso/flanco" paso="flanco">
+  <Opcion>Avisa dos veces más, igual que antes</Opcion>
+  <Opcion>Avisa una vez más</Opcion>
+  <Opcion correcta>Nada</Opcion>
+  <Respuesta>
+  <Salida ejemplo="salir-del-proceso/flanco" paso="flanco" />
+
+  Los seis bytes siguen en el socket. Como no ha llegado ninguno nuevo, el núcleo no tiene nada que contar.
+  </Respuesta>
+</Predice>
+
+Con un <Define id="aviso-por-nivel">aviso por nivel</Define>, el núcleo contesta a «¿hay algo que leer?», y la respuesta es sí mientras quede un byte. Con un <Define id="aviso-por-flanco">aviso por flanco</Define> contesta a «¿ha llegado algo desde la última vez que te avisé?». Los nombres vienen de los circuitos, donde una entrada puede reaccionar a que un cable *esté* a 1 o a que *pase* de 0 a 1. Kegel cuenta que los trajo Jonathan Lemon en el año 2000, en su artículo sobre `kqueue` <F id="16_gui_1999_kegel_the_c10k_problem" en="«1. Serve many clients with each thread…»" />.
+
+El error típico ya lo has visto. El programa lee una parte, vuelve a esperar y no se entera de que quedan datos hasta que llegue algo más. Si el cliente está esperando una respuesta para mandarlo, se quedan los dos parados para siempre. Kegel lo resume diciendo que, si pierdes un solo aviso, «la conexión a la que correspondía se queda atascada para siempre» <F id="16_gui_1999_kegel_the_c10k_problem" en="«2. Serve many clients with each thread…»" />. Y es de los que no salen en las pruebas, donde los mensajes son cortos y caben en una lectura.
+
+El manual da la receta. El descriptor, en modo no bloqueante, y no volver a esperar hasta que `read` conteste `EAGAIN`, que quiere decir que ahora no hay nada <F id="man-pages-2026-epoll" en="«Level-triggered and edge-triggered»" />.
+
+<Codigo ejemplo="salir-del-proceso/cuatro-ecos" archivo="flanco.c" region="servir" />
+
+Esa última lectura, la que contesta que no hay nada, es una llamada al sistema más por cada aviso. Hacerla siempre es lo más fácil de hacer bien, y no es obligatorio. En un socket como estos, si pides 128 bytes y `read` trae 64, ya sabes que lo has vaciado, y el manual lo da por bueno <F id="man-pages-2026-epoll" en="«Questions and answers»" />. Quien se la ahorra tiene que cuidar un caso. Si los últimos bytes y el cierre llegan juntos, hay un solo aviso, la lectura corta trae los bytes y nadie vuelve a decir que el otro ha colgado. Para enterarse hay que pedir también `EPOLLRDHUP`, que viene en el mismo aviso.
+
+A cambio de ese cuidado, el núcleo no repite. Se nota cuando varios hilos esperan sobre la misma lista. Por flanco, cada aviso despierta a uno solo <F id="man-pages-2026-epoll" en="«Level-triggered and edge-triggered»" />, y con el otro modo pueden despertarse varios para encontrar trabajo solo para uno. En un servidor de un hilo, el aviso por nivel es más fácil de usar bien y no pierde casi nada.
+
+## Lo primero que se acaba son los descriptores
+
+<Desarrolla tema="limites-del-sistema" />
+
+Cada cliente es un descriptor abierto, y su número por proceso tiene un tope. Este servidor lo gasta a propósito. Tiene un cliente en la puerta, abre todos los descriptores que puede y después hace lo de siempre, esperar y aceptar.
+
+<Codigo ejemplo="salir-del-proceso/descriptores" archivo="descriptores.c" region="lleno" />
+
+<Salida ejemplo="salir-del-proceso/descriptores" paso="ejecutar" />
+
+`accept` falla y la conexión sigue en la cola, así que la puerta sigue lista. `epoll_wait` vuelve al instante, `accept` vuelve a fallar, y el servidor se pone al 100 % de un procesador sin atender a nadie, justo cuando más clientes tiene. La salida es dejar de vigilar la puerta mientras no se cierre alguna conexión.
+
+El tope se ve con `ulimit -n`, y un proceso puede subirse el suyo con `setrlimit` hasta el que le haya puesto quien administra la máquina. Hay más topes en el camino. Estos son los de la máquina de las pruebas, en diciembre de 2026, dentro del encierro en el que se ejecutan los programas del libro:
+
+<Salida ejemplo="salir-del-proceso/descriptores" paso="topes" />
+
+Cuando alguien te dé una cifra de estas, pregunta de cuándo es. En la página de Kegel, los núcleos antiguos de la serie 2.2 no pasaban de 1024 archivos por proceso, y un Red Hat 8 con el núcleo 2.4 venía con 2047 hilos para la máquina entera <F id="16_gui_1999_kegel_the_c10k_problem" en="«Limits on open filehandles» y «Limits on threads»" />. En esta caben más de doscientos mil. La pila de cada hilo tampoco se comporta igual, porque los 8 MB que aparta son direcciones y solo ocupan memoria las páginas que se tocan. Con 32 bits se acababan las direcciones. Con 64, lo que manda es la memoria.
+
+El penúltimo se nota poco y corta igual. Cada pila son dos trozos en el mapa del proceso, uno para usarla y otro que detecta si se desborda, y Linux cuenta los trozos. Kegel ya avisaba de que habría que subir `max_map_count` para pasar de unos 32 000 hilos <F id="16_gui_1999_kegel_the_c10k_problem" en="«Limits on threads»" />.
+
+## Cada byte se copia más de una vez
+
+<Desarrolla tema="copias-por-el-camino" />
+
+Pasemos de los clientes callados a los que piden algo grande. Un servidor manda una foto de un mebibyte leyéndola a trozos de 4096 bytes y escribiendo cada uno en el socket. El otro camino es `sendfile`, que recibe los dos descriptores y le encarga el viaje entero al núcleo.
+
+<Codigo ejemplo="salir-del-proceso/copias" archivo="copias.c" region="enviar" />
+
+<Salida ejemplo="salir-del-proceso/copias" paso="contar" />
+
+De 513 llamadas a una. Pero lo que más cambia no sale en `strace`. Sigue el primer camino con un trozo en la mano. El disco deja los bytes en la <T id="cache-de-paginas">caché de páginas</T>, en memoria del núcleo. `read` los copia a `trozo`. `write` los copia de `trozo` a la cola de salida del socket, otra vez en memoria del núcleo. La tarjeta de red los lee de allí. Los bytes han pasado dos veces por el procesador para acabar en el mismo lado en el que estaban, y el programa no los ha mirado.
+
+`sendfile` ni los lleva al programa ni los trae de vuelta. ¿Los copia al menos de un sitio del núcleo a otro? Se puede averiguar con un poco de mala idea. Este programa manda tres letras, `sol`, y antes de que nadie las lea cambia el archivo y pone `mar`.
+
+<Codigo ejemplo="salir-del-proceso/copias" archivo="tarde.c" />
+
+Con `read` y `write` llega lo que había al enviar:
+
+<Salida ejemplo="salir-del-proceso/copias" paso="tarde-write" />
+
+<Predice id="sol-o-mar" pregunta="¿Y con `sendfile`?" ejemplo="salir-del-proceso/copias" paso="tarde-sendfile">
+  <Opcion salida="llega «sol»">Llega `sol`, porque se envió antes del cambio</Opcion>
+  <Opcion salida="llega «mar»">Llega `mar`</Opcion>
+  <Opcion>No llega nada. El núcleo se da cuenta y lo anula</Opcion>
+  <Respuesta>
+  <Salida ejemplo="salir-del-proceso/copias" paso="tarde-sendfile" />
+
+  En la cola del socket no hay letras. Está apuntada la página de la caché en la que viven, y esa página es también el archivo. Quien lee después ve lo que haya en ese momento.
+  </Respuesta>
+</Predice>
+
+Lo que se envía es la propia página del archivo, y de ahí sale una obligación que está en el manual. Con un socket o una tubería que sepan no copiar, el trozo enviado no se puede tocar hasta que el otro lado lo haya leído <F id="man-pages-2026-sendfile" en="«NOTES»" />. Y `sendfile` no te dice cuándo ha ocurrido.
+
+<Comparativa titulo="Los viajes de un trozo, del disco a la red">
+
+| | Con `read` y `write` | Con `sendfile` |
+|---|---|---|
+| Del disco a la caché de páginas | Lo hace el disco | Lo hace el disco |
+| De la caché de páginas al programa | Lo copia el procesador | No ocurre |
+| Del programa al socket | Lo copia el procesador | Se apunta la página, si el socket y la tarjeta lo admiten |
+| Del socket a la tarjeta de red | Lo lee la tarjeta | Lo lee la tarjeta |
+
+</Comparativa>
+
+A mandar datos sin que el procesador los copie entre el programa y el núcleo se le llama <Define id="copia-cero">copia cero</Define>. El nombre promete demasiado, porque los bytes siguen yendo del disco a la memoria y de la memoria a la tarjeta. Cuando alguien lo diga, pregunta qué copia se ha quitado. Kegel lo define con más cuidado, dejar las copias en el mínimo que pide el aparato, y recoge el aviso de Alan Cox de que a veces no merece la pena <F id="16_gui_1999_kegel_the_c10k_problem" en="«Other tips»" />.
+
+No merecerla tiene hoy una cifra. Linux también sabe mandar sin copiar la memoria del propio programa, con `MSG_ZEROCOPY`. Para eso tiene que sujetar sus páginas, llevar la cuenta de quién las usa y avisar cuando se puedan volver a escribir, y su documentación dice que en general solo compensa a partir de unos 10 KB por envío <F id="linux-2025-msg-zerocopy-6-18" en="«Opportunity and Caveats»" />. Copiar 64 bytes cuesta menos que organizarse para no copiarlos.
+
+## Una llamada asíncrona que se queda esperando
+
+<Desarrolla tema="lo-que-fallaba-de-aio" />
+
+Linux tiene desde la versión 2.5.32 una E/S asíncrona propia, conocida como *aio* <F id="16_gui_1999_kegel_the_c10k_problem" en="«3. Serve many clients with each server thread, and use asynchronous I/O»" />. Con `io_submit` se encargan operaciones y con `io_getevents` se recogen terminadas. Aquí se encarga leer una letra de una tubería vacía. `alarm(1)` pide que dentro de un segundo llegue una <T id="senal">señal</T>, y la función `alarma` escribe una frase cuando llega.
+
+<Codigo ejemplo="salir-del-proceso/aio" archivo="aio.c" />
+
+<Predice id="aio-asincrona" pregunta="`io_submit` encarga y vuelve. ¿Qué sale por pantalla?" ejemplo="salir-del-proceso/aio" paso="ejecutar">
+  <Opcion>«ha vuelto», y nada más</Opcion>
+  <Opcion>«ha vuelto», y un segundo después, la frase de la alarma</Opcion>
+  <Opcion correcta>Un segundo de silencio, la frase de la alarma y «ha vuelto»</Opcion>
+  <Respuesta>
+  <Salida ejemplo="salir-del-proceso/aio" paso="ejecutar" />
+
+  `io_submit` se ha puesto a leer de la tubería y se ha dormido, como habría hecho `read`. Si no llega la señal, sigue ahí.
+  </Respuesta>
+</Predice>
+
+En 2019, Jens Axboe, que ya había intentado arreglarla en 2010, puso por escrito lo que fallaba <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§1.0, pág. 1" />:
+
+- Solo es asíncrona con `O_DIRECT`, la opción que se salta la caché de páginas y obliga a leer en trozos alineados. Con lo demás se comporta como una llamada corriente, igual que con la tubería.
+- Hasta con `O_DIRECT` se para a veces. Si hace falta leer del disco dónde está el archivo, o si el aparato tiene todos sus huecos ocupados, `io_submit` espera.
+- Copia demasiado para una operación que presume de no copiar los datos. Se ve en el tamaño de sus tres piezas:
+
+<Salida ejemplo="salir-del-proceso/aio" paso="bytes" />
+
+Son 104 bytes por operación. Y por cada una hay que entrar dos veces en el núcleo, una para encargarla y otra para enterarse de que ha acabado. Axboe añade que después de <T id="meltdown">Meltdown</T> y <T id="spectre">Spectre</T> esos cruces se habían encarecido mucho.
+
+Volvió a intentarlo por dentro y el trabajo llegó bastante lejos. Lo abandonó porque solo resolvía uno de los problemas y complicaba una interfaz que ya era difícil de usar, y empezó otra desde cero <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§2.0, pág. 2" />.
+
+## Un anillo que comparten el programa y el núcleo
+
+<Desarrolla tema="dos-anillos-compartidos" />
+
+Si no quieres copias, los dos lados tienen que mirar la misma memoria. Y si la miran a la vez, tienen que ponerse de acuerdo en quién escribe cuándo. Un cerrojo no servía, porque dormirse esperándolo es una llamada al sistema, y se trataba de quitarlas <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§4.0, pág. 3" />. Axboe acabó en el anillo de `mensajes.c`, un array con dos contadores y un solo proceso escribiendo en cada uno.
+
+<Hito id="ms-2019-iouring-and-fork-rethink">`io_uring`</Hito> tiene dos. Por el *anillo de envío* van las peticiones, que escribe el programa y recoge el núcleo. Por el *anillo de terminación* van las respuestas, que escribe el núcleo y recoge el programa. En los dos, quien mete mueve la cola y quien saca mueve la cabeza. Nadie escribe nunca el contador del otro, y por eso no hace falta ningún cerrojo.
+
+<Lamina id="lam-anillos-de-io-uring" />
+
+En los programas que siguen no hay ninguna biblioteca, para que se vea todo. Crear los anillos es una llamada, `io_uring_setup`, que devuelve un descriptor y rellena una ficha con el sitio de cada cosa. Después, dos `mmap` sobre ese descriptor ponen la memoria en el mapa del programa, uno con los dos anillos y otro con las entradas de envío. A partir de ahí todo son punteros a sitios de esa memoria, uno por contador.
+
+<Codigo ejemplo="salir-del-proceso/anillos" archivo="anillo.h" region="abrir" />
+
+En esta máquina, con ocho huecos de envío, el trozo de los anillos queda así, contando los bytes desde su principio:
+
+<Salida ejemplo="salir-del-proceso/anillos" paso="mapa" />
+
+Para pedir algo se rellena una entrada, se apunta su posición en el anillo y se adelanta la cola:
+
+<Codigo ejemplo="salir-del-proceso/anillos" archivo="anillo.h" region="pedir" />
+
+Con la entrada escrita y la cola movida, el núcleo no se ha enterado de nada todavía. Hay que decírselo con `io_uring_enter`, que lleva dos números, cuántas peticiones nuevas hay y a cuántas respuestas quieres esperar. Pueden ser cien y cero, o cero y una.
+
+<Codigo ejemplo="salir-del-proceso/anillos" archivo="anillo.h" region="entrar" />
+
+Una respuesta se recoge al revés. Se mira si la cola del núcleo se ha movido, se lee la entrada y se adelanta la cabeza para devolverle el hueco:
+
+<Codigo ejemplo="salir-del-proceso/anillos" archivo="anillo.h" region="recoger" />
+
+`memory_order_release` y `memory_order_acquire` tienen su apartado más abajo. Con esas cuatro funciones, este programa escribe `hola` en la terminal y va enseñando los contadores de los dos anillos, cabeza y cola, después de cada paso:
+
+<Codigo ejemplo="salir-del-proceso/anillos" archivo="una.c" />
+
+<Salida ejemplo="salir-del-proceso/anillos" paso="una" />
+
+Léelo de arriba abajo. El programa sube la cola de envío. El núcleo, al entrar, sube la cabeza de envío y la cola de terminación. El programa sube la cabeza de terminación. Cuando en un anillo los dos números coinciden, está vacío. `res` trae lo que habría devuelto `write`, un 5, o un número de error en negativo si algo hubiera ido mal.
+
+<Nota titulo="Si io_uring_setup contesta «Operation not permitted»">
+
+No es culpa del programa. Un administrador puede prohibir `io_uring` en su máquina con `kernel.io_uring_disabled`, para que el núcleo tenga menos puertas por las que atacarlo <F id="linux-2025-sysctl-kernel-6-18" en="«io_uring_disabled»" />.
+
+</Nota>
+
+## Contadores que nadie pone a cero
+
+<Desarrolla tema="contadores-que-dan-la-vuelta" />
+
+En un anillo de ocho huecos, lo natural parece que la cabeza y la cola vayan de 0 a 7 y vuelvan a 0. Trae un problema. Con las dos en 3, ¿el anillo está vacío o tiene ocho entradas? Habría que dejar siempre un hueco sin usar o llevar una bandera aparte que diga «lleno», y mantenerla entre dos.
+
+`io_uring` los deja subir. Son enteros de 32 bits sin signo que cuentan todo lo que ha pasado por el anillo desde que se creó, y Axboe los llama *free flowing* <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§4.2, pág. 5" />. Con la cabeza en 3 y la cola en 3 está vacío. Con la cabeza en 3 y la cola en 11 está lleno. La resta dice cuántas entradas hay, y la posición sale de quedarse con los últimos bits, que es lo que hace `cola & mascara` con una máscara de 7.
+
+Un entero de 32 bits se acaba. A un millón de operaciones por segundo dura algo más de una hora, y entonces pasa de 4 294 967 295 a 0. En C, con enteros sin signo, eso está definido y la cuenta sigue bien. Prueba a poner la cabeza justo antes de la vuelta y la cola justo después:
+
+<Ecuacion id="ec-entradas-en-el-anillo" />
+
+La posición también tiene que aguantar la vuelta. Este programa recorre un anillo de ocho huecos y otro de diez con un contador al que le faltan cuatro para volver a cero.
+
+<Codigo ejemplo="salir-del-proceso/vuelta" archivo="vuelta.c" />
+
+<Predice id="diez-huecos" pregunta="En el de ocho, las posiciones son 4, 5, 6, 7, 0, 1, 2 y 3. ¿Y en el de diez?" ejemplo="salir-del-proceso/vuelta" paso="ejecutar">
+  <Opcion salida="10 huecos: 2 3 4 5 6 7 8 9">2, 3, 4, 5, 6, 7, 8 y 9</Opcion>
+  <Opcion salida="10 huecos: 6 7 8 9 0 1 2 3">6, 7, 8, 9, 0, 1, 2 y 3</Opcion>
+  <Opcion salida="10 huecos: 2 3 4 5 0 1 2 3">2, 3, 4, 5, 0, 1, 2 y 3</Opcion>
+  <Respuesta>
+  <Salida ejemplo="salir-del-proceso/vuelta" paso="ejecutar" />
+
+  Del 5 salta al 0. Los huecos del 6 al 9 se quedan sin usar, y las entradas nuevas caen encima de otras que quizá nadie ha recogido.
+  </Respuesta>
+</Predice>
+
+2³² es múltiplo de 8 y no de 10. Solo con un tamaño que lo divida se empalman bien el final de una vuelta y el principio de la siguiente, y los divisores de 2³² son las <T id="potencia-de-dos">potencias de dos</T>. Este fallo habría aparecido una vez cada hora larga, en producción y sin dejar rastro. Con el tamaño obligado a ser potencia de dos no puede ocurrir, y de paso el resto de la división se vuelve un `&`.
+
+## Una petición entera cabe en una línea de caché
+
+<Desarrolla tema="entradas-de-envio-y-terminacion" />
+
+Cada entrada de envío mide 64 bytes, los de una <T id="linea-de-cache">línea de caché</T>, y tiene que servir para pedir cualquier cosa. Una lectura necesita saber qué hacer, con qué descriptor, desde qué byte del archivo, dónde dejar los datos y cuántos caben. Estos son los bytes de una escritura de 5 bytes en el descriptor 1, a partir del 4096, con una dirección inventada:
+
+<Salida ejemplo="salir-del-proceso/anillos" paso="bytes" />
+
+`17` es 23, el número de `IORING_OP_WRITE`. Los números van con el byte bajo delante, y por eso `00 10 00 00` es 4096. Busca el descriptor, la dirección y la longitud antes de abrir la pieza que viene, que pone nombre a cada byte.
+
+<RayosX id="rx-entrada-de-envio" />
+
+El último campo con algo dentro, `e3 07`, es 2019 y se llama `user_data`. El núcleo no lo mira. Lo copia en la respuesta, y con eso sabes de qué petición es cada una, porque llegan en cualquier orden. Lo corriente es poner ahí la dirección del `struct` del cliente. En el texto de Axboe, los últimos 24 bytes de la entrada eran casi todos relleno, guardado para el futuro <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§4.1, pág. 4" />. Hoy lo usan operaciones que en 2019 no existían, y la entrada sigue midiendo lo mismo.
+
+La respuesta es más corta. `user_data`, el resultado y unas banderas:
+
+<Salida ejemplo="salir-del-proceso/anillos" paso="campos" />
+
+Compara con los 104 bytes que copiaba aio. Aquí el programa escribe 64 y el núcleo 16, una vez cada uno y en el sitio definitivo.
+
+## Un índice entre el anillo y las peticiones
+
+<Desarrolla tema="array-de-indices" />
+
+Vuelve a `pedir`. La entrada se escribe en `entradas[donde]` y luego hay una línea que parece sobrar, `indices[donde] = donde`. El anillo de envío no contiene peticiones. Contiene números, y cada número dice en qué puesto de otro array está la petición. Nuestro programa escribe siempre el 5 en el puesto 5.
+
+Axboe reconoce que al principio resulta raro y da el motivo. Hay programas que ya guardaban sus peticiones dentro de estructuras propias, cada una en un puesto fijo. Con el array de índices pueden preparar las entradas en el orden que quieran, dejarlas donde están y mandar varias de golpe escribiendo solo sus números <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§4.2, pág. 6" />. El anillo de terminación no lo lleva. Allí escribe solo el núcleo, y va siempre seguido.
+
+Quien no lo necesita lo paga igual, con una escritura por su parte y una lectura por la del núcleo. Desde Linux 6.6 se puede crear el anillo con `IORING_SETUP_NO_SQARRAY`, y entonces las entradas se recogen por orden y el array desaparece <F id="axboe-2025-io-uring-setup-2-12" en="IORING_SETUP_NO_SQARRAY" />.
+
+## La cola tiene que moverse la última
+
+<Desarrolla tema="barreras-con-el-nucleo" />
+
+En cuanto la cola sube, el núcleo puede leer la entrada. Si en ese momento está a medio escribir, leerá medio encargo, por ejemplo la operación de ahora con la dirección de la vez anterior. En el código la cola va al final y parece que con eso basta. Aquí están las dos versiones, con una entrada de solo dos campos. En la primera, `cola` es una variable corriente. En la segunda se escribe con `memory_order_release`.
+
+<Codigo ejemplo="salir-del-proceso/barrera" archivo="avisar.c" />
+
+<Predice id="quien-va-primero" pregunta="GCC compila `sin_barrera` con `-O2` para x86-64. ¿En qué orden quedan las tres escrituras?">
+  <Opcion>`operacion`, `fd` y `cola`, como en el programa</Opcion>
+  <Opcion correcta>`cola`, `operacion` y `fd`</Opcion>
+  <Opcion>`fd`, `operacion` y `cola`</Opcion>
+  <Respuesta>
+  En `sin_barrera`, la primera escritura es la de `movl %eax, cola(%rip)`, y las de los dos campos van detrás. En `con_barrera` la cola va la última.
+
+  <Salida ejemplo="salir-del-proceso/barrera" paso="gcc" />
+  </Respuesta>
+</Predice>
+
+GCC ha adelantado la cola, y no ha hecho nada prohibido. Para un programa de un solo hilo, el orden en que se escriben tres variables distintas no se nota. El cambio lo hace la pasada que recoloca las instrucciones para que el procesador no tenga que esperar entre una y otra. Si se la quitas, con `-fno-schedule-insns2`, las tres salen en el orden del programa. Que alguien mire desde fuera es justo lo que no le has dicho.
+
+Para ver el destrozo hacen falta dos hilos, uno que escribe entradas y otro que las lee en cuanto se mueve la cola y comprueba si están completas. Son dos millones, compiladas primero con `-O1`, que en este caso respeta el orden, y después con `-O2`:
+
+<Salida ejemplo="salir-del-proceso/barrera" paso="sin-optimizar" />
+
+<Salida ejemplo="salir-del-proceso/barrera" paso="optimizando" />
+
+El número cambia en cada ejecución. Un error que sale en cuatro de cada cien es fácil de encontrar. Lo malo es el que sale en una de cada mil millones, y con otro lector, otra máquina u otra versión del compilador puede ser ese.
+
+Aunque el compilador respete el orden, falta el procesador. Un x86-64 deja ver sus escrituras en el orden en que las hizo. Un ARM puede enseñarlas en otro, y ahí el `release` tiene que convertirse en una instrucción distinta. Clang, para AArch64, usa `stlr` en lugar de `str`:
+
+<Salida ejemplo="salir-del-proceso/barrera" paso="arm" />
+
+Con `stlr`, esta escritura no se ve antes que las que van delante de ella en el programa. Quien la lea tiene que hacer su parte, y no adelantar la lectura de la entrada a la de la cola. Axboe lo explica con dos <T id="barrera-de-memoria">barreras</T>, una de escritura antes de mover la cola, porque sin ella «el núcleo podría estar viendo una entrada a medio escribir», y otra de lectura en quien mira la cola del otro <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§6.0, págs. 10 y 11" />. En nuestro código la segunda es el `memory_order_acquire` de `recoger`. La pareja entera se estudia en <C id="acquire-y-release" />.
+
+En este instrumento haces de los dos. Mete y saca entradas paso a paso, mira subir los contadores y acércalos a la vuelta. Después quita la barrera y deja que las escrituras se cuelen unas delante de otras.
+
+<Instrumento id="ins-anillo-compartido" escena="sin-barrera" />
+
+## La petición se puede borrar antes de que se cumpla
+
+<Desarrolla tema="vida-de-una-entrada" />
+
+Este programa pide dos lecturas a la vez y no espera a ninguna. La 1 es de una tubería vacía. La 2, de un archivo que ya está en la caché de páginas. Nada más volver de `io_uring_enter` llena las dos entradas de unos, como si fuera a usarlas para otra cosa.
+
+<Codigo ejemplo="salir-del-proceso/anillos" archivo="pendiente.c" />
+
+<Salida ejemplo="salir-del-proceso/anillos" paso="pendiente" />
+
+La lectura de la tubería seguía pendiente cuando se borró su entrada, y ha salido bien. El hueco es tuyo en cuanto el núcleo adelanta la cabeza de envío. Lo que necesite después ya lo tiene copiado <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§4.2, pág. 6" />. El búfer es otra cosa. `del_tubo` sigue prestado hasta que llegue la respuesta, y si fuera una variable de una función que ya ha terminado, el núcleo escribiría encima de otra.
+
+Fíjate también en el orden. La 1 se pidió antes y ha contestado después, y mientras tanto el programa siguió. La misma lectura que dejó dormida a `io_submit` aquí no ha dormido a nadie. Y la 2, que ya tenía sus bytes en la memoria, estaba contestada antes de que `io_uring_enter` volviera.
+
+Como las entradas se liberan pronto, puede haber muchas más peticiones pendientes que huecos en el anillo de envío, y todas acabarán contestando. Por eso el de terminación mide el doble si no se dice otra cosa. El doble tampoco es infinito. Aquí hay cuatro huecos de envío y ocho de terminación, y se piden doce operaciones que no hacen nada, sin recoger ninguna respuesta:
+
+<Codigo ejemplo="salir-del-proceso/anillos" archivo="desbordar.c" />
+
+<Predice id="desbordar" pregunta="Se recogen las ocho que caben y se vuelve a entrar en el núcleo sin pedir nada. ¿Cuántas respuestas se han perdido?" ejemplo="salir-del-proceso/anillos" paso="desbordar">
+  <Opcion salida="ya son 8">Cuatro</Opcion>
+  <Opcion salida="ya son 11">Una</Opcion>
+  <Opcion salida="ya son 12">Ninguna</Opcion>
+  <Respuesta>
+  <Salida ejemplo="salir-del-proceso/anillos" paso="desbordar" />
+
+  Las cuatro que no cabían las guardó el núcleo en su memoria, encendió una bandera para decirlo y las pasó al anillo cuando hubo sitio.
+  </Respuesta>
+</Predice>
+
+En 2019, las que no cabían se perdían, y Axboe avisaba de que evitarlo era cosa del programa. <Epi c="implementacion">Desde Linux 5.5 el núcleo las guarda, y solo tira alguna si se queda sin memoria</Epi> <F id="axboe-2025-io-uring-setup-2-12" en="IORING_FEAT_NODROP" />. Aun así conviene que no pase. Guardarlas cuesta, y para que lleguen al anillo hace falta otra entrada en el núcleo, que es lo que se quería evitar.
+
+## Lo que se repite en cada operación se puede hacer una vez
+
+<Desarrolla tema="registrar-de-antemano" />
+
+Cuando el núcleo recibe una petición con el descriptor 5, busca qué archivo es, apunta que lo está usando para que nadie lo haga desaparecer y, al terminar, lo desapunta. Ese apunte es un contador que comparten todos los procesadores, y subirlo y bajarlo un millón de veces por segundo se nota <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§8.1, pág. 13" />. Con los búferes pasa algo parecido. Si los datos van directos entre el disco y la memoria del programa, el núcleo tiene que localizar sus páginas y sujetarlas antes de cada operación, y soltarlas después.
+
+`io_uring_register` hace ese trabajo una vez para todas. Se le da una lista de archivos, y desde entonces las peticiones los nombran por su puesto en ella, con la opción `IOSQE_FIXED_FILE`. Este programa registra un archivo, lo cierra y pide leerlo de las dos maneras, por el descriptor que tenía y por su puesto, el 0:
+
+<Codigo ejemplo="salir-del-proceso/anillos" archivo="registrar.c" />
+
+<Predice id="ya-cerrado" pregunta="El archivo está cerrado cuando se piden las dos lecturas. ¿Cuáles funcionan?">
+  <Opcion>Ninguna</Opcion>
+  <Opcion>La 1, la del descriptor</Opcion>
+  <Opcion correcta>La 2, la del puesto registrado</Opcion>
+  <Opcion>Las dos</Opcion>
+  <Respuesta>
+  <Salida ejemplo="salir-del-proceso/anillos" paso="registrar" />
+
+  `close` borra el descriptor de la tabla del proceso, y de ahí el −9 de la primera. El archivo abierto sigue existiendo mientras alguien lo use, y el anillo lo tiene apuntado desde que se registró.
+  </Respuesta>
+</Predice>
+
+Que un archivo cerrado se pueda leer por su puesto enseña de dónde sale la ganancia. El núcleo lo tiene apuntado de forma permanente y no toca el contador en cada lectura. El precio también se ve. Un archivo registrado no se cierra hasta que se quita de la lista o se cierra el anillo, y quien olvida eso se encuentra el disco lleno de archivos ya borrados que nadie suelta. Los búferes se registran igual, y sus páginas quedan sujetas en la memoria hasta el final.
+
+## Preguntar sin parar para no tener que entrar
+
+<Desarrolla tema="sondear-sin-interrupciones" />
+
+Quedan dos costes. Uno es la <T id="interrupcion">interrupción</T> con la que el disco avisa de que ha terminado. En 2019 ya había aparatos que contestaban en menos de diez microsegundos <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§1.0, pág. 1" />. Con cientos de miles de operaciones por segundo el procesador pasa buena parte del tiempo atendiendo avisos. Con `IORING_SETUP_IOPOLL` no hay avisos. Cuando el programa quiere respuestas, el núcleo le pregunta al aparato hasta que las tiene, y eso es <T id="sondeo">sondeo</T>. Solo vale para leer y escribir en dispositivos que lo admitan, y cualquier otra petición en ese anillo se rechaza <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§8.2, pág. 14" />.
+
+El otro es la llamada que faltaba por quitar, el propio `io_uring_enter`. Con `IORING_SETUP_SQPOLL`, el núcleo crea un hilo que vigila la cola de envío y recoge lo que aparece. El programa escribe en su memoria y, en algún momento, la respuesta aparece en su memoria también. Este hace diez mil escrituras así:
+
+<Codigo ejemplo="salir-del-proceso/sondeo" archivo="sondeo.c" />
+
+<Salida ejemplo="salir-del-proceso/sondeo" paso="ejecutar" />
+
+Ese `iou-sqp` es el hilo del núcleo, que aparece en la lista de los del proceso. Y estas son las veces que ha hecho falta entrar, contadas por `strace` en ocho ejecuciones:
+
+<Salida ejemplo="salir-del-proceso/sondeo" paso="contar" />
+
+El número de detrás es la petición que se estaba haciendo. Son diez mil escrituras y se entra una vez, con la primera. El hilo nace sin nada que hacer y se duerme en el acto, después de encender una bandera en el anillo. Al programa le toca despertarlo. Si tarda en levantarse, la bandera sigue encendida mientras se meten las siguientes, y en otras ejecuciones se entra dos veces, o hasta ocho, que es cuando se llenan los huecos. Desde que está en marcha ya no hace falta llamarlo.
+
+Tampoco vigila para siempre. Cuando pasa un rato sin trabajo, un segundo si no se dice otra cosa, enciende la bandera y vuelve a dormirse <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§8.3, págs. 14 y 15" />. Un programa que pida algo de vez en cuando se lo encontrará dormido casi siempre.
+
+El orden de esas dos cosas es delicado. El programa mueve la cola y *después* mira la bandera. Si el procesador hace la lectura antes de que se vea la escritura, puede leer «despierto» justo cuando el hilo se duerme sin haber visto la petición, y se queda ahí hasta que alguien mande otra. Es el único cambio de orden que se permite un x86-64 con la memoria corriente, por culpa del <T id="bufer-de-almacenamiento">búfer de almacenamiento</T>, y por eso delante de la bandera hay un `atomic_thread_fence`.
+
+Lo que se ahorra en llamadas se paga en procesador, porque ese hilo da vueltas mirando igual que nuestros dos `while` vacíos. Tiene sentido si siempre hay trabajo y sobran procesadores. Axboe contaba en 2019 que hacían falta privilegios para pedirlo. Desde Linux 5.13 no hacen falta, y el manual recuerda que no es un botón para ir más deprisa y que hay que probarlo en cada caso <F id="axboe-2025-io-uring-setup-2-12" en="IORING_SETUP_SQPOLL" />.
+
+## Lo que midió Axboe y lo que puedes medir tú
+
+<Desarrolla tema="cifras-de-axboe" />
+
+Axboe dio cifras de lecturas de 4 KB, en sitios al azar, con un solo procesador <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§9.0 y §9.1, págs. 15 y 16" />:
+
+<Comparativa titulo="Lecturas de 4 KB por segundo en la máquina de Axboe, 2019">
+
+| | Lecturas por segundo | Comparado con aio |
+|---|---|---|
+| **aio** | 608 000 | |
+| **`io_uring`, con interrupciones** | 1 200 000 | El doble |
+| **`io_uring`, sondeando el disco** | 1 700 000 | 2,8 veces |
+
+</Comparativa>
+
+Él mismo dice que comparar la primera con la última no es del todo justo, porque aio no sabe sondear. La comparación limpia es con la segunda, y sale el doble. También avisa de que los valores absolutos no significan gran cosa y sirven sobre todo para ver cuánto se mejora. Con peticiones que no hacen nada, para medir solo los anillos, vio entre 12 millones por segundo en su portátil y 20 en la máquina de pruebas.
+
+Un caso va aparte, el de los datos que ya están en la caché de páginas. Un programa no puede saber si lo están, y uno que quiera no pararse tiene que pasar cada lectura a otro hilo por si acaso. Son al menos dos <T id="cambio-de-contexto">cambios de contexto</T> para copiar unos bytes que estaban ahí al lado. `io_uring` lo intenta en el momento, como hiciste antes con la petición 2, y solo si tendría que esperar lo deja para después <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§9.2, pág. 16" />.
+
+De la máquina de Axboe no podemos repetir nada. Lo que sí se puede repetir es la pregunta del principio, cuántas veces se entra en el núcleo por mensaje. Estos son cuatro servidores de eco que hacen lo mismo. Uno usa un hilo por cliente, dos usan `epoll` y el último, `io_uring`. Los atacan 32 clientes que mandan todos a la vez, esperan todos y repiten, hasta 3200 mensajes de 64 bytes.
+
+<Predice id="cuatro-ecos" pregunta="El de hilos entra dos veces por mensaje. ¿Y el de `io_uring`, que también hace una lectura y una escritura por mensaje?">
+  <Opcion>2</Opcion>
+  <Opcion>1</Opcion>
+  <Opcion>0,5</Opcion>
+  <Opcion correcta>0,06</Opcion>
+  <Respuesta>
+  Cada vez que entra lleva las peticiones de los 32 clientes y vuelve con lo que haya listo.
+
+  <Salida ejemplo="salir-del-proceso/cuatro-ecos" paso="contar" />
+  </Respuesta>
+</Predice>
+
+De los dos de `epoll`, el de avisos por flanco gasta tres por mensaje, porque lee hasta que le contestan que ya no hay nada, y esa lectura se repite en cada mensaje de cada cliente. Con la lectura corta se quedaría en dos y pico, como el otro. El de avisos por nivel se queda en dos y pico. Una sola espera informa de muchos clientes, pero leer y escribir siguen siendo una llamada cada uno.
+
+Ahora lo mismo con un único cliente que manda y espera:
+
+<Salida ejemplo="salir-del-proceso/cuatro-ecos" paso="de-uno-en-uno" />
+
+El de `io_uring` ha perdido la ventaja y gasta dos, igual que el más sencillo. No tenía nada que juntar. Cada entrada en el núcleo llevaba una petición, y ahorrar llamadas consiste en llevar muchas. El de `epoll` por nivel es ahora el peor, con una espera entera para cada mensaje. El de flanco casi nunca espera. El cliente manda el mensaje siguiente en cuanto recibe la respuesta, y la lectura que iba a volver de vacío lo trae.
+
+Tampoco ha cambiado otra cosa. En los cuatro, los 64 bytes se copian dos veces, del núcleo al programa y del programa al núcleo. Los anillos quitan la copia de las *peticiones*. Para los datos hace falta lo de `sendfile`, con sus condiciones.
+
+Así que la respuesta a cuánto cuesta un mensaje es que dos llamadas y dos copias es lo normal, y que se puede bajar mucho si hay mucho junto. Para un servicio con cien usuarios, el programa del principio con un hilo por cliente gasta en cruzar una fracción de procesador que no vas a encontrar en ninguna gráfica. Mide antes de cambiarlo.
+
+Todos estos clientes estaban en la misma máquina. En cuanto uno está en Londres y el servidor en Nueva York, los 400 ns de cada llamada dejan de verse al lado de los milisegundos que tarda la luz en ir y volver. Por ahí sigue <C id="pila-de-red" />.
+
+## Ejercicios
+
+<Ejercicio id="cabeza-y-cola" titulo="Cuántas hay y dónde están" tipo="lapiz">
+
+En un anillo de terminación de 8 huecos, la cabeza vale 4 294 967 295 y la cola vale 1. ¿Cuántas respuestas hay sin recoger y en qué posiciones del array están? ¿Cuántas más caben? Después haz lo mismo para la cabeza en 4 294 967 290 y la cola en 2.
+
+<Pista>
+
+La resta se hace con 32 bits. Suma 1 a la cabeza las veces que haga falta hasta llegar a la cola, y cuenta.
+
+</Pista>
+
+<Pista>
+
+La posición son los tres últimos bits del contador. 4 294 967 295 tiene los 32 bits a uno.
+
+</Pista>
+
+<Solucion>
+
+De 4 294 967 295 a 1 hay dos pasos, primero a 0 y luego a 1. Hay dos respuestas, las de los contadores 4 294 967 295 y 0. Sus últimos tres bits son 7 y 0, así que están en la última posición y en la primera. Caben seis más.
+
+En el segundo caso, la resta es 8. El anillo está lleno, desde la posición 2 (4 294 967 290 acaba en `010`) dando la vuelta hasta la 1. No cabe ninguna.
+
+El error más común es contar la cola como una respuesta más. La cola señala el primer hueco libre, el sitio donde se escribirá la próxima.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="media-peticion" titulo="Media petición" tipo="instrumento">
+
+En el instrumento del anillo, parte de la escena sin barrera. Busca un orden en el que el núcleo lea una entrada con la operación nueva y la dirección de la vez anterior. ¿Cuántas escrituras del programa tienen que quedarse detrás de la cola? ¿Puede pasar lo mismo en la primera vuelta del anillo, cuando los huecos no se han usado nunca?
+
+Vuelve a poner la barrera y comprueba que ya no hay manera.
+
+<Pista>
+
+El núcleo no lee nada hasta que la cola se mueve. El momento peligroso está entre esa escritura y la última de la entrada.
+
+</Pista>
+
+<Solucion>
+
+Basta con una, la de la dirección. El orden es escribir la operación, mover la cola, que el núcleo lea la entrada y escribir la dirección. El núcleo hace la operación nueva sobre el búfer de la petición anterior, y si era una lectura, machaca unos datos que quizá ya le habías dado a otro.
+
+En la primera vuelta el hueco tiene ceros. El núcleo leería una dirección 0 y contestaría con `EFAULT`, que al menos se ve. En las siguientes la dirección vieja es válida y no hay ningún error que delate lo que ha pasado. Por eso estos fallos pasan las pruebas cortas.
+
+Con la barrera, la cola no se puede ver antes que las escrituras anteriores. Entre ellas pueden cambiar de orden, y no importa, porque nadie mira hasta el final.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="eco-con-anillos" titulo="El servidor de eco, con dos anillos" tipo="codigo">
+
+Escribe el servidor de `nivel.c` con las cuatro funciones de `anillo.h`. Cada cliente tiene que estar siempre en uno de dos estados, con una lectura encargada o con una escritura encargada. Cuenta después las llamadas con `strace -c` y compáralas con las de la versión con `epoll`.
+
+<Pista>
+
+Cuando llega una respuesta hay que saber de qué cliente es y si era de leer o de escribir. Las dos cosas caben en `user_data`.
+
+</Pista>
+
+<Pista>
+
+Un solo `trozo` para todos ya no sirve. Piensa cuántos búferes puede tener el núcleo en las manos a la vez.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="salir-del-proceso/cuatro-ecos" archivo="anillos.c" region="servir" />
+
+`encargar` prepara la petición y guarda el cliente y la clase en `user_data`. Con 32 clientes, el doble del número del cliente más un bit. El bucle entra una vez, recoge todas las respuestas que haya y por cada una encarga lo contrario de lo que acaba de terminar.
+
+Hay un búfer por cliente porque puede haber una operación por cliente en marcha, y cada una tiene el suyo prestado. Quien reutiliza el de `epoll` ve respuestas cruzadas entre clientes, y solo cuando dos escriben a la vez.
+
+En un programa de verdad no escribirías `anillo.h`. La biblioteca *liburing* tiene lo mismo con las comprobaciones que aquí faltan. `io_uring_queue_init` hace lo de `abrir`, `io_uring_get_sqe` da la entrada que hay que rellenar, `io_uring_submit` entra, `io_uring_wait_cqe` espera una respuesta y `io_uring_cqe_seen` adelanta la cabeza <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§7.1 y §7.2, págs. 12 y 13" />. Olvidar la última es el error más corriente. La misma respuesta sale una y otra vez, porque nadie ha dicho que ya está leída.
+
+A esta solución le falta algo que en `nivel.c` también faltaba. Si `write` acepta menos bytes de los pedidos, el resto se pierde.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tu-c10k" titulo="La cuenta de Kegel, con tu máquina" tipo="lapiz">
+
+Repite el reparto de Kegel con el ordenador que tengas delante. Mira cuántos procesadores tiene y a qué frecuencia, cuánta memoria y qué velocidad de red. Repártelo entre un millón de clientes que piden 4 KB por segundo cada uno. ¿Qué se acaba primero, y qué harías con lo que se acaba?
+
+<Pista>
+
+La red se mide en bits y los archivos en bytes. Pasa los 4 KB a bits antes de comparar.
+
+</Pista>
+
+<Solucion>
+
+Con el de este libro, 16 procesadores a unos 4 GHz, 30 GB de memoria y una red de 1 Gbit por segundo, tocan a unos 64 000 ciclos por segundo, 30 KB y 1 kbit por segundo.
+
+La red se acaba con mucha diferencia. Cada cliente necesita 32 kbit por segundo y le toca uno. Con esa tarjeta caben unos 30 000, y ningún cambio en el programa lo arregla.
+
+Los 30 KB de memoria están en el límite. Un hilo dormido ocupa unos 36, así que un millón de hilos no caben. Con `epoll`, cada cliente ocupa lo que guardes tú y lo que guarde el núcleo de su socket, y hay sitio si no le das un búfer grande a cada uno.
+
+Los ciclos sobran. Dos llamadas son unos 4000 de los 64 000. Quien empieza por ahorrar llamadas en este servidor está arreglando lo que no estaba roto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="elegir-la-salida" titulo="Tres servicios y una sola manera de esperar" tipo="diseno">
+
+Te encargan tres servicios. El primero mantiene abiertas 50 000 conexiones de un chat en el que casi nadie escribe. El segundo entrega vídeos de varios gigabytes a doscientos espectadores. El tercero es un programa que registra lo que hacen otros diez procesos de la misma máquina, que le mandan entre todos dos millones de avisos de 32 bytes por segundo.
+
+Para cada uno, di cómo esperarías, cómo moverías los datos y qué límite del sistema mirarías antes de ponerlo en marcha. ¿Usarías la misma solución para los tres?
+
+<Pista>
+
+En cada uno manda una cosa distinta, el número de conexiones, los bytes o el número de mensajes.
+
+</Pista>
+
+<Pista>
+
+Para el tercero, multiplica dos millones por lo que cuesta un cruce.
+
+</Pista>
+
+<Solucion>
+
+En el chat casi todos están callados. `epoll` hace justo eso, guardar una lista larga y hablar solo de los pocos que tienen algo. Aviso por nivel, un hilo o unos pocos, y un `struct` pequeño por conexión sin búfer hasta que haga falta. El tope que cae primero es el de descriptores, que con 1024 no llega ni para empezar. Con `io_uring` habría 50 000 lecturas encargadas, cada una con su búfer prestado y vacío. Se puede evitar, con búferes que el núcleo elige en el momento, y para tan poco tráfico no compensa la complicación.
+
+Con los vídeos importan los bytes. Doscientos hilos no son nada, y un hilo por espectador con `sendfile` da un programa corto que no copia los datos. Hay dos condiciones. No se puede cambiar un vídeo mientras se está enviando, y si la conexión va cifrada alguien tiene que leer cada byte para cifrarlo, con lo que las copias vuelven, salvo que lo cifre el propio núcleo o la tarjeta.
+
+Dos millones de avisos por segundo a 400 ns son 0,8 segundos de cada segundo solo en escribirlos, y otro tanto en leerlos. No sale. Un anillo en memoria compartida por cada proceso, con un solo escritor y un solo lector, los pasa sin entrar en el núcleo. Falta decidir qué se hace cuando un anillo se llena, si perder avisos o frenar a quien los manda, y que un proceso que se estrelle a mitad de una entrada no deje el anillo inservible. Un `socketpair` también valdría si cada proceso junta cien avisos por envío, y sería más fácil de hacer bien.
+
+Usar lo mismo en los tres parece más simple y obliga a dos de ellos a pagar por el problema del otro.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,25 @@
+{
+  "id": "atencion/paginas",
+  "titulo": "La caché de claves y valores, reservada y por bloques",
+  "archivos": [
+    "paginas.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Una posición nueva para cada petición",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 paginas.cu -o paginas && ./paginas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^los resultados son iguales, bit a bit$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    }
+  ],
+  "determinista": false
+}

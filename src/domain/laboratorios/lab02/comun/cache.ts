@@ -974,31 +974,31 @@ function consultar(obra: Obra, indice: number, linea: number, para: Proposito): 
   return via;
 }
 
-/** Elige la vía donde irá una línea nueva: una libre o, si no queda, la que diga el reemplazo. */
+/** La vía donde entraría ahora una línea nueva: una libre o, si no queda, la que diga el reemplazo. */
+function viaParaUnaNueva(
+  { reemplazo, vias }: Nivel,
+  conjunto: Conjunto,
+  azar: Azar,
+): Pick<Eleccion, 'via' | 'criterio'> {
+  const libre = conjunto.vias.indexOf(null);
+  if (libre !== -1) return { via: libre, criterio: 'libre' };
+  switch (reemplazo) {
+    case 'lru':
+    case 'fifo':
+      return { via: conjunto.orden.at(-1) ?? 0, criterio: reemplazo };
+    case 'arbol':
+      return { via: victimaDelArbol(conjunto.arbol, vias), criterio: reemplazo };
+    case 'azar':
+      return { via: tirarEntero(azar, 0, vias - 1).valor, criterio: reemplazo };
+  }
+}
+
 function elegir(obra: Obra, indice: number, conjunto: number): number {
   const configuracion = configuracionDelNivel(obra, indice);
   const actual = conjuntoActual(obra, indice, conjunto);
   if (configuracion === undefined || actual === undefined) return 0;
-  const libre = actual.vias.indexOf(null);
-  if (libre !== -1) {
-    emitir(obra, { tipo: 'eleccion', nivel: indice, conjunto, via: libre, criterio: 'libre' });
-    return libre;
-  }
-  const { reemplazo, vias } = configuracion;
-  let via: number;
-  switch (reemplazo) {
-    case 'lru':
-    case 'fifo':
-      via = actual.orden.at(-1) ?? 0;
-      break;
-    case 'arbol':
-      via = victimaDelArbol(actual.arbol, vias);
-      break;
-    case 'azar':
-      via = tirarEntero(obra.azar, 0, vias - 1).valor;
-      break;
-  }
-  emitir(obra, { tipo: 'eleccion', nivel: indice, conjunto, via, criterio: reemplazo });
+  const { via, criterio } = viaParaUnaNueva(configuracion, actual, obra.azar);
+  emitir(obra, { tipo: 'eleccion', nivel: indice, conjunto, via, criterio });
   return via;
 }
 
@@ -1229,4 +1229,21 @@ export function ubicar(
   return via === -1 || ocupada === undefined || ocupada === null
     ? null
     : { conjunto, via, sucia: ocupada.sucia };
+}
+
+/**
+ * La vía de un conjunto a la que iría ahora una línea nueva y por qué: porque está libre o porque a su
+ * línea le toca salir. `null` si el nivel o el conjunto no existen.
+ */
+export function proximaVia(
+  configuracion: ConfiguracionDeCache,
+  estado: EstadoDeCache,
+  nivel: number,
+  conjunto: number,
+): Pick<Eleccion, 'via' | 'criterio'> | null {
+  const delNivel = configuracion.niveles[nivel];
+  const actual = estado.niveles[nivel]?.conjuntos[conjunto];
+  return delNivel === undefined || actual === undefined
+    ? null
+    : viaParaUnaNueva(delNivel, actual, estado.azar);
 }

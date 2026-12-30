@@ -1,0 +1,69 @@
+{
+  "id": "bibliotecas/fft",
+  "huella": "0c623e5347a368f9b809eaa667eee3c84aa26ca5873b8fa9d7a417f5c9b55dfd",
+  "huellas": {
+    "manifiesto": "dde5fad30a1ead9c302cdf23566da4c0af5799896fba4aa49ad4d60206851a3d",
+    "archivos": [
+      {
+        "nombre": "fft.cu",
+        "huella": "f665276dce7c1d1260a4e444c1167d20881e5755fec73c7e288338b6496393e9"
+      },
+      {
+        "nombre": "fftw.h",
+        "huella": "6800e25029085c84203d2d493eecc4ca03d569a17d89f4ad3589ac3c1b529866"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "937e0e86c16a498e704043cc2e3f92fc05c598fc9ed2ab815bccf8fc0219ca7d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:13:40.159Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.77
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 fft.cu -lcufft -l:libfftw3f.so.3 -o fft",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./fft > tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "awk -v RS= 'NR == 1' tabla.txt; echo; awk -v RS= 'NR == 2' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    puntos       sola   con copias  veces mas\n       256   0.011 ms     0.023 ms        2.1\n      4096   0.014 ms     0.025 ms        1.8\n     65536   0.020 ms     0.106 ms        5.4\n   1048576   0.086 ms     1.366 ms       15.8\n  16777216   3.468 ms    23.615 ms        6.8\n\nlo mas que se separan de los de FFTW: 4.1e-07 del mayor\n",
+      "errores": ""
+    },
+    {
+      "id": "muchas",
+      "orden": "awk -v RS= 'NR == 3' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "65536 transformadas de 256 puntos\nuna llamada por cada una    446.1 ms\nuna llamada para todas        1.2 ms\n",
+      "errores": ""
+    }
+  ]
+}

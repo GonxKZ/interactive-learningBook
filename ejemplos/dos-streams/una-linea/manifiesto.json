@@ -1,0 +1,14 @@
+{
+  "id": "dos-streams/una-linea",
+  "titulo": "Un InputStream y un Stream en cuatro líneas",
+  "archivos": ["Suma.java", "masas.txt"],
+  "pasos": [
+    {
+      "id": "suma",
+      "titulo": "Sumar las masas de un archivo",
+      "orden": "javac Suma.java && java Suma",
+      "espera": { "clase": "exito", "salida": { "contiene": "4.5" } }
+    }
+  ],
+  "determinista": true
+}

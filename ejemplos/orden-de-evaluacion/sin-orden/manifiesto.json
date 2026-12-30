@@ -1,0 +1,52 @@
+{
+  "id": "orden-de-evaluacion/sin-orden",
+  "titulo": "Dos cambios a la vez",
+  "archivos": [
+    "mas.cpp",
+    "constante.cpp",
+    "uno.cpp",
+    "dos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mas",
+      "titulo": "Con cada compilador",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -w mas.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: 6\nclang++: 5"
+        }
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "El mismo GCC en dos momentos",
+      "orden": "g++ -std=c++23 -w constante.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 6"
+        }
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Quién avisa de cada línea",
+      "orden": "for f in uno dos; do for c in g++ clang++; do for e in 14 17; do n=$($c -std=c++$e -Wall -c $f.cpp 2>&1 | grep -c warning:); echo \"$f.cpp, $c, C++$e: $n\"; done; done; done",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que dice Clang de la segunda",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c dos.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "unsequenced modification and access to 'i'"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,15 @@
+{
+  "id": "rx-dos-mut-que-no-se-solapan",
+  "titulo": "La misma función con referencias y con punteros",
+  "archivo": "dos.rs",
+  "capas": [
+    { "id": "llvm", "genera": "llvm-ir", "opciones": "--edition 2024 --crate-type=lib -C opt-level=2" },
+    { "id": "ensamblador", "genera": "ensamblador", "opciones": "--edition 2024 --crate-type=lib -C opt-level=2" }
+  ],
+  "notas": [
+    { "capa": "llvm", "contiene": "ret i32 1", "texto": "Con referencias devuelve la constante. Cada `&mut` lleva puesto `noalias`, y eso le dice al optimizador que por la otra no se llega a este entero." },
+    { "capa": "llvm", "contiene": "load i32, ptr %a", "texto": "Con punteros hay que volver a leer, porque `b` podría ser el mismo sitio que `a`." },
+    { "capa": "ensamblador", "contiene": "movl\t$1, %eax", "texto": "Un 1 escrito en la instrucción. No se mira la memoria." },
+    { "capa": "ensamblador", "contiene": "movl\t(%rdi), %eax", "texto": "La lectura que sobraba arriba." }
+  ]
+}

@@ -1,0 +1,346 @@
+@layer componentes {
+  /*
+   * De arriba abajo: lo que lee el bucle, las traducciones que recuerda la TLB, las tablas que hay que recorrer si no
+   * está y los datos. Una página con su traducción a mano lleva una pestaña, y en ella queda lo que ha costado cada
+   * lectura: una barra de una altura si acertó y de cinco si falló.
+   */
+  .tyr {
+    display: grid;
+    gap: var(--e2);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    /* Un número entero de píxeles, para que ningún renglón empiece a medio píxel. */
+    font: 0.75rem / 0.9375rem var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tyr.banco__desliza {
+    max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+    scroll-padding-block-end: 3rem;
+  }
+
+  .tyr :is(code, .tyr-hueco, .tyr-pagina > b, .tyr-cuenta b) {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-normal);
+  }
+
+  .tyr [data-pieza]:is([data-senalada], [data-elegida], [data-vecina]) {
+    outline-offset: -1.5px;
+  }
+
+  /* — Lo que lee el bucle ————————————————————————————————————————————————————— */
+
+  .tyr-lectura {
+    display: grid;
+    gap: var(--e1);
+  }
+
+  .tyr-bucle {
+    display: grid;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .tyr-direccion {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    min-block-size: 1.75rem;
+    padding-inline-start: 0.375rem;
+    background: var(--papel-hundido);
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea);
+    white-space: nowrap;
+  }
+
+  .tyr-direccion > code {
+    flex: 1;
+    font-size: 0.8125rem;
+  }
+
+  .tyr-trozo {
+    display: grid;
+    align-items: center;
+    align-self: stretch;
+    min-block-size: 1.75rem;
+    padding-inline: 0.3125rem;
+    background: var(--papel);
+    box-shadow: inset 0 0 0 var(--trazo-firme) var(--tinta-secundaria);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* No se traduce: va igual en la página y en el marco. */
+  .tyr-trozo[data-byte] {
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+  }
+
+  /* — La TLB ————————————————————————————————————————————————————————————————— */
+
+  .tyr-tlb {
+    display: grid;
+    align-content: start;
+  }
+
+  .tyr-rotulo {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .tyr-regla {
+    margin-inline-start: auto;
+    color: var(--tinta-secundaria);
+  }
+
+  .tyr :is(.tyr-huecos, .tyr-paginas) {
+    display: grid;
+    gap: 2px;
+    /* Los que tocan por renglón o, con la letra muy grande, los que quepan. */
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(1.5rem, (100% - (var(--por-renglon) - 1) * 2px) / var(--por-renglon)), 1fr)
+    );
+  }
+
+  .tyr-hueco {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    block-size: 2.125rem;
+    background: var(--papel);
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea-firme);
+  }
+
+  .tyr-hueco > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tyr-hueco[data-vacio] {
+    background: var(--papel-hundido);
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea);
+  }
+
+  .tyr-hueco[data-usado] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 var(--trazo-firme) var(--acento);
+  }
+
+  /* La que se irá en el próximo fallo ya tiene la esquina despegada. */
+  .tyr-hueco[data-sale]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    background: linear-gradient(45deg, var(--tinta) 50%, var(--papel-elevado) 50%);
+  }
+
+  /* — Las tablas ————————————————————————————————————————————————————————————— */
+
+  .tyr-tablas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(3.25rem, auto);
+    gap: 2px;
+    align-items: center;
+    min-block-size: 1.75rem;
+  }
+
+  .tyr-tabla {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    background: repeating-linear-gradient(135deg, var(--sombra-leve) 0 1px, transparent 1px 6px);
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea);
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .tyr-tablas[data-abiertas] .tyr-tabla {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 var(--trazo-firme) var(--acento);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tyr-veces {
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  /* — Los datos —————————————————————————————————————————————————————————————— */
+
+  /* Entre dos renglones caben las pestañas de abajo y la marca de la lectura que viene. */
+  .tyr .tyr-paginas {
+    row-gap: 0.625rem;
+    padding-block-start: 0.5rem;
+  }
+
+  .tyr-pagina {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1rem 1.25rem;
+    justify-items: center;
+    padding-block: 2px;
+    background: var(--papel-hundido);
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea);
+  }
+
+  .tyr-pagina[data-traducida] {
+    background: var(--papel);
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea-firme);
+  }
+
+  /* La pestaña de las que tienen su traducción en la TLB. */
+  .tyr-pagina[data-traducida]::before {
+    content: '';
+    position: absolute;
+    inset-block-start: -0.375rem;
+    inset-inline: 20%;
+    block-size: 0.375rem;
+    background: var(--tinta-secundaria);
+  }
+
+  .tyr-pagina[data-leyendo] {
+    box-shadow: inset 0 0 0 var(--trazo-firme) var(--acento);
+  }
+
+  .tyr-pagina[data-leyendo] > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Dónde cae la lectura que viene. */
+  .tyr-pagina[data-viene]::after {
+    content: '';
+    position: absolute;
+    inset-block-end: -0.4375rem;
+    inset-inline-start: calc(50% - 0.375rem);
+    inline-size: 0.75rem;
+    block-size: 0.375rem;
+    background: var(--tinta);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .tyr-barras {
+    display: flex;
+    align-items: end;
+    inline-size: calc(100% - 6px);
+  }
+
+  .tyr-barras > i {
+    flex: var(--cuantas) 1 0;
+    block-size: 0.25rem;
+    background: var(--tinta-secundaria);
+    box-shadow: inset -1px 0 var(--papel);
+  }
+
+  .tyr-barras > i[data-falla] {
+    min-inline-size: 3px;
+    block-size: 1.25rem;
+    background: var(--acento);
+  }
+
+  .tyr-barras > i[data-falta] {
+    background: none;
+    box-shadow: none;
+    border-block-end: 1px dotted var(--linea-firme);
+  }
+
+  /* — La cuenta —————————————————————————————————————————————————————————————— */
+
+  /* Si no cabe todo, la cuenta se queda a la vista y lo demás se desliza por debajo. */
+  .tyr-cuenta {
+    position: sticky;
+    z-index: 1;
+    inset-block-end: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-block-start: 0.25rem;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    box-shadow: 0 var(--contorno) var(--papel-elevado);
+  }
+
+  .tyr :is(.tyr-parte, .tyr-media) {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-block-size: 2.25rem;
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .tyr-cuenta b {
+    font-size: 0.8125rem;
+  }
+
+  .tyr-media b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Según el sitio ————————————————————————————————————————————————————————— */
+
+  @container vista (inline-size >= 24rem) {
+    .tyr {
+      grid-template-areas: 'lectura tlb' 'tablas tlb' 'paginas paginas' 'cuenta cuenta';
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--e5);
+    }
+
+    .tyr-lectura {
+      grid-area: lectura;
+    }
+
+    .tyr-tlb {
+      grid-area: tlb;
+    }
+
+    .tyr-tablas {
+      grid-area: tablas;
+    }
+
+    .tyr-paginas {
+      --por-renglon: var(--todas);
+
+      grid-area: paginas;
+    }
+
+    .tyr-cuenta {
+      grid-area: cuenta;
+    }
+  }
+
+  @container vista (inline-size <= 13rem) {
+    .tyr :is(.tyr-direccion, .tyr-rotulo) {
+      flex-wrap: wrap;
+    }
+
+    .tyr .tyr-bucle {
+      white-space: normal;
+    }
+
+    .tyr .tyr-direccion > code {
+      flex: 1 0 100%;
+    }
+
+    .tyr .tyr-regla {
+      margin-inline-start: 0;
+      white-space: normal;
+    }
+
+    .tyr .tyr-tablas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Con la letra muy grande, quieta abajo taparía media TLB: va en su sitio y se llega a ella deslizando. */
+    .tyr .tyr-cuenta {
+      position: static;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

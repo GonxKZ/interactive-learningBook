@@ -1,0 +1,200 @@
+/*
+ * El plano es una cuadrícula con una casilla por esquina, que es lo que se toca. Debajo de las casillas va el dibujo de las
+ * calles, que se mide en esquinas.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .ciudad {
+    --columnas: 8;
+    --filas: 9;
+    --hueco: 6px;
+    --letra: 0.6875rem;
+    --renglon: max(24px, 1.5rem);
+    --debajo: calc(2 * var(--renglon));
+    --casa: max(
+      24px,
+      min(
+        100cqi / var(--columnas),
+        (var(--alto-de-dibujo, 26rem) - var(--debajo) - var(--hueco)) / var(--filas)
+      )
+    );
+
+    display: grid;
+    gap: var(--hueco);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .ciudad[data-se-corta] {
+    --debajo: calc(2 * var(--renglon) + max(44px, 2rem));
+  }
+
+  .ciudad,
+  .ciudad * {
+    box-sizing: border-box;
+  }
+
+  .ciudad :where(b, small, p) {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  /* — El plano ————————————————————————————————————————————————————————————————— */
+
+  .ciudad__plano {
+    position: relative;
+    inline-size: calc(var(--columnas) * var(--casa));
+    block-size: calc(var(--filas) * var(--casa));
+  }
+
+  .ciudad__suelo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: 3px;
+    fill: none;
+    print-color-adjust: exact;
+  }
+
+  .ciudad__manzanas {
+    fill: color-mix(in oklab, var(--tinta) 11%, var(--papel-elevado));
+  }
+
+  .ciudad__calle {
+    stroke: var(--papel-elevado);
+    stroke-linecap: round;
+  }
+
+  /* La mancha. Se pinta entera y se aclara después: si no, donde se juntan el relleno y el borde saldría más oscura. */
+  .ciudad__mancha {
+    fill: var(--acento);
+    opacity: 0.24;
+    stroke: var(--acento);
+    stroke-linejoin: round;
+    stroke-width: 0.14;
+  }
+
+  .ciudad__arbol {
+    stroke: var(--acento);
+    stroke-linecap: round;
+    stroke-width: 0.08;
+  }
+
+  .ciudad__muro {
+    stroke: var(--tinta-secundaria);
+    stroke-linecap: square;
+    stroke-width: 0.6;
+  }
+
+  .ciudad__camino {
+    stroke: var(--tinta);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 0.17;
+  }
+
+  .ciudad__esquina {
+    position: absolute;
+    display: grid;
+    inset-block-start: calc(var(--fila) * var(--casa));
+    inset-inline-start: calc(var(--columna) * var(--casa));
+    place-items: center;
+    inline-size: var(--casa);
+    block-size: var(--casa);
+  }
+
+  .ciudad__placa {
+    display: grid;
+    justify-items: center;
+    min-inline-size: 16px;
+    padding-inline: 2px;
+    border: 1px solid var(--tinta-secundaria);
+    border-radius: 8px;
+    background: var(--papel-elevado);
+    font-size: var(--letra);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    print-color-adjust: exact;
+  }
+
+  .ciudad__placa > small {
+    padding-block: 1px;
+  }
+
+  .ciudad__placa > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* La salida y la llegada, cuando no están en la cola. */
+  .ciudad__placa[data-letra] {
+    padding: 2px;
+    border-color: var(--tinta);
+    border-radius: 999px;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .ciudad__esquina[data-sale] > .ciudad__placa {
+    border-color: var(--acento);
+    box-shadow: 0 0 0 1.5px var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Debajo ———————————————————————————————————————————————————————————————————— */
+
+  .ciudad__debajo {
+    inline-size: 100%;
+  }
+
+  .ciudad__cuentas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    white-space: nowrap;
+  }
+
+  .ciudad__cuentas > p:first-child {
+    flex: 1 0 100%;
+  }
+
+  .ciudad__cuentas > p {
+    align-content: center;
+    min-block-size: var(--renglon);
+  }
+
+  .ciudad__cuentas b {
+    font-weight: var(--peso-fuerte);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ciudad__cortar {
+    block-size: max(44px, 2rem);
+    align-content: center;
+  }
+
+  .ciudad__cortar > .toque {
+    min-block-size: 44px;
+  }
+
+  .ciudad__cortar > small {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Con la letra al doble en un teléfono, el plano crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .ciudad {
+      --casa: 36px;
+      --letra: 15px;
+      --renglon: 30px;
+
+      inline-size: calc(var(--columnas) * var(--casa));
+      font-size: 16px;
+    }
+  }
+}

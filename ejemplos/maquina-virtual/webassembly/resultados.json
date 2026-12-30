@@ -1,0 +1,54 @@
+{
+  "id": "maquina-virtual/webassembly",
+  "huella": "33e6c6e10baec77b4e0e49d2e867d56298aa09a18206dd723457d8699a37e504",
+  "huellas": {
+    "manifiesto": "67a3a0bc91756aa9ceadea878a49dcd1edd8d3e5f42496c057671dd77ba401dd",
+    "archivos": [
+      {
+        "nombre": "restos.c",
+        "huella": "aaf550b9bf4d6c4b3c1742bdfdd71cdfc80e7940e586dd754ad8970c8c4d4381"
+      },
+      {
+        "nombre": "usa.mjs",
+        "huella": "7b75efbf3ac13db8f812776526bcc83258dc206b30e5e84b2d02fb7b60ed7ad7"
+      },
+      {
+        "nombre": "valida.mjs",
+        "huella": "9e5c63bc17140fec9e8ebc9d59dc9704a4cd2a41ffe483ac5521dbf8a52a4011"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:51:26.386Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "texto",
+      "orden": "clang --target=wasm32 -std=c23 -O2 -fno-unroll-loops -S restos.c -o - |\n  sed -n '/loop/,/end_loop/p' | sed 's/ *#.*//' | grep -v '^\\.L'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tloop    \t\n\tlocal.get\t2\n\tlocal.get\t2\n\ti64.mul \n\ti64.const\t7\n\ti64.rem_u\n\tlocal.get\t1\n\ti64.add \n\tlocal.set\t1\n\tlocal.get\t0\n\tlocal.get\t2\n\ti64.const\t1\n\ti64.add \n\tlocal.tee\t2\n\ti64.ne  \n\tbr_if   \t0\n\tend_loop\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "clang --target=wasm32 -std=c23 -O2 -nostdlib -Wl,--no-entry -Wl,--export=restos \\\n  restos.c -o restos.wasm\nnode usa.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "509 bytes\n2001n\n",
+      "errores": ""
+    },
+    {
+      "id": "valida",
+      "orden": "node valida.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nWebAssembly.Module(): Compiling function #0 failed: not enough arguments on the stack for i64.add (need 2, got 1) @+30\n",
+      "errores": ""
+    }
+  ]
+}

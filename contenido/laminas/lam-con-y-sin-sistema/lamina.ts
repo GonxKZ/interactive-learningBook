@@ -10,7 +10,7 @@ const lamina: Lamina = {
   titulo: 'El mismo programa, con Linux debajo y sin nada debajo',
   pregunta: '¿Quién hace en el chip lo que en tu ordenador hace el sistema operativo?',
   omite: [
-    'Los dos lados no están a la misma escala. La biblioteca de C del ordenador no cabría en la memoria del chip de al lado.',
+    'Solo los montones de hojas están a escala, y es la misma en los dos lados: cada hoja son 4 KiB. Las tarjetas miden todas igual, ocupe lo que ocupe lo que representan.',
     'En el ordenador hay cientos de programas más en marcha, y aquí solo se dibuja uno.',
     'No sale el camino del propio Linux desde que se enciende el ordenador, que también es largo.',
     'El programa del ordenador es el que escribe una línea y el del chip es el que deja una huella en la SRAM. Se comparan los papeles, no las instrucciones.',

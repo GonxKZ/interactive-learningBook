@@ -1,0 +1,41 @@
+{
+  "id": "verificar-rust/mismo-sitio",
+  "huella": "022ba75b53a67be9ec81ddcd4198922a63b313b5b243fae06bf89289ffa0ba14",
+  "huellas": {
+    "manifiesto": "f289667394ad2385d93a5aaad60d06a489538dce614d030d908503da66dccf1b",
+    "archivos": [
+      {
+        "nombre": "punteros.rs",
+        "huella": "dce54098c73cfd7d340bee317549d402d8724c0e3a4c504c90b43ba9b8ee7c94"
+      },
+      {
+        "nombre": "referencias.rs",
+        "huella": "061ff8c35d344c54f732d151af4226b68adfd1d59b818edbd7d87ce2d0237df1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:20.203Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "kani": "Kani Rust Verifier 0.69.0 (standalone)",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "punteros",
+      "orden": "kani --output-format=terse punteros.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "Kani Rust Verifier 0.69.0 (standalone)\nCBMC 6.11.0\nChecking harness queda_un_uno_en_a...\n\nVERIFICATION RESULT:\n ** 1 of 26 failed\nFailed Checks: assertion failed: celdas[i] == 1\n File: \"punteros.rs\", line 23, in queda_un_uno_en_a\n\nVERIFICATION:- FAILED\n\nManual Harness Summary:\nVerification failed for - queda_un_uno_en_a\nComplete - 0 successfully verified harnesses, 1 failures, 1 total.\n",
+      "errores": ""
+    },
+    {
+      "id": "referencias",
+      "orden": "kani --output-format=terse referencias.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Kani Rust Verifier 0.69.0 (standalone)\nCBMC 6.11.0\nChecking harness queda_un_uno_en_a...\n\nVERIFICATION RESULT:\n ** 0 of 13 failed\n\nVERIFICATION:- SUCCESSFUL\n\nManual Harness Summary:\nComplete - 1 successfully verified harnesses, 0 failures, 1 total.\n",
+      "errores": ""
+    }
+  ]
+}

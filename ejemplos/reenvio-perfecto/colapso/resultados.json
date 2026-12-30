@@ -1,0 +1,54 @@
+{
+  "id": "reenvio-perfecto/colapso",
+  "huella": "bca3312e775edd06def922bc3be8d94c99ee919d754e84438b2db6778f69ec3c",
+  "huellas": {
+    "manifiesto": "558676b9280fdd05552558925e503c7c6aeaea359434ee27a94958b0792a624d",
+    "archivos": [
+      {
+        "nombre": "colapso.cpp",
+        "huella": "89757cacbdf9d8e8cd3a75d17f7fd4dc5d90c0f25243fb8964c6f20761505399"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:50:24.505Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "colapso",
+      "orden": "g++ -std=c++23 -Wall -Wextra colapso.cpp -o colapso && ./colapso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "colapso-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra colapso.cpp -o colapso && ./colapso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DA_MANO colapso.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "colapso.cpp:16:9: error: cannot declare reference to ‘int&’, which is not a typedef or a template type argument\n   16 | int& && mala = nota;\n      |         ^~~~\n"
+    },
+    {
+      "id": "a-mano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DA_MANO colapso.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "colapso.cpp:16:6: error: 'mala' declared as a reference to a reference\n   16 | int& && mala = nota;\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

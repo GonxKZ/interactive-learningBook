@@ -1,0 +1,58 @@
+{
+  "id": "memoria-global-de-gpu/l1",
+  "huella": "69fa9eec3ef0da5f644e06f2f0b2d2f68761e4b2acda30fe96fb28042a8b6bff",
+  "huellas": {
+    "manifiesto": "932560bb1da5a64ab8b9c3e459cc1dc8711760d883ed2e75cd635b2faf00eff3",
+    "archivos": [
+      {
+        "nombre": "vieja.cu",
+        "huella": "0d339e829861354790260711e2ab6c7af5140a830ec28228feada18e309c17af"
+      },
+      {
+        "nombre": "esperar.cu",
+        "huella": "ae245f07b8fbe87c3b0c03d164eb21085c93199eabe67fbeeb7a1ff9f61efa46"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:50:08.211Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.8
+  },
+  "pasos": [
+    {
+      "id": "vieja",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vieja.cu -o vieja && ./vieja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el lector ve el 7                 veces de 1000\nantes de que lo cambien          0\ndespues, otra carga igual        0\ndespues de un __threadfence()    1000\ndespues, con un atomico          1000\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin vieja.cu -o vieja.cubin && cuobjdump -sass vieja.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -m1 -A2 MEMBAR",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0140  MEMBAR.SC.GPU ;\n0150  ERRBAR;\n0160  CCTL.IVALL ;\n",
+      "errores": ""
+    },
+    {
+      "id": "esperar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 esperar.cu -o esperar && ./esperar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con una carga           1048576 vueltas, y se rinde\nmirando con un atomico        2 vueltas, y ve la bandera\n",
+      "errores": ""
+    }
+  ]
+}

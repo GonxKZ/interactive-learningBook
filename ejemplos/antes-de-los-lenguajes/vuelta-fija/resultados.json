@@ -1,0 +1,46 @@
+{
+  "id": "antes-de-los-lenguajes/vuelta-fija",
+  "huella": "abe3e3b9626f051b116068aa64649b8a76ad97b518683298709766212d334a35",
+  "huellas": {
+    "manifiesto": "2c5f8d6a19ba3fb4d94a34bcf192fc18c82628aac1d5860f4b5d4da06978a43a",
+    "archivos": [
+      {
+        "nombre": "potencia.s",
+        "huella": "73d6a918aceee9e17fbb2fcac7575d4d9f29b0a3d9e9dd54570cf7c1204453cb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:07:30.167Z",
+  "herramientas": {
+    "as": "GNU assembler (GNU Binutils for Ubuntu) 2.46",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "ld": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "potencia",
+      "orden": "as potencia.s -o potencia.o && ld potencia.o -o potencia && timeout 1 ./potencia",
+      "codigoDeSalida": 124,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "con-pila",
+      "orden": "sed '/pop /d; s/jmp  \\*vuelta(%rip)/ret/' potencia.s > pila.s && as pila.s -o pila.o && ld pila.o -o pila && ./pila",
+      "codigoDeSalida": 9,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "a-salvo",
+      "orden": "sed 's/call potencia$/push vuelta(%rip)\\n        call potencia\\n        pop  vuelta(%rip)/' potencia.s > salvo.s && as salvo.s -o salvo.o && ld salvo.o -o salvo && ./salvo",
+      "codigoDeSalida": 9,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

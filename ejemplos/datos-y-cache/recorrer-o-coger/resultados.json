@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-cache/recorrer-o-coger",
+  "huella": "e2b5c577621ca492eeb19ccf4064a9fb49b7ec596338568bd1519c4b184ed5bd",
+  "huellas": {
+    "manifiesto": "ab8855e45dc12a1392011ceca4ab2ca6e8e0f99179300b6f54c78c65e9308c63",
+    "archivos": [
+      {
+        "nombre": "cuantas.cpp",
+        "huella": "0743cffa4931ab6a1ce54cbfb349144288024b6fbaf5c4fc54a5995a7532d6c4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:38:04.034Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuantas.cpp -o cuantas && ./cuantas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               solo la x  los cuatro  una suelta  páginas\njuntas           1048576     1048576           1        1\ncalientes         262144      262144           1        1\ncolumnas           65536      262144           4        4\nbloques de 16      65536      262144           4        1\nbloques de 4      262144      262144           1        1\n",
+      "errores": ""
+    }
+  ]
+}

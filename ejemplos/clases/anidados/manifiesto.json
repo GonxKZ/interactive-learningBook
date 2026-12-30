@@ -1,0 +1,21 @@
+{
+  "id": "clases/anidados",
+  "titulo": "Un tipo con nombre dentro de la clase",
+  "archivos": [
+    "historial.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sumar dos colecciones distintas",
+      "orden": "g++ -std=c++23 -Wall -Wextra historial.cpp -o historial && ./historial",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.75 y 6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

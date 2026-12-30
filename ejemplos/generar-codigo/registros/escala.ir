@@ -1,0 +1,13 @@
+escala(n, x)
+  s = copia 0
+  i = copia 0
+mira:
+  %1 = menor_e i, n
+  si %1, vuelta, fin
+vuelta:
+  s = suma_e s, i
+  i = suma_e i, 1
+  salta mira
+fin:
+  r = mul_e s, x
+  devuelve r

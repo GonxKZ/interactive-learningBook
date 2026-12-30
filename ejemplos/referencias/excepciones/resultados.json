@@ -1,0 +1,78 @@
+{
+  "id": "referencias/excepciones",
+  "huella": "2e405ec57b5c9910c8b94c766a6676dcf885a927332774139ddd28c2c96b830b",
+  "huellas": {
+    "manifiesto": "33d092374b6170dcc7fa69bf6e50cd57777dbb629e41784681c9c0e740551397",
+    "archivos": [
+      {
+        "nombre": "parametro.cpp",
+        "huella": "252dc03213594f6909f061a2aaa54db23f3e8f6785aa1defc6da0199178f81d0"
+      },
+      {
+        "nombre": "agregado.cpp",
+        "huella": "e464e672cdccb206c990b7b38c6980b10a7f0a90091e47930fc5f57837754e46"
+      },
+      {
+        "nombre": "constructor.cpp",
+        "huella": "f4e807b047b5faa35d007b67cd4313f245e19222c2b291b83b0e34504a508480"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:49:34.409Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "parametro",
+      "orden": "g++ -std=c++23 -Wall -Wextra parametro.cpp -o parametro && ./parametro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se enciende uno\nse apaga uno\n-- la línea siguiente --\n",
+      "errores": "parametro.cpp: In function ‘int main()’:\nparametro.cpp:12:34: warning: possibly dangling reference to a temporary [-Wdangling-reference]\n   12 |     [[maybe_unused]] Faro const& faro = el_mismo(Faro{\"uno\"});\n      |                                  ^~~~\nparametro.cpp:12:50: note: ‘Faro’ temporary created here\n   12 |     [[maybe_unused]] Faro const& faro = el_mismo(Faro{\"uno\"});\n      |                                                  ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "parametro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra parametro.cpp -o parametro && ./parametro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se enciende uno\nse apaga uno\n-- la línea siguiente --\n",
+      "errores": ""
+    },
+    {
+      "id": "agregado",
+      "orden": "g++ -std=c++23 -Wall -Wextra agregado.cpp -o agregado && ./agregado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se enciende uno\n-- después de las llaves --\nse enciende dos\nse apaga dos\n-- después de los paréntesis --\nse enciende tres\nse apaga tres\n-- después del new --\nse apaga uno\n",
+      "errores": ""
+    },
+    {
+      "id": "agregado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra agregado.cpp -o agregado && ./agregado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se enciende uno\n-- después de las llaves --\nse enciende dos\nse apaga dos\n-- después de los paréntesis --\nse enciende tres\nse apaga tres\n-- después del new --\nse apaga uno\n",
+      "errores": "agregado.cpp:16:16: warning: temporary whose address is used as value of local variable 'dos' will be destroyed at the end of the full-expression [-Wdangling]\n   16 |     Puerto dos(Faro{\"dos\"});\n      |                ^~~~~~~~~~~\nagregado.cpp:18:31: warning: temporary bound to reference member of allocated object will be destroyed at the end of the full-expression [-Wdangling-field]\n   18 |     Puerto* tres = new Puerto{Faro{\"tres\"}};\n      |                               ^~~~~~~~~~~~\nagregado.cpp:14:12: warning: unused variable 'uno' [-Wunused-variable]\n   14 |     Puerto uno{Faro{\"uno\"}};\n      |            ^~~\nagregado.cpp:16:12: warning: unused variable 'dos' [-Wunused-variable]\n   16 |     Puerto dos(Faro{\"dos\"});\n      |            ^~~\n4 warnings generated.\n"
+    },
+    {
+      "id": "constructor",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c constructor.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "constructor.cpp: In constructor ‘Cartel::Cartel()’:\nconstructor.cpp:5:16: warning: a temporary bound to ‘Cartel::texto’ only persists until the constructor exits [-Wextra]\n    5 |     Cartel() : texto{\"cerrado\"} {}\n      |                ^~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "constructor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c constructor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "constructor.cpp:5:16: error: reference member 'texto' binds to a temporary object whose lifetime would be shorter than the lifetime of the constructed object\n    5 |     Cartel() : texto{\"cerrado\"} {}\n      |                ^~~~~~~~~~~~~~~~\nconstructor.cpp:4:24: note: reference member declared here\n    4 |     std::string const& texto;\n      |                        ^\n1 error generated.\n"
+    }
+  ]
+}

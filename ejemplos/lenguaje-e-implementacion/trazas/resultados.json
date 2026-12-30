@@ -1,0 +1,37 @@
+{
+  "id": "lenguaje-e-implementacion/trazas",
+  "huella": "b99e5c3d6036082130c6d1c966da0b063d572037c9da9aefbf963427da802fe1",
+  "huellas": {
+    "manifiesto": "890e6a31a565d9680bd389de021397e1484094759f23b930057e107c300417b2",
+    "archivos": [
+      {
+        "nombre": "traza.py",
+        "huella": "624d090b690a67c75ea2f7e7922864352fd82a888a10a570c6ad098059536497"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:47:45.098Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "solo-traza",
+      "orden": "python3 traza.py | sed '/^$/,$d'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  r = i % 10\n  guarda r != 0        si no, a la 4\n  s = s + i\n  i = i + 1\n  c = i < n\n  guarda c != 0        si no, a la 8\n  otra vez desde el principio\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "python3 traza.py | tail -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "s = 400500 | 896 vueltas enteras en la traza, 100 salidas\n",
+      "errores": ""
+    }
+  ]
+}

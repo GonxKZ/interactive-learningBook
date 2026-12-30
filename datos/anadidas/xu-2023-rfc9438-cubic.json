@@ -1,0 +1,23 @@
+{
+  "id": "xu-2023-rfc9438-cubic",
+  "title": "CUBIC for Fast and Long-Distance Networks",
+  "authors": ["L. Xu", "S. Ha", "I. Rhee", "V. Goel", "L. Eggert"],
+  "year": 2023,
+  "first_year": 2023,
+  "edition": "RFC 9438",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["TCP", "control de congestión"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc9438.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "El control de congestión que usa Linux si no se le dice otra cosa.",
+  "web_ready_summary": "Cuánto baja CUBIC la ventana cuando se pierde un paquete y cómo la vuelve a subir."
+}

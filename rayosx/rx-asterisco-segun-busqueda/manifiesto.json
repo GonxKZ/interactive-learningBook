@@ -1,0 +1,29 @@
+{
+  "id": "rx-asterisco-segun-busqueda",
+  "titulo": "`T * x;` cuando `T` es un tipo y cuando es una variable",
+  "archivo": "asterisco.cpp",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c++23" },
+    { "id": "ir-o0", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c++23 -O0" }
+  ],
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "T * x;  // T es un tipo",
+      "contiene": "VarDecl",
+      "texto": "Aquí la línea crea una variable, `x`, que es un puntero."
+    },
+    {
+      "capa": "arbol",
+      "de": "T * x;  // T es una variable",
+      "contiene": "BinaryOperator",
+      "texto": "Aquí es una cuenta con dos operandos. Debajo están los dos."
+    },
+    {
+      "capa": "ir-o0",
+      "de": "T * x;  // T es una variable",
+      "contiene": "mul",
+      "texto": "La multiplicación se hace, aunque nadie guarde lo que sale."
+    }
+  ]
+}

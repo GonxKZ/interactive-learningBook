@@ -1,0 +1,29 @@
+{
+  "id": "defensas-de-memoria/puntero-pisado",
+  "huella": "4253148c4062fa837a4793de1d3f473b5c0ddbd2b9ee043b3bcd6872db5ba6fc",
+  "huellas": {
+    "manifiesto": "d5473be83a70a31644cb330f26b1fea4cc9df65cbd891699eb768df0ca35f254",
+    "archivos": [
+      {
+        "nombre": "pisado.c",
+        "huella": "49d5f634344d342d4d26f2e88d235b814bba2d487bc2104315150945f127733e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:20:03.253Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra pisado.c -o pisado && ./pisado 'Penelope@'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "saldo: 10\nsaldo: 5000\n",
+      "errores": ""
+    }
+  ]
+}

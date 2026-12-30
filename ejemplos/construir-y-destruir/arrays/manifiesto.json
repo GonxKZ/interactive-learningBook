@@ -1,0 +1,33 @@
+{
+  "id": "construir-y-destruir/arrays",
+  "titulo": "Lo que pide un new con corchetes",
+  "archivos": [
+    "arrays.cpp",
+    "ejercicio.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Pedir tres de cada",
+      "orden": "g++ -std=c++23 -Wall -Wextra arrays.cpp -o arrays && ./arrays",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20 bytes pedidos"
+        }
+      }
+    },
+    {
+      "id": "ejercicio",
+      "titulo": "Los cuatro del ejercicio",
+      "orden": "g++ -std=c++23 -Wall -Wextra ejercicio.cpp -o ejercicio && ./ejercicio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "new char[100]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

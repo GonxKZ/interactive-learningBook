@@ -1,0 +1,480 @@
+Esta función da el valor absoluto de un entero.
+
+<Codigo ejemplo="verificar-rust/millon" archivo="millon.rs" region="funcion" />
+
+Y este `main` la prueba un millón de veces con números sacados al azar, y cuenta en cuántas el resultado es negativo.
+
+<Codigo
+  ejemplo="verificar-rust/millon"
+  archivo="millon.rs"
+  region="pruebas"
+  llamadas={['azar ^= azar << 13', 'azar as i32']}
+>
+  1. Estas tres líneas mezclan los bits del número anterior para sacar el siguiente. Parecen al azar, y siempre salen los mismos, así que la prueba se puede repetir.
+  2. Los mismos 32 bits, leídos como un entero con signo.
+</Codigo>
+
+<Salida ejemplo="verificar-rust/millon" paso="pruebas" />
+
+<Predice
+  id="con-cuantos-falla"
+  pregunta="Hay 4 294 967 296 valores de `i32`. ¿Con cuántos falla `valor_absoluto`?"
+  ejemplo="verificar-rust/millon"
+  paso="minimo"
+>
+  <Opcion>Con ninguno, porque en un millón de pruebas habría salido alguno</Opcion>
+  <Opcion correcta>Con uno</Opcion>
+  <Opcion>Con unos pocos miles</Opcion>
+  <Respuesta>
+
+  Falla con `i32::MIN`, que es −2 147 483 648. Entre los `i32` hay un negativo más que positivos, y el 2 147 483 648 no cabe.
+
+  <Salida ejemplo="verificar-rust/millon" paso="minimo" />
+
+  </Respuesta>
+</Predice>
+
+Compilado con `-O` es peor, porque nadie comprueba la cuenta. El programa sigue adelante con un valor absoluto negativo:
+
+<Salida ejemplo="verificar-rust/millon" paso="optimizado" />
+
+## Lo que un millón de pruebas no han mirado
+
+<Desarrolla tema="probar-no-es-demostrar" />
+
+Un millón de números parecen muchos, y de los `i32` son uno de cada 4295. Esa es también la probabilidad de haber dado con el que falla. Si se deja seguir al generador, acaba saliendo:
+
+<Salida ejemplo="verificar-rust/millon" paso="cuando" />
+
+Con un solo `i32` todavía se pueden probar todos, porque son unos segundos. Con dos `usize` ya no. Hay 2<sup>128</sup> parejas, y a mil millones de pruebas por segundo harían falta más de diez mil trillones de años.
+
+En <C id="que-es-calcular">Qué es calcular</C> salió la otra manera. Se escribe qué exige el programa y qué promete, y se razona con un dato del que no se sabe nada, así que lo que se concluya vale para todos. Allí se hacía con lápiz. Este archivo se lo pide a Kani, una herramienta para Rust:
+
+<Codigo
+  ejemplo="verificar-rust/todos"
+  archivo="todos.rs"
+  llamadas={['#[kani::proof]', 'kani::any()']}
+>
+  1. Lo que sigue no se ejecuta. Es lo que hay que demostrar.
+  2. Un `i32` cualquiera, sin decir cuál.
+</Codigo>
+
+Kani convierte la función en una fórmula enorme, con un hueco por cada bit que no conoce, y se la da a un programa que busca cómo rellenar los huecos para que algo salga mal. Un `assert!` que no se cumple, una cuenta que no cabe o un acceso fuera de sitio cuentan como salir mal. Si no hay manera de rellenarlos, la función no falla con ningún dato.
+
+<Salida ejemplo="verificar-rust/todos" paso="falla" />
+
+Ha tardado un par de segundos, y entre las comillas del final está el dato. La función no puede cumplir lo que se le pide, y hay que pedirle menos. Aquí se le exige a quien la llama que no le dé ese número:
+
+<Codigo ejemplo="verificar-rust/todos" archivo="contrato.rs" region="prueba" />
+
+<Salida ejemplo="verificar-rust/todos" paso="contrato" />
+
+De todos los demás, los 4 294 967 295, se sabe ya que dan un resultado que no es negativo y que es el número o su contrario.
+
+## Un contrato en cada función
+
+Esta otra función da la posición que cae en medio de dos. Es la que usa una búsqueda en una lista ordenada para partir por la mitad lo que le queda por mirar.
+
+<Codigo ejemplo="verificar-rust/medio" archivo="suma.rs" />
+
+<Salida ejemplo="verificar-rust/medio" paso="suma" />
+
+La suma puede no caber aunque el resultado sí quepa. En la biblioteca de Java hubo un fallo como este durante años <F id="10-2022-astrauskas-et-al-prusti-project-formal-verification-rust" en="§2.1" />. Se arregla sumándole a `bajo` la mitad de lo que hay entre los dos. En vez de una prueba suelta, esta vez el <T id="especificacion">contrato</T> va escrito encima de la función:
+
+<Codigo
+  ejemplo="verificar-rust/contrato"
+  archivo="contrato.rs"
+  region="contrato"
+  llamadas={['kani::requires', 'kani::ensures', 'proof_for_contract']}
+>
+  1. Lo que le exige a quien la llama.
+  2. Lo que promete. `m` es una referencia a lo que devuelve, y por eso se lee con `*m`.
+  3. Pide que se demuestre el contrato con cualquier dato que cumpla lo exigido.
+</Codigo>
+
+La demostración con lápiz es corta. Como `bajo` es menor que `alto`, la resta es por lo menos 1 y no baja de cero. Su mitad es menor que ella, así que al sumársela a `bajo` se queda sin llegar a `alto`, y por eso tampoco se sale de `usize`.
+
+Lo bueno de tener el contrato es que quien llame a `medio` ya no necesita mirarla por dentro:
+
+<Codigo ejemplo="verificar-rust/contrato" archivo="contrato.rs" region="quien-llama" llamadas={['stub_verified(medio)']}>
+  1. Donde se llame a `medio`, usar lo que promete en lugar de su código.
+</Codigo>
+
+<Salida ejemplo="verificar-rust/contrato" paso="demuestra" />
+
+Demostrar así, función a función y cada una con lo que prometen las que llama, es la <Define id="verificacion-deductiva">verificación deductiva</Define>. Con los bucles se hace lo mismo. Se escribe un <T id="invariante">invariante</T> y se demuestra una vuelta cualquiera, en vez de todas. Kani, si no se le da uno, sigue el bucle vuelta a vuelta. Hay que decirle cuántas da como mucho, y si puede dar más no demuestra nada y avisa. Por eso se le dan datos de un tamaño fijo, como un array de diez elementos, y lo demostrado vale para ese tamaño.
+
+## De quién es cada celda
+
+<Desarrolla tema="logica-de-separacion" />
+
+Esta función escribe por dos punteros. Los contratos de antes no hablaban de memoria, y aquí hace falta.
+
+<Codigo ejemplo="verificar-rust/mismo-sitio" archivo="punteros.rs" region="funcion" />
+
+<Predice
+  id="queda-un-uno"
+  pregunta="Alguien quiere demostrar que, al acabar, en `*a` hay un 1. ¿Puede?"
+  ejemplo="verificar-rust/mismo-sitio"
+  paso="punteros"
+>
+  <Opcion>Sí, porque la primera línea lo escribe y ninguna otra toca `a`</Opcion>
+  <Opcion>No, porque en `a` podría haber otra cosa antes de llamar</Opcion>
+  <Opcion correcta>No, porque `a` y `b` pueden ser la misma dirección</Opcion>
+  <Respuesta>
+
+  Si son la misma, el 2 cae encima del 1. Se le han dado a Kani dos celdas y se le ha dejado elegir a cuál lleva cada puntero:
+
+  <Salida ejemplo="verificar-rust/mismo-sitio" paso="punteros" />
+
+  </Respuesta>
+</Predice>
+
+Se arregla exigiendo que `a` y `b` sean distintos. Con dos punteros es una condición más. Con diez son 45, una por pareja, y hay que arrastrarlas por toda la demostración. Con una <T id="lista-enlazada" adelanto="elementos sueltos por la memoria, cada uno con un puntero al siguiente">lista enlazada</T> ni siquiera se sabe cuántas son.
+
+Alrededor del año 2000, Peter O'Hearn, John Reynolds, Hongseok Yang y otros dieron con una manera de no escribirlas <F id="10-2018-jung-et-al-iris-from-the-ground-up-jfp18" en="§1.1" />. En su <Define id="logica-de-separacion">lógica de separación</Define>, `a ↦ 1` quiere decir que en la celda `a` hay un 1 y, además, que esa celda es de quien lo dice. Para juntar dos afirmaciones hay un signo nuevo, el asterisco. `a ↦ 1 ∗ b ↦ 2` es que se cumplen las dos y que cada una habla de su propio trozo de memoria. Si `a` y `b` fueran la misma celda, no habría manera de repartirla, y la frase sería falsa. Que son distintas va dentro del asterisco, y con diez celdas son nueve asteriscos.
+
+La función de antes queda así, con lo que exige delante y lo que promete detrás:
+
+> `{a ↦ x ∗ b ↦ y}` `escribe_en_los_dos(a, b)` `{a ↦ 1 ∗ b ↦ 2}`
+
+¿Y las demás celdas del programa? La función ni las nombra, y quien la llama necesita saber que siguen igual. Para eso está la <Define id="regla-del-marco">regla del marco</Define> <F id="10-2018-jung-et-al-iris-from-the-ground-up-jfp18" en="figura 1, regla HOARE-FRAME" />:
+
+> Si está demostrado `{P} código {Q}`, también lo está `{P ∗ R} código {Q ∗ R}`.
+
+`R` es lo que haya alrededor, y vale cualquier cosa que esté separada de `P`. Se cumple porque el código solo puede tocar lo que es suyo, y lo suyo está todo en `P`.
+
+<Instrumento id="ins-regla-del-marco" escena="cuatro-celdas" />
+
+## Lo que el compilador de Rust ya ha demostrado
+
+<Desarrolla tema="prusti" />
+
+Con `&mut` en lugar de punteros, Kani no encuentra ningún caso malo y no hace falta exigir nada:
+
+<Codigo ejemplo="verificar-rust/mismo-sitio" archivo="referencias.rs" region="funcion" />
+
+<Salida ejemplo="verificar-rust/mismo-sitio" paso="referencias" />
+
+Dos `&mut` que se pueden usar a la vez no llevan nunca al mismo dato, y eso lo ha comprobado el compilador antes de que empiece nadie a demostrar. Es la separación que en C hay que escribir a mano.
+
+Prusti se hizo para aprovecharlo. <Epi c="ilustracion">En la máquina de este libro están Kani y Miri, y no las demás herramientas del capítulo. Lo que se cuenta de ellas sale de sus artículos.</Epi> Empezó en 2017 en la ETH de Zúrich, y verifica Rust sin `unsafe` a partir de contratos, escritos encima de cada función casi en Rust <F id="10-2022-astrauskas-et-al-prusti-project-formal-verification-rust" en="§1 y §2.2" />. El primer ejemplo de su artículo mueve un punto y comprueba dónde ha quedado. Para demostrarlo hacen falta cuatro cosas, que el punto se mueve lo que se le dice, que el otro punto no se mueve, que la pareja sigue siendo la misma y que ningún otro hilo se mete en medio. Tres de las cuatro salen de los tipos, y la única que hay que escribir es la primera <F id="10-2019-astrauskas-et-al-prusti-modular-verification-rust-oopsla19" en="§2" />.
+
+Por dentro, Prusti traduce cada función a una lógica parecida a la de separación, y rellena él todo lo que se refiere a la memoria. Quien lo usa no la ve. Lo probaron con las 500 bibliotecas más populares de Rust. Admitía 11 791 de sus funciones, y en todas hizo la parte de la memoria sin que nadie escribiera nada <F id="10-2019-astrauskas-et-al-prusti-modular-verification-rust-oopsla19" en="§7" />. Con los desbordamientos fue distinto. De 519 funciones con cuentas que podían no caber o divisiones que podían ser entre cero, demostró 52. Casi todas las demás daban por hecho algo de sus argumentos que no estaba escrito en ningún sitio.
+
+Un verificador solo sabe lo que se le ha dicho. En otro artículo, Prusti avisa de que en una búsqueda sobre un `&[i32]` la suma de las posiciones puede no caber si la porción es muy grande <F id="10-2022-astrauskas-et-al-prusti-project-formal-verification-rust" en="§2.1 y figura 2" />. En Rust una porción así no puede existir, porque ningún valor ocupa más de `isize::MAX` bytes <F id="10-2026-the-rust-reference-print" en="«Dangling pointers»" />. Si se añade eso a lo que exige `medio`, la versión que suma también se demuestra:
+
+<Codigo ejemplo="verificar-rust/medio" archivo="cabe.rs" region="prueba" />
+
+<Salida ejemplo="verificar-rust/medio" paso="cabe" />
+
+## Cuando la celda es de varios hilos
+
+<Desarrolla tema="iris" />
+
+Si `a ↦ 1` quiere decir que la celda es mía, ningún otro hilo puede tocarla, y se puede razonar como si no hubiera más hilos. Eso vale mientras cada uno trabaje con lo suyo. En un `Arc` con dos dueños la celda es de los dos, y ninguno puede decir que es suya.
+
+Iris, de Ralf Jung, Robbert Krebbers y otros, es una lógica de separación hecha para esos casos <F id="10-2018-jung-et-al-iris-from-the-ground-up-jfp18" en="§1 y §2.1" />. Deja inventar recursos que no están en la memoria. Para el `Arc` se inventan unas fichas, una por dueño, que solo existen en la demostración. Cada una trae una parte del derecho a la celda. Con una parte se puede leer, y para escribir o destruir hacen falta todas. Todos los hilos se comprometen a mantener un invariante, que el contador es el número de fichas repartidas. Clonar suma uno y crea una ficha. Soltar entrega la suya y resta uno. Si al restar el contador pasa de 1 a 0, es que han vuelto todas, y quien ha restado tiene otra vez el derecho entero y ya puede destruir la celda. A esas fichas se las llama estado fantasma, porque el programa no sabe que existen <F id="10-2021-jung-jourdan-krebbers-dreyer-safe-systems-programming-in-rust-ca" en="«Using the Iris logic to encode safety contracts»" />.
+
+Las demostraciones de estas son larguísimas, y quien las lee puede saltarse el paso que falla. En la tesis de Viktor Vafeiadis, de 2008, había una que estaba mal. Lo contaron los autores de un artículo de 2020, y él les ha dado la razón <F id="10-2020-jung-et-al-future-is-ours-prophecy-variables-popl20" en="§1.1" />. Iris está escrito dentro de Coq (que desde 2025 se llama Rocq), un programa que comprueba demostraciones paso a paso. Si quien la escribe se equivoca, Coq no le deja seguir. Hay que fiarse del comprobador, que es pequeño, y de que lo que se ha demostrado es lo que se quería.
+
+## Qué quiere decir que un código respeta su tipo
+
+<Desarrolla tema="tipado-semantico" />
+
+El compilador de Rust comprueba los tipos leyendo el texto. Este programa no lo acepta, y no tiene ningún peligro, porque la segunda rama no se ejecuta jamás:
+
+<Codigo ejemplo="verificar-rust/nunca-pasa" archivo="nunca.rs" />
+
+<Salida ejemplo="verificar-rust/nunca-pasa" paso="no-compila" />
+
+Los autores de RustBelt ponen un ejemplo parecido <F id="10-2021-jung-jourdan-krebbers-dreyer-safe-systems-programming-in-rust-ca" en="«The key solution: Semantic type soundness»" />. Con un bloque `unsafe` pasa igual. El compilador no sabe decir si está bien, y puede estarlo. La función que partía una porción en dos, en <C id="unsafe-rust">Lo que permite unsafe y lo que exige a cambio</C>, no se puede escribir de una manera que él entienda, y nadie la puede usar mal.
+
+Así que en RustBelt decidieron preguntar otra cosa. En lugar de mirar si un código sigue las reglas de los tipos, miran si hace lo que su tipo promete. Para eso escribieron en Iris qué promete cada uno <F id="10-2018-jung-et-al-rustbelt-popl18" en="§1.2 y §4" />. Un `&mut i32` es el derecho a leer y escribir una celda con un entero hasta que se acabe el préstamo, y la obligación de devolverla después. Un `Arc<T>` es una de las fichas de antes. Es el <Define id="tipado-semantico">tipado semántico</Define>.
+
+Con eso hay dos cosas que demostrar <F id="10-2020-dang-jourdan-kaiser-dreyer-rustbelt-meets-relaxed-memory-popl20" en="§1.1" />. Una vale para todo el código sin `unsafe` de una vez, y es que si las reglas del compilador lo aceptan, cumple lo que dicen sus tipos. La otra se hace biblioteca a biblioteca, y a mano. Se coge el código de `Arc`, con su `unsafe`, y se demuestra que cada función, si recibe lo que dicen sus tipos, devuelve lo que dicen sus tipos. Un programa que solo use bibliotecas demostradas está bien, y no importa cuántas junte ni en qué orden, porque todas hablan de lo mismo.
+
+## El fallo que apareció en Arc
+
+<Desarrolla tema="rustbelt-y-memoria-relajada" />
+
+En la primera demostración de `Arc` se dio por hecho que todos los hilos ven los cambios en el mismo orden. La biblioteca de verdad no lo pide, porque es más lento. Hoang-Hai Dang y otros rehicieron la demostración en 2020 con el orden que usa cada instrucción, y en una de ellas no salía <F id="10-2020-dang-jourdan-kaiser-dreyer-rustbelt-meets-relaxed-memory-popl20" en="§1 y §5.3" />.
+
+Era `get_mut`, que da un `&mut` a lo de dentro si no queda ningún otro dueño. Esto es lo mismo en pequeño, sobre el `MiArc` de <C id="hilos-en-rust">Compartir datos entre hilos en Rust</C>, que aquí solo guarda un `u32`:
+
+<Codigo
+  ejemplo="verificar-rust/arc"
+  archivo="relajado.rs"
+  region="unico"
+  llamadas={['Ordering::Relaxed']}
+>
+  1. Lee el contador de dueños sin pedir nada sobre el orden de lo demás.
+</Codigo>
+
+Y así se usa. Un hilo lee el valor y se va, y `main` espera a ser el único dueño para escribir:
+
+<Codigo ejemplo="verificar-rust/arc" archivo="relajado.rs" region="uso" llamadas={['thread::yield_now()']}>
+  1. Deja pasar a otro hilo antes de volver a mirar.
+</Codigo>
+
+<Predice
+  id="que-dice-miri-del-arc"
+  pregunta="¿Qué dice Miri de este programa?"
+  ejemplo="verificar-rust/arc"
+  paso="relajado"
+>
+  <Opcion>Nada, porque `main` no escribe hasta que el contador vale 1, y entonces el hilo ya ha leído</Opcion>
+  <Opcion correcta>Que la lectura del hilo y la escritura de `main` pueden coincidir</Opcion>
+  <Opcion>Que `main` escribe en una caja que ya se ha liberado</Opcion>
+  <Respuesta>
+
+  Son una <T id="carrera-de-datos" adelanto="dos hilos que tocan el mismo dato sin ponerse de acuerdo, y al menos uno escribe">carrera de datos</T>:
+
+  <Salida ejemplo="verificar-rust/arc" paso="relajado" />
+
+  </Respuesta>
+</Predice>
+
+<Secuencia id="sec-un-contador-que-baja-a-uno" />
+
+Con `Relaxed`, `main` se entera de que el contador ha bajado, pero no de que lo que el hilo hizo antes de bajarlo ya ha terminado. Hay que leer el contador con `Acquire`, que hace pareja con el `Release` que usa `drop` al restar:
+
+<Salida ejemplo="verificar-rust/arc" paso="arreglado" />
+
+En la biblioteca estándar se arregló cambiando esa misma palabra, en 2018. Hasta entonces nadie lo había visto.
+
+## Razonar con lo que todavía no ha pasado
+
+<Desarrolla tema="variables-de-profecia" />
+
+Esta moneda se tira la primera vez que alguien la mira. Después sale lo mismo. El segundo argumento, `tira`, es la función que elige entre cara y cruz.
+
+<Codigo ejemplo="verificar-rust/moneda" archivo="moneda.rs" region="moneda" />
+
+Desde fuera no se distingue de una que se tirase al crearla, y su contrato debería ser el mismo. Al crear la moneda ya hay una cara, aunque no se sepa cuál, y `mira` da esa. Al ir a demostrarlo, no se puede. En el momento de crearla dentro solo hay un `None`, y no hay ninguna cara de la que hablar.
+
+Martín Abadi y Leslie Lamport propusieron en 1988 apuntar en la demostración lo que va a salir, antes de que salga. Es una <Define id="variable-de-profecia">variable de profecía</Define>. Se crea con la moneda y tiene ya la cara, que nadie conoce. Cuando `mira` tira, la demostración anota que esa cara y la que ha salido son la misma. El programa no puede leerla, así que no hay trampa. En 2020, Ralf Jung y otros la llevaron a la lógica de separación, y el ejemplo de la moneda es suyo <F id="10-2020-jung-et-al-future-is-ours-prophecy-variables-popl20" en="§1 y §2.1" />.
+
+Les hacía falta para estructuras que usan varios hilos a la vez, como la cola de Herlihy y Wing, en la que no se puede saber cuál de dos elementos ha entrado antes hasta que alguien saca uno. Y sirven para los préstamos. Quien presta un `&mut` necesita saber qué valor le van a devolver, y ese valor lo decidirá otro más tarde. RustHorn, otra herramienta para Rust, guarda por cada `&mut` dos valores, el de ahora y el que tendrá al acabar el préstamo, y el segundo es una profecía <F id="10-2024-gaher-et-al-refinedrust-pldi24" en="§7" />.
+
+## Un programa sin referencias que hace lo mismo
+
+<Desarrolla tema="aeneas" />
+
+Son Ho y Jonathan Protzenko tiraron por otro lado. Si en Rust sin `unsafe` cada dato tiene en cada momento un único camino para cambiarlo, las referencias no hacen falta para entender el programa. Su herramienta, Aeneas, las quita, y entrega un programa hecho de <T id="funcion-pura">funciones puras</T> <F id="10-2022-ho-protzenko-aeneas-rust-verification-icfp22" en="§1 y §2" />.
+
+Con una función que recibe un `&mut` y no devuelve nada es fácil, porque basta con devolver el valor nuevo. Esta es más rara. Devuelve uno de los dos préstamos, y quien la llama escribe por él sin saber cuál es:
+
+<Codigo ejemplo="verificar-rust/ida-y-vuelta" archivo="ida-y-vuelta.rs" region="original" />
+
+Aeneas saca dos funciones de ella. La de ida dice qué valor se presta. La de vuelta recibe ese valor ya cambiado y dice cómo quedan `x` e `y` al acabar el préstamo. Hecho a mano, y en Rust para poder compararlo, queda así:
+
+<Codigo ejemplo="verificar-rust/ida-y-vuelta" archivo="ida-y-vuelta.rs" region="pura" />
+
+<Codigo ejemplo="verificar-rust/ida-y-vuelta" archivo="ida-y-vuelta.rs" region="prueba" />
+
+<Salida ejemplo="verificar-rust/ida-y-vuelta" paso="iguales" />
+
+En la segunda versión no hay memoria. Para demostrar algo de ella sirven los asistentes hechos para demostrar matemáticas, sin asteriscos ni marcos. Con un `Cell` no funcionaría, porque lo pueden cambiar varios desde sitios distintos y no se sabría a quién devolverle el valor. Los autores dejan fuera la mutabilidad interior y el `unsafe`, y para lo segundo remiten a RustBelt.
+
+## Qué acepta el comprobador de préstamos
+
+<Desarrolla tema="oxide" />
+
+Lo que Prusti se ahorra y lo que Aeneas quita salen del mismo sitio, del comprobador de préstamos. ¿Y qué comprueba exactamente? RustBelt no contesta a eso. En su lenguaje está escrito dónde empieza y dónde acaba cada préstamo, y en Rust lo averigua el compilador.
+
+<Codigo ejemplo="verificar-rust/de-dos-sitios" archivo="despues.rs" />
+
+<Predice
+  id="la-linea-que-no-pasa"
+  pregunta="`x` es menor que `y`, así que `r` lleva a `x`. ¿Compila?"
+  ejemplo="verificar-rust/de-dos-sitios"
+  paso="despues"
+>
+  <Opcion>Sí, y escribe `10 20`</Opcion>
+  <Opcion correcta>No, por `y = 20`</Opcion>
+  <Opcion>No, por `*r = 10`</Opcion>
+  <Respuesta>
+
+  El compilador no sabe por qué rama irá el programa. Para él, `r` puede venir de `x` o de `y`, y las dos están prestadas mientras `r` se vaya a usar:
+
+  <Salida ejemplo="verificar-rust/de-dos-sitios" paso="despues" />
+
+  Con la línea de `*r = 10` antes que la de `y = 20`, compila y escribe `10 20`.
+
+  </Respuesta>
+</Predice>
+
+<Hito id="ms-2021-rust-polonius-tree-borrows-evolution">Oxide</Hito>, de Aaron Weiss y otros, lo pone por escrito, con unas reglas que dicen qué programas se admiten. Según sus autores, no lo había hecho nadie con todo lo que hace falta <F id="10-2021-weiss-et-al-oxide-essence-of-rust-v4" en="§1" />. El tiempo de vida de una referencia no es en él un trozo del programa. Es el conjunto de préstamos de los que puede venir, y se va calculando línea a línea. El de `r` tiene dos, el de `x` y el de `y`. Un dato prestado con `&mut` no se puede tocar mientras ese préstamo esté en el conjunto de alguna referencia que se vaya a usar después.
+
+Con las reglas escritas se puede preguntar si coinciden con el compilador. Cogieron las pruebas con las que se comprueba esa parte de `rustc` y se las dieron a su comprobador. Coincidió en las 208 que cubre, entre las que tienen que compilar y las que no. Otras 407 las dejaron fuera, casi todas porque usan memoria dinámica, rasgos, enumerados u otras cosas que Oxide no tiene <F id="10-2021-weiss-et-al-oxide-essence-of-rust-v4" en="«Tested Semantics», §3.8" />.
+
+## Tipos que llevan la cuenta
+
+<Desarrolla tema="refinedc-y-refinedrust" />
+
+A una función se le piden bytes y devuelve un puntero, o nada si no quedan bastantes. En la firma, esa condición no sale. En RefinedC se puede poner. Es una herramienta para C, y en ella el tipo de cada cosa lleva un valor delante. `n @ int` es un entero que vale `n`, y la `n` se puede usar en el resto de la firma, como en «si `n` no pasa de `a`, un puntero, y lo que queda es `a - n`» <F id="10-2021-sammler-et-al-refinedc-pldi21" en="§1 y figura 1" />. Se llaman <Define id="tipo-refinado">tipos refinados</Define>.
+
+RefinedRust hace lo mismo con Rust, y es de las pocas que admiten código `unsafe`. Un `Vec` lleva delante la lista de lo que tiene, y `pop` dice que se queda sin el último. Con él han demostrado lo principal del `Vec` con punteros crudos que se escribe en el *Rustonomicon*, algo más sencillo que el de la biblioteca. Crearlo, meter, sacar y leer o escribir por posición, sí, e insertar en medio, no <F id="10-2024-gaher-et-al-refinedrust-pldi24" en="§6" />. Demostrar `pop` son unos 3000 pasos que da la herramienta sola. Le quedan 100 cuentas por comprobar, resuelve 95, y las otras cinco las hizo una persona en unas veinte líneas.
+
+Lo que sale al final es una demostración para Coq. Si la parte que demuestra se equivocara, Coq no lo aceptaría, así que de esa parte no hay que fiarse. De Prusti sí, y de Kani también.
+
+<Lamina id="lam-familia-de-verificadores" />
+
+## Cuando una parte no está en Rust
+
+<Desarrolla tema="verificar-entre-lenguajes" />
+
+Una biblioteca de C que se llama desde Rust, o una función en ensamblador que cambia de un hilo a otro, se quedan fuera de todo lo anterior. Se podría demostrar cada parte en su lenguaje, y quedaría sin demostrar que encajan. Los dos lados pueden no estar de acuerdo ni en qué es un puntero. En un lenguaje de alto nivel es un bloque y una posición dentro de él, y en ensamblador es un número. Uno llama a las funciones por su nombre y el otro salta a una dirección, después de poner los argumentos en unos registros.
+
+DimSum, de Michael Sammler y otros, trata cada parte como un módulo que solo se ve desde fuera, por lo que pide y lo que contesta, y entre dos lenguajes pone un traductor de esas conversaciones <F id="10-2023-sammler-et-al-dimsum-popl23" en="§1" />. Así, una función en ensamblador se puede demostrar contra una especificación que el otro lenguaje entiende, aunque en él no se pueda escribir. Su ejemplo es una que compara dos punteros cualesquiera, porque en el lenguaje de alto nivel los bloques no tienen orden <F id="10-2023-sammler-et-al-dimsum-popl23" en="§2" />. Lo han hecho con dos lenguajes pequeños, inventados para el artículo. Rust y C quedan por hacer.
+
+## De qué no dice nada una demostración
+
+<Desarrolla tema="que-queda-sin-demostrar" />
+
+A `el_mayor` se le ha pedido que ninguno de los tres números sea más grande que el resultado, y Kani lo ha demostrado:
+
+<Codigo ejemplo="verificar-rust/maximo" archivo="maximo.rs" region="funcion" />
+
+<Salida ejemplo="verificar-rust/maximo" paso="corta" />
+
+<Predice
+  id="el-mayor-de-tres"
+  pregunta="Está demostrado con todos los datos posibles. ¿Da `el_mayor` el mayor de los tres?"
+  ejemplo="verificar-rust/maximo"
+  paso="completa"
+>
+  <Opcion>Sí, y hay una demostración</Opcion>
+  <Opcion correcta>A veces da un número que no es ninguno de los tres</Opcion>
+  <Opcion>A veces da uno de los tres que no es el mayor</Opcion>
+  <Respuesta>
+
+  El `|` junta los bits de los tres. Lo que sale no lo pasa ninguno, que es lo único que se había pedido, y puede ser más grande que todos. Al pedir también que sea uno de los tres, aparece el fallo:
+
+  <Salida ejemplo="verificar-rust/maximo" paso="completa" />
+
+  </Respuesta>
+</Predice>
+
+Que la especificación diga lo que se quería no lo demuestra nadie. Hay que leerla, y por eso conviene que sea más corta que el programa. Tampoco avisa nadie si lo que se exige es imposible. Con un `kani::assume(false)` delante se demuestra cualquier cosa, porque no queda ningún dato con el que fallar.
+
+Además hay que fiarse de lo que hay debajo. En una demostración hecha en Coq son tres cosas, el propio Coq, la descripción de Rust con la que se ha trabajado y el programa que pasa el código a esa descripción <F id="10-2024-gaher-et-al-refinedrust-pldi24" en="§6, «Trusted Computing Base»" />. El compilador no está en la lista porque la demostración no habla de él. Se demuestra el programa que se ha escrito, y el que se ejecuta lo han hecho después `rustc` y LLVM.
+
+Y la descripción de Rust es más pequeña que Rust. En la de RustBelt los enteros no tienen límite <F id="10-2024-gaher-et-al-refinedrust-pldi24" en="§1 y §4.2" />. En ese Rust, el valor absoluto del principio no falla con ningún número.
+
+## Ejercicios
+
+<Ejercicio id="el-marco-de-un-intercambio" titulo="Lo que un intercambio no toca" tipo="lapiz">
+
+`intercambia(x, y)` cambia entre sí lo que hay en dos celdas. Su contrato es:
+
+> `{x ↦ v ∗ y ↦ w}` `intercambia(x, y)` `{x ↦ w ∗ y ↦ v}`
+
+Un programa tiene tres celdas, `a ↦ 1 ∗ b ↦ 2 ∗ c ↦ 3`, y llama a `intercambia(a, c)`.
+
+1. ¿Qué es `P`, qué es `Q` y qué es `R`? ¿Qué hay al acabar?
+2. ¿Se puede usar este contrato para demostrar algo de `intercambia(a, a)`?
+3. La función funciona también con la misma celda dos veces, y la deja como estaba. Escribe un contrato para ese caso.
+
+<Pista>
+
+En la segunda, prueba a escribir lo que exige con `a` en los dos sitios.
+
+</Pista>
+
+<Solucion>
+
+1. `P` es `a ↦ 1 ∗ c ↦ 3`, `Q` es `a ↦ 3 ∗ c ↦ 1` y `R` es `b ↦ 2`. Al acabar queda `a ↦ 3 ∗ c ↦ 1 ∗ b ↦ 2`. Que `b` sigue teniendo un 2 no lo dice el contrato de la función. Lo pone la regla.
+2. No. Haría falta tener `a ↦ v ∗ a ↦ w`, y una celda no se puede repartir entre los dos lados del asterisco. La llamada puede estar bien, pero con este contrato no se puede decir nada de ella.
+3. `{x ↦ v}` `intercambia(x, x)` `{x ↦ v}`. Hay que demostrarlo aparte, siguiendo el código otra vez con los dos punteros iguales.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="a-prueba-de-pruebas" titulo="Tres funciones que pasan un millón de pruebas" tipo="codigo">
+
+Cada una de estas funciones tiene un fallo, y ninguna ha fallado en un millón de pruebas al azar. Di con qué dato falla cada una, y por qué no ha salido.
+
+<Codigo ejemplo="verificar-rust/ej-tres" archivo="a-ciegas.rs" region="funciones" />
+
+<Codigo ejemplo="verificar-rust/ej-tres" archivo="a-ciegas.rs" region="pruebas" />
+
+<Pista>
+
+En dos de ellas, mira de dónde salen los números y si pueden salir como hace falta. En la otra, el dato malo sale tres de cada cuatrocientas veces, y hay que mirar qué se le ha pedido.
+
+</Pista>
+
+<Solucion>
+
+`reparto` divide por cero cuando `a` y `b` son iguales. Con números al azar de verdad pasaría una vez de cada 4 294 967 296. Con estos no pasa nunca. El generador saca cada número del anterior, y no hay ninguno al que le siga él mismo:
+
+<Salida ejemplo="verificar-rust/ej-tres" paso="dos-iguales" />
+
+`sin_espacios` se sale del array si los ocho bytes son espacios. Los ocho salen de dos números seguidos, y tendrían que ser el mismo, así que tampoco habría pasado con todas las pruebas del mundo. Las pruebas al azar solo prueban lo que sabe sacar su generador. En un programa de verdad, una línea en blanco es de lo más corriente.
+
+Kani no usa ese generador, y da con los dos fallos:
+
+<Salida ejemplo="verificar-rust/ej-tres" paso="con-kani" />
+
+`dias_de_febrero` se equivoca en tres años de cada cuatrocientos. Uno es 1900, que no fue bisiesto. Entre un millón de años al azar los ha habido a miles, y la prueba los ha dado por buenos porque solo pedía que el resultado fuera 28 o 29. Kani tampoco habría dicho nada con esa condición. Antes de probar o de demostrar hay que escribir qué es un año bisiesto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-funcion-cumple" titulo="Quién más cumple el contrato" tipo="lapiz">
+
+Una función recibe un `Vec<i32>` y tiene que devolverlo ordenado. Para cada uno de estos contratos, escribe una función que lo cumpla y que no ordene.
+
+1. Cada elemento del resultado es menor o igual que el siguiente.
+2. Lo mismo, y el resultado tiene tantos elementos como la entrada.
+3. Lo mismo, y todos los elementos del resultado están en la entrada.
+
+¿Qué hay que añadir para que solo la cumplan las que ordenan?
+
+<Pista>
+
+En la primera puede devolver un `Vec` vacío.
+
+</Pista>
+
+<Solucion>
+
+1. La que devuelve siempre un `Vec` vacío. No hay dos elementos seguidos que estén mal.
+2. La que devuelve tantos ceros como elementos había.
+3. La que devuelve el primer elemento repetido tantas veces como haga falta. Con `[3, 1, 2]` da `[3, 3, 3]`, y los tres están en la entrada.
+
+Falta decir que cada valor sale las mismas veces que entró. Con eso, y con que vayan en orden, ya solo hay un resultado posible para cada entrada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="con-que-se-demuestra" titulo="Con qué se demuestra cada cosa" tipo="diseno">
+
+Elige entre Miri, Kani, Prusti, Aeneas y RefinedRust para cada encargo, y di qué te quedaría sin saber.
+
+1. Un `Vec` escrito a mano, con punteros crudos. Quieres saber que no lee fuera de su bloque, con cualquier número de elementos.
+2. El mismo `Vec`, y tienes una tarde.
+3. Una función sin `unsafe` que valida los datos de un formulario. Quieres saber que no entra en pánico.
+4. Una tabla hash sin `unsafe`. Quieres demostrar que se comporta como un diccionario.
+
+<Pista>
+
+Mira primero cuáles admiten `unsafe`. Después, si lo que preguntas vale para un caso, para casos hasta un tamaño o para todos.
+
+</Pista>
+
+<Solucion>
+
+1. RefinedRust, que es la única de las cinco que admite punteros crudos y demuestra para cualquier tamaño. Prusti y Aeneas no admiten `unsafe`. Habrá que demostrar a mano lo que la herramienta no sepa, y quedará por saber si el modelo de Rust que usa se parece bastante al de verdad.
+2. Miri con las pruebas que ya tengas, y Kani con vectores de hasta cuatro o cinco elementos. Miri dice si alguna de esas ejecuciones hace algo prohibido, y Kani mira todas las que hay hasta ese tamaño. De los tamaños mayores no sabrás nada.
+3. Prusti, y Kani si no hay bucles largos. Al principio protestará por cosas que tú das por hechas, y habrá que escribirlas como condiciones de entrada. Quedará por saber si las cumple quien la llama.
+4. Aeneas. Es justo lo que hicieron sus autores, con una tabla que crece <F id="10-2022-ho-protzenko-aeneas-rust-verification-icfp22" en="§6" />. Traducida a funciones puras, la demostración habla de listas y de claves, y no de memoria. También vale Prusti, si te conformas con propiedades que se puedan escribir en un contrato.
+
+</Solucion>
+
+</Ejercicio>

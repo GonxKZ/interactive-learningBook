@@ -1,0 +1,94 @@
+{
+  "id": "analisis-semantico/clima",
+  "huella": "d58432ce72682dc8ef476b13f0c6ceef7935a2f2a90f48e7dcffd502e8838861",
+  "huellas": {
+    "manifiesto": "4b41dcefe84e13e647ccf77529017bdfef83d3c5d057645c543f487913f160ce",
+    "archivos": [
+      {
+        "nombre": "Clima.java",
+        "huella": "b2b659301bc175c8b1f044c68587663fb75ac0d74d1eff6b30a4b13c97130a25"
+      },
+      {
+        "nombre": "clima.cpp",
+        "huella": "2b98ac1e8847156f9229e492ce5e4b4c0be01f5587b4c75894ca1dbba001723d"
+      },
+      {
+        "nombre": "clima.js",
+        "huella": "c5114859365490a3ed886f91d1193c3cdafe8a11a7d49bab9df5670e092a3b1d"
+      },
+      {
+        "nombre": "clima.py",
+        "huella": "f3a6ed7bd115f045db81f770f9511befbec5e8466ed015c78b514154ddf92348"
+      },
+      {
+        "nombre": "clima.rs",
+        "huella": "a5e40fdbe899ed5b95ab411695f40f59e8699932a52ca0c2f2bdb7146c7e6c4b"
+      },
+      {
+        "nombre": "clima.sh",
+        "huella": "4c39fad6fd9faa2b59924634401672b55c88f58c05fc476546a0414aae421c50"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:28:13.186Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra clima.cpp -o clima && ./clima",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sol\nsol\nlluvia\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc clima.rs -o clima-rs && ./clima-rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sol\nsol\nlluvia\n",
+      "errores": ""
+    },
+    {
+      "id": "js",
+      "orden": "node clima.js 2>&1 | grep Error",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ReferenceError: Cannot access 'clima' before initialization\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 clima.py 2>&1 | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "NameError: cannot access free variable 'clima' where it is not associated with a value in enclosing scope\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "java --enable-preview --source 21 Clima.java 2>&1 | head -n 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Clima.java:6: error: variable clima is already defined in method main()\n        String clima = \"lluvia\";\n               ^\n",
+      "errores": ""
+    },
+    {
+      "id": "bash",
+      "orden": "bash clima.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sol\nlluvia\nlluvia\n",
+      "errores": ""
+    }
+  ]
+}

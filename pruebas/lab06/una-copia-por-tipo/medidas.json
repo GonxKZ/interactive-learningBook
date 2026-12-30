@@ -1,0 +1,1152 @@
+{
+  "semilla": 8114,
+  "herramientas": [
+    "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "javac 21.0.13.1"
+  ],
+  "proyectos": [
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIdET_S0_S0_",
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIiET_S0_S0_",
+        "1 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<f64>", "maximo::<i16>", "maximo::<i32>"],
+      "java": [
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue"
+      ]
+    },
+    {
+      "archivos": ["1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_"],
+      "programa": ["_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_"],
+      "rust": ["maximo::<String>"],
+      "java": ["invokestatic maximo; checkcast String", "invokestatic maximo; checkcast String"]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIlET_S0_S0_",
+        "2 _Z6maximoIfET_S0_S0_",
+        "2 _Z6maximoIlET_S0_S0_",
+        "2 _Z6maximoIsET_S0_S0_",
+        "3 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<i16>", "maximo::<i64>"],
+      "java": [
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIiET_S0_S0_",
+        "1 _Z6maximoIsET_S0_S0_",
+        "2 _Z6maximoIiET_S0_S0_",
+        "3 _Z6maximoIaET_S0_S0_",
+        "3 _Z6maximoIdET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<f32>", "maximo::<f64>", "maximo::<i16>", "maximo::<i32>", "maximo::<i8>"],
+      "java": [
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIdET_S0_S0_",
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIiET_S0_S0_",
+        "2 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "2 _Z6maximoIaET_S0_S0_",
+        "2 _Z6maximoIfET_S0_S0_",
+        "2 _Z6maximoIlET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_"
+      ],
+      "rust": [
+        "maximo::<String>",
+        "maximo::<f32>",
+        "maximo::<f64>",
+        "maximo::<i32>",
+        "maximo::<i64>",
+        "maximo::<i8>"
+      ],
+      "java": [
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue"
+      ]
+    },
+    {
+      "archivos": ["3 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_"],
+      "programa": ["_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_"],
+      "rust": ["maximo::<String>"],
+      "java": ["invokestatic maximo; checkcast String"]
+    },
+    {
+      "archivos": ["2 _Z6maximoIiET_S0_S0_"],
+      "programa": ["_Z6maximoIiET_S0_S0_"],
+      "rust": ["maximo::<i32>"],
+      "java": [
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIaET_S0_S0_",
+        "1 _Z6maximoIdET_S0_S0_",
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIiET_S0_S0_",
+        "1 _Z6maximoIlET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_"
+      ],
+      "rust": ["maximo::<f32>", "maximo::<f64>", "maximo::<i32>", "maximo::<i64>", "maximo::<i8>"],
+      "java": [
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue"
+      ]
+    },
+    {
+      "archivos": [
+        "2 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "2 _Z6maximoIaET_S0_S0_",
+        "2 _Z6maximoIlET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<i64>", "maximo::<i8>"],
+      "java": [
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIsET_S0_S0_",
+        "2 _Z6maximoIaET_S0_S0_",
+        "2 _Z6maximoIiET_S0_S0_",
+        "2 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": ["_Z6maximoIaET_S0_S0_", "_Z6maximoIiET_S0_S0_", "_Z6maximoIsET_S0_S0_"],
+      "rust": ["maximo::<i16>", "maximo::<i32>", "maximo::<i8>"],
+      "java": [
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIaET_S0_S0_",
+        "1 _Z6maximoIiET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<i32>", "maximo::<i8>"],
+      "java": [
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIlET_S0_S0_",
+        "2 _Z6maximoIfET_S0_S0_",
+        "2 _Z6maximoIlET_S0_S0_",
+        "3 _Z6maximoIdET_S0_S0_",
+        "3 _Z6maximoIfET_S0_S0_",
+        "3 _Z6maximoIlET_S0_S0_",
+        "3 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<f32>", "maximo::<f64>", "maximo::<i16>", "maximo::<i64>"],
+      "java": [
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIdET_S0_S0_",
+        "3 _Z6maximoIdET_S0_S0_",
+        "4 _Z6maximoIlET_S0_S0_",
+        "4 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": ["_Z6maximoIdET_S0_S0_", "_Z6maximoIlET_S0_S0_", "_Z6maximoIsET_S0_S0_"],
+      "rust": ["maximo::<f64>", "maximo::<i16>", "maximo::<i64>"],
+      "java": [
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIdET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIdET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f64>"],
+      "java": [
+        "invokestatic maximo; checkcast String",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue"
+      ]
+    },
+    {
+      "archivos": ["2 _Z6maximoIdET_S0_S0_"],
+      "programa": ["_Z6maximoIdET_S0_S0_"],
+      "rust": ["maximo::<f64>"],
+      "java": [
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue"
+      ]
+    },
+    {
+      "archivos": ["2 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_"],
+      "programa": ["_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_"],
+      "rust": ["maximo::<String>"],
+      "java": ["invokestatic maximo; checkcast String"]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIaET_S0_S0_",
+        "1 _Z6maximoIdET_S0_S0_",
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIlET_S0_S0_",
+        "1 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<f32>", "maximo::<f64>", "maximo::<i16>", "maximo::<i64>", "maximo::<i8>"],
+      "java": [
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIaET_S0_S0_",
+        "1 _Z6maximoIdET_S0_S0_",
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIlET_S0_S0_",
+        "2 _Z6maximoIaET_S0_S0_",
+        "2 _Z6maximoIfET_S0_S0_",
+        "2 _Z6maximoIsET_S0_S0_",
+        "3 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "3 _Z6maximoIaET_S0_S0_",
+        "3 _Z6maximoIfET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": [
+        "maximo::<String>",
+        "maximo::<f32>",
+        "maximo::<f64>",
+        "maximo::<i16>",
+        "maximo::<i64>",
+        "maximo::<i8>"
+      ],
+      "java": [
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue"
+      ]
+    },
+    {
+      "archivos": ["4 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_"],
+      "programa": ["_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_"],
+      "rust": ["maximo::<String>"],
+      "java": ["invokestatic maximo; checkcast String"]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIiET_S0_S0_",
+        "1 _Z6maximoIsET_S0_S0_",
+        "2 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "2 _Z6maximoIaET_S0_S0_",
+        "2 _Z6maximoIdET_S0_S0_",
+        "3 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "3 _Z6maximoIdET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f64>", "maximo::<i16>", "maximo::<i32>", "maximo::<i8>"],
+      "java": [
+        "invokestatic maximo; checkcast String",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue"
+      ]
+    },
+    {
+      "archivos": ["1 _Z6maximoIdET_S0_S0_", "4 _Z6maximoIaET_S0_S0_", "4 _Z6maximoIfET_S0_S0_"],
+      "programa": ["_Z6maximoIaET_S0_S0_", "_Z6maximoIdET_S0_S0_", "_Z6maximoIfET_S0_S0_"],
+      "rust": ["maximo::<f32>", "maximo::<f64>", "maximo::<i8>"],
+      "java": [
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue"
+      ]
+    },
+    {
+      "archivos": ["4 _Z6maximoIlET_S0_S0_"],
+      "programa": ["_Z6maximoIlET_S0_S0_"],
+      "rust": ["maximo::<i64>"],
+      "java": [
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue"
+      ]
+    },
+    {
+      "archivos": ["2 _Z6maximoIfET_S0_S0_", "3 _Z6maximoIlET_S0_S0_"],
+      "programa": ["_Z6maximoIfET_S0_S0_", "_Z6maximoIlET_S0_S0_"],
+      "rust": ["maximo::<f32>", "maximo::<i64>"],
+      "java": [
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIiET_S0_S0_",
+        "4 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "4 _Z6maximoIfET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<i32>"],
+      "java": [
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIaET_S0_S0_",
+        "1 _Z6maximoIiET_S0_S0_",
+        "2 _Z6maximoIaET_S0_S0_",
+        "2 _Z6maximoIlET_S0_S0_",
+        "3 _Z6maximoIdET_S0_S0_",
+        "3 _Z6maximoIiET_S0_S0_",
+        "3 _Z6maximoIlET_S0_S0_",
+        "3 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": [
+        "maximo::<String>",
+        "maximo::<f64>",
+        "maximo::<i16>",
+        "maximo::<i32>",
+        "maximo::<i64>",
+        "maximo::<i8>"
+      ],
+      "java": [
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIaET_S0_S0_",
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIiET_S0_S0_",
+        "1 _Z6maximoIlET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<i32>", "maximo::<i64>", "maximo::<i8>"],
+      "java": [
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic maximo; checkcast String"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIaET_S0_S0_",
+        "1 _Z6maximoIiET_S0_S0_",
+        "1 _Z6maximoIsET_S0_S0_",
+        "2 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "2 _Z6maximoIlET_S0_S0_",
+        "3 _Z6maximoIlET_S0_S0_",
+        "4 _Z6maximoIfET_S0_S0_",
+        "4 _Z6maximoIiET_S0_S0_",
+        "4 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": [
+        "maximo::<String>",
+        "maximo::<f32>",
+        "maximo::<i16>",
+        "maximo::<i32>",
+        "maximo::<i64>",
+        "maximo::<i8>"
+      ],
+      "java": [
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIdET_S0_S0_",
+        "1 _Z6maximoIfET_S0_S0_",
+        "2 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "2 _Z6maximoIaET_S0_S0_",
+        "3 _Z6maximoIaET_S0_S0_",
+        "3 _Z6maximoIiET_S0_S0_",
+        "4 _Z6maximoIaET_S0_S0_",
+        "4 _Z6maximoIdET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<f64>", "maximo::<i32>", "maximo::<i8>"],
+      "java": [
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue"
+      ]
+    },
+    {
+      "archivos": [
+        "2 _Z6maximoIfET_S0_S0_",
+        "2 _Z6maximoIsET_S0_S0_",
+        "3 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "3 _Z6maximoIdET_S0_S0_",
+        "3 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<f64>", "maximo::<i16>"],
+      "java": [
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIaET_S0_S0_",
+        "1 _Z6maximoIdET_S0_S0_",
+        "2 _Z6maximoIaET_S0_S0_",
+        "2 _Z6maximoIdET_S0_S0_",
+        "2 _Z6maximoIfET_S0_S0_",
+        "2 _Z6maximoIlET_S0_S0_",
+        "3 _Z6maximoIiET_S0_S0_",
+        "3 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": [
+        "maximo::<String>",
+        "maximo::<f32>",
+        "maximo::<f64>",
+        "maximo::<i16>",
+        "maximo::<i32>",
+        "maximo::<i64>",
+        "maximo::<i8>"
+      ],
+      "java": [
+        "invokestatic maximo; checkcast String",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIdET_S0_S0_",
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIiET_S0_S0_",
+        "2 _Z6maximoIdET_S0_S0_",
+        "2 _Z6maximoIfET_S0_S0_",
+        "2 _Z6maximoIiET_S0_S0_",
+        "2 _Z6maximoIlET_S0_S0_",
+        "2 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": [
+        "maximo::<String>",
+        "maximo::<f32>",
+        "maximo::<f64>",
+        "maximo::<i16>",
+        "maximo::<i32>",
+        "maximo::<i64>"
+      ],
+      "java": [
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIaET_S0_S0_",
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIlET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<i64>", "maximo::<i8>"],
+      "java": [
+        "invokestatic maximo; checkcast String",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIdET_S0_S0_",
+        "2 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "2 _Z6maximoIlET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f64>", "maximo::<i64>"],
+      "java": [
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIdET_S0_S0_",
+        "1 _Z6maximoIiET_S0_S0_",
+        "1 _Z6maximoIlET_S0_S0_",
+        "2 _Z6maximoIsET_S0_S0_",
+        "3 _Z6maximoIaET_S0_S0_",
+        "3 _Z6maximoIfET_S0_S0_",
+        "3 _Z6maximoIsET_S0_S0_",
+        "4 _Z6maximoIiET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": [
+        "maximo::<String>",
+        "maximo::<f32>",
+        "maximo::<f64>",
+        "maximo::<i16>",
+        "maximo::<i32>",
+        "maximo::<i64>",
+        "maximo::<i8>"
+      ],
+      "java": [
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic maximo; checkcast String"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIsET_S0_S0_",
+        "2 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "2 _Z6maximoIfET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<i16>"],
+      "java": [
+        "invokestatic maximo; checkcast String",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIdET_S0_S0_",
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<f64>", "maximo::<i16>"],
+      "java": [
+        "invokestatic maximo; checkcast String",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIsET_S0_S0_",
+        "2 _Z6maximoIlET_S0_S0_",
+        "2 _Z6maximoIsET_S0_S0_",
+        "3 _Z6maximoIfET_S0_S0_",
+        "3 _Z6maximoIiET_S0_S0_",
+        "3 _Z6maximoIlET_S0_S0_",
+        "3 _Z6maximoIsET_S0_S0_",
+        "4 _Z6maximoIfET_S0_S0_",
+        "4 _Z6maximoIiET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<i16>", "maximo::<i32>", "maximo::<i64>"],
+      "java": [
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIdET_S0_S0_",
+        "1 _Z6maximoIsET_S0_S0_",
+        "2 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "2 _Z6maximoIfET_S0_S0_",
+        "2 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<f64>", "maximo::<i16>"],
+      "java": [
+        "invokestatic maximo; checkcast String",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoIfET_S0_S0_",
+        "1 _Z6maximoIlET_S0_S0_",
+        "2 _Z6maximoIdET_S0_S0_",
+        "3 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "3 _Z6maximoIaET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIaET_S0_S0_",
+        "_Z6maximoIdET_S0_S0_",
+        "_Z6maximoIfET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<f32>", "maximo::<f64>", "maximo::<i64>", "maximo::<i8>"],
+      "java": [
+        "invokestatic Float.valueOf; invokestatic Float.valueOf; invokestatic maximo; checkcast Float; invokevirtual Float.floatValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Byte.valueOf; invokestatic Byte.valueOf; invokestatic maximo; checkcast Byte; invokevirtual Byte.byteValue",
+        "invokestatic Double.valueOf; invokestatic Double.valueOf; invokestatic maximo; checkcast Double; invokevirtual Double.doubleValue",
+        "invokestatic maximo; checkcast String"
+      ]
+    },
+    {
+      "archivos": [
+        "1 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "1 _Z6maximoIiET_S0_S0_",
+        "1 _Z6maximoIsET_S0_S0_",
+        "2 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "3 _Z6maximoIiET_S0_S0_",
+        "3 _Z6maximoIlET_S0_S0_",
+        "4 _Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "4 _Z6maximoIsET_S0_S0_"
+      ],
+      "programa": [
+        "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_",
+        "_Z6maximoIiET_S0_S0_",
+        "_Z6maximoIlET_S0_S0_",
+        "_Z6maximoIsET_S0_S0_"
+      ],
+      "rust": ["maximo::<String>", "maximo::<i16>", "maximo::<i32>", "maximo::<i64>"],
+      "java": [
+        "invokestatic maximo; checkcast String",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic Long.valueOf; invokestatic Long.valueOf; invokestatic maximo; checkcast Long; invokevirtual Long.longValue",
+        "invokestatic maximo; checkcast String",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Short.valueOf; invokestatic Short.valueOf; invokestatic maximo; checkcast Short; invokevirtual Short.shortValue",
+        "invokestatic Integer.valueOf; invokestatic Integer.valueOf; invokestatic maximo; checkcast Integer; invokevirtual Integer.intValue"
+      ]
+    }
+  ],
+  "copias": {
+    "_Z6maximoIaET_S0_S0_": {
+      "bytes": 13,
+      "instrucciones": ["endbr64", "cmp sil,dil", "mov eax,edi", "cmovge eax,esi", "ret"]
+    },
+    "_Z6maximoIdET_S0_S0_": {
+      "bytes": 13,
+      "instrucciones": ["endbr64", "maxsd xmm1,xmm0", "movapd xmm0,xmm1", "ret"]
+    },
+    "_Z6maximoIfET_S0_S0_": {
+      "bytes": 12,
+      "instrucciones": ["endbr64", "maxss xmm1,xmm0", "movaps xmm0,xmm1", "ret"]
+    },
+    "_Z6maximoIiET_S0_S0_": {
+      "bytes": 12,
+      "instrucciones": ["endbr64", "cmp edi,esi", "mov eax,esi", "cmovge eax,edi", "ret"]
+    },
+    "_Z6maximoIlET_S0_S0_": {
+      "bytes": 15,
+      "instrucciones": ["endbr64", "cmp rdi,rsi", "mov rax,rsi", "cmovge rax,rdi", "ret"]
+    },
+    "_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_": {
+      "bytes": 302,
+      "instrucciones": [
+        "endbr64",
+        "push r14",
+        "push r13",
+        "mov r13,rdx",
+        "push r12",
+        "mov r12,rdi",
+        "push rbp",
+        "mov rbp,rsi",
+        "push rbx",
+        "mov rbx,QWORD PTR [rsi+0x8]",
+        "mov r14,QWORD PTR [rdx+0x8]",
+        "cmp rbx,r14",
+        "mov rdx,r14",
+        "cmovbe rdx,rbx",
+        "test rdx,rdx",
+        "je 3d <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0x3d>",
+        "mov rsi,QWORD PTR [r13+0x0]",
+        "mov rdi,QWORD PTR [rbp+0x0]",
+        "call 39 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0x39>",
+        "test eax,eax",
+        "jne a0 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0xa0>",
+        "mov rax,rbx",
+        "sub rax,r14",
+        "cmp rax,0x7fffffff",
+        "jg 100 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0x100>",
+        "cmp rax,0xffffffff80000000",
+        "jl 118 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0x118>",
+        "test eax,eax",
+        "jne f0 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0xf0>",
+        "lea rdi,[r12+0x10]",
+        "mov QWORD PTR [r12],rdi",
+        "mov r13,QWORD PTR [rbp+0x0]",
+        "lea rbp,[rbx+0x1]",
+        "cmp rbx,0xf",
+        "ja c5 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0xc5>",
+        "test rbx,rbx",
+        "jne d9 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0xd9>",
+        "movzx eax,BYTE PTR [r13+0x0]",
+        "mov BYTE PTR [r12+0x10],al",
+        "mov QWORD PTR [r12+0x8],rbx",
+        "mov rax,r12",
+        "pop rbx",
+        "pop rbp",
+        "pop r12",
+        "pop r13",
+        "pop r14",
+        "ret",
+        "nop WORD PTR [rax+rax*1+0x0]",
+        "cmovns r14,rbx",
+        "cmovns r13,rbp",
+        "mov rbp,r13",
+        "mov rbx,r14",
+        "lea rdi,[r12+0x10]",
+        "mov QWORD PTR [r12],rdi",
+        "mov r13,QWORD PTR [rbp+0x0]",
+        "lea rbp,[rbx+0x1]",
+        "cmp rbx,0xf",
+        "jbe 7a <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0x7a>",
+        "mov rdi,rbp",
+        "call cd <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0xcd>",
+        "mov QWORD PTR [r12+0x10],rbx",
+        "mov QWORD PTR [r12],rax",
+        "mov rdi,rax",
+        "mov rdx,rbp",
+        "mov rsi,r13",
+        "call e4 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0xe4>",
+        "jmp 89 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0x89>",
+        "cs nop WORD PTR [rax+rax*1+0x0]",
+        "jns 63 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0x63>",
+        "jmp a8 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0xa8>",
+        "nop DWORD PTR [rax+rax*1+0x0]",
+        "lea rax,[r12+0x10]",
+        "mov QWORD PTR [r12],rax",
+        "mov r13,QWORD PTR [rbp+0x0]",
+        "lea rbp,[rbx+0x1]",
+        "jmp c5 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0xc5>",
+        "nop DWORD PTR [rax+rax*1+0x0]",
+        "lea rax,[r12+0x10]",
+        "lea rbp,[r14+0x1]",
+        "mov rbx,r14",
+        "mov QWORD PTR [r12],rax",
+        "mov r13,QWORD PTR [r13+0x0]",
+        "jmp c5 <_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_+0xc5>"
+      ]
+    },
+    "_Z6maximoIsET_S0_S0_": {
+      "bytes": 13,
+      "instrucciones": ["endbr64", "cmp si,di", "mov eax,edi", "cmovge eax,esi", "ret"]
+    },
+    "maximo::<i8>": { "bytes": 9, "instrucciones": ["mov eax,esi", "cmp dil,al", "cmovg eax,edi", "ret"] },
+    "maximo::<f64>": { "bytes": 9, "instrucciones": ["maxsd xmm1,xmm0", "movapd xmm0,xmm1", "ret"] },
+    "maximo::<f32>": { "bytes": 8, "instrucciones": ["maxss xmm1,xmm0", "movaps xmm0,xmm1", "ret"] },
+    "maximo::<i32>": { "bytes": 8, "instrucciones": ["mov eax,esi", "cmp edi,esi", "cmovg eax,edi", "ret"] },
+    "maximo::<String>": {
+      "bytes": 161,
+      "instrucciones": [
+        "push rbp",
+        "push r15",
+        "push r14",
+        "push r13",
+        "push r12",
+        "push rbx",
+        "push rax",
+        "mov r15,rdx",
+        "mov r13,rsi",
+        "mov rbx,rdi",
+        "mov r14,QWORD PTR [rsi+0x8]",
+        "mov rax,QWORD PTR [rsi+0x10]",
+        "mov r12,QWORD PTR [rdx+0x8]",
+        "mov rdx,QWORD PTR [rdx+0x10]",
+        "mov rbp,rax",
+        "sub rbp,rdx",
+        "cmovb rdx,rax",
+        "mov rdi,r14",
+        "mov rsi,r12",
+        "call QWORD PTR [rip+0x0] # 3a <copias::maximo::<alloc::string::String>+0x3a>",
+        "cdqe",
+        "test eax,eax",
+        "cmovne rbp,rax",
+        "test rbp,rbp",
+        "js 69 <copias::maximo::<alloc::string::String>+0x69>",
+        "mov rax,QWORD PTR [r13+0x10]",
+        "mov QWORD PTR [rbx+0x10],rax",
+        "movups xmm0,XMMWORD PTR [r13+0x0]",
+        "movups XMMWORD PTR [rbx],xmm0",
+        "mov rsi,QWORD PTR [r15]",
+        "test rsi,rsi",
+        "je 8f <copias::maximo::<alloc::string::String>+0x8f>",
+        "mov edx,0x1",
+        "mov rdi,r12",
+        "jmp 89 <copias::maximo::<alloc::string::String>+0x89>",
+        "mov rax,QWORD PTR [r15+0x10]",
+        "mov QWORD PTR [rbx+0x10],rax",
+        "movups xmm0,XMMWORD PTR [r15]",
+        "movups XMMWORD PTR [rbx],xmm0",
+        "mov rsi,QWORD PTR [r13+0x0]",
+        "test rsi,rsi",
+        "je 8f <copias::maximo::<alloc::string::String>+0x8f>",
+        "mov edx,0x1",
+        "mov rdi,r14",
+        "call QWORD PTR [rip+0x0] # 8f <copias::maximo::<alloc::string::String>+0x8f>",
+        "mov rax,rbx",
+        "add rsp,0x8",
+        "pop rbx",
+        "pop r12",
+        "pop r13",
+        "pop r14",
+        "pop r15",
+        "pop rbp",
+        "ret"
+      ]
+    },
+    "maximo::<i16>": { "bytes": 9, "instrucciones": ["mov eax,esi", "cmp di,ax", "cmovg eax,edi", "ret"] },
+    "maximo::<i64>": { "bytes": 11, "instrucciones": ["mov rax,rsi", "cmp rdi,rsi", "cmovg rax,rdi", "ret"] }
+  },
+  "metodo": {
+    "bytes": 16,
+    "descriptor": "(Ljava/lang/Comparable;Ljava/lang/Comparable;)Ljava/lang/Comparable;",
+    "instrucciones": [
+      "aload_0",
+      "aload_1",
+      "invokeinterface Comparable.compareTo:(Ljava/lang/Object;)I",
+      "ifge 14",
+      "aload_1",
+      "goto 15",
+      "aload_0",
+      "areturn"
+    ]
+  }
+}

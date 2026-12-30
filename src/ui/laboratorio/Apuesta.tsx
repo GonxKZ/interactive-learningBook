@@ -4,6 +4,7 @@ import type { Apuesta as LoApostado } from '#aplicacion/laboratorio/reproductor.
 import { Casilla } from '../libro/papel/Casilla.tsx';
 import { Solapa } from '../libro/papel/Solapa.tsx';
 import { Marcado } from '../texto/Marcado.tsx';
+import { Hueco } from './Hueco.tsx';
 import { hastaElHorizonte, noEsEsa, resultadoDeApuesta } from './textos.ts';
 
 export interface RespuestaDeEscena {
@@ -50,6 +51,8 @@ export function Apuesta({
 }: Props) {
   const id = useId();
   const pendiente = apuesta === 'pendiente' || apuesta === 'no-hay';
+  const { explicacion } = respuesta;
+  const resultado = resultadoDeApuesta(opciones, pendiente ? 'pasada' : apuesta, respuesta.opcion);
   return (
     <div className="banco-apuesta" role="group" aria-labelledby={id}>
       <p className="banco-apuesta__pregunta" id={id}>
@@ -94,12 +97,13 @@ export function Apuesta({
         sellada={pendiente}
         levantada={!pendiente && abierta}
         alLevantar={alAbrir}
-        hueco={<Resultado texto={noEsEsa(opciones, respuesta.opcion)} explicacion={respuesta.explicacion} />}
       >
-        <Resultado
-          texto={resultadoDeApuesta(opciones, pendiente ? 'pasada' : apuesta, respuesta.opcion)}
-          explicacion={respuesta.explicacion}
-        />
+        <Hueco
+          leido={resultado}
+          moldes={<Resultado texto={noEsEsa(opciones, respuesta.opcion)} explicacion={explicacion} />}
+        >
+          <Resultado texto={resultado} explicacion={explicacion} />
+        </Hueco>
       </Solapa>
     </div>
   );

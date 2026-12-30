@@ -1,0 +1,29 @@
+{
+  "id": "herencia-y-despacho/saltos",
+  "huella": "3e70c347a0beb81a3e84493fc958a171cc70e46d0f32b56c19cad379131934bc",
+  "huellas": {
+    "manifiesto": "bb449d96bc9c5717b6320b93b1d741dfd01b447a4eadf9ce8c3c23871240f06d",
+    "archivos": [
+      {
+        "nombre": "saltos.cpp",
+        "huella": "ebc659974e76f844ec3dbed854076a5aaa118eb12c33ccd4b314ae77510aab46"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:35:04.415Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "simular",
+      "orden": "g++ -std=c++23 -O2 -g saltos.cpp -o saltos && for orden in nada iguales seguidos azar; do valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./saltos $orden 2>&1 >/dev/null | awk -v o=$orden '/Mispredicts/ {gsub(\",\", \"\"); printf \"%-9s %7d\\n\", o, $(NF-1)}'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nada         1167\niguales      1180\nseguidos     1183\nazar       751561\n",
+      "errores": ""
+    }
+  ]
+}

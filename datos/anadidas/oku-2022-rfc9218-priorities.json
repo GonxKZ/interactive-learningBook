@@ -1,0 +1,23 @@
+{
+  "id": "oku-2022-rfc9218-priorities",
+  "title": "Extensible Prioritization Scheme for HTTP",
+  "authors": ["K. Oku", "L. Pardue"],
+  "year": 2022,
+  "first_year": 2022,
+  "edition": "RFC 9218",
+  "opened": "2026-12-23",
+  "chapters": ["protocolos-de-la-web"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["HTTP/2", "HTTP/3"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc9218.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Es lo que sustituye a las prioridades de la primera norma de HTTP/2.",
+  "web_ready_summary": "La cabecera priority, con su urgencia de 0 a 7 y su marca de incremental."
+}

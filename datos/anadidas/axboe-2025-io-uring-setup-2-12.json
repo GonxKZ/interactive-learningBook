@@ -1,0 +1,23 @@
+{
+  "id": "axboe-2025-io-uring-setup-2-12",
+  "title": "io_uring_setup(2)",
+  "authors": ["Jens Axboe", "Jonathan Corbet", "Red Hat, Inc."],
+  "year": 2025,
+  "first_year": 2019,
+  "edition": "liburing 2.12",
+  "opened": "2026-12-23",
+  "chapters": ["salir-del-proceso"],
+  "category": "especificacion",
+  "topic_folder": "03_sistema_operativo_y_memoria_virtual",
+  "subtopics": ["io_uring", "entrada y salida asíncrona"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://github.com/axboe/liburing/blob/refs/tags/liburing-2.12/man/io_uring_setup.2",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "LGPL-2.0-or-later",
+  "license_family": "GNU GPL / GFDL",
+  "related_ids": ["16_pap_2019_axboe_efficient_io_with_io_uring"],
+  "why_essential": "Recoge lo que ha cambiado en io_uring desde el artículo de 2019: quién puede pedir el hilo que sondea, qué pasa cuando no caben las respuestas y cómo prescindir del array de índices.",
+  "web_ready_summary": "Todas las opciones con las que se crean los dos anillos, con la versión del núcleo en la que apareció cada una."
+}

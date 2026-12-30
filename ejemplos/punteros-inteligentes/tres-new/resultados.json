@@ -1,0 +1,41 @@
+{
+  "id": "punteros-inteligentes/tres-new",
+  "huella": "051a80539c46be14b4b0094d457230fb7053e4ea29f92e9b584ef90dee1c15a4",
+  "huellas": {
+    "manifiesto": "d7ec46b05931f162dd2c1b70105368bc5241127910e2d7964711e55ce1b1ea1d",
+    "archivos": [
+      {
+        "nombre": "antes.cpp",
+        "huella": "b769a46ed3ae28f3aa8e3f1b419890e5e473bfb8168c0721c5a9b047d30a73ad"
+      },
+      {
+        "nombre": "despues.cpp",
+        "huella": "5d0903d18ced8132e164d71276772f77b8487728c67b4063aa59963ef44ee78c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:03:40.514Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address antes.cpp -o antes && ./antes 2> aviso.txt || { grep -vE '^ +#|^$|==ABORTING' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "0\n0\n",
+      "errores": "=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\nDirect leak of 256 byte(s) in 1 object(s) allocated from:\nDirect leak of 8 byte(s) in 1 object(s) allocated from:\nDirect leak of 8 byte(s) in 1 object(s) allocated from:\nDirect leak of 4 byte(s) in 1 object(s) allocated from:\nSUMMARY: AddressSanitizer: 276 byte(s) leaked in 4 allocation(s).\n"
+    },
+    {
+      "id": "despues",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address despues.cpp -o despues && ./despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n0\n",
+      "errores": ""
+    }
+  ]
+}

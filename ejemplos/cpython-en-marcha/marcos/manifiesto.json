@@ -1,0 +1,33 @@
+{
+  "id": "cpython-en-marcha/marcos",
+  "titulo": "Dónde viven los marcos",
+  "archivos": [
+    "hondo.py",
+    "generador.py"
+  ],
+  "pasos": [
+    {
+      "id": "hondo",
+      "titulo": "Doscientas mil llamadas",
+      "orden": "python3 hondo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^de Python a Python: 200000\\npasando por C: Stack overflow \\(used \\d+ kB\\)$"
+        }
+      }
+    },
+    {
+      "id": "generador",
+      "titulo": "El marco dentro del generador",
+      "orden": "python3 generador.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos variables:  200 bytes\nocho variables: 248 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

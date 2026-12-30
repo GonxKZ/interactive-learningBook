@@ -1,0 +1,40 @@
+{
+  "id": "matrices/precision",
+  "titulo": "En qué se parecen los resultados de cuBLAS a los del bucle",
+  "archivos": [
+    "precision.cu"
+  ],
+  "pasos": [
+    {
+      "id": "bits",
+      "titulo": "Cuántos números de 512 × 512 coinciden bit a bit",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -Xcompiler -mfma,-ffp-contract=off precision.cu -lcublas -o precision && ./precision",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^bucle en dos tramos +100\\.0 %$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "errores",
+      "titulo": "Cuánto se apartan del resultado en double",
+      "orden": "./precision errores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  cuBLAS con TF32 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

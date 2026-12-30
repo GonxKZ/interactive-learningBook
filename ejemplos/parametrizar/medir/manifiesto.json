@@ -1,0 +1,32 @@
+{
+  "id": "parametrizar/medir",
+  "titulo": "qsort y std::sort",
+  "determinista": false,
+  "archivos": [
+    "medir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Cinco millones de enteros, con GCC",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "proporción"
+        }
+      }
+    },
+    {
+      "id": "medir-clang",
+      "titulo": "Cinco millones de enteros, con Clang",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "proporción"
+        }
+      }
+    }
+  ]
+}

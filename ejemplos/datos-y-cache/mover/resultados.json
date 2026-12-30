@@ -1,0 +1,41 @@
+{
+  "id": "datos-y-cache/mover",
+  "huella": "8eb8e7eed78308df81ee46bead6217c38e84e48b54b8bd17477ff4dc5529a098",
+  "huellas": {
+    "manifiesto": "1e9fe2664be999348fd9a12efc282f21be10e5040e950c6bba19e911af1146c4",
+    "archivos": [
+      {
+        "nombre": "mover.cpp",
+        "huella": "8552b55217084bdb07c0a52d76cc151c7412590947bdf75940ed3575e3cf30a6"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "19434a8b6c5f1e598599e548aa9936abcb32a0eb77541939a83b3922021c68fc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:38:41.079Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off mover.cpp -o mover && for cual in juntas calientes columnas; do ./mover $cual 262144 10; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "juntas    40cb2881ca358df0\ncalientes 40cb2881ca358df0\ncolumnas  40cb2881ca358df0\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off mover.cpp -o mover && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "juntas     256 MiB leídos  256 MiB devueltos\ncalientes   64 MiB leídos   64 MiB devueltos\ncolumnas    64 MiB leídos   32 MiB devueltos\n",
+      "errores": ""
+    }
+  ]
+}

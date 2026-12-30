@@ -1,0 +1,76 @@
+{
+  "id": "objetos-en-java/cajas",
+  "titulo": "Un int dentro de un Integer",
+  "archivos": [
+    "Iguales.java",
+    "Vacia.java",
+    "Hasta.java"
+  ],
+  "pasos": [
+    {
+      "id": "iguales",
+      "titulo": "127 y 128 en cajas",
+      "orden": "javac Iguales.java && java Iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^true\\nfalse\\ntrue$"
+        }
+      }
+    },
+    {
+      "id": "bytecode",
+      "titulo": "Lo que escribe el compilador",
+      "orden": "javap -c Iguales | grep -m1 valueOf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Integer.valueOf"
+        }
+      }
+    },
+    {
+      "id": "mas-grande",
+      "titulo": "Con más cajas guardadas",
+      "orden": "java -XX:AutoBoxCacheMax=1000 Iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^true\\ntrue\\ntrue$"
+        }
+      }
+    },
+    {
+      "id": "vacia",
+      "titulo": "Sacar un int de donde no hay caja",
+      "orden": "javac Vacia.java && java Vacia",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "hasta",
+      "titulo": "El último que se comparte",
+      "orden": "javac Hasta.java && java Hasta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "127"
+        }
+      }
+    },
+    {
+      "id": "hasta-mil",
+      "titulo": "Con la opción puesta en 1000",
+      "orden": "java -XX:AutoBoxCacheMax=1000 Hasta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

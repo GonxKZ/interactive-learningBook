@@ -1,0 +1,50 @@
+{
+  "id": "categorias-de-valor/asignar",
+  "huella": "838ab824d8dad9b5ab696a5a1f390a5c53ffe3fc36c068dd56b891c95d69add7",
+  "huellas": {
+    "manifiesto": "b701b3f8ba54695ab63c27f3bada2e51bcb1c8504445307aca8aa8f7002e256a",
+    "archivos": [
+      {
+        "nombre": "asignar.cpp",
+        "huella": "45e00e18e38121ad89eb97ef805189df85066c4aff646c6be6184f4c3f451f21"
+      },
+      {
+        "nombre": "asignar.c",
+        "huella": "ee95538abdc3f697e76a8e0326d26ec48d137969aada68f2962e8010ecb84858"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:26:48.048Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra asignar.cpp -o asignar && ./asignar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 2\n",
+      "errores": ""
+    },
+    {
+      "id": "despues",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DDESPUES -c asignar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "asignar.cpp: In function ‘int main()’:\nasignar.cpp:12:6: error: lvalue required as left operand of assignment\n"
+    },
+    {
+      "id": "en-c",
+      "orden": "gcc -std=c23 -fno-diagnostics-show-caret -c asignar.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "asignar.c: In function ‘main’:\nasignar.c:5:9: error: lvalue required as left operand of assignment\nasignar.c:6:21: error: lvalue required as left operand of assignment\nasignar.c:7:13: error: lvalue required as left operand of assignment\n"
+    }
+  ]
+}

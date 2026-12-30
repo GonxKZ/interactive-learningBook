@@ -1,0 +1,41 @@
+{
+  "id": "tipos-con-significado/puerta-de-salida",
+  "huella": "26dd8dddc73acfc52fa7a22e13f261de41e0763f8508ef5cb5904ac3f0a13886",
+  "huellas": {
+    "manifiesto": "85cf9f3909758f66150aa35c050f87516c46b0ba6467d3a7188e7f9564102800",
+    "archivos": [
+      {
+        "nombre": "salida.cpp",
+        "huella": "306b89790d640efc5c424c0002a33e0caee3ed2292c7d5152ee74661e2040d80"
+      },
+      {
+        "nombre": "explicita.cpp",
+        "huella": "132f446bcf5cdf4dc44962cc6e922ac2ee7a8e16550a50370759bfd5de5e0fac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:53:25.899Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra salida.cpp -o salida && ./salida; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true 20\ntrue 20\n",
+      "errores": ""
+    },
+    {
+      "id": "explicita",
+      "orden": "g++ -std=c++23 -Wall -Wextra explicita.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "explicita.cpp: In function ‘int main()’:\nexplicita.cpp:18:35: error: no match for ‘operator==’ (operand types are ‘IdUsuario’ and ‘IdProyecto’)\n   18 |     std::println(\"{} {}\", usuario == proyecto, usuario + proyecto);\n      |                           ~~~~~~~ ^~ ~~~~~~~~\n      |                           |          |\n      |                           IdUsuario  IdProyecto\nexplicita.cpp:18:35: note: there is 1 candidate\n   18 |     std::println(\"{} {}\", usuario == proyecto, usuario + proyecto);\n      |                           ~~~~~~~~^~~~~~~~~~~\nexplicita.cpp:18:35: note: candidate 1: ‘operator==(int, int)’ (built-in)\nexplicita.cpp:18:35: note: no known conversion for argument 2 from ‘IdProyecto’ to ‘int’\nexplicita.cpp:18:56: error: no match for ‘operator+’ (operand types are ‘IdUsuario’ and ‘IdProyecto’)\n   18 |     std::println(\"{} {}\", usuario == proyecto, usuario + proyecto);\n      |                                                ~~~~~~~ ^ ~~~~~~~~\n      |                                                |         |\n      |                                                IdUsuario IdProyecto\nexplicita.cpp:18:56: note: there is 1 candidate\n   18 |     std::println(\"{} {}\", usuario == proyecto, usuario + proyecto);\n      |                                                ~~~~~~~~^~~~~~~~~~\nexplicita.cpp:18:56: note: candidate 1: ‘operator+(int, int)’ (built-in)\nexplicita.cpp:18:56: note: no known conversion for argument 2 from ‘IdProyecto’ to ‘int’\n"
+    }
+  ]
+}

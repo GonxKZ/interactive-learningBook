@@ -1,0 +1,21 @@
+{
+  "id": "tablas-hash/dos-pisos",
+  "titulo": "Una tabla sin colisiones para cien mil claves",
+  "archivos": [
+    "dos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Construirla y buscar todas las claves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 dos.cpp -o dos && ./dos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^claves encontradas +100000$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

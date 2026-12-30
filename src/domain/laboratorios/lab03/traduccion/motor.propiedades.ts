@@ -18,7 +18,7 @@ import {
   type Orden,
 } from './motor.ts';
 
-const X = 0x7f3a_1234_5678n;
+const X = 0x5555_5555_8010n;
 const direcciones = fc.oneof(
   {
     weight: 4,
@@ -26,7 +26,7 @@ const direcciones = fc.oneof(
       X,
       X + 4096n,
       0x40_1000n,
-      0x5600_0000_2678n,
+      0x5600_0000_2010n,
       0x7f3a_1240_0000n,
       0xffff_8880_0000_0000n,
     ),
@@ -79,7 +79,7 @@ const acciones: fc.Arbitrary<AccionDeTraduccion> = fc.oneof(
     arbitrary: fc.record({
       tipo: fc.constant('cambiar-bit-de-linea' as const),
       marco: fc.constantFrom(0x1000, 0x1001, 0x1002, 0x1003, 0x77),
-      linea: fc.constantFrom(145, 232, 254, 325, 512),
+      linea: fc.constantFrom(170, 341, 344, 345, 512),
       bit: fc.integer({ min: -1, max: 64 }),
     }),
   },

@@ -1,0 +1,41 @@
+{
+  "id": "fiabilidad/datos",
+  "huella": "2be203e3221c4d581af07e08770e940bc244d6e437b711a51136c6a1c96b0adc",
+  "huellas": {
+    "manifiesto": "72eea0f319a0119f117e2dad46c75bad10b594e1c84b1f29f7d74334fed4d30f",
+    "archivos": [
+      {
+        "nombre": "capas.py",
+        "huella": "81f5e8c0fe2d18527b7545fb363fa0912bc216502a0e6a8f58ac40271b09d8de"
+      },
+      {
+        "nombre": "restaurar.py",
+        "huella": "8f9fb0dac48e95cd4894d7862f7f98ceb529c63d3d3e66af8fc371fd84d1680b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:21:48.721Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "capas",
+      "orden": "python3 capas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se nota a los   borradas   papelera   copia   perdidas\n       1 días         20         20       0          0\n      25 días        500        500       0          0\n      45 días        900        600     235         65\n      90 días       1800        600     458        742\n     180 días       3600        600     468       2532\n",
+      "errores": ""
+    },
+    {
+      "id": "restaurar",
+      "orden": "python3 restaurar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         bytes  revisión  pedidos  el último\ncopiando el archivo     126976  ok           9000       9000\ncon la orden de copia   135168  ok           9500       9500\n",
+      "errores": ""
+    }
+  ]
+}

@@ -5,6 +5,8 @@
  * `pruebas/laboratorio/mesas.propiedades.ts` pasa el arnés por todas las mesas del libro, y Stryker la ejecuta
  * contra cada mutante de un motor. Las demás mesas no pueden detectarlo, y tardan casi un minuto. Las pruebas que
  * las recorren preguntan a `pruebas/laboratorio/afectadas.ts`.
+ *
+ * `dibujos-afectados.ts` sigue las mismas importaciones para saber qué dibujos hay que mirar en Chrome.
  */
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
@@ -21,9 +23,28 @@ const ENTRADAS = [
 const PRUEBAS = 'pruebas/laboratorio/*.{prueba,propiedades}.{ts,tsx}';
 const PREGUNTA = 'pruebas/laboratorio/afectadas.ts';
 
+/** El código de un componente de Astro: su cabecera y sus `<script>`. */
+const codigoDeAstro = (texto: string): string =>
+  [
+    /^---\n(.*?)\n---/su.exec(texto)?.[1],
+    ...texto.matchAll(/<script\b[^>]*>(.*?)<\/script>/gsu).map(([, c]) => c),
+  ]
+    .filter((trozo) => trozo !== undefined)
+    .join('\n');
+
+/** Los nombres que importa un archivo, como los escribe. */
+function nombrados(ruta: string, texto: string): readonly string[] {
+  if (ruta.endsWith('.css')) {
+    return [...texto.matchAll(/@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/gu)].flatMap(([, cual]) => cual ?? []);
+  }
+  const codigo = ruta.endsWith('.astro') ? codigoDeAstro(texto) : texto;
+  // Con `?inline` o `?raw` Vite trae el mismo archivo de otra manera.
+  return ts.preProcessFile(codigo).importedFiles.map(({ fileName }) => fileName.replace(/\?.*$/su, ''));
+}
+
 /** Los archivos del repositorio que importa otro, aunque solo sea por los tipos. */
 export function importados(ruta: string, texto: string): readonly string[] {
-  return ts.preProcessFile(texto).importedFiles.flatMap(({ fileName }) => {
+  return nombrados(ruta, texto).flatMap((fileName) => {
     if (fileName.startsWith('.')) return [posix.join(posix.dirname(ruta), fileName)];
     for (const [alias, destino] of Object.entries(paquete.imports)) {
       const comienzo = alias.slice(0, -1);
@@ -45,7 +66,7 @@ export function alcanzados(
 }
 
 /** «src/domain/laboratorios/lab02/canal/mesa.ts» es «lab02/canal». */
-const idDe = (entrada: string): string =>
+export const idDe = (entrada: string): string =>
   posix
     .dirname(entrada)
     .replace(/^src\/(?:domain|ui)\/(?:laboratorios|instrumentos|laboratorio\/_muestra)\//u, '');
@@ -72,16 +93,21 @@ export function mesasAfectadas(
   return [...new Set(suyas.map(idDe))].sort();
 }
 
-export function mesasAfectadasPor(mutados: readonly string[]): readonly string[] {
+/** Lee cada archivo una sola vez, por muchos que lo importen. */
+export function lectorDeImportados(): (ruta: string) => readonly string[] {
   const leidos = new Map<string, readonly string[]>();
-  const importadosPor = (ruta: string): readonly string[] => {
+  return (ruta) => {
     const guardado = leidos.get(ruta);
     if (guardado !== undefined) return guardado;
     if (!existsSync(ruta)) throw new Error(`Alguien importa «${ruta}», que no existe`);
-    const suyos = /\.tsx?$/u.test(ruta) ? importados(ruta, readFileSync(ruta, 'utf8')) : [];
+    const suyos = /\.(?:tsx?|astro|css)$/u.test(ruta) ? importados(ruta, readFileSync(ruta, 'utf8')) : [];
     leidos.set(ruta, suyos);
     return suyos;
   };
+}
+
+export function mesasAfectadasPor(mutados: readonly string[]): readonly string[] {
+  const importadosPor = lectorDeImportados();
   const pruebas = globSync(PRUEBAS).filter((prueba) => importadosPor(prueba).includes(PREGUNTA));
   return mesasAfectadas(mutados, { entradas: globSync(ENTRADAS), pruebas }, importadosPor);
 }

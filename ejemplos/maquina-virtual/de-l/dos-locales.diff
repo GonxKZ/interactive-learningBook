@@ -1,0 +1,40 @@
+--- codigo.ts
++++ codigo.ts
+@@ -18,3 +18,3 @@
+   ['CLAUSURA', 2], ['LLAMA', 1], ['NATIVA', 1, 1], ['DEVUELVE'],
+-  ['SACA'],
++  ['SACA'], ['DOS_LOCALES', 2, 2],
+ ] as const;
+--- compilador.ts
++++ compilador.ts
+@@ -70,2 +70,4 @@
+   trozo: Trozo;
++  /** La ranura de la última instrucción, si es una carga suelta. */
++  sola: number[] = [];
+ 
+@@ -89,2 +91,9 @@
+     const { bytes, sitios } = this.trozo;
++    const [cargada] = nombre === 'LOCAL_CARGA' ? this.sola : [];
++    this.sola = nombre === 'LOCAL_CARGA' ? operandos : [];
++    if (cargada !== undefined) {
++      bytes.length -= 3;
++      this.sola = [];
++      return this.emite('DOS_LOCALES', sitio, cargada, ...operandos);
++    }
+     const numero = INSTRUCCIONES.findIndex(([una]) => una === nombre);
+@@ -112,2 +121,3 @@
+   hastaAqui(salto: number): void {
++    this.sola = []; // aquí llega un salto
+     const { bytes } = this.trozo;
+@@ -379,2 +389,3 @@
+     this.declara('(dónde acaba)', 'Ent');
++    this.sola = []; // aquí llega un salto
+     const principio = this.emite('LOCAL_CARGA', sitio, va);
+--- maquina.ts
++++ maquina.ts
+@@ -133,2 +133,5 @@
+         return this.mete(pila[marco.base + this.lee(marco)] ?? null);
++      case 'DOS_LOCALES':
++        this.mete(pila[marco.base + this.lee(marco)] ?? null);
++        return this.mete(pila[marco.base + this.lee(marco)] ?? null);
+       case 'LOCAL_GUARDA':

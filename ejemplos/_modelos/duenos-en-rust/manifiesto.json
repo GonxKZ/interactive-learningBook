@@ -1,0 +1,19 @@
+{
+  "id": "_modelos/duenos-en-rust",
+  "titulo": "Un texto cambia de dueño",
+  "archivos": ["duenos.rs"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "rustc --edition 2024 duenos.rs && ./duenos",
+      "espera": { "clase": "exito", "salida": { "contiene": "7 3" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "rust",
+    "preparar": "rustc --edition 2024 -g duenos.rs",
+    "programa": "./duenos"
+  }
+}

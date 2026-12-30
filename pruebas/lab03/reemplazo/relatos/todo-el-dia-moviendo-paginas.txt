@@ -238,12 +238,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 37
       Se usó por última vez en la petición: 37
       copia → disco/b-1: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-0/bit-de-uso · Bit de uso del marco 0: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-0/bit-de-modificada · Bit de modificada del marco 0: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-1 · Marco 1: Página 2 de B
       Guarda la página 2 de B, que llegó en la petición 38 y se usó por última vez en la 38. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -251,12 +245,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 38
       Se usó por última vez en la petición: 38
       copia → disco/b-2: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-1/bit-de-uso · Bit de uso del marco 1: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-1/bit-de-modificada · Bit de modificada del marco 1: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-2 · Marco 2: Página 3 de B
       Guarda la página 3 de B, que llegó en la petición 39 y se usó por última vez en la 39. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -264,12 +252,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 39
       Se usó por última vez en la petición: 39
       copia → disco/b-3: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-2/bit-de-uso · Bit de uso del marco 2: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-2/bit-de-modificada · Bit de modificada del marco 2: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-3 · Marco 3: Página 4 de B
       Guarda la página 4 de B, que llegó en la petición 40 y se usó por última vez en la 40. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -277,12 +259,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 40
       Se usó por última vez en la petición: 40
       copia → disco/b-4: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-3/bit-de-uso · Bit de uso del marco 3: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-3/bit-de-modificada · Bit de modificada del marco 3: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-4 · Marco 4: Página 1 de C
       Guarda la página 1 de C, que llegó en la petición 41 y se usó por última vez en la 41. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -290,12 +266,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 41
       Se usó por última vez en la petición: 41
       copia → disco/c-1: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-4/bit-de-uso · Bit de uso del marco 4: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-4/bit-de-modificada · Bit de modificada del marco 4: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-5 · Marco 5: Página 2 de C
       Guarda la página 2 de C, que llegó en la petición 42 y se usó por última vez en la 42. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -303,12 +273,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 42
       Se usó por última vez en la petición: 42
       copia → disco/c-2: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-5/bit-de-uso · Bit de uso del marco 5: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-5/bit-de-modificada · Bit de modificada del marco 5: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-6 · Marco 6: Página 3 de C
       Guarda la página 3 de C, que llegó en la petición 43 y se usó por última vez en la 43. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -316,12 +280,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 43
       Se usó por última vez en la petición: 43
       copia → disco/c-3: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-6/bit-de-uso · Bit de uso del marco 6: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-6/bit-de-modificada · Bit de modificada del marco 6: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-7 · Marco 7: Página 4 de C
       Guarda la página 4 de C, que llegó en la petición 44 y se usó por última vez en la 44. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -329,12 +287,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 44
       Se usó por última vez en la petición: 44
       copia → disco/c-4: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-7/bit-de-uso · Bit de uso del marco 7: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-7/bit-de-modificada · Bit de modificada del marco 7: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-8 · Marco 8: Página 1 de D
       Guarda la página 1 de D, que llegó en la petición 45 y se usó por última vez en la 45. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -342,12 +294,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 45
       Se usó por última vez en la petición: 45
       copia → disco/d-1: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-8/bit-de-uso · Bit de uso del marco 8: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-8/bit-de-modificada · Bit de modificada del marco 8: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-9 · Marco 9: Página 2 de D
       Guarda la página 2 de D, que llegó en la petición 46 y se usó por última vez en la 46. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -355,12 +301,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 46
       Se usó por última vez en la petición: 46
       copia → disco/d-2: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-9/bit-de-uso · Bit de uso del marco 9: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-9/bit-de-modificada · Bit de modificada del marco 9: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-10 · Marco 10: Página 3 de D
       Guarda la página 3 de D, que llegó en la petición 47 y se usó por última vez en la 47. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -368,12 +308,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 47
       Se usó por última vez en la petición: 47
       copia → disco/d-3: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-10/bit-de-uso · Bit de uso del marco 10: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-10/bit-de-modificada · Bit de modificada del marco 10: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
     memoria/marco-11 · Marco 11: Página 4 de D
       Guarda la página 4 de D, que llegó en la petición 48 y se usó por última vez en la 48. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
       Bit de uso: 1
@@ -381,12 +315,6 @@ Los cuatro a la vez necesitan 480 ms y fallan en 48 de 48 peticiones. Haciendo e
       Llegó en la petición: 48
       Se usó por última vez en la petición: 48
       copia → disco/d-4: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-11/bit-de-uso · Bit de uso del marco 11: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
-      memoria/marco-11/bit-de-modificada · Bit de modificada del marco 11: 0
-        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
   disco · Disco: 48 lecturas y 0 escrituras
     Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 10 ms, y un acceso a memoria, 100 ns.
     Leer o escribir una página: 10 ms

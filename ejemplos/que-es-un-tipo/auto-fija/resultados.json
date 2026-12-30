@@ -1,0 +1,83 @@
+{
+  "id": "que-es-un-tipo/auto-fija",
+  "huella": "0643b6684af0c9a90f58cee6b11d292c152b22d33a18f996d568fe2b88c9cc9d",
+  "huellas": {
+    "manifiesto": "fc23bf92fbd3e75a42a980b9caa0ba6f14f7dee727c1b3b32f4fc0217d67e385",
+    "archivos": [
+      {
+        "nombre": "texto.cpp",
+        "huella": "b70b3d0459a8a3110b3b38bb415c4e0175ac2aac8e13716ed4ffbf5985e33bc5"
+      },
+      {
+        "nombre": "decimal.cpp",
+        "huella": "ac35bafdd0d7ed98848ccd19477c8b1b9904d21cf7f73dbea35751e827d1680f"
+      },
+      {
+        "nombre": "vacia.cpp",
+        "huella": "eff1fb11a713e31f8ac65a860b73f48014386a0a6ba07d8eebbd5698f2e986e6"
+      },
+      {
+        "nombre": "despues.rs",
+        "huella": "400cbc1c8fc361af2da30748b6fbd4256a659ad1a4ba536b86022386637183fa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:51:26.823Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "texto.cpp: In function ‘int main()’:\ntexto.cpp:3:9: error: invalid conversion from ‘const char*’ to ‘int’ [-fpermissive]\n    3 |     x = \"hola\";\n      |         ^~~~~~\n      |         |\n      |         const char*\n"
+    },
+    {
+      "id": "texto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "texto.cpp:3:9: error: assigning to 'int' from incompatible type 'const char[5]'\n    3 |     x = \"hola\";\n      |         ^~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "decimal",
+      "orden": "g++ -std=c++23 -Wall -Wextra decimal.cpp -o decimal && ./decimal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    },
+    {
+      "id": "decimal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra decimal.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "decimal.cpp:5:9: warning: implicit conversion from 'double' to 'int' changes value from 3.9 to 3 [-Wliteral-conversion]\n    5 |     x = 3.9;\n      |       ~ ^~~\n1 warning generated.\n"
+    },
+    {
+      "id": "vacia",
+      "orden": "g++ -std=c++23 -Wall -Wextra vacia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "vacia.cpp: In function ‘int main()’:\nvacia.cpp:2:5: error: declaration of ‘auto x’ has no initializer\n    2 |     auto x;\n      |     ^~~~\n"
+    },
+    {
+      "id": "despues",
+      "orden": "rustc --edition 2024 despues.rs && ./despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "alloc::vec::Vec<u8>\n",
+      "errores": ""
+    }
+  ]
+}

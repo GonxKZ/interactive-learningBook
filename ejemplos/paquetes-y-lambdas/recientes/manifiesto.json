@@ -1,0 +1,32 @@
+{
+  "id": "paquetes-y-lambdas/recientes",
+  "titulo": "Lo que se ha ido añadiendo",
+  "archivos": [
+    "recientes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "recientes",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra recientes.cpp -o recientes && ./recientes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "{9, 5, 3} 16\n12 3628800"
+        }
+      }
+    },
+    {
+      "id": "recientes-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra recientes.cpp -o recientes && ./recientes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "{9, 5, 3} 16\n12 3628800"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

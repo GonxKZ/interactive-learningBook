@@ -1,0 +1,29 @@
+{
+  "id": "deteccion-de-colisiones/disparo",
+  "huella": "b2f6889b5e0264cedceb9f139a8810abae86bdc71b7915a2d3c732727ef6e04d",
+  "huellas": {
+    "manifiesto": "5748172fe3457510d2f845c92f05d2b071dee855247897f82c8732af9690f7c2",
+    "archivos": [
+      {
+        "nombre": "disparo.cpp",
+        "huella": "bb1f2295909e9bbf52fca24546ced6464557e88a730b74ece0008eaa87d49b80"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:49:24.803Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror disparo.cpp -o disparo && ./disparo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a  48 unidades: de un millón de tiros al cuerpo, 21094 no hacen nada\na 128 unidades: de un millón de tiros al cuerpo, 18836 no hacen nada\na 512 unidades: de un millón de tiros al cuerpo, 19191 no hacen nada\n",
+      "errores": ""
+    }
+  ]
+}

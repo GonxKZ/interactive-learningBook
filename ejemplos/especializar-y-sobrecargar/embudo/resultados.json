@@ -1,0 +1,54 @@
+{
+  "id": "especializar-y-sobrecargar/embudo",
+  "huella": "5bd28713c158118b842963294dbda5f9583f577e3bef0065ead7809c6db6c5bc",
+  "huellas": {
+    "manifiesto": "724c44a0ce156a47f28e0cd6df2fc8bfb09e32816ffcc97f594181f637460c3f",
+    "archivos": [
+      {
+        "nombre": "enviar.cpp",
+        "huella": "b8bacca46ec4ea23875b902b0c2402185a9c2a1c607724c959e966a6f78741c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:41:04.619Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "enviar",
+      "orden": "g++ -std=c++23 -Wall -Wextra enviar.cpp -o enviar && ./enviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una carta\n",
+      "errores": ""
+    },
+    {
+      "id": "enviar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra enviar.cpp -o enviar && ./enviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una carta\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTRES enviar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "enviar.cpp: In function ‘int main()’:\nenviar.cpp:20:11: error: no matching function for call to ‘enviar(correo::Carta&, int, int)’\n   20 |     enviar(carta, 2, 5);\n      |     ~~~~~~^~~~~~~~~~~~~\nenviar.cpp:20:11: note: there are 4 candidates\nenviar.cpp:13:6: note: candidate 1: ‘void enviar(int)’\n   13 | void enviar(int n) { std::println(\"el número {}\", n); }\n      |      ^~~~~~\nenviar.cpp:13:6: note: candidate expects 1 argument, 3 provided\nenviar.cpp:14:6: note: candidate 2: ‘void enviar(const std::string&)’\n   14 | void enviar(std::string const& texto) { std::println(\"el texto {}\", texto); }\n      |      ^~~~~~\nenviar.cpp:14:6: note: candidate expects 1 argument, 3 provided\nenviar.cpp:9:6: note: candidate 3: ‘void correo::enviar(const Carta&)’\n    9 | void enviar(Carta const&) { std::println(\"una carta\"); }\n      |      ^~~~~~\nenviar.cpp:9:6: note: candidate expects 1 argument, 3 provided\nenviar.cpp:10:6: note: candidate 4: ‘void correo::enviar(const Carta&, int)’\n   10 | void enviar(Carta const&, int copias) { std::println(\"{} cartas\", copias); }\n      |      ^~~~~~\nenviar.cpp:10:6: note: candidate expects 2 arguments, 3 provided\n"
+    },
+    {
+      "id": "tres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTRES enviar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "enviar.cpp:20:5: error: no matching function for call to 'enviar'\n   20 |     enviar(carta, 2, 5);\n      |     ^~~~~~\nenviar.cpp:10:6: note: candidate function not viable: requires 2 arguments, but 3 were provided\n   10 | void enviar(Carta const&, int copias) { std::println(\"{} cartas\", copias); }\n      |      ^      ~~~~~~~~~~~~~~~~~~~~~~~~\nenviar.cpp:14:6: note: candidate function not viable: requires single argument 'texto', but 3 arguments were provided\n   14 | void enviar(std::string const& texto) { std::println(\"el texto {}\", texto); }\n      |      ^      ~~~~~~~~~~~~~~~~~~~~~~~~\nenviar.cpp:13:6: note: candidate function not viable: requires single argument 'n', but 3 arguments were provided\n   13 | void enviar(int n) { std::println(\"el número {}\", n); }\n      |      ^      ~~~~~\nenviar.cpp:9:6: note: candidate function not viable: requires 1 argument, but 3 were provided\n    9 | void enviar(Carta const&) { std::println(\"una carta\"); }\n      |      ^      ~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

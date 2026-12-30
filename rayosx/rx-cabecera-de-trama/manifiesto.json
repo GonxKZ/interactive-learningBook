@@ -1,0 +1,50 @@
+{
+  "id": "rx-cabecera-de-trama",
+  "titulo": "Los nueve bytes de una trama, hechos a ojo y como van por el cable",
+  "archivo": "trama.c",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=gnu23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "[sizeof=12, align=4]",
+      "texto": "Doce bytes para una cabecera de nueve. Leerla de golpe se comería tres bytes de lo que viene detrás."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "8 |   uint32_t flujo",
+      "texto": "Lo pone en el 8 porque un número de cuatro bytes va en un múltiplo de cuatro. En el cable está en el 5."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "uint8_t[4] flujo",
+      "texto": "Cuatro bytes sueltos no piden sitio especial. Quedan en el 5, como en la norma."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "$16, %eax",
+      "texto": "El primer byte es el más alto. No hay ninguna instrucción que lea tres bytes, así que se juntan de uno en uno."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "5(%rdi), %eax",
+      "texto": "Lee los cuatro bytes de una vez y borra el bit que no se usa antes de darles la vuelta."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "bswapl",
+      "texto": "Da la vuelta a los cuatro bytes. La función `ntohl` se ha quedado en esta instrucción."
+    }
+  ]
+}

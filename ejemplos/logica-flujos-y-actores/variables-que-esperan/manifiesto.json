@@ -1,0 +1,33 @@
+{
+  "id": "logica-flujos-y-actores/variables-que-esperan",
+  "titulo": "Variables a las que se da valor una vez",
+  "archivos": [
+    "variable.py",
+    "esperan.py"
+  ],
+  "pasos": [
+    {
+      "id": "ordenes",
+      "titulo": "Los seis órdenes de tres hilos",
+      "orden": "python3 variable.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un segundo valor no se acepta"
+        }
+      }
+    },
+    {
+      "id": "esperan",
+      "titulo": "Dos hilos que se esperan",
+      "orden": "python3 esperan.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "siguen esperando: 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

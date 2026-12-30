@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MAXIMO_DE_LINEAS, escribirInstruccion, leerPrograma } from './programa.ts';
+import {
+  ENTEROS,
+  MAXIMO_DE_LINEAS,
+  OPERADORES,
+  PUNTEROS,
+  escribirInstruccion,
+  leerPrograma,
+} from './programa.ts';
 
 const VALIDAS = [
   'p = &x',
@@ -8,7 +15,7 @@ const VALIDAS = [
   'r = q - 2',
   's = r + 0',
   'a = p',
-  'b = 4096',
+  'b = 0x1000',
   'c = a + b',
   'd = c - 4',
   'a = b ^ c',
@@ -69,6 +76,64 @@ describe('el lenguaje en el que se escriben los programas', () => {
     'p = &x;q',
   ])('«%s» no se entiende', (linea) => {
     expect(leerPrograma(linea)).toEqual({ error: `Renglón 1: «${linea}» no se entiende.` });
+  });
+
+  const error = (linea: string): string => {
+    const leido = leerPrograma(`p = &x\n${linea}`);
+    return 'error' in leido ? leido.error.replace('Renglón 2: ', '') : '';
+  };
+
+  it.each([
+    ['a = q - 1', 'hace una cuenta de enteros con un puntero. Va en dos renglones, «a = q» y «a = a - 1».'],
+    [
+      'a = p ^ q',
+      'hace una cuenta de enteros con un puntero. Va en tres renglones, «a = p», «b = q» y «a = a ^ b».',
+    ],
+    ['a = p ^ a', 'hace una cuenta de enteros con un puntero. Va en dos renglones, «b = p» y «a = b ^ a».'],
+    [
+      'p = a | 0x4',
+      'mete en un puntero el resultado de una cuenta con enteros. Va en dos renglones, «b = a | 0x4» y «p = b».',
+    ],
+  ])('dice cómo se escribe «%s»', (linea, dice) => {
+    expect(error(linea)).toBe(`«${linea}» ${dice}`);
+  });
+
+  it('para lo que pasa a enteros busca uno que el programa no use', () => {
+    const leido = leerPrograma('b = 1\na = p ^ a');
+    expect('error' in leido ? leido.error : '').toContain('«c = p» y «a = c ^ a»');
+    const llenos = leerPrograma('b = 1\nc = 1\nd = 1\na = p ^ a');
+    expect('error' in llenos ? llenos.error : '').toContain('«b = p» y «a = b ^ a»');
+  });
+
+  it('lo que propone se entiende, da lo mismo que la cuenta y no pisa lo que sale en ella', () => {
+    const nombres = [...PUNTEROS, ...ENTEROS];
+    const cuentas = nombres.flatMap((en) =>
+      nombres.flatMap((izquierda) =>
+        OPERADORES.flatMap((signo) =>
+          [...nombres, '4'].map((derecha) => `${en} = ${izquierda} ${signo} ${derecha}`),
+        ),
+      ),
+    );
+    const vale = (texto: string, en: ReadonlyMap<string, number>): number => en.get(texto) ?? Number(texto);
+    const hacer = (en: ReadonlyMap<string, number>, linea: string): ReadonlyMap<string, number> => {
+      const [destino = '', , uno = '', signo, otro = ''] = linea.split(' ');
+      const [a, b] = [vale(uno, en), vale(otro, en)];
+      const da = { '+': a + b, '-': a - b, '^': a ^ b, '&': a & b, '|': a | b }[signo ?? ''] ?? a;
+      return new Map([...en, [destino, da]]);
+    };
+    const antes = new Map<string, number>(nombres.map((nombre, cual) => [nombre, 1000 + cual * 37]));
+    let propuestas = 0;
+    for (const cuenta of cuentas) {
+      const [propuesta] = /(?<=renglones, ).+(?=\.$)/u.exec(error(cuenta)) ?? [];
+      if (propuesta === undefined) continue;
+      propuestas += 1;
+      const partes = [...propuesta.matchAll(/«([^»]+)»/gu)].map(([, parte = '']) => parte);
+      expect(leerPrograma(partes.join('\n')), cuenta).toHaveProperty('instrucciones');
+      const [despues, debe] = [partes.reduce(hacer, antes), hacer(antes, cuenta)];
+      for (const nombre of cuenta.match(/[a-dp-s]/gu) ?? [])
+        expect(despues.get(nombre), `${cuenta}: ${nombre}`).toBe(debe.get(nombre));
+    }
+    expect(propuestas).toBeGreaterThan(1000);
   });
 
   it.each([

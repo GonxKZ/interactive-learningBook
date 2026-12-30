@@ -1,0 +1,90 @@
+{
+  "id": "cadenas-en-java/cortar",
+  "titulo": "Cortar un título sin partir nada",
+  "archivos": [
+    "Cortar.java",
+    "Enteros.java",
+    "Recorre.java",
+    "Letra.java",
+    "Figuras.java",
+    "Sale.java"
+  ],
+  "pasos": [
+    {
+      "id": "corta",
+      "titulo": "Once caracteres como mucho",
+      "orden": "java Cortar.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[Solfeo en ?]"
+        }
+      }
+    },
+    {
+      "id": "recorre",
+      "titulo": "Las mismas letras, de dos en dos bytes y enteras",
+      "orden": "java Recorre.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "65 6e 20 1d11e"
+        }
+      }
+    },
+    {
+      "id": "letra",
+      "titulo": "Una clave de sol en un char",
+      "orden": "javac Letra.java && java Letra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "d834"
+        }
+      }
+    },
+    {
+      "id": "letra-25",
+      "titulo": "Lo mismo con Java 25",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Letra.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "character literal contains more than one UTF-16 code unit"
+      }
+    },
+    {
+      "id": "enteros",
+      "titulo": "Cortar por puntos de código",
+      "orden": "java Enteros.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[Solfeo en 𝄞]"
+        }
+      }
+    },
+    {
+      "id": "figuras",
+      "titulo": "Tres maneras de contar",
+      "orden": "java Figuras.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "puntos 3, figuras 1"
+        }
+      }
+    },
+    {
+      "id": "sale",
+      "titulo": "Lo que sale al convertirlo en bytes",
+      "orden": "java Sale.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f0 9d 84 9e"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

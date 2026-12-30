@@ -1,0 +1,33 @@
+{
+  "id": "raii/salir-limpio",
+  "titulo": "Una marca que se queda",
+  "archivos": [
+    "descriptor.hpp",
+    "salir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "exit",
+      "titulo": "Terminar con std::exit y mirar la carpeta",
+      "orden": "g++ -std=c++23 -Wall -Wextra salir.cpp -o salir; ./salir mal; echo \"código $?\"; ls en-*",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en-marcha"
+        }
+      }
+    },
+    {
+      "id": "excepcion",
+      "titulo": "Terminar con una excepción",
+      "orden": "rm -f en-marcha; g++ -std=c++23 -Wall -Wextra -DCON_EXCEPCION salir.cpp -o salir; ./salir mal; echo \"código $?\"; ls en-* 2>/dev/null || echo \"no queda nada\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no queda nada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

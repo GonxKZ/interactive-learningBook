@@ -1,0 +1,30 @@
+{
+  "id": "genericos-en-java/donde",
+  "huella": "68eb1c51131a9b9f7e3cab9554b5377e7483e5963227d46f833f94fa6aa5fa36",
+  "huellas": {
+    "manifiesto": "ea3ba0d82fd99d50109c94a3047e0a12654867a897a0431607f7d7509b9b881e",
+    "archivos": [
+      {
+        "nombre": "Donde.java",
+        "huella": "941f4814a26d3490a3951cf6d03218c179339275550fe08965cd49c3b927c424"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:18:28.013Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "donde",
+      "orden": "javac Donde.java && java Donde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "falla  String s = t.get(0);\npasa   Object o = t.get(0);\npasa   t.get(0);\nfalla  t.get(0).hashCode();\npasa   t.get(0) == null\nfalla  \"a\" + t.get(0)\nfalla  imprime(t.get(0));\npasa   t.toString();\npasa   t.contains(\"ENIAC\");\npasa   for (Object o : t) {}\nfalla  for (String s : t) {}\n",
+      "errores": ""
+    }
+  ]
+}

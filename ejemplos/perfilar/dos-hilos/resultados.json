@@ -1,0 +1,36 @@
+{
+  "id": "perfilar/dos-hilos",
+  "huella": "2fc373fd5a549fb73bbe7b242dcf5c7c798d81d5db910800e17460245e8e8b2f",
+  "huellas": {
+    "manifiesto": "e94ed5090d05e0bf759dd6f2e4d081da0e41df3182386475076927da738ad1e5",
+    "archivos": [
+      {
+        "nombre": "dos-hilos.cpp",
+        "huella": "dd0edbb4e51238259b146addbce5a6f3a2e8fc19eabeecb01352e588849ce7dc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:48:18.159Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.08
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread dos-hilos.cpp -o dos-hilos && ./dos-hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            rondas   tiempo\ncomo está                     168     +0 %\ncomo está, otra vez           183     -0 %\nB, la mitad de vueltas         162     -0 %\nB, la mitad perdonada          134     +1 %\nA, un cuarto menos             172    -26 %\nA, un cuarto perdonado         167    -25 %\nA, tres cuartos menos          181    -50 %\nA, tres cuartos perdonados     164    -49 %\n",
+      "errores": ""
+    }
+  ]
+}

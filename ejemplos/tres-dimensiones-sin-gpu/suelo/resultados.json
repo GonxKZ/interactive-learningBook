@@ -1,0 +1,29 @@
+{
+  "id": "tres-dimensiones-sin-gpu/suelo",
+  "huella": "a68215fcd67ef21b4872238e1ceeb178b3c08cdc91495203e7ac73af3118d9ca",
+  "huellas": {
+    "manifiesto": "1cbefd23e7bafdf5d7c16d2fce75873cacde74f348e8eb9a3fd8424a1e84efb2",
+    "archivos": [
+      {
+        "nombre": "suelo.cpp",
+        "huella": "b9eaadaf75fd9fae3ae615fcaaa0f3a16f8fd47a1fcd0fcb49fce9a5eca3fa47"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:43:33.946Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror suelo.cpp -o suelo && ./suelo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                                                |\n                                                                |\n                                                                |\n                                                                |\n                                                                |\n                                                                |\n                                                                |\n                                                                |\n                                                                |\n                                                                |\n                                                                |\n::::::::::::::::::::        :::::::::::::::                     |\n--------------------        ------------------                  |\n++++++++++++++++++++        +++++++++++++++++++++               |\n++++++++++++++++++++        ++++++++++++++++++++++++            |\n*******************************************************         |\n**********************************************************      |\n#############################################################   |\n################################################################|\n################################################################|\n460 píxeles de suelo en 13 tramos\n",
+      "errores": ""
+    }
+  ]
+}

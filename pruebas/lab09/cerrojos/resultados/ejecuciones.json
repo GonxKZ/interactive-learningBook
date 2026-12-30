@@ -1,0 +1,317 @@
+{
+  "compilador": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "procesador": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+  "vueltasPorHilo": 200000,
+  "intentosComoMucho": 20,
+  "vueltasConThreadSanitizer": 3000,
+  "algoritmos": [
+    {
+      "nombre": "Mirar y después cerrar",
+      "hilos": 2,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": false,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 46,
+      "atascos": 0,
+      "perdidas": 615,
+      "avisaThreadSanitizer": true
+    },
+    {
+      "nombre": "Giratorio con `exchange`",
+      "hilos": 2,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "Dos manos levantadas",
+      "hilos": 2,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": false
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 1,
+      "perdidas": 0,
+      "avisaThreadSanitizer": null
+    },
+    {
+      "nombre": "Dekker",
+      "hilos": 2,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "Dekker con `release` y `acquire`",
+      "hilos": 2,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": false,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 2,
+      "atascos": 0,
+      "perdidas": 147,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "Peterson",
+      "hilos": 2,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "Peterson con `release` y `acquire`",
+      "hilos": 2,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": false,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 1,
+      "atascos": 0,
+      "perdidas": 70,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "La panadería de Lamport",
+      "hilos": 2,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "Con turno",
+      "hilos": 3,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "MCS",
+      "hilos": 3,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "`mutex` sobre `futex`",
+      "hilos": 3,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "Avisar sin coger el `mutex`",
+      "hilos": 2,
+      "deUnoEnUno": false,
+      "promete": {
+        "exclusion": true,
+        "avance": false
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 1,
+      "perdidas": 0,
+      "avisaThreadSanitizer": null
+    },
+    {
+      "nombre": "Avisar con el `mutex` cogido",
+      "hilos": 2,
+      "deUnoEnUno": false,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "Uno coge primero `a` y el otro, `b`",
+      "hilos": 2,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": false
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 1,
+      "perdidas": 0,
+      "avisaThreadSanitizer": null
+    },
+    {
+      "nombre": "Los dos cogen primero `a`",
+      "hilos": 2,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "Todos empiezan por la izquierda",
+      "hilos": 4,
+      "deUnoEnUno": false,
+      "promete": {
+        "exclusion": true,
+        "avance": false
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 1,
+      "perdidas": 0,
+      "avisaThreadSanitizer": null
+    },
+    {
+      "nombre": "El último empieza por la derecha",
+      "hilos": 4,
+      "deUnoEnUno": false,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "Giratorio con `exchange`",
+      "hilos": 4,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "La panadería de Lamport",
+      "hilos": 3,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "MCS",
+      "hilos": 4,
+      "deUnoEnUno": true,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "nombre": "Todos empiezan por la izquierda",
+      "hilos": 5,
+      "deUnoEnUno": false,
+      "promete": {
+        "exclusion": true,
+        "avance": false
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 1,
+      "perdidas": 0,
+      "avisaThreadSanitizer": null
+    },
+    {
+      "nombre": "El último empieza por la derecha",
+      "hilos": 5,
+      "deUnoEnUno": false,
+      "promete": {
+        "exclusion": true,
+        "avance": true
+      },
+      "vueltas": 200000,
+      "choques": 0,
+      "atascos": 0,
+      "perdidas": 0,
+      "avisaThreadSanitizer": false
+    }
+  ]
+}

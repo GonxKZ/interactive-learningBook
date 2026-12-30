@@ -1,0 +1,33 @@
+{
+  "id": "inmutabilidad/dos-hilos",
+  "titulo": "Un marcador entre dos hilos",
+  "archivos": [
+    "Marcador.java",
+    "Goles.java"
+  ],
+  "pasos": [
+    {
+      "id": "marcador",
+      "titulo": "Leerlo mientras cambia",
+      "orden": "javac Marcador.java && java Marcador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "veinte millones de lecturas: false"
+        }
+      }
+    },
+    {
+      "id": "goles",
+      "titulo": "Dos hilos que marcan",
+      "orden": "javac Goles.java && java Goles",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con updateAndGet: 2000000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

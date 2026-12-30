@@ -1,0 +1,35 @@
+{
+  "id": "cinco-arquitecturas/formas",
+  "titulo": "Las cinco maneras, reducidas a crear y mover",
+  "archivos": [
+    "mueve.hpp",
+    "formas.hpp",
+    "huellas.cpp",
+    "sitios.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "huellas",
+      "titulo": "Con quinientos fotogramas, la misma huella",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off huellas.cpp -o huellas && ./huellas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "03bf4be6db82a6c1  ECS"
+        }
+      }
+    },
+    {
+      "id": "sitios",
+      "titulo": "En qué byte empieza cada cosa",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror sitios.cpp -o sitios && ./sitios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fila 60 clase 40 union 44"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

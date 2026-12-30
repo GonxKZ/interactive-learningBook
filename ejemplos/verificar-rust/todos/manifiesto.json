@@ -1,0 +1,34 @@
+{
+  "id": "verificar-rust/todos",
+  "titulo": "El valor absoluto, con todos los enteros",
+  "archivos": [
+    "todos.rs",
+    "contrato.rs"
+  ],
+  "pasos": [
+    {
+      "id": "falla",
+      "titulo": "Con todos",
+      "orden": "kani -Z concrete-playback --concrete-playback=print --output-format=terse todos.rs",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "// -2147483648"
+        }
+      }
+    },
+    {
+      "id": "contrato",
+      "titulo": "Con todos menos uno",
+      "orden": "kani --output-format=terse contrato.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "VERIFICATION:- SUCCESSFUL"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

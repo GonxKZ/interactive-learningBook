@@ -1,0 +1,69 @@
+{
+  "id": "trabajos-del-fotograma/cerrojos",
+  "titulo": "Un trabajo que cambia de hilo",
+  "archivos": [
+    "turnos.hpp",
+    "cambia.S",
+    "cerrojos.cpp",
+    "local.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "normal",
+      "titulo": "Un cerrojo del sistema que comprueba quién lo tiene",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cerrojos.cpp cambia.S -o cerrojos && ./cerrojos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "not permitted"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "recursivo",
+      "titulo": "Un cerrojo recursivo",
+      "orden": "./cerrojos recursivo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hay 2 dentro"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "local",
+      "titulo": "Una variable de cada hilo, con noinline",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror local.cpp cambia.S -o local && ./local",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue en el 1"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "noipa",
+      "titulo": "La misma, con noipa",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -DNOIPA local.cpp cambia.S -o local && ./local",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue en el 2"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

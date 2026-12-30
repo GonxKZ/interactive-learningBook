@@ -1,0 +1,14 @@
+{
+  "id": "simt/turnos",
+  "titulo": "Cuántas cuentas empieza un SM en cada ciclo",
+  "archivos": ["turnos.cu"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "De 1 a 48 warps haciendo la misma cadena de cuentas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 turnos.cu -o turnos && ./turnos",
+      "espera": { "clase": "exito", "salida": { "contiene": "nadie se retrasa hasta los 16 warps por SM\n" } }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,21 @@
+{
+  "id": "recolectar-basura/temporal",
+  "titulo": "Un objeto que nadie había apuntado",
+  "archivos": [
+    "temporal.py"
+  ],
+  "pasos": [
+    {
+      "id": "temporal",
+      "titulo": "Las dos versiones",
+      "orden": "python3 temporal.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ya no está"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

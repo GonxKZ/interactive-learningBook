@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { abrirBanco } from '../../../pruebas/editorial/banco.ts';
 import type { Banco } from '../../../pruebas/editorial/banco.ts';
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import { OBRAS } from '../../../pruebas/editorial/obras.ts';
 import { capitulo, volumen } from '#dominio/curriculo/_pruebas/plan.ts';
 
 let banco: Banco;
@@ -15,7 +16,20 @@ afterAll(async () => {
 
 const url = 'https://libro.prueba/libro/uno/';
 const plan = [volumen(1, capitulo('uno', { laminas: ['lam-por-hacer'] }))];
-const libro = { ...libroDePrueba, contenido: { ...libroDePrueba.contenido, plan } };
+/** La guía de la que salen las cifras de la lámina que se dibuja. */
+const guias = OBRAS.slice(0, 1).map((una) => ({
+  ...una,
+  id: 'amd-2023-sog-zen4-57647',
+  titulo: 'Software Optimization Guide for the AMD Zen4 Microarchitecture',
+}));
+const libro = {
+  ...libroDePrueba,
+  contenido: { ...libroDePrueba.contenido, plan },
+  biblioteca: {
+    ...libroDePrueba.biblioteca,
+    recursos: new Map([...OBRAS, ...guias].map((una) => [una.id, una])),
+  },
+};
 
 /** La lámina dentro de un capítulo que ha abierto `<Editorial>`. */
 async function enCapitulo(props: Record<string, unknown>) {
@@ -32,11 +46,20 @@ async function enCapitulo(props: Record<string, unknown>) {
 }
 
 describe('<Lamina>', () => {
-  it('con datos y dibujo, se dibuja', async () => {
-    const { html, informe } = await enCapitulo({ id: 'lam-linea-de-cache', pieza: 'indice' });
+  // Es la primera en pedirlas, y carga las de todo el libro.
+  it('en su propia página, se dibuja con la pieza elegida', { timeout: 60_000 }, async () => {
+    const { html, informe } = await enCapitulo({ id: 'lam-linea-de-cache', pieza: 'indice', modo: 'pagina' });
     expect(informe).toBeNull();
     expect(html).toContain('<svg');
     expect(html).toContain('data-pieza-inicial="indice"');
+  });
+
+  it('montada y dentro de un capítulo, es la que se levanta', async () => {
+    const { html, informe } = await enCapitulo({ id: 'lam-linea-de-cache', pieza: 'indice' });
+    expect(informe).toBeNull();
+    expect(html).toContain('<section class="levantable" id="lam-linea-de-cache"');
+    expect(html).toContain('data-senala="indice"');
+    expect(html).not.toContain('<anatomia-viva');
   });
 
   it('prevista en el plan y sin hacer, deja su sitio y no carga nada más', async () => {

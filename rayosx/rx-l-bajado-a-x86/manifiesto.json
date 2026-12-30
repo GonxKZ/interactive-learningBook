@@ -1,0 +1,38 @@
+{
+  "id": "rx-l-bajado-a-x86",
+  "titulo": "La función de L, escrita en C con todas sus comprobaciones",
+  "archivo": "cuadrados.c",
+  "capas": [
+    {
+      "id": "ir-o2",
+      "genera": "llvm-ir",
+      "opciones": "-O2"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "if (__builtin_mul_overflow(i, i, &cuadrado)) falla(1, 8, 25);",
+      "contiene": "jo",
+      "texto": "La pareja que devolvía la intrínseca y las dos instrucciones que la abrían se han quedado en este salto."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "if (__builtin_mul_overflow(i, i, &cuadrado)) falla(1, 8, 25);",
+      "contiene": "llvm.smul.with.overflow",
+      "texto": "Es la intrínseca que escribe el emisor de L. Clang llega a ella desde `__builtin_mul_overflow`."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "presupuesto -= 1;",
+      "contiene": "store",
+      "texto": "La lectura ha salido del bucle y esta escritura no. Está en todas las vueltas."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "punteros-inteligentes/grande",
+  "huella": "97890a094bdf828f27bb23d0eccc24cea3eea4de58eabcf1f8ef53439f8f4614",
+  "huellas": {
+    "manifiesto": "dc6dcf4483fb2fabb249bc25707c39eb9ae6fd9444d4a556b609297f594bdf75",
+    "archivos": [
+      {
+        "nombre": "pedir.hpp",
+        "huella": "993f6223427aba19c2ce70cdec33ad7b5687868231a98789cf49509d7739b59f"
+      },
+      {
+        "nombre": "grande.cpp",
+        "huella": "89f88853e98a7713354da769ac3b494c7fee30f1c6f57495299133b4c1871412"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:36:17.116Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra grande.cpp -o grande && ./grande",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace\n    pide 1016\nse va el dueño\n    muere la textura\nse va el que miraba\n    devuelve 1016\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "type-id-y-const/de-fuera",
+  "titulo": "El const que no cambia la función",
+  "determinista": true,
+  "archivos": [
+    "dos-funciones.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "funciones",
+      "titulo": "Dos declaraciones y dos funciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-funciones.cpp -o dos-funciones && ./dos-funciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "anotar 7\ncambia 8\nsolo mira 7"
+        }
+      }
+    },
+    {
+      "id": "funciones-clang",
+      "titulo": "Dos declaraciones y dos funciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dos-funciones.cpp -o dos-funciones && ./dos-funciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "anotar 7\ncambia 8\nsolo mira 7"
+        }
+      }
+    }
+  ]
+}

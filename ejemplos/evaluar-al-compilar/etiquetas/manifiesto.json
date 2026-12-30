@@ -1,0 +1,42 @@
+{
+  "id": "evaluar-al-compilar/etiquetas",
+  "titulo": "Un texto como argumento de plantilla",
+  "archivos": [
+    "contador.cpp",
+    "privado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Un contador por cada texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra contador.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "saltos 2"
+        }
+      }
+    },
+    {
+      "id": "contar-clang",
+      "titulo": "Un contador por cada texto, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contador.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "saltos 2"
+        }
+      }
+    },
+    {
+      "id": "privado",
+      "titulo": "Con un miembro privado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c privado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not a valid type for a template non-type parameter because it is not structural"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-cache/bloques",
+  "huella": "6a3363dabd6f7847ce0464cd136084ad54e62a56bb2d8e99918393cb32ef710f",
+  "huellas": {
+    "manifiesto": "3ed4ff806bcddc7d2f967bbdca14645e813be54185603469d46824863d26c781",
+    "archivos": [
+      {
+        "nombre": "bloques.cpp",
+        "huella": "e1baec12a60c8f861aab416cfe0f4002ca82a3ddef58dc543bfbb901be938106"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:33:08.115Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off bloques.cpp -o bloques && ./bloques",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloques   40cb2881ca358df0\n",
+      "errores": ""
+    }
+  ]
+}

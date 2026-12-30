@@ -1,0 +1,22 @@
+{
+  "id": "mover/millon",
+  "titulo": "Un vector de un millón que cambia de manos",
+  "archivos": [
+    "pedir.hpp",
+    "millon.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar los bytes que se piden",
+      "orden": "g++ -std=c++23 -Wall -Wextra millon.cpp -o millon && ./millon",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "d  8000000 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

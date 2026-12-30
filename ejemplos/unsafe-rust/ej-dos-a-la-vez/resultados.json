@@ -1,0 +1,38 @@
+{
+  "id": "unsafe-rust/ej-dos-a-la-vez",
+  "huella": "33ab80fc58dddfd381dbc199ec36ed652615f15fcf4bcec2ec7ab32b267eaf79",
+  "huellas": {
+    "manifiesto": "ba77e44c4ffa9fabcb671c8c231fad7119515792ceb290b96b85dfec14af8ea0",
+    "archivos": [
+      {
+        "nombre": "dos.rs",
+        "huella": "be7baa90606e5df1c6d88bb4774a6d71af6229aa45a29e7cb27928483fc3bbe3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:12:42.050Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 dos.rs -o d && ./d",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[4, 7, 9, 5] None None\n[11, 7, 9, 5]\n",
+      "errores": ""
+    },
+    {
+      "id": "miri",
+      "orden": "miri dos.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[4, 7, 9, 5] None None\n[11, 7, 9, 5]\n",
+      "errores": ""
+    }
+  ]
+}

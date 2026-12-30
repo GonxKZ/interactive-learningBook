@@ -1,0 +1,44 @@
+{
+  "id": "genericos-en-java/prohibido",
+  "titulo": "Lo que no se puede escribir con una T",
+  "archivos": ["Pregunta.java", "SePuede.java", "Pila.java", "PilaBuena.java", "Imprenta.java", "Fallo.java"],
+  "pasos": [
+    {
+      "id": "pregunta",
+      "titulo": "Preguntar si es una lista de textos",
+      "orden": "javac Pregunta.java",
+      "espera": { "clase": "no-compila", "diagnostico": "cannot be safely cast" }
+    },
+    {
+      "id": "se-puede",
+      "titulo": "Las dos preguntas que sí compilan",
+      "orden": "javac -Xlint:all SePuede.java && echo compila",
+      "espera": { "clase": "exito", "salida": { "contiene": "compila" } }
+    },
+    {
+      "id": "pila",
+      "titulo": "Crear cosas de tipo T",
+      "orden": "javac Pila.java",
+      "espera": { "clase": "no-compila", "diagnostico": "generic array creation" }
+    },
+    {
+      "id": "pila-buena",
+      "titulo": "La pila recibe cómo se hacen",
+      "orden": "javac PilaBuena.java && java PilaBuena",
+      "espera": { "clase": "exito", "salida": { "contiene": "StringBuilder[]" } }
+    },
+    {
+      "id": "imprenta",
+      "titulo": "Dos métodos que al borrar son el mismo",
+      "orden": "javac Imprenta.java",
+      "espera": { "clase": "no-compila", "diagnostico": "same erasure" }
+    },
+    {
+      "id": "fallo",
+      "titulo": "Una excepción genérica",
+      "orden": "javac Fallo.java",
+      "espera": { "clase": "no-compila", "diagnostico": "may not extend java.lang.Throwable" }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,54 @@
+{
+  "id": "conceptos/diagnostico",
+  "huella": "f6d9dd6b7c00a1f118697e7240227c2218a5c98cedf89357bf6468dce9787e6b",
+  "huellas": {
+    "manifiesto": "3f81b3a02fc7868c31960daf5e9809cc32377eb36dbbd37a9d09651c559d7aa4",
+    "archivos": [
+      {
+        "nombre": "ordenar.cpp",
+        "huella": "4156b5f429e64029be1d870affaa164184a0318f0ffed703cf284bb0aaaffc21"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:42:01.713Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ordenar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c ordenar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ordenar.cpp: In function ‘int main()’:\nordenar.cpp:6:22: error: no match for call to ‘(const std::ranges::__sort_fn) (std::__cxx11::list<int>&)’\n    6 |     std::ranges::sort(notas);\n      |     ~~~~~~~~~~~~~~~~~^~~~~~~\nIn file included from /usr/include/c++/15/algorithm:65,\n                 from ordenar.cpp:1:\n/usr/include/c++/15/bits/ranges_algo.h:1812:10: note: there are 2 candidates\n 1812 |   struct __sort_fn\n      |          ^~~~~~~~~\n/usr/include/c++/15/bits/ranges_algo.h:1818:7: note: candidate 1: ‘template<class _Iter, class _Sent, class _Comp, class _Proj>  requires (random_access_iterator<_Iter>) && (sentinel_for<_Sent, _Iter>) && (sortable<_Iter, _Comp, _Proj>) constexpr _Iter std::ranges::__sort_fn::operator()(_Iter, _Sent, _Comp, _Proj) const’\n 1818 |       operator()(_Iter __first, _Sent __last,\n      |       ^~~~~~~~\n/usr/include/c++/15/bits/ranges_algo.h:1818:7: note: candidate expects 2 arguments, 1 provided\n/usr/include/c++/15/bits/ranges_algo.h:1831:7: note: candidate 2: ‘template<class _Range, class _Comp, class _Proj>  requires (random_access_range<_Range>) && (sortable<decltype(std::ranges::__access::__begin((declval<_Container&>)())), _Comp, _Proj>) constexpr std::ranges::borrowed_iterator_t<_Range> std::ranges::__sort_fn::operator()(_Range&&, _Comp, _Proj) const’\n 1831 |       operator()(_Range&& __r, _Comp __comp = {}, _Proj __proj = {}) const\n      |       ^~~~~~~~\n/usr/include/c++/15/bits/ranges_algo.h:1831:7: note: template argument deduction/substitution failed:\n/usr/include/c++/15/bits/ranges_algo.h:1831:7: note: constraints not satisfied\nIn file included from /usr/include/c++/15/compare:42,\n                 from /usr/include/c++/15/bits/stl_pair.h:65,\n                 from /usr/include/c++/15/bits/stl_algobase.h:64,\n                 from /usr/include/c++/15/algorithm:62:\n/usr/include/c++/15/concepts: In substitution of ‘template<class _Range, class _Comp, class _Proj>  requires (random_access_range<_Range>) && (sortable<decltype(std::ranges::__access::__begin((declval<_Container&>)())), _Comp, _Proj>) constexpr std::ranges::borrowed_iterator_t<_Range> std::ranges::__sort_fn::operator()(_Range&&, _Comp, _Proj) const [with _Range = std::__cxx11::list<int>&; _Comp = std::ranges::less; _Proj = std::identity]’:\nordenar.cpp:6:22:   required from here\n    6 |     std::ranges::sort(notas);\n      |     ~~~~~~~~~~~~~~~~~^~~~~~~\n/usr/include/c++/15/concepts:76:13:   required for the satisfaction of ‘derived_from<typename std::__detail::__iter_concept_impl<_Iter>::type, std::random_access_iterator_tag>’ [with _Iter = std::_List_iterator<int>]\n/usr/include/c++/15/bits/iterator_concepts.h:719:13:   required for the satisfaction of ‘random_access_iterator<decltype (std::ranges::__access::__begin(declval<_Container&>()))>’ [with _Tp = std::__cxx11::list<int, std::allocator<int> >&]\n/usr/include/c++/15/bits/ranges_base.h:619:13:   required for the satisfaction of ‘random_access_range<_Range>’ [with _Range = std::__cxx11::list<int, std::allocator<int> >&]\n/usr/include/c++/15/concepts:76:28: note:   ‘std::random_access_iterator_tag’ is not a base of ‘std::bidirectional_iterator_tag’\n   76 |     concept derived_from = __is_base_of(_Base, _Derived)\n      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "ordenar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c ordenar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ordenar.cpp:6:5: error: no matching function for call to object of type 'const __sort_fn'\n    6 |     std::ranges::sort(notas);\n      |     ^~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_algo.h:1831:7: note: candidate template ignored: constraints not satisfied [with _Range = std::list<int> &, _Comp = ranges::less, _Proj = identity]\n 1831 |       operator()(_Range&& __r, _Comp __comp = {}, _Proj __proj = {}) const\n      |       ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_algo.h:1827:14: note: because 'std::list<int> &' does not satisfy 'random_access_range'\n 1827 |     template<random_access_range _Range,\n      |              ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_base.h:620:37: note: because 'iterator_t<std::list<int, std::allocator<int>> &>' (aka '_List_iterator<int>') does not satisfy 'random_access_iterator'\n  620 |       = bidirectional_range<_Tp> && random_access_iterator<iterator_t<_Tp>>;\n      |                                     ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/iterator_concepts.h:720:10: note: because 'derived_from<__detail::__iter_concept<std::_List_iterator<int>>, random_access_iterator_tag>' evaluated to false\n  720 |       && derived_from<__detail::__iter_concept<_Iter>,\n      |          ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/concepts:76:28: note: because '__is_base_of(std::random_access_iterator_tag, std::bidirectional_iterator_tag)' evaluated to false\n   76 |     concept derived_from = __is_base_of(_Base, _Derived)\n      |                            ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_algo.h:1818:7: note: candidate function template not viable: requires at least 2 arguments, but 1 was provided\n 1818 |       operator()(_Iter __first, _Sent __last,\n      |       ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n 1819 |                  _Comp __comp = {}, _Proj __proj = {}) const\n      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "porques",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c ordenar.cpp 2>&1 | grep -E \"error:|note: because\" | sed -E 's|^/.*/||; s/^ordenar/ordenar/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ordenar.cpp:6:5: error: no matching function for call to object of type 'const __sort_fn'\nranges_algo.h:1827:14: note: because 'std::list<int> &' does not satisfy 'random_access_range'\nranges_base.h:620:37: note: because 'iterator_t<std::list<int, std::allocator<int>> &>' (aka '_List_iterator<int>') does not satisfy 'random_access_iterator'\niterator_concepts.h:720:10: note: because 'derived_from<__detail::__iter_concept<std::_List_iterator<int>>, random_access_iterator_tag>' evaluated to false\nconcepts:76:28: note: because '__is_base_of(std::random_access_iterator_tag, std::bidirectional_iterator_tag)' evaluated to false\n",
+      "errores": ""
+    },
+    {
+      "id": "final",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c ordenar.cpp 2>&1 | grep -E \"required for the satisfaction|note:.*base of\" | cut -c1-110 | sed -E \"s|^/.*/||\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "concepts:76:13:   required for the satisfaction of ‘derived_from<typename std::__detail::_\niterator_concepts.h:719:13:   required for the satisfaction of ‘random_access_iterato\nranges_base.h:619:13:   required for the satisfaction of ‘random_access_range<_Range>\nconcepts:76:28: note:   ‘std::random_access_iterator_tag’ is not a base of ‘std::bidirecti\n",
+      "errores": ""
+    }
+  ]
+}

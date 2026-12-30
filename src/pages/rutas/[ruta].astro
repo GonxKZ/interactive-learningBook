@@ -1,0 +1,64 @@
+---
+/** Una ruta de lectura: las carpetas de la biblioteca por las que pasa y sus obras, en el orden en que se leen. */
+import { claveDeRuta } from '#aplicacion/biblioteca/catalogo.ts';
+import { nombreDeRuta } from '#aplicacion/biblioteca/nombres.ts';
+import { carpetasPublicables } from '#aplicacion/biblioteca/paginas.ts';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Ruta } from '#dominio/hipergrafo/hipergrafo.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import Obras from '#ui/historia/Obras.astro';
+import '#ui/historia/historia.css';
+
+interface Props {
+  ruta: Ruta;
+  anterior: Ruta | undefined;
+  siguiente: Ruta | undefined;
+}
+export async function getStaticPaths() {
+  const { rutas } = (await abrirLibro()).biblioteca.hipergrafo;
+  return rutas.map((ruta, lugar) => ({
+    params: { ruta: ruta.id },
+    props: { ruta, anterior: rutas[lugar - 1], siguiente: rutas[lugar + 1] },
+  }));
+}
+const { ruta, anterior, siguiente } = Astro.props;
+const { biblioteca } = await abrirLibro();
+const raiz = import.meta.env.BASE_URL;
+const carpetas = new Map(carpetasPublicables(biblioteca).map((una) => [una.id, una]));
+const suyas = ruta.carpetas.flatMap((id) => carpetas.get(id) ?? []);
+---
+
+<Documento titulo={nombreDeRuta(ruta.titulo)} descripcion={ruta.descripcion}>
+  <Libro
+    leido={1}
+    cabeceras={['Historia', 'Rutas de lectura']}
+    anterior={anterior === undefined ? `${raiz}historia/` : direccionDe(`ruta:${anterior.id}`, raiz)}
+    siguiente={siguiente === undefined ? null : direccionDe(`ruta:${siguiente.id}`, raiz)}
+  >
+    <header class="portadilla">
+      <p class="portadilla__volumen">
+        <a href={`${raiz}historia/`}>Historia. Rutas de lectura</a>
+      </p>
+      <h1>{nombreDeRuta(ruta.titulo)}</h1>
+      <p class="portadilla__pregunta">{ruta.descripcion}</p>
+      <p class="portadilla__antes">{ruta.nivel}.</p>
+    </header>
+    <h2 id="carpetas">Por dónde pasa</h2>
+    <ol>
+      {suyas.map(({ id, titulo }) => (
+        <li>
+          <a href={direccionDe(`carpeta:${id}`, raiz)}>{titulo}</a>
+        </li>
+      ))}
+    </ol>
+    <h2 id="obras">Qué se lee</h2>
+    <Obras biblioteca={biblioteca} ids={ruta.recursos} />
+    <p>
+      <a href={`${raiz}biblioteca/?ruta=${claveDeRuta(ruta.id)}&orden=lectura`}>
+        Verlas en la biblioteca, en orden
+      </a>
+    </p>
+  </Libro>
+</Documento>

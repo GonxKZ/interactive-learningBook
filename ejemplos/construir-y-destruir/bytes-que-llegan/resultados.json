@@ -1,0 +1,47 @@
+{
+  "id": "construir-y-destruir/bytes-que-llegan",
+  "huella": "b3db28e7eb8f242968f504731150701a9603f7c7ca08f933b688f99ab64b3dbc",
+  "huellas": {
+    "manifiesto": "ed97e550061543bf471bbacde351f25f9a5e2ecd135b35a02683950ae1f323b5",
+    "archivos": [
+      {
+        "nombre": "lectura.cpp",
+        "huella": "1e821005d4a829c7d9ef9cc392b06213a17cdd0cc642a15eee7d1ca129dd2ec8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:23:14.589Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra lectura.cpp -o lectura && ./lectura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tipo 1, longitud 64\nstart_lifetime_as: esta biblioteca no lo tiene\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lectura.cpp -o lectura && ./lectura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tipo 1, longitud 64\nstart_lifetime_as: esta biblioteca no lo tiene\n",
+      "errores": ""
+    },
+    {
+      "id": "copia",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -c lectura.cpp && objdump -d --no-show-raw-insn -M att,suffix --disassemble=_Z6copiarPKSt4byte lectura.o | grep -E '>:|%|ret'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000000001c0 <_Z6copiarPKSt4byte>:\n 1c0:\tmovq   (%rdi),%rax\n 1c3:\tretq\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "tablas-hash/robin-a-mano",
+  "huella": "2cab7a362b3859814fa940c96b08e1b0e090edc11c8f8bdc3070dc95a60ca72c",
+  "huellas": {
+    "manifiesto": "ec5848a14fc239a9b615264ca5f1dd30eb23f66b8fa7949fa921035bba27caa8",
+    "archivos": [
+      {
+        "nombre": "robin.cpp",
+        "huella": "9179e6e2827aa95166f75413b814720429309e9da7bcd51a46d3ee399817aea9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:06:55.909Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 robin.cpp -o robin && ./robin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Robin Hood   ·  · 20 21 30 40  ·  ·  ·  ·   suman 3, la peor 1\n",
+      "errores": ""
+    },
+    {
+      "id": "siete",
+      "orden": "./robin siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lineal       ·  ·  · 31 32 41 51 33 42 61   suman 14, la peor 4\nRobin Hood   ·  ·  · 31 32 33 41 42 51 61   suman 14, la peor 3\n",
+      "errores": ""
+    }
+  ]
+}

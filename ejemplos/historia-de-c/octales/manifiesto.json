@@ -1,0 +1,30 @@
+{
+  "id": "historia-de-c/octales",
+  "titulo": "Un cero delante, y la manera nueva de escribirlo",
+  "archivos": [
+    "cuadrar.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC con el borrador de C2y",
+      "orden": "gcc -std=c2y -Wall -Wextra -pedantic cuadrar.c -o cuadrar && ./cuadrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "125 8 8"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang con el borrador de C2y",
+      "orden": "clang -std=c2y cuadrar.c -o cuadrar && ./cuadrar",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "are deprecated"
+      }
+    }
+  ],
+  "determinista": true
+}

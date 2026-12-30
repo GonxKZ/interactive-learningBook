@@ -1,0 +1,25 @@
+{
+  "id": "registros-de-gpu/constantes",
+  "titulo": "La misma tabla en la memoria de constantes y en la global",
+  "archivos": [
+    "constantes.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "4096 lecturas por hilo, con 1 a 32 direcciones distintas en cada warp",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 constantes.cu -o constantes && ./constantes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +32 +\\d+\\.\\d+ +0\\."
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

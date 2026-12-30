@@ -1,0 +1,16 @@
+{
+  "id": "rx-tablas-de-excepciones",
+  "titulo": "Una función con un catch",
+  "archivo": "puerto.cpp",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c++23" },
+    { "id": "ir", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c++23 -O1" },
+    { "id": "ensamblador", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O1 -fno-stack-protector -fcf-protection=none" },
+    { "id": "maquina", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c++23 -O1 -fno-stack-protector -fcf-protection=none" }
+  ],
+  "notas": [
+    { "capa": "ir", "contiene": "local_unnamed_addr personality ptr @__gxx_personality_v0", "texto": "En LLVM la función lleva escrito quién decide por ella cuando pasa una excepción." },
+    { "capa": "ir", "contiene": "%0 = landingpad", "texto": "La llamada tiene dos salidas. A esta se llega si `a_numero` lanza." },
+    { "capa": "ensamblador", "contiene": "__cxa_begin_catch", "texto": "Aquí empieza el `catch`. Está detrás del `ret`, y nadie llega a él si no se lanza nada." }
+  ]
+}

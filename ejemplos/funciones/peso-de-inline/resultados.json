@@ -1,0 +1,37 @@
+{
+  "id": "funciones/peso-de-inline",
+  "huella": "443c194dd1abb78d32ff569b6aff03fbfa6f5bd54f08fcca63be78acfb145f04",
+  "huellas": {
+    "manifiesto": "8e980caa8bd768b8d97190d5cb88bfe5803ce191145ccbd32a2da877eb24f41a",
+    "archivos": [
+      {
+        "nombre": "sin.cpp",
+        "huella": "12086ca5b3b308b9b15869567d890a508e16f5ec26393264d02c25de106ed999"
+      },
+      {
+        "nombre": "con.cpp",
+        "huella": "6f0a940003d4e38c20fa738e825abd0280d25669bdb2dfc47f9b0d577cb331b8"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "6244cb64fce0c0d1379e9fea9d3377929093701d20f99cd9d1bd23524d961247"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:24:21.314Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "bash contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++      -O0   sin inline: 2   con inline: 2\ng++      -O1   sin inline: 2   con inline: 0\ng++      -O2   sin inline: 0   con inline: 0\nclang++  -O0   sin inline: 2   con inline: 2\nclang++  -O1   sin inline: 0   con inline: 0\nclang++  -O2   sin inline: 0   con inline: 0\n",
+      "errores": ""
+    }
+  ]
+}

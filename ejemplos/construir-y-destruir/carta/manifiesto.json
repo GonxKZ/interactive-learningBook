@@ -1,0 +1,30 @@
+{
+  "id": "construir-y-destruir/carta",
+  "titulo": "La misma asignación, con sitio y con objeto",
+  "archivos": [
+    "carta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con-malloc",
+      "titulo": "Pedir el sitio con malloc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g carta.cpp -o carta && stdbuf -oL ./carta",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "con-new",
+      "titulo": "Pedir la carta con new",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_NEW carta.cpp -o carta && ./carta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,54 @@
+{
+  "id": "registros-de-gpu/parametros",
+  "titulo": "Dónde están los parámetros de un kernel en tres arquitecturas",
+  "archivos": [
+    "doblar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "sm-89",
+      "titulo": "Las lecturas del banco de constantes en sm_89",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin doblar.cu -o doblar.cubin && cuobjdump -sass doblar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'c\\['",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c[0x0]["
+        }
+      }
+    },
+    {
+      "id": "sm-90",
+      "titulo": "Las lecturas del banco de constantes en sm_90",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_90 -cubin doblar.cu -o doblar.cubin && cuobjdump -sass doblar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'c\\['",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c[0x0]["
+        }
+      }
+    },
+    {
+      "id": "sm-120",
+      "titulo": "Las lecturas del banco de constantes en sm_120",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_120 -cubin doblar.cu -o doblar.cubin && cuobjdump -sass doblar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'c\\['",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c[0x0]["
+        }
+      }
+    },
+    {
+      "id": "ptx",
+      "titulo": "Los parámetros en PTX",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -ptx doblar.cu -o - | grep -E 'param|ntid'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ld.param.u64"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

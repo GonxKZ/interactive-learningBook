@@ -1,0 +1,42 @@
+{
+  "id": "pyobject/propias",
+  "titulo": "Referencias propias y prestadas, en C",
+  "archivos": [
+    "prestar.c",
+    "usar.py",
+    "romper.py"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar el módulo",
+      "orden": "gcc -shared -fPIC -Wall -O2 $(python3-config --includes) prestar.c -o prestar.so",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "usar",
+      "titulo": "Llamar cien veces",
+      "orden": "python3 usar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bien -> 2 referencias\nfuga -> 102 referencias"
+        }
+      }
+    },
+    {
+      "id": "romper",
+      "titulo": "Dar lo prestado",
+      "orden": "python3 romper.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se va la partícula\nla caja sigue teniendo 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,5 @@
+sobra(n)
+entrada:
+  a = mul_e n, 5
+  %2 = div_e n, 5
+  devuelve %2

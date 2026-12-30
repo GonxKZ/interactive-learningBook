@@ -1,0 +1,52 @@
+{
+  "id": "construir-y-destruir/lanzar-al-destruir",
+  "huella": "f56fa3dde78676c3d45c17dd491fa1c679069081b985dd419fbdf03f85eee0dd",
+  "huellas": {
+    "manifiesto": "0d0409bf0a4c484806ef8d93762f01fd3e92bc1fc003fa70b7ac272bc17d2e0e",
+    "archivos": [
+      {
+        "nombre": "lanza.cpp",
+        "huella": "b3ece54e9c92397ebe9aeb89ae827c6e91db4ff62bcac5ee717fa044ec1b33fd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:24:04.585Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.03
+  },
+  "pasos": [
+    {
+      "id": "por-omision",
+      "orden": "g++ -std=c++23 -w -DNOEXCEPT= lanza.cpp -o lanza && stdbuf -oL ./lanza",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "no se ha podido cerrar\n",
+      "errores": "terminate called after throwing an instance of 'int'\n"
+    },
+    {
+      "id": "con-permiso",
+      "orden": "g++ -std=c++23 -w '-DNOEXCEPT=noexcept(false)' lanza.cpp -o lanza && ./lanza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no se ha podido cerrar\ncapturada la 1\n",
+      "errores": ""
+    },
+    {
+      "id": "con-otra",
+      "orden": "g++ -std=c++23 -w '-DNOEXCEPT=noexcept(false)' -DCON_OTRA lanza.cpp -o lanza && stdbuf -oL ./lanza",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "no se ha podido cerrar\n",
+      "errores": "terminate called after throwing an instance of 'int'\n"
+    }
+  ]
+}

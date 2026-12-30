@@ -1,0 +1,14 @@
+{
+  "id": "de-cpl-a-c/declaraciones",
+  "titulo": "Cuatro declaraciones que se escriben como se usan",
+  "archivos": ["declara.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "De qué tipo es cada nombre y qué da usarlo",
+      "orden": "gcc -std=c23 -Wall -Wextra declara.c -o declara && ./declara",
+      "espera": { "clase": "exito", "salida": { "contiene": "sizeof api 80, sizeof pai 8" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,55 @@
+{
+  "id": "clases/racion",
+  "titulo": "Una ración, sus bytes y sus dos funciones",
+  "archivos": [
+    "racion.cpp",
+    "racion.c"
+  ],
+  "pasos": [
+    {
+      "id": "bytes",
+      "titulo": "Los bytes del objeto, con pahole",
+      "orden": "g++ -std=c++23 -g -O2 -c racion.cpp && pahole -C Racion --suppress_force_paddings racion.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "padding: 3"
+        }
+      }
+    },
+    {
+      "id": "en-cpp",
+      "titulo": "Las funciones de la clase, con -O2",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -c racion.cpp && objdump -d --no-show-raw-insn -M att,suffix -j .text racion.o | grep -E '>:|%|ret'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0xc(%rdi)"
+        }
+      }
+    },
+    {
+      "id": "en-c",
+      "titulo": "Las mismas, escritas en C",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c racion.c && objdump -d --no-show-raw-insn -M att,suffix -j .text racion.o | grep -E '>:|%|ret'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0xc(%rdi)"
+        }
+      }
+    },
+    {
+      "id": "donde",
+      "titulo": "En qué sección está cada cosa",
+      "orden": "g++ -std=c++23 -O2 -c racion.cpp && objdump -tC racion.o | grep -E 'creadas_|comida|servi'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".bss"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

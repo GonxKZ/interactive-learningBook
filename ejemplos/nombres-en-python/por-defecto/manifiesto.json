@@ -1,0 +1,45 @@
+{
+  "id": "nombres-en-python/por-defecto",
+  "titulo": "El valor por defecto se hace una vez",
+  "archivos": [
+    "anotar.py",
+    "cuando.py",
+    "arreglada.py"
+  ],
+  "pasos": [
+    {
+      "id": "anotar",
+      "titulo": "Dos anotaciones",
+      "orden": "python3 anotar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[0, 3] [0, 3]"
+        }
+      }
+    },
+    {
+      "id": "cuando",
+      "titulo": "Cuándo se hace la caja",
+      "orden": "python3 cuando.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "antes del def\nse hace una caja\ndespués del def"
+        }
+      }
+    },
+    {
+      "id": "arreglada",
+      "titulo": "Una caja nueva por llamada",
+      "orden": "python3 arreglada.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[0] [3]\n[0, 3, 8]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

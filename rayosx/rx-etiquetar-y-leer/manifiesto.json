@@ -1,0 +1,43 @@
+{
+  "id": "rx-etiquetar-y-leer",
+  "titulo": "Etiquetar 16 bytes y leer uno en un Arm con MTE",
+  "archivo": "etiquetar.c",
+  "capas": [
+    {
+      "id": "aarch64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding -march=armv8.5-a+memtag"
+    },
+    {
+      "id": "bytes",
+      "genera": "codigo-maquina",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding -march=armv8.5-a+memtag"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "char *puntero = __arm_mte_create_random_tag(bloque, 0);",
+      "texto": "El 0 dice que no hay ninguna etiqueta prohibida."
+    },
+    {
+      "capa": "aarch64",
+      "contiene": "irg\tx0, x0",
+      "texto": "Saca una etiqueta al azar y la mete en cuatro bits de arriba del puntero. La dirección no cambia."
+    },
+    {
+      "capa": "aarch64",
+      "contiene": "stg\tx0, [x0]",
+      "texto": "Pone esa misma etiqueta en los 16 bytes a los que lleva. Los datos se quedan como estaban."
+    },
+    {
+      "capa": "aarch64",
+      "contiene": "ldrb\tw0, [x0]",
+      "texto": "Es la instrucción de leer un byte de toda la vida. La comparación la hace el procesador por su cuenta."
+    }
+  ]
+}

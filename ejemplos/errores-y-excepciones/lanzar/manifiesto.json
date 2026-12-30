@@ -1,0 +1,42 @@
+{
+  "id": "errores-y-excepciones/lanzar",
+  "titulo": "Lo que se copia al lanzar",
+  "archivos": [
+    "copias.cpp",
+    "recorte.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "copias",
+      "titulo": "Tres maneras de lanzar y de atrapar",
+      "orden": "g++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se copia"
+        }
+      }
+    },
+    {
+      "id": "recorte",
+      "titulo": "Por valor y por referencia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wno-catch-value recorte.cpp -o recorte && ./recorte",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "línea 3"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c recorte.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "by value"
+      }
+    }
+  ],
+  "determinista": true
+}

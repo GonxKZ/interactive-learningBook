@@ -1,0 +1,32 @@
+{
+  "id": "que-es-un-tipo/mayor",
+  "titulo": "Una función con el tipo correcto y el resultado equivocado",
+  "archivos": [
+    "mayor.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

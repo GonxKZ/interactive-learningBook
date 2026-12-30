@@ -5,7 +5,14 @@
 import { crearAzar, tirarEntero } from '#dominio/azar/azar.ts';
 import type { Azar } from '#dominio/azar/azar.ts';
 import type { Motor, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { cuantosAccesos, leerAcceso, seguidosEnLaPagina } from './recorrido.ts';
+import {
+  ENTEROS_POR_PAGINA,
+  cuantasPaginas,
+  cuantosAccesos,
+  leerAcceso,
+  nombreDe,
+  seguidosEnLaPagina,
+} from './recorrido.ts';
 import type { Acceso, Recorrido } from './recorrido.ts';
 
 export const LECTURAS_POR_RECORRIDO = 4;
@@ -32,6 +39,13 @@ interface Ultimo extends Acceso {
   readonly hueco: number;
 }
 
+/** Las lecturas seguidas de una misma página, hasta que el bucle pasa a otra. */
+export interface Visita {
+  readonly pagina: number;
+  readonly leidas: number;
+  readonly fallos: number;
+}
+
 export interface Estado {
   readonly reemplazo: Configuracion['reemplazo'];
   readonly recorrido: Recorrido;
@@ -42,6 +56,8 @@ export interface Estado {
   readonly fallos: number;
   /** Lecturas de memoria, contando las de las tablas. */
   readonly lecturas: number;
+  /** Por dónde ha ido el bucle, en orden. */
+  readonly visitas: readonly Visita[];
   readonly ultimo: Ultimo | null;
 }
 
@@ -84,10 +100,26 @@ const conEspacios = (numero: number): string => {
   const cifras = String(numero);
   return cifras.length < 5 ? cifras : cifras.replaceAll(/\B(?=(?:\d{3})+$)/gu, '\u202F');
 };
-const hueco = (lugar: number): string => `tlb/hueco-${lugar + 1}`;
+export const hueco = (lugar: number): string => `tlb/hueco-${lugar + 1}`;
+export const idDePagina = (pagina: number): string => `pagina-${pagina}`;
 const estaTerminado = ({ recorrido, hechos }: Estado): boolean => hechos >= cuantosAccesos(recorrido);
 const lugarDe = ({ entradas }: Estado, pagina: number): number =>
   entradas.findIndex((entrada) => entrada?.pagina === pagina);
+
+/** Las visitas con unas lecturas más. Si el bucle sigue en la misma página, es la misma visita. */
+function apuntar(
+  visitas: readonly Visita[],
+  pagina: number,
+  leidas: number,
+  fallos: number,
+): readonly Visita[] {
+  const ultima = visitas.at(-1);
+  if (ultima?.pagina !== pagina) return [...visitas, { pagina, leidas, fallos }];
+  return [
+    ...visitas.slice(0, -1),
+    { pagina, leidas: ultima.leidas + leidas, fallos: ultima.fallos + fallos },
+  ];
+}
 
 /** El lugar de la entrada que lleva más tiempo sin usarse. Solo se pregunta cuando no queda ninguno libre. */
 const laMasAntigua = (entradas: Estado['entradas']): number =>
@@ -121,6 +153,7 @@ function leerUna(estado: Estado): { readonly estado: Estado; readonly sucesos: r
         entradas: conEntrada(estado, encontrada, entrada),
         hechos: estado.hechos + 1,
         lecturas: estado.lecturas + 1,
+        visitas: apuntar(estado.visitas, pagina, 1, 0),
         ultimo: { ...acceso, acierto: true, hueco: encontrada },
       },
       sucesos: [{ tipo: 'acierto', nombre, pagina, hueco: encontrada, cuantos: 1 }],
@@ -135,6 +168,7 @@ function leerUna(estado: Estado): { readonly estado: Estado; readonly sucesos: r
       hechos: estado.hechos + 1,
       fallos: estado.fallos + 1,
       lecturas: estado.lecturas + LECTURAS_POR_RECORRIDO + 1,
+      visitas: apuntar(estado.visitas, pagina, 1, 1),
       ultimo: { ...acceso, acierto: false, hueco: lugar },
     },
     sucesos: [
@@ -173,6 +207,7 @@ function leerPagina(estado: Estado): { readonly estado: Estado; readonly sucesos
       entradas: conEntrada(primera.estado, lugar, { pagina, marco: marcoDe(pagina), usada: final }),
       hechos: final + 1,
       lecturas: primera.estado.lecturas + seguidos - 1,
+      visitas: apuntar(primera.estado.visitas, pagina, seguidos - 1, 0),
       ultimo: { ...acceso, acierto: true, hueco: lugar },
     },
     sucesos: ultimo.acierto ? [aciertos] : [...primera.sucesos, aciertos],
@@ -235,13 +270,13 @@ function narrar(suceso: Suceso): { readonly texto: string; readonly piezas?: rea
           cuantos === 1
             ? `\`${nombre}\` acierta. La traducción de la página ${pagina} está en el hueco ${sitio} y basta una lectura, la del dato.`
             : `Los ${conEspacios(cuantos)} enteros que quedan en la página ${pagina} aciertan. La traducción ya está en el hueco ${sitio}, y cada uno cuesta una lectura.`,
-        piezas: [...DIRECCION, hueco(suceso.hueco), ...LECTURAS, 'cuenta/aciertos'],
+        piezas: [...DIRECCION, hueco(suceso.hueco), idDePagina(pagina), ...LECTURAS, 'cuenta/aciertos'],
       };
     }
     case 'fallo':
       return {
         texto: `La página ${suceso.pagina} no está en la TLB, así que \`${suceso.nombre}\` es un fallo de TLB.`,
-        piezas: [...DIRECCION, 'cuenta/fallos'],
+        piezas: [...DIRECCION, idDePagina(suceso.pagina), 'cuenta/fallos'],
       };
     case 'recorre':
       return {
@@ -257,7 +292,7 @@ function narrar(suceso: Suceso): { readonly texto: string; readonly piezas?: rea
           echada === null
             ? `${principio}, que estaba libre, y se lee el dato.`
             : `${principio}. Para hacerle sitio se borra la de la página ${echada}, ${motivo}, y se lee el dato.`,
-        piezas: ['tlb', hueco(suceso.hueco)],
+        piezas: ['tlb', hueco(suceso.hueco), ...(echada === null ? [] : [idDePagina(echada)])],
       };
     }
     case 'vacia':
@@ -271,7 +306,7 @@ function narrar(suceso: Suceso): { readonly texto: string; readonly piezas?: rea
     case 'invalida':
       return {
         texto: `Se borra del hueco ${suceso.hueco + 1} la traducción de la página ${suceso.pagina}. La tabla no cambia, y la próxima lectura de esa página será un fallo.`,
-        piezas: ['tlb', hueco(suceso.hueco)],
+        piezas: ['tlb', hueco(suceso.hueco), idDePagina(suceso.pagina)],
       };
     case 'no-estaba':
       return { texto: `La página ${suceso.pagina} no está en la TLB, así que no hay nada que borrar.` };
@@ -305,6 +340,42 @@ function examinarHueco(estado: Estado, id: string, lugar: number): PiezaViva | n
     relaciones: [
       { tipo: 'copia', hacia: 'tablas', explicacion: 'Repite lo que decía la entrada del último nivel.' },
     ],
+  };
+}
+
+function examinarPagina(estado: Estado, id: string, pagina: number): PiezaViva | null {
+  const { recorrido, visitas } = estado;
+  if (pagina >= cuantasPaginas(recorrido)) return null;
+  const lugar = lugarDe(estado, pagina);
+  const suyas = visitas.filter((visita) => visita.pagina === pagina);
+  const sumar = (cual: 'leidas' | 'fallos'): string =>
+    conEspacios(suyas.reduce((suma, visita) => suma + visita[cual], 0));
+  const primero = pagina * ENTEROS_POR_PAGINA;
+  return {
+    id,
+    padre: null,
+    nombre: `La página ${pagina}`,
+    valor: lugar < 0 ? 'su traducción no está en la TLB' : `su traducción está en el hueco ${lugar + 1}`,
+    explicacion: `Son 4096 bytes seguidos de los datos, y empieza en \`${nombreDe(recorrido, primero)}\`. ${
+      lugar < 0
+        ? 'La próxima lectura que caiga en ella tendrá que mirar las tablas.'
+        : 'Mientras la traducción siga ahí, leer en ella cuesta una lectura de memoria.'
+    }`,
+    cifras: [
+      { nombre: 'Lecturas del bucle', valor: sumar('leidas'), categoria: 'implementacion' },
+      { nombre: 'Han fallado', valor: sumar('fallos'), categoria: 'implementacion' },
+    ],
+    partes: [],
+    relaciones:
+      lugar < 0
+        ? []
+        : [
+            {
+              tipo: 'necesita',
+              hacia: hueco(lugar),
+              explicacion: 'Aquí está apuntado en qué marco se encuentra.',
+            },
+          ],
   };
 }
 
@@ -426,6 +497,8 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
       ],
     };
   }
+  const pagina = /^pagina-(0|[1-9]\d*)$/u.exec(id)?.[1];
+  if (pagina !== undefined) return examinarPagina(estado, id, Number(pagina));
   const lugar = /^tlb\/hueco-([1-9]\d*)$/u.exec(id)?.[1];
   if (lugar !== undefined) return examinarHueco(estado, id, Number(lugar) - 1);
   return examinarDireccion(estado, id) ?? examinarCuenta(estado, id);
@@ -441,6 +514,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     hechos: 0,
     fallos: 0,
     lecturas: 0,
+    visitas: [],
     ultimo: null,
   }),
   reducir,
@@ -451,12 +525,24 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     momento: ({ lecturas }) => lecturas,
     describir: (momento) => `${conEspacios(momento)} ${momento === 1 ? 'lectura' : 'lecturas'} de memoria`,
   },
-  piezas: () => ['direccion', 'tlb', 'tablas', 'cuenta'],
+  piezas: ({ recorrido }) => [
+    'direccion',
+    'tlb',
+    'tablas',
+    ...Array.from({ length: cuantasPaginas(recorrido) }, (_, pagina) => idDePagina(pagina)),
+    'cuenta',
+  ],
   examinar,
   invariantes: [
     {
       nombre: 'las lecturas de memoria son una por cada entero y cuatro más por cada fallo',
       seCumple: ({ hechos, fallos, lecturas }) => lecturas === hechos + LECTURAS_POR_RECORRIDO * fallos,
+    },
+    {
+      nombre: 'lo que se apunta de cada página suma todas las lecturas del bucle y todos los fallos',
+      seCumple: ({ hechos, fallos, visitas }) =>
+        visitas.reduce((suma, { leidas }) => suma + leidas, 0) === hechos &&
+        visitas.reduce((suma, visita) => suma + visita.fallos, 0) === fallos,
     },
     {
       nombre: 'ninguna página tiene dos entradas en la TLB',

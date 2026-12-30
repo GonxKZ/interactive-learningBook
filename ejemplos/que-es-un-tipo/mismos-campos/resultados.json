@@ -1,0 +1,63 @@
+{
+  "id": "que-es-un-tipo/mismos-campos",
+  "huella": "1c44054855d27208a91258db349967951df4fe593f63f47d4131ec318317a78a",
+  "huellas": {
+    "manifiesto": "eda8ea151c0d4c7fbabef17dc06b2617971ca2ad7d9f45b1d4c73c10ee98093b",
+    "archivos": [
+      {
+        "nombre": "campos.cpp",
+        "huella": "726c8090669b70490f5de604726ea781cce71621e3c92b03196b517c163b6b03"
+      },
+      {
+        "nombre": "campos.ts",
+        "huella": "99174ff22cf5115ac2e46ea4b66d087d60145ecf68a7d8d625eefc48a6f1ee96"
+      },
+      {
+        "nombre": "otro.ts",
+        "huella": "f4dfada54b4947a1cc840ebf6cb9c40705e4513f9d22b6607478ee6b99bef6c1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:51.220Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra campos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "campos.cpp: In function ‘int main()’:\ncampos.cpp:10:18: error: conversion from ‘Velocidad’ to non-scalar type ‘Posicion’ requested\n   10 |     Posicion p = v;\n      |                  ^\ncampos.cpp:10:14: warning: unused variable ‘p’ [-Wunused-variable]\n   10 |     Posicion p = v;\n      |              ^\n"
+    },
+    {
+      "id": "cpp-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra campos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "campos.cpp:10:14: error: no viable conversion from 'Velocidad' to 'Posicion'\n   10 |     Posicion p = v;\n      |              ^   ~\ncampos.cpp:1:8: note: candidate constructor (the implicit copy constructor) not viable: no known conversion from 'Velocidad' to 'const Posicion &' for 1st argument\n    1 | struct Posicion {\n      |        ^~~~~~~~\ncampos.cpp:1:8: note: candidate constructor (the implicit move constructor) not viable: no known conversion from 'Velocidad' to 'Posicion &&' for 1st argument\n    1 | struct Posicion {\n      |        ^~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "typescript",
+      "orden": "tsc --noEmit --strict --target es2024 campos.ts && node campos.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está en 3\n",
+      "errores": ""
+    },
+    {
+      "id": "typescript-otro",
+      "orden": "tsc --noEmit --strict --target es2024 otro.ts",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "otro.ts(9,7): error TS2741: Property 'x' is missing in type 'Velocidad' but required in type 'Posicion'.\n",
+      "errores": ""
+    }
+  ]
+}

@@ -105,6 +105,7 @@ const EN_BLOQUE = lista(
   'las plantillas dentro de una expresión': `std::vector<int> v; int a = std::vector<int>{1, 2}.size() > 1, b = std::max<int>(1, 2), c = std::array<int, 2>{1, 2}[1]; auto d = std::move(v); bool e = std::is_same_v<int, const int>, f = a < b; auto g = std::forward<int&>(a); auto h = std::make_unique<int>(3); int* i = h.get();`,
   'los literales': `auto a = 'a'; auto b = "a" "b"; auto c = nullptr; auto d = true; auto e = 0x1F; auto f = 1.5; auto g = 0x1p3; auto h = 1e5; auto i = 0; auto j = L"a"; auto k = 0xe; auto l = 1.f;`,
   'los conceptos como valores': `bool a = std::integral<int>, b = requires { sizeof(int); }, c = requires(int x) { x + 1; } && true;`,
+  'la guía de deducción': `template <class T> struct Caja { Caja(T); }; template <class T> Caja(T) -> Caja<T>; int a;`,
 });
 
 const EN_C = lista(
@@ -147,7 +148,7 @@ const MAL_EN_CPP = lista(
   'falta el nombre tras el asterisco': `int *;`,
   'falta el nombre tras el ampersand': `int &;`,
   'falta el nombre tras dos ampersand': `int &&;`,
-  'falta el nombre en un paréntesis': `int ();`,
+  'falta el nombre en un paréntesis': `int (*);`,
   'falta el nombre tras una coma': `int a, ;`,
   'falta el nombre tras un número': `int 3;`,
   'falta el punto y coma': `int a int b;`,
@@ -262,7 +263,6 @@ int a;`,
     typeid: `auto& a = typeid(int); int b;`,
     'la comprobación dentro de una clase': `struct S { static_assert(true); int n; }; int a;`,
     'los enlaces estructurados': `int v[2]; auto [a, b] = v; int c;`,
-    'la guía de deducción': `template <class T> struct Caja { Caja(T); }; template <class T> Caja(T) -> Caja<T>; int a;`,
   }),
   ...lista('cpp', 'fuera', true)({ 'lanzar una excepción': `int a = 1; a ? throw 1 : 2; int b;` }),
   ...lista(

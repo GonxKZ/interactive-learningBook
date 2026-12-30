@@ -1,0 +1,46 @@
+{
+  "id": "algol/enlaces",
+  "huella": "f3af35d34beab1909bf3e4921640721715348526c159c1ceb4965d1d52e2fffb",
+  "huellas": {
+    "manifiesto": "a6a99b0cf157e3b99f938d5f6266c3ed33685430171b4c6ba8fb9d1e0303ade6",
+    "archivos": [
+      {
+        "nombre": "anidado.algol",
+        "huella": "6fbfa750b70710b2f838a4f599ccfdf0e8b7f4e1aa005eb68c8d1850204e18a0"
+      },
+      {
+        "nombre": "anidado.c",
+        "huella": "077dc7a46dc67b416469c4c3d0a18a909aec316caa5caa3b45797ff120624bde"
+      },
+      {
+        "nombre": "anidado.py",
+        "huella": "0769fd87e613e9b38822d6a0f52e2e6708fd66afab4ebe613ca5b2f045113b6d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:02.066Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "a-mano",
+      "orden": "gcc -std=c23 -Wall -Wextra anidado.c -o anidado && ./anidado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2   llamada por baja con n = 1, escrita dentro de baja con n = 2\n1   llamada por baja con n = 1, escrita dentro de baja con n = 1\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 anidado.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n1\n",
+      "errores": ""
+    }
+  ]
+}

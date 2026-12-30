@@ -1,0 +1,29 @@
+{
+  "id": "disenar-un-sistema/conexiones",
+  "huella": "4d1087dc0887d49d30f47c5b28e851f6ba9f0e19526bb8fb716f532ab82e952c",
+  "huellas": {
+    "manifiesto": "149da38493b5531f74803d1a855528c959e55d3569f6ed51478dc31f50233ff2",
+    "archivos": [
+      {
+        "nombre": "conexiones.py",
+        "huella": "effb59344d3ae7a624331e51072ceb51647e621cec8ac456bc9036c0dd54cc28"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:35:33.084Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "juntas",
+      "orden": "python3 conexiones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de cada cien, cuántas se quedan fuera, con 2000 lecturas/s\n                   un servidor     dos para todo    uno para cada cosa\n                    leer  subir       leer  subir       leer  subir\n  50 subidas/s      0.0    0.0        0.0    0.0        0.0    0.0\n 200 subidas/s      0.0    0.0        0.0    0.0        0.0    0.0\n 400 subidas/s     32.5   32.6        0.0    0.0        0.0   21.7\n 600 subidas/s     52.3   52.3        6.3    6.4        0.0   47.1\n 800 subidas/s     63.1   63.1       27.3   27.6        0.0   59.8\n",
+      "errores": ""
+    }
+  ]
+}

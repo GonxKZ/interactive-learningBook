@@ -41,7 +41,7 @@ const ecuacion: Ecuacion = {
       nombre: 'tamaño de página',
       seLee: 'te',
       queEs: 'Cuánto mide cada página y cada marco. Es siempre una potencia de dos.',
-      unidad: 'bytes',
+      unidad: ['byte', 'bytes'],
       minimo: 4096,
       maximo: 4096,
       paso: 1,

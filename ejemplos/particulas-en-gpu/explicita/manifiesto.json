@@ -1,0 +1,15 @@
+{
+  "id": "particulas-en-gpu/explicita",
+  "titulo": "La FMA escrita a mano da los mismos bits en la CPU y en la GPU",
+  "archivos": ["explicita.cu"],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Un millón de sumas de empujones en cada máquina",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -Xcompiler -O2,-mfma explicita.cu -o explicita && ./explicita",
+      "espera": { "clase": "exito", "salida": { "patron": "con fmaf en las dos máquinas +0\\n" } },
+      "limites": { "segundos": 300, "memoriaMiB": 8000 }
+    }
+  ],
+  "determinista": true
+}

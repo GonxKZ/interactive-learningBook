@@ -1,0 +1,73 @@
+{
+  "id": "inferencia/deduce",
+  "titulo": "Hasta dónde mira cada uno",
+  "archivos": [
+    "despues.rs",
+    "nunca.rs",
+    "dos_usos.rs",
+    "Despues.java",
+    "despues.cpp",
+    "dos_usos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "rust",
+      "titulo": "El tipo sale de la línea siguiente",
+      "orden": "rustc --edition 2024 despues.rs && ./despues",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Vec<u8>"
+        }
+      }
+    },
+    {
+      "id": "rust-nunca",
+      "titulo": "Una lista de la que no se sabe nada",
+      "orden": "rustc --edition 2024 nunca.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0282"
+      }
+    },
+    {
+      "id": "rust-dos",
+      "titulo": "Una clausura para dos tipos",
+      "orden": "rustc --edition 2024 dos_usos.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0308"
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Java ya lo ha decidido",
+      "orden": "javac Despues.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Object cannot be converted to int"
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "C++ no espera",
+      "orden": "g++ -std=c++23 -fsyntax-only despues.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "class template argument deduction failed"
+      }
+    },
+    {
+      "id": "cpp-dos",
+      "titulo": "Una lambda para dos tipos",
+      "orden": "g++ -std=c++23 dos_usos.cpp -o dos_usos && ./dos_usos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 true"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

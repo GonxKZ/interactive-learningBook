@@ -1,0 +1,49 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/complejos",
+  "huella": "3abad3ced53a96eb04a1909158936725f6ec3f6305c3f95592b27b13eb41861c",
+  "huellas": {
+    "manifiesto": "56abd619e06c84f6732056fdeec5136c57f75e84ca2f8f42da4e1c3c2d7d6446",
+    "archivos": [
+      {
+        "nombre": "enteros.c",
+        "huella": "584ff9233f1044cbab7832290b4b4cb15c7505ca5fb8e374219b048bb4aabf47"
+      },
+      {
+        "nombre": "devolver.c",
+        "huella": "d859e99697ee8fa5f7bac4a33f03b32965a0169c2c586bde79670aa7a0c461af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:58:11.760Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "enteros",
+      "orden": "gcc enteros.c -o enteros && ./enteros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-5 y 12\n",
+      "errores": ""
+    },
+    {
+      "id": "norma",
+      "orden": "gcc -std=c23 -pedantic -c enteros.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "enteros.c: In function ‘main’:\nenteros.c:4:3: warning: ISO C does not support complex integer types [-Wpedantic]\n    4 |   _Complex int z = 2 + 3i;\n      |   ^~~~~~~~\nenteros.c:4:24: warning: imaginary constants are a GCC extension [-Wpedantic]\n    4 |   _Complex int z = 2 + 3i;\n      |                        ^~\nenteros.c:5:3: warning: ISO C does not support complex integer types [-Wpedantic]\n    5 |   _Complex int cuadrado = z * z;\n      |   ^~~~~~~~\n"
+    },
+    {
+      "id": "devolver",
+      "orden": "gcc -c devolver.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "devolver.c:7:10: error: ‘otra’ declared as function returning an array\n    7 | Casillas otra(void);\n      |          ^~~~\n"
+    }
+  ]
+}

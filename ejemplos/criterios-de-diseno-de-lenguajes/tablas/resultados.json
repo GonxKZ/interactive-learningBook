@@ -1,0 +1,28 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/tablas",
+  "huella": "336e78f76fffd6b68164cb30b9dc651dfdcc0427374ecaca516005b04771c2f2",
+  "huellas": {
+    "manifiesto": "174391c210631b7329006df4c41ffbd3fbefe156b5e93f5f95558bcffbf71f71",
+    "archivos": [
+      {
+        "nombre": "tablas.lua",
+        "huella": "dddd1912636c923dacb14ed72731e1f16c6e62012ffdf27448a3767f11733dfc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:01:10.267Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tablas",
+      "orden": "texlua tablas.lua",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Solfeo\tSolfeo\tre\ttrue\nno hay autor\t3888\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "caminos-y-flujos/pueblos",
+  "titulo": "Siete pueblos, desde Haya",
+  "archivos": [
+    "mapa.hpp",
+    "pasos.cpp",
+    "nota.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pasos",
+      "titulo": "En qué orden se cierran",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pasos.cpp -o pasos && ./pasos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Cardo 17 -> 16"
+        }
+      }
+    },
+    {
+      "id": "nota",
+      "titulo": "Los dos problemas de 1959",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 nota.cpp -o nota && ./nota",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "34 km de red, y 6 ramas guardadas de 11"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,36 @@
+{
+  "id": "rx-paquete-por-capas",
+  "titulo": "Un paquete de 1500 bytes, con lo que pone cada capa",
+  "archivo": "paquete.c",
+  "capas": [
+    { "id": "sitios", "genera": "disposicion", "opciones": "-std=gnu23" },
+    { "id": "x86-64", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=gnu23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "struct tcp tcp",
+      "texto": "Empieza en el 20, donde acaba la cabecera de IP. Con IPv6 empezaría en el 40."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "struct registro tls",
+      "texto": "Van 52 bytes y todavía no se ha llegado a los datos cifrados."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "57 |     uint8_t[1426] pagina",
+      "texto": "Lo que de verdad se quería mandar. De los 1500 bytes, 74 son de las capas."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "55(%rdi)",
+      "texto": "Lee los bytes 55 y 56. El campo está en un sitio impar, y el procesador lo lee igual."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "$8, %ax",
+      "texto": "Da la vuelta a los dos bytes. En la red va delante el más alto, y en la memoria de un x86-64, el más bajo."
+    }
+  ]
+}

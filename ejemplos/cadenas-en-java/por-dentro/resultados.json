@@ -1,0 +1,86 @@
+{
+  "id": "cadenas-en-java/por-dentro",
+  "huella": "bc5595685f517fe58a66d18c56cae6ff7b68d7bb9d757530cf9eaf40bdb0da17",
+  "huellas": {
+    "manifiesto": "c5c92896d896e19ddbad35344c6c08db41b919db12c5740dddbc026b4488f4d8",
+    "archivos": [
+      {
+        "nombre": "Campos.java",
+        "huella": "3193ae21230d3dd81d6c0629fe0a06aa3ab76a59312691d74f6f4536e7c0814b"
+      },
+      {
+        "nombre": "Dentro.java",
+        "huella": "a04d1bcb2881d35638f9445b451aa99b0ef87f02a6878b65fad2f523d8756cac"
+      },
+      {
+        "nombre": "Euro.java",
+        "huella": "5d23686d0e35d70bb93c6d82af456ca12ebdf7e9f5ac55f51266a7da3c58643c"
+      },
+      {
+        "nombre": "Sitios.java",
+        "huella": "24a97e2dcad5362a8ce223d262ce11de3814f9679b78487ecee5ca4e8266f796"
+      },
+      {
+        "nombre": "Comparte.java",
+        "huella": "2251f066f3052553ea6f2cf9b689c6287eac6aac70f0ccb2dbabbff9cef7ba94"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:49:23.169Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cerrado",
+      "orden": "javac Campos.java Dentro.java Euro.java Comparte.java && java Dentro 2>&1 | head -n 1 | grep -oE 'InaccessibleObjectException|module java.base does not .opens java.lang.'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "InaccessibleObjectException\nmodule java.base does not \"opens java.lang\"\n",
+      "errores": ""
+    },
+    {
+      "id": "dentro",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED Dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sol  length 3, coder 0, bytes: 73 6f 6c\naño  length 3, coder 0, bytes: 61 f1 6f\n5€  length 2, coder 1, bytes: 35 00 ac 20\n𝄞  length 2, coder 1, bytes: 34 d8 1e dd\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-compactar",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED -XX:-CompactStrings Dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sol  length 3, coder 1, bytes: 73 00 6f 00 6c 00\naño  length 3, coder 1, bytes: 61 00 f1 00 6f 00\n5€  length 2, coder 1, bytes: 35 00 ac 20\n𝄞  length 2, coder 1, bytes: 34 d8 1e dd\n",
+      "errores": ""
+    },
+    {
+      "id": "euro",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED Euro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "largo:   1000 bytes\nconEuro: 2002 bytes\nsinEuro: 1000 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "sitios",
+      "orden": "javac Sitios.java 2>/dev/null && java Sitios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "byte 12  int hash\nbyte 16  byte coder\nbyte 17  boolean hashIsZero\nbyte 20  byte[] value\n",
+      "errores": ""
+    },
+    {
+      "id": "comparte",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED Comparte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿El mismo objeto? false\n¿El mismo array?  true\n¿Y el del trozo?  false\n",
+      "errores": ""
+    }
+  ]
+}

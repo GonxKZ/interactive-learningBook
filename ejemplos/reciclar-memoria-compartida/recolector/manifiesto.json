@@ -1,0 +1,25 @@
+{
+  "id": "reciclar-memoria-compartida/recolector",
+  "titulo": "Los mismos precios en Java",
+  "archivos": [
+    "Enseguida.java"
+  ],
+  "pasos": [
+    {
+      "id": "cobrar",
+      "titulo": "Cien millones de cambios con 64 MiB de memoria",
+      "orden": "javac Enseguida.java && java -Xmx64m Enseguida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "no suman: 0\\n.*recolector: [1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

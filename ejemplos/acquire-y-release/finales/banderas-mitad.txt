@@ -1,0 +1,10 @@
+x = 0, atómica
+y = 0, atómica
+
+hilo 1:
+    x = 1, seq_cst
+    r1 = y, acquire
+
+hilo 2:
+    y = 1, seq_cst
+    r2 = x, acquire

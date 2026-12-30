@@ -1,0 +1,43 @@
+{
+  "id": "herencia-y-despacho/conocido",
+  "huella": "a91493b1f9284581f26548090d7845826d2705557a684f7ab2638f3b3cebfb1c",
+  "huellas": {
+    "manifiesto": "96289c963d12a2ac2ca765fc762a16e9fbde42ea15e68c399b0eae754b66b3ec",
+    "archivos": [
+      {
+        "nombre": "nodos.hpp",
+        "huella": "d4e24fe213a4358b56b1cd0998cf3f876be52508dd5e564c16a11361a1e60308"
+      },
+      {
+        "nombre": "conocido.cpp",
+        "huella": "c5f639172c281b101ff6262c2f6b4f7296f9f36ed750d4c21d660ae84ee30184"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:24.555Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -fno-stack-protector -std=c++23 -O2 -c conocido.cpp && objdump -d -M intel --no-show-raw-insn -r -C conocido.o | grep -E '>:|call|jmp|R_X86' | grep -vE 'vtable|stack_chk|LC'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <de_un_nodo(Nodo const&)>:\n   7:\tjmp    QWORD PTR [rax]\n0000000000000010 <de_una_abierta(Abierta const&)>:\n  17:\tjmp    QWORD PTR [rax]\n0000000000000020 <de_una_local()>:\n  42:\tcall   47 <de_una_local()+0x27>\n\t\t\t43: R_X86_64_PLT32\tAbierta::valor() const-0x4\n0000000000000050 <de_una_cerrada(Cerrada const&)>:\n  54:\tjmp    59 <de_una_cerrada(Cerrada const&)+0x9>\n\t\t\t55: R_X86_64_PLT32\tCerrada::valor() const-0x4\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -O2 -c conocido.cpp && objdump -d -M intel --no-show-raw-insn -r -C conocido.o | grep -E '>:|call|jmp|R_X86' | grep -vE 'vtable|stack_chk|LC'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <de_un_nodo(Nodo const&)>:\n   3:\tjmp    QWORD PTR [rax]\n0000000000000010 <de_una_abierta(Abierta const&)>:\n  13:\tjmp    QWORD PTR [rax]\n0000000000000020 <de_una_cerrada(Cerrada const&)>:\n  20:\tjmp    25 <de_una_cerrada(Cerrada const&)+0x5>\n\t\t\t21: R_X86_64_PLT32\tCerrada::valor() const-0x4\n0000000000000030 <de_una_local()>:\n  58:\tcall   5d <de_una_local()+0x2d>\n\t\t\t59: R_X86_64_PLT32\tAbierta::valor() const-0x4\n",
+      "errores": ""
+    }
+  ]
+}

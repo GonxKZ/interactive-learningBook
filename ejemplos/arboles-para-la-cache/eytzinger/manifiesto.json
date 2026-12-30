@@ -1,0 +1,34 @@
+{
+  "id": "arboles-para-la-cache/eytzinger",
+  "titulo": "Un array ordenado, colocado por pisos",
+  "archivos": [
+    "eytzinger.hpp",
+    "ver.cpp",
+    "posicion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Quince claves y tres búsquedas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined ver.cpp -o ver && ./ver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "siempre lo mismo que lower_bound"
+        }
+      }
+    },
+    {
+      "id": "posicion",
+      "titulo": "La casilla, sin recorrer el árbol",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 posicion.cpp -o posicion && ./posicion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coincide con"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

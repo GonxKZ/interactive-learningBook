@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/trozos",
+  "huella": "2097ea430cc1f5ce3482e744cdf5219d12151bc6277ef363d6170c776ff120f3",
+  "huellas": {
+    "manifiesto": "876a82d1aa954e7368aa2c263f02c8cd1ecddb95ac44240c3f204d31358cda4a",
+    "archivos": [
+      {
+        "nombre": "trozos.cu",
+        "huella": "cdc55fe708565cd76a241e13e5f4f3e1e9693fb0ce0719e55e19096d138fbc95"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:19:38.308Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.91
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 trozos.cu -o trozos && ./trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024 copias de 4 KiB            8532 us\njuntarlas y copiar 4 MiB        1106 us\n",
+      "errores": ""
+    }
+  ]
+}

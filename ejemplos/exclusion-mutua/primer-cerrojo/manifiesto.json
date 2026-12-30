@@ -1,0 +1,21 @@
+{
+  "id": "exclusion-mutua/primer-cerrojo",
+  "titulo": "Un cerrojo de cinco líneas",
+  "archivos": [
+    "cerrojo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "usar",
+      "titulo": "Cuatro hilos y dos variables",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cerrojo.cpp -o cerrojo && ./cerrojo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4000000 y -4000000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

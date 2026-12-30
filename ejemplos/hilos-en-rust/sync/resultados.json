@@ -1,0 +1,41 @@
+{
+  "id": "hilos-en-rust/sync",
+  "huella": "ae2706e7232a66fc2305f3f4109e631a5261c6bf860601ab7e15b90bb6744ed0",
+  "huellas": {
+    "manifiesto": "dce054b03ec31714dba449b47ee8a7193509cfdc076e26f966c1404aaf4296bc",
+    "archivos": [
+      {
+        "nombre": "celda.rs",
+        "huella": "87b856b22c0f1ce8399d35e6425ed96b2d2c8d7d0e2749962ce795fa3b75fb96"
+      },
+      {
+        "nombre": "atomico.rs",
+        "huella": "ff2a5fc47e1bacf69cd8907f21925f2fd863d56660e1d37c109c8b81ebf82ce8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:38:44.256Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "celda",
+      "orden": "rustc --edition 2024 celda.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `Cell<i32>` cannot be shared between threads safely\n --> celda.rs:8:26\n  |\n8 |             ambito.spawn(|| total.set(total.get() + 1));\n  |                    ----- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Cell<i32>` cannot be shared between threads safely\n  |                    |\n  |                    required by a bound introduced by this call\n  |\n  = help: the trait `Sync` is not implemented for `Cell<i32>`\n  = note: if you want to do aliasing and mutation between multiple threads, use `std::sync::RwLock` or `std::sync::atomic::AtomicI32` instead\n  = note: required for `&Cell<i32>` to implement `Send`\nnote: required because it's used within this closure\n --> celda.rs:8:26\n  |\n8 |             ambito.spawn(|| total.set(total.get() + 1));\n  |                          ^^\nnote: required by a bound in `Scope::<'scope, 'env>::spawn`\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/scoped.rs:201:4\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "atomico",
+      "orden": "rustc --edition 2024 atomico.rs && ./atomico",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4000000\n",
+      "errores": ""
+    }
+  ]
+}

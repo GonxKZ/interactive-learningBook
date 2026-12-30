@@ -1,0 +1,41 @@
+{
+  "id": "raft/cerrojos",
+  "huella": "2e2da8dafb8c5ebb3aac906b588170c407493a5067dd6aa80286896b0ce8ecdf",
+  "huellas": {
+    "manifiesto": "baa34504ea6d6ad27f017abaa463ce588ed3ac66d157c32274f9400501a8dba8",
+    "archivos": [
+      {
+        "nombre": "zookeeper.py",
+        "huella": "aa7239d39745ab759f69ca46a5c381155c1df8b86adfbca045f2aa2bee989d08"
+      },
+      {
+        "nombre": "cerrojos.py",
+        "huella": "f9a7b3fc562a5483d1d02482ec34e8fcb75ee90140c9859fec11de5969e4588e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:32:08.620Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cuestan",
+      "orden": "python3 cerrojos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "esperan      todos al mismo           en fila\n            avisos  peticiones    avisos  peticiones\n     10         45         110         9          48\n    100       4950       10100        99         498\n   1000     499500     1001000       999        4998\n",
+      "errores": ""
+    },
+    {
+      "id": "se-cae",
+      "orden": "python3 cerrojos.py se-cae",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo tiene Ana\ncerrojo/0000000000 cerrojo/0000000001 cerrojo/0000000002\nBea se cae, y su sesión caduca\ncerrojo/0000000000 cerrojo/0000000002\nAna lo suelta\nlo tiene Carla\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "rasgos-en-rust/derivar",
+  "huella": "511e881ce378dc11bf2b727e7faf5192a4d9552419812c8da2b61900d6b9d517",
+  "huellas": {
+    "manifiesto": "d7a5af99dd4abfd9bd6e20ba9d2b285f1a702a792b99d0a4726a1b472c8a4739",
+    "archivos": [
+      {
+        "nombre": "punto.rs",
+        "huella": "dc901581a0babcc21a0767c8f17cdf2f074d442fe6c9cfed4b45cb5051315627"
+      },
+      {
+        "nombre": "punto.cpp",
+        "huella": "810843a5de0ca9b1b941b0dfd5c07aa685284fa7cbb4f2b056527fade6df58eb"
+      },
+      {
+        "nombre": "decimal.rs",
+        "huella": "8b24594b2283c4c35700b610481619aeb4c20ae225042363289d378d3a0cdd0f"
+      },
+      {
+        "nombre": "nan.rs",
+        "huella": "802d26a580b8b54c4ed710a1f690553a28dde18f5c9ec7733fa2d3945bd01e0f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:40:23.488Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "punto",
+      "orden": "rustc --edition 2024 punto.rs && ./punto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true Punto { x: 0, y: 0 }\n2\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 punto.cpp -o punto-cpp && ./punto-cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2\n",
+      "errores": ""
+    },
+    {
+      "id": "decimal",
+      "orden": "rustc --edition 2024 decimal.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: the trait bound `f64: Eq` is not satisfied\n --> decimal.rs:3:5\n  |\n1 | #[derive(PartialEq, Eq)]\n  |                     -- in this derive macro expansion\n2 | struct Punto {\n3 |     x: f64,\n  |     ^^^^^^ the trait `Eq` is not implemented for `f64`\n  |\n  = help: the following other types implement trait `Eq`:\n            i128\n            i16\n            i32\n            i64\n            i8\n            isize\n            u128\n            u16\n          and 4 others\nnote: required by a bound in `std::cmp::AssertParamIsEq`\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/cmp.rs:380:0\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "nan",
+      "orden": "rustc --edition 2024 nan.rs && ./nan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false None\n",
+      "errores": ""
+    }
+  ]
+}

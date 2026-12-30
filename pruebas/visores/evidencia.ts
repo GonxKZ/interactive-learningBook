@@ -14,13 +14,8 @@ import type { Evidencia } from '#aplicacion/libro/libro.ts';
 import type { IdEjemplo, IdRayosX } from '#dominio/compartido/identificadores.ts';
 import { cumple } from '#dominio/evidencia/evidencia.ts';
 import type { Ejecucion, Medicion, RayosX } from '#dominio/evidencia/evidencia.ts';
-import {
-  esquemaDeEjecucion,
-  esquemaDeManifiesto,
-  esquemaDeMedicion,
-  esquemaDeRayosX,
-  esquemaDeResultado,
-} from './esquemas.ts';
+import { abrirEvidencia } from '#infra/evidencia/evidencia.ts';
+import { esquemaDeEjecucion, esquemaDeManifiesto, esquemaDeResultado } from './esquemas.ts';
 import { carpetaDeEjemplo, huellaDeEjemplo, RAIZ_DE_PRUEBAS } from './rutas.ts';
 
 function leerJson(ruta: string): unknown {
@@ -74,17 +69,8 @@ export function evidenciaDePrueba(): Evidencia {
         comprobarHuella(id, ejecucion.huella, 'La ejecución');
         return ejecucion;
       }),
-    rayosX: (id: IdRayosX): Promise<RayosX> =>
-      prometer(() => {
-        const rayos = esquemaDeRayosX.parse(leerJson(join(RAIZ_DE_PRUEBAS, 'rayosx', `${id}.json`)));
-        if (rayos.id !== id) throw new Error(`Los rayos X ${id} dicen llamarse ${rayos.id}`);
-        return rayos;
-      }),
-    medicion: (id): Promise<Medicion> =>
-      prometer(() => {
-        const medicion = esquemaDeMedicion.parse(leerJson(join(carpetaDeEjemplo(id), 'medicion.json')));
-        comprobarHuella(id, medicion.huella, 'La medición');
-        return medicion;
-      }),
+    // Los rayos X y las mediciones son los del libro: ya son de verdad y los comprueba quien los lee.
+    rayosX: (id: IdRayosX): Promise<RayosX> => abrirEvidencia().rayosX(id),
+    medicion: (id): Promise<Medicion> => abrirEvidencia().medicion(id),
   };
 }

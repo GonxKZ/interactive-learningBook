@@ -1,0 +1,21 @@
+{
+  "id": "llamadas-remotas/ingresos",
+  "titulo": "Ingresos con una red que pierde y repite",
+  "archivos": [
+    "cuentas.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuentas",
+      "titulo": "Mil pruebas de cada",
+      "orden": "python3 cuentas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pruebas mal de 1000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,38 @@
+{
+  "id": "borrado-de-tipos/hueco",
+  "huella": "dc9b127d3b1b6edec577f585bf2139be8334f8db3e0e2b7916c2f8b280a799d3",
+  "huellas": {
+    "manifiesto": "2aa18a0ee5c1da57ca7ce17d55226f625e7d91d58341d1e20ab6f4f5507d2fff",
+    "archivos": [
+      {
+        "nombre": "hueco.cpp",
+        "huella": "44088849af124d2d49a23fd5b80a196cdf7aa9cc58fa988fa49186a7ac92c92a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:38:19.097Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "hueco",
+      "orden": "g++ -std=c++23 -Wall -Wextra hueco.cpp -o hueco && ./hueco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  bytes  function move_only\nnada                  1         0         0\nun long               8         0         0\ndos long             16         0         0\ntres long            24         1         0\ncuatro long          32         1         1\nun shared_ptr        16         1         0\n",
+      "errores": ""
+    },
+    {
+      "id": "hueco-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra hueco.cpp -o hueco && ./hueco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  bytes  function move_only\nnada                  1         0         0\nun long               8         0         0\ndos long             16         0         0\ntres long            24         1         0\ncuatro long          32         1         1\nun shared_ptr        16         1         0\n",
+      "errores": ""
+    }
+  ]
+}

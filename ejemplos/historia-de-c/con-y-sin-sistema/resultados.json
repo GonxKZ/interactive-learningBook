@@ -1,0 +1,58 @@
+{
+  "id": "historia-de-c/con-y-sin-sistema",
+  "huella": "80157f3af3f2a20d38ac0ab00d9343de6b8187c08791242f3c51e2a3e22224a5",
+  "huellas": {
+    "manifiesto": "6b908f4caf709c8e5a3a653eb761c34f823e12de283e77cfbe6a3cdda5498654",
+    "archivos": [
+      {
+        "nombre": "alojada.c",
+        "huella": "c5743315f429b34a25f8774a9070842216ea2aa84b8856a33611ebe83256a516"
+      },
+      {
+        "nombre": "bits.c",
+        "huella": "2081da1f0779dd0e7763ee016e430f18367ee0f9f13eb9b2b7817f7e5a5d442d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:42.137Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "alojada",
+      "orden": "gcc -std=c23 -E -P alojada.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    },
+    {
+      "id": "autonoma",
+      "orden": "gcc -std=c23 -ffreestanding -E -P alojada.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    },
+    {
+      "id": "stdbit",
+      "orden": "gcc -std=c23 -ffreestanding -nostdinc -isystem \"$(gcc -print-file-name=include)\" -c bits.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bits.c:1:10: fatal error: stdbit.h: No such file or directory\n    1 | #include <stdbit.h>\n      |          ^~~~~~~~~~\ncompilation terminated.\n"
+    },
+    {
+      "id": "stdbit-clang",
+      "orden": "clang -std=c23 -ffreestanding -nostdinc -isystem \"$(clang -print-file-name=include)\" -c bits.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bits.c:1:10: fatal error: 'stdbit.h' file not found\n    1 | #include <stdbit.h>\n      |          ^~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

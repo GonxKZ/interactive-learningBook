@@ -1,0 +1,33 @@
+{
+  "id": "ordenar/pares",
+  "huella": "99328b8d6b981aef23a86efa8b755f43c4f1edc18bb8f5e2cfd811f711f31e1f",
+  "huellas": {
+    "manifiesto": "730abf006ab6de348f2a6ed457c856787cf1645fda049cff9c02187668fec392",
+    "archivos": [
+      {
+        "nombre": "radix.hpp",
+        "huella": "ce26e92d9fba6bf061ffbf8da2cdef3484249abf8a45a7b4be8b1e7e9d85fc29"
+      },
+      {
+        "nombre": "pares.cpp",
+        "huella": "2af607d6b497922f509e4843c070b951843a0903af7f5886d76d32541cd19c5c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:03:18.170Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined pares.cpp -o pares && ./pares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2000 listas, y todas quedan como con std::stable_sort\n",
+      "errores": ""
+    }
+  ]
+}

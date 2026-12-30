@@ -1,0 +1,30 @@
+{
+  "id": "cpp-en-la-gpu/relajado",
+  "titulo": "Un throw en una función constexpr",
+  "archivos": ["divide.cu"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "titulo": "Con la opción",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --expt-relaxed-constexpr divide.cu -o divide\n./divide",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entre 0: -1 y -1, no error"
+        }
+      }
+    },
+    {
+      "id": "ptx",
+      "titulo": "El kernel en PTX",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --expt-relaxed-constexpr -ptx divide.cu -o - | sed -n '/entry/,/^}/p' | grep -v '^$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ret;"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "funciones/inline",
+  "titulo": "La misma función en dos archivos",
+  "archivos": [
+    "reglas.h",
+    "juego.cpp",
+    "sala.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dos",
+      "titulo": "La cabecera, incluida en dos archivos",
+      "orden": "g++ juego.cpp sala.cpp -o juego",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "multiple definition of `vidas_iniciales()"
+      }
+    },
+    {
+      "id": "con-inline",
+      "titulo": "Con inline delante",
+      "orden": "sed -i 's/^int/inline int/' reglas.h && cat reglas.h && g++ juego.cpp sala.cpp -o juego && ./juego",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 3"
+        }
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Cómo queda en cada archivo objeto",
+      "orden": "sed -i 's/^int/inline int/' reglas.h && g++ -c juego.cpp sala.cpp && nm -C juego.o | grep vidas && nm -C sala.o | grep vidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0000000000000000 W vidas_iniciales()"
+        }
+      }
+    },
+    {
+      "id": "distintas",
+      "titulo": "La cabecera cambia y solo se compila un archivo",
+      "orden": "sed -i 's/^int/inline int/' reglas.h && for o in -O0 -O2; do sed -i 's/[35];/3;/' reglas.h; g++ -Wall -Wextra $o -c juego.cpp; sed -i 's/3;/5;/' reglas.h; g++ -Wall -Wextra $o -c sala.cpp; g++ juego.o sala.o -o a && echo \"$o, juego primero: $(./a)\"; g++ sala.o juego.o -o a && echo \"$o, sala primero:  $(./a)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-O2, juego primero: 3 5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

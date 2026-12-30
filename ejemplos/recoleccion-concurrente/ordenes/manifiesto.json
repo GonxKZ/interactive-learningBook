@@ -1,0 +1,33 @@
+{
+  "id": "recoleccion-concurrente/ordenes",
+  "titulo": "Marcar en todos los órdenes posibles",
+  "archivos": [
+    "ordenes.py",
+    "soltar.py"
+  ],
+  "pasos": [
+    {
+      "id": "mudanza",
+      "titulo": "c cambia de dueño",
+      "orden": "python3 ordenes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ninguna: en 1 de 33 órdenes"
+        }
+      }
+    },
+    {
+      "id": "soltar",
+      "titulo": "c se queda sin dueño",
+      "orden": "python3 soltar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de_borrado: en 0 de 16"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

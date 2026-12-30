@@ -8,7 +8,7 @@ import { ensamblar } from '../comun/riscv/ensamblador.ts';
 import type { Programa } from '../comun/riscv/ensamblador.ts';
 import { claseDe } from '../comun/riscv/instrucciones.ts';
 import { crearMaquina, ejecutar } from '../comun/riscv/maquina.ts';
-import { DIRECCION_DE_LOS_DATOS } from '../comun/riscv/memoria.ts';
+import { primerasPalabras } from '../comun/riscv/memoria.ts';
 import { registrosNombrados } from '../comun/riscv/nombrados.ts';
 import { avanzarCiclo, codigoDe, enLaEtapa } from './cauce.ts';
 import { PIEZAS, examinar } from './piezas.ts';
@@ -16,14 +16,12 @@ import { describir, narrar } from './relato.ts';
 import type { AccionDeCanal, ConfiguracionDeCanal, EstadoDeCanal, SucesoDeCanal } from './tipos.ts';
 
 const PROGRAMA_VACIO: Programa = { instrucciones: [], etiquetas: [] };
-const PALABRAS_AL_EMPEZAR = 8;
 const CICLOS_DE_UN_LOTE = 400;
 
 function iniciar(configuracion: ConfiguracionDeCanal): EstadoDeCanal {
   const ensamblado = ensamblar(configuracion.programa);
   const programa = ensamblado.correcto ? ensamblado.programa : PROGRAMA_VACIO;
   const { pc, x, f, memoria, parada } = crearMaquina(programa, configuracion);
-  const conDatos = Math.min(configuracion.datos?.length ?? 0, PALABRAS_AL_EMPEZAR, memoria.bytes / 4);
   return {
     configuracion,
     programa,
@@ -47,7 +45,7 @@ function iniciar(configuracion: ConfiguracionDeCanal): EstadoDeCanal {
     burbujas: [],
     filas: [],
     registros: registrosNombrados(programa, configuracion.registros),
-    palabras: Array.from({ length: conDatos }, (_, indice) => DIRECCION_DE_LOS_DATOS + 4 * indice),
+    palabras: primerasPalabras(memoria, configuracion.datos),
   };
 }
 

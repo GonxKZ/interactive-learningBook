@@ -1,0 +1,36 @@
+{
+  "id": "defensas-de-memoria/dos-etiquetas",
+  "huella": "5abf44d785a80d5bda68c73a619ae549ff92cc741a20da0692c80500568ef71f",
+  "huellas": {
+    "manifiesto": "51975729cf3b1c07ce25d19ac7622d2d399018027819d56c6ff6bda9738ea878",
+    "archivos": [
+      {
+        "nombre": "dos.c",
+        "huella": "ce4ebdaa6afabc6a10b05bc08a2f8b3f40c7daaf456d91d5da88cb98490cb1e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:20:01.848Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 40.33
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra dos.c -o dos && exec ./dos",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "¿iguales? no\ndel uno al otro van 0x600000000000000 bytes\nsin etiqueta, ¿iguales? sí\ny ahí hay un 42\n",
+      "errores": ""
+    }
+  ]
+}

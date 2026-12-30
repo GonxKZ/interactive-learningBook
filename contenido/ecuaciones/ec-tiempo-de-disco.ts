@@ -27,7 +27,7 @@ const ecuacion: Ecuacion = {
       seLee: 'erre',
       queEs:
         'La velocidad a la que gira el plato. Una vuelta dura 60\u202f000 ms entre r, y de media hay que esperar media.',
-      unidad: 'vuelta/min',
+      unidad: ['vuelta/min', 'vueltas/min'],
       minimo: 5400,
       maximo: 15000,
       paso: 600,

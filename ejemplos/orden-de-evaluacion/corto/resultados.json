@@ -1,0 +1,38 @@
+{
+  "id": "orden-de-evaluacion/corto",
+  "huella": "1d5ab40a9220f091e7f3a3b9868addf80e7f11f68ec8bd3640d77fb7e1718859",
+  "huellas": {
+    "manifiesto": "19e63a44217e7004e6150b394b152f746ca04283012a9ceeb24a0f8036990bc2",
+    "archivos": [
+      {
+        "nombre": "corto.cpp",
+        "huella": "d3d6932bbc8818e7af2911821265566d200c73a4fe957120ad6bfb1b3c866993"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:48:08.931Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra corto.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llave -> false\nllave puerta -> false\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra corto.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llave -> false\nllave puerta -> false\n",
+      "errores": ""
+    }
+  ]
+}

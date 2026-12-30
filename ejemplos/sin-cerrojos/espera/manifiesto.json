@@ -1,0 +1,27 @@
+{
+  "id": "sin-cerrojos/espera",
+  "titulo": "Insistir o apartarse",
+  "archivos": [
+    "pilas.h",
+    "reloj.h",
+    "espera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "espera",
+      "titulo": "La pila, con una espera después de cada fallo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra espera.cpp -o espera && ./espera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "\\n +8 +[1-9]\\d* +[1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,37 @@
+{
+  "id": "tensor-cores/julios",
+  "huella": "ab7c97b8ebf780fd25432d6df09970040d77aebe277c67fccb3c900cfb816f7b",
+  "huellas": {
+    "manifiesto": "5ae74a36d94d08c84122a0cf04dd125c2c7669ca255c19a99a00c2343c09d164",
+    "archivos": [
+      {
+        "nombre": "julios.cu",
+        "huella": "96b7fd627a88968fc1e49d584e63f3610ff6c5c5919047ca8fab5bcbf73a4f15"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:26:49.609Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 64.58
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 julios.cu -lcublas -lnvidia-ml -o julios && ./julios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                       julios (min. y max.)     vatios      pJ por operación\nFP32                   1.70 (1.23 y 2.08)        118               12.3\nTF32, suma en FP32     1.06 (0.82 y 1.25)        123                7.7\nFP16, suma en FP32     0.54 (0.53 y 0.63)        123                3.9\nFP16, suma en FP16     0.36 (0.29 y 0.44)        125                2.6\n",
+      "errores": ""
+    }
+  ]
+}

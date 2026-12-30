@@ -1,0 +1,62 @@
+{
+  "id": "patrones-de-juegos/gruas",
+  "huella": "beac810a61960987d421e54a157adbf45fa7abe31daa11d1ffa1fa31302b6206",
+  "huellas": {
+    "manifiesto": "53b26c95df500f18e371f6479de05abc086a8ed09bef7aff145b2c4ae1124065",
+    "archivos": [
+      {
+        "nombre": "gruas.hpp",
+        "huella": "a86a25be65af479708a97a13fde71e9d5f74e4c9cc13084850fedeb0f614d54e"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "b692e12aa506a65ab502499794e1a40aacccd823d1f058a3b67700b9172d9265"
+      },
+      {
+        "nombre": "olvido.cpp",
+        "huella": "2d7ab7c61cc9c9d476bf16f287e79f7f01db35e7360608e89ea87ffb70fb4aec"
+      },
+      {
+        "nombre": "coste.cpp",
+        "huella": "8f37ce45144a8349d14c2e66635a4bf27f67325cb559748f875f04be9926d2ee"
+      },
+      {
+        "nombre": "coste.sh",
+        "huella": "4a0f2cf5ef48edba2eecae4266df99ec53be09a4bb742360a9d8bcb3f778d2e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:40:56.176Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "50 piezas\n                               al pintar al mover con bandera\nnada se mueve                         49        0           0\nun gancho                             49        2           2\nuna grúa, por la torre                49        6           6\nlas cinco piezas de una grúa          49       20           6\nlas mismas, del gancho arriba         49       20           6\ntodas las piezas                      49      128          49\n",
+      "errores": ""
+    },
+    {
+      "id": "olvido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror olvido.cpp -o olvido && ./olvido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la caja está en x = 0\ntras mover la torre, 10\ntras mover el gancho, 10\ny tras otro metro de torre, 14\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "bash coste.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin bandera, siempre                        11,5\ncon bandera, y se mueve todo                14,8\ncon bandera, y no se mueve nada              1,3\n",
+      "errores": ""
+    }
+  ]
+}

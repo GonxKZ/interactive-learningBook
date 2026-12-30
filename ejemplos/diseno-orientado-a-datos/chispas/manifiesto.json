@@ -1,0 +1,92 @@
+{
+  "id": "diseno-orientado-a-datos/chispas",
+  "titulo": "Cuatrocientas mil chispas, guardadas de varias maneras",
+  "archivos": [
+    "chispas.hpp",
+    "igual.cpp",
+    "contar.cpp",
+    "apagar.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "campos",
+      "titulo": "Dónde cae cada campo del objeto",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off igual.cpp -o igual && ./igual campos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "edad"
+        }
+      }
+    },
+    {
+      "id": "igual",
+      "titulo": "Los bits de cada manera tras diez fotogramas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off igual.cpp -o igual && ./igual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en columnas"
+        }
+      }
+    },
+    {
+      "id": "lineas",
+      "titulo": "Las líneas que trae un fotograma",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off contar.cpp -o contar && sh contar.sh todas 400000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "columnas"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "pocas",
+      "titulo": "Lo mismo con doscientas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off contar.cpp -o contar && sh contar.sh todas 200",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "columnas"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "activas",
+      "titulo": "Preguntar a todas o tener delante las activas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off contar.cpp -o contar && sh contar.sh activas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "delante"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "apagar",
+      "titulo": "Apagar mientras se recorre",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror apagar.cpp -o apagar && ./apagar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "224"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

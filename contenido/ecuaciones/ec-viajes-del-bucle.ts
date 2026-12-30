@@ -14,7 +14,7 @@ const ecuacion: Ecuacion = {
       seLee: 'uve pequeña',
       queEs:
         'Las palabras que cruzan en una vuelta del bucle, órdenes y datos. Con el programa que se reescribe son 14.',
-      unidad: 'viajes',
+      unidad: ['viaje', 'viajes'],
       minimo: 2,
       maximo: 20,
       paso: 1,
@@ -27,7 +27,7 @@ const ecuacion: Ecuacion = {
       nombre: 'números de la lista',
       seLee: 'ene',
       queEs: 'Cuántos números hay que sumar.',
-      unidad: 'números',
+      unidad: ['número', 'números'],
       minimo: 0,
       maximo: 1000,
       paso: 1,
@@ -39,7 +39,7 @@ const ecuacion: Ecuacion = {
     tex: 'V',
     nombre: 'viajes',
     seLee: 'uve',
-    unidad: 'viajes',
+    unidad: ['viaje', 'viajes'],
     queEs:
       'Todas las palabras que pasan entre el procesador y la memoria desde que arranca hasta que se para.',
   },

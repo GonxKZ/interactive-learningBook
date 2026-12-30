@@ -1,0 +1,41 @@
+{
+  "id": "hilos-en-rust/arc",
+  "huella": "b2e50f8a26192ad9b9aa5a9bb07dd4538944a17debf52ec85e25a03d2553a4e3",
+  "huellas": {
+    "manifiesto": "700c9dec65f1423a071beb0119ec8b294347c735fbc542c815dc7d33a0f56cae",
+    "archivos": [
+      {
+        "nombre": "solo.rs",
+        "huella": "c1b626fef17cef61717cf32e901c3b8efb3fa13098efecf30ba831ed1574ea87"
+      },
+      {
+        "nombre": "con-refcell.rs",
+        "huella": "2e99e342c8833dbdb647e8ceeb58a3a7f7e450af91d28980c47062f1b7011b82"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:35:25.663Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "solo",
+      "orden": "rustc --edition 2024 solo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0594]: cannot assign to data in an `Arc`\n --> solo.rs:7:27\n  |\n7 |     thread::spawn(move || *otro += 1).join().unwrap();\n  |                           ^^^^^^^^^^ cannot assign\n  |\n  = help: trait `DerefMut` is required to modify through a dereference, but it is not implemented for `Arc<i32>`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0594`.\n"
+    },
+    {
+      "id": "con-refcell",
+      "orden": "rustc --edition 2024 con-refcell.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `RefCell<i32>` cannot be shared between threads safely\n --> con-refcell.rs:8:19\n  |\n8 |     thread::spawn(move || *otro.borrow_mut() += 1).join().unwrap();\n  |     ------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `RefCell<i32>` cannot be shared between threads safely\n  |     |\n  |     required by a bound introduced by this call\n  |\n  = help: the trait `Sync` is not implemented for `RefCell<i32>`\n  = note: if you want to do aliasing and mutation between multiple threads, use `std::sync::RwLock` instead\n  = note: required for `Arc<RefCell<i32>>` to implement `Send`\nnote: required because it's used within this closure\n --> con-refcell.rs:8:19\n  |\n8 |     thread::spawn(move || *otro.borrow_mut() += 1).join().unwrap();\n  |                   ^^^^^^^\nnote: required by a bound in `spawn`\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/functions.rs:125:0\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    }
+  ]
+}

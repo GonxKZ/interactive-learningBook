@@ -31,6 +31,11 @@ describe('un libro correcto', () => {
     expect(avisos).toBe('');
     expect(bien).toBe(true);
 
+    // Quien abre el libro por su dirección llega a los volúmenes que haya, y de ahí a cualquier página.
+    const volumenes = (html: string) => new Set(html.match(/href="[^"]*volumenes\/\d\/"/gu));
+    const indice = volumenes(await leer('volumenes/index.html'));
+    expect(indice.size).toBeGreaterThan(0);
+    expect(volumenes(await leer('index.html'))).toEqual(indice);
     const muestra = await leer('libro/muestra/index.html');
     expect(muestra.match(/class="katex"/gu)).toHaveLength(2);
     expect(muestra).toContain('con <span class="entero">--frozen-lockfile</span>.');
@@ -41,6 +46,10 @@ describe('un libro correcto', () => {
     const estilosDe = async (html: string) => (await Promise.all(hojasDe(html).map(leer))).join('\n');
     expect(await estilosDe(muestra)).toMatch(/\.katex \.katex-mathml\{[^}]*clip/u);
     expect(await estilosDe(await leer('libro/sin-formulas/index.html'))).not.toContain('.katex');
+    // Un componente que dibuja sus fórmulas la trae consigo.
+    expect(await estilosDe(await leer('formulas/ec-amdahl/index.html'))).toMatch(
+      /\.katex \.katex-mathml\{[^}]*clip/u,
+    );
     await expect(leer('libro/notas/index.html')).rejects.toThrow(/ENOENT/u);
   });
 

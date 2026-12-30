@@ -1,0 +1,150 @@
+{
+  "id": "raft/servidor",
+  "titulo": "Un servidor de Raft y lo que le puede pasar",
+  "archivos": [
+    "servidor.py",
+    "elecciones.py",
+    "figura7.py",
+    "figura8.py",
+    "olvidos.py",
+    "lecturas.py"
+  ],
+  "pasos": [
+    {
+      "id": "plazos",
+      "titulo": "Con más o menos azar en los plazos",
+      "orden": "python3 elecciones.py plazo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "150 a 300"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "viajes",
+      "titulo": "Con mensajes más lentos",
+      "orden": "python3 elecciones.py viaje",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "200 a 400"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "reparar",
+      "titulo": "Arreglar registros",
+      "orden": "python3 figura7.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "igual"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "votos",
+      "titulo": "Quién puede ganar",
+      "orden": "python3 figura7.py votos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no gana"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "contando",
+      "titulo": "Confirmar contando copias",
+      "orden": "python3 figura8.py contando",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ya se había aplicado"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-cuidado",
+      "titulo": "Confirmar solo lo del mandato propio",
+      "orden": "python3 figura8.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 votos de 5"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "olvidos",
+      "titulo": "Qué pasa si se olvida cada cosa",
+      "orden": "python3 olvidos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nunca"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sin-registro",
+      "titulo": "La historia del registro perdido",
+      "orden": "python3 olvidos.py registro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos órdenes"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "lecturas",
+      "titulo": "Lo que contesta un líder que ya no lo es",
+      "orden": "python3 lecturas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "saldo 30"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,65 @@
+{
+  "id": "relojes-logicos/hora",
+  "huella": "50c2f4411f83ff8c6af406b2a93f2a7c018473f13aa90799c864b37372ee5041",
+  "huellas": {
+    "manifiesto": "76f138ddac9d7fb256d95de6ff3573a7320e8d3c134e68a9a3094041f67bef99",
+    "archivos": [
+      {
+        "nombre": "deriva.py",
+        "huella": "e0b3b16650b6b8f6949dc186d9977d8cf0bfb40dae982fedba0c2404b3e53d76"
+      },
+      {
+        "nombre": "intercalar.py",
+        "huella": "6ac903d55149cf3418a0cdbf1b048d98237f60bba7610dc63e3a093a2707cabf"
+      },
+      {
+        "nombre": "medir.py",
+        "huella": "14256b124a596acadb0a8a23db69fc25b7b4a8203089cdacd5c05e38b3338a00"
+      },
+      {
+        "nombre": "ntp.py",
+        "huella": "26d29ebd73b26a1a90f1d589729ff0500f899fe85315997f3f7dbfb0f260a494"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:32:14.036Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "deriva",
+      "orden": "python3 deriva.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "deriva      en una hora     en un día   en treinta días\n  1 ppm       3,6 ms     0,086 s           2,6 s\n 20 ppm      72,0 ms     1,728 s          51,8 s\n 50 ppm     180,0 ms     4,320 s         129,6 s\n100 ppm     360,0 ms     8,640 s         259,2 s\n",
+      "errores": ""
+    },
+    {
+      "id": "ntp",
+      "orden": "python3 ntp.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   ida  vuelta |    red  desfase   error   como mucho\n   9,9    12,1 |   22,0     35,9    -1,1         11,0\n  13,5    21,1 |   34,6     33,2    -3,8         17,3\n  12,1    19,3 |   31,4     33,4    -3,6         15,7\n   4,2     7,8 |   11,9     35,2    -1,8          6,0\n  21,2    10,3 |   31,5     42,5    +5,5         15,8\n  17,9     4,7 |   22,6     43,6    +6,6         11,3\n   7,8     5,7 |   13,5     38,1    +1,1          6,7\n   8,7     9,1 |   17,8     36,8    -0,2          8,9\nla que menos tardó en la red dice 35,2 y falla en 1,8\n",
+      "errores": ""
+    },
+    {
+      "id": "intercalar",
+      "orden": "python3 intercalar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de 23:59:59 a 00:00:00 van 1 s\ndatetime dice: second must be in 0..59, not 60\n23:59:59  segundo 1483228799 de Unix\n23:59:60  segundo 1483228800 de Unix\n00:00:00  segundo 1483228800 de Unix\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "python3 medir.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nadie toca la hora      de pared   250 ms   monótono  250 ms\nNTP la atrasa 400 ms    de pared  -150 ms   monótono  250 ms\nNTP la adelanta 400 ms  de pared   650 ms   monótono  250 ms\n\ntime.time()       clock_gettime(CLOCK_REALTIME)   se puede mover: sí\ntime.monotonic()  clock_gettime(CLOCK_MONOTONIC)  se puede mover: no\n",
+      "errores": ""
+    }
+  ]
+}

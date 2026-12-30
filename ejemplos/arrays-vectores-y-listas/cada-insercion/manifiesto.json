@@ -1,0 +1,22 @@
+{
+  "id": "arrays-vectores-y-listas/cada-insercion",
+  "titulo": "Lo que tarda cada tanda de push_back",
+  "archivos": [
+    "insercion.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro millones de push_back en tandas de 1024",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 insercion.cpp -o insercion && ./insercion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  0 tandas con mudanza, el 0 % del tiempo; 0 fallos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

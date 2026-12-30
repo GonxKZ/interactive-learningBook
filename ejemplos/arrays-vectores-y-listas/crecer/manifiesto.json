@@ -1,0 +1,21 @@
+{
+  "id": "arrays-vectores-y-listas/crecer",
+  "titulo": "Cuántas copias cuesta crecer sumando y cuántas multiplicando",
+  "archivos": [
+    "crecer.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar las copias de tres maneras de crecer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 crecer.cpp -o crecer && ./crecer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mudanzas para diez millones: 10000, 40 y 24"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

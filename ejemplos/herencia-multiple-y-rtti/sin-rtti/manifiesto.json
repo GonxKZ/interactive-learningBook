@@ -1,0 +1,31 @@
+{
+  "id": "herencia-multiple-y-rtti/sin-rtti",
+  "titulo": "Compilar con -fno-rtti",
+  "archivos": [
+    "preguntas.cpp",
+    "a-mano.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "prohibido",
+      "titulo": "Lo que deja de compilar",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -fno-rtti -c preguntas.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "not permitted"
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "La pregunta, escrita a mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-rtti a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue funcionando"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

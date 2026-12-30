@@ -1,0 +1,61 @@
+{
+  "id": "conversiones/sobrecarga",
+  "huella": "5366f360268e7405e0f87f7b4c0cf81523badd99952bc6f2557050652e91eeb1",
+  "huellas": {
+    "manifiesto": "eb2cd2353b0b9228dde77147e6dbf708d612dbcb15d52e45184f7698b0c7c76c",
+    "archivos": [
+      {
+        "nombre": "anotar.cpp",
+        "huella": "e631dda0cb9baeb244cef5bb2be59065b7b39f05ceaa3bcad6a8a44956d4609c"
+      },
+      {
+        "nombre": "rangos.cpp",
+        "huella": "2dd111b5e0d659e75e613c824f3c927b61cad3540550fd0c933226b361432d2c"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "66358bc1afae60b6b6b90f43e962376d3fc0cbbe2bff079f25f51abba3b642ae"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:57:00.346Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "anotar",
+      "orden": "g++ -std=c++23 -Wall -Wextra anotar.cpp -o anotar && ./anotar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hecho: true\n",
+      "errores": ""
+    },
+    {
+      "id": "rangos",
+      "orden": "g++ -std=c++23 -Wall -Wextra rangos.cpp -o rangos && ./rangos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int\nint\ndouble\n",
+      "errores": ""
+    },
+    {
+      "id": "largo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLARGO rangos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "rangos.cpp: In function ‘int main()’:\nrangos.cpp:11:6: error: call of overloaded ‘f(long int)’ is ambiguous\n   11 |     f(7L);\n      |     ~^~~~\nrangos.cpp:11:6: note: there are 2 candidates\nrangos.cpp:3:6: note: candidate 1: ‘void f(int)’\n    3 | void f(int) { std::println(\"int\"); }\n      |      ^\nrangos.cpp:4:6: note: candidate 2: ‘void f(double)’\n    4 | void f(double) { std::println(\"double\"); }\n      |      ^\n"
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp: In function ‘void llamar()’:\nllaves.cpp:4:18: error: narrowing conversion of ‘3.8999999999999999e+0’ from ‘double’ to ‘int’ [-Wnarrowing]\n    4 | void llamar() { f({3.9}); }\n      |                 ~^~~~~~~\n"
+    }
+  ]
+}

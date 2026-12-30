@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/que-crece",
+  "huella": "4302e75825f8644f317e76ab13995fb4213a3a042b96e0122356548b21e46648",
+  "huellas": {
+    "manifiesto": "c741a5e230c5aa962fe1e5b9342fcde1e4989d74ace4f3b7dff97872d1e7af83",
+    "archivos": [
+      {
+        "nombre": "crece.cpp",
+        "huella": "84f67a2cd6c401de4f6864876167d0d89faebe1b94a869854b0b776f9b5f3cdd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:05:11.767Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 crece.cpp -o crece && ./crece",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de operaciones, y las dos colas dicen lo mismo\nha llegado a tener 1614 elementos\n",
+      "errores": ""
+    }
+  ]
+}

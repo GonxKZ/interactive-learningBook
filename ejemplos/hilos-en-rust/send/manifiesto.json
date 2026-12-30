@@ -1,0 +1,31 @@
+{
+  "id": "hilos-en-rust/send",
+  "titulo": "Un Rc y otro hilo",
+  "archivos": [
+    "rc.rs",
+    "arc.rs"
+  ],
+  "pasos": [
+    {
+      "id": "rc",
+      "titulo": "Con Rc",
+      "orden": "rustc --edition 2024 rc.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    },
+    {
+      "id": "arc",
+      "titulo": "Con Arc",
+      "orden": "rustc --edition 2024 arc.rs && ./arc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada\nAda"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

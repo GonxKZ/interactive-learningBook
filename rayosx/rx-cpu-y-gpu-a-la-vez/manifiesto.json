@@ -1,0 +1,20 @@
+{
+  "id": "rx-cpu-y-gpu-a-la-vez",
+  "titulo": "El seno que calculan la CPU y la GPU, compilado para la GPU",
+  "archivo": "seno.cu",
+  "region": "seno",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    },
+    {
+      "id": "sass",
+      "genera": "sass",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    }
+  ]
+}

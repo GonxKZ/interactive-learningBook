@@ -43,7 +43,7 @@ export const escenas: readonly [
       'Las dos colas piden lo mismo, cuatro líneas de la fila 7 y cuatro de la 12. Solo cambia el orden. Mira cuánto tarda cada petición.',
     configuracion: { ...EN_CALMA, cola: [7, 7, 7, 7, 12, 12, 12, 12] },
     comparar: {
-      rotulos: ['Primero una fila y luego la otra', 'Alternadas'],
+      rotulos: ['Fila a fila', 'Alternadas'],
       configuracion: { ...EN_CALMA, cola: alternadas(7, 12) },
     },
     horizonte: 24,

@@ -1,0 +1,41 @@
+{
+  "id": "antes-de-los-lenguajes/ensamblador",
+  "huella": "4de45bc1b4134357439bc10de7a2c0b71d42a208095ea8f4a68ba6d92638fe1f",
+  "huellas": {
+    "manifiesto": "7defc2deb8f7e0c4e006efb5233a7304b2c951587d43a13f849b9b19e39bf1fd",
+    "archivos": [
+      {
+        "nombre": "ensamblador.c",
+        "huella": "22c19fccebb3e8c4e28a6df05a387f894cc648acacbf6d1900f9070c7a47a4d6"
+      },
+      {
+        "nombre": "producto.txt",
+        "huella": "43e403d60abe15ac46291aeb8265da0d90f9903b2a8825f2a5b2f70e58712878"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:50:25.930Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ensamblar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra ensamblador.c -o ensamblador && ./ensamblador producto.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "otra       2\nfin       10\ncero      11\nmenosuno  12\nsuma      13\nsiete     14\nvueltas   15\n--\n 0   27 *\n 1   45 *\n 2   29 *\n 3   62 *\n 4   45 *\n 5   31 *\n 6   60 *\n 7   47 *\n 8  106 *\n 9   82 *\n10    0\n11    0\n12  255\n13    0\n14    7\n15    3\n",
+      "errores": ""
+    },
+    {
+      "id": "mal-escrito",
+      "orden": "sed 's/JUMP otra/JUMP orta/' producto.txt > mal.txt && ./ensamblador mal.txt",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "otra       2\nfin       10\ncero      11\nmenosuno  12\nsuma      13\nsiete     14\nvueltas   15\n--\n 0   27 *\n 1   45 *\n 2   29 *\n 3   62 *\n 4   45 *\n 5   31 *\n 6   60 *\n 7   47 *\n 8  106 *\n",
+      "errores": "nadie ha dicho dónde está «orta»\n"
+    }
+  ]
+}

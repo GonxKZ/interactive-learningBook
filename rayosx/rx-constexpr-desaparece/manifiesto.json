@@ -1,0 +1,39 @@
+{
+  "id": "rx-constexpr-desaparece",
+  "titulo": "El mismo 10, con dato y sin él",
+  "archivo": "factorial.cpp",
+  "capas": [
+    {
+      "id": "x86-o0",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O0 -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o0",
+      "de": "int suelta() { return factorial(10); }",
+      "contiene": "call",
+      "texto": "Nadie ha pedido que esto se calcule antes, así que se llama a la función con un 10."
+    },
+    {
+      "capa": "x86-o0",
+      "de": "int usar() { return exigida; }",
+      "contiene": "3628800",
+      "texto": "`exigida` es `constexpr`. El número está puesto aunque no se haya pedido ninguna optimización."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "int suelta() { return factorial(10); }",
+      "contiene": "3628800",
+      "texto": "Con `-O2` el optimizador ha hecho la cuenta por su lado. Podía no haberla hecho."
+    }
+  ]
+}

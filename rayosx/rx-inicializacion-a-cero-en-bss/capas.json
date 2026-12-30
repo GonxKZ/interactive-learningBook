@@ -1,0 +1,31 @@
+{"id":"rx-inicializacion-a-cero-en-bss","huella":"4da565262873e404f0df25a52e615491bcaca064a6e9f00679f4f7e3cb352cc8","huellas":{"manifiesto":"3019c24dd5679184447fef17fa6d0408a2fb807dd2431482da0e46d3ee6858ac","archivos":[{"nombre":"tablas.cpp","huella":"7f98eeeb96d0ac00b91d18a1d5a69ab057efe93935655f011cdd49f099aae25d"}]},"generado":"2026-12-23T07:17:20.777Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"ir","profundidad":"intermedia","variante":"Clang 21.1 · -O0","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O0 -fno-discard-value-names -S -emit-llvm -o - tablas.cpp"},"lineas":[
+{"texto":"@ceros = dso_local global [1000 x i32] zeroinitializer, align 16","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":16}]},
+{"texto":"@datos = dso_local global <{ i32, [999 x i32] }> <{ i32 1, [999 x i32] zeroinitializer }>, align 16","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"","origenes":[]},
+{"texto":"define dso_local noundef i32 @_Z4leerv() {","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":11}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %0 = load i32, ptr getelementptr inbounds ([1000 x i32], ptr @ceros, i64 0, i64 7), align 4","origenes":[{"linea":5,"columna":21,"lineaFinal":5,"columnaFinal":29}]},
+{"texto":"  %1 = load i32, ptr getelementptr inbounds ([1000 x i32], ptr @datos, i64 0, i64 7), align 4","origenes":[{"linea":5,"columna":32,"lineaFinal":5,"columnaFinal":40}]},
+{"texto":"  %add = add nsw i32 %0, %1","origenes":[{"linea":5,"columna":21,"lineaFinal":5,"columnaFinal":40}]},
+{"texto":"  ret i32 %add","origenes":[{"linea":5,"columna":14,"lineaFinal":5,"columnaFinal":40}]},
+{"texto":"}","origenes":[]}
+]},
+{"id":"x86","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O0 -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O0 -fcf-protection=none -masm=intel -S -o - tablas.cpp"},"lineas":[
+{"texto":"ceros:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":16}]},
+{"texto":"\t.zero\t4000","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":16}]},
+{"texto":"","origenes":[]},
+{"texto":"datos:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"\t.long\t1","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"\t.zero\t3996","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z4leerv:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":11}]},
+{"texto":"\tpush\trbp","origenes":[{"linea":5,"columna":12,"lineaFinal":5,"columnaFinal":13}]},
+{"texto":"\tmov\trbp, rsp","origenes":[{"linea":5,"columna":12,"lineaFinal":5,"columnaFinal":13}]},
+{"texto":"\tmov\tedx, DWORD PTR ceros[rip+28]","origenes":[{"linea":5,"columna":21,"lineaFinal":5,"columnaFinal":29}]},
+{"texto":"\tmov\teax, DWORD PTR datos[rip+28]","origenes":[{"linea":5,"columna":21,"lineaFinal":5,"columnaFinal":40}]},
+{"texto":"\tadd\teax, edx","origenes":[{"linea":5,"columna":21,"lineaFinal":5,"columnaFinal":40}]},
+{"texto":"\tpop\trbp","origenes":[{"linea":5,"columna":42,"lineaFinal":5,"columnaFinal":43}]},
+{"texto":"\tret","origenes":[{"linea":5,"columna":42,"lineaFinal":5,"columnaFinal":43}]}
+]}
+]}

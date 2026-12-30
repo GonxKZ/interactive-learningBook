@@ -1,0 +1,28 @@
+{
+  "id": "semantica-formal/compcert",
+  "huella": "3439bddb5744b39386d3c2915207447ec1bbb1cac50e50248f17e06dbaf575ec",
+  "huellas": {
+    "manifiesto": "d97dbbee60b6515bd0f91fe11ec5d0bce5034b055de3a49a7e854378b1f78587",
+    "archivos": [
+      {
+        "nombre": "bar.c",
+        "huella": "a031ad968f550b71267fe4a519cdb7e22bfeaa324d5fdfa52187542bdb5f4992"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:08:10.811Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bar",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -O2 -w bar.c -o bar && echo \"$c: $(./bar)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc: 1\nclang: 1\n",
+      "errores": ""
+    }
+  ]
+}

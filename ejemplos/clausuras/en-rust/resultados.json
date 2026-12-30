@@ -1,0 +1,65 @@
+{
+  "id": "clausuras/en-rust",
+  "huella": "d93fadef0b7c483f1d3a0f99e852b10e85d1d16f4f0db9ebc9f1273842c3ab1a",
+  "huellas": {
+    "manifiesto": "faf277f415b8a882d5e6e376226248928ccd34889245f767fd1ba76045e82ee5",
+    "archivos": [
+      {
+        "nombre": "tamanos.rs",
+        "huella": "56c95146a10110a078a203ee40da4a0335c7f94f71db3ca33a07468bfb9125e2"
+      },
+      {
+        "nombre": "no-dura.rs",
+        "huella": "02dc9c38159948c77a89c62bbab1277f9904fe8d21f5763b4910ed2f745f0ff6"
+      },
+      {
+        "nombre": "se-la-lleva.rs",
+        "huella": "994b3d2b9a9df8cf015f957aadbfc60034d8759c4d01cec57cc31edf90325668"
+      },
+      {
+        "nombre": "una-vez.rs",
+        "huella": "c37a6f6828ecd8fa370d03efafbed5e559de1317b0349c156f34cd4ed0678e6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:33:32.468Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "rustc --edition 2024 tamanos.rs && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin capturar nada: 0 bytes\npresta n: 8 bytes\nse lleva n: 4 bytes\nse lleva la caja: 24 bytes\n7 6 6 3\n",
+      "errores": ""
+    },
+    {
+      "id": "no-dura",
+      "orden": "rustc --edition 2024 no-dura.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0373]: closure may outlive the current function, but it borrows `n`, which is owned by the current function\n --> no-dura.rs:3:5\n  |\n3 |     || {\n  |     ^^ may outlive borrowed value `n`\n4 |         n += 1;\n  |         - `n` is borrowed here\n  |\nnote: closure is returned here\n --> no-dura.rs:3:5\n  |\n3 | /     || {\n4 | |         n += 1;\n5 | |         n\n6 | |     }\n  | |_____^\nhelp: to force the closure to take ownership of `n` (and any other referenced variables), use the `move` keyword\n  |\n3 |     move || {\n  |     ++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0373`.\n"
+    },
+    {
+      "id": "se-la-lleva",
+      "orden": "rustc --edition 2024 se-la-lleva.rs && ./se-la-lleva",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "una-vez",
+      "orden": "rustc --edition 2024 una-vez.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0507]: cannot move out of `caja`, a captured variable in an `Fn` closure\n --> una-vez.rs:8:28\n  |\n7 |     let caja = vec![3, -1, 4];\n  |         ---- captured outer variable\n8 |     dos_veces(move || drop(caja));\n  |               -------      ^^^^ move occurs because `caja` has type `Vec<i32>`, which does not implement the `Copy` trait\n  |               |\n  |               captured by this `Fn` closure\n  |\nhelp: `Fn` and `FnMut` closures require captured values to be able to be consumed multiple times, but `FnOnce` closures may consume them only once\n --> una-vez.rs:1:22\n  |\n1 | fn dos_veces(f: impl Fn()) {\n  |                      ^^^^\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0507`.\n"
+    }
+  ]
+}

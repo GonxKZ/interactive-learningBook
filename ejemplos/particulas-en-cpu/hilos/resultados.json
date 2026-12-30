@@ -1,0 +1,56 @@
+{
+  "id": "particulas-en-cpu/hilos",
+  "huella": "d5bdccef2b1aafaebdc45ed647e28d00d58d30752f085ac2f383c3a113f8c970",
+  "huellas": {
+    "manifiesto": "2c0dbd0c1b13b23cda7b17d9c55a9cf0b6345f0143b2b55021d3ba501af118ab",
+    "archivos": [
+      {
+        "nombre": "comun.hpp",
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
+      },
+      {
+        "nombre": "rejilla.hpp",
+        "huella": "a09299bea11ed984ef103470d2e2360ca60bf438ec41cc7581045652847e19e5"
+      },
+      {
+        "nombre": "columnas.hpp",
+        "huella": "210fc152c741ffcabb0da04feda6ea886cdda9867e31ea01761a9294d8be893f"
+      },
+      {
+        "nombre": "avx512.hpp",
+        "huella": "9cbbfe5d41c0d88ea1b4d9d2e0d0b7caf1efe660ebbeaa796e62fbf0c46b5d79"
+      },
+      {
+        "nombre": "en-paralelo.hpp",
+        "huella": "6afa654678acf8190329d15f7f5a80fa483bd575347e77e57481352cae4fd48d"
+      },
+      {
+        "nombre": "fases.cpp",
+        "huella": "80c4301fe4005b44b115ffc65ae0fcd1d2323f8472123c5197357f14392ebf5e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:45:38.608Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.36
+  },
+  "pasos": [
+    {
+      "id": "fases",
+      "orden": "g++ -std=c++23 -O3 -march=znver4 -Wall -Wextra -ffp-contract=off -pthread fases.cpp -o fases && ./fases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos   contar  acumular  copiar  fuerzas  mover   en total    veces   reloj\n    1     7.84      1.04   17.88   134.29   2.18     163.24      1.0     1.0\n    2     3.72      1.43    7.01    66.93   1.25      80.34      2.0     1.1\n    4     1.98      4.60    3.70    33.12   0.65      44.05      3.7     1.0\n    8     1.08      6.53    1.76    16.36   0.31      26.03      6.3     1.1\n",
+      "errores": ""
+    }
+  ]
+}

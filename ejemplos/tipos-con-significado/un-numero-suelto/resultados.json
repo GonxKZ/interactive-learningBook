@@ -1,0 +1,53 @@
+{
+  "id": "tipos-con-significado/un-numero-suelto",
+  "huella": "4b1cebc1138b3ca38ecd7fc216ede43f4ea17b7eb70f64e68541dc4ade8a3968",
+  "huellas": {
+    "manifiesto": "b511009d92f9d722edb6d141e4842b6555642165408541184e96aabc31fc08e6",
+    "archivos": [
+      {
+        "nombre": "con-explicit.cpp",
+        "huella": "8bf2ed69b47e12892ea7e29055a10ae388ba4848c726ca6d805fab8063cd9e50"
+      },
+      {
+        "nombre": "sin-explicit.cpp",
+        "huella": "0d23e2a96c191286fc758e416fe7b5438c86d22a62d073118db81ee1a931e224"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "9528fde28530d21fbc77bb95797d82b3d98db2656bd90463cc2d5f8b4e0518ca"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:54:06.345Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-explicit",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-explicit.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-explicit.cpp: In function ‘int main()’:\ncon-explicit.cpp:13:22: error: could not convert ‘10’ from ‘int’ to ‘IdUsuario’\n   13 |     eliminar_usuario(10);\n      |                      ^~\n      |                      |\n      |                      int\n"
+    },
+    {
+      "id": "sin-explicit",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra sin-explicit.cpp -o sin-explicit && ./sin-explicit; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "eliminado el usuario 10\neliminado el usuario 10\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "eliminado el usuario 10\neliminado el usuario 10\n",
+      "errores": ""
+    }
+  ]
+}

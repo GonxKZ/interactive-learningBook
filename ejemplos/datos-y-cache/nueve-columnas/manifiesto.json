@@ -1,0 +1,26 @@
+{
+  "id": "datos-y-cache/nueve-columnas",
+  "titulo": "Sumar por partículas con los campos en columnas",
+  "archivos": [
+    "suma.c",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Ocho, nueve y doce columnas",
+      "orden": "gcc -std=c23 -O1 -Wall -Wextra suma.c -o suma && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4112"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

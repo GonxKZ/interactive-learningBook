@@ -1,0 +1,45 @@
+{
+  "id": "arboles-para-la-cache/radix",
+  "huella": "7f12e844c7f40632d8d579bc4fd8da6d02ccaf2fc112f99309dafcaa2344ecd6",
+  "huellas": {
+    "manifiesto": "36084c61d453e6eba931fe14f030ef555f83138553e1979b0013cb903fe54380",
+    "archivos": [
+      {
+        "nombre": "radix.hpp",
+        "huella": "d36a61a25714a8dcd5a8d576640f9eed4d9e74ef10249e3d1e3c68fc0c720f92"
+      },
+      {
+        "nombre": "palabras.cpp",
+        "huella": "77270dbf8322906d8065481186fbb6b47167c25035f08a595b8b4804da59d387"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "aeedaf67e7bfb887c4ad7777a44fa630b8e663b3634574a019e2e9a6d79e35af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:57:11.235Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "palabras",
+      "orden": "g++ -std=c++23 -Wall -Wextra palabras.cpp -o palabras && ./palabras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  (nodo de 4)\nh  (nodo de 4) salta «oja»\n   ·  hoja\n   l  hojaldre\n   r  hojarasca\nr  (nodo de 4) salta «am»\n   a  rama\n   i  ramillete\n   o  ramo\nt  tronco\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                nodos de hasta           nodos por     bytes por clave en los nodos\nclaves          4     16     48    256    búsqueda  cuatro clases  todos de 256\nseguidas        1      0      0    393        3.0           8.1            8.2\nal azar     28376   1261      0    257        2.8          22.1         3126.5\nrutas           0  10204      0      0        5.6          16.3         2402.9\n",
+      "errores": ""
+    }
+  ]
+}

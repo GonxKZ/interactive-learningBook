@@ -1,0 +1,31 @@
+{
+  "id": "unsafe-rust/mentira",
+  "titulo": "Un iterador que dice traer trescientos bytes y trae tres",
+  "archivos": [
+    "mentira.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los seis primeros",
+      "orden": "rustc --edition 2024 -O mentira.rs -o m && ./m",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 7, 7,"
+        }
+      }
+    },
+    {
+      "id": "miri",
+      "titulo": "Con Miri",
+      "orden": "miri mentira.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "memory is uninitialized"
+      }
+    }
+  ],
+  "determinista": false
+}

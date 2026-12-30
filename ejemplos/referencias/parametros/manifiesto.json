@@ -1,0 +1,44 @@
+{
+  "id": "referencias/parametros",
+  "titulo": "Tres maneras de recibir un argumento",
+  "determinista": true,
+  "archivos": [
+    "tres.cpp",
+    "suma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Copia, referencia y referencia const, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copia\nAda\nnadie\nmiro a nadie\nmiro a Grace"
+        }
+      }
+    },
+    {
+      "id": "tres-clang",
+      "titulo": "Copia, referencia y referencia const, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copia\nAda\nnadie\nmiro a nadie\nmiro a Grace"
+        }
+      }
+    },
+    {
+      "id": "suma",
+      "titulo": "Un punto por valor y por referencia",
+      "orden": "g++ -std=c++23 -O2 -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -S suma.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "addsd"
+        }
+      }
+    }
+  ]
+}

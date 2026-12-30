@@ -1,0 +1,611 @@
+# los-dos-extremos, historia 1, paso 0
+  operacion · La operación = Ninguna todavía
+      Después toca sumar los elementos del 3 al 60.
+      · Terminadas: 0
+      · En la lista: 2
+  valores · Los elementos = 64, y suman 279
+      Lo que vale cada uno, lo guarde la estructura suelto o no. Se cuentan desde el 1.
+      partes: valores/1 valores/2 valores/3 valores/4 valores/5 valores/6 valores/7 valores/8 valores/9 valores/10 valores/11 valores/12 valores/13 valores/14 valores/15 valores/16 valores/17 valores/18 valores/19 valores/20 valores/21 valores/22 valores/23 valores/24 valores/25 valores/26 valores/27 valores/28 valores/29 valores/30 valores/31 valores/32 valores/33 valores/34 valores/35 valores/36 valores/37 valores/38 valores/39 valores/40 valores/41 valores/42 valores/43 valores/44 valores/45 valores/46 valores/47 valores/48 valores/49 valores/50 valores/51 valores/52 valores/53 valores/54 valores/55 valores/56 valores/57 valores/58 valores/59 valores/60 valores/61 valores/62 valores/63 valores/64
+  valores/1 (en valores) · Elemento 1 = 1
+      Está en la casilla 0.
+  tabla · El array = 64 casillas para 64 elementos
+      en inglés: array
+      Guarda los elementos y nada más. Para saber lo que suman hay que leerlos.
+      partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15 casillas/16 casillas/17 casillas/18 casillas/19 casillas/20 casillas/21 casillas/22 casillas/23 casillas/24 casillas/25 casillas/26 casillas/27 casillas/28 casillas/29 casillas/30 casillas/31 casillas/32 casillas/33 casillas/34 casillas/35 casillas/36 casillas/37 casillas/38 casillas/39 casillas/40 casillas/41 casillas/42 casillas/43 casillas/44 casillas/45 casillas/46 casillas/47 casillas/48 casillas/49 casillas/50 casillas/51 casillas/52 casillas/53 casillas/54 casillas/55 casillas/56 casillas/57 casillas/58 casillas/59 casillas/60 casillas/61 casillas/62 casillas/63
+  casillas/0 (en tabla) · Casilla 0 = 1
+      Guarda el elemento 1.
+  suma · Lo que lleva sumado = Nada
+      Solo se usa al preguntar.
+  cuentas · Lo que cuesta = 0 lecturas y 0 escrituras
+      La operación aún no ha tocado la memoria.
+      partes: cuentas/lecturas cuentas/escrituras cuentas/lineas cuentas/fallos
+  cuentas/lecturas (en cuentas) · Lecturas = 0
+      Veces que ha leído un dato de la memoria. Leer dos veces el mismo cuenta dos.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/escrituras (en cuentas) · Escrituras = 0
+      Veces que ha guardado un dato en la memoria.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/lineas (en cuentas) · Líneas tocadas = 0
+      en el glosario: linea-de-cache
+      Líneas distintas en las que ha leído o escrito algo.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/fallos (en cuentas) · Fallos de caché = 0
+      en el glosario: fallo-de-cache
+      Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria · La memoria = 0 líneas tocadas de 8
+      en inglés: memory
+      La estructura ocupa 8 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
+      partes: memoria/linea-1000 memoria/linea-1040 memoria/linea-1080 memoria/linea-10c0 memoria/linea-1100 memoria/linea-1140 memoria/linea-1180 memoria/linea-11c0
+      alimenta: De aquí salen las líneas que la caché no tiene. → cache
+  memoria/linea-1000 (en memoria) · Línea 0x1000 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1000 a 0x103f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7
+  cache · La caché = 0 líneas de 512
+      en inglés: cache
+      en el glosario: cache
+      Guarda copias de las últimas líneas que se han usado: 32 KiB en 64 conjuntos de 8 vías, como la L1 de datos de un núcleo Zen 4. Un acceso a una línea que está aquí no sale del núcleo.
+      · Aciertos: 0
+      · Fallos de primera vez: 0
+      · Fallos de capacidad: 0
+      · Fallos de conflicto: 0
+# los-dos-extremos, historia 1, paso 2
+  operacion · La operación = Sumar los elementos del 3 al 60, paso 2 de 8
+      Después toca añadir 5 al elemento 3.
+      · Terminadas: 0
+      · En la lista: 1
+  casillas/2 (en tabla) · Casilla 2 = 1
+      Guarda el elemento 3.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+  suma · Lo que lleva sumado = 52
+      El programa lo tiene en un registro del procesador: sumarle algo no toca la memoria.
+  cuentas · Lo que cuesta = 14 lecturas y 0 escrituras
+      La operación usa 112 bytes de los 128 que hay en las líneas que toca.
+      partes: cuentas/lecturas cuentas/escrituras cuentas/lineas cuentas/fallos
+  memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 6 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 48 de 64
+      · En esta operación: 6 lecturas
+      · Último acceso: el 6.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7
+      alimenta: La caché tiene ahora una copia entera. → cache
+# los-dos-extremos, historia 1, paso 9
+  operacion · La operación = Añadir 5 al elemento 3, terminada
+      El elemento 3 vale ahora 5 más. No hay ninguna esperando.
+      · Terminadas: 2
+      · En la lista: 0
+  casillas/2 (en tabla) · Casilla 2 = 6
+      Guarda el elemento 3.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 2.º de la operación 2
+  cuentas · Lo que cuesta = 1 lectura y 1 escritura
+      La operación usa 8 bytes de los 64 que hay en las líneas que toca.
+      partes: cuentas/lecturas cuentas/escrituras cuentas/lineas cuentas/fallos
+  cuentas/lecturas (en cuentas) · Lecturas = 1
+      Veces que ha leído un dato de la memoria. Leer dos veces el mismo cuenta dos.
+      · En las operaciones terminadas: 59
+      · De media en cada una: 29,5
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/escrituras (en cuentas) · Escrituras = 1
+      Veces que ha guardado un dato en la memoria.
+      · En las operaciones terminadas: 1
+      · De media en cada una: 0,5
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/lineas (en cuentas) · Líneas tocadas = 1
+      en el glosario: linea-de-cache
+      Líneas distintas en las que ha leído o escrito algo.
+      · En las operaciones terminadas: 9
+      · De media en cada una: 4,5
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/fallos (en cuentas) · Fallos de caché = 0
+      en el glosario: fallo-de-cache
+      Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
+      · En las operaciones terminadas: 8
+      · De media en cada una: 4
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria · La memoria = 1 línea tocada de 8
+      en inglés: memory
+      La estructura ocupa 8 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
+      partes: memoria/linea-1000 memoria/linea-1040 memoria/linea-1080 memoria/linea-10c0 memoria/linea-1100 memoria/linea-1140 memoria/linea-1180 memoria/linea-11c0
+      alimenta: De aquí salen las líneas que la caché no tiene. → cache
+  memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 2.º de la operación 2
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15
+      alimenta: La caché tiene ahora una copia entera. → cache
+# los-dos-extremos, historia 2, paso 0
+  valores/1 (en valores) · Elemento 1 = 1
+      No está guardado. Es lo que va de la casilla 0 a la 1.
+  tabla · La tabla de sumas = 65 casillas para 64 elementos
+      en inglés: prefix sums
+      en el glosario: suma-de-prefijos
+      Cada casilla guarda lo que suman todos los elementos hasta el suyo. Lo que suma un tramo es la resta de dos casillas.
+      partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15 casillas/16 casillas/17 casillas/18 casillas/19 casillas/20 casillas/21 casillas/22 casillas/23 casillas/24 casillas/25 casillas/26 casillas/27 casillas/28 casillas/29 casillas/30 casillas/31 casillas/32 casillas/33 casillas/34 casillas/35 casillas/36 casillas/37 casillas/38 casillas/39 casillas/40 casillas/41 casillas/42 casillas/43 casillas/44 casillas/45 casillas/46 casillas/47 casillas/48 casillas/49 casillas/50 casillas/51 casillas/52 casillas/53 casillas/54 casillas/55 casillas/56 casillas/57 casillas/58 casillas/59 casillas/60 casillas/61 casillas/62 casillas/63 casillas/64
+  casillas/0 (en tabla) · Casilla 0 = 0
+      Guarda lo que suman cero elementos. Así la resta vale también para un tramo que empieza en el 1.
+  casillas/2 (en tabla) · Casilla 2 = 6
+      Guarda la suma de los elementos 1 y 2.
+  casillas/3 (en tabla) · Casilla 3 = 7
+      Guarda la suma de los elementos del 1 al 3.
+  memoria/linea-1200 (en memoria) · Línea 0x1200 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1200 a 0x123f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/64
+# los-dos-extremos, historia 2, paso 2
+  operacion · La operación = Sumar los elementos del 3 al 60, terminada
+      Los elementos del 3 al 60 suman 255. Después toca añadir 5 al elemento 3.
+      · Terminadas: 1
+      · En la lista: 1
+  casillas/2 (en tabla) · Casilla 2 = 6
+      Guarda la suma de los elementos 1 y 2.
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+  casillas/60 (en tabla) · Casilla 60 = 261
+      Guarda la suma de los elementos del 1 al 60.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+  cuentas/lecturas (en cuentas) · Lecturas = 2
+      Veces que ha leído un dato de la memoria. Leer dos veces el mismo cuenta dos.
+      · En las operaciones terminadas: 2
+      · De media en cada una: 2
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/escrituras (en cuentas) · Escrituras = 0
+      Veces que ha guardado un dato en la memoria.
+      · En las operaciones terminadas: 0
+      · De media en cada una: 0
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/lineas (en cuentas) · Líneas tocadas = 2
+      en el glosario: linea-de-cache
+      Líneas distintas en las que ha leído o escrito algo.
+      · En las operaciones terminadas: 2
+      · De media en cada una: 2
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7
+      alimenta: La caché tiene ahora una copia entera. → cache
+# los-dos-extremos, historia 2, paso 9
+  operacion · La operación = Añadir 5 al elemento 3, paso 7 de 9
+      No hay ninguna esperando.
+      · Terminadas: 1
+      · En la lista: 0
+  valores/56 (en valores) · Elemento 56 = 4
+      No está guardado. Es lo que va de la casilla 55 a la 56. A medio cambio, la resta aún no da lo que vale.
+  casillas/3 (en tabla) · Casilla 3 = 12
+      Guarda la suma de los elementos del 1 al 3.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 2.º de la operación 2
+  casillas/56 (en tabla) · Casilla 56 = 249
+      Guarda la suma de los elementos del 1 al 56. Todavía no le ha llegado todo el cambio que se está haciendo.
+  memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 10 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 40 de 64
+      · En esta operación: 5 lecturas y 5 escrituras
+      · Último acceso: el 10.º de la operación 2
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7
+      alimenta: La caché tiene ahora una copia entera. → cache
+# el-ultimo-uno, historia 1, paso 0
+  valores/2 (en valores) · Elemento 2 = 5
+      No está guardado suelto. En la casilla 2 está sumado con el de antes.
+  valores/4 (en valores) · Elemento 4 = 8
+      No está guardado suelto. En la casilla 4 está sumado con los 3 de antes.
+  tabla · El árbol de Fenwick = 17 casillas para 16 elementos
+      en inglés: Fenwick tree
+      en el glosario: arbol-de-fenwick
+      Es un array con una casilla por elemento, más la 0, que no se usa. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario.
+      partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15 casillas/16
+  casillas/0 (en tabla) · Casilla 0 = Sin usar
+      No se usa. A un número se le van quitando los unos hasta que queda 0, y ahí se para.
+  casillas/1 (en tabla) · Casilla 1 = 1
+      Guarda el elemento 1.
+      · En binario: 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/2
+  casillas/2 (en tabla) · Casilla 2 = 6
+      Guarda la suma de los elementos 1 y 2.
+      · En binario: 10
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+  casillas/4 (en tabla) · Casilla 4 = 15
+      Guarda la suma de los elementos del 1 al 4.
+      · En binario: 100
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
+  casillas/16 (en tabla) · Casilla 16 = 58
+      Guarda la suma de los elementos del 1 al 16.
+      · En binario: 10000
+  indice · Por dónde va = En ninguna casilla
+      Para sumar se le quita el uno más bajo. Para cambiar un elemento se le suma.
+# el-ultimo-uno, historia 1, paso 1
+  operacion · La operación = Sumar los elementos del 1 al 13, paso 1 de 3
+      Después toca sumar los elementos del 1 al 15.
+      · Terminadas: 0
+      · En la lista: 2
+  casillas/13 (en tabla) · Casilla 13 = 1
+      Guarda el elemento 13.
+      · En binario: 1101
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/14
+  indice · Por dónde va = Casilla 12, 1100 en binario
+      Para sumar se le quita el uno más bajo. Para cambiar un elemento se le suma.
+  cuentas · Lo que cuesta = 1 lectura y 0 escrituras
+      La operación usa 8 bytes de los 64 que hay en las líneas que toca.
+      partes: cuentas/lecturas cuentas/escrituras cuentas/lineas cuentas/fallos
+  cache · La caché = 1 línea de 512
+      en inglés: cache
+      en el glosario: cache
+      Guarda copias de las últimas líneas que se han usado: 32 KiB en 64 conjuntos de 8 vías, como la L1 de datos de un núcleo Zen 4. Un acceso a una línea que está aquí no sale del núcleo.
+      · Aciertos: 0
+      · Fallos de primera vez: 1
+      · Fallos de capacidad: 0
+      · Fallos de conflicto: 0
+# el-ultimo-uno, historia 1, paso 3
+  operacion · La operación = Sumar los elementos del 1 al 13, terminada
+      Los elementos del 1 al 13 suman 52. Después toca sumar los elementos del 1 al 15.
+      · Terminadas: 1
+      · En la lista: 2
+  casillas/8 (en tabla) · Casilla 8 = 36
+      Guarda la suma de los elementos del 1 al 8.
+      · En binario: 1000
+      · En esta operación: 1 lectura
+      · Último acceso: el 3.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/16
+# el-ultimo-uno, historia 1, paso 8
+  operacion · La operación = Sumar los elementos del 1 al 16, terminada
+      Los elementos del 1 al 16 suman 58. No hay ninguna esperando.
+      · Terminadas: 3
+      · En la lista: 0
+  casillas/16 (en tabla) · Casilla 16 = 58
+      Guarda la suma de los elementos del 1 al 16.
+      · En binario: 10000
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 3
+  cuentas/fallos (en cuentas) · Fallos de caché = 1
+      en el glosario: fallo-de-cache
+      Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
+      · En las operaciones terminadas: 2
+      · De media en cada una: 0,7
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria/linea-1080 (en memoria) · Línea 0x1080 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1080 a 0x10bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 3
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/16
+      alimenta: La caché tiene ahora una copia entera. → cache
+# cambiar-uno, historia 1, paso 0
+  operacion · La operación = Ninguna todavía
+      Después toca añadir 4 al elemento 3.
+      · Terminadas: 0
+      · En la lista: 2
+# cambiar-uno, historia 1, paso 1
+  operacion · La operación = Añadir 4 al elemento 3, paso 1 de 4
+      Después toca sumar los elementos del 1 al 6.
+      · Terminadas: 0
+      · En la lista: 1
+  casillas/3 (en tabla) · Casilla 3 = 5
+      Guarda el elemento 3.
+      · En binario: 11
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 2.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+  casillas/4 (en tabla) · Casilla 4 = 15
+      Guarda la suma de los elementos del 1 al 4. Todavía no le ha llegado todo el cambio que se está haciendo.
+      · En binario: 100
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
+  casillas/16 (en tabla) · Casilla 16 = 58
+      Guarda la suma de los elementos del 1 al 16. Todavía no le ha llegado todo el cambio que se está haciendo.
+      · En binario: 10000
+# cambiar-uno, historia 1, paso 4
+  operacion · La operación = Añadir 4 al elemento 3, terminada
+      El elemento 3 vale ahora 4 más. Después toca sumar los elementos del 1 al 6.
+      · Terminadas: 1
+      · En la lista: 1
+  casillas/4 (en tabla) · Casilla 4 = 19
+      Guarda la suma de los elementos del 1 al 4.
+      · En binario: 100
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 4.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
+  casillas/16 (en tabla) · Casilla 16 = 62
+      Guarda la suma de los elementos del 1 al 16.
+      · En binario: 10000
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 8.º de la operación 1
+  memoria/linea-1080 (en memoria) · Línea 0x1080 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1080 a 0x10bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 8.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/16
+      alimenta: La caché tiene ahora una copia entera. → cache
+# cubrir-un-tramo, historia 1, paso 0
+  tabla · El árbol de segmentos = 32 casillas para 16 elementos
+      en inglés: segment tree
+      en el glosario: arbol-de-segmentos
+      Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y la casilla k de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros.
+      partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15 casillas/16 casillas/17 casillas/18 casillas/19 casillas/20 casillas/21 casillas/22 casillas/23 casillas/24 casillas/25 casillas/26 casillas/27 casillas/28 casillas/29 casillas/30 casillas/31
+  casillas/0 (en tabla) · Casilla 0 = Sin usar
+      No se usa. Con la de arriba del todo en la 1, las de debajo de la k son la 2k y la 2k + 1.
+  casillas/2 (en tabla) · Casilla 2 = 36
+      Guarda la suma de los elementos del 1 al 8.
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/1
+  casillas/8 (en tabla) · Casilla 8 = 6
+      Guarda la suma de los elementos 1 y 2.
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+  casillas/16 (en tabla) · Casilla 16 = 1
+      Guarda el elemento 1.
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
+  indice · Por dónde va = En ninguna casilla
+      Subir un piso es partir por dos, y no hace falta leer ningún puntero.
+# cubrir-un-tramo, historia 1, paso 1
+  operacion · La operación = Sumar los elementos del 2 al 15, paso 1 de 3
+      No hay ninguna esperando.
+      · Terminadas: 0
+      · En la lista: 0
+  casillas/17 (en tabla) · Casilla 17 = 5
+      Guarda el elemento 2.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
+  indice · Por dónde va = De la casilla 9 a la 14
+      Subir un piso es partir por dos, y no hace falta leer ningún puntero.
+# cubrir-un-tramo, historia 1, paso 2
+  casillas/9 (en tabla) · Casilla 9 = 9
+      Guarda la suma de los elementos 3 y 4.
+      · En esta operación: 1 lectura
+      · Último acceso: el 3.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+# cubrir-un-tramo, historia 1, paso 3
+  casillas/5 (en tabla) · Casilla 5 = 21
+      Guarda la suma de los elementos del 5 al 8.
+      · En esta operación: 1 lectura
+      · Último acceso: el 5.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/2
+# fenwick-frente-a-segmentos, historia 1, paso 0
+  valores · Los elementos = 1024, y suman 5065
+      Lo que vale cada uno, lo guarde la estructura suelto o no. Se cuentan desde el 1.
+  tabla · El árbol de Fenwick = 1025 casillas para 1024 elementos
+      en inglés: Fenwick tree
+      en el glosario: arbol-de-fenwick
+      Es un array con una casilla por elemento, más la 0, que no se usa. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario. Son demasiadas para verlas todas: aquí están las últimas que ha tocado la operación.
+  memoria · La memoria = 0 líneas tocadas de 129
+      en inglés: memory
+      La estructura ocupa 129 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
+      alimenta: De aquí salen las líneas que la caché no tiene. → cache
+# fenwick-frente-a-segmentos, historia 1, paso 5
+  tabla · El árbol de Fenwick = 1025 casillas para 1024 elementos
+      en inglés: Fenwick tree
+      en el glosario: arbol-de-fenwick
+      Es un array con una casilla por elemento, más la 0, que no se usa. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario. Son demasiadas para verlas todas: aquí están las últimas que ha tocado la operación.
+      partes: casillas/512 casillas/768 casillas/896 casillas/912 casillas/916
+# fenwick-frente-a-segmentos, historia 1, paso 12
+  casillas/310 (en tabla) · Casilla 310 = 16
+      Guarda la suma de los elementos 309 y 310.
+      · En binario: 100110110
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 2
+  casillas/311 (en tabla) · Casilla 311 = 5
+      Guarda el elemento 311.
+      · En binario: 100110111
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 2
+  memoria/linea-1400 (en memoria) · Línea 0x1400 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1400 a 0x143f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      alimenta: La caché tiene ahora una copia entera. → cache
+# fenwick-frente-a-segmentos, historia 1, paso 20
+# fenwick-frente-a-segmentos, historia 2, paso 0
+  tabla · El árbol de segmentos = 2048 casillas para 1024 elementos
+      en inglés: segment tree
+      en el glosario: arbol-de-segmentos
+      Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y la casilla k de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros. Son demasiadas para verlas todas: aquí están las últimas que ha tocado la operación.
+# fenwick-frente-a-segmentos, historia 2, paso 5
+  tabla · El árbol de segmentos = 2048 casillas para 1024 elementos
+      en inglés: segment tree
+      en el glosario: arbol-de-segmentos
+      Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y la casilla k de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros. Son demasiadas para verlas todas: aquí están las últimas que ha tocado la operación.
+      partes: casillas/120 casillas/155 casillas/309 casillas/484 casillas/1235
+# fenwick-frente-a-segmentos, historia 2, paso 12
+# fenwick-frente-a-segmentos, historia 2, paso 20
+# cuando-basta-el-array, historia 1, paso 0
+# cuando-basta-el-array, historia 1, paso 3
+# cuando-basta-el-array, historia 1, paso 6
+# cuando-basta-el-array, historia 1, paso 9
+# cuando-basta-el-array, historia 2, paso 0
+# cuando-basta-el-array, historia 2, paso 3
+# cuando-basta-el-array, historia 2, paso 6
+# cuando-basta-el-array, historia 2, paso 9
+  casillas/54 (en tabla) · Casilla 54 = 13
+      Guarda la suma de los elementos 53 y 54.
+      · En binario: 110110
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 4.º de la operación 2
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/56
+# sumar-a-todos, historia 1, paso 0
+  operacion · La operación = Ninguna todavía
+      Después toca añadir 5 a cada uno de los elementos del 1 al 16.
+      · Terminadas: 0
+      · En la lista: 1
+# sumar-a-todos, historia 1, paso 1
+  operacion · La operación = Añadir 5 a cada uno de los elementos del 1 al 16, paso 1 de 16
+      No hay ninguna esperando.
+      · Terminadas: 0
+      · En la lista: 0
+  valores/2 (en valores) · Elemento 2 = 10
+      Está en la casilla 17, que todavía no ha cambiado.
+  casillas/1 (en tabla) · Casilla 1 = 63
+      Guarda la suma de los elementos del 1 al 16. Todavía no le ha llegado todo el cambio que se está haciendo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 10.º de la operación 1
+  casillas/2 (en tabla) · Casilla 2 = 41
+      Guarda la suma de los elementos del 1 al 8. Todavía no le ha llegado todo el cambio que se está haciendo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 8.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/1
+  casillas/3 (en tabla) · Casilla 3 = 22
+      Guarda la suma de los elementos del 9 al 16. Todavía no le ha llegado todo el cambio que se está haciendo.
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/1
+  casillas/8 (en tabla) · Casilla 8 = 11
+      Guarda la suma de los elementos 1 y 2. Todavía no le ha llegado todo el cambio que se está haciendo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 4.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+  casillas/9 (en tabla) · Casilla 9 = 9
+      Guarda la suma de los elementos 3 y 4. Todavía no le ha llegado todo el cambio que se está haciendo.
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+  casillas/16 (en tabla) · Casilla 16 = 6
+      Guarda el elemento 1.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 2.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
+  casillas/17 (en tabla) · Casilla 17 = 5
+      Guarda el elemento 2. Todavía no le ha llegado todo el cambio que se está haciendo.
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
+# sumar-a-todos, historia 1, paso 8
+  casillas/1 (en tabla) · Casilla 1 = 98
+      Guarda la suma de los elementos del 1 al 16. Todavía no le ha llegado todo el cambio que se está haciendo.
+      · En esta operación: 8 lecturas y 8 escrituras
+      · Último acceso: el 80.º de la operación 1
+  casillas/2 (en tabla) · Casilla 2 = 76
+      Guarda la suma de los elementos del 1 al 8.
+      · En esta operación: 8 lecturas y 8 escrituras
+      · Último acceso: el 78.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/1
+  casillas/8 (en tabla) · Casilla 8 = 16
+      Guarda la suma de los elementos 1 y 2.
+      · En esta operación: 2 lecturas y 2 escrituras
+      · Último acceso: el 14.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+# sumar-a-todos, historia 1, paso 16
+  operacion · La operación = Añadir 5 a cada uno de los elementos del 1 al 16, terminada
+      Los elementos del 1 al 16 valen ahora 5 más cada uno. No hay ninguna esperando.
+      · Terminadas: 1
+      · En la lista: 0
+  casillas/1 (en tabla) · Casilla 1 = 138
+      Guarda la suma de los elementos del 1 al 16.
+      · En esta operación: 16 lecturas y 16 escrituras
+      · Último acceso: el 160.º de la operación 1
+# sumar-a-todos, historia 2, paso 0
+  tabla · El árbol de segmentos con notas = 32 casillas para 16 elementos
+      en inglés: segment tree with lazy propagation
+      en el glosario: propagacion-perezosa
+      Cada casilla guarda una suma y una nota. La nota dice cuánto hay que añadir todavía a cada elemento de los que tiene debajo.
+      partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15 casillas/16 casillas/17 casillas/18 casillas/19 casillas/20 casillas/21 casillas/22 casillas/23 casillas/24 casillas/25 casillas/26 casillas/27 casillas/28 casillas/29 casillas/30 casillas/31
+  casillas/1 (en tabla) · Casilla 1 = 58
+      Guarda la suma de los elementos del 1 al 16.
+      partes: casillas/1/nota
+  casillas/1/nota (en casillas/1) · Nota de la casilla 1 = Nada pendiente
+      en inglés: lazy tag
+      en el glosario: propagacion-perezosa
+      Esta casilla no les debe nada a las dos de debajo.
+  casillas/2 (en tabla) · Casilla 2 = 36
+      Guarda la suma de los elementos del 1 al 8.
+      partes: casillas/2/nota
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/1
+  casillas/8 (en tabla) · Casilla 8 = 6
+      Guarda la suma de los elementos 1 y 2.
+      partes: casillas/8/nota
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+# sumar-a-todos, historia 2, paso 1
+  valores/1 (en valores) · Elemento 1 = 6
+      En la casilla 16 pone 1. Lo que falta está apuntado en las notas de encima.
+  casillas/1 (en tabla) · Casilla 1 = 138
+      Guarda la suma de los elementos del 1 al 16.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 2.º de la operación 1
+      partes: casillas/1/nota
+  casillas/1/nota (en casillas/1) · Nota de la casilla 1 = Sumar 5
+      en inglés: lazy tag
+      en el glosario: propagacion-perezosa
+      La suma de esta casilla ya lo cuenta. Las de debajo aún no, y se enterarán cuando alguien tenga que bajar a ellas.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 4.º de la operación 1
+      espera: La nota se queda aquí hasta que alguien baje a esta casilla o a su compañera. → casillas/2 casillas/3
+  casillas/2 (en tabla) · Casilla 2 = 36
+      Guarda la suma de los elementos del 1 al 8. No está al día: por las notas de encima hay que sumar todavía 5 a cada elemento.
+      partes: casillas/2/nota
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/1
+  casillas/8 (en tabla) · Casilla 8 = 6
+      Guarda la suma de los elementos 1 y 2. No está al día: por las notas de encima hay que sumar todavía 5 a cada elemento.
+      partes: casillas/8/nota
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+  casillas/16 (en tabla) · Casilla 16 = 1
+      Guarda el elemento 1. No está al día: por las notas de encima hay que sumarle todavía 5.
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
+# sumar-a-todos, historia 2, paso 8
+# sumar-a-todos, historia 2, paso 16
+# la-nota-pendiente, historia 1, paso 0
+# la-nota-pendiente, historia 1, paso 1
+  operacion · La operación = Añadir 5 a cada uno de los elementos del 1 al 16, terminada
+      Los elementos del 1 al 16 valen ahora 5 más cada uno. Después toca leer el elemento 6.
+      · Terminadas: 1
+      · En la lista: 1
+# la-nota-pendiente, historia 1, paso 3
+  operacion · La operación = Leer el elemento 6, paso 2 de 5
+      No hay ninguna esperando.
+      · Terminadas: 1
+      · En la lista: 0
+  casillas/1/nota (en casillas/1) · Nota de la casilla 1 = Nada pendiente
+      en inglés: lazy tag
+      en el glosario: propagacion-perezosa
+      Esta casilla no les debe nada a las dos de debajo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 10.º de la operación 2
+  casillas/2 (en tabla) · Casilla 2 = 76
+      Guarda la suma de los elementos del 1 al 8.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 3.º de la operación 2
+      partes: casillas/2/nota
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/1
+  casillas/2/nota (en casillas/2) · Nota de la casilla 2 = Nada pendiente
+      en inglés: lazy tag
+      en el glosario: propagacion-perezosa
+      Esta casilla no les debe nada a las dos de debajo.
+      · En esta operación: 2 lecturas y 2 escrituras
+      · Último acceso: el 20.º de la operación 2
+# la-nota-pendiente, historia 1, paso 5
+  casillas/10 (en tabla) · Casilla 10 = 17
+      Guarda la suma de los elementos 5 y 6.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 23.º de la operación 2
+      partes: casillas/10/nota
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/5
+# libre, historia 1, paso 0
+# libre, historia 1, paso 4
+  casillas/22 (en tabla) · Casilla 22 = 11
+      Guarda la suma de los elementos 21 y 22.
+      · En binario: 10110
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/24

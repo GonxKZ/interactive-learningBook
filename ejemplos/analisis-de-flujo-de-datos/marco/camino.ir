@@ -1,0 +1,22 @@
+camino(n)
+entrada:
+  doble = mul_e n, 2
+  r = copia 0
+  %3 = mayor_e n, 10
+  si %3, si.1.cierto, si.1.fin
+si.1.cierto:
+  r = copia 1
+  salta si.1.fin
+si.1.fin:
+  %4 = menor_e n, 5
+  si %4, si.2.cierto, si.2.fin
+si.2.cierto:
+  %5 = igual_e r, 1
+  si %5, si.3.cierto, si.3.fin
+si.3.cierto:
+  r = copia doble
+  salta si.3.fin
+si.3.fin:
+  salta si.2.fin
+si.2.fin:
+  devuelve r

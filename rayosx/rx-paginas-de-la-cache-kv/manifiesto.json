@@ -1,0 +1,20 @@
+{
+  "id": "rx-paginas-de-la-cache-kv",
+  "titulo": "Mirar la tabla en cada posición, en PTX y en SASS",
+  "archivo": "puntos.cu",
+  "region": "buscar",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    },
+    {
+      "id": "sass",
+      "genera": "sass",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    }
+  ]
+}

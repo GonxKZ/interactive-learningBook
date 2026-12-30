@@ -1,0 +1,53 @@
+{
+  "id": "lifetimes/estatico",
+  "huella": "5d3d87bdac8666e46536ed3cae9aaf51c182161a956ca48fcfb5ff95389db473",
+  "huellas": {
+    "manifiesto": "198628d936f9bb483939edc5c1038a6a3843861c586e68ea5c33d018a3803de9",
+    "archivos": [
+      {
+        "nombre": "estatico.rs",
+        "huella": "96b8384465029a1291d80e7ec3e48ec1457bc7df4f15ec28cc5d68d1a1a71477"
+      },
+      {
+        "nombre": "no-llega.rs",
+        "huella": "137945130168503a338cfc595826e2852beaeaee27bb7af234174bacb6720fb1"
+      },
+      {
+        "nombre": "hilo.rs",
+        "huella": "08c2219aa607eff92f62eb2f08905c9ceaa7c486c2436e274d3331c478a483b6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:53:27.125Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "estatico",
+      "orden": "rustc --edition 2024 estatico.rs && ./estatico",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está en el ejecutable\ndentro de usar\nadiós, aviso\ndentro de usar\nfin de main\n",
+      "errores": ""
+    },
+    {
+      "id": "no-llega",
+      "orden": "rustc --edition 2024 no-llega.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `texto` does not live long enough\n --> no-llega.rs:5:10\n  |\n4 |     let texto = String::from(\"un texto del montón\");\n  |         ----- binding `texto` declared here\n5 |     usar(&texto);\n  |     -----^^^^^^-\n  |     |    |\n  |     |    borrowed value does not live long enough\n  |     argument requires that `texto` is borrowed for `'static`\n6 | }\n  | - `texto` dropped here while still borrowed\n  |\nnote: requirement that the value outlives `'static` introduced here\n --> no-llega.rs:1:12\n  |\n1 | fn usar<T: 'static>(_cosa: T) {}\n  |            ^^^^^^^\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "hilo",
+      "orden": "rustc --edition 2024 hilo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `notas` does not live long enough\n --> hilo.rs:5:17\n  |\n4 |     let notas = vec![7, 8, 9];\n  |         ----- binding `notas` declared here\n5 |     let vista = &notas;\n  |                 ^^^^^^ borrowed value does not live long enough\n6 |     let hilo = thread::spawn(move || println!(\"{}\", vista.len()));\n  |                -------------------------------------------------- argument requires that `notas` is borrowed for `'static`\n7 |     hilo.join().unwrap();\n8 | }\n  | - `notas` dropped here while still borrowed\n  |\nnote: requirement that the value outlives `'static` introduced here\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/functions.rs:128:14\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "semantica-formal/orden",
+  "huella": "3a5dfbb9a22ba4e8072b42abcb6c1b97feb5fe199904cf908e766bc04584ebe7",
+  "huellas": {
+    "manifiesto": "546c3f482ea9652452a6530dd42f44b9675dfb847d3a0988ab746ab255ff5b56",
+    "archivos": [
+      {
+        "nombre": "orden.c",
+        "huella": "af19713b40d771b121d00d911c3699821c70631c912b4869ddcd56e52d6296aa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:08:17.952Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dos",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -Wall -Wextra orden.c -o orden && echo \"$c: $(./orden)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc: 2 y 1\nclang: 1 y 2\n",
+      "errores": ""
+    }
+  ]
+}

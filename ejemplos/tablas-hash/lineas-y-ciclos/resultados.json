@@ -1,0 +1,80 @@
+{
+  "id": "tablas-hash/lineas-y-ciclos",
+  "huella": "fdaddc706b1a33ec2b5930f013ccf65bf94da9a2579f22d2cb178bf15733349e",
+  "huellas": {
+    "manifiesto": "e378e1d10b9dbbfde844bd4f30160d7c9d96097542427bad4f22f2e2bbcce5ae",
+    "archivos": [
+      {
+        "nombre": "tablas.hpp",
+        "huella": "74dafb595a11858da2d81761fdd5ebb8721f25807a91ed8b7e49f7672f5ba5fb"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "7363d5af5cb4dcec1c727229444818dc6b516939514e0a36f74ea989ddc027dd"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "3d79e3727e56fa4a2089b3a6cf41d8a2ebf99b9b22270c35c9dd6181bf952591"
+      },
+      {
+        "nombre": "cuco.cpp",
+        "huella": "a3ddcbcfd51b2d170addab591af70a0e71366cd30938d11d9a1d14c7231716d2"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "resumen.awk",
+        "huella": "3d59482fd3d9ce344dfbe818371179605d8391aa61237005438cf9b1faee61d8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:21.742Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 22.36
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "65536 casillas, y 67307 en unordered_map\n                            si está           si no está\ncarga                 casillas  líneas     casillas  líneas\n0.45 unordered_map            -    2.89            -    1.89\n0.45 lineal                1.40    1.10         2.15    1.29\n0.45 robin-hood            1.40    1.10         1.64    1.16\n0.45 cuco                  1.34    1.34         2.00    2.00\n0.75 unordered_map            -    3.10            -    2.45\n0.75 lineal                2.50    1.38         8.49    2.87\n0.75 robin-hood            2.50    1.38         2.88    1.47\n0.90 unordered_map            -    3.28            -    2.72\n0.90 lineal                5.75    2.19        58.37   15.35\n0.90 robin-hood            5.75    2.19         6.18    2.29\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir | tee medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 45 nada 19.4 19.0\n1 45 unordered_map 179.4 149.0\n1 45 lineal 81.4 103.0\n1 45 robin-hood 71.8 101.9\n1 45 cuco 74.2 129.4\n1 75 nada 19.4 20.0\n1 75 unordered_map 305.2 278.4\n1 75 lineal 92.1 119.4\n1 75 robin-hood 119.9 100.6\n1 90 nada 19.0 19.0\n1 90 unordered_map 222.0 297.4\n1 90 lineal 103.9 273.3\n1 90 robin-hood 111.7 127.7\n64 45 nada 19.0 19.0\n64 45 unordered_map 811.6 551.5\n64 45 lineal 315.3 376.3\n64 45 robin-hood 344.6 321.1\n64 45 cuco 404.2 356.8\n64 75 nada 22.3 20.6\n64 75 unordered_map 910.8 675.5\n64 75 lineal 335.4 411.2\n64 75 robin-hood 347.1 362.4\n64 90 nada 20.0 21.3\n64 90 unordered_map 1154.8 766.7\n64 90 lineal 377.5 652.6\n64 90 robin-hood 440.1 352.0\n1 45 nada 21.5 20.6\n1 45 unordered_map 180.1 114.4\n1 45 lineal 68.0 79.4\n1 45 robin-hood 75.8 83.7\n1 45 cuco 73.1 67.1\n1 75 nada 20.2 19.0\n1 75 unordered_map 228.7 281.2\n1 75 lineal 126.9 125.1\n1 75 robin-hood 104.6 121.1\n1 90 nada 20.4 20.9\n1 90 unordered_map 285.9 271.5\n1 90 lineal 121.6 263.4\n1 90 robin-hood 125.3 124.6\n64 45 nada 19.0 19.0\n64 45 unordered_map 897.3 581.7\n64 45 lineal 331.6 402.2\n64 45 robin-hood 364.1 364.1\n64 45 cuco 390.5 338.6\n64 75 nada 21.9 20.5\n64 75 unordered_map 1027.6 737.3\n64 75 lineal 392.6 460.2\n64 75 robin-hood 438.3 376.4\n64 90 nada 21.9 21.2\n64 90 unordered_map 923.9 861.6\n64 90 lineal 402.3 685.0\n64 90 robin-hood 409.3 410.1\n1 45 nada 19.9 21.1\n1 45 unordered_map 281.8 155.2\n1 45 lineal 80.5 115.7\n1 45 robin-hood 86.8 89.1\n1 45 cuco 73.8 69.6\n1 75 nada 20.2 19.0\n1 75 unordered_map 417.4 259.9\n1 75 lineal 159.9 120.7\n1 75 robin-hood 91.6 140.3\n1 90 nada 20.5 19.0\n1 90 unordered_map 336.0 262.4\n1 90 lineal 120.9 253.5\n1 90 robin-hood 132.7 111.1\n64 45 nada 19.0 19.0\n64 45 unordered_map 740.5 484.3\n64 45 lineal 359.2 430.0\n64 45 robin-hood 333.0 380.3\n64 45 cuco 462.2 366.4\n64 75 nada 21.8 20.5\n64 75 unordered_map 865.5 683.5\n64 75 lineal 355.5 392.2\n64 75 robin-hood 413.4 368.2\n64 90 nada 22.1 21.8\n64 90 unordered_map 957.9 801.4\n64 90 lineal 319.2 607.0\n64 90 robin-hood 400.1 394.6\n1 45 nada 20.1 20.9\n1 45 unordered_map 245.5 165.4\n1 45 lineal 70.7 113.0\n1 45 robin-hood 75.0 97.3\n1 45 cuco 83.4 70.0\n1 75 nada 20.0 21.4\n1 75 unordered_map 298.6 202.5\n1 75 lineal 121.7 128.6\n1 75 robin-hood 111.5 120.1\n1 90 nada 19.6 20.1\n1 90 unordered_map 212.8 208.9\n1 90 lineal 132.4 257.2\n1 90 robin-hood 146.3 112.5\n64 45 nada 21.3 19.8\n64 45 unordered_map 845.0 469.6\n64 45 lineal 290.7 398.9\n64 45 robin-hood 254.9 320.8\n64 45 cuco 364.5 263.9\n64 75 nada 20.1 19.5\n64 75 unordered_map 882.4 691.9\n64 75 lineal 384.8 405.9\n64 75 robin-hood 409.7 458.3\n64 90 nada 21.4 20.7\n64 90 unordered_map 1209.1 903.4\n64 90 lineal 481.2 898.6\n64 90 robin-hood 465.0 458.3\n1 45 nada 20.1 20.9\n1 45 unordered_map 308.6 168.6\n1 45 lineal 122.8 114.8\n1 45 robin-hood 129.6 109.7\n1 45 cuco 100.0 88.4\n1 75 nada 21.4 20.4\n1 75 unordered_map 431.0 322.9\n1 75 lineal 112.6 127.9\n1 75 robin-hood 159.2 158.4\n1 90 nada 21.2 20.9\n1 90 unordered_map 434.5 457.7\n1 90 lineal 137.5 288.5\n1 90 robin-hood 161.6 153.2\n64 45 nada 20.4 20.0\n64 45 unordered_map 779.6 568.4\n64 45 lineal 329.1 346.7\n64 45 robin-hood 415.0 368.5\n64 45 cuco 376.2 346.8\n64 75 nada 21.5 20.3\n64 75 unordered_map 829.5 680.4\n64 75 lineal 395.2 406.0\n64 75 robin-hood 330.7 329.1\n64 90 nada 19.0 19.0\n64 90 unordered_map 891.5 693.5\n64 90 lineal 404.1 658.9\n64 90 robin-hood 368.8 337.8\n1 45 nada 19.0 20.4\n1 45 unordered_map 143.4 130.8\n1 45 lineal 73.7 78.4\n1 45 robin-hood 68.9 89.9\n1 45 cuco 73.4 68.1\n1 75 nada 19.0 20.4\n1 75 unordered_map 180.2 195.1\n1 75 lineal 115.7 111.2\n1 75 robin-hood 153.0 102.5\n1 90 nada 22.1 21.3\n1 90 unordered_map 427.1 311.1\n1 90 lineal 116.5 269.0\n1 90 robin-hood 93.0 142.0\n64 45 nada 19.0 19.0\n64 45 unordered_map 782.6 493.8\n64 45 lineal 358.5 441.5\n64 45 robin-hood 372.6 404.0\n64 45 cuco 407.5 344.2\n64 75 nada 19.0 19.0\n64 75 unordered_map 898.3 772.7\n64 75 lineal 391.4 337.6\n64 75 robin-hood 386.1 295.2\n64 90 nada 20.2 19.0\n64 90 unordered_map 868.0 736.1\n64 90 lineal 382.5 611.1\n64 90 robin-hood 383.3 392.0\n1 45 nada 19.0 20.4\n1 45 unordered_map 228.0 189.3\n1 45 lineal 97.2 118.1\n1 45 robin-hood 80.1 102.0\n1 45 cuco 86.2 78.6\n1 75 nada 19.9 20.7\n1 75 unordered_map 339.9 241.4\n1 75 lineal 110.5 112.4\n1 75 robin-hood 125.7 132.2\n1 90 nada 19.4 19.4\n1 90 unordered_map 489.5 283.9\n1 90 lineal 132.0 284.3\n1 90 robin-hood 127.5 130.9\n64 45 nada 19.0 19.0\n64 45 unordered_map 894.9 569.2\n64 45 lineal 339.4 349.4\n64 45 robin-hood 414.3 433.3\n64 45 cuco 442.6 363.6\n64 75 nada 19.8 19.0\n64 75 unordered_map 1028.8 740.2\n64 75 lineal 425.9 396.7\n64 75 robin-hood 383.2 391.6\n64 90 nada 20.5 19.2\n64 90 unordered_map 884.4 681.9\n64 90 lineal 398.4 655.9\n64 90 robin-hood 405.2 411.9\n1 45 nada 20.0 19.0\n1 45 unordered_map 143.6 124.8\n1 45 lineal 69.0 79.6\n1 45 robin-hood 83.1 85.1\n1 45 cuco 77.0 72.0\n1 75 nada 21.9 20.6\n1 75 unordered_map 245.8 279.5\n1 75 lineal 115.7 94.9\n1 75 robin-hood 93.6 126.5\n1 90 nada 19.4 19.0\n1 90 unordered_map 378.4 254.6\n1 90 lineal 125.4 277.9\n1 90 robin-hood 182.2 126.9\n64 45 nada 21.7 22.6\n64 45 unordered_map 965.9 565.1\n64 45 lineal 348.3 416.4\n64 45 robin-hood 343.3 395.7\n64 45 cuco 448.0 323.2\n64 75 nada 20.9 21.8\n64 75 unordered_map 873.4 708.5\n64 75 lineal 422.9 365.1\n64 75 robin-hood 321.5 372.4\n64 90 nada 19.0 19.0\n64 90 unordered_map 860.9 734.1\n64 90 lineal 413.4 745.1\n64 90 robin-hood 369.0 383.7\n1 45 nada 20.9 21.9\n1 45 unordered_map 141.2 114.4\n1 45 lineal 68.7 80.8\n1 45 robin-hood 96.3 110.1\n1 45 cuco 77.9 67.1\n1 75 nada 19.0 19.0\n1 75 unordered_map 232.5 199.5\n1 75 lineal 84.3 125.9\n1 75 robin-hood 87.6 127.2\n1 90 nada 20.5 19.0\n1 90 unordered_map 200.3 211.2\n1 90 lineal 137.5 271.5\n1 90 robin-hood 147.7 132.2\n64 45 nada 21.7 20.3\n64 45 unordered_map 951.3 590.6\n64 45 lineal 415.7 404.8\n64 45 robin-hood 354.5 366.2\n64 45 cuco 508.5 373.4\n64 75 nada 22.0 20.6\n64 75 unordered_map 1131.0 851.6\n64 75 lineal 423.0 418.3\n64 75 robin-hood 382.5 351.3\n64 90 nada 20.2 20.1\n64 90 unordered_map 1106.9 869.9\n64 90 lineal 464.9 860.9\n64 90 robin-hood 444.3 460.4\n1 45 nada 20.0 19.2\n1 45 unordered_map 221.8 232.0\n1 45 lineal 80.0 115.2\n1 45 robin-hood 86.9 87.9\n1 45 cuco 87.0 81.6\n1 75 nada 21.7 21.3\n1 75 unordered_map 372.6 309.5\n1 75 lineal 124.4 123.4\n1 75 robin-hood 134.3 105.8\n1 90 nada 19.9 22.0\n1 90 unordered_map 417.6 256.3\n1 90 lineal 148.3 262.7\n1 90 robin-hood 136.8 170.9\n64 45 nada 19.4 20.5\n64 45 unordered_map 937.0 609.6\n64 45 lineal 364.6 452.5\n64 45 robin-hood 358.6 321.6\n64 45 cuco 464.7 368.2\n64 75 nada 19.1 19.8\n64 75 unordered_map 810.4 723.2\n64 75 lineal 428.2 410.2\n64 75 robin-hood 339.0 363.4\n64 90 nada 21.1 21.0\n64 90 unordered_map 946.4 847.7\n64 90 lineal 397.4 943.3\n64 90 robin-hood 404.8 422.2\n1 45 nada 20.3 19.0\n1 45 unordered_map 164.9 165.7\n1 45 lineal 71.0 89.7\n1 45 robin-hood 83.1 89.5\n1 45 cuco 76.4 68.0\n1 75 nada 20.0 19.0\n1 75 unordered_map 214.8 216.7\n1 75 lineal 94.5 115.9\n1 75 robin-hood 107.4 117.4\n1 90 nada 20.8 19.8\n1 90 unordered_map 209.0 213.0\n1 90 lineal 104.6 253.9\n1 90 robin-hood 137.7 113.9\n64 45 nada 20.9 20.7\n64 45 unordered_map 833.7 549.5\n64 45 lineal 331.0 370.0\n64 45 robin-hood 348.9 385.5\n64 45 cuco 393.7 397.7\n64 75 nada 19.0 20.2\n64 75 unordered_map 976.9 600.6\n64 75 lineal 453.9 450.2\n64 75 robin-hood 403.3 400.3\n64 90 nada 21.9 21.0\n64 90 unordered_map 1102.4 890.9\n64 90 lineal 481.0 1039.7\n64 90 robin-hood 428.9 424.6\n1 45 nada 19.9 21.1\n1 45 unordered_map 213.3 177.4\n1 45 lineal 86.8 120.8\n1 45 robin-hood 105.6 99.5\n1 45 cuco 98.7 108.2\n1 75 nada 20.3 21.3\n1 75 unordered_map 300.6 301.5\n1 75 lineal 118.8 125.9\n1 75 robin-hood 119.1 119.5\n1 90 nada 19.0 19.4\n1 90 unordered_map 200.3 223.3\n1 90 lineal 152.8 280.9\n1 90 robin-hood 140.6 130.6\n64 45 nada 20.2 20.0\n64 45 unordered_map 954.1 600.2\n64 45 lineal 405.7 411.8\n64 45 robin-hood 389.6 400.6\n64 45 cuco 424.2 417.4\n64 75 nada 22.1 20.9\n64 75 unordered_map 962.6 725.4\n64 75 lineal 382.4 383.5\n64 75 robin-hood 394.1 375.8\n64 90 nada 19.0 20.3\n64 90 unordered_map 943.6 876.3\n64 90 lineal 444.1 711.2\n64 90 robin-hood 465.9 362.9\n1 45 nada 19.0 19.8\n1 45 unordered_map 160.5 157.9\n1 45 lineal 81.3 97.1\n1 45 robin-hood 86.9 107.5\n1 45 cuco 90.1 86.4\n1 75 nada 20.6 20.9\n1 75 unordered_map 293.3 346.9\n1 75 lineal 145.0 134.9\n1 75 robin-hood 138.7 116.2\n1 90 nada 20.1 19.0\n1 90 unordered_map 245.3 256.6\n1 90 lineal 108.1 239.0\n1 90 robin-hood 137.8 120.4\n64 45 nada 19.0 19.0\n64 45 unordered_map 752.2 545.7\n64 45 lineal 341.7 385.5\n64 45 robin-hood 366.2 342.8\n64 45 cuco 462.5 360.9\n64 75 nada 20.5 22.0\n64 75 unordered_map 991.2 715.6\n64 75 lineal 434.6 432.7\n64 75 robin-hood 352.9 444.9\n64 90 nada 20.1 20.8\n64 90 unordered_map 1134.3 847.5\n64 90 lineal 451.6 854.2\n64 90 robin-hood 406.1 460.2\n1 45 nada 20.4 21.5\n1 45 unordered_map 313.2 148.9\n1 45 lineal 109.7 127.4\n1 45 robin-hood 97.6 109.9\n1 45 cuco 107.7 87.0\n1 75 nada 20.3 232.3\n1 75 unordered_map 702.2 886.0\n1 75 lineal 125.4 128.0\n1 75 robin-hood 138.6 175.3\n1 90 nada 20.3 21.5\n1 90 unordered_map 794.1 692.3\n1 90 lineal 120.1 297.8\n1 90 robin-hood 418.4 161.1\n64 45 nada 20.8 22.0\n64 45 unordered_map 1201.9 873.3\n64 45 lineal 632.7 450.9\n64 45 robin-hood 620.0 628.6\n64 45 cuco 726.3 421.0\n64 75 nada 21.0 20.5\n64 75 unordered_map 1330.5 1085.6\n64 75 lineal 754.5 650.0\n64 75 robin-hood 402.7 435.7\n64 90 nada 20.2 20.2\n64 90 unordered_map 1149.1 954.6\n64 90 lineal 429.0 894.3\n64 90 robin-hood 443.3 425.0\n1 45 nada 21.3 21.5\n1 45 unordered_map 204.0 221.9\n1 45 lineal 91.6 104.7\n1 45 robin-hood 96.0 112.2\n1 45 cuco 94.9 86.3\n1 75 nada 22.1 20.0\n1 75 unordered_map 450.8 260.2\n1 75 lineal 104.1 121.1\n1 75 robin-hood 119.3 116.5\n1 90 nada 19.9 20.0\n1 90 unordered_map 445.8 391.4\n1 90 lineal 119.9 284.6\n1 90 robin-hood 102.9 136.6\n64 45 nada 19.4 19.0\n64 45 unordered_map 960.9 630.5\n64 45 lineal 458.4 419.2\n64 45 robin-hood 409.9 467.6\n64 45 cuco 427.6 410.5\n64 75 nada 21.1 21.1\n64 75 unordered_map 971.1 779.0\n64 75 lineal 510.4 452.2\n64 75 robin-hood 431.4 531.4\n64 90 nada 20.4 21.2\n64 90 unordered_map 1179.2 1112.0\n64 90 lineal 420.6 727.7\n64 90 robin-hood 461.2 398.7\n",
+      "errores": ""
+    },
+    {
+      "id": "resumen",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casillas   carga                  si está  si no está\n   1 MiB   0.45 nada                  19          19\n   1 MiB   0.45 unordered_map        141         114\n   1 MiB   0.45 lineal                68          78\n   1 MiB   0.45 robin-hood            69          84\n   1 MiB   0.45 cuco                  73          67\n   1 MiB   0.75 nada                  19          19\n   1 MiB   0.75 unordered_map        180         195\n   1 MiB   0.75 lineal                84          95\n   1 MiB   0.75 robin-hood            88         101\n   1 MiB   0.90 nada                  19          19\n   1 MiB   0.90 unordered_map        200         209\n   1 MiB   0.90 lineal               104         239\n   1 MiB   0.90 robin-hood            93         111\n  64 MiB   0.45 nada                  19          19\n  64 MiB   0.45 unordered_map        740         470\n  64 MiB   0.45 lineal               291         347\n  64 MiB   0.45 robin-hood           255         321\n  64 MiB   0.45 cuco                 364         264\n  64 MiB   0.75 nada                  19          19\n  64 MiB   0.75 unordered_map        810         601\n  64 MiB   0.75 lineal               335         338\n  64 MiB   0.75 robin-hood           322         295\n  64 MiB   0.90 nada                  19          19\n  64 MiB   0.90 unordered_map        861         682\n  64 MiB   0.90 lineal               319         607\n  64 MiB   0.90 robin-hood           369         338\n",
+      "errores": ""
+    },
+    {
+      "id": "cuco",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuco.cpp -o cuco && ./cuco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por búsqueda en la tabla cuco, al 45 %\n             1 MiB   64 MiB\nen la primera    49      241\nen la segunda    60      289\nmezcladas        72      319\nno están        69      275\n",
+      "errores": ""
+    }
+  ]
+}

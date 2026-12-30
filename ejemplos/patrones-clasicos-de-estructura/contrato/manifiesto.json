@@ -1,0 +1,9 @@
+{
+  "id": "patrones-clasicos-de-estructura/contrato",
+  "titulo": "Una capa que rompe lo que promete lo de dentro",
+  "archivos": ["diario.py"],
+  "pasos": [
+    { "id": "ejecutar", "titulo": "Dos capas y un lector que recuerda por dónde iba", "orden": "python3 diario.py", "espera": { "clase": "exito", "salida": { "contiene": "SoloLasUltimas" } }, "limites": { "segundos": 600 } }
+  ],
+  "determinista": true
+}

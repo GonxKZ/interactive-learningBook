@@ -6,25 +6,7 @@ import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
 import type { CatalogoCompacto, Opcion } from './catalogo.ts';
 import { FACETAS } from './filtro.ts';
 import type { Faceta } from './filtro.ts';
-
-type Objeto = Readonly<Record<string, unknown>>;
-
-const esObjeto = (valor: unknown): valor is Objeto =>
-  typeof valor === 'object' && valor !== null && !Array.isArray(valor);
-
-const esEntero = (valor: unknown): valor is number => Number.isInteger(valor);
-const esTexto = (valor: unknown): valor is string => typeof valor === 'string';
-
-/** La lista, si lo es y todo lo que lleva es de la clase que dice `es`. */
-function listaDe<T>(valor: unknown, es: (uno: unknown) => uno is T): readonly T[] | null {
-  if (!Array.isArray(valor)) return null;
-  const lista: T[] = [];
-  for (const uno of valor) {
-    if (!es(uno)) return null;
-    lista.push(uno);
-  }
-  return lista;
-}
+import { esEntero, esLugarEntre, esObjeto, esTexto, listaDe } from './leer-json.ts';
 
 const esOpcion = (valor: unknown): valor is Opcion =>
   esObjeto(valor) && esTexto(valor['clave']) && esTexto(valor['etiqueta']);
@@ -48,6 +30,7 @@ function porCadaFaceta<T>(
   const licencia = leer(valor['licencia']);
   const tema = leer(valor['tema']);
   const ruta = leer(valor['ruta']);
+  const capitulo = leer(valor['capitulo']);
   if (
     carpeta === null ||
     tipo === null ||
@@ -55,11 +38,12 @@ function porCadaFaceta<T>(
     acceso === null ||
     licencia === null ||
     tema === null ||
-    ruta === null
+    ruta === null ||
+    capitulo === null
   ) {
     return null;
   }
-  return { carpeta, tipo, nivel, acceso, licencia, tema, ruta };
+  return { carpeta, tipo, nivel, acceso, licencia, tema, ruta, capitulo };
 }
 
 export function leerCatalogo(valor: unknown): CatalogoCompacto | null {
@@ -92,13 +76,13 @@ export function leerCatalogo(valor: unknown): CatalogoCompacto | null {
   const iguales = [carpetas, titulos, autores, aniosDeEdicion, aniosOriginales].every(
     (lista) => lista.length === cuantas,
   );
-  const esPosicion = (uno: unknown): uno is number => esEntero(uno) && uno >= 0 && uno < cuantas;
+  const esPosicion = esLugarEntre(cuantas);
   const miembros = porCadaFaceta(valor['miembros'], (uno) =>
     listaDe(uno, (grupo): grupo is readonly number[] => listaDe(grupo, esPosicion) !== null),
   );
   if (!iguales || miembros === null) return null;
   const encajan = FACETAS.every((faceta) => miembros[faceta].length === opciones[faceta].length);
-  const carpetasValidas = carpetas.every((lugar) => lugar >= 0 && lugar < opciones.carpeta.length);
+  const carpetasValidas = carpetas.every(esLugarEntre(opciones.carpeta.length));
   if (!encajan || !carpetasValidas) return null;
 
   return {

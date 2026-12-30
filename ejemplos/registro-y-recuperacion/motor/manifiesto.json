@@ -1,0 +1,155 @@
+{
+  "id": "registro-y-recuperacion/motor",
+  "titulo": "Una base de datos pequeña que sobrevive a los cortes de luz",
+  "archivos": [
+    "disco.py",
+    "registro.py",
+    "motor.py",
+    "recuperar.py",
+    "cortar.py",
+    "quitar.py",
+    "sin_registro.py",
+    "comparar.py",
+    "ver.py",
+    "copia.py",
+    "puntos.py",
+    "marcas.py",
+    "a_medias.py"
+  ],
+  "pasos": [
+    {
+      "id": "historia",
+      "titulo": "Lo que se apunta y lo que llega al disco",
+      "orden": "python3 ver.py historia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "registro hasta 16"
+        }
+      }
+    },
+    {
+      "id": "disco",
+      "titulo": "Las páginas del disco cuando se va la luz",
+      "orden": "python3 ver.py disco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bea 120"
+        }
+      }
+    },
+    {
+      "id": "recupera",
+      "titulo": "Las tres pasadas",
+      "orden": "python3 ver.py recupera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "queda ana 70, bea 100, caro 130, dani 95, eva 100, fran 110"
+        }
+      }
+    },
+    {
+      "id": "otra-vez",
+      "titulo": "Otro corte mientras se recupera",
+      "orden": "python3 ver.py otra-vez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se va la luz"
+        }
+      }
+    },
+    {
+      "id": "solo-ganadoras",
+      "titulo": "Rehacer solo lo confirmado",
+      "orden": "python3 ver.py solo-ganadoras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "caro 100"
+        }
+      }
+    },
+    {
+      "id": "comparar",
+      "titulo": "Cuatro maneras de guardar, con todos los cortes",
+      "orden": "python3 comparar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "registro             0 de  240"
+        }
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "quitar",
+      "titulo": "El motor sin una de sus piezas",
+      "orden": "python3 quitar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nada, está entero     0 de  181      0 de 16637"
+        }
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "a-medias",
+      "titulo": "Una página que se queda a medio escribir",
+      "orden": "python3 a_medias.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 mal de 48"
+        }
+      }
+    },
+    {
+      "id": "puntos",
+      "titulo": "Cada cuánto hacer un punto de control",
+      "orden": "python3 puntos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5000 cambios"
+        }
+      }
+    },
+    {
+      "id": "copia",
+      "titulo": "Otro programa lee el registro",
+      "orden": "python3 copia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la copia: ana 70"
+        }
+      }
+    },
+    {
+      "id": "marcas",
+      "titulo": "Volver a una marca, con todos los cortes",
+      "orden": "python3 marcas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con dos, 0 mal"
+        }
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

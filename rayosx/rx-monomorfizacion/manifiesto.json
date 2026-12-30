@@ -1,0 +1,44 @@
+{
+  "id": "rx-monomorfizacion",
+  "titulo": "Una función en el MIR y dos en el ejecutable",
+  "archivo": "copias.rs",
+  "capas": [
+    {
+      "id": "mir",
+      "genera": "mir",
+      "opciones": "--crate-type=lib"
+    },
+    {
+      "id": "ensamblador",
+      "genera": "ensamblador",
+      "opciones": "--crate-type=lib -C opt-level=2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "mir",
+      "contiene": "fn doble(_1: &T) -> u64",
+      "texto": "Una sola función, todavía con su `T`. Aquí aún no hay copias."
+    },
+    {
+      "capa": "mir",
+      "contiene": "doble::<Cuadrado>(copy _1)",
+      "texto": "En la llamada ya se sabe el tipo. De aquí sale la lista de copias que hay que hacer."
+    },
+    {
+      "capa": "mir",
+      "contiene": "_6 = copy _1 as &dyn Forma",
+      "texto": "Al pasar a `&dyn`, a la dirección del dato se le añade la de la tabla de su tipo."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "8CuadradoEB2_:",
+      "texto": "La copia para `Cuadrado`. No llama a `area`: la multiplicación está dentro."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "callq\t*24(%rsi)",
+      "texto": "Una sola `doble_dyn` para los dos tipos. En `rsi` llega la tabla, y `area` está a 24 bytes del principio."
+    }
+  ]
+}

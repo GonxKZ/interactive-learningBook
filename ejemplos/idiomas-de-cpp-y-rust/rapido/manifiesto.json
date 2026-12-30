@@ -1,0 +1,11 @@
+{
+  "id": "idiomas-de-cpp-y-rust/rapido",
+  "titulo": "Un PImpl sin pedir memoria cada vez",
+  "archivos": ["contar.hpp", "emisor.hpp", "bufer.cpp", "crece.cpp", "corriente.cpp", "propio.cpp", "usa.cpp", "compara.sh"],
+  "pasos": [
+    {"id": "bufer", "titulo": "El objeto escondido en un array de bytes", "orden": "g++ -std=c++23 -g -fsanitize=undefined -fno-sanitize-recover=undefined bufer.cpp -o bufer && ./bufer", "espera": {"clase": "detectado-por", "herramienta": "undefined", "aviso": "misaligned address"}, "limites": {"segundos": 300}},
+    {"id": "crece", "titulo": "El día que no cabe", "orden": "g++ -std=c++23 -c crece.cpp", "espera": {"clase": "no-compila", "diagnostico": "static assertion failed"}, "limites": {"segundos": 300}},
+    {"id": "compara", "titulo": "Doscientas mil vueltas de nacer y morir", "orden": "bash compara.sh", "espera": {"clase": "exito", "salida": {"contiene": "a la medida"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

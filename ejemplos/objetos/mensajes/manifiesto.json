@@ -1,0 +1,21 @@
+{
+  "id": "objetos/mensajes",
+  "titulo": "Buscar el método de un mensaje",
+  "archivos": [
+    "envia.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres mensajes a un camión",
+      "orden": "python3 envia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "son 9 euros"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "clases/tamanos",
+  "huella": "7873bb3f2ac0458876749eee6292bbba4eaee9646efdf01b800d97c23467aac7",
+  "huellas": {
+    "manifiesto": "f16791a441c19eb7addd06785afe2fb57b51a23d718a9e3d3ef093bf10e477fb",
+    "archivos": [
+      {
+        "nombre": "tamanos.cpp",
+        "huella": "2a0cfdd990256d3082c85a07826d3fb824162d2e24ef6fa9f11896cf4bfc2ad0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:34.237Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Pelada            8\nVestida           8\nVacia             1\nConVacia          8\nConVaciaSinSitio  4\nConDosVacias      2\n",
+      "errores": ""
+    }
+  ]
+}

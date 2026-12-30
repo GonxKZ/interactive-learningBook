@@ -1,0 +1,33 @@
+{
+  "id": "semantica-de-valor/quien-copia",
+  "huella": "d92f6f7767c14a9f39fd26da0a185f8ae344d6ed5b994c332a109ef4b58766af",
+  "huellas": {
+    "manifiesto": "8d4d0b72506f2fafa00e210e723776f3d9b5ad1dfa7ecd149f5baf4f453cc373",
+    "archivos": [
+      {
+        "nombre": "testigo.hpp",
+        "huella": "ebcd403f1fb6cb6bf6bb0768340a8337b6969aa2e601625e55a7ec8cab718aa7"
+      },
+      {
+        "nombre": "usar.cpp",
+        "huella": "ada2e625009a2972bc78872b1466086851473104244edd5b2f2d9d08c8ff5825"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:56:24.313Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra usar.cpp -o usar && ./usar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Testigo a;\n    constructor por defecto\nTestigo b = a;\n    constructor de copia\nb = a;\n    asignación de copia\nmirar(a);\n    constructor de copia\n    (dentro de mirar)\n    destructor\nTestigo c = crear();\n    constructor por defecto\nc = crear();\n    constructor por defecto\n    asignación de movimiento\n    destructor\nTestigo d = std::move(a);\n    constructor de movimiento\nse acaba main\n    destructor\n    destructor\n    destructor\n    destructor\n",
+      "errores": ""
+    }
+  ]
+}

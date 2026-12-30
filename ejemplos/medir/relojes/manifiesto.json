@@ -1,0 +1,42 @@
+{
+  "id": "medir/relojes",
+  "titulo": "Lo que cuesta mirar la hora",
+  "archivos": [
+    "relojes.cpp",
+    "frecuencia.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seis maneras de mirar la hora",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra relojes.cpp -o relojes && ./relojes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lfence rdpru lfence"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "frecuencia",
+      "titulo": "Lo que avanzan dos contadores en un microsegundo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra frecuencia.cpp -o frecuencia && ./frecuencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rdtsc"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

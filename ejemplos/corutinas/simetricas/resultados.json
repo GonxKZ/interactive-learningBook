@@ -1,0 +1,29 @@
+{
+  "id": "corutinas/simetricas",
+  "huella": "20b7a62409bf4929ef89323849ada30200ba9ccc107d1aa9f5328f07875528bf",
+  "huellas": {
+    "manifiesto": "4b3e63d757330a16f24d39e2633bceeea377073a77e680a31d11cc2cb1759e92",
+    "archivos": [
+      {
+        "nombre": "pingpong.py",
+        "huella": "ad1605cc6055b2c94f38fdcc4d4e4c8a2bb982cac3782043db81c2716a572c9e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:55.445Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 pingpong.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ana saca\nluis devuelve\nana resta\nluis devuelve\nana falla\nluis devuelve\nacaba ana\n",
+      "errores": ""
+    }
+  ]
+}

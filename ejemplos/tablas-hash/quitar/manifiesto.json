@@ -1,0 +1,34 @@
+{
+  "id": "tablas-hash/quitar",
+  "titulo": "Tres maneras de quitar una clave de una tabla abierta",
+  "archivos": [
+    "tabla.hpp",
+    "perdidas.cpp",
+    "desgaste.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "perdidas",
+      "titulo": "Cuántas claves dejan de encontrarse",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 perdidas.cpp -o perdidas && ./perdidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  vaciando la casilla +4753 +6170$"
+        }
+      }
+    },
+    {
+      "id": "desgaste",
+      "titulo": "Media tabla llena y muchos relevos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 desgaste.cpp -o desgaste && ./desgaste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  262144 relevos +13 casillas vacías +4932\\.3 "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

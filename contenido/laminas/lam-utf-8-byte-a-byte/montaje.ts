@@ -131,7 +131,7 @@ function xEnLaTira({ peso, byte }: Bit, bytes: number): number {
   return (i - (huecos - 1) / 2) * PASO + (byte - (bytes - 1) / 2) * 0.6;
 }
 
-const letrero = (texto: string, cuerpo = 0.85): readonly Impreso[] => [
+const letrero = (texto: string, cuerpo = 0.87): readonly Impreso[] => [
   { texto, en: [0, 0], cuerpo, letra: 'codigo' },
 ];
 const enHexadecimal = (valor: number): string => valor.toString(16).padStart(2, '0');

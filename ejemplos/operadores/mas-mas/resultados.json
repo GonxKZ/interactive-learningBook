@@ -1,0 +1,33 @@
+{
+  "id": "operadores/mas-mas",
+  "huella": "7c700282e30760ab08f99597d4f528e57cbb8e5652b321f00267a6340c4904c9",
+  "huellas": {
+    "manifiesto": "e9ea06d9acc139590045a73ca115013ddc555d4d17f4181301d2a93e210ddc20",
+    "archivos": [
+      {
+        "nombre": "fraccion.hpp",
+        "huella": "1e8d9849be8e8c8a10f6bc23e3755af0a79a3dd38c29b2742ba5d24fa356b3c0"
+      },
+      {
+        "nombre": "avanzar.cpp",
+        "huella": "67351940976976de388ff4fc54884252fd708c2edcfa89cce11ad38dd2a6bbe7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:55.173Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "++f vale 3/2 y f queda en 3/2\nf++ vale 3/2 y f queda en 5/2\n",
+      "errores": ""
+    }
+  ]
+}

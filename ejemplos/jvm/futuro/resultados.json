@@ -1,0 +1,30 @@
+{
+  "id": "jvm/futuro",
+  "huella": "0069f0098cbceeaac71d65bda93ef309ea87e3e84e779927be4e62dcf6bf3759",
+  "huellas": {
+    "manifiesto": "11a90c70486915a5c71d34cedc1d299f46d722dc3f2fe026385b6166f9b503b7",
+    "archivos": [
+      {
+        "nombre": "Hola.java",
+        "huella": "2ca26823462354001118bb1b81c3cf808e5fb849811dfcfb87c779299c2c4857"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:38:58.515Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "noventa-y-nueve",
+      "orden": "javac Hola.java && printf '\\x63' | dd of=Hola.class bs=1 seek=7 conv=notrunc status=none && java Hola",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Error: LinkageError occurred while loading main class Hola\n\tjava.lang.UnsupportedClassVersionError: Hola has been compiled by a more recent version of the Java Runtime (class file version 99.0), this version of the Java Runtime only recognizes class file versions up to 65.0\n"
+    }
+  ]
+}

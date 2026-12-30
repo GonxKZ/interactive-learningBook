@@ -1,0 +1,65 @@
+{
+  "id": "conversiones/fuera",
+  "huella": "31a1a8179a5b72d1625f01c232a7462917c953a4842d1cabca5ca1223efcc139",
+  "huellas": {
+    "manifiesto": "f5a039218de5924b67e499266dd737c7df90d88846349fea1aa132f5d87ef9ce",
+    "archivos": [
+      {
+        "nombre": "fuera.cpp",
+        "huella": "ed077a8daed312f565fcdc02600cde65c408701d4085d959b98dae5c66f8b010"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "cf8e71b399b3e5bf66e4eecd41000402351b2e234a7e94a4e6ecc9dd73d07b8e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:01:44.175Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.94
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "for o in -O0 -O2; do g++ -std=c++23 -Wall -Wextra $o fuera.cpp -o fuera && echo \"g++ $o: $(./fuera)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++ -O0: -2147483648\ng++ -O2: -2147483648\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "for o in -O0 -O2; do clang++ -std=c++23 -Wall -Wextra $o fuera.cpp -o fuera && for vez in 1 2 3; do echo \"clang++ $o: $(./fuera)\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clang++ -O0: -2147483648\nclang++ -O0: -2147483648\nclang++ -O0: -2147483648\nclang++ -O2: 30856\nclang++ -O2: 31992\nclang++ -O2: 29855\n",
+      "errores": ""
+    },
+    {
+      "id": "ubsan",
+      "orden": "clang++ -std=c++23 -g -fsanitize=float-cast-overflow -fno-sanitize-recover=all fuera.cpp -o fuera && ./fuera",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera.cpp:3:48: runtime error: 3e+10 is outside the range of representable values of type 'int'\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior fuera.cpp:3:48 \n"
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c constante.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "constante.cpp:1:19: error: ‘(int)3.0e+10’ is not a constant expression\n    1 | constexpr int n = static_cast<int>(3e10);\n      |                   ^~~~~~~~~~~~~~~~~~~~~~\n"
+    }
+  ]
+}

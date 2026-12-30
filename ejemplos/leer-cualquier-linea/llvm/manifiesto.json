@@ -1,0 +1,43 @@
+{
+  "id": "leer-cualquier-linea/llvm",
+  "titulo": "Una llamada de LLVM, con lo justo para que funcione",
+  "determinista": true,
+  "archivos": [
+    "referencia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "funciona",
+      "titulo": "La lambda con nombre, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra referencia.cpp -o referencia && ./referencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42"
+        }
+      }
+    },
+    {
+      "id": "funciona-clang",
+      "titulo": "La lambda con nombre, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra referencia.cpp -o referencia && ./referencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42"
+        }
+      }
+    },
+    {
+      "id": "temporal",
+      "titulo": "Con una lambda que ya no existe",
+      "orden": "g++ -std=c++23 -g -fsanitize=address -DTEMPORAL referencia.cpp -o temporal && ./temporal 2>&1 | grep -oE 'stack-use-after-scope|#[0-2] .*' | head -n 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stack-use-after-scope"
+        }
+      }
+    }
+  ]
+}

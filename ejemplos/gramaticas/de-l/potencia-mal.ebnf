@@ -1,0 +1,5 @@
+expresion = producto , { ( "+" | "-" ) , producto } ;
+producto  = potencia , { ( "*" | "/" ) , potencia } ;
+potencia  = unario , [ "^" , potencia ] ;
+unario    = "-" , potencia | primario ;
+primario  = NUMERO | "(" , expresion , ")" ;

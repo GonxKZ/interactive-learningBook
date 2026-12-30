@@ -1,0 +1,29 @@
+{
+  "id": "defensas-de-memoria/cuantas-veces",
+  "huella": "bd4644d67e1d55edf7fa927014a0bc2a54efc530de22736c20eb337af7ce6134",
+  "huellas": {
+    "manifiesto": "7bf518f1193bc747fc55fd42905699781ea0a016bef38e52d14a2edcd4adb3b3",
+    "archivos": [
+      {
+        "nombre": "veces.c",
+        "huella": "5deec0df3170c05b23be7bbba48ebb6a50681860bb7906fe7b53424e4f64fa71"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:19:59.672Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra veces.c -o veces && ./veces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cualquiera: a la primera, 6.30 %; de media, 16.00 veces\ndistinta de la que había: a la primera, 0.00 %; de media, 16.00 veces\n",
+      "errores": ""
+    }
+  ]
+}

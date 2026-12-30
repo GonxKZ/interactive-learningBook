@@ -1,0 +1,349 @@
+{
+  "id": "gramaticas/de-l",
+  "titulo": "El léxico y la gramática de L, con sus autómatas y sus árboles",
+  "archivos": [
+    "ambigua.ebnf",
+    "arboles.ts",
+    "automata.ts",
+    "comparadas.l",
+    "con-parentesis.l",
+    "con-potencias.ebnf",
+    "cuenta.ts",
+    "cuentas.ts",
+    "deriva.ts",
+    "ebnf.ts",
+    "expresion.ts",
+    "fichas.ts",
+    "frases.ts",
+    "l-condicion.ebnf",
+    "l-expresiones.ebnf",
+    "l-programa.ebnf",
+    "l-sentencias.ebnf",
+    "pares.ts",
+    "pasea.ts",
+    "pegadas.l",
+    "por-niveles.ebnf",
+    "potencia-encima.ebnf",
+    "potencia-mal.ebnf",
+    "potencia.ebnf",
+    "programas.ts",
+    "raro.l",
+    "reglas.ts",
+    "retroceso.ts",
+    "sin-parentesis.l",
+    "suelo.l",
+    "tabla.ts",
+    "y-o.l"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "linea-5",
+      "titulo": "Las fichas de la línea 5 de suelo.l",
+      "orden": "node fichas.ts suelo.l | grep \"^5:\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nombre     y"
+        }
+      }
+    },
+    {
+      "id": "pegadas",
+      "titulo": "Fichas que podrían haberse cortado de otra manera",
+      "orden": "node fichas.ts pegadas.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sinónimo"
+        }
+      }
+    },
+    {
+      "id": "raro",
+      "titulo": "Lo que hacen las reglas con unos números mal escritos",
+      "orden": "node fichas.ts raro.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "pares",
+      "titulo": "Las fichas que necesitan un espacio en medio",
+      "orden": "node pares.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "- > → ->"
+        }
+      }
+    },
+    {
+      "id": "tabla-entero",
+      "titulo": "El autómata de los enteros de L",
+      "orden": "node tabla.ts '0|[1-9](_?[0-9])*'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "estado"
+        }
+      }
+    },
+    {
+      "id": "pasea-entero",
+      "titulo": "Los tres autómatas leyendo 12_3",
+      "orden": "node pasea.ts '0|[1-9](_?[0-9])*' 12_3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sí"
+        }
+      }
+    },
+    {
+      "id": "pasea-real",
+      "titulo": "El autómata de los reales con 1..5",
+      "orden": "node pasea.ts '[0-9]+\\.[0-9]+' 1..5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ninguno"
+        }
+      }
+    },
+    {
+      "id": "tabla-real",
+      "titulo": "El autómata de los reales con exponente",
+      "orden": "node tabla.ts '[0-9]+\\.[0-9]+([eE][+\\-]?[0-9]+)?'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "E e"
+        }
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Los estados de cada regla de L",
+      "orden": "node cuenta.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todas a la vez"
+        }
+      }
+    },
+    {
+      "id": "cuenta-doble",
+      "titulo": "Un caso en el que el determinista crece",
+      "orden": "node cuenta.ts '(a|b)*a(a|b)' '(a|b)*a(a|b)(a|b)' '(a|b)*a(a|b)(a|b)(a|b)' '(a|b)*a(a|b)(a|b)(a|b)(a|b)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32"
+        }
+      }
+    },
+    {
+      "id": "retroceso",
+      "titulo": "Pasos de las dos maneras de buscar",
+      "orden": "node retroceso.ts '(a+)+b'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6291454"
+        }
+      }
+    },
+    {
+      "id": "retroceso-aa",
+      "titulo": "Pasos con otra expresión",
+      "orden": "node retroceso.ts '(a|aa)*b'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "189647"
+        }
+      }
+    },
+    {
+      "id": "retroceso-arreglado",
+      "titulo": "Las mismas palabras con otra expresión",
+      "orden": "node retroceso.ts 'a+b'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": " 63"
+        }
+      }
+    },
+    {
+      "id": "deriva",
+      "titulo": "Dos derivaciones de la misma cuenta",
+      "orden": "node deriva.ts ambigua.ebnf '10 - 2'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 - expresion"
+        }
+      }
+    },
+    {
+      "id": "dos-arboles",
+      "titulo": "Los dos árboles de una cuenta",
+      "orden": "node cuentas.ts ambigua.ebnf '10 - 2 * 5'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale 40"
+        }
+      }
+    },
+    {
+      "id": "cuantos-arboles",
+      "titulo": "Árboles de cuentas cada vez más largas",
+      "orden": "node cuentas.ts ambigua.ebnf '1 + 2' '1 + 2 + 3' '1 + 2 + 3 + 4' '1 + 2 + 3 + 4 + 5' '1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4862"
+        }
+      }
+    },
+    {
+      "id": "por-niveles",
+      "titulo": "La misma cuenta con la gramática por niveles",
+      "orden": "node cuentas.ts por-niveles.ebnf '10 - 2 * 5'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale 0"
+        }
+      }
+    },
+    {
+      "id": "resta",
+      "titulo": "Dos restas seguidas con la gramática por niveles",
+      "orden": "node cuentas.ts por-niveles.ebnf '10 - 2 - 5' | tail -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale 3"
+        }
+      }
+    },
+    {
+      "id": "frases",
+      "titulo": "Quinientas cuentas al azar con cada gramática",
+      "orden": "for g in ambigua por-niveles; do\n  echo \"$g:\"\n  node frases.ts 500 expresion $g.ebnf | head -2\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de un árbol: 0"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "frases-de-l",
+      "titulo": "Quinientos bloques de L al azar",
+      "orden": "node frases.ts 500 bloque l-*.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de un árbol: 0"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "sin-restriccion",
+      "titulo": "Lo mismo dejando poner estructuras en la condición",
+      "orden": "sed -i 's/ condicion/ expresion/g' l-sentencias.ebnf\nnode frases.ts 500 bloque l-*.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de un árbol: 0"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "programas",
+      "titulo": "Cuántos árboles tiene cada programa de L",
+      "orden": "node programas.ts suelo.l y-o.l comparadas.l sin-parentesis.l con-parentesis.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "árboles: 0"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "potencia-encima",
+      "titulo": "La potencia encima del signo",
+      "orden": "for c in '2 ^ 3 ^ 2' '-2 ^ 2' '2 ^ -1'; do\n  echo \"$c $(node cuentas.ts potencia-encima.ebnf \"$c\" | tail -1)\"\ndone\nnode frases.ts 500 expresion potencia-encima.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale 4"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "potencia-mal",
+      "titulo": "La potencia encima, y el signo cogiendo una potencia",
+      "orden": "node frases.ts 500 expresion potencia-mal.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la más corta"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "potencia",
+      "titulo": "La potencia debajo del signo",
+      "orden": "for c in '2 ^ 3 ^ 2' '-2 ^ 2' '2 ^ -1'; do\n  echo \"$c $(node cuentas.ts potencia.ebnf \"$c\" | tail -1)\"\ndone\nnode frases.ts 500 expresion potencia.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale -4"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "con-potencias",
+      "titulo": "Quinientos bloques de L con potencias",
+      "orden": "node frases.ts 500 bloque l-*.ebnf con-potencias.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de un árbol: 0"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    }
+  ]
+}

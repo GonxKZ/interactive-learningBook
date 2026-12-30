@@ -1,0 +1,23 @@
+{
+  "id": "rx-programa-que-se-reproduce",
+  "titulo": "El programa que se reproduce, por dentro",
+  "archivo": "copia.c",
+  "capas": [
+    { "id": "ir", "genera": "llvm-ir", "compilador": "clang", "opciones": "-O1" },
+    { "id": "ensamblador", "genera": "ensamblador", "compilador": "clang", "opciones": "-O1" }
+  ],
+  "notas": [
+    {
+      "capa": "ir",
+      "de": "\";printf(s,10,34,s,34,10)",
+      "contiene": "@printf",
+      "texto": "El texto está una vez y se pasa dos, `@.str` al principio y `@.str` en el sitio del `%s`."
+    },
+    {
+      "capa": "ensamblador",
+      "de": "\";printf(s,10,34,s,34,10)",
+      "contiene": "movq",
+      "texto": "Copia la dirección que ya tenía. Los dos argumentos señalan las mismas letras."
+    }
+  ]
+}

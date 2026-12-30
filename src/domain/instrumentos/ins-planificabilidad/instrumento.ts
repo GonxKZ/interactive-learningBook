@@ -49,7 +49,7 @@ const dosReglas = (computoDeA: number) => {
   return {
     configuracion: { regla: 'rm', tareas },
     comparar: {
-      rotulos: ['Prioridades por frecuencia', 'El plazo más cercano'],
+      rotulos: ['Por frecuencia', 'Por plazo'],
       configuracion: { regla: 'edf', tareas },
     },
   } as const;

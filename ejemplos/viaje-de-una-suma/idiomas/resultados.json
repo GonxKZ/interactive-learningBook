@@ -1,0 +1,105 @@
+{
+  "id": "viaje-de-una-suma/idiomas",
+  "huella": "ad0377e63a904d6097fa08378d24665503dbd4f02fef4ac41474b8d9822ace77",
+  "huellas": {
+    "manifiesto": "080cbebc2421cb82ea520b81fdc3392c91fd5b8b7638787b2c3e85531cfcb8ef",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "6f85fcecb4dd96802f2d7b833153e385040e497ec4b7b7e6138237996e359b10"
+      },
+      {
+        "nombre": "Suma.java",
+        "huella": "965c812db3b59f534d33a53457ed8941397315e9e81098a752b42845eb40d4ca"
+      },
+      {
+        "nombre": "suma.py",
+        "huella": "46b49b1a1b455e999abf0702a1bd253958462e63ee6051826e57a6af9d3b4aa0"
+      },
+      {
+        "nombre": "suma.cl",
+        "huella": "9c582716fab8b42fdd13baea73e187563427adf2e9c0086e9faed361f09ec6da"
+      },
+      {
+        "nombre": "suma.cu",
+        "huella": "a2b8121cb15c510e7933a857b2bd482010f3d796f747d6d8c6b655529253d0ac"
+      },
+      {
+        "nombre": "numeros.py",
+        "huella": "bc68ecbc9434fb67263719c4a5a4b00f1c17e2002c929a2adab62de7ae01e9f0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T19:12:41.642Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "fichas",
+      "orden": "clang -std=c23 -fsyntax-only -Xclang -dump-tokens suma.c 2>&1 | grep 'suma.c:4:' | sed 's/\\t.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "identifier 's'\nplusequal '+='\nidentifier 'x'\nl_square '['\nidentifier 'i'\nr_square ']'\nsemi ';'\n",
+      "errores": ""
+    },
+    {
+      "id": "jvm",
+      "orden": "javac Suma.java && javap -c Suma | sed -n '/ 10:/,/ 15:/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      10: fload_1\n      11: aload_0\n      12: iload_2\n      13: faload\n      14: fadd\n      15: fstore_1\n",
+      "errores": ""
+    },
+    {
+      "id": "cpython",
+      "orden": "python3 suma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin estrenar: LOAD_FAST_BORROW_LOAD_FAST_BORROW BINARY_OP STORE_FAST JUMP_BACKWARD\ncon float:    LOAD_FAST_BORROW_LOAD_FAST_BORROW BINARY_OP_ADD_FLOAT STORE_FAST JUMP_BACKWARD_NO_JIT\n",
+      "errores": ""
+    },
+    {
+      "id": "spirv",
+      "orden": "clang --target=spirv64 -cl-std=CL3.0 -O2 -c suma.cl -o suma.spv\nclang --target=spirv64 -cl-std=CL3.0 -O2 -S suma.cl -o - | grep -m 1 OpFAdd",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\t%27 = OpFAdd %2 %26 %29\n",
+      "errores": ""
+    },
+    {
+      "id": "x86",
+      "orden": "gcc -std=c23 -O1 -c suma.c\nobjdump -d suma.o | sed -n '/addss/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  20:\tf3 0f 58 00          \taddss  (%rax),%xmm0\n  24:\t48 83 c0 04          \tadd    $0x4,%rax\n  28:\t48 39 d0             \tcmp    %rdx,%rax\n  2b:\t75 f3                \tjne    20 <suma+0x20>\n",
+      "errores": ""
+    },
+    {
+      "id": "tarjeta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx suma.cu -o suma.ptx && grep add.f32 suma.ptx\nnvcc -std=c++20 -arch=sm_89 -cubin suma.cu -o suma.cubin\ncuobjdump -sass suma.cubin | grep -m 1 FADD | sed 's@ */[*][^*]*[*]/ *@@g'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tadd.f32 \t%f8, %f8, %f6;\nFADD R7, R2, R7 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "numeros",
+      "orden": "python3 numeros.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el texto   0x2b\nJVM           0x62\nCPython       0x2c\nSPIR-V        0x81\nx86-64        0x58\nRTX 4070      0x221\n",
+      "errores": ""
+    }
+  ]
+}

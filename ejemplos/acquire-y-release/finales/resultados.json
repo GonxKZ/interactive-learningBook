@@ -1,0 +1,189 @@
+{
+  "id": "acquire-y-release/finales",
+  "huella": "b1d5c2602a82ac6b806c1ac2a326e7259347161c1bdb597072225b40c194485c",
+  "huellas": {
+    "manifiesto": "7f7846d37dc39607cbc9a5df57e44ecffafa2cc41333a77fa4b1f888c99189ee",
+    "archivos": [
+      {
+        "nombre": "finales.py",
+        "huella": "a9c4ac79542fc10fee5e866c115ec38133d2e1b76c4f48e67ec94bd5e276fd42"
+      },
+      {
+        "nombre": "dos-veces.txt",
+        "huella": "360fbdd4c24cf0a8a77b30aab5fe5cd0c8c2c3a2a394cbe1297eeb84bf66af62"
+      },
+      {
+        "nombre": "mensaje.txt",
+        "huella": "2a710770310e4ba8c6b233112e5b7c6da8ff1642dbe99c3f727fc8fd74dce4f9"
+      },
+      {
+        "nombre": "terminan.txt",
+        "huella": "6946bfe9196eeef43f8f9b17a15c1e2c98553684065d6453e825f8c478e5ab10"
+      },
+      {
+        "nombre": "en-medio.txt",
+        "huella": "f2317f051b8182e7db734077e87e17799e1ce9ba9749699f119d88a7bc38c623"
+      },
+      {
+        "nombre": "se-rompe.txt",
+        "huella": "ee72f5fbca664159102f648c817cbf29d2ab1732431cba134c704cce9fb402e3"
+      },
+      {
+        "nombre": "banderas.txt",
+        "huella": "6b21c30c4c10e501e0b0429ffaa1a829db6962316023de028df9c4c8928097bf"
+      },
+      {
+        "nombre": "banderas-sueltas.txt",
+        "huella": "436f828d895f8d0127575bc518ff66defa65ad5bf0f6c068f2aca388e891871d"
+      },
+      {
+        "nombre": "banderas-mitad.txt",
+        "huella": "499646dd1d1329955a70b0c20e1a1e1ccf8b2a564831c3523e6dada7d5afea0d"
+      },
+      {
+        "nombre": "banderas-valla.txt",
+        "huella": "292701cc160620c7755ef7194334ffb43ba7076a5b280287a77fc60487f21884"
+      },
+      {
+        "nombre": "banderas-floja.txt",
+        "huella": "33ec9044929406d8baacc2bee3fdf73a452d6130be2d2c1cadf6aefaabb8485c"
+      },
+      {
+        "nombre": "vallas.txt",
+        "huella": "9e7a8e1b6bd8e99772daafbc590623350b0ccd9208da132ed2316e9ad99ef5cf"
+      },
+      {
+        "nombre": "de-la-nada.txt",
+        "huella": "63fafe6a159dfcd6263ac909e7375c667d32ed45c2bb2b052f67b9c2e72bcdd4"
+      },
+      {
+        "nombre": "tres-hilos.txt",
+        "huella": "fafd50065a730369f31daf3167ccb271faeef3127bec874c10d460bafcbd6c75"
+      },
+      {
+        "nombre": "testigos.txt",
+        "huella": "cbb5c5b812e817baa8b3abe23ad20983efd6574e9bc80648e0956beeacc19d1c"
+      },
+      {
+        "nombre": "ultimo.txt",
+        "huella": "2b9a7d059992f6a7e107bf05b2fcf42b042a24ed9248c3c97c187dfbaa1da26d"
+      },
+      {
+        "nombre": "ultimo-sin-valla.txt",
+        "huella": "90b6bbf8ecaa128bbb89be59389428d0b3410a6a15ae81f89eec0a3908cfc40d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:44:13.367Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "orden": "python3 finales.py dos-veces.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos-veces.txt           en fila    norma\n  r1=0 r2=0                   x        x\n  r1=0 r2=1                   x        x\n  r1=0 r2=2                   x        x\n  r1=1 r2=1                   x        x\n  r1=1 r2=2                   x        x\n  r1=2 r2=2                   x        x\n",
+      "errores": ""
+    },
+    {
+      "id": "mensaje",
+      "orden": "python3 finales.py mensaje.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mensaje.txt             en fila    norma\n  r1=0                        x        x\n  r1=1 r2=42                  x        x\n",
+      "errores": ""
+    },
+    {
+      "id": "terminan",
+      "orden": "python3 finales.py terminan.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "terminan.txt            en fila    norma\n  r1=0                        x        x\n  r1=1                        x        x\n  r1=2 r2=10 r3=20            x        x\n",
+      "errores": ""
+    },
+    {
+      "id": "en-medio",
+      "orden": "python3 finales.py en-medio.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en-medio.txt            en fila    norma\n  r1=0                        x        x\n  r1=1                        x        x\n  r1=5                        x        x\n  r1=6 r2=42                  x        x\n",
+      "errores": ""
+    },
+    {
+      "id": "se-rompe",
+      "orden": "python3 finales.py se-rompe.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se-rompe.txt            en fila    norma  de 2011\n  r1=0                        x        ?        x\n  r1=5                        x        ?        x\n  r1=6 r2=42                  x        ?        x\n  norma: carrera en `dato`, hilos 1 y 2\n",
+      "errores": ""
+    },
+    {
+      "id": "banderas",
+      "orden": "python3 finales.py banderas.txt banderas-sueltas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "banderas.txt            en fila    norma\n  r1=0 r2=1                   x        x\n  r1=1 r2=0                   x        x\n  r1=1 r2=1                   x        x\nbanderas-sueltas.txt    en fila    norma\n  r1=0 r2=0                   ·        x\n  r1=0 r2=1                   x        x\n  r1=1 r2=0                   x        x\n  r1=1 r2=1                   x        x\n",
+      "errores": ""
+    },
+    {
+      "id": "banderas-mitad",
+      "orden": "python3 finales.py banderas-mitad.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "banderas-mitad.txt      en fila    norma\n  r1=0 r2=0                   ·        x\n  r1=0 r2=1                   x        x\n  r1=1 r2=0                   x        x\n  r1=1 r2=1                   x        x\n",
+      "errores": ""
+    },
+    {
+      "id": "banderas-valla",
+      "orden": "python3 finales.py banderas-valla.txt banderas-floja.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "banderas-valla.txt      en fila    norma\n  r1=0 r2=1                   x        x\n  r1=1 r2=0                   x        x\n  r1=1 r2=1                   x        x\nbanderas-floja.txt      en fila    norma\n  r1=0 r2=0                   ·        x\n  r1=0 r2=1                   x        x\n  r1=1 r2=0                   x        x\n  r1=1 r2=1                   x        x\n",
+      "errores": ""
+    },
+    {
+      "id": "vallas",
+      "orden": "python3 finales.py vallas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vallas.txt              en fila    norma\n  r1=0                        x        x\n  r1=1 r2=42                  x        x\n",
+      "errores": ""
+    },
+    {
+      "id": "de-la-nada",
+      "orden": "python3 finales.py de-la-nada.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de-la-nada.txt          en fila    norma\n  r1=0 r2=0                   x        x\n  r1=42 r2=42                 ·        x   de la nada\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-hilos",
+      "orden": "python3 finales.py --distintos tres-hilos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres-hilos.txt          en fila    norma  de 2011\n  r1=1 r2=3 r3=0              ·        x        ·\n",
+      "errores": ""
+    },
+    {
+      "id": "testigos",
+      "orden": "python3 finales.py --distintos testigos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "testigos.txt            en fila    norma  de 2011\n  r1=1 r2=0 r3=1 r4=0         ·        x        ·\n",
+      "errores": ""
+    },
+    {
+      "id": "ultimo",
+      "orden": "python3 finales.py ultimo.txt ultimo-sin-valla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ultimo.txt              en fila    norma\n  r1=0 r2=1 r4=10             x        x\n  r1=1 r2=0 r3=20             x        x\nultimo-sin-valla.txt    en fila    norma\n  r1=0 r2=1 r4=10             x        ?\n  r1=1 r2=0 r3=20             x        ?\n  norma: carrera en `uno`, hilos 1 y 2\n",
+      "errores": ""
+    }
+  ]
+}

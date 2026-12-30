@@ -1,0 +1,15 @@
+--- interprete.ts
++++ visitas.ts
+@@ -59,3 +59,3 @@
+ // region: presupuesto
+-export const cuenta = { gastado: 0, limite: 1_000_000 };
++export const cuenta = { gastado: 0, limite: 1_000_000, visitas: 0 };
+ 
+@@ -70,2 +70,3 @@
+ export function evaluar(e: Expresion, entorno: Entorno | null): Valor {
++  cuenta.visitas += 1;
+   switch (e.clase) {
+@@ -260,2 +261,3 @@
+ function ejecutar(s: Orden, entorno: Entorno | null): Valor | undefined {
++  cuenta.visitas += 1;
+   switch (s.clase) {

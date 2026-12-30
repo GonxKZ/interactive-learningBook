@@ -1,0 +1,21 @@
+{
+  "id": "operadores/los-dos-lados",
+  "titulo": "Un && que mira los dos lados",
+  "archivos": [
+    "cortocircuito.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con Respuesta y con bool",
+      "orden": "g++ -std=c++23 -Wall -Wextra cortocircuito.cpp -o cortocircuito && ./cortocircuito",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con bool"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

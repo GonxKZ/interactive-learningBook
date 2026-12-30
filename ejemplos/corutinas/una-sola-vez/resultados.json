@@ -1,0 +1,29 @@
+{
+  "id": "corutinas/una-sola-vez",
+  "huella": "645ba6013984316e25f84cc0b653756cdd44cf3585eb5411dba4d0e0e6f5c8f0",
+  "huellas": {
+    "manifiesto": "7676f864149dd2454b0840d8c1ec242d1ee0daadeb6fde58763ab6691215c7fd",
+    "archivos": [
+      {
+        "nombre": "continuacion.c",
+        "huella": "3d0956122faafbcb5634a9d190014eade5c9aede1b05734f472ff9601364b517"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:57.010Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 continuacion.c -o continuacion && ./continuacion",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "los dos primeros: 6, con 2 productos\nlos cinco: 0, con 0 productos\nesta continuación ya se ha usado\n",
+      "errores": ""
+    }
+  ]
+}

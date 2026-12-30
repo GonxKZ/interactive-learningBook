@@ -1,0 +1,22 @@
+{
+  "id": "arboles-para-la-cache/bloques",
+  "titulo": "Cuántas líneas y cuántas páginas toca una búsqueda",
+  "archivos": [
+    "arbol-mas.hpp",
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Un millón de claves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^B\\+, nodos de 4 KiB +192\\.\\d +3\\.\\d$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

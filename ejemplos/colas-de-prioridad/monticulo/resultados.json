@@ -1,0 +1,53 @@
+{
+  "id": "colas-de-prioridad/monticulo",
+  "huella": "decec22998a7e165426e8112e5388dc735bc7685b5b1984dbf274a0c9711f40b",
+  "huellas": {
+    "manifiesto": "b1655c9610b758351aa53455fbaea9ab60922749aae5da88bfb2865b2e210422",
+    "archivos": [
+      {
+        "nombre": "monticulo.hpp",
+        "huella": "b29ead1a8ea2e30fea269707b5193caf7a08e1476afe10663e75f8f33d4f52b2"
+      },
+      {
+        "nombre": "ver.cpp",
+        "huella": "d5539927482845927b3c93e12e9a9fd00c4d7b062a0421372538f0c792116dce"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "c6a6cf1959429e546387cf4927606dd6a3c9c44e0296eaba38fef0d5ae0c5254"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:03:13.703Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "meter",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llega el 31   31\nllega el 18   18 | 31\nllega el 40   18 | 31 40\nllega el  7   7 | 18 40 | 31\nllega el 25   7 | 18 40 | 31 25\nllega el 12   7 | 18 12 | 31 25 40\nllega el 60   7 | 18 12 | 31 25 40 60\nllega el  3   3 | 7 12 | 18 25 40 60 | 31\nllega el 45   3 | 7 12 | 18 25 40 60 | 31 45\nllega el 22   3 | 7 12 | 18 22 40 60 | 31 45 25\nllega el  9   3 | 7 12 | 18 9 40 60 | 31 45 25 22\nllega el 50   3 | 7 12 | 18 9 40 60 | 31 45 25 22 50\n",
+      "errores": ""
+    },
+    {
+      "id": "sacar",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver sacar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar    3 | 7 12 | 18 9 40 60 | 31 45 25 22 50\nsale el  3    7 | 9 12 | 18 22 40 60 | 31 45 25 50\nsale el  7    9 | 18 12 | 31 22 40 60 | 50 45 25\nsale el  9    12 | 18 25 | 31 22 40 60 | 50 45\nsale el 12    18 | 22 25 | 31 45 40 60 | 50\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doscientas mil operaciones, y las 80001 veces ha salido el menor\n",
+      "errores": ""
+    }
+  ]
+}

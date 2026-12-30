@@ -14,7 +14,7 @@ const ESCRITORES = {
   4: conDecimales(4),
 } as const;
 
-type Decimales = keyof typeof ESCRITORES;
+export type Decimales = keyof typeof ESCRITORES;
 
 /** En cada paso se vuelven a escribir casi los mismos números: los de las partículas que no se han movido. */
 const escribir = recordar(

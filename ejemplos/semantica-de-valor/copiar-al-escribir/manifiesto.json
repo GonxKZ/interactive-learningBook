@@ -1,0 +1,54 @@
+{
+  "id": "semantica-de-valor/copiar-al-escribir",
+  "titulo": "Una cadena que deja la copia para luego",
+  "archivos": [
+    "copiar.cpp",
+    "puntero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "de-hoy",
+      "titulo": "Con la cadena de hoy",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cambiar una pide 0 bytes"
+        }
+      }
+    },
+    {
+      "id": "la-antigua",
+      "titulo": "Con la cadena antigua",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_USE_CXX11_ABI=0 copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copiar mil letras pide 0 bytes"
+        }
+      }
+    },
+    {
+      "id": "puntero-hoy",
+      "titulo": "Un puntero a la primera letra, hoy",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address puntero.cpp -o puntero && ./puntero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una x"
+        }
+      }
+    },
+    {
+      "id": "puntero-antes",
+      "titulo": "El mismo puntero, con la cadena antigua",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address -D_GLIBCXX_USE_CXX11_ABI=0 puntero.cpp -o puntero && ./puntero",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,42 @@
+{
+  "id": "defensas-de-memoria/con-limites",
+  "titulo": "Un vector que comprueba y lo que no comprueba",
+  "archivos": [
+    "nota.cpp",
+    "mudanza.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "La nota 4 de tres, sin comprobar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -U_GLIBCXX_ASSERTIONS nota.cpp -o nota && ./nota 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nota 4"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "La misma, comprobando",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -U_GLIBCXX_ASSERTIONS -D_GLIBCXX_ASSERTIONS nota.cpp -o nota && exec ./nota 4",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "mudanza",
+      "titulo": "Una referencia a un vector que se ha mudado, comprobando",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -U_GLIBCXX_ASSERTIONS -D_GLIBCXX_ASSERTIONS mudanza.cpp -o mudanza && ./mudanza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "primera nota"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

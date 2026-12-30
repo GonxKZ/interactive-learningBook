@@ -1,0 +1,46 @@
+{
+  "id": "clausuras/coste",
+  "titulo": "Las instrucciones que quedan",
+  "archivos": [
+    "directa.rs",
+    "clausura.rs",
+    "dinamica.rs",
+    "mira.sh"
+  ],
+  "pasos": [
+    {
+      "id": "directa",
+      "titulo": "Sin clausura",
+      "orden": "sh mira.sh directa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "imul"
+        }
+      }
+    },
+    {
+      "id": "clausura",
+      "titulo": "Con una clausura",
+      "orden": "sh mira.sh clausura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "imul"
+        }
+      }
+    },
+    {
+      "id": "dinamica",
+      "titulo": "Con una clausura detrás de un puntero",
+      "orden": "sh mira.sh dinamica",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

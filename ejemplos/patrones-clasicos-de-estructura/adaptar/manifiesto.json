@@ -1,0 +1,68 @@
+{
+  "id": "patrones-clasicos-de-estructura/adaptar",
+  "titulo": "Un altavoz y un reloj que no encajan",
+  "archivos": [
+    "altavoz.hpp",
+    "adaptar.cpp",
+    "ajeno.rs",
+    "nuevo.rs",
+    "altavoz.rs"
+  ],
+  "pasos": [
+    {
+      "id": "adaptar",
+      "titulo": "Un adaptador de clase y otro de objeto",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror adaptar.cpp -o adaptar && ./adaptar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "adaptador de objeto"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "ajeno",
+      "titulo": "Un rasgo ajeno para un tipo ajeno",
+      "orden": "rustc --edition 2024 ajeno.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0117]"
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "nuevo",
+      "titulo": "El mismo rasgo para un tipo nuevo",
+      "orden": "rustc --edition 2024 -D warnings nuevo.rs && ./nuevo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "02:05"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "altavoz",
+      "titulo": "El altavoz, en Rust y sin adaptador",
+      "orden": "rustc --edition 2024 -D warnings altavoz.rs && ./altavoz",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "golpe.wav al 90 %"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

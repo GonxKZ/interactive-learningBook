@@ -1,0 +1,42 @@
+{
+  "id": "programacion-dinamica/todos-los-pares",
+  "huella": "4205ebafe5ac89a3e00bb0a57a10e9d0ed6e14424a98780e87a940aff7c53150",
+  "huellas": {
+    "manifiesto": "e921b9cab39fc0d977741b12f1a9a31704f9b15016fe9bbd59a5073ed523349a",
+    "archivos": [
+      {
+        "nombre": "pares.c",
+        "huella": "1addd123a45bf66c136690ccf4a3919018edb282188089f31658e246937cabba"
+      },
+      {
+        "nombre": "caminos.py",
+        "huella": "2e59c8b4d649590d1b1fd6e269b2c0541a144a99f58461e11f10953fbf7d314d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:04:45.843Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "pares",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 pares.c -o pares && ./pares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "300 pueblos, 90000 parejas\ncon k fuera:                   0 mal\ncon k dentro, 1 vez:       39754 mal\ncon k dentro, 2 veces:      1408 mal\ncon k dentro, 3 veces:         0 mal\n",
+      "errores": ""
+    },
+    {
+      "id": "caminos",
+      "orden": "python3 caminos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "28800 parejas, 7568 sin camino\nen 28800 coinciden la tabla, el camino y Bellman-Ford\n",
+      "errores": ""
+    }
+  ]
+}

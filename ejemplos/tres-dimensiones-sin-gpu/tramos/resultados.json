@@ -1,0 +1,29 @@
+{
+  "id": "tres-dimensiones-sin-gpu/tramos",
+  "huella": "b40edeb35559e8235d3dfa6e9509d491b4f1561aa682b65165d909982fed0e8c",
+  "huellas": {
+    "manifiesto": "00bf8e7a3780bbdbb75ee5b7d29d14319b4797303314e80dad6dc25e35cf83db",
+    "archivos": [
+      {
+        "nombre": "tramos.cpp",
+        "huella": "eb17dce0feab8c7755ce10c2f6e64fccbec4c73e27c3c8f22d8745b077fc0763"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:19:38.138Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror tramos.cpp -o tramos && ./tramos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "        aaaaaaaa\n                                      bbbbbbbbbbbbbbbbbbbbbb\ncccccccccccccccccccccccccccccc\n                          dddddddddddddddddddddd\n          eeeeeeeeeeeeeeeeeeeeeeeeeeeeee\nffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\n----------------------------------------------------------------\nccccccccaaaaaaaaccccccccccccccddddddddbbbbbbbbbbbbbbbbbbbbbbffff\nccccccccaaaaaaaaccccccccccMMMMMMMMMMMMbbbbbbbbbbbbbbbbbbbbbbffff\nde lejos a cerca, 176 escrituras; por tramos, 64; con el monstruo, 42 comparaciones\n",
+      "errores": ""
+    }
+  ]
+}

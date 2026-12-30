@@ -1,0 +1,39 @@
+{
+  "id": "rx-paso-por-nombre-con-thunks",
+  "titulo": "Un argumento que es un trozo de programa",
+  "archivo": "suma.c",
+  "capas": [
+    {
+      "id": "llamadas",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O1 -fno-inline"
+    },
+    {
+      "id": "sin-llamadas",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "llamadas",
+      "de": "x(quien_llama)",
+      "contiene": "call",
+      "texto": "Llama a lo que haya en la dirección que ha llegado como argumento. Pasa por aquí en cada vuelta."
+    },
+    {
+      "capa": "llamadas",
+      "de": "return a->v[a->i]",
+      "contiene": "movslq",
+      "texto": "El trozo de programa vuelve a leer `i` cada vez que lo llaman, y por eso encuentra el valor nuevo."
+    },
+    {
+      "capa": "sin-llamadas",
+      "de": "return a->v[a->i]",
+      "contiene": "movdqu",
+      "texto": "Lee cuatro elementos de una vez, de `v[1]` a `v[4]`. No queda ni la llamada ni el bucle."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "unidades-de-traduccion/guardas",
+  "huella": "933f415e484ed4183133b3e272a99eaa4d814619ffad9709ae33226bbb45c40a",
+  "huellas": {
+    "manifiesto": "cc1f92aab6586de9b9b5d6d3e9a4322c1cf5a9fe34b42e8c980fa747f52fafd0",
+    "archivos": [
+      {
+        "nombre": "particula.h",
+        "huella": "021af94207114d7f7c8ce79563dd56687e9f130c6cb771c896b313943290460e"
+      },
+      {
+        "nombre": "dos-veces.c",
+        "huella": "60ec70ca342983541414a22208ac53bb19c2eaf343fb27df37ef30080b5e2402"
+      },
+      {
+        "nombre": "suelo.h",
+        "huella": "09ef42e97eda2852d626d0f4676c0ee1dd67503d423e4460e2d089ad411090b1"
+      },
+      {
+        "nombre": "dos-suelos.c",
+        "huella": "fdfdb9e70e5a678fcffcab9768783ef666a307803daa987bc3357fcf152fb74f"
+      },
+      {
+        "nombre": "con-guarda.h",
+        "huella": "cc7bd6db511773e8871c2176b75223b5faaf897bd869c9843b93d6ab7567a11f"
+      },
+      {
+        "nombre": "guardada.c",
+        "huella": "1c00e6d982d6db388be5160d6adbb2ee02a7ac2f592395a7f22ab873916079ef"
+      },
+      {
+        "nombre": "una-vez.h",
+        "huella": "0897b35941766cd1167ae5bfb1872130100b3342383da612f680c1aa05ffae03"
+      },
+      {
+        "nombre": "copiada.c",
+        "huella": "e2cc0c653bc1bcfdf885c84eace5a2949aa2a6af6a3a4c3beeb63414d96beeb8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:44:45.034Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ediciones",
+      "orden": "for edicion in c17 c23; do for c in gcc clang; do\n  printf \"%-5s  -std=%s  \" $c $edicion\n  $c -std=$edicion -c dos-veces.c 2> /dev/null && echo compila || echo error\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc    -std=c17  error\nclang  -std=c17  error\ngcc    -std=c23  compila\nclang  -std=c23  compila\n",
+      "errores": ""
+    },
+    {
+      "id": "c17",
+      "orden": "gcc -std=c17 -c dos-veces.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from dos-veces.c:2:\nparticula.h:1:8: error: redefinition of ‘struct particula’\n    1 | struct particula {\n      |        ^~~~~~~~~\nIn file included from dos-veces.c:1:\nparticula.h:1:8: note: originally defined here\n    1 | struct particula {\n      |        ^~~~~~~~~\n"
+    },
+    {
+      "id": "suelo",
+      "orden": "gcc -std=c23 -c dos-suelos.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from dos-suelos.c:2:\nsuelo.h:5:20: error: redefinition of ‘en_el_suelo’\n    5 | static inline bool en_el_suelo(const struct particula *p) {\n      |                    ^~~~~~~~~~~\nIn file included from dos-suelos.c:1:\nsuelo.h:5:20: note: previous definition of ‘en_el_suelo’ with type ‘_Bool(const struct particula *)’\n    5 | static inline bool en_el_suelo(const struct particula *p) {\n      |                    ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "guardada",
+      "orden": "gcc -std=c23 -E -P guardada.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "struct particula {\n    float x, y;\n};\nstatic inline bool en_el_suelo(const struct particula *p) {\n    return p->y <= 0;\n}\nstruct particula una;\n",
+      "errores": ""
+    },
+    {
+      "id": "copiada",
+      "orden": "mkdir copia; cp una-vez.h copia/\nfor fecha in 2026-01-01 2026-01-02; do\n  touch -d 2026-01-01 una-vez.h; touch -d $fecha copia/una-vez.h\n  for c in gcc clang; do\n    printf \"la copia es del %s  %-5s  \" $fecha $c\n    $c -std=c23 -c copiada.c 2> /dev/null && echo compila || echo error\n  done\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la copia es del 2026-01-01  gcc    compila\nla copia es del 2026-01-01  clang  error\nla copia es del 2026-01-02  gcc    error\nla copia es del 2026-01-02  clang  error\n",
+      "errores": ""
+    }
+  ]
+}

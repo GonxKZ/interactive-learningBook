@@ -1,0 +1,21 @@
+{
+  "id": "asignadores-multinucleo/mesh",
+  "titulo": "Dos páginas virtuales y un solo trozo de memoria",
+  "archivos": [
+    "mesh.c"
+  ],
+  "pasos": [
+    {
+      "id": "juntar",
+      "titulo": "Cuatro objetos antes y después de juntar sus páginas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 mesh.c -o mesh && ./mesh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "después: Ana Eva Leo Sol +4 KiB"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

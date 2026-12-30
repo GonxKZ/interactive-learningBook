@@ -1,0 +1,12 @@
+---
+/** Las escenas del mapa del proceso, cada una como sale en el capítulo. */
+import { mapaDelProceso } from '#dominio/instrumentos/ins-mapa-del-proceso/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-mapa">
+  <h2 id="muestra-mapa">El mapa del proceso</h2>
+  {mapaDelProceso.escenarios.map(({ id }) => (
+    <Mesa mesa={mapaDelProceso.ficha.id} escena={id} />
+  ))}
+</section>

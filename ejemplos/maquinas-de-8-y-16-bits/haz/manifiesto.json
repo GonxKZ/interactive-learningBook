@@ -1,0 +1,21 @@
+{
+  "id": "maquinas-de-8-y-16-bits/haz",
+  "titulo": "Una barra que se mueve mientras el monitor la lee",
+  "archivos": [
+    "haz.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que se ve y lo que hay",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror haz.c -o haz && ./haz",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "....####................   ..............####......"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

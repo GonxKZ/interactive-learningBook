@@ -1,0 +1,37 @@
+{
+  "id": "categorias-de-valor/izquierda",
+  "huella": "aacf8fcba41f4dc5a08348f47658ef394a49a02024c1bf8c19d040644b4eb200",
+  "huellas": {
+    "manifiesto": "837fcd04cfde5da38ad4212316afa4007458fab4c30d4ddf0b81b25913fe3dee",
+    "archivos": [
+      {
+        "nombre": "izquierda.cpp",
+        "huella": "0792ae79f3b9ba441a37a17cc881d17c3ff49d2da9369106ba231e275f1d5a1f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:45.361Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DCONSTANTE -c izquierda.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "izquierda.cpp: In function ‘int main()’:\nizquierda.cpp:8:10: error: assignment of read-only variable ‘tope’\n"
+    },
+    {
+      "id": "temporal",
+      "orden": "g++ -std=c++23 -Wall -Wextra izquierda.cpp -o izquierda && ./izquierda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila, y tope sigue en 10\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rx-reduccion-moderna-en-sass",
+  "titulo": "La versión 9 de la reducción, en PTX y en SASS",
+  "archivo": "reduccion.cu",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    },
+    {
+      "id": "sass",
+      "genera": "sass",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    }
+  ]
+}

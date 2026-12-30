@@ -1,0 +1,26 @@
+Buscarle sitio a `uno`
+   `uno` empieza con un valor que hay que guardar, y va a `.data` con 4 bytes.
+Buscarle sitio a `texto`
+   `texto` empieza con un valor que hay que guardar, y va a `.data` con 8 bytes. El texto «hola» va aparte, a `.rodata`: `texto` solo guarda dónde está.
+Buscarle sitio a `suya`
+   `suya` es de cada hilo. En `.tdata` está el molde, con su valor inicial; cada hilo tendrá su copia.
+Buscarle sitio a `local`
+   `local` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
+Buscarle sitio a `main`
+   Las instrucciones de `main` van a `.text`, que se puede leer y ejecutar, y no escribir.
+Proyectar las cabeceras en la memoria
+   El cargador proyecta las cabeceras con permisos `r--`. Lleva la cabecera del ELF y las tablas que usa el enlazador dinámico.
+Proyectar el código en la memoria
+   El cargador proyecta el código con permisos `r-x`. Lleva `.text`.
+Proyectar las constantes en la memoria
+   El cargador proyecta las constantes con permisos `r--`. De este programa no lleva nada, solo lo que añade la biblioteca de C.
+Proyectar los datos en la memoria
+   El cargador proyecta los datos con permisos `rw-`. Lleva `.tdata`, `.data` y `.bss`. De `.bss` no hay nada que leer: son páginas a cero.
+Llamar a `main`
+   `main` estrena marco: la dirección de retorno, el `%rbp` de quien llama y 16 bytes para lo suyo. Quedan `local` en `-4(%rbp)`.
+Llamar a `f`
+   `f` estrena marco debajo del de `main`: la dirección de retorno, el `%rbp` de quien llama y 32 bytes para lo suyo. Quedan `bloque` en `-8(%rbp)` y `p` en `-20(%rbp)`. `malloc` da 64 bytes del montón a `bloque`: el puntero está en la pila y el bloque, no.
+Crear el hilo a
+   El hilo a recibe una pila propia, en la zona de las proyecciones. Y estrena su copia de `suya`, con el valor del molde.
+Volver de la función
+   El marco deja de valer. Sus bytes siguen ahí hasta que otra función los pise. Sigue `main`, con su `%rbp` recuperado. En el montón queda un bloque que nadie ha liberado, y ya no hay puntero que lleve a él.

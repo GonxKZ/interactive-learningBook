@@ -1,0 +1,32 @@
+{
+  "id": "dos-streams/ejercicios",
+  "titulo": "Las soluciones, ejecutadas",
+  "archivos": ["Traza.java", "Letras.java", "Comprimido.java", "Media.java"],
+  "pasos": [
+    {
+      "id": "traza",
+      "titulo": "Una traza con un sorted en medio",
+      "orden": "javac Traza.java && java Traza",
+      "espera": { "clase": "exito", "salida": { "contiene": "[do]" } }
+    },
+    {
+      "id": "letras",
+      "titulo": "Contar palabras por su largo, mal y bien",
+      "orden": "javac Letras.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Letras",
+      "espera": { "clase": "exito", "salida": { "contiene": "{2=30000, 3=30000, 4=30000}" } }
+    },
+    {
+      "id": "comprimido",
+      "titulo": "Leer un archivo comprimido",
+      "orden": "printf 'do\\nsol\\nre\\n' | gzip > notas.gz && javac Comprimido.java && java Comprimido",
+      "espera": { "clase": "exito", "salida": { "contiene": "2" } }
+    },
+    {
+      "id": "media",
+      "titulo": "La media de las medias",
+      "orden": "javac Media.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Media",
+      "espera": { "clase": "exito", "salida": { "contiene": "2.0" } }
+    }
+  ],
+  "determinista": false
+}

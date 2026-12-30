@@ -1,0 +1,32 @@
+{
+  "id": "categorias-de-valor/dos-f",
+  "titulo": "Dos funciones que se llaman igual",
+  "archivos": [
+    "llamar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Pasarle una referencia con nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra llamar.cpp -o llamar && ./llamar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f(int&)"
+        }
+      }
+    },
+    {
+      "id": "todas",
+      "titulo": "Pasarle tres cosas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DTODAS llamar.cpp -o llamar && ./llamar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f(int&)\nf(int&&)\nf(int&&)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

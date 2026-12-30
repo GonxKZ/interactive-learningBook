@@ -1,0 +1,51 @@
+{
+  "id": "lifetimes/elision",
+  "titulo": "Firmas sin apóstrofos",
+  "archivos": [
+    "metodo.rs",
+    "ayuda.rs",
+    "ambas.rs",
+    "escondido.rs"
+  ],
+  "pasos": [
+    {
+      "id": "metodo",
+      "titulo": "Devolver lo que no es de self",
+      "orden": "rustc --edition 2024 metodo.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "lifetime may not live long enough"
+      }
+    },
+    {
+      "id": "ayuda",
+      "titulo": "Con la firma que propone el compilador",
+      "orden": "rustc --edition 2024 ayuda.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "ambas",
+      "titulo": "Con el mismo nombre en los dos",
+      "orden": "rustc --edition 2024 ambas.rs && ./ambas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada Lovelace"
+        }
+      }
+    },
+    {
+      "id": "escondido",
+      "titulo": "Un tipo que esconde una referencia",
+      "orden": "rustc --edition 2024 escondido.rs && ./escondido",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "hiding a lifetime"
+      }
+    }
+  ],
+  "determinista": true
+}

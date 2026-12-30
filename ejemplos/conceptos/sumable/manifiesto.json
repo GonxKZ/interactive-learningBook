@@ -1,0 +1,32 @@
+{
+  "id": "conceptos/sumable",
+  "titulo": "Qué se puede sumar",
+  "determinista": true,
+  "archivos": [
+    "sumable.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sumable",
+      "titulo": "Preguntar a cinco tipos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sumable.cpp -o sumable && ./sumable",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "short  false"
+        }
+      }
+    },
+    {
+      "id": "sumable-clang",
+      "titulo": "Preguntar a cinco tipos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sumable.cpp -o sumable && ./sumable",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "short  false"
+        }
+      }
+    }
+  ]
+}

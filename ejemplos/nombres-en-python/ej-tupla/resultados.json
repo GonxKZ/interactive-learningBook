@@ -1,0 +1,41 @@
+{
+  "id": "nombres-en-python/ej-tupla",
+  "huella": "ab29732ffc6b82595f5ded6b10f3cafa42c2affd5934f79bbddff9cf0b961ec0",
+  "huellas": {
+    "manifiesto": "28d32e521ebeeca7e8c658b63f8d1e110a06f1160b3d6013e834d6eafdc759d0",
+    "archivos": [
+      {
+        "nombre": "tupla.py",
+        "huella": "1ae803d03bc2777e3aa95919935b44dc1bfca545e1adf809c5cd5b9ddaf53d47"
+      },
+      {
+        "nombre": "por-dentro.py",
+        "huella": "dc5800bbc7b8a9e714a1f5358f6ecacde2b53b8ce88b9327f37c8d3b39d882a7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:36.376Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tupla",
+      "orden": "python3 tupla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "TypeError: 'tuple' object does not support item assignment\n([0, 3, 8],)\n",
+      "errores": ""
+    },
+    {
+      "id": "por-dentro",
+      "orden": "python3 por-dentro.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "([0, 3, 8],)\n",
+      "errores": "Traceback (most recent call last):\n  File \"por-dentro.py\", line 5, in <module>\n    t[0] = caja\n    ~^^^\nTypeError: 'tuple' object does not support item assignment\n"
+    }
+  ]
+}

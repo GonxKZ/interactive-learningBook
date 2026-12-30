@@ -1,0 +1,45 @@
+{
+  "id": "crdt/texto",
+  "huella": "7faef2cdd642b6506dd1db50453cbd89c25a684d72cf1198ac4564be1fbb4c3a",
+  "huellas": {
+    "manifiesto": "9984747dae2d9ca0755d5443632a947f7e36ae7d5d66decf0a714abc2c7f99d2",
+    "archivos": [
+      {
+        "nombre": "sitios.ts",
+        "huella": "384a28fac5466b49b609fd1827ef73c0d66f9c94ad5560e42d33c11d38c598a0"
+      },
+      {
+        "nombre": "lista.ts",
+        "huella": "11267de22df1dfe3a9f599c49946ab07e252b91c7df8ce72776d0146f608153e"
+      },
+      {
+        "nombre": "palabras.ts",
+        "huella": "8724979d7810ed71eef6fd5ac43012c881a8ac3c3944c4a05d2cd7114926ba1c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:30:52.279Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "sitios",
+      "orden": "node sitios.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana ve ABC, y Bea ve BCD\nles llega lo de la otra tal cual:\n  Ana ve ABDC, y Bea ve ABCD\nles llega transformado:\n  Ana ve ABCD, y Bea ve ABCD\ny si las dos escriben en el mismo sitio:\n  una ve ByxC, y la otra ve BxyC\n",
+      "errores": ""
+    },
+    {
+      "id": "palabras",
+      "orden": "node palabras.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con fracciones: plaenche\ncon la lista:   lechepan y lechepan\nletras seguidas que caben en un double: 53\n",
+      "errores": ""
+    }
+  ]
+}

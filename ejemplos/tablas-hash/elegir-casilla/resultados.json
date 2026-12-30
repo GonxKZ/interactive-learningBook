@@ -1,0 +1,52 @@
+{
+  "id": "tablas-hash/elegir-casilla",
+  "huella": "f84c699949d1104fda158b066c2c12aafa6514b25251e83abd3ba5d22c7c24b3",
+  "huellas": {
+    "manifiesto": "64aa667ceaf58a565678644d175494bd61a9be1bb4b0c33b37019a272d147819",
+    "archivos": [
+      {
+        "nombre": "elegir.cpp",
+        "huella": "cc9c99b12a0951ca2d2399bbb57877c8d12a20420e93e369f1676e82699ce577"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "resumen.awk",
+        "huella": "a81e9be228d870cec53e50e1eb1d30f4fab8bad1596821108ff4d2c364401349"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:01:02.113Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 28.99
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 elegir.cpp -o elegir && ./elegir 172933 131072 17 | tee medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nada 0.91\nmáscara 2.08\nproducto 5.06\ndivisión 15.74\nnada 0.97\nmáscara 2.09\nproducto 5.05\ndivisión 15.71\nnada 0.98\nmáscara 2.07\nproducto 5.03\ndivisión 15.71\nnada 0.91\nmáscara 2.12\nproducto 5.05\ndivisión 15.72\nnada 0.98\nmáscara 2.07\nproducto 5.04\ndivisión 15.71\nnada 0.89\nmáscara 2.12\nproducto 5.06\ndivisión 15.71\nnada 0.95\nmáscara 2.10\nproducto 5.04\ndivisión 15.73\nnada 1.03\nmáscara 2.07\nproducto 1060.72\ndivisión 15.79\nnada 0.88\nmáscara 2.07\nproducto 5.05\ndivisión 15.72\nnada 0.95\nmáscara 2.06\nproducto 5.03\ndivisión 15.72\nnada 0.90\nmáscara 2.09\nproducto 5.05\ndivisión 15.71\nnada 0.87\nmáscara 2.06\nproducto 5.08\ndivisión 15.71\nnada 1.09\nmáscara 2.06\nproducto 5.03\ndivisión 15.70\nnada 0.99\nmáscara 2.05\nproducto 5.05\ndivisión 15.70\nnada 0.97\nmáscara 2.03\nproducto 5.03\ndivisión 15.70\nnada 0.89\nmáscara 2.06\nproducto 5.03\ndivisión 15.71\nnada 0.99\nmáscara 2.07\nproducto 5.04\ndivisión 15.70\nnada 0.92\nmáscara 2.06\nproducto 5.05\ndivisión 15.71\nnada 0.89\nmáscara 2.05\nproducto 5.03\ndivisión 15.71\nnada 0.97\nmáscara 2.06\nproducto 5.12\ndivisión 22.18\nnada 0.93\nmáscara 2.06\nproducto 5.06\ndivisión 15.71\nnada 0.90\nmáscara 2.09\nproducto 5.06\ndivisión 15.70\nnada 0.93\nmáscara 2.11\nproducto 5.05\ndivisión 15.71\nnada 0.94\nmáscara 2.05\nproducto 5.03\ndivisión 15.75\nnada 1.11\nmáscara 2.11\nproducto 5.04\ndivisión 15.74\nnada 0.94\nmáscara 2.03\nproducto 5.04\ndivisión 15.70\nnada 0.85\nmáscara 2.03\nproducto 5.03\ndivisión 15.70\nnada 0.95\nmáscara 2.07\nproducto 5.03\ndivisión 15.71\nnada 0.88\nmáscara 2.06\nproducto 5.04\ndivisión 15.70\nnada 0.96\nmáscara 2.06\nproducto 5.04\ndivisión 15.70\nnada 0.90\nmáscara 2.06\nproducto 5.04\ndivisión 15.71\nnada 0.94\nmáscara 2.03\nproducto 5.03\ndivisión 15.71\nnada 1.05\nmáscara 2.08\nproducto 5.03\ndivisión 15.70\nnada 6.74\nmáscara 2.12\nproducto 5.03\ndivisión 15.70\nnada 0.98\nmáscara 2.13\nproducto 5.04\ndivisión 15.70\nnada 0.88\nmáscara 2.08\nproducto 5.04\ndivisión 15.71\nnada 0.88\nmáscara 2.08\nproducto 5.02\ndivisión 15.70\nnada 1.00\nmáscara 2.17\nproducto 5.03\ndivisión 15.70\nnada 1.02\nmáscara 2.09\nproducto 5.03\ndivisión 15.70\nnada 1.03\nmáscara 2.05\nproducto 5.03\ndivisión 15.70\n",
+      "errores": ""
+    },
+    {
+      "id": "resumen",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            ciclos por cuenta   sin el bucle\nnada                      0.8            0.0\nmáscara                  2.0            1.2\nproducto                  5.0            4.2\ndivisión                15.7           14.8\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "historia-de-c/orden-de-los-argumentos",
+  "huella": "6e43b6c10014a301fe563299ac00750370591cb96294b5b1589223e92b083928",
+  "huellas": {
+    "manifiesto": "686b86e299c6a9db06028ddb9c6648c66eb0c5cd088223dd3bcd9273bce37250",
+    "archivos": [
+      {
+        "nombre": "orden.c",
+        "huella": "e522be144c7d065dfe35ee868e3a3ad8e4fe38b752e0131091d632e2f20ce1ec"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:39:09.177Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra orden.c -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 1\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra orden.c -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2\n",
+      "errores": ""
+    }
+  ]
+}

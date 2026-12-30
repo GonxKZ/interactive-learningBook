@@ -1,0 +1,59 @@
+{
+  "id": "optimizacion/alias",
+  "huella": "0cd943c127e581c4bdc483413d340fe0543a5b00187d67213bbae2fa9114f2a8",
+  "huellas": {
+    "manifiesto": "31e0c70117270587280828eae4375d6ca2a6dddc06c708edb32f432fe1a1ae0e",
+    "archivos": [
+      {
+        "nombre": "borra.c",
+        "huella": "dd0a155415ee914c8ffdb0e95ae033d79312abefcb80c33de81cc08c8fbe94d9"
+      },
+      {
+        "nombre": "pregunta.c",
+        "huella": "0a27305cfa4807c1db97c060b0aab1ad9a22608983751d4e615c30177fc0ac31"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:52:27.351Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "opt": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra borra.c -o borra\n./borra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0 0 5 5 \n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - borra.c | sed '/^borra_floats/,$d' | grep -v '^\\s*\\.[a-z]\\|^\\s*#'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "borra:\n\tmov\teax, DWORD PTR [rsi]\n\ttest\teax, eax\n\tjle\t.L1\n\txor\teax, eax\n.L3:\n\tmov\tDWORD PTR [rdi+rax*4], 0\n\tadd\trax, 1\n\tcmp\tDWORD PTR [rsi], eax\n\tjg\t.L3\n.L1:\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-floats",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - borra.c | sed -n '/^borra_floats/,/^\\.LC/p' | grep -v '^\\s*\\.[a-z]\\|^\\s*#' | grep -v LC",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "borra_floats:\n\tmov\tedx, DWORD PTR [rsi]\n\ttest\tedx, edx\n\tjle\t.L6\n\tsal\trdx, 2\n\txor\tesi, esi\n\tjmp\tmemset@PLT\n.L6:\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "llvm",
+      "orden": "clang -std=c23 -O2 -Xclang -disable-llvm-passes -S -emit-llvm pregunta.c\nopt -passes='sroa,aa-eval' -evaluate-aa-metadata -print-all-alias-modref-info \\\n  -disable-output pregunta.ll 2>&1 | grep -E 'Function|load.*<->' |\n  sed -E 's/:? [0-9]* ?pointers.*//; s/, align 4, !tbaa ![0-9]+//g; s/, 0 call sites//; s/: 2$//; s/   +/  /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Function: dos_enteros\n  MustAlias:  %3 = load i32, ptr %0 <->   store i32 1, ptr %0\n  MayAlias:  %3 = load i32, ptr %0 <->   store i32 2, ptr %1\nFunction: con_restrict\n  MustAlias:  %3 = load i32, ptr %0 <->   store i32 1, ptr %0\n  NoAlias:  %3 = load i32, ptr %0 <->   store i32 2, ptr %1\nFunction: entero_y_float\n  MustAlias:  %3 = load i32, ptr %0 <->   store i32 1, ptr %0\n  NoAlias:  %3 = load i32, ptr %0 <->   store float 2.000000e+00, ptr %1\n",
+      "errores": ""
+    }
+  ]
+}

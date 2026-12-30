@@ -1,0 +1,70 @@
+{
+  "id": "dividir-un-sistema/usos",
+  "titulo": "Los niveles que salen de quién necesita a quién",
+  "archivos": [
+    "niveles.py",
+    "con-ciclo.txt",
+    "partido.txt",
+    "juego.txt",
+    "juego-partido.txt",
+    "juego-lienzo.txt"
+  ],
+  "pasos": [
+    {
+      "id": "con-ciclo",
+      "titulo": "Buscar los niveles con el registro entero",
+      "orden": "python3 niveles.py con-ciclo.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Hay un ciclo"
+        }
+      }
+    },
+    {
+      "id": "partido",
+      "titulo": "Lo mismo con el registro partido en dos",
+      "orden": "python3 niveles.py partido.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nivel 3"
+        }
+      }
+    },
+    {
+      "id": "juego",
+      "titulo": "Buscar el ciclo del juego",
+      "orden": "python3 niveles.py juego.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Hay un ciclo"
+        }
+      }
+    },
+    {
+      "id": "juego-partido",
+      "titulo": "El juego con el registro partido",
+      "orden": "python3 niveles.py juego-partido.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nivel 3"
+        }
+      }
+    },
+    {
+      "id": "juego-lienzo",
+      "titulo": "El juego con la ventana partida",
+      "orden": "python3 niveles.py juego-lienzo.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nivel 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

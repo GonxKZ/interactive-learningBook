@@ -1,0 +1,20 @@
+{
+  "id": "lisp/cola",
+  "titulo": "Diez millones de llamadas, en C",
+  "archivos": ["suma.c", "main.c"],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "La versión de cola, sin optimizar",
+      "orden": "gcc -std=c23 -O0 suma.c main.c -o suma && ./suma de-cola 1000 && ./suma de-cola 10000000",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    },
+    {
+      "id": "optimizando",
+      "titulo": "Las dos, optimizando",
+      "orden": "gcc -std=c23 -O2 suma.c main.c -o suma && ./suma de-cola 10000000 && ./suma con-pendiente 10000000",
+      "espera": { "clase": "exito", "salida": { "contiene": "50000005000000" } }
+    }
+  ],
+  "determinista": true
+}

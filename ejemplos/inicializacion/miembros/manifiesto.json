@@ -1,0 +1,21 @@
+{
+  "id": "inicializacion/miembros",
+  "titulo": "Dónde recibe un miembro su primer valor",
+  "archivos": [
+    "nave.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres naves",
+      "orden": "g++ -std=c++23 -Wall -Wextra nave.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 100 3\n70 100 1\n2 100 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

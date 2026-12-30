@@ -1,0 +1,25 @@
+{
+  "id": "rx-mitad-en-bytecode",
+  "titulo": "De qué trozo de `mitad` sale cada instrucción",
+  "archivo": "mitad.py",
+  "capas": [
+    {
+      "id": "bytecode",
+      "genera": "bytecode-cpython"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "de": "2 * 3",
+      "contiene": "LOAD_SMALL_INT",
+      "texto": "La multiplicación entera ha quedado en un número. La hizo el compilador."
+    },
+    {
+      "capa": "bytecode",
+      "de": "x > 2 * 3",
+      "contiene": "POP_JUMP_IF_FALSE",
+      "texto": "Saca de la pila lo que ha dejado la comparación. Si es falso, salta al `return 0`."
+    }
+  ]
+}

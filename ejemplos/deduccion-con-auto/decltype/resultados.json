@@ -1,0 +1,82 @@
+{
+  "id": "deduccion-con-auto/decltype",
+  "huella": "95876f5abf7b1dbd73b45ab6de35bf3c4082df5e5a7a24061d2881cc70980180",
+  "huellas": {
+    "manifiesto": "82ef186f484999328494d5b63fdee77261bd650a9dd94212f28631ca34a85459",
+    "archivos": [
+      {
+        "nombre": "tipo.hpp",
+        "huella": "12ddd9194e91f51afdcfdce69f8ecbb9b3ac11bcb3d33fd65bbd62e918925600"
+      },
+      {
+        "nombre": "nombres.cpp",
+        "huella": "ed1bdfad24f14db05f069d9d95ed013963b29999b928a48f445c35ce1080bcf0"
+      },
+      {
+        "nombre": "expresiones.cpp",
+        "huella": "e137cb687924a732175f0e659f5eaa5d3e4bed710c68aead5fe969363f2fa0fc"
+      },
+      {
+        "nombre": "suma.cpp",
+        "huella": "f9e9b3e53405bb88929a839dc12f68363c1d7f14d0bf1b4a56fca0ed5f2b25a6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:39:26.639Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "nombres",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombres.cpp -o nombres && ./nombres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int\nconst int&\nconst Punto\ndouble\ndouble (*)(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nombres.cpp -o nombres && ./nombres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int\nconst int &\nconst Punto\ndouble\ndouble (*)(int)\n",
+      "errores": "nombres.cpp:8:13: warning: variable 'punto' is not needed and will not be emitted [-Wunneeded-internal-declaration]\n    8 | Punto const punto{1.5, 2.5};\n      |             ^~~~~\n1 warning generated.\n"
+    },
+    {
+      "id": "expresiones",
+      "orden": "g++ -std=c++23 -Wall -Wextra expresiones.cpp -o expresiones && ./expresiones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "e                   decltype(e)     decltype((e))\nnumero              int             int&\npunto.x             double          const double&\nstd::move(numero)   int&&           int&&\nnumero + 1          int             int\n++numero            int&            int&\nnumero++            int             int\nnumero sigue valiendo 7\n",
+      "errores": ""
+    },
+    {
+      "id": "expresiones-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra expresiones.cpp -o expresiones && ./expresiones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "e                   decltype(e)     decltype((e))\nnumero              int             int &\npunto.x             double          const double &\nstd::move(numero)   int &&          int &&\nnumero + 1          int             int\n++numero            int &           int &\nnumero++            int             int\nnumero sigue valiendo 7\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-llamar",
+      "orden": "g++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "sin-llamar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

@@ -31,7 +31,13 @@ const montadas = Object.entries(montajes).flatMap(([ruta, modulo]) => {
   return lamina === undefined ? [] : [{ id: lamina.id, lamina, modulo }];
 });
 
-test.each(montadas)('$id se lee en todos sus pasos', { timeout: 60_000 }, ({ lamina, modulo }) => {
+/** La que lleva su guion escrito a mano pone ella sus cámaras: de esa se encarga `se-lee.prueba.ts`. */
+const conGuion = Object.keys(import.meta.glob('/contenido/laminas/*/guion.ts')).map((ruta) =>
+  ruta.split('/').at(-2),
+);
+const sinGuion = montadas.filter(({ id }) => !conGuion.includes(id));
+
+test.each(sinGuion)('$id se lee en todos sus pasos', { timeout: 60_000 }, ({ lamina, modulo }) => {
   expect(loQueNoSeLee(lamina, leerMontaje(modulo))).toEqual([]);
 });
 
@@ -70,13 +76,13 @@ describe('la medida', () => {
     expect(cortasEn(dos, MARCOS[1366])).toEqual([]);
   });
   it('da los píxeles que salen de una regla de tres', () => {
-    // En 270 px caben, con un poco de aire, las 40 unidades que las separan y lo que ocupa una. La letra mide 0,86.
+    // En 260 px caben, con un poco de aire, las 40 unidades que las separan y lo que ocupa una. La letra mide 0,86.
     const [corta] = lasQueNoLlegan(
       letrerosDe([placa('una', -20, 1), placa('otra', 20, 1)]),
       desdeArriba,
       MARCOS[320],
     );
-    expect(corta?.mide).toBeCloseTo((0.86 * 270 * 0.99) / (40 + anchoDeLetra('7', 1)), 3);
+    expect(corta?.mide).toBeCloseTo((0.86 * 260 * 0.99) / (40 + anchoDeLetra('7', 1)), 3);
   });
   it('lo que da la espalda no cuenta', () => {
     const dos = [placa('una', -20, 1), placa('otra', 20, 1, { giro: [180, 0, 0] })];
@@ -113,6 +119,17 @@ describe('la medida', () => {
   });
   it('si están lejos, tampoco', () => {
     expect(losQueSePisan({ solidos: dosTablas(1.2, 6), pose: deLado })).toEqual([]);
+  });
+  it('dos trozos seguidos de un renglón de código tampoco, porque la letra ocupa 0,43 del renglón', () => {
+    const ocho = (texto: string, x: number): Solido =>
+      placa(texto, x, 1, {
+        mide: [3.5, 1, 1],
+        impresos: [{ texto, en: [0, 0], cuerpo: 1, letra: 'codigo' }],
+      });
+    const separados = (cuanto: number): readonly string[] =>
+      losQueSePisan({ solidos: [ocho('Accept: ', 0), ocho('text/css', cuanto)], pose: desdeArriba });
+    expect(separados(8 * 0.43)).toEqual([]);
+    expect(separados(8 * 0.4)).toEqual(['«Accept: » y «text/css»']);
   });
   it('un recorte de papel tapa, y por sus huecos se ve', () => {
     const [abajo] = dosTablas(0, 0);

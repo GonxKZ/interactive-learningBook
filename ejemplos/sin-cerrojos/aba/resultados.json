@@ -1,0 +1,48 @@
+{
+  "id": "sin-cerrojos/aba",
+  "huella": "10908025102c85da639994ea79b0070fea608797b7f21ca41930e4878fb964c8",
+  "huellas": {
+    "manifiesto": "45f841d15985b630d496b1a0ca6f9e6f65d1b69c121f6f9e6ecaaf46a2d24e3f",
+    "archivos": [
+      {
+        "nombre": "contadas.h",
+        "huella": "6ecbf8cc832b14bd170f2b094c35560900aab4cb99c7f99bd9be699feb758257"
+      },
+      {
+        "nombre": "aba.cpp",
+        "huella": "2f3baca7c28f66d209ad10b3f4941a8f0fba659bbe873d296936ef499e9a60e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:52:10.142Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1401,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.96
+  },
+  "pasos": [
+    {
+      "id": "aba",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra aba.cpp -o aba && ./aba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin contador  quedan  1 de 64, 704191 el mismo en dos hilos, y da vueltas\ncon contador  quedan 64 de 64, 0 el mismo en dos hilos\n",
+      "errores": ""
+    },
+    {
+      "id": "con-tsan",
+      "orden": "g++ -std=c++23 -O2 -g -fsanitize=thread aba.cpp -o aba-t && ./aba-t && echo 'ThreadSanitizer no ha avisado de nada'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin contador  quedan  1 de 64, 216719 el mismo en dos hilos, y da vueltas\ncon contador  quedan 64 de 64, 0 el mismo en dos hilos\nThreadSanitizer no ha avisado de nada\n",
+      "errores": ""
+    }
+  ]
+}

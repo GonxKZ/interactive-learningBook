@@ -1,0 +1,33 @@
+{
+  "id": "propiedad-en-rust/sin-free",
+  "huella": "445f05680267dd3433c244a435de1811d8ae84da4cf8bf5f1eaca1a44b3fa0a7",
+  "huellas": {
+    "manifiesto": "02dd643bd24b6e48d0247182fa537ce0d41a391fc079ecabdcbded96b5106420",
+    "archivos": [
+      {
+        "nombre": "saludo.rs",
+        "huella": "ee3e0f9fb1480f7c93305a8e5f17738e51d52b090c87398a4808add0503154ac"
+      },
+      {
+        "nombre": "testigo.rs",
+        "huella": "2a6d3586c9ab9e630a65c6ad48cc9ba321194e7c56b06bc0c5cb02e48fdc9972"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:45.677Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 saludo.rs && ./saludo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza\n    [pide 4 bytes]\n    [pide 12 bytes]\n3 notas\n    [libera 12 bytes]\nhola\n    [libera 4 bytes]\nha terminado\n",
+      "errores": ""
+    }
+  ]
+}

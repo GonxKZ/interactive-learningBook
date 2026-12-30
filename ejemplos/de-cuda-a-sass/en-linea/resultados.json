@@ -1,0 +1,79 @@
+{
+  "id": "de-cuda-a-sass/en-linea",
+  "huella": "f47f598cb969a3443034de1e0a65944875b4b7b909559e314fc0597b05823941",
+  "huellas": {
+    "manifiesto": "1cad25811b62592aa7e9c84ede16e20d81a99d0129416950f131c41b643ef339",
+    "archivos": [
+      {
+        "nombre": "carril.cu",
+        "huella": "5492da62a57cde45cbdc23ab29ad5de1afe7eba4879c0c8cf6945480c77ca0a0"
+      },
+      {
+        "nombre": "reloj.cu",
+        "huella": "489987acf3917810ca894ec7ad82941bc1cf839e4ce76c0e62e73d5a68f092c5"
+      },
+      {
+        "nombre": "mal.cu",
+        "huella": "6bac6d618f114b117ba487854de23131813fa9a2140ebda76eb2fe68a7786d53"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:57:55.854Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ptx",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx carril.cu -o - | sed -n '/entry/,/^}/p' | grep -v '^$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".visible .entry _Z5marcaPi(\n\t.param .u64 _Z5marcaPi_param_0\n)\n{\n\t.reg .b32 \t%r<4>;\n\t.reg .b64 \t%rd<5>;\n\tld.param.u64 \t%rd1, [_Z5marcaPi_param_0];\n\tcvta.to.global.u64 \t%rd2, %rd1;\n\t// begin inline asm\n\tmov.u32 %r1, %laneid;\n\t// end inline asm\n\tmad.lo.s32 \t%r2, %r1, 7, 1;\n\tmov.u32 \t%r3, %tid.x;\n\tmul.wide.u32 \t%rd3, %r3, 4;\n\tadd.s64 \t%rd4, %rd2, %rd3;\n\tst.global.u32 \t[%rd4], %r2;\n\tret;\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -cubin carril.cu -o carril.cubin\ncuobjdump -sass carril.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R5, SR_LANEID ;\n0020  MOV R0, 0x7 ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  MOV R3, 0x4 ;\n0050  S2R R2, SR_TID.X ;\n0060  IMAD R5, R5, R0, 0x1 ;\n0070  IMAD.WIDE.U32 R2, R2, R3, c[0x0][0x160] ;\n0080  STG.E [R2.64], R5 ;\n0090  EXIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-volatile",
+      "orden": "nvcc -std=c++20 -arch=sm_89 reloj.cu -o reloj && ./reloj",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha parado en el tope\n",
+      "errores": ""
+    },
+    {
+      "id": "ptx-sin-volatile",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx reloj.cu -o - | sed -n '/entry/,/^}/p' | sed -n '/begin inline/,/bra/p' | grep -v '^$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\t// begin inline asm\n\tmov.u32 %r5, %clock;\n\t// end inline asm\n\tsub.s32 \t%r8, %r5, %r5;\n$L__BB0_1:\n\tmov.u32 \t%r2, %r9;\n\tsetp.lt.s32 \t%p1, %r8, %r4;\n\tsetp.lt.u32 \t%p2, %r2, 10000000;\n\tand.pred  \t%p3, %p2, %p1;\n\tadd.s32 \t%r9, %r2, 1;\n\t@%p3 bra \t$L__BB0_1;\n",
+      "errores": ""
+    },
+    {
+      "id": "con-volatile",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DVOLATILE=volatile reloj.cu -o reloj && ./reloj",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha esperado y ha salido sola\n",
+      "errores": ""
+    },
+    {
+      "id": "mal",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx mal.cu -o mal.ptx && echo 'nvcc ha dejado el PTX sin quejarse'\nptxas -arch=sm_89 mal.ptx -o mal.cubin",
+      "codigoDeSalida": 255,
+      "senal": null,
+      "salida": "nvcc ha dejado el PTX sin quejarse\n",
+      "errores": "ptxas mal.ptx, line 27; error   : Not a name of any known instruction: 'ad'\nptxas fatal   : Ptx assembly aborted due to errors\n"
+    }
+  ]
+}

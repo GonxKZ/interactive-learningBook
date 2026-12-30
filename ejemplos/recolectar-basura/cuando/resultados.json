@@ -1,0 +1,29 @@
+{
+  "id": "recolectar-basura/cuando",
+  "huella": "e90263c456424a7fd2875852981f003ae1f6054b9a4dce9771345f0eb552b4f9",
+  "huellas": {
+    "manifiesto": "c9e12353a145db6105fc8fa88bdd274bc4c47d8091f5c798d985c0b409a09a42",
+    "archivos": [
+      {
+        "nombre": "cuando.py",
+        "huella": "b7e948eaf460ed82d6601038721014e907ec311e79eff287c4bf53d0830bb83d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:38.631Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cuando",
+      "orden": "python3 cuando.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     recogidas   visitas  lo más lleno\ncada 1000 nuevos           100   1100000         10900\nal crecer la mitad          65    468593         13935\nal doble                    37    275503         18023\nal cuádruple                16    143990         26022\n",
+      "errores": ""
+    }
+  ]
+}

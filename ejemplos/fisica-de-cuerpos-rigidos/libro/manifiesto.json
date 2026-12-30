@@ -1,0 +1,33 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/libro",
+  "titulo": "Un libro lanzado al aire alrededor de cada uno de sus tres ejes",
+  "archivos": [
+    "libro.cpp",
+    "tres.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con el momento angular constante",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror libro.cpp -o libro && ./libro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "voltereta      1.00   0.96  -0.91  -1.00  -0.98   0.80   1.00"
+        }
+      }
+    },
+    {
+      "id": "motor",
+      "titulo": "Como lo hacen muchos motores",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror libro.cpp -o libro && ./libro motor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9.6e-03"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

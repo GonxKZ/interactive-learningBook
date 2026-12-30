@@ -1,0 +1,42 @@
+{
+  "id": "salir-del-proceso/eco",
+  "huella": "301371e0d7e098f039d262fa2b7840bad58f664d8088d3e23d3169d698eb3df5",
+  "huellas": {
+    "manifiesto": "a0678f513e8399ec512bf5fe99d7cca64e53f2aee67b3fe56e9b637ae2935de4",
+    "archivos": [
+      {
+        "nombre": "eco.c",
+        "huella": "a24e5a8ad2b7a84ec59bd8a38e3066392c61c0c3aa39fe41def9bd794ea77633"
+      },
+      {
+        "nombre": "cliente.c",
+        "huella": "d45cba6fa4c9c541403086f6ab6c0c7d7550653ee92d0305d64c4825fcbaef9c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:11.413Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 eco.c -o eco && gcc -std=gnu23 -Wall -Wno-unused-result -O1 cliente.c -o cliente && (./eco & ./cliente; wait)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mando uno, vuelve uno\nmando dos, vuelve dos\nmando tres, vuelve tres\n",
+      "errores": ""
+    },
+    {
+      "id": "strace",
+      "orden": "(strace -o servidor.txt ./eco & ./cliente > /dev/null; wait); sed -n '/^socket/,/^close(3/p' servidor.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "socket(AF_INET, SOCK_STREAM, IPPROTO_IP) = 3\nbind(3, {sa_family=AF_INET, sin_port=htons(7777), sin_addr=inet_addr(\"127.0.0.1\")}, 16) = 0\nlisten(3, 16)                           = 0\naccept(3, NULL, NULL)                   = 4\nread(4, \"uno\", 512)                     = 3\nwrite(4, \"uno\", 3)                      = 3\nread(4, \"dos\", 512)                     = 3\nwrite(4, \"dos\", 3)                      = 3\nread(4, \"tres\", 512)                    = 4\nwrite(4, \"tres\", 4)                     = 4\nread(4, \"\", 512)                        = 0\nclose(4)                                = 0\nclose(3)                                = 0\n",
+      "errores": ""
+    }
+  ]
+}

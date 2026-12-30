@@ -1,0 +1,384 @@
+{
+  "herramientas": ["rustc 1.98.1 (48a229cea 2026-09-01)"],
+  "mensajes": [
+    "error[E0369]: binary operation `>` cannot be applied to type `T`\n  --> caso.rs:19:10\n   |\n19 |     if a > b { return a; }\n   |        - ^ - T\n   |        |\n   |        T\n   |\nhelp: consider restricting type parameter `T` with trait `PartialOrd`\n   |\n18 | fn mayor<T: std::cmp::PartialOrd>(a: T, b: T) -> T {\n   |           ++++++++++++++++++++++\n\nerror[E0369]: binary operation `>` cannot be applied to type `T`\n  --> caso.rs:20:10\n   |\n20 |     if b > a { return b; }\n   |        - ^ - T\n   |        |\n   |        T\n   |\nhelp: consider restricting type parameter `T` with trait `PartialOrd`\n   |\n18 | fn mayor<T: std::cmp::PartialOrd>(a: T, b: T) -> T {\n   |           ++++++++++++++++++++++\n\nerror[E0599]: no method named `mostrar` found for type parameter `T` in the current scope\n  --> caso.rs:21:7\n   |\n18 | fn mayor<T>(a: T, b: T) -> T {\n   |          - method `mostrar` not found for this type parameter\n...\n21 |     a.mostrar();\n   |       ^^^^^^^ method not found in `T`\n   |\n   = help: items from traits can only be used if the type parameter is bounded by the trait\nhelp: the following trait defines an item `mostrar`, perhaps you need to restrict type parameter `T` with it:\n   |\n18 | fn mayor<T: Mostrable>(a: T, b: T) -> T {\n   |           +++++++++++\n\nerror: aborting due to 3 previous errors\n\nSome errors have detailed explanations: E0369, E0599.\nFor more information about an error, try `rustc --explain E0369`.",
+    "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope\n  --> caso.rs:21:7\n   |\n18 | fn mayor<T: PartialOrd>(a: T, b: T) -> T {\n   |          - method `mostrar` not found for this type parameter\n...\n21 |     a.mostrar();\n   |       ^^^^^^^ method not found in `T`\n   |\n   = help: items from traits can only be used if the type parameter is bounded by the trait\nhelp: the following trait defines an item `mostrar`, perhaps you need to restrict type parameter `T` with it:\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                        +++++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.",
+    "error[E0369]: binary operation `>` cannot be applied to type `T`\n  --> caso.rs:19:10\n   |\n19 |     if a > b { return a; }\n   |        - ^ - T\n   |        |\n   |        T\n   |\nhelp: consider further restricting type parameter `T` with trait `PartialOrd`\n   |\n18 | fn mayor<T: Mostrable + std::cmp::PartialOrd>(a: T, b: T) -> T {\n   |                       ++++++++++++++++++++++\n\nerror[E0369]: binary operation `>` cannot be applied to type `T`\n  --> caso.rs:20:10\n   |\n20 |     if b > a { return b; }\n   |        - ^ - T\n   |        |\n   |        T\n   |\nhelp: consider further restricting type parameter `T` with trait `PartialOrd`\n   |\n18 | fn mayor<T: Mostrable + std::cmp::PartialOrd>(a: T, b: T) -> T {\n   |                       ++++++++++++++++++++++\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0369`.",
+    "error[E0277]: the trait bound `Sello: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Sello { n: 7 }, Sello { n: 9 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Sello`\n  --> caso.rs:10:1\n   |\n10 | struct Sello { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "error[E0277]: the trait bound `Sello: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Sello { n: 7 }, Sello { n: 7 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Sello`\n  --> caso.rs:10:1\n   |\n10 | struct Sello { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "error[E0277]: the trait bound `Carta: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Carta { n: 7 }, Carta { n: 9 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Carta`\n  --> caso.rs:14:1\n   |\n14 | struct Carta { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "error[E0277]: the trait bound `Carta: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Carta { n: 7 }, Carta { n: 7 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Carta`\n  --> caso.rs:14:1\n   |\n14 | struct Carta { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "error[E0277]: can't compare `Punto` with `Punto`\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 9 }).n);\n   |                    ^^^^^ no implementation for `Punto < Punto` and `Punto > Punto`\n   |\n   = help: the trait `PartialOrd` is not implemented for `Punto`\nnote: required by a bound in `mayor`\n  --> caso.rs:18:13\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |             ^^^^^^^^^^ required by this bound in `mayor`\nhelp: consider annotating `Punto` with `#[derive(PartialOrd)]`\n   |\n16 + #[derive(PartialOrd)]\n17 | struct Punto { n: i32 }\n   |\n\nerror[E0277]: the trait bound `Punto: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 9 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Punto`\n  --> caso.rs:16:1\n   |\n16 | struct Punto { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "error[E0277]: can't compare `Punto` with `Punto`\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 7 }).n);\n   |                    ^^^^^ no implementation for `Punto < Punto` and `Punto > Punto`\n   |\n   = help: the trait `PartialOrd` is not implemented for `Punto`\nnote: required by a bound in `mayor`\n  --> caso.rs:18:13\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |             ^^^^^^^^^^ required by this bound in `mayor`\nhelp: consider annotating `Punto` with `#[derive(PartialOrd)]`\n   |\n16 + #[derive(PartialOrd)]\n17 | struct Punto { n: i32 }\n   |\n\nerror[E0277]: the trait bound `Punto: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 7 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Punto`\n  --> caso.rs:16:1\n   |\n16 | struct Punto { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0277`."
+  ],
+  "casos": [
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 45,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 45,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 45,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 45,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 45,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 45,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 45,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 45,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+          "largo": 18,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+          "largo": 18,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+          "largo": 18,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+          "largo": 18,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+          "largo": 18,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+          "largo": 18,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+          "largo": 18,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+          "largo": 18,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 29,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 29,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 29,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 29,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 29,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 29,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 29,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+          "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+          "largo": 29,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["println!(\"{}\", mayor(Sello { n: 7 }, Sello { n: 9 }).n);"],
+          "mensaje": "error[E0277]: the trait bound `Sello: Mostrable` is not satisfied",
+          "largo": 25,
+          "entero": 3
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["println!(\"{}\", mayor(Sello { n: 7 }, Sello { n: 7 }).n);"],
+          "mensaje": "error[E0277]: the trait bound `Sello: Mostrable` is not satisfied",
+          "largo": 25,
+          "entero": 4
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["println!(\"{}\", mayor(Carta { n: 7 }, Carta { n: 9 }).n);"],
+          "mensaje": "error[E0277]: the trait bound `Carta: Mostrable` is not satisfied",
+          "largo": 25,
+          "entero": 5
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["println!(\"{}\", mayor(Carta { n: 7 }, Carta { n: 7 }).n);"],
+          "mensaje": "error[E0277]: the trait bound `Carta: Mostrable` is not satisfied",
+          "largo": 25,
+          "entero": 6
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 9 }).n);"],
+          "mensaje": "error[E0277]: can't compare `Punto` with `Punto`",
+          "largo": 43,
+          "entero": 7
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 7 }).n);"],
+          "mensaje": "error[E0277]: can't compare `Punto` with `Punto`",
+          "largo": 43,
+          "entero": 8
+        }
+      ],
+      "salida": ""
+    }
+  ]
+}

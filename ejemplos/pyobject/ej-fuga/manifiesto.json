@@ -1,0 +1,33 @@
+{
+  "id": "pyobject/ej-fuga",
+  "titulo": "Cien ventanas cerradas",
+  "archivos": [
+    "fuga.py",
+    "debil.py"
+  ],
+  "pasos": [
+    {
+      "id": "fuga",
+      "titulo": "Con el ciclo",
+      "orden": "python3 fuga.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cien ventanas cerradas: 100 MB\ntras recolectar: 0 MB"
+        }
+      }
+    },
+    {
+      "id": "debil",
+      "titulo": "Con una referencia débil",
+      "orden": "python3 debil.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cien ventanas cerradas: 0 MB"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

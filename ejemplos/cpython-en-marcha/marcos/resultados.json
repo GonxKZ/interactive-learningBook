@@ -1,0 +1,48 @@
+{
+  "id": "cpython-en-marcha/marcos",
+  "huella": "6b93223affd0822fcc0378884e8f582efdf444ff113b45f051c17639e3a52142",
+  "huellas": {
+    "manifiesto": "8e9ccb9a873073c04268e84b4c8dbd5f0e9d1f99a7b92a20fd4e60b8100b219b",
+    "archivos": [
+      {
+        "nombre": "hondo.py",
+        "huella": "6973fce6e4b7ef5da9b8309e6a4f60698ae6bc4b331bda5aef14ca3407e46cc7"
+      },
+      {
+        "nombre": "generador.py",
+        "huella": "17af214b0e4dd4d9d4aefb9600eb0f52c40681d5d8e571f45a07e1daf9c952b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:19:08.865Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.44
+  },
+  "pasos": [
+    {
+      "id": "hondo",
+      "orden": "python3 hondo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de Python a Python: 200000\npasando por C: Stack overflow (used 8161 kB)\n",
+      "errores": ""
+    },
+    {
+      "id": "generador",
+      "orden": "python3 generador.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aún no ha empezado: {'hasta': 3}\na la mitad:         {'hasta': 3, 'n': 1}\ndos variables:  200 bytes\nocho variables: 248 bytes\n",
+      "errores": ""
+    }
+  ]
+}

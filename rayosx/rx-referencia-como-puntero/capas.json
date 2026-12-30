@@ -1,0 +1,49 @@
+{"id":"rx-referencia-como-puntero","huella":"1bf23959f627ec9c6fdb1b20ea9a803de9b659dd40ce77269bda8507de0fe109","huellas":{"manifiesto":"fda884d54ac5ad95a3b16627ab0461de5798cb31e5303936a0cca1e20158fbad","archivos":[{"nombre":"poner.cpp","huella":"3dd67be0169681688c621a55bd22513ca9ea0f10cd9018f644a2259f5110b633"}]},"generado":"2026-12-23T06:47:02.018Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"ir-o2","profundidad":"intermedia","variante":"Clang 21.1 · -O2","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O2 -fno-discard-value-names -S -emit-llvm -o - poner.cpp"},"lineas":[
+{"texto":"define dso_local void @_Z20poner_por_referenciaRi(ptr noundef nonnull writeonly align 4 captures(none) dereferenceable(4) initializes((0, 4)) %nota) local_unnamed_addr {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":37}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  store i32 7, ptr %nota, align 4","origenes":[{"linea":1,"columna":40,"lineaFinal":1,"columnaFinal":48}]},
+{"texto":"  ret void","origenes":[{"linea":1,"columna":50,"lineaFinal":1,"columnaFinal":51}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"define dso_local void @_Z17poner_por_punteroPi(ptr noundef writeonly captures(none) initializes((0, 4)) %nota) local_unnamed_addr {","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":34}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  store i32 7, ptr %nota, align 4","origenes":[{"linea":3,"columna":37,"lineaFinal":3,"columnaFinal":46}]},
+{"texto":"  ret void","origenes":[{"linea":3,"columna":48,"lineaFinal":3,"columnaFinal":49}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"define dso_local noundef range(i32 -2147483647, -2147483648) i32 @_Z5locali(i32 noundef %nota) local_unnamed_addr {","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %add = add nsw i32 %nota, 1","origenes":[{"linea":7,"columna":5,"lineaFinal":7,"columnaFinal":14}]},
+{"texto":"  ret i32 %add","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":16}]},
+{"texto":"}","origenes":[]}
+]},
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fcf-protection=none -masm=intel -S -o - poner.cpp"},"lineas":[
+{"texto":"_Z20poner_por_referenciaRi:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":37}]},
+{"texto":"\tmov\tDWORD PTR [rdi], 7","origenes":[{"linea":1,"columna":40,"lineaFinal":1,"columnaFinal":48}]},
+{"texto":"\tret","origenes":[{"linea":1,"columna":50,"lineaFinal":1,"columnaFinal":51}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z17poner_por_punteroPi:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":34}]},
+{"texto":"\tmov\tDWORD PTR [rdi], 7","origenes":[{"linea":3,"columna":37,"lineaFinal":3,"columnaFinal":46}]},
+{"texto":"\tret","origenes":[{"linea":3,"columna":48,"lineaFinal":3,"columnaFinal":49}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z5locali:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"\tlea\teax, 1[rdi]","origenes":[{"linea":7,"columna":5,"lineaFinal":7,"columnaFinal":14}]},
+{"texto":"\tret","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]}
+]},
+{"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fcf-protection=none -c -o poner.o poner.cpp && objdump -drw poner.o"},"lineas":[
+{"texto":"0000000000000000 <_Z20poner_por_referenciaRi>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":37}]},
+{"texto":"   0:\tc7 07 07 00 00 00    \tmovl   $0x7,(%rdi)","origenes":[{"linea":1,"columna":40,"lineaFinal":1,"columnaFinal":48}]},
+{"texto":"   6:\tc3                   \tret","origenes":[{"linea":1,"columna":50,"lineaFinal":1,"columnaFinal":51}]},
+{"texto":"   7:\t66 0f 1f 84 00 00 00 00 00 \tnopw   0x0(%rax,%rax,1)","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"0000000000000010 <_Z17poner_por_punteroPi>:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":34}]},
+{"texto":"  10:\tc7 07 07 00 00 00    \tmovl   $0x7,(%rdi)","origenes":[{"linea":3,"columna":37,"lineaFinal":3,"columnaFinal":46}]},
+{"texto":"  16:\tc3                   \tret","origenes":[{"linea":3,"columna":48,"lineaFinal":3,"columnaFinal":49}]},
+{"texto":"  17:\t66 0f 1f 84 00 00 00 00 00 \tnopw   0x0(%rax,%rax,1)","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"0000000000000020 <_Z5locali>:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"  20:\t8d 47 01             \tlea    0x1(%rdi),%eax","origenes":[{"linea":7,"columna":5,"lineaFinal":7,"columnaFinal":14}]},
+{"texto":"  23:\tc3                   \tret","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]}
+]}
+]}

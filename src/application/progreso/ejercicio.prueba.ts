@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loQueHizo } from './ejercicio.ts';
+import { juntar, loQueHizo } from './ejercicio.ts';
 import type { Marca } from './progreso.ts';
 
 const SOMBRA = 'ejercicio:ambito-y-vida/sombra' as const;
@@ -22,5 +22,17 @@ describe('lo que el lector hizo en un ejercicio', () => {
     ];
     expect(loQueHizo(marcas, SOMBRA)).toEqual({ respuesta: 'Está en el bloque', resuelto: false });
     expect(loQueHizo(marcas.slice(1), SOMBRA)).toEqual({ respuesta: '', resuelto: false });
+  });
+});
+
+describe('juntar dos respuestas', () => {
+  it('quedan las dos, la nueva detrás', () => {
+    expect(juntar('Está en el bloque', 'x')).toBe('Está en el bloque\n\nx');
+  });
+
+  it('si la nueva ya lleva la de antes, o no había nada, basta con ella', () => {
+    expect(juntar('Está en', 'Está en el bloque')).toBe('Está en el bloque');
+    expect(juntar('', 'x')).toBe('x');
+    expect(juntar('x\n', 'x')).toBe('x');
   });
 });

@@ -1,0 +1,41 @@
+{
+  "id": "pyobject/cabecera",
+  "huella": "bf4a3d67ab1b58394047d7598ec4b54850d44d0e4a92f8ed681d97be91cb1c25",
+  "huellas": {
+    "manifiesto": "8a77b724f334ad7fbe83ef2d1b4a0d72ac4141591adf7f0d74f0736d852f309d",
+    "archivos": [
+      {
+        "nombre": "mirar.py",
+        "huella": "9c0505954cf18aa707be5fa2effb123eea6de6fd6101df0caa89c8ec8ac166c1"
+      },
+      {
+        "nombre": "plano.py",
+        "huella": "0f08735d33471e97f120220c21ba639c946405ffd1b4496ecd52f73b7890fd30"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:59:52.461Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "python3 mirar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primera palabra: 1\nprimera palabra: 2\nla segunda es su tipo: True\ny la de un 5, el suyo: True\n",
+      "errores": ""
+    },
+    {
+      "id": "plano",
+      "orden": "python3 plano.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sitio para 3 y ocupados 2\na +24 está v: True\na +32 está x: 0.5\na +40, nada: 0\nmarcas del 5: 5\netiqueta del 5: 12\n",
+      "errores": ""
+    }
+  ]
+}

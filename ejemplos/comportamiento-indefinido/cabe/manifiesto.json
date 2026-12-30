@@ -1,0 +1,19 @@
+{
+  "id": "comportamiento-indefinido/cabe",
+  "titulo": "Preguntar por el sitio que queda",
+  "archivos": ["cabe.c", "prueba.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "prueba",
+      "titulo": "Con el detector puesto",
+      "orden": "clang -std=c23 -fsanitize=undefined,address -fno-sanitize-recover=all cabe.c prueba.c -o prueba\n./prueba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4294967295: 1"
+        }
+      }
+    }
+  ]
+}

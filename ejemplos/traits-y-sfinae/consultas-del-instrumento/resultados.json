@@ -1,0 +1,38 @@
+{
+  "id": "traits-y-sfinae/consultas-del-instrumento",
+  "huella": "3a8483824419cabfcf9f249a8863f1ab5567589337464abcb879c8785596bd1c",
+  "huellas": {
+    "manifiesto": "ff450a29ad959b7126861fc0e24167235403efbbfd3e9dcb1b06c8c52d0ff391",
+    "archivos": [
+      {
+        "nombre": "consultas.cpp",
+        "huella": "87b79655aefd89bcb7d21aec946a01949ddc2022e86945edec3b575be3a40994"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T07:15:05.611Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra consultas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int: 00001111\nint const: 10001101\nint*: 01000001\nint const*: 01000001\nint* const: 11000001\nint&: 00100001\nint const&: 00100001\nint&&: 00100000\nbool: 00001101\nbool const: 10001101\nbool*: 01000001\nbool const*: 01000001\nbool* const: 11000001\nbool&: 00100001\nbool const&: 00100001\nbool&&: 00100000\nchar: 00001101\nchar const: 10001101\nchar*: 01000001\nchar const*: 01000001\nchar* const: 11000001\nchar&: 00100001\nchar const&: 00100001\nchar&&: 00100000\ndouble: 00000101\ndouble const: 10000101\ndouble*: 01000001\ndouble const*: 01000001\ndouble* const: 11000001\ndouble&: 00100001\ndouble const&: 00100001\ndouble&&: 00100000\nstring: 00010001\nstring const: 10010001\nstring*: 01000001\nstring const*: 01000001\nstring* const: 11000001\nstring&: 00100001\nstring const&: 00100001\nstring&&: 00100000\nunique_ptr<int>: 00010000\nunique_ptr<int> const: 10010000\nunique_ptr<int>*: 01000001\nunique_ptr<int> const*: 01000001\nunique_ptr<int>* const: 11000001\nunique_ptr<int>&: 00100001\nunique_ptr<int> const&: 00100001\nunique_ptr<int>&&: 00100000\nvector<unique_ptr<int>>: 00010001\nvector<unique_ptr<int>> const: 10010001\nvector<unique_ptr<int>>*: 01000001\nvector<unique_ptr<int>> const*: 01000001\nvector<unique_ptr<int>>* const: 11000001\nvector<unique_ptr<int>>&: 00100001\nvector<unique_ptr<int>> const&: 00100001\nvector<unique_ptr<int>>&&: 00100000\nremove_const_t<int const> -> int: si\nremove_pointer_t<int*> -> int: si\nremove_pointer_t<int const*> -> int const: si\nremove_const_t<int* const> -> int*: si\nremove_reference_t<int&> -> int: si\nremove_reference_t<int const&> -> int const: si\nremove_reference_t<int&&> -> int: si\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra consultas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int: 00001111\nint const: 10001101\nint*: 01000001\nint const*: 01000001\nint* const: 11000001\nint&: 00100001\nint const&: 00100001\nint&&: 00100000\nbool: 00001101\nbool const: 10001101\nbool*: 01000001\nbool const*: 01000001\nbool* const: 11000001\nbool&: 00100001\nbool const&: 00100001\nbool&&: 00100000\nchar: 00001101\nchar const: 10001101\nchar*: 01000001\nchar const*: 01000001\nchar* const: 11000001\nchar&: 00100001\nchar const&: 00100001\nchar&&: 00100000\ndouble: 00000101\ndouble const: 10000101\ndouble*: 01000001\ndouble const*: 01000001\ndouble* const: 11000001\ndouble&: 00100001\ndouble const&: 00100001\ndouble&&: 00100000\nstring: 00010001\nstring const: 10010001\nstring*: 01000001\nstring const*: 01000001\nstring* const: 11000001\nstring&: 00100001\nstring const&: 00100001\nstring&&: 00100000\nunique_ptr<int>: 00010000\nunique_ptr<int> const: 10010000\nunique_ptr<int>*: 01000001\nunique_ptr<int> const*: 01000001\nunique_ptr<int>* const: 11000001\nunique_ptr<int>&: 00100001\nunique_ptr<int> const&: 00100001\nunique_ptr<int>&&: 00100000\nvector<unique_ptr<int>>: 00010001\nvector<unique_ptr<int>> const: 10010001\nvector<unique_ptr<int>>*: 01000001\nvector<unique_ptr<int>> const*: 01000001\nvector<unique_ptr<int>>* const: 11000001\nvector<unique_ptr<int>>&: 00100001\nvector<unique_ptr<int>> const&: 00100001\nvector<unique_ptr<int>>&&: 00100000\nremove_const_t<int const> -> int: si\nremove_pointer_t<int*> -> int: si\nremove_pointer_t<int const*> -> int const: si\nremove_const_t<int* const> -> int*: si\nremove_reference_t<int&> -> int: si\nremove_reference_t<int const&> -> int const: si\nremove_reference_t<int&&> -> int: si\n",
+      "errores": ""
+    }
+  ]
+}

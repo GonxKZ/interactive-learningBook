@@ -1,0 +1,54 @@
+{
+  "id": "caminos-y-flujos/cuentas",
+  "titulo": "Las esquinas que se cierran",
+  "archivos": [
+    "ciudad.hpp",
+    "dos-lados.hpp",
+    "cuentas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "viajes",
+      "titulo": "Veinte viajes por una ciudad de cuatro millones de esquinas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuentas.cpp -o cuentas && ./cuentas viajes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "viajes en los que no coinciden: 0"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "parecidas",
+      "titulo": "Los mismos, con todas las calles casi iguales",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuentas.cpp -o cuentas && ./cuentas parecidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "viajes en los que no coinciden: 0"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "exagerar",
+      "titulo": "Diciendo que falta más de lo que falta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuentas.cpp -o cuentas && ./cuentas exagerar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "       10       1352908     24733    0.0 %"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

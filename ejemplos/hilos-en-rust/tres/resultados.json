@@ -1,0 +1,87 @@
+{
+  "id": "hilos-en-rust/tres",
+  "huella": "c537d4a5b74fba744e209c080cbfef55db475df28ae9009f69100b9f55ad429f",
+  "huellas": {
+    "manifiesto": "c042adb86e443e11bae5f23f4123f6ba5c0c1eafc877a8ee3388335d28d49f65",
+    "archivos": [
+      {
+        "nombre": "Contador.java",
+        "huella": "30fcfde28061161de38733d1446a8d9117df8bc0462cf8af9afb442b4b51e570"
+      },
+      {
+        "nombre": "contador.cpp",
+        "huella": "b1dd7f99df0bcbddb213c6998ea0efc1c200debb2a0a269e4dec2b13af2ea1bf"
+      },
+      {
+        "nombre": "contador.rs",
+        "huella": "8c4db83672b4e66ad8532ba4956a24388cb5cfa197569a00cbb314b26b3fa106"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:41:46.363Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 30.44
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac Contador.java && java -Xint Contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1982104\n1904951\n2278267\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -O0 -pthread contador.cpp -o sin && for i in 1 2 3; do ./sin; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2694413\n1276333\n983317\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-o2",
+      "orden": "g++ -std=c++23 -O2 -pthread contador.cpp -o con && for i in 1 2 3; do ./con; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4000000\n4000000\n4000000\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-ensamblador",
+      "orden": "g++ -std=c++23 -O2 -S contador.cpp -o - | grep 1000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\taddl\t$1000000, (%rax)\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-detector",
+      "orden": "g++ -std=c++23 -g -O1 -fsanitize=thread -pthread contador.cpp -o mirado && ./mirado 2>&1 | grep -m 1 'data race' | sed 's/ (pid.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "WARNING: ThreadSanitizer: data race\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 contador.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `total` as mutable more than once at a time\n  --> contador.rs:7:26\n   |\n 5 |       thread::scope(|ambito| {\n   |                      ------ has type `&'1 Scope<'1, '_>`\n 6 |           for _ in 0..4 {\n 7 |               ambito.spawn(|| {\n   |               -            ^^ `total` was mutably borrowed here in the previous iteration of the loop\n   |  _____________|\n   | |\n 8 | |                 for _ in 0..1_000_000 {\n 9 | |                     total += 1;\n   | |                     ----- borrows occur due to use of `total` in closure\n10 | |                 }\n11 | |             });\n   | |______________- argument requires that `total` is borrowed for `'1`\n   |\nnote: requirement that the value outlives `'1` introduced here\n  --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/scoped.rs:203:34\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    }
+  ]
+}

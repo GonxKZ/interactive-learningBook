@@ -1,0 +1,88 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/observadores",
+  "titulo": "Un lienzo que avisa cuando cambia",
+  "archivos": [
+    "contar.hpp",
+    "lienzo.hpp",
+    "enlazado.hpp",
+    "con_huecos.hpp",
+    "registrar.cpp",
+    "a_mitad.cpp",
+    "colgado.cpp",
+    "colgado.sh",
+    "olvidado.py"
+  ],
+  "pasos": [
+    {
+      "id": "registrar",
+      "titulo": "Mil observadores en un vector y en una lista por dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror registrar.cpp -o registrar && ./registrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100000"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "a-mitad",
+      "titulo": "Darse de baja mientras se avisa a todos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror a_mitad.cpp -o a_mitad && ./a_mitad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ventana ayuda copia"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "aguantan",
+      "titulo": "Tres recorridos que aguantan las bajas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror a_mitad.cpp -o a_mitad && ./a_mitad bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "borra a la miniatura"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "colgado",
+      "titulo": "Avisar a un observador que ya no existe",
+      "orden": "bash colgado.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "heap-use-after-free"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "olvidado",
+      "titulo": "El panel cerrado que sigue apuntado",
+      "orden": "python3 olvidado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LienzoDebil"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

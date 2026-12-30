@@ -1,0 +1,20 @@
+{
+  "id": "genericos-en-java/antes",
+  "titulo": "Con conversiones a mano y con genéricos",
+  "archivos": ["antes/Cartel.java", "ahora/Cartel.java"],
+  "pasos": [
+    {
+      "id": "compara",
+      "titulo": "Los dos archivos .class, byte a byte",
+      "orden": "javac -Xlint:none -d antes antes/Cartel.java 2>/dev/null; javac -d ahora ahora/Cartel.java && cmp antes/Cartel.class ahora/Cartel.class && echo iguales && wc -c antes/Cartel.class ahora/Cartel.class | head -n 2",
+      "espera": { "clase": "exito", "salida": { "contiene": "iguales" } }
+    },
+    {
+      "id": "ejecuta",
+      "titulo": "Lo que imprimen",
+      "orden": "java -cp antes Cartel && java -cp ahora Cartel",
+      "espera": { "clase": "exito", "salida": { "contiene": "19" } }
+    }
+  ],
+  "determinista": true
+}

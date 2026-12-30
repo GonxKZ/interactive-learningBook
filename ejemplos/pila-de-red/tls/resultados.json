@@ -1,0 +1,92 @@
+{
+  "id": "pila-de-red/tls",
+  "huella": "c2f86faffe5ab49a6b23564e19b2dce89b00a536f65536a3e4443b6decf49d5d",
+  "huellas": {
+    "manifiesto": "374b5b4f789d51e92408fb4d80318b18088e2a2ed7aa29fa5f141c31a85b32d4",
+    "archivos": [
+      {
+        "nombre": "tls.py",
+        "huella": "1a38f66ef17fd62bf07143c44b1a24700348aa10a708190c6aa02a25e3eca549"
+      },
+      {
+        "nombre": "apretones.py",
+        "huella": "7dba8ac0d8ac3879e58b67cfe68f6337e015e5313ba97e3cc3f74a764138c498"
+      },
+      {
+        "nombre": "registro.py",
+        "huella": "cd642ba769b69f7f31dcab61b3bd0ec4d1c06f975bf6cfc8ae217f5a04522de7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:18.852Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 60.52
+  },
+  "pasos": [
+    {
+      "id": "certificado",
+      "orden": "openssl req -x509 -newkey rsa:2048 -nodes -keyout clave.pem -out certificado.pem -days 2 -subj /CN=servidor 2> /dev/null && ls certificado.pem",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "certificado.pem\n",
+      "errores": ""
+    },
+    {
+      "id": "tls-12",
+      "orden": "python3 apretones.py 1.2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "TLS 1.2, la primera vez\n  →  191 bytes (apretón de 191)\n  ← 1178 bytes (apretón de 70, apretón de 794, apretón de 305, apretón de 9)\n  →   93 bytes (apretón de 42, cambio de 6, apretón de 45)\n  ←  242 bytes (apretón de 191, cambio de 6, apretón de 45)\n  →   34 bytes (cifrado de 34)\n  esperas antes de mandar la petición: 2\nTLS 1.2, volviendo con la sesión guardada\n  →  517 bytes (apretón de 517)\n  ←  141 bytes (apretón de 90, cambio de 6, apretón de 45)\n  →   85 bytes (cambio de 6, apretón de 45, cifrado de 34)\n  esperas antes de mandar la petición: 1\n  sesión reutilizada: sí\n",
+      "errores": ""
+    },
+    {
+      "id": "tls-13",
+      "orden": "python3 apretones.py 1.3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "TLS 1.3, la primera vez\n  → 1460 bytes (apretón de 1460)\n  ← 2423 bytes (apretón de 1215, cambio de 6, cifrado de 28, cifrado de 814, cifrado de 286, cifrado de 74)\n  →  107 bytes (cambio de 6, cifrado de 74, cifrado de 27)\n  esperas antes de mandar la petición: 1\nTLS 1.3, volviendo con la sesión guardada\n  → 1731 bytes (apretón de 1731)\n  ← 1329 bytes (apretón de 1221, cambio de 6, cifrado de 28, cifrado de 74)\n  →  107 bytes (cambio de 6, cifrado de 74, cifrado de 27)\n  esperas antes de mandar la petición: 1\n  sesión reutilizada: sí\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "python3 registro.py bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«hola» y el salto son 5 bytes. El registro mide 27:\n17 03 03 00 16 9d 0e 94 d1 48 d1 08 e0 d0 ee 58 5e 9a 79 f2 c8 06 74 7e 32 30 45\n",
+      "errores": ""
+    },
+    {
+      "id": "de-mas",
+      "orden": "python3 registro.py de-mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     1 bytes: 1 registros, 22 de más\n   100 bytes: 1 registros, 22 de más\n  1400 bytes: 1 registros, 22 de más\n 16384 bytes: 1 registros, 22 de más\n 16385 bytes: 2 registros, 44 de más\n100000 bytes: 7 registros, 154 de más\n",
+      "errores": ""
+    },
+    {
+      "id": "falta",
+      "orden": "python3 registro.py falta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llegan 16405 bytes de 16406, y el programa lee 0\nllega el que faltaba, y el programa lee 16384\n",
+      "errores": ""
+    },
+    {
+      "id": "bit",
+      "orden": "python3 registro.py bit",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un bit cambiado por el camino: RECORD_LAYER_FAILURE\n",
+      "errores": ""
+    }
+  ]
+}

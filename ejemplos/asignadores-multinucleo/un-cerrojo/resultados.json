@@ -1,0 +1,52 @@
+{
+  "id": "asignadores-multinucleo/un-cerrojo",
+  "huella": "47c5bf36ffd9c3a1d7dcefcca946d431caa15ae1621ab165ae49b0a8476b1f53",
+  "huellas": {
+    "manifiesto": "fd149808442e439147ea9c6b0fab79b956352e15bad33d1e5ed24c5ca4a203c4",
+    "archivos": [
+      {
+        "nombre": "medir.h",
+        "huella": "c1a69caf45eb222f7526dc4c03a383e384716ad7a09672779a2e74d02107bfd9"
+      },
+      {
+        "nombre": "cerrojo.c",
+        "huella": "be79daef0afbbcdb6f0d2dfffd5e7aca7b2bd00d34a0a39d31c430e513a5c38e"
+      },
+      {
+        "nombre": "linea.c",
+        "huella": "960ad5587164404396651b699b4b8c738acecc62a88394861a657a9f92630e52"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:32:20.866Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.06
+  },
+  "pasos": [
+    {
+      "id": "cerrojo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cerrojo.c -o cerrojo && ./cerrojo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "millones de parejas por segundo, entre todos los hilos\nhilos   un cerrojo   una lista por hilo   malloc de glibc\n    1           24                  298                49\n    2            7                  505                94\n    4            7                  985               190\n",
+      "errores": ""
+    },
+    {
+      "id": "linea",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 linea.c -o linea && ./linea",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quién pide, y a quién                línea de caché\ncada hilo, a la fila de todos        la misma      4.56 ns por suma\ncada hilo, a malloc                  distintas     1.35 ns por suma\nmain pide los dos, a malloc          la misma      4.57 ns por suma\n",
+      "errores": ""
+    }
+  ]
+}

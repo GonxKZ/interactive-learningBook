@@ -1,0 +1,32 @@
+{
+  "id": "referencias/vidas-del-instrumento",
+  "titulo": "Cuánto dura un temporal según cómo se ligue",
+  "archivos": ["vidas.cpp"],
+  "pasos": [
+    {
+      "id": "gcc-cpp20",
+      "titulo": "Con GCC y C++20",
+      "orden": "g++ -std=c++20 -w vidas.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "bucle: nace muere apagado apagado }" } }
+    },
+    {
+      "id": "gcc-cpp23",
+      "titulo": "Con GCC y C++23",
+      "orden": "g++ -std=c++23 -w vidas.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "bucle: nace encendido encendido muere }" } }
+    },
+    {
+      "id": "clang-cpp20",
+      "titulo": "Con Clang y C++20",
+      "orden": "clang++ -std=c++20 -w vidas.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "bucle: nace muere apagado apagado }" } }
+    },
+    {
+      "id": "clang-cpp23",
+      "titulo": "Con Clang y C++23",
+      "orden": "clang++ -std=c++23 -w vidas.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "bucle: nace encendido encendido muere }" } }
+    }
+  ],
+  "determinista": true
+}

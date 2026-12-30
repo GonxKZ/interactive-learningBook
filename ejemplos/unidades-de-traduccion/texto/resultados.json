@@ -1,0 +1,110 @@
+{
+  "id": "unidades-de-traduccion/texto",
+  "huella": "cd16717d2714036951043aec684287192dc40192f685b57a3d7afa4e20c8a490",
+  "huellas": {
+    "manifiesto": "0cf5607806d85145ac0eaea44747be49573539a7bff0091c403d847efb06b521",
+    "archivos": [
+      {
+        "nombre": "tabla.c",
+        "huella": "b179cce439d4b1bdd1afd95d614098afb6e5e2d39d0c92c2a84a346a4788f2f8"
+      },
+      {
+        "nombre": "puntos.txt",
+        "huella": "1c3e44b57d4b852d1f02089828b2f1c8e90d1843e8011e28c9897209f64fb819"
+      },
+      {
+        "nombre": "incrusta.c",
+        "huella": "5ff6da1aa0fb014b00493362bf1d6dc9778e6cee359439de4d9cb325357ccc4f"
+      },
+      {
+        "nombre": "tamano.c",
+        "huella": "943ab8c45b942a4baea859e98341b1cdbfc69ba3aca84a4d1d5b3e57da3b72fc"
+      },
+      {
+        "nombre": "ausente.c",
+        "huella": "b4004eb44f94da21cf1939685b026caf14b1c196048e2e9f9abb8eb38dac68bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:46:05.260Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "gcc -std=c23 -Wall tabla.c -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1: x=0.0 y=1.0\n2: x=0.5 y=2.0\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla-pegada",
+      "orden": "gcc -std=c23 -E -P tabla.c | sed -n '/salida\\[\\]/,/};/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "static const struct punto salida[] = {\n{1, 0.0f, 1.0f},\n{2, 0.5f, 2.0f},\n};\n",
+      "errores": ""
+    },
+    {
+      "id": "incrusta",
+      "orden": "gcc -std=c23 -Wall incrusta.c -o incrusta && ./incrusta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 bytes: {1, 0.0f\n",
+      "errores": ""
+    },
+    {
+      "id": "incrusta-pegada",
+      "orden": "gcc -std=c23 -E -P incrusta.c | sed -n '/puntos\\[\\]/,/};/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "static const unsigned char puntos[] = {\n       123,49,44,32,48,46,48,102\n};\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano",
+      "orden": "gcc -std=c23 -c tamano.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tamano.c:1:11: error: missing binary operator before token ‘(’\n    1 | #if sizeof(int) == 4\n      |           ^\n"
+    },
+    {
+      "id": "tamano-clang",
+      "orden": "clang -std=c23 -c tamano.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tamano.c:1:5: error: function-like macro 'sizeof' is not defined\n    1 | #if sizeof(int) == 4\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "ausente",
+      "orden": "gcc -std=c23 -E -P ausente.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int sin_gravedad;\n",
+      "errores": ""
+    },
+    {
+      "id": "ausente-avisa",
+      "orden": "gcc -std=c23 -Wundef -c ausente.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "ausente.c:1:5: warning: ‘GRAVEDAD’ is not defined, evaluates to ‘0’ [-Wundef]\n    1 | #if GRAVEDAD == 0\n      |     ^~~~~~~~\n"
+    },
+    {
+      "id": "predefinidas",
+      "orden": "gcc -std=c23 -dM -E - < /dev/null > todas; wc -l < todas\ngrep -E '__(STDC_VERSION|SIZEOF_INT|x86_64|linux|GNUC)__ ' todas | sort",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "413\n#define __GNUC__ 15\n#define __SIZEOF_INT__ 4\n#define __STDC_VERSION__ 202311L\n#define __linux__ 1\n#define __x86_64__ 1\n",
+      "errores": ""
+    }
+  ]
+}

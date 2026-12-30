@@ -1,0 +1,51 @@
+{
+  "id": "type-id-y-const/superficial",
+  "titulo": "Un const que no llega al otro lado",
+  "determinista": true,
+  "archivos": [
+    "vista.cpp",
+    "profunda.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "vista",
+      "titulo": "Un miembro que es un puntero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra vista.cpp -o vista && ./vista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "101"
+        }
+      }
+    },
+    {
+      "id": "vista-clang",
+      "titulo": "Un miembro que es un puntero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vista.cpp -o vista && ./vista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "101"
+        }
+      }
+    },
+    {
+      "id": "profunda",
+      "titulo": "Dos versiones del acceso, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c profunda.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "read-only location"
+      }
+    },
+    {
+      "id": "profunda-clang",
+      "titulo": "Dos versiones del acceso, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c profunda.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "returns a const value"
+      }
+    }
+  ]
+}

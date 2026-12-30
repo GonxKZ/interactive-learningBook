@@ -1,0 +1,42 @@
+{
+  "id": "teoria-de-tipos/contar",
+  "huella": "8a8a993d72087a472acc12ffe211ebf98f8535b3184edd7806eebda55c1ba44f",
+  "huellas": {
+    "manifiesto": "3c7bc47fbe5f0abdd3c720ee5cc819371f596e4ce90e72f2673cac7efed7c198",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "5b0e463d41e049e6c428e96de32418312e0d93dd3d0fd715af159b6556b2fa15"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "7d23fed3e37c4697491b96fed6ad38171e2f014ac865b3124bea934e6d907afe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:23:14.159Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pair<Palo, bool>              8\nvariant<Palo, bool>           6\noptional<Palo>                5\npair<Palo, monostate>         4\noptional<pair<Palo, bool>>    9\n",
+      "errores": ""
+    },
+    {
+      "id": "contar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pair<Palo, bool>              8\nvariant<Palo, bool>           6\noptional<Palo>                5\npair<Palo, monostate>         4\noptional<pair<Palo, bool>>    9\n",
+      "errores": ""
+    }
+  ]
+}

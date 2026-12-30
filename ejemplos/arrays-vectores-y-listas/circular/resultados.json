@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/circular",
+  "huella": "dd4a4278607df4395e5bfed3fedd9ae3c874c1d001f82f40d44872d3c2c3893f",
+  "huellas": {
+    "manifiesto": "df3b890e6841257a043c15e07130b1e88144c35999893ea34cf5414831124d2e",
+    "archivos": [
+      {
+        "nombre": "circular.cpp",
+        "huella": "fda6efbe29d3e6bd00d1ef0efebeb42388d0b7194d78fb348e4dd168aa32abc6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:04:44.078Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 circular.cpp -o circular && ./circular",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de operaciones, y las dos colas dicen lo mismo\nla circular ha estado llena tras 111120 de ellas\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "deduccion-con-auto/marcas",
+  "titulo": "Una copia que no lo es",
+  "determinista": true,
+  "archivos": [
+    "marcas.cpp",
+    "con-bool.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "marcas",
+      "titulo": "Con auto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra marcas.cpp -o marcas && ./marcas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 4\nfalse false"
+        }
+      }
+    },
+    {
+      "id": "marcas-clang",
+      "titulo": "Con auto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra marcas.cpp -o marcas && ./marcas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 4\nfalse false"
+        }
+      }
+    },
+    {
+      "id": "con-bool",
+      "titulo": "Con bool, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-bool.cpp -o con-bool && ./con-bool",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 4\nfalse true"
+        }
+      }
+    },
+    {
+      "id": "con-bool-clang",
+      "titulo": "Con bool, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con-bool.cpp -o con-bool && ./con-bool",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 4\nfalse true"
+        }
+      }
+    }
+  ]
+}

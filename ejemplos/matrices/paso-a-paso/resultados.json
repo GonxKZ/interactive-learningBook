@@ -1,0 +1,50 @@
+{
+  "id": "matrices/paso-a-paso",
+  "huella": "a03942f1ad663f672cb9f612e17b5b211816a2c7debc1057ee4f9bbebf330960",
+  "huellas": {
+    "manifiesto": "ddaaf1c4e7c3132fcad25cd8a5d82829af3ed0a20ca81b264b215ddeaa5e6f9b",
+    "archivos": [
+      {
+        "nombre": "kernel.cu",
+        "huella": "4055c0262a7655e056dc6fe68acf7bf19c0e6d07def99013489aba0302901996"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "93dc4128f6a1f8b5f5dac063f1f102275628db45db0a2cbb7712d178c95acd25"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:15:44.486Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.69
+  },
+  "pasos": [
+    {
+      "id": "instrucciones",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin medir.cu -o v.cubin && cuobjdump -sass v.cubin | awk '/Function :/ { k = $NF; gsub(/.*CambiosL|EEEEvi.*/, \"\", k) } / FFMA / { f[k]++ } / LDS / { l[k]++ } / LDS\\.128 / { q[k]++ } / LDG\\.E / { g[k]++ } / LDG\\.E\\.128 / { h[k]++ } END { split(\"b0ELb0ELb0ELi16 b1ELb0ELb0ELi16 b1ELb1ELb0ELi16 b1ELb1ELb1ELi16\", o, \" \"); split(\"la version 5|  y el bucle desplegado|  y cargas globales de 16 bytes|  y A traspuesta, la 6\", t, \"|\"); printf \"%-34s %5s %5s %8s %6s %10s\\n\", \"\", \"FFMA\", \"LDS\", \"LDS.128\", \"LDG.E\", \"LDG.E.128\"; for (i = 1; i <= 4; i++) { k = o[i]; printf \"%-34s %5d %5d %8d %6d %10d\\n\", t[i], f[k], l[k], q[k], g[k], h[k] } }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                    FFMA   LDS  LDS.128  LDG.E  LDG.E.128\nla version 5                          64     8        2      8          0\n  y el bucle desplegado              512     0       32      8          0\n  y cargas globales de 16 bytes      512     0       32      0          2\n  y A traspuesta, la 6               512     0       32      0          2\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                       ms\nla version 5                         18.7\n  y el bucle desplegado              15.8\n  y cargas globales de 16 bytes      14.5\n  y A traspuesta, la 6               12.7\n  y warps de 32 x 64                 12.6\n  y warps de 64 x 32, la 7           11.8\n  y warps de 128 x 16                11.6\n",
+      "errores": ""
+    }
+  ]
+}

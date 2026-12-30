@@ -1,0 +1,28 @@
+{
+  "id": "contenedores/de-quien-es",
+  "huella": "eb4141f432992b51a8b4663cb63c2f0002742464c58a2135a7e687ceaa7faf95",
+  "huellas": {
+    "manifiesto": "5fa11fa37068dca8705a3bd4f2f8b5592398d4d46517e8925577a9b4660f6bba",
+    "archivos": [
+      {
+        "nombre": "dueno.sh",
+        "huella": "eaf7039f9c5abd2f997b8d0c701096b0e9172a7d65b176a653208fc464c624bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:19:08.380Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "sh dueno.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mio es de usuario, el 1000\n/usr/bin/ls es de nobody, el 65534\n/proc/1 es de usuario, el 1000\n",
+      "errores": ""
+    }
+  ]
+}

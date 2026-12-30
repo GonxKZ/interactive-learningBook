@@ -1,0 +1,35 @@
+{
+  "id": "cinco-arquitecturas/tipo-en-el-puntero",
+  "titulo": "La clase guardada en los siete bits de arriba del puntero",
+  "archivos": [
+    "etiqueta.hpp",
+    "pecera.hpp",
+    "cpu.cpp",
+    "gpu.cu"
+  ],
+  "pasos": [
+    {
+      "id": "cpu",
+      "titulo": "En la CPU",
+      "orden": "g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off cpu.cpp -o cpu && ./cpu | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a2bd5b39d8f947e472bac2754e16c64023920372e3e788c07002b4a831fcd6c1"
+        }
+      }
+    },
+    {
+      "id": "gpu",
+      "titulo": "La misma cabecera, en la GPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 --fmad=false -Xcompiler -ffp-contract=off gpu.cu -o gpu && ./gpu | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a2bd5b39d8f947e472bac2754e16c64023920372e3e788c07002b4a831fcd6c1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

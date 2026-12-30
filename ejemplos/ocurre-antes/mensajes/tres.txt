@@ -1,0 +1,7 @@
+ana   10:00  abre
+ana   10:02  envía uno
+ana   10:08  recibe tres
+bruno 10:04  recibe uno
+bruno 10:06  envía dos
+carla 10:03  envía tres
+carla 10:07  recibe dos

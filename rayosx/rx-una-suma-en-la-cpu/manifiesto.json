@@ -1,0 +1,11 @@
+{
+  "id": "rx-una-suma-en-la-cpu",
+  "titulo": "`s += x[i]`, del texto a los bytes",
+  "archivo": "suma.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
+    { "id": "ir", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O1" },
+    { "id": "x86", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O1 -fcf-protection=none" },
+    { "id": "bytes", "genera": "codigo-maquina", "compilador": "clang", "opciones": "-std=c23 -O1 -fcf-protection=none" }
+  ]
+}

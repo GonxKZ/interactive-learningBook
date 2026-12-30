@@ -1,0 +1,55 @@
+{
+  "id": "rasgos-en-rust/errores",
+  "titulo": "Devolver un error",
+  "archivos": [
+    "leer.rs",
+    "sin-from.rs",
+    "caja.rs",
+    "preguntar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "leer",
+      "titulo": "Un error propio",
+      "orden": "rustc --edition 2024 leer.rs && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un 70 se pasa de 10"
+        }
+      }
+    },
+    {
+      "id": "sin-from",
+      "titulo": "Sin la conversión",
+      "orden": "rustc --edition 2024 sin-from.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    },
+    {
+      "id": "caja",
+      "titulo": "Con Box<dyn Error>",
+      "orden": "rustc --edition 2024 caja.rs && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 bytes"
+        }
+      }
+    },
+    {
+      "id": "preguntar",
+      "titulo": "Preguntar de qué tipo es",
+      "orden": "rustc --edition 2024 preguntar.rs && ./preguntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no-existe.txt: es cosa del archivo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

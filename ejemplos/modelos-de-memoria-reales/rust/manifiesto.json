@@ -1,0 +1,43 @@
+{
+  "id": "modelos-de-memoria-reales/rust",
+  "titulo": "Un cerrojo de Rust, en dos procesadores",
+  "archivos": [
+    "cerrojo.rs"
+  ],
+  "pasos": [
+    {
+      "id": "x86",
+      "titulo": "En x86-64",
+      "orden": "rustc -O --crate-type=lib --emit=asm cerrojo.rs -o cerrojo.s && cat cerrojo.s | grep -vE '^\\s+\\.|^\\.L(func|tmp)|^\\s*(#|//|$)' | sed -E 's/\\s*(#|\\/\\/) .*//; s/\\t/    /; s/\\t/ /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "xchgb"
+        }
+      }
+    },
+    {
+      "id": "intermedio",
+      "titulo": "En el código intermedio",
+      "orden": "rustc -O --crate-type=lib --emit=llvm-ir cerrojo.rs -o cerrojo.ll && grep -E 'atomic' cerrojo.ll",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "store atomic i8 0, .* release"
+        }
+      }
+    },
+    {
+      "id": "arm",
+      "titulo": "En Arm",
+      "orden": "rustc -O --crate-type=lib --emit=llvm-ir cerrojo.rs -o cerrojo.ll && sed -i -E '/^target /d; s/\"target-cpu\"=\"[^\"]*\"//' cerrojo.ll && clang -Wno-override-module --target=aarch64-linux-gnu -O2 -S -o - cerrojo.ll | grep -vE '^\\s+\\.|^\\.L(func|tmp)|^\\s*(#|//|$)' | sed -E 's/\\s*(#|\\/\\/) .*//; s/\\t/    /; s/\\t/ /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "stlrb"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

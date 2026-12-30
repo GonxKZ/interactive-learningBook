@@ -1,0 +1,21 @@
+{
+  "id": "maquinas-de-8-y-16-bits/mosaicos",
+  "titulo": "Un nivel guardado como una lista de números",
+  "archivos": [
+    "nivel.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos trozos del mismo nivel",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror nivel.c -o nivel && ./nivel",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mapa: 80 bytes. teselas: 32. nivel dibujado: 640"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

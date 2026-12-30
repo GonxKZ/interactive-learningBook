@@ -1,0 +1,69 @@
+{
+  "id": "evaluar-al-compilar/ejercicios",
+  "titulo": "Las soluciones de los ejercicios",
+  "archivos": [
+    "ilog2.cpp",
+    "crc.cpp",
+    "sitios.cpp",
+    "puntos.cpp",
+    "tienda.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "puntos",
+      "titulo": "Una variable que se crea al pedirla",
+      "orden": "for o in \"puntos.cpp tienda.cpp\" \"tienda.cpp puntos.cpp\"; do g++ -std=c++23 -Wall -Wextra $o -o p && PUNTOS=7 ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 14"
+        }
+      }
+    },
+    {
+      "id": "ilog2",
+      "titulo": "Los logaritmos",
+      "orden": "g++ -std=c++23 -Wall -Wextra ilog2.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 3"
+        }
+      }
+    },
+    {
+      "id": "crc",
+      "titulo": "La suma de comprobación",
+      "orden": "g++ -std=c++23 -Wall -Wextra crc.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CBF43926"
+        }
+      }
+    },
+    {
+      "id": "sitios",
+      "titulo": "Seis sitios",
+      "orden": "g++ -std=c++23 -Wall -Wextra sitios.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2 1 1 2 1"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Los tres, en Clang",
+      "orden": "for f in ilog2 crc sitios; do clang++ -std=c++23 -Wall -Wextra $f.cpp -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CBF43926"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,73 @@
+{
+  "id": "nombres-dependientes/objetos",
+  "titulo": "Objetos que se llaman como funciones",
+  "determinista": true,
+  "archivos": [
+    "objetos.cpp",
+    "pintar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "objetos",
+      "titulo": "Se guardan y se pasan, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra objetos.cpp -o objetos && ./objetos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 3\n1"
+        }
+      }
+    },
+    {
+      "id": "objetos-clang",
+      "titulo": "Se guardan y se pasan, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra objetos.cpp -o objetos && ./objetos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 3\n1"
+        }
+      }
+    },
+    {
+      "id": "funcion",
+      "titulo": "Con la función de siempre, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DFUNCION objetos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "funcion-clang",
+      "titulo": "Con la función de siempre, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DFUNCION objetos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'aplicar'"
+      }
+    },
+    {
+      "id": "pintar",
+      "titulo": "Uno hecho a mano, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pintar.cpp -o pintar && ./pintar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con marco, un círculo de 7\ncon marco, un recuadro\nun círculo de 8\ncon marco, un círculo de 9"
+        }
+      }
+    },
+    {
+      "id": "pintar-clang",
+      "titulo": "Uno hecho a mano, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pintar.cpp -o pintar && ./pintar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con marco, un círculo de 7\ncon marco, un recuadro\nun círculo de 8\ncon marco, un círculo de 9"
+        }
+      }
+    }
+  ]
+}

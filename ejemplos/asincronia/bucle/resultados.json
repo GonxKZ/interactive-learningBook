@@ -1,0 +1,73 @@
+{
+  "id": "asincronia/bucle",
+  "huella": "f1ebead7421c735826ff75368c95718b3486093384131e8152de2a7d1518eab0",
+  "huellas": {
+    "manifiesto": "41065d8c361e1b163aa42cb3f98d20d5e548cbf298fe02508ed0f87d268a5fee",
+    "archivos": [
+      {
+        "nombre": "bucle.py",
+        "huella": "d3634857f627794d19023e3f41c73600c4e0a7bc67f0037192387e92206c430c"
+      },
+      {
+        "nombre": "servidor.py",
+        "huella": "ca1a9cc04c8a5e9952ca8c2c6e10a07750a8294cf1aaf51ccff347e38237cfd5"
+      },
+      {
+        "nombre": "con_asyncio.py",
+        "huella": "f4be2e30eed297edfa5ec6abf9ccba0157f8b057e36f6d73917f0db1afe55adb"
+      },
+      {
+        "nombre": "prueba.py",
+        "huella": "49407b8fa4151100873305884a3b434c450e2cb05fbbfb3f305d9159812c8fd0"
+      },
+      {
+        "nombre": "seguidas.py",
+        "huella": "f1f38ee01f190d4680eafcbaacfcccc07ea95f470afa01cf224feeeaf8eee77d"
+      },
+      {
+        "nombre": "con_reloj.py",
+        "huella": "b6ae5a7ee31a664c92bc708222dee27c81e9e2a5ca2c0d1055c32483f694ed4c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:37:37.085Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "a-mano",
+      "orden": "python3 prueba.py servidor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Luis: Hola, Luis\nAna:  Hola, Ana\nAna:  Ana: ya estoy\nEva:  Hola, Eva\ncon 203 conexiones, hilos del servidor: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "asyncio",
+      "orden": "python3 prueba.py con_asyncio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Luis: Hola, Luis\nAna:  Hola, Ana\nAna:  Ana: ya estoy\nEva:  Hola, Eva\ncon 203 conexiones, hilos del servidor: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "seguidas",
+      "orden": "python3 seguidas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pido el pan\nllega el pan\npido la leche\nllega la leche\n---\npido el pan\npido la leche\nllega la leche\nllega el pan\n",
+      "errores": ""
+    },
+    {
+      "id": "reloj",
+      "orden": "python3 con_reloj.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rápido 1\nrápido 2\n   lento 1\nrápido 3\n   lento 2\n   lento 3\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "detectores-de-memoria/vecinas",
+  "titulo": "Leer la casilla que hay detrás de una global y de una local",
+  "archivos": [
+    "vecinas.c"
+  ],
+  "pasos": [
+    {
+      "id": "con-memcheck",
+      "titulo": "Con Memcheck",
+      "orden": "gcc -std=c23 -g vecinas.c -o vecinas && valgrind ./vecinas 2>&1 >/dev/null | grep SUMMARY",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ERROR SUMMARY: 0 errors"
+        }
+      }
+    },
+    {
+      "id": "con-asan",
+      "titulo": "Con AddressSanitizer, sin pararse en el primero",
+      "orden": "gcc -std=c23 -g -fsanitize=address -fsanitize-recover=address vecinas.c -o vecinas && ASAN_OPTIONS=halt_on_error=0 ./vecinas 2>&1 | grep -E 'ERROR|vecinas.c:|located' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-buffer-overflow"
+      }
+    }
+  ],
+  "determinista": true
+}

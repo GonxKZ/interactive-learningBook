@@ -1,0 +1,58 @@
+{
+  "id": "deduccion-con-auto/marcas",
+  "huella": "7882604474870169337e725d9a3bbdaff8627027fd880ea6885d4d79f574746b",
+  "huellas": {
+    "manifiesto": "4c7ba0b4ea8b4cc071f47894864c18f51b38685568f2e615c80a6f19d69373b4",
+    "archivos": [
+      {
+        "nombre": "marcas.cpp",
+        "huella": "7e3ca81a0c6f9d18a6c2cdb36ca45f6f5098660dbc65bb21cac7a78bb1a1ad98"
+      },
+      {
+        "nombre": "con-bool.cpp",
+        "huella": "eb8f1760b9fdeba330c7d3260f936e5f3c120b1f37357e5d09d40b350fc8434f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:42:06.061Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "marcas",
+      "orden": "g++ -std=c++23 -Wall -Wextra marcas.cpp -o marcas && ./marcas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 4\nfalse false\n",
+      "errores": ""
+    },
+    {
+      "id": "marcas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra marcas.cpp -o marcas && ./marcas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 4\nfalse false\n",
+      "errores": ""
+    },
+    {
+      "id": "con-bool",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-bool.cpp -o con-bool && ./con-bool",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 4\nfalse true\n",
+      "errores": ""
+    },
+    {
+      "id": "con-bool-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con-bool.cpp -o con-bool && ./con-bool",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 4\nfalse true\n",
+      "errores": ""
+    }
+  ]
+}

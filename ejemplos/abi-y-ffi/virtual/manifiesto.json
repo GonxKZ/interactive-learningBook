@@ -1,0 +1,57 @@
+{
+  "id": "abi-y-ffi/virtual",
+  "titulo": "Una función virtual nueva delante de las demás",
+  "archivos": [
+    "fuerza-1.h",
+    "fuerza-2.h",
+    "muelle.cpp",
+    "programa.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "La primera versión",
+      "orden": "cp fuerza-1.h fuerza.h\ng++ -std=c++23 -Wall -Wextra -O2 -fpic -shared muelle.cpp -o libmuelle.so\ng++ -std=c++23 -Wall -Wextra -O2 programa.cpp -L. -lmuelle -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-3"
+        }
+      }
+    },
+    {
+      "id": "rota",
+      "titulo": "Con `en_reposo` delante",
+      "orden": "cp fuerza-2.h fuerza.h\ng++ -std=c++23 -Wall -Wextra -O2 -fpic -shared muelle.cpp -o libmuelle.so\n./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en y tira -2"
+        }
+      }
+    },
+    {
+      "id": "puestos",
+      "titulo": "Cómo llama el programa",
+      "orden": "objdump -d --no-show-raw-insn programa | grep -oE 'call +\\*.*\\(%rax\\)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0x8(%rax)"
+        }
+      }
+    },
+    {
+      "id": "recompilado",
+      "titulo": "El programa, compilado otra vez",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 programa.cpp -L. -lmuelle -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en y tira -3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

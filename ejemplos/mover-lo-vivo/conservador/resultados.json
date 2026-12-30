@@ -1,0 +1,29 @@
+{
+  "id": "mover-lo-vivo/conservador",
+  "huella": "d8d1b45b0d93cbc9049830f46f5cb9ce1fcff39278e286ff890848bbfaa5397e",
+  "huellas": {
+    "manifiesto": "7c051c95e927c76133876281598964eb0bb4deea8ebaff5003cbf4a9868fb549",
+    "archivos": [
+      {
+        "nombre": "conservador.c",
+        "huella": "1889466ac1fa9025d9848166e0e48190f918553d270a08c6659be77f19a3dfe5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:33:03.858Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "conservador",
+      "orden": "gcc -std=c23 -O1 conservador.c -l:libgc.so.1 -o conservador && ./conservador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primera vez\nse va el segundo\ncon el entero a cero\nse va el primero\n",
+      "errores": ""
+    }
+  ]
+}

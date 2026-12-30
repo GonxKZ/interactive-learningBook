@@ -1,0 +1,55 @@
+{
+  "id": "generar-codigo/presion",
+  "titulo": "Doce valores que tienen que sobrevivir a una llamada",
+  "archivos": [
+    "presion.c",
+    "vive.c"
+  ],
+  "pasos": [
+    {
+      "id": "llamada",
+      "titulo": "Un valor que hace falta después de llamar",
+      "orden": "clang -std=gnu23 -O2 -S vive.c -o - | sed 's/ *#.*//' | grep '^[a-z]\\|^\\s[a-z]'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pushq\t%rbx"
+        }
+      }
+    },
+    {
+      "id": "cuatro",
+      "titulo": "Los cuatro asignadores de `llc` con la misma función",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm presion.c -o presion.ll\nfor cual in fast basic greedy pbqp; do\n  llc -regalloc=$cual presion.ll -o presion.s\n  echo \"$cual: guarda $(grep -c Spill presion.s), carga $(grep -c Reload presion.s), salva $(grep -c pushq presion.s) registros\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "greedy: guarda 7"
+        }
+      }
+    },
+    {
+      "id": "greedy",
+      "titulo": "Lo que hace greedy después de la llamada",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm presion.c -o - | llc | sed -n '/callq/,/retq/p' | sed 's/ *# 8-byte/  # 8-byte/' | grep '^\\s[a-z]' | head -20",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Reload"
+        }
+      }
+    },
+    {
+      "id": "sin-linearscan",
+      "titulo": "El asignador que sale en la documentación",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm presion.c -o presion.ll\nllc -regalloc=linearscan presion.ll 2>&1 | sed 's/^.*llc: //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Cannot find option named"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

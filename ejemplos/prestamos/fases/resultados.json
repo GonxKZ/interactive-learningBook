@@ -1,0 +1,65 @@
+{
+  "id": "prestamos/fases",
+  "huella": "a8d4e08895fec44bbcc5a04ae630a0e9cb13963009436abb63fd2a01c68b825c",
+  "huellas": {
+    "manifiesto": "95ebda6e982857969c5c0a6c129270e501302fc0f403ecdb10d4f0e619d99095",
+    "archivos": [
+      {
+        "nombre": "fases.rs",
+        "huella": "dc1a4f04d96957cef933fa329ceff837c73cd1f373372ebf3224432933163319"
+      },
+      {
+        "nombre": "a-mano.rs",
+        "huella": "4fbfb671599ef797de6a02ea2d5cf6e8226aff6483a49f12478beed694c4208f"
+      },
+      {
+        "nombre": "casilla.rs",
+        "huella": "45b6569203a9303adf4573c7aedde3a6ec903d68a94124b42d4a47da0ac3e618"
+      },
+      {
+        "nombre": "anadir.rs",
+        "huella": "fc1f5438fbcc76dc925b7b68ec3fb18541da29fc7544a1daed6848ac63a2559e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:33.624Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 fases.rs && ./fases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 8, 9, 3]\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "rustc --edition 2024 a-mano.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `notas` as immutable because it is also borrowed as mutable\n --> a-mano.rs:4:18\n  |\n3 |     let destino = &mut notas;\n  |                   ---------- mutable borrow occurs here\n4 |     destino.push(notas.len());\n  |             ---- ^^^^^ immutable borrow occurs here\n  |             |\n  |             mutable borrow later used by call\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    },
+    {
+      "id": "mir",
+      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 --crate-type=lib -Zdump-mir=anadir anadir.rs && grep -hE '^ +_[0-9]+ = (&|Vec)' mir_dump/anadir.anadir.*.nll.0.mir | sed 's/ -> .*//; s/;.*//; s/^ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_3 = &mut (*_1)\n_5 = &(*_1)\n_4 = Vec::<usize>::len(move _5)\n_2 = Vec::<usize>::push(move _3, move _4)\n",
+      "errores": ""
+    },
+    {
+      "id": "casilla",
+      "orden": "rustc --edition 2024 casilla.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `textos` as mutable more than once at a time\n --> casilla.rs:4:9\n  |\n3 |     textos[0].push_str({\n  |     ------    -------- first borrow later used by call\n  |     |\n  |     first mutable borrow occurs here\n4 |         textos.push(String::from(\"otro\"));\n  |         ^^^^^^ second mutable borrow occurs here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "herencia-y-despacho/subobjeto",
+  "huella": "a7a48a6c3e28752ac5c5455d31d0c003f146368ab0edb7efae1bef3bfaaf0469",
+  "huellas": {
+    "manifiesto": "1f99943349112839b57ba9fa17304f3e3a02fb852f7496014ffec5ebd9595d24",
+    "archivos": [
+      {
+        "nombre": "dentro.cpp",
+        "huella": "0f1d296318652cdc7ed29a3da2161b58db972eac0c3672cb9761ed7af8772d26"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:23:13.447Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Nodo mide 4 y Numero, 16\nel Nodo está en el byte 0\nlinea está en el 0 y n, en el 8\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "rx-de-triton-a-ptx",
+  "titulo": "Multiplicar dos teselas, que en Triton es una línea, en CUDA y en PTX",
+  "archivo": "tesela.cu",
+  "region": "tesela",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    },
+    {
+      "id": "sass",
+      "genera": "sass",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    }
+  ]
+}

@@ -345,7 +345,7 @@ function laPalabra(foto: Foto, letra: Letra, palabra: Palabra, cual: number): re
       luz: foto.recien.includes(`${letra}-${grupo}`) ? 1 : 0.35,
       aparte: [0, 2.6, 0],
       turno: 0.02 * cual,
-      impresos: rotulo(`${palabra.registro} ${palabra.valor}`, esElRegreso ? 0.445 : 0.55),
+      impresos: rotulo(`${palabra.registro} ${palabra.valor}`, esElRegreso ? 0.465 : 0.55),
     },
   ];
 }

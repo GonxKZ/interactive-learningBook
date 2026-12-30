@@ -1,0 +1,43 @@
+{
+  "id": "historia-de-c/que-edicion",
+  "titulo": "El compilador dice con qué edición está trabajando",
+  "archivos": [
+    "edicion.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-elegir",
+      "titulo": "Sin elegir edición",
+      "orden": "gcc edicion.c -o e && printf 'gcc    ' && ./e && clang edicion.c -o e && printf 'clang  ' && ./e",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang  201710"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Con cada edición, en GCC",
+      "orden": "for e in c90 iso9899:199409 c99 c11 c17 c23 c2y; do gcc -std=$e edicion.c -o edicion && printf '%-16s' \"$e\" && ./edicion; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "202500"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con cada edición, en Clang",
+      "orden": "for e in c90 iso9899:199409 c99 c11 c17 c23 c2y; do clang -std=$e edicion.c -o edicion && printf '%-16s' \"$e\" && ./edicion; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "202400"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

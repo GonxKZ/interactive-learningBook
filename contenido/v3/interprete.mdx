@@ -1,0 +1,686 @@
+Dale este programa de L a todo lo que has construido hasta ahora.
+
+<Codigo ejemplo="interprete/de-l" archivo="principio.l" />
+
+El analizador léxico lo parte en dieciocho fichas. El sintáctico levanta un árbol con ellas, el resolutor une cada nombre con su declaración y el comprobador de tipos no encuentra nada que objetar. Y en la pantalla no sale ningún 7. Lo que tienes en la memoria es una descripción del programa, muy cuidada, y nadie ha hecho todavía lo que describe.
+
+Falta quien la lea y obedezca. Empieza por lo más pequeño que se puede obedecer, las sumas y los productos, y con el árbol ya hecho a mano para no distraerte con lo demás. El programa que lo recorre está en TypeScript, y es corto.
+
+<Codigo ejemplo="interprete/cuentas" archivo="cuentas.ts" region="evaluar" />
+
+Las barras del principio se leen «o». Un `Nodo` es una de esas tres cosas, un número, una suma o un producto, y el campo `clase` dice cuál. Una suma lleva dentro otros dos nodos, `a` y `b`, que pueden ser a su vez sumas, y así hasta donde haga falta. La función `evaluar` mira la clase con un `switch`, que en TypeScript también admite textos, y en cada caso hace lo que toca. Si es una suma, evalúa los dos lados y los suma. Para evaluar un lado se llama a sí misma.
+
+Estos son los árboles, dos, con los mismos tres números y las mismas dos operaciones:
+
+<Codigo ejemplo="interprete/cuentas" archivo="cuentas.ts" region="arboles" />
+
+<Predice
+  id="dos-arboles"
+  pregunta="La última línea escribe lo que valen los dos árboles. ¿Qué sale?"
+  ejemplo="interprete/cuentas"
+  paso="ejecutar"
+>
+  <Opcion salida="7 7">7 7</Opcion>
+  <Opcion salida="7 9">7 9</Opcion>
+  <Opcion salida="9 9">9 9</Opcion>
+  <Respuesta>
+
+El primero es `1 + 2 * 3` y el segundo, `(1 + 2) * 3`. En ninguno de los dos hay paréntesis, y tampoco una regla que diga que el producto va antes. De eso se ocupó el analizador sintáctico al decidir quién cuelga de quién.
+
+<Salida ejemplo="interprete/cuentas" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+La <T id="precedencia">precedencia</T> ha desaparecido. Costó un capítulo entero, y a quien recorre el árbol le da igual, porque cada operación tiene debajo lo que necesita y nada más. Aquí tienes el primer árbol con una línea al entrar en cada nodo y otra al salir con el resultado:
+
+<Salida ejemplo="interprete/cuentas" paso="traza" />
+
+La suma es la primera en empezar y la última en acabar. Mientras espera, el 1 que ya ha calculado está guardado en una variable de TypeScript, en el <T id="marco-de-llamada">marco</T> de una llamada a `evaluar` que todavía no ha terminado. Quédate con ese detalle, porque dentro de un rato ese sitio va a dar un problema.
+
+## El evaluador también es un programa
+
+<Desarrolla tema="el-evaluador-es-un-programa" />
+
+Lo que acaba de ejecutar ese árbol es otro programa. Dicho así parece poca cosa. Harold Abelson y Gerald Jay Sussman, en <Hito id="ms-1996-sicp-plai-crafting-interpreters">el libro con el que enseñaban a programar en el MIT</Hito>, aseguran que no exageran al llamarla la idea más fundamental de la programación <F id="06-1996-abelson-sussman-sicp-2ed" en="cap. 4, pág. 489" />, y la consecuencia que sacan es que un programador no tiene por qué conformarse con los lenguajes que diseñaron otros. Las pocas líneas de antes ya son un lenguaje. Tiene números, sumas y productos, y significa lo que dice esa función.
+
+La primera vez que pasó, pasó por accidente. En 1959, John McCarthy estaba escribiendo un artículo de matemáticas y quería demostrar que su <Hito id="ms-1960-mccarthy-lisp-gc">Lisp</Hito> era una manera más limpia de hablar del cálculo que las máquinas de Turing. Turing había descrito una <C id="que-es-calcular">máquina universal</C>, capaz de imitar a cualquier otra. McCarthy escribió su equivalente, una función llamada `eval` que recibe una expresión de Lisp, escrita como una lista, y devuelve lo que vale <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§3.f" />. Era una fórmula en un papel, y ocupaba media página. Steve Russell se dio cuenta de que aquella función, traducida a mano al código de la máquina, ejecutaría programas de Lisp. La tradujo enseguida, y el lenguaje se encontró con un intérprete que nadie había planeado. McCarthy pensaba cambiar aquella notación llena de paréntesis por otra más cómoda, pero ya había algo que funcionaba y la notación se quedó <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="pág. 9 y 10" />.
+
+La función del artículo tiene una compañera, `apply`, y las dos se reparten el trabajo de una manera que vas a encontrar en todos los intérpretes, también en el nuestro. `eval` recibe una expresión y averigua qué vale. Cuando tropieza con una llamada, evalúa la función y sus argumentos. `apply` coge esa función y esos valores y calcula el resultado, para lo que vuelve a llamar a `eval` con el cuerpo. Una lleva a la otra hasta que queda algo que ya no hay que descomponer, un número o una operación de las que vienen hechas <F id="06-1996-abelson-sussman-sicp-2ed" en="§4.1, pág. 492 y 493" />.
+
+El `eval` de McCarthy evalúa Lisp y está escrito en Lisp. A un intérprete así se le llama <Define id="evaluador-metacircular">evaluador metacircular</Define>. Suena a trampa, porque para entenderlo hay que saber ya el lenguaje que explica, y un poco de trampa hay. Lo que el lenguaje de dentro tiene igual que el de fuera no se explica. Se hereda. Si un evaluador de Lisp escrito en Lisp hace la suma con la suma de Lisp, al leerlo no te enteras de qué pasa cuando el resultado no cabe. Abelson y Sussman avisan de que el suyo tampoco cuenta cómo una función llama a otra ni cómo le devuelve el resultado <F id="06-1996-abelson-sussman-sicp-2ed" en="§4.1, pág. 492, nota 3" />.
+
+El nuestro no es metacircular. Evalúa L y está en TypeScript, que son dos lenguajes muy distintos. Aun así hereda cosas de TypeScript sin que nadie las haya elegido, y conviene saber cuáles. Algunas darán guerra.
+
+<Nota titulo="¿Y un intérprete de L escrito en L?">
+
+No se puede. Un árbol lleva nodos dentro de nodos, y en L una estructura no puede tener un campo de su propio tipo, así que ni siquiera hay dónde guardarlo. Tampoco hay recursión para recorrerlo. La recursión y los tipos que se contienen a sí mismos son dos de las cosas a las que L renuncia para que sus programas acaben siempre (<C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>).
+
+</Nota>
+
+## Un caso para cada clase de nodo
+
+<Desarrolla tema="un-caso-por-nodo" />
+
+El árbol de L tiene nueve clases de expresión, y el evaluador de verdad las trata una a una. Léelo entero, aunque haya cosas que aún no se entiendan.
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="evaluar" />
+
+La forma es la misma de antes, con más casos. Un `literal` es un número, un texto o un `cierto` que estaba escrito tal cual en el programa, y vale lo que vale. En `llamada` se evalúan la función y sus argumentos, que se van añadiendo con `push` a una lista. Los tres del final son las estructuras. Para leer `p.x` se evalúa `p` y se saca el campo, y tanto un literal como `p con { x: 1.0 }` hacen una estructura nueva. `nombre` y `funcion` se explican más abajo, y también para qué sirve el segundo argumento, `entorno`. (La palabra `export` solo deja que otros archivos usen la función.)
+
+¿Y si un día añades al lenguaje una clase de nodo y te olvidas de su caso? TypeScript conoce la lista de clases, y al comprobar los tipos ve que por un camino la función acabaría sin devolver nada. <Epi c="observacion">Si le quitas a este archivo el caso de `con`, TypeScript 6.0 lo rechaza</Epi> porque a la función le falta devolver algo al final.
+
+Hay otra manera de repartir los casos, corriente en Java. Cada clase de nodo es una clase del lenguaje, y se podría poner en cada una un método `evaluar` que sepa hacer lo suyo. Entonces añadir una clase de nodo es escribir un archivo nuevo. A cambio, el evaluador queda desperdigado en tantos archivos como clases, y lo mismo le pasará al comprobador de tipos y a todo lo que tenga que recorrer el árbol. Para juntarlo se usa el patrón *Visitor*, en el que cada nodo solo sabe avisar de qué clase es y un objeto aparte tiene un método para cada una. Así lo hace Robert Nystrom en *Crafting Interpreters* <F id="06-2021-nystrom-crafting-interpreters-07-evaluating-expressions" en="§7.2" />. En un lenguaje que tiene `switch` sobre las clases y un compilador que cuenta los casos, las dos cosas salen de balde y el evaluador se lee de arriba abajo. Por eso el nuestro es una función.
+
+### Quién va primero
+
+Las operaciones con dos lados tienen su propia función.
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="binaria" />
+
+`Binaria` es el nodo que lleva dos lados, con su signo y con el sitio del texto en el que está. El `typeof` pregunta de qué tipo es un valor mientras el programa corre, y aquí sirve para elegir la suma que toca, la de los enteros o la de los reales. El comprobador de tipos ya ha visto que los dos lados son del mismo.
+
+Las primeras líneas toman dos decisiones que la gramática de L no había tomado. Este programa pone a la vista una de ellas.
+
+<Codigo ejemplo="interprete/de-l" archivo="orden.l" />
+
+<Predice
+  id="quien-se-llama-primero"
+  pregunta="El producto va antes que la suma. ¿En qué orden se llama a las tres funciones?"
+  ejemplo="interprete/de-l"
+  paso="orden"
+>
+  <Opcion salida={'dos\ntres\nuno\n7'}>`dos`, `tres`, `uno`</Opcion>
+  <Opcion salida={'uno\ndos\ntres\n7'}>`uno`, `dos`, `tres`</Opcion>
+  <Opcion salida={'tres\ndos\nuno\n7'}>`tres`, `dos`, `uno`</Opcion>
+  <Respuesta>
+
+La precedencia dice qué se suma con qué. La suma necesita el producto hecho, pero también necesita lo que devuelve `uno`, y `binaria` pide siempre el lado izquierdo antes.
+
+<Salida ejemplo="interprete/de-l" paso="orden" />
+
+  </Respuesta>
+</Predice>
+
+Todo depende de qué línea está antes en `binaria`, la de `a` o la de `b`. Cámbialas de sitio y tendrás otro lenguaje, en el que las cuentas dan lo mismo y los mensajes salen en otro orden. En C está sin decidir. <Epi c="norma">Su norma no fija en qué orden se evalúan los dos lados de una suma ni los argumentos de una llamada</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 3, y §6.5.3.3, párr. 8" />. Con las mismas tres funciones, `suma(uno(), dos(), tres())` da siempre 6, y los mensajes dependen de quién compile:
+
+<Salida ejemplo="interprete/orden-en-c" paso="gcc" />
+
+<Salida ejemplo="interprete/orden-en-c" paso="clang" />
+
+La primera línea es la de `uno() + dos() * tres()`, en la que los dos compiladores coinciden sin que nadie los obligue. En la segunda, <Epi c="observacion">GCC 15.2 empieza por el último argumento y Clang 21, por el primero</Epi>. L va a tener tres implementaciones y las tres tienen que escribir lo mismo, así que en L el orden está decidido. Siempre de izquierda a derecha.
+
+### Cuándo no se evalúa la derecha
+
+La otra decisión está entre las dos líneas de antes. Después de evaluar `a` y antes de evaluar `b`, se mira si el signo es `y` u `o`. Un operador corriente recibe dos valores ya calculados. Estos dos no pueden ser corrientes, y para verlo basta con una división.
+
+<Codigo ejemplo="interprete/de-l" archivo="division.l" />
+
+En la segunda llamada, `entre` vale 0. Si `y` esperase a tener sus dos lados, el programa se pararía por dividir entre cero, justo lo que la primera mitad de la condición quería evitar. En `binaria`, cuando el lado izquierdo de un `y` es `false`, la función devuelve `false` y al nodo de la derecha nadie llega a entrar.
+
+<Salida ejemplo="interprete/de-l" paso="division" />
+
+El `y` de L solo admite `cierto` y `falso`, y devuelve una de las dos cosas. En Lox, el lenguaje de Nystrom, los operadores equivalentes admiten cualquier valor y devuelven el del último lado que hayan mirado, así que `"hola" or 2` vale `"hola"` <F id="06-2021-nystrom-crafting-interpreters-09-control-flow" en="§9.3" />. JavaScript y Python hacen lo mismo que Lox. Es otra decisión del evaluador, y la gramática de los tres podría ser idéntica.
+
+Con cualquiera de las dos versiones, hacer lo mismo con una función no se puede. Los argumentos de una función se evalúan antes de llamarla, siempre todos. Abelson y Sussman llaman *formas especiales* a las construcciones que se saltan esa regla, y en su lista de para qué sirve un evaluador son el último punto <F id="06-1996-abelson-sussman-sicp-2ed" en="§4.1, pág. 493, nota 4" />. En L lo son `y`, `o` y las sentencias `si` y `para`.
+
+Aquí puedes seguir los dos programas nodo a nodo. Cambia el 0 de la segunda llamada, o dale la vuelta a la condición, y mira qué parte del árbol se queda sin visitar.
+
+<Instrumento id="ins-interprete-de-l" escena="y-no-mira-la-derecha" />
+
+## Un nombre lleva a una celda
+
+<Desarrolla tema="entornos-y-celdas" />
+
+Para saber cuánto vale `1 + 2` basta con mirar el nodo. Para saber cuánto vale `n + 1` hay que saber además cuánto vale `n` en ese momento, y eso no está en el árbol. Por eso `evaluar` recibe algo más que el nodo. Lo primero que se le ocurre a cualquiera es un diccionario, y como los bloques van unos dentro de otros, un diccionario por bloque que sepa cuál es el de fuera.
+
+<Codigo ejemplo="interprete/de-l" archivo="primero.ts" region="entornos" />
+
+Un `Map` guarda parejas y encuentra el valor por su clave. `busca` mira en el diccionario del bloque, si no está pasa al de fuera, y así hasta que se acaban. Cada bloque abre el suyo al empezar y apunta en él lo que se declara:
+
+<Codigo ejemplo="interprete/de-l" archivo="primero.ts" region="bloque" />
+
+Con eso y muy poco más ya se puede ejecutar este programa. La función `muestra` escribe `a` y se la llama dos veces. Entre una y otra se declara otra `a`.
+
+<Codigo ejemplo="interprete/de-l" archivo="muestra.l" />
+
+<Predice
+  id="un-diccionario-por-bloque"
+  pregunta="¿Qué escribe este primer intento?"
+  ejemplo="interprete/de-l"
+  paso="primero"
+>
+  <Opcion salida={'la de fuera\nla de fuera\nla de dentro'}>`la de fuera`, `la de fuera`, `la de dentro`</Opcion>
+  <Opcion salida={'la de fuera\nla de dentro\nla de dentro'}>`la de fuera`, `la de dentro`, `la de dentro`</Opcion>
+  <Opcion salida={'la de dentro\nla de dentro\nla de dentro'}>`la de dentro` tres veces</Opcion>
+  <Respuesta>
+
+La función guardó el diccionario del bloque, y el diccionario ha cambiado mientras tanto.
+
+<Salida ejemplo="interprete/de-l" paso="primero" />
+
+  </Respuesta>
+</Predice>
+
+L tiene una regla para esto. Un nombre se ve desde su declaración hasta el final del bloque, y dentro de `muestra`, que está escrita antes de la segunda `a`, la única `a` que se ve es la de fuera. Las dos llamadas tienen que escribir lo mismo. Ahora mira qué hace el diccionario. Cuando se crea la función, en el diccionario del bloque solo está `muestra`. Después se ejecuta `sea a = "la de dentro"`, que apunta un nombre nuevo en ese mismo diccionario, y cuando la función vuelve a buscar su `a` lo encuentra ahí, antes de salir al de fuera. El segundo mensaje sale mal, y el resolutor de nombres ya había unido esa `a` con la otra.
+
+El defecto es de los que se descubren tarde. Nystrom acaba con él puesto el capítulo de las funciones y empieza el siguiente por ahí <F id="06-2021-nystrom-crafting-interpreters-11-resolving-and-binding" en="§11.1" />. Un bloque no es un solo ámbito, porque cada declaración parte el bloque en dos, las líneas en las que el nombre todavía no vale y las líneas en las que ya vale. Así que el arreglo es dejar de apuntar en un diccionario común. Cada declaración crea un eslabón con un solo nombre, que apunta a lo que había antes.
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="entornos" />
+
+Eso es un <Define id="entorno">entorno</Define>. Es lo que dice, en un punto del programa, a qué se refiere cada nombre que se ve desde ahí, y se llama así desde los primeros Lisp <F id="06-2021-nystrom-crafting-interpreters-08-statements-and-state" en="§8.3" />. El nuestro es una cadena, y un eslabón no se modifica nunca. Declarar una variable no cambia el entorno que había. Hace otro, con un eslabón más, y quien tuviera guardado el de antes no nota nada. Al cerrar un bloque tampoco hay que borrar nada, porque basta con seguir usando la cadena que había al abrirlo:
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="bloque" />
+
+La función `muestra` se queda con la cadena que terminaba justo antes de ella, donde no está la segunda `a`, y el programa hace por fin lo que manda L:
+
+<Salida ejemplo="interprete/de-l" paso="muestra" />
+
+### Por qué el eslabón no guarda el valor
+
+Hay una pieza en el código de antes que quizá te haya parecido de más. El eslabón no lleva el valor de la variable. Lleva una *celda*, un objeto con un solo campo, y el valor está dentro de ella.
+
+Piensa en `n = n + 1`. Si los eslabones no se modifican nunca, esa asignación no podría hacerse. Podríamos permitir que se cambiara el valor del eslabón, y aquí funcionaría igual. La celda sirve para no confundir dos cosas que se parecen, a qué se refiere un nombre y cuánto vale aquello a lo que se refiere. Lo primero queda fijado al declararlo y no vuelve a cambiar. Lo segundo cambia con cada asignación, que en el intérprete es una línea y no toca el entorno para nada: `busca(s.nombre, entorno).valor = valor`.
+
+Es la separación que ya hacías con las reglas de la <T id="semantica-operacional">semántica operacional</T> en <C id="semantica-formal">Decir exactamente qué hace un programa</C>. El entorno va de nombres a sitios, y otra tabla aparte va de cada sitio al valor que hay en él. A esa segunda tabla, con todas las celdas del programa, se la llama <Define id="almacen">almacén</Define>. Christopher Strachey ya hablaba así en 1967, y para él una asignación era lo que convierte un almacén en otro igual salvo en un sitio <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§3.3.2" />. En las reglas el almacén se escribe. En nuestro intérprete no aparece por ninguna parte, porque cada celda es un objeto de JavaScript y el almacén es la memoria de Node. Tampoco hay una línea que libere las celdas que ya no hacen falta. Las recoge el recolector de basura de JavaScript cuando nadie puede llegar a ellas, y con eso ya va una cosa heredada.
+
+<Lamina id="lam-entornos-y-celdas" pieza="celda-de-a" />
+
+La lámina se adelanta un poco. Es la memoria del intérprete mientras ejecuta el programa del apartado siguiente, justo después de crear dos contadores. Sigue los hilos desde los nombres y mira en qué piezas se juntan dos.
+
+### Buscar cuesta, y el resolutor ya sabía la respuesta
+
+Para llegar a `escribe` desde el principio de `principal` hay que recorrer once eslabones, los de las funciones de la biblioteca y las dos constantes de la caja, y uno más por cada declaración que haya delante de `principal`. En cada uno se comparan dos textos. Si la llamada está dentro de un bucle, se repite en cada vuelta y siempre sale lo mismo.
+
+Ese trabajo ya estaba hecho. El <T id="resolucion-de-nombres">resolutor</T> averiguó antes de ejecutar nada a qué declaración se refiere cada nombre, y apuntó una *ranura*, que es un número. El intérprete del libro, el que llevan dentro los instrumentos de estas páginas, no tiene cadenas. Cada llamada tiene una lista de valores, y el nodo del nombre lleva apuntado en qué lugar de la lista está el suyo. Leer una variable es leer un elemento de una lista, tenga el programa los nombres que tenga. Solo pasan a una celda aparte las variables que usa una función escrita dentro de otra, porque esas pueden hacer falta cuando la llamada ya ha terminado. El pequeño se queda con la cadena, que es más lenta y se lee mejor.
+
+## Una clausura guarda el entorno en el que se creó
+
+<Desarrolla tema="clausuras-que-comparten" />
+
+Al evaluar un nodo `funcion` no se ejecuta nada. Lo que se hace es un valor con dos cosas dentro, el código y el entorno en el que está escrito:
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="clausuras" />
+
+Es una <T id="clausura">clausura</T>. El código dice qué hay que hacer, y el entorno, a qué se refieren los nombres que la función usa sin haberlos declarado, sus <T id="variable-libre">variables libres</T>. La otra mitad del reparto entre `eval` y `apply` es esta función, que recibe una clausura y los valores de los argumentos.
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="llamar" />
+
+Las funciones de la biblioteca, como `texto`, son funciones de TypeScript, y a esas se las llama tal cual. A las demás se les prepara un entorno, que empieza donde terminaba el de la clausura y gana un eslabón por parámetro. Con él se ejecuta el cuerpo. (`gasta` lleva una cuenta de la que se habla más abajo. Los dos signos de interrogación del final quieren decir «y si no hay valor, este otro».)
+
+El entorno de quien llama no aparece en ningún sitio. Una función ve lo que se veía donde la escribieron, y le da igual desde dónde la llamen.
+
+<Diseccion id="dis-llamar-a-una-clausura" />
+
+El contador es la prueba de fuego. `contador` declara una variable, devuelve una función que la usa, y termina.
+
+<Codigo ejemplo="interprete/de-l" archivo="contador.l" />
+
+Al terminar `contador`, nadie más puede escribir `n` en el programa. Pero la celda sigue ahí, porque el eslabón que lleva a ella está en la clausura, y la clausura la tiene `a`. La segunda llamada a `contador` ejecuta otra vez `var n = 0`, así que hace otra celda y otro eslabón. Son dos contadores que comparten el código y nada más.
+
+<Salida ejemplo="interprete/de-l" paso="contador" />
+
+Mucha gente explica esto diciendo que la clausura *copia* las variables que necesita, y el contador parece darles la razón. Vamos a hacerles caso. En esta versión del intérprete, crear una función copia el entorno entero, celdas incluidas:
+
+<Codigo ejemplo="interprete/de-l" archivo="copia.diff" />
+
+Así se enseñan los cambios de un archivo. Las líneas que empiezan por `+` son nuevas, las que empiezan por `-` son las que había, y el resto está para situarse. Con esta versión, el contador sigue escribiendo `a: 3, b: 1`, porque cada función guarda su copia de una llamada a la siguiente. Hace falta otro programa para distinguirlas.
+
+<Codigo ejemplo="interprete/de-l" archivo="comparte.l" />
+
+<Predice
+  id="copiar-o-compartir"
+  pregunta="El intérprete de siempre escribe `2`. ¿Y el que copia?"
+  ejemplo="interprete/de-l"
+  paso="copia"
+>
+  <Opcion salida="2">También `2`</Opcion>
+  <Opcion salida="1">`1`</Opcion>
+  <Opcion salida="0">`0`</Opcion>
+  <Respuesta>
+
+La función sumó dos veces en su copia. La `n` de `principal` sigue como al principio, porque nadie la ha tocado.
+
+<Salida ejemplo="interprete/de-l" paso="copia" />
+
+  </Respuesta>
+</Predice>
+
+En el contador solo había un sitio que usara la variable, y con uno solo no se nota si es una copia. Aquí la usan dos, la función y el `escribe` de fuera, y en L los dos llegan a la misma celda. Una clausura comparte. Si copiara los valores, cada función tendría su `n` y lo que hiciera una no lo vería la otra.
+
+No es la única manera sensata de hacerlo. En C++, `[n]` guarda una copia y `[&n]`, una referencia, y lo eliges tú en cada función. En <C id="clausuras">Funciones que recuerdan</C> están los cinco lenguajes del libro con lo que hace cada uno dentro.
+
+<Instrumento id="ins-interprete-de-l" escena="dos-contadores" />
+
+Avanza hasta la segunda llamada a `contador` y mira qué celdas hay. Después cambia el programa para que los dos nombres se refieran al mismo contador, con `sea b = a;`, y piensa qué va a escribir antes de dejarlo correr.
+
+## Salir de una función desde dentro de un bucle
+
+<Desarrolla tema="control-y-devolver" />
+
+Las expresiones valen algo. Las sentencias hacen algo, y en el árbol son nodos de otro tipo, con su propia función recursiva.
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="ejecutar" />
+
+El `si` evalúa la condición y ejecuta uno de los dos bloques, o ninguno. (Si no hay `sino`, el nodo lleva en `no` una lista vacía.) El `para` tiene más que contar y va aparte:
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="para" />
+
+Los dos límites se evalúan una vez, antes de empezar. Si el cuerpo cambia una variable que salía en el límite, el bucle no se entera. En C pasa lo contrario, porque la condición de un `for` se vuelve a mirar antes de cada vuelta. La comparación es con `<`, así que `para i en 0..3` recorre el 0, el 1 y el 2. Y cada vuelta estrena una celda para la variable, que más abajo tendrá su importancia.
+
+Queda `devuelve`, que es la más rara de todas. Este programa busca dos números que multiplicados den otro, y sale con la respuesta en cuanto los encuentra.
+
+<Codigo ejemplo="interprete/de-l" archivo="busca.l" />
+
+Cuando el intérprete llega a `devuelve`, está metido en `ejecutar`, a la que ha llamado `bloque`, a la que ha llamado `ejecutar` por el `si`, a la que ha llamado `bloque`, a la que ha llamado `para`, y así hasta la llamada a `primero`. Entre las dos hay nueve funciones de TypeScript a medias, y todas tienen que dejar lo que estaban haciendo. Los dos bucles no dan ni una vuelta más.
+
+Mira otra vez las tres funciones y busca `undefined`. Es el recado que viaja de una a otra. Si una sentencia devuelve `undefined`, no ha pasado nada y se sigue con la siguiente. Si devuelve cualquier otra cosa, la función de L ha terminado y eso es lo que vale. `bloque` y `para` lo miran después de cada sentencia y de cada vuelta, y en cuanto les llega un valor salen ellas también. Un `devuelve` sin nada detrás manda `null`, que es distinto de `undefined`, y `llamar` ya no distingue una función que ha terminado con `devuelve;` de otra que ha llegado al final.
+
+<Salida ejemplo="interprete/de-l" paso="busca" />
+
+Nystrom lo hace con una excepción de Java. Su `return` la lanza, y la recoge quien había empezado la llamada, muchos niveles más arriba <F id="06-2021-nystrom-crafting-interpreters-10-functions" en="§10.5" />. Las funciones de en medio ni se enteran, y el código queda más corto. A cambio, usa para algo de todos los días un mecanismo pensado para los errores, y al leer `bloque` ya no se ve que de ahí se puede salir antes de tiempo. Las dos maneras hacen lo mismo.
+
+## La misma suma en cualquier máquina
+
+<Desarrolla tema="aritmetica-exacta-de-l" />
+
+¿Con qué se suman dos `Ent`? Lo cómodo sería el `+` de TypeScript sobre sus números de siempre, y sería la segunda cosa heredada sin querer.
+
+<Predice
+  id="el-numero-de-javascript"
+  pregunta="2⁵³ es 9007199254740992. En un programa de TypeScript, ¿qué escribe `console.log(9007199254740992 + 1)`?"
+  ejemplo="interprete/enteros"
+  paso="numeros"
+>
+  <Opcion salida="9007199254740993">9007199254740993</Opcion>
+  <Opcion salida="9007199254740992">9007199254740992, como si no hubieras sumado nada</Opcion>
+  <Opcion>Un error</Opcion>
+  <Respuesta>
+
+Los números corrientes de JavaScript son todos de coma flotante, de 64 bits. A partir de 2⁵³ ya no hay sitio para todos los enteros, y el resultado se redondea al más cercano que sí cabe (<C id="coma-flotante">Números con coma</C>).
+
+  </Respuesta>
+</Predice>
+
+Un `Ent` tiene 64 bits y tiene que ser exacto hasta el último, así que esos números no valen. JavaScript tiene otros, los `bigint`, que se escriben con una `n` detrás y son enteros del tamaño que haga falta.
+
+<Codigo ejemplo="interprete/enteros" archivo="grandes.ts" />
+
+<Salida ejemplo="interprete/enteros" paso="grandes" />
+
+La primera suma sale bien. La segunda parte del mayor `Ent` y se pasa sin decir nada, porque a un `bigint` le da igual tener 64 bits que un millón. Ahora el problema es el contrario, y tiene arreglo: el intérprete calcula con `bigint` y mira después si el resultado cabe.
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="enteros" />
+
+`siCabe` está en todas las operaciones que pueden pasarse, también en la división. Solo hay una división que se pase, la del menor `Ent` entre −1, y es fácil olvidarla.
+
+La división de enteros trae otra decisión escondida. Al dividir −7 entre 2 sobra algo, y hay que elegir hacia dónde se redondea. La última línea de `grandes.ts` dice que un `bigint` da −3 y deja de resto −1, o sea, que quita los decimales. L lo quiere así, y también C. Python redondea siempre hacia abajo, y para la misma cuenta da otro par de números:
+
+<Salida ejemplo="interprete/enteros" paso="python" />
+
+Las dos parejas son correctas, porque en las dos el cociente por 2 más el resto da −7. Lo que no puede ser es que L dé una u otra según el lenguaje en el que esté escrito el intérprete. Aquí coincidimos con JavaScript por suerte, y si el intérprete estuviera en Python habría que escribir la división a mano.
+
+Con los `Num` no hay que añadir nada. Un `Num` es un número de coma flotante de 64 bits, los de JavaScript también, la suma, la resta, el producto y la división están definidos hasta el último bit, y el resto sale siempre exacto. Solo hay que tener cuidado con lo que *no* se hace. Hay procesadores con una instrucción que multiplica y suma de una vez y redondea solo al final. Es más rápida y más precisa, y el resultado puede cambiar en la última cifra. <Epi c="norma">La norma de C permite usarla en una expresión como `a * b + c` sin avisar</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 8" />. En L está prohibido, porque la misma regla tiene que mover la misma partícula al mismo sitio en el intérprete, en la máquina virtual y en el código de LLVM.
+
+## Un contador para que nadie espere de más
+
+<Desarrolla tema="presupuesto-de-pasos" />
+
+Todo programa de L termina. Eso lo sabes desde el diseño del lenguaje, y sirve de poco si termina el año que viene. Seis bucles, uno dentro de otro, con mil vueltas cada uno, son 10¹⁸ vueltas.
+
+Por eso cada vez que el programa se pone en marcha tiene un presupuesto de un millón de unidades. Se gasta una al empezar cada vuelta de un `para` y otra al llamar a una función escrita en L, y cuando no queda ninguna el programa se para. Las de la biblioteca, como `texto`, no cuestan nada por llamarlas.
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="presupuesto" />
+
+¿Por qué justo ahí? Un trozo de programa sin bucles ni llamadas se recorre una vez de arriba abajo y tarda lo que tenga de largo. Para que algo se repita hace falta un `para` o una llamada, así que contando esas dos cosas se cuenta todo lo que se repite. Y se puede calcular a mano. Este programa llama a `principal`, da 1000 vueltas por fuera y, en cada una, 998 por dentro.
+
+<Codigo ejemplo="interprete/de-l" archivo="justo.l" />
+
+La cuenta es 1 + 1000 + 1000 × 998, y da 999 001. Sobran 999 unidades:
+
+<Salida ejemplo="interprete/de-l" paso="justo" />
+
+<Predice
+  id="mil-unidades-mas"
+  pregunta="En la línea 4 cambiamos el 998 por un 999. ¿Cuánto le falta para acabar cuando se para?"
+>
+  <Opcion>Una vuelta entera del bucle de fuera</Opcion>
+  <Opcion correcta>Una sola vuelta del bucle de dentro, la última</Opcion>
+  <Opcion>Nada, porque termina justo</Opcion>
+  <Respuesta>
+
+Necesita 1 + 1000 + 999 000, que son 1 000 001. La unidad que falta es la de la última vuelta. No llega a escribir la suma.
+
+<Salida ejemplo="interprete/de-l" paso="agota" />
+
+  </Respuesta>
+</Predice>
+
+La garantía es para el anfitrión, el programa que carga las reglas y las aplica. Si una partícula tiene tres reglas, sabe que gastará como mucho tres millones de unidades, escriba lo que escriba quien haga las reglas.
+
+Con las vueltas y las llamadas no basta. Un programa también puede pasarse de memoria, y le sobra con cuarenta vueltas.
+
+<Codigo ejemplo="interprete/de-l" archivo="dobla.l" />
+
+En cada vuelta el texto mide el doble. Empieza en 2 bytes y al acabar tendría 2⁴¹, dos tebibytes, por el precio de 41 unidades. ¿Quién lo para? Si el intérprete no hace nada, lo para Node, que no admite textos tan largos.
+
+<Salida ejemplo="interprete/de-l" paso="dobla-sin-gasto" />
+
+Ese error es de JavaScript, y le falta la línea del programa de L en la que estábamos. En otro lenguaje llegaría en otra vuelta, o cuando se acabara la memoria. Es la tercera cosa que se hereda sin querer, y se evita cobrando. Unir dos textos, compararlos y escribirlos gasta una unidad por cada 64 bytes:
+
+<Salida ejemplo="interprete/de-l" paso="dobla" />
+
+Aun así, el presupuesto no es un reloj. Un cuerpo de `para` con cien sumas gasta lo mismo que uno vacío. Limita cuántas veces se repite el programa, y cuánto dura cada vez depende de lo larga que sea la vuelta.
+
+## El fallo dice en qué sitio está
+
+<Desarrolla tema="errores-con-posicion" />
+
+El comprobador de tipos ya ha descartado casi todo lo que podía ir mal. No hay textos sumados con números ni nombres sin declarar. Quedan los fallos que dependen de cuánto valen las cosas, que son cuatro: una cuenta que no cabe en un `Ent`, una división entre cero, un `ent(x)` de una `x` que no es un número o que es demasiado grande, y un presupuesto que se acaba. En general no hay manera de descubrirlos leyendo el programa.
+
+<Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="fallos" />
+
+`Fallo` es una clase que añade dos campos a los errores de JavaScript, qué ha pasado y dónde. El dónde sale del árbol. Cuando el analizador sintáctico creó el nodo de una suma, guardó en él la línea y la columna del `+`, y desde entonces ese par de números ha viajado de etapa en etapa sin que nadie lo usara. Al lanzar el fallo con `throw` se abandonan de golpe todas las llamadas que haya abiertas, hasta el `catch` del programa que lo ejecuta.
+
+<Codigo ejemplo="interprete/de-l" archivo="desborda.l" />
+
+<Salida ejemplo="interprete/de-l" paso="desborda" />
+
+La columna 25 de la línea 4 es la del signo `+`. No basta con la línea, porque en `a * b + c * d` hay tres cuentas que pueden pasarse y cada una tiene un arreglo distinto. Lo que ya estaba escrito, escrito se queda. Se podría haber elegido otra cosa, guardar los mensajes y enseñarlos solo si todo sale bien, y entonces quien busca el error se quedaría sin la última pista de por dónde iba el programa.
+
+Hay un fallo más que no es de L. ¿Te acuerdas del 1 que esperaba en el marco de una llamada, mientras se calculaba el producto? Este guion de Bash escribe un programa que suma tantos unos como le pidas:
+
+<Codigo ejemplo="interprete/de-l" archivo="larga.sh" />
+
+El árbol de `1 + 1 + 1 + …` es una escalera. La última suma tiene a su izquierda la penúltima, que tiene a su izquierda la anterior, y para hacer la primera hay que haber entrado en todas. Con mil unos escribe `1000`. Con diez mil:
+
+<Salida ejemplo="interprete/de-l" paso="larga-10000" />
+
+Se ha llenado la <T id="pila">pila</T> de JavaScript, que el intérprete usa sin haberla pedido. El mensaje habla de una línea de `interprete.ts`, y a quien escribió el programa de L no le dice nada. Además, el límite no es de nadie. Cambia con la versión de Node, y en la máquina virtual sería otro. El intérprete del libro no llega hasta ahí. No deja que un árbol tenga más de 200 niveles, lleva la cuenta de los que hay abiertos entre todas las llamadas y, si pasan de 2000, se para con un quinto fallo, `pila-agotada`, que es de L y sale en el mismo sitio en todas partes.
+
+## El anfitrión y las partículas
+
+<Desarrolla tema="anfitrion-de-particulas" />
+
+L nació para mover partículas. Un programa con reglas no tiene `principal`. Quien lo carga es el anfitrión, que tiene las partículas y en cada paso pasa cada una por todas las reglas, en el orden en que están escritas.
+
+<Codigo ejemplo="interprete/de-l" archivo="reglas.l" />
+
+El intérprete no sabe nada de partículas, y no le hace falta. Le llega una estructura con seis campos y un número, llama a una función y devuelve otra estructura. Lo demás es cosa del anfitrión:
+
+<Codigo ejemplo="interprete/de-l" archivo="particulas.ts" region="aplicar" />
+
+Al volver hay dos comprobaciones. La primera mira el `id`, el número que distingue a una partícula de las demás. Una regla lo puede leer, y si devuelve otro distinto el anfitrión no sabría a quién hacer caso, así que lo trata como un fallo. La segunda es `Math.fround`, que redondea a 32 bits. La simulación guarda las partículas en `float` para que quepan el doble y se muevan más deprisa (<C id="particulas-en-cpu">Partículas a toda velocidad</C>), y L calcula con 64. Al entrar no se pierde nada, porque todo número de 32 bits existe también en 64. Al salir, casi siempre se pierde algo:
+
+<Salida ejemplo="interprete/de-l" paso="particulas" />
+
+La partícula 1 estaba en `x` = 10 y avanza 2 × 0,1. En lugar de 10,2 sale 10.199999809265137, el número de 32 bits más cercano. En el segundo paso cae por debajo de su radio y la regla `suelo` la deja en `y` = 1 con la velocidad hacia arriba y un poco menor. La partícula 2 está más alta y sigue cayendo.
+
+Ahora una regla con un descuido. Divide entre `p.id - 1`, que para una de las dos partículas es cero.
+
+<Codigo ejemplo="interprete/de-l" archivo="rota.l" />
+
+<Predice
+  id="una-regla-con-un-descuido"
+  pregunta="Las partículas 1 y 2 salen de `x` = 10 y de `x` = 20. ¿Qué hay después del primer paso?"
+  ejemplo="interprete/de-l"
+  paso="rota"
+>
+  <Opcion salida={'P1 x 10, y 1.5, vy -3\n  P2 x 20, y 50'}>Las dos donde estaban, porque el programa se ha parado</Opcion>
+  <Opcion salida={'P1 x 10.199999809265137, y 1.5, vy -3\n  P2 x 20.200000762939453'}>Las dos han avanzado, aunque la primera regla haya fallado en una</Opcion>
+  <Opcion salida={'P1 x 10, y 1.5, vy -3\n  P2 x 20.200000762939453'}>La 1 sigue en 10 y la 2 ha avanzado</Opcion>
+  <Respuesta>
+
+El fallo se queda en la partícula que lo provoca. La 1 se salta las reglas que faltaban en este paso y espera al siguiente. La 2 no se entera.
+
+<Salida ejemplo="interprete/de-l" paso="rota" />
+
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="interprete/de-l" archivo="particulas.ts" region="paso" />
+
+`p` solo cambia cuando la regla ha terminado bien, y por eso no hay nada que deshacer. Las estructuras de L no se modifican. Una regla hace una partícula nueva y la vieja sigue entera hasta que alguien ponga la otra en su lugar. Con partículas que se modifican en el sitio, una regla que falla a la mitad dejaría una con la `x` nueva y la `y` vieja.
+
+El anfitrión del libro cuida un detalle más. Un `sea` de fuera puede guardar un contador como el de antes, y entonces una regla que lo use tendría memoria. La partícula 2 se movería de otra manera por ir después de la 1, y el día que las repartas entre varios núcleos el resultado cambiaría según quién llegue primero. Para que eso no pase, antes de cada llamada se dejan todas las celdas como estaban al cargar el programa.
+
+<Instrumento id="ins-interprete-de-l" escena="tres-reglas" />
+
+Aquí tienes las tres reglas y una partícula. Haz que falle una regla a propósito, y busca en qué línea y en qué columna lo dice.
+
+## Lo que tienen en común casi todos los lenguajes
+
+<Desarrolla tema="el-modelo-estandar" />
+
+Escribe el contador en JavaScript, en Python y en Ruby. Son tres lenguajes de tres familias, y con las palabras cambiadas es el mismo programa:
+
+<Codigo ejemplo="interprete/contador-en-otros" archivo="contador.py" />
+
+`nonlocal n` avisa a Python de que la `n` a la que se asigna es la de fuera, porque si no crearía otra. Los tres escriben lo mismo que el de L:
+
+<Salida ejemplo="interprete/contador-en-otros" paso="python" />
+
+Shriram Krishnamurthi llama a ese fondo común el *modelo estándar de los lenguajes*, SMoL por sus siglas en inglés, y encuentra en él C#, Java, JavaScript, Lua, Python, Ruby, OCaml y Racket. Da seis rasgos. Un programa no puede estropear la memoria, de liberarla se encarga el lenguaje, los argumentos se evalúan antes de llamar, las funciones son valores con ámbito léxico, las variables se pueden cambiar y hay estructuras que también se pueden cambiar y pasar de un lado a otro <F id="06-2023-krishnamurthi-plai-3ed-v3-2-5" en="pág. 9" />. L tiene los cinco primeros. El sexto no, y acabas de ver para qué sirve no tenerlo.
+
+Que exista un fondo común no quiere decir que todos decidan igual. Krishnamurthi enseña con *lenguajes misteriosos*, que se escriben todos igual y se diferencian en una regla. Hay que descubrirla escribiendo programas, como has hecho tú con el intérprete que copiaba. Con lenguajes de verdad se puede jugar a lo mismo. Este programa de JavaScript guarda tres funciones creadas en tres vueltas de un bucle, y lo hace dos veces, con una sola palabra de diferencia:
+
+<Codigo ejemplo="interprete/funciones-en-un-bucle" archivo="bucle.js" />
+
+`() => i` es una función que devuelve `i`. `push` la añade a la lista, y la última línea de cada mitad las llama una detrás de otra.
+
+<Predice
+  id="let-y-var"
+  pregunta="¿Qué escriben las dos mitades?"
+  ejemplo="interprete/funciones-en-un-bucle"
+  paso="javascript"
+>
+  <Opcion salida={'[ 0, 1, 2 ]\n[ 0, 1, 2 ]'}>Las dos, `[0, 1, 2]`</Opcion>
+  <Opcion salida={'[ 0, 1, 2 ]\n[ 3, 3, 3 ]'}>La de `let`, `[0, 1, 2]`. La de `var`, `[3, 3, 3]`</Opcion>
+  <Opcion salida={'[ 0, 1, 2 ]\n[ 2, 2, 2 ]'}>La de `let`, `[0, 1, 2]`. La de `var`, `[2, 2, 2]`</Opcion>
+  <Respuesta>
+
+Con `var` hay una sola celda para todo el bucle, y las tres funciones la comparten. Cuando alguien las llama, el bucle ya ha terminado y la celda vale 3. Con `let` hay una celda por vuelta, como en nuestro `para`.
+
+<Salida ejemplo="interprete/funciones-en-un-bucle" paso="javascript" />
+
+  </Respuesta>
+</Predice>
+
+En los dos casos cada función se queda con la celda, sin copiarla, y lo que cambia es cuántas celdas hay. El descuido con `var` era tan corriente en las páginas web que tenía nombre, y al añadir `let` al lenguaje, en 2015, se discutió si el bucle debía tener una variable o una por vuelta <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§21.3.2" />. Python tiene una sola, y el mismo programa da `[2, 2, 2]`.
+
+Java, que está en la lista de Krishnamurthi, ni siquiera acepta el contador:
+
+<Salida ejemplo="interprete/contador-en-otros" paso="java" />
+
+<Epi c="implementacion">Lo que hace Java es copiar en la función las variables locales que usa</Epi>. Como con una copia el contador no haría lo que parece, el lenguaje solo deja usar las que no cambian, y así nadie puede notar la diferencia entre copiar y compartir.
+
+L no tiene dos cosas que sí tienen todos esos, la recursión y un bucle sin número de vueltas. Sin ellas, sus programas siempre acaban. A cambio hay cosas corrientes que no se pueden escribir, como «repite hasta que el error sea menor que una millonésima». Hay que decir de antemano cuántas vueltas como mucho y salir antes con `devuelve` si ya está.
+
+## Cuando dos implementaciones no están de acuerdo
+
+<Desarrolla tema="definicion-de-referencia" />
+
+La pregunta de qué decide el intérprete que no decidía la gramática se puede contestar ya con una lista. Con la gramática delante, ninguna de estas filas tiene respuesta.
+
+<Comparativa titulo="Lo que no estaba en la gramática">
+
+| Pregunta | En L | Quien contesta otra cosa |
+|---|---|---|
+| ¿Qué lado de una suma se evalúa antes? | El izquierdo | C, que lo deja a elección del compilador |
+| ¿A qué variable se refiere un nombre dentro de una función? | A la que se veía donde se escribió la función | Bash, que mira en quien la ha llamado |
+| ¿Qué guarda una función de las variables de fuera? | Las mismas celdas | C++ con `[n]`, que guarda una copia |
+| ¿Hacia dónde redondea −7 / 2? | Hacia el cero, −3 | Python con `//`, que da −4 |
+| ¿Y si una suma de enteros no cabe? | Se para y dice dónde | JavaScript con `bigint`, que crece lo que haga falta |
+| ¿Cuántas veces se evalúa el final de un bucle? | Una | C, que mira la condición en cada vuelta |
+
+</Comparativa>
+
+Todas esas respuestas están en `interprete.ts`, y en total ocupa 355 líneas, con sus comentarios y sus huecos. Eso es lo que hace falta para que un programa de L haga algo de verdad.
+
+L va a tener además una máquina virtual y un traductor a LLVM, mucho más complicados. Si un día una de las dos escribe un 8 donde el intérprete escribe un 7, hay que saber quién se equivoca, y no puede decidirse sobre la marcha. En L está decidido. Lo que diga el intérprete de árbol es lo que significa el programa, y a una implementación con ese papel se la llama <T id="implementacion-de-referencia">implementación de referencia</T>. Tiene que ser fácil de leer antes que rápida, porque si hay un error en ella el error pasa a ser el lenguaje.
+
+La comparación se hace programa a programa, con todos los del libro y con muchos más escritos al azar, y se miran cuatro cosas: los mensajes, la clase del fallo, su sitio y las unidades gastadas. El intérprete pequeño de este capítulo ha pasado por ahí. <Epi c="observacion">Con 5000 programas al azar hizo lo mismo que el del libro, los 204 fallos en la misma línea y en la misma columna</Epi>. No demuestra que sean iguales, y de hecho sabes dos programas que los distinguen, la suma de diez mil unos y una regla con memoria. Buscar esos programas es un oficio, y se aprende en <C id="pruebas-que-buscan">Pruebas que encuentran lo que no imaginas</C>.
+
+Volvamos a lo que se hereda. Nuestro intérprete usa de JavaScript la suma de `Num`, los `bigint`, la recogida de basura y la pila. Cada una es un sitio en el que L podría acabar significando «lo que haga JavaScript» sin que nadie lo haya decidido. Las reglas de la <C id="semantica-formal">semántica formal</C> no dependen de ninguna máquina, y por eso se escribieron antes. El intérprete las pone en marcha. Si un día no coinciden, hay un error en las reglas o en el programa, y habrá que pararse a pensar qué tenía que decir el lenguaje.
+
+## Por qué va tan despacio
+
+<Desarrolla tema="por-que-es-lento" />
+
+Nystrom probó su intérprete de árbol con un programa que calcula un número de Fibonacci de una manera tan torpe que él mismo se ríe de ella. En su portátil tardó unos 72 segundos. El mismo programa en C, medio segundo <F id="06-2021-nystrom-crafting-interpreters-14-chunks-of-bytecode" en="cap. 14" />.
+
+Para ver adónde se va el tiempo sirve un bucle corto.
+
+<Codigo ejemplo="interprete/de-l" archivo="cuadrados.l" />
+
+Le hemos añadido al intérprete una línea que cuenta cada nodo en el que entra. En las mil vueltas ha entrado en unos seis mil, seis por vuelta: la asignación, la suma, `suma`, el producto y las dos veces que sale `i`.
+
+<Salida ejemplo="interprete/de-l" paso="visitas" />
+
+Y este es el mismo bucle en C, en las instrucciones que escribe GCC con `-O1`. Las de la vuelta van desde `.L3` hasta el salto que vuelve a `.L3`:
+
+<Salida ejemplo="interprete/cuadrados-en-c" paso="gcc" />
+
+También son seis. Seis nodos contra seis instrucciones, y cada instrucción es una cuenta, una comparación o un salto. Entrar en un nodo es bastante más:
+
+- Seguir un puntero hasta el nodo. Los nodos se crearon uno a uno y están repartidos por la memoria, así que a veces hay que esperar a que llegue de lejos (<C id="cache">El muro de memoria</C>).
+- Llamar a una función, con su marco de llamada, y volver.
+- Averiguar de qué clase es el nodo, y si es una operación, cuál y con qué tipos. La respuesta es la misma que en la vuelta anterior.
+- Si es un nombre, recorrer la cadena comparando textos.
+- Guardar el resultado en algún sitio de la memoria. Cada vuelta deja además una celda y un eslabón que ya no quiere nadie, y el recolector tendrá que pasar a por ellos.
+
+La suma y el producto, que eran el trabajo, ni siquiera están en la lista. Lo que se paga es averiguar otra vez en cada vuelta lo que ya se sabía en la primera. GCC también tuvo que averiguarlo, pero lo hizo una vez, antes de ejecutar, y dejó escrita la conclusión. (<Epi c="observacion">Clang 21, con `-O2`, ni siquiera deja el bucle</Epi>. Encuentra la fórmula de la suma de los cuadrados y calcula el resultado sin dar una vuelta. Cómo lo hace está en <C id="optimizacion">Optimizar sin cambiar el significado</C>.)
+
+Strachey ya había visto la salida en aquel mismo escrito de 1967. En sus reglas, lo que vale una expresión se calcula con dos datos, el trozo de programa y el almacén, y se pueden dar de uno en uno. Con el primero se hace todo lo que depende del texto, y eso, dice, se corresponde muy bien con compilar <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§3.3.2" />. Con el segundo, lo que depende de los valores, que es ejecutar. Nuestro `evaluar` recibe los dos a la vez, el nodo y el entorno, y en cada vuelta empieza otra vez por el primero.
+
+Se oye que un intérprete es lento porque no compila a código de máquina, y no es eso. El que construirás en <C id="maquina-virtual">Una máquina virtual</C> tampoco produce ni una instrucción de máquina, y se ahorra casi todo lo de la lista. Hace antes una parte del trabajo, como los de Lua y de Python. Recorre el árbol una sola vez y lo deja convertido en una lista de órdenes seguidas en la memoria, sin nombres que buscar ni niveles en los que entrar.
+
+## Ejercicios
+
+<Ejercicio id="antes-de-la-tercera-llamada" titulo="Las celdas antes de la tercera llamada" tipo="lapiz">
+
+En `contador.l`, párate justo antes de que `a` se llame por tercera vez. ¿Qué celdas hay con un nombre del programa, qué hay en cada una y desde dónde se llega a ella?
+
+<Pista>
+
+Cada declaración que se ejecuta hace una celda. `var n = 0` se ha ejecutado dos veces.
+
+</Pista>
+
+<Pista>
+
+En la celda de `a` hay una clausura, y dentro de la clausura hay un entorno.
+
+</Pista>
+
+<Solucion>
+
+Hay seis. Las de `contador` y `principal` las hizo la carga del programa y tienen cada una una clausura. Las de `a` y `b` están en el entorno del bloque de `principal`, y cada una tiene una clausura con el mismo código y distinto entorno. Las otras dos se llaman `n`. A una se llega por el entorno de la clausura de `a`, y vale 2. A la otra, por el de la clausura de `b`, y vale 0, porque a `b` no la ha llamado nadie todavía.
+
+Desde el bloque de `principal` no se puede escribir `n` para llegar a ninguna de las dos. El eslabón de cada `n` cuelga del entorno de su clausura y no está en la cadena del bloque.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="lo-que-gasta-hola" titulo="Lo que gasta un programa" tipo="lapiz">
+
+Calcula cuántas unidades gasta este programa y compruébalo después con el instrumento.
+
+<Codigo ejemplo="interprete/de-l" archivo="hola.l" />
+
+<Pista>
+
+Llamar a `texto` o a `escribe` no gasta. Solo gastan las funciones escritas en L.
+
+</Pista>
+
+<Solucion>
+
+Son 21. Una por la llamada a `principal`, diez por las vueltas de 1 a 10 y otras diez por las llamadas a `cuadrado`, una en cada vuelta. Ningún texto llega a los 64 bytes, así que unirlos y escribirlos sale gratis.
+
+<Salida ejemplo="interprete/de-l" paso="hola" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="paredes" titulo="Que reboten en las paredes" tipo="instrumento">
+
+La caja mide `LADO` de ancho y cada partícula tiene un radio de `RADIO`. Escribe una regla que haga rebotar las partículas en la pared izquierda y en la derecha, y ponla detrás de las otras tres en el instrumento. Después contesta a esto. ¿Qué pasaría si la regla solo cambiara el signo de `vx` y dejara la `x` donde está?
+
+<Pista>
+
+El centro de una partícula no puede estar a menos de `RADIO` de ninguna pared.
+
+</Pista>
+
+<Pista>
+
+Piensa en una partícula que ha entrado mucho en la pared y a la que en el paso siguiente no le da tiempo a salir.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="interprete/de-l" archivo="paredes.l" region="paredes" />
+
+Con la partícula 2 en `x` = 98,9 y a dos unidades por segundo, el primer paso la lleva a 99,1. Se pasa de 99, que es `LADO - RADIO`, y la regla la deja en 99 y le da la vuelta:
+
+<Salida ejemplo="interprete/de-l" paso="paredes" />
+
+Si solo se cambia el signo, la partícula sigue dentro de la pared al empezar el paso siguiente. Mientras la velocidad no cambie, con un paso sale. Pero si otra regla la frena, puede que un paso no baste, y entonces la condición se cumple otra vez y la velocidad vuelve a cambiar de signo. La partícula se queda temblando pegada a la pared.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="otro-ambito" titulo="Un L con ámbito dinámico" tipo="codigo">
+
+En un lenguaje con <T id="ambito-dinamico">ámbito dinámico</T>, los nombres libres de una función se buscan en quien la llama. ¿Qué hay que cambiar en `llamar` para que L lo tenga? ¿Qué programa de este capítulo escribe entonces otra cosa, y cuál deja de funcionar?
+
+<Pista>
+
+A `llamar` le falta un dato que `evaluar` sí tiene cuando la llama.
+
+</Pista>
+
+<Solucion>
+
+Hace falta el entorno de quien llama, y usarlo en lugar del que lleva la clausura. Son tres líneas:
+
+<Codigo ejemplo="interprete/de-l" archivo="dinamico.diff" />
+
+`muestra.l` escribe ahora la segunda `a` en la segunda llamada, porque es la que ve `principal` en ese momento:
+
+<Salida ejemplo="interprete/de-l" paso="dinamico" />
+
+Y el contador se rompe. Cuando `principal` llama a `a`, en su cadena no hay ninguna `n`, así que la función no encuentra su variable:
+
+<Salida ejemplo="interprete/de-l" paso="dinamico-contador" />
+
+El entorno que se llevaba la clausura sigue ahí, y ya no lo mira nadie. En un lenguaje con ámbito dinámico, una función no puede recordar nada de donde nació.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-celda-o-varias" titulo="¿Se nota si el bucle tiene una sola celda?" tipo="diseno">
+
+En JavaScript, tres funciones creadas en un bucle descubren si la variable del bucle es una sola o una por vuelta. Nuestro `para` hace una celda por vuelta. Alguien propone usar siempre la misma y ahorrarse el trabajo. ¿Hay algún programa de L que escriba otra cosa después del cambio? Si lo hay, escríbelo. Si no, explica por qué no puede haberlo.
+
+<Pista>
+
+Para notar la diferencia hace falta una función creada en una vuelta y llamada en otra. ¿Dónde la guardarías mientras tanto?
+
+</Pista>
+
+<Solucion>
+
+No lo hay. La función tendría que sobrevivir a su vuelta, y en L no tiene dónde. Un `sea` dentro del cuerpo se acaba con la vuelta. Un `var` de fuera duraría, pero una `var` solo guarda datos, nunca funciones. Queda devolverla con `devuelve`, y entonces el bucle se termina en ese momento y la celda se queda con el valor de esa vuelta, que es el que tenía que ver. Tampoco se puede notar asignando, porque a la variable de un `para` no se le puede dar otro valor.
+
+Así que se puede cambiar, y el del libro lo hace cuando ninguna función usa la variable. La prohibición de guardar funciones en una `var` estaba para que todo programa termine, y de paso ha quitado del lenguaje uno de los descuidos más corrientes de JavaScript.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,49 @@
+{
+  "id": "historia-de-c/declaracion-implicita",
+  "huella": "adf6f485868e8df86391f0f2aee7de6625acefaec28170766395348f8c008a00",
+  "huellas": {
+    "manifiesto": "4c17130ba61a64f5a42d11e5954c2d1529609e61dbdb9cf10ccf4570f0f2065c",
+    "archivos": [
+      {
+        "nombre": "olvido.c",
+        "huella": "a4fac123a7c44b9d8362eaa3f7560c28957f3b1335991a3d8fc3e88aafe057d2"
+      },
+      {
+        "nombre": "duplicar.c",
+        "huella": "fdbd9c9a3de308813ce19d91ac25c1967a1affa7c05b85f77d4c52a0e7e678c1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:52.444Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c90",
+      "orden": "gcc -std=c90 olvido.c duplicar.c -o olvido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "olvido.c: In function ‘main’:\nolvido.c:4:19: warning: initialization of ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]\n    4 |     char *copia = duplicar(\"hola\");\n      |                   ^~~~~~~~\n"
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./olvido",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "c99",
+      "orden": "gcc -std=c99 olvido.c duplicar.c -o olvido",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "olvido.c: In function ‘main’:\nolvido.c:4:19: error: implicit declaration of function ‘duplicar’ [-Wimplicit-function-declaration]\n    4 |     char *copia = duplicar(\"hola\");\n      |                   ^~~~~~~~\nolvido.c:4:19: error: initialization of ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]\n"
+    }
+  ]
+}

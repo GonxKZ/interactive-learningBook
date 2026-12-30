@@ -9,11 +9,11 @@
 import type { DatoEnMemoria, InstanteDeEjecucion } from '#dominio/evidencia/evidencia.ts';
 import { mismoValor, trocear, valorDeDato } from './expresiones.ts';
 import type { Ambito, Fuente, Resultado, Simbolo } from './expresiones.ts';
-import { acabaEnSalto, datosImpresos, puedeEscribir, vaAOtroSitio } from './impresion.ts';
+import { acabaEnSalto, datosImpresos, loQueEspera, puedeEscribir, vaAOtroSitio } from './impresion.ts';
 import type { DatoImpreso } from './impresion.ts';
 import { cuadra, Linea } from './linea.ts';
 import type { Fase } from './linea.ts';
-import { destinoDe, esTexto, hiloActivo, indexar } from './memoria.ts';
+import { destinoDe, estaVacio, esTexto, hiloActivo, indexar } from './memoria.ts';
 import type { Contenedor, Memoria } from './memoria.ts';
 import { recorrer } from './recorridos.ts';
 import type { Arranque, Final, Recorridos } from './recorridos.ts';
@@ -39,6 +39,17 @@ export interface Escritura {
   readonly origen: Origen;
 }
 
+/** Hasta aquí se cuentan una a una. Un bucle entero en una línea escribe muchas: se dice cuántas y de qué. */
+export const CASILLAS_CONTADAS = 3;
+
+/** De un objeto que nace vacío no hay nada que contar: ya se ha dicho que aparece. */
+export const lasQueSeCuentan = (escrituras: readonly Escritura[]): readonly Escritura[] =>
+  escrituras.filter(({ despues }) => !estaVacio(despues));
+
+/** «Cambian de una vez 8 casillas de `v`», en lugar de decir lo que vale cada una. */
+export const seCuentanJuntas = (escrituras: readonly Escritura[]): boolean =>
+  lasQueSeCuentan(escrituras).length > CASILLAS_CONTADAS;
+
 export interface Impresion {
   /** Lo nuevo de la salida. */
   readonly texto: string;
@@ -54,7 +65,16 @@ export interface Cambios {
   readonly marcosIdos: readonly string[];
   readonly bloquesNuevos: readonly string[];
   readonly bloquesLiberados: readonly string[];
+  /** Lo que se escribe en un bloque que ya estaba libre. No está en ningún dato: el bloque ya no es de nadie. */
+  readonly enLibres: readonly {
+    readonly bloque: string;
+    /** Lo que se escribe, si es un número que se sabe, y de dónde sale. */
+    readonly valor: string | null;
+    readonly fuentes: readonly Fuente[];
+  }[];
   readonly impresion: Impresion | null;
+  /** Lo que se ha mandado escribir y todavía no se ve: en un terminal espera al salto de línea. */
+  readonly enEspera: string | null;
   /** De dónde sale lo que ha devuelto la función que acaba de volver. */
   readonly devuelto: readonly Fuente[];
 }
@@ -81,6 +101,8 @@ function bytesDistintos(antes: string | null, despues: string | null): readonly 
 function haCambiado(antes: DatoEnMemoria | undefined, despues: DatoEnMemoria): boolean {
   if (despues.estado === 'sin-inicializar') return false;
   if (antes === undefined || antes.estado === 'sin-inicializar') return true;
+  // En Python y en Java no se ve la dirección: solo a qué objeto lleva.
+  if (despues.bytes === null && antes.apuntaA !== despues.apuntaA) return true;
   // Una dirección que no cambia puede pasar a señalar otra cosa: el bloque que malloc ha puesto ahí.
   return antes.valor !== despues.valor || antes.representacion !== despues.representacion;
 }
@@ -110,6 +132,7 @@ export class Historia {
   readonly #calculados = new Map<number, Cambios>();
   /** Las funciones que salen en alguna pila. */
   readonly #propias: ReadonlySet<string>;
+  readonly #archivos: readonly string[];
 
   /**
    * `instantes` es la grabación entera: el primero está al principio de su línea. `fuentes` es el texto de cada
@@ -118,6 +141,9 @@ export class Historia {
   constructor(instantes: readonly InstanteDeEjecucion[], fuentes: ReadonlyMap<string, string>) {
     this.instantes = instantes;
     this.#lineas = new Map([...fuentes].map(([archivo, texto]) => [archivo, texto.split(/\r?\n/u)]));
+    this.#archivos = [
+      ...new Set(instantes.flatMap(({ hilos: [{ archivo, linea }] }) => (linea === null ? [] : [archivo]))),
+    ];
     this.#propias = new Set(
       instantes.flatMap(({ hilos }) =>
         hilos.flatMap(({ pila }) => pila.map(({ funcion }) => nombreCorto(funcion))),
@@ -129,6 +155,11 @@ export class Historia {
     const instante = this.instantes[indice];
     if (instante === undefined) throw new RangeError(`La ejecución no tiene un instante ${indice}`);
     return indexar(instante);
+  }
+
+  /** Los archivos por los que pasa el programa, en el orden en que se llega a ellos. */
+  get archivos(): readonly string[] {
+    return this.#archivos;
   }
 
   textoDeLinea(archivo: string, numero: number): string {
@@ -288,7 +319,14 @@ export class Historia {
           return estado === 'liberado' && previo?.clase === 'bloque' && previo.bloque.estado === 'reservado';
         })
         .map(({ id }) => id),
+      enLibres: linea.enLibre().flatMap(({ apuntaA, valor }) => {
+        const bloque = contenedorDe(antes, apuntaA);
+        if (bloque === null) return [];
+        const numero = valor?.valor.clase === 'numero' ? String(valor.valor.numero) : null;
+        return [{ bloque, valor: numero, fuentes: valor?.fuentes ?? [] }];
+      }),
       impresion: this.#impresion(indice, linea, recorridos, marcosNuevos.length === 0),
+      enEspera: this.#salidaNueva(indice) === null ? loQueEspera(linea) : null,
       devuelto: this.#fuentesDeLoDevuelto(indice + 1),
     };
   }

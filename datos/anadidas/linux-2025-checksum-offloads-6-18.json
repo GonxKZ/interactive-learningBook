@@ -1,0 +1,23 @@
+{
+  "id": "linux-2025-checksum-offloads-6-18",
+  "title": "Checksum Offloads",
+  "authors": ["The kernel development community"],
+  "year": 2025,
+  "first_year": 2025,
+  "edition": "documentación de Linux 6.18",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "03_sistema_operativo_y_memoria_virtual",
+  "subtopics": ["red", "sockets"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.kernel.org/doc/html/v6.18/networking/checksum-offloads.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "Linux kernel documentation (GPL-2.0)",
+  "license_family": "GNU GPL / GFDL",
+  "related_ids": [],
+  "why_essential": "Explica por qué un paquete copiado antes de salir de la máquina lleva la suma de comprobación a medias.",
+  "web_ready_summary": "Cómo deja Linux que la tarjeta de red termine las sumas de comprobación."
+}

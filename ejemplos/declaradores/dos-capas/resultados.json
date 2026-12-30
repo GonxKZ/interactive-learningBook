@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/dos-capas",
+  "huella": "848c166a4a5ec96b7f7cf00a96c8d24ace64dfa037b345b7cead26e7d28030c9",
+  "huellas": {
+    "manifiesto": "3f7260a42097cd0113d6c5d6a12ad2626aa707296e89b50087f38548be82f05c",
+    "archivos": [
+      {
+        "nombre": "capas.cpp",
+        "huella": "5ae6edde320fab6fe3618eb4e42c9f2090d2dc22f49075be4a36bdfec151a88e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:38.800Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "capas",
+      "orden": "g++ -std=c++23 -Wall -Wextra capas.cpp -o capas && ./capas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 30\n24 8\n",
+      "errores": ""
+    },
+    {
+      "id": "capas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra capas.cpp -o capas && ./capas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 30\n24 8\n",
+      "errores": ""
+    }
+  ]
+}

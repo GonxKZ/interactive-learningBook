@@ -1,0 +1,56 @@
+{
+  "id": "clausuras/coste",
+  "huella": "eb959165c66a708cb9e3cd4279dfc9d901641b0a1a48000fa4a9fe2c0c0b9df0",
+  "huellas": {
+    "manifiesto": "fb916e9fec381bd1599315f6c85e8c7fd675717cd7a251b6aecad2846f80adb5",
+    "archivos": [
+      {
+        "nombre": "directa.rs",
+        "huella": "341a7efe87905390e46332f0de148f057cd568741ff306880f8ecd8a5313be94"
+      },
+      {
+        "nombre": "clausura.rs",
+        "huella": "2bf094b9494df8b0808c91051b910978a4332aa50eff0805061beb3d928cf440"
+      },
+      {
+        "nombre": "dinamica.rs",
+        "huella": "816a988c212df1ba73177f7125e6def2abc5a87af6c2a2b4f36282e69ed6d20e"
+      },
+      {
+        "nombre": "mira.sh",
+        "huella": "819204c2c7091c21306e0afcd46be62e3e4699acff79b26796378b4bf31b72f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:33:24.675Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "directa",
+      "orden": "sh mira.sh directa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<prueba>:\n\timul   %esi,%edi\n\tlea    0x1(%rdi),%eax\n\timul   %esi,%eax\n\tinc    %eax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clausura",
+      "orden": "sh mira.sh clausura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<prueba>:\n\timul   %esi,%edi\n\tlea    0x1(%rdi),%eax\n\timul   %esi,%eax\n\tinc    %eax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "dinamica",
+      "orden": "sh mira.sh dinamica",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<dos_veces>:\n\tpush   %r14\n\tpush   %rbx\n\tpush   %rax\n\tmov    %rdi,%rbx\n\tmov    0x28(%rsi),%r14\n\tmov    %edx,%esi\n\tcall   *%r14\n\tmov    %rbx,%rdi\n\tmov    %eax,%esi\n\tmov    %r14,%rax\n\tadd    $0x8,%rsp\n\tpop    %rbx\n\tpop    %r14\n\tjmp    *%rax\n",
+      "errores": ""
+    }
+  ]
+}

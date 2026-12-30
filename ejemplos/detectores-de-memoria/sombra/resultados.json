@@ -1,0 +1,38 @@
+{
+  "id": "detectores-de-memoria/sombra",
+  "huella": "240e2be2d3c3c32d4c5452815234b09a91e818a4cfedf3b992a839dae97a19ff",
+  "huellas": {
+    "manifiesto": "eb220e0f7351b76ca9b6d1f0b106cf8f2668ac104b79810cd50e2e3779489b15",
+    "archivos": [
+      {
+        "nombre": "sombra.c",
+        "huella": "1f656d716534714901fa846e292849a2d2fbe2cfde78788154ffc3d44cad742f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:26:50.930Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -g -fsanitize=address sombra.c -o sombra && ./sombra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vivo: fa fa 00 05 fa fa\nliberado: fa fa fd fd fa fa\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -g -fsanitize=address sombra.c -o sombra && ./sombra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vivo: fa fa 00 05 fa fa\nliberado: fa fa fd fd fa fa\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "nombres-en-python/ej-dibujo",
+  "titulo": "Cuántas listas hay",
+  "archivos": [
+    "dibujo.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 dibujo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "listas distintas: 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

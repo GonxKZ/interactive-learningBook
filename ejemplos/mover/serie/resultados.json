@@ -1,0 +1,33 @@
+{
+  "id": "mover/serie",
+  "huella": "bb77e61b2907ef063949a3858999a239151338a3bb2a567a3b5f64982d1767a3",
+  "huellas": {
+    "manifiesto": "baa3960be1443a75e06b312c754a7ecca7d5653b4e71e7003183bb7e5c3e4263",
+    "archivos": [
+      {
+        "nombre": "serie.hpp",
+        "huella": "b5c22b38bcc8211924fdf8eabbc42bf68e3e6efeb2c548b23292bbae68b44bd3"
+      },
+      {
+        "nombre": "usar.cpp",
+        "huella": "36af8e09e33bea8b8cd5d07f56278837923dbf49fd229e224802f083087a4820"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:03:02.487Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address,undefined usar.cpp -o usar && ./usar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se llena a\n    pide 32 bytes\nSerie b = a;\n    pide 32 bytes\nSerie c = std::move(a);\nb = std::move(c);\nquedan 0, 4 y 0\ndespués de moverse a sí misma, b tiene 4\n",
+      "errores": ""
+    }
+  ]
+}

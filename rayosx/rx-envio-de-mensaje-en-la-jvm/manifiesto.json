@@ -1,0 +1,31 @@
+{
+  "id": "rx-envio-de-mensaje-en-la-jvm",
+  "titulo": "Tres maneras de llamar en Java",
+  "archivo": "Peaje.java",
+  "capas": [
+    {
+      "id": "bytecode",
+      "genera": "bytecode-jvm"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "de": "t.tarifa()",
+      "contiene": "invokeinterface",
+      "texto": "Se busca `tarifa` en la clase del objeto. No se sabe de qué clase será, solo que tiene ese método."
+    },
+    {
+      "capa": "bytecode",
+      "de": "v.tarifa()",
+      "contiene": "invokevirtual",
+      "texto": "También decide el objeto, porque puede ser de una subclase. Pero todas tienen `tarifa` en el mismo sitio de su tabla."
+    },
+    {
+      "capa": "bytecode",
+      "de": "return cuota(ejes)",
+      "contiene": "invokestatic",
+      "texto": "No hay objeto que decida. Al enlazar ya se sabe qué función es."
+    }
+  ]
+}

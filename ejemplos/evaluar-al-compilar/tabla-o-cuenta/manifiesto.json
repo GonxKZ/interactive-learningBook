@@ -1,0 +1,22 @@
+{
+  "id": "evaluar-al-compilar/tabla-o-cuenta",
+  "titulo": "Diez mil cuadrados en el ejecutable",
+  "archivos": [
+    "tabla.cpp",
+    "cuenta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Lo que ocupa cada archivo objeto",
+      "orden": "for f in tabla cuenta; do g++ -std=c++23 -O2 -c $f.cpp && size $f.o | tail -1 | awk \"{print \\\"$f\\\", \\$1+\\$2+\\$3, \\\"bytes\\\"}\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tabla"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

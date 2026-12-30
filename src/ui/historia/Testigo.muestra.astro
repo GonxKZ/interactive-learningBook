@@ -1,0 +1,9 @@
+---
+/** El testigo con los hitos de la biblioteca, abierto en el nacimiento de C. */
+import { testigoReal } from '../../../pruebas/historia/testigo-real.ts';
+import Testigo from './Testigo.astro';
+
+const testigo = await testigoReal();
+---
+
+<Testigo testigo={testigo} abierto="ms-1972-ritchie-c-language" />

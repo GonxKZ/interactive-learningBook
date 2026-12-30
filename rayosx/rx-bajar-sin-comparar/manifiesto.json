@@ -1,0 +1,36 @@
+{
+  "id": "rx-bajar-sin-comparar",
+  "titulo": "Sacar el menor con la biblioteca, y dos compiladores",
+  "archivo": "bajar.cpp",
+  "capas": [
+    { "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2" },
+    { "id": "clang-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmpl %ecx, %r11d",
+      "texto": "Compara a los dos hermanos. En `ecx` está el derecho y en `r11d`, el izquierdo."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmovb %r11d, %ecx",
+      "texto": "Se queda con el menor sin saltar. Las dos instrucciones que siguen hacen lo mismo con su casilla y con su dirección."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movl %ecx, (%rdi,%r8,4)",
+      "texto": "El menor sube al hueco. En todo el bucle no aparece el número que hay que colocar, que espera en `r10d`."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jb .L28",
+      "texto": "Este es el otro bucle, el que lo sube desde la hoja. Casi siempre termina a la primera."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "jbe .LBB0_6",
+      "texto": "Clang elige con un salto. El procesador adivina qué hermano será y sigue bajando sin esperar a tenerlos."
+    }
+  ]
+}

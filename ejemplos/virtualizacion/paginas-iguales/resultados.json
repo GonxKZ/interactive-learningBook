@@ -1,0 +1,44 @@
+{
+  "id": "virtualizacion/paginas-iguales",
+  "huella": "98158fa4d8420729c3595b3f360ed7ef182a923b092a4e45eaf86d5376843bc0",
+  "huellas": {
+    "manifiesto": "0e530e6c16c64f9e8b1d09985742bb9bcf021e7c498660498e983a1bf039da91",
+    "archivos": [
+      {
+        "nombre": "iguales.c",
+        "huella": "b12012f02a706c1aaead40f3863243f35ecec83c9df541a17c203d0a395a2302"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:55:26.386Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 62.88
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 iguales.c -o iguales && ./iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos invitados de 4 MiB: 8193 KiB\nde 2048 páginas hay 1025 distintas: 4169 KiB\nuno escribe y ya son 4173 KiB\nen la del otro sigue 0x7f\n",
+      "errores": ""
+    },
+    {
+      "id": "ksm",
+      "orden": "grep . /sys/kernel/mm/ksm/run /sys/kernel/mm/ksm/pages_to_scan /sys/kernel/mm/ksm/sleep_millisecs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/sys/kernel/mm/ksm/run:0\n/sys/kernel/mm/ksm/pages_to_scan:100\n/sys/kernel/mm/ksm/sleep_millisecs:20\n",
+      "errores": ""
+    }
+  ]
+}

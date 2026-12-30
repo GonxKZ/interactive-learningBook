@@ -1,0 +1,78 @@
+{
+  "id": "mutabilidad-interior/suposicion",
+  "huella": "78fa81ec144f4ca7993ebe74784b5c0bb80a2359ec3c93a3307a76b8674a66c1",
+  "huellas": {
+    "manifiesto": "d0a105cbf2ee0ca80a3b30538f07eb61af81ef643685b75d52d8ceddf7f1ee31",
+    "archivos": [
+      {
+        "nombre": "leer.rs",
+        "huella": "af5e773400e921c09157837cbe7df95a1eadad26cfa029544385128712735bfe"
+      },
+      {
+        "nombre": "leer.cpp",
+        "huella": "7c761dc260df3c8a83f4c88a618d98459f5cb676731539f925982428fe40a429"
+      },
+      {
+        "nombre": "molde.rs",
+        "huella": "1e06d6407014aa6786605d5e1bcaf6b0e8fe46ebaefd1e3d35478cf4207ca7c4"
+      },
+      {
+        "nombre": "celda.rs",
+        "huella": "8b0a8b632b613cfe3961d5b41f219641100953e1fa4c14e5834825c2c3f809c9"
+      },
+      {
+        "nombre": "a-escondidas.rs",
+        "huella": "1f144debf96b57a4a5058ed810c3c780415da7eea06f05a380ce06d6a24ba70d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:28:59.652Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 --crate-type=lib -C opt-level=2 --emit=asm=salida.s leer.rs && grep -v '^[[:space:]]*\\.' salida.s | grep -v '^\\.L'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_celda:\n\tpushq\t%rbp\n\tpushq\t%rbx\n\tpushq\t%rax\n\tmovq\t%rdi, %rbx\n\tmovl\t(%rdi), %ebp\n\tcallq\t*%rsi\n\tcmpl\t(%rbx), %ebp\n\tsete\t%al\n\taddq\t$8, %rsp\n\tpopq\t%rbx\n\tpopq\t%rbp\n\tretq\n\nnormal:\n\tpushq\t%rax\n\tcallq\t*%rsi\n\tmovb\t$1, %al\n\tpopq\t%rcx\n\tretq\n\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -O2 -S leer.cpp -o salida.s && grep -v '^[[:space:]]*\\.' salida.s | grep -v '^\\.L' | grep -v '^[0-9]:$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "normal:\n\tendbr64\n\tpushq\t%rbp\n\tpushq\t%rbx\n\tmovq\t%rdi, %rbx\n\tsubq\t$8, %rsp\n\tmovl\t(%rdi), %ebp\n\tcall\t*%rsi\n\tcmpl\t%ebp, (%rbx)\n\tsete\t%al\n\taddq\t$8, %rsp\n\tpopq\t%rbx\n\tpopq\t%rbp\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "molde",
+      "orden": "rustc --edition 2024 molde.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: assigning to `&T` is undefined behavior, consider using an `UnsafeCell`\n --> molde.rs:2:14\n  |\n2 |     unsafe { *(n as *const i32 as *mut i32) = valor };\n  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  |\n  = note: for more information, visit <https://doc.rust-lang.org/book/ch15-05-interior-mutability.html>\n  = note: `#[deny(invalid_reference_casting)]` on by default\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "celda",
+      "orden": "rustc --edition 2024 celda.rs && ./celda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "a-escondidas",
+      "orden": "rustc --edition 2024 a-escondidas.rs -o sin && echo \"sin optimizar: $(./sin)\" && rustc --edition 2024 -C opt-level=2 a-escondidas.rs -o con && echo \"optimizado: $(./con)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin optimizar: 2\noptimizado: 1\n",
+      "errores": ""
+    }
+  ]
+}

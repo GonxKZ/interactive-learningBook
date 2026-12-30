@@ -1,0 +1,29 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/cuerda",
+  "huella": "384f89a8aa6de9fd56aaf25c8580d2efda5f887ede7ab2e84212c55626686da6",
+  "huellas": {
+    "manifiesto": "b6f949b8968d6444a9a321ea2e5a653144803eb4e60ff364d29844174a803a7e",
+    "archivos": [
+      {
+        "nombre": "cuerda.cpp",
+        "huella": "b4917583b2a677f68b3417a8fd18c5781f62f8a747caa1765fd96e127c632449"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:54:35.295Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuerda.cpp -o cuerda && ./cuerda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pasos/s  vueltas  barras por segundo  se estira\n     60       10               60000    29.46 m\n    600        1               60000     0.54 m\n     60      100              600000     2.04 m\n    600       10              600000     0.21 m\n",
+      "errores": ""
+    }
+  ]
+}

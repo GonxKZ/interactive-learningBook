@@ -1,0 +1,29 @@
+{
+  "id": "rasgos-en-rust/ajeno",
+  "huella": "bf014776bcfd6245ea19e8c4d9613c685c80c5f93005a3ab9142d6b3708e92ed",
+  "huellas": {
+    "manifiesto": "d00db8ff8d19743956cded86e18831a45936d4929652a848c3653f2cf8519d80",
+    "archivos": [
+      {
+        "nombre": "ajeno.rs",
+        "huella": "b33334fadba32235ffd9474ea8690e803ec05226dd3eda9d6385788eeaddfba8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:39:42.028Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ajeno",
+      "orden": "rustc --edition 2024 ajeno.rs && ./ajeno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "algo de 4 letras\nun número de 4 cifras\n",
+      "errores": ""
+    }
+  ]
+}

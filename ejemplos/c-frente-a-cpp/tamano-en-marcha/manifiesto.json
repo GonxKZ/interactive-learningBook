@@ -1,0 +1,60 @@
+{
+  "id": "c-frente-a-cpp/tamano-en-marcha",
+  "titulo": "Un array cuyo tamaño se sabe al ejecutar",
+  "archivos": [
+    "copia.c",
+    "mapa.c"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "Como C",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c copia.c -c mapa.c && echo \"$c los acepta\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc los acepta\nclang los acepta"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "El array local, como C++ en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c copia.c && echo \"GCC no dice nada\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GCC no dice nada"
+        }
+      }
+    },
+    {
+      "id": "cpp-clang",
+      "titulo": "El array local, como C++ en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -x c++ -c copia.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "variable length arrays in C++ are a Clang extension"
+      }
+    },
+    {
+      "id": "estricto",
+      "titulo": "El array local, como C++ y sin extensiones",
+      "orden": "g++ -std=c++23 -pedantic-errors -x c++ -c copia.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ISO C++ forbids variable length array"
+      }
+    },
+    {
+      "id": "mapa",
+      "titulo": "El del parámetro, como C++ en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c mapa.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of parameter outside function body before"
+      }
+    }
+  ],
+  "determinista": true
+}

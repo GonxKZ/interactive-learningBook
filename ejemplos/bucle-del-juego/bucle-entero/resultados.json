@@ -1,0 +1,29 @@
+{
+  "id": "bucle-del-juego/bucle-entero",
+  "huella": "858e45f20a80c77fbe93b5f6eef8bd18f0b70b4fd89feaa5d2202c36bad8a306",
+  "huellas": {
+    "manifiesto": "0074d43ec8aa17988438630dac926d0e42abc302ed10412f0687b68ed2f02d45",
+    "archivos": [
+      {
+        "nombre": "bucle.cpp",
+        "huella": "52e4d2d5b0da64958d645a0e61e093e7b6aab147b2d2eb6551b63a3927c44c14"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:01:33.610Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bucle.cpp -o bucle && ./bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "60 imágenes, y la bola no ha pasado de 1.0 m\n",
+      "errores": ""
+    }
+  ]
+}

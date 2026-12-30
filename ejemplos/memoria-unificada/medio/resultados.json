@@ -1,0 +1,37 @@
+{
+  "id": "memoria-unificada/medio",
+  "huella": "244b7f67edec667afd92ba0915566eebbe92d09b74525173ff5774093bb9cd48",
+  "huellas": {
+    "manifiesto": "8d69f32ca28b06d12214ed60b2a6fb45bb1f5b6f15eb954cf9b02638cd92a4a5",
+    "archivos": [
+      {
+        "nombre": "medio.cu",
+        "huella": "a9ce1eee9f16a19664c6f00f6f6ff949db729b7ad92de9acf678e2f1fdd91a4d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:18:05.667Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 61.38
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medio.cu -o medio && ./medio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la CPU llena      el primer kernel, ms\n       100 %                      162.8\n        50 %                      118.7\n         0 %                       89.7\n",
+      "errores": ""
+    }
+  ]
+}

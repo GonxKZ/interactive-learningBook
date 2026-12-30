@@ -1,9 +1,9 @@
 /**
  * El explorador, vivo: pide `/biblioteca/catalogo.json` solo cuando hace falta (al filtrar, buscar,
  * ordenar, llegar con parámetros en la dirección o acercarse al final de las filas iniciales), cruza
- * conjuntos en microsegundos y sincroniza la dirección, la gráfica, los recuentos y la lista virtual.
+ * conjuntos en microsegundos y sincroniza la dirección, el mapa, los recuentos y la lista virtual.
  */
-import { escribirDireccion, leerDireccion } from '#aplicacion/biblioteca/direccion.ts';
+import { escribirDireccion, leerDireccion, leerObra } from '#aplicacion/biblioteca/direccion.ts';
 import { explorar } from '#aplicacion/biblioteca/explorar.ts';
 import type { Resultado } from '#aplicacion/biblioteca/explorar.ts';
 import { filaDe } from '#aplicacion/biblioteca/fila.ts';
@@ -16,9 +16,7 @@ import {
   quitar,
 } from '#aplicacion/biblioteca/filtro.ts';
 import type { Faceta, Filtro, Orden } from '#aplicacion/biblioteca/filtro.ts';
-import { indexar } from '#aplicacion/biblioteca/indice.ts';
 import type { Indice } from '#aplicacion/biblioteca/indice.ts';
-import { leerCatalogo } from '#aplicacion/biblioteca/leer-catalogo.ts';
 import {
   cifra,
   cuantasObras,
@@ -26,16 +24,21 @@ import {
   NOMBRE_DE_FACETA,
 } from '#aplicacion/biblioteca/nombres.ts';
 import { direccionDe } from '#aplicacion/direcciones.ts';
-import { CambioDeAnios, GraficaDeAnios } from './grafica-de-anios.ts';
+import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
+import { cargarIndice } from './carga.ts';
+import { EleccionEnElMapa } from './eventos-del-mapa.ts';
+import type { Eleccion } from './eventos-del-mapa.ts';
 import { ListaVirtual } from './lista-virtual.ts';
+import { MapaDeLaBiblioteca } from './mapa-vivo.ts';
 
 const esFaceta = (valor: string): valor is Faceta => FACETAS.some((faceta) => faceta === valor);
 const esOrden = (valor: string): valor is Orden => ORDENES.some((orden) => orden === valor);
 
 class ExploradorDeObras extends HTMLElement {
   #indice: Indice | null = null;
-  #carga: Promise<Indice | null> | null = null;
   #filtro: Filtro = FILTRO_INICIAL;
+  /** La que se mira en el mapa. No filtra la lista. */
+  #obra: IdRecurso | null = null;
   #lista: ListaVirtual | null = null;
   #base = '/';
   #urlCatalogo = '';
@@ -88,11 +91,9 @@ class ExploradorDeObras extends HTMLElement {
     }
 
     this.addEventListener(
-      CambioDeAnios.tipo,
+      EleccionEnElMapa.tipo,
       (evento) => {
-        if (!(evento instanceof CambioDeAnios)) return;
-        const anios = evento.anios;
-        void this.#cambiar((actual) => ({ ...actual, anios }), 'empujar');
+        if (evento instanceof EleccionEnElMapa) this.#atender(evento.eleccion);
       },
       { signal },
     );
@@ -132,26 +133,15 @@ class ExploradorDeObras extends HTMLElement {
 
   async #cargar(): Promise<Indice | null> {
     if (this.#indice !== null) return this.#indice;
-    this.#carga ??= (async () => {
-      try {
-        const respuesta = await fetch(this.#urlCatalogo);
-        if (!respuesta.ok) throw new Error(`HTTP ${String(respuesta.status)}`);
-        const datos: unknown = await respuesta.json();
-        const catalogo = leerCatalogo(datos);
-        if (catalogo === null) throw new Error('Catálogo no válido');
-        const indice = indexar(catalogo);
-        this.#indice = indice;
-        this.#ocultarAviso();
-        return indice;
-      } catch {
-        this.#mostrarAviso(
-          'No se ha podido cargar el índice completo de obras. Puedes recorrer la biblioteca desde las carpetas de abajo.',
-        );
-        this.#carga = null;
-        return null;
-      }
-    })();
-    return this.#carga;
+    this.#indice = await cargarIndice(this.#urlCatalogo);
+    if (this.#indice === null) {
+      this.#mostrarAviso(
+        'No se ha podido cargar el índice completo de obras. Puedes recorrer la biblioteca desde las carpetas de abajo.',
+      );
+    } else {
+      this.#ocultarAviso();
+    }
+    return this.#indice;
   }
 
   #asegurarLista(indice: Indice): ListaVirtual | null {
@@ -210,6 +200,7 @@ class ExploradorDeObras extends HTMLElement {
     const indice = await this.#cargar();
     if (indice === null || this.#interactuado) return;
     this.#filtro = leerDireccion(location.search, indice.universo);
+    this.#obra = leerObra(location.search);
     this.#pintar(indice, explorar(indice, this.#filtro));
   }
 
@@ -218,24 +209,59 @@ class ExploradorDeObras extends HTMLElement {
     const indice = await this.#cargar();
     if (indice === null) return;
     this.#filtro = leerDireccion(location.search, indice.universo);
+    this.#obra = leerObra(location.search);
     this.#pintar(indice, explorar(indice, this.#filtro));
+  }
+
+  /** Lo que se elige en el mapa. Una pregunta o una capa cambian el filtro; una obra, solo lo que se cuenta. */
+  #atender(eleccion: Eleccion): void {
+    switch (eleccion.tipo) {
+      case 'anios':
+        void this.#cambiar((actual) => ({ ...actual, anios: eleccion.anios }), 'empujar');
+        break;
+      case 'obra':
+        void this.#cambiar((actual) => actual, 'empujar', eleccion.obra);
+        break;
+      case 'pregunta': {
+        const capitulo = eleccion.pregunta === null ? [] : [eleccion.pregunta];
+        void this.#cambiar(
+          (actual) => ({ ...actual, selecciones: { ...actual.selecciones, capitulo } }),
+          'empujar',
+          null,
+        );
+        break;
+      }
+      case 'capa':
+        void this.#cambiar((actual) => {
+          const { carpeta } = actual.selecciones;
+          const yaEstaba =
+            carpeta.length === eleccion.carpetas.length &&
+            carpeta.every((una) => eleccion.carpetas.includes(una));
+          return {
+            ...actual,
+            selecciones: { ...actual.selecciones, carpeta: yaEstaba ? [] : eleccion.carpetas },
+          };
+        }, 'empujar');
+    }
   }
 
   async #cambiar(
     transformar: (actual: Filtro, indice: Indice) => Filtro,
     historia: 'empujar' | 'reemplazar',
+    obra: IdRecurso | null = this.#obra,
   ): Promise<void> {
     this.#interactuado = true;
     const indice = await this.#cargar();
     if (indice === null) return;
     const siguiente = transformar(this.#filtro, indice);
-    const destino = escribirDireccion(siguiente);
+    const destino = escribirDireccion(siguiente, obra);
     const nuevaUrl = `${location.pathname}${destino}${location.hash}`;
     if (destino !== location.search) {
       if (historia === 'empujar') history.pushState(null, '', nuevaUrl);
       else history.replaceState(null, '', nuevaUrl);
     }
     this.#filtro = leerDireccion(destino, indice.universo);
+    this.#obra = obra;
     this.#pintar(indice, explorar(indice, this.#filtro));
   }
 
@@ -255,9 +281,19 @@ class ExploradorDeObras extends HTMLElement {
     const orden = this.querySelector<HTMLSelectElement>('[data-orden]');
     if (orden !== null) orden.value = this.#filtro.orden;
 
-    const grafica = this.querySelector('grafica-de-anios');
-    if (grafica instanceof GraficaDeAnios) {
-      grafica.actualizar(resultado.porAnio, this.#filtro.anios);
+    const mapa = this.querySelector('mapa-de-la-biblioteca');
+    if (mapa instanceof MapaDeLaBiblioteca) {
+      const { carpeta, capitulo } = this.#filtro.selecciones;
+      const [pregunta = null] = capitulo;
+      mapa.mostrar({
+        encendidas: condicionesActivas(this.#filtro).length === 0 ? null : resultado.obras,
+        porAnio: resultado.porAnio,
+        anios: this.#filtro.anios,
+        carpetas: carpeta,
+        // Con dos preguntas a la vez no hay un capítulo del que hablar.
+        pregunta: capitulo.length === 1 ? pregunta : null,
+        obra: this.#obra,
+      });
     }
 
     for (const faceta of FACETAS) {

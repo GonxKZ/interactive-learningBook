@@ -1,0 +1,28 @@
+{
+  "id": "contenedores/otro-dentro",
+  "huella": "6160e388a24f6743feff57ab96546066f1bd9e56aaf4ac7500e2acefdafc0d36",
+  "huellas": {
+    "manifiesto": "ed8ca55a6e23f94aef11c1733bac8400e9ff783edc54f064ae7d7b4b785d452b",
+    "archivos": [
+      {
+        "nombre": "otro.sh",
+        "huella": "3c7913ee0b8ce371a83ac07d509c6b1297614c78f642bc0b609acf16dae66298"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:19:12.157Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "sh otro.sh",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "unshare: unshare failed: Operation not permitted\n"
+    }
+  ]
+}

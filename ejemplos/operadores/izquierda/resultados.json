@@ -1,0 +1,37 @@
+{
+  "id": "operadores/izquierda",
+  "huella": "13b6eb89157aa040284bb472abd0be7d5596f57af5c2e57be1f9ca5144b96aaf",
+  "huellas": {
+    "manifiesto": "e1ae04b23ed6b968cc503d76d1a8867c5f2be820b39abab79b6fdc33280b65b0",
+    "archivos": [
+      {
+        "nombre": "miembro.cpp",
+        "huella": "5da251291c7ffc622c9e082c00773438ac455e82ebd53bc396e83e6d503df898"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:39.561Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "derecho",
+      "orden": "g++ -std=c++23 -Wall -Wextra miembro.cpp -o miembro && ./miembro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3/2\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DAL_REVES -c miembro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "miembro.cpp: In function ‘int main()’:\nmiembro.cpp:18:26: error: no match for ‘operator+’ in ‘1 + mitad’ (operand types are ‘int’ and ‘const Fraccion’)\n"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "viaje-de-una-suma/ej-por",
+  "titulo": "El signo de multiplicar, traducido por cada compilador",
+  "archivos": ["producto.c", "Producto.java", "producto.cl", "producto.cu", "numeros.py"],
+  "pasos": [
+    {
+      "id": "numeros",
+      "titulo": "El número con el que escribe cada uno un producto",
+      "orden": "gcc -std=c23 -O1 -c producto.c\njavac Producto.java\nclang --target=spirv64 -cl-std=CL3.0 -O2 -c producto.cl -o producto.spv\nnvcc -std=c++20 -arch=sm_89 -cubin producto.cu -o producto.cubin\npython3 numeros.py",
+      "espera": { "clase": "exito", "salida": { "patron": "^x86-64 +0x59$" } }
+    }
+  ],
+  "determinista": true
+}

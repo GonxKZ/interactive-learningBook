@@ -1,0 +1,29 @@
+{
+  "id": "c-frente-a-cpp/fragmentos",
+  "huella": "49a5043f3c086426223597b706b19c5b39a168c951814bf9d036d1ffbb47c86a",
+  "huellas": {
+    "manifiesto": "04eeb3b94aa1eddaae9bbceaa31c8c8d9af6ab89a9a3c95bd79f7aa40acc4cc4",
+    "archivos": [
+      {
+        "nombre": "probar.sh",
+        "huella": "e554e86b4621aeb9d05237ef281f2888f4a79f9cabfcd4071715eba9741fb3eb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:51:26.136Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   C    C++\n1  sí   no   char *saludo = \"hola\";\n2  no   sí   int sumar(int); double sumar(double);\n3  sí   no   int vidas; int vidas;\n4  sí   sí   struct punto { int x, y; }; struct punto p = {};\n5  sí   no   const int limite;\n6  sí   no   int new = 3;\n7  sí   sí   void nada(int) {}\n8  sí   sí   enum dia { lunes }; int n = lunes;\n",
+      "errores": ""
+    }
+  ]
+}

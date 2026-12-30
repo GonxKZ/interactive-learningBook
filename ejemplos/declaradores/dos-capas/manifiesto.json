@@ -1,0 +1,32 @@
+{
+  "id": "declaradores/dos-capas",
+  "titulo": "Un array de punteros y un puntero a un array",
+  "determinista": true,
+  "archivos": [
+    "capas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "capas",
+      "titulo": "Valores y tamaños, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra capas.cpp -o capas && ./capas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24 8"
+        }
+      }
+    },
+    {
+      "id": "capas-clang",
+      "titulo": "Valores y tamaños, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra capas.cpp -o capas && ./capas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24 8"
+        }
+      }
+    }
+  ]
+}

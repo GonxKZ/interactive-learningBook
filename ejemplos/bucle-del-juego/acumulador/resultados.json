@@ -1,0 +1,29 @@
+{
+  "id": "bucle-del-juego/acumulador",
+  "huella": "e0772161bd9ee72eff0a96acc2c13e9c97cea71a2eb297f7d0a7808b34959929",
+  "huellas": {
+    "manifiesto": "ea14cc59bdf39de796ef751b02fa4f5a4bfca6acbe62de015bab66813617d056",
+    "archivos": [
+      {
+        "nombre": "acumulador.cpp",
+        "huella": "07906de80efe229948f2b302ff54cdffd6ddaf1c7823b61317497524d99865df"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:00:32.941Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror acumulador.cpp -o acumulador && ./acumulador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "imagen  llega   pasos  queda   fracción\n   1      35      0      35   0.583\n   2      70      1      10   0.167\n   3      45      0      45   0.750\n   4      80      1      20   0.333\n   5      55      0      55   0.917\n   6      90      1      30   0.500\n   7      65      1       5   0.083\n   8      40      0      40   0.667\n   9      75      1      15   0.250\n  10      50      0      50   0.833\n  11      85      1      25   0.417\n  12      60      1       0   0.000\n",
+      "errores": ""
+    }
+  ]
+}

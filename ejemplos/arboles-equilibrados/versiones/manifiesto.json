@@ -1,0 +1,21 @@
+{
+  "id": "arboles-equilibrados/versiones",
+  "titulo": "Cien mil versiones de un árbol",
+  "archivos": [
+    "versiones.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Guardarlas todas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 versiones.cpp -o versiones && ./versiones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2266493, 22.7 por inserción"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

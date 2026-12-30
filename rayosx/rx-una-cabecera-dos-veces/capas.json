@@ -1,0 +1,20 @@
+{"id":"rx-una-cabecera-dos-veces","huella":"a8e0e536e7d3d3fd174e89404bde9bbad41053fb274aa34b8debe400c42e4f55","huellas":{"manifiesto":"8c1c979ea89abd2b4f731b5e1b7457dfbe6517dcc32b371baae126bdd1bb1c52","archivos":[{"nombre":"dos-veces.c","huella":"7b01e5bbf268eb48da22650a841d121373ecc6740a386cb50b7e90d89bd11e1a"}]},"generado":"2026-12-23T06:49:08.408Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang -std=c23 -fsyntax-only -Xclang -ast-dump dos-veces.c"},"lineas":[
+{"texto":"RecordDecl struct particula definition","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":33}]},
+{"texto":"|-FieldDecl x 'float'","origenes":[{"linea":1,"columna":20,"lineaFinal":1,"columnaFinal":27}]},
+{"texto":"`-FieldDecl referenced y 'float'","origenes":[{"linea":1,"columna":20,"lineaFinal":1,"columnaFinal":30}]},
+{"texto":"FunctionDecl altura 'float (const struct particula *)'","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":57}]},
+{"texto":"|-ParmVarDecl used p 'const struct particula *'","origenes":[{"linea":4,"columna":14,"lineaFinal":4,"columnaFinal":39}]},
+{"texto":"`-CompoundStmt","origenes":[{"linea":4,"columna":41,"lineaFinal":4,"columnaFinal":57}]},
+{"texto":"  `-ReturnStmt","origenes":[{"linea":4,"columna":43,"lineaFinal":4,"columnaFinal":54}]},
+{"texto":"    `-ImplicitCastExpr 'float' <LValueToRValue>","origenes":[{"linea":4,"columna":50,"lineaFinal":4,"columnaFinal":54}]},
+{"texto":"      `-MemberExpr 'const float' lvalue ->y","origenes":[{"linea":4,"columna":50,"lineaFinal":4,"columnaFinal":54}]},
+{"texto":"        `-ImplicitCastExpr 'const struct particula *' <LValueToRValue>","origenes":[{"linea":4,"columna":50,"lineaFinal":4,"columnaFinal":51}]},
+{"texto":"          `-DeclRefExpr 'const struct particula *' lvalue ParmVar 'p' 'const struct particula *'","origenes":[{"linea":4,"columna":50,"lineaFinal":4,"columnaFinal":51}]}
+]},
+{"id":"x86","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fcf-protection=none -S -o - dos-veces.c"},"lineas":[
+{"texto":"altura:","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":40}]},
+{"texto":"\tmovss\t4(%rdi), %xmm0","origenes":[{"linea":4,"columna":50,"lineaFinal":4,"columnaFinal":54}]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":56,"lineaFinal":4,"columnaFinal":57}]}
+]}
+]}

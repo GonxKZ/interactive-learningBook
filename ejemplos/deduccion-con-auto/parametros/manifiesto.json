@@ -1,0 +1,43 @@
+{
+  "id": "deduccion-con-auto/parametros",
+  "titulo": "auto donde iría el tipo de un parámetro",
+  "determinista": true,
+  "archivos": [
+    "ver.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ver",
+      "titulo": "Cuatro llamadas y una lambda, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 ocupa 4\n2.5 ocupa 8\nhola ocupa 8\n7 ocupa 4\n7 2.5"
+        }
+      }
+    },
+    {
+      "id": "ver-clang",
+      "titulo": "Cuatro llamadas y una lambda, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 ocupa 4\n2.5 ocupa 8\nhola ocupa 8\n7 ocupa 4\n7 2.5"
+        }
+      }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Las funciones que hay en el archivo objeto",
+      "orden": "g++ -std=c++23 -c ver.cpp && nm -C ver.o | grep -o \"void ver<.*\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "void ver<int>(int)"
+        }
+      }
+    }
+  ]
+}

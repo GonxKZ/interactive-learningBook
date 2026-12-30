@@ -1,0 +1,32 @@
+{
+  "id": "historia-de-cpp/diecisiete",
+  "titulo": "Cuatro novedades de C++17 en un programa",
+  "archivos": [
+    "novedades.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "En GCC",
+      "orden": "g++ -std=c++17 -pedantic -Wall -Wextra novedades.cpp -o novedades && ./novedades",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el 9, en 2"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "clang++ -std=c++17 -pedantic -Wall -Wextra novedades.cpp -o novedades && ./novedades",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el 9, en 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

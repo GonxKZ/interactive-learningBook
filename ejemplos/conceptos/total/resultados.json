@@ -1,0 +1,70 @@
+{
+  "id": "conceptos/total",
+  "huella": "a0fd183aa9530990e2e03682c8bfb022b24d977d141af191d28ce76fba280385",
+  "huellas": {
+    "manifiesto": "ea64150aa5608b405de40f9f1b2d4ccc1ef023cf18eb77ac02f4104301a065c9",
+    "archivos": [
+      {
+        "nombre": "total.cpp",
+        "huella": "38cdd89762e8e3f93d46a0e51a219b7886b29ee628efed31f10fc76a48a89f93"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:23:11.841Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "numeros",
+      "orden": "g++ -std=c++23 -Wall -Wextra total.cpp -o total && ./total",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37\n",
+      "errores": ""
+    },
+    {
+      "id": "numeros-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra total.cpp -o total && ./total",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37\n",
+      "errores": ""
+    },
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOMPRAS total.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "total.cpp: In instantiation of ‘T total(const std::vector<T>&) [with T = Compra]’:\ntotal.cpp:27:10:   required from here\n   27 |     total(compras);\n      |     ~~~~~^~~~~~~~~\ntotal.cpp:17:40: error: no match for ‘operator+’ (operand types are ‘Compra’ and ‘const Compra’)\n   17 |     for (T const& uno : v) suma = suma + uno;\n      |                                   ~~~~~^~~~~\n"
+    },
+    {
+      "id": "sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCOMPRAS total.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "total.cpp:17:40: error: invalid operands to binary expression ('Compra' and 'const Compra')\n   17 |     for (T const& uno : v) suma = suma + uno;\n      |                                   ~~~~ ^ ~~~\ntotal.cpp:27:5: note: in instantiation of function template specialization 'total<Compra>' requested here\n   27 |     total(compras);\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "con",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOMPRAS -DCON_CONCEPTO total.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "total.cpp: In function ‘int main()’:\ntotal.cpp:27:10: error: no matching function for call to ‘total(std::vector<Compra>&)’\n   27 |     total(compras);\n      |     ~~~~~^~~~~~~~~\ntotal.cpp:27:10: note: there is 1 candidate\ntotal.cpp:15:3: note: candidate 1: ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&)’\n   15 | T total(std::vector<T> const& v) {\n      |   ^~~~~\ntotal.cpp:15:3: note: template argument deduction/substitution failed:\ntotal.cpp:15:3: note: constraints not satisfied\ntotal.cpp: In substitution of ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&) [with T = Compra]’:\ntotal.cpp:27:10:   required from here\n   27 |     total(compras);\n      |     ~~~~~^~~~~~~~~\ntotal.cpp:6:9:   required for the satisfaction of ‘Sumable<T>’ [with T = Compra]\ntotal.cpp:6:19:   in requirements with ‘T a’, ‘T b’ [with T = Compra]\ntotal.cpp:7:9: note: the required expression ‘(a + b)’ is invalid\n    7 |     { a + b } -> std::same_as<T>;\n      |       ~~^~~\ncc1plus: note: set ‘-fconcepts-diagnostics-depth=’ to at least 2 for more detail\n"
+    },
+    {
+      "id": "con-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCOMPRAS -DCON_CONCEPTO total.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "total.cpp:27:5: error: no matching function for call to 'total'\n   27 |     total(compras);\n      |     ^~~~~\ntotal.cpp:15:3: note: candidate template ignored: constraints not satisfied [with T = Compra]\n   15 | T total(std::vector<T> const& v) {\n      |   ^\ntotal.cpp:11:11: note: because 'Compra' does not satisfy 'Sumable'\n   11 | template <Sumable T>\n      |           ^\ntotal.cpp:7:9: note: because 'a + b' would be invalid: invalid operands to binary expression ('Compra' and 'Compra')\n    7 |     { a + b } -> std::same_as<T>;\n      |         ^\n1 error generated.\n"
+    }
+  ]
+}

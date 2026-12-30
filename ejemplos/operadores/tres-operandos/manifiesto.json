@@ -1,0 +1,28 @@
+{
+  "id": "operadores/tres-operandos",
+  "titulo": "Dos sobrecargas que no puede haber",
+  "archivos": [
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Una suma de tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c tres.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "must have either one or two arguments"
+      }
+    },
+    {
+      "id": "enteros",
+      "titulo": "La suma de dos int",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DENTEROS -c tres.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "must have an argument of class or enumerated type"
+      }
+    }
+  ],
+  "determinista": true
+}

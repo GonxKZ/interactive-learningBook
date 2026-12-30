@@ -1,0 +1,69 @@
+{
+  "id": "colas-y-contrapresion/sin-limite",
+  "huella": "9d6a4d1e06faff6beba1116fc464701a3d19558466681f3077cdcd0032738955",
+  "huellas": {
+    "manifiesto": "be5efde9768de98e333d2d95d454f57e63d4cb8f52dda0891946a493001312e3",
+    "archivos": [
+      {
+        "nombre": "reloj.py",
+        "huella": "4b55caae62a3e38db416a872cbd8f9d7d2d76b0a223c6301a163af182f8fca89"
+      },
+      {
+        "nombre": "crece.py",
+        "huella": "fabf880f42e410bc9150aa4a3741588bcc0614fd2bd4cdadfed322e9f2158814"
+      },
+      {
+        "nombre": "a_tiempo.py",
+        "huella": "1ce68eb4828c7fe2e1cff3e82efc43d94b2e5118d6120b185b3b02384cae6c44"
+      },
+      {
+        "nombre": "pico.py",
+        "huella": "4e5488fd0aa041d8273c20567d74427a9a25387d579f9709cd99426729361150"
+      },
+      {
+        "nombre": "politicas.py",
+        "huella": "cb77dd9b510b33b94aa34a321da813f09987bc5a3187281dc3a524095ac2a9b1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:36:22.207Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "crece",
+      "orden": "python3 crece.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha pasado     en la cola   el que llega espera   ocupan\n1 segundo            200                 0.2 s      0.2 MiB\n1 minuto           12000                12.0 s     11.7 MiB\n1 hora            720000               720.0 s    703.1 MiB\n1 día           17280000             17280.0 s  16875.0 MiB\n",
+      "errores": ""
+    },
+    {
+      "id": "a-tiempo",
+      "orden": "python3 a_tiempo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el segundo   contesta   a tiempo\n            1       1000       1000\n            3       1000       1000\n            5       1000        996\n            7       1000          0\n           10       1000          0\n           30       1000          0\n",
+      "errores": ""
+    },
+    {
+      "id": "pico",
+      "orden": "python3 pico.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "minuto   en la cola\n   1.0            1\n   1.5         6001\n   2.0        12001\n   2.5         9001\n   3.0         6001\n   3.5         3001\n   4.0            1\n   4.5            1\n   5.0            1\n",
+      "errores": ""
+    },
+    {
+      "id": "politicas",
+      "orden": "python3 politicas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     buenas   peores   tiradas   esperan fuera   lo que más ha esperado\nbloquear              60000        0         0           11500                  10.00 s\ntirar lo que llega    60000        0     11500               0                   0.50 s\ntirar lo más viejo    60000        0     11500               0                   0.42 s\nservir peor           54125    17625         0               0                   0.21 s\n",
+      "errores": ""
+    }
+  ]
+}

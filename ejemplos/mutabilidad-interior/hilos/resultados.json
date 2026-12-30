@@ -1,0 +1,65 @@
+{
+  "id": "mutabilidad-interior/hilos",
+  "huella": "ec3db9eaf5a2e5934fb805645f744e2a3b0175f2e769f5043faedd3f29235824",
+  "huellas": {
+    "manifiesto": "92b71ad3d84b9267219c55f5cb83a6f71b6bcd0d774bd99d140a23be4aa85aca",
+    "archivos": [
+      {
+        "nombre": "clonar.rs",
+        "huella": "e0ea945cf85ab78344ec048377ea7f94e3d418a39ec626ae5c7d0db24cb43d0e"
+      },
+      {
+        "nombre": "sumar.rs",
+        "huella": "da94ec6547ad9a24c04662cd6b4f2749d6ac5f6627072d3b3a0f15f90cde8c36"
+      },
+      {
+        "nombre": "tamanos.rs",
+        "huella": "bdaed08f8c68fca24e69e36364d36a7be5a2248160067e781375a8ba75a3666e"
+      },
+      {
+        "nombre": "bloqueado.rs",
+        "huella": "502d869d07c4542c8e2f014415a18fd77d01230a2b691af4f27625eae14db542"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:18:09.064Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "clonar",
+      "orden": "rustc --edition 2024 --crate-type=lib -C opt-level=2 --emit=asm=salida.s clonar.rs && grep -v '^[[:space:]]*\\.' salida.s | grep -v '^\\.L'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clonar_arc:\n\tmovq\t(%rdi), %rax\n\tlock\t\tincq\t(%rax)\n\tjle\t.LBB0_2\n\tretq\n\tud2\n\nclonar_rc:\n\tmovq\t(%rdi), %rax\n\tincq\t(%rax)\n\tje\t.LBB1_1\n\tretq\n\tud2\n\n",
+      "errores": ""
+    },
+    {
+      "id": "sumar",
+      "orden": "rustc --edition 2024 sumar.rs && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4000\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "rustc --edition 2024 tamanos.rs && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "u32        4\nCell       4\nRefCell   16\nOnceCell   8\nAtomicU32  4\nMutex     12\nRwLock    16\nOnceLock   8\n",
+      "errores": ""
+    },
+    {
+      "id": "bloqueado",
+      "orden": "rustc --edition 2024 bloqueado.rs && timeout 2 ./bloqueado; echo \"ha terminado con $?\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo tengo\nha terminado con 124\n",
+      "errores": ""
+    }
+  ]
+}

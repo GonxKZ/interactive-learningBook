@@ -1,0 +1,21 @@
+{
+  "id": "corutinas/turnos",
+  "titulo": "Un planificador de diez líneas",
+  "archivos": [
+    "turnos.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres platos a la vez",
+      "orden": "python3 turnos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "arroz, minuto 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

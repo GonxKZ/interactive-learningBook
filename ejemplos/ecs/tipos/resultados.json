@@ -1,0 +1,70 @@
+{
+  "id": "ecs/tipos",
+  "huella": "2b779f41f03a1f180f741b2d0caf5f3b0a6a987a9dcb227731239bb70750f8ec",
+  "huellas": {
+    "manifiesto": "63b33d9ae8f7fcec2924d52556cda74a2830f26a7b4df0261305d242c179565d",
+    "archivos": [
+      {
+        "nombre": "mundo.hpp",
+        "huella": "ef6f6df7343f30edabb087e039ef537f326d9b3e8fe6864629cde72eaf7e1868"
+      },
+      {
+        "nombre": "contador.hpp",
+        "huella": "133d55b45abed367d70c5a0ab1db70444439236f502221af41d988b7dfaebcec"
+      },
+      {
+        "nombre": "nombre.hpp",
+        "huella": "df2f496a20e82451e4af865cd9bc20d1aa2b664110f49e74ce1f3c14cbef573d"
+      },
+      {
+        "nombre": "nube.cpp",
+        "huella": "eeaa44ae3e070b5fdc5d95a12495598053f3e2c825928e52fadfd026825ef9d2"
+      },
+      {
+        "nombre": "juego.cpp",
+        "huella": "7a2c3fd049d1a3d425b280d8ed26268721d071a75845f5b275dd286d7a18b1f8"
+      },
+      {
+        "nombre": "orden.cpp",
+        "huella": "a9cf67ed79bc533e203eb54cbae8f8de142b44d4dccb64287895e99e29dd774d"
+      },
+      {
+        "nombre": "prueba.sh",
+        "huella": "dc2d1c757abc7acec3c24383f44d8159195df9120d2d6498a0f110aa8ad681ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:51:17.527Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror orden.cpp -o orden && ./orden && ./orden otra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vida es el 0 y veneno el 1\nvida es el 1 y veneno el 0\n",
+      "errores": ""
+    },
+    {
+      "id": "biblioteca",
+      "orden": "bash prueba.sh a-la-vista escondidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a-la-vista: vida 20, veneno 3\nescondidos: vida 3, veneno 0\n",
+      "errores": ""
+    },
+    {
+      "id": "por-nombre",
+      "orden": "bash prueba.sh por-nombre a-la-vista escondidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a-la-vista: vida 20, veneno 3\nescondidos: vida 20, veneno 3\n",
+      "errores": ""
+    }
+  ]
+}

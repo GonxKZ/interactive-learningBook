@@ -1,0 +1,58 @@
+{
+  "id": "historia-de-cpp/nombrar-el-objeto",
+  "huella": "45de08a2f80160b42f6e001fc535a4c80e98a670e93315bccccecf54963f3d58",
+  "huellas": {
+    "manifiesto": "23bdadf8e87c564a5ac5514747ecd209a7c079942506ef3a735d0b84558de4c5",
+    "archivos": [
+      {
+        "nombre": "antes.cpp",
+        "huella": "6578edadcb15b6d85e96bc3911396db2af440dab09bb55e2ad82e0da977305e1"
+      },
+      {
+        "nombre": "ahora.cpp",
+        "huella": "bd8b778c3eab5af7883405ff58b54d0938eb4698c80dc3c3b19b3c9a3ed5ccb6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:52:34.456Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++20 -pedantic -Wall -Wextra antes.cpp -o antes && ./antes && clang++ -std=c++20 -pedantic -Wall -Wextra antes.cpp -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n5\n",
+      "errores": ""
+    },
+    {
+      "id": "ahora",
+      "orden": "g++ -std=c++23 -pedantic -Wall -Wextra ahora.cpp -o ahora && ./ahora && clang++ -std=c++23 -pedantic -Wall -Wextra ahora.cpp -o ahora && ./ahora",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n5\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-20",
+      "orden": "clang++ -std=c++20 ahora.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ahora.cpp:7:14: error: explicit object parameters are incompatible with C++ standards before C++2b\n    7 |     auto& en(this auto& self, std::size_t i) { return self.notas.at(i); }\n      |              ^~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "gcc-20",
+      "orden": "g++ -std=c++20 ahora.cpp -o ahora && ./ahora",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": "ahora.cpp:7:25: warning: explicit object member function only available with ‘-std=c++23’ or ‘-std=gnu++23’ [-Wc++23-extensions]\n    7 |     auto& en(this auto& self, std::size_t i) { return self.notas.at(i); }\n      |              ~~~~~~~~~~~^~~~\n"
+    }
+  ]
+}

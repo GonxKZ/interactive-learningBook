@@ -1,0 +1,46 @@
+{
+  "id": "optimizacion/niveles",
+  "huella": "6452efabc10f77c1da59f671b48b5fe5bba6cb1c174ead83675ed05668bced79",
+  "huellas": {
+    "manifiesto": "0f21f30da7c7f433bdf38ce6cd6906b3648efaf60eb20c398898cfc71655bd9d",
+    "archivos": [
+      {
+        "nombre": "orden.c",
+        "huella": "4d4e76df67aecb32284040ef341241f734f77d4c0d7b81e5c23435e6dc760d16"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:46:24.379Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "opt": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "opciones",
+      "orden": "for nivel in O0 O1 O2 O3 Os; do\n  echo \"-$nivel: $(gcc -$nivel -Q --help=optimizers | grep -c enabled)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0: 51\n-O1: 93\n-O2: 142\n-O3: 155\n-Os: 133\n",
+      "errores": ""
+    },
+    {
+      "id": "cadena",
+      "orden": "clang -std=c23 -O2 -S -emit-llvm orden.c\nopt -passes='default<O2>' -print-pipeline-passes -disable-output orden.ll |\n  tr ',()' '\\n' | sed 's/<.*//' | grep -vE '^$|^(function|cgscc|devirt|loop|loop-mssa)$|require|invalidate' > pases.txt\necho \"$(wc -l < pases.txt) pases, $(sort -u pases.txt | wc -l) distintos\"\nsort pases.txt | uniq -c | sort -k1,1nr -k2 | head -n 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "105 pases, 74 distintos\n      8 instcombine\n      8 simplifycfg\n      4 licm\n      4 sroa\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "clang -std=c23 -O2 -Xclang -disable-llvm-passes -fno-discard-value-names -S -emit-llvm orden.c\nfor cadena in sroa,sccp,instsimplify,simplifycfg simplifycfg,instsimplify,sccp,sroa; do\n  echo \"$cadena\"\n  opt -passes=$cadena -S orden.ll | sed -n '/^entry/,/^}/p' | grep -v '^$'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sroa,sccp,instsimplify,simplifycfg\nentry:\n  %div = sdiv i32 %fuerza, 2\n  ret i32 %div\n}\nsimplifycfg,instsimplify,sccp,sroa\nentry:\n  %cmp = icmp sgt i32 1, 5\n  br i1 %cmp, label %if.then, label %if.end\nif.then:                                          ; preds = %entry\n  br label %if.end\nif.end:                                           ; preds = %if.then, %entry\n  %extra.0 = phi i32 [ %regalo, %if.then ], [ 0, %entry ]\n  %div = sdiv i32 %fuerza, 2\n  %add = add nsw i32 %div, %extra.0\n  ret i32 %add\n}\n",
+      "errores": ""
+    }
+  ]
+}

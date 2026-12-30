@@ -1,0 +1,41 @@
+{
+  "id": "gramaticas/rust",
+  "huella": "d0186fd0d7a4388f82d4cad2a47b20db31549425ecd6ce3538b0f65b3c195d10",
+  "huellas": {
+    "manifiesto": "e83a3807138f66e5b4d5e38354664678a7f693dca3c2a3e0fbf56d5b3d324f2e",
+    "archivos": [
+      {
+        "nombre": "con-parentesis.rs",
+        "huella": "068a78b38bbc5bd26f63247f430e8c37350ad6258addb79dd32fb0653c5af3fb"
+      },
+      {
+        "nombre": "condicion.rs",
+        "huella": "127a1ca9879318a90a3c3fc50600e9f511d3f83a8623f4a6644501deca8b9a3e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:44:36.537Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "sin-parentesis",
+      "orden": "rustc condicion.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: struct literals are not allowed here\n --> condicion.rs:8:13\n  |\n8 |     if p == Punto { x: 1 } {\n  |             ^^^^^^^^^^^^^^\n  |\nhelp: surround the struct literal with parentheses\n  |\n8 |     if p == (Punto { x: 1 }) {\n  |             +              +\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "con-parentesis",
+      "orden": "rustc con-parentesis.rs\n./con-parentesis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "es el mismo\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+Las cuatro cosas que puede pedir un `requires`
+`Recipiente` pide cuatro cosas de cuatro maneras: que algo compile, que un tipo exista, que algo dé cierto tipo y que una condición sea verdad. `Pila` cumple casi todas.
+
+── La historia
+1. [Apoyar `T` sobre `Pila`] `T` sobre `Pila`. El hueco se queda con lo que hay debajo: `Pila`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+2. [Decidir `T`] De `T` solo habla una pareja, y dice `Pila`.
+     · hueco-1-1 linea
+3. [Comprobar `Recipiente<T>`] `Recipiente<T>`. `Recipiente` pide `requires (T t) { t.cuantos(); typename T::elemento; { t.cuantos() } -> std::same_as<unsigned long>; requires std::integral<typename T::elemento>; }`, aquí con `T = Pila`.
+     · condicion-1-1 linea
+4. [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+     · condicion-1-2 linea
+5. [Comprobar `t.cuantos();`] `t.cuantos();`. Con `T = Pila`, `t.cuantos()` compila. Se cumple. Lo dice `[expr.prim.req.simple]` ¶1.
+     · condicion-1-3 linea
+6. [Comprobar `typename T::elemento;`] `typename T::elemento;`. Existe, y es `double`. Se cumple. Lo dice `[expr.prim.req.type]` ¶1.
+     · condicion-1-4 linea
+7. [Comprobar `{ t.cuantos() } -> std::same_as<unsigned long>;`] `{ t.cuantos() } -> std::same_as<unsigned long>;`. `t.cuantos()` compila y da `unsigned long`. Eso tiene que cumplir `std::same_as<unsigned long>`.
+     · condicion-1-5 linea
+8. [Comprobar `std::same_as<decltype((t.cuantos())), unsigned long>`] `std::same_as<unsigned long, unsigned long>`. `unsigned long` y `unsigned long` son el mismo tipo. Se cumple. Lo dice `[concepts.lang]`.
+     · condicion-1-6 condicion-1-5 linea
+9. [Comprobar `requires std::integral<typename T::elemento>;`] `requires std::integral<typename T::elemento>;`. Dentro hay otra condición, y tiene que cumplirse.
+     · condicion-1-7 linea
+10. [Comprobar `std::integral<typename T::elemento>`] `std::integral<typename T::elemento>`. `double` no es un tipo entero. No se cumple. Lo dice `[concepts.lang]`.
+     · condicion-1-8 condicion-1-7 condicion-1-2 condicion-1-1 linea
+11. [Descartar `template <class T> void guardar(T t)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Recipiente<T>`, por `std::integral<typename T::elemento>`. `double` no es un tipo entero. Lo dice `[temp.deduct.general]` ¶5.
+     · molde-1 linea
+
+linea · La línea = No compila
+  `guardar(p);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T> void guardar(T t)` = No vale
+    Tiene un hueco: `T`. Los tipos se deducen, y la plantilla no los admite. No se cumple `Recipiente<T>`, por `std::integral<typename T::elemento>`. `double` no es un tipo entero.
+    pareja-1-1 · `T t` sobre `p` = Encaja
+      `p` es un lvalue de tipo `Pila`. Se pone `T` encima de `Pila`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      capa-1-1-1 · `T` sobre `Pila` = `T = Pila`
+        `T` sobre `Pila`. El hueco se queda con lo que hay debajo: `Pila`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `T` = `Pila`
+      De `T` solo habla una pareja, y dice `Pila`.
+    condicion-1-1 · `Recipiente<T>` = No se cumple
+      `Recipiente<T>`. `Recipiente` pide `requires (T t) { t.cuantos(); typename T::elemento; { t.cuantos() } -> std::same_as<unsigned long>; requires std::integral<typename T::elemento>; }`, aquí con `T = Pila`.
+      → necesita hueco-1-1: Pregunta por lo que hay en este hueco.
+      condicion-1-2 · `requires (T t) { … }` = No se cumple
+        `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+        condicion-1-3 · `t.cuantos();` = Se cumple
+          `t.cuantos();`. Con `T = Pila`, `t.cuantos()` compila. Se cumple. Lo dice `[expr.prim.req.simple]` ¶1.
+        condicion-1-4 · `typename T::elemento;` = Se cumple
+          `typename T::elemento;`. Existe, y es `double`. Se cumple. Lo dice `[expr.prim.req.type]` ¶1.
+        condicion-1-5 · `{ t.cuantos() } -> std::same_as<unsigned long>;` = Se cumple
+          `{ t.cuantos() } -> std::same_as<unsigned long>;`. `t.cuantos()` compila y da `unsigned long`. Eso tiene que cumplir `std::same_as<unsigned long>`.
+          condicion-1-6 · `std::same_as<decltype((t.cuantos())), unsigned long>` = Se cumple
+            `std::same_as<unsigned long, unsigned long>`. `unsigned long` y `unsigned long` son el mismo tipo. Se cumple. Lo dice `[concepts.lang]`.
+        condicion-1-7 · `requires std::integral<typename T::elemento>;` = No se cumple
+          `requires std::integral<typename T::elemento>;`. Dentro hay otra condición, y tiene que cumplirse.
+          condicion-1-8 · `std::integral<typename T::elemento>` = No se cumple
+            `std::integral<typename T::elemento>`. `double` no es un tipo entero. No se cumple. Lo dice `[concepts.lang]`.
+
+── La pregunta
+¿Cuál de las cuatro no se cumple con `Pila`?
+( ) `t.cuantos();`
+( ) `typename T::elemento;`
+( ) `{ t.cuantos() } -> std::same_as<unsigned long>;`
+(x) `requires std::integral<typename T::elemento>;`
+No se cumple `std::integral<typename T::elemento>`: `Pila` guarda `double`, y un `double` no es un entero. Fíjate en el `requires` de delante. Sin él, solo se pediría que la pregunta se pueda hacer, y para eso basta con que `T::elemento` exista. Con él se pide que la respuesta sea sí.

@@ -1,0 +1,23 @@
+{
+  "id": "del-triangulo-al-pixel/reduccion",
+  "titulo": "El mayor de un millón de números, con triángulos",
+  "archivos": [
+    "gl.hpp",
+    "entorno.sh",
+    "maximo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Diez pasadas",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror maximo.cpp -o maximo && ./maximo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 pasadas, 349525 fragmentos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

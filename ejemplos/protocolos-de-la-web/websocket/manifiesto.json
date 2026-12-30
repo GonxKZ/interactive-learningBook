@@ -1,0 +1,59 @@
+{
+  "id": "protocolos-de-la-web/websocket",
+  "titulo": "Las tramas de WebSocket",
+  "archivos": [
+    "websocket.py",
+    "leer.py",
+    "chrome.txt",
+    "chrome-saludo.txt",
+    "por-medio.py",
+    "eco.py"
+  ],
+  "pasos": [
+    {
+      "id": "saludo",
+      "titulo": "El saludo de Chrome",
+      "orden": "python3 leer.py saludo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GrK35CBZ8tdilz1wx5B384xPvl8="
+        }
+      }
+    },
+    {
+      "id": "tramas",
+      "titulo": "Las tramas de Chrome",
+      "orden": "python3 leer.py tramas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cabecera de 14"
+        }
+      }
+    },
+    {
+      "id": "por-medio",
+      "titulo": "Qué cabe en medio de un mensaje partido",
+      "orden": "python3 por-medio.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "interrupted by new TEXT msg"
+        }
+      }
+    },
+    {
+      "id": "eco",
+      "titulo": "Un servidor que exige la máscara",
+      "orden": "python3 eco.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cierre 1002"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

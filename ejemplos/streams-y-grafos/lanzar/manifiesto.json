@@ -1,0 +1,57 @@
+{
+  "id": "streams-y-grafos/lanzar",
+  "titulo": "Lo que cuesta lanzar un kernel",
+  "archivos": [
+    "lanzar.cu",
+    "preparar.cu",
+    "cola-llena.cu"
+  ],
+  "pasos": [
+    {
+      "id": "lanzar",
+      "titulo": "Esperando, seguidos y en un grafo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 lanzar.cu -o lanzar && ./lanzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +125000 +\\d+\\.\\d+ us +\\d+\\.\\d+ us +\\d+\\.\\d+ us$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "preparar",
+      "titulo": "Lo que cuesta hacer el grafo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 preparar.cu -o preparar && ./preparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +200( +\\d+ us){5}$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "cola-llena",
+      "titulo": "Kernels lanzados mientras la GPU está ocupada",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cola-llena.cu -o cola-llena && ./cola-llena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el lanzamiento 1022"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

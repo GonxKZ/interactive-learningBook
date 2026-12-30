@@ -1,0 +1,32 @@
+{
+  "id": "teoria-de-tipos/ramas",
+  "titulo": "Las cuatro ramas",
+  "determinista": true,
+  "archivos": [
+    "ramas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ramas",
+      "titulo": "Un ejemplo de cada una, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ramas.cpp -o ramas && ./ramas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coerción:    3.5"
+        }
+      }
+    },
+    {
+      "id": "ramas-clang",
+      "titulo": "Un ejemplo de cada una, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ramas.cpp -o ramas && ./ramas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coerción:    3.5"
+        }
+      }
+    }
+  ]
+}

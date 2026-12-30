@@ -1,0 +1,53 @@
+{
+  "id": "nombres-en-python/llamar",
+  "huella": "f79c224138c47d2538cd0648297c3502627995671cb0be5c5b12b7b4a50b506e",
+  "huellas": {
+    "manifiesto": "f162d79fa0103038bafda536b5732146e473007dfc6f9dedfbefac2105c7ec8d",
+    "archivos": [
+      {
+        "nombre": "doblar.py",
+        "huella": "d7d7681c3b8ca4884ca3f962440b0f2e951b4a04d9b6f6e510bb6aa6ae0d26c4"
+      },
+      {
+        "nombre": "tres.py",
+        "huella": "87200f0ebbcad307d93c7a5dca06281754fc73406ddfae24ca0ef636fae652e8"
+      },
+      {
+        "nombre": "intercambiar.py",
+        "huella": "f262e2fd28e10691bf96355be8b998fb246a7142cecdf1ebc58bc1bd7e61d87d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:42.686Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "doblar",
+      "orden": "python3 doblar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 [0, 3, 0, 3]\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "python3 tres.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "meter [0, 3, 9]\ncambiar [0, 3]\nvaciar []\n",
+      "errores": ""
+    },
+    {
+      "id": "intercambiar",
+      "orden": "python3 intercambiar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2\n2 1\n",
+      "errores": ""
+    }
+  ]
+}

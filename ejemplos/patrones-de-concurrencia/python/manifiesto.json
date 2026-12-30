@@ -1,0 +1,9 @@
+{
+  "id": "patrones-de-concurrencia/python",
+  "titulo": "Un hilo y una corutina de Python, esperando",
+  "archivos": ["memoria.py"],
+  "pasos": [
+    {"id": "memoria", "titulo": "Memoria de cada uno", "orden": "python3 memoria.py hilos && python3 memoria.py corutinas", "espera": {"clase": "exito", "salida": {"contiene": "KB cada uno"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": false
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rasgos-en-rust/ej-cinco",
+  "titulo": "Cinco rasgos",
+  "archivos": [
+    "cinco.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cinco",
+      "titulo": "Los cinco como objeto",
+      "orden": "rustc --edition 2024 cinco.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0038]"
+      }
+    }
+  ],
+  "determinista": true
+}

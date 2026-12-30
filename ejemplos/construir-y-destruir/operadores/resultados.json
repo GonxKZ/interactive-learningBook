@@ -1,0 +1,29 @@
+{
+  "id": "construir-y-destruir/operadores",
+  "huella": "c62863cc4f8957e4609d50448e50971141de06f2f82d0a3c0aafa9195767dfe8",
+  "huellas": {
+    "manifiesto": "72ce13f545741680483b2824d7ae074e9804e6501fd0198d8961b71e70d4488d",
+    "archivos": [
+      {
+        "nombre": "operadores.cpp",
+        "huella": "ff1466d181d6ebd3e9a575257607f3185e337a93fc3dec3dfb09e3a366d90a12"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:24:59.792Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra operadores.cpp -o operadores && ./operadores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "new int\n  operator new(4)\nnew Linea\n  operator new(64, align_val_t{64})\nnew Ficha\n  Ficha::operator new(4)\n  operator new(4)\nun std::string de 15 letras\nun std::string de 16 letras\n  operator new(17)\n",
+      "errores": ""
+    }
+  ]
+}

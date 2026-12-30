@@ -1,0 +1,72 @@
+{
+  "id": "rx-cabecera-de-new-array",
+  "titulo": "Los ocho bytes que new pone delante de un array",
+  "archivo": "fichas.cpp",
+  "capas": [
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O1"
+    },
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "return new Ficha[3];",
+      "texto": "Aquí solo hay un 3. En las capas de abajo aparece dos veces, una para calcular los bytes y otra guardado en la memoria."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "delete[] fichas;",
+      "texto": "No dice cuántas son. El programa tendrá que averiguarlo."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "return new Punto[3];",
+      "texto": "Otro array de tres, de un tipo sin destructor."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "return new Ficha[3];",
+      "contiene": "movl $20",
+      "texto": "Doce bytes de fichas y ocho más."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "return new Ficha[3];",
+      "contiene": "movq $3",
+      "texto": "El número de fichas, escrito en los ocho primeros bytes."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "return new Ficha[3];",
+      "contiene": "addq $8, %rax",
+      "texto": "La dirección que recibe el programa está ocho bytes más allá de la que dio `operator new[]`."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "delete[] fichas;",
+      "contiene": "movq -8(%rdi), %rax",
+      "texto": "`delete[]` retrocede ocho bytes y lee cuántas eran."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "delete[] fichas;",
+      "contiene": "subq $4",
+      "texto": "Empieza por la última ficha y va hacia atrás, de cuatro en cuatro bytes."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "return new Punto[3];",
+      "contiene": "movl $24",
+      "texto": "Tres puntos de ocho bytes y nada más. Sin destructor que llamar no hace falta guardar el número."
+    }
+  ]
+}

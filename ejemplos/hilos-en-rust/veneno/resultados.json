@@ -1,0 +1,29 @@
+{
+  "id": "hilos-en-rust/veneno",
+  "huella": "5bd86e4a963dcba811d8875c9381772a3468145859ec5999830b0fd63eb75b88",
+  "huellas": {
+    "manifiesto": "eeacfbcce3669ac6dfa585ec15c5ad261c7037404406eb5c0b5f1b534da6d5cc",
+    "archivos": [
+      {
+        "nombre": "veneno.rs",
+        "huella": "14861f44e790c1a1204e4376e6c3d8401b8f3743ed14ed8f2c8746fe6669acfc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:40:03.394Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "veneno",
+      "orden": "rustc --edition 2024 veneno.rs && ./veneno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿acabó bien? false\npoisoned lock: another task failed inside\nAda 0 y Grace 0\n",
+      "errores": "\nthread '<unnamed>' (‹tid›) panicked at veneno.rs:18:21:\nGrace no tiene cuenta\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    }
+  ]
+}

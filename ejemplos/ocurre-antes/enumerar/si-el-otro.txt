@@ -1,0 +1,12 @@
+x = 0, normal
+y = 0, normal
+
+hilo 1:
+    r1 = x
+    si r1 == 1:
+        y = 1
+
+hilo 2:
+    r2 = y
+    si r2 == 1:
+        x = 1

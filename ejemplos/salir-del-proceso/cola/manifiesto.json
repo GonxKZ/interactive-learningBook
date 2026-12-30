@@ -1,0 +1,21 @@
+{
+  "id": "salir-del-proceso/cola",
+  "titulo": "Conectarse a quien no contesta",
+  "archivos": [
+    "cola.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seis clientes y ningún accept",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 cola.c -o cola && ./cola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 conectados y ningún accept"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

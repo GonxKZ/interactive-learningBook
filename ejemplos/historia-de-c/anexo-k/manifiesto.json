@@ -1,0 +1,14 @@
+{
+  "id": "historia-de-c/anexo-k",
+  "titulo": "Preguntar por dos partes opcionales de la norma",
+  "archivos": ["acotada.c"],
+  "pasos": [
+    {
+      "id": "preguntar",
+      "titulo": "Con C11",
+      "orden": "gcc -std=c11 -Wall -Wextra acotada.c -o acotada && ./acotada",
+      "espera": { "clase": "exito", "salida": { "contiene": "anexo K" } }
+    }
+  ],
+  "determinista": true
+}

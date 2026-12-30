@@ -1,0 +1,33 @@
+{
+  "id": "recoleccion-concurrente/ej-al-reves",
+  "huella": "75c1bf6bf00076bb6e14139316ee6b5bfb286c9e814b418804cb4e26211cfd80",
+  "huellas": {
+    "manifiesto": "3e6ed654c9d057a9919d98d6f6d587dbd00782f71a2c6401648d64eaa3e03e04",
+    "archivos": [
+      {
+        "nombre": "al_reves.py",
+        "huella": "90351f3cccbed2db9f57d0c2dc2b01f385899a6b1e91a49bfc3c0381fd2e7012"
+      },
+      {
+        "nombre": "ordenes.py",
+        "huella": "8923a3cea98e49cfcf5c39fa08090a5b7fcf742cdbc0a3f65c7f8f422c44050f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:44:58.405Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "al-reves",
+      "orden": "python3 al_reves.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ninguna: en 5 de 24 órdenes, c se queda blanco\n    mira b, a→nada, mira a\n    mira b, a→nada, b→c, mira a\n    a→nada, mira a, mira b\n    a→nada, mira b, mira a\n    a→nada, mira b, b→c, mira a\nde_insercion: en 3 de 30 órdenes, c se queda blanco\n    mira b, a→nada, mira a\n    a→nada, mira a, mira b\n    a→nada, mira b, mira a\nde_borrado: en 0 de 45 órdenes, c se queda blanco\n",
+      "errores": ""
+    }
+  ]
+}

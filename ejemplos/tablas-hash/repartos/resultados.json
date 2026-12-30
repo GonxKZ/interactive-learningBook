@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/repartos",
+  "huella": "d634d54ccf042ffc54c25813e4eef9ba6f596d06f752e16d71c15dcd048e37b6",
+  "huellas": {
+    "manifiesto": "ad921b5e363b806a8d74fa9827376031d02659dddfc01f76e2d95da98df36e38",
+    "archivos": [
+      {
+        "nombre": "repartos.cpp",
+        "huella": "d33b9953ac731a6d2bb4c46690f1ed595097b8a44bbe2b1dcb245251f77216ac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:01:32.288Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 repartos.cpp -o repartos && ./repartos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casillas usadas / claves en la más llena\nmil claves          k % 1024     k % 1021     producto\nseguidas           1000 / 1     1000 / 1      631 / 2   \nde 64 en 64          16 / 63    1000 / 1      651 / 2   \nde 1021 en 1021    1000 / 1        1 / 1000   833 / 2   \nal azar             649 / 5      651 / 5      625 / 6   \n",
+      "errores": ""
+    }
+  ]
+}

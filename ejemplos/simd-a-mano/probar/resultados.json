@@ -1,0 +1,67 @@
+{
+  "id": "simd-a-mano/probar",
+  "huella": "f0c516438d0854778c0f02a4f3bc57e81e1a83a34766917afa2eafead168ffa4",
+  "huellas": {
+    "manifiesto": "bb4606e75b119ff644c4eab461520980b735cd0da0025526cb81456bf59e653d",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "583f74ee45167770a36a7803151f1e41a95418cc66602b7d16f963063423079e"
+      },
+      {
+        "nombre": "pruebas.cpp",
+        "huella": "c8737cedb99935e5efd7c569f92dd06224d540e106404331526ffc950a463a0d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:01:38.301Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "primera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 contar.cpp pruebas.cpp -o con-gcc && ./con-gcc primera",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "un millón de letras al azar        bien\n201 largos en 64 posiciones        12182 mal de 12864\n",
+      "errores": ""
+    },
+    {
+      "id": "segunda",
+      "orden": "./con-gcc segunda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de letras al azar        bien\n201 largos en 64 posiciones        0 mal de 12864\n201 largos al borde de una página  bien\n",
+      "errores": ""
+    },
+    {
+      "id": "segunda-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 contar.cpp pruebas.cpp -o con-clang && ./con-clang segunda",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "un millón de letras al azar        bien\n201 largos en 64 posiciones        0 mal de 12864\n",
+      "errores": ""
+    },
+    {
+      "id": "tercera",
+      "orden": "./con-gcc tercera && ./con-clang tercera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de letras al azar        bien\n201 largos en 64 posiciones        0 mal de 12864\n201 largos al borde de una página  bien\nun millón de letras al azar        bien\n201 largos en 64 posiciones        0 mal de 12864\n201 largos al borde de una página  bien\n",
+      "errores": ""
+    },
+    {
+      "id": "por-que",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel con-gcc | c++filt | sed -n '/^<segunda/,/^$/p' | grep vpcmpeqb",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tvpcmpeqb k0{k1},zmm0,ZMMWORD PTR [rdi-0x40]\n",
+      "errores": ""
+    }
+  ]
+}

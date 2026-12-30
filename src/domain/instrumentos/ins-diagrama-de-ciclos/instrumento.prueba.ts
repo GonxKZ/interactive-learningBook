@@ -94,12 +94,6 @@ describe('hacer de compilador', () => {
       '`addi a1, a1, 9` pasa a la línea 2. Ahora son 8 ciclos, uno menos, pero el resultado ha cambiado. El reloj vuelve al principio.',
     );
   });
-
-  it('se puede volver al programa del principio', () => {
-    const movido = tras('hacer-de-compilador', { tipo: 'mover', linea: 'i3', a: 1 });
-    const vuelto = motor.reducir(movido, { tipo: 'volver-al-original' }).estado;
-    expect(vuelto).toEqual(tras('hacer-de-compilador'));
-  });
 });
 
 describe('las cuentas', () => {
@@ -108,7 +102,7 @@ describe('las cuentas', () => {
 
   it.each<[string, readonly string[]]>([
     [
-      '1 instrucciones en 5 ciclos. No hay ninguna burbuja, y cuatro ciclos son lo que tarda la primera en llegar a WB.',
+      'Una instrucción en 5 ciclos. No hay ninguna burbuja, y cuatro ciclos son lo que tarda la primera en llegar a WB.',
       ['add t0, a0, a1'],
     ],
     [
@@ -298,7 +292,6 @@ describe('lo que no procede', () => {
       { tipo: 'cambiar-registro', linea: 'i3', hueco: 'rd', registro: 'x99' },
       'No hay ningún registro `x99`.',
     ],
-    [{ tipo: 'volver-al-original' }, 'El programa ya es el del principio.'],
   ])('%j explica por qué', (accion, explicacion) => {
     expect(motor.reducir(inicial, accion).estado).toBe(inicial);
     expect(cuenta(inicial, accion)).toBe(explicacion);

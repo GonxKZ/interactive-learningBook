@@ -1,0 +1,21 @@
+{
+  "id": "mover/misma-direccion",
+  "titulo": "Dónde están los números después de mover",
+  "archivos": [
+    "direccion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Comparar las direcciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra direccion.cpp -o direccion && ./direccion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

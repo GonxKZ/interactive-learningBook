@@ -23,7 +23,12 @@ export function medirBloques(paginas: HTMLElement, anchoDeHoja: number): readonl
     const trozos = [...elemento.getClientRects()].filter(({ width, height }) => width > 0 && height > 0);
     const primero = trozos[0];
     if (primero === undefined) return [];
-    const suyas = trozos.map(({ left }) => paginaDe(left));
+    // Una lámina de lado a lado del libro está en dos páginas, aunque sea un solo trozo.
+    const doble = elemento.dataset['caja'] === 'doble';
+    const suyas = trozos.flatMap(({ left, right }) => [
+      paginaDe(left),
+      ...(doble ? [paginaDe(right - 1)] : []),
+    ]);
     return [
       {
         elemento,
@@ -110,9 +115,32 @@ function mudo(vivo: Element): Element {
   return copia;
 }
 
+/**
+ * Astro deja hojas de estilo entre los párrafos. Copiada, una hoja con `@layer` hace que Chrome vuelva a cargar todas
+ * las letras del libro, al poner la copia y al quitarla. Se copian vacías: su sitio cuenta para saber qué sigue a qué.
+ */
+function sinEstilos(copia: Element): void {
+  for (const uno of [copia, ...copia.querySelectorAll('style, link')])
+    if (uno.matches('style')) uno.textContent = '';
+    else if (uno.matches('link')) uno.removeAttribute('href');
+}
+
+/**
+ * De una lámina, en cada momento, se ve uno de sus relatos y uno de sus dos dibujos. Son miles de trazos y la hoja que
+ * vuela lleva muchas copias: en ellas va solo lo que se está viendo, y de lo demás, su hueco.
+ */
+function vaciarLoQueNoSeVe(elemento: Element, copia: Element): void {
+  const suyos = copia.querySelectorAll('[data-a-ratos]');
+  elemento.querySelectorAll('[data-a-ratos]').forEach((original, i) => {
+    if (!original.checkVisibility({ visibilityProperty: true })) suyos[i]?.replaceChildren();
+  });
+}
+
 function copiaDe(elemento: Element): Element {
   const copia = elemento.cloneNode(true);
   if (!(copia instanceof Element)) throw new TypeError('Un bloque del texto es un elemento');
+  vaciarLoQueNoSeVe(elemento, copia);
+  sinEstilos(copia);
   for (const dentro of copia.querySelectorAll('*')) mudo(dentro);
   return sinIdentificadores(mudo(copia));
 }
@@ -124,7 +152,7 @@ function huecoDe(previo: Element | null): HTMLElement {
 }
 
 /** Un título va con lo que titula, y un listado, con la frase que lo presenta: el corte no cae entre los dos. */
-function vaConElSiguiente(elemento: Element): boolean {
+export function vaConElSiguiente(elemento: Element): boolean {
   if (getComputedStyle(elemento).breakAfter === 'avoid') return true;
   let sigue = elemento.nextElementSibling;
   while (sigue?.getClientRects().length === 0) sigue = sigue.nextElementSibling;
@@ -133,10 +161,23 @@ function vaConElSiguiente(elemento: Element): boolean {
   return false;
 }
 
-/** En el original el corte cayó aquí, lo pidieran o no sus reglas: en la copia, que nada lo impida. */
+/**
+ * En el original el corte cayó aquí, lo pidieran o no sus reglas: en la copia, que nada lo impida. Primero se mira y
+ * después se cambia, porque mirar tras cada cambio obliga a componerlo todo otra vez. Una lámina no se parte: por
+ * dentro da igual.
+ */
 function dejarCortarAntes(bloque: Element | undefined): void {
-  for (let uno: Element | null | undefined = bloque; uno instanceof HTMLElement; uno = uno.firstElementChild)
-    if (!FORZADO.test(getComputedStyle(uno).breakBefore)) uno.style.breakBefore = 'auto';
+  const primeros: HTMLElement[] = [];
+  for (
+    let uno: Element | null | undefined = bloque;
+    uno instanceof HTMLElement;
+    uno = uno.firstElementChild
+  ) {
+    primeros.push(uno);
+    if (uno.dataset['caja'] !== undefined) break;
+  }
+  const sueltos = primeros.filter((uno) => !FORZADO.test(getComputedStyle(uno).breakBefore));
+  for (const uno of sueltos) uno.style.breakBefore = 'auto';
 }
 
 /** La página copiada, puesta en `donde`: hay que tenerla en el documento para poder medirla. */
@@ -151,11 +192,13 @@ export function calcar(
   cara.className = 'cara';
   cara.inert = true;
   cara.ariaHidden = 'true';
-  donde.append(cara);
   const lugar = principioDe(bloques, pagina, (elemento) => getComputedStyle(elemento).float !== 'none');
   const primero = bloques[lugar];
   const ultimo = bloques[finalDe(bloques, pagina, vaConElSiguiente) - 1];
-  if (primero === undefined || ultimo === undefined) return cara;
+  if (primero === undefined || ultimo === undefined) {
+    donde.append(cara);
+    return cara;
+  }
 
   const copia = document.createElement('div');
   copia.className = paginas.className;
@@ -168,6 +211,7 @@ export function calcar(
     primero.arriba < 1 ||
     FORZADO.test(corteDeAntes) ||
     FORZADO.test(getComputedStyle(primero.elemento).breakBefore);
+  const sangria = getComputedStyle(primero.elemento).textIndent;
   hueco.style.cssText =
     'all: revert; display: block; margin: 0; padding: 0; border: 0; float: none; break-before: auto; break-inside: auto; inline-size: 0';
   // Si el de antes no se ve, el hueco sí tiene que ocupar sitio.
@@ -179,10 +223,11 @@ export function calcar(
   const suyos = hermanos(primero.elemento, ultimo.elemento).map(copiaDe);
   copia.append(hueco, ...suyos);
   cara.append(copia);
+  // Hasta aquí, todo lo que se ha mirado es del original: con la copia ya puesta, habría que componerla para nada.
+  donde.append(cara);
   if (abrePagina) dejarCortarAntes(suyos[0]);
   // La sangría depende de los dos bloques de antes, y aquí solo hay uno.
-  if (suyos[0] instanceof HTMLElement)
-    suyos[0].style.textIndent = getComputedStyle(primero.elemento).textIndent;
+  if (suyos[0] instanceof HTMLElement) suyos[0].style.textIndent = sangria;
 
   const saltadas = pagina - primero.desde + (abrePagina ? 1 : 0);
   copia.style.transform = `translateX(${-saltadas * anchoDeHoja}px)`;

@@ -1,0 +1,110 @@
+{
+  "id": "borrado-de-tipos/familia",
+  "huella": "8c67eb36323e65d350bb0396313355318250ab520bec8ad4af907a5fb87aed52",
+  "huellas": {
+    "manifiesto": "608a797953293bfff50ecfcc343ec4f164b626c8555585a10333db9fbb715e7f",
+    "archivos": [
+      {
+        "nombre": "mover.cpp",
+        "huella": "7fe42f7efacbdd16a400c0c63b2f44003dc343306df86b60134647f1b25d18a6"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "deabc862f4f5c48eb8def215141760f3555e9c1d1cf2731f4cc7f855f2f85508"
+      },
+      {
+        "nombre": "referencia.cpp",
+        "huella": "25d70e4e67accac0d309585e0a0c318a8b4a58aafc8efe0470e8fce2990dc7d9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:40:00.301Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mover",
+      "orden": "g++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 en 40 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "mover-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 en 40 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "no-se-copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DFUNCTION mover.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from /usr/include/c++/15/functional:61,\n                 from mover.cpp:1:\n/usr/include/c++/15/bits/std_function.h: In instantiation of ‘std::function<_Res(_ArgTypes ...)>::function(_Functor&&) [with _Functor = main()::<lambda()>; _Constraints = void; _Res = int; _ArgTypes = {}]’:\nmover.cpp:10:42:   required from here\n   10 |     std::function<int()> mala = std::move(f);\n      |                                 ~~~~~~~~~^~~\n/usr/include/c++/15/bits/std_function.h:441:69: error: static assertion failed: std::function target must be copy-constructible\n  441 |           static_assert(is_copy_constructible<__decay_t<_Functor>>::value,\n      |                                                                     ^~~~~\n/usr/include/c++/15/bits/std_function.h:441:69: note: ‘std::integral_constant<bool, false>::value’ evaluates to false\n"
+    },
+    {
+      "id": "no-se-copia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DFUNCTION mover.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from mover.cpp:1:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/functional:61:\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_function.h:441:18: error: static assertion failed due to requirement 'is_copy_constructible<(lambda at mover.cpp:8:14)>::value': std::function target must be copy-constructible\n  441 |           static_assert(is_copy_constructible<__decay_t<_Functor>>::value,\n      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nmover.cpp:10:33: note: in instantiation of function template specialization 'std::function<int ()>::function<(lambda at mover.cpp:8:14), void>' requested here\n   10 |     std::function<int()> mala = std::move(f);\n      |                                 ^\nIn file included from mover.cpp:1:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/functional:61:\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_function.h:163:14: error: call to implicitly-deleted copy constructor of '(lambda at mover.cpp:8:14)'\n  163 |               = new _Functor(std::forward<_Fn>(__f));\n      |                     ^        ~~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_function.h:217:6: note: in instantiation of function template specialization 'std::_Function_base::_Base_manager<(lambda at mover.cpp:8:14)>::_M_create<const (lambda at mover.cpp:8:14) &>' requested here\n  217 |             _M_create(__functor, std::forward<_Fn>(__f), _Local_storage());\n      |             ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_function.h:200:8: note: in instantiation of function template specialization 'std::_Function_base::_Base_manager<(lambda at mover.cpp:8:14)>::_M_init_functor<const (lambda at mover.cpp:8:14) &>' requested here\n  200 |               _M_init_functor(__dest,\n      |               ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_function.h:284:13: note: in instantiation of member function 'std::_Function_base::_Base_manager<(lambda at mover.cpp:8:14)>::_M_manager' requested here\n  284 |             _Base::_M_manager(__dest, __source, __op);\n      |                    ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/std_function.h:454:35: note: in instantiation of member function 'std::_Function_handler<int (), (lambda at mover.cpp:8:14)>::_M_manager' requested here\n  454 |               _M_manager = &_My_handler::_M_manager;\n      |                                          ^\nmover.cpp:10:33: note: in instantiation of function template specialization 'std::function<int ()>::function<(lambda at mover.cpp:8:14), void>' requested here\n   10 |     std::function<int()> mala = std::move(f);\n      |                                 ^\nmover.cpp:8:15: note: copy constructor of '(lambda at mover.cpp:8:14)' is implicitly deleted because field '' has a deleted copy constructor\n    8 |     auto f = [n = std::move(n)] { return *n; };\n      |               ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/unique_ptr.h:524:7: note: 'unique_ptr' has been explicitly marked deleted here\n  524 |       unique_ptr(const unique_ptr&) = delete;\n      |       ^\n2 errors generated.\n"
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    },
+    {
+      "id": "constante-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    },
+    {
+      "id": "no-es-const",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCONST constante.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "constante.cpp: In function ‘int main()’:\nconstante.cpp:10:46: error: conversion from ‘main()::<lambda()>’ to non-scalar type ‘std::move_only_function<int() const>’ requested\n   10 |     std::move_only_function<int() const> g = [n = 0]() mutable { return ++n; };\n      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "no-es-const-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCONST constante.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "constante.cpp:10:42: error: no viable conversion from '(lambda at constante.cpp:10:46)' to 'std::move_only_function<int () const>'\n   10 |     std::move_only_function<int() const> g = [n = 0]() mutable { return ++n; };\n      |                                          ^   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/move_only_function.h:49:11: note: candidate constructor (the implicit copy constructor) not viable: no known conversion from '(lambda at constante.cpp:10:46)' to 'const move_only_function<int () const> &' for 1st argument\n   49 |     class move_only_function; // not defined\n      |           ^~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/mofunc_impl.h:86:7: note: candidate constructor not viable: no known conversion from '(lambda at constante.cpp:10:46)' to 'nullptr_t' (aka 'std::nullptr_t') for 1st argument\n   86 |       move_only_function(nullptr_t) noexcept { }\n      |       ^                  ~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/mofunc_impl.h:89:7: note: candidate constructor not viable: no known conversion from '(lambda at constante.cpp:10:46)' to 'move_only_function<int () const> &&' for 1st argument\n   89 |       move_only_function(move_only_function&& __x) noexcept\n      |       ^                  ~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/mofunc_impl.h:98:2: note: candidate template ignored: constraints not satisfied [with _Fn = (lambda at constante.cpp:10:46), _Vt = decay_t<(lambda at constante.cpp:10:46)>]\n   98 |         move_only_function(_Fn&& __f) noexcept(_S_nothrow_init<_Vt, _Fn>())\n      |         ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/mofunc_impl.h:97:39: note: because '__is_callable_from<(lambda at constante.cpp:10:46)>' evaluated to false\n   97 |           && (!__is_in_place_type_v<_Vt>) && __is_callable_from<_Vt>\n      |                                              ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/mofunc_impl.h:116:2: note: explicit constructor is not a candidate\n  116 |         move_only_function(in_place_type_t<_Tp>, _Args&&... __args)\n      |         ^\n1 error generated.\n"
+    },
+    {
+      "id": "referencia",
+      "orden": "g++ -std=c++23 -Wall -Wextra referencia.cpp -o referencia && ./referencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n16 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "referencia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra referencia.cpp -o referencia && ./referencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n16 bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "corutinas-en-cpp/sin-promesa",
+  "huella": "cba2b573d05e62c0959f6db71890cb7edb0bb33d061d1976871b3b46e24bfaa1",
+  "huellas": {
+    "manifiesto": "843d14adf0a6ea6e9cdce07ceeb92d9216e03af1d42aaf1383e4066bd9599d26",
+    "archivos": [
+      {
+        "nombre": "pares.cpp",
+        "huella": "0dffa79cf0fead276ffecb0050c10743575440c21c4ca553ea3d5b646937457b"
+      },
+      {
+        "nombre": "final.cpp",
+        "huella": "baed894df7d1aade072bdc569b4e0154f750f667730f5fa407ba6f5a725b9924"
+      },
+      {
+        "nombre": "anidada.cpp",
+        "huella": "2521f046ceaf869b625b520f164fb184ff902ad5bfd0ce3502da9b21568982d9"
+      },
+      {
+        "nombre": "prohibidas.cpp",
+        "huella": "ecf77ccc6ebe014fbcb3a91452ee11680f5149210101762ece12181f7cf6a88f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:27:38.566Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "nada",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c pares.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pares.cpp: In function ‘lista pares()’:\npares.cpp:11:30: error: unable to find the promise type for this coroutine\n"
+    },
+    {
+      "id": "vacia",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DCON_PROMESA -c pares.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "pares.cpp:11:30: error: no member named ‘yield_value’ in ‘std::__n4861::__coroutine_traits_impl<lista, void>::promise_type’ {aka ‘lista::promise_type’}\npares.cpp:10:7: error: no member named ‘unhandled_exception’ in ‘std::__n4861::__coroutine_traits_impl<lista, void>::promise_type’ {aka ‘lista::promise_type’}\npares.cpp:10:7: error: no member named ‘get_return_object’ in ‘std::__n4861::__coroutine_traits_impl<lista, void>::promise_type’ {aka ‘lista::promise_type’}\n",
+      "errores": ""
+    },
+    {
+      "id": "anidada",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c anidada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "anidada.cpp: In function ‘void recorre(const std::vector<int>&)’:\nanidada.cpp:6:28: error: unable to find the promise type for this coroutine\n"
+    },
+    {
+      "id": "prohibidas",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c prohibidas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prohibidas.cpp:7:5: error: return statement not allowed in coroutine; did you mean 'co_return'?\nprohibidas.cpp:6:5: note: function is a coroutine due to use of 'co_yield' here\nprohibidas.cpp:10:50: error: 'co_yield' cannot be used in a varargs function\nprohibidas.cpp:12:23: error: 'co_yield' cannot be used in a function with a deduced return type\nprohibidas.cpp:14:14: error: 'co_await' cannot be used in the 'main' function\n"
+    },
+    {
+      "id": "final-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c final.cpp && echo compila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "final",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c final.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "final.cpp:17:1: warning: non-void coroutine does not return a value [-Wreturn-type]\n"
+    }
+  ]
+}

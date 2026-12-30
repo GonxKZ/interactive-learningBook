@@ -1,0 +1,29 @@
+{
+  "id": "luz-y-materiales/luces",
+  "huella": "9c9fcedeb144c203b36654a4c79872fafe89950b3b097efcc2b998dd8fb3e95c",
+  "huellas": {
+    "manifiesto": "69c8c70b394e989d181ed1cdffc9d716023f7d47c081e12f4ae2831e5ff97b84",
+    "archivos": [
+      {
+        "nombre": "repartir.cpp",
+        "huella": "93c6d1857538e75dac7b92671c31184bbf333c69ee01700f07fe260b9382ca45"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:36:40.571Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror repartir.cpp -o repartir && ./repartir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por mosaicos                      por clústeres\n#..#......#..#..+...#..o..o...    +..+......+..+......+.........\n#..#..#...#..#..o......#..#...    +..+..+...+..+................\n#..#..#..#...#..#..o...#..#..o    +..+..+......o..+......+..+...\n...#..#..#...#..#..#..#...#..#    ...o..+......o..+..+..o...+...\n...#..#..#..#...#..#..#......#    ...o..+..+..o...o..+..o.......\n..#...#..#..#......#..#..#...#    ..o...+..+..o......o..o..o...+\no############oo#o#############    ++o+++++++++o++o+++o++o++o++++\n++#++ooooooo#++oo+oooo#ooo++++    ++o+++++++++o++++++ooooooo++++\n++o++ooooooooooooooooo#ooooooo    ++o++ooooooooooooooooooooo++++\nooo+++oooooooooooooooooooooooo    +o++++oooooooooooooooooooooooo\n++++oooooooooooooooooooooooooo    +++++ooooooooooooooooooooooooo\n++++++++++ooooooooooo+o+oooooo    ++++++++++ooooooooooo+o+oooooo\n. menos de 4 luces   + de 4 a 15   o de 16 a 31   # 32 o más\n\nluces que se calculan en cada píxel    media    la que más\ntodas                                    512           512\n2040 mosaicos                           32.0           243\n7736 clústeres                           7.7            27\nlas que llegan de verdad                 6.7            25\n",
+      "errores": ""
+    }
+  ]
+}

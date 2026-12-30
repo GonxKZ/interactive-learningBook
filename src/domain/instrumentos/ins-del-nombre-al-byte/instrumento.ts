@@ -73,9 +73,42 @@ function contar(suceso: Suceso): string {
 }
 
 function afectadas(suceso: Suceso): readonly IdPieza[] {
-  return 'bloque' in suceso && suceso.tipo !== 'fuera-del-disco'
-    ? ['nucleo', `bloque-${suceso.bloque}`]
-    : ['nucleo'];
+  switch (suceso.tipo) {
+    case 'monta':
+    case 'situa-tabla':
+    case 'llega':
+    case 'sin-motivo':
+      return ['nucleo', `bloque-${suceso.bloque}`];
+    case 'abre-inodo':
+    case 'no-se-puede-entrar':
+      return ['nucleo', `bloque-${suceso.bloque}`, `camino/${suceso.escalon}/contenido`];
+    case 'encuentra':
+      return ['nucleo', `bloque-${suceso.bloque}`, `camino/${suceso.escalon}`];
+    case 'no-esta-aqui':
+      return [
+        'nucleo',
+        `bloque-${suceso.bloque}`,
+        suceso.quedan === 0 ? `camino/${suceso.escalon + 1}` : `camino/${suceso.escalon}/contenido`,
+      ];
+    case 'sigue-enlace': {
+      return [
+        'nucleo',
+        `bloque-${suceso.bloque}`,
+        'camino',
+        `camino/${suceso.escalon}/contenido`,
+        ...suceso.cambian.flatMap((lugar) => [`camino/${lugar}`, `camino/${lugar}/contenido`]),
+      ];
+    }
+    case 'ya-en-memoria':
+      return [`bloque-${suceso.bloque}`];
+    case 'olvida':
+      return ['nucleo'];
+    // Aquí no cambia nada, o cambia todo.
+    case 'fuera-del-disco':
+    case 'terminado':
+    case 'pide':
+      return [];
+  }
 }
 
 const invariantes: readonly Invariante<Estado>[] = [

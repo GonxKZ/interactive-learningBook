@@ -1,0 +1,38 @@
+{
+  "id": "conversiones/punteros",
+  "huella": "1cc31709bb7e62025cc1a7c438ecc194c32846843e45f002f01604586cee85ca",
+  "huellas": {
+    "manifiesto": "e567a8922aa69cc1e6939c533bf9a733bc1727f26f01713c952b439883e892c0",
+    "archivos": [
+      {
+        "nombre": "punteros.cpp",
+        "huella": "ac4cbae6b8f2a46e0de50530889b84ccbe765e5e7ca15bb983059125c963d477"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:56:37.277Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra punteros.cpp -o punteros && ./punteros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se ha movido 4 bytes\nson iguales: true\nsigue siendo nulo: true\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra punteros.cpp -o punteros && ./punteros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se ha movido 4 bytes\nson iguales: true\nsigue siendo nulo: true\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "caminos-y-flujos/dibujo",
+  "huella": "49b2d68451ec1f778ad8aaa14156a455bc8982da791861817f2ba2d1fbabb10b",
+  "huellas": {
+    "manifiesto": "a1b8f96036232befdc070ad2f3925f4dfdcefc362f50e71f7a808f89c68d688d",
+    "archivos": [
+      {
+        "nombre": "ciudad.hpp",
+        "huella": "d8996feb60971e2afdde9c7ef39143aacd8a2cc92f9e727719469bacd44cf99b"
+      },
+      {
+        "nombre": "dibujo.cpp",
+        "huella": "f35234106dcb6feb78f00438d8505fe53257ba5a6372af09b4575a4ab4c36177"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:02:22.206Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 dibujo.cpp -o dibujo && ./dibujo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el primero: 341 segundos, 835 esquinas\n....ooooooooooooooooooooooooooooooooo...........................\n...ooooooooooooooooooooooooooooooooooo..........................\n...oooooooooooooooooooooooooooooooooooo.........................\n..ooooooooooooooooooooooooooooooooooooo.........................\n.ooooooooooooooooooooooooooooooooooooooo........................\nooooooooooooooooooooooooooooooooooooooooo.......................\nooooooooooooooooooooooooooooooooooooooooo.......................\nooooooooooooooooooooooooooooooooooooooooooo.....................\noooooooooooooooooooooooooooooooooooooooooooo....................\nooooooooooooooooooooooooooooooo#############....................\nooooooooooooooooooooA###########oooooooooooB....................\nooooooooooooooooooooooooooooooooooooooooooo.....................\nooooooooooooooooooooooooooooooooooooooooooo.....................\noooooooooooooooooooooooooooooooooooooooooo......................\noooooooooooooooooooooooooooooooooooooooooo......................\nooooooooooooooooooooooooooooooooooooooooo.......................\nooooooooooooooooooooooooooooooooooooooo.........................\n.ooooooooooooooooooooooooooooooooooooooo........................\n..ooooooooooooooooooooooooooooooooooooo.........................\n.ooooooooooooooooooooooooooooooooooooo..........................\n...ooooooooooooooooooooooooooooooooooo..........................\n\nel segundo: 341 segundos, 152 esquinas\n................................................................\n................................................................\n................................................................\n................................................................\n................................................................\n................................................................\n....................oooooo......................................\n...................oooooooooooo.................................\n..................oooooooooooooooo.oo...........................\n.................oooooooooooooo#############....................\n................ooooA###########oooooooooooB....................\n.................oooooooooooooooooooooo.........................\n..................oooooooooooooooooooo..........................\n..................oooooooooooo..................................\n....................ooooooo.....................................\n................................................................\n................................................................\n................................................................\n................................................................\n................................................................\n................................................................\n",
+      "errores": ""
+    }
+  ]
+}

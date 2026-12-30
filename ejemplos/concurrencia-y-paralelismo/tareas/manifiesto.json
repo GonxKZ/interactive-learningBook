@@ -1,0 +1,33 @@
+{
+  "id": "concurrencia-y-paralelismo/tareas",
+  "titulo": "Tareas que devuelven un valor",
+  "archivos": [
+    "tareas.cpp",
+    "sin-guardar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "quien",
+      "titulo": "Quién hace cada tarea",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con deferred la hizo el mismo hilo"
+        }
+      }
+    },
+    {
+      "id": "sin-guardar",
+      "titulo": "Dos esperas de 300 ms",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra sin-guardar.cpp -o sin-guardar && ./sin-guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^sin guardar el futuro: 0\\.6 s$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

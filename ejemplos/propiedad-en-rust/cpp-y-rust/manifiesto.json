@@ -1,0 +1,43 @@
+{
+  "id": "propiedad-en-rust/cpp-y-rust",
+  "titulo": "El mismo movimiento en C++ y en Rust",
+  "archivos": [
+    "aviso.cpp",
+    "aviso.rs",
+    "usar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra aviso.cpp -o aviso && ./aviso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fin\nse destruye «uno»\nse destruye «»"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 aviso.rs && ./aviso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fin\nse destruye «uno»"
+        }
+      }
+    },
+    {
+      "id": "usar",
+      "titulo": "Usar en C++ un puntero vaciado",
+      "orden": "g++ -std=c++23 -Wall -Wextra usar.cpp -o usar && ./usar",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": true
+}

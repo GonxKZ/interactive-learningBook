@@ -1,0 +1,48 @@
+{
+  "id": "contratos/hoy",
+  "titulo": "La sintaxis de C++26 en los compiladores del libro",
+  "archivos": [
+    "cuenta.cpp",
+    "manejador.cpp",
+    "antigua.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC 15.2, con -fcontracts",
+      "orden": "g++ -std=c++26 -fcontracts -fno-diagnostics-show-caret cuenta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "before ‘pre’"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang 21.1",
+      "orden": "clang++ -std=c++26 -fno-caret-diagnostics cuenta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected function body"
+      }
+    },
+    {
+      "id": "clang-antigua",
+      "titulo": "Clang 21.1, con la sintaxis antigua",
+      "orden": "clang++ -std=c++26 -fno-caret-diagnostics antigua.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected ','"
+      }
+    },
+    {
+      "id": "cabecera",
+      "titulo": "La cabecera del manejador",
+      "orden": "g++ -std=c++26 -fcontracts -fno-diagnostics-show-caret -c manejador.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "contracts"
+      }
+    }
+  ],
+  "determinista": true
+}

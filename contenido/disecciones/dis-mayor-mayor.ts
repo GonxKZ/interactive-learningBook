@@ -1,0 +1,161 @@
+import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
+
+const N4950 = '07-spec-2023-wg21-cpp23-n4950';
+
+const texto = `std::vector<std::vector<int>> tablero(8, std::vector<int>(16 >> 1));
+`;
+
+const diseccion: Diseccion = {
+  id: 'dis-mayor-mayor',
+  titulo: 'Un cierre doble y un desplazamiento',
+  pregunta: '¿Por qué el primer `>>` cierra y el segundo desplaza?',
+  gramatica: 'cpp',
+  texto,
+  seLee:
+    'Tablero es un vector de vectores de int. Empieza con ocho filas, y cada una es un vector de int con ocho ceros.',
+  tramos: {
+    tipo: [{ linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 30 }],
+    'tipo/abre': [{ linea: 1, columna: 12, lineaFinal: 1, columnaFinal: 13 }],
+    'tipo/dentro': [{ linea: 1, columna: 13, lineaFinal: 1, columnaFinal: 29 }],
+    'tipo/dentro/cierra': [{ linea: 1, columna: 28, lineaFinal: 1, columnaFinal: 29 }],
+    'tipo/cierra': [{ linea: 1, columna: 29, lineaFinal: 1, columnaFinal: 30 }],
+    nombre: [{ linea: 1, columna: 31, lineaFinal: 1, columnaFinal: 38 }],
+    filas: [{ linea: 1, columna: 39, lineaFinal: 1, columnaFinal: 40 }],
+    fila: [{ linea: 1, columna: 42, lineaFinal: 1, columnaFinal: 67 }],
+    'fila/desplaza': [{ linea: 1, columna: 59, lineaFinal: 1, columnaFinal: 66 }],
+  },
+  piezas: [
+    {
+      id: 'tipo',
+      padre: null,
+      nombre: 'El tipo de fuera',
+      categoria: 'norma',
+      queEs: 'Un vector que guarda vectores de `int`.',
+      porQue: 'Cada elemento es una fila entera, con su memoria.',
+      sinElla: 'No se sabría qué es `tablero`.',
+      capitulo: 'plantillas-de-clase',
+      cita: { recurso: N4950, lugar: '§13.3, párr. 1' },
+    },
+    {
+      id: 'tipo/abre',
+      padre: 'tipo',
+      nombre: 'El `<` de fuera',
+      categoria: 'norma',
+      queEs: 'Abre la lista de argumentos de la plantilla.',
+      porQue: '`std::vector` es una plantilla, y detrás de una plantilla el `<` no compara.',
+      sinElla: '`std::vector` a secas no dice de qué es el vector.',
+      cita: { recurso: N4950, lugar: '§13.3, párr. 3' },
+    },
+    {
+      id: 'tipo/dentro',
+      padre: 'tipo',
+      nombre: 'El tipo de cada fila',
+      categoria: 'norma',
+      queEs: 'Un vector de `int`. Es el argumento de la plantilla de fuera.',
+      porQue: 'Un argumento puede ser otra plantilla ya rellena.',
+      sinElla: 'La lista de fuera quedaría vacía.',
+    },
+    {
+      id: 'tipo/dentro/cierra',
+      padre: 'tipo/dentro',
+      nombre: 'El primer `>`',
+      categoria: 'norma',
+      queEs: 'Cierra la lista que se abrió la última, la de la fila.',
+      porQue: 'El analizador ha leído `>>` como un solo símbolo y aquí lo parte en dos.',
+      sinElla: 'El `int` no se acabaría nunca.',
+      detalle: ['Antes de C++11 no lo partía, y había que escribir `> >`.'],
+      cita: { recurso: N4950, lugar: '§13.3, párr. 4' },
+    },
+    {
+      id: 'tipo/cierra',
+      padre: 'tipo',
+      nombre: 'El segundo `>`',
+      categoria: 'norma',
+      queEs: 'Cierra la lista de fuera.',
+      porQue: 'Quedaba una lista abierta y la termina.',
+      sinElla: 'Faltaría un cierre y la línea no compilaría.',
+      cita: { recurso: N4950, lugar: '§13.3, párr. 4, nota 2' },
+    },
+    {
+      id: 'nombre',
+      padre: null,
+      nombre: 'El nombre',
+      categoria: 'norma',
+      queEs: 'La variable que se declara.',
+      porQue: 'El tipo ya está entero, así que aquí va lo que se presenta.',
+      termino: 'variable',
+    },
+    {
+      id: 'filas',
+      padre: null,
+      nombre: 'El `8`',
+      categoria: 'norma',
+      queEs: 'Cuántas filas hay al empezar.',
+      porQue: 'Entre paréntesis, un vector entiende «cuántos» y «cómo es cada uno».',
+      detalle: ['Entre llaves, `{8, 8}` serían dos elementos.'],
+      capitulo: 'contenedores-iteradores-y-algoritmos',
+    },
+    {
+      id: 'fila',
+      padre: null,
+      nombre: 'Cómo es cada fila',
+      categoria: 'norma',
+      queEs: 'Un vector de `int` con tantos ceros como diga el paréntesis.',
+      porQue: 'Se copia en las ocho.',
+    },
+    {
+      id: 'fila/desplaza',
+      padre: 'fila',
+      nombre: 'El `>>` que desplaza',
+      categoria: 'norma',
+      queEs: 'Mueve los bits de 16 un sitio a la derecha, y sale 8.',
+      porQue: 'La lista de `std::vector<int>` ya está cerrada. Entre paréntesis no hay ninguna que cerrar.',
+      detalle: ['Dentro de los ángulos habría que escribir `(16 >> 1)`.'],
+      capitulo: 'enteros',
+      cita: { recurso: N4950, lugar: '§7.6.7' },
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'controla',
+      desde: 'tipo/abre',
+      hacia: 'tipo/cierra',
+      explicacion: 'El que abre pide uno que cierre.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'tipo/dentro/cierra',
+      hacia: 'tipo/cierra',
+      explicacion: 'Se cierran de dentro afuera.',
+    },
+    {
+      tipo: 'compite',
+      desde: 'tipo/cierra',
+      hacia: 'fila/desplaza',
+      explicacion: 'Los dos se escriben `>>`. Decide si queda una lista abierta.',
+    },
+    { tipo: 'describe', desde: 'tipo', hacia: 'nombre', explicacion: 'Dice qué es `tablero`.' },
+    {
+      tipo: 'controla',
+      desde: 'filas',
+      hacia: 'fila',
+      explicacion: 'Dice cuántas copias se hacen de esta fila.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'de-izquierda-a-derecha',
+      titulo: 'Con qué listas abiertas se llega a cada `>`',
+      pasos: [
+        { pieza: 'tipo/abre', texto: 'Se abre la primera lista.' },
+        { pieza: 'tipo/dentro', texto: 'Dentro empieza otra. Ya hay dos abiertas.' },
+        { pieza: 'tipo/dentro/cierra', texto: 'El primer `>` cierra la de dentro.' },
+        { pieza: 'tipo/cierra', texto: 'El segundo, la de fuera. No queda ninguna.' },
+        { pieza: 'fila/desplaza', texto: 'Sin ninguna abierta, `>>` es un desplazamiento.' },
+      ],
+    },
+  ],
+  fuentes: [{ recurso: N4950, lugar: '§13.3 y §7.6.7' }],
+};
+
+export default diseccion;

@@ -1,0 +1,34 @@
+{
+  "id": "virtualizacion/hola-desde-dentro",
+  "huella": "3183c036ef64ed058f73f4525e65fbab25e0c4698102750f20601fbdf50f3aeb",
+  "huellas": {
+    "manifiesto": "d72b010f0f0fe5630b3e2c65fb80a969514cc073d2bbcdba4fa82e9a19fe27c6",
+    "archivos": [
+      {
+        "nombre": "invitado.s",
+        "huella": "53ff0c73be75f283c120f55e000eaca771930e80511dd1ee1b98ee621f2e6ed0"
+      },
+      {
+        "nombre": "maquina.c",
+        "huella": "6c45db3c08b677822dd58e5df79c740717bee547d3d872ed26d7ece2ded56594"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:54:44.983Z",
+  "herramientas": {
+    "as": "GNU assembler (GNU Binutils for Ubuntu) 2.46",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "as invitado.s -o invitado.o && objcopy -O binary invitado.o invitado.bin && gcc -std=c23 -Wall -O2 maquina.c -o maquina && ./maquina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola desde dentro\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "futuros-y-pin/tamano",
+  "titulo": "Lo que ocupa un futuro",
+  "archivos": [
+    "espera.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que mide",
+      "orden": "rustc --edition 2024 espera.rs && ./espera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 120 bytes"
+        }
+      }
+    },
+    {
+      "id": "por-dentro",
+      "titulo": "De qué está hecho",
+      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zprint-type-sizes espera.rs | grep -A 9 'type: `{async fn body of espera' | sed 's/print-type-size *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "variant `Suspend0`: 117 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

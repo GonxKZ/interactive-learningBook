@@ -1,0 +1,96 @@
+{
+  "id": "reenvio-perfecto/ejercicios",
+  "titulo": "Las soluciones",
+  "determinista": true,
+  "archivos": [
+    "maleta.hpp",
+    "seis.cpp",
+    "apuntar.cpp",
+    "cronometro.cpp",
+    "guardar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "seis",
+      "titulo": "Las ocho llamadas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "seis-clang",
+      "titulo": "Las ocho llamadas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "apuntar",
+      "titulo": "Las notas se han mudado, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana [7, 9, 4] true"
+        }
+      }
+    },
+    {
+      "id": "apuntar-clang",
+      "titulo": "Las notas se han mudado, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana [7, 9, 4] true"
+        }
+      }
+    },
+    {
+      "id": "cronometro",
+      "titulo": "A través de la que cuenta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cronometro.cpp -o cronometro && ./cronometro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Marta! 1"
+        }
+      }
+    },
+    {
+      "id": "cronometro-clang",
+      "titulo": "A través de la que cuenta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cronometro.cpp -o cronometro && ./cronometro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Marta! 1"
+        }
+      }
+    },
+    {
+      "id": "guardar",
+      "titulo": "Tres maneras de guardar una maleta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "variable:  copiada movida"
+        }
+      }
+    },
+    {
+      "id": "guardar-clang",
+      "titulo": "Tres maneras de guardar una maleta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "variable:  copiada movida"
+        }
+      }
+    }
+  ]
+}

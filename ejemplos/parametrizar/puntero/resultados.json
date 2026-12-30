@@ -1,0 +1,60 @@
+{
+  "id": "parametrizar/puntero",
+  "huella": "de866db1ad9aa6f5397c675b96df22b66e79e229aaf0a66f8f2533dce16d557d",
+  "huellas": {
+    "manifiesto": "83bef881edfcffaa33137eaca8a4823060868dfdfd76d2f2a0fcb014981a5e43",
+    "archivos": [
+      {
+        "nombre": "copias.cpp",
+        "huella": "c2d66cbcfd78fe727fb4c71f1c0a59fdf2683ee4f9151fc9341f5ce94dfe9a49"
+      },
+      {
+        "nombre": "puntero.c",
+        "huella": "5af7ece1812f66b1cf4f279362b64cba28f6a313ffaffc8e8065aa4e5829a8de"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:14:13.868Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "copias",
+      "orden": "g++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2.5 Zoe\n",
+      "errores": ""
+    },
+    {
+      "id": "copias-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2.5 Zoe\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero",
+      "orden": "gcc -std=c23 -Wall -Wextra puntero.c -o puntero && ./puntero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entre 3 y 7, 7\nentre 7 y 9.0, 7\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero-clang",
+      "orden": "clang -std=c23 -Wall -Wextra puntero.c -o puntero && ./puntero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entre 3 y 7, 7\nentre 7 y 9.0, 7\n",
+      "errores": ""
+    }
+  ]
+}

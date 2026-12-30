@@ -1,0 +1,21 @@
+{
+  "id": "bucle-del-juego/duelo",
+  "titulo": "Quién gana un duelo si los dos disparan en el mismo turno",
+  "archivos": [
+    "duelo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror duelo.cpp -o duelo && ./duelo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con copia   :  Ana muere  Blas muere"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

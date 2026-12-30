@@ -1,0 +1,41 @@
+{
+  "id": "herencia-multiple-y-rtti/sin-rtti",
+  "huella": "30aacd6effcb288e61291be0851598f42e35007ee8d031eeee1f7281323eafd7",
+  "huellas": {
+    "manifiesto": "196daadc19a69165b572531ab524345ecde4a4d0f5f5aa6d3afcecc216205928",
+    "archivos": [
+      {
+        "nombre": "preguntas.cpp",
+        "huella": "bf9e9f339c20e3784802e9161479959f1fb489bda3184a695d7c4e34c08b6d9d"
+      },
+      {
+        "nombre": "a-mano.cpp",
+        "huella": "1ff5f2551730ad251ba68baec45ce7c2667dcaffbc9a3454fde0602d7cbc9cf0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:31:40.192Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "prohibido",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -fno-rtti -c preguntas.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "preguntas.cpp:9:53: error: cannot use ‘typeid’ with ‘-fno-rtti’\npreguntas.cpp:9:74: error: cannot use ‘typeid’ with ‘-fno-rtti’\npreguntas.cpp:10:52: error: ‘dynamic_cast’ not permitted with ‘-fno-rtti’\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-rtti a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una celda, otra cosa\nlanzar y atrapar sigue funcionando\n",
+      "errores": ""
+    }
+  ]
+}

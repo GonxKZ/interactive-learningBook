@@ -261,14 +261,18 @@ function contar(suceso: SucesoDeTraduccion): Narracion {
         piezas: [
           idDeAcceso(suceso.nucleo),
           'cuentas',
-          ...(suceso.marcada ? [idDeLinea(suceso)] : []),
+          ...(suceso.marcada && suceso.seVe ? [idDeLinea(suceso)] : []),
           ...(suceso.recordada ? [idDeNiveles(suceso.nucleo)] : []),
         ],
       };
     case 'linea-lleva-a-pagina':
       return {
         texto: `La línea ${suceso.linea} ${deLaTabla(suceso.nombre)} lleva a una página de ${tamano(2 ** suceso.bits)}, en el marco ${hex(suceso.hacia)}. Con el desplazamiento detrás, la dirección física es ${hex(suceso.fisica)}.${suceso.enTlb ? ' La TLB lo apunta para la próxima vez.' : ''}`,
-        piezas: [idDeAcceso(suceso.nucleo), 'cuentas', ...(suceso.marcada ? [idDeLinea(suceso)] : [])],
+        piezas: [
+          idDeAcceso(suceso.nucleo),
+          'cuentas',
+          ...(suceso.marcada && suceso.seVe ? [idDeLinea(suceso)] : []),
+        ],
       };
     case 'excepcion':
       return {
@@ -341,7 +345,7 @@ function contar(suceso: SucesoDeTraduccion): Narracion {
     case 'linea-retocada':
       return {
         texto: `El bit ${suceso.bit} de la línea ${suceso.linea} queda ${suceso.encendido ? 'encendido' : 'apagado'}. Las TLB siguen recordando lo que decía antes, si lo habían leído.`,
-        piezas: [idDeLinea(suceso)],
+        piezas: [suceso.seVe ? idDeLinea(suceso) : idDeTabla(suceso.marco)],
       };
     case 'no-procede':
       return { texto: NO_PROCEDE[suceso.motivo] };

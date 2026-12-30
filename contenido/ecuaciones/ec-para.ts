@@ -40,6 +40,7 @@ const ecuacion: Ecuacion = {
     seLee: 'efe',
     unidad: null,
     queEs: 'La probabilidad de que en todos esos golpes no le toque ni un refresco a una vecina concreta.',
+    escala: 'logaritmica',
   },
   calcular: ({ p = 0, n = 0 }) => (1 - p / 2) ** n,
   ejemplo: {

@@ -1,0 +1,60 @@
+{
+  "id": "rx-cadena-de-opcionales",
+  "titulo": "Dos pasos encadenados, hasta las instrucciones",
+  "archivo": "club.rs",
+  "capas": [
+    {
+      "id": "mir",
+      "genera": "mir",
+      "opciones": "--edition 2024 --crate-type=lib"
+    },
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "opciones": "--edition 2024 --crate-type=lib -C opt-level=3"
+    },
+    {
+      "id": "asm",
+      "genera": "ensamblador",
+      "opciones": "--edition 2024 --crate-type=lib -C opt-level=3"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "mir",
+      "de": ".and_then(|&corredor| clubes.get(corredor as usize))",
+      "contiene": "_4 = Option::<&u32>::and_then",
+      "texto": "Aquí sigue siendo una llamada. Recibe el opcional de antes y una lambda que lleva dentro la dirección de los clubes."
+    },
+    {
+      "capa": "mir",
+      "de": ".and_then(|&club| club)",
+      "contiene": "const ZeroSized: {closure",
+      "texto": "La segunda lambda no captura nada, y ocupa cero bytes."
+    },
+    {
+      "capa": "ir",
+      "de": ") -> Option<u32>",
+      "contiene": "define { i32, i32 } @club_de(",
+      "texto": "Las llamadas ya no están. El opcional que se devuelve son dos enteros, la marca y el número, y van en registros."
+    },
+    {
+      "capa": "ir",
+      "de": ".get(dorsal)",
+      "contiene": "br i1 %_6, label %bb1, label %bb5",
+      "texto": "Si el dorsal no está en la tabla se va derecho a bb5, que es el final. No pasa por el segundo paso a ver que tampoco hay nada."
+    },
+    {
+      "capa": "asm",
+      "de": ".and_then(|&corredor| clubes.get(corredor as usize))",
+      "contiene": "jbe\t.LBB0_4",
+      "texto": "Lo que queda de cada `and_then` es una comparación y un salto."
+    },
+    {
+      "capa": "asm",
+      "de": ".and_then(|&club| club)",
+      "contiene": "movl\t(%rdx,%rdi,8), %eax",
+      "texto": "El último paso devuelve lo que haya en la tabla, haya club o no, así que ni siquiera compara. Copia la marca y el número."
+    }
+  ]
+}

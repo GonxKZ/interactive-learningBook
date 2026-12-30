@@ -1,0 +1,58 @@
+{
+  "id": "plantillas-de-clase/asignar",
+  "huella": "f7c3fc642d6a24d991e6cc0fdd0457c1d294fab1f18d0014721cef7278e4d080",
+  "huellas": {
+    "manifiesto": "e900bdfbd71824ebd3adb638726f965bd72c550b3a3d4b5bc5b09500662a9c68",
+    "archivos": [
+      {
+        "nombre": "asignar.cpp",
+        "huella": "8dc85421c6385d068ab8742cbfc0358d78c36bb2debdc68da66017192a391912"
+      },
+      {
+        "nombre": "copiar.cpp",
+        "huella": "f39ae65ec9bd0a9f88cfa309a848cec0c6f2600f4c9aeed82349acaa0ebc4113"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:54:36.730Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "asignar",
+      "orden": "g++ -std=c++23 -c asignar.cpp 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "asignar.cpp:9:14: error: no match for ‘operator=’ (operand types are ‘std::vector<long int>’ and ‘std::vector<int>’)\n    9 |     muchos = pocos;\n      |              ^~~~~\n",
+      "errores": ""
+    },
+    {
+      "id": "asignar-clang",
+      "orden": "clang++ -std=c++23 -c asignar.cpp 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "asignar.cpp:9:12: error: no viable overloaded '='\n    9 |     muchos = pocos;\n      |     ~~~~~~ ^ ~~~~~\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 9, 4]\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 9, 4]\n",
+      "errores": ""
+    }
+  ]
+}

@@ -82,7 +82,7 @@ const LA_TABLA: readonly Solido[] = [
     tono: cual % 2 === 0 ? 0.1 : -0.1,
     aparte: filaDe(nombre) === 'tabla' ? [0, 1.2, 0] : [0, 2.6, SE_ADELANTAN],
     turno: 0.22 + 0.005 * cual,
-    impresos: impreso(nombre, 0.97),
+    impresos: impreso(nombre, 0.99),
   })),
 ];
 

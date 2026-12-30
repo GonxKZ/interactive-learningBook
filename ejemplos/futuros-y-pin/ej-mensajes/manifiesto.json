@@ -1,0 +1,33 @@
+{
+  "id": "futuros-y-pin/ej-mensajes",
+  "titulo": "Mensajes a medias",
+  "archivos": [
+    "perdido.rs",
+    "arreglado.rs"
+  ],
+  "pasos": [
+    {
+      "id": "perdido",
+      "titulo": "Con lo leído en una variable",
+      "orden": "rustc --edition 2024 perdido.rs && ./perdido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Some(\"lalu\")"
+        }
+      }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Con lo leído en el lector",
+      "orden": "rustc --edition 2024 arreglado.rs && ./arreglado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Some(\"hola\")\nNone\nSome(\"luna\")"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

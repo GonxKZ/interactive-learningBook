@@ -20,7 +20,10 @@ export const PRIMER_NIVEL: readonly IdPieza[] = ['programa', 'procesador', 'bus'
 const cosas = (cuantas: number, una: string, varias: string): string =>
   cuantas === 0 ? 'nada' : `${cuantas} ${cuantas === 1 ? una : varias}`;
 
-const comoVaLaSentencia = (estado: Estado, lugar: number): string => {
+/** Cómo va una línea del programa. Es también lo que dice su pieza. */
+export type ComoVa = 'pendiente' | 'le toca' | 'a medias' | 'hecha' | 'sin accesos' | 'no termina nunca';
+
+export const comoVaLaSentencia = (estado: Estado, lugar: number): ComoVa => {
   const suyas = ordenesDe(estado).flatMap(({ sentencia }, orden) => (sentencia === lugar ? [orden] : []));
   const hechas = suyas.filter((orden) => orden < estado.orden).length;
   if (suyas.length === 0) return 'sin accesos';

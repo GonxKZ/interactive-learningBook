@@ -1,0 +1,60 @@
+{
+  "id": "genericos-en-java/arrays",
+  "titulo": "Un número entre textos, en un array y en una lista",
+  "archivos": [
+    "Covariante.java",
+    "Invariante.java",
+    "Pareja.java",
+    "Varias.java"
+  ],
+  "pasos": [
+    {
+      "id": "covariante",
+      "titulo": "El array compila y falla al guardar",
+      "orden": "javac Covariante.java && java Covariante",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "invariante",
+      "titulo": "La lista no compila",
+      "orden": "javac Invariante.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot be converted to List<Object>"
+      }
+    },
+    {
+      "id": "lista-por-dentro",
+      "titulo": "El array que lleva dentro un ArrayList",
+      "orden": "javap -p java.util.ArrayList | grep elementData",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "java.lang.Object[] elementData"
+        }
+      }
+    },
+    {
+      "id": "pareja",
+      "titulo": "Un array de Object que sale de donde debía quedarse",
+      "orden": "javac Pareja.java && java Pareja",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "varias",
+      "titulo": "Un array de listas",
+      "orden": "javac -Xlint:unchecked Varias.java && java Varias",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

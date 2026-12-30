@@ -181,6 +181,17 @@ const CASOS: readonly (readonly [SucesoDeCarga, string, readonly string[] | unde
     ['pagos'],
   ],
   [
+    { tipo: 'ya-estaba', destino: 'pagos', salud: 'apagado' },
+    'El servicio de pagos ya estaba apagado.',
+    undefined,
+  ],
+  [{ tipo: 'ya-estaba', destino: 'catalogo', salud: 'lento' }, 'El catálogo ya iba lento.', undefined],
+  [
+    { tipo: 'ya-estaba', destino: 'pagos', salud: 'bien' },
+    'El servicio de pagos ya funcionaba bien.',
+    undefined,
+  ],
+  [
     { tipo: 'pasa-el-tiempo', desde: 0, hasta: 300_000, servidas: 4, fallidas: 2 },
     'De los 0 ms a los 300 ms: 4 con respuesta y 2 sin ella.',
     undefined,

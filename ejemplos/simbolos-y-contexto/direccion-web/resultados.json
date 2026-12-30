@@ -1,0 +1,46 @@
+{
+  "id": "simbolos-y-contexto/direccion-web",
+  "huella": "8264ee77cfad43fc923763a6adb2359d628356b425566e7a3b53b7d6fb8c5e6c",
+  "huellas": {
+    "manifiesto": "6e86e60081dd2add5ff0d990e61bcb84920bf87d4ef9c1fa82cab6f03b955f62",
+    "archivos": [
+      {
+        "nombre": "enlace.cpp",
+        "huella": "bf6290cdfcf127b7b0b2064e61bed585f38b81839c1c2983e24013233b45b8da"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:40:05.917Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 enlace.cpp -o enlace && ./enlace",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "con-avisos",
+      "orden": "g++ -std=c++23 -Wall -c enlace.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "enlace.cpp: In function ‘int main()’:\nenlace.cpp:4:5: warning: label ‘https’ defined but not used [-Wunused-label]\n    4 |     https://www.example.org/manual\n      |     ^~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -c enlace.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "enlace.cpp:4:5: warning: unused label 'https' [-Wunused-label]\n    4 |     https://www.example.org/manual\n      |     ^~~~~~\n1 warning generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+import type { Pieza } from '#dominio/anatomia/anatomia.ts';
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import type { Cita } from '#dominio/compartido/identificadores.ts';
+
+const BYTECODE: Cita = {
+  recurso: '06-2021-nystrom-crafting-interpreters-14-chunks-of-bytecode',
+  lugar: '§14.1',
+};
+const PILA: Cita = {
+  recurso: '06-2021-nystrom-crafting-interpreters-15-a-virtual-machine',
+  lugar: '§15.2',
+};
+
+const arbol: readonly Pieza[] = [
+  {
+    id: 'arbol',
+    padre: null,
+    nombre: 'El árbol',
+    ingles: 'abstract syntax tree',
+    categoria: 'implementacion',
+    termino: 'arbol-de-sintaxis-abstracta',
+    queEs: 'Lo que entrega el analizador sintáctico para `1 + 2 * 3`. Cinco nodos y cuatro hilos.',
+    porQue: 'Dice qué va dentro de qué, sin paréntesis ni reglas de precedencia.',
+    sinElla: 'El compilador tendría que decidir él que el producto va antes.',
+    detalle: ['Cada nodo es un objeto aparte, y puede estar en cualquier lugar de la memoria.'],
+  },
+  {
+    id: 'nodo-suma',
+    padre: 'arbol',
+    nombre: 'El nodo `+`',
+    categoria: 'implementacion',
+    queEs: 'La raíz. Su lado izquierdo es el 1, y el derecho, el producto entero.',
+    porQue: 'Es lo último que se calcula, y por eso está arriba del todo.',
+    sinElla: 'Habría un número y un producto sin nada que los juntara.',
+  },
+  {
+    id: 'nodo-uno',
+    padre: 'arbol',
+    nombre: 'La hoja `1`',
+    categoria: 'implementacion',
+    queEs: 'Un literal. No le cuelga nada.',
+    porQue: 'Es el lado izquierdo de la suma, así que es lo primero que se evalúa.',
+    sinElla: 'La suma tendría un solo operando.',
+  },
+  {
+    id: 'nodo-producto',
+    padre: 'arbol',
+    nombre: 'El nodo `*`',
+    categoria: 'implementacion',
+    queEs: 'El lado derecho de la suma, con el 2 y el 3 debajo.',
+    porQue: 'El producto atrae más que la suma, y el analizador lo ha dejado más abajo.',
+    sinElla: 'La suma se quedaría sin su segundo operando.',
+  },
+  {
+    id: 'nodo-dos',
+    padre: 'arbol',
+    nombre: 'La hoja `2`',
+    categoria: 'implementacion',
+    queEs: 'El lado izquierdo del producto.',
+    porQue: 'Se evalúa después del 1 y antes del 3.',
+    sinElla: 'El producto no tendría qué multiplicar.',
+  },
+  {
+    id: 'nodo-tres',
+    padre: 'arbol',
+    nombre: 'La hoja `3`',
+    categoria: 'implementacion',
+    queEs: 'El lado derecho del producto.',
+    porQue: 'Con él ya se puede multiplicar.',
+    sinElla: 'El producto se quedaría esperando.',
+  },
+];
+
+const codigo: readonly Pieza[] = [
+  {
+    id: 'codigo',
+    padre: null,
+    nombre: 'El bytecode',
+    ingles: 'bytecode',
+    categoria: 'implementacion',
+    termino: 'bytecode',
+    queEs: 'Las mismas cinco cosas en fila, en once bytes seguidos.',
+    porQue: 'Para pasar de una a la siguiente basta con sumar. No hay hilos que seguir.',
+    sinElla: 'Habría que recorrer el árbol cada vez que se ejecutara la expresión.',
+    cita: BYTECODE,
+  },
+  {
+    id: 'carga-uno',
+    padre: 'codigo',
+    nombre: '`CONST 0`',
+    categoria: 'implementacion',
+    queEs: 'Carga la primera constante de la tabla, que es un 1. Ocupa tres bytes.',
+    porQue: 'Su nodo no espera a nadie.',
+    sinElla: 'A `SUMA_E` le faltaría un valor en la pila.',
+  },
+  {
+    id: 'carga-dos',
+    padre: 'codigo',
+    nombre: '`CONST 1`',
+    categoria: 'implementacion',
+    queEs: 'Carga el 2 encima del 1.',
+    porQue: 'El compilador ha entrado en el producto y empieza por su izquierda.',
+  },
+  {
+    id: 'carga-tres',
+    padre: 'codigo',
+    nombre: '`CONST 2`',
+    categoria: 'implementacion',
+    queEs: 'Carga el 3 encima del 2. En este momento la pila está más alta que nunca.',
+    porQue: 'Es la última hoja.',
+  },
+  {
+    id: 'mul',
+    padre: 'codigo',
+    nombre: '`MUL_E`',
+    categoria: 'implementacion',
+    queEs: 'Quita el 3 y el 2 de la pila y deja un 6. Es un solo byte.',
+    porQue: 'El nodo `*` se termina cuando sus dos lados ya están calculados, y ahí es donde le toca.',
+    sinElla: 'En la pila habría tres números y `SUMA_E` sumaría el 2 y el 3.',
+    detalle: ['Multiplica los dos valores que tenga encima, y no hace falta decirle cuáles.'],
+  },
+  {
+    id: 'sum',
+    padre: 'codigo',
+    nombre: '`SUMA_E`',
+    categoria: 'implementacion',
+    queEs: 'Quita el 6 y el 1 y deja un 7.',
+    porQue: 'Es la raíz del árbol, y la raíz se termina la última.',
+    sinElla: 'La expresión dejaría dos valores en la pila en lugar de uno.',
+  },
+];
+
+const alrededor: readonly Pieza[] = [
+  {
+    id: 'constantes',
+    padre: null,
+    nombre: 'La tabla de constantes',
+    ingles: 'constant pool',
+    categoria: 'implementacion',
+    queEs: 'Una lista con los valores 1, 2 y 3.',
+    porQue:
+      'Un `Ent` ocupa ocho bytes y un texto puede ocupar miles. En el código va solo su lugar en la lista.',
+    sinElla: 'Cada instrucción mediría lo que midiera su constante.',
+    detalle: ['Si la misma constante sale dos veces, está una sola.'],
+  },
+  {
+    id: 'pila',
+    padre: null,
+    nombre: 'La pila de operandos',
+    ingles: 'operand stack',
+    categoria: 'implementacion',
+    termino: 'pila-de-operandos',
+    queEs: 'Lo que hay justo antes de `MUL_E`: un 1, un 2 y un 3.',
+    porQue: 'El 1 tiene que esperar en algún sitio mientras se hace el producto.',
+    sinElla: 'Cada instrucción tendría que decir de dónde toma sus operandos.',
+    detalle: ['En el intérprete, ese 1 estaba en una llamada a `evaluar` que no había terminado.'],
+    cita: PILA,
+  },
+];
+
+const lamina: Lamina = {
+  id: 'lam-de-arbol-a-bytecode',
+  titulo: 'La expresión `1 + 2 * 3`, en árbol y en fila',
+  pregunta: '¿En qué orden se ponen los nodos de un árbol cuando hay que dejarlos en una lista?',
+  omite: [
+    'Falta lo que viene detrás de la suma, que es pasar el 7 a texto y escribirlo.',
+    'La pila cambia con cada instrucción. Aquí está parada en un momento.',
+    'El tamaño con el que se dibujan los nodos no es el que ocupan en la memoria.',
+  ],
+  fuentes: [BYTECODE, PILA],
+  piezas: [...arbol, ...codigo, ...alrededor],
+  relaciones: [
+    { tipo: 'transforma', desde: 'nodo-uno', hacia: 'carga-uno', explicacion: 'Una hoja es una carga.' },
+    { tipo: 'transforma', desde: 'nodo-dos', hacia: 'carga-dos', explicacion: 'Una hoja es una carga.' },
+    { tipo: 'transforma', desde: 'nodo-tres', hacia: 'carga-tres', explicacion: 'Una hoja es una carga.' },
+    {
+      tipo: 'transforma',
+      desde: 'nodo-producto',
+      hacia: 'mul',
+      explicacion: 'Se escribe después de sus dos lados. Por eso está detrás del 2 y del 3.',
+    },
+    {
+      tipo: 'transforma',
+      desde: 'nodo-suma',
+      hacia: 'sum',
+      explicacion: 'Fue el primer nodo en el que entró el compilador, y es la última instrucción.',
+    },
+    { tipo: 'precede', desde: 'carga-uno', hacia: 'carga-dos', explicacion: 'La izquierda va antes.' },
+    { tipo: 'precede', desde: 'carga-dos', hacia: 'carga-tres', explicacion: 'La izquierda va antes.' },
+    {
+      tipo: 'precede',
+      desde: 'carga-tres',
+      hacia: 'mul',
+      explicacion: 'Primero los operandos y después la operación.',
+    },
+    { tipo: 'precede', desde: 'mul', hacia: 'sum', explicacion: 'La suma necesita el producto hecho.' },
+    {
+      tipo: 'alimenta',
+      desde: 'mul',
+      hacia: 'sum',
+      explicacion: 'El 6 se queda en la pila, y la suma lo encuentra encima.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'carga-uno',
+      hacia: 'sum',
+      explicacion: 'El 1 espera debajo durante tres instrucciones.',
+    },
+    { tipo: 'alimenta', desde: 'carga-dos', hacia: 'mul', explicacion: 'Es el operando izquierdo.' },
+    { tipo: 'alimenta', desde: 'carga-tres', hacia: 'mul', explicacion: 'Es el operando derecho.' },
+    {
+      tipo: 'alimenta',
+      desde: 'pila',
+      hacia: 'mul',
+      explicacion: 'De aquí salen el 2 y el 3, y aquí vuelve el 6.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'carga-uno',
+      hacia: 'constantes',
+      explicacion: 'El 0 de `CONST 0` es un lugar de esta tabla.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'carga-dos',
+      hacia: 'constantes',
+      explicacion: 'El 1 de `CONST 1` no es el número uno. Es el segundo lugar de la tabla.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'carga-tres',
+      hacia: 'constantes',
+      explicacion: 'El 2 de `CONST 2` es el tercer lugar de la tabla.',
+    },
+    { tipo: 'necesita', desde: 'nodo-suma', hacia: 'nodo-uno', explicacion: 'Es su lado izquierdo.' },
+    { tipo: 'necesita', desde: 'nodo-suma', hacia: 'nodo-producto', explicacion: 'Es su lado derecho.' },
+    { tipo: 'necesita', desde: 'nodo-producto', hacia: 'nodo-dos', explicacion: 'Es su lado izquierdo.' },
+    { tipo: 'necesita', desde: 'nodo-producto', hacia: 'nodo-tres', explicacion: 'Es su lado derecho.' },
+  ],
+  recorridos: [
+    {
+      id: 'compilar',
+      titulo: 'Lo que hace el compilador',
+      pasos: [
+        { pieza: 'nodo-suma', texto: 'Entra por la raíz. Todavía no puede escribir la suma.' },
+        { pieza: 'nodo-uno', texto: 'Baja por la izquierda y encuentra una hoja.' },
+        { pieza: 'carga-uno', texto: 'La primera instrucción.' },
+        { pieza: 'nodo-producto', texto: 'Baja por la derecha. Tampoco puede escribir el producto.' },
+        { pieza: 'nodo-dos', texto: 'Otra hoja.' },
+        { pieza: 'carga-dos', texto: 'Se añade detrás.' },
+        { pieza: 'nodo-tres', texto: 'Y la última.' },
+        { pieza: 'carga-tres', texto: 'Ya están los dos lados del producto.' },
+        { pieza: 'mul', texto: 'Ahora sí. El nodo `*` está terminado.' },
+        { pieza: 'sum', texto: 'Al volver a la raíz también están sus dos lados, y se escribe la suma.' },
+      ],
+    },
+    {
+      id: 'ejecutar',
+      titulo: 'Lo que hace la máquina',
+      pasos: [
+        { pieza: 'carga-uno', texto: 'En la pila hay un 1.' },
+        { pieza: 'carga-dos', texto: 'Un 1 y un 2.' },
+        { pieza: 'carga-tres', texto: 'Un 1, un 2 y un 3.' },
+        { pieza: 'pila', texto: 'Este es el momento del dibujo.' },
+        { pieza: 'mul', texto: 'El 2 y el 3 se van y entra un 6.' },
+        { pieza: 'sum', texto: 'El 1 y el 6 se van y entra un 7.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

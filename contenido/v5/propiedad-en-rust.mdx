@@ -1,0 +1,580 @@
+Este programa pide memoria dos veces, para un texto y para tres números. En ninguna línea la libera:
+
+<Codigo ejemplo="propiedad-en-rust/sin-free" archivo="saludo.rs" region="programa" />
+
+Para ver qué pasa, se ha cambiado el asignador del programa por otro que hace lo mismo y además lo escribe. Está en `testigo.rs`, y `testigo::mira()` lo pone a escribir. `vec![7, 8, 9]` hace un `Vec`, el vector de Rust, con esos tres números, y un `String` es un texto que puede crecer. Los dos guardan lo suyo en el montón.
+
+<Predice id="sin-free" pregunta="Rust no tiene recolector de basura. ¿Cuándo se libera el texto?">
+  <Opcion>Nunca. Lo recoge el sistema operativo cuando el programa acaba</Opcion>
+  <Opcion>Después de «ha terminado», que es cuando acaba `main`</Opcion>
+  <Opcion correcta>Entre «hola» y «ha terminado»</Opcion>
+  <Respuesta>
+  Los números se liberan todavía antes, en cuanto se cierra su bloque:
+
+  <Salida ejemplo="propiedad-en-rust/sin-free" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Las dos liberaciones están en el ejecutable, en el sitio donde las habría puesto un programador de C que no se despistara. Las ha escrito el compilador. Para poder hacerlo tiene que saber, en cada línea, a quién le toca liberar cada cosa, y Rust está hecho para que lo sepa.
+
+## Las tres reglas
+
+<Desarrolla tema="tres-reglas" />
+
+El libro oficial las pone en una lista <F id="10-2026-the-rust-programming-language-print" en="§4.1, «Ownership Rules»" />:
+
+1. Cada valor tiene un <Define id="propietario">propietario</Define>, un dueño.
+2. Solo puede haber uno a la vez.
+3. Cuando el dueño sale de su ámbito, el valor se destruye.
+
+El dueño suele ser una variable. En `saludar`, la dueña del texto es `saludo`, y la de los números, `notas`. También puede serlo un campo de una estructura o una casilla de un vector, y entonces hay una cadena. El vector es el dueño de sus elementos, y la variable es la dueña del vector.
+
+«Destruirse» quiere decir que se ejecuta el destructor del tipo, que en Rust se llama `drop` y se escribe con el rasgo `Drop`. El de `Vec` destruye los elementos uno a uno y después libera la memoria donde estaban. Si vienes de C++, la tercera regla ya la conoces. Es <T id="raii">RAII</T>, y funciona igual (<C id="raii">Liberar al salir del ámbito</C>).
+
+La que cambia las cosas es la segunda. Si hay un solo dueño, un valor se destruye una vez. No hace falta contar cuántos lo tienen, como hace Python, ni buscar de vez en cuando qué se ha quedado sin nadie, como hace un recolector. Falta ver qué pasa cuando alguien escribe un `=`.
+
+## Mover copia unos pocos bytes y deja el nombre sin valor
+
+<Desarrolla tema="movimiento-destructivo" />
+
+Con `let b = a`, si las dos variables se quedaran con el vector, habría dos dueños. Rust lo resuelve quitándoselo a la primera:
+
+<Codigo ejemplo="propiedad-en-rust/mover" archivo="usado.rs" />
+
+<Salida ejemplo="propiedad-en-rust/mover" paso="usado" />
+
+El mensaje señala tres sitios. En el primero nace el valor, y dice de qué tipo es, porque de eso depende todo. En el segundo se mueve. En el tercero se intenta usar, y ahí está el error. Cuando veas un E0382, busca el segundo. Es donde el valor cambió de dueño, y muchas veces no te habías dado cuenta de que lo hacía.
+
+Se arregla de tres maneras por lo menos, y no dan lo mismo. Si solo hacía falta un dato del valor, se saca antes de moverlo:
+
+<Codigo ejemplo="propiedad-en-rust/mover" archivo="arreglos.rs" region="orden" />
+
+Si `b` solo quería mirar, se le presta con `&`, y `a` sigue siendo la dueña:
+
+<Codigo ejemplo="propiedad-en-rust/mover" archivo="arreglos.rs" region="prestar" />
+
+Y si de verdad hacen falta dos vectores, se clona, que es lo que propone el compilador. Lo propone porque no sabe qué querías hacer, y con un clon casi todo compila. Cuesta otra petición de memoria y copiar todos los elementos:
+
+<Codigo ejemplo="propiedad-en-rust/mover" archivo="arreglos.rs" region="clonar" />
+
+¿Y cuánto cuesta mover? Este vector tiene un millón de bytes:
+
+<Codigo ejemplo="propiedad-en-rust/mover" archivo="millon.rs" region="programa" />
+
+<Salida ejemplo="propiedad-en-rust/mover" paso="millon" />
+
+No se ha pedido ni liberado nada en el `=`, y los bytes siguen donde estaban. Lo que se ha copiado son los 24 bytes de `b`, con la dirección del millón, cuántos hay y cuántos caben. Con diez elementos o con diez millones serían los mismos 24.
+
+A esto se le llama <Define id="movimiento-destructivo">movimiento destructivo</Define>. Los bytes pasan al sitio nuevo, y el viejo se queda como una variable a la que aún no se le ha dado valor <F id="10-2026-the-rust-reference-print" en="«Moved and copied types»" />. Por eso se le puede dar otro. Este programa compila y escribe `1 y 3`:
+
+<Codigo ejemplo="propiedad-en-rust/mover" archivo="reponer.rs" />
+
+## Dos destructores en C++ y uno en Rust
+
+<Desarrolla tema="mover-en-cpp-y-en-rust" />
+
+C++ también mueve, desde 2011. Un objeto que se va a dejar de usar se marca con `std::move`, y el que se crea a partir de él puede quedarse con lo que tenía dentro, sin copiarlo. De eso trata <C id="mover">Mover un objeto</C>. Aquí hay un aviso que escribe su nombre al destruirse, y se mueve de `a` a `b`:
+
+<Codigo ejemplo="propiedad-en-rust/cpp-y-rust" archivo="aviso.cpp" />
+
+Y lo mismo en Rust:
+
+<Codigo ejemplo="propiedad-en-rust/cpp-y-rust" archivo="aviso.rs" />
+
+<Predice id="dos-destructores" pregunta="¿Cuántas veces sale «se destruye» en cada uno?">
+  <Opcion>Una en los dos</Opcion>
+  <Opcion>Dos en los dos, porque hay dos variables</Opcion>
+  <Opcion correcta>Dos en C++ y una en Rust</Opcion>
+  <Respuesta>
+  En C++, la segunda vez con el nombre vacío:
+
+  <Salida ejemplo="propiedad-en-rust/cpp-y-rust" paso="cpp" />
+
+  En Rust:
+
+  <Salida ejemplo="propiedad-en-rust/cpp-y-rust" paso="rust" />
+
+  </Respuesta>
+</Predice>
+
+En C++, `a` no deja de existir porque se le haya quitado el nombre. Es un objeto como otro, que vive hasta la llave, y allí se ejecuta su destructor. Lo que evita que se libere dos veces la misma memoria es que quien escribió el constructor de movimiento de `std::string` se acordó de quitarle a `a` la suya. En la biblioteca de GCC el texto se queda vacío, que es lo que ha salido arriba. La norma solo pide que lo movido quede en un estado válido, sin decir cuál <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.6.15" />, así que con otra biblioteca podría salir otra cosa.
+
+Una clase que solo lleva cosas de la biblioteca no tiene que hacer nada, porque el compilador le escribe un constructor que mueve campo a campo. La que guarda algo a mano, como un puntero o el número de un archivo, tiene que escribir el suyo, y su destructor tiene que saber qué hacer con un objeto vaciado.
+
+En Rust no hay constructor de movimiento. Mover es copiar los bytes, para todos los tipos, y el compilador sabe que en `a` ya no hay nada que destruir. Nadie puede olvidarse de vaciarlo, porque no se vacía.
+
+<Lamina id="lam-mover-en-cpp-y-en-rust" />
+
+Que el objeto siga vivo tiene otra consecuencia. En C++ se puede usar después de moverlo, y este programa lo hace con un puntero que se ha quedado nulo:
+
+<Codigo ejemplo="propiedad-en-rust/cpp-y-rust" archivo="usar.cpp" />
+
+g++ lo compila con `-Wall -Wextra` sin decir nada, y muere al ejecutarse:
+
+<Salida ejemplo="propiedad-en-rust/cpp-y-rust" paso="usar" />
+
+Ha habido suerte. Esa comprobación la pone la biblioteca de GCC cuando se compila sin optimizar. Con `-O2` no está, y el mismo programa muere sin explicación al leer la dirección 0. La norma no promete ni eso, porque es comportamiento indefinido. La misma equivocación en Rust es el E0382 de antes.
+
+## Lo que se copia solo y lo que hay que clonar
+
+<Desarrolla tema="copy-y-clone" />
+
+Con un entero no pasa nada de esto. Después de `let b = a`, siguen valiendo los dos. Copiar los bytes de un entero da otro entero completo, que no comparte nada con el primero, y no hay ningún motivo para prohibir el uso de `a`. Los tipos así tienen el rasgo `Copy`. Son los enteros, los decimales, `bool`, `char`, y las tuplas y los arrays de todo eso <F id="10-2026-the-rust-programming-language-print" en="§4.1, «Stack-Only Data: Copy»" />. También las referencias `&`, porque muchos pueden mirar a la vez.
+
+Lo que se ejecuta es idéntico en los dos casos, una copia de bytes. `Copy` solo decide si el nombre de antes se puede seguir usando.
+
+Una estructura tuya no es `Copy` hasta que lo pides con `#[derive(Clone, Copy)]`, y no siempre te lo dan. Si dentro hay algo que tenga memoria propia, copiar los bytes dejaría dos dueños:
+
+<Codigo ejemplo="propiedad-en-rust/copiar" archivo="copy-con-vec.rs" />
+
+<Salida ejemplo="propiedad-en-rust/copiar" paso="copy-con-vec" />
+
+Tampoco se puede si el tipo tiene un destructor, aunque dentro solo lleve un número:
+
+<Codigo ejemplo="propiedad-en-rust/copiar" archivo="copy-con-drop.rs" />
+
+<Salida ejemplo="propiedad-en-rust/copiar" paso="copy-con-drop" />
+
+Con dos copias del descriptor 3, se cerraría dos veces. Y como las copias las hace el compilador sin que se vean en el programa, sería muy difícil saber cuántos destructores van a ejecutarse <F id="10-2026-rust-std-drop" en="«Copy and Drop are exclusive»" />.
+
+Para lo que no es `Copy` está `clone()`, que hay que escribir. El de un vector pide otro trozo de memoria y clona cada elemento:
+
+<Codigo ejemplo="propiedad-en-rust/copiar" archivo="clonar.rs" region="programa" />
+
+<Salida ejemplo="propiedad-en-rust/copiar" paso="clonar" />
+
+Es un acuerdo que se nota al leer programas ajenos. En Rust, pasar un valor de una variable a otra no pide memoria. Copia lo que ocupa la variable, que en un vector son 24 bytes, y para copiar también lo que tiene en el montón hay que pedirlo, con `clone()` o con otra función. En C++, `auto b = a;` con un vector copia el millón entero sin que nada en la línea lo advierta.
+
+Lo que ocupa la variable puede ser mucho. Un array lleva los elementos dentro, y una estructura con un array dentro puede ser `Copy` por grande que sea:
+
+<Codigo ejemplo="propiedad-en-rust/array-copy" archivo="grande.rs" />
+
+<Salida ejemplo="propiedad-en-rust/array-copy" paso="grande" />
+
+Ese `=` copia un millón de bytes, sin ningún `clone()`. Por eso `Copy` se suele dejar para tipos pequeños.
+
+Tampoco todos los `clone()` son caros. El de `Rc`, un puntero que lleva la cuenta de cuántos apuntan a lo mismo, suma uno y ya está. Cada tipo dice qué significa clonarlo.
+
+## En qué orden se destruyen
+
+<Desarrolla tema="orden-de-destruccion" />
+
+`Aviso` lleva ahora solo un texto, que está en el ejecutable, y se construye con `Aviso("a")`. La estructura `Pareja` tiene dos, y al crearla se han escrito al revés de como están declarados:
+
+<Codigo ejemplo="propiedad-en-rust/orden" archivo="orden.rs" region="pareja" />
+
+<Predice id="orden" pregunta="¿Qué se destruye primero?">
+  <Opcion>`a`, que es la primera que se creó</Opcion>
+  <Opcion correcta>`b`, que es la última</Opcion>
+  <Opcion>Los dos de la pareja, que están más adentro</Opcion>
+  <Respuesta>
+  <Salida ejemplo="propiedad-en-rust/orden" paso="campos" />
+
+  </Respuesta>
+</Predice>
+
+Las variables van en orden contrario al de su declaración, como en C++. Una variable puede usar las que se declararon antes, y así siguen vivas mientras le haga falta. Los campos de una estructura, en cambio, van en el orden en que están declarados, dé igual en cuál se escribieran al crearla <F id="10-2026-the-rust-reference-print" en="«Destructors»" />. En eso C++ hace lo contrario.
+
+Hay tres casos que sorprenden. En el primero se declara dos veces el mismo nombre:
+
+<Codigo ejemplo="propiedad-en-rust/orden" archivo="orden.rs" region="repetido" />
+
+<Salida ejemplo="propiedad-en-rust/orden" paso="repetido" />
+
+La segunda `x` tapa a la primera y no la sustituye. Son dos variables, y la tapada vive hasta la llave aunque ya no haya forma de nombrarla. Si era un archivo o un cerrojo, sigue abierto.
+
+Asignar sin `let` sí sustituye, y el valor viejo se destruye en ese momento:
+
+<Codigo ejemplo="propiedad-en-rust/orden" archivo="orden.rs" region="reasignar" />
+
+<Salida ejemplo="propiedad-en-rust/orden" paso="reasignar" />
+
+El tercero es la raya. `_` no es un nombre, así que no se queda con el valor, y si nadie más lo tiene se destruye en la misma línea. `_x` es una variable corriente. El guion bajo del principio solo le dice al compilador que no avise si no se usa:
+
+<Codigo ejemplo="propiedad-en-rust/orden" archivo="orden.rs" region="raya" />
+
+<Salida ejemplo="propiedad-en-rust/orden" paso="raya" />
+
+Con un cerrojo sería un desastre, porque se abriría antes de llegar a la línea que tenía que proteger. Le ha pasado a tanta gente que rustc lo busca y se niega a compilarlo:
+
+<Codigo ejemplo="propiedad-en-rust/orden" archivo="cerrojo.rs" />
+
+<Salida ejemplo="propiedad-en-rust/orden" paso="cerrojo" />
+
+Con un archivo, o con un tipo tuyo, no dice nada.
+
+## Si solo se mueve en una rama
+
+<Desarrolla tema="banderas-de-drop" />
+
+Hasta aquí, mirando el texto se sabe qué queda en cada variable al llegar a la llave. En esta función no:
+
+<Codigo ejemplo="propiedad-en-rust/rama" archivo="rama.rs" region="rama" />
+
+Si `entregar` es verdadero, `a` se ha ido con `guardar` y no hay que tocarla. Si es falso, sigue ahí y hay que destruirla:
+
+<Salida ejemplo="propiedad-en-rust/rama" paso="ejecutar" />
+
+La función se compila una vez, y solo al ejecutarla se sabe cuál de las dos cosas toca. Así que el compilador le añade una variable, una <Define id="bandera-de-drop">bandera de `drop`</Define>, que dice si todavía queda algo que destruir <F id="10-2026-rustonomicon-print" en="«Drop Flags»" />. Se puede ver en el <T id="mir" adelanto="una forma intermedia del programa, ya sin bucles ni llaves, en la que rustc hace sus comprobaciones">MIR</T>, una forma intermedia en la que rustc escribe el programa antes de traducirlo a código máquina. `quiza` es la función de antes, y `siempre` entrega el aviso sin preguntar:
+
+<RayosX id="rx-banderas-de-drop" />
+
+En `quiza`, la bandera es `_5`. Se pone a `true` al crear el aviso, a `false` al entregarlo, y en la llave se mira. En `siempre` no hay ninguna, y tampoco hay ningún `drop` de `a`, porque el compilador sabe que allí ya no queda nada.
+
+Para *leer* la variable no sirve la bandera. Si en algún camino se ha movido, después no se puede usar, aunque tú sepas que ese camino no se va a tomar:
+
+<Codigo ejemplo="propiedad-en-rust/rama" archivo="usar.rs" />
+
+<Salida ejemplo="propiedad-en-rust/rama" paso="usar" />
+
+Dentro de un bucle, el camino que estropea las cosas es la vuelta anterior:
+
+<Codigo ejemplo="propiedad-en-rust/rama" archivo="bucle.rs" />
+
+<Salida ejemplo="propiedad-en-rust/rama" paso="bucle" />
+
+Los dos casos se tratan de forma distinta por una razón práctica. Destruir o no destruir son dos cosas que el programa puede hacer sin preguntarte. Leer una variable vacía no tiene ninguna respuesta buena, y habría que parar el programa.
+
+En el laboratorio, la escena de la segunda vuelta deja editar el programa y ver qué movimiento lo estropea.
+
+<Laboratorio id="lab07" escena="prestamos/se-muda-en-la-primera-vuelta" />
+
+### Sacar solo una parte
+
+Una estructura se puede mover por trozos. Aquí sale el nombre de la ficha y las notas se quedan:
+
+<Codigo ejemplo="propiedad-en-rust/partes" archivo="campo.rs" />
+
+<Salida ejemplo="propiedad-en-rust/partes" paso="campo" />
+
+El compilador lleva la cuenta campo a campo, y en la llave destruirá solo las notas. Lo que ya no se puede es usar la ficha entera, porque le falta una pieza. Si se le pasa a una función, sale otro E0382, que esta vez dice *partially moved*, movida en parte:
+
+<Salida ejemplo="propiedad-en-rust/partes" paso="entera" />
+
+Tampoco se puede sacar un campo si la ficha tiene su propio `drop`, porque ese destructor espera encontrarla completa <F id="10-2026-the-rust-reference-print" en="«Moved and copied types»" />. Y de un vector no se puede sacar una casilla:
+
+<Codigo ejemplo="propiedad-en-rust/partes" archivo="casilla.rs" />
+
+<Salida ejemplo="propiedad-en-rust/partes" paso="casilla" />
+
+Aquí la casilla es la 0 porque está escrito. En general sería un número que se calcula al ejecutar, y el compilador no podría saber cuál se ha quedado vacía. Las salidas son mirar con `&`, clonar o dejar algo en su lugar. `std::mem::take` hace lo último. Saca el valor y pone uno vacío, que para un `String` es un texto sin letras:
+
+<Codigo ejemplo="propiedad-en-rust/partes" archivo="cambiar.rs" />
+
+<Salida ejemplo="propiedad-en-rust/partes" paso="cambiar" />
+
+## Una caja es un dueño que ocupa un puntero
+
+<Desarrolla tema="box-y-memoria-dinamica" />
+
+Un `Vec` guarda muchos elementos en el montón. Para guardar allí un solo valor está `Box`, la caja. `Box::new(v)` pide memoria y mete `v` dentro. El resultado es un puntero, y es el dueño de `v`. Cuando la caja se destruye, se destruye lo que hay dentro y se libera la memoria. Es lo que en C++ hace `std::unique_ptr`.
+
+<Codigo ejemplo="propiedad-en-rust/caja" archivo="tamanos.rs" />
+
+<Salida ejemplo="propiedad-en-rust/caja" paso="tamanos" />
+
+Mover la caja es copiar 8 bytes, aunque dentro haya 4096. Las otras dos líneas van juntas. Un `Option<u64>` ocupa 16 bytes porque los 8 del número pueden tener cualquier valor, y hace falta más sitio para apuntar si hay número o no. Una caja no puede ser cero, y Rust aprovecha el cero para representar `None` <F id="10-2026-rustonomicon-print" en="«The “nullable pointer optimization”»" />. Es el puntero nulo de C, con la diferencia de que hay que comprobarlo para llegar a lo de dentro.
+
+La caja hace falta de verdad cuando un tipo se contiene a sí mismo. Un nodo de una lista lleva dentro el resto de la lista:
+
+<Codigo ejemplo="propiedad-en-rust/caja" archivo="sin-caja.rs" />
+
+<Salida ejemplo="propiedad-en-rust/caja" paso="sin-caja" />
+
+Un nodo tendría dentro otro, y ese otro, sin acabar nunca. Con una caja en medio, el nodo mide lo que un entero y un puntero, y el resto está en otra parte. En C lo hacías ya sin pensarlo, porque escribías `struct nodo *siguiente`.
+
+<Codigo ejemplo="propiedad-en-rust/caja" archivo="lista.rs" />
+
+<Salida ejemplo="propiedad-en-rust/caja" paso="lista" />
+
+`uno` es la dueña de la caja del segundo, y el segundo, de la del tercero. Al destruir la primera se destruye toda la cadena sin que nadie haya escrito un bucle. Eso se puede volver en contra.
+
+<Predice id="lista-larga" pregunta="La lista tiene ahora un millón de nodos y hay memoria de sobra. ¿Qué pasa al llegar a la llave?">
+  <Opcion>Tarda un poco, y libera el millón</Opcion>
+  <Opcion correcta>El programa muere</Opcion>
+  <Opcion>Libera el primero y los demás se pierden</Opcion>
+  <Respuesta>
+  <Salida ejemplo="propiedad-en-rust/caja" paso="larga" />
+
+  </Respuesta>
+</Predice>
+
+Destruir un nodo es destruir su caja, y eso es destruir el nodo siguiente, que está dentro. Son un millón de llamadas, cada una dentro de la anterior, y no caben en la pila. Se arregla escribiendo el `drop` con un bucle que va soltando los nodos de uno en uno. `take()` saca lo que hay en un `Option` y deja `None` en su sitio:
+
+<Codigo ejemplo="propiedad-en-rust/caja" archivo="larga-bien.rs" region="soltar" />
+
+Cuando cada nodo llega a su llave, ya no tiene nada detrás. Una lista hecha en C++ con `std::unique_ptr` muere de lo mismo.
+
+## Pasar un valor a una función es entregarlo
+
+<Desarrolla tema="propiedad-al-llamar" />
+
+Un parámetro es una variable, y darle valor sigue las mismas reglas que un `=`. Si el tipo no es `Copy`, la función se queda con él y lo destruye al terminar:
+
+<Codigo ejemplo="propiedad-en-rust/llamar" archivo="entregar.rs" />
+
+<Salida ejemplo="propiedad-en-rust/llamar" paso="entregar" />
+
+Con eso basta para escribir una función curiosa. No hace nada, y destruye lo que se le dé:
+
+<Codigo ejemplo="propiedad-en-rust/llamar" archivo="tirar.rs" />
+
+<Salida ejemplo="propiedad-en-rust/llamar" paso="tirar" />
+
+La `<T>` dice que sirve para cualquier tipo. La función `drop` que has visto en otros programas no tiene más misterio que esta. Llamar al destructor a mano, `a.drop()`, no se puede, porque después se ejecutaría otra vez en la llave:
+
+<Salida ejemplo="propiedad-en-rust/llamar" paso="a-mano" />
+
+Al devolver un valor pasa lo contrario, y la dueña es quien recibe el resultado. Así que una función que solo quiere mirar un texto podría cogerlo y devolverlo después, junto con lo que ha calculado:
+
+<Codigo ejemplo="propiedad-en-rust/llamar" archivo="devolver.rs" region="contar" />
+
+Funciona, y no hay quien escriba así un programa entero. Lo que hace falta es poder usar un valor sin quedárselo, que es para lo que están las referencias. La función recibe `&String`, quien llama escribe `&nota`, y la dueña no cambia:
+
+<Codigo ejemplo="propiedad-en-rust/llamar" archivo="prestar.rs" />
+
+Donde más veces se entrega algo sin querer es en un `for`. Este recorre un vector y después quiere saber cuántos había:
+
+<Codigo ejemplo="propiedad-en-rust/llamar" archivo="recorrer.rs" />
+
+<Salida ejemplo="propiedad-en-rust/llamar" paso="recorrer" />
+
+El `for` ha llamado a `into_iter`, que recibe el vector entero y va dando sus elementos. Cada `nota` es la dueña del suyo. A veces es lo que se quiere, porque así se pueden guardar en otro sitio sin clonarlos. Si solo se van a mirar, se recorre `&notas`, como propone el mensaje.
+
+Con las referencias hay que vigilar que nadie siga mirando cuando el dueño ya no esté, y que no se cambie algo mientras otro lo mira. De eso trata <C id="prestamos">Prestar un valor sin entregarlo</C>.
+
+La firma de una función dice ya casi todo. Con `String`, se lo queda. Con `&String`, lo mira. Con `&mut String`, lo cambia y lo deja donde estaba. En C, las tres se pueden escribir `char *`, y hay que leer la documentación para saber quién libera.
+
+## Usarlo una vez, o como mucho una
+
+<Desarrolla tema="de-wadler-a-cyclone" />
+
+En 1990, Philip Wadler estaba dándole vueltas a los lenguajes funcionales, en los que un valor no cambia. Para cambiar una casilla de un array de un millón hay que hacer otro array. Pero si se supiera que nadie más tiene el viejo, se podría escribir encima y nadie lo notaría. Propuso unos tipos cuyos valores hay que usar exactamente una vez, los <T id="tipo-lineal">tipos lineales</T>. Un valor así no se puede duplicar ni tirar, y por eso no necesita contador de referencias ni recolector <F id="10-1990-wadler-linear-types-can-change-the-world" en="«Abstract», p. 1" />.
+
+Cinco años después, Henry Baker llevó la idea a la gestión de memoria, con variables que se leen una sola vez. Quien quisiera leerlas dos tenía que copiar el valor a propósito, y quien no lo necesitara tenía que destruirlo, también a propósito <F id="10-1995-baker-use-once-variables-and-linear-objects" en="«Abstract»" />.
+
+La otra mitad del problema son los punteros a algo que ya no está. En 2002, un grupo de Cornell y de AT&T publicó cómo lo hacía Cyclone, un dialecto de C. Cada puntero lleva en su tipo la región de memoria a la que apunta, y <Hito id="ms-2002-linear-affine-types-cyclone">el compilador rechaza el programa</Hito> si el puntero puede durar más que la región. Al adaptar programas de C hubo que cambiar alrededor del 8 % del código, y de esos cambios, solo un 6 % eran para anotar regiones <F id="10-2002-grossman-et-al-region-based-memory-management-in-cyclone" en="«Abstract»" />.
+
+Es tentador poner a los tres en fila y a Rust al final. La referencia de Rust tiene una lista de lo que tomó de cada lenguaje, y en ella RAII y el movimiento son de C++, y las regiones, de Cyclone y de ML Kit. A Wadler y a Baker no los nombra <F id="10-2026-the-rust-reference-print" en="«Influences»" />. Contaron antes una idea muy parecida, y sus artículos explican bien por qué funciona.
+
+### Rust deja tirar las cosas
+
+<Desarrolla tema="lineal-frente-a-afin" />
+
+Hay una diferencia entre los tipos de Wadler y los de Rust, y se ve en un programa que no hace nada:
+
+<Codigo ejemplo="propiedad-en-rust/sin-usar" archivo="sin-usar.rs" />
+
+El texto se crea y nadie lo usa. Con tipos lineales sería un error, porque exigen exactamente un uso. Rust pide como mucho uno. Los tipos que se pueden usar una vez o ninguna se llaman <T id="tipo-afin">afines</T>, y son mucho más cómodos. Al llegar a una llave, o al salir con `?` porque algo ha fallado, no hay que decir qué se hace con cada variable que quedaba. Se destruyen y ya está.
+
+A cambio, el compilador no puede exigir que algo se haga. Si un programa abre una transacción y se le olvida confirmarla, para Rust es un valor que no se ha usado, y compila. Lo más que hay es un aviso, que se pide para un tipo o una función con `#[must_use]`. `Result` lo lleva, y por eso se queja de la segunda línea:
+
+<Salida ejemplo="propiedad-en-rust/sin-usar" paso="compilar" />
+
+Es un aviso, y el ejecutable se hace igual.
+
+## Olvidarse de un destructor es seguro
+
+<Desarrolla tema="olvidar-es-seguro" />
+
+`std::mem::forget` se queda con un valor y no ejecuta su destructor:
+
+<Codigo ejemplo="propiedad-en-rust/olvidar" archivo="olvidar.rs" />
+
+<Salida ejemplo="propiedad-en-rust/olvidar" paso="olvidar" />
+
+`a` no se ha destruido. Si hubiera tenido memoria, se habría perdido. Aquí se pierde a propósito, con `forget` y con `Box::leak`, que convierte una caja en una referencia que vale hasta el final del programa:
+
+<Codigo ejemplo="propiedad-en-rust/olvidar" archivo="fuga.rs" />
+
+Valgrind cuenta el millón de bytes del vector y los 5000 de la caja:
+
+<Salida ejemplo="propiedad-en-rust/olvidar" paso="fuga" />
+
+En ninguno de los dos programas hay `unsafe`, la palabra con la que se marca en Rust lo que el compilador no puede comprobar. Mucha gente cree que Rust impide las fugas de memoria, y lo que impide es usar memoria que ya se ha liberado, liberarla dos veces y otras cosas parecidas. Perder memoria es malo, pero el programa sigue haciendo lo que dice su texto.
+
+### Salir de golpe
+
+Hay más maneras de quedarse sin destructor. Este programa tiene dos avisos, en dos funciones, y puede acabar por un pánico o llamando a `exit`:
+
+<Codigo ejemplo="propiedad-en-rust/olvidar" archivo="salidas.rs" />
+
+Un `panic!` va saliendo de las funciones una a una, y en cada llave destruye lo que había, como una excepción de C++:
+
+<Salida ejemplo="propiedad-en-rust/olvidar" paso="panico" />
+
+`std::process::exit` acaba con el proceso donde está. No sale de ninguna función, y no se ejecuta ningún destructor. Lo mismo pasa con los pánicos si el programa se compila con `panic = "abort"`, aunque el mensaje del pánico sí se escribe <F id="10-2026-the-rust-reference-print" en="«Process termination without unwinding»" />. La memoria la recoge el sistema operativo. Un archivo temporal que se iba a borrar en un `drop` se queda en el disco.
+
+### El hilo que confiaba en un destructor
+
+En la primavera de 2015, `forget` todavía era `unsafe`. La biblioteca tenía entonces una función, `thread::scoped`, para crear un hilo que podía mirar las variables de quien lo creaba. Devolvía un guardián, y el destructor del guardián esperaba a que el hilo terminase. Mientras el guardián viviera, las variables también, así que el hilo no podía quedarse mirando algo destruido.
+
+Un usuario, `arielb1`, se dio cuenta de que eso solo es cierto si el destructor se ejecuta, y de que se podía evitar sin escribir `unsafe`. Bastaba con dos `Rc` que se apuntaran uno a otro. Es el <T id="ciclo-de-referencias">ciclo</T> que ya conoces de Python, y en Rust no hay recolector que lo deshaga:
+
+<Codigo ejemplo="propiedad-en-rust/olvidar" archivo="ciclo.rs" />
+
+<Salida ejemplo="propiedad-en-rust/olvidar" paso="ciclo" />
+
+`RefCell` está ahí para poder cambiar el nodo después de compartirlo, y lo explica <C id="mutabilidad-interior">otro capítulo</C>. `suelto` se destruye, y `a` y `b` no, porque cada uno mantiene vivo al otro. Si dentro de `a` hubiera un guardián, su hilo seguiría mirando variables de una función que ya terminó.
+
+Había que elegir. O se garantizaba que todo destructor se ejecuta, y entonces `Rc` tendría que cambiar o llevar restricciones, o se admitía que un destructor puede no ejecutarse. Se eligió lo segundo <F id="10-2015-rfc-1066-safe-mem-forget" en="«Motivation» y «Alternatives»" />. `thread::scoped` desapareció, y `forget` dejó de ser `unsafe`, porque no permitía hacer nada que no se pudiera hacer ya sin ella <F id="10-2026-rust-std-mem-forget" en="«Safety»" />.
+
+De ahí sale una regla para quien escribe tipos. Un destructor puede servir para liberar, para cerrar o para avisar. Lo que no puede es ser lo único que evita un uso de memoria liberada. La biblioteca tiene que cumplirla también. `drain` vacía un vector y va dando sus elementos, y si se le olvida a medias, el vector tiene un trozo del que ya han salido valores:
+
+<Codigo ejemplo="propiedad-en-rust/olvidar" archivo="vaciar.rs" />
+
+<Salida ejemplo="propiedad-en-rust/olvidar" paso="vaciar" />
+
+Al empezar, `drain` ha puesto a cero la longitud del vector, y el destructor la habría arreglado. Como no se ha ejecutado, quedan cero elementos, y se pierden también los tres que no habían salido. Se pierde más de lo necesario, y nadie puede leer un valor destruido <F id="10-2026-rustonomicon-print" en="«Leaking», «Drain»" />.
+
+## Lo que añade a RAII
+
+<Desarrolla tema="propiedad-y-raii" />
+
+De todo lo que hace este capítulo, una parte ya la hacía C++. En los dos lenguajes, el dueño es una variable, la limpieza se escribe una vez en el tipo y se ejecuta al salir del bloque, por el final, con un `return` o porque algo ha fallado. Un `Vec` y un `std::vector` liberan en el mismo sitio.
+
+<Comparativa titulo="RAII en C++ y la propiedad en Rust">
+
+| | C++ | Rust |
+|---|---|---|
+| Cuándo se destruye | Al salir del bloque | Al salir del bloque |
+| Qué hace `b = a` con un vector | Copia los elementos | Mueve, y `a` queda sin valor |
+| Quién escribe cómo se mueve | La clase o, si no dice nada, el compilador, campo a campo | Nadie, son los bytes |
+| Destructores después de mover | Dos | Uno |
+| Usar lo que se ha movido | Compila | No compila |
+| Mirar algo que ya se destruyó | Compila | No compila |
+| Perder un valor sin destruirlo | Se puede | Se puede |
+
+</Comparativa>
+
+La sexta fila no es de este capítulo. La propiedad por sí sola no la garantiza, y hacen falta además las reglas de los préstamos. La última es igual en los dos, por lo que acabas de ver.
+
+Los costes también son distintos. En C++ compila todo lo de la tabla, y quien se equivoca se entera al ejecutar, si se entera. En Rust hay programas correctos que el compilador rechaza porque no sabe comprobarlos, y hay que escribirlos de otra manera. Las listas en las que cada nodo apunta también al anterior son el ejemplo clásico, porque ningún nodo tiene un solo dueño.
+
+La pregunta del principio ya se puede contestar línea a línea. La memoria la libera quien sea el dueño en ese momento, y para saber quién es hay que seguir los `=`, las llamadas y los `return` desde donde se creó el valor. El compilador hace ese mismo recorrido.
+
+En el instrumento puedes escribir tus asignaciones, tus llamadas y tus bloques, y ver en cada línea quién es el dueño de cada valor y dónde se destruye.
+
+<Instrumento id="ins-dueno-y-movimientos" escena="dos-variables" />
+
+## Ejercicios
+
+<Ejercicio id="donde-se-destruye" titulo="Cada aviso en su línea" tipo="lapiz">
+
+Escribe lo que sale por pantalla, en orden, sin ejecutarlo:
+
+<Codigo ejemplo="propiedad-en-rust/ej-marcar" archivo="marcar.rs" region="programa" />
+
+<Pista>
+
+Mira quién es el dueño de cada aviso en cada línea. `elegir` recibe dos y devuelve uno. Y en `tres = elegir(…)` ya había algo en `tres`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="propiedad-en-rust/ej-marcar" paso="ejecutar" />
+
+`uno` se mueve a `_primero`, que se destruye al acabar `elegir`. `dos` pasa a `segundo`, sale como resultado y acaba en `tres`. Al llegar ahí, el valor viejo de `tres` se destruye. En la llave de `main` solo queda el aviso que dice «dos», y su dueña es la variable `tres`.
+
+El error más probable es poner «se destruye tres» antes que «se destruye uno». Primero se ejecuta la llamada entera, y después se asigna.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="adelantar-la-destruccion" titulo="Que `a` se vaya antes" tipo="instrumento">
+
+En el instrumento hay dos variables, `a` y `b`, declaradas en ese orden, y se destruye antes `b`. Haz que se destruya antes `a` sin cambiar el orden de las declaraciones. Encuentra al menos tres maneras.
+
+<Pista>
+
+Un valor se destruye cuando a su dueño se le acaba el ámbito o cuando le asignan otro. Puedes cambiar de dueño, y puedes cambiar cuándo acaba el ámbito.
+
+</Pista>
+
+<Solucion>
+
+- Entregársela a una función. `drop(a)` es la más corta.
+- Moverla a una variable de un bloque de dentro, `{ let _c = a; }`. Se destruye en la llave de ese bloque.
+- Declararla con `mut` y asignarle otro valor. El viejo se destruye al momento, y el nuevo, al final, después de `b`.
+- Moverla a una variable declarada después de `b`. Lo que cuenta es dónde está el valor al llegar a la llave.
+
+El error más probable es volver a escribir `let a = …` y esperar que el valor viejo desaparezca. Queda tapado, y se destruye en su turno de siempre.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="canal-en-dos-lenguajes" titulo="Un canal que pasa de mano en mano" tipo="codigo">
+
+Escribe en C++ y en Rust un tipo `Canal` con un número dentro, que al destruirse escriba que cierra ese número. Escribe después una función `pasar` que reciba un canal y lo devuelva. Crea el canal 3, pásalo por la función y guarda el resultado en otra variable. En los dos lenguajes, el 3 tiene que cerrarse una vez. Antes de ejecutarlos, cuenta cuántos destructores va a haber en cada uno.
+
+<Pista>
+
+En C++ necesitas un constructor de movimiento que deje el canal viejo con un número que quiera decir «ninguno», y un destructor que lo mire.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="propiedad-en-rust/ej-canal" archivo="canal.cpp" />
+
+<Salida ejemplo="propiedad-en-rust/ej-canal" paso="cpp" />
+
+En C++ hay tres objetos, `a`, el parámetro y `b`, así que hay tres destructores. Dos se encuentran con un -1.
+
+<Codigo ejemplo="propiedad-en-rust/ej-canal" archivo="canal.rs" />
+
+<Salida ejemplo="propiedad-en-rust/ej-canal" paso="rust" />
+
+En Rust el canal es uno y pasa por varias variables. Hay un destructor, y no necesita ningún número especial.
+
+El error más probable está en el de C++, y es olvidarse de escribir el -1. El programa compila, y el 3 se cierra tres veces. En un programa con más hilos, entre un cierre y otro el sistema puede haberle dado el 3 a otro archivo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hilos-que-miran" titulo="Una función de hilos en la que se pueda confiar" tipo="diseno">
+
+Este programa crea un hilo que mira un vector de `main`, y no compila:
+
+<Codigo ejemplo="propiedad-en-rust/hilos" archivo="suelto.rs" />
+
+<Salida ejemplo="propiedad-en-rust/hilos" paso="suelto" />
+
+El compilador no sabe que el `join` de la línea siguiente espera al hilo. Diseña una función de la biblioteca con la que sí se pueda hacer. `thread::scoped` devolvía un guardián que esperaba al destruirse, y ya sabes por qué no valía. ¿Cómo te aseguras de que se espera, aunque quien la use escriba `forget` donde pueda? ¿Qué se pierde?
+
+<Pista>
+
+El problema era que el guardián acababa en manos de quien llama. Piensa quién puede encargarse de esperar para que nadie pueda quitarle el sitio.
+
+</Pista>
+
+<Solucion>
+
+La función no devuelve nada que haya que destruir. Recibe el trabajo, en forma de clausura, lo ejecuta, espera a todos los hilos que se hayan creado y solo entonces vuelve. Así es `thread::scope`, que está en la biblioteca desde la 1.63:
+
+<Codigo ejemplo="propiedad-en-rust/hilos" archivo="dentro.rs" />
+
+<Salida ejemplo="propiedad-en-rust/hilos" paso="dentro" />
+
+La espera está en el código de `scope`, después de llamar a la clausura, y quien la usa no puede saltársela. `spawn` también devuelve algo, y a alguien se le puede ocurrir olvidarlo:
+
+<Codigo ejemplo="propiedad-en-rust/hilos" archivo="olvida.rs" />
+
+Este programa compila y no acaba. Lo ha parado `timeout` a los dos segundos, con su código 124:
+
+<Salida ejemplo="propiedad-en-rust/hilos" paso="olvida" />
+
+`scope` lleva la cuenta de los hilos que faltan. Cada uno se descuenta en un destructor, cuando nadie tiene ya lo que devolvió `spawn`, y al olvidarlo esa cuenta no baja nunca. Es un fallo, y es de los que se pueden permitir. `scope` se queda esperando de más y las variables siguen vivas. El de `thread::scoped` dejaba de esperar.
+
+Se pierde libertad. Con el guardián se podía empezar un hilo, guardarlo en una estructura y esperarlo mucho después. Aquí los hilos acaban, como muy tarde, donde acaba la llamada.
+
+El error más probable es arreglarlo poniendo un aviso en la documentación, «no llames a `forget` con esto». Entonces la función tendría que ser `unsafe`, porque sería quien la usa el que promete algo.
+
+</Solucion>
+
+</Ejercicio>

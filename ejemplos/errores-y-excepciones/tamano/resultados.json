@@ -1,0 +1,28 @@
+{
+  "id": "errores-y-excepciones/tamano",
+  "huella": "9cb2da8d78536cddc8d4e3daa9c78e83e62cce9858a2321207d81f60585ceada",
+  "huellas": {
+    "manifiesto": "85b66dc6d7ac3dbc1dc80d003894eb7b6c4e330f6f7d517cb4107cde2188bb02",
+    "archivos": [
+      {
+        "nombre": "codigos.cpp",
+        "huella": "33a7ef28a26f9c12bcae7d36f44ba258771b22c9ce66a90d0fabd6e47366f620"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:33:57.301Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con",
+      "orden": "for opcion in -fexceptions -fno-exceptions; do g++ -std=c++23 -O2 $opcion -c codigos.cpp && size -A codigos.o | awk -v que=$opcion '/^\\.text/ {c += $2} /^\\.gcc_except_table/ {t += $2} /^\\.eh_frame/ {m += $2} END {printf \"%-16s código %d  .eh_frame %d  .gcc_except_table %d\\n\", que, c, m, t}'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-fexceptions     código 3353  .eh_frame 520  .gcc_except_table 109\n-fno-exceptions  código 2951  .eh_frame 424  .gcc_except_table 0\n",
+      "errores": ""
+    }
+  ]
+}

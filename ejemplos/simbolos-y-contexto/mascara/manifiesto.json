@@ -1,0 +1,39 @@
+{
+  "id": "simbolos-y-contexto/mascara",
+  "titulo": "Preguntar por un permiso",
+  "determinista": true,
+  "archivos": [
+    "mascara.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "GCC, sin avisos pedidos",
+      "orden": "g++ -std=c++23 mascara.cpp -o mascara && ./mascara",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no puede escribir\npuede escribir\nfalse"
+        }
+      }
+    },
+    {
+      "id": "con-avisos",
+      "titulo": "GCC, con -Wall",
+      "orden": "g++ -std=c++23 -Wall -c mascara.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "suggest parentheses around comparison"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang",
+      "orden": "clang++ -std=c++23 mascara.cpp -o mascara && ./mascara",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "lower precedence"
+      }
+    }
+  ]
+}

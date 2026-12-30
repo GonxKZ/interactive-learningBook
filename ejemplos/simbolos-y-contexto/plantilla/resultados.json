@@ -1,0 +1,58 @@
+{
+  "id": "simbolos-y-contexto/plantilla",
+  "huella": "e2ac0769ccb542816865ffde46ee128ca7f0124a794667a6cecad6ccfe264b1a",
+  "huellas": {
+    "manifiesto": "bacf3eb9e7ce1b452094dbf6640e54f13c29e02df32ac054535744e6dad65f91",
+    "archivos": [
+      {
+        "nombre": "recorrer.cpp",
+        "huella": "512e509f65f9193b156a10f1cfa276bef3e4a05ac554ab8d069209bea080080d"
+      },
+      {
+        "nombre": "con-typename.cpp",
+        "huella": "fa4480b6baf7cadcfb03de0db19d0e435cff2fa927180093fb296b85b2d8cbfd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:43:11.125Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -c recorrer.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "recorrer.cpp: In function ‘void recorrer(C&)’:\nrecorrer.cpp:5:19: error: ‘q’ was not declared in this scope [-Wtemplate-body]\n    5 |     C::iterator * q;\n      |                   ^\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -c recorrer.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "recorrer.cpp:5:19: error: use of undeclared identifier 'q'\n    5 |     C::iterator * q;\n      |                   ^\n1 error generated.\n"
+    },
+    {
+      "id": "con-typename",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-typename.cpp -o con-typename && ./con-typename",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 true\n",
+      "errores": ""
+    },
+    {
+      "id": "con-typename-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con-typename.cpp -o con-typename && ./con-typename",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 true\n",
+      "errores": ""
+    }
+  ]
+}

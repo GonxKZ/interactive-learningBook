@@ -1,0 +1,58 @@
+{
+  "id": "evaluar-al-compilar/donde",
+  "huella": "9ee3f55b9154fb4b678753e5b7c90d2157eecbc7fe01b9ee3251cf23306642d2",
+  "huellas": {
+    "manifiesto": "14839517639044b3ce7655ee3a38fe6f696b33873d91a428415ff0fcc4868dbc",
+    "archivos": [
+      {
+        "nombre": "donde.cpp",
+        "huella": "75a34572c7489283fc65ca32e4d053a4d7ec2cbf7601b6ddcbd5d7dc2670e41d"
+      },
+      {
+        "nombre": "const.cpp",
+        "huella": "2d653c72a4b324564760c2f71c8805919e3964c51e55c5196c85f87dc39477eb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:13:19.500Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "donde",
+      "orden": "g++ -std=c++23 -Wall -Wextra donde.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuera de las funciones  compilador\nlocal                   programa\nlocal constexpr         compilador\nlocal static            compilador\nargumento               programa\n",
+      "errores": ""
+    },
+    {
+      "id": "donde-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 donde.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuera de las funciones  compilador\nlocal                   programa\nlocal constexpr         compilador\nlocal static            compilador\nargumento               programa\n",
+      "errores": ""
+    },
+    {
+      "id": "const",
+      "orden": "g++ -std=c++23 -Wall -Wextra const.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 1 2 2\n",
+      "errores": ""
+    },
+    {
+      "id": "const-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra const.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 1 2 2\n",
+      "errores": ""
+    }
+  ]
+}

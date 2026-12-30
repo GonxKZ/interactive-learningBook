@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/maquina",
+  "huella": "d256a47bac835b1f17c9596752fae01d4290d107ae49ffa77cc19e5babb8025d",
+  "huellas": {
+    "manifiesto": "ba2b1a35125377c226d19e4a6fb8d7b0bc7fbfb339ea0893696c4bf309f100c9",
+    "archivos": [
+      {
+        "nombre": "cierres.c",
+        "huella": "52e256ffa61f8baf5700b211c0e7a4faaf943c8c6a7cf8d86fa83880a110a6f8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:03.152Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 cierres.c -o cierres && ./cierres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada cierre ocupa 24 bytes\nprimera vez que se pide doble\n  suma\n  suma\n  14\nsegunda vez\n  14\n",
+      "errores": ""
+    }
+  ]
+}

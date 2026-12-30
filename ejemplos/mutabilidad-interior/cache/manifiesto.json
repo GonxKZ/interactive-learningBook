@@ -1,0 +1,21 @@
+{
+  "id": "mutabilidad-interior/cache",
+  "titulo": "Contar una sola vez",
+  "archivos": [
+    "cache.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cache",
+      "titulo": "Dos llamadas y una cuenta",
+      "orden": "rustc --edition 2024 cache.rs && ./cache",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "contando…\n3\n3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

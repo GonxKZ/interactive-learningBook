@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/aplicativos",
+  "huella": "f518cd870563abeb4c7efd0d59b3bbdfc780d2071b97cb2f10490d52d8d02afd",
+  "huellas": {
+    "manifiesto": "f2bc8c222a13c663812cf876c1685a674ee6fe19692f281ee8c3d40833849d0e",
+    "archivos": [
+      {
+        "nombre": "recorre.py",
+        "huella": "8369f4d73f0049737d8853c05a70b68536cd062562763a20ab1f78344e53cf18"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:02:55.617Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 recorre.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(['1. leche', '2. pan', '3. té'], 4)\n[3, -1, 4]\nNone\n",
+      "errores": ""
+    }
+  ]
+}

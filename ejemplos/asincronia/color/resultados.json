@@ -1,0 +1,77 @@
+{
+  "id": "asincronia/color",
+  "huella": "958ccff9defff87e2e1b0fd6f6e49d4231d9bea82feaa6bc951edea9ea476024",
+  "huellas": {
+    "manifiesto": "a9c12d0f6136f057540a9a8015985532de1c2366507e1647d6c7e1aad8822230",
+    "archivos": [
+      {
+        "nombre": "olvido.py",
+        "huella": "3396884e32290e564933d1908c85d118a0975ef6e07abf7914bf97ed196e41f1"
+      },
+      {
+        "nombre": "fuera.py",
+        "huella": "c20ca21e14cbe0d4cd905a8263b47d235c4d72e731383a63bd15cdbce49f72f0"
+      },
+      {
+        "nombre": "anidado.py",
+        "huella": "2a02a179833efeb93c3315abb442a621f249825cb688986c800f6f5445519cdf"
+      },
+      {
+        "nombre": "bien.py",
+        "huella": "f4c1c93a5c8601714cbd50533e206cfbfaa8b5fe368c19743a779ccb76131550"
+      },
+      {
+        "nombre": "clave.py",
+        "huella": "715e88b418e77bec325c4befb2b5a2785ee2c3cd9bef9faaee73957cb74739ad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:32:29.072Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "olvido",
+      "orden": "python3 olvido.py 2>&1 | grep -oE \"RuntimeWarning: .*awaited|^TypeError.*\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "RuntimeWarning: coroutine 'precio' was never awaited\nTypeError: unsupported operand type(s) for +: 'int' and 'coroutine'\n",
+      "errores": ""
+    },
+    {
+      "id": "fuera",
+      "orden": "python3 fuera.py 2>&1 | tail -3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    suma += await precio(cosa)\n            ^^^^^^^^^^^^^^^^^^\nSyntaxError: 'await' outside async function\n",
+      "errores": ""
+    },
+    {
+      "id": "anidado",
+      "orden": "python3 anidado.py 2>&1 | grep -E \"^(desde|RuntimeError)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desde fuera: 11\nRuntimeError: asyncio.run() cannot be called from a running event loop\n",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "python3 bien.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Son 11 euros\n",
+      "errores": ""
+    },
+    {
+      "id": "clave",
+      "orden": "python3 clave.py 2>&1 | tail -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "TypeError: '<' not supported between instances of 'coroutine' and 'coroutine'\n",
+      "errores": ""
+    }
+  ]
+}

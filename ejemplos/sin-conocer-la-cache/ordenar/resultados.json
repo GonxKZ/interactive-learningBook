@@ -1,0 +1,41 @@
+{
+  "id": "sin-conocer-la-cache/ordenar",
+  "huella": "9535b5fa97c01a8cd66e64728b2bc94be998ff16f353919615558b696802a1ff",
+  "huellas": {
+    "manifiesto": "ab3cba4e05e24f50b930ae7f17da7c15bd14937df99de5e42345530395305e51",
+    "archivos": [
+      {
+        "nombre": "ordenar.cpp",
+        "huella": "4ff20050981fc9d1000bff0e0a563b6eb63d9b7bd15ba668faae82724372993a"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "6e8ce14dbe8934800ee3f741dc78d23734d5f08781410e646704a54e3f34e106"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:12:58.011Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fsanitize=address,undefined ordenar.cpp -o o && for n in 0 3 6 9 12 16; do for como in mezcla embudo-64 embudo; do ./o $como $n; done; done | sort | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     18 ordenado\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra ordenar.cpp -o ordenar && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cómo       instr.       L1       L2      TLB\nmezcla         218    1.267    0.625    0.014\nembudo-64      419    0.836    0.422    0.248\nembudo         372    0.707    0.386    0.015\nsort           156    0.643    0.240    0.006\n",
+      "errores": ""
+    }
+  ]
+}

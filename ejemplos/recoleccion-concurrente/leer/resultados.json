@@ -1,0 +1,36 @@
+{
+  "id": "recoleccion-concurrente/leer",
+  "huella": "e646da93fe744e2947451b395538181cee814574eadf4319b99e64a7849c2ef7",
+  "huellas": {
+    "manifiesto": "21864ff5914a55c18599f0eb8d242f9b34bea6f6b270dc53fd47f86679b3b62c",
+    "archivos": [
+      {
+        "nombre": "Leer.java",
+        "huella": "5733346a83cbb5993e48c4d352de08021577a70184d5d84d1bbc8160bd1f85aa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:30:05.164Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.66
+  },
+  "pasos": [
+    {
+      "id": "leer",
+      "orden": "javac Leer.java && for g in Parallel G1 Shenandoah Z; do java -XX:+Use\"$g\"GC -XX:+ZGenerational -XX:-UseCompressedOops -Xmx256m Leer $g; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Parallel   3.02 ns por lectura\nG1         3.13 ns por lectura\nShenandoah 3.45 ns por lectura\nZ          3.92 ns por lectura\n",
+      "errores": ""
+    }
+  ]
+}

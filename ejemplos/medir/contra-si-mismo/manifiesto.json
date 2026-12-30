@@ -1,0 +1,44 @@
+{
+  "id": "medir/contra-si-mismo",
+  "titulo": "El mismo código como si fueran dos versiones",
+  "archivos": [
+    "estadistica.hpp",
+    "lo-mismo.hpp",
+    "medir.hpp",
+    "muestras.cpp",
+    "dos-veces.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "muestras",
+      "titulo": "Treinta parejas de tiempos",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra muestras.cpp -o muestras && ./muestras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +30 "
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "ordenes",
+      "titulo": "Quinientos experimentos en cada orden",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra dos-veces.cpp -o dos-veces && ./dos-veces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "barajadas"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

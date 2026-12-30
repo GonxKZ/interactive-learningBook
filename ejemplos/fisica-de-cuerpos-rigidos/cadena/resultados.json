@@ -1,0 +1,37 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/cadena",
+  "huella": "f9e77d468dd38a57cf37ecebef1c77449e2d481cbba78eac6fa4fe65b82a7eef",
+  "huellas": {
+    "manifiesto": "5ce1ac7498c86f13bbdb63a8c425325e9f252dcdb45a2f8926f49146dc5c1eb5",
+    "archivos": [
+      {
+        "nombre": "cadena.cpp",
+        "huella": "40016c016e0db9941f4bed33a2d344ea7097e39526c9baafd1fabe367c2101de"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:01:26.873Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "una",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cadena.cpp -o cadena && ./cadena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pasos/s  vueltas   PBD, dureza 0,1  XPBD\n    60        1         2.45 cm     9.80 cm\n    60        5         0.39 cm     9.80 cm\n    60       20         0.04 cm     9.80 cm\n    60      100         0.00 cm     9.80 cm\n   240        1         0.15 cm     9.80 cm\n   240        5         0.02 cm     9.80 cm\n   240       20         0.00 cm     9.80 cm\n   240      100         0.00 cm     9.80 cm\n",
+      "errores": ""
+    },
+    {
+      "id": "veinte",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cadena.cpp -o cadena && ./cadena cadena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pasos/s  vueltas   PBD, dureza 1    XPBD\n    60        1        51.72 cm    72.31 cm\n    60        5        10.24 cm    25.30 cm\n    60       20         2.46 cm    20.60 cm\n    60      100         0.38 cm    20.58 cm\n   240        1         3.23 cm    23.81 cm\n   240        5         0.64 cm    20.57 cm\n   240       20         0.15 cm    20.57 cm\n   240      100         0.02 cm    20.57 cm\n",
+      "errores": ""
+    }
+  ]
+}

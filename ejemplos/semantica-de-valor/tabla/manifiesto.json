@@ -1,0 +1,32 @@
+{
+  "id": "semantica-de-valor/tabla",
+  "titulo": "Lo que queda después de declarar una",
+  "archivos": [
+    "tabla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar por ocho clases",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la asignación de mover"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla-clang && ./tabla > a.txt && ./tabla-clang > b.txt && cmp a.txt b.txt && echo \"las dos tablas son iguales\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las dos tablas son iguales"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

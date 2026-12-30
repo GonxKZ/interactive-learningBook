@@ -1,0 +1,63 @@
+{
+  "id": "archivos-objeto/plantilla",
+  "huella": "8a84498da48b4926aea93d4677dd4a51faad9304660d63d8173c159f4e6915ce",
+  "huellas": {
+    "manifiesto": "6a0f47da9bf5a37344f507a3995e4480cfac648909afb8502decb4a88ccb05f3",
+    "archivos": [
+      {
+        "nombre": "mayor.hpp",
+        "huella": "88870d6502643f3472ac2aacb89a162d2e7d37fbb3405eaf801b7e04df0ec145"
+      },
+      {
+        "nombre": "suelo.cpp",
+        "huella": "5b60b1390cae2d542984a4aa33671005dff66a1fe34b7160d0541652fa42dade"
+      },
+      {
+        "nombre": "pantalla.cpp",
+        "huella": "67990a037cb4bbe3ca785835eef02a7a059b1e79330bdc81cfa19f2228296d3d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:30:49.949Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "objetos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c suelo.cpp pantalla.cpp\nfor o in suelo pantalla; do echo \"$o.o:\"; nm -C $o.o; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelo.o:\n0000000000000000 W float mayor<float>(float, float)\n0000000000000000 T suelo(float)\npantalla.o:\n0000000000000000 W float mayor<float>(float, float)\n0000000000000000 W int mayor<int>(int, int)\n0000000000000000 T recorta(float)\n0000000000000023 T main\n",
+      "errores": ""
+    },
+    {
+      "id": "grupos",
+      "orden": "readelf -gW suelo.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nCOMDAT group section [    1] `.group' [_Z5mayorIfET_S0_S0_] contains 1 sections:\n   [Index]    Name\n   [    6]   .text._Z5mayorIfET_S0_S0_\n",
+      "errores": ""
+    },
+    {
+      "id": "enlazado",
+      "orden": "g++ suelo.o pantalla.o -o programa && ./programa\nnm -C programa | grep mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "000000000000114c W float mayor<float>(float, float)\n00000000000011f4 W int mayor<int>(int, int)\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "g++ -std=c++23 -O2 -c suelo.cpp pantalla.cpp\nfor o in suelo pantalla; do echo \"$o.o:\"; nm -C $o.o; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelo.o:\n0000000000000000 T suelo(float)\npantalla.o:\n0000000000000000 T recorta(float)\n0000000000000000 T main\n",
+      "errores": ""
+    }
+  ]
+}

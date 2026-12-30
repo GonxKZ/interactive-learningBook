@@ -1,0 +1,45 @@
+{
+  "id": "reduccion/quien-trabaja",
+  "huella": "26f48dd06ce93be81882479710ed5ef5703b5fe91d06ff9468789e52e017cc14",
+  "huellas": {
+    "manifiesto": "433b994d0623d3f0c6e85940c50aa454e111c22f4a75f08645f36927f034ae7b",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "50de8e5f3eacc85a4998c3ba685b8d59b9aa717d196b0b0e2b760f8d70fd9b3c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:12:42.016Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "version-1",
+      "orden": "g++ -std=c++20 -Wall -Wextra -O1 contar.cpp -o contar && ./contar 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    d  warps  carriles  pasadas\n    1      4        16        4\n    2      4         8        4\n    4      4         4        4\n    8      4         2        4\n   16      4         1        4\n   32      2         1        2\n   64      1         1        1\npasadas en total             23\n",
+      "errores": ""
+    },
+    {
+      "id": "version-2",
+      "orden": "./contar 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    d  warps  carriles  pasadas\n    1      2        32        4\n    2      1        32        4\n    4      1        16        4\n    8      1         8        4\n   16      1         4        4\n   32      1         2        2\n   64      1         1        1\npasadas en total             23\n",
+      "errores": ""
+    },
+    {
+      "id": "version-3",
+      "orden": "./contar 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    d  warps  carriles  pasadas\n   64      2        32        2\n   32      1        32        1\n   16      1        16        1\n    8      1         8        1\n    4      1         4        1\n    2      1         2        1\n    1      1         1        1\npasadas en total              8\n",
+      "errores": ""
+    }
+  ]
+}

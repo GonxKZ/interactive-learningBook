@@ -1,0 +1,46 @@
+{
+  "id": "referencias/bucle",
+  "huella": "13ce72ad59b67edf50fbc2d1ce52abdc7365ec3c63917e4de2b65e8a6acee455",
+  "huellas": {
+    "manifiesto": "10d45ba559ebd95e7bd2f5ff9c226d6774fe8a4ae67a9d5a98111cd85dd1051c",
+    "archivos": [
+      {
+        "nombre": "bucle.cpp",
+        "huella": "753013f1aa2abd44a6c144d4a2b38ddd9e4883b405b3c8939a7a94edca848e2b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:47:48.494Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp20",
+      "orden": "g++ -std=c++20 -g -fsanitize=address bucle.cpp -o bucle && ./bucle",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: stack-use-after-scope on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 8 at ‹A› thread T0\n    #0 ‹B-0x1› in __gnu_cxx::__normal_iterator<int const*, std::vector<int, std::allocator<int> > >::__normal_iterator(int const* const&) /usr/include/c++/15/bits/stl_iterator.h:1059\n    #1 ‹B-0x1› in std::vector<int, std::allocator<int> >::begin() const /usr/include/c++/15/bits/stl_vector.h:1009\n    #2 ‹B-0x70d› in main bucle.cpp:15\n    #3 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #5 ‹B-0x9a3› in _start (bucle+0x1364) (BuildId: cecaf8d857b925549b97a5f9c05bc913ccf9e5ab)\n\nAddress ‹A› is located in stack of thread T0 at offset 96 in frame\n    #0 ‹B-0x839› in main bucle.cpp:14\n\n  This frame has 3 object(s):\n    [32, 40) '__for_begin' (line 15)\n    [64, 72) '__for_end' (line 15)\n    [96, 120) '<unknown>' <== Memory access at offset 96 is inside this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-use-after-scope bucle.cpp:15 in main\nShadow bytes around the buggy address:\n  ‹A-0x2e0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x260›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1e0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x160›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xe0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x60›: f1 f1 f1 f1 00 f2 f2 f2 00 f2 f2 f2[f8]f8 f8 f3\n  ‹A+0x20›: f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3\n  ‹A+0xa0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x120›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x1a0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x220›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "cpp23",
+      "orden": "g++ -std=c++23 -Wall -Wextra bucle.cpp -o bucle && ./bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n2\n3\nse vacía la caja\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp23-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bucle.cpp -o bucle && ./bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n2\n3\nse vacía la caja\n",
+      "errores": ""
+    }
+  ]
+}

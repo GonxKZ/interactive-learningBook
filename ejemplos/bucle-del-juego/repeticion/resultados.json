@@ -1,0 +1,41 @@
+{
+  "id": "bucle-del-juego/repeticion",
+  "huella": "3c1df66006bc000bb963b10a2d7dc63fd455f284c22fcfa0b586273179944c10",
+  "huellas": {
+    "manifiesto": "539557566d6ca3db84387c1f9a3f61740a6cf17da6302769427934eb7cb0e2b4",
+    "archivos": [
+      {
+        "nombre": "partida.cpp",
+        "huella": "999ab8aeab4df1f9ee25107da109cb628044107cf90fb065bd496363ae095536"
+      },
+      {
+        "nombre": "dos-azares.cpp",
+        "huella": "303fe6f1bbbea974a6dfeaf2010efe65d609b1d2b93b9fd57688d85584e99f48"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:04:04.726Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror partida.cpp -o partida && ./partida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la partida:                   50 golpes\nrepetida, 60 imágenes por s:  50 golpes\nrepetida, 30 imágenes por s:  62 golpes\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-azares",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror dos-azares.cpp -o dos-azares && ./dos-azares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la partida:                   38 golpes\nrepetida, 60 imágenes por s:  38 golpes\nrepetida, 30 imágenes por s:  38 golpes\n",
+      "errores": ""
+    }
+  ]
+}

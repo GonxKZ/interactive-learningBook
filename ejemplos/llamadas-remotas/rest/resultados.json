@@ -1,0 +1,53 @@
+{
+  "id": "llamadas-remotas/rest",
+  "huella": "e41fe5251852b5aa2b75768e71e6cfb9c9c205e85ad5adef618baa3221ca1b69",
+  "huellas": {
+    "manifiesto": "374998bfe047d11f8f886d649e00783defa7eabafda9a0b8bcb3a6d39543784f",
+    "archivos": [
+      {
+        "nombre": "cine.py",
+        "huella": "cfdd1ec1a15a8c3453982cd935630f969e264301838f1158ae9ebf6113b2f2c0"
+      },
+      {
+        "nombre": "intermediario.py",
+        "huella": "19c0be5d5987fd918db8501ca3f5a94c3b66ffaab49996c6e32c81253a9d6ea5"
+      },
+      {
+        "nombre": "prueba.sh",
+        "huella": "afc2269e9af56ae4233fea043a8b9a5ef8b94fef0a7adeb055ae8c3a1adf7cf2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:48:12.860Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con",
+      "orden": "bash prueba.sh con",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "elige?butaca=3                    {\"elegidas\": [\"3\"]}\nelige?butaca=4                    {\"elegidas\": [\"4\"]}\nelige?butaca=5                    {\"elegidas\": [\"3\", \"5\"]}\ntotal                             {\"elegidas\": [\"4\"], \"euros\": 7}\ntotal                             {\"elegidas\": [\"3\", \"5\"], \"euros\": 14}\n\nlo que ha llegado a los servidores\nA /elige?butaca=3\nB /elige?butaca=4\nA /elige?butaca=5\nB /total\nA /total\n",
+      "errores": ""
+    },
+    {
+      "id": "sin",
+      "orden": "bash prueba.sh sin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta?butacas=3                  {\"elegidas\": [\"3\"], \"euros\": 7}\ncuenta?butacas=3,4                {\"elegidas\": [\"3\", \"4\"], \"euros\": 14}\ncuenta?butacas=3,4,5              {\"elegidas\": [\"3\", \"4\", \"5\"], \"euros\": 21}\ncuenta?butacas=3,4,5              {\"elegidas\": [\"3\", \"4\", \"5\"], \"euros\": 21}\n\nlo que ha llegado a los servidores\nA /cuenta?butacas=3\nB /cuenta?butacas=3,4\nA /cuenta?butacas=3,4,5\nB /cuenta?butacas=3,4,5\n",
+      "errores": ""
+    },
+    {
+      "id": "cartel",
+      "orden": "bash prueba.sh cartel",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cartel                            {\"hoy\": \"El tercer hombre\"}\ncartel                            {\"hoy\": \"El tercer hombre\"}\ncartel                            {\"hoy\": \"El tercer hombre\"}\ncartel                            {\"hoy\": \"El tercer hombre\"}\ncartel                            {\"hoy\": \"El tercer hombre\"}\n\nlo que ha llegado a los servidores\nA /cartel\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "de-cpl-a-c/sin-prototipo",
+  "titulo": "Llamar a una función sin decir lo que recibe",
+  "archivos": ["mitad.c", "como-antes.c", "como-ahora.c"],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "Con la declaración de K&R",
+      "orden": "gcc -std=c89 -pedantic -Wall -Wextra como-antes.c mitad.c -o antes && ./antes",
+      "espera": { "clase": "exito", "salida": { "contiene": "no da 3.5" } }
+    },
+    {
+      "id": "ahora",
+      "titulo": "Con el tipo de lo que recibe",
+      "orden": "gcc -std=c89 -pedantic -Wall -Wextra como-ahora.c mitad.c -o ahora && ./ahora",
+      "espera": { "clase": "exito", "salida": { "contiene": "da 3.5" } }
+    },
+    {
+      "id": "c23",
+      "titulo": "La declaración de antes, en C23",
+      "orden": "gcc -std=c23 como-antes.c mitad.c -o antes",
+      "espera": { "clase": "no-compila", "diagnostico": "too many arguments" }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,43 @@
+{
+  "id": "raii/asignar",
+  "titulo": "Asignar una nube a otra sin memoria",
+  "archivos": [
+    "falla.hpp",
+    "nube.cpp",
+    "coste.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "borrar-primero",
+      "titulo": "Liberar y después pedir",
+      "orden": "g++ -std=c++23 -w nube.cpp -o nube && stdbuf -oL ./nube",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "intercambiar",
+      "titulo": "Copiar e intercambiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DINTERCAMBIANDO nube.cpp -o nube && ./nube",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hoy empieza por 1.5"
+        }
+      }
+    },
+    {
+      "id": "coste",
+      "titulo": "La memoria que pide cada una",
+      "orden": "g++ -std=c++23 -Wall -Wextra coste.cpp -o coste && ./coste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pide 8000 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

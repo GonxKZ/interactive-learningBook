@@ -1,0 +1,53 @@
+{
+  "id": "pyobject/cuentas",
+  "huella": "c25b8bcfa087d6bae1bd3fbbb220ac3138328a59e374e6425a11df3106b6fb12",
+  "huellas": {
+    "manifiesto": "aa7dd7daa6e07a4234ea9598a962fadf63cf78f2f02292519aa8dd5dc0703f49",
+    "archivos": [
+      {
+        "nombre": "subir.py",
+        "huella": "1f644ca1faa916870573642755a98fe1e5e49707ec3fa911744dcc2c176f31aa"
+      },
+      {
+        "nombre": "uno-mas.py",
+        "huella": "e111aa30997bba202b1ba3d97c535f73991aa58b6d7db8d2b78cd24c678cc562"
+      },
+      {
+        "nombre": "cascada.py",
+        "huella": "d09a80b21c5e3ca6c9e6f7f8863d1ea28deb0f043e2a8f300b2268fa14ca4064"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:05.262Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "subir",
+      "orden": "python3 subir.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 recién hecha\n2 con otro nombre\n4 y dos veces en una lista\n5 dentro de una función\n2 con la lista vacía\n1 sin el segundo nombre\n",
+      "errores": ""
+    },
+    {
+      "id": "uno-mas",
+      "orden": "python3 uno-mas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuera:  2\ndentro: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "cascada",
+      "orden": "python3 cascada.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes\nse va la locomotora\nse va el vagón\ndespués, y queda la caja\nse va la caja\n",
+      "errores": ""
+    }
+  ]
+}

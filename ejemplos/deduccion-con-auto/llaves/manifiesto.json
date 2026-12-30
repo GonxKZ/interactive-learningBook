@@ -1,0 +1,62 @@
+{
+  "id": "deduccion-con-auto/llaves",
+  "titulo": "auto y las llaves",
+  "determinista": true,
+  "archivos": [
+    "llaves.cpp",
+    "prohibidas.cpp",
+    "en-2011.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "llaves",
+      "titulo": "Las cuatro que valen, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Las cuatro que valen, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "prohibidas",
+      "titulo": "Las tres que no, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c prohibidas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "requires exactly one element"
+      }
+    },
+    {
+      "id": "prohibidas-clang",
+      "titulo": "Las tres que no, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c prohibidas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "contains multiple expressions"
+      }
+    },
+    {
+      "id": "en-2011",
+      "titulo": "Pidiendo C++11, con GCC",
+      "orden": "g++ -std=c++11 -Wall -Wextra en-2011.cpp -o en-2011 && ./en-2011",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "en-2011-clang",
+      "titulo": "Pidiendo C++11, con Clang",
+      "orden": "clang++ -std=c++11 -Wall -Wextra en-2011.cpp -o en-2011 && ./en-2011",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

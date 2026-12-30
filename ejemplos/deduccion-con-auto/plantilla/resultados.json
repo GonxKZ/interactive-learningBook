@@ -1,0 +1,58 @@
+{
+  "id": "deduccion-con-auto/plantilla",
+  "huella": "b49b5dc9a5f8b34976051c99d8be92ddab89f32f95d1a03c219693f638719535",
+  "huellas": {
+    "manifiesto": "b05c2236f4920101282aad4343abd9ea5bee926f50c1b8af29787656643bad61",
+    "archivos": [
+      {
+        "nombre": "plantilla.cpp",
+        "huella": "0dcff8aa7e3929f828a9190fd30e77d7aa70a39bbfe0a5fbf5b8024888797dd9"
+      },
+      {
+        "nombre": "no-puede.cpp",
+        "huella": "2c8be6e4f7e575f4e0e83ed4bdd15b6c8659fd5f3f5c9eec9271491a639f8688"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:42:35.597Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "plantilla",
+      "orden": "g++ -std=c++23 -Wall -Wextra plantilla.cpp -o plantilla && ./plantilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "plantilla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra plantilla.cpp -o plantilla && ./plantilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "no-puede",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c no-puede.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-puede.cpp:3:16: error: unable to deduce ‘auto*’ from ‘media()’\n    3 | auto* m = media();\n      |           ~~~~~^~\nno-puede.cpp:3:17: note:   mismatched types ‘auto*’ and ‘double’\n    3 | auto* m = media();\n      |                 ^\n"
+    },
+    {
+      "id": "no-puede-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c no-puede.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-puede.cpp:3:7: error: variable 'm' with type 'auto *' has incompatible initializer of type 'double'\n    3 | auto* m = media();\n      |       ^   ~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

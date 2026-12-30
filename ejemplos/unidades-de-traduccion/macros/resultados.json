@@ -1,0 +1,105 @@
+{
+  "id": "unidades-de-traduccion/macros",
+  "huella": "e9edf91036ef0dfc5c7f6ac5805a403a5274f673d9c8abeb6b2f2aaaed00f2d0",
+  "huellas": {
+    "manifiesto": "e3b6514cb7a6ef9499d1b5e698071dbda254c4661aeed61f7cb49895557974a6",
+    "archivos": [
+      {
+        "nombre": "cuadrado.c",
+        "huella": "477d694a0a18c8fb60830c6189a5469a6a0b036ba160465923474e96d0defcf8"
+      },
+      {
+        "nombre": "mayor.c",
+        "huella": "5d2fc7c840b80f88b1f615890fdaeca29f5dae0515176111fee875cc2a1844af"
+      },
+      {
+        "nombre": "iguales.c",
+        "huella": "1516bb61d78179512aceba49b0cc7ff618f9e72566e77cee9b980b7e0402588e"
+      },
+      {
+        "nombre": "efectos.c",
+        "huella": "4654a3b1d4d99cccfcaa3a081400028c8520f3f2614ecd75f5627cbff73e8592"
+      },
+      {
+        "nombre": "comprueba.c",
+        "huella": "7d72ff6e28fc844d1cbb1809e32cdebd877f96724d5458566a0e5d2c1ab96e55"
+      },
+      {
+        "nombre": "envuelve.c",
+        "huella": "681d207ba54217cec207bee4528955e5217bf266242497787e3b9d0b7c1df8c1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:55:10.280Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuadrado",
+      "orden": "gcc -std=c23 -Wall cuadrado.c -o cuadrado && ./cuadrado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n9\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrado-pegado",
+      "orden": "gcc -std=c23 -E -P cuadrado.c | tail -n 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int main(void) {\n    printf(\"%d\\n\", 1 + 2 * 1 + 2);\n    printf(\"%d\\n\", ((1 + 2) * (1 + 2)));\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "mayor",
+      "orden": "gcc -std=c23 -Wall mayor.c -o mayor && ./mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "macro:   6, y la edad queda en 7\nfunción: 5, y la edad queda en 6\n",
+      "errores": ""
+    },
+    {
+      "id": "mayor-pegado",
+      "orden": "gcc -std=c23 -E -P mayor.c | grep ' = \\|m = '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    int edad = 5;\n    int m = ((edad++) > (3) ? (edad++) : (3));\n    edad = 5;\n    m = mayor(edad++, 3);\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "gcc -std=c23 -O2 -S iguales.c -o - | grep '^con_\\|cmp\\|mov\\|ret'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_macro:\n\tcmpl\t%edi, %esi\n\tmovl\t%edi, %eax\n\tcmovge\t%esi, %eax\n\tret\ncon_funcion:\n\tcmpl\t%esi, %edi\n\tmovl\t%esi, %eax\n\tcmovge\t%edi, %eax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "efectos",
+      "orden": "gcc -std=c23 -Wall -c efectos.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "efectos.c: In function ‘siguiente’:\nefectos.c:3:56: warning: operation on ‘*edad’ may be undefined [-Wsequence-point]\n    3 | int siguiente(int *edad) { return CUADRADO_BIEN((*edad)++); }\n      |                                                        ^\nefectos.c:1:28: note: in definition of macro ‘CUADRADO_BIEN’\n    1 | #define CUADRADO_BIEN(x) ((x) * (x))\n      |                            ^\n"
+    },
+    {
+      "id": "comprueba",
+      "orden": "gcc -std=c23 -Wall comprueba.c -o comprueba && ./comprueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "comprueba.c:11: no se cumple y >= 0\n",
+      "errores": ""
+    },
+    {
+      "id": "envuelve",
+      "orden": "gcc -std=c23 -E -P envuelve.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "void avanza(void *p, float dt);\nvoid paso(void *p) { avanza(p, 0.25f); }\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "orden-de-evaluacion/mapa",
+  "huella": "21407df89b46d4340bccee6b2c10dc6b89c8e542d18c8da458c238de92ca8233",
+  "huellas": {
+    "manifiesto": "414ec89e283f49a58eceb38af26f23a121188b98232f5607eb48aac0bdf04f32",
+    "archivos": [
+      {
+        "nombre": "mapa.cpp",
+        "huella": "c0d61724c7d5b36bdd7d6da519667a8a9858dea4d8342d65938e3bccb57ba34a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:49:39.356Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 mapa.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: {0: 0}\nclang++: {0: 0}\n",
+      "errores": ""
+    }
+  ]
+}

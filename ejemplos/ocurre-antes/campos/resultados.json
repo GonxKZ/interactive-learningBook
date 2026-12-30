@@ -1,0 +1,44 @@
+{
+  "id": "ocurre-antes/campos",
+  "huella": "7ae9c0d6ca7356ea73120c28283a0d4694b77f745dc38d73c3ee605ae1e2cc82",
+  "huellas": {
+    "manifiesto": "891ae64286ea3660fc71ee47e4f58847ee3cd7dab0b40e915cde50abde04cb7d",
+    "archivos": [
+      {
+        "nombre": "campos.cpp",
+        "huella": "403988c4cf4b7e3801172b7a15b963e47412f314c1a5c83a1c3c72a6e3cf40af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:01:58.727Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.47
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 campos.cpp -o campos && ./campos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bytes que ocupan: 4 y 8\njuntos, faltan sumas en 24 de 1000\naparte, faltan sumas en 0 de 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "detector",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread campos.cpp -o campos && ./campos 2>&1 >/dev/null | grep -E 'WARNING|of size|#0 .*campos.cpp' | sed 's/ (campos.*//' | head -5 >&2",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "",
+      "errores": "WARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 3 at ‹A› by thread T2:\n    #0 void un_punto<Juntos>(Juntos&) campos.cpp:17\n  Previous write of size 4 at ‹A-0x1› by thread T1:\n    #0 void una_vida<Juntos>(Juntos&) campos.cpp:16\n"
+    }
+  ]
+}

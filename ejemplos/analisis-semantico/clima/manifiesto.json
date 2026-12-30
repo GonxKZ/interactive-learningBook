@@ -1,0 +1,92 @@
+{
+  "id": "analisis-semantico/clima",
+  "titulo": "El mismo programa en seis lenguajes",
+  "archivos": ["Clima.java", "clima.cpp", "clima.js", "clima.py", "clima.rs", "clima.sh"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra clima.cpp -o clima && ./clima",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sol\nsol\nlluvia"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc clima.rs -o clima-rs && ./clima-rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sol\nsol\nlluvia"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "js",
+      "titulo": "En JavaScript",
+      "orden": "node clima.js 2>&1 | grep Error",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "before initialization"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 clima.py 2>&1 | tail -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NameError"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "java --enable-preview --source 21 Clima.java 2>&1 | head -n 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "already defined"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "bash",
+      "titulo": "En Bash",
+      "orden": "bash clima.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sol\nlluvia\nlluvia"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    }
+  ]
+}

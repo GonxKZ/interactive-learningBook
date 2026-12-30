@@ -1,0 +1,51 @@
+{
+  "id": "referencias/atada",
+  "titulo": "Una clase con un miembro referencia",
+  "determinista": true,
+  "archivos": [
+    "atada.cpp",
+    "const.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "asignar",
+      "titulo": "Copiar y asignar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c atada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    },
+    {
+      "id": "asignar-clang",
+      "titulo": "Copiar y asignar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c atada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "copy assignment operator is implicitly deleted"
+      }
+    },
+    {
+      "id": "const",
+      "titulo": "Escribir desde un objeto const, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra const.cpp -o const && ./const",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "const-clang",
+      "titulo": "Escribir desde un objeto const, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra const.cpp -o const && ./const",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "unsafe-rust/pila",
+  "huella": "714042f77d8a82187b44fb7399e905eeb6c96efad40472414507f5fe237fc04b",
+  "huellas": {
+    "manifiesto": "45074531041500e74c28332432b7c0640ff19fa0fbe08abc7e1ac5e67e1fabd6",
+    "archivos": [
+      {
+        "nombre": "pila.rs",
+        "huella": "51efb25e3572001bea7ddf38e72ad749555f11feff6a794e45c5b0888b3723ae"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:12:49.346Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 pila.rs -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no cabe Dani\nSome(\"Caro\")\n[\"Ana\", \"Blas\"]\n",
+      "errores": ""
+    },
+    {
+      "id": "miri",
+      "orden": "miri pila.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no cabe Dani\nSome(\"Caro\")\n[\"Ana\", \"Blas\"]\n",
+      "errores": ""
+    }
+  ]
+}

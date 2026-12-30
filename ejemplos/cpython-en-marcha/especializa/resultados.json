@@ -1,0 +1,53 @@
+{
+  "id": "cpython-en-marcha/especializa",
+  "huella": "45e320facfb9d012c56243eecd545e681c018458f86b4052d063b2b44d310101",
+  "huellas": {
+    "manifiesto": "5dc4c7e3675ca528e24ffe2467f3ef560bc7abd8157f701d9d90ffc1ce249e70",
+    "archivos": [
+      {
+        "nombre": "cuando.py",
+        "huella": "634c19f6bfdd1a0e7bd094b8f8bb324dd75e1f7a44fb2866f8d15590500f6541"
+      },
+      {
+        "nombre": "tipos.py",
+        "huella": "791829d496a3643c062e8d35cc42a1d8b7896fc2b800bb2a58a6774a63afccae"
+      },
+      {
+        "nombre": "bucle.py",
+        "huella": "600be3b86fc1b220287fe407c2c21689dc6818883c4e36322b22a007d3a34d2a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:37:41.581Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cuando",
+      "orden": "python3 cuando.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tras 1 con enteros: BINARY_OP\ntras 2 con enteros: BINARY_OP_ADD_INT\ntras 3 con enteros: BINARY_OP_ADD_INT\ntras 53 con decimales: BINARY_OP_ADD_FLOAT\n",
+      "errores": ""
+    },
+    {
+      "id": "tipos",
+      "orden": "python3 tipos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 + 3:       BINARY_OP_ADD_INT\n2.5 + 0.5:   BINARY_OP_ADD_FLOAT\n2 + 0.5:     BINARY_OP_EXTEND\n'a' + 'b':   BINARY_OP_ADD_UNICODE\n2**40 + 1:   BINARY_OP_ADD_INT\n[1] + [2]:   BINARY_OP\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "python3 bucle.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "RESUME         RESUME_CHECK\nFOR_ITER       FOR_ITER_LIST\nLOAD_ATTR      LOAD_ATTR_INSTANCE_VALUE\nLOAD_ATTR      LOAD_ATTR_INSTANCE_VALUE\nLOAD_GLOBAL    LOAD_GLOBAL_MODULE\nBINARY_OP      BINARY_OP_MULTIPLY_INT\nBINARY_OP      BINARY_OP_ADD_INT\nSTORE_ATTR     STORE_ATTR_INSTANCE_VALUE\nJUMP_BACKWARD  JUMP_BACKWARD_NO_JIT\nLOAD_CONST     LOAD_CONST_IMMORTAL\n",
+      "errores": ""
+    }
+  ]
+}

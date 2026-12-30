@@ -1,0 +1,50 @@
+{
+  "id": "limites-del-recolector/debiles",
+  "huella": "f75855af5042c9d5f0ec9241eb0f0228f95f9815df25c62572bd18c45f06b0dd",
+  "huellas": {
+    "manifiesto": "7caed44f0b52d9e4070b885799d9e08b6bd5612b9ec15cdef60280f402ea4667",
+    "archivos": [
+      {
+        "nombre": "Mapa.java",
+        "huella": "0713aaf340e3bfb4c8e731a61855bc7062e2dc062a6d90f3342f77ade461040a"
+      },
+      {
+        "nombre": "debil.py",
+        "huella": "75112e9cc396d0ac08090c7f5973f7c3cb8f5a18952f495abff4f673bb053ee2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:59:09.592Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 61.33
+  },
+  "pasos": [
+    {
+      "id": "mapa",
+      "orden": "javac Mapa.java && java Mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el lugar: quedan 0\ncon la ficha: quedan 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 debil.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  se lee cala.jpg del disco\nes la misma: True\nquedan guardadas: 0\n  se lee cala.jpg del disco\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "programacion-dinamica/renglones",
+  "titulo": "Un párrafo partido de dos maneras",
+  "archivos": [
+    "partir.py"
+  ],
+  "pasos": [
+    {
+      "id": "partir",
+      "titulo": "Los dos párrafos",
+      "orden": "python3 partir.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pensando, 49 puntos de hueco"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

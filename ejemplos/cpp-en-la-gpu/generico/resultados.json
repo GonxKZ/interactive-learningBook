@@ -1,0 +1,39 @@
+{
+  "id": "cpp-en-la-gpu/generico",
+  "huella": "65f1a6954c5840bd56a833437ab633aa24dddc3656a11616fd4bf35260b54b6c",
+  "huellas": {
+    "manifiesto": "d47d9ec0fb6a4f6cfd616eaef12620bde973a3be51ef668f6a43f456ae620c87",
+    "archivos": [
+      {
+        "nombre": "suma.cu",
+        "huella": "5bf721574d4ba3b9a88fdee898a292b088fbc4383bfedc97352759733566f238"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:48:28.637Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -cubin suma.cu -o suma.cubin\ncuobjdump -sass suma.cubin | sed -nE 's@^.*Function : (.*)@\\1@p; s@^ +/\\*[0-9a-f]{4}\\*/ +(LDG|IADD3|DADD|STG)(.*;) .*@  \\1\\2@p' | c++filt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "void suma<double>(double*, double const*, int)\n  LDG.E.64 R2, [R2.64] ;\n  LDG.E.64 R6, [R4.64] ;\n  DADD R6, R6, R2 ;\n  STG.E.64 [R4.64], R6 ;\nvoid suma<int>(int*, int const*, int)\n  LDG.E R3, [R2.64] ;\n  LDG.E R0, [R4.64] ;\n  IADD3 R7, R0, R3, RZ ;\n  STG.E [R4.64], R7 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "puntos",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCON_PUNTOS -c suma.cu 2>&1 | sed -n '1,/not satisfied/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma.cu(22): error: no instance of function template \"suma\" matches the argument list\n            argument types are: (Punto *, Punto *, int)\n      suma<<<1, 256>>>(puntos, puntos, 256);\n      ^\nsuma.cu(8): note #3473-D: substituting \"<Punto>\" for function template \"suma\" failed constraints\n  __attribute__((global)) void suma(T *x, const T *y, int n) {\n                               ^\nsuma.cu(7): note #3474-D: concept \"Numero\" not satisfied for \"<Punto>\"\n",
+      "errores": ""
+    }
+  ]
+}

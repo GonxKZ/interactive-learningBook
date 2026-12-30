@@ -1,0 +1,85 @@
+{
+  "id": "patologias-concurrentes/sin-bloqueo",
+  "titulo": "Mal, y sin que nadie se pare",
+  "archivos": [
+    "taquilla.cpp",
+    "arranque.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "taquilla",
+      "titulo": "Mil días de venta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra taquilla.cpp -o taquilla && ./taquilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "vendidos de más: [1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 240,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "junta",
+      "titulo": "Mirar y vender, bajo el mismo cerrojo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -DJUNTA taquilla.cpp -o taquilla && ./taquilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "vendidos de más: 0"
+        }
+      },
+      "limites": {
+        "segundos": 240,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "taquilla-vigilada",
+      "titulo": "Mirar y vender por separado, con el detector",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread taquilla.cpp -o taquilla && ./taquilla 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^de mil días, con asientos vendidos de más: [1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 240,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "arranque",
+      "titulo": "El servicio, mil veces",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra arranque.cpp -o arranque && for i in $(seq 1000); do ./arranque; done | awk '/ 25$/ { bien++ } END { print \"escucha en el 25:\", bien; print \"en cualquier otro:\", NR - bien }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "en cualquier otro: [1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 240,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "arranque-vigilado",
+      "titulo": "El servicio, con el detector",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread arranque.cpp -o arranque && ./arranque 2>&1 >/dev/null | grep -E 'WARNING|of size|arranque.cpp:1[0-9]$|arranque.cpp:1[0-9] ' | grep -v SUMMARY | sed -E 's/ \\(pid=.*//; s/ \\(arranque\\+0x.*//; s/ at 0x[0-9a-f]*//; s|/[^ ]*/||' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "thread",
+        "aviso": "data race"
+      },
+      "limites": {
+        "segundos": 240,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

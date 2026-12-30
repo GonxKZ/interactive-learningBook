@@ -1,0 +1,22 @@
+{
+  "id": "mover/dos-veces",
+  "titulo": "Dos std::move que no mueven",
+  "archivos": [
+    "espia.hpp",
+    "guardar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Guardar dos objetos",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se copia"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

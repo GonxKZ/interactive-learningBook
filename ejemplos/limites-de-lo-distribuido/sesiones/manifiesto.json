@@ -1,0 +1,21 @@
+{
+  "id": "limites-de-lo-distribuido/sesiones",
+  "titulo": "Una persona que cambia de copia",
+  "archivos": [
+    "sesion.py"
+  ],
+  "pasos": [
+    {
+      "id": "promesas",
+      "titulo": "Las cuatro promesas, con lista y sin ella",
+      "orden": "python3 sesion.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enseñando"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

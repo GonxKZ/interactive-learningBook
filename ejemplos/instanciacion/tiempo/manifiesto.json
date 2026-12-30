@@ -1,0 +1,50 @@
+{
+  "id": "instanciacion/tiempo",
+  "titulo": "En qué se va el tiempo",
+  "determinista": false,
+  "archivos": [
+    "vacio.cpp",
+    "incluye.cpp",
+    "llama.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Los tres, con GCC",
+      "orden": "for f in vacio incluye llama; do\n  /usr/bin/time -f \"$f %U s\" g++ -std=c++23 -O2 -c $f.cpp\ndone",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tres-clang",
+      "titulo": "Los tres, con Clang",
+      "orden": "for f in vacio incluye llama; do\n  /usr/bin/time -f \"$f %U s\" clang++ -std=c++23 -O2 -c $f.cpp\ndone",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "informe",
+      "titulo": "El informe de GCC, sin la llamada y con ella",
+      "orden": "for f in incluye llama; do\n  echo $f\n  g++ -std=c++23 -O2 -ftime-report -c $f.cpp 2>&1 | grep -E 'phase parsing|phase opt|template inst'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "template instantiation"
+        }
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "La traza de Clang, sin la llamada y con ella",
+      "orden": "for f in incluye llama; do\n  echo $f\n  clang++ -std=c++23 -O2 -ftime-trace -c $f.cpp\n  jq -r '.traceEvents[] | select(.name | test(\"^Total (Frontend|Backend|InstantiateFunction|InstantiateClass)$\")) | \"\\(.dur / 1000 | round) ms  \\(.name)  \\(.args.count)\"' $f.json\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "InstantiateFunction"
+        }
+      }
+    }
+  ]
+}

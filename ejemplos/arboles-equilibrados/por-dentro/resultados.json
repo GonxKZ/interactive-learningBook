@@ -1,0 +1,29 @@
+{
+  "id": "arboles-equilibrados/por-dentro",
+  "huella": "3b030bae13d58495ca89d6150606d846465f60cd50bc741e629035686d9ce643",
+  "huellas": {
+    "manifiesto": "653b26940012435cf025216ed888a1aabdb4f23a7bc7343ef97e779bfccbf253",
+    "archivos": [
+      {
+        "nombre": "mapa.cpp",
+        "huella": "6ebc0bc168add84bdf9564e1829add07752257d4bc290364d93ed3b3265af923"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:41:37.478Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un nodo de map<long, long> ocupa 48 bytes\n  color     en el  0, de 4 bytes\n  padre     en el  8\n  izquierdo en el 16\n  derecho   en el 24\n  la pareja en el 32, de 16 bytes\n\nel nodo de end() está dentro del propio map, en el byte 8\n  su padre es la raíz, la clave 2\n  su izquierdo, la menor, la 1\n  su derecho, la mayor, la 7\n  y el padre de la raíz es él: sí\n",
+      "errores": ""
+    }
+  ]
+}

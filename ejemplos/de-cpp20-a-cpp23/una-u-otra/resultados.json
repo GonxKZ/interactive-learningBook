@@ -1,0 +1,37 @@
+{
+  "id": "de-cpp20-a-cpp23/una-u-otra",
+  "huella": "301086d72faf3573ed7f809b758d7eda5823eacf9e14a90d976591c0ff2db407",
+  "huellas": {
+    "manifiesto": "d28e2b686d301a7a8d3fcf530277fcbd897a8df47255cbff3af3b4f8f390ea8f",
+    "archivos": [
+      {
+        "nombre": "escribe.cpp",
+        "huella": "2460c0283fda41bb5071e92f6f08a72b778ad641926e00f3750c0a905d3c1a2d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:11:20.174Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "veinte",
+      "orden": "g++ -std=c++20 -Wall -Wextra escribe.cpp -o escribe && ./escribe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana      8.25\nMarta    6.50\n(con printf)\n",
+      "errores": ""
+    },
+    {
+      "id": "veintitres",
+      "orden": "g++ -std=c++23 -Wall -Wextra escribe.cpp -o escribe && ./escribe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana      8.25\nMarta    6.50\n(con std::println)\n",
+      "errores": ""
+    }
+  ]
+}

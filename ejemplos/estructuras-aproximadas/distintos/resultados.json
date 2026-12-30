@@ -1,0 +1,45 @@
+{
+  "id": "estructuras-aproximadas/distintos",
+  "huella": "3df050b6df3a0620f600c0c221c0f6f6988100526d80ab8903f7faa279f2f827",
+  "huellas": {
+    "manifiesto": "7c6bc630878444ef91df3c16e31b5d348bc4387ea8bca0d7002d806967b3f68e",
+    "archivos": [
+      {
+        "nombre": "distintos.cpp",
+        "huella": "54e886f18326d9a0cce2f9b12c9d20fcaa457303a080a13fe78d604edadc65f8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:37:32.581Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "crecer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 distintos.cpp -o distintos && ./distintos crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "distintos  sin corregir    dice   vacíos   el mayor\n        0            92       0      128          0\n       10            97       9      119          7\n      100           162     113       53          7\n      300           307     314       11         10\n     1000          1006    1006        0         13\n    10000          9918    9918        0         14\n  1000000       1063826 1063826        0         20\ny después de ver el millón otra vez, 1063826\n",
+      "errores": ""
+    },
+    {
+      "id": "muchas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 distintos.cpp -o distintos && ./distintos muchas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "registros   de media  típico  1,04/raíz   a 1   a 2   a 3\n       16     -0,06   26,80     26,00    67    95    98\n       64      0,06   13,56     13,00    66    94    99\n      256     -0,12    6,39      6,50    70    95    99\n     1024     -0,28    3,23      3,25    67    96    99\n     4096     -0,06    1,60      1,62    69    96    99\n    16384     -0,01    0,73      0,81    73    97    99\n",
+      "errores": ""
+    },
+    {
+      "id": "unir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 distintos.cpp -o distintos && ./distintos unir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "comunes   la unión    dice   restando sale\n 500000    1500000 1515541         472641\n  50000    1950000 1967302         -25929\n   5000    1995000 2012680         -69255\n",
+      "errores": ""
+    }
+  ]
+}

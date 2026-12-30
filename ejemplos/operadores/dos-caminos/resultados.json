@@ -1,0 +1,37 @@
+{
+  "id": "operadores/dos-caminos",
+  "huella": "54b50305e244c8e2375c8287d156e3ec66368801fc4962ead90d7d3082b0b799",
+  "huellas": {
+    "manifiesto": "761bfd7baa1269659887dca3075f4a3d1f5cd0d9b3ed5c2b8b9ab928cd7729ba",
+    "archivos": [
+      {
+        "nombre": "ambigua.cpp",
+        "huella": "fef5fafc58e5bbfdfdb19667fc1da3130b46c83497aba2aecfab076958818aed"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:27.330Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "implicita",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c ambigua.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ambigua.cpp: In function ‘int main()’:\nambigua.cpp:26:30: error: ambiguous overload for ‘operator+’ in ‘mitad + 1’ (operand types are ‘const Fraccion’ and ‘int’)\nambigua.cpp:26:30: note: there are 2 candidates\nambigua.cpp:26:30: note: candidate 1: ‘operator+(double, int)’ (built-in)\nambigua.cpp:8:21: note: candidate 2: ‘Fraccion operator+(const Fraccion&, const Fraccion&)’\n"
+    },
+    {
+      "id": "explicita",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DEXPLICITA ambigua.cpp -o ambigua && ./ambigua",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3/2 1.5\n",
+      "errores": ""
+    }
+  ]
+}

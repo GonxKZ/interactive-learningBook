@@ -1,0 +1,10 @@
+--- emisor.ts
++++ pliega.ts
+@@ -233,2 +233,7 @@
+   siCabe(signo: string, a: Valor, b: Valor, sitio: Sitio): Valor {
++    if (/^-?\d+$/.test(a.ir) && /^-?\d+$/.test(b.ir)) {
++      const [x, y] = [BigInt(a.ir), BigInt(b.ir)];
++      const r = signo === '+' ? x + y : signo === '-' ? x - y : x * y;
++      if (r === BigInt.asIntN(64, r)) return { ir: `${r}`, tipo: 'Ent' };
++    } // si no cabe, que falle cuando se ejecute
+     const cual = `@llvm.${QUE_DESBORDAN[signo]}.with.overflow.i64`;

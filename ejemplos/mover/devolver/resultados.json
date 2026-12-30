@@ -1,0 +1,49 @@
+{
+  "id": "mover/devolver",
+  "huella": "8547df5a6895ee74f121527181fae59f2469e63299215b6e5a58f57e7518f623",
+  "huellas": {
+    "manifiesto": "c167e6795913bda581fc8e5cb758160a450f03d00c3567f9cdd495d0c68f84a7",
+    "archivos": [
+      {
+        "nombre": "espia.hpp",
+        "huella": "ca5145dbd8435b3d2bb5bb68046455a68b68b5de8c860cb5d0cf4d46aea52ff2"
+      },
+      {
+        "nombre": "devolver.cpp",
+        "huella": "498f6399bce5ce5814598733cd8411cda9fd3d92990b843b4355f659bcf2ad25"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:54:22.150Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -w devolver.cpp -o devolver && ./devolver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una\ndos\n    se mueve\ncondicional\n    se copia\ncon_move\n    se mueve\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-elidir",
+      "orden": "g++ -std=c++23 -w -fno-elide-constructors devolver.cpp -o devolver && ./devolver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una\n    se mueve\ndos\n    se mueve\ncondicional\n    se copia\ncon_move\n    se mueve\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -Wall -Wnrvo -c devolver.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "devolver.cpp: In function ‘Espia dos(bool)’:\ndevolver.cpp:15:12: warning: not eliding copy on return in ‘Espia dos(bool)’ [-Wnrvo]\ndevolver.cpp: In function ‘Espia con_move()’:\ndevolver.cpp:27:21: warning: moving a local object in a return statement prevents copy elision [-Wpessimizing-move]\ndevolver.cpp:27:21: note: remove ‘std::move’ call\n"
+    }
+  ]
+}

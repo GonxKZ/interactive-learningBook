@@ -1,0 +1,45 @@
+{
+  "id": "salir-del-proceso/mensajes",
+  "huella": "208f91545a7cb5c9b106b064e645e7e7216f4325c6f4b7ec91d6ffca8bf6d9d2",
+  "huellas": {
+    "manifiesto": "a141a47dd9a11fa829a35f75719a0e71b9ba83965a464d098f9935ee9351f2ab",
+    "archivos": [
+      {
+        "nombre": "mensajes.c",
+        "huella": "a932c75afa2c8f1d44f98eddc2c83bc17767d8bbf9e5dc8b61a94ea2bf1b9b4c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:16.298Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "par",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 mensajes.c -o mensajes && ./mensajes par",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 mensajes, suma 49500\n",
+      "errores": ""
+    },
+    {
+      "id": "anillo",
+      "orden": "./mensajes anillo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 mensajes, suma 49500\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "for modo in par anillo; do strace -f -o llamadas.txt ./mensajes $modo > /dev/null; echo \"$modo: $(grep -c \"write(4\\|recvfrom(3\" llamadas.txt)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "par: 2000\nanillo: 0\n",
+      "errores": ""
+    }
+  ]
+}

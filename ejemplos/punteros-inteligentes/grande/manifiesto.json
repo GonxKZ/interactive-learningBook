@@ -1,0 +1,22 @@
+{
+  "id": "punteros-inteligentes/grande",
+  "titulo": "Un objeto muerto que sigue ocupando sitio",
+  "archivos": [
+    "pedir.hpp",
+    "grande.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una textura de mil bytes y un observador",
+      "orden": "g++ -std=c++23 -Wall -Wextra grande.cpp -o grande && ./grande",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve 1016"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

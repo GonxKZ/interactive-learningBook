@@ -1,0 +1,47 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"copiar","de":"a","a":"Mal"} 1`] = `"El nombre de una variable de esta mesa lleva minúsculas y cifras, y empieza por una letra."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"copiar","de":"nueva","a":"b"} 1`] = `"La variable \`nueva\` no vale nada todavía."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"enlazar","en":"a","desde":0,"variable":"Mal"} 1`] = `"El nombre de una variable de esta mesa lleva minúsculas y cifras, y empieza por una letra."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"enlazar","en":"a","desde":0,"variable":"nueva"} 1`] = `"La variable \`nueva\` no vale nada todavía."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"enlazar","en":"a","desde":4,"variable":"a"} 1`] = `"Un entero de 8 bytes tiene que empezar en un múltiplo de 8, entre 16 bytes antes del bloque y 128 después."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"enlazar","en":"nueva","desde":0,"variable":"a"} 1`] = `"La variable \`nueva\` no vale nada todavía."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"escribir","variable":"a","desde":-17,"ancho":1,"valor":7} 1`] = `"Un entero de 1 bytes tiene que empezar en un múltiplo de 1, entre 16 bytes antes del bloque y 128 después."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"escribir","variable":"a","desde":0,"ancho":1,"valor":-1} 1`] = `"En 1 bytes caben los enteros de 0 a 255."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"escribir","variable":"a","desde":0,"ancho":1,"valor":0.5} 1`] = `"En 1 bytes caben los enteros de 0 a 255."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"escribir","variable":"a","desde":0,"ancho":1,"valor":256} 1`] = `"En 1 bytes caben los enteros de 0 a 255."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"escribir","variable":"a","desde":3,"ancho":2,"valor":1} 1`] = `"Un entero de 2 bytes tiene que empezar en un múltiplo de 2, entre 16 bytes antes del bloque y 128 después."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"escribir","variable":"a","desde":128,"ancho":1,"valor":7} 1`] = `"Un entero de 1 bytes tiene que empezar en un múltiplo de 1, entre 16 bytes antes del bloque y 128 después."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"leer","variable":"a","desde":0.5,"ancho":1} 1`] = `"Un entero de 1 bytes tiene que empezar en un múltiplo de 1, entre 16 bytes antes del bloque y 128 después."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"liberar","variable":"nueva"} 1`] = `"La variable \`nueva\` no vale nada todavía."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"pedir","variable":"","bytes":16} 1`] = `"El nombre de una variable de esta mesa lleva minúsculas y cifras, y empieza por una letra."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"pedir","variable":"Mal","bytes":16} 1`] = `"El nombre de una variable de esta mesa lleva minúsculas y cifras, y empieza por una letra."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"pedir","variable":"a","bytes":0} 1`] = `"En esta mesa se piden bloques de 1 a 96 bytes."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"pedir","variable":"a","bytes":1.5} 1`] = `"En esta mesa se piden bloques de 1 a 96 bytes."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"pedir","variable":"a","bytes":97} 1`] = `"En esta mesa se piden bloques de 1 a 96 bytes."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"pedir","variable":"demasiadolargo","bytes":16} 1`] = `"El nombre de una variable de esta mesa lleva minúsculas y cifras, y empieza por una letra."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"texto","variable":"a","texto":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"} 1`] = `"Los textos de esta mesa llevan letras sin tilde, cifras, espacios, puntos y comas, y 40 caracteres como mucho."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"texto","variable":"a","texto":"ñandú"} 1`] = `"Los textos de esta mesa llevan letras sin tilde, cifras, espacios, puntos y comas, y 40 caracteres como mucho."`;
+
+exports[`lo que puede hacer el lector > dice por qué no: {"tipo":"tomar","variable":"a"} 1`] = `"El bloque de \`a\` no lleva ninguna cuenta: nadie ha escrito en sus 4 primeros bytes."`;

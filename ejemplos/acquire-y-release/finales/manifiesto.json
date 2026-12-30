@@ -1,0 +1,169 @@
+{
+  "id": "acquire-y-release/finales",
+  "titulo": "Los finales que admite la norma, con vallas y sumas",
+  "archivos": [
+    "finales.py",
+    "dos-veces.txt",
+    "mensaje.txt",
+    "terminan.txt",
+    "en-medio.txt",
+    "se-rompe.txt",
+    "banderas.txt",
+    "banderas-sueltas.txt",
+    "banderas-mitad.txt",
+    "banderas-valla.txt",
+    "banderas-floja.txt",
+    "vallas.txt",
+    "de-la-nada.txt",
+    "tres-hilos.txt",
+    "testigos.txt",
+    "ultimo.txt",
+    "ultimo-sin-valla.txt"
+  ],
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "titulo": "Leer dos veces la misma variable",
+      "orden": "python3 finales.py dos-veces.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=2 r2=2 .*x .*x$"
+        }
+      }
+    },
+    {
+      "id": "mensaje",
+      "titulo": "Un dato y su aviso",
+      "orden": "python3 finales.py mensaje.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=1 r2=42 .*x .*x$"
+        }
+      }
+    },
+    {
+      "id": "terminan",
+      "titulo": "Dos hilos que terminan y uno que espera",
+      "orden": "python3 finales.py terminan.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=2 r2=10 r3=20 .*x .*x$"
+        }
+      }
+    },
+    {
+      "id": "en-medio",
+      "titulo": "Una suma ajena entre el aviso y quien lo lee",
+      "orden": "python3 finales.py en-medio.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=6 r2=42 .*x .*x$"
+        }
+      }
+    },
+    {
+      "id": "se-rompe",
+      "titulo": "Una segunda escritura del mismo hilo",
+      "orden": "python3 finales.py se-rompe.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  norma: carrera en `dato`, hilos 1 y 2$"
+        }
+      }
+    },
+    {
+      "id": "banderas",
+      "titulo": "Las dos banderas, con seq_cst y con release y acquire",
+      "orden": "python3 finales.py banderas.txt banderas-sueltas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=0 r2=0 .*· .*x$"
+        }
+      }
+    },
+    {
+      "id": "banderas-mitad",
+      "titulo": "Las dos banderas, con la mitad en seq_cst",
+      "orden": "python3 finales.py banderas-mitad.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=0 r2=0 .*· .*x$"
+        }
+      }
+    },
+    {
+      "id": "banderas-valla",
+      "titulo": "Las dos banderas, con una valla en medio",
+      "orden": "python3 finales.py banderas-valla.txt banderas-floja.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=0 r2=0 .*· .*x$"
+        }
+      }
+    },
+    {
+      "id": "vallas",
+      "titulo": "El dato y su aviso, con vallas",
+      "orden": "python3 finales.py vallas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=1 r2=42 .*x .*x$"
+        }
+      }
+    },
+    {
+      "id": "de-la-nada",
+      "titulo": "Cada hilo copia lo que lee del otro",
+      "orden": "python3 finales.py de-la-nada.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=42 r2=42 .*de la nada$"
+        }
+      }
+    },
+    {
+      "id": "tres-hilos",
+      "titulo": "Lo que cambió desde 2011, con tres hilos",
+      "orden": "python3 finales.py --distintos tres-hilos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=1 r2=3 r3=0 .*· .*x .*·$"
+        }
+      }
+    },
+    {
+      "id": "testigos",
+      "titulo": "Lo que cambió desde 2011, con dos testigos",
+      "orden": "python3 finales.py --distintos testigos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  r1=1 r2=0 r3=1 r4=0 .*· .*x .*·$"
+        }
+      }
+    },
+    {
+      "id": "ultimo",
+      "titulo": "El último lee lo que hizo el otro",
+      "orden": "python3 finales.py ultimo.txt ultimo-sin-valla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  norma: carrera en `(uno|dos)`, hilos 1 y 2$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

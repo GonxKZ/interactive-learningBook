@@ -1,0 +1,64 @@
+{
+  "id": "ocurre-antes/inventada",
+  "huella": "3359e07ac5b3708fc56b1d5f44fdfa786f22de1958f39e9e0171a50a43f16207",
+  "huellas": {
+    "manifiesto": "1d645bcd23aac5ab174e1fdccf65c81e482bfb158ea45644ebf0598a428330bd",
+    "archivos": [
+      {
+        "nombre": "pierde.cpp",
+        "huella": "a27a023ca3f36eae2f2df0bf3f3d81aec810f047764e72004d09398b07b26c67"
+      },
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "5541112c9f35e15e5c3a06a9cb53b89444e8dd3f3e71e24496dd9b4bcc16c642"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:01:42.771Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.8
+  },
+  "pasos": [
+    {
+      "id": "con-o2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pierde.cpp cuenta.cpp -o pierde && ./pierde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10000000 de 10000000\n",
+      "errores": ""
+    },
+    {
+      "id": "con-ofast",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Ofast pierde.cpp cuenta.cpp -o pierde && ./pierde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "778792 de 10000000\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-permiso",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - cuenta.cpp | sed -n '/^_Z6/,/ret/p' | grep -v '\\.p2align\\|^\\.LF'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_Z6cuentaPKsi:\n\t.cfi_startproc\n\ttest\tesi, esi\n\tjle\t.L1\n\tmovsxd\trsi, esi\n\tmov\tedx, DWORD PTR total[rip]\n\txor\tecx, ecx\n\tlea\trax, [rdi+rsi*2]\n.L4:\n\tcmp\tWORD PTR [rdi], 0\n\tjns\t.L3\n\tadd\tedx, 1\n\tmov\tecx, 1\n.L3:\n\tadd\trdi, 2\n\tcmp\trax, rdi\n\tjne\t.L4\n\ttest\tcl, cl\n\tje\t.L1\n\tmov\tDWORD PTR total[rip], edx\n.L1:\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "con-permiso",
+      "orden": "g++ -std=c++23 -O2 -fallow-store-data-races -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - cuenta.cpp | sed -n '/^_Z6/,/ret/p' | grep -v '\\.p2align\\|^\\.LF'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_Z6cuentaPKsi:\n\t.cfi_startproc\n\ttest\tesi, esi\n\tjle\t.L1\n\tmovsxd\trsi, esi\n\tmov\teax, DWORD PTR total[rip]\n\tlea\trdx, [rdi+rsi*2]\n.L4:\n\tcmp\tWORD PTR [rdi], -32768\n\tsbb\teax, -1\n\tadd\trdi, 2\n\tcmp\trdx, rdi\n\tjne\t.L4\n\tmov\tDWORD PTR total[rip], eax\n.L1:\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

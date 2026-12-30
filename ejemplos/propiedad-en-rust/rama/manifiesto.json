@@ -1,0 +1,41 @@
+{
+  "id": "propiedad-en-rust/rama",
+  "titulo": "Un valor que se mueve solo en una rama",
+  "archivos": [
+    "rama.rs",
+    "usar.rs",
+    "bucle.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las dos ramas",
+      "orden": "rustc --edition 2024 rama.rs && ./rama",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin entregar:\n  última línea\n  se destruye a\nentregando:\n  guardar tiene a\n  se destruye a\n  última línea"
+        }
+      }
+    },
+    {
+      "id": "usar",
+      "titulo": "Usarlo después del if",
+      "orden": "rustc --edition 2024 usar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "Moverlo dentro de un bucle",
+      "orden": "rustc --edition 2024 bucle.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
+      }
+    }
+  ],
+  "determinista": true
+}

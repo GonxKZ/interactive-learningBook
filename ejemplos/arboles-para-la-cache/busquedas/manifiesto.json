@@ -1,0 +1,60 @@
+{
+  "id": "arboles-para-la-cache/busquedas",
+  "titulo": "Buscar en un array con saltos, sin ellos y con las claves en otro sitio",
+  "archivos": [
+    "busquedas.hpp",
+    "colocar.hpp",
+    "medir.hpp",
+    "medir.cpp",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Quince tandas de treinta mil búsquedas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx512f -mpopcnt medir.cpp -o medir && ./medir | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^10000000 s-arbol \\d+\\.\\d$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La tanda más corta de cada caso",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^sin-saltos +\\d+ +\\d+ +\\d+ +\\d+ +\\d+ +\\d+$"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Las dos primeras, compiladas con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -mavx512f -mpopcnt -DSOLO_DOS medir.cpp -o medir && ./medir > medidas.txt && LC_ALL=C awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^sin-saltos +\\d+ +\\d+ +\\d+ +\\d+ +\\d+ +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Qué cambia en una búsqueda al quitar los saltos, al recolocar las claves y al pedir las líneas antes de necesitarlas?",
+    "magnitud": "Ciclos por búsqueda",
+    "unidad": "ciclos",
+    "variable": "La forma de buscar y el número de claves",
+    "amenazas": [
+      "El procesador iba en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. Las tandas se reparten a lo largo de la medida y en el texto se usa la más corta.",
+      "La `lfence` impide que una búsqueda empiece antes de que acabe la anterior. Sin ella el procesador adelanta trabajo de la siguiente y todas salen más baratas.",
+      "Se buscan claves que están, elegidas todas con la misma probabilidad. Si unas pocas se piden mucho más, el predictor de saltos y la caché aciertan más."
+    ]
+  }
+}

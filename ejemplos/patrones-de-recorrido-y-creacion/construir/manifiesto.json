@@ -1,0 +1,11 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/construir",
+  "titulo": "Objetos con muchas piezas",
+  "archivos": ["ventana.cpp", "ventana.rs", "nivel.cpp"],
+  "pasos": [
+    {"id": "ventana", "titulo": "Seis parámetros seguidos y seis campos con nombre", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ventana.cpp -o ventana && ./ventana", "espera": {"clase": "exito", "salida": {"contiene": "completa true"}}, "limites": {"segundos": 600}},
+    {"id": "rust", "titulo": "Los que no se dicen, en Rust", "orden": "rustc --edition 2024 -D warnings ventana.rs && ./ventana", "espera": {"clase": "exito", "salida": {"contiene": "sin título"}}, "limites": {"segundos": 600}},
+    {"id": "nivel", "titulo": "Un nivel que no se puede acabar mal", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror nivel.cpp -o nivel && ./nivel", "espera": {"clase": "exito", "salida": {"contiene": "no se puede llegar"}}, "limites": {"segundos": 600}}
+  ],
+  "determinista": true
+}

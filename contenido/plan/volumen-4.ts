@@ -426,7 +426,6 @@ const queEsUnTipo = planificar({
   hiperaristas: ['he-type-systems-generics-and-polymorphism'],
   seccionesOrigen: [1, 2, 3],
   laminas: ['lam-tipo-como-contrato'],
-  instrumentos: ['ins-mismos-bits-otro-tipo'],
   rayosx: ['rx-suma-segun-el-tipo'],
   terminos: [
     'tipo-completo',
@@ -1645,7 +1644,7 @@ const raii = planificar({
     {
       id: 'garantias-ante-excepciones',
       compromiso:
-        'Las garantías de Abrahams (2000): básica (invariantes intactas y sin fugas), fuerte (todo o nada) y sin fallo, con una función de ejemplo para cada una.',
+        'Las garantías ante excepciones con las que se describe la biblioteca estándar: básica (invariantes intactas y sin fugas), fuerte (todo o nada) y sin fallo, con una función de ejemplo para cada una.',
     },
     {
       id: 'copiar-e-intercambiar',
@@ -1699,7 +1698,6 @@ const raii = planificar({
     'guarda-de-ambito',
   ],
   fuentes: [
-    '07-paper-2000-abrahams-exception-safety',
     '07-paper-2001-stroustrup-exception-safety',
     '07-paper-2000-alexandrescu-marginean-scopeguard',
     '07-paper-2019-sommerlad-p0052r10-scope-guard',
@@ -4837,7 +4835,7 @@ const leerCualquierLinea = planificar({
   ],
   prerrequisitos: ['declaradores', 'categorias-de-valor', 'especializar-y-sobrecargar', 'conceptos'],
   dialogaCon: ['analisis-semantico', 'investigar-una-duda', 'leer-ensamblador'],
-  hitos: ['ms-2026-atlas-origin-synthesis'],
+  hitos: [],
   seccionesOrigen: [46, 47, 48, 49],
   laboratorios: ['lab05'],
   laminas: ['lam-cinco-analisis'],

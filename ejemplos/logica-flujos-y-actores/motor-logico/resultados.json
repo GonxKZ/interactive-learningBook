@@ -1,0 +1,101 @@
+{
+  "id": "logica-flujos-y-actores/motor-logico",
+  "huella": "40a60137b2ea58e34e3f4d7fb5d2e23e8b4d8653523437b6fde31ccdbbaa70d8",
+  "huellas": {
+    "manifiesto": "2c45e1c19097e91adb36c73f46949e1c598da15ec5cc972600fa28236b39ebfc",
+    "archivos": [
+      {
+        "nombre": "junta.pl",
+        "huella": "e1ae26c3c8de75fa9e84851864f9fed5f97ddf32f2950eaa39b48bef1015135b"
+      },
+      {
+        "nombre": "familia.pl",
+        "huella": "1df046fd498f2185fcb25a02f7b93ceb3bcde6eadf9a3ea9bb77ef7c22be7dae"
+      },
+      {
+        "nombre": "sin-fin.pl",
+        "huella": "a5b9c81666206f49297b450d25abd5ca2e623375e31cf4646bd58d24fd14fb7c"
+      },
+      {
+        "nombre": "ordena.pl",
+        "huella": "6ab2d9420ffd6b9e3186d9bc802b5d39ecde4619a24b82893ab201eba61bd75f"
+      },
+      {
+        "nombre": "al-reves.pl",
+        "huella": "fc909318da8e15130128642f5a0c31fdba8885c1f37d12e91f3117e14cf55ab2"
+      },
+      {
+        "nombre": "motor.py",
+        "huella": "5739f0dfa76ec3a3e4ee64275347d94e963877ab72b8f4ce656262f41480e3e4"
+      },
+      {
+        "nombre": "unificar.py",
+        "huella": "062b1952a35fbad1ac92309d4485b6392c0403947b7e362a23193ad837f9f718"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:42.885Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ida",
+      "orden": "python3 motor.py junta.pl 'junta([a, b], [c], Z)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Z = [a, b, c]\n(3 pasos, y hasta 0 alternativas esperando)\n",
+      "errores": ""
+    },
+    {
+      "id": "vuelta",
+      "orden": "python3 motor.py junta.pl 'junta(X, Y, [a, b, c])'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "X = []  Y = [a, b, c]\nX = [a]  Y = [b, c]\nX = [a, b]  Y = [c]\nX = [a, b, c]  Y = []\n(4 pasos, y hasta 1 alternativas esperando)\n",
+      "errores": ""
+    },
+    {
+      "id": "unificar",
+      "orden": "python3 unificar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "junta([a, b], [c], Z)  con  junta([X|R], Y, [X|S])\n  X = a, R = [b], Y = [c], Z = [X|S]\npar(X, X)  con  par(a, b)\n  no se puede\npar(X, b)  con  par(a, Y)\n  X = a, Y = b\nX  con  [a|X]\n  X = [a|X]\n",
+      "errores": ""
+    },
+    {
+      "id": "traza",
+      "orden": "python3 motor.py familia.pl 'antepasado(ana, Y)' --traza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  1  antepasado(ana, Y)\n  2  tuvo(ana, Y_1)\nY = benito\n  3  tuvo(ana, Z_1), antepasado(Z_1, Y_1)\n  4  antepasado(benito, Y_1)\n  5  tuvo(benito, Y_4)\nY = carla\nY = diego\n  6  tuvo(benito, Z_4), antepasado(Z_4, Y_4)\n  7  antepasado(carla, Y_4)\n  8  tuvo(carla, Y_7)\nY = elena\n  9  tuvo(carla, Z_7), antepasado(Z_7, Y_7)\n 10  antepasado(elena, Y_7)\n 11  tuvo(elena, Y_10)\n 12  tuvo(elena, Z_10), antepasado(Z_10, Y_10)\n 13  antepasado(diego, Y_4)\n 14  tuvo(diego, Y_13)\n 15  tuvo(diego, Z_13), antepasado(Z_13, Y_13)\n(15 pasos, y hasta 2 alternativas esperando)\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-fin",
+      "orden": "python3 motor.py sin-fin.pl 'antepasado(ana, Y)' --tope 2>&1 | cat",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "parado en el paso 1000, con 1001 objetivos por resolver\n",
+      "errores": ""
+    },
+    {
+      "id": "ordena",
+      "orden": "python3 motor.py ordena.pl 'ordena([6, 5, 4, 3, 2, 1], Y)' --una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Y = [1, 2, 3, 4, 5, 6]\n(8337 pasos, y hasta 7 alternativas esperando)\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "python3 motor.py al-reves.pl 'ordena([6, 5, 4, 3, 2, 1], Y)' --una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Y = [1, 2, 3, 4, 5, 6]\n(151 pasos, y hasta 37 alternativas esperando)\n",
+      "errores": ""
+    }
+  ]
+}

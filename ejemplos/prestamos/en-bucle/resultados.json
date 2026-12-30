@@ -1,0 +1,41 @@
+{
+  "id": "prestamos/en-bucle",
+  "huella": "f48553f66c8ed42b07920d8599832ee4425f10536fed60ed1589ecd9fc5d2f9d",
+  "huellas": {
+    "manifiesto": "26e6d40a14cdae4f11223003c0c843251f5cc4d75c0afb8679a3ce1f203e5202",
+    "archivos": [
+      {
+        "nombre": "permisos.rs",
+        "huella": "79d60e50e3477f76e51a78bde37db1becbed48b2316b0c75bc3474d5835b2f81"
+      },
+      {
+        "nombre": "permisos-bien.rs",
+        "huella": "88a187ff0b05230023585f258927aeb65ce47f48f5c1125c2dd89ab601c88042"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:41:31.710Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "indices",
+      "orden": "rustc --edition 2024 permisos.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `notas` as mutable more than once at a time\n --> permisos.rs:5:28\n  |\n5 |         permisos.push(&mut notas[i]);\n  |         --------           ^^^^^ `notas` was mutably borrowed here in the previous iteration of the loop\n  |         |\n  |         first borrow used here, in later iteration of loop\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "iter-mut",
+      "orden": "rustc --edition 2024 permisos-bien.rs && ./permisos-bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[8, 9, 10]\n",
+      "errores": ""
+    }
+  ]
+}

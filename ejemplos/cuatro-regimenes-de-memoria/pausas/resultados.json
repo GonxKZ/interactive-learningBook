@@ -1,0 +1,70 @@
+{
+  "id": "cuatro-regimenes-de-memoria/pausas",
+  "huella": "05f7338653ff1cd4793e54a062ebbeeab55b1de12103a90fa2cb334cc044db05",
+  "huellas": {
+    "manifiesto": "5df5ba77c62f87af62f267753c4657980004f25d43c06478a9a0d444fc140380",
+    "archivos": [
+      {
+        "nombre": "Arbol.java",
+        "huella": "ac324351c442c4169201688ed2f483033aa443575b9831a7ee7705d66853c40a"
+      },
+      {
+        "nombre": "resume.py",
+        "huella": "1c1b0242236f8367c242ed14406df1171de3bcd91242066eaf4ba3224d3f989d"
+      },
+      {
+        "nombre": "soltar.c",
+        "huella": "921405b756252655657d5dffed392fd1018dc1ea1ecdc9b6776659165dbe76cc"
+      },
+      {
+        "nombre": "medir.py",
+        "huella": "8800f006aed3ae831bec9f45a7590dfae2f709871746074a7013f3d6d0175313"
+      },
+      {
+        "nombre": "tres.txt",
+        "huella": "252936ff1990dbbad4eb5935c1db842b5ccfca58f381ec6d9eadd779e4f9fff8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:49:49.388Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.36
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac Arbol.java && for g in Serial G1 Z; do java -XX:+Use\"$g\"GC $([ $g = Z ] && echo -XX:+ZGenerational) -Xmx256m -Xlog:gc,gc+phases:file=r Arbol > n; python3 resume.py $g < r; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Serial    22 pausas, la de en medio 1.25 ms, la mayor 102.51 ms\nG1        12 pausas, la de en medio 6.35 ms, la mayor 71.57 ms\nZ         99 pausas, la de en medio 0.03 ms, la mayor 0.06 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "procesador",
+      "orden": "javac Arbol.java && python3 medir.py 3 < tres.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            programa   núcleo     memoria   fallos de página\nSerial                        1.38 s   0.23 s     136 MiB              29947\nG1                            1.42 s   0.40 s     216 MiB              50617\nZGC                           2.73 s   0.96 s     302 MiB              76938\n",
+      "errores": ""
+    },
+    {
+      "id": "soltar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltar.c -o s && ./s",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "soltar 524287 nodos: 25.2 ms\n",
+      "errores": ""
+    }
+  ]
+}

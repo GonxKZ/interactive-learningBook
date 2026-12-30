@@ -1,0 +1,43 @@
+{
+  "id": "rx-integrar-en-soa",
+  "titulo": "El mismo bucle con las partículas enteras y en columnas",
+  "archivo": "mover.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -march=znver4 -ffp-contract=off"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "p[i].x += p[i].vx * DT;",
+      "texto": "Entre la `x` de una partícula y la de la siguiente hay 64 bytes."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "x[i] += vx[i] * DT;",
+      "texto": "La misma cuenta. Aquí las `x` van una detrás de otra, y las `vx` también."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "p[i].x += p[i].vx * DT;",
+      "contiene": "vmulss",
+      "texto": "Una multiplicación. Las dos letras del final, `ss`, son de *scalar single*, un solo `float`."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "x[i] += vx[i] * DT;",
+      "contiene": "vmulps",
+      "texto": "Dieciséis multiplicaciones a la vez. `ps` es *packed single*, un registro lleno de `float`, y `zmm` es uno de 64 bytes."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "x[i] += vx[i] * DT;",
+      "contiene": "vaddps",
+      "texto": "Las dieciséis sumas, en otra instrucción. Con `-ffp-contract=off` el compilador no las junta con las multiplicaciones, y se redondea dos veces, como en la otra versión."
+    }
+  ]
+}

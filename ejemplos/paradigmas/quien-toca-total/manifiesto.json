@@ -1,0 +1,40 @@
+{
+  "id": "paradigmas/quien-toca-total",
+  "titulo": "Dos funciones que comparten una variable",
+  "archivos": [
+    "total.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con avisos y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra total.c -o total && ./total",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a la izquierda: 173"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 total.c -o total",
+    "programa": "./total",
+    "comentarios": [
+      {
+        "en": "energia_a_la_derecha(v, 8);",
+        "texto": "`total` está en las variables estáticas y vale 0. Ninguna de las dos funciones lo recibe: lo encuentran por su nombre."
+      },
+      {
+        "en": "energia_a_la_izquierda(v, 8);",
+        "texto": "`total` ya no vale 0. La función que viene ahora no lo sabe, y nada en esta línea lo dice."
+      },
+      {
+        "en": "if (v[i] < 0) total += v[i] * v[i];",
+        "texto": "Suma encima de los 54 que dejó la otra función."
+      }
+    ]
+  }
+}

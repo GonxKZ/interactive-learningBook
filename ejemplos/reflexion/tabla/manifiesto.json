@@ -1,0 +1,32 @@
+{
+  "id": "reflexion/tabla",
+  "titulo": "Una lista de nombres y un estado de más",
+  "archivos": [
+    "estados.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra estados.cpp -o estados && ./estados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "corriendo"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra estados.cpp -o estados && ./estados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "corriendo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

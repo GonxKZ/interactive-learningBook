@@ -1,0 +1,76 @@
+{
+  "id": "clases/reparto",
+  "titulo": "El cero que se escribe en un sitio y mata al programa en otro",
+  "archivos": [
+    "suelta.hpp",
+    "suelta.cpp",
+    "principal.cpp",
+    "fraccion.hpp",
+    "con-clase.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "suelta",
+      "titulo": "Repartir la harina con una struct",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g suelta.cpp principal.cpp -o suelta && stdbuf -oL ./suelta",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGFPE"
+      }
+    },
+    {
+      "id": "donde-muere",
+      "titulo": "Preguntarle a gdb dónde ha muerto",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex run -ex bt ./suelta 2>/dev/null | grep -E '^(Program|#)' | sed -E 's/0x[0-9a-f]+ in //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gramos"
+        }
+      }
+    },
+    {
+      "id": "sospechosas",
+      "titulo": "Las líneas que nombran el denominador",
+      "orden": "grep -nw den suelta.cpp principal.cpp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f.den = f.den * entre"
+        }
+      }
+    },
+    {
+      "id": "con-clase",
+      "titulo": "Repartir la harina con una clase",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g con-clase.cpp -o con-clase && stdbuf -oL ./con-clase",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "donde-lanza",
+      "titulo": "Preguntarle a gdb quién lanza la excepción",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'catch throw' -ex run -ex bt ./con-clase 2>/dev/null | grep -E '^#[12]' | sed -E 's/  0x[0-9a-f]+ in / /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Fraccion::repartir"
+        }
+      }
+    },
+    {
+      "id": "sospechosas-ahora",
+      "titulo": "Las líneas que nombran el denominador, con la clase",
+      "orden": "grep -n den_ con-clase.cpp fraccion.hpp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "den_ = den_ * entre"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

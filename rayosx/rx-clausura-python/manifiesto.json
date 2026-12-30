@@ -1,0 +1,6 @@
+{
+  "id": "rx-clausura-python",
+  "titulo": "Una función que recuerda, en las instrucciones de CPython",
+  "archivo": "recuerda.py",
+  "capas": [{ "id": "bytecode", "genera": "bytecode-cpython" }]
+}

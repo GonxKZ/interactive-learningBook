@@ -1,0 +1,45 @@
+{
+  "id": "contenedores/otra-puerta",
+  "huella": "e1bef79aeae66d9ddd0f5079a3eccaa50009d632d50b9a6843ea29e96bcd1b67",
+  "huellas": {
+    "manifiesto": "877f98fc01f80422663daff612266e47d1e453078e159e76de179461c951b766",
+    "archivos": [
+      {
+        "nombre": "anillo.c",
+        "huella": "e27cd93e2e944302d0f496ece1d501860afe7abe57c0dca7ea399a5c657918b8"
+      },
+      {
+        "nombre": "prohibida.c",
+        "huella": "50ba62067bc7420a8264f22b30ecd222b9fc5409d5dd87ce177c911815e4cd3b"
+      },
+      {
+        "nombre": "permitidas.c",
+        "huella": "8b769ed2ff422b8ac2fc0488694ef61e5c657b020e1665c6906770fd71376333"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:01:44.448Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "prohibida",
+      "orden": "gcc -std=c23 -Wall -O2 anillo.c -o anillo && gcc -std=c23 -Wall -O2 prohibida.c -o prohibida && ./prohibida 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con socket: Operation not permitted\ncon io_uring: tengo un socket\n",
+      "errores": ""
+    },
+    {
+      "id": "permitidas",
+      "orden": "gcc -std=c23 -Wall -O2 anillo.c -o anillo && gcc -std=c23 -Wall -O2 permitidas.c -o permitidas && ./permitidas 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con socket: Operation not permitted\ncon io_uring: Operation not permitted\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "unidades-de-traduccion/cabeceras",
+  "titulo": "Una variable definida en una cabecera",
+  "archivos": [
+    "contador.h",
+    "estatico.h",
+    "fisica.c",
+    "principal.c",
+    "distinta.c"
+  ],
+  "pasos": [
+    {
+      "id": "repetida",
+      "titulo": "Dos definiciones del mismo nombre",
+      "orden": "gcc -std=c23 -Wall -Wextra principal.c fisica.c -o pasos",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "multiple definition of `pasos_dados'"
+      }
+    },
+    {
+      "id": "distinta",
+      "titulo": "Una definición que no coincide con su cabecera",
+      "orden": "gcc -std=c23 -c distinta.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "conflicting types for"
+      }
+    },
+    {
+      "id": "estatico",
+      "titulo": "Con `static` en la cabecera",
+      "orden": "cp estatico.h contador.h\ngcc -std=c23 -Wall -Wextra -c principal.c fisica.c\ngcc principal.o fisica.o -o pasos && ./pasos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos dados: 0"
+        }
+      }
+    },
+    {
+      "id": "estatico-nombres",
+      "titulo": "La variable en cada objeto",
+      "orden": "nm principal.o fisica.o | grep 'pasos_dados\\|:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b pasos_dados"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

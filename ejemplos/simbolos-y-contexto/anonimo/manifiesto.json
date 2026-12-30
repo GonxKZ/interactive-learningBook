@@ -1,0 +1,44 @@
+{
+  "id": "simbolos-y-contexto/anonimo",
+  "titulo": "Dos archivos con una variable que se llama igual",
+  "determinista": true,
+  "archivos": [
+    "menu.cpp",
+    "tienda.cpp",
+    "menu-anonimo.cpp",
+    "tienda-anonimo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "chocan",
+      "titulo": "Sin espacio de nombres",
+      "orden": "LC_ALL=C g++ -std=c++23 menu.cpp tienda.cpp -o tienda",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "multiple definition of"
+      }
+    },
+    {
+      "id": "anonimos",
+      "titulo": "Cada una en el suyo",
+      "orden": "g++ -std=c++23 -Wall -Wextra menu-anonimo.cpp tienda-anonimo.cpp -o tienda && ./tienda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "menú: 1\ntienda: 1"
+        }
+      }
+    },
+    {
+      "id": "anonimos-clang",
+      "titulo": "Cada una en el suyo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra menu-anonimo.cpp tienda-anonimo.cpp -o tienda && ./tienda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "menú: 1\ntienda: 1"
+        }
+      }
+    }
+  ]
+}

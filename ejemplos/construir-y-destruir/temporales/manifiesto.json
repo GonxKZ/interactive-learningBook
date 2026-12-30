@@ -1,0 +1,21 @@
+{
+  "id": "construir-y-destruir/temporales",
+  "titulo": "Lo que dura un objeto sin nombre",
+  "archivos": [
+    "temporales.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seguir a tres temporales",
+      "orden": "g++ -std=c++23 -Wall -Wextra temporales.cpp -o temporales && ./temporales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue aquí"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

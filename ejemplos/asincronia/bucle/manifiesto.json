@@ -1,0 +1,59 @@
+{
+  "id": "asincronia/bucle",
+  "titulo": "Un bucle de eventos hecho a mano",
+  "archivos": [
+    "bucle.py",
+    "servidor.py",
+    "con_asyncio.py",
+    "prueba.py",
+    "seguidas.py",
+    "con_reloj.py"
+  ],
+  "pasos": [
+    {
+      "id": "a-mano",
+      "titulo": "Con el bucle de este capítulo",
+      "orden": "python3 prueba.py servidor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hilos del servidor: 1"
+        }
+      }
+    },
+    {
+      "id": "asyncio",
+      "titulo": "Con el que trae Python",
+      "orden": "python3 prueba.py con_asyncio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hilos del servidor: 1"
+        }
+      }
+    },
+    {
+      "id": "seguidas",
+      "titulo": "Una detrás de otra, y las dos a la vez",
+      "orden": "python3 seguidas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llega la leche"
+        }
+      }
+    },
+    {
+      "id": "reloj",
+      "titulo": "El bucle, con despertadores",
+      "orden": "python3 con_reloj.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lento 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

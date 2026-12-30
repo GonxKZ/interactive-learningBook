@@ -1,0 +1,14 @@
+{
+  "id": "arboles-lsm/saber-que-no-esta",
+  "titulo": "Cuántas cifras hay que mirar para saber que una cuenta no está",
+  "archivos": ["trie.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Diez mil cuentas al azar en un trie con cien mil",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra trie.cpp -o trie && ./trie",
+      "espera": { "clase": "exito", "salida": { "contiene": "5 cifras:" } }
+    }
+  ],
+  "determinista": true
+}

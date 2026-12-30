@@ -126,7 +126,11 @@ const QUE_ES: Readonly<Record<Tipo['clase'], string>> = {
 };
 
 /** La pieza que hay en un lugar de la memoria: la partícula entera si el puntero lleva a una. */
-function piezaEn(objetos: Maquina['objetos'], { objeto, casilla }: Lugar, hacia: Tipo): IdPieza | null {
+export function piezaEn(
+  objetos: Maquina['objetos'],
+  { objeto, casilla }: Lugar,
+  hacia: Tipo,
+): IdPieza | null {
   const tipo = objetos[objeto]?.tipo;
   if (tipo === undefined) return null;
   if (tipo.clase !== 'array') return `llamada-${objeto}`;

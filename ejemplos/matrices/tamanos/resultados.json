@@ -1,0 +1,58 @@
+{
+  "id": "matrices/tamanos",
+  "huella": "4a6484d3cd6559a128b346c5406da861dc9e5f19c1ddc0d72a3171b01ec81de4",
+  "huellas": {
+    "manifiesto": "f2927bf61b4770b0312c70d5d3d3563ef30942b8caa9a01ae4506fd25b6ffba8",
+    "archivos": [
+      {
+        "nombre": "por-warps.cu",
+        "huella": "04e7c919116ea9d846d6ce3c3a3de71a53b4b9aab21497c6c72c97e434fdd6b9"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "8c75e984afd9b4a67bf48b57537e14ce34674ed58020d5b98360ecc8f8a8f6f6"
+      },
+      {
+        "nombre": "cual.cu",
+        "huella": "42bd578f8a882f43355f9ce80105e4e5e2d9ef4fa40ee938ea2b57b56406dc02"
+      },
+      {
+        "nombre": "nombres.py",
+        "huella": "47ef396dec79bb19af8d19358dcfe6a056da6be5ada29830dd3748e695d3c4ad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:21:59.696Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 57.82
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -lcublas -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  lado      version 7, us         cuBLAS, us    TFLOP/s\n   128                 36                 25       0.17\n   256                 58                 28       1.21\n   512                110                 66       4.10\n  1024                302                309       6.94\n  2048               2245               2044       8.41\n  4096              10922               9581      14.35\n",
+      "errores": ""
+    },
+    {
+      "id": "cuales",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cual.cu -lcublas -o cual && nsys profile -t cuda -o registro ./cual > /dev/null 2>&1 && nsys export -t sqlite -q true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 nombres.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "filas x columnas x K kernel                                                      bloques  hilos   KiB\n64 x 64 x 64         ampere_sgemm_64x32_sliced1x4_nn                          1 x 2 x 16    256  25.0\n                     splitKreduce_kernel                                       2 x 4 x 1    512   0.0\n128 x 128 x 128      ampere_sgemm_32x32_sliced1x4_nn                           4 x 4 x 1    128  32.0\n512 x 512 x 512      ampere_sgemm_128x64_nn                                    4 x 8 x 2    128  12.2\n4096 x 4096 x 4096   ampere_sgemm_128x64_nn                                  32 x 64 x 1    128  12.2\n4096 x 4096 x 64     ampere_sgemm_64x64_nn                                   64 x 64 x 1     64   8.2\n128 x 128 x 262144   ampere_sgemm_128x64_nn                                   1 x 2 x 36    128  12.2\n                     splitKreduce_kernel                                       4 x 8 x 1    512   0.0\n4096^3 con TF32      cutlass_80_tensorop_s1688gemm_128x128_32x3_nn_align4    256 x 4 x 1    128  96.0\n",
+      "errores": ""
+    }
+  ]
+}

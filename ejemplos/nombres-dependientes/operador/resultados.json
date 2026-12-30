@@ -1,0 +1,54 @@
+{
+  "id": "nombres-dependientes/operador",
+  "huella": "8ff0833ea392c8ca4b987ba66fb34df7f1f52796e82840c110be3d43ef232aa6",
+  "huellas": {
+    "manifiesto": "451598ef042f59e2e1b7b1a856fd844ed5a8a491cd59ca9801ae0d767d10a0ab",
+    "archivos": [
+      {
+        "nombre": "pareja.cpp",
+        "huella": "3ead97d58da3c77ba359889d8c4c47f7f9aab93b020daeb8d408dc5116499655"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:57:49.148Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "propio",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPROPIO pareja.cpp -o pareja && ./pareja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(1, 7)\n(1, 7)\n(2, 9)\n",
+      "errores": ""
+    },
+    {
+      "id": "propio-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPROPIO pareja.cpp -o pareja && ./pareja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(1, 7)\n(1, 7)\n(2, 9)\n",
+      "errores": ""
+    },
+    {
+      "id": "par",
+      "orden": "g++ -std=c++23 -c pareja.cpp 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/include/c++/15/bits/stream_iterator.h:250:20: error: no match for ‘operator<<’ (operand types are ‘std::ostream_iterator<std::pair<int, int> >::ostream_type’ {aka ‘std::basic_ostream<char>’} and ‘const std::pair<int, int>’)\n  250 |         *_M_stream << __value;\n      |         ~~~~~~~~~~~^~~~~~~~~~\n",
+      "errores": ""
+    },
+    {
+      "id": "par-clang",
+      "orden": "clang++ -std=c++23 -c pareja.cpp 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stream_iterator.h:250:13: error: invalid operands to binary expression ('ostream_type' (aka 'basic_ostream<char, std::char_traits<char>>') and 'const std::pair<int, int>')\n  250 |         *_M_stream << __value;\n      |         ~~~~~~~~~~ ^  ~~~~~~~\n",
+      "errores": ""
+    }
+  ]
+}

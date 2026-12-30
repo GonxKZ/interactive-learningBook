@@ -1,0 +1,46 @@
+{
+  "id": "rx-un-fallo-encogido",
+  "titulo": "El resto de una división, en dos procesadores",
+  "archivo": "resto.c",
+  "capas": [
+    {
+      "id": "x86",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -Os"
+    },
+    {
+      "id": "arm",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -Os"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86",
+      "de": "a % b",
+      "contiene": "cqto",
+      "texto": "Alarga `a` a 128 bits, que es como lo pide la división."
+    },
+    {
+      "capa": "x86",
+      "de": "a % b",
+      "contiene": "idivq",
+      "texto": "Calcula el cociente y el resto a la vez. El cociente de −2⁶³ entre −1 es 2⁶³ y no cabe, así que el procesador para el programa, aunque aquí solo se quisiera el resto."
+    },
+    {
+      "capa": "arm",
+      "de": "a % b",
+      "contiene": "sdiv",
+      "texto": "Da solo el cociente. Si no cabe, deja −2⁶³ y sigue."
+    },
+    {
+      "capa": "arm",
+      "de": "a % b",
+      "contiene": "msub",
+      "texto": "Saca el resto con una multiplicación y una resta. Con esos dos números sale cero, que es lo que pide L."
+    }
+  ]
+}

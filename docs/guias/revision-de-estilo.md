@@ -12,7 +12,7 @@ pnpm prosa contenido/disecciones             # una carpeta, con sus subcarpetas
 pnpm prosa --json contenido                  # lo mismo, para otra herramienta
 ```
 
-Sin rutas revisa solo lo que cambia tu rama: lo que has confirmado desde que se separó de `main`, lo que está sin confirmar y los archivos nuevos que git todavía no sigue. Con `--todo` revisa el libro entero, que es `contenido/`, las fichas de `datos/textos/`, los manifiestos de `ejemplos/` y los textos de laboratorios e instrumentos.
+Sin rutas revisa solo lo que cambia tu rama: lo que has confirmado desde que se separó de `main`, lo que está sin confirmar y los archivos nuevos que git todavía no sigue. Con `--todo` revisa el libro entero, que es `contenido/`, las fichas de `datos/textos/` y de `datos/anadidas/`, los manifiestos de `ejemplos/` y los textos de laboratorios e instrumentos.
 
 Si la rama toca las reglas, la forma de leer los archivos o un término de la ontología, puede cambiar lo que se dice de textos que nadie ha tocado. La orden lo avisa al terminar, y entonces hay que pasar también `--todo`. Si git no sabe decir de dónde sale la rama, falla y lo cuenta: no es lo mismo que no haber cambiado nada.
 
@@ -343,7 +343,7 @@ Mejor: «de 1000 a 1200 pesetas».
 
 Una coma también puede separar millares, a la inglesa. Dos grupos («1,048,576») no pueden ser otra cosa y saltan. Uno solo («1,024») no se ve, porque también es un decimal bien escrito.
 
-Un punto entre cifras también puede ser una versión o un apartado, así que un decimal con punto solo salta si detrás va una unidad («2.5 GHz»). Cinco cifras seguidas saltan si se está contando algo («65536 páginas») y callan si son un nombre («el 80386», «ISO 14882»). Las asignaturas del MIT («6.172») se reconocen si la frase dice que lo son.
+Un punto entre cifras también puede ser una versión o un apartado, así que un decimal con punto solo salta si detrás va una unidad (`2.5 GHz`). Cinco cifras seguidas saltan si se está contando algo (`65536 páginas`) y callan si son un nombre («el 80386», «ISO 14882»). Las asignaturas del MIT («6.172») se reconocen si la frase dice que lo son.
 
 #### `linea-de-separacion`
 

@@ -1,0 +1,41 @@
+{
+  "id": "lifetimes/fantasma",
+  "titulo": "Un campo que no ocupa",
+  "archivos": [
+    "sin-usar.rs",
+    "con-marca.rs",
+    "protege.rs"
+  ],
+  "pasos": [
+    {
+      "id": "sin-usar",
+      "titulo": "Un parámetro que nadie usa",
+      "orden": "rustc --edition 2024 sin-usar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0392]"
+      }
+    },
+    {
+      "id": "con-marca",
+      "titulo": "Con PhantomData",
+      "orden": "rustc --edition 2024 con-marca.rs && ./con-marca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Some(9), 16 bytes"
+        }
+      }
+    },
+    {
+      "id": "protege",
+      "titulo": "Soltar el vector antes de tiempo",
+      "orden": "rustc --edition 2024 protege.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0505]"
+      }
+    }
+  ],
+  "determinista": true
+}

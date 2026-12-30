@@ -1,0 +1,21 @@
+{
+  "id": "punteros-inteligentes/trozo",
+  "titulo": "Un shared_ptr a un miembro",
+  "archivos": [
+    "trozo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La partícula vive por su x",
+      "orden": "g++ -std=c++23 -Wall -Wextra trozo.cpp -o trozo && ./trozo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x vale 3, y lo tiene 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

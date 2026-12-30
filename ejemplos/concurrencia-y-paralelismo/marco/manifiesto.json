@@ -1,0 +1,44 @@
+{
+  "id": "concurrencia-y-paralelismo/marco",
+  "titulo": "Lo que guarda una corutina",
+  "archivos": [
+    "marco.cpp",
+    "reanudar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con-gcc",
+      "titulo": "Los tres marcos, con GCC",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra marco.cpp -o marco && ./marco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pide 40 bytes"
+        }
+      }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "Los mismos, con Clang",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra marco.cpp -o marco && ./marco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pide 32 bytes"
+        }
+      }
+    },
+    {
+      "id": "reanudar",
+      "titulo": "Lo que tarda una vuelta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra reanudar.cpp -o reanudar && ./reanudar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una ida y vuelta"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

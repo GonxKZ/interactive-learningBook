@@ -1,0 +1,30 @@
+---
+/**
+ * Dos cronologías con los hitos de la biblioteca: una larga, de quién se ocupa de devolver la memoria, y una
+ * corta con las fechas de cada momento, que son de las de prueba.
+ */
+import { libroConHistoria } from '../../../pruebas/editorial/libro-con-historia.ts';
+import Cronologia from './Cronologia.astro';
+import Editorial from './Editorial.astro';
+
+const libro = await libroConHistoria();
+---
+
+<section class="muestra-editorial" aria-labelledby="muestra-cronologia">
+  <h2 id="muestra-cronologia">Cronologías</h2>
+  <Editorial libro={libro} capitulo="ambito-y-vida" terminos="incrustados">
+    <Cronologia
+      hitos={[
+        'ms-1960-mccarthy-lisp-gc',
+        'ms-1984-dijkstra-baker-ungar-gc-evolution',
+        'ms-1988-boehm-conservative-gc',
+        'ms-2002-linear-affine-types-cyclone',
+        'ms-2004-bacon-unified-theory-gc',
+        'ms-2015-rust-ownership-borrow-checker',
+        'ms-2023-zgc-valhalla-modern-jvm',
+      ]}
+    />
+    <p>Entre una y otra hay texto.</p>
+    <Cronologia hitos={['ms-1960-algol60-bnf-blocks', 'ms-1972-ritchie-c-language']} />
+  </Editorial>
+</section>

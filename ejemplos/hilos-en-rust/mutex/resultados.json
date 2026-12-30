@@ -1,0 +1,66 @@
+{
+  "id": "hilos-en-rust/mutex",
+  "huella": "2045c65ac596b44d0f1058384a7489aacad76e2ff5c4bcaa9e0d3c5dfacbc540",
+  "huellas": {
+    "manifiesto": "2a9186e133957993699a1da5d60151b0addb1df1dff14b6ade033cd7f460ea04",
+    "archivos": [
+      {
+        "nombre": "total.rs",
+        "huella": "d90e427df8e14efeb4093571ba2ec56877e38e6323b007fd9acbbee17ef9ab9a"
+      },
+      {
+        "nombre": "se-escapa.rs",
+        "huella": "f4a4dde056f01bc03dbd43d16ec9b873ae7a0cc79e6bf624210dcf0b38e27897"
+      },
+      {
+        "nombre": "olvido.cpp",
+        "huella": "31392a852990cd85f0a9da0915bcd402b8731f354aadc5e0ed6a387b1409d846"
+      },
+      {
+        "nombre": "lectores.rs",
+        "huella": "3c80ac13f3b4039a9ee7b216e6b5fa41ce04f7a3463b360aa391f361ff3dcf34"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:37:34.636Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "total",
+      "orden": "rustc --edition 2024 total.rs && ./total",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4000000\n",
+      "errores": ""
+    },
+    {
+      "id": "se-escapa",
+      "orden": "rustc --edition 2024 se-escapa.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `dentro` does not live long enough\n --> se-escapa.rs:7:10\n  |\n5 |     let primera = {\n  |         ------- borrow later stored here\n6 |         let dentro = notas.lock().unwrap();\n  |             ------ binding `dentro` declared here\n7 |         &dentro[0]\n  |          ^^^^^^ borrowed value does not live long enough\n8 |     };\n  |     - `dentro` dropped here while still borrowed\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "olvido",
+      "orden": "g++ -std=c++23 -Wall -Wextra olvido.cpp -o olvido && ./olvido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    },
+    {
+      "id": "lectores",
+      "orden": "rustc --edition 2024 lectores.rs && ./lectores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leyendo 100 y 250\n¿se puede escribir? false\n¿y ahora? true\n",
+      "errores": ""
+    }
+  ]
+}

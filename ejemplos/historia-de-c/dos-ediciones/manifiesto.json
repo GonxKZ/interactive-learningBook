@@ -1,0 +1,48 @@
+{
+  "id": "historia-de-c/dos-ediciones",
+  "titulo": "El mismo archivo compila en una edición de C y en otra no",
+  "archivos": [
+    "area.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, sin elegir edición",
+      "orden": "gcc area.c -o area && ./area",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "too many arguments to function"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang, sin elegir edición",
+      "orden": "clang area.c -o area && ./area",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "too many arguments in call"
+      }
+    },
+    {
+      "id": "gcc-c17",
+      "titulo": "GCC con C17",
+      "orden": "gcc -std=c17 -Wall -Wextra area.c -o area && ./area",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12"
+        }
+      }
+    },
+    {
+      "id": "clang-c23",
+      "titulo": "Clang con C23",
+      "orden": "clang -std=c23 area.c -o area && ./area",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "too many arguments to function call"
+      }
+    }
+  ],
+  "determinista": true
+}

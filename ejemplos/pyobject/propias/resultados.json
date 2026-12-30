@@ -1,0 +1,54 @@
+{
+  "id": "pyobject/propias",
+  "huella": "05f916f9cd32e887bd55ff68ed8562e574447738e073d734eb7fca922edcb2d0",
+  "huellas": {
+    "manifiesto": "3d62d669f5d31cbdba66856b0d2a5333486571d9f898135a3d06592a6f9b4bbf",
+    "archivos": [
+      {
+        "nombre": "prestar.c",
+        "huella": "a3cc0b2b2a68c1e2ec14cb0f9bd457c7c99799c9380959ed20ec6eab7cb29ebe"
+      },
+      {
+        "nombre": "usar.py",
+        "huella": "72b2bb32ead9a18c42fbe9966a77e6aa581f7057da8e733b311de6d280ee7972"
+      },
+      {
+        "nombre": "romper.py",
+        "huella": "2cf99d0dee7cbd674e00b63e111cb41ca977c97802bdc65779541fddb3efcb07"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:17.180Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -shared -fPIC -Wall -O2 $(python3-config --includes) prestar.c -o prestar.so",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "usar",
+      "orden": "python3 usar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bien -> 2 referencias\nfuga -> 102 referencias\n",
+      "errores": ""
+    },
+    {
+      "id": "romper",
+      "orden": "python3 romper.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se va la partícula\nla caja sigue teniendo 1\n",
+      "errores": ""
+    }
+  ]
+}

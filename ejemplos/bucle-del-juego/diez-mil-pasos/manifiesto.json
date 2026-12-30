@@ -1,0 +1,95 @@
+{
+  "id": "bucle-del-juego/diez-mil-pasos",
+  "titulo": "La huella de 256 partículas después de diez mil pasos",
+  "archivos": [
+    "particulas.c",
+    "separacion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "titulo": "Dos ejecuciones",
+      "orden": "gcc -std=c23 -ffp-contract=off -O2 particulas.c -o libro -lm && for vez in 1 2; do ./libro 256 10000 2026 | sha256sum; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a0c269def086e9d030789c066535bc755b742c7a7fca3b0835ff0547ab370127"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "sin-optimizar",
+      "titulo": "Sin optimizar",
+      "orden": "gcc -std=c23 -ffp-contract=off -O0 particulas.c -o lenta -lm && ./lenta 256 10000 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a0c269def086e9d030789c066535bc755b742c7a7fca3b0835ff0547ab370127"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "Con otro compilador",
+      "orden": "clang -std=c23 -ffp-contract=off -O2 particulas.c -o otra -lm && ./otra 256 10000 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a0c269def086e9d030789c066535bc755b742c7a7fca3b0835ff0547ab370127"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "fast-math",
+      "titulo": "Con -ffast-math",
+      "orden": "gcc -std=c23 -O2 -ffast-math particulas.c -o rapida -lm && ./rapida 256 10000 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a0c269def086e9d030789c066535bc755b742c7a7fca3b0835ff0547ab370127"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "a-medida",
+      "titulo": "Para este procesador",
+      "orden": "gcc -O2 -march=znver4 particulas.c -o a-medida -lm && ./a-medida 256 10000 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "  -"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "cuanto-se-separan",
+      "titulo": "Cuánto se separan las dos",
+      "orden": "g++ -std=c++23 -O2 separacion.cpp -o separacion && for pasos in 1 10 100 200 300 1000; do ./libro 256 $pasos 2026 > uno.txt; ./a-medida 256 $pasos 2026 > otro.txt; echo -n \"$pasos pasos: \"; ./separacion uno.txt otro.txt; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "300 pasos: 256 de 256"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,44 @@
+{
+  "id": "construir-y-destruir/carta",
+  "huella": "7fc6f228703a7e53f719ad259e8ae70b150c9a08e92e463928d3a54bbcd093f7",
+  "huellas": {
+    "manifiesto": "91e0a2431a18dc0293c29f702d6d56948d9ca117dc0a2160f7022b33ea4236e7",
+    "archivos": [
+      {
+        "nombre": "carta.cpp",
+        "huella": "c082593fda048479dae661c49c8cfe86207e3ca56461857fe3c6f45cf54ec2dc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:23:27.925Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.7
+  },
+  "pasos": [
+    {
+      "id": "con-malloc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g carta.cpp -o carta && stdbuf -oL ./carta",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "hay sitio para una carta\n",
+      "errores": ""
+    },
+    {
+      "id": "con-new",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_NEW carta.cpp -o carta && ./carta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hay sitio para una carta\nhola\n",
+      "errores": ""
+    }
+  ]
+}

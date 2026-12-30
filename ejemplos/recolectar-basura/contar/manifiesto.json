@@ -1,0 +1,33 @@
+{
+  "id": "recolectar-basura/contar",
+  "titulo": "Lo que se escribe para llevar las cuentas",
+  "archivos": [
+    "prestada.py",
+    "diferido.py"
+  ],
+  "pasos": [
+    {
+      "id": "prestada",
+      "titulo": "Las cuentas de CPython 3.14",
+      "orden": "python3 prestada.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LOAD_FAST_BORROW"
+        }
+      }
+    },
+    {
+      "id": "diferido",
+      "titulo": "Todas las cuentas, o solo las del montón",
+      "orden": "python3 diferido.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "solo las del montón: 60"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

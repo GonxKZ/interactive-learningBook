@@ -65,7 +65,10 @@ export type Suceso =
   | {
       readonly tipo: 'avanza';
       readonly puertas: number;
+      /** Los hilos que están a la vista en la mesa. */
       readonly cambios: readonly Cambio[];
+      /** Cuántos más han cambiado dentro de las cajas. */
+      readonly dentro: number;
       readonly quieto: boolean;
       readonly piezas: readonly string[];
     }

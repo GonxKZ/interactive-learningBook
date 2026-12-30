@@ -1,0 +1,6 @@
+{
+  "id": "rx-continuacion-jvm",
+  "titulo": "Pararse a tres llamadas de profundidad, en bytecodes",
+  "archivo": "Parada.java",
+  "capas": [{ "id": "bytecode", "genera": "bytecode-jvm" }]
+}

@@ -1,0 +1,16 @@
+suma_cuadrados(hasta)
+  s = copia 0
+  i.cuenta = copia 1
+  i.limite = copia hasta
+para.1.mira:
+  %4 = menor_e i.cuenta, i.limite
+  si %4, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta
+  i = copia i.cuenta
+  %6 = mul_e i, i
+  s = suma_e s, %6
+  i.cuenta = suma_e i.cuenta, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve s

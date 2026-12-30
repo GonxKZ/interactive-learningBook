@@ -1,0 +1,26 @@
+{
+  "id": "robo-de-trabajo/coste",
+  "titulo": "Trabajo y profundidad",
+  "archivos": [
+    "coste.h",
+    "coste.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "coste",
+      "titulo": "Un bucle y una ordenación, contados sin ejecutarlos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra coste.cpp -o coste && ./coste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ordena +1048576 +22020096 +2097151 +10\\.5"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

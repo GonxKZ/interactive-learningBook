@@ -1,0 +1,37 @@
+{
+  "id": "antes-de-los-lenguajes/vuelta-fija",
+  "titulo": "La dirección de vuelta, en un sitio fijo de la memoria",
+  "archivos": [
+    "potencia.s"
+  ],
+  "pasos": [
+    {
+      "id": "potencia",
+      "titulo": "Una que se llama a sí misma, con un segundo de paciencia",
+      "orden": "as potencia.s -o potencia.o && ld potencia.o -o potencia && timeout 1 ./potencia",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 124
+      }
+    },
+    {
+      "id": "con-pila",
+      "titulo": "La misma, dejando la vuelta en la pila",
+      "orden": "sed '/pop /d; s/jmp  \\*vuelta(%rip)/ret/' potencia.s > pila.s && as pila.s -o pila.o && ld pila.o -o pila && ./pila",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 9
+      }
+    },
+    {
+      "id": "a-salvo",
+      "titulo": "Con la celda fija, apartando la vuelta de fuera mientras dura la llamada de dentro",
+      "orden": "sed 's/call potencia$/push vuelta(%rip)\\n        call potencia\\n        pop  vuelta(%rip)/' potencia.s > salvo.s && as salvo.s -o salvo.o && ld salvo.o -o salvo && ./salvo",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 9
+      }
+    }
+  ],
+  "determinista": true
+}

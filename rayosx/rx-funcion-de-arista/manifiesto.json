@@ -1,0 +1,52 @@
+{
+  "id": "rx-funcion-de-arista",
+  "titulo": "Las tres aristas de una fila de píxeles, de una en una y de ocho en ocho",
+  "archivo": "arista.cpp",
+  "capas": [
+    {
+      "id": "x86-o1",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O1 -fcf-protection=none"
+    },
+    {
+      "id": "x86-avx2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O3 -mavx2 -fcf-protection=none"
+    },
+    {
+      "id": "arm-neon",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o1",
+      "de": "(a | b | c) >= 0",
+      "contiene": "shrl",
+      "texto": "El bit de más a la izquierda es el signo. Con un `or` de los tres basta mirar uno, y aquí no hay ni una comparación ni un salto."
+    },
+    {
+      "capa": "x86-avx2",
+      "de": "(a | b | c) >= 0",
+      "contiene": "vpcmpgtd",
+      "texto": "La misma pregunta para ocho píxeles a la vez. Sale todo a unos en los que están dentro y todo a ceros en los demás."
+    },
+    {
+      "capa": "x86-avx2",
+      "de": "cuantos +=",
+      "contiene": "vpsubd",
+      "texto": "Todo a unos es −1. Restarlo es sumar uno en cada píxel que está dentro."
+    },
+    {
+      "capa": "arm-neon",
+      "de": "(a | b | c) >= 0",
+      "contiene": "cmge\tv19.4s",
+      "texto": "Los registros de NEON tienen 128 bits y caben cuatro píxeles. El compilador hace dos grupos en cada vuelta, y por eso está todo dos veces."
+    }
+  ]
+}

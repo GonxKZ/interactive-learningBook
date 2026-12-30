@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Final, PiezaViva, Prediccion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { iniciar, reducir } from './controlador.ts';
+import { enPeligro, iniciar, reducir } from './controlador.ts';
 import type { Estado, Suceso } from './controlador.ts';
 import registrado, { instrumento } from './instrumento.ts';
 
@@ -110,7 +110,12 @@ test.each(casos)('%o se cuenta así', (suceso, texto) => {
 
 test('la narración nombra lo que cambia', () => {
   const piezas = (suceso: Suceso): readonly string[] => motor.narrar(suceso).piezas;
-  expect(piezas({ tipo: 'pide', pagina: 1, valor: 'b2' })).toEqual(['cuentas', 'mapa/pagina-1']);
+  expect(piezas({ tipo: 'pide', pagina: 1, valor: 'b2' })).toEqual([
+    'pedidos',
+    'memoria',
+    'cuentas',
+    'mapa/pagina-1',
+  ]);
   expect(piezas({ tipo: 'borra', bloque: 2, veces: 1, paginas: [8, 9] })).toEqual([
     'cuentas',
     'bloque-2',
@@ -125,15 +130,27 @@ test('la narración nombra lo que cambia', () => {
     motivo: 'pedido',
     bloque: 2,
   } as const;
-  expect(piezas({ ...programa, deja: null })).toEqual(['cuentas', 'mapa/pagina-1', 'pagina-8', 'bloque-2']);
-  expect(piezas({ ...programa, deja: { fisica: 1, bloque: 0 } }).slice(4)).toEqual(['pagina-1', 'bloque-0']);
+  expect(piezas({ ...programa, deja: null })).toEqual([
+    'memoria',
+    'cuentas',
+    'mapa/pagina-1',
+    'pagina-8',
+    'bloque-2',
+  ]);
+  expect(piezas({ ...programa, deja: { fisica: 1, bloque: 0 } }).slice(5)).toEqual(['pagina-1', 'bloque-0']);
+  expect(piezas({ tipo: 'salva', bloque: 0, paginas: 3 })).toEqual(['memoria', 'bloque-0']);
   expect(piezas({ tipo: 'recoge', bloque: 3, vivas: 1, viejas: 3 })).toEqual(['bloque-3']);
   expect(piezas({ tipo: 'olvida', pagina: 3, deja: { fisica: 7, bloque: 1 } })).toEqual([
+    'pedidos',
     'mapa/pagina-3',
     'pagina-7',
     'bloque-1',
   ]);
-  expect(piezas({ tipo: 'parado' })).toEqual(['mapa']);
+  expect(piezas({ tipo: 'encola', pedido: { tipo: 'escribir', pagina: 1 }, delante: 0 })).toEqual([
+    'pedidos',
+  ]);
+  expect(piezas({ tipo: 'parado' })).toEqual(['pedidos']);
+  expect(piezas({ tipo: 'no-existe', ultima: 7 })).toEqual(['mapa']);
 });
 
 test('cada acción se describe antes de hacerla', () => {
@@ -152,8 +169,17 @@ test('cada acción se describe antes de hacerla', () => {
 describe('las piezas', () => {
   const { estado } = final('por-registro');
 
-  test('son el mapa, la cuenta y los cuatro bloques', () => {
-    expect(motor.piezas(estado)).toEqual(['mapa', 'cuentas', 'bloque-0', 'bloque-1', 'bloque-2', 'bloque-3']);
+  test('son los pedidos, el mapa, la memoria, la cuenta y los cuatro bloques', () => {
+    expect(motor.piezas(estado)).toEqual([
+      'pedidos',
+      'mapa',
+      'memoria',
+      'cuentas',
+      'bloque-0',
+      'bloque-1',
+      'bloque-2',
+      'bloque-3',
+    ]);
   });
 
   test('el mapa dice en qué página de la flash está cada una', () => {
@@ -193,6 +219,50 @@ describe('las piezas', () => {
     });
     expect(pieza(estado, 'pagina-0').valor).toBe('a1, vieja');
     expect(pieza(estado, 'pagina-15').valor).toBe('Borrada');
+  });
+
+  test('los pedidos dicen qué toca', () => {
+    const alEmpezar = iniciar(escena('con-aviso').configuracion);
+    expect(pieza(alEmpezar, 'pedidos')).toMatchObject({
+      valor: '12 pendientes',
+      explicacion:
+        'Lo siguiente es olvidar la 3, que ya no hace falta. El SSD los atiende de uno en uno y en orden.',
+      relaciones: [{ tipo: 'alimenta', hacia: 'mapa/pagina-3' }],
+    });
+    expect(pieza(iniciar(escena('por-registro').configuracion), 'pedidos').explicacion).toContain(
+      'Lo siguiente es escribir la página 0.',
+    );
+    expect(pieza(estado, 'pedidos')).toMatchObject({ valor: 'Nada pendiente', relaciones: [] });
+  });
+
+  test('la memoria guarda las copias mientras su bloque está borrado, y dice cuáles se perderían', () => {
+    let aMedias = iniciar(escena('en-su-sitio').configuracion);
+    expect(pieza(aMedias, 'memoria')).toMatchObject({ valor: 'Vacía', relaciones: [] });
+    const historia = [1, 2, 3, 4, 5, 6].map(() => {
+      ({ estado: aMedias } = reducir(aMedias, { tipo: 'avanzar' }));
+      const { valor, explicacion } = pieza(aMedias, 'memoria');
+      return [valor, enPeligro(aMedias).length, explicacion.split('.')[0]];
+    });
+    expect(historia).toEqual([
+      ['a2, b1, c1 y d1', 0, 'Las copias siguen también en la flash hasta que se borre su bloque'],
+      ['a2, b1, c1 y d1', 3, 'Su bloque ya está borrado'],
+      ['b1, c1 y d1', 3, 'Su bloque ya está borrado'],
+      ['c1 y d1', 2, 'Su bloque ya está borrado'],
+      ['d1', 1, 'Su bloque ya está borrado'],
+      ['Vacía', 0, 'Aquí guarda lo que todavía no ha programado'],
+    ]);
+  });
+
+  test('por registro, las copias no pasan por la memoria: siguen en el bloque viejo hasta estar hechas', () => {
+    let aMedias = iniciar(escena('sin-sitio').configuracion);
+    const vistas = new Set<string>();
+    for (let paso = 0; paso < 20; paso += 1) {
+      ({ estado: aMedias } = reducir(aMedias, { tipo: 'avanzar' }));
+      expect(enPeligro(aMedias)).toEqual([]);
+      const { valor, explicacion } = pieza(aMedias, 'memoria');
+      if (valor !== 'Vacía') vistas.add(explicacion);
+    }
+    expect([...vistas]).toEqual(['Lo ha pedido el ordenador y todavía no está en la flash.']);
   });
 
   test('la cuenta compara lo pedido con lo programado', () => {

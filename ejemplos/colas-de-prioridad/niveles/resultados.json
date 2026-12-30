@@ -1,0 +1,33 @@
+{
+  "id": "colas-de-prioridad/niveles",
+  "huella": "fd87d8393d748fa21fb6b249a71d0902a4bb4512155ca40032819508c6b4f66f",
+  "huellas": {
+    "manifiesto": "085cc29cfc7ad0697d2813c1c116dcdc9809b19bef29ecb75a09a1ac8fce4c21",
+    "archivos": [
+      {
+        "nombre": "contada.hpp",
+        "huella": "94d95d5e4bf1c766eb55cefac8ade1bf469353f94258f94f5b421b61c6d223e4"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "e19736f38ec040d9a85db32d267956f5d4100fab68d3498168aa237634f3ea0d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:04:16.852Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                       comparaciones\nhijos números   pisos   al meter, peor   al sacar\n    2    1000      10            8.0           15.0\n    3    1000       7            5.5           15.0\n    4    1000       6            4.5           16.3\n    8    1000       5            3.3           22.8\n   16    1000       4            2.7           36.8\n    2 1000000      20           18.0           34.9\n    3 1000000      14           11.8           33.8\n    4 1000000      11            9.5           36.2\n    8 1000000       8            6.7           49.8\n   16 1000000       6            4.9           75.7\n",
+      "errores": ""
+    }
+  ]
+}

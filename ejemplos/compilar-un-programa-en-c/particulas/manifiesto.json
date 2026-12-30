@@ -1,0 +1,471 @@
+{
+  "id": "compilar-un-programa-en-c/particulas",
+  "titulo": "Un programa de tres archivos, del texto a las bibliotecas",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "principal.c",
+    "sin-cabecera.c"
+  ],
+  "pasos": [
+    {
+      "id": "detras",
+      "titulo": "Con -lm al final",
+      "orden": "gcc principal.c fisica.c -lm && ./a.out",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos dados: 3"
+        }
+      }
+    },
+    {
+      "id": "delante",
+      "titulo": "Con -lm al principio",
+      "orden": "gcc -lm principal.c fisica.c",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined reference to `hypotf'"
+      }
+    },
+    {
+      "id": "delante-clang",
+      "titulo": "Con -lm al principio, en Clang",
+      "orden": "clang -lm principal.c fisica.c && ./a.out",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos dados: 3"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar los dos archivos y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 principal.c fisica.c -lm -o particulas && ./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una partícula ocupa 28 bytes"
+        }
+      }
+    },
+    {
+      "id": "programas-gcc",
+      "titulo": "Qué programas pone en marcha GCC",
+      "orden": "strace -f -qq -e trace=execve -o rastro gcc principal.c fisica.c -lm\ngrep ' = 0$' rastro | cut -d'\"' -f2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15/collect2"
+        }
+      }
+    },
+    {
+      "id": "cuanto-ocupan",
+      "titulo": "Lo que ocupan gcc y cc1",
+      "orden": "stat -L -c '%9s  %n' $(which gcc) $(gcc -print-prog-name=cc1)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "/usr/bin/gcc"
+        }
+      }
+    },
+    {
+      "id": "programas-clang",
+      "titulo": "Qué programas pone en marcha Clang",
+      "orden": "strace -f -qq -e trace=execve -o rastro clang principal.c fisica.c -lm\ngrep ' = 0$' rastro | cut -d'\"' -f2,6 | tr '\"' ' '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bin/clang -cc1"
+        }
+      }
+    },
+    {
+      "id": "fases",
+      "titulo": "El plan de Clang antes de empezar",
+      "orden": "clang -ccc-print-phases principal.c fisica.c -lm 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11: linker, {4, 9, 10}, image"
+        }
+      }
+    },
+    {
+      "id": "orden-de-cc1",
+      "titulo": "Parte de lo que recibe el compilador",
+      "orden": "clang -std=c23 -O2 -c fisica.c -### 2>&1 | tail -n 1 > orden; wc -w orden\ngrep -oE '\"-(cc1|triple|emit-obj|pic-is-pie|O2|std=c23|o|x)\"( \"[^-\"][^\"]*\")?' orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "58 orden"
+        }
+      }
+    },
+    {
+      "id": "orden-de-ld",
+      "titulo": "Lo que recibe el enlazador",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c\nclang principal.o fisica.o -lm -o particulas -### 2>&1 | tail -n 1 | fold -s -w 76",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Scrt1.o"
+        }
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Lo que ocupa cada archivo",
+      "orden": "clang -std=c23 -O2 -save-temps principal.c fisica.c -lm -o particulas\nstat -c '%6s  %n' fisica.{c,i,bc,s,o} principal.{c,i,bc,s,o} particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "54476  fisica.i"
+        }
+      }
+    },
+    {
+      "id": "lineas",
+      "titulo": "Lo que lee el compilador",
+      "orden": "clang -std=c23 -E fisica.c > fisica.i; wc -l fisica.c fisica.i\ngrep -n 'hypotf' fisica.i | cut -c1-72",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1294 fisica.i"
+        }
+      }
+    },
+    {
+      "id": "cabeceras",
+      "titulo": "Los archivos que se han pegado en fisica.c",
+      "orden": "clang -std=c23 -H -fsyntax-only fisica.c 2>&1 | grep '^\\.' > lista; wc -l lista\nhead -n 4 lista; tail -n 2 lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "35 lista"
+        }
+      }
+    },
+    {
+      "id": "cambios",
+      "titulo": "Lo que cambia en avanza al preprocesar",
+      "orden": "clang -std=c23 -E fisica.c | tail -n 17 | diff <(tail -n 17 fisica.c) -",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "9.8f * dt"
+        }
+      }
+    },
+    {
+      "id": "arbol",
+      "titulo": "La cuenta en el árbol de Clang",
+      "orden": "clang -std=c23 -Xclang -ast-dump -fsyntax-only -fno-color-diagnostics fisica.c |\n  grep -A7 \"'-='\" | sed -E 's/ 0x[0-9a-f]+//g; s/ <[^>]*>//; s/^  \\|   //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "FloatingLiteral 'float' 9.800000e+00"
+        }
+      }
+    },
+    {
+      "id": "ir",
+      "titulo": "La cuenta en el IR de LLVM",
+      "orden": "clang -std=c23 -O2 -fno-discard-value-names -S -emit-llvm fisica.c -o fisica.ll\ngrep -m1 -A3 '%vy = ' fisica.ll | sed 's/, !tbaa.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0xC0239999A0000000"
+        }
+      }
+    },
+    {
+      "id": "gimple",
+      "titulo": "La cuenta en el GIMPLE de GCC",
+      "orden": "gcc -std=c23 -O2 -c -fdump-tree-gimple=/dev/stdout fisica.c | grep -B1 -A2 '9\\.8'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9.80000019073486328125e+0"
+        }
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "La cuenta en el ensamblador de Clang",
+      "orden": "clang -std=c23 -O2 -S fisica.c -o - > fisica.s\ngrep -A1 '^.LCPI0_0' fisica.s; grep -A3 'LCPI0_0(%rip)' fisica.s",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0xc11ccccd"
+        }
+      }
+    },
+    {
+      "id": "simbolos",
+      "titulo": "Los nombres de cada objeto",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c\nnm principal.o | grep -v ' r '; echo; nm fisica.o | grep -v ' r '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "U pasos_dados"
+        }
+      }
+    },
+    {
+      "id": "huecos",
+      "titulo": "Los huecos de principal.o",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c\nobjdump -d -r principal.o | grep -B1 'PLT32.*avanza\\|PLT32.*printf\\|GOTPCRELX' | grep -v '^--'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R_X86_64_REX_GOTPCRELX"
+        }
+      }
+    },
+    {
+      "id": "sin-fisica",
+      "titulo": "Enlazar sin fisica.o",
+      "orden": "for c in gcc clang; do\n  echo \"$c:\"; $c -std=c23 -O2 -c principal.c -o solo.o\n  $c solo.o -lm 2>&1 | grep -o 'undefined.*' | sort | uniq -c\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 undefined reference to `avanza'"
+        }
+      }
+    },
+    {
+      "id": "rellenos",
+      "titulo": "Los mismos sitios en el ejecutable",
+      "orden": "clang principal.o fisica.o -lm -o particulas\nobjdump -d particulas | grep 'e8.*\\(avanza\\|printf@plt\\)>$\\|8d 05.*pasos_dados>$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "e8 2c 01 00 00"
+        }
+      }
+    },
+    {
+      "id": "quien-llama-a-main",
+      "titulo": "Dónde está _start y qué busca",
+      "orden": "nm $(clang -print-file-name=Scrt1.o) | grep -E ' [TU] '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T _start"
+        }
+      }
+    },
+    {
+      "id": "arranque",
+      "titulo": "El código de _start en el ejecutable",
+      "orden": "objdump -d --no-show-raw-insn --disassemble=_start particulas | grep '^ '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<main>"
+        }
+      }
+    },
+    {
+      "id": "sin-main",
+      "titulo": "Enlazar sin main",
+      "orden": "clang fisica.o -lm",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined reference to `main'"
+      }
+    },
+    {
+      "id": "sin-lm",
+      "titulo": "Enlazar sin -lm",
+      "orden": "clang principal.o fisica.o -o particulas-sin",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined reference to `hypotf'"
+      }
+    },
+    {
+      "id": "as-needed",
+      "titulo": "El orden en que le llega todo al enlazador",
+      "orden": "for c in gcc clang; do\n  echo \"$c:\"; $c -### -lm principal.o fisica.o 2>&1 | grep Scrt1 | tr -d '\"' | tr ' ' '\\n' |\n    grep -xE -- '--as-needed|-lm|principal.o|fisica.o|-lc' | tr '\\n' ' '; echo\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "--as-needed -lm principal.o fisica.o"
+        }
+      }
+    },
+    {
+      "id": "necesita",
+      "titulo": "Las bibliotecas apuntadas en el ejecutable",
+      "orden": "readelf -d particulas | grep NEEDED",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[libm.so.6]"
+        }
+      }
+    },
+    {
+      "id": "al-arrancar",
+      "titulo": "Quién encuentra cada nombre al arrancar",
+      "orden": "LD_DEBUG=bindings ./particulas 2>&1 | grep 'file ./particulas ' |\n  grep -E 'hypotf|printf|start_main' | cut -f2 | fold -s -w 76",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[GLIBC_2.35]"
+        }
+      }
+    },
+    {
+      "id": "hueco-de-la-struct",
+      "titulo": "La partícula por dentro",
+      "orden": "clang -std=c23 -O2 -g -c fisica.c -o con-g.o && pahole -C particula con-g.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 bytes hole"
+        }
+      }
+    },
+    {
+      "id": "tamano-en-el-codigo",
+      "titulo": "De dónde sale el 28",
+      "orden": "objdump -d --no-show-raw-insn particulas | grep '0x1c,%edx'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mov    $0x1c,%edx"
+        }
+      }
+    },
+    {
+      "id": "sin-optimizar",
+      "titulo": "Los nombres con -O0 y con -O2, en GCC",
+      "orden": "for n in 0 2; do echo \"-O$n\"; gcc -std=c23 -O$n -c fisica.c -o f.o; nm f.o; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "r rebote"
+        }
+      }
+    },
+    {
+      "id": "con-lto",
+      "titulo": "Optimizar al enlazar",
+      "orden": "clang -std=c23 -O2 -flto principal.c fisica.c -lm -o con-lto && ./con-lto\nobjdump -d --no-show-raw-insn con-lto | grep 'call.*\\(avanza\\|rapidez\\|hypotf\\|printf\\)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hypotf@plt"
+        }
+      }
+    },
+    {
+      "id": "posiciones-escritas",
+      "titulo": "Las posiciones, escritas en el ejecutable",
+      "orden": "objdump -s -j .rodata con-lto | sed -n '5,8p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0000d03f"
+        }
+      }
+    },
+    {
+      "id": "dos-compiladores",
+      "titulo": "La misma salida desde dos ejecutables",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -O2 principal.c fisica.c -lm -o con-$c; ./con-$c | md5sum\ndone\ncmp con-gcc con-clang",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "con-gcc con-clang differ"
+        }
+      }
+    },
+    {
+      "id": "cuentas",
+      "titulo": "Las cuentas de avanza en cada compilador",
+      "orden": "for c in gcc clang; do\n  echo \"$c:\"; $c -std=c23 -O2 -S fisica.c -o - |\n    sed -n '/^avanza:/,/^rapidez:/p' | grep -E '(mul|add|sub)[sp]s'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mulps"
+        }
+      }
+    },
+    {
+      "id": "edicion",
+      "titulo": "La edición de C que habla cada uno si no se dice nada",
+      "orden": "for c in gcc clang; do $c -dM -E - < /dev/null | grep STDC_VERSION; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "201710L"
+        }
+      }
+    },
+    {
+      "id": "ultimo-bit",
+      "titulo": "Diez pasos de una décima, con las cifras exactas",
+      "orden": "sed 's/0.25f/0.1f/; s/i <= 3/i <= 10/; s/%.4f/%a/g' principal.c > diez.c\nfor c in gcc clang; do for m in x86-64 x86-64-v3; do\n  $c -std=c23 -O2 -march=$m diez.c fisica.c -lm -o diez; echo \"$c $m\"; ./diez | sed -n 10p\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y=0x1.7851e8p-1"
+        }
+      }
+    },
+    {
+      "id": "tipos-distintos",
+      "titulo": "Dos declaraciones que no coinciden",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -Wall -Wextra -O2 sin-cabecera.c fisica.c -lm -o mal && ./mal\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x=0.0000 y=1.0000"
+        }
+      }
+    },
+    {
+      "id": "tipos-con-lto",
+      "titulo": "Las mismas, viendo los dos archivos a la vez",
+      "orden": "gcc -std=c23 -O2 -flto sin-cabecera.c fisica.c -lm -o mal 2>&1 | grep -E 'warning|type .float'\n./mal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-Wlto-type-mismatch"
+        }
+      }
+    },
+    {
+      "id": "sin-pie",
+      "titulo": "La lectura de pasos_dados sin PIE",
+      "orden": "for c in gcc clang; do for o in -fpie -fno-pie; do\n  $c -std=c23 -O2 $o -c principal.c -o p.o; echo \"$c $o\"\n  objdump -d -r p.o | grep -B1 pasos_dados\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -fno-pie"
+        }
+      }
+    },
+    {
+      "id": "una-linea",
+      "titulo": "p->edad++ por el camino",
+      "orden": "gcc -std=c23 -O2 -c -fdump-tree-gimple=/dev/stdout fisica.c | grep -A2 '= p->edad'\nclang -std=c23 -O2 -S fisica.c -o - | grep '24(%rdi)'\nobjdump -d particulas | grep '0x18(%rdi)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "incl"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

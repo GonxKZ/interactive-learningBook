@@ -1,0 +1,30 @@
+{
+  "id": "compilacion-jit/dos-marcos",
+  "huella": "c5a72957991639ec9933f0ad112cf46f259697e31b37ab17ce6d81474d1c254f",
+  "huellas": {
+    "manifiesto": "47e59582f6b5eae313878e356388834def760135b599573aa5192e72934e4a2e",
+    "archivos": [
+      {
+        "nombre": "DosMarcos.java",
+        "huella": "43ead436280036d82460906ce829e47346afef5b80ab1ab5798d44a1f09feea2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:09:50.948Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "marcos",
+      "orden": "javac DosMarcos.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+TraceDeoptimization DosMarcos | grep -A12 'TRAP.*precio\\|TRAP.*cobra' | grep -E 'TRAP|Compiled frame|Virtual|VFrame|^[0-9.]+$' | sed -E 's/ *\\((@?0x|sp=)[^)]*\\)//g; s/ *(pc|relative_pc|debug_id|compile_id|thread|unloaded_class_index|sp)=[^ ]*//g'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "UNCOMMON TRAP method=DosMarcos.precio(D)D  bci=5 compiler=c2 reason=unstable_if action=reinterpret\n   Compiled frame\n   Virtual frames (innermost/newest first):\n      VFrame 0 - DosMarcos.precio(D)D - ifle @ bci=5 \n      VFrame 1 - DosMarcos.cobra([D)D - invokestatic @ bci=27 \n   Virtual frames (outermost/oldest first):\n      VFrame 1 - DosMarcos.cobra([D)D - invokestatic @ bci=27\n      VFrame 0 - DosMarcos.precio(D)D - ifle @ bci=5\n40.0\n",
+      "errores": ""
+    }
+  ]
+}

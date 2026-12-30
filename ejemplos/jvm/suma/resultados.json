@@ -1,0 +1,204 @@
+{
+  "id": "jvm/suma",
+  "huella": "c4f9942be05572335a4831335feb32888c4447e0928e3c9444d0c653f7b6a198",
+  "huellas": {
+    "manifiesto": "fa8141dfb7d37080171b71a75703024b25b9d641439be6d4b400459f3caf298f",
+    "archivos": [
+      {
+        "nombre": "Suma.java",
+        "huella": "762d3c9b845e6bf18a61f0d23bdd27bda60703be53d631f3e2f43624f179af0b"
+      },
+      {
+        "nombre": "Vuelta.java",
+        "huella": "78b0ebcb651a47907fe5a769dc78c87c5c83c7e6935d16b7d363c328ca13a8dc"
+      },
+      {
+        "nombre": "Prueba.java",
+        "huella": "ef03f45deed68671346b3aba323cd8b10c9d931ff973e25feaf958f7fdbde51e"
+      },
+      {
+        "nombre": "clase.py",
+        "huella": "b13b6097561c781d54361bc0d53ec1db1c1e7d078ca0f95bdca85a2b390440b9"
+      },
+      {
+        "nombre": "instrucciones.py",
+        "huella": "acdef1604809b3047778058f85438877ba3dc93230ef25e42503d319c718bd5c"
+      },
+      {
+        "nombre": "interpreta.py",
+        "huella": "2c4ff1c6d95482841e14effed5b2c2f0c6690798ccc3d9ff283eac4f529f1176"
+      },
+      {
+        "nombre": "verifica.py",
+        "huella": "b52bb57126745666251e8cf22421d287f3962adeda239a6c2f2a4daa37c2647e"
+      },
+      {
+        "nombre": "retoca.py",
+        "huella": "b9c1e0781406a30533affa523d8d2446cdb3de07c92f505c98b28be809014cb0"
+      },
+      {
+        "nombre": "compara.py",
+        "huella": "ba57811ac5d7df3daf50c5503a359b2b70ec588d31df91d2e67efb4e6efb89af"
+      },
+      {
+        "nombre": "Juez.java",
+        "huella": "03231a1dc56515c1fa696879807372065e19d6898887b92224738111082b5563"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:25:47.224Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "javac Suma.java && java Suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": ""
+    },
+    {
+      "id": "javap",
+      "orden": "javap -c Suma | sed -n '/int suma/,/ireturn/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static int suma(int, int);\n    Code:\n       0: iload_0\n       1: iload_1\n       2: iadd\n       3: istore_2\n       4: iload_2\n       5: bipush        10\n       7: if_icmple     13\n      10: iinc          2, -10\n      13: iload_2\n      14: ireturn\n",
+      "errores": ""
+    },
+    {
+      "id": "constantes",
+      "orden": "python3 clase.py Suma.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "CAFEBABE, versión 65.0, 498 bytes\n   1 Methodref    2 3                      java/lang/Object.<init>:()V\n   2 Class        4                        java/lang/Object\n   3 NameAndType  5 6                      <init>:()V\n   4 Utf8         java/lang/Object\n   5 Utf8         <init>\n   6 Utf8         ()V\n   7 Fieldref     8 9                      java/lang/System.out:Ljava/io/PrintStream;\n   8 Class        10                       java/lang/System\n   9 NameAndType  11 12                    out:Ljava/io/PrintStream;\n  10 Utf8         java/lang/System\n  11 Utf8         out\n  12 Utf8         Ljava/io/PrintStream;\n  13 Methodref    14 15                    Suma.suma:(II)I\n  14 Class        16                       Suma\n  15 NameAndType  17 18                    suma:(II)I\n  16 Utf8         Suma\n  17 Utf8         suma\n  18 Utf8         (II)I\n  19 Methodref    20 21                    java/io/PrintStream.println:(I)V\n  20 Class        22                       java/io/PrintStream\n  21 NameAndType  23 24                    println:(I)V\n  22 Utf8         java/io/PrintStream\n  23 Utf8         println\n  24 Utf8         (I)V\n  25 Utf8         Code\n  26 Utf8         LineNumberTable\n  27 Utf8         StackMapTable\n  28 Utf8         main\n  29 Utf8         ([Ljava/lang/String;)V\n  30 Utf8         SourceFile\n  31 Utf8         Suma.java\nmétodo <init> ()V\nmétodo suma (II)I\nmétodo main ([Ljava/lang/String;)V\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "python3 interpreta.py Suma.class 7 8",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  en  instrucción      variables    pila\n   0  iload_0          7 8 -        7\n   1  iload_1          7 8 -        7 8\n   2  iadd             7 8 -        15\n   3  istore_2         7 8 15\n   4  iload_2          7 8 15       15\n   5  bipush 10        7 8 15       15 10\n   7  if_icmple 13     7 8 15\n  10  iinc 2, -10      7 8 5\n  13  iload_2          7 8 5        5\n  14  ireturn          7 8 5        5\ndevuelve 5\n",
+      "errores": ""
+    },
+    {
+      "id": "mapa",
+      "orden": "javap -v Suma | sed -n '/int suma/,/locals = \\[/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static int suma(int, int);\n    descriptor: (II)I\n    flags: (0x0008) ACC_STATIC\n    Code:\n      stack=2, locals=3, args_size=2\n         0: iload_0\n         1: iload_1\n         2: iadd\n         3: istore_2\n         4: iload_2\n         5: bipush        10\n         7: if_icmple     13\n        10: iinc          2, -10\n        13: iload_2\n        14: ireturn\n      LineNumberTable:\n        line 4: 0\n        line 5: 4\n        line 6: 13\n      StackMapTable: number_of_entries = 1\n        frame_type = 252 /* append */\n          offset_delta = 13\n          locals = [ int ]\n",
+      "errores": ""
+    },
+    {
+      "id": "pila",
+      "orden": "python3 retoca.py pila 1 57 && java -cp pila Suma",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "byte 382 del archivo: 1b por 57\n",
+      "errores": "Error: Unable to initialize main class Suma\nCaused by: java.lang.VerifyError: Operand stack underflow\nException Details:\n  Location:\n    Suma.suma(II)I @2: iadd\n  Reason:\n    Attempt to pop empty stack.\n  Current Frame:\n    bci: @2\n    flags: { }\n    locals: { integer, integer }\n    stack: { }\n  Bytecode:\n    0000000: 1a57 603d 1c10 0aa4 0006 8402 f61c ac  \n  Stackmap Table:\n    append_frame(@13,Integer)\n\n"
+    },
+    {
+      "id": "mira-pila",
+      "orden": "python3 verifica.py pila/Suma.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no vale. 2: iadd saca de una pila vacía\n",
+      "errores": ""
+    },
+    {
+      "id": "tipo",
+      "orden": "python3 retoca.py tipo 1 2b && java -cp tipo Suma",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "byte 382 del archivo: 1b por 2b\n",
+      "errores": "Error: Unable to initialize main class Suma\nCaused by: java.lang.VerifyError: Bad local variable type\nException Details:\n  Location:\n    Suma.suma(II)I @1: aload_1\n  Reason:\n    Type integer (current frame, locals[1]) is not assignable to reference type\n  Current Frame:\n    bci: @1\n    flags: { }\n    locals: { integer, integer }\n    stack: { integer }\n  Bytecode:\n    0000000: 1a2b 603d 1c10 0aa4 0006 8402 f61c ac  \n  Stackmap Table:\n    append_frame(@13,Integer)\n\n"
+    },
+    {
+      "id": "mira-tipo",
+      "orden": "python3 verifica.py tipo/Suma.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no vale. 1: aload_1 necesita referencia, y en la variable 1 hay int\n",
+      "errores": ""
+    },
+    {
+      "id": "salto",
+      "orden": "python3 retoca.py salto 9 04 && java -cp salto Suma",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "byte 390 del archivo: 06 por 04\n",
+      "errores": "Error: Unable to initialize main class Suma\nCaused by: java.lang.VerifyError: Expecting a stackmap frame at branch target 11\nException Details:\n  Location:\n    Suma.suma(II)I @7: if_icmple\n  Reason:\n    Expected stackmap frame at this location.\n  Bytecode:\n    0000000: 1a1b 603d 1c10 0aa4 0004 8402 f61c ac  \n  Stackmap Table:\n    append_frame(@13,Integer)\n\n"
+    },
+    {
+      "id": "mira-salto",
+      "orden": "python3 verifica.py salto/Suma.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no vale. 7: if_icmple salta al 11, y para ese sitio no hay ningún marco escrito\n",
+      "errores": ""
+    },
+    {
+      "id": "limpio",
+      "orden": "python3 verifica.py Suma.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vale\n",
+      "errores": ""
+    },
+    {
+      "id": "veinte",
+      "orden": "python3 retoca.py veinte 6 14 && java -cp veinte Suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "byte 387 del archivo: 0a por 14\n15\n",
+      "errores": ""
+    },
+    {
+      "id": "a-ciegas",
+      "orden": "python3 interpreta.py pila/Suma.class 7 8 2>&1 | grep -vE '^Trace|^  File|^    '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  en  instrucción      variables    pila\n   0  iload_0          7 8 -        7\n   1  pop              7 8 -\nIndexError: pop from empty list\n",
+      "errores": ""
+    },
+    {
+      "id": "parche",
+      "orden": "javac Prueba.java && java Prueba && python3 retoca.py parche 7 a1 && java -cp parche:. Prueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 10 5\nbyte 388 del archivo: a4 por a1\n5 0 5\n",
+      "errores": ""
+    },
+    {
+      "id": "vuelta",
+      "orden": "javac Vuelta.java && java Vuelta && javap -v Vuelta | sed -n '/int suma/,/same/p' | grep -vE 'line|Line|flags|descriptor'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n  static int suma(int, int);\n    Code:\n      stack=2, locals=3, args_size=2\n         0: iload_0\n         1: iload_1\n         2: iadd\n         3: istore_2\n         4: iload_2\n         5: istore_0\n         6: iload_0\n         7: iload_1\n         8: if_icmple     0\n        11: iload_0\n        12: ireturn\n      StackMapTable: number_of_entries = 1\n        frame_type = 0 /* same */\n",
+      "errores": ""
+    },
+    {
+      "id": "mira-vuelta",
+      "orden": "python3 verifica.py Vuelta.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vale\n",
+      "errores": ""
+    },
+    {
+      "id": "compara",
+      "orden": "python3 compara.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los dos dicen que vale:    257\nlos dos dicen que no vale: 3743\nno están de acuerdo:       0\n",
+      "errores": ""
+    }
+  ]
+}

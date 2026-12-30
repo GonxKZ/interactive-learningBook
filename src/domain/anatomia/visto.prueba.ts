@@ -15,10 +15,7 @@ const rotulo = (pieza: string | null, donde: Caja, extra: Partial<RotuloVisto> =
   ...extra,
 });
 const defectos = (visto: Partial<LoQueSeVe>): readonly string[] =>
-  defectosALaVista(
-    { marco: caja(0, 0, 400, 200), piezas: [], rotulos: [], elegida: null, tapas: [], ...visto },
-    indice,
-  );
+  defectosALaVista({ marco: caja(0, 0, 400, 200), piezas: [], rotulos: [], ...visto }, indice);
 
 describe('lo que está mal en lo que se ve', () => {
   it('nada, si todo se lee en su sitio', () => {
@@ -68,17 +65,5 @@ describe('lo que está mal en lo que se ve', () => {
     expect(defectos({ piezas, rotulos: [rotulo('memoria', caja(15, 35, 40, 14))] })).toEqual([
       '«memoria» está escrito encima de la pieza «l1d»',
     ]);
-  });
-
-  it('la ficha encima del nombre de la pieza elegida, y solo de ella', () => {
-    const visto = {
-      rotulos: [rotulo('l2', caja(0, 150, 50, 14)), rotulo('nucleo', caja(100, 150, 50, 14))],
-      tapas: [caja(0, 140, 400, 60)],
-    };
-    expect(defectos({ ...visto, elegida: 'l2' })).toEqual([
-      'La ficha tapa el nombre de la pieza elegida, «l2»',
-    ]);
-    expect(defectos({ ...visto, elegida: null })).toEqual([]);
-    expect(defectos({ ...visto, elegida: 'l2', tapas: [caja(0, 180, 400, 20)] })).toEqual([]);
   });
 });

@@ -1,0 +1,58 @@
+{
+  "id": "envoltorio-de-invocacion/reglas",
+  "huella": "c5de592e606d876bf1566d2a1db7aac67db7f0f39aa68288befc83394fea1ac0",
+  "huellas": {
+    "manifiesto": "c9c6fc6006715bee4dc0b6f894cd5eca79372e80a4ca070695c7f2b416169b40",
+    "archivos": [
+      {
+        "nombre": "siete.cpp",
+        "huella": "28ee9e058009119cacd2893f69a77ac9b085d8ccc7921deb5a20f0e956bd9309"
+      },
+      {
+        "nombre": "invoke-r.cpp",
+        "huella": "21b93a71086b3cd76153ed5c538d2103b6d8fcdc56ad0aeae00b792f496071a2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:56:07.137Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "siete",
+      "orden": "g++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41\n41\n41\n19\n19\n40\n",
+      "errores": ""
+    },
+    {
+      "id": "siete-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41\n41\n41\n19\n19\n40\n",
+      "errores": ""
+    },
+    {
+      "id": "invoke-r",
+      "orden": "g++ -std=c++23 -Wall -Wextra invoke-r.cpp -o invoke-r && ./invoke-r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.5\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "invoke-r-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra invoke-r.cpp -o invoke-r && ./invoke-r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.5\n3\n",
+      "errores": ""
+    }
+  ]
+}

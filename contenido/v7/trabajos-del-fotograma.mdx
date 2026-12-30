@@ -1,0 +1,556 @@
+En la primavera de 2014, Naughty Dog tenía que sacar *The Last of Us* en la PlayStation 4. El juego ya existía para la consola anterior, donde iba a 30 imágenes por segundo, y en la nueva tenía que ir a 60. Para eso cada fotograma ha de estar listo en 16,66 milisegundos. La primera versión que funcionó tardaba 132 <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 44" />.
+
+El procesador de la consola les dejaba seis núcleos, y habían contado que en un fotograma había unos 100 milisegundos de trabajo. Cien entre seis son 16,66. Christian Gyrling, que lo contó un año después, llegaba en este punto a una conclusión prudente, que en teoría era posible <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 54" />.
+
+Aquí hay un fotograma inventado que también tiene 100 milisegundos de trabajo. Están los mandos, los enemigos, los choques, la animación y todo lo que hay que preparar para dibujar, cada cosa con lo que dura, los trozos en los que se puede partir y a quién tiene que esperar:
+
+<Codigo ejemplo="trabajos-del-fotograma/linea" archivo="linea.py" region="fotograma" />
+
+<Predice
+  id="cien-entre-seis"
+  pregunta="Seis núcleos cogen trabajos en cuanto se pueden hacer, sin descansar nunca si hay alguno. ¿Cuánto tardan en acabar el fotograma?"
+  ejemplo="trabajos-del-fotograma/linea"
+  paso="seis"
+>
+  <Opcion>16,7 milisegundos</Opcion>
+  <Opcion>Unos 20</Opcion>
+  <Opcion correcta>30</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="trabajos-del-fotograma/linea" paso="seis" />
+
+Cada letra es medio milisegundo, y son las de la tabla. Los puntos son núcleos que no tienen nada que hacer.
+
+  </Respuesta>
+</Predice>
+
+Los núcleos están parados el 44 % del tiempo. Al principio cinco esperan a que se lean los mandos y se mueva el jugador. En mitad del fotograma, mientras uno resuelve los contactos, los otros cinco miran. Al final uno solo graba las órdenes para la tarjeta gráfica. Meter el trabajo en seis núcleos es fácil comparado con quitar esos puntos, y para quitarlos hay que cambiar qué es un trabajo, qué hace un hilo cuando espera y hasta qué es un fotograma.
+
+## Los motores tenían un hilo y unos cuantos ayudantes
+
+<Desarrolla tema="motor-de-un-hilo" />
+
+En la PlayStation 3 el juego entero iba en un solo hilo. Primero movía el mundo y después preparaba las órdenes de dibujo, a 30 imágenes por segundo. A su lado tenía unos procesadores auxiliares, los SPU, que hacían de peones con lo más pesado, y a ellos no había llegado casi nada de la lógica del juego <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 3" />.
+
+El motivo estaba en una regla de aquel reparto. A un peón se le daba un trabajo y lo hacía de principio a fin, sin poder pararse a la mitad <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 4" />. Para animar un brazo da igual, porque cuando se empieza ya se tiene todo lo que hace falta. Con el jugador no. Para saber si puede agarrarse a una cornisa hay que lanzar un rayo contra el decorado, y hasta que no vuelve la respuesta no se sabe qué hacer después.
+
+Con trabajos que no se paran, esa función hay que cortarla en dos. La primera mitad lanza el rayo y termina. La segunda empieza cuando hay respuesta, y todo lo que la primera tenía en sus variables hay que guardarlo en algún sitio para que la otra lo encuentre. Con un rayo se puede hacer. Una función de verdad pregunta cinco o seis cosas, algunas dentro de un bucle, y cada una la parte otra vez.
+
+Lo primero de la lista cuando rehicieron el sistema fue poder llevar a otros núcleos el código que no se había podido mover, y lo segundo, que un trabajo pudiera ceder el sitio a otro en mitad de su ejecución. Lo que tardase iba después de que fuera cómodo de usar <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 5" />.
+
+## Los hilos se crean una vez y después cogen trabajos
+
+<Desarrolla tema="reserva-de-hilos" />
+
+Se podría crear un <T id="hilo">hilo</T> para cada cosa que haya que hacer y que el sistema operativo los reparta. En <C id="hilos">Hilos y cambios de contexto</C> se midió lo que cuesta:
+
+<Salida ejemplo="hilos/crear" paso="medir" />
+
+Son 95,8 microsegundos por hilo, y en un fotograma de *The Last of Us* hay entre 800 y 1000 trabajos <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 18" />. Crear mil hilos llevaría 96 milisegundos, tanto como todo lo que tienen que hacer.
+
+Además, con mil hilos y seis núcleos, 994 están esperando a que les toque. El sistema los va turnando sin saber cuáles corren prisa, y cada vez que quita uno y pone otro el que llega encuentra las cachés llenas con las cosas del anterior. Los autores de *pbrt*, un programa que dibuja imágenes siguiendo rayos de luz, llegan a la misma conclusión, que crear y destruir hilos para cada tarea casi nunca es buena idea <F id="15_lib_2023_pharr_jakob_humphreys_pbrt4_parallelism" en="§B.6.4" />.
+
+Lo que se hace es crear al arrancar tantos hilos como núcleos, y que no se acaben nunca. Cada uno repite lo mismo. Mira una lista, coge un trabajo, lo hace y vuelve a mirar. Repartir trabajo pasa a ser añadir una línea a esa lista, y ya no hace falta pedirle nada al sistema.
+
+Naughty Dog tenía seis, uno por núcleo, y cada uno atado al suyo para que el sistema no lo cambiase de sitio <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="pp. 7 y 18" />. Si a uno de esos hilos lo mueven, empuja al que estaba en el otro núcleo, que a su vez se va a otro, y durante un rato todos trabajan con cachés que no son las suyas.
+
+## Un trabajo es una función y un contador que baja
+
+<Desarrolla tema="trabajos-y-colas" />
+
+Un <Define id="sistema-de-trabajos">sistema de trabajos</Define> tiene muy pocas piezas. El que se va a ver aquí tiene unas doscientas líneas y funciona. Un trabajo es una función que se llama una vez, y lleva apuntado a quién hay que avisar cuando acabe:
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="trabajos.hpp" region="trabajo" />
+
+Quien lanza veinte trabajos pone el contador a 20. Cada uno le resta uno al terminar, y cuando llega a cero están todos. Eso es un <Define id="contador-de-trabajos">contador de trabajos</Define>. No dice cuál ha acabado ni en qué orden, y casi nunca hace falta saberlo.
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="trabajos.hpp" region="lanzar" />
+
+El contador es atómico porque varios hilos le restan a la vez. Con un entero corriente, dos que restaran al mismo tiempo podrían dejarlo en uno, y quien espera no se despertaría nunca.
+
+Hay tres colas en lugar de una, según la prisa. Al buscar trabajo se mira primero la de más prisa, y solo si está vacía se pasa a la siguiente. Lo que está a punto de hacer esperar a todo el fotograma va en la primera, y en la última lo que puede salir en el siguiente sin que nadie lo note. Naughty Dog tenía también tres, compartidas por los seis hilos <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 7" />. Hay otra manera, que cada hilo tenga su cola y les quite trabajo a los demás cuando se le acaba. Es la de <C id="robo-de-trabajo">Repartir tareas</C>, y ahorra que todos vayan a la misma puerta.
+
+Allí terminó siendo un trabajo casi todo, desde mover cada objeto hasta preparar las órdenes de dibujo. Solo quedaron fuera los hilos que leen el disco o la red. Esos sí tienen que dormirse esperando al sistema, y por eso no cuentan entre los seis. En cuanto les llega algo, lanzan un trabajo que se ocupe y se vuelven a dormir <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 19" />.
+
+## Quien espera deja el hilo libre para otro
+
+<Desarrolla tema="esperar-sin-bloquear" />
+
+Queda el problema de la cornisa, qué hace un trabajo que ha lanzado otros y necesita que acaben. Lo más sencillo es que se quede esperando, como se espera a cualquier cosa. El hilo se duerme, y el sistema lo despierta cuando el contador llega a cero.
+
+<Predice
+  id="seis-que-esperan"
+  pregunta="Hay seis hilos. Llegan seis trabajos a la vez, y cada uno lanza dos más y se duerme hasta que acaben. ¿Qué pasa?"
+  ejemplo="trabajos-del-fotograma/esperar"
+  paso="bloquea"
+>
+  <Opcion>Tarda el doble que con cinco</Opcion>
+  <Opcion>Acaba bien, porque el sistema va turnando los hilos</Opcion>
+  <Opcion correcta>No acaba nunca</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="trabajos-del-fotograma/esperar" paso="bloquea" />
+
+Con cinco queda un hilo despierto, y él solo hace los diez que faltan. Con seis no queda nadie que pueda hacer los doce que esperan los demás.
+
+  </Respuesta>
+</Predice>
+
+Lo peor de este fallo es que con cinco funciona. Un día alguien parte en trozos una función que hasta ayer iba entera, coinciden seis esperando y el juego se queda congelado, a veces.
+
+La salida es separar dos cosas que van siempre juntas, el hilo y lo que está haciendo. Lo que un trabajo tiene a medias son su pila y sus registros. Si se guardan aparte, el hilo se puede ir con otro trabajo, y más tarde este o cualquier otro hilo recoge lo guardado y sigue donde estaba. Ese paquete es una <T id="fibra">fibra</T>. Gyrling lo dice en una línea, «a thread is the execution unit, the fiber is the context» <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 7" />.
+
+Así queda la función que espera:
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="trabajos.hpp" region="esperar" />
+
+Coge una fibra libre y se pasa a ella. La que estaba esperando se queda en una lista, con el contador que necesita. Esta función anima cinco objetos, y con un solo hilo se ve bien quién hace cada cosa:
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="animar.cpp" region="animar" />
+
+<Salida ejemplo="trabajos-del-fotograma/trabajos" paso="animar" />
+
+La fibra 1 se queda a la mitad de `animar_todos` y la 2 hace los trabajos. Cuando el contador llega a cero, el hilo vuelve a la 1, que sigue en la línea siguiente con sus variables como las dejó. Para quien escribe la función, esperar es una llamada que tarda un poco.
+
+<Secuencia id="sec-animar-cien-objetos" />
+
+¿Quién se da cuenta de que el contador ha llegado a cero? En este programa, el primer hilo que termina algo. Antes de coger un trabajo nuevo repasa la lista de las que esperan:
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="trabajos.hpp" region="bucle" />
+
+Todo el que lanza algo tiene que esperarlo, porque el contador al que se resta suele estar en su pila. Y las fibras que ya pueden seguir van antes que los trabajos por empezar. Si fuera al revés se empezarían cada vez más cosas y se acabarían pocas, y cada una a medias ocupa una pila.
+
+El caso que se paraba ahora termina:
+
+<Salida ejemplo="trabajos-del-fotograma/trabajos" paso="fibras" />
+
+El último número dice cuántas fibras llegó a haber en uso. En la tercera línea son 13. Cada uno de los seis hilos necesita una para trabajar, y hay siete esperando, los seis trabajos y el que los lanzó. En la última línea solo había 12, y se paró. El límite sigue existiendo, y ha pasado de contarse en hilos a contarse en fibras, que son mucho más baratas. ¿Cuánto más?
+
+<Instrumento id="ins-planificador-de-trabajos" />
+
+## Una fibra es una pila y unos registros
+
+<Desarrolla tema="fibras-por-dentro" />
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="trabajos.hpp" region="fibra" />
+
+Eso es todo lo que hay en una. La pila la pide el programa, del tamaño que quiera, y `cima` señala el sitio en el que quedaron los registros la última vez. Para pasar de una fibra a otra se guardan los de la que sale en su pila y se cargan los de la que entra. Lo hace `cambia`, la misma función de quince instrucciones que se escribió en <C id="hilos">Hilos y cambios de contexto</C>, y allí se midió:
+
+<Salida ejemplo="hilos/a-mano" paso="medir" />
+
+Entre dos hilos del sistema eran unos 7000 nanosegundos, trescientas veces más. No hay que entrar en el núcleo, ni dormir a nadie, ni decidir a quién le toca, porque ya lo ha decidido el programa. También por eso una fibra no se puede quitar a la fuerza. Si un trabajo se mete en un bucle de medio segundo, nadie lo interrumpe.
+
+Una fibra nueva no ha corrido nunca, y no tiene registros que cargar. Se le prepara una pila que parece la de alguien que ya hubiera cedido el sitio:
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="trabajos.hpp" region="nueva" />
+
+### Hay que irse antes de dejar la pila a otro
+
+El cambio tiene una trampa. La fibra que va a esperar se apunta en la lista para que otro hilo la pueda recoger. Si se apunta antes de cambiar, otro hilo puede verla, encontrar el contador a cero y ponerse a usar su pila mientras el primero todavía está en ella. Son dos hilos sobre la misma pila, y lo que ocurra después no se parece a nada.
+
+<Diseccion id="dis-pasar-de-una-fibra-a-otra" />
+
+Así que quien apunta a la que se va es la que llega. Cuando se ejecuta `guardar_la_dejada` ya se está en otra pila, y la de antes ha quedado quieta. Al escribir este programa faltaba la llamada en uno de los sitios a los que se vuelve después de un cambio. Una fibra se quedaba sin apuntar, nadie la despertaba, y el programa a veces no terminaba.
+
+### Las pilas ocupan más que todo lo demás
+
+Los registros son 48 bytes. La pila tiene que ser tan grande como lo peor que pueda pasar en ella, porque está en un sitio fijo y no puede crecer. Naughty Dog tenía 160 fibras, 128 con una pila de 64 KiB y 32 con una de 512 <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 7" />. Casi todos los trabajos caben en las pequeñas, y para los pocos que llaman a algo muy hondo están las otras.
+
+<Ecuacion id="ec-memoria-de-las-pilas" />
+
+Un trabajo que declare un array de 100 kilobytes como variable local, y le toque una fibra pequeña, escribe en la memoria de quien haya debajo. Un hilo del sistema tiene ahí una página protegida que hace saltar un fallo. Las pilas de una fibra las pide el programa, y si quiere esa página la tiene que poner él.
+
+<Lamina id="lam-sistema-de-trabajos-con-fibras" recorrido="animar-cien-objetos" />
+
+## Un cerrojo del sistema se fija en qué hilo lo cierra
+
+<Desarrolla tema="sincronizar-sin-el-sistema" />
+
+Un `std::mutex` lo tiene que soltar el mismo hilo que lo cogió. El estándar de C++ lo pone como condición, y si no se cumple no promete nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.6.4.2.1" />. Con hilos corrientes ni se piensa en ello. Una fibra que se para con el cerrojo cogido puede seguir en otro hilo, y entonces lo suelta quien no lo tenía.
+
+En este programa, el trabajo uno coge un cerrojo y se para a esperar. El dos llega mientras tanto al mismo hilo:
+
+<Codigo ejemplo="trabajos-del-fotograma/cerrojos" archivo="cerrojos.cpp" region="trabajos" />
+
+El cerrojo es de una clase que comprueba quién lo tiene y contesta con un error en lugar de dejar que pase cualquier cosa:
+
+<Salida ejemplo="trabajos-del-fotograma/cerrojos" paso="normal" />
+
+Han fallado las dos cosas. Al trabajo dos le ha dicho que ese hilo ya lo tenía. Un cerrojo corriente no lo dice, y el hilo se dormiría esperándose a sí mismo. Después, al uno le ha dicho que no puede soltarlo desde otro hilo.
+
+<Predice
+  id="cerrojo-recursivo"
+  pregunta="Hay cerrojos que dejan que el mismo hilo los coja varias veces. ¿Qué hace uno de esos cuando llega el trabajo dos?"
+  ejemplo="trabajos-del-fotograma/cerrojos"
+  paso="recursivo"
+>
+  <Opcion>Lo hace esperar, como debe</Opcion>
+  <Opcion>Da el mismo error que el otro</Opcion>
+  <Opcion correcta>Lo deja entrar con el uno dentro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="trabajos-del-fotograma/cerrojos" paso="recursivo" />
+
+Para el cerrojo son el mismo, porque solo ve el hilo. Los dos trabajos están a la vez en el sitio donde tenía que haber uno, y nadie se queja.
+
+  </Respuesta>
+</Predice>
+
+Lo mismo les ocurre a los semáforos y a las variables de condición, y Gyrling avisa de que hay que olvidarse de todos ellos <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 36" />. Para esperar a que acabe algo están los contadores, que no saben de hilos. Para que dos trabajos no escriban a la vez en una lista se usa un cerrojo que gira sin parar hasta que lo consigue:
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="trabajos.hpp" region="cerrojo" />
+
+Solo hay un bit, y le da igual quién lo ponga y quién lo quite. Sirve si dentro se hacen cuatro cosas, porque el que espera está gastando un núcleo para nada, y con él cogido no se puede llamar a `esperar`. Para los que duran más, Naughty Dog hizo otro que en vez de girar pone el trabajo a dormir <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 36" />.
+
+Girar tiene su propio peligro cuando hay más hilos que núcleos. Si el sistema quita a uno que tiene el cerrojo cogido, los demás giran hasta que vuelva, y si tienen más prioridad que él pueden no dejarle volver. Por eso, en los sitios a los que llegaban otros hilos, probaban unas cuantas veces y si no había manera se dormían de verdad <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 38" />.
+
+### El compilador recuerda en qué hilo estaba
+
+Una variable `thread_local` tiene una copia para cada hilo, y este sistema guarda en una de ellas qué fibra corre en cada uno. La primera versión se rompía con una violación de segmento. Aquí está el fallo, reducido a lo mínimo. Un trabajo pregunta en qué hilo está, cede el sitio, otro hilo lo continúa y vuelve a preguntar:
+
+<Codigo ejemplo="trabajos-del-fotograma/cerrojos" archivo="local.cpp" region="local" />
+
+<Salida ejemplo="trabajos-del-fotograma/cerrojos" paso="local" />
+
+Está en el hilo 2 y lee la variable del 1. GCC ha visto que `mi_numero` devuelve siempre la misma dirección, porque dentro de un hilo es verdad, y se ha ahorrado la segunda llamada. `noinline` prohíbe meter una función dentro de otra, y no prohíbe eso. Con `noipa`, que le prohíbe fijarse en lo que hay dentro, vuelve a llamar:
+
+<Salida ejemplo="trabajos-del-fotograma/cerrojos" paso="noipa" />
+
+Naughty Dog se encontró con lo mismo, y su arreglo fue poner esas funciones en un archivo aparte, donde el compilador no las viera <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 38" />.
+
+## Un bucle se parte en más trozos que hilos
+
+<Desarrolla tema="bucles-paralelos" />
+
+Mucho de lo que hay que hacer en un fotograma es un bucle en el que cada vuelta va por su cuenta. Se parte en trozos, se lanza un trabajo por trozo y se espera a que acaben:
+
+<Codigo ejemplo="trabajos-del-fotograma/particulas" archivo="caja.hpp" region="para-cada" />
+
+¿En cuántos? Con ocho hilos lo natural es hacer ocho partes iguales. Para probarlo hay una caja con 16 384 partículas que han estado cayendo mil pasos. Se parte la caja en trozos con las mismas celdas y se cuentan las parejas que hay que probar en cada uno:
+
+<Salida ejemplo="trabajos-del-fotograma/particulas" paso="reparto" />
+
+Con ocho trozos, a un hilo le toca el triple que a la media, y los demás lo esperan. Las partículas se han ido abajo, y en las celdas de arriba no queda casi nada que hacer. Con 32 trozos el reparto sale casi perfecto sin que nadie haya medido nada. El hilo al que le toca uno difícil se queda con él, y mientras tanto los otros van cogiendo los fáciles.
+
+Tampoco conviene pasarse. Cada vez que se coge un trozo hay que ir a la cola, y si son muy pequeños se pasa más tiempo en la puerta que trabajando. En *pbrt* dividen las vueltas entre ocho veces el número de hilos, así que a cada uno le tocan unos ocho trozos <F id="15_lib_2023_pharr_jakob_humphreys_pbrt4_parallelism" en="§B.6.5" />.
+
+<Ecuacion id="ec-tamano-de-un-trozo" />
+
+Repartir por adelantado solo gana cuando todas las vueltas cuestan lo mismo y nadie más usa los núcleos. Entonces no hay que ir a ninguna cola, y cada hilo toca siempre la misma parte de la memoria.
+
+## Un resultado se puede recoger más tarde
+
+<Desarrolla tema="trabajos-asincronos-y-locales" />
+
+Hay trabajos cuyo resultado no hace falta enseguida. El juego puede empezar a leer el nivel siguiente mientras acaba este. Con lo que ya hay basta con separar el lanzar del esperar, y poner cosas en medio:
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="despues.cpp" region="despues" />
+
+<Salida ejemplo="trabajos-del-fotograma/trabajos" paso="despues" />
+
+Este ejemplo tiene un solo hilo, y la carga no ha empezado hasta que alguien la ha esperado. Lanzar un trabajo es dejarlo dicho, y no asegura que nadie lo esté haciendo. Con más hilos lo habría cogido otro en cuanto hubiese podido.
+
+En *pbrt* no hay fibras, y quien espera un resultado ayuda mientras tanto. Coge otro trabajo de la lista y lo hace encima de su propia pila <F id="15_lib_2023_pharr_jakob_humphreys_pbrt4_parallelism" en="§B.6.6" />. Así tampoco se queda parado. El inconveniente es que el primero no puede seguir hasta que acabe el segundo, aunque su resultado lleve listo un buen rato, porque la pila del segundo está encima <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 39" />. Para dibujar una imagen da igual cuál termine antes. En un juego, el que espera puede ser el jugador, y el que ha cogido, algo que dura tres milisegundos.
+
+### Una cuenta por hilo y se suman al final
+
+Cuando muchos trabajos suman en la misma variable, se pasan el rato esperándose. Aunque sea atómica, la línea de caché en la que está tiene que ir de un núcleo a otro cada vez que alguien escribe. Es mejor que cada hilo lleve su propia cuenta y sumarlas al acabar. Las cuentas tienen que estar en líneas distintas, porque si dos caen en la misma se estorban igual, que es la <T id="comparticion-falsa">compartición falsa</T>.
+
+Vale una variable `thread_local`, o un array con un sitio para cada hilo. Con fibras hay que añadir una condición. Se puede usar entre dos esperas y no a través de una, porque después de esperar el hilo puede ser otro.
+
+## La línea de tiempo enseña quién hace esperar a quién
+
+<Desarrolla tema="medir-los-huecos" />
+
+En Naughty Dog convirtieron en trabajos la lógica de los objetos y las órdenes de dibujo, y de 132 milisegundos bajaron a 55. Partieron más, quitaron cerrojos y llegaron a 36. Luego a 25, y ahí se quedaron <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="pp. 46–50" />. Faltaban poco más de dos meses para la fecha de salida.
+
+El fotograma inventado enseña por qué. Esto es lo que tarda con más núcleos:
+
+<Salida ejemplo="trabajos-del-fotograma/linea" paso="nucleos" />
+
+De 12 a 24 no se gana nada. Hay una cadena de trabajos en la que cada uno necesita el anterior, y va de los mandos al jugador, a los enemigos, a los choques, a los contactos, a la animación, a la cámara y al dibujo. Se llama camino crítico, y sumando lo que dura un trozo de cada uno salen 24,8 milisegundos. Con infinitos núcleos se tardaría eso.
+
+<Predice
+  id="trozos-mas-pequenos"
+  pregunta="Con seis núcleos tardaba 30 milisegundos. Si cada cosa que se podía partir se hace en trozos cuatro veces más pequeños, ¿cuánto tarda?"
+  ejemplo="trabajos-del-fotograma/linea"
+  paso="trozos"
+>
+  <Opcion>Unos 17</Opcion>
+  <Opcion>Unos 24</Opcion>
+  <Opcion correcta>Unos 29</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="trabajos-del-fotograma/linea" paso="trozos" />
+
+Y con los trozos cuatro veces menores tarda una décima más que con los de la mitad.
+
+  </Respuesta>
+</Predice>
+
+Los huecos no están en las partes que se dividen. Están al lado de las que no, que son los cuatro milisegundos de los mandos y el jugador, los cuatro de resolver contactos y los seis de grabar órdenes. En esos catorce un núcleo trabaja y cinco esperan. Quedan 86 milisegundos de trabajo, y aunque se repartieran sin perder nada serían 14,3 más con seis núcleos. Por mucho que se parta no se baja de 28,3, y con los trozos a la mitad ya eran 29.
+
+<Ecuacion id="ec-limite-de-un-fotograma" />
+
+Por eso lo primero que se dibuja al medir un motor es algo como la tabla de letras del principio, con una fila por núcleo y el tiempo hacia la derecha. En ella se ven los huecos, y mirando dónde acaba cada uno se ve quién lo tenía parado. Un hueco se puede quitar de tres maneras. Partiendo el trabajo que lo causa, quitando una espera que en realidad no hacía falta o poniendo en él algo de otra cosa.
+
+## Un fotograma es un dato que pasa por varias manos
+
+<Desarrolla tema="fotogramas-en-vuelo" />
+
+A Naughty Dog le quedaba la tercera. La primera mitad del fotograma mueve el mundo, y la segunda prepara cómo se dibuja. La segunda necesita que la primera haya acabado, pero no tienen por qué ser del mismo fotograma. Mientras se prepara el dibujo del 7, se puede estar moviendo ya el mundo del 8, y la tarjeta gráfica dibujando el 6 <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="pp. 55–59" />.
+
+A cada uno que está empezado y sin terminar se le llama <Define id="fotograma-en-vuelo">fotograma en vuelo</Define>. Así sale con el inventado, con las minúsculas para los pares y las mayúsculas para los impares:
+
+<Salida ejemplo="trabajos-del-fotograma/linea" paso="dibujo" />
+
+Las órdenes del anterior, la fila de `E`, se graban mientras otro núcleo resuelve los contactos del siguiente. Los huecos grandes han desaparecido. Lo que se gana y lo que se paga está en esta tabla:
+
+<Salida ejemplo="trabajos-del-fotograma/linea" paso="solapar" />
+
+Solapar sin más ya baja de 30 a 25. Baja a 20,5 si los trabajos del juego van en la cola de más prisa, porque el fotograma siguiente no puede empezar hasta que acaben, y a 18,2 partiendo un poco más. Ahora partir sí sirve, porque hay con qué rellenar. La segunda columna va al revés. Entre que se leen los mandos y está listo el dibujo pasaban 30 milisegundos, y ahora pasan casi 35. Salen más fotogramas por segundo, y cada uno es un poco más viejo.
+
+El juego de verdad se quedó en 15,5 milisegundos <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 64" />.
+
+<Lamina id="lam-tuberia-de-fotogramas" recorrido="tres-a-la-vez" />
+
+Con varios a la vez, preguntar «¿cuánto ha pasado desde el último fotograma?» deja de tener una sola respuesta. ¿Desde el último que se ha movido, o desde el último que se ha dibujado? Gyrling tuvo que empezar por definirlo. Un fotograma es un dato que se va procesando y acaba en la pantalla, y añade «it is NOT a length of time» <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 68" />.
+
+La consecuencia práctica es una estructura, a la que llamaron `FrameParams`, con todo lo que es de un fotograma. Lleva el número, cuánto tiempo avanza el juego en él, dónde está la cámara y qué objetos hay que dibujar. Cada etapa recibe la suya y no mira ninguna variable global. Como cada una trabaja con un fotograma distinto, no hacen falta cerrojos <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="pp. 69 y 70" />. Un delta global leído desde la etapa de dibujo sería el de otro fotograma, y el fallo solo se vería cuando dos seguidos durasen distinto.
+
+## A la CPU hay que frenarla para que no se escape
+
+<Desarrolla tema="cpu-por-delante-de-la-gpu" />
+
+La última etapa está en otra máquina. La CPU le deja órdenes a la tarjeta gráfica y sigue, y la tarjeta las va haciendo cuando puede. Si la CPU es más rápida, se adelanta. Un fotograma de adelanto está bien, porque así la tarjeta no tiene que esperar a que le preparen el siguiente.
+
+<Predice
+  id="tercer-fotograma"
+  pregunta="La CPU tarda 6 milisegundos en preparar un fotograma y la GPU 10 en dibujarlo. Con dos en vuelo sale uno cada 10 milisegundos. ¿Qué pasa si se permiten tres?"
+  ejemplo="trabajos-del-fotograma/vuelo"
+  paso="ritmo"
+>
+  <Opcion>Salen más fotogramas por segundo</Opcion>
+  <Opcion>No cambia nada</Opcion>
+  <Opcion correcta>Salen los mismos y llegan más tarde</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="trabajos-del-fotograma/vuelo" paso="ritmo" />
+
+En el primer bloque la GPU no para desde que hay dos. El tercero solo se pone a la cola, y cada imagen sale 10 milisegundos después.
+
+  </Respuesta>
+</Predice>
+
+Lo que se toca en el mando se ve más tarde, y con cuatro en vuelo ya son 40 milisegundos. El segundo bloque es el caso contrario. La lenta es la CPU, nunca se adelanta, y permitirle más fotogramas no hace nada. En el tercero la CPU va bien y de vez en cuando tiene un tropiezo de 24 milisegundos. Ahí sí se nota el tercero, porque con lo que lleva de adelanto se tapa parte del hueco.
+
+El tutorial de Vulkan de Alexander Overvoorde pone dos, y lo explica así: «We choose the number 2 because we don’t want the CPU to get *too* far ahead of the GPU» <F id="15_lib_2024_overvoorde_vulkan_tutorial_complete_book" en="p. 104" />.
+
+<Instrumento id="ins-fotogramas-en-vuelo" />
+
+### Lo que lee la GPU no se puede pisar
+
+Mientras la tarjeta dibuja el fotograma 6, la CPU escribe las posiciones del 7. Si están en el mismo sitio de la memoria, el dibujo sale con mezcla de los dos. Todo lo que la CPU cambia en cada fotograma tiene que estar repetido, un juego por cada uno que pueda haber en vuelo. En Vulkan son los buffers de órdenes, los semáforos y las vallas, además de los datos <F id="15_lib_2024_overvoorde_vulkan_tutorial_complete_book" en="p. 104" />.
+
+Con repetirlo no basta. Este programa apunta qué fotograma encuentra la GPU en la memoria cuando va a dibujar el 1, el 2, el 3 y así hasta diez:
+
+<Salida ejemplo="trabajos-del-fotograma/vuelo" paso="copias" />
+
+Si la CPU no espera, tres copias dan casi los mismos disparates que una, porque se adelanta y da la vuelta. La que arregla la cuenta es la espera. Antes de escribir en una copia hay que comprobar que la GPU ha terminado con el fotograma que la usó la última vez, y para eso está la valla. Con ella basta una copia, y las otras sirven para no tener que parar.
+
+## Lo que muere a la vez se tira a la vez
+
+<Desarrolla tema="memoria-por-fotograma" />
+
+Cada fotograma pide memoria para cosas que duran muy poco, como la lista de lo que se ve o las matrices de cada personaje. La manera más rápida de pedirla es tener un bloque grande e ir avanzando una marca, y al acabar el fotograma volver a ponerla al principio. Es una <T id="arena">arena</T>, y con un fotograma cada vez funciona muy bien <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 65" />.
+
+Con tres en vuelo, «al acabar el fotograma» son varios momentos distintos. Hay cosas que solo usa el juego, otras que el juego le deja a quien prepara el dibujo y otras que tienen que esperar a la GPU. En Naughty Dog cada programador se había resuelto lo suyo con un bloque para cada caso, todos del tamaño del peor día. Entre todos se desperdiciaban de 100 a 200 megabytes, y a veces alguien se equivocaba de cuenta y pisaba memoria que aún se estaba leyendo <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="pp. 66, 75 y 76" />.
+
+Lo cambiaron por un <Define id="monton-etiquetado">montón etiquetado</Define>. Reparte bloques de 2 MiB, y cada bloque lleva apuntado para qué es y de qué fotograma. Nadie puede devolver un objeto suelto. Lo único que se puede pedir es que se libere todo lo que tenga una etiqueta <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 77" />:
+
+<Codigo ejemplo="trabajos-del-fotograma/monton" archivo="monton.hpp" region="monton" />
+
+Como todos sacan los bloques del mismo sitio, lo que un día no usa el dibujo lo aprovecha el juego. Los 2 MiB tampoco son casualidad. En esa consola es el tamaño de una <T id="pagina-enorme">página grande</T>, y el bloque entero ocupa una sola entrada de la <T id="tlb">TLB</T> <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 77" />.
+
+### Casi ninguna petición llega al cerrojo
+
+Pedir un bloque necesita un cerrojo, porque lo piden seis hilos. Si hubiera que cogerlo en cada petición se harían cola. Lo que se hace es que cada hilo tenga su bloque y vaya sacando de él:
+
+<Codigo ejemplo="trabajos-del-fotograma/monton" archivo="monton.hpp" region="bolsa" />
+
+Aquí hay seis hilos que piden 5000 cosas cada uno en cada fotograma, de 16 bytes a 4 KiB:
+
+<Salida ejemplo="trabajos-del-fotograma/monton" paso="contar" />
+
+De cada 1600 peticiones, una llega al cerrojo. Gyrling daba el 99,9 % sin él <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="p. 87" />, y aquí sale un poco más. Se paga en memoria. Se han pedido 26 MiB y hay 36 ocupados, porque a cada hilo le queda un bloque a medias. A partir del tercer fotograma la cuenta ya no crece, porque antes de empezar el cuarto la GPU ha terminado con el primero y se libera su etiqueta.
+
+Si un trabajo se para y sigue en otro hilo, sus peticiones acaban repartidas entre dos bloques. Da igual, los dos llevan la misma etiqueta y se irán juntos <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="pp. 90–92" />.
+
+El momento de liberar se sabe preguntando si el fotograma ha pasado ya por la última etapa que usaba esos datos. Naughty Dog lo apuntaba en el propio `FrameParams`, con una hora de entrada y otra de salida para cada etapa <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="pp. 70 y 71" />. Quien se equivoque de etiqueta tiene un fallo muy malo de encontrar. La memoria sigue ahí y los datos parecen buenos, hasta que otro fotograma recibe ese bloque.
+
+<Instrumento id="ins-monton-etiquetado" />
+
+## Las partículas dan lo mismo con cualquier reparto
+
+<Desarrolla tema="particulas-en-trabajos" />
+
+Un paso de las partículas tiene cuatro bucles. Hay que contar cuántas caen en cada celda, colocarlas por celdas, calcular las fuerzas y mover. Cada uno se parte en trabajos, y entre uno y otro se espera:
+
+<Codigo ejemplo="trabajos-del-fotograma/particulas" archivo="caja.hpp" region="paso" />
+
+La espera más importante es la que va entre las fuerzas y el movimiento. Para calcular la fuerza de una partícula se leen las posiciones de sus vecinas, que pueden ser de otro trozo. Si alguien empezara a mover antes de que todos hayan leído, unas fuerzas saldrían con posiciones viejas y otras con nuevas, según quién llegara antes.
+
+Con esa espera, cada trabajo lee cosas que nadie está cambiando y escribe solo en las suyas. No queda nada que dependa del orden:
+
+<Salida ejemplo="trabajos-del-fotograma/particulas" paso="mover" />
+
+Es la huella de cómo quedan 4096 partículas después de cien pasos, con todos sus bits, y es la misma que da la versión más sencilla, la de un solo hilo sin trabajos. Un juego que tiene que repetir una partida exactamente, como en <C id="bucle-del-juego">El bucle del juego</C>, puede repartir así su trabajo sin perder nada.
+
+Hay una operación muy inocente que lo estropea. Aquí se suma la energía de todas, cada trozo por su cuenta, y después las sumas de los trozos en orden:
+
+<Codigo ejemplo="trabajos-del-fotograma/particulas" archivo="energia.cpp" region="sumar" />
+
+<Salida ejemplo="trabajos-del-fotograma/particulas" paso="energia" />
+
+Las partículas son las mismas y la suma cambia ya en el primer decimal. Al sumar con `float` se redondea en cada paso, y agrupar de otra manera redondea en otros sitios. Si alguien elige el número de trozos según los núcleos que encuentra, la misma partida da un número en un ordenador y otro en el de al lado. Se arregla decidiendo los trozos por el número de partículas, siempre los mismos, y dejando que los hilos se los repartan como quieran.
+
+Con 16 384 partículas eso se comprueba en un segundo. En un motor, el orden puede colarse por sitios que no parecen una suma, como el que decide quién aparece primero en una lista a la que añaden varios trabajos.
+
+<Ejercicio id="medio-fotograma" titulo="Lo que se gana y lo que se paga al solapar" tipo="lapiz">
+
+Un motor tarda 12 milisegundos en mover el mundo y 13 en preparar el dibujo, uno detrás de otro. La GPU tarda 14 en dibujar. Los mandos se leen al empezar a mover.
+
+1. ¿Cada cuánto sale una imagen si no se solapa nada? ¿Y cuánto pasa desde los mandos hasta que está dibujada?
+2. Las tres etapas trabajan ahora a la vez, cada una con un fotograma distinto, y ninguna estorba a las otras. Contesta lo mismo.
+3. ¿Qué etapa hay que acortar para ir más deprisa? ¿Y para que los mandos se noten antes?
+
+<Pista>
+
+En la segunda, piensa en una cadena en la que ninguna pieza puede ir más deprisa que la etapa más lenta.
+
+</Pista>
+
+<Pista>
+
+Para saber cuánto pasa desde los mandos hay que seguir un solo fotograma, y contar también los ratos en que está hecho y espera a que la etapa siguiente quede libre.
+
+</Pista>
+
+<Solucion>
+
+1. Son 12 + 13 + 14 = 39 milisegundos, y las dos respuestas son la misma.
+2. Sale una imagen cada 14, lo que tarda la más lenta. Un fotograma que no espera nunca tardaría 39 en llegar. Si las etapas de antes no frenan, los fotogramas se van acumulando delante de la GPU, y cada uno espera más que el anterior. Hay que frenar al juego para que empiece uno nuevo cada 14, y entonces siguen siendo 39.
+3. Para que salgan más, solo sirve acortar la GPU, y solo hasta 13, porque a partir de ahí manda preparar el dibujo. Para que los mandos se noten antes sirve cualquiera de las tres.
+
+Si has contestado 42 en la segunda, has supuesto que todas las etapas empiezan a la vez, cada 14 milisegundos. Hay motores que lo hacen así, porque es más sencillo, y pagan esos 3 milisegundos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantas-fibras" titulo="Cuántas fibras hacen falta" tipo="instrumento">
+
+En este fotograma hay ocho hilos. El trabajo que lo empieza lanza 20 personajes y espera. Cada personaje lanza 3 rayos y los espera. Los rayos no esperan a nadie.
+
+<Instrumento id="ins-planificador-de-trabajos" />
+
+1. En el peor de los casos, ¿cuántos trabajos pueden estar esperando a la vez?
+2. En el sistema de este capítulo, ¿con cuántas fibras no se atasca nunca?
+3. Alguien cambia el código para que cada rayo que da en un cristal lance otro y lo espere. ¿Cuántas harían falta ahora?
+
+<Pista>
+
+Cada trabajo que espera ocupa una fibra. Y cada hilo necesita una para hacer lo que falta.
+
+</Pista>
+
+<Pista>
+
+En la tercera, los 60 rayos pueden dar todos en un cristal.
+
+</Pista>
+
+<Solucion>
+
+1. Los 20 personajes y el que los lanzó, 21.
+2. Con 21 + 8 = 29. Puede que con menos funcione casi siempre, porque es difícil que los 20 estén esperando a la vez cuando los rayos se despiertan pronto. El día que coincidan, el juego se para. Otro sistema puede pedir menos. Si el hilo que no encuentra fibra se queda girando hasta que haya una, en lugar de darse por perdido, bastan 22, una por cada espera y otra que trabaje.
+3. Pueden esperar los 60 rayos, además de los 21 de antes. Son 81 + 8 = 89. Y si el segundo rayo también puede dar en un cristal ya no hay ningún número que valga, y hay que ponerle un tope a los rebotes.
+
+Con menos fibras que hilos los que se quedan sin ninguna no hacen nada, aunque haya trabajos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-trabajo-por-hilo" titulo="Mil quinientos trabajos que sobran" tipo="codigo">
+
+Este bucle parte 100 000 vueltas en trozos de 64 y lanza un trabajo por cada uno:
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="bucle.cpp" region="uno-por-trozo" />
+
+Son 1563 trabajos, y para cada uno hay que pedir memoria, meterlo en la cola con el cerrojo cogido y sacarlo.
+
+1. Escríbelo lanzando solo ocho trabajos, uno por hilo, y que los trozos sigan siendo de 64.
+2. ¿Qué pasa si uno de los ocho empieza cuando los demás ya han terminado?
+3. ¿Se puede hacer que cada hilo se quede siempre con los mismos trozos?
+
+<Pista>
+
+Los ocho trabajos hacen lo mismo, y no hace falta decirle a cada uno cuáles son sus trozos. Pueden ir preguntando.
+
+</Pista>
+
+<Pista>
+
+`fetch_add` suma y devuelve lo que había antes. Dos hilos que lo llamen a la vez reciben números distintos.
+
+</Pista>
+
+<Solucion>
+
+1. Hay una variable que dice cuál es la primera vuelta que no ha cogido nadie:
+
+<Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="bucle.cpp" region="uno-por-hilo" />
+
+<Salida ejemplo="trabajos-del-fotograma/trabajos" paso="bucle" />
+
+2. Pide un trozo, recibe un número mayor que el total y termina sin hacer nada. Tiene que poder mirar `siguiente` y `hacer`, que son variables de la función que lanzó el bucle. Siguen vivas porque el contador también le espera a él.
+3. Sí, si cada trabajo sabe su número y coge los trozos `h`, `h + 8`, `h + 16`… No hay variable compartida, y si un hilo tarda más nadie le ayuda. Con partículas que caen es justo el reparto que salía mal. A medio camino está que cada hilo tenga los suyos y, al acabarlos, les quite a los demás.
+
+Un fallo corriente es escribir `siguiente += 64` y después leerla. Entre las dos cosas puede haber sumado otro, y se saltan trozos o se hacen dos veces.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="chispas" titulo="Dónde se guardan las chispas" tipo="diseno">
+
+En un juego hay explosiones que sueltan 500 chispas cada una. Una chispa vive entre medio segundo y dos segundos. En cada fotograma se mueven todas, y para dibujarlas se copian sus posiciones a un array que lee la GPU. Hay tres fotogramas en vuelo y el sistema de trabajos tiene seis hilos.
+
+Decide dónde va cada cosa entre estas opciones, y por qué. Un array fijo de 100 000 chispas, el montón etiquetado con la etiqueta del fotograma, o una petición a `new` por explosión.
+
+<Pista>
+
+Hay dos clases de datos en el enunciado. Pregúntate cuándo muere cada uno.
+
+</Pista>
+
+<Pista>
+
+Una chispa dura entre 30 y 120 fotogramas.
+
+</Pista>
+
+<Solucion>
+
+El array que lee la GPU se vuelve a hacer en cada fotograma y muere cuando la GPU acaba con él. Es lo que mejor le va al montón etiquetado. Se pide con la etiqueta de ese fotograma, cada trabajo escribe la parte de sus chispas y nadie tiene que acordarse de devolverlo. Si fuera un array fijo harían falta tres, uno por fotograma en vuelo.
+
+Las chispas no caben en una etiqueta de fotograma, porque viven muchos. En el array fijo sí. Las vivas están juntas al principio, y cuando muere una se pone la última en su sitio. Recorrerlas es leer memoria seguida, y nunca se pide nada en mitad de una explosión. El precio es decidir hoy cuántas puede haber y qué se hace cuando no caben. En una explosión, no crear las que sobran casi nunca se nota.
+
+Quitar chispas moviendo la última cambia el orden, y si lo hacen varios trabajos a la vez el orden depende de quién llegue antes. Lo sencillo es que cada trabajo marque las suyas y que uno solo las quite al final.
+
+Pedir memoria para cada explosión también funciona, y hay motores que lo hacen. Las 500 chispas mueren en momentos distintos, así que o se espera a que muera la última o quedan huecos. Con pocas explosiones a la vez es una opción buena. También lo es una etiqueta por explosión en el montón, si se puede esperar esos dos segundos y no importa gastar 2 MiB en cada una.
+
+</Solucion>
+
+</Ejercicio>

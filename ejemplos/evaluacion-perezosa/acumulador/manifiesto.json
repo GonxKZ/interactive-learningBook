@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/acumulador",
+  "titulo": "Una suma que nadie termina",
+  "archivos": [
+    "fuga.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cien mil sumas pendientes",
+      "orden": "python3 fuga.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "RecursionError"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

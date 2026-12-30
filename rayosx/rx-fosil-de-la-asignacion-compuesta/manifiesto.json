@@ -1,0 +1,40 @@
+{
+  "id": "rx-fosil-de-la-asignacion-compuesta",
+  "titulo": "El signo igual que se ha quedado con el más",
+  "archivo": "fosil.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
+    {
+      "id": "maquina",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O0"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "x =+ 2",
+      "contiene": "UnaryOperator",
+      "texto": "Para el compilador de hoy, el `+` es del 2. Es un más delante de un número, como en `+2`, y no hace nada."
+    },
+    {
+      "capa": "arbol",
+      "de": "x += 2",
+      "contiene": "CompoundAssignOperator",
+      "texto": "Aquí el `+` y el `=` son un solo signo, el de sumar y guardar."
+    },
+    {
+      "capa": "maquina",
+      "de": "x =+ 2",
+      "contiene": "movl",
+      "texto": "Guarda un 2 en `x`. Lo que hubiera antes se pierde sin mirarlo."
+    },
+    {
+      "capa": "maquina",
+      "de": "x += 2",
+      "contiene": "addl",
+      "texto": "Le suma 2 a lo que haya en `x`."
+    }
+  ]
+}

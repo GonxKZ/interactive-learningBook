@@ -1,0 +1,22 @@
+{"id":"rx-etiquetar-y-leer","huella":"87db714f756e435e2eea375eae67e802f8e87c040858255a548d6093f59235c5","huellas":{"manifiesto":"123a8bb7f87524fef53e3bb7294d06fbe63f574f75c02cade84d1b83c16d57a7","archivos":[{"nombre":"etiquetar.c","huella":"d6a3e101c15ce1577030f4aed266a62dc624f731248056a9f47ded3a6da1e98f"}]},"generado":"2026-12-23T04:21:51.579Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","llvm-objdump":"Ubuntu LLVM version 21.1.8"},"capas":[
+{"id":"aarch64","profundidad":"ensamblador","variante":"aarch64 · Clang 21.1 · -O2 -ffreestanding -march=armv8.5-a+memtag","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang --target=aarch64-linux-gnu -std=c23 -O2 -ffreestanding -march=armv8.5-a+memtag -fno-verbose-asm -S -o - etiquetar.c"},"lineas":[
+{"texto":"etiqueta:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":29}]},
+{"texto":"\tirg\tx0, x0","origenes":[{"linea":4,"columna":21,"lineaFinal":4,"columnaFinal":59}]},
+{"texto":"\tstg\tx0, [x0]","origenes":[{"linea":5,"columna":5,"lineaFinal":5,"columnaFinal":31}]},
+{"texto":"\tret","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":19}]},
+{"texto":"","origenes":[]},
+{"texto":"lee:","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":30}]},
+{"texto":"\tldrb\tw0, [x0]","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":20}]},
+{"texto":"\tret","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":20}]}
+]},
+{"id":"bytes","profundidad":"bytes","variante":"aarch64 · Clang 21.1 · -O2 -ffreestanding -march=armv8.5-a+memtag","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang --target=aarch64-linux-gnu -std=c23 -O2 -ffreestanding -march=armv8.5-a+memtag -c -o etiquetar.o etiquetar.c && llvm-objdump -dr etiquetar.o"},"lineas":[
+{"texto":"0000000000000000 <etiqueta>:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":29}]},
+{"texto":"       0: 9adf1000     \tirg\tx0, x0","origenes":[{"linea":4,"columna":21,"lineaFinal":4,"columnaFinal":59}]},
+{"texto":"       4: d9200800     \tstg\tx0, [x0]","origenes":[{"linea":5,"columna":5,"lineaFinal":5,"columnaFinal":31}]},
+{"texto":"       8: d65f03c0     \tret","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":19}]},
+{"texto":"","origenes":[]},
+{"texto":"000000000000000c <lee>:","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":30}]},
+{"texto":"       c: 39400000     \tldrb\tw0, [x0]","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":20}]},
+{"texto":"      10: d65f03c0     \tret","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":20}]}
+]}
+]}

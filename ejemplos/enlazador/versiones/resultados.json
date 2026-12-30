@@ -1,0 +1,58 @@
+{
+  "id": "enlazador/versiones",
+  "huella": "e6508ac71b2a41281a97e4ffa20ffd34e54f607334c79162028a27407a82bec1",
+  "huellas": {
+    "manifiesto": "88b5f14636703a7ac0acd8c31ce99c19394bf733fadc7aa2508c5c8007959f9c",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "vieja.c",
+        "huella": "4fe68ddb2f70c5c2b25908c42b3d8c557f581746f33ec699e7ceb083e3c23625"
+      },
+      {
+        "nombre": "vieja.map",
+        "huella": "d05a297f193f35879ff289949582b94e018a2e90ba234cc9367397cd921c6d85"
+      },
+      {
+        "nombre": "nueva.c",
+        "huella": "ce1b85795b50aafa908f378ada6758bd77556ad6edd7dad54c2fdf76567d0b97"
+      },
+      {
+        "nombre": "nueva.map",
+        "huella": "cebb3d4410ae3aec526d5784ba472e3bb323eedbd500df3ece5ffa0ea6cfc77d"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "1cf69902bbb5467275364feb8878bddd6f081f55795faa0b8a9939b149b21332"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:07:05.704Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "nombres",
+      "orden": "mkdir vieja nueva\nfor b in vieja nueva; do\n  gcc -std=c23 -O2 -fpic -shared -Wl,--version-script=$b.map $b.c -lm \\\n    -o $b/libfisica.so\n  echo \"$b:\"; nm -D $b/libfisica.so | grep rapidez\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vieja:\n0000000000001120 T rapidez@@FISICA_1\nnueva:\n0000000000001120 T rapidez@FISICA_1\n0000000000001140 T rapidez@@FISICA_2\n",
+      "errores": ""
+    },
+    {
+      "id": "cruces",
+      "orden": "for b in vieja nueva; do gcc -std=c23 principal.c -L$b -lfisica -o con-$b; done\nfor p in con-vieja con-nueva; do for b in vieja nueva; do\n  echo \"$p, ejecutado con la $b:\"; LD_LIBRARY_PATH=$b ./$p 2>&1\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con-vieja, ejecutado con la vieja:\nrapidez 5\ncon-vieja, ejecutado con la nueva:\nrapidez 5\ncon-nueva, ejecutado con la vieja:\n./con-nueva: vieja/libfisica.so: version `FISICA_2' not found (required by ./con-nueva)\ncon-nueva, ejecutado con la nueva:\nrapidez 18\n",
+      "errores": ""
+    }
+  ]
+}

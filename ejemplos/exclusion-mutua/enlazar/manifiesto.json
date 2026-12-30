@@ -1,0 +1,54 @@
+{
+  "id": "exclusion-mutua/enlazar",
+  "titulo": "Comparar e intercambiar en cuatro procesadores",
+  "archivos": [
+    "cambia.c"
+  ],
+  "pasos": [
+    {
+      "id": "x86",
+      "titulo": "En x86-64",
+      "orden": "clang --target=x86_64-linux-gnu -std=c23 -O2 -ffreestanding -S -o - cambia.c | sed -n '/^cambia_si:/,/Lfunc_end/p' | grep -vE '^[#/]+ %|cfi|p2align|Lfunc_end' | sed -E 's/ +[#/]+ .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmpxchgl"
+        }
+      }
+    },
+    {
+      "id": "arm",
+      "titulo": "En un Arm de 64 bits",
+      "orden": "clang --target=aarch64-linux-gnu -std=c23 -O2 -ffreestanding -S -o - cambia.c | sed -n '/^cambia_si:/,/Lfunc_end/p' | grep -vE '^[#/]+ %|cfi|p2align|Lfunc_end' | sed -E 's/ +[#/]+ .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stlxr"
+        }
+      }
+    },
+    {
+      "id": "arm-nuevo",
+      "titulo": "En un Arm con las instrucciones de la versión 8.1",
+      "orden": "clang --target=aarch64-linux-gnu -march=armv8.1-a -std=c23 -O2 -ffreestanding -S -o - cambia.c | sed -n '/^cambia_si:/,/Lfunc_end/p' | grep -vE '^[#/]+ %|cfi|p2align|Lfunc_end' | sed -E 's/ +[#/]+ .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "casal"
+        }
+      }
+    },
+    {
+      "id": "riscv",
+      "titulo": "En RISC-V",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64gc -std=c23 -O2 -ffreestanding -S -o - cambia.c | sed -n '/^cambia_si:/,/Lfunc_end/p' | grep -vE '^[#/]+ %|cfi|p2align|Lfunc_end' | sed -E 's/ +[#/]+ .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sc.w"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

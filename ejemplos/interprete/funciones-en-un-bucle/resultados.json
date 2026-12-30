@@ -1,0 +1,42 @@
+{
+  "id": "interprete/funciones-en-un-bucle",
+  "huella": "af57edb565730d612ba56ad286809faf94d1f8206f4f05eb0e38f20c212be2f3",
+  "huellas": {
+    "manifiesto": "6a4414eb1fd0c0cc8ff055763a782c9a1300985ba6c4f4c16140d2a812324da8",
+    "archivos": [
+      {
+        "nombre": "bucle.py",
+        "huella": "422d9529cb937c28acb09571c24c81fbc02d2938950150477c6fd2612f25eaef"
+      },
+      {
+        "nombre": "bucle.js",
+        "huella": "0d47e78f686ca03c9dc453cb75d520a05733e2e913f0a764d6fd007079effc39"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:44.674Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 bucle.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, 2, 2]\n",
+      "errores": ""
+    },
+    {
+      "id": "javascript",
+      "orden": "node bucle.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[ 0, 1, 2 ]\n[ 3, 3, 3 ]\n",
+      "errores": ""
+    }
+  ]
+}

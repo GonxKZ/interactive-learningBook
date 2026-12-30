@@ -1,0 +1,42 @@
+{
+  "id": "semantica-de-valor/paso-a-paso",
+  "titulo": "Dos estelas y un trozo de memoria",
+  "archivos": [
+    "seguir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutarlo",
+      "orden": "g++ -std=c++23 -O0 seguir.cpp -o seguir && ./seguir",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": false,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 seguir.cpp -o seguir",
+    "programa": "./seguir",
+    "comentarios": [
+      {
+        "en": "real.y[2] = 8.1;",
+        "texto": "`real` tiene 16 bytes en la pila, y uno de sus miembros señala a tres números que están en otra parte."
+      },
+      {
+        "en": "Estela prueba = real;",
+        "texto": "Esta línea ejecuta el constructor de copia. En el programa no está escrito, y el depurador pasa por él sin que se vea ninguna línea suya."
+      },
+      {
+        "en": "prueba.y[2] = 99;",
+        "texto": "Hay dos objetos y las dos flechas van al mismo sitio. Lo que se escriba por una se leerá por la otra."
+      },
+      {
+        "en": "real.n = 0;",
+        "texto": "`prueba` ha muerto y se ha llevado el trozo. `real` sigue teniendo la dirección, y ahora no señala a nada suyo."
+      }
+    ]
+  }
+}

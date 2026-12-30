@@ -95,6 +95,45 @@ function leerInstruccion(linea: string): Instruccion | undefined {
   return enEntero && leerEntero(enEntero, resto);
 }
 
+const CUANTOS = ['', 'un renglón', 'dos renglones', 'tres renglones', 'cuatro renglones'] as const;
+
+/**
+ * Los renglones que hacen lo mismo que una cuenta que mezcla punteros y enteros. Cada puntero pasa antes a un entero
+ * libre, y así no se pisa ninguno de los que salen en ella. Si no hay manera de escribirla, ninguno.
+ */
+function porPartes(linea: string, programa: string): readonly string[] {
+  const [, en, izquierda, signo, derecha] = /^(\w) ?= ?(\w)( ?[-+^&|] ?)(\w+)$/u.exec(linea) ?? [];
+  if (en === undefined || izquierda === undefined || signo === undefined || derecha === undefined) return [];
+  const conPuntero = puntero(en) !== undefined;
+  // Sumar a un puntero cuenta en variables y no en bytes: con enteros saldría otra cosa.
+  if (conPuntero && puntero(izquierda) !== undefined && /[-+]/u.test(signo)) return [];
+  const libres = ENTEROS.filter((nombre) => ![en, izquierda, derecha].includes(nombre));
+  const sinUsar = libres.filter((nombre) => !new RegExp(`\\b${nombre}\\b`, 'u').test(programa));
+  const propio = conPuntero || en === izquierda || en === derecha ? [] : [en];
+  const sitios = [...propio, ...sinUsar, ...libres.filter((nombre) => !sinUsar.includes(nombre))];
+  const punteros = [...new Set([izquierda, derecha])].filter((nombre) => puntero(nombre) !== undefined);
+  const enEntero = (nombre: string): string => sitios[punteros.indexOf(nombre)] ?? nombre;
+  const resultado = conPuntero ? (sitios[0] ?? en) : en;
+  const partes = [
+    ...punteros.map((nombre) => `${enEntero(nombre)} = ${nombre}`),
+    `${resultado} = ${enEntero(izquierda)}${signo}${enEntero(derecha)}`,
+    ...(conPuntero ? [`${en} = ${resultado}`] : []),
+  ];
+  return partes.every((parte) => leerInstruccion(parte) !== undefined) ? partes : [];
+}
+
+/** Por qué no vale un renglón. Mezclar punteros y enteros es lo que más se intenta, y se dice cómo se escribe. */
+function motivo(linea: string, programa: string): string {
+  const partes = porPartes(linea, programa);
+  const cuantos = CUANTOS[partes.length];
+  if (partes.length < 2 || cuantos === undefined) return `«${linea}» no se entiende.`;
+  const dichas = partes.map((parte) => `«${parte}»`);
+  const error = /= ?[p-s]\b|[-+^&|] ?[p-s]\b/u.test(linea)
+    ? 'hace una cuenta de enteros con un puntero'
+    : 'mete en un puntero el resultado de una cuenta con enteros';
+  return `«${linea}» ${error}. Va en ${cuantos}, ${dichas.slice(0, -1).join(', ')} y ${dichas.at(-1) ?? ''}.`;
+}
+
 export function leerPrograma(texto: string): Programa {
   const lineas = texto
     .split('\n')
@@ -106,11 +145,14 @@ export function leerPrograma(texto: string): Programa {
   for (const [indice, linea] of lineas.entries()) {
     const instruccion = leerInstruccion(linea);
     if (instruccion === undefined)
-      return { error: `Renglón ${String(indice + 1)}: «${linea}» no se entiende.` };
+      return { error: `Renglón ${String(indice + 1)}: ${motivo(linea, lineas.join('\n'))}` };
     instrucciones.push(instruccion);
   }
   return { instrucciones };
 }
+
+/** Los números que pueden ser una dirección se escriben en hexadecimal, que es como se habla de ellas. */
+const enTexto = (numero: number): string => (numero >= 0x1000 ? `0x${numero.toString(16)}` : String(numero));
 
 export function escribirInstruccion(instruccion: Instruccion): string {
   switch (instruccion.clase) {
@@ -122,9 +164,9 @@ export function escribirInstruccion(instruccion: Instruccion): string {
     case 'a-puntero':
       return `${instruccion.en} = ${instruccion.de}`;
     case 'pone':
-      return `${instruccion.en} = ${String(instruccion.numero)}`;
+      return `${instruccion.en} = ${enTexto(instruccion.numero)}`;
     case 'calcula':
-      return `${instruccion.en} = ${instruccion.izquierda} ${instruccion.operador} ${String(instruccion.derecha)}`;
+      return `${instruccion.en} = ${instruccion.izquierda} ${instruccion.operador} ${typeof instruccion.derecha === 'number' ? enTexto(instruccion.derecha) : instruccion.derecha}`;
     case 'escribe':
       return `*${instruccion.por} = ${String(instruccion.valor)}`;
     case 'lee':

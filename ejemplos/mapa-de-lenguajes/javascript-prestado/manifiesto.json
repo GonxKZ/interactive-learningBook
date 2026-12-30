@@ -1,0 +1,14 @@
+{
+  "id": "mapa-de-lenguajes/javascript-prestado",
+  "titulo": "Siete lenguajes en trece líneas de JavaScript",
+  "archivos": ["prestado.js"],
+  "pasos": [
+    {
+      "id": "prestado",
+      "titulo": "Lo que escribe",
+      "orden": "node prestado.js",
+      "espera": { "clase": "exito", "salida": { "contiene": "8 64" } }
+    }
+  ],
+  "determinista": true
+}

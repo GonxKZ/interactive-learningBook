@@ -1,0 +1,45 @@
+{
+  "id": "recolectar-basura/cadena",
+  "huella": "b1f2b8cfb21ba487c06ae4650dda1f240f2fc27b9fba68db0ec34d5d1b815367",
+  "huellas": {
+    "manifiesto": "c72c7415b2074db8986152148369d7938dc59491b1e2134e512f786c4d7d7c87",
+    "archivos": [
+      {
+        "nombre": "cadena.c",
+        "huella": "c48c958c0c1064821052669b75f9cd2c022dd8996a5649eb6ca3ddeb314cf92a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:35.676Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "corta",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra cadena.c -o cadena && ./cadena 100000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100000 marcados\n",
+      "errores": ""
+    },
+    {
+      "id": "larga",
+      "orden": "./cadena 1000000",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "con-lista",
+      "orden": "./cadena 1000000 con-lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000 marcados\n",
+      "errores": ""
+    }
+  ]
+}

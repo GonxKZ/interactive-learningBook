@@ -1,0 +1,21 @@
+{
+  "id": "datos-y-cache/a-caballo",
+  "titulo": "Cuántos elementos quedan entre dos líneas",
+  "archivos": [
+    "caballo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con malloc y con aligned_alloc",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra caballo.cpp -o caballo && ./caballo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vector con alignas(64), en el 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

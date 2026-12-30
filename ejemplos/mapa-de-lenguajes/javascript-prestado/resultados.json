@@ -1,0 +1,29 @@
+{
+  "id": "mapa-de-lenguajes/javascript-prestado",
+  "huella": "cae6004230f1bc5bc33d0a242676ebd2d58bee2de3a9564ee829836359ee3484",
+  "huellas": {
+    "manifiesto": "2bf4784b27fbb4c0740e7291cedec276768aedf90c279e941aa14034d60d44b5",
+    "archivos": [
+      {
+        "nombre": "prestado.js",
+        "huella": "4bc37e62eba925acd3759c0c54e117103e1fc64df02b5e17ce68bb4da356fc53"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:47:07.493Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "prestado",
+      "orden": "node prestado.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 64\n4 32\n2 16\n",
+      "errores": ""
+    }
+  ]
+}

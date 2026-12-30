@@ -1,0 +1,45 @@
+{
+  "id": "luz-y-materiales/pantalla",
+  "titulo": "De la luz al número de un píxel",
+  "archivos": [
+    "srgb.hpp",
+    "gamma.cpp",
+    "exposicion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mitad",
+      "titulo": "La mitad de la luz",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror gamma.cpp -o gamma && ./gamma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la mitad de la luz del blanco es el 188"
+        }
+      }
+    },
+    {
+      "id": "numeros",
+      "titulo": "Cómo se reparten los 256 números",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror gamma.cpp -o gamma && ./gamma numeros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en sRGB"
+        }
+      }
+    },
+    {
+      "id": "exposicion",
+      "titulo": "Una habitación con una ventana al sol",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror exposicion.cpp -o exposicion && ./exposicion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una pared blanca al sol"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

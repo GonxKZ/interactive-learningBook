@@ -1,0 +1,45 @@
+{
+  "id": "arboles-para-la-cache/eytzinger",
+  "huella": "67dce5693be5b0827e4a128a0fac7a334c02db03512a1e853891b2a718ea4dd8",
+  "huellas": {
+    "manifiesto": "7ebbbed96cbb98f5ca79fb380263869069e5fd68ec6abad30e6dc3b3a9af52e1",
+    "archivos": [
+      {
+        "nombre": "eytzinger.hpp",
+        "huella": "bc5f02a3a50dc723bbf553e19b5c2b082ae70d1467212cb45d98a12320151aa2"
+      },
+      {
+        "nombre": "ver.cpp",
+        "huella": "0e9c344a031dcd8275de52db5e4c80dfcbe1db41fcf838ce25fb258d683b057a"
+      },
+      {
+        "nombre": "posicion.cpp",
+        "huella": "b25e2fda8d8b8318d55f3bcd410969721a7f8185fe40bcf1d7b6431bde89fe9f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:09:17.165Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined ver.cpp -o ver && ./ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en orden   2  4  6  8 10 12 14 16 18 20 22 24 26 28 30\ncolocado  16  8 24  4 12 20 28  2  6 10 14 18 22 26 30\n\nbuscar el 12\n  casilla  1, un 16, a la izquierda\n  casilla  2, un  8, a la derecha\n  casilla  5, un 12, a la izquierda\n  casilla 10, un 10, a la derecha\n  acaba en 21, que es 10101. Sin los unos del final y el cero de antes, 101\n  casilla 5, el 12\n\nbuscar el 13\n  casilla  1, un 16, a la izquierda\n  casilla  2, un  8, a la derecha\n  casilla  5, un 12, a la derecha\n  casilla 11, un 14, a la izquierda\n  acaba en 22, que es 10110. Sin los unos del final y el cero de antes, 1011\n  casilla 11, el 14\n\nbuscar el 31\n  casilla  1, un 16, a la derecha\n  casilla  3, un 24, a la derecha\n  casilla  7, un 28, a la derecha\n  casilla 15, un 30, a la derecha\n  acaba en 31, que es 11111. Sin los unos del final y el cero de antes, nada\n  no hay ninguna\n\n2000 arrays al azar, y siempre lo mismo que lower_bound\n",
+      "errores": ""
+    },
+    {
+      "id": "posicion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 posicion.cpp -o posicion && ./posicion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "coincide con `colocar` en todos los árboles llenos de 1 a 20 pisos\n",
+      "errores": ""
+    }
+  ]
+}

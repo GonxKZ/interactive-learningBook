@@ -1,0 +1,40 @@
+{
+  "id": "prefijos/en-su-sitio",
+  "titulo": "Los mismos pasos con un vector y con dos",
+  "archivos": [
+    "en-su-sitio.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con 32 hilos y con 1024",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 en-su-sitio.cu -o prefijos && ./prefijos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1024 hilos, dos vectores: 1024 bien$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sanitizador",
+      "titulo": "El de un vector, con el detector de carreras",
+      "orden": "compute-sanitizer --tool racecheck ./prefijos 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "RACECHECK SUMMARY: 1 hazard displayed \\(1 error, 0 warnings\\)"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

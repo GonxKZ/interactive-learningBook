@@ -1,0 +1,29 @@
+{
+  "id": "corutinas/avisos",
+  "huella": "02d9667279956c9b0c538fb32e2336f610c2d818ef5c481ee804def1c9a7e17e",
+  "huellas": {
+    "manifiesto": "7ab640b2c8036a53923eb8002392d20917346c0361f7099c03fbdd7f0993c5b3",
+    "archivos": [
+      {
+        "nombre": "lector.py",
+        "huella": "b11f79d2a98a7c43b11c86ee21ec46adda3c0d535e5a542f05a3cb50e61e6a23"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:45.244Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 lector.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  abro\n  leo leche\n  me avisan: línea estropeada\n  leo pan\n  cierro\n",
+      "errores": ""
+    }
+  ]
+}

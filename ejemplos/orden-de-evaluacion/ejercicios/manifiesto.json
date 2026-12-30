@@ -1,0 +1,42 @@
+{
+  "id": "orden-de-evaluacion/ejercicios",
+  "titulo": "Los programas de los ejercicios",
+  "archivos": [
+    "indice.cpp",
+    "cuatro.cpp",
+    "turno.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "indice",
+      "titulo": "Con cada compilador",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -w indice.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: [7, 0, 7] 1\nclang++: [7, 0, 7] 1"
+        }
+      }
+    },
+    {
+      "id": "cuatro",
+      "titulo": "Cuatro llamadas",
+      "orden": "for c in g++ clang++; do $c -std=c++23 cuatro.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "turno",
+      "titulo": "Los dos nombres, por separado",
+      "orden": "for c in g++ clang++; do $c -std=c++23 turno.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: Juegan Ada y Blas\nclang++: Juegan Ada y Blas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

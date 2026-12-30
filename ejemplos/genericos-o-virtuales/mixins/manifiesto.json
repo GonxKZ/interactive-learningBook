@@ -1,0 +1,32 @@
+{
+  "id": "genericos-o-virtuales/mixins",
+  "titulo": "Capas que se ponen encima",
+  "determinista": true,
+  "archivos": [
+    "pila.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pila",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pila.cpp -o pila && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "meter(7) meter(8) quedan [7, 8]\nmeter(7) meter(8) meter(9) quedan [7, 8]"
+        }
+      }
+    },
+    {
+      "id": "pila-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pila.cpp -o pila && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "meter(7) meter(8) quedan [7, 8]\nmeter(7) meter(8) meter(9) quedan [7, 8]"
+        }
+      }
+    }
+  ]
+}

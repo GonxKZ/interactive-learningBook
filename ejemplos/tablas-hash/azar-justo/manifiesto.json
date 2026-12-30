@@ -1,0 +1,21 @@
+{
+  "id": "tablas-hash/azar-justo",
+  "titulo": "Cuánto azar necesita el sondeo lineal",
+  "archivos": [
+    "azar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mil funciones de cada familia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 azar.cpp -o azar && ./azar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +2 +2\\.53 +23\\.48 +268\\.55$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

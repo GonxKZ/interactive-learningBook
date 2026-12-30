@@ -1,0 +1,63 @@
+{
+  "id": "rasgos-en-rust/edicion",
+  "titulo": "El mismo programa en dos ediciones",
+  "archivos": [
+    "captura.rs",
+    "sin-capturar.rs",
+    "atributo.rs"
+  ],
+  "pasos": [
+    {
+      "id": "captura-2021",
+      "titulo": "Edición 2021",
+      "orden": "rustc --edition 2021 captura.rs && ./captura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 antes, 4 ahora"
+        }
+      }
+    },
+    {
+      "id": "captura-2024",
+      "titulo": "Edición 2024",
+      "orden": "rustc --edition 2024 captura.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    },
+    {
+      "id": "sin-capturar",
+      "titulo": "Edición 2024, diciendo que no se queda con nada",
+      "orden": "rustc --edition 2024 sin-capturar.rs && ./sin-capturar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 antes, 4 ahora"
+        }
+      }
+    },
+    {
+      "id": "atributo-2021",
+      "titulo": "El mismo atributo en la edición 2021",
+      "orden": "rustc --edition 2021 atributo.rs && ./atributo; echo \"ha terminado con $?\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha terminado con 0"
+        }
+      }
+    },
+    {
+      "id": "atributo",
+      "titulo": "Un atributo peligroso sin decirlo",
+      "orden": "rustc --edition 2024 atributo.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unsafe attribute used without unsafe"
+      }
+    }
+  ],
+  "determinista": true
+}

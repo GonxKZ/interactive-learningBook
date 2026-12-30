@@ -1,0 +1,109 @@
+{
+  "id": "iteradores-y-rangos/trampas",
+  "titulo": "Vistas que salen mal",
+  "determinista": false,
+  "archivos": [
+    "dentro.cpp",
+    "colgante.cpp",
+    "cambiar.cpp",
+    "filtro.cpp",
+    "constante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dentro",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[\"Ana\", \"Maximiliano Fernández\"] de 16 bytes\n[\"Ana\", \"Maximiliano Fernández\"] de 32 bytes"
+        }
+      }
+    },
+    {
+      "id": "dentro-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[\"Ana\", \"Maximiliano Fernández\"] de 16 bytes\n[\"Ana\", \"Maximiliano Fernández\"] de 32 bytes"
+        }
+      }
+    },
+    {
+      "id": "colgante-asan",
+      "titulo": "Con AddressSanitizer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address colgante.cpp -o colgante && ./colgante 2>&1 | grep -E \"ERROR|READ of|freed by\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "READ of size 8"
+        }
+      }
+    },
+    {
+      "id": "cambiar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cambiar.cpp -o cambiar && ./cambiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2, 4]\n[7, 8]"
+        }
+      }
+    },
+    {
+      "id": "cambiar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cambiar.cpp -o cambiar && ./cambiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2, 4]\n[7, 8]"
+        }
+      }
+    },
+    {
+      "id": "filtro",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra filtro.cpp -o filtro && ./filtro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 3, 5]\n[3]"
+        }
+      }
+    },
+    {
+      "id": "filtro-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra filtro.cpp -o filtro && ./filtro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 3, 5]\n[3]"
+        }
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "Recibida como constante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c constante.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "discards qualifiers"
+      }
+    },
+    {
+      "id": "constante-clang",
+      "titulo": "Recibida como constante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c constante.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "'this' argument to member function 'begin' has type"
+      }
+    }
+  ]
+}

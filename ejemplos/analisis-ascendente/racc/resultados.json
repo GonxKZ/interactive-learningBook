@@ -1,0 +1,36 @@
+{
+  "id": "analisis-ascendente/racc",
+  "huella": "8606f64d845f06d73e382f106f2cf7c3156182fa72f2d45da80844ebd23cf7e5",
+  "huellas": {
+    "manifiesto": "623218c18ee6c7cdadacd8b4a30cc54a5926162d061c8a2118e80816a1731fc9",
+    "archivos": [
+      {
+        "nombre": "calcula.y",
+        "huella": "f72dd886f82008d3afdd76571661a6cccaf3b5fd8be28d21b0c8397049f6e937"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:41:31.700Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "calcula",
+      "orden": "racc3.3 calcula.y -o calcula.rb\nruby calcula.rb '2 * 3 + 4' '10 - 4 - 3'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 * 3 + 4  →  10\n10 - 4 - 3  →  3\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-fuerzas",
+      "orden": "sed '/prechigh/,/preclow/d' calcula.y > sin.y\nracc3.3 sin.y -o sin.rb\nruby sin.rb '2 * 3 + 4' '10 - 4 - 3'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 * 3 + 4  →  14\n10 - 4 - 3  →  9\n",
+      "errores": "16 shift/reduce conflicts\nTurn on logging with \"-v\" and check \".output\" file for details\n"
+    }
+  ]
+}

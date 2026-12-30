@@ -1,0 +1,11 @@
+rule compila
+  command = gcc -std=c23 -MMD -MF $out.d -c $in -o $out
+  depfile = $out.d
+  deps = gcc
+
+rule enlaza
+  command = gcc $in -lm -o $out
+
+build principal.o: compila principal.c
+build fisica.o: compila fisica.c
+build particulas: enlaza principal.o fisica.o

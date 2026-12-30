@@ -1,0 +1,77 @@
+{
+  "id": "teoria-de-tipos/diccionario",
+  "titulo": "Un diccionario de operaciones",
+  "determinista": true,
+  "archivos": [
+    "diccionario.cpp",
+    "rasgo.rs",
+    "de-mas.cpp",
+    "de-mas.rs"
+  ],
+  "pasos": [
+    {
+      "id": "diccionario",
+      "titulo": "El diccionario, a mano, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra diccionario.cpp -o diccionario && ./diccionario",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "25 6.25"
+        }
+      }
+    },
+    {
+      "id": "diccionario-clang",
+      "titulo": "El diccionario, a mano, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra diccionario.cpp -o diccionario && ./diccionario",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "25 6.25"
+        }
+      }
+    },
+    {
+      "id": "rasgo",
+      "titulo": "El rasgo de Rust",
+      "orden": "rustc --edition 2024 rasgo.rs && ./rasgo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "25 6.25"
+        }
+      }
+    },
+    {
+      "id": "de-mas",
+      "titulo": "Usar algo que el concepto no pide, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra de-mas.cpp -o de-mas && ./de-mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6"
+        }
+      }
+    },
+    {
+      "id": "de-mas-clang",
+      "titulo": "Usar algo que el concepto no pide, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra de-mas.cpp -o de-mas && ./de-mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6"
+        }
+      }
+    },
+    {
+      "id": "de-mas-rust",
+      "titulo": "Usar algo que el rasgo no pide",
+      "orden": "rustc --edition 2024 de-mas.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot subtract `T` from `T`"
+      }
+    }
+  ]
+}

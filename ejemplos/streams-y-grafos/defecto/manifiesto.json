@@ -1,0 +1,40 @@
+{
+  "id": "streams-y-grafos/defecto",
+  "titulo": "Un kernel sin stream en medio de otros dos",
+  "archivos": [
+    "defecto.cu"
+  ],
+  "pasos": [
+    {
+      "id": "normal",
+      "titulo": "El stream por defecto de siempre",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 defecto.cu -o defecto && ./defecto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^tres, con cudaStreamCreate: +2\\d\\.\\d ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "por-hilo",
+      "titulo": "El mismo programa con un stream por defecto por hilo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -default-stream per-thread defecto.cu -o defecto && ./defecto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^tres, con cudaStreamCreate: +\\d\\.\\d ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

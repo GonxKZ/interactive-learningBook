@@ -1,0 +1,44 @@
+{
+  "id": "jvm/versiones",
+  "titulo": "Dos clases compiladas en días distintos",
+  "archivos": [
+    "Libro.java",
+    "Usa.java",
+    "Tope.java",
+    "Lee.java"
+  ],
+  "pasos": [
+    {
+      "id": "juntas",
+      "titulo": "Compiladas a la vez",
+      "orden": "javac Libro.java Usa.java && java Usa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "160"
+        }
+      }
+    },
+    {
+      "id": "una-sola",
+      "titulo": "Libro cambia y Usa se queda como estaba",
+      "orden": "mkdir -p nuevo && sed 's/static int/static long/' Libro.java > nuevo/Libro.java && javac -d . nuevo/Libro.java && java Usa",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "NoSuchMethodError"
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "Una constante cambiada, y solo su clase compilada",
+      "orden": "javac Tope.java Lee.java && java Lee && mkdir -p otro && sed 's/10/20/' Tope.java > otro/Tope.java && javac -d . otro/Tope.java && java Lee",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10\n10"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

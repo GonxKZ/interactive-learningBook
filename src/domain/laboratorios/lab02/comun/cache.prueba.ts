@@ -18,6 +18,7 @@ import {
   defectosDeConfiguracion,
   lineasDelAcceso,
   partirDireccion,
+  proximaVia,
   recorrer,
   ubicar,
 } from './cache.ts';
@@ -810,6 +811,33 @@ describe('aplicar un suceso', () => {
     for (const suceso of fueraDeRango) {
       expect(aplicar(configuracion, inicial, suceso)).toEqual(inicial);
     }
+  });
+});
+
+describe('la vía a la que iría una línea nueva', () => {
+  it('es la primera libre mientras quede alguna', () => {
+    const configuracion = unNivel({ vias: 4, bytes: 256 });
+    expect(proximaVia(configuracion, crearCache(configuracion), 0, 0)).toEqual({ via: 0, criterio: 'libre' });
+    const { estado } = ejecutar(configuracion, [leer(0)]);
+    expect(proximaVia(configuracion, estado, 0, 0)).toEqual({ via: 1, criterio: 'libre' });
+  });
+
+  it.each(REEMPLAZOS)('con el conjunto lleno, es la misma que echa después el reemplazo %s', (reemplazo) => {
+    const configuracion = unNivel({ vias: 4, bytes: 64, reemplazo });
+    // Cuatro líneas llenan el único conjunto; repetir la primera hace que LRU y FIFO no elijan la misma.
+    const { estado } = ejecutar(configuracion, [leer(0), leer(16), leer(32), leer(48), leer(0)]);
+    const prevista = proximaVia(configuracion, estado, 0, 0);
+    const eleccion = acceder(configuracion, estado, leer(64)).ocurrido.sucesos.find(
+      ({ tipo }) => tipo === 'eleccion',
+    );
+    expect(eleccion).toMatchObject({ ...prevista, criterio: reemplazo });
+  });
+
+  it('no existe en un nivel o en un conjunto que no hay', () => {
+    const configuracion = unNivel();
+    const vacia = crearCache(configuracion);
+    expect(proximaVia(configuracion, vacia, 1, 0)).toBeNull();
+    expect(proximaVia(configuracion, vacia, 0, 4)).toBeNull();
   });
 });
 

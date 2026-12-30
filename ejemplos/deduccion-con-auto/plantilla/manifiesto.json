@@ -1,0 +1,45 @@
+{
+  "id": "deduccion-con-auto/plantilla",
+  "titulo": "La plantilla que hay detrás de auto",
+  "determinista": true,
+  "archivos": [
+    "plantilla.cpp",
+    "no-puede.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "plantilla",
+      "titulo": "Los tres tipos coinciden, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra plantilla.cpp -o plantilla && ./plantilla",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "plantilla-clang",
+      "titulo": "Los tres tipos coinciden, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra plantilla.cpp -o plantilla && ./plantilla",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "no-puede",
+      "titulo": "Un puntero sacado de un double, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c no-puede.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "mismatched types"
+      }
+    },
+    {
+      "id": "no-puede-clang",
+      "titulo": "Un puntero sacado de un double, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c no-puede.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incompatible initializer of type 'double'"
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+Cuatro sitios para un solo objeto
+`T a = T(T(crear()));` parece pasar un objeto de mano en mano. Cuenta cuántos nacen hoy y cuántos nacían antes de C++17 si el compilador no se ahorraba ninguno.
+
+── C++23
+1. [Seguir en `T a = T(T(crear()));`] Nace `a` con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+2. [Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-1
+
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: ha nacido 1 objeto de tipo `T`, con ninguna copia y ningún movimiento.
+  linea-1 · Línea 1 = `T a = T(T(crear()));`
+    En ella pasan 2 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · `a` = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+
+── C++14 sin ahorrar
+1. [Seguir en `T a = T(T(crear()));`] Nace el objeto 1, que la función va a devolver con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+2. [Seguir en `T a = T(T(crear()));`] Nace el temporal 2 vaciando al objeto 1, que la función va a devolver: se queda con el 1 y deja un 0.
+     · cuentas objeto-1 objeto-2
+3. [Seguir en `T a = T(T(crear()));`] La función acaba y muere el objeto 1, que la función va a devolver.
+     · objeto-1
+4. [Seguir en `T a = T(T(crear()));`] Nace el temporal 3 vaciando al temporal 2: se queda con el 1 y deja un 0.
+     · cuentas objeto-2 objeto-3
+5. [Seguir en `T a = T(T(crear()));`] Nace el temporal 4 vaciando al temporal 3: se queda con el 1 y deja un 0.
+     · cuentas objeto-3 objeto-4
+6. [Seguir en `T a = T(T(crear()));`] Nace `a` vaciando al temporal 4: se queda con el 1 y deja un 0.
+     · cuentas objeto-4 objeto-5
+7. [Seguir en `T a = T(T(crear()));`] Acaba la expresión y muere el temporal 4.
+     · objeto-4
+8. [Seguir en `T a = T(T(crear()));`] Acaba la expresión y muere el temporal 3.
+     · objeto-3
+9. [Seguir en `T a = T(T(crear()));`] Acaba la expresión y muere el temporal 2.
+     · objeto-2
+10. [Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-5
+
+programa · El programa = Terminado
+  Se compila con `-std=c++14 -fno-elide-constructors`. Ha terminado: han nacido 5 objetos de tipo `T`, con ninguna copia y 4 movimientos.
+  linea-1 · Línea 1 = `T a = T(T(crear()));`
+    En ella pasan 10 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y 4 movimientos
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+objeto-1 · El objeto 1, que la función va a devolver = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-2 · El temporal 2 = Ha muerto
+  Es de tipo `T`. Nació vaciando al objeto 1, que la función va a devolver. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+  → vacia objeto-1: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-3 · El temporal 3 = Ha muerto
+  Es de tipo `T`. Nació vaciando al temporal 2. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+  → vacia objeto-2: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-4 · El temporal 4 = Ha muerto
+  Es de tipo `T`. Nació vaciando al temporal 3. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+  → vacia objeto-3: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-5 · `a` = Ha muerto
+  Es de tipo `T`. Nació vaciando al temporal 4.
+  → vacia objeto-4: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+
+── La pregunta
+¿Cuántos objetos de tipo `T` nacen en C++23?
+(x) 1
+( ) 2
+( ) 3
+( ) 5
+Hoy, 1. Antes, 5, con 4 movimientos. Desde C++17 un prvalue no es un objeto, y sí la manera de hacer uno. `crear()` y las dos `T(…)` se pasan esa manera de una a otra hasta que `a` necesita nacer, y entonces nace directamente en su sitio. Por eso compila aunque `T` no se pueda copiar ni mover.

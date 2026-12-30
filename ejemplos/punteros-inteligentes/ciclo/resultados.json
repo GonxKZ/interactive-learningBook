@@ -1,0 +1,54 @@
+{
+  "id": "punteros-inteligentes/ciclo",
+  "huella": "91de7118bff2b6a8db067f3496c201f8bb7b8c654b9e4c1773cd19e38b89575c",
+  "huellas": {
+    "manifiesto": "051357e0445f3e6c587628d7057eceae231816f207dc1f712ddec0dafb81f73b",
+    "archivos": [
+      {
+        "nombre": "ciclo.cpp",
+        "huella": "2fcd29c26e5aaddfe63ff1d76b97f1477ec790a8ee7785ad7ce2030774cec3a3"
+      },
+      {
+        "nombre": "debil.cpp",
+        "huella": "ece7f7f5ad5d0000060c5ae262ca6087a51417e079946cd3d1ac801e68dce399"
+      },
+      {
+        "nombre": "ciclo.py",
+        "huella": "029c3f539ced939d457d5fdd5329ea1f1fd73f9505a11379e97ea1ba1d37380a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:40:41.955Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "fuertes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address ciclo.cpp -o ciclo && ./ciclo 2> aviso.txt || { grep -vE '^ +#|^$|==ABORTING' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "fuera del bloque\n",
+      "errores": "=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\nIndirect leak of 40 byte(s) in 1 object(s) allocated from:\nIndirect leak of 40 byte(s) in 1 object(s) allocated from:\nSUMMARY: AddressSanitizer: 80 byte(s) leaked in 2 allocation(s).\n"
+    },
+    {
+      "id": "debil",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address debil.cpp -o debil && ./debil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "muere b\nmuere a\nfuera del bloque\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 ciclo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ya no hay ningún nombre\nmuere a\nmuere b\nha pasado el recolector\n",
+      "errores": ""
+    }
+  ]
+}

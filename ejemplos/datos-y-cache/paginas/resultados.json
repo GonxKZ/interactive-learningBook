@@ -1,0 +1,33 @@
+{
+  "id": "datos-y-cache/paginas",
+  "huella": "43ebc638583404bbe669c1d8ed05cb83c8fb2ea8c1c9b786bc64a2de85cafe3b",
+  "huellas": {
+    "manifiesto": "3a7d70d38fed66ff40ff1f1ef6d41f7619f7aeada12fc95af8839c7e31c69f66",
+    "archivos": [
+      {
+        "nombre": "saltos.cpp",
+        "huella": "61d26ca4da0f39f893c45c0b8fab309f0b6700671c4964aade1671197ece9769"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "d6908e435ce31706ec021e487c60dd9de16b35f37d8efbee30dfe4205260f7ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:35:23.641Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra saltos.cpp -o saltos && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "datos      páginas    faltan en la primera  en la segunda\nseguidas   normales                  98241          25034\ncolumnas   normales                 393117          99282\nseguidas   enormes                       0              0\ncolumnas   enormes                       0              0\n",
+      "errores": ""
+    }
+  ]
+}

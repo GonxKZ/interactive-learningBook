@@ -1,0 +1,91 @@
+{
+  "id": "archivos-objeto/depuracion",
+  "huella": "100ef0bd0b83b180df0549dce716124993f3a40098e3717d51618a8c0bc4c91a",
+  "huellas": {
+    "manifiesto": "d688f1938041f7d7ba7a1c02d2351a9d9ae40d70ec467d880da82b18f8f4c54f",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      },
+      {
+        "nombre": "bits.c",
+        "huella": "d2800c2aece1a150d56a7fb4ce8ee0b6961d045d218d04b9be2e29687b806554"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:33:47.589Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "clang -std=c23 -O2 -c fisica.c -o sin.o\nclang -std=c23 -O2 -g -ffile-prefix-map=$PWD=. -c fisica.c -o con.o\nstat -c '%5s  %n' sin.o con.o\nreadelf -SW con.o | grep -c ' .debug_'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1600  sin.o\n 4592  con.o\n8\n",
+      "errores": ""
+    },
+    {
+      "id": "mismo-codigo",
+      "orden": "for c in gcc clang; do for n in 0 1 2 3; do\n  $c -std=c23 -O$n -c fisica.c -o a.o; $c -std=c23 -O$n -g -c fisica.c -o b.o\n  for o in a b; do objcopy -O binary -j .text $o.o $o.bin; done\n  cmp a.bin b.bin && printf '%-5s -O%s  iguales\\n' $c $n\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc   -O0  iguales\ngcc   -O1  iguales\ngcc   -O2  iguales\ngcc   -O3  iguales\nclang -O0  iguales\nclang -O1  iguales\nclang -O2  iguales\nclang -O3  iguales\n",
+      "errores": ""
+    },
+    {
+      "id": "particula",
+      "orden": "llvm-dwarfdump --name=particula -c con.o |\n  grep -E 'DW_AT_(name|byte_size|type|data_member_location)' | sed 's/^ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "DW_AT_name\t(\"particula\")\nDW_AT_byte_size\t(0x1c)\nDW_AT_name\t(\"id\")\nDW_AT_type\t(0x00000032 \"int\")\nDW_AT_data_member_location\t(0x00)\nDW_AT_name\t(\"x\")\nDW_AT_type\t(0x00000048 \"float\")\nDW_AT_data_member_location\t(0x04)\nDW_AT_name\t(\"y\")\nDW_AT_type\t(0x00000048 \"float\")\nDW_AT_data_member_location\t(0x08)\nDW_AT_name\t(\"vx\")\nDW_AT_type\t(0x00000048 \"float\")\nDW_AT_data_member_location\t(0x0c)\nDW_AT_name\t(\"vy\")\nDW_AT_type\t(0x00000048 \"float\")\nDW_AT_data_member_location\t(0x10)\nDW_AT_name\t(\"viva\")\nDW_AT_type\t(0x000000e8 \"bool\")\nDW_AT_data_member_location\t(0x14)\nDW_AT_name\t(\"edad\")\nDW_AT_type\t(0x00000032 \"int\")\nDW_AT_data_member_location\t(0x18)\n",
+      "errores": ""
+    },
+    {
+      "id": "lineas",
+      "orden": "llvm-dwarfdump --debug-line con.o | sed -n '/^Address/,/^$/p' | sed '$d' | cut -c1-32",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Address            Line   Column\n------------------ ------ ------\n0x0000000000000000      8      9\n0x0000000000000006      0      9\n0x000000000000000e      9     11\n0x000000000000001c     10     10\n0x0000000000000037     12     14\n0x0000000000000043     13     14\n0x000000000000004a     14     24\n0x0000000000000052     14     15\n0x0000000000000057     16     12\n0x000000000000005a     17     16\n0x0000000000000060     18      1\n0x0000000000000070     21     22\n0x0000000000000075     21     29\n0x000000000000007a     21     12\n0x000000000000007f     21     12\n",
+      "errores": ""
+    },
+    {
+      "id": "direccion",
+      "orden": "addr2line -s -e con.o -j .text 0x4a",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fisica.c:14\n",
+      "errores": ""
+    },
+    {
+      "id": "separar",
+      "orden": "clang -std=c23 -O2 -g -ffile-prefix-map=$PWD=. principal.c fisica.c -lm -o particulas\nobjcopy --only-keep-debug particulas particulas.debug\ncp particulas reparto && strip --strip-all reparto\nobjcopy --add-gnu-debuglink=particulas.debug reparto\nstat -c '%6s  %n' particulas particulas.debug reparto\nnm reparto\naddr2line -s -e particulas.debug $(nm particulas.debug | grep ' avanza$' | cut -d' ' -f1)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 19184  particulas\n 11424  particulas.debug\n 14632  reparto\nfisica.c:8\n",
+      "errores": "nm: reparto: no symbols\n"
+    },
+    {
+      "id": "bits",
+      "orden": "clang -std=c23 -g -c bits.c\nllvm-dwarfdump --name=estado -c bits.o |\n  grep -E 'DW_AT_(name|byte_size|bit_size|data_bit_offset)' | sed 's/^ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "DW_AT_name\t(\"estado\")\nDW_AT_byte_size\t(0x04)\nDW_AT_name\t(\"viva\")\nDW_AT_bit_size\t(0x01)\nDW_AT_data_bit_offset\t(0x00)\nDW_AT_name\t(\"edad\")\nDW_AT_bit_size\t(0x07)\nDW_AT_data_bit_offset\t(0x01)\nDW_AT_name\t(\"equipo\")\nDW_AT_bit_size\t(0x04)\nDW_AT_data_bit_offset\t(0x08)\n",
+      "errores": ""
+    }
+  ]
+}

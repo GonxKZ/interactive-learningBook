@@ -1,0 +1,42 @@
+{
+  "id": "corutinas-en-cpp/otros",
+  "huella": "0a893a7b7580c0de9b6252a77772b66e14fc0570dbe77bb5a4e2c90a37af1942",
+  "huellas": {
+    "manifiesto": "3e04f3aa200905363b99e61f12d45706cffbcf90c08a3746312151a2f868a6ae",
+    "archivos": [
+      {
+        "nombre": "fichas.py",
+        "huella": "f3eec2175108fe671165ba5a0a06948d4104cb02022eab784be9bedc51500705"
+      },
+      {
+        "nombre": "estados.rs",
+        "huella": "462b28c16ad525678f1642bb616aedb93034e5c9f6e8cecf73ba1d155c61c1d6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:02:23.065Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 fichas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sea total\nparado en la línea 12 con {'i': 9, 'desde': 4}\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 estados.rs -o estados && ./estados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el valor que devuelve ocupa 48 bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "interprete/orden-en-c",
+  "titulo": "En C, el orden lo elige el compilador",
+  "archivos": [
+    "orden.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -Wall -O2 orden.c -o con-gcc && ./con-gcc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tres dos uno = 6"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -Wall -O2 orden.c -o con-clang && ./con-clang",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno dos tres = 6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

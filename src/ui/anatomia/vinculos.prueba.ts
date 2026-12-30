@@ -74,6 +74,45 @@ describe('trazado de vínculos por vista', () => {
     expect(haciaFuera?.puntos.at(-1)?.x).toBe(440);
   });
 
+  it('no escribe un verbo encima de otra línea de la misma pieza', () => {
+    const destinos = ['b', 'c', 'd'] as const;
+    const { escena } = componer(
+      createElement(
+        Lienzo,
+        { ancho: 700, alto: 220, titulo: 'Tres destinos', descripcion: 'Prueba' },
+        createElement(Bloque, { pieza: 'a', x: 20, y: 40, ancho: 160, alto: 120, rotulo: 'Origen' }),
+        ...destinos.map((pieza, i) =>
+          createElement(Bloque, { key: pieza, pieza, x: 520, y: 80 + 8 * i, ancho: 160, alto: 6 }),
+        ),
+      ),
+    );
+    const { vinculos } = trazarVinculos(escena, {
+      piezas: ['a', ...destinos].map((id) => ({ ...base, id, padre: null, nombre: id })),
+      relaciones: destinos.map((hacia) => ({
+        tipo: 'alimenta',
+        desde: 'a',
+        hacia,
+        explicacion: 'Envía datos.',
+      })),
+      recorridos: [],
+    });
+    expect(vinculos).toHaveLength(3);
+    const pisadas = vinculos.flatMap(({ verbo, hacia }) =>
+      vinculos
+        .filter((otro) => otro.hacia !== hacia)
+        .flatMap(({ puntos }) => puntos.slice(1).map((b, i) => [puntos[i] ?? b, b] as const))
+        .filter(
+          ([{ x, y }, b]) =>
+            verbo !== null &&
+            Math.min(x, b.x) < verbo.caja.x + verbo.caja.ancho &&
+            Math.max(x, b.x) > verbo.caja.x &&
+            Math.min(y, b.y) < verbo.caja.y + verbo.caja.alto &&
+            Math.max(y, b.y) > verbo.caja.y,
+        ),
+    );
+    expect(pisadas).toEqual([]);
+  });
+
   it('avisa cuando no queda ningún pasillo para trazar un vínculo', () => {
     const { escena } = componer(
       createElement(

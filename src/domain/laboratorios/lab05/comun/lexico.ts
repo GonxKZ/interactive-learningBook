@@ -28,6 +28,8 @@ export interface ErrorDeAnalisis {
   readonly mensaje: string;
   readonly desde: number;
   readonly hasta: number;
+  /** Aquí no se lee: puede estar bien, y no se sabe. */
+  readonly limite?: boolean;
 }
 
 export interface Tokenizacion {
@@ -300,6 +302,7 @@ export function tokenizar(texto: string, lenguaje: Lenguaje): Tokenizacion {
           'Las líneas que empiezan por «#» son del preprocesador, que actúa antes que el compilador: aquí no se leen.',
         desde: posicion,
         hasta: fin,
+        limite: true,
       });
       posicion = fin;
     } else if (PREFIJO_DE_LITERAL.test(resto) || caracter === '"' || caracter === "'") {

@@ -1,0 +1,21 @@
+{
+  "id": "punteros-inteligentes/arbol",
+  "titulo": "Carpetas dentro de carpetas",
+  "archivos": [
+    "arbol.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La raíz desaparece",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address arbol.cpp -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere texturas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "prefijos/orden-de-llegada",
+  "huella": "741980aae6f621c81ef94c20ae9cf8f8ffee728e42f4cc11e340fa14411a79f5",
+  "huellas": {
+    "manifiesto": "5ac2509013e4a2722a8fcba913888e3e21fdeb0dbb2a733c606ebda51b3cd7bc",
+    "archivos": [
+      {
+        "nombre": "orden.cu",
+        "huella": "57db3bc24344e1441aa68dcfc4d266bda394ca086ffa1e45a64fd7b90cb63db4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:17:29.326Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.71
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 orden.cu -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada bloque, su numero      0 se cansan de esperar, 4096 prefijos bien\nal reves                 3536 se cansan de esperar,  560 prefijos bien\ncon turno                   0 se cansan de esperar, 4096 prefijos bien\n",
+      "errores": ""
+    }
+  ]
+}

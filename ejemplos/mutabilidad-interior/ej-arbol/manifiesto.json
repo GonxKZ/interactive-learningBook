@@ -1,0 +1,33 @@
+{
+  "id": "mutabilidad-interior/ej-arbol",
+  "titulo": "Carpetas que no se destruyen",
+  "archivos": [
+    "fuga.rs",
+    "arreglada.rs"
+  ],
+  "pasos": [
+    {
+      "id": "fuga",
+      "titulo": "Como estaba",
+      "orden": "rustc --edition 2024 fuga.rs && ./fuga",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "casa/fotos"
+        }
+      }
+    },
+    {
+      "id": "arreglada",
+      "titulo": "Con la vuelta débil",
+      "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se destruye casa"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

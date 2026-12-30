@@ -1,0 +1,29 @@
+{
+  "id": "hilos-en-rust/ej-tipos",
+  "huella": "9ea75116d1b4ea23d3f0caa3888a3c53a682ce8c168b3744af3db591e8b4d9d0",
+  "huellas": {
+    "manifiesto": "bbf6dbeed228605470945e0de508cf5f2cbc03d6ec9aebf6abdb4d56710b99b6",
+    "archivos": [
+      {
+        "nombre": "tipos.rs",
+        "huella": "6b2690421aac6e7183be7c9583711dbe19c7304a9bd9bfe2d6feb447242b8d9b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:37:00.269Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "tipos",
+      "orden": "rustc --edition 2024 tipos.rs && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         Send Sync\nVec<Rc<i32>>             no   no\nOption<Arc<String>>      sí   sí\n(i32, Cell<u8>)          sí   no\n&RefCell<i32>            no   no\n&mut Vec<Cell<i32>>      sí   no\nArc<Mutex<Vec<u8>>>      sí   sí\nArc<RefCell<i32>>        no   no\nBox<dyn Fn()>            no   no\nBox<dyn Fn() + Send>     sí   no\nReceiver<i32>            sí   no\n",
+      "errores": ""
+    }
+  ]
+}

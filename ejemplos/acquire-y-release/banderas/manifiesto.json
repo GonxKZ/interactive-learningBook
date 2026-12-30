@@ -1,0 +1,44 @@
+{
+  "id": "acquire-y-release/banderas",
+  "titulo": "Las dos banderas, un millón de veces",
+  "archivos": [
+    "banderas.cpp",
+    "una.c"
+  ],
+  "pasos": [
+    {
+      "id": "rondas",
+      "titulo": "Cuántas veces salen los dos ceros",
+      "orden": "g++ -std=c++23 -O2 banderas.cpp -o banderas && ./banderas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^seq_cst +0$"
+        }
+      }
+    },
+    {
+      "id": "mismo-nucleo",
+      "titulo": "Los dos hilos, en el mismo núcleo",
+      "orden": "g++ -std=c++23 -O2 banderas.cpp -o banderas && taskset -c $(cat /sys/devices/system/cpu/cpu2/topology/thread_siblings_list) ./banderas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^seq_cst +0$"
+        }
+      }
+    },
+    {
+      "id": "en-otras",
+      "titulo": "Levantar con seq_cst y mirar con acquire, en Arm y en Power",
+      "orden": "for a in 'aarch64-linux-gnu' 'aarch64-linux-gnu -march=armv8.3-a' 'powerpc64le-linux-gnu'; do echo \"$a\"; clang -std=c23 -O2 -ffreestanding -S -o - una.c --target=$a | grep -E '^\\s+(stlr|ldap?r\\s+w0|sync|stw|lwz|cmpd|isync)' | sed 's/^\\s*/    /; s/\\t/ /g'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ldapr"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

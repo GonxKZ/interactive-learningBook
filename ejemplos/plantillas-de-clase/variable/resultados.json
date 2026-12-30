@@ -1,0 +1,38 @@
+{
+  "id": "plantillas-de-clase/variable",
+  "huella": "399a1b95c5dafaa55e5b2d657e8cab6066b518b24ffef32d6ac0354662f0a0bf",
+  "huellas": {
+    "manifiesto": "8a289602516cffb8d8357ea52765ff99ec8b06e7800f2a307f1d76ead9355ded",
+    "archivos": [
+      {
+        "nombre": "pi.cpp",
+        "huella": "d66519d7b33c8032d4de2429c321fb729292c1e02262b7a8540e00b9df131a15"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:49:33.020Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pi",
+      "orden": "g++ -std=c++23 -Wall -Wextra pi.cpp -o pi && ./pi",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.141592741013\n3.141592653590\n3\nfalse true\ntrue false\n",
+      "errores": ""
+    },
+    {
+      "id": "pi-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pi.cpp -o pi && ./pi",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.141592741013\n3.141592653590\n3\nfalse true\ntrue false\n",
+      "errores": ""
+    }
+  ]
+}

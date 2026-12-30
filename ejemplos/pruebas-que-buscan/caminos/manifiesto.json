@@ -1,0 +1,46 @@
+{
+  "id": "pruebas-que-buscan/caminos",
+  "titulo": "Todos los caminos de una función",
+  "archivos": [
+    "simbolo.py",
+    "envio.py",
+    "al-azar.py",
+    "vueltas.c"
+  ],
+  "pasos": [
+    {
+      "id": "al-azar",
+      "titulo": "Un millón de números",
+      "orden": "python3 al-azar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "falla con 0"
+        }
+      }
+    },
+    {
+      "id": "envio",
+      "titulo": "Los cuatro caminos",
+      "orden": "python3 envio.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gramos = 413189"
+        }
+      }
+    },
+    {
+      "id": "vueltas",
+      "titulo": "El analizador de Clang y los bucles",
+      "orden": "clang --analyze -Xclang -analyzer-output=text vueltas.c 2>&1 | grep -E \"warning|note\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Division by zero"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

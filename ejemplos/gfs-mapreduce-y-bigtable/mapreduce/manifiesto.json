@@ -1,0 +1,88 @@
+{
+  "id": "gfs-mapreduce-y-bigtable/mapreduce",
+  "titulo": "Un MapReduce pequeño",
+  "archivos": [
+    "mapreduce.py",
+    "respaldo.py",
+    "fallos.py",
+    "orden.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuenta",
+      "titulo": "Contar un millón de palabras",
+      "orden": "python3 mapreduce.py cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el mismo resultado: True"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "enlaces",
+      "titulo": "Quién enlaza a quién",
+      "orden": "python3 mapreduce.py enlaces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ana.es <- bea.es, blog.org"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "respaldo",
+      "titulo": "Cinco máquinas lentas de 1700",
+      "orden": "python3 respaldo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin respaldo"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "fallos",
+      "titulo": "Una tarea que se repite",
+      "orden": "python3 fallos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "contando todos"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "Barajar los documentos",
+      "orden": "python3 orden.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cambia en la vuelta 1"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

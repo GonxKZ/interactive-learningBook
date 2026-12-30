@@ -1,0 +1,33 @@
+{
+  "id": "serializacion/cuenta",
+  "huella": "ff5877b5e1fddb41c11a1c0fd454212d5c7a795e108dd479b083792303aa26ac",
+  "huellas": {
+    "manifiesto": "421fe9d4489838c61e819d0d1dad75933d95bd33652b1cc4b4bb04e9873482bc",
+    "archivos": [
+      {
+        "nombre": "nube.proto",
+        "huella": "f39583cfa04f7a9f33dd1c87c63eb7fe270afbb9cdaff7370844d172b6e89741"
+      },
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "06e3a13d718379661e9858d018fe09d7f0eea419ec4ecabb3bcd5f3cb1cda51a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:54:38.720Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "protoc --cpp_out=. nube.proto && g++ -std=c++23 -O2 -Wall cuenta.cpp nube.pb.cc -lprotobuf -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en memoria son 28.0 MB\n\npasar las partículas al mensaje    1000020 peticiones   64.8 MB\nescribir los bytes                        1 peticiones   33.8 MB\npor el cable                                                    33.8 MB\n\nleerlos en el otro lado             1000020 peticiones   64.8 MB\nsumar la x de todas                       0 peticiones    0.0 MB\nleerlos en una arena                   5907 peticiones   65.0 MB\n\ncada Particula del mensaje ocupa 48 bytes, y la nuestra 28\nsuma 249999750000.0\n",
+      "errores": ""
+    }
+  ]
+}

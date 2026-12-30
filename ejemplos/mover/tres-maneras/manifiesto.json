@@ -1,0 +1,33 @@
+{
+  "id": "mover/tres-maneras",
+  "titulo": "Cuatro funciones que podrían ahorrárselo",
+  "archivos": [
+    "espia.hpp",
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar lo que pasa en cada una",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una_static\n    se copia"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una_static\n    se copia"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

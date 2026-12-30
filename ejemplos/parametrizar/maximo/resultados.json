@@ -1,0 +1,146 @@
+{
+  "id": "parametrizar/maximo",
+  "huella": "6927d25efc6cdf909b2378560c1937a51d545d0776208eb0e2e03b3ad1a1ec3f",
+  "huellas": {
+    "manifiesto": "524343147cab04e3ab7ceae85e172716710b9d7cfc6df60d8cbd8a4916770c00",
+    "archivos": [
+      {
+        "nombre": "maximo.cpp",
+        "huella": "7d9ac9ba1c8a5000a11427980ef57c1642f7e474096ee66f5060ec37e29b1383"
+      },
+      {
+        "nombre": "mezcla.cpp",
+        "huella": "798c217c5d33985cb642838001793a865d6e467b7cd192b9cb6e438cba70bcf5"
+      },
+      {
+        "nombre": "a-mano.cpp",
+        "huella": "b795bbf41a741c534fed9dd04037125065c6c87ed6efa0f1031d6b8a79876aee"
+      },
+      {
+        "nombre": "relacion.cpp",
+        "huella": "cb7cfda919726a9d5527f66cdcc15ab7843c5f34ff9976e1d047b7f06c02c836"
+      },
+      {
+        "nombre": "sin-menor.cpp",
+        "huella": "981542cfb91870e355d1e689025bdad9b2c9f166d2c309e4f6234082d1acd05f"
+      },
+      {
+        "nombre": "literales.cpp",
+        "huella": "ef010639ed0091796b3d73e2e3deafd8eed46fe72e207ee56ceebad551e0694b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:13:09.752Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "maximo",
+      "orden": "g++ -std=c++23 -Wall -Wextra maximo.cpp -o maximo && ./maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n2.5\nZoe\n",
+      "errores": ""
+    },
+    {
+      "id": "maximo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra maximo.cpp -o maximo && ./maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n2.5\nZoe\n",
+      "errores": ""
+    },
+    {
+      "id": "mezcla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c mezcla.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mezcla.cpp: In function ‘int main()’:\nmezcla.cpp:9:30: error: no matching function for call to ‘maximo(int, double)’\n    9 |     std::println(\"{}\", maximo(1, 2.5));\n      |                        ~~~~~~^~~~~~~~\nmezcla.cpp:9:30: note: there is 1 candidate\nmezcla.cpp:4:3: note: candidate 1: ‘template<class T> T maximo(T, T)’\n    4 | T maximo(T a, T b) {\n      |   ^~~~~~\nmezcla.cpp:4:3: note: template argument deduction/substitution failed:\nmezcla.cpp:9:30: note:   deduced conflicting types for parameter ‘T’ (‘int’ and ‘double’)\n    9 |     std::println(\"{}\", maximo(1, 2.5));\n      |                        ~~~~~~^~~~~~~~\n"
+    },
+    {
+      "id": "mezcla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c mezcla.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mezcla.cpp:9:24: error: no matching function for call to 'maximo'\n    9 |     std::println(\"{}\", maximo(1, 2.5));\n      |                        ^~~~~~\nmezcla.cpp:4:3: note: candidate template ignored: deduced conflicting types for parameter 'T' ('int' vs. 'double')\n    4 | T maximo(T a, T b) {\n      |   ^\n1 error generated.\n"
+    },
+    {
+      "id": "a-mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2.5\n2\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2.5\n2\n",
+      "errores": "a-mano.cpp:10:39: warning: implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]\n   10 |     std::println(\"{}\", maximo<int>(1, 2.5));\n      |                        ~~~~~~         ^~~\n1 warning generated.\n"
+    },
+    {
+      "id": "relacion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c relacion.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "relacion.cpp: In function ‘int main()’:\nrelacion.cpp:9:31: error: conversion from ‘int’ to non-scalar type ‘std::string’ {aka ‘std::__cxx11::basic_string<char>’} requested\n    9 |     std::string quien = maximo(3, 7);\n      |                         ~~~~~~^~~~~~\n"
+    },
+    {
+      "id": "relacion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c relacion.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "relacion.cpp:9:17: error: no viable conversion from 'int' to 'std::string' (aka 'basic_string<char>')\n    9 |     std::string quien = maximo(3, 7);\n      |                 ^       ~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/basic_string.h:613:7: note: candidate constructor not viable: no known conversion from 'int' to 'const basic_string<char> &' for 1st argument\n  613 |       basic_string(const basic_string& __str)\n      |       ^            ~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/basic_string.h:706:7: note: candidate constructor template not viable: no known conversion from 'int' to 'const char *' for 1st argument\n  706 |       basic_string(const _CharT* __s, const _Alloc& __a = _Alloc())\n      |       ^            ~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/basic_string.h:742:7: note: candidate constructor not viable: no known conversion from 'int' to 'basic_string<char> &&' for 1st argument\n  742 |       basic_string(basic_string&& __str) noexcept\n      |       ^            ~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/basic_string.h:798:7: note: candidate constructor not viable: no known conversion from 'int' to 'initializer_list<char>' for 1st argument\n  798 |       basic_string(initializer_list<_CharT> __l, const _Alloc& __a = _Alloc())\n      |       ^            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/basic_string.h:835:7: note: candidate constructor not viable: no known conversion from 'int' to 'nullptr_t' (aka 'std::nullptr_t') for 1st argument\n  835 |       basic_string(nullptr_t) = delete;\n      |       ^            ~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/basic_string.h:601:7: note: explicit constructor is not a candidate\n  601 |       basic_string(const _Alloc& __a) _GLIBCXX_NOEXCEPT\n      |       ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/basic_string.h:887:2: note: explicit constructor is not a candidate\n  887 |         basic_string(const _Tp& __t, const _Alloc& __a = _Alloc())\n      |         ^\n1 error generated.\n"
+    },
+    {
+      "id": "sin-menor",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-menor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-menor.cpp: In instantiation of ‘T maximo(T, T) [with T = Partida]’:\nsin-menor.cpp:11:27:   required from here\n   11 |     Partida mejor = maximo(Partida{120}, Partida{95});\n      |                     ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~\nsin-menor.cpp:3:14: error: no match for ‘operator<’ (operand types are ‘Partida’ and ‘Partida’)\n    3 |     return a < b ? b : a;\n      |            ~~^~~\n"
+    },
+    {
+      "id": "sin-menor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-menor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-menor.cpp:3:14: error: invalid operands to binary expression ('Partida' and 'Partida')\n    3 |     return a < b ? b : a;\n      |            ~ ^ ~\nsin-menor.cpp:11:21: note: in instantiation of function template specialization 'maximo<Partida>' requested here\n   11 |     Partida mejor = maximo(Partida{120}, Partida{95});\n      |                     ^\n1 error generated.\n"
+    },
+    {
+      "id": "literales",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O0 literales.cpp -o literales && ./literales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Zoe\nZoe\n",
+      "errores": ""
+    },
+    {
+      "id": "literales-o2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 literales.cpp -o literales && ./literales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Zoe\nAna\n",
+      "errores": ""
+    },
+    {
+      "id": "literales-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra literales.cpp -o literales && ./literales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Zoe\nAna\n",
+      "errores": ""
+    }
+  ]
+}

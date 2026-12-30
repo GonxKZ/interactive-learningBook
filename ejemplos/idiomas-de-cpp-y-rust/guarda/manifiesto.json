@@ -1,0 +1,10 @@
+{
+  "id": "idiomas-de-cpp-y-rust/guarda",
+  "titulo": "Lo que ocupa una acción que espera",
+  "archivos": ["contar.hpp", "ocupa.cpp", "tres.cpp", "camino.sh"],
+  "pasos": [
+    {"id": "ocupa", "titulo": "Guardas con más y menos cosas dentro", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp -o ocupa && ./ocupa", "espera": {"clase": "exito", "salida": {"contiene": "scope_fail"}}, "limites": {"segundos": 300}},
+    {"id": "camino", "titulo": "Lo que se ejecuta cuando no falla nada", "orden": "bash camino.sh", "espera": {"clase": "exito", "salida": {"contiene": "las dos primeras son iguales"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

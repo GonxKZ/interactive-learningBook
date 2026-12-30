@@ -1,0 +1,39 @@
+{
+  "id": "trabajos-del-fotograma/vuelo",
+  "titulo": "Fotogramas en vuelo entre la CPU y la GPU",
+  "archivos": [
+    "vuelo.py",
+    "copias.py"
+  ],
+  "pasos": [
+    {
+      "id": "ritmo",
+      "titulo": "De uno a cuatro fotogramas en vuelo",
+      "orden": "python3 vuelo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30,0 ms"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "copias",
+      "titulo": "Qué fotograma encuentra la GPU",
+      "orden": "python3 copias.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la CPU espera"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

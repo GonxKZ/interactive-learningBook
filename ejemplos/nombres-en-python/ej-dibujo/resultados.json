@@ -1,0 +1,29 @@
+{
+  "id": "nombres-en-python/ej-dibujo",
+  "huella": "f08137a169c6d770dd5f1a47f71a0bea44c0b7d92fd756d6dd9da4389f8d16b3",
+  "huellas": {
+    "manifiesto": "ad38435291be63d038f92d5fcaa3489f1e0d72a955f2b158e2461dedc449bbc9",
+    "archivos": [
+      {
+        "nombre": "dibujo.py",
+        "huella": "9c0fd01cb73245b344e0ed40181071761beacdc79701de40a3cda8dbfc83f412"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:10:25.004Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 dibujo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[[0, 3, 8], [0, 3, 8], [0, 3, 9]]\n[7, [0, 3, 8], [0, 3, 9]]\nlistas distintas: 4\n",
+      "errores": ""
+    }
+  ]
+}

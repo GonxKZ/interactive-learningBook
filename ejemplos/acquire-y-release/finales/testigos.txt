@@ -1,0 +1,16 @@
+x = 0, atómica
+y = 0, atómica
+
+hilo 1:
+    x = 1, seq_cst
+
+hilo 2:
+    r1 = x, acquire
+    r2 = y, seq_cst
+
+hilo 3:
+    r3 = y, acquire
+    r4 = x, seq_cst
+
+hilo 4:
+    y = 1, seq_cst

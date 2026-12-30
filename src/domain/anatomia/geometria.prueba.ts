@@ -5,6 +5,7 @@ import {
   contiene,
   cruzaElInterior,
   distanciaACaja,
+  distanciaALinea,
   envolvente,
   segmentoCruzaCaja,
   puntoDentro,
@@ -87,6 +88,31 @@ describe('puntos y segmentos', () => {
     expect(distanciaACaja({ x: 0, y: 15 }, a)).toBe(10);
     expect(distanciaACaja({ x: 35, y: 30 }, a)).toBe(15);
     expect(distanciaACaja({ x: 20, y: 0 }, a)).toBe(10);
+  });
+
+  it('la distancia a una línea quebrada es la que hay a su tramo más cercano, sin pasarse de las puntas', () => {
+    const codo = [
+      { x: 0, y: 0 },
+      { x: 40, y: 0 },
+      { x: 40, y: 30 },
+    ];
+    expect(distanciaALinea({ x: 20, y: 0 }, codo)).toBe(0);
+    expect(distanciaALinea({ x: 20, y: -7 }, codo)).toBe(7);
+    expect(distanciaALinea({ x: 46, y: 15 }, codo)).toBe(6);
+    expect(distanciaALinea({ x: 30, y: 8 }, codo)).toBe(8);
+    expect(distanciaALinea({ x: 33, y: 8 }, codo)).toBe(7);
+    expect(distanciaALinea({ x: -3, y: -4 }, codo)).toBe(5);
+    expect(distanciaALinea({ x: 43, y: 34 }, codo)).toBe(5);
+    expect(distanciaALinea({ x: 3, y: 4 }, [{ x: 0, y: 0 }])).toBe(5);
+    expect(distanciaALinea({ x: 3, y: 4 }, [])).toBe(Infinity);
+  });
+
+  it('la distancia a una línea inclinada es la perpendicular', () => {
+    const cuesta = [
+      { x: 0, y: 0 },
+      { x: 40, y: 30 },
+    ];
+    expect(distanciaALinea({ x: 17, y: 19 }, cuesta)).toBeCloseTo(5, 10);
   });
 
   it('un segmento en cualquier ángulo cruza la caja si entra en su interior', () => {

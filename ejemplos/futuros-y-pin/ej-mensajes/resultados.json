@@ -1,0 +1,41 @@
+{
+  "id": "futuros-y-pin/ej-mensajes",
+  "huella": "9aedfd5c78199b10c0cb03390120c0fd8a2efeb7cb02b34605042a3a443e1f9a",
+  "huellas": {
+    "manifiesto": "dba27292dd70e1b048012462c9451b5e65012c7e2e39d145c3843a9e298d92ac",
+    "archivos": [
+      {
+        "nombre": "perdido.rs",
+        "huella": "a9be243eb2e85171c4c40d2d6d6ebbd9a32fb4c9b67eaec0b7c2c0b8a96e7d1c"
+      },
+      {
+        "nombre": "arreglado.rs",
+        "huella": "ca33f4e924bcea4bf424ce542afe4a34d8f5f984bb4116f1ce187852cd62237e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:10:25.277Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "perdido",
+      "orden": "rustc --edition 2024 perdido.rs && ./perdido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "None\nSome(\"lalu\")\nNone\nSome(\"name\")\nNone\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglado",
+      "orden": "rustc --edition 2024 arreglado.rs && ./arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "None\nSome(\"hola\")\nNone\nSome(\"luna\")\nSome(\"mesa\")\n",
+      "errores": ""
+    }
+  ]
+}

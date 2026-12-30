@@ -38,4 +38,42 @@
     overflow: hidden;
     white-space: nowrap;
   }
+  /* Un papel suelto sobre la página, para lo que el lector tiene que saber. Se quita con su botón. */
+  .no-se-guarda {
+    position: fixed;
+    inset-block-end: 1.25rem;
+    inset-inline: 1rem;
+    z-index: 10;
+    box-sizing: border-box;
+    max-inline-size: 27rem;
+    margin-inline: auto;
+    padding: 1rem 1.25rem 0.75rem;
+    border: 1px solid var(--linea);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    box-shadow: 0 0.5rem 1.5rem -0.5rem light-dark(oklch(0.26 0.015 265 / 45%), oklch(0 0 0 / 70%));
+    font: 1rem/1.5 var(--letra-prosa);
+  }
+
+  .no-se-guarda p {
+    margin: 0;
+  }
+
+  .no-se-guarda button {
+    display: block;
+    min-block-size: 2.75rem;
+    margin-inline: auto -0.5rem;
+    padding-inline: 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--acento);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  @media print {
+    .no-se-guarda {
+      display: none;
+    }
+  }
 }

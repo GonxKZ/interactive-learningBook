@@ -5,16 +5,20 @@
  *   node herramientas/calidad/mutacion.ts --desde origin/main    solo lo que ha cambiado desde ahí
  *   node herramientas/calidad/mutacion.ts src/domain/texto       solo esas carpetas o archivos
  *
- * Con `--parte 2/5` muta la segunda de cinco partes: la CI lanza todas a la vez.
+ * Se muta carpeta a carpeta, cada una con sus pruebas (`pruebas-cercanas.ts`). Con `--parte 2/5` se hace la segunda de cinco
+ * partes: la CI lanza todas a la vez. `--todo` hace las partes más grandes, para medir de una vez el libro entero.
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { mutables, mutablesDesde, pesar } from './elegir.ts';
+import { LIMITES, LIMITES_DE_TODO, mutables, mutablesDesde, pesar } from './elegir.ts';
 import { mesasAfectadasPor } from './mesas-afectadas.ts';
+import type { Puntuacion } from './puntuacion.ts';
 import { porDebajo, puntuar, UMBRAL_POR_ARCHIVO } from './puntuacion.ts';
-import { leerParte, repartir } from './reparto.ts';
+import { pruebasCercanasA } from './pruebas-cercanas.ts';
+import type { Tanda } from './reparto.ts';
+import { leerParte, repartirEnTrabajos } from './reparto.ts';
 
 const INFORME = 'reports/mutacion/informe.json';
 const esquema = z.object({
@@ -27,6 +31,7 @@ const { values, positionals } = parseArgs({
     desde: { type: 'string' },
     concurrencia: { type: 'string' },
     parte: { type: 'string' },
+    todo: { type: 'boolean', default: false },
   },
 });
 
@@ -38,33 +43,66 @@ function elegidos(): readonly string[] {
     : todos.filter((ruta) => positionals.some((parte) => ruta === parte || ruta.startsWith(`${parte}/`)));
 }
 
-function deEstaParte(rutas: readonly string[]): readonly string[] {
-  if (values.parte === undefined) return rutas;
+function deEstaParte(rutas: readonly string[]): readonly Tanda[] {
+  const trabajos = repartirEnTrabajos(rutas.map(pesar), values.todo ? LIMITES_DE_TODO : LIMITES);
+  if (values.parte === undefined) return trabajos.flat();
   const { parte, de } = leerParte(values.parte);
-  return repartir(rutas.map(pesar), de)[parte - 1] ?? [];
+  if (de !== trabajos.length) throw new Error(`Son ${trabajos.length} partes, y se pide una de ${de}`);
+  return trabajos[parte - 1] ?? [];
 }
 
-const archivos = deEstaParte(elegidos());
-if (archivos.length === 0) {
+/** Lo que ha salido en cada archivo de la tanda, o `null` si Stryker no ha llegado a medir. */
+function medir({ rutas }: Tanda, lugar: number): readonly Puntuacion[] | null {
+  rmSync(INFORME, { force: true });
+  const mesas = mesasAfectadasPor(rutas);
+  const opciones = ['exec', 'stryker', 'run', '--force', '--mutate', rutas.join(',')];
+  if (values.concurrencia !== undefined) opciones.push('--concurrency', values.concurrencia);
+  spawnSync('pnpm', opciones, {
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      MESAS_DE_LA_MUTACION: mesas.join(','),
+      PRUEBAS_DE_LA_MUTACION: pruebasCercanasA(rutas, mesas).join(','),
+    },
+  });
+  if (!existsSync(INFORME)) return null;
+  const puntuaciones = puntuar(esquema.parse(JSON.parse(readFileSync(INFORME, 'utf8'))));
+  renameSync(INFORME, INFORME.replace('.json', `-${lugar + 1}.json`));
+  return puntuaciones;
+}
+
+const tandas = deEstaParte(elegidos());
+if (tandas.length === 0) {
   console.log('✓ No hay lógica que mutar');
   process.exit(0);
 }
 
-const opciones = ['exec', 'stryker', 'run', '--force', '--mutate', archivos.join(',')];
-if (values.concurrencia !== undefined) opciones.push('--concurrency', values.concurrencia);
-const { status } = spawnSync('pnpm', opciones, {
-  stdio: 'inherit',
-  env: { ...process.env, MESAS_DE_LA_MUTACION: mesasAfectadasPor(archivos).join(',') },
+const flojos: string[] = [];
+const sinMedir: string[] = [];
+tandas.forEach((tanda, lugar) => {
+  console.log(`— ${lugar + 1} de ${tandas.length}: ${tanda.rutas.length} archivos, ${tanda.peso} líneas`);
+  const puntuaciones = medir(tanda, lugar);
+  if (puntuaciones === null) {
+    sinMedir.push(...tanda.rutas);
+    return;
+  }
+  for (const { archivo, detectados, total, porcentaje } of puntuaciones) {
+    if (total > 0) console.log(`${porcentaje.toFixed(1).padStart(6)} %  ${detectados}/${total}  ${archivo}`);
+  }
+  flojos.push(
+    ...porDebajo(puntuaciones, UMBRAL_POR_ARCHIVO).map(
+      ({ archivo, porcentaje }) => `${archivo} (${porcentaje.toFixed(1)} %)`,
+    ),
+  );
 });
 
-const puntuaciones = puntuar(esquema.parse(JSON.parse(readFileSync(INFORME, 'utf8'))));
-for (const { archivo, detectados, total, porcentaje } of puntuaciones) {
-  if (total > 0) console.log(`${porcentaje.toFixed(1).padStart(6)} %  ${detectados}/${total}  ${archivo}`);
-}
-const flojos = porDebajo(puntuaciones, UMBRAL_POR_ARCHIVO);
 if (flojos.length > 0) {
   console.error(
-    `✗ ${flojos.length} archivos por debajo del ${UMBRAL_POR_ARCHIVO} %: ${flojos.map((f) => f.archivo).join(', ')}`,
+    `✗ ${flojos.length} archivos por debajo del ${UMBRAL_POR_ARCHIVO} %:\n  ${flojos.join('\n  ')}`,
   );
 }
-process.exitCode = flojos.length > 0 ? 1 : (status ?? 1);
+if (sinMedir.length > 0) {
+  console.error(`✗ ${sinMedir.length} archivos sin medir:\n  ${sinMedir.join('\n  ')}`);
+}
+if (flojos.length === 0 && sinMedir.length === 0) console.log('✓ Todos llegan');
+process.exitCode = flojos.length + sinMedir.length > 0 ? 1 : 0;

@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-cache/agrupar",
+  "huella": "09a3c58566813d9207f5abaf698fe5b5fc93a3c796be358b89adfce604c637c7",
+  "huellas": {
+    "manifiesto": "218dcb26e9678232cd3ca7019592cda6c4f63447fe1df3b48b1974cc212baa3f",
+    "archivos": [
+      {
+        "nombre": "arbol.cpp",
+        "huella": "d54556f980dae9c0912b8e64ec4c67e9da74ce74e4f980f5485e004ad9ca3a4b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:33:04.886Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por niveles             19.0 líneas por búsqueda\ncomo fueron naciendo    20.0 líneas por búsqueda\ncada uno con sus hijos  10.0 líneas por búsqueda\n",
+      "errores": ""
+    }
+  ]
+}

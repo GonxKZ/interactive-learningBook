@@ -1,0 +1,398 @@
+Una partícula guarda su sitio y su velocidad en dos vectores, y al avanzar pone otros dos en su lugar:
+
+<Codigo ejemplo="recolectar-basura/vuelo" archivo="Vuelo.java" region="particula" />
+
+Este programa mueve 1024 durante 3600 pasos, los de un minuto a sesenta por segundo:
+
+<Codigo ejemplo="recolectar-basura/vuelo" archivo="Vuelo.java" region="vuela" />
+
+En cada paso se quedan sin nadie los dos vectores viejos de cada partícula, 2048 en total, y en el programa no hay ninguna línea que los devuelva. Los intermedios, como el que sale de `GRAVEDAD.por(paso)`, casi nunca llegan a existir, porque <C id="compilacion-jit">el compilador</C> los quita. La máquina virtual puede apuntar lo que hace con ellos. La he arrancado con 64 MB para objetos y con `-Xlog:gc`:
+
+<Salida ejemplo="recolectar-basura/vuelo" paso="registro" />
+
+Trece veces el programa se ha quedado sin sitio, *allocation failure*, y se ha parado un momento. En cada pausa había 18 MB ocupados y al acabar queda uno. Alguien ha encontrado 17 MB de vectores viejos sin tocar los 2048 que en ese momento sí hacían falta. Se llama <Define id="recoleccion-de-basura">recolección de basura</Define>, y casi todo su trabajo consiste en contestar a una pregunta. De todo lo que hay en la memoria, ¿qué se puede volver a usar sin que el programa lo note?
+
+## Lo que se puede alcanzar
+
+<Desarrolla tema="alcanzable-frente-a-vivo" />
+
+Sobra lo que el programa no vaya a usar más, y eso depende del futuro. Para saber si alguien volverá a leer una foto habría que saber por qué lado de cada `if` se va a ir y qué va a escribir el usuario, así que los recolectores cambian la pregunta por otra que se contesta mirando la memoria tal como está en ese momento. Un objeto es <Define id="alcanzabilidad">alcanzable</Define> si hay un camino de referencias que llega hasta él desde algo que el programa tiene a mano. Si no lo hay, da igual lo que haga el programa después, porque no va a poder encontrarlo <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.1" />.
+
+Es una respuesta prudente, y se equivoca siempre hacia el mismo lado. Aquí hay cuatro fotos de mil bytes. A cada una la mira una <T id="referencia-debil" adelanto="una referencia que no cuenta como camino para el recolector">referencia débil</T>, que permite saber si el objeto sigue ahí sin sujetarlo:
+
+<Codigo ejemplo="recolectar-basura/sigue" archivo="Sigue.java" region="sigue" />
+
+<Codigo ejemplo="recolectar-basura/sigue" archivo="Sigue.java" region="casos" />
+
+<Predice id="cuatro-fotos" pregunta="El programa solo vuelve a tocar la primera foto. ¿Cuántas siguen en la memoria después de `System.gc()`?">
+  <Opcion>Una, la única que se va a usar</Opcion>
+  <Opcion>Dos</Opcion>
+  <Opcion correcta>Tres</Opcion>
+  <Opcion>Las cuatro</Opcion>
+  <Respuesta>
+  <Salida ejemplo="recolectar-basura/sigue" paso="interprete" />
+
+  Solo se ha ido la que se soltó con `foto = null`. Nadie volverá a leer la tercera ni la cuarta, pero hay una variable que lleva hasta ellas, y el recolector no sabe que esa variable ya no se lee.
+
+  </Respuesta>
+</Predice>
+
+La memoria que se queda así no la recupera nadie. En una lista `static` a la que solo se añaden cosas todo es alcanzable, y el programa crece hasta que revienta teniendo un recolector que funciona perfectamente. De esas trata <C id="limites-del-recolector" />.
+
+## Desde dónde se empieza a mirar
+
+<Desarrolla tema="raices" />
+
+Los caminos tienen que salir de algún sitio. A las referencias que el programa puede usar sin pasar por otro objeto se les llama raíces, y a todas juntas, <Define id="conjunto-raiz">conjunto raíz</Define>. Las variables de los métodos en marcha son las primeras que se le ocurren a cualquiera, y hay más.
+
+HotSpot puede escribir en un archivo una copia del montón, y en ella apunta las raíces y de qué clase es cada una. He contado las de un programa con un hilo parado y una variable `static`, que no hace nada más. El número de clases cambia un poco de una vez a otra:
+
+<Salida ejemplo="recolectar-basura/raices" paso="raices" />
+
+Las clases del sistema no se van nunca, y lo que guarda una de sus variables `static` se queda mientras la variable no cambie. JNI es la manera de llamar desde Java a funciones escritas en C. Una de esas funciones puede quedarse con una referencia a un objeto, y como el recolector no entiende las variables de C, la función tiene que pedirle a la máquina virtual que se la apunte en una tabla. Un hilo en marcha es una raíz él solo, aunque nadie guarde el objeto `Thread`.
+
+<Lamina id="lam-raices-de-la-jvm" />
+
+En la cuarta foto hay algo más. La última línea del programa de antes cambia si en lugar de interpretarlo se compila entero con `-Xcomp`:
+
+<Salida ejemplo="recolectar-basura/sigue" paso="compilado" />
+
+La variable `foto` sigue escrita en el método, que no ha terminado. Pero el compilador sabe que no se va a leer más y deja de guardarla. Lo que es raíz depende de quién esté ejecutando el código, y por eso nadie debería contar con que un objeto dure hasta la llave de cierre.
+
+### Las que se olvidan
+
+Al escribir un recolector es fácil dejarse una raíz. En la <C id="maquina-virtual">máquina virtual de L</C> habría que mirar la pila de valores, las funciones de los marcos de llamada, los *upvalues* que siguen abiertos y las variables globales. Hay otra que no se ve en el programa en marcha. El compilador también crea objetos, como las constantes de una función a medio traducir, y si el recolector entra en ese momento también son raíces <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.3 y §26.3.1" />.
+
+Esta función crea un nombre, un apellido y un objeto que los une. El montón en el que trabaja tiene sitio para tres, y ya hay uno que no hace falta:
+
+<Codigo ejemplo="recolectar-basura/temporal" archivo="temporal.py" region="junta" />
+
+<Codigo ejemplo="recolectar-basura/temporal" archivo="temporal.py" region="pide" />
+
+<Codigo ejemplo="recolectar-basura/temporal" archivo="temporal.py" region="junta-bien" />
+
+<Salida ejemplo="recolectar-basura/temporal" paso="temporal" />
+
+En `junta`, al pedir el tercero no hay sitio y se recoge. El nombre y el apellido están en dos variables de la función, y nadie se lo ha dicho al recolector. Desaparecen, y el objeto nuevo se queda apuntando a dos que no están. `junta_bien` los apunta como raíces mientras los necesita. Nystrom hace lo mismo en su máquina, que mete los valores en la pila un momento solo para que se vean <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.7" />.
+
+Con un montón más grande este error podría tardar meses en salir. Para encontrarlos hay un truco, que es hacer que el recolector pase cada vez que se pide memoria. El programa va lentísimo, y lo que falte se rompe a la primera <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.2.1" />.
+
+En el laboratorio puedes cortar un camino y elegir cuándo pasa el recolector:
+
+<Laboratorio id="lab07" escena="cuatro-maneras/raices-y-alcanzables" />
+
+## El primero, en un ordenador con 15 000 celdas
+
+<Desarrolla tema="lisp-1960" />
+
+Todo esto estaba ya en el artículo de Lisp de 1960, en tres párrafos. Las raíces se llamaban registros base. Las celdas sin usar estaban en una lista, y `cons` cogía la primera. Mientras hubiera, no pasaba nada. Cuando se pedía una y no quedaba ninguna, el sistema seguía `car` y `cdr` desde los registros base y le cambiaba el signo a cada celda por la que pasaba. Después recorría la zona entera, devolvía a la lista las que tenían el signo sin cambiar y arreglaba el de las otras <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§4.c, pp. 26 y 27" />. En <C id="lisp" /> está escrito en C y funcionando con ocho celdas.
+
+McCarthy daba también el precio. Un ciclo tardaba varios segundos, y si no devolvía varios miles de celdas el ordenador se pasaría el tiempo recuperando <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="p. 27" />. Lo que se ha hecho desde entonces va, casi todo, contra esa frase.
+
+## Marcar y barrer
+
+<Desarrolla tema="marcado-y-barrido" />
+
+En la memoria de un reproductor de música hay doce objetos. Cada línea dice a cuáles apunta uno, y al final están los que el programa tiene en variables:
+
+<Codigo ejemplo="recolectar-basura/reproductor" archivo="reproductor.py" region="objetos" />
+
+Se cierra el aviso y se quita `jueves` de la cola. El <Define id="marcado-y-barrido">marcado y barrido</Define> es lo mismo que hacía Lisp. Primero se marca lo que se alcanza:
+
+<Codigo ejemplo="recolectar-basura/reproductor" archivo="marcar.py" region="marca" />
+
+Y después se mira todo lo que hay y se quita lo que no tiene marca:
+
+<Codigo ejemplo="recolectar-basura/reproductor" archivo="marcar.py" region="barre" />
+
+<Salida ejemplo="recolectar-basura/reproductor" paso="marcar" />
+
+Marcar visita siete objetos, los que se quedan. Barrer visita los doce. Con el montón lleno de objetos en uso se trabaja mucho para recuperar poco, y en <C id="lisp" /> hay una fórmula para calcularlo.
+
+### A quién apunta cada uno
+
+En Python la lista de vecinos estaba escrita en una tabla. En la memoria de verdad un objeto es una fila de bytes, y para seguir sus referencias hay que saber cuáles de esos bytes son una dirección. Las celdas de Lisp eran todas iguales, y con eso bastaba. En la máquina de Nystrom cada objeto empieza por un número que dice si es un texto, una función o una clausura, y el recolector tiene un caso para cada uno. Un texto no apunta a nadie, así que pasa de gris a negro sin hacer nada <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.4.3" />. En Java, <C id="objetos-en-java">la cabecera</C> lleva a la clase, que sabe en qué posiciones están los campos que guardan referencias.
+
+En C no hay nada parecido. Un `long` que vale 94 billones se escribe igual que un puntero a esa dirección, y quien mire los bytes no puede distinguirlos. Se puede recoger basura en un programa de C suponiendo que todo lo que parece una dirección lo es, y en <C id="mover-lo-vivo" /> se verá a qué obliga esa suposición.
+
+### Sin llamarse a sí misma
+
+En `marcar.py` hay una lista, `grises`, con lo que falta por mirar. Parece un rodeo, porque una función que se llama a sí misma con cada vecino es más corta:
+
+<Codigo ejemplo="recolectar-basura/cadena" archivo="cadena.c" region="a-la-vez" />
+
+Con cien mil nodos en fila funciona.
+
+<Predice id="un-millon-en-fila" pregunta="¿Y con un millón de nodos en fila?">
+  <Opcion>Tarda diez veces más</Opcion>
+  <Opcion>Marca solo los primeros y se deja el resto</Opcion>
+  <Opcion correcta>El programa muere</Opcion>
+  <Respuesta>
+  <Salida ejemplo="recolectar-basura/cadena" paso="larga" />
+
+  Hay una llamada en marcha por cada nodo de la fila, y se acaba la pila. Un recolector que se rompe con una lista larga no sirve. Con los pendientes en otra parte llega al final:
+
+  <Salida ejemplo="recolectar-basura/cadena" paso="con-lista" />
+
+  </Respuesta>
+</Predice>
+
+Esa lista también necesita memoria, y hay que pedirla justo cuando no queda. Nystrom deja que su máquina muera si no la consigue, y propone guardar un trozo desde el principio para ese momento <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.4.2" />.
+
+### Lo que queda después de barrer
+
+Lo que se barre vuelve a una lista de sitios libres, como la que lleva <C id="pedir-y-devolver-memoria">un asignador</C>. Los objetos que se quedan no se han movido, y el sitio que se ha ganado está repartido entre ellos en trozos de muchos tamaños, de modo que puede haber un megabyte libre y no caber en ninguna parte una tabla de diez mil bytes. A Lisp no le pasaba, porque todas sus celdas medían lo mismo. Paul Wilson, en su repaso de los recolectores que había en 1992, apunta otro problema. Los objetos nuevos van cayendo en los huecos que dejaron los viejos, y al cabo de un rato los que se usan juntos están lejos unos de otros <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.2, p. 9" />.
+
+## Blanco, gris y negro
+
+<Desarrolla tema="tres-colores" />
+
+Mientras se marca, un objeto puede estar en tres situaciones. O no se ha llegado a él, o se ha llegado y no se ha mirado a quién apunta, o está todo mirado. Edsger Dijkstra y otros cuatro autores les pusieron color en 1975. Son blanco, gris y negro, y a trabajar así se le llama <Define id="marcado-tricolor">marcado con tres colores</Define>. Las raíces se pintan de gris. Mientras quede algún gris se coge uno, se pintan de gris sus vecinos blancos y él pasa a negro. Los objetos solo se oscurecen, así que el recorrido termina, y lo que siga blanco es basura <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="EWD520-3 y EWD520-4" />.
+
+Lo que se gana con los nombres es poder decir qué tiene que ser verdad todo el rato. Ninguna flecha va de un objeto negro a uno blanco <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="P1, EWD520-4" />. A un negro no se va a volver, y si apuntara a uno blanco, nadie avisaría de que hay que mirarlo. En la salida de antes se puede comprobar en cualquier línea. Cuando se acaba con `martes`, su disco ya está entre los pendientes.
+
+Los colores son para pensar. En la memoria basta con un bit por objeto y la lista. Es negro el que tiene el bit y ya no está en la lista.
+
+<Laboratorio id="lab07" escena="tres-colores/marcado-tricolor" />
+
+## El programa cambia las flechas
+
+<Desarrolla tema="mutador-y-recolector" />
+
+Dijkstra y los demás querían que el recolector trabajase en un procesador mientras el programa seguía en otro. Necesitaban un nombre para cada uno, y al programa lo llamaron <Define id="mutador">mutador</Define> <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="EWD520-3" />. Para el recolector, sumar, escribir en la pantalla o abrir un archivo no es nada. Lo único que le importa del programa es que crea objetos y cambia a dónde apuntan.
+
+Esperaban poder dejar al mutador en paz, y un ejemplo pequeño les quitó la idea. Hay dos objetos fijos, A y B, y un tercero, C, al que se llega desde A. El mutador hace una y otra vez lo mismo. Pone una flecha de B a C, quita la de A, vuelve a poner la de A y quita la de B. En ningún momento C está perdido. Pero el recolector mira los objetos de uno en uno, y puede mirar A cuando la flecha está en B, y B cuando ya ha vuelto a A <F id="09-1975-dijkstra-et-al-ewd520-on-the-fly-gc" en="EWD520-3" />. Lo da por basura, y alguien lo estaba usando.
+
+Hay dos salidas. El mutador puede avisar de lo que cambia, y ese aviso se paga en cada escritura. Es lo que propusieron ellos, y de lo que trata <C id="recoleccion-concurrente" />. O puede quedarse quieto.
+
+## Todos quietos
+
+<Desarrolla tema="parar-el-mundo" />
+
+<Define id="parar-el-mundo">Parar el mundo</Define> es detener todos los hilos del programa mientras se recoge. Es la opción más sencilla y la que usaba el programa del principio. HotSpot apunta cada vez que para los hilos y para qué:
+
+<Salida ejemplo="recolectar-basura/vuelo" paso="paradas" />
+
+Un hilo no se puede parar en cualquier instrucción. El recolector necesita saber qué registros y qué casillas de su pila tienen una referencia, y el compilador solo lo deja escrito en algunos sitios, como las llamadas y la vuelta de los bucles. Se llaman <T id="punto-seguro" adelanto="un sitio del código en el que un hilo se puede parar porque se sabe dónde están todas sus referencias">puntos seguros</T> <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="§1.1, p. 7:4" />. Hasta que el último hilo llega al suyo, los demás esperan.
+
+Una pausa se nota según para qué sea el programa. En uno que hace cuentas toda la noche importa cuánto tiempo se va en total, y en un juego, cuánto dura la más larga. La parte del tiempo que queda para el programa se llama rendimiento, y la pausa más larga, latencia. Un segundo de recolección en diez es un 90 % de rendimiento tanto si se hace de una vez como en cinco pausas, y la latencia es cinco veces menor en el segundo caso <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.6.1" />. A principios de los ochenta, un sistema de Lisp que marcaba y barría se detenía cuatro segundos y medio cada 79 segundos. David Ungar, que lo cuenta, lo daba por inaceptable en un ordenador con alguien delante <F id="09-1984-ungar-generation-scavenging" en="§7.1, p. 160" />.
+
+## Que cada objeto lleve su cuenta
+
+<Desarrolla tema="conteo-de-referencias" />
+
+En 1960, el mismo año del artículo de Lisp, George Collins publicó otra manera <F id="09-1984-ungar-generation-scavenging" en="referencias, p. 164" />. No recorre nada. Cada objeto lleva un número con las referencias que le llegan. Es el <Define id="conteo-de-referencias">conteo de referencias</Define>:
+
+<Codigo ejemplo="recolectar-basura/reproductor" archivo="contar.py" region="suelta" />
+
+<Codigo ejemplo="recolectar-basura/reproductor" archivo="contar.py" region="historia" />
+
+<Salida ejemplo="recolectar-basura/reproductor" paso="contar" />
+
+El aviso se va en el momento de cerrarlo, y su texto detrás. No ha habido que esperar a que se llene la memoria ni que parar a nadie, y se sabe cuándo pasa. CPython funciona así por dentro, y en <C id="pyobject" /> se ve el número en cada objeto. También cuentan el `shared_ptr` de C++ y el `Rc` de Rust.
+
+El precio está en cada asignación. Para escribir `lista.primera = otra` hay que sumar uno a la que entra, leer cuál estaba, restarle uno y mirar si ha llegado a cero. En un Smalltalk que lo hacía así, llevar las cuentas se comía el 15 % del tiempo de procesador, y liberar en cascada, otro 5 % <F id="09-1984-ungar-generation-scavenging" en="§6.1, p. 159" />. Y la cascada también puede ser una pausa. Si al soltar una referencia se va detrás un árbol de un millón de objetos, el programa espera a que se vayan todos.
+
+Con varios hilos aparece otro coste, porque leer también escribe. Si dos hilos recorren la misma lista de canciones, los dos suman y restan en los mismos contadores aunque ninguno cambie una canción. Para que las cuentas salgan bien hay que hacerlas con instrucciones que no se puedan partir, que son más lentas, y los dos núcleos se pasan el rato quitándose las mismas líneas de la caché. Por eso Rust tiene dos tipos, `Rc` para un hilo solo y `Arc` para varios, y para quitarle a CPython el cerrojo que solo dejaba pasar a un hilo hubo que <C id="pyobject">contar de otra manera</C>.
+
+### Cuando se sujetan entre ellos
+
+<Desarrolla tema="ciclos-en-la-practica" />
+
+Con `jueves` no ha pasado lo mismo. Salió de la cola y le queda un uno. Es de su disco, que tiene una lista con sus canciones. Al disco lo sujeta la canción, y a la canción, el disco. Es un <Define id="ciclo-de-referencias">ciclo de referencias</Define>, y las cuentas de sus objetos no llegan a cero por mucho que el programa se olvide de ellos <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.1.1, p. 7" />. La portada roja no está en el ciclo y se queda también, porque cuelga de él.
+
+<Lamina id="lam-conteo-y-trazado" />
+
+Nadie ha programado mal. Un disco con sus canciones es de lo más corriente, y también lo son un nodo que conoce a su padre y un botón que conoce su ventana. He hecho la misma pareja en tres lenguajes que cuentan. En Python los objetos siguen ahí hasta que pasa un segundo recolector, que <C id="pyobject">busca precisamente eso</C>:
+
+<Salida ejemplo="recolectar-basura/ciclos" paso="python" />
+
+Rust y C++ no tienen ninguno. Dos programas que vigilan la memoria, `valgrind` y el que trae GCC, encuentran al terminar lo que se ha perdido:
+
+<Salida ejemplo="recolectar-basura/ciclos" paso="rust" />
+
+<Salida ejemplo="recolectar-basura/ciclos" paso="cpp" />
+
+En ninguno de los dos sale «se va el disco». Allí es quien programa el que decide que una de las dos flechas no cuente, con un `Weak` o un `weak_ptr`, y se ve en <C id="punteros-inteligentes" /> y en <C id="mutabilidad-interior" />.
+
+### En la mesa del laboratorio
+
+<Desarrolla tema="escenas-del-laboratorio-7" />
+
+Aquí la pareja que se sujeta está en C++, en Python y en Java a la vez, con el mismo programa. Avanza hasta que se sueltan las dos variables y mira los contadores antes de llamar al recolector:
+
+<Laboratorio id="lab07" escena="cuatro-maneras/conteo-frente-a-ciclo" />
+
+En la escena de los tres colores, `e` y `f` son otra pareja igual. Vuelve a ella y ponles una cuenta a los siete objetos. A `g` no le apunta nadie y se iría al momento, y `e` y `f` se quedarían con un uno cada uno. Si en la primera escena, la del camino que se corta, haces lo mismo, el contador y el recorrido liberan los mismos objetos, porque allí no hay ningún ciclo.
+
+## Dejar de contar lo que pasa por las variables
+
+<Desarrolla tema="conteo-diferido" />
+
+Muchas de las referencias que se copian van a parar a una variable y duran un suspiro. Se recorre una lista, y la variable del bucle apunta a cada elemento un instante. Este trozo busca la canción más larga entre mil, y cuenta lo que habría que escribir:
+
+<Codigo ejemplo="recolectar-basura/contar" archivo="diferido.py" region="copia" />
+
+<Codigo ejemplo="recolectar-basura/contar" archivo="diferido.py" region="recorrido" />
+
+<Salida ejemplo="recolectar-basura/contar" paso="diferido" />
+
+El 97 % era por la variable del bucle. Peter Deutsch y Daniel Bobrow propusieron en 1976 no contarlas, y a eso se le llama conteo diferido. Solo se cuentan las referencias que hay dentro de otros objetos. Entonces un cero ya no quiere decir que sobre, porque puede quedar una variable que nadie ha contado. Los que llegan a cero se apartan, y cada cierto tiempo se para el programa, se mira la pila y se liberan los apartados a los que no apunte ninguna variable <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.1.3, p. 8" />.
+
+Medido en Smalltalk, ahorraba el 90 % de las cuentas. Con las paradas y la cascada quedaba en un 11 % del tiempo, más o menos la mitad que contando todo. A cambio se paraba 30 milisegundos cada medio segundo <F id="09-1984-ungar-generation-scavenging" en="§6.2, p. 160" />.
+
+CPython no aparta nada, pero hace algo que va en la misma dirección. Cuando el compilador ve que una variable va a seguir ahí mientras se usa lo que guarda, la lee sin contarla. En la 3.14 la instrucción se llama `LOAD_FAST_BORROW`, coger prestado:
+
+<Codigo ejemplo="recolectar-basura/contar" archivo="prestada.py" region="suena" />
+
+<Codigo ejemplo="recolectar-basura/contar" archivo="prestada.py" region="cuantas" />
+
+<Salida ejemplo="recolectar-basura/contar" paso="prestada" />
+
+A `getrefcount` le llega el objeto prestado, y su cuenta es de uno, la variable. Cuando la llamada también cuenta, sale uno más, como en <C id="pyobject" />.
+
+## Dos números cambiados
+
+<Desarrolla tema="dualidad-de-bacon" />
+
+Para liberar los apartados, el conteo diferido mira la pila. Eso es seguir referencias desde las raíces, que es lo que hacía el otro método. David Bacon, Perry Cheng y V. T. Rajan habían construido un recolector de cada tipo, y cuanto más los mejoraban, más se parecían. En <Hito id="ms-2004-bacon-unified-theory-gc">2004</Hito> publicaron por qué <F id="09-2004-bacon-cheng-rajan-unified-theory-of-gc" en="§1 y §2.2, pp. 50 y 51" />.
+
+Imagina que marcar lleva una cuenta en lugar de poner una marca, con las flechas por las que ha llegado a cada objeto, y que contar deja las restas para luego, de modo que apunta los objetos que han perdido una flecha y los repasa todos juntos. Con esos dos cambios, los dos métodos caben en la misma función:
+
+<Codigo ejemplo="recolectar-basura/reproductor" archivo="espejo.py" region="recorre" />
+
+<Codigo ejemplo="recolectar-basura/reproductor" archivo="espejo.py" region="los-dos" />
+
+Al recorrer se sale de las raíces, con todas las cuentas a cero. Se va sumando, y se sigue adelante la primera vez que se llega a un objeto. Al contar se sale de los que han perdido una referencia, con las cuentas de antes. Se va restando, y se sigue adelante cuando no queda ninguna. Uno camina por lo que se queda y el otro por lo que se va. Ellos lo dicen con materia y antimateria <F id="09-2004-bacon-cheng-rajan-unified-theory-of-gc" en="§3.1, p. 51" />.
+
+<Predice id="donde-no-coinciden" pregunta="Los dos acaban con una cuenta para cada uno de los doce objetos. ¿En cuáles no coinciden?">
+  <Opcion>En ninguno, porque calculan lo mismo</Opcion>
+  <Opcion correcta>En `jueves`, `disco rojo` y `portada roja`</Opcion>
+  <Opcion>En los siete que se quedan</Opcion>
+  <Respuesta>
+  <Salida ejemplo="recolectar-basura/reproductor" paso="espejo" />
+
+  Las dos columnas cumplen la misma regla, que la cuenta de cada objeto son las flechas que le llegan de las raíces y de objetos con cuenta. Con un ciclo hay dos soluciones. En una sus objetos valen cero y en la otra se sostienen. Quien sube desde cero encuentra la más pequeña, y quien baja desde arriba, la más grande <F id="09-2004-bacon-cheng-rajan-unified-theory-of-gc" en="§3.2 a §3.4, pp. 52 a 54" />.
+
+  </Respuesta>
+</Predice>
+
+De ahí sacan su conclusión más útil. Los recolectores de verdad son una mezcla, y lo que los distingue es qué flechas cuentan y cuáles recorren <F id="09-2004-bacon-cheng-rajan-unified-theory-of-gc" en="§4, p. 54" />. El diferido cuenta las del montón y recorre las de las variables. El recolector del programa del principio hace otra mezcla. Solo recorre los objetos nuevos, y tiene apuntado qué viejos señalan a uno nuevo, que es una manera de contar. Cómo se hace y por qué sale tan bien está en <C id="recoleccion-generacional" />.
+
+## Cuándo ponerse
+
+<Desarrolla tema="cuando-recolectar" />
+
+Lisp recogía al quedarse sin celdas. El programa del principio hace lo mismo con el trozo de memoria en el que se crean los objetos, y el tamaño de ese trozo decide cuántas veces se para:
+
+<Salida ejemplo="recolectar-basura/vuelo" paso="cuantas" />
+
+Los vectores que se crean son los mismos en las cuatro. Con el doble de sitio, la mitad de pausas. Y en cada una hay el mismo trabajo, porque los objetos en uso son los mismos, haya 4 MB de basura alrededor o haya 34. La memoria que sobra se cambia por tiempo.
+
+Un programa que comparte el ordenador con otros no puede esperar a que la memoria se acabe. Tiene que ponerse un límite, y uno fijo no vale para todos. Aquí se crean cien mil objetos y uno de cada diez se queda para siempre. Cada línea es una manera de decidir cuándo toca:
+
+<Codigo ejemplo="recolectar-basura/cuando" archivo="cuando.py" region="maneras" />
+
+<Codigo ejemplo="recolectar-basura/cuando" archivo="cuando.py" region="vida" />
+
+<Salida ejemplo="recolectar-basura/cuando" paso="cuando" />
+
+Con un límite fijo de mil objetos nuevos, cada recogida vuelve a visitar todo lo que se ha ido quedando, que es cada vez más, para recuperar siempre lo mismo. Si se deja crecer hasta el doble de lo que queda en uso, el trabajo baja a la cuarta parte y hace falta un 65 % más de sitio. Nystrom escoge el doble para su máquina y no presume de haberlo calculado. Preguntó a gente que se dedica a esto, y las respuestas eran vagas <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.6.2" />.
+
+Queda una cosa que no encaja. El recolector de este capítulo barre, y para barrer hay que pasar por todos los objetos, también por los que ya no sirven. Los 17 MB de cada pausa del principio son más de medio millón de vectores, y HotSpot no ha mirado ninguno. Tampoco tiene una lista con los huecos que han dejado. Lo que hizo fue llevarse a otra parte los que estaban en uso y dar por vacío todo lo demás. Mover un objeto obliga a cambiar todas las referencias que apuntan a él, y a encontrarlas antes. Es lo que se hace en <C id="mover-lo-vivo" />.
+
+## Ejercicios
+
+<Ejercicio id="diez-objetos" titulo="Diez objetos y dos raíces" tipo="lapiz">
+
+Las raíces son `a` y `f`. Las flechas son estas:
+
+| Objeto | Apunta a |
+| --- | --- |
+| `a` | `b`, `c` |
+| `b` | `d` |
+| `c` | `d`, `e` |
+| `d` | `b` |
+| `e` | nadie |
+| `f` | `g` |
+| `g` | `f` |
+| `h` | `i` |
+| `i` | `h`, `e` |
+| `j` | `a` |
+
+1. Marca con tres colores, cogiendo siempre el gris que más tiempo lleve esperando. Escribe la lista de grises después de cada paso.
+2. ¿Qué objetos se barren?
+3. Escribe la cuenta de referencias de cada uno, con una más para las raíces. ¿Cuáles liberaría un sistema que solo cuenta? ¿Cambia la cuenta de alguien al liberarlos?
+
+<Solucion>
+
+<Salida ejemplo="recolectar-basura/ejercicios" paso="diez" />
+
+2. `h`, `i` y `j`.
+3. Solo `j` tiene un cero. Al liberarlo se resta uno a `a`, que se queda en 1, el de su raíz. `h` e `i` se sujetan el uno al otro y no se van. La flecha de `i` a `e` hace además que `e` tenga dos en lugar de uno. Si algún día `c` dejara de apuntarle, `e` se quedaría para siempre, sujeto por un objeto que no usa nadie.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sumar-antes" titulo="Primero sumar o primero restar" tipo="codigo">
+
+En una lista de tres nodos se quita el de en medio con `primero.sig = primero.sig.sig`. Cada nodo tiene una sola referencia.
+
+1. ¿Cuántas veces se escribe en un contador? Apúntalas por orden.
+2. Un compañero resta uno al que sale antes de sumar uno al que entra. Dice que el resultado es el mismo. ¿Lo es?
+3. Escribe la función que hace la asignación.
+
+<Pista>
+
+En el segundo caso, mira cuánto vale la cuenta del tercer nodo en cada momento.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="recolectar-basura/ejercicios" paso="orden" />
+
+1. Tres. Se suma uno al tercero y se resta uno al segundo, que llega a cero. Al irse, el segundo suelta al tercero, y es otra resta.
+2. No. Al restar primero, el segundo se va y arrastra al tercero, que en ese momento no tiene a nadie más. Cuando se le suma uno ya está liberado.
+3. Hay que guardar el que estaba, sumar al nuevo, escribir la referencia y restar al viejo lo último. La misma función vale para `x.sig = x.sig`, en la que el que entra y el que sale son el mismo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="quien-libera-antes" titulo="Quién libera antes" tipo="diseno">
+
+1. Diseña una situación en la que contar libere un objeto mucho antes que recorrer, y en la que eso se note desde fuera del programa.
+2. Diseña otra en la que contar no lo libere nunca y recorrer sí.
+3. Diseña una en la que ninguno de los dos lo libere y el objeto no se vuelva a usar.
+
+<Solucion>
+
+1. Un objeto que tiene un archivo abierto, en un programa que crea pocos objetos. Al soltarlo, el conteo llama a su destructor y el archivo se cierra. Un recolector que espera a que falte memoria puede no pasar en horas, y el archivo sigue abierto todo ese tiempo. Por eso en Java los archivos se cierran con un `try`.
+2. Cualquier ciclo al que ya no se llegue, como un documento y su ventana cuando cada uno guarda al otro.
+3. Un objeto que se mete en una tabla `static` para no calcularlo dos veces y por el que nadie vuelve a preguntar. Es alcanzable, y su cuenta es uno. Los dos hacen bien en no tocarlo, porque no pueden saber que nadie preguntará.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-peor-monton" titulo="El peor montón para un recolector" tipo="instrumento">
+
+Abre la escena libre de los tres colores y elige marcar y barrer con el programa parado.
+
+1. Prepara un montón en el que el recolector visite todos los objetos al marcar y no libere ninguno.
+2. Prepara otro con los mismos objetos en el que visite uno solo al marcar.
+3. ¿Cuánto trabajo hace al barrer en cada caso? ¿Qué le recomendarías a un programa que se parece al primero?
+
+<Laboratorio id="lab07" escena="tres-colores/libre" />
+
+<Solucion>
+
+1. Todos en fila desde una raíz, o todos colgando de ella. La forma da igual, porque cada objeto se visita una vez.
+2. Basta con cortar la primera flecha. La raíz lleva a un objeto que no apunta a nadie.
+3. Al barrer visita los mismos en los dos, porque recorre la memoria entera. En el primero ha visitado además todos al marcar, para no recuperar nada, y si no se le da más sitio lo repetirá enseguida. O se le deja crecer, o se busca qué objetos de esos hacen falta de verdad.
+
+</Solucion>
+
+</Ejercicio>

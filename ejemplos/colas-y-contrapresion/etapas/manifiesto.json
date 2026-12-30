@@ -1,0 +1,55 @@
+{
+  "id": "colas-y-contrapresion/etapas",
+  "titulo": "Una etapa de SEDA y sus controladores",
+  "archivos": [
+    "hilos.py",
+    "lote.py"
+  ],
+  "pasos": [
+    {
+      "id": "doce",
+      "titulo": "300 sucesos por segundo",
+      "orden": "python3 hilos.py 300",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "120"
+        }
+      }
+    },
+    {
+      "id": "por-turno",
+      "titulo": "El que más lleva parado",
+      "orden": "python3 hilos.py 300 por-turno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "120"
+        }
+      }
+    },
+    {
+      "id": "no-bastan",
+      "titulo": "600 sucesos por segundo",
+      "orden": "python3 hilos.py 600",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "120"
+        }
+      }
+    },
+    {
+      "id": "lote",
+      "titulo": "Cuántos en cada tanda",
+      "orden": "python3 lote.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

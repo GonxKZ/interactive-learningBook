@@ -129,6 +129,33 @@ export function paginasDelBloque(
     .map((celda, i) => ({ fisica: primera + i, celda }));
 }
 
+/** Una página que está solo en la memoria del controlador, o que lo estará en cuanto se borre su bloque. */
+export interface EnEspera {
+  readonly pagina: number;
+  readonly valor: string;
+  readonly motivo: 'pedido' | 'copia';
+  /** La página de la flash en la que se va a programar. */
+  readonly fisica: number;
+}
+
+/**
+ * Lo que el controlador tiene en su memoria hasta que lo programe. Si trabaja por registro, lo que copia de un
+ * bloque a otro no pasa por aquí: sigue en el bloque viejo hasta que la copia está hecha.
+ */
+export function enEspera({ tareas, configuracion: { politica } }: Estado): readonly EnEspera[] {
+  return tareas.flatMap((tarea) => {
+    if (tarea.que !== 'programar') return [];
+    const { pagina, valor, motivo, fisica } = tarea;
+    return motivo === 'pedido' || politica === 'en-su-sitio' ? [{ pagina, valor, motivo, fisica }] : [];
+  });
+}
+
+/** Las que se perderían si la luz se fuera ahora: las copias cuyo bloque ya está borrado. */
+export const enPeligro = (estado: Estado): readonly EnEspera[] =>
+  enEspera(estado).filter(
+    ({ motivo, fisica }) => motivo === 'copia' && estado.celdas[fisica]?.clase === 'borrada',
+  );
+
 /** Lo que devuelve el SSD al leer una página, o `null` si no hay nada que leer. */
 export function leerPagina({ mapa, celdas }: Estado, pagina: number): string | null {
   const fisica = mapa[pagina] ?? null;

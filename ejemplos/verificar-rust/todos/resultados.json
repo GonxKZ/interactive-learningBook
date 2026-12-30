@@ -1,0 +1,41 @@
+{
+  "id": "verificar-rust/todos",
+  "huella": "b703fbce1bac4b4c0edd550ecf262038f4c07c8f223d203c6c21ea6a16e62fe6",
+  "huellas": {
+    "manifiesto": "b6a8987c26de6e68161de93da48ebfad636801fed76ac3a2c57adaf52b3ad0a5",
+    "archivos": [
+      {
+        "nombre": "todos.rs",
+        "huella": "78d85d608ff4ad1ed51f5f9b5014efea65f317d2d7c08b07df6977e2a84416a1"
+      },
+      {
+        "nombre": "contrato.rs",
+        "huella": "354a2361aa549ecfca00576df976bff0392071d2a2e03510951a6374cce81d60"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:30.750Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "kani": "Kani Rust Verifier 0.69.0 (standalone)",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "falla",
+      "orden": "kani -Z concrete-playback --concrete-playback=print --output-format=terse todos.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "Kani Rust Verifier 0.69.0 (standalone)\nCBMC 6.11.0\nChecking harness nunca_es_negativo...\n\nVERIFICATION RESULT:\n ** 1 of 2 failed\nFailed Checks: attempt to negate with overflow\n File: \"todos.rs\", line 2, in valor_absoluto\n\nVERIFICATION:- FAILED\n\nConcrete playback unit test for `nunca_es_negativo`:\n```\n/// Test generated for harness `nunca_es_negativo` \n///\n/// Check for `panic`: \"attempt to negate with overflow\"\n\n#[test]\nfn kani_concrete_playback_nunca_es_negativo_5800572281716889718() {\n    let concrete_vals: Vec<Vec<u8>> = vec![\n        // -2147483648\n        vec![0, 0, 0, 128],\n    ];\n    kani::concrete_playback_run(concrete_vals, nunca_es_negativo);\n}\n```\nINFO: To automatically add the concrete playback unit test(s) to the src code, run Kani with `--concrete-playback=inplace`.\nManual Harness Summary:\nVerification failed for - nunca_es_negativo\nComplete - 0 successfully verified harnesses, 1 failures, 1 total.\n",
+      "errores": ""
+    },
+    {
+      "id": "contrato",
+      "orden": "kani --output-format=terse contrato.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Kani Rust Verifier 0.69.0 (standalone)\nCBMC 6.11.0\nChecking harness cumple_su_contrato...\n\nVERIFICATION RESULT:\n ** 0 of 4 failed\n\nVERIFICATION:- SUCCESSFUL\n\nManual Harness Summary:\nComplete - 1 successfully verified harnesses, 0 failures, 1 total.\n",
+      "errores": ""
+    }
+  ]
+}

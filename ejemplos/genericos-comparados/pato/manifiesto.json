@@ -1,0 +1,33 @@
+{
+  "id": "genericos-comparados/pato",
+  "titulo": "Si tiene mayor que, vale",
+  "determinista": true,
+  "archivos": [
+    "pato.py",
+    "sola.py"
+  ],
+  "pasos": [
+    {
+      "id": "pato",
+      "titulo": "Una pila de tallas",
+      "orden": "python3 pato.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "XL\n{'x': T, 'return': None}"
+        }
+      }
+    },
+    {
+      "id": "sola",
+      "titulo": "Un texto en la pila de enteros",
+      "orden": "python3 sola.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nuevenueve"
+        }
+      }
+    }
+  ]
+}

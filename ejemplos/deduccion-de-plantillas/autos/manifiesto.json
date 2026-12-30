@@ -1,0 +1,50 @@
+{
+  "id": "deduccion-de-plantillas/autos",
+  "titulo": "Dos `auto`, dos huecos o uno solo",
+  "determinista": true,
+  "archivos": [
+    "autos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "autos",
+      "titulo": "Un `int` y un `double`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra autos.cpp -o autos && ./autos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3.5 3.5"
+        }
+      }
+    },
+    {
+      "id": "autos-clang",
+      "titulo": "Un `int` y un `double`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra autos.cpp -o autos && ./autos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3.5 3.5"
+        }
+      }
+    },
+    {
+      "id": "una",
+      "titulo": "Con una sola letra para los dos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DUNA autos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types for parameter"
+      }
+    },
+    {
+      "id": "una-clang",
+      "titulo": "Con una sola letra para los dos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DUNA autos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types for parameter 'T' ('int' vs. 'double')"
+      }
+    }
+  ]
+}

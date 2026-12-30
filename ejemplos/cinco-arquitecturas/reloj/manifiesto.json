@@ -1,0 +1,49 @@
+{
+  "id": "cinco-arquitecturas/reloj",
+  "titulo": "Lo que se tarda en mover una partícula de cada manera",
+  "archivos": [
+    "mueve.hpp",
+    "formas.hpp",
+    "cinco.cpp",
+    "humo.hpp",
+    "con-saltos.cpp",
+    "sin-saltos.cpp",
+    "ancho.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cinco",
+      "titulo": "Nanosegundos por partícula, con mil, diez mil, cien mil y un millón",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cinco.cpp -o cinco && ./cinco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^objetos barajados +\\d"
+        }
+      }
+    },
+    {
+      "id": "turnos",
+      "titulo": "Con las clases por turnos y al azar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cinco.cpp -o cinco && ./cinco turnos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^variant +\\d"
+        }
+      }
+    },
+    {
+      "id": "ancho",
+      "titulo": "El humo, con el rebote escrito de las dos formas y Clang",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror ancho.cpp con-saltos.cpp sin-saltos.cpp -o ancho && ./ancho",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^100000 +\\d"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

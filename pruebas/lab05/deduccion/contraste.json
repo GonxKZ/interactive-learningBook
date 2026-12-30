@@ -1,0 +1,2106 @@
+{
+  "orden": "node pruebas/lab05/deduccion/contrastar.ts 2400 20261222",
+  "versiones": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+  },
+  "casos": 2329,
+  "aceptados": 1303,
+  "rechazados": 1026,
+  "leidos": 2198,
+  "fueraDeLaMesa": 56,
+  "malEscritos": 15,
+  "rarezas": 1,
+  "escogidas": 1366,
+  "diferencias": 0,
+  "sinSaber": [
+    {
+      "cabecera": "extern int i;\ntemplate <class T> void f(T x);",
+      "linea": "f(f(i));"
+    },
+    {
+      "cabecera": "struct S { int n; S &yo() &; };\nextern S s;\nvoid f(std::convertible_to<double> auto x);",
+      "linea": "f(s);"
+    },
+    {
+      "cabecera": "int g(double);\ntemplate <class T> concept Llama = requires (T t) { { t(3) } noexcept; }; template <Llama T> void f(T x);",
+      "linea": "f(g);"
+    },
+    {
+      "cabecera": "extern int i;\nstruct M { template <class T> void corriente(T x); }; extern M o;",
+      "linea": "o.corriente(i);"
+    },
+    {
+      "cabecera": "extern int i;",
+      "linea": "i;"
+    },
+    {
+      "cabecera": "extern int i;",
+      "linea": "i + 1;"
+    },
+    {
+      "cabecera": "",
+      "linea": "int x = 3;"
+    },
+    {
+      "cabecera": "extern double d;\nint g(double);",
+      "linea": "g(d);"
+    },
+    {
+      "cabecera": "extern double d;",
+      "linea": "3(d);"
+    },
+    {
+      "cabecera": "",
+      "linea": "auto x = 3; auto y = 4;"
+    },
+    {
+      "cabecera": "extern std::vector<int> v;\ntemplate <class T> void f(T x) requires std::is_class_v<T>;",
+      "linea": "f(v);"
+    },
+    {
+      "cabecera": "struct S { int n; S &yo() &; };\nextern S s;\ntemplate <std::equality_comparable T> void f(T &x);",
+      "linea": "f(s);"
+    },
+    {
+      "cabecera": "struct S { int n; S &yo() &; };\nextern int i;\ntemplate <class T> void f(T x) requires std::convertible_to<T, S>;",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> concept Hecho = requires { requires std::integral<T>; typename std::vector<T>; }; template <Hecho T> void f(T x);",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> requires std::integral<T> int f(T x); template <class T> requires std::integral<T> && (sizeof(T) == 4) double f(T x);",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> concept Uno = std::integral<T>; template <class T> concept Los2 = Uno<T> && (sizeof(T) == 4); template <Uno T> int f(T x); template <Los2 T> double f(T x);",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> using Nada = int; template <class T> void f(Nada<T> x);",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "extern std::pair<int, double> par;\ntemplate <class... Ts> void f(std::pair<Ts, int>... xs);",
+      "linea": "f<int>(par);"
+    },
+    {
+      "cabecera": "template <class... Ts> void f(std::pair<Ts, int>... xs);",
+      "linea": "f<int>(3);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> void f(T x) requires std::is_pointer_v<std::remove_reference_t<decltype(*x)>>;",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> void f(T x) requires std::same_as<std::common_type_t<T, int>, int>;",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> void f(T x) requires std::three_way_comparable<T>;",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> std::enable_if_t<std::is_integral_v<T>, T> f(T x);",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "extern int a[3];\ntemplate <class T, T N> void f(int (&x)[N]);",
+      "linea": "f(a);"
+    },
+    {
+      "cabecera": "int g(double);\ntemplate <class T, bool B> void f(T (*x)(double) noexcept(B));",
+      "linea": "f(g);"
+    },
+    {
+      "cabecera": "extern int i;",
+      "linea": "decltype(auto) x = i, y = (i);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(T); };",
+      "linea": "Caja c(1), k(2.0);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(T); };",
+      "linea": "Caja c(1), k(2);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { T x[2]; };",
+      "linea": "Caja c{1, 2};"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { T x[2]; };",
+      "linea": "Caja c{{1, 2}};"
+    },
+    {
+      "cabecera": "struct S { int n; S &yo() &; };\ntemplate <class T> struct Caja { T x; S y; };",
+      "linea": "Caja c{1, 2};"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(T); };",
+      "linea": "Caja c(std::vector<int>{1, 2});"
+    },
+    {
+      "cabecera": "template <class T> void f(T x);",
+      "linea": "f(std::vector<int>{1, 2});"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> int f(T x, std::initializer_list<int> y); template <class T> long f(T x, std::initializer_list<double> y);",
+      "linea": "f(i, {1, 2});"
+    },
+    {
+      "cabecera": "template <int N> struct Num { }; extern Num<3> tres3; template <int N> void f(Num<N + 1> x);",
+      "linea": "f<2>(tres3);"
+    },
+    {
+      "cabecera": "template <int N> struct Num { }; extern Num<3> tres3; template <int N> void f(Num<N> x);",
+      "linea": "f<4>(tres3);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <int N> struct Num { }; extern Num<3> tres3; template <class T> void f(T x, Num<4> y);",
+      "linea": "f(i, tres3);"
+    },
+    {
+      "cabecera": "extern int i;\nauto f(auto x) { return x; }",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "",
+      "linea": "auto x();"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(T); };",
+      "linea": "Caja<int> c(3);"
+    },
+    {
+      "cabecera": "template <class T, int N> struct Caja { T x[N]; }; template <class T, class... Ts> Caja(T, Ts...) -> Caja<T, 1 + sizeof...(Ts)>;",
+      "linea": "Caja c{1, 2};"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(std::initializer_list<T>); Caja(T); };",
+      "linea": "Caja c{3};"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(std::initializer_list<T>); Caja(T); };",
+      "linea": "Caja c{3, 4};"
+    },
+    {
+      "cabecera": "",
+      "linea": "std::pair x(1, 2.5);"
+    },
+    {
+      "cabecera": "",
+      "linea": "std::vector x{1, 2};"
+    },
+    {
+      "cabecera": "",
+      "linea": "std::array x{1, 2, 3};"
+    },
+    {
+      "cabecera": "",
+      "linea": "std::vector<int> x{1};"
+    },
+    {
+      "cabecera": "template <class T> class Caja { Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(k);"
+    },
+    {
+      "cabecera": "template <class T> class Caja { Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(ck);"
+    },
+    {
+      "cabecera": "template <class T> class Caja { Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> class Caja { Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(std::move(k));"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const Caja<T> &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const Caja<T> &) = delete; T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(k);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const Caja<T> &) = delete; T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(ck);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const Caja<T> &) = delete; T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const Caja<T> &) = delete; T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(std::move(k));"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(k);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(ck);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(std::move(k));"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(k);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(ck);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(std::move(k));"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { explicit Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(k);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { explicit Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(ck);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { explicit Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { explicit Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(std::move(k));"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const volatile Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(k);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const volatile Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(ck);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const volatile Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const volatile Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(std::move(k));"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja<T> *otra; T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja &operator=(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(k);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja &operator=(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(ck);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja &operator=(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja &operator=(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(std::move(k));"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja &operator=(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(k);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja &operator=(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(ck);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja &operator=(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja &operator=(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);",
+      "linea": "f(std::move(k));"
+    },
+    {
+      "cabecera": "struct V { V(const V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "struct V { V(const volatile V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "struct V { V(volatile V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "struct V { explicit V(const V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);",
+      "linea": "f(vk);"
+    },
+    {
+      "cabecera": "struct A; extern A n; template <class T> void f(T x) requires (sizeof(T) > 1);",
+      "linea": "f(n);"
+    },
+    {
+      "cabecera": "extern std::vector<std::unique_ptr<int>> u; template <class T> void f(T x);",
+      "linea": "f(u);"
+    },
+    {
+      "cabecera": "extern std::vector<std::unique_ptr<int>> u; template <class T> void f(T x);",
+      "linea": "f(std::move(u));"
+    },
+    {
+      "cabecera": "struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x);",
+      "linea": "f(d2.n);"
+    },
+    {
+      "cabecera": "struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x);",
+      "linea": "f(d2);"
+    },
+    {
+      "cabecera": "struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x) requires requires { x.n; };",
+      "linea": "f(d2);"
+    },
+    {
+      "cabecera": "struct B { int n; void m(); }; struct D : B { }; extern D d2; template <class T> void f(T x) requires requires { x.m(); };",
+      "linea": "f(d2);"
+    },
+    {
+      "cabecera": "struct B { using tipo = int; }; struct D : B { }; extern D d2; template <class T> void f(T x, typename T::tipo y);",
+      "linea": "f(d2, 3);"
+    },
+    {
+      "cabecera": "struct B { using tipo = int; }; struct D : B { }; extern D d2; template <class T> void f(T x) requires requires { typename T::tipo; };",
+      "linea": "f(d2);"
+    },
+    {
+      "cabecera": "struct B { }; struct D : B { }; extern D d2; extern B b2; template <class T> void f(T x, const B &y);",
+      "linea": "f(3, d2);"
+    },
+    {
+      "cabecera": "struct B { }; struct D : B { }; extern D *pd; extern B *pb; template <class T> void f(T x, const B *y);",
+      "linea": "f(3, pd);"
+    },
+    {
+      "cabecera": "struct B { }; struct D : B { }; extern D *pd; template <class T> void f(T x) requires std::convertible_to<T, B *>;",
+      "linea": "f(pd);"
+    },
+    {
+      "cabecera": "template <class T> struct B { }; struct D : B<int> { }; extern D d2; template <class T> void f(B<T> x);",
+      "linea": "f(d2);"
+    },
+    {
+      "cabecera": "template <class T> struct B { }; struct D : B<int> { }; extern D *pd; template <class T> void f(B<T> *x);",
+      "linea": "f(pd);"
+    },
+    {
+      "cabecera": "template <class T> struct B { }; template <class T> struct D : B<T> { }; extern D<int> d2; template <class T> void f(const B<T> &x);",
+      "linea": "f(d2);"
+    },
+    {
+      "cabecera": "struct M { template <class T> void f(T x); };",
+      "linea": "M{}.f(3);"
+    },
+    {
+      "cabecera": "extern std::vector<int> v;\ntemplate <class T> void f(T x);",
+      "linea": "v.push_back(3);"
+    },
+    {
+      "cabecera": "extern std::vector<int> v;\ntemplate <class T> void f(T x);",
+      "linea": "v.nada(3);"
+    },
+    {
+      "cabecera": "template <class U> struct Caja { template <class T> void f(T x, U y); }; extern Caja<int> k;",
+      "linea": "k.f(3, 4);"
+    },
+    {
+      "cabecera": "struct B { template <class T> void f(T x); }; struct D : B { }; extern D d2;",
+      "linea": "d2.f(3);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const Caja &) = delete; Caja(T); }; extern Caja<int> k; template <class T> void f(T x);",
+      "linea": "f(k);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const Caja &) = delete; Caja(T); }; extern Caja<int> k; template <class T> void f(T x);",
+      "linea": "f(std::move(k));"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(const Caja &) = delete; Caja(T); }; extern Caja<int> k; template <class T> void f(T x);",
+      "linea": "Caja c(k);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { T x; }; struct N { N(const N &) = delete; }; extern Caja<int> k; extern Caja<N> kn; template <class T> void f(T x);",
+      "linea": "f(kn);"
+    },
+    {
+      "cabecera": "template <class T, class U = T *> struct Caja { }; template <class T, class U> void f(Caja<T, U> x); extern Caja<int> k;",
+      "linea": "f(k);"
+    },
+    {
+      "cabecera": "template <class T, class U = T *> struct Caja { }; template <class T> void f(Caja<T> x); extern Caja<int> k; extern Caja<int, int> k2;",
+      "linea": "f(k2);"
+    },
+    {
+      "cabecera": "extern std::vector<int> v;\ntemplate <class T, class A> void f(std::vector<T, A> x);",
+      "linea": "f(v);"
+    },
+    {
+      "cabecera": "extern std::vector<int> v;\ntemplate <class T> void f(T x) requires requires { x.size(); };",
+      "linea": "f(v);"
+    },
+    {
+      "cabecera": "struct P { int n; bool operator==(const P &) const = default; }; extern P n; template <std::equality_comparable T> void f(T x);",
+      "linea": "f(n);"
+    },
+    {
+      "cabecera": "struct S { int n; S &yo() &; };\nextern S s;\nstruct P { int n; bool operator==(const P &) const = default; }; extern P n; template <std::equality_comparable T> void f(T x);",
+      "linea": "f(s);"
+    },
+    {
+      "cabecera": "extern int *p;\ntemplate <class T> struct Caja { using tipo = T; }; template <class T> struct Caja<T *> { using tipo = long; }; template <class T> void f(T x, typename Caja<T>::tipo y);",
+      "linea": "f(p, 3L);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { using tipo = T; }; template <class T> struct Caja<T *> { using tipo = long; }; template <class T> void f(T x, typename Caja<T>::tipo y);",
+      "linea": "f(3, 4);"
+    },
+    {
+      "cabecera": "template <class T> T f(T x);",
+      "linea": "f(f(3));"
+    },
+    {
+      "cabecera": "template <class T> T f(T x);",
+      "linea": "auto x = f(3);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> typename std::vector<T>::value_type f(T x);",
+      "linea": "f<int &>(i);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> typename std::vector<T>::size_type f(T x);",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> typename std::iterator_traits<T>::value_type f(T x);",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "template <class T> struct Lleva { struct Den { T z; }; using otro = Den; enum En { e1 }; }; extern Lleva<int> lle; template <class T> typename T::Den f(T x);",
+      "linea": "f(lle);"
+    },
+    {
+      "cabecera": "template <class T> struct Lleva { struct Den { T z; }; using otro = Den; enum En { e1 }; }; extern Lleva<int> lle; template <class T> typename T::otro f(T x);",
+      "linea": "f(lle);"
+    },
+    {
+      "cabecera": "template <class T> struct Lleva { struct Den { T z; }; using otro = Den; enum En { e1 }; }; extern Lleva<int> lle; template <class T> typename T::En f(T x);",
+      "linea": "f(lle);"
+    },
+    {
+      "cabecera": "extern std::vector<int> v;\nstruct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> using Nada = void; template <class T> Nada<typename T::tipo> f(T x);",
+      "linea": "f(v);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T, class U> using Pri = T; template <class T, class U> void f(Pri<T, U> x, U y);",
+      "linea": "f(i, 2.5);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> struct Caja { template <class I> Caja(I, I); }; template <class I> Caja(I, I) -> Caja<typename std::iterator_traits<I>::value_type>;",
+      "linea": "Caja c(i, i);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(T); };",
+      "linea": "Caja c = Caja(3);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(T); };",
+      "linea": "auto x = Caja(3);"
+    },
+    {
+      "cabecera": "template <class T> struct Caja { Caja(T); };",
+      "linea": "Caja c = Caja{3};"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> void f(T x, decltype(*x) y);",
+      "linea": "f(i, i);"
+    },
+    {
+      "cabecera": "extern double d;\nextern std::vector<int> v;\ntemplate <class T> void f(T x, std::vector<decltype(x)> y);",
+      "linea": "f(d, v);"
+    },
+    {
+      "cabecera": "struct S { int n; S &yo() &; };\nextern S s;\ntemplate <class T> auto f(T x) -> std::vector<decltype(x + 1)>;",
+      "linea": "f(s);"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, Pa::tipo y);",
+      "linea": "f(pa, 3);"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> Pa::tipo f(T x);",
+      "linea": "f(pa);"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, Pa::Den *y);",
+      "linea": "f(pa, nullptr);"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x);",
+      "linea": "f<Pa::tipo>(3);"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x);",
+      "linea": "f(static_cast<Pa::tipo>(3));"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, decltype(x.n) y);",
+      "linea": "f(pa, 3);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::tipo f(T x);",
+      "linea": "f(hij);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::tipo f(T x);",
+      "linea": "f(hpr);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::otro f(T x);",
+      "linea": "f(hij);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::Pro f(T x);",
+      "linea": "f(hij);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::Pub f(T x);",
+      "linea": "f(hij);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::Pub f(T x);",
+      "linea": "f(hpr);"
+    },
+    {
+      "cabecera": "struct Fu { class De { public: using tipo = int; struct Ho {}; }; private: class Ce { public: using tipo = int; }; public: using sale = Ce; }; extern Fu fu; extern Fu::De de; extern Fu::sale ce; template <class T> typename T::tipo f(T x);",
+      "linea": "f(ce);"
+    },
+    {
+      "cabecera": "struct Fu { class De { public: using tipo = int; struct Ho {}; }; private: class Ce { public: using tipo = int; }; public: using sale = Ce; }; extern Fu fu; extern Fu::De de; extern Fu::sale ce; template <class T> typename T::Ce::tipo f(T x);",
+      "linea": "f(fu);"
+    },
+    {
+      "cabecera": "struct Fu { class De { public: using tipo = int; struct Ho {}; }; private: class Ce { public: using tipo = int; }; public: using sale = Ce; }; extern Fu fu; extern Fu::De de; extern Fu::sale ce; template <class T> typename T::sale::tipo f(T x);",
+      "linea": "f(fu);"
+    },
+    {
+      "cabecera": "extern const int ca[2];\ntemplate <class T> class Ca { using tipo = T; public: using abre = T; }; extern Ca<int> ca; template <class T> typename T::tipo f(T x);",
+      "linea": "f(ca);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> class Ca { using tipo = T; public: using abre = T; }; extern Ca<int> ca; template <class T> typename Ca<T>::tipo f(T x);",
+      "linea": "f(i);"
+    },
+    {
+      "cabecera": "class Pl { using tipo = int; public: template <class T> typename T::tipo mia(T x); }; extern Pl pl; template <class T> typename T::tipo f(T x);",
+      "linea": "f(pl);"
+    },
+    {
+      "cabecera": "struct Con { using tipo = int; }; extern Con con;",
+      "linea": "decltype(con)::tipo x = 3;"
+    },
+    {
+      "cabecera": "extern std::vector<int> v;\nstruct Con { using tipo = int; }; extern Con con;",
+      "linea": "decltype(v)::value_type x = 3;"
+    },
+    {
+      "cabecera": "extern std::pair<int, double> par;\ntemplate <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);",
+      "linea": "f(par);"
+    },
+    {
+      "cabecera": "extern std::pair<int, double> par;\ntemplate <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);",
+      "linea": "f<char>(par);"
+    },
+    {
+      "cabecera": "extern std::pair<int, double> par;\ntemplate <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);",
+      "linea": "f<char, int>(par);"
+    },
+    {
+      "cabecera": "extern std::pair<int, double> par;\ntemplate <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);",
+      "linea": "f<int, char>(par);"
+    }
+  ],
+  "muestra": [
+    {
+      "cabecera": "extern Vec<int> v20261222_0;",
+      "linea": "auto* x20261222 = v20261222_0;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern S v20261230_0;\nDice<Num<0>> f20261230(int x, ...);\ntemplate <class T> Dice<Num<1>, T> f20261230(T *x);",
+      "linea": "f20261230(v20261230_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern bool v20261238_0;\nextern Vec<double S::* *> v20261238_1;\ntemplate <class T> Dice<T> f20261238(bool &&, Vec<T> &&);",
+      "linea": "f20261238(v20261238_0, v20261238_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20261246_0[2];\ntemplate <class T> Dice<Num<0>, T> f20261246(T &&);\ntemplate <class T> Dice<Num<1>, T> f20261246(const T &&);",
+      "linea": "f20261246(v20261246_0);",
+      "tipo": "Dice<Num<0>, int (&)[2]>"
+    },
+    {
+      "cabecera": "extern int v20261254_0;\nextern long v20261254_1;\ntemplate <class T, class U, class... Ts> Dice<Num<0>, T, U, Ts...> f20261254(T t, U * u, Ts *... xs);\ntemplate <class... Ts> Dice<Num<1>, Ts...> f20261254(Ts &&... xs);",
+      "linea": "f20261254(v20261254_0, v20261254_1);",
+      "tipo": "Dice<Num<1>, int &, long &>"
+    },
+    {
+      "cabecera": "struct M20261262 { template <class Yo> Dice<Yo> f(this Yo&& yo); }; extern M20261262 m20261262; extern const M20261262 cm20261262; extern const M20261262 *pm20261262;",
+      "linea": "std::move(m20261262).f();",
+      "tipo": "Dice<M20261262>"
+    },
+    {
+      "cabecera": "int v20261270_0();\ntemplate <class T> struct K20261270 { K20261270(T *); };",
+      "linea": "K20261270 k20261270(v20261270_0);",
+      "tipo": "K20261270<int ()>"
+    },
+    {
+      "cabecera": "extern const char * v20261278_0;\ntemplate <class T> Dice<Num<0>, T> f20261278(Lejos<T> x);",
+      "linea": "f20261278(v20261278_0);",
+      "tipo": "Dice<Num<0>, char>"
+    },
+    {
+      "cabecera": "extern Vec<bool (*)(const int &&)> v20261286_0;\ntemplate <class U> Dice<U> f20261286(Vec<U> &&);",
+      "linea": "f20261286(v20261286_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20261294_0;\ntemplate <class T> Dice<T> f20261294(T &&);",
+      "linea": "f20261294(std::move(v20261294_0));",
+      "tipo": "Dice<int>"
+    },
+    {
+      "cabecera": "extern const int * v20261302_0;\ntemplate <class T> Dice<Num<0>, T> f20261302(const Lejos<T> &x);\ntemplate <class T> Dice<Num<1>, T> f20261302(const Igual<T> &x);",
+      "linea": "f20261302(v20261302_0);",
+      "tipo": "Dice<Num<0>, int>"
+    },
+    {
+      "cabecera": "extern char v20261310_0;\ntemplate <class T> Dice<T> f20261310(const T &&);",
+      "linea": "f20261310(v20261310_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long v20261318_0;\ntemplate <class T> struct K20261318 { K20261318(long &&); };",
+      "linea": "K20261318 k20261318(v20261318_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int * v20261326_0;\nextern long v20261326_1;",
+      "linea": "const auto *const x20261326 = v20261326_0, &x20261326_1 = v20261326_1;",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class U> Dice<U> f20261334(U &);",
+      "linea": "f20261334(S{1});",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double v20261342_0;",
+      "linea": "auto&& x20261342 = std::move(v20261342_0);",
+      "tipo": "double &&"
+    },
+    {
+      "cabecera": "extern char v20261350_0;\nextern double v20261350_1;\nDice<Num<0>> f20261350(...);\ntemplate <class T> Dice<Num<1>, T> f20261350(T x, int y);",
+      "linea": "f20261350(v20261350_0, v20261350_1);",
+      "tipo": "Dice<Num<1>, char>"
+    },
+    {
+      "cabecera": "extern E (* && v20261358_0)(bool, S);",
+      "linea": "const auto& x20261358 = std::move(v20261358_0);",
+      "tipo": "E (*const &)(bool, S)"
+    },
+    {
+      "cabecera": "const long & v20261366_0(char);\nextern int S::* && v20261366_1;\ntemplate <class T> Dice<T> f20261366(T &&, int S::* const &);",
+      "linea": "f20261366(v20261366_0, v20261366_1);",
+      "tipo": "Dice<const long &(&)(char)>"
+    },
+    {
+      "cabecera": "extern bool v20261374_0;\ntemplate <class T, class U, class... Ts> Dice<T, U, Ts...> f20261374(T x, Ts &&... xs, U *y);",
+      "linea": "f20261374(v20261374_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20261382_0;",
+      "linea": "auto& x20261382 = v20261382_0;",
+      "tipo": "int &"
+    },
+    {
+      "cabecera": "extern int (* v20261390_0)(int &);\ntemplate <class U> Dice<Num<0>, U> f20261390(U);\ntemplate <class T> Dice<Num<1>, T> f20261390(T * &&);\ntemplate <class T> Dice<Num<2>, T> f20261390(const T * &);",
+      "linea": "f20261390(std::move(v20261390_0));",
+      "tipo": "Dice<Num<1>, int (int &)>"
+    },
+    {
+      "cabecera": "extern int v20261398_0;\ntemplate <class T, class U> Dice<Num<0>, T, U> f20261398(Junta<T, U> x);",
+      "linea": "f20261398(v20261398_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Par<int, Vec<bool>> * const v20261406_0;\ntemplate <class T, class U> Dice<T, U> f20261406(const Par<T, T> *);",
+      "linea": "f20261406(v20261406_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20261414_0;",
+      "linea": "auto& x20261414 = std::move(v20261414_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const S v20261430_0;\ntemplate <class T> Dice<T> f20261430(T);",
+      "linea": "f20261430(v20261430_0);",
+      "tipo": "Dice<S>"
+    },
+    {
+      "cabecera": "extern int v20261438_0;\ntemplate <class T> Dice<Num<0>, T> f20261438(T &&);\nDice<Num<1>> f20261438(int &);\ntemplate <class T> Dice<Num<2>, T> f20261438(T);",
+      "linea": "f20261438(v20261438_0);",
+      "tipo": "Dice<Num<1>>"
+    },
+    {
+      "cabecera": "extern bool v20261446_0;\nextern double v20261446_1;\nextern long v20261446_2;\ntemplate <class... Ts> Dice<Ts...> f20261446(Ts... xs, int y);",
+      "linea": "f20261446(v20261446_0, v20261446_1, v20261446_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const double v20261454_0;",
+      "linea": "auto& x20261454 = v20261454_0;",
+      "tipo": "const double &"
+    },
+    {
+      "cabecera": "extern Vec<const long * const *> v20261462_0;\ntemplate <class U> Dice<U> f20261462(Vec<U> &&);",
+      "linea": "f20261462(v20261462_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double && (* && v20261478_0)(int *, int *);\nE v20261478_1(int &&);\ntemplate <class T> Dice<T> f20261478(T * &, E (&)(const T &&));",
+      "linea": "f20261478(v20261478_0, v20261478_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20261486_0;\ntemplate <class T> requires std::floating_point<T> Dice<T> f20261486(T);",
+      "linea": "f20261486(v20261486_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double S::* * const v20261502_0;",
+      "linea": "const auto x20261502 = v20261502_0;",
+      "tipo": "double S::**const"
+    },
+    {
+      "cabecera": "extern long v20261510_0[4];\ntemplate <int N> Dice<Num<N>> f20261510(long (&&)[5]);",
+      "linea": "f20261510(v20261510_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20261518(std::initializer_list<const T *> x, T y);",
+      "linea": "f20261518({1, 3L}, 4);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Vec<long (*)()> v20261526_0;\ntemplate <class U> Dice<U> f20261526(Vec<U (*)()> &);",
+      "linea": "f20261526(v20261526_0);",
+      "tipo": "Dice<long>"
+    },
+    {
+      "cabecera": "extern int S::* v20261534_0;\nextern int S::* v20261534_1;\ntemplate <class... Ts> Dice<Ts...> f20261534(int S::* &, Ts*... xs);",
+      "linea": "f20261534(v20261534_0, v20261534_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const int v20261542_0;\ntemplate <class T> Dice<T> f20261542(T *x) requires requires { *x; };",
+      "linea": "f20261542(7L);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double v20261550_0;\ntemplate <class T> struct K20261550 { K20261550(T &); }; template <class T> K20261550(T) -> K20261550<T*>;",
+      "linea": "K20261550 k20261550(v20261550_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern char v20261558_0;\ntemplate <class T> Dice<T> f20261558(const T &);",
+      "linea": "f20261558(v20261558_0);",
+      "tipo": "Dice<char>"
+    },
+    {
+      "cabecera": "extern char v20261566_0;\ntemplate <class T, class... Ts> Dice<Num<0>, T, Ts...> f20261566(T * t, Ts &&... xs);",
+      "linea": "f20261566(v20261566_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern char * * * & v20261574_0;\nS v20261574_1(long &&, S);\ntemplate <class T, class U> Dice<T, U> f20261574(T * &&, U (&)(long &&, T));",
+      "linea": "f20261574(v20261574_0, v20261574_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern bool * const * && v20261582_0;",
+      "linea": "auto x20261582 = v20261582_0;",
+      "tipo": "bool *const *"
+    },
+    {
+      "cabecera": "extern const int * v20261590_0;\ntemplate <class T> Dice<T> f20261590(T &x) requires requires { x.n; };",
+      "linea": "f20261590(3);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const double v20261598_0;\ntemplate <class T> Dice<T> f20261598(T &&);",
+      "linea": "f20261598(v20261598_0);",
+      "tipo": "Dice<const double &>"
+    },
+    {
+      "cabecera": "template <class T> Dice<Num<0>, T> f20261606(const T &&);\nDice<Num<1>> f20261606(const long &);",
+      "linea": "f20261606(E::uno);",
+      "tipo": "Dice<Num<0>, E>"
+    },
+    {
+      "cabecera": "extern int v20261614_0;\ntemplate <class T, class U, class... Ts> Dice<Num<0>, T, U, Ts...> f20261614(const T & t, U u, Ts *... xs);\ntemplate <class T, class... Ts> Dice<Num<1>, T, Ts...> f20261614(T t, Ts &... xs);\ntemplate <class T, class U, class... Ts> Dice<Num<2>, T, U, Ts...> f20261614(T t, U u, Ts *... xs);",
+      "linea": "f20261614<const int *, const int *, long>(v20261614_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const double * const * v20261622_0;\ntemplate <class U> Dice<U> f20261622(const U * const &&);",
+      "linea": "f20261622(v20261622_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Par<Vec<const E *>, int> v20261630_0;\ntemplate <class T> struct K20261630 { K20261630(Vec<Vec<T>> *); K20261630(const T &); };",
+      "linea": "K20261630 k20261630(&v20261630_0);",
+      "tipo": "K20261630<Par<Vec<const E *>, int> *>"
+    },
+    {
+      "cabecera": "Dice<Num<0>> f20261646(bool &);\ntemplate <class U> Dice<Num<1>, U> f20261646(const U &&);",
+      "linea": "f20261646(true);",
+      "tipo": "Dice<Num<1>, bool>"
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20261654(T &);",
+      "linea": "f20261654(0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Vec<int> v20261662_0;\ntemplate <class T> Dice<Num<0>, T> f20261662(Doble<T> x);",
+      "linea": "f20261662(v20261662_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20261670(T &);",
+      "linea": "f20261670(2.5);",
+      "tipo": null
+    },
+    {
+      "cabecera": "struct M20261678 { template <class Yo> Dice<Yo> f(this Yo yo); }; extern M20261678 m20261678; extern const M20261678 cm20261678; extern const M20261678 *pm20261678;",
+      "linea": "cm20261678.f();",
+      "tipo": "Dice<M20261678>"
+    },
+    {
+      "cabecera": "extern long v20261686_0;\ntemplate <class T> Dice<T> f20261686(T *x) requires (!requires { *x; });",
+      "linea": "f20261686('x');",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> Dice<Num<0>, T> f20261694(T);\nDice<Num<1>> f20261694(std::nullptr_t &);",
+      "linea": "f20261694(nullptr);",
+      "tipo": "Dice<Num<0>, std::nullptr_t>"
+    },
+    {
+      "cabecera": "bool v20261702_0(long &, char);",
+      "linea": "auto & x20261702 = v20261702_0;",
+      "tipo": "bool (&)(long &, char)"
+    },
+    {
+      "cabecera": "extern const int * v20261710_0;\ntemplate <class T> Dice<T> f20261710(T x) requires (sizeof(x) > 4);",
+      "linea": "f20261710(v20261710_0);",
+      "tipo": "Dice<const int *>"
+    },
+    {
+      "cabecera": "char v20261718_0(const bool &);\nextern double S::* v20261718_1;\ntemplate <class T> Dice<T> f20261718(T (*)(T &), const T &&);",
+      "linea": "f20261718(v20261718_0, v20261718_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "struct M20261726 { template <class Yo> Dice<Yo> f(this Yo& yo); }; extern M20261726 m20261726; extern const M20261726 cm20261726; extern const M20261726 *pm20261726;",
+      "linea": "M20261726{}.f();",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double v20261734_0;\nextern long v20261734_1;",
+      "linea": "const auto x20261734 = v20261734_0, *const x20261734_1 = v20261734_1;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int * const v20261750_0;\ntemplate <class T> struct K20261750 { K20261750(int *); K20261750(T * const &); }; template <class T> K20261750(Vec<T>) -> K20261750<T*>;",
+      "linea": "K20261750 k20261750(v20261750_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const int * v20261758_0;\nextern int v20261758_1;\nextern int v20261758_2;\ntemplate <class T, class... Ts> Dice<Num<0>, T, Ts...> f20261758(T * t, Ts... xs);\ntemplate <class... Ts> Dice<Num<1>, Ts...> f20261758(Ts... xs);\ntemplate <class T, class U> Dice<Num<2>, T, U> f20261758(const T & t, U u);",
+      "linea": "f20261758(v20261758_0, v20261758_1, v20261758_2);",
+      "tipo": "Dice<Num<0>, const int, int, int>"
+    },
+    {
+      "cabecera": "extern const long & v20261766_0;\ntemplate <class U> Dice<Num<0>, U> f20261766(const long &);\ntemplate <class U> Dice<Num<1>, U> f20261766(const U &&);\ntemplate <class U> Dice<Num<2>, U> f20261766(U);",
+      "linea": "f20261766(v20261766_0);",
+      "tipo": "Dice<Num<2>, long>"
+    },
+    {
+      "cabecera": "extern double (* * (&& v20261774_0)[4])();",
+      "linea": "auto x20261774 = v20261774_0;",
+      "tipo": "double (***)()"
+    },
+    {
+      "cabecera": "extern int * v20261782_0;\ntemplate <class T, class U, class... Ts> Dice<Num<0>, T, U, Ts...> f20261782(T t, U u, Ts *... xs);",
+      "linea": "f20261782<double, const int *, long>(v20261782_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const Vec<const bool *> v20261790_0[4];\ntemplate <class T> struct K20261790 { K20261790(T); };",
+      "linea": "K20261790 k20261790(std::move(v20261790_0));",
+      "tipo": "K20261790<const Vec<const bool *> *>"
+    },
+    {
+      "cabecera": "extern E v20261798_0;\nextern S & (* const * v20261798_1)(long);\ntemplate <class T> Dice<T> f20261798(E &, T &&);",
+      "linea": "f20261798(v20261798_0, v20261798_1);",
+      "tipo": "Dice<S &(*const *&)(long)>"
+    },
+    {
+      "cabecera": "extern long v20261806_0;\ntemplate <class T> Dice<T> f20261806(T x) requires std::is_same_v<decltype(x), const int &>;",
+      "linea": "f20261806(v20261806_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long v20261814_0;\ntemplate <class U> Dice<U> f20261814(U &&);",
+      "linea": "f20261814(v20261814_0);",
+      "tipo": "Dice<long &>"
+    },
+    {
+      "cabecera": "extern int (* const * const v20261822_0)(const long &&, long &);\ntemplate <class T, class U> Dice<Num<0>, T, U> f20261822(U (* const * const &)(const U &&, const T &));\ntemplate <class T> Dice<Num<1>, T> f20261822(int (* const * const &&)(const long &&, T &));",
+      "linea": "f20261822(v20261822_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20261830_0;\nextern const int v20261830_1;\nDice<Num<0>> f20261830(...);\ntemplate <class T> Dice<Num<1>, T> f20261830(T x, double y);",
+      "linea": "f20261830(v20261830_0, 'x');",
+      "tipo": "Dice<Num<1>, int>"
+    },
+    {
+      "cabecera": "extern double (* v20261838_0)(int);\ntemplate <class T> struct K20261838 { K20261838(double (* &)(int)); K20261838(T); };",
+      "linea": "K20261838 k20261838(v20261838_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20261846(T);",
+      "linea": "f20261846(E::uno);",
+      "tipo": "Dice<E>"
+    },
+    {
+      "cabecera": "extern long v20261854_0;\nextern int * v20261854_1;\nextern const int * v20261854_2;\ntemplate <class... Ts> Dice<Ts...> f20261854(Ts... xs, double y);",
+      "linea": "f20261854(v20261854_0, 2.5, v20261854_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long (* const * * const v20261862_0)(double);\ntemplate <class... Ts> Dice<Ts...> f20261862(const Ts&... xs);",
+      "linea": "f20261862(&v20261862_0);",
+      "tipo": "Dice<long (*const **const *)(double)>"
+    },
+    {
+      "cabecera": "template <class T> requires Resta<T> Dice<Num<0>, T> f20261870(T &);\ntemplate <class T> Dice<Num<1>, T> f20261870(T);",
+      "linea": "f20261870(E::uno);",
+      "tipo": "Dice<Num<1>, E>"
+    },
+    {
+      "cabecera": "extern int * v20261878_0;\nextern double v20261878_1;",
+      "linea": "auto x20261878 = v20261878_0, *x20261878_1 = v20261878_1;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern E (* v20261886_0)(int);",
+      "linea": "auto * x20261886 = &v20261886_0;",
+      "tipo": "E (**)(int)"
+    },
+    {
+      "cabecera": "extern double & v20261894_1;\ntemplate <int N, class T, class U> Dice<Num<N>, T, U> f20261894(const U (&&)[N], const T &);",
+      "linea": "f20261894(\"hola\", std::move(v20261894_1));",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20261902_0;\nextern int v20261902_1;\ntemplate <class T, class U, class... Ts> Dice<T, U, Ts...> f20261902(T x, Ts &&... xs, U y);",
+      "linea": "f20261902(v20261902_0, v20261902_1);",
+      "tipo": "Dice<int, int>"
+    },
+    {
+      "cabecera": "extern int v20261918_0;\nDice<Num<0>> f20261918(bool &&);\ntemplate <class U> Dice<Num<1>, U> f20261918(const U &);",
+      "linea": "f20261918(v20261918_0);",
+      "tipo": "Dice<Num<1>, int>"
+    },
+    {
+      "cabecera": "extern bool v20261926_0;\nextern int * v20261926_1;\ntemplate <class T> Dice<Num<0>, T> f20261926(T x, ...);\ntemplate <class T> Dice<Num<1>, T> f20261926(T x, double y);",
+      "linea": "f20261926(v20261926_0, v20261926_1);",
+      "tipo": "Dice<Num<0>, bool>"
+    },
+    {
+      "cabecera": "extern long v20261934_0;",
+      "linea": "auto* x20261934 = std::move(v20261934_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "struct M20261942 { template <class Yo> Dice<Yo> f(this Yo yo); }; extern M20261942 m20261942; extern const M20261942 cm20261942; extern const M20261942 *pm20261942;",
+      "linea": "m20261942.f();",
+      "tipo": "Dice<M20261942>"
+    },
+    {
+      "cabecera": "extern const char * v20261950_0;\ntemplate <class T, class U> Dice<Num<0>, T, U> f20261950(Vuelta<T, U> x);",
+      "linea": "f20261950(v20261950_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long v20261958_0;\nextern E v20261958_1;\ntemplate <class T> Dice<T> f20261958(long &, const T &&);",
+      "linea": "f20261958(v20261958_0, v20261958_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern E * (* v20261966_0)(int);\ntemplate <class T> Dice<T> f20261966(T * const &&);",
+      "linea": "f20261966(v20261966_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20261974_0;\nextern const int v20261974_1;\nextern const int v20261974_2;\ntemplate <class U, class... Ts> Dice<U, Ts...> f20261974(const Ts &... xs, U y);",
+      "linea": "f20261974(v20261974_0, 2.5, v20261974_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "const int * v20261982_0(int, const char &);\ntemplate <class T> Dice<T> f20261982(T (&)(int, const T &), bool);",
+      "linea": "f20261982(v20261982_0, S{1});",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int S::* * const v20261990_0;\ntemplate <class T> struct K20261990 { K20261990(T &); };",
+      "linea": "K20261990 k20261990(v20261990_0);",
+      "tipo": "K20261990<int S::**const>"
+    },
+    {
+      "cabecera": "template <class T> Dice<Num<0>, T> f20261998(T t);",
+      "linea": "f20261998();",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class... Ts> Dice<Ts...> f20262006(const Ts&... xs);",
+      "linea": "f20262006();",
+      "tipo": "Dice<>"
+    },
+    {
+      "cabecera": "extern double S::* const v20262014_0;",
+      "linea": "auto && x20262014 = v20262014_0;",
+      "tipo": "double S::*const &"
+    },
+    {
+      "cabecera": "extern bool v20262022_0;\ntemplate <class... Ts> Dice<Num<0>, Ts...> f20262022(Ts &&... xs);",
+      "linea": "f20262022<int, double, long>(v20262022_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20262030(const T &&);",
+      "linea": "f20262030(0);",
+      "tipo": "Dice<int>"
+    },
+    {
+      "cabecera": "extern E * const v20262038_0;\ntemplate <class U> Dice<U> f20262038(U *);",
+      "linea": "f20262038(v20262038_0);",
+      "tipo": "Dice<E>"
+    },
+    {
+      "cabecera": "extern const int * v20262046_0;\ntemplate <class... Ts> Dice<Ts...> f20262046(Ts... xs, double y);",
+      "linea": "f20262046<int, char, long>(v20262046_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern bool v20262054_0;\ntemplate <class T> Dice<T> f20262054(const T &&);",
+      "linea": "f20262054(v20262054_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20262062_0;\ntemplate <class... Ts> Dice<Ts...> f20262062(bool, Ts&&... xs);",
+      "linea": "f20262062(v20262062_0);",
+      "tipo": "Dice<>"
+    },
+    {
+      "cabecera": "extern double v20262070_0;\nDice<Num<0>> f20262070(...);\ntemplate <class T> Dice<Num<1>, T> f20262070(const T &x);",
+      "linea": "f20262070(v20262070_0);",
+      "tipo": "Dice<Num<1>, double>"
+    },
+    {
+      "cabecera": "extern Vec<int> * const * && v20262078_0;\ntemplate <class T> Dice<T> f20262078(T &);",
+      "linea": "f20262078(v20262078_0);",
+      "tipo": "Dice<Vec<int> *const *>"
+    },
+    {
+      "cabecera": "extern E & v20262086_0;\ntemplate <class U> Dice<U> f20262086(const E &, U &&);",
+      "linea": "f20262086(v20262086_0, S{1});",
+      "tipo": "Dice<S>"
+    },
+    {
+      "cabecera": "extern double v20262094_0;\ntemplate <class T> Dice<Num<0>, T> f20262094(T x, ...);\ntemplate <class T> Dice<Num<1>, T> f20262094(T x, double y);",
+      "linea": "f20262094(v20262094_0);",
+      "tipo": "Dice<Num<0>, double>"
+    },
+    {
+      "cabecera": "extern int S::* v20262102_0;\ntemplate <class T> struct K20262102 { K20262102(int S::* &); };",
+      "linea": "K20262102 k20262102(v20262102_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const E * v20262110_0;\ntemplate <class U, class... Ts> Dice<U, Ts...> f20262110(U &&, Ts... xs);",
+      "linea": "f20262110(v20262110_0);",
+      "tipo": "Dice<const E *&>"
+    },
+    {
+      "cabecera": "extern bool v20262118_0;\nextern S v20262118_1;\nextern const int * v20262118_2;\ntemplate <class U, class... Ts> Dice<U, Ts...> f20262118(Ts &... xs, U *y);",
+      "linea": "f20262118<int, char, long>(v20262118_0, v20262118_1, v20262118_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int S::* v20262126_0;\ntemplate <class T> Dice<Num<0>, T> f20262126(T &&);\ntemplate <class T> requires std::floating_point<T> Dice<Num<1>, T> f20262126(T);\ntemplate <class T> Dice<Num<2>, T> f20262126(T S::*);",
+      "linea": "f20262126(v20262126_0);",
+      "tipo": "Dice<Num<2>, int>"
+    },
+    {
+      "cabecera": "extern char v20262134_1;\ntemplate <class T> Dice<T> f20262134(T *, char &);",
+      "linea": "f20262134(\"hola\", v20262134_1);",
+      "tipo": "Dice<const char>"
+    },
+    {
+      "cabecera": "extern const int v20262142_0;\nextern bool v20262142_1;\ntemplate <class T, class U, class... Ts> Dice<Num<0>, T, U, Ts...> f20262142(T * t, U u, const Ts &... xs);\ntemplate <class T, class U, class... Ts> Dice<Num<1>, T, U, Ts...> f20262142(const T & t, U && u, Ts &&... xs);\ntemplate <class T> Dice<Num<2>, T> f20262142(T * t);",
+      "linea": "f20262142(v20262142_0, v20262142_1);",
+      "tipo": "Dice<Num<1>, int, bool &>"
+    },
+    {
+      "cabecera": "",
+      "linea": "auto* const& x20262150 = \"hola\";",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20262158(T);",
+      "linea": "f20262158(S{1});",
+      "tipo": "Dice<S>"
+    },
+    {
+      "cabecera": "extern bool v20262166_0;\nDice<Num<0>> f20262166(int x, ...);\ntemplate <class T> Dice<Num<1>, T> f20262166(T x, double y);",
+      "linea": "f20262166(v20262166_0);",
+      "tipo": "Dice<Num<0>>"
+    },
+    {
+      "cabecera": "extern const char v20262174_0;\nextern int v20262174_1;\ntemplate <class T> Dice<T> f20262174(const char &&, const T &&);",
+      "linea": "f20262174(v20262174_0, std::move(v20262174_1));",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> struct K20262182 { K20262182(T &&); }; template <class T> K20262182(const T&) -> K20262182<T*>;",
+      "linea": "K20262182 k20262182(nullptr);",
+      "tipo": "K20262182<std::nullptr_t>"
+    },
+    {
+      "cabecera": "extern char v20262190_0;\nextern S v20262190_1;\nDice<Num<0>> f20262190(...);\ntemplate <class T> Dice<Num<1>, T> f20262190(T x);",
+      "linea": "f20262190(v20262190_0, 3);",
+      "tipo": "Dice<Num<0>>"
+    },
+    {
+      "cabecera": "template <class U> Dice<U> f20262198(U);",
+      "linea": "f20262198(2.5);",
+      "tipo": "Dice<double>"
+    },
+    {
+      "cabecera": "extern const int * * v20262206_0[2];\ntemplate <class T> Dice<T> f20262206(T (&)[2]);",
+      "linea": "f20262206(std::move(v20262206_0));",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20262214_0;\nextern bool v20262214_1;\ntemplate <class T> Dice<Num<0>, T> f20262214(T x, ...);\ntemplate <class T> Dice<Num<1>, T> f20262214(T x, T y);",
+      "linea": "f20262214(v20262214_0, v20262214_1);",
+      "tipo": "Dice<Num<0>, int>"
+    },
+    {
+      "cabecera": "extern const Par<int (* *)(double, const char *), const E * *> v20262222_0;\ntemplate <class T> Dice<T> f20262222(const T &);",
+      "linea": "f20262222(v20262222_0);",
+      "tipo": "Dice<Par<int (**)(double, const char *), const E **>>"
+    },
+    {
+      "cabecera": "extern const S v20262230_0[2];\ntemplate <class T> Dice<T> f20262230(const T &);",
+      "linea": "f20262230(v20262230_0);",
+      "tipo": "Dice<S[2]>"
+    },
+    {
+      "cabecera": "extern int v20262238_0;\nextern int v20262238_1;\nextern const int v20262238_2;\ntemplate <class T, class... Ts> Dice<Num<0>, T, Ts...> f20262238(T * t, Ts... xs);\ntemplate <class... Ts> Dice<Num<1>, Ts...> f20262238(Ts *... xs);\ntemplate <class T, class U, class... Ts> Dice<Num<2>, T, U, Ts...> f20262238(T * t, U u, const Ts &... xs);",
+      "linea": "f20262238(v20262238_0, v20262238_1, v20262238_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "",
+      "linea": "const auto* x20262246 = 2.5;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20262254_0;\ntemplate <class U> Dice<U> f20262254(const U &);",
+      "linea": "f20262254(v20262254_0);",
+      "tipo": "Dice<int>"
+    },
+    {
+      "cabecera": "extern Vec<int> v20262262_0;\ntemplate <class T> Dice<Num<0>, T> f20262262(const Igual<T> &x);",
+      "linea": "f20262262(v20262262_0);",
+      "tipo": "Dice<Num<0>, Vec<int>>"
+    },
+    {
+      "cabecera": "extern Par<Par<bool, E>, Vec<S>> * && v20262270_0;\ntemplate <class U> Dice<U> f20262270(U *);",
+      "linea": "f20262270(v20262270_0);",
+      "tipo": "Dice<Par<Par<bool, E>, Vec<S>>>"
+    },
+    {
+      "cabecera": "template <class T, int N> Dice<T, Num<N>> f20262286(const T (&x)[N][2], T y);",
+      "linea": "f20262286({{2, 4}, {1}}, 2);",
+      "tipo": "Dice<int, Num<2>>"
+    },
+    {
+      "cabecera": "",
+      "linea": "auto x20262294 = 7L;",
+      "tipo": "long"
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20262302(const T &&);",
+      "linea": "f20262302(3);",
+      "tipo": "Dice<int>"
+    },
+    {
+      "cabecera": "extern S v20262310_0;\ntemplate <class T, class U, class... Ts> Dice<Num<0>, T, U, Ts...> f20262310(const T & t, U && u, Ts &&... xs);\ntemplate <class T> Dice<Num<1>, T> f20262310(const T & t);\ntemplate <class T, class... Ts> Dice<Num<2>, T, Ts...> f20262310(T t, Ts... xs);",
+      "linea": "f20262310<const int *, long, long>(v20262310_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20262318_0;\nextern Vec<Vec<long>> * const v20262318_1;\ntemplate <class U> Dice<U> f20262318(const int, U &);",
+      "linea": "f20262318(v20262318_0, &v20262318_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "",
+      "linea": "auto* x20262326 = nullptr;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const Par<long, long *> v20262334_0;\ntemplate <class T> Dice<Num<0>, T> f20262334(Igual<T *> x);",
+      "linea": "f20262334(v20262334_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double v20262342_0;\ntemplate <class T> Dice<T> f20262342(T &&);",
+      "linea": "f20262342(&v20262342_0);",
+      "tipo": "Dice<double *>"
+    },
+    {
+      "cabecera": "extern long * v20262350_0;\ntemplate <class T> Dice<Num<0>, T> f20262350(T *);\nDice<Num<1>> f20262350(long * &&);",
+      "linea": "f20262350(v20262350_0);",
+      "tipo": "Dice<Num<0>, long>"
+    },
+    {
+      "cabecera": "extern bool v20262358_0;\ntemplate <class... Ts> Dice<Ts...> f20262358(Ts &&... xs, int y);",
+      "linea": "f20262358<int, double>(v20262358_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const int * v20262366_0;\ntemplate <class... Ts> Dice<Ts...> f20262366(const Ts&... xs);",
+      "linea": "f20262366(v20262366_0);",
+      "tipo": "Dice<const int *>"
+    },
+    {
+      "cabecera": "Dice<Num<0>> f20262374(char);\ntemplate <class T> Dice<Num<1>, T> f20262374(T &&);",
+      "linea": "f20262374('x');",
+      "tipo": "Dice<Num<0>>"
+    },
+    {
+      "cabecera": "extern long v20262382_0;\ntemplate <class T> Dice<T> f20262382(const T &x) requires requires { { x + x } -> std::same_as<T>; };",
+      "linea": "f20262382(v20262382_0);",
+      "tipo": "Dice<long>"
+    },
+    {
+      "cabecera": "extern double * const && v20262390_0;",
+      "linea": "const auto && x20262390 = v20262390_0;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const long && (* * v20262398_0)(int);\ntemplate <class T> Dice<T> f20262398(T * &);",
+      "linea": "f20262398(v20262398_0);",
+      "tipo": "Dice<const long &&(*)(int)>"
+    },
+    {
+      "cabecera": "extern char v20262406_0;\ntemplate <class T> Dice<T> f20262406(T x) requires requires { x + 1; };",
+      "linea": "f20262406(v20262406_0);",
+      "tipo": "Dice<char>"
+    },
+    {
+      "cabecera": "struct M20262414 { template <class Yo> Dice<Yo> f(this Yo& yo); }; extern M20262414 m20262414; extern const M20262414 cm20262414; extern const M20262414 *pm20262414;",
+      "linea": "pm20262414->f();",
+      "tipo": "Dice<const M20262414>"
+    },
+    {
+      "cabecera": "extern long v20262422_0;\ntemplate <class U> Dice<Num<0>, U> f20262422(U);\nDice<Num<1>> f20262422(const long &);\nDice<Num<2>> f20262422(long &&);",
+      "linea": "f20262422(v20262422_0);",
+      "tipo": "Dice<Num<1>>"
+    },
+    {
+      "cabecera": "extern int v20262430_0;\ntemplate <class T> Dice<T> f20262430(T x) requires requires { x.n; };",
+      "linea": "f20262430(v20262430_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "struct M20262438 { template <class Yo> Dice<Yo> f(this Yo& yo); }; extern M20262438 m20262438; extern const M20262438 cm20262438; extern const M20262438 *pm20262438;",
+      "linea": "std::move(m20262438).f();",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double S::* v20262446_0;\ntemplate <class T> Dice<T> f20262446(T S::* const &);",
+      "linea": "f20262446(v20262446_0);",
+      "tipo": "Dice<double>"
+    },
+    {
+      "cabecera": "extern const int * v20262454_0;\nextern int v20262454_1;\ntemplate <class T> Dice<Num<0>, T> f20262454(T x, ...);\ntemplate <class T> Dice<Num<1>, T> f20262454(T x);",
+      "linea": "f20262454(v20262454_0, v20262454_1);",
+      "tipo": "Dice<Num<0>, const int *>"
+    },
+    {
+      "cabecera": "",
+      "linea": "auto x20262462 = S{1};",
+      "tipo": "S"
+    },
+    {
+      "cabecera": "extern double & v20262470_0;\ntemplate <class U> Dice<U> f20262470(U);",
+      "linea": "f20262470(v20262470_0);",
+      "tipo": "Dice<double>"
+    },
+    {
+      "cabecera": "extern int * v20262478_0;\ntemplate <class T> Dice<T> f20262478(const T &x) requires std::is_same_v<decltype(x), int>;",
+      "linea": "f20262478(v20262478_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "struct M20262486 { template <class Yo> Dice<Yo> f(this Yo&& yo); }; extern M20262486 m20262486; extern const M20262486 cm20262486; extern const M20262486 *pm20262486;",
+      "linea": "pm20262486->f();",
+      "tipo": "Dice<const M20262486 &>"
+    },
+    {
+      "cabecera": "extern int (* v20262494_0)(S);\ntemplate <class T> Dice<T> f20262494(T *);",
+      "linea": "f20262494(std::move(v20262494_0));",
+      "tipo": "Dice<int (S)>"
+    },
+    {
+      "cabecera": "extern char v20262502_0;\nextern double v20262502_1;\ntemplate <class... Ts> Dice<Num<0>, Ts...> f20262502(Ts &... xs);\ntemplate <class... Ts> Dice<Num<1>, Ts...> f20262502(Ts *... xs);",
+      "linea": "f20262502(3, v20262502_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const E * const v20262510_0;\nextern Par<Vec<const char *>, bool> & v20262510_1;\ntemplate <class T> Dice<T> f20262510(T * const &&, T &);",
+      "linea": "f20262510(v20262510_0, std::move(v20262510_1));",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T, class U> requires ConPunta<T> Dice<T, U> f20262518(const T, U);",
+      "linea": "f20262518(E::uno, 2.5);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const Par<long, long *> v20262526_0;\ntemplate <class T> Dice<Num<0>, T> f20262526(Doble<T> x);",
+      "linea": "f20262526(v20262526_0);",
+      "tipo": "Dice<Num<0>, long>"
+    },
+    {
+      "cabecera": "int v20262534_0(bool, E);\nDice<Num<0>> f20262534(int (&&)(bool, E));\ntemplate <class T> Dice<Num<1>, T> f20262534(const T *);\ntemplate <class U> Dice<Num<2>, U> f20262534(int (&&)(U, U));",
+      "linea": "f20262534(v20262534_0);",
+      "tipo": "Dice<Num<0>>"
+    },
+    {
+      "cabecera": "extern int v20262542_0[4];\nextern const long v20262542_1;\ntemplate <int N, class U> Dice<Num<N>, U> f20262542(const int (&)[N], U);",
+      "linea": "f20262542(v20262542_0, v20262542_1);",
+      "tipo": "Dice<Num<4>, long>"
+    },
+    {
+      "cabecera": "extern int v20262550_0;\ntemplate <class T> Dice<Num<0>, T> f20262550(T x, ...);\nDice<Num<1>> f20262550(double x);",
+      "linea": "f20262550(v20262550_0);",
+      "tipo": "Dice<Num<0>, int>"
+    },
+    {
+      "cabecera": "template <class... Ts> Dice<Ts...> f20262558(const Ts&... xs);",
+      "linea": "f20262558();",
+      "tipo": "Dice<>"
+    },
+    {
+      "cabecera": "extern char (* const v20262566_0)();\ntemplate <class U> Dice<Num<0>, U> f20262566(U * const &&);\ntemplate <class T> Dice<Num<1>, T> f20262566(const T &);\ntemplate <class T> requires ConPunta<T> Dice<Num<2>, T> f20262566(T * const &);",
+      "linea": "f20262566(v20262566_0);",
+      "tipo": "Dice<Num<1>, char (*)()>"
+    },
+    {
+      "cabecera": "extern int v20262574_0;\nextern char v20262574_1;\nextern int v20262574_2;\ntemplate <class T, class U, class... Ts> Dice<Num<0>, T, U, Ts...> f20262574(T t, const U & u, Ts *... xs);\ntemplate <class... Ts> Dice<Num<1>, Ts...> f20262574(Ts &&... xs);\ntemplate <class T, class... Ts> Dice<Num<2>, T, Ts...> f20262574(T t, Ts &... xs);",
+      "linea": "f20262574(2.5, v20262574_1, v20262574_2);",
+      "tipo": "Dice<Num<2>, double, char, int>"
+    },
+    {
+      "cabecera": "extern S * const * v20262582_0;\ntemplate <class T> struct K20262582 { K20262582(const T); K20262582(T *); };",
+      "linea": "K20262582 k20262582(v20262582_0);",
+      "tipo": "K20262582<S *const>"
+    },
+    {
+      "cabecera": "const int * v20262590_0(E, S &);\nS v20262590_1(int, E *);\nextern const char * const v20262590_2;\ntemplate <class... Ts> Dice<Ts...> f20262590(Ts&... xs);",
+      "linea": "f20262590(v20262590_0, v20262590_1, v20262590_2);",
+      "tipo": "Dice<const int *(E, S &), S (int, E *), const char *const>"
+    },
+    {
+      "cabecera": "extern S v20262598_0;\ntemplate <class T> Dice<T> f20262598(T &&x) requires std::is_same_v<decltype(x), int>;",
+      "linea": "f20262598(v20262598_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int * const v20262606_0;\ntemplate <class T> struct K20262606 { K20262606(int *); K20262606(int * const &); };",
+      "linea": "K20262606 k20262606(v20262606_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20262614_1;\ntemplate <class T> requires std::integral<T> Dice<T> f20262614(int &&, const T &);",
+      "linea": "f20262614(3, v20262614_1);",
+      "tipo": "Dice<int>"
+    },
+    {
+      "cabecera": "extern bool v20262622_0;\nextern long v20262622_1;\nextern char v20262622_2;\ntemplate <class U, class... Ts> Dice<U, Ts...> f20262622(Ts &... xs, U *y);",
+      "linea": "f20262622(v20262622_0, v20262622_1, v20262622_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long (* const v20262630_0)(S);\ntemplate <class T> struct K20262630 { K20262630(long (&)(S)); K20262630(long (* const &&)(S)); };",
+      "linea": "K20262630 k20262630(std::move(v20262630_0));",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Vec<double S::*> & v20262638_0;\ntemplate <class T> struct K20262638 { K20262638(T &); K20262638(const Vec<double S::*> &); };",
+      "linea": "K20262638 k20262638(std::move(v20262638_0));",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20262646(const T (&x)[2]);",
+      "linea": "f20262646({3L, 3L, 'a'});",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int (* const & v20262654_0)();\ntemplate <class T> Dice<T> f20262654(T *);",
+      "linea": "f20262654(v20262654_0);",
+      "tipo": "Dice<int ()>"
+    },
+    {
+      "cabecera": "extern int v20262662_0;\ntemplate <class T, class U> Dice<T, U> f20262662(const T &);",
+      "linea": "f20262662(v20262662_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Par<int, char> v20262670_0;\ntemplate <class T> Dice<Num<0>, T> f20262670(Igual<T> &x);\ntemplate <class T> Dice<Num<1>, T> f20262670(const Igual<T> &x);",
+      "linea": "f20262670(v20262670_0);",
+      "tipo": "Dice<Num<0>, Par<int, char>>"
+    },
+    {
+      "cabecera": "extern Vec<const bool *> v20262678_0;\ntemplate <class T> Dice<T> f20262678(T, const std::nullptr_t &&);",
+      "linea": "f20262678(v20262678_0, nullptr);",
+      "tipo": "Dice<Vec<const bool *>>"
+    },
+    {
+      "cabecera": "extern Vec<const long *> * && v20262686_0;\nextern char v20262686_1;\ntemplate <class U> Dice<U> f20262686(Vec<const U> *, char &);",
+      "linea": "f20262686(v20262686_0, v20262686_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20262694(std::initializer_list<std::initializer_list<T>> x);",
+      "linea": "f20262694({{5}, {2}});",
+      "tipo": "Dice<int>"
+    },
+    {
+      "cabecera": "extern int * (* v20262702_0)[4];\ntemplate <class U> Dice<U> f20262702(const U);",
+      "linea": "f20262702(v20262702_0);",
+      "tipo": "Dice<int *(*)[4]>"
+    },
+    {
+      "cabecera": "extern double S::* v20262710_0;\ntemplate <class T> Dice<T> f20262710(T S::* const &);",
+      "linea": "f20262710(v20262710_0);",
+      "tipo": "Dice<double>"
+    },
+    {
+      "cabecera": "extern S v20262718_0;\nextern int * v20262718_1;\nextern const int v20262718_2;\ntemplate <class T, class U> Dice<Num<0>, T, U> f20262718(const T & t, U * u);\ntemplate <class T, class... Ts> Dice<Num<1>, T, Ts...> f20262718(T t, Ts &&... xs);\ntemplate <class... Ts> Dice<Num<2>, Ts...> f20262718(Ts &... xs);",
+      "linea": "f20262718<long, double>(7L, v20262718_1, v20262718_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long (* && v20262726_0)(const char &&, bool);\ntemplate <class U> Dice<Num<0>, U> f20262726(U * &&);\ntemplate <class T> Dice<Num<1>, T> f20262726(T * &&);\ntemplate <class U> Dice<Num<2>, U> f20262726(U * &&);",
+      "linea": "f20262726(v20262726_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long * const * const v20262734_0;\nextern char v20262734_1;\ntemplate <class T> Dice<T> f20262734(const T &&, char * &&);",
+      "linea": "f20262734(v20262734_0, &v20262734_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20262742_0;\nextern const int v20262742_1;\ntemplate <class T, class... Ts> Dice<Num<0>, T, Ts...> f20262742(T && t, Ts... xs);\ntemplate <class T, class... Ts> Dice<Num<1>, T, Ts...> f20262742(T && t, const Ts &... xs);\ntemplate <class T, class U, class... Ts> Dice<Num<2>, T, U, Ts...> f20262742(T t, U * u, Ts *... xs);",
+      "linea": "f20262742(v20262742_0, v20262742_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int & v20262750_0;\ntemplate <class T> Dice<T> f20262750(T);",
+      "linea": "f20262750(v20262750_0);",
+      "tipo": "Dice<int>"
+    },
+    {
+      "cabecera": "extern const S v20262758_0;",
+      "linea": "const auto x20262758 = v20262758_0;",
+      "tipo": "const S"
+    },
+    {
+      "cabecera": "extern int v20262766_0;\nDice<Num<0>> f20262766(...);\ntemplate <class T> Dice<Num<1>, T> f20262766(T *x);",
+      "linea": "f20262766(v20262766_0);",
+      "tipo": "Dice<Num<0>>"
+    },
+    {
+      "cabecera": "",
+      "linea": "auto& x20262774 = nullptr;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const double & v20262782_0;",
+      "linea": "const auto && x20262782 = v20262782_0;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const int * v20262790_0;\nextern bool v20262790_1;\nextern char v20262790_2;\ntemplate <class U, class... Ts> Dice<U, Ts...> f20262790(Ts &&... xs, U y);",
+      "linea": "f20262790<int>(v20262790_0, v20262790_1, v20262790_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Vec<long (*)(int, int)> v20262798_0;\nextern Vec<int> * * v20262798_1;\ntemplate <class T> Dice<T> f20262798(T &, Vec<int> * * &);",
+      "linea": "f20262798(&v20262798_0, v20262798_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern E && v20262806_0;\ntemplate <class T> Dice<T> f20262806(T);",
+      "linea": "f20262806(&v20262806_0);",
+      "tipo": "Dice<E *>"
+    },
+    {
+      "cabecera": "extern int v20262814_0;\nextern const int * v20262814_1;\ntemplate <class T> Dice<Num<0>, T> f20262814(T x, ...);\ntemplate <class T> Dice<Num<1>, T> f20262814(T *x);",
+      "linea": "f20262814(v20262814_0, v20262814_1);",
+      "tipo": "Dice<Num<0>, int>"
+    },
+    {
+      "cabecera": "extern E * const * v20262822_0;\ntemplate <class T> Dice<T> f20262822(T);",
+      "linea": "f20262822(v20262822_0);",
+      "tipo": "Dice<E *const *>"
+    },
+    {
+      "cabecera": "",
+      "linea": "auto && x20262830 = 0;",
+      "tipo": "int &&"
+    },
+    {
+      "cabecera": "extern S v20262838_0;\ntemplate <class T> Dice<Num<0>, T> f20262838(Vec<std::type_identity_t<T>> x);",
+      "linea": "f20262838(v20262838_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Vec<Par<Vec<long>, char>> v20262846_1;\ntemplate <class T, class... Ts> Dice<T, Ts...> f20262846(const T &&, Ts... xs);",
+      "linea": "f20262846(7L, std::move(v20262846_1), 0);",
+      "tipo": "Dice<long, Vec<Par<Vec<long>, char>>, int>"
+    },
+    {
+      "cabecera": "extern int S::* v20262854_0;\ntemplate <class T> Dice<T> f20262854(const T &);",
+      "linea": "f20262854(v20262854_0);",
+      "tipo": "Dice<int S::*>"
+    },
+    {
+      "cabecera": "extern const int * v20262862_0;\ntemplate <class... Ts> Dice<Num<0>, Ts...> f20262862(Ts *... xs);\ntemplate <class T, class... Ts> Dice<Num<1>, T, Ts...> f20262862(T t, Ts &&... xs);\ntemplate <class T, class... Ts> Dice<Num<2>, T, Ts...> f20262862(T && t, Ts &&... xs);",
+      "linea": "f20262862<double, const int *, int>(v20262862_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern E * & v20262870_0;\ntemplate <class T> Dice<Num<0>, T> f20262870(T * &&);\ntemplate <class T> Dice<Num<1>, T> f20262870(const T &&);",
+      "linea": "f20262870(v20262870_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const double && v20262878_1;\ntemplate <class T> Dice<T> f20262878(long, T &);",
+      "linea": "f20262878(7L, v20262878_1);",
+      "tipo": "Dice<const double>"
+    },
+    {
+      "cabecera": "extern char v20262886_0;\nextern int v20262886_1;\nextern int v20262886_2;\ntemplate <class T, class... Ts> Dice<Num<0>, T, Ts...> f20262886(T && t, Ts... xs);\ntemplate <class T, class... Ts> Dice<Num<1>, T, Ts...> f20262886(T && t, Ts... xs);\ntemplate <class... Ts> Dice<Num<2>, Ts...> f20262886(Ts *... xs);",
+      "linea": "f20262886<int, int>(v20262886_0, v20262886_1, v20262886_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "Dice<Num<0>> f20262894(long &&);\ntemplate <class T> Dice<Num<1>, T> f20262894(const T);",
+      "linea": "f20262894(7L);",
+      "tipo": "Dice<Num<0>>"
+    },
+    {
+      "cabecera": "extern double (* v20262902_0)(E *);",
+      "linea": "auto* x20262902 = std::move(v20262902_0);",
+      "tipo": "double (*)(E *)"
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20262910(std::initializer_list<std::initializer_list<T>> x);",
+      "linea": "f20262910({{5}});",
+      "tipo": "Dice<int>"
+    },
+    {
+      "cabecera": "extern Vec<E * (*)(bool)> v20262918_0;\ntemplate <class U> Dice<Num<0>, U> f20262918(Vec<U> &&);\ntemplate <class T> Dice<Num<1>, T> f20262918(Vec<T *> &);",
+      "linea": "f20262918(v20262918_0);",
+      "tipo": "Dice<Num<1>, E *(bool)>"
+    },
+    {
+      "cabecera": "extern double (* & v20262926_0)();\ntemplate <class T> struct K20262926 { K20262926(const T); K20262926(T &&); };",
+      "linea": "K20262926 k20262926(std::move(v20262926_0));",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const int v20262934_0;\nextern int v20262934_1;\nextern long v20262934_2;\ntemplate <class... Ts> Dice<Num<0>, Ts...> f20262934(Ts... xs);\ntemplate <class... Ts> Dice<Num<1>, Ts...> f20262934(const Ts &... xs);\ntemplate <class T, class U> Dice<Num<2>, T, U> f20262934(T t, const U & u);",
+      "linea": "f20262934(v20262934_0, v20262934_1, v20262934_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern bool * * v20262942_0;\ntemplate <class T, class U> Dice<Num<0>, T, U> f20262942(T *);\ntemplate <class U> Dice<Num<1>, U> f20262942(const U * *);",
+      "linea": "f20262942(v20262942_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long * * v20262950_0;\ntemplate <class T> Dice<Num<0>, T> f20262950(T * * &);\ntemplate <class T> Dice<Num<1>, T> f20262950(T * * &);",
+      "linea": "f20262950(v20262950_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Par<int, int *> v20262958_0;\ntemplate <class T> Dice<Num<0>, T> f20262958(Doble<T> x);",
+      "linea": "f20262958(v20262958_0);",
+      "tipo": "Dice<Num<0>, int>"
+    },
+    {
+      "cabecera": "extern double * v20262966_0;\ntemplate <class T> requires std::equality_comparable<T> Dice<T> f20262966(T * const * &&);",
+      "linea": "f20262966(&v20262966_0);",
+      "tipo": "Dice<double>"
+    },
+    {
+      "cabecera": "",
+      "linea": "const auto& x20262974 = 3;",
+      "tipo": "const int &"
+    },
+    {
+      "cabecera": "extern int v20262982_0;\ntemplate <class T> Dice<Num<0>, T> f20262982(T x, ...);\ntemplate <class T> Dice<Num<1>, T> f20262982(const T &x);",
+      "linea": "f20262982(v20262982_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Par<Vec<long>, bool (*)()> v20262990_0;\ntemplate <class T> Dice<Num<0>, T> f20262990(Par<T, T *>);\ntemplate <class T, class U> Dice<Num<1>, T, U> f20262990(const Par<Vec<U>, T> &&);",
+      "linea": "f20262990(v20262990_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "char v20262998_0();\nextern const Par<E * const *, E> v20262998_1;\ntemplate <class T> Dice<T> f20262998(int (&)(), const Par<T * const, T> &);",
+      "linea": "f20262998(v20262998_0, std::move(v20262998_1));",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double v20263006_0;\ntemplate <class T> Dice<T> f20263006(T &&x) requires (!std::integral<T> && sizeof(T) >= 4);",
+      "linea": "f20263006(v20263006_0);",
+      "tipo": "Dice<double &>"
+    },
+    {
+      "cabecera": "extern int S::* const v20263014_0[3];\ntemplate <int N> Dice<Num<N>> f20263014(int S::* const (&&)[N]);",
+      "linea": "f20263014(v20263014_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Vec<char * const *> v20263022_0;\ntemplate <class T> requires std::integral<T> Dice<Num<0>, T> f20263022(const Vec<T> &);\ntemplate <class U> Dice<Num<1>, U> f20263022(Vec<const U *>);",
+      "linea": "f20263022(v20263022_0);",
+      "tipo": "Dice<Num<1>, char *>"
+    },
+    {
+      "cabecera": "extern const int * v20263030_0;\ntemplate <class T> Dice<Num<0>, T> f20263030(const Igual<T> &x);\ntemplate <class T, class U> Dice<Num<1>, T, U> f20263030(Junta<T, U> x);",
+      "linea": "f20263030(v20263030_0);",
+      "tipo": "Dice<Num<0>, const int *>"
+    },
+    {
+      "cabecera": "extern const Vec<S> v20263038_0;\ntemplate <class T> requires std::integral<T> Dice<T> f20263038(T &);",
+      "linea": "f20263038(v20263038_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern Vec<Par<E, int>> v20263046_0;\ntemplate <class T> Dice<Num<0>, T> f20263046(T * &);\ntemplate <class T> Dice<Num<1>, T> f20263046(const T &);",
+      "linea": "f20263046(&v20263046_0);",
+      "tipo": "Dice<Num<1>, Vec<Par<E, int>> *>"
+    },
+    {
+      "cabecera": "extern S v20263054_0;\ntemplate <class T, class U> Dice<Num<0>, T, U> f20263054(Doble<T, U> x);",
+      "linea": "f20263054(v20263054_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <int N, class T> Dice<Num<0>, Num<N>, T> f20263062(T (&)[N]);\ntemplate <int N> Dice<Num<1>, Num<N>> f20263062(const char (&&)[N]);",
+      "linea": "f20263062(\"hola\");",
+      "tipo": "Dice<Num<0>, Num<5>, const char>"
+    },
+    {
+      "cabecera": "",
+      "linea": "auto* x20263070 = nullptr;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20263078_0;\ntemplate <class T> Dice<Num<0>, T> f20263078(Igual<T> x);\ntemplate <class T> Dice<Num<1>, T> f20263078(Vec<Igual<T>> x);",
+      "linea": "f20263078(v20263078_0);",
+      "tipo": "Dice<Num<0>, int>"
+    },
+    {
+      "cabecera": "extern S & v20263086_0;\ntemplate <class T> struct K20263086 { K20263086(T &); };",
+      "linea": "K20263086 k20263086(v20263086_0);",
+      "tipo": "K20263086<S>"
+    },
+    {
+      "cabecera": "extern int v20263102_0;\nextern bool v20263102_1;\ntemplate <class T, class... Ts> Dice<Num<0>, T, Ts...> f20263102(const T & t, const Ts &... xs);",
+      "linea": "f20263102<const int *, int>(7L, v20263102_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int (* const * v20263110_0)(bool);\ntemplate <class T> Dice<T> f20263110(T * const * &&);",
+      "linea": "f20263110(v20263110_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long (* * v20263118_0)(int &, int);\nextern const bool v20263118_1;\ntemplate <class T> Dice<T> f20263118(T * &, const E * &);",
+      "linea": "f20263118(std::move(v20263118_0), &v20263118_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T, int N> Dice<T, Num<N>> f20263126(const T (&x)[N], T y);",
+      "linea": "f20263126({5, 5}, 4);",
+      "tipo": "Dice<int, Num<2>>"
+    },
+    {
+      "cabecera": "extern int * && v20263134_0;\ntemplate <class T> Dice<T> f20263134(T &&);",
+      "linea": "f20263134(v20263134_0);",
+      "tipo": "Dice<int *&>"
+    },
+    {
+      "cabecera": "extern int v20263142_0;\nextern Par<E, E (*)[2]> v20263142_1;\ntemplate <class T> Dice<T> f20263142(int &&, const T &);",
+      "linea": "f20263142(v20263142_0, v20263142_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern bool v20263150_0;\nextern int v20263150_1;\nextern int v20263150_2;\ntemplate <class T, class... Ts> Dice<Num<0>, T, Ts...> f20263150(T t, const Ts &... xs);",
+      "linea": "f20263150(7L, v20263150_1, v20263150_2);",
+      "tipo": "Dice<Num<0>, long, int, int>"
+    },
+    {
+      "cabecera": "extern int S::* v20263158_0;\ntemplate <class... Ts> Dice<Ts...> f20263158(Ts&&... xs);",
+      "linea": "f20263158(v20263158_0);",
+      "tipo": "Dice<int S::*&>"
+    },
+    {
+      "cabecera": "extern int S::* v20263166_0;\ntemplate <class U> Dice<U> f20263166(U S::*);",
+      "linea": "f20263166(v20263166_0);",
+      "tipo": "Dice<int>"
+    },
+    {
+      "cabecera": "extern int * v20263174_0;\nextern const int * v20263174_1;",
+      "linea": "auto x20263174 = {3}, *x20263174_1 = v20263174_1;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int S::* v20263182_0[4];\ntemplate <class U> Dice<Num<0>, U> f20263182(const U (&)[4]);\ntemplate <class U> Dice<Num<1>, U> f20263182(U S::* const (&&)[4]);",
+      "linea": "f20263182(v20263182_0);",
+      "tipo": "Dice<Num<0>, int S::*>"
+    },
+    {
+      "cabecera": "double v20263190_0(E);",
+      "linea": "const auto* x20263190 = v20263190_0;",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T, class U, class... Ts> Dice<Num<0>, T, U, Ts...> f20263198(const T & t, U * u, Ts... xs);\ntemplate <class T, class U, class... Ts> Dice<Num<1>, T, U, Ts...> f20263198(T t, const U & u, const Ts &... xs);",
+      "linea": "f20263198();",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <int N> Dice<Num<N>> f20263206(const char (&&)[N]);",
+      "linea": "f20263206(\"hola\");",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern char v20263214_0;\ntemplate <class U> Dice<Num<0>, U> f20263214(U);\ntemplate <class T> Dice<Num<1>, T> f20263214(T &);\ntemplate <class T> Dice<Num<2>, T> f20263214(const T &);",
+      "linea": "f20263214(v20263214_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long * v20263230_0;",
+      "linea": "const auto* x20263230 = v20263230_0;",
+      "tipo": "const long *"
+    },
+    {
+      "cabecera": "bool * v20263238_0(S);\ntemplate <class T> Dice<T> f20263238(const T &);",
+      "linea": "f20263238(v20263238_0);",
+      "tipo": "Dice<bool *(S)>"
+    },
+    {
+      "cabecera": "extern int * v20263246_0;\ntemplate <class... Ts> Dice<Num<0>, Ts...> f20263246(const Ts &... xs);\ntemplate <class T, class... Ts> Dice<Num<1>, T, Ts...> f20263246(T t, Ts... xs);",
+      "linea": "f20263246<double, long>(v20263246_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double v20263254_0;",
+      "linea": "auto& x20263254 = std::move(v20263254_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20263262_0;",
+      "linea": "auto* x20263262 = v20263262_0;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const double v20263270_0;\ntemplate <class T> Dice<Num<0>, T> f20263270(std::type_identity_t<T> x);",
+      "linea": "f20263270(v20263270_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int * * v20263278_0;\ntemplate <class T> Dice<T> f20263278(T *);",
+      "linea": "f20263278(v20263278_0);",
+      "tipo": "Dice<int *>"
+    },
+    {
+      "cabecera": "extern Par<const int * *, int S::*> && v20263286_0;\ntemplate <class T> Dice<T> f20263286(Par<T *, int S::*> &);",
+      "linea": "f20263286(v20263286_0);",
+      "tipo": "Dice<const int *>"
+    },
+    {
+      "cabecera": "extern double v20263294_0;\nextern S v20263294_1;",
+      "linea": "const auto x20263294 = v20263294_0, x20263294_1 = v20263294_1;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int S::* const * v20263302_0;\ntemplate <class T> Dice<T> f20263302(T);",
+      "linea": "f20263302(v20263302_0);",
+      "tipo": "Dice<int S::*const *>"
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20263310(T &);",
+      "linea": "f20263310(7L);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern S v20263318_0;\ntemplate <class T> Dice<Num<0>, T> f20263318(T x, ...);\ntemplate <class T> Dice<Num<1>, T> f20263318(T x);",
+      "linea": "f20263318(v20263318_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "struct M20263326 { template <class Yo> Dice<Yo> f(this Yo& yo); }; extern M20263326 m20263326; extern const M20263326 cm20263326; extern const M20263326 *pm20263326;",
+      "linea": "pm20263326->f();",
+      "tipo": "Dice<const M20263326>"
+    },
+    {
+      "cabecera": "extern const Vec<double S::*> v20263334_0;\ntemplate <class U> Dice<U> f20263334(const Vec<U S::*> &&);",
+      "linea": "f20263334(v20263334_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long v20263342_0;\ntemplate <class... Ts> Dice<Num<0>, Ts...> f20263342(const Ts &... xs);\ntemplate <class... Ts> Dice<Num<1>, Ts...> f20263342(const Ts &... xs);",
+      "linea": "f20263342(v20263342_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern S && v20263350_1;\ntemplate <class T, class U> Dice<T, U> f20263350(U, T);",
+      "linea": "f20263350(3, &v20263350_1);",
+      "tipo": "Dice<S *, int>"
+    },
+    {
+      "cabecera": "extern Par<E, Vec<int S::*>> v20263358_0;\nextern const double v20263358_1;\ntemplate <class U> Dice<U> f20263358(U &, const double &&);",
+      "linea": "f20263358(std::move(v20263358_0), std::move(v20263358_1));",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern long v20263366_0;\nextern S v20263366_1;",
+      "linea": "auto x20263366 = v20263366_0, *const x20263366_1 = v20263366_1;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int && v20263374_0;\nDice<Num<0>> f20263374(int);\ntemplate <class T> Dice<Num<1>, T> f20263374(const T &&);\nDice<Num<2>> f20263374(int &&);",
+      "linea": "f20263374(std::move(v20263374_0));",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20263382(T &&);",
+      "linea": "f20263382(S{1});",
+      "tipo": "Dice<S>"
+    },
+    {
+      "cabecera": "extern int * v20263390_0;\nextern int v20263390_1;\ntemplate <class T, class... Ts> Dice<Num<0>, T, Ts...> f20263390(T * t, Ts *... xs);\ntemplate <class... Ts> Dice<Num<1>, Ts...> f20263390(Ts... xs);\ntemplate <class... Ts> Dice<Num<2>, Ts...> f20263390(Ts &&... xs);",
+      "linea": "f20263390(v20263390_0, 2.5);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double S::* const v20263398_0;\ntemplate <class T, class... Ts> Dice<T, Ts...> f20263398(T S::* const &&, Ts&&... xs);",
+      "linea": "f20263398(v20263398_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int S::* v20263406_0;\ntemplate <class T> Dice<T> f20263406(const T &&);",
+      "linea": "f20263406(v20263406_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern S v20263414_0;\ntemplate <class T> Dice<Num<0>, T> f20263414(const Igual<T> &x);\ntemplate <class T> Dice<Num<1>, T> f20263414(Igual<T *> x);",
+      "linea": "f20263414(v20263414_0);",
+      "tipo": "Dice<Num<0>, S>"
+    },
+    {
+      "cabecera": "extern const bool && (* & v20263422_0)(const S &&);",
+      "linea": "auto && (* & x20263422)(const S &&) = std::move(v20263422_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int v20263430_0;\ntemplate <class T> Dice<T> f20263430(const T &&);",
+      "linea": "f20263430(v20263430_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int * v20263438_0;\nextern long v20263438_1;\ntemplate <class... Ts> Dice<Num<0>, Ts...> f20263438(Ts &... xs);\ntemplate <class T> Dice<Num<1>, T> f20263438(const T & t);",
+      "linea": "f20263438(v20263438_0, v20263438_1);",
+      "tipo": "Dice<Num<0>, int *, long>"
+    },
+    {
+      "cabecera": "extern long * * const * v20263446_0;\nextern double v20263446_1;\ntemplate <class T, class U> Dice<T, U> f20263446(const T * &, U);",
+      "linea": "f20263446(v20263446_0, v20263446_1);",
+      "tipo": "Dice<long **, double>"
+    },
+    {
+      "cabecera": "extern const char * v20263462_0;\ntemplate <class T> Dice<Num<0>, T> f20263462(Lejos<T> x);",
+      "linea": "f20263462(7L);",
+      "tipo": null
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20263470(T);",
+      "linea": "f20263470(\"hola\");",
+      "tipo": "Dice<const char *>"
+    },
+    {
+      "cabecera": "extern Par<bool, const long * (*)(E)> v20263478_0;",
+      "linea": "auto* x20263478 = v20263478_0;",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern S v20263486_0;\nextern int * v20263486_1;\nextern int v20263486_2;\ntemplate <class U, class... Ts> Dice<U, Ts...> f20263486(Ts &... xs, U y);",
+      "linea": "f20263486(v20263486_0, v20263486_1, v20263486_2);",
+      "tipo": null
+    },
+    {
+      "cabecera": "char & v20263494_0(char &, S);\nextern int S::* v20263494_1;\nextern const Par<const int *, Vec<int S::*>> v20263494_2;\ntemplate <class... Ts> Dice<Ts...> f20263494(const Ts&... xs);",
+      "linea": "f20263494(v20263494_0, v20263494_1, v20263494_2);",
+      "tipo": "Dice<char &(char &, S), int S::*, Par<const int *, Vec<int S::*>>>"
+    },
+    {
+      "cabecera": "extern double & v20263502_0;\ntemplate <class T> Dice<T> f20263502(T &&);",
+      "linea": "f20263502(v20263502_0);",
+      "tipo": "Dice<double &>"
+    },
+    {
+      "cabecera": "extern const int v20263510_0;\ntemplate <class... Ts> Dice<Num<0>, Ts...> f20263510(const Ts &... xs);",
+      "linea": "f20263510<double, int, long>(7L);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern bool & v20263518_0;\ntemplate <class T> struct K20263518 { K20263518(bool); K20263518(T &); }; template <class T> K20263518(T*) -> K20263518<T>;",
+      "linea": "K20263518 k20263518(std::move(v20263518_0));",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const char v20263526_0;\nDice<Num<0>> f20263526(char);\ntemplate <class T> Dice<Num<1>, T> f20263526(const T &&);",
+      "linea": "f20263526(v20263526_0);",
+      "tipo": "Dice<Num<0>>"
+    },
+    {
+      "cabecera": "template <class T> Dice<T> f20263534(std::initializer_list<const T *> x);",
+      "linea": "f20263534({2});",
+      "tipo": null
+    },
+    {
+      "cabecera": "",
+      "linea": "auto && x20263542 = 'x';",
+      "tipo": "char &&"
+    },
+    {
+      "cabecera": "extern S v20263550_0;\ntemplate <class U> Dice<U> f20263550(U * const &&);",
+      "linea": "f20263550(&v20263550_0);",
+      "tipo": "Dice<S>"
+    },
+    {
+      "cabecera": "extern int v20263558_0;\ntemplate <class T> Dice<T> f20263558(T &x) requires requires { x.n; };",
+      "linea": "f20263558(v20263558_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern const bool v20263566_1[3];\ntemplate <int N, class T> Dice<Num<N>, T> f20263566(S &, const T (&&)[N]);",
+      "linea": "f20263566(S{1}, v20263566_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern double S::* * * v20263574_0;\ntemplate <class U> Dice<U> f20263574(U *);",
+      "linea": "f20263574(v20263574_0);",
+      "tipo": "Dice<double S::**>"
+    },
+    {
+      "cabecera": "extern int v20263582_0;\ntemplate <class... Ts> Dice<Ts...> f20263582(Ts *... xs, double y);",
+      "linea": "f20263582(v20263582_0);",
+      "tipo": "Dice<>"
+    },
+    {
+      "cabecera": "template <int N> Dice<Num<0>, Num<N>> f20263590(const char (&)[N]);\ntemplate <class T> Dice<Num<1>, T> f20263590(T &);\ntemplate <class U> Dice<Num<2>, U> f20263590(const U &);",
+      "linea": "f20263590(\"hola\");",
+      "tipo": "Dice<Num<0>, Num<5>>"
+    },
+    {
+      "cabecera": "long v20263598_0(int, E &);\nextern long v20263598_1;\ntemplate <class T, class U> Dice<T, U> f20263598(long (&)(T, const U &), const long &&);",
+      "linea": "f20263598(v20263598_0, v20263598_1);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern bool v20263606_0;\ntemplate <class T> Dice<T> f20263606(T &x) requires (requires { *x; } || requires { x.n; });",
+      "linea": "f20263606(v20263606_0);",
+      "tipo": null
+    },
+    {
+      "cabecera": "extern int & v20263614_0;\ntemplate <class T> Dice<T> f20263614(const T &&);",
+      "linea": "f20263614(v20263614_0);",
+      "tipo": null
+    }
+  ]
+}

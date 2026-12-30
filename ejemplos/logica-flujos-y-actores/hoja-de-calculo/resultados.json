@@ -1,0 +1,41 @@
+{
+  "id": "logica-flujos-y-actores/hoja-de-calculo",
+  "huella": "28f6cadb17e2d56ecd8f5a7d94c3eea07411708d282fff4470fd0c243e93572f",
+  "huellas": {
+    "manifiesto": "d4f4742a2fc174cc326c67db933571c763a6e13cbf00847d78b912a6c6f1cf22",
+    "archivos": [
+      {
+        "nombre": "celdas.py",
+        "huella": "b22f0868a77576c9f79ac7967d28123b0c10a68529a3bfc8c1974290d390663d"
+      },
+      {
+        "nombre": "rombos.py",
+        "huella": "e005782af571395805c45d817ce6033dc189a5ef595c8a21ac4c33b1a2015c03"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:07:29.463Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "celdas",
+      "orden": "python3 celdas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "avisar\n  x + x * y = 17\n  x * y = 20\n  x + x * y = 25\npor_orden\n  x * y = 20\n  x + x * y = 25\n",
+      "errores": ""
+    },
+    {
+      "id": "rombos",
+      "orden": "python3 rombos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rombos en fila:  1  cuentas avisando:       4  por orden: 3\nrombos en fila:  2  cuentas avisando:      12  por orden: 6\nrombos en fila: 10  cuentas avisando:    4092  por orden: 30\nrombos en fila: 20  cuentas avisando: 4194300  por orden: 60\n",
+      "errores": ""
+    }
+  ]
+}

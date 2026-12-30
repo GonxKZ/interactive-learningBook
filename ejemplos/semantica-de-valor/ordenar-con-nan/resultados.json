@@ -1,0 +1,29 @@
+{
+  "id": "semantica-de-valor/ordenar-con-nan",
+  "huella": "4583875badc2ef49e7e07d0d7ed4c40648b9ea6ac536c3d48f7382ad6228e6b4",
+  "huellas": {
+    "manifiesto": "55cc8792289de959ee060f0883a3fb67e865c57396da6ccebe18df5245300ee1",
+    "archivos": [
+      {
+        "nombre": "ordenar.cpp",
+        "huella": "c68efc8e1f3d71cce68e8a43507c12ee4776117e6c44835cff103b3465248803"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:56:11.839Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 3 5 nan 2 4 \n1 2 3 4 5 nan \n",
+      "errores": ""
+    }
+  ]
+}

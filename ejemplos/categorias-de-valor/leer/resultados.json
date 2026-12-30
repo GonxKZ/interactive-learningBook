@@ -1,0 +1,37 @@
+{
+  "id": "categorias-de-valor/leer",
+  "huella": "00d94238e64cab7fa9d7a520590979fbb30e30b112101dcb4704649ba0cb34e4",
+  "huellas": {
+    "manifiesto": "f2569aaf624030e7c963224baa9001d42ea38d5746e4b517d684aef63f544cd9",
+    "archivos": [
+      {
+        "nombre": "leer.cpp",
+        "huella": "022bc8b760628908b8b6f36a534cec362ef6b2e43cdf60ba99f9aa60a44a6c19"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:52.003Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp23",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c leer.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "leer.cpp: In function ‘std::istream& leer(std::istream&&, std::string&)’:\nleer.cpp:9:12: error: cannot bind non-const lvalue reference of type ‘std::istream&’ {aka ‘std::basic_istream<char>&’} to an rvalue of type ‘std::istream’ {aka ‘std::basic_istream<char>’}\n"
+    },
+    {
+      "id": "arreglada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLADA leer.cpp -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,10 +1,38 @@
 ---
+/**
+ * Lo que tardó un programa, con todas sus medidas a la vista. Ver docs/guias/componentes/evidencia.md
+ *
+ *   <Medicion id="cache/de-16-en-16" />
+ */
+import { anclaDe } from '#aplicacion/direcciones.ts';
+import type { Evidencia } from '#aplicacion/libro/libro.ts';
 import EnObras from '#ui/texto/EnObras.astro';
+import { evidenciaSiEntregada, siEstaLista } from './almacen.ts';
+import { idDeEjemplo } from './codigo/preparar.ts';
+import { prepararMedicion } from './medicion/preparar.ts';
+import VistaDeMedicion from './medicion/VistaDeMedicion.astro';
+import { reclamarAncla } from './pagina.ts';
 
 interface Props {
   id: string;
+  /** Solo para la galería: evidencia de prueba en lugar de la del libro. */
+  evidencia?: Evidencia;
 }
-const { id } = Astro.props;
+const { evidencia, id } = Astro.props;
+const fuente = evidencia ?? evidenciaSiEntregada();
+const guardada = fuente === null ? null : await siEstaLista(fuente.medicion(idDeEjemplo(id)));
+const ancla = anclaDe(`medicion:${idDeEjemplo(id)}`) ?? '';
+const conAncla = guardada !== null && reclamarAncla(Astro.locals, ancla);
+const conHoja = guardada !== null && reclamarAncla(Astro.locals, 'hoja-de-medicion');
 ---
 
-<EnObras frase="Aquí irá una medida que todavía se está preparando." data-medicion={id} />
+{guardada === null ? (
+  <EnObras frase="Aquí irá una medida que todavía se está preparando." data-medicion={id} />
+) : (
+  <VistaDeMedicion
+    medicion={prepararMedicion(guardada)}
+    nombre={id}
+    ancla={conAncla ? ancla : undefined}
+    conHoja={conHoja}
+  />
+)}

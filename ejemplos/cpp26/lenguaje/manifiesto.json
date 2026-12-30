@@ -1,0 +1,55 @@
+{
+  "id": "cpp26/lenguaje",
+  "titulo": "Veintiuna novedades, una por archivo",
+  "archivos": [
+    "paquete.cpp",
+    "sin-nombre.cpp",
+    "mensaje.cpp",
+    "motivo.cpp",
+    "condicion.cpp",
+    "colocar.cpp",
+    "amigos.cpp",
+    "embed.cpp",
+    "atributo.cpp",
+    "desde-void.cpp",
+    "repartir.cpp",
+    "plegadas.cpp",
+    "indeterminada.cpp",
+    "excepcion.cpp",
+    "base-virtual.cpp",
+    "ligadura-constexpr.cpp",
+    "union-trivial.cpp",
+    "de-conceptos.cpp",
+    "contrato.cpp",
+    "reflexion.cpp",
+    "expansion.cpp",
+    "hola.txt",
+    "macros-de-n5050.txt",
+    "tabla.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Cuáles compilan",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con los dos: 10 de 21"
+        }
+      }
+    },
+    {
+      "id": "matriz",
+      "titulo": "Con su documento y su macro",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh todo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "P2996R13"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

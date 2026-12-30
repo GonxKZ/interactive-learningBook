@@ -1,0 +1,101 @@
+{
+  "id": "ordenar/tiempos",
+  "huella": "540b85443a525386aeacb2666bc0d49f67f265ea52d554de1351c3fc997d9970",
+  "huellas": {
+    "manifiesto": "c0ef8c612a15d8293d9ac007e28401b6c3e45f35dc6fb7876e27afac10197711",
+    "archivos": [
+      {
+        "nombre": "entradas.hpp",
+        "huella": "8afb04a7b864f020861f03fa074e9bd4a7bf26f5d3be828b5ce7e84f35c3483f"
+      },
+      {
+        "nombre": "particion.hpp",
+        "huella": "92420df28ccd810e0bb4c0c384c63ba9a1855f93625f0893a51f8cf618447e37"
+      },
+      {
+        "nombre": "quicksort.hpp",
+        "huella": "3a361a66391c4854973d523d7ead66eb5efc4228d9b9692960b05e0c01a06b41"
+      },
+      {
+        "nombre": "radix.hpp",
+        "huella": "ce26e92d9fba6bf061ffbf8da2cdef3484249abf8a45a7b4be8b1e7e9d85fc29"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "9209a8d06eb4ecb39a6c06164469d77fd153228a262cd8f7a36adf6076c40980"
+      },
+      {
+        "nombre": "tamanos.cpp",
+        "huella": "d29d5bdc83e75fedb0e143be4d90340a123b617fef459838bbfa39f2fb4c9885"
+      },
+      {
+        "nombre": "patrones.cpp",
+        "huella": "0522a3c2715db35f2450c99e40b0b37b8f672cf1d17ecef7fc127879a2b1352d"
+      },
+      {
+        "nombre": "patrones.rs",
+        "huella": "a74bb4abfa1fe61b05e2657ac6e2249dc611e4a5bb28ca8bcd9b904476fd671e"
+      },
+      {
+        "nombre": "resumen.awk",
+        "huella": "ee7dc2026397ed1c85f8278627a4f3341416c5ac4bcd643fb7af33eab0d051b2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:35:33.557Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 59.89
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tamanos.cpp -o tamanos && ./tamanos | tee tamanos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 std::sort 25.98\n16 quicksort-con-salto 25.86\n16 quicksort-sin-salto 24.38\n16 std::stable_sort 39.59\n16 heapsort 40.24\n16 radix 137.97\n256 std::sort 74.47\n256 quicksort-con-salto 84.02\n256 quicksort-sin-salto 58.99\n256 std::stable_sort 93.50\n256 heapsort 72.30\n256 radix 26.74\n8192 std::sort 121.38\n8192 quicksort-con-salto 116.84\n8192 quicksort-sin-salto 55.53\n8192 std::stable_sort 141.77\n8192 heapsort 111.58\n8192 radix 20.63\n262144 std::sort 151.70\n262144 quicksort-con-salto 158.95\n262144 quicksort-sin-salto 71.40\n262144 std::stable_sort 177.62\n262144 heapsort 234.84\n262144 radix 33.92\n2097152 std::sort 172.40\n2097152 quicksort-con-salto 218.99\n2097152 quicksort-sin-salto 103.76\n2097152 std::stable_sort 261.29\n2097152 heapsort 953.49\n2097152 radix 52.21\n16777216 std::sort 201.01\n16777216 quicksort-con-salto 223.77\n16777216 quicksort-sin-salto 88.05\n16777216 std::stable_sort 251.77\n16777216 heapsort 2042.78\n16777216 radix 63.91\n16 std::sort 25.50\n16 quicksort-con-salto 25.71\n16 quicksort-sin-salto 27.84\n16 std::stable_sort 48.66\n16 heapsort 45.16\n16 radix 180.05\n256 std::sort 81.80\n256 quicksort-con-salto 75.10\n256 quicksort-sin-salto 45.24\n256 std::stable_sort 79.93\n256 heapsort 67.46\n256 radix 26.85\n8192 std::sort 112.42\n8192 quicksort-con-salto 118.77\n8192 quicksort-sin-salto 54.86\n8192 std::stable_sort 129.52\n8192 heapsort 118.82\n8192 radix 20.10\n262144 std::sort 151.27\n262144 quicksort-con-salto 163.92\n262144 quicksort-sin-salto 74.02\n262144 std::stable_sort 172.78\n262144 heapsort 260.35\n262144 radix 35.78\n2097152 std::sort 173.72\n2097152 quicksort-con-salto 182.25\n2097152 quicksort-sin-salto 74.62\n2097152 std::stable_sort 210.89\n2097152 heapsort 831.62\n2097152 radix 45.36\n16777216 std::sort 193.92\n16777216 quicksort-con-salto 229.62\n16777216 quicksort-sin-salto 109.13\n16777216 std::stable_sort 293.74\n16777216 heapsort 1973.64\n16777216 radix 57.57\n16 std::sort 26.42\n16 quicksort-con-salto 25.86\n16 quicksort-sin-salto 24.98\n16 std::stable_sort 41.57\n16 heapsort 42.25\n16 radix 156.21\n256 std::sort 89.67\n256 quicksort-con-salto 85.32\n256 quicksort-sin-salto 44.84\n256 std::stable_sort 93.02\n256 heapsort 82.07\n256 radix 32.78\n8192 std::sort 130.24\n8192 quicksort-con-salto 144.28\n8192 quicksort-sin-salto 64.61\n8192 std::stable_sort 134.54\n8192 heapsort 106.23\n8192 radix 19.64\n262144 std::sort 152.81\n262144 quicksort-con-salto 162.89\n262144 quicksort-sin-salto 72.63\n262144 std::stable_sort 176.88\n262144 heapsort 271.01\n262144 radix 35.70\n2097152 std::sort 174.56\n2097152 quicksort-con-salto 197.51\n2097152 quicksort-sin-salto 96.06\n2097152 std::stable_sort 215.38\n2097152 heapsort 1084.72\n2097152 radix 54.41\n16777216 std::sort 216.32\n16777216 quicksort-con-salto 250.02\n16777216 quicksort-sin-salto 101.05\n16777216 std::stable_sort 272.14\n16777216 heapsort 2034.95\n16777216 radix 61.41\n16 std::sort 28.85\n16 quicksort-con-salto 34.86\n16 quicksort-sin-salto 34.56\n16 std::stable_sort 60.05\n16 heapsort 59.33\n16 radix 184.04\n256 std::sort 93.80\n256 quicksort-con-salto 99.12\n256 quicksort-sin-salto 54.24\n256 std::stable_sort 87.66\n256 heapsort 89.12\n256 radix 30.93\n8192 std::sort 134.99\n8192 quicksort-con-salto 120.88\n8192 quicksort-sin-salto 55.66\n8192 std::stable_sort 139.34\n8192 heapsort 122.67\n8192 radix 23.45\n262144 std::sort 187.99\n262144 quicksort-con-salto 204.10\n262144 quicksort-sin-salto 82.75\n262144 std::stable_sort 175.80\n262144 heapsort 255.64\n262144 radix 34.62\n2097152 std::sort 168.87\n2097152 quicksort-con-salto 177.92\n2097152 quicksort-sin-salto 79.78\n2097152 std::stable_sort 202.60\n2097152 heapsort 1219.61\n2097152 radix 58.40\n16777216 std::sort 274.61\n16777216 quicksort-con-salto 273.52\n16777216 quicksort-sin-salto 112.43\n16777216 std::stable_sort 260.15\n16777216 heapsort 2027.86\n16777216 radix 56.20\n16 std::sort 25.15\n16 quicksort-con-salto 24.36\n16 quicksort-sin-salto 24.07\n16 std::stable_sort 41.00\n16 heapsort 41.58\n16 radix 137.08\n256 std::sort 69.70\n256 quicksort-con-salto 69.91\n256 quicksort-sin-salto 43.58\n256 std::stable_sort 80.17\n256 heapsort 67.40\n256 radix 26.34\n8192 std::sort 110.20\n8192 quicksort-con-salto 123.94\n8192 quicksort-sin-salto 62.55\n8192 std::stable_sort 139.50\n8192 heapsort 106.90\n8192 radix 18.81\n262144 std::sort 164.78\n262144 quicksort-con-salto 175.29\n262144 quicksort-sin-salto 76.19\n262144 std::stable_sort 174.53\n262144 heapsort 268.47\n262144 radix 30.29\n2097152 std::sort 196.69\n2097152 quicksort-con-salto 205.03\n2097152 quicksort-sin-salto 79.77\n2097152 std::stable_sort 241.99\n2097152 heapsort 1122.94\n2097152 radix 49.59\n16777216 std::sort 223.50\n16777216 quicksort-con-salto 221.33\n16777216 quicksort-sin-salto 107.15\n16777216 std::stable_sort 281.46\n16777216 heapsort 2077.92\n16777216 radix 56.85\n",
+      "errores": ""
+    },
+    {
+      "id": "por-tamano",
+      "orden": "LC_ALL=C awk -f resumen.awk tamanos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                          std::sort  quicksort-con-salto  quicksort-sin-salto  std::stable_sort  heapsort  radix\n16                               25                   24                   24                40        40    137\n256                              70                   70                   44                80        67     26\n8192                            110                  117                   55               130       106     19\n262144                          151                  159                   71               173       235     30\n2097152                         169                  178                   75               203       832     45\n16777216                        194                  221                   88               252      1974     56\n",
+      "errores": ""
+    },
+    {
+      "id": "patrones-cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 patrones.cpp -o patrones && ./patrones | tee patrones.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al azar;std::sort;3568\nal azar;stable_sort;4653\nal azar;radix;999\nen orden;std::sort;773\nen orden;stable_sort;926\nen orden;radix;1117\nal revés;std::sort;537\nal revés;stable_sort;917\nal revés;radix;1051\nal revés, por parejas;std::sort;593\nal revés, por parejas;stable_sort;850\nal revés, por parejas;radix;776\ndieciséis valores;std::sort;1416\ndieciséis valores;stable_sort;2354\ndieciséis valores;radix;491\nen orden, y mil sueltos;std::sort;1737\nen orden, y mil sueltos;stable_sort;1081\nen orden, y mil sueltos;radix;920\ndos mitades en orden;std::sort;4237\ndos mitades en orden;stable_sort;985\ndos mitades en orden;radix;1181\nal azar;std::sort;4145\nal azar;stable_sort;4872\nal azar;radix;996\nen orden;std::sort;746\nen orden;stable_sort;943\nen orden;radix;1131\nal revés;std::sort;611\nal revés;stable_sort;964\nal revés;radix;1289\nal revés, por parejas;std::sort;750\nal revés, por parejas;stable_sort;904\nal revés, por parejas;radix;931\ndieciséis valores;std::sort;1344\ndieciséis valores;stable_sort;2343\ndieciséis valores;radix;492\nen orden, y mil sueltos;std::sort;1727\nen orden, y mil sueltos;stable_sort;1248\nen orden, y mil sueltos;radix;1039\ndos mitades en orden;std::sort;4646\ndos mitades en orden;stable_sort;967\ndos mitades en orden;radix;1316\nal azar;std::sort;4509\nal azar;stable_sort;5384\nal azar;radix;1010\nen orden;std::sort;1011\nen orden;stable_sort;1003\nen orden;radix;2385\nal revés;std::sort;522\nal revés;stable_sort;913\nal revés;radix;3182\nal revés, por parejas;std::sort;736\nal revés, por parejas;stable_sort;1022\nal revés, por parejas;radix;1578\ndieciséis valores;std::sort;1414\ndieciséis valores;stable_sort;2240\ndieciséis valores;radix;479\nen orden, y mil sueltos;std::sort;1459\nen orden, y mil sueltos;stable_sort;1059\nen orden, y mil sueltos;radix;1001\ndos mitades en orden;std::sort;4441\ndos mitades en orden;stable_sort;966\ndos mitades en orden;radix;1568\nal azar;std::sort;3948\nal azar;stable_sort;4944\nal azar;radix;1030\nen orden;std::sort;1009\nen orden;stable_sort;1108\nen orden;radix;1165\nal revés;std::sort;535\nal revés;stable_sort;1049\nal revés;radix;1157\nal revés, por parejas;std::sort;668\nal revés, por parejas;stable_sort;949\nal revés, por parejas;radix;848\ndieciséis valores;std::sort;1243\ndieciséis valores;stable_sort;2140\ndieciséis valores;radix;570\nen orden, y mil sueltos;std::sort;1622\nen orden, y mil sueltos;stable_sort;1078\nen orden, y mil sueltos;radix;988\ndos mitades en orden;std::sort;5451\ndos mitades en orden;stable_sort;1181\ndos mitades en orden;radix;1334\nal azar;std::sort;4487\nal azar;stable_sort;5867\nal azar;radix;1145\nen orden;std::sort;1012\nen orden;stable_sort;1232\nen orden;radix;1383\nal revés;std::sort;743\nal revés;stable_sort;1151\nal revés;radix;1431\nal revés, por parejas;std::sort;887\nal revés, por parejas;stable_sort;1065\nal revés, por parejas;radix;966\ndieciséis valores;std::sort;1618\ndieciséis valores;stable_sort;2651\ndieciséis valores;radix;623\nen orden, y mil sueltos;std::sort;1713\nen orden, y mil sueltos;stable_sort;1376\nen orden, y mil sueltos;radix;1104\ndos mitades en orden;std::sort;5201\ndos mitades en orden;stable_sort;1189\ndos mitades en orden;radix;1383\n",
+      "errores": ""
+    },
+    {
+      "id": "patrones-rust",
+      "orden": "rustc --edition 2024 -O patrones.rs -o patrones-rs && ./patrones-rs | tee -a patrones.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al azar;sort_unstable;1461\nal azar;sort;1993\nen orden;sort_unstable;32\nen orden;sort;32\nal revés;sort_unstable;36\nal revés;sort;34\nal revés, por parejas;sort_unstable;1481\nal revés, por parejas;sort;1635\ndieciséis valores;sort_unstable;262\ndieciséis valores;sort;549\nen orden, y mil sueltos;sort_unstable;1303\nen orden, y mil sueltos;sort;2247\ndos mitades en orden;sort_unstable;1666\ndos mitades en orden;sort;434\nal azar;sort_unstable;1414\nal azar;sort;2166\nen orden;sort_unstable;23\nen orden;sort;19\nal revés;sort_unstable;32\nal revés;sort;31\nal revés, por parejas;sort_unstable;1264\nal revés, por parejas;sort;1533\ndieciséis valores;sort_unstable;265\ndieciséis valores;sort;548\nen orden, y mil sueltos;sort_unstable;1392\nen orden, y mil sueltos;sort;2360\ndos mitades en orden;sort_unstable;1635\ndos mitades en orden;sort;448\nal azar;sort_unstable;1502\nal azar;sort;1695\nen orden;sort_unstable;31\nen orden;sort;34\nal revés;sort_unstable;37\nal revés;sort;39\nal revés, por parejas;sort_unstable;1204\nal revés, por parejas;sort;1524\ndieciséis valores;sort_unstable;258\ndieciséis valores;sort;540\nen orden, y mil sueltos;sort_unstable;1293\nen orden, y mil sueltos;sort;2140\ndos mitades en orden;sort_unstable;1511\ndos mitades en orden;sort;362\nal azar;sort_unstable;1351\nal azar;sort;1976\nen orden;sort_unstable;34\nen orden;sort;34\nal revés;sort_unstable;32\nal revés;sort;34\nal revés, por parejas;sort_unstable;1385\nal revés, por parejas;sort;1470\ndieciséis valores;sort_unstable;185\ndieciséis valores;sort;423\nen orden, y mil sueltos;sort_unstable;1306\nen orden, y mil sueltos;sort;1831\ndos mitades en orden;sort_unstable;1504\ndos mitades en orden;sort;383\nal azar;sort_unstable;1213\nal azar;sort;1388\nen orden;sort_unstable;23\nen orden;sort;23\nal revés;sort_unstable;31\nal revés;sort;30\nal revés, por parejas;sort_unstable;972\nal revés, por parejas;sort;1186\ndieciséis valores;sort_unstable;179\ndieciséis valores;sort;413\nen orden, y mil sueltos;sort_unstable;965\nen orden, y mil sueltos;sort;1632\ndos mitades en orden;sort_unstable;1110\ndos mitades en orden;sort;317\n",
+      "errores": ""
+    },
+    {
+      "id": "por-patron",
+      "orden": "LC_ALL=C awk -F';' -f resumen.awk patrones.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                          std::sort  stable_sort  radix  sort_unstable  sort\nal azar                        3568         4653    996           1213  1388\nen orden                        746          926   1117             23    19\nal revés                        522          913   1051             31    30\nal revés, por parejas           593          850    776            972  1186\ndieciséis valores              1243         2140    479            179   413\nen orden, y mil sueltos        1459         1059    920            965  1632\ndos mitades en orden           4237          966   1181           1110   317\n",
+      "errores": ""
+    }
+  ]
+}

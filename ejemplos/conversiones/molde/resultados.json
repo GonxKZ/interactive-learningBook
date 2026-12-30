@@ -1,0 +1,78 @@
+{
+  "id": "conversiones/molde",
+  "huella": "08ddb451afade31d256f1a7f96f6212a1af132a2a1a2acc0499c8681cd2a01e4",
+  "huellas": {
+    "manifiesto": "4b103704d70498b037473af9a832bcc716284cc5836c30292ae446fd68e5078c",
+    "archivos": [
+      {
+        "nombre": "moldes.cpp",
+        "huella": "e2378dd152509485c235c36670559ceae04ce3dcc05f0c046da605a909b2dd32"
+      },
+      {
+        "nombre": "con-nombre.cpp",
+        "huella": "2a2d790e37698ce5e01ed5e215e0364cda72c163ce4d078f15eb85789da46188"
+      },
+      {
+        "nombre": "familia.cpp",
+        "huella": "42c213e45fad5d96ff16b81fad9329fe353acdae43b264e99bac8b9ea5fa75d9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:36:18.073Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "moldes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c moldes.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c moldes.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "con-nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wold-style-cast -c con-nombre.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "avisados",
+      "orden": "g++ -std=c++23 -Wold-style-cast -c moldes.cpp 2>&1 | grep -c \"use of old-style cast\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    },
+    {
+      "id": "familia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c familia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "familia.cpp: In function ‘int main()’:\nfamilia.cpp:10:55: error: ‘Aparato’ is an inaccessible base of ‘Espia’\n   10 |     Aparato* con_nombre = static_cast<Aparato*>(&espia);\n      |                                                       ^\nfamilia.cpp:13:32: error: ‘Aparato’ is an ambiguous base of ‘Nave’\n   13 |     Aparato* cual = (Aparato*)&nave;\n      |                                ^~~~\n"
+    },
+    {
+      "id": "familia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c familia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "familia.cpp:10:49: error: cannot cast 'Espia' to its private base class 'Aparato'\n   10 |     Aparato* con_nombre = static_cast<Aparato*>(&espia);\n      |                                                 ^\nfamilia.cpp:5:16: note: declared private here\n    5 | struct Espia : private Aparato {};\n      |                ^~~~~~~~~~~~~~~\nfamilia.cpp:13:31: error: ambiguous conversion from derived class 'Nave' to base class 'Aparato':\n    struct Nave -> Motor -> Aparato\n    struct Nave -> Radio -> Aparato\n   13 |     Aparato* cual = (Aparato*)&nave;\n      |                               ^~~~~\n2 errors generated.\n"
+    }
+  ]
+}

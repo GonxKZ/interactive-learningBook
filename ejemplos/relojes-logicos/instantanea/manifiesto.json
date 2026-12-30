@@ -1,0 +1,73 @@
+{
+  "id": "relojes-logicos/instantanea",
+  "titulo": "Contar el dinero de tres sucursales sin pararlas",
+  "archivos": [
+    "banco.py",
+    "cuadra.py",
+    "desorden.py",
+    "fantasma.py",
+    "mezclas.py",
+    "nunca.py",
+    "preguntar.py",
+    "tarde.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuadra",
+      "titulo": "En cuántas mezclas cuadra",
+      "orden": "python3 cuadra.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 mal de"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "nunca",
+      "titulo": "Un estado por el que no se pasó",
+      "orden": "python3 nunca.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la foto"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "fantasma",
+      "titulo": "Un interbloqueo que no existe",
+      "orden": "python3 fantasma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de verdad, círculo: no"
+        }
+      }
+    },
+    {
+      "id": "desorden",
+      "titulo": "Con canales que no respetan el orden",
+      "orden": "python3 desorden.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 mal de"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

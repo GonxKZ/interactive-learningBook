@@ -1,0 +1,33 @@
+{
+  "id": "nombres-en-python/copias",
+  "titulo": "Cuánto se copia",
+  "archivos": [
+    "guardar.py",
+    "repetida.py"
+  ],
+  "pasos": [
+    {
+      "id": "guardar",
+      "titulo": "Tres maneras de guardar",
+      "orden": "python3 guardar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otra lista:  [[3, 3], [9, -1]]\notra entera: [[0, 3], [10, -1]]"
+        }
+      }
+    },
+    {
+      "id": "repetida",
+      "titulo": "Lo que está dos veces",
+      "orden": "python3 repetida.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿es la p de antes?       False"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

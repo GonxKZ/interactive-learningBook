@@ -82,7 +82,7 @@ El núcleo 0 termina lo que tiene a medias (17 accesos a la RAM)
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x2012345678.
   El núcleo 0 recuerda dónde está la tabla de nivel 1 de esta dirección, en el marco 0x1001, y se ahorra leer 1 línea. [cuentas]
   La línea 128 de la tabla de nivel 1 lleva a una página de 1 GiB, en el marco 0x40000. Con el desplazamiento detrás, la dirección física es 0x52345678. La TLB lo apunta para la próxima vez. [cuentas]
-  El núcleo 0 lee lo que hay en 0x52345678. Antes ha tenido que leer 1 línea de las tablas. [cuentas]
+  El núcleo 0 lee lo que hay en 0x52345678: «página de 1 GiB». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 
 direccion · Dirección virtual: 0x2012345678
   La dirección que usa el programa. En AArch64 se usan 48 de sus 64 bits, partidos en 4 índices y un desplazamiento.
@@ -99,7 +99,7 @@ direccion · Dirección virtual: 0x2012345678
     Bits 21 a 29. La página es tan grande que el recorrido acaba antes de llegar aquí: estos bits forman parte del desplazamiento.
   direccion/indice-3 · Índice en la tabla de nivel 3: 325
     Bits 12 a 20. La página es tan grande que el recorrido acaba antes de llegar aquí: estos bits forman parte del desplazamiento.
-  direccion/desplazamiento · Desplazamiento: 1656
+  direccion/desplazamiento · Desplazamiento: 1656 (0x678)
     Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
 nucleo-0 · Núcleo 0: Corre el proceso A
   Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
@@ -167,10 +167,6 @@ tabla-1001 · Tabla de nivel 1: En el marco 0x1001, con 2 líneas escritas de 51
   tabla-1001/linea-72 · Línea 72 del marco 0x1001: Tabla en el marco 0x1002 (0x1002003)
     Son 64 bits en la dirección física 0x1001240, y valen para 1 GiB de direcciones.
     apunta → tabla-1002: Es la tabla en la que sigue el recorrido.
-    tabla-1001/linea-72/bit-valida · Bit de válida, en la línea 72 del marco 0x1001: 1
-      Bit 0. La línea vale.
-    tabla-1001/linea-72/bit-tipo · Bit de tipo, en la línea 72 del marco 0x1001: 1
-      Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
   tabla-1001/linea-128 · Línea 128 del marco 0x1001: Página en el marco 0x40000, para leer y escribir (0x60000040000c41)
     Son 64 bits en la dirección física 0x1001400, y valen para 1 GiB de direcciones.
     apunta → ram/marco-40000: Es la página que se buscaba.
@@ -191,94 +187,11 @@ tabla-1001 · Tabla de nivel 1: En el marco 0x1001, con 2 líneas escritas de 51
     tabla-1001/linea-128/bit-uxn · Bit UXN, en la línea 128 del marco 0x1001: 1
       Bit 54. Los programas no pueden ejecutarla.
 tabla-1002 · Tabla de nivel 2: En el marco 0x1002, con 1 línea escrita de 512
-  Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+  Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Está cerrada porque la dirección que se está mirando no pasa por ella.
   (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
-  tabla-1002/linea-418 · Línea 418 del marco 0x1002: Tabla en el marco 0x1003 (0x1003003)
-    Son 64 bits en la dirección física 0x1002d10, y valen para 2 MiB de direcciones.
-    apunta → tabla-1003: Es la tabla en la que sigue el recorrido.
-    tabla-1002/linea-418/bit-valida · Bit de válida, en la línea 418 del marco 0x1002: 1
-      Bit 0. La línea vale.
-    tabla-1002/linea-418/bit-tipo · Bit de tipo, en la línea 418 del marco 0x1002: 1
-      Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
 tabla-1003 · Tabla de nivel 3: En el marco 0x1003, con 4 líneas escritas de 512
-  Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+  Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Está cerrada porque la dirección que se está mirando no pasa por ella.
   (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
-  tabla-1003/linea-359 · Línea 359 del marco 0x1003: Página en el marco 0xabc, para leer y escribir (0x60000000abcc43)
-    Son 64 bits en la dirección física 0x1003b38, y valen para 4 KiB de direcciones.
-    apunta → ram/marco-abc: Es la página que se buscaba.
-    tabla-1003/linea-359/bit-valida · Bit de válida, en la línea 359 del marco 0x1003: 1
-      Bit 0. La línea vale.
-    tabla-1003/linea-359/bit-tipo · Bit de tipo, en la línea 359 del marco 0x1003: 1
-      Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
-    tabla-1003/linea-359/bit-ap-1 · Bit `AP[1]`, de usuario, en la línea 359 del marco 0x1003: 1
-      Bit 6. Los programas pueden entrar.
-    tabla-1003/linea-359/bit-ap-2 · Bit `AP[2]`, de solo lectura, en la línea 359 del marco 0x1003: 0
-      Bit 7. Se puede escribir.
-    tabla-1003/linea-359/bit-af · Bit AF, de acceso, en la línea 359 del marco 0x1003: 1
-      Bit 10. La página se puede usar.
-    tabla-1003/linea-359/bit-ng · Bit nG, de no global, en la línea 359 del marco 0x1003: 1
-      Bit 11. La traducción es de un solo proceso.
-    tabla-1003/linea-359/bit-pxn · Bit PXN, en la línea 359 del marco 0x1003: 1
-      Bit 53. El sistema operativo no puede ejecutarla.
-    tabla-1003/linea-359/bit-uxn · Bit UXN, en la línea 359 del marco 0x1003: 1
-      Bit 54. Los programas no pueden ejecutarla.
-  tabla-1003/linea-360 · Línea 360 del marco 0x1003: Página en el marco 0xabd, para leer (0x60000000abdcc3)
-    Son 64 bits en la dirección física 0x1003b40, y valen para 4 KiB de direcciones.
-    apunta → ram/marco-abd: Es la página que se buscaba.
-    tabla-1003/linea-360/bit-valida · Bit de válida, en la línea 360 del marco 0x1003: 1
-      Bit 0. La línea vale.
-    tabla-1003/linea-360/bit-tipo · Bit de tipo, en la línea 360 del marco 0x1003: 1
-      Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
-    tabla-1003/linea-360/bit-ap-1 · Bit `AP[1]`, de usuario, en la línea 360 del marco 0x1003: 1
-      Bit 6. Los programas pueden entrar.
-    tabla-1003/linea-360/bit-ap-2 · Bit `AP[2]`, de solo lectura, en la línea 360 del marco 0x1003: 1
-      Bit 7. No se puede escribir.
-    tabla-1003/linea-360/bit-af · Bit AF, de acceso, en la línea 360 del marco 0x1003: 1
-      Bit 10. La página se puede usar.
-    tabla-1003/linea-360/bit-ng · Bit nG, de no global, en la línea 360 del marco 0x1003: 1
-      Bit 11. La traducción es de un solo proceso.
-    tabla-1003/linea-360/bit-pxn · Bit PXN, en la línea 360 del marco 0x1003: 1
-      Bit 53. El sistema operativo no puede ejecutarla.
-    tabla-1003/linea-360/bit-uxn · Bit UXN, en la línea 360 del marco 0x1003: 1
-      Bit 54. Los programas no pueden ejecutarla.
-  tabla-1003/linea-361 · Línea 361 del marco 0x1003: Página en el marco 0xabe, para leer y escribir, solo el sistema operativo (0x60000000abec03)
-    Son 64 bits en la dirección física 0x1003b48, y valen para 4 KiB de direcciones.
-    apunta → ram/marco-abe: Es la página que se buscaba.
-    tabla-1003/linea-361/bit-valida · Bit de válida, en la línea 361 del marco 0x1003: 1
-      Bit 0. La línea vale.
-    tabla-1003/linea-361/bit-tipo · Bit de tipo, en la línea 361 del marco 0x1003: 1
-      Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
-    tabla-1003/linea-361/bit-ap-1 · Bit `AP[1]`, de usuario, en la línea 361 del marco 0x1003: 0
-      Bit 6. Solo puede entrar el sistema operativo.
-    tabla-1003/linea-361/bit-ap-2 · Bit `AP[2]`, de solo lectura, en la línea 361 del marco 0x1003: 0
-      Bit 7. Se puede escribir.
-    tabla-1003/linea-361/bit-af · Bit AF, de acceso, en la línea 361 del marco 0x1003: 1
-      Bit 10. La página se puede usar.
-    tabla-1003/linea-361/bit-ng · Bit nG, de no global, en la línea 361 del marco 0x1003: 1
-      Bit 11. La traducción es de un solo proceso.
-    tabla-1003/linea-361/bit-pxn · Bit PXN, en la línea 361 del marco 0x1003: 1
-      Bit 53. El sistema operativo no puede ejecutarla.
-    tabla-1003/linea-361/bit-uxn · Bit UXN, en la línea 361 del marco 0x1003: 1
-      Bit 54. Los programas no pueden ejecutarla.
-  tabla-1003/linea-362 · Línea 362 del marco 0x1003: Página en el marco 0xabf, para leer y ejecutar (0x20000000abfcc3)
-    Son 64 bits en la dirección física 0x1003b50, y valen para 4 KiB de direcciones.
-    apunta → ram/marco-abf: Es la página que se buscaba.
-    tabla-1003/linea-362/bit-valida · Bit de válida, en la línea 362 del marco 0x1003: 1
-      Bit 0. La línea vale.
-    tabla-1003/linea-362/bit-tipo · Bit de tipo, en la línea 362 del marco 0x1003: 1
-      Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
-    tabla-1003/linea-362/bit-ap-1 · Bit `AP[1]`, de usuario, en la línea 362 del marco 0x1003: 1
-      Bit 6. Los programas pueden entrar.
-    tabla-1003/linea-362/bit-ap-2 · Bit `AP[2]`, de solo lectura, en la línea 362 del marco 0x1003: 1
-      Bit 7. No se puede escribir.
-    tabla-1003/linea-362/bit-af · Bit AF, de acceso, en la línea 362 del marco 0x1003: 1
-      Bit 10. La página se puede usar.
-    tabla-1003/linea-362/bit-ng · Bit nG, de no global, en la línea 362 del marco 0x1003: 1
-      Bit 11. La traducción es de un solo proceso.
-    tabla-1003/linea-362/bit-pxn · Bit PXN, en la línea 362 del marco 0x1003: 1
-      Bit 53. El sistema operativo no puede ejecutarla.
-    tabla-1003/linea-362/bit-uxn · Bit UXN, en la línea 362 del marco 0x1003: 0
-      Bit 54. Los programas pueden ejecutarla.
 ram · Marcos con datos: 5 marcos, 0 libres
   La parte de la RAM donde están las páginas de los procesos. Las tablas también están en la RAM, en otros marcos.
   ram/marco-abc · Marco 0xabc: «x = 42», de A
@@ -295,6 +208,7 @@ cuentas · Cuentas: 11 líneas de tablas leídas para llegar a 6 datos
   Las tablas están en la RAM: leer una línea cuesta lo mismo que leer un dato, salvo que esté en una caché.
   Accesos pedidos: 13
   Líneas de tablas leídas: 11
+  Líneas que no ha hecho falta leer: 33
   Datos leídos o escritos: 6
   Aciertos en la TLB pequeña: 2
   Aciertos en la TLB grande: 0

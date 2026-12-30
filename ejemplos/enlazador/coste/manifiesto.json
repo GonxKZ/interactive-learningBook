@@ -1,0 +1,32 @@
+{
+  "id": "enlazador/coste",
+  "titulo": "Cuántas direcciones hay que rellenar al arrancar",
+  "archivos": [
+    "hola.c"
+  ],
+  "pasos": [
+    {
+      "id": "cuantas",
+      "titulo": "Relocalizaciones antes de empezar",
+      "orden": "gcc -std=c23 -O2 hola.c -o hola\nfor p in ./hola \"python3 -c 0\" \"clang --version\"; do\n  echo \"$p:\"; LD_DEBUG=statistics $p 2>&1 |\n    grep -E ' number of (relative )?relocations:' | head -2 |\n    sed 's/^.*number of/ /'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "relative relocations"
+        }
+      }
+    },
+    {
+      "id": "bibliotecas",
+      "titulo": "Cuántos archivos carga cada uno",
+      "orden": "for p in ./hola python3 clang; do\n  echo \"$p: $(ldd $(which $p) | wc -l)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang: "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

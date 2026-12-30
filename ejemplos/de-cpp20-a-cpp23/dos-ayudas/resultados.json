@@ -1,0 +1,82 @@
+{
+  "id": "de-cpp20-a-cpp23/dos-ayudas",
+  "huella": "578d71394f24f62043096a7ea793df11e86a03a94f9eaec9eec1067448272a75",
+  "huellas": {
+    "manifiesto": "d249a8ef82d9262b7b6155e6a5fa6ba9dc9ff81e4a5b92bff750bb7ad97c3a69",
+    "archivos": [
+      {
+        "nombre": "precio.cpp",
+        "huella": "74a63f604ad83020e0b0e7331a4121a19732cb645bffd7e23f4eeb00c639775f"
+      },
+      {
+        "nombre": "nota.cpp",
+        "huella": "5834aa44792d8aadf74b3b2e0e86f7b78a09bb4d75ddec59e5304b3df353616d"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "4c64e3fa532f700f8d6ec743c77d3f59b63e53ccd63e30eb8f9013fad9af971a"
+      },
+      {
+        "nombre": "precio.cppm",
+        "huella": "7c1c0777623b576062ec6e4d646555358b7eaf3a032e6fd25c4068647dbac1a1"
+      },
+      {
+        "nombre": "nota.cppm",
+        "huella": "7501423864db0a0d31031b1dec8d49b22faddc00e3af1668f4e3e949e5db0ba9"
+      },
+      {
+        "nombre": "principal-modulos.cpp",
+        "huella": "a76b6f63c9776ae9fc6c1fe3bd6cf99d4f6347027485d43d8bd333f63c0ad33b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:33:03.015Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "corriente",
+      "orden": "g++ -std=c++23 -Wall -Wextra precio.cpp nota.cpp principal.cpp -o principal && ./principal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "precio de 9,8: 9\nnota de 9,8:   9\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "g++ -std=c++23 -Wall -Wextra nota.cpp precio.cpp principal.cpp -o principal && ./principal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "precio de 9,8: 10\nnota de 9,8:   10\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 precio.cpp nota.cpp principal.cpp -o principal && ./principal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "precio de 9,8: 9\nnota de 9,8:   10\n",
+      "errores": ""
+    },
+    {
+      "id": "modulos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ precio.cppm && g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ nota.cppm && g++ -std=c++23 -Wall -Wextra -fmodules principal-modulos.cpp precio.o nota.o -o principal && ./principal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "precio de 9,8: 9\nnota de 9,8:   10\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ precio.cppm && g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ nota.cppm && nm -C precio.o nota.o | grep -o \"redondea.*\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "redondea@precio(double)\nredondea@nota(double)\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "funciones/tres-bases",
+  "titulo": "Una clase con tres partes",
+  "archivos": [
+    "bases.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En los dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra bases.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra bases.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lucir 16"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Con las bases en otro orden",
+      "orden": "sed -i 's/Pieza, Sonido, Luz/Sonido, Pieza, Luz/' bases.cpp && grep Enemigo bases.cpp | head -1 && g++ -std=c++23 -Wall -Wextra bases.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sonar 8"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

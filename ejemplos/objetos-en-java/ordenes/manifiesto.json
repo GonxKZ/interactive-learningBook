@@ -1,0 +1,10 @@
+{
+  "id": "objetos-en-java/ordenes",
+  "titulo": "Los mismos campos en los 24 órdenes",
+  "archivos": ["escribe.py", "Medida.java"],
+  "pasos": [
+    { "id": "c", "titulo": "En C, cuántos órdenes dan cada tamaño", "orden": "python3 escribe.py && gcc -std=c23 -Wall -Wextra ordenes.c -o ordenes && ./ordenes | sort -n | uniq -c", "espera": { "clase": "exito", "salida": { "contiene": "24" } } },
+    { "id": "java", "titulo": "En Java", "orden": "python3 escribe.py && javac Ordenes.java && java Ordenes | sort -n | uniq -c", "espera": { "clase": "exito", "salida": { "contiene": "32" } } }
+  ],
+  "determinista": true
+}

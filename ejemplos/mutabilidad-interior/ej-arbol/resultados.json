@@ -1,0 +1,41 @@
+{
+  "id": "mutabilidad-interior/ej-arbol",
+  "huella": "976534593799749b7a345225e3d9cd749cf6568847ece26df59c7189e5021b24",
+  "huellas": {
+    "manifiesto": "341bb5d4bf49fffee4c38635a532b0d3661853d1fdcd4eceef3ea1606bd4356e",
+    "archivos": [
+      {
+        "nombre": "fuga.rs",
+        "huella": "e57164bda48dac1b8578c9942bef41f90306f20a983164515701e4cafe3120f6"
+      },
+      {
+        "nombre": "arreglada.rs",
+        "huella": "0b0bd8b0515d2f30263e97a0b5b9b56da2c6d582fd3a41b0ec68fd4af2c58642"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:02:33.070Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "fuga",
+      "orden": "rustc --edition 2024 fuga.rs && ./fuga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casa/fotos/playa\ncasa/fotos\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglada",
+      "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casa/fotos/playa\nse destruye casa\nfotos\nse destruye fotos\nse destruye playa\n",
+      "errores": ""
+    }
+  ]
+}

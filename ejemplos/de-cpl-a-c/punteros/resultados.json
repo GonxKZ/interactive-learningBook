@@ -1,0 +1,29 @@
+{
+  "id": "de-cpl-a-c/punteros",
+  "huella": "9259653df8d37d104f04dfdaec766d33c85d6e3b2863c94b3e71daeef553f12f",
+  "huellas": {
+    "manifiesto": "e60a07ac23077d2d4fa598c3bb4731eb00131778b6279b8712bd5fec55b592e3",
+    "archivos": [
+      {
+        "nombre": "directorio.c",
+        "huella": "e23038fafacb5ecb72f16248d2f212b0ff9d1bf6a2db20cc64bc9bafd85de541"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:37:00.975Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra directorio.c -o directorio && ./directorio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en C:  16 bytes, inodo 42, nombre «notas»\nen NB: el puntero al nombre valdría 28526, que son las letras «no»\nnombre mide 14 bytes, y nombre + 0, 8\nnombre[2] y *(p + 2): t t\n",
+      "errores": ""
+    }
+  ]
+}

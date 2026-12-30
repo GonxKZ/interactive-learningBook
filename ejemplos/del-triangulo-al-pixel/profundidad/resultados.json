@@ -1,0 +1,73 @@
+{
+  "id": "del-triangulo-al-pixel/profundidad",
+  "huella": "c281f4fba053220f5d67f0a9b740025b63b82b71cc3abecd28cf972c92b62659",
+  "huellas": {
+    "manifiesto": "b78b08f9df0c1e2e441d0429308436f793b6ca2fa645cd341b56ab90e17c9001",
+    "archivos": [
+      {
+        "nombre": "gl.hpp",
+        "huella": "14d109e7e1eaf26f31760e7e68bb0bd2bc82f9b9300f276d78d04dd379f39d13"
+      },
+      {
+        "nombre": "entorno.sh",
+        "huella": "144a6d6d054883e6d38bc66e54814080299ce11f4f8cc0e2d2fea5923d3039cf"
+      },
+      {
+        "nombre": "precision.cpp",
+        "huella": "efb05189544a67f317fc0dde45b68e114a90d1e00853da5929e8a059bb3d32d9"
+      },
+      {
+        "nombre": "pelea.cpp",
+        "huella": "e23002b1abd6b7cdc322642893bb5c5f36ec07048960b7d1356ccfa627e2b45f"
+      },
+      {
+        "nombre": "reves.cpp",
+        "huella": "999afbd1730fa38452ab9306b4139fb7e4bb9437e1a8c1ee53284c048d4a8674"
+      },
+      {
+        "nombre": "antes.cpp",
+        "huella": "420800906a47ef93b0ce399bf475b6124358e40fec58dc3f9075eb6101efc31c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:34:23.443Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "precision",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror precision.cpp -o precision && ./precision",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                          cerca a 10 cm              cerca a 1 m\n        a      usados    un paso son      usados    un paso son\n    0.5 m     80.01 %      0.0001 mm                   no se ve\n      1 m     90.01 %      0.0006 mm      0.00 %      0.0001 mm\n     10 m     99.01 %      0.0596 mm     90.09 %      0.0060 mm\n    100 m     99.91 %      5.9602 mm     99.10 %      0.5955 mm\n    900 m    100.00 %    483.2325 mm     99.99 %     48.2341 mm\n",
+      "errores": ""
+    },
+    {
+      "id": "pelea",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror pelea.cpp -o pelea && ./pelea",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "plano cercano a 10 cm\na 50 m                     a 200 m                    a 800 m\n########################   .#######.#######.######.   #.................#.....\n########################   ###.######..######..####   #.................#.....\n########################   #####.#######.#######.##   ..................#.....\n########################   .#######.######..######.   .................#......\n########################   ##..######.#######.#####   .................#......\n########################   #####.#######.######..##   ................#.......\n########################   .######..######.#######.   ................#.......\n########################   ##.#######.#######.#####   ................#.......\n########################   #####.######..######.###   ...............#........\nplano cercano a 1 m\na 50 m                     a 200 m                    a 800 m\n########################   ########################   ..#.#.#.#.##.#.#.#.#.##.\n########################   ########################   #.#.#.##.#.#.#.#.##.#.#.\n########################   ########################   #.##.#.#.#.#.##.#.#.#.#.\n########################   ########################   .#.#.#.#.##.#.#.#.#..#.#\n########################   ########################   .#.#..#.#.#.#.##.#.#.#.#\n########################   ########################   #.#.#.#.#.##.#.#.#.#.##.\n########################   ########################   #.#.#.##.#.#.#.#.##.#.#.\n########################   ########################   #.##.#.#.#.#.##.#.#.#.#.\n########################   ########################   .#.#.#.#..#.#.#.#.#..#.#\n",
+      "errores": ""
+    },
+    {
+      "id": "reves",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror reves.cpp -o reves && ./reves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un paso son, en mm, con el plano cercano a 10 cm\n\n        a      24 bits     con decimales       y del revés\n      1 m       0.0006            0.0006            0.0001\n     10 m       0.0596            0.0596            0.0009\n    100 m       5.9602            5.9602            0.0058\n    900 m     483.2325          483.2325            0.0074\n",
+      "errores": ""
+    },
+    {
+      "id": "antes",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror antes.cpp -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 capas de 65536 píxeles\nnormal                  de cerca a lejos   65536, de lejos a cerca  655360\nescribe la profundidad  de cerca a lejos  655360, de lejos a cerca  655360\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "traits-y-sfinae/fabricar",
+  "titulo": "Tipos que salen de otros",
+  "determinista": true,
+  "archivos": [
+    "fabricar.cpp",
+    "deshacer.cpp",
+    "signos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fabricar",
+      "titulo": "Las ocho comprobaciones y dos mayores, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra fabricar.cpp -o fabricar && ./fabricar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 7"
+        }
+      }
+    },
+    {
+      "id": "fabricar-clang",
+      "titulo": "Las ocho comprobaciones y dos mayores, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fabricar.cpp -o fabricar && ./fabricar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 7"
+        }
+      }
+    },
+    {
+      "id": "deshacer",
+      "titulo": "La media de unas notas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra deshacer.cpp -o deshacer && ./deshacer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7.5 0.75"
+        }
+      }
+    },
+    {
+      "id": "deshacer-clang",
+      "titulo": "La media de unas notas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra deshacer.cpp -o deshacer && ./deshacer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7.5 0.75"
+        }
+      }
+    },
+    {
+      "id": "signos",
+      "titulo": "El mayor de −1 y 1U, con GCC",
+      "orden": "g++ -std=c++23 signos.cpp -o signos && ./signos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4294967295"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que avisa GCC",
+      "orden": "g++ -std=c++23 -Wextra -c signos.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wsign-compare]"
+      }
+    },
+    {
+      "id": "signos-clang",
+      "titulo": "El mayor de −1 y 1U, con Clang",
+      "orden": "clang++ -std=c++23 signos.cpp -o signos && ./signos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4294967295"
+        }
+      }
+    },
+    {
+      "id": "aviso-clang",
+      "titulo": "Lo que avisa Clang",
+      "orden": "clang++ -std=c++23 -Wextra -c signos.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wsign-compare]"
+      }
+    }
+  ]
+}

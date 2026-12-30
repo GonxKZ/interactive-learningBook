@@ -6,7 +6,7 @@ import { LETRA_MINIMA } from '#dominio/anatomia/camara.ts';
 import type { Estampa } from '../anatomia/estampa.ts';
 import { piezasDe, rotulosDe } from './escena.ts';
 import type { Escena } from './escena.ts';
-import { cuerposDe, Dibujo } from './pintar.tsx';
+import { anchoParaSuNumero, cuerposDe, Dibujo } from './pintar.tsx';
 import type { VinculoPintado } from './pintar.tsx';
 
 /** Anchura en píxeles a la que un cuerpo del lienzo se ve a `LETRA_MINIMA`. */
@@ -28,17 +28,26 @@ export function anchoMinimoDe(escena: Escena): number {
  * de contenedor. Con JavaScript lo decide la cámara, que además sabe cuánto se ha acercado.
  */
 export function estiloDeLegibilidad(escena: Escena, lamina: string): string {
-  const dentro = `.lamina[data-lamina="${lamina}"]:not([data-viva])`;
-  // El dibujo nunca es más estrecho que su anchura mínima: lo que se lee a esa anchura se lee siempre.
+  const suya = `.lamina[data-lamina="${lamina}"]:not([data-viva])`;
+  // En su propia página, el dibujo nunca es más estrecho que su anchura mínima: lo que se lee a esa anchura se
+  // lee siempre. En una página del libro entra entero, y puede ser más estrecho.
   const minimo = anchoMinimoDe(escena);
-  return cuerposDe(escena)
+  const nombres = cuerposDe(escena)
     .map((cuerpo) => ({ cuerpo, umbral: anchoParaLeer(escena, cuerpo) }))
-    .filter(({ umbral }) => umbral > minimo)
-    .map(
-      ({ cuerpo, umbral }) =>
-        `@container (width < ${String(umbral)}px){${dentro} [data-cuerpo="${String(cuerpo)}"]{visibility:hidden}}`,
-    )
-    .join('');
+    .map(({ cuerpo, umbral }) => {
+      const dentro = umbral > minimo ? suya : `.paginas ${suya}`;
+      const con = (atributo: string): string => `${dentro} [${atributo}="${String(cuerpo)}"]`;
+      return `@container (width < ${String(umbral)}px){${con('data-cuerpo')}{visibility:hidden}${con('data-en-vez-de')}{visibility:visible}}`;
+    });
+  // Van detrás: el número de una pieza que se quita se quita con ella.
+  const sinSitio = piezasDe(escena.elementos).flatMap(
+    (pieza) => anchoParaSuNumero(pieza, escena.ancho) ?? [],
+  );
+  const piezas = [...new Set(sinSitio)].map((ancho) => {
+    const sin = `.paginas ${suya} [data-cabe-desde="${String(ancho)}"]`;
+    return `@container (width < ${String(ancho)}px){${sin},${sin} *{visibility:hidden}}`;
+  });
+  return [...nombres, ...piezas].join('');
 }
 
 export function estampar(escena: Escena, lamina: string, vinculos: readonly VinculoPintado[]): Estampa {

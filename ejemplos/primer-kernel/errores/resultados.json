@@ -1,0 +1,38 @@
+{
+  "id": "primer-kernel/errores",
+  "huella": "4c510208b85ba1f9f776d334c51d7a0e814a2f6797af42a2b338250b629ee065",
+  "huellas": {
+    "manifiesto": "273b4b1f586d83ad71d32a0e01e5f65463605459a79a3784e10889b89dbfafe3",
+    "archivos": [
+      {
+        "nombre": "errores.cu",
+        "huella": "92e49a0c7b9b0699078d85028e8b8c50fdfe24be199ed94a349ad0cba8fe6b41"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:52:58.253Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "configuracion",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 errores.cu -o errores && ./errores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cudaDeviceSynchronize    cudaSuccess\ncudaGetLastError         cudaErrorInvalidValue\ncudaGetLastError         cudaSuccess\n",
+      "errores": ""
+    },
+    {
+      "id": "dentro",
+      "orden": "./errores dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cudaGetLastError         cudaSuccess\ncudaDeviceSynchronize    cudaErrorIllegalAddress\ncudaGetLastError         cudaErrorIllegalAddress\ncudaMalloc               cudaErrorIllegalAddress\n",
+      "errores": ""
+    }
+  ]
+}

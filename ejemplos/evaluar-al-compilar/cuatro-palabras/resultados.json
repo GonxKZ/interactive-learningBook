@@ -1,0 +1,53 @@
+{
+  "id": "evaluar-al-compilar/cuatro-palabras",
+  "huella": "94eb8136e49751bfade967bdd4817375ae3c501395d7f73d20c222f5e0fdf7f5",
+  "huellas": {
+    "manifiesto": "89882087bd645a42b291af00c4417206fd7b36b973bf6a6fc28c6a632ba5ea01",
+    "archivos": [
+      {
+        "nombre": "cambiar.cpp",
+        "huella": "1a8943f4be108b7a183f583973d56d0ddb3aaedd53fd0462479156a7ad057da3"
+      },
+      {
+        "nombre": "leer.cpp",
+        "huella": "93926d6222e012cb26a7d1c756c5db52db98951ca52c8abea9b0737f21da60f9"
+      },
+      {
+        "nombre": "tamano.cpp",
+        "huella": "c278d826fa0f2b75c05f165e463cd7b5e2c193ddba28626e48b9e1853294e933"
+      },
+      {
+        "nombre": "llamar.cpp",
+        "huella": "1e4d88d917ba39ab7b053bb2f6c8221e5d5470d9d909bb4451fc318c43ad71da"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "27a9bf27d3ed20ee5d15f1f37ba6711340f1ee690cc99cc32a46c32f16211480"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:29:12.837Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "COMPILADOR=g++ bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                    const     constexpr constinit consteval\nvidas = 2;                          no         no         sí         no         \nPALABRA int vidas = leer();         sí         no         no         no         \nint corazones[vidas];               sí         sí         no         no         \nPALABRA int doble(int n)            sí         sí         no         no         \n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "COMPILADOR=clang++ bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                    const     constexpr constinit consteval\nvidas = 2;                          no         no         sí         no         \nPALABRA int vidas = leer();         sí         no         no         no         \nint corazones[vidas];               sí         sí         no         no         \nPALABRA int doble(int n)            sí         sí         no         no         \n",
+      "errores": ""
+    }
+  ]
+}

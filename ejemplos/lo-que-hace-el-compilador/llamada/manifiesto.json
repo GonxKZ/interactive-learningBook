@@ -1,0 +1,224 @@
+{
+  "id": "lo-que-hace-el-compilador/llamada",
+  "titulo": "Una función de una línea en otro archivo",
+  "archivos": [
+    "cuentas.hpp",
+    "cuentas.cpp",
+    "sumas.hpp",
+    "sumas.cpp",
+    "medir.hpp",
+    "medir.cpp",
+    "dos-totales.cpp",
+    "cadena.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "separados",
+      "titulo": "Cada archivo por su lado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp sumas.cpp cuentas.cpp -o separados && ./separados double",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1[123]\\.\\d ciclos"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "juntos",
+      "titulo": "Con `-flto`",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -flto=auto medir.cpp sumas.cpp cuentas.cpp -o juntos && ./juntos double",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^3\\.\\d ciclos"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "El bucle, con la llamada",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel separados | c++filt |\n  sed -n '/<suma(double/,/^$/p' | grep -v '^$\\|nop\\|endbr64\\|xchg' |\n  sed -n '/movsd  xmm0,QWORD PTR \\[rbx\\]/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "bucle-junto",
+      "titulo": "El bucle, sin ella",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel juntos | c++filt |\n  sed -n '/<suma(double/,/^$/p' | grep -v '^$\\|nop\\|endbr64\\|xchg' |\n  sed -n '/movupd/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mulpd"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "enteros",
+      "titulo": "La misma suma, con enteros",
+      "orden": "./separados int && ./juntos int",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^[56]\\.\\d ciclos por vuelta\\n[01]\\.\\d ciclos"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "windows",
+      "titulo": "Con la convención de Windows",
+      "orden": "./separados windows",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^[56]\\.\\d ciclos"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "bucle-windows",
+      "titulo": "El mismo bucle, con la convención de Windows",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel separados | c++filt |\n  sed -n '/<suma_en_windows/,/^$/p' | grep -v '^$\\|nop\\|endbr64\\|xchg' |\n  sed -n '/movsd  xmm0,QWORD PTR \\[rbx\\]/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "xmm6"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "partes",
+      "titulo": "Cada parte del bucle por su lado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mno-red-zone cadena.cpp -o cadena && ./cadena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sumar: +1[123]\\.\\d ciclos por vuelta\\nsolo sumar: +3\\.\\d ciclos por vuelta\\nsolo llamar: +[4567]\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "dos-totales",
+      "titulo": "Con dos totales",
+      "orden": "g++ -std=c++23 -O2 -nostdlib -Wl,--entry=0 dos-totales.cpp cuentas.cpp -o dos-totales\nobjdump -d --no-show-raw-insn --no-addresses -M intel dos-totales | c++filt | sed \"s/(double const.*int)//\" > dos-totales.s\nfor f in suma_con_pesos suma_con_pesos_en_windows; do\n  echo \"$f\"\n  sed -n \"/^<$f>/,/ret/p\" dos-totales.s | sed -n \"/movsd .*PTR .r[bs]/,/jne/p\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "xmm8"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "no-se-ve",
+      "titulo": "Por qué no se inserta",
+      "orden": "g++ -std=c++23 -O2 -fopt-info-inline-missed -c sumas.cpp 2>&1 | grep double",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "function body not available"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "objeto",
+      "titulo": "Lo que hay en el archivo objeto",
+      "orden": "g++ -std=c++23 -O2 -c cuentas.cpp -o normal.o\ng++ -std=c++23 -O2 -flto -c cuentas.cpp -o con-lto.o\nfor o in normal con-lto; do\n  echo \"$o.o: $(objdump -d $o.o | grep -c ret) instrucciones ret, $(readelf -SW $o.o | grep -c gnu.lto) secciones de LTO\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con-lto.o: 0 instrucciones ret"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "El resumen de ThinLTO",
+      "orden": "clang++ -std=c++23 -O2 -flto=thin -c sumas.cpp cuentas.cpp medir.cpp\nllvm-dis -o - cuentas.o | grep \"^^.*Z8cuadradod\" | grep -oE 'name: \"[^\"]*\"|insts: [0-9]+|noInline: [01]'\nllvm-dis -o - sumas.o | grep \"^^.*Z4sumaPKdi\" | grep -oE 'name: \"[^\"]*\"|insts: [0-9]+|calls: .*callee: [^,]*'\nllvm-dis -o - sumas.o | grep \"^^2 \"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "insts: 2"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "importa",
+      "titulo": "Lo que decide el enlazado fino",
+      "orden": "clang++ -O2 -flto=thin -fuse-ld=lld -Wl,-mllvm,-print-imports sumas.o cuentas.o medir.o -o fino 2>&1 | c++filt\n./fino double",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Import"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "separados",
+    "pregunta": "¿Cuánto cuesta una llamada que no se puede insertar?",
+    "magnitud": "Ciclos por vuelta",
+    "unidad": "ciclos",
+    "variable": "Dónde está la función y con qué convención se la llama",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite cien veces y se apunta la más corta.",
+      "La suma va encadenada, y no puede bajar de lo que tarda una suma de decimales, que en este procesador son 3 ciclos."
+    ]
+  }
+}

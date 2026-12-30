@@ -1,0 +1,13 @@
+---
+/** El nombre de una capa: a qué profundidad está y qué la distingue de sus hermanas. */
+import { NOMBRES } from './palabras.ts';
+import type { CapaPreparada } from './preparar.ts';
+
+interface Props {
+  capa: CapaPreparada;
+}
+const { capa } = Astro.props;
+const nombre = NOMBRES[capa.profundidad];
+---
+
+<b>{nombre.charAt(0).toUpperCase() + nombre.slice(1)}</b> <span>{capa.variante}</span>

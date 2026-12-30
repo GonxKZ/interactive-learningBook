@@ -1,0 +1,54 @@
+{
+  "id": "tipos-con-significado/porcentaje",
+  "huella": "5dbaafec4f5f1943ef7e030aa0d710864079fc302d5320c282e5ed54f5d1359d",
+  "huellas": {
+    "manifiesto": "95dc1ad3f98d3e0d7bdb1e6aa9e79e1453c5116f55cc84d84e80f113f66affeb",
+    "archivos": [
+      {
+        "nombre": "porcentaje.cpp",
+        "huella": "c56c329f4db035d38f0569f782a2cb19cf58ad5b42cb206f107a9d04cf0634c2"
+      },
+      {
+        "nombre": "directo.cpp",
+        "huella": "bb6346bbd9c4db08a0f05321af2ba66a99224677b316d900bf05071ac8fc0a1e"
+      },
+      {
+        "nombre": "literal.cpp",
+        "huella": "675932f4da752af4f4d164123bddd5f45214400224011d3a941b0c2e66349673"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:53:00.743Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra porcentaje.cpp -o porcentaje && ./porcentaje; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  -1  no es un porcentaje\n   0  vale 0\n 100  vale 100\n 101  no es un porcentaje\n  -1  no es un porcentaje\n   0  vale 0\n 100  vale 100\n 101  no es un porcentaje\n",
+      "errores": ""
+    },
+    {
+      "id": "directo",
+      "orden": "g++ -std=c++23 -Wall -Wextra directo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "directo.cpp: In function ‘int main()’:\ndirecto.cpp:17:21: error: ‘Porcentaje::Porcentaje(int)’ is private within this context\n   17 |     Porcentaje p{130};\n      |                     ^\ndirecto.cpp:12:14: note: declared private here\n   12 |     explicit Porcentaje(int valor) : valor_{valor} {}\n      |              ^~~~~~~~~~\n"
+    },
+    {
+      "id": "literal",
+      "orden": "clang++ -std=c++23 -c literal.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "literal.cpp:11:22: error: constexpr variable 'mal' must be initialized by a constant expression\n   11 | constexpr Porcentaje mal = porciento(130);\n      |                      ^     ~~~~~~~~~~~~~~\nliteral.cpp:6:27: note: subexpression not valid in a constant expression\n    6 |     if (v < 0 || v > 100) throw \"un porcentaje va de 0 a 100\";\n      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nliteral.cpp:11:28: note: in call to 'porciento(130)'\n   11 | constexpr Porcentaje mal = porciento(130);\n      |                            ^~~~~~~~~~~~~~\nliteral.cpp:11:28: error: call to consteval function 'porciento' is not a constant expression\n   11 | constexpr Porcentaje mal = porciento(130);\n      |                            ^\nliteral.cpp:6:27: note: subexpression not valid in a constant expression\n    6 |     if (v < 0 || v > 100) throw \"un porcentaje va de 0 a 100\";\n      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nliteral.cpp:11:28: note: in call to 'porciento(130)'\n   11 | constexpr Porcentaje mal = porciento(130);\n      |                            ^~~~~~~~~~~~~~\n2 errors generated.\n"
+    }
+  ]
+}

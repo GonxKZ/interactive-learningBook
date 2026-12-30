@@ -1,0 +1,29 @@
+{
+  "id": "construir-y-destruir/medio-construido",
+  "huella": "cbc6a9b8678087fd2178542a3ba344d6e3f6d08f87eb89e44af02630bd84241e",
+  "huellas": {
+    "manifiesto": "87490b82f856c8b784bdbc83fda9985e2e319bd694375f4cec119ee88cd87435",
+    "archivos": [
+      {
+        "nombre": "medio.cpp",
+        "huella": "a1ecd448fcaa4e6e2bb5e7fd285cf7d49d0e516fa0e30f128d15ee90b0725553"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:24:15.804Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra medio.cpp -o medio && ./medio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un reloj entero\n  nace la base\n  nace la caja\n  nace el muelle\n  nace las agujas\n  cuerpo de Reloj\n  destructor de Reloj\n  muere las agujas\n  muere el muelle\n  muere la caja\n  muere la base\nun reloj con el muelle roto\n  nace la base\n  nace la caja\n  el muelle lanza\n  muere la caja\n  muere la base\nno hay reloj\n",
+      "errores": ""
+    }
+  ]
+}

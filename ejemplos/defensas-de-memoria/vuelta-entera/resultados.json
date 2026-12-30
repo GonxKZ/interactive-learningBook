@@ -1,0 +1,37 @@
+{
+  "id": "defensas-de-memoria/vuelta-entera",
+  "huella": "2edb97605221a53da99d3619870dde032ceee171a711489c2f884dd4d3141411",
+  "huellas": {
+    "manifiesto": "ece19b906be750336fff690f1c162e3d9c8634db282201e1a9f8c3e82bc0a9c7",
+    "archivos": [
+      {
+        "nombre": "tabla.c",
+        "huella": "9634be2546d18d2f6d3f11eff3e277398858c1233cb09ee6efa906a94632d649"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:20:07.077Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-jubilar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra tabla.c -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el de ana, 00000000: no está\nel de bruno, 00010000: bruno\n65 534 altas y bajas después\nel de ana, 00000000: carla\n",
+      "errores": ""
+    },
+    {
+      "id": "jubilando",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -DJUBILA tabla.c -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el de ana, 00000000: no está\nel de bruno, 00010000: bruno\n65 534 altas y bajas después\nel de ana, 00000000: no está\n",
+      "errores": ""
+    }
+  ]
+}

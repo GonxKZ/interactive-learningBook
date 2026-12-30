@@ -1,0 +1,45 @@
+{
+  "id": "cpython-en-marcha/especializa",
+  "titulo": "Cuándo cambia una instrucción",
+  "archivos": [
+    "cuando.py",
+    "tipos.py",
+    "bucle.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuando",
+      "titulo": "Contar las llamadas",
+      "orden": "python3 cuando.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tras 53 con decimales: BINARY_OP_ADD_FLOAT"
+        }
+      }
+    },
+    {
+      "id": "tipos",
+      "titulo": "Según lo que se sume",
+      "orden": "python3 tipos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1] + [2]:   BINARY_OP"
+        }
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "Un bucle entero",
+      "orden": "python3 bucle.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LOAD_GLOBAL    LOAD_GLOBAL_MODULE\nBINARY_OP      BINARY_OP_MULTIPLY_INT"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

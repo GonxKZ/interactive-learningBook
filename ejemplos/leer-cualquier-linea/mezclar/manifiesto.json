@@ -1,0 +1,30 @@
+{
+  "id": "leer-cualquier-linea/mezclar",
+  "titulo": "Cuatro conclusiones que salen mal",
+  "determinista": true,
+  "archivos": [
+    "mezclar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mezclar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1. copia"
+        }
+      }
+    },
+    {
+      "id": "mezclar-clang",
+      "titulo": "Con Clang, que avisa de la línea 23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "changes value from 2.9 to 2"
+      }
+    }
+  ]
+}

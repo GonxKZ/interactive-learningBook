@@ -1,0 +1,49 @@
+{
+  "id": "rx-maximo-por-tipo",
+  "titulo": "Una plantilla y las dos funciones que salen de ella",
+  "archivo": "maximo.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "bytes-o2",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "template int maximo(int, int);",
+      "texto": "Pide que se genere la función de `int` aunque en este archivo no la use nadie."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "a < b ? b : a",
+      "texto": "La misma línea para los dos tipos. El `<` de los enteros y el de los `double` son instrucciones distintas."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "return a < b ? b : a;",
+      "contiene": "cmovge",
+      "texto": "Elige sin saltar. `b` ya está en el resultado, y `a` se copia encima solo si la comparación ha dado que no es menor."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "return a < b ? b : a;",
+      "contiene": "maxsd",
+      "texto": "El procesador tiene una instrucción que da el mayor de dos `double`, y el compilador ha reconocido la línea."
+    }
+  ]
+}

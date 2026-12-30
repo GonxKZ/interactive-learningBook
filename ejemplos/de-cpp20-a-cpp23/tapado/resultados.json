@@ -1,0 +1,29 @@
+{
+  "id": "de-cpp20-a-cpp23/tapado",
+  "huella": "c72e9c420d01251767366d0d76045e667580a401fe96294563b4fc2eab6f3d98",
+  "huellas": {
+    "manifiesto": "f1570874e1570910a98c266574e0e7cf7ef079faa5044acd7f911ffc7fc9e87d",
+    "archivos": [
+      {
+        "nombre": "tapado.cpp",
+        "huella": "91c2abd782f65d505bc7bae9ed18d47e402ed1f93d8f3376f85dfb84e62cfced"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:11:06.366Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tapado.cpp -o tapado && ./tapado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mira       3\nmira_bien  100\n",
+      "errores": ""
+    }
+  ]
+}

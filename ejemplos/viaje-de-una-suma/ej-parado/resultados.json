@@ -1,0 +1,29 @@
+{
+  "id": "viaje-de-una-suma/ej-parado",
+  "huella": "8f3df6d4194ac5791011e334fb59710353d04f60b403610447697dc29369be0d",
+  "huellas": {
+    "manifiesto": "347c46107a42197dffb7a7cc391f8600586bbe84d1875e9a230a34f63cfe4e6b",
+    "archivos": [
+      {
+        "nombre": "parado.c",
+        "huella": "37fa46f0870511ef5f17dff2ab76b8dc9e9bdb6ceb9448d172dc8b5491cbb0c3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:39:08.680Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "parado",
+      "orden": "gcc -std=c23 -O2 -Wall parado.c -o parado && ./parado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llega a 16777216 en la vuelta 33546095\nal final: 16777216, y la suma exacta es 33557630\n",
+      "errores": ""
+    }
+  ]
+}

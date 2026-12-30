@@ -1,0 +1,61 @@
+---
+/** Un tema que atraviesa la historia: sus momentos en una tira de tiempo y las obras por las que entrar en él. */
+import { claveDeTema } from '#aplicacion/biblioteca/catalogo.ts';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Hiperarista } from '#dominio/hipergrafo/hipergrafo.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import Cronologia from '#ui/editorial/Cronologia.astro';
+import Editorial from '#ui/editorial/Editorial.astro';
+import Obras from '#ui/historia/Obras.astro';
+import '#ui/historia/historia.css';
+
+interface Props {
+  tema: Hiperarista;
+  anterior: Hiperarista | undefined;
+  siguiente: Hiperarista | undefined;
+}
+export async function getStaticPaths() {
+  const temas = (await abrirLibro()).biblioteca.hipergrafo.hiperaristas;
+  return temas.map((tema, lugar) => ({
+    params: { tema: tema.id },
+    props: { tema, anterior: temas[lugar - 1], siguiente: temas[lugar + 1] },
+  }));
+}
+const { tema, anterior, siguiente } = Astro.props;
+const libro = await abrirLibro();
+const { biblioteca } = libro;
+const raiz = import.meta.env.BASE_URL;
+const hitos = new Map(biblioteca.hipergrafo.hitos.map(({ id, anio }) => [id, anio]));
+const anios = tema.hitos.flatMap((id) => hitos.get(id) ?? []);
+---
+
+<Documento titulo={tema.titulo} descripcion={tema.tema}>
+  <Libro
+    leido={1}
+    cabeceras={['Historia', 'Temas']}
+    anterior={anterior === undefined ? `${raiz}historia/` : direccionDe(`hiperarista:${anterior.id}`, raiz)}
+    siguiente={siguiente === undefined ? null : direccionDe(`hiperarista:${siguiente.id}`, raiz)}
+  >
+    <Editorial libro={libro}>
+      <header class="portadilla">
+        <p class="portadilla__volumen">
+          <a href={`${raiz}historia/`}>Historia. Temas</a>
+        </p>
+        <p class="portadilla__numero">
+          {Math.min(...anios)} a {Math.max(...anios)}
+        </p>
+        <h1>{tema.titulo}</h1>
+        <p class="portadilla__pregunta">{tema.tema}</p>
+      </header>
+      <h2 id="momentos">Sus momentos</h2>
+      <Cronologia hitos={tema.hitos} />
+      <h2 id="obras">Por dónde entrar</h2>
+      <Obras biblioteca={biblioteca} ids={tema.recursos} />
+      <p>
+        <a href={`${raiz}biblioteca/?tema=${claveDeTema(tema.id)}`}>Verlas en la biblioteca</a>
+      </p>
+    </Editorial>
+  </Libro>
+</Documento>

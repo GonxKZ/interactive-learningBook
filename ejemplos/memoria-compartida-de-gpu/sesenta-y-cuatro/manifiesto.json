@@ -1,0 +1,21 @@
+{
+  "id": "memoria-compartida-de-gpu/sesenta-y-cuatro",
+  "titulo": "Dos maneras de repartir una tesela de 64 por 64 entre los bancos",
+  "archivos": [
+    "pasadas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las pasadas al recorrerla por filas y por columnas",
+      "orden": "g++ -std=c++20 -O2 -Wall pasadas.cpp -o pasadas && ./pasadas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4096 en 4096"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

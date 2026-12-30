@@ -1,0 +1,37 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/rust",
+  "titulo": "El ratón y el observador, en Rust",
+  "archivos": [
+    "estados.rs",
+    "colgado.rs"
+  ],
+  "pasos": [
+    {
+      "id": "estados",
+      "titulo": "El ratón con un enum que lleva datos",
+      "orden": "rustc --edition 2024 -D warnings estados.rs && ./estados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un trazo de 3"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "colgado",
+      "titulo": "Cerrar la miniatura sin darla de baja",
+      "orden": "rustc --edition 2024 colgado.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0505]"
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

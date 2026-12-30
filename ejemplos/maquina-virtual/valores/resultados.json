@@ -1,0 +1,29 @@
+{
+  "id": "maquina-virtual/valores",
+  "huella": "d580ddd77905da3b22fb04376eac7e9ee91592a57932e46d9fde371398739f3e",
+  "huellas": {
+    "manifiesto": "f298189a551bdad28ff49c91324a968b829a9a270f6f9d11a338d97f52122538",
+    "archivos": [
+      {
+        "nombre": "valores.c",
+        "huella": "f29ab1bcc48320c08c6477c89f7bc246b482669684bf18690aa24fa2736ebec3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:51:17.056Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra valores.c -o valores -lm && ./valores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con etiqueta: 16 bytes\nen un double: 8 bytes\n\nun número, 3.500000\nun texto, hola\nun número, -nan\n",
+      "errores": ""
+    }
+  ]
+}

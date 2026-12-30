@@ -1,0 +1,41 @@
+{
+  "id": "memoria-global-de-gpu/alineacion",
+  "titulo": "Empezar unos bytes más allá, y sectores que no están juntos",
+  "archivos": [
+    "correr.cu",
+    "sueltos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Con los warps seguidos y con los warps repartidos por la memoria",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 correr.cu -o correr && ./correr",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +4 +5 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sueltos",
+      "titulo": "Los mismos sectores, juntos y desperdigados",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sueltos.cu -o sueltos && ./sueltos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +4096 +32 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

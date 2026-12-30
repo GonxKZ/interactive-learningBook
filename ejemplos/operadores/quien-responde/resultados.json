@@ -1,0 +1,41 @@
+{
+  "id": "operadores/quien-responde",
+  "huella": "cf5b61da6214ab3fdde794dc55ca963395309826d0a38a95d302349f3471e423",
+  "huellas": {
+    "manifiesto": "deb58d9e68455cb8990660e2e7f0e3255b0bf60604d639d230614e74cb2408cd",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "3480336bad1d8d8d2401515a4b5b075c0e2596ceb1a3223e2fa6849d8472e5a6"
+      },
+      {
+        "nombre": "otras.cpp",
+        "huella": "a97761895d4da38afb022834607cc897fa42e62b7cf180c6111078e05ea8a77f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:32:39.498Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "otras",
+      "orden": "g++ -std=c++23 -Wall -Wextra otras.cpp -o otras && ./otras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "b > a\n    20 <=> 10\ntrue\na <= 3\n    10 <=> 3\nfalse\n3 != a\n    10 == 3\ntrue\n(3 <=> a) < 0\n    10 <=> 3\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a < b\n    10 <=> 20\ntrue\na >= b\n    10 <=> 20\nfalse\na != b\n    10 == 20\ntrue\n15 < b\n    20 <=> 15\ntrue\n",
+      "errores": ""
+    }
+  ]
+}

@@ -37,27 +37,31 @@ export function tamano(paginas: number): string {
 
 const separadas = (salto: number): string => `una cada ${tamano(salto)}`;
 
-const ponerUna = (pagina: number): string =>
-  esPagina(pagina) ? `Poner la página ${direccion(pagina)}` : 'Poner una página que no existe';
+/** Si va detrás de todas, también a cuánto: de eso depende cuántas tablas comparten. */
+function ponerUna(pagina: number, paginas: readonly number[]): string {
+  if (!esPagina(pagina)) return 'Poner una página que no existe';
+  const alta = paginas.at(-1);
+  const lejos = alta === undefined || pagina <= alta ? '' : `, a ${tamano(pagina - alta)} de la más alta`;
+  return `Poner la página ${direccion(pagina)}${lejos}`;
+}
 
-function describirVarias({
-  desde,
-  cuantas: entran,
-  salto,
-}: Extract<Orden, { tipo: 'poner-varias' }>): string {
+function describirVarias(
+  { desde, cuantas: entran, salto }: Extract<Orden, { tipo: 'poner-varias' }>,
+  paginas: readonly number[],
+): string {
   if (!esCantidad(entran)) return 'Poner un número de páginas que no vale';
   if (!esCantidad(salto)) return 'Poner páginas con una separación que no vale';
-  if (entran === 1) return ponerUna(desde);
+  if (entran === 1) return ponerUna(desde, paginas);
   if (![desde, desde + (entran - 1) * salto].every(esPagina)) return 'Poner páginas que no existen';
   return `Poner ${numeroEscrito(entran)} páginas${salto === 1 ? ' seguidas' : `, ${separadas(salto)}`}`;
 }
 
-function describirOrden(orden: Orden): string {
+function describirOrden(orden: Orden, paginas: readonly number[]): string {
   switch (orden.tipo) {
     case 'poner':
-      return ponerUna(orden.pagina);
+      return ponerUna(orden.pagina, paginas);
     case 'poner-varias':
-      return describirVarias(orden);
+      return describirVarias(orden, paginas);
     case 'quitar':
       return esPagina(orden.pagina)
         ? `Quitar la página ${direccion(orden.pagina)}`
@@ -65,15 +69,15 @@ function describirOrden(orden: Orden): string {
   }
 }
 
-export function describir(accion: Accion, { tarea, guion }: Estado): string {
+export function describir(accion: Accion, { tarea, guion, paginas }: Estado): string {
   if (accion.tipo === 'seguir') {
     if (tarea === null) return 'No hay nada a medias';
     if (tarea.piso === 0) return 'Apuntar la página en la PT';
     return `Mirar la línea ${lineaDe(tarea.pagina, tarea.piso)} de la ${SIGLAS[tarea.piso]}`;
   }
-  if (accion.tipo !== 'guion') return describirOrden(accion);
+  if (accion.tipo !== 'guion') return describirOrden(accion, paginas);
   const [orden] = guion;
-  return orden === undefined ? 'No queda nada en el guion' : describirOrden(orden);
+  return orden === undefined ? 'No queda nada en el guion' : describirOrden(orden, paginas);
 }
 
 /** Desde qué línea de qué tabla se llega a esta. */

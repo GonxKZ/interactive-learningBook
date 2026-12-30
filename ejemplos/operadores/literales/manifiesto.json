@@ -1,0 +1,21 @@
+{
+  "id": "operadores/literales",
+  "titulo": "Números y textos con apellido",
+  "archivos": [
+    "literales.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Kilómetros, textos y tiempos",
+      "orden": "g++ -std=c++23 -Wall -Wextra literales.cpp -o literales && ./literales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 1 letras"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

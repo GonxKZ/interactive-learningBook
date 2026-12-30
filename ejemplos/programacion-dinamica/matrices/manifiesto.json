@@ -1,0 +1,25 @@
+{
+  "id": "programacion-dinamica/matrices",
+  "titulo": "Cuatro matrices en fila",
+  "archivos": [
+    "orden.py"
+  ],
+  "pasos": [
+    {
+      "id": "orden",
+      "titulo": "Tres órdenes y su coste",
+      "orden": "python3 orden.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la más barata primero   ((A(BC))D)      60 200"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

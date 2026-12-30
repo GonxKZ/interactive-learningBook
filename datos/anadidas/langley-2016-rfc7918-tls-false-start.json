@@ -1,0 +1,23 @@
+{
+  "id": "langley-2016-rfc7918-tls-false-start",
+  "title": "Transport Layer Security (TLS) False Start",
+  "authors": ["A. Langley", "N. Modadugu", "B. Moeller"],
+  "year": 2016,
+  "first_year": 2016,
+  "edition": "RFC 7918",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["TLS", "latencia"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc7918.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "La definición publicada de False Start, que en 2013 era una extensión sin documento definitivo.",
+  "web_ready_summary": "Cómo puede un cliente de TLS 1.2 mandar datos sin esperar a que acabe el apretón de manos."
+}

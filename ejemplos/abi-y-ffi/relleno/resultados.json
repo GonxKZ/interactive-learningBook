@@ -1,0 +1,45 @@
+{
+  "id": "abi-y-ffi/relleno",
+  "huella": "9ef8970b3eda3729eeaaa97706278d2ffe71a12e764a4e42ac3026a7766a4bb8",
+  "huellas": {
+    "manifiesto": "6397e0d7bfa6534d6766751f9aa1429ad10f04603c6fa52eb23817aec07aa876",
+    "archivos": [
+      {
+        "nombre": "enemigo.c",
+        "huella": "9e3e3d2636b19c80cc8f1244e9c88b050c5d8e33dc4f85f628d3101a2e9d0ba9"
+      },
+      {
+        "nombre": "Enemigo.java",
+        "huella": "45166c3b77255d5aef75b0ed0fb4bff6bed9812b96b8b20baa1542a8d595b85a"
+      },
+      {
+        "nombre": "SinFinal.java",
+        "huella": "22e2e0b5aaa88b40cb1a5982fddd9f2cb52839c03504673c8c25611d5420825a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:29:06.657Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "los-dos",
+      "orden": "gcc -std=c23 -Wall enemigo.c -o enemigo && ./enemigo\n/usr/lib/jvm/java-25-openjdk-amd64/bin/java Enemigo.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "peso en el 8, vidas en el 16, mide 24\npeso en el 8, vidas en el 16, mide 24\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-final",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java SinFinal.java 2>&1 | grep -v \"^.at \"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno mide 20\nException in thread \"main\" java.lang.IllegalArgumentException: Element layout size is not multiple of alignment\n",
+      "errores": ""
+    }
+  ]
+}

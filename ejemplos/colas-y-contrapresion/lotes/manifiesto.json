@@ -1,0 +1,9 @@
+{
+  "id": "colas-y-contrapresion/lotes",
+  "titulo": "Juntar mensajes antes de mandarlos",
+  "archivos": ["red.py"],
+  "pasos": [
+    { "id": "red", "titulo": "Tres maneras y tres ritmos", "orden": "python3 red.py", "espera": { "clase": "exito", "salida": { "contiene": "200000" } } }
+  ],
+  "determinista": true
+}

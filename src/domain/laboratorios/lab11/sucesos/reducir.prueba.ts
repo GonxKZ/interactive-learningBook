@@ -1,5 +1,6 @@
 /** El servidor caso a caso: quién se despierta, a quién espera y cuándo sale cada respuesta. */
 import { describe, expect, it } from 'vitest';
+import { narrar } from './narrar.ts';
 import { buzonDe } from './nucleo.ts';
 import { buferes, olvidadas, sinRespuesta } from './piezas.ts';
 import { COSTES, PETICION_DEL_LECTOR, conexionDe, iniciar, reducir, siguiente } from './reducir.ts';
@@ -289,6 +290,45 @@ describe('el proactor', () => {
       [512, 388],
       [388, 0],
     ]);
+  });
+
+  describe('si al pedir otra lectura ya había llegado algo, el sistema la hace en el acto', () => {
+    /** El cliente ha mandado la mitad, el hilo se ha puesto en marcha y, antes de que recoja, pasa algo más. */
+    const recogiendo = (antes: AccionDeSucesos, cambios: Partial<ConfiguracionDeSucesos> = {}): Historia => {
+      const partida = iniciar(servidor({ ...pro, ...cambios }));
+      let { estado } = reducir(partida, { tipo: 'habla', conexion: 1, clase: 'a-medias' });
+      for (const accion of [antes, { tipo: 'sigue' }] as const) ({ estado } = reducir(estado, accion));
+      return reducir(estado, { tipo: 'sigue' });
+    };
+    const citadas = ({ sucesos }: Historia): readonly (readonly string[] | undefined)[] =>
+      sucesos.map((suceso) => narrar(suceso).piezas);
+
+    it('la cola se vacía y se llena de lo mismo, y no se cita', () => {
+      const historia = recogiendo({ tipo: 'habla', conexion: 1, clase: 'a-medias' });
+      expect(deTipo(historia, 'lee-en-el-acto')).toEqual([
+        { tipo: 'lee-en-el-acto', conexion: 1, bytes: 300, quedan: 0, colaIgual: true },
+      ]);
+      expect(citadas(historia)).toEqual([['conexion-2'], ['conexion-2'], ['sistema-2', 'bufer-2']]);
+    });
+
+    it('con un búfer pequeño, lo que no cabe espera a la siguiente', () => {
+      const historia = recogiendo({ tipo: 'habla', conexion: 1, clase: 'a-medias' }, { bufer: 200 });
+      // De los 300 primeros quedaban 100, y han llegado otros 300.
+      expect(deTipo(historia, 'lee-en-el-acto')).toMatchObject([{ bytes: 200, quedan: 200 }]);
+    });
+
+    it('si ha colgado, la lectura vuelve sin nada', () => {
+      const historia = recogiendo({ tipo: 'cuelga', conexion: 1 });
+      expect(deTipo(historia, 'lee-en-el-acto')).toMatchObject([{ bytes: 0, quedan: 0, colaIgual: true }]);
+      expect(citadas(historia).at(-1)).toEqual([]);
+    });
+
+    it('si la cola cambia, se cita', () => {
+      const historia = recogiendo({ tipo: 'habla', conexion: 3, clase: 'corta' });
+      expect(deTipo(historia, 'lee-en-el-acto')).toEqual([]);
+      expect(deTipo(historia, 'recoge-hechas')).toMatchObject([{ colaIgual: false }]);
+      expect(citadas(historia)[0]).toEqual(['hechas', 'conexion-2', 'conexion-4']);
+    });
   });
 
   it('el disco se pide como lo demás, y nadie lo espera', () => {

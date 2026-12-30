@@ -1,0 +1,25 @@
+{
+  "id": "jerarquia-de-caches/latencia-y-caudal",
+  "titulo": "Lo que tarda un dato y los que llegan por segundo",
+  "archivos": [
+    "caudal.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir la L1, la L2 y la memoria",
+      "orden": "gcc -Wall -Wextra -O3 -march=native caudal.c -o caudal && ./caudal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^memoria +[\\d.]+ ns +\\d+ GB$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

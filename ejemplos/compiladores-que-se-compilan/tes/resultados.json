@@ -1,0 +1,45 @@
+{
+  "id": "compiladores-que-se-compilan/tes",
+  "huella": "c022fe62f6dc9daa72d0e3b01c2c112c9a4830bb625952a64a222ba5dc5f5e76",
+  "huellas": {
+    "manifiesto": "f6f605b3bd29118dca35cc961b5a2906b8629f64be206e20571b3458d714c3a2",
+    "archivos": [
+      {
+        "nombre": "tes.py",
+        "huella": "2489d6fcbe18884447aa952f926430d8e962399ebce16160b05311acb71aad1e"
+      },
+      {
+        "nombre": "mudanza.py",
+        "huella": "61ad837e8573fc27cdf67140306c6490377ae61c9fc5a7d4c3620f11119e3f1b"
+      },
+      {
+        "nombre": "atajo.py",
+        "huella": "50eeae1c1355218c6528c6887460cbd9b44e21b8fc44fe0affd9e958456f39a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:55:57.521Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "mudanza",
+      "orden": "python3 mudanza.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T(de='BCPL', a='B', en='A')\nT(de='BCPL', a='B', en='B')\n",
+      "errores": ""
+    },
+    {
+      "id": "atajo",
+      "orden": "python3 atajo.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "en B no se puede ejecutar algo escrito en BCPL\n"
+    }
+  ]
+}

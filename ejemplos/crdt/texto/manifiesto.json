@@ -1,0 +1,42 @@
+{
+  "id": "crdt/texto",
+  "titulo": "Dos personas escriben en la misma nota",
+  "archivos": [
+    "sitios.ts",
+    "lista.ts",
+    "palabras.ts"
+  ],
+  "pasos": [
+    {
+      "id": "sitios",
+      "titulo": "Cuando la posición es un número",
+      "orden": "node sitios.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ByxC"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "palabras",
+      "titulo": "Dos palabras en el mismo sitio",
+      "orden": "node palabras.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plaenche"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

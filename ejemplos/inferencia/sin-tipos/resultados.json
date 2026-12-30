@@ -1,0 +1,42 @@
+{
+  "id": "inferencia/sin-tipos",
+  "huella": "2ce6c0fd53e39cc6925ce565c04ef40fe4958c99b6283545fe48863a29f6b67b",
+  "huellas": {
+    "manifiesto": "8538c3458c8f92fd783257936977485abffda87f9cbd0f64ee7804122550dfe9",
+    "archivos": [
+      {
+        "nombre": "dos_veces.c",
+        "huella": "025316bd8faea03248cfd37353880d8d5eb11678cb9e618bc7332c27c3e1e3ed"
+      },
+      {
+        "nombre": "agenda.py",
+        "huella": "9ba8fb53bc17bad9223edd3ef711d9b733de3e3768a5778d3d56337b2cef9d96"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:50:43.279Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra dos_veces.c -o dos_veces && ./dos_veces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 4.25 7.5\n7.5 4.25 9\n7.5 4.25 9\n",
+      "errores": ""
+    },
+    {
+      "id": "agenda",
+      "orden": "python3 agenda.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Traceback (most recent call last):\n  File \"agenda.py\", line 8, in <module>\n    print(media(nacimientos(agenda)))\n          ~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"agenda.py\", line 5, in media\n    return sum(numeros) / len(numeros)\n           ~~~^^^^^^^^^\nTypeError: unsupported operand type(s) for +: 'int' and 'str'\n"
+    }
+  ]
+}

@@ -131,6 +131,11 @@ describe('defectos de unos rayos X', () => {
     ]);
     expect(conOpciones('--target=riscv64-linux-gnu')).toHaveLength(1);
     expect(conOpciones('-emit-llvm -fsyntax-only -target arm -c -E -o x.o')).toHaveLength(1);
+    // Las de rustc y las de javac.
+    for (const una of ['--emit=asm', '-C debuginfo=2', '-Cdebuginfo=1', '-d clases', '-Xjcov']) {
+      expect(conOpciones(una)).toHaveLength(1);
+    }
+    expect(conOpciones('-C opt-level=2 --crate-type=lib -C debug-assertions=no')).toEqual([]);
     expect(conOpciones('-std=gnu23  -O2 -fno-omit-frame-pointer -march=x86-64-v3 -Og')).toEqual([]);
   });
 
@@ -142,6 +147,22 @@ describe('defectos de unos rayos X', () => {
     ]);
     expect(conOpciones('-mcpu=native')).toHaveLength(1);
     expect(conOpciones('-march=x86-64-v4 -mtune=generic')).toEqual([]);
+  });
+
+  it('las fichas son del LLVM IR, y no de la depuración ni de una región', () => {
+    const ir = { id: 'ir', genera: 'llvm-ir', fichas: ['tbaa'] } as const;
+    expect(defectos({ capas: [ir] })).toEqual([]);
+    expect(defectos({ capas: [{ ...ir, genera: 'ensamblador' }] })).toEqual([
+      'la capa «ir» pide fichas, y solo las hay en el LLVM IR: quita «fichas»',
+    ]);
+    expect(defectos({ capas: [{ ...ir, fichas: ['tbaa', 'dbg'] }] })).toEqual([
+      'la capa «ir» pide las fichas «dbg», que son las de la depuración, y con tus opciones no están: quítala de «fichas»',
+    ]);
+    expect(
+      defectos({ capas: [ir], region: 'suma' }, { codigo: `// region: suma\n${codigo}// endregion\n` }),
+    ).toEqual([
+      'la capa «ir» pide fichas, que no salen de ninguna línea del código, y con «region» no se verían: quita una de las dos',
+    ]);
   });
 
   it('el código no puede decir que sale de otras líneas', () => {
@@ -177,10 +198,37 @@ describe('defectos de unos rayos X', () => {
     expect(defectos({ capas: [{ id: 'o2', genera: 'ensamblador', arquitectura: 'riscv64' }] })).toEqual([]);
     expect(
       defectos(
-        { archivo: 'k.cu', capas: [{ id: 'ptx', genera: 'ptx', arquitectura: 'aarch64' }] },
-        { presentes: ['manifiesto.json', 'k.cu'] },
+        { archivo: 'suma.py', capas: [{ id: 'b', genera: 'bytecode-cpython', arquitectura: 'aarch64' }] },
+        { presentes: ['manifiesto.json', 'suma.py'] },
       ),
-    ).toEqual(['la capa «ptx» pide «ptx», que no depende de la arquitectura: quita «arquitectura»']);
+    ).toEqual([
+      'la capa «b» pide «bytecode-cpython», que no depende de la arquitectura: quita «arquitectura»',
+    ]);
+  });
+
+  describe('en CUDA', () => {
+    const enCuda = (...capas: ManifiestoDeRayosX['capas']): readonly string[] =>
+      defectos({ archivo: 'k.cu', capas }, { presentes: ['manifiesto.json', 'k.cu'] });
+
+    it('hay que decir para qué GPU, y tiene que ser una GPU', () => {
+      expect(enCuda({ id: 'sass', genera: 'sass', arquitectura: 'sm_89' })).toEqual([]);
+      expect(enCuda({ id: 'sass', genera: 'sass' })).toEqual([
+        'la capa «sass» pide «sass», que cambia de una GPU a otra, y no dice para cuál: pon en «arquitectura» una como «sm_89»',
+      ]);
+      expect(enCuda({ id: 'ptx', genera: 'ptx', arquitectura: 'aarch64' })).toEqual([
+        'la capa «ptx» pide «ptx», que cambia de una GPU a otra, y dice «aarch64»: pon en «arquitectura» una como «sm_89»',
+      ]);
+      expect(defectos({ capas: [{ id: 'o2', genera: 'ensamblador', arquitectura: 'sm_89' }] })).toEqual([
+        'la capa «o2» pide «ensamblador» para sm_89, que es una GPU: elige x86-64, aarch64 o riscv64',
+      ]);
+    });
+
+    it('la GPU, la salida y las líneas las pone la herramienta', () => {
+      const opciones = '-std=c++20 -arch=sm_90 --fmad=false -lineinfo -ptx -G';
+      expect(enCuda({ id: 'ptx', genera: 'ptx', arquitectura: 'sm_89', opciones })).toEqual([
+        'la capa «ptx» pasa -arch=sm_90, -lineinfo, -ptx y -G, y eso lo decide la herramienta según la capa: quítalo de «opciones»',
+      ]);
+    });
   });
 
   it('la región tiene que existir', () => {

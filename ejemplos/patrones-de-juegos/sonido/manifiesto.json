@@ -1,0 +1,9 @@
+{
+  "id": "patrones-de-juegos/sonido",
+  "titulo": "Doscientos disparos en un fotograma",
+  "archivos": ["sonido.cpp"],
+  "pasos": [
+    {"id": "sonido", "titulo": "Juntar o no los sonidos iguales", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror sonido.cpp -o sonido && ./sonido", "espera": {"clase": "exito", "salida": {"contiene": "juntando"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

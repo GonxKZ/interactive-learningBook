@@ -1,0 +1,13 @@
+tarifa(n, fijo)
+  %2 = menor_e n, 10
+  si %2, si.1.cierto, si.1.fin
+si.1.cierto:
+  a = suma_e n, 1
+  b = suma_e n, 2
+  c = suma_e n, 3
+  %6 = mul_e a, b
+  %7 = mul_e %6, c
+  %8 = mul_e %7, n
+  devuelve %8
+si.1.fin:
+  devuelve fijo

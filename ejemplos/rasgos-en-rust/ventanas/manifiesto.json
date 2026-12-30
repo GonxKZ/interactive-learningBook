@@ -1,0 +1,31 @@
+{
+  "id": "rasgos-en-rust/ventanas",
+  "titulo": "Trozos que se solapan",
+  "archivos": [
+    "con-iterator.rs",
+    "ventanas.rs"
+  ],
+  "pasos": [
+    {
+      "id": "con-iterator",
+      "titulo": "Con Iterator",
+      "orden": "rustc --edition 2024 con-iterator.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is declared without lifetime parameters"
+      }
+    },
+    {
+      "id": "ventanas",
+      "titulo": "Con un tipo asociado genérico",
+      "orden": "rustc --edition 2024 ventanas.rs && ./ventanas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 6, 10]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

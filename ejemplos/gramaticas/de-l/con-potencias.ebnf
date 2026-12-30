@@ -1,0 +1,4 @@
+unario     = "-" , unario | potencia ;
+potencia   = sufijo , [ "^" , unario ] ;
+c-unario   = "-" , c-unario | c-potencia ;
+c-potencia = c-sufijo , [ "^" , c-unario ] ;

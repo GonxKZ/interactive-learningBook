@@ -1,0 +1,21 @@
+{
+  "id": "semantica-de-valor/igual-que-el-original",
+  "titulo": "Copiar y comparar con el original",
+  "archivos": [
+    "comparar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seis copias y un vector con sitio de sobra",
+      "orden": "g++ -std=c++23 -Wall -Wextra comparar.cpp -o comparar && ./comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

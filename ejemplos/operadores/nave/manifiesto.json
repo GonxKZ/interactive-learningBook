@@ -1,0 +1,34 @@
+{
+  "id": "operadores/nave",
+  "titulo": "Fracciones comparadas en cruz",
+  "archivos": [
+    "fraccion.hpp",
+    "comparar.cpp",
+    "ordenar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ordenar",
+      "titulo": "Ordenar cuatro tazas",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1/3 1/2 2/3 3/4"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Cinco comparaciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra comparar.cpp -o comparar && ./comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 > 1/2      true"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "corutinas/rust",
+  "titulo": "Cuánto ocupa una función parada en Rust",
+  "archivos": [
+    "estado.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres maneras de usar mil bytes",
+      "orden": "rustc --edition 2024 -O estado.rs && ./estado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

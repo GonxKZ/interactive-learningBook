@@ -1,0 +1,41 @@
+{
+  "id": "trabajos-del-fotograma/vuelo",
+  "huella": "3e85882cd32e0ffe4f567143fc25f6af1ce008e0c3129519051bf866add45c9e",
+  "huellas": {
+    "manifiesto": "51c18507094fbe00bd83550d55e614bc82369687bc09eacb57172e834fd541f8",
+    "archivos": [
+      {
+        "nombre": "vuelo.py",
+        "huella": "aabade77416b4ed6a857499fee9c5c98b4db0d9625f4d41b169390dd42d715dc"
+      },
+      {
+        "nombre": "copias.py",
+        "huella": "a64aa7b9a673ceddc75fb61870c28a3a3e1278f9991fa992add423a369c1aa2d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:32:42.696Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ritmo",
+      "orden": "python3 vuelo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "CPU 6 ms, GPU 10 ms\n  en vuelo   cada cuánto   de punta a punta   GPU parada\n   1            16,0 ms            16,0 ms           38%\n   2            10,0 ms            20,0 ms            0%\n   3            10,0 ms            30,0 ms            0%\n   4            10,0 ms            40,0 ms            0%\nCPU 10 ms, GPU 6 ms\n  en vuelo   cada cuánto   de punta a punta   GPU parada\n   1            16,0 ms            16,0 ms           62%\n   2            10,0 ms            16,0 ms           40%\n   3            10,0 ms            16,0 ms           40%\n   4            10,0 ms            16,0 ms           40%\nCPU 6 ms y uno de cada diez 24, GPU 10 ms\n  en vuelo   cada cuánto   de punta a punta   GPU parada\n   1            17,8 ms            17,8 ms           44%\n   2            11,4 ms            21,4 ms           12%\n   3            10,4 ms            28,6 ms            4%\n   4            10,0 ms            36,8 ms            0%\n",
+      "errores": ""
+    },
+    {
+      "id": "copias",
+      "orden": "python3 copias.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la CPU no espera\n  1 copia    3  5  6  8 10 11 13 15 16 18\n  2 copias   3  4  5  8  9 10 13 14 15 18\n  3 copias   1  5  6  7  8  9 13 14 15 16\nla CPU espera a la GPU\n  1 copia    1  2  3  4  5  6  7  8  9 10\n  2 copias   1  2  3  4  5  6  7  8  9 10\n  3 copias   1  2  3  4  5  6  7  8  9 10\n",
+      "errores": ""
+    }
+  ]
+}

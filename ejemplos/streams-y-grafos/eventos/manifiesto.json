@@ -1,0 +1,41 @@
+{
+  "id": "streams-y-grafos/eventos",
+  "titulo": "Medir y avisar con eventos",
+  "archivos": [
+    "reloj.cu",
+    "avisar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "reloj",
+      "titulo": "El mismo kernel, con el reloj de la CPU y con eventos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 reloj.cu -o reloj && ./reloj",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +67108864( +\\d+\\.\\d us){3}$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "avisar",
+      "titulo": "Un stream que necesita lo que escribe otro",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 avisar.cu -o avisar && ./avisar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con evento: +doble = 14,"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

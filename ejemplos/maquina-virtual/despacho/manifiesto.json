@@ -1,0 +1,52 @@
+{
+  "id": "maquina-virtual/despacho",
+  "titulo": "La misma máquina con `switch` y con `goto`",
+  "archivos": ["despacho.c"],
+  "pasos": [
+    {
+      "id": "resultados",
+      "titulo": "Las dos dan lo mismo",
+      "orden": "clang -std=gnu23 -Wall -Wextra -O2 despacho.c -o despacho\n./despacho switch && ./despacho goto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2001"
+        }
+      }
+    },
+    {
+      "id": "saltos",
+      "titulo": "Cuántos saltos indirectos hay en cada función",
+      "orden": "for c in gcc clang; do for f in con_switch con_goto; do\n  $c -std=gnu23 -O2 despacho.c -o d\n  echo \"$c $f: $(objdump -d --no-show-raw-insn --disassemble=$f d | grep -c 'jmp  *\\*')\"\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang con_goto: 12"
+        }
+      }
+    },
+    {
+      "id": "un-despacho",
+      "titulo": "El único salto del `switch`",
+      "orden": "clang -std=gnu23 -O2 despacho.c -o d\nobjdump -d --no-show-raw-insn --disassemble=con_switch d | grep -B 7 'jmp  *\\*' | cut -f2-",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmp"
+        }
+      }
+    },
+    {
+      "id": "una-carga",
+      "titulo": "La carga, con su propio salto",
+      "orden": "clang -std=gnu23 -O2 despacho.c -o d\nobjdump -d --no-show-raw-insn --disassemble=con_goto d | grep 'jmp  *\\*' -m2 -A0 -B 8 | tail -n 8 | cut -f2-",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmp"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

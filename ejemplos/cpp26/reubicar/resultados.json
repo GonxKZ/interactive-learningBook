@@ -1,0 +1,38 @@
+{
+  "id": "cpp26/reubicar",
+  "huella": "f34aec73e5dbfeed4816085db66c55d9b374622118ef2cd36f69d320d3a11d36",
+  "huellas": {
+    "manifiesto": "38ada5d9eaf96b03aae4f47e18417e2af905aed9695e7fe13f6fed212999d76b",
+    "archivos": [
+      {
+        "nombre": "dueno.cpp",
+        "huella": "4ca07cc839d6600381c7b071ac7e09b6c64f8af09ad62471989372c64b46abdd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:26:51.271Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra dueno.cpp -o dueno && ./dueno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Dueno       se puede llevar copiando sus bytes\nSinDecirlo  hay que moverlo y destruir el de antes\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c dueno.cpp 2>&1 | grep -m 1 error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "dueno.cpp:5:14: error: variable ‘Dueno trivially_relocatable_if_eligible’ has initializer but incomplete type\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "limites-de-lo-distribuido/cajero",
+  "huella": "fda31f105cbbceaaa5762ffc4ee2ba259862000453d29b74a247e93b8960dd40",
+  "huellas": {
+    "manifiesto": "3de4ad7d511c0b5f96cde03abc6a5e0cae4bf07e4ec0c704254840a5c29f5bd1",
+    "archivos": [
+      {
+        "nombre": "cajero.py",
+        "huella": "bba17038017969f7e5888077583a63dd9e88039ab4fcb8840d571a750d05533b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:04:28.989Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "topes",
+      "orden": "python3 cajero.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin línea no da dinero           peor saldo   300   niega 1024 de 1024\nhasta el último saldo que supo   peor saldo  -300   niega  236 de 1024\nhasta 200 euros                  peor saldo  -100   niega  434 de 1024\nhasta 100 euros                  peor saldo   100   niega  674 de 1024\n",
+      "errores": ""
+    }
+  ]
+}

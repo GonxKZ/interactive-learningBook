@@ -1,0 +1,29 @@
+{
+  "id": "memoria-unificada/claves",
+  "huella": "ba06129a852ff8067c75b064378b5650d88cd9592745b300325b555a566ec770",
+  "huellas": {
+    "manifiesto": "8b11be719471e7f704b1693ad296b4f417a011df18e3c168cc9b8bcdd90986c4",
+    "archivos": [
+      {
+        "nombre": "claves.py",
+        "huella": "77455e96597d30fd4eb4ade312e7a1324c745ab76dc176ec854961556e2ad410"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:38:26.346Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "python3 claves.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "páginas distintas:  11535      47 MB\ntrozos de 64 KiB:    7581     497 MB\n",
+      "errores": ""
+    }
+  ]
+}

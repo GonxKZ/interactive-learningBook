@@ -1,0 +1,38 @@
+{
+  "id": "historia-de-cpp/coste-de-un-dueno",
+  "huella": "a6a22478be3f2782161c9a4b757b0af935609508f37cc5a9efadafbfc583c3c3",
+  "huellas": {
+    "manifiesto": "58b39486d2d6c93a14147b3409736b2d32a1872b1d89e965703248729c7187be",
+    "archivos": [
+      {
+        "nombre": "dueno.cpp",
+        "huella": "7998a79c01453599a39fac4b857ada6062b4930bb51148358be7b4f947ad0764"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:48:31.317Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none -fno-stack-protector -fno-exceptions dueno.cpp -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_puntero(int*):\n\tjmp\tguardar(int*)@PLT\ncon_dueno(std::unique_ptr<int, std::default_delete<int> >):\n\tsub\trsp, 24\n\tmov\trax, QWORD PTR [rdi]\n\tmov\tQWORD PTR [rdi], 0\n\tlea\trdi, 8[rsp]\n\tmov\tQWORD PTR 8[rsp], rax\n\tcall\tguardar(std::unique_ptr<int, std::default_delete<int> >)@PLT\n\tmov\trdi, QWORD PTR 8[rsp]\n\ttest\trdi, rdi\n\tje\t.L3\n\tmov\tesi, 4\n\tcall\toperator delete(void*, unsigned long)@PLT\n.L3:\n\tadd\trsp, 24\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -O2 -S -masm=intel -fno-exceptions dueno.cpp -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_puntero(int*):\n\tjmp\tguardar(int*)@PLT\n.Lfunc_end0:\ncon_dueno(std::unique_ptr<int, std::default_delete<int> >):\n\tpush\trax\n\tmov\trax, qword ptr [rdi]\n\tmov\tqword ptr [rsp], rax\n\tmov\tqword ptr [rdi], 0\n\tmov\trdi, rsp\n\tcall\tguardar(std::unique_ptr<int, std::default_delete<int> >)@PLT\n\tmov\trdi, qword ptr [rsp]\n\ttest\trdi, rdi\n\tje\t.LBB1_2\n\tmov\tesi, 4\n\tcall\toperator delete(void*, unsigned long)@PLT\n\tpop\trax\n\tret\n.Lfunc_end1:\n",
+      "errores": ""
+    }
+  ]
+}

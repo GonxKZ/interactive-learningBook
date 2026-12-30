@@ -1,0 +1,90 @@
+{
+  "id": "limites-de-lo-distribuido/historias",
+  "titulo": "Qué pudo pasar, visto desde los clientes",
+  "archivos": [
+    "historia.py",
+    "lineal.py",
+    "modelos.py",
+    "todas.py",
+    "cuesta.py",
+    "cap.py",
+    "pendientes.py"
+  ],
+  "pasos": [
+    {
+      "id": "lineal",
+      "titulo": "Historias con un orden que las explica, y sin él",
+      "orden": "python3 lineal.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hay ningún orden"
+        }
+      }
+    },
+    {
+      "id": "modelos",
+      "titulo": "Qué permite cada promesa",
+      "orden": "python3 modelos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "causal: sí"
+        }
+      }
+    },
+    {
+      "id": "todas",
+      "titulo": "Todas las historias pequeñas",
+      "orden": "python3 todas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "linealizable"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "cuesta",
+      "titulo": "Lo que cuesta decir que no",
+      "orden": "python3 cuesta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "órdenes"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "cap",
+      "titulo": "Lo que puede contestar una copia aislada",
+      "orden": "python3 cap.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no contesta"
+        }
+      }
+    },
+    {
+      "id": "pendientes",
+      "titulo": "Peticiones sin respuesta",
+      "orden": "python3 pendientes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hay ningún orden"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

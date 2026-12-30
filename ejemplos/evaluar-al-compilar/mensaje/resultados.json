@@ -1,0 +1,38 @@
+{
+  "id": "evaluar-al-compilar/mensaje",
+  "huella": "cbdb37aa57edd202a55c45d4742750a8447ae551367aad57b184385d4b7a76c9",
+  "huellas": {
+    "manifiesto": "7caaf1199a009b68d931cf1219330de8ced94e99fb0cdea4ab0a4f2500a884ef",
+    "archivos": [
+      {
+        "nombre": "cabecera.cpp",
+        "huella": "5fea4478be99a55dfbc4e23477e74b75b6576516025383cd765cb5759e422771"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:30:31.101Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c cabecera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cabecera.cpp:15:32: error: static assertion failed: la cabecera ocupa 24 bytes y caben 16\n   15 | static_assert(sizeof(Cabecera) <= 16, aviso(sizeof(Cabecera)));\n      |               ~~~~~~~~~~~~~~~~~^~~~~\ncabecera.cpp:15:32: note: the comparison reduces to ‘(24 <= 16)’\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c cabecera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cabecera.cpp:15:15: error: static assertion failed due to requirement 'sizeof(Cabecera) <= 16': la cabecera ocupa 24 bytes y caben 16\n   15 | static_assert(sizeof(Cabecera) <= 16, aviso(sizeof(Cabecera)));\n      |               ^~~~~~~~~~~~~~~~~~~~~~\ncabecera.cpp:15:32: note: expression evaluates to '24 <= 16'\n   15 | static_assert(sizeof(Cabecera) <= 16, aviso(sizeof(Cabecera)));\n      |               ~~~~~~~~~~~~~~~~~^~~~~\n1 error generated.\n"
+    }
+  ]
+}

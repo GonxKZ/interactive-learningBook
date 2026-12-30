@@ -1,0 +1,12 @@
+{
+  "id": "colas-y-contrapresion/cola",
+  "titulo": "Una cola que se mueve",
+  "archivos": ["cola.py", "cargas.py", "extremos.py", "little.py"],
+  "pasos": [
+    { "id": "cargas", "titulo": "Cada vez más trabajo", "orden": "python3 cargas.py", "espera": { "clase": "exito", "salida": { "contiene": "990" } } },
+    { "id": "extremos", "titulo": "Casi vacía o casi llena", "orden": "python3 extremos.py", "espera": { "clase": "exito", "salida": { "contiene": "1100" } } },
+    { "id": "callada", "titulo": "Falta un número", "orden": "python3 little.py callar", "espera": { "clase": "exito", "salida": { "contiene": "?" } } },
+    { "id": "little", "titulo": "Los nueve números", "orden": "python3 little.py", "espera": { "clase": "exito", "salida": { "contiene": "primero el último" } } }
+  ],
+  "determinista": true
+}

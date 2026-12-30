@@ -1,0 +1,29 @@
+{
+  "id": "errores-y-excepciones/todos-los-fallos",
+  "huella": "b2ba7dccc722ab2eeb4581e85f903981456e0e4300557dc9a37e38a596c96cc4",
+  "huellas": {
+    "manifiesto": "41b3f20b50e1897b93e1eb71d98fb54796713610ace7e1375e9808ab71e6cd06",
+    "archivos": [
+      {
+        "nombre": "revisar.cpp",
+        "huella": "525a53e6300be5334445f92a67c5a1d8355679229b803117c5b730f10f4eb509"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:34:04.959Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra revisar.cpp -o revisar && ./revisar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "puerto no es un número\n--\npuerto no es un número\nespera no es un número\n",
+      "errores": ""
+    }
+  ]
+}

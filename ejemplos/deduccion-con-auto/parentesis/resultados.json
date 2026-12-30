@@ -1,0 +1,98 @@
+{
+  "id": "deduccion-con-auto/parentesis",
+  "huella": "9065883c2ed0a572483e9e600f261f0e5806c2b1b5df898c84e724bd4470112b",
+  "huellas": {
+    "manifiesto": "ebaed2ec3be4dc67d40588a297d444cbfaeab6813914132c316fa799c32446ef",
+    "archivos": [
+      {
+        "nombre": "tipo.hpp",
+        "huella": "12ddd9194e91f51afdcfdce69f8ecbb9b3ac11bcb3d33fd65bbd62e918925600"
+      },
+      {
+        "nombre": "variables.cpp",
+        "huella": "4e3863bd0ba6340fcb69f389b481dd6e279c8c98e6cc611245b30e41eabff124"
+      },
+      {
+        "nombre": "que-deduce.cpp",
+        "huella": "60295f67c206dddd4c387bdc582e94edf302f5a301e421285e62c78971927e5a"
+      },
+      {
+        "nombre": "mala.cpp",
+        "huella": "37e81493c0377d089caded67b6d60f6a6b30d50decd20f6f583e0392b5a41c7a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:42:33.439Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "variables",
+      "orden": "g++ -std=c++23 -Wall -Wextra variables.cpp -o variables && ./variables",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "variables-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra variables.cpp -o variables && ./variables",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "que-deduce-20",
+      "orden": "g++ -std=c++20 que-deduce.cpp -o que-deduce && ./que-deduce",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int, int&\n",
+      "errores": "que-deduce.cpp: In function ‘decltype(auto) con(int)’:\nque-deduce.cpp:5:37: warning: reference to local variable ‘x’ returned [-Wreturn-local-addr]\n    5 | decltype(auto) con(int x) { return (x); }\n      |                                    ~^~\nque-deduce.cpp:5:24: note: declared here\n    5 | decltype(auto) con(int x) { return (x); }\n      |                    ~~~~^\n"
+    },
+    {
+      "id": "que-deduce-20-clang",
+      "orden": "clang++ -std=c++20 que-deduce.cpp -o que-deduce && ./que-deduce",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int, int &\n",
+      "errores": "que-deduce.cpp:5:37: warning: reference to stack memory associated with parameter 'x' returned [-Wreturn-stack-address]\n    5 | decltype(auto) con(int x) { return (x); }\n      |                                     ^\n1 warning generated.\n"
+    },
+    {
+      "id": "que-deduce-23",
+      "orden": "g++ -std=c++23 que-deduce.cpp -o que-deduce && ./que-deduce",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int, int&&\n",
+      "errores": "que-deduce.cpp: In function ‘decltype(auto) con(int)’:\nque-deduce.cpp:5:37: warning: reference to local variable ‘x’ returned [-Wreturn-local-addr]\n    5 | decltype(auto) con(int x) { return (x); }\n      |                                    ~^~\nque-deduce.cpp:5:24: note: declared here\n    5 | decltype(auto) con(int x) { return (x); }\n      |                    ~~~~^\n"
+    },
+    {
+      "id": "que-deduce-23-clang",
+      "orden": "clang++ -std=c++23 que-deduce.cpp -o que-deduce && ./que-deduce",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int, int &&\n",
+      "errores": "que-deduce.cpp:5:37: warning: reference to stack memory associated with parameter 'x' returned [-Wreturn-stack-address]\n    5 | decltype(auto) con(int x) { return (x); }\n      |                                     ^\n1 warning generated.\n"
+    },
+    {
+      "id": "mala",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c mala.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "mala.cpp: In function ‘decltype(auto) nota()’:\nmala.cpp:3:13: warning: reference to local variable ‘x’ returned [-Wreturn-local-addr]\n    3 |     return (x);\n      |            ~^~\nmala.cpp:2:9: note: declared here\n    2 |     int x = 5;\n      |         ^\n"
+    },
+    {
+      "id": "mala-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c mala.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "mala.cpp:3:13: warning: reference to stack memory associated with local variable 'x' returned [-Wreturn-stack-address]\n    3 |     return (x);\n      |             ^\n1 warning generated.\n"
+    }
+  ]
+}

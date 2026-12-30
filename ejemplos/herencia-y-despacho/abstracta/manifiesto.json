@@ -1,0 +1,30 @@
+{
+  "id": "herencia-y-despacho/abstracta",
+  "titulo": "El árbol de una expresión",
+  "archivos": [
+    "arbol.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Calcular dos veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y ahora, 102"
+        }
+      }
+    },
+    {
+      "id": "suelto",
+      "titulo": "Crear uno que está a medias",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DSUELTO -c arbol.cpp 2>&1 | grep -E \"error|note\"; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "to be of abstract type"
+      }
+    }
+  ],
+  "determinista": true
+}

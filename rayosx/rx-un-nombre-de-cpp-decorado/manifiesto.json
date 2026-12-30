@@ -1,0 +1,43 @@
+{
+  "id": "rx-un-nombre-de-cpp-decorado",
+  "titulo": "Los nombres de cuatro funciones al llegar al objeto",
+  "archivo": "nombres.cpp",
+  "capas": [
+    { "id": "ir", "genera": "llvm-ir", "opciones": "-std=c++23 -O2" },
+    { "id": "x86", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fcf-protection=none" }
+  ],
+  "notas": [
+    {
+      "capa": "x86",
+      "contiene": "jmp\taltura",
+      "texto": "Es el nombre tal cual. Quien tenga una función altura escrita en C puede atender esta llamada."
+    }
+  ],
+  "explicadas": [
+    {
+      "id": "itanium",
+      "explica": "gramatica",
+      "variante": "ABI de Itanium, cómo se escribe cada nombre",
+      "categoria": "abi",
+      "cita": { "recurso": "06-2026-itanium-cxx-abi", "lugar": "§5.1.2 y §5.1.5" },
+      "lineas": [
+        {
+          "texto": "_Z, nombre decorado. N … E, un nombre dentro de otro: 6 letras, fisica, y 6 letras, avanza. Después, los parámetros. R9Particula es una referencia a Particula, y f, un float.",
+          "en": "avanza(Particula &p, float dt)"
+        },
+        {
+          "texto": "Todo igual hasta la última letra, que es una d de double. Con eso ya es otro nombre.",
+          "en": "avanza(Particula &p, double dt)"
+        },
+        {
+          "texto": "Con esa marca delante no se decora. El nombre es altura, y de los parámetros no queda rastro.",
+          "en": "extern \"C\" float altura(const Particula *p);"
+        },
+        {
+          "texto": "Fuera de un espacio de nombres no hay N ni E. Son 4 letras, mira, y RK9Particula, una referencia a una Particula constante. Lo que devuelve, un float, no se apunta.",
+          "en": "float mira(const Particula &p)"
+        }
+      ]
+    }
+  ]
+}

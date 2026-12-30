@@ -1,0 +1,30 @@
+{
+  "id": "reduccion/maximo",
+  "huella": "90468eaaf32a84f4e4c776ea0b5f0cd4897abfc2376ab2bf696fcd76237f2d88",
+  "huellas": {
+    "manifiesto": "9fecdf399aea3a6a4311398d2166cac2725c9bb7f12531ca351e6e72c9e9a3ca",
+    "archivos": [
+      {
+        "nombre": "maximo.cu",
+        "huella": "c7cf5e8e7b0f2d8f0e17fac7a92440fb44189ab65ded3723c466f68abb370a5b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:09:45.341Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 maximo.cu -o maximo && ./maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GPU -5, CPU -5\n",
+      "errores": ""
+    }
+  ]
+}

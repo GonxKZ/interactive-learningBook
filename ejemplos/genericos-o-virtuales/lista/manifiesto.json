@@ -1,0 +1,51 @@
+{
+  "id": "genericos-o-virtuales/lista",
+  "titulo": "Una lista de perros",
+  "determinista": true,
+  "archivos": [
+    "recorte.cpp",
+    "arrays.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "recorte",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra recorte.cpp -o recorte && ./recorte",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "... guau"
+        }
+      }
+    },
+    {
+      "id": "recorte-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra recorte.cpp -o recorte && ./recorte",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "... guau"
+        }
+      }
+    },
+    {
+      "id": "arrays",
+      "titulo": "Con un array, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra arrays.cpp -o arrays && ./arrays",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "arrays-clang",
+      "titulo": "Con un array, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arrays.cpp -o arrays && ./arrays",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ]
+}

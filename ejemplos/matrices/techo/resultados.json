@@ -1,0 +1,37 @@
+{
+  "id": "matrices/techo",
+  "huella": "bf32f6ca9b0c24ad00045cd3df37d49e01dcc86194b74aed7e819dc1e93db887",
+  "huellas": {
+    "manifiesto": "444f5b8c58314403cf310958bcb651e34e0751397233e44f1d9178d578a29196",
+    "archivos": [
+      {
+        "nombre": "techo.cu",
+        "huella": "be762c2074a16a0d3d12fd9bde26ad316d1b11768a44351504834bff78807602"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:18:02.402Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.57
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 techo.cu -lnvidia-ml -o techo && ./techo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " lanzamiento         ms    TFLOP/s      MHz\n           1       2.71       13.1     1605\n          10       2.49       14.2     1605\n        1000       1.61       22.0     2490\n        3000       1.63       21.7     2445\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "_modelos/duenos-en-rust",
+  "huella": "cfe37b43459e97fcae89cbe1f151dc8b6c42af0abac576cf9ef0551e8385a096",
+  "huellas": {
+    "manifiesto": "c6395497d9bac210974caea4cc762036c8f9ed4a1159bf5b41d6229fc7d5bd6a",
+    "archivos": [
+      {
+        "nombre": "duenos.rs",
+        "huella": "ad3fc9bf029c95ef0f62a0cc1678cf3ef7ddbd579201188d041d02704bd5f297"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T11:13:51.048Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 duenos.rs && ./duenos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 3\n",
+      "errores": ""
+    }
+  ]
+}

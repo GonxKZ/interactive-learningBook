@@ -14,7 +14,9 @@ import type {
   IdTermino,
 } from '../compartido/identificadores.ts';
 import type { CategoriaEpistemica } from '../epistemologia/categoria.ts';
+import type { Material } from '../montaje/montaje.ts';
 import type { Matiz, Relacion } from './relacion.ts';
+import type { Union } from './union.ts';
 
 /** Un número con significado: qué mide, cuánto vale y qué clase de verdad es. */
 export interface Cifra {
@@ -70,6 +72,16 @@ export interface Tramo {
   readonly hasta: Lugar;
 }
 
+/** Qué ocurre en una situación concreta: está llena, falta el dato, la instrucción cruza dos líneas. */
+export interface Caso {
+  /** La situación, en pocas palabras: «Está llena». */
+  readonly cuando: string;
+  readonly pasa: string;
+  readonly cita?: Cita;
+  /** El recorrido de la lámina que lo hace ocurrir paso a paso. */
+  readonly recorrido?: string;
+}
+
 export interface Pieza extends FichaDePieza {
   readonly categoria: CategoriaEpistemica;
   /** Qué es, en una frase que entienda quien nunca ha oído el nombre. */
@@ -80,6 +92,8 @@ export interface Pieza extends FichaDePieza {
   readonly sinElla?: string;
   /** Todo lo demás que merece la pena saber, párrafo a párrafo. */
   readonly detalle?: readonly string[];
+  /** Lo que le puede pasar: lo normal, los límites, el error y lo que sorprende. */
+  readonly casos?: readonly Caso[];
   readonly familia?: Familia;
   /**
    * Lo que cabe en ella, de fuera adentro: 64 conjuntos, de 8 vías, de 64 bytes. El dibujo enseña las que
@@ -88,6 +102,10 @@ export interface Pieza extends FichaDePieza {
   readonly cabida?: readonly [Cuantos, ...Cuantos[]];
   /** Qué trozo ocupa de lo que la contiene: los bits 6 a 11, o de una dirección a otra. Se dibuja a escala. */
   readonly ocupa?: Tramo;
+  /** De qué está hecha. Si no lo dice, de lo mismo que la que la contiene. */
+  readonly material?: Material;
+  /** Qué la sujeta a su vecina. */
+  readonly union?: Union;
 }
 
 export interface PasoDeRecorrido {

@@ -1,0 +1,34 @@
+{
+  "id": "c-frente-a-cpp/sonido",
+  "titulo": "La cabecera del ejercicio",
+  "archivos": [
+    "sonido.h",
+    "sonido.c",
+    "prueba.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La biblioteca en C y la prueba en C++, en GCC y en Clang",
+      "orden": "for c in gcc:g++ clang:clang++; do ${c%:*} -std=c23 -pedantic-errors -Wall -Wextra -c sonido.c && ${c#*:} -std=c++23 -pedantic-errors -Wall -Wextra prueba.cpp sonido.o -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.75 1.50 triangular"
+        }
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Los nombres en los dos archivos objeto",
+      "orden": "gcc -std=c23 -c sonido.c && g++ -std=c++23 -c prueba.cpp && for f in sonido prueba; do nm $f.o | grep -E \"mezclar|onda\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "                 U mezclar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

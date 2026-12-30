@@ -1,0 +1,43 @@
+{
+  "id": "prestamos/ej-tareas",
+  "titulo": "Recordar cuál está elegida",
+  "archivos": [
+    "referencia.rs",
+    "indice.rs",
+    "numero.rs"
+  ],
+  "pasos": [
+    {
+      "id": "referencia",
+      "titulo": "Con una referencia",
+      "orden": "rustc --edition 2024 referencia.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    },
+    {
+      "id": "indice",
+      "titulo": "Con la posición",
+      "orden": "rustc --edition 2024 indice.rs && ./indice",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Some(\"leer\")\nSome(\"escribir\")"
+        }
+      }
+    },
+    {
+      "id": "numero",
+      "titulo": "Con un número propio",
+      "orden": "rustc --edition 2024 numero.rs && ./numero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Some(\"leer\")\nNone"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

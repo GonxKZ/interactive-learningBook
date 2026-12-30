@@ -1,0 +1,38 @@
+{
+  "id": "subsuncion-de-restricciones/caja",
+  "huella": "786831bc8e4e63996d63380faddeaae4c1c328df1002e564583ba5f14db88d97",
+  "huellas": {
+    "manifiesto": "326913f1807a5fae176ba52f90179499d761c75b0ba22c2210c01187d4724802",
+    "archivos": [
+      {
+        "nombre": "caja.cpp",
+        "huella": "7c4d68ad67dd5868d3a5daca9938262952246946eb258764e78b01f0dcf4bd3b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:42:24.460Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "caja",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\n",
+      "errores": ""
+    },
+    {
+      "id": "caja-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/fabricas",
+  "huella": "425afca24ee26e0075c300f9b0faec692d9c9dd9f7857d99a36197f0a2576f14",
+  "huellas": {
+    "manifiesto": "6effcc67c4232896dbfe1d119583e9df05f4327114e8fe58fca3b086bdab6cbb",
+    "archivos": [
+      {
+        "nombre": "monstruos.hpp",
+        "huella": "5864cef3486ec9faca4818a0eba1b7b6fdfc27acefd104fc485f21f3c86d6c07"
+      },
+      {
+        "nombre": "con_clases.cpp",
+        "huella": "3f04a7cfc98f20b89c8c0b2c31a83eff9579e571fb3de8c565f82c88395e3238"
+      },
+      {
+        "nombre": "con_tabla.cpp",
+        "huella": "c18c5af482ae7c2e1cd8bd56e8617aae412a8515339128ee7cd0bb5e4514b481"
+      },
+      {
+        "nombre": "temas.cpp",
+        "huella": "64e7444cb1d6cc89c5ff95fdd4c0ee4942f935660cf1b3ad8d187110c6852e91"
+      },
+      {
+        "nombre": "clases.py",
+        "huella": "bdd977a45a3bd391798b67833f3e552f2bae68c79c9e4c8e064cd9c998255e6e"
+      },
+      {
+        "nombre": "comparar.sh",
+        "huella": "4cc0bc32b208df1d8e04699cca5ba2a4ca97a1dc088f8f3344cf77fb26d28f12"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:13:05.673Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "bash comparar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con clases:   duende duende mago mago dragón dragón \ncon la tabla: duende duende mago mago dragón dragón (no hay ninguna guarida «pozo»)\n",
+      "errores": ""
+    },
+    {
+      "id": "temas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror temas.cpp -o temas && ./temas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paredes de zarzas, duende en la puerta y ogro al fondo\nparedes de arena, escorpión en la puerta y momia al fondo\n",
+      "errores": ""
+    },
+    {
+      "id": "clases",
+      "orden": "python3 clases.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Duende con 20, Mago con 12, Duende con 20\n",
+      "errores": ""
+    }
+  ]
+}

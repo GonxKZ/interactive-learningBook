@@ -1,0 +1,42 @@
+{
+  "id": "de-cuda-a-sass/con-clang",
+  "huella": "8a3870fcfd74ba21270c61890540e675e94f89f6c0678c609921e71c4505539d",
+  "huellas": {
+    "manifiesto": "e5ba5be97956522dc7bf9f2bc5af2c277f63f8021e386a8299efc6e1a3e69a27",
+    "archivos": [
+      {
+        "nombre": "con-cabeceras.cu",
+        "huella": "8259c76a75fd71e6a3b4f7e537d364dfb583898024bb07c3962f42f802586964"
+      },
+      {
+        "nombre": "sin-cabeceras.cu",
+        "huella": "a3f6504b7d2584749f586c815ef357b5e9c5eb3a60724f8d2174b9c591141fb6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:54:43.291Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-cabeceras",
+      "orden": "clang++ -std=c++20 -O2 --cuda-path=/usr/local/cuda-13.4 --cuda-gpu-arch=sm_89 --cuda-device-only -S con-cabeceras.cu -o dobla.ptx 2>&1 |\n  grep -oE '(warning|error): .*'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "warning: CUDA version is newer than the latest partially supported version 12.8 [-Wunknown-cuda-version]\nerror: expected function body after function declarator\nerror: 'texture_fetch_functions.h' file not found\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-cabeceras",
+      "orden": "clang++ -std=c++20 -O2 -nocudainc -nocudalib --cuda-gpu-arch=sm_89 --cuda-device-only -S sin-cabeceras.cu -o dobla.ptx 2> /dev/null\nsed -n '/^.version/,$p' dobla.ptx | grep -v '^$\\|globl\\|//.*%bb\\|// --'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".version 8.7\n.target sm_89\n.address_size 64\n                                        // @_Z5doblaPf\n.visible .entry _Z5doblaPf(\n\t.param .u64 .ptr .align 1 _Z5doblaPf_param_0\n)\n{\n\t.reg .b32 \t%r<4>;\n\t.reg .b64 \t%rd<5>;\n\tld.param.b64 \t%rd1, [_Z5doblaPf_param_0];\n\tcvta.to.global.u64 \t%rd2, %rd1;\n\tmov.u32 \t%r1, %tid.x;\n\tmul.wide.u32 \t%rd3, %r1, 4;\n\tadd.s64 \t%rd4, %rd2, %rd3;\n\tld.global.b32 \t%r2, [%rd4];\n\tadd.f32 \t%r3, %r2, %r2;\n\tst.global.b32 \t[%rd4], %r3;\n\tret;\n}\n",
+      "errores": ""
+    }
+  ]
+}

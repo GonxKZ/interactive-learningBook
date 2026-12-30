@@ -1,0 +1,21 @@
+{
+  "id": "hilos-en-rust/ej-tipos",
+  "titulo": "Otros diez tipos",
+  "archivos": [
+    "tipos.rs"
+  ],
+  "pasos": [
+    {
+      "id": "tipos",
+      "titulo": "Lo que contesta el compilador",
+      "orden": "rustc --edition 2024 tipos.rs && ./tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Receiver<i32>"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

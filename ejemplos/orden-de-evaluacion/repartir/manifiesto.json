@@ -1,0 +1,21 @@
+{
+  "id": "orden-de-evaluacion/repartir",
+  "titulo": "Dos cartas de un mazo",
+  "archivos": [
+    "repartir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con paréntesis y con llaves",
+      "orden": "for c in g++ clang++; do $c -std=c++23 repartir.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: Ada 2 Blas 1 | Ada 3 Blas 4\nclang++: Ada 1 Blas 2 | Ada 3 Blas 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "disenar-un-sistema/config",
+  "huella": "22f460f9f8d60c21d76ee0d8835def4f8a4657b2cdf121ea8f64a771b2567f53",
+  "huellas": {
+    "manifiesto": "2f5f9f271042fbb2b48226deea82bc46fdcf83fec2478885dd08fa0390d7b39a",
+    "archivos": [
+      {
+        "nombre": "receptor.py",
+        "huella": "242783bf5c8ccccc00e791f3d2638f80c5e481855e50aba85088a5c500669d62"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:52:27.591Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "receptor",
+      "orden": "python3 receptor.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "91be6498 puesta\n6239f958 puesta\nb5fc6790 no está firmada\n91be6498 es antigua\n30da2b42 no tiene sentido\nse queda en la 2, con 800 conexiones\n",
+      "errores": ""
+    }
+  ]
+}

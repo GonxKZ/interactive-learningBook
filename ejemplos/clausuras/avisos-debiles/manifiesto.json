@@ -1,0 +1,33 @@
+{
+  "id": "clausuras/avisos-debiles",
+  "titulo": "Una lista que no mantiene vivo a nadie",
+  "archivos": [
+    "debil.py",
+    "Debil.java"
+  ],
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "En CPython",
+      "orden": "python3 debil.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el troll se despierta"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Debil.java && java Debil",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otro ruido, después de pasar el recolector"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,537 @@
+Estas dos líneas dicen cuándo una lista es el resultado de poner otras dos seguidas:
+
+<Codigo ejemplo="logica-flujos-y-actores/motor-logico" archivo="junta.pl" />
+
+La primera es para cuando la primera lista está vacía: juntar `[]` con `Y` da `Y`. La segunda se lee «juntar una lista que empieza por `X` y sigue con `R` con otra lista `Y` da una que empieza por `X` y sigue con `S`, si juntar `R` con `Y` da `S`». Las mayúsculas son incógnitas, y `:-` es «si». Se le hace una pregunta dejando una incógnita, `junta([a, b], [c], Z)`, y contesta con lo que vale:
+
+<Salida ejemplo="logica-flujos-y-actores/motor-logico" paso="ida" />
+
+Ahora se le da el resultado hecho y se dejan en blanco las dos listas: `junta(X, Y, [a, b, c])`. El programa es el mismo, sin tocar una letra.
+
+<Predice
+  id="junta-al-reves"
+  pregunta="¿Qué contesta a `junta(X, Y, [a, b, c])`?"
+  ejemplo="logica-flujos-y-actores/motor-logico"
+  paso="vuelta"
+>
+  <Opcion salida="error">Un error, porque le faltan las dos listas de entrada</Opcion>
+  <Opcion salida={'X = [a]  Y = [b, c]\n(1 pasos'}>Una respuesta cualquiera, por ejemplo `[a]` y `[b, c]`</Opcion>
+  <Opcion salida="X = [a, b, c]  Y = []">Las cuatro maneras de partir la lista en dos</Opcion>
+  <Respuesta>
+  <Salida ejemplo="logica-flujos-y-actores/motor-logico" paso="vuelta" />
+
+  Las dos líneas no dicen qué se da y qué se busca. Dicen qué relación hay entre tres listas, y el programa que las ejecuta encuentra las que la cumplen.
+
+  </Respuesta>
+</Predice>
+
+En C, juntar y partir son dos funciones distintas, porque cada una es una lista de órdenes y las órdenes van en un sentido. Aquí no hay órdenes. Lo mismo pasa en una hoja de cálculo, donde nadie escribe qué celda se rehace primero, y en un servidor hecho de actores, donde nadie sabe qué mensaje llegará antes. Alguien tiene que decidirlo, y mientras lo decide guarda cosas en memoria.
+
+## Una frase de lógica que se puede ejecutar
+
+<Desarrolla tema="clausulas-como-procedimientos" />
+
+Una línea como las de `junta` se llama *cláusula*, y su forma es siempre «B si A₁ y A₂ y… y Aₙ». Robert Kowalski publicó en 1974 que se puede leer de dos maneras. Para un lógico es una afirmación: si se cumplen las de la derecha, se cumple la de la izquierda. Para un programador es un procedimiento: `B` es su nombre, y para hacer `B` hay que llamar a `A₁`, a `A₂` y a las demás <F id="09-1974-kowalski-predicate-logic-as-programming-language" en="pp. 569 y 570" />.
+
+Con esa segunda lectura, una cláusula sin nada a la derecha es un hecho, un procedimiento que acaba en cuanto se le llama. Una pregunta es lo contrario, una lista de llamadas sin nombre delante. Y ejecutar el programa es demostrar que la pregunta tiene respuesta. Toca la segunda cláusula de `junta` por partes:
+
+<Diseccion id="dis-clausula-de-junta" />
+
+Kowalski ya trae este programa en su artículo, con otra notación, y avisa de lo que has visto: el papel de entrada y de salida de cada argumento puede cambiar de una llamada a otra <F id="09-1974-kowalski-predicate-logic-as-programming-language" en="pp. 570 y 572" />. El lenguaje más conocido de los que funcionan así es Prolog, y estos programas usan su sintaxis. Los ejecuta un motor de 140 líneas de Python que hace lo imprescindible y enseña sus cuentas.
+
+## Qué valores hacen iguales dos expresiones
+
+<Desarrolla tema="unificacion" />
+
+Para saber si una cláusula sirve hay que comparar la llamada con su cabeza, y las dos pueden tener incógnitas. Buscar los valores que las hacen iguales es <T id="unificacion">unificar</T>, y a ese conjunto de valores se le llama *sustitución*. Se hace a mano recorriendo las dos a la vez, de izquierda a derecha:
+
+- Si las dos son lo mismo, no hay nada que hacer.
+- Si una es una incógnita, pasa a valer lo que haya en la otra.
+- Si las dos tienen nombre y argumentos, el nombre y el número de argumentos tienen que coincidir, y se sigue por dentro.
+- En cualquier otro caso no se puede, y esa cláusula no sirve.
+
+Con `junta([a, b], [c], Z)` y la cabeza `junta([X|R], Y, [X|S])`, el nombre coincide y son tres argumentos. El primero dice que `X` es `a` y que `R` es `[b]`. El segundo, que `Y` es `[c]`. En el tercero, `Z` es una incógnita, así que vale lo que hay al otro lado, una lista que empieza por `X` y sigue con `S`. De `S` todavía no se sabe nada. La llamada siguiente, `junta(R, Y, S)`, lo averiguará, y así `Z` se va rellenando desde el principio.
+
+En el motor, esas cuatro reglas ocupan esto:
+
+<Codigo ejemplo="logica-flujos-y-actores/motor-logico" archivo="motor.py" region="unifica" />
+
+`s` es la sustitución, un diccionario de incógnitas a valores. `{**s, a: b}` hace uno nuevo con una pareja más y deja el anterior como estaba, y eso hará falta enseguida. Estas son cuatro parejas de prueba:
+
+<Salida ejemplo="logica-flujos-y-actores/motor-logico" paso="unificar" />
+
+En la segunda, `X` tendría que ser `a` y `b` a la vez. La cuarta es rara. Dice que `X` es una lista que empieza por `a` y sigue con la propia `X`, así que mediría infinito, y el motor la da por buena. Mirar si una incógnita está dentro de su propio valor lo evitaría, a cambio de recorrer el valor entero en cada paso.
+
+## Buscar es probar, y volver atrás cuando no sale
+
+<Desarrolla tema="busqueda-y-retroceso" />
+
+Aquí hay hechos y una regla de dos cláusulas. `tuvo(ana, benito)` es «Ana tuvo a Benito»:
+
+<Codigo ejemplo="logica-flujos-y-actores/motor-logico" archivo="familia.pl" />
+
+A la pregunta `antepasado(ana, Y)`, de quién es antepasada Ana, se le pueden aplicar las dos cláusulas. El motor sigue por la primera y deja apuntada la segunda. Lo apuntado es un *punto de elección*: los objetivos que quedarían por resolver al usar esa cláusula, y la sustitución que valdría entonces. Cuando un camino se acaba, bien o mal, coge el último punto de elección y sigue por ahí. Eso es el *retroceso*, en inglés *backtracking*.
+
+Cada línea de aquí abajo son los objetivos que faltan en un paso. El primero es el que se está resolviendo:
+
+<Salida ejemplo="logica-flujos-y-actores/motor-logico" paso="traza" />
+
+Benito sale en el paso 2, con la primera cláusula. En el 3 entra la segunda, que baja una generación. En el 10 pregunta por los descendientes de Elena, que no tuvo a nadie. Ese camino muere sin respuesta y el motor vuelve a Diego, que llevaba esperando desde el paso 6.
+
+El bucle que hace todo esto es corto:
+
+<Codigo ejemplo="logica-flujos-y-actores/motor-logico" archivo="motor.py" region="resuelve" />
+
+`pendientes` es una pila de puntos de elección. Como se saca siempre el último que entró, se llega al fondo de un camino antes de mirar el de al lado, que es una búsqueda en profundidad. Y como cada punto lleva su propia sustitución, volver atrás es coger otro de la pila y olvidar el que no ha servido. Este motor compara el objetivo con todas las cláusulas de una vez y apila las que encajan. Se ahorraría trabajo apuntando solo cuál es la siguiente, sin compararla hasta que haga falta. `estrena` les cambia el número a las incógnitas de una cláusula cada vez que se usa, para que la `Z` de una llamada no se confunda con la de otra.
+
+<Instrumento id="ins-unificacion-y-retroceso" />
+
+### El orden de las llamadas cambia lo que cuesta
+
+En lógica, «A y B» es lo mismo que «B y A». Kowalski lo prueba con un programa que ordena una lista. `Y` es `X` ordenada si `Y` es una permutación de `X` y además está en orden:
+
+```txt
+ordena(X, Y) :- permuta(X, Y), ordenada(Y).
+```
+
+Dice que la diferencia de coste entre hacer primero una llamada o la otra puede ser enorme, y que el significado no cambia <F id="09-1974-kowalski-predicate-logic-as-programming-language" en="p. 572" />. Con la lista `[6, 5, 4, 3, 2, 1]` y las llamadas en ese orden, el motor hace esto:
+
+<Salida ejemplo="logica-flujos-y-actores/motor-logico" paso="ordena" />
+
+Va dando permutaciones y mirando si están en orden, y la buena es la última de las 720. Con `ordenada(Y)` delante, construye listas ordenadas y mira si son una permutación de la que le dieron:
+
+<Salida ejemplo="logica-flujos-y-actores/motor-logico" paso="al-reves" />
+
+Cincuenta y cinco veces menos pasos con una sola línea cambiada. A cambio, el número de puntos de elección que tiene guardados a la vez ha pasado de 7 a 37. Cada uno retiene sus objetivos y su sustitución, y mientras esté en la pila nada de eso se puede liberar.
+
+Hay un orden peor. Si la segunda cláusula de `antepasado` empieza llamándose a sí misma, `antepasado(X, Y) :- antepasado(X, Z), tuvo(Z, Y)`, sigue siendo una frase cierta. El motor, al ir al fondo, vuelve a encontrarse la misma pregunta con un objetivo más, y otra vez. Hay que pararlo a mano:
+
+<Salida ejemplo="logica-flujos-y-actores/motor-logico" paso="sin-fin" />
+
+Quien escribe Prolog no da órdenes, y aun así tiene que saber en qué orden van a buscar.
+
+## Una variable que hace esperar a quien la lee
+
+<Desarrolla tema="variables-de-flujo-de-datos" />
+
+Olvida la búsqueda y quédate con una idea de lo anterior: una incógnita empieza sin valor, recibe uno y ya no cambia. Peter Van Roy le añade una regla para usarla con hilos. Quien intenta leerla antes de que tenga valor se queda parado, y sigue cuando alguien se lo da <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="pp. 37 y 38" />. Eso es una <Define id="variable-de-flujo-de-datos">variable de flujo de datos</Define>. En Python no viene hecha, y se escribe con un `Event`, que es un aviso al que se puede esperar:
+
+<Codigo ejemplo="logica-flujos-y-actores/variables-que-esperan" archivo="variable.py" region="variable" />
+
+Con tres de ellas se calcula lo que cuesta algo con sus impuestos. Hay un hilo para cada cuenta, y se arrancan en el orden que digas:
+
+<Codigo ejemplo="logica-flujos-y-actores/variables-que-esperan" archivo="variable.py" region="tareas" />
+
+`suma` lee `base` y `impuesto`. Si arranca la primera, no tienen valor ninguna de las dos.
+
+<Salida ejemplo="logica-flujos-y-actores/variables-que-esperan" paso="ordenes" />
+
+Los seis órdenes dan 242. Dos hilos que escriben en una variable corriente pueden pisarse, y el resultado depende de cuál llegue antes. Con estas no puede pasar, porque solo se escribe una vez y nadie lee antes de tiempo. Todos los órdenes dan lo mismo, y Van Roy llama a esa propiedad confluencia <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 37" />. Si dos hilos intentan darle valor a la misma, el segundo recibe un error, que es la última línea. De eso se ocupa el `Lock` de `da`. Mirar si ya hay valor y ponerlo son dos pasos, y sin el cerrojo podrían colarse dos hilos entre uno y otro.
+
+<Lamina id="lam-variable-de-flujo-de-datos" />
+
+Esperar sigue siendo posible, y esperar para siempre también. Aquí `a` necesita a `b` y `b` necesita a `a`:
+
+<Codigo ejemplo="logica-flujos-y-actores/variables-que-esperan" archivo="esperan.py" />
+
+<Salida ejemplo="logica-flujos-y-actores/variables-que-esperan" paso="esperan" />
+
+Los dos hilos están parados y ninguno puede avisar al otro. No hay carrera, y tampoco hay resultado. Y mientras alguien pueda leerla, una de estas variables conserva su valor, aunque ya la hayan leído todos los que tenían que leerla.
+
+## El orden lo ponen los datos que faltan
+
+<Desarrolla tema="orden-por-dependencias" />
+
+Si cada operación espera a sus datos, el orden en que están escritas da igual. Este programa está casi del revés, con el total en la primera línea y los datos en las últimas:
+
+```txt
+total    = base + impuesto - rebaja
+impuesto = base * 21 / 100
+rebaja   = base / 10
+base     = precio * cantidad
+precio   = 50
+cantidad = 4
+```
+
+En C no compilaría, porque `total` usa nombres que aún no existen. Aquí las líneas se leen como un dibujo. Cada nombre es un punto, y de cada dato sale una flecha a la cuenta que lo usa. Eso es un *grafo de flujo de datos*. Para ejecutarlo se repite un paso: se hacen todas las cuentas que ya tienen sus datos.
+
+<Codigo ejemplo="logica-flujos-y-actores/cada-cosa-a-su-tiempo" archivo="orden.py" />
+
+`<=` entre dos conjuntos es «está contenido en», y `eval` calcula el texto de una cuenta.
+
+<Salida ejemplo="logica-flujos-y-actores/cada-cosa-a-su-tiempo" paso="ejecutar" />
+
+El dibujo dice algo más que el orden. `impuesto` y `rebaja` han salido en el mismo turno porque ninguna depende de la otra, así que se pueden hacer a la vez en dos núcleos. Van Roy lo destaca como la manera más sencilla de escribir programas paralelos: las partes de un programa correcto se pueden ejecutar a la vez sin que cambie el resultado <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="pp. 11 y 39" />. Lo que no se puede acortar es el camino más largo. Aunque tuvieras cien núcleos, estas seis cuentas necesitan cuatro turnos.
+
+El procesador trabaja así con tus instrucciones, y <C id="fuera-de-orden" /> cuenta cómo sabe cuándo está listo cada operando.
+
+## Describir una animación sin decir cómo se dibuja
+
+<Desarrolla tema="comportamientos-y-eventos" />
+
+Una partícula sale del 0 a velocidad 3 y rebota en una pared que está en el 10. ¿Dónde está a los 6 segundos? Lo normal es calcularlo cuadro a cuadro, moviéndola un poco en cada imagen:
+
+<Codigo ejemplo="logica-flujos-y-actores/animacion" archivo="pelota.py" region="cuadro-a-cuadro" />
+
+Choca a los 3,33 segundos, y en los 2,67 que quedan retrocede 8, así que tiene que acabar en el 2.
+
+<Predice
+  id="cuadro-a-cuadro"
+  pregunta="Con dos imágenes por segundo, ¿dónde la deja ese programa?"
+  ejemplo="logica-flujos-y-actores/animacion"
+  paso="pelota"
+>
+  <Opcion salida="cuadro a cuadro,  2 por segundo: 2.00">En el 2</Opcion>
+  <Opcion salida="cuadro a cuadro,  2 por segundo: 3.00">En el 3</Opcion>
+  <Opcion salida="cuadro a cuadro,  2 por segundo: 8.00">En el 8, porque no llega a rebotar</Opcion>
+  <Respuesta>
+  Solo mira si ha llegado a la pared al final de cada imagen. A los 3,5 segundos ya está en el 10,5, metida en ella, y desde ahí da la vuelta.
+
+  </Respuesta>
+</Predice>
+
+En 1997, Conal Elliott y Paul Hudak echaron la culpa a que esos programas mezclan dos cosas, qué es la animación y cómo se presenta en una pantalla que solo sabe enseñar imágenes sueltas <F id="09-1997-elliott-hudak-functional-reactive-animation" en="p. 1" />. Propusieron describir la primera con dos piezas. Un *comportamiento* es un valor que cambia con el tiempo, o sea, una función que recibe un instante y da lo que vale. Un *evento* es algo que ocurre en un instante, como un clic o un choque. Y hay una manera de unirlos: un comportamiento hasta que ocurra un evento, y otro a partir de ahí.
+
+<Codigo ejemplo="logica-flujos-y-actores/animacion" archivo="pelota.py" region="descrita" />
+
+`pelota` no sabe nada de imágenes. Se le puede preguntar por el segundo 6 o por el 3,1416, en cualquier orden, y contesta lo mismo se dibuje como se dibuje:
+
+<Salida ejemplo="logica-flujos-y-actores/animacion" paso="pelota" />
+
+La otra no mejora poco a poco. Con 6 imágenes por segundo acierta y con 64 se pasa, porque el error es el doble de lo que se haya metido en la pared, y eso depende de dónde caiga la imagen del choque. El instante del choque lo hemos calculado nosotros, y su sistema, que se llamaba Fran y estaba escrito en Haskell, lo buscaba solo a partir de una condición <F id="09-1997-elliott-hudak-functional-reactive-animation" en="p. 2" />.
+
+Escribir un programa con valores que cambian solos cuando cambia aquello de lo que dependen se llama <Define id="programacion-reactiva">programación reactiva</Define>. Con esta forma de hacerlo hay que tener cuidado con lo que se guarda. `luz` empieza en rojo y cambia de color con cada clic:
+
+<Codigo ejemplo="logica-flujos-y-actores/animacion" archivo="clics.py" />
+
+<Salida ejemplo="logica-flujos-y-actores/animacion" paso="clics" />
+
+Cada `hasta` lleva dentro el comportamiento anterior, por si alguien pregunta por un instante de antes del clic. Así que todos los clics desde que se arrancó el programa siguen en memoria, a unos 650 bytes cada uno, aunque a la pantalla solo le interese el presente. Preguntar por un instante antiguo también cuesta, porque hay que ir de uno a otro hasta el primero, y con 1100 clics Python se queda sin llamadas anidadas. Un sistema de verdad tiene que encontrar la manera de olvidar.
+
+## Lo que se ve a mitad de un cambio
+
+<Desarrolla tema="propagacion-y-estados-intermedios" />
+
+La mayoría de los programas reactivos no trabaja con el tiempo continuo. Son como una hoja de cálculo: hay celdas con números y celdas con cuentas, y al cambiar un número se rehacen las cuentas que dependen de él. Van Roy usa una cuenta muy corta para enseñar qué puede salir mal, `x + x * y`. Con `x` a 3 e `y` a 4 da 15. Al poner `x` a 5 tiene que dar 25 <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 35" />.
+
+En nuestra hoja, el producto está en su propia celda. De `x` dependen dos, la suma y el producto, y la suma depende además del producto:
+
+<Codigo ejemplo="logica-flujos-y-actores/hoja-de-calculo" archivo="celdas.py" region="hoja" />
+
+La manera más directa de propagar el cambio es que cada celda, en cuanto cambia, avise a las que dependen de ella:
+
+<Codigo ejemplo="logica-flujos-y-actores/hoja-de-calculo" archivo="celdas.py" region="avisar" />
+
+<Predice
+  id="diecisiete"
+  pregunta="`x` pasa de 3 a 5. ¿Qué valores va teniendo la celda `x + x * y`?"
+  ejemplo="logica-flujos-y-actores/hoja-de-calculo"
+  paso="celdas"
+>
+  <Opcion salida={'avisar\n  x * y = 20\n  x + x * y = 25'}>De 15 pasa a 25</Opcion>
+  <Opcion salida={'avisar\n  x + x * y = 17'}>De 15 pasa a 17, y luego a 25</Opcion>
+  <Opcion salida={'avisar\n  x + x * y = 23'}>De 15 pasa a 23, y luego a 25</Opcion>
+  <Respuesta>
+  La suma es la primera de la lista de `x`, así que se rehace con el 5 nuevo y el producto viejo, que era 12. Cuando el producto cambia, la suma se rehace otra vez.
+
+  <Salida ejemplo="logica-flujos-y-actores/hoja-de-calculo" paso="celdas" />
+
+  </Respuesta>
+</Predice>
+
+17 no es el resultado con la `x` de antes ni con la nueva. A un valor así, que solo existe a mitad de un cambio, se le llama en inglés *glitch*. Si la celda fuera la temperatura de un horno y otra encendiera una alarma con ella, la alarma habría visto el 17.
+
+Se evita rehaciendo cada celda después de todas aquellas de las que depende. Esa lista se consigue recorriendo las flechas hasta el final y apuntando cada celda al volver, por delante de las que ya estaban. Se llama <T id="orden-topologico" adelanto="una fila en la que cada uno va detrás de todos aquellos de los que depende">orden topológico</T>:
+
+<Codigo ejemplo="logica-flujos-y-actores/hoja-de-calculo" archivo="celdas.py" region="por-orden" />
+
+Es la segunda mitad de la salida de arriba, la que empieza por `por_orden`. El producto va antes, la suma se rehace una sola vez y el 17 no llega a existir.
+
+Avisar sin orden cuesta además trabajo repetido. Pon en fila varios trozos como el de antes, en los que una celda avisa a dos y las dos avisan a la siguiente. Cada rombo de esos duplica los avisos:
+
+<Salida ejemplo="logica-flujos-y-actores/hoja-de-calculo" paso="rombos" />
+
+Con veinte seguidos, cambiar un número rehace más de cuatro millones de cuentas, y por orden son sesenta.
+
+<Instrumento id="ins-propagacion-reactiva" />
+
+## Quien solo atiende su buzón
+
+<Desarrolla tema="actores-y-buzones" />
+
+En los modelos anteriores hay alguien que lo ve todo, el motor que busca o el que recorre las flechas. Con muchas máquinas eso no se puede tener. En 1973, Carl Hewitt, Peter Bishop y Richard Steiger propusieron construir un programa entero con una sola clase de pieza, que llamaron actor, y con una sola cosa que hacer con ella, mandarle un mensaje <F id="09-1973-hewitt-bishop-steiger-actor-formalism" en="p. 235" />. Lo querían para la inteligencia artificial, y en la primera página citan a Ockham y su «es vano multiplicar los entes sin necesidad» para justificar que un número, una función y un proceso sean todos actores.
+
+Un <Define id="actor">actor</Define> tiene un *buzón*, donde se le acumulan los mensajes, y un estado que solo ve él. Saca un mensaje, lo atiende hasta el final y saca el siguiente. Mientras lo atiende puede cambiar su estado, mandar mensajes a los actores que conozca y crear otros. Este lleva una cuenta:
+
+<Codigo ejemplo="logica-flujos-y-actores/actores" archivo="contador.py" region="contador" />
+
+`match (yield)` se para hasta que llega un mensaje y mira a cuál de los casos se parece. Detrás hay un sistema de actores de cuarenta líneas, que va dando turnos en un solo hilo. `envia` deja el mensaje en el buzón y vuelve enseguida, sin esperar a que nadie lo lea. Se le mandan cinco mensajes seguidos, dos de ellos preguntas:
+
+<Salida ejemplo="logica-flujos-y-actores/actores" paso="contador" />
+
+El contador no devuelve nada a quien pregunta. Le manda otro mensaje, y para eso la pregunta lleva dentro el nombre de quien la hace.
+
+En el caso `suma` hay un `cuenta = cuenta + n` sin ningún cerrojo. Dos hilos que hicieran eso con la misma variable podrían perder sumas, como has visto en <C id="hilos" />. Aquí solo hay uno que toca `cuenta`, y no empieza un mensaje sin haber acabado el anterior, así que no hay <T id="carrera-de-datos" adelanto="dos hilos que usan a la vez la misma variable, y al menos uno la cambia">carreras de datos</T>.
+
+Lo que sigue sin saberse es en qué orden llegan los mensajes de actores distintos. Un banco con 100 euros recibe «mete 50» y «saca 120», y se prueban los dos órdenes:
+
+<Salida ejemplo="logica-flujos-y-actores/actores" paso="cuenta" />
+
+Con el segundo, el banco rechaza la retirada. Los dos resultados son correctos y son distintos, y el banco no puede saber cuál querías. Los actores tienen estado con nombre y no determinismo, los dos conceptos con los que acababa <C id="paradigmas" />.
+
+<Instrumento id="ins-buzon-de-actor" />
+
+## Procesos que no comparten nada
+
+<Desarrolla tema="aislamiento-en-erlang" />
+
+Erlang es un lenguaje entero montado sobre esta idea. Lo hizo Ericsson para sus centrales telefónicas, y Joe Armstrong, uno de sus autores, lo contó en su <Hito id="ms-2003-armstrong-erlang-fault-tolerance">tesis de 2003</Hito>. Un actor en Erlang se llama proceso, aunque no es uno del sistema operativo, y el contador de antes se escribiría más o menos así (en este equipo no hay Erlang, así que este trozo no está ejecutado):
+
+```erlang
+contador(Cuenta) ->
+    receive
+        {suma, N} ->
+            contador(Cuenta + N);
+        {cuanto, Quien} ->
+            Quien ! {van, Cuenta},
+            contador(Cuenta)
+    end.
+```
+
+`receive` espera un mensaje, `!` lo envía, y el estado es el argumento de una función que se llama a sí misma. Ninguna variable cambia de valor.
+
+La regla de Armstrong es que dos procesos de una misma máquina tienen que ser tan independientes como si estuvieran en dos máquinas separadas. De ahí saca lo demás. No comparten nada, la única manera de pasarse datos es un mensaje, y todo lo que haga falta para una cuenta repartida hay que copiarlo <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="p. 23" />. Un mensaje no puede llevar un puntero a los datos de quien lo manda <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="p. 25" />.
+
+Nuestro sistema copia el mensaje entero al enviarlo. Aquí se manda una lista y después se le añade un 1000:
+
+<Codigo ejemplo="logica-flujos-y-actores/actores" archivo="copia.py" />
+
+<Salida ejemplo="logica-flujos-y-actores/actores" paso="copia" />
+
+Si `envia` no copiara, el almacén tendría también el 1000, y su estado habría cambiado sin recibir ningún mensaje.
+
+Como cada proceso tiene su memoria, se puede recoger la basura de uno sin parar a los demás. Armstrong cuenta un caso en el que ni siquiera hace falta. La central AXD301 de Ericsson usa seis procesos para establecer una llamada. Sabiendo cuánto llegan a ocupar, se crean ya con pila y montón de sobra, terminan antes de llenarlos y su memoria se libera de golpe, sin que el recolector haya pasado <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="p. 183" />.
+
+Todo eso exige que un proceso sea barato. Un hilo del sistema operativo no lo es tanto, y Java tiene desde la versión 21 unos hilos que lleva la propia máquina virtual, los <T id="hilo-virtual" adelanto="hilos de Java que no ocupan un hilo del sistema operativo mientras esperan">hilos virtuales</T>. Este programa crea cien mil actores, cada uno con su hilo y su buzón, y les manda diez números a todos:
+
+<Codigo ejemplo="logica-flujos-y-actores/cien-mil-buzones" archivo="Buzones.java" region="actor" />
+
+<Salida ejemplo="logica-flujos-y-actores/cien-mil-buzones" paso="ejecutar" />
+
+La cifra de los bytes cambia de una vez a otra, y ha estado siempre <Epi c="observacion">entre 1200 y 1600 por actor, con Java 21</Epi>. Un hilo del sistema reserva bastante más para su pila: 8 MiB de direcciones si se crea desde C en Linux, como viste en <C id="hilos" />, y 1 MiB si lo crea esta versión de Java.
+
+## Dejar que falle, y que otro lo arregle
+
+<Desarrolla tema="dejar-que-falle" />
+
+A nuestro contador le llega `("suma", "cinco")`, y sumar un número y un texto es un error. Lo habitual sería comprobar cada mensaje antes de usarlo. Armstrong propone otra cosa, en cuatro frases: que otro proceso se ocupe de recuperar el error, si no puedes hacer lo que tienes que hacer, muere, deja que falle, y no programes a la defensiva <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="p. 104" />.
+
+La razón está en el caso peor. Si se quema el ordenador entero, solo puede enterarse otro ordenador, así que hace falta un sistema en el que uno detecta que otro ha muerto y lo arregla. Una vez que lo tienes, vale también para los errores de programa, y no hay que escribir dos <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="p. 105" />.
+
+A quien vigila se le llama supervisor. El nuestro crea a sus hijos y, cuando le llega el mensaje de que uno ha muerto, lo vuelve a crear:
+
+<Codigo ejemplo="logica-flujos-y-actores/actores" archivo="reinicio.py" region="supervisor" />
+
+Ahora se mandan cuatro sumas, una de ellas mala, y se pregunta cuánto va:
+
+<Codigo ejemplo="logica-flujos-y-actores/actores" archivo="reinicio.py" region="mensajes" />
+
+<Predice
+  id="despues-de-morir"
+  pregunta="3, 4, «cinco» y 6. ¿Qué cuenta le llega a la pantalla?"
+  ejemplo="logica-flujos-y-actores/actores"
+  paso="reinicio"
+>
+  <Opcion salida="('van', 13)">13, porque el supervisor lo repone y solo se pierde el mensaje malo</Opcion>
+  <Opcion salida="('van', 6)">6</Opcion>
+  <Opcion salida="('van', 7)">7, porque después del fallo ya no atiende a nadie</Opcion>
+  <Respuesta>
+  El contador nuevo empieza como empezó el primero, con la cuenta a 0. Los 7 que llevaba estaban en la memoria del que ha muerto.
+
+  <Salida ejemplo="logica-flujos-y-actores/actores" paso="reinicio" />
+
+  </Respuesta>
+</Predice>
+
+Reiniciar arregla el fallo justo porque se pierde el estado, que podía estar estropeado. Y se pierde también lo que hubiera en el buzón. Si los cuatro mensajes y la pregunta se mandan de golpe, el contador muere con dos sin leer, y la pantalla no recibe nada:
+
+<Salida ejemplo="logica-flujos-y-actores/actores" paso="buzon-perdido" />
+
+Así que hay que decidir qué puede perderse. Paso a paso, la muerte y el reinicio son estos:
+
+<Secuencia id="sec-un-actor-muere-y-otro-lo-repone" />
+
+La AXD301 lo decide con las llamadas. Mientras una se está estableciendo, su estado no se guarda en ningún otro sitio. Si el sistema cae, la llamada se pierde y quien la estaba haciendo lo intenta otra vez. Cuando ya está establecida, los datos que hacen falta para seguir con ella, más o menos 1 KB, se copian en otra máquina <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="p. 183" />.
+
+## Quién repone a quién
+
+<Desarrolla tema="arboles-de-supervision" />
+
+El supervisor también es un proceso y también puede morir, así que necesita el suyo. Al dibujarlo sale un <Define id="arbol-de-supervision">árbol de supervisión</Define>, con los que trabajan en las hojas y los que vigilan en los nudos. Hay que decidir dos cosas en cada nudo.
+
+La primera es a quién se reinicia. Si los hijos no tienen que ver entre sí, solo al que ha muerto. Si trabajan juntos y uno no sirve sin los otros, se paran todos y se vuelven a crear todos <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="p. 122" />. La segunda es cuántas veces. Un hijo que muere cada vez que arranca, porque su archivo de datos está roto, por ejemplo, no se arregla reiniciándolo. El supervisor del ejemplo de Armstrong aguanta cinco reinicios en mil segundos, y con uno más se rinde y muere él <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="p. 147" />. Entonces el problema es del que está encima, que reinicia un trozo más grande.
+
+El nuestro cuenta muertes sin mirar el reloj, y su árbol es el de un servidor de conversaciones:
+
+<Codigo ejemplo="logica-flujos-y-actores/actores" archivo="arbol.py" region="arbol" />
+
+Las salas no dependen unas de otras. El lector y el escritor de una conexión, sí. Se provocan cuatro fallos:
+
+<Salida ejemplo="logica-flujos-y-actores/actores" paso="arbol" />
+
+Cuando falla la sala 2, nadie más se entera. Con el lector se para también al escritor. Y a la tercera muerte en las salas, el supervisor se rinde, la sala 1 y la 2 desaparecen con él, y el del servidor vuelve a crear las tres piezas. La conexión sigue viva todo ese tiempo.
+
+De los sistemas hechos así se cuenta mucho que uno llegó a funcionar el 99,9999999 % del tiempo. El dato sale de esta tesis, y Armstrong dice de él que venía en una presentación, atribuido a un cliente importante, y que nadie había documentado cómo se obtuvo <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="p. 191" />. Lo que sí afirma es que había errores, que se corregían enseguida y que nadie llegaba a notarlos.
+
+## Lo que retiene cada modelo
+
+<Desarrolla tema="memoria-de-cada-modelo" />
+
+En ninguno de los cuatro has escrito el orden, y en los cuatro hay algo esperando mientras se decide. Ese algo ocupa memoria, y casi nunca se ve en el programa.
+
+<Comparativa titulo="Quién decide el orden, y qué se guarda mientras tanto">
+
+| | Quién decide | Qué se guarda | Hasta cuándo | Cómo se te va de las manos |
+|---|---|---|---|---|
+| **Lógico** | El motor, en profundidad | Puntos de elección, con sus objetivos y su sustitución | Hasta que se prueban o ya no hacen falta más respuestas | Una cláusula que se llama a sí misma antes que nada |
+| **Flujo de datos** | Los datos, cuando llegan | Un hilo por cada cuenta que espera, y los valores ya calculados | Los hilos, hasta que llega el dato. Los valores, mientras alguien pueda leerlos | Dos cuentas que se esperan la una a la otra |
+| **Reactivo** | El orden de las dependencias | El último valor de cada celda, o toda la historia si se puede preguntar por el pasado | Mientras exista la celda | Una celda que ya nadie mira y sigue apuntada en la lista de otra |
+| **Actores** | La llegada de los mensajes | El buzón y la memoria de cada uno | Hasta que se lee el mensaje. La memoria, hasta que el actor muere | Un buzón que se llena más deprisa de lo que se vacía |
+
+</Comparativa>
+
+La última casilla es la que más cuesta ver venir. `envia` no espera, así que quien manda no se entera de que el otro va retrasado. En nuestro sistema el buzón crece hasta que se acaba la memoria. El remedio es dejar de aceptar mensajes, o hacer esperar a quien los manda, y con eso vuelve a haber alguien parado. <C id="asincronia" /> trata de esa espera, y <C id="limites-de-lo-distribuido" />, de lo que ocurre cuando el mensaje se pierde por el camino y ningún supervisor puede saber si el otro ha muerto o solo tarda.
+
+## Ejercicios
+
+<Ejercicio id="factorial-a-mano" titulo="El factorial de Kowalski, a mano" tipo="lapiz">
+
+Este es el factorial del artículo de 1974. Los números se escriben contando desde cero: `s(0)` es el 1 y `s(s(0))`, el 2. `por(X, Y, Z)` dice que `X` por `Y` es `Z`, y da por hecho que hay hechos suficientes para resolverlo.
+
+```txt
+fact(0, s(0)).
+fact(s(X), U) :- fact(X, V), por(s(X), V, U).
+```
+
+Resuelve `fact(s(s(0)), Y)` escribiendo en cada paso los objetivos que quedan y lo que vale cada incógnita. Cambia el nombre de las incógnitas de una cláusula cada vez que la uses. ¿En qué paso se sabe por primera vez algo del resultado?
+
+<Pista>
+
+La primera cláusula no sirve para la pregunta, porque `0` y `s(s(0))` no se pueden unificar.
+
+</Pista>
+
+<Pista>
+
+Tras el primer paso quedan dos objetivos: `fact(s(0), V1)` y `por(s(s(0)), V1, Y)`.
+
+</Pista>
+
+<Solucion>
+
+1. `fact(s(s(0)), Y)`. Con la segunda cláusula, `X1 = s(0)` y `U1 = Y`.
+2. `fact(s(0), V1), por(s(s(0)), V1, Y)`. Otra vez la segunda, con `X2 = 0` y `U2 = V1`.
+3. `fact(0, V2), por(s(0), V2, V1), por(s(s(0)), V1, Y)`. Ahora sirve la primera, y `V2 = s(0)`.
+4. `por(s(0), s(0), V1), por(s(s(0)), V1, Y)`. Uno por uno, `V1 = s(0)`.
+5. `por(s(s(0)), s(0), Y)`. Dos por uno, `Y = s(s(0))`.
+
+Del resultado no se sabe nada hasta el último paso. Los objetivos que esperan crecen al bajar y se resuelven al subir, como los marcos de llamada de una función recursiva. Es la figura 1 del artículo <F id="09-1974-kowalski-predicate-logic-as-programming-language" en="p. 571" />.
+
+Con `junta` pasa lo contrario. Ya en el primer paso se sabe que el resultado empieza por `a`, porque la cabeza de la cláusula lo dice.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="otro-diecisiete" titulo="Provoca un valor que no debería existir" tipo="instrumento">
+
+En la hoja de `x + x * y`, busca un cambio de `x` para el que avisar sin orden enseñe un valor intermedio menor que el de antes y que el de después, aunque los dos sean mayores que cero. Di también si cambiar `y` puede provocar uno. Puedes hacerlo en el instrumento de la hoja de cálculo o cambiando los números de `celdas.py`.
+
+<Pista>
+
+El valor intermedio es la `x` nueva más el producto viejo.
+
+</Pista>
+
+<Pista>
+
+El producto viejo es siempre `x` vieja por `y`. Prueba con números negativos.
+
+</Pista>
+
+<Solucion>
+
+Llama `x` al valor viejo y `n` al nuevo. Antes hay `x + xy`, a mitad `n + xy` y después `n + ny`. Para que lo de en medio sea menor que lo de antes hace falta que `n` sea menor que `x`. Para que sea menor que lo de después, `ny` tiene que ser mayor que `xy`, y con `n` menor que `x` eso solo pasa si `y` es negativa. Con `x = −1`, `y = −4` y `n = −2` salen −1 + 4 = 3 al principio, −2 + 4 = 2 a mitad y −2 + 8 = 6 al final.
+
+Cambiar `y` no puede provocar ninguno en esta hoja. De `y` solo depende el producto, y del producto, la suma. Solo hay un camino. Hace falta que el cambio llegue a la misma celda por dos caminos de distinta longitud.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mirar-dentro" titulo="Que el motor no acepte listas infinitas" tipo="codigo">
+
+Cambia `unifica` para que `X` con `[a|X]` no se pueda. Antes de dar valor a una incógnita hay que mirar si aparece dentro de ese valor. Comprueba que `junta` y `antepasado` siguen contestando lo mismo, y piensa cuánto trabajo has añadido al juntar dos listas de mil elementos.
+
+<Pista>
+
+Hace falta una función `aparece(incognita, termino, s)` que mire el término, sus argumentos y los argumentos de estos, y que use `valor` para seguir las incógnitas que ya lo tienen. Si se llama a sí misma por cada elemento de la lista, con mil Python la para. Guarda en una lista lo que te falte por mirar.
+
+</Pista>
+
+<Solucion>
+
+```python
+def aparece(incognita, t, s):
+    por_mirar = [t]
+    while por_mirar:
+        t = valor(por_mirar.pop(), s)
+        if t == incognita:
+            return True
+        if not isinstance(t, str):
+            por_mirar.extend(t[1:])
+    return False
+```
+
+Y en `unifica`, los dos casos de incógnita pasan a ser
+
+```python
+    if isinstance(a, str):
+        return None if aparece(a, b, s) else {**s, a: b}
+    if isinstance(b, str):
+        return None if aparece(b, a, s) else {**s, b: a}
+```
+
+El orden importa: `a == b` se mira antes, así que `X` con `X` sigue valiendo.
+
+El precio está en que hay que recorrer entero cada valor que se da. Al juntar una lista de mil elementos con otra, el primer paso da a `R` una lista de 999, el segundo una de 998, y así hasta el final. Cada elemento son dos términos, él mismo y el nudo de la lista que lo sujeta, y en total se miran 1 007 006 para una cuenta de 1001 pasos. Para comprobarlo hay que construir la lista desde Python, porque `leer` también se llama a sí misma por cada elemento y con mil no puede.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="servidor-de-juego" titulo="El árbol de un servidor de partidas" tipo="diseno">
+
+Un servidor de ajedrez tiene un actor por jugador conectado, uno por partida, uno con la clasificación de todos los jugadores y uno que escribe en el disco cada partida que termina. Dibuja el árbol de supervisión. Di para cada nudo a quién se reinicia, y para cada actor qué se pierde si muere y si se puede perder. ¿Dónde guardarías las jugadas de una partida a medias?
+
+<Pista>
+
+Empieza por lo que no se puede perder y pregunta quién lo tiene. El actor que lo tenga debería hacer lo menos posible, para que tenga pocas maneras de fallar.
+
+</Pista>
+
+<Solucion>
+
+Una solución razonable tiene un supervisor arriba y tres debajo.
+
+- Partidas. Cada una es independiente, así que solo se reinicia la que muere. Una partida que muere tres veces seguidas tiene algo mal en sus propios datos, y no hay que dejar que arrastre a las demás. Conviene un supervisor para cada partida, que al rendirse la da por terminada y avisa a los dos jugadores.
+- Conexiones. También por separado. Lo que hay en el actor de un jugador, su conexión y poco más, se puede perder: vuelve a conectarse y ya está.
+- Datos. Aquí están el que escribe en el disco y la clasificación. La clasificación se puede volver a calcular leyendo las partidas del disco. Si el que escribe muere, la clasificación sigue valiendo, así que se reinicia solo el muerto.
+
+Las jugadas de una partida a medias no pueden estar solo en el actor que la dirige, porque es el que ejecuta las reglas y el que recibe lo que mandan los jugadores, así que es el que más probabilidades tiene de fallar. Se mandan según ocurren a otro actor que solo las guarda. La partida reiniciada le pide la lista y las vuelve a aplicar. Queda un hueco: si la jugada que la mató está en la lista, la matará otra vez. Por eso se apunta la jugada después de haberla aceptado, y por eso hay un límite de reinicios.
+
+El buzón se pierde con el actor, así que a un jugador no se le puede decir que su jugada vale hasta que está guardada. Si no llega la confirmación, la vuelve a mandar, y la partida tiene que darse cuenta de que ya la tenía.
+
+</Solucion>
+
+</Ejercicio>

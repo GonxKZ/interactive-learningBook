@@ -1,0 +1,21 @@
+{
+  "id": "jerarquia-de-caches/mis-caches",
+  "titulo": "Las cachés de esta máquina, según Linux",
+  "archivos": [
+    "cuanto.sh"
+  ],
+  "pasos": [
+    {
+      "id": "lscpu",
+      "titulo": "Preguntar al sistema",
+      "orden": "bash cuanto.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^L3 +16M"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

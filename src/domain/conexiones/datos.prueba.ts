@@ -65,6 +65,26 @@ describe('aportaTermino', () => {
       'termino:pila menciona termino:monticulo',
     ]);
   });
+
+  test('en lo que dice de cada lenguaje, los corchetes del código no enlazan y los de la prosa sí', () => {
+    const { conexiones } = aportaTermino(
+      termino({
+        lenguajes: {
+          c: { como: 'Con un [[termino-que-no-existe]].', codigo: '[[nodiscard]] int leer(void);' },
+          cpp: { como: 'Igual que en C.', codigo: '[[nodiscard]] int leer();' },
+          java: { noExiste: 'Lo parecido es una [[anotacion]].' },
+          python: { noExiste: 'No hay nada así.' },
+          rust: { como: 'Con otra escritura.', codigo: '#[must_use]' },
+          cuda: { como: 'Como en C++.' },
+        },
+      }),
+    );
+    expect(ordenadas(conexiones)).toEqual([
+      'termino:pila cita recurso:r-pila',
+      'termino:pila menciona termino:anotacion',
+      'termino:pila menciona termino:termino-que-no-existe',
+    ]);
+  });
 });
 
 describe('aportaMito', () => {
@@ -165,6 +185,32 @@ describe('aportaDiseccion', () => {
       'diseccion:dis-static cita recurso:r-c23',
       'diseccion:dis-static contiene pieza:dis-static#especificador',
       'pieza:dis-static#especificador muestra termino:duracion-de-almacenamiento',
+    ]);
+  });
+
+  test('los corchetes del texto que desmonta no enlazan, y los de sus explicaciones sí', () => {
+    const { conexiones } = aportaDiseccion(
+      diseccion({
+        texto: '[[nodiscard]] int leer();',
+        piezas: [pieza('atributo', { porQue: 'Es un [[termino-que-no-existe]].' }), pieza('funcion')],
+        recorridos: [
+          {
+            id: 'leer',
+            titulo: 'Entera',
+            pasos: [
+              { pieza: 'atributo', texto: 'Pide un [[aviso]].' },
+              { pieza: 'funcion', texto: 'Se llama leer.' },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(ordenadas(conexiones)).toEqual([
+      'diseccion:dis-static cita recurso:r-c23',
+      'diseccion:dis-static contiene pieza:dis-static#atributo',
+      'diseccion:dis-static contiene pieza:dis-static#funcion',
+      'diseccion:dis-static menciona termino:aviso',
+      'diseccion:dis-static menciona termino:termino-que-no-existe',
     ]);
   });
 });

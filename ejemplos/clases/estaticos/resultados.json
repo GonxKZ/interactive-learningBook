@@ -1,0 +1,50 @@
+{
+  "id": "clases/estaticos",
+  "huella": "bb63cc76040d71b7e7ff82980397eba6064c243cb8dd5fcdf3b2968e28a1450a",
+  "huellas": {
+    "manifiesto": "1ba671d8f3f02578dcdf2be6b8f241013b94892cb07eff12223140633a03a7c0",
+    "archivos": [
+      {
+        "nombre": "cuantas.cpp",
+        "huella": "4c726687a53632354e69b6475a2da91d258ae5da365171eb4a39a1207820d557"
+      },
+      {
+        "nombre": "sin-this.cpp",
+        "huella": "dda2980be166c377e3c9c751d19d9ebfc56b406bffb33c0fa25d2aa5a7566d2f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:31.051Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuantas.cpp -o cuantas && ./cuantas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "creadas: 0\ncreadas: 2\ncada una mide 4 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "donde",
+      "orden": "nm -C cuantas | grep creadas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000005dd2 W Particula::creadas()\n000000000002c024 u Particula::creadas_\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-this",
+      "orden": "g++ -std=c++23 -c sin-this.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-this.cpp: In static member function ‘static int Particula::donde()’:\nsin-this.cpp:3:33: error: invalid use of member ‘Particula::x_’ in static member function\n    3 |     static int donde() { return x_; }\n      |                                 ^~\nsin-this.cpp:6:9: note: declared here\n    6 |     int x_ = 0;\n      |         ^~\n"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "rasgos-en-rust/tabla",
+  "titulo": "Dentro de un &dyn",
+  "archivos": [
+    "tabla.rs",
+    "llamar.rs",
+    "llamar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Lo que ocupa y lo que hay en la tabla",
+      "orden": "rustc --edition 2024 tabla.rs && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Rectangulo: borrar 0, tamaño 16"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Una llamada por la tabla en Rust",
+      "orden": "rustc --edition 2024 --crate-type=lib -C opt-level=2 --emit=asm=llamar-rs.s llamar.rs && grep -A 3 '^area_de:' llamar-rs.s",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24(%rsi)"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Una llamada virtual en C++",
+      "orden": "g++ -std=c++23 -O2 -S llamar.cpp -o llamar-cpp.s && grep -A 6 '^area_de:' llamar-cpp.s",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(%rdi), %rax"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

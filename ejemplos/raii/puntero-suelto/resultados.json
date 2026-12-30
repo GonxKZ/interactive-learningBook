@@ -1,0 +1,36 @@
+{
+  "id": "raii/puntero-suelto",
+  "huella": "468fc2642211acac8f421ee1260dd2ba70a4c3be2eb3ccb1b12724d1049b0677",
+  "huellas": {
+    "manifiesto": "0621c5109097c69c72e7a1aae93872f8bd9e00f59e8f9b64d8a2ec618f8b0844",
+    "archivos": [
+      {
+        "nombre": "puntero.cpp",
+        "huella": "9239ea8f91384098f1bfa2ad076275a6ecad3f3d9a76ebdb3d28db3dbc69edde"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:16:38.264Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.61
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -g -fsanitize=leak puntero.cpp -o puntero && stdbuf -oL ./puntero",
+      "codigoDeSalida": 23,
+      "senal": null,
+      "salida": "muere el del vector\ncapturada: algo va mal\n",
+      "errores": "\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 8 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in operator new(unsigned long) ../../../../src/libsanitizer/lsan/lsan_interceptors.cpp:279\n    #1 ‹B› in preparar() puntero.cpp:14\n    #2 ‹B+0x168› in main puntero.cpp:24\n    #3 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #5 ‹B-0xec› in _start (puntero+0x47a4) (BuildId: 93158c3a038105dfc53856c76b8000d8cba044c8)\n\nSUMMARY: LeakSanitizer: 8 byte(s) leaked in 1 allocation(s).\n"
+    }
+  ]
+}

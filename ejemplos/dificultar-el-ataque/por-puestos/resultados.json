@@ -1,0 +1,29 @@
+{
+  "id": "dificultar-el-ataque/por-puestos",
+  "huella": "27eb976532a15aac96076ef6ae569468308478480cc2c9653d25e01ac5efdec8",
+  "huellas": {
+    "manifiesto": "00062f3ac720008a0ee36205fabf6b59dbc5689e7c516f5a86cca3636a13b0fb",
+    "archivos": [
+      {
+        "nombre": "puestos.c",
+        "huella": "ada4240227871583ceae1e3807f3e89e24d675f07b57224e32298014cc7aac19"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:43:52.996Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fstack-protector-strong puestos.c -o puestos && ./puestos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casillas[0] = 1   vuelve\ncasillas[1] = 1   vuelve\ncasillas[2] = 1   vuelve\ncasillas[3] = 1   vuelve\ncasillas[4] = 1   vuelve\ncasillas[5] = 1   ABRT\ncasillas[6] = 1   vuelve\ncasillas[7] = 1   SEGV\ncasillas[8] = 1   vuelve\n",
+      "errores": ""
+    }
+  ]
+}

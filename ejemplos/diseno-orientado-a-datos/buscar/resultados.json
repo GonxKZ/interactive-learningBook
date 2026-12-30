@@ -1,0 +1,53 @@
+{
+  "id": "diseno-orientado-a-datos/buscar",
+  "huella": "7e2f9fa250dc9fc8fb9fc7e557ac4aeb37e8b473d70e7ed89e164a471de90096",
+  "huellas": {
+    "manifiesto": "622e0acbc59403558383b898f44a139d10c3870c8a66443129ff0b1f56d443f5",
+    "archivos": [
+      {
+        "nombre": "claves.cpp",
+        "huella": "7d5745063cdb7a2730a03e1c927bf0ac3eaa62da0fca2a5b054ab5c0e6c7c2a3"
+      },
+      {
+        "nombre": "cerca.cpp",
+        "huella": "3f9cfeda9ecb387d4e88a25a17604a057c0de947bd82b082063dbcd32c8f4bfa"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "2294b7dc789097529baaf27c5c7bf27746f2f89f39fed101c2c6f4087dbbf161"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:48:29.703Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror claves.cpp -o claves && ./claves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las tres encuentran las mismas: true\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror claves.cpp -o claves && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              líneas  instrucciones  saltos fallados\nenteras          9.5          136.3              5.7\ntiempos          6.1          112.7              5.7\nsiguiendo        1.9           19.0              0.2\n",
+      "errores": ""
+    },
+    {
+      "id": "cerca",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cerca.cpp -o cerca && ./cerca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                    compara     suma\nordenarlas todas                     161736    30552\nsolo las ocho, en orden               10341    30552\nsolo las ocho, sin orden              21757    30552\nel orden de ayer, repasado            13275    30552\nsin nada de ayer, por inserción    24927269    30552\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "prediccion-de-saltos/predictores",
+  "huella": "172053117e0494772fda21c3863fd7fb7bca2599671d3a38ea68f9210cb457e3",
+  "huellas": {
+    "manifiesto": "0766c5b3aac04a0b607253dc335f63406077e43121ce06f7c87e82a359dbf066",
+    "archivos": [
+      {
+        "nombre": "predictores.c",
+        "huella": "70a053bbe396bfd722f8819f61d8a4815a537e4d0bc80a25e1b76544b4037d80"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:40:37.874Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 predictores.c -o predictores && ./predictores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fallos de cada 1000    contador  gshare\nbucle de 4 vueltas          250       0\nsí, no, sí, no            500       0\ndos contrarios              497     251\n",
+      "errores": ""
+    }
+  ]
+}

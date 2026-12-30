@@ -1,0 +1,41 @@
+{
+  "id": "conversiones/perdidas",
+  "titulo": "Lo que se pierde por el camino",
+  "archivos": [
+    "perdidas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sin un solo aviso",
+      "orden": "g++ -std=c++23 -Wall -Wextra perdidas.cpp -o perdidas && ./perdidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "44 16777216 3 true 4294967294"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra perdidas.cpp -o perdidas && ./perdidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "44 16777216 3 true 4294967294"
+        }
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Con -Wconversion y -Wsign-conversion",
+      "orden": "g++ -std=c++23 -Wconversion -Wsign-conversion -c perdidas.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "conversion from ‘int’ to ‘char’ may change value"
+      }
+    }
+  ],
+  "determinista": true
+}

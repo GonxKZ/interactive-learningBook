@@ -1,0 +1,28 @@
+{
+  "id": "clases/sin-permiso",
+  "titulo": "Escribir en un miembro privado desde fuera",
+  "archivos": [
+    "desde-fuera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC",
+      "orden": "g++ -std=c++23 -c desde-fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is private within this context"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang",
+      "orden": "clang++ -std=c++23 -c desde-fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is a private member of"
+      }
+    }
+  ],
+  "determinista": true
+}

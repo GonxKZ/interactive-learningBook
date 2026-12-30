@@ -1,0 +1,21 @@
+{
+  "id": "ordenar/tres",
+  "titulo": "Mergesort en tres trozos",
+  "archivos": [
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Comparaciones y copias",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^tres, recordando +18\\.\\d+ +12\\.00"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

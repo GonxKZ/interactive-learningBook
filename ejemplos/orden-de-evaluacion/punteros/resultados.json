@@ -1,0 +1,38 @@
+{
+  "id": "orden-de-evaluacion/punteros",
+  "huella": "393abf54a14aa8ffb30ff5a1f0b1d91c36f93338d539cca92e52ac34d38b5d52",
+  "huellas": {
+    "manifiesto": "57c00d659019fe09058c690d66601f2d3bf253a299af8ea2b055cdfd84166279",
+    "archivos": [
+      {
+        "nombre": "punteros.cpp",
+        "huella": "3a5ec3cc0a516125f14006a817a1ad9a94baa51298018fd500b4ad78b079b23d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:49:38.308Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra punteros.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 [10, 20, 30] 1\n20 [10, 21, 30] 1\n22 [10, 22, 30] 1\n30 [10, 22, 30] 2\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra punteros.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 [10, 20, 30] 1\n20 [10, 21, 30] 1\n22 [10, 22, 30] 1\n30 [10, 22, 30] 2\n",
+      "errores": ""
+    }
+  ]
+}

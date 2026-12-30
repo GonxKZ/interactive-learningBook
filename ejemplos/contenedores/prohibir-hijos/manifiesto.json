@@ -1,0 +1,34 @@
+{
+  "id": "contenedores/prohibir-hijos",
+  "titulo": "Un filtro que se deja puertas abiertas",
+  "archivos": [
+    "solo-fork.c",
+    "todas.c",
+    "hijo.c"
+  ],
+  "pasos": [
+    {
+      "id": "solo-fork",
+      "titulo": "Prohibiendo solo fork",
+      "orden": "gcc -std=c23 -Wall -O2 hijo.c -o hijo && gcc -std=c23 -Wall -O2 solo-fork.c -o solo-fork && ./solo-fork",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tengo un hijo"
+        }
+      }
+    },
+    {
+      "id": "todas",
+      "titulo": "Prohibiendo las cuatro",
+      "orden": "gcc -std=c23 -Wall -O2 hijo.c -o hijo && gcc -std=c23 -Wall -O2 todas.c -o todas && ./todas 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Operation not permitted"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

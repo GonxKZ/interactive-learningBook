@@ -1,0 +1,25 @@
+{
+  "id": "matrices/pocas-filas",
+  "titulo": "Un resultado de 128 × 128 con 2¹⁸ productos en cada número",
+  "archivos": [
+    "pocas-filas.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "K repartida entre 1, 4, 16, 64 y 256 bloques",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pocas-filas.cu -lcublas -o pocas-filas && ./pocas-filas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^256 bloques +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 6000
+      }
+    }
+  ],
+  "determinista": false
+}

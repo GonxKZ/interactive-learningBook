@@ -1,0 +1,52 @@
+{
+  "id": "genericos-o-virtuales/variante",
+  "titulo": "Una de tres",
+  "determinista": true,
+  "archivos": [
+    "figuras.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "figuras",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra figuras.cpp -o figuras && ./figuras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 3.14\n1 6\n2 2\n24 bytes cada una"
+        }
+      }
+    },
+    {
+      "id": "figuras-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra figuras.cpp -o figuras && ./figuras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 3.14\n1 6\n2 2\n24 bytes cada una"
+        }
+      }
+    },
+    {
+      "id": "falta",
+      "titulo": "Sin la función del triángulo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DFALTA figuras.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invoke_result<Area, const Triangulo&>"
+      }
+    },
+    {
+      "id": "falta-clang",
+      "titulo": "Sin la función del triángulo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DFALTA figuras.cpp 2>&1 | grep -m1 -oE \"error: .*\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "error: no type named 'type' in 'std::invoke_result<Area, const Triangulo &>'"
+        }
+      }
+    }
+  ]
+}

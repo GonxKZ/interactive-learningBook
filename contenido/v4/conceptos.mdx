@@ -1,0 +1,523 @@
+Este programa le hace la misma pregunta a cinco tipos. Quiere saber si dos valores de ese tipo se pueden sumar y si lo que sale es también de ese tipo:
+
+<Codigo ejemplo="conceptos/sumable" archivo="sumable.cpp" resalta="5-8,11-15" />
+
+<Predice id="que-se-puede-sumar" pregunta="¿Cuáles de los cinco contestan que no?" ejemplo="conceptos/sumable" paso="sumable">
+  <Opcion salida={'int    true\ndouble true\nstring true\nshort  true\nint*   false'}>Solo `int*`</Opcion>
+  <Opcion salida={'int    true\ndouble true\nstring true\nshort  false\nint*   false'}>`short` e `int*`</Opcion>
+  <Opcion salida={'int    true\ndouble true\nstring false\nshort  true\nint*   false'}>`std::string` e `int*`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conceptos/sumable" paso="sumable" />
+
+  </Respuesta>
+</Predice>
+
+Dos punteros no se pueden sumar, y ahí no hay discusión. Con `short` la suma existe, pero el resultado es un `int`, porque los enteros pequeños se agrandan antes de operar con ellos (<C id="conversiones">Conversiones y moldes</C>). La línea 7 pedía un `T`, y un `int` no lo es. Y `std::string` contesta que sí porque tiene un `+`, aunque el suyo pegue textos en lugar de sumarlos.
+
+Los dos últimos casos son el capítulo entero en pequeño. La pregunta se contesta al pie de la letra, y lo que no se haya preguntado no cuenta.
+
+## Una pregunta con nombre
+
+<Desarrolla tema="sumable" />
+
+Lo que va detrás de `concept` es un <Define id="concepto">concepto</Define>, una condición sobre tipos a la que se le pone nombre. `Sumable<int>` es un `bool` que se sabe al compilar, y se puede usar donde valga uno, como en un `static_assert`, en un `if constexpr` o en los `println` de este programa.
+
+Detrás del `=` cabe cualquier condición. Esta es una <Define id="expresion-requires">expresión `requires`</Define>, que presenta dos objetos y escribe lo que se quiere hacer con ellos. Los objetos son imaginarios. No se construyen, y la suma no se hace <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.1, párrs. 2 y 4" />. El compilador solo mira si esa línea se podría escribir. Si no se puede, la respuesta es `false`, y no hay ningún error.
+
+<Diseccion id="dis-sumable" />
+
+La parte de la flecha es la que más despista. `std::same_as` compara dos tipos, y ahí solo se le da uno. El otro lo pone el compilador, que coloca delante el tipo de lo que hay entre llaves. Con `short`, la pregunta que se acaba haciendo es `std::same_as<int, short>`.
+
+## Lo que una plantilla pide sin decirlo
+
+<Desarrolla tema="de-implicito-a-explicito" />
+
+`total` suma lo que haya en un vector. Se puede compilar de dos maneras, con un `typename` corriente o con el concepto en su sitio:
+
+<Codigo ejemplo="conceptos/total" archivo="total.cpp" resalta="10-14,17,21,26-27" />
+
+Una `Compra` tiene unos euros y no tiene un `+`. Con `typename`, Clang dice esto de la llamada de la línea 27:
+
+<Salida ejemplo="conceptos/total" paso="sin-clang" />
+
+El error está en la línea 17, dentro de `total`. Quien ha llamado mal tiene que leer una función que no ha escrito para averiguar qué le pedían. Con `Sumable` se queda en la puerta:
+
+<Salida ejemplo="conceptos/total" paso="con-clang" />
+
+Ahora el error es la llamada, y debajo están los porqués, con el tipo, el concepto y la expresión que falta. El mensaje es más largo. <Epi c="observacion">En Clang pasa de 7 líneas a 13, y en GCC, de 7 a 20.</Epi> Se gana en que habla de tu línea, y eso se nota sobre todo cuando entre la llamada y el fallo hay una biblioteca entera, como pasará con `sort`.
+
+`total` ha pedido lo mismo las dos veces, porque su cuerpo no ha cambiado. Con el concepto, lo que pide está escrito en la firma, donde lo ven el compilador y quien va a llamar, y por eso el compilador puede contestar antes de ponerse a rellenar el cuerpo. A una condición puesta en una plantilla se le llama <Define id="restriccion">restricción</Define>. Si no se cumple, la función se retira de la lista de candidatas sin que eso sea un error, igual que con el <T id="sfinae">SFINAE</T> de <C id="traits-y-sfinae">Programas que preguntan por tipos</C>, y puede quedar otra que sirva.
+
+<Lamina id="lam-anatomia-de-un-concepto" recorrido="preguntar-por-compra" />
+
+## Cuatro sitios para la misma condición
+
+<Desarrolla tema="cuatro-formas" />
+
+Las cuatro `doble` de este programa piden lo mismo:
+
+<Codigo ejemplo="conceptos/formas" archivo="formas.cpp" resalta="4-6,8-9,11-12,14,19" />
+
+La primera y la segunda usan una cláusula `requires`, detrás de los parámetros de la plantilla o al final de la firma. En la tercera, el concepto ocupa el lugar de `typename`. La cuarta no tiene la palabra `template` por ningún lado, y es una plantilla igual. Se llama <Define id="plantilla-abreviada">plantilla abreviada</Define>, y por cada `auto` hay un tipo que se deduce <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 22" />.
+
+Para el compilador la condición es la misma en las cuatro <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.3, párrs. 2 y 3" />. Se elige por lo que haya que decir:
+
+<Comparativa titulo="Cuándo se usa cada una">
+
+| Dónde va | Cuándo |
+|---|---|
+| `template <std::integral T>` | La condición es un concepto con nombre sobre un solo tipo. Es la más corriente |
+| `requires` detrás de `template <…>` | La condición junta varias cosas o relaciona dos tipos |
+| `requires` al final | En una función miembro de una plantilla de clase, que no tiene un `template` suyo donde ponerla |
+| `std::integral auto` | El tipo solo hace falta en ese parámetro, y no hay que nombrarlo |
+
+</Comparativa>
+
+La línea 19 hace lo mismo con una variable. El tipo de `resto` se deduce, y además tiene que ser un entero. Si alguien cambia la cuenta y sale un `double`, el compilador se para:
+
+<Salida ejemplo="conceptos/formas" paso="con-double-clang" />
+
+<Diseccion id="dis-auto-restringido" />
+
+### Un tipo o dos
+
+Hay un caso en el que la forma corta no dice lo mismo que la larga:
+
+<Codigo ejemplo="conceptos/formas" archivo="dos-huecos.cpp" resalta="4-5,7-9,13,15" />
+
+<Predice id="int-y-long" pregunta="La línea 15 llama a `suma_auto` con un `int` y un `long`. ¿Qué pasa?">
+  <Opcion>No compila, porque los dos parámetros llevan el mismo concepto y tienen que ser del mismo tipo</Opcion>
+  <Opcion correcta>Compila y escribe un 3</Opcion>
+  <Opcion>Compila, y convierte el `long` en `int`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conceptos/formas" paso="dos-huecos" />
+
+  </Respuesta>
+</Predice>
+
+Cada `auto` es un tipo distinto, y el concepto se le pregunta a cada uno por su cuenta. Si han de ser iguales hace falta una `T` que los dos compartan, y entonces la línea 13 no compila, porque la deducción encuentra dos respuestas:
+
+<Salida ejemplo="conceptos/formas" paso="con-t-clang" />
+
+### Al ejecutar no queda nada
+
+La restricción se comprueba al compilar y no llega al ejecutable. Las tres funciones de aquí se compilan a las mismas dos instrucciones:
+
+<RayosX id="rx-concepto-sin-coste" />
+
+Lo que cambia es el nombre con el que se guardan, porque la restricción forma parte de él. <Epi c="observacion">GCC 15.2 y Clang 21 no escriben igual la parte de la cláusula `requires`.</Epi> Se nota si un archivo compilado con GCC deja sin rellenar una función con cláusula, porque ya la rellena otro, y ese otro se ha compilado con Clang. Al enlazar, no la encuentra. Con el concepto en el sitio de `typename`, los dos escriben el mismo nombre y no hay problema.
+
+## La palabra que sale dos veces
+
+<Desarrolla tema="clausula-y-expresion" />
+
+Tarde o temprano se ve una plantilla con esta línea y parece una errata:
+
+<Codigo ejemplo="conceptos/clausula" archivo="clausula.cpp" resalta="4-6,8-9,15" />
+
+Los dos `requires` son cosas distintas que se escriben igual. El primero abre una <Define id="clausula-requires">cláusula `requires`</Define>, que le pone una condición a la plantilla y espera detrás un sí o un no. El segundo abre una expresión `requires`, que hace una pregunta y contesta con un sí o un no. Puestos juntos, la condición es la respuesta a la pregunta. La norma trae un ejemplo casi igual para explicarlo <F id="08-spec-2026-eel-expr-prim-req" en="[expr.prim.req.general], párr. 3" />.
+
+<Diseccion id="dis-requires-requires" />
+
+En la línea 15, `doblar` recibe un puntero. La primera plantilla no se cumple y se queda la segunda:
+
+<Salida ejemplo="conceptos/clausula" paso="clausula" />
+
+Con un 21 sirven las dos, y gana la que tiene la condición. Por qué gana, y qué pasa cuando las dos tienen una, es el asunto de <C id="subsuncion-de-restricciones">Qué restricción es más específica</C>.
+
+Escribir la pregunta en el sitio está bien para una vez. Si hace falta en otra función, tiene que tener un nombre.
+
+### Con paréntesis
+
+La cláusula no admite cualquier cosa detrás:
+
+<Codigo ejemplo="conceptos/clausula" archivo="sin-parentesis.cpp" resalta="2" />
+
+<Salida ejemplo="conceptos/clausula" paso="sin-parentesis-clang" />
+
+Se pueden poner nombres, conceptos con sus tipos y expresiones `requires`, unidos con `&&` y con `||`. Todo lo demás va entre paréntesis, también una negación. Así se sabe dónde acaba la condición y dónde empieza la función <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.1, nota 7" />.
+
+### Fuera de una plantilla no pregunta
+
+Una expresión `requires` contesta que no cuando lo que falla depende de un tipo que está por decidir. Aquí no hay ninguno por decidir, y es un error corriente <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.1, nota 1" />:
+
+<Codigo ejemplo="conceptos/clausula" archivo="fuera.cpp" />
+
+<Salida ejemplo="conceptos/clausula" paso="fuera-clang" />
+
+## Qué se puede pedir
+
+<Desarrolla tema="cuatro-requisitos" />
+
+Entre las llaves de una expresión `requires` caben cuatro clases de requisito, y `Lista` tiene uno de cada:
+
+<Codigo ejemplo="conceptos/cuatro" archivo="cuatro.cpp" resalta="9-15" />
+
+<Comparativa titulo="Los requisitos de `Lista`">
+
+| Línea | Clase | Qué pide |
+|---|---|---|
+| 11, `l[i];` | Simple <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.2, párr. 1" /> | Que la expresión se pueda escribir |
+| 12, `typename L::value_type;` | De tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.3, párr. 1" /> | Que ese tipo exista |
+| 13, `{ l.size() } noexcept -> …;` | Compuesto <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.4, párr. 1" /> | Que se pueda escribir, que no pueda lanzar una <T id="excepcion" adelanto="un aviso de que algo ha salido mal, que sube por las funciones hasta que alguna lo recoge">excepción</T> y que su tipo cumpla un concepto |
+| 14, `requires …;` | Anidado <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.5, párr. 1" /> | Que la condición sea verdad |
+
+</Comparativa>
+
+El <Define id="requisito-compuesto">requisito compuesto</Define> es el que se escribe entre llaves. El `noexcept` y la flecha son opcionales, y se puede poner uno sin el otro. La línea 10 presenta `l` como `L const&`, y con eso todo lo que se pide tiene que funcionar también con una lista que no se pueda cambiar.
+
+<Predice id="cuantas-listas" pregunta="El programa le pregunta a cinco tipos. ¿Cuántos son una `Lista`?" ejemplo="conceptos/cuatro" paso="cuatro">
+  <Opcion salida={'vector<int>              true\narray<int, 3>            true\nlist<int>                true\nint[3]                   true\nvector<unique_ptr<int>>  true'}>Los cinco</Opcion>
+  <Opcion salida={'vector<int>              true\narray<int, 3>            true\nlist<int>                false\nint[3]                   true\nvector<unique_ptr<int>>  true'}>Cuatro. Falla `std::list`</Opcion>
+  <Opcion salida={'vector<int>              true\narray<int, 3>            true\nlist<int>                false\nint[3]                   false\nvector<unique_ptr<int>>  false'}>Dos, el vector de enteros y el `std::array`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conceptos/cuatro" paso="cuatro" />
+
+  </Respuesta>
+</Predice>
+
+Una `std::list` no tiene corchetes, y cae en la línea 11. Un array de C sí los tiene y cae en la 12, porque no tiene nada dentro que se llame `value_type`. El vector de `std::unique_ptr` pasa las tres primeras y cae en la última, porque sus elementos no se pueden copiar. Los requisitos se miran por orden y el compilador se para en el primero que falla <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.1, párr. 5" />.
+
+<Laboratorio id="lab05" escena="deduccion/que-comprueba-cada-requisito" />
+
+### Una casilla no es un `int`
+
+Este concepto quiere decir «una lista de enteros», y un vector de enteros no lo cumple:
+
+<Codigo ejemplo="conceptos/cuatro" archivo="casillas.cpp" resalta="6-8,11-13,18-20" />
+
+<Salida ejemplo="conceptos/cuatro" paso="casillas" />
+
+Los corchetes de un vector no devuelven un `int`. Devuelven una referencia, porque si no `l[0] = 7` no cambiaría el vector, y `std::same_as` distingue un `int` de un `int&`. Clang lo dice en la segunda nota si se le exige con un `static_assert`:
+
+<Salida ejemplo="conceptos/cuatro" paso="exigir-clang" />
+
+El tipo que se coloca delante es el de la expresión tal como sale, con su referencia si es algo que tiene sitio propio en memoria <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.4, párr. 1.3.2" />. A `a + b` no le pasa, porque el resultado de una suma no está guardado en ninguna variable. Cuando no importe si es una referencia, se pide `std::convertible_to<int>`, que acepta las dos cosas.
+
+### Una pregunta que siempre contesta que sí
+
+<Desarrolla tema="requisito-que-no-comprueba" />
+
+Alguien quiere un concepto para los tipos de más de cuatro bytes. Escribe el primero, y el segundo lo escribe quien ya se ha equivocado una vez:
+
+<Codigo ejemplo="conceptos/no-comprueba" archivo="tamano.cpp" resalta="3-4,6-7" />
+
+<Predice id="un-char-grande" pregunta="Un `char` ocupa un byte. ¿Qué contesta `Grande<char>`?" ejemplo="conceptos/no-comprueba" paso="tamano">
+  <Opcion salida={'double true true\nchar   false false'}>Que no</Opcion>
+  <Opcion salida={'double true true\nchar   true false'}>Que sí</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conceptos/no-comprueba" paso="tamano" />
+
+  </Respuesta>
+</Predice>
+
+`sizeof(char) > 4` se puede escribir. Vale `false`, y nadie ha preguntado cuánto vale. Es un requisito simple, y solo pide que la expresión compile. Con un `requires` delante pasa a ser anidado y entonces se mira la respuesta. <Epi c="observacion">Ni GCC 15.2 ni Clang 21 avisan, con `-Wall -Wextra`.</Epi>
+
+Lo mismo ocurre con un concepto o con un rasgo sueltos entre las llaves:
+
+<Codigo ejemplo="conceptos/no-comprueba" archivo="sueltos.cpp" resalta="5,8,10" />
+
+Los dos se cumplen con un `double`, que no es un entero. Clang no dice nada de ninguno. GCC avisa del primero, sin pedírselo, y propone el arreglo:
+
+<Salida ejemplo="conceptos/no-comprueba" paso="sueltos" />
+
+Cuando la condición no necesita objetos imaginarios, se ahorra el problema quien la escribe fuera, como en `concept Grande = sizeof(T) > 4;`.
+
+<Instrumento id="ins-comprobador-de-requisitos" />
+
+## Los que ya vienen hechos
+
+<Desarrolla tema="conceptos-de-la-biblioteca" />
+
+La biblioteca trae los que más se usan. Este programa le pregunta por cinco de ellos a seis tipos:
+
+<Codigo ejemplo="conceptos/biblioteca" archivo="tabla.cpp" resalta="8-13" />
+
+<Salida ejemplo="conceptos/biblioteca" paso="tabla" />
+
+La columna «regul.» es `std::regular`, que pide lo que cualquiera espera de un `int`, o sea, crearlo sin decir nada, copiarlo, moverlo y compararlo con `==` <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.6, párr. 3" />. Es la definición de <T id="tipo-regular">tipo regular</T> de <C id="semantica-de-valor">Copiar un objeto</C>. A `unique_ptr` se le nota que tiene un solo dueño, porque se mueve y no se copia. Dos funciones se pueden copiar y no se pueden comparar.
+
+Unos se construyen con otros. `std::regular` es `std::semiregular` y `std::equality_comparable` a la vez, y el primero es a su vez `std::copyable` y `std::default_initializable`. Están repartidos en tres cabeceras:
+
+<Comparativa titulo="Dónde está cada uno">
+
+| Cabecera | Algunos | Qué preguntan |
+|---|---|---|
+| `<concepts>` | `same_as`, `convertible_to`, `derived_from`, `integral`, `floating_point` | Qué es un tipo, o qué relación hay entre dos |
+| `<concepts>` | `movable`, `copyable`, `regular`, `totally_ordered` | Qué se puede hacer con sus valores |
+| `<concepts>` | `invocable`, `predicate`, `strict_weak_order` | Con qué se puede llamar a una función (<C id="envoltorio-de-invocacion">Un envoltorio que lo reúne todo</C>) |
+| `<iterator>` | `input_iterator`, `bidirectional_iterator`, `random_access_iterator`, `contiguous_iterator` | Cómo se puede mover una posición (<C id="contenedores-iteradores-y-algoritmos">Un algoritmo para cualquier contenedor</C>) |
+| `<ranges>` | `range`, `sized_range`, `random_access_range` | Qué se puede hacer con una lista entera (<C id="iteradores-y-rangos">Rangos y vistas</C>) |
+
+</Comparativa>
+
+En la tabla del programa, `double` contesta que está totalmente ordenado. Quien haya leído <C id="coma-flotante">Números con coma</C> sabe que hay un `double`, `NaN`, que no es menor, ni mayor, ni igual que ningún otro.
+
+## Lo que un concepto no ve
+
+<Desarrolla tema="sintaxis-y-semantica" />
+
+`std::ranges::sort` admite un comparador, que dice si un elemento va antes que otro. Este le da `<=`:
+
+<Codigo ejemplo="conceptos/orden" archivo="orden.cpp" resalta="7-8,11-13" />
+
+El concepto con el que `sort` se protege es `std::strict_weak_order`, y el `static_assert` de la línea 8 pasa.
+
+<Predice id="ordenar-con-menor-o-igual" pregunta="Hay cuarenta sietes y un uno. ¿Qué hace el programa?">
+  <Opcion>Los ordena, y sale el 1 delante</Opcion>
+  <Opcion>Los ordena mal, y el 1 se queda en medio</Opcion>
+  <Opcion correcta>Se sale del vector</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conceptos/orden" paso="detector-corto" />
+
+  </Respuesta>
+</Predice>
+
+Para repartir los elementos, `sort` toma uno de referencia y avanza mientras los que encuentra vayan antes que él. En libstdc++ ese bucle no mira si se ha acabado el vector, y con un orden de verdad no le hace falta, porque siempre hay alguno que lo para. Ninguno va antes que sí mismo, y uno igual que el de referencia tampoco va antes. Con `<=`, un 7 va antes que otro 7, el bucle no encuentra dónde pararse y sigue leyendo memoria que no es suya. <Epi c="observacion">Sin el detector, el programa muere en los dos compiladores con una violación de segmento.</Epi>
+
+<Epi c="observacion">Con quince sietes en lugar de cuarenta, el 1 sale delante y el detector no encuentra nada.</Epi> libstdc++ no reparte las listas de dieciséis elementos o menos, y las ordena de otra manera. Un fallo así pasa las pruebas, que suelen tener listas cortas, y aparece el día que alguien usa el programa.
+
+Lo que `sort` necesita se llama <T id="orden-debil-estricto" adelanto="una manera de decir quién va antes en la que puede haber empates">orden débil estricto</T>. Ningún elemento va antes que él mismo. Si `a` va antes que `b` y `b` antes que `c`, `a` va antes que `c`. Y si `a` empata con `b` y `b` con `c`, `a` empata con `c` <F id="08-spec-2026-eel-alg-sorting" en="[alg.sorting.general], párrs. 3 y 4" />. Nada de eso se puede preguntar con una expresión, porque habría que probarlo con todos los valores, y el compilador solo tiene los tipos.
+
+En la norma, la definición de `std::strict_weak_order<R, T, U>` es `relation<R, T, U>`, y ya está <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.7.7" />. La de `std::equivalence_relation`, el concepto para «ser igual que», es la misma, letra por letra <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.7.6" />. Son dos ideas distintas, y para el compilador son la misma. Lo que las distingue es una frase en inglés, debajo del código.
+
+Por eso la norma usa dos verbos. Un tipo *satisface* un concepto cuando el compilador contesta que sí. Lo *modela* cuando además cumple lo que está escrito en prosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.11, párr. 1" />. Si satisface y no modela, y el programa depende de que lo haga, está mal hecho, y el compilador no tiene la obligación de decirlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.11, párr. 2" />. La biblioteca de GCC puede comprobar una parte mientras ordena, si se compila con `-D_GLIBCXX_DEBUG`:
+
+<Salida ejemplo="conceptos/orden" paso="depura" />
+
+<Mito n={13} />
+
+## Lo que se promete por escrito
+
+<Desarrolla tema="axiomas-de-stepanov" />
+
+Alexander Stepanov, que es con Meng Lee el autor de la biblioteca de la que salen `std::vector` y `std::sort`, llevaba años pensando en esto. En *Elements of Programming*, el libro que publicó en 2009 con Paul McJones, un concepto es una colección de requisitos, y los hay de tres clases. Unos son de sintaxis, que es lo que hay que poder escribir. Otros son de significado. Y otros, de coste <F id="08-book-2009-stepanov-elements-of-programming" en="§1.7, pág. 10" />.
+
+A los del segundo grupo se les llama <Define id="requisito-semantico">requisitos semánticos</Define>, y el libro los escribe como axiomas. Los de la igualdad y la copia son que `a` es igual que `a`, que la copia es igual que el original y que cambiar una no cambia el otro. Los de coste también están en la norma de C++ sin estar en el código. `std::random_access_iterator` pide un `+=`, y es la prosa la que dice que ha de tardar lo mismo sea cual sea el salto <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.3.4.13, párr. 1" />. El iterador de una <T id="lista-enlazada" adelanto="unos elementos sueltos por la memoria en los que cada uno guarda la dirección del siguiente">lista enlazada</T> podría tener un `+=` que avanzara de uno en uno y decir que es de acceso aleatorio. Pasaría la prueba, y `sort` tardaría muchísimo.
+
+Un axioma no se puede demostrar con un programa. Sí se le puede buscar un fallo, probando con unos cuantos valores elegidos con mala intención:
+
+<Codigo ejemplo="conceptos/axiomas" archivo="axiomas.cpp" resalta="8,9-11,12-17,22-24" />
+
+El segundo parámetro es la comparación, y `std::less{}` y `std::less_equal{}` son objetos que comparan con `<` y con `<=`. En cuanto encuentra un fallo, la función lo escribe y se acaba, que es lo que hace ese `return` delante del `println`.
+
+<Salida ejemplo="conceptos/axiomas" paso="axiomas" />
+
+`<=` cae en el primer axioma con el primer número que se prueba. El `<` de los `double` cae en el de los empates en cuanto aparece un `NaN`, así que un vector que tenga alguno no se puede ordenar con `<`. El concepto `std::totally_ordered<double>` contesta que sí igualmente, y Stepanov ya avisaba de que `double` es regular solo si se quitan los valores raros <F id="08-book-2009-stepanov-elements-of-programming" en="§1.5, pág. 7" />.
+
+Una función así, con valores al azar en lugar de tres, es una buena prueba para cualquier comparador que escribas.
+
+## Un cuerpo que pide de más
+
+<Desarrolla tema="conceptos-y-clases-de-tipos" />
+
+`distintos` recibe algo que se compara con `==`, y por dentro usa `<`:
+
+<Codigo ejemplo="conceptos/cuerpo" archivo="menor.cpp" resalta="4-5,7-9,12" />
+
+Con un 1 y un 2 compila y funciona. El concepto protege a quien llama, y nadie ha comprobado que el cuerpo se conforme con lo que pone en la firma. El día que alguien llegue con un tipo que tiene `==` y no `<`, el error saldrá otra vez dentro. En Rust no se puede ni escribir la función:
+
+<Codigo ejemplo="conceptos/cuerpo" archivo="menor.rs" />
+
+<Salida ejemplo="conceptos/cuerpo" paso="rust" />
+
+Allí el cuerpo se comprueba una vez, sin saber qué tipo llegará, y del tipo solo se sabe lo que diga el rasgo. Con las clases de tipos de Haskell pasa lo mismo (<C id="teoria-de-tipos">Lo que dice la teoría de tipos</C>).
+
+Quien escribe una plantilla en C++ puede hacer esa comprobación a mano. `Justo`, en la línea 7, tiene lo que pide el concepto y, aparte de eso, solo lo que trae cualquier clase. A un tipo así se le suele llamar arquetipo. La línea 12 obliga a rellenar la función con él, y el fallo aparece en casa del que la escribe:
+
+<Salida ejemplo="conceptos/cuerpo" paso="arquetipo-clang" />
+
+Con el arquetipo se prueba lo que pide el cuerpo de hoy, así que hay que dejarlo escrito al lado de la función para que siga avisando cuando alguien la cambie. Que C++ no lo haga solo fue una decisión, y para entenderla hay que saber lo que había pasado antes.
+
+## La primera vez no salió
+
+<Desarrolla tema="historia" />
+
+A finales de los ochenta, Bjarne Stroustrup quería que las plantillas sirvieran para todo, que no costaran nada al ejecutar y que dijeran en su firma lo que pedían. No encontró la manera de tener las tres cosas, y salieron sin la tercera <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§1, pág. 1" />.
+
+Hacia 2005 había dos propuestas para arreglarlo. En la de un grupo de Indiana, un concepto era una lista de funciones con sus parámetros, y un tipo tenía que tenerlas <F id="08-paper-2005-n1758-concepts-design" en="§3.2.3, pág. 8" />. En la de Stroustrup y Gabriel Dos Reis, en Texas, era una lista de ejemplos de uso, como los de ahora <F id="08-paper-2006-dos-reis-stroustrup-popl06" en="pág. 1" />. En 2006 se juntaron en una sola y había ya un compilador para probarla, ConceptGCC. Al ordenar una lista con él salía un mensaje en la línea de la llamada que nombraba el requisito, `no concept map for requirement` <F id="08-paper-2006-gregor-jarvi-oopsla06" en="fig. 1, pág. 2" />.
+
+<Hito id="ms-2006-dos-reis-stroustrup-concepts-evolution" />
+
+Aquel *concept map* era una declaración en la que alguien decía que un tipo cumplía un concepto. Los de Indiana la querían siempre a la vista, y los de Texas preguntaban por qué había que contarle al compilador que los `int` se pueden comparar, si ya lo sabe <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.2.3, pág. 73" />. También se comprobaba el cuerpo. Un `find` que pidiera un tipo con `==` y usara `<` no habría compilado, y es el ejemplo que pone Stroustrup <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.2.4, pág. 73" />. Y había una palabra, `axiom`, para escribir los requisitos semánticos, que costó que se aceptara porque el compilador no iba a comprobarlos <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.2.5, pág. 75" />.
+
+En 2009, los conceptos ocupaban 91 páginas del borrador, la biblioteca necesitaba unos 125, y el compilador que los entendía era más de diez veces más lento que los demás <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.2.6, pág. 75" />. El comité votó quitarlos por una gran mayoría, y Stroustrup votó con ella <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.2.6, pág. 77" />.
+
+Dos años después, Stepanov juntó a unos cuantos en Palo Alto durante una semana. En vez de discutir el lenguaje escribieron cómo tendría que verse la biblioteca, y de ahí sacaron lo mínimo que hacía falta <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3, pág. 78" />. Sin *concept maps*, sin axiomas y sin comprobar el cuerpo. A esa versión la llamaron *Concepts Lite*, y muchos la dieron por incompleta. La cuenta que hicieron, a ojo, es que nueve de cada diez ventajas están en comprobar la llamada, y que quien escribe plantillas ya sabe defenderse <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3.1, pág. 79" />. Después vieron que comprobar el cuerpo tenía además un precio, porque para escribir una traza dentro de una función habría que pedirlo en su firma <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3.1, págs. 79 y 80" />.
+
+Todavía se quedaron fuera de C++17, con 25 votos a favor, 31 en contra y 8 abstenciones <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3.8, pág. 87" />. Entraron en el borrador de C++20 en 2017. La forma corta tardó un año más, entre otras cosas porque en `void sort(Sortable& x)` no se ve que haya una plantilla. El `auto` de `void sort(Sortable auto& x)` se puso para que se viera <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.4, págs. 87 y 88" /> <F id="08-paper-2018-sutter-p1141r2-constrained-declarations" en="«Abstract»" />.
+
+## Leer los porqués
+
+<Desarrolla tema="leer-diagnosticos" />
+
+Con `std::sort` y una lista, el error era una resta dentro de la biblioteca (<C id="instanciacion">Qué ocurre al usar una plantilla</C>). La versión de `std::ranges` tiene conceptos:
+
+<Codigo ejemplo="conceptos/diagnostico" archivo="ordenar.cpp" resalta="6" />
+
+De todo lo que escribe Clang, estas son las líneas que hay que leer:
+
+<Salida ejemplo="conceptos/diagnostico" paso="porques" />
+
+Cada `because` baja un escalón. La lista no cumple `random_access_range`, porque su iterador no cumple `random_access_iterator`, porque no es de la familia que hace falta. El primero dice qué has hecho mal, y suele bastar. El último es la condición que ya no se puede partir en otras más pequeñas, y es donde hay que mirar cuando el tipo es tuyo y creías que cumplía.
+
+GCC recorre el camino al revés, de dentro afuera, y deja la causa para la última línea:
+
+<Salida ejemplo="conceptos/diagnostico" paso="final" />
+
+En los dos hay que saltarse las otras candidatas, las que no eran la que querías. <Epi c="observacion">El mensaje entero son 32 líneas en GCC y 24 en Clang. Con `std::sort` eran 29 y 38.</Epi> En GCC el concepto no lo ha acortado, y aun así ahora se puede leer.
+
+## Empezar por el concepto
+
+<Desarrolla tema="disenar-con-conceptos" />
+
+`Sumable` dijo que sí a `std::string`. Con él, `total` acepta un vector de nombres y los pega todos, `AnaLuis`, que a lo mejor no es lo que nadie esperaba de una función con ese nombre. Stroustrup pone este mismo concepto, con el nombre de `Addable`, como ejemplo de lo que no hay que hacer <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.1, pág. 9" />. Su prueba es preguntarse qué idea representa. «Lo que tiene un `+`» no es ninguna. «Un número» sí, y un número tiene bastantes cosas más:
+
+<Codigo ejemplo="conceptos/numero" archivo="numero.cpp" resalta="6-15,17-22,24-25" />
+
+<Salida ejemplo="conceptos/numero" paso="textos-clang" />
+
+Un texto ya no pasa por número, y lo que ha fallado es la resta, que `total` ni siquiera usa. Las flechas piden `std::convertible_to` y no `std::same_as` para que `short`, que también es un número, no se quede fuera como al principio.
+
+Exigir una resta que no se usa parece pedir de más, y tiene una ventaja. La función sumaba antes con `+` y ahora con `+=`, y a quien la llamaba con un `Numero` le da igual. Si el concepto pidiera lo justo para el cuerpo de hoy, cada retoque de ese cuerpo cambiaría lo que se pide, y dejarían de compilar programas de gente que no ha tocado nada <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.3, págs. 11 y 12" />.
+
+El otro ejemplo del mismo texto es `Drawable`, lo que tiene un `draw()`. Lo cumple una figura, que se dibuja en la pantalla, y también un vaquero, que desenfunda <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.1, pág. 9" />. Con un requisito solo es fácil acertar sin querer. Con diez, no.
+
+Las líneas 24 y 25 son la prueba del concepto. Quien escribe un tipo puede poner la suya, `static_assert(Numero<Fraccion>)`, al lado de la clase, y enterarse allí de lo que le falta. Nadie tiene que haber previsto ese tipo.
+
+En 2025, Stroustrup escribió un artículo entero de esta manera, empezando cada programa por sus conceptos. Uno de los primeros pregunta por dos tipos a la vez, si al pasar de `T` a `U` se puede perder algo, y con él hace unos números que avisan cuando un valor no cabe <F id="08-paper-2025-stroustrup-concept-based-gp" en="§2.1, págs. 3 y 4" />. La relación entre los tipos se puede escribir antes de haber decidido cómo es ninguna función.
+
+Para uno propio, este orden funciona. Se le pone el nombre de una idea que se pueda explicar a alguien del oficio. Se escriben las operaciones que esa idea tiene, y no solo las que usa la primera función. Se ponen los axiomas en un comentario y se les busca un fallo con un programa como el de antes. Y se comprueba con dos `static_assert`, uno con un tipo que cumple y otro con uno que no.
+
+## Ejercicios
+
+<Ejercicio id="cinco-preguntas" titulo="Qué contesta cada una" tipo="lapiz">
+
+Aquí hay cinco conceptos, y se les pregunta a los tres a `std::string`, a `std::vector<int>` y a `int`. Haz la tabla antes de mirar la solución, con un 1 para el sí y un 0 para el no, que es como los escribe `{:d}`.
+
+<Codigo ejemplo="conceptos/ejercicios" archivo="cumplen.cpp" resalta="6-16" />
+
+<Pista>
+
+En cada línea, ¿se pide que algo compile o que algo sea verdad? ¿De qué tipo es lo que devuelve `size()`?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="conceptos/ejercicios" paso="cumplen" />
+
+`B` parece pedir que haya más de cien elementos. Solo pide que se pueda escribir la comparación, y al compilar no hay ningún texto del que contar las letras. `C` falla con los tres. En los dos primeros, `size()` devuelve un `unsigned long`, y `std::same_as` no perdona. Con `std::convertible_to<int>` habría pasado. `D` hace bien la pregunta que se quería hacer en `C`.
+
+Con `int` todas contestan que no, sin ningún error, aunque `t.size()` no tenga sentido con un entero.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="de-cuatro-maneras" titulo="Las cuatro formas" tipo="codigo">
+
+`template <std::integral T> bool par(T n)` dice si un número es par. Escríbela de las otras tres maneras.
+
+<Pista>
+
+En dos de ellas aparece `requires`, y en la última desaparece la `T`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="conceptos/ejercicios" archivo="par.cpp" resalta="4-5,7-9,11-12,14" />
+
+<Salida ejemplo="conceptos/ejercicios" paso="par" />
+
+El último `true` es de `'b'`, que es el número 98. Un `char` es un entero para `std::integral`, y un `bool` también. Si no los quieres, la condición es otra, y hay que escribirla.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-diccionario" titulo="Un concepto para diccionarios" tipo="codigo">
+
+`sin_repetir` cuenta cuántas veces sale cada palabra en un diccionario que recibe. Escribe un concepto `Diccionario` que acepte `std::map` y `std::unordered_map` y que rechace `std::set`, `std::vector` y un `std::map` cuyos valores no se puedan crear sin decir nada. Usa las cuatro clases de requisito.
+
+<Pista>
+
+¿Qué tipo tiene dentro un diccionario que no tenga un conjunto? Y los corchetes de un `std::map`, ¿funcionan si el diccionario es constante?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="conceptos/ejercicios" archivo="agenda.cpp" resalta="11-18,20,29-33" />
+
+<Salida ejemplo="conceptos/ejercicios" paso="agenda" />
+
+`mapped_type` es el tipo de los valores, y un `std::set` no lo tiene. Los corchetes crean la entrada si no está, así que no sirven con un diccionario constante. Por eso hay dos objetos imaginarios, uno que se puede cambiar y otro que no. El último requisito es el que rechaza `SinNada`. Hay que ponerlo porque `d[clave]` no lo descubre. Está declarado, y el fallo solo aparecería al rellenar su cuerpo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-margen-de-dos" titulo="Un comparador con margen" tipo="lapiz">
+
+Un sensor tiene un error de dos unidades, y alguien decide que `a` va antes que `b` solo si `a + 2 < b`. ¿Cumple el concepto `std::strict_weak_order`? ¿Es un orden débil estricto? Busca tres números que lo demuestren.
+
+<Pista>
+
+Dos medidas que se llevan dos o menos empatan. ¿Se hereda el empate?
+
+</Pista>
+
+<Solucion>
+
+Cumple el concepto y no es un orden. 1 empata con 3, y 3 con 5, pero 1 va antes que 5.
+
+<Codigo ejemplo="conceptos/ejercicios" archivo="cerca.cpp" resalta="7-10,14-15,17-18" />
+
+<Salida ejemplo="conceptos/ejercicios" paso="cerca" />
+
+<Epi c="observacion">Esta vez `sort` no se ha salido de ningún sitio y ha dejado el 5 delante del 1.</Epi> El programa está mal igual, y con otros números o con otra biblioteca puede hacer cualquier otra cosa. Se arregla agrupando antes las medidas, por ejemplo con `a / 3 < b / 3`, que sí es un orden. A cambio, 2 y 3 caen en grupos distintos, y se llevan uno. Un margen de dos alrededor de cada medida y un orden no se pueden tener a la vez.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-punto-intermedio" titulo="Entre uno y otro" tipo="diseno">
+
+Quieres una función `mezclar(a, b, t)` que dé un valor a medio camino entre dos. Con `t` igual a 0 es el primero, con 1 es el segundo y con 0,25 está a un cuarto del camino. Tiene que valer para números, para colores y para posiciones. ¿Qué concepto le pondrías? ¿Qué axiomas? Di un tipo que lo cumpla y otro que no, y decide si `int` tendría que cumplirlo.
+
+<Pista>
+
+Escribe la cuenta con números, `a + (b - a) * t`, y mira qué operaciones usa y de qué tipo es cada resultado. Con `t` igual a 1, ¿da siempre `b`?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="conceptos/ejercicios" archivo="mezclar.cpp" resalta="4-9,11-12,23-24" />
+
+<Salida ejemplo="conceptos/ejercicios" paso="mezclar" />
+
+Hay que poder sumar y multiplicar por un número, que es lo que en matemáticas se le pide a un vector. Los dos axiomas están en la línea 9, y con ellos se cae la cuenta de la pista. Este programa la prueba con cuatrocientas parejas y `t` igual a 1, y prueba también la que se ha usado arriba:
+
+<Codigo ejemplo="conceptos/ejercicios" archivo="axioma.cpp" resalta="3-4,11-12" />
+
+<Salida ejemplo="conceptos/ejercicios" paso="axioma" />
+
+La resta se redondea, y a veces lo que se le quita a `b` no vuelve al sumar `a`. El concepto habría dicho que sí a las dos cuentas. El fallo lo encuentra el axioma.
+
+`t` es un `float` para que entren `float` y `double`. Si fuera un `double`, un `float` por `t` sería un `double`, y `Mezclable<float>` contestaría que no.
+
+`int` se queda fuera porque un `int` por un `float` da un `float`. Es una suerte, porque a medio camino entre 1 y 2 no hay ningún entero, y el segundo axioma se seguiría cumpliendo mientras los valores de en medio se perdían.
+
+Un `std::string` no se puede multiplicar por un número. Dos fechas tampoco se pueden sumar, y sin embargo a medio camino entre dos fechas hay otra. Si hicieran falta, habría que pedir otras operaciones, una resta que dé una duración y una suma de fecha y duración, y el concepto preguntaría por dos tipos.
+
+</Solucion>
+
+</Ejercicio>

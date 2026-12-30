@@ -1,0 +1,25 @@
+{
+  "id": "memoria-global-de-gpu/escalon",
+  "titulo": "El caudal de lectura según lo que mide lo que se lee",
+  "archivos": [
+    "escalon.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Una pasada por lanzamiento, y la medida equivocada al lado",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 escalon.cu -o escalon && ./escalon",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +256 +2\\d\\d +\\d{4}"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

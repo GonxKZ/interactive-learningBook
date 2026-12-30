@@ -1,0 +1,74 @@
+{
+  "id": "referencias/excepciones",
+  "titulo": "Cuando ligar no alarga la vida",
+  "determinista": true,
+  "archivos": [
+    "parametro.cpp",
+    "agregado.cpp",
+    "constructor.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "parametro",
+      "titulo": "A través de una función, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra parametro.cpp -o parametro && ./parametro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se enciende uno\nse apaga uno\n-- la línea siguiente --"
+        }
+      }
+    },
+    {
+      "id": "parametro-clang",
+      "titulo": "A través de una función, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra parametro.cpp -o parametro && ./parametro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se enciende uno\nse apaga uno\n-- la línea siguiente --"
+        }
+      }
+    },
+    {
+      "id": "agregado",
+      "titulo": "Llaves, paréntesis y new, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra agregado.cpp -o agregado && ./agregado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se enciende uno\n-- después de las llaves --\nse enciende dos\nse apaga dos"
+        }
+      }
+    },
+    {
+      "id": "agregado-clang",
+      "titulo": "Llaves, paréntesis y new, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra agregado.cpp -o agregado && ./agregado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se enciende uno\n-- después de las llaves --\nse enciende dos\nse apaga dos"
+        }
+      }
+    },
+    {
+      "id": "constructor",
+      "titulo": "En la lista de un constructor, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c constructor.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "only persists until the constructor exits"
+      }
+    },
+    {
+      "id": "constructor-clang",
+      "titulo": "En la lista de un constructor, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c constructor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "reference member 'texto' binds to a temporary object"
+      }
+    }
+  ]
+}

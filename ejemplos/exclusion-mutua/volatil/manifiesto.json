@@ -1,0 +1,14 @@
+{
+  "id": "exclusion-mutua/volatil",
+  "titulo": "Peterson con volatile, en C",
+  "archivos": ["volatil.c"],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Veinte millones de entradas",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra volatil.c -o volatil && ./volatil",
+      "espera": { "clase": "exito", "salida": { "patron": "^faltan [1-9]\\d*$" } }
+    }
+  ],
+  "determinista": false
+}

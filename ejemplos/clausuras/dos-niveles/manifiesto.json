@@ -1,0 +1,21 @@
+{
+  "id": "clausuras/dos-niveles",
+  "titulo": "Una función dentro de otra dentro de otra",
+  "archivos": [
+    "niveles.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las respuestas",
+      "orden": "python3 niveles.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "13 16"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

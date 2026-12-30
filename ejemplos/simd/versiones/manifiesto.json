@@ -1,0 +1,68 @@
+{
+  "id": "simd/versiones",
+  "titulo": "Dos bucles por si acaso",
+  "archivos": [
+    "sumas.cpp",
+    "principal.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "informe",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -O3 -fopt-info-vec-optimized -c sumas.cpp 2>&1 | grep -v \"8 byte\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "because of possible aliasing"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "comprobacion",
+      "titulo": "Lo primero que hace la función",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel sumas.o | c++filt | sed 's/(int[^)]*)//' |\n  sed -n '/^<suma_dos>/,/^$/p' | sed -n '/lea    rax/,/sub    rax,rdx/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmp    r8,0x8"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "ciclos",
+      "titulo": "Con los arrays en tres sitios",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O3 sumas.cpp principal.cpp -o versiones && ./versiones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "0\\.[2-5]\\d ciclos.*aparte\\n1\\.\\d+ ciclos.*delante"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Cuánto cuesta que dos arrays se pisen?",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
+    "variable": "El sitio en el que empieza el array que se escribe",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite doscientas veces y se apunta la más corta, a la que se le resta lo que cuesta medir una función vacía."
+    ]
+  }
+}

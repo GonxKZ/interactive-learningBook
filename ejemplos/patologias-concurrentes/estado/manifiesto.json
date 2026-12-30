@@ -1,0 +1,26 @@
+{
+  "id": "patologias-concurrentes/estado",
+  "titulo": "Mirar desde fuera",
+  "archivos": [
+    "enfermo.cpp",
+    "mira.py"
+  ],
+  "pasos": [
+    {
+      "id": "mira",
+      "titulo": "En qué se les va el tiempo a los hilos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra enfermo.cpp -o enfermo && python3 -B mira.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "interbloqueo +2 +0 % +0 % +100 %"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

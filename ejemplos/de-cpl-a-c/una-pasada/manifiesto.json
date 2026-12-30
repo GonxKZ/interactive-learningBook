@@ -1,0 +1,14 @@
+{
+  "id": "de-cpl-a-c/una-pasada",
+  "titulo": "Un compilador que no vuelve atrás",
+  "archivos": ["b.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Qué escribe y cuánto había leído al escribirlo",
+      "orden": "python3 b.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "direccion 0" } }
+    }
+  ],
+  "determinista": true
+}

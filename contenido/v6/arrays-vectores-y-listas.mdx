@@ -1,0 +1,597 @@
+Ordenar una lista de números no quita ninguno ni pone ninguno. Si los sumas antes y los vuelves a sumar después, tiene que salir lo mismo. Lo que no sale igual es el tiempo.
+
+Este programa guarda dos millones de números en un `std::vector`. Los copia a una `std::list`, copia esa lista a otra y a la última le pide que se ordene.
+
+<Codigo ejemplo="arrays-vectores-y-listas/la-misma-suma" archivo="suma.cpp" region="tres" />
+
+A los tres los suma la misma función.
+
+<Codigo ejemplo="arrays-vectores-y-listas/la-misma-suma" archivo="suma.cpp" region="sumar" />
+
+<Predice
+  id="sumar-la-ordenada"
+  pregunta="Sumar el vector cuesta un ciclo de reloj por número. Sumar la primera lista, unos cinco. ¿Y la lista ordenada?"
+>
+  <Opcion>Otros cinco</Opcion>
+  <Opcion>Unos veinte</Opcion>
+  <Opcion correcta>Más de trescientos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arrays-vectores-y-listas/la-misma-suma" paso="ejecutar" />
+
+Las dos listas guardan los mismos números en nodos del mismo tamaño. Desde que una de ellas se ordenó, recorrerla cuesta más de cincuenta veces lo que la otra, y más de trescientas lo que el vector.
+
+  </Respuesta>
+</Predice>
+
+En <C id="coste-y-complejidad">Cuánto cuesta calcular</C> los tres recorridos costarían lo mismo, Θ(n), un paso por cada número. Esa cuenta está bien hecha. Le falta decir cuánto dura un paso, y para averiguarlo hay que saber dónde deja sus números cada estructura. Vamos a construirlas, empezando por lo que las tres tienen en común.
+
+## Lo que se pide y quién lo cumple
+
+<Desarrolla tema="interfaz-de-secuencia" />
+
+Las paradas de un autobús van en un orden que ha puesto alguien. Mirando dos nombres sueltos no hay manera de saber cuál va antes. Con las palabras de un diccionario sí se puede, porque basta con comparar sus letras. En el curso 6.006 del MIT llaman **extrínseco** al primer orden, que viene de fuera, e **intrínseco** al segundo, que sale de los propios elementos <F id="mit-6006-2020-lec02" en="p. 2" />.
+
+A cada uno se le pide de una manera. En el recorrido del autobús se pregunta por la posición. Quiero la quinta parada, hay que meter una nueva entre la tercera y la cuarta, la última se suprime. Eso es una **secuencia**. En el diccionario se pregunta por el elemento, si está «puntero» o qué palabra viene detrás, y eso es un **conjunto**. Las tablas hash y los árboles que vienen después son maneras de tener un conjunto. Este capítulo se queda con las secuencias.
+
+Las operaciones de una secuencia son pocas: leer el elemento de la posición `i`, cambiarlo, meter uno nuevo en la posición `i` empujando a los que van detrás y quitar el que hay. Si solo se mete y se saca por el final, la secuencia se llama **pila**. Si se mete por un lado y se saca por el otro, **cola**.
+
+Todo eso es la interfaz, lo que se puede pedir y lo que significa la respuesta. Cómo están guardados los datos es asunto de la estructura <F id="mit-6006-2020-lec02" en="p. 1" />. La función `sumar` de antes solo conoce la interfaz. Pide el siguiente y se lo dan, venga de un vector o de una lista. Por eso compila con las dos sin cambiar una letra, y por eso nadie avisa cuando el cambio de una por otra multiplica el tiempo por trescientos.
+
+## El quinto se encuentra sin mirar los cuatro primeros
+
+<Desarrolla tema="array-estatico" />
+
+La estructura más sencilla es el <T id="array">array</T>, con todos los elementos seguidos en la memoria. Si el primero está en la dirección `b` y cada uno ocupa `t` bytes, el de la posición `i` está en `b + i · t`. Con números de 8 bytes en un array que empieza en la dirección 1000, el de la posición 5 está en 1000 + 5 · 8, la 1040. Son una multiplicación y una suma tanto si `i` vale 5 como si vale cinco millones, así que leer y cambiar cuestan Θ(1).
+
+Fíjate en lo que esa cuenta no necesita. Para saber dónde está el de la posición 5 no hay que haber leído el 4 ni ningún otro. El procesador puede calcular muchas direcciones seguidas y pedirlas todas sin que haya llegado la primera. En [Muchos viajes a la vez](#muchos-viajes-a-la-vez) será lo que separe trescientos ciclos de uno.
+
+La memoria tampoco entrega números sueltos. Entrega <T id="linea-de-cache">líneas</T> de 64 bytes, y en una caben ocho de estos. Cuando el recorrido pide el primero de la línea, los otros siete vienen con él. Como las líneas se van pidiendo por orden, la <T id="prebusqueda">prebúsqueda</T> se adelanta y las trae antes de que hagan falta.
+
+Lo caro es lo demás. Para meter un número en la posición `i` hay que correr una casilla todos los que van detrás. Si se mete al principio son los `n`, y si se mete en medio, la mitad, de modo que cuesta Θ(n). Y un array no puede crecer, porque pegado a su último byte puede haber cualquier otra cosa.
+
+## Cada número guarda dónde está el siguiente
+
+<Desarrolla tema="lista-enlazada" />
+
+Las dos pegas vienen de que los números tienen que ir seguidos. Se puede renunciar a eso. Cada número se guarda en un trozo de memoria para él solo, donde haya sitio, y junto al número va la dirección del trozo siguiente. Cada trozo es un **nodo** y el conjunto es una <Define id="lista-enlazada">lista enlazada</Define>. Si los nodos guardan también la dirección del anterior, la lista es doblemente enlazada, se puede recorrer en los dos sentidos y se puede quitar un nodo sin tener que buscar quién iba delante de él.
+
+<Codigo ejemplo="arrays-vectores-y-listas/lista-a-mano" archivo="lista.cpp" region="nodo" />
+
+Los que complican una lista son el primer nodo, que no tiene anterior, y el último, que no tiene siguiente. Cada operación tendría que preguntar si está en uno de los dos. Se evita con un nodo de más, sin número, que va delante del primero y detrás del último a la vez. Se llama **centinela**, y una lista vacía es un centinela que se apunta a sí mismo por los dos lados. <Epi c="implementacion">La `std::list` de libstdc++ lleva uno dentro del propio objeto.</Epi>
+
+<Codigo ejemplo="arrays-vectores-y-listas/lista-a-mano" archivo="lista.cpp" region="enlazar" />
+
+Avanza el programa y mira en qué orden cambian los punteros.
+
+<Ejecucion id="arrays-vectores-y-listas/lista-a-mano" />
+
+Si `enlazar` empezara por la última línea, `sitio->siguiente` dejaría de apuntar al nodo de detrás. Era el puntero por el que se llegaba a él, y las líneas que faltan por ejecutar lo necesitan.
+
+Meter un nodo son cuatro asignaciones y quitarlo son dos, haya diez o diez millones. De ahí viene que en una lista se inserte en Θ(1), y la frase da por hecho que ya sabes en qué nodo estás. Si lo que tienes es una posición, hay que llegar a ella leyendo un puntero detrás de otro desde un extremo. Aquí no hay fórmula. Dónde está el nodo 5 lo dice el nodo 4.
+
+También cuesta memoria.
+
+<Predice
+  id="bytes-por-numero"
+  pregunta="Cada número ocupa 8 bytes. En una `std::list` recién creada, ¿a cuántos bytes está un número del siguiente?"
+  ejemplo="arrays-vectores-y-listas/por-dentro"
+  paso="ejecutar"
+>
+  <Opcion>A 16</Opcion>
+  <Opcion>A 24</Opcion>
+  <Opcion salida="en la lista, de un número al siguiente hay  32">A 32</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arrays-vectores-y-listas/por-dentro" paso="ejecutar" />
+
+El nodo mide 24 bytes, los 8 del número y los de dos punteros. Los otros 8 son la cabecera en la que `malloc` apunta el tamaño de cada trozo, como se vio en <C id="asignador-por-dentro">Un asignador por dentro</C>.
+
+  </Respuesta>
+</Predice>
+
+De cada 32 bytes, el número ocupa la cuarta parte. En una línea de caché caben dos nodos, y del vector cabían ocho números. Aunque los nodos estén perfectamente seguidos en la memoria, para recorrer la lista hay que traer el cuádruple.
+
+<Lamina id="lam-vector-y-lista-en-memoria" />
+
+En el laboratorio, los mismos 1024 números están en un vector y en una lista. Dale a avanzar y compara cuántas líneas ha encendido cada uno.
+
+<Laboratorio id="lab08" escena="secuencias/vector-frente-a-lista" />
+
+## Crecer de uno en uno sin copiar cada vez
+
+<Desarrolla tema="vector-dinamico" />
+
+La otra pega del array era que no crece. En <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C> ya saliste de esa. Cuando se queda corto se pide un trozo mayor, se copia lo que había y se libera el viejo. Un <Define id="vector-dinamico">vector dinámico</Define> es un array que lo hace él solo. Tiene más casillas de las que usa y lleva dos cuentas, cuántos elementos hay dentro (`n`, que en C++ es `size()`) y cuántos caben (`m`, `capacity()`). Mientras `n` sea menor que `m`, añadir uno al final es escribir en la casilla libre. Cuando son iguales toca mudarse.
+
+La mudanza solo pasa de vez en cuando, y en el código máquina se ve bien. Esto es todo lo que hace GCC con un `push_back`. El objeto guarda tres direcciones, la del principio, la de donde acaba lo usado y la de donde acaba lo reservado.
+
+<RayosX id="rx-push-back-camino-rapido" />
+
+Las instrucciones de arriba, hasta el primer `ret`, son las que se ejecutan casi todas las veces. Las que vienen después son la mudanza.
+
+Queda por decidir cuánto sitio se pide al mudarse. Este programa mete `n` elementos y cuenta cuántas copias han hecho falta. Lo que cambia de una prueba a otra es la función `crecer`, que recibe la capacidad y devuelve la siguiente.
+
+<Codigo ejemplo="arrays-vectores-y-listas/crecer" archivo="crecer.cpp" region="contar" />
+
+<Salida ejemplo="arrays-vectores-y-listas/crecer" paso="ejecutar" />
+
+Baja por la columna de sumar mil. Cada vez que `n` se hace diez veces mayor, las copias se hacen cien veces más. Hay una mudanza cada mil inserciones, y la primera grande copia mil elementos, la siguiente dos mil, la otra tres mil y así hasta `n`. En total son 1000 · (1 + 2 + 3 + … + n/1000), que se queda cerca de n²/2000. Con diez millones salen cincuenta mil millones de copias, cinco mil por cada elemento guardado. Poner un millón donde ponía mil retrasa el problema, y el cuadrado sigue ahí.
+
+Multiplicando, las copias crecen al mismo paso que `n`. No llegan a tres por elemento con uno y medio, ni a dos con el doble. Toca explicar por qué no pueden pasar de ahí por muchos que metas.
+
+<Instrumento id="ins-crecimiento-del-vector" />
+
+## Se suman todas las copias y se reparten
+
+<Desarrolla tema="metodo-agregado" />
+
+Un `push_back` que provoca una mudanza copia todos los elementos, así que en el peor caso cuesta Θ(n). Si `n` operaciones costaran cada una lo que la peor, el total sería Θ(n²). Es verdad que no pasa de ahí, pero la tabla dice que se queda muchísimo más abajo. La cuenta supone que todas son mudanzas, y después de una mudanza que dobla no puede venir otra hasta haber llenado la mitad vacía.
+
+Conviene sumar lo que cuestan todas juntas. Partiendo de una casilla y doblando, hay mudanza cuando dentro hay 1, 2, 4, 8 elementos y así hasta una potencia de dos que llamaremos 2ᵏ. Esas son las copias que se hacen en cada una.
+
+$$
+1 + 2 + 4 + 8 + \dots + 2^k = 2^{k+1} - 1
+$$
+
+Para ver que la suma da eso, préstale un 1. El 1 prestado con el primer sumando hace 2, que con el siguiente hace 4, que con el siguiente hace 8. Al gastar el último, 2ᵏ, queda 2ᵏ⁺¹. Devuelves el 1 y ya está.
+
+La última mudanza se hace antes de meter el último elemento, y por tanto 2ᵏ es menor que `n`. Entonces 2ᵏ⁺¹ es menor que `2n`, y las copias también. Con mil elementos, la última mudanza copia 512 y todas juntas 1023, que es lo que ha contado el programa. Añade las `n` escrituras de los elementos nuevos y el total queda por debajo de `3n`. Repartido entre las `n` operaciones, menos de 3 cada una.
+
+Lo que acabas de hacer es <Define id="analisis-amortizado">análisis amortizado</Define>. Una operación cuesta T(n) amortizado si `k` operaciones seguidas cuestan, como mucho, `k` · T(n) <F id="mit-6006-2020-lec02" en="p. 4" />. Esta manera de demostrarlo, sumarlas todas y dividir, es el método agregado <F id="mit-6046j-2015-lec05" en="p. 1" />. Añadir al final de un vector que dobla cuesta Θ(1) amortizado.
+
+Aquí no interviene la suerte, como en el <T id="caso-medio">caso medio</T>. El total está acotado para cualquier serie de inserciones, incluida la que peor te venga. Lo que la cota no promete es nada sobre una inserción suelta. La número 513 copia 512 elementos.
+
+La norma de C++ pide exactamente esto. <Epi c="norma">Añadir un elemento al final de un vector tiene que costar un tiempo constante amortizado</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.2.4, párr. 70" />. Con cuánto se crece lo elige cada biblioteca, mientras lo cumpla.
+
+## Tres monedas por cada elemento
+
+<Desarrolla tema="metodos-contable-y-potencial" />
+
+La suma ha salido porque la serie era fácil. Si las operaciones se mezclan, unas que meten y otras que sacan, ya no hay serie que sumar. Hay otras dos maneras de llegar a la misma cota que aguantan mejor.
+
+La primera es llevar una hucha. Pon que escribir un elemento en una casilla cuesta una moneda, y cobra tres por cada `push_back`. Con la primera se escribe el elemento en su casilla y las otras dos se quedan guardadas junto a él.
+
+Mira el vector justo después de una mudanza, con `m` casillas y la mitad ocupadas. Supón que no queda ni una moneda. Hasta llenarse entran otros `m/2` elementos, y cada uno deja dos. Cuando el vector está lleno hay `m` monedas, y la mudanza tiene que copiar `m` elementos. Se gastan todas, el vector nuevo queda medio lleno y sin monedas, y se vuelve a empezar. La hucha llega en todas las mudanzas, así que lo gastado nunca supera lo cobrado, que son `3n`. Si cobraras dos monedas, cada elemento nuevo dejaría una, en la hucha habría `m/2` y no llegaría para mover `m`. Este es el método contable <F id="mit-6046j-2015-lec05" en="p. 2" />.
+
+La segunda manera prescinde de las monedas. Se mira solo cómo está la estructura y una fórmula dice cuánto debería haber en la hucha. A esa cantidad se la llama potencial y se escribe con la letra griega Φ, que se lee «fi».
+
+<Ecuacion id="ec-potencial-del-vector" />
+
+Recién mudado, `n` es la mitad de `m` y el potencial es 0. Con el vector lleno, `n` es igual a `m` y el potencial es `m`, justo lo que va a costar la mudanza. En las notas del 6.046J lo comparan con el saldo de una cuenta en el banco <F id="mit-6046j-2015-lec05" en="p. 4" />.
+
+El coste amortizado de una operación se define entonces como lo que cuesta de verdad más lo que cambia el potencial. Vamos a calcularlo para `push_back`, que tiene dos casos.
+
+Cuando hay sitio se escribe un elemento, que es 1. Como `n` sube uno, Φ sube 2. En total, 3.
+
+Cuando el vector está lleno se copian `n` elementos y se escribe uno más, `n + 1`. Antes de la operación, Φ valía `2n − n`, que es `n`. Después hay `n + 1` elementos en `2n` casillas y vale `2(n + 1) − 2n`, o sea, 2. Ha cambiado en `2 − n`, y `(n + 1) + (2 − n)` vuelve a dar 3. Con números, si el vector tenía 8 elementos y 8 casillas, la operación cuesta 9 de verdad, el potencial baja de 8 a 2 y 9 − 6 son 3.
+
+Falta ver que ese 3 sirve para acotar el gasto real. Si sumas los costes amortizados de muchas operaciones, los cambios de Φ se van cancelando, porque lo que vale al acabar una es lo que valía al empezar la siguiente. Al final solo quedan el primero y el último. El gasto real es la suma de los costes amortizados menos lo que haya subido Φ desde el principio. Un vector vacío y sin casillas tiene Φ = 0. Mientras solo se meta no puede bajar de ahí, porque el vector está por lo menos medio lleno. Por tanto lo real no pasa de `3n`.
+
+En cuanto se permite sacar, el vector puede quedarse casi vacío y con esa fórmula Φ sería negativo, una cuenta en números rojos que ya no demuestra nada. Para arreglarlo hay que decidir antes qué hace un vector cuando le sobra sitio.
+
+## Encoger tarde para no encoger dos veces
+
+<Desarrolla tema="encoger-sin-oscilar" />
+
+<Salida ejemplo="arrays-vectores-y-listas/capacidades" paso="ejecutar" />
+
+La primera línea son las capacidades por las que pasa un `std::vector` al meter mil elementos, y la segunda, lo que queda después de sacar 990. No ha soltado nada, y la norma no le deja hacerlo a escondidas. <Epi c="norma">`pop_back` solo puede invalidar el elemento que se va y lo que hubiera detrás</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.3.13.5, párr. 4" />, y una mudanza movería a todos. Quien quiera recuperar el sitio llama a `shrink_to_fit`, que <Epi c="norma">es una petición y puede no hacer nada</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.3.13.3, párr. 9" />.
+
+¿Y si se escribe un vector que también encoja solo? Lo primero que se ocurre es hacerlo al revés que al crecer. Si se quedan ocupadas la mitad de las casillas, se muda a un trozo de la mitad. Este programa lleva las cuentas de uno así. El dato `reparto` dice a qué fracción de la capacidad se encoge.
+
+<Codigo ejemplo="arrays-vectores-y-listas/oscilar" archivo="oscilar.cpp" region="vector" />
+
+<Predice
+  id="en-la-frontera"
+  pregunta="Hay 1025 elementos en 2048 casillas. Mil veces seguidas se saca uno y se mete otro. Si el vector encoge al quedarse a la mitad, ¿cuántos elementos copia en total?"
+  ejemplo="arrays-vectores-y-listas/oscilar"
+  paso="ejecutar"
+>
+  <Opcion>1024</Opcion>
+  <Opcion>Unos dos mil</Opcion>
+  <Opcion salida="2048000 copias">Unos dos millones</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arrays-vectores-y-listas/oscilar" paso="ejecutar" />
+
+Al sacar uno quedan 1024, la mitad, y el vector se muda a 1024 casillas. Ha quedado lleno. El elemento que entra a continuación no cabe y obliga a mudarse otra vez a 2048. Cada pareja de operaciones copia 2048 elementos y deja todo como estaba.
+
+  </Respuesta>
+</Predice>
+
+El problema es que se crece y se encoge en la misma frontera, y basta con cruzarla en los dos sentidos. Las notas del MIT la separan. Se espera a que quede ocupado un cuarto y entonces se reduce a la mitad <F id="mit-6046j-2015-lec05" en="p. 3" />. El trozo nuevo queda medio lleno, con mucho que meter para llenarlo y mucho que sacar para bajar otra vez al cuarto. Entre dos mudanzas hay por fuerza muchas operaciones baratas que las pagan. El cuarto no tiene nada de especial. Morin encoge cuando la capacidad llega al triple de lo ocupado y la deja en el doble <F id="morin-ods-2015" en="§2.1, pp. 32 a 35" />, y también le vale.
+
+La hucha se arregla igual. Por debajo de la mitad se usa otra fórmula, Φ = m/2 − n, que vale 0 a la mitad y va subiendo según se vacía. En el primer ejercicio demostrarás con ella que sacar también cuesta Θ(1) amortizado.
+
+## Doblar o crecer la mitad
+
+<Desarrolla tema="factor-de-crecimiento" />
+
+Cualquier factor mayor que 1 da un coste lineal. Si se multiplica por `f`, la última mudanza copia como mucho `n` elementos, la anterior `n/f`, la de antes `n/f²`, y todas juntas no pasan de esto.
+
+$$
+n + \frac{n}{f} + \frac{n}{f^2} + \dots < \frac{f}{f - 1}\, n
+$$
+
+Con f = 2 la cota es `2n`. Con f = 1,5 es `3n`. Las copias que contó el programa con diez millones de elementos fueron 1,7 y 2,4 por cada uno, dentro de los dos límites. Doblar copia menos. A cambio, recién mudado tiene la mitad de las casillas vacías, y el otro solo la tercera parte.
+
+Creciendo menos del doble se gana otra cosa, que se ve en las direcciones. Suma los trozos que ha ido liberando un vector que dobla. Han sido de 1, 2, 4, 8 casillas, y todos juntos se quedan por debajo del que se pide ahora. Aunque estuvieran pegados unos a otros, el nuevo no cabría en el hueco que dejan. Con uno y medio, a partir de cierto momento sí cabe, y el vector puede volver a la memoria que ya había usado.
+
+<Laboratorio id="lab08" escena="secuencias/el-hueco-que-deja" />
+
+En un programa de verdad es más difícil que ocurra. Entre los huecos puede haber cosas de otros, y los trozos grandes ni siquiera se quedan en el montón, porque glibc se los devuelve al sistema operativo.
+
+¿Cuál usa tu vector? La salida de antes iba de doble en doble. En el código de libstdc++, la función que calcula la capacidad nueva se llama `_M_check_len` y devuelve `size() + max(size(), n)`, donde `n` es cuántos elementos se quieren meter. <Epi c="implementacion">Si es uno, dobla. Si son más de los que ya había, pide justo los que hacen falta.</Epi> Otra biblioteca puede elegir otro factor sin salirse de la norma, y un programa no debería contar con ninguno.
+
+## La dirección que se quedó en la casa vieja
+
+<Desarrolla tema="invalidacion-de-iteradores" />
+
+Una mudanza cambia de sitio todos los elementos, y puede haber alguien que tuviera apuntado el de antes.
+
+<Codigo ejemplo="arrays-vectores-y-listas/se-ha-movido" archivo="movido.cpp" />
+
+<Predice
+  id="la-primera-nota"
+  pregunta="Se compila con AddressSanitizer. ¿Qué pasa en la última línea?"
+  ejemplo="arrays-vectores-y-listas/se-ha-movido"
+  paso="vigilado"
+>
+  <Opcion>Imprime 7</Opcion>
+  <Opcion>Imprime 8</Opcion>
+  <Opcion salida="heap-use-after-free">El programa se para antes de imprimir</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arrays-vectores-y-listas/se-ha-movido" paso="vigilado" />
+
+`primera` es otro nombre para el entero que estaba en el primer trozo. En el vector cabían cuatro y ya había cuatro, así que `push_back` pidió otro, los copió y liberó el viejo. El 7 sigue siendo la primera nota, en otra dirección. La referencia se quedó mirando a la antigua, y leer de ahí es un <T id="uso-tras-liberar">uso después de liberar</T>.
+
+  </Respuesta>
+</Predice>
+
+Sin el vigilante, el programa imprime lo que haya en ese momento en la memoria liberada. Puede ser un 7, y entonces el error pasa meses escondido.
+
+Se llama <Define id="invalidacion-de-iteradores">invalidación</Define> a que una operación sobre un contenedor deje inservibles los iteradores, punteros y referencias que alguien había guardado. El compilador no avisa, así que la norma dice en cada operación a quién le afecta. En el vector, <Epi c="norma">una mudanza los invalida todos</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.3.13.3, párr. 7" />. Si no hay mudanza, caen los que estén en el punto donde se mete o detrás, incluido el que marca el final, porque esos elementos se han corrido una casilla.
+
+<Comparativa titulo="Qué sigue valiendo después de cada operación">
+
+| Operación | `vector` | `deque` | `list` |
+|---|---|---|---|
+| Meter al final, con mudanza | Nada | Referencias y punteros | Todo |
+| Meter al final, sin mudanza | Todo menos el final | Referencias y punteros | Todo |
+| Meter en medio, sin mudanza | Lo de delante | Nada | Todo |
+| Quitar uno de en medio | Lo de delante | Nada | Todo menos el quitado |
+
+</Comparativa>
+
+Las filas salen de <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.3.13.5, párr. 2 y 4" /> para el vector, <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.3.5.4, párr. 1 y 4" /> para `deque` y <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.3.11.4, párr. 2 y 3" /> para `list`. La mudanza es cosa del vector, y por eso las dos primeras celdas de `deque` son iguales. Un poco más abajo verás cómo se libra de ella. Este programa apunta dónde está el primer elemento, mete otros mil por detrás y vuelve a mirar.
+
+<Salida ejemplo="arrays-vectores-y-listas/quien-sobrevive" paso="ejecutar" />
+
+La segunda línea es la del vector al que se le ha dicho de antemano cuánto va a crecer. `reserve(2000)` pide el sitio en ese momento, y <Epi c="norma">después no habrá mudanzas al insertar mientras el tamaño no pase de `capacity()`</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.3.13.3, párr. 7" />. Es todo lo que garantiza. Los elementos que van detrás del sitio donde metes uno se corren igual, y una dirección guardada puede acabar mirando a un número que no es el suyo. En esta escena pasa sin que se libere ni un byte, y AddressSanitizer no tendría nada que decir.
+
+<Laboratorio id="lab08" escena="secuencias/el-puntero-corrido" />
+
+## Una inserción de cada muchas cuesta una fortuna
+
+<Desarrolla tema="coste-de-cada-insercion" />
+
+Θ(1) amortizado habla de la suma, y a veces lo que importa es la peor. Un juego que tiene 16 milisegundos para dibujar una imagen no puede decir que de media llega. Vamos a cronometrar cuatro millones de `push_back` por tandas de 1024. De uno en uno no se puede, porque mirar el reloj cuesta más que insertar.
+
+<Codigo ejemplo="arrays-vectores-y-listas/cada-insercion" archivo="insercion.cpp" region="medir" />
+
+`fallos_de_pagina` pregunta al núcleo con `getrusage` cuántos <T id="fallo-de-pagina">fallos de página</T> lleva el proceso. Las otras piezas las usan todos los programas de este volumen que miden, y es buen momento para abrirlas.
+
+<Codigo ejemplo="arrays-vectores-y-listas/cada-insercion" archivo="medir.hpp" region="ciclos" />
+
+`asm volatile` mete en el programa las instrucciones que van entre comillas y le prohíbe al compilador quitarlas. `rdpru` es una instrucción de AMD que lee uno de los contadores que lleva cada núcleo. Los dos puntos separan lo que sale y lo que entra. Entra un 1 en el registro `ecx`, que elige el contador de ciclos, y sale el número partido en dos mitades de 32 bits, en `eax` y en `edx`. La última línea las junta. Los dos `lfence` hacen que el procesador acabe lo de antes y no empiece lo de después, porque si no podría leer el contador cuando le viniera mejor. Contamos ciclos en lugar de segundos porque la frecuencia de este ordenador sube y baja, y un segundo no tiene siempre los mismos.
+
+<Codigo ejemplo="arrays-vectores-y-listas/cada-insercion" archivo="medir.hpp" region="usar" />
+
+`usar` es un trozo de ensamblador vacío que dice necesitar `valor`. No hace nada, y con él el compilador ya no puede borrar un bucle cuyo resultado no mira nadie. Queda `fijar`, que ata el programa al núcleo en el que está. Cada núcleo tiene su contador, y restar el de uno del de otro no significa nada. Todo lo demás que hace falta para fiarse de una medida está en <C id="medir">Medir de verdad</C>.
+
+<Predice
+  id="trece-tandas"
+  pregunta="Son 4096 tandas, y solo en 13 de ellas hay alguna mudanza. ¿Qué parte del tiempo se llevan esas 13?"
+>
+  <Opcion>Menos del 1 %</Opcion>
+  <Opcion>Una décima parte</Opcion>
+  <Opcion correcta>Más de la mitad</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arrays-vectores-y-listas/cada-insercion" paso="ejecutar" />
+
+La peor de todas cuesta más de mil veces lo que una tanda corriente. En ella cae una mudanza de dos millones de números.
+
+  </Respuesta>
+</Predice>
+
+En cada mudanza se juntan tres gastos: pedir el trozo, copiar los elementos y estrenar la memoria. Los fallos de página cuentan el tercero. Los números ocupan 32 MiB, que son 8192 páginas de 4 KiB. Sin `reserve` ha habido el doble de fallos, porque los trozos por los que ha ido pasando el vector suman otros 32 MiB y también había que estrenarlos.
+
+Con `reserve` desaparecen las mudanzas y la media baja a menos de la mitad. Los 8192 fallos siguen, porque el núcleo no entrega una página hasta que se toca. Reservar pide direcciones, y la memoria llega después. En la tercera prueba el vector ya se había llenado una vez y se vació con `clear`, que en libstdc++ conserva las casillas. Entonces no hay mudanzas ni fallos, y cada `push_back` se queda en unos tres ciclos. Un programa que no pueda permitirse picos hace justo eso, reserva y toca toda la memoria antes de empezar.
+
+## Un array que sigue por el principio
+
+<Desarrolla tema="pila-cola-y-bufer-circular" />
+
+Una pila ya la tienes. Es un vector en el que se mete con `push_back` y se saca con `pop_back`. La cola se resiste, porque se saca por delante, y quitar el primero de un vector obliga a correr a todos los demás.
+
+Se puede dejar quietos los elementos y mover la marca que dice dónde empieza la cola. Cada vez que sale uno, la marca avanza una casilla. Por delante van quedando huecos, y por detrás el final del array se acerca. Cuando se llega a él, se sigue metiendo por el principio, en las casillas que han dejado los que ya se fueron. A un array usado así se le llama <Define id="bufer-circular">búfer circular</Define>.
+
+Si la marca está en 13 y hay 8 casillas, toca la 5, el resto de dividir 13 entre 8. Una división es lenta y con una potencia de dos no hace falta. En binario, 13 es 1101, y el resto entre 8 son sus tres últimos bits, 101. Para quedarse con ellos basta con un `&` con 7, que es 0111, una <T id="mascara-de-bits">máscara</T> que se calcula restando uno a la capacidad.
+
+<Codigo ejemplo="arrays-vectores-y-listas/circular" archivo="circular.cpp" region="cola" />
+
+Las dos marcas, `primero` y `final`, no vuelven a la casilla 0. Solo se recortan dentro de `casilla`, al ir a mirar. Así la resta dice cuántos hay, desde 0 hasta 8. Si se guardaran ya recortadas, una cola vacía y una llena tendrían las dos marcas en la misma casilla y no habría forma de distinguirlas.
+
+Este array sirve también para meter por delante y sacar por detrás, que es lo que se llama **cola doble**. `meter_delante` resta uno a la marca antes de escribir. Si valía 0 pasa a valer 2⁶⁴ − 1, que en un entero sin signo de 64 bits es lo que viene antes del 0. Sus tres últimos bits son 111, la casilla 7, que es la que toca. Y la resta de `cuantos` sigue saliendo bien, porque da la vuelta por el mismo sitio.
+
+<Instrumento id="ins-bufer-circular" />
+
+Una estructura así falla en los bordes, cuando está llena, cuando se vacía o cuando una marca pasa por el final. En vez de imaginar esos casos, el programa hace un millón de operaciones al azar en la cola y en una `std::deque`, y tras cada una comprueba que las dos contestan lo mismo y tienen los mismos elementos. Ocho casillas son pocas aposta, para que se llene y se vacíe a cada rato.
+
+<Salida ejemplo="arrays-vectores-y-listas/circular" paso="ejecutar" />
+
+Morin construye la suya con el resto de la división, que vale para cualquier capacidad, y la muda a un array mayor cuando se llena <F id="morin-ods-2015" en="§2.3, pp. 37 a 39" />. Es el tercer ejercicio. Las colas entre una interrupción y el programa principal que viste en <C id="interrupciones">Que el hardware te avise</C> eran búferes circulares y no crecían, porque quien mete no puede pararse a pedir memoria.
+
+## Bloques que no se mudan
+
+<Desarrolla tema="variantes-por-bloques" />
+
+Entre un solo trozo con todo y un trozo por elemento hay sitio de sobra. La `std::deque` de libstdc++ guarda los números en <Epi c="implementacion">bloques de 512 bytes, 64 de los nuestros</Epi>, y aparte tiene un array pequeño con las direcciones de los bloques. Para llegar al elemento 200 se divide entre 64. Es el 8 del bloque 3.
+
+Este programa recorre una `deque` y apunta en qué posiciones da un salto la dirección.
+
+<Salida ejemplo="arrays-vectores-y-listas/por-bloques" paso="ejecutar" />
+
+Ahí están los bloques en la última línea, de 64 en 64. Cuando se llena el último, la `deque` pide otro y no mueve a nadie. Por eso en la tabla de antes sobrevivían las referencias. Lo que sí se muda, cuando se llena, es el array de direcciones. Los iteradores lo usan para pasar de un bloque a otro, y la norma los da por perdidos.
+
+Un bloque fijo de 512 bytes es mucho si la secuencia tiene tres elementos. Con diez millones hacen falta más de ciento cincuenta mil bloques. La **RootishArrayStack** que cuenta Morin hace que crezcan. El primero tiene una casilla, el segundo dos, el tercero tres. Con `r` bloques caben 1 + 2 + … + r, que es `r(r + 1)/2`, así que para `n` elementos hacen falta alrededor de √(2n). Las primeras líneas de la salida son de una de esas. El elemento 7 está en el bloque 3, casilla 1.
+
+Lo que se gana es sitio. Como mucho hay dos bloques sin llenar, y ninguno pasa de √(2n) casillas más o menos. El programa necesitó 4472 bloques para diez millones de elementos. Entre las casillas de los dos últimos y una dirección por bloque no llegan a 14 000 huecos. Un vector que acabara de doblar con ese tamaño tendría millones de casillas vacías. Morin demuestra además que no se puede bajar de ahí. Cualquier estructura que crezca de uno en uno desperdicia en algún momento del orden de √n <F id="morin-ods-2015" en="§2.6.2, p. 55" />.
+
+Encontrar el bloque del elemento `i` cuesta una raíz cuadrada. Desde el principio hasta el final del bloque `b` hay `(b + 1)(b + 2)/2` casillas, y se busca el primer `b` para el que esa cantidad pasa de `i`. Despejando sale la fórmula del programa, que la ha comprobado con diez millones de índices.
+
+<Codigo ejemplo="arrays-vectores-y-listas/por-bloques" archivo="bloques.cpp" region="bloque" />
+
+Queda la lista de bloques. Es una lista doblemente enlazada en la que cada nodo lleva un array pequeño. Morin deja que cada uno tenga entre `b − 1` y `b + 1` elementos, menos el último <F id="morin-ods-2015" en="§3.3, pp. 72 a 75" />. Para meter uno en medio se corren unos pocos en los bloques de al lado, y para llegar a la posición `i` se leen unos `i/b` punteros en lugar de `i`. Todas estas estructuras pagan lo mismo, algunas casillas vacías, para que casi siempre el siguiente elemento esté al lado del anterior.
+
+## Un modelo en el que todo queda igual de lejos
+
+<Desarrolla tema="modelo-ram-frente-a-jerarquia" />
+
+Volvamos a los tres recorridos del principio. En el modelo que usan los libros de algoritmos, la memoria es una fila de celdas y <Epi c="ilustracion">leer una cualquiera cuesta un paso</Epi> <F id="morin-ods-2015" en="§1.4, p. 19" />. El vector lee dos millones de celdas. Las listas, cuatro, porque además del número hay que leer el puntero. Las dos listas empatan, y el vector gana por el doble.
+
+En la máquina, un paso de esos puede durar muy distinto. <Epi c="implementacion">En un Zen 4, un dato que está en la L1 llega en 4 o 5 ciclos, uno de la L2 en 14 o más, y uno de la L3 en unos 50 de media</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.6, pp. 17 y 19" />. Si hay que ir a la memoria son cientos. Los nodos de cada lista ocupan 64 millones de bytes y no caben en ninguna de las tres cachés, y sin embargo una se recorre como si toda ella estuviera en la L1.
+
+El modelo no se equivoca en lo que promete. Con el doble de números, cada uno de los tres recorridos tarda más o menos el doble, y eso es lo que dice Θ(n). El factor de trescientos se queda dentro de la constante, y la notación está hecha para no enseñarla.
+
+¿Qué tiene la lista ordenada para que casi cada paso suyo sea un viaje a la memoria? En esta escena hay dos listas con los mismos nodos. A una le han cambiado el orden.
+
+<Laboratorio id="lab08" escena="secuencias/la-misma-lista-barajada" />
+
+Las líneas que tocan son las mismas, y la segunda falla más. Pero esos fallos de más no llegan ni al doble, y el reloj decía más de cincuenta veces. Hay algo que contar fallos no ve.
+
+## Hasta que no llega un nodo no se sabe cuál es el siguiente
+
+<Desarrolla tema="persecucion-de-punteros" />
+
+Este programa se queda con lo mínimo, nodos que solo llevan un puntero y que ocupan una línea entera cada uno, para que ninguno venga de regalo con otro. Los une en una sola vuelta que pasa por todos en un orden al azar.
+
+<Codigo ejemplo="arrays-vectores-y-listas/cadena" archivo="cadena.cpp" region="enlazar" />
+
+Y luego da saltos.
+
+<Codigo ejemplo="arrays-vectores-y-listas/cadena" archivo="cadena.cpp" region="seguir" />
+
+Cada vuelta del bucle necesita el resultado de la anterior. La dirección de la que hay que leer está dentro de la línea que todavía no ha llegado. Un procesador fuera de orden puede tener cientos de instrucciones empezadas, y aquí no le sirve de nada, porque todas esperan a la misma. Eso es la <T id="persecucion-de-punteros">persecución de punteros</T>. El tiempo de cada salto es la <T id="latencia">latencia</T> completa del nivel en el que estaba la línea.
+
+En el laboratorio la lista es más pequeña y la caché también. Sigue la línea que se pide y fíjate en cuándo se sabe cuál es la próxima.
+
+<Laboratorio id="lab02" escena="cache/persecucion-de-punteros" />
+
+Este es el resultado en la máquina, con listas cada vez mayores.
+
+<Salida ejemplo="arrays-vectores-y-listas/cadena" paso="resumen" />
+
+Con 16 KiB la lista cabe en la L1, y los 4 ciclos y pico son los que promete AMD. Con 32 KiB cabe muy justa y algunas líneas ya se echan unas a otras. De 64 a 256 KiB se vive en la L2, un poco por encima de los 14. A partir de ahí se nota la <T id="tlb">TLB</T>, que ya no cubre tantas páginas. La L3 de este ordenador tiene 16 MiB, y su escalón de 50 ciclos no aparece. Es una caché compartida por los ocho núcleos y mientras se medía había otros programas usándola, así que lo más probable es que la lista no la tuviera para ella sola. Abajo del todo están los cientos de ciclos de la memoria principal.
+
+La lista ordenada del principio hace esto mismo. En casi cada nodo hay un viaje a la memoria, y no puede empezar el siguiente hasta que vuelve.
+
+## Muchos viajes a la vez
+
+<Desarrolla tema="paralelismo-de-memoria" />
+
+Si lo que cuesta es esperar, se puede esperar por varias cosas a la vez. Ahora los nodos ocupan 256 MiB y se reparten en `K` listas independientes. En cada vuelta se da un salto en cada una.
+
+<Codigo ejemplo="arrays-vectores-y-listas/a-la-vez" archivo="a-la-vez.cpp" region="recorrer" />
+
+<Predice
+  id="dieciseis-listas"
+  pregunta="Se dan 32 000 saltos, primero todos en una lista y después repartidos entre dieciséis. ¿Cuánto cuesta cada salto en el segundo caso?"
+>
+  <Opcion>Lo mismo</Opcion>
+  <Opcion>La mitad</Opcion>
+  <Opcion correcta>Más de diez veces menos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arrays-vectores-y-listas/a-la-vez" paso="resumen" />
+
+Los saltos son los mismos y casi todos fallan, como antes. Lo que ha cambiado es que mientras viene una línea ya se han pedido las otras quince, porque sus direcciones no dependen de ella.
+
+  </Respuesta>
+</Predice>
+
+Eso es el <T id="paralelismo-de-memoria">paralelismo de memoria</T>, y tiene un tope. Cada carga que falla en la L1 ocupa una entrada de una tabla del procesador hasta que llega su línea. <Epi c="implementacion">En el Zen 4 se pueden seguir 24 fallos a la vez</Epi> <F id="amd-2023-sog-zen4-57647" en="p. 40" />. En la salida se nota al final. De 8 listas a 16 el salto cuesta casi la mitad, y de 16 a 32 apenas baja. Que el freno sea esa tabla es lo más probable. Con este experimento no se puede asegurar, porque también hay un límite para las traducciones de páginas que se pueden buscar a la vez.
+
+Queda un número que nada de esto explica. Esperar por dos líneas a la vez puede dejar el salto en la mitad, y por ocho, en la octava parte. Aquí baja más, a 173 ciclos con dos listas y a 37 con ocho. Al repetir la prueba en el orden contrario y con páginas de 2 MiB ha vuelto a pasar. Parece que un viaje suelto a la memoria sale más caro que el mismo viaje cuando hay otros en camino, y con lo que mide este programa no se puede saber por qué.
+
+Ya se puede explicar la primera fila del programa del principio. El vector también lee números que están en la memoria. Pero sus direcciones salen de una suma, y se conocen todas desde el primer momento. El procesador y la prebúsqueda van pidiendo muchas líneas por delante, y cuando el bucle llega a un número lo normal es que ya esté ahí.
+
+## Una lista recién hecha engaña
+
+<Desarrolla tema="el-asignador-decide-la-localidad" />
+
+Falta la fila de en medio, la lista que costaba cinco ciclos por número y ocupa lo mismo que la ordenada. También persigue punteros, y también espera a cada nodo antes de saber dónde está el siguiente.
+
+Esa lista se creó de un tirón, metiendo un número tras otro sin pedir memoria para nada más. `malloc` fue entregando trozos seguidos, y cada nodo quedó 32 bytes después del anterior. El puntero de cada uno lleva justo a lo que viene detrás en la memoria. La prebúsqueda no sabe nada de punteros, y le basta con ver que se piden líneas en fila para adelantarse. Cuando el bucle lee el puntero, la línea ya suele estar en la L1, y lo que queda es su latencia, los 4 o 5 ciclos de una carga que espera a la anterior.
+
+`sort` no movió ningún nodo. Cambió los punteros para que cada número lleve al siguiente en orden de valor, que puede estar en cualquier parte de esos 64 millones de bytes. Desde entonces casi cada salto cae en un sitio que nadie puede adivinar.
+
+Entonces, si es solo cuestión de dónde están, copiarla debería curarla.
+
+<Codigo ejemplo="arrays-vectores-y-listas/copiada" archivo="copia.cpp" region="copiar" />
+
+<Salida ejemplo="arrays-vectores-y-listas/copiada" paso="ejecutar" />
+
+La copia tiene los mismos números en el mismo orden. Sus nodos se han pedido uno detrás de otro mientras se recorría la vieja, y han vuelto a quedar en fila.
+
+En un programa que lleva horas funcionando, las listas no se hacen de un tirón. Se mete un nodo ahora y otro dentro de un rato, y entre los dos se han pedido y liberado miles de trozos. Sus nodos acaban repartidos, como los de la ordenada. Una prueba de velocidad que crea la lista y la recorre enseguida mide el mejor caso que existe. Si necesitas una lista y te importa recorrerla, sus nodos pueden salir de una <T id="arena">arena</T> o de un <T id="pool">pool</T>, que los mantienen juntos aunque el resto del programa pida otras cosas.
+
+## Guardar la posición en lugar de la dirección
+
+<Desarrolla tema="indices-en-lugar-de-punteros" />
+
+Si todos los nodos viven en un mismo array, para señalar a uno basta con su posición. Una dirección ocupa 8 bytes. Una posición cabe en 4 mientras haya menos de cuatro mil millones de nodos. Aquí está la misma cadena, escrita de las dos maneras.
+
+<Codigo ejemplo="arrays-vectores-y-listas/indices" archivo="indices.cpp" region="dos-formas" />
+
+<Salida ejemplo="arrays-vectores-y-listas/indices" paso="ejecutar" />
+
+Compara la columna del índice con la del puntero en la fila de arriba. De 16 384 elementos a medio millón se parecen mucho. Con índices, la lista ocupa la mitad, así que tarda más o menos lo que la de punteros con la mitad de elementos. Sergey Slotin midió lo mismo en un Zen 2, y dibuja las dos curvas separadas una potencia de dos <F id="slotin-2022-alg-05_pointer_chasing" en="«Pointer Alternatives»" />.
+
+En las listas más pequeñas gana el puntero, 4 ciclos contra 5. Con índices hay que sumar la base del array y cuatro veces la posición. La propia carga hace esa suma, pero <Epi c="implementacion">el Zen 4 tarda un ciclo más cuando la dirección no es de las simples</Epi> <F id="amd-2023-sog-zen4-57647" en="p. 40" />.
+
+A cambio del espacio se pierde la comprobación del compilador. Un puntero a nodo lleva a un nodo. Un índice es un entero, y nada impide usarlo con el array equivocado. También hay que tener a mano el array del que salió. Lo que se gana, aparte del sitio, es que las mudanzas dejan de importar. Si el array cambia de dirección, la posición 5 sigue siendo la posición 5. Los índices se pueden guardar mientras un vector crece, escribir en un archivo o mandar a la GPU, y siguen valiendo al otro lado.
+
+## Los libros que cuentan pasos y el que cuenta ciclos
+
+<Desarrolla tema="algoritmos-para-el-hardware-real" />
+
+Dasgupta, Papadimitriou y Vazirani avisaron de todo esto en el prólogo de su libro, de 2006. Cuentan pasos, dicen, porque lo que tarda cada uno depende del procesador y hasta de cómo use la caché, y tenerlo en cuenta sería una tarea de pesadilla cuyo resultado no serviría para el ordenador de al lado <F id="dpv-2006-ch00" en="p. 15" />. Un par de páginas después piden que no se tome por desprecio, porque quienes programan pasarían noches en vela por ir el doble de deprisa <F id="dpv-2006-ch00" en="p. 17" />. El libro abierto de Morin, de 2015, declara su modelo de memoria al empezar, con las celdas que cuestan todas lo mismo. El de Jeff Erickson, de 2019, menciona los fallos de caché como otra cosa que a veces interesa contar <F id="erickson-algorithms-2019" en="p. 17" />.
+
+<Hito id="ms-2022-erickson-morin-slotin-algorithms-modern-hw">Sergey Slotin</Hito> empezó por el otro lado. *Algorithms for Modern Hardware* se dirige, entre otros, a quien acaba de terminar un curso de algoritmos y quiere maneras de acelerar un programa más prácticas que bajar de `n log n` a `n log log n` <F id="slotin-2022-alg-00_index" en="presentación" />. Toma problemas que ya están en los otros libros, como buscar por mitades o recorrer un árbol, los programa pensando en las líneas y en lo que se puede pedir a la vez, y mide el resultado en un procesador concreto. Sus tiempos no valen para otra máquina, tal como habían avisado los de 2006. Lo que sí se puede llevar a otra es la explicación de por qué salen.
+
+En este volumen se hacen las dos cosas con cada estructura. Primero se demuestra cómo crece su coste, y eso vale en cualquier ordenador. Después se mide en este.
+
+Y todas las de este capítulo tienen el mismo punto débil. Contestan deprisa si les dices una posición. Si lo que sabes es el número y quieres averiguar si está, y no están ordenados, no hay más remedio que mirarlos de uno en uno, seguidos o a saltos. Para preguntar por el elemento hace falta que su sitio dependa de lo que vale, y así funcionan las <C id="tablas-hash">tablas hash</C>.
+
+## Ejercicios
+
+<Ejercicio id="hucha-para-sacar" titulo="La hucha cuando también se saca" tipo="lapiz">
+
+Un vector dobla cuando se llena y, si al sacar uno queda ocupado un cuarto de las `m` casillas, se muda a `m/2`. El potencial es Φ = 2n − m cuando `n` es por lo menos `m/2`, y Φ = m/2 − n cuando es menor. Copiar o escribir un elemento cuesta 1, y sacar uno sin mudanza también cuesta 1.
+
+Calcula el coste amortizado de sacar un elemento en los tres casos posibles, por encima de la mitad, por debajo sin mudanza y con mudanza. Comprueba también que Φ nunca es negativo.
+
+<Pista>
+
+En el caso de la mudanza llama `n` a los que quedan después de sacar. Antes había `n + 1` en `4n` casillas. Después hay `n` en `2n`.
+
+</Pista>
+
+<Solucion>
+
+Si queda más de la mitad ocupada, `n` baja uno y Φ baja 2. El coste es 1 − 2 = −1. Un coste amortizado negativo quiere decir que la operación se paga con lo que había en la hucha y todavía sobra.
+
+Si hay menos de la mitad y no toca mudarse, `n` baja uno y Φ sube 1, así que cuesta 1 + 1 = 2. Al cruzar la mitad justa pasa lo mismo, porque Φ valía 0 y pasa a valer 1.
+
+Con mudanza se saca uno y se copian los `n` que quedan, `n + 1` en total. Antes, Φ valía 4n/2 − (n + 1), que es `n − 1`. Después hay `n` elementos en `2n` casillas, justo la mitad, y vale 0. El coste amortizado es (n + 1) + (0 − (n − 1)) = 2.
+
+Sacar cuesta como mucho 2 y meter como mucho 3. (Meter por debajo de la mitad sale gratis, 1 − 1.) Cada fórmula se usa solo donde da cero o más, así que Φ no es nunca negativo, y con el vector vacío y sin casillas vale 0. Cualquier mezcla de `k` operaciones cuesta como mucho `3k`.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="donde-gana-la-lista" titulo="¿Desde qué posición compensa una lista?" tipo="instrumento">
+
+Hay mil números de 8 bytes. Se mete uno en la posición `p`, y no se sabe de antemano dónde está ese nodo. Calcula cuántas líneas de 64 bytes toca el vector y cuántas la lista, con dos nodos por línea, y averigua para qué `p` empatan. Después abre la escena y compara lo que ves con `p` = 500.
+
+<Laboratorio id="lab08" escena="secuencias/insertar-en-medio" />
+
+<Pista>
+
+El vector corre los `1000 − p` de detrás, a ocho por línea. La lista lee los `p` de delante, a dos por línea.
+
+</Pista>
+
+<Solucion>
+
+El vector toca unas (1000 − p)/8 líneas y la lista unas p/2. Se igualan cuando 1000 − p = 4p, es decir, con p = 200. Con 500 salen unas 63 y unas 250, y la escena cuenta 64 y 253, porque también hay que leer el propio objeto y tocar el nodo nuevo.
+
+O sea que, contando líneas, la lista solo gana si se mete en el primer quinto. Y contar líneas le hace un favor. Las del vector van seguidas y se pueden pedir muchas a la vez. Las de la lista llegan de una en una, así que, si sus nodos están desperdigados, el empate queda mucho más cerca del principio.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="circular-que-crece" titulo="Una cola circular que se muda" tipo="codigo">
+
+La cola de ocho casillas no comprueba si está llena, y meter el noveno pisa al primero. Haz que se mude a un array del doble cuando no quepa otro. Pruébala con el mismo millón de operaciones, empezando con una sola casilla.
+
+<Pista>
+
+No vale con copiar las casillas tal como están. El primer elemento puede estar en medio del array y el último, al principio.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="arrays-vectores-y-listas/que-crece" archivo="crece.cpp" region="crecer" />
+
+Al copiar se recorren los elementos en su orden y se dejan desde la casilla 0. Con la capacidad cambia también la máscara. Si se copiaran las casillas en su sitio, la marca 13, que antes caía en la casilla 5, ahora caería en la 13, y ahí no hay nada.
+
+<Salida ejemplo="arrays-vectores-y-listas/que-crece" paso="ejecutar" />
+
+Sigue siendo Θ(1) amortizado, por la misma cuenta que en el vector.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="reservar-de-mas" titulo="Un reserve que lo empeora" tipo="codigo">
+
+Alguien ha leído que `reserve` evita mudanzas y lo ha puesto delante de cada inserción.
+
+<Codigo ejemplo="arrays-vectores-y-listas/reservar" archivo="reservar.cpp" region="reservar" />
+
+Di cuántas mudanzas hay al meter diez mil números con esa línea y cuántas sin ella. ¿En qué se parece a la primera columna de la tabla de copias?
+
+<Pista>
+
+La capacidad después de cada vuelta es justo la que se ha pedido. Mira cuántas casillas libres se encuentra la vuelta siguiente.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="arrays-vectores-y-listas/reservar" paso="ejecutar" />
+
+`reserve` pide sitio para los que le dices, y <Epi c="implementacion">libstdc++ reserva justo esos</Epi>. En cada vuelta le piden uno más de los que hay, que es crecer sumando uno. Las copias son 0 + 1 + 2 + … + 9999, casi cincuenta millones, y con el doble de números serían el cuádruple. `reserve` se llama una vez, antes del bucle, cuando sabes cuántos van a ser. Si no lo sabes, es mejor dejar que el vector doble.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="los-ultimos-usados" titulo="Las cien mil páginas más recientes" tipo="diseno">
+
+Un servidor guarda en memoria las cien mil páginas pedidas más recientemente. Cuando alguien pide una que ya está, pasa a ser la primera. Cuando llega una nueva y no hay sitio, se va la última. Una tabla aparte dice, para cada página, dónde está su elemento en la secuencia, y ese dato tiene que seguir valiendo aunque el elemento cambie de puesto.
+
+Elige entre una `std::list`, un `std::vector` ordenado de la más reciente a la más antigua y un array de cien mil nodos con índices de 32 bits a anterior y siguiente. Di qué cuesta cada operación y qué guarda la tabla en cada caso.
+
+<Pista>
+
+Empieza por lo que tiene apuntado la tabla. Cuando una página pasa a ser la primera, ¿a cuántas de las otras les cambia el dato?
+
+</Pista>
+
+<Solucion>
+
+El vector ordenado queda descartado. Poner la primera una que estaba en medio corre a todas las que iban delante, y a cada una de ellas le cambia la posición que tenía apuntada la tabla.
+
+En la lista, llevar un nodo al principio es quitarlo y volverlo a meter, seis punteros. No cambia de dirección, y la tabla puede guardar un iterador. Aquí no hay que buscar el nodo, porque lo dice la tabla, y nunca se recorre la secuencia entera. Es justo el caso en el que una lista enlazada funciona bien.
+
+El array de nodos es esa misma lista con índices. Hace las mismas operaciones con enlaces de 4 bytes en vez de 8 y no pide memoria después de arrancar. Todos los nodos están en un trozo sin cabeceras entre medias. Como se sabe desde el principio que son cien mil, es la mejor de las tres. Al nodo que se va por el final se le cambia la página y se reutiliza para la que entra.
+
+Lo que pierdes con ella es lo que contaba el apartado de los índices. Si por error la tabla guarda el índice de un nodo que ya es de otra página, el programa contestará con la página equivocada, sin ningún aviso. Conviene que cada nodo lleve también su clave y comprobarla.
+
+</Solucion>
+</Ejercicio>

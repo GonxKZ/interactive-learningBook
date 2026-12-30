@@ -1,0 +1,21 @@
+{
+  "id": "esperar-y-avisar/barrera",
+  "titulo": "Esperar a que lleguen todos",
+  "archivos": [
+    "barrera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con barrera y sin ella",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra barrera.cpp -o barrera && ./barrera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con la nuestra: 1$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

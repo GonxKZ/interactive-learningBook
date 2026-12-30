@@ -1,0 +1,41 @@
+{
+  "id": "streams-y-grafos/escondidas",
+  "titulo": "Las llamadas que esperan sin decirlo",
+  "archivos": [
+    "escondidas.cu",
+    "bucle.cu"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Lo que tarda en volver cada llamada",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 escondidas.cu -o escondidas && ./escondidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cudaStreamCreate"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "buscar",
+      "titulo": "Un bucle visto con Nsight Systems",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 bucle.cu -o bucle && nsys profile -t cuda -f true -o registro ./bucle > /dev/null 2>&1 && nsys stats -q --report cuda_api_sum --format csv registro.nsys-rep 2> /dev/null | LC_ALL=C awk -F, 'NR == 1 { printf \"%-18s %10s %12s\\n\", \"llamada\", \"veces\", \"ms en total\" } $3 == 100 && /Launch|Malloc|Free/ { printf \"%-18s %10d %12.1f\\n\", $NF, $3, $2 / 1e6 }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^cudaFree +100 +\\d+\\.\\d$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,31 @@
+{
+  "id": "inferencia/diccionarios",
+  "titulo": "Las operaciones de cada tipo",
+  "archivos": [
+    "cuadrado.rs",
+    "texto.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cuadrado",
+      "titulo": "Con el trait y con la tabla",
+      "orden": "rustc --edition 2024 cuadrado.rs && ./cuadrado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 2.25"
+        }
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "Un tipo que no está",
+      "orden": "rustc --edition 2024 texto.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0277"
+      }
+    }
+  ],
+  "determinista": true
+}

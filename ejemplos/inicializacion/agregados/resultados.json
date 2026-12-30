@@ -1,0 +1,103 @@
+{
+  "id": "inicializacion/agregados",
+  "huella": "a9a304dc8a6438ed007fbd5f7dc3c60fdd975a3c0c915915f392a6b4972c7152",
+  "huellas": {
+    "manifiesto": "2adbbf0c9274689c47b39341403bb595c3e7d8e8570a1a1cb17e1152552dde92",
+    "archivos": [
+      {
+        "nombre": "ajustes.cpp",
+        "huella": "7b3e3edfbd31f9fa0ae9f0adc0079489968961ef24cff7a04289a9a6ccd32c43"
+      },
+      {
+        "nombre": "desorden.cpp",
+        "huella": "bc6cfa47491510b94d7a53f31a5b5cb4bb82836d8436bc6bbf0f169bc3e3eae9"
+      },
+      {
+        "nombre": "tabla.c",
+        "huella": "726a05200123f055d07aadb1cc1971897dec0d9468bd1087afa745340a10b5bc"
+      },
+      {
+        "nombre": "ediciones.sh",
+        "huella": "10a53d75629566fd7fb6278957a6651183f97bd453b56a590b3c1690b87a61f3"
+      },
+      {
+        "nombre": "emplazar.cpp",
+        "huella": "e9481c372aefd90c36598b9e72c082bec52c7c7f12bbeb84782de60c4a597539"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:22:19.997Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ajustes",
+      "orden": "g++ -std=c++23 -Wall ajustes.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "800 600 true\n1280 1080 false\n800 600 false\n1280 720 false\n",
+      "errores": ""
+    },
+    {
+      "id": "ajustes-clang",
+      "orden": "clang++ -std=c++23 -Wall ajustes.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "800 600 true\n1280 1080 false\n800 600 false\n1280 720 false\n",
+      "errores": ""
+    },
+    {
+      "id": "desorden",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c desorden.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "desorden.cpp:7:38: warning: missing initializer for member ‘Ajustes::completa’ [-Wmissing-field-initializers]\n    7 | Ajustes a{.alto = 1080, .ancho = 1920};\n      |                                      ^\ndesorden.cpp:7:38: error: designator order for field ‘Ajustes::ancho’ does not match declaration order in ‘Ajustes’\n"
+    },
+    {
+      "id": "desorden-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c desorden.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "desorden.cpp:7:34: warning: ISO C++ requires field designators to be specified in declaration order; field 'alto' will be initialized after field 'ancho' [-Wreorder-init-list]\n    7 | Ajustes a{.alto = 1080, .ancho = 1920};\n      |                         ~~~~~~~~~^~~~\ndesorden.cpp:7:19: note: previous initialization for field 'alto' is here\n    7 | Ajustes a{.alto = 1080, .ancho = 1920};\n      |                   ^~~~\ndesorden.cpp:7:38: warning: missing field 'completa' initializer [-Wmissing-designated-field-initializers]\n    7 | Ajustes a{.alto = 1080, .ancho = 1920};\n      |                                      ^\n2 warnings generated.\n"
+    },
+    {
+      "id": "en-c",
+      "orden": "gcc -std=c23 -Wall -Wextra tabla.c -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1920 1080\n0 0 0 7 9\n",
+      "errores": ""
+    },
+    {
+      "id": "ediciones",
+      "orden": "sh ediciones.sh g++",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           11    14    17    20    23\ncorriente                  vale  vale  vale  vale  vale\ncon valor por defecto      --    vale  vale  vale  vale\ncon una clase base         --    --    vale  vale  vale\nA() = default;             vale  vale  vale  --    --\nentre ( )                  --    --    --    vale  vale\ncon nombres                --    --    --    vale  vale\n",
+      "errores": ""
+    },
+    {
+      "id": "ediciones-clang",
+      "orden": "sh ediciones.sh clang++",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           11    14    17    20    23\ncorriente                  vale  vale  vale  vale  vale\ncon valor por defecto      --    vale  vale  vale  vale\ncon una clase base         --    --    vale  vale  vale\nA() = default;             vale  vale  vale  --    --\nentre ( )                  --    --    --    vale  vale\ncon nombres                --    --    --    vale  vale\n",
+      "errores": ""
+    },
+    {
+      "id": "emplazar",
+      "orden": "for e in 17 20; do g++ -std=c++$e -c emplazar.cpp 2>/dev/null && echo \"C++$e, sí\" || echo \"C++$e, no\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "C++17, no\nC++20, sí\n",
+      "errores": ""
+    }
+  ]
+}

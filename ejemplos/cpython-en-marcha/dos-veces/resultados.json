@@ -1,0 +1,29 @@
+{
+  "id": "cpython-en-marcha/dos-veces",
+  "huella": "385c281aa1a46132041b64c0297a5de9d880ea29dcfa7c9932a1f7f8aabfc771",
+  "huellas": {
+    "manifiesto": "9d5978f26b72ee83c7397cd9678d04cf9eda42e50ecf2c158492625eeefde779",
+    "archivos": [
+      {
+        "nombre": "suma.py",
+        "huella": "46138673173451620ea218aefac6fcc76d7dc190af4c28bdb3027a32760eff05"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:56.599Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 suma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién hecha:   8000 5701 2c00 1100 0000 0000 0000 0000 2300\ntras dos sumas: c400 5701 8200 4003 0000 0000 0000 0000 2300\n",
+      "errores": ""
+    }
+  ]
+}

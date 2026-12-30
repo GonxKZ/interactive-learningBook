@@ -1,0 +1,205 @@
+{
+  "id": "transacciones/aislamiento",
+  "huella": "5cda2202af8e9f1d7d84df0a327dbfadd2efbf2a4a27448fab6fa93c63b71bf7",
+  "huellas": {
+    "manifiesto": "6281857fa461cc38772109eafb201d5a5844f61f81354294e92735aaad44e453",
+    "archivos": [
+      {
+        "nombre": "almacen.py",
+        "huella": "eb563bb7c1f7f96a0787bde00412057ec9e693564e7154c30ef670235e46ae87"
+      },
+      {
+        "nombre": "sesiones.py",
+        "huella": "21c61adcc4660dded63a78add7600a282b2f53b8d6d76ea900e2523ba4f29944"
+      },
+      {
+        "nombre": "escenas.py",
+        "huella": "7e9931b705ad3ab28858b3253b70c36ed40a6a0778221b477f1501c2d35244e8"
+      },
+      {
+        "nombre": "niveles.py",
+        "huella": "2d44ce230cb735af37eb76b83880974c48c0858a609527847ec2b00d3e0d3adc"
+      },
+      {
+        "nombre": "ver.py",
+        "huella": "1435d6e8b9926114aa2886ab6e8634ff8e016c1f2c97c35fe50c273b070b94f0"
+      },
+      {
+        "nombre": "tabla.py",
+        "huella": "2b98dc865024890bd135f30e90ef114ed3b0d9392d6ee4286ea678ac35448e80"
+      },
+      {
+        "nombre": "comparar.py",
+        "huella": "0fc0375d331120e0510596b3fd09f52a6ed97dd3ad1d66e1ad3d4209187e6167"
+      },
+      {
+        "nombre": "recibos.py",
+        "huella": "d5453c0e421553942ff561e85a38ad2680bd83406ea44bf6ba06235dab6e5241"
+      },
+      {
+        "nombre": "reserva.py",
+        "huella": "6acb325a53cd6ac94e735d9f049a27bc2eb6df028a2a2aeab7c99aa790f16459"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:09:35.090Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "guardia",
+      "orden": "python3 ver.py \"sesgo de escritura\" SI 1 1 2 2 1 2 1 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee alba: de guardia\nlee bruno: de guardia\n                                      lee bruno: de guardia\n                                      lee alba: de guardia\nescribe alba libre\n                                      escribe bruno libre\nconfirma\n                                      confirma\nal final: alba libre, bruno libre\nde una en una no habría podido salir esto\n",
+      "errores": ""
+    },
+    {
+      "id": "escritura-sucia",
+      "orden": "python3 ver.py \"escritura sucia\" nada 1 2 2 2 1 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribe ana 600\n                                      escribe ana 900\n                                      escribe luis 900\n                                      confirma\nescribe luis 600\nconfirma\nal final: ana 900, luis 600\nde una en una no habría podido salir esto\n",
+      "errores": ""
+    },
+    {
+      "id": "escritura-espera",
+      "orden": "python3 ver.py \"escritura sucia\" RU 1 2 1 1 2 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribe ana 600\n                                      escribe ana 900: espera\nescribe luis 600\nconfirma\n                                      escribe ana 900\n                                      escribe luis 900\n                                      confirma\nal final: ana 900, luis 900\n",
+      "errores": ""
+    },
+    {
+      "id": "lectura-sucia",
+      "orden": "python3 ver.py \"lectura sucia\" RU 1 2 1 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribe ana 700\n                                      lee ana: 700\naborta\n                                      confirma\nal final: ana 100, luis 100\nde una en una no habría podido salir esto\n",
+      "errores": ""
+    },
+    {
+      "id": "no-repetible",
+      "orden": "python3 ver.py \"lectura no repetible\" RC 1 2 2 1 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee ana: 100\n                                      escribe ana 50\n                                      confirma\nlee ana: 50\nconfirma\nal final: ana 50, luis 100\nde una en una no habría podido salir esto\n",
+      "errores": ""
+    },
+    {
+      "id": "perdida",
+      "orden": "python3 ver.py \"actualización perdida\" RC 1 2 2 2 1 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee ana: 100\n                                      lee ana: 100\n                                      escribe ana 120\n                                      confirma\nescribe ana 130\nconfirma\nal final: ana 130, luis 100\nde una en una no habría podido salir esto\n",
+      "errores": ""
+    },
+    {
+      "id": "interbloqueo",
+      "orden": "python3 ver.py \"actualización perdida\" 2PL 1 2 1 2 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee ana: 100\n                                      lee ana: 100\nescribe ana 130: espera\n                                      escribe ana 120: espera\nescribe ana 130: espera\n                                      interbloqueo: aborta\nescribe ana 130\nconfirma\nal final: ana 130, luis 100\n",
+      "errores": ""
+    },
+    {
+      "id": "fantasma",
+      "orden": "python3 ver.py \"fantasma\" RR 1 2 2 1 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "busca tarea/*: compra 4, plancha 3\n                                      escribe tarea/perro 1\n                                      confirma\nbusca tarea/*: compra 4, plancha 3, perro 1\nconfirma\nal final: compra 4, plancha 3, perro 1\nde una en una no habría podido salir esto\n",
+      "errores": ""
+    },
+    {
+      "id": "marcas",
+      "orden": "python3 ver.py \"actualización perdida\" \"marcas de tiempo\" 1 2 2 2 1 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee ana: 100\n                                      lee ana: 100\n                                      escribe ana 120\n                                      confirma\nescribe ana 130: aborta\nal final: ana 120, luis 100\n",
+      "errores": ""
+    },
+    {
+      "id": "optimista",
+      "orden": "python3 ver.py \"sesgo de escritura\" optimista 1 1 2 2 1 2 1 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee alba: de guardia\nlee bruno: de guardia\n                                      lee bruno: de guardia\n                                      lee alba: de guardia\nescribe alba libre\n                                      escribe bruno libre\nconfirma\n                                      confirma: aborta\nal final: alba libre, bruno de guardia\n",
+      "errores": ""
+    },
+    {
+      "id": "sesgo-de-lectura",
+      "orden": "python3 ver.py \"sesgo de lectura\" RC 1 2 2 2 1 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee ana: 100\n                                      escribe ana 50\n                                      escribe luis 150\n                                      confirma\nlee luis: 150\nconfirma\nal final: ana 50, luis 150\nde una en una no habría podido salir esto\n",
+      "errores": ""
+    },
+    {
+      "id": "sesgo-con-instantanea",
+      "orden": "python3 ver.py \"sesgo de lectura\" SI 1 2 2 2 1 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee ana: 100\n                                      escribe ana 50\n                                      escribe luis 150\n                                      confirma\nlee luis: 100\nconfirma\nal final: ana 50, luis 150\n",
+      "errores": ""
+    },
+    {
+      "id": "perdida-con-instantanea",
+      "orden": "python3 ver.py \"actualización perdida\" SI 1 2 2 2 1 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee ana: 100\n                                      lee ana: 100\n                                      escribe ana 120\n                                      confirma\nescribe ana 130\nconfirma: aborta\nal final: ana 120, luis 100\n",
+      "errores": ""
+    },
+    {
+      "id": "filas-nuevas",
+      "orden": "python3 ver.py \"sesgo con filas nuevas\" SI 1 2 1 1 2 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "busca tarea/*: compra 4, plancha 3\n                                      busca tarea/*: compra 4, plancha 3\nescribe tarea/perro 1\nconfirma\n                                      escribe tarea/gato 1\n                                      confirma\nal final: compra 4, plancha 3, perro 1, gato 1\nde una en una no habría podido salir esto\n",
+      "errores": ""
+    },
+    {
+      "id": "guardia-ssi",
+      "orden": "python3 ver.py \"sesgo de escritura\" SSI 1 1 2 2 1 2 1 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee alba: de guardia\nlee bruno: de guardia\n                                      lee bruno: de guardia\n                                      lee alba: de guardia\nescribe alba libre\n                                      escribe bruno libre: aborta\nconfirma\nal final: alba libre, bruno de guardia\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "python3 tabla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                          nada     RU     RC     RR     SI    2PL    SSI     de\nescritura sucia              6      -      -      -      -      -      -     20\nlectura sucia                2      2      -      -      -      -      -      6\nlectura no repetible         3      3      3      -      -      -      -     10\nactualización perdida       12     12     12      -      -      -      -     20\nsesgo de lectura             6      6      3      -      -      -      -     20\nfantasma                     3      3      3      3      -      -      -     10\nsesgo de escritura          36     36     36      -     68      -      -     70\nsesgo con filas nuevas      12     12     12     12     18      -      -     20\n",
+      "errores": ""
+    },
+    {
+      "id": "comparar",
+      "orden": "python3 comparar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "traspaso e intereses, 252 intercalaciones\n                  acaba mal  alguna aborta  interbloqueo\n  sin cerrojos          196              0             0\n  cerrojos cortos       196              0             0\n  dos fases               0            140           140\n  marcas de tiempo        0            140             0\n  optimista               0            250             0\n  instantánea             0            250             0\n  SSI                     0            250             0\nmédicos de guardia, 70 intercalaciones\n                  acaba mal  alguna aborta  interbloqueo\n  sin cerrojos           36              0             0\n  cerrojos cortos        36              0             0\n  dos fases               0             36            36\n  marcas de tiempo        0             44             0\n  optimista               0             68             0\n  instantánea            68              0             0\n  SSI                     0             68             0\n",
+      "errores": ""
+    },
+    {
+      "id": "recibos",
+      "orden": "python3 recibos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recibo y cierre           instantánea  mal   0   aborta    0   de más    0   de 20\nrecibo y cierre           SSI          mal   0   aborta    0   de más    0   de 20\nrecibo, cierre e informe  instantánea  mal  45   aborta    0   de más    0   de 1680\nrecibo, cierre e informe  SSI          mal   0   aborta   45   de más    0   de 1680\ncon el informe a ciegas   instantánea  mal   0   aborta    0   de más    0   de 560\ncon el informe a ciegas   SSI          mal   0   aborta  414   de más  414   de 560\n",
+      "errores": ""
+    },
+    {
+      "id": "reserva",
+      "orden": "python3 reserva.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "banco, leyendo         mal 0, interbloqueos 140 de 252\nbanco, reservando      mal 0, interbloqueos   0 de 252\nmédicos, como vengan   mal 0, interbloqueos  40 de 70\nmédicos, por nombre    mal 0, interbloqueos   0 de 70\n",
+      "errores": ""
+    }
+  ]
+}

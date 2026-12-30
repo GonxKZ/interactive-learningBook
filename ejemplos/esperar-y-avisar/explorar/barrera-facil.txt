@@ -1,0 +1,10 @@
+llegan = 0
+
+3 hilos trabaja, en bucle:
+    coge m
+    llegan = llegan + 1
+    si llegan == 3:
+        llegan = 0
+        avisa a todos c
+    mientras llegan != 0: espera c
+    suelta m

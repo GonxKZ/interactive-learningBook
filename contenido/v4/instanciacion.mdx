@@ -1,0 +1,503 @@
+Diez archivos de un programa incluyen la misma cabecera y llaman a la misma plantilla con dos enteros. El undécimo es el de `main`, que también la llama.
+
+<Codigo ejemplo="instanciacion/diez" archivo="maximo.hpp" />
+
+<Codigo ejemplo="instanciacion/diez" archivo="usa.cpp" />
+
+Se compila cada uno por su lado y después se juntan todos en un programa.
+
+<Predice id="once-archivos" pregunta="¿Cuántas veces está el código de `maximo<int>` en los once archivos objeto, y cuántas en el programa ya enlazado?">
+  <Opcion>Una y una</Opcion>
+  <Opcion correcta>Once y una</Opcion>
+  <Opcion>Once y once</Opcion>
+  <Opcion>Ninguna y una, porque la fabrica el enlazador</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="instanciacion/diez" paso="diez" />
+
+  </Respuesta>
+</Predice>
+
+El mismo trabajo se ha hecho once veces y diez se han tirado. Para saber por qué hay que seguir a la plantilla desde que alguien la usa hasta que hay instrucciones en un archivo. Por el camino se explican dos cosas que extrañan al empezar, que el error salga dentro de una biblioteca que está bien, y que dos compiladores buenos no se pongan de acuerdo sobre si una plantilla está bien escrita.
+
+## El compilador escribe funciones
+
+<Desarrolla tema="instanciar" />
+
+Al leer `maximo(a, b)` con dos `int`, el compilador deduce que `T` es `int`, comprueba que hay una función con esa firma y la da por usada. Después escribe su cuerpo, con `int` donde ponía `T`. A escribir una función o una clase concretas a partir de una plantilla se le llama <Define id="instanciacion">instanciar</Define>, y lo que sale es una *instancia* o, en palabras de la norma, una especialización.
+
+Pasa mientras se compila. No se ejecuta nada, y para la función que sale da igual de dónde ha salido. `maximo<int>` compara dos enteros con las mismas instrucciones que si alguien la hubiera escrito a mano.
+
+En 1988, Stroustrup ya lo contaba así. Proponía cambiar `vector<int>` por una clase con un nombre inventado, `__PTvector_int`, y generar para ella las funciones que hicieran falta, sin que el programa pagara nada por ello al ejecutar <F id="08-paper-1988-stroustrup-parameterized-types" en="§4, págs. 3 y 4" />. No sabía aún quién las iba a generar ni cuándo. Imaginaba una orden, `CC -X "vector<int>" vector.c`, que alguien lanzaría una vez por cada tipo, y calculaba que después de un breve periodo de arranque el tiempo de compilar plantillas sería despreciable <F id="08-paper-1988-stroustrup-parameterized-types" en="§7, págs. 8 y 9" />. De eso hablamos dentro de un rato.
+
+## Solo cuando hace falta
+
+<Desarrolla tema="punto-de-instanciacion" />
+
+Nombrar una plantilla no siempre la instancia. Esta caja se niega a guardar cosas de más de 64 bytes, y se le pide una de mil:
+
+<Codigo ejemplo="instanciacion/cuando" archivo="cuando.cpp" resalta="3,11-12,15" />
+
+<Predice id="cuando" pregunta="Sin definir `OBJETO`, quedan un puntero a la caja y una función que promete devolver una. ¿Compila?">
+  <Opcion>No, `Caja<Enorme>` incumple el `static_assert`</Opcion>
+  <Opcion correcta>Sí, porque nadie ha necesitado saber cómo es la caja</Opcion>
+  <Opcion>Compila el puntero y falla la función</Opcion>
+  <Respuesta>
+
+Compila, sin avisos. Con la línea 15, que crea un objeto, deja de compilar:
+
+<Salida ejemplo="instanciacion/cuando" paso="objeto" />
+
+  </Respuesta>
+</Predice>
+
+Para un puntero basta con saber que `Caja<Enorme>` es una clase. Para crear un objeto hay que saber cuánto mide, y entonces se instancia. La norma lo dice de las clases, que se instancian cuando hace falta el tipo completo <F id="08-spec-2026-eel-temp-inst" en="párr. 2" />, y de las funciones, cuando hace falta su definición <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 5" />. Más de lo necesario está prohibido <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 11" />.
+
+A veces hace falta sin que se vea. Aquí solo se pasa un puntero de una función a otra, y no se toca lo que hay al otro lado:
+
+<Codigo ejemplo="instanciacion/cuando" archivo="conversion.cpp" resalta="6-7,13-14,16" />
+
+<Salida ejemplo="instanciacion/cuando" paso="conversion" />
+
+Hay dos `mirar`, y para elegir hay que saber si `Caja<Enorme>` hereda de `Limite<Enorme>`. Eso está en su definición, así que el compilador la instancia, y con ella la de su base. Borrar con `delete` un objeto a través de un puntero también la necesita, para saber qué <T id="destructor">destructor</T> tiene <F id="08-spec-2026-eel-temp-inst" en="nota 2" />.
+
+De una clase sale lo justo. Se instancian las declaraciones de sus funciones y no los cuerpos, como se vio con `partir` en <C id="plantillas-de-clase">Familias de tipos</C>.
+
+También está decidido el sitio. Una función se instancia como si estuviera escrita justo detrás de la declaración que la usa, y una clase, justo delante <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.4.1, párr. 1 y 4" />. Es su <Define id="punto-de-instanciacion">punto de instanciación</Define>. Una función tiene uno más, el final del archivo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.4.1, párr. 7" />, y los compiladores aprovechan para dejar casi todos los cuerpos para el final. Lo que hay en cada punto importa, porque es lo que la función va a poder ver.
+
+## Dos lecturas de la misma línea
+
+<Desarrolla tema="dos-fases" />
+
+Una plantilla se lee dos veces. La primera es al llegar a ella, y ahí se busca todo lo que se puede entender sin saber qué es `T`. La segunda es al instanciarla, y ahí se busca lo que dependía de `T`. Se llama <Define id="busqueda-en-dos-fases">búsqueda en dos fases</Define>, y con ella se entienden casi todas las sorpresas de las plantillas <F id="08-spec-2026-eel-temp-res" en="[temp.res.general], párr. 1" />.
+
+Hay errores que son de la segunda. Solo se sabe que un `int` no tiene `no_existe()` cuando alguien pone un `int`:
+
+<Codigo ejemplo="instanciacion/fases" archivo="segunda.cpp" resalta="3,6" />
+
+<Salida ejemplo="instanciacion/fases" paso="segunda" />
+
+Y hay errores que son de la primera. En esta otra, la línea 3 mete un texto en un entero, y eso está mal sea cual sea `T`. Nadie la usa:
+
+<Codigo ejemplo="instanciacion/fases" archivo="primera.cpp" resalta="3" />
+
+<Predice id="texto-en-un-entero" pregunta="¿Qué dicen GCC 15 y Clang 21?">
+  <Opcion>Los dos dan un error</Opcion>
+  <Opcion>Los dos la aceptan</Opcion>
+  <Opcion correcta>Clang da un error y GCC no dice nada</Opcion>
+  <Respuesta>
+
+GCC compila sin escribir una letra. Clang contesta esto:
+
+<Salida ejemplo="instanciacion/fases" paso="primera-clang" />
+
+  </Respuesta>
+</Predice>
+
+Los dos cumplen. Una plantilla de la que no puede salir nada válido hace que el programa esté mal, y el compilador puede callárselo mientras nadie la use <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.1, párr. 6.1" />. Que compile en un sitio no prueba que esté bien escrita.
+
+Lo más raro de las dos fases no es un error, porque es algo que funciona y hace otra cosa. Aquí hay tres versiones de `anunciar`, y `avisar` está escrita entre la primera y la segunda:
+
+<Codigo ejemplo="instanciacion/fases" archivo="nombres.cpp" resalta="3,6,8,10-11,14-16" />
+
+<Predice id="tres-anuncios" pregunta="¿Qué escriben las tres líneas de `main`?" ejemplo="instanciacion/fases" paso="nombres">
+  <Opcion salida={'anunciar(double)\nanunciar(double)\nanunciar(Metros)'}>`double`, `double` y `Metros`</Opcion>
+  <Opcion salida={'anunciar(double)\nanunciar(int)\nanunciar(Metros)'}>`double`, `int` y `Metros`</Opcion>
+  <Opcion>La tercera no compila, porque `anunciar(Metros)` está detrás de `avisar`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="instanciacion/fases" paso="nombres" />
+
+  </Respuesta>
+</Predice>
+
+La llamada directa ve las tres y elige la de `double`. La misma llamada a través de `avisar` acaba en la de `int`, y pierde los decimales sin un aviso.
+
+Un nombre como `anunciar(x)`, cuyo argumento depende de `T`, se busca en las dos fases y no de la misma manera. En la primera se buscan las funciones que ya estaban declaradas, y solo está la de `int`. En la segunda no se vuelve a mirar todo. Se miran las que acompañan al tipo del argumento, que son las de su mismo espacio de nombres. `Metros` es una clase, tiene el suyo y lleva allí a su `anunciar`. Un `double` no es de ningún sitio y no lleva a ninguna parte. A esa búsqueda por el argumento se le llama <T id="busqueda-dependiente-de-argumentos" adelanto="buscar una función también en el espacio de nombres del tipo de sus argumentos">ADL</T>.
+
+De aquí sale una regla práctica. Si quieres que una plantilla ajena encuentre una función tuya, declárala junto a tu tipo, en su mismo espacio de nombres. Para los tipos del lenguaje, declárala antes de la plantilla. Lo demás sobre estos nombres está en <C id="nombres-dependientes">Nombres que dependen</C>.
+
+## Una copia por cada juego de argumentos
+
+<Desarrolla tema="monomorfizacion" />
+
+Se oye que con las plantillas hay una copia del código por cada llamada. Con una variable `static` dentro se puede contar:
+
+<Codigo ejemplo="instanciacion/contar" archivo="contar.cpp" resalta="4-6,10-13" />
+
+<Predice id="cuantas-cuentas" pregunta="Hay seis llamadas a `veces`. ¿Qué escribe la última línea?" ejemplo="instanciacion/contar" paso="contar">
+  <Opcion salida="1 1 1">`1 1 1`, porque cada llamada tiene su copia</Opcion>
+  <Opcion salida="3 2 1">`3 2 1`, porque hay una copia por tipo</Opcion>
+  <Opcion salida="4 5 6">`4 5 6`, porque hay una sola función</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="instanciacion/contar" paso="contar" />
+
+  </Respuesta>
+</Predice>
+
+Los tres `int` han pasado por la misma función, y su contador va por tres. La de `char` lleva dos y la de `double`, una. `nm` las enseña con sus tres contadores:
+
+<Salida ejemplo="instanciacion/contar" paso="nm" />
+
+Compilar así los genéricos, con una versión para cada tipo con el que se usan, se llama <Define id="monomorfizacion">monomorfización</Define>. C++ y Rust lo hacen. Cada versión sabe qué tiene entre manos y se optimiza por su cuenta, y por eso `std::sort` podía meter la comparación dentro. Lo que se paga es que cada una ocupa sitio y tarda en compilarse.
+
+## Once copias y una sola función
+
+<Desarrolla tema="odr-y-plantillas" />
+
+Volvamos a los once archivos. Cada uno se compila sin saber nada de los demás, así que ninguno puede suponer que otro ha escrito ya `maximo<int>`, y la escriben todos. El enlazador recibe once funciones con el mismo nombre. Con funciones corrientes daría un error de definición repetida, y aquí no protesta:
+
+<Salida ejemplo="instanciacion/diez" paso="grupo" />
+
+La `W` es de *weak*, un <T id="simbolo-debil">símbolo débil</T>, y cada copia va en su propia sección, dentro de un grupo COMDAT que lleva su nombre. Cómo se reparten las secciones de un objeto se vio en <C id="archivos-objeto">Archivos objeto</C>. La ABI que siguen GCC y Clang manda ponerlas así para que se puedan quitar las repetidas <F id="06-2026-itanium-cxx-abi" en="§5.2" />, y el enlazador se queda con una y tira las otras diez.
+
+Al quedarse con una junta también lo que la función guarda. Aquí dos archivos incluyen el contador de antes, y cada uno tiene en su objeto una copia de `veces<int>` con su variable:
+
+<Codigo ejemplo="instanciacion/compartida" archivo="uno.cpp" resalta="1,4,7-9" />
+
+<Codigo ejemplo="instanciacion/compartida" archivo="dos.cpp" />
+
+<Predice id="contador-compartido" pregunta="¿Qué escribe el programa?" ejemplo="instanciacion/compartida" paso="compartida">
+  <Opcion salida="1 1 2">`1 1 2`, porque cada archivo lleva su cuenta</Opcion>
+  <Opcion salida="1 2 3">`1 2 3`, porque solo hay una cuenta</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="instanciacion/compartida" paso="compartida" />
+
+  </Respuesta>
+</Predice>
+
+Es lo que pide la norma, que en todo el programa cuenta una función y una variable, por muchos archivos que la incluyan <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.3, párr. 15" />. Por eso se puede poner en una cabecera algo que tenga que ser único, sin elegir en qué `.cpp` va.
+
+Se queda con una sin comprobar que sean iguales. Aquí hay una cabecera que hace una cosa u otra según una macro, y un archivo de los dos la define:
+
+<Codigo ejemplo="instanciacion/odr" archivo="maximo.hpp" resalta="5-9" />
+
+<Codigo ejemplo="instanciacion/odr" archivo="bien.cpp" resalta="6-7" />
+
+<Salida ejemplo="instanciacion/odr" paso="odr" />
+
+`bien.cpp` y `mal.cpp` tienen cada uno su versión de `maximo<int>`, y el programa solo se ha quedado con una. Cuál, depende de qué objeto va primero en la orden de enlazar. En el segundo caso, a `bien.cpp` le han cambiado la función por otra que devuelve el menor, y ese archivo no tenía nada malo.
+
+La norma exige que las definiciones de una plantilla sean iguales en todos los archivos que la incluyen, y que en ellas cada nombre quiera decir lo mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.3, párr. 15" />. Si no lo son, el programa está mal y nadie está obligado a avisar. Con `-O2` el resultado cambia otra vez, porque cada archivo mete dentro su versión y ya no pide la del otro:
+
+<Salida ejemplo="instanciacion/odr" paso="odr-o2" />
+
+<Laboratorio id="lab06" escena="una-copia-por-tipo/una-copia-por-argumento" />
+
+## El nombre dice de dónde sale
+
+<Desarrolla tema="nombres-de-instancias" />
+
+El enlazador no sabe de tipos. Solo compara nombres, y `maximo<int>` y `maximo<double>` tienen que tener nombres distintos. El compilador mete los argumentos en el nombre:
+
+<Diseccion id="dis-nombre-decorado" />
+
+Lo que en el código es `maximo<int>(int, int)`, en el objeto es `_Z6maximoIiET_S0_S0_`. La parte rara es el final. Donde uno esperaría `iii`, por los tres `int` de `int maximo(int, int)`, pone `T_S0_S0_`, que quiere decir «el primer parámetro de plantilla, y otra vez, y otra». El nombre guarda la firma como estaba en la plantilla, y así se distingue de la de una función escrita solo para `int` <F id="06-2026-itanium-cxx-abi" en="§5.1.5.8" />.
+
+Con otros argumentos sigue el mismo dibujo:
+
+<Codigo ejemplo="instanciacion/nombres" archivo="nombres.cpp" resalta="10-12" />
+
+<Salida ejemplo="instanciacion/nombres" paso="nm" />
+
+`PKc` es un puntero a un `char` constante, y `Li3E`, el número 3 de tipo `int`. No hace falta aprendérselo, porque `c++filt` y `nm -C` lo traducen. Sirve para reconocer que ese galimatías de un mensaje del enlazador es una plantilla tuya, y para ver de un vistazo con qué tipos se ha usado.
+
+El objeto entero, con la función que llama y la instancia aparte:
+
+<RayosX id="rx-instancias-en-el-objeto" />
+
+## Decir dónde se fabrica
+
+<Desarrolla tema="instanciacion-explicita" />
+
+Si los once archivos van a tirar diez copias, sale a cuenta que la escriba uno solo. Se hace con dos líneas, una en la cabecera y otra en un único archivo:
+
+<Diseccion id="dis-extern-template" />
+
+<Codigo ejemplo="instanciacion/explicita" archivo="usa.cpp" resalta="3-4" />
+
+<Salida ejemplo="instanciacion/explicita" paso="usa" />
+
+La `U` quiere decir que `maximo<int>` falta en este objeto y que hay que buscarla en otro. La de `long` ni aparece. De ella la cabecera no dice nada, y con `-O2` el compilador ha metido la comparación dentro de `usa`. `template` sin ángulos detrás, seguido de una función concreta, es una <Define id="instanciacion-explicita">instanciación explícita</Define>. Con `extern` delante es una promesa de que alguien la ha hecho en otra parte <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.3, párr. 2" />. Si nadie cumple la promesa, el programa no enlaza.
+
+Ahí se ve también lo que cuesta. Las dos funciones `usa` son iguales salvo en el tipo. La de `long` compara y devuelve. La de `int` tiene que llamar a otra, porque al compilador se le ha dicho que está fuera y la busca fuera. Con `inline` delante de la plantilla vuelve a poder hacerlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 1.1" />. `extern template` ahorra trabajo con funciones largas. En una de una línea casi siempre se pierde.
+
+Con una clase se instancia entera, y ahí deja de valer eso de que las funciones que nadie usa no se fabrican:
+
+<Codigo ejemplo="instanciacion/explicita" archivo="entera.cpp" resalta="6,13,15" />
+
+<Salida ejemplo="instanciacion/explicita" paso="entera-clang" />
+
+Una `Caja<std::string>` corriente habría compilado, porque nadie la parte. Al pedirla con `template class` se piden todos sus miembros <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.3, párr. 10" />, y `partir` no vale para textos. Quien escribe una biblioteca lo usa a propósito en las pruebas. Con una línea por cada tipo que dice admitir, comprueba que no hay ninguna función que falle el día en que alguien la llame.
+
+También se puede llevar más lejos y sacar el cuerpo de la cabecera. Queda la declaración, y el código va en un `.cpp` que instancia los tipos que ofrece:
+
+<Codigo ejemplo="instanciacion/explicita" archivo="oculta.hpp" />
+
+<Codigo ejemplo="instanciacion/explicita" archivo="oculta.cpp" resalta="3-8,10-11" />
+
+Quien incluye la cabecera compila deprisa y puede usar `media` con `float` y con `double`. Con `int`, el compilador no ve nada malo, y falla el enlazador:
+
+<Salida ejemplo="instanciacion/explicita" paso="enteros" />
+
+Es el mensaje que recibe también quien, sin querer, escribe el cuerpo de una plantilla en un `.cpp` y se olvida de instanciarla. Si te sale un `undefined reference` a algo con ángulos, mira primero eso.
+
+## Lo que ocupa
+
+<Desarrolla tema="tamano-del-codigo" />
+
+Este archivo ordena vectores de fichas. Las fichas son todas iguales, pero cada una es un tipo distinto para el compilador:
+
+<Codigo ejemplo="instanciacion/tamano" archivo="ordenar.cpp" resalta="4-8,13,15-21" />
+
+<Salida ejemplo="instanciacion/tamano" paso="ordenar" />
+
+Con un tipo, el código ocupa 1798 bytes. Con ocho, 13960. Son ocho veces el mismo algoritmo, instrucción por instrucción, y se han escrito todas porque son ocho tipos. Stroustrup avisaba de esto en su propuesta, con `vector<int>` y `vector<unsigned>`, y lo dejaba en manos de quien programa <F id="08-paper-1988-stroustrup-parameterized-types" en="§4, pág. 4" />.
+
+La solución de siempre es separar lo que depende del tipo de lo que no. A una lista de punteros le da igual a qué apunten, porque todos miden ocho bytes. Todo el trabajo se puede hacer con `void*` en una clase corriente, y dejar en la plantilla solo las conversiones:
+
+<Codigo ejemplo="instanciacion/tamano" archivo="lista.cpp" resalta="4-20,22-32" />
+
+Con ocho tipos de puntero, la versión que guarda un `std::vector<T*>` y la que guarda uno de `void*` para todos ocupan esto:
+
+<Salida ejemplo="instanciacion/tamano" paso="lista" />
+
+Menos de la mitad. Se parece al `qsort` de <C id="parametrizar">Parametrizar lo que estaba fijo</C>, y ha perdido el tipo por dentro igual que él. La diferencia es que por fuera se conserva. Quien usa `Lista<Perro>` no puede meter un gato, y el único molde, el `static_cast` de `ver`, está en una clase de diez líneas que se revisa una vez.
+
+## Lo que tarda
+
+<Desarrolla tema="tiempo-de-compilacion" />
+
+El tiempo es lo que más se nota. Tres archivos, compilados con `-O2`. Uno está casi vacío, otro incluye `<format>` y no lo usa, y el tercero lo usa una vez:
+
+<Codigo ejemplo="instanciacion/tiempo" archivo="llama.cpp" />
+
+<Salida ejemplo="instanciacion/tiempo" paso="tres" />
+
+<Epi c="observacion">Son segundos de procesador en un ordenador que estaba haciendo otras cosas, y en el tuyo serán menos. Lo que se repite es la proporción.</Epi> Leer la cabecera cuesta muchísimo más que compilar el programa vacío, y una sola llamada multiplica eso otra vez, por más de cuatro en GCC y por más de dos en Clang.
+
+GCC dice en qué se le va con `-ftime-report`, y Clang, con `-ftime-trace`, que deja un archivo con todo lo que ha hecho. Estas son las partidas mayores, primero en el archivo que solo incluye la cabecera y después en el que la usa:
+
+<Salida ejemplo="instanciacion/tiempo" paso="informe" />
+
+<Salida ejemplo="instanciacion/tiempo" paso="traza" />
+
+Uno esperaría que la llamada pusiera en marcha cientos de instanciaciones. <Epi c="observacion">Con la cabecera sola, Clang ya cuenta 235 funciones, y con la llamada, 237.</Epi> La propia cabecera usa sus plantillas para definir otras cosas, y al leerla se instancia casi todo. Lo que se dispara es la otra partida, la de optimizar y escribir instrucciones, que en Clang pasa de 8 milésimas a 3683. Mientras nadie llamaba a `std::format`, su código no hacía falta en el objeto, y con una sola línea hay que escribirlo entero.
+
+Ese trabajo es el que se ahorra con una instanciación explícita en otro archivo. El de leer la cabecera lo pagan todos los que la incluyen, la usen o no. En un proyecto con quinientos, un segundo de más en una cabecera que usan todos son ocho minutos de procesador en cada compilación completa.
+
+Aquel periodo de arranque de 1988 no llegó a terminar. Lo que hoy se hace es incluir menos, instanciar una vez lo que se usa mucho con los mismos tipos, y pasar a módulos.
+
+## Leer la pila de abajo arriba
+
+<Desarrolla tema="pila-de-instanciacion" />
+
+`std::sort` necesita saltar de un elemento a otro cualquiera, y en una <T id="lista-enlazada" adelanto="unos elementos sueltos por la memoria en los que cada uno guarda la dirección del siguiente">lista enlazada</T> no se puede. Con esta línea el compilador podría decir eso:
+
+<Codigo ejemplo="instanciacion/pila" archivo="lista.cpp" resalta="4" />
+
+GCC da 29 líneas y Clang, 38. Casi todas son el camino que han seguido hasta llegar al problema, y a ese camino se le llama <Define id="pila-de-instanciacion">pila de instanciación</Define>. Las que importan en GCC son estas:
+
+<Salida ejemplo="instanciacion/pila" paso="pila" />
+
+Se lee así. La última línea es el error, una resta entre dos posiciones de la lista en la línea 1907 de un archivo de la biblioteca, que no has escrito tú y que está bien. Encima está la pila, y se busca en ella la primera línea que sea de un archivo tuyo. Es la que dice `lista.cpp:4`, y acaba en «required from here». Ahí está la llamada. Clang lo ordena al revés, con el error primero y la pila debajo.
+
+Con las dos juntas se entiende. Has llamado a `std::sort` con algo cuyas posiciones no se pueden restar. El compilador no podía avisar antes, porque hasta que le has dado una lista no había nada mal, y no sabe que la resta es algo que `std::sort` *pide*, porque en su firma no lo pone. En 1988, el ejemplo de cómo tenían que ser estos mensajes ocupaba una línea, `operator<= applied to glob in vector<glob>::sort()` <F id="08-paper-1988-stroustrup-parameterized-types" en="§7.1, pág. 9" />. Para volver a algo parecido hubo que esperar a los <C id="conceptos">Conceptos</C>.
+
+Mientras tanto se puede poner la condición en una función propia, con el mensaje que quieras que lea quien se equivoque:
+
+<Codigo ejemplo="instanciacion/pila" archivo="protegida.cpp" resalta="7" />
+
+<Salida ejemplo="instanciacion/pila" paso="protegida" />
+
+<Epi c="observacion">GCC dice eso, añade por qué no se cumple y se para. Clang lo dice lo primero y después sigue instanciando, así que detrás vienen los mismos errores de antes, y entre todo son 59 líneas.</Epi> En los dos, el primer error es ya el tuyo, y el primer error es el que hay que leer.
+
+## Una plantilla dentro de un módulo
+
+<Desarrolla tema="plantillas-y-modulos" />
+
+Un <T id="modulo">módulo</T> se traduce una vez, y quien lo importa recibe el resultado. Podría pensarse que con eso se acaban las once copias:
+
+<Codigo ejemplo="instanciacion/modulo" archivo="mates.cppm" resalta="1,3-4,6-9" />
+
+<Codigo ejemplo="instanciacion/modulo" archivo="usa.cpp" resalta="1,3,5" />
+
+<Salida ejemplo="instanciacion/modulo" paso="objetos" />
+
+En el objeto del módulo no hay ningún `maximo`. No podía haberlo, porque al traducirlo nadie había pedido uno. Está en el de `usa.cpp`, que es quien ha puesto el `int`, y si lo piden once archivos volverán a ser once. El módulo ahorra leer la cabecera, que antes se leía y se analizaba en cada archivo. No ahorra instanciar.
+
+Eso se arregla con una instanciación explícita dentro del propio módulo, y ya no hace falta ningún `extern`:
+
+<Codigo ejemplo="instanciacion/modulo" archivo="con-int.cppm" resalta="8" />
+
+<Salida ejemplo="instanciacion/modulo" paso="con-int" />
+
+Quien lo importa sabe que la de `int` está hecha <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 1" />, y la deja apuntada con una `U`. Clang hace lo mismo.
+
+Lo que sí cambia es lo que se ve. `maximo` llama a `va_antes`, que no está exportada, y funciona, porque la búsqueda de la primera fase se hizo dentro del módulo. Desde fuera, nadie la puede nombrar:
+
+<Salida ejemplo="instanciacion/modulo" paso="escondida" />
+
+En una cabecera no hay manera de hacer eso. Todo lo que una plantilla necesita está a la vista, y las bibliotecas lo meten en espacios de nombres llamados `detail` y piden por favor que no se use. El resto sobre módulos está en <C id="unidades-de-traduccion">Unidades de traducción</C>.
+
+## Java compila una y Rust comprueba una
+
+<Desarrolla tema="una-sola-copia-en-java" />
+
+No todos los lenguajes lo hacen así. En Java, el mismo `maximo` se compila una vez:
+
+<Codigo ejemplo="instanciacion/java" archivo="Maximo.java" resalta="2-4,6-7" />
+
+<Salida ejemplo="instanciacion/java" paso="javap" />
+
+Hay un solo método `maximo`, y lo que recibe son dos `Comparable`, sin rastro de `T`. En `enteros` y en `textos` se llama al mismo, y detrás hay un `checkcast` que comprueba que lo que ha vuelto es del tipo esperado. El compilador lo ha puesto por su cuenta. Los enteros han tenido que convertirse antes en objetos, con `Integer.valueOf`.
+
+El cuerpo se comprueba también una sola vez, al escribirlo. `compareTo` se puede usar porque en la firma pone `T extends Comparable<T>`, y sin eso no compilaría, aunque nadie llegara a llamar a `maximo`. A cambio de no saber con qué tipo trabaja, Java gana en tamaño, en tiempo de compilación y en que los errores salen donde están. Pierde la versión hecha a medida para `int`.
+
+Las dos cosas van por separado, y Rust es la prueba. Escribe una versión por cada tipo, como C++:
+
+<Codigo ejemplo="instanciacion/rust" archivo="maximo.rs" resalta="1-4,7" />
+
+<Salida ejemplo="instanciacion/rust" paso="maximo" />
+
+Y comprueba el cuerpo una sola vez, como Java. Si en la firma no se pide que `T` se pueda comparar, el error sale en la función, sin que nadie la haya llamado:
+
+<Codigo ejemplo="instanciacion/rust" archivo="sin-pedir.rs" />
+
+<Salida ejemplo="instanciacion/rust" paso="sin-pedir" />
+
+El compilador propone hasta lo que hay que escribir. En C++, esa misma plantilla sin ningún requisito es correcta, y el error espera a que alguien pase dos cosas que no se comparan. Cómo lo resuelve cada lenguaje se compara en <C id="genericos-comparados">Genéricos en otros lenguajes</C>.
+
+<Lamina id="lam-de-plantilla-a-instancias" recorrido="de-las-llamadas-al-programa" />
+
+<Instrumento id="ins-contador-de-instancias" />
+
+## Ejercicios
+
+<Ejercicio id="descifrar-instancias" titulo="Leer tres nombres y escribir uno" tipo="lapiz">
+
+En los objetos de un programa que usa `maximo` y `primero` aparecen estos tres nombres. Di con qué argumentos se han instanciado, sin usar `c++filt`. En la ABI, `i` es `int`, `d` es `double`, `l` es `long`, `c` es `char`, `P` es un puntero y `K`, algo constante.
+
+```txt
+_Z6maximoIdET_S0_S0_
+_Z6maximoIPKcET_S2_S2_
+_Z7primeroIdLi3EET_RK6BloqueIS0_XT0_EE
+```
+
+Después escribe el nombre de `maximo<long>`.
+
+<Pista>
+
+Busca lo que va entre `I` y `E`. Son los argumentos de la plantilla.
+
+</Pista>
+
+<Solucion>
+
+La primera es `maximo<double>` y la segunda, `maximo<char const*>`. La tercera es `primero<double, 3>`, con un `double` y el número 3 de tipo `int`, y recibe una referencia, que es la `R`, a un `Bloque` constante.
+
+`maximo<long>` es `_Z6maximoIlET_S0_S0_`. Solo cambia lo que hay entre `I` y `E`. En la segunda pone `S2_` en lugar de `S0_` porque el argumento tiene más partes, y cada una se apunta para no repetirla.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantas-en-el-programa" titulo="Contar en los objetos y en el programa" tipo="lapiz">
+
+Tres archivos incluyen `maximo.hpp`. En el primero se llama a `maximo` con dos `int` y con dos `double`. En el segundo, cuatro veces con dos `int`. En el tercero, con dos `double` y con dos `long`. Se compila todo sin optimizar.
+
+¿Cuántas copias de `maximo` hay en cada objeto y cuántas en el programa? ¿Y si la cabecera tuviera `extern template int maximo<int>(int, int);` y un cuarto archivo, la instanciación?
+
+<Pista>
+
+En un objeto hay una por cada tipo distinto que use. En el programa, una por cada tipo distinto de todos.
+
+</Pista>
+
+<Solucion>
+
+Dos, una y dos en los objetos. En el programa, tres, las de `int`, `double` y `long`.
+
+Con `extern template`, la de `int` desaparece de los dos primeros objetos y aparece en el cuarto. Quedan una, ninguna, dos y una, y en el programa siguen siendo tres. Se ha escrito una vez menos y el programa es el mismo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="solo-clang" titulo="Un error que solo ve Clang" tipo="codigo">
+
+Escribe una plantilla que nadie use, que GCC 15 acepte y Clang 21 rechace, distinta de la del capítulo. Explica por qué ninguno de los dos se equivoca.
+
+<Pista>
+
+Tiene que haber dentro una línea que esté mal sin que intervenga `T`. Un nombre sin declarar no sirve, porque eso lo ven los dos.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="instanciacion/ejercicios" archivo="solo-clang.cpp" resalta="6,9-10,12" />
+
+<Salida ejemplo="instanciacion/ejercicios" paso="solo-clang" />
+
+La línea 12 lee un dato privado de `Hucha` desde fuera, y no hay ningún `T` que lo arregle. De la plantilla no puede salir nada válido, así que el programa está mal y no es obligatorio decirlo. Clang mira más cosas en la primera lectura que GCC, y los dos hacen lo que la norma permite. <Epi c="observacion">GCC tampoco dice nada de un `return "siete"` en una función que devuelve un entero, ni de `std::string s = 7`, y Clang rechaza las dos.</Epi> Es una buena razón para compilar con los dos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-fin" titulo="Una plantilla que no acaba" tipo="codigo">
+
+En su propuesta, Stroustrup avisaba de que haría falta protegerse de cosas como `template<class T> void f(T a) { T* p; … f(p); }` <F id="08-paper-1988-stroustrup-parameterized-types" en="§7, pág. 9" />. Escríbela, llámala con un `int` y explica qué ocurre. Después haz que se pare en el tercer puntero, sin cambiar la llamada.
+
+<Pista>
+
+Apunta de qué tipo es `T` en cada vuelta. Para pararla hay que decidir al compilar si se hace la siguiente llamada, y un `if` corriente no vale, porque sus dos ramas se instancian.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="instanciacion/ejercicios" archivo="sin-fin.cpp" resalta="3-6" />
+
+<Salida ejemplo="instanciacion/ejercicios" paso="sin-fin" />
+
+Con `int` hace falta la de `int*`, con esa la de `int**`, y así sin parar. Son funciones distintas, una por cada tipo, y la fila no se termina nunca. Todas habría que escribirlas antes de ejecutar nada. La norma deja que cada compilador ponga un límite <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 16" />, y GCC se planta en 900.
+
+<Codigo ejemplo="instanciacion/ejercicios" archivo="con-fin.cpp" resalta="6-7" />
+
+<Salida ejemplo="instanciacion/ejercicios" paso="con-fin" />
+
+Con `if constexpr`, la rama que no toca no se instancia, y la cadena se corta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="donde-va-el-cuerpo" titulo="Dónde va el cuerpo" tipo="diseno">
+
+Decide dónde pondrías el código de cada plantilla. Las opciones son la cabecera, la cabecera con `extern template` para algunos tipos, un `.cpp` con instanciaciones explícitas, y una parte sin plantilla con una capa fina encima.
+
+1. `minimo`, `maximo` y `limitar`, de una línea cada una, para cualquier tipo.
+2. Una transformada de Fourier de seiscientas líneas que solo tiene sentido con `float` y con `double`.
+3. `std::basic_string`, que casi todo el mundo usa con `char`.
+4. Un contenedor de punteros a cincuenta clases de objetos de un juego, en una consola con poca memoria.
+
+<Pista>
+
+Mira primero si se conocen todos los tipos con los que se va a usar. Después, si es corta. Y al final, si las versiones de distintos tipos hacen algo distinto.
+
+</Pista>
+
+<Solucion>
+
+1. En la cabecera. Son tan cortas que se meterán en el sitio de la llamada, y nadie sabe con qué tipos se usarán.
+2. En un `.cpp`, instanciada para los dos. Quien la usa compila deprisa, y quien la pida con `int` tendrá un error al enlazar, y hay que contarlo en la documentación.
+3. En la cabecera, con `extern template` para `char`. Quien la use con otro tipo de letra la instanciará él. Es lo que hace libstdc++ hasta C++17. Desde C++20 ya no, y en su archivo `basic_string.tcc` un comentario explica el motivo. Las instancias que lleva escritas la biblioteca solo tienen los miembros que había en C++17, y con la promesa puesta nadie escribiría los nuevos, como `starts_with`. Al crecer la clase, la promesa se quedó corta.
+4. Una parte común con `void*` y una plantilla fina encima. Las cincuenta versiones harían lo mismo con punteros que miden igual.
+
+</Solucion>
+
+</Ejercicio>

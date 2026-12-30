@@ -1,0 +1,12 @@
+---
+/** Las cuatro escenas de la llamada virtual, cada una como sale en el capítulo. */
+import { llamadaVirtual } from '#dominio/instrumentos/ins-coste-de-la-llamada-virtual/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-coste-de-la-llamada-virtual">
+  <h2 id="muestra-ins-coste-de-la-llamada-virtual">Adivinar a quién le toca</h2>
+  {llamadaVirtual.escenarios.map(({ id }) => (
+    <Mesa mesa={llamadaVirtual.ficha.id} escena={id} />
+  ))}
+</section>

@@ -1,0 +1,118 @@
+{
+  "id": "deduccion-con-auto/ligaduras",
+  "huella": "f820b5ecc9db0e22404d3b1b099239f53ca248304f1ef01466eac6ac0dba9811",
+  "huellas": {
+    "manifiesto": "3ecb00707be9dbdeb6286185d1fae7d325e8ad49508c090b19c8d65483bd6a1f",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "97502ce87ba731bd0ae2e39c8709ac762c148a00ba8af73460d992b5330335dd"
+      },
+      {
+        "nombre": "copia.cpp",
+        "huella": "ed1ca4ec5a16c04703a435800de7df9c6beacd1d4b6e81c46146b74730b1d0fb"
+      },
+      {
+        "nombre": "faltan.cpp",
+        "huella": "303cf84de63530fadd686858aa2de88da527d47f2c63dfefe848291724cdd9f0"
+      },
+      {
+        "nombre": "mapa.cpp",
+        "huella": "f88f4136224e8b49fcb1ba3a0253a045a71269a70bd6c0e5a71e0e5283936e00"
+      },
+      {
+        "nombre": "tipos.cpp",
+        "huella": "ef67956e39b5d467568c9902269589f6ffa34e4f83196bf71401ac0884e44876"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:41:23.743Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada 9 | 3 2.5 m | 24/12/2026\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada 9 | 3 2.5 m | 24/12/2026\n",
+      "errores": ""
+    },
+    {
+      "id": "copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n10\n",
+      "errores": ""
+    },
+    {
+      "id": "copia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n10\n",
+      "errores": ""
+    },
+    {
+      "id": "faltan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c faltan.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "faltan.cpp: In function ‘int main()’:\nfaltan.cpp:5:10: error: only 1 name provided for structured binding\n    5 |     auto [a] = par;\n      |          ^~~\nfaltan.cpp:5:10: note: while ‘std::pair<int, double>’ decomposes into 2 elements\n"
+    },
+    {
+      "id": "faltan-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c faltan.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "faltan.cpp:5:10: error: type 'std::pair<int, double>' decomposes into 2 elements, but only 1 name was provided\n    5 |     auto [a] = par;\n      |          ^\n1 error generated.\n"
+    },
+    {
+      "id": "mapa",
+      "orden": "g++ -std=c++23 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada 10\nAlan 8\n",
+      "errores": ""
+    },
+    {
+      "id": "mapa-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada 10\nAlan 8\n",
+      "errores": ""
+    },
+    {
+      "id": "tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipos.cpp -o tipos && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "tipos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tipos.cpp -o tipos && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

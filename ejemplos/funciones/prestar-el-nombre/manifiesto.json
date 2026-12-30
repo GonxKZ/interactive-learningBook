@@ -1,0 +1,61 @@
+{
+  "id": "funciones/prestar-el-nombre",
+  "titulo": "Prestar lo de dentro o regalarlo",
+  "archivos": [
+    "prestado.cpp",
+    "dos-versiones.cpp",
+    "solo-con-nombre.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "avisos",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c prestado.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "possibly dangling reference to a temporary"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que dice Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c prestado.cpp && echo \"clang++ no dice nada\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang++ no dice nada"
+        }
+      }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "Con la memoria vigilada",
+      "orden": "clang++ -std=c++23 -g -fsanitize=address prestado.cpp -o p && ./p",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "dos-versiones",
+      "titulo": "Con una versión para cada caso",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-versiones.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra dos-versiones.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Margarita Salas Falgueras"
+        }
+      }
+    },
+    {
+      "id": "solo-con-nombre",
+      "titulo": "Prohibido con uno de paso",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c solo-con-nombre.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "function has non-const lvalue ref-qualifier"
+      }
+    }
+  ],
+  "determinista": true
+}

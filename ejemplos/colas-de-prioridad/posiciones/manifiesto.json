@@ -1,0 +1,36 @@
+{
+  "id": "colas-de-prioridad/posiciones",
+  "titulo": "Una cola en la que se puede bajar la clave",
+  "archivos": [
+    "con-posiciones.hpp",
+    "grafo.hpp",
+    "caminos.hpp",
+    "contar.cpp",
+    "comprobar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Cuántas veces la pide Dijkstra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al azar, 100 salidas      20000   2000000     20000     63011     63005"
+        }
+      }
+    },
+    {
+      "id": "comprobar",
+      "titulo": "Las posiciones apuntadas, después de cada operación",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las posiciones son las de verdad"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

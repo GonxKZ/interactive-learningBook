@@ -1,0 +1,31 @@
+{
+  "id": "mover/molde",
+  "titulo": "Lo que hace std::move por sí solo",
+  "archivos": [
+    "molde.cpp",
+    "suelto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mirar el origen después de cada uso",
+      "orden": "g++ -std=c++23 -Wall -Wextra molde.cpp -o molde && ./molde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de construir b, a tiene 0"
+        }
+      }
+    },
+    {
+      "id": "suelto",
+      "titulo": "Llamarlo y no hacer nada con él",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c suelto.cpp 2>&1 | grep warning",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "nodiscard"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "cpp26/romper",
+  "titulo": "Ocho programas que ya no valen",
+  "archivos": [
+    "arrays.cpp",
+    "enums.cpp",
+    "incompleto.cpp",
+    "temporal.cpp",
+    "nombre.cpp",
+    "gorros.cpp",
+    "reservar.cpp",
+    "atomico.cpp",
+    "tabla.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Quién lo sabe ya",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "comparar dos arrays"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

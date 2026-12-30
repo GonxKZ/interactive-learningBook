@@ -1,0 +1,36 @@
+{
+  "id": "evaluar-al-compilar/cuatro-palabras",
+  "titulo": "Lo que deja hacer cada palabra",
+  "archivos": [
+    "cambiar.cpp",
+    "leer.cpp",
+    "tamano.cpp",
+    "llamar.cpp",
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Las cuatro, en GCC",
+      "orden": "COMPILADOR=g++ bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int corazones[vidas];"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Las cuatro, en Clang",
+      "orden": "COMPILADOR=clang++ bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int corazones[vidas];"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,23 @@
+{
+  "id": "rescorla-2018-rfc8446-tls13",
+  "title": "The Transport Layer Security (TLS) Protocol Version 1.3",
+  "authors": ["E. Rescorla"],
+  "year": 2018,
+  "first_year": 2018,
+  "edition": "RFC 8446",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["TLS", "cifrado"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "La especificación de TLS 1.3, que en el libro de Grigorik todavía era un borrador.",
+  "web_ready_summary": "TLS 1.3 entero, con el apretón de manos de una ida y vuelta, los datos adelantados y sus riesgos, y el formato de los registros."
+}

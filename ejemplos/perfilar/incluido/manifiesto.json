@@ -1,0 +1,15 @@
+{
+  "id": "perfilar/incluido",
+  "titulo": "Tiempo propio y tiempo incluido",
+  "archivos": ["pilas.txt", "incluido.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las dos cuentas de cada función",
+      "orden": "python3 incluido.py pilas.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "reservar" } },
+      "limites": { "segundos": 20, "memoriaMiB": 512 }
+    }
+  ],
+  "determinista": true
+}

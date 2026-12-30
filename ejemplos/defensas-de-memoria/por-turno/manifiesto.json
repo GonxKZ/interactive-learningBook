@@ -1,0 +1,21 @@
+{
+  "id": "defensas-de-memoria/por-turno",
+  "titulo": "Dar los lugares por turno para que tarden en repetirse",
+  "archivos": [
+    "turno.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuántas altas aguanta un handle viejo",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra turno.c -o turno && ./turno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelve a valer"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

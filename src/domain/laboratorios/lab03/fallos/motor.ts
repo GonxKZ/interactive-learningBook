@@ -85,7 +85,7 @@ const CASI = 1e-9;
 
 const invariantes: readonly Invariante<EstadoDeFallos>[] = [
   {
-    nombre: 'ningún marco se queda ocupado sin que lo use nadie',
+    nombre: 'ningún marco ocupado sobra',
     seCumple: (estado) => {
       const usos = usosDeMarcos(estado);
       return estado.marcos.every(
@@ -94,12 +94,12 @@ const invariantes: readonly Invariante<EstadoDeFallos>[] = [
     },
   },
   {
-    nombre: 'la tabla de páginas no lleva nunca a un marco libre',
+    nombre: 'ninguna tabla lleva a un marco libre',
     seCumple: (estado) =>
       [...usosDeMarcos(estado).keys()].every((marco) => (estado.marcos[marco] ?? null) !== null),
   },
   {
-    nombre: 'si dos procesos usan el mismo marco privado, ninguno puede escribir en él sin avisar',
+    nombre: 'en un marco privado de dos, nadie escribe sin avisar',
     seCumple: (estado) => {
       const usos = usosDeMarcos(estado);
       return estado.procesos.every(({ tabla }) =>
@@ -115,14 +115,14 @@ const invariantes: readonly Invariante<EstadoDeFallos>[] = [
     exigible: ({ configuracion }) => configuracion.protegerAlCopiar,
   },
   {
-    nombre: 'en la página de ceros no puede escribir nadie',
+    nombre: 'la página de ceros no cambia',
     seCumple: ({ procesos }) =>
       procesos.every(({ tabla }) =>
         Object.values(tabla).every(({ marco, escribible }) => marco !== null || !escribible),
       ),
   },
   {
-    nombre: 'cada página de un archivo está en la memoria una vez como mucho, y la caché sabe dónde',
+    nombre: 'la caché no confunde marcos',
     seCumple: ({ marcos, cache }) => {
       const apuntadas = Object.entries(cache).flatMap(([objeto, paginas]) =>
         Object.entries(paginas).map(([pagina, marco]) => `${objeto}/${pagina}/${marco}`),
@@ -135,14 +135,14 @@ const invariantes: readonly Invariante<EstadoDeFallos>[] = [
     },
   },
   {
-    nombre: 'las partes de los procesos suman los marcos que usan entre todos',
+    nombre: 'las partes suman lo que se usa',
     seCumple: (estado) => {
       const suma = estado.procesos.reduce((total, { nombre }) => total + proporcional(estado, nombre), 0);
       return Math.abs(suma - usosDeMarcos(estado).size) < CASI;
     },
   },
   {
-    nombre: 'cada fallo es menor o mayor, y solo los mayores han ido al disco',
+    nombre: 'solo el fallo mayor va a disco',
     seCumple: ({ hechos, cuentas, enCurso }) => {
       const atendidos = hechos.filter(({ fallo }) => fallo !== null);
       const aMedias = enCurso?.fase === 'repetir' ? 1 : 0;

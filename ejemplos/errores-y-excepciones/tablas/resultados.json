@@ -1,0 +1,51 @@
+{
+  "id": "errores-y-excepciones/tablas",
+  "huella": "286d76bd3ab0a9627c0fda6a314f7888abad00dff23aca36c5e0123f7c6660ba",
+  "huellas": {
+    "manifiesto": "82e97b371c8e9183e79a79ed39c58cc3a1a8e88447991e0903e5e7802913cbc6",
+    "archivos": [
+      {
+        "nombre": "puerto.cpp",
+        "huella": "5fc3fa0ad8ec4cb08eab50ff6a7a7a2f555976262146865149b664a0f796a34c"
+      },
+      {
+        "nombre": "tabla.py",
+        "huella": "e90d9a01355691b7742163bde4efd4ed5849b664f6d4f17630764d2ac8be6453"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:36:11.360Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "codigo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 -fno-stack-protector -fcf-protection=none -c puerto.cpp && objdump -d -M intel --no-show-raw-insn -r -C puerto.o | sed -n '/>:/,$p' | sed -E -e ':a; N; $!ba; s/call +[^\\n]*\\n[^\\n]*PLT32\\t([^\\n]*)-0x4/call   \\1/g'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <leer_puerto(char const*)>:\n   0:\tpush   rbx\n   1:\tsub    rsp,0x10\n   5:\tcall   a_numero(char const*)\n   a:\tmov    ebx,eax\n   c:\tlea    rdi,[rsp+0xf]\n  11:\tcall   Aviso::~Aviso()\n  16:\tmov    eax,ebx\n  18:\tadd    rsp,0x10\n  1c:\tpop    rbx\n  1d:\tret\n  1e:\tmov    rdi,rax\n  21:\tmov    rbx,rax\n  24:\tcmp    rdx,0x1\n  28:\tjne    48 <leer_puerto(char const*)+0x48>\n  2a:\tcall   __cxa_begin_catch\n  2f:\tcall   anotar()\n  34:\tcall   __cxa_end_catch\n  39:\tmov    ebx,0x50\n  3e:\tjmp    c <leer_puerto(char const*)+0xc>\n  40:\tmov    rbx,rax\n  43:\tcall   __cxa_end_catch\n  48:\tlea    rdi,[rsp+0xf]\n  4d:\tcall   Aviso::~Aviso()\n  52:\tmov    rdi,rbx\n  55:\tcall   _Unwind_Resume\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 -fno-stack-protector -fcf-protection=none -c puerto.cpp && objcopy -O binary -j .gcc_except_table puerto.o tabla.bin && python3 -I tabla.py tabla.bin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de 0x05 a 0x0a: seguir en 0x1e para catch 1 o limpiar\nde 0x2f a 0x34: seguir en 0x40 para limpiar\nde 0x55 a 0x5a: no hay nada que hacer\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 -fno-stack-protector -fcf-protection=none -c puerto.cpp && objcopy -O binary -j .gcc_except_table puerto.o tabla.bin && od -An -tx1 tabla.bin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " ff 9b 19 01 0c 05 05 1e 03 2f 05 40 00 55 05 00\n 00 00 00 01 7d 00 00 00 00 00 00 00\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+--- pequeno.ts
++++ pequeno.ts
+@@ -46,11 +46,13 @@
+   if (e.clase === 'llamada' && b !== undefined)
+     return textoDe(e, b, estado);
+   if (a === undefined) return undefined;
+-  if (!esValor(a)) return dentro(e, 0, a, estado); // primero, la izquierda
++  const dos = e.clase === 'binaria' && !['y', 'o'].includes(e.texto);
++  if (dos && b !== undefined && !esValor(b))
++    return dentro(e, 1, b, estado); // primero, la derecha
++  if (!esValor(a)) return dentro(e, 0, a, estado); // y después, la izquierda
+   if (e.clase === 'unaria') return unaria(e, a);
+   if (e.clase !== 'binaria' || b === undefined) return undefined;
+   if (e.texto === 'y' || e.texto === 'o') return corta(e.texto, a, b);
+-  if (!esValor(b)) return dentro(e, 1, b, estado); // y después, la derecha
+   const da = cuenta(e.texto, a, b);
+   if (typeof da === 'string') return { regla: 'falla', fallo: da };
+   return da && { regla: 'cuenta', e: da };

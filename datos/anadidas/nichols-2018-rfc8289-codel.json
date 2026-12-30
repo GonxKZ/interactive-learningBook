@@ -1,0 +1,23 @@
+{
+  "id": "nichols-2018-rfc8289-codel",
+  "title": "Controlled Delay Active Queue Management",
+  "authors": ["K. Nichols", "V. Jacobson", "A. McGregor", "J. Iyengar"],
+  "year": 2018,
+  "first_year": 2018,
+  "edition": "RFC 8289",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["colas", "latencia"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc8289.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Describe CoDel y de dónde salen sus dos números.",
+  "web_ready_summary": "Un algoritmo que mira cuánto esperan los paquetes en la cola de un router, en vez de cuántos hay."
+}

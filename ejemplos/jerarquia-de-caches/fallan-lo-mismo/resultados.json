@@ -1,0 +1,37 @@
+{
+  "id": "jerarquia-de-caches/fallan-lo-mismo",
+  "huella": "3efb72e40223a42e90e79f4687476f0ddb93cbed76675d4aa9900d62a06189a2",
+  "huellas": {
+    "manifiesto": "a1ad2868dfd7ad8e14da356970a1d9ec1e8a390132ef0f224d174279524adcdf",
+    "archivos": [
+      {
+        "nombre": "recorridos.c",
+        "huella": "f6fcb953a7872bc67ad7406caec85e24e80b6bd992e646fa5ed03c1bb170d3e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:11:14.316Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lista",
+      "orden": "gcc -Wall -Wextra -O1 recorridos.c -o recorridos && for orden in seguidos barajados; do echo \"nodos $orden: $(valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=32768,8,64 --toggle-collect=por_las_senas ./recorridos $orden senas 2>&1 | awk '/D1  misses/ { gsub(\",\", \"\", $4); print $4 }') fallos\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nodos seguidos: 262145 fallos\nnodos barajados: 262145 fallos\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-maneras",
+      "orden": "echo \"con las señas dentro: $(valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=32768,8,64 --toggle-collect=por_las_senas ./recorridos barajados senas 2>&1 | awk '/D1  misses/ { gsub(\",\", \"\", $4); print $4 }') fallos\" && echo \"con la lista de paradas: $(valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=32768,8,64 --toggle-collect=por_la_lista_de_paradas ./recorridos barajados paradas 2>&1 | awk '/D1  misses/ { gsub(\",\", \"\", $4); print $4 }') fallos\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con las señas dentro: 262145 fallos\ncon la lista de paradas: 278530 fallos\n",
+      "errores": ""
+    }
+  ]
+}

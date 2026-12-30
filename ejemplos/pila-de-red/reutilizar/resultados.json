@@ -1,0 +1,36 @@
+{
+  "id": "pila-de-red/reutilizar",
+  "huella": "f5e7a69a077177ab1b85aa50c0e167104c35ebdab529f4e367dfdab82725c479",
+  "huellas": {
+    "manifiesto": "38349be7fc3395224e0bdd1cd940e67474dec7890c2ee83efbf1ef501372e2ad",
+    "archivos": [
+      {
+        "nombre": "reutilizar.py",
+        "huella": "2d861685662c296af4a2ee3e8dcfcc2226f9afd931001ac8a94fc06e361594c3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:12.003Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 60.52
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 reutilizar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una conexión por petición: 200 segmentos\nuna conexión para todas:   48 segmentos\n",
+      "errores": ""
+    }
+  ]
+}

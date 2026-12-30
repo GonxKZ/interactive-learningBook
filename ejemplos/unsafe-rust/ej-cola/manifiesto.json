@@ -1,0 +1,30 @@
+{
+  "id": "unsafe-rust/ej-cola",
+  "titulo": "Una cola que presta un elemento y deja quitarlo",
+  "archivos": [
+    "cola.rs",
+    "cola2.rs"
+  ],
+  "pasos": [
+    {
+      "id": "miri",
+      "titulo": "Con Miri",
+      "orden": "miri cola.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "dangling reference"
+      }
+    },
+    {
+      "id": "arreglada",
+      "titulo": "Pidiendo la cola con &mut",
+      "orden": "rustc --edition 2024 cola2.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    }
+  ],
+  "determinista": true
+}

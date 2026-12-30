@@ -1,0 +1,138 @@
+{
+  "id": "deduccion-con-auto/retorno",
+  "huella": "4fc295984352986e280e605004d114f456fc2295d01ccb5a57c8160d6b70f263",
+  "huellas": {
+    "manifiesto": "1262446d4ec195615239f759b7fb68f0f2c2dabe6b5e44b677711cfaed4fd1ba",
+    "archivos": [
+      {
+        "nombre": "distintos.cpp",
+        "huella": "efa06e073b0f5bfcc3fdd3905ee649a3050deee255ccb136ff22d5b13e95fd6d"
+      },
+      {
+        "nombre": "recursion.cpp",
+        "huella": "8e52322d48a14bf7b2ae0babe6c67cba47f458b71d0cf4c5bae7feec86dec456"
+      },
+      {
+        "nombre": "recursion-mal.cpp",
+        "huella": "62ddcc55bf384483079fb3be05c25d862cb6e0394cd7f5c61c1fc863ec86769b"
+      },
+      {
+        "nombre": "sin-cuerpo.cpp",
+        "huella": "04e23107a1cd5436947a5f030b088cd6b2965ee0eef05fc10334a0d691f768d4"
+      },
+      {
+        "nombre": "elemento.cpp",
+        "huella": "49ce6f214ee7a0e3fd844f127bd46956e50ccb9c988755d7990abdc3d26bda08"
+      },
+      {
+        "nombre": "no-escribe.cpp",
+        "huella": "515ed647465a7ee188238ed26e59d049a3365f0ecd6b75550db609765c924ed2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:43:15.711Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "distintos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c distintos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "distintos.cpp: In function ‘auto precio(bool)’:\ndistintos.cpp:3:12: error: inconsistent deduction for auto return type: ‘int’ and then ‘double’\n    3 |     return 9.95;\n      |            ^~~~\n"
+    },
+    {
+      "id": "distintos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c distintos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "distintos.cpp:3:5: error: 'auto' in return type deduced as 'double' here but deduced as 'int' in earlier return statement\n    3 |     return 9.95;\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "recursion",
+      "orden": "g++ -std=c++23 -Wall -Wextra recursion.cpp -o recursion && ./recursion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2432902008176640000\n",
+      "errores": ""
+    },
+    {
+      "id": "recursion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra recursion.cpp -o recursion && ./recursion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2432902008176640000\n",
+      "errores": ""
+    },
+    {
+      "id": "recursion-mal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c recursion-mal.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "recursion-mal.cpp: In function ‘auto factorial(int)’:\nrecursion-mal.cpp:2:38: error: use of ‘auto factorial(int)’ before deduction of ‘auto’\n    2 |     return n < 2 ? 1L : n * factorial(n - 1);\n      |                             ~~~~~~~~~^~~~~~~\n"
+    },
+    {
+      "id": "recursion-mal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c recursion-mal.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "recursion-mal.cpp:2:29: error: function 'factorial' with deduced return type cannot be used before it is defined\n    2 |     return n < 2 ? 1L : n * factorial(n - 1);\n      |                             ^\nrecursion-mal.cpp:1:6: note: 'factorial' declared here\n    1 | auto factorial(int n) {\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "sin-cuerpo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-cuerpo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-cuerpo.cpp: In function ‘int main()’:\nsin-cuerpo.cpp:4:21: error: use of ‘auto media()’ before deduction of ‘auto’\n    4 |     double m = media();\n      |                ~~~~~^~\nsin-cuerpo.cpp:4:12: warning: unused variable ‘m’ [-Wunused-variable]\n    4 |     double m = media();\n      |            ^\n"
+    },
+    {
+      "id": "sin-cuerpo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-cuerpo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-cuerpo.cpp:4:16: error: function 'media' with deduced return type cannot be used before it is defined\n    4 |     double m = media();\n      |                ^\nsin-cuerpo.cpp:1:6: note: 'media' declared here\n    1 | auto media();\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "elemento",
+      "orden": "g++ -std=c++23 -Wall -Wextra elemento.cpp -o elemento && ./elemento",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 6\n",
+      "errores": ""
+    },
+    {
+      "id": "elemento-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra elemento.cpp -o elemento && ./elemento",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 6\n",
+      "errores": ""
+    },
+    {
+      "id": "no-escribe",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c no-escribe.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-escribe.cpp: In function ‘void cambiar(std::vector<int>&)’:\nno-escribe.cpp:5:50: error: lvalue required as left operand of assignment\n    5 | void cambiar(std::vector<int>& notas) { por_valor(notas, 0) = 10; }\n      |                                         ~~~~~~~~~^~~~~~~~~~\n"
+    },
+    {
+      "id": "no-escribe-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c no-escribe.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-escribe.cpp:5:61: error: expression is not assignable\n    5 | void cambiar(std::vector<int>& notas) { por_valor(notas, 0) = 10; }\n      |                                         ~~~~~~~~~~~~~~~~~~~ ^\n1 error generated.\n"
+    }
+  ]
+}

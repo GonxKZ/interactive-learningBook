@@ -1,0 +1,32 @@
+{
+  "id": "resiliencia-entre-servicios/caen",
+  "titulo": "Diez servidores y un apagón",
+  "archivos": [
+    "caen.py"
+  ],
+  "pasos": [
+    {
+      "id": "historia",
+      "titulo": "Diez minutos",
+      "orden": "python3 caen.py historia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "######"
+        }
+      }
+    },
+    {
+      "id": "bajar",
+      "titulo": "Quitarles carga",
+      "orden": "python3 caen.py bajar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de 20 veces"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

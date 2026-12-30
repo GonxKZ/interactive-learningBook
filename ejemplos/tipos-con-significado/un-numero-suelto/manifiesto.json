@@ -1,0 +1,43 @@
+{
+  "id": "tipos-con-significado/un-numero-suelto",
+  "titulo": "Un 10 donde va un IdUsuario",
+  "determinista": true,
+  "archivos": [
+    "con-explicit.cpp",
+    "sin-explicit.cpp",
+    "llaves.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con-explicit",
+      "titulo": "Con explicit",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-explicit.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "could not convert"
+      }
+    },
+    {
+      "id": "sin-explicit",
+      "titulo": "Sin explicit",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra sin-explicit.cpp -o sin-explicit && ./sin-explicit; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "eliminado el usuario 10\neliminado el usuario 10"
+        }
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Sin constructor y entre llaves",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "eliminado el usuario 10\neliminado el usuario 10"
+        }
+      }
+    }
+  ]
+}

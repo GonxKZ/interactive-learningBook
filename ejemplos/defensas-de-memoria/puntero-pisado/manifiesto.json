@@ -1,0 +1,21 @@
+{
+  "id": "defensas-de-memoria/puntero-pisado",
+  "titulo": "Un puntero con un byte cambiado",
+  "archivos": [
+    "pisado.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con un apodo de nueve letras",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra pisado.c -o pisado && ./pisado 'Penelope@'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

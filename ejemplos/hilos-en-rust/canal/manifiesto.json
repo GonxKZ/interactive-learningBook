@@ -1,0 +1,51 @@
+{
+  "id": "hilos-en-rust/canal",
+  "titulo": "Un canal para un mensaje",
+  "archivos": [
+    "canal.rs",
+    "sin-promesa.rs",
+    "dos-veces.rs",
+    "con-rc.rs"
+  ],
+  "pasos": [
+    {
+      "id": "canal",
+      "titulo": "Una carta de un hilo a otro",
+      "orden": "rustc --edition 2024 canal.rs && ./canal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿las letras siguen en el mismo sitio? true"
+        }
+      }
+    },
+    {
+      "id": "sin-promesa",
+      "titulo": "Sin el unsafe impl",
+      "orden": "rustc --edition 2024 sin-promesa.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    },
+    {
+      "id": "dos-veces",
+      "titulo": "Enviar dos veces",
+      "orden": "rustc --edition 2024 dos-veces.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
+      }
+    },
+    {
+      "id": "con-rc",
+      "titulo": "Enviar un Rc",
+      "orden": "rustc --edition 2024 con-rc.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    }
+  ],
+  "determinista": true
+}

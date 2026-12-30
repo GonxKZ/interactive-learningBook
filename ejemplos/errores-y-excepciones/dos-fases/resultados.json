@@ -1,0 +1,46 @@
+{
+  "id": "errores-y-excepciones/dos-fases",
+  "huella": "993f07f1cbc30c6ffc5c7f364bda0955ac35c566d8b9f6952459748d29bd89fb",
+  "huellas": {
+    "manifiesto": "2cba3d5b95e2e9443d25d6bf9f5c1f9adc2d4a5bc8a32a53a651e0497e257205",
+    "archivos": [
+      {
+        "nombre": "fases.cpp",
+        "huella": "44ed556079b6e554a85903a80495eda2f8d2e134d9839b2b683ed4130bcdb984"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:35:28.573Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -rdynamic fases.cpp -o fases && ./fases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "buscar   a_numero(char)     sigue\nbuscar   leer_puerto(char)  sigue\nbuscar   arrancar(char)     aquí hay un catch\nlimpiar  a_numero(char)     entra\n                             muere número\nlimpiar  a_numero(char)     sigue\nlimpiar  leer_puerto(char)  entra\n                             muere puerto\nlimpiar  leer_puerto(char)  sigue\nlimpiar  arrancar(char)     entra\n                             atrapada: no es un número\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -rdynamic fases.cpp -o fases && ./fases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "buscar   a_numero(char)     sigue\nbuscar   leer_puerto(char)  sigue\nbuscar   arrancar(char)     aquí hay un catch\nlimpiar  a_numero(char)     entra\n                             muere número\nlimpiar  a_numero(char)     sigue\nlimpiar  leer_puerto(char)  entra\n                             muere puerto\nlimpiar  leer_puerto(char)  sigue\nlimpiar  arrancar(char)     entra\n                             atrapada: no es un número\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-catch",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DSIN_CATCH -rdynamic fases.cpp -o fases && ./fases",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "buscar   a_numero(char)     sigue\nbuscar   leer_puerto(char)  sigue\nbuscar   libstdc++.so.6     aquí hay un catch\nlimpiar  libstdc++.so.6     entra\n",
+      "errores": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no es un número\n"
+    }
+  ]
+}

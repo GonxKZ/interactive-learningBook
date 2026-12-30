@@ -1,0 +1,62 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/despacho",
+  "huella": "b37b0c1bda5897ec2fbd4923531a8e60b3efa1f250d20f0adc037cd85725bb0e",
+  "huellas": {
+    "manifiesto": "90f8c33d354be55566e2b1d4551f059a03e65169194cffa38d8628fe142c79bc",
+    "archivos": [
+      {
+        "nombre": "sobrecarga.cpp",
+        "huella": "9da12190625b1494a57b8091a82ea60c636cc07561fbdda1ef99b94a83e31496"
+      },
+      {
+        "nombre": "menos.cpp",
+        "huella": "823eafd06bd33682148c0dfd57d57d2d2479b3d3e82c386243e9a03e8b9e0d45"
+      },
+      {
+        "nombre": "expresion.rs",
+        "huella": "223cdbc211311b03586de8b29f99ca11578aefe217716df988e5249bb1f8b857"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:23:38.405Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "sobrecarga",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror sobrecarga.cpp -o sobrecarga && ./sobrecarga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "es un nodo\nes un número\n",
+      "errores": ""
+    },
+    {
+      "id": "menos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -c menos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "menos.cpp:18:8: error: cannot declare variable ‘cuenta’ to be of abstract type ‘Cuenta’\n   18 | Cuenta cuenta;\n      |        ^~~~~~\nmenos.cpp:13:8: note:   because the following virtual functions are pure within ‘Cuenta’:\n   13 | struct Cuenta : Visitante {  // esta es de antes\n      |        ^~~~~~\nmenos.cpp:10:18: note:     ‘virtual void Visitante::visita(const Menos&)’\n   10 |     virtual void visita(const Menos&) = 0;  // se acaba de añadir\n      |                  ^~~~~~\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 --check-cfg 'cfg(falta)' -D warnings expresion.rs && ./expresion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "((1 + x) * (3 - 4)), con x = 2, vale -3\nun nodo ocupa 24 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "rust-falta",
+      "orden": "rustc --edition 2024 --cfg falta expresion.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0004]: non-exhaustive patterns: `&Nodo::Negada(_)` not covered\n  --> expresion.rs:14:11\n   |\n14 |     match nodo {\n   |           ^^^^ pattern `&Nodo::Negada(_)` not covered\n   |\nnote: `Nodo` defined here\n  --> expresion.rs:2:6\n   |\n 2 | enum Nodo {\n   |      ^^^^\n...\n 7 |     Negada(Box<Nodo>),\n   |     ------ not covered\n   = note: the matched value is of type `&Nodo`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown\n   |\n24 ~         },\n25 +         &Nodo::Negada(_) => todo!()\n   |\n\nerror[E0004]: non-exhaustive patterns: `&Nodo::Negada(_)` not covered\n  --> expresion.rs:31:11\n   |\n31 |     match nodo {\n   |           ^^^^ pattern `&Nodo::Negada(_)` not covered\n   |\nnote: `Nodo` defined here\n  --> expresion.rs:2:6\n   |\n 2 | enum Nodo {\n   |      ^^^^\n...\n 7 |     Negada(Box<Nodo>),\n   |     ------ not covered\n   = note: the matched value is of type `&Nodo`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown\n   |\n36 ~         },\n37 +         &Nodo::Negada(_) => todo!()\n   |\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0004`.\n"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { tiposDe } from '#dominio/evidencia/tipos.ts';
 import { leerArbol, lineasDelArbol, limpiarLinea } from './arbol.ts';
 import { queHace } from './capas.ts';
 import { leerDisposicion } from './disposicion.ts';
-import { leerIntermedia } from './intermedia.ts';
+import { leerIntermedia, sinNumerarFichas } from './intermedia.ts';
 import { basesDe, guionDeEnlace, leerListado, marcar, sinNumerar, sinSituar } from './listado.ts';
 import { contenidoDe, leerObjeto } from './objeto.ts';
 
@@ -137,7 +137,9 @@ describe('el listado del compilador', () => {
     );
 
     it('una instrucción con su etiqueta en la misma línea es una instrucción', () => {
-      expect(cerrojo.lineas.map(({ clase, enCodigo }) => `${clase} ${enCodigo ? 'en el código' : '-'}`)).toEqual([
+      expect(
+        cerrojo.lineas.map(({ clase, enCodigo }) => `${clase} ${enCodigo ? 'en el código' : '-'}`),
+      ).toEqual([
         'etiqueta -',
         'instruccion en el código',
         'instruccion en el código',
@@ -161,7 +163,9 @@ describe('el listado del compilador', () => {
     });
 
     it.each(['.size\tf, .-f', '.cfi_endproc'])('detrás de «%s», ya no es de esa función', (final) => {
-      const { lineas } = leerListado(`f:\n\t.loc 1 2 3\n\tret\n\t${final}\nsuelta:\n\tnop\n\t.loc 1 9 1\n\tret`);
+      const { lineas } = leerListado(
+        `f:\n\t.loc 1 2 3\n\tret\n\t${final}\nsuelta:\n\tnop\n\t.loc 1 9 1\n\tret`,
+      );
       expect(lineas.map(({ punto }) => punto?.linea ?? null)).toEqual([null, 2, null, null, 9]);
     });
 
@@ -215,7 +219,15 @@ describe('el listado del compilador', () => {
 
   it('las secciones que se apilan y las que vuelven a la anterior', () => {
     const { lineas } = leerListado(
-      ['\t.pushsection .init,"ax"', '\tnop', '\t.popsection', '\thlt', '\t.data', '\t.previous', '\tret'].join('\n'),
+      [
+        '\t.pushsection .init,"ax"',
+        '\tnop',
+        '\t.popsection',
+        '\thlt',
+        '\t.data',
+        '\t.previous',
+        '\tret',
+      ].join('\n'),
     );
     expect(lineas.map(({ seccion }) => seccion)).toEqual(['.init', '.text', '.text']);
   });
@@ -368,6 +380,60 @@ attributes #0 = { nounwind }
     expect(lineas[9]).toMatchObject({ hace: 'otra', puntos: [{ archivo: 'a.c', linea: 0, columna: 0 }] });
   });
 
+  describe('las fichas que se piden', () => {
+    const conFichas = (primera: number, dbg = ''): string => `source_filename = "a.c"
+define void @f(ptr %p) #0${dbg} {
+  store i32 1, ptr %p, align 4${dbg}, !tbaa !${String(primera)}, !srcloc !1
+  store i8 33, ptr %p, align 1, !tbaa !${String(primera + 3)}
+}
+!llvm.ident = !{!0}
+!0 = !{!"clang !tbaa !9"}
+!1 = !{i64 7}
+!${String(primera)} = !{!${String(primera + 1)}, !${String(primera + 1)}, i64 0}
+!${String(primera + 1)} = !{!"int !1", !${String(primera + 2)}, i64 0}
+!${String(primera + 2)} = !{!"omnipotent char"}
+!${String(primera + 3)} = !{!${String(primera + 2)}, !${String(primera + 2)}, i64 0}
+`;
+    const textos = (escrito: string, ...fichas: string[]): readonly string[] =>
+      leerIntermedia(escrito, fichas).map(({ texto }) => texto);
+
+    it('se enseñan con su etiqueta, y al final aquellas a las que llevan', () => {
+      expect(textos(conFichas(5), 'tbaa')).toEqual([
+        'define void @f(ptr %p) {',
+        '  store i32 1, ptr %p, align 4, !tbaa !5',
+        '  store i8 33, ptr %p, align 1, !tbaa !8',
+        '}',
+        '',
+        '!5 = !{!6, !6, i64 0}',
+        '!6 = !{!"int !1", !7, i64 0}',
+        '!7 = !{!"omnipotent char"}',
+        '!8 = !{!7, !7, i64 0}',
+      ]);
+    });
+
+    it('sin pedirlas, no sale ninguna', () => {
+      expect(textos(conFichas(5))).toEqual([
+        'define void @f(ptr %p) {',
+        '  store i32 1, ptr %p, align 4',
+        '  store i8 33, ptr %p, align 1',
+        '}',
+      ]);
+    });
+
+    it('con depuración llevan otro número y son las mismas', () => {
+      const [limpio, depurado] = [conFichas(5), conFichas(21, ' !dbg !1')].map((uno) =>
+        leerIntermedia(uno, ['tbaa']),
+      );
+      expect(sinNumerarFichas(limpio ?? [])).toEqual(sinNumerarFichas(depurado ?? []));
+      expect(sinNumerarFichas(limpio ?? [])[6]).toBe('!2 = !{!"int !1", !3, i64 0}');
+      const otra = leerIntermedia(
+        conFichas(5).replace('i8 33, ptr %p, align 1, !tbaa !8', 'i8 33, ptr %p, align 1, !tbaa !5'),
+        ['tbaa'],
+      );
+      expect(sinNumerarFichas(limpio ?? [])).not.toEqual(sinNumerarFichas(otra));
+    });
+  });
+
   it('una instrucción de varias líneas tiene en todas el sitio de la última', () => {
     const varias = leerIntermedia(`define void @f() {
 entry:
@@ -385,15 +451,17 @@ entry:
 !5 = !DILocation(line: 2, column: 3, scope: !4)
 !6 = !DILocation(line: 3, column: 4, scope: !4)
 `);
-    expect(varias.map(({ hace, puntos }) => `${hace} ${puntos.map(({ linea }) => linea).join(' ')}`)).toEqual([
-      'otra ',
-      'otra ',
-      'lee 2',
-      ...['llama 3', 'llama 3'],
-      ...['destruye 2', 'destruye 2'],
-      ...['otra 3', 'otra 3', 'otra 3'],
-      'otra ',
-    ]);
+    expect(varias.map(({ hace, puntos }) => `${hace} ${puntos.map(({ linea }) => linea).join(' ')}`)).toEqual(
+      [
+        'otra ',
+        'otra ',
+        'lee 2',
+        ...['llama 3', 'llama 3'],
+        ...['destruye 2', 'destruye 2'],
+        ...['otra 3', 'otra 3', 'otra 3'],
+        'otra ',
+      ],
+    );
   });
 });
 
@@ -417,8 +485,8 @@ describe('el árbol de Clang', () => {
       "FunctionDecl f 'int ()'",
     ],
     [
-      "`-StringLiteral 0x5a856eeca820 <<invalid sloc>, col:9> 'char[13]' lvalue \"ve a 0x5a856eeca780 y <col:21>\"",
-      "`-StringLiteral 'char[13]' lvalue \"ve a 0x5a856eeca780 y <col:21>\"",
+      '`-StringLiteral 0x5a856eeca820 <<invalid sloc>, col:9> \'char[13]\' lvalue "ve a 0x5a856eeca780 y <col:21>"',
+      '`-StringLiteral \'char[13]\' lvalue "ve a 0x5a856eeca780 y <col:21>"',
     ],
     [
       "  |-array_filler: ImplicitValueInitExpr 0x5a856eeca820 <<invalid sloc>> 'int'",
@@ -568,7 +636,11 @@ struct /*ñ*/ caja { struct { int lado; } dentro; };
     );
 
   it('se distinguen por su nombre completo', () => {
-    expect(leer(' 0 | struct a::P\n 0 |   int x\n 4 |   int y')).toEqual(['struct P { int', 'int x', 'int y']);
+    expect(leer(' 0 | struct a::P\n 0 |   int x\n 4 |   int y')).toEqual([
+      'struct P { int',
+      'int x',
+      'int y',
+    ]);
     expect(leer(' 0 | struct P\n 0 |   char c\n 8 |   double y')).toEqual([
       'struct P { char',
       'char c',
@@ -584,7 +656,11 @@ struct /*ñ*/ caja { struct { int lado; } dentro; };
   it('si aun así puede ser cualquiera de los dos, se enseña sin origen', () => {
     const otro = tipo('CXXRecordDecl', 'P', 'struct fuera', [campo('char c'), campo('double y')]);
     const funcion = tipo('FunctionDecl', 'f', 'struct', [otro]);
-    expect(leer(' 0 | struct P\n 0 |   char c\n 8 |   double y', [...arbol, funcion])).toEqual([null, null, null]);
+    expect(leer(' 0 | struct P\n 0 |   char c\n 8 |   double y', [...arbol, funcion])).toEqual([
+      null,
+      null,
+      null,
+    ]);
     // Con otros campos, el que está dentro de una función ya no se confunde.
     const corto = tipo('CXXRecordDecl', 'P', 'struct fuera', [campo('int x')]);
     expect(leer(' 0 | struct P\n 0 |   int x', [...arbol, { ...funcion, hijos: [corto] }])).toEqual([

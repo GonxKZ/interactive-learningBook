@@ -1,0 +1,361 @@
+extern int *p;
+template <class T> struct B { }; struct D : B<int> { }; extern D *pd; template <class T> void f(B<T> *x);
+f(p);
+  => error: `B<T> *x` no encaja sobre `p`. El patrón pide una clase hecha con `B`, y debajo hay un tipo del lenguaje: `int`.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `B<T>` sobre `int`] `B<T>` sobre `int`. El patrón pide una clase hecha con `B`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> void f(B<T> *x)`] `template <class T> void f(B<T> *x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+
+template <class T> struct B { }; template <class T> struct D : B<T> { }; extern D<int> d2; template <class T> void f(const B<T> &x);
+f(d2);
+  => limite: `D<int>` hereda de otra clase. Puede que encaje por ahí, y esta mesa no sigue la herencia.
+  [Preparar la pareja `const B<T> &x` sobre `d2`] Se pide una referencia. Se compara `const B<T>`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const B<T>` sobre `D<int>`] `const B<T>` sobre `D<int>`. `D<int>` hereda de otra clase. Puede que encaje por ahí, y esta mesa no sigue la herencia.
+  [Dejar `template <class T> void f(const B<T> &x)`] `D<int>` hereda de otra clase. Puede que encaje por ahí, y esta mesa no sigue la herencia.
+
+template <class T> struct B { }; struct D : B<int> { }; extern std::vector<D> d2; template <class T> void f(std::vector<B<T>> x);
+f(d2);
+  => error: `std::vector<B<T>> x` no encaja sobre `d2`. El patrón pide un `B` con algo dentro, y debajo hay `D`.
+  [Apoyar `std::vector<…>` sobre `std::vector<…>`] `std::vector<…>` sobre `std::vector<…>`. Las dos clases salen de `std::vector`. Se comparan sus argumentos.
+  [Apoyar `B<T>` sobre `D`] `B<T>` sobre `D`. El patrón pide un `B` con algo dentro, y debajo hay `D`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> void f(std::vector<B<T>> x)`] `template <class T> void f(std::vector<B<T>> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+
+extern int i;
+struct M { template <class T> void f(T x); };
+i.f(3);
+  => error: `i` es de tipo `int`, y eso no tiene métodos.
+  [Leer la línea] `i` es de tipo `int`, y eso no tiene métodos. Lo dice `[expr.ref]` ¶4.
+
+int g(double);
+struct M { template <class T> void f(T x); };
+M{}.g(3);
+  => error: `M` no tiene ningún método `g`.
+  [Leer la línea] `M` no tiene ningún método `g`. Lo dice `[basic.lookup.general]` ¶1.
+
+struct M { template <class T> void f(T x); };
+M{}.f(3);
+  => limite: De los métodos, esta mesa solo mira los que reciben su objeto como un parámetro, escrito con `this`.
+  [Leer la línea] De los métodos, esta mesa solo mira los que reciben su objeto como un parámetro, escrito con `this`.
+
+extern std::vector<int> v;
+template <class T> void f(T x);
+v.push_back(3);
+  => limite: De los métodos, esta mesa solo mira los de una clase escrita aquí entera, sin plantillas ni herencia.
+  [Leer la línea] De los métodos, esta mesa solo mira los de una clase escrita aquí entera, sin plantillas ni herencia.
+
+extern std::vector<int> v;
+template <class T> void f(T x);
+v.nada(3);
+  => limite: De los métodos, esta mesa solo mira los de una clase escrita aquí entera, sin plantillas ni herencia.
+  [Leer la línea] De los métodos, esta mesa solo mira los de una clase escrita aquí entera, sin plantillas ni herencia.
+
+template <class U> struct Caja { template <class T> void f(T x, U y); }; extern Caja<int> k;
+k.f(3, 4);
+  => limite: De los métodos, esta mesa solo mira los de una clase escrita aquí entera, sin plantillas ni herencia.
+  [Leer la línea] De los métodos, esta mesa solo mira los de una clase escrita aquí entera, sin plantillas ni herencia.
+
+struct B { template <class T> void f(T x); }; struct D : B { }; extern D d2;
+d2.f(3);
+  => limite: De los métodos, esta mesa solo mira los de una clase escrita aquí entera, sin plantillas ni herencia.
+  [Leer la línea] De los métodos, esta mesa solo mira los de una clase escrita aquí entera, sin plantillas ni herencia.
+
+class M { template <class Yo> void yo(this Yo &&yo); }; extern M m1;
+m1.yo();
+  => error: `yo` no es público: solo se puede usar desde dentro de su clase.
+  [Preparar la pareja `Yo &&yo` sobre `m1`] Se pide una referencia. Se compara `Yo`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `M &` en lugar de con `M`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Yo` sobre `M &`] `Yo` sobre `M &`. El hueco se queda con lo que hay debajo: `M &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Yo`] De `Yo` solo habla una pareja, y dice `M &`.
+  [Escribir la función que sale] Con `Yo = M &`, los parámetros quedan así: `yo(M &)`.
+  [Pasar `m1`] `M &` se liga a `m1`, sin copiar nada.
+  [Usar la que se ha elegido] `yo` no es público: solo se puede usar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
+
+struct M { template <class Yo> void yo(this Yo &&yo) = delete; }; extern M m1;
+m1.yo();
+  => error: La función que toca, `yo(Yo &&)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar.
+  [Preparar la pareja `Yo &&yo` sobre `m1`] Se pide una referencia. Se compara `Yo`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `M &` en lugar de con `M`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Yo` sobre `M &`] `Yo` sobre `M &`. El hueco se queda con lo que hay debajo: `M &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Yo`] De `Yo` solo habla una pareja, y dice `M &`.
+  [Escribir la función que sale] Con `Yo = M &`, los parámetros quedan así: `yo(M &)`.
+  [Pasar `m1`] `M &` se liga a `m1`, sin copiar nada.
+  [Usar la que se ha elegido] La función que toca, `yo(Yo &&)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+struct M { template <class Yo> void yo(this Yo yo); M(const M &) = delete; }; extern M m1;
+m1.yo();
+  => error: El constructor que toca, `M(const M &)`, está borrado: se declaró con `= delete` para que nadie lo use.
+  [Apoyar `Yo` sobre `M`] `Yo` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Yo`] De `Yo` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `Yo = M`, los parámetros quedan así: `yo(M)`.
+  [Pasar `m1`] `m1` llega a `M` tal como es.
+  [Usar la que se ha elegido] El constructor que toca, `M(const M &)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+template <class T> struct Caja { Caja(T) = delete; };
+Caja c(3);
+  => error: La clase es `Caja<int>`. El constructor que toca, `Caja(T)`, está borrado: se declaró con `= delete` para que nadie lo use.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Caja<int>`] La clase es `Caja<int>`. El constructor que toca, `Caja(T)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+template <class T> class Caja { Caja(T); };
+Caja c(3);
+  => error: La clase es `Caja<int>`. `Caja` no es un constructor público: solo se puede usar desde dentro de su clase.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Caja<int>`] La clase es `Caja<int>`. `Caja` no es un constructor público: solo se puede usar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> struct Caja { Caja(T); };
+Caja c(n);
+  => error: La clase es `Caja<N>`. El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use.
+  [Apoyar `T` sobre `N`] `T` sobre `N`. El hueco se queda con lo que hay debajo: `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `N`.
+  [Escribir la clase que sale] Con `T = N`, sale `Caja<N>`.
+  [Pasar `n`] `n` llega a `N` tal como es.
+  [Apoyar `Caja<T>` sobre `N`] `Caja<T>` sobre `N`. El patrón pide un `Caja` con algo dentro, y debajo hay `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Caja<N>`] La clase es `Caja<N>`. El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> struct Caja { Caja(T); };
+Caja c(&n);
+  => sale: Caja<N *>
+  [Apoyar `T` sobre `N *`] `T` sobre `N *`. El hueco se queda con lo que hay debajo: `N *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `N *`.
+  [Escribir la clase que sale] Con `T = N *`, sale `Caja<N *>`.
+  [Pasar `&n`] `&n` llega a `N *` tal como es.
+  [Apoyar `Caja<T>` sobre `*`] `Caja<T>` sobre `*`. El patrón pide una clase hecha con `Caja`, y debajo hay un puntero: `N *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Caja<N *>`] La clase es `Caja<N *>`, y el objeto lo hace su constructor `Caja(N *)`.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> struct Caja { Caja(const T &); };
+Caja c(n);
+  => sale: Caja<N>
+  [Preparar la pareja `const T &` sobre `n`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `N`] `const T` sobre `N`. El hueco se queda con lo que hay debajo: `N`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `N`.
+  [Escribir la clase que sale] Con `T = N`, sale `Caja<N>`.
+  [Pasar `n`] `const N &` se liga a `n`, sin copiar nada.
+  [Apoyar `Caja<T>` sobre `N`] `Caja<T>` sobre `N`. El patrón pide un `Caja` con algo dentro, y debajo hay `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(const T &)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Caja<N>`] La clase es `Caja<N>`, y el objeto lo hace su constructor `Caja(const N &)`.
+
+template <class T> struct Caja { Caja(const Caja &) = delete; Caja(T); }; extern Caja<int> k; template <class T> void f(T x);
+f(k);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja(const Caja &) = delete; Caja(T); }; extern Caja<int> k; template <class T> void f(T x);
+f(std::move(k));
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `std::move(k)`] `std::move(k)` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja(const Caja &) = delete; Caja(T); }; extern Caja<int> k; template <class T> void f(T x);
+Caja c(k);
+  => limite: La clase es `Caja<int>`. Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Preparar la pareja `const Caja<T> &` sobre `k`] Se pide una referencia. Se compara `const Caja<T>`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Caja<…>` sobre `Caja<…>`] `Caja<…>` sobre `Caja<…>`. Las dos clases salen de `Caja`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
+  [Pasar `k`] `const Caja<int> &` se liga a `k`, sin copiar nada.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la clase que sale] Con `T = Caja<int>`, sale `Caja<Caja<int>>`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Apoyar `Caja<…>` sobre `Caja<…>`] `Caja<…>` sobre `Caja<…>`. Las dos clases salen de `Caja`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(Caja<T>) -> Caja<T>`. Reciben los argumentos igual de bien, y esta es más concreta: el patrón de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Construir `Caja<int>`] La clase es `Caja<int>`. Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja(const Caja &) = delete; Caja(T); }; extern Caja<int> k; template <class T> void f(T x);
+Caja c(3);
+  => sale: Caja<int>
+  [Preparar la pareja `const Caja<T> &` sobre `3`] Se pide una referencia. Se compara `const Caja<T>`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const Caja<T>` sobre `int`] `const Caja<T>` sobre `int`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Caja(const Caja<T> &)`] `template <class T> Caja(const Caja<T> &)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Caja<int>`] La clase es `Caja<int>`, y el objeto lo hace su constructor `Caja(int)`.
+
+template <class T> struct Caja { T x; }; struct N { N(const N &) = delete; }; extern Caja<int> k; extern Caja<N> kn; template <class T> void f(T x);
+f(k);
+  => sale: void
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+
+template <class T> struct Caja { T x; }; struct N { N(const N &) = delete; }; extern Caja<int> k; extern Caja<N> kn; template <class T> void f(T x);
+f(kn);
+  => limite: Esta mesa no sabe si un `Caja<N>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<N>`] `T` sobre `Caja<N>`. El hueco se queda con lo que hay debajo: `Caja<N>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<N>`.
+  [Escribir la función que sale] Con `T = Caja<N>`, los parámetros quedan así: `f(Caja<N>)`.
+  [Pasar `kn`] `kn` llega a `Caja<N>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<N>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja; template <class T> void f(T x); extern Caja<int> k;
+f(k);
+  => error: `Caja<int>` está declarada y no definida. No se puede llamar a una función que la recibe por valor.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] `Caja<int>` está declarada y no definida. No se puede llamar a una función que la recibe por valor. Lo dice `[expr.call]` ¶6.
+
+template <class T> struct Caja; template <class T> void f(T x); extern Caja<int> k;
+f(&k);
+  => sale: void
+  [Apoyar `T` sobre `Caja<int> *`] `T` sobre `Caja<int> *`. El hueco se queda con lo que hay debajo: `Caja<int> *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int> *`.
+  [Escribir la función que sale] Con `T = Caja<int> *`, los parámetros quedan así: `f(Caja<int> *)`.
+  [Pasar `&k`] `&k` llega a `Caja<int> *` tal como es.
+
+template <class T, class U = T *> struct Caja { }; template <class T, class U> void f(Caja<T, U> x); extern Caja<int> k;
+f(k);
+  => limite: `Caja` tiene argumentos con valor por omisión, y esta mesa no los pone.
+  [Apoyar `Caja<T, U>` sobre `Caja<int>`] `Caja<T, U>` sobre `Caja<int>`. `Caja` tiene argumentos con valor por omisión, y esta mesa no los pone.
+  [Dejar `template <class T, class U> void f(Caja<T, U> x)`] `Caja` tiene argumentos con valor por omisión, y esta mesa no los pone.
+
+template <class T, class U = T *> struct Caja { }; template <class T> void f(Caja<T> x); extern Caja<int> k; extern Caja<int, int> k2;
+f(k);
+  => sale: void
+  [Apoyar `Caja<…>` sobre `Caja<…>`] `Caja<…>` sobre `Caja<…>`. Las dos clases salen de `Caja`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+
+template <class T, class U = T *> struct Caja { }; template <class T> void f(Caja<T> x); extern Caja<int> k; extern Caja<int, int> k2;
+f(k2);
+  => limite: `Caja` tiene argumentos con valor por omisión, y esta mesa no los pone.
+  [Apoyar `Caja<T>` sobre `Caja<int, int>`] `Caja<T>` sobre `Caja<int, int>`. `Caja` tiene argumentos con valor por omisión, y esta mesa no los pone.
+  [Dejar `template <class T> void f(Caja<T> x)`] `Caja` tiene argumentos con valor por omisión, y esta mesa no los pone.
+
+extern std::vector<int> v;
+template <class T, class A> void f(std::vector<T, A> x);
+f(v);
+  => limite: `std::vector` tiene argumentos con valor por omisión, y esta mesa no los pone.
+  [Apoyar `std::vector<T, A>` sobre `std::vector<int>`] `std::vector<T, A>` sobre `std::vector<int>`. `std::vector` tiene argumentos con valor por omisión, y esta mesa no los pone.
+  [Dejar `template <class T, class A> void f(std::vector<T, A> x)`] `std::vector` tiene argumentos con valor por omisión, y esta mesa no los pone.
+
+template <class C> void f(std::basic_string<C> x);
+f(t);
+  => error: Nadie ha declarado `t`.
+  [Leer la línea] Nadie ha declarado `t`. Lo dice `[basic.lookup.unqual]` ¶1.
+
+extern std::vector<int> v;
+template <class T> void f(T x) requires requires { x.size(); };
+f(v);
+  => limite: No se sabe si se cumple `requires { x.size(); }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Apoyar `T` sobre `std::vector<int>`] `T` sobre `std::vector<int>`. El hueco se queda con lo que hay debajo: `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `std::vector<int>`.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `x.size();`] `x.size();`. Esta mesa no sabe cómo es `std::vector<int>` por dentro.
+  [Descartar `template <class T> void f(T x)`] No se sabe si se cumple `requires { x.size(); }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+
+extern int i;
+template <class T> void f(T x) requires requires { x.size(); };
+f(i);
+  => error: Los tipos se deducen, y la plantilla no los admite. No se cumple `requires { x.size(); }`, por `x.size();`. Con `T = int`, `x.size()` no compila. `x` es de tipo `int`, y eso no tiene miembros.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `x.size();`] `x.size();`. Con `T = int`, `x.size()` no compila. `x` es de tipo `int`, y eso no tiene miembros. No se cumple. Lo dice `[expr.ref]` ¶4.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `requires { x.size(); }`, por `x.size();`. Con `T = int`, `x.size()` no compila. `x` es de tipo `int`, y eso no tiene miembros. Lo dice `[temp.deduct.general]` ¶5.
+
+extern std::vector<int> v;
+template <class T> void f(T x) requires requires { typename T::value_type; };
+f(v);
+  => sale: void
+  [Apoyar `T` sobre `std::vector<int>`] `T` sobre `std::vector<int>`. El hueco se queda con lo que hay debajo: `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `std::vector<int>`.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `typename T::value_type;`] `typename T::value_type;`. Existe, y es `int`. Se cumple. Lo dice `[expr.prim.req.type]` ¶1.
+  [Escribir la función que sale] Con `T = std::vector<int>`, los parámetros quedan así: `f(std::vector<int>)`.
+  [Pasar `v`] `v` llega a `std::vector<int>` tal como es.
+
+extern int i;
+template <class T> void f(T x) requires requires { typename T::value_type; };
+f(i);
+  => error: Los tipos se deducen, y la plantilla no los admite. No se cumple `requires { typename T::value_type; }`, por `typename T::value_type;`. Con `T = int`, ese tipo no existe.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `typename T::value_type;`] `typename T::value_type;`. Con `T = int`, ese tipo no existe. No se cumple. Lo dice `[expr.prim.req.type]` ¶1.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `requires { typename T::value_type; }`, por `typename T::value_type;`. Con `T = int`, ese tipo no existe. Lo dice `[temp.deduct.general]` ¶5.
+
+struct S { int n; S &yo() &; };
+extern S s;
+template <class T> void f(T x) requires requires { typename T::value_type; };
+f(s);
+  => error: Los tipos se deducen, y la plantilla no los admite. No se cumple `requires { typename T::value_type; }`, por `typename T::value_type;`. Con `T = S`, ese tipo no existe.
+  [Apoyar `T` sobre `S`] `T` sobre `S`. El hueco se queda con lo que hay debajo: `S`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `S`.
+  [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `typename T::value_type;`] `typename T::value_type;`. Con `T = S`, ese tipo no existe. No se cumple. Lo dice `[expr.prim.req.type]` ¶1.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `requires { typename T::value_type; }`, por `typename T::value_type;`. Con `T = S`, ese tipo no existe. Lo dice `[temp.deduct.general]` ¶5.
+
+extern std::vector<int> v;
+template <class T> void f(T x, typename T::value_type y);
+f(v, 3);
+  => sale: void
+  [Apoyar `T` sobre `std::vector<int>`] `T` sobre `std::vector<int>`. El hueco se queda con lo que hay debajo: `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `typename T::value_type` sobre `int`] `typename T::value_type` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `std::vector<int>`.
+  [Escribir la función que sale] Con `T = std::vector<int>`, los parámetros quedan así: `f(std::vector<int>, int)`.
+  [Pasar `v`] `v` llega a `std::vector<int>` tal como es.
+  [Pasar `3`] `3` llega a `int` tal como es.
+
+extern int i;
+template <class T> void f(T x, typename T::value_type y);
+f(i, 3);
+  => error: Con `T = int` la función no puede existir. `int` no es una clase, así que no tiene ningún `value_type` dentro.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `typename T::value_type` sobre `int`] `typename T::value_type` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int` la función no puede existir. `int` no es una clase, así que no tiene ningún `value_type` dentro. Lo dice `[temp.deduct.general]` ¶8.
+
+struct P { int n; bool operator==(const P &) const = default; }; extern P n; template <std::equality_comparable T> void f(T x);
+f(n);
+  => limite: No se sabe si se cumple `std::equality_comparable<T>`. Esta mesa no sabe comprobarlo.
+  [Apoyar `T` sobre `P`] `T` sobre `P`. El hueco se queda con lo que hay debajo: `P`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `P`.
+  [Comprobar `std::equality_comparable<T>`] `std::equality_comparable<T>`. Esta mesa no sabe comprobarlo.
+  [Descartar `template <class T> void f(T x)`] No se sabe si se cumple `std::equality_comparable<T>`. Esta mesa no sabe comprobarlo.
+
+struct S { int n; S &yo() &; };
+extern S s;
+struct P { int n; bool operator==(const P &) const = default; }; extern P n; template <std::equality_comparable T> void f(T x);
+f(s);
+  => limite: No se sabe si se cumple `std::equality_comparable<T>`. Esta mesa no sabe comprobarlo.
+  [Apoyar `T` sobre `S`] `T` sobre `S`. El hueco se queda con lo que hay debajo: `S`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `S`.
+  [Comprobar `std::equality_comparable<T>`] `std::equality_comparable<T>`. Esta mesa no sabe comprobarlo.
+  [Descartar `template <class T> void f(T x)`] No se sabe si se cumple `std::equality_comparable<T>`. Esta mesa no sabe comprobarlo.

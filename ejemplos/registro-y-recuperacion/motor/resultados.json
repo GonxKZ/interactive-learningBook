@@ -1,0 +1,157 @@
+{
+  "id": "registro-y-recuperacion/motor",
+  "huella": "8775f264c2518166887726ca792df5ddbb5c561a453e85dde573d3b7eda1540d",
+  "huellas": {
+    "manifiesto": "c598670e2749ed4d5c6979c46765f0318d93baed208ad79f185e43d02574152f",
+    "archivos": [
+      {
+        "nombre": "disco.py",
+        "huella": "7a628ad784827951953fdea0a7026c5a937d5a83ba30bcf32e3cd1c557657fcf"
+      },
+      {
+        "nombre": "registro.py",
+        "huella": "f4261c6f5261baa0a409b26cfa2473d791018ff26bc62a97c0789a4e8807d325"
+      },
+      {
+        "nombre": "motor.py",
+        "huella": "8bc4d45cedf4ef45fcbe885de5f759c7bccb105459792fb71548f81e192a66ad"
+      },
+      {
+        "nombre": "recuperar.py",
+        "huella": "48edfd642254d476857961183f634e13d92d82b249e284cbed4943f460b332d3"
+      },
+      {
+        "nombre": "cortar.py",
+        "huella": "df8efa5c8b6c84742a41e819573296bf530a1101227faffda12406bd52a9c3e7"
+      },
+      {
+        "nombre": "quitar.py",
+        "huella": "7de34ae10c6dfca3b7ac96e126adc08ce781045191c8b4631b5790ee12e7b80b"
+      },
+      {
+        "nombre": "sin_registro.py",
+        "huella": "7011f69f85b24b21fd2dd305c0198586ff30533a5bed8403ac469f846247e44d"
+      },
+      {
+        "nombre": "comparar.py",
+        "huella": "2181bdf0811dbd767cbeae1d48cc574e189450797cc80448580d45734e4cbdd5"
+      },
+      {
+        "nombre": "ver.py",
+        "huella": "1e26c9eddc568f271a32bb69e040afc150ca8b6534e86996c2c79f7c50814461"
+      },
+      {
+        "nombre": "copia.py",
+        "huella": "d21ec0ce8a01aa24344f27a4761384fab33e85e251b258a4042b66e6e26a4b41"
+      },
+      {
+        "nombre": "puntos.py",
+        "huella": "a85520980eaac73fe054c6d36daeee6a41b2d8033b7615b16d90a2f390a50eb7"
+      },
+      {
+        "nombre": "marcas.py",
+        "huella": "95ae686e5981c3ed2af5ec4f76ab2716ca5d3ccdaa7f1ae427c7577b4a8a32a9"
+      },
+      {
+        "nombre": "a_medias.py",
+        "huella": "5d094371229278bea15814d8078b197e3ac4095bd0723973c824ab3e4ae9f064"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:42:59.048Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "historia",
+      "orden": "python3 ver.py historia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el registro, en memoria                     lo que llega al disco\n  1  T1  página 0  ana 100 → 70\n  2  T2  página 2  eva 100 → 50\n                                            registro hasta 2\n                                            página 0, con LSN 1\n  3  T1  página 1  caro 100 → 130\n  4  T1  confirma\n                                            registro hasta 4\n  5  punto\n  6  T2  activa, su último es 2\n  7  página 2 sucia desde 2\n  8  página 1 sucia desde 3\n  9  fin punto\n                                            registro hasta 9\n 10  T3  página 1  dani 100 → 90\n                                            página 2, con LSN 2\n 11  T2  página 0  bea 100 → 120\n                                            registro hasta 11\n                                            página 1, con LSN 10\n 12  T3  página 2  fran 100 → 110\n 13  T3  confirma\n                                            registro hasta 13\n                                            página 0, con LSN 11\n 14  T2  página 1  caro 130 → 160\n 15  T4  página 1  dani 90 → 95\n 16  T4  confirma\n                                            registro hasta 16\n                                            página 2, con LSN 12\n 17  T5  página 0  ana 70 → 69\n",
+      "errores": ""
+    },
+    {
+      "id": "disco",
+      "orden": "python3 ver.py disco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "página 0, LSN 11  ana 70  bea 120 \npágina 1, LSN 10  caro 130  dani 90 \npágina 2, LSN 12  eva 50  fran 110 \n",
+      "errores": ""
+    },
+    {
+      "id": "recupera",
+      "orden": "python3 ver.py recupera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "análisis\nT2 sigue activa, y su último cambio es 14\npágina 2 sucia desde 2\npágina 1 sucia desde 3\npágina 0 sucia desde 11\nrehacer\n 14  T2  página 1  caro 130 → 160\n 15  T4  página 1  dani 90 → 95\ndeshacer\n 17  T2  página 1  caro 160 → 130  (deshecho, sigue por 11)\n 18  T2  página 0  bea 120 → 100  (deshecho, sigue por 2)\n 19  T2  página 2  eva 50 → 100  (deshecho, sigue por 0)\n                                            registro hasta 19\n                                            página 1, con LSN 17\n 20  T2  fin\nqueda ana 70, bea 100, caro 130, dani 95, eva 100, fran 110\n",
+      "errores": ""
+    },
+    {
+      "id": "otra-vez",
+      "orden": "python3 ver.py otra-vez",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "análisis\nT2 sigue activa, y su último cambio es 14\npágina 2 sucia desde 2\npágina 1 sucia desde 3\npágina 0 sucia desde 11\nrehacer\n 14  T2  página 1  caro 130 → 160\n 15  T4  página 1  dani 90 → 95\ndeshacer\n 17  T2  página 1  caro 160 → 130  (deshecho, sigue por 11)\n 18  T2  página 0  bea 120 → 100  (deshecho, sigue por 2)\n 19  T2  página 2  eva 50 → 100  (deshecho, sigue por 0)\nse va la luz\n\nanálisis\nT2 sigue activa, y su último cambio es 18\npágina 2 sucia desde 2\npágina 1 sucia desde 3\npágina 0 sucia desde 11\nrehacer\n 14  T2  página 1  caro 130 → 160\n 15  T4  página 1  dani 90 → 95\n 17  T2  página 1  caro 160 → 130  (deshecho, sigue por 11)\n 18  T2  página 0  bea 120 → 100  (deshecho, sigue por 2)\ndeshacer\n 19  T2  página 2  eva 50 → 100  (deshecho, sigue por 0)\n                                            página 1, con LSN 17\n 20  T2  fin\nqueda ana 70, bea 100, caro 130, dani 95, eva 100, fran 110\n",
+      "errores": ""
+    },
+    {
+      "id": "solo-ganadoras",
+      "orden": "python3 ver.py solo-ganadoras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "queda ana 70, bea 100, caro 100, dani 95, eva 100, fran 110\n",
+      "errores": ""
+    },
+    {
+      "id": "comparar",
+      "orden": "python3 comparar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                      un corte     dos cortes  páginas  apuntes  esperas\ndirecto a su sitio  12 de   28     0 de     0        8        0        4\npáginas sombra       0 de   72     0 de     0       12        0        8\ndiario               0 de  100     0 de   400       16        0       12\nregistro             0 de  240     0 de 26504        0       26        6\n",
+      "errores": ""
+    },
+    {
+      "id": "quitar",
+      "orden": "python3 quitar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         se quita      un corte      dos cortes\n                nada, está entero     0 de  181      0 de 16637\n                       la regla 1   100 de  248  10851 de 22823\n                       la regla 2    55 de   66    336 de   396\n                       la regla 3   110 de  213  10099 de 19788\n              encadenar las sumas     0 de  181    393 de 16637\n          mirar el LSN al rehacer   169 de  181  17273 de 17696\n empezar por la sucia más antigua    13 de  181   1348 de 16613\n         rehacer a las perdedoras    12 de  181   7026 de 12994\n        apuntar lo que se deshace    70 de  174   7751 de 10484\n",
+      "errores": ""
+    },
+    {
+      "id": "a-medias",
+      "orden": "python3 a_medias.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la página en su sitio  11 mal de 16\n   llegan 8 bytes de la página 0\n   queda    130 100 100 100 100 100\n   debía    100 100 100 100 100 100\nantes, una copia        0 mal de 48\n",
+      "errores": ""
+    },
+    {
+      "id": "puntos",
+      "orden": "python3 puntos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                    solo el punto        y echando las viejas\nun punto cada      páginas   releer         páginas   releer\n  100 cambios         2916    50324            5064      442\n 1000 cambios         2916    40980            3110     4052\n 5000 cambios         2916    40148            2948    20052\n",
+      "errores": ""
+    },
+    {
+      "id": "copia",
+      "orden": "python3 copia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T1  ana -30  caro +30 \nT3  dani -10  fran +10 \nT4  dani +5 \nla copia: ana 70, bea 100, caro 130, dani 95, eva 100, fran 110\nel motor: ana 69, bea 120, caro 160, dani 95, eva 50, fran 110\n",
+      "errores": ""
+    },
+    {
+      "id": "marcas",
+      "orden": "python3 marcas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con un corte, 0 mal de 444\ncon dos, 0 mal de 43987\n",
+      "errores": ""
+    }
+  ]
+}

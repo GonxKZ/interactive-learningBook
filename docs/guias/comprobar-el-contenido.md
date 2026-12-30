@@ -9,6 +9,13 @@ pnpm contenido:comprobar v2                       # un volumen
 pnpm contenido:comprobar                          # el libro entero
 ```
 
+Guarda en `.cache/contenido` lo que ha leído de cada capítulo, y la próxima vez solo vuelve a leer los que han cambiado. Borrar esa carpeta no pierde nada. Si tienes varias copias del proyecto a la vez, pueden compartirla: dile cuál es en `ESTRATOS_CACHE`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/sin-huecos-oscuro.svg">
+  <img src="../diagramas/sin-huecos.svg" alt="Seis capítulos en fila, en el orden en que se leen. En el cuarto se explica qué es la TLB. Usarla en el segundo es un hueco y detiene la construcción. En el tercero se adelanta lo imprescindible en una frase, y vale para ese capítulo. En el quinto y en el sexto se usa sin más, porque ya está explicada." width="838">
+</picture>
+
 ## Qué te dice
 
 Divide lo que encuentra en cuatro partes, según quién tiene que hacer algo.
@@ -114,7 +121,7 @@ Hay dos `<Define>` del mismo término en tu capítulo. Deja el primero y convier
 
 ### Falta el término «x», que es de este capítulo
 
-Lo defines en el texto y no has escrito su ficha. Va en `contenido/ontologia/x.ts`, y es lo que ve el lector cuando toca la palabra.
+Lo defines en el texto y no has escrito su ficha. Va en `contenido/ontologia/<término>.ts`, y es lo que ve el lector cuando toca la palabra.
 
 ### El término «x» no dice su frontera
 
@@ -186,13 +193,17 @@ La lámina, el laboratorio o el instrumento existen, y esa parte no. Los nombres
 
 ### «x» no tiene ninguna mesa que se llame «y»
 
-El laboratorio existe, y en su portada no hay ninguna mesa con ese nombre, ni hecha ni prevista. Casi siempre es una errata. Si la mesa está por hacer, quien lleva el laboratorio la añade a `previstas` en `src/domain/laboratorios/x/laboratorio.ts`, y desde ese momento tus escenas se esperan sin que fallen.
+El laboratorio existe, y en su portada no hay ninguna mesa con ese nombre, ni hecha ni prevista. Casi siempre es una errata. Si la mesa está por hacer, quien lleva el laboratorio la añade a `previstas` en `src/domain/laboratorios/<laboratorio>/laboratorio.ts`, y desde ese momento tus escenas se esperan sin que fallen.
 
 De una mesa prevista hay que escribir la escena con su mesa delante, `orden/libre`, porque todavía no se sabe qué escenas tiene.
 
 ### El ejemplo «x» no tiene medidas
 
-Usas `<Medicion>` con un ejemplo que no se ha medido. Mídelo con `pnpm mediciones` y sube `mediciones.json`.
+Usas `<Medicion>` con un ejemplo que no mide nada. Escribe la clave `medicion` en su manifiesto y sube su `medidas.json`; en [la guía de los componentes](componentes/evidencia.md#medicion) está lo que lleva.
+
+### La medición de «x» está pendiente
+
+El ejemplo dice qué mide, pero en su carpeta falta `medidas.json`. La página deja su sitio y se puede construir. Al publicar es un error. Lo mismo ocurre con unos rayos X sin su `capas.json`.
 
 ### «x» es una copia de «y»
 

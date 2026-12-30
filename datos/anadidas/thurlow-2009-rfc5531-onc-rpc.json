@@ -1,0 +1,23 @@
+{
+  "id": "thurlow-2009-rfc5531-onc-rpc",
+  "title": "RPC: Remote Procedure Call Protocol Specification Version 2",
+  "authors": ["R. Thurlow"],
+  "year": 2009,
+  "first_year": 1988,
+  "edition": "RFC 5531",
+  "opened": "2026-12-23",
+  "chapters": ["llamadas-remotas"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["RPC", "NFS", "XDR"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc5531.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": ["16_pap_1984_birrell_nelson_implementing_remote_procedure_calls"],
+  "why_essential": "Dice con todas las letras qué se puede deducir de una respuesta y qué no se puede deducir de un silencio, según se llame por UDP o por TCP.",
+  "web_ready_summary": "El protocolo de llamadas remotas de Sun, el que usa NFS. El formato de cada mensaje, el lenguaje en que se escribe una interfaz y lo que el protocolo deja sin prometer."
+}

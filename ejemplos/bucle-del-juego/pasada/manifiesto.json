@@ -1,0 +1,33 @@
+{
+  "id": "bucle-del-juego/pasada",
+  "titulo": "A quién le toca si alguien se va a mitad del turno",
+  "archivos": [
+    "pasada.cpp",
+    "al-final.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Quitarlo en cuanto muere",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror pasada.cpp -o pasada && ./pasada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "le toca al 4"
+        }
+      }
+    },
+    {
+      "id": "al-final",
+      "titulo": "Marcarlo, y quitarlo cuando ya les ha tocado a todos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror al-final.cpp -o al-final && ./al-final",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

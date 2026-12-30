@@ -1,0 +1,29 @@
+{
+  "id": "herencia-multiple-y-rtti/tres-bases",
+  "huella": "fe718c0e93c6f6a221d06e3f87b234c8ae23a3268f57caf776cb89f2c184c91b",
+  "huellas": {
+    "manifiesto": "13ef0d8f005637514675d9be4ea74437a9da574b8c172eaacd784651c62b0f11",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "45815d9e8e1d34a8b38f792e36b1efacedf1044f1f21c4d73fec208029512101"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:32:39.561Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "volcado",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c tres.cpp && sed -n '/^Vtable for Celda/,/^$/p' tres.cpp.*.class && sed -n '/^Class Celda/,/^$/p' tres.cpp.*.class | grep -vE 'vptr|primary-for' | sed -E 's/ [(]0x[^)]*[)]//; s/ nearly-empty//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Vtable for Celda\nCelda::_ZTV5Celda: 13 entries\n0     (int (*)(...))0\n8     (int (*)(...))(& _ZTI5Celda)\n16    (int (*)(...))Celda::valor\n24    (int (*)(...))Celda::dibujar\n32    (int (*)(...))Celda::borrar\n40    (int (*)(...))Celda::avisar\n48    (int (*)(...))-16\n56    (int (*)(...))(& _ZTI5Celda)\n64    (int (*)(...))Celda::_ZThn16_N5Celda6avisarEv\n72    (int (*)(...))-24\n80    (int (*)(...))(& _ZTI5Celda)\n88    (int (*)(...))Celda::_ZThn24_NK5Celda7dibujarEv\n96    (int (*)(...))Celda::_ZThn24_NK5Celda6borrarEv\n\nClass Celda\n   size=48 align=8\n   base size=48 base align=8\nCelda 0\nNodo 0\nObservador 16\nDibujable 24\n\n",
+      "errores": ""
+    }
+  ]
+}

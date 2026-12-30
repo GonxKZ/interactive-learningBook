@@ -1,0 +1,69 @@
+{
+  "id": "rasgos-en-rust/edicion",
+  "huella": "5fe7b07158db7abc25264dd9404372554b5c51a5abc1fa3c53293fbb805adb56",
+  "huellas": {
+    "manifiesto": "ee6869879e7ec12fa0f2efc09aebbd1bf011f24b10249f147710299de36d93c9",
+    "archivos": [
+      {
+        "nombre": "captura.rs",
+        "huella": "7d48dc1a5dc293f9344dee4655b7eecef2c19702744da4ea82f73d3ee4f45e60"
+      },
+      {
+        "nombre": "sin-capturar.rs",
+        "huella": "ca09c26a896df22d352c25c7c2c7f377bdf91359fc2e60ed8f185fb8bfcaa7dc"
+      },
+      {
+        "nombre": "atributo.rs",
+        "huella": "b95a5c3436ff5e9f5a75edf12db2800f80f8d04098b91b140e646190e65668a8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:51:42.180Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "captura-2021",
+      "orden": "rustc --edition 2021 captura.rs && ./captura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 antes, 4 ahora\n",
+      "errores": ""
+    },
+    {
+      "id": "captura-2024",
+      "orden": "rustc --edition 2024 captura.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `notas` as mutable because it is also borrowed as immutable\n --> captura.rs:8:5\n  |\n7 |     let antes = cuantas(&notas);\n  |                         ------ immutable borrow occurs here\n8 |     notas.push(10);\n  |     ^^^^^^^^^^^^^^ mutable borrow occurs here\n9 |     println!(\"{antes} antes, {} ahora\", notas.len());\n  |                ----- immutable borrow later used here\n  |\nnote: this call may capture more lifetimes than intended, because Rust 2024 has adjusted the `impl Trait` lifetime capture rules\n --> captura.rs:7:17\n  |\n7 |     let antes = cuantas(&notas);\n  |                 ^^^^^^^^^^^^^^^\nhelp: use the precise capturing `use<...>` syntax to make the captures explicit\n  |\n1 | fn cuantas(notas: &Vec<i32>) -> impl std::fmt::Display + use<> {\n  |                                                        +++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    },
+    {
+      "id": "sin-capturar",
+      "orden": "rustc --edition 2024 sin-capturar.rs && ./sin-capturar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 antes, 4 ahora\n",
+      "errores": ""
+    },
+    {
+      "id": "atributo-2021",
+      "orden": "rustc --edition 2021 atributo.rs && ./atributo; echo \"ha terminado con $?\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha terminado con 0\n",
+      "errores": ""
+    },
+    {
+      "id": "atributo",
+      "orden": "rustc --edition 2024 atributo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: unsafe attribute used without unsafe\n --> atributo.rs:1:3\n  |\n1 | #[no_mangle]\n  |   ^^^^^^^^^ usage of unsafe attribute\n  |\nhelp: wrap the attribute in `unsafe(...)`\n  |\n1 | #[unsafe(no_mangle)]\n  |   +++++++         +\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

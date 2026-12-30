@@ -1,0 +1,22 @@
+{
+  "id": "ordenar/pares",
+  "titulo": "Radix con pares",
+  "archivos": [
+    "radix.hpp",
+    "pares.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Contra std::stable_sort",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined pares.cpp -o pares && ./pares",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2000 listas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

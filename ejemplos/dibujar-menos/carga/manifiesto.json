@@ -1,0 +1,24 @@
+{
+  "id": "dibujar-menos/carga",
+  "titulo": "Una ciudad que se lee mientras se cruza",
+  "archivos": [
+    "carga.py"
+  ],
+  "pasos": [
+    {
+      "id": "viaje",
+      "titulo": "Con cuatro presupuestos",
+      "orden": "python3 carga.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la ciudad entera"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

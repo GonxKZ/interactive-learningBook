@@ -1,0 +1,45 @@
+{
+  "id": "evaluar-al-compilar/limites",
+  "huella": "6ce3c648df82655763b360ef4c70582a2fbe7cf15eca48d8640fc733a4f772e1",
+  "huellas": {
+    "manifiesto": "b2d69c60a3dde9c71bd9f92c147550baf5736b3d01a18344a3b2c809168315e1",
+    "archivos": [
+      {
+        "nombre": "vueltas.cpp",
+        "huella": "f0567f0914fe18895cf7cf57dd51fec3ab99e6010d7bf814df66358b8ac9f40d"
+      },
+      {
+        "nombre": "hondo.cpp",
+        "huella": "2cb5e853f91c8b465d0e9d3bd26fd35a56cd12a7d80e8cf41e17a4a7d25eb1ff"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "c9368795f80d45a0806ad5ae419ea51a06f8d9dd551bd8b1b36e7a2110014496"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:39:41.598Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "COMPILADOR=g++ BUSCA='(loop|evaluation depth).*exceeds.* of [0-9]+' bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vueltas de un bucle\n262144: compila\n262145: loop iteration count exceeds limit of 262144\n1000000: loop iteration count exceeds limit of 262144\n2000000: loop iteration count exceeds limit of 262144\nllamadas una dentro de otra\n511: compila\n512: evaluation depth exceeds maximum of 512\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "COMPILADOR=clang++ BUSCA='evaluation (hit|exceeded).*' bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vueltas de un bucle\n262144: compila\n262145: compila\n1000000: compila\n2000000: evaluation hit maximum step limit; possible infinite loop?\nllamadas una dentro de otra\n511: compila\n512: evaluation exceeded maximum depth of 512 calls\n",
+      "errores": ""
+    }
+  ]
+}

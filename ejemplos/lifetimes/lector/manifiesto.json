@@ -1,0 +1,63 @@
+{
+  "id": "lifetimes/lector",
+  "titulo": "Un lector de palabras",
+  "archivos": [
+    "una-a-una.rs",
+    "de-self.rs",
+    "todo-a.rs",
+    "del-texto.rs",
+    "dura-mas.rs"
+  ],
+  "pasos": [
+    {
+      "id": "una-a-una",
+      "titulo": "Escribir cada palabra al leerla",
+      "orden": "rustc --edition 2024 una-a-una.rs && ./una-a-una",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola\na"
+        }
+      }
+    },
+    {
+      "id": "de-self",
+      "titulo": "Guardar dos palabras",
+      "orden": "rustc --edition 2024 de-self.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    },
+    {
+      "id": "todo-a",
+      "titulo": "Con el mismo nombre en todas partes",
+      "orden": "rustc --edition 2024 todo-a.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    },
+    {
+      "id": "del-texto",
+      "titulo": "La palabra sale del texto",
+      "orden": "rustc --edition 2024 del-texto.rs && ./del-texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola, a"
+        }
+      }
+    },
+    {
+      "id": "dura-mas",
+      "titulo": "El lector dura más que el texto",
+      "orden": "rustc --edition 2024 dura-mas.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "construir-y-destruir/una-peticion",
+  "titulo": "Tres objetos en el mismo sitio",
+  "archivos": [
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar las peticiones",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "peticiones de memoria: 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

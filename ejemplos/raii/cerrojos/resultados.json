@@ -1,0 +1,29 @@
+{
+  "id": "raii/cerrojos",
+  "huella": "517b3553ba8eb42a15bbc91c3739f41d266e9061dfceaa43b7e2ddb159496baa",
+  "huellas": {
+    "manifiesto": "775f950de19a376ef631faae7d84ffb474399a93181a9122ebb4618ee59695a8",
+    "archivos": [
+      {
+        "nombre": "cerrojos.cpp",
+        "huella": "e5daf3d9e72c0c335deeabaf950ea090c2c01c990b7b566c8d9d682f19d8136c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:11:19.648Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cerrojos.cpp -o cerrojos && ./cerrojos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con guardián\ncapturada: no puede haber menos de cero\nel cerrojo está libre\na mano\ncapturada: no puede haber menos de cero\nel cerrojo sigue echado\n",
+      "errores": ""
+    }
+  ]
+}

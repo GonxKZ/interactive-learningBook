@@ -1,8 +1,8 @@
 {
   "id": "cinco-arquitecturas/pecera",
-  "huella": "74e425fa02442377a8571ff03c5926c6838ee17cef4ed516ce621a20761b8bfa",
+  "huella": "55cf46d7146d0590e33dfd53ecd97fa59b569b0212439a9bdb86a4a573402a7a",
   "huellas": {
-    "manifiesto": "5bb3545408d1ed0b34833eb3ca801aed4e8c68745eadfa0024c1e9aeb467f44a",
+    "manifiesto": "3385e4a2b9d2e6fce20d031ea4d0e39dbec8e75df281c36f2e2fcc05e022c422",
     "archivos": [
       {
         "nombre": "objetos.cpp",
@@ -51,11 +51,24 @@
       {
         "nombre": "pecera.cpp",
         "huella": "4f5bcc92287141d3cbf1e2d10a7feeb955d3d147d16d5a314dcb091461be34ef"
+      },
+      {
+        "nombre": "cuentas.cpp",
+        "huella": "db97543371b8eeaa0fe8e2f5334bb622a95e8341fbd5ce3a6430d234037643f9"
+      },
+      {
+        "nombre": "cuentas.sh",
+        "huella": "7603c0c96599bc136977d08c68af05634fff397426b7fcc714957036f7335c7d"
+      },
+      {
+        "nombre": "olvidos.sh",
+        "huella": "337907914d24f848887bd27cca3cdce143faee7781b502ef856b09b581181ef4"
       }
     ]
   },
-  "ejecutado": "2026-12-22T06:33:04.794Z",
+  "ejecutado": "2026-12-23T11:45:52.799Z",
   "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -95,11 +108,35 @@
       "errores": ""
     },
     {
+      "id": "fundidas",
+      "orden": "for juntas in off fast; do o=\"-O2 -march=x86-64-v3 -ffp-contract=$juntas\"; gcc -std=c23 $o -c tabla.c && g++ -std=c++23 $o pecera.cpp vecinas.cpp objetos.cpp variante.cpp campos.cpp ecs.cpp mezcla.cpp tabla.o -o fundidas && for p in objetos tabla; do echo \"$juntas $p $(./fundidas $p 200 20 2026 3 | sha256sum | cut -c1-16)\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "off objetos f76c99d074043a3c\noff tabla f76c99d074043a3c\nfast objetos 3260aa9410be7589\nfast tabla 3260aa9410be7589\n",
+      "errores": ""
+    },
+    {
       "id": "con-brasa",
       "orden": "gcc -std=c23 -O2 -Wall -Wextra -Werror -ffp-contract=off -DCON_BRASA=1 -DBYTES_FRIOS=32 -c tabla.c && g++ -std=c++23 -O2 -Wall -Wextra -Werror -ffp-contract=off -DCON_BRASA=1 -DBYTES_FRIOS=32 pecera.cpp vecinas.cpp objetos.cpp variante.cpp campos.cpp ecs.cpp mezcla.cpp tabla.o -o con-brasa && for p in objetos tabla variante campos ecs mezcla; do ./con-brasa $p 200 20 2026 4 | sha256sum; done | uniq -c",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "      6 11c3705cf3944a82e2ed6b17f4da39f1427ea65cacc542c1190f536778e27b91  -\n",
+      "errores": ""
+    },
+    {
+      "id": "cuentas",
+      "orden": "bash cuentas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "programa            peticiones   bytes  instrucciones  por tabla  líneas\nobjetos                   6001    66.7              47      1.00     1.21\nobjetos barajados         6001    66.7              47      1.00     1.57\ntabla en C                   1    60.0              64      1.00     0.94\nvariant                      1    60.0              44      0.00     0.94\nun array por campo          33    49.3              40      0.00     0.44\nECS                         29    60.0              50      0.00     0.94\n",
+      "errores": ""
+    },
+    {
+      "id": "olvidos",
+      "orden": "bash olvidos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "objetos   la clase                    no compila\nobjetos   crearla                     compila, y salen otras partículas\ntabla     su función                 no compila\ntabla     ponerla en la tabla         no compila\ntabla     su sitio en la unión       compila, y sale lo mismo\nvariante  la clase, y en el variant   no compila\nvariante  crearla                     compila, y salen otras partículas\ncampos    sus arrays                  no compila\ncampos    llenarlos                   compila, y salen otras partículas\ncampos    moverlos                    compila, y salen otras partículas\ncampos    leerlos                     compila, y salen otras partículas\ncampos    empujarlos                  compila, y salen otras partículas\necs       crear su tabla              compila, y salen otras partículas\n",
       "errores": ""
     }
   ]

@@ -1,0 +1,29 @@
+{
+  "id": "plantillas-de-clase/tamanos-del-instrumento",
+  "huella": "1eb089c4d0fb9aee67c6e9cea678ed540841737f92088095945f6f008acf39eb",
+  "huellas": {
+    "manifiesto": "17685352eb0a1db0525314550a53d956d0843ed50665fa75813d023e17eb3c5c",
+    "archivos": [
+      {
+        "nombre": "tamanos.cpp",
+        "huella": "24e602fbccd2824da52b77836d4b5e9ccbaacaefccf3abeaafc247cd048c05a4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T06:29:20.585Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "libstdcpp",
+      "orden": "g++ -std=c++23 -w tamanos.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bool | 1 1 | optional 2\nchar | 1 1 | optional 2\nshort | 2 2 | optional 4\nint | 4 4 | optional 8\ndouble | 8 8 | optional 16\nstring | 32 8 | optional 40\nchar | struct 1 1 | 0 | tuple 1 | 0 | variant 2\nint | struct 4 4 | 0 | tuple 4 | 0 | variant 8\nchar, int | struct 8 4 | 0 4 | tuple 8 | 4 0 | variant 8\nint, char | struct 8 4 | 0 4 | tuple 8 | 4 0 | variant 8\nint, double | struct 16 8 | 0 8 | tuple 16 | 8 0 | variant 16\nchar, string | struct 40 8 | 0 8 | tuple 40 | 32 0 | variant 40\nbool, bool | struct 2 1 | 0 1 | tuple 2 | 1 0 | variant 2\nchar, int, double | struct 16 8 | 0 4 8 | tuple 16 | 12 8 0 | variant 16\ndouble, int, char | struct 16 8 | 0 8 12 | tuple 16 | 8 4 0 | variant 16\nchar, double, char | struct 24 8 | 0 8 16 | tuple 24 | 16 8 0 | variant 16\ndouble, char, char | struct 16 8 | 0 8 9 | tuple 16 | 8 1 0 | variant 16\nshort, char, int | struct 8 4 | 0 2 4 | tuple 8 | 6 4 0 | variant 8\nint, string, bool | struct 48 8 | 0 8 40 | tuple 48 | 40 8 0 | variant 40\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/mitad-vacias",
+  "huella": "dcfdb319f58febb5a255f85d029b5b10ddf45558a39c550f7b75834cb24c5606",
+  "huellas": {
+    "manifiesto": "480110e105a002b87ce86e79b3c2f5f4ccfab4ed22582cdaddd66d1df02e5611",
+    "archivos": [
+      {
+        "nombre": "cadenas.cpp",
+        "huella": "adb55066c65114a2674f24d5485b35a914dfb2c39a157c7da168772741458084"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:01:43.093Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cadenas.cpp -o cadenas && ./cadenas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "claves en la casilla   casillas\n                   0     367989\n                   1     367544\n                   2     184218\n                   3      61346\n                   4      15215\n                   5       3092\n                   6        515\n                   7         76\n                   8          5\n",
+      "errores": ""
+    }
+  ]
+}

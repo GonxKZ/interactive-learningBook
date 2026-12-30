@@ -1,0 +1,29 @@
+{
+  "id": "salir-del-proceso/vuelta",
+  "huella": "3d5159cb1d7a80625afa0c53b1f03e85affcdc604c0fe17f796bfaa14ce7ad6e",
+  "huellas": {
+    "manifiesto": "c17ed7750328a1fd5fa01f59bd77c054173867b69901aec23033938259a0d1bb",
+    "archivos": [
+      {
+        "nombre": "vuelta.c",
+        "huella": "f9c25a2365d08cd787d3cfa9fe481654154f7b0217c26eae76b7c133b163a580"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:18.661Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 vuelta.c -o vuelta && ./vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 8 huecos: 4 5 6 7 0 1 2 3   contador = 4\n10 huecos: 2 3 4 5 0 1 2 3   contador = 4\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "jvm/cargadores",
+  "huella": "d10d571ecff9182c566edc48ebf2004e568659fded576e8e99550ef4851b5f92",
+  "huellas": {
+    "manifiesto": "c6cd3b3416fab617a18c83ef30b8c3e07931a3f829af632d6bad7e90533a9c7f",
+    "archivos": [
+      {
+        "nombre": "Quien.java",
+        "huella": "0003ad9384849f554c0368970166b1378b2624c9bb0f6916f4f830b85b61435d"
+      },
+      {
+        "nombre": "Propio.java",
+        "huella": "9744e029c29e53a0cab79848f53015ca38786270a21a8696efe8a17ccea5d529"
+      },
+      {
+        "nombre": "Punto.java",
+        "huella": "bc94a1ffdf53610d017af07f72ce80bd80b6d82aa11b0133aa4b7d4432d3d28c"
+      },
+      {
+        "nombre": "Dos.java",
+        "huella": "2f0361b4fc579b231338d0378c509f9610295d7d38e087d3c3e41b95c1100f5f"
+      },
+      {
+        "nombre": "Plano.java",
+        "huella": "41e929737b3b4ac88e1180a9d4d3c382e24ba4710df8480655892e4c51dbbf3f"
+      },
+      {
+        "nombre": "Cliente.java",
+        "huella": "97467175d933fa8eed0ee32452b1962eb6d082f598ea4b0e671c3bcc8a0a8b57"
+      },
+      {
+        "nombre": "Mezcla.java",
+        "huella": "2223a108da59abb916d9d0a278db52ea6ca5041f9c51ca48be47759fad12d8ff"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:38:42.140Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "quien",
+      "orden": "javac *.java && java Quien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "java.lang.String la ha cargado el de arranque\njava.sql.Driver  la ha cargado platform\nQuien            la ha cargado app\napp pregunta antes a platform\nplatform pregunta antes a el de arranque\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "java Dos",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "se llaman igual: true\nson la misma:    false\npunto número 2\npunto número 1\n",
+      "errores": "Exception in thread \"main\" java.lang.ClassCastException: Cannot cast Punto to Punto\n\tat java.base/java.lang.Class.cast(Class.java:4069)\n\tat Dos.main(Dos.java:13)\n"
+    },
+    {
+      "id": "mezcla",
+      "orden": "java Mezcla 2>&1 | sed 's/ @[0-9a-f]*//g'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dibuja el punto número 1\nException in thread \"main\" java.lang.LinkageError: loader constraint violation: when resolving method 'java.lang.String Plano.dibuja(Punto)' the class loader 'propio' of the current class, Cliente, and the class loader 'app' for the method's defining class, Plano, have different Class objects for the type Punto used in the signature (Cliente is in unnamed module of loader 'propio', parent loader 'app'; Plano is in unnamed module of loader 'app')\n\tat propio//Cliente.run(Cliente.java:2)\n\tat Mezcla.main(Mezcla.java:8)\n",
+      "errores": ""
+    }
+  ]
+}

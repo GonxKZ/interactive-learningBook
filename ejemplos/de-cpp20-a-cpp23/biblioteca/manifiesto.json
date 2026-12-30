@@ -1,0 +1,42 @@
+{
+  "id": "de-cpp20-a-cpp23/biblioteca",
+  "titulo": "Vistas, contenedores y lo que falta",
+  "archivos": [
+    "vistas.cpp",
+    "vida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra vistas.cpp -o vistas && ./vistas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de dos en dos"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vistas.cpp -o vistas && ./vistas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de dos en dos"
+        }
+      }
+    },
+    {
+      "id": "vida",
+      "titulo": "start_lifetime_as",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c vida.cpp 2>&1 | grep -m 1 error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "start_lifetime_as"
+      }
+    }
+  ],
+  "determinista": true
+}

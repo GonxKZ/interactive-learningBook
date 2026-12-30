@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/imposibles",
+  "huella": "44da9824768c6bf2cd0ba856c44492f3f63144266ca0ac651498616a7d3d1ee2",
+  "huellas": {
+    "manifiesto": "6c1d4714a7b91738985575346577039d8e6ccba84a7a92d765cb04b7ce3a7c60",
+    "archivos": [
+      {
+        "nombre": "imposibles.cpp",
+        "huella": "ca87f985480780e96be9bcddee3931f92a86ad1d06c9c144930c7bd53541c353"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:47.550Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c imposibles.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "imposibles.cpp:1:1: error: ‘f’ declared as function returning an array\n    1 | int f()[3];     // una función que devuelve un array\n      | ^~~\nimposibles.cpp:2:1: error: ‘g’ declared as function returning a function\n    2 | int g()(int);   // una función que devuelve una función\n      | ^~~\nimposibles.cpp:3:5: error: declaration of ‘t’ as array of functions\n    3 | int t[3]();     // un array de funciones\n      |     ^\nimposibles.cpp:4:6: error: declaration of ‘r’ as array of references\n    4 | int& r[3];      // un array de referencias\n      |      ^\nimposibles.cpp:5:7: error: cannot declare pointer to ‘int&’\n    5 | int&* q;        // un puntero a una referencia\n      |       ^\n"
+    },
+    {
+      "id": "gcc-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c imposibles.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "imposibles.cpp:1:6: error: function cannot return array type 'int[3]'\n    1 | int f()[3];     // una función que devuelve un array\n      |      ^\nimposibles.cpp:2:6: error: function cannot return function type 'int (int)'\n    2 | int g()(int);   // una función que devuelve una función\n      |      ^\nimposibles.cpp:3:6: error: 't' declared as array of functions of type 'int ()'\n    3 | int t[3]();     // un array de funciones\n      |      ^\nimposibles.cpp:4:7: error: 'r' declared as array of references of type 'int &'\n    4 | int& r[3];      // un array de referencias\n      |       ^\nimposibles.cpp:5:5: error: 'q' declared as a pointer to a reference of type 'int &'\n    5 | int&* q;        // un puntero a una referencia\n      |     ^\n5 errors generated.\n"
+    }
+  ]
+}

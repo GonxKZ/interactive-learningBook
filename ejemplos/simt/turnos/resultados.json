@@ -1,0 +1,37 @@
+{
+  "id": "simt/turnos",
+  "huella": "adcb0d8c0618c1c2358763fcca1048ed8c8183f5249ded88c2e096a7cf00ac43",
+  "huellas": {
+    "manifiesto": "0f608a58f946b963de59ce5541db42f69d3e4c7930b10dbaed08d2651ab79557",
+    "archivos": [
+      {
+        "nombre": "turnos.cu",
+        "huella": "62ebe6c737d978b80fca8e961ce0a1840dbfd39a8035d85e62bb40af2e7a2738"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:11:05.654Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.62
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 turnos.cu -o turnos && ./turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "warps    ciclos por   cuentas de warp\npor SM   cuenta       por ciclo\n     1       4.0           0.2\n     2       4.0           0.5\n     4       4.0           1.0\n     8       4.1           2.0\n    16       4.1           3.9\n    32       8.2           3.9\n    48      12.3           3.9\nnadie se retrasa hasta los 16 warps por SM\n",
+      "errores": ""
+    }
+  ]
+}

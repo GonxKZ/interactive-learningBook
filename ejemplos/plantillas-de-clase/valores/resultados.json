@@ -1,0 +1,90 @@
+{
+  "id": "plantillas-de-clase/valores",
+  "huella": "830051ba969ff0772044c3a361fe3f0837533da10dabdfd3328da44786d1ab65",
+  "huellas": {
+    "manifiesto": "24732fbb192a4a43fa086eb9a30a07333d255d6d67cd1819ae8960e410135b5b",
+    "archivos": [
+      {
+        "nombre": "bloque.cpp",
+        "huella": "d8bc630443e51d6cbff993dcb7a52000e42aab5e3a8d4f9e06060f28a860c9c5"
+      },
+      {
+        "nombre": "particula.cpp",
+        "huella": "146f71a7e5f190ae8251f5fab8fc03d29391db09b1e8f0d013fb554248d87b0d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:50:14.356Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bloque",
+      "orden": "g++ -std=c++23 -Wall -Wextra bloque.cpp -o bloque && ./bloque",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 5\n12 20\n",
+      "errores": ""
+    },
+    {
+      "id": "bloque-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bloque.cpp -o bloque && ./bloque",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 5\n12 20\n",
+      "errores": ""
+    },
+    {
+      "id": "mezclar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEZCLAR bloque.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bloque.cpp: In function ‘int main()’:\nbloque.cpp:15:13: error: no match for ‘operator=’ (operand types are ‘Bloque<int, 5>’ and ‘Bloque<int, 3>’)\n   15 |     cinco = tres;\n      |             ^~~~\nbloque.cpp:15:13: note: there are 2 candidates\nbloque.cpp:4:8: note: candidate 1: ‘constexpr Bloque<int, 5>& Bloque<int, 5>::operator=(const Bloque<int, 5>&)’\n    4 | struct Bloque {\n      |        ^~~~~~\nbloque.cpp:4:8: note: no known conversion for argument 1 from ‘Bloque<int, 3>’ to ‘const Bloque<int, 5>&’\nbloque.cpp:4:8: note: candidate 2: ‘constexpr Bloque<int, 5>& Bloque<int, 5>::operator=(Bloque<int, 5>&&)’\nbloque.cpp:4:8: note: no known conversion for argument 1 from ‘Bloque<int, 3>’ to ‘Bloque<int, 5>&&’\n"
+    },
+    {
+      "id": "mezclar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEZCLAR bloque.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bloque.cpp:15:11: error: no viable overloaded '='\n   15 |     cinco = tres;\n      |     ~~~~~ ^ ~~~~\nbloque.cpp:4:8: note: candidate function (the implicit copy assignment operator) not viable: no known conversion from 'Bloque<[...], 3>' to 'const Bloque<[...], 5>' for 1st argument\n    4 | struct Bloque {\n      |        ^~~~~~\nbloque.cpp:4:8: note: candidate function (the implicit move assignment operator) not viable: no known conversion from 'Bloque<[...], 3>' to 'Bloque<[...], 5>' for 1st argument\n    4 | struct Bloque {\n      |        ^~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DEJECUTAR bloque.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bloque.cpp: In function ‘int main()’:\nbloque.cpp:19:18: error: the value of ‘n’ is not usable in a constant expression\n   19 |     Bloque<int, n> otro{};\n      |                  ^\nbloque.cpp:18:9: note: ‘int n’ is not const\n   18 |     int n = tres.datos[0];\n      |         ^\nbloque.cpp:19:18: note: in template argument for type ‘int’\n   19 |     Bloque<int, n> otro{};\n      |                  ^\nbloque.cpp:19:20: warning: unused variable ‘otro’ [-Wunused-variable]\n   19 |     Bloque<int, n> otro{};\n      |                    ^~~~\n"
+    },
+    {
+      "id": "ejecutar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DEJECUTAR bloque.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bloque.cpp:19:17: error: non-type template argument is not a constant expression\n   19 |     Bloque<int, n> otro{};\n      |                 ^\nbloque.cpp:19:17: note: read of non-const variable 'n' is not allowed in a constant expression\nbloque.cpp:18:9: note: declared here\n   18 |     int n = tres.datos[0];\n      |         ^\n1 error generated.\n"
+    },
+    {
+      "id": "particula",
+      "orden": "g++ -std=c++23 -Wall -Wextra particula.cpp -o particula && ./particula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[6, 8] 32\n[6, 8, 9] 48\n",
+      "errores": ""
+    },
+    {
+      "id": "particula-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra particula.cpp -o particula && ./particula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[6, 8] 32\n[6, 8, 9] 48\n",
+      "errores": ""
+    }
+  ]
+}

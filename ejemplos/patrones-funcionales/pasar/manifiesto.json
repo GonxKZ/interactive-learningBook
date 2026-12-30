@@ -1,0 +1,9 @@
+{
+  "id": "patrones-funcionales/pasar",
+  "titulo": "Un criterio, pasado de tres maneras",
+  "archivos": ["criterios.hpp", "criterios.cpp", "cuenta.cpp", "cuesta.sh"],
+  "pasos": [
+    {"id": "cuesta", "titulo": "Contar mil marcas", "orden": "bash cuesta.sh", "espera": {"clase": "exito", "salida": {"contiene": "plantilla"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

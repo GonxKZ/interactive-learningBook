@@ -1,0 +1,29 @@
+{
+  "id": "defensas-de-memoria/por-turno",
+  "huella": "ae54286cf0e99db65c60c9ebff6bc7383bea10b0a0b667de49a01fd951351595",
+  "huellas": {
+    "manifiesto": "d21987425195cf13c6845eebef6f1c57f01771a3df05658757cdd5aae286a8c7",
+    "archivos": [
+      {
+        "nombre": "turno.c",
+        "huella": "ed474cef7470bc55cfde04f3a00383791736f98fa0dd2443effdfcc798bd459b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:36:20.653Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra turno.c -o turno && ./turno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el handle de ana vuelve a valer a la vez 262144\n",
+      "errores": ""
+    }
+  ]
+}

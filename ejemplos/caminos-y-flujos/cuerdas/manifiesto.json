@@ -1,0 +1,22 @@
+{
+  "id": "caminos-y-flujos/cuerdas",
+  "titulo": "Un mapa hecho con cuerdas",
+  "archivos": [
+    "mapa.hpp",
+    "cuerdas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "colgar",
+      "titulo": "Colgado de Haya",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuerdas.cpp -o cuerdas && ./cuerdas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Alba queda 20 por debajo de Haya"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

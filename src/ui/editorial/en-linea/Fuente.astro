@@ -3,14 +3,17 @@
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceObligatorio } from '../alcance.ts';
+import { conSusMarcas, sinMarcas } from '../copiados.ts';
 
 interface Props {
   recurso: IdRecurso;
   lugar?: string;
 }
-const { recurso, lugar } = Astro.props;
+const { recurso } = Astro.props;
+const lugar = Astro.props.lugar === undefined ? undefined : conSusMarcas(Astro.props.lugar);
 const obra = alcanceObligatorio(Astro.locals, 'Fuente').libro.biblioteca.recursos.get(recurso);
 const elemento: Elemento = `recurso:${recurso}`;
 ---
-<a class="ed-ficha-fuente" href={direccionDe(elemento, import.meta.env.BASE_URL)} data-abre={elemento} data-elemento={elemento} data-lugar={lugar} data-senalable>{obra?.titulo ?? recurso}{lugar === undefined ? '' : `, ${lugar}`}</a>
+<a class="ed-ficha-fuente" href={direccionDe(elemento, import.meta.env.BASE_URL)} data-abre={elemento} data-elemento={elemento} data-lugar={lugar === undefined ? undefined : sinMarcas(lugar)} data-senalable>{obra?.titulo ?? recurso}{lugar !== undefined && <>, <Marcado texto={lugar} /></>}</a>

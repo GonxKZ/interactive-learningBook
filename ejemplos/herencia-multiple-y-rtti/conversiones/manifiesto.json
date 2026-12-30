@@ -1,0 +1,44 @@
+{
+  "id": "herencia-multiple-y-rtti/conversiones",
+  "titulo": "Lo que contesta dynamic_cast",
+  "archivos": [
+    "conversiones.cpp",
+    "traducir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "De lado, hacia abajo y al principio",
+      "orden": "g++ -std=c++23 -Wall -Wextra conversiones.cpp -o conversiones && ./conversiones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::bad_cast"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Lo que escribe GCC",
+      "orden": "g++ -std=c++23 -O2 -c traducir.cpp && objdump -d -M intel --no-show-raw-insn -r -C traducir.o | sed -n '/<de_lado/,/__dynamic_cast/p;/<al_principio/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "__dynamic_cast"
+        }
+      }
+    },
+    {
+      "id": "final",
+      "titulo": "Hacia una clase final, con Clang",
+      "orden": "clang++ -std=c++23 -O2 -c traducir.cpp && objdump -d -M intel --no-show-raw-insn -r -C traducir.o | sed -n '/<a_una_final/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vtable for Hoja"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

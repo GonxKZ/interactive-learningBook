@@ -1,0 +1,29 @@
+{
+  "id": "patrones-paralelos/saltos",
+  "huella": "528be8352c5adb20425434a0d2cd09f2edf952b4c0001a4e39a0bc22553881a9",
+  "huellas": {
+    "manifiesto": "45869ed9b89abb1dcfdc5d84a7bf5bc07c3e20591130793b5f5a128941085e7d",
+    "archivos": [
+      {
+        "nombre": "saltos.cpp",
+        "huella": "f2ec8aadf83d822f859f38ba7ea0b5467e34dc28c48c8fb38fbe948f8e755e24"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:48:15.883Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "saltos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 saltos.cpp -o saltos && ./saltos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar    A→D 1  B→E 1  C→A 1  D→G 1  E→C 1  F→- 0  G→H 1  H→F 1\nsalto 1       A→G 2  B→C 2  C→D 2  D→H 2  E→A 2  F→- 0  G→F 2  H→- 1\nsalto 2       A→F 4  B→D 4  C→H 4  D→- 3  E→G 4  F→- 0  G→- 2  H→- 1\nsalto 3       A→- 4  B→- 7  C→- 5  D→- 3  E→- 6  F→- 0  G→- 2  H→- 1\n",
+      "errores": ""
+    }
+  ]
+}

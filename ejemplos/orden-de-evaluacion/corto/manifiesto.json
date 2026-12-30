@@ -1,0 +1,32 @@
+{
+  "id": "orden-de-evaluacion/corto",
+  "titulo": "Dos operandos que hablan",
+  "archivos": [
+    "corto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El de siempre y uno sobrecargado",
+      "orden": "g++ -std=c++23 -Wall -Wextra corto.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llave -> false\nllave puerta -> false"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Los dos, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra corto.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llave puerta -> false"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

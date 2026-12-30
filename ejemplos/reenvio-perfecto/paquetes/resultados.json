@@ -1,0 +1,98 @@
+{
+  "id": "reenvio-perfecto/paquetes",
+  "huella": "e03aac712fc89635a458ec79a8d1e0e2b32bc6f4f268997b85d7fc34e31ea3b4",
+  "huellas": {
+    "manifiesto": "3fa8a2bb27c7aa4e86198bbf0fa560895f6b519d77ed143c8b349c9373476b83",
+    "archivos": [
+      {
+        "nombre": "maleta.hpp",
+        "huella": "fb54f99bdd42c905d7a91e821fe40f1a5b1c4f08761bece1440ae4338669e7ee"
+      },
+      {
+        "nombre": "crear.cpp",
+        "huella": "b5ddb608646e712b611ccfbec99b40cc2b8a557089e75bf1517718b093a8f381"
+      },
+      {
+        "nombre": "emplace.cpp",
+        "huella": "928ed1e925fb0c687a860d0a1e052d4af78ac816b27e8b845996e7fca9603ff5"
+      },
+      {
+        "nombre": "diez.cpp",
+        "huella": "44d70c11692428af92299034c7f3e5dcf3f44e5430a2778538b566d9fc01b31d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:06:07.917Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "crear",
+      "orden": "g++ -std=c++23 -Wall -Wextra crear.cpp -o crear && ./crear",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "movida a Lugo, y quedan 9 billetes\n",
+      "errores": ""
+    },
+    {
+      "id": "crear-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra crear.cpp -o crear && ./crear",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "movida a Lugo, y quedan 9 billetes\n",
+      "errores": ""
+    },
+    {
+      "id": "emplace",
+      "orden": "g++ -std=c++23 -Wall -Wextra emplace.cpp -o emplace && ./emplace",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "push_back:    movida \nemplace_back: \npush_back:    copiada \nemplace_back: copiada \n",
+      "errores": ""
+    },
+    {
+      "id": "emplace-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra emplace.cpp -o emplace && ./emplace",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "push_back:    movida \nemplace_back: \npush_back:    copiada \nemplace_back: copiada \n",
+      "errores": ""
+    },
+    {
+      "id": "diez",
+      "orden": "g++ -std=c++23 -Wall -Wextra diez.cpp -o diez && ./diez",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[[0, 0, 0]]\n",
+      "errores": ""
+    },
+    {
+      "id": "diez-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra diez.cpp -o diez && ./diez",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[[0, 0, 0]]\n",
+      "errores": ""
+    },
+    {
+      "id": "push",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPUSH diez.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "diez.cpp: In function ‘int main()’:\ndiez.cpp:9:20: error: no matching function for call to ‘std::vector<std::vector<int> >::push_back(int)’\n    9 |     filas.push_back(3);\n      |     ~~~~~~~~~~~~~~~^~~\ndiez.cpp:9:20: note: there are 2 candidates\nIn file included from /usr/include/c++/15/vector:68,\n                 from diez.cpp:2:\n/usr/include/c++/15/bits/stl_vector.h:1416:7: note: candidate 1: ‘constexpr void std::vector< <template-parameter-1-1>, <template-parameter-1-2> >::push_back(const value_type&) [with _Tp = std::vector<int>; _Alloc = std::allocator<std::vector<int> >; value_type = std::vector<int>]’\n 1416 |       push_back(const value_type& __x)\n      |       ^~~~~~~~~\n/usr/include/c++/15/bits/stl_vector.h:1416:35: note: no known conversion for argument 1 from ‘int’ to ‘const std::vector<std::vector<int> >::value_type&’ {aka ‘const std::vector<int>&’}\n 1416 |       push_back(const value_type& __x)\n      |                 ~~~~~~~~~~~~~~~~~~^~~\n/usr/include/c++/15/bits/stl_vector.h:1433:7: note: candidate 2: ‘constexpr void std::vector< <template-parameter-1-1>, <template-parameter-1-2> >::push_back(value_type&&) [with _Tp = std::vector<int>; _Alloc = std::allocator<std::vector<int> >; value_type = std::vector<int>]’\n 1433 |       push_back(value_type&& __x)\n      |       ^~~~~~~~~\n/usr/include/c++/15/bits/stl_vector.h:1433:30: note: no known conversion for argument 1 from ‘int’ to ‘std::vector<std::vector<int> >::value_type&&’ {aka ‘std::vector<int>&&’}\n 1433 |       push_back(value_type&& __x)\n      |                 ~~~~~~~~~~~~~^~~\n"
+    },
+    {
+      "id": "push-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPUSH diez.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "diez.cpp:9:11: error: no matching member function for call to 'push_back'\n    9 |     filas.push_back(3);\n      |     ~~~~~~^~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_vector.h:1416:7: note: candidate function not viable: no known conversion from 'int' to 'const value_type' (aka 'const std::vector<int>') for 1st argument\n 1416 |       push_back(const value_type& __x)\n      |       ^         ~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_vector.h:1433:7: note: candidate function not viable: no known conversion from 'int' to 'value_type' (aka 'std::vector<int>') for 1st argument\n 1433 |       push_back(value_type&& __x)\n      |       ^         ~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

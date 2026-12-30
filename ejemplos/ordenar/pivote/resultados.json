@@ -1,0 +1,29 @@
+{
+  "id": "ordenar/pivote",
+  "huella": "dd77dc83b8513080d30e528a2363902de9db9624a579061302dd4c67275061cd",
+  "huellas": {
+    "manifiesto": "8dffe448e2a8598ff3aaeb18253d3156ca6b180d268a4c57d33111e82e776b50",
+    "archivos": [
+      {
+        "nombre": "pivote.cpp",
+        "huella": "a5f830f83e4509999daae893f4ea2aef447fe081ceeb92fea4903b8559683fa5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:58:49.334Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pivote.cpp -o pivote && ./pivote",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    n   el primero   n(n-1)/2   al azar: la mejor   de media   la peor   2n·ln n\n  100         4950       4950                 528        646       881       921\n 1000       499500     499500                9368      11003     14090     13816\n10000     49995000   49995000              141948     155586    184908    184207\n",
+      "errores": ""
+    }
+  ]
+}

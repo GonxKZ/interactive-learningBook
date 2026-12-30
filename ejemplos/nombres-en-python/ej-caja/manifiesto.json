@@ -1,0 +1,33 @@
+{
+  "id": "nombres-en-python/ej-caja",
+  "titulo": "Dos cajas que comparten lo de dentro",
+  "archivos": [
+    "mala.py",
+    "buena.py"
+  ],
+  "pasos": [
+    {
+      "id": "mala",
+      "titulo": "La clase con el fallo",
+      "orden": "python3 mala.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[3] [3]\n[0, 3, 8]"
+        }
+      }
+    },
+    {
+      "id": "buena",
+      "titulo": "La clase arreglada",
+      "orden": "python3 buena.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[3] []\n[0, 3] [0, 3, 8]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

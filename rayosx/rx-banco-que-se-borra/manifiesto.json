@@ -1,0 +1,35 @@
+{
+  "id": "rx-banco-que-se-borra",
+  "titulo": "Un cronómetro sin nada en medio",
+  "archivo": "banco.c",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=gnu23 -O2 -fno-pic -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "int64_t sin_usar(int n) {",
+      "texto": "El argumento `n` no aparece en el ensamblador. Da igual cuántas vueltas se pidan."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "sin_usar:",
+      "texto": "Mira el reloj, lo vuelve a mirar y resta. Del bucle no queda ninguna instrucción."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "__asm__ volatile(\"\" : : \"r\"(suma));",
+      "texto": "Es un trozo de ensamblador vacío que pide `suma` en un registro. Para dársela hay que calcularla."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "imul",
+      "texto": "El producto de cada vuelta. Aquí el bucle está entero."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "categorias-de-valor/con-nombre",
+  "titulo": "Guardar lo que llega por `&&`",
+  "archivos": [
+    "lista.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sin std::move",
+      "orden": "g++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ha copiado"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Con std::move",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DBIEN lista.cpp -o lista && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ha movido"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

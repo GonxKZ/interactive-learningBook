@@ -1,0 +1,32 @@
+{
+  "id": "plantillas-de-clase/productos",
+  "titulo": "Dónde cae cada parte",
+  "determinista": true,
+  "archivos": [
+    "productos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "productos",
+      "titulo": "Tres maneras de llevar un `char`, un `int` y un `double`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra productos.cpp -o productos && ./productos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tuple  16 bytes: 12 8 0"
+        }
+      }
+    },
+    {
+      "id": "productos-clang",
+      "titulo": "Tres maneras de llevar un `char`, un `int` y un `double`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra productos.cpp -o productos && ./productos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tuple  16 bytes: 12 8 0"
+        }
+      }
+    }
+  ]
+}

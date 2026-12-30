@@ -1,0 +1,75 @@
+{
+  "id": "evaluar-al-compilar/orden",
+  "titulo": "Dos archivos y una variable que llega tarde",
+  "archivos": [
+    "reglas.cpp",
+    "partida.cpp",
+    "pedido.cpp",
+    "arreglo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bien",
+      "titulo": "Primero las reglas",
+      "orden": "g++ -std=c++23 -Wall -Wextra reglas.cpp partida.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vidas 3, corazones 6"
+        }
+      }
+    },
+    {
+      "id": "mal",
+      "titulo": "Primero la partida",
+      "orden": "g++ -std=c++23 -Wall -Wextra partida.cpp reglas.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vidas 3, corazones 0"
+        }
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Primero la partida, en Clang con -O2",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 partida.cpp reglas.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vidas 3, corazones 6"
+        }
+      }
+    },
+    {
+      "id": "pedido",
+      "titulo": "Con constinit, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c pedido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not have a constant initializer"
+      }
+    },
+    {
+      "id": "pedido-gcc",
+      "titulo": "Con constinit, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c pedido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not have a constant initializer"
+      }
+    },
+    {
+      "id": "arreglo",
+      "titulo": "Con constinit y una función constexpr, en los dos órdenes",
+      "orden": "for o in \"arreglo.cpp partida.cpp\" \"partida.cpp arreglo.cpp\"; do g++ -std=c++23 -Wall -Wextra $o -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vidas 3, corazones 6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

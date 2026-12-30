@@ -1,0 +1,70 @@
+{
+  "id": "referencias/envoltorio",
+  "huella": "54585c89af0ea79a2380a906072136fe3caa3e417c75216f5675747188407fb5",
+  "huellas": {
+    "manifiesto": "0fb7fdbc0204bba3b7b5e1ee28439705b2a3a438cb3d3ac3da3f2ea577609c95",
+    "archivos": [
+      {
+        "nombre": "envoltorio.cpp",
+        "huella": "d3193414eb3a1ed7ae86686e5d144a8d742638187425c3220f732e1829611884"
+      },
+      {
+        "nombre": "vector.cpp",
+        "huella": "33bda820211ceb71c8b36446b23cf1e97e8ce7a8adaffb55c7e53ba20109ef84"
+      },
+      {
+        "nombre": "hilo.cpp",
+        "huella": "b7bb5a2bbc86eb27d02f40db5d6fab8337f331855078d21ff3843c1ac0563501"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:49:22.654Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra envoltorio.cpp -o envoltorio && ./envoltorio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11 20 20 | 11 20\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra envoltorio.cpp -o envoltorio && ./envoltorio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11 20 20 | 11 20\n",
+      "errores": ""
+    },
+    {
+      "id": "vector",
+      "orden": "g++ -std=c++23 -c vector.cpp 2>&1 | grep -om1 \"error: .*\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "error: forming pointer to reference type ‘int&’\n",
+      "errores": ""
+    },
+    {
+      "id": "hilo",
+      "orden": "g++ -std=c++23 -Wall -Wextra hilo.cpp -o hilo && ./hilo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": ""
+    },
+    {
+      "id": "hilo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra hilo.cpp -o hilo && ./hilo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": ""
+    }
+  ]
+}

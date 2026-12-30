@@ -1,0 +1,29 @@
+{
+  "id": "memoria-compartida-de-gpu/sesenta-y-cuatro",
+  "huella": "631813656fa6547fdd6177343bdb962a3b937ad40c79928644fe94f13aefb931",
+  "huellas": {
+    "manifiesto": "689f178e4c83bfcbf2279aced192f2b84de93e1249859e125fa611c86a1f14e4",
+    "archivos": [
+      {
+        "nombre": "pasadas.cpp",
+        "huella": "b0deacffade10a7e51f02ebee30f60e07717e8d7b9e9bf58716afee594916706"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:02:20.677Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++20 -O2 -Wall pasadas.cpp -o pasadas && ./pasadas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           por filas   por columnas   palabras\nseguido    1           32             4096 en 4096\nrelleno    1           1              4096 en 4159\nXOR        1           1              4096 en 4096\n",
+      "errores": ""
+    }
+  ]
+}

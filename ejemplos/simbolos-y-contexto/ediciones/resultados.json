@@ -1,0 +1,32 @@
+{
+  "id": "simbolos-y-contexto/ediciones",
+  "huella": "49a6fd953cf846385bd79fd717e5503be3022d86320fc4a1aa525f3f23c57666",
+  "huellas": {
+    "manifiesto": "6bb892daf1c890f690c2a9b300ab62f39eaa1abfee60e9f876e064b9a2c18a7e",
+    "archivos": [
+      {
+        "nombre": "construcciones.cpp",
+        "huella": "18e3b948d9e135469b5e743dc14fc3c37b1c9dce2385f1c1774633a785b63d61"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "e82ce392ee24ce7e41e3b29cfa1c4695a775f2c43e7a106ca8e221cd04affa7f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:41:26.471Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "sh probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos angulos        C++11  C++11\ndoble ampersand    C++11  C++11\nthis ampersand     C++11  C++11\ndecltype           C++11  C++11\nllaves             C++11  C++11\nlambda             C++11  C++11\natributo           C++11  C++11\nvarios indices     C++23  C++23\nligadura           C++17  C++17\nfor de rango       C++11  C++11\nbits con valor     C++20  C++20\nretorno final      C++11  C++11\nguia               C++17  C++17\npaquete            C++11  C++11\npliegue            C++17  C++17\nindice de paquete  C++26  C++26\nrequisito          C++20  C++20\nespacio anidado    C++17  C++17\nespacio inline     C++11  C++11\nalias con using    C++11  C++11\n",
+      "errores": ""
+    }
+  ]
+}

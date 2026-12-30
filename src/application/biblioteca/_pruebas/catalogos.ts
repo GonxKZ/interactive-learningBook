@@ -47,6 +47,10 @@ export const SEIS_OBRAS: CatalogoCompacto = {
       { clave: '1', etiqueta: 'Ascendente' },
       { clave: '2', etiqueta: 'Descendente' },
     ],
+    capitulo: [
+      { clave: 'que-es-calcular', etiqueta: '¿Qué puede calcular una máquina?' },
+      { clave: 'ocurre-antes', etiqueta: '¿Quién llegó antes?' },
+    ],
   },
   miembros: {
     carpeta: [[0, 1], [1, 2, 3], [4], [5]],
@@ -61,6 +65,10 @@ export const SEIS_OBRAS: CatalogoCompacto = {
     ruta: [
       [1, 0],
       [5, 3, 0],
+    ],
+    capitulo: [
+      [0, 4],
+      [1, 2, 3],
     ],
   },
   obras: {

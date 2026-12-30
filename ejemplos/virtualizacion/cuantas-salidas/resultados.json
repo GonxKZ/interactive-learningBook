@@ -1,0 +1,60 @@
+{
+  "id": "virtualizacion/cuantas-salidas",
+  "huella": "108c41960960e30611e2885a1de2d5a312d0d8f3d223db88e18d1dc100022e5f",
+  "huellas": {
+    "manifiesto": "b999c9375fc7158d169d1b9991016cbdad70d72ee7b4762aadc3b7dff375e57b",
+    "archivos": [
+      {
+        "nombre": "maquina.h",
+        "huella": "09fb4db886dce386843410465c052a7dd6085df24b039b1306c3206f62ea7b6f"
+      },
+      {
+        "nombre": "sumar.s",
+        "huella": "b69ca21ff946cdd34517eb6161419622a471f4369c113b78473316a3de6294f8"
+      },
+      {
+        "nombre": "preguntar.s",
+        "huella": "1e067273ffb6aa1c919ec387af1a7ce6634c4273860fed95743fe08f0f2f3820"
+      },
+      {
+        "nombre": "apuntar.s",
+        "huella": "a81daeaea4488ba1b695b1845bb5e36b9c7df41846835449f4944c3be5b26ee1"
+      },
+      {
+        "nombre": "contar.c",
+        "huella": "af6223a8a3b407d68c53f3a43497a6de4a312187ca43a960dc7c1a633aa46ad2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:55:21.382Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 61.3
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for x in sumar preguntar apuntar; do as $x.s -o $x.o && objcopy -O binary $x.o $x.bin; done && gcc -std=c23 -Wall -O2 contar.c -o contar && ./contar && echo && ./contar && echo && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    6 salidas, un millón de sumas\n 1009 salidas, mil veces cpuid\n    6 salidas, 512 entradas en su tabla\n\n   11 salidas, un millón de sumas\n 1006 salidas, mil veces cpuid\n    6 salidas, 512 entradas en su tabla\n\n    7 salidas, un millón de sumas\n 1008 salidas, mil veces cpuid\n    6 salidas, 512 entradas en su tabla\n",
+      "errores": ""
+    },
+    {
+      "id": "npt",
+      "orden": "cat /sys/module/kvm_amd/parameters/npt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Y\n",
+      "errores": ""
+    }
+  ]
+}

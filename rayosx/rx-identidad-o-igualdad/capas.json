@@ -1,0 +1,25 @@
+{"id":"rx-identidad-o-igualdad","huella":"f036b5842356d2ec4586f7a91fae61b0c5a2fdea0fe14c64a462a31759a16aa5","huellas":{"manifiesto":"3a89ed7dc61d526489cbcf78182299c32bfdf074488987e6efbdd1f828891ef7","archivos":[{"nombre":"preguntas.py","huella":"a2c4f21e3cb70696c6fdd3601e890946971433b401a6e6eecfaa8a25899a13ea"}]},"generado":"2026-12-22T23:48:41.528Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","python3":"Python 3.14.4"},"capas":[
+{"id":"bytecode","profundidad":"intermedia","variante":"CPython 3.14","gramatica":"texto","procedencia":{"clase":"generada","orden":"python3 -m dis preguntas.py"},"lineas":[
+{"texto":"      RESUME                   0","origenes":[]},
+{"texto":"      LOAD_CONST               0 (<code object el_mismo>)","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":19}]},
+{"texto":"      MAKE_FUNCTION","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":19}]},
+{"texto":"      STORE_NAME               0 (el_mismo)","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":19}]},
+{"texto":"      LOAD_CONST               1 (<code object iguales>)","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":18}]},
+{"texto":"      MAKE_FUNCTION","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":18}]},
+{"texto":"      STORE_NAME               1 (iguales)","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":18}]},
+{"texto":"      LOAD_CONST               2 (None)","origenes":[]},
+{"texto":"      RETURN_VALUE","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"Disassembly of <code object el_mismo>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":19}]},
+{"texto":"      RESUME                   0","origenes":[]},
+{"texto":"      LOAD_FAST_BORROW_LOAD_FAST_BORROW 1 (a, b)","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":13},{"linea":2,"columna":17,"lineaFinal":2,"columnaFinal":18}]},
+{"texto":"      IS_OP                    0 (is)","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":18}]},
+{"texto":"      RETURN_VALUE","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":18}]},
+{"texto":"","origenes":[]},
+{"texto":"Disassembly of <code object iguales>:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":18}]},
+{"texto":"      RESUME                   0","origenes":[]},
+{"texto":"      LOAD_FAST_BORROW_LOAD_FAST_BORROW 1 (a, b)","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":13},{"linea":6,"columna":17,"lineaFinal":6,"columnaFinal":18}]},
+{"texto":"      COMPARE_OP              72 (==)","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":18}]},
+{"texto":"      RETURN_VALUE","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":18}]}
+]}
+]}

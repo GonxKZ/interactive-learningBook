@@ -1,0 +1,32 @@
+{
+  "id": "mover/nombres",
+  "titulo": "Cien nombres en un vector",
+  "archivos": [
+    "nombres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin movimientos",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombres.cpp -o nombres && ./nombres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "227 reservas"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con movimientos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DMOVER -fsanitize=address nombres.cpp -o nombres && ./nombres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100 reservas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

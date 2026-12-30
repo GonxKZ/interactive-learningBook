@@ -1,0 +1,38 @@
+{
+  "id": "compilacion-jit/vuelve",
+  "huella": "5ee508c6e7162dac4ce0d9bf1599af28fa7d4c122b5d8ecd944fd2f97bdf78a5",
+  "huellas": {
+    "manifiesto": "e3a43e47509592e768973478e0f90092f0bb12ed3153824727f0e3a35a7b7923",
+    "archivos": [
+      {
+        "nombre": "Vuelve.java",
+        "huella": "09215c72931737e2b0d560dbb0051ce4896717f11b5cf2b721eba6e4c60616d0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:11:45.356Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "vuelve",
+      "orden": "javac Vuelve.java && java -Xbatch Vuelve",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Vec[x=1944.0, y=1.0]\n",
+      "errores": ""
+    },
+    {
+      "id": "crea",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+TraceDeoptimization Vuelve | grep -A3 'TRAP.*prueba' | sed -E 's/ *(pc|relative_pc|debug_id|compile_id|thread|unloaded_class_index)=[^ ]*//g; s/ *\\(@0x[^)]*\\)//g; s/ in thread 0x.*//; s/<0x[0-9a-f]*> //' | grep -E 'TRAP|REALLOC|object'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "UNCOMMON TRAP method=Vuelve.prueba(DZ)D  bci=11 compiler=c2 reason=unstable_if action=reinterpret\nREALLOC OBJECTS\n     object of type 'Vuelve$Vec' allocated (32 bytes)\n",
+      "errores": ""
+    }
+  ]
+}

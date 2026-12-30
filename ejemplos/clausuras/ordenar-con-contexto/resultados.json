@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/ordenar-con-contexto",
+  "huella": "7c1afc6679c5095fcb1b339df22bb55e67aa44c02c438267a65c707a9c7ac366",
+  "huellas": {
+    "manifiesto": "db7aabf06df13cb45633b92c82775c48d0501d44e2066eb4e2cd16dc5f045c7d",
+    "archivos": [
+      {
+        "nombre": "cerca.c",
+        "huella": "c77e57c0aa5593d1d31205ca0cb298ecb0b82a29863402c9d38f77717b050156"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:50:52.035Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra cerca.c -o cerca -lm && ./cerca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 7 2 9 1 \n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "nombres-en-python/iterar",
+  "huella": "1b672a69ddfb59be4949f6a89582442a272c8f45c9aa5a215e59306b35d47d13",
+  "huellas": {
+    "manifiesto": "930d0a6147e2445eb858086b543553e30ff839d75e38693213110ad38643649a",
+    "archivos": [
+      {
+        "nombre": "a-mano.py",
+        "huella": "36d4451e2d843c7f77225690b381502aa323eaea7acffd79cc6a37088e5785bf"
+      },
+      {
+        "nombre": "una-vez.py",
+        "huella": "d8a464e015db548ce6f6c1ec6a90740c4af3313b89964e9092785fd67aac69ca"
+      },
+      {
+        "nombre": "dos.py",
+        "huella": "02fe1b6dab84e040b3f4ded3b3c0874b7c8560263e18f5dffcd329b61d8101ad"
+      },
+      {
+        "nombre": "quitar.py",
+        "huella": "2bec38e5821de3d5434bb4107aff91188eee67a2d9e3b884eadf4a145edc88e0"
+      },
+      {
+        "nombre": "pasos.py",
+        "huella": "0f5d4c6f72a8864bd093ae6f853cd8fba0b2957c2393803e4628bf5ec16e6c2d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:39.048Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "a-mano",
+      "orden": "python3 a-mano.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n3\n0\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "una-vez",
+      "orden": "python3 una-vez.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rápidas: 2\nquietas: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "python3 dos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 3 0\niter(caja) da uno nuevo: True\niter(uno) da el mismo:   True\n",
+      "errores": ""
+    },
+    {
+      "id": "quitar",
+      "orden": "python3 quitar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[-2, 3, 5]\n",
+      "errores": ""
+    },
+    {
+      "id": "pasos",
+      "orden": "python3 pasos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n3\n6\n9\n",
+      "errores": ""
+    }
+  ]
+}

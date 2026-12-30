@@ -1,0 +1,78 @@
+{
+  "id": "conceptos/clausula",
+  "huella": "f836af47e7113ff617a0742be579a6c5ce416379fede4449b4bdc64a7c204332",
+  "huellas": {
+    "manifiesto": "bae05abb5b541eb928fc3de3f1ffda1278ab8c0a0e83a9169e51b83263eed444",
+    "archivos": [
+      {
+        "nombre": "clausula.cpp",
+        "huella": "50958e57ca906af8bf630b5728042c1bef93f9c2f29709454efdc074c873e600"
+      },
+      {
+        "nombre": "sin-parentesis.cpp",
+        "huella": "3b1142415e8de7eeb24626c3d412ef356df290f9b85092d149c269857c59ee95"
+      },
+      {
+        "nombre": "fuera.cpp",
+        "huella": "a8236f66ef0e4244d4d67d204ad8b8a4452485895ba7bdba910df4f3f3c9a0f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:30:26.193Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clausula",
+      "orden": "g++ -std=c++23 -Wall -Wextra clausula.cpp -o clausula && ./clausula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\ntictic\nno se suma\n",
+      "errores": ""
+    },
+    {
+      "id": "clausula-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra clausula.cpp -o clausula && ./clausula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\ntictic\nno se suma\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-parentesis",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-parentesis.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-parentesis.cpp:2:24: error: expression must be enclosed in parentheses\n    2 |     requires sizeof(T) <= 8\n      |              ~~~~~~~~~~^~~~\n      |              (             )\n"
+    },
+    {
+      "id": "sin-parentesis-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-parentesis.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-parentesis.cpp:2:24: error: parentheses are required around this expression in a requires clause\n    2 |     requires sizeof(T) <= 8\n      |              ~~~~~~~~~~^~~~\n      |              (             )\n1 error generated.\n"
+    },
+    {
+      "id": "fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera.cpp:1:48: error: invalid operands of types ‘int*’ and ‘int*’ to binary ‘operator+’\n    1 | constexpr bool se_suman = requires(int* p) { p + p; };\n      |                                              ~ ^ ~\n      |                                              |   |\n      |                                              |   int*\n      |                                              int*\n"
+    },
+    {
+      "id": "fuera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera.cpp:1:48: error: invalid operands to binary expression ('int *' and 'int *')\n    1 | constexpr bool se_suman = requires(int* p) { p + p; };\n      |                                              ~ ^ ~\n1 error generated.\n"
+    }
+  ]
+}

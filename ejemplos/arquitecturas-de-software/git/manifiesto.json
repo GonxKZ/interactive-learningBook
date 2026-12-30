@@ -1,0 +1,24 @@
+{
+  "id": "arquitecturas-de-software/git",
+  "titulo": "Un proceso para cada pregunta, o uno para todas",
+  "archivos": [
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Doscientos objetos de un repositorio",
+      "orden": "bash contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sale lo mismo"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": false
+}

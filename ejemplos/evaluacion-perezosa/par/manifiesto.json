@@ -1,0 +1,33 @@
+{
+  "id": "evaluacion-perezosa/par",
+  "titulo": "Hasta dónde se calcula",
+  "archivos": [
+    "cuanto.py",
+    "media.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuanto",
+      "titulo": "Una lista y sus nodos",
+      "orden": "python3 cuanto.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pedir el segundo elemento da 4"
+        }
+      }
+    },
+    {
+      "id": "media",
+      "titulo": "La media, con un par pendiente",
+      "orden": "python3 media.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la media es 49999.5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -15,10 +15,14 @@ export function escapar(texto: string): string {
   return texto.replace(/[&<>"]/gu, (caracter) => ESCAPES[caracter] ?? caracter);
 }
 
+/** El navegador parte una línea detrás de cada guion, y la flecha de `p->x` es una sola cosa. */
+const sinPartirFlechas = (html: string): string =>
+  html.replaceAll('-&gt;', '<span class="junto">-&gt;</span>');
+
 export function trozosHtml(trozos: readonly (TrozoColoreado | TrozoMarcado)[]): string {
   return trozos
     .map((trozo) => {
-      const texto = escapar(trozo.texto);
+      const texto = sinPartirFlechas(escapar(trozo.texto));
       const coloreado = trozo.clase === null ? texto : `<span class="tk-${trozo.clase}">${texto}</span>`;
       return 'marcado' in trozo && trozo.marcado
         ? `<mark class="codigo-palabra">${coloreado}</mark>`

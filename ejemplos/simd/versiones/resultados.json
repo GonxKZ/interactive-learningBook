@@ -1,0 +1,61 @@
+{
+  "id": "simd/versiones",
+  "huella": "d47432c237bf1e97150e35cb52ace8968f3471e49bbe3229f216daed80b32ec6",
+  "huellas": {
+    "manifiesto": "74615c45082e9e47af56405d9164fd50b9022c43b47351848263186fbc400a2c",
+    "archivos": [
+      {
+        "nombre": "sumas.cpp",
+        "huella": "545779bd9b4c61acfaab2ea8a0940f118c3d782c0ff6c2b985f3603eef142826"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "2be46fe3cf9ff69dfa7568628572145c5c71398390ff2171258d6703e8a0ce90"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "70e5b9885d361dbaaac37b7d05263e0e594c2e5d897c9742e991991ee495dd6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:31:36.258Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.65
+  },
+  "pasos": [
+    {
+      "id": "informe",
+      "orden": "g++ -std=c++23 -O3 -fopt-info-vec-optimized -c sumas.cpp 2>&1 | grep -v \"8 byte\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumas.cpp:3:23: optimized: loop vectorized using 16 byte vectors\nsumas.cpp:3:23: optimized:  loop versioned for vectorization because of possible aliasing\nsumas.cpp:9:23: optimized: loop vectorized using 16 byte vectors\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobacion",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel sumas.o | c++filt | sed 's/(int[^)]*)//' |\n  sed -n '/^<suma_dos>/,/^$/p' | sed -n '/lea    rax/,/sub    rax,rdx/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tlea    rax,[rdi-0x4]\n\tmov    r8,rax\n\tsub    r8,rsi\n\tcmp    r8,0x8\n\tjbe    <suma_dos+0xc0>\n\tsub    rax,rdx\n",
+      "errores": ""
+    },
+    {
+      "id": "ciclos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O3 sumas.cpp principal.cpp -o versiones && ./versiones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.38 ciclos por número, con a aparte\n1.50 ciclos por número, con a un número por delante de b\n0.38 ciclos por número, con a en el sitio de b\n",
+      "errores": ""
+    }
+  ]
+}

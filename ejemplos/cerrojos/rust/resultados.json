@@ -1,0 +1,53 @@
+{
+  "id": "cerrojos/rust",
+  "huella": "b2faee0b6230c92f85ec3be393e2c24081147053356d9896d8569bc832527e4b",
+  "huellas": {
+    "manifiesto": "ca19797543987ec1ff12730bfd5cb62d5cb55ec6dd1ffeb049626c7cf9463feb",
+    "archivos": [
+      {
+        "nombre": "cerrojo.rs",
+        "huella": "5eb99166016bd7f1d08fdfa1f133abce8ae1af4428f1a2773595d0503be42bd7"
+      },
+      {
+        "nombre": "escapa.rs",
+        "huella": "f462e3cd1b272ff902fc708c73724aff3ea27cf41a48ceb1517504c3187c6655"
+      },
+      {
+        "nombre": "envia.rs",
+        "huella": "8d3309b55d034364bbc8d088ff09f0355892cb90308197c053b7a51d1384ea47"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:38:41.288Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "usarlo",
+      "orden": "rustc --edition 2024 -O cerrojo.rs -o cerrojo && ./cerrojo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4000 puntos, del 0 al 3999\n",
+      "errores": ""
+    },
+    {
+      "id": "escapa",
+      "orden": "rustc --edition 2024 escapa.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0505]: cannot move out of `guardian` because it is borrowed\n  --> escapa.rs:10:10\n   |\n 8 |     let guardian = puntos.lock();\n   |         -------- binding `guardian` declared here\n 9 |     let primero = &guardian[0];\n   |                    -------- borrow of `guardian` occurs here\n10 |     drop(guardian); // se suelta el cerrojo\n   |          ^^^^^^^^ move out of `guardian` occurs here\n11 |     println!(\"{primero}\");\n   |                ------- borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0505`.\n"
+    },
+    {
+      "id": "envia",
+      "orden": "rustc --edition 2024 envia.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `Rc<i32>` cannot be sent between threads safely\n  --> envia.rs:10:17\n   |\n10 |         s.spawn(|| println!(\"{}\", **cuenta.lock()));\n   |           ----- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Rc<i32>` cannot be sent between threads safely\n   |           |\n   |           required by a bound introduced by this call\n   |\n   = help: the trait `Send` is not implemented for `Rc<i32>`\nnote: required for `Cerrojo<Rc<i32>>` to implement `Sync`\n  --> cerrojo.rs:12:22\n   |\n12 | unsafe impl<T: Send> Sync for Cerrojo<T> {}\n   |                ----  ^^^^     ^^^^^^^^^^\n   |                |\n   |                unsatisfied trait bound introduced here\n   = note: required for `&Cerrojo<Rc<i32>>` to implement `Send`\nnote: required because it's used within this closure\n  --> envia.rs:10:17\n   |\n10 |         s.spawn(|| println!(\"{}\", **cuenta.lock()));\n   |                 ^^\nnote: required by a bound in `Scope::<'scope, 'env>::spawn`\n  --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/scoped.rs:201:4\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    }
+  ]
+}

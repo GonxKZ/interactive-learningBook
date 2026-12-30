@@ -1,0 +1,527 @@
+En casa hay una nota compartida con la lista de la compra, y solo pone pan. Vas en el metro, sin cobertura, y borras el pan porque lo acabas de comprar. A la misma hora, en el portátil de la cocina, alguien apunta leche. Cuando sales del metro los dos aparatos se encuentran con dos listas distintas, y ninguno de los dos se ha equivocado.
+
+<Predice id="listas-que-se-unen" pregunta="Para no perder nada de lo que haya escrito nadie, la aplicación junta las dos listas en una. ¿Qué pone?">
+  <Opcion>Leche</Opcion>
+  <Opcion correcta>Pan y leche</Opcion>
+  <Opcion>Nada, porque una de las dos está vacía</Opcion>
+  <Respuesta>
+  Pan y leche. En el móvil no ha quedado nada que diga que se borró el pan. Hay una lista vacía, y al juntarla con otra que tiene pan y leche, salen los dos.
+  </Respuesta>
+</Predice>
+
+Cuando en una lista falta algo puede ser porque se ha quitado o porque no ha llegado todavía, y mirándola no se distingue. Con eso tropezó una tienda que conoces.
+
+## Un carrito que no dice que no
+
+<Desarrolla tema="siempre-escribible" />
+
+En 2007 <Hito id="ms-2007-cap-dynamo-crdts-distributed-data">Amazon contó en un artículo</Hito> cómo guardaba los carritos de sus clientes. Querían que se pudiera meter algo en el carrito aunque estuvieran fallando los discos, la red fuera y viniera o un tornado se estuviera llevando un centro de datos <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§1, p. 1" />. El almacén se llamaba Dynamo, y en <C id="repartir-datos" /> se vio cómo lo consigue. De cada carrito hay varias copias, la escritura se da por buena con unas pocas, y si las que tocaban no contestan se usan otras.
+
+Muchas bases de datos rechazan la escritura cuando no llegan a las copias que necesitan, y así no tienen nunca dos versiones de lo mismo. Dynamo la acepta y deja el problema para quien lea después <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§2.3, p. 3" />. A la tienda le compensa, porque un carrito que da error es una venta que a lo mejor no se hace, y porque meter un libro sigue teniendo sentido aunque se haya hecho sobre un carrito de hace un rato.
+
+Tampoco podían contestar tarde. Lo que se pedía a estos servicios era que 999 de cada mil peticiones tuvieran respuesta en 300 ms. No miraban la media porque los clientes que más han comprado son los que más datos tienen y a los que más se tarda en atender, y en una media desaparecen <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§2.2, p. 3" />.
+
+El precio de todo esto es que de un mismo carrito puede haber dos versiones, y alguien tiene que darse cuenta.
+
+### Lo que había visto cada uno
+
+<Desarrolla tema="versiones-con-relojes-vectoriales" />
+
+Con cada versión va un <T id="reloj-vectorial">reloj vectorial</T>, con una casilla por cada máquina que la ha cambiado. Quien quiere cambiar algo tiene que leer antes, y al escribir devuelve el reloj que le dieron con la lectura. Así se sabe de qué versión partía <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.4, p. 6" />.
+
+<Codigo ejemplo="crdt/carrito" archivo="dynamo.py" region="almacen" />
+
+<Salida ejemplo="crdt/carrito" paso="dynamo" />
+
+La máquina A guarda el libro y después la lámpara. El segundo reloj incluye al primero, y la versión vieja se borra sin preguntar a nadie. Entonces se corta la red. El móvil escribe en la máquina B y el portátil en la C, los dos a partir de lo que habían leído antes del corte. Al reloj del móvil le falta la casilla de C, y al del portátil la de B, así que ninguno incluye al otro. El almacén no puede tirar ninguna de las dos versiones y se queda con ambas.
+
+En nuestro programa hay un agujero. Si dos cambios parten de la misma lectura y además pasan por la misma máquina, los dos llevan el mismo reloj, y el segundo borra al primero como si lo hubiera visto. Ponerle al segundo un número mayor no lo arregla, porque su reloj incluiría al del primero y lo borraría en las otras copias. Hay que apuntar por separado qué cambio es este y cuáles se habían visto antes de hacerlo.
+
+### Quién decide
+
+<Desarrolla tema="fusion-sintactica-y-semantica" />
+
+Casi siempre hay una versión que incluye a las demás, y para quedarse con ella basta con mirar los relojes. En Dynamo lo llaman reconciliación sintáctica, y la hace el almacén. Cuando hay dos que no se pueden ordenar, el almacén no sabe seguir, porque para él un carrito son unos cuantos bytes y lo mismo podrían ser libros que una foto. Lo que hace es devolver los dos a quien ha leído, con un reloj que los incluye a ambos, y la aplicación los junta como le parezca. Eso es la <Define id="reconciliacion-semantica">reconciliación semántica</Define>, y lo que se escriba con ese reloj sustituye a las dos versiones <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.4, pp. 6-7" />.
+
+Todos los programas que usen el almacén tienen que llevar escrito qué hacen con dos versiones, también los que estén convencidos de que no les va a pasar. Y quien lo escribe tiene que imaginarse todo lo que han podido hacer dos personas sin verse.
+
+### El libro que vuelve
+
+<Desarrolla tema="el-carrito-que-resucita" />
+
+La tienda une los dos carritos. Todo lo que se ha metido sigue ahí, y también el libro que el móvil había quitado. Los autores ya lo avisan. Con esta manera de juntar no se pierde nunca algo añadido, y lo borrado puede reaparecer <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.4, p. 6" />.
+
+<Lamina id="lam-carrito-que-resucita" />
+
+Los relojes no tienen la culpa. Dicen con toda exactitud que el portátil no había visto lo que hizo el móvil, ni el móvil lo del portátil. Lo que no dice nadie es qué hizo cada uno, porque se guarda cómo quedó el carrito y no lo que se le hizo. En el del portátil hay un libro, y puede estar porque lo acaba de poner o porque ya estaba y no lo ha tocado. La unión trata igual los dos casos, y son distintos.
+
+### Un reloj con diez casillas
+
+<Desarrolla tema="truncar-el-reloj" />
+
+Cada carrito tiene tres copias, y lo normal es que en su reloj no haya más de tres casillas. Cuando hay averías escriben otras máquinas, y cada una añade la suya. Para que no crezca sin fin, Dynamo guarda con cada casilla la hora a la que cambió, y al llegar a unas diez quita la más vieja <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.4, p. 7" />.
+
+<Predice id="casilla-que-falta" pregunta="A una versión nueva le han quitado la casilla más vieja, y en otra máquina todavía está la versión de la que salió, con la casilla. ¿Qué cree el almacén al comparar los dos relojes?">
+  <Opcion>Que la nueva sustituye a la otra, como tiene que ser</Opcion>
+  <Opcion correcta>Que son dos cambios hechos a la vez</Opcion>
+  <Opcion>Que la buena es la antigua, y borra la nueva</Opcion>
+  <Respuesta>
+  Que se hicieron a la vez. A la nueva le falta una casilla que la otra tiene, y con eso ya no la incluye. Se quedará con las dos y se las dará a la aplicación, que las unirá aunque nadie haya cambiado nada a la vez.
+  </Respuesta>
+</Predice>
+
+Hemos hecho sesenta historias de sesenta versiones con dieciséis máquinas, y las hemos comparado todas con todas:
+
+<Salida ejemplo="crdt/carrito" paso="poda" />
+
+Con diez casillas, en una de cada diez parejas que iban seguidas ya no se sabe cuál es la nueva, y con tres, en siete de cada diez. En la otra columna no hay ni un fallo. Una máquina que guarda una versión acaba de cambiar su propia casilla, que es la más reciente y por tanto no es la que se quita. Para incluir a esa versión hace falta tener esa casilla, y solo la tiene quien la ha visto.
+
+De modo que recortar el reloj no hace perder cambios. Hace que vuelvan cosas viejas. Pero la más reciente se sabe por la hora que pone cada máquina. Si el reloj de una va muy atrasado, la casilla que se quita puede ser la que acaba de poner, y entonces las otras copias creen que ese cambio ya lo tenían y se pierde. Los autores cuentan que no les había dado problemas y que por eso no lo habían estudiado más.
+
+### Cuántas veces pasa
+
+<Desarrolla tema="cuantas-versiones-hay" />
+
+Durante un día miraron cuántas versiones le llegaban al servicio de carritos cada vez que leía uno. El 99,94 % de las veces era una sola <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6.3, p. 13" />. Las demás cifras del artículo son un 0,00057 % con dos versiones, un 0,00047 % con tres y un 0,00009 % con cuatro, y sumadas todas faltan casi seis centésimas para llegar a cien. Alguna está mal escrita. Si las tres últimas fueran partes de uno, y no tantos por ciento, la suma se pasaría de cien en cinco centésimas, así que tampoco.
+
+Los carritos con varias versiones no venían de las averías. Venían de muchas escrituras a la vez en el mismo, y casi siempre las hacía un programa automático y no una persona. Del resto no cuentan nada, porque dicen que es un asunto delicado.
+
+Todo eso vale para una tienda con sus máquinas encendidas y buenas líneas entre ellas. Una nota en un móvil es distinta. Puede pasar una semana en un cajón sin conexión, y entonces que haya dos versiones deja de ser raro.
+
+## La última hora gana
+
+<Desarrolla tema="gana-el-ultimo" />
+
+Hay una manera de no tener que decidir nada. A cada cambio se le pone la hora, y entre dos versiones vale la más tardía. Dynamo también sabe hacerlo, y en Amazon lo usaban para los datos de la sesión de cada cliente <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6, p. 10" />. En un sistema de archivos compartido por la red es lo que pasa cuando dos personas guardan el mismo archivo <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.2.1, p. 21" />.
+
+<Predice id="lo-que-tapa-el-ultimo" pregunta="Una nota se cambia de media una vez por minuto desde tres aparatos, y cada cambio tarda hasta veinte segundos en llegar a los otros dos. Los relojes van perfectos. De mil cambios, ¿cuántos se borran sin que nadie los haya visto?" ejemplo="crdt/carrito" paso="gana">
+  <Opcion>Ninguno, porque los relojes van bien</Opcion>
+  <Opcion>Dos o tres</Opcion>
+  <Opcion salida="exactos                     11                96               334">Casi cien</Opcion>
+  <Respuesta>
+  Casi cien. Cuando dos personas escriben con menos de veinte segundos de diferencia, es fácil que la segunda no haya visto lo de la primera. Su cambio lleva una hora más alta y lo tapa.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="crdt/carrito" paso="gana" />
+
+Con los relojes de los aparatos separados hasta dos minutos se pierden también cambios hechos después de haber visto el anterior, porque los escribe alguien que va atrasado y su hora es más baja. Y no hay ningún aviso. Quien escribió lo que se ha perdido lo vio en su pantalla, y un rato después deja de estar.
+
+A veces no importa. La última posición de un repartidor o el tamaño de letra que ha elegido alguien los escribe casi siempre un aparato solo, y el valor anterior ya no sirve para nada. Cuando sí importa, algo se puede hacer partiendo el dato. Si la hora es una para la nota entera, cambiar el título borra lo que otro estaba escribiendo en el texto. Con una hora para el título y otra para el texto se salvan los dos <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.3, p. 77, y §8.1, p. 79" />.
+
+## Todas iguales, sin preguntar a nadie
+
+<Desarrolla tema="eventual-y-eventual-fuerte" />
+
+La <T id="consistencia-eventual">consistencia eventual</T> es lo que ofrece Dynamo, y Werner Vogels la definió en 2009 más o menos así. Si no se hacen más cambios en un dato, llegará un momento en que todas las lecturas devuelvan el último valor <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.3, p. 77" />. No dice cuándo. Y si a la nota de la compra no se le deja de añadir cosas, no dice nada.
+
+Para una aplicación que se usa sin conexión se puede pedir más. La <Define id="consistencia-eventual-fuerte">consistencia eventual fuerte</Define> tiene dos partes, y las dos se pueden comprobar. La primera es que todo cambio acabe llegando a todas las copias que funcionan. La segunda, que dos copias que han recibido los mismos cambios estén iguales, aunque les hayan llegado en distinto orden <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.3, p. 77" />. Con la primera definición, dos aparatos pueden haberse contado todo y seguir distintos a la espera de que alguien arregle el conflicto. Con la segunda no hay nada que esperar, porque en cuanto lo saben todo ya están iguales.
+
+Tampoco esta dice que lo que pone en los dos sea lo que alguien quería. Quedarse con el cambio de la hora más alta la cumple, si no hay dos horas iguales, y acabamos de ver que puede perder uno de cada diez.
+
+### Escribir ahora y hablar después
+
+<Desarrolla tema="replicacion-optimista" />
+
+Que cada copia lea y escriba con lo que tiene en casa, sin esperar a las otras, es la <Define id="replicacion-optimista">replicación optimista</Define> <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.3, p. 77" />. Se da por hecho que habrá pocos choques y que, cuando haya uno, sabremos juntar las dos versiones. El calendario del móvil, la nota y el carrito van así, y se nota en que responden enseguida aunque no haya red.
+
+Juntarlas es donde se tuerce. En 2011 Marc Shapiro y tres compañeros publicaron un estudio largo sobre esto, y empiezan diciendo que hay muy poca teoría que ayude y que las soluciones hechas a mano para cada caso han salido frágiles y llenas de errores. En una nota al pie ponen el ejemplo, que es el carrito de Amazon <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§1, p. 5" />. En nuestro programa la mezcla es una sola llamada, `set.union`, y al leerla parece correcta. Para ver el fallo hay que pensar en dos personas, un corte y un orden concreto.
+
+Lo que proponen es elegir los datos de forma que juntarlos no pueda salir mal, y demostrarlo una vez.
+
+## Contar visitas entre tres
+
+<Desarrolla tema="contadores-replicados" />
+
+Vamos a empezar por algo más pequeño que un carrito. Un contador de visitas está en tres copias, las tres saben que hay diez, y entonces a cada una le llega una visita más. Tienen que acabar todas en trece.
+
+<Salida ejemplo="crdt/tipos" paso="contadores" />
+
+Con un número solo no hay manera. Si al mezclar vale el mayor, las tres visitas nuevas se quedan en una, porque las tres copias dicen once. Si se suman, las diez de antes se cuentan otra vez cada vez que dos copias se hablan, y en dos vueltas una de ellas ya dice 627.
+
+Falta saber quién ha contado cada visita. Si cada copia tiene su casilla y solo suma en ella, de dos valores que haya de la misma casilla el mayor es el más nuevo, y mezclar es quedarse con él <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.1.2, pp. 16-18" />:
+
+<Codigo ejemplo="crdt/tipos" archivo="contadores.py" region="contador" />
+
+El vector es el de un reloj vectorial, que también cuenta lo que ha hecho cada uno, y aquí lo que interesa es la suma.
+
+Si además se pudiera restar en la casilla, el truco se acabaría, porque el valor más nuevo podría ser el más pequeño y la mezcla lo desharía. Se ponen entonces dos contadores que solo suben, uno con lo que entra y otro con lo que sale, y se restan al leer <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.1.3, p. 18" />:
+
+<Codigo ejemplo="crdt/tipos" archivo="contadores.py" region="resta" />
+
+### Lo que se le pide a la mezcla
+
+<Desarrolla tema="semirreticulos" />
+
+Las casillas tienen tres cosas que la suma no tenía juntas. Da igual en qué orden lleguen las copias, da igual cómo se vayan agrupando y da igual recibir la misma dos veces. Son las propiedades conmutativa, asociativa e idempotente.
+
+Para que se cumplan hay una receta. Se ordenan los estados posibles de menos a más, de manera que mezclar dos sea buscar el más pequeño de los que están por encima de ambos. Un orden en el que eso se puede hacer con cualquier pareja es un <Define id="semirreticulo">semirretículo</Define> <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§2.3.1, p. 12" />. Los vectores comparados casilla a casilla lo son, y los conjuntos también, si se dice que uno está por encima de otro cuando lo contiene. Mezclar dos conjuntos es unirlos.
+
+Además hace falta que los cambios solo suban. Añadir una visita sube. Quitar un libro de un conjunto baja, y la primera mezcla con una copia que no se ha enterado lo devuelve a donde estaba. Al carrito de Amazon le fallaba eso. La unión cumple las tres propiedades, y el fallo estaba en el borrado.
+
+A un tipo de datos que cumple las dos condiciones se le llama <Define id="crdt">CRDT</Define>, del inglés *conflict-free replicated data type*. Con ellas los mensajes entre copias se pueden perder, repetir y adelantar unos a otros, y basta con que de vez en cuando llegue alguno, directamente o a través de otra copia <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§2.3.1, p. 12" />.
+
+Que un tipo cumple las propiedades se puede intentar desmentir con un programa, como en <C id="pruebas-que-buscan" />. Se hacen tres copias que han cambiado cada una por su lado y a ratos se han hablado, y se comprueba lo mismo con todas:
+
+<Codigo ejemplo="crdt/tipos" archivo="propiedades.py" region="propiedades" />
+
+<Salida ejemplo="crdt/tipos" paso="propiedades" />
+
+La suma falla al repetir. «La última hora» falla en el orden, porque no dice qué hacer con dos horas iguales, y entonces cada copia se queda con la suya. Se arregla añadiendo a la hora el nombre del aparato, y así está hecha la fila de «gana el último». En los demás no ha salido ningún fallo en mil tríos. Eso no es una demostración, pero en estos tipos es corta, porque por dentro todos son máximos y uniones.
+
+Mira ahora la primera fila. Un número solo, quedándose con el mayor, cumple las tres y cuenta mal. Las propiedades aseguran que todas las copias van a acabar en lo mismo. Que eso sea lo que querías depende de haber elegido bien el tipo.
+
+### Mandar lo que hay o lo que se hace
+
+<Desarrolla tema="dos-estilos-de-crdt" />
+
+Hasta aquí las copias se mandan el estado entero. También se pueden mandar los cambios, «una visita más», y que cada una los haga en su copia. Los mensajes son mucho más pequeños, y a cambio hay que tratarlos mejor:
+
+<Codigo ejemplo="crdt/tipos" archivo="estilos.py" region="estilos" />
+
+<Salida ejemplo="crdt/tipos" paso="estilos" />
+
+Con las operaciones, cada mensaje repetido es una visita de más y cada mensaje perdido es una de menos, y nadie se entera después. Con el estado da igual, porque el mensaje siguiente lleva también lo que decía el que se perdió.
+
+Un CRDT de operaciones necesita que las que se han hecho a la vez den lo mismo en cualquier orden, y que la red entregue cada una a todas las copias, una vez <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§2.3.2, p. 13" />. Muchos necesitan además que no llegue ninguna antes que otra de la que depende, que es lo que hace una <T id="difusion-causal">difusión causal</T>. De los que mandan el estado son Dynamo, Riak y varios sistemas de archivos en red, y de los que mandan operaciones, Bayou <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§2.4, p. 14" />. Cualquiera de los dos se puede imitar con el otro, así que se elige por la red que haya. Dos móviles que se encuentran de vez en cuando se arreglan mejor con el estado, y con un servidor que no pierde nada es más barato mandar operaciones.
+
+## Un valor que se cambia entero
+
+<Desarrolla tema="registros-replicados" />
+
+El título de la nota no se suma ni se une a nada. Se cambia por otro. A un dato así se le llama registro, y ya hemos visto uno, el de la última hora. Para que sea un CRDT basta con que no haya dos marcas iguales y con que un cambio hecho después de ver otro lleve una marca más alta. Un <T id="reloj-de-lamport">reloj de Lamport</T> con el nombre del aparato al final cumple las dos <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.2.1, p. 21" />.
+
+El otro es el <Define id="registro-de-varios-valores">registro de varios valores</Define>, que se queda con todos los que no se pueden ordenar. Es lo que hace Dynamo:
+
+<Codigo ejemplo="crdt/tipos" archivo="registros.py" region="varios" />
+
+<Salida ejemplo="crdt/tipos" paso="registros" />
+
+Quien lee el primero ve un título y no sabe que había otro. Quien lee el segundo recibe a veces dos y tiene que hacer algo con ellos. Puede enseñarlos y que elija una persona. Al escribir el que ha elegido, el reloj nuevo incluye a los dos, y el conflicto se acaba en todas partes en cuanto llega.
+
+Como devuelve varios valores juntos parece un conjunto, y no se porta como uno. Con el carrito entero metido en un registro de estos, la tienda lee dos carritos, los une y escribe el resultado, y ahí es donde vuelve el libro <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.2.2, p. 22" />.
+
+## Poner y quitar
+
+<Desarrolla tema="conjuntos-replicados" />
+
+<Predice id="pan-a-la-vez" pregunta="Hay pan en la lista. El móvil lo quita, y a la vez, sin saberlo, el portátil lo vuelve a poner porque hace falta más. Cuando se hablen, ¿habrá pan?">
+  <Opcion>Sí</Opcion>
+  <Opcion>No</Opcion>
+  <Opcion correcta>Depende del tipo de conjunto que se haya usado</Opcion>
+  <Respuesta>
+  Depende del tipo. Los cuatro que vienen ahora dejan las dos copias iguales, y unos dicen que sí y otros que no. Hay uno en el que depende de cómo se llamen los aparatos.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="crdt/tipos" paso="conjuntos" />
+
+La unión es la de Amazon, y con ella no se puede quitar nada. Mientras solo se añada es perfecta, y con la lista de los mensajes que ya se han leído no hace falta más.
+
+En la de dos fases hay un conjunto con lo que se ha puesto y otro con lo que se ha quitado, y los dos crecen. Lo que está en el segundo es una <T id="lapida">lápida</T>, y no se borra, así que el pan que se quitó una vez ya no se puede volver a poner <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.3.2, p. 24" />. Para una lista de la compra no vale. Para pedidos sí, porque un número de pedido no se usa dos veces.
+
+Con la última hora, si las dos marcas empatan decide el nombre del aparato. Las dos columnas de la derecha son el mismo caso con los aparatos cambiados, y en una hay pan y en la otra no. Es difícil explicarle eso a quien se ha quedado sin él.
+
+La cuarta le pone a cada cosa, cada vez que se añade, una etiqueta que no se repite:
+
+<Codigo ejemplo="crdt/tipos" archivo="conjuntos.py" region="etiquetas" />
+
+Quitar el pan es apuntar como quitadas las etiquetas de pan que se ven en ese momento. La que acaba de poner el otro aparato no se ve, así que sobrevive <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.3.5, pp. 28-29" />. Y volver a poner pan funciona, porque la etiqueta es nueva. Se le llama <Define id="conjunto-con-etiquetas">conjunto con etiquetas</Define>, y en inglés OR-Set, por *observed-remove*, que quita solo lo que ha visto.
+
+Que gane quien añade es una decisión. En la compra es la buena, porque lo peor que pasa es que sobre pan. En una lista de quién puede entrar en un edificio es la mala. Si a alguien lo echan y a la vez, en otra oficina, le renuevan la tarjeta, se queda dentro.
+
+Con estas tres réplicas se puede cortar la red, cambiar algo a cada lado y ver qué queda con cada tipo:
+
+<Instrumento id="ins-replicas-que-convergen" escena="un-corte-y-dos-carritos" />
+
+### El carrito, otra vez
+
+<Desarrolla tema="el-carrito-con-crdt" />
+
+Shapiro y sus compañeros rehacen el carrito con esto. Cada línea lleva el libro, cuántos se quieren y una etiqueta. Poner un libro quita las líneas de ese libro que se ven desde aquí y añade una nueva, y lo que viaja a las otras copias son las líneas que salen y la que entra <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="especificación 21, p. 41" />:
+
+<Codigo ejemplo="crdt/carrito" archivo="cesta.py" region="cesta" />
+
+<Salida ejemplo="crdt/carrito" paso="cesta" />
+
+El Quijote que ha quitado el móvil ya no vuelve, el Lazarillo del portátil está, y no hacen falta relojes vectoriales. Hay que pedirle a la red que no entregue un borrado antes que el alta de lo que borra.
+
+Queda alguna sorpresa. Dos personas de la misma casa cambian a la vez de un Quijote a tres, y en el carrito hay seis, porque cada una ha sustituido la línea vieja por la suya y al leer se suman. Las copias están de acuerdo, y nadie quería seis. Lo que se puede hacer es enseñarlo antes de cobrar.
+
+El artículo tiene además un descuido. Cuando explica el carrito dice que la línea nueva convive con las que había, y en el algoritmo las sustituye. La página de la tienda se fía de la explicación, y para subir de una cantidad a otra llama a poner con la diferencia <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§5.1 y §5.2, p. 42" />. Con el algoritmo, quien tenía dos y quería cinco se queda con tres, y se ve en la salida. Hay que llamar con los cinco.
+
+## Dos personas en la misma frase
+
+<Desarrolla tema="edicion-colaborativa" />
+
+El texto de la nota es una lista de letras, y para decir dónde va una letra lo natural es contar. La nota pone BC. Ana escribe una A en la posición 0 y a la vez Bea escribe una D en la posición 2, detrás de la C. Cuando a Ana le llega «D en la 2», en su pantalla ya hay una letra más, y la D acaba delante de la C <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§8.1, p. 82" />.
+
+<Secuencia id="sec-una-letra-delante" />
+
+La posición 2 significaba una cosa donde se escribió y significa otra donde se lee. Se puede corregir el mensaje al llegar. Si aquí ya se ha metido algo antes de ese sitio, se suma uno:
+
+<Codigo ejemplo="crdt/texto" archivo="sitios.ts" region="transforma" />
+
+<Salida ejemplo="crdt/texto" paso="sitios" />
+
+Es la <Define id="transformacion-de-operaciones">transformación de operaciones</Define>, y así funciona Google Docs, con un algoritmo que viene de Jupiter, un sistema de Xerox PARC de 1995 <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§8.1, p. 83" />.
+
+La última línea de la salida es un caso que nuestra función no sabe resolver. Las dos escriben en el mismo sitio, ninguna de las dos posiciones va antes que la otra, y cada pantalla acaba con una cosa. Hay que añadir un desempate, y luego los borrados, y luego tres personas en vez de dos, y cada regla nueva tiene que encajar con todas las anteriores. El estudio de Shapiro recuerda un trabajo que demostró que la mayoría de los algoritmos de este tipo pensados para funcionar sin servidor eran incorrectos <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§6.3, p. 45" />.
+
+Con un servidor es más fácil. Todos los cambios pasan por él, él los pone en fila, y cada aparato solo tiene que corregir los suyos contra esa fila. A cambio hay que contar con él, y si ese servidor se quiere tener repetido hay que ponerse de acuerdo con <C id="raft">Raft</C> o algo parecido en el orden de cada tecla.
+
+### Un nombre para cada letra
+
+<Desarrolla tema="grafos-y-secuencias" />
+
+La otra salida es que las letras no se llamen por su posición. Si cada una tiene un nombre que no cambia nunca, «esta va detrás de aquella» significa lo mismo en todas las pantallas. Un nombre muy sencillo es un número entre 0 y 1, a medio camino entre los de sus dos vecinas <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§8.1, pp. 83-84" />:
+
+<Codigo ejemplo="crdt/texto" archivo="palabras.ts" region="fracciones" />
+
+<Predice id="dos-palabras-en-un-sitio" pregunta="La nota está vacía. Ana escribe «pan» y Bea escribe «leche», sin verse. Con estos números, ¿qué se lee cuando se juntan?" ejemplo="crdt/texto" paso="palabras">
+  <Opcion>panleche</Opcion>
+  <Opcion>lechepan</Opcion>
+  <Opcion salida="plaenche">plaenche</Opcion>
+  <Respuesta>
+  Se lee «plaenche». La primera letra de las dos palabras tiene el número 0,5, la segunda el 0,75 y la tercera el 0,875. Al ordenar por número salen por parejas, una de cada palabra.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="crdt/texto" paso="palabras" />
+
+Las dos pantallas ponen lo mismo, y ninguna de las dos personas ha escrito eso. Otra pega de estos números es que se acaban. Escribiendo seguido, cada letra parte por la mitad lo que queda hasta el 1, y en un `double` caben 53 letras. La siguiente ya no tiene sitio.
+
+La lista del final es de otra clase. Se llama RGA, *replicated growable array*, y en ella cada letra dice detrás de cuál va <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.5.1, pp. 36-37" />:
+
+<Codigo ejemplo="crdt/texto" archivo="lista.ts" region="lista" />
+
+Entre las que van detrás de la misma pasa delante la más reciente, y con empate decide el aparato. La A de «pan» va detrás de una P, y ahí no hay nada de Bea, así que las palabras salen enteras. Borrar es tachar, porque otra persona puede estar escribiendo detrás de la letra que se borra y necesita encontrarla.
+
+Hay más maneras de dar nombres. En Treedoc y en Logoot el nombre es un camino en un árbol, y entre dos cabe siempre otro, alargando el camino. Son buenos mientras el árbol esté equilibrado, y después de mucho editar deja de estarlo <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.5.2, pp. 37-39" />.
+
+Una nota también puede tener enlaces a otras, y entonces lo que se copia es un grafo. Un aparato borra una nota mientras otro pone un enlace hacia ella. Lo que se hace es guardar las dos cosas y no enseñar el enlace mientras falte alguno de sus extremos <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.4.1, p. 30" />. Con eso el grafo se ve bien en todas partes sin haber preguntado a nadie. Otras propiedades, como que siguiendo los enlaces no se pueda volver al principio, no se consiguen así, y vuelven a salir al final.
+
+## Lo que se queda detrás
+
+<Desarrolla tema="recoger-la-basura" />
+
+En casi todos estos tipos quitar es apuntar una cosa más. Tenemos una lista en la que caben doscientas cosas distintas, y le hacemos diez mil altas y bajas desde tres copias:
+
+<Salida ejemplo="crdt/basura" paso="lapidas" />
+
+En la primera fila, para tener unas cien cosas se acaban guardando casi diez mil. Una lápida se puede olvidar cuando la tienen todas las copias y no queda de camino ningún mensaje de antes, porque entonces ya no puede llegar de ningún sitio un alta que no sepa que se quitó <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§4.1, p. 40" />. Si queda uno, lo que se quitó vuelve, como el pan del final de la salida. Para saberlo hay que preguntarles a todas, y eso es coordinarse, aunque sin prisa. Se hace cuando haya un rato, y si falta alguna se deja para otro día, porque mientras tanto los datos están bien y solo ocupan más.
+
+La tercera fila es un móvil que se apagó tras los primeros mil cambios y sigue en un cajón. Como no contesta no se puede olvidar nada, y las otras dos guardan 9107 apuntes. Podríamos cansarnos de esperarlo y borrar las lápidas igual. Entonces el día que alguien lo encienda reaparecerán 63 cosas que se habían quitado, porque él las tiene y ya no queda nadie que recuerde que se borraron.
+
+Con este tipo hay algo mejor. Las etiquetas de cada copia van numeradas, 1, 2, 3, y un vector con el último número que se ha visto de cada una las resume todas:
+
+<Codigo ejemplo="crdt/basura" archivo="vector.py" region="sin-lapidas" />
+
+Si la otra copia conoce la etiqueta y no tiene la cosa, es que la ha quitado. No hay lápidas que guardar, y el móvil del cajón ya no molesta a nadie. Un mensaje que llega tarde tampoco, porque el vector ya dice que esa etiqueta se conocía. Puestos a hacer los mismos sesenta mil pasos al azar, con mensajes atrasados entre medias, este conjunto y el de las lápidas dicen siempre lo mismo.
+
+<RayosX id="rx-or-set-en-memoria" />
+
+En un texto no se puede hacer igual, porque una letra tachada es el sitio al que se agarran las que van detrás, y RGA, Treedoc y Logoot tienen que esperar a que lo sepan todas. También hay que esperar para quitar del vector la casilla de un aparato que ya no existe. Eso pide que todas las copias digan que sí a la vez, como en una <C id="transacciones-distribuidas">confirmación en dos fases</C>. Como es mucho pedir, hay un trabajo en el que solo se lo piden a un grupo pequeño de copias que casi no se apagan <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§4.2, p. 41" />.
+
+### Lo que pesa cada uno
+
+<Desarrolla tema="coste-en-memoria-de-un-crdt" />
+
+Aquí están los bytes, empaquetados sin nada que sobre. Cada cosa y cada contador ocupan ocho:
+
+<Salida ejemplo="crdt/basura" paso="pesan" />
+
+Un contador con trescientas copias necesita 2400 bytes para guardar un número. Si hay uno por cada página de una web, más vale que las copias sean tres servidores y no los navegadores de los visitantes. El de la última hora ocupa veinte bytes con las copias que sean, y esa es una de las razones por las que se usa tanto.
+
+En las dos últimas filas hay mil cosas que se han ido cambiando de una en una hasta hacer diez mil altas. Las cosas son 8000 bytes, y con sus etiquetas, 16 000. Las lápidas y lo que hay debajo de ellas son los otros 216 000.
+
+<Ecuacion id="ec-lo-que-pesan-las-lapidas" />
+
+En un texto sale peor. Una letra ocupa un byte, y su nombre, con cuatro bytes para la hora y cuatro para el aparato, ocho. Por eso Treedoc junta las letras que una persona ha escrito seguidas, y solo le pone una etiqueta a lo que se escribe a la vez que otro <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.5.2, p. 39" />.
+
+## Lo que una copia no puede prometer
+
+<Desarrolla tema="invariantes-que-no-caben" />
+
+En una cuenta hay mil euros, y no puede quedarse en menos de cero. Con el contador que suma y resta cada copia mira su saldo antes de dejar pagar, y si no llega dice que no:
+
+<Salida ejemplo="crdt/limites" paso="invariantes" />
+
+Con ciento veinte compras la cuenta acaba en −35. Ninguna copia ha dejado pagar algo que ella viera que no se podía. Dos dejaron gastar los mismos euros, sin saber la una de la otra.
+
+Con las carpetas pasa lo mismo. En un aparato se mete «viajes» dentro de «fotos», en el otro «fotos» dentro de «viajes», y los dos comprueban antes que no se forma un círculo. Al juntar los dos cambios, cada carpeta está dentro de la otra y no cuelgan de ningún sitio.
+
+Lo que tienen en común es que la regla habla de todas las copias a la vez, y cada una solo puede comprobar la suya. Eric Brewer, el del <C id="limites-de-lo-distribuido">teorema CAP</C>, lo dice en 2012 en una frase. Los CRDT solo permiten invariantes que se puedan comprobar en local. Su ejemplo es este mismo, que sumar da igual en qué orden se haga y sumar sin bajar de cero no <F id="16_pap_2012_brewer_cap_twelve_years_later" en="«Partition recovery» y «Compensating for mistakes»" />.
+
+A veces se puede cambiar la regla por otra que cada copia sí pueda comprobar. Se reparte el saldo, y cada una gasta de su parte sin preguntar <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§3.1.3, p. 19" />:
+
+<Codigo ejemplo="crdt/limites" archivo="invariantes.py" region="banco" />
+
+La cuenta no baja de cero en ninguna fila. Con sesenta compras no ha hecho falta preguntar ni una vez, y con noventa, dos. Al acercarse al final ya no hay manera de repartir lo que queda, y en las 120 se pregunta 34 veces. Así que hay que coordinarse, y se puede elegir cuándo.
+
+La otra salida es dejar que ocurra y arreglarlo después. Un cajero sin línea que deja sacar un poco y un banco que cobra una comisión por el descubierto están haciendo eso, y se cuenta en <C id="limites-de-lo-distribuido" />.
+
+### Preguntas que no se desdicen
+
+<Desarrolla tema="teorema-calm" />
+
+Hay una manera de saber por adelantado qué se puede hacer sin coordinarse. A una copia de una tienda le van llegando avisos de pedidos y de pagos, en cualquier orden, y le hacen una de estas dos preguntas después de cada uno:
+
+<Codigo ejemplo="crdt/limites" archivo="calm.py" region="preguntas" />
+
+<Predice id="lo-que-se-desdice" pregunta="Hay tres pedidos y sus tres pagos, y los seis avisos pueden llegar en 720 órdenes. ¿En cuántos hay que retirar algo que ya se había contestado al decir qué pedidos están pagados?" ejemplo="crdt/limites" paso="calm">
+  <Opcion salida="pagados    se desdice en 0">En ninguno</Opcion>
+  <Opcion>En la mitad</Opcion>
+  <Opcion>En casi todos</Opcion>
+  <Respuesta>
+  En ninguno. Un pedido del que se han visto las dos cosas está pagado, y ningún aviso que llegue después puede cambiarlo. Con la otra pregunta, la de los que están sin pagar, hay que desdecirse en 630.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="crdt/limites" paso="calm" />
+
+A lo primero se le llama monótono. Al saber más, lo que se ha dicho sigue valiendo y como mucho se añade algo. «Este pedido está sin pagar» afirma que no hay un aviso de pago en ninguna parte, y eso solo se puede asegurar habiendo preguntado a todas las que podrían tenerlo.
+
+El <Define id="teorema-calm">teorema CALM</Define> dice que los programas monótonos acaban bien sin coordinarse, lleguen los datos en el orden que lleguen <F id="16_lib_2013_takada_distributed_systems_for_fun_and_profit" en="«The CALM theorem»" />. Sirve para mirar un programa y señalar dónde hay que esperar. Filtrar, juntar dos tablas o unir listas es monótono. No lo es decir que algo falta, contar cuántos hay en total o buscar el mayor de todos, porque las tres cosas afirman que ya no queda nada por llegar.
+
+En una consulta de SQL, o en un MapReduce, tampoco se dice en qué orden van los datos, y por eso el sistema puede repartirlos entre muchas máquinas. Hasta que llega una cuenta total, y entonces todas tienen que esperar a la última. De esas esperas trata <C id="gfs-mapreduce-y-bigtable" />.
+
+Los contadores y los conjuntos de este capítulo son monótonos por dentro, porque sus vectores y sus etiquetas solo crecen. Lo que se lee de ellos no lo es. Trece visitas pueden ser catorce en cuanto llegue otra copia, y quien lo lee tiene que saber que es lo que se sabe hasta ahora.
+
+## Ejercicios
+
+<Ejercicio id="tres-versiones-de-un-carrito" titulo="Tres versiones de un carrito" tipo="lapiz">
+
+El carrito tenía café y azúcar, con el reloj [A2]. Después se corta la red y pasan tres cosas. Por la máquina B alguien quita el azúcar y pone té, y queda [A2 B1]. Por la C alguien pone leche, y queda [A2 C1]. Y por la D alguien que había leído la versión de B quita el café.
+
+¿Qué reloj lleva la versión de D? Cuando vuelve la red y se lee, ¿cuántas versiones devuelve el almacén? ¿Qué sale si la tienda las une, y qué cosas no debería haber? ¿Qué saldría con un conjunto con etiquetas?
+
+<Pista>
+
+Para cada pareja de relojes mira si uno tiene todas las casillas del otro, y por lo menos con el mismo número.
+
+</Pista>
+
+<Solucion>
+
+La de D es [A2 B1 D1], porque parte de la de B y añade su casilla. Como incluye a [A2 B1], la de B se puede tirar. A la de C le falta la casilla de B, y a la de D la de C, así que el almacén devuelve dos versiones, la de C con café, azúcar y leche y la de D con té solo.
+
+Unidas son café, azúcar, leche y té, y si las escribe A llevan [A3 B1 C1 D1]. El azúcar y el café los había quitado alguien. Han vuelto los dos, y cada uno lo había quitado una persona distinta.
+
+Con etiquetas, el café y el azúcar tienen cada uno la suya, puesta antes del corte. En el lado de B y de D constan como quitadas, y en el de C no se ha añadido ninguna nueva para esas dos cosas. Quedan leche y té.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-gane-quien-quita" titulo="Que gane quien quita" tipo="codigo">
+
+La lista de las personas que pueden entrar en un edificio está copiada en varias oficinas. Si en una quitan a alguien mientras en otra lo están apuntando otra vez, tiene que quedarse fuera. Y si más tarde alguien que ya sabe que se le quitó lo vuelve a apuntar, tiene que poder entrar.
+
+Escribe el tipo, con `pon`, `quita`, `tiene` y `mezcla`. Comprueba las tres propiedades con copias al azar, y también los dos casos del enunciado.
+
+<Pista>
+
+En el conjunto con etiquetas gana quien pone porque lo que lleva etiqueta es el alta. ¿Y si la llevara el borrado?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="crdt/tipos" archivo="quita.py" region="quita" />
+
+<Salida ejemplo="crdt/tipos" paso="quita" />
+
+Cada borrado lleva una etiqueta, y apuntar a alguien anula los borrados que se ven. Si a la vez se le ha quitado en otra oficina, ese borrado no se ve, no se anula y se queda fuera.
+
+Las tres partes solo crecen y mezclar es unirlas, así que las propiedades salen sin esfuerzo, y el programa solo confirma que no hay un despiste. Lo que hay que comprobar de verdad son los dos casos, porque un tipo que no dejara entrar a nadie también cumpliría las propiedades.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-reglas-caben" titulo="Qué reglas caben" tipo="lapiz">
+
+Estas son reglas de varias aplicaciones que se usan sin conexión. Di cuáles se cumplen siempre si cada copia comprueba solo lo que tiene, y para las otras, si se te ocurre alguna manera de evitar preguntar.
+
+1. El saldo de una cuenta no baja de cero.
+2. Dos pedidos no tienen el mismo número.
+3. Dos personas no eligen el mismo nombre de usuario.
+4. Un recuento de visitas no baja.
+5. En el turno de noche hay por lo menos un médico, y cada médico puede apuntarse y borrarse.
+
+<Pista>
+
+Imagina que dos copias hacen algo a la vez y las dos ven que la regla se cumple. ¿Se cumple cuando se juntan?
+
+</Pista>
+
+<Solucion>
+
+La cuarta sí. Cada casilla solo sube, y la mezcla se queda con la mayor, así que lo que lee una copia no puede bajar.
+
+La primera no, y ya se ha visto cómo repartir el saldo para preguntar solo cuando se acaba lo de cada uno.
+
+La segunda no, si el número es «el siguiente al último que veo». Se arregla haciendo que el número empiece por la copia que lo da, C-1, C-2, y dos copias no pueden chocar. A cambio los números no van seguidos.
+
+La tercera no, y aquí el truco no sirve, porque el nombre lo elige la persona. Hay que preguntar, o repartir los nombres de antemano, por ejemplo por el hash, para que de cada uno se encargue siempre la misma copia. Eso deja sin registrarse a quien no llegue a la suya.
+
+La quinta no. Dos médicos se borran a la vez, cada uno viendo que queda el otro, y no queda ninguno. Se puede dar el derecho a borrarse a uno solo y que se lo tenga que pasar al otro antes, que es la misma reserva del saldo con un solo euro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-orden-que-lo-cambia" titulo="El orden que lo cambia" tipo="instrumento">
+
+En el instrumento de las réplicas, elige el tipo en el que gana la última hora. Busca una manera de que una cosa que acabas de poner desaparezca al volver la red, sin que nadie la haya quitado después de verla. Repítelo con el conjunto con etiquetas.
+
+<Pista>
+
+Corta la red y haz una cosa distinta a cada lado. Fíjate en las marcas antes de volver a unirlos.
+
+</Pista>
+
+<Solucion>
+
+Con el pan puesto y la red cortada, se quita en un lado y se vuelve a poner en el otro. Las dos marcas empatan, y decide el nombre de la réplica. Si gana el lado que lo quitó, desaparece el pan que acabas de poner. También se consigue haciendo más cambios en ese lado antes de quitarlo, porque su reloj sube y su marca será más alta.
+
+Con etiquetas no hay manera. El borrado solo se lleva las etiquetas que veía, y la nueva no era una de ellas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="las-piezas-de-una-nota" titulo="Las piezas de una nota" tipo="diseno">
+
+Diseña los datos de la aplicación de notas del principio. Cada nota tiene un título, un texto que se escribe entre varios, unas etiquetas, una lista de casillas que se marcan, un color y la gente con la que se comparte. Se puede mandar a la papelera y recuperar. Se usa en móviles y portátiles que pasan días sin conexión, y hay un servidor que casi siempre está.
+
+Elige un tipo para cada parte y di qué verá la gente cuando dos la cambien a la vez. Di también qué harías con los restos, qué pasa con un móvil que aparece después de un año, y qué parte no puede ir así.
+
+<Pista>
+
+No hay que elegir un tipo para la nota entera. Para cada parte pregúntate qué molestaría más, perder algo o que sobre.
+
+</Pista>
+
+<Solucion>
+
+Esta es una manera de hacerlo.
+
+Para el color vale la última hora, porque nadie echa de menos un color. Con el título también se podría, y es más amable un registro de varios valores que enseñe los dos y deje elegir.
+
+El texto es una secuencia con un nombre para cada letra, para que dos párrafos escritos a la vez salgan enteros.
+
+La lista de casillas y las etiquetas de la nota son conjuntos con etiquetas. Si una casilla está marcada o no es otro dato pequeño, y con la última hora basta, porque cuando dos la tocan a la vez se arregla volviendo a tocarla.
+
+Si uno tira la nota a la papelera y otro está escribiendo en ella, lo peor es perder lo escrito, así que gana quien escribe y la nota vuelve. Conviene decírselo al que la tiró.
+
+En la lista de con quién se comparte tiene que ganar quien quita. Pero un móvil sin conexión no se entera de que le han quitado el permiso, y seguirá enseñando lo que tenía. Eso no lo arregla ningún tipo de datos. Lo que sí puede hacer el servidor es no aceptar ni mandar nada más.
+
+Los restos los recoge el servidor. Sabe hasta dónde ha visto cada aparato, y puede borrar las letras tachadas cuando las tengan todos. Un móvil perdido lo impediría para siempre, así que a los tres meses se le da por olvidado. Si aparece al año, no se mezcla. Se le manda la nota entera otra vez, y lo que hubiera escrito en él se le enseña aparte para que decida. Si se mezclara, volvería todo lo que se ha borrado en ese año.
+
+Hay dos cosas que no pueden ir así. El límite de notas de la versión gratuita y el nombre de usuario los decide el servidor, y para eso hace falta conexión.
+
+</Solucion>
+
+</Ejercicio>

@@ -114,7 +114,7 @@ export const mesaDelPlanificador: Mesa<Configuracion, Estado, Accion, Suceso> = 
       invitacion:
         'El motor necesita 1 ms cada 5 y la pantalla, 20 ms cada 40. Avanza las dos historias y mira cuánto espera el motor.',
       configuracion: { ...conPrioridades, politica: 'superbucle' },
-      comparar: { rotulos: ['Con un superbucle', 'Con prioridades'], configuracion: conPrioridades },
+      comparar: { rotulos: ['Superbucle', 'Prioridades'], configuracion: conPrioridades },
       horizonte: 30,
       fotogramas: [0, 4, 8, 16],
       prediccion: {
@@ -163,7 +163,7 @@ export const mesaDelPlanificador: Mesa<Configuracion, Estado, Accion, Suceso> = 
         'Hay una tarea, «calcula», que siempre tiene algo que hacer. Mira qué les pasa a las demás cuando es la más urgente y cuando es la menos.',
       configuracion: siempreLista(3),
       comparar: {
-        rotulos: ['Es la más urgente', 'Es la menos urgente'],
+        rotulos: ['Va la primera', 'Va la última'],
         configuracion: siempreLista(0),
       },
       horizonte: 22,

@@ -1,0 +1,21 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/cuerda",
+  "titulo": "Una persona colgada de una cuerda de cien barras",
+  "archivos": [
+    "cuerda.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuerda.cpp -o cuerda && ./cuerda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "29.46 m"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

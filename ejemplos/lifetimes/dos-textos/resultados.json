@@ -1,0 +1,53 @@
+{
+  "id": "lifetimes/dos-textos",
+  "huella": "268294be2efc45aa96530b59da3adeb82fd3116139cb71a02c8735a6e81e4fbd",
+  "huellas": {
+    "manifiesto": "b4a7f14d6601b0cea6788e00846c4f7ba1a0cc4a5b0ef166dbffeb340990decb",
+    "archivos": [
+      {
+        "nombre": "sin-nombre.rs",
+        "huella": "b381c017f6407dba0c7cf008317a7ba2bb1dbaf5a0d8c6c83e6dae6eecd93b9d"
+      },
+      {
+        "nombre": "solo-la-primera.rs",
+        "huella": "846dddcd58896e5d4de8541cf276d4ac862c2b1f0f2341b339b3641b4cb8c15d"
+      },
+      {
+        "nombre": "con-nombre.rs",
+        "huella": "25c1f215f9416daa57486e9c35bf082013366fa643dc3c602c4a372e23bf6f61"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:52:06.732Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "sin-nombre",
+      "orden": "rustc --edition 2024 sin-nombre.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0106]: missing lifetime specifier\n --> sin-nombre.rs:1:34\n  |\n1 | fn la_larga(a: &str, b: &str) -> &str {\n  |                ----     ----     ^ expected named lifetime parameter\n  |\n  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `a` or `b`\nhelp: consider introducing a named lifetime parameter\n  |\n1 | fn la_larga<'a>(a: &'a str, b: &'a str) -> &'a str {\n  |            ++++     ++          ++          ++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0106`.\n"
+    },
+    {
+      "id": "solo-la-primera",
+      "orden": "rustc --edition 2024 solo-la-primera.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0106]: missing lifetime specifier\n --> solo-la-primera.rs:1:36\n  |\n1 | fn la_primera(a: &str, b: &str) -> &str {\n  |                  ----     ----     ^ expected named lifetime parameter\n  |\n  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `a` or `b`\nhelp: consider introducing a named lifetime parameter\n  |\n1 | fn la_primera<'a>(a: &'a str, b: &'a str) -> &'a str {\n  |              ++++     ++          ++          ++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0106`.\n"
+    },
+    {
+      "id": "con-nombre",
+      "orden": "rustc --edition 2024 con-nombre.rs && ./con-nombre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cinco\n",
+      "errores": ""
+    }
+  ]
+}

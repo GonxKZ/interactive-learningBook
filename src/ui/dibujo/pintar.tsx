@@ -8,6 +8,8 @@
  * finas a cualquier distancia, como en un plano.
  */
 import type { CSSProperties, ReactNode } from 'react';
+import { LETRA_MINIMA } from '#dominio/anatomia/camara.ts';
+import { contiene } from '#dominio/anatomia/geometria.ts';
 import { medidasDeMarca } from './componer.ts';
 import { rotulosDe } from './escena.ts';
 import type {
@@ -15,6 +17,7 @@ import type {
   ElementoDeEscena,
   Escena,
   FormaEnEscena,
+  PiezaEnEscena,
   RotuloEnEscena,
   Trama,
   TrazoEnEscena,
@@ -243,6 +246,38 @@ function Marca({ rotulo }: { readonly rotulo: RotuloEnEscena }) {
   );
 }
 
+/**
+ * Lo que queda de un nombre que a este tamaño no se lee: su número, con el que se busca en la lista. Va fuera
+ * del rótulo, que se esconde entero, y la hoja de estilos lo deja siempre a la misma letra en la pantalla.
+ */
+function NumeroSolo({ rotulo }: { readonly rotulo: RotuloEnEscena }) {
+  if (rotulo.numero === null) return null;
+  const { ancho, alto } = medidasDeMarca(rotulo.numero, LETRA_MINIMA);
+  return (
+    <g
+      className="numero-solo"
+      data-numero-de={rotulo.para ?? undefined}
+      data-en-vez-de={redondo(rotulo.cuerpo)}
+      transform={`translate(${redondo(rotulo.caja.x)} ${redondo(rotulo.caja.y)})`}
+      aria-hidden="true"
+    >
+      <g className="numero-solo__marca">
+        <rect className="marca__globo" width={redondo(ancho)} height={redondo(alto)} rx={redondo(alto / 2)} />
+        <text
+          className="marca__numero"
+          x={redondo(ancho / 2)}
+          y={redondo(alto / 2)}
+          fontSize={LETRA_MINIMA}
+          textAnchor="middle"
+          dominantBaseline="central"
+        >
+          {rotulo.numero}
+        </text>
+      </g>
+    </g>
+  );
+}
+
 function Rotulo({ rotulo }: { readonly rotulo: RotuloEnEscena }) {
   const estilo: Estilo = { '--cuerpo': redondo(rotulo.cuerpo) };
   return (
@@ -308,14 +343,34 @@ function Curva({ curva }: { readonly curva: CurvaEnEscena }) {
   return <path className={`curva curva--${curva.clase} linea--${curva.linea}`} d={curva.d} style={estilo} />;
 }
 
+/**
+ * Anchura del dibujo desde la que el número de una pieza cabe dentro de ella; por debajo la representa la que la
+ * contiene. Una de primer nivel no tiene quién, y un nombre puesto fuera de su pieza no depende de lo que mida.
+ */
+export function anchoParaSuNumero(
+  { id, caja, dentroDe, hijos }: PiezaEnEscena,
+  lienzo: number,
+): number | null {
+  const nombre = rotulosDe(hijos).find(({ para, numero }) => para === id && numero !== null);
+  if (dentroDe === null || nombre === undefined || nombre.numero === null) return null;
+  if (!contiene(caja, nombre.caja)) return null;
+  const { ancho, alto } = medidasDeMarca(nombre.numero, LETRA_MINIMA);
+  const aLoAncho = ancho / (caja.x + caja.ancho - nombre.caja.x);
+  const aLoAlto = alto / (caja.y + caja.alto - nombre.caja.y);
+  return Math.ceil(lienzo * Math.max(aLoAncho, aLoAlto));
+}
+
 function Elementos({
   elementos,
   prefijo,
+  lienzo,
 }: {
   readonly elementos: readonly ElementoDeEscena[];
   readonly prefijo: string;
+  /** Lo ancho que es el dibujo, en sus unidades. */
+  readonly lienzo: number;
 }) {
-  return elementos.map((elemento, i) => {
+  const pintados = elementos.map((elemento, i) => {
     switch (elemento.tipo) {
       case 'forma':
         return <Forma key={i} forma={elemento} prefijo={prefijo} />;
@@ -328,7 +383,7 @@ function Elementos({
       case 'capa':
         return (
           <g key={i} className="capa" data-capa={elemento.nombre}>
-            <Elementos elementos={elemento.hijos} prefijo={prefijo} />
+            <Elementos elementos={elemento.hijos} prefijo={prefijo} lienzo={lienzo} />
           </g>
         );
       case 'pieza':
@@ -339,44 +394,63 @@ function Elementos({
             data-pieza={elemento.id}
             data-nivel={elemento.nivel}
             data-caja={cajaComoTexto(elemento.caja)}
+            data-cabe-desde={anchoParaSuNumero(elemento, lienzo) ?? undefined}
             {...(elemento.dentroDe === null ? {} : { 'data-dentro-de': elemento.dentroDe })}
           >
-            <Elementos elementos={elemento.hijos} prefijo={prefijo} />
+            <Elementos elementos={elemento.hijos} prefijo={prefijo} lienzo={lienzo} />
           </g>
         );
     }
   });
+  // Los números, encima de todo lo demás: unas celdas pintadas después taparían el suyo.
+  const numeros = elementos.filter((elemento) => elemento.tipo === 'rotulo');
+  return (
+    <>
+      {pintados}
+      {numeros.map((rotulo, i) => (
+        <NumeroSolo key={i} rotulo={rotulo} />
+      ))}
+    </>
+  );
 }
+
+/** De qué vínculo es algo. Lo llevan su línea y su verbo, que se pintan por separado y se encienden a la vez. */
+const senasDe = ({ tipo, vista, relacion, desde, hacia }: VinculoPintado) => ({
+  'data-vista': vista ?? '',
+  'data-relacion': relacion,
+  'data-tipo': tipo,
+  'data-desde': desde,
+  'data-hacia': hacia,
+});
 
 function Vinculo({ vinculo, prefijo }: { readonly vinculo: VinculoPintado; readonly prefijo: string }) {
   return (
-    <g
-      className={`vinculo vinculo--${vinculo.tipo}`}
-      data-vista={vinculo.vista ?? ''}
-      data-relacion={vinculo.relacion}
-      data-tipo={vinculo.tipo}
-      data-desde={vinculo.desde}
-      data-hacia={vinculo.hacia}
-    >
+    <g className={`vinculo vinculo--${vinculo.tipo}`} {...senasDe(vinculo)}>
       <polyline className="vinculo__toque" points={puntosComoTexto(vinculo.puntos)} />
       <polyline
         className="vinculo__linea"
         points={puntosComoTexto(vinculo.puntos)}
         {...marcasDe(prefijo, vinculo.inicio, vinculo.fin, true)}
       />
-      {vinculo.verbo === null ? null : (
-        <>
-          <rect
-            className="verbo__fondo"
-            x={redondo(vinculo.verbo.caja.x)}
-            y={redondo(vinculo.verbo.caja.y)}
-            width={redondo(vinculo.verbo.caja.ancho)}
-            height={redondo(vinculo.verbo.caja.alto)}
-            rx={redondo(vinculo.verbo.caja.alto / 2)}
-          />
-          <Rotulo rotulo={vinculo.verbo} />
-        </>
-      )}
+    </g>
+  );
+}
+
+function Verbo({ vinculo }: { readonly vinculo: VinculoPintado }) {
+  const { verbo } = vinculo;
+  if (verbo === null) return null;
+  const { x, y, ancho, alto } = verbo.caja;
+  return (
+    <g className={`verbo verbo--${vinculo.tipo}`} {...senasDe(vinculo)}>
+      <rect
+        className="verbo__fondo"
+        x={redondo(x)}
+        y={redondo(y)}
+        width={redondo(ancho)}
+        height={redondo(alto)}
+        rx={redondo(alto / 2)}
+      />
+      <Rotulo rotulo={verbo} />
     </g>
   );
 }
@@ -410,9 +484,14 @@ export function Dibujo({ escena, prefijo, vinculos = [] }: PropsDibujo) {
   }
   const titulo = `${prefijo}-titulo`;
   const descripcion = `${prefijo}-descripcion`;
+  const medidas: Estilo = {
+    '--lienzo': `${String(redondo(escena.ancho))}px`,
+    '--proporcion': (escena.ancho / escena.alto).toFixed(4),
+  };
   return (
     <svg
       className="dibujo"
+      style={medidas}
       viewBox={`0 0 ${redondo(escena.ancho)} ${redondo(escena.alto)}`}
       role="img"
       aria-labelledby={titulo}
@@ -427,11 +506,15 @@ export function Dibujo({ escena, prefijo, vinculos = [] }: PropsDibujo) {
         <Puntas prefijo={prefijo} puntas={puntas} />
       </defs>
       <g className="dibujo__camara">
-        <Elementos elementos={escena.elementos} prefijo={prefijo} />
+        <Elementos elementos={escena.elementos} prefijo={prefijo} lienzo={escena.ancho} />
         {vinculos.length === 0 ? null : (
           <g className="dibujo__vinculos" aria-hidden="true">
             {vinculos.map((vinculo, i) => (
               <Vinculo key={i} vinculo={vinculo} prefijo={prefijo} />
+            ))}
+            {/* Los verbos, cuando ya están todas las líneas: si no, la de uno cruzaría el de otro. */}
+            {vinculos.map((vinculo, i) => (
+              <Verbo key={i} vinculo={vinculo} />
             ))}
           </g>
         )}

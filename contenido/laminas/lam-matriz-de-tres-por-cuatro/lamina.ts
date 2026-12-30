@@ -166,6 +166,7 @@ const lamina: Lamina = {
       verbo: 'precede',
       directa: 'está justo antes que',
       inversa: 'está justo después de',
+      detras: { directa: 'justo después de esto', inversa: 'justo antes de esto' },
       queSignifica: 'Sus bytes van seguidos en la memoria. Habla de dónde están y no de cuándo ocurren.',
     },
     {
@@ -173,6 +174,7 @@ const lamina: Lamina = {
       verbo: 'equivale',
       directa: 'tiene la misma dirección que',
       inversa: 'tiene la misma dirección que',
+      detras: { directa: 'en la misma dirección', inversa: 'en la misma dirección' },
       queSignifica: 'El número coincide, y lo que se puede hacer con cada uno no.',
     },
   ],

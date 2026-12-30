@@ -1,0 +1,43 @@
+{
+  "id": "construir-y-destruir/bytes-que-llegan",
+  "titulo": "Una cabecera que llega en ocho bytes",
+  "archivos": [
+    "lectura.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer la cabecera",
+      "orden": "g++ -std=c++23 -Wall -Wextra lectura.cpp -o lectura && ./lectura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tipo 1, longitud 64"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lectura.cpp -o lectura && ./lectura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no lo tiene"
+        }
+      }
+    },
+    {
+      "id": "copia",
+      "titulo": "Lo que queda de memcpy con -O2",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -c lectura.cpp && objdump -d --no-show-raw-insn -M att,suffix --disassemble=_Z6copiarPKSt4byte lectura.o | grep -E '>:|%|ret'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movq"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

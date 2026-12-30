@@ -1,0 +1,25 @@
+{
+  "id": "prefijos/segmentada",
+  "titulo": "Tres listas en una sola pasada",
+  "archivos": [
+    "segmentada.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los prefijos de cada lista",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 segmentada.cu -o segmentada && ./segmentada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^sumas +5 +7 +7 +9 +13 +4 +5 +11$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 6000
+      }
+    }
+  ],
+  "determinista": true
+}

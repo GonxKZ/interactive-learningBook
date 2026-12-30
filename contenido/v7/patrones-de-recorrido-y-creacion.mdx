@@ -1,0 +1,634 @@
+Un juego deja escribir sus reglas en un lenguaje pequeño, para cambiarlas sin volver a compilar. Casi todas son cuentas, y la más corta que tiene un poco de todo es `(1 + 2) * (3 - 4)`. En el archivo son 17 letras.
+
+Para calcularla con objetos, cada trozo se ocupa de lo suyo. Un número se sabe a sí mismo, una variable mira cuánto vale en ese momento, y una operación pregunta a sus dos lados y hace la cuenta:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="objetos.hpp" region="nodos" />
+
+<Predice
+  id="diecisiete-letras"
+  pregunta="¿Cuánta memoria piden los objetos que salen de esas 17 letras?"
+  ejemplo="patrones-de-recorrido-y-creacion/expresiones"
+  paso="ocupa"
+>
+  <Opcion>32 bytes, lo que ocupan los cuatro números</Opcion>
+  <Opcion>56 bytes, 8 por cada nodo</Opcion>
+  <Opcion correcta>160 bytes, en siete peticiones</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/expresiones" paso="ocupa" />
+
+Son cuatro números de 16 bytes y tres operaciones de 32. En cada objeto, 8 bytes son la dirección de su tabla.
+
+  </Respuesta>
+</Predice>
+
+Las otras tres filas son la misma cuenta guardada de otra manera, y las cuatro dan −3. De la primera a la última hay cuatro veces menos memoria, y también cosas que dejan de poder hacerse. Guardar un árbol es la mitad del asunto. La otra mitad es quién crea los objetos, porque las reglas, los niveles y los monstruos llegan escritos en archivos, y en algún sitio una palabra tiene que convertirse en algo que ocupe memoria.
+
+## Un objeto por cada trozo de la cuenta
+
+<Desarrolla tema="interpretar-un-arbol-de-objetos" />
+
+Hacer una clase por cada regla de la gramática, todas con una función que calcula lo que la regla significa, es el patrón <Define id="interpreter">Interpreter</Define>. En el catálogo de 1993 está entre los que manejan objetos que contienen a otros como ellos, y se recomienda para lenguajes sencillos <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="tabla 1, p. 3, y «A Catalog Overview», p. 13" />. Es un <T id="composite">Composite</T> con una función que baja por él.
+
+Se escribe en veinte líneas y se entiende a la primera. Ruby funcionó así unos quince años, y en la versión 1.9 lo cambió por otra cosa. Robert Nystrom, que lo cuenta al hablar de los hechizos de un juego, se queja de la memoria. Donde había unas letras seguidas hay ahora muchas cajas pequeñas unidas por flechas, y calcula que esta misma cuenta ocupa al menos 68 bytes en una máquina de 32 bits <F id="15_lib_2014_nystrom_gpp_bytecode" en="«The Interpreter pattern»" />. Se puede rehacer con sus clases y un compilador que genere código de 32 bits:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="en32.cpp" region="cuenta" />
+
+Compila, así que las tres comprobaciones se cumplen. Los 68 salen cuando un número ocupa 4 bytes. Sus clases guardan un `double`, que son 8, y con ellas son 84. En 64 bits las direcciones miden el doble y se llega a los 160 de antes. Y falta lo que pone el <T id="asignador">asignador</T>, que en esta máquina entrega 32 bytes a quien le pide 16 y 48 a quien le pide 32. Con eso son 272, dieciséis por letra.
+
+<Ecuacion id="ec-lo-que-ocupa-un-arbol" />
+
+Calcular es bajar por el árbol. La multiplicación llama a la suma, la suma llama al 1 y al 2, y cada llamada empieza por leer la dirección de una tabla para saber adónde ir. Las llamadas van unas dentro de otras, tantas como pisos tenga el árbol, y una cuenta muy larga tiene muchos. La suma de medio millón de unos, `1 + 1 + 1 + …`, es una escalera:
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/expresiones" paso="hondo" />
+
+Con objetos se acaban los 8 MB de la <T id="pila">pila</T> y el sistema para el programa. La primera línea es otra manera de guardar el mismo árbol, y llega más adelante.
+
+## Elegir por dos tipos a la vez
+
+<Desarrolla tema="doble-despacho" />
+
+El juego quiere ahora enseñar la regla en pantalla, y a las tres clases se les añade una función `escribe`. Luego hace falta otra que cuente las operaciones, otra que quite las sumas de cero y otra que diga qué variables se usan. Cada cosa que se le ocurre a alguien toca todas las clases, y al final un `Numero` sabe de pantallas, de contar y de simplificar.
+
+Parece fácil sacarlo de ahí. Se escriben funciones sueltas con el mismo nombre, una para cada clase de nodo, y que el compilador escoja:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/despacho" archivo="sobrecarga.cpp" region="sobrecarga" />
+
+<Predice
+  id="que-funcion-elige"
+  pregunta="¿Qué escribe la primera llamada, la de `di(*n)`?"
+  ejemplo="patrones-de-recorrido-y-creacion/despacho"
+  paso="sobrecarga"
+>
+  <Opcion>«es un número», porque `n` señala a un `Numero`</Opcion>
+  <Opcion correcta>«es un nodo»</Opcion>
+  <Opcion>Nada, el compilador la rechaza por ambigua</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/despacho" paso="sobrecarga" />
+
+Entre las dos se elige al compilar, y en ese momento lo único que se sabe de `*n` es que es un `Nodo`.
+
+  </Respuesta>
+</Predice>
+
+Las funciones virtuales sí miran lo que hay dentro, pero solo del objeto que va delante de la flecha. Aquí hay que elegir por dos cosas, de qué clase es el nodo y qué se quiere hacer con él. Es un <Define id="doble-despacho">doble despacho</Define>, y en C++ se consigue con dos llamadas virtuales seguidas, cada una de las cuales elige por un objeto <F id="07-guide-2026-stroustrup-glossary" en="«double dispatch»" />. La operación pasa a ser un objeto, con una función por cada clase de nodo:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="visitante.hpp" region="visitante" />
+
+Y el nodo solo sabe llamar a la suya:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="visitante.hpp" region="nodos" />
+
+Este es el patrón <Define id="visitor">Visitor</Define>. En 1993 se llamaba Walker, y el artículo decía de él que reúne en una clase las operaciones sobre una estructura de objetos, para poder cambiarlas sin tocar las clases que la forman <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="«A Catalog Overview», p. 13" />. Calcular queda así:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="visitante.hpp" region="evalua" />
+
+<Diseccion id="dis-dos-saltos-por-nodo" />
+
+Todo depende de `*this`. Las tres `acepta` están escritas igual, letra por letra, y sin embargo no se pueden subir a la clase de arriba para escribirlas una sola vez, porque allí `*this` sería un `Nodo` y volvería a pasar lo de `di`.
+
+Se paga un salto más por nodo. También se pierde el `return`, porque `visita` tiene que servir igual para la operación que calcula un número y para la que escribe un texto. El resultado se deja en el visitante y se recoge al volver, y en una operación con dos lados hay que apartar lo de la izquierda antes de bajar por la derecha, que va a escribir en el mismo sitio.
+
+A cambio, una operación nueva es una clase nueva y los nodos no se enteran. Lo que se ha vuelto difícil es añadir un nodo. El día que llega el signo menos de delante, como en `-x`, las operaciones que ya había dejan de compilar:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/despacho" archivo="menos.cpp" region="menos" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/despacho" paso="menos" />
+
+Es un error molesto y viene bien. Sin él, `Cuenta` se saltaría los nodos nuevos en silencio y alguien lo descubriría semanas después, al ver que las cuentas no cuadran.
+
+## Una lista cerrada de lo que puede ser un nodo
+
+<Desarrolla tema="visitar-con-variant" />
+
+Las clases de nodo posibles están escritas en `Visitante`, una función para cada una. C++ desde 2017, y Rust desde siempre, dejan escribir esa lista en el tipo del nodo:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="variante.hpp" region="nodos" />
+
+Un `std::variant` es una <T id="union-discriminada">unión</T> con una marca al lado que dice cuál de las tres cosas hay dentro. Desaparecen la clase de arriba y las tablas. Para saber qué hay se le pregunta con `std::visit`, que recibe una función por cada caso. `Casos` solo sirve para juntar tres funciones sueltas en un objeto.
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="variante.hpp" region="evalua" />
+
+Vuelve a haber `return`, y la cuenta entera se lee de una vez. En Rust es parte del lenguaje, sin biblioteca:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/despacho" archivo="expresion.rs" region="nodos" />
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/despacho" archivo="expresion.rs" region="evalua" />
+
+Si se compila con el nodo que está apagado, `Negada`, el compilador dice lo mismo que decía C++ con el visitante, y además dónde:
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/despacho" paso="rust-falta" />
+
+El último consejo del mensaje conviene leerlo despacio. Un caso final que valga para todo lo demás, que en Rust se escribe `_ =>`, quita el error de hoy y también los avisos de las próximas veces.
+
+La memoria no sale gratis. Un nodo puede pasar de ser un número a ser una operación sin moverse de sitio, así que su hueco tiene que dar para la mayor de las tres, y con `std::variant` cada número ocupa 32 bytes, el doble que antes. De ahí los 224 de la tabla. Rust lo deja en 24. El signo son 4 bytes y va delante de una dirección, que tiene que empezar en un múltiplo de 8, así que sobran otros 4 y mete ahí la marca. En la estructura de C++ hay un hueco parecido, y `std::variant` no lo aprovecha porque pone la suya detrás de todo.
+
+<Comparativa titulo="Qué hay que tocar para añadir algo">
+
+| Cómo está escrito | Una operación nueva | Una clase de nodo nueva | Quién avisa si falta un caso |
+|---|---|---|---|
+| Funciones virtuales | Todas las clases de nodo | Una clase nueva | El compilador, si la función no tiene cuerpo arriba |
+| Visitor | Una clase nueva | Todos los visitantes | El compilador, en cada visitante |
+| `std::variant` o un `enum` | Una función nueva | Todas las funciones que preguntan qué hay | El compilador, si no se ha puesto un caso para todo lo demás |
+
+</Comparativa>
+
+Las dos últimas filas son iguales en lo que importa, y se elige entre ellas por comodidad y por memoria. Entre la primera y las otras dos se elige mirando qué va a crecer. El lenguaje de las reglas tiene las mismas tres clases de nodo desde hace un año, mientras que cada semana alguien pide otra cosa que hacer con ellas. Los monstruos son lo contrario, porque cada nivel trae uno y todos hacen lo mismo, moverse, pegar y morirse. Con ellos la función virtual está en su sitio. La comparación completa, con las plantillas, está en <C id="genericos-o-virtuales">Genéricos frente a virtuales</C>.
+
+<Instrumento id="ins-doble-despacho" />
+
+## Los hijos antes que el padre, y sobran las direcciones
+
+<Desarrolla tema="arbol-en-un-array" />
+
+Hasta aquí cada nodo está donde le ha tocado, y para llegar a él hace falta su dirección. Se pueden poner todos en un array, con una condición, que los dos lados de un signo vayan siempre antes que el signo. Entonces, para decir cuál es un lado, basta con el sitio que ocupa:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="seguido.hpp" region="nodos" />
+
+La cuenta del principio son siete nodos de 16 bytes:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="ocupa.cpp" region="seguido" />
+
+El primer `+` dice que su izquierda está en el sitio 0. De la derecha no dice nada, porque es siempre el nodo de justo antes. Al colocar el árbol se escribe entero el lado izquierdo, luego entero el derecho y después el signo, así que lo último que hay delante de un signo es aquello en lo que acaba su derecha.
+
+Calcular es ir del primero al último y dejar cada resultado en otro array:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="seguido.hpp" region="evalua" />
+
+Cuando le toca a un signo, sus dos lados ya están hechos. Ya no hay unas llamadas dentro de otras, y por eso la suma de medio millón de unos salió bien. Hay una petición de memoria en lugar de siete. Y como un sitio del array sigue valiendo aunque el array se mude, el árbol se puede escribir en un archivo tal como está y volver a leerlo de una vez.
+
+<Lamina id="lam-tres-arboles-de-l" recorrido="de-llamada-en-llamada" />
+
+Lo que se pierde es la facilidad para cambiarlo. Si alguien sustituye el `3 - 4` por una cuenta más larga, hay que correr todo lo que va detrás y corregir los sitios que se han movido, cuando con objetos bastaba con cambiar una dirección. Un editor de reglas, donde se cambia a cada momento y se calcula una vez, prefiere los objetos. El juego en marcha, donde no cambia nada y se calcula sesenta veces por segundo, prefiere el array.
+
+## Con un orden fijo tampoco hacen falta los sitios
+
+<Desarrolla tema="del-arbol-al-bytecode" />
+
+Todavía sobra algo. El array se recorre siempre de izquierda a derecha, y en ese orden, cuando se llega a un signo, sus dos lados son los dos últimos resultados que nadie ha usado. Si los resultados se van apilando, no hay que decir dónde están:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="seguido.hpp" region="ordenes" />
+
+Un número son 9 bytes, la letra y su valor. Una variable, 2, y un signo, 1. La cuenta se queda en 39. Aquello ya no es un árbol. Es una lista de órdenes para una máquina muy sencilla que solo tiene una pila, y a eso se le llama <T id="bytecode">bytecode</T>. Nystrom lo presenta como un punto medio, denso y seguido como el código de máquina, pero sin dejar que las reglas de un jugador ejecuten lo que quieran en el ordenador de otro <F id="15_lib_2014_nystrom_gpp_bytecode" en="«Machine code, virtually»" />.
+
+<Predice
+  id="menos-instrucciones"
+  pregunta="¿Cuál de estas maneras ejecuta menos instrucciones por cada nodo?"
+  ejemplo="patrones-de-recorrido-y-creacion/expresiones"
+  paso="nodos"
+>
+  <Opcion correcta>Los objetos, con una función virtual en cada uno</Opcion>
+  <Opcion>El array, con sus sitios</Opcion>
+  <Opcion>Las órdenes, con su pila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/expresiones" paso="nodos" />
+
+Ganan los objetos. Cuando la llamada llega a `Numero::evalua` ya no queda nada que preguntar. El array y las órdenes tienen que mirar en cada nodo de qué clase es.
+
+  </Respuesta>
+</Predice>
+
+El árbol de objetos tiene fama de lento, y en esta columna sale el primero. La fama le viene de las otras dos. La segunda son los saltos a una dirección que hay que ir a leer a la memoria, uno por nodo con los objetos y dos con el visitante. El procesador tiene que adivinar adónde van antes de haberla leído, y en un árbol el siguiente nodo puede ser cualquier cosa (<C id="prediccion-de-saltos">por qué fallar un salto sale caro</C>). En las otras tres maneras GCC compara la clase y salta a un sitio que ya está escrito en la instrucción. También hay que acertar, pero la dirección no hay que buscarla.
+
+La tercera columna son las <T id="linea-de-cache">líneas</T> de 64 bytes que hubo que traer con una cuenta de medio millón de hojas, que no cabe en la caché. Las cinco se pueden sacar a mano. La mitad de los nodos son hojas, que ocupan 32 bytes con lo que pone el asignador, y la otra mitad son signos, que ocupan 48, y de media son 40 de 64, los 0,63. Con `std::variant` todos ocupan 48, tres cuartos de línea. En el array, 16 del nodo y 8 del resultado, 0,38. Las órdenes ocupan de media poco más de 3 bytes, y en una línea caben casi veinte.
+
+Los objetos de esta prueba acababan de crearse, uno detrás de otro y en el orden en que luego se visitan. Es su mejor caso. Cuando llevan horas creándose y borrándose, cada uno está en su propia línea, como pasaba con <C id="patrones-clasicos-de-estructura">los dibujos de una escena</C>.
+
+Por eso, dice Nystrom, casi ningún lenguaje muy usado funciona con este patrón <F id="15_lib_2014_nystrom_gpp_bytecode" en="«The Interpreter pattern»" />. Un programa grande puede tener cientos de miles de nodos. Una regla del juego tiene veinte, le caben a la caché de sobra, y con veinte nodos la tercera columna es cero para todos. Si las reglas son cortas y se calculan de vez en cuando, los objetos sirven, y cambiarlos por órdenes es trabajo que nadie va a notar. Lo que falta para que las órdenes sean un lenguaje de verdad, con variables que cambian, saltos y funciones, está en <C id="maquina-virtual">Una máquina virtual</C>.
+
+<Instrumento id="ins-evaluador-de-l" />
+
+## Al azar sale lo que a mano se escapa
+
+<Desarrolla tema="tres-evaluadores-un-resultado" />
+
+Hay cinco maneras de calcular una expresión y las cinco pueden estar mal. Probar a mano la del principio no dice gran cosa, porque cualquier fallo que dependa de una variable a la derecha de una resta se escapa. En lugar de pensar casos se piden al azar, y no se pregunta cuánto vale cada uno, que nadie lo sabe, sino si las cinco dicen lo mismo:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="iguales.cpp" region="propiedad" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/expresiones" paso="iguales" />
+
+Se comparan los bits en vez de usar `==`, que da por iguales el 0 y el −0. Es más exigente, y se puede exigir porque las cinco hacen las mismas operaciones y en el mismo orden. Solo habría que apartar los NaN, que aquí no salen, porque sus bits dependen de cómo haya ordenado el compilador los sumandos. Con eso basta para descubrir un atajo que parece inocente. Si alguien enseña al array que cualquier cosa por cero es cero, sin hacer la cuenta, la prueba se para antes de llegar a los cincuenta casos, porque −5 por 0 es −0. El día que las reglas tengan división se notará, porque al dividir entre uno o entre otro salen infinitos de signo contrario.
+
+Las expresiones se generan ya puestas en el array, y las demás formas se levantan a partir de él, con una pila:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="todas.hpp" region="levanta" />
+
+Quedan dos huecos que hay que conocer. Si el generador no pusiera nunca una variable a la izquierda, la prueba pasaría igual y no habría mirado casi nada. Por eso enseña una al final.
+
+El otro es peor. Las cinco usan la misma función `opera` para sumar, restar y multiplicar. Si la resta estuviera escrita al revés, las cinco se equivocarían a la vez y la prueba diría que están de acuerdo. Hace falta alguien que no comparta nada con ellas. El programa escribe mil expresiones como texto, y las calcula Python:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="fuera.py" region="fuera" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/expresiones" paso="fuera" />
+
+Con la resta al revés, Python deja de estar de acuerdo en 859 de las mil. Puestas las dos pruebas, se puede cambiar cualquiera de las cinco maneras sin miedo, que es lo que hace falta para llevar las reglas de los objetos al array cuando el juego ya está en la calle.
+
+## Quién lleva el bucle
+
+<Desarrolla tema="iteradores-externos-e-internos" />
+
+Calcular pasa por todos los nodos. Otras veces solo interesan algunos, o interesa parar. Dos reglas usan los mismos números en el mismo orden si sus hojas coinciden, aunque los paréntesis estén en otro sitio, y para saberlo hay que recorrer las hojas de dos árboles.
+
+Se puede escribir una función que baje por el árbol y llame a otra con cada hoja:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/recorrer" archivo="arbol.hpp" region="interno" />
+
+El bucle está dentro, y quien la usa solo pone lo que hay que hacer. Es un iterador interno. El externo deja el bucle fuera y solo sabe dos cosas, cuál es la hoja de ahora y pasar a la siguiente:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/recorrer" archivo="arbol.hpp" region="externo" />
+
+Con el segundo se puede ir por los dos árboles a la vez:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/recorrer" archivo="recorrer.cpp" region="compara" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/recorrer" paso="recorrer" />
+
+Los árboles tienen mil hojas y se distinguen en la tercera. Los externos avanzan los dos a la par y se paran ahí. El interno tiene su propio bucle y no lo comparte, así que lo más directo es recorrer cada árbol entero, guardar las hojas y comparar las listas.
+
+La diferencia está en quién se acuerda de por dónde va. En el interno lo sabe la pila de llamadas, que se va llenando y vaciando sola. El externo tiene que llevarlo encima, y es `pendientes`, lo que ha ido dejando a la derecha al bajar. Las 11 peticiones de la salida son las veces que ese vector se quedó pequeño.
+
+La última línea es una tercera manera. C++23 deja escribir el de fuera como si fuera el de dentro:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/recorrer" archivo="arbol.hpp" region="generador" />
+
+`co_yield` entrega una hoja y se queda parado en esa línea hasta que le piden otra. El compilador guarda por dónde iba cada llamada en un trozo de memoria aparte, y como hay una llamada por nodo son 1999 trozos. En una lista sería uno para todo el recorrido. En 1996, Peter Norvig ya decía que algunos usos controlados de esto se pueden quitar al compilar <F id="16_pap_1996_norvig_design_patterns_in_dynamic_programming" en="p. 45" />. GCC 15 no lo hace con este, y con `-O2` también pide los 1999.
+
+En las estructuras corrientes hay poco de lo que acordarse:
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/recorrer" paso="estado" />
+
+En un vector basta con una dirección. En un `map` también, porque cada nodo del árbol sabe quién es su padre y puede volver a subir. Un `deque` tiene los datos a trozos y necesita cuatro. El del filtro lleva dos, por dónde va y a qué filtro pertenece, para saber qué se salta.
+
+En Rust son externos los de la biblioteca, y encima de ellos hay funciones que hacen de internos:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/recorrer" archivo="recorrer.rs" region="externo" />
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/recorrer" archivo="recorrer.rs" region="interno" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/recorrer" paso="rust" />
+
+El de un vector ocupa 16 bytes y no 8, porque lleva también dónde acaba. En C++ el final es otro iterador, que va por su cuenta. Las dos familias llevan mucho tiempo juntas. El Dylan que enseñaba Norvig tenía un `for` para recorrer desde fuera y un `do` para hacerlo desde dentro <F id="16_pap_1996_norvig_design_patterns_in_dynamic_programming" en="p. 41" />, y el artículo de 1993 ya sacaba el recorrido a una clase para poder cambiar en marcha el orden en que se visita un árbol <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3.3, p. 7" />. Lo que se puede hacer poniendo unos iteradores encima de otros está en <C id="iteradores-y-rangos">Rangos y vistas</C>.
+
+## Una palabra del archivo tiene que acabar en un objeto
+
+<Desarrolla tema="constructor-virtual" />
+
+Los niveles del juego también vienen en archivos, y dicen «cueva», «torre» o «volcán». De cada guarida sale un monstruo distinto, y todo lo demás es igual, cuántos salen y cada cuánto tiempo. Un constructor no puede ser virtual, porque para construir algo hay que decir qué es. Lo que sí puede serlo es una función que construya:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/fabricas" archivo="con_clases.cpp" region="factory-method" />
+
+`oleada` pide monstruos y no sabe cuáles van a salir, porque de eso se encargan las hijas. Es el patrón <Define id="factory-method">Factory Method</Define>. El ejemplo del artículo de 1993 es un programa que abre documentos, en el que la clase general sabe cuándo hace falta uno nuevo y solo la del programa de dibujo sabe que el suyo es un `DrawDocument` <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3.1, p. 5" />.
+
+Aquí son tres clases que solo se distinguen en una palabra, y sigue faltando quien convierta el texto «torre» en una `Torre`. Con una tabla se hacen las dos cosas:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/fabricas" archivo="con_tabla.cpp" region="tabla" />
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/fabricas" archivo="con_tabla.cpp" region="nivel" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/fabricas" paso="comparar" />
+
+`nuevo<Mago>` es una función corriente que el compilador escribe a partir de la plantilla, y en la tabla queda su dirección. Añadir un monstruo es añadir una línea. Y se puede preguntar si algo está antes de usarlo, que con un archivo escrito a mano hace falta, porque alguien pondrá «pozo». Las clases vuelven a tener sentido cuando de una guarida a otra cambia algo más, como la manera de abrir la puerta o de quedarse vacía.
+
+A veces lo que cambia son varias cosas que tienen que ir juntas. En el artículo de 1993 son las barras de desplazamiento y las demás piezas de dos entornos de ventanas <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3.2, p. 6" />. En el juego es el tema de una sala:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/fabricas" archivo="temas.cpp" region="temas" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/fabricas" paso="temas" />
+
+Quien monta la sala recibe el tema entero, y no hay manera de que le salga una momia entre zarzas, porque nunca elige las piezas de una en una. Con clases y funciones virtuales en vez de una estructura, esto es una <Define id="abstract-factory">Abstract Factory</Define>.
+
+## Cuando una clase cabe en una variable
+
+<Desarrolla tema="crear-con-funciones-y-tipos" />
+
+En Python la tabla se escribe sin funciones, porque una clase es un valor como otro cualquiera y para crear un objeto se la llama:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/fabricas" archivo="clases.py" region="clases" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/fabricas" paso="clases" />
+
+Norvig pone las dos fábricas entre los seis patrones que casi desaparecen cuando los tipos se pueden guardar en una variable <F id="16_pap_1996_norvig_design_patterns_in_dynamic_programming" en="p. 10" />. Donde C++ necesita un objeto cuyo único trabajo es saber qué clase hay que crear, allí la clase misma hace de fábrica. Aun así admite que interesa un objeto que reúna las que van juntas, la ventana con su barra y su menú <F id="16_pap_1996_norvig_design_patterns_in_dynamic_programming" en="pp. 11 y 12" />. Es lo que hace `Tema`, y no lo quita ningún lenguaje, porque decir qué cosas van juntas es información.
+
+En C++ y en Rust un tipo no se puede meter en una variable, y se mete lo más parecido, una función que lo crea. Las plantillas las escriben solas, una por tipo, y de los dos patrones quedan un puntero a función y una estructura.
+
+## Los parámetros seguidos se cruzan y nadie avisa
+
+<Desarrolla tema="construir-por-pasos" />
+
+Para abrir la ventana del juego hay que decidir seis cosas, y casi siempre valen las de costumbre:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/construir" archivo="ventana.cpp" region="suelta" />
+
+Un jugador la quiere normal, sin ocupar la pantalla entera, y con un suavizado de 4:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/construir" archivo="ventana.cpp" region="seguidos" />
+
+<Predice
+  id="suavizado-cuatro"
+  pregunta="¿Qué dice GCC, con `-Wall` y `-Wextra`, y qué ventana sale?"
+  ejemplo="patrones-de-recorrido-y-creacion/construir"
+  paso="ventana"
+>
+  <Opcion>La rechaza, porque un 4 no es un `bool`</Opcion>
+  <Opcion>Avisa, y sale una ventana normal con suavizado 4</Opcion>
+  <Opcion correcta>No dice nada, y sale una a pantalla completa y sin suavizar</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/construir" paso="ventana" />
+
+El suavizado y la pantalla completa están cambiados de sitio. El 4 se convierte en `true` y el `false` en 0.
+
+  </Respuesta>
+</Predice>
+
+La segunda línea de la salida dice las cosas por su nombre:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/construir" archivo="ventana.cpp" region="por-nombre" />
+
+Esto es C++20. Lo que no se nombra se queda como estaba, y entre llaves un 4 ya no se convierte en `bool`, sino que es un error. En Rust hace lo mismo una estructura con valores por defecto:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/construir" archivo="ventana.rs" region="usa" />
+
+Para esto se ha usado mucho el patrón <Define id="builder">Builder</Define>, un objeto auxiliar con una función por campo. Con nombres en el lenguaje ya no hace falta. Donde sigue haciendo falta es cuando el objeto a medias no vale y no se sabe si está bien hasta tener todas las piezas. Un nivel son salas y pasillos, y uno en el que no se puede llegar al tesoro no es un nivel:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/construir" archivo="nivel.cpp" region="builder" />
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/construir" archivo="nivel.cpp" region="usa" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/construir" paso="nivel" />
+
+El constructor de `Nivel` es privado y solo se llega a él por `acaba`, de modo que todo el que tenga un `Nivel` en la mano sabe que se puede recorrer, sin volver a mirarlo. Solo se escapa el que se queda vacío porque se ha movido a otra variable. Es su <T id="invariante-de-clase">invariante</T>. El `&&` del final pide que la obra se entregue para no usarla más, y por eso quien la llama escribe `std::move`.
+
+El artículo de 1993 pensaba en otra cosa. Su ejemplo es un lector de documentos RTF que va avisando de cada letra y de cada cambio de tipo, y según el Builder que le pongan sale texto corriente, que no hace caso más que de las letras, o texto con formato <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3.3, p. 7" />. Quien recorre y quien monta quedan separados. Norvig cuenta las clases que cuesta, dos por formato y otras dos más, y las deja en una por formato con funciones que eligen por el tipo de todos sus parámetros <F id="16_pap_1996_norvig_design_patterns_in_dynamic_programming" en="pp. 26 y 27" />. Es el doble despacho de antes, puesto en el lenguaje.
+
+## Copiar uno que ya está preparado
+
+<Desarrolla tema="clonar-un-prototipo" />
+
+Preparar un demonio lleva trabajo, porque hay que darle vida, velocidad, dibujo y un tridente con filo 10. Hecho uno, los demás pueden ser copias. Es el patrón <Define id="prototype">Prototype</Define>, y en C++ cada clase tiene que saber copiarse, porque quien pide la copia solo ve un `Monstruo`:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/prototipos" archivo="clonar.cpp" region="clona" />
+
+Se copian dos, y uno de ellos da cuatro golpes, que le quitan cuatro de filo a su tridente. Después se copia un tercero.
+
+<Predice
+  id="el-tridente-del-tercero"
+  pregunta="¿Qué filo tiene el tridente del tercero, recién copiado?"
+  ejemplo="patrones-de-recorrido-y-creacion/prototipos"
+  paso="clonar"
+>
+  <Opcion>10, como el del prototipo</Opcion>
+  <Opcion correcta>6</Opcion>
+  <Opcion>0, porque el tridente no se copia</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/prototipos" paso="clonar" />
+
+Solo hay un tridente. Lo llevan el primero, el segundo, el tercero y el prototipo.
+
+  </Respuesta>
+</Predice>
+
+Copiar un objeto campo a campo copia la dirección del tridente, y el tridente sigue siendo uno. Es una <T id="copia-superficial">copia superficial</T>. La segunda fila lo arregla copiando también lo que hay al otro lado:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/prototipos" archivo="clonar.cpp" region="hondo" />
+
+Copiarlo todo siempre tampoco es la respuesta, porque el dibujo del demonio ocupa mucho más que él y es el mismo para todos. Hay que decidirlo campo por campo, y volver a decidirlo cuando alguien añade uno. Nystrom, que pone este mismo ejemplo del tridente, echa cuentas y dice que escribir las `clona` viene a ser tanto código como lo que se quería ahorrar <F id="15_lib_2014_nystrom_gpp_prototype" en="«How well does it work?»" />. Para sacar monstruos prefiere funciones que los creen, como las de la tabla de guaridas <F id="15_lib_2014_nystrom_gpp_prototype" en="«Spawn functions»" />.
+
+Donde sí le ve sentido es en los datos. Los diseñadores describen cientos de bichos, y casi todos son como otro con algo cambiado <F id="15_lib_2014_nystrom_gpp_prototype" en="«Prototypes for Data Modeling»" />:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/prototipos" archivo="datos.py" region="datos" />
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/prototipos" archivo="datos.py" region="busca" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/prototipos" paso="datos" />
+
+Aquí no se copia nada. Al que le falta un dato se lo pregunta a su prototipo, y por eso subir la vida del duende se la sube a los que se apoyan en él, menos al jefe, que tiene la suya. Tampoco ha hecho falta inventar un duende en general, del que no existe ninguno. Los demás se apoyan en el más corriente.
+
+## Objetos que no salen de ninguna clase
+
+<Desarrolla tema="lenguajes-de-prototipos" />
+
+Preguntarle a otro lo que uno no tiene da para un lenguaje entero. En 1987, David Ungar y Randall Smith presentaron <Hito id="ms-1987-ungar-self-prototypes-jit">Self</Hito>, donde no hay clases. Un objeto son huecos con nombre, en los que puede haber datos o código, y lo que no encuentra en los suyos lo busca en su padre. Para tener otro se copia uno. Les parecía más fácil de entender que construir a partir de un plano, y resolvía de paso los objetos únicos, que en un lenguaje con clases piden una clase para uno solo <F id="05-1987-ungar-smith-self-power-of-simplicity" en="pp. 3 y 5" />.
+
+Brendan Eich se fijó en Self cuando hizo JavaScript <F id="15_lib_2014_nystrom_gpp_prototype" en="«What about JavaScript?»" />, y en él se puede ver lo que tiene de bueno y de malo:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/prototipos" archivo="delegar.js" region="crea" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/prototipos" paso="delegar" />
+
+Las dos últimas líneas del código parecen iguales y no lo son. `uno.vida = 5` escribe, y escribir crea un hueco en `uno`. `uno.mochila.push` primero lee, no encuentra la mochila en `uno`, la encuentra en el prototipo y mete ahí la llave. Ahora la tienen todos los duendes.
+
+Los autores de Self habían visto algo parecido. Si el prototipo guarda además lo que comparten los suyos, deja de ser uno más, así que lo común lo ponían en otro objeto aparte, padre de todos y también del prototipo <F id="05-1987-ungar-smith-self-power-of-simplicity" en="p. 8" />. Es lo que hace JavaScript cuando se escribe `class`:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/prototipos" archivo="delegar.js" region="clase" />
+
+En las últimas líneas de la salida se ve que la vida está en el mago y la función, en su prototipo. Lo que cambia de uno a otro va en cada objeto y lo que hacen todos va aparte, que es lo que hace una clase. Nystrom pasó por lo mismo con un lenguaje suyo sin clases. Fue fácil de escribir y programar con él no le resultó divertido, porque echaba de menos el orden que ponen las clases y acabó imitándolas en una biblioteca. De Self se quedó otra cosa. Para que un lenguaje así fuera rápido hubo que inventar técnicas que hoy llevan dentro muchos lenguajes dinámicos <F id="15_lib_2014_nystrom_gpp_prototype" en="«How did it go?»" />.
+
+## Un objeto único son dos decisiones juntas
+
+<Desarrolla tema="singleton-y-su-precio" />
+
+El juego numera todo lo que crea, y para que no haya dos cosas con el mismo número tiene que numerarlas alguien que sea uno solo:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/unico" archivo="registro.hpp" region="registro" />
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/unico" archivo="registro.cpp" region="global" />
+
+El patrón <Define id="singleton">Singleton</Define> hace que una clase solo pueda tener un objeto y que se llegue a él desde cualquier sitio. Nystrom se detiene en ese «y» <F id="15_lib_2014_nystrom_gpp_singleton" en="«It solves two problems even when you just have one»" />. Son dos cosas distintas. Que no haya dos registros interesa a quien escribe `Registro`. Que se pueda usar desde cualquier línea del programa es una comodidad, y es lo mismo que una variable global, con sus mismos problemas. Las guías de C++ lo dicen sin rodeos, que es un objeto global complicado y disfrazado <F id="07-guide-2026-isocpp-core-guidelines" en="I.3" />.
+
+El primer problema sale antes de `main`. En otro archivo hay un mapa, también global, que al construirse pide su número:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/unico" archivo="mapa.cpp" region="mapa" />
+
+La configuración dice que se empiece por el 100, y `mapa.o` va delante de `registro.o` al enlazar.
+
+<Predice
+  id="el-numero-del-mapa"
+  pregunta="¿Qué número le toca al mapa?"
+  ejemplo="patrones-de-recorrido-y-creacion/unico"
+  paso="orden"
+>
+  <Opcion>El 100</Opcion>
+  <Opcion correcta>El 0</Opcion>
+  <Opcion>Ninguno, el programa se para al usar algo sin construir</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/unico" paso="orden" />
+
+Con los dos archivos en el otro orden sí es el 100. No se ha tocado ni una línea.
+
+  </Respuesta>
+</Predice>
+
+<Secuencia id="sec-el-mapa-antes-que-el-registro" />
+
+La norma dice que una variable global cuyo valor no se sabe al compilar se pone primero a cero <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.2, párr. 2" />, y que entre dos variables globales de archivos distintos puede ir delante cualquiera de las dos <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.3, párr. 3" />. El mapa le pidió número a un registro sin construir, que contestó con el cero que había en su sitio. Luego el registro se construyó, puso el 100 y borró la huella.
+
+Aunque salga siempre 0, nadie lo promete. Usar un objeto con constructor antes de que haya empezado a construirse es <T id="comportamiento-indefinido">comportamiento indefinido</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.5, párr. 1" />. Si el registro guardara el número en memoria pedida aparte, con un `unique_ptr`, en ese sitio habría un puntero nulo y el mismo programa se pararía antes de llegar a `main`.
+
+Las dos últimas líneas de la salida son la solución de siempre, meter la variable dentro de una función:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/unico" archivo="registro.cpp" region="funcion" />
+
+Se construye la primera vez que alguien pasa por ahí, y si dos hilos llegan a la vez, el segundo espera a que el primero acabe <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.8, párr. 3" />. Después, en cada llamada hay que mirar si ya está hecho:
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/unico" paso="guarda" />
+
+Es poco, leer un byte y un salto que casi nunca se toma. Lo que se ha perdido es decidir cuándo ocurre. Si construirlo cuesta unos cientos de milisegundos, los paga quien llegue el primero, y puede ser en mitad de una pelea <F id="15_lib_2014_nystrom_gpp_singleton" en="«Lazy initialization takes control away from you»" />. Y al acabar el programa vuelve el problema por el otro lado. Los objetos estáticos se destruyen en el orden contrario al que se construyeron <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.4, párr. 3" />, y uno que se creó antes que el registro y lo usa al destruirse ya no lo encuentra. Tampoco se ha arreglado nada de lo que tiene por ser global.
+
+## Dárselo a quien lo necesita
+
+<Desarrolla tema="en-lugar-de-un-singleton" />
+
+Lo que tiene por ser global se nota al probar. La puntuación del juego está en un objeto único, y hay dos pruebas correctas:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/unico" archivo="pruebas.py" region="unico" />
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/unico" archivo="pruebas.py" region="pruebas" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/unico" paso="pruebas" />
+
+Las mismas dos pruebas pasan en un orden y fallan en el otro, porque la primera le deja sus diez puntos a la segunda. En el programa pasa igual y se ve menos. Leyendo `recoge_moneda()` no hay manera de saber que toca la puntuación. En la segunda fila se dice:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/unico" archivo="pruebas.py" region="parametro" />
+
+Pasar el objeto como parámetro es la primera salida y casi siempre la mejor. Antes conviene mirar si el objeto hace falta. Nystrom encuentra en muchos juegos únicos que se llaman «gestor de» algo, y al quitarlos resulta que sus funciones cabían en la clase que gestionaban <F id="15_lib_2014_nystrom_gpp_singleton" en="«See if you need the class at all»" />.
+
+Las dos mitades del patrón se pueden querer por separado. Si lo que importa es que no haya dos, el constructor puede apuntar que ya se ha creado uno y parar el programa si llega otro, sin poner el objeto a la vista de nadie <F id="15_lib_2014_nystrom_gpp_singleton" en="«To limit a class to a single instance»" />. Si lo que importa es tenerlo a mano, hay sitios más pequeños que el programa entero. Lo puede dar la clase de la que heredan todos los monstruos, y entonces solo lo ven los monstruos. O puede colgar de algo que ya es único, como la partida, y así hay un objeto global en vez de cinco <F id="15_lib_2014_nystrom_gpp_singleton" en="«To provide convenient access to an instance»" />.
+
+Quedan cosas que usan todos y que no cambian el resultado de nada, como el archivo donde el programa va anotando lo que hace. Pasarlo por todas las funciones estorba más de lo que ayuda, y ahí un objeto global hace poco daño. La puntuación, el registro de números y la partida no son de esas. Quién crea los objetos y se los reparte a los demás, cuando ya son muchos, es una de las preguntas de <C id="arquitecturas-de-software">Arquitectura de código, de ejecución y de despliegue</C>.
+
+<Ejercicio id="uno-mas-dos-por-tres" titulo="Los bytes de una cuenta" tipo="lapiz">
+
+La regla de un muro es `(1 + 2) * 3`, en una máquina de 64 bits.
+
+1. ¿Cuántos bytes pide con objetos, y en cuántas peticiones? ¿Y con lo que añade el asignador, que da 32 bytes a quien le pide 16 y 48 a quien le pide 32?
+2. Escríbela en el array, con el sitio de cada lado izquierdo. ¿Cuánto ocupa?
+3. ¿Cuántos bytes son las órdenes? ¿Cuánto llega a crecer la pila?
+
+<Pista>
+
+Hay tres números, y siempre hay un signo menos que números.
+
+</Pista>
+
+<Pista>
+
+En el array, el lado izquierdo de la multiplicación es lo que salga de la suma.
+
+</Pista>
+
+<Solucion>
+
+1. Tres números de 16 y dos signos de 32 son 112 bytes en cinco peticiones. Con lo del asignador, 3 · 32 + 2 · 48 = 192.
+2. Cinco nodos de 16 bytes, 80. En los sitios 0 y 1 van el 1 y el 2. En el 2, el `+`, con su izquierda en el 0. En el 3, el 3. En el 4, el `*`, con su izquierda en el 2.
+3. Tres números de 9 bytes y dos signos de 1 son 29. La pila llega a tener dos resultados y nunca más, primero el 1 y el 2, y luego el 3 de la suma y el otro 3. Con los paréntesis en el otro sitio, `1 * (2 + 3)`, llegaría a tres, porque el 1 tiene que esperar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="escribir-la-regla" titulo="La regla, escrita en la pantalla" tipo="codigo">
+
+Hace falta una operación que devuelva la expresión como texto, con todos sus paréntesis. Las variables 0, 1 y 2 se llaman `x`, `y` y `z`.
+
+1. Escríbela como un visitante de C++, sin tocar los nodos.
+2. Escríbela como una función sobre el `enum` de Rust.
+3. ¿Dónde se va juntando el texto en cada una?
+
+<Pista>
+
+En el visitante, mira qué hacía `Evalua` con el resultado. Aquí no hace falta apartar lo de la izquierda.
+
+</Pista>
+
+<Solucion>
+
+1. Con el visitante, el texto es un campo, y cada `visita` le añade lo suyo:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="visitante.hpp" region="escribe" />
+
+2. Con el `enum`, cada llamada devuelve su trozo:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/despacho" archivo="expresion.rs" region="escribe" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/despacho" paso="rust" />
+
+3. En la primera hay un solo texto que va creciendo, y el orden en que se visita es el orden en que se lee. En la segunda cada nodo crea un texto nuevo con los de sus lados dentro, así que las letras del fondo se copian una vez por piso. Se arregla pasando un texto al que ir añadiendo, y entonces las dos hacen lo mismo.
+
+En las dos se ha añadido una operación sin tocar los nodos ni lo que ya había.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="quitar-el-registro-unico" titulo="Dos partidas a la vez" tipo="codigo">
+
+El juego va a dejar tener dos partidas abiertas, la de Ana y la de Luis. Cada una numera sus cosas desde el 100, y ahora el registro es único y el mapa lo busca por su cuenta.
+
+1. Cambia `Mapa` para que no use nada global.
+2. ¿Qué pasa con el orden en que se construyen el registro y el mapa?
+3. ¿Qué parte del Singleton echas de menos?
+
+<Pista>
+
+El mapa solo necesita el registro mientras se construye.
+
+</Pista>
+
+<Solucion>
+
+1. El registro entra por el constructor:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/unico" archivo="pasado.cpp" region="pasado" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/unico" paso="pasado" />
+
+2. Está escrito. Para crear un mapa hay que tener ya un registro, y si se ponen al revés el programa no compila. Antes dependía de cómo se enlazara.
+3. Ninguna de las dos. Tener un solo registro resultó ser falso en cuanto hubo dos partidas, y llegar a él desde cualquier sitio era lo que impedía saber cuál de los dos se estaba usando.
+
+Si el mapa se guardara la referencia, habría que cuidar además que el registro viva tanto como él. Aquí la usa y la suelta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="elegir-el-arbol" titulo="Tres sitios para la misma regla" tipo="diseno">
+
+Las reglas del juego se usan en tres sitios:
+
+- Un editor donde los diseñadores las cambian a ratos y las ven dibujadas, con el resultado de cada trozo al lado.
+- El juego, donde la misma regla se calcula para diez mil partículas en cada fotograma.
+- El programa que comprueba las reglas antes de publicarlas, que busca variables sin usar, divisiones entre cero y cuentas que siempre dan lo mismo. Cada mes busca una cosa más.
+
+Elige para cada uno entre objetos con funciones virtuales, Visitor, `std::variant`, el array y las órdenes. Di qué pierdes.
+
+<Pista>
+
+Mira en cada uno qué cambia más, si la regla, los valores o lo que se quiere hacer con ella.
+
+</Pista>
+
+<Pista>
+
+Nada obliga a que los tres guarden lo mismo. El editor puede dar un árbol y el juego quedarse con otra cosa.
+
+</Pista>
+
+<Solucion>
+
+El editor cambia trozos y necesita que cada uno siga siendo el mismo entre un cambio y otro, para saber qué está dibujado y dónde. Le van bien los nodos sueltos, con direcciones, sean objetos o `std::variant`. Pierde memoria y no lo nota, porque las reglas son cortas y se calculan a mano.
+
+El juego no cambia nada y calcula mucho, así que le va el array o las órdenes. Y hay algo mejor que elegir entre los dos. Si se hace cada operación para las diez mil partículas antes de pasar a la siguiente, la clase del nodo se mira una vez por operación y no diez mil, y el coste de preguntar deja de importar. Pierde poder cambiar la regla, y para eso está el editor.
+
+El que comprueba no para de ganar operaciones, y las clases de nodo son las de siempre. Es el caso de Visitor o de `std::variant`, y el segundo se escribe con menos. Pierde añadir nodos sin tocar todas las comprobaciones, aunque en su caso conviene, porque un nodo nuevo sin comprobar es justo lo que no debe publicarse.
+
+Los tres comparten la gramática y el analizador, y entre uno y otro hay una función que pasa de una forma a la siguiente, como `levanta`. La prueba al azar que compara resultados es lo que permite tener tres sin que se separen.
+
+</Solucion>
+
+</Ejercicio>

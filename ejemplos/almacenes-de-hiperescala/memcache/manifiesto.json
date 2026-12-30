@@ -1,0 +1,40 @@
+{
+  "id": "almacenes-de-hiperescala/memcache",
+  "titulo": "El permiso para rellenar",
+  "archivos": [
+    "arriendos.py"
+  ],
+  "pasos": [
+    {
+      "id": "viejos",
+      "titulo": "En todos los órdenes posibles",
+      "orden": "python3 arriendos.py viejos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con permiso 0 de 25200"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "estampida",
+      "titulo": "Un minuto con una clave famosa",
+      "orden": "python3 arriendos.py estampida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno cada vez"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,10 @@
+penultimo(n)
+entrada:
+  salta bucle
+bucle:
+  x.2 = phi entrada: 0, bucle: x.3
+  x.3 = suma_e x.2, 1
+  %3 = menor_e x.3, n
+  si %3, bucle, fin
+fin:
+  devuelve x.2

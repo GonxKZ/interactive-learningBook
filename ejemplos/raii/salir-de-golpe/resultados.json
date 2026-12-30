@@ -1,0 +1,60 @@
+{
+  "id": "raii/salir-de-golpe",
+  "huella": "801f5459c3e7781c493a47a13e49593713eedc83c0bf22cfd4d1b01355bfcb8f",
+  "huellas": {
+    "manifiesto": "1cb6d7512a2190fd7e526e19927bb6ae57d98c258bef6fd351f87e95ad809a37",
+    "archivos": [
+      {
+        "nombre": "salir.cpp",
+        "huella": "98a0aa03a66a38ee41f04f533c0b82a29864ef6d54c6e3c30fdbc69a43012d64"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:13:01.381Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 58.63
+  },
+  "pasos": [
+    {
+      "id": "return",
+      "orden": "g++ -std=c++23 -Wall -Wextra salir.cpp -o salir && ./salir return",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se suelta el archivo\nse suelta el registro\n",
+      "errores": ""
+    },
+    {
+      "id": "exit",
+      "orden": "./salir exit",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se suelta el registro\n",
+      "errores": ""
+    },
+    {
+      "id": "abort",
+      "orden": "stdbuf -oL ./salir abort",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "throw",
+      "orden": "stdbuf -oL ./salir throw",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  nadie me espera\n"
+    }
+  ]
+}

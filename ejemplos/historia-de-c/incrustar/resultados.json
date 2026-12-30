@@ -1,0 +1,43 @@
+{
+  "id": "historia-de-c/incrustar",
+  "huella": "85a9642de7e7904022140373343029818d689d49744140606fec6a934875ad0d",
+  "huellas": {
+    "manifiesto": "a79f080405a14f9e92dffde34e6779e0d86586ed0a2177133b94a384ef8dd965",
+    "archivos": [
+      {
+        "nombre": "firma.c",
+        "huella": "b07fe0e946ea6b2e2dbd51dc39ed01360df2a7d3a63ca4628788ff98a3b98cc9"
+      },
+      {
+        "nombre": "datos.bin",
+        "huella": "9ac2197d9258257b1ae8463e4214e4cd0a578bc1517f2415928b91be4283fc48"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:39:04.139Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra firma.c -o firma && ./firma && clang -std=c23 -Wall -Wextra firma.c -o firma && ./firma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 bytes: 65 66 67 68\n4 bytes: 65 66 67 68\n",
+      "errores": ""
+    },
+    {
+      "id": "objeto",
+      "orden": "gcc -std=c23 -c firma.c && objdump -s -j .rodata firma.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nfirma.o:     file format elf64-x86-64\n\nContents of section .rodata:\n 0000 41424344 257a7520 62797465 733a0020  ABCD%zu bytes:. \n 0010 256400                               %d.             \n",
+      "errores": ""
+    }
+  ]
+}

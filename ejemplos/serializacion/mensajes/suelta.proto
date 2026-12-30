@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+message Chispa {
+  uint32 id = 1;
+  float x = 2;
+  float masa = 3;
+  repeated uint32 choques = 4 [packed = false];
+}

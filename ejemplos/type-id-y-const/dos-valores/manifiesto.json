@@ -1,0 +1,104 @@
+{
+  "id": "type-id-y-const/dos-valores",
+  "titulo": "Escribir en algo que nació const",
+  "determinista": true,
+  "archivos": [
+    "local.cpp",
+    "global.cpp",
+    "al-compilar.cpp",
+    "permitido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "local",
+      "titulo": "Una variable de la función, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra local.cpp -o local && ./local",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 99"
+        }
+      }
+    },
+    {
+      "id": "local-clang",
+      "titulo": "Una variable de la función, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra local.cpp -o local && ./local",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 99"
+        }
+      }
+    },
+    {
+      "id": "global",
+      "titulo": "Una variable global, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra global.cpp -o global && ./global",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "global-clang",
+      "titulo": "Una variable global, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra global.cpp -o global && ./global",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "global-optimizado",
+      "titulo": "Una variable global, con Clang y -O2",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra global.cpp -o global && ./global",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 10"
+        }
+      }
+    },
+    {
+      "id": "al-compilar",
+      "titulo": "Al compilar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c al-compilar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "modifying a const object"
+      }
+    },
+    {
+      "id": "al-compilar-clang",
+      "titulo": "Al compilar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c al-compilar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "not an integral constant expression"
+      }
+    },
+    {
+      "id": "permitido",
+      "titulo": "Algo que no nació const, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra permitido.cpp -o permitido && ./permitido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "99"
+        }
+      }
+    },
+    {
+      "id": "permitido-clang",
+      "titulo": "Algo que no nació const, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra permitido.cpp -o permitido && ./permitido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "99"
+        }
+      }
+    }
+  ]
+}

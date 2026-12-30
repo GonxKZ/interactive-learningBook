@@ -1,0 +1,33 @@
+{
+  "id": "clausuras/bucle-de-funciones",
+  "titulo": "Funciones creadas dentro de un bucle",
+  "archivos": [
+    "tarde.py",
+    "bucle.mjs"
+  ],
+  "pasos": [
+    {
+      "id": "tarde",
+      "titulo": "Tres botones en Python",
+      "orden": "python3 tarde.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_partial [0, 1, 2]"
+        }
+      }
+    },
+    {
+      "id": "js",
+      "titulo": "Dos bucles en JavaScript",
+      "orden": "node bucle.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con let: [ 0, 1, 2 ]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

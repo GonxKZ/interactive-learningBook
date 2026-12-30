@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/derivada",
+  "titulo": "Una derivada con dos piezas que no se conocen",
+  "archivos": [
+    "derivada.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Pendientes cada vez más cercanas",
+      "orden": "python3 derivada.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con margen 0.001"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

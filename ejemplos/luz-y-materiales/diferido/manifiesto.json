@@ -1,0 +1,23 @@
+{
+  "id": "luz-y-materiales/diferido",
+  "titulo": "Sesenta y cuatro luces, de una pasada y de dos",
+  "archivos": [
+    "gl.hpp",
+    "entorno.sh",
+    "diferido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Las luces que se suman",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror diferido.cpp -o diferido && ./diferido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de una pasada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

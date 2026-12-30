@@ -1,0 +1,37 @@
+{
+  "id": "simt/anchos",
+  "huella": "6d29179350b645e1735f49c7bcda7bc338ed83f0209edee94a772299fabdbf67",
+  "huellas": {
+    "manifiesto": "b833b1b76e778f7c00578c5a015f8bf21aa5dbb8544c455b9a36c6fbb0ce6179",
+    "archivos": [
+      {
+        "nombre": "anchos.cu",
+        "huella": "8fe634abf204c873acd5d40265a10ebb7f39e3a28957b49d65d74ff1d675cbe8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:08:59.717Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.33
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 anchos.cu -o anchos && ./anchos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ancho   1: 5.01 ms\nancho   2: 5.04 ms\nancho   4: 5.04 ms\nancho   8: 5.06 ms\nancho  16: 5.05 ms\nancho  32: 2.69 ms\nancho  64: 2.66 ms\nancho 128: 2.67 ms\ntarda la mitad desde ancho 32\n",
+      "errores": ""
+    }
+  ]
+}

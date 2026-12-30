@@ -1,0 +1,25 @@
+{
+  "id": "atencion/en-linea",
+  "titulo": "Una softmax por partes, con doce números",
+  "archivos": [
+    "en-linea.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La de siempre, por teselas y sin restar el mayor",
+      "orden": "g++ -std=c++20 -O2 en-linea.cpp -o en-linea && ./en-linea",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  mayor 4 .* suma 2\\.0280 .* cociente 72\\.5514$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

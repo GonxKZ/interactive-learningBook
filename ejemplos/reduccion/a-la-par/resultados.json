@@ -1,0 +1,55 @@
+{
+  "id": "reduccion/a-la-par",
+  "huella": "a787e24cf349f62503676091e6d2eacbf2d23b90094100d92360393e0adeb7a2",
+  "huellas": {
+    "manifiesto": "6675f625fdd07727b212a15cf3c4404f251dc70627616324e2b2bd3b49cb1f6c",
+    "archivos": [
+      {
+        "nombre": "warp.cu",
+        "huella": "521c2c940306ada6ba6bed9b0152fb71b4879d434218a6589f8e4df2245dd95b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:09:30.830Z",
+  "herramientas": {
+    "compute-sanitizer": "Version 2026.3.0.0 (build 38855100) (public-release)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 warp.cu -o warp && ./warp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "juntos                         64\nen dos ramas                  525\nen dos ramas, con __syncwarp   64\n",
+      "errores": ""
+    },
+    {
+      "id": "depurar",
+      "orden": "nvcc -std=c++20 -g -G -arch=sm_89 warp.cu -o depurable && ./depurable",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "juntos                         64\nen dos ramas                   64\nen dos ramas, con __syncwarp   64\n",
+      "errores": ""
+    },
+    {
+      "id": "sanitizador",
+      "orden": "compute-sanitizer --tool racecheck ./warp 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "========= COMPUTE-SANITIZER\n========= Warning: Race reported between Write access at juntos(int *)+0x1c0\n=========     and Read access at juntos(int *)+0x1d0 [124 hazards]\n========= \n========= Warning: Race reported between Write access at juntos(int *)+0x180\n=========     and Read access at juntos(int *)+0x190 [120 hazards]\n========= \n========= Warning: Race reported between Write access at juntos(int *)+0x140\n=========     and Read access at juntos(int *)+0x150 [112 hazards]\n========= \n========= Warning: Race reported between Write access at juntos(int *)+0x100\n=========     and Read access at juntos(int *)+0x110 [96 hazards]\n========= \n========= Warning: Race reported between Write access at juntos(int *)+0xc0\n=========     and Read access at juntos(int *)+0xd0 [64 hazards]\n========= \njuntos                         64\n========= RACECHECK SUMMARY: 5 hazards displayed (0 errors, 5 warnings)\n",
+      "errores": ""
+    },
+    {
+      "id": "sanitizador-con-espera",
+      "orden": "compute-sanitizer --tool racecheck ./warp 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "========= COMPUTE-SANITIZER\nen dos ramas, con __syncwarp   64\n========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)\n",
+      "errores": ""
+    }
+  ]
+}

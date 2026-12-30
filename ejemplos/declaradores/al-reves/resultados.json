@@ -1,0 +1,58 @@
+{
+  "id": "declaradores/al-reves",
+  "huella": "5be1ea44fbeae370ca7a3e830382d90198c6f99487d705a5f1738cecbaac84e4",
+  "huellas": {
+    "manifiesto": "f754c149c464826e94ab540f5ed4a020f572772d10bcd1a2ab7cd59fad63e553",
+    "archivos": [
+      {
+        "nombre": "callback.cpp",
+        "huella": "732a392c7a2e6d84a87db7f91ac4d121a515daeee9af06924fcffbefb613751b"
+      },
+      {
+        "nombre": "tabla.cpp",
+        "huella": "875fd331ff2737a4ba78654ea59c345bd1aebe0484aa2325792f44d4aaf6a52a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:25:29.722Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "callback",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c callback.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "callback-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c callback.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tabla.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "tabla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tabla.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

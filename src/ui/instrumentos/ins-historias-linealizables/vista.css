@@ -1,0 +1,246 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .historia {
+    --nombre: 2.875rem;
+    --fila: max(1.75rem, calc(var(--dedo) + 0.25rem));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* Con la letra al doble en un teléfono no caben ocho sitios, y se desliza todo junto. */
+    min-inline-size: 13.5rem;
+    font-size: var(--letra-chica);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .historia ul,
+  .historia ol {
+    list-style: none;
+  }
+
+  .historia li {
+    margin-block: 0;
+  }
+
+  /* — Lo que vio cada uno —————————————————————————————————————————————————————— */
+
+  .historia__gente {
+    display: grid;
+    grid-template-columns: var(--nombre) minmax(0, 1fr);
+  }
+
+  .historia__gente > ul {
+    margin: 0;
+    padding: 0;
+  }
+
+  .historia__gente li {
+    display: grid;
+    align-items: center;
+    block-size: var(--fila);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .historia__gente li:last-child {
+    block-size: calc(0.9 * var(--fila));
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    white-space: nowrap;
+  }
+
+  .historia__gente > div {
+    position: relative;
+    /* El hueco por el que se abren los hilos. Mide lo que dice `HUECO` en `trazado.ts`. */
+    padding-block-end: calc(0.9 * var(--fila));
+  }
+
+  .historia__gente p {
+    position: relative;
+    box-sizing: border-box;
+    block-size: var(--fila);
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .historia__barra {
+    position: absolute;
+    inset-block: 0.125rem 0.0625rem;
+    inset-inline-start: calc(100% * var(--desde));
+    display: grid;
+    box-sizing: border-box;
+    inline-size: calc(100% * var(--dura));
+    place-items: center;
+    border: var(--trazo-firme) solid var(--acento);
+    border-radius: 0.25rem;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  /* Escribir va lleno y leer vacío, aquí y en el orden. */
+  .historia__barra[data-que='escribe'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .historia__barra[data-va='va-detras'] {
+    border-color: var(--linea-firme);
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .historia__barra[data-va='descartada'] {
+    border-style: dashed;
+    border-color: var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .historia__gente svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    pointer-events: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+  }
+
+  /* El instante, en el borde de la barra. */
+  .historia__gente > div > i {
+    position: absolute;
+    inset-block-start: calc(var(--fila) * var(--fila-de));
+    inset-inline-start: calc(100% * var(--x));
+    translate: -50% -70%;
+    box-sizing: border-box;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: var(--trazo-firme) solid var(--papel-elevado);
+    border-radius: 50%;
+    background: var(--tinta);
+    pointer-events: none;
+  }
+
+  .historia__gente path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .historia__gente path[data-espera] {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.25;
+  }
+
+  .historia__gente path[data-sin-reloj] {
+    stroke-dasharray: 4 2;
+  }
+
+  /* La punta de la que espera, en el principio de su barra. */
+  .historia__gente > div > i[data-espera] {
+    translate: -100% -50%;
+    inline-size: 0;
+    block-size: 0;
+    border: 0.25rem solid transparent;
+    border-inline: 0.4375rem solid var(--tinta-secundaria);
+    border-inline-end: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  /* — El orden y la copia —————————————————————————————————————————————————————— */
+
+  .historia__orden,
+  .historia__copia > p {
+    display: grid;
+    align-items: center;
+  }
+
+  .historia__orden {
+    grid-template-columns: var(--nombre) minmax(0, 1fr);
+  }
+
+  .historia__orden > span,
+  .historia__copia span {
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .historia__orden > ol {
+    display: grid;
+    grid-template-columns: repeat(var(--caben), minmax(0, 1fr));
+  }
+
+  .historia__orden li {
+    display: grid;
+    box-sizing: border-box;
+    block-size: 2rem;
+    place-content: center;
+    justify-items: center;
+    margin-inline: 1px;
+    border: var(--trazo-firme) solid var(--acento);
+    border-radius: 0.25rem;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    line-height: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .historia__orden small {
+    font-family: var(--letra-interfaz);
+    font-size: inherit;
+  }
+
+  .historia__orden li[data-que='escribe'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .historia__orden li[data-vacio] {
+    border: var(--trazo) dashed var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .historia__copia {
+    display: grid;
+    min-block-size: var(--dedo);
+    align-content: center;
+    padding-block: 0.25rem;
+  }
+
+  .historia__copia > p {
+    grid-template-columns: var(--nombre) repeat(var(--caben), minmax(0, 1fr));
+    block-size: 1.125rem;
+  }
+
+  .historia__copia b {
+    color: var(--tinta);
+    font-weight: inherit;
+  }
+
+  /* Una cinta con lo que va valiendo. */
+  .historia__copia i {
+    block-size: 1rem;
+    border-inline: 1px solid var(--papel-elevado);
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    font-style: normal;
+    line-height: 1rem;
+    text-align: center;
+  }
+
+  .historia__cuentas {
+    display: flex;
+    min-block-size: var(--dedo);
+    align-items: end;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+  }
+
+  .historia__copia i[data-cambia] {
+    background: var(--acento-suave);
+    color: var(--tinta);
+    font-weight: 700;
+  }
+}

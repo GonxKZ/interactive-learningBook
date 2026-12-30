@@ -1,0 +1,25 @@
+{
+  "id": "prefijos/compactar",
+  "titulo": "Quitar de un vector los que sobran",
+  "archivos": [
+    "compactar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los mayores que 3, juntos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 compactar.cu -o compactar && ./compactar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^salida +5 +9 +4 +4 +6$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 6000
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,70 @@
+{
+  "id": "c-frente-a-cpp/con-nombre",
+  "huella": "24c0d6e3c4a9a9bce504e290faa724836d43f077af60ef85d27a32622fcae055",
+  "huellas": {
+    "manifiesto": "c2c5949df0f3d0d1325eb571eaaa4656e45aca35b51cfcf80d8f7e3eda8aa65e",
+    "archivos": [
+      {
+        "nombre": "orden.c",
+        "huella": "3cb2f0dab0dc6a420f71048f4e7996175afe25659e1c09a978dcd77838af472f"
+      },
+      {
+        "nombre": "hueco.c",
+        "huella": "9d469b51deebaf4c2b4ef9b5ded95f896f52716870116fd3b19ef07966967d93"
+      },
+      {
+        "nombre": "suelto.c",
+        "huella": "22f0e329b4ff12d1ec97c4b702bca770a2aa0e592c1f71c0cf914728b8aade4e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:44:09.183Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c orden.c -c hueco.c -c suelto.c && echo \"$c los acepta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc los acepta\nclang los acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c orden.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "orden.c:3:37: warning: missing initializer for member ‘punto::x’ [-Wmissing-field-initializers]\n    3 | struct punto cerca = {.y = 2, .x = 1};\n      |                                     ^\norden.c:3:37: error: designator order for field ‘punto::x’ does not match declaration order in ‘punto’\n"
+    },
+    {
+      "id": "orden-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -x c++ -c orden.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "orden.c:3:36: warning: ISO C++ requires field designators to be specified in declaration order; field 'y' will be initialized after field 'x' [-Wreorder-init-list]\n    3 | struct punto cerca = {.y = 2, .x = 1};\n      |                               ~~~~~^\norden.c:3:28: note: previous initialization for field 'y' is here\n    3 | struct punto cerca = {.y = 2, .x = 1};\n      |                            ^\n1 warning generated.\n"
+    },
+    {
+      "id": "hueco",
+      "orden": "g++ -std=c++23 -pedantic-errors -x c++ -c hueco.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "hueco.c:1:19: error: ISO C++ does not allow C99 designated initializers [-Wpedantic]\n    1 | int precios[5] = {[3] = 90};\n      |                   ^\nhueco.c:1:27: sorry, unimplemented: non-trivial designated initializers not supported\n    1 | int precios[5] = {[3] = 90};\n      |                           ^\n"
+    },
+    {
+      "id": "suelto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c suelto.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "suelto.c: In function ‘int probar()’:\nsuelto.c:6:32: error: taking address of rvalue [-fpermissive]\n    6 |     return alto(&(struct punto){1, 2});\n      |                                ^~~~~~\n"
+    }
+  ]
+}

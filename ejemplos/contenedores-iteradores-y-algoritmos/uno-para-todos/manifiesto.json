@@ -1,0 +1,73 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/uno-para-todos",
+  "titulo": "El mismo std::sort",
+  "determinista": true,
+  "archivos": [
+    "ordenar.cpp",
+    "buscar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ordenar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 5, 9] [1, 3, 5, 9] [1, 3, 5, 9] [5, 3, 9, 1]"
+        }
+      }
+    },
+    {
+      "id": "ordenar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 5, 9] [1, 3, 5, 9] [1, 3, 5, 9] [5, 3, 9, 1]"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Con la lista, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLISTA ordenar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator-’"
+      }
+    },
+    {
+      "id": "lista-clang",
+      "titulo": "Con la lista, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLISTA ordenar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "buscar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra buscar.cpp -o buscar && ./buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16\n16\n16\n16\n16"
+        }
+      }
+    },
+    {
+      "id": "buscar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra buscar.cpp -o buscar && ./buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16\n16\n16\n16\n16"
+        }
+      }
+    }
+  ]
+}

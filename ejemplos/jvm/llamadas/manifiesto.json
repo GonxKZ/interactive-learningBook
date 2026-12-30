@@ -1,0 +1,21 @@
+{
+  "id": "jvm/llamadas",
+  "titulo": "Las cinco instrucciones de llamada",
+  "archivos": [
+    "Llamadas.java"
+  ],
+  "pasos": [
+    {
+      "id": "javap",
+      "titulo": "Las instrucciones de prueba",
+      "orden": "javac Llamadas.java && java Llamadas && javap -c -p Llamadas | sed -n '/void prueba/,/return/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "invokespecial"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

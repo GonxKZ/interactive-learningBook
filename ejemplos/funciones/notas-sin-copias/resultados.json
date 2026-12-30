@@ -1,0 +1,38 @@
+{
+  "id": "funciones/notas-sin-copias",
+  "huella": "7b56c4e00ca03f07c5ed319889203b7baa737d4346f46bb89260703359cee4f8",
+  "huellas": {
+    "manifiesto": "f044b35e45d10a2380020db567fed9c8f6d35b8cbe95345a107f262fdb902baa",
+    "archivos": [
+      {
+        "nombre": "examen.cpp",
+        "huella": "64c5f76b76569c5dd8157d384526cec2301db527f9cc9ddab065559a04898edd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:17:38.177Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra examen.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra examen.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con nombre, guardando una copia: 1000 copias\ncon nombre, mirando: 0 copias\nde paso: 0 copias\ncon nombre, guardando una copia: 1000 copias\ncon nombre, mirando: 0 copias\nde paso: 0 copias\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-la-segunda",
+      "orden": "sed -i '/notas() &&/d; s/ const & / const /' examen.cpp && g++ -std=c++23 -Wall -Wextra examen.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con nombre, guardando una copia: 1000 copias\ncon nombre, mirando: 0 copias\nde paso: 1000 copias\n",
+      "errores": ""
+    }
+  ]
+}

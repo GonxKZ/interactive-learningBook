@@ -1,0 +1,41 @@
+{
+  "id": "inmutabilidad/tupla",
+  "huella": "27811c68a4d93075d2c9a7e6061cafbbb4ac92cf70df53617b226509541d99fc",
+  "huellas": {
+    "manifiesto": "439cf4a4cb9de7d74fa72d43cd6a9374dbcafd57a007fb03ff570f07e45cea50",
+    "archivos": [
+      {
+        "nombre": "dentro.py",
+        "huella": "7154c7e1a10cec244a83c75f083e371842f27cfedf8ea761f36e95451d0431ec"
+      },
+      {
+        "nombre": "clave.py",
+        "huella": "1f31c44ecaf78117c61fe5db1cf32d8e328c35048e1cb59e0c25f436fe4ba7cb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:43.242Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "dentro",
+      "orden": "python3 dentro.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "TypeError: 'tuple' object does not support item assignment\n([1, 2, 3, 4], 5)\n",
+      "errores": ""
+    },
+    {
+      "id": "clave",
+      "orden": "python3 clave.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\nTypeError: cannot use 'tuple' as a dict key (unhashable type: 'list')\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "colas-de-prioridad/heapsort",
+  "titulo": "Ordenar sin salir del array",
+  "archivos": [
+    "heapsort.hpp",
+    "cache.hpp",
+    "estable.cpp",
+    "lineas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "estable",
+      "titulo": "Cinco tareas con dos prioridades",
+      "orden": "g++ -std=c++23 -Wall -Wextra estable.cpp -o estable && ./estable",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "heapsort           1 bruno  1 david  2 carla  2 eva  2 ana"
+        }
+      }
+    },
+    {
+      "id": "lineas",
+      "titulo": "Las líneas que se traen a una caché de 32 KiB",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lineas.cpp -o lineas && ./lineas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^heapsort +36\\.8 +\\d+\\.\\d\\d$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

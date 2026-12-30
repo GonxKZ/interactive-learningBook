@@ -1,0 +1,51 @@
+{
+  "id": "memoria-compartida-de-gpu/hopper",
+  "huella": "3c95d2eff5505c6e89346d22b5a92626dc067a096e4dbc976ac50449af5ae4ed",
+  "huellas": {
+    "manifiesto": "e82e4a024c54974abb6545424b61c6c66ead9d787b89a19eab6276de1233d479",
+    "archivos": [
+      {
+        "nombre": "cluster.cu",
+        "huella": "5b07068383d82b6a944faf44c5886848e1f7f7cbf7491c7a883b49d6a6d3a98a"
+      },
+      {
+        "nombre": "tma.cu",
+        "huella": "2411a2fbd04a5b6ccb272c0469a8d0e934ee98789712e0038f92cee9f8312f7e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:02:14.688Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "en-ada",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -c cluster.cu",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cluster.cu(2): error: __cluster_dims__ is not supported for this GPU architecture\n  __attribute__((global)) void __attribute__((cluster_dims(2, 1, 1))) sumar_del_vecino(const int *x, int *y) {\n                                              ^\n\n1 error detected in the compilation of \"cluster.cu\".\n"
+    },
+    {
+      "id": "cluster",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_90 -cubin cluster.cu -o cluster.cubin && cuobjdump -sass cluster.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'CGABAR|STS|LDS|LD\\.E'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0110  STS [R9], R0 ;\n0150  UCGABAR_ARV ;\n0160  UCGABAR_WAIT ;\n0180  LD.E R4, [R4] ;\n01a0  LDS R11, [R9] ;\n0200  UCGABAR_ARV ;\n0210  UCGABAR_WAIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "tma",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_90 -cubin tma.cu -o tma.cubin && cuobjdump -sass tma.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'SYNCS|TMA'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0140  SYNCS.EXCH.64 URZ, [UR9], UR4 ;\n0170  SYNCS.ARRIVE.TRANS64 RZ, [UR9], R0 ;\n0190  UTMALDG.2D [UR8], [UR4] ;\n0250  SYNCS.PHASECHK.TRANS64.TRYWAIT P0, [UR5], R3 ;\n0340  SYNCS.PHASECHK.TRANS64.TRYWAIT P0, [UR5], R3 ;\n",
+      "errores": ""
+    }
+  ]
+}

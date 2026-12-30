@@ -1,0 +1,37 @@
+{
+  "id": "simt/cadenas",
+  "huella": "9d3b68278ce1d11e8de0dcf562ab65be71703c02d4b91f56efa7286a00151878",
+  "huellas": {
+    "manifiesto": "8b34cefbc574072a445d318bc4df44a0d5ace40bafe2c42e75eac52e6c52ef58",
+    "archivos": [
+      {
+        "nombre": "cadenas.cu",
+        "huella": "858d6aeda4d54e80e3258dff11a9a0fe8b64650f99ccd44ac8c7e73cd0ddfab3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:58:31.517Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.78
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cadenas.cu -o cadenas && ./cadenas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "warps    ns por    millones de lecturas\npor SM   lectura   por segundo\n     1       300           120\n     2       295           244\n     4       299           481\n     8       308           935\n    16       347          1662\n    32       497          2318\n    48       698          2474\n",
+      "errores": ""
+    }
+  ]
+}

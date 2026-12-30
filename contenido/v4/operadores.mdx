@@ -1,0 +1,653 @@
+Esta función suma diez veces el mismo paso. No dice de qué tipo es:
+
+<Codigo ejemplo="operadores/diez-decimas" archivo="sumar.cpp" region="sumar" />
+
+(`template <class T>` hace que sirva para cualquier tipo. El compilador escribe una versión para cada uno que se use.)
+
+Se le puede dar un `double`, y también algo que no existía hasta que lo escribimos nosotros, una `Fraccion` con un número arriba y otro abajo:
+
+<Codigo ejemplo="operadores/diez-decimas" archivo="sumar.cpp" region="probar" />
+
+<Predice
+  id="diez-veces-una-decima"
+  pregunta="¿Cuál de las dos sumas da exactamente 1?"
+  ejemplo="operadores/diez-decimas"
+  paso="ejecutar"
+>
+  <Opcion salida={'0.99999999999999989  ¿es 1? true\n1/1  ¿es 1? true'}>Las dos</Opcion>
+  <Opcion salida={'0.99999999999999989  ¿es 1? false\n1/1  ¿es 1? true'}>Solo la de las fracciones</Opcion>
+  <Opcion salida={'1  ¿es 1? true\n1/1  ¿es 1? false'}>Solo la de `double`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="operadores/diez-decimas" paso="ejecutar" />
+
+Una décima no se puede escribir exacta en binario, y al sumarla diez veces se va juntando un error pequeño que al final ya se ve. La fracción guarda un 1 y un 10, que son enteros, y con ellos no se pierde nada.
+
+  </Respuesta>
+</Predice>
+
+`diez_veces` hace `T total = 0`, `total + paso` y poco más, y fuera se usan `==` y `<<`. El lenguaje sabe hacer todo eso con números y no sabe nada de una `Fraccion`, y aun así el programa se lee igual. Este capítulo va de lo que ha habido que escribir para que se lea igual, y de cuándo no conviene hacerlo.
+
+## Un signo es una llamada
+
+<Desarrolla tema="un-operador-es-una-funcion" />
+
+Cuando uno de los operandos es de una clase, `a + b` es una llamada a una función que se llama `operator+` <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.4.3.1, párr. 1" />. Se puede escribir con su nombre, y hace lo mismo:
+
+<Codigo ejemplo="operadores/llamada" archivo="llamar.cpp" region="llamar" />
+
+<Salida ejemplo="operadores/llamada" paso="ejecutar" />
+
+Hay dos formas porque la función puede estar en dos sitios. Si es una función libre, los dos operandos son sus argumentos, `operator+(a, b)`. Si es un miembro, el de la izquierda es el objeto, `a.operator+=(b)`. El compilador busca de las dos maneras, junta todo lo que encuentra y elige por los tipos, como con cualquier función que tenga varias versiones. A escribirlas se le llama <Define id="sobrecarga-de-operadores">sobrecargar un operador</Define>.
+
+Una línea corriente tiene varios. `tazas` es un vector de fracciones, y la línea que usa signos hace lo mismo que la que llama a las funciones por su nombre:
+
+<Codigo ejemplo="operadores/llamada" archivo="tazas.cpp" region="tazas" />
+
+<Salida ejemplo="operadores/llamada" paso="tazas" />
+
+<Lamina id="lam-de-operador-a-llamada" recorrido="de-dentro-afuera" />
+
+Se oye que los operadores sobrecargados son más lentos. El signo desaparece al compilar. Hemos escrito la misma función con `a + b` y con `operator+(a, b)`, y comparado lo que sale en ensamblador:
+
+<Salida ejemplo="operadores/llamada" paso="mismo-codigo" />
+
+Lo que cuesta es lo que haga la función, y eso sí que un operador lo puede esconder. Sumar dos fracciones son tres multiplicaciones, una suma, un máximo común divisor y dos divisiones, aunque desde fuera se vea un `+` como otro cualquiera.
+
+En Python pasa lo mismo con otros nombres. `a + b` llama a `a.__add__(b)`. En Rust es un rasgo, `Add`. Java no deja hacerlo, y sus números grandes se suman con `a.add(b)`.
+
+## Lo que no se puede cambiar
+
+<Desarrolla tema="que-se-puede-sobrecargar" />
+
+Se pueden sobrecargar casi todos los operadores. Quedan fuera cuatro, `.`, `.*`, `::` y `?:` <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.4.1, párr. 3" />. Tampoco `sizeof` ni `typeid`, que preguntan por un tipo <F id="07-book-2026-brokken-cpp-annotations" en="§11.15" />. El punto se quedó fuera para que `x.y` quiera decir siempre lo mismo <F id="07-book-2000-eckel-thinking-in-cpp-vol1" en="cap. 12, «Operators you can’t overload»" />.
+
+Tampoco se puede inventar un signo, ni darle otro número de operandos:
+
+<Salida ejemplo="operadores/tres-operandos" paso="tres" />
+
+Ni cambiar lo que ya hace con los tipos del lenguaje. Al menos uno de los operandos tiene que ser de una clase o de una enumeración:
+
+<Salida ejemplo="operadores/tres-operandos" paso="enteros" />
+
+Queda una cosa que no se puede cambiar y que se nota menos. En C++ no hay un operador para elevar, y a alguien se le ocurre usar `^`:
+
+<Codigo ejemplo="operadores/potencia" archivo="potencia.cpp" region="elevar" />
+
+<Predice
+  id="un-medio-al-cuadrado"
+  pregunta="`mitad` es 1/2. ¿Cuánto vale `mitad ^ 2 + 1`?"
+  ejemplo="operadores/potencia"
+  paso="ejecutar"
+>
+  <Opcion salida="5/4">5/4, un cuarto más uno</Opcion>
+  <Opcion salida="1/8">1/8</Opcion>
+  <Opcion salida="9/4">9/4</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="operadores/potencia" paso="ejecutar" />
+
+Ha elevado a 3. `^` sigue siendo el «o exclusivo» de los bits para el que decide con qué se agrupa, y ese aprieta menos que la suma. La expresión es `mitad ^ (2 + 1)`.
+
+  </Respuesta>
+</Predice>
+
+La función está bien. Lo que no se puede tocar es la precedencia, el lado por el que se agrupan los iguales ni el número de operandos <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.4.1, párr. 7" />. Todo eso lo decide la gramática antes de saber de qué tipo es cada cosa. GCC lo avisa con `-Wall`:
+
+<Salida ejemplo="operadores/potencia" paso="aviso" />
+
+Con una función que se llame `elevar`, no hay nada que agrupar mal.
+
+En la lista de los que sí se pueden hay algunos que no parecen operadores. `new` y `delete` están, porque se puede cambiar de dónde sale la memoria, y se cuenta en <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>. También los paréntesis de una llamada, los corchetes y la flecha, que tienen aquí su sección.
+
+## Dentro o fuera de la clase
+
+<Desarrolla tema="miembro-o-libre" />
+
+Esta fracción tiene su suma como miembro:
+
+<Codigo ejemplo="operadores/izquierda" archivo="miembro.cpp" region="clase" />
+
+El constructor no es `explicit`, y por eso un entero se convierte solo en una fracción. `mitad + 1` da 3/2. Y `1 + mitad`:
+
+<Salida ejemplo="operadores/izquierda" paso="al-reves" />
+
+Un miembro se llama sobre un objeto, así que el compilador mira qué miembros tiene lo que hay a la izquierda, y un `int` no tiene ninguno. No va a probar a convertir el 1 en una fracción para ver si así los tendría, porque entonces tendría que probar con todas las clases del programa que se puedan hacer con un entero.
+
+Fuera de la clase no hay lado bueno. En `operator+(const Fraccion& a, const Fraccion& b)` los dos operandos son parámetros, y a los dos se les aplican las conversiones. Por eso los operadores que tratan igual a sus dos lados se escriben como funciones libres <F id="07-guide-2026-isocpp-core-guidelines" en="C.161" />.
+
+Con `<<` ni siquiera se puede elegir. En `std::cout << mitad`, a la izquierda está la salida. Para que fuera un miembro tendría que serlo de `std::ostream`, y esa clase no es tuya.
+
+Los que cambian el operando de la izquierda van dentro, como `+=`. Y hay cuatro que no pueden estar en otro sitio, `=`, `[]`, `()` y `->`.
+
+| Operador | Dónde |
+|---|---|
+| `=`, `[]`, `()` y `->` | dentro, obligado |
+| `+=`, `-=`, `*=` y los demás que asignan | dentro |
+| `++`, `--`, `!`, y `-` y `*` con un operando | dentro |
+| `+`, `-`, `*`, `==`, `<=>`, `<<` y los demás de dos operandos | fuera |
+
+La tabla es de Rob Murray, y Bruce Eckel la recogió en el 2000 <F id="07-book-2000-eckel-thinking-in-cpp-vol1" en="cap. 12, «Basic guidelines»" />. En la suya estaba también `->*` entre los obligados, y aquí falta porque la norma no lo pide. Lo demás sigue valiendo, con el añadido de que hoy las funciones de fuera se suelen escribir dentro.
+
+## Fuera, pero escrita dentro
+
+<Desarrolla tema="amigos-ocultos" />
+
+Una función libre no puede leer `num_` y `den_`, que son privados. Para darle permiso hay que nombrarla en la clase con `friend`, y ya que hay que escribir ahí su primera línea, se puede escribir entera:
+
+<Diseccion id="dis-amigo-oculto" />
+
+Se llama <Define id="amigo-oculto">amigo oculto</Define>. Es una función libre, con sus dos operandos como parámetros. Lo de «oculto» es porque su nombre no aparece fuera. El compilador solo la encuentra mirando dentro de las clases de los argumentos <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 3 y 4" />, y a eso se le llama <T id="busqueda-dependiente-de-argumentos" adelanto="buscar una función también donde se definieron los tipos de sus argumentos">búsqueda dependiente de argumentos</T>. Es lo mismo que hace que `std::cout << "hola"` funcione sin escribir `std::operator<<`. Uno de los operandos es de `std`, y allí se busca.
+
+Que no se vea tiene dos ventajas. La primera se nota al equivocarse. Un programa tiene veinte clases con su `<<`, y una más a la que se le ha olvidado. Estas son las líneas de error que da escribir un objeto de esa clase:
+
+<Salida ejemplo="operadores/mensajes" paso="contar" />
+
+Cada `operator<<` que está a la vista es uno que el compilador prueba, descarta y te cuenta. Los que quedan son los de la biblioteca.
+
+La segunda es que no se usa sin querer. Un compás de 3 por 4 y otro de 6 por 8 no son lo mismo en música, y alguien le ha puesto a `Compas` una conversión a fracción:
+
+<Codigo ejemplo="operadores/solo-los-suyos" archivo="compas.cpp" region="usar" />
+
+`Compas` no tiene `==`. Con el de `Fraccion` escrito fuera, el programa compila y dice que son iguales:
+
+<Salida ejemplo="operadores/solo-los-suyos" paso="libre" />
+
+Con el mismo operador como amigo oculto, ninguno de los operandos es una fracción y nadie mira dentro de ella:
+
+<Salida ejemplo="operadores/solo-los-suyos" paso="amiga" />
+
+## Sumar a partir de acumular
+
+<Desarrolla tema="aritmeticos-y-compuestos" />
+
+`a += b` cambia `a`. `a + b` deja los dos como estaban y da otro. Con el primero se escribe el segundo:
+
+<Codigo ejemplo="operadores/llamada" archivo="fraccion.hpp" region="compuesta" />
+
+<Codigo ejemplo="operadores/llamada" archivo="fraccion.hpp" region="suma" />
+
+`operator+` recibe `a` por valor, y lo que devuelve sale de esa copia. La cuenta está escrita una sola vez, y si mañana se corrige no habrá dos versiones que digan cosas distintas.
+
+Fíjate en lo que devuelve cada una. `+=` devuelve el propio objeto, por referencia, porque es lo que hace con los números y así se puede seguir usando. `+` tiene que devolver un objeto y no una referencia, porque el que ha calculado se muere al acabar la función y quien la recibiera se quedaría señalando a nada. Si se intenta:
+
+<Codigo ejemplo="operadores/por-valor" archivo="referencia.cpp" region="suma" />
+
+<Salida ejemplo="operadores/por-valor" paso="cpp23" />
+
+En C++23 no compila. En C++20 era solo un aviso, y el programa seguía adelante con una referencia a un objeto muerto:
+
+<Salida ejemplo="operadores/por-valor" paso="cpp20" />
+
+Con `-` y `-=` se hace lo mismo, y con `*` y `/`. Nada obliga a que estén de acuerdo. La norma avisa de que las igualdades de siempre, como que `++a` sea lo mismo que `a += 1`, no tienen por qué cumplirse si los operadores los has escrito tú <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.4.1, párr. 9" />. Quien use la clase dará por hecho que se cumplen.
+
+## `++` por delante y por detrás
+
+<Desarrolla tema="incremento" />
+
+`++f` suma uno y da el valor nuevo. `f++` suma uno y da el que había. Son dos funciones con el mismo nombre y el mismo operando, y algo tenía que distinguirlas:
+
+<Codigo ejemplo="operadores/mas-mas" archivo="fraccion.hpp" region="incremento" />
+
+El `int` de la segunda no se usa. Está para que la lista de parámetros sea otra, y al escribir `f++` el compilador pasa un 0 <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.4.7, párr. 1" />.
+
+<Codigo ejemplo="operadores/mas-mas" archivo="avanzar.cpp" region="avanzar" />
+
+<Salida ejemplo="operadores/mas-mas" paso="ejecutar" />
+
+Para dar el valor de antes hay que haberlo guardado, así que la forma de detrás hace una copia. Con un entero el compilador se la ahorra si nadie la mira. Con un objeto que pida memoria puede que no, y por eso en C++ se ve tanto `++i` en sitios donde alguien que venga de C habría escrito `i++`.
+
+## Comparar
+
+<Desarrolla tema="comparaciones-de-cpp20" />
+
+Hasta C++20, comparar dos objetos eran seis funciones, `==`, `!=`, `<`, `<=`, `>` y `>=`, casi iguales entre sí. Ahora hay un operador que contesta las tres posibilidades de una vez, y el compilador sabe escribirlo:
+
+<Diseccion id="dis-nave-espacial" />
+
+Es una <Define id="comparacion-por-defecto">comparación por defecto</Define>. Va mirando los miembros en orden, y en cuanto encuentra dos distintos ya tiene la respuesta. Para una versión es lo que se quiere, 2.1 va detrás de 1.3. Probemos con una fracción:
+
+<Codigo ejemplo="operadores/por-defecto" archivo="ordenar.cpp" region="clase" />
+
+<Predice
+  id="fracciones-por-defecto"
+  pregunta="¿Qué dice esta clase de `1/2 < 1/3` y de `1/2 == 2/4`?"
+  ejemplo="operadores/por-defecto"
+  paso="ejecutar"
+>
+  <Opcion salida={'1/2 < 1/3    false\n1/2 == 2/4   true'}>Falso y verdadero, como en las matemáticas</Opcion>
+  <Opcion salida={'1/2 < 1/3    true\n1/2 == 2/4   false'}>Verdadero y falso</Opcion>
+  <Opcion salida={'1/2 < 1/3    false\n1/2 == 2/4   false'}>Falso las dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="operadores/por-defecto" paso="ejecutar" />
+
+Los números de arriba son iguales, 1 y 1, y pasa a los de abajo. El 2 es menor que el 3. En la otra, el 1 y el 2 de arriba ya son distintos.
+
+  </Respuesta>
+</Predice>
+
+El compilador compara los miembros, y no sabe que juntos son un número. Nuestra `Fraccion` hace otra cosa:
+
+<Codigo ejemplo="operadores/nave" archivo="fraccion.hpp" region="comparar" />
+
+Multiplica en cruz, que es como se comparan dos fracciones sin dividir. Vale mientras los de abajo sean positivos, y por eso el constructor pone siempre el signo arriba. Con números grandes esas multiplicaciones se desbordarían, y una clase para uso serio tendría que mirarlo. El `==` sí puede ser el del compilador, porque el constructor deja además la fracción reducida y 2/4 ya se guarda como 1/2.
+
+<Codigo ejemplo="operadores/nave" archivo="comparar.cpp" region="comparar" />
+
+<Salida ejemplo="operadores/nave" paso="ejecutar" />
+
+Con eso la fracción entra en todo lo que la biblioteca sabe hacer con cosas que se ordenan:
+
+<Codigo ejemplo="operadores/nave" archivo="ordenar.cpp" region="ordenar" />
+
+<Salida ejemplo="operadores/nave" paso="ordenar" />
+
+### Quién contesta a cada pregunta
+
+En la clase no hay ningún `<`, ni `>=`, ni `!=`. Esta otra lleva sus dos operadores como miembros, y cada uno dice cuándo se le llama:
+
+<Codigo ejemplo="operadores/quien-responde" archivo="contar.cpp" region="clase" />
+
+Con `a` de 10 metros y `b` de 20, se le hacen cuatro preguntas. Debajo de cada una sale a quién se ha llamado, y la respuesta:
+
+<Salida ejemplo="operadores/quien-responde" paso="ejecutar" />
+
+Al ver `a < b`, el compilador prueba también a escribirlo de otra forma, `(a <=> b) < 0`. `a != b` puede ser `!(a == b)`. Y con los operandos al revés, `15 < b` se convierte en `0 < (b <=> 15)` <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.3, párr. 9 y 10" />. Por eso en la última pregunta sale primero el 20, y por eso ha funcionado con un miembro, que con la suma no nos servía. La norma los llama candidatos reescritos.
+
+<Instrumento id="ins-candidatos-reescritos" />
+
+`!=` se apoya en `==` y nunca en `<=>`. Si escribes solo el segundo, y no con `= default`, la igualdad se queda sin función:
+
+<Codigo ejemplo="operadores/sin-igual" archivo="nombre.cpp" region="clase" />
+
+<Salida ejemplo="operadores/sin-igual" paso="compilar" />
+
+Podría parecer un descuido, porque `<=>` ya sabe si son iguales. Pero saberlo por ese camino puede salir caro. Para ordenar dos textos largos hay que leerlos hasta la primera diferencia. Para saber si son iguales basta a veces con mirar cuánto miden, porque si no miden lo mismo ya no pueden serlo. El lenguaje prefiere que falte el `==` a que uses sin enterarte el camino lento, y para `==` y `!=` solo busca funciones que se llamen `operator==` u `operator!=` <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.3, párr. 3" />. Con `= default` sí pone los dos, porque el `==` lo escribe él.
+
+### Qué promete el resultado
+
+Lo que devuelve `<=>` no es un número. Es un objeto de una de estas tres clases, y a cuál de ellas se le llama la <Define id="categoria-de-orden">categoría de orden</Define> <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.11.2" />:
+
+- `std::strong_ordering` dice que hay menores, iguales y mayores, y que dos iguales son intercambiables. Es la de los enteros y la de nuestra fracción.
+- `std::weak_ordering` dice que puede haber dos que en el orden valen lo mismo y se pueden distinguir.
+- `std::partial_ordering` dice que además puede haber parejas que no se pueden ordenar.
+
+La segunda es la de estos apodos de un juego, que no distinguen mayúsculas:
+
+<Codigo ejemplo="operadores/categorias" archivo="apodo.cpp" region="apodo" />
+
+<Salida ejemplo="operadores/categorias" paso="apodo" />
+
+Para ordenarlos da igual uno que otro. Para enseñarlos en la pantalla, no, porque cada jugador escribió el suyo a su manera.
+
+La tercera es la de `double`, por culpa del <T id="nan">NaN</T>. Y se contagia. Con `auto`, la categoría de una clase es la más débil de las de sus miembros:
+
+<Codigo ejemplo="operadores/categorias" archivo="categorias.cpp" region="tipos" />
+
+<Codigo ejemplo="operadores/categorias" archivo="categorias.cpp" region="nan" />
+
+<Salida ejemplo="operadores/categorias" paso="ejecutar" />
+
+Las tres preguntas corrientes dicen que no, y hay una cuarta respuesta, `unordered`, para decir por qué. Es el NaN que en <C id="semantica-de-valor">Copiar un objeto</C> dejaba sin ordenar una lista de alturas. Allí no se veía hasta ejecutar el programa, y con la categoría un algoritmo puede mirar el tipo y negarse a compilar si no le promete bastante.
+
+De una categoría fuerte se puede pasar a otra más débil, y al revés no. Quien pide un orden parcial se conforma también con uno que no tenga excepciones. Y no son números. El único con el que se comparan es un 0 escrito tal cual, y para lo que no cabe ahí se pregunta por la respuesta entera, como en `== std::partial_ordering::unordered`. `if (a <=> b)` no compila, y es una suerte, porque con un entero querría decir «si son distintos» y se leería lo contrario.
+
+El compilador no puede saber si la promesa es cierta. Si pones `std::strong_ordering` en la clase de los apodos, te creerá.
+
+De todo esto no queda casi nada en el programa. En `anterior` se comparan los números, y del objeto que devuelve `<=>` solo hay una instrucción de más:
+
+<RayosX id="rx-comparacion-por-defecto" />
+
+## Paréntesis y corchetes
+
+<Desarrolla tema="llamada-y-subindice" />
+
+Los paréntesis de una llamada también son un operador. Una clase que tenga `operator()` da objetos que se usan como funciones, y se les llama <Define id="objeto-funcion">objetos función</Define>:
+
+<Codigo ejemplo="operadores/umbral" archivo="umbral.cpp" region="clase" />
+
+<Codigo ejemplo="operadores/umbral" archivo="umbral.cpp" region="usar" />
+
+<Salida ejemplo="operadores/umbral" paso="ejecutar" />
+
+`std::ranges::count_if` recorre las alturas y llama a lo que le des con cada una. Una función corriente no podría saber cuál es el límite, porque solo recibe la altura, y el objeto en cambio lo lleva dentro. La última forma, `[limite](double a) { … }`, es una lambda, y lo que hace el compilador con ella es escribir una clase como `MasAltaQue` y crear un objeto. Se desmonta en <C id="paquetes-y-lambdas">Paquetes y lambdas</C>.
+
+Los algoritmos reciben ese objeto por valor, y ya sabes lo que es eso. Este cuenta cuántas veces lo llaman:
+
+<Codigo ejemplo="operadores/umbral" archivo="contador.cpp" region="clase" />
+
+<Codigo ejemplo="operadores/umbral" archivo="contador.cpp" region="usar" />
+
+<Predice
+  id="contar-las-llamadas"
+  pregunta="Hay cinco alturas. ¿Cuánto vale `c.veces` después del primer `std::for_each`?"
+  ejemplo="operadores/umbral"
+  paso="contador"
+>
+  <Opcion salida="c ha contado 5, y">5</Opcion>
+  <Opcion salida="c ha contado 0, y">0</Opcion>
+  <Opcion salida="c ha contado 1, y">1</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="operadores/umbral" paso="contador" />
+
+Quien ha contado es la copia. `std::for_each` la devuelve al acabar por si interesa, y casi todos los demás algoritmos la tiran.
+
+  </Respuesta>
+</Predice>
+
+`std::ref(c)` da un objeto pequeño que guarda dónde está `c` y le pasa todas las llamadas. Se copia lo que haga falta, y el que cuenta es siempre el mismo.
+
+Si el objeto no guarda nada, se le pasa una dirección que nadie va a mirar. C++23 deja que `operator()` sea `static` y se ahorra ese argumento:
+
+<Codigo ejemplo="operadores/umbral" archivo="umbral.cpp" region="estatica" />
+
+(`Triple{}(14)` escribe el 42 de la última línea. Las llaves crean el objeto y los paréntesis lo llaman.)
+
+El de los corchetes es `operator[]`. Hacen falta dos, uno que deje escribir y otro para objetos `const`, y desde C++23 admiten los índices que quieras:
+
+<Codigo ejemplo="operadores/rejilla" archivo="rejilla.cpp" region="clase" />
+
+<Codigo ejemplo="operadores/rejilla" archivo="rejilla.cpp" region="usar" />
+
+<Salida ejemplo="operadores/rejilla" paso="ejecutar" />
+
+`calor[2, 5] = 36.5` funciona porque lo que devuelve el primero es una referencia a la celda. Antes se escribía `calor(2, 5)`, porque dentro de unos corchetes la coma era el operador coma, que tira lo de la izquierda. Este programa compila en C++17, y con `fila[2, 5]` lee el elemento 5:
+
+<Codigo ejemplo="operadores/rejilla" archivo="coma.cpp" region="coma" />
+
+<Salida ejemplo="operadores/rejilla" paso="coma" />
+
+En C++20 se declaró desaconsejado, para poder darle otro significado tres años después.
+
+## Asterisco y flecha
+
+<Desarrolla tema="flecha-y-asterisco" />
+
+Un objeto que se quiera portar como un puntero necesita dos operadores, `*` y `->`. El primero no tiene misterio, devuelve una referencia al objeto señalado. La flecha es rara. En `a->altura`, a la derecha hay un nombre, y un nombre no se le puede pasar a una función.
+
+Lo que se hace es llamar a `a.operator->()` sin ningún argumento y poner otra flecha a lo que devuelva. `a->altura` es `(a.operator->())->altura` <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.4.6, párr. 1" />. Con `Apuntador`, que devuelve un puntero de verdad, la segunda flecha es la del lenguaje.
+
+<Codigo ejemplo="operadores/flecha" archivo="cadena.cpp" region="cadena" />
+
+<Predice
+  id="cuantas-flechas"
+  pregunta="`f` es una `Ficha`, que lleva dentro un `Apuntador` a una partícula. ¿Compila `f->altura`?"
+  ejemplo="operadores/flecha"
+  paso="ejecutar"
+>
+  <Opcion salida="error: Apuntador no tiene ningún miembro altura">No, porque un `Apuntador` no tiene `altura`</Opcion>
+  <Opcion salida={'f->altura\n  la flecha de Ficha\n  la flecha de Apuntador'}>Sí, y llama a las dos flechas</Opcion>
+  <Opcion salida="error: hay que escribir f->->altura">No, habría que escribir dos flechas</Opcion>
+  <Respuesta>
+
+La regla se aplica otra vez. La flecha de `Ficha` devuelve un objeto, así que la segunda flecha es la de ese objeto, y se sigue hasta que alguna devuelva un puntero de verdad. Paso a paso se ve que en el programa hay una sola:
+
+<Ejecucion id="operadores/flecha" />
+
+  </Respuesta>
+</Predice>
+
+Esto se aprovecha para hacer algo antes y después de cada uso, porque el objeto que devuelve la primera flecha vive hasta que acaba la línea. Aquí la de `Vigilada` devuelve uno que avisa al nacer y al morir:
+
+<Codigo ejemplo="operadores/entra-y-sale" archivo="vigilada.cpp" region="clase" />
+
+<Codigo ejemplo="operadores/entra-y-sale" archivo="vigilada.cpp" region="usar" />
+
+<Salida ejemplo="operadores/entra-y-sale" paso="ejecutar" />
+
+`v->caer(1)` crea una `Visita`, le pide su flecha, llama a `caer` y, al terminar la línea, la destruye. Cambia los dos mensajes por cerrar y abrir un cerrojo, y nadie podrá tocar la partícula sin tenerlo. Es el <C id="raii">RAII</C> de siempre, con un dueño que dura una línea.
+
+Los punteros que liberan lo que señalan, de <C id="punteros-inteligentes">Punteros inteligentes</C>, tienen estos mismos dos operadores.
+
+## Lo que se asigna
+
+<Desarrolla tema="asignaciones" />
+
+La asignación ya la has escrito, en <C id="semantica-de-valor">Copiar un objeto</C>. Tiene tres particularidades. El compilador la pone si no la pones tú. Solo puede ser un miembro, de modo que `x = y` es siempre `x.operator=(y)` y nadie va a convertir antes la `x` en otra cosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.4.3.2, párr. 1" />. Y devuelve `*this` por referencia, para que se pueda escribir `c = b = a`, que se agrupa por la derecha.
+
+Con los números, `a + b = c` no compila. Con las clases:
+
+<Codigo ejemplo="operadores/temporal" archivo="temporal.cpp" region="usar" />
+
+<Salida ejemplo="operadores/temporal" paso="ejecutar" />
+
+`a + b` es un objeto, y a un objeto se le puede llamar a cualquier miembro, también a `operator=`. Se ha asignado `c` a un temporal que se ha muerto al llegar al punto y coma, y ni GCC ni Clang dicen nada aunque se les pidan los avisos corrientes. Se puede prohibir poniendo un `&` detrás de los parámetros, que quiere decir que solo se admite un objeto con nombre:
+
+<Codigo ejemplo="operadores/temporal" archivo="temporal.cpp" region="puerta" />
+
+<Codigo ejemplo="operadores/temporal" archivo="temporal.cpp" region="estricta" />
+
+<Salida ejemplo="operadores/temporal" paso="estricta" />
+
+Se hace poco, porque a cambio hay que volver a pedir las demás funciones especiales.
+
+## Sobrecargas que sorprenden
+
+<Desarrolla tema="sobrecargas-que-sorprenden" />
+
+Hay tres que la norma permite y casi nadie debería escribir. La primera es `&&`, y con `||` pasa igual. Esta clase guarda una respuesta y sabe juntarla con otra:
+
+<Codigo ejemplo="operadores/los-dos-lados" archivo="cortocircuito.cpp" region="tipo" />
+
+<Codigo ejemplo="operadores/los-dos-lados" archivo="cortocircuito.cpp" region="preguntar" />
+
+<Predice
+  id="los-dos-lados"
+  pregunta="Las dos funciones dicen por dónde pasan. ¿Se llama a `esta_alta` cuando no hay partícula?"
+  ejemplo="operadores/los-dos-lados"
+  paso="ejecutar"
+>
+  <Opcion salida={'con Respuesta\n  ¿hay partícula? no\ncon bool'}>No, en ninguno de los dos casos</Opcion>
+  <Opcion salida={'con Respuesta\n  ¿hay partícula? no\n  ¿está alta?\ncon bool\n  ¿hay partícula? no\n0 0'}>Solo con `Respuesta`</Opcion>
+  <Opcion salida={'con bool\n  ¿hay partícula? no\n  ¿está alta?'}>En los dos casos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="operadores/los-dos-lados" paso="ejecutar" />
+
+El `&&` del lenguaje no mira el segundo operando si ya sabe la respuesta. El tuyo es una función, y para llamar a una función hay que tener calculados todos sus argumentos.
+
+  </Respuesta>
+</Predice>
+
+En `p != nullptr && p->altura > 8`, el segundo lado solo tiene sentido si el primero se cumple. Con un `&&` sobrecargado se miraría siempre.
+
+La segunda es la coma. `f(a), g(b)` hace una cosa y luego la otra, y nadie espera que ahí haya una función.
+
+La tercera es `&` con un solo operando, el que da la dirección:
+
+<Codigo ejemplo="operadores/direccion" archivo="direccion.cpp" region="tipo" />
+
+<Codigo ejemplo="operadores/direccion" archivo="direccion.cpp" region="usar" />
+
+<Salida ejemplo="operadores/direccion" paso="ejecutar" />
+
+Quien escribe un contenedor necesita la dirección de verdad, sea cual sea el tipo que le metan. Para eso está `std::addressof`, que da la buena aunque el tipo tenga su propio `&` <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.2.11, párr. 1" />.
+
+En las demás la regla es más blanda. Usa un operador si hace lo que ese signo suele hacer <F id="07-guide-2026-isocpp-core-guidelines" en="C.160 y C.167" />. `fecha + dias` se entiende. `fecha + fecha` no, aunque compile. La biblioteca se salta la regla un par de veces, con `<<` para escribir y con `/` para unir los trozos de una ruta, y las dos funcionan porque el dibujo recuerda a lo que hacen y porque todo el mundo las conoce.
+
+## Números con apellido
+
+<Desarrolla tema="literales-de-usuario" />
+
+`1.5` no dice si son metros o kilómetros. Se le puede poner un sufijo que lo diga:
+
+<Diseccion id="dis-literal-de-usuario" />
+
+Es un <Define id="literal-de-usuario">literal de usuario</Define>. La biblioteca trae los suyos, sin guion bajo, y hay que pedirlos con un `using`:
+
+<Codigo ejemplo="operadores/literales" archivo="literales.cpp" region="usar" />
+
+<Salida ejemplo="operadores/literales" paso="ejecutar" />
+
+La segunda línea es la razón de ser de la `s`. `"a\0b"` tiene tres letras, y la de en medio es un cero. Al hacer un `std::string` con ella solo se pasa la dirección de la primera, y como no va dicho cuántas son, se cuenta hasta encontrar un cero. A la función del sufijo el compilador le da también el tamaño.
+
+En la tercera, `min`, `s` y `ms` dan duraciones, y la suma y la comparación saben convertir de unas a otras. La misma letra sirve para textos y para segundos, porque una función recibe un texto y la otra un número. Hacer que las unidades no se puedan mezclar mal es el asunto de <C id="tipos-con-significado">Tipos que significan algo</C>.
+
+## Convertirse en otra cosa
+
+<Desarrolla tema="funciones-de-conversion" />
+
+Queda un operador sin signo, el que convierte. `operator double()` dice cómo se obtiene un `double` a partir de una fracción. No se le escribe lo que devuelve porque ya está en el nombre. Parece inofensivo:
+
+<Codigo ejemplo="operadores/dos-caminos" archivo="ambigua.cpp" region="clase" />
+
+Con el de abajo, `mitad + 1` deja de compilar:
+
+<Salida ejemplo="operadores/dos-caminos" paso="implicita" />
+
+Hay dos caminos. El 1 se puede convertir en fracción y sumar fracciones, o la fracción se puede convertir en `double` y sumar números, y como los dos piden una conversión de las tuyas, el compilador no tiene ningún motivo para preferir uno. Con `explicit`, la segunda solo se hace cuando se pide por escrito, `double(r)`, y la suma vuelve a tener un camino:
+
+<Salida ejemplo="operadores/dos-caminos" paso="explicita" />
+
+Otras veces compila, y es peor. Estas dos clases guardan un descriptor y dicen si está abierto:
+
+<Codigo ejemplo="operadores/abierto" archivo="abierto.cpp" region="clases" />
+
+<Codigo ejemplo="operadores/abierto" archivo="abierto.cpp" region="usar" />
+
+<Salida ejemplo="operadores/abierto" paso="ejecutar" />
+
+Sumar dos archivos da 2, y dos archivos distintos son iguales, porque un `bool` se convierte en un entero sin preguntar y entonces `true + true` son dos y `true == true` es verdad. Con `explicit` no compila ninguna de las dos cosas:
+
+<Salida ejemplo="operadores/abierto" paso="sumar" />
+
+Y sin embargo `if (c && !d)` ha funcionado. En la condición de un `if` o de un bucle, y con `!`, `&&` y `||`, el lenguaje hace la conversión a `bool` aunque sea `explicit`, porque ahí se está pidiendo un sí o un no <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.1, párr. 4" />. Por eso `if (p)` vale con un `std::unique_ptr`, y sumar dos no.
+
+Las conversiones hacia fuera, mejor `explicit` <F id="07-guide-2026-isocpp-core-guidelines" en="C.164" />. Las de entrada, según. Un entero es una fracción, y dejar que se convierta solo hace que `1 + mitad` funcione. Un entero no es un vector de ese tamaño, y ahí conviene que haya que decirlo.
+
+## Ejercicios
+
+<Ejercicio id="quien-contesta" titulo="A quién se llama" tipo="lapiz">
+
+La `Altura` de este capítulo tiene `==` y `<=>` como miembros, y su constructor admite un entero. Con `a` igual a 10 y `b` igual a 20, escribe a qué función se llama en cada caso, sobre qué objeto y con qué argumento.
+
+1. `b > a`
+2. `a <= 3`
+3. `3 != a`
+4. `(3 <=> a) < 0`
+
+<Pista>
+
+Un miembro necesita una `Altura` a la izquierda. Si no la hay, prueba a dar la vuelta. `!=` se apoya siempre en `==`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="operadores/quien-responde" paso="otras" />
+
+1. `(b <=> a) > 0`. No hace falta darle la vuelta, aunque sea un «mayor».
+2. `(a <=> 3) <= 0`, y el 3 se convierte en una `Altura`.
+3. `!(a == 3)`. Se ha dado la vuelta y además se niega.
+4. `0 <=> (a <=> 3)`. `a <=> 3` dice «mayor», y al darle la vuelta queda «menor», que es lo que se preguntaba de 3.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="dividir-por-si-misma" titulo="Una fracción entre sí misma" tipo="codigo">
+
+A una `Fraccion` de miembros públicos le han añadido la división:
+
+<Codigo ejemplo="operadores/dividir" archivo="dividir.cpp" region="mal" />
+
+Se prueba dividiendo 2/3 entre otra fracción que también vale 2/3, y luego entre sí misma:
+
+<Codigo ejemplo="operadores/dividir" archivo="dividir.cpp" region="usar" />
+
+<Salida ejemplo="operadores/dividir" paso="mal" />
+
+La primera es 6/6, que está sin reducir y vale uno. ¿De dónde sale el 6/18? Arréglalo, y mira si a `+=` le pasaría lo mismo.
+
+<Pista>
+
+En `a /= a`, ¿a qué objeto se refiere `otra`? Sigue las dos líneas con los números delante.
+
+</Pista>
+
+<Solucion>
+
+`otra` es el mismo objeto que se está cambiando. La primera línea deja `num` en 6, y la segunda, al leer `otra.num`, encuentra ese 6 y no el 2 que había. Hay que hacer las cuentas con los valores viejos y guardar al final:
+
+<Codigo ejemplo="operadores/dividir" archivo="dividir.cpp" region="bien" />
+
+En el `+=` del capítulo la primera línea cambia `num_`, y la segunda solo lee `den_`, que sigue como estaba. `a += a` da bien, aunque nada en la función diga que se haya pensado en ello. Probarlo con el mismo objeto a los dos lados cuesta una línea, y conviene hacerlo con cualquier operador que asigne.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-categoria-sale" titulo="Qué categoría sale" tipo="lapiz">
+
+`Apodo` es la clase que no distingue mayúsculas, y su `<=>` devuelve `std::weak_ordering`. Di qué categoría deduce el compilador para cada una de estas:
+
+<Codigo ejemplo="operadores/cuatro-clases" archivo="cuatro.cpp" region="clases" />
+
+Con una `Lectura` que tenga un NaN en `valor`, ¿puede `<` dar verdadero?
+
+<Pista>
+
+Se queda la más débil de las de los miembros. Para la última pregunta, piensa en qué orden se comparan.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="operadores/cuatro-clases" paso="ejecutar" />
+
+`Fecha` son tres enteros, y `Cita` una fecha y un texto, todo con orden fuerte. `Usuario` lleva un `Apodo` y baja a `weak_ordering`. `Lectura` lleva un `double`, y basta con uno.
+
+La última línea contesta a la otra pregunta con su segundo `true`. Los usuarios de las dos lecturas son distintos, y con eso ya se sabe cuál va antes. Al `double` no se llega. La categoría dice lo que puede pasar, y con la mayoría de las parejas no pasa.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="dos-amigas-para-restar" titulo="Restar fracciones" tipo="codigo">
+
+Añade a la `Fraccion` del capítulo `-=`, `-` con dos operandos y `-` con uno. Decide para cada una si va dentro o fuera, qué recibe y qué devuelve, y consigue que `1 - mitad` y `-mitad` funcionen.
+
+<Pista>
+
+Con el `-` de un operando y el `+=` que ya hay, `-=` se escribe en una línea.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="operadores/restar" archivo="restar.cpp" region="restar" />
+
+El de un operando es un miembro `const`, porque no cambia la fracción, y devuelve otra por valor. `-=` cambia el objeto y lo devuelve por referencia. El de dos operandos es una función amiga para que el 1 de la izquierda se pueda convertir.
+
+<Salida ejemplo="operadores/restar" paso="ejecutar" />
+
+Restar así hace un cambio de signo de más. A cambio, la cuenta de verdad sigue escrita en un solo sitio, y `a -= a` da cero.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-operadores-pones" titulo="Qué operadores merece cada tipo" tipo="diseno">
+
+Di qué operadores le pondrías a cada tipo y cuáles no, y con qué nombre harías lo demás.
+
+1. Una fecha.
+2. Un color, con rojo, verde y azul.
+3. Un conjunto de números.
+4. Una cola de impresión, donde se meten documentos y sale el más antiguo.
+5. Una contraseña.
+
+<Pista>
+
+Para cada signo, pregúntate qué espera quien lo lea sin mirar tu clase, y si hay más de una respuesta razonable.
+
+</Pista>
+
+<Solucion>
+
+1. `<=>` y `==` por defecto, si los miembros van en el orden año, mes y día. `fecha + dias` da una fecha y `fecha - fecha`, una duración. `fecha + fecha` no significa nada, y es mejor que no compile.
+2. `==`, sí. Ordenar colores no tiene una respuesta, así que sin `<=>`. Sumar se puede entender como mezclar luces y como mezclar pinturas, que dan resultados distintos. Mejor `mezclar_luz`.
+3. `==`. Para «está contenido en», `<=` lo escriben Python y las matemáticas. En C++ hay una trampa, porque dos conjuntos pueden no estar contenidos el uno en el otro. Sería un orden parcial, y quien intente ordenar una lista de conjuntos con él se encontrará lo mismo que con los NaN. La biblioteca ordena los suyos como si fueran listas y para lo otro tiene `std::includes`.
+4. Ninguno. `cola << documento` se puede escribir y no aclara nada que no diga `cola.meter(documento)`.
+5. Ninguno, y menos `<<`, para que no acabe en un registro de errores. Un `==` corriente también es mala idea. Suele parar en la primera letra distinta, y midiendo lo que tarda se puede ir averiguando cuántas se han acertado. Una función con nombre deja sitio para hacerlo bien.
+
+</Solucion>
+</Ejercicio>

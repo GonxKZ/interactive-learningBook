@@ -1,0 +1,42 @@
+{
+  "id": "paradigmas/prometer-en-c",
+  "huella": "9e1c7cf6914d82f0b5d6c396d5f6b5db078fd05f315b4cd40fb17ebd71e97d5e",
+  "huellas": {
+    "manifiesto": "a3b5ad04520831125d78a404e26d6f95dce29b7c3b76e37c001969a3be5a8573",
+    "archivos": [
+      {
+        "nombre": "prometer.c",
+        "huella": "4153cb606587a779ee6aa9e4ac3bfb99304efc838c94863b56d7cd917f120e52"
+      },
+      {
+        "nombre": "siguiente.c",
+        "huella": "729e3ae9896739580b2a88e0460c505a6e055345ef8bdbb73040e671b0832aca"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:50:14.079Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 prometer.c siguiente.c -o sin && gcc -std=c23 -Wall -Wextra -O2 -DPROMESA prometer.c siguiente.c -o con && echo \"sin la promesa: $(./sin)\" && echo \"con la promesa: $(./con)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin la promesa: 2\ncon la promesa: 6\n",
+      "errores": ""
+    },
+    {
+      "id": "llamadas",
+      "orden": "objdump -d --no-show-raw-insn con | sed -n '/<main>:/,/^$/p' | grep call",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    1068:\tcall   1180 <siguiente>\n    107e:\tcall   1050 <__printf_chk@plt>\n",
+      "errores": ""
+    }
+  ]
+}

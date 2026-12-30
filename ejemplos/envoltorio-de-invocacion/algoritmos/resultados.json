@@ -1,0 +1,58 @@
+{
+  "id": "envoltorio-de-invocacion/algoritmos",
+  "huella": "6adf1cd3188523eeeeb668d8a625043610c57cf1990c3b70cb389c2f66c446b3",
+  "huellas": {
+    "manifiesto": "b00ef40fa501fe39f6093c35580ba61c564ba2513bb54b33646302af522ab77f",
+    "archivos": [
+      {
+        "nombre": "proyeccion.cpp",
+        "huella": "876dfce45d7ce7be2bea108004cd7a010160f187cbc7b3c42376a297a7543df0"
+      },
+      {
+        "nombre": "mayor-por.cpp",
+        "huella": "709b8e627678a1e1b63f88870ad0c1a8452899bfab1a84f39dff1f2ba350316f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:52:28.747Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "proyeccion",
+      "orden": "g++ -std=c++23 -Wall -Wextra proyeccion.cpp -o proyeccion && ./proyeccion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Zoe Ana Leo Zoe Leo Ana \n",
+      "errores": ""
+    },
+    {
+      "id": "proyeccion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra proyeccion.cpp -o proyeccion && ./proyeccion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Zoe Ana Leo Zoe Leo Ana \n",
+      "errores": ""
+    },
+    {
+      "id": "mayor-por",
+      "orden": "g++ -std=c++23 -Wall -Wextra mayor-por.cpp -o mayor-por && ./mayor-por",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Leo\nLeonor\n",
+      "errores": ""
+    },
+    {
+      "id": "mayor-por-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mayor-por.cpp -o mayor-por && ./mayor-por",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Leo\nLeonor\n",
+      "errores": ""
+    }
+  ]
+}

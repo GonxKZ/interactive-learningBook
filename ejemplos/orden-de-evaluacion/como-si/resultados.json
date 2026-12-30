@@ -1,0 +1,38 @@
+{
+  "id": "orden-de-evaluacion/como-si",
+  "huella": "6d60fb2b78627a347f4d079f1eb97bedc488bde2d18d7681ae3f1e0d330fdff8",
+  "huellas": {
+    "manifiesto": "a5874994e7b217dc4ab8c0df3e7c0bd072f96631f8136e6730e7e842bf87593d",
+    "archivos": [
+      {
+        "nombre": "perder.cpp",
+        "huella": "b7368fc97b36c178571e00ebb4b7899be5d844ba9bd9f477586ead6bf540c04f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:52:14.602Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S perder.cpp -o - | sed -n '/^_Z6perderv:/,/ret/p' | grep -v '^[.#]' | grep -v '\t\\.'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_Z6perderv:\n\tmov\teax, DWORD PTR puntos[rip]\n\tmov\tDWORD PTR puntos[rip], 0\n\tadd\teax, 1\n\tmov\tDWORD PTR vidas[rip], eax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -O2 -fno-asynchronous-unwind-tables -masm=intel -S perder.cpp -o - | sed -n '/^_Z6perderv:/,/ret/p' | grep -v '^[.#]' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_Z6perderv:\n\tmov\teax, dword ptr [rip + puntos]\n\tinc\teax\n\tmov\tdword ptr [rip + vidas], eax\n\tmov\tdword ptr [rip + puntos], 0\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

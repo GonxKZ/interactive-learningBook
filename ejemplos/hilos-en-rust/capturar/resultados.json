@@ -1,0 +1,41 @@
+{
+  "id": "hilos-en-rust/capturar",
+  "huella": "a238369c4241290cb0ad6afc0059d879896284c11fcd930d133ddebe5a4da05e",
+  "huellas": {
+    "manifiesto": "004a3ee62750f55fe9009b30a7dc170e36051eba6f164cebe3f4abace7b512b0",
+    "archivos": [
+      {
+        "nombre": "prestar.rs",
+        "huella": "de4e900224fe0d0d56cc2f7d7181f7871259733f4b0638e445c2387867dd6d99"
+      },
+      {
+        "nombre": "ambito.rs",
+        "huella": "059d18c78704bb126fdde9e661c70cbe867a6f1bba6ee0e3b78fa7bc32486e5c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:36:22.199Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "prestar",
+      "orden": "rustc --edition 2024 prestar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0373]: closure may outlive the current function, but it borrows `notas`, which is owned by the current function\n --> prestar.rs:5:30\n  |\n5 |     let hilo = thread::spawn(|| println!(\"{}\", notas.len()));\n  |                              ^^                ----- `notas` is borrowed here\n  |                              |\n  |                              may outlive borrowed value `notas`\n  |\nnote: function requires argument type to outlive `'static`\n --> prestar.rs:5:16\n  |\n5 |     let hilo = thread::spawn(|| println!(\"{}\", notas.len()));\n  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nhelp: to force the closure to take ownership of `notas` (and any other referenced variables), use the `move` keyword\n  |\n5 |     let hilo = thread::spawn(move || println!(\"{}\", notas.len()));\n  |                              ++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0373`.\n"
+    },
+    {
+      "id": "ambito",
+      "orden": "rustc --edition 2024 ambito.rs && ./ambito",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[8, 7, 10, 9, 11]\n",
+      "errores": ""
+    }
+  ]
+}

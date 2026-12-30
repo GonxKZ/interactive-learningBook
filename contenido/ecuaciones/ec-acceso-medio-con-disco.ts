@@ -54,6 +54,7 @@ const ecuacion: Ecuacion = {
     seLee: 'te',
     unidad: 'ns',
     queEs: 'Lo que tarda un acceso cualquiera, repartiendo entre todos lo que han costado los fallos.',
+    escala: 'logaritmica',
   },
   calcular: ({ m = 16, p = 0.001, d = 34000 }) => m + p * d,
   ejemplo: {

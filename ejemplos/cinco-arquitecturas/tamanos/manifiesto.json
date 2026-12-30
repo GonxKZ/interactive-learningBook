@@ -1,0 +1,21 @@
+{
+  "id": "cinco-arquitecturas/tamanos",
+  "titulo": "Cuánto ocupa una partícula en cada una de las cinco formas",
+  "archivos": [
+    "tamanos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Tres clases de 20, 28 y 36 bytes, y un jefe de 2000",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror tamanos.cpp -o tamanos && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::variant                        40  40  40"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

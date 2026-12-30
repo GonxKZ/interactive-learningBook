@@ -1,0 +1,61 @@
+{
+  "id": "fallos-bizantinos/generales",
+  "huella": "b3d1b3f833b7c28a429e91b74eb6f0fde6537cea9c26aef69019e08b40331d4c",
+  "huellas": {
+    "manifiesto": "7c504a73a9906c9ce74cae46814a13ea77da85a903ca0cf801a494a03728eb51",
+    "archivos": [
+      {
+        "nombre": "tres.py",
+        "huella": "3659a21f9cfe1ac333dece92c2405d56c5e8dd5a74356fd63763b993b34c9693"
+      },
+      {
+        "nombre": "orales.py",
+        "huella": "5b43066e4f0a84a7d929c971d644a0a6bfa92927507b01fd551bffd3354b22de"
+      },
+      {
+        "nombre": "firmados.py",
+        "huella": "a2649a33bbf7b61369b1d6a708c846a9147b31a89afae828e6001264310e842d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:41.955Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "python3 tres.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "maneras de actuar los dos tenientes      4096\naguantan a un teniente traidor             16\naguantan a un comandante traidor          320\naguantan a cualquiera de los dos            0\n",
+      "errores": ""
+    },
+    {
+      "id": "orales",
+      "orden": "python3 orales.py prueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "generales  traidores  historias  salen mal\n     3         1           8           2   todas\n     4         1          20           0   todas\n     6         2        7500        2546   al azar\n     7         2       10500           0   al azar\n",
+      "errores": ""
+    },
+    {
+      "id": "cuesta",
+      "orden": "python3 orales.py cuesta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "traidores  generales    mensajes\n        1          4           9\n        2          7         156\n        3         10        3609\n        4         13      108384\n",
+      "errores": ""
+    },
+    {
+      "id": "firmados",
+      "orden": "python3 firmados.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "generales   traidores            rondas   historias  salen mal\n     3   un teniente                 2          16          0\n     3   el comandante               1          16          6\n     3   el comandante               2         256          0\n     4   el comandante y 1 más       2         256         30\n     4   el comandante y 1 más       3        4096          0\n     5   el comandante y 2 más       3        4096        126\n     5   el comandante y 2 más       4       65536          0\n",
+      "errores": ""
+    }
+  ]
+}

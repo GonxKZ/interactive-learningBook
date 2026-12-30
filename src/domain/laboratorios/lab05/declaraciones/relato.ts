@@ -369,6 +369,8 @@ export function contarNodo(nodo: Nodo, texto: string): Contado {
       );
     case 'parametro-de-plantilla':
       return contado('Parámetro de plantilla', 'Un tipo o un valor que se decidirá al usar la plantilla.');
+    case 'requisito':
+      return contado('Requisito', 'Una de las cosas que pide un `requires`: tiene que compilar.');
     case 'sentencia':
       return contado(
         nodo.clase === 'expresion'
@@ -377,7 +379,9 @@ export function contarNodo(nodo: Nodo, texto: string): Contado {
             ? 'Plantilla'
             : nodo.clase === 'alias'
               ? 'Alias'
-              : 'Declaración',
+              : nodo.clase === 'guia'
+                ? 'Guía de deducción'
+                : 'Declaración',
         nodo.clase === 'expresion'
           ? 'Hace una cuenta y tira el resultado. No declara nada.'
           : `Una sentencia completa: ${trozo(texto, nodo)}.`,

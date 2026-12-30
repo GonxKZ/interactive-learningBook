@@ -1,0 +1,67 @@
+{
+  "id": "memoria-unificada/toque",
+  "titulo": "El primer kernel y los siguientes",
+  "archivos": [
+    "toque.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Todas las maneras, con 256 MiB",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 toque.cu -o toque && ./toque > tabla.txt",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "dos-kernels",
+      "titulo": "El mismo kernel dos veces",
+      "orden": "sed -n '1,2p' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el segundo"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "copiar-o-adelantar",
+      "titulo": "Copiando a mano y con prefetch",
+      "orden": "sed -n '3,6p' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gestionada: prefetch"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "malloc",
+      "titulo": "Con memoria de malloc",
+      "orden": "sed -n '7,8p' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "malloc:     el primer kernel"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

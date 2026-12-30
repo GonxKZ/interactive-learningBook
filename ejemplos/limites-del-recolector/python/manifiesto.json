@@ -1,0 +1,21 @@
+{
+  "id": "limites-del-recolector/python",
+  "titulo": "Finalizar un ciclo",
+  "archivos": [
+    "ciclo.py"
+  ],
+  "pasos": [
+    {
+      "id": "ciclo",
+      "titulo": "Dos que se apuntan",
+      "orden": "python3 ciclo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gc.collect() encuentra 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

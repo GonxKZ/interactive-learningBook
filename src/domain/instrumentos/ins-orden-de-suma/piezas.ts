@@ -11,10 +11,10 @@ import {
   decimal,
   errorDe,
   nodoDe,
-  padreDe,
   sumaExactaDe,
   sumasDe,
   tope,
+  valorDe,
 } from './lectura.ts';
 import type { Estado, Nodo } from './lectura.ts';
 
@@ -27,18 +27,25 @@ const siHay = (
   escribir: (valor: Racional) => string,
 ): readonly Cifra[] => (valor === null ? [] : [cifra(nombre, escribir(valor))]);
 
+/** Por cuántas sumas ha pasado va aquí y no en una cifra: si contara como cambio, la nota daría la causa de otra. */
+const porDondeHaPasado = (estado: Estado, id: string): string => {
+  const cuantas = sumasDe(estado, id);
+  if (cuantas === 0) return 'Todavía no ha entrado en ninguna suma.';
+  return `Ha pasado por ${cuantas === 1 ? 'una suma' : `${String(cuantas)} sumas`}, y en cada una se redondea lo que queda de él.`;
+};
+
 function numero(estado: Estado, { id, valor, sinRedondear }: Nodo): PiezaViva {
+  const alEscribirlo =
+    valor === sinRedondear
+      ? 'Uno de los sumandos.'
+      : `Uno de los sumandos. Al escribirlo con ${String(estado.cifras)} cifras ya ha perdido algo.`;
   return {
     id,
-    padre: padreDe(estado, id)?.id ?? null,
+    padre: null,
     nombre: `El número ${id.replace('numero-', '')} de la lista`,
     valor: decimal(deClave(valor)),
-    explicacion:
-      'Uno de los sumandos. Por cada suma en la que participa, lo que queda de él se redondea una vez más.',
-    cifras: [
-      ...(valor === sinRedondear ? [] : [cifra('Escrito', decimal(deClave(sinRedondear)))]),
-      cifra('Sumas por las que ha pasado', String(sumasDe(estado, id))),
-    ],
+    explicacion: `${alEscribirlo} ${porDondeHaPasado(estado, id)}`,
+    cifras: valor === sinRedondear ? [] : [cifra('Escrito', decimal(deClave(sinRedondear)))],
     partes: [],
     relaciones: [],
   };
@@ -49,7 +56,7 @@ function suma(estado: Estado, { id, valor, sinRedondear, hijos }: Nodo): PiezaVi
   const exacto = deClave(sinRedondear);
   return {
     id,
-    padre: padreDe(estado, id)?.id ?? null,
+    padre: null,
     nombre: `La suma ${id.replace('suma-', '')}`,
     valor: decimal(guardado),
     explicacion:
@@ -57,13 +64,14 @@ function suma(estado: Estado, { id, valor, sinRedondear, hijos }: Nodo): PiezaVi
         ? 'Esta suma ha cabido entera. El error que lleve viene de los números que ha juntado.'
         : 'Esta suma no cabía y se ha redondeado. Lo perdido no vuelve, aunque después se siga sumando bien.',
     cifras: [
+      cifra('Junta', (hijos ?? []).map((hijo) => decimal(valorDe(estado, hijo))).join(' y ')),
       cifra('Antes de redondear', decimal(exacto)),
       cifra('Error de este redondeo', decimal(absoluto(restar(guardado, exacto)))),
       cifra('Error que lleva acumulado', decimal(errorDe(estado, id))),
       ...siHay('Cota hasta aquí', cotaDe(estado, id), tope),
     ],
     termino: 'redondeo',
-    partes: hijos ?? [],
+    partes: [],
     relaciones: [],
   };
 }
@@ -100,5 +108,8 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
   return nodo.hijos === null ? numero(estado, nodo) : suma(estado, nodo);
 }
 
-export const piezas = (estado: Estado): readonly string[] =>
-  estado.raices.length === 1 ? [...estado.raices, BALANCE] : estado.raices;
+/** Todos los números a la vez, los de la lista y los que han salido, y el balance cuando no queda nada por juntar. */
+export const piezas = ({ nodos, raices }: Estado): readonly string[] => [
+  ...nodos.map(({ id }) => id),
+  ...(raices.length === 1 ? [BALANCE] : []),
+];

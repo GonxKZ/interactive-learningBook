@@ -160,7 +160,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo dice el orden de las puntas',
         parrafos: [
-          'Yendo de la primera punta a la segunda, el lado que se ve queda a la izquierda, y no hace falta apuntarlo en ningún otro sitio. A está escrita de (2, 2) a (2, 6), o sea, hacia arriba, y por eso mira a la izquierda. Con las dos puntas cambiadas miraría hacia la piedra, y desde fuera al pilar le faltaría esa cara.',
+          'Yendo de la primera punta a la segunda, el lado que se ve queda a la izquierda, así que con las puntas ya está dicho. A está escrita de (2, 2) a (2, 6), o sea, hacia arriba, y por eso mira a la izquierda. Con las dos puntas cambiadas miraría hacia la piedra, y desde fuera al pilar le faltaría esa cara.',
         ],
       },
       {
@@ -172,7 +172,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las que van entre paréntesis',
         parrafos: [
-          'En [la fila](salida) están también las que dan la espalda. Pintarlas no hace falta, pero de su nodo cuelga otra parte del mapa y hay que pasar por él para llegar a ella.',
+          'En [la fila](salida) están también las que dan la espalda. No se van a pintar, pero de su nodo cuelga otra parte del mapa y hay que pasar por él para llegar a ella.',
         ],
       },
       {
@@ -229,7 +229,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se baja siempre, antes o después',
         parrafos: [
-          'El signo de [la cuenta](cuenta) dice cuándo. Si es positivo, el ojo está a este lado y esta rama va antes que la pared, y si es negativo, va después de ella. Cuando [la imagen ya está llena](caso:de-cerca-a-lejos) no hace falta ni bajar.',
+          'El signo de [la cuenta](cuenta) dice cuándo. Si es positivo, el ojo está a este lado y esta rama va antes que la pared, y si es negativo, va después de ella. Cuando [la imagen ya está llena](caso:de-cerca-a-lejos) ya no se baja.',
         ],
       },
       {
@@ -321,7 +321,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La junta no se ve',
         parrafos: [
-          'Partir E y F cuesta dos nodos, que son dos cuentas más en todas las imágenes, pero en lo que se ve no cambia nada. Los dos trozos de E terminan en el mismo punto, y al [pintarlos](caso:del-pintor) uno llega hasta la columna 205 y el otro empieza en la 206.',
+          'Partir E y F cuesta dos nodos, que son dos cuentas más en todas las imágenes, pero en lo que se ve no cambia nada. Los dos trozos de E terminan en el mismo punto, y al [pintarlos](caso:del-pintor) uno llega hasta la columna 206 y el otro empieza en la 207.',
         ],
       },
       {
@@ -383,7 +383,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Empezar por E sale mejor',
         parrafos: [
-          '[Su recta](caso:empezar-por-e) pasa entre los dos pilares sin tocar ninguna otra pared, y deja cuatro a un lado y tres al otro. Salen ocho nodos en cinco niveles, cuando con A eran diez en siete.',
+          '[Su recta](caso:empezar-por-e) pasa entre los dos pilares sin partir ninguna otra pared, y deja cuatro a un lado y tres al otro. Salen ocho nodos en cinco niveles, cuando con A eran diez en siete.',
           'Las paredes salen luego en otro orden (A, D, C, B, E, H, G y F), y la imagen no cambia ni en una columna. Vale cualquier orden en el que ninguna quede tapada por otra que sale después, y para el mismo ojo suele haber varios.',
         ],
       },
@@ -439,6 +439,12 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
+        titulo: 'El turno de quien se mueve',
+        parrafos: [
+          'Un personaje no es ninguna pared y no tiene nodo, pero siempre está en alguna baldosa, y el recorrido pasa por todas. A uno que esté en (8, 4), mirando desde la esquina, le toca salir después de C y antes de E, que es cuando se llega a la suya. Con un pie en cada lado de una recta la cosa se complica, porque entonces le tocan dos turnos.',
+        ],
+      },
+      {
         titulo: 'Tres son piedra',
         parrafos: [
           'La que hay detrás de D es el interior del pilar cuadrado, y la de detrás de H y la de detrás del trozo pequeño de F, el del rombo. Un punto que acaba en una de ellas está dentro de una pared, y así se puede saber también si algo ha chocado.{bsp § BSP Trees}',
@@ -457,7 +463,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo único que promete el árbol de estas diez paredes es que a ninguna la tapa otra que salga después. Para pintar bien no hace falta más.',
+          'Lo único que promete el árbol de estas diez paredes es que a ninguna la tapa otra que salga después. Con eso basta para pintar bien.',
         ],
       },
       {

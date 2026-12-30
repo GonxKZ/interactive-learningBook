@@ -699,7 +699,7 @@ const lamina: Lamina = {
         { pieza: 'mapa', texto: 'B da −8, y otra vez se baja por detrás.' },
         { pieza: 'mapa', texto: 'C da 8, así que se baja por delante, hacia el rombo.' },
         {
-          pieza: 'mapa',
+          pieza: 'arbol',
           texto: 'E da 2, y delante de E ya no hay nada. El ojo está en ese hueco.',
         },
       ],

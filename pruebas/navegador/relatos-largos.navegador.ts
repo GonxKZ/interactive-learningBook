@@ -415,6 +415,35 @@ test('al agrandar la letra se sigue por la primera palabra que se estaba leyendo
   await expect.poll(() => leer(page)).toEqual(antes);
 });
 
+test('la hoja del libro que vuela lleva el relato por donde se iba', async ({ page }) => {
+  await abrir(page, [390, 844], 100);
+  for (let i = 0; i < 2; i += 1) await tocar(page, sigue(page));
+  await quieto(page);
+  // Antes de pasar, la lámina vuelve al papel. Allí los nombres le quitan sitio al relato, y lo que se leía puede caer en otra
+  // de sus hojas: por eso se mira por dónde iba el del libro al copiarlo, que es lo que lleva apuntado cada copia.
+  const enElAire = page.evaluate(async () => {
+    const copias = (): readonly Element[] => [...document.querySelectorAll('.vuelo .relato[data-presente]')];
+    const corridas = new Map<string, { readonly suya: number; readonly delLibro: number }>();
+    while (copias().length === 0) await new Promise((listo) => requestAnimationFrame(listo));
+    while (copias().length > 0) {
+      for (const copia of copias()) {
+        const suya = copia.scrollLeft;
+        const delLibro = Number.parseFloat(copia.getAttribute('data-corrido') ?? '0');
+        corridas.set([suya, delLibro].join(), { suya, delLibro });
+      }
+      await new Promise((listo) => requestAnimationFrame(listo));
+    }
+    return [...corridas.values()];
+  });
+  await porLaEsquina(page, 'siguiente');
+  const vistas = await enElAire;
+  expect(vistas.length).toBeGreaterThan(0);
+  for (const { suya, delLibro } of vistas) {
+    expect(delLibro).toBeGreaterThan(300);
+    expect(suya).toBe(delLibro);
+  }
+});
+
 /** Un teléfono: de pie o tumbado, con la barra del navegador a la vista o no, y con la letra que haya puesto su dueño. */
 interface Telefono {
   readonly tumbado: boolean;

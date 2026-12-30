@@ -43,9 +43,9 @@ const ANCHO = LINEAS * TIRA;
 /** Lo que se aparta el relleno de su matriz mientras no se usa, en anchos de tira. */
 const APARTADO = 0.21;
 const FONDO = NOMBRE + FILAS * ENTRE_FILAS + ENCIMA;
-const DE_LA_MATRIZ = MARGEN + ANCHO + (APARTADO + 1) * TIRA + 0.3;
+const DE_LA_MATRIZ = MARGEN + ANCHO + (APARTADO + 1) * TIRA + 0.5;
 const DE_LA_CACHE = ANCHO + 1;
-const CARTEL = { ancho: ANCHO, fondo: 3.9 } as const;
+const CARTEL = { ancho: ANCHO + 0.5, fondo: 3.9 } as const;
 const ENTRE_TABLEROS = 0.9;
 
 const { giro, punto } = atril([0, 0, 6.4]);
@@ -130,10 +130,16 @@ const debajoDe = (linea: Linea): number => (piezaDe(linea).includes('/') ? PLACA
 /** Las que van sobre una placa salen con ella en el despiece. */
 const conSuPlaca = (linea: Linea): Mas => (debajoDe(linea) > 0 ? { aparte: HACIA_FUERA } : {});
 
-/** Una placa debajo de esa línea y de las que tiene debajo, hasta completar `filas`. */
-function placa(id: string, pieza: string, linea: Linea, filas: number, mas: Mas): Solido {
-  const enMedio = { ...linea, fila: linea.fila + (filas - 1) / 2 };
-  const mide: V3 = [TIRA - PLACA, PLACA, filas * ENTRE_FILAS - PLACA];
+/**
+ * Una placa debajo de esa línea y de las que tiene debajo, hasta completar `filas`. Con `vuelo` asoma más por arriba y por
+ * la derecha, donde los números altos le taparían el borde.
+ */
+function placa(id: string, pieza: string, linea: Linea, filas: number, mas: Mas, vuelo = 0): Solido {
+  const enMedio: Linea = {
+    ...{ de: linea.de, cual: linea.cual + vuelo / TIRA / 2 },
+    fila: linea.fila + (filas - 1 - vuelo / ENTRE_FILAS) / 2,
+  };
+  const mide: V3 = [TIRA - PLACA + vuelo, PLACA, filas * ENTRE_FILAS - PLACA + vuelo];
   return caja(id, pieza, enSuMatriz(enMedio), mide, 'papel', { giro, tono: TONO_DEL_TABLERO, ...mas });
 }
 
@@ -173,7 +179,7 @@ function laMatriz(estado: Estado, de: Matriz): readonly Solido[] {
         });
       }),
     ),
-    placa(`placa-relleno-${de}`, 'relleno', deMas(0), FILAS, { ejemplar: de }),
+    placa(`placa-relleno-${de}`, 'relleno', deMas(0), FILAS, { ejemplar: de }, 0.2),
     // Si son varias por fila, una encima de otra.
     ...hasta(FILAS).map((fila): Solido => {
       const { material, tono, ...suya } = tira(
@@ -375,8 +381,9 @@ function laCache(estado: Estado): readonly Solido[] {
       {
         ...{ giro, luz: luzDe(estado, 'cuenta') },
         impresos: [
-          letra(cuenta.partes, 1.4, [0, -0.95]),
-          letra(cuenta.total, 1.75, [0, 0.8], { letra: 'interfaz' }),
+          letra(cuenta.partes, 1.4, [0, -1]),
+          // Con menos cuerpo no se leería en el teléfono cuando la lámina se ve entera.
+          letra(cuenta.total, 1.85, [0, 0.8], { letra: 'interfaz' }),
         ],
       },
     ),

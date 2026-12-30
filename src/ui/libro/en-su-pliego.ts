@@ -3,6 +3,10 @@
  * páginas de antes. Va detrás del último bloque que cabe en una página derecha, a partir de donde la puso el autor, y si
  * lo que sigue es un párrafo, lo parte para que la página acabe en su última línea.
  *
+ * Cada lámina ocupa un pliego justo, y lo que va detrás sigue a la misma altura de su página. Por eso basta con repartir el
+ * capítulo una vez, sin ninguna, para saber dónde va cada una, y se ponen todas juntas. Repartirlo es lo que más tarda al
+ * abrirlo. Si alguna no cae donde se esperaba, esa y las de detrás se colocan de una en una.
+ *
  * Para buscar sitio se aparta: lo que va pegado al bloque siguiente, como el párrafo que presenta un listado, dejaría de
  * estarlo con ella en medio y el texto caería en otra página. Y después de ponerla se mira dónde ha quedado.
  *
@@ -15,7 +19,7 @@
  */
 import { medirBloques, vaConElSiguiente } from '../armazon/calco.ts';
 import type { Bloque } from '../armazon/calco.ts';
-import { juntarParrafo, juntarParrafos, partirParrafo } from './partir.ts';
+import { dondeAcaba, juntarParrafo, juntarParrafos, partirParrafo } from './partir.ts';
 
 /** Donde la puso el autor. Al cambiar el tamaño de la ventana se vuelve a buscar sitio desde ahí. */
 const origenes = new WeakMap<HTMLElement, Comment>();
@@ -28,6 +32,13 @@ interface Pieza {
   readonly primera: HTMLElement;
   readonly todas: readonly HTMLElement[];
   readonly origen: Comment;
+}
+
+/** Una lámina, el sitio que le toca y por dónde se parte el párrafo que la sigue, si hay que partirlo. */
+interface Plan {
+  readonly pieza: Pieza;
+  readonly sitio: Sitio;
+  readonly corte: Range | null;
 }
 
 /** Lo último que se lee antes de la lámina: un bloque entero y, si no cabe el párrafo de detrás, su primera mitad. */
@@ -188,7 +199,8 @@ export function ponerEnSuPliego(paginas: HTMLElement, ancho: number, hojas: numb
   // Colocarlas obliga a repartir el capítulo entero dos o tres veces. Si están como quedaron, no se tocan. Con una página
   // en blanco se vuelve a probar siempre, por si ya hay texto que la llene.
   const enBlanco = paginas.querySelector(':scope > [data-en-blanco]') !== null;
-  if (!enBlanco && colocados.get(paginas) === comoEstan(paginas, ancho, hojas)) return;
+  const quedaron = colocados.get(paginas);
+  if (!enBlanco && quedaron !== undefined && quedaron === comoEstan(paginas, ancho, hojas)) return;
   colocar(paginas, ancho, hojas);
   colocados.set(paginas, comoEstan(paginas, ancho, hojas));
 }
@@ -219,15 +231,16 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
     detrasDe.after(...todas, ...(sigue === null ? [] : [sigue]));
     for (const suyo of todas) suyo.style.removeProperty('display');
   };
+  const cortePara = ({ bloque, sigue }: Sitio): Range | null =>
+    sigue === undefined ? null : dondeAcaba(sigue, (letra) => paginaDe(letra, paginas, ancho) > bloque.hasta);
   const empiezaPliego = ({ primera }: Pieza): boolean =>
     paginaDe(primera, paginas, ancho) % hojas === 1 % hojas;
   /** Prueba los finales de página, de `cada` en `cada`, hasta dar con uno que valga. */
   const colocarla = (pieza: Pieza, bloques: readonly Bloque[], cada: number, vale: () => boolean): boolean =>
-    sitiosPara(pieza.origen, bloques, cada).some(({ bloque, sigue }) => {
-      const segunda =
-        sigue === undefined
-          ? null
-          : partirParrafo(sigue, (letra) => paginaDe(letra, paginas, ancho) > bloque.hasta);
+    sitiosPara(pieza.origen, bloques, cada).some((sitio) => {
+      const { bloque, sigue } = sitio;
+      const corte = cortePara(sitio);
+      const segunda = sigue === undefined || corte === null ? null : partirParrafo(sigue, corte);
       ponerDetras(segunda === null ? bloque.elemento : (sigue ?? bloque.elemento), pieza, segunda);
       if (vale()) return true;
       apartar(pieza);
@@ -235,7 +248,56 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
       return false;
     });
 
+  /**
+   * Pone todas las que puede con lo que se ve en una sola medida, y devuelve las que hay que colocar de una en una. Primero
+   * se mira dónde va cada una, y solo entonces se cambia algo.
+   */
+  const ponerlasJuntas = (lista: readonly Pieza[]): readonly Pieza[] => {
+    if (lista.length === 0) return lista;
+    const bloques = medirBloques(paginas, ancho);
+    const planes: Plan[] = [];
+    for (const pieza of lista) {
+      const [sitio] = sitiosPara(pieza.origen, bloques, hojas);
+      // Un párrafo se parte una vez como mucho.
+      const yaPartido = planes.some(
+        ({ sitio: otro }) =>
+          sitio?.sigue !== undefined && otro.sigue === sitio.sigue && otro.bloque !== sitio.bloque,
+      );
+      if (sitio === undefined || yaPartido) break;
+      planes.push({ pieza, sitio, corte: cortePara(sitio) });
+    }
+    /** De un párrafo partido, su segunda mitad: ahí es donde acaba ahora. */
+    const finales = new Map<HTMLElement, HTMLElement>();
+    /** Lo último que se ha puesto detrás de cada bloque. */
+    const enElSitio = new Map<Bloque, HTMLElement>();
+    const segundas = new Map<Plan, HTMLElement>();
+    for (const plan of planes) {
+      const { pieza, sitio, corte } = plan;
+      const { bloque, sigue } = sitio;
+      // Si dos caen en el mismo sitio, van seguidas, en el orden en que se nombran.
+      const otra = enElSitio.get(bloque);
+      const segunda =
+        otra !== undefined || sigue === undefined || corte === null ? null : partirParrafo(sigue, corte);
+      if (sigue !== undefined && segunda !== null) {
+        ponerDetras(sigue, pieza, segunda);
+        segundas.set(plan, segunda);
+        finales.set(sigue, segunda);
+      } else ponerDetras(otra ?? finales.get(bloque.elemento) ?? bloque.elemento, pieza);
+      enElSitio.set(bloque, pieza.todas.at(-1) ?? pieza.primera);
+    }
+    const mal = planes.findIndex(({ pieza }) => !empiezaPliego(pieza));
+    const quedan = mal === -1 ? planes.length : mal;
+    for (const plan of planes.slice(quedan)) {
+      apartar(plan.pieza);
+      const segunda = segundas.get(plan);
+      if (segunda !== undefined) juntarParrafo(segunda);
+    }
+    return lista.slice(quedan);
+  };
+
   for (const pieza of [...piezas, ...imagenes]) apartar(pieza);
+  // Mientras llegaba el capítulo, las láminas no se veían: desde aquí, cada una se ve cuando está en su sitio.
+  paginas.dataset['compuesto'] = '';
   // Las imágenes van antes que las láminas. Cada lámina corre lo que tiene detrás un pliego justo, y lo que ya estaba
   // puesto sigue a la misma altura de su página.
   for (const imagen of imagenes) ponerDetras(imagen.origen, imagen);
@@ -248,7 +310,9 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
     if (!colocarla(imagen, medirBloques(paginas, ancho), 1, () => true)) ponerDetras(imagen.origen, imagen);
   }
   // En el orden en que se leen, que es el de sus orígenes: la que se movió ya no está donde estaba.
-  for (const pieza of piezas.toSorted((a, b) => (vieneDespues(a.origen, b.origen) ? -1 : 1))) {
+  const enOrden = piezas.toSorted((a, b) => (vieneDespues(a.origen, b.origen) ? -1 : 1));
+  // Un programa grabado no acaba con su pliego: lo que va detrás de él cambia de altura.
+  for (const pieza of piden.length === 0 ? ponerlasJuntas(enOrden) : enOrden) {
     const bloques = medirBloques(paginas, ancho);
     if (colocarla(pieza, bloques, hojas, () => empiezaPliego(pieza))) continue;
     // Un capítulo que no llega a llenar un pliego: se deja una página en blanco, como en cualquier libro.

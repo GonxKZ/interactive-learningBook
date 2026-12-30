@@ -154,7 +154,8 @@ export function abrirLibro(libro: HTMLElement): void {
     paginas.style.setProperty('--tope-del-libro', `${String(pixeles)}px`);
   };
 
-  function componer(): void {
+  /** Reparte el capítulo en páginas y devuelve cómo escribir las cifras de los índices, que se deja para el final. */
+  function componer(): () => void {
     ponerTope(0);
     hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
     ancho = paginas.clientWidth / hojas;
@@ -166,19 +167,19 @@ export function abrirLibro(libro: HTMLElement): void {
     libro.dataset['pliegos'] = String(pliegos);
     bloques = medirBloques(paginas, ancho);
     notas = repartirNotas(paginas.querySelectorAll<HTMLElement>('.ed-f:not([data-caja] *)'), paginaDe);
-    // Primero se miran todas y luego se escriben: cada cifra escrita obligaría a colocar otra vez el capítulo para mirar
-    // la siguiente.
+    // Primero se miran todas. Se escriben cuando ya no hay nada más que medir, porque cada cifra escrita obliga a colocar
+    // otra vez el capítulo para mirar lo siguiente.
     const cifras = [...paginas.querySelectorAll<HTMLElement>('[data-pagina-de]')].map((cifra) => {
       const destino = document.getElementById(cifra.dataset['paginaDe'] ?? '');
       const suya = destino === null ? null : paginaDe(destino);
       return { cifra, destino, texto: suya === null ? '' : folio(suya) };
     });
-    vigia.repartido(
-      cifras.flatMap(({ destino }) => destino ?? []),
-      () => {
+    vigia.repartido(cifras.flatMap(({ destino }) => destino ?? []));
+    return () => {
+      vigia.sinContar(() => {
         for (const { cifra, texto } of cifras) if (cifra.textContent !== texto) cifra.textContent = texto;
-      },
-    );
+      });
+    };
   }
 
   /** En un libro, las pares caen a la izquierda: la portadilla es la 2. */
@@ -719,7 +720,7 @@ export function abrirLibro(libro: HTMLElement): void {
     cambiaDeTamano = false;
     // Si una lámina cambia de sitio, aquí se le devuelve el foco, y las páginas ya son otras. A cuál se va lo dice la marca.
     enfocando = true;
-    componer();
+    const escribirCifras = componer();
     enfocando = false;
     if (buscado instanceof HTMLElement) soloElPrincipio(buscado);
     // La marca se queda como está: si se moviera al principio de la página nueva, girar el teléfono y
@@ -730,6 +731,7 @@ export function abrirLibro(libro: HTMLElement): void {
       enDireccion: false,
       enMarca: suya !== null,
     });
+    escribirCifras();
   }
   function pedirRecomponer(): void {
     pendiente ||= requestAnimationFrame(recomponer);
@@ -755,7 +757,8 @@ export function abrirLibro(libro: HTMLElement): void {
   medidor.observe(paginas);
   medidor.observe(vara);
 
-  componer();
+  const escribirCifras = componer();
   quedarse(pliegoDe(paginaDeLaDireccion() ?? 1, hojas), { enDireccion: false });
+  escribirCifras();
   libro.dataset['abierto'] = '';
 }

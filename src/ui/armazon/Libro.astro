@@ -48,7 +48,14 @@ const LADOS = ['izquierda', 'derecha'] as const;
       <slot />
     </main>
     <script is:inline>
-      document.getElementById('texto').dataset.entera = '';
+      {
+        const texto = document.getElementById('texto');
+        texto.dataset.entera = '';
+        // Si el guion del libro no llegara, las láminas se verían igual, donde las escribió el autor.
+        document.addEventListener('DOMContentLoaded', () => {
+          texto.dataset.compuesto = '';
+        });
+      }
     </script>
     {LADOS.map((lado, i) => (
       <div class="adorno" data-lado={lado} aria-hidden="true">

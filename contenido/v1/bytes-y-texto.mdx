@@ -329,9 +329,7 @@ En la lámina está hecho con tarjetas, una por cada bit. Antes de tocarla prueb
 
 <Lamina id="lam-utf-8-byte-a-byte" recorrido="una-enie" />
 
-El euro lleva dos ceros delante y ocupa tres bytes, `e2 82 ac`. Si se pierde el último, quien lee sabe que falta uno, porque el primero avisó de que eran tres, y tiene diez cifras de dieciséis. Con esas diez empiezan 64 números, y no puede saber cuál era.
-
-Lo que no dice ninguno de esos bytes es que aquello sea UTF-8. El laboratorio guarda «año» y lo lee de dos maneras a la vez:
+En ninguno de los bytes que se escriben pone que aquello sea UTF-8. El laboratorio guarda «año» y lo lee de dos maneras a la vez:
 
 <Laboratorio id="lab01" escena="texto/una-enie" />
 
@@ -343,7 +341,7 @@ El programa que lo hace para cualquier carácter es corto. `U'ñ'` es, en C, el 
 
 <Salida ejemplo="bytes-y-texto/codificar" paso="ejecutar" />
 
-El reparto parece caprichoso hasta que ves lo que sale de él.
+El euro ha salido en tres bytes, `e2 82 ac`, con dos ceros por delante para llegar a las dieciséis equis. El reparto parece caprichoso hasta que ves lo que sale de él.
 
 Un texto en ASCII ya es UTF-8, con los mismos bytes y sin convertir nada. Por eso los programas viejos siguieron funcionando.
 
@@ -353,7 +351,9 @@ Tampoco puede haber confusiones. Los bytes de un carácter largo empiezan todos 
 
 Un programa que partiera la ruta por las barras sin saber japonés rompía el nombre por la mitad de una letra.
 
-Y se puede empezar por cualquier sitio. Si aterrizas en medio de un texto y el byte empieza por `10`, estás dentro de un carácter. Retrocede hasta el primero que no empiece así, que estará a tres bytes como mucho, y ya sabes dónde estás. Si se pierde un trozo por el camino, se estropean como mucho los dos caracteres que quedaron cortados, y desde el siguiente se lee bien. (A veces ni se nota. Si a «€≠», que es `e2 82 ac e2 89 a0`, se le caen los tres bytes del medio, queda `e2 82 a0`, que es «₠», un signo correcto que nadie escribió. UTF-8 no sirve para descubrir pérdidas.)
+Y se puede empezar por cualquier sitio. Si aterrizas en medio de un texto y el byte empieza por `10`, estás dentro de un carácter. Retrocede hasta el primero que no empiece así, que estará a tres bytes como mucho, y ya sabes dónde estás.
+
+Si se pierde un trozo por el camino, se estropean como mucho los dos caracteres que quedaron cortados, y desde el siguiente se lee bien. A un euro sin su último byte le quedan diez cifras de dieciséis. Quien lee sabe que falta uno, porque el primero avisó de que eran tres, pero con esas diez empiezan 64 números y no puede saber cuál era. (A veces ni se nota. Si a «€≠», que es `e2 82 ac e2 89 a0`, se le caen los tres bytes del medio, queda `e2 82 a0`, que es «₠», un signo correcto que nadie escribió. UTF-8 no sirve para descubrir pérdidas.)
 
 <Laboratorio id="lab01" escena="texto/empezar-por-la-mitad" />
 

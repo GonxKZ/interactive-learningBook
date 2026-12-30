@@ -1,0 +1,53 @@
+{
+  "id": "limites-del-recolector/limpiador",
+  "huella": "e701c2b5c7865dcc1ccc30250d7b1f1c86528904b0c051b13f6d2467e15d83d6",
+  "huellas": {
+    "manifiesto": "5ee875699a151e23e3a0abb4f8af05f06a12e9b7ae0effda4806cfd8f21e596a",
+    "archivos": [
+      {
+        "nombre": "Limpiador.java",
+        "huella": "7e8f319d581dddd4c1e8bfada1618d66336d5f2f439d1c76cf0e704bdea38663"
+      },
+      {
+        "nombre": "Prueba.java",
+        "huella": "2cbc98dcbff90bb3f4f85b833f04ddbdca885a0adafbec8c1ab1c7a6e53391dd"
+      },
+      {
+        "nombre": "Casos.java",
+        "huella": "03aa22640000519d24d61dd05e4466da7a22b722885f292c6d748eb8b429e626"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:06:51.886Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 59.13
+  },
+  "pasos": [
+    {
+      "id": "prueba",
+      "orden": "javac Limpiador.java Prueba.java && java Prueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se limpia a, en el hilo main\nse limpia b, en el hilo limpiador\npor hacer: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "casos",
+      "orden": "javac -Xlint:-removal Limpiador.java Casos.java 2> n; java -Xmx64m Casos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de-mas-a-menos/1             fuerte: está, blanda: está, débil: está, en la cola: no, archivo: abierto\nde-mas-a-menos/2             fuerte: null, blanda: está, débil: está, en la cola: no, archivo: abierto\nde-mas-a-menos/5             fuerte: null, blanda: null, débil: null, en la cola: sí, archivo: abierto\nde-mas-a-menos/6             fuerte: null, blanda: null, débil: null, en la cola: no, archivo: cerrado\nllena-con-el-cable/1         fuerte: está, blanda: está, débil: está, en la cola: no, archivo: abierto\nllena-con-el-cable/3         fuerte: está, blanda: está, débil: está, en la cola: no, archivo: abierto\nsobra-sitio/1                fuerte: null, blanda: está, débil: está, en la cola: no, archivo: abierto\nsobra-sitio/2                fuerte: null, blanda: está, débil: está, en la cola: no, archivo: abierto\nun-album/1                   fuerte: null, blanda: está, débil: está, en la cola: no, archivo: abierto\nun-album/2                   fuerte: null, blanda: está, débil: está, en la cola: no, archivo: abierto\nun-album/3                   fuerte: null, blanda: null, débil: null, en la cola: sí, archivo: abierto\ntodavia-la-da/1              fuerte: null, blanda: null, débil: está, en la cola: no, archivo: abierto\ntodavia-la-da/2              fuerte: está, blanda: null, débil: está, en la cola: no, archivo: abierto\ntodavia-la-da/3              fuerte: está, blanda: null, débil: está, en la cola: no, archivo: abierto\nentre-dos-preguntas/1        fuerte: null, blanda: null, débil: está, en la cola: no, archivo: abierto\nentre-dos-preguntas/3        fuerte: null, blanda: null, débil: null, en la cola: sí, archivo: abierto\nvuelve/2                     fuerte: está, blanda: null, débil: null, en la cola: no, archivo: abierto\nvuelve/3                     fuerte: está, blanda: null, débil: null, en la cola: no, archivo: abierto\nvuelve/4                     fuerte: null, blanda: null, débil: null, en la cola: sí, archivo: abierto\nnadie-guarda-la-fantasma/1   fuerte: null, blanda: null, débil: está, en la cola: no, archivo: abierto\nnadie-guarda-la-fantasma/3   fuerte: null, blanda: null, débil: null, en la cola: no, archivo: abierto\nnadie-guarda-la-fantasma/4   fuerte: null, blanda: null, débil: null, en la cola: no, archivo: abierto\ncerrar-antes/1               fuerte: está, blanda: está, débil: está, en la cola: no, archivo: cerrado\ncerrar-antes/2               fuerte: null, blanda: null, débil: está, en la cola: no, archivo: cerrado\ncerrar-antes/3               fuerte: null, blanda: null, débil: null, en la cola: no, archivo: cerrado\ncerrar-antes/4               fuerte: null, blanda: null, débil: null, en la cola: no, archivo: cerrado\nla-accion-la-tiene/1         fuerte: está, blanda: está, débil: está, en la cola: no, archivo: abierto\nla-accion-la-tiene/2         fuerte: null, blanda: null, débil: está, en la cola: no, archivo: abierto\nla-accion-la-tiene/3         fuerte: null, blanda: null, débil: está, en la cola: no, archivo: abierto\nla-accion-la-tiene/4         fuerte: null, blanda: null, débil: está, en la cola: no, archivo: abierto\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "limites-del-recolector/fases",
+  "huella": "b467d759110fe9dff5f71fab66a59b17276539b7c890b69f5b6d65e4b7cb57b1",
+  "huellas": {
+    "manifiesto": "d10572f84c748ffd53e1865c2f044113a3db8d3ab4fc086a1b3e572fdf93ed49",
+    "archivos": [
+      {
+        "nombre": "Mil.java",
+        "huella": "f3a6f1805db26091ab31dffce9b60d2a46c18a62c02acebdc26a3f3d8919edbc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:52:01.236Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 64.33
+  },
+  "pasos": [
+    {
+      "id": "fases",
+      "orden": "javac -Xlint:-removal Mil.java 2> n; java -XX:+UseSerialGC -Xlog:gc+phases+ref=debug:stdout:none Mil | sed \"s/GC(0) //; s/: [0-9.,]*ms$//; s/, Dropped.*//; /Total/d\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Reference Processing\n  Notify Soft/WeakReferences\n    SoftRef\n    WeakRef\n    FinalRef\n  Notify and keep alive finalizable\n    FinalRef\n  Notify PhantomReferences\n    PhantomRef\n  SoftReference Discovered: 0\n  WeakReference Discovered: 1000\n  FinalReference Discovered: 1000\n  PhantomReference Discovered: 1000\n",
+      "errores": ""
+    }
+  ]
+}

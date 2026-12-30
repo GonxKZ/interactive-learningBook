@@ -1,0 +1,45 @@
+{
+  "id": "limites-del-recolector/vieja",
+  "huella": "9c710c5517a018f8bb321935b256b112709adb9c4fafcac9c6a3854dee6d704f",
+  "huellas": {
+    "manifiesto": "1974bbeeb15bf4953650744fea31a45a1554359c6adf56b5d73f99d92bb3b73d",
+    "archivos": [
+      {
+        "nombre": "Vieja.java",
+        "huella": "743d190d7faa2e2203a1bf17c3e4ee7bf63a0979bec01e87005c19a811fbb986"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:01:21.296Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 47.1
+  },
+  "pasos": [
+    {
+      "id": "nueva",
+      "orden": "javac Vieja.java && java -Xmx64m Vieja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "después de 20 recogidas: null\ndespués de mirarlo todo: null\n",
+      "errores": ""
+    },
+    {
+      "id": "vieja",
+      "orden": "javac Vieja.java && java -Xmx64m Vieja vieja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "después de 20 recogidas: está\ndespués de mirarlo todo: null\n",
+      "errores": ""
+    }
+  ]
+}

@@ -42,7 +42,7 @@
     block-size: 0.875rem;
   }
 
-  .capas__bytes > i {
+  .capas__bytes i {
     box-sizing: border-box;
     flex: 0 1 1rem;
     min-inline-size: 2px;
@@ -50,14 +50,23 @@
     background: oklch(var(--claro) 0.11 var(--tono));
   }
 
-  /* Cuántos van iguales seguidos. No es una casilla, y por eso va en blanco, con su número y pegado a la suya. */
-  .capas__bytes > b {
+  /* Cuántos van iguales seguidos no es una casilla, y por eso va en blanco y pegado a la suya. */
+  .capas__pareja {
+    display: flex;
+    flex: 0 1 2rem;
+  }
+
+  .capas__pareja > i {
+    flex: 1 1 0;
+    min-inline-size: 4px;
+  }
+
+  .capas__pareja > b {
     box-sizing: border-box;
-    flex: 0 1 1rem;
+    flex: 1 1 0;
     min-inline-size: calc(var(--cifras) * 1ch + 2px);
     border: var(--trazo) solid var(--linea-firme);
     border-inline-end: 0;
-    margin-inline-end: -1px;
     background: var(--papel-elevado);
     color: var(--tinta);
     font-size: 0.6875rem;
@@ -104,8 +113,10 @@
     block-size: 0.875rem;
   }
 
-  .capas__disco > .capas__bytes > b {
-    flex: 0 0 calc(100% / 24);
+  /* Con dos cifras, lo que haga falta. */
+  .capas__disco .capas__pareja {
+    flex: 0 0 auto;
+    min-inline-size: calc(100% / 12 - 1px);
     block-size: 0.875rem;
   }
 
@@ -129,7 +140,7 @@
   }
 
   @media (forced-colors: active) {
-    .capas__bytes > i {
+    .capas__bytes i {
       forced-color-adjust: none;
     }
   }

@@ -36,28 +36,31 @@ const colorDe = (byte: number): Medidas => ({
 const sitioPara = (cuantos: number): Medidas => ({ '--cifras': String(cuantos).length });
 
 type ComoVa = 'mandado' | 'toca';
-/**
- * `como` dice, si hace falta, cuáles se han mandado ya y cuáles van en la próxima llamada. Los que van por parejas son
- * cuántos y cuál, y con el mismo color parecerían dos casillas.
- */
+/** `como` dice, si hace falta, cuáles se han mandado ya y cuáles van en la próxima llamada. */
 const Bytes = ({
   bytes,
   como,
-  porParejas = false,
 }: {
   readonly bytes: readonly number[];
   readonly como?: (lugar: number) => ComoVa | undefined;
-  readonly porParejas?: boolean;
 }) => (
   <span className="capas__bytes" aria-hidden>
-    {bytes.map((byte, i) =>
-      porParejas && i % 2 === 0 ? (
-        <b key={i} style={sitioPara(byte)}>
-          {byte}
-        </b>
-      ) : (
-        <i key={i} style={colorDe(byte)} data-como={como?.(i)} />
-      ),
+    {bytes.map((byte, i) => (
+      <i key={i} style={colorDe(byte)} data-como={como?.(i)} />
+    ))}
+  </span>
+);
+
+/** Lo que suelta la que comprime: cuántos, con su número, y cuál. Con dos colores parecerían dos casillas. */
+const Parejas = ({ bytes }: { readonly bytes: readonly number[] }) => (
+  <span className="capas__bytes" aria-hidden>
+    {bytes.map((cuantosHay, i) =>
+      i % 2 === 0 ? (
+        <span key={i} className="capas__pareja">
+          <b style={sitioPara(cuantosHay)}>{cuantosHay}</b>
+          <i style={colorDe(bytes[i + 1] ?? 0)} />
+        </span>
+      ) : null,
     )}
   </span>
 );
@@ -85,7 +88,7 @@ const Caja = ({
     <p>
       <code>{nombre}</code> <span data-valor>{dice}</span>
     </p>
-    <Bytes bytes={pasa} porParejas={porParejas} />
+    {porParejas ? <Parejas bytes={pasa} /> : <Bytes bytes={pasa} />}
     {children}
   </div>
 );
@@ -105,7 +108,7 @@ function Capas({ estado, pieza, desde }: Con & { readonly desde: number }) {
         <p>
           el disco <span data-valor>{cuantos(disco.length, 'byte', 'bytes')}</span>
         </p>
-        <Bytes bytes={disco} porParejas={porParejas} />
+        {porParejas ? <Parejas bytes={disco} /> : <Bytes bytes={disco} />}
       </div>
     );
   return (

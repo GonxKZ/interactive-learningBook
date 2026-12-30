@@ -394,8 +394,12 @@ const andado = ([x, y]: Punto, [dx, dy]: Punto, t: number): Punto => [x + dx * t
 const deUnoAOtro = (a: Punto, b: Punto): Punto => [b[0] - a[0], b[1] - a[1]];
 
 /** La recta que cruza los huecos que hay de una hoja a otra, alargada por los dos lados hasta que da con algo. */
-function porLosHuecos({ caras, listas }: Construido, de: number, a: number): Raya {
-  const recta = rectaPor(listas.get(de)?.get(a) ?? []);
+function porLosHuecos(
+  { caras, listas }: Construido,
+  de: number,
+  a: number,
+  recta = rectaPor(listas.get(de)?.get(a) ?? []),
+): Raya {
   if (recta === null) throw new RangeError(`De la hoja ${String(de)} no se ve la ${String(a)}`);
   const [p, q] = recta;
   const medio: Punto = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
@@ -493,6 +497,9 @@ const RECIEN_MOVIDA = siguiente(
 );
 const CON_FUGA = siguiente({ ...REPOSO, marcas: VENIR }, { nivel: CON_RENDIJA, filas: SIN_LISTAS });
 
+/** Al acercarse a la imagen en un teléfono, el cartel de debajo del plano asoma cortado. Bajo el árbol no llega a verse. */
+const BAJO_EL_ARBOL = { cartel: 'arbol' } as const;
+
 export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
   'una-imagen': [
     { ...ENTRA, cartel: 'arbol', luces: ['ojo', 'camino'] },
@@ -501,7 +508,7 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
     todavia('aristas', ['aristas']),
     todavia('tramos', ['tramos']),
     todavia('cache', ['hechas']),
-    todavia('imagen', ['imagen']),
+    { ...todavia('imagen', ['imagen']), ...BAJO_EL_ARBOL },
     todavia('profundidad', ['profundidad']),
     { ...REPOSO, luces: ['monstruo'] },
   ],
@@ -542,7 +549,15 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
     {
       ...TALLER,
       filas: deLa6(1, 3, 4, 6, 7, 9),
-      trazos: { vista: [porLosHuecos(NIVEL, 6, 9)] },
+      // Por el medio de los huecos pasaría por encima del 6 que hay escrito en el suelo.
+      trazos: {
+        vista: [
+          porLosHuecos(NIVEL, 6, 9, [
+            [5, 12.6],
+            [4.5, 8],
+          ]),
+        ],
+      },
       cuenta: ['La lista de la hoja 6', '1, 3, 4, 6, 7 y 9'],
       luces: ['fila', 'vista'],
     },
@@ -632,7 +647,7 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
       cuenta: ['Sitio para once', 'Llegan trece'],
       luces: ['aristas'],
     },
-    { ...igual(SIN_SITIO, { fase: 'imagen' }), luces: ['imagen'] },
+    { ...igual(SIN_SITIO, { fase: 'imagen' }), ...BAJO_EL_ARBOL, luces: ['imagen'] },
   ],
   'cerrar-la-puerta': [
     { ...igual(CERRADA, { fase: 'aristas' }), cartel: 'puerta', luces: ['puerta'] },
@@ -651,14 +666,21 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
     contandoLoHecho(AL_OTRO_LADO, 'explosion', 'hechas'),
   ],
   'de-16-en-16': [
-    { ...SESGADA, cuenta: ['Una división por píxel', '210 divisiones'], luces: [] },
+    { ...SESGADA, ...BAJO_EL_ARBOL, cuenta: ['Una división por píxel', '210 divisiones'], luces: [] },
     {
       ...SESGADA,
+      ...BAJO_EL_ARBOL,
       reparto: 'a pasos iguales',
       cuenta: ['Solo en los extremos', '2 divisiones'],
       luces: [],
     },
-    { ...SESGADA, reparto: 'cada 16', cuenta: ['Cada 16 píxeles', '15 divisiones'], luces: [] },
+    {
+      ...SESGADA,
+      ...BAJO_EL_ARBOL,
+      reparto: 'cada 16',
+      cuenta: ['Cada 16 píxeles', '15 divisiones'],
+      luces: [],
+    },
   ],
   'detras-del-pilar': [
     { ...REPOSO, cuenta: ['Asoma por un lado', '864 de 1139 píxeles'], luces: ['monstruo'] },

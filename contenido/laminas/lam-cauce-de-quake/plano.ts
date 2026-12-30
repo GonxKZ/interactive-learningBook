@@ -250,7 +250,8 @@ function ojo(estado: Estado): readonly Solido[] {
     ];
   const { delante, derecha } = ejesDe(aqui);
   const luz = luzDe(estado, 'ojo');
-  const mas = { aparte: [0, 2.2, 0], turno: 0.2 } as const;
+  // Al separarse se acerca a quien mira, porque subiendo recto taparía el número de su hoja.
+  const mas = { aparte: [0, 2.2, 1.2], turno: 0.2 } as const;
   /** Hasta el borde del nivel, por una de las dos caras de la pirámide. */
   const raya = (id: string, mano: 1 | -1): Solido => {
     const hacia: Punto = [delante[0] + mano * derecha[0], delante[1] + mano * derecha[1]];

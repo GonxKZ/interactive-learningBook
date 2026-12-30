@@ -552,14 +552,13 @@ describe('el relieve de la profundidad', () => {
 
 /* — La letra —————————————————————————————————————————————————————————————————————————————————————— */
 
-/** Cómo se ve la lámina entera en una pantalla corriente. Calcular las cámaras tarda, y con una vez basta. */
-let ya: Mirada | undefined;
+/** Cómo se ve la lámina entera en una pantalla corriente. Sin piezas ni recorridos no se calcula ninguna otra cámara. */
 const enElPapel = (): Mirada => {
   const pantalla = ANCHOS['1366'];
   if (pantalla === undefined) throw new Error('no hay medidas de 1366');
   const { tamano, ancho, alto } = pantalla;
-  ya ??= miradaDe(camaraDeEstampa(planoDe(lamina, leerMontaje(dibujo)).reposo[tamano], ancho, alto));
-  return ya;
+  const { reposo } = planoDe({ ...lamina, piezas: [], recorridos: [] }, leerMontaje(dibujo));
+  return miradaDe(camaraDeEstampa(reposo[tamano], ancho, alto));
 };
 /** Nueve puntos repartidos por la tinta de un letrero, que son los tres cuartos de en medio de lo que mide. */
 const TINTA = [-0.9, 0, 0.9].flatMap((a) => [-0.7, 0, 0.7].map((b) => [a, b] as const));
@@ -575,31 +574,34 @@ const asoma = (solido: Solido): boolean => {
 describe('la letra', () => {
   it('nada tapa los números del plano ni los nombres de las mesas', () => {
     const mirada = enElPapel();
-    const aMedias = [REPOSO, estadoDe('cortar-el-nivel', 4), estadoDe('medir-la-luz', 1)].flatMap(
-      (estado) => {
-        const { solidos } = montaje(estado);
-        // Lo que queda por debajo de la letra no la puede tapar, y es casi todo.
-        const tapan = solidos
-          .filter(asoma)
-          .flatMap((uno) =>
-            cuerposDe(uno).flatMap(({ convexos }) => convexos.map((convexo) => ({ id: uno.id, convexo }))),
-          );
-        const suyos = solidos.filter(({ id }) => /^suelo\/|\/nombre$/u.test(id));
-        return suyos.flatMap((solido) =>
-          letrerosDe([solido]).flatMap(({ texto, centro, derecha, abajo, normal }) => {
-            const tapados = TINTA.filter(([a, b]) => {
-              const punto = suma(suma(centro, suma(por(derecha, a), por(abajo, b))), por(normal, 0.03));
-              const haciaElOjo = resta(mirada.ojo, punto);
-              return tapan.some(({ id, convexo }) => {
-                const corte = id === solido.id ? null : atravesar(convexo, punto, haciaElOjo);
-                return corte !== null && corte[1] > 1e-4 && corte[0] < 1;
-              });
-            });
-            return tapados.length > TINTA.length / 4 ? [`${solido.id} «${texto}»`] : [];
-          }),
+    const aMedias = [
+      REPOSO,
+      estadoDe('cortar-el-nivel', 4),
+      estadoDe('quien-ve-a-quien', 4),
+      estadoDe('medir-la-luz', 1),
+    ].flatMap((estado) => {
+      const { solidos } = montaje(estado);
+      // Lo que queda por debajo de la letra no la puede tapar, y es casi todo.
+      const tapan = solidos
+        .filter(asoma)
+        .flatMap((uno) =>
+          cuerposDe(uno).flatMap(({ convexos }) => convexos.map((convexo) => ({ id: uno.id, convexo }))),
         );
-      },
-    );
+      const suyos = solidos.filter(({ id }) => /^suelo\/|\/nombre$/u.test(id));
+      return suyos.flatMap((solido) =>
+        letrerosDe([solido]).flatMap(({ texto, centro, derecha, abajo, normal }) => {
+          const tapados = TINTA.filter(([a, b]) => {
+            const punto = suma(suma(centro, suma(por(derecha, a), por(abajo, b))), por(normal, 0.03));
+            const haciaElOjo = resta(mirada.ojo, punto);
+            return tapan.some(({ id, convexo }) => {
+              const corte = id === solido.id ? null : atravesar(convexo, punto, haciaElOjo);
+              return corte !== null && corte[1] > 1e-4 && corte[0] < 1;
+            });
+          });
+          return tapados.length > TINTA.length / 4 ? [`${solido.id} «${texto}»`] : [];
+        }),
+      );
+    });
     expect(aMedias).toEqual([]);
   }, 60_000);
 
@@ -820,6 +822,16 @@ const delMonstruo = ({ ojo, imagen, monstruo }: Estado): string => {
   const { todos, pasan } = pasanLaPrueba(figuraDe(ojo, monstruo), imagen);
   return `${String(pasan)} de ${String(todos)} píxeles`;
 };
+it.each([1, 2, 3, 4])('la recta del paso %i pasa por la hoja 6 y por las que se le añaden', (paso) => {
+  const [de, a] = estadoDe('quien-ve-a-quien', paso).trazos.vista?.[0]?.puntos ?? [];
+  if (de === undefined || a === undefined) throw new Error('no hay recta');
+  const cruzadas = Array.from({ length: 199 }, (_, i): number => {
+    const t = (i + 1) / 200;
+    return hojaDe(NIVEL, [de[0] + (a[0] - de[0]) * t, de[1] + (a[1] - de[1]) * t]);
+  });
+  expect(cruzadas).toEqual(expect.arrayContaining([6, ...nuevasEnLaFila(paso)]));
+});
+
 const EN_EL_CARTEL: readonly (readonly [string, number, (estado: Estado) => readonly string[]])[] = [
   ['cortar-el-nivel', 1, ({ nivel }) => ['Antes de cortar', `${String(nivel.caras.length + 2)} polígonos`]],
   ['cortar-el-nivel', 2, ({ cortes }) => ['Con un corte', `${String(cortes + 1)} trozos`]],

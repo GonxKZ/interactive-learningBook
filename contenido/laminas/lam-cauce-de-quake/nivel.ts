@@ -361,7 +361,9 @@ const enMedio = ([[ix, iy], [dx, dy]]: readonly [Punto, Punto]): Punto => [(ix +
 
 /**
  * Una recta que pasa por todos los huecos, en el orden en que se cruzan, o nada si no la hay. Se prueba la que va del medio
- * del primero al medio del último, y si no pasa, las que se apoyan en dos esquinas: habiendo alguna, hay una de esas.
+ * del primero al medio del último, y si no pasa, las que se apoyan en la esquina derecha de un hueco y en la izquierda de
+ * otro que viene después. Si alguna recta pasa, al girarla hacia la izquierda todo lo posible se queda en una de esas, porque
+ * en el árbol cada hueco tiene el siguiente entero delante.
  */
 export function rectaPor(huecos: readonly Paso[]): readonly [Punto, Punto] | null {
   const lados = huecos.map(estrecha);
@@ -385,11 +387,9 @@ export function rectaPor(huecos: readonly Paso[]): readonly [Punto, Punto] | nul
   }
   const recta = [enMedio(primero), enMedio(ultimo)] as const;
   if (pasa(...recta)) return recta;
-  for (const [i, izquierda] of izquierdas.entries())
-    for (const [j, derecha] of derechas.entries()) {
-      if (i < j && pasa(izquierda, derecha)) return [izquierda, derecha];
-      if (j < i && pasa(derecha, izquierda)) return [derecha, izquierda];
-    }
+  for (const [i, derecha] of derechas.entries())
+    for (const izquierda of izquierdas.slice(i + 1))
+      if (pasa(derecha, izquierda)) return [derecha, izquierda];
   return null;
 }
 

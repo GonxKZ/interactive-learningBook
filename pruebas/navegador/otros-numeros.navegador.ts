@@ -31,10 +31,19 @@ const LAMINA = '/libro/que-es-calcular/#lam-tres-caras-de-euclides';
 const caso = (page: Page): Locator => page.locator('[data-caso-de="la-cuenta"]');
 const huecoDe = (page: Page, cual: 'a' | 'b'): Locator => caso(page).locator(`[data-entrada="${cual}"]`);
 const titulo = (page: Page): Locator => caso(page).locator('h3');
+/** Lo que se lee en el título, con lo que haya en cada hueco. */
+const tituloALaVista = (page: Page): Promise<string> =>
+  caso(page)
+    .locator('.huecos')
+    .evaluate((huecos) =>
+      [...huecos.querySelectorAll('.alrededor, input')]
+        .map((uno) => (uno instanceof HTMLInputElement ? uno.value : uno.textContent.trim()))
+        .join(' '),
+    );
 const pasos = (page: Page): Locator => caso(page).locator('[data-paso]');
 const signoDe = (page: Page, cual: 'a' | 'b'): Locator =>
   caso(page)
-    .locator('.hueco-con-signo')
+    .locator('.con-su-hueco')
     .filter({ has: page.locator(`[data-entrada="${cual}"]`) })
     .locator('.signo');
 
@@ -74,6 +83,7 @@ for (const { donde, opciones } of SITIOS) {
     test('se ofrece con palabras junto al título, y al tocarlo se puede escribir', async ({ page }) => {
       await probar(page);
       await expect(titulo(page)).toHaveText('De 1071 y 462 a 21');
+      expect(await tituloALaVista(page)).toBe('De 1071 y 462 a 21');
       // Con el dedo se abriría el teclado encima de la lámina antes de haberla visto.
       if (conElDedo) await expect(huecoDe(page, 'a')).not.toBeFocused();
       else await expect(huecoDe(page, 'a')).toBeFocused();
@@ -87,6 +97,7 @@ for (const { donde, opciones } of SITIOS) {
       await huecoDe(page, 'b').fill('18');
       await huecoDe(page, 'b').press('Enter');
       await expect(titulo(page)).toHaveText('De 48 y 18 a 6');
+      expect(await tituloALaVista(page)).toBe('De 48 y 18 a 6');
       await expect(page.locator('figcaption [data-caso="la-cuenta"]')).toHaveText('De 48 y 18 a 6');
       // El título cambia en el acto, y los pasos, cuando ya se ha pintado.
       await expect(pasos(page).first()).toContainText('48');
@@ -151,7 +162,7 @@ for (const { donde, opciones } of SITIOS) {
       await huecoDe(page, 'b').focus();
       await expect(titulo(page)).toHaveText('De 1071 y 462 a 21');
       await huecoDe(page, 'b').fill('14');
-      await tocar(titulo(page));
+      await tocar(caso(page).locator('.alrededor').last());
       await expect(titulo(page)).toHaveText('De 35 y 14 a 7');
     });
 
@@ -269,6 +280,8 @@ for (const { donde, opciones } of SITIOS) {
   });
 }
 
+/** Los dos números que más ocupan en su hueco. */
+const ANCHOS = { a: '-9999', b: '-9999', acaba: 'De −9999 y −9999 a −9999' };
 /** El camino más largo que hay con números de cuatro cifras, al derecho y al revés. */
 const LARGOS = [
   { a: '6765', b: '4181', acaba: 'De 6765 y 4181 a 1' },
@@ -276,31 +289,56 @@ const LARGOS = [
 ];
 const PANTALLAS = [
   { width: 1920, height: 1080 },
+  { width: 1536, height: 864 },
   { width: 1366, height: 768 },
   { width: 1280, height: 720 },
+  { width: 1280, height: 640 },
+  { width: 844, height: 390 },
   { width: 820, height: 1180 },
   { width: 390, height: 844 },
   { width: 360, height: 740 },
   { width: 320, height: 640 },
 ];
 
+/** Lo que se pisa en la hoja de un caso: el título con sus huecos, los pasos y la línea de «sigue». */
+const loQueSePisa = (page: Page): Promise<readonly string[]> =>
+  caso(page).evaluate((suyo) => {
+    const linea = suyo.closest('.levantable')?.querySelector('.linea-de-vuelta');
+    const aLaVista = (que: string, elemento: Element | null | undefined) =>
+      elemento?.checkVisibility() === true ? [[que, elemento.getBoundingClientRect()] as const] : [];
+    const [pasos, ultima] = [
+      aLaVista('los pasos', suyo.querySelector('ol')),
+      aLaVista('la última línea', linea),
+    ];
+    const titulo = [...suyo.querySelectorAll('form :is(.alrededor, input, button, .aviso)')].flatMap((uno) =>
+      aLaVista(uno instanceof HTMLInputElement ? uno.value : uno.textContent.trim(), uno),
+    );
+    return [...titulo, ...pasos].flatMap(([uno, a], i) =>
+      [...(i < titulo.length ? pasos : []), ...ultima].flatMap(([otro, b]) =>
+        a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
+          ? [`«${uno}» y ${otro}`]
+          : [],
+      ),
+    );
+  });
+
 for (const viewport of PANTALLAS) {
-  const { width } = viewport;
-  test.describe(`a ${String(width)} píxeles`, () => {
+  const { width, height } = viewport;
+  test.describe(`a ${String(width)} por ${String(height)}`, () => {
     test.use({ viewport, hasTouch: width < 1000 });
 
-    test('los pasos de la cuenta más larga se pueden leer todos, y los huecos miden lo que un dedo', async ({
+    test('en su hueco cabe cualquier número, y los pasos de la cuenta más larga se pueden leer todos', async ({
       page,
     }) => {
       await page.goto(`${servidor.origen}${LAMINA}`);
       await expect(page.locator('.levantable')).toHaveAttribute('data-viva', '');
       await page.getByRole('button', { name: 'Prueba con otros números' }).click();
-      for (const { a, b, acaba } of LARGOS) {
+      const contarCon = async ({ a, b, acaba }: typeof ANCHOS): Promise<void> => {
         await huecoDe(page, 'a').fill(a);
         await huecoDe(page, 'b').fill(b);
         await huecoDe(page, 'b').press('Enter');
         await expect(titulo(page)).toHaveText(acaba);
-        await expect(pasos(page).first()).toContainText(a);
+        await expect(caso(page).locator('form')).not.toHaveAttribute('data-pulsado');
         const seSalen = await caso(page).evaluate((suyo) =>
           [...suyo.querySelectorAll('input')].flatMap(({ value, scrollWidth, clientWidth }) =>
             scrollWidth > clientWidth ? [value] : [],
@@ -309,6 +347,11 @@ for (const viewport of PANTALLAS) {
         expect(seSalen).toEqual([]);
         // Al tocar un paso se deja de contar. Si no, la lista vuelve sola a donde vaya la cuenta.
         await pasos(page).first().click();
+        expect(await loQueSePisa(page)).toEqual([]);
+      };
+      await contarCon(ANCHOS);
+      for (const larga of LARGOS) {
+        await contarCon(larga);
         // Se pasa con «sigue» hasta el final, y cada renglón de cada paso tiene que verse alguna vez.
         const { sinVer, hay } = await caso(page).evaluate(async (suyo) => {
           const lista = suyo.querySelector('ol');
@@ -326,7 +369,7 @@ for (const viewport of PANTALLAS) {
               );
             });
           const faltan = new Set(renglones().map(([cual]) => cual));
-          for (let vez = 0; vez < 30; vez += 1) {
+          for (let vez = 0; vez < 60; vez += 1) {
             const caja = lista.getBoundingClientRect();
             const haySigue = linea.checkVisibility();
             const abajo = haySigue ? Math.min(caja.bottom, linea.getBoundingClientRect().top) : caja.bottom;

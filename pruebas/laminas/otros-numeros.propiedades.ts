@@ -15,6 +15,7 @@ import type { ConOtrosNumeros } from '#dominio/libro/recorrido.ts';
 import { enLosLimites, leerMontaje } from '#dominio/montaje/contrato.ts';
 import type { Exportado, Puestos } from '#dominio/montaje/contrato.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
+import { alrededorDeLosNumeros, numeroEscrito } from '#dominio/texto/numeros.ts';
 import { losTextosCaben } from '../editorial/montajes.ts';
 import { lasQueNoSeLeen, losQueSeVan } from './en-pantalla.ts';
 import type { EnCadaPaso } from './en-pantalla.ts';
@@ -68,6 +69,14 @@ function loQueFalla(lamina: Lamina, caso: string, contado: ConOtrosNumeros): rea
   ];
 }
 
+/** El título, escrito con los números de los huecos. Si no los nombra en ese orden, los huecos caerían en otro sitio. */
+const conLosHuecos = (titulo: string, entradas: readonly Entrada[], con: Puestos): string =>
+  alrededorDeLosNumeros(titulo, entradas.length)
+    .map((palabras, i) =>
+      entradas.slice(i, i + 1).reduce((suma, { id }) => suma + numeroEscrito(con[id] ?? 0), palabras),
+    )
+    .join('');
+
 test('en alguna lámina se pueden cambiar los números', () => {
   expect(conHuecos.length).toBeGreaterThan(0);
 });
@@ -81,7 +90,11 @@ test.each(conHuecos)(
     const dibujo = leerMontaje(modulo);
     const cuenta = conSuMontaje(planoDe(lamina, dibujo), dibujo).contar?.[caso];
     if (cuenta === undefined) throw new Error('No sabe contarlo con otros números');
-    const queFalla = (con: Puestos) => loQueFalla(lamina, caso, cuenta(con));
+    const queFalla = (con: Puestos): readonly string[] => {
+      const contado = cuenta(con);
+      expect(conLosHuecos(contado.titulo, entradas, con)).toBe(contado.titulo);
+      return loQueFalla(lamina, caso, contado);
+    };
     for (const con of enLosLimites(entradas)) expect([con, queFalla(con)]).toEqual([con, []]);
     fc.assert(
       fc.property(cualesquiera(entradas), (con) => {

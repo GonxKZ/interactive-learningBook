@@ -18,26 +18,27 @@
     text-decoration-thickness: 2px;
   }
 
+  /* El título del caso, con cada número en un hueco. */
   .levantable .huecos {
     display: flex;
     flex-wrap: wrap;
-    align-items: end;
-    gap: 0.4rem 0.9rem;
-    margin-block-end: 0.7em;
+    align-items: baseline;
+    gap: 0.3rem 0.35em;
+    margin-block-end: 0.35em;
+    font-size: 1.45em;
     line-height: 1.2;
     hyphens: none;
   }
 
-  .huecos .hueco-con-signo {
+  /* Cada número va con las palabras que lleva delante: al cambiar de renglón pasan juntos. */
+  .huecos .con-su-hueco {
     display: flex;
-    align-items: end;
+    align-items: center;
+    white-space: nowrap;
   }
 
-  .huecos label {
-    display: grid;
-    gap: 0.4em;
-    color: var(--tinta-secundaria);
-    font-size: 0.86em;
+  .huecos .alrededor:not(:last-child) {
+    margin-inline-end: 0.35em;
   }
 
   .huecos :is(input, .signo) {
@@ -47,20 +48,20 @@
     background: var(--papel-elevado);
     color: var(--tinta);
     /* Con menos de 16 píxeles, el iPhone acerca la página al tocar el hueco. */
-    font: max(16px, 1rem) / 1 var(--letra-prosa);
+    font: max(16px, 1em) / 1 var(--letra-prosa);
     font-variant-numeric: lining-nums tabular-nums;
   }
 
   .huecos input {
-    /* El signo menos es más ancho que una cifra. */
-    inline-size: calc(var(--cifras) * 1ch + 1.6em);
-    padding: 0 0.45em;
+    /* El número, su borde y un poco de aire. El signo menos ya trae el suyo por los dos lados. */
+    inline-size: calc(var(--ancho) + 0.25em + 2px);
+    padding: 0 0.1em;
     border-radius: 0;
-    text-align: end;
+    text-align: center;
   }
 
   .huecos .signo {
-    inline-size: 2rem;
+    inline-size: 1.75rem;
     margin-inline-start: -1px;
     text-align: center;
   }
@@ -70,8 +71,9 @@
   }
 
   .huecos :is([type='submit'], .los-del-libro) {
-    min-block-size: 2rem;
+    min-block-size: 1.5rem;
     color: var(--acento);
+    font-size: 0.69em;
     text-decoration: underline 1px;
     text-underline-offset: 0.18em;
   }
@@ -92,9 +94,15 @@
 
   .huecos .aviso {
     flex-basis: 100%;
+    font-size: 0.69em;
   }
 
   .huecos .aviso:empty {
+    display: none;
+  }
+
+  /* Mientras se dice por qué no vale un número, el sitio es para leerlo. */
+  .huecos[data-avisa] :is([type='submit'], .los-del-libro) {
     display: none;
   }
 
@@ -106,28 +114,42 @@
   }
 
   @media not print {
+    /* El título se ve con sus huecos. Entero está para quien lo escucha, que además lo oye otra vez cuando cambia. */
+    :root[data-js] .relato.con-huecos > h3 {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    /*
+     * El título y, debajo, los pasos. Si el relato tiene más de una columna, el título se queda en la primera y ellos van en
+     * las demás, de arriba abajo. Los pasos no cuentan para el alto de las filas: se reparten en el que haya.
+     */
     :root[data-js] .relato.con-huecos {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template: auto minmax(0, 1fr) / repeat(var(--columnas), minmax(0, 1fr));
+      column-gap: var(--medianil);
     }
 
     :root[data-js] .relato.con-huecos > ol {
+      --de-los-pasos: max(1, calc(var(--columnas) - 1));
       position: relative;
-      flex: 1;
-      min-block-size: 0;
+      grid-area: auto / auto / span 2 / span var(--de-los-pasos);
+      contain: size;
+      columns: var(--de-los-pasos);
     }
 
-    /* En el libro abierto, el título y los huecos se quedan en la primera columna, y los pasos van en las demás. */
-    @container lamina (inline-size >= 1000px) and (block-size >= 24rem) {
-      :root[data-js] .relato.con-huecos {
-        display: grid;
-        grid-template: auto auto minmax(0, 1fr) / repeat(var(--columnas), minmax(0, 1fr));
-        column-gap: var(--medianil);
-      }
-
-      :root[data-js] .relato.con-huecos > ol {
-        grid-area: 1 / 2 / -1 / -1;
-        columns: calc(var(--columnas) - 1);
+    /*
+     * Un teléfono pequeño, o uno tumbado: si solo hay sitio para un renglón, «Volver» se pone donde estaba «Contar». Intro y
+     * tocar fuera cuentan igual.
+     */
+    @container lamina ((inline-size < 20rem) and (block-size < 30rem)) or ((inline-size < 45rem) and (block-size < 24rem)) {
+      .huecos[data-cambiados] [type='submit'],
+      .huecos .a-cuales {
+        display: none;
       }
     }
   }

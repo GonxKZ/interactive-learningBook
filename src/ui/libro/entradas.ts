@@ -6,7 +6,7 @@
  */
 import type { ConOtrosNumeros } from '#dominio/libro/recorrido.ts';
 import type { Puestos } from '#dominio/montaje/contrato.ts';
-import { enteroLeido, numeroEscrito } from '#dominio/texto/numeros.ts';
+import { alrededorDeLosNumeros, enteroLeido, numeroEscrito } from '#dominio/texto/numeros.ts';
 import { reescribir } from '#ui/biblioteca/nodos.ts';
 
 /** Lo que cambia en la página al contar un caso con otros números. */
@@ -40,13 +40,20 @@ function conElOtroSigno(escrito: string): string {
   return /^\s*[−-]/u.test(escrito) ? sinSigno : `−${sinSigno}`;
 }
 
+/**
+ * El título está en tres sitios: entero para quien lo escucha, en la lista de casos y, con los huecos en medio, encima de los
+ * pasos. En ese solo se escribe lo que cambia, que suele ser lo que queda detrás del último hueco.
+ */
 function ponerTitulo(raiz: HTMLElement, relato: HTMLElement, titulo: string): void {
   const { casoDe = '' } = relato.dataset;
-  for (const uno of [
-    relato.querySelector('h3 output'),
-    raiz.querySelector(`.casos [data-caso="${CSS.escape(casoDe)}"]`),
+  const alrededor = [...relato.querySelectorAll('.huecos .alrededor')];
+  const trozos = alrededorDeLosNumeros(titulo, alrededor.length - 1);
+  for (const [donde, que = ''] of [
+    [relato.querySelector('h3 output'), titulo] as const,
+    [raiz.querySelector(`.casos [data-caso="${CSS.escape(casoDe)}"]`), titulo] as const,
+    ...alrededor.map((uno, i) => [uno, trozos[i]] as const),
   ])
-    if (uno !== null) reescribir(uno, titulo);
+    if (donde !== null && donde.textContent !== que) reescribir(donde, que);
   relato.dataset['nombre'] = titulo;
 }
 
@@ -84,6 +91,7 @@ function atenderUno(raiz: HTMLElement, contarCon: ContarCon, relato: HTMLElement
   let buenos = delLibro;
   const hanCambiado = (): boolean => entradas.some((hueco, i) => leido(hueco) !== buenos[i]);
   const avisar = (que: string): void => {
+    huecos.toggleAttribute('data-avisa', que !== '');
     if (aviso !== null) aviso.textContent = que;
   };
   const pulsado = (loEsta: boolean): void => {

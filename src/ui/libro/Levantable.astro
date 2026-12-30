@@ -18,7 +18,7 @@ import type { Guion } from '#dominio/libro/recorrido.ts';
 import { partir, relatoDe } from '#dominio/anatomia/relato.ts';
 import type { Relato } from '#dominio/anatomia/relato.ts';
 import type { Plano } from '#dominio/libro/con-su-montaje.ts';
-import { numeroEscrito } from '#dominio/texto/numeros.ts';
+import { alrededorDeLosNumeros, numeroEscrito } from '#dominio/texto/numeros.ts';
 import { enLlano } from '#ui/anatomia/en-llano.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceDe, numeroSinLibro } from '#ui/editorial/alcance.ts';
@@ -66,9 +66,11 @@ const PROBAR = 'Prueba con otros números';
 /** Los números del libro, dichos seguidos: «1071 y 462». */
 const seguidos = (entradas: readonly Entrada[]): string =>
   new Intl.ListFormat('es').format(entradas.map(({ alEmpezar }) => numeroEscrito(alEmpezar)));
-/** Lo ancho que es un hueco, en cifras: lo que ocupe el más largo de sus dos límites. */
-const cifrasDe = ({ desde, hasta }: Entrada): number =>
-  Math.max(numeroEscrito(desde).length, numeroEscrito(hasta).length);
+/** Lo ancho que es un hueco: lo que ocupe el más largo de sus dos límites. El signo menos es casi el doble que una cifra. */
+const anchoDe = ({ desde, hasta }: Entrada): string => {
+  const cifras = Math.max(...[desde, hasta].map((uno) => numeroEscrito(Math.abs(uno)).length));
+  return `${cifras}ch${desde < 0 ? ' + 1em' : ''}`;
+};
 /**
  * Los sitios que tiene la lista de un caso con huecos, porque con otros números puede dar más pasos. Los que no hacen
  * falta no ocupan nada (`entradas.css`). Poner uno con la página abierta obliga a colocar otra vez el capítulo entero.
@@ -273,34 +275,40 @@ const partesDe = (id: string): string | undefined => {
               <Marcado texto={titulo} />
             )}
           </h3>
+          {/* El mismo título, con un hueco en el sitio de cada número que se puede cambiar. */}
           {entradas.length > 0 && (
             <form class="huecos" method="dialog" autocomplete="off" aria-label={PROBAR}>
-              {entradas.map((una) => (
-                <div class="hueco-con-signo">
-                  <label>
-                    {una.nombre}
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      enterkeyhint="go"
-                      value={numeroEscrito(una.alEmpezar)}
-                      data-entrada={una.id}
-                      data-desde={una.desde}
-                      data-hasta={una.hasta}
-                      data-aviso={`Aquí va un número entero, del ${numeroEscrito(una.desde)} al ${numeroEscrito(una.hasta)}.`}
-                      style={`--cifras: ${cifrasDe(una)}`}
-                    />
-                  </label>
-                  {una.desde < 0 && (
-                    <button type="button" class="signo" aria-label={`Cambiar de signo «${una.nombre}»`}>
-                      ±
-                    </button>
-                  )}
-                </div>
+              {alrededorDeLosNumeros(titulo, entradas.length).map((palabras, i) => (
+                <span class="con-su-hueco">
+                  <span class="alrededor" aria-hidden="true">
+                    <Marcado texto={palabras} />
+                  </span>
+                  {entradas.slice(i, i + 1).map((una) => (
+                    <>
+                      <input
+                        type="text"
+                        inputmode="numeric"
+                        enterkeyhint="go"
+                        aria-label={una.nombre}
+                        value={numeroEscrito(una.alEmpezar)}
+                        data-entrada={una.id}
+                        data-desde={una.desde}
+                        data-hasta={una.hasta}
+                        data-aviso={`Aquí va un número entero, del ${numeroEscrito(una.desde)} al ${numeroEscrito(una.hasta)}.`}
+                        style={`--ancho: ${anchoDe(una)}`}
+                      />
+                      {una.desde < 0 && (
+                        <button type="button" class="signo" aria-label={`Cambiar de signo «${una.nombre}»`}>
+                          ±
+                        </button>
+                      )}
+                    </>
+                  ))}
+                </span>
               ))}
               <button type="submit">Contar</button>
-              <button type="button" class="los-del-libro">
-                Volver a {seguidos(entradas)}
+              <button type="button" class="los-del-libro" aria-label={`Volver a ${seguidos(entradas)}`}>
+                Volver<span class="a-cuales"> a {seguidos(entradas)}</span>
               </button>
               <p class="aviso" role="alert" />
             </form>

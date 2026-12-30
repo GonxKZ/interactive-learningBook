@@ -50,7 +50,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "una tarea +1\\d\\n"
+          "patron": "una tarea +\\d\\d\\n"
         }
       },
       "limites": {

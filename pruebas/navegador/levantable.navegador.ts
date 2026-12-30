@@ -778,6 +778,7 @@ test('desde Intro hasta el primer cambio pasan menos de 50 milisegundos, y la re
   }
   await cliente.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const todas = tardan.map(({ primero, respuesta }) => `${primero.toFixed(0)} y ${respuesta.toFixed(0)}`);
+  console.log(`ESPERA ${todas.join(' · ')}`);
   expect(enMedio(tardan.map(({ primero }) => primero)), todas.join(' · ')).toBeLessThan(50);
   expect(enMedio(tardan.map(({ respuesta }) => respuesta)), todas.join(' · ')).toBeLessThan(100);
 });

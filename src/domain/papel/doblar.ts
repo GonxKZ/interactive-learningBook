@@ -6,7 +6,7 @@
  * Las reglas para escribir una hoja están en su tipo, y `defectosDeHoja` dice cuál no se cumple.
  * La arista de un doblez no es viva: se reparte en unos cuantos quiebros muy juntos, y recoge la luz como el papel.
  */
-import { alcances } from '../grabado/renglones.ts';
+import { alcances, SOLO } from '../grabado/renglones.ts';
 import type { Alcance } from '../grabado/renglones.ts';
 import { anchoDeLetra } from '../montaje/camara.ts';
 import type { Hoja, Impreso, V3 } from '../montaje/montaje.ts';
@@ -26,7 +26,7 @@ export interface LetreroDoblado {
   /** Abajo a la izquierda, abajo a la derecha, arriba a la derecha y arriba a la izquierda. */
   readonly esquinas: readonly [V3, V3, V3, V3];
   readonly normal: V3;
-  /** Hasta dónde llegan los que se leen con él. */
+  /** Dónde están los textos del borde de su grupo, que se leen a la vez que él. */
   readonly alcance: Alcance;
 }
 
@@ -312,7 +312,7 @@ export function doblar(hoja: Hoja, grosor: number): HojaDoblada {
         girar([x - w, grosor, z - h]),
       ],
       normal: girar([0, 1, 0], true),
-      alcance: hastaDonde[i] ?? [0, 0, 0, 0],
+      alcance: hastaDonde[i] ?? SOLO,
     };
   });
   return { haz: trozos.map(cara(grosor, 1)), enves: trozos.map(cara(0, -1)), canto, letreros };

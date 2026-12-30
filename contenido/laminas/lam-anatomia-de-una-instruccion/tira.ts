@@ -36,7 +36,7 @@ export const PEANA = 0.24;
  */
 export const TACO = { ancho: 0.82, fondo: 1.4, uno: 0.52, cero: 0.2, claro: 0.25, letra: 1.3 } as const;
 /** Lo que se lee de una fila entera desde un teléfono: su nombre, su instrucción y sus bytes. */
-const ROTULO = 1.45;
+const ROTULO = 1.6;
 const LETRERO = 0.8;
 /** Lo que se levanta un campo cuando se habla de él. */
 const SE_ALZA = 0.22;
@@ -390,7 +390,8 @@ function bandeja({ fila, z, bytes, dice, salta }: Puesta): readonly Solido[] {
   const [conNombre, conTexto] = [fila.rotulo, dice].map((texto) => anchoDeLetra(texto, ROTULO));
   const deMas = fila.porBytes ? Math.max(0, bytes.length - 4) : 0;
   const deBits = fila.porBytes ? ANCHO : deFila(bytes.length * 8) + 0.9;
-  const suyo = Math.max(deBits, 19.4);
+  // La de dos bytes deja sitio para el texto más largo de las suyas, y así no cambia de tamaño de un paso a otro.
+  const suyo = Math.max(deBits, 21.6);
   const crece =
     deMas === 0 ? 0 : DE_MAS.desde + (deMas - 1) * DE_MAS.paso + DE_MAS.ancho / 2 + 0.4 - ANCHO / 2;
   // Crece por la derecha, y lo impreso se queda donde estaba. Entre los dos letreros va de punta a punta, y así, al
@@ -409,7 +410,7 @@ function bandeja({ fila, z, bytes, dice, salta }: Puesta): readonly Solido[] {
         { texto: dice, en: [borde + (conTexto ?? 0) / 2, Z.dice - enZ], cuerpo: ROTULO, letra: 'codigo' },
         {
           texto: fila.rotulo,
-          en: [borde + suyo - 1.2 - (conNombre ?? 0) / 2, Z.dice - enZ],
+          en: [borde + suyo - 1 - (conNombre ?? 0) / 2, Z.dice - enZ],
           cuerpo: ROTULO,
           tinta: 'acento',
         },

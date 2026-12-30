@@ -10,7 +10,9 @@ import { bytesDeLaLista, elementoEn, escrito, LISTA, loQueHace, POR_ELEMENTO } f
 import type { Hecho, Situacion } from './que-hace.ts';
 import { ANCHO, BANDEJA, CASILLA, enHexadecimal, loQueOcupan, nombrados, PEANA, xDeCasilla } from './tira.ts';
 
-const LETRA = 1.5;
+const LETRA = 1.64;
+/** La cuenta de la dirección. Con ella más corta, al acercarse caben también los bytes que hay debajo. */
+const DE_CUENTA = 1.25;
 const GRUESO = 0.3;
 /** Lo que queda entre las instrucciones y lo que tienen detrás y delante. */
 const HUECO = 0.35;
@@ -53,9 +55,9 @@ const taco = (id: 'dato' | 'puntero', pieza: string, texto: string, en: V3, anch
 const FONDO_DE_REGISTROS = 2.2;
 /** Lo que ocupa cada uno: el de la dirección, el de la `i` y el del dato. Al que más se escribe se le da más sitio. */
 const ANCHOS = {
-  'x86-64': { direccion: 8, indice: 5, dato: 17.2 },
-  aarch64: { direccion: 19, indice: 0, dato: 11.6 },
-  riscv64: { direccion: 19, indice: 0, dato: 11.6 },
+  'x86-64': { direccion: 8.8, indice: 5.7, dato: 15.7 },
+  aarch64: { direccion: 18.4, indice: 0, dato: 12.2 },
+  riscv64: { direccion: 18.4, indice: 0, dato: 12.2 },
 } as const satisfies Readonly<Record<Isa, object>>;
 const ENTRE = 0.4;
 
@@ -226,7 +228,7 @@ function direccion(escena: Escena, borde: number): readonly Solido[] {
     acceso === null
       ? [0, 0]
       : [entre(acceso.desde - LISTA, acceso.cuantos), loQueMiden(acceso.desde - LISTA, acceso.cuantos)];
-  const ancho = Math.max(anchoDeLetra(texto, LETRA) + RODEA, deBytes);
+  const ancho = Math.max(anchoDeLetra(texto, DE_CUENTA) + RODEA, deBytes);
   const leido =
     estado.llega === 'dato' && acceso !== null && !acceso.escribe && dato !== null ? escrito(dato) : null;
   const suyo = ponerJuntos({
@@ -245,7 +247,7 @@ function direccion(escena: Escena, borde: number): readonly Solido[] {
       material: 'papel',
       tono: 0.2,
       aparte: [0, 1.6, 0],
-      impresos: [{ texto, en: [0, 0], cuerpo: LETRA, tinta: 'acento' }],
+      impresos: [{ texto, en: [0, 0], cuerpo: DE_CUENTA, tinta: 'acento' }],
     },
     ...(leido === null
       ? []

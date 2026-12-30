@@ -614,12 +614,12 @@ const lamina: Lamina = {
           texto: 'Con un `03` se suma. En `rax` había un 12, en la memoria hay un 9, y queda un 21.',
         },
         {
-          pieza: 'codigo',
+          pieza: 'x86',
           texto: 'Con un `2b` se resta, y queda un 3. Lo demás de la instrucción no ha cambiado.',
         },
-        { pieza: 'codigo', texto: 'Con un `8b` se copia el 9, y lo que hubiera en `rax` se pierde.' },
+        { pieza: 'x86', texto: 'Con un `8b` se copia el 9, y lo que hubiera en `rax` se pierde.' },
         {
-          pieza: 'codigo',
+          pieza: 'x86',
           texto:
             'Con un `8d` se guarda la propia dirección, 1016. El procesador hace la cuenta y no va a la memoria a mirar.',
         },
@@ -684,11 +684,11 @@ const lamina: Lamina = {
             'Con `01` viene un byte más, que se suma a la dirección. Este es un 8, así que se lee en 1024 y la suma da 16. En C sería `s += v[i + 1]`.',
         },
         {
-          pieza: 'mod',
+          pieza: 'x86',
           texto: 'Ese byte lleva signo. Un `f8` es −8, y con él se lee el número de antes, el 7.',
         },
         {
-          pieza: 'mod',
+          pieza: 'x86',
           texto:
             'Con `10`, el número ocupa cuatro bytes. Este vuelve a ser un 8, y la instrucción hace lo mismo que la de cinco bytes, pero mide ocho.',
         },
@@ -734,9 +734,9 @@ const lamina: Lamina = {
       titulo: 'Apagar la W',
       pasos: [
         {
-          pieza: 'memoria',
+          pieza: 'w',
           texto:
-            'El tercer número de la lista es ahora 4 294 967 305, que no cabe en cuatro bytes. Con la W a 1 se leen los ocho.',
+            'Con la W a 1 se leen ocho bytes. Aquí hacen falta, porque el tercer número de la lista es ahora 4 294 967 305 y en cuatro no cabe.',
         },
         { pieza: 'direccion', texto: 'Con la W a 0 solo se leen cuatro bytes. Son `09 00 00 00`, un 9.' },
         {

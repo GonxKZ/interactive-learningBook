@@ -396,7 +396,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con el punto parece que la función está dentro',
         parrafos: [
-          'A `comida.servir()` se llega con el mismo punto que a un miembro, y es fácil creer que cada ración lleva la suya. [Sirve la cena](caso:otra-racion) y mira las instrucciones, que son las mismas y en el mismo sitio.',
+          'A `comida.servir()` se llega con el mismo punto que a un dato de un `struct`, y es fácil creer que cada ración lleva la suya. [Sirve la cena](caso:otra-racion) y mira las instrucciones, que son las mismas y en el mismo sitio.',
         ],
       },
     ],

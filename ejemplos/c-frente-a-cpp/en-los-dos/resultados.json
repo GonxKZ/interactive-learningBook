@@ -1,0 +1,321 @@
+{
+  "id": "c-frente-a-cpp/en-los-dos",
+  "huella": "1ba6ad405287b697c37e15c0f6a84e851d6f8dc514a41f43452d2aa5878a88bc",
+  "huellas": {
+    "manifiesto": "a797d637bdf540021d1f305f89bc2c7d6da0855c67fccedcb0281675cfb07240",
+    "archivos": [
+      {
+        "nombre": "absoluto.c",
+        "huella": "c4b46082b2bdc4f970c1ef5c8d35ec38145259918bd1954027f8ad0a34c0b6c3"
+      },
+      {
+        "nombre": "alias.c",
+        "huella": "d81a47448bb777a3e98e898abbb96a283a8cbb71ca42fd70948c40184fe5702d"
+      },
+      {
+        "nombre": "area-tipos.c",
+        "huella": "cd178c81457dab7f53908db48ca268640387ae3299f721c6d546163dcf0f9ca7"
+      },
+      {
+        "nombre": "area.c",
+        "huella": "655cf82b3fa6b26ca6f5bd906fe686815d794e2e6e212e06c0fbcc5d4147861c"
+      },
+      {
+        "nombre": "azul.c",
+        "huella": "e8e32a5b0c3aace1692df7d92f5c815eaf51d9050c71822030a83eb229f69c69"
+      },
+      {
+        "nombre": "byte.c",
+        "huella": "42e6baa49d72825d74b6ea55b15aeaefd34e7c0a0e168a7ec33d53b2c1abddd7"
+      },
+      {
+        "nombre": "bytes.c",
+        "huella": "c9ee148b240108fc0314cf59db3385db1d7c99a12073fa74b2bdccf949d73367"
+      },
+      {
+        "nombre": "cinco.c",
+        "huella": "a1b08f1282712ff47d08afee923e70fa89f0564354aac3dce4a4b5f2c89ee819"
+      },
+      {
+        "nombre": "cuerpo.c",
+        "huella": "6187863bef920636d04699eec70396af5b542202de2a529c18bd483993ffd245"
+      },
+      {
+        "nombre": "doble-static.h",
+        "huella": "4cffcdba16c35153eddb4babcb8d17788ed9d88e49a3c45dd27405ee85ace41c"
+      },
+      {
+        "nombre": "doble.h",
+        "huella": "b2379026817d98981442173e19143d36fd46377052017f596b3277efd7b53a70"
+      },
+      {
+        "nombre": "dos.c",
+        "huella": "93b538ca3808ea6ad535b324e31919576f1fdae37e910fa3f23006261d3bc2bb"
+      },
+      {
+        "nombre": "efes.c",
+        "huella": "7fa5b8c2cb11828e83969f9fec9016804fdd04f6f0b56eec1293fc4561633504"
+      },
+      {
+        "nombre": "elige-larga.c",
+        "huella": "ea576e91b408819bf23e0019cf9ae16e40a7fd8a3b0353a543ba6126e9154983"
+      },
+      {
+        "nombre": "elige.c",
+        "huella": "de5d0d7b9e8e152526d178e8c09ae9d1a6f72e4bec2776cffddcfac07eb92ce5"
+      },
+      {
+        "nombre": "exacto-f.c",
+        "huella": "872d720682e412fd48bac1d9920920441aa592cb2f4b812e7554eb3d41744ab6"
+      },
+      {
+        "nombre": "exacto.c",
+        "huella": "8d469973ae3108308663ced080b9bc6abc23ccd6b04b5f0226b4e7d43893cea7"
+      },
+      {
+        "nombre": "fila.c",
+        "huella": "36fa99e543480eae254fd3905c1be95699ae2e28f58931e6432f8919446767a9"
+      },
+      {
+        "nombre": "juego.c",
+        "huella": "d4313ba175d707a33dee920eb70f239374fc5b62d1af736e76accf81e083a153"
+      },
+      {
+        "nombre": "juego.cpp",
+        "huella": "e84c19c6dbd7041621648bea94dff3419337553cbf3c2dea557f556575649668"
+      },
+      {
+        "nombre": "larga.c",
+        "huella": "c52a3c70ecd6cfc0fdac3f05c109115c222ecb85b0398cb9c4814559e64639a3"
+      },
+      {
+        "nombre": "limite-constexpr.h",
+        "huella": "58c9a887d7ff001b025f70c7cd189414280adab420e41b07d22b2ea31a06f65e"
+      },
+      {
+        "nombre": "limite-fuera.h",
+        "huella": "7cd26917c247367be33d300a5a19a84fe7554b74e254d90ff171078589732a5b"
+      },
+      {
+        "nombre": "limite.h",
+        "huella": "672903babd50f000857b7e2c2300139a7e0f086cff5ae4cf74961d7bb6bf18e8"
+      },
+      {
+        "nombre": "marcador-extern.h",
+        "huella": "00181e4293efb77affe97eb9c1ddc6845779ef73e778e3fa881ff7314418c2c8"
+      },
+      {
+        "nombre": "marcador-para-dos.h",
+        "huella": "2404af078a68f92e77268d54dc78fb9400aebe11b74783dc2e199872b6a36031"
+      },
+      {
+        "nombre": "marcador.c",
+        "huella": "aaf6b2555902d04c1761094c8cf6685591b1d50b9d5d288005af83c93f64cf72"
+      },
+      {
+        "nombre": "marcador.h",
+        "huella": "e35400f9ea3ecf6dc77ac9676c58fe6c2dbdc4ccd555bf3026dc076d28367f3c"
+      },
+      {
+        "nombre": "mesa.c",
+        "huella": "3f61b8ba6d95bf7ebbcbd38a7d91d6efa4ede54f960fe530ea236ed11ac8c3c8"
+      },
+      {
+        "nombre": "miembros.cpp",
+        "huella": "0e1b8fc2cf6c8da5dfa29e054bf6f029adbfd4d59623dfb69f6dcaf66912f55b"
+      },
+      {
+        "nombre": "nodo.c",
+        "huella": "21aca2d6a15afab0d1df1e918c7eca35c78c94abfcb2eb57e0809a07d0038699"
+      },
+      {
+        "nombre": "orden.c",
+        "huella": "f88e854b2631e206403300fcf4fab5068f2e1b1d8caae7bf802f27c51b4dc013"
+      },
+      {
+        "nombre": "ordenado.c",
+        "huella": "f7ab7f7dc928f96e040b9826b281413b66372e4b4422cdbc82bdc349ca07c46b"
+      },
+      {
+        "nombre": "poner-guiones.c",
+        "huella": "3629e4f25cd41400632abeabb23f8a845ed63f4901d6be5259e4c8f58e4cee5e"
+      },
+      {
+        "nombre": "poner.c",
+        "huella": "dc9872aa901439d3a72f8c60bdfba47e3a3769cc3adcd5cddaa235c8cc357e05"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "114be949685503e647567bb1f25aff12109dedd090ba7692bc48b69af35de00d"
+      },
+      {
+        "nombre": "punto.c",
+        "huella": "ae8692c682297e0525bf521e1485dfb47ecb8136d1e3e80d0d9d72ed8518c633"
+      },
+      {
+        "nombre": "sala.c",
+        "huella": "4fcc14025f9f18879b5422da0bf51df99cbfeba66640402b9f38ac8107dd1901"
+      },
+      {
+        "nombre": "saludar-bien.c",
+        "huella": "0ba883c548e80ba0056597296d07710c103794c6cbaafb3f0ea4172f2f3f81ae"
+      },
+      {
+        "nombre": "saludar.c",
+        "huella": "6e858abb4eaf48221af73cdc7357517a0d5dd188165b38c96a72d3b3d66ebe06"
+      },
+      {
+        "nombre": "tamano.c",
+        "huella": "8ab5a9bc4425a233c042ce41b038ffd4480ce01b379e89fbb0349a700359cada"
+      },
+      {
+        "nombre": "tamano23.c",
+        "huella": "1cd7f1781e33ec1b0346346380b17c76a63bda0537519c20769c7da9a1f0d470"
+      },
+      {
+        "nombre": "uno.c",
+        "huella": "51bf3271e3629cef0434a93272461aee16c39910e2986ee8b96532a4f623cc13"
+      },
+      {
+        "nombre": "vecinos-molde.c",
+        "huella": "20b9b02ff183979c81cd3fc77a94187450c51dd157a92925fc699ad581d60c9b"
+      },
+      {
+        "nombre": "vecinos.c",
+        "huella": "e7c6177a6eb732a065a11246122951a4c0be3102b8fdccb0ce34d03d7997ce33"
+      },
+      {
+        "nombre": "vector.cpp",
+        "huella": "2499dc30f617cc1f3c9849c42bb790ec5c41d9ffbc03cc8e96f1d6c8c90f19ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T12:45:22.897Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuatro-bytes",
+      "orden": "bash probar.sh cuatro-bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== vecinos.c\nC\n    7 1 2 3\n    0 0 0 0\nC++\n    no: invalid conversion from ‘void*’ to ‘int*’ [-fpermissive]\n== vecinos-molde.c\nC\n    7 1 2 3\n    0 0 0 0\nC++\n    7 1 2 3\n    0 0 0 0\n",
+      "errores": ""
+    },
+    {
+      "id": "un-seis",
+      "orden": "bash probar.sh un-seis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== cinco.c\nC\n    5\n    6\nC++\n    no: invalid conversion from ‘int’ to ‘color’ [-fpermissive]\n    no: no ‘operator++(int)’ declared for postfix ‘++’ [-fpermissive]\n== azul.c\nC\n    no: ‘static_cast’ undeclared (first use in this function)\n    no: ‘color’ undeclared (first use in this function)\nC++\n    2\n== byte.c\nC\n    44\n    ocupa 1 byte\nC++\n    44\n    ocupa 1 byte\n",
+      "errores": ""
+    },
+    {
+      "id": "escrito-al-reves",
+      "orden": "bash probar.sh escrito-al-reves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== orden.c\nC\n    uno\n    dos\n    x es 1, e y es 2\nC++\n    no: designator order for field ‘punto::x’ does not match declaration order in ‘punto’\n== ordenado.c\nC\n    uno\n    dos\n    x es 1, e y es 2\nC++\n    uno\n    dos\n    x es 1, e y es 2\n== miembros.cpp\nC++\n    nace x\n    nace y\n    muere y\n    muere x\n",
+      "errores": ""
+    },
+    {
+      "id": "la-promesa",
+      "orden": "bash probar.sh la-promesa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== poner.c\nC -O0\n    poner(&a, &b) da 1\n    poner(&a, &a) da 2, y en a hay un 2\nC -O2\n    poner(&a, &b) da 1\n    poner(&a, &a) da 1, y en a hay un 2\nC++ -O0\n    no: expected ‘,’ or ‘...’ before ‘p’\n    no: ‘p’ was not declared in this scope\n    no: ‘q’ was not declared in this scope\n    no: too many arguments to function ‘int poner(int*)’\nC++ -O2\n    no: expected ‘,’ or ‘...’ before ‘p’\n    no: ‘p’ was not declared in this scope\n    no: ‘q’ was not declared in this scope\n    no: too many arguments to function ‘int poner(int*)’\n== poner-guiones.c\nC -O0\n    poner(&a, &b) da 1\n    poner(&a, &a) da 2, y en a hay un 2\nC -O2\n    poner(&a, &b) da 1\n    poner(&a, &a) da 1, y en a hay un 2\nC++ -O0\n    poner(&a, &b) da 1\n    poner(&a, &a) da 2, y en a hay un 2\nC++ -O2\n    poner(&a, &b) da 1\n    poner(&a, &a) da 1, y en a hay un 2\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-millones",
+      "orden": "bash probar.sh tres-millones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== fila.c con 3\nC\n    12 bytes en la pila\nC++\n    no: ISO C++ forbids variable length array ‘fila’ [-Wvla]\n== fila.c con 2000000\nC\n    8000000 bytes en la pila\nC++\n    no: ISO C++ forbids variable length array ‘fila’ [-Wvla]\n== fila.c con 3000000\nC\n    (se cae)\nC++\n    no: ISO C++ forbids variable length array ‘fila’ [-Wvla]\n== vector.cpp con 3000000\nC++\n    24 bytes en la pila\n    12000000 bytes en otra parte\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-listas",
+      "orden": "bash probar.sh dos-listas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== punto.c\nC\n    no: unknown type name ‘punto’; use ‘struct’ keyword to refer to the type\n    no: request for member ‘x’ in something not a structure or union\nC++\n    (compila)\n== mesa.c\nC\n    396\nC++\n    4\n== alias.c\nC\n    (compila)\nC++\n    (compila)\n== nodo.c\nC\n    no: unknown type name ‘nodo’\nC++\n    (compila)\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-funciones",
+      "orden": "bash probar.sh dos-funciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== efes.c\nC\n    no: conflicting types for ‘f’; have ‘double(double)’\nC++\n    4\n    1.5\n    efes.o  T _Z1fd\n    efes.o  T _Z1fi\n== larga.c\nC\n    no: conflicting types for ‘f’; have ‘double(double)’\nC++\n    no: call of overloaded ‘f(long int)’ is ambiguous\n== elige.c\nC\n    4\n    1.5\nC++\n    no: expected primary-expression before ‘int’\n    no: expected primary-expression before ‘double’\n    no: ‘_Generic’ was not declared in this scope\n== elige-larga.c\nC\n    no: ‘_Generic’ selector of type ‘long int’ is not compatible with any association\nC++\n    no: expected primary-expression before ‘int’\n    no: expected primary-expression before ‘double’\n    no: ‘_Generic’ was not declared in this scope\n",
+      "errores": ""
+    },
+    {
+      "id": "una-constante",
+      "orden": "bash probar.sh una-constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== tamano.c\nC\n    no: variably modified ‘t’ at file scope\nC++\n    16 bytes\n== tamano23.c\nC\n    16 bytes\nC++\n    16 bytes\n== exacto.c\nC\n    no: ‘constexpr’ initializer not representable in type of object\nC++\n    0.100000001490116\n== exacto-f.c\nC\n    0.100000001490116\nC++\n    0.100000001490116\n",
+      "errores": ""
+    },
+    {
+      "id": "area",
+      "orden": "bash probar.sh area",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== area.c con area(3.0, 4.0)\nC17\n    12\nC\n    no: too many arguments to function ‘area’; expected 0, have 2\n    no: conflicting types for ‘area’; have ‘double(double,  double)’\nC++\n    no: too many arguments to function ‘double area()’\n== area.c con area(3, 4)\nC17\n    0\nC\n    no: too many arguments to function ‘area’; expected 0, have 2\n    no: conflicting types for ‘area’; have ‘double(double,  double)’\nC++\n    no: too many arguments to function ‘double area()’\n== area-tipos.c con area(3, 4)\nC\n    12\nC++\n    12\n",
+      "errores": ""
+    },
+    {
+      "id": "una-cabecera",
+      "orden": "bash probar.sh una-cabecera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== marcador.h\nLa biblioteca, en C\n    marcador.o  T sumar_puntos\nEl juego, en C++\n    juego.o  U _Z12sumar_puntosi\nLos dos juntos\n    no: undefined reference to `sumar_puntos(int)'\n== marcador-extern.h\nLa biblioteca, en C\n    no: expected identifier or ‘(’ before string constant\nEl juego, en C++\n    juego.o  U sumar_puntos\nLos dos juntos\n    8\n== marcador-para-dos.h\nLa biblioteca, en C\n    marcador.o  T sumar_puntos\nEl juego, en C++\n    juego.o  U sumar_puntos\nLos dos juntos\n    8\n",
+      "errores": ""
+    },
+    {
+      "id": "cuanto-ocupa",
+      "orden": "bash probar.sh cuanto-ocupa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== bytes.c\nC\n    sizeof('a') da 4, con 97 0 0 0\n    sizeof(1 == 1) da 4, con 1 0 0 0\n    sizeof(\"a\") da 2, con 97 0\n    sizeof(c) da 1, con 97\nC++\n    sizeof('a') da 1, con 97\n    sizeof(1 == 1) da 1, con 1\n    sizeof(\"a\") da 2, con 97 0\n    sizeof(c) da 1, con 97\n",
+      "errores": ""
+    },
+    {
+      "id": "menos-dos-y-medio",
+      "orden": "bash probar.sh menos-dos-y-medio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== absoluto.c\nC\n    abs(-2) da 2\n    abs(-2.5) da 2\n    fabs(-2.5) da 2.5\nC++\n    abs(-2) da 2\n    abs(-2.5) da 2.5\n    fabs(-2.5) da 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-archivos",
+      "orden": "bash probar.sh dos-archivos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== juego.c con limite.h y sala.c con limite.h\nC\n    no: multiple definition of `LIMITE'\n    juego.o  R LIMITE\n    sala.o  R LIMITE\nC++\n    7 de 10\n    juego.o  r _ZL6LIMITE\n    sala.o  r _ZL6LIMITE\n== juego.c con limite-fuera.h y sala.c con limite.h\nC\n    7 de 10\n    juego.o  U LIMITE\n    sala.o  R LIMITE\nC++\n    no: undefined reference to `LIMITE'\n    juego.o  U LIMITE\n    sala.o  r _ZL6LIMITE\n== juego.c con limite-constexpr.h y sala.c con limite-constexpr.h\nC\n    7 de 10\n    juego.o  r LIMITE\n    sala.o  r LIMITE\nC++\n    7 de 10\n    juego.o  r _ZL6LIMITE\n    sala.o  r _ZL6LIMITE\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-return",
+      "orden": "bash probar.sh sin-return",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== saludar.c\nC -O0\n    hola\n    fin\nC -O2\n    hola\n    fin\nC++ -O0\n    hola\n    (se cae)\nC++ -O2\n    hola\n    otra\n    (se cae)\n== saludar-bien.c\nC -O0\n    hola\n    fin\nC -O2\n    hola\n    fin\nC++ -O0\n    hola\n    fin\nC++ -O2\n    hola\n    fin\n",
+      "errores": ""
+    },
+    {
+      "id": "inline",
+      "orden": "bash probar.sh inline",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== doble.h con uno.c dos.c\nC -O0\n    no: undefined reference to `doble'\nC++ -O0\n    8\n    4\nC -O2\n    8\n    4\nC++ -O2\n    8\n    4\n== doble.h con uno.c dos.c cuerpo.c\nC -O0\n    8\n    4\nC++ -O0\n    8\n    4\nC -O2\n    8\n    4\nC++ -O2\n    8\n    4\n== doble-static.h con uno.c dos.c\nC -O0\n    8\n    4\nC++ -O0\n    8\n    4\nC -O2\n    8\n    4\nC++ -O2\n    8\n    4\n",
+      "errores": ""
+    }
+  ]
+}

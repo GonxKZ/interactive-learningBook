@@ -68,14 +68,21 @@ describe('lo que señala cada paso', () => {
     ]);
   });
 
-  it('en tandas, las páginas juntas, y sus tablas si son varias', () => {
+  it('en tandas, las páginas juntas y las tablas en las que se apuntan', () => {
     const [seguidas, cruzan, lejos] = [[0, 2, 1], [511, 2, 1], [0, 3, 512]] as const; // prettier-ignore
-    const alPoner = ([desde, cuantas, salto]: readonly [number, number, number]): readonly string[] =>
-      senala([{ tipo: 'poner-varias', desde, cuantas, salto }]);
-    expect(alPoner(seguidas)).toEqual(['paginas', 'cuentas']);
-    expect(alPoner(cruzan)).toEqual(['piso-0', 'paginas', 'cuentas']);
-    expect(alPoner(lejos)).toEqual(['piso-0', 'paginas', 'cuentas']);
-    expect(alPoner([5, 1, 1])).toEqual(['pagina-5', 'cuentas']);
+    const varias = ([desde, cuantas, salto]: readonly [number, number, number]): Accion => ({
+      tipo: 'poner-varias',
+      desde,
+      cuantas,
+      salto,
+    });
+    expect(senala([varias(seguidas)])).toEqual(['tabla-0-0', 'paginas', 'cuentas']);
+    expect(senala([varias(cruzan)])).toEqual(['tabla-0-0', 'tabla-0-1', 'paginas', 'cuentas']);
+    expect(senala([varias(lejos)])).toEqual(['tabla-0-0', 'tabla-0-1', 'tabla-0-2', 'paginas', 'cuentas']);
+    expect(senala([varias([5, 1, 1])])).toEqual(['tabla-0-0', 'pagina-5', 'cuentas']);
+    // Con las tablas ya puestas no aparece ninguna, y son ellas las que cambian.
+    const { estado } = hacer([varias([0, 5, 128])]);
+    expect(senala([varias([1, 6, 103])], estado)).toEqual(['tabla-0-0', 'tabla-0-1', 'paginas', 'cuentas']);
   });
 
   it('al quitar, la que se va, y si no se puede, la que lo impide', () => {

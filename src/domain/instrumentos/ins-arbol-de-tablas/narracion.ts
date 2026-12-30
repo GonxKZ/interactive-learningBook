@@ -1,6 +1,6 @@
 /** Qué se cuenta de cada suceso y qué piezas señala al contarlo. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { PISOS, encimaDe, lineaDe, mismaTabla, tablaDe } from './arbol.ts';
+import { PISOS, encimaDe, lineaDe, tablaDe } from './arbol.ts';
 import type { Piso } from './arbol.ts';
 import type { Suceso } from './estado.ts';
 import {
@@ -9,7 +9,6 @@ import {
   idDeLinea,
   idDeNumero,
   idDePagina,
-  idDePiso,
   idDeTabla,
 } from './identificadores.ts';
 import { contar } from './textos.ts';
@@ -17,6 +16,15 @@ import { contar } from './textos.ts';
 /** La línea que se mira en un piso al bajar hacia una página. */
 const lineaMirada = (pagina: number, piso: Piso): string =>
   idDeLinea(tablaDe(pagina, piso), lineaDe(pagina, piso));
+
+/**
+ * Las PT en las que se apuntan unas páginas. Se nombran una a una, y no con las demás de su piso: aunque no aparezca
+ * ninguna tabla, estas tienen más líneas ocupadas que antes.
+ */
+function dondeSeApuntan({ desde, cuantas, salto }: Extract<Suceso, { tipo: 'puestas' }>): readonly string[] {
+  const suyas = Array.from({ length: cuantas }, (_, i) => idDeTabla(tablaDe(desde + i * salto, 0)));
+  return [...new Set(suyas)];
+}
 
 function senaladas(suceso: Suceso): readonly string[] {
   switch (suceso.tipo) {
@@ -33,10 +41,8 @@ function senaladas(suceso: Suceso): readonly string[] {
     case 'puesta':
       return [lineaMirada(suceso.pagina, 0), idDePagina(suceso.pagina), 'cuentas'];
     case 'puestas': {
-      const { desde, cuantas, salto } = suceso;
-      if (cuantas === 1) return [idDePagina(desde), 'cuentas'];
-      const unaSola = mismaTabla(tablaDe(desde, 0), tablaDe(desde + (cuantas - 1) * salto, 0));
-      return [...(unaSola ? [] : [idDePiso(0)]), LAS_PAGINAS, 'cuentas'];
+      const { desde, cuantas } = suceso;
+      return [...dondeSeApuntan(suceso), cuantas === 1 ? idDePagina(desde) : LAS_PAGINAS, 'cuentas'];
     }
     case 'quitada':
       return [idDePagina(suceso.pagina), 'cuentas'];

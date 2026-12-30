@@ -26,7 +26,18 @@ const acciones: fc.Arbitrary<Accion> = fc.oneof(
   fc.record({ tipo: fc.constantFrom('seguir', 'guion') }),
 );
 
-probarAccionesDelLector(mesaDelArbol, acciones);
+probarAccionesDelLector(mesaDelArbol, acciones, {
+  guardadas: [
+    {
+      // Las seis de la segunda tanda caen en dos tablas que ya estaban: no aparece ninguna, y cambian las dos.
+      en: 'escena «una-sola-pagina»',
+      decisiones: [
+        { tipo: 'propia', accion: { tipo: 'poner-varias', desde: 0, cuantas: 5, salto: 128 } },
+        { tipo: 'propia', accion: { tipo: 'poner-varias', desde: 1, cuantas: 6, salto: 103 } },
+      ],
+    },
+  ],
+});
 
 const conjunto = fc.uniqueArray(pagina, { maxLength: 40 });
 

@@ -62,7 +62,7 @@ const piezas: readonly Pieza[] = [
     nombre: 'La 8',
     categoria: 'ilustracion',
     queEs: 'Es 01000. Guarda del 1 al 8.',
-    porQue: 'La usan todas las sumas que llegan del 8 al 15.',
+    porQue: 'La usan todas las sumas que acaban entre el 8 y el 15.',
     cita: TABLA,
   },
   {
@@ -192,11 +192,11 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'cuenta', texto: '16 es 10000. Tiene un solo uno, y con una lectura están todos.' },
         { pieza: 'cuenta', texto: '15 es 01111. Se empieza por la 15, que lleva un número.' },
-        { pieza: 'cuenta', texto: '14 es 01110. La 14 lleva dos. Van 25.' },
-        { pieza: 'cuenta', texto: '12 es 01100. La 12 lleva cuatro. Van 46.' },
+        { pieza: 'cuenta', texto: 'Sin su último uno queda 01110, el 14, y la 14 lleva dos. Van 25.' },
+        { pieza: 'cuenta', texto: 'Del 14 se pasa al 12, que es 01100, y la 12 lleva cuatro. Van 46.' },
         {
           pieza: 'cuenta',
-          texto: '8 es 01000. La 8 lleva ocho. Sale 77, con un número menos y cuatro lecturas.',
+          texto: 'Y del 12, al 8. La 8 lleva ocho y sale 77, con un número menos y cuatro lecturas.',
         },
       ],
     },

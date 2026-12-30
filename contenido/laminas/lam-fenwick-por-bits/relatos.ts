@@ -17,19 +17,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Dieciséis números en fila. Aquí son las primeras cifras de pi, y en la tienda del capítulo serían lo vendido en dieciséis minutos. Hay que poder sumar un tramo y hay que poder cambiar uno, y las dos cosas se van a pedir a menudo.',
+          'Dieciséis números en fila. Aquí son las primeras cifras de pi, y en la tienda del capítulo serían lo vendido en dieciséis minutos. Se van a pedir a menudo dos cosas, sumar un tramo y cambiar un número.',
         ],
       },
       {
         titulo: 'O se cambia barato o se suma barato',
         parrafos: [
-          'Si se guardan tal cual, cambiar uno es una escritura, pero para [los trece primeros](caso:sumar-trece) hacen falta trece lecturas. Si en cada sitio se apunta lo que suman todos hasta él, esa pregunta se contesta con una lectura, y a cambio, al cambiar el quinto hay que corregir doce totales, el suyo y los once de detrás. [Las casillas](casillas) que hay encima se quedan a medio camino. Con ellas son tres lecturas para esa suma y cuatro correcciones para ese cambio.',
+          'Si se guardan tal cual, cambiar uno es una escritura, y sumar [los trece primeros](caso:sumar-trece), trece lecturas. Si en cada sitio se apunta lo que suman todos hasta él, esa suma se lee de una vez, pero si cambia el quinto se corrigen doce totales, el suyo y los once de detrás. [Las casillas](casillas) que hay encima se quedan a medio camino. Con ellas son tres lecturas para esa suma y cuatro correcciones para ese cambio.',
         ],
       },
       {
         titulo: 'El programa no los tiene',
         parrafos: [
-          'Están dibujados para poder seguir las cuentas, pero el árbol solo guarda las casillas. [Quien pida el octavo](caso:uno-suelto) tiene que sacarlo restando, 31 − 2 − 14 − 9, que son 6, y son cuatro lecturas donde en la lista bastaba una. Le ha tocado de los malos. Se lee una casilla y otra más por cada cero en que acabe la posición, así que los impares salen con una sola, y la media no llega a dos.{tr88 p. 5}',
+          'Están dibujados para poder seguir las cuentas, pero el árbol solo guarda las casillas. [Quien pida el octavo](caso:uno-suelto) tiene que sacarlo restando, 31 − 2 − 14 − 9, que son 6, con cuatro lecturas donde en la lista bastaba una. El octavo es de los malos, porque se lee una casilla y otra más por cada cero en que acabe la posición, y 01000 acaba en tres. Los impares salen con una sola, y la media no llega a dos.{tr88 p. 5}',
+          'En el programa del capítulo, `cambia` pide lo que hay que sumarle a un número, y no su valor nuevo, porque no sabe cuánto valía. Quien quiera dejar el quinto en 8 y escriba `cambia(t, 5, 8)` se encuentra con un 13. Antes hay que sacar el 5 que había, y sumar solo los 3 que faltan.',
         ],
       },
       {
@@ -52,6 +53,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Dieciséis casillas, una por número, así que no ocupan más que la lista. En cada una está la suma de un tramo que acaba en ella, y ese tramo es de 1, de 2, de 4, de 8 o de 16 números.{tr88 figura 1, p. 1} [La 12](casillas/de-cuatro), por ejemplo, lleva los cuatro que van del noveno al duodécimo.',
+          'Esta manera de repartir las sumas la ideó Peter Fenwick en 1993 para un compresor de textos, que con cada letra que lee tiene que sumar un tramo y cambiar un número.{tr88 pp. 1 y 2}',
         ],
       },
       {
@@ -75,7 +77,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En cuántas está cada número',
         parrafos: [
-          'Hasta el cuarto renglón, cada uno tiene la mitad de casillas que el de abajo y son el doble de largas, de modo que todos cubren la mitad de los números. El de arriba los cubre todos con una sola. Cada número está, por eso, en tres casillas de media, y esas son las que hay que corregir cuando cambia.',
+          'Hasta el cuarto renglón, cada uno tiene la mitad de casillas que el de abajo y son el doble de largas, de modo que todos cubren la mitad de los números. El de arriba los cubre todos con una sola. Con cuatro renglones que tienen a la mitad de los números y uno que los tiene a todos, cada número está en tres casillas de media, y esas son las que se corrigen cuando cambia.',
         ],
       },
     ],
@@ -103,7 +105,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un error que tarda un paso en verse',
         parrafos: [
-          'En una posición impar, quitar el último uno es lo mismo que restar 1, así que quien programe siempre la resta acierta la primera vez. De la 13 llega a la 12, que es la que toca. [Después llega a la 11](caso:de-uno-en-uno), que ya estaba dentro de la 12, y al final le salen 120 donde había 61, con el primer número contado cuatro veces.',
+          'En una posición impar, quitar el último uno es lo mismo que restar 1, así que quien escriba siempre `k - 1` acierta la primera vez. De la 13 llega a la 12, que es la que toca. [Después llega a la 11](caso:de-uno-en-uno), que ya estaba dentro de la 12, y al final le salen 120 donde había 61, con el primer número contado cuatro veces.',
         ],
       },
     ],
@@ -187,7 +189,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Avanzar solo si no se llega',
         parrafos: [
-          'Si el noveno y el décimo valieran 0, hasta el 8, hasta el 9 y hasta el 10 se llevaría lo mismo, 31. [Se busca el 31](caso:con-dos-ceros), y el programa de 1993 avanza mientras no se pase, de modo que deja atrás el 8, deja atrás los dos ceros y contesta el décimo. Fenwick avisaba de que fallaba con los ceros y no le veía un arreglo eficiente.{tr88 p. 6} Lo publicó en 1995. Hay que avanzar solo si todavía no se llega, y entonces sale el octavo.{tr110 pp. 2 y 3}',
+          'Si el noveno y el décimo valieran 0, hasta el 8, hasta el 9 y hasta el 10 se llevaría lo mismo, 31. [Se busca el 31](caso:con-dos-ceros), y el programa de 1993 avanza mientras no se pase, de modo que deja atrás el 8, deja atrás los dos ceros y contesta el décimo. Fenwick avisaba de que fallaba con los ceros y no le veía un arreglo eficiente.{tr88 p. 6} El arreglo lo publicó en 1995, y es avanzar solo si todavía no se llega. Entonces sale el octavo.{tr110 pp. 2 y 3}',
         ],
       },
     ],
@@ -215,7 +217,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando no está',
         parrafos: [
-          '[Si solo hay doce números](caso:doce-casillas) no existe la casilla 16, y el total se saca de [la 12](casillas/de-cuatro) y la 8. El programa es el mismo. Al corregir, detrás de la 8 tocaría la 16, y como cae fuera, el bucle se acaba ahí. En el artículo las posiciones van de la 0 a la 15, y el 16 solo aparece en el dibujo de los cambios, como una raíz imaginaria de la que cuelga todo.{tr88 p. 4}',
+          '[Si solo hay doce números](caso:doce-casillas) no existe la casilla 16, y el total se saca de [la 12](casillas/de-cuatro) y la 8. El programa es el mismo. Al corregir, detrás de la 8 tocaría la 16, y como cae fuera, el bucle se acaba ahí. En el artículo de Fenwick las posiciones van de la 0 a la 15, y el 16 solo aparece en el dibujo de los cambios, como una raíz imaginaria de la que cuelgan todas menos la 0.{tr88 p. 4}',
         ],
       },
     ],
@@ -237,7 +239,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sin un solo puntero',
         parrafos: [
-          'En un árbol corriente, cada nodo guarda dónde están los que cuelgan de él. En este, el sitio siguiente se calcula con la posición, y en la memoria no hay más que sumas. Con enteros de 16 bits son 2 bytes por símbolo, y los otros tres programas con los que se compara el artículo gastan 4, 6 y 8.{tr88 pp. 7 y 8}',
+          'En un árbol corriente, cada nodo guarda dónde están los que cuelgan de él. En este, el sitio siguiente se calcula con la posición, y en la memoria no hay más que sumas. Con enteros de 16 bits son 2 bytes por letra, y los otros tres programas con los que Fenwick comparó el suyo gastan 4, 6 y 8.{tr88 pp. 7 y 8}',
         ],
       },
       {
@@ -249,7 +251,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cambiar el sitio 0 no se acaba nunca',
         parrafos: [
-          'En la columna del 0 no hay ningún uno ni ninguna casilla. [Pedir los 0 primeros](caso:la-casilla-cero) es no leer nada, y da 0, que está bien. Al cambiar ese sitio, en cambio, habría que sumarle [su último uno](posicion/ultimo-uno), que no tiene, y 0 + 0 es otra vez 0. En los lenguajes en que las listas empiezan en el 0 se suma 1 a la posición antes de entrar. Fenwick guardaba la casilla 0 aparte.{tr88 p. 4}',
+          'En la columna del 0 no hay ningún uno ni ninguna casilla. [Pedir los 0 primeros](caso:la-casilla-cero) es no leer nada, y da 0, que está bien. Si se manda cambiar ese sitio, para seguir hay que sumarle [su último uno](posicion/ultimo-uno), que no tiene, y 0 + 0 es otra vez 0. En los lenguajes en que las listas empiezan en el 0 se suma 1 a la posición antes de entrar. Fenwick guardaba la casilla 0 aparte.{tr88 p. 4}',
         ],
       },
     ],

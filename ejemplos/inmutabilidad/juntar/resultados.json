@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/juntar",
+  "huella": "f2f2130919448039cea33a501a7a992fe0448a30ea6920e27bc3b9e2e56891eb",
+  "huellas": {
+    "manifiesto": "20d3a62cd4d904b215c369e790962f7747c0d8a7f4a2d0523ff35ef14bc49761",
+    "archivos": [
+      {
+        "nombre": "juntar.py",
+        "huella": "9c0f07134abbd74bd2742b4738fa947c9f25b528db03cc28d1062c7f4534db86"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:37:15.767Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 juntar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin guardarlo, menos de cien\nguardando el de antes, 100000\n",
+      "errores": ""
+    }
+  ]
+}

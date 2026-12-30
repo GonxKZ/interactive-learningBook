@@ -10,6 +10,18 @@ const DEMOSTRACION: Cita = {
   recurso: '16_pap_2002_gilbert_lynch_brewers_conjecture_cap',
   lugar: 'teorema 1, pp. 4-5',
 };
+const TARDAR: Cita = {
+  recurso: '16_pap_2002_gilbert_lynch_brewers_conjecture_cap',
+  lugar: 'corolario 1.1, p. 5',
+};
+const DECIDIR: Cita = {
+  recurso: '16_pap_2012_brewer_cap_twelve_years_later',
+  lugar: '«Cap-latency connection»',
+};
+const CABLES: Cita = {
+  recurso: '16_lib_2021_kleppmann_distributed_systems_cambridge_notes',
+  lugar: 'p. 17',
+};
 
 const piezas: readonly Pieza[] = [
   {
@@ -60,6 +72,16 @@ const piezas: readonly Pieza[] = [
     cita: DEFINICIONES,
   },
   {
+    id: 'red/aviso',
+    padre: 'red',
+    nombre: 'El aviso que se pierde',
+    categoria: 'ilustracion',
+    queEs: 'Un mensaje que dice que `x` vale 1. Ha acabado en el agua.',
+    porQue: 'Es la única manera que tiene el sur de enterarse de que alguien ha escrito.',
+    sinElla: 'Las dos copias dejarían de parecerse en cuanto alguien escribiera en una.',
+    cita: TARDAR,
+  },
+  {
     id: 'ana',
     padre: null,
     nombre: 'La escritura de Ana',
@@ -98,6 +120,18 @@ const lamina: Lamina = {
       explicacion: 'Es lo que haría si pudiera. Los mensajes que lo intentan se pierden.',
     },
     {
+      tipo: 'alimenta',
+      desde: 'norte/copia',
+      hacia: 'red/aviso',
+      explicacion: 'Lo manda en cuanto apunta el 1.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'red',
+      hacia: 'red/aviso',
+      explicacion: 'Con el cable cortado lo pierde, y no le dice a nadie que lo ha perdido.',
+    },
+    {
       tipo: 'controla',
       desde: 'red',
       hacia: 'sur/copia',
@@ -134,16 +168,28 @@ const lamina: Lamina = {
       id: 'contestar',
       titulo: 'Si el sur contesta',
       pasos: [
-        { pieza: 'red', texto: 'Se corta. Ningún mensaje pasa de un lado al otro.' },
+        { pieza: 'red', texto: 'El cable está partido. Todo lo que se manda por él se pierde.' },
         {
           pieza: 'ana',
-          texto: 'Escribe un 1 en el norte. El norte está vivo, así que tiene que acabar y contestarle.',
+          texto: 'Ana escribe un 1 en el norte. El norte funciona, así que tiene que acabar y contestarle.',
         },
-        { pieza: 'norte/copia', texto: 'Vale 1. Avisa al sur, y el aviso se pierde.' },
-        { pieza: 'sur/copia', texto: 'Vale 0. Para ella no ha pasado nada.' },
+        { pieza: 'norte/copia', texto: 'Ya vale 1. Avisa al sur, y el aviso se pierde.' },
+        { pieza: 'sur/copia', texto: 'Bea pregunta. Esta copia sigue en 0, y no sabe que haya nada nuevo.' },
         {
           pieza: 'bea',
-          texto: 'Lee, y le dicen 0. La escritura ya había acabado. No parece que haya una sola copia.',
+          texto: 'Le dicen 0, y la escritura ya había acabado. No parece que haya una sola copia.',
+        },
+      ],
+    },
+    {
+      id: 'nadie-escribe',
+      titulo: 'Si Ana no hubiera escrito',
+      pasos: [
+        { pieza: 'bea', texto: 'El cable sigue partido y nadie ha escrito nada. Bea pregunta.' },
+        { pieza: 'sur/copia', texto: 'Le contesta 0, y esta vez es verdad.' },
+        {
+          pieza: 'norte/copia',
+          texto: 'Ahora Ana sí ha escrito. En el sur no ha cambiado nada, y contesta lo mismo.',
         },
       ],
     },
@@ -151,21 +197,137 @@ const lamina: Lamina = {
       id: 'callarse',
       titulo: 'Si el sur se calla',
       pasos: [
-        { pieza: 'bea', texto: 'Lee, y no le contestan.' },
-        { pieza: 'sur/copia', texto: 'Está viva y funciona. Espera a poder hablar con el norte.' },
+        { pieza: 'bea', texto: 'Bea pregunta y no le contestan.' },
+        {
+          pieza: 'sur/copia',
+          texto:
+            'Funciona perfectamente. Antes de contestar quiere preguntar al norte, y lo que manda se pierde.',
+        },
+        {
+          pieza: 'red/aviso',
+          texto: 'Vuelve a preguntar, y otra vez. Nadie ha leído nada viejo, y Bea sigue esperando.',
+        },
+      ],
+    },
+    {
+      id: 'espera-el-norte',
+      titulo: 'Si el norte no contesta hasta que el sur lo tenga',
+      pasos: [
+        {
+          pieza: 'ana',
+          texto: 'Ana escribe un 1. El norte manda el aviso y no le dice nada a Ana todavía.',
+        },
+        { pieza: 'red/aviso', texto: 'Lo manda tres veces y no le contestan ninguna.' },
+        {
+          pieza: 'bea',
+          texto: 'Bea lee un 0 y está bien, porque la escritura no ha acabado. La que espera es Ana.',
+        },
+      ],
+    },
+    {
+      id: 'se-pierde-la-vuelta',
+      titulo: 'Si llega el aviso y se pierde la contestación',
+      pasos: [
+        {
+          pieza: 'red/aviso',
+          texto: 'El cable está entero y el aviso va de camino. A Ana todavía no le han dicho nada.',
+        },
+        {
+          pieza: 'sur/copia',
+          texto: 'El sur lo guarda y contesta que lo tiene. Justo entonces se corta el cable.',
+        },
+        {
+          pieza: 'ana',
+          texto: 'Bea ya lee un 1, y Ana sigue esperando. En el norte no saben que el aviso ha llegado.',
+        },
+      ],
+    },
+    {
+      id: 'la-mayoria',
+      titulo: 'Si para contestar hacen falta cuatro',
+      pasos: [
+        {
+          pieza: 'norte',
+          texto: 'Son seis máquinas y hacen falta cuatro. Con tres en cada lado no contesta nadie.',
+        },
+        {
+          pieza: 'norte',
+          texto: 'Si el corte deja cuatro en el norte, se bastan, y a Ana le dicen que está hecho.',
+        },
+        {
+          pieza: 'sur',
+          texto: 'Las dos del sur saben que no son bastantes y se callan. Bea se queda sin respuesta.',
+        },
+      ],
+    },
+    {
+      id: 'con-la-red-entera',
+      titulo: 'Un día sin cortes',
+      pasos: [
+        { pieza: 'red', texto: 'El cable está entero y las dos copias valen 0.' },
+        { pieza: 'ana', texto: 'Ana escribe un 1. El norte lo guarda y avisa al sur antes de contestarle.' },
+        { pieza: 'sur/copia', texto: 'El sur lo guarda y manda la contestación. Lo tiene.' },
+        { pieza: 'bea', texto: 'A Ana le dicen que está hecho. Bea pregunta después, y le dicen 1.' },
+      ],
+    },
+    {
+      id: 'solo-tarda',
+      titulo: 'Si el aviso llega tarde',
+      pasos: [
+        {
+          pieza: 'red/aviso',
+          texto: 'El cable está entero y el aviso va por la mitad. A Ana ya le han dicho que está hecho.',
+        },
+        {
+          pieza: 'bea',
+          texto: 'Bea pregunta antes de que llegue y le dicen 0, igual que con el cable partido.',
+        },
+        { pieza: 'sur/copia', texto: 'Llega después. El sur no podía saber que venía algo de camino.' },
+      ],
+    },
+    {
+      id: 'se-para-la-copia',
+      titulo: 'Se para la copia del sur',
+      pasos: [
+        {
+          pieza: 'sur/copia',
+          texto: 'El cable está entero y la copia del sur se ha parado. Bea pregunta y no contesta nadie.',
+        },
+        { pieza: 'red/aviso', texto: 'Arranca otra vez y le pide al norte lo que se ha perdido.' },
+        { pieza: 'bea', texto: 'Contesta 1. Con el cable partido no habría tenido a quién preguntar.' },
+      ],
+    },
+    {
+      id: 'vuelve-la-red',
+      titulo: 'Arreglan el cable',
+      pasos: [
+        { pieza: 'red', texto: 'El norte manda otra vez el aviso, y ahora pasa.' },
+        { pieza: 'sur/copia', texto: 'Las dos copias valen 1. Si nadie escribe más, se quedan iguales.' },
+        { pieza: 'bea', texto: 'Bea vuelve a preguntar y le dicen 1. El 0 de antes ya lo había leído.' },
+      ],
+    },
+    {
+      id: 'escriben-las-dos',
+      titulo: 'Escriben las dos durante el corte',
+      pasos: [
+        { pieza: 'ana', texto: 'Ana escribe un 1 en el norte y le dicen que está hecho.' },
+        { pieza: 'bea', texto: 'Bea escribe un 2 en el sur, y también le dicen que está hecho.' },
         {
           pieza: 'red',
-          texto:
-            'Mientras dure el corte no se puede. Nadie ha leído nada viejo, y el sistema ha dejado de ser disponible.',
+          texto: 'Vuelve la red y se cruzan los avisos. Cada copia tiene dos valores y hay que elegir.',
+        },
+        {
+          pieza: 'norte/copia',
+          texto: 'Si gana la hora más alta queda el 2. El 1 de Ana desaparece, y nadie se lo dice.',
         },
       ],
     },
   ],
   omite: [
-    'Cuántas máquinas hay en cada grupo. Dentro de un grupo se oyen todas, y para la demostración cuentan como una.',
-    'La segunda historia de la demostración, en la que Ana no escribe nada. El sur vería lo mismo que en esta.',
+    'Que en un grupo puede haber muchas más máquinas. Dentro de él se oyen todas, y para la demostración cuentan como una.',
+    'Cómo se guarda el dato en cada máquina. Aquí es un solo número, y lo que se demuestra con uno vale para muchos.',
   ],
-  fuentes: [DEFINICIONES, DEMOSTRACION],
+  fuentes: [DEFINICIONES, DEMOSTRACION, TARDAR, DECIDIR, CABLES],
 };
 
 export default lamina;

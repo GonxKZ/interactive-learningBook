@@ -11,6 +11,7 @@ describe('faltas evidentes de un texto', () => {
     ['frase', 'El contador vale 0,1 tras la suma; el [[semaforo|semáforo]] sigue a 1.'],
     ['frase', 'Ejecuta `if (a != b) x = a ? 1 : 2;` sin esperar.'],
     ['frase', '*Nadie* espera… y el hilo 2 pasa.'],
+    ['frase', 'Ejecuta `echo a — b` tal como está escrito.'],
     ['rotulo', 'El hilo 1 ejecuta `x = 1`'],
     ['rotulo', '¿Quién gana?'],
     ['rotulo', '3 accesos seguidos'],
@@ -63,6 +64,26 @@ describe('faltas evidentes de un texto', () => {
   it('no busca faltas dentro del código ni en los nombres de los términos', () => {
     expect(faltasDeTexto('Llama a `transicion  la la ,x` y sigue.', 'frase')).toEqual([]);
     expect(faltasDeTexto('Mira el [[linea-de-cache]] de al lado.', 'frase')).toEqual([]);
+  });
+
+  it('lo que se cita entre comillas es de otro, y sus signos no son de la frase', () => {
+    for (const signo of ['?', '¿', '!', '¡', '(', ')', ',', ';', '—', '«', '»']) {
+      expect(faltasDeTexto(`Se lee el signo «${signo}», que es el primero.`, 'frase')).toEqual([]);
+      expect(faltasDeTexto(`Y al final queda «a${signo}b».`, 'frase')).toEqual([]);
+    }
+    expect(faltasDeTexto('El texto es «el agua  de la la casa».', 'frase')).toEqual([]);
+    expect(faltasDeTexto('Dice «se lee «?» y nada más», y sigue.', 'frase')).toEqual([]);
+    expect(faltasDeTexto('Se lee «ñ», y falta algo?', 'frase')).toEqual(['cierra ?, pero no lo abre']);
+    expect(faltasDeTexto('Se lee «ñ» —o eso parece.', 'frase')).toEqual([
+      'usa la raya (—), que el libro no usa',
+    ]);
+    expect(faltasDeTexto('El valor es «undefined».', 'frase')).toEqual(['deja «undefined» a la vista']);
+  });
+
+  it('en lo citado sí se notan una tilde que falta y una comilla sin cerrar', () => {
+    expect(faltasDeTexto('Es «un nucleo que no espera».', 'frase')).toEqual(['escribe «nucleo» sin tilde']);
+    expect(faltasDeTexto('Se lee «a y luego «b».', 'frase')).toEqual(['abre «, pero no lo cierra']);
+    expect(faltasDeTexto('Se lee «a» y luego b».', 'frase')).toEqual(['cierra », pero no lo abre']);
   });
 
   it('las tildes se exigen en palabras que nunca se escriben sin ella', () => {

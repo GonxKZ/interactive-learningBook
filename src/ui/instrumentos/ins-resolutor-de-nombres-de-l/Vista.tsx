@@ -7,6 +7,7 @@ import { mesaDelResolutor } from '#dominio/instrumentos/ins-resolutor-de-nombres
 import type { AccionDeGuion, AmbitoConNombres, Busqueda, VistaDeNombres } from '#dominio/lenguaje-l/index.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '../../laboratorio/vista.ts';
+import { Marcado } from '../../texto/Marcado.tsx';
 import { useAsomar } from '../comun/asomar.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { elDeLaLinea, recuadrar } from './recuadros.ts';
@@ -225,7 +226,7 @@ function Vista({ estado, pieza, relacion, paso, medio }: Props) {
           ))}
           {errores.map(({ mensaje, tramo }, i) => (
             <p key={`error ${i}`} data-error="" {...pieza(`error-${i}`)}>
-              Línea {tramo.inicio.linea}. {mensaje}
+              Línea {tramo.inicio.linea}. <Marcado texto={mensaje} />
             </p>
           ))}
         </div>

@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/olvidada",
+  "huella": "15d5b24905689d4db2d2d707a2dbce5b744549c539acacc5e1e80aeaecf0ab1a",
+  "huellas": {
+    "manifiesto": "07cd0c3bc1bcf8dc70d20b4793dcbc3adaba83c94de1456bc96f57d05d229afa",
+    "archivos": [
+      {
+        "nombre": "olvidada.py",
+        "huella": "3dbaea6c9f59556e73bcf047309e7a45ce447018bf91ace6b49c24dba3352a9d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:37:18.414Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 olvidada.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar: 1023\ncambiados 1: 1032 vivos de 1032 creados\ncambiados 10: 1075 vivos de 1107 creados\ncambiados 100: 1316 vivos de 1916 creados\ncambiados 1023: 2046 vivos de 10240 creados\nsin la primera versión: 1023\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "inmutabilidad/una-copia",
+  "titulo": "Una tupla con la lista dentro y otra con una copia",
+  "archivos": ["copia.py", "iguales.py"],
+  "pasos": [
+    {
+      "id": "ordenar",
+      "titulo": "Ordenar la lista después de crear las dos",
+      "orden": "python3 copia.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "('3B', (7, 4, 9, 5, 8))" } }
+    },
+    {
+      "id": "iguales",
+      "titulo": "Dos tuplas iguales que dejan de serlo",
+      "orden": "python3 iguales.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "iguales: False" } }
+    }
+  ],
+  "determinista": true
+}

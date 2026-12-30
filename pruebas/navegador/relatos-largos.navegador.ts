@@ -305,6 +305,51 @@ for (const [ventana, letra] of VENTANAS) {
   });
 }
 
+for (const [ventana, letra] of [
+  [[844, 390], 100],
+  [[667, 375], 100],
+  [[1366, 420], 100],
+  [[1366, 768], 200],
+] as const)
+  test(`con la ventana baja, el dibujo va en una página y lo que se lee en la otra, a ${ventana.join(' × ')} y al ${String(letra)} %`, async ({
+    page,
+  }) => {
+    await abrir(page, ventana, letra);
+    const { lomo, dibujo, texto, renglones } = await page.locator(LAMINA).evaluate((lamina) => {
+      const suyo = lamina.querySelector('.relato[data-presente]');
+      const marco = lamina.closest('.paginas')?.getBoundingClientRect();
+      const vista = [...lamina.querySelectorAll('.vista')]
+        .map((una) => una.getBoundingClientRect())
+        .find(({ width }) => width > 0);
+      if (suyo === null || marco === undefined || vista === undefined) throw new Error('No hay lámina');
+      const { left, height } = suyo.getBoundingClientRect();
+      return {
+        lomo: marco.left + marco.width / 2,
+        dibujo: vista.right,
+        texto: left,
+        renglones: height / Number.parseFloat(getComputedStyle(suyo).lineHeight),
+      };
+    });
+    expect(dibujo).toBeLessThan(lomo);
+    expect(texto).toBeGreaterThan(lomo);
+    expect(renglones).toBeGreaterThan(10);
+  });
+
+test('un título no queda partido entre dos hojas', async ({ page }) => {
+  for (const [ventana, letra] of VENTANAS) {
+    await abrir(page, ventana, letra);
+    // Los que no se están leyendo no se ven, pero están colocados igual.
+    const partidos = await page
+      .locator(LAMINA)
+      .evaluate((lamina) =>
+        [...lamina.querySelectorAll('.relato :is(h3, h4)')]
+          .filter((uno) => new Set([...uno.getClientRects()].map(({ left }) => Math.round(left))).size !== 1)
+          .map(({ textContent }) => textContent),
+      );
+    expect(partidos, `a ${ventana.join(' × ')}, con la letra al ${String(letra)} %`).toEqual([]);
+  }
+});
+
 /**
  * Qué párrafos y qué pasos se ven, aunque sea en parte. Un paso largo ocupa tres hojas con el teléfono tumbado, y de lo que
  * va partido `toBeInViewport` solo mira el primer trozo.
@@ -368,6 +413,35 @@ test('al agrandar la letra se sigue por la primera palabra que se estaba leyendo
   await expect.poll(async () => (await leer(page)).vistas).toContain(antes.vistas[0]);
   await ponerLetra(page, 100);
   await expect.poll(() => leer(page)).toEqual(antes);
+});
+
+test('la hoja del libro que vuela lleva el relato por donde se iba', async ({ page }) => {
+  await abrir(page, [390, 844], 100);
+  for (let i = 0; i < 2; i += 1) await tocar(page, sigue(page));
+  await quieto(page);
+  // Antes de pasar, la lámina vuelve al papel. Allí los nombres le quitan sitio al relato, y lo que se leía puede caer en otra
+  // de sus hojas: por eso se mira por dónde iba el del libro al copiarlo, que es lo que lleva apuntado cada copia.
+  const enElAire = page.evaluate(async () => {
+    const copias = (): readonly Element[] => [...document.querySelectorAll('.vuelo .relato[data-presente]')];
+    const corridas = new Map<string, { readonly suya: number; readonly delLibro: number }>();
+    while (copias().length === 0) await new Promise((listo) => requestAnimationFrame(listo));
+    while (copias().length > 0) {
+      for (const copia of copias()) {
+        const suya = copia.scrollLeft;
+        const delLibro = Number.parseFloat(copia.getAttribute('data-corrido') ?? '0');
+        corridas.set([suya, delLibro].join(), { suya, delLibro });
+      }
+      await new Promise((listo) => requestAnimationFrame(listo));
+    }
+    return [...corridas.values()];
+  });
+  await porLaEsquina(page, 'siguiente');
+  const vistas = await enElAire;
+  expect(vistas.length).toBeGreaterThan(0);
+  for (const { suya, delLibro } of vistas) {
+    expect(delLibro).toBeGreaterThan(300);
+    expect(suya).toBe(delLibro);
+  }
 });
 
 /** Un teléfono: de pie o tumbado, con la barra del navegador a la vista o no, y con la letra que haya puesto su dueño. */

@@ -352,7 +352,7 @@ interface Ficha {
 }
 /** Una ficha con uno o dos renglones, tan grandes como quepan. */
 function ficha(id: string, pieza: string, { en, ancho, renglones, ...que }: Ficha, mas: Mas): Solido {
-  const cuerpo = Math.min(1.25, ...renglones.map((uno) => (ancho - 0.5) / anchoDeLetra(uno, 1)));
+  const cuerpo = Math.min(1.25, ...renglones.map((uno) => (ancho - 0.1) / anchoDeLetra(uno, 1)));
   return caja(id, pieza, en, [ancho, 0.35, TABLILLA * renglones.length], 'papel', {
     impresos: renglones.map((uno, i) =>
       letra(uno, cuerpo, [0, (i - (renglones.length - 1) / 2) * 1.3 * cuerpo], {
@@ -587,7 +587,7 @@ function laCaja(suya: Suya): readonly Solido[] {
                   : [
                       letra(
                         otraPlantilla === 'comprobada' ? cuenta : pide,
-                        otraPlantilla === 'comprobada' ? 1.1 : 0.95,
+                        otraPlantilla === 'comprobada' ? 1.2 : 0.95,
                       ),
                     ],
               ...DE_LEJOS,

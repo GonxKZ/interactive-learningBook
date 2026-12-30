@@ -1,0 +1,30 @@
+{
+  "id": "arxiv-2025-lamprakos-static-memory-planning",
+  "title": "Futureproof Static Memory Planning",
+  "authors": [
+    "Christos P. Lamprakos",
+    "Panagiotis Xanthopoulos",
+    "Manolis Katsaragakis",
+    "Sotirios Xydis",
+    "Dimitrios Soudris",
+    "Francky Catthoor"
+  ],
+  "year": 2025,
+  "first_year": 2025,
+  "edition": "la primera, de abril de 2025",
+  "opened": "2026-12-30",
+  "chapters": ["grafo-del-fotograma"],
+  "category": "paper",
+  "topic_folder": "04_ontologia_y_gestion_de_memoria",
+  "subtopics": ["reparto de memoria", "NP-completo", "fragmentación"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://arxiv.org/abs/2504.04874v1",
+  "access_group": "open_licensed_book_or_work",
+  "access_type": "author_or_publisher_open_access",
+  "license": "CC BY-NC-ND 4.0",
+  "license_family": "Otra licencia abierta",
+  "related_ids": ["04-paper-1995-wilson-alloc-1995"],
+  "why_essential": "Explica el problema de colocar en la memoria bloques de los que ya se sabe el tamaño y la vida, cuándo tiene solución fácil y por qué en general no la tiene.",
+  "web_ready_summary": "Las redes neuronales piden siempre los mismos búferes en el mismo orden, así que su memoria se puede repartir antes de empezar. El artículo repasa lo que se sabe de ese problema y mide un programa que lo resuelve con un millón de búferes."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "khronos-2026-vulkan-samples",
+  "title": "Vulkan Samples: performance",
+  "authors": ["The Khronos Group", "Arm Limited and Contributors"],
+  "year": 2026,
+  "first_year": 2019,
+  "edition": "commit 6a38c1d909a2",
+  "opened": "2026-12-30",
+  "chapters": ["grafo-del-fotograma"],
+  "category": "guia_curso",
+  "topic_folder": "15_videojuegos_motores_dod_y_ecs",
+  "subtopics": ["Vulkan", "GPU por baldosas", "barreras", "pases de render"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://github.com/KhronosGroup/Vulkan-Samples/tree/6a38c1d909a233a2a5ac26f57e6235d1733aa42c/samples/performance",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_open_source",
+  "license": "Apache License 2.0",
+  "license_family": "Apache-2.0",
+  "related_ids": ["khronos-2026-vulkan-spec-1-4-372"],
+  "why_essential": "Mide en teléfonos lo que cuesta guardar o cargar una textura de más, partir un pase en dos o poner una barrera más ancha de la cuenta.",
+  "web_ready_summary": "Programas pequeños de Vulkan, cada uno con una decisión que se puede cambiar mientras se ejecuta y con las medidas de los contadores de la GPU antes y después."
+}

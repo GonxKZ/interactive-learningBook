@@ -1,0 +1,26 @@
+{
+  "id": "khronos-2026-vulkan-spec-1-4-372",
+  "title": "Vulkan 1.4.372: A Specification",
+  "authors": ["The Khronos Vulkan Working Group"],
+  "year": 2026,
+  "first_year": 2016,
+  "edition": "versión 1.4.372, commit 52a587d618bb",
+  "opened": "2026-12-30",
+  "chapters": ["grafo-del-fotograma"],
+  "category": "especificacion",
+  "topic_folder": "15_videojuegos_motores_dod_y_ecs",
+  "subtopics": ["Vulkan", "sincronización", "semáforos", "barreras"],
+  "level": "referencia",
+  "language": "en",
+  "canonical_url": "https://github.com/KhronosGroup/Vulkan-Docs/tree/52a587d618bb7be59f3ed023843ac813c65c2247",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_open_source",
+  "license": "CC BY 4.0",
+  "license_family": "Creative Commons BY",
+  "related_ids": [
+    "17-2026-khronos-vulkan-compute-spec",
+    "15_lib_2024_overvoorde_vulkan_tutorial_complete_book"
+  ],
+  "why_essential": "Es el texto que manda sobre lo que promete una barrera de Vulkan: qué espera a qué, qué escrituras pasan a verse y desde dónde, y qué ocurre cuando una imagen cambia de cola.",
+  "web_ready_summary": "La especificación de Vulkan con todas sus extensiones, publicada con su código fuente. El capítulo de sincronización define las dependencias de ejecución y de memoria, los semáforos, las vallas y las barreras."
+}

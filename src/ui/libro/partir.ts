@@ -68,12 +68,12 @@ function dondeAcaba(parrafo: Element, pasa: (letra: Range) => boolean): Range | 
   if (antes === 0 || nodo === undefined || lugar === undefined) return null;
   const corte = document.createRange();
   corte.setStart(nodo, lugar);
-  // Lo que no se parte pasa entero. Lo que empieza justo ahí, también: de un enlace quedaría aquí un trozo sin letras, y el
-  // tabulador se pararía en él.
-  const entera = envoltorios(nodo, parrafo).find(
-    (etiqueta) => !seParte(etiqueta) || nadaDelante(etiqueta, corte),
-  );
-  if (entera !== undefined) corte.setStartBefore(entera);
+  const indivisa = envoltorios(nodo, parrafo).find((etiqueta) => !seParte(etiqueta));
+  if (indivisa !== undefined) corte.setStartBefore(indivisa);
+  // Con el corte ya en su sitio, pasa entera la etiqueta que no tenga nada escrito delante. De un enlace quedaría aquí un
+  // trozo sin letras, y el tabulador se pararía en él.
+  const sinNada = envoltorios(corte.startContainer, parrafo).find((etiqueta) => nadaDelante(etiqueta, corte));
+  if (sinNada !== undefined) corte.setStartBefore(sinNada);
   corte.setEnd(parrafo, parrafo.childNodes.length);
   return nadaDelante(parrafo, corte) ? null : corte;
 }

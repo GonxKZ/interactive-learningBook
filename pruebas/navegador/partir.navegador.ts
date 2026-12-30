@@ -79,6 +79,15 @@ const entera: fc.Arbitrary<Trozo> = fc
     return `<${como} title="${dice}">${dice}</${como.split(' ')[0] ?? ''}>`;
   });
 
+/** Algo que no se parte, dentro de otra etiqueta. Si pasa entero y era lo primero, la de fuera pasa con él. */
+const enteraMetida: fc.Arbitrary<Trozo> = fc
+  .record({ antes: fc.integer({ min: 0, max: 2 }), suya: entera, detras: fc.integer({ min: 0, max: 2 }) })
+  .map(
+    ({ antes, suya, detras }) =>
+      (decir) =>
+        `<em>${[antes === 0 ? '' : decir(antes), suya(decir), detras === 0 ? '' : decir(detras)].filter((uno) => uno !== '').join(' ')}</em>`,
+  );
+
 const parrafo: fc.Arbitrary<string> = fc
   .array(
     fc.oneof(
@@ -86,6 +95,7 @@ const parrafo: fc.Arbitrary<string> = fc
       { arbitrary: enlace, weight: 3 },
       { arbitrary: metida, weight: 2 },
       { arbitrary: entera, weight: 2 },
+      { arbitrary: enteraMetida, weight: 2 },
     ),
     { minLength: 1, maxLength: 14 },
   )

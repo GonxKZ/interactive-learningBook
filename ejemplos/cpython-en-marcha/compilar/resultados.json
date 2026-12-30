@@ -1,8 +1,8 @@
 {
   "id": "cpython-en-marcha/compilar",
-  "huella": "2154507483af6220457982cca188ae1d693b49c83ca2b4162ce2f2f88483d15f",
+  "huella": "b2c09b3d85fe612ab04ce7cd7b87d184a1ad4d703b2aaa6a1c7a784dd8af3efc",
   "huellas": {
-    "manifiesto": "020a76dec61404720d45ae7383a80bf9d4d1e88fcbaa06c8ad0d87e2dcc85fb6",
+    "manifiesto": "9ba56096c5620fb56681dfeea8724a69363db55713fab5dd89d137825e5d9b9d",
     "archivos": [
       {
         "nombre": "compilar.py",
@@ -19,10 +19,14 @@
       {
         "nombre": "guardar.py",
         "huella": "675de8d074a378e4638865168c07d5d3dc21b04014b444a7eb3f93e15fbc89ee"
+      },
+      {
+        "nombre": "preguntas.py",
+        "huella": "4b73f3656cd2ee478967b59ab1150addec2f26c2b78630369c70ce5912dbf40c"
       }
     ]
   },
-  "ejecutado": "2026-12-30T12:33:55.461Z",
+  "ejecutado": "2026-12-30T13:50:51.848Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -59,6 +63,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "[la primera vez] en el archivo pone if x > 2 * 3:\n   # created '__pycache__/mitad.cpython-314.pyc'\n   mitad(7) da 3.5\n   versión 3627 y detrás b'\\r\\n' · marcas 0\n   la hora es la del texto, en segundos: True\n   y el tamaño también: True 66\n   lo demás es el código de <module> con el de mitad dentro\n[otra vez] en el archivo pone if x > 2 * 3:\n   # __pycache__/mitad.cpython-314.pyc matches mitad.py\n   mitad(7) da 3.5\n[cambiada en el mismo segundo] en el archivo pone if x > 2 * 4:\n   # __pycache__/mitad.cpython-314.pyc matches mitad.py\n   mitad(7) da 3.5\n[guardada otra vez un minuto después] en el archivo pone if x > 2 * 4:\n   # bytecode is stale for 'mitad'\n   # created '__pycache__/mitad.cpython-314.pyc'\n   mitad(7) da 0\n",
+      "errores": ""
+    },
+    {
+      "id": "preguntas",
+      "orden": "python3 preguntas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[el texto]\nun archivo vacío: ['RESUME', 'LOAD_CONST None', 'RETURN_VALUE'] 6 bytes\n24 * 60 * 60: ['RESUME', 'LOAD_CONST 86400', 'RETURN_VALUE']\nx>2*3 da las mismas piezas: True\nx>=2 y returnx: ['x', '>=', '2'] ['returnx']\n3 > if: ['3', '>', 'if']\ncon 1 por nivel, los mismos bytes: True\ncon 2 por nivel, los mismos bytes: True\ncon 8 por nivel, los mismos bytes: True\nTabError: inconsistent use of tabs and spaces in indentation (mitad.py, line 3)\n[los nombres]\nUnboundLocalError: cannot access local variable 'total' where it is not associated with a value\ncon un nombre largo, los mismos bytes: True ('distancia_recorrida_en_metros',)\nuna que no se lee: ('x', 'sobra') ['LOAD_FAST x', 'STORE_FAST sobra']\nLIMITE: LOAD_GLOBAL LIMITE ('LIMITE',)\np.x: ('x',)\nprint: ('print',)\n[las cuentas]\n0.1 * 3 * 5 da 1.5000000000000002 y 0.1 * 15 da 1.5\n'=' * 4096, hecha al compilar: True\n'=' * 4097, hecha al compilar: False\ncon un -6: LOAD_CONST -6\nx > 6 and x < 3 se queda: True\nif False y if 0, los mismos bytes: True\n[la respuesta]\nde 6, de 6.5 y de 8: 0 3.25 4.0\ncon //: ['0b 02']\nTypeError: unsupported operand type(s) for +: 'NoneType' and 'int'\nconstantes: ('hola', 1.5, 300, None)\ncon la lista vacía, mitad(7) da 3.5\n[sin el archivo]\n  File \"mitad.py\", line 2, in mitad\n    if x > 2 * 3:\n       ^^^^^^^^^\nTypeError: '>' not supported between instances of 'str' and 'int'\nya no está mitad.py:\n  File \"mitad.py\", line 2, in mitad\nTypeError: '>' not supported between instances of 'str' and 'int'\n",
       "errores": ""
     }
   ]

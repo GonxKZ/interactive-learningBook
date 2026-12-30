@@ -1,7 +1,7 @@
 {
   "id": "cpython-en-marcha/compilar",
   "titulo": "Lo que queda en cada etapa al compilar una función, con diecisiete maneras de escribirla",
-  "archivos": ["compilar.py", "llamar.py", "saltos.py", "guardar.py"],
+  "archivos": ["compilar.py", "llamar.py", "saltos.py", "guardar.py", "preguntas.py"],
   "pasos": [
     {
       "id": "etapas",
@@ -37,6 +37,15 @@
       "espera": {
         "clase": "exito",
         "salida": { "contiene": "bytecode is stale for 'mitad'" }
+      }
+    },
+    {
+      "id": "preguntas",
+      "titulo": "Lo que se cuenta al lado de cada pieza",
+      "orden": "python3 preguntas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "con la lista vacía, mitad(7) da 3.5" }
       }
     }
   ],

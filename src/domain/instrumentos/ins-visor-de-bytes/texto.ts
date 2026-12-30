@@ -1,5 +1,5 @@
 /** De caracteres a bytes y de bytes a caracteres, en UTF-8 y en Latin-1. */
-import { escribirMarcado } from '#dominio/texto/marcado.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 export interface Caracter {
   readonly texto: string;
@@ -104,8 +104,7 @@ const conControles = (texto: string): string =>
   texto.replace(/\p{Cc}/gu, (control) => `‹${(control.codePointAt(0) ?? 0).toString(16).padStart(2, '0')}›`);
 
 /** Un texto listo para enseñarse, con los signos que el libro leería como marcas protegidos. */
-export const visible = (texto: string): string =>
-  escribirMarcado([{ clase: 'texto', texto: conControles(texto) }]);
+export const visible = (texto: string): string => literal(conControles(texto));
 
 /** Un carácter solo en su casilla: el espacio se ve, y un acento suelto se apoya en un círculo. */
 export function unaLetra(texto: string): string {

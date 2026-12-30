@@ -80,8 +80,8 @@ El libro no está acabado, y se puede leer desde la primera página. Esto es lo 
 | Parte | Hecho | Lo que falta |
 |---|---|---|
 | Capítulos | Los 292, con sus programas, citas y ejercicios | Ampliar unos 50 que se quedan cortos |
-| Láminas que se levantan del papel | 324 de 358 | 34 enseñan de momento sus piezas en texto |
-| Láminas en las que cada pieza cuenta todo lo suyo | 76 de 358 | Las demás llevan una ficha corta por pieza |
+| Láminas que se levantan del papel | 326 de 358 | 32 enseñan de momento sus piezas en texto |
+| Láminas en las que cada pieza cuenta todo lo suyo | 79 de 358 | Las demás llevan una ficha corta por pieza |
 | Simuladores que se manejan en la página | 241 de 378 | 137. En su sitio, la página dice que falta |
 | Mitos, historia, glosario y biblioteca | Los 21 mitos, la cronología y las fichas de las 1840 obras | Repasarlo todo otra vez al final |
 

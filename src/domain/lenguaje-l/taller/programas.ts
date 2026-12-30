@@ -118,7 +118,7 @@ regla sale(p: Particula, dt: Num) -> Particula {
     };
 }`;
 
-const VIENTO = `# Una función que devuelve otra: cada viento lleva su fuerza.
+const VIENTO = `# Devuelve una función que recuerda su fuerza.
 fn viento(fuerza: Num) -> fn(Num) -> Num {
     devuelve fn(altura: Num) -> Num {
         devuelve fuerza * (altura / LADO - 0.5);

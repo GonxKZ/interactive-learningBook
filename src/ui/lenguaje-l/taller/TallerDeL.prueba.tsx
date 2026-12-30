@@ -7,6 +7,7 @@ import { empezar, reducir, type AccionDeTaller } from './estado.ts';
 import { repartirParticulas } from './reparto.ts';
 import { simular } from './simulacion.ts';
 import { programaDelTaller, TallerDeL } from './TallerDeL.tsx';
+import { Trozo } from './Trozo.tsx';
 
 /** Las letras de la página, sin etiquetas. */
 const letras = (html: string): string =>
@@ -58,6 +59,46 @@ describe('el taller, impreso y sin ponerse en marcha', () => {
     expect(html).toMatch(/data-hoja="navegador" data-abierta="true"/u);
     expect(html).not.toContain('tl-lenguetas');
     expect(() => renderToStaticMarkup(<TallerDeL programa="otro" />)).toThrow('«otro»');
+  });
+});
+
+describe('lo que se dice del trozo elegido', () => {
+  const alElegir = (id: string, elegido: string): string => {
+    const estado = empezar({ ...programaDelTaller(id), elegido }, 'llvm');
+    const observacion = simular(estado.programa.comprobado, repartirParticulas(100)).observar(
+      estado.siguiendo,
+    );
+    const html = renderToStaticMarkup(
+      <Trozo
+        estado={estado}
+        observacion={observacion}
+        hojas={[]}
+        cambios={new Map()}
+        hacer={() => undefined}
+      />,
+    );
+    return letras(html).trim();
+  };
+
+  it('de una cuenta, lo que vale en la partícula que se sigue', () => {
+    expect(alElegir('cuadrado', 'cuadrado(n)')).toBe(
+      'cuadrado(n) Llama a una función. En la partícula 7 vale 49. Su tipo es Ent.',
+    );
+  });
+
+  it('de una función o de una estructura, solo el tipo', () => {
+    expect(alElegir('viento', 'viento(30.0)')).toBe(
+      'viento(30.0) Llama a una función. Su tipo es fn(Num) -> Num.',
+    );
+    const { fuente } = programaDelTaller('cuadrado');
+    const copia = fuente.slice(fuente.indexOf('p con {'), fuente.indexOf('};') + 1);
+    expect(alElegir('cuadrado', copia)).toMatch(/Una copia con algo cambiado\. Su tipo es Particula\.$/u);
+  });
+
+  it('de donde no se ha pasado, que no se ha pasado', () => {
+    expect(alElegir('rebotan', '-p.vy * REBOTE')).toContain(
+      'En este paso, la partícula 7 no pasa por aquí. Su tipo es Num.',
+    );
   });
 });
 

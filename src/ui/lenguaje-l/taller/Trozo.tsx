@@ -81,15 +81,16 @@ function LoQueVale({ estado, observacion }: PropsDeTrozo): ReactElement {
   return (
     <>
       <Marcado texto={suyo.glosa} />{' '}
-      {visto === undefined ? (
-        !SE_DECLARAN.has(buscar(programa.arbol, elegido).nodo.clase) &&
-        `En este paso, la partícula ${siguiendo} no pasa por aquí.`
-      ) : (
-        <>
-          En la partícula {siguiendo} vale <b className="tl-dato">{escribirCorto(visto.valor)}</b>
-          {visto.veces > 1 && `, la última de ${visto.veces} veces`}.
-        </>
-      )}{' '}
+      {visto === undefined
+        ? !SE_DECLARAN.has(buscar(programa.arbol, elegido).nodo.clase) &&
+          `En este paso, la partícula ${siguiendo} no pasa por aquí.`
+        : // De una estructura, de una función o de nada no se dice cuánto vale: basta con el tipo.
+          typeof visto.valor !== 'object' && (
+            <>
+              En la partícula {siguiendo} vale <b className="tl-dato">{escribirCorto(visto.valor)}</b>
+              {visto.veces > 1 && `, la última de ${visto.veces} veces`}.
+            </>
+          )}{' '}
       Su tipo es <code>{suyo.margen}</code>.
     </>
   );

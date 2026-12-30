@@ -20,7 +20,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Quien sabe L lee aquí que, si la partícula está por debajo del suelo y sigue bajando, hay que hacer algo. En el archivo no pone eso. Hay 31 números, uno por carácter, y ninguno dice si con él empieza una palabra o se acaba. La `s` es un 115, la `i` es un 105 y cada espacio es un 32.',
-          'Partir la línea es averiguar dónde van los cortes. Lo hace [el autómata](automata) leyendo los caracteres de uno en uno, de izquierda a derecha, y sin saber nada de partículas ni de suelos.',
+          'Partir la línea es averiguar dónde van los cortes. Lo hace [el autómata](automata) [leyendo los caracteres de uno en uno](caso:cortar-la-linea), de izquierda a derecha, y sin saber nada de partículas ni de suelos.',
         ],
       },
       {

@@ -200,8 +200,8 @@ function automata(estado: Estado): readonly Solido[] {
 
 const HONDO = 2.8;
 const enZ = (clase: Clase): number => 3.8 + CLASES.indexOf(clase) * HONDO;
-/** Donde se apoya lo que dice L, delante de todos los surcos. */
-const DELANTE = enZ('símbolo') + 5.4;
+/** Donde se apoya lo que dice L, delante de todos los surcos y sin tapar el último. */
+const DELANTE = enZ('símbolo') + 10.2;
 /** Los surcos asoman por la izquierda para llevar su nombre, y así ninguna ficha le cae encima. */
 const ASOMA = 5;
 /** Lo que ocupa cada nombre, en cuerpos. Con esto empiezan todos en el mismo sitio. */
@@ -241,18 +241,26 @@ function mirada(de: Ficha, a: Ficha, aparte: Pick<Solido, 'aparte' | 'turno'>): 
   return flecha(`mira-${String(a.desde)}`, a.pieza, sale, llega, { arco: 0.8, radio: 0.12 }, aparte);
 }
 
+/** Una frase partida por el espacio que deja los dos renglones más parecidos. */
+function enDosRenglones(frase: string): readonly [string, string] {
+  const deSobra = (corte: number): number => Math.abs(corte - frase.length / 2);
+  const [corte = frase.length] = Array.from(frase.matchAll(/ /gu), ({ index }) => index).toSorted(
+    (a, b) => deSobra(a) - deSobra(b),
+  );
+  return [frase.slice(0, corte), frase.slice(corte + 1)];
+}
 /** Lo que dice L, en un letrero inclinado hacia quien lee, con su pie detrás. */
 function aviso(pieza: string, dice: string): readonly Solido[] {
-  const cuerpo = 2.05;
+  const renglones = enDosRenglones(dice);
   // Esta letra ocupa menos de medio cuerpo por carácter, contando los espacios.
-  const mide: V3 = [dice.length * 0.38 * cuerpo + 2.2, 0.3, 3.1];
-  const letrero = caja('aviso', pieza, [0, 0.3, DELANTE], mide, 'papel', {
+  const ancho = Math.max(...renglones.map((uno) => uno.length)) * 0.43 * CUERPO + 2.4;
+  const letrero = caja('aviso', pieza, [0, 0.3, DELANTE], [ancho, 0.3, 6.4], 'papel', {
     luz: 0.6,
-    impresos: [letra(dice, cuerpo, [0, 0], { letra: 'interfaz' })],
+    impresos: renglones.map((uno, i) => letra(uno, CUERPO, [0, i * 2.9 - 1.45], { letra: 'interfaz' })),
   });
   return [
     enCuesta(letrero),
-    caja('pie-del-aviso', pieza, [0, 0, DELANTE - 1.9], [mide[0] * 0.6, 1.1, 0.4], 'aluminio'),
+    caja('pie-del-aviso', pieza, [0, 0, DELANTE - 4.2], [ancho * 0.6, 2.7, 0.4], 'aluminio'),
   ];
 }
 

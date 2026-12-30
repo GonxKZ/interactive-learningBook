@@ -1,0 +1,47 @@
+name: Rendimiento
+
+# Cuánto tarda y pesa el libro de una rama, en una máquina que va siempre a la misma velocidad:
+#   gh workflow run rendimiento.yml -f rama=main
+on:
+  workflow_dispatch:
+    inputs:
+      rama:
+        description: La rama o el commit que se mide
+        required: true
+      paginas:
+        description: Qué páginas, separadas por espacios. Sin nada, unas cuantas de cada clase
+        default: ''
+
+run-name: Rendimiento de ${{ inputs.rama }}
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  medir:
+    name: Rendimiento
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.rama }}
+      - uses: ./.github/actions/preparar
+      - run: pnpm build
+      # Lo que se escribe en el formulario llega como variable: así nunca se ejecuta como parte de la orden.
+      - shell: bash
+        env:
+          PAGINAS: ${{ inputs.paginas }}
+        run: |
+          read -ra cuales <<<"$PAGINAS"
+          pnpm rendimiento "${cuales[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rendimiento
+          path: reports/rendimiento
+          if-no-files-found: ignore
+          retention-days: 30

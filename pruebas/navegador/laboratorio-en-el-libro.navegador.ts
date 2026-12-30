@@ -33,13 +33,33 @@ ${PARRAFO}
 
 ${PARRAFO}
 `;
+/** Una escena sin pregunta ni ajustes, en un ejercicio con un enunciado de un renglón. */
+const EJERCICIO = `import Mesa from '#ui/laboratorio/Mesa.astro';
+
+<Ejercicio id="a-la-vez" titulo="Los dos a la vez" tipo="instrumento">
+
+Consigue que no se pierda ninguna suma.
+
+<Mesa mesa="ins-muestra" escena="con-y-sin" />
+
+<Solucion>
+
+Con el cerrojo.
+
+</Solucion>
+
+</Ejercicio>
+`;
 const ESCENAS = ['libre', 'con-y-sin'] as const;
 const CON_SOLAPA = 'elige-el-orden';
 
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);
-  const { bien, avisos } = await construir('laboratorio-en-el-libro', { 'v2/procesos.mdx': CAPITULO });
+  const { bien, avisos } = await construir('laboratorio-en-el-libro', {
+    'v2/procesos.mdx': CAPITULO,
+    'v2/hilos.mdx': EJERCICIO,
+  });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(
     fileURLToPath(new URL('../../.cache/construccion/laboratorio-en-el-libro/dist/', import.meta.url)),
@@ -225,6 +245,68 @@ test('la marca de la rueda no asoma en la página de antes', async ({ page }) =>
     return suya.getBoundingClientRect().top + marca - pie.getBoundingClientRect().top;
   });
   expect(asoma).toBeGreaterThanOrEqual(0);
+});
+
+/**
+ * Pone delante del simulador un hueco cada vez más alto, y dice a qué alturas se va entero a la página siguiente aunque en
+ * esta quepan su título y lo primero que lleva. `primero` es lo que tiene que caber.
+ */
+const seVaEntero = (marco: Locator, primero: string) =>
+  marco.evaluate((suyo, cual) => {
+    const paginas = suyo.closest('.paginas');
+    const titulo = suyo.querySelector('.banco__titulo');
+    const cosa = suyo.querySelector(cual);
+    if (paginas === null || titulo === null || cosa === null) throw new Error('Le falta algo a la lámina');
+    const { columnWidth, columnGap, paddingTop, paddingBottom } = getComputedStyle(paginas);
+    const caja = paginas.getBoundingClientRect();
+    const [cima, pie] = [caja.top + parseFloat(paddingTop), caja.bottom - parseFloat(paddingBottom)];
+    const paso = parseFloat(columnWidth) + parseFloat(columnGap);
+    const trozos = (una: Element): readonly DOMRect[] =>
+      [...una.getClientRects()].filter(({ width }) => width > 0);
+    const hueco = document.createElement('div');
+    suyo.before(hueco);
+    const pasos = Array.from({ length: 16 }, (_, i) => {
+      hueco.style.blockSize = `${((i + 1) * (pie - cima)) / 17}px`;
+      const [acaba, empieza, suya] = [trozos(hueco).at(-1), trozos(titulo)[0], trozos(cosa)[0]];
+      if (acaba === undefined || empieza === undefined || suya === undefined) throw new Error('No se ve');
+      const juntos = Math.abs(suya.left - empieza.left) < paso / 2 && suya.bottom > empieza.top;
+      return {
+        sobra: Math.round(pie - acaba.bottom),
+        pide: juntos ? suya.bottom - empieza.top : 0,
+        saltan: empieza.left - acaba.left > paso / 2,
+      };
+    });
+    hueco.remove();
+    // Lo que separa al simulador del texto de antes, con algo de más.
+    const aire = 40;
+    const pide = Math.max(...pasos.map((uno) => uno.pide));
+    if (pide === 0) throw new Error('Su título y lo primero que lleva no van nunca juntos');
+    return pasos.flatMap(({ sobra, saltan }) =>
+      saltan && sobra > pide + aire ? [`sobran ${sobra} px y pide ${Math.round(pide)}`] : [],
+    );
+  }, primero);
+
+for (const [ancho, alto] of [
+  [1366, 768],
+  [390, 844],
+] as const) {
+  test(`a ${ancho} × ${alto}, un simulador con pregunta o con ajustes empieza en la página del texto que lo presenta`, async ({
+    page,
+  }) => {
+    await abrir(page, ancho, alto);
+    const marco = (escena: string): Locator => page.locator(`.banco-marco[data-escena="${escena}"]`);
+    expect(await seVaEntero(marco('libre'), '.banco-ajuste')).toEqual([]);
+    expect(await seVaEntero(marco(CON_SOLAPA), '.banco-apuesta__opciones > li')).toEqual([]);
+  });
+}
+
+test('en un ejercicio, el título del simulador se queda con el enunciado, y el dibujo puede ir enfrente', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/libro/hilos/`);
+  await page.evaluate(() => document.fonts.ready);
+  expect(await seVaEntero(page.locator('.ed-ejercicio .banco-marco'), '.banco__invitacion')).toEqual([]);
 });
 
 /** Qué renglones de la respuesta se ven ahora, y en cuántas páginas cae la solapa. */

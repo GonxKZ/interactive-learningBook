@@ -1,0 +1,12 @@
+---
+/** Las escenas del flujo, cada una como sale en el capítulo. */
+import { mesaDelFlujo } from '#dominio/instrumentos/ins-flujo-y-corte/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-flujo">
+  <h2 id="muestra-flujo">El agua que cabe</h2>
+  {mesaDelFlujo.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelFlujo.ficha.id} escena={id} />
+  ))}
+</section>

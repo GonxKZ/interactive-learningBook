@@ -791,7 +791,7 @@ class Levantable {
     this.visto = {
       clave,
       bultos: bultosDe(solidos, despiece, mirada),
-      letras: () => (letras ??= letrasALaVista(solidos, despiece, mirada)),
+      letras: () => (letras ??= letrasALaVista(solidos, despiece, mirada, SE_QUITA)),
     };
     return this.visto;
   }
@@ -1004,7 +1004,7 @@ class Levantable {
     if (aire === null) return null;
     const justo = aire.escena.piezaEn(x, y);
     const { pieza: mirada, nivel = 0 } = this.paradaDe(this.sitio) ?? {};
-    const bultos = this.bultos(aire);
+    const { bultos } = this.loQueSeVe(aire);
     if (justo !== null && justo.nivel < nivel && mirada !== undefined) {
       // Lo mismo, visto un nivel más arriba: la fila entera es también la línea de palabra que se está mirando.
       const { left, top } = aire.marco.getBoundingClientRect();

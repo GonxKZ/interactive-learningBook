@@ -137,7 +137,6 @@ describe('dónde se escribe el nombre de la pieza que se mira', () => {
     it('sale por donde no hay letra', () => {
       const [arriba] = cerco;
       const nombre = nombrar(que, [chip], PAGINA, arriba === undefined ? [] : [arriba]);
-      expect(nombre.tacha).toBe(0);
       expect(nombre.linea?.[1][1]).toBeGreaterThan(130);
     });
 
@@ -151,16 +150,27 @@ describe('dónde se escribe el nombre de la pieza que se mira', () => {
       expect(veces).toBe(0);
       const nombre = nombrar({ ...que, otras }, [chip], PAGINA, cerco);
       expect(veces).toBe(1);
-      expect(nombre).toMatchObject({ tacha: 0, tapa: 0 });
+      expect(nombre.tapa).toBe(0);
       expect(nombre.linea?.[0]).toEqual([168, 130]);
     });
 
-    it('si por ninguno se puede, se queda en el suyo y dice cuánto tacha', () => {
+    it('si por ninguno se puede, no lleva línea', () => {
       const otras = (): readonly Ancla[] => [ancla(130, 131), ancla(131, 130)];
       const nombre = nombrar({ ...que, otras }, [chip], PAGINA, cerco);
-      expect(nombre.linea?.[0]).toEqual([130, 130]);
-      expect(nombre.tacha).toBeGreaterThan(0);
+      expect(nombre).toMatchObject({ rumbo: null, linea: null, tapa: 0 });
+      expect(enLaPagina(nombre, PAGINA)).toBe(true);
       expect(nombrar({ ...que, otras: () => [] }, [chip], PAGINA, cerco)).toEqual(nombre);
+    });
+
+    it('antes tapa un trozo de otra pieza que tacha una letra', () => {
+      // Alrededor, otra pieza. Encima de la suya, un letrero de lado a lado: por arriba no se sale sin tacharlo.
+      const otra = bulto('placa', [0, 0, 260, 247]);
+      const nombre = nombrar(que, [otra, chip], PAGINA, [texto(20, 80, 240, 96), texto(20, 200, 240, 216)]);
+      const [desde, hasta] = nombre.linea ?? [];
+      expect(desde).toEqual([130, 130]);
+      const [y0, y1] = [130, hasta?.[1] ?? 0].toSorted((a, b) => a - b);
+      expect(y0).toBeGreaterThan(96);
+      expect(y1).toBeLessThan(200);
     });
 
     it('y arrimado al borde, tampoco', () => {
@@ -170,8 +180,8 @@ describe('dónde se escribe el nombre de la pieza que se mira', () => {
       const [, [hx, hy] = [0, 0]] = libre.linea ?? [];
       const [mx, my] = [(130 + hx) / 2, (110 + hy) / 2];
       const nombre = nombrar(pedido, [enorme], PAGINA, [texto(mx - 8, my - 8, mx + 8, my + 8)]);
-      expect(libre.tacha).toBe(0);
-      expect(nombre.tacha).toBe(0);
+      expect(libre.linea).not.toBeNull();
+      expect(nombre.linea).not.toBeNull();
       expect(nombre.caja).not.toEqual(libre.caja);
       expect(nombre.tapa).toBeLessThan(0.25);
     });

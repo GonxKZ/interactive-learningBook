@@ -10,8 +10,9 @@ import { conSuMontaje } from '#dominio/libro/con-su-montaje.ts';
 import { conPasoAdelante } from '#dominio/libro/encuadre.ts';
 import { PAPELES } from '#dominio/libro/estampas.ts';
 import { leerMontaje } from '#dominio/libro/estados.ts';
+import { SE_QUITA } from '#dominio/libro/legible.ts';
 import { letrasALaVista } from '#dominio/libro/letras-a-la-vista.ts';
-import { anclasDe, bultosDe, duenoDe, miradaDe } from '#dominio/libro/llamadas.ts';
+import { anclasDe, bultosDe, duenoDe, miradaDe, tachados } from '#dominio/libro/llamadas.ts';
 import type { Ancla } from '#dominio/libro/llamadas.ts';
 import { medidasDelNombre, nombrar, paginaDeNombres } from '#dominio/libro/nombrar.ts';
 import { planoDe } from '#dominio/libro/plano.ts';
@@ -55,8 +56,9 @@ function defectos({ piezas }: Lamina, guion: Guion): readonly string[] {
           ? [{ quien: duenoDe(pieza, [suyo.x, suyo.y], bultos), en: [suyo.x, suyo.y] }]
           : otras();
         const medidas = medidasDelNombre(nombres.get(pieza) ?? '', letra);
-        const letras = letrasALaVista(solidos, despiece, mirada);
-        const { caja, tapa, tacha } = nombrar({ pieza, medidas, anclas, otras }, bultos, pagina, letras);
+        const letras = letrasALaVista(solidos, despiece, mirada, SE_QUITA);
+        const { caja, tapa, linea } = nombrar({ pieza, medidas, anclas, otras }, bultos, pagina, letras);
+        const tacha = linea === null ? 0 : tachados(...linea, letras);
         const [x0, y0, x1, y1] = caja;
         return [
           x0 < 0 || y0 < 0 || x1 > ancho || y1 > alto ? `${donde}, se sale` : '',

@@ -10,6 +10,7 @@ import type {
 } from '#dominio/laboratorios/lab02/cache/tipos.ts';
 import { conjuntosDe, lineasDe } from '#dominio/laboratorios/lab02/comun/cache.ts';
 import type { Escritura, Inclusion, Nivel, Reemplazo } from '#dominio/laboratorios/lab02/comun/cache.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 import type { Ajuste } from '#ui/laboratorio/vista.ts';
 
 type Mesa = ConfiguracionDeMesa;
@@ -168,7 +169,7 @@ const LECTURAS = 40;
 function leerLecturas(escrito: string): readonly number[] | { readonly error: string } {
   const trozos = escrito.split(/[\s,;]+/u).filter((trozo) => trozo !== '');
   const malo = trozos.find((trozo) => !/^\d+$/u.test(trozo) || Number(trozo) >= ELEMENTOS);
-  if (malo !== undefined) return { error: `«${malo}» no es un número del 0 al ${ELEMENTOS - 1}.` };
+  if (malo !== undefined) return { error: `«${literal(malo)}» no es un número del 0 al ${ELEMENTOS - 1}.` };
   if (trozos.length === 0) return { error: 'Escribe al menos un número.' };
   if (trozos.length > LECTURAS) return { error: `Caben ${LECTURAS} lecturas, y hay ${trozos.length}.` };
   return trozos.map(Number);

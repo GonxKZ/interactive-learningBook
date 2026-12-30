@@ -2,6 +2,7 @@
 import { nombreDePolitica } from '#dominio/laboratorios/lab03/reemplazo/textos.ts';
 import { PAGINA_MAXIMA, POLITICAS } from '#dominio/laboratorios/lab03/reemplazo/tipos.ts';
 import type { ConfiguracionDeReemplazo, Peticion } from '#dominio/laboratorios/lab03/reemplazo/tipos.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 import type { Ajuste } from '#ui/laboratorio/vista.ts';
 
 const PETICIONES_MAXIMAS = 24;
@@ -19,7 +20,7 @@ export function leerPeticiones(texto: string): readonly Peticion[] | { readonly 
     const pagina = Number(leida?.[1]);
     if (leida === null || pagina > PAGINA_MAXIMA)
       return {
-        error: `«${parte}» no es una página: escribe un número hasta el ${PAGINA_MAXIMA}, como 3 o 3w.`,
+        error: `«${literal(parte)}» no es una página: escribe un número hasta el ${PAGINA_MAXIMA}, como 3 o 3w.`,
       };
     peticiones.push({ pagina, escritura: leida[2] !== '' });
   }

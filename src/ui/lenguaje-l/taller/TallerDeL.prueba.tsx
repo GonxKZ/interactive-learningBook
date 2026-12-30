@@ -118,7 +118,9 @@ describe('lo que se lee debajo del programa', () => {
   });
 
   it('con un programa del lector, dice lo que ha escrito o dónde mirar', () => {
-    expect(trasHacer('viento', [escribir('viento', '+ ', '+  ')])).toContain('En la otra página se ve');
+    expect(trasHacer('viento', [escribir('viento', '+ ', '+  ')])).toContain(
+      'cada etapa dice si en ella ha cambiado algo',
+    );
     const saluda = 'fn principal() { escribe("hola"); escribe(texto(3)); }\n#';
     expect(trasHacer('cuadrado', [escribir('cuadrado', '#', saluda)])).toContain(
       'El programa ha escrito hola · 3.',

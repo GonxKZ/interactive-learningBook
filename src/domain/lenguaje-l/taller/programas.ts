@@ -9,7 +9,7 @@ export interface Variacion {
   readonly cambia: readonly (readonly [de: string, a: string])[];
   /** El trozo que queda elegido, que es donde se ve la diferencia. */
   readonly elegido: string;
-  /** Qué ha pasado en las hojas y en la caja. Cabe en tres renglones. */
+  /** Qué ha pasado en las etapas y en la caja. Cabe en tres renglones. */
   readonly queHaPasado: string;
   /** Si solo se nota con las partículas en el sitio del que salieron: las que ya se han parado no se enteran. */
   readonly desdeElPrincipio?: true;
@@ -171,7 +171,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
         cambia: [['n * n', 'n + n']],
         elegido: 'n + n',
         queHaPasado:
-          'La curva se cae y queda una recta casi en el suelo, porque 100 por 100 son 10 000 y 100 más 100, solo 200. En cada hoja ha cambiado la instrucción que hace la cuenta.',
+          'La curva se cae y queda una recta casi en el suelo, porque 100 por 100 son 10 000 y 100 más 100 no pasa de 200. En cada etapa solo ha cambiado la instrucción que hace la cuenta.',
       },
       {
         id: 'no-cabe',
@@ -207,7 +207,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
         cambia: [['G = 9.8', 'G = 1.62']],
         elegido: '1.62',
         queHaPasado:
-          'En la Luna todo pesa seis veces menos. En las hojas solo cambia la constante, y en x86-64 ni eso, porque ahí las instrucciones la leen de la memoria.',
+          'En la Luna todo pesa unas seis veces menos. En las etapas solo cambia la constante, y en x86-64 ni eso, porque ahí las instrucciones la leen de la memoria.',
       },
       {
         id: 'sin-perder',
@@ -216,7 +216,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
         cambia: [['REBOTE = 0.8', 'REBOTE = 1.0']],
         elegido: '-p.vy * REBOTE',
         queHaPasado:
-          'Ahora el suelo devuelve toda la velocidad y no se paran nunca. El producto por 1.0 sigue en todas las hojas, aunque no sirva de nada, porque nadie ha pasado a quitarlo.',
+          'Ahora el suelo devuelve toda la velocidad y no se paran nunca. El producto por 1.0 sigue en todas las etapas, aunque no sirva de nada, porque nadie ha pasado a quitarlo.',
       },
     ],
   },
@@ -290,7 +290,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
         cambia: [['viento(30.0)', 'viento(-30.0)']],
         elegido: 'viento(-30.0)',
         queHaPasado:
-          'Arriba sopla ahora hacia la izquierda y abajo hacia la derecha. En las hojas aparece una instrucción de más, la que cambia el signo de 30.0.',
+          'Arriba sopla ahora hacia la izquierda y abajo hacia la derecha. En cada etapa aparece una instrucción de más, la que cambia el signo de 30.0.',
       },
     ],
   },
@@ -306,7 +306,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
         cambia: [['p.id % 10)', 'p.id % 10 + 1)']],
         elegido: '100 / (p.id % 10 + 1)',
         queHaPasado:
-          'Sumando 1, el divisor va de 1 a 10 y ya no se para ninguna. La comprobación sigue en las hojas: el compilador no sabe que `p.id` nunca es negativo, y con -1 saldría cero.',
+          'Sumando 1, el divisor va de 1 a 10 y ya no se para ninguna. La comprobación sigue en todas las etapas: el compilador no sabe que `p.id` nunca es negativo, y con -1 saldría cero.',
       },
       {
         id: 'decimales',

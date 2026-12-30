@@ -1,8 +1,8 @@
 /**
  * Lo que se lee de cada pieza. Las casillas salen de `colas-de-prioridad/monticulo`, las comparaciones de `niveles` y de
- * `construir`, y los ciclos, de `aridad`, con las dos filas que eligen al menor hermano sin saltar. Lo que contesta una cola
- * vacía está probado con `std::priority_queue`, la de GCC 15, y cuántos se quedan donde caen, contado con un millón de números
- * al azar.
+ * `construir`, y los ciclos, de `aridad`. Lo que contesta una cola vacía está probado con `std::priority_queue`, la de GCC
+ * 15.2: sin opciones se para, y de `-O1` a `-O3` contesta el último que ha salido, si han salido los doce. Cuántos se quedan
+ * donde caen está contado con un millón de números al azar.
  */
 import type { Relato } from '#dominio/anatomia/relato.ts';
 
@@ -18,7 +18,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Doce números en un array, mirados como si fueran un árbol. [El primero](dos/raiz) está arriba, de él cuelgan los dos siguientes, de esos dos los cuatro que van detrás, y así hasta que se acaban.',
-          'El árbol de alambre no está en la memoria. Solo están las doce casillas de abajo, y quién cuelga de quién [se calcula](caso:de-padre-en-padre).',
+          'El árbol no está en la memoria. Solo están las doce casillas de abajo, y quién cuelga de quién [se calcula](caso:de-padre-en-padre).',
         ],
       },
       {
@@ -36,7 +36,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si ya están todos',
         parrafos: [
-          'No hace falta meterlos de uno en uno, porque [se pueden dejar como estén](caso:todos-de-golpe) e ir corrigiendo a cada padre, empezando por el último. Con un millón de números al azar sale a 0,74 intercambios por número, cuando metiéndolos son 1,28, y si vienen de mayor a menor la diferencia es enorme, uno por número contra casi dieciocho.',
+          'Doce números que ya están en un array no hay que meterlos de uno en uno, porque [se pueden dejar como estén](caso:todos-de-golpe) e ir corrigiendo a cada padre, empezando por el último. Con un millón al azar sale a 0,74 intercambios por número, cuando metiéndolos son 1,28. Si vienen de mayor a menor la diferencia es enorme, uno por número contra casi dieciocho.',
         ],
       },
       {
@@ -52,19 +52,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La casilla 0, con el 3. Cualquier otro número tiene encima a uno que no es mayor que él, ese tiene encima a otro, y siguiendo se llega siempre aquí. El menor de todos no puede estar en ningún otro sitio, así que para saber cuál es basta con leer una casilla.',
+          'Cualquier otro número tiene encima a uno que no es mayor que él, ese tiene encima a otro, y siguiendo se llega siempre a la casilla 0. El menor de todos no puede estar en ningún otro sitio, así que para saber cuál es basta con leer una casilla.',
         ],
       },
       {
         titulo: 'Cuando se va',
         parrafos: [
-          'Queda un hueco delante. Correr a los demás una casilla no vale, porque a casi todos les tocaría otro padre y habría que volver a empezar. Lo que se puede quitar sin que cambie nada es [la última](dos/ultimo), de modo que [se vacía esa](caso:sacar), y al número que había en ella se le busca un sitio empezando por aquí.',
+          'Al sacar el 3 queda un hueco delante. Correr a los demás una casilla no vale, porque a casi todos les tocaría otro padre y habría que volver a empezar. La única que se puede quitar sin que cambie nada es [la última](dos/ultimo), de modo que [se vacía esa](caso:sacar), y al número que había en ella se le busca un sitio empezando por aquí.',
         ],
       },
       {
         titulo: 'Preguntarle a una cola vacía',
         parrafos: [
-          '[Al sacar el último](caso:el-ultimo-que-queda) ya no hay casilla 0 que leer, y `std::priority_queue` no avisa. Le he pedido el menor a una cola recién vaciada y me ha contestado 0, que nadie había metido, y al pedírselo a otra que no se había usado nunca el programa se ha caído. Antes hay que mirar si está vacía.',
+          '[Al sacar el último](caso:el-ultimo-que-queda) ya no hay ningún número que leer, y `std::priority_queue` no siempre avisa. Si se compila sin optimizar, GCC 15 lo comprueba y para el programa. Con `-O2` ya no lo mira. Le he pedido el menor a una cola a la que acababa de sacarle los doce y me ha contestado 60, el último que había salido, porque sigue escrito en la casilla 0 aunque ya no sea de la cola. Ese 60 no se distingue de una respuesta buena, así que antes de pedir el menor hay que mirar si queda alguno.',
         ],
       },
     ],
@@ -74,7 +74,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El 7 y el 12, en las casillas 1 y 2. Uno de los dos es siempre el segundo menor, y del otro no se sabe nada. El tercero menor es aquí el 9, que [está un piso más abajo](caso:no-esta-ordenado).',
+          'Uno de estos dos, el 7 o el 12, es siempre el segundo menor de todos, y del otro no se sabe nada. El tercero menor es aquí el 9, que [está un piso más abajo](caso:no-esta-ordenado).',
         ],
       },
       {
@@ -91,7 +91,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El 18, el 9, el 40 y el 60, en las casillas de la 3 a la 6. Los dos primeros cuelgan del 7 y los otros dos, del 12, que son [los de encima](dos/segundo).',
+          'El 18 y el 9 cuelgan del 7, y el 40 y el 60, del 12, que son [los de encima](dos/segundo). No lo pone en ninguna parte. Se sabe por el número de su casilla, y estas van de la 3 a la 6.',
         ],
       },
       {
@@ -103,7 +103,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quién puede estar aquí',
         parrafos: [
-          'Casi cualquiera. En este piso están el tercero menor, que es el 9, y [el mayor de todos](caso:no-esta-ordenado), el 60. De un número solo se sabe que no es menor que los que tiene encima ni mayor que los que le cuelgan.',
+          'El tercero menor, que es el 9, y [el mayor de todos](caso:no-esta-ordenado), el 60, han acabado en el mismo piso. De un número solo se sabe que no es menor que los que tiene encima ni mayor que los que le cuelgan, así que aquí puede caer casi cualquiera.',
         ],
       },
     ],
@@ -113,7 +113,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'De la casilla 7 a la 11. Es el único piso que puede estar a medias, y como se llena de izquierda a derecha, en el array nunca queda un hueco en medio.',
+          'Es el único piso que puede estar a medias. Como se llena de izquierda a derecha, en el array nunca queda un hueco en medio, y lo que falta está siempre al final.',
         ],
       },
       {
@@ -148,13 +148,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Bajar cuesta lo mismo',
         parrafos: [
-          '[Al sacar](caso:sacar-con-cuatro) hay que encontrar en cada piso al menor de cuatro hermanos, que son cuatro comparaciones en lugar de dos, pero como hay la mitad de pisos se queda en tablas. Con un millón de números salen 36,2 comparaciones por cada uno, y con dos hijos, 34,9.',
+          '[Al sacar](caso:sacar-con-cuatro) hay que encontrar en cada piso al menor de cuatro hermanos y compararlo con el que espera. Son cuatro comparaciones en lugar de dos, pero como hay la mitad de pisos se queda en tablas. Con un millón de números salen 36,2 comparaciones por cada uno, y con dos hijos, 34,9.',
         ],
       },
       {
         titulo: 'Cuál va más deprisa',
         parrafos: [
-          'Con mil números, que caben en la primera caché, el de dos hijos, a 103 ciclos por número contra 133. Con ocho millones, el de cuatro, a 1232 contra 2134, porque cada piso obliga a esperar a la memoria y aquí hay la mitad.',
+          'Ni el de dos hijos ni el de cuatro ganan siempre. Si al menor de los hermanos se le elige sin ningún `if`, hasta que no llega un piso no se sabe dónde está el siguiente, y con muchos números cada uno es una espera. Con ocho millones, el de cuatro tarda 1232 ciclos por número y el de dos, 2134, porque tiene el doble de pisos. Con mil, que caben en la primera caché, no hay nada que esperar y gana el de dos, a 103 contra 133.',
+          'Eligiendo con un `if` pasa otra cosa. El procesador apuesta por uno de los hermanos y va pidiendo sus hijos antes de saber si ha acertado, así que las esperas se solapan. Con los mismos ocho millones gana entonces el de dos, por 897 a 1074, porque en cada piso hay una apuesta que se puede perder y en el de cuatro hay tres.',
           'También importa cuántas veces se sube por cada una que se baja. En el algoritmo de Dijkstra se sube mucho, y la recomendación es poner tantos hijos como aristas salen de media de cada vértice.{dpv p. 125}',
         ],
       },
@@ -165,7 +166,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La casilla 0, y otra vez el 3, porque da lo mismo cuántos hijos tenga cada uno y el menor solo puede estar aquí. Lo que cambia es que, [al irse](caso:sacar-con-cuatro), el que lo sustituye sale de [cuatro candidatos](cuatro/hermanos) y no de dos.',
+          'Otra vez el 3, porque da lo mismo cuántos hijos tenga cada uno y el menor solo puede estar en la casilla 0. Lo que cambia es que, [al irse](caso:sacar-con-cuatro), el que lo sustituye sale de [cuatro candidatos](cuatro/hermanos) y no de dos.',
         ],
       },
       {
@@ -182,7 +183,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El 7, el 9, el 18 y el 25, en las casillas de la 1 a la 4. Que estén de menor a mayor es casualidad, porque en [el grupo de abajo](cuatro/nietos) van el 31, el 60, el 12 y el 45.',
+          'Que el 7, el 9, el 18 y el 25 estén de menor a mayor es casualidad. En [el grupo de abajo](cuatro/nietos) van el 31, el 60, el 12 y el 45, y la regla se cumple igual.',
         ],
       },
       {
@@ -194,7 +195,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: '¿Y si fueran dieciséis?',
         parrafos: [
-          'Llenarían la línea entera, y se puede. Comparados de uno en uno saldría caro, pero este procesador los compara a la vez y le bastan cuatro comparaciones para quedarse con el menor. Con ocho millones de números tarda 568 ciclos por cada uno, la cuarta parte que `std::priority_queue`.',
+          'Con dieciséis hermanos se llenaría la línea entera, y se puede hacer. Comparados de uno en uno saldría caro, pero este procesador los compara a la vez y le bastan cuatro comparaciones para quedarse con el menor. Con ocho millones de números tarda 568 ciclos por cada uno, la cuarta parte que `std::priority_queue`.',
         ],
       },
     ],
@@ -204,7 +205,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'De la casilla 5 a la 11. Los cuatro primeros cuelgan del 7 y los otros tres, del 9. [El 18 y el 25](cuatro/hermanos) no tienen a nadie todavía, porque las casillas se llenan en orden y sus hijos irían de la 13 a la 20.',
+          'Cuatro cuelgan del 7 y los otros tres, del 9. [El 18 y el 25](cuatro/hermanos) no tienen a nadie todavía, porque las casillas se llenan en orden y sus hijos irían de la 13 a la 20.',
         ],
       },
       {
@@ -216,7 +217,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ya es el fondo',
         parrafos: [
-          '[Sacando el 3](caso:sacar-con-cuatro) el hueco llega aquí en dos pasos, cuando en el árbol de al lado hacen falta tres. En cada piso caben cuatro veces más que en el de encima, 1, 4 y 16, y así en tres pisos hay sitio para 21 números y en cuatro del otro, para 15.',
+          '[Sacando el 3](caso:sacar-con-cuatro) el hueco llega aquí en dos pasos, cuando en el árbol de al lado hacen falta tres. En cada piso cabe el cuádruple que en el de encima, 1, 4 y 16, y así en tres hay sitio para 21 números. En cuatro pisos del otro caben 15.',
         ],
       },
     ],

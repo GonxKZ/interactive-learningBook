@@ -249,7 +249,7 @@ El aviso no ha muerto. Para saber por qué hay que mirar la tabla de `puerto`, q
 
 <Salida ejemplo="errores-y-excepciones/noexcept" paso="vacia" />
 
-El último es lo que mide la lista de llamadas, y es un cero. Está vacía. Para la rutina de C++, una llamada que no sale en la lista es una que no puede lanzar, y si resulta que lanza se llama a `std::terminate` en la primera vuelta, sin haber limpiado nada. (En la de `leer_puerto` tampoco salía la de 11, porque es a un destructor.) No es lo mismo que no tener tabla, como `sumar`, que deja pasar lo que venga.
+El último es lo que mide la lista de llamadas, y es un cero. Está vacía. Para la rutina de C++, una llamada que no sale en la lista es una que no puede lanzar. Si resulta que lanza, la primera vuelta se para ahí como si hubiera encontrado un `catch`, la segunda va limpiando lo que hay por debajo, y al llegar a `puerto` se llama a `std::terminate` sin destruir lo suyo. (En la de `leer_puerto` tampoco salía la de 11, porque es a un destructor.) No es lo mismo que no tener tabla, como `sumar`, que deja pasar lo que venga.
 
 La norma deja que cada compilador limpie todo, algo o nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.6.2, párr. 2" />. Un destructor que tuviera que borrar un archivo temporal no lo habría hecho.
 

@@ -27,13 +27,25 @@ const lamina: Lamina = {
   ],
   fuentes: [
     arm(
-      '§2.1, pp. 2-3 y 2-4; §2.2.3 y tabla 2-11, p. 2-14; §2.3.1, p. 2-22; §2.4, pp. 2-30 y 2-31; §4.5, p. 4-37',
+      '§2.1, pp. 2-2 a 2-7; §2.2.3 y tabla 2-11, p. 2-14; §2.3.1, p. 2-22; §2.4, pp. 2-30 y 2-31; §4.5, p. 4-37',
     ),
     st('§4.2, pp. 193-196 y 199'),
-    brown('cap. 2, p. 31'),
+    brown('cap. 2, pp. 31 y 36'),
+    { recurso: 'lee-seshia-2025-embedded-systems-2ed', lugar: '§9.1.2, p. 238' },
+    {
+      recurso: 'cpq-2026-bare-metal-guide',
+      lugar: '«Memory and registers», «Flash firmware» y «Redirect printf() to UART»',
+    },
+    { recurso: 'memfault-2019-zero-to-main-1', lugar: 'introducción' },
     execve('«Description»'),
     introduccion('pp. 12-16'),
-    turnos('§6.2 y §6.3, pp. 3-8'),
+    { recurso: '03-libro-2023-ostep-04-cpu-intro', lugar: 'pp. 1 y 4' },
+    turnos('§6.2 y §6.3, pp. 3-9; p. 13'),
+    { recurso: '03-libro-2023-ostep-16-vm-segmentation', lugar: 'p. 9' },
+    { recurso: '03-libro-2023-ostep-18-vm-paging', lugar: 'p. 12' },
+    { recurso: '03-libro-2023-ostep-19-vm-tlbs', lugar: 'p. 1' },
+    { recurso: '03-libro-2023-ostep-23-vm-complete', lugar: 'p. 7' },
+    { recurso: '03-libro-2023-ostep-36-file-devices', lugar: '§36.6, p. 8' },
     informe('§7.1.1, pp. 82-84'),
   ],
   piezas: [

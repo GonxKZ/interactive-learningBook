@@ -32,14 +32,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'El mismo archivo de C se puede compilar para las dos mesas. En esta, cuando pulsas Intro, alguien busca el programa en el disco, le hace sitio en la memoria, lo pone en marcha, lo interrumpe para que corran otros y al acabar lo recoge todo. En [la otra](chip) no hay nadie que haga nada de eso, y aun así el programa corre. De pieza en pieza se irá viendo en qué manos acaba allí cada trabajo.',
-          'En los atriles blancos está lo que has escrito tú, en los de cartón lo que han escrito otros, y los de metal son circuitos. Cada hoja son 4096 bytes, estén en el disco o en la memoria, y la escala es la misma en las dos mesas, así que se pueden comparar a ojo. El archivo de tu programa son cuatro hojas, y toda la memoria que el chip tiene para variables, dos.',
+          'En los atriles blancos está lo que has escrito tú, en los de cartón lo que han escrito otros, y los de metal son circuitos. Cada hoja son 4096 bytes, esté en el disco o en la memoria, y la escala es la misma en las dos mesas, así que se pueden comparar a ojo. El archivo de tu programa son cuatro hojas, y toda la memoria que el chip tiene para variables, dos.',
         ],
       },
       {
         titulo: 'Programas que no se conocen',
         parrafos: [
           'En este ordenador hay cientos de programas en marcha, hechos por gente que no se ha puesto de acuerdo en nada, y de ahí salen casi todos los trabajos de la mesa. Dos de ellos pueden usar la misma dirección para cosas distintas, y hace falta [un circuito](ordenador/mmu) que la lleve a un sitio o a otro según de quién venga. Un procesador solo ejecuta a uno en cada momento, y para que a todos les llegue el turno [salta un reloj](caso:turnos) que se lo quita al que esté. Las funciones que casi todos usan [se guardan aparte](ordenador/biblioteca), y hay otro programa que [las junta con cada uno](ordenador/cargador) cuando empieza.',
-          'Con [uno que solo escribe una línea](caso:en-el-ordenador) se los ve trabajar por orden, y `main` es el último en llegar.',
+          'Con [uno que solo escribe una línea](caso:en-el-ordenador) se ve trabajar a todos por orden, y `main` es el último en llegar.',
         ],
       },
     ],
@@ -114,7 +114,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Al programa le parece que su memoria es una tira seguida. Son hojas sueltas, de 4096 bytes, que Linux ha ido cogiendo de donde las había libres. La que él llama 4 es la 9 de la memoria, y su F es la 3.',
+          'Al programa le parece que su memoria es una tira seguida, y son hojas sueltas de 4096 bytes que Linux ha ido cogiendo de donde las había libres. La que él llama 4 es la 9 de la memoria, y la que llama F, que es el 15 en hexadecimal, es la 3.',
         ],
       },
       {

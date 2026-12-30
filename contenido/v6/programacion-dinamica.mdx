@@ -51,15 +51,13 @@ Al buscador le basta con el número. Si lo que quieres es enseñar los cambios, 
 
 Dibuja una flecha desde cada casilla hasta las que la necesitan. De cada una salen tres, hacia abajo, hacia la derecha y en diagonal. Ahora pon en cada flecha lo que cuesta. Quitar y poner valen 1, y la diagonal vale 1 si las letras son distintas y 0 si son la misma. La distancia de edición es el camino más corto desde la esquina de arriba hasta la de abajo <F id="dpv-2006-ch06" en="«The underlying dag», p. 9" />.
 
-El programa ha escrito una lista de tres cambios, y ese es un camino. ¿Habrá otro que también cueste 3? Búscalo en la lámina antes de seguir leyendo.
+El programa ha escrito una lista de tres cambios, y ese es un camino. ¿Habrá otro que también cueste 3? Búscalo en la lámina.
 
 <Lamina id="lam-dag-de-subproblemas" recorrido="el-mas-corto" />
 
-Hay otro, que cambia la ce por una erre y pone después la pe. Los dos se juntan en la casilla de «mac» y «carp», donde sale un 3 tanto si se llega desde la izquierda como si se llega en diagonal. De una esquina a la otra se puede ir por 19 825 caminos, y para saber que ninguno baja de 3 no se ha recorrido entero ni uno.
-
 Ninguna flecha vuelve hacia atrás, y no podría. Si una casilla necesitara a otra y esa otra, dando un rodeo, a la primera, no habría manera de calcular ninguna de las dos. Un <T id="grafo">grafo</T> con flechas y sin vueltas se llama DAG, por *directed acyclic graph*, y siempre se puede poner en fila de manera que todas las flechas vayan en el mismo sentido. En <C id="grafos" /> vimos que esa fila se llama <T id="orden-topologico">orden topológico</T>. Rellenar por filas es uno. Por columnas también vale, y más adelante habrá uno que le gusta mucho más al procesador.
 
-Para saber lo que va a costar un programa de estos se cuentan las flechas, porque cada una se mira una vez <F id="dpv-2006-ch06" en="«On time and memory», p. 22" />. Con dos textos de $m$ y $n$ letras hay unas $3mn$.
+Para saber lo que va a costar un programa de estos se cuentan las flechas, porque cada una se mira una vez <F id="dpv-2006-ch06" en="«On time and memory», p. 22" />. Con dos textos de $m$ y $n$ letras hay unas $3mn$. Caminos hay muchos más. En esta tabla, con 139 flechas, se puede ir de una esquina a la otra por 19 825, y para saber que ninguno baja de 3 no se ha recorrido entero ni uno. El otro que cuesta 3 cambia la ce por una erre y pone después la pe, y se junta con el del programa en la casilla de «mac» y «carp», donde sale un 3 tanto si se llega desde la izquierda como si se llega en diagonal.
 
 La función que ordena por mezcla también se llama a sí misma y no repite nada. Allí cada mitad es distinta de la otra, y nadie vuelve a pedir la que ya está ordenada. El dibujo de sus llamadas es un árbol. Además cada problema mide la mitad que el anterior, y en veinte pasos se ha acabado con un millón de números. Aquí cada problema es solo una letra más corto que el siguiente, y por eso el árbol de llamadas crece tanto <F id="dpv-2006-ch06" en="«Recursion? No, thanks», p. 5" />. Apuntar respuestas ayuda cuando los caminos se vuelven a juntar.
 

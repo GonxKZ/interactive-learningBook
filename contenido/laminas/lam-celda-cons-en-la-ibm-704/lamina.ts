@@ -27,7 +27,7 @@ const lamina: Lamina = {
       queEs: 'Lo que hay en una dirección de la memoria. Son 36 bits, y se leen y se escriben de una vez.',
       porQue:
         'En ella caben dos direcciones de 15 bits, así que con una sola palabra se puede decir dónde están dos cosas.',
-      sinElla: 'Una pareja ocuparía dos palabras, y seguir una lista costaría el doble de lecturas.',
+      sinElla: 'Una pareja ocuparía dos palabras, y en la misma memoria cabrían la mitad de parejas.',
       cabida: [{ cuantos: 36, de: 'bits' }],
       cita: historia('p. 4'),
     },
@@ -91,7 +91,7 @@ const lamina: Lamina = {
       nombre: 'Los átomos',
       ingles: 'atomic symbols',
       categoria: 'ilustracion',
-      queEs: 'Una ficha por cada palabra distinta. Todas las `A` del programa son la misma dirección.',
+      queEs: 'Una ficha por cada nombre distinto. Todas las `A` del programa son la misma dirección.',
       porQue: 'Para saber si dos átomos son iguales basta con comparar dos direcciones.',
       cita: articulo('§4.a y §4.b, pp. 23 y 25'),
     },
@@ -233,12 +233,12 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'direccion',
-          texto:
-            'En lugar de la ficha de un átomo, 77660, que es la primera celda de `(A B C)`. El hilo de delante lleva a otra celda.',
+          texto: 'En lugar de la ficha de un átomo, 77660, que es la primera celda de `(A B C)`.',
         },
         {
-          pieza: 'decremento',
-          texto: 'Detrás no hay nada más, y va `NIL`. Es `((A B C))`, una lista con un solo elemento.',
+          pieza: 'celda-d',
+          texto:
+            'En la otra mitad va `NIL`, porque detrás no hay nada. Es `((A B C))`, que solo tiene un elemento, y su hilo de delante lleva a otra lista.',
         },
       ],
     },
@@ -252,17 +252,17 @@ const lamina: Lamina = {
         },
         {
           pieza: 'direccion',
-          texto:
-            '`CONS` coge una celda y escribe 01306 en esta mitad. A la ficha de la B llegan ahora dos hilos.',
+          texto: '`CONS` coge una celda y escribe 01306 en esta mitad.',
         },
         {
-          pieza: 'decremento',
-          texto: 'En la otra mitad, la dirección de la celda de B. Es la lista `(B B C)`.',
+          pieza: 'celda-d',
+          texto:
+            'En la otra mitad va la dirección de la celda de B. Es la lista `(B B C)`, y a la ficha de la B le llegan ahora dos hilos.',
         },
         {
           pieza: 'registros-base',
           texto:
-            '¿Son iguales el primero y el segundo? `EQ` saca las dos direcciones, 01306 y 01306, y compara los números. No mira ninguna letra.',
+            '¿Son iguales el primero y el segundo? `CAR` saca las dos direcciones, 01306 y 01306, y `EQ` compara los números. No mira ninguna letra.',
         },
       ],
     },

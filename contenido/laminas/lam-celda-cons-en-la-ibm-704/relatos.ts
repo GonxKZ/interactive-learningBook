@@ -34,9 +34,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Con una sola dirección en cada palabra',
+        titulo: 'Tres palabras en vez de seis',
         parrafos: [
-          'La celda ocuparía dos, una para el elemento y otra para lo que viene detrás. Sacar el elemento y pasar al siguiente costaría entonces dos lecturas, y así es una.',
+          'Si en cada palabra cupiera una sola dirección, una celda necesitaría dos palabras, una con el elemento y otra con lo que viene detrás. Llegar a la C seguiría costando tres lecturas, pero `(A B C)` gastaría seis palabras, y el primer Lisp, que tenía sitio para 15 000 celdas, lo habría tenido para 7500.{articulo §4.c, p. 26}',
         ],
       },
     ],
@@ -47,13 +47,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Los quince bits de la derecha dicen dónde está el primer elemento de la lista. En la palabra de arriba pone 01427, que es la [ficha](atomos) de la D.',
-          'Es lo que da `CAR`. El nombre son las siglas de «contenido de la parte de dirección del registro número tal», en inglés *Contents of the Address part of Register number*, porque McCarthy llama registro a cualquier palabra de la memoria.{historia p. 4}',
+          'Es lo que da `CAR`, y la A de en medio es de *address*, que es como se llama este trozo en inglés.{historia p. 4}',
         ],
       },
       {
         titulo: 'Una instrucción lo deja en su sitio',
         parrafos: [
-          'Si la dirección de la celda está en el registro índice `i`, basta con `CLA 0,i`. La palabra entera viene al acumulador, y el elemento queda en el trozo de la derecha, que es donde lo va a buscar quien lo ha pedido.{articulo §4.d, p. 28}',
+          'La 704 tenía unos registros de quince bits, los registros índice,{historia p. 4} y si la dirección de la celda está en uno de ellos, para leerla basta con la instrucción `CLA 0,i`. La palabra entera viene al acumulador, que es el registro donde se hacen las cuentas, y el elemento queda en el trozo de la derecha, justo donde lo va a buscar quien lo ha pedido.{articulo §4.d, p. 28}',
         ],
       },
       {
@@ -83,7 +83,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un nombre raro para el resto de una lista',
         parrafos: [
-          'Es el que tenía este trozo en las instrucciones de la 704. Cuando una cambiaba un registro índice, para dar otra vuelta a un bucle, el decremento era cuánto lo cambiaba.{fortran p. 194} Por eso había órdenes que llevaban estos quince bits a un registro índice y los traían, y otras iguales para la [dirección](direccion).{historia p. 4}',
+          'Decremento es una palabra de las instrucciones de la 704. Cuando una cambiaba un registro índice, para dar otra vuelta a un bucle, lo que ponía en este trozo decía en cuánto.{fortran p. 194} Por eso había órdenes que llevaban estos quince bits a un registro índice y los traían, y otras iguales para la [dirección](direccion).{historia p. 4}',
           'Con esas órdenes los dos trozos se leían sin tener que separarlos antes del resto, y McCarthy reconoce que un hecho tan vulgar como ese animó a tener `CAR` y `CDR` como dos operaciones distintas.{historia p. 4}',
         ],
       },
@@ -96,7 +96,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si detrás no hay otra celda',
         parrafos: [
-          'Lo normal es que ponga `NIL`, y entonces [no hay más](celda-c). Pero puede haber también un átomo cualquiera. Una celda con la A en una mitad y la B en la otra es una pareja, y se escribe `(A . B)`, con un punto en medio.{articulo §3.a, p. 9}',
+          'En la última celda, aquí suele poner `NIL`, y entonces [no hay más](celda-c). Pero puede haber también un átomo cualquiera. Una celda con la A en una mitad y la B en la otra es una pareja, y se escribe `(A . B)`, con un punto en medio.{articulo §3.a, p. 9}',
         ],
       },
     ],
@@ -118,9 +118,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Una celda abandonada no cambia',
+        titulo: 'Nadie le avisa de que sobra',
         parrafos: [
-          'Sobra cuando no la señala nadie. A esta solo la señala un [registro base](registros-base), así que sobra en cuanto [en ese registro se escribe otra cosa](caso:un-ciclo), y ella no se entera. Sigue con su A y con su 77662 hasta que alguien vuelva a cogerla.',
+          'Una celda sobra cuando no la señala nadie. A esta solo la señala un [registro base](registros-base), así que sobra en cuanto [en ese registro se escribe otra cosa](caso:un-ciclo), y ella no se entera. Sigue con su A y con su 77662 hasta que pasa la recuperación, que le escribe otro decremento para engancharla a las [que están libres](libres).{articulo §4.c, p. 27}',
         ],
       },
     ],
@@ -142,14 +142,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hasta que alguien borra',
         parrafos: [
-          'Pon que el programa ya no quiere `(A B C)` y [devuelve sus tres celdas](caso:a-mano) para volver a usarlas. Como esta era una de ellas, en cuanto se escriba algo encima `(D B C)` pasará a ser otra lista, y nadie habrá tocado la celda de D.',
-          'Quien borra no puede evitarlo mirando la celda, porque en ella no pone cuántos la usan. En IPL y en la biblioteca de listas de IBM, los dos sistemas de entonces, borrar era cosa de quien programaba.{historia pp. 5 y 8}',
+          'Pon que el programa ya no quiere `(A B C)` y [devuelve sus tres celdas](caso:a-mano) para volver a usarlas. Esta es una de las tres, y la D todavía cuenta con ella.',
+          'Quien borra no puede saberlo mirando la celda, porque en ella no pone cuántos la usan. En dos sistemas de entonces, IPL y la biblioteca de listas que habían hecho en IBM, borrar era cosa de quien programaba.{historia pp. 5 y 8}',
         ],
       },
       {
         titulo: 'Contar quién la usa, o no borrar nunca',
         parrafos: [
-          'Se puede apuntar en cada celda [cuántas la señalan](caso:llevar-la-cuenta), y no soltarla hasta que no quede ninguna. También se puede prohibir que nadie borre, y de vez en cuando [buscar a cuáles ya no se llega](caso:un-ciclo). Lisp se quedó con esto último.',
+          'Se puede apuntar en cada celda [cuántas la señalan](caso:llevar-la-cuenta), y no soltarla hasta que no quede ninguna. También se puede prohibir borrar, y de vez en cuando [buscar a cuáles ya no se llega](caso:un-ciclo). Lisp se quedó con esto último.',
         ],
       },
     ],
@@ -183,13 +183,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un átomo es una palabra del programa, como `A`, `PLUS` o `MANZANA`, y cada una tiene su ficha, que es a donde van los hilos de delante. Aquí la ficha es una placa con la letra y su dirección. En la máquina es otra lista, con una señal en la primera palabra para que se sepa que es un átomo.{articulo §4.a, p. 23}',
+          'Un átomo es un nombre del programa, como `A`, `PLUS` o `MANZANA`, y cada uno tiene su ficha, que es a donde van los hilos de delante. Aquí la ficha es una placa con la letra y su dirección. En la máquina es otra lista, con una señal en la primera palabra para que se sepa que es un átomo.{articulo §4.a, p. 23}',
         ],
       },
       {
-        titulo: 'Qué se apunta en la ficha',
+        titulo: 'Seis letras en cada palabra',
         parrafos: [
-          'Está su nombre escrito letra a letra, y puede estar también el número que vale, o dónde empieza la rutina si es el nombre de una función.{articulo §4.b, p. 25} Como cada letra son seis bits, en una palabra de la memoria caben seis letras. `DIFFERENTIATE` tiene trece y gasta tres palabras: `DIFFER`, `ENTIAT` y `E`.{articulo §4.b, p. 26}',
+          'En la ficha está el nombre escrito letra a letra, y puede estar también el número que vale, o dónde empieza la rutina si es el nombre de una función.{articulo §4.b, p. 25} Como cada letra son seis bits, en una palabra de la memoria caben seis letras. `DIFFERENTIATE` tiene trece y necesita tres palabras solo para ellas: `DIFFER`, `ENTIAT` y `E`.{articulo §4.b, p. 26}',
         ],
       },
       {
@@ -211,13 +211,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   'celda-d': {
     apartados: [
       {
-        parrafos: ['Es la que está ampliada al fondo, y la que pone la D delante de `(B C)`.'],
-      },
-      {
-        titulo: 'El número que devuelve `CONS` ya es la lista',
         parrafos: [
-          '[Coge una celda libre](caso:un-cons), escribe en la [dirección](direccion) la ficha de la D y en el [decremento](decremento), la [celda de B](celda-b), y devuelve dónde está la celda nueva. Con ese número, 77663, ya se tiene `(D B C)`.{articulo §4.d, p. 28}',
-          'Al principio no devolvía nada, porque McCarthy lo pensó como una subrutina que rellenaba una palabra. En IBM, Gelernter y Gerberich vieron que tenía que dar la dirección, para poder escribir un `CONS` dentro de otro.{historia pp. 4 y 5}',
+          'Esta celda es la que pone la D delante de `(B C)`, y la que se ve ampliada al fondo. `CONS` [la coge de las libres](caso:un-cons), escribe en la [dirección](direccion) la ficha de la D y en el [decremento](decremento), la [celda de B](celda-b), y devuelve dónde está. Con ese número, 77663, ya se tiene `(D B C)`.{articulo §4.d, p. 28}',
         ],
       },
       {
@@ -244,9 +239,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuando hay un cero',
+        titulo: 'Cuando se acaban',
         parrafos: [
-          'Quiere decir que no quedan. En vez de dar un error, `CONS` [pone en marcha la recuperación](caso:un-ciclo), que busca celdas que ya no use nadie, y después sigue con lo suyo.{articulo §4.c y §4.d, pp. 27 y 28} Quien lo ha llamado solo nota la espera, que en 1960 era de varios segundos.{articulo §4.c, p. 27}',
+          'Con un cero en FREE, `CONS` no tiene de dónde coger. En vez de dar un error, [pone en marcha la recuperación](caso:un-ciclo), que busca celdas que ya no use nadie, y después sigue con lo suyo.{articulo §4.c y §4.d, pp. 27 y 28} Quien lo ha llamado solo nota la espera, que en 1960 era de varios segundos.{articulo §4.c, p. 27}',
           'Si la recuperación [encuentra una sola](caso:casi-todo-en-uso), el `CONS` siguiente vuelve a encontrarse un cero. Si no encuentra ninguna, el programa no puede seguir.',
         ],
       },
@@ -276,7 +271,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Soltar una lista es escribir otra cosa',
         parrafos: [
-          'Para dejar `(A B C)` basta con cambiar el primero. No se devuelve ninguna celda ni se apunta que hay tres menos en uso, que además no serían tres, porque a la de B y a la de C [se llega todavía desde la D](celda-b).',
+          'Para dejar `(A B C)` basta con cambiar lo que hay en el primer registro. No se devuelve ninguna celda ni se apunta que hay tres menos en uso, que además no serían tres, porque a la de B y a la de C [se llega todavía desde la D](celda-b).',
         ],
       },
       {
@@ -321,14 +316,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Vale cualquiera',
         parrafos: [
-          'Todas miden una palabra, así que `CONS` coge la primera sin pensar cuál le conviene. Si las listas se guardaran en palabras seguidas, al soltarlas quedarían huecos de todos los tamaños, y para la siguiente habría que buscar uno en el que cupiera.{articulo §4.a, p. 25}',
+          'Todas las celdas miden una palabra, así que `CONS` coge la primera sin pensar cuál le conviene. Si las listas se guardaran en palabras seguidas, al soltarlas quedarían huecos de todos los tamaños, y para la siguiente habría que buscar uno en el que cupiera.{articulo §4.a, p. 25}',
         ],
       },
       {
         titulo: 'De dónde salen cuando se acaban',
         parrafos: [
-          'Las 15 000 del principio se gastarían una vez, y ahí acabaría el programa, si no volviera [lo que no lleva la marca](prefijo). Después de marcar [se recorre la memoria entera](caso:un-ciclo), y a las celdas marcadas se les quita la marca mientras las demás se van enganchando aquí. Con tres en uso son 3 visitas para marcar y 8 para recorrer. Vuelven cinco, y cada una ha costado algo más de dos.',
-          '[Con siete en uso](caso:casi-todo-en-uso) son 7 y 8, y la única que vuelve ha costado quince. Cuantas más hay en uso, más hay que marcar y menos vuelven, y por eso el artículo avisa de que cada ciclo tiene que devolver varios miles de celdas, o la máquina se pasará casi todo el tiempo recuperando.{articulo §4.c, p. 27}',
+          'Las 15 000 celdas del principio se gastarían una vez, y ahí acabaría el programa, si no volviera [lo que no lleva la marca](prefijo). Después de marcar [se recorre la memoria entera](caso:un-ciclo), y a las celdas marcadas se les quita la marca mientras las demás se van enganchando aquí. Con tres en uso son 3 visitas para marcar y 8 para recorrer. Vuelven cinco, y cada una ha costado algo más de dos.',
+          '[Con siete en uso](caso:casi-todo-en-uso) son 7 y 8, y la única que vuelve ha costado quince. Cuantas más hay en uso, más hay que marcar y menos vuelven.',
         ],
       },
     ],
@@ -344,13 +339,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que pudo haber aquí',
         parrafos: [
-          'Marcar y recorrer no fue lo primero que se pensó. La otra idea es que cada celda lleve [la cuenta de cuántas la señalan](caso:llevar-la-cuenta). Al soltar `(A B C)`, la de A se queda a cero y vuelve en ese momento, mientras que la de B pasa de 2 a 1 y se queda. No hace falta esperar a que se acaben todas, ni parar varios segundos.',
+          'Marcar y recorrer no era la única salida. McCarthy pensó también en que cada celda llevara [la cuenta de cuántas la señalan](caso:llevar-la-cuenta).{historia p. 8} Al soltar `(A B C)`, la de A se queda a cero y vuelve en ese momento, mientras que la de B pasa de 2 a 1 y se queda. No hace falta esperar a que se acaben todas, ni parar varios segundos.',
         ],
       },
       {
         titulo: 'Con tres bits se cuenta hasta 7',
         parrafos: [
-          'Con los del [prefijo](prefijo) serían seis y se llegaría a 63, pero están al otro lado del decremento, y juntarlos en cada cuenta era demasiado trabajo.{historia pp. 4 y 8} Además, a la ficha de una palabra corriente la pueden señalar muchas más de 63 celdas. En 1960, Collins publicó un sistema que sí contaba, para un ordenador de CDC con palabras de 48 bits.{historia p. 8}',
+          'Con los tres del [prefijo](prefijo) habría seis bits, y se llegaría a 63, pero están al otro lado del decremento, y juntarlos en cada cuenta era demasiado trabajo.{historia pp. 4 y 8} Además, a la ficha de un nombre corriente la pueden señalar muchas más de 63 celdas. En 1960, Collins publicó un sistema que sí contaba, para un ordenador de CDC con palabras de 48 bits.{historia p. 8}',
         ],
       },
       {

@@ -176,7 +176,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     {
       ...con({ decremento: 0, direccion: donde(CELDA.a) }),
       base: [donde(CELDA.a), donde(CELDA.d)],
-      habla: 'decremento',
+      habla: 'celda-d',
       luces: ['base-1', `dentro-${String(CELDA.d)}`],
     },
   ],
@@ -191,8 +191,8 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     {
       ...con({ ...d, direccion: FICHA.b }),
       base: [donde(CELDA.a), donde(CELDA.d)],
-      habla: 'decremento',
-      luces: ['base-1', `sigue-${String(CELDA.d)}`],
+      habla: 'celda-d',
+      luces: ['base-1', `sigue-${String(CELDA.d)}`, `atomo-${String(CELDA.d)}`, `atomo-${String(CELDA.b)}`],
     },
     {
       ...con({ ...d, direccion: FICHA.b }),
@@ -435,7 +435,7 @@ function palabra({ memoria: palabras, grande, cuenta = 0 }: Estado, luz: Luz): r
           'carton',
           { impresos: [letra(nombre, 1.3, [0, 0], { letra: 'interfaz' })] },
         ),
-        // Un vaso por bit, el de más valor a la izquierda.
+        // Un vaso por bit, el de más valor a la izquierda. No se encienden, para que se vea cuáles están llenos.
         ...Array.from({ length: bits }, (_, i): Solido => {
           const uno = Math.floor(vale[id] / 2 ** (bits - 1 - i)) % 2 === 1;
           return {
@@ -447,7 +447,6 @@ function palabra({ memoria: palabras, grande, cuenta = 0 }: Estado, luz: Luz): r
             pared: 0.12,
             lleno: uno ? 1 : 0,
             material: 'papel',
-            luz: suya,
             ...SUBE,
           };
         }),

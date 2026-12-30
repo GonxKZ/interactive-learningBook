@@ -1,8 +1,8 @@
 {
   "id": "analisis-sintactico/de-l",
-  "huella": "0a72f0a8848cb8be14ac4df5a1827c6c512c11a6643a618731d94111b58e4374",
+  "huella": "057afbe59232767238dc0ec11caf40b4a9857029dd93429f34322c14b72bd3a0",
   "huellas": {
-    "manifiesto": "49e096e4b33df4f194476085d6a430441db417f5f4750f7165ee2543aff0eb74",
+    "manifiesto": "32e542b38c0d1c79471e888181832ed2fcc3eedb69fb3835bc08a2bf4695260c",
     "archivos": [
       {
         "nombre": "a-ab.peg",
@@ -43,6 +43,10 @@
       {
         "nombre": "dos-errores.l",
         "huella": "0e0ff192770a6ab22f5fc3455968410dabfd5f213ea829b1e9b0e67cc3f36afd"
+      },
+      {
+        "nombre": "dos-formas.peg",
+        "huella": "3dec8682fa4c1f68e4609e0c525243e68aa3cd01412b5fbafb8b706dbedc51cc"
       },
       {
         "nombre": "ebnf.ts",
@@ -93,6 +97,10 @@
         "huella": "5228f0d0297f4f97c12a5e6c5dd01f5410016b82ccfc10d5afffb50ca0174094"
       },
       {
+        "nombre": "lineas.ts",
+        "huella": "62104ca47f0bd824f871fe3a5d80e2b99c79af16ae5c4167cfb8da23d949ec28"
+      },
+      {
         "nombre": "lista-arreglada.ebnf",
         "huella": "e027d08688b15d8baa4614e7ddf5b39932d1da3eff64779f2fb29a1e55ff394e"
       },
@@ -139,12 +147,16 @@
       {
         "nombre": "tres.ts",
         "huella": "ec0b422d437d898b7c5ac887b4fcbfea9202f41bbf46da5146037cd43aeb8dec"
+      },
+      {
+        "nombre": "veces.ts",
+        "huella": "265e84805660c193e34aeb36c475b68ae290ab11ac2df5846bf45b147c4517bd"
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:17:56.210Z",
+  "ejecutado": "2026-12-30T12:06:53.721Z",
   "herramientas": {
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "node": "v24.21.0"
   },
@@ -315,6 +327,62 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "expresiones: 1000, con el mismo árbol: 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "otras-por-niveles",
+      "orden": "for linea in p 'a - b - c' '(p.vy - G) * dt' 'p.vy - -G'\ndo node niveles.ts \"$linea\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "expresion                     p\n  conjuncion                  p\n    negacion                  p\n      igualdad                p\n        orden                 p\n          suma                p\n            producto          p\n              unario          p\n                sufijo        p\n                  primario    p\n\nllamadas: 10\nexpresion                     a\n  conjuncion                  a\n    negacion                  a\n      igualdad                a\n        orden                 a\n          suma                a\n            producto          a\n              unario          a\n                sufijo        a\n                  primario    a\n            producto          b\n              unario          b\n                sufijo        b\n                  primario    b\n            producto          c\n              unario          c\n                sufijo        c\n                  primario    c\n\nllamadas: 18\nexpresion                     (\n  conjuncion                  (\n    negacion                  (\n      igualdad                (\n        orden                 (\n          suma                (\n            producto          (\n              unario          (\n                sufijo        (\n                  primario    (\nexpresion                     p\n  conjuncion                  p\n    negacion                  p\n      igualdad                p\n        orden                 p\n          suma                p\n            producto          p\n              unario          p\n                sufijo        p\n                  primario    p\n            producto          G\n              unario          G\n                sufijo        G\n                  primario    G\n              unario          dt\n                sufijo        dt\n                  primario    dt\n\nllamadas: 27\nexpresion                     p\n  conjuncion                  p\n    negacion                  p\n      igualdad                p\n        orden                 p\n          suma                p\n            producto          p\n              unario          p\n                sufijo        p\n                  primario    p\n            producto          -\n              unario          -\n              unario          G\n                sufijo        G\n                  primario    G\n\nllamadas: 15\n",
+      "errores": ""
+    },
+    {
+      "id": "otras-con-fuerzas",
+      "orden": "for linea in p 'a - b - c' '(p.vy - G) * dt' 'p.vy - -G'\ndo node pratt.ts \"$linea\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "expresion(0)\n  p\n\np   se agrupa como   p\n\nnombre p\nexpresion(0)\n  a\n  -   60 ≥ 0, entra\n  expresion(61)\n    b\n    -   60 < 61, se queda fuera\n  -   60 ≥ 0, entra\n  expresion(61)\n    c\n\na - b - c   se agrupa como   ((a - b) - c)\n\nbinaria -\n  binaria -\n    nombre a\n    nombre b\n  nombre c\nexpresion(0)\n  (\n  expresion(0)\n    p\n    -   60 ≥ 0, entra\n    expresion(61)\n      G\n  *   70 ≥ 0, entra\n  expresion(71)\n    dt\n\n(p.vy - G) * dt   se agrupa como   ((p.vy - G) * dt)\n\nbinaria *\n  binaria -\n    campo vy\n      nombre p\n    nombre G\n  nombre dt\nexpresion(0)\n  p\n  -   60 ≥ 0, entra\n  expresion(61)\n    -\n    expresion(80)\n      G\n\np.vy - -G   se agrupa como   (p.vy - (-G))\n\nbinaria -\n  campo vy\n    nombre p\n  unaria -\n    nombre G\n",
+      "errores": ""
+    },
+    {
+      "id": "otras-con-apuntes",
+      "orden": "for linea in p 'a - b - c' '(p.vy - G) * dt' 'p.vy - -G' 'p.vy - * dt' 'p.vy - G dt'\ndo node apuntes.ts l.peg \"$linea\" suma,producto; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           p\n           0\nsuma       1\nproducto   1\n\nllamadas: 14\n           a     -     b     -     c\n           0  1  2  3  4  5  6  7  8\nsuma       9                        \nproducto   2           6           9\n\nllamadas: 36\n           (  p  .  v  y     -     G  )     *     d  t\n           0  1  2  3  4  5  6  7  8  9 10 11 12 13 14\nsuma      15  9                                       \nproducto  15  6                    9                  \n\nllamadas: 50\n           p  .  v  y     -     -  G\n           0  1  2  3  4  5  6  7  8\nsuma       9                        \nproducto   5                    9   \n\nllamadas: 30\n           p  .  v  y     -     *     d  t\n           0  1  2  3  4  5  6  7  8  9 10\nsuma       5                              \nproducto   5                    -         \n\nllamadas: 24\n           p  .  v  y     -     G     d  t\n           0  1  2  3  4  5  6  7  8  9 10\nsuma       9                              \nproducto   5                    9         \n\nllamadas: 27\n",
+      "errores": ""
+    },
+    {
+      "id": "mal-escritas",
+      "orden": "node lineas.ts 'p.vy - * dt' 'p.vy - G dt'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\np.vy - * dt\n  por niveles  línea 1, columna 8: falta una expresión y hay «*» (14 llamadas)\n  con fuerzas  línea 1, columna 8: falta una expresión y hay «*»\n  con la PEG   lee 5 de 11 letras\n\np.vy - G dt\n  por niveles  línea 1, columna 10: falta el final y hay «dt» (14 llamadas)\n  con fuerzas  línea 1, columna 10: falta el final y hay «dt»\n  con la PEG   lee 9 de 11 letras\n",
+      "errores": ""
+    },
+    {
+      "id": "escalones-cambiados",
+      "orden": "sed -e 's/suma producto/producto suma/' \\\n  -e '/^function orden/,/^}/s/suma(l)/producto(l)/g' \\\n  -e '/^function suma/,/^}/s/producto(l)/unario(l)/g' \\\n  -e '/^function producto/,/^}/s/unario(l)/suma(l)/g' \\\n  niveles.ts > cambiados.ts\nsed 's/niveles.ts/cambiados.ts/' lineas.ts > con-el-cambio.ts\nnode cambiados.ts 'p.vy - G * dt'\nnode con-el-cambio.ts 'p.vy - G * dt'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "expresion                     p\n  conjuncion                  p\n    negacion                  p\n      igualdad                p\n        orden                 p\n          producto            p\n            suma              p\n              unario          p\n                sufijo        p\n                  primario    p\n              unario          G\n                sufijo        G\n                  primario    G\n            suma              dt\n              unario          dt\n                sufijo        dt\n                  primario    dt\n\nllamadas: 17\n\np.vy - G * dt\n  por niveles  ((p.vy - G) * dt) (17 llamadas)\n  con fuerzas  (p.vy - (G * dt))\n  con la PEG   lee 13 de 13 letras\n",
+      "errores": ""
+    },
+    {
+      "id": "menos-fuerza",
+      "orden": "node pratt.ts 'p.vy - G * dt' '*=50:izquierda'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.vy - G * dt   se agrupa como   ((p.vy - G) * dt)\n",
+      "errores": ""
+    },
+    {
+      "id": "veces",
+      "orden": "node veces.ts 'p.vy - G * dt' l.peg dos-formas.peg",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "l.peg           con apuntes 36, sin ellos 36, y 10 apuntes dicen que no encaja\ndos-formas.peg  con apuntes 36, sin ellos 88, y 10 apuntes dicen que no encaja\n",
       "errores": ""
     },
     {

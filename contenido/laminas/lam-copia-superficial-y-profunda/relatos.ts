@@ -295,7 +295,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El constructor de copia las lee y no las cambia, así que cuando en `prueba` [se escribe el 99](caso:probar-con-una-de-verdad) aquí sigue el 8,1. Una vez leídas, `prueba` no guarda ninguna dirección de este trozo, y lo que le ocurra después a `real` ya no le afecta. A la izquierda había que saber cuál de las dos iba a morir antes.',
+          'El constructor de copia las lee y no las cambia, así que cuando [se escribe el 99](caso:probar-con-una-de-verdad) en [`prueba`](profunda/prueba), aquí sigue el 8,1. Una vez leídas, `prueba` no guarda ninguna dirección de este trozo, y lo que le ocurra después a `real` ya no le afecta. A la izquierda había que saber cuál de las dos iba a morir antes.',
         ],
       },
       {
@@ -345,7 +345,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El constructor de copia pide este trozo con `new double[3]`, y con él `prueba` tiene por fin algo que es solo suyo. Empieza en …2d0 y el de `real` en …2b0. De uno a otro hay 0x20, que son 32 bytes, los 24 de las alturas y 8 en los que glibc apunta cuánto mide el trozo.',
+          'El constructor de copia pide este trozo con `new double[3]`, y con él `prueba` tiene por fin algo que es solo suyo. Empieza en …2d0 y [el de `real`](profunda/real/alturas) en …2b0. De uno a otro hay 0x20, que son 32 bytes, los 24 de las alturas y 8 en los que glibc apunta cuánto mide el trozo.',
         ],
       },
       {

@@ -268,7 +268,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Va encima del 0 porque es un proceso',
         parrafos: [
-          'Mientras el tambor da la vuelta, alguien tiene que darle el procesador a otro, y eso lo hace [el nivel 0](nivel-0). Con la palabra que Parnas propuso once años después, este nivel lo usa, porque solo hace bien su trabajo si el de abajo está y funciona.{parnas p. 268} El 0, en cambio, no necesita a este para nada, y por eso se pudo probar antes.',
+          'Mientras el tambor da la vuelta, alguien tiene que darle el procesador a otro, y eso lo hace [el nivel 0](nivel-0). Con la palabra que Parnas propuso unos diez años después, este nivel lo usa, porque solo hace bien su trabajo si el de abajo está y funciona.{parnas p. 268} El 0, en cambio, no necesita a este para nada, y por eso se pudo probar antes.',
         ],
       },
     ],

@@ -115,11 +115,14 @@ const redondo = (
   mas: Pick<Solido, 'tono' | 'impresos'> = {},
 ): Solido => ({ id, pieza, forma: 'cilindro', en, mide: [ancho, alto, ancho], material, ...mas });
 
-/** De atrás adelante. Cada proceso va siempre por su columna, y se ve en qué está por la bandeja en la que se para. */
+/**
+ * De atrás adelante. Cada proceso va siempre por su columna, y se ve en qué está por la bandeja en la que se para. La
+ * letra de la del fondo es algo mayor, para que en el papel se lean las tres.
+ */
 const BANDEJAS = [
-  { id: 'espera', z: -2.65 },
-  { id: 'puede', z: -0.2 },
-  { id: 'corre', z: 2.25 },
+  { id: 'espera', z: -2.65, cuerpo: 0.9, x: -1.45 },
+  { id: 'puede', z: -0.2, cuerpo: 0.8, x: -1.55 },
+  { id: 'corre', z: 2.25, cuerpo: 0.8, x: -1.55 },
 ] as const;
 const COLUMNA = 0.92;
 const CENTRO_DE_LAS_BANDEJAS = 1.1;
@@ -136,10 +139,10 @@ function procesos({ corre, esperan, prueban, suelos }: Estado): readonly Solido[
     return BANDEJAS[cual].z - 0.42;
   };
   return [
-    ...BANDEJAS.map(({ id, z }) =>
+    ...BANDEJAS.map(({ id, z, cuerpo, x }) =>
       caja(`bandeja-${id}`, 'nivel-0/procesos', [CENTRO_DE_LAS_BANDEJAS, 0, z], [5.7, 0.1, 2.25], 'carton', {
         tono: 0.25,
-        impresos: [letra(id, 0.8, [-1.55, 0.66], { letra: 'interfaz' })],
+        impresos: [letra(id, cuerpo, [x, 0.66], { letra: 'interfaz' })],
       }),
     ),
     ...PROCESOS.flatMap((proceso): readonly Solido[] => {
@@ -188,6 +191,8 @@ function reloj(cuartos: number): readonly Solido[] {
 const SEGMENTO: V3 = [2.1, 0.3, 2];
 /** El sitio de cada página de la memoria, de izquierda a derecha y de atrás adelante. */
 const enLaMemoria = (cual: number): V3 => [((cual - 1) % 2) * 2.45 - 0.1, 0, cual <= 2 ? -2.5 : 0.05];
+/** La letra de una página. Las dos de atrás la llevan algo mayor, y así en un teléfono se leen las cuatro. */
+const cuerpoDe = (cual: number): number => (cual <= 2 ? 1.3 : 1.25);
 
 function memoria({ donde, sale, frasesFijas = 0 }: Estado): readonly Solido[] {
   const quien = (cual: number) =>
@@ -208,7 +213,7 @@ function memoria({ donde, sale, frasesFijas = 0 }: Estado): readonly Solido[] {
           'cobre',
           {
             tono: 0.35,
-            impresos: [letra(nombre, 1.25)],
+            impresos: [letra(nombre, cuerpoDe(cual))],
           },
         ),
       ];
@@ -216,7 +221,7 @@ function memoria({ donde, sale, frasesFijas = 0 }: Estado): readonly Solido[] {
     if (cual > EN_LA_MEMORIA - frasesFijas) return [];
     return [
       caja(`pagina-m${String(cual)}`, 'nivel-1', en, [SEGMENTO[0], 0.05, SEGMENTO[2]], 'carton', {
-        impresos: [letra(seApunta({ de: 'memoria', cual }), 1.25)],
+        impresos: [letra(seApunta({ de: 'memoria', cual }), cuerpoDe(cual))],
       }),
     ];
   });

@@ -561,14 +561,16 @@ export interface Imagen {
   readonly superficies: readonly Superficie[];
 }
 
+/** Con la lista llena, los polígonos que siguen llegando se tiran: caben los primeros `sitio`, que son los más cercanos. */
 export function hacerImagen(
   arbol: Arbol,
   ojo: Ojo,
   marcada: (hoja: number) => boolean,
   moviles: readonly Movil[] = [],
+  sitio = Infinity,
 ): Imagen {
   const recorrido = recorrer(arbol, ojo, marcada, moviles);
-  const poligonos = proyectados(recorrido.lista, ojo);
+  const poligonos = proyectados(recorrido.lista, ojo).slice(0, sitio);
   const tramos = repartir(poligonos);
   const conTramo = new Set(tramos.map(({ de }) => de));
   return {

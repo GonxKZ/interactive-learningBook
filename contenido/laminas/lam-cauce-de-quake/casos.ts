@@ -164,6 +164,8 @@ export interface Estado {
   readonly ojo: Ojo;
   readonly marcas: Marcas;
   readonly puertaCerrada: boolean;
+  /** Cuántos polígonos caben en la lista de aristas. */
+  readonly sitio: number;
   readonly monstruo: Punto;
   readonly explosion: Explosion | null;
   readonly imagen: Imagen;
@@ -282,7 +284,7 @@ function siguiente(
     luces: [],
     ...cambios,
   } as const;
-  const { nivel, ojo, puertaCerrada, explosion, filas } = base;
+  const { nivel, ojo, puertaCerrada, sitio, explosion, filas } = base;
   const hoja = hojaDe(nivel, ojo.en);
   const marcas = marcar(antes.marcas, hoja, listaDe(nivel, filas, hoja));
   const imagen = hacerImagen(
@@ -290,6 +292,7 @@ function siguiente(
     ojo,
     (numero) => estaMarcada(marcas, numero),
     puertaCerrada ? [DE_LA_PUERTA] : [],
+    sitio,
   );
   // Lo que se hizo con una explosión se rehace también en la primera imagen en la que ya no está.
   const rehacer = new Set([...alcanzadas(nivel, explosion), ...alcanzadas(antes.nivel, antes.explosion)]);
@@ -348,6 +351,7 @@ const ENTRA = conCuenta({
   ojo: AL_NORTE,
   marcas: VENIR,
   puertaCerrada: false,
+  sitio: Infinity,
   monstruo: [4.2, 18],
   explosion: null,
   imagen: hacerImagen(NIVEL.arbol, AL_NORTE, () => false),
@@ -477,6 +481,7 @@ const APAGADA = siguiente(UN_CUARTO, { explosion: null });
 const AL_OTRO_LADO = siguiente(REPOSO, { explosion: EN_EL_PASILLO });
 
 const CERRADA = siguiente(REPOSO, { puertaCerrada: true });
+const SIN_SITIO = siguiente(REPOSO, { sitio: 11 });
 const SESGADA = siguiente(REPOSO, { ojo: { en: SITIO, rumbo: -45 } });
 
 /** Con la pared movida, el árbol es otro y lo que se había calculado con el de antes no sirve. */
@@ -605,6 +610,14 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
     enLaColumna(189, 160, ['De la 131 a la 189', 'El pilar, turno 2']),
     enLaColumna(216, 200, ['De la 189 a la 216', 'Otra vez la del fondo']),
     enLaColumna(PANTALLA.ancho, 250, ['La línea entera', '10 tramos, 320 píxeles']),
+  ],
+  'no-caben': [
+    {
+      ...igual(SIN_SITIO, { fase: 'aristas' }),
+      cuenta: ['Sitio para once', 'Llegan trece'],
+      luces: ['aristas'],
+    },
+    { ...igual(SIN_SITIO, { fase: 'imagen' }), luces: ['imagen'] },
   ],
   'cerrar-la-puerta': [
     { ...igual(CERRADA, { fase: 'aristas' }), luces: ['puerta'] },

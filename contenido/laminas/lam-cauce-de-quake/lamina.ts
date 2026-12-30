@@ -186,6 +186,14 @@ const lamina: Lamina = {
       cifras: [
         { nombre: 'Polígonos en una imagen', valor: 'unos 500 como mucho', categoria: 'implementacion' },
       ],
+      casos: [
+        {
+          cuando: 'Se llena',
+          pasa: 'Los polígonos que faltan por llegar se quedan fuera, y en su sitio se ve el fondo.',
+          recorrido: 'no-caben',
+          cita: quake('r_draw.c, R_RenderFace'),
+        },
+      ],
       cita: c70('§ Drawing the World'),
     },
     {
@@ -581,6 +589,21 @@ const lamina: Lamina = {
         {
           pieza: 'tramos',
           texto: 'La línea entera son diez tramos. Suman 320 píxeles, que es lo que mide.',
+        },
+      ],
+    },
+    {
+      id: 'no-caben',
+      titulo: 'Llegan trece polígonos y solo caben once',
+      pasos: [
+        {
+          pieza: 'aristas',
+          texto:
+            'Supón que la lista solo tiene sitio para once. Los dos últimos en llegar se tiran, y son el techo y el suelo.',
+        },
+        {
+          pieza: 'imagen',
+          texto: 'Donde tendrían que verse queda el color de fondo. El juego sigue como si no pasara nada.',
         },
       ],
     },

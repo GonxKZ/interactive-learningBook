@@ -4,7 +4,18 @@ import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 import { abiertosEn, haLlegado, medidasEn } from './casos.ts';
 import type { Estado, Reparto } from './casos.ts';
-import { CABEN, MONSTRUO, PANTALLA, aLaVista, cercaEn, dentroDe, ejesDe, figuraDe, tiene } from './imagen.ts';
+import {
+  CABEN,
+  MONSTRUO,
+  NADA,
+  PANTALLA,
+  aLaVista,
+  cercaEn,
+  dentroDe,
+  ejesDe,
+  figuraDe,
+  tiene,
+} from './imagen.ts';
 import type { Imagen, Ojo, Pixel, Poligono, Superficie } from './imagen.ts';
 import { OJOS } from './nivel.ts';
 import type { Cara, Punto } from './nivel.ts';
@@ -139,7 +150,8 @@ function tramos(estado: Estado): readonly Solido[] {
   const { imagen, barrido } = estado;
   const hay = haLlegado(estado, 'tramos');
   const entera = barrido === PANTALLA.ancho;
-  const quienes = hay ? [...new Set(imagen.tramos.map(({ de }) => de))] : [];
+  // Lo que no es de nadie se queda en negro.
+  const quienes = hay ? [...new Set(imagen.tramos.map(({ de }) => de))].filter((de) => de !== NADA) : [];
   const sitio = enPantalla('tramos');
   const enFranjas = (quien: string): readonly Fila[] =>
     Array.from({ length: FRANJAS }, (_, i): Fila => {
@@ -345,13 +357,15 @@ function imagen(estado: Estado): readonly Solido[] {
   const hay = haLlegado(estado, 'imagen');
   const sitio = enPantalla('imagen');
   const [x, z] = enMedioDe('imagen');
-  const mitad = (id: string, v: number, [material, tono]: Pintura): Solido =>
-    hay
+  const mitad = (cual: 'techo' | 'suelo', v: number, [material, tono]: Pintura): Solido => {
+    const id = `imagen/${cual}`;
+    return hay && esta.tramos.some(({ de }) => de === cual)
       ? caja(id, 'imagen', [x, ENCIMA, sitio([0, v])[1]], [ANCHO, 0.05, FONDO / 2], material, {
           tono,
           ...ALZADA,
         })
       : guardada(id, 'imagen', [x, z]);
+  };
   const tablas = hay
     ? aLaVista(esta).flatMap(({ poligono, u }) => {
         const { cara } = poligono;
@@ -362,8 +376,8 @@ function imagen(estado: Estado): readonly Solido[] {
     : [];
   const figuras = conMonstruo(estado) ? loQueSeVe(estado) : [];
   return [
-    mitad('imagen/techo', PANTALLA.alto / 4, TECHO),
-    mitad('imagen/suelo', (3 * PANTALLA.alto) / 4, SUELO),
+    mitad('techo', PANTALLA.alto / 4, TECHO),
+    mitad('suelo', (3 * PANTALLA.alto) / 4, SUELO),
     ...Array.from({ length: TABLAS }, (_, i): Solido => {
       const suya = tablas[i];
       if (suya === undefined) return recorte(`imagen/${String(i)}`, 'imagen', null, [x, z], TECHO);

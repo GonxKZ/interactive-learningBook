@@ -17,6 +17,7 @@ import {
 import type { Construido, Estado } from '#contenido/laminas/lam-cauce-de-quake/casos.ts';
 import {
   CABEN,
+  NADA,
   PANTALLA,
   VACIA,
   aLaVista,
@@ -254,6 +255,23 @@ describe('una imagen, desde cualquier sitio y hacia cualquier lado', () => {
 
 /* — La caché ——————————————————————————————————————————————————————————————————————————————————————— */
 
+describe('una lista con poco sitio', () => {
+  test.prop([OJOS_DE(NIVEL), fc.integer({ min: 0, max: 14 })], { numRuns: 40 })(
+    'se quedan los que llegan antes, y donde faltan los demás no hay nadie',
+    (ojo, sitio) => {
+      const [entera, corta] = [undefined, sitio].map((cabe) =>
+        hacerImagen(NIVEL.arbol, ojo, () => true, [], cabe),
+      );
+      if (entera === undefined || corta === undefined) throw new Error('faltan imágenes');
+      expect(corta.poligonos).toEqual(entera.poligonos.slice(0, sitio));
+      const dentro = new Set(corta.poligonos.map(({ id }) => id));
+      // Lo que se veía de los que caben se sigue viendo, porque los que faltan iban detrás de todos ellos.
+      const deLosQueCaben = ({ tramos }: Imagen) => tramos.filter(({ de }) => dentro.has(de));
+      expect(deLosQueCaben(corta)).toEqual(deLosQueCaben(entera));
+    },
+  );
+});
+
 describe('la caché', () => {
   test.prop([fc.array(OJOS_DE(NIVEL), { minLength: 1, maxLength: 8 })], { numRuns: 40 })(
     'los bloques llenan los 80 KB sin pisarse, y se hace lo que falta y nada más',
@@ -348,7 +366,11 @@ describe.each(PASOS)('el dibujo de %s', (_, estado) => {
     const trozos = puestos(queEmpiezanPor(estado, 'tramos/').filter(({ id }) => /^tramos\/\d+$/u.test(id)));
     const cubierto = trozos.reduce((suma, uno) => suma + ocupaEnLaMesa(uno), 0);
     const lineas = !haLlegado(estado, 'tramos') ? 0 : barrido === PANTALLA.ancho ? 200 : 100;
-    expect(cubierto).toBeCloseTo(PANTALLA.ancho * lineas * PIXEL ** 2, 6);
+    // De cada diez líneas se enseña la de en medio. Lo que no es de nadie se queda sin tapar.
+    const sinDueno = estado.imagen.tramos
+      .filter(({ de, v }) => de === NADA && v % 10 === 5)
+      .reduce((suma, { cuantos }) => suma + cuantos * 10, 0);
+    expect(cubierto).toBeCloseTo((PANTALLA.ancho * lineas - (lineas === 0 ? 0 : sinDueno)) * PIXEL ** 2, 6);
     const ojos = queEmpiezanPor(estado, 'tramos/ojos/').flatMap((uno) =>
       'mide' in uno && uno.mide[1] > 0.3 ? [uno.mide[0] + 0.01] : [],
     );
@@ -595,6 +617,14 @@ const LO_QUE_DICEN: readonly (readonly [string, number, (estado: Estado) => read
   ],
   ['una-linea', 4, ({ imagen }) => [`En la ${String(aLaVista(imagen)[2]?.u[1])} `]],
   ['una-linea', 5, ({ imagen }) => [`${enLetra(aLaVista(imagen).length)} tramos`]],
+  [
+    'no-caben',
+    1,
+    ({ sitio }) => [
+      `sitio para ${sitio === 11 ? 'once' : String(sitio)}.`,
+      ...REPOSO.imagen.poligonos.slice(sitio).map(({ id }) => `el ${id}`),
+    ],
+  ],
   [
     'cerrar-la-puerta',
     2,

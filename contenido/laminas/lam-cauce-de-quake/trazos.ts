@@ -50,8 +50,9 @@ export const conLuz = ([material, tono]: Pintura, valor: number): Pintura => [
   entre(-0.95, tono + (valor - 125) / 150, 0.95),
 ];
 
-export const TECHO: Pintura = ['resina', 0.15];
-export const SUELO: Pintura = ['plastico', -0.1];
+/** Grises, para que no se confundan ni con las paredes ni con el cristal, que es negro. */
+export const TECHO: Pintura = ['plastico', 0.1];
+export const SUELO: Pintura = ['plastico', 0.4];
 
 /* — Formas ————————————————————————————————————————————————————————————————————————————————————————— */
 

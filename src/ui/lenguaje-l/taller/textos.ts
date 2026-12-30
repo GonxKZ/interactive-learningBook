@@ -55,6 +55,13 @@ export function decirCambio({ nuevas: { size: entran }, quitadas: salen }: Cambi
   return `${enTotal}${entran === 1 ? 'entra' : 'entran'} ${plural(entran, 'línea')} y ${salen === 1 ? 'sale' : 'salen'} ${salen}`;
 }
 
+/** Lo mismo en una palabra, para donde no cabe la cuenta: si ha cambiado lo que se ve o es en otra parte del programa. */
+export function decirSiCambia({ nuevas: { size: entran }, quitadas: salen }: Cambio, seVen: number): string {
+  if (entran + salen === 0) return 'igual';
+  if (entran === 0 || seVen > 0) return 'cambia';
+  return entran === 1 ? 'cambia otra' : 'cambian otras';
+}
+
 /** Un trozo del programa en un solo renglón. Lo que no cabe se corta. */
 export function enUnaLinea(texto: string, letras = 44): string {
   const seguido = Array.from(texto.replaceAll(/\s+/gu, ' '));

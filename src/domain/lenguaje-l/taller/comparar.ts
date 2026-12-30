@@ -8,6 +8,7 @@ export interface Cambio {
   /** Cuántas de las que había ya no están. */
   readonly quitadas: number;
 }
+export const SIN_CAMBIOS: Cambio = { nuevas: new Set(), quitadas: 0 };
 
 /**
  * Lo que cuenta de una línea al compararla. Los registros, los bloques, las funciones y los bytes se numeran según van

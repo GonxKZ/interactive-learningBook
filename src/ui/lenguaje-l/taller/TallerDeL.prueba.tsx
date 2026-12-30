@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { comparar } from '#dominio/lenguaje-l/taller/comparar.ts';
 import { esDeCodigo, HOJAS } from '#dominio/lenguaje-l/taller/nombres-de-hojas.ts';
 import { PROGRAMAS_DEL_TALLER } from '#dominio/lenguaje-l/taller/programas.ts';
 import { Comentario } from './Comentario.tsx';
@@ -99,6 +100,32 @@ describe('lo que se dice del trozo elegido', () => {
     expect(alElegir('rebotan', '-p.vy * REBOTE')).toContain(
       'En este paso, la partícula 7 no pasa por aquí. Su tipo es Num.',
     );
+  });
+});
+
+describe('lo que se dice de un cambio al lado del trozo elegido', () => {
+  it('si el cambio está en otra parte del programa, que son otras', () => {
+    const { id, variaciones } = programaDelTaller('cuadrado');
+    const variacion = variaciones.find((una) => una.id === 'decimales');
+    if (variacion === undefined) throw new TypeError('No están los decimales');
+    const estado = reducir(empezar(programaDelTaller(id), 'llvm'), {
+      tipo: 'variar',
+      variacion,
+      seMueve: false,
+    });
+    const observacion = simular(estado.programa.comprobado, repartirParticulas(100)).observar(0);
+    const cambios = new Map(HOJAS.map((cual) => [cual, comparar(estado.original, estado.programa, cual)]));
+    const html = renderToStaticMarkup(
+      <Trozo
+        estado={estado}
+        observacion={observacion}
+        hojas={HOJAS}
+        cambios={cambios}
+        hacer={() => undefined}
+      />,
+    );
+    // Las fichas de `n * n` son las mismas: las nuevas están en los tipos y en la llamada. En el árbol cambia su tipo.
+    expect(letras(html)).toMatch(/Fichas n \* n cambian otras Árbol .* cambia $/u);
   });
 });
 

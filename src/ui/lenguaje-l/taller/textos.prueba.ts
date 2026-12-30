@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decirCambio, enUnaLinea } from './textos.ts';
+import { decirCambio, decirSiCambia, enUnaLinea } from './textos.ts';
 
 const cambio = (entran: number, quitadas: number): Parameters<typeof decirCambio>[0] => ({
   nuevas: new Set(Array.from({ length: entran }, (_, lugar) => String(lugar))),
@@ -20,6 +20,18 @@ describe('lo que ha cambiado en una etapa', () => {
     [2, 0, 1, 'en total, 2 líneas más'],
   ])('entran %i y salen %i, con %i a la vista: «%s»', (entran, salen, seVen, dicho) => {
     expect(decirCambio(cambio(entran, salen), seVen)).toBe(dicho);
+  });
+});
+
+describe('si ha cambiado una etapa que no está abierta', () => {
+  it.each([
+    [0, 0, 0, 'igual'],
+    [2, 2, 1, 'cambia'],
+    [0, 3, 0, 'cambia'],
+    [1, 1, 0, 'cambia otra'],
+    [6, 4, 0, 'cambian otras'],
+  ])('entran %i y salen %i, con %i a la vista: «%s»', (entran, salen, seVen, dicho) => {
+    expect(decirSiCambia(cambio(entran, salen), seVen)).toBe(dicho);
   });
 });
 

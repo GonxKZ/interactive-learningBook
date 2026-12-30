@@ -4,14 +4,14 @@ import { rotuloDe } from '#dominio/lenguaje-l/arbol.ts';
 import { trozoDe } from '#dominio/lenguaje-l/posicion.ts';
 import { escribirCorto } from '#dominio/lenguaje-l/taller/al-margen.ts';
 import { recortarArbol, type Medidas, type Pieza } from '#dominio/lenguaje-l/taller/arbol-recortado.ts';
-import type { Cambio } from '#dominio/lenguaje-l/taller/comparar.ts';
+import { SIN_CAMBIOS, type Cambio } from '#dominio/lenguaje-l/taller/comparar.ts';
 import { extraer, haciaFuera, type ProgramaEnHojas, type Renglon } from '#dominio/lenguaje-l/taller/hojas.ts';
 import type { NombreDeHoja } from '#dominio/lenguaje-l/taller/nombres-de-hojas.ts';
 import { buscar } from '#dominio/lenguaje-l/tablas.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import type { AccionDeTaller, EstadoDeTaller, Senalado } from './estado.ts';
 import type { Observacion } from './simulacion.ts';
-import { decirPapel, enUnaLinea, TITULOS } from './textos.ts';
+import { decirPapel, decirSiCambia, enUnaLinea, TITULOS } from './textos.ts';
 
 /** Las letras que caben a lo ancho en cada clase de página. Las dos se dibujan, y la hoja de estilos deja ver una. */
 const ANCHOS = { ancha: 50, estrecha: 30 } as const;
@@ -99,18 +99,20 @@ function LoQueVale({ estado, observacion }: PropsDeTrozo): ReactElement {
 /** Una etapa cosida al hilo, con su nombre y si se ha enterado del cambio. */
 function Tira({
   cual,
-  estado: { programa, original },
+  estado: { programa, original, elegido },
   cambios,
   children,
 }: PropsDeTrozo & { readonly cual: 'fichas' | 'arbol'; readonly children: ReactNode }): ReactElement {
-  const cambia = (cambios.get(cual)?.nuevas.size ?? 0) + (cambios.get(cual)?.quitadas ?? 0) > 0;
+  const cambio = cambios.get(cual) ?? SIN_CAMBIOS;
+  const { renglones } = useMemo(() => extraer(programa, cual, elegido), [programa, cual, elegido]);
+  const seVen = renglones.filter(({ id }) => cambio.nuevas.has(id)).length;
   return (
     <div className="tl-tira" role="group" aria-label={TITULOS[cual]} data-hoja={cual}>
       <p className="tl-titulo">{TITULOS[cual]}</p>
       <div className="tl-hoja">{children}</div>
       {programa.texto !== original.texto && (
-        <p className="tl-cambia" data-cambia={cambia}>
-          {cambia ? 'cambia' : 'igual'}
+        <p className="tl-cambia" data-cambia={cambio.nuevas.size + cambio.quitadas > 0}>
+          {decirSiCambia(cambio, seVen)}
         </p>
       )}
     </div>

@@ -13,13 +13,13 @@ import {
   type ReactElement,
 } from 'react';
 import { trozoDe } from '#dominio/lenguaje-l/posicion.ts';
-import type { Cambio } from '#dominio/lenguaje-l/taller/comparar.ts';
+import { SIN_CAMBIOS, type Cambio } from '#dominio/lenguaje-l/taller/comparar.ts';
 import { extraer, type Renglon } from '#dominio/lenguaje-l/taller/hojas.ts';
 import type { EtapaDeCodigo, NombreDeHoja } from '#dominio/lenguaje-l/taller/nombres-de-hojas.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import type { AccionDeTaller, EstadoDeTaller } from './estado.ts';
 import { Folio } from './Folio.tsx';
-import { COMO_SE_LEE, decirCambio, enUnaLinea, TITULOS } from './textos.ts';
+import { COMO_SE_LEE, decirCambio, decirSiCambia, enUnaLinea, TITULOS } from './textos.ts';
 
 /** Las líneas de una etapa cerrada que van en la página por si se imprime o si no hay con qué abrirla. */
 const EN_PAPEL = 24;
@@ -32,8 +32,6 @@ interface PropsDeEtapas {
   readonly cambios: ReadonlyMap<NombreDeHoja, Cambio>;
   readonly hacer: Dispatch<AccionDeTaller>;
 }
-
-const SIN_CAMBIOS: Cambio = { nuevas: new Set(), quitadas: 0 };
 
 export function Etapas({ estado, etapas, cambios, hacer }: PropsDeEtapas): readonly ReactElement[] {
   return etapas.map((cual) => (
@@ -95,7 +93,7 @@ function Etapa({ cual, estado, cambio, hacer }: PropsDeEtapa): ReactElement {
           )}
           {seHaTocado && (
             <span className="tl-cambia" data-cambia={cambia}>
-              {estaAbierta ? decirCambio(cambio, seVen) : cambia ? 'cambia' : 'igual'}
+              {estaAbierta ? decirCambio(cambio, seVen) : decirSiCambia(cambio, seVen)}
             </span>
           )}
         </button>

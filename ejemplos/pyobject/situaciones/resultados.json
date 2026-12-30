@@ -1,6 +1,6 @@
 {
   "id": "pyobject/situaciones",
-  "huella": "5c85950a466b114ff2c5491b28a38c2fc383529309cca8c8822c5216e0404b5a",
+  "huella": "83bf4b86eb8481e606b07bdc2a6f626b57d9f5ebc2d73e1ea566ace6b20ca321",
   "huellas": {
     "manifiesto": "792a6c8ef028aa441ff031fdc83a64773c9bd5535de6485303601ab9d2822f13",
     "archivos": [
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "vida.py",
-        "huella": "5e0ed3378eb71432c51eb0c125abdd9ab59621de48ce48e17f4e42c61ac4f440"
+        "huella": "68c03d7de41c9dadd65f56f3c1a08e44018426218a11d76dfc902c5bc65c26a2"
       },
       {
         "nombre": "clase.py",
@@ -30,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-30T09:18:41.866Z",
+  "ejecutado": "2026-12-30T10:57:29.604Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -50,7 +50,7 @@
       "orden": "python3 vida.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "[un_circulo]\np.yo = p, contador 2\ndel p, contador 1 · sigue viva: True\ngc.collect() se lleva 1 · sigue viva: False\n[salir_de_la_lista]\ndetrás de a va p: True · delante de b, p: True\ndetrás de a va b: True · delante de b, a: True\n[guardarse_al_morir]\np = Terca(), contador 1 · ya se ha llamado a __del__: no\ndel p, contador 1 · ya se ha llamado a __del__: sí\nguardadas.clear() · sigue viva: False\n[contador_lleno]\ncontador 2**31 - 1: 2147483647\ncaja.append(p):     2147483648 · marcas 0\ncaja.clear():       2147483648\ndel p:              2147483647 · sigue viva: True\n",
+      "salida": "[un_circulo]\np.yo = p, contador 2\ndel p, contador 1 · sigue viva: True\ngc.collect() se lleva 1 · sigue viva: False\n[salir_de_la_lista]\ndetrás de a va p: True · delante de b, p: True\ndetrás de a va b: True · delante de b, a: True\n[guardarse_al_morir]\np = Terca(), contador 1 · ya se ha llamado a __del__: no\ndel p, contador 1 · ya se ha llamado a __del__: sí\nguardadas.clear() · sigue viva: False\n[contador_lleno]\ncontador 2**31 - 1: 2147483647\ncaja.append(p):     2147483648 · marcas 0\ncaja.clear():       2147483648\ndel p:              2147483648 · sigue viva: True\n",
       "errores": ""
     },
     {

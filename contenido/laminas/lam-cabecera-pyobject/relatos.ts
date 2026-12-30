@@ -133,7 +133,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con dos mil millones de referencias',
         parrafos: [
-          'Un contador de 2³¹ o más quiere decir que el objeto es inmortal, que es como llama CPython a los que no va a destruir, y [el 5](contador-del-cinco) es uno. Una partícula corriente también puede llegar ahí si [una lista la tiene en todas sus casillas](caso:el-contador-lleno). Desde ese momento se la toma por uno de ellos, así que al vaciar la lista no se le resta nada.{cuentas comentario sobre `_Py_IMMORTAL_INITIAL_REFCNT`} Hace falta una lista de 16 GiB para verlo, y lo peor que pasa es que la partícula se queda en la memoria hasta que acaba el programa.',
+          'Un contador de 2³¹ o más quiere decir que el objeto es inmortal, que es como llama CPython a los que no va a destruir, y [el 5](contador-del-cinco) es uno. Una partícula corriente también puede llegar ahí si [una lista la tiene en todas sus casillas](caso:el-contador-lleno). Desde ese momento no se le vuelve a restar, ni siquiera al vaciar la lista, y en cambio se le sigue sumando hasta que llega a 3 · 2³⁰, el número del 5.{cuentas comentario sobre `_Py_IMMORTAL_INITIAL_REFCNT`} Hace falta una lista de 16 GiB para verlo, y lo peor que pasa es que la partícula se queda en la memoria hasta que acaba el programa.',
         ],
       },
     ],
@@ -799,7 +799,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El contador de un 5 empieza ya a tres cuartas partes de lo que cabe, y a una extensión que sume sin mirar le bastan 2³⁰ sumas para llenarlo.',
+          'El contador de un 5 empieza ya a tres cuartas partes de lo que cabe, y a una extensión que sume sin mirar le bastan 2³⁰ sumas para darle la vuelta.',
         ],
       },
       {
@@ -841,7 +841,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lleva a `int`, que es otra clase, con [su cabecera](cabecera-de-la-clase) y su fila de funciones. Los doce bytes que vienen después son un número porque lo dice esta dirección.',
+          'Lleva a `int`, que es otra clase, con [su cabecera](cabecera-de-la-clase) y su fila de funciones. Que los doce bytes que vienen después son un número solo se sabe por esta dirección.',
         ],
       },
       {

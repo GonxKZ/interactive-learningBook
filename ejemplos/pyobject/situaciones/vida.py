@@ -63,21 +63,21 @@ def guardarse_al_morir():
     print("guardadas.clear() · sigue viva:", vive() is not None)
 
 
-def contador_lleno():
-    p = Particula()
-    caja = [p]
-    donde, vive = id(p), weakref.ref(p)
-    # Con 2**31 - 2 casillas de verdad harían falta 16 GiB. Se escribe la cuenta que saldría.
-    ctypes.c_uint32.from_address(donde).value = 2**31 - 1
-    print("contador 2**31 - 1:", contador(donde))
-    caja.append(p)
-    print("caja.append(p):    ", contador(donde), "· marcas", corto(donde + 6))
-    caja.clear()
-    print("caja.clear():      ", contador(donde))
-    del p
-    print("del p:             ", contador(donde), "· sigue viva:", vive() is not None)
-
-
-for caso in (un_circulo, salir_de_la_lista, guardarse_al_morir, contador_lleno):
+for caso in (un_circulo, salir_de_la_lista, guardarse_al_morir):
     print(f"[{caso.__name__}]")
     caso()
+
+# Sin función, porque dentro de una `del p` resta uno sin mirar si el contador está lleno.
+print("[contador_lleno]")
+p = Particula()
+caja = [p]
+donde, vive = id(p), weakref.ref(p)
+# Con 2**31 - 2 casillas de verdad harían falta 16 GiB. Se escribe la cuenta que saldría.
+ctypes.c_uint32.from_address(donde).value = 2**31 - 1
+print("contador 2**31 - 1:", contador(donde))
+caja.append(p)
+print("caja.append(p):    ", contador(donde), "· marcas", corto(donde + 6))
+caja.clear()
+print("caja.clear():      ", contador(donde))
+del p
+print("del p:             ", contador(donde), "· sigue viva:", vive() is not None)

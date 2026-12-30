@@ -574,13 +574,14 @@ const lamina: Lamina = {
         },
         {
           pieza: 'contador',
-          texto: 'Una casilla más y llega a 2³¹. Desde ahí, CPython trata a la partícula como inmortal.',
+          texto:
+            'Una casilla más y llega a 2³¹. Desde ahí, CPython trata a la partícula como inmortal y deja de restarle.',
         },
         { pieza: 'contador', texto: '`caja.clear()` suelta todas las casillas, y el contador no baja.' },
         {
           pieza: 'contador',
           texto:
-            '`del p` quita uno. Ya no la tiene nadie, y como el contador no llega a cero, se queda hasta que acabe el programa.',
+            '`del p` tampoco lo baja. Ya no la tiene nadie, y como el contador no llega a cero, se queda hasta que acabe el programa.',
         },
       ],
     },
@@ -591,7 +592,7 @@ const lamina: Lamina = {
         {
           pieza: 'debiles',
           texto:
-            '`w = weakref.ref(p)` hace un objeto que lleva a la partícula, y ella apunta aquí dónde está. El contador sigue en 1.',
+            '`w = weakref.ref(p)` hace un objeto que lleva a la partícula, y ella apunta aquí dónde está ese objeto. El contador sigue en 1.',
         },
         {
           pieza: 'debiles',
@@ -909,7 +910,7 @@ const lamina: Lamina = {
         {
           pieza: 'contador-del-cinco',
           texto:
-            'Se compiló para Python 3.11, y suma uno a la palabra de ocho bytes sin mirar cuánto vale. Con 2³⁰−1 sumas, el contador está lleno.',
+            'Una extensión compilada para la 3.11 suma uno a la palabra de ocho bytes sin mirar cuánto vale. Con 2³⁰−1 sumas, el contador está lleno.',
         },
         {
           pieza: 'desborde-del-cinco',

@@ -160,7 +160,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     paso('contador', { otro: 'caja', contador: '2³¹−1' }),
     paso('contador', { otro: 'caja', contador: '2³¹' }),
     paso('contador', { contador: '2³¹' }),
-    paso('contador', { p: false, contador: '2³¹−1' }),
+    paso('contador', { p: false, contador: '2³¹' }),
   ],
   'una-referencia-debil': [
     paso('debiles', { debil: 'ref' }),

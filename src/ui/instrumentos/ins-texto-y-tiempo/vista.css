@@ -423,6 +423,11 @@
     background: var(--papel-hundido);
   }
 
+  /* Recién llamada, sus dos renglones y su barra la tapan entera. Sigue un poco por debajo, que ahí no hay nada. */
+  .tyt[data-clase='parentesis'] .tyt__llamada {
+    margin-block-end: -0.625rem;
+  }
+
   /* La línea quebrada: un trazo al pie del renglón que se ejecuta y otro de ese renglón al siguiente. */
   .tyt__tramo,
   .tyt__salto {
@@ -772,7 +777,7 @@
       --fila-de-ejes: calc(2.75 * var(--cuerpo));
       --fila-viva: auto;
       --alto-de-memoria: calc(2.25 * var(--cuerpo));
-      --bajo-la-memoria: max(26px, 1.75 * var(--cuerpo));
+      --bajo-la-memoria: max(24px + 0.125rem, 1.75 * var(--cuerpo));
       gap: var(--e1);
     }
 

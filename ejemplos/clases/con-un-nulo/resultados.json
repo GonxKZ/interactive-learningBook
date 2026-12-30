@@ -1,0 +1,45 @@
+{
+  "id": "clases/con-un-nulo",
+  "huella": "f09a9bc893f79441003917dd535315fc25cf02af53cba7920f5e848678849683",
+  "huellas": {
+    "manifiesto": "e7e3b40256c4c5f35ebd82ab63315299e38d22576203ab9c28283fd2877797db",
+    "archivos": [
+      {
+        "nombre": "ninguna.cpp",
+        "huella": "3e4534fba7448ac28f3c67ba41878401e878f2dfc998167d41283a9dac665876"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T14:16:19.472Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O0 ninguna.cpp -o ninguna && stdbuf -oL ./ninguna",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "con-o1",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 ninguna.cpp -o ninguna && ./ninguna",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "servida\n",
+      "errores": ""
+    },
+    {
+      "id": "con-o2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ninguna.cpp -o ninguna && stdbuf -oL ./ninguna",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

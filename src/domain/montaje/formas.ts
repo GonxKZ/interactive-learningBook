@@ -165,6 +165,72 @@ export function enCuesta(solido: Solido, grados = 35): Solido {
   };
 }
 
+export interface Carrete {
+  readonly ancho?: number;
+  readonly alto?: number;
+  readonly cuerpo?: number;
+  /** Echado, con la letra de cara a quien lee. */
+  readonly tumbado?: boolean;
+}
+
+/** Un hilo de ejecución: un carrete con su letra. Si está parado o dormido, está tumbado. `en` es donde se apoya. */
+export function carrete(
+  id: string,
+  pieza: string | null,
+  dice: string,
+  [x, y, z]: V3,
+  { ancho = 2.2, alto = 1.6, cuerpo = 1.6, tumbado = false }: Carrete = {},
+  mas: Mas = {},
+): readonly Solido[] {
+  const tapa = 0.24;
+  const vuelta = (alto - 2 * tapa) / 4;
+  const disco = (cual: string, sube: number, mide: V3): Solido => ({
+    ...{ id: `${id}/${cual}`, forma: 'cilindro', material: 'carton', tono: 0.1, mide },
+    ...(pieza !== null && { pieza }),
+    en: tumbado ? [x, y + ancho / 2, z - alto / 2 + sube] : [x, y + sube, z],
+    ...(tumbado && { giro: [90, 0, 0] }),
+    ...mas,
+  });
+  return [
+    disco('abajo', 0, [ancho, tapa, ancho]),
+    {
+      ...disco('vueltas', tapa + 0.02, [ancho - 0.7, vuelta - 0.03, ancho - 0.7]),
+      material: 'cobre',
+      copias: tumbado
+        ? { cuantas: [1, 1, 4], paso: [0, 0, vuelta] }
+        : { cuantas: [1, 4, 1], paso: [0, vuelta, 0] },
+    },
+    {
+      ...disco('arriba', alto - tapa, [ancho, tapa, ancho]),
+      impresos: [letra(dice, cuerpo, [0, 0], { letra: 'interfaz' })],
+    },
+  ];
+}
+
+export interface Atril {
+  /** Lo que se gira lo que se apoya en él. */
+  readonly giro: V3;
+  /** El punto que está a `x` del centro, a `sube` del borde de delante, cuesta arriba, y a `encima` del tablero. */
+  readonly punto: (x: number, sube: number, encima?: number) => V3;
+}
+
+/**
+ * Un plano en cuesta, de cara a quien lee, para apoyar en él filas de casillas y de fichas. `en` es el centro de su borde de
+ * delante. Se pone cada cosa en su `punto`, que es el centro de su base, y con su `giro`.
+ */
+export function atril([x0, y0, z0]: V3, grados = 35): Atril {
+  const angulo = (grados * Math.PI) / 180;
+  const [seno, coseno] = [Math.sin(angulo), Math.cos(angulo)];
+  return {
+    giro: [grados, 0, 0],
+    punto: (x, sube, encima = 0) => [
+      x0 + x,
+      y0 + sube * seno + encima * coseno,
+      z0 - sube * coseno + encima * seno,
+    ],
+  };
+}
+
 /** Los sitios de `cuantos` puestos a la misma distancia, con el centro de la fila en `centro`. */
 export const enFila = (
   cuantos: number,

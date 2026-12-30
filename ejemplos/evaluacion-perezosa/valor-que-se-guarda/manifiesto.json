@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/valor-que-se-guarda",
+  "titulo": "Un campo que se calcula la primera vez que se lee",
+  "archivos": [
+    "texto.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer el mismo campo tres veces",
+      "orden": "python3 texto.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "'distintas': 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

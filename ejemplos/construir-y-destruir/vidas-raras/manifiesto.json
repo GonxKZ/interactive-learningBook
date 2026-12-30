@@ -1,0 +1,81 @@
+{
+  "id": "construir-y-destruir/vidas-raras",
+  "titulo": "Cuando falta una operación, sobra otra o van en mal orden",
+  "archivos": [
+    "espia.hpp",
+    "encima.cpp",
+    "dos-destructores.cpp",
+    "sin-destruir.cpp",
+    "tarde.cpp",
+    "dos-delete.cpp",
+    "nulo.cpp",
+    "fuga.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "encima",
+      "titulo": "Construir donde ya vive una",
+      "orden": "g++ -std=c++23 -Wall -Wextra encima.cpp -o encima && ./encima",
+      "espera": { "clase": "exito", "salida": { "contiene": "x vale 3" } }
+    },
+    {
+      "id": "dos-destructores",
+      "titulo": "Destruir a mano y después con delete",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-destructores.cpp -o dos-destructores && ./dos-destructores",
+      "espera": { "clase": "exito", "salida": { "contiene": "destruye" } }
+    },
+    {
+      "id": "sin-destruir",
+      "titulo": "Liberar una carta sin destruirla",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-destruir.cpp -o sin-destruir && ./sin-destruir",
+      "espera": { "clase": "exito", "salida": { "contiene": "pide 17 bytes" } }
+    },
+    {
+      "id": "con-delete",
+      "titulo": "La misma carta, con delete",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_DELETE sin-destruir.cpp -o con-delete && ./con-delete",
+      "espera": { "clase": "exito", "salida": { "contiene": "libera 17 bytes" } }
+    },
+    {
+      "id": "letras-perdidas",
+      "titulo": "Buscar lo que se ha quedado pedido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address sin-destruir.cpp -o sin-destruir && ./sin-destruir",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "Direct leak of 17 byte(s)"
+      }
+    },
+    {
+      "id": "tarde",
+      "titulo": "Preguntar después de delete",
+      "orden": "g++ -std=c++23 -w tarde.cpp -o tarde && ./tarde",
+      "espera": { "clase": "exito", "salida": { "contiene": "p->x() da 7" } }
+    },
+    {
+      "id": "aviso-de-tarde",
+      "titulo": "Lo que dice GCC al compilarlo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c tarde.cpp",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wuse-after-free]" }
+    },
+    {
+      "id": "dos-delete",
+      "titulo": "delete dos veces",
+      "orden": "g++ -std=c++23 -w dos-delete.cpp -o dos-delete && stdbuf -oL ./dos-delete",
+      "espera": { "clase": "muere-por", "senal": "SIGABRT" }
+    },
+    {
+      "id": "nulo",
+      "titulo": "delete de un puntero nulo",
+      "orden": "g++ -std=c++23 -Wall -Wextra nulo.cpp -o nulo && ./nulo",
+      "espera": { "clase": "exito", "salida": { "contiene": "no ha pasado nada" } }
+    },
+    {
+      "id": "fuga",
+      "titulo": "Un millón de partículas que nadie destruye",
+      "orden": "g++ -std=c++23 -Wall -Wextra fuga.cpp -o fuga && ./fuga",
+      "espera": { "clase": "exito", "salida": { "contiene": "32000000 bytes, 32 por partícula" } }
+    }
+  ],
+  "determinista": false
+}

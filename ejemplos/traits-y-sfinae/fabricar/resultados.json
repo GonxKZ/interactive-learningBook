@@ -1,8 +1,8 @@
 {
   "id": "traits-y-sfinae/fabricar",
-  "huella": "fceed6d66a54a0ec9c60ef314dff857737c6b320849b48532c398e57ac8b8c17",
+  "huella": "a2df2c35b12c720a239a765a42960474249133ed086aa73dc524755cdd43e8b9",
   "huellas": {
-    "manifiesto": "262982f37c30cfeab39cac5246c2b8359bb1a86cbb7dd2c2a5d0fc98da6b220c",
+    "manifiesto": "c8e1e734c9cc04c92caf3e19ff869fe7f1f7d5e889796c5dea6ad2d72e4199ff",
     "archivos": [
       {
         "nombre": "fabricar.cpp",
@@ -15,14 +15,22 @@
       {
         "nombre": "signos.cpp",
         "huella": "9d0b781ec43b369c223a7e9881f66350a0d012bcf479de51bf4d538cc09cc9d9"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "72ad26ced6d83206ce78a0aed7cc3adc9c5d74025953a602ae1dcd209f6e674a"
+      },
+      {
+        "nombre": "sin-t.cpp",
+        "huella": "550b144607ca52de7eb06c4a207fc32fcf38e6ea4a341aca8a3ce83073eb5782"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:26:20.794Z",
+  "ejecutado": "2026-12-28T14:40:12.562Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
@@ -89,6 +97,54 @@
       "senal": null,
       "salida": "",
       "errores": "signos.cpp:5:53: warning: comparison of integers of different signs: 'int' and 'unsigned int' [-Wsign-compare]\n    5 | std::common_type_t<A, B> mayor(A a, B b) { return a < b ? b : a; }\n      |                                                   ~ ^ ~\nsignos.cpp:7:33: note: in instantiation of function template specialization 'mayor<int, unsigned int>' requested here\n    7 | int main() { std::println(\"{}\", mayor(-1, 1U)); }\n      |                                 ^\n1 warning generated.\n"
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "constante-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "otra-mas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DOTRA_MAS constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "otra-mas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DOTRA_MAS constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-t",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-t.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-t.cpp: In instantiation of ‘int cuenta_atras(const T&) [with T = int]’:\nsin-t.cpp:9:33:   required from here\n    9 | int main() { return cuenta_atras(7); }\n      |                     ~~~~~~~~~~~~^~~\nsin-t.cpp:5:40: error: conversion from ‘const int’ to non-scalar type ‘std::remove_cvref<const int&>’ requested\n    5 |     std::remove_cvref<decltype(desde)> quedan = desde;\n      |                                        ^~~~~~\nsin-t.cpp:6:19: error: no match for ‘operator-’ (operand types are ‘std::remove_cvref<const int&>’ and ‘int’)\n    6 |     return quedan - 1;\n      |            ~~~~~~~^~~\n"
+    },
+    {
+      "id": "sin-t-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-t.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-t.cpp:5:40: error: no viable conversion from 'const int' to 'std::remove_cvref<decltype(desde)>' (aka 'remove_cvref<const int &>')\n    5 |     std::remove_cvref<decltype(desde)> quedan = desde;\n      |                                        ^        ~~~~~\nsin-t.cpp:9:21: note: in instantiation of function template specialization 'cuenta_atras<int>' requested here\n    9 | int main() { return cuenta_atras(7); }\n      |                     ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/type_traits:3767:12: note: candidate constructor (the implicit copy constructor) not viable: no known conversion from 'const int' to 'const remove_cvref<const int &> &' for 1st argument\n 3767 |     struct remove_cvref\n      |            ^~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/type_traits:3767:12: note: candidate constructor (the implicit move constructor) not viable: no known conversion from 'const int' to 'remove_cvref<const int &> &&' for 1st argument\n 3767 |     struct remove_cvref\n      |            ^~~~~~~~~~~~\nsin-t.cpp:6:19: error: invalid operands to binary expression ('std::remove_cvref<decltype(desde)>' (aka 'remove_cvref<const int &>') and 'int')\n    6 |     return quedan - 1;\n      |            ~~~~~~ ^ ~\n2 errors generated.\n"
     }
   ]
 }

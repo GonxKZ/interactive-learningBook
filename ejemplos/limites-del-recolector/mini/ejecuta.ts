@@ -1,4 +1,4 @@
-// node ejecuta.ts programa.l [--estres] [--cuenta] [--con-prisa]
+// node ejecuta.ts programa.l [con-prisa.ts | guarda-textos.ts] [--estres] [--cuenta]
 import { readFileSync } from 'node:fs';
 import { compila } from './compilador.ts';
 import { ConPrisa } from './con-prisa.ts';
@@ -8,9 +8,9 @@ import { MaquinaQueRecoge } from './recolector.ts';
 
 const [archivo = '', ...ajustes] = process.argv.slice(2);
 const modulo = compila(leer(readFileSync(archivo, 'utf8')));
-const Cual = ajustes.includes('--con-prisa')
+const Cual = ajustes.includes('con-prisa.ts')
   ? ConPrisa
-  : ajustes.includes('--guarda-textos')
+  : ajustes.includes('guarda-textos.ts')
     ? GuardaTextos
     : MaquinaQueRecoge;
 const maquina = new Cual(modulo);

@@ -2,6 +2,9 @@
  * El círculo de dieciséis números, visto como se recorre. Las claves de cada nodo son los peldaños por los que se sube
  * hasta él, así que se ve de quién es cada una. En el suelo hay un abanico con lo que cubre cada dedo del nodo que está
  * buscando, y gira cuando la pregunta pasa a otro, igual que la tabla de al lado. En oro va lo que falta hasta la clave.
+ * El nodo que se apaga se queda de cartón, con sus claves.
+ *
+ * Los caminos son los que da `busca`, de `ejemplos/repartir-datos/chord`, con cada clave y con cada nodo de menos.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, celdas, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
@@ -9,7 +12,10 @@ import type { Hoja, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const POSICIONES = 16;
 const NODOS = [0, 3, 5, 8, 11, 14] as const;
-type Nodo = (typeof NODOS)[number];
+/** El que entra en uno de los recorridos. */
+const NUEVO = 13;
+type Nodo = (typeof NODOS)[number] | typeof NUEVO;
+const CON_EL_NUEVO: readonly Nodo[] = [0, 3, 5, 8, 11, NUEVO, 14];
 const DEDOS = [
   { cual: 'uno', lejos: 1 },
   { cual: 'dos', lejos: 2 },
@@ -22,21 +28,29 @@ const CLAVE = 15;
 
 const enElCirculo = (n: number): number => ((n % POSICIONES) + POSICIONES) % POSICIONES;
 /** El primer nodo que hay desde esa posición, contándola a ella. */
-const quienTiene = (posicion: number): Nodo =>
-  NODOS.find((nodo) => nodo >= enElCirculo(posicion)) ?? NODOS[0];
-const DUENO = quienTiene(CLAVE);
-/** Los nodos que conoce uno: los de sus cuatro dedos, sin repetir. */
-const conocidos = (nodo: Nodo): readonly Nodo[] =>
-  NODOS.filter((otro) => otro !== nodo && DEDOS.some(({ lejos }) => quienTiene(nodo + lejos) === otro));
+const quienTiene = (posicion: number, nodos: readonly Nodo[] = NODOS): Nodo =>
+  nodos.find((nodo) => nodo >= enElCirculo(posicion)) ?? NODOS[0];
 
 export interface Estado {
   /** Los nodos por los que ha pasado la pregunta. Está en el último. */
   readonly camino: readonly Nodo[];
+  /** La clave que se busca. Sin decirla, la 15. */
+  readonly clave?: number;
   /** El dedo que va a seguir. */
   readonly elige?: Dedo;
+  /** Los dedos con los que ya no se cuenta. */
+  readonly descarta?: readonly Dedo[];
   /** Se habla de lo que falta hasta la clave. */
   readonly distancia?: boolean;
   readonly sinDedos?: boolean;
+  /** El que no contesta. Los demás siguen teniéndolo en su tabla. */
+  readonly apagado?: Nodo;
+  /** El 3 mira su lista de los siguientes. */
+  readonly lista?: boolean;
+  /** Ha entrado el 13. Solo lo tiene en su tabla el nodo anterior, cuando se entera. */
+  readonly entra?: 'nadie lo sabe' | 'lo sabe el 11';
+  /** La búsqueda ha acabado aunque no esté en el dueño, y lo que se ha averiguado. */
+  readonly averigua?: string;
 }
 
 export const REPOSO: Estado = { camino: [] };
@@ -44,7 +58,7 @@ const PASEO = [3, 5, 8, 11, 14, 0] as const;
 export const estadoDelPaso = pasosDe<Estado>({
   'busca-la-15': [
     { camino: [3], distancia: true },
-    { camino: [3], elige: 'ocho' },
+    { camino: [3], elige: 'ocho', descarta: ['uno', 'dos', 'cuatro'] },
     { camino: [3, 11], elige: 'dos' },
     { camino: [3, 11, 14], elige: 'uno' },
     { camino: [3, 11, 14, 0] },
@@ -52,22 +66,71 @@ export const estadoDelPaso = pasosDe<Estado>({
   'sin-dedos': PASEO.map((nodo, i) => ({
     camino: PASEO.slice(0, i + 1),
     sinDedos: true,
-    ...(nodo !== DUENO && { elige: 'uno' as const }),
+    ...(nodo !== quienTiene(CLAVE) && { elige: 'uno' as const }),
   })),
+  'busca-la-10': [
+    { camino: [3], clave: 10, distancia: true },
+    { camino: [3], clave: 10, elige: 'cuatro', descarta: ['ocho'] },
+    { camino: [3, 8], clave: 10, elige: 'uno' },
+    { camino: [3, 8, 11], clave: 10 },
+  ],
+  'busca-la-2': [
+    { camino: [3], clave: 2, distancia: true },
+    { camino: [3, 11], clave: 2, elige: 'cuatro' },
+    { camino: [3, 11, 0], clave: 2, elige: 'uno' },
+    { camino: [3, 11, 0, 3], clave: 2 },
+  ],
+  'se-apaga-el-11': [
+    { camino: [3], elige: 'ocho', apagado: 11 },
+    { camino: [3, 8], elige: 'cuatro', apagado: 11 },
+    { camino: [3, 8, 14], elige: 'uno', apagado: 11 },
+    { camino: [3, 8, 14, 0], apagado: 11 },
+  ],
+  'se-apaga-el-5': [
+    { camino: [3], clave: 4, elige: 'uno', apagado: 5 },
+    { camino: [3], clave: 4, elige: 'cuatro', descarta: ['uno', 'dos'], apagado: 5 },
+    { camino: [3, 8], clave: 4, lista: true, apagado: 5 },
+  ],
+  'entra-el-13': [
+    { camino: [3, 11, 14], clave: 13, entra: 'nadie lo sabe', averigua: 'le sigue el 14' },
+    { camino: [3, 11], clave: 12, elige: 'uno', entra: 'nadie lo sabe' },
+    { camino: [3, 11], clave: 12, elige: 'uno', entra: 'lo sabe el 11' },
+    { camino: [3, 11, 13], clave: 12, entra: 'lo sabe el 11' },
+  ],
 }) satisfies EstadoDelPaso<Estado>;
 
-const hallada = ({ camino }: Estado): boolean => camino.at(-1) === DUENO;
+/** Los que hay en el círculo, encendidos o no. */
+const losQueHay = ({ entra }: Estado): readonly Nodo[] => (entra === undefined ? NODOS : CON_EL_NUEVO);
+/** De quién es ahora mismo la clave. */
+const duenoDe = (estado: Estado): Nodo =>
+  quienTiene(
+    estado.clave ?? CLAVE,
+    losQueHay(estado).filter((nodo) => nodo !== estado.apagado),
+  );
+const hallada = (estado: Estado): boolean =>
+  estado.averigua !== undefined || (estado.camino.length > 1 && estado.camino.at(-1) === duenoDe(estado));
+/** Lo que pone en una fila de la tabla de un nodo. Al entrar el 13 se arregla primero la del siguiente. */
+const dedoDe = (nodo: Nodo, lejos: number, { entra }: Estado): Nodo =>
+  nodo === 11 && lejos === 1 && entra === 'lo sabe el 11' ? NUEVO : quienTiene(nodo + lejos);
+/** Los nodos que conoce uno: los de sus cuatro dedos, sin repetir. */
+const conocidos = (nodo: Nodo, estado: Estado): readonly Nodo[] =>
+  CON_EL_NUEVO.filter(
+    (otro) => otro !== nodo && DEDOS.some(({ lejos }) => dedoDe(nodo, lejos, estado) === otro),
+  );
 /** De quién son la tabla y el abanico: del último que ha tenido que mirarlos. */
-const consulta = ({ camino }: Estado): Nodo => camino.findLast((nodo) => nodo !== DUENO) ?? BUSCA;
+const consulta = (estado: Estado): Nodo =>
+  (hallada(estado) ? estado.camino.at(-2) : estado.camino.at(-1)) ?? BUSCA;
 /** Las posiciones que quedan hasta la clave. */
 const faltan = (estado: Estado): number =>
-  hallada(estado) ? 0 : enElCirculo(CLAVE - (estado.camino.at(-1) ?? BUSCA));
+  hallada(estado) ? 0 : enElCirculo((estado.clave ?? CLAVE) - (estado.camino.at(-1) ?? BUSCA));
 
 const SUELO = 0.5;
 const RADIO = 9.2;
-const TORRE = 2;
-const PELDANO = 0.5;
+const TORRE = 1.75;
+const PELDANO = 0.45;
 const ABANICO = { de: 2.3, a: 7.2, grosor: 0.35 } as const;
+/** Lo que sobresalen del abanico la cuenta del centro y el rótulo del sector elegido: más que lo que cuelga un hilo. */
+const POR_ENCIMA = 1.1;
 /** Donde se cuenta lo que falta, por fuera de las torres. */
 const BORDE = 10.95;
 
@@ -96,43 +159,49 @@ const cabeza = (nodo: Nodo, hacia: Nodo, porDentro = 1): V3 => {
     (otraZ - z) / lejos - (z / RADIO) * porDentro,
   ];
   const mide = Math.hypot(vaX, vaZ);
-  return [x + (vaX / mide) * 1.25, y + TORRE, z + (vaZ / mide) * 1.25];
+  return [x + (vaX / mide) * 1.42, y + TORRE, z + (vaZ / mide) * 1.42];
 };
-/** Lo que se levanta un hilo. Son cuerdas del círculo, así que casi nada, salvo la que pasa por encima del centro. */
-const arcoDe = ([x, , z]: V3, [otraX, , otraZ]: V3): number => {
-  const mide = Math.hypot(otraX - x, otraZ - z);
-  return mide > 1.5 * RADIO ? 1 : 0.02 * mide;
-};
-const pieza = (nodo: Nodo): string => `circulo/n${String(nodo)}`;
+/** Lo que cuelga un hilo entre dos torres. Así pasa por debajo de los números que hay en medio, y no por encima. */
+const cuelga = ([x, , z]: V3, [otraX, , otraZ]: V3): number =>
+  -Math.min(1.1, 0.14 * Math.hypot(otraX - x, otraZ - z));
+/** El número de una posición, un poco hacia fuera, que por dentro llegan los hilos. */
+const haciaFuera = (posicion: number): readonly [x: number, z: number] => polar(0.2, posicion);
+const pieza = (nodo: Nodo): string => (nodo === NUEVO ? 'circulo' : `circulo/n${String(nodo)}`);
 
-/** Cuántas posiciones hay desde el nodo de delante: 1 es el primer peldaño de cada escalera. */
-const peldanoDe = (posicion: number): number => {
+/** Lo que mide lo que hay en una posición: una torre si es un nodo, y si no, un peldaño más que la de delante. */
+function altoDe(posicion: number, nodos: readonly Nodo[]): number {
+  const hayNodo = (donde: number): boolean => nodos.some((nodo) => nodo === enElCirculo(donde));
+  if (hayNodo(posicion)) return TORRE;
   let cuantos = 1;
-  while (!NODOS.some((nodo) => nodo === enElCirculo(posicion - cuantos))) cuantos += 1;
-  return cuantos;
-};
+  while (!hayNodo(posicion - cuantos)) cuantos += 1;
+  return PELDANO * cuantos;
+}
 
 /** Las torres y sus hilos se levantan a la vez, para que ninguno se quede sin apoyo. */
 const DEL_ANILLO = { aparte: [0, 0.8, 0], turno: 0.4 } as const;
 
 function circulo(estado: Estado): readonly Solido[] {
-  const ahora = estado.camino.at(-1);
+  const { clave: cual = CLAVE, apagado, camino } = estado;
+  const ahora = camino.at(-1);
+  const dueno = duenoDe(estado);
   const esSuya = hallada(estado);
+  const nodos = losQueHay(estado);
   const suyos = Array.from({ length: POSICIONES }, (_, posicion): Solido => {
-    const nodo = quienTiene(posicion);
+    const nodo = quienTiene(posicion, nodos);
     const esNodo = nodo === posicion;
-    const alto = esNodo ? TORRE : PELDANO * peldanoDe(posicion);
+    const seApago = nodo === apagado;
     const ancho = esNodo ? 3 : 2.5;
     return {
       id: `posicion-${String(posicion)}`,
       pieza: pieza(nodo),
       forma: 'cilindro',
       en: sitio(posicion),
-      mide: [ancho, alto, ancho],
-      material: esNodo ? 'aluminio' : 'papel',
-      luz: (esNodo && ahora === nodo) || (esSuya && nodo === DUENO) ? 1 : 0,
-      // Encima de la 15 está la clave, que lleva el número.
-      impresos: posicion === CLAVE ? [] : [letra(String(posicion), esNodo ? 1.65 : 1.5)],
+      mide: [ancho, altoDe(posicion, nodos), ancho],
+      material: seApago ? 'carton' : esNodo ? 'aluminio' : 'papel',
+      ...(seApago && { tono: -0.3 }),
+      luz: !seApago && ((esNodo && ahora === nodo) || (esSuya && nodo === dueno)) ? 1 : 0,
+      // Encima de la que se busca está la clave, que lleva el número.
+      impresos: posicion === cual ? [] : [letra(String(posicion), esNodo ? 1.65 : 1.5, haciaFuera(posicion))],
       ...DEL_ANILLO,
     };
   });
@@ -151,20 +220,20 @@ function circulo(estado: Estado): readonly Solido[] {
 
 /** La clave, y en oro también las posiciones que faltan para llegar a ella. */
 function clave(estado: Estado): readonly Solido[] {
-  const { distancia = false } = estado;
+  const { distancia = false, clave: cual = CLAVE } = estado;
   const quedan = faltan(estado);
   const luz = distancia ? 1 : 0;
-  const [x, y, z] = sitio(CLAVE);
+  const [x, y, z] = sitio(cual);
   return [
     {
       id: 'la-clave',
       pieza: 'clave',
       forma: 'cilindro',
-      en: [x, y + PELDANO, z],
+      en: [x, y + altoDe(cual, losQueHay(estado)), z],
       mide: [2.4, 0.8, 2.4],
       material: 'oro',
       luz: distancia || hallada(estado) ? 1 : 0,
-      impresos: [letra(String(CLAVE), 1.5, [0, -0.12])],
+      impresos: [letra(String(cual), 1.5, [0, -0.12])],
       aparte: [0, 1.5, 0],
       turno: 0.4,
     },
@@ -173,7 +242,7 @@ function clave(estado: Estado): readonly Solido[] {
       pieza: 'clave',
       forma: 'cilindro',
       en: [0, SUELO, 0],
-      mide: [4.6, 0.55, 4.6],
+      mide: [4.6, ABANICO.grosor + POR_ENCIMA, 4.6],
       material: 'oro',
       luz,
       impresos: [
@@ -183,8 +252,8 @@ function clave(estado: Estado): readonly Solido[] {
       aparte: [0, 1.9, 0],
       turno: 0.2,
     },
-    ...Array.from({ length: enElCirculo(CLAVE - BUSCA) }, (_, i): Solido => {
-      const posicion = CLAVE - i;
+    ...Array.from({ length: enElCirculo(cual - BUSCA) }, (_, i): Solido => {
+      const posicion = enElCirculo(cual - i);
       const cuenta = i < quedan;
       return caja(
         `falta-${String(posicion)}`,
@@ -218,7 +287,7 @@ const SECTORES: Readonly<Record<Dedo, Hoja>> = {
 };
 
 /** A qué distancia del centro va el rótulo de cada sector del 3: donde no lo cruza ningún hilo. */
-const ROTULO = [6.3, 6.1, 4.6, 5.8] as const;
+const ROTULO = [6.5, 6.1, 4.6, 5.8] as const;
 /** En los demás solo se rotula el sector elegido. */
 const ROTULO_DEL_ELEGIDO = 4.3;
 
@@ -235,7 +304,8 @@ function abanico(estado: Estado): readonly Solido[] {
       turno: 0.2,
     } as const;
     const enMedio = de + (3 * lejos - 1) / 2;
-    const rotulo = de === BUSCA && !sinDedos ? ROTULO[i] : elige === cual ? ROTULO_DEL_ELEGIDO : null;
+    const esDelTres = de === BUSCA && !sinDedos;
+    const rotulo = esDelTres ? ROTULO[i] : elige === cual ? ROTULO_DEL_ELEGIDO : null;
     return [
       {
         ...comun,
@@ -256,7 +326,7 @@ function abanico(estado: Estado): readonly Solido[] {
               id: `rotulo-${cual}`,
               forma: 'cilindro',
               en: sitio(enMedio, rotulo, SUELO + ABANICO.grosor),
-              mide: [i === 0 ? 1.8 : 2.1, 0.12, i === 0 ? 1.8 : 2.1],
+              mide: [i === 0 ? 1.8 : 2.1, esDelTres ? 0.12 : POR_ENCIMA, i === 0 ? 1.8 : 2.1],
               material: 'papel',
               impresos: [letra(`+${String(lejos)}`, i === 0 ? 1.25 : 1.42)],
             } as const,
@@ -270,51 +340,65 @@ function abanico(estado: Estado): readonly Solido[] {
  * es del nodo en que se está: es por donde se ha llegado a él.
  */
 function saltos(estado: Estado): readonly Solido[] {
-  const { camino, elige, sinDedos = false } = estado;
+  const { camino, elige, descarta = [], sinDedos = false, lista = false } = estado;
   const ahora = camino.at(-1);
   const deQuien = (suya: string): string =>
     ahora !== undefined && (sinDedos || hallada(estado)) ? pieza(ahora) : suya;
-  const pasa = (de: Nodo, a: Nodo): boolean => camino.some((nodo, i) => nodo === de && camino[i + 1] === a);
+  const pasa = (de: Nodo, a: Nodo): boolean =>
+    !(lista && de === BUSCA) && camino.some((nodo, i) => nodo === de && camino[i + 1] === a);
   const vaA = (de: Nodo, a: Nodo): boolean =>
-    ahora === de && DEDOS.some(({ cual, lejos }) => elige === cual && quienTiene(de + lejos) === a);
+    ahora === de && DEDOS.some(({ cual, lejos }) => elige === cual && dedoDe(de, lejos, estado) === a);
   const enCasa = camino.length < 2;
   const dedos = DEDOS.flatMap(({ cual, lejos }, i) => {
     const hasta = quienTiene(BUSCA + lejos);
     // Al 5 llevan dos dedos. Para ir a él vale el primero.
     const seguido = pasa(BUSCA, hasta) && cual !== 'dos';
-    const porDentro = sinDedos ? 8 : ([0.6, 4][i] ?? 1);
+    const porDentro = sinDedos ? 8 : ([0.3, 2.5][i] ?? 1);
     const [sale, llega] = [cabeza(BUSCA, hasta, porDentro), cabeza(hasta, BUSCA, porDentro)];
+    const sigueAhi = enCasa && !descarta.includes(cual);
     return flecha(
       `dedo-${cual}`,
       seguido || sinDedos ? deQuien(`dedos/${cual}`) : `dedos/${cual}`,
       sale,
       llega,
-      { arco: arcoDe(sale, llega), radio: 0.13, tendida: sinDedos ? cual === 'uno' : enCasa || seguido },
+      { arco: cuelga(sale, llega), radio: 0.13, tendida: sinDedos ? cual === 'uno' : sigueAhi || seguido },
       { ...DEL_ANILLO, luz: seguido || (enCasa && elige === cual) ? 1 : 0 },
     );
   });
-  const deLosDemas = NODOS.filter((nodo) => nodo !== BUSCA).flatMap((nodo) =>
-    (sinDedos ? [quienTiene(nodo + 1)] : conocidos(nodo)).flatMap((otro) => {
-      const seguido = pasa(nodo, otro);
-      // Con el nodo del que viene la pregunta ya lo une el hilo por el que ha llegado.
-      if (pasa(otro, nodo)) return [];
-      const porDentro = otro === quienTiene(nodo + 1) ? 8 : 1;
-      const [sale, llega] = [cabeza(nodo, otro, porDentro), cabeza(otro, nodo, porDentro)];
-      return flecha(
-        `salto-${String(nodo)}-${String(otro)}`,
-        seguido ? deQuien(pieza(nodo)) : pieza(nodo),
-        sale,
-        llega,
-        {
-          arco: arcoDe(sale, llega),
-          radio: 0.13,
-          tendida: seguido || (ahora === nodo && nodo !== DUENO),
-        },
-        { ...DEL_ANILLO, luz: seguido || vaA(nodo, otro) ? 1 : 0 },
-      );
-    }),
-  );
-  return [...dedos, ...deLosDemas];
+  const entreDos = (id: string, suya: string, de: Nodo, a: Nodo, tendida: boolean, luz: 0 | 1) => {
+    const porDentro = a === quienTiene(de + 1, losQueHay(estado)) ? 8 : 1;
+    const [sale, llega] = [cabeza(de, a, porDentro), cabeza(a, de, porDentro)];
+    return flecha(
+      id,
+      suya,
+      sale,
+      llega,
+      { arco: cuelga(sale, llega), radio: 0.13, tendida },
+      { ...DEL_ANILLO, luz },
+    );
+  };
+  const deLosDemas = losQueHay(estado)
+    .filter((nodo) => nodo !== BUSCA)
+    .flatMap((nodo) =>
+      (sinDedos || nodo === NUEVO ? [quienTiene(nodo + 1)] : conocidos(nodo, estado)).flatMap((otro) => {
+        const seguido = pasa(nodo, otro);
+        // Con el nodo del que viene la pregunta ya lo une el hilo por el que ha llegado.
+        if (pasa(otro, nodo)) return [];
+        return entreDos(
+          `salto-${String(nodo)}-${String(otro)}`,
+          seguido ? deQuien(pieza(nodo)) : pieza(nodo),
+          nodo,
+          otro,
+          seguido || nodo === NUEVO || (ahora === nodo && !hallada(estado)),
+          seguido || vaA(nodo, otro) ? 1 : 0,
+        );
+      }),
+    );
+  return [
+    ...dedos,
+    ...deLosDemas,
+    ...(lista ? entreDos('por-la-lista', 'dedos/uno', BUSCA, 8, true, 1) : []),
+  ];
 }
 
 /** La pregunta, que va de nodo en nodo. Se pone hacia fuera del número y, donde así lo taparía, a un lado o detrás. */
@@ -328,7 +412,7 @@ function pregunta({ camino }: Estado): readonly Solido[] {
     {
       id: 'la-pregunta',
       forma: 'esfera',
-      en: [x + fueraX * 1.32, y + TORRE, z + fueraZ * 1.32],
+      en: [x + fueraX * 1.55, y + TORRE, z + fueraZ * 1.55],
       mide: [0.7, 0.7, 0.7],
       material: 'dato',
       luz: 1,
@@ -342,13 +426,18 @@ const COLUMNAS = ['salto', 'pide', 'nodo'] as const;
 
 /** La tabla del nodo que tiene la pregunta y, cuando se ha llegado, quién tenía la clave y cuántos saltos ha costado. */
 function tabla(estado: Estado): readonly Solido[] {
-  const { camino, elige, sinDedos = false } = estado;
+  const { camino, elige, sinDedos = false, apagado, lista = false, averigua } = estado;
   const de = consulta(estado);
   const alFinal = hallada(estado);
+  // La casilla de uno que está apagado se queda del color del que no contesta.
+  const casilla = (nodo: Nodo, luz: 0 | 1) =>
+    nodo === apagado
+      ? ({ texto: String(nodo), material: 'carton', tono: -0.3 } as const)
+      : ({ texto: String(nodo), material: 'aluminio', luz } as const);
+  const deUnaFila = { mide: [TABLA.celda - 0.1, 0.6, TABLA.fila - 0.2], cuerpo: 1.5, hueco: 0.1 } as const;
   const filas = DEDOS.flatMap(({ cual, lejos }, i) => {
-    // Sin dedos solo apunta quién va detrás de él.
+    // Sin dedos solo apunta cuál es el siguiente.
     if (alFinal || (sinDedos && i > 0)) return [];
-    const pide = enElCirculo(de + lejos);
     const luz = elige === cual ? 1 : 0;
     return celdas(
       `fila-${cual}`,
@@ -356,23 +445,22 @@ function tabla(estado: Estado): readonly Solido[] {
       {
         celdas: [
           { texto: `+${String(lejos)}`, material: 'carton', luz },
-          { texto: String(pide), luz },
-          { texto: String(quienTiene(pide)), material: 'aluminio', luz },
+          { texto: String(enElCirculo(de + lejos)), luz },
+          casilla(dedoDe(de, lejos, estado), luz),
         ],
         centro: [TABLA.x, SUELO, TABLA.z + i * TABLA.fila],
-        mide: [TABLA.celda - 0.1, 0.6, TABLA.fila - 0.2],
-        cuerpo: 1.5,
-        hueco: 0.1,
+        ...deUnaFila,
       },
       { aparte: [0, 0.4, 0.4 + i * 0.6], turno: 0.8 },
     );
   });
+  const cuantos = camino.length - 1;
   const cuantosSaltos = tarjeta(
     'cuantos-saltos',
     'dedos',
     [TABLA.x, SUELO, TABLA.z + 1.5 * TABLA.fila],
     {
-      renglones: [`${String(camino.length - 1)} saltos`],
+      renglones: [`${String(cuantos)} ${cuantos === 1 ? 'salto' : 'saltos'}`],
       cuerpo: 1.9,
       ancho: 3 * TABLA.celda - 0.1,
       fondo: 3.4,
@@ -380,6 +468,17 @@ function tabla(estado: Estado): readonly Solido[] {
       letra: 'interfaz',
     },
     { luz: 1 },
+  );
+  // Los tres que siguen al 3, por orden. Vale el primero que conteste.
+  const losSiguientes = celdas(
+    'los-de-detras',
+    'dedos/uno',
+    {
+      celdas: [casilla(5, 0), casilla(8, 1), casilla(11, 0)],
+      centro: [TABLA.x, SUELO, TABLA.z + 1.5 * TABLA.fila],
+      ...deUnaFila,
+    },
+    { aparte: [0, 0.4, 0.4], turno: 0.8 },
   );
   const cabeceras = COLUMNAS.map((texto, i) =>
     caja(
@@ -403,14 +502,21 @@ function tabla(estado: Estado): readonly Solido[] {
       'carton',
     ),
     tarjeta('titulo-de-la-tabla', 'dedos', [TABLA.x, SUELO, alFondo + 1.4], {
-      renglones: [alFinal ? `la tiene el ${String(DUENO)}` : `tabla del ${String(de)}`],
+      renglones: [
+        averigua ??
+          (lista
+            ? `siguen al ${String(de)}`
+            : alFinal
+              ? `la tiene el ${String(duenoDe(estado))}`
+              : `tabla del ${String(de)}`),
+      ],
       cuerpo: 1.25,
       ancho: 3 * TABLA.celda - 0.1,
       fondo: 1.9,
       grosor: 0.3,
       letra: 'interfaz',
     }),
-    ...(alFinal ? [cuantosSaltos] : [...cabeceras, ...filas]),
+    ...(lista ? losSiguientes : alFinal ? [cuantosSaltos] : [...cabeceras, ...filas]),
     // De quién es, mientras es del 3. Los demás no la tienen al lado, y lo dice el título.
     ...flecha(
       'es-del-3',

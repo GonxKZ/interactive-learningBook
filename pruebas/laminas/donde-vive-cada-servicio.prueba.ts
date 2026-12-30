@@ -290,11 +290,15 @@ describe('la barrera del exonúcleo', () => {
   });
 
   it('un bloque lleva el mismo color en la lista y en el disco', () => {
-    for (const estado of TODOS)
-      for (let i = 0; i < 16; i += 1)
-        expect(buscar(estado, `exo-bloque-${String(i)}`).material).toBe(
-          buscar(estado, `dueno-${String(i)}`).material,
-        );
+    for (const estado of TODOS) {
+      // Se monta una vez por paso, porque montarla para cada bloque tarda más de lo que se le deja a la prueba.
+      const colores = new Map(montaje(estado).solidos.map(({ id, material }) => [id, material]));
+      for (let i = 0; i < 16; i += 1) {
+        const enElDisco = colores.get(`exo-bloque-${String(i)}`);
+        expect(enElDisco).toBeDefined();
+        expect(enElDisco).toBe(colores.get(`dueno-${String(i)}`));
+      }
+    }
   });
 
   it('siete bloques son tuyos, seis del otro y tres de nadie', () => {

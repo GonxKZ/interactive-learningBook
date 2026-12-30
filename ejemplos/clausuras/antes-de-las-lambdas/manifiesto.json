@@ -1,0 +1,21 @@
+{
+  "id": "clausuras/antes-de-las-lambdas",
+  "titulo": "Una clase anónima que captura",
+  "archivos": [
+    "Antes.java"
+  ],
+  "pasos": [
+    {
+      "id": "javap",
+      "titulo": "La clase que escribe javac",
+      "orden": "javac Antes.java && ls *.class && javap -p -c 'Antes$1'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "final int val$n"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -396,11 +396,13 @@ La fila de los tipos depende mucho del lenguaje. El Python de este capítulo no 
 
 Hasta aquí hemos dicho «estilo». El nombre técnico es <Define id="paradigma">paradigma de programación</Define>, y Peter Van Roy lo define en 2009 como una manera de programar apoyada en una teoría matemática o en un conjunto coherente de principios <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 10" />. Lo práctico viene después: cada paradigma se puede describir por los conceptos que incluye. Un lenguaje realiza uno o varios.
 
-Son conceptos los registros (un `struct`), los procedimientos, las <T id="clausura">clausuras</T>, las variables que cambian y los hilos. Con los registros solos se puede describir un dato y nada más, como hace un archivo de configuración. Si añades procedimientos ya puedes calcular cualquier cosa. A partir de ahí, cada concepto que pones lleva a otra casilla del mapa:
+Son conceptos los registros (un `struct`), los procedimientos, las <T id="clausura">clausuras</T>, las variables que cambian y los hilos. Con los registros solos se puede describir un dato y nada más, como hace un archivo de configuración. Si añades procedimientos ya puedes calcular cualquier cosa, y a partir de ahí cada concepto que pones te lleva a otro estilo.
+
+Entonces se puede preguntar al revés. ¿Qué le falta a C para tener objetos? ¿Y a Scheme, que es funcional? En esta lámina cada estilo es una columna de libros, y cada libro, un concepto. Al caer un libro sobre una columna sale otro estilo, y la cuenta de las ocho velocidades va cambiando de respuesta:
 
 <Lamina id="lam-mapa-de-conceptos-de-van-roy" />
 
-Van Roy llega a 27 casillas, y ocho de ellas llevan dos nombres, porque son dos estilos con los mismos conceptos <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 13" />. Una de esas ocho es la de los objetos. En su mapa se llega añadiendo clausuras a la programación con variables, que es la de C, y en la misma casilla está la programación funcional con estado. El objeto de JavaScript de antes ya lo insinuaba: un poco de estado y unas funciones que lo conocen.
+A C le faltan las clausuras y a Scheme las variables que cambian, y los dos acaban con los mismos cuatro libros. Por eso Van Roy pone en la misma casilla la programación con objetos y la funcional con estado. Su figura tiene 27, y otras siete llevan también dos nombres, porque son dos estilos con los mismos conceptos <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 13" />. El objeto de JavaScript de antes ya lo insinuaba: un poco de estado y unas funciones que lo conocen.
 
 Visto así, preguntar de qué paradigma es un lenguaje tiene poco sentido. Python ha salido en este capítulo con bucles, con funciones sueltas y con objetos. Van Roy va más lejos y dice que, por los conceptos que tienen, Java, JavaScript, C#, Ruby y Python son casi el mismo lenguaje <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 12" />.
 
@@ -414,7 +416,7 @@ Con cinco conceptos se pueden hacer $2^5 = 32$ combinaciones, y una de ellas no 
 
 <Desarrolla tema="estado-con-nombre-y-no-determinismo" />
 
-Dos conceptos ordenan el mapa entero. El primero es el <Define id="estado-con-nombre">estado con nombre</Define>, una variable que cualquier parte del programa que conozca su nombre puede leer y cambiar, y que recuerda el último valor que le dieron. `total` es uno.
+Dos conceptos ordenan el mapa entero. El primero separa las dos baldas de la lámina, y es el <Define id="estado-con-nombre">estado con nombre</Define>, una variable que cualquier parte del programa que conozca su nombre puede leer y cambiar, y que recuerda el último valor que le dieron. `total` es uno.
 
 Se entiende mejor echándolo de menos. Este programa da la energía de tres cajas:
 
@@ -436,7 +438,7 @@ Ahora mira lo que se ha perdido con esas cuatro líneas. `cuadrado(3)` ya no se 
 
 ### Lo que pasa cuando el orden lo elige otro
 
-El segundo concepto es el *no determinismo observable*. Un programa lo tiene si puede dar resultados distintos partiendo de lo mismo, porque en algún momento es el sistema quien elige qué va antes <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 14" />. Ocurre con los hilos. Para no depender de la suerte, este programa prueba los dos órdenes posibles de dos tareas. Una dobla la velocidad 3 y la otra le quita 1. `permutations` da todos los órdenes de una lista:
+El segundo concepto es el *no determinismo observable*, que en la lámina es el dado que llevan cuatro columnas. Un programa lo tiene si puede dar resultados distintos partiendo de lo mismo, porque en algún momento es el sistema quien elige qué va antes <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 14" />. Ocurre con los hilos. Para no depender de la suerte, este programa prueba los dos órdenes posibles de dos tareas. Una dobla la velocidad 3 y la otra le quita 1. `permutations` da todos los órdenes de una lista:
 
 <Codigo ejemplo="paradigmas/dos-ordenes" archivo="ordenes.py" />
 

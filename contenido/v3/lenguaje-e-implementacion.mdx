@@ -97,9 +97,21 @@ Con esas dos definiciones se pueden mirar los programas de cada día. `clang` es
 
 Robert Nystrom lo compara con preguntar si un tomate es fruta o verdura <F id="06-2021-nystrom-crafting-interpreters-02-map-of-the-territory" en="§2.3" />. La primera palabra es de los botánicos y la segunda de los cocineros, y nada impide que valgan las dos. Un programa puede traducir y además ejecutar, y casi todos los que ejecutan lenguajes hoy hacen las dos cosas. Lo que los distingue es cuándo traducen, a qué y qué parte.
 
+Para compararlos conviene que todos hagan lo mismo. En la lámina hay un programa de tres líneas, que va del 0 al 11 y suma los números que no acaban en cero, y cinco mesas que lo ejecutan cada una a su manera. ¿Qué tiene que ocurrir en cada mesa para que salga un 56? ¿Y a cuál le sienta peor que un día llegue un texto en vez de un número, que el resultado no quepa o que haya que cambiar de ordenador?
+
 <Lamina id="lam-del-texto-a-la-ejecucion" />
 
-En la lámina hay cinco caminos. El primero, recorrer el árbol, lo escribirás tú en <C id="interprete" />. Los otros cuatro ocupan lo que queda de este capítulo.
+Las cinco cuentas son de verdad. Esto es lo que escribe el programa en Node con el compilador apagado, lo que escribe compilado antes con clang y lo que escribe otra vez en Node, con `suma` ya compilada:
+
+<Salida ejemplo="lenguaje-e-implementacion/cinco-caminos" paso="mismo" />
+
+Contando solo lo que pasa dentro de `suma`, el que recorre el árbol hace treinta visitas para llegar ahí, y la máquina virtual, treinta instrucciones, tres por cada llamada. Las del bucle van aparte y son más. En el ejecutable de clang no queda ninguna. He buscado en su `main` las sumas, las comparaciones y el 56, y solo sale esto:
+
+<Salida ejemplo="lenguaje-e-implementacion/cinco-caminos" paso="cuenta-hecha" />
+
+`0x38` es 56. El compilador vio que el bucle iba a dar siempre lo mismo y lo contó él, una vez, en mi ordenador. Con un ejemplo así parece que compilar antes gana siempre, y gana cuando todo lo que hace falta saber está en el texto. Los otros caminos están pensados para cuando falta algo, como el procesador en el que se va a ejecutar o la clase de los datos que van a llegar.
+
+El primero, recorrer el árbol, lo escribirás tú en <C id="interprete" />. De los otros cuatro trata lo que queda de este capítulo.
 
 ## Instrucciones para un procesador que no existe
 

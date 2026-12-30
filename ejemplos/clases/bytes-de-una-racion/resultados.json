@@ -1,0 +1,41 @@
+{
+  "id": "clases/bytes-de-una-racion",
+  "huella": "823fcbefda6f8d0f0fc0d7ff2624555dce356f3a834189f920b8ef64b389c05b",
+  "huellas": {
+    "manifiesto": "fa412979a955f25dac2853c5d83246e0f247641c77761a801dc24380a30e60f3",
+    "archivos": [
+      {
+        "nombre": "mirar.cpp",
+        "huella": "1a58db2a8f83a104e4f43d41aa8460f840f6a9dea77cfafc535f4230b328007c"
+      },
+      {
+        "nombre": "borrar.cpp",
+        "huella": "464e004a26a2c1d987640a2c39474545de9ae1b79f022fd85971cdba0e735162"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:57:41.877Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mirar.cpp -o mirar && ./mirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "comida  03 00 00 00 04 00 00 00 fa 00 00 00 00  creadas: 1\ncena    01 00 00 00 02 00 00 00 90 01 00 00 01  creadas: 2\notra    03 00 00 00 04 00 00 00 fa 00 00 00 00  creadas: 2\nsin gramos                                      creadas: 2\ncomida  00 00 00 00 00 00 00 00 00 00 00 00 00  creadas: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c borrar.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "borrar.cpp: In function ‘void borrar(Racion&)’:\nborrar.cpp:12:16: warning: ‘void* memset(void*, int, size_t)’ clearing an object of non-trivial type ‘class Racion’; use assignment instead [-Wclass-memaccess]\n   12 |     std::memset(&una, 0, sizeof una);\n      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~\nborrar.cpp:3:7: note: ‘class Racion’ declared here\n    3 | class Racion {\n      |       ^~~~~~\n"
+    }
+  ]
+}

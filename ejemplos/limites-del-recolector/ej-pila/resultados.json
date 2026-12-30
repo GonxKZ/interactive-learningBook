@@ -1,0 +1,49 @@
+{
+  "id": "limites-del-recolector/ej-pila",
+  "huella": "255615bc6a44c56c02952c14e7b364f07b9bafaa3eb642d7554383e99c68d779",
+  "huellas": {
+    "manifiesto": "e60f51b53ef2d985c30bc3e88bbd41d6cedee0889a451667062b144d4e45a9ef",
+    "archivos": [
+      {
+        "nombre": "Pila.java",
+        "huella": "b866859ad947a805fdae87bd4220c65cc7407ce77c767bad3f737e785ba364d9"
+      },
+      {
+        "nombre": "PilaQueSuelta.java",
+        "huella": "643f8c23c76851eaaa4c3dea13292bb1dfe785cbae5f576663d5705189ddff5e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:49:47.513Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 54.13
+  },
+  "pasos": [
+    {
+      "id": "pesa",
+      "orden": "javac Pila.java PilaQueSuelta.java && java -XX:+UseSerialGC -Xmx256m Pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la pila hay 0, y en el montón 42 MiB\n",
+      "errores": ""
+    },
+    {
+      "id": "suelta",
+      "orden": "javac Pila.java PilaQueSuelta.java && java -XX:+UseSerialGC -Xmx256m Pila suelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la pila hay 0, y en el montón 2 MiB\n",
+      "errores": ""
+    }
+  ]
+}

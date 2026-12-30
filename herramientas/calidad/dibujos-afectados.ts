@@ -70,20 +70,34 @@ export function dibujosAfectados(
 const cargadosPorSuRuta = (texto: string): readonly string[] =>
   [...texto.matchAll(/'\/(src\/[^'*]+\.(?:tsx?|astro))'/gu)].flatMap(([, ruta]) => ruta ?? []);
 
-export function dibujosAfectadosPor(cambiados: readonly string[]): Encargo {
+/** Quién usa a quién en el libro de ahora. Se recorre entero una vez, y vale para todo lo que se pregunte. */
+export function relacionesDelLibro(): Relaciones {
   const importadosPor = lectorDeImportados();
   const deLaPrueba = alcanzados(PRUEBA, (ruta) => [
     ...importadosPor(ruta),
     ...(ruta.startsWith('pruebas/') ? cargadosPorSuRuta(readFileSync(ruta, 'utf8')) : []),
   ]);
-  const alcances = globSync(ENTRADAS).map((entrada) => ({
-    id: idDe(entrada),
-    archivos: alcanzados(entrada, importadosPor),
-  }));
-  const { cuales, porque } = dibujosAfectados(cambiados, {
+  const recorrer = () =>
+    globSync(ENTRADAS).map((entrada) => ({
+      id: idDe(entrada),
+      archivos: alcanzados(entrada, importadosPor),
+    }));
+  // Es lo que más tarda, y no hace falta si lo que cambia ya obliga a mirarlos todos.
+  let alcances: ReturnType<typeof recorrer> | null = null;
+  return {
     loUsaLaPrueba: (ruta) => deLaPrueba.has(ruta) || LA_DEL_SITIO.includes(ruta),
-    llegan: (ruta) => alcances.flatMap(({ id, archivos }) => (archivos.has(ruta) ? id : [])),
-  });
+    llegan: (ruta) => {
+      alcances ??= recorrer();
+      return alcances.flatMap(({ id, archivos }) => (archivos.has(ruta) ? id : []));
+    },
+  };
+}
+
+export function dibujosAfectadosPor(
+  cambiados: readonly string[],
+  relaciones: Relaciones = relacionesDelLibro(),
+): Encargo {
+  const { cuales, porque } = dibujosAfectados(cambiados, relaciones);
   if (cuales === 'todos') return { cuales, porque };
   // De una mesa sin dibujo, o de uno que se borra, no hay nada que mirar.
   const dibujados = cuales.filter(

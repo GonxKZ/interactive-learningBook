@@ -3,7 +3,42 @@
   "titulo": "Una clausura de Rust que no deja rastro",
   "archivo": "clausura.rs",
   "capas": [
-    { "id": "mir", "genera": "mir" },
-    { "id": "ensamblador", "genera": "ensamblador", "opciones": "-C opt-level=2" }
+    {
+      "id": "mir",
+      "genera": "mir",
+      "opciones": "--crate-type=lib"
+    },
+    {
+      "id": "ensamblador",
+      "genera": "ensamblador",
+      "opciones": "--crate-type=lib -C opt-level=2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "mir",
+      "contiene": "{ k: move _4 };",
+      "texto": "Aquí se crea la clausura. Es una estructura con un campo, y en él va la dirección de `k`, que es de `prueba`."
+    },
+    {
+      "capa": "mir",
+      "contiene": "_5 = <impl Fn(u32) -> u32 as Fn<(u32,)>>::call(move _6, move _7)",
+      "texto": "La primera de las dos llamadas. En `dos_veces` todavía no pone a quién se llama, porque depende de la clausura que le den."
+    },
+    {
+      "capa": "mir",
+      "contiene": "fn prueba::{closure#0}(",
+      "texto": "El código de la clausura es otra función. Su primer parámetro es la propia clausura, y el segundo, la `y`."
+    },
+    {
+      "capa": "mir",
+      "contiene": "_7 = no_retag copy ((*_1).0: &u32);",
+      "texto": "Saca de la clausura la dirección de `k`, y en la línea siguiente lee lo que hay en ella."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "imull\t%esi, %edi",
+      "texto": "Ya no quedan ni la clausura, ni `dos_veces`, ni las llamadas. Es la misma cuenta hecha dos veces seguidas."
+    }
   ]
 }

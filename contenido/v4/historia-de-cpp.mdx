@@ -282,7 +282,15 @@ En ese índice, a finales de septiembre, había más de 650 documentos de 2026, 
 
 Las votaciones de los grupos no se ganan por un voto. Hace falta *consenso*, que en la práctica es un 9 a 1 o un 8 a 2, y a veces ni el 8 a 2 basta <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 20" />. Si pasa, la reunión entera vuelve a votar, con un voto por organización, y se cuenta aparte la opinión de cada país <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 21" />. Cuando la edición está completa la votan los países, que pueden mandar comentarios, y el comité los trata como una propuesta más. En el índice hay un documento que se titula, entre paréntesis, «US NB comment 49», el comentario 49 de Estados Unidos <F id="07-spec-2026-wg21-papers-index" en="«P3856R4»" />.
 
+En EWG vota cada persona, y en la reunión entera, cada organización. Supón que una empresa manda a cuarenta personas, todas a favor de lo mismo, y que otras diez organizaciones mandan a una cada una, todas en contra. ¿Qué sale en cada votación? Haz las dos cuentas antes de seguir, y mira en la lámina cómo va una propuesta de mesa en mesa hasta que se puede usar:
+
 <Lamina id="lam-como-trabaja-wg21" recorrido="por-los-grupos" />
+
+La de la empresa no llega tan lejos:
+
+<Lamina id="lam-como-trabaja-wg21" recorrido="cuarenta-votos" />
+
+El 40 a 10 se queda en 1 a 10 sin que nadie cambie de opinión. Que EWG diga que sí y la reunión entera diga que no ha pasado de verdad, y con algo tan grande como los conceptos. En febrero de 2016, EWG votó a favor de llevarlos a C++17, y esa misma semana la reunión entera los rechazó, con 25 votos a favor y 31 en contra <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 87" />. En la lámina se puede seguir su camino hasta C++20, y también el del comentario 49, que acabó en el borrador que votaron los países.
 
 ## Una idea, ocho versiones y tres años
 
@@ -311,7 +319,41 @@ Llegar a esa línea costó ocho versiones. El propio documento lleva la cuenta <
 
 La votación no sale en ese documento, que es anterior. Se deduce del número que la norma le puso a la novedad, 202110, que suele ser la fecha en que se vota, octubre de 2021 <F id="07-spec-2023-wg21-cpp23-n4950" en="tabla 22" />. Clang la tuvo en la versión 18 <F id="07-spec-2026-clang-cxx-status" en="«Deducing this»" /> y GCC en la 14 <F id="07-spec-2026-gcc-cxx-status" en="«Deducing this»" />. Desde la primera versión pasaron tres años hasta que se votó, y algunos más hasta que alguien pudo usarla.
 
+En la lámina, la carpeta lleva escrito lo que pedía cada versión. Ve contando en cuántas cambia lo que se quiere hacer y en cuántas, solo la manera de escribirlo:
+
 <Lamina id="lam-como-trabaja-wg21" recorrido="p0847" />
+
+Lo que se quería era lo mismo desde el primer día, ponerle nombre al objeto. Lo que costó fue decidir cómo se escribe, y a San Diego llevaron cuatro maneras. La misma función, que solo devuelve un miembro, queda así con cada una <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§6.5" />:
+
+```cpp
+int get(this A const& a) { return a.i; }   // 1
+int get(A const& this) { return this.i; }  // 2
+int get() A const& self { return self.i; } // 3
+int get() A const& { return this->i; }     // 4
+```
+
+La 3 y la 4 son lo que había pedido EWG, con el tipo detrás de los paréntesis, que es donde hoy va el `const`. Con ninguna de las dos se puede recibir una copia del objeto. En la 3 hay además casos que el compilador no sabría cómo leer, y la 4 no sirve para una lambda, porque dentro de una lambda `this` ya es otra cosa, el objeto de la función miembro en la que está escrita. La 2 cambia lo que quiere decir `this`, que en C++ siempre ha sido un puntero.
+
+Quedó la 1. Con ella, hasta una lambda, que no tiene nombre, puede recibirse a sí misma y volver a llamarse:
+
+<Codigo ejemplo="historia-de-cpp/una-lambda-con-nombre" archivo="hasta.cpp" />
+
+`suma_hasta(4)` llama a la de 3, esa a la de 2, y así hasta 0. Con C++23, los dos compiladores escriben un 10.
+
+<Predice id="la-lambda-con-veinte" pregunta="¿Qué hacen GCC 15.2 y Clang 21 con este programa si se les pide C++20?">
+  <Opcion>Los dos dan un error, porque es de C++23</Opcion>
+  <Opcion>Los dos lo compilan y escriben un 10</Opcion>
+  <Opcion correcta>GCC avisa y lo compila, y Clang da un error</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="historia-de-cpp/una-lambda-con-nombre" paso="gcc-20" />
+
+<Salida ejemplo="historia-de-cpp/una-lambda-con-nombre" paso="clang-20" />
+
+Con `-pedantic-errors`, GCC también lo rechaza.
+
+  </Respuesta>
+</Predice>
 
 ## Cuánto cuesta lo que no escribes a mano
 

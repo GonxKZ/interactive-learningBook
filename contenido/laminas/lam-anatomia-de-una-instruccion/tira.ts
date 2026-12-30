@@ -42,8 +42,11 @@ const LETRERO = 0.8;
 const SE_ALZA = 0.22;
 /** Cada campo se levanta entero. Los de al lado suben a alturas distintas, para que se vea dónde acaba cada uno. */
 const ALTURAS = [1.4, 2.2] as const;
-/** Los bytes que siguen a los cuatro primeros van sin abrir en bits. */
-const DE_MAS = { ancho: 2, paso: 2.15, desde: ANCHO / 2 + 1.2 } as const;
+/**
+ * Los bytes que siguen a los cuatro primeros van sin abrir en bits. El número que dicen entre todos se escribe más
+ * grande que los otros: con los cuatro delante, en un teléfono la mesa se ve desde más lejos.
+ */
+const DE_MAS = { ancho: 2, paso: 2.15, desde: ANCHO / 2 + 1.2, letrero: 1.04, sobresale: 0.15 } as const;
 
 /** De atrás adelante: lo que dice, sus bytes, sus bits y el nombre de cada campo. */
 const Z = { dice: -2.8, byte: -1.15, bits: 0.8, letrero: 2.02 } as const;
@@ -238,7 +241,13 @@ function xDelBit({ fila, bytes }: Puesta, bit: number): number {
 const ABIERTOS = 32;
 
 function letrero(
-  { id, pieza, en: [x, y, z], ancho }: { id: string; pieza: string; en: Solido['en']; ancho: number },
+  {
+    id,
+    pieza,
+    en: [x, y, z],
+    ancho,
+    cuerpo = LETRERO,
+  }: { id: string; pieza: string; en: Solido['en']; ancho: number; cuerpo?: number },
   texto: string | null,
   resto: Pick<Solido, 'aparte' | 'turno'>,
 ): readonly Solido[] {
@@ -251,14 +260,14 @@ function letrero(
       pieza,
       forma: 'caja',
       en: [x, y, z],
-      mide: [suyo, 0.06, 0.86],
+      mide: [suyo, 0.06, cuerpo + 0.06],
       material: 'papel',
       ...resto,
       impresos: [
         {
           texto,
           en: [0, 0],
-          cuerpo: Math.min(LETRERO, (suyo - 0.1) / anchoDeLetra(texto, 1)),
+          cuerpo: Math.min(cuerpo, (suyo - 0.1) / anchoDeLetra(texto, 1)),
           letra: 'codigo',
         },
       ],
@@ -366,11 +375,21 @@ function bytesDeMas(
       id,
       pieza,
       forma: 'caja',
-      en: [centro, suelo, z + Z.bits + 0.5],
-      mide: [ancho, PEANA, TACO.fondo + 1],
+      en: [centro, suelo, z + Z.bits + (1 + DE_MAS.sobresale) / 2],
+      mide: [ancho, PEANA, TACO.fondo + 1 + DE_MAS.sobresale],
       material: 'oro',
     },
-    ...letrero({ id, pieza, en: [centro, suelo + PEANA, z + Z.letrero], ancho }, dice, {}),
+    ...letrero(
+      {
+        id,
+        pieza,
+        en: [centro, suelo + PEANA, z + Z.letrero + DE_MAS.sobresale / 2],
+        ancho,
+        cuerpo: DE_MAS.letrero,
+      },
+      dice,
+      {},
+    ),
     ...bytes.slice(primero).map((byte, cual): Solido => ({
       id: `${fila.pieza}-byte-${primero + cual}`,
       pieza,

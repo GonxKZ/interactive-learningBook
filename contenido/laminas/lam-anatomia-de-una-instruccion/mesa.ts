@@ -284,6 +284,16 @@ function memoria(escena: Escena): readonly Solido[] {
   const desde = acceso === null ? 0 : acceso.desde - LISTA;
   const tocado = (byte: number): boolean => acceso !== null && byte >= desde && byte < desde + acceso.cuantos;
   const encendidos = (llega === 'dato' && acceso?.escribe === false) || llega === 'final';
+  const bytes = bytesDeLaLista(ahora.lista);
+  // Quien lee detrás de la lista encuentra otros bytes. De esos no se sabe nada, y el cartón se alarga para que quepan.
+  const detras = Array.from(
+    { length: Math.max(0, desde + (acceso?.cuantos ?? 0) - bytes.length) },
+    () => '?',
+  );
+  const derecha =
+    detras.length === 0
+      ? ANCHO / 2
+      : entre(bytes.length, detras.length) + loQueMiden(bytes.length, detras.length) / 2 + 0.45;
   const deLaLista = ahora.lista.flatMap((valor, cual): readonly Solido[] => {
     const nombre = elementoEn(cual);
     const conNombre = `${nombre}: ${escrito(valor)}`;
@@ -304,7 +314,7 @@ function memoria(escena: Escena): readonly Solido[] {
       ...(cambia ? [taco('dato', 'memoria', texto, [en[0], BANDEJA + GRUESO, en[2]], DE_ELEMENTO)] : []),
     ];
   });
-  const deBytes = bytesDeLaLista(ahora.lista).map((byte, cual): Solido => {
+  const deBytes = [...bytes.map(enHexadecimal), ...detras].map((texto, cual): Solido => {
     const suyo = tocado(cual);
     return {
       id: `byte-${cual}`,
@@ -317,9 +327,7 @@ function memoria(escena: Escena): readonly Solido[] {
       luz: suyo && encendidos ? 1 : 0,
       aparte: [0, suyo ? 1.6 : 0.7, 0],
       // Solo los que se leen enseñan lo que guardan: los demás ya lo dicen todos juntos en su papel.
-      ...(suyo
-        ? { impresos: [{ texto: enHexadecimal(byte), en: [0, 0], cuerpo: 0.65, letra: 'codigo' } as const] }
-        : {}),
+      ...(suyo ? { impresos: [{ texto, en: [0, 0], cuerpo: 0.65, letra: 'codigo' } as const] } : {}),
     };
   });
   const [atras, adelante] = [DE_MEMORIA.direccion - 0.7, DE_MEMORIA.bytes + 0.65];
@@ -342,8 +350,8 @@ function memoria(escena: Escena): readonly Solido[] {
       id: 'bandeja-memoria',
       pieza: 'memoria',
       forma: 'caja',
-      en: [0, 0, borde + DE_MEMORIA.fondo / 2],
-      mide: [ANCHO, BANDEJA, DE_MEMORIA.fondo],
+      en: [(derecha - ANCHO / 2) / 2, 0, borde + DE_MEMORIA.fondo / 2],
+      mide: [ANCHO / 2 + derecha, BANDEJA, DE_MEMORIA.fondo],
       material: 'carton',
     },
     ...deLaLista,

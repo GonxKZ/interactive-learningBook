@@ -53,7 +53,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Media marca y cuatro síes o noes',
+        titulo: 'Cuatro bits para reconocerlo y cuatro para pedir',
         parrafos: [
           'Los cuatro primeros bits son [la marca](marca) por la que se reconoce que esto es un REX. Los otros cuatro van cada uno por su lado. [W](w) pide los 64 bits, y [R](r), [X](x) y [B](b) son el cuarto bit de los tres registros que caben en una instrucción.{intel tabla 2-4, p. 2-9} Aquí valen 0 porque `rax`, `rcx` y `rdi` son de los ocho primeros.',
         ],
@@ -107,14 +107,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un número leído a medias',
         parrafos: [
-          'En la lista puede haber un 4 294 967 305, que es 2³² + 9. [Si se apaga la W](caso:sin-w) solo se leen sus cuatro primeros bytes, que valen 9, y la suma da 21 sin ningún aviso. En C ocurre cuando se recorre con un puntero a `int` una lista de números de ocho bytes.',
+          'En la lista puede haber un 4 294 967 305, que es 2³² + 9. [Si se apaga la W](caso:sin-w) solo se leen sus cuatro primeros bytes, que valen 9, y la suma da 21 sin ningún aviso. En C pasa con `s += v[i]` cuando la lista es de `long` y `s` es un `int`. Como en `s` no van a caber más que 32 bits, el compilador ni pide los otros.',
         ],
       },
       {
         titulo: 'Los 32 bits de arriba se ponen a cero',
         parrafos: [
           'Una cuenta de 32 bits no respeta lo que hubiera en la otra mitad de `rax`. Si antes de sumar el 9 había 2³² + 12, después hay 21, y el 2³² se ha perdido.{vol1 §3.4.1.1, p. 3-13}',
-          'Con las de 8 y 16 bits es al contrario, y lo demás se queda como estaba. Al sumarle 9 a un 506, que es 256 + 250, con una cuenta de un solo byte, el 250 da la vuelta y se queda en 3, y el 256 no se toca. Salen 259. Esas cuentas tienen su propio [código](codigo), y la W no les hace nada.',
+          'Con las de 8 y 16 bits es al contrario, y lo demás se queda como estaba. Al sumarle 9 a un 506, que es 256 + 250, con una cuenta de un solo byte, el 250 da la vuelta y se queda en 3, y el 256 no se toca. Salen 259. Las de un byte tienen su propio [código](codigo), y la W no les hace nada.',
         ],
       },
     ],
@@ -124,7 +124,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El registro 0 y el 8 se escriben igual en [el campo de en medio](reg) de ModR/M, `000`, y lo que los distingue está aquí, dos bytes antes. R es el cuarto bit de ese número, el que vale 8. Con un 0, el destino es `rax`. Con un 1 sería `r8`, y la instrucción empezaría por `4c` sin que cambiaran los otros tres bytes.',
+          'El registro 0 y el 8 se escriben igual en [el campo de en medio](reg) del tercer byte, `000`, y lo que los distingue está aquí, dos bytes antes. R es el cuarto bit de ese número, el que vale 8. Con un 0, el destino es `rax`. Con un 1 sería `r8`, y la instrucción empezaría por `4c` sin que cambiaran los otros tres bytes.',
         ],
       },
       {
@@ -154,13 +154,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El 4 no puede ser índice y el 12 sí',
         parrafos: [
-          'Con `100` en el índice y un 0 aquí se está diciendo que no hay ninguno. Es el número de `rsp`, que se quedó sin poder serlo. El 12 acaba en los mismos tres bits, `1100`, pero lleva el 1 de la X, y eso basta para distinguirlo.{intel tabla 2-5, p. 2-10}',
+          'Con `100` en el índice y un 0 aquí se está diciendo que no hay ninguno.{intel tabla 2-3, p. 2-7} Ese es el número de `rsp`, de modo que la `i` puede ir en cualquiera de los dieciséis registros menos en él. El 12 acaba en los mismos tres bits, `1100`, pero lleva el 1 de la X, y eso basta para distinguirlo.{intel tabla 2-5, p. 2-10}',
         ],
       },
       {
         titulo: 'Sin índice no tiene nada que hacer',
         parrafos: [
-          'Si la instrucción [suma dos registros](caso:dos-registros), no hay SIB y la X no amplía nada. Da lo mismo que valga 0 o 1.',
+          'El índice va en el cuarto byte. Si la instrucción [suma dos registros](caso:dos-registros), ese byte no está, y entonces da lo mismo que la X valga 0 o 1.',
         ],
       },
     ],
@@ -170,7 +170,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Este bit sirve para dos sitios. Amplía [la base](base) cuando hay SIB y [el último campo de ModR/M](rm) cuando no lo hay, y con uno basta porque nunca hacen falta los dos a la vez.{intel tabla 2-4, p. 2-9}',
+          'Este bit sirve para tres sitios, y con uno basta porque nunca hacen falta dos a la vez. Amplía [la base](base) cuando hay un cuarto byte, como aquí, y [el último campo del tercero](rm) cuando no lo hay. En las instrucciones que no llevan ninguno de esos dos bytes amplía el registro que va dentro del propio [código](codigo), como en `pushq %r12`, que es `41 54`.{intel tabla 2-4, p. 2-9}',
           '[Con un 1](caso:quince), el primer byte es `49` y el número de la base, `1111`, que son 8 + 7. La dirección deja de salir de `rdi` y sale de `r15`. Los otros tres bytes son los de antes.',
         ],
       },
@@ -182,9 +182,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué letra es de cada uno',
+        titulo: 'Para no confundir las tres letras',
         parrafos: [
-          'R es la de *reg*, X, la que queda al final de *index*, y B, la de *base*, de modo que en inglés cada letra dice qué campo amplía.',
+          'Los campos se llaman en inglés *reg*, *index* y *base*. La R es la primera letra de uno, la B, la primera de otro, y la X es la última del que queda.',
         ],
       },
     ],
@@ -194,7 +194,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Este es el byte que manda sumar. `03` quiere decir «suma y deja el resultado en un registro». En cuál lo deja y qué suma va en [el byte siguiente](modrm), y el procesador cuenta con que venga, porque a una suma de estas siempre la sigue un ModR/M. A `c3`, que es volver de una función, no la sigue nada.',
+          'Este es el byte que manda sumar. `03` quiere decir «suma y deja el resultado en un registro». El registro en el que lo deja y lo que le suma van en [el byte siguiente](modrm), que se llama ModR/M. El procesador cuenta con que venga, porque a una suma de estas siempre la sigue uno. A `c3`, que es volver de una función, no la sigue nada.',
         ],
       },
       {
@@ -241,7 +241,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Solo uno puede estar en la memoria',
         parrafos: [
-          'El campo de en medio no sabe hablar de direcciones, y por eso ninguna suma de x86-64 lee en un sitio de la memoria y deja el resultado en otro. Al compilar `v[i] += w[i]` salen dos instrucciones. La primera trae `w[i]` a un registro, y la segunda, que lleva [el código `01`](caso:otra-operacion), se lo suma a `v[i]` sin sacarlo de la memoria.',
+          'El campo de en medio no sabe hablar de direcciones, y por eso ninguna suma de x86-64 lee en un sitio de la memoria y deja el resultado en otro. Al compilar `v[i] += w[i]` salen dos instrucciones. La primera trae `w[i]` a un registro, y la segunda, que lleva [el código `01`](caso:otra-operacion), se lo suma a `v[i]` y lo deja allí, sin gastar otro registro.',
         ],
       },
       {
@@ -280,7 +280,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En ningún byte pone `rax`. Pone `000`, que es su número. El registro que lo tiene es [uno de los dos sumandos](registros) y también el sitio donde se deja el resultado, y así con nombrarlo una vez basta para las dos cosas. Lo que se paga es que el 12 que había en `rax` desaparece.',
+          'En ningún byte pone `rax`. Pone `000`, que es su número. El registro que lo tiene es [uno de los dos sumandos](registros) y también el sitio donde se deja el resultado, y así con nombrarlo una vez basta para las dos cosas. En la suma de [AArch64](aarch64), `add x8, x9, x8`, el destino y los dos sumandos se nombran por separado, aunque el registro se repita.',
         ],
       },
       {
@@ -308,7 +308,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El registro 4 es `rsp`, y sin embargo este `100` no habla de él. Con un `111` se leería donde apunta `rdi`, y no haría falta nada más. Pero la dirección de `v[i]` sale de dos registros y una escala, que en tres bits no caben, y de los ocho valores se apartó uno, el `100`, para avisar de que [el resto está en el byte siguiente](sib).{intel tabla 2-2, p. 2-6}',
+          'Estos tres bits nombran el otro registro. Cuando [el modo](mod) es `11`, el sumando está en él, y con los demás modos lo que hay en él es la dirección. Con un `111`, por ejemplo, se leería donde apunta `rdi`, y no haría falta nada más.',
+          'El 4 es `rsp`, y sin embargo este `100` no habla de él. La dirección de `v[i]` sale de dos registros y una escala, que en tres bits no caben, y de los ocho valores se apartó ese para avisar de que [el resto está en el byte siguiente](sib), el SIB.{intel tabla 2-2, p. 2-6}',
         ],
       },
       {
@@ -399,19 +400,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si la `i` es negativa',
         parrafos: [
-          'El índice lleva signo. Con un −1 en `rcx` la dirección es 1000 − 8, y en 992 todavía no ha empezado la lista. El procesador lee lo que haya. En C, `v[-1]` es un error de quien lo escribió, y al ejecutarlo no hay nadie que lo mire.',
+          'El índice lleva signo, y con un −1 en `rcx` la dirección es 1000 − 8, que son 992. En C se escribe `v[-1]`, y si `v` apunta a la mitad de un array es el número de antes. Aquí apunta al principio, y en 992 todavía no ha empezado la lista. Es un error [de los que nadie avisa](direccion).',
         ],
       },
       {
         titulo: 'Ensanchar la `i`',
         parrafos: [
           'Un `int` tiene 32 bits, y la cuenta de la dirección se hace con 64. Al compilar una función que recibe la `i` como `int`, lo primero que sale es un `movslq`, que la ensancha y llena la parte nueva con su signo. Son tres bytes más y otra instrucción, y con una `i` de tipo `long` no hacen falta.',
-        ],
-      },
-      {
-        titulo: 'Quince de dieciséis',
-        parrafos: [
-          'Puede llevar la `i` cualquier registro menos `rsp`. Su número, `100` con [el cuarto bit](x) a 0, se usa para decir que no hay índice.{intel tabla 2-3, p. 2-7}',
         ],
       },
     ],
@@ -437,12 +432,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
           'Una lista que está siempre en el mismo sitio no necesita registro. Con `101` aquí y [el modo](mod) `00`, detrás van cuatro bytes con su dirección, y a eso se le suma el índice.{intel tabla 2-3, p. 2-7} La instrucción pasa a medir ocho bytes, el doble.',
         ],
       },
-      {
-        titulo: 'Los que pasan del 7',
-        parrafos: [
-          'Estos tres bits son los mismos para `rdi` y para [`r15`](caso:quince), y el que los distingue es [el bit B](b).',
-        ],
-      },
     ],
   },
 
@@ -456,7 +445,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La orden se queda como está',
         parrafos: [
-          'En «La máquina que guarda sus propias instrucciones» la dirección iba dentro de la orden, y para pasar de una celda a la siguiente el programa tenía que reescribirla en cada vuelta. Con la dirección en un registro no hace falta. [Cambia la `i`](caso:el-bucle), y la misma instrucción va leyendo toda la lista.',
+          'En «La máquina que guarda sus propias instrucciones» la dirección iba dentro de la orden, y para pasar de una celda a la siguiente el programa tenía que reescribirla en cada vuelta. Aquí [lo que cambia es un registro](caso:el-bucle), y al programa no hay que tocarlo.',
         ],
       },
       {
@@ -484,7 +473,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Media lectura que parece entera',
         parrafos: [
-          'Como el byte que menos pesa va delante, quien lee solo los cuatro primeros de un 9 también encuentra un 9. Un programa que [lee la mitad de cada número](caso:sin-w) da resultados buenos mientras los números sean pequeños, y el error se descubre el día que llega uno grande.',
+          'Como el byte que menos pesa va delante, quien lee solo los cuatro primeros de un 9 también encuentra un 9. Por eso un programa que [lee la mitad de cada número](caso:sin-w) acierta mientras todos quepan en ella, y puede pasar mucho tiempo antes de que alguien lo note. Con los bytes en el otro orden, esos cuatro serían ceros y el fallo se vería con el primer número.',
         ],
       },
       {
@@ -524,7 +513,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Nadie mira si está en la lista',
         parrafos: [
-          'Con un 4 en `rcx` saldría 1032, justo detrás del último número, y se leería lo que hubiera allí. El procesador solo se queja cuando en esa dirección el programa no tiene memoria, como [en la 2](caso:dos-registros). Por eso un programa que se sale de una lista puede seguir un buen rato antes de morir, o no morir y dar un resultado equivocado.',
+          'Con `i <= n` en vez de `i < n`, el bucle da [una vuelta de más](caso:el-bucle) y lee en 1032, justo detrás del último número. El procesador solo se queja cuando en esa dirección el programa no tiene memoria, como [en la 2](caso:dos-registros). Por eso un programa que se sale de una lista puede seguir un buen rato antes de morir, o no morir y dar un resultado equivocado.',
         ],
       },
       {
@@ -603,7 +592,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'No ocupa un byte suyo',
         parrafos: [
-          'En x86-64, [el código](codigo) es un byte entero que se puede señalar con el dedo. Aquí, los siete bits caen en dos bytes distintos, mezclados con [el tamaño](a-tamano) en uno y con [el inmediato](a-inmediato) en el otro. Para el procesador es lo mismo, porque a cada bit le llega su cable esté donde esté.',
+          'En x86-64, [el código](codigo) es un byte entero que se puede señalar con el dedo. Aquí, los siete bits caen en dos bytes distintos, mezclados con [el tamaño](a-tamano) en uno y con [el inmediato](a-inmediato) en el otro. En hexadecimal no se ve, y para leer una a mano hay que pasarla antes a bits.',
         ],
       },
       {
@@ -729,7 +718,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Un registro que siempre vale cero',
         parrafos: [
           'Con `11111` el destino es `xzr`, y lo que se escribe en él se pierde. La instrucción va a la memoria, mueve el puntero y no guarda nada.',
-          'Es más útil al escribir. `str xzr, [x0], #8` pone a cero un número de la lista y pasa al siguiente, sin tener que ocupar un registro con un 0. Es lo que saca Clang de un bucle que borra una lista.',
+          'Es más útil al escribir. `str xzr, [x0], #8` pone a cero un número de la lista y pasa al siguiente, sin tener que ocupar un registro con un 0. Es lo que saca Clang de un bucle que borra una lista si se le pide que ocupe lo menos posible, con `-Oz`. Con `-O2` prefiere llamar a `memset`, la función de la biblioteca de C que llena de una vez un trozo de memoria.',
         ],
       },
       {
@@ -761,9 +750,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Tres para una vuelta',
+        titulo: 'Lo que ocupa una vuelta',
         parrafos: [
-          'Esta trae el número, y todavía hay que avanzar el puntero y hacer la suma. Las otras dos también son cortas, `0521` y `9636`, así que en total son seis bytes. x86-64 gasta siete [en la suma](x86) y en avanzar la `i`, y [AArch64](aarch64), ocho.',
+          'Esta trae el número, y para acabar la vuelta faltan otras tres. Avanzar el puntero y sumar son también cortas, `0521` y `9636`, y saltar al principio es de las largas, `feb51de3`. Entre todas ocupan diez bytes. En [x86-64](x86) y en [AArch64](aarch64) también salen cuatro, y ocupan doce y dieciséis.',
         ],
       },
     ],
@@ -863,7 +852,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Este sí cambia de sitio',
         parrafos: [
-          'En una carga va en los bits 4 a 2, y en una resta corta, en el 9 a 7, que aquí son del puntero.{riscv tabla 32, p. 159} Se le puede mover porque no corre prisa. A los registros que se leen hay que ir a buscarlos cuanto antes, y en este no se escribe hasta que el dato ha llegado de la memoria.',
+          'En una carga va en los bits 4 a 2, y en una resta corta, en los 9 a 7, que aquí son del puntero.{riscv tabla 32, p. 159} Se le puede mover porque no corre prisa. A los registros que se leen hay que ir a buscarlos cuanto antes, y en este no se escribe hasta que el dato ha llegado de la memoria.',
         ],
       },
       {
@@ -897,7 +886,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'También dicen de qué familia es',
         parrafos: [
-          'Las tres instrucciones de una vuelta del bucle, `6114`, `0521` y `9636`, acaban en `00`, en `01` y en `10`. Con `00` van las cargas y las escrituras que usan un puntero de los ocho, como esta.',
+          'En las cuatro instrucciones de una vuelta del bucle salen los cuatro finales que puede haber. `6114` acaba en `00`, `0521`, en `01`, `9636`, en `10`, y `feb51de3`, que es el salto y mide cuatro bytes, en `11`. Con `00` van las cargas y las escrituras que usan un puntero de los ocho, como esta.',
         ],
       },
       {

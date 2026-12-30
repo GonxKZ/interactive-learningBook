@@ -129,7 +129,7 @@ describe('lo que se ve en cada paso', () => {
 
   it.each([
     ['otra-operacion', ['21', '3', '9', '1016', 'v[2]: 21']],
-    ['el-bucle', ['', '5', '12', '21', '25']],
+    ['el-bucle', ['', '5', '12', '21', '25', '']],
     ['otra-escala', ['21', '19', '30 064 771 072', '30 064 771 084']],
     ['con-desplazamiento', ['21', '16', '19', '16']],
     ['dos-registros', ['21', '14', '']],
@@ -152,6 +152,34 @@ describe('lo que se ve en cada paso', () => {
     expect(enCada('avanzar', 'puntero')).toEqual(['', '1008', '1016', '1024', '1032']);
     expect(enCada('antes-o-despues', 'puntero')).toEqual(['1016', '1016', '']);
     expect(enCada('hacia-atras', 'puntero')).toEqual(['1024', '1008', '1271', '760']);
+  });
+
+  it('en la vuelta de más la mesa sigue detrás de la lista, con ocho bytes de los que no se sabe nada', () => {
+    const [ultima, deMas] = [4, 5].map((paso) => estadoDelPaso('el-bucle', paso));
+    if (ultima === undefined || deMas === undefined) throw new Error('Faltan vueltas');
+    expect(['registro-1', 'registro-2', 'direccion'].map((id) => pone(deMas, id))).toEqual([
+      'rcx 4',
+      'rax 25',
+      '1000 + 4 × 8 = 1032',
+    ]);
+    const leidos = (estado: Estado): readonly Solido[] =>
+      montaje(estado).solidos.filter(({ id, pieza }) => id.startsWith('byte-') && pieza === 'direccion');
+    expect(leidos(ultima).map(({ impresos }) => impresos?.[0]?.texto)).toEqual([
+      '04',
+      ...Array.from({ length: 7 }, () => '00'),
+    ]);
+    expect(leidos(deMas).map(({ impresos }) => impresos?.[0]?.texto)).toEqual(
+      Array.from({ length: 8 }, () => '?'),
+    );
+    // Están a continuación de los de la lista, encima de un cartón que en las otras vueltas no llega hasta ahí.
+    const borde = (estado: Estado, id: string): number => {
+      const suyo = solido(estado, id);
+      return suyo !== undefined && 'mide' in suyo ? suyo.en[0] + suyo.mide[0] / 2 : Number.NaN;
+    };
+    const [primero] = leidos(deMas);
+    expect(primero?.en[0]).toBeGreaterThan(borde(ultima, 'byte-31'));
+    expect(borde(ultima, 'bandeja-memoria')).toBeLessThan(primero?.en[0] ?? 0);
+    expect(borde(deMas, 'bandeja-memoria')).toBeGreaterThan(borde(deMas, 'byte-39'));
   });
 
   it('donde no hay memoria lo dice, y el último trozo de la corta suma 64 y 248', () => {
@@ -184,6 +212,7 @@ const DICHAS: readonly (readonly [Isa, Readonly<Record<string, string>>])[] = [
       '49 03 45 00': 'addq (%r13), %rax',
       '48 03 c4': 'addq %rsp, %rax',
       '00 00': 'addb %al, (%rax)',
+      '41 54': 'pushq %r12',
     },
   ],
   [
@@ -203,6 +232,8 @@ const DICHAS: readonly (readonly [Isa, Readonly<Record<string, string>>])[] = [
       '9636': 'add a2, a2, a3',
       '6682': 'ld a3, 0(sp)',
       '6514': 'ld a3, 8(a0)',
+      // Seis bytes atrás, que son los que ocupan las otras tres de la vuelta.
+      feb51de3: 'bne a0, a1, 0xfffffffffffffffa',
     },
   ],
 ];
@@ -352,17 +383,20 @@ describe('las cuentas de los relatos', () => {
     ]);
   });
 
-  it('una vuelta del bucle son siete bytes, ocho o seis', () => {
-    const largo = (isa: Isa, ...suyas: readonly (readonly number[])[]): number =>
+  it('las cuatro instrucciones de una vuelta son doce bytes, dieciséis o diez', () => {
+    const largo = (isa: Isa, suyas: readonly (readonly number[])[]): number =>
       suyas.reduce((suma, bytes) => suma + leida(isa, bytes).largo, 0);
-    expect(largo('x86-64', enBytes('48 03 04 cf'), enBytes('48 ff c1'))).toBe(7);
-    expect(largo('aarch64', palabra('f8408409'), palabra('8b080128'))).toBe(8);
-    const cortas = ['6114', '0521', '9636'].map(palabra);
-    expect(largo('riscv64', ...cortas)).toBe(6);
-    expect(cortas.map(([primero = 0]) => (primero % 4).toString(2).padStart(2, '0'))).toEqual([
+    // Cargar y sumar, avanzar y saltar, tal como las deja Clang 21 con `-O1`.
+    expect(largo('x86-64', ['48 03 04 cf', '48 ff c1', '48 39 ce', '75 f4'].map(enBytes))).toBe(12);
+    expect(largo('aarch64', ['f8408409', 'f1000421', '8b080128', '54ffffa1'].map(palabra))).toBe(16);
+    const deRiscv = ['6114', '0521', '9636', 'feb51de3'].map(palabra);
+    expect(largo('riscv64', deRiscv)).toBe(10);
+    // Entre las cuatro salen los cuatro finales que puede haber.
+    expect(deRiscv.map(([primero = 0]) => (primero % 4).toString(2).padStart(2, '0'))).toEqual([
       '00',
       '01',
       '10',
+      '11',
     ]);
   });
 

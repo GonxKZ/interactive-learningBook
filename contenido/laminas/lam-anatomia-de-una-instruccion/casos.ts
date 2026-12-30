@@ -151,6 +151,8 @@ export const PASOS = {
         [3n, 21n],
       ] as const
     ).map(([i, suma]) => x86(POR_LEER, { antes: vuelta(i, suma), llega: 'final', mirados: ['x', 'indice'] })),
+    // Lo que hay detrás de la lista no se sabe: se ve dónde lee y no lo que llega.
+    x86(POR_LEER, { antes: vuelta(4n, 25n), mirados: ['x', 'indice'] }),
   ],
   'otra-escala': [
     x86('48 03 04 cf', { llega: 'final', mirados: ['escala'] }),

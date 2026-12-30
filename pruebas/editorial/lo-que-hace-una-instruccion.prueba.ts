@@ -147,6 +147,20 @@ describe('lo que hace la de x86-64', () => {
     }
     expect(sumas).toEqual([5n, 12n, 21n, 25n]);
   });
+  it('en la vuelta de más se lee detrás de la lista, y lo que llega no se sabe', () => {
+    const hecho = hace(
+      '48 03 04 cf',
+      con([
+        ['rdi', 1000n],
+        ['rcx', 4n],
+        ['rax', 25n],
+      ]),
+    );
+    expect(direccion(hecho)).toBe('1000 + 4 × 8 = 1032');
+    expect(hecho.acceso).toEqual({ desde: 1032, cuantos: 8, escribe: false });
+    expect(hecho).toMatchObject({ dato: null, cuentas: {}, noSePuede: null });
+    expect(en(hecho, 'rax')).toBe(25n);
+  });
 });
 
 /** Lo que hay que hacer según el texto que escribe el decodificador, que está comprobado con LLVM. */

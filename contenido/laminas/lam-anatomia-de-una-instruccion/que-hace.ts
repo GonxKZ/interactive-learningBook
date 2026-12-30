@@ -38,7 +38,7 @@ export interface Hecho {
   readonly direccion: { readonly sumandos: readonly string[]; readonly da: bigint } | null;
   /** Los bytes de la memoria que se leen o se escriben. */
   readonly acceso: { readonly desde: number; readonly cuantos: number; readonly escribe: boolean } | null;
-  /** El número que va de un sitio a otro. */
+  /** El número que va de un sitio a otro. `null` si no va ninguno o si no se sabe cuál es. */
   readonly dato: bigint | null;
   /** De dónde sale lo que guarda ahora cada cosa que ha cambiado: «12 + 9». */
   readonly cuentas: Readonly<Record<string, string>>;
@@ -88,6 +88,11 @@ export function leida(isa: Isa, bytes: readonly number[]): Leida {
 /* ---- x86-64 ---- */
 
 const CODIGO = 4096;
+/** Lo que viene justo detrás de la lista también es memoria del programa. */
+function detrasDe(lista: readonly bigint[], direccion: bigint): boolean {
+  const acaba = BigInt(LISTA + lista.length * POR_ELEMENTO);
+  return direccion >= acaba && direccion < acaba + BigInt(POR_ELEMENTO);
+}
 const SIGNO: Readonly<Record<string, string>> = { add: '+', sub: '−' };
 
 function direccionDeX86(
@@ -109,6 +114,27 @@ function direccionDeX86(
 function haceX86(bytes: readonly number[], antes: Situacion): Hecho {
   const { instruccion } = leerX86(bytes, BigInt(CODIGO));
   if (instruccion === null) throw new Error('No es una instrucción que sepa leer el decodificador');
+  const { operacion, operandos } = instruccion;
+  const [destino, fuente] = operandos;
+  const enMemoria = operandos.find((uno): uno is EnMemoria => uno.tipo === 'memoria');
+  const direccion = enMemoria === undefined ? null : direccionDeX86(enMemoria, antes);
+  const escribe = destino?.tipo === 'memoria';
+  // Se lee en ese sitio, y lo que haya en él no está en la lámina: ni se enseña un número ni se suma.
+  if (
+    enMemoria !== undefined &&
+    direccion !== null &&
+    operacion !== 'lea' &&
+    detrasDe(antes.lista, direccion.da)
+  )
+    return {
+      despues: antes,
+      direccion,
+      acceso: { desde: Number(direccion.da), cuantos: enMemoria.ancho, escribe },
+      dato: null,
+      cuentas: {},
+      noSePuede: null,
+    };
+
   const memoria: readonly Zona[] = [
     { id: 'codigo', nombre: 'Código', base: CODIGO, bytes, escribir: false, ejecutar: true },
     {
@@ -123,10 +149,6 @@ function haceX86(bytes: readonly number[], antes: Situacion): Hecho {
   const conValor = antes.registros.flatMap((uno) => (uno === null ? [] : [[uno.nombre, uno.vale] as const]));
   const { cambios, maquina } = ejecutar(encender(memoria, CODIGO, new Map(conValor)));
 
-  const { operacion, operandos } = instruccion;
-  const [destino, fuente] = operandos;
-  const enMemoria = operandos.find((uno): uno is EnMemoria => uno.tipo === 'memoria');
-  const direccion = enMemoria === undefined ? null : direccionDeX86(enMemoria, antes);
   const { final } = maquina;
   const leidos =
     direccion === null || enMemoria === undefined || operacion === 'lea' || final !== null
@@ -173,7 +195,7 @@ function haceX86(bytes: readonly number[], antes: Situacion): Hecho {
   return {
     despues,
     direccion,
-    acceso: leidos === null ? null : { ...leidos, escribe: destino?.tipo === 'memoria' },
+    acceso: leidos === null ? null : { ...leidos, escribe },
     dato,
     cuentas,
     noSePuede: final === null ? null : 'motivo' in final ? final.motivo : final.tipo,

@@ -620,12 +620,12 @@ const lamina: Lamina = {
           texto: 'Con un `03` se suma. En `rax` había un 12, en la memoria hay un 9, y queda un 21.',
         },
         {
-          pieza: 'x86',
+          pieza: 'codigo',
           texto: 'Con un `2b` se resta, y queda un 3. Lo demás de la instrucción no ha cambiado.',
         },
-        { pieza: 'x86', texto: 'Con un `8b` se copia el 9, y lo que hubiera en `rax` se pierde.' },
+        { pieza: 'codigo', texto: 'Con un `8b` se copia el 9, y lo que hubiera en `rax` se pierde.' },
         {
-          pieza: 'x86',
+          pieza: 'codigo',
           texto:
             'Con un `8d` se guarda la propia dirección, 1016. El procesador hace la cuenta y no va a la memoria a mirar.',
         },
@@ -638,7 +638,7 @@ const lamina: Lamina = {
     },
     {
       id: 'el-bucle',
-      titulo: 'La misma instrucción, cuatro vueltas',
+      titulo: 'La misma instrucción, cuatro vueltas y una de más',
       pasos: [
         {
           pieza: 'indice',
@@ -653,6 +653,11 @@ const lamina: Lamina = {
         },
         { pieza: 'x86', texto: 'Con un 2 se lee en 1016, y la suma va por 21.' },
         { pieza: 'x86', texto: 'Con un 3 llega el último número, un 4, y en `rax` queda un 25.' },
+        {
+          pieza: 'direccion',
+          texto:
+            'Quien escriba `i <= n` en vez de `i < n` da una vuelta más. Con un 4 en `rcx` se lee en 1032, detrás del último número, y al 25 se le suma lo que haya allí. Nadie avisa.',
+        },
       ],
     },
     {
@@ -675,7 +680,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'registros',
-          texto: 'Leídos juntos son 30 064 771 072. Eso es lo que suma, sin dar ningún error.',
+          texto:
+            'Leídos juntos son 30 064 771 072. Con el 12 que ya había, en `rax` quedan 30 064 771 084, y no ha saltado ningún error.',
         },
       ],
     },
@@ -690,11 +696,11 @@ const lamina: Lamina = {
             'Con `01` viene un byte más, que se suma a la dirección. Este es un 8, así que se lee en 1024 y la suma da 16. En C sería `s += v[i + 1]`.',
         },
         {
-          pieza: 'x86',
+          pieza: 'mod',
           texto: 'Ese byte lleva signo. Un `f8` es −8, y con él se lee el número de antes, el 7.',
         },
         {
-          pieza: 'x86',
+          pieza: 'mod',
           texto:
             'Con `10`, el número ocupa cuatro bytes. Este vuelve a ser un 8, y la instrucción hace lo mismo que la de cinco bytes, pero mide ocho.',
         },
@@ -740,7 +746,7 @@ const lamina: Lamina = {
       titulo: 'Apagar la W',
       pasos: [
         {
-          pieza: 'w',
+          pieza: 'direccion',
           texto:
             'Con la W a 1 se leen ocho bytes. Aquí hacen falta, porque el tercer número de la lista es ahora 4 294 967 305 y en cuatro no cabe.',
         },
@@ -834,7 +840,7 @@ const lamina: Lamina = {
       titulo: 'Del número entero a un solo byte',
       pasos: [
         {
-          pieza: 'a-tamano',
+          pieza: 'direccion',
           texto:
             'En la lista hay ahora un 66 051, que en la memoria empieza por los bytes `03`, `02` y `01`. Con `11` se leen los ocho.',
         },
@@ -917,7 +923,7 @@ const lamina: Lamina = {
       titulo: 'Cambiar uno de los tres primeros bits',
       pasos: [
         {
-          pieza: 'r-funct3',
+          pieza: 'direccion',
           texto: 'Con `011` se cargan ocho bytes. En la lista hay ahora un 4 294 967 305, y llega entero.',
         },
         { pieza: 'riscv', texto: 'Con `010` se cargan cuatro, y llega un 9.' },

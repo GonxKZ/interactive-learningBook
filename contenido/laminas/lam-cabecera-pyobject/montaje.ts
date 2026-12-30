@@ -403,7 +403,8 @@ function laParticula(estado: Estado): readonly Solido[] {
       numero(byte, 'valores', NIVEL.dentro, byte < 32 ? dice.hay.valores : corriente.valores),
     ),
     ...numero(56, 'relleno', NIVEL.relleno, corriente.relleno),
-    // La regla sube sobre los números de los bytes y sobre el cordel del tipo. En cobre, lo que cuenta `getsizeof`.
+    // La regla sube sobre los números de los bytes y sobre el cordel del tipo. En cobre, lo que cuenta `getsizeof`, que
+    // con `__slots__` es todo.
     ...medidas.flatMap(({ pieza, de, a, nivel, bytes }) =>
       siEsta(regla && bytes > 0, [
         caja(
@@ -411,7 +412,7 @@ function laParticula(estado: Estado): readonly Solido[] {
           pieza,
           [x0 + PALABRA + NUMEROS / 2, nivel, (zDe(de) + zDe(a) - FILA) / 2],
           [NUMEROS - 0.15, 0.8, ((a - de) / 8) * FILA - 0.12],
-          pieza === 'cabecera' || pieza === 'delante' ? 'cobre' : 'papel',
+          apretada || pieza === 'cabecera' || pieza === 'delante' ? 'cobre' : 'papel',
           { impresos: [letra(String(bytes), 1.1)], luz: luzDe(pieza), ...SUBE },
         ),
       ]),
@@ -566,8 +567,12 @@ function laColumna(estado: Estado): readonly Solido[] {
       luz: luzDe('contador'),
     }),
 
+    // El 3 se aparta si en `v` se guarda el que se ha leído, que es un texto y espera al lado.
     ...siEsta(conCampos || queda === 'nada', [
-      ficha('tres', 'valor-v', enV, '3', { luz: luzDeValores('valor-v') }),
+      ficha('tres', 'valor-v', enV, '3', v === "'3'" ? SUELTA : { luz: luzDeValores('valor-v') }),
+    ]),
+    ...siEsta(particula.leido, [
+      ficha('leido', 'valor-v', enV, "'3'", { luz: luzDe('valor-v'), ...(v === '3' && SUELTA) }),
     ]),
     ...alLado('valor-v-cordel', 'valor-v', NIVEL.dentro, enV, {
       tendida: conCampos && enSuHueco.v,
@@ -648,7 +653,7 @@ function elEntero({ entero, mira }: Estado): readonly Solido[] {
   const { vale, n, otro } = entero;
   const x0 = X.entero;
   const enMedio = x0 + PALABRA / 2;
-  const { cabecera: suya, etiqueta, partida, digitos } = ENTEROS[vale];
+  const { cabecera: suya, tipo, etiqueta, partida, digitos } = ENTEROS[vale];
   const [contador, desborde, marcas] = entero.cabecera ?? suya;
   const luzDe = (id: string): number => (mira === id ? 1 : mira === 'cinco' ? 0.35 : 0);
   const dentro = { x0, nivel: NIVEL.dentro } as const;
@@ -657,7 +662,7 @@ function elEntero({ entero, mira }: Estado): readonly Solido[] {
     escalon('entero-escalon', 'cinco', [x0 - 0.15, x0 + PALABRA + 0.05], [16, 32], NIVEL.dentro),
     ...cabecera({
       x0,
-      dice: [contador, desborde, marcas, 'tipo int'],
+      dice: [contador, desborde, marcas, `tipo ${tipo}`],
       ids: ['contador-del-cinco', 'desborde-del-cinco', 'marcas-del-cinco', 'tipo-del-cinco'],
       luzDe,
     }),
@@ -882,10 +887,14 @@ const laOtraClase = (contador: string | null, luz: number): readonly Solido[] =>
     }),
   ]);
 
-/** El cordel del tipo pasa entre el número de sus dos palabras, y por el hueco que hay delante de la clase. */
+/**
+ * El cordel del tipo pasa entre el número de sus dos palabras, pegado a ellos para no taparlos, y por el hueco que hay
+ * delante de la clase.
+ */
 function elCordelDelTipo({ tipo, queda }: LaParticula, luz: number): readonly Solido[] {
   const tendida = tipo !== 'object' && queda !== 'nada';
   const [y, z, hueco] = [NIVEL.cabecera + LISTON.alto + 0.05, zDe(4) + 0.06, X.clase - 0.6];
+  const [borde, bajo] = [X.particula + PALABRA, NIVEL.cabecera + 0.24];
   const hasta: V3 =
     tipo === 'Otra'
       ? [X.clase + 0.5, NIVEL.dentro + LISTON.alto, Z_DE_LA_OTRA]
@@ -894,9 +903,10 @@ function elCordelDelTipo({ tipo, queda }: LaParticula, luz: number): readonly So
     'tipo-cordel',
     'puntero-al-tipo',
     [
-      [X.particula + PALABRA - 0.5, y, zDe(8) - 0.1],
-      [X.particula + PALABRA + 0.05, y, z],
-      [hueco, y, z],
+      [borde - 0.5, y, zDe(8) - 0.1],
+      [borde + 0.05, y, z],
+      [borde + 0.2, bajo, z],
+      [hueco, bajo, z],
       [hueco, y, hasta[2]],
       hasta,
     ],

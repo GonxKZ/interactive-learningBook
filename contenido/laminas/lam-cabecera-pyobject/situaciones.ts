@@ -19,7 +19,9 @@ export interface LaParticula {
   readonly copia: '1' | '0' | null;
   readonly tipo: 'Particula' | 'Otra' | 'object';
   readonly x: '0.5' | '1.5' | '2.5' | '7.5' | null;
-  readonly v: '3' | null;
+  readonly v: '3' | "'3'" | null;
+  /** Si se ha leído de un archivo otro 3, que es un texto. */
+  readonly leido: boolean;
   /** Cómo se llama el tercer campo, y si hay un cuarto. */
   readonly tercero: 'masa' | 'yo' | '__call__' | null;
   readonly cuarto: boolean;
@@ -77,14 +79,16 @@ export type Lectura = 'contador' | 'clase' | 'destruir' | 'llamar' | 'recorrer' 
 const INMORTAL = ['3·2³⁰', '0', '5'] as const;
 const CORRIENTE = ['1', '0', '0'] as const;
 
-/** Unos cuantos enteros: su cabecera, su etiqueta entera y partida en dígitos, pequeño y signo, y sus dígitos. */
+/** Unos cuantos enteros: su cabecera, su tipo, su etiqueta entera y partida en dígitos, pequeño y signo, y sus dígitos. */
 export const ENTEROS = {
-  '5': { cabecera: INMORTAL, etiqueta: 12, partida: ['1', '1', '00'], digitos: ['5'] },
-  '−5': { cabecera: INMORTAL, etiqueta: 14, partida: ['1', '1', '10'], digitos: ['5'] },
-  '0': { cabecera: INMORTAL, etiqueta: 5, partida: ['0', '1', '01'], digitos: ['0'] },
-  '257': { cabecera: CORRIENTE, etiqueta: 8, partida: ['1', '0', '00'], digitos: ['257'] },
-  '2³⁰−1': { cabecera: CORRIENTE, etiqueta: 8, partida: ['1', '0', '00'], digitos: ['2³⁰−1'] },
-  '2³⁰': { cabecera: CORRIENTE, etiqueta: 16, partida: ['2', '0', '00'], digitos: ['0', '1'] },
+  '5': { cabecera: INMORTAL, tipo: 'int', etiqueta: 12, partida: ['1', '1', '00'], digitos: ['5'] },
+  '−5': { cabecera: INMORTAL, tipo: 'int', etiqueta: 14, partida: ['1', '1', '10'], digitos: ['5'] },
+  '0': { cabecera: INMORTAL, tipo: 'int', etiqueta: 5, partida: ['0', '1', '01'], digitos: ['0'] },
+  '1': { cabecera: INMORTAL, tipo: 'int', etiqueta: 12, partida: ['1', '1', '00'], digitos: ['1'] },
+  True: { cabecera: INMORTAL, tipo: 'bool', etiqueta: 8, partida: ['1', '0', '00'], digitos: ['1'] },
+  '257': { cabecera: CORRIENTE, tipo: 'int', etiqueta: 8, partida: ['1', '0', '00'], digitos: ['257'] },
+  '2³⁰−1': { cabecera: CORRIENTE, tipo: 'int', etiqueta: 8, partida: ['1', '0', '00'], digitos: ['2³⁰−1'] },
+  '2³⁰': { cabecera: CORRIENTE, tipo: 'int', etiqueta: 16, partida: ['2', '0', '00'], digitos: ['0', '1'] },
 } as const;
 export type Entero = keyof typeof ENTEROS;
 
@@ -99,6 +103,7 @@ export const REPOSO: Estado = {
     tipo: 'Particula',
     x: '0.5',
     v: '3',
+    leido: false,
     tercero: null,
     cuarto: false,
     orden: 'x v',
@@ -172,6 +177,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     paso('valor-x', { x: '1.5' }, { lee: 'valor-x' }),
   ],
   'borrar-un-campo': [paso('valor-x', { x: null, orden: 'v' }), paso('orden', { x: '2.5', orden: 'v x' })],
+  'un-texto-en-v': [paso('valor-v', { leido: true }), paso('valor-v', { leido: true, v: "'3'" })],
   'un-campo-mas': [paso('nombres', {}, MASA), paso('valor-libre', CON_MASA, MASA)],
   'el-cuarto-campo': [
     paso('cuantos', CON_MASA, MASA),
@@ -187,8 +193,10 @@ export const estadoDelPaso = pasosDe<Estado>({
     paso('contador', { ...CON_YO, p: false }, YO),
   ],
   'buscar-el-circulo': [
+    paso('contador', { ...CON_YO, p: false }, YO),
     paso('anterior', { ...CON_YO, p: false, copia: '1' }, YO),
-    paso('recorrer', { ...CON_YO, p: false, copia: '0' }, { ...YO, lee: 'recorrer' }),
+    paso('recorrer', { ...CON_YO, p: false, copia: '1' }, { ...YO, lee: 'recorrer' }),
+    paso('anterior', { ...CON_YO, p: false, copia: '0' }, YO),
     paso('particula', { ...SOLA, queda: 'nada' }, { clase: { ...YO.clase, contador: '4' } }),
   ],
   'salir-de-la-lista': [
@@ -200,17 +208,20 @@ export const estadoDelPaso = pasosDe<Estado>({
     paso('contador', SOLA, { lee: 'contador' }),
     paso('puntero-al-tipo', SOLA, { lee: 'clase' }),
     paso('destruir', SOLA, { lee: 'destruir' }),
+    paso('siguiente', { ...SOLA, queda: 'fuera de la lista' }),
     paso('valores', { ...SOLA, queda: 'sin campos' }),
+    paso('particula', { ...SOLA, queda: 'nada' }),
     paso('cabecera-de-la-clase', { ...SOLA, queda: 'nada' }, { clase: { contador: '4' } }),
   ],
   'guardarse-al-morir': [
     paso('destruir', SOLA, { lee: 'destruir' }),
     paso('contador', { p: false, otro: 'caja' }),
-    paso('destruir', { ...SOLA, queda: 'nada' }, { clase: { contador: '4' } }),
+    paso('particula', { ...SOLA, queda: 'nada' }, { clase: { contador: '4' } }),
   ],
 
   'otra-clase': [
     paso('puntero-al-tipo', {}, { clase: { otra: '4' } }),
+    paso('diccionario', { dicc: 'se los queda' }, { clase: { otra: '4' } }),
     paso('puntero-al-tipo', { tipo: 'Otra', dicc: 'se los queda' }, { clase: { contador: '4', otra: '5' } }),
   ],
   'la-clase-sin-nombre': [
@@ -220,7 +231,7 @@ export const estadoDelPaso = pasosDe<Estado>({
   ],
   'llamar-a-la-particula': [
     paso('llamar', {}, { lee: 'llamar' }),
-    paso('llamar', CON_CALL, { ...CALL, lee: 'llamar' }),
+    paso('valor-libre', CON_CALL, { ...CALL, lee: 'llamar' }),
     paso('llamar', CON_CALL, { clase: { ...CALL.clase, seLlama: true }, lee: 'llamar' }),
   ],
 
@@ -245,6 +256,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     enElEntero('desborde-del-cinco', { otro: 'extensión', cabecera: ['0', '1', '5'] }),
     enElEntero('marcas-del-cinco', { cabecera: ['3·2³⁰', '1', '1'] }),
   ],
+  'uno-y-true': [enElEntero('tipo-del-cinco', { vale: '1' }), enElEntero('tipo-del-cinco', { vale: 'True' })],
   'el-signo': [enElEntero('etiqueta', { vale: '−5' }), enElEntero('etiqueta', { vale: '0' })],
   'un-257': [
     enElEntero('cinco', { vale: '257', n: true }),

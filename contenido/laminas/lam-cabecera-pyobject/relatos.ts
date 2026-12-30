@@ -149,7 +149,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'A quién se le puede llenar',
         parrafos: [
-          'El código de CPython mira el contador antes de sumar y, si es muy alto, lo deja quieto. Una extensión escrita en C y compilada para la 3.11 o para una versión anterior puede seguir usándose en la 3.14, pero no conoce ese límite, y suma uno a los ocho bytes de la palabra como si fueran un solo número.{inmortales «Stable ABI»} [Con el contador lleno](caso:sumar-sin-mirar), el uno que sobra cae en estos dos bytes.',
+          'El código de CPython mira el contador antes de sumar y, si es muy alto, lo deja quieto. Hay extensiones escritas en C que se compilan una vez y sirven para todas las versiones que salgan después, y las que se compilaron para la 3.11 o para otra anterior no conocen ese límite. Suman uno a los ocho bytes de la palabra, como si fueran un solo número.{inmortales «Stable ABI»} [Con el contador lleno](caso:sumar-sin-mirar), el uno que sobra cae en estos dos bytes.',
         ],
       },
       {
@@ -189,7 +189,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para contar no hacen falta',
         parrafos: [
-          'Cuando hay que sumar o restar una referencia, CPython ya ha leído el contador, y en él mismo se ve [si el objeto es inmortal](contador-del-cinco). Venir también aquí sería mirar dos veces lo mismo.',
+          'Cuando hay que sumar o restar una referencia, CPython ya ha leído el contador, y en él mismo se ve [si el objeto es inmortal](contador-del-cinco). Venir también aquí sería mirar dos veces lo mismo. A una partícula [a la que le llega el contador a 2³¹](caso:el-contador-lleno) se la trata como a los inmortales, y en estos dos bytes sigue habiendo un 0.',
         ],
       },
     ],
@@ -211,13 +211,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cambiarla de clase',
         parrafos: [
-          'Un comentario de CPython dice que el tipo de un objeto queda fijado al crearlo{objeto comentario del principio}, y con los números es verdad. A la partícula se le puede poner [otra clase](caso:otra-clase) con `p.__class__ = Otra`, siempre que las dos guarden las cosas en los mismos sitios. Entonces cambia esta dirección, el contador de una clase baja, el de la otra sube, y los campos se van a un diccionario, porque los huecos seguían el orden de la clase vieja.{tipos `object_set_class_world_stopped`}',
+          'Un comentario de CPython dice que el tipo de un objeto queda fijado al crearlo.{objeto comentario del principio} Con los números es verdad, pero a la partícula se le puede poner [otra clase](caso:otra-clase) con `p.__class__ = Otra`, siempre que las dos guarden las cosas en los mismos sitios. Los campos se van antes a un diccionario, porque los huecos seguían el orden de la clase vieja, y después cambia esta dirección, con lo que el contador de una clase baja y el de la otra sube.{tipos `object_set_class_world_stopped`}',
         ],
       },
       {
         titulo: 'Los unos que cambiaron de tipo',
         parrafos: [
-          'Mientras se preparaba la 3.5 se permitió con más clases, y poco antes de publicarla se vio lo que hacía `(1).__class__ = MiEntero`. Cambiaba de tipo a todos los unos del programa, también a los que aún no se habían escrito, porque [todos son el mismo objeto](cinco).{tipos `object_set_class_world_stopped`} Ahora contesta `__class__ assignment only supported for mutable types or ModuleType subclasses`.',
+          'Mientras se preparaba la 3.5 se dejó hacer eso mismo con más objetos, y poco antes de publicarla se vio lo que hacía `(1).__class__ = MiEntero`. Cambiaba de tipo a todos los unos del programa, también a los que aún no se habían escrito, porque [todos son el mismo objeto](cinco).{tipos `object_set_class_world_stopped`} Ahora contesta `__class__ assignment only supported for mutable types or ModuleType subclasses`.',
         ],
       },
       {
@@ -307,7 +307,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las clases también se llaman',
         parrafos: [
-          'Al escribir `Particula()` el objeto al que se llama es la clase, así que hay que mirar en la clase de la clase, que es `type`. Allí esta palabra está llena, con una función que crea el objeto y después llama a su `__init__`.{tipos `type_call`}',
+          'Al escribir `Particula()` el objeto al que se llama es la clase, así que hay que mirar en [la clase de la clase](cabecera-de-la-clase), que es `type`. Allí esta palabra está llena, con una función que crea el objeto y después llama a su `__init__`.{tipos `type_call`}',
         ],
       },
     ],
@@ -419,7 +419,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Nadie comprueba el tipo',
         parrafos: [
-          "`p.v = 'tres'` escribe en estos ocho bytes la dirección de un texto, aunque en la clase ponga `v: int`. La partícula la guarda igual que guardaba la otra, y el error vendrá más tarde, cuando alguien intente sumar con ella.",
+          '[`p.v = \'3\'`](caso:un-texto-en-v) escribe en estos ocho bytes la dirección de un texto, aunque en la clase ponga `v: int`. Ocurre a menudo con un número que se ha leído de un archivo y que nadie ha convertido. La partícula lo guarda igual que guardaba el otro, y el error vendrá más tarde, con un `p.v + 1` que dé `TypeError: can only concatenate str (not "int") to str`.',
         ],
       },
     ],
@@ -435,7 +435,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cómo se busca un campo',
         parrafos: [
-          'Para [escribir en `p.x`](caso:cambiar-un-campo) hay que encontrar `x` entre los nombres, ver que es el segundo e ir al segundo hueco de la partícula. No se miran uno a uno, porque llevan una tabla de dispersión como la de cualquier diccionario.{compartidos «Implementation»} En una línea que se repite mucho ni siquiera se busca, porque la instrucción se acuerda de la clase que vio la última vez y de en qué byte estaba el campo.{instrucciones `LOAD_ATTR_INSTANCE_VALUE`}',
+          'Para [escribir en `p.x`](caso:cambiar-un-campo) hay que encontrar `x` entre los nombres, ver que es el segundo e ir al segundo hueco de la partícula. No se miran uno a uno, porque llevan una tabla de dispersión como la de cualquier diccionario.{compartidos «Implementation»} En una línea que se repite ni siquiera se busca, porque la instrucción se acuerda de la clase que vio la última vez y de en qué byte estaba el campo.{instrucciones `LOAD_ATTR_INSTANCE_VALUE`}',
         ],
       },
       {
@@ -597,7 +597,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué se apuntan el uno al otro',
         parrafos: [
-          'Al borrar `p` la partícula se destruye, y en su sitio puede aparecer otra en la línea siguiente. Si `w` siguiera con la misma dirección, `w()` daría la nueva. Por eso CPython viene aquí antes de soltar los campos, encuentra la referencia y la vacía, y `w()` pasa a dar `None`.',
+          'Al borrar `p` la partícula se destruye, y en su sitio puede aparecer otra en la línea siguiente. Si `w` siguiera con la misma dirección, `w()` daría la nueva. Por eso [la función que la destruye](destruir) viene aquí antes de soltar los campos, encuentra la referencia y la vacía, y `w()` pasa a dar `None`.',
         ],
       },
       {
@@ -721,7 +721,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Así se encuentra un círculo',
         parrafos: [
-          '[El recolector la llama con cada objeto](caso:buscar-el-circulo), y por cada uno que nombra resta uno en [la copia de su contador](anterior). La partícula que se guarda a sí misma se nombra, la copia baja de 1 a 0, y con eso se sabe que desde fuera no la tiene nadie.',
+          '[El recolector la llama con cada objeto](caso:buscar-el-circulo), y por cada uno que nombra resta uno en [la copia de su contador](anterior). Como la partícula que se guarda a sí misma está entre los nombrados, su copia baja de 1 a 0, y con eso se sabe que desde fuera no la tiene nadie.',
         ],
       },
       {
@@ -755,7 +755,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El 257 se crea y se destruye',
         parrafos: [
-          '[Nace con el contador a 1 y sin ninguna marca](caso:un-257), y cuando se queda sin nadie deja su sitio libre. Si entonces se crea un 258 cae en la misma dirección, y dos números distintos habrán tenido el mismo `id`, uno después del otro.',
+          '[Nace con el contador a 1 y sin ninguna marca](caso:un-257), y cuando se queda sin nadie deja su sitio libre. Si entonces se crea un 258 puede caer en la misma dirección, y dos números distintos habrán tenido el mismo `id`, uno después del otro.',
         ],
       },
       {
@@ -777,7 +777,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un millón de referencias más',
         parrafos: [
-          '[Ligar un nombre o llenar una lista de cincos](caso:una-referencia-a-un-cinco) no cambia ni un byte de aquí. En [un 257](caso:un-257), que es un objeto corriente, cada nombre nuevo suma uno.',
+          '[Ligar un nombre o llenar una lista de cincos](caso:una-referencia-a-un-cinco) no cambia ni un byte de aquí. En [un 257](caso:un-257), que es un objeto corriente, cada nombre nuevo suma uno, igual que en [la partícula](contador).',
         ],
       },
       {
@@ -847,7 +847,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: '`True` es un 1 con otro tipo',
         parrafos: [
-          'En los bytes de `True` se leen el mismo contador, las mismas marcas y el mismo dígito que en un 1, y aquí, la dirección de `bool`. Como `bool` hereda de `int` usa sus mismas funciones para sumar, y `True + True` da 2.',
+          '[En los bytes de `True`](caso:uno-y-true) se leen el mismo contador, las mismas marcas y el mismo dígito que en un 1, y aquí, la dirección de `bool`. Como `bool` hereda de `int` usa sus mismas funciones para sumar, y `True + True` da 2. En [la etiqueta](etiqueta) hay un 8 en vez de un 12, porque la señal de que un entero viene hecho solo la llevan los que son `int` y nada más.',
         ],
       },
       {
@@ -897,7 +897,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Aquí está el 5, en los cuatro bytes `05 00 00 00`, que son los que usaría un `int` de C. La diferencia se ve cuando el número no cabe.',
+          'Aquí está el 5, en los cuatro bytes `05 00 00 00`, que son los que usaría un `int` de C. Con un número que no cabe, en C hay que buscar otro tipo, y aquí se pone otro dígito detrás y se apunta en [la etiqueta](etiqueta).',
         ],
       },
       {

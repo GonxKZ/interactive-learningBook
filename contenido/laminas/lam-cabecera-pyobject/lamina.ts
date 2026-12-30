@@ -503,6 +503,12 @@ const lamina: Lamina = {
       explicacion: 'Cada referencia que enumera es un uno que se resta en la copia del objeto apuntado.',
     },
     {
+      tipo: 'alimenta',
+      desde: 'contador-del-cinco',
+      hacia: 'desborde-del-cinco',
+      explicacion: 'Cuando el contador se llena y alguien suma otro uno, el que ya no cabe pasa aquí.',
+    },
+    {
       tipo: 'protege',
       desde: 'desborde-del-cinco',
       hacia: 'marcas-del-cinco',
@@ -642,6 +648,18 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'un-texto-en-v',
+      titulo: 'Guardar un texto donde iba un número',
+      pasos: [
+        { pieza: 'valor-v', texto: "Se lee un 3 de un archivo, y lo que llega es un texto, `'3'`." },
+        {
+          pieza: 'valor-v',
+          texto:
+            "`p.v = '3'` cambia la dirección del número por la del texto. Nadie comprueba qué hay al otro lado.",
+        },
+      ],
+    },
+    {
       id: 'un-campo-mas',
       titulo: 'Añadir un campo, `p.masa = 1`',
       pasos: [
@@ -700,11 +718,20 @@ const lamina: Lamina = {
       id: 'buscar-el-circulo',
       titulo: 'El recolector la encuentra',
       pasos: [
-        { pieza: 'anterior', texto: 'El recolector copia el contador, un 1, en el sitio de `_gc_prev`.' },
+        {
+          pieza: 'contador',
+          texto:
+            'Después de `p.yo = p` y `del p`, la partícula solo se tiene a sí misma, y su contador vale 1.',
+        },
+        { pieza: 'anterior', texto: 'El recolector copia ese 1 en el sitio de `_gc_prev`.' },
         {
           pieza: 'recorrer',
           texto:
-            '`tp_traverse` dice a quién se refiere la partícula, y una de esas referencias es a ella misma. Se resta de la copia, y queda 0.',
+            'Después llama a `tp_traverse`, que dice a quién se refiere la partícula. Son el 3, el 0.5, su clase y ella misma.',
+        },
+        {
+          pieza: 'anterior',
+          texto: 'Por la referencia a ella misma se resta uno de la copia, y queda 0.',
         },
         {
           pieza: 'particula',
@@ -736,13 +763,14 @@ const lamina: Lamina = {
           texto: 'En el byte 48 de la clase está la dirección de la función que destruye partículas.',
         },
         {
-          pieza: 'valores',
-          texto:
-            'La función saca la partícula de la lista del recolector y suelta los campos, el 3 y el 0.5.',
+          pieza: 'siguiente',
+          texto: 'La función saca primero a la partícula de la lista del recolector, y `a` y `b` se unen.',
         },
+        { pieza: 'valores', texto: 'Después suelta los campos, el 3 y el 0.5.' },
+        { pieza: 'particula', texto: 'Los 96 bytes quedan libres para otro objeto.' },
         {
           pieza: 'cabecera-de-la-clase',
-          texto: 'Los 96 bytes quedan libres, y a la clase se le quita la referencia que tenía la partícula.',
+          texto: 'Por último, a la clase se le quita la referencia que tenía la partícula, y baja a 4.',
         },
       ],
     },
@@ -760,9 +788,9 @@ const lamina: Lamina = {
             '`__del__` mete la partícula en una lista, `caja`. Vuelve a tener una referencia, y no se destruye.',
         },
         {
-          pieza: 'destruir',
+          pieza: 'particula',
           texto:
-            'Al vaciar la lista llega otra vez a cero. `__del__` no se llama dos veces, y ahora sí se va.',
+            'Al vaciar la lista el contador llega otra vez a cero. `__del__` no se llama dos veces, y ahora sí se destruye.',
         },
       ],
     },
@@ -772,9 +800,13 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'puntero-al-tipo', texto: '`Otra` es una clase sin partículas. Su contador vale 4.' },
         {
-          pieza: 'puntero-al-tipo',
+          pieza: 'diccionario',
           texto:
-            '`p.__class__ = Otra` cambia esta dirección. Los campos pasan a un diccionario, porque sus huecos seguían el orden de `Particula`.',
+            '`p.__class__ = Otra` empieza por los campos, que pasan a un diccionario porque sus huecos seguían el orden de `Particula`.',
+        },
+        {
+          pieza: 'puntero-al-tipo',
+          texto: 'Después cambia esta dirección. `Otra` gana una referencia, y `Particula` la pierde.',
         },
       ],
     },
@@ -809,9 +841,9 @@ const lamina: Lamina = {
             "Para `p()`, el intérprete lee `tp_call` en la clase. Hay un cero, y salta `TypeError: 'Particula' object is not callable`.",
         },
         {
-          pieza: 'llamar',
+          pieza: 'valor-libre',
           texto:
-            '`p.__call__ = f` pone un campo en la partícula. En la clase sigue el cero, y `p()` falla igual.',
+            '`p.__call__ = f` pone un campo en la partícula. El intérprete mira en la clase, donde sigue el cero, y `p()` falla igual.',
         },
         {
           pieza: 'llamar',
@@ -887,6 +919,18 @@ const lamina: Lamina = {
           pieza: 'marcas-del-cinco',
           texto:
             'Si con el contador a cero alguien intenta destruirlo, `int` ve que es de los que vienen hechos y lo vuelve a marcar como inmortal.',
+        },
+      ],
+    },
+    {
+      id: 'uno-y-true',
+      titulo: 'Un 1 y un `True`',
+      pasos: [
+        { pieza: 'tipo-del-cinco', texto: 'El 1 es como el 5, con otro dígito. Su tipo es `int`.' },
+        {
+          pieza: 'tipo-del-cinco',
+          texto:
+            '`True` tiene el mismo contador, las mismas marcas y el mismo dígito que el 1. Su tipo es `bool`.',
         },
       ],
     },

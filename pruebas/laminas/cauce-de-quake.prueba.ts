@@ -1,9 +1,46 @@
 /** El nivel de la lámina se corta, se mira y se pinta de verdad, y el dibujo enseña lo que sale de esas cuentas. */
 import { fc, test } from '@fast-check/vitest';
-import { describe, expect } from 'vitest';
-import type { Pixel } from '#contenido/laminas/lam-cauce-de-quake/imagen.ts';
+import { describe, expect, it } from 'vitest';
+import {
+  CASOS,
+  CON_PASO,
+  CON_RENDIJA,
+  LA_DEL_FONDO,
+  NIVEL,
+  REPOSO,
+  abiertosEn,
+  cortesDe,
+  estaMarcada,
+  haLlegado,
+  luzDe,
+} from '#contenido/laminas/lam-cauce-de-quake/casos.ts';
+import type { Construido, Estado } from '#contenido/laminas/lam-cauce-de-quake/casos.ts';
+import {
+  CABEN,
+  PANTALLA,
+  VACIA,
+  aLaVista,
+  cercaEn,
+  hacerImagen,
+  ocupa,
+  pasar,
+} from '#contenido/laminas/lam-cauce-de-quake/imagen.ts';
+import type { Imagen, Ojo, Pixel } from '#contenido/laminas/lam-cauce-de-quake/imagen.ts';
+import lamina from '#contenido/laminas/lam-cauce-de-quake/lamina.ts';
+import * as dibujo from '#contenido/laminas/lam-cauce-de-quake/montaje.ts';
+import { montaje } from '#contenido/laminas/lam-cauce-de-quake/montaje.ts';
+import { ALTO, bajaHasta, nodosDe, seVe } from '#contenido/laminas/lam-cauce-de-quake/nivel.ts';
+import type { Punto } from '#contenido/laminas/lam-cauce-de-quake/nivel.ts';
+import { ESCALON } from '#contenido/laminas/lam-cauce-de-quake/taller.ts';
 import { islas } from '#contenido/laminas/lam-cauce-de-quake/regiones.ts';
 import type { Fila, Isla } from '#contenido/laminas/lam-cauce-de-quake/regiones.ts';
+import { camaraDeEstampa, girar } from '#dominio/grabado/geometria.ts';
+import { altoDeLetra, letrerosDe, SE_QUITA } from '#dominio/libro/legible.ts';
+import { miradaDe } from '#dominio/libro/llamadas.ts';
+import { planoDe } from '#dominio/libro/plano.ts';
+import { leerMontaje } from '#dominio/montaje/contrato.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { ANCHOS } from './anchos.ts';
 
 /* — Contornos ————————————————————————————————————————————————————————————————————————————————————— */
 
@@ -76,5 +113,506 @@ describe('el contorno de lo que se ve', () => {
       .flatMap(({ contorno, huecos }) => [contorno, ...huecos])
       .reduce((total, uno) => total + area(uno), 0);
     expect(suma).toBeCloseTo(casillas.flat().filter(Boolean).length, 9);
+  });
+});
+
+/* — El nivel ————————————————————————————————————————————————————————————————————————————————————— */
+
+/** Un punto cualquiera de dentro del nivel, sin pegarse a ninguna pared. */
+const sitioEn = ({ hojas, caras }: Construido): fc.Arbitrary<Punto> =>
+  fc
+    .constantFrom(...hojas)
+    .chain(({ marco: [x0, y0, x1, y1] }) =>
+      fc.tuple(fc.double({ min: x0, max: x1, noNaN: true }), fc.double({ min: y0, max: y1, noNaN: true })),
+    )
+    .filter((punto) =>
+      caras.every(({ eje, en, desde, hasta }) => {
+        const otro = eje === 0 ? 1 : 0;
+        return Math.abs(punto[eje] - en) > 0.3 || punto[otro] < desde - 0.3 || punto[otro] > hasta + 0.3;
+      }),
+    );
+const hojaDe = ({ arbol }: Construido, punto: Punto): number => {
+  const { fin } = bajaHasta(arbol, punto);
+  return fin.clase === 'hoja' ? fin.numero : 0;
+};
+const seVeDesde = ({ listas }: Construido, una: number, otra: number): boolean =>
+  listas.get(una)?.has(otra) ?? false;
+const cuantasVe = ({ listas }: Construido): number =>
+  [...listas.values()].reduce((suma, vistas) => suma + vistas.size, 0);
+
+describe('el nivel, cortado en hojas', () => {
+  test.prop([sitioEn(NIVEL)])('un punto acaba en la hoja que lo rodea', (punto) => {
+    const { fin } = bajaHasta(NIVEL.arbol, punto);
+    const [x0, y0, x1, y1] = fin.marco;
+    expect(fin.clase).toBe('hoja');
+    expect(punto[0] >= x0 && punto[0] <= x1 && punto[1] >= y0 && punto[1] <= y1).toBe(true);
+  });
+
+  test.prop([sitioEn(NIVEL), sitioEn(NIVEL)])('dentro de una hoja no hay nada en medio', (uno, otro) => {
+    fc.pre(hojaDe(NIVEL, uno) === hojaDe(NIVEL, otro));
+    expect(seVe(NIVEL.caras, uno, otro)).toBe(true);
+  });
+
+  it('nueve cortes separan las salas y el pilar, y los otros diez solo quitan lo de fuera', () => {
+    expect(cortesDe(NIVEL.arbol)).toHaveLength(9);
+    expect(nodosDe(NIVEL.arbol)).toHaveLength(19);
+    expect(NIVEL.hojas).toHaveLength(9);
+    expect(NIVEL.caras).toHaveLength(38);
+  });
+});
+
+describe('las listas de lo que se ve', () => {
+  const niveles = [
+    ['el de siempre', NIVEL],
+    ['con el paso nuevo', CON_PASO],
+  ] as const;
+  for (const [cual, nivel] of niveles) {
+    test.prop([sitioEn(nivel), sitioEn(nivel)])(
+      `en ${cual}, si desde un punto se ve otro, su hoja está en la lista`,
+      (uno, otro) => {
+        fc.pre(seVe(nivel.caras, uno, otro));
+        expect(seVeDesde(nivel, hojaDe(nivel, uno), hojaDe(nivel, otro))).toBe(true);
+      },
+    );
+
+    it(`en ${cual}, si una hoja ve a otra, la otra la ve a ella`, () => {
+      for (const { numero: una } of nivel.hojas)
+        for (const { numero: otra } of nivel.hojas)
+          expect(seVeDesde(nivel, una, otra)).toBe(seVeDesde(nivel, otra, una));
+    });
+  }
+
+  it('se llenan 57 de los 81 sitios, y 71 cuando se abre el paso', () => {
+    expect(cuantasVe(NIVEL)).toBe(57);
+    expect(cuantasVe(CON_PASO)).toBe(71);
+  });
+
+  it('las rectas que se dibujan van de una pared a otra sin cruzar ninguna', () => {
+    const rayas = Object.values(CASOS)
+      .flat()
+      .flatMap(({ trazos }) => trazos.vista ?? []);
+    expect(rayas).toHaveLength(4);
+    for (const { puntos } of rayas) {
+      const [de, a] = [puntos[0] ?? [0, 0], puntos.at(-1) ?? [0, 0]] as const;
+      expect(seVe(NIVEL.caras, de, a)).toBe(true);
+    }
+  });
+});
+
+/* — La imagen ————————————————————————————————————————————————————————————————————————————————————— */
+
+const OJOS_DE = (nivel: Construido): fc.Arbitrary<Ojo> =>
+  fc.record({ en: sitioEn(nivel), rumbo: fc.double({ min: 0, max: 360, noNaN: true }) });
+const conSuLista = (nivel: Construido, ojo: Ojo): Imagen =>
+  hacerImagen(nivel.arbol, ojo, (hoja) => seVeDesde(nivel, hojaDe(nivel, ojo.en), hoja));
+const conTodo = (nivel: Construido, ojo: Ojo): Imagen => hacerImagen(nivel.arbol, ojo, () => true);
+const pintada = ({ tramos }: Imagen): readonly string[] =>
+  tramos.map(({ de, v, u, cuantos }) => [de, v, u, cuantos].join(' '));
+
+describe('una imagen, desde cualquier sitio y hacia cualquier lado', () => {
+  test.prop([OJOS_DE(NIVEL)], { numRuns: 60 })(
+    'cada línea se reparte entera, sin huecos y sin que se pise nadie',
+    (ojo) => {
+      const { tramos } = conSuLista(NIVEL, ojo);
+      for (let v = 0; v < PANTALLA.alto; v += 1) {
+        const suyos = tramos.filter((tramo) => tramo.v === v);
+        const donde = suyos.reduce((hasta, { u, cuantos }) => {
+          expect(u).toBe(hasta);
+          return hasta + cuantos;
+        }, 0);
+        expect(donde).toBe(PANTALLA.ancho);
+      }
+    },
+  );
+
+  test.prop([OJOS_DE(NIVEL)], { numRuns: 60 })(
+    'con el turno del árbol sale siempre lo que está más cerca',
+    (ojo) => {
+      const { poligonos, tramos } = conSuLista(NIVEL, ojo);
+      const de = new Map(poligonos.map((uno) => [uno.id, uno]));
+      for (const { de: quien, v, u, cuantos } of tramos.filter((tramo) => tramo.v % 7 === 0)) {
+        const suyo = de.get(quien);
+        const medio: Pixel = [u + cuantos / 2, v + 0.5];
+        const abiertos = poligonos.filter((uno) => {
+          const trozo = ocupa(uno, v);
+          return trozo !== null && trozo[0] <= Math.floor(medio[0]) && Math.floor(medio[0]) < trozo[1];
+        });
+        const cercas = abiertos.map((uno) => cercaEn(uno, medio));
+        expect(suyo === undefined ? 0 : cercaEn(suyo, medio)).toBeGreaterThan(Math.max(...cercas) - 2e-3);
+      }
+    },
+  );
+
+  test.prop([OJOS_DE(NIVEL)], { numRuns: 60 })('con la lista sale la misma imagen que sin ella', (ojo) => {
+    expect(pintada(conSuLista(NIVEL, ojo))).toEqual(pintada(conTodo(NIVEL, ojo)));
+  });
+
+  test.prop([OJOS_DE(CON_PASO)], { numRuns: 40 })('y con el paso abierto, también', (ojo) => {
+    expect(pintada(conSuLista(CON_PASO, ojo))).toEqual(pintada(conTodo(CON_PASO, ojo)));
+  });
+});
+
+/* — La caché ——————————————————————————————————————————————————————————————————————————————————————— */
+
+describe('la caché', () => {
+  test.prop([fc.array(OJOS_DE(NIVEL), { minLength: 1, maxLength: 8 })], { numRuns: 40 })(
+    'los bloques llenan los 80 KB sin pisarse, y se hace lo que falta y nada más',
+    (vistas) => {
+      let cache = VACIA;
+      for (const ojo of vistas) {
+        const { superficies } = conSuLista(NIVEL, ojo);
+        const { cache: despues, hechas } = pasar(cache, superficies);
+        const enOrden = despues.bloques.toSorted((a, b) => a.en - b.en);
+        const fin = enOrden.reduce((hasta, { en, bytes }) => {
+          expect(en).toBe(hasta);
+          return hasta + bytes;
+        }, 0);
+        expect(fin).toBe(CABEN);
+        const nombre = ({ id, tamano }: { id: string; tamano: number }): string => `${id} ${String(tamano)}`;
+        const queria = new Set(superficies.map(nombre));
+        expect(hechas.every((una) => queria.has(nombre(una)))).toBe(true);
+        cache = despues;
+      }
+    },
+  );
+});
+
+/* — El dibujo —————————————————————————————————————————————————————————————————————————————————————— */
+
+const PASOS: readonly (readonly [string, Estado])[] = [
+  ['en el papel', REPOSO],
+  ...Object.entries(CASOS).flatMap(([cual, pasos]) =>
+    pasos.map((estado, i): readonly [string, Estado] => [`${cual} ${String(i + 1)}`, estado]),
+  ),
+];
+const queEmpiezanPor = (estado: Estado, por: string): readonly Solido[] =>
+  montaje(estado).solidos.filter(({ id }) => id.startsWith(por));
+const suSolido = (estado: Estado, cual: string): Solido => {
+  const suyo = montaje(estado).solidos.find(({ id }) => id === cual);
+  if (suyo === undefined) throw new Error(`no hay ningún sólido ${cual}`);
+  return suyo;
+};
+const loQuePone = ({ impresos }: Solido): readonly string[] => (impresos ?? []).map(({ texto }) => texto);
+const anillosDe = (solido: Solido): readonly (readonly Pixel[])[] =>
+  solido.forma === 'hoja' ? [solido.hoja.contorno, ...(solido.hoja.huecos ?? [])] : [];
+/** Lo que no está en un paso se guarda en un cuadrado de una décima de lado. */
+const GUARDADO = 0.01;
+/** Lo que ocupa un recorte en la mesa, sin contar los huecos. */
+const ocupaEnLaMesa = (solido: Solido): number => {
+  const [fuera = 0, ...huecos] = anillosDe(solido).map((anillo) => Math.abs(area(anillo)));
+  return huecos.reduce((queda, uno) => queda - uno, fuera);
+};
+const puestos = (solidos: readonly Solido[]): readonly Solido[] =>
+  solidos.filter((solido) => solido.forma === 'hoja' && Math.abs(ocupaEnLaMesa(solido) - GUARDADO) > 1e-6);
+const PIXEL = 8.3 / PANTALLA.ancho;
+
+describe.each(PASOS)('el dibujo de %s', (_, estado) => {
+  const { nivel, marcas, enJuego, imagen, barrido } = estado;
+
+  it('en cada lista pone las hojas que tiene', () => {
+    for (const { numero } of nivel.hojas)
+      expect(loQuePone(suSolido(estado, `lista/${String(numero)}`))).toEqual(
+        (estado.filas.get(numero) ?? []).map(String),
+      );
+  });
+
+  it('en el árbol, cada hoja lleva su marca y solo se levantan las que se miran', () => {
+    const ramas = queEmpiezanPor(estado, 'rama/');
+    for (const { numero } of nivel.hojas) {
+      const suya = ramas.find((solido) => loQuePone(solido).join('') === String(numero));
+      if (estado.cortes < 9) {
+        expect(suya).toBeUndefined();
+        continue;
+      }
+      if (suya === undefined || !('mide' in suya)) throw new Error(`falta la hoja ${String(numero)}`);
+      const marca = suSolido(estado, `${suya.id}/marca`);
+      const puesta = enJuego ? marcas.de.get(numero) : undefined;
+      expect(loQuePone(marca)).toEqual(puesta === undefined ? [] : [String(puesta)]);
+      const alta = suya.mide[1] > 0.3;
+      if (!haLlegado(estado, 'marcas')) expect(alta).toBe(true);
+      else if (haLlegado(estado, 'recorrido')) expect(alta).toBe(imagen.recorrido.hojas.has(numero));
+      else expect(alta).toBe(estaMarcada(marcas, numero));
+    }
+  });
+
+  it('hay un aro por cada polígono, y van apilados por su turno', () => {
+    const aros = puestos(queEmpiezanPor(estado, 'aristas/').filter(({ id }) => /\d$/u.test(id)));
+    expect(aros).toHaveLength(haLlegado(estado, 'aristas') ? imagen.poligonos.length : 0);
+    const turnos = imagen.poligonos.map(({ turno }) => turno);
+    expect(turnos).toEqual(turnos.toSorted((a, b) => a - b));
+    const altos = aros.map(({ en }) => en[1]);
+    expect(altos).toEqual(altos.toSorted((a, b) => b - a));
+  });
+
+  it('los tramos cubren la pantalla hasta donde se ha llegado', () => {
+    const trozos = puestos(queEmpiezanPor(estado, 'tramos/').filter(({ id }) => /^tramos\/\d+$/u.test(id)));
+    const cubierto = trozos.reduce((suma, uno) => suma + ocupaEnLaMesa(uno), 0);
+    const lineas = !haLlegado(estado, 'tramos') ? 0 : barrido === PANTALLA.ancho ? 200 : 100;
+    expect(cubierto).toBeCloseTo(PANTALLA.ancho * lineas * PIXEL ** 2, 6);
+    const ojos = queEmpiezanPor(estado, 'tramos/ojos/').flatMap((uno) =>
+      'mide' in uno && uno.mide[1] > 0.3 ? [uno.mide[0] + 0.01] : [],
+    );
+    const enLaLinea = haLlegado(estado, 'tramos')
+      ? aLaVista(imagen).filter(({ u: [desde] }) => desde < barrido)
+      : [];
+    expect(ojos).toHaveLength(enLaLinea.length);
+    expect(ojos.reduce((suma, uno) => suma + uno, 0)).toBeCloseTo(
+      (haLlegado(estado, 'tramos') ? barrido : 0) * PIXEL,
+      6,
+    );
+  });
+
+  it('las tablas de la imagen van de un borde al otro', () => {
+    const tablas = puestos(queEmpiezanPor(estado, 'imagen/').filter(({ id }) => /^imagen\/\d+$/u.test(id)));
+    const ancho = tablas.reduce((suma, tabla) => {
+      const xs = (anillosDe(tabla)[0] ?? []).map(([x]) => x);
+      return suma + Math.max(...xs) - Math.min(...xs);
+    }, 0);
+    expect(ancho).toBeCloseTo(haLlegado(estado, 'imagen') ? 8.3 : 0, 6);
+  });
+
+  it('los escalones de la luz suman lo que mide cada punto de la pared', () => {
+    const escalones = puestos(queEmpiezanPor(estado, 'luz/').filter(({ id }) => /^luz\/\d+\//u.test(id)));
+    const volumen = escalones.reduce((suma, uno) => suma + ocupaEnLaMesa(uno), 0);
+    const medidas = (estado.medidas ?? []).map((una) => Math.min(15, Math.floor(una / ESCALON)));
+    expect(volumen).toBeCloseTo(medidas.reduce((suma, una) => suma + una, 0) * 0.82 * 0.58, 6);
+  });
+
+  it('cada gajo del anillo ocupa lo que su superficie en la memoria', () => {
+    const gajos = puestos(queEmpiezanPor(estado, 'cache/'));
+    const guardadas = estado.cache.bloques.flatMap(({ de }) => (de === null ? [] : [de]));
+    expect(gajos.map(({ id }) => id).toSorted()).toEqual(
+      guardadas.map(({ id, tamano }) => `cache/${id}/${String(tamano)}`).toSorted(),
+    );
+    const anillo = Math.PI * (2.9 ** 2 - 1.35 ** 2);
+    for (const { id, tamano, bytes } of guardadas) {
+      const suyo = ocupaEnLaMesa(suSolido(estado, `cache/${id}/${String(tamano)}`));
+      expect(Math.abs(suyo / anillo - bytes / CABEN)).toBeLessThan(0.008);
+    }
+  });
+});
+
+describe('el relieve de la profundidad', () => {
+  /** La mesa con su cristal, y lo que mide de canto cada lámina. */
+  const [ENCIMA, CANTO] = [0.4, 0.06];
+  /** Los puntos de una lámina, ya en su sitio. La que está de frente es maciza, y lo que sube es su grosor. */
+  const puntosDe = (solido: Solido): readonly V3[] => {
+    if (solido.forma !== 'hoja') return [];
+    const { en, giro, grosor = 0 } = solido;
+    return solido.hoja.contorno.map(([x, z]): V3 => {
+      const [dx, dy, dz] = girar([x, 0, z], giro);
+      return [en[0] + dx, en[1] + dy + (giro === undefined ? grosor - CANTO : 0), en[2] + dz];
+    });
+  };
+
+  it.each(PASOS.filter(([, estado]) => haLlegado(estado, 'profundidad')))(
+    'en %s, lo que está el doble de cerca queda el doble de alto',
+    (_, estado) => {
+      const alturas = aLaVista(estado.imagen).flatMap(({ poligono }, i) =>
+        puntosDe(suSolido(estado, `profundidad/${String(i)}`)).map(([x, y, z]) => ({
+          sube: y - ENCIMA,
+          cerca: cercaEn(poligono, [(x - 4.55) / PIXEL, (z + 5.1) / PIXEL]),
+        })),
+      );
+      expect(alturas.length).toBeGreaterThan(3);
+      const [primero] = alturas.toSorted((a, b) => b.cerca - a.cerca);
+      const porCerca = primero === undefined ? 0 : primero.sube / primero.cerca;
+      expect(porCerca).toBeGreaterThan(0);
+      // La que casi está de frente se hace plana, y se aparta como mucho una décima de milímetro.
+      for (const { sube, cerca } of alturas) expect(Math.abs(sube - cerca * porCerca)).toBeLessThan(0.0101);
+    },
+  );
+
+  it('ni el relieve ni el monstruo suben más de un centímetro en ningún paso', () => {
+    for (const [, estado] of PASOS)
+      for (const solido of queEmpiezanPor(estado, 'profundidad/')) {
+        const puntos = puntosDe(solido).map(([, y]) => y);
+        expect(Math.max(0, ...puntos)).toBeLessThan(ENCIMA + 1);
+      }
+  });
+});
+
+/* — La letra —————————————————————————————————————————————————————————————————————————————————————— */
+
+describe('la letra', () => {
+  it('en el papel se lee toda, con la lámina entera', () => {
+    const pantalla = ANCHOS['1366'];
+    if (pantalla === undefined) throw new Error('no hay medidas de 1366');
+    const { tamano, ancho, alto } = pantalla;
+    const mirada = miradaDe(
+      camaraDeEstampa(planoDe(lamina, leerMontaje(dibujo)).reposo[tamano], ancho, alto),
+    );
+    const chicas = montaje(REPOSO)
+      .solidos.flatMap((solido) => letrerosDe([solido]).map((uno) => ({ id: solido.id, uno })))
+      .filter(({ uno }) => altoDeLetra(uno, mirada) < SE_QUITA)
+      .map(({ id, uno }) => `${id} «${uno.texto}» ${altoDeLetra(uno, mirada).toFixed(1)}`);
+    expect(chicas).toEqual([]);
+  });
+
+  it('al separar las piezas, lo que va escrito en una fila sube con ella', () => {
+    const suben = queEmpiezanPor(REPOSO, 'lista').filter(({ id }) => id !== 'listas');
+    expect(suben).toHaveLength(10);
+    expect(new Set(suben.map(({ aparte }) => aparte?.[1])).size).toBe(1);
+    const delArbol = queEmpiezanPor(REPOSO, 'rama/')
+      .filter((solido) => loQuePone(solido).length > 0)
+      .map(({ aparte }) => aparte?.[1]);
+    expect(new Set(delArbol).size).toBe(1);
+  });
+});
+
+/* — Los números de los pasos ——————————————————————————————————————————————————————————————————————— */
+
+const EN_LETRA = [
+  'ninguna',
+  'una',
+  'dos',
+  'tres',
+  'cuatro',
+  'cinco',
+  'seis',
+  'siete',
+  'ocho',
+  'nueve',
+  'diez',
+];
+const enLetra = (n: number): string => EN_LETRA[n] ?? String(n);
+const textoDe = (cual: string, paso: number): string =>
+  lamina.recorridos.find(({ id }) => id === cual)?.pasos[paso - 1]?.texto ?? '';
+const estadoDe = (cual: string, paso: number): Estado => {
+  const suyo = CASOS[cual]?.[paso - 1];
+  if (suyo === undefined) throw new Error(`no hay paso ${String(paso)} en ${cual}`);
+  return suyo;
+};
+/** Los polígonos de las hojas marcadas, sin repetir los que tocan dos, y con el suelo y el techo. */
+const enLasMarcadas = ({ nivel, marcas }: Estado): number =>
+  new Set(nivel.hojas.filter(({ numero }) => estaMarcada(marcas, numero)).flatMap(({ caras }) => caras))
+    .size + 2;
+const conTramo = ({ imagen }: Estado): number => new Set(imagen.tramos.map(({ de }) => de)).size;
+const marcadas = ({ nivel, marcas }: Estado): readonly number[] =>
+  nivel.hojas.filter(({ numero }) => estaMarcada(marcas, numero)).map(({ numero }) => numero);
+const saltadas = (estado: Estado): readonly number[] =>
+  marcadas(estado).filter((hoja) => !estado.imagen.recorrido.hojas.has(hoja));
+const bytesDeLoHecho = ({ hechas }: Estado): number => hechas.reduce((suma, { bytes }) => suma + bytes, 0);
+const enMiles = (n: number): string =>
+  n < 10_000 ? String(n) : `${String(Math.floor(n / 1000))}\u202F${String(n % 1000).padStart(3, '0')}`;
+
+const LO_QUE_DICEN: readonly (readonly [string, number, (estado: Estado) => readonly string[]])[] = [
+  [
+    'una-imagen',
+    1,
+    ({ nivel, ojo }) => [
+      `A los ${enLetra(bajaHasta(nivel.arbol, ojo.en).por.length)} cortes`,
+      `hoja ${String(hojaDe(nivel, ojo.en))}.`,
+    ],
+  ],
+  [
+    'una-imagen',
+    2,
+    (estado) => [
+      `hay ${enLetra(marcadas(estado).length)} hojas`,
+      `un ${String(estado.marcas.vuelta)}.`,
+      `De ${String(estado.nivel.caras.length + 2)} polígonos quedan ${String(enLasMarcadas(estado))}.`,
+    ],
+  ],
+  ['una-imagen', 3, ({ imagen }) => [`quedan ${String(imagen.recorrido.lista.length)}.`]],
+  ['una-imagen', 4, ({ imagen }) => [`${String(imagen.poligonos.length)} caen en la pantalla`]],
+  [
+    'una-imagen',
+    5,
+    (estado) => [
+      `A ${enLetra(estado.imagen.poligonos.length - conTramo(estado))} polígonos`,
+      `quedan ${String(conTramo(estado))}.`,
+    ],
+  ],
+  [
+    'una-imagen',
+    6,
+    (estado) => [
+      `hacer ${enLetra(estado.hechas.length)} paredes`,
+      `${enMiles(bytesDeLoHecho(estado))} bytes de los ${enMiles(CABEN)}.`,
+    ],
+  ],
+  ['cortar-el-nivel', 2, ({ nivel }) => [`y = ${String(cortesDe(nivel.arbol)[0]?.en)}.`]],
+  [
+    'cortar-el-nivel',
+    3,
+    ({ cortes }) => [`Con ${enLetra(cortes - estadoDe('cortar-el-nivel', 2).cortes)} cortes más`],
+  ],
+  [
+    'cortar-el-nivel',
+    4,
+    ({ cortes, nivel }) => [
+      `otros ${enLetra(cortes - estadoDe('cortar-el-nivel', 3).cortes)},`,
+      `${enLetra(nivel.hojas.length)} hojas`,
+    ],
+  ],
+  [
+    'quien-ve-a-quien',
+    5,
+    ({ nivel }) => [`De los 81 sitios de la tabla se llenan ${String(cuantasVe(nivel))}.`],
+  ],
+  [
+    'medir-la-luz',
+    3,
+    ({ medidas }) => [
+      `van de ${String(Math.round(Math.min(...(medidas ?? []))))} a ${String(Math.round(Math.max(...(medidas ?? []))))}.`,
+    ],
+  ],
+  [
+    'mover-una-pared',
+    2,
+    ({ medidas }) => {
+      // A media altura, que es la fila cuarta de siete, en la punta de la derecha.
+      const enLaPunta = (de: readonly number[]): string => String(Math.round(de[3 * 11 + 10] ?? 0));
+      return [`pasa de ${enLaPunta(REPOSO.medidas ?? [])} a ${enLaPunta(medidas ?? [])}.`];
+    },
+  ],
+  ['una-rendija', 2, (estado) => [`las ${enLetra(marcadas(estado).length)} hojas`]],
+  [
+    'andar',
+    2,
+    (estado) => [`hay ${enLetra(marcadas(estado).length)} hojas`, `un ${String(estado.marcas.vuelta)}.`],
+  ],
+  ['andar', 3, (estado) => [`un ${String(estado.marcas.vuelta)}.`]],
+  ['girar', 1, (estado) => [`Se saltan la ${saltadas(estado).join(' y la ')}.`]],
+  ['girar', 2, (estado) => [`se saltan la ${saltadas(estado).toReversed().join(' y la ')}.`]],
+  ['una-linea', 1, ({ barrido }) => [`Hasta la columna ${String(barrido)} `]],
+  [
+    'una-linea',
+    2,
+    ({ imagen }) => {
+      const [primero, segundo] = abiertosEn(imagen, 100);
+      return [`el turno ${String(primero?.turno)} y otra con el ${String(segundo?.turno)}.`];
+    },
+  ],
+  [
+    'una-linea',
+    3,
+    ({ imagen }) => [
+      `En la ${String(aLaVista(imagen)[2]?.u[0])} `,
+      `el turno ${String(aLaVista(imagen)[2]?.poligono.turno)}.`,
+    ],
+  ],
+  ['una-linea', 4, ({ imagen }) => [`En la ${String(aLaVista(imagen)[2]?.u[1])} `]],
+  ['una-linea', 5, ({ imagen }) => [`${enLetra(aLaVista(imagen).length)} tramos`]],
+  [
+    'cerrar-la-puerta',
+    2,
+    (estado) => [`De ${String(conTramo(REPOSO))} se pasa a ${String(conTramo(estado))}.`],
+  ],
+  [
+    'se-llena-la-cache',
+    1,
+    ({ hechas, imagen }) => [`mismas ${enLetra(imagen.superficies.length)} paredes`, enLetra(hechas.length)],
+  ],
+  ['se-llena-la-cache', 4, ({ hechas }) => [`rehacer ${enLetra(hechas.length)}.`]],
+  ['una-explosion', 1, ({ hechas }) => [`Las ${enLetra(hechas.length)} paredes`]],
+  ['una-explosion', 2, ({ hechas }) => [`las ${enLetra(hechas.length)} otra vez`]],
+];
+
+describe('los números que se leen en los pasos', () => {
+  it.each(LO_QUE_DICEN)('%s %i', (cual, paso, cuentas) => {
+    const dice = textoDe(cual, paso);
+    for (const trozo of cuentas(estadoDe(cual, paso))) expect(dice).toContain(trozo);
   });
 });

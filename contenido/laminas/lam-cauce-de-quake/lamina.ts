@@ -262,7 +262,7 @@ const lamina: Lamina = {
       sinElla: 'Un monstruo se vería a través de las paredes.',
       termino: 'bufer-de-profundidad',
       cifras: [
-        { nombre: 'A 320 × 200', valor: '128 000 bytes', categoria: 'implementacion' },
+        { nombre: 'A 320 × 200', valor: '128 000 bytes', categoria: 'implementacion' },
         { nombre: 'Tiempo de la imagen', valor: 'alrededor del 10 %', categoria: 'implementacion' },
       ],
       cita: c66('§ Performance Impact'),
@@ -421,7 +421,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'cache',
-          texto: 'La caché estaba vacía y hay que hacer nueve paredes. Ocupan 57 984 bytes de los 81 920.',
+          texto: 'La caché estaba vacía y hay que hacer nueve paredes. Ocupan 57 984 bytes de los 81 920.',
         },
         { pieza: 'imagen', texto: 'Los tramos se copian a la pantalla. Cada píxel se escribe una vez.' },
         {

@@ -288,7 +288,11 @@ export function ocupa({ contorno }: Poligono, v: number): readonly [number, numb
     return a[1] <= y !== b[1] <= y ? [a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0])] : [];
   });
   if (cruces.length < 2) return null;
-  const [desde, hasta] = [Math.round(Math.min(...cruces)), Math.round(Math.max(...cruces))];
+  // Al redondear, lo que se sale por la izquierda menos de medio píxel daría un cero negativo.
+  const [desde, hasta] = [
+    Math.max(0, Math.round(Math.min(...cruces))),
+    Math.min(PANTALLA.ancho, Math.round(Math.max(...cruces))),
+  ];
   return hasta > desde ? [desde, hasta] : null;
 }
 

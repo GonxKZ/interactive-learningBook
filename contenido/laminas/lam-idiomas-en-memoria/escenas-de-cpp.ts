@@ -743,7 +743,7 @@ export const laGuarda = ({
     activa === null
       ? []
       : [{ id: 'guarda/hilo', pieza: 'guarda/accion', de: ['guarda/accion', 0.15], a: ['abiertos', 0.15] }],
-  luces: [`linea-${String(linea)}`, ...luces],
+  luces: [...(linea < LINEAS.length ? [`linea-${String(linea)}`] : []), ...luces],
 });
 
 /** Lo que mide la guarda según lo que capture su acción. */

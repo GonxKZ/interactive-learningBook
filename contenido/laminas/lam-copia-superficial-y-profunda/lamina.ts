@@ -14,8 +14,10 @@ const lamina: Lamina = {
     'El 99 no está a escala, y del millón de alturas solo se han plantado unas pocas.',
   ],
   fuentes: [
-    cpp23('§11.4.5.3, párr. 14'),
-    guia('C.21 y C.61'),
+    cpp23('§6.7.5.1, §6.7.5.5.2, §6.8.1, §7.6.2.8, §7.6.2.9, §11.4.5.3 y §14.3'),
+    guia('C.21, C.61, C.62, F.16 y R.3'),
+    { recurso: '05-1993-stroustrup-hopl2-history-of-cpp-1979-1991', lugar: '§4.1' },
+    { recurso: '04-especificacion-2025-man3-malloc', lugar: 'NOTES' },
     { recurso: '07-course-2026-stanford-cs106l-12', lugar: 'pp. 30 a 34' },
   ],
   piezas: [
@@ -64,6 +66,7 @@ const lamina: Lamina = {
       queEs: 'La copia, otros 16 bytes con el mismo contenido.',
       porQue: 'Es un objeto distinto, con su sitio en la pila. Lo que no es distinto es lo que guarda.',
       detalle: ['Al cerrarse su bloque se ejecuta su destructor, que libera las alturas de los dos.'],
+      capitulo: 'punteros-inteligentes',
     },
     {
       id: 'superficial/prueba/y',
@@ -86,6 +89,7 @@ const lamina: Lamina = {
       cabida: [{ cuantos: 3, de: 'números de 8 bytes' }],
       detalle: ['La segunda vez que se libera, glibc lo ve y aborta el programa.'],
       termino: 'doble-liberacion',
+      capitulo: 'errores-de-memoria',
     },
     {
       id: 'superficial/alturas/ultima',
@@ -113,6 +117,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'El original, igual que antes.',
       porQue: 'Copiarlo no lo cambia. El constructor de copia lo recibe como `const`.',
+      capitulo: 'mover',
     },
     {
       id: 'profunda/real/alturas',
@@ -222,7 +227,8 @@ const lamina: Lamina = {
       tipo: 'compite',
       desde: 'superficial/alturas/ultima',
       hacia: 'profunda/prueba/alturas/ultima',
-      explicacion: 'El mismo 99, escrito por la misma línea. Arriba lo ven los dos y abajo, uno.',
+      explicacion:
+        'El mismo 99, escrito por la misma línea. A la izquierda lo ven los dos y a la derecha, uno.',
     },
   ],
   recorridos: [

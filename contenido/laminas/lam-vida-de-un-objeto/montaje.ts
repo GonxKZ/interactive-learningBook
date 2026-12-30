@@ -88,8 +88,9 @@ function lasOperaciones({ letreros, filos, lanza, mira }: Estado): readonly Soli
           {
             luz,
             impresos: [
-              letra(dice, cuerpoPara(dice, ANCHO_DE_OPERACION, DE_OPERACION), [0, -0.85]),
-              letra(suyo, cuerpoPara(suyo, ANCHO_DE_OPERACION, DE_OPERACION), [0, 0.9]),
+              // Un poco hacia atrás, para que lo levantado que hay delante no roce el segundo.
+              letra(dice, cuerpoPara(dice, ANCHO_DE_OPERACION, DE_OPERACION), [0, -1]),
+              letra(suyo, cuerpoPara(suyo, ANCHO_DE_OPERACION, DE_OPERACION), [0, 0.7]),
             ],
             ...DETRAS,
           },
@@ -151,12 +152,18 @@ const REGLETA = 0.4;
 const ENCIMA = SUELO + REGLETA;
 /** Lo que levanta un objeto vivo, y lo que levantan los bytes que no son de ninguno. */
 const [BLOQUE, SIN_NADIE] = [1, 0.12] as const;
+/**
+ * El tono de cada carril, para distinguirlos. El cobre va más claro de la cuenta: con el suyo, según le dé la luz, un
+ * número sale en negro y el de al lado en blanco.
+ */
+const TONOS = { carton: [0, -0.12], cobre: [0.1, 0.24] } as const;
 
 function losTrozos({ trozos, mira }: Estado): readonly Solido[] {
   return trozos.flatMap(({ id, pieza, de, a, dice, alza }) => {
     const luz = mira === pieza ? 1 : 0;
     const tramo = entre(de, a);
     const ancho = anchoDe(tramo);
+    const material = alza === undefined ? 'carton' : 'cobre';
     const mas: Mas =
       alza === undefined
         ? { luz }
@@ -168,9 +175,9 @@ function losTrozos({ trozos, mira }: Estado): readonly Solido[] {
         pieza,
         [enMedio(tramo), ENCIMA, z],
         [ancho, alza === undefined ? SIN_NADIE : BLOQUE * alza + 0.25 * luz, HONDO_DE_CARRIL],
-        alza === undefined ? 'carton' : 'cobre',
+        material,
         {
-          tono: i === 0 ? 0 : -0.12,
+          tono: TONOS[material][i] ?? 0,
           impresos: [letra(texto, cuerpoPara(texto, ancho, alza === undefined ? 1.5 : 1.8))],
           ...mas,
         },

@@ -31,6 +31,7 @@ const SIN_CAMBIO = [
 ];
 /** Las piezas en las que encenderse cuenta como que ocurra algo, porque su luz es el dato. Constan por lo mismo. */
 const LA_LUZ_ES = [
+  'lam-camino-de-una-copia/gpu/nucleos',
   'lam-celda-dram/accesos',
   'lam-celda-dram/linea-de-palabra',
   'lam-organizacion-de-la-dram/amplificador',

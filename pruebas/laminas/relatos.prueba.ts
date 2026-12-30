@@ -56,7 +56,6 @@ const SIN_CONTAR = [
   'lam-cadena-de-cinco-etapas',
   'lam-cambio-de-tarea-cortex-m',
   'lam-camino-de-nvcc',
-  'lam-camino-de-una-copia',
   'lam-camino-de-una-interrupcion',
   'lam-capas-de-const',
   'lam-capas-de-descarte',

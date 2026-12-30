@@ -113,7 +113,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es un trozo de C₁ que se ha traído del disco de una vez, con 64 hojas seguidas de 4096 bytes. Ya se han gastado 25, otra está [en la mesa](memoria/se-vacia/hoja) y en el cajón quedan 38.',
+          'Es un trozo de C₁ que se ha traído del disco de una vez, con 64 hojas de 4096 bytes, una detrás de otra. Ya se han gastado 25, otra está [en la mesa](memoria/se-vacia/hoja) y en el cajón quedan 38.',
         ],
       },
       {
@@ -232,7 +232,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Por dónde va todo esto lo dice una clave, la última que ha pasado a una hoja nueva. En el dibujo lo cruza todo de atrás adelante, porque la mezcla va por la misma cuenta en [C₀](memoria/c0), en [la mesa](memoria/se-vacia/hoja) y en [el disco](disco).',
+          'Por dónde va la mezcla lo dice una clave, la última que ha pasado a una hoja nueva. En el dibujo el cursor lo cruza todo de atrás adelante, porque esa cuenta es la misma en [C₀](memoria/c0), en [la mesa](memoria/se-vacia/hoja) y en [el disco](disco).',
         ],
       },
       {
@@ -426,7 +426,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Para no tener que leer el [registro](disco/registro) desde el primer día se guarda esta copia de [C₀](memoria/c0), con una nota para poder seguir desde ahí. La del dibujo se hizo hace dos bloques, cuando el cursor no había llegado todavía a la mitad, y así lo marca la raya que la cruza.',
+          'Es una copia de [C₀](memoria/c0) con una nota para poder seguir desde ahí. Sin ella, después de cada corte habría que empezar el [registro](disco/registro) por el principio. La del dibujo se hizo hace dos bloques, cuando el cursor no había llegado todavía a la mitad, y así lo marca la raya que la cruza.',
         ],
       },
       {

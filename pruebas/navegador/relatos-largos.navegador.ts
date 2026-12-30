@@ -305,6 +305,36 @@ for (const [ventana, letra] of VENTANAS) {
   });
 }
 
+for (const [ventana, letra] of [
+  [[844, 390], 100],
+  [[667, 375], 100],
+  [[1366, 420], 100],
+  [[1366, 768], 200],
+] as const)
+  test(`con la ventana baja, el dibujo va en una página y lo que se lee en la otra, a ${ventana.join(' × ')} y al ${String(letra)} %`, async ({
+    page,
+  }) => {
+    await abrir(page, ventana, letra);
+    const { lomo, dibujo, texto, renglones } = await page.locator(LAMINA).evaluate((lamina) => {
+      const suyo = lamina.querySelector('.relato[data-presente]');
+      const marco = lamina.closest('.paginas')?.getBoundingClientRect();
+      const vista = [...lamina.querySelectorAll('.vista')]
+        .map((una) => una.getBoundingClientRect())
+        .find(({ width }) => width > 0);
+      if (suyo === null || marco === undefined || vista === undefined) throw new Error('No hay lámina');
+      const { left, height } = suyo.getBoundingClientRect();
+      return {
+        lomo: marco.left + marco.width / 2,
+        dibujo: vista.right,
+        texto: left,
+        renglones: height / Number.parseFloat(getComputedStyle(suyo).lineHeight),
+      };
+    });
+    expect(dibujo).toBeLessThan(lomo);
+    expect(texto).toBeGreaterThan(lomo);
+    expect(renglones).toBeGreaterThan(10);
+  });
+
 test('un título no queda partido entre dos hojas', async ({ page }) => {
   for (const [ventana, letra] of VENTANAS) {
     await abrir(page, ventana, letra);

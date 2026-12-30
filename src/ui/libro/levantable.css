@@ -701,6 +701,23 @@
       font-size: min(0.86 * var(--letra-de-relato), 2.6cqi);
     }
 
+    /* Con el libro abierto, el dibujo en una página y lo que se lee en la otra. El lomo queda en el hueco. */
+    @media ((min-width: 64rem) and (min-aspect-ratio: 6/5)) or ((min-width: 40rem) and (max-height: 32rem)) {
+      :root[data-js] .levantable .composicion,
+      :root[data-js] .levantable .composicion:not(:has(> .texto)) {
+        --medianil: calc(2 * var(--blanco, 1.375rem));
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .levantable .vista[data-como] {
+        --alto: min((50cqi - var(--medianil) / 2) / var(--proporcion), 100cqb);
+      }
+
+      .levantable .plancha {
+        align-self: center;
+      }
+    }
+
     .levantable :is(.relato, .linea-de-vuelta) {
       font-size: min(var(--letra-de-relato), 3.6cqi);
     }

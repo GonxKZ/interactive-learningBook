@@ -1,5 +1,5 @@
 /** Las medidas, los colores y las formas que comparten el plano, el taller y las pantallas. Una unidad es un centímetro. */
-import { caja } from '#dominio/montaje/formas.ts';
+import { caja, letra } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import type { Estado, Pieza } from './casos.ts';
@@ -54,12 +54,32 @@ export const conLuz = ([material, tono]: Pintura, valor: number): Pintura => [
 export const TECHO: Pintura = ['plastico', 0.1];
 export const SUELO: Pintura = ['plastico', 0.4];
 
+/** La mesa del árbol, que cae a la derecha del plano. */
+export const ARBOL = { x: -4.4, z: 1.6, ancho: 14.6, fondo: 10.4 } as const;
+
 /* — Formas ————————————————————————————————————————————————————————————————————————————————————————— */
 
 export const luzDe = ({ luces }: Estado, ...cuales: readonly string[]): number =>
   cuales.some((uno) => luces.includes(uno)) ? 1 : 0;
 /** La luz del marco de una mesa. Lo que hay encima se queda con su color, que es lo que hay que comparar. */
 export const MARCO = 0.4;
+/**
+ * El listón con el nombre de una mesa. Al separar las piezas sube lo mismo que lo que lleva encima, porque si se quedara en
+ * la mesa lo taparía lo que sube de la de delante.
+ */
+export const nombre = (
+  estado: Estado,
+  pieza: Pieza,
+  dice: string,
+  { en: [x, z], ancho, alto }: { readonly en: Planta; readonly ancho: number; readonly alto: number },
+  sube: Mas,
+): Solido =>
+  caja(`${pieza}/nombre`, pieza, [x, MESA, z], [ancho, 0.05, 1.1], 'carton', {
+    tono: -0.1,
+    luz: MARCO * luzDe(estado, pieza),
+    impresos: [letra(dice, alto)],
+    ...sube,
+  });
 
 /** Lo que en este momento no está se guarda dentro de la mesa. */
 export const guardada = (id: string, pieza: Pieza, [x, z]: Planta, material: Material = 'papel'): Solido =>

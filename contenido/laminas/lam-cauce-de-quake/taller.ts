@@ -9,12 +9,11 @@ import { ALTO, bajaHasta, hojasDe, nodosDe } from './nivel.ts';
 import type { Arbol, Nodo } from './nivel.ts';
 import { islas } from './regiones.ts';
 import type { Fila } from './regiones.ts';
-import { MARCO, MESA, guardada, hilo, hiloGuardado, luzDe, recorte } from './trazos.ts';
+import { ARBOL, MARCO, MESA, guardada, hilo, hiloGuardado, luzDe, nombre, recorte } from './trazos.ts';
 import type { Pintura, Planta } from './trazos.ts';
 
 /* — El árbol ——————————————————————————————————————————————————————————————————————————————————————— */
 
-const ARBOL = { x: -4.4, z: 1.6, ancho: 14.6, fondo: 10.4 } as const;
 const ENTRE_NIVELES = 1.28;
 /**
  * Dónde va cada rama, por el camino que lleva a ella desde la raíz: un 0 es ir al lado de los números mayores, y un 1, al de
@@ -122,7 +121,7 @@ function arbol(estado: Estado): readonly Solido[] {
     ),
     caja('arbol/titulo', 'arbol', [ARBOL.x + 2.5, MESA, ARBOL.z + 6.4], [4.4, 0.06, 1.5], 'resina', {
       impresos: [letra('árbol', 1.35, [0, 0], { tinta: 'claro' })],
-      turno: 0,
+      ...mas,
     }),
     enJuego
       ? caja('vuelta', 'marcas', [ARBOL.x + 2.5, MESA, ARBOL.z + 8.75], [4.4, 0.4, 2.7], 'papel', {
@@ -232,10 +231,10 @@ function listas(estado: Estado): readonly Solido[] {
       {
         tono: -0.2,
         luz: MARCO * luzDe(estado, 'listas'),
-        impresos: [letra('listas', 1.3, [-3.4, -4.52])],
         turno: 0,
       },
     ),
+    nombre(estado, 'listas', 'listas', { en: [LISTAS.x + 2.7, LISTAS.z + 0.7], ancho: 5.1, alto: 1.3 }, sube),
     caja(
       'listas/de-quien',
       'listas',
@@ -311,9 +310,16 @@ function luz(estado: Estado): readonly Solido[] {
     caja('luz', 'luz', [x, 0, LUZ.z + LUZ.fondo / 2], [LUZ.ancho, MESA, LUZ.fondo], 'carton', {
       tono: -0.2,
       luz: MARCO * luzDe(estado, 'luz'),
-      impresos: [letra('luz', 1.35, [0, LUZ.fondo / 2 - 0.58])],
       turno: 0,
     }),
+    nombre(
+      estado,
+      'luz',
+      'luz',
+      { en: [x, LUZ.z + LUZ.fondo - 0.62], ancho: LUZ.ancho - 0.2, alto: 1.35 },
+      // La caché, que está delante, sube esto mismo.
+      { aparte: [0, 0.8, 0], turno: 0.4 },
+    ),
     caja('luz/pared', 'luz', [x, MESA, PRIMERA[1] + alto / 2], [ancho + 0.16, 0.06, alto + 0.16], 'resina', {
       turno: 0,
     }),

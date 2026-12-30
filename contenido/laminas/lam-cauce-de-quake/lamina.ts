@@ -562,7 +562,7 @@ const lamina: Lamina = {
           texto: 'Mira al este. La hoja es la misma, y las marcas también. Se saltan la 3 y la 9.',
         },
         {
-          pieza: 'piramide',
+          pieza: 'nivel',
           texto: 'Mira al sur. Ahora entra la 9 y se saltan la 3 y la 1.',
         },
       ],

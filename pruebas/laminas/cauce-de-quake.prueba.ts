@@ -19,8 +19,10 @@ import {
   VACIA,
   aLaVista,
   cercaEn,
+  figuraDe,
   hacerImagen,
   ocupa,
+  pasanLaPrueba,
   pasar,
 } from '#contenido/laminas/lam-cauce-de-quake/imagen.ts';
 import type { Imagen, Ojo, Pixel } from '#contenido/laminas/lam-cauce-de-quake/imagen.ts';
@@ -32,6 +34,7 @@ import type { Punto } from '#contenido/laminas/lam-cauce-de-quake/nivel.ts';
 import { ESCALON } from '#contenido/laminas/lam-cauce-de-quake/taller.ts';
 import { islas } from '#contenido/laminas/lam-cauce-de-quake/regiones.ts';
 import type { Fila, Isla } from '#contenido/laminas/lam-cauce-de-quake/regiones.ts';
+import { cuerposDe } from '#dominio/grabado/cuerpos.ts';
 import { camaraDeEstampa, girar } from '#dominio/grabado/geometria.ts';
 import { altoDeLetra, letrerosDe, SE_QUITA } from '#dominio/libro/legible.ts';
 import { miradaDe } from '#dominio/libro/llamadas.ts';
@@ -191,8 +194,8 @@ describe('las listas de lo que se ve', () => {
       .flatMap(({ trazos }) => trazos.vista ?? []);
     expect(rayas).toHaveLength(4);
     for (const { puntos } of rayas) {
-      const [de, a] = [puntos[0] ?? [0, 0], puntos.at(-1) ?? [0, 0]] as const;
-      expect(seVe(NIVEL.caras, de, a)).toBe(true);
+      const [de, a] = [puntos.at(0), puntos.at(-1)];
+      expect(de !== undefined && a !== undefined && seVe(NIVEL.caras, de, a)).toBe(true);
     }
   });
 });
@@ -320,6 +323,12 @@ const ocupaEnLaMesa = (solido: Solido): number => {
 const puestos = (solidos: readonly Solido[]): readonly Solido[] =>
   solidos.filter((solido) => solido.forma === 'hoja' && Math.abs(ocupaEnLaMesa(solido) - GUARDADO) > 1e-6);
 const PIXEL = 8.3 / PANTALLA.ancho;
+/** El rectángulo de la mesa que tapa un sólido visto desde arriba, ya girado. */
+const vistoDesdeArriba = (solido: Solido): readonly [x0: number, z0: number, x1: number, z1: number] => {
+  const puntos = cuerposDe(solido).flatMap(({ vertices }) => vertices);
+  const [xs, zs] = [puntos.map(([x]) => x), puntos.map(([, , z]) => z)];
+  return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+};
 
 describe.each(PASOS)('el dibujo de %s', (_, estado) => {
   const { nivel, marcas, enJuego, imagen, barrido } = estado;
@@ -390,6 +399,19 @@ describe.each(PASOS)('el dibujo de %s', (_, estado) => {
     expect(ancho).toBeCloseTo(haLlegado(estado, 'imagen') ? 8.3 : 0, 6);
   });
 
+  it.each(['aristas', 'tramos', 'imagen', 'profundidad'])('en %s, nada se sale del cristal', (cual) => {
+    const [x0, z0, x1, z1] = vistoDesdeArriba(suSolido(estado, `${cual}/cristal`));
+    // Las láminas en cuesta asoman lo que miden de canto.
+    const canto = 0.07;
+    const seSalen = queEmpiezanPor(estado, `${cual}/`)
+      .filter(({ id }) => id !== `${cual}/nombre`)
+      .filter((solido) => {
+        const [a, b, c, d] = vistoDesdeArriba(solido);
+        return a < x0 - canto || b < z0 - canto || c > x1 + canto || d > z1 + canto;
+      });
+    expect(seSalen.map(({ id }) => id)).toEqual([]);
+  });
+
   it('los escalones de la luz suman lo que mide cada punto de la pared', () => {
     const escalones = puestos(queEmpiezanPor(estado, 'luz/').filter(({ id }) => /^luz\/\d+\//u.test(id)));
     const volumen = escalones.reduce((suma, uno) => suma + ocupaEnLaMesa(uno), 0);
@@ -409,6 +431,19 @@ describe.each(PASOS)('el dibujo de %s', (_, estado) => {
       expect(Math.abs(suyo / anillo - bytes / CABEN)).toBeLessThan(0.008);
     }
   });
+});
+
+describe('el monstruo', () => {
+  it.each(PASOS.filter(([, estado]) => haLlegado(estado, 'monstruo')))(
+    'en %s se ven de él los píxeles que pasan la prueba',
+    (_, estado) => {
+      const suyos = puestos(queEmpiezanPor(estado, 'imagen/monstruo/'));
+      const dibujados = suyos.reduce((suma, uno) => suma + ocupaEnLaMesa(uno), 0) / PIXEL ** 2;
+      const { pasan } = pasanLaPrueba(figuraDe(estado.ojo, estado.monstruo), estado.imagen);
+      // Las líneas se dibujan de dos en dos, y en los bordes se va algún píxel.
+      expect(Math.abs(dibujados - pasan)).toBeLessThanOrEqual(0.02 * pasan + 4);
+    },
+  );
 });
 
 describe('el relieve de la profundidad', () => {
@@ -468,14 +503,27 @@ describe('la letra', () => {
     expect(chicas).toEqual([]);
   });
 
-  it('al separar las piezas, lo que va escrito en una fila sube con ella', () => {
-    const suben = queEmpiezanPor(REPOSO, 'lista').filter(({ id }) => id !== 'listas');
-    expect(suben).toHaveLength(10);
-    expect(new Set(suben.map(({ aparte }) => aparte?.[1])).size).toBe(1);
-    const delArbol = queEmpiezanPor(REPOSO, 'rama/')
-      .filter((solido) => loQuePone(solido).length > 0)
-      .map(({ aparte }) => aparte?.[1]);
-    expect(new Set(delArbol).size).toBe(1);
+  it('al separar las piezas, cada nombre sube tanto como lo que podría taparlo', () => {
+    const loQueSuben = (solidos: readonly Solido[]): readonly number[] => [
+      ...new Set(solidos.map(({ aparte }) => aparte?.[1] ?? 0)),
+    ];
+    const listas = queEmpiezanPor(REPOSO, 'lista').filter(({ id }) => id !== 'listas');
+    expect(listas).toHaveLength(11);
+    expect(loQueSuben(listas)).toEqual([1]);
+    const arbol = queEmpiezanPor(REPOSO, 'rama/').filter((solido) => loQuePone(solido).length > 0);
+    expect(loQueSuben([...arbol, suSolido(REPOSO, 'arbol/titulo'), suSolido(REPOSO, 'vuelta')])).toHaveLength(
+      1,
+    );
+    // Detrás de cada una de estas mesas hay otra, y lo de delante sube por encima de su nombre.
+    for (const [detras, delante] of [
+      ['aristas', 'imagen'],
+      ['tramos', 'profundidad'],
+      ['luz', 'cache'],
+    ] as const) {
+      const [nombre = -1] = loQueSuben([suSolido(REPOSO, `${detras}/nombre`)]);
+      const suben = loQueSuben(queEmpiezanPor(REPOSO, `${delante}/`));
+      expect(nombre).toBeGreaterThanOrEqual(Math.max(...suben));
+    }
   });
 });
 

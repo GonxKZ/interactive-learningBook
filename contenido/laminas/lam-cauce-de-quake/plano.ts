@@ -7,6 +7,7 @@ import { ESTALLA, ejesDe } from './imagen.ts';
 import { LAMPARAS, PASO, PUERTA, RENDIJA, carasDe } from './nivel.ts';
 import type { Cara, Punto } from './nivel.ts';
 import {
+  ARBOL,
   MESA,
   NIVEL_MIDE,
   MARCO,
@@ -332,12 +333,14 @@ function rayas(estado: Estado, cual: keyof Trazos): readonly Solido[] {
   ];
 }
 
-/** Lo que se lee debajo del plano. */
-const cuenta = ({ cuenta: renglones }: Estado): Solido =>
+/** Lo que se lleva contado. El cartel está debajo del plano, y cuando se mira el árbol se pone debajo del árbol. */
+const cuenta = ({ cuenta: renglones, cartel }: Estado): Solido =>
   caja(
     'cuenta',
-    'nivel',
-    [EN_MEDIO[0], 0, CUENTA.z + CUENTA.fondo / 2],
+    cartel,
+    cartel === 'arbol' || cartel === 'marcas'
+      ? [ARBOL.x + ARBOL.ancho / 2, 0, ARBOL.z + ARBOL.fondo + 0.15 + CUENTA.fondo / 2]
+      : [EN_MEDIO[0], 0, CUENTA.z + CUENTA.fondo / 2],
     [BASE.ancho, MESA, CUENTA.fondo],
     'papel',
     {

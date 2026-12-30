@@ -177,8 +177,9 @@ export interface Estado {
   /** Hasta qué columna se ha barrido la línea de los ojos. */
   readonly barrido: number;
   readonly trazos: Trazos;
-  /** Los dos renglones de debajo del plano. */
+  /** Los dos renglones de debajo del plano, y con qué pieza sale el cartel cuando el libro se acerca a ella. */
   readonly cuenta: readonly [string, string];
+  readonly cartel: Pieza;
   readonly luces: readonly string[];
 }
 export const haLlegado = ({ enJuego, fase }: Pick<Estado, 'enJuego' | 'fase'>, a: Fase): boolean =>
@@ -361,6 +362,7 @@ const ENTRA = conCuenta({
   reparto: 'uno a uno',
   barrido: PANTALLA.ancho,
   trazos: {},
+  cartel: 'nivel',
   luces: [],
 });
 const PRIMERA = siguiente(ENTRA, {});
@@ -493,9 +495,9 @@ const CON_FUGA = siguiente({ ...REPOSO, marcas: VENIR }, { nivel: CON_RENDIJA, f
 
 export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
   'una-imagen': [
-    { ...ENTRA, luces: ['ojo', 'camino'] },
-    todavia('marcas', ['fila', 'marcas']),
-    todavia('recorrido', ['piramide']),
+    { ...ENTRA, cartel: 'arbol', luces: ['ojo', 'camino'] },
+    { ...todavia('marcas', ['fila', 'marcas']), cartel: 'marcas' },
+    { ...todavia('recorrido', ['piramide']), cartel: 'piramide' },
     todavia('aristas', ['aristas']),
     todavia('tramos', ['tramos']),
     todavia('cache', ['hechas']),
@@ -507,7 +509,13 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
     { ...TALLER, cortes: 0, recientes: 0, cuenta: ['Antes de cortar', '40 polígonos'] },
     { ...TALLER, cortes: 1, recientes: 0, cuenta: ['Con un corte', '2 trozos'], luces: ['cortes'] },
     { ...TALLER, cortes: 5, recientes: 1, cuenta: ['Con cinco cortes', '6 salas'], luces: ['cortes'] },
-    { ...TALLER, recientes: 5, cuenta: ['Con nueve cortes', '9 hojas y un macizo'], luces: ['cortes'] },
+    {
+      ...TALLER,
+      recientes: 5,
+      cuenta: ['Con nueve cortes', '9 hojas y un macizo'],
+      cartel: 'arbol',
+      luces: ['cortes'],
+    },
   ],
   'quien-ve-a-quien': [
     {
@@ -547,6 +555,7 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
       medidas: soloCon(0),
       trazos: { luz: [deLaLampara(0, [2, 21]), deLaLampara(0, [9, 21])] },
       cuenta: ['Solo con la del oeste', 'De 0 a 70'],
+      cartel: 'lamparas',
       luces: ['luz', 'lampara-0'],
     },
     {
@@ -555,6 +564,7 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
       medidas: soloCon(1),
       trazos: { luz: [deLaLampara(1, [9, 21]), deLaLampara(1, [1, 21])] },
       cuenta: ['Solo con la del este', 'De 0 a 74'],
+      cartel: 'lamparas',
       luces: ['luz', 'lampara-1'],
     },
     {
@@ -593,15 +603,20 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
       cuenta: ['Lo de fuera se cuela', 'No se hacen listas'],
       luces: ['fuga'],
     },
-    { ...CON_FUGA, luces: ['marcas', 'fila'] },
+    { ...CON_FUGA, cartel: 'marcas', luces: ['marcas', 'fila'] },
   ],
   andar: [
-    { ...ANDA, luces: ['ojo'] },
-    { ...EN_LA_4, luces: ['ojo', 'fila', 'marcas'] },
-    { ...EN_EL_PILAR, luces: ['ojo', 'marcas'] },
+    { ...ANDA, cartel: 'ojo', luces: ['ojo'] },
+    { ...EN_LA_4, cartel: 'ojo', luces: ['ojo', 'fila', 'marcas'] },
+    { ...EN_EL_PILAR, cartel: 'ojo', luces: ['ojo', 'marcas'] },
   ],
   girar: [
-    { ...siguiente(REPOSO, { ojo: { en: SITIO, rumbo: 90 } }), luces: ['piramide'] },
+    {
+      ...siguiente(REPOSO, { ojo: { en: SITIO, rumbo: 90 } }),
+      cartel: 'piramide',
+      luces: ['piramide'],
+    },
+    // Hacia el sur la pirámide cabe en medio plano. Se mira el nivel entero para que el libro no se acerque tanto.
     { ...siguiente(REPOSO, { ojo: { en: SITIO, rumbo: 180 } }), luces: ['piramide'] },
   ],
   'una-linea': [
@@ -620,7 +635,7 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
     { ...igual(SIN_SITIO, { fase: 'imagen' }), luces: ['imagen'] },
   ],
   'cerrar-la-puerta': [
-    { ...igual(CERRADA, { fase: 'aristas' }), luces: ['puerta'] },
+    { ...igual(CERRADA, { fase: 'aristas' }), cartel: 'puerta', luces: ['puerta'] },
     { ...CERRADA, luces: ['puerta', 'tramos'] },
   ],
   'se-llena-la-cache': [
@@ -648,6 +663,12 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
   'detras-del-pilar': [
     { ...REPOSO, cuenta: ['Asoma por un lado', '864 de 1139 píxeles'], luces: ['monstruo'] },
     { ...REPOSO, monstruo: [6.8, 20], cuenta: ['Detrás del todo', '0 de 762 píxeles'], luces: ['monstruo'] },
-    { ...REPOSO, monstruo: [6, 19], cuenta: ['En la hoja 5', 'Ni se mira'], luces: ['monstruo'] },
+    {
+      ...REPOSO,
+      monstruo: [6, 19],
+      cuenta: ['En la hoja 5', 'Ni se mira'],
+      cartel: 'marcas',
+      luces: ['monstruo'],
+    },
   ],
 };

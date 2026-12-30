@@ -1,5 +1,5 @@
 /** Lo que se hace en cada imagen: las cuatro pantallas y la caché de paredes ya iluminadas. */
-import { caja, letra } from '#dominio/montaje/formas.ts';
+import { caja } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 import { abiertosEn, haLlegado, medidasEn } from './casos.ts';
@@ -16,7 +16,7 @@ import {
   figuraDe,
   tiene,
 } from './imagen.ts';
-import type { Imagen, Ojo, Pixel, Poligono, Superficie } from './imagen.ts';
+import type { Figura, Imagen, Ojo, Pixel, Poligono, Superficie } from './imagen.ts';
 import { OJOS } from './nivel.ts';
 import type { Cara, Punto } from './nivel.ts';
 import { islas } from './regiones.ts';
@@ -33,6 +33,7 @@ import {
   hilo,
   hiloGuardado,
   luzDe,
+  nombre,
   pinturaDe,
   porDentro,
   recorte,
@@ -65,7 +66,9 @@ const enPantalla =
 const enMedioDe = (cual: Cual): Planta => enPantalla(cual)([PANTALLA.ancho / 2, PANTALLA.alto / 2]);
 const ENCIMA = MESA + 0.05;
 
-/** La mesa de una pantalla, con su nombre al pie, y el cristal en negro. */
+const ALZADA = { aparte: [0, 0.9, 0], turno: 0.5 } as const satisfies Mas;
+
+/** La mesa de una pantalla, con el cristal en negro y su nombre al pie. */
 function pantalla(cual: Cual, estado: Estado): readonly Solido[] {
   const [x0, z0] = ESQUINAS[cual];
   const [x, z] = enMedioDe(cual);
@@ -79,14 +82,19 @@ function pantalla(cual: Cual, estado: Estado): readonly Solido[] {
       {
         tono: -0.2,
         luz: MARCO * luzDe(estado, cual),
-        impresos: [letra(cual, TITULO[cual], [0, TABLERO.fondo / 2 - 0.55])],
         turno: 0,
       },
     ),
     caja(`${cual}/cristal`, cual, [x, MESA, z], [ANCHO, 0.05, FONDO], 'resina', { turno: 0 }),
+    nombre(
+      estado,
+      cual,
+      cual,
+      { en: [x, z0 + TABLERO.fondo - 0.55], ancho: ANCHO, alto: TITULO[cual] },
+      ALZADA,
+    ),
   ];
 }
-const ALZADA = { aparte: [0, 0.9, 0], turno: 0.5 } as const satisfies Mas;
 
 /** Lo que mide de alto, en píxeles y por cada unidad de `1/z`, lo que hay entre los ojos y el suelo. Hasta el techo, lo mismo. */
 const HASTA_EL_SUELO = (PANTALLA.ancho / 2) * OJOS;
@@ -318,23 +326,36 @@ function luzDeLasTablas({ nivel, explosion }: Estado, { id, desde, hasta }: Cara
 const DEL_MONSTRUO: Pintura = ['laca', -0.35];
 /** Las líneas de la silueta van de dos en dos. */
 const CADA_DOS = 2;
-/** Lo que se ve del monstruo: lo que queda de su silueta al quitar las columnas en las que hay algo más cerca. */
-function loQueSeVe({ ojo, imagen, monstruo }: Estado): readonly (readonly Pixel[])[] {
-  const figura = figuraDe(ojo, monstruo);
-  if (figura.cerca <= 0) return [];
-  const libres = aLaVista(imagen).flatMap(({ poligono, u: [desde, hasta] }): Fila['trozos'] =>
-    figura.cerca >= cercaEn(poligono, [(desde + hasta) / 2, PROFUNDO]) ? [[desde, hasta]] : [],
-  );
+/** Una silueta, solo donde cae en la pantalla y dentro de las columnas que se digan. */
+function siluetaEn({ contorno, cerca }: Figura, columnas: Fila['trozos']): readonly (readonly Pixel[])[] {
+  if (cerca <= 0) return [];
   const filas = Array.from({ length: PANTALLA.alto / CADA_DOS }, (_, i): Fila => {
     const v = i * CADA_DOS;
-    const trozos = dentroDe(figura.contorno, v).flatMap(([a, b]) =>
-      libres.flatMap(([c, d]): Fila['trozos'] =>
+    const trozos = dentroDe(contorno, v).flatMap(([a, b]) =>
+      columnas.flatMap(([c, d]): Fila['trozos'] =>
         Math.min(b, d) > Math.max(a, c) ? [[Math.max(a, c), Math.min(b, d)]] : [],
       ),
     );
     return { y0: v, y1: v + CADA_DOS, trozos };
   });
-  return islas(filas).map(({ contorno }) => contorno);
+  return islas(filas).map((isla) => isla.contorno);
+}
+/** Lo que se ve del monstruo: lo que queda de su silueta al quitar las columnas en las que hay algo más cerca. */
+function loQueSeVe({ ojo, imagen, monstruo }: Estado): readonly (readonly Pixel[])[] {
+  const figura = figuraDe(ojo, monstruo);
+  return siluetaEn(
+    figura,
+    aLaVista(imagen).flatMap(({ poligono, u: [desde, hasta] }): Fila['trozos'] =>
+      figura.cerca >= cercaEn(poligono, [(desde + hasta) / 2, PROFUNDO]) ? [[desde, hasta]] : [],
+    ),
+  );
+}
+/** Su silueta entera, tapada o no. Si se sale de la pantalla, se corta por el borde. */
+function siluetaEntera(figura: Figura): readonly (readonly Pixel[])[] {
+  const cabe = figura.contorno.every(
+    ([u, v]) => u >= 0 && u <= PANTALLA.ancho && v >= 0 && v <= PANTALLA.alto,
+  );
+  return cabe ? [figura.contorno] : siluetaEn(figura, [[0, PANTALLA.ancho]]);
 }
 /** Si ha llegado a mirarse: si está en alguna de las hojas a las que se ha bajado. */
 const seMira = ({ nivel, imagen, monstruo }: Estado): boolean => {
@@ -498,6 +519,10 @@ function profundidad(estado: Estado): readonly Solido[] {
   const guardado = (id: string, pieza: 'profundidad' | 'monstruo' = 'profundidad'): Solido =>
     recorte(id, pieza, null, enMedio, ['papel', 0]);
   const ids = Array.from({ length: EN_LA_LINEA }, (_, i) => `profundidad/${String(i)}`);
+  const delMonstruo = Array.from(
+    { length: TROZOS_DEL_MONSTRUO },
+    (_, i) => `profundidad/monstruo/${String(i)}`,
+  );
   if (!haLlegado(estado, 'profundidad'))
     return [
       guardado('profundidad/techo'),
@@ -506,12 +531,13 @@ function profundidad(estado: Estado): readonly Solido[] {
       guardado('profundidad/frente'),
       guardado('profundidad/oeste'),
       guardado('profundidad/este'),
-      guardado('profundidad/monstruo', 'monstruo'),
+      ...delMonstruo.map((id) => guardado(id, 'monstruo')),
     ];
   const vistas = aLaVista(esta);
   const cercaDe = (poligono: Poligono, u: number): number => cercaEn(poligono, [u, PROFUNDO]);
   const figura = figuraDe(ojo, monstruo);
   const conEl = conMonstruo(estado) && figura.cerca > 0;
+  const trozos = conEl ? siluetaEntera(figura) : [];
   const mayor = Math.max(
     EN_EL_BORDE,
     ...(conEl ? [figura.cerca] : []),
@@ -577,20 +603,23 @@ function profundidad(estado: Estado): readonly Solido[] {
     faldon('profundidad/oeste', sinRepetir(lado(0, vistas[0])), 'oeste'),
     faldon('profundidad/este', sinRepetir(lado(PANTALLA.ancho, vistas.at(-1))), 'este'),
     // Se apunta a su altura, y lo que tiene algo más cerca queda por debajo.
-    conEl
-      ? recorte(
-          'profundidad/monstruo',
-          'monstruo',
-          {
-            contorno: figura.contorno.map(enPantalla('profundidad')),
-            alto: ENCIMA,
-            grosor: sube * figura.cerca + 0.06,
-          },
-          enMedio,
-          DEL_MONSTRUO,
-          { luz: 0.4 * luzDe(estado, 'monstruo'), ...ALZADA },
-        )
-      : guardado('profundidad/monstruo', 'monstruo'),
+    ...delMonstruo.map((id, i): Solido => {
+      const contorno = trozos[i];
+      return contorno === undefined
+        ? guardado(id, 'monstruo')
+        : recorte(
+            id,
+            'monstruo',
+            {
+              contorno: contorno.map(enPantalla('profundidad')),
+              alto: ENCIMA,
+              grosor: sube * figura.cerca + 0.06,
+            },
+            enMedio,
+            DEL_MONSTRUO,
+            { luz: 0.4 * luzDe(estado, 'monstruo'), ...ALZADA },
+          );
+    }),
   ];
 }
 
@@ -633,9 +662,15 @@ function cache(estado: Estado, todas: EnLaCache): readonly Solido[] {
     caja('cache', 'cache', [x, 0, CACHE.z + CACHE.fondo / 2], [CACHE.ancho, MESA, CACHE.fondo], 'carton', {
       tono: -0.2,
       luz: MARCO * luzDe(estado, 'cache'),
-      impresos: [letra('caché, 80 KB', 1.22, [0, CACHE.fondo / 2 - 0.6])],
       turno: 0,
     }),
+    nombre(
+      estado,
+      'cache',
+      'caché, 80 KB',
+      { en: [x, CACHE.z + CACHE.fondo - 0.62], ancho: CACHE.ancho - 0.2, alto: 1.22 },
+      mas,
+    ),
     {
       id: 'cache/hueco',
       pieza: 'cache',

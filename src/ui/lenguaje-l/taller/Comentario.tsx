@@ -43,9 +43,10 @@ export function Comentario({ id, estado, observacion, hacer }: PropsDeComentario
       </div>
     );
   }
+  const nadaQueContar = puesta === null && fallo === null && !esSuyo;
   return (
     <div className="tl-dice">
-      <p>
+      <p className="tl-propone">
         <Propuestas estado={estado} puesta={puesta} hacer={hacer} />
         {analisis.texto !== deCasa.fuente && (
           <>
@@ -54,7 +55,7 @@ export function Comentario({ id, estado, observacion, hacer }: PropsDeComentario
           </>
         )}
       </p>
-      <p id={id} className="tl-que-ha-pasado" aria-live="polite">
+      <p id={id} className={nadaQueContar ? 'tl-como-se-usa' : 'tl-que-ha-pasado'} aria-live="polite">
         {puesta !== null ? (
           <Marcado texto={puesta.queHaPasado} />
         ) : (

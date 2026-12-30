@@ -343,6 +343,17 @@ for (const colorScheme of ['light', 'dark'] as const)
     expect(await mirar(), 'con un error').toEqual([]);
   });
 
+/** Los renglones que tapa alguna de las hojas en las que están. */
+const loQueNoSeLee = (nodo: Element): readonly string[] =>
+  Array.from(nodo.querySelectorAll('.tl-renglon, .tl-linea')).flatMap((renglon) => {
+    const { top, bottom, height } = renglon.getBoundingClientRect();
+    const tapado = ['.tl-listado', '.tl-ventana', '.tl-rollo', '.tl-hoja'].some((cual) => {
+      const hoja = renglon.closest(cual)?.getBoundingClientRect();
+      return hoja !== undefined && (top < hoja.top - 1 || bottom > hoja.bottom + 1);
+    });
+    return height === 0 || tapado ? [renglon.textContent] : [];
+  });
+
 test('sin JavaScript y en papel quedan el programa, el grabado y lo que da el trozo en cada etapa', async ({
   browser,
 }) => {
@@ -354,6 +365,11 @@ test('sin JavaScript y en papel quedan el programa, el grabado y lo que da el tr
     await pagina.emulateMedia({ media });
     await expect(suyo.locator('.tl-impreso')).toContainText('devuelve n * n;');
     await expect(suyo.locator('.tl-grabado')).toBeVisible();
+    expect(await suyo.evaluate(loQueNoSeLee), media).toEqual([]);
+    // Aquí no hay nada que tocar: no se propone ningún cambio, y de las lengüetas queda la del programa.
+    await expect(suyo.getByText('Prueba con')).toBeHidden();
+    await expect(suyo.locator('.tl-mandos')).toBeHidden();
+    await expect(suyo.locator('.tl-lenguetas button').filter({ visible: true })).toHaveText(['Cuadrado']);
     for (const [cual, linea] of [
       ['pila', 'MUL_E'],
       ['llvm', 'llvm.smul.with.overflow'],

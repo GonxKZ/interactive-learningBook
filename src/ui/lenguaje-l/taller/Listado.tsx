@@ -172,6 +172,8 @@ export function Listado({
             aria-label="Programa en L. Se puede cambiar"
             aria-invalid={errores.length > 0}
             aria-describedby={idDeErrores}
+            // Hasta que el taller está en marcha, nadie leería lo que se escribiera aquí.
+            readOnly={vista === null}
             onChange={({ target }) => {
               hacer({ tipo: 'escribir', texto: target.value, cursor: target.selectionStart });
             }}

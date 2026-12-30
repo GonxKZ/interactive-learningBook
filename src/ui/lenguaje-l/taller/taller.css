@@ -380,7 +380,7 @@
       inline-size: 100%;
     }
   }
-  .tl .tl-que-ha-pasado {
+  .tl :is(.tl-que-ha-pasado, .tl-como-se-usa) {
     color: var(--tinta-secundaria);
   }
   .tl-donde {
@@ -1075,7 +1075,7 @@
     }
   }
 
-  /* Donde no se puede abrir una etapa ni pasar de hoja, se lee todo seguido. */
+  /* Donde no se puede tocar nada, se lee todo seguido y no se propone nada. */
   @media print, (scripting: none) {
     .tl .tl-pagina {
       display: block;
@@ -1088,6 +1088,7 @@
     .tl .tl-nota {
       block-size: auto;
     }
+    .tl .tl-listado,
     .tl .tl-etapa[data-abierta] {
       flex: none;
 
@@ -1103,15 +1104,22 @@
       --lado: 14rem;
       margin-block: 1em;
     }
+    /* De las lengüetas queda la del programa que se lee. */
+    .tl :is(.tl-propone, .tl-como-se-usa, .tl-mandos, .tl-cuantas, .tl-folio),
+    .tl-lenguetas > li:has([aria-pressed='false']) {
+      display: none;
+    }
+    .tl :is(.tl-media--programa, .tl-media--caja, .tl-tira, .tl-linea) {
+      break-inside: avoid;
+    }
+    .tl-cabeza {
+      break-after: avoid;
+    }
   }
 
-  /* En papel no se escribe ni se pone nada en marcha: queda lo que ya estaba impreso. */
   @media print {
     .tl-campo,
-    .tl-lienzo,
-    .tl-mandos,
-    .tl-cuantas,
-    .tl-folio {
+    .tl-lienzo {
       display: none;
     }
     .tl-grabado[data-tapado='true'] {

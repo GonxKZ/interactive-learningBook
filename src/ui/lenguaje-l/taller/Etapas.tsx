@@ -3,15 +3,14 @@
  * da el trozo elegido o, si algo ha cambiado, las líneas que han cambiado.
  */
 import {
+  useCallback,
   useId,
-  useLayoutEffect,
   useMemo,
-  useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type Dispatch,
   type ReactElement,
-  type RefObject,
 } from 'react';
 import { trozoDe } from '#dominio/lenguaje-l/posicion.ts';
 import type { Cambio } from '#dominio/lenguaje-l/taller/comparar.ts';
@@ -55,7 +54,8 @@ function Etapa({ cual, estado, cambio, hacer }: PropsDeEtapa): ReactElement {
   const { renglones, dentroDe } = useMemo(() => extraer(programa, cual, elegido), [programa, cual, elegido]);
   const contenedor = dentroDe === null ? undefined : programa.arbol.get(dentroDe);
   const estaAbierta = abierta === cual;
-  const lineas = usePaginas(estaAbierta ? renglones : null, cambio.nuevas);
+  const [lista, setLista] = useState<HTMLOListElement | null>(null);
+  const lineas = usePaginas(lista, renglones, cambio.nuevas);
   const seHaTocado = programa.texto !== original.texto;
   const cambia = cambio.nuevas.size + cambio.quitadas > 0;
   const seVen = renglones.filter(({ id }) => cambio.nuevas.has(id)).length;
@@ -111,7 +111,7 @@ function Etapa({ cual, estado, cambio, hacer }: PropsDeEtapa): ReactElement {
           </p>
         )}
         <div className="tl-rollo">
-          <ol className="tl-lineas" ref={lineas.lista} style={pasada}>
+          <ol className="tl-lineas" ref={setLista} style={pasada}>
             {(estaAbierta ? renglones : renglones.slice(0, EN_PAPEL)).map((renglon, lugar) => (
               <Linea
                 key={renglon.id}
@@ -203,7 +203,6 @@ function Linea({
 }
 
 interface Paginas {
-  readonly lista: RefObject<HTMLOListElement | null>;
   readonly pagina: number;
   /** La primera línea que se ve y la última, contando desde 1. */
   readonly vista: { readonly primero: number; readonly ultimo: number };
@@ -213,49 +212,63 @@ interface Paginas {
 }
 
 /**
- * Las líneas se reparten en columnas del alto de la hoja, y se ve una columna cada vez. En cuál cae cada línea lo decide
- * el navegador, que es quien sabe cuántos renglones ocupa.
+ * Las líneas se reparten en columnas del alto de la hoja, y se ve una columna cada vez. Con otro trozo se empieza por la
+ * primera, y si algo ha cambiado, por la que tiene la primera línea nueva.
  */
-function usePaginas(renglones: readonly Renglon[] | null, nuevas: ReadonlySet<string>): Paginas {
-  const lista = useRef<HTMLOListElement>(null);
-  const [reparto, setReparto] = useState<readonly number[]>([]);
-  const [pedida, setPedida] = useState(0);
-  useLayoutEffect(() => {
-    const suya = lista.current;
-    if (suya === null || renglones === null) return undefined;
-    const medir = (): readonly number[] => {
-      const { columnGap, inlineSize } = getComputedStyle(suya);
-      const ancho = Number.parseFloat(inlineSize) + Number.parseFloat(columnGap);
-      return Array.from(suya.children, (linea) =>
-        linea instanceof HTMLElement ? Math.round(linea.offsetLeft / ancho) : 0,
-      );
-    };
-    // Con otro programa se abre por la primera línea que ha cambiado; con otro trozo, por el principio.
-    const recien = medir();
-    setReparto(recien);
-    setPedida(recien[renglones.findIndex(({ id }) => nuevas.has(id))] ?? 0);
-    const vigia = new ResizeObserver(() => {
-      const ahora = medir();
-      setReparto((antes) => (antes.join() === ahora.join() ? antes : ahora));
-    });
-    vigia.observe(suya);
-    return () => {
-      vigia.disconnect();
-    };
-  }, [renglones, nuevas]);
-  const pagina = Math.min(pedida, reparto.at(-1) ?? 0);
+function usePaginas(
+  lista: HTMLElement | null,
+  renglones: readonly Renglon[],
+  nuevas: ReadonlySet<string>,
+): Paginas {
+  const reparto = useReparto(lista);
+  /** La que ha pedido el lector, y de qué líneas: con otras ya no vale. */
+  const [pedida, setPedida] = useState<{
+    readonly pagina: number;
+    readonly de: readonly Renglon[];
+  } | null>(null);
+  const primeraNueva = renglones.findIndex(({ id }) => nuevas.has(id));
+  const suya = pedida?.de === renglones ? pedida.pagina : (reparto[primeraNueva] ?? 0);
+  const pagina = Math.min(suya, reparto.at(-1) ?? 0);
   return {
-    lista,
     pagina,
     vista:
       reparto.length === 0
         ? { primero: 1, ultimo: Infinity }
         : { primero: reparto.indexOf(pagina) + 1, ultimo: reparto.lastIndexOf(pagina) + 1 },
     pasar: (hacia) => {
-      setPedida(pagina + hacia);
+      setPedida({ pagina: pagina + hacia, de: renglones });
     },
     irA: (lugar) => {
-      setPedida(reparto[lugar] ?? 0);
+      setPedida({ pagina: reparto[lugar] ?? 0, de: renglones });
     },
   };
+}
+
+/** En qué columna cae cada línea. Lo decide el navegador, que es quien sabe cuántos renglones ocupa cada una. */
+function useReparto(lista: HTMLElement | null): readonly number[] {
+  const alCambiarDeTamano = useCallback(
+    (avisar: () => void) => {
+      const vigia = new ResizeObserver(avisar);
+      if (lista !== null) vigia.observe(lista);
+      return () => {
+        vigia.disconnect();
+      };
+    },
+    [lista],
+  );
+  const medido = useSyncExternalStore(
+    alCambiarDeTamano,
+    () => medir(lista),
+    () => '',
+  );
+  return useMemo(() => (medido === '' ? [] : medido.split(' ').map(Number)), [medido]);
+}
+
+/** Las columnas, escritas una detrás de otra: así dos medidas iguales son el mismo texto. Cerrada no mide nada. */
+function medir(lista: HTMLElement | null): string {
+  if (lista === null || lista.clientWidth === 0) return '';
+  const ancho = lista.clientWidth + Number.parseFloat(getComputedStyle(lista).columnGap);
+  return Array.from(lista.children, (linea) =>
+    linea instanceof HTMLElement ? Math.round(linea.offsetLeft / ancho) : 0,
+  ).join(' ');
 }

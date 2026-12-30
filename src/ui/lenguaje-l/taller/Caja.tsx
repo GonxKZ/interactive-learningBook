@@ -60,6 +60,8 @@ export function Caja({ estado, observacion, hacer, alObservar }: PropsDeCaja): R
           aria-hidden="true"
           onPointerDown={(evento) => {
             const { currentTarget, pointerId, timeStamp } = evento;
+            // Quien coge una partícula no está pasando la página: el libro no hace caso de un toque que ya ha atendido otro.
+            evento.preventDefault();
             const donde = enCaja(currentTarget.getBoundingClientRect(), evento);
             const cual = controlador.current?.coger(donde, timeStamp);
             currentTarget.setPointerCapture(pointerId);

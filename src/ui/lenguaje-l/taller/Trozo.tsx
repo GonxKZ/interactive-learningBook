@@ -14,7 +14,7 @@ import type { Observacion } from './simulacion.ts';
 import { decirPapel, enUnaLinea, TITULOS } from './textos.ts';
 
 /** Las letras que caben a lo ancho en cada clase de página. Las dos se dibujan, y la hoja de estilos deja ver una. */
-const ANCHOS = { ancha: 50, estrecha: 34 } as const;
+const ANCHOS = { ancha: 50, estrecha: 30 } as const;
 type Pagina = keyof typeof ANCHOS;
 const PAGINAS = ['ancha', 'estrecha'] as const satisfies readonly Pagina[];
 
@@ -129,14 +129,27 @@ const alSenalar = (
   return { onPointerEnter: senalar, onPointerLeave: dejar, onFocus: senalar, onBlur: dejar };
 };
 
+/** El recuadro de una ficha y el hueco que la separa de la siguiente, en letras. */
+const RECUADRO = 2.5;
+/** El «…» que se pone detrás cuando no caben todas. */
+const PUNTOS = 2;
+function cuantasCaben(fichas: readonly Renglon[], letras: number): number {
+  let ocupado = 0;
+  let conPuntos = 0;
+  for (const [lugar, { texto }] of fichas.entries()) {
+    ocupado += Array.from(texto).length + RECUADRO;
+    if (ocupado <= letras - PUNTOS) conPuntos = lugar + 1;
+    if (ocupado > letras) return conPuntos;
+  }
+  return fichas.length;
+}
+
 /** Las que caben en un renglón. Si faltan, lo dice un «…»: están todas en el programa. */
 function Fichas({ estado, cambios, hacer }: PropsDeTrozo): ReactElement {
   const { programa, elegido, senalado } = estado;
   const { renglones } = useMemo(() => extraer(programa, 'fichas', elegido), [programa, elegido]);
   const nuevas = cambios.get('fichas')?.nuevas;
-  let ocupado = 0;
-  const hastaDonde = renglones.map(({ texto }) => (ocupado += Array.from(texto).length + 2.5));
-  const caben = (pagina: Pagina): number => hastaDonde.filter((letras) => letras <= ANCHOS[pagina]).length;
+  const caben = (pagina: Pagina): number => cuantasCaben(renglones, ANCHOS[pagina]);
   return (
     <ol className="tl-fichas">
       {renglones.slice(0, caben('ancha')).map(({ id, nodo, texto, glosa }, lugar) => (

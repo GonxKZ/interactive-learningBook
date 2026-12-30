@@ -836,6 +836,10 @@
   .tl-etapa :is(.tl-titulo, .tl-cambia) {
     flex: none;
   }
+  /* Con más interlínea levantarían el renglón un píxel al aparecer. */
+  .tl-etapa :is(.tl-cambia, .tl-como-se-lee) {
+    line-height: 1.2;
+  }
   .tl-como-se-lee {
     overflow: hidden;
     color: var(--tinta-tenue);
@@ -860,7 +864,6 @@
   .tl-rollo {
     min-block-size: 0;
     overflow: clip;
-    overflow-clip-margin: 2px;
   }
   .tl-lineas:is(ol) {
     position: relative;
@@ -890,6 +893,11 @@
     inline-size: 100%;
     padding: 0.16em 0.3em 0.22em;
     line-height: 1.33;
+
+    /* Por dentro: lo que se sale de la hoja no se ve. */
+    &:focus-visible {
+      outline-offset: -2px;
+    }
 
     & > code {
       font-size: var(--letra);
@@ -1047,6 +1055,14 @@
     }
     .tl .tl-nota {
       block-size: calc(4 * 1.38em);
+    }
+    /* El dibujo no cabe al lado del nombre: va debajo. */
+    .tl-tira {
+      grid-template-columns: minmax(0, 1fr) 3.3em;
+
+      & > .tl-hoja {
+        grid-area: 2 / 1 / auto / -1;
+      }
     }
   }
 

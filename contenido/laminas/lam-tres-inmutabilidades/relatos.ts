@@ -122,7 +122,12 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Se le puede dejar a cualquiera',
         parrafos: [
           'Si en los huecos solo hubiera números y textos, esta tupla se podría dar a cualquier función, o a otro hilo, sin pensarlo dos veces. Lo que reciben es su dirección, 8 bytes, y con ella no pueden estropearle nada a nadie. Las copias por si acaso, que eran [el remedio de la primera mesa](lista), dejan de hacer falta.',
-          'Que no cambie de tamaño también le ahorra sitio. Los huecos van pegados al resto del objeto, y en CPython una tupla de dos ocupa 64 bytes y una de tres, 72. Una lista tiene que poder crecer, así que guarda sus elementos en otro bloque de memoria, que se cambia por uno mayor cuando se llena.',
+        ],
+      },
+      {
+        titulo: 'Tampoco cambia de tamaño',
+        parrafos: [
+          'Los huecos van pegados al resto del objeto, porque se sabe desde el principio cuántos son. En CPython una tupla de dos ocupa 64 bytes y una de tres, 72. Una lista tiene que poder crecer, así que guarda sus elementos en otro bloque de memoria, que se cambia por uno mayor cuando se llena.',
         ],
       },
       {
@@ -157,7 +162,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La dirección que se quedó fuera',
         parrafos: [
-          'Aunque nadie escriba nunca a través de la tupla, la lista se hizo antes que ella y hay una variable que todavía la señala. Quien ordene por ella le cambia las notas a la clase, y no aparece por ningún lado que la haya tocado. La copia tiene que hacerse al crear la tupla, que es el único momento en el que se sabe seguro que las notas están bien.',
+          'Aunque nadie escriba nunca a través de la tupla, la lista se hizo antes que ella, y la variable con la que se hizo puede seguir teniendo su dirección. Si alguien la ordena por ahí, le cambia las notas a la clase con una línea en la que la clase ni se nombra. La copia tiene que hacerse al crear la tupla, que es el único momento en el que se sabe seguro que las notas están bien.',
         ],
       },
       {
@@ -174,7 +179,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'En la mesa grande las notas van en una lista enlazada. Cada nodo tiene una nota y la dirección del siguiente, y el último no señala a nadie. La variable `antes` guarda la dirección del primero, y con eso tiene la lista entera, porque a los demás se llega de uno en uno.',
-          'Todos los nodos llevan chincheta. Por aquí se van a encontrar siempre las mismas cinco notas, haga lo que haga [la otra versión](version-nueva), y cuando se ordenan, Ana sigue teniendo un 7.',
+          'Todos los nodos llevan chincheta. Por aquí se van a encontrar siempre las mismas cinco notas, haga lo que haga [la otra versión](version-nueva). Cuando [se ordenan](caso:ordenar-en-las-tres), Ana sigue teniendo aquí su 7.',
         ],
       },
       {
@@ -244,7 +249,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Se comparte siempre el final',
         parrafos: [
           'Un nodo vale para las dos versiones si todo lo que tiene detrás es igual en ambas. Al [cambiar la nota de Eva](caso:corregir-la-tercera) se quedan fuera el suyo y todos los que llegaban a él, y siguen valiendo el 5 y el 8. Las flechas van de lo nuevo a lo viejo, de modo que a un nodo no hay que avisarle cuando empieza a usarlo otra versión.',
-          'De paso, comparar dos versiones es rápido. Se van siguiendo a la vez, y en cuanto las dos llegan al mismo nodo se ha terminado, porque de ahí en adelante no puede haber diferencias.',
+          'De paso, se ve enseguida qué ha cambiado de una versión a la otra. Se van leyendo las dos a la vez, y al llegar al 5, que es el mismo nodo en ambas, se puede parar, porque de ahí en adelante no hay ninguna diferencia.',
         ],
       },
       {

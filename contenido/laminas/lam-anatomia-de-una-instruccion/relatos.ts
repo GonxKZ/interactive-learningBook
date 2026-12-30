@@ -308,7 +308,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Estos tres bits nombran el otro registro. Cuando [el modo](mod) es `11`, el sumando está en él, y con los demás modos lo que hay en él es la dirección. Con un `111`, por ejemplo, se leería donde apunta `rdi`, y no haría falta nada más.',
+          'Estos tres bits nombran el otro registro. Cuando [el modo](mod) es `11`, el sumando está en él, y con los demás modos la dirección sale de él. Con un `111` aquí, por ejemplo, se leería donde apunta `rdi`, y no haría falta nada más.',
           'El 4 es `rsp`, y sin embargo este `100` no habla de él. La dirección de `v[i]` sale de dos registros y una escala, que en tres bits no caben, y de los ocho valores se apartó ese para avisar de que [el resto está en el byte siguiente](sib), el SIB.{intel tabla 2-2, p. 2-6}',
         ],
       },

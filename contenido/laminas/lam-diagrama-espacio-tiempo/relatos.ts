@@ -206,7 +206,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos marcas no se restan',
         parrafos: [
-          'El contador solo se mueve cuando pasa algo, y puede quedarse en el 5 un segundo o un año. Restando la de un suceso y la de otro no se sabe el tiempo que ha habido entre los dos.',
+          'Desde que llega la pregunta, que es el 3, hasta que sale la respuesta, que es el 5, pasan treinta milésimas. Si Bea se hubiera ido a cenar antes de contestar, seguirían siendo el 3 y el 5, porque el contador solo se mueve cuando ocurre algo.',
         ],
       },
       {
@@ -304,10 +304,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que ocupan las columnas',
+        titulo: 'Cada máquina nueva añade una columna',
         parrafos: [
-          'Aquí las columnas son tres números. Con cien máquinas serían cien en cada mensaje, y a ocho bytes cada uno son 800 bytes, aunque el texto diga solo «gracias». La marca son ocho bytes con tres máquinas y con cien mil.',
-          'Por eso las columnas se usan entre las copias de un dato, que son pocas, y no entre todos los teléfonos que lo leen.',
+          'La marca ocupa lo mismo con tres máquinas que con mil. Las columnas son una por máquina, así que si mañana el foro se reparte entre cuatro hará falta otra en cada mensaje. En los que ya iban de camino no estará, y quien los reciba puede leer ahí un cero, porque cuando salieron no se sabía nada de la cuarta.',
         ],
       },
       {
@@ -351,9 +350,10 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Fue la segunda, y ninguna máquina lo sabe',
+        titulo: 'Cuánto se podría mover la foto sin que se note',
         parrafos: [
-          'En nuestra historia la foto se sube diez milésimas después de [la pregunta](norte/pregunta), y lo sabemos porque la hemos escrito nosotros. Si hubiera sido al revés, el norte y el este habrían apuntado lo mismo y mandado los mismos mensajes. Ya en la primera página de su artículo, Lamport dice que a veces no se puede saber cuál de dos cosas pasó primero.{lamport p. 1}',
+          'Caro sube la foto diez milésimas después de [la pregunta](norte/pregunta). Podría haberla subido una hora antes, o casi sesenta milésimas más tarde, y en los nueve letreros pondría lo mismo.',
+          'El tope por arriba es [la respuesta de Bea](este/llegada). Si la foto esperase a que llegara, sería el 7 y en las columnas pondría 2, 3, 2, así que ya habría camino desde la pregunta, y las gracias pasarían a ser el 8.',
         ],
       },
       {
@@ -366,7 +366,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué sale la primera de la fila',
         parrafos: [
-          'Al [ponerlos todos en fila](caso:ponerlos-en-fila) empata con la pregunta, y hemos dicho que en los empates va delante la máquina que esté antes en el diccionario, donde «este» va antes que «norte». Con otra regla la foto sería la segunda, y tampoco habría ningún error.',
+          'Al [ponerlos todos en fila](caso:ponerlos-en-fila) empata con la pregunta. En los empates va delante la máquina que esté antes en el diccionario, donde «este» va antes que «norte». Con otra regla la foto sería la segunda, y tampoco habría ningún error.',
         ],
       },
     ],
@@ -415,7 +415,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Y después, una llamada',
+        titulo: 'Cerrada antes de las gracias',
         parrafos: [
           'Caro [llama a Bea](caso:una-llamada-de-telefono) para decirle que está resuelto, y Bea cierra la pregunta. Quien lea el foro por el orden de las marcas verá una pregunta cerrada en la que después alguien da las gracias.',
         ],

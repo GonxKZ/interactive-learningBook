@@ -284,20 +284,6 @@ Falta saber dónde se pone ese marco, y en eso los lenguajes también se separan
 
 Es una optimización y puede no ocurrir. Rust va por otro lado. El estado es un valor corriente, y está donde lo pongas, en una variable, dentro del estado de otra función o en el montón si lo pides.
 
-<Lamina id="lam-que-guarda-cada-corutina" />
-
-| | Dónde está el estado | Cuánto en estos programas |
-|---|---|---|
-| A mano en C | Donde esté el `struct` | 16 bytes |
-| C++20 | En el montón, si el compilador no lo evita | 40 bytes con GCC, 32 con Clang |
-| Rust | Donde esté el valor | 16 bytes |
-| Python | Dentro del objeto generador | 208 bytes |
-| JVM, sin compilar | En objetos del montón, con los marcos copiados | 816 bytes y unos 107 por llamada |
-| JVM, ya compilado | En los mismos objetos | 248 bytes y unos 16 por llamada |
-| Con pila, en C | En su propia pila | 4096 bytes, con 64 KiB reservados |
-
-En Rust y en Java se ha medido otra función, así que la tabla sirve para hacerse una idea del tamaño y no para comparar byte a byte.
-
 ## `yield` también sirve para recibir
 
 <Desarrolla tema="generadores-como-corutinas" />
@@ -403,6 +389,30 @@ Las dos últimas no se han podido parar. Al bloque `static` lo llama la propia m
 <Salida ejemplo="corutinas/jvm" paso="anclada-25" />
 
 Aquí ha saltado una excepción porque se estaba usando la pieza de dentro. Con un hilo virtual el programa sigue y no avisa de nada, y lo que se queda parado es el hilo del sistema que lo lleva, como vas a ver en <C id="asincronia" />.
+
+### La misma tabla, guardada de cuatro maneras
+
+Con la de Java ya están todas. Una corutina puede tener su propia pila, copiar sus marcos al montón, llevar cada marco dentro de un objeto o guardar solo lo que va a necesitar. Cada una ha salido con un programa distinto, y para compararlas conviene que las cuatro hagan lo mismo. Este recorre una tabla de dos filas y tres columnas, y la que para es la función de dentro:
+
+<Codigo ejemplo="corutinas/la-misma-tabla" archivo="tabla.py" region="tabla" />
+
+En la lámina está parado las cuatro veces en la fila 0 y la columna 2. Para seguir desde ahí hay que acordarse de ese 0, de ese 2 y de por qué línea iba cada una de las dos funciones. ¿Dónde lo ha dejado cada una, y cuánto ocupa lo que lo acompaña?
+
+<Lamina id="lam-que-guarda-cada-corutina" />
+
+Los dos números y los dos sitios por los que seguir están en todas, y lo que cambia es lo que hay alrededor. Estas son las medidas del mismo programa, con las de C++ y Rust, en los que la máquina de estados la escribe el compilador:
+
+| | Dónde está lo que guarda | Cuánto ocupa |
+|---|---|---|
+| A mano en C | Donde esté el `struct` | 16 bytes |
+| Rust | Donde esté el valor | 24 bytes |
+| C++20 | En el montón, si el compilador no lo evita | 72 bytes en dos marcos con Clang, y 88 con GCC |
+| Java, ya compilado | En un objeto del montón | 200 bytes |
+| Python | En dos generadores | 408 bytes |
+| Java, sin compilar | En un objeto del montón | 816 bytes |
+| C, con pila | En su propia pila | 184 bytes de una página de 4096, y 64 KiB reservados |
+
+En la de C con pila solo están ocupados 184 bytes, menos que en Python y que en Java, y aun así es la que más gasta, porque el sistema no da menos de una página. A cambio, es la única que puede parar en mitad de `qsort` o de cualquier otra función que haya escrito alguien sin pensar en ella.
 
 ## Fibras o corutinas sin pila
 

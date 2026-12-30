@@ -7,6 +7,7 @@ import { mesaDelDescenso } from '#dominio/instrumentos/ins-descenso-recursivo-de
 import type { AccionDeGuion, ReglaAbierta, SucesoDeLectura } from '#dominio/lenguaje-l/index.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '../../laboratorio/vista.ts';
+import { Marcado } from '../../texto/Marcado.tsx';
 import { useAsomar } from '../comun/asomar.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { encajar } from './cajas.ts';
@@ -195,7 +196,7 @@ function Vista({ estado, pieza, paso, medio }: Props) {
         <div className="descenso__errores banco__desliza">
           {errores.map(({ mensaje, tramo }, i) => (
             <p key={i} {...pieza(`error-${i}`)}>
-              Línea {tramo.inicio.linea}. {mensaje}
+              Línea {tramo.inicio.linea}. <Marcado texto={mensaje} />
             </p>
           ))}
         </div>

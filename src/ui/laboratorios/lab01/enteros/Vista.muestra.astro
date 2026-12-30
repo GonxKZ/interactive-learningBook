@@ -1,0 +1,12 @@
+---
+/** Las escenas de la cuenta con enteros, cada una como sale en el capítulo. */
+import { mesaDeEnteros } from '#dominio/laboratorios/lab01/enteros/mesa.ts';
+import Mesa from '../../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-enteros">
+  <h2 id="muestra-enteros">Contar con enteros</h2>
+  {mesaDeEnteros.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeEnteros.ficha.id} escena={id} />
+  ))}
+</section>

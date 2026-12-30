@@ -215,9 +215,19 @@ const RECORRIDOS: Readonly<Record<Caso, readonly string[]>> = {
   martillear: ['linea-de-palabra', 'fila', 'fila-vecina', 'condensador', 'amplificador'],
 };
 
-/** El chip no cambia de un paso a otro: solo se rehacen los niveles de dentro. */
+/** La placa solo cambia cuando un dato sale por las patas de un chip. Se guarda hecha una por cada manera de estar. */
+const placas = new Map<string, Montaje>();
+function placaCon({ abre, chips = [] }: EstadoDeDram): Montaje {
+  if (!chips.includes(1)) return abre > 0 ? abierta : cerrada;
+  const cual = chips.join('');
+  const hecha = placas.get(cual) ?? dram({ ...estado, abre: 1, bit: 1, chips });
+  placas.set(cual, hecha);
+  return hecha;
+}
+
+/** De un paso a otro se rehacen los niveles de dentro, que son los que cambian casi siempre. */
 function conEstado(suyo: EstadoDeDram): Montaje {
-  const fuera = suyo.abre > 0 ? abierta : cerrada;
+  const fuera = placaCon(suyo);
   return fuera.dentro === undefined ? fuera : { ...fuera, dentro: { ...fuera.dentro, montaje: banco(suyo) } };
 }
 

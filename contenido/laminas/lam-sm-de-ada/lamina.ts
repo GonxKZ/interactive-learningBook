@@ -13,6 +13,7 @@ const lamina: Lamina = {
     'Faltan las dos unidades de coma flotante de 64 bits que tiene cada SM. El documento de NVIDIA tampoco las dibuja, y lo avisa en una nota.',
     'No dibuja la caché de instrucciones que hay entre la L0 y la memoria, porque el documento de Ada no la nombra.',
     'De los warps que esperan solo se ve su sitio en los registros. Cada partición tiene además donde apuntar por qué instrucción va cada uno.',
+    'En el chip las cuatro particiones están una al lado de otra. Aquí van apiladas, y los números de los warps siguen el reparto que se midió en Volta.',
   ],
   fuentes: [ada('págs. 8, 10 y 11'), guia('§3.2.2')],
   piezas: [

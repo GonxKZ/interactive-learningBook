@@ -33,9 +33,20 @@ describe('faltan frases largas', () => {
     ]);
   });
 
-  it('con menos de cien frases no se puede saber', () => {
-    expect(avisa(frasesDe(99, 12))).toEqual([]);
-    expect(avisa(frasesDe(100, 12))).toHaveLength(1);
+  it('con menos de sesenta frases no se puede saber', () => {
+    expect(avisa(frasesDe(59, 12))).toEqual([]);
+    expect(avisa(frasesDe(60, 12))).toHaveLength(1);
+  });
+
+  it('dos frases cortas no hacen una larga porque la segunda empiece por un código o detrás de una letra', () => {
+    const cortas = 'Una frase de once palabras que no llega a las treinta.';
+    const pegadas = [
+      ...Array<string>(30).fill(`${cortas} \`free\` ${'devuelve lo que se pidió antes y '.repeat(3)}ya.`),
+      ...Array<string>(30).fill(
+        `${cortas.replace('.', ' de C.')} Los ${'otros dos van más despacio que él y '.repeat(2)}ya.`,
+      ),
+    ];
+    expect(avisa(...pegadas)).toHaveLength(1);
   });
 
   it('cuenta lo que se lee, también el código y las citas', () => {

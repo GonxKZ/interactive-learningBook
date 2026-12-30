@@ -5,7 +5,8 @@
   "archivos": [
     "tipo.cpp",
     "cruce.cpp",
-    "heredan.cpp"
+    "heredan.cpp",
+    "desmontar.cpp"
   ],
   "pasos": [
     {
@@ -83,6 +84,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "algo Luna"
+        }
+      }
+    },
+    {
+      "id": "desmontar",
+      "titulo": "Lo que cabe en un patrón, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 sitios de 4 bytes"
+        }
+      }
+    },
+    {
+      "id": "desmontar-clang",
+      "titulo": "Lo que cabe en un patrón, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 sitios de 4 bytes"
         }
       }
     }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alinear } from './alinear.ts';
+import { alinear, sitiosDe } from './alinear.ts';
 
 describe('alinear lo que se ve con lo que está escrito', () => {
   it('un texto escrito tal cual es un solo tramo en su sitio', () => {
@@ -45,5 +45,13 @@ describe('alinear lo que se ve con lo que está escrito', () => {
 
   it('un texto vacío no da tramos', () => {
     expect(alinear('', 'algo', 0)).toEqual([]);
+  });
+});
+
+describe('dónde está cada carácter', () => {
+  it('cuenta lo que ocupa un escape, también si es el último o si el carácter vale por dos', () => {
+    expect(sitiosDe('5\u00A0ms', '«5\\u00A0ms»', 1)).toEqual([1, 2, 8, 9]);
+    expect(sitiosDe('a😀b', 'a😀b', 0)).toEqual([0, 1, 2, 3]);
+    expect(sitiosDe('', 'algo', 0)).toEqual([]);
   });
 });

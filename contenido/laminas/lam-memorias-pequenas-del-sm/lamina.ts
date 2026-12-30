@@ -15,6 +15,7 @@ const lamina: Lamina = {
     'Cuánto miden en Ada las cachés de constantes.',
     'Las cachés de instrucciones, que también están dentro del SM.',
     'Los registros uniformes, que guardan un solo valor para todo el warp.',
+    'Solo hay dibujados ocho registros de un warp. Cada hilo puede tener hasta 255.',
   ],
   fuentes: [ada('págs. 8 a 11'), volta('págs. 6, 12 y 13'), practicas('§10.2.5 a §10.2.7'), ajuste],
   piezas: [

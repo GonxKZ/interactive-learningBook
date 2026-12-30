@@ -1,0 +1,189 @@
+@import '../formas/formas.css';
+
+/* Un casillero. Todas las casillas miden lo mismo desde el principio, y lo que se guarda en ellas es un papel. */
+@layer componentes {
+  .peg {
+    --dedo: 24px;
+    --letra-chica: 0.6875rem;
+    --letra-de-dato: 0.8125rem;
+
+    display: grid;
+    align-content: start;
+    /* Cada fila mide lo que lleva dentro. Con `auto`, si no hay sitio para todo, la cuenta se queda más baja que su texto. */
+    grid-auto-rows: max-content;
+    gap: var(--e3);
+    box-sizing: border-box;
+    block-size: calc(min(var(--alto-de-dibujo), 20.5rem) + 2 * var(--contorno));
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.3;
+    print-color-adjust: exact;
+  }
+
+  .peg p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .peg :is(code, b) {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+    font-weight: var(--peso-normal);
+  }
+
+  .peg__casillero {
+    display: grid;
+    grid-template-rows: auto repeat(5, 2.625rem);
+    grid-template-columns: max-content repeat(var(--columnas), minmax(2.75rem, 6rem));
+    gap: 2px;
+    font-size: var(--letra-de-dato);
+  }
+
+  /* Con la letra al doble en un teléfono, las filas se aprietan para que se vea la cuenta de abajo. */
+  @container vista (max-width: 12rem) {
+    .peg {
+      gap: var(--e1);
+    }
+
+    .peg__casillero {
+      grid-template-rows: auto repeat(5, 2.125rem);
+    }
+  }
+
+  /* — Las letras ——————————————————————————————————————————————————————————————— */
+
+  .peg__texto {
+    display: grid;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: end;
+    margin-block-end: 2px;
+  }
+
+  .peg__texto > span {
+    display: grid;
+    justify-items: center;
+    min-block-size: var(--dedo);
+    border-block-end: 2px solid transparent;
+    line-height: 1.125rem;
+  }
+
+  .peg__texto > span:first-child {
+    align-content: end;
+    justify-items: start;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .peg__texto code {
+    font-size: var(--cuerpo-interfaz);
+  }
+
+  .peg__texto small {
+    color: var(--tinta-secundaria);
+    font: var(--letra-chica) / 1 var(--letra-codigo);
+  }
+
+  /* Lo que ha leído la última regla que ha acabado. */
+  .peg__texto > [data-leida] {
+    border-block-end-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* — El casillero ————————————————————————————————————————————————————————————— */
+
+  .peg__regla {
+    grid-column: 1;
+    align-self: center;
+    padding-inline-end: var(--e2) !important;
+  }
+
+  .peg__sitio {
+    display: grid;
+    border: 1px solid var(--linea);
+    background: var(--papel-hundido);
+  }
+
+  .peg__casilla {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    row-gap: 1px;
+    line-height: 1.125rem;
+  }
+
+  .peg__casilla small {
+    color: var(--tinta-secundaria);
+    font: var(--letra-chica) / 1.2 var(--letra-interfaz);
+    white-space: nowrap;
+  }
+
+  /* Está empezada y no ha acabado. */
+  .peg__casilla[data-espera] {
+    outline: 1.5px dashed var(--tinta);
+    outline-offset: -2px;
+  }
+
+  .peg__casilla[data-ultima] {
+    background: var(--acento-suave);
+    outline: 1.5px solid var(--acento);
+    outline-offset: -1px;
+  }
+
+  /* El papel con lo que ha dado, con su esquina doblada. */
+  .peg__papel {
+    min-inline-size: 2rem;
+    padding-inline: 4px !important;
+    border: 1px solid var(--linea-firme);
+    background: linear-gradient(225deg, var(--linea-firme) 4px, var(--papel-elevado) 4.5px) !important;
+    line-height: 1.125rem;
+    text-align: center;
+  }
+
+  .peg__casilla[data-ultima='apunte'] .peg__papel {
+    border-color: var(--acento);
+  }
+
+  .peg__hueco {
+    inline-size: 2rem;
+    block-size: 1.125rem;
+    border: 1px dashed var(--linea-firme);
+  }
+
+  /* Se tira, y habrá que volver a hacerlo. */
+  .peg__casilla[data-se-tira]:not(:has(.peg__papel)) small {
+    text-decoration: line-through;
+  }
+
+  /* Cuántas veces se ha hecho, a la misma escala en todas. */
+  .peg__barra {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: calc(var(--parte) * 100%);
+    min-inline-size: 2px;
+    block-size: 4px;
+    background: var(--tinta);
+  }
+
+  .peg__cuenta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--e4);
+    justify-content: space-between;
+    align-items: baseline;
+    max-inline-size: 100cqi;
+    min-block-size: var(--dedo);
+    border-block-start: 1px solid var(--linea);
+    padding-block-start: var(--e1) !important;
+  }
+
+  .peg__cuenta b {
+    font-size: 1.25rem;
+  }
+}

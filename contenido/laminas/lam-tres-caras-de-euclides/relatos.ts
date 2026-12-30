@@ -129,7 +129,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El resto acaba de salir 0, y la respuesta es el número entre el que se ha dividido. La última división ha sido 147 entre 21, así que es el 21.',
+          'El resto acaba de salir 0, y la respuesta es el número entre el que se ha dividido. La última división ha sido 147 entre 21, así que es el 21. El programa la devuelve [en `a`](programa/devolver), que era el primero, porque no se entera de ese 0 [hasta que los dos han cambiado de sitio](dibujo/salida).',
         ],
       },
       {
@@ -229,13 +229,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es la única que no sale de ninguna burbuja. Se sigue una vez, antes de que haya pasado nada, y deja en `a` y en `b` los dos números del principio. Lee y Seshia los escriben encima de ella.{leeseshia §3.4, p. 61}',
+          'Es la única que no sale de [la burbuja](dibujo/burbuja). Se sigue una vez, antes de que haya pasado nada, y deja en `a` y en `b` los dos números del principio. Lee y Seshia los escriben encima de ella.{leeseshia §3.4, p. 61}',
         ],
       },
       {
         titulo: 'Otros números, el mismo dibujo',
         parrafos: [
-          'Para empezar con [462 y 1071](caso:el-pequeno-delante), con [1071 y 0](caso:b-es-cero) o con los dos que se te ocurran, solo cambia lo que trae esta flecha. La burbuja, la condición y la cuenta se quedan como están.',
+          'Para empezar con [462 y 1071](caso:el-pequeno-delante), con [1071 y 0](caso:b-es-cero) o con los dos que se te ocurran, solo cambia lo que trae esta flecha. La burbuja, [la condición](dibujo/vuelta/guarda) y [la cuenta](dibujo/vuelta/accion) se quedan como están.',
         ],
       },
       {
@@ -257,7 +257,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es la pausa entre una vuelta y la siguiente. Los dos números ya son los nuevos y todavía no se ha mirado si hay que seguir.',
+          'Es la pausa entre [una vuelta](dibujo/vuelta) y la siguiente. Los dos números ya son los nuevos y todavía no se ha [mirado si hay que seguir](dibujo/vuelta/guarda).',
         ],
       },
       {

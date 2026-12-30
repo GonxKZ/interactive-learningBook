@@ -65,4 +65,8 @@ if __name__ == "__main__":
     cuenta("se pone mancha", con("mancha", desde=cinco), cinco)
     cuenta("dos con el mismo hash", con("descosido", "limosnador"))
     print("poner taza otra vez con un 4 devuelve el mismo árbol:", con("taza", desde=cinco) is cinco)
+    con_lista = hamt().set(Palabra("taza"), [4])
+    print("y con otra lista igual:", con_lista.set(Palabra("taza"), [4]) is con_lista)
+    cuatro.set(Palabra("taza"), 4)
+    print("sin guardar lo que devuelve, las palabras siguen siendo", len(cuatro))
     # endregion

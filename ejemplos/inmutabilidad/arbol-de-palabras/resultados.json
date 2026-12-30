@@ -1,12 +1,12 @@
 {
   "id": "inmutabilidad/arbol-de-palabras",
-  "huella": "f9d374cbf2ed0898fc7dec9fab82658749c583aca100aa0a7c63ef2550693af8",
+  "huella": "c5bd17d0a416bcfddfc69a8caa291ee8d7d1fc42a91417e473d4ea1c3c86ac52",
   "huellas": {
     "manifiesto": "14facc297c752fe1bac645888e66221eeac8ad08653e766f66c2b9552d1e5761",
     "archivos": [
       {
         "nombre": "palabras.py",
-        "huella": "3e885fa35122ea45abfc19f719ccca783fa2ca736679a930bb6e7bf1119ac496"
+        "huella": "493174d11dea188a4b90f44f092640c15b5eddee9fa0e8f442b920c7e265e34e"
       },
       {
         "nombre": "busca.py",
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "diecisiete.py",
-        "huella": "1c0057a6f7f9ff307c54e64793079915b4cedc68bb3f730d02492141c6be296b"
+        "huella": "36bcffb0aab19947c4a44c0196562aac5256269ed1d7ff7fb4ec9b854321d88d"
       }
     ]
   },
-  "ejecutado": "2026-12-30T11:40:32.510Z",
+  "ejecutado": "2026-12-30T12:46:40.452Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -30,7 +30,7 @@
       "orden": "python3 -B palabras.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "un árbol vacío, nodos nuevos: 0\n    hamt_bitmap_node de 48 bytes: \ncuatro palabras, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse pone taza, nodos nuevos: 2\n    hamt_bitmap_node de 112 bytes: otro nodo, lámpara, silla, cama\n    hamt_bitmap_node de 80 bytes: mesa, taza\nse pone plato, nodos nuevos: 1\n    hamt_bitmap_node de 128 bytes: mesa, lámpara, silla, plato, cama\nsilla pasa a valer 6, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse quita taza, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse pone mancha, nodos nuevos: 3\n    hamt_bitmap_node de 112 bytes: otro nodo, lámpara, silla, cama\n    hamt_bitmap_node de 80 bytes: otro nodo, taza\n    hamt_bitmap_node de 80 bytes: mancha, mesa\ndos con el mismo hash, nodos nuevos: 2\n    hamt_bitmap_node de 64 bytes: otro nodo\n    hamt_collision_node de 80 bytes: limosnador, descosido\nponer taza otra vez con un 4 devuelve el mismo árbol: True\n",
+      "salida": "un árbol vacío, nodos nuevos: 0\n    hamt_bitmap_node de 48 bytes: \ncuatro palabras, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse pone taza, nodos nuevos: 2\n    hamt_bitmap_node de 112 bytes: otro nodo, lámpara, silla, cama\n    hamt_bitmap_node de 80 bytes: mesa, taza\nse pone plato, nodos nuevos: 1\n    hamt_bitmap_node de 128 bytes: mesa, lámpara, silla, plato, cama\nsilla pasa a valer 6, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse quita taza, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse pone mancha, nodos nuevos: 3\n    hamt_bitmap_node de 112 bytes: otro nodo, lámpara, silla, cama\n    hamt_bitmap_node de 80 bytes: otro nodo, taza\n    hamt_bitmap_node de 80 bytes: mancha, mesa\ndos con el mismo hash, nodos nuevos: 2\n    hamt_bitmap_node de 64 bytes: otro nodo\n    hamt_collision_node de 80 bytes: limosnador, descosido\nponer taza otra vez con un 4 devuelve el mismo árbol: True\ny con otra lista igual: False\nsin guardar lo que devuelve, las palabras siguen siendo 4\n",
       "errores": ""
     },
     {
@@ -46,7 +46,7 @@
       "orden": "python3 -B diecisiete.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con 16 ramas: la raíz es hamt_bitmap_node, y los nodos nuevos, {'hamt_bitmap_node': 1}\ncon 17 ramas: la raíz es hamt_array_node, y los nodos nuevos, {'hamt_array_node': 1, 'hamt_bitmap_node': 17}\nse quita una, y con 16: la raíz es hamt_array_node, y los nodos nuevos, {'hamt_array_node': 1}\nse quita otra, y con 15: la raíz es hamt_bitmap_node, y los nodos nuevos, {'hamt_bitmap_node': 1}\n",
+      "salida": "con 16 ramas: la raíz es hamt_bitmap_node de 304 bytes\n    nodos nuevos: {'hamt_bitmap_node': 1}\ncon 17 ramas: la raíz es hamt_array_node de 296 bytes\n    nodos nuevos: {'hamt_array_node': 1, 'hamt_bitmap_node': 17}\nse quita una, y con 16: la raíz es hamt_array_node de 296 bytes\n    nodos nuevos: {'hamt_array_node': 1}\nlos dos árboles de 16 son iguales: True\nse quita otra, y con 15: la raíz es hamt_bitmap_node de 288 bytes\n    nodos nuevos: {'hamt_bitmap_node': 1}\n",
       "errores": ""
     }
   ]

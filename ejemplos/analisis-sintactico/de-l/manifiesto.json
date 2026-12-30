@@ -25,6 +25,7 @@
     "l-sentencias.ebnf",
     "l.peg",
     "lector.ts",
+    "hondo.ts",
     "lineas.ts",
     "lista-arreglada.ebnf",
     "lista.ebnf",
@@ -393,6 +394,34 @@
       }
     },
     {
+      "id": "mismo-escalon",
+      "titulo": "Operadores del mismo escalón, y unos paréntesis que sobran",
+      "orden": "node lineas.ts '10 - 2 + 5' '12 / 2 * 3' 'p.vy - G * dt - 1' '(p.vy) - G * dt'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "((10 - 2) + 5)"
+        }
+      },
+      "limites": {
+        "segundos": 30
+      }
+    },
+    {
+      "id": "muy-hondo",
+      "titulo": "Muchos paréntesis, unos dentro de otros",
+      "orden": "node hondo.ts 63 10000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "63 paréntesis: 640 llamadas"
+        }
+      },
+      "limites": {
+        "segundos": 30
+      }
+    },
+    {
       "id": "escalones-cambiados",
       "titulo": "Con suma y producto cambiados de sitio",
       "orden": "sed -e 's/suma producto/producto suma/' \\\n  -e '/^function orden/,/^}/s/suma(l)/producto(l)/g' \\\n  -e '/^function suma/,/^}/s/producto(l)/unario(l)/g' \\\n  -e '/^function producto/,/^}/s/unario(l)/suma(l)/g' \\\n  niveles.ts > cambiados.ts\nsed 's/niveles.ts/cambiados.ts/' lineas.ts > con-el-cambio.ts\nnode cambiados.ts 'p.vy - G * dt'\nnode con-el-cambio.ts 'p.vy - G * dt'",
@@ -432,6 +461,20 @@
       },
       "limites": {
         "segundos": 30
+      }
+    },
+    {
+      "id": "veces-con-parentesis",
+      "titulo": "Con apuntes y sin ellos, y cada vez más paréntesis",
+      "orden": "for linea in 1 '(1)' '((1))' '(((1)))'\ndo node veces.ts \"$linea\" l.peg dos-formas.peg | grep con; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin ellos 4816"
+        }
+      },
+      "limites": {
+        "segundos": 60
       }
     },
     {

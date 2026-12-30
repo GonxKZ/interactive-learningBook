@@ -1,6 +1,7 @@
 /** Todo lo que se puede señalar: las líneas del programa, las variables que hay ahora y los valores. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 import { raizDe } from './carriles.ts';
 import type { Variable, Visto } from './ejecutar.ts';
 import { pasoActual } from './estado.ts';
@@ -109,7 +110,7 @@ function examinarLinea(estado: Estado, linea: number): PiezaViva {
     id: idDeLinea(linea),
     padre: 'programa',
     nombre: `Línea ${linea}`,
-    valor: `${texto}${seSabe ? ', y no compila' : actual ? ', la que se acaba de ejecutar' : ''}`,
+    valor: `${citarCodigo(texto)}${seSabe ? ', y no compila' : actual ? ', la que se acaba de ejecutar' : ''}`,
     explicacion: seSabe
       ? fallo.porque
       : pasado.length === 0
@@ -129,7 +130,7 @@ function examinarVariable({ id, nombre, vez, linea, tiene, estrenada }: Variable
     ...SUELTA,
     id,
     nombre: `${articulo} ${cual}`,
-    valor: tiene === null ? (estrenada ? 'vacía' : 'sin ningún valor todavía') : `\`${tiene.dice}\``,
+    valor: tiene === null ? (estrenada ? 'vacía' : 'sin ningún valor todavía') : citarCodigo(tiene.dice),
     explicacion:
       tiene === null
         ? estrenada
@@ -188,7 +189,7 @@ function examinarValor(valores: readonly Localizado[], localizado: Localizado): 
           : situacion.clase === 'destruido'
             ? 'destruidos'
             : null,
-    nombre: `\`${visto.dice}\``,
+    nombre: citarCodigo(visto.dice),
     ...dondeEsta(localizado),
     partes: valores.filter((uno) => dentroDe(valores, uno.id) === id).map((uno) => `valor-${uno.id}`),
   };
@@ -219,7 +220,7 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       id,
       nombre: 'Los destruidos',
       valor:
-        suyos.length === 0 ? 'ninguno todavía' : suyos.map(({ visto }) => `\`${visto.dice}\``).join(', '),
+        suyos.length === 0 ? 'ninguno todavía' : suyos.map(({ visto }) => citarCodigo(visto.dice)).join(', '),
       explicacion:
         'Por el orden en que se han destruido. Los números y las referencias no salen, porque de ellos no hay que devolver nada.',
       partes: suyos.map((uno) => `valor-${uno.id}`),

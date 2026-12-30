@@ -710,11 +710,13 @@
       }
 
       .levantable .vista[data-como] {
-        --alto: min((50cqi - var(--medianil) / 2) / var(--proporcion), 100cqb);
+        --alto: min((50cqi - var(--medianil) / 2) / var(--proporcion), 100cqb, var(--caja-alto, 100cqb));
       }
 
+      /* Lo que se lee puede bajar hasta el margen del pie. El dibujo se queda donde acaba el texto de las demás páginas. */
       .levantable .plancha {
         align-self: center;
+        padding-block-end: max(0px, 100cqb - var(--caja-alto, 100cqb));
       }
     }
 

@@ -33,7 +33,7 @@ Se puede leer en los dos sentidos. Hacia arriba se siguen los problemas que obli
 
 | En la página hay | Y al tocarlo |
 |---|---|
-| Una lámina | Se levanta del papel y se separa en sus piezas. Cada una cuenta qué es, para qué está, con qué se conecta y qué pasaría si faltara |
+| Una lámina | Se levanta del papel y se separa en sus piezas. Cada una cuenta qué es, para qué está, con qué se conecta y qué pasaría si faltara. Algunas frases llevan a otra pieza y otras ponen en marcha lo que están contando |
 | Un simulador | Avanza y retrocede paso a paso. Puedes cambiar los datos, comparar dos maneras de hacerlo y apostar qué va a ocurrir antes de verlo |
 | Un programa | Cada trozo dice qué hace. Debajo está lo que escribió al ejecutarlo, con el compilador y las opciones que se usaron |
 | Una fórmula o una tabla | Cada símbolo y cada celda dicen de dónde salen |
@@ -75,9 +75,19 @@ La biblioteca no está en este repositorio, porque la licencia de muchas obras d
 
 ## En qué punto está
 
-El texto está casi completo, con sus programas, sus citas y sus ejercicios. Faltan dibujos: la mayoría de las láminas todavía no se levantan del papel y la mayoría de los simuladores están por hacer. Donde falta uno, la página lo dice, y el texto se entiende sin él.
+El libro no está acabado, y se puede leer desde la primera página. Esto es lo que hay a 30 de diciembre de 2026:
 
-La cuenta exacta, volumen por volumen, está en el [estado del proyecto](ESTADO_WEB.md).
+| Parte | Hecho | Lo que falta |
+|---|---|---|
+| Capítulos | Los 292, con sus programas, citas y ejercicios | Ampliar unos 57 que se quedan cortos |
+| Láminas que se levantan del papel | 323 de 358 | 35 enseñan de momento sus piezas en texto |
+| Láminas en las que cada pieza cuenta todo lo suyo | 56 de 358 | Las demás llevan una ficha corta por pieza |
+| Simuladores que se manejan en la página | 240 de 379 | 139. En su sitio, la página dice que falta |
+| Mitos, historia, glosario y biblioteca | Los 21 mitos, la cronología y las fichas de las 1840 obras | Repasarlo todo otra vez al final |
+
+Lo que más trabajo da ahora es la tercera fila. Una lámina no se da por hecha cuando se levanta, sino cuando explica de principio a fin lo que enseña, con los casos en los que falla. Después queda leer el libro entero otra vez, página a página, y medir lo que tarda en abrirse en un teléfono.
+
+Volumen por volumen, y con lo que se ha encontrado al revisar, está en el [estado del proyecto](ESTADO_WEB.md).
 
 Si encuentras algo mal, desde una errata hasta un dato que no cuadra, [cuéntalo aquí](https://github.com/GonxKZ/interactive-learningBook/issues/new?template=errata.yml). Basta con decir en qué página está y qué debería poner.
 

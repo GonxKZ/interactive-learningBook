@@ -28,6 +28,7 @@ import type {
   Sentencia,
   ValorDeReferencia,
 } from './arbol.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 import { hijosDe } from './arbol.ts';
 import { nombreDeLaBiblioteca, SINONIMOS_DE_LA_BIBLIOTECA } from './biblioteca.ts';
 import { contarElementos } from './inicializar.ts';
@@ -1515,7 +1516,7 @@ class Lector {
     const escrito = this.analisis.texto.slice(expresion.desde, expresion.hasta);
     if (this.noEsEntero(expresion)) {
       this.error(
-        `Un array tiene un número entero de elementos, y \`${escrito}\` no es un entero.`,
+        `Un array tiene un número entero de elementos, y ${citarCodigo(escrito)} no es un entero.`,
         this.lenguaje === 'c' ? '§6.7.7.3 ¶1' : '[dcl.array] ¶1',
         expresion,
       );
@@ -1527,7 +1528,7 @@ class Lector {
     if (this.lenguaje === 'c' && this.seSabeAlEjecutar(expresion)) return { variable: escrito };
     if (this.lenguaje === 'cpp' && !abierta) {
       this.error(
-        `El tamaño de un array se fija al compilar, y \`${escrito}\` no es una constante que se conozca aquí.`,
+        `El tamaño de un array se fija al compilar, y ${citarCodigo(escrito)} no es una constante que se conozca aquí.`,
         '[dcl.array] ¶1',
         expresion,
       );

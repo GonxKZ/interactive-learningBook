@@ -1,4 +1,5 @@
 /** Cómo se nombra cada tarea, lo que se cuenta en cada paso y lo que dice el botón que lo da. */
+import { citarCodigo, literal } from '#dominio/texto/marcado.ts';
 import { funcionDe, queToca, sentenciaDe } from './bucle.ts';
 import type { Estado, Hecho, Marco, Tarea } from './bucle.ts';
 
@@ -19,7 +20,7 @@ function conLoDado(estado: Pick<Estado, 'programa'>, { funcion, valores }: Marco
   const { nombre, parametros } = funcionDe(estado, funcion);
   return nombre === null || parametros.length === 0
     ? nombreDeFuncion(estado, funcion)
-    : `\`${nombre}(${parametros.map((uno) => `'${valores[uno] ?? ''}'`).join(', ')})\``;
+    : citarCodigo(`${nombre}(${parametros.map((uno) => `'${valores[uno] ?? ''}'`).join(', ')})`);
 }
 
 export function nombrar(estado: Pick<Estado, 'programa'>, tarea: Tarea): string {
@@ -99,7 +100,7 @@ function contarLoQueCuelga(
 function contarUno(antes: Estado, hecho: Hecho, nombre: Nombra): string {
   switch (hecho.tipo) {
     case 'escribe':
-      return `Escribe «${hecho.texto}».`;
+      return `Escribe «${literal(hecho.texto)}».`;
     case 'temporizador':
       return `Apunta ${nombre(hecho.tarea)} para dentro de ${hecho.milisegundos} ms y sigue.`;
     case 'cuelga':
@@ -127,7 +128,7 @@ function contarUno(antes: Estado, hecho: Hecho, nombre: Nombra): string {
     case 'saca': {
       const suya = nombre(hecho.tarea);
       if (hecho.de === 'micro') {
-        const esFuncion = suya.startsWith('`') || suya.startsWith('la ');
+        const esFuncion = /^(?:[`«]|la )/u.test(suya);
         return `Sale ${suya}, que es ${esFuncion ? 'la primera' : 'lo primero'} de la cola.`;
       }
       const cual = suya.replace('la función de la línea', 'la línea');

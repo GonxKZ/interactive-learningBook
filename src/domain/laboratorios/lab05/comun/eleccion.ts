@@ -5,6 +5,7 @@
  * «Más concreta» tiene una prueba: si el patrón de una encaja sobre los parámetros de la otra y al revés no,
  * la segunda es la más concreta. `T*` admite menos cosas que `T`, así que gana.
  */
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 import { comparar } from './conversiones.ts';
 import type { Conversion } from './conversiones.ts';
 import type { Argumento, Deduccion } from './deduccion.ts';
@@ -51,7 +52,7 @@ function comoLlega({ rango, hacia }: Conversion): string {
 
 /** Qué tiene la conversión que gana que no tenga la otra ([over.ics.rank]). */
 function porQueGana(texto: string, gana: Conversion, pierde: Conversion): string {
-  const dado = `\`${texto}\``;
+  const dado = citarCodigo(texto);
   if (gana.rango !== pierde.rango)
     return `Recibe mejor ${dado}: aquí ${comoLlega(gana)}, y en la otra ${comoLlega(pierde)}.`;
   if (gana.dePunteroABool !== pierde.dePunteroABool)

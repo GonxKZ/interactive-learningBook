@@ -3,6 +3,7 @@
  * `auto` o con `decltype(auto)`, o un objeto de una plantilla de clase a la que no se le dan argumentos.
  */
 import type { DeclaradorCompleto, Expresion, Sentencia } from './arbol.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 import { juzgar } from './categorias.ts';
 import type { Juicio } from './categorias.ts';
 import { noSeLee } from './consejos.ts';
@@ -341,7 +342,7 @@ class Lector {
     if (tipo.clase === 'referencia' && convertir(juicio, tipo, () => []) === null)
       throw new NoSeSigue(
         'error',
-        `\`${declarado.nombre}\` queda de tipo ${enTexto(tipo)}, y \`${dado}\` es un ${juicio.categoria}: esa referencia no se le liga.`,
+        `\`${declarado.nombre}\` queda de tipo ${enTexto(tipo)}, y ${citarCodigo(dado)} es un ${juicio.categoria}: esa referencia no se le liga.`,
         '[dcl.init.ref] ¶5',
       );
     const operando = { ...juicio, tipo: this.taller.canonico(juicio.tipo) };

@@ -305,26 +305,32 @@ for (const [ventana, letra] of VENTANAS) {
   });
 }
 
+/**
+ * Qué párrafos y qué pasos se ven, aunque sea en parte. Un paso largo ocupa tres hojas con el teléfono tumbado, y de lo que
+ * va partido `toBeInViewport` solo mira el primer trozo.
+ */
+const asoman = (page: Page): Promise<readonly boolean[]> =>
+  relato(page).evaluate((suyo) => {
+    const { left, right } = suyo.getBoundingClientRect();
+    return [...suyo.querySelectorAll('p, li')].map((uno) =>
+      [...uno.getClientRects()].some((caja) => caja.left > left - 2 && caja.right < right + 2),
+    );
+  });
+
 /** Lo que hace un lector de pantalla con el párrafo al que llega, o el navegador con lo que se busca en la página. */
 async function ensenar(page: Page, masAlla: number, inline: ScrollLogicalPosition): Promise<boolean> {
-  const otro = await relato(page).evaluate(
-    (suyo, [salto, como]) => {
-      const { left, right } = suyo.getBoundingClientRect();
-      const trozos = [...suyo.querySelectorAll('p, li')];
-      const seVe = trozos.map((uno) =>
-        [...uno.getClientRects()].some((caja) => caja.left > left - 2 && caja.right < right + 2),
-      );
-      // Tantos después del último que se ve. Al acabarse, se sigue por el principio.
-      const lugar = (seVe.lastIndexOf(true) + salto) % trozos.length;
-      if (seVe[lugar] === true) return null;
-      trozos[lugar]?.scrollIntoView({ block: 'start', inline: como });
-      return lugar;
+  const seVen = await asoman(page);
+  // Tantos después del último que se ve. Al acabarse, se sigue por el principio.
+  const lugar = (seVen.lastIndexOf(true) + masAlla) % seVen.length;
+  if (seVen[lugar] === true) return false;
+  await relato(page).evaluate(
+    (suyo, [cual, como]) => {
+      suyo.querySelectorAll('p, li')[cual]?.scrollIntoView({ block: 'start', inline: como });
     },
-    [masAlla, inline] as const,
+    [lugar, inline] as const,
   );
-  if (otro === null) return false;
   await quieto(page);
-  await expect(relato(page).locator('p, li').nth(otro)).toBeInViewport();
+  expect((await asoman(page))[lugar], `no se ve el trozo ${String(lugar)}`).toBe(true);
   return true;
 }
 

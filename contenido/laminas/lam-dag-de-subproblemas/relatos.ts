@@ -184,7 +184,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ninguna va hacia atrás',
         parrafos: [
-          'Todas bajan una fila, pasan a la columna siguiente o hacen las dos cosas, así que siguiéndolas es imposible volver a una casilla en la que ya se ha estado. Si [una sola fuera al revés](caso:una-que-vuelve), unas cuantas casillas se esperarían unas a otras, y no habría manera de escribir ni esas ni las que vienen detrás.',
+          'Todas bajan una fila, pasan a la columna siguiente o hacen las dos cosas, así que siguiéndolas es imposible volver a una casilla en la que ya se ha estado. Con [una más que volviera a una casilla de antes](caso:una-que-vuelve), unas cuantas se esperarían unas a otras, y no habría manera de escribir ni esas ni las que vienen detrás.',
         ],
       },
       {
@@ -202,7 +202,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los precios se pueden cambiar',
         parrafos: [
-          'Las flechas seguirían en su sitio aunque quitar, poner y cambiar no costaran lo mismo.{dpv p. 9} En el teclado de un móvil es fácil darle a la tecla de al lado, y un corrector puede cobrar menos por cambiar dos letras vecinas que dos que estén en puntas distintas. Prueba a poner [un 2 a cada letra cambiada](caso:cambiar-cuesta-dos) y verás que el camino es otro.',
+          'Las flechas seguirían en su sitio aunque quitar, poner y cambiar no costaran lo mismo.{dpv p. 9} En el teclado de un móvil es fácil darle a la tecla de al lado, y un corrector puede cobrar menos por cambiar una letra por su vecina que por una de la otra punta. Prueba a poner [un 2 a cada letra cambiada](caso:cambiar-cuesta-dos) y verás que el camino es otro.',
         ],
       },
     ],
@@ -224,7 +224,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La fila de arriba no hace esperar',
         parrafos: [
-          'Cuando se va por filas, al empezar una la de encima está ya entera. El procesador puede leer de ella ocho números seguidos y sumarles 1 a los ocho a la vez, y lo mismo con los que hacen falta para [las diagonales](flechas/diagonal), que están en esa misma fila. La que obliga a ir casilla a casilla es [la flecha de la izquierda](flechas/derecha).',
+          'Cuando se va por filas, al empezar una la de encima está ya entera. El procesador puede leer de ella ocho números seguidos y hacer las ocho sumas a la vez, y lo mismo con los que hacen falta para [las diagonales](flechas/diagonal), que están en esa misma fila. La que obliga a ir casilla a casilla es [la flecha de la izquierda](flechas/derecha).',
         ],
       },
     ],
@@ -262,7 +262,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hace el trabajo de dos y cobra una vez',
         parrafos: [
-          'Quitando la eme y poniendo una ce también se pasa de «maceta» a «caceta», pero serían 2 en lugar de 1. [Si cambiar una letra costara 2](caso:cambiar-cuesta-dos) daría igual hacerlo de una manera o de otra, y la distancia sería la cuenta de las letras que sobran en una palabra más las que faltan en la otra.',
+          'Quitando la eme y poniendo una ce también se pasa de «maceta» a «caceta», pero serían 2 en lugar de 1. [Si cambiar una letra costara 2](caso:cambiar-cuesta-dos) daría igual hacerlo de una manera o de otra, y la distancia sería la cuenta de las letras que le sobran a «maceta» más las que le faltan para ser «carpeta», que son dos y tres.',
         ],
       },
       {
@@ -296,7 +296,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La que está delante se coge sin mirar más',
         parrafos: [
-          'Si las dos letras son iguales, llegar por arriba o por la izquierda nunca sale mejor que por la diagonal. Como [entre casillas que se tocan la diferencia nunca pasa de 1](tabla/dentro), esas dos pueden tener como mucho uno menos que la de la diagonal, y desde ellas hay que pagar 1. El programa puede ahorrarse dos de las tres sumas.',
+          'Si las dos letras son iguales, llegar por arriba o por la izquierda nunca sale mejor que por la diagonal. Como [entre casillas que se tocan la diferencia nunca pasa de 1](tabla/dentro), la de arriba y la de la izquierda tienen como mucho uno menos que la de la diagonal, y como desde ellas hay que pagar 1, lo más que pueden hacer es empatar. El programa puede ahorrarse dos de las tres sumas.',
         ],
       },
       {
@@ -342,7 +342,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Encontrarlo cuando solo quedan dos filas',
         parrafos: [
-          'Si [se han ido borrando las demás](caso:solo-dos-filas) ya no hay por dónde volver, pero se puede averiguar por dónde pasaba. Se rellena desde el principio hasta la fila de en medio y, por otro lado, desde el final hacia atrás hasta esa misma fila, con dos filas cada vez. Se suman los dos números de cada casilla, y donde salen 3 pasa uno de los caminos más cortos. La tabla queda partida en dos más pequeñas, y con cada una se hace lo mismo. En total se trabaja el doble y la memoria sigue siendo la de unas pocas filas.',
+          'Si [se han ido borrando las demás](caso:solo-dos-filas) ya no hay por dónde volver, pero se puede averiguar por dónde pasaba. Se rellena desde el principio hasta la fila de en medio y, por otro lado, desde el final hacia atrás hasta esa misma fila, con dos filas cada vez. En cada casilla de esa fila se suman los dos números, y donde salen 3 pasa uno de los caminos más cortos. Falta saber cómo se llega a esa casilla y cómo se sigue desde ella. Son dos tablas más pequeñas, que entre las dos miden la mitad, y con cada una se hace lo mismo. Como cada vuelta cuesta la mitad que la anterior, en total se trabaja el doble, y la memoria sigue siendo la de unas pocas filas.',
         ],
       },
     ],
@@ -364,7 +364,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los tres cambios se pueden hacer en otro orden',
         parrafos: [
-          'En la tabla van de izquierda a derecha para que cada casilla se apoye en palabras más cortas, pero ninguno estorba a los otros. Si se empieza por la segunda ce sale «mapeta», cambiando después la eme, «capeta», y al poner la erre, «carpeta».',
+          'En la tabla van de izquierda a derecha para que cada casilla se apoye en palabras más cortas, pero ninguno estorba a los otros. Si se empieza por la ce sale «mapeta», cambiando después la eme, «capeta», y al poner la erre, «carpeta».',
         ],
       },
       {

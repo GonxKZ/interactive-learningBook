@@ -231,7 +231,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Quien llama a `main`',
         parrafos: [
           'La función que llama a `main` también es de la biblioteca, y gracias a eso `main` tiene adónde volver. [Al volver](caso:el-programa-acaba), esa función llama a `exit`, que entrega lo que quedara por escribir y avisa a Linux de que el programa ha terminado.{ejecucion p. 7}',
-          'Con la opción `-nostdlib` se enlaza sin ella, y entonces el programa empieza directamente en `main`. Hemos probado con uno que solo dice `return 0`. Al acabar toma por dirección de vuelta lo que hay en lo alto de la pila, que es el número de argumentos, un 1. El procesador salta a la dirección 1 y Linux lo mata. En el chip, que tampoco tiene esa función, [ocurre algo parecido](caso:main-vuelve).',
+          'Con la opción `-nostdlib` se enlaza sin ella, y entonces el programa empieza directamente en `main`. Hemos probado con uno que solo dice `return 0`. Al acabar toma por dirección de vuelta lo que hay en lo alto de la pila, que es el número de argumentos, y ahí hay un 1 porque el nombre del programa también cuenta. El procesador salta a la dirección 1 y Linux lo mata. En el chip, que tampoco tiene esa función, [ocurre algo parecido](caso:main-vuelve).',
         ],
       },
     ],

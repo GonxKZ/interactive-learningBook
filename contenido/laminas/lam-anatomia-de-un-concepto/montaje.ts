@@ -672,7 +672,11 @@ function dondeEsta(sitio: Sitio, { planta, seAparta }: Escena): readonly [en: V3
       return [[seAparta, SUELO, APARTADERO], DEL_APARTADERO];
     case 'otra':
       return [[planta.otra - 4.8, SUELO, OTRA.z + 1.8], DEL_CUERPO];
-    default:
+    case 'crear':
+    case 'objetos':
+    case 'resultado':
+    case 'suma':
+    case 'verdad':
       return [
         [planta.lineas.find(({ linea }) => linea === sitio)?.x ?? 0, PISO.control, Z.ficha],
         DEL_CONTROL,

@@ -373,7 +373,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Entre el procesador y las puertas hay un circuito que mira cada dirección antes de dejarla salir. Tiene sitio para apuntar ocho trozos de memoria, cada uno con lo que se permite hacer en él.{arm §4.5, p. 4-37} Al encender está apagada y no prohíbe nada.',
+          'Entre el procesador y las puertas hay un circuito que mira cada dirección antes de dejarla salir. Tiene sitio para apuntar ocho trozos de memoria, cada uno con lo que se permite hacer en él.{arm §4.5, p. 4-37} Al encender está apagada y no prohíbe nada. Cuando el programa la pone en marcha, puede pedirle que lo que no esté apuntado siga con las reglas de siempre.{arm §4.5.2, p. 4-39}',
         ],
       },
       {

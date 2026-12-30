@@ -433,7 +433,7 @@ const lamina: Lamina = {
         {
           pieza: 'codigo/flash',
           texto:
-            'La segunda palabra, en la 4, dice dónde está la primera función. El último 1 no es de la dirección, es una marca que llevan todas las funciones de este procesador.',
+            'La segunda palabra, en la 4, dice dónde está la primera función. Lleva sumado un 1, una marca que tienen todas las de este procesador.',
         },
         {
           pieza: 'codigo/flash',
@@ -706,7 +706,7 @@ const lamina: Lamina = {
         {
           pieza: 'bus-privado/mpu',
           texto:
-            'El programa escribe en la MPU una región de 32 bytes que empieza en la 0 y en la que no se puede ni leer.',
+            'El programa escribe en la MPU una región de 32 bytes que empieza en la 0 y en la que no se puede ni leer. Lo demás sigue como estaba.',
         },
         {
           pieza: 'procesador',

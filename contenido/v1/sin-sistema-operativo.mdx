@@ -285,9 +285,11 @@ La primera es que puede hacer dos viajes a la vez. El Cortex-M4 tiene caminos di
 
 La segunda es que cada región tiene sus reglas. En la de las variables puede cambiar el orden de los accesos si el programa no lo nota. En la de los periféricos no, porque a un motor sí le importa si la orden de parar llega antes o después que la de girar. Desde la región de los periféricos tampoco se pueden ejecutar instrucciones, y si un salto equivocado lleva allí, el procesador da un fallo <F id="arm-2010-cortex-m4-dgug" en="§2.2.3, tabla 2-11, p. 2-14" />.
 
-En la lámina está el mapa entero, con las memorias de un STM32F429 a escala dentro de sus regiones. Busca la de las variables. Son 192 KiB en medio gigabyte.
+Con tantas direcciones de sobra, un puntero estropeado casi nunca señala a algo que exista. ¿Qué hace el procesador cuando no hay nadie que le conteste? En la lámina, de cada cosa que lleva un STM32F429 sale un hilo hasta las direcciones en las que contesta. Busca una a la que no llegue ninguno y mira qué pasa cuando el programa la lee y cuando la escribe. Prueba también con un puntero que valga 0, que aquí no hace lo mismo que en tu ordenador.
 
 <Lamina id="lam-mapa-de-memoria-cortex-m4" />
+
+Al leer, el procesador se queda sin el dato que esperaba y da un fallo en esa misma instrucción, con la dirección apuntada en un registro. Al escribir no se queda esperando, así que el fallo le llega cuando ya está con otra cosa. Con el puntero nulo no hay fallo, porque la 0 de este chip es de la memoria en la que está grabado el programa. A él le llegan los primeros bytes que hay en ella, y sigue adelante como si fueran un dato suyo.
 
 ## Dos memorias, y una se borra al apagar
 
@@ -348,6 +350,12 @@ Cada bit gasta una palabra, que son 4 bytes, y cada byte tiene 8 bits, así que 
 
 La segunda función del programa escribe allí con una sola instrucción, `str`, y entre la lectura y la escritura ya no cabe ninguna interrupción. Ojo, porque la lectura sigue existiendo. <Epi c="implementacion">El manual de Arm dice que el hardware lee la palabra, cambia el bit y la escribe</Epi> <F id="arm-2010-cortex-m4-dgug" en="§2.2.5, tabla 2-13, p. 2-16" />, pero lo hace de un tirón y sin que el programa lo vea.
 
+En la otra zona, la de los periféricos, el bit que se cambia puede ser una pata del chip. La palabra `0x40020014` de un STM32F429 dice lo que sale por las dieciséis patas del puerto A, y a cada una le toca un bit. ¿En qué dirección hay que escribir para encender la 5 sin tocar las demás? Echa la cuenta con la fórmula de antes, con los alias empezando en `0x42000000`, y compruébala en la lámina.
+
+<Lamina id="lam-mapa-de-memoria-cortex-m4" recorrido="encender-una-pata" />
+
+En `0x42400294`. La distancia que pide la fórmula es `0x20014`, lo que hay desde `0x40000000` hasta la palabra, y el programa enciende la pata con un solo `str`. Sin el alias tendría que leer la palabra, cambiarla y volver a escribirla, con el mismo hueco en medio en el que se perdió la bandera.
+
 Un megabyte de bits necesita 32 MiB de alias, y por eso el truco no cubre todo el mapa. Además es opcional, y quien fabrica el chip puede no ponerlo. <Epi c="observacion">Nosotros hemos compilado estas dos funciones y hemos comprobado la dirección a mano, pero no las hemos ejecutado, porque el emulador que usamos no imita el alias.</Epi>
 
 ## Quién para a un puntero perdido
@@ -401,6 +409,12 @@ Ponle a la pantalla una región sin permisos en su camino.
 La región más baja que cabe después de las variables empieza en `0x20000820`, porque tiene que ser múltiplo de 32. `puntos` la pisa al llegar a la columna 40 de la primera fila, y ahí salta el fallo. La partícula ya estaba borrada, 40 bytes antes. La MPU ha convertido un dibujo raro, que alguien vería semanas después, en un fallo que señala la instrucción culpable. No lo deshace.
 
 Se parece a la MMU en que mira cada acceso, y hay quien las confunde. La MMU cambia la dirección y la MPU la deja igual. Con la MPU, dos programas siguen viendo la misma memoria con las mismas direcciones, y lo único que se puede hacer es prohibirle a uno el trozo del otro.
+
+También arregla el puntero nulo, que en este chip no fallaba. Basta una región de 32 bytes que empiece en la 0 y en la que no se pueda ni leer, con el mapa de fondo activo para todo lo demás. En esos bytes está el principio de la tabla de vectores, donde el procesador busca qué función ejecutar en cada interrupción, y podrá seguir haciéndolo, porque la tabla es de lo que se libra. Pero la 0 y `0x08000000` llevan a la misma memoria. ¿Podrá leerla el programa desde la segunda?
+
+<Lamina id="lam-mapa-de-memoria-cortex-m4" recorrido="una-region-prohibida" />
+
+Puede. La MPU compara el número que se le pide con los de sus regiones, y no sabe a dónde lleva. Para el puntero nulo es suficiente. Quien no quiera que esos bytes se lean desde ningún sitio tendrá que gastar otra región en `0x08000000`.
 
 Dos cosas se le escapan. Una función que reserve un array enorme y escriba solo en la otra punta salta por encima de la región sin tocarla. Y un <T id="dma">DMA</T> no pasa por ella, así que un periférico que escriba por su cuenta en la dirección equivocada no encuentra a nadie que lo pare <F id="st-2020-pm0214-stm32-cortex-m4" en="§4.2.4, p. 199" />.
 

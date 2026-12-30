@@ -162,8 +162,6 @@ Aquí están los mismos siete nodos de las tres maneras. En la primera se puede 
 
 <Lamina id="lam-tres-arboles-de-l" recorrido="de-llamada-en-llamada" />
 
-Para dejar hecha la suma, con objetos bastó con crear uno y cambiar una dirección. En el array se corrieron cuatro nodos y hubo que corregir dos números. Lo que se pierde es la facilidad para cambiarlo, y cuanto más largo es el array, más se nota. Un editor de reglas, donde se cambia a cada momento y se calcula una vez, prefiere los objetos. El juego en marcha, donde no cambia nada y se calcula sesenta veces por segundo, prefiere el array.
-
 ## Con un orden fijo tampoco hacen falta los sitios
 
 <Desarrolla tema="del-arbol-al-bytecode" />
@@ -198,7 +196,9 @@ La tercera columna son las <T id="linea-de-cache">líneas</T> de 64 bytes que hu
 
 Los objetos de esta prueba acababan de crearse, uno detrás de otro y en el orden en que luego se visitan. Es su mejor caso. Cuando llevan horas creándose y borrándose, cada uno está en su propia línea, como pasaba con <C id="patrones-clasicos-de-estructura">los dibujos de una escena</C>.
 
-Por eso, dice Nystrom, casi ningún lenguaje muy usado funciona con este patrón <F id="15_lib_2014_nystrom_gpp_bytecode" en="«The Interpreter pattern»" />. Un programa grande puede tener cientos de miles de nodos. Una regla del juego tiene veinte, le caben a la caché de sobra, y con veinte nodos la tercera columna es cero para todos. Si las reglas son cortas y se calculan de vez en cuando, los objetos sirven, y cambiarlos por órdenes es trabajo que nadie va a notar. Lo que falta para que las órdenes sean un lenguaje de verdad, con variables que cambian, saltos y funciones, está en <C id="maquina-virtual">Una máquina virtual</C>.
+Por eso, dice Nystrom, casi ningún lenguaje muy usado funciona con este patrón <F id="15_lib_2014_nystrom_gpp_bytecode" en="«The Interpreter pattern»" />. Un programa grande puede tener cientos de miles de nodos. Una regla del juego tiene veinte, le caben a la caché de sobra, y con veinte nodos la tercera columna es cero para todos. Si las reglas son cortas y se calculan de vez en cuando, los objetos sirven, y cambiarlos por órdenes es trabajo que nadie va a notar.
+
+También importa si las reglas cambian. Para dejar hecho el `1 + 2`, con objetos basta con crear uno y cambiar una dirección, mientras que en el array se corren cuatro nodos y se corrigen dos números, y en uno largo serían muchos más. Un editor de reglas, donde se cambia a cada momento y se calcula una vez, prefiere los objetos. El juego en marcha, donde no cambia nada y se calcula sesenta veces por segundo, prefiere el array o las órdenes. Lo que falta para que las órdenes sean un lenguaje de verdad, con variables que cambian, saltos y funciones, está en <C id="maquina-virtual">Una máquina virtual</C>.
 
 <Instrumento id="ins-evaluador-de-l" />
 

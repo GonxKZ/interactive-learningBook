@@ -26,11 +26,11 @@ En las otras dos filas se compila un solo archivo. Son la misma clase escrita co
 
 Casi todos se explican por lo que evitan, y lo que cuestan se dice de pasada, aunque es fácil de contar. Cada uno deja unos bytes en la memoria, obliga a seguir unas cuantas direcciones y pide memoria más o menos veces.
 
-Aquí hay nueve objetos, seis de C++ y tres de Rust, hechos con ladrillos en los que cada tetón es un byte. Con ellos se puede hacer lo mismo que con cualquier objeto, que es usarlo, copiarlo, moverlo, guardarlo para luego u olvidarse de él, y ver qué cambia en la memoria. A varios les sienta mal que los traten como a un número corriente. Busca cuáles son y qué tienen todos en común.
+Aquí hay nueve objetos, seis de C++ y tres de Rust, hechos con ladrillos en los que cada tetón es un byte. Con ellos se puede hacer lo mismo que con cualquier objeto, que es usarlo, copiarlo, moverlo, guardarlo para luego u olvidarse de él, y ver qué cambia en la memoria. Con un número se puede hacer todo eso sin pensar. Entre estos hay uno que, copiado a la ligera, acaba parando el programa, y otro que ya no vale en la línea siguiente. Busca cuáles son y mira qué llevan los dos dentro.
 
 <Lamina id="lam-idiomas-en-memoria" recorrido="una-chispa-por-dentro" />
 
-Los que dan problemas guardan la dirección de algo que puede desaparecer antes que ellos. La chispa copiada se queda con la de un bloque que ya se ha borrado, y la división, con las de dos cuentas que han muerto en el punto y coma. En cambio, lo que el compilador sabe de antemano, como el estado del pin, no ocupa nada, y ahí no hay ninguna dirección que se pueda quedar vieja. A partir de aquí van uno por uno, con el código delante, y el primero es el truco de las otras dos filas de la tabla.
+A partir de aquí van de uno en uno, con el código delante y lo que cuesta cada uno. El primero es el truco de las otras dos filas de la tabla.
 
 ## Un miembro privado también se ve desde fuera
 
@@ -247,7 +247,7 @@ El brillo de una chispa cambia mientras vive, y cada textura lo quiere distinto.
 
 Las tres medias se piden desde una función compilada aparte, que con las virtuales no puede saber qué curva le va a llegar. Cada curva pierde los 8 bytes de la dirección de la tabla y los 4 de relleno, y se queda en los 4 de su `float`. Por cada valor se ejecutan 5,6 instrucciones en vez de 21. Lo que ha crecido es el código. Con funciones virtuales hay una sola `media`, y ahora el compilador escribe una por curva, con lo que se pasa de 219 bytes a 539. Con tres da igual. Con una base grande y cincuenta clases que heredan de ella son cincuenta copias, que hay que compilar y que luego compiten por la caché de instrucciones.
 
-También se pierde poder juntarlas. `Curva<Recta>` y `Curva<Suave>` son dos clases sin nada en común, y no hay un vector en el que quepan las dos. Si la curva se elige en un menú, con el juego en marcha, hacen falta las virtuales.
+También se pierde poder juntarlas. `Curva<Recta>` y `Curva<Suave>` son dos clases sin nada en común, y ya no hay una base a la que apuntar para guardarlas en el mismo vector. Si la curva se elige en un menú, con el juego en marcha, hacen falta las virtuales o un `std::variant` con todas las que pueda haber.
 
 Un descuido típico es copiar una curva para hacer otra y olvidarse de cambiar la base:
 
@@ -435,7 +435,7 @@ Veldhuizen midió la suma de tres vectores con Borland C++ 4.0 en un 80486. Con 
   </Respuesta>
 </Predice>
 
-En una sola línea no pasa, porque los temporales duran hasta el punto y coma. `auto suma = a + b;` tampoco falla, ya que sus dos referencias son a vectores que siguen vivos, y eso lo hace más traicionero. Los nodos de Veldhuizen se guardaban unos dentro de otros por valor, con un puntero a cada vector, y no tenían el problema. Ocupan más, y si se guarda la cuenta, los vectores tienen que seguir ahí de todas formas.
+A un emisor copiado con un puntero corriente le pasaría lo mismo, porque también guarda la dirección de algo que puede desaparecer antes que él. En una sola línea no falla, ya que los temporales duran hasta el punto y coma. Con `auto suma = a + b;` tampoco, porque sus dos referencias son a vectores que siguen vivos, y eso lo hace más traicionero. Los nodos de Veldhuizen se guardaban unos dentro de otros por valor, con un puntero a cada vector, y no tenían el problema. Ocupan más, y si se guarda la cuenta, los vectores tienen que seguir ahí de todas formas.
 
 Compensa si las expresiones son largas y los vectores también. Para sumar dos vectores en un sitio, un bucle se lee mejor, se compila antes y, cuando falla, da errores más cortos.
 
@@ -605,6 +605,8 @@ Con las cuentas de todo el capítulo sale esta tabla. Los bytes y los saltos son
 | Guardián | 8 bytes en la pila | Lo que haga al morir | Se puede hacer en cada cambio y no cuesta |
 
 </Comparativa>
+
+Donde pone «Nada», lo que hacía falta saber ya se sabe al compilar. Casi todo lo que sí ocupa es una dirección, y una dirección hay que seguirla cada vez y puede acabar señalando a algo que ya no está.
 
 Ninguna fila sale de saber C++ o Rust, y todas se pueden volver a sacar en otro programa con cinco herramientas:
 

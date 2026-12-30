@@ -53,7 +53,7 @@ En la lámina está la memoria entera de una partícula con dos campos, con su c
 
 <Lamina id="lam-cabecera-pyobject" />
 
-Con `q = p` cambia un byte, el primero del contador, y con `n = 5` no cambia ninguno. Al 5 no le lleva nadie la cuenta, y la razón está más adelante, en «Objetos que no mueren». En el dibujo se ve también que el contador ocupa solo la mitad de la primera palabra. Con la partícula daba igual leerla entera, porque la otra mitad estaba a cero, pero en la del 5 hay otro número detrás, y el programa de antes habría dicho que su contador vale 1 407 378 104 778 752. De aquí en adelante los programas leen solo esos cuatro bytes.
+El contador ocupa solo la mitad de la primera palabra. Con la partícula daba igual leerla entera, porque la otra mitad estaba a cero, pero en la del 5 hay otro número detrás, y el programa de antes habría dicho que su contador vale 1 407 378 104 778 752. De aquí en adelante los programas leen solo esos cuatro bytes.
 
 ### Sumar una referencia es escribir en el objeto
 
@@ -62,6 +62,8 @@ Contar una referencia es leer un número, sumarle uno y volverlo a escribir. Est
 <RayosX id="rx-contar-una-referencia" />
 
 En `otra` hay una lectura y una escritura, `movl (%rdi), %edx` y `movl %edx, (%rdi)`. Son pocas instrucciones, y lo caro es que escriban en el propio objeto, porque su línea de caché deja de valer en los demás núcleos y, si la página era compartida con otro proceso, hay que copiarla entera.
+
+En la lámina, con `q = p` cambiaba un byte, el primero de los cuatro del contador. Con `n = 5` no cambiaba ninguno, porque al 5 no le lleva nadie la cuenta. La razón está más adelante, en «Objetos que no mueren».
 
 ## El tipo también es un objeto
 

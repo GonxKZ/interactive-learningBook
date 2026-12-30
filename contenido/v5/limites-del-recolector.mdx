@@ -450,8 +450,6 @@ En la lámina hay una foto apuntada de las cuatro maneras, y un archivo que hay 
 
 <Lamina id="lam-fuerza-de-las-referencias" recorrido="de-mas-a-menos" />
 
-Tienen que pasar cuatro. Falta memoria y el recolector suelta la goma, la foto cae, la fantasma llega a la cola, y el hilo que estaba esperando en ella la recoge y cierra. De las cuatro, el programa solo pone la última, y solo si hay un hilo esperando.
-
 ### Un `Cleaner` hecho a mano
 
 Con las piezas de la lámina, un `Cleaner` que funciona cabe en 33 líneas:
@@ -459,6 +457,8 @@ Con las piezas de la lámina, un `Cleaner` que funciona cabe en 33 líneas:
 <Codigo ejemplo="limites-del-recolector/limpiador" archivo="Limpiador.java" region="limpiador" resalta="9,14,22,28" sinDesenlace />
 
 Un `Encargo` es una referencia fantasma con un campo más, la acción. Hay que guardarlo en `pendientes` porque también es un objeto, y si no lo tuviera nadie se iría a la vez que el otro y no avisaría de nada. El hilo que ejecuta `atiende` se queda dormido en `cola.remove()` hasta que el recolector deja uno. Como `limpia` se puede llamar además desde fuera, dos hilos podrían intentarlo a la vez, y por eso empieza quitándolo de `pendientes`, que solo le dice que sí al primero.
+
+En la lámina tenían que pasar cuatro cosas hasta que se cerraba el archivo. Falta memoria y el recolector suelta la goma, la foto cae, la fantasma llega a la cola, y el hilo que estaba esperando en ella la recoge y cierra. De las cuatro, el programa solo pone la última, y solo si hay un hilo esperando, que aquí es el de `atiende`.
 
 Esta prueba hace dos encargos, uno que se adelanta y otro que espera al recolector:
 

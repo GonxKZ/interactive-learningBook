@@ -102,11 +102,11 @@ Como no quedan grises, el recolector da la búsqueda por terminada, y `c`, que s
 
 Para eso han tenido que pasar dos cosas. En el paso 2, un objeto negro empieza a apuntar a uno blanco, y en el 3 desaparece el camino por el que el recolector iba a llegar a ese blanco. Con una sola no pasa nada malo. Es un orden de 33 en un ejemplo de tres objetos, pero en un servidor que cambia millones de flechas por segundo acabaría saliendo, y el fallo se vería mucho después y en otro sitio.
 
-La lámina tiene los tres objetos justo después del paso 2. Toca `b`, `c` y las dos flechas, prueba las situaciones que se cuentan en cada uno y busca en qué momento se podía haber evitado y quién tendría que haber hecho algo.
+La lámina tiene los tres objetos justo después del paso 2. Toca `b`, `c` y las dos flechas, prueba las situaciones que se cuentan en cada uno y busca en qué dos momentos se podía haber evitado.
 
 <Lamina id="lam-invariante-tricolor" />
 
-El recolector no podía hacer nada, porque cuando mira `b` la flecha todavía no está, y cuando mira `a` ya no está. Lo que ha pasado entre medias solo lo sabe el programa, que tiene dos ocasiones de avisar, al poner la flecha nueva y al quitar la vieja. Las dos valen, y cada una da un recolector distinto.
+El recolector no podía hacer nada, porque cuando mira `b` la flecha todavía no está, y cuando mira `a` ya no está. Lo que ha pasado entre medias solo lo sabe el programa, y es él quien tiene que avisar.
 
 ## Una regla que hay que mantener
 
@@ -130,7 +130,7 @@ En la introducción cuentan que el ejercicio había sido instructivo y a ratos h
 
 <Desarrolla tema="actualizacion-incremental" />
 
-Un aviso así va pegado a cada escritura de una referencia, y es una <T id="barrera-de-escritura">barrera de escritura</T> como la que apunta los punteros de viejos a jóvenes. La de Dijkstra mira la flecha nueva. En el programa son estas funciones, que reciben a dónde llevaba la flecha antes y a dónde lleva después, y devuelven a quién hay que pintar:
+El programa puede avisar en dos momentos, al poner la flecha nueva y al quitar la vieja. Los dos valen, y cada uno da un recolector distinto. El aviso va pegado a cada escritura de una referencia, y es una <T id="barrera-de-escritura">barrera de escritura</T> como la que apunta los punteros de viejos a jóvenes. La de Dijkstra mira la flecha nueva. En el programa son estas funciones, que reciben a dónde llevaba la flecha antes y a dónde lleva después, y devuelven a quién hay que pintar:
 
 <Codigo ejemplo="recoleccion-concurrente/ordenes" archivo="ordenes.py" region="barreras" />
 

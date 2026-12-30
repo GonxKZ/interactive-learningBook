@@ -131,6 +131,18 @@ for (const { donde, opciones } of SITIOS) {
       expect(await cuantos()).toEqual([pocos, pocos, pocos]);
     });
 
+    test('al escribir otros números, la cuenta de antes se para donde esté', async ({ page }) => {
+      await probar(page);
+      await huecoDe(page, 'b').press('Enter');
+      const paso = pasos(page).nth(1);
+      await expect(paso).toHaveAttribute('aria-current', 'step', { timeout: 20_000 });
+      await huecoDe(page, 'a').fill('48');
+      // Más de lo que se queda la cuenta en cada paso para que dé tiempo a leerlo.
+      const letras = (await paso.textContent())?.length ?? 0;
+      await page.waitForTimeout(2000 + letras * 48);
+      await expect(paso).toHaveAttribute('aria-current', 'step');
+    });
+
     test('también cuenta al tocar fuera del hueco, y pasar de uno a otro no cuenta todavía', async ({
       page,
     }) => {
@@ -376,6 +388,19 @@ test('si no llega lo que hace falta para contar, se dice, y después se puede vo
   await expect(titulo(page)).toHaveText('De 48 y 18 a 6');
 });
 
+/** Se cumple cuando el dibujo deja de moverse. Aquí lo pinta el procesador, y cada imagen suya tarda cientos de milisegundos. */
+const quieto = (): Promise<void> =>
+  new Promise((listo) => {
+    let [seguidas, antes] = [0, performance.now()];
+    const otra = (ahora: number): void => {
+      seguidas = ahora - antes < 40 ? seguidas + 1 : 0;
+      antes = ahora;
+      if (seguidas < 20) requestAnimationFrame(otra);
+      else listo();
+    };
+    requestAnimationFrame(otra);
+  });
+
 /**
  * Con el procesador cuatro veces más lento, y pintando con él: es el peor caso, porque la primera imagen del dibujo
  * compite con lo que se lee. Lo primero que cambia es «Contar», que se ve pulsado, y después el título, con la respuesta.
@@ -405,8 +430,8 @@ test('desde Intro hasta el primer cambio pasan menos de 50 milisegundos, y la re
     await huecoDe(page, 'b').fill(String(b));
     // Nadie escribe otros dos números antes de que se vea la cuenta anterior.
     await expect(caso(page).locator('form')).not.toHaveAttribute('data-pulsado');
-    // Si el dibujo no para de moverse, el navegador nunca está libre: se espera un segundo como mucho.
-    await page.evaluate(() => new Promise((listo) => requestIdleCallback(listo, { timeout: 1000 })));
+    // Al escribir se ha dejado de contar. Quien lee tarda en acabar más que el dibujo en llegar adonde iba.
+    await page.evaluate(quieto);
     const cuenta = await page.evaluateHandle(() => {
       const [form, h3] = ['form', 'h3'].map((cual) =>
         document.querySelector(`[data-caso-de="la-cuenta"] ${cual}`),

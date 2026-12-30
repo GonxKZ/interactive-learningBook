@@ -1477,6 +1477,11 @@ export function prepararLevantable(raiz: HTMLElement): void {
   for (const palabra of document.querySelectorAll<HTMLElement>('[data-senala], [data-caso]'))
     if (laminaDe(palabra) === raiz.dataset['lamina']) atender(lamina, huecos, raiz, palabra);
   for (const relato of raiz.querySelectorAll<HTMLElement>('[data-caso-de]')) atenderPasos(lamina, relato);
+  // Quien escribe otros números ya no sigue la cuenta de antes. Se para donde esté: con el dibujo quieto, las teclas y la
+  // cuenta nueva se ven en el acto.
+  raiz.addEventListener('input', () => {
+    lamina.callar();
+  });
   for (const boton of raiz.querySelectorAll<HTMLElement>('[data-con-otros]'))
     boton.addEventListener('click', () => {
       const { conOtros: caso = '' } = boton.dataset;

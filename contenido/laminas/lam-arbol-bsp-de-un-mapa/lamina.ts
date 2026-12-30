@@ -344,6 +344,30 @@ const lamina: Lamina = {
       hacia: 'rombo',
       explicacion: 'Desde la esquina, el pilar cuadrado tapa parte del rombo.',
     },
+    {
+      tipo: 'describe',
+      desde: 'cara',
+      hacia: 'delante',
+      explicacion: 'El lado al que señala el palito es el que se llama delante.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'cuenta',
+      hacia: 'detras',
+      explicacion: 'Si da menos de cero, el ojo está en este lado, y es la rama por la que se baja primero.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'raiz',
+      hacia: 'nodo-b',
+      explicacion: 'A corta el mapa entero, y B, lo que ha quedado detrás de A.',
+    },
+    {
+      tipo: 'posee',
+      desde: 'raiz',
+      hacia: 'vacio',
+      explicacion: 'Delante de A no hay ninguna pared, así que esa rama acaba en un hueco.',
+    },
   ],
   recorridos: [
     {

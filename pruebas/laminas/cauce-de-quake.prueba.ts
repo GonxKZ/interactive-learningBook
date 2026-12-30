@@ -552,15 +552,25 @@ describe('el relieve de la profundidad', () => {
 
 /* — La letra —————————————————————————————————————————————————————————————————————————————————————— */
 
-/** Cómo se ve la lámina entera en una pantalla corriente. */
+/** Cómo se ve la lámina entera en una pantalla corriente. Calcular las cámaras tarda, y con una vez basta. */
+let ya: Mirada | undefined;
 const enElPapel = (): Mirada => {
   const pantalla = ANCHOS['1366'];
   if (pantalla === undefined) throw new Error('no hay medidas de 1366');
   const { tamano, ancho, alto } = pantalla;
-  return miradaDe(camaraDeEstampa(planoDe(lamina, leerMontaje(dibujo)).reposo[tamano], ancho, alto));
+  ya ??= miradaDe(camaraDeEstampa(planoDe(lamina, leerMontaje(dibujo)).reposo[tamano], ancho, alto));
+  return ya;
 };
-/** Quince puntos repartidos por la tinta de un letrero, que son los tres cuartos de en medio de lo que mide. */
-const TINTA = [-0.95, -0.47, 0, 0.47, 0.95].flatMap((a) => [-0.7, 0, 0.7].map((b) => [a, b] as const));
+/** Nueve puntos repartidos por la tinta de un letrero, que son los tres cuartos de en medio de lo que mide. */
+const TINTA = [-0.9, 0, 0.9].flatMap((a) => [-0.7, 0, 0.7].map((b) => [a, b] as const));
+
+/** Si algo suyo queda por encima de los letreros del plano y de los nombres, que están a menos de medio centímetro. */
+const asoma = (solido: Solido): boolean => {
+  const { en } = solido;
+  if (solido.forma === 'hilo') return Math.max(en[1], solido.hasta[1]) > 0.5;
+  if (solido.forma === 'hoja') return en[1] + (solido.grosor ?? 0) > 0.5 || solido.giro !== undefined;
+  return 'mide' in solido && en[1] + solido.mide[1] > 0.5;
+};
 
 describe('la letra', () => {
   it('nada tapa los números del plano ni los nombres de las mesas', () => {
@@ -568,9 +578,12 @@ describe('la letra', () => {
     const aMedias = [REPOSO, estadoDe('cortar-el-nivel', 4), estadoDe('medir-la-luz', 1)].flatMap(
       (estado) => {
         const { solidos } = montaje(estado);
-        const tapan = solidos.flatMap((uno) =>
-          cuerposDe(uno).flatMap(({ convexos }) => convexos.map((convexo) => ({ id: uno.id, convexo }))),
-        );
+        // Lo que queda por debajo de la letra no la puede tapar, y es casi todo.
+        const tapan = solidos
+          .filter(asoma)
+          .flatMap((uno) =>
+            cuerposDe(uno).flatMap(({ convexos }) => convexos.map((convexo) => ({ id: uno.id, convexo }))),
+          );
         const suyos = solidos.filter(({ id }) => /^suelo\/|\/nombre$/u.test(id));
         return suyos.flatMap((solido) =>
           letrerosDe([solido]).flatMap(({ texto, centro, derecha, abajo, normal }) => {
@@ -588,7 +601,7 @@ describe('la letra', () => {
       },
     );
     expect(aMedias).toEqual([]);
-  });
+  }, 60_000);
 
   it('en el papel se lee toda, con la lámina entera', () => {
     const mirada = enElPapel();

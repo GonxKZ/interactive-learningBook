@@ -20,12 +20,20 @@ const seParte = (etiqueta: Element): boolean =>
   !etiqueta.matches('.ed-f, button') &&
   Object.keys(etiqueta instanceof HTMLElement ? etiqueta.dataset : {}).length === 0;
 
-/** Las etiquetas que envuelven un texto, de fuera adentro, sin contar el párrafo. */
-function envoltorios(texto: Node, parrafo: Element): readonly Element[] {
+/** Las etiquetas que quedan abiertas en un sitio, un texto o una de ellas, de fuera adentro y sin contar el párrafo. */
+function envoltorios(sitio: Node, parrafo: Element): readonly Element[] {
   const suyos: Element[] = [];
-  for (let uno = texto.parentElement; uno !== null && uno !== parrafo; uno = uno.parentElement)
-    suyos.unshift(uno);
+  let uno = sitio instanceof Element ? sitio : sitio.parentElement;
+  for (; uno !== null && uno !== parrafo; uno = uno.parentElement) suyos.unshift(uno);
   return suyos;
+}
+
+/** Si delante de un sitio no hay nada escrito, desde el principio de una etiqueta. */
+function nadaDelante(etiqueta: Element, sitio: Range): boolean {
+  const delante = document.createRange();
+  delante.setStart(etiqueta, 0);
+  delante.setEnd(sitio.startContainer, sitio.startOffset);
+  return delante.toString().trim() === '';
 }
 
 /** El primer sitio del párrafo que cae detrás de una página, al principio de una palabra. */
@@ -60,17 +68,21 @@ function dondeAcaba(parrafo: Element, pasa: (letra: Range) => boolean): Range | 
   if (antes === 0 || nodo === undefined || lugar === undefined) return null;
   const corte = document.createRange();
   corte.setStart(nodo, lugar);
-  const entera = envoltorios(nodo, parrafo).find((etiqueta) => !seParte(etiqueta));
+  // Lo que no se parte pasa entero. Lo que empieza justo ahí, también: de un enlace quedaría aquí un trozo sin letras, y el
+  // tabulador se pararía en él.
+  const entera = envoltorios(nodo, parrafo).find(
+    (etiqueta) => !seParte(etiqueta) || nadaDelante(etiqueta, corte),
+  );
   if (entera !== undefined) corte.setStartBefore(entera);
   corte.setEnd(parrafo, parrafo.childNodes.length);
-  return corte;
+  return nadaDelante(parrafo, corte) ? null : corte;
 }
 
 /** Parte un párrafo por la primera línea que `pasa` de la página. Devuelve su segunda mitad, que aún no está puesta. */
 export function partirParrafo(parrafo: HTMLElement, pasa: (letra: Range) => boolean): HTMLElement | null {
   const corte = dondeAcaba(parrafo, pasa);
   if (corte === null) return null;
-  const partidas = corte.startContainer instanceof Text ? envoltorios(corte.startContainer, parrafo) : [];
+  const partidas = envoltorios(corte.startContainer, parrafo);
   const segunda = parrafo.cloneNode(false);
   if (!(segunda instanceof HTMLElement)) return null;
   segunda.removeAttribute('id');

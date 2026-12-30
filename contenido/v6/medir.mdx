@@ -160,8 +160,6 @@ Aquí están las sesenta medidas. Cada una es la media de mil llamadas. Elige un
 
 <Lamina id="lam-distribucion-de-tiempos" recorrido="una-vez-o-treinta" />
 
-En la segunda pareja B tarda veintitrés veces más que A. Al programa debieron de quitarle el procesador a mitad de la medida, y el contador siguió corriendo mientras lo usaba otro. En la quinta gana B por un 8 %.
-
 El orden en que se mide también cuenta. Lo cómodo es medir treinta veces A y luego treinta veces B. Hemos hecho quinientas veces ese experimento, y otras quinientas barajando las sesenta medidas. Con las reglas de los dos apartados que vienen se decide en cada uno si alguna versión gana, y como son la misma no debería ganar casi nunca.
 
 <Salida ejemplo="medir/contra-si-mismo" paso="ordenes" />
@@ -174,7 +172,7 @@ Por eso los programas de este capítulo mezclan las versiones que comparan. La d
 
 <Desarrolla tema="minimo-mediana-y-media" />
 
-De sesenta medidas hay que sacar un número para cada versión. Con estas se ve que la media es delicada. La de B es 381 ciclos, y solo dos de sus treinta medidas llegan a tanto. Una sola, la de 4807, la ha subido desde 229.
+Con una pareja suelta se puede concluir cualquier cosa. En la segunda B tarda veintitrés veces más que A, y en la quinta gana B por un 8 %. De las sesenta medidas hay que sacar un número para cada versión, y con estas se ve que la media es delicada. La de B es 381 ciclos, y solo dos de sus treinta medidas llegan a tanto. La ha subido desde 229 una sola, la de 4807, que es la de esa segunda pareja. Al programa debieron de quitarle el procesador a mitad de la medida, y el contador siguió corriendo mientras lo usaba otro.
 
 En el curso del MIT hacen esta pregunta. Mides cien veces un programa que siempre hace lo mismo, en un ordenador con algo de ruido de fondo. ¿Qué número representa mejor lo que tarda el programa? Responden que el mínimo, porque el ruido solo puede sumar tiempo, y la medida más pequeña es la que menos ruido lleva <F id="mit-6172-2018-lec10" en="diap. 28 y 29" />.
 

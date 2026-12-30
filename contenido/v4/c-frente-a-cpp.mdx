@@ -228,7 +228,7 @@ Como compila, se puede ejecutar. Supón que `area` trabaja con dos `double` y qu
 
 <Lamina id="lam-c-y-cpp-se-solapan" recorrido="area" />
 
-Sale 0. Quien llama deja los enteros en unos registros y `area` busca sus `double` en otros, como se cuenta en <C id="llamadas-y-pila">Llamar y volver</C>, y en todo el camino nadie ha comparado una cosa con la otra. Ese 0 son restos de una cuenta anterior, y para la norma es comportamiento indefinido <F id="07-spec-2018-wg14-c17-n2310" en="§6.5.2.2, párr. 6" />. Con los tipos escritos entre los paréntesis, el compilador convierte los dos números antes de llamar y sale 12.
+Sale 0. Quien llama deja los enteros en unos registros y `area` busca sus `double` en otros, como se cuenta en <C id="llamadas-y-pila">Llamar y volver</C>, así que multiplica lo que hubiera quedado en ellos de antes. En todo el camino nadie ha comparado una cosa con la otra, y para la norma es comportamiento indefinido <F id="07-spec-2018-wg14-c17-n2310" en="§6.5.2.2, párr. 6" />. Con los tipos escritos entre los paréntesis, el compilador convierte los dos números antes de llamar y sale 12.
 
 En C++, `int area();` es una función sin parámetros, y llamarla con un 3 es un error:
 
@@ -288,7 +288,7 @@ El array vive en la pila, que en Linux suele llegar hasta 8 MiB. ¿Cuántos `int
 
 <Lamina id="lam-c-y-cpp-se-solapan" recorrido="tres-millones" />
 
-Con dos millones se queda casi llena y con tres el programa muere en la línea que declara el array, sin que haya forma de preguntar antes si cabe, y por eso en C++ se usa un `std::vector`, que pide la memoria en otro sitio y puede decir que no la hay. Desde C11, un compilador de C tampoco está obligado a tener arrays así <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.10.4, párr. 1" />. Sí tiene que admitirlos como parámetro, `int mapa[filas][columnas]`, que en C++ no compila de ninguna manera en GCC.
+Con dos millones se queda casi llena y con tres el programa muere al llegar al array, sin que haya forma de preguntar antes si cabe, y por eso en C++ se usa un `std::vector`, que pide la memoria en otro sitio y puede decir que no la hay. Desde C11, un compilador de C tampoco está obligado a tener arrays así <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.10.4, párr. 1" />. Sí tiene que admitirlos como parámetro, `int mapa[filas][columnas]`, que en C++ no compila de ninguna manera en GCC.
 
 La segunda es dar los valores de una `struct` diciendo el nombre de cada uno. C++20 la copió, con una condición:
 
@@ -308,7 +308,7 @@ La tercera es el *literal compuesto*, una `struct` escrita donde se usa, sin dar
 
 En C es un objeto como otro cualquiera y dura hasta el final del bloque <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.6" />, así que se puede pasar su dirección. En C++, `punto{1, 2}` crea un temporal que desaparece al acabar la línea, y como no te deja quedarte con su dirección, los dos compiladores rechazan este programa.
 
-## Lo que solo existe en C
+## `restrict` y `_Generic` no han salido de C
 
 <Desarrolla tema="solo-en-c" />
 

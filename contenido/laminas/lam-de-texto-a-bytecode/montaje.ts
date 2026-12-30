@@ -318,9 +318,9 @@ interface Puesto {
 }
 
 /** El árbol con el nombre de cada nodo. Se cuentan en el orden en que se leen en el texto. */
-function conNombres([pone, ...hijos]: Nodo): Puesto {
+function conNombres([pone, hijos = []]: Nodo): Puesto {
   const cuantos = { c: 0, r: 0 };
-  const poner = ([escrito, ...suyos]: Nodo, grupo: 'c' | 'r', padre: Cual | null): Puesto => {
+  const poner = ([escrito, suyos = []]: Nodo, grupo: 'c' | 'r', padre: Cual | null): Puesto => {
     const { dice, oro } = leer(escrito);
     // Los signos van entre sus dos lados. Las palabras, delante de lo que llevan.
     const enMedio = suyos.length === 2;
@@ -346,7 +346,7 @@ function conNombres([pone, ...hijos]: Nodo): Puesto {
     oro,
     padre: null,
     hijos: hijos.map((hijo) => {
-      const [suyo, condicion, ...cuerpo] = hijo;
+      const [suyo, [condicion, ...cuerpo] = []] = hijo;
       return suyo === 'if' && condicion !== undefined
         ? {
             id: 'if',
@@ -682,7 +682,7 @@ function elGrafoDe(
       const queda = instrucciones.findIndex(([, , , , era]) => era === i);
       const antes = secuencia[i] ?? '';
       const [ahora] = instrucciones[queda] ?? [antes];
-      const esConstante = /LOAD_CONST/u.test(antes) || /LOAD_(?:SMALL_INT|CONST)/u.test(ahora);
+      const esConstante = antes.includes('LOAD_CONST') || /LOAD_(?:SMALL_INT|CONST)/u.test(ahora);
       if (arreglado === true && vive) {
         if (queda < 0) continue;
         poner(i, ahora);

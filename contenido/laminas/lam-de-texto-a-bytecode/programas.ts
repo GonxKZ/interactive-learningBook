@@ -8,7 +8,8 @@
 /** Las piezas de una línea. Las que no tienen letra son `entra` y `sale`, del sangrado, `fin` de línea y `acaba`, del archivo. */
 export type Fila = readonly string[];
 
-export type Nodo = readonly [pone: string, ...hijos: readonly Nodo[]];
+/** Lo que pone un nodo del árbol y los que cuelgan de él. */
+export type Nodo = readonly [pone: string, hijos?: readonly Nodo[]];
 
 export type Instruccion = readonly [
   nombre: string,
@@ -98,8 +99,16 @@ export const COMPILADOS = {
     ],
     arbol: [
       'def mitad',
-      ['if', ['>', ['x'], ['«*»', ['«2»'], ['«3»']]], ['return', ['/', ['x'], ['2']]]],
-      ['return', ['0']],
+      [
+        [
+          'if',
+          [
+            ['>', [['x'], ['«*»', [['«2»'], ['«3»']]]]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
     ],
     nombres: ['x: suya'],
     secuencia: [
@@ -167,8 +176,16 @@ export const COMPILADOS = {
     ],
     arbol: [
       'def mitad',
-      ['if', ['>', ['x'], ['«*»', ['«2»'], ['«3»']]], ['return', ['/', ['x'], ['2']]]],
-      ['return', ['0']],
+      [
+        [
+          'if',
+          [
+            ['>', [['x'], ['«*»', [['«2»'], ['«3»']]]]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
     ],
     nombres: ['x: suya'],
     secuencia: [
@@ -230,8 +247,16 @@ export const COMPILADOS = {
     ],
     arbol: [
       'def mitad',
-      ['if', ['>', ['x'], ['«*»', ['«2»'], ['«3»']]], ['return', ['/', ['x'], ['2']]]],
-      ['return', ['0']],
+      [
+        [
+          'if',
+          [
+            ['>', [['x'], ['«*»', [['«2»'], ['«3»']]]]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
     ],
     nombres: ['x: suya'],
     secuencia: [
@@ -293,8 +318,16 @@ export const COMPILADOS = {
     ],
     arbol: [
       'def mitad',
-      ['if', ['«*»', ['«>»', ['«x»'], ['«2»']], ['«3»']], ['return', ['/', ['x'], ['2']]]],
-      ['return', ['0']],
+      [
+        [
+          'if',
+          [
+            ['«*»', [['«>»', [['«x»'], ['«2»']]], ['«3»']]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
     ],
     nombres: ['x: suya'],
     secuencia: [
@@ -360,7 +393,19 @@ export const COMPILADOS = {
       ['entra', 'return', 'x', '/', '2', 'fin'],
       ['sale', 'return', '0', 'fin', 'sale', 'acaba'],
     ],
-    arbol: ['def mitad', ['if', ['>', ['x'], ['«6»']], ['return', ['/', ['x'], ['2']]]], ['return', ['0']]],
+    arbol: [
+      'def mitad',
+      [
+        [
+          'if',
+          [
+            ['>', [['x'], ['«6»']]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
+    ],
     nombres: ['x: suya'],
     secuencia: [
       'RESUME',
@@ -419,8 +464,16 @@ export const COMPILADOS = {
     ],
     arbol: [
       'def mitad',
-      ['if', ['>', ['x'], ['«*»', ['«2»'], ['«4»']]], ['return', ['/', ['x'], ['2']]]],
-      ['return', ['0']],
+      [
+        [
+          'if',
+          [
+            ['>', [['x'], ['«*»', [['«2»'], ['«4»']]]]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
     ],
     nombres: ['x: suya'],
     secuencia: [
@@ -482,8 +535,16 @@ export const COMPILADOS = {
     ],
     arbol: [
       'def mitad',
-      ['if', ['>', ['«y»'], ['*', ['2'], ['3']]], ['return', ['/', ['x'], ['2']]]],
-      ['return', ['0']],
+      [
+        [
+          'if',
+          [
+            ['>', [['«y»'], ['*', [['2'], ['3']]]]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
     ],
     nombres: ['x: suya', '«y: de fuera»'],
     secuencia: [
@@ -545,8 +606,16 @@ export const COMPILADOS = {
     ],
     arbol: [
       'def mitad',
-      ['if', ['>', ['x'], ['«/»', ['«2»'], ['«0»']]], ['return', ['/', ['x'], ['2']]]],
-      ['return', ['0']],
+      [
+        [
+          'if',
+          [
+            ['>', [['x'], ['«/»', [['«2»'], ['«0»']]]]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
     ],
     nombres: ['x: suya'],
     secuencia: [
@@ -612,8 +681,16 @@ export const COMPILADOS = {
     ],
     arbol: [
       'def mitad',
-      ['if', ['>', ['x'], ['«*»', ['«100»'], ['«3»']]], ['return', ['/', ['x'], ['2']]]],
-      ['return', ['0']],
+      [
+        [
+          'if',
+          [
+            ['>', [['x'], ['«*»', [['«100»'], ['«3»']]]]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
     ],
     nombres: ['x: suya'],
     secuencia: [
@@ -675,8 +752,16 @@ export const COMPILADOS = {
     ],
     arbol: [
       'def mitad',
-      ['if', ['«*»', ['«*»', ['«x»'], ['«2»']], ['«3»']], ['return', ['/', ['x'], ['2']]]],
-      ['return', ['0']],
+      [
+        [
+          'if',
+          [
+            ['«*»', [['«*»', [['«x»'], ['«2»']]], ['«3»']]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
     ],
     nombres: ['x: suya'],
     secuencia: [
@@ -744,8 +829,16 @@ export const COMPILADOS = {
     ],
     arbol: [
       'def mitad',
-      ['if', ['*', ['«*»', ['«2»'], ['«3»']], ['x']], ['return', ['/', ['x'], ['2']]]],
-      ['return', ['0']],
+      [
+        [
+          'if',
+          [
+            ['*', [['«*»', [['«2»'], ['«3»']]], ['x']]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+        ['return', [['0']]],
+      ],
     ],
     nombres: ['x: suya'],
     secuencia: [
@@ -807,7 +900,18 @@ export const COMPILADOS = {
       ['entra', 'return', 'x', '/', '2', 'fin'],
       ['sale', 'sale', 'acaba'],
     ],
-    arbol: ['def mitad', ['if', ['>', ['x'], ['«*»', ['«2»'], ['«3»']]], ['return', ['/', ['x'], ['2']]]]],
+    arbol: [
+      'def mitad',
+      [
+        [
+          'if',
+          [
+            ['>', [['x'], ['«*»', [['«2»'], ['«3»']]]]],
+            ['return', [['/', [['x'], ['2']]]]],
+          ],
+        ],
+      ],
+    ],
     nombres: ['x: suya'],
     secuencia: [
       'RESUME',
@@ -863,7 +967,13 @@ export const COMPILADOS = {
       ['entra', 'return', 'x', '/', '2', 'fin'],
       ['sale', 'return', '0', 'fin', 'sale', 'acaba'],
     ],
-    arbol: ['def mitad', ['if', ['«0»'], ['return', ['/', ['x'], ['2']]]], ['return', ['0']]],
+    arbol: [
+      'def mitad',
+      [
+        ['if', [['«0»'], ['return', [['/', [['x'], ['2']]]]]]],
+        ['return', [['0']]],
+      ],
+    ],
     nombres: ['x: suya'],
     secuencia: [
       'RESUME',

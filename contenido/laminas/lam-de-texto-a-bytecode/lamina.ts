@@ -229,6 +229,7 @@ const loQueSeGuarda: readonly Pieza[] = [
     categoria: 'implementacion',
     queEs: 'Sitio vacío detrás de algunas instrucciones. Detrás de la división hay cinco parejas de bytes.',
     porQue: 'Ahí apunta el intérprete lo que va viendo, para ir más deprisa la próxima vez.',
+    sinElla: 'Lo que averigua en una llamada tendría que volver a averiguarlo en la siguiente.',
     termino: 'cache-en-linea',
     cita: instruccion('`CACHE`'),
   },
@@ -917,7 +918,11 @@ const lamina: Lamina = {
           texto:
             'Al importarla todo coincide, y se da por bueno lo guardado. En el archivo pone `2 * 4`, y en los bytes hay un 6.',
         },
-        { pieza: 'guardado', texto: 'Se guarda otra vez un minuto después. La hora ya no es la misma.' },
+        {
+          pieza: 'guardado',
+          texto:
+            'Se guarda otra vez, ahora a las 10:37:02. Aquí sigue apuntada la hora de antes, y ya no coinciden.',
+        },
         { pieza: 'seis', texto: 'Entonces sí se compila, y hay un 8.' },
       ],
     },

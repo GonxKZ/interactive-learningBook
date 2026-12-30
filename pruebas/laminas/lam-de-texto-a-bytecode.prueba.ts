@@ -24,9 +24,16 @@ import medido from '../../ejemplos/cpython-en-marcha/compilar/resultados.json';
 
 /* ---- Lo que ha escrito CPython ---- */
 
-type Nodo = readonly [pone: string, linea: number, de: number, a: number, ...hijos: readonly Nodo[]];
+interface Nodo {
+  readonly pone: string;
+  readonly hijos: readonly Nodo[];
+}
+/** En la salida va lo que pone, su línea, sus dos columnas y, detrás, los nodos que cuelgan de él. */
 const Nodo: z.ZodType<Nodo> = z.lazy(() =>
-  z.tuple([z.string(), z.number(), z.number(), z.number()]).rest(Nodo).readonly(),
+  z
+    .tuple([z.string(), z.number(), z.number(), z.number()])
+    .rest(Nodo)
+    .transform(([pone, , , , ...hijos]) => ({ pone, hijos })),
 );
 const Cortado = z.object({
   programa: z.custom<Nombre>((uno) => typeof uno === 'string' && uno in PROGRAMAS),
@@ -79,7 +86,7 @@ const el = (id: string, estado: Estado): Solido => {
   return solido;
 };
 const pone = ({ impresos = [] }: Solido): string => impresos.map(({ texto }) => texto).join(' ');
-type Caja = Extract<Solido, { forma: 'caja' }>;
+type Caja = Extract<Solido, { readonly mide: V3 }>;
 /** Lo que todavía no ha salido del tablero es un punto que no se ve. */
 const estaFuera = (solido: Solido): solido is Caja => solido.forma === 'caja' && solido.mide[0] > 0.1;
 /** Las cajas que se ven y se llaman así con un número detrás, en el orden de ese número. */
@@ -185,16 +192,14 @@ describe.each(compilados.map((uno) => [uno.programa, uno] as const))(
         const [x, , fondo] = rama.hasta;
         return nodos.find(({ en }) => Math.hypot(en[0] - x, en[2] - fondo) < 0.5)?.id;
       };
-      type Leido = readonly [pone: string, ...hijos: readonly Leido[]];
-      const leer = (nodo: Solido): Leido => [
-        pone(nodo),
-        ...nodos
+      const leer = (nodo: Solido): Nodo => ({
+        pone: pone(nodo),
+        hijos: nodos
           .filter((otro) => padreDe(otro) === nodo.id)
           .toSorted((una, otra) => una.en[0] - otra.en[0])
           .map(leer),
-      ];
-      const sinSitio = ([dice, , , , ...hijos]: Nodo): Leido => [dice, ...hijos.map(sinSitio)];
-      expect(leer(el('nodo-def', estado))).toEqual(sinSitio(uno.arbol));
+      });
+      expect(leer(el('nodo-def', estado))).toEqual(uno.arbol);
     });
 
     it('las filas de la secuencia son las de CPython, y el salto lleva a la suya', () => {

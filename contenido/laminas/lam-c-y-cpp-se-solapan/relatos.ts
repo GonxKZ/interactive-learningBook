@@ -487,7 +487,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Con `-Wc++-compat` no sale ninguno de los seis',
         parrafos: [
           'Es una opción de GCC y de Clang para los programas de C, y dice lo que C++ no aceptaría. Avisa con [el `void*`](solo-c/malloc) y con [el `enum`](solo-c/color), y con los del tablero se calla, porque C++ los acepta.',
-          'De dos te enteras por otro lado. Del [`abs`](distinto/abs) avisa Clang siempre y GCC con `-Wextra`, y de [la función que no devuelve nada](distinto/return), los dos con `-Wall`.',
+          'De dos te enteras por otro lado, y Clang avisa de ellos sin que se lo pidas. GCC, compilando como C, necesita `-Wextra` para [el `abs`](distinto/abs) y `-Wall` para [la función que no devuelve nada](distinto/return).',
         ],
       },
       {

@@ -404,10 +404,10 @@ for (const ruta of RUTAS)
       await page.goto(`${servidor.origen}/libro/${nombre}/`);
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(enLaPagina);
+      // Una pestaña en blanco para comparar las fotos sin tocar el libro.
       const banco = await context.newPage();
-      await banco.goto(`${servidor.origen}/favicon.ico`).catch(() => null);
-      await banco.setContent('<p>banco</p>');
       await banco.evaluate(comparar);
+      await page.bringToFront();
       const tocado = await page.evaluate(() => window.tocarTodo());
       const antes = await page.evaluate(() => window.comoEsta());
       const { hojas, pliegos } = await page.evaluate(() => window.aqui());
@@ -449,6 +449,7 @@ for (const ruta of RUTAS)
           pixeles.push(
             `pág. ${copia.cual} (${copia.clase} ${tecla}): ${cuantos} trozos distintos, en ${caja.join(' ')}`,
           );
+          if (pixeles.length <= 40) console.log(`   PÍXELES ${nombre} ${ventana.width} ${pixeles.at(-1) ?? ''}`);
           if (pixeles.length > 14) continue;
           const archivo = `${info.outputDir}/p${String(copia.cual).padStart(3, '0')}-${copia.clase.replaceAll(' ', '-')}-${tecla}`;
           await writeFile(`${archivo}-pagina.png`, buena);
@@ -461,7 +462,10 @@ for (const ruta of RUTAS)
           distintas,
           animadas: suyas,
         } = await page.evaluate((t) => window.levantarYMirar(t), tecla);
-        lineas.push(...distintas);
+        for (const una of distintas) {
+          lineas.push(una);
+          if (lineas.length <= 60) console.log(`   LÍNEA ${nombre} ${ventana.width} ${una}`);
+        }
         for (const una of suyas) animadas.add(una);
         for (const [i, una] of copias.entries()) {
           await page.evaluate((cual) => window.ensenar(cual), i);
@@ -525,8 +529,7 @@ for (const ruta of RUTAS)
       }
 
       console.log(`== ${nombre} ${ventana.width}: ${miradas} fotos miradas, ${pendientes.length} sin mirar`);
-      for (const una of lineas.slice(0, 60)) console.log(`   LÍNEA ${una}`);
-      for (const una of pixeles.slice(0, 40)) console.log(`   PÍXELES ${una}`);
+      console.log(`   ${lineas.length} líneas y ${pixeles.length} fotos distintas`);
       for (const una of animadas) console.log(`   SE ANIMA ${una}`);
       for (const una of golpes) console.log(`   GOLPES ${una}`);
       const cambia = (otro: readonly string[]): readonly string[] =>

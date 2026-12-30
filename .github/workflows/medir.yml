@@ -42,4 +42,5 @@ jobs:
           gh run download "$EJECUCION" -n libro -D bajado
           mkdir dist && tar --zstd -xf bajado/libro.tar.zst -C dist
           read -ra cuales <<<"$PAGINAS"
+          node --no-warnings letras-al-abrir.mts "${cuales[@]}"
           node --no-warnings perfil-al-abrir.mts "${cuales[@]}"

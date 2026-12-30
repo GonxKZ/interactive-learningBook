@@ -2,5 +2,28 @@
   "id": "rx-continuacion-jvm",
   "titulo": "Pararse a tres llamadas de profundidad, en bytecodes",
   "archivo": "Parada.java",
-  "capas": [{ "id": "bytecode", "genera": "bytecode-jvm" }]
+  "capas": [
+    {
+      "id": "bytecode",
+      "genera": "bytecode-jvm",
+      "opciones": "--add-exports java.base/jdk.internal.vm=ALL-UNNAMED"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "contiene": "33: invokestatic  #35",
+      "texto": "`baja` se llama a sí misma como cualquier otro método. No hay ninguna instrucción que la prepare para quedarse a medias."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "15: invokestatic  #27",
+      "texto": "La parada. También es una llamada corriente, y lo que hace falta para sacar los marcos de la pila está dentro del método al que se llama."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "18: pop",
+      "texto": "Por aquí se sigue la próxima vez que alguien llame a `run`."
+    }
+  ]
 }

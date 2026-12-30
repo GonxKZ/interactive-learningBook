@@ -52,6 +52,8 @@ export interface Estado {
   readonly enBytes?: boolean;
   /** Lo que se enciende, por el nombre de su pieza o por el suyo. */
   readonly mira?: readonly string[];
+  /** Lo que se mira a la vez que una pieza. En ese paso va con ella, y así la cámara deja que se vean las dos cosas. */
+  readonly junto?: { readonly con: string; readonly que: readonly string[] };
 }
 
 const HORA = '10:36:02';
@@ -75,8 +77,13 @@ const deSiempre = (mira: readonly string[] = [], mas: Partial<Estado> = {}): Est
 });
 
 const elRastro = (etapa: Etapa): Estado => hasta('como está', etapa, [], { rastro: true });
+/** Se ha llamado a la función, y en la pila hay lo que deja la instrucción de esa fila. Los valores que no están, están en ella. */
+const ejecutada = (fila: number, ...pila: readonly string[]): Partial<Estado> => ({
+  pila,
+  junto: { con: 'tamano-de-pila', que: [`bytes-${String(fila)}`, 'valor-0', 'valor-1', 'valor-2'] },
+});
 const conPila = (fila: number, ...pila: readonly string[]): Estado =>
-  deSiempre([`bytes-${String(fila)}`, `tira-de-${String(fila)}`], { pila });
+  deSiempre([`bytes-${String(fila)}`, `tira-de-${String(fila)}`], ejecutada(fila, ...pila));
 
 export const estadoDelPaso = pasosDe<Estado>({
   todas: (['texto', 'piezas', 'arbol', 'secuencia', 'cortado', 'arreglado', 'objeto'] as const).map((etapa) =>
@@ -104,13 +111,13 @@ export const estadoDelPaso = pasosDe<Estado>({
   'un-seis-a-mano': [
     hasta('con un 6', 'texto'),
     hasta('con un 6', 'secuencia', ['multiplicacion-en-la-secuencia']),
-    compilado('con un 6', ['constantes']),
+    compilado('con un 6', ['constantes', 'apunte-2', 'apunte-3']),
   ],
   'entre-cero': [
     hasta('entre cero', 'texto'),
     hasta('entre cero', 'con la cuenta', ['tira-2', 'tira-3', 'tira-4']),
     compilado('entre cero', ['tamano-de-pila']),
-    compilado('entre cero', ['bytes-4'], { pila: ['7', '2', '0'] }),
+    compilado('entre cero', ['bytes-4'], ejecutada(4, '7', '2', '0')),
     compilado('entre cero', ['marca'], { pila: ['7', '2', '0'], senala: { linea: 2, de: 11, a: 16 } }),
   ],
 
@@ -139,8 +146,8 @@ export const estadoDelPaso = pasosDe<Estado>({
     hasta('con paréntesis', 'texto'),
     hasta('con paréntesis', 'arbol', ['nodo-c1']),
     compilado('con paréntesis'),
-    compilado('con paréntesis', ['bytes-3', 'tira-de-3'], { pila: ['True'] }),
-    compilado('con paréntesis', ['bytes-5', 'tira-de-5'], { pila: ['3'] }),
+    compilado('con paréntesis', ['bytes-3', 'tira-de-3'], ejecutada(3, 'True')),
+    compilado('con paréntesis', ['bytes-5', 'tira-de-5'], ejecutada(5, '3')),
   ],
   'parentesis-de-mas': [
     hasta('con paréntesis de más', 'piezas', ['pieza-1-3', 'pieza-1-7']),
@@ -178,7 +185,7 @@ export const estadoDelPaso = pasosDe<Estado>({
         ...nodos.map((uno) => `nodo-${uno}`),
         ...Array.from({ length: filas - desde }, (_, i) => `fila-${String(desde + i)}`),
       ],
-      { filas },
+      { filas, junto: { con: 'secuencia', que: nodos.map((uno) => `nodo-${uno}`) } },
     ),
   ),
   'sin-el-ultimo-return': [
@@ -190,7 +197,9 @@ export const estadoDelPaso = pasosDe<Estado>({
   arreglar: [
     hasta('como está', 'cortado'),
     hasta('como está', 'sin el muerto', ['bloque-muerto']),
-    hasta('como está', 'con la cuenta', ['tira-2', 'tira-3', 'tira-4']),
+    hasta('como está', 'con la cuenta', ['tira-2', 'tira-3', 'tira-4'], {
+      junto: { con: 'cuenta-hecha', que: ['tira-2', 'tira-3'] },
+    }),
     hasta('como está', 'comparado', ['tira-5', 'tira-6']),
     hasta('como está', 'arreglado', ['tira-nueva']),
   ],
@@ -204,7 +213,9 @@ export const estadoDelPaso = pasosDe<Estado>({
   'cien-por-tres': [
     hasta('cien por tres', 'texto'),
     hasta('cien por tres', 'arreglado', ['cuenta-hecha']),
-    compilado('cien por tres', ['bytes-2', 'constante-1']),
+    compilado('cien por tres', ['bytes-2', 'constante-1'], {
+      junto: { con: 'constantes', que: ['bytes-2'] },
+    }),
   ],
   'contar-el-salto': [
     deSiempre(['salto-contado', 'tira-de-4']),

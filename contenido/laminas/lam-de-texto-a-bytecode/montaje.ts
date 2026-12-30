@@ -47,11 +47,12 @@ const leer = (escrito: string): { readonly dice: string; readonly oro: boolean }
   oro: escrito.startsWith('«'),
 });
 
-/** Lo mismo, antes de salir: un punto dentro del tablero. */
-const porSalir = (solido: Solido, desde: V3): Solido =>
-  solido.forma === 'caja'
-    ? { ...solido, en: desde, mide: [0.02, 0.02, 0.02], impresos: [], luz: 0, aparte: [0, 0, 0] }
-    : solido;
+/** Lo mismo, antes de salir: un punto dentro del tablero, que no es de ninguna pieza para que la cámara no lo busque. */
+function porSalir(solido: Solido, desde: V3): Solido {
+  if (solido.forma !== 'caja') return solido;
+  const { pieza: _, ...suyo } = solido;
+  return { ...suyo, en: desde, mide: [0.02, 0.02, 0.02], impresos: [], luz: 0, aparte: [0, 0, 0] };
+}
 const siEsta = (esta: boolean, solido: Solido, desde: V3): Solido =>
   esta ? solido : porSalir(solido, desde);
 
@@ -276,9 +277,11 @@ function lasPiezas({ suyo, esta, rastro = false, luz }: Situacion): readonly Sol
             ancho = 0.8,
           } = suyoEs ?? {};
           const pieza = esDelSangrado(clase) ? 'sangrado' : 'piezas';
+          // Si las cuatro flechas midieran lo mismo, al tocar el sangrado la cámara iría solo a una.
+          const alto = clase === 'sale' ? 0.5 : 0.55;
           return siEsta(
             suyoEs !== undefined && esta('piezas') && (oro || !rastro),
-            caja(id, pieza, en, [ancho, 0.55, 1], oro ? 'oro' : 'estaño', {
+            caja(id, pieza, en, [ancho, alto, 1], oro ? 'oro' : 'estaño', {
               tono: clase === 'pieza' ? 0 : -0.2,
               impresos: [letra(SIGNOS[que] ?? que, 1)],
               luz: luz(id, pieza),
@@ -439,8 +442,8 @@ function elArbol({ suyo, hecho, esta, rastro = false, luz }: Situacion): readonl
       const seVe = hay && nodo !== undefined && (deLaCuenta || !rastro);
       const padre =
         nodo?.padre === undefined || nodo.padre === null ? undefined : sitios?.get(nodo.padre)?.en;
-      const conRama =
-        seVe && padre !== undefined && !(rastro && !nodos.some((uno) => uno.id === nodo.padre && uno.oro));
+      const cuelgaDeLaCuenta = nodos.some((uno) => uno.id === nodo?.padre && uno.oro);
+      const conRama = seVe && padre !== undefined && (cuelgaDeLaCuenta || !rastro);
       const arriba: V3 = padre === undefined ? en : [padre[0], padre[1] + 0.12, padre[2] + 0.2];
       const abajo: V3 = [en[0], en[1] + 0.12, en[2] - 0.2];
       return [
@@ -461,7 +464,7 @@ function elArbol({ suyo, hecho, esta, rastro = false, luz }: Situacion): readonl
           : [
               {
                 id: `rama-${id}`,
-                pieza: 'arbol',
+                pieza: deLaCuenta && cuelgaDeLaCuenta ? pieza : 'arbol',
                 forma: 'hilo',
                 en: conRama ? abajo : enMedio,
                 hasta: conRama ? arriba : [enMedio[0], enMedio[1] + 0.01, enMedio[2]],
@@ -845,6 +848,10 @@ function duenaDe(
   return suya === undefined ? { k: 0 } : { suya, k: pareja - suya.pareja };
 }
 
+/** En el primer hueco va un contador, menos en el del salto. Es más oscuro y sobresale. */
+const conContador = (dice: string, k: number): boolean => k === 0 && !dice.startsWith('POP_JUMP');
+const altoDelHueco = (dice: string, k: number): number => (conContador(dice, k) ? 0.34 : 0.18);
+
 const escondido = (z: number): V3 => [CENTRO_DEL_GRAFO, 0.05, z];
 const xDelHueco = (k: number): number => COLUMNAS.huecos.x + (k + 0.5) * CASILLA;
 
@@ -894,9 +901,13 @@ function losBytes(
             `hueco-${n}-${String(k)}`,
             'huecos',
             [xDelHueco(k), TABLERO, z],
-            [CASILLA - 0.06, 0.18, TIRA.fondo],
+            [CASILLA - 0.06, altoDelHueco(dice, k), TIRA.fondo],
             'estaño',
-            { tono: k % 2 === 0 ? 0 : -0.2, luz: Math.max(luz('huecos'), debajo), ...SUBE },
+            {
+              tono: conContador(dice, k) ? -0.5 : k % 2 === 0 ? 0 : -0.2,
+              luz: Math.max(luz('huecos'), debajo),
+              ...SUBE,
+            },
           ),
           [xDelHueco(k), 0.05, z],
         ),
@@ -920,7 +931,7 @@ const lasContadas = (
       caja(
         `pareja-${String(n + 1)}`,
         'salto-contado',
-        [x, TABLERO + (k === 0 ? TIRA.alto : 0.18), z],
+        [x, TABLERO + (k === 0 ? TIRA.alto : altoDelHueco(suya?.dice ?? '', k - 1)), z],
         [k === 0 ? 1.2 : CASILLA - 0.06, 0.14, TIRA.fondo - 0.1],
         'papel',
         { impresos: [letra(String(n + 1), k === 0 ? 1 : 0.86)], luz: luz('cuenta'), ...SUBE },
@@ -969,9 +980,8 @@ function losApuntes(
   });
 }
 
-function elBytecode(situacion: Situacion): readonly Solido[] {
+function elBytecode(situacion: Situacion, escritas: readonly Escrita[]): readonly Solido[] {
   const { hecho, contando = false } = situacion;
-  const escritas = lasEscritas(situacion);
   const salto = escritas.find(({ dice }) => dice.startsWith('POP_JUMP'));
   const destino = hecho?.instrucciones.findIndex(([, , , , era]) => era !== null && era >= hecho.salta[1]);
   const primera = salto === undefined ? 0 : salto.pareja + 1 + salto.huecos;
@@ -989,10 +999,20 @@ const zDeTabla = (cual: keyof typeof TABLA, casilla: number): number =>
   zDeTira(0) + TABLA[cual] + casilla * 1.08;
 const CENTRO_DE_LAS_TABLAS = TABLAS.x + TABLAS.ancho / 2;
 
-function lasTablas({ hecho, esta, pila = [], rastro = false, luz }: Situacion): readonly Solido[] {
+function lasTablas(
+  { hecho, esta, pila, mira = [], rastro = false, luz }: Situacion,
+  escritas: readonly Escrita[],
+): readonly Solido[] {
   const hay = esta('objeto') && hecho !== null && !rastro;
   const { constantes = [], deFuera = [], pila: maximo = 0 } = hecho ?? {};
   const sale: V3 = [CENTRO_DEL_GRAFO, 0.05, zDeTira(5)];
+  /** La instrucción que se ejecuta. De su tira sale lo que pone en la pila, y en su tira se mete lo que saca. */
+  const enMarcha =
+    pila === undefined ? undefined : escritas.find(({ i }) => mira.includes(`bytes-${String(i)}`));
+  const fueraDeLaPila =
+    enMarcha === undefined
+      ? ([CENTRO_DE_LAS_TABLAS, 0.05, zDeTabla('pila', 0)] satisfies V3)
+      : escondido(enMarcha.z);
   const rotulo = (id: string, pieza: string, dice: string, z: number): Solido =>
     siEsta(
       hay,
@@ -1031,7 +1051,8 @@ function lasTablas({ hecho, esta, pila = [], rastro = false, luz }: Situacion): 
     // Se llena de delante hacia atrás, como una pila vista de pie.
     ...[0, 1, 2].flatMap((i): readonly Solido[] => {
       const z = zDeTabla('pila', maximo - i);
-      const valor = pila[i] ?? '';
+      const valor = pila?.[i] ?? '';
+
       return [
         siEsta(
           hay && i < maximo,
@@ -1055,7 +1076,7 @@ function lasTablas({ hecho, esta, pila = [], rastro = false, luz }: Situacion): 
             'cobre',
             { impresos: [letra(valor, 0.9)], ...SUBE },
           ),
-          [CENTRO_DE_LAS_TABLAS, 0.05, zDeTabla('pila', 0)],
+          fueraDeLaPila,
         ),
       ];
     }),
@@ -1071,6 +1092,7 @@ const fondoDelObjeto = (hecho: Compilado | null): number => {
 
 function elObjeto(situacion: Situacion): readonly Solido[] {
   const { hecho, esta, luz } = situacion;
+  const escritas = lasEscritas(situacion);
   const fondo = fondoDelObjeto(esta('objeto') ? hecho : null);
   return [
     caja(
@@ -1081,8 +1103,8 @@ function elObjeto(situacion: Situacion): readonly Solido[] {
       'laca',
       { luz: luz('objeto') * 0.5 },
     ),
-    ...elBytecode(situacion),
-    ...lasTablas(situacion),
+    ...elBytecode(situacion, escritas),
+    ...lasTablas(situacion, escritas),
   ];
 }
 
@@ -1167,7 +1189,7 @@ function elGuardado({ guardado, luz }: Situacion): readonly Solido[] {
 
 function todo(estado: Estado): readonly Solido[] {
   const situacion = situacionDe(estado);
-  return [
+  const solidos = [
     ...elTexto(situacion),
     ...lasPiezas(situacion),
     ...elArbol(situacion),
@@ -1177,6 +1199,9 @@ function todo(estado: Estado): readonly Solido[] {
     ...elObjeto(situacion),
     ...elGuardado(situacion),
   ];
+  const { junto } = estado;
+  if (junto === undefined) return solidos;
+  return solidos.map((solido) => (junto.que.includes(solido.id) ? { ...solido, pieza: junto.con } : solido));
 }
 
 const { pose: POSE } = conCamara(todo(REPOSO), { grados: 0, altura: 60 });

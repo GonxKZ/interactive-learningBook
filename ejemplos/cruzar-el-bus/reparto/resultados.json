@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/reparto",
+  "huella": "bbe3b8f7cfd1c9a995efb9ba4379ff07b79fd43e6185564e2f9a8641faed0b83",
+  "huellas": {
+    "manifiesto": "9f8d7cb15b3284b84abab7e9ab5f51189d107127e1b1c1541653b2e561e13766",
+    "archivos": [
+      {
+        "nombre": "reparto.cu",
+        "huella": "a92df8afe9c40b39443b745e574b36b23d7fcc3449cdd9eee1284af5a90035f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:56:57.837Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 82.41
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 reparto.cu -o reparto && ./reparto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                    dar  que lleguen    enterarse             \n     bytes     la orden    los datos    del final     todo, us\n         4          4.7          1.7          1.6          7.9\n      4096          5.0          2.0          1.7          8.7\n     65536          4.8         11.8          1.8         18.4\n   1048576          4.5         79.5          1.8         85.9\n",
+      "errores": ""
+    }
+  ]
+}

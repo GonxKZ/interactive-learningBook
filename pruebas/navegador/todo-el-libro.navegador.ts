@@ -23,19 +23,23 @@ for (const volumen of ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'])
     test(`todo el libro: ${volumen} a ${ventana.width}`, async ({ page }) => {
       test.setTimeout(1_380_000);
       const carpeta = new URL(`contenido/${volumen}/`, RAIZ);
-      const nombres = (await readdir(carpeta)).filter((uno) => uno.endsWith('.mdx')).toSorted();
+      const solo = process.env['SOLO'];
+      const nombres = (await readdir(carpeta))
+        .filter((uno) => uno.endsWith('.mdx') && (solo === undefined || uno === `${solo}.mdx`))
+        .toSorted();
+      test.skip(nombres.length === 0);
       const capitulos = Object.fromEntries(
         await Promise.all(
           nombres.map(async (uno) => [`${volumen}/${uno}`, await readFile(new URL(uno, carpeta), 'utf8')]),
         ),
       );
-      const { bien, avisos } = await construir(`todo-${volumen}`, capitulos, {
+      const { bien, avisos } = await construir(`todo-${volumen}${solo ?? ''}`, capitulos, {
         ...SIN_BIBLIOTECA,
         ESTRATOS_BORRADOR: '1',
       });
       expect(bien, avisos).toBe(true);
       const servidor = await servirCarpeta(
-        fileURLToPath(new URL(`.cache/construccion/todo-${volumen}/dist/`, RAIZ)),
+        fileURLToPath(new URL(`.cache/construccion/todo-${volumen}${solo ?? ''}/dist/`, RAIZ)),
       );
       const calcos = await Promise.all(
         Object.entries(CALCOS).map(async ([cual, ruta]) => {

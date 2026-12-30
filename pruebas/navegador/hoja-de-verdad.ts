@@ -198,14 +198,16 @@ export function enLaPagina(): void {
   type Linea = readonly [texto: string, x: number, y: number, donde: string];
   const lineasDe = (raiz: Element, x: number, y: number): Linea[] => {
     const lineas: Linea[] = [];
-    const recortes = new Map<Element, readonly DOMRect[] | null>();
-    const recorteDe = (de: Element | null): readonly DOMRect[] | null => {
-      if (de === null || de === raiz) return null;
+    /** Las cajas que recortan a cada elemento, la suya y las de fuera. Lo que se ve está dentro de todas. */
+    const recortes = new Map<Element, readonly (readonly DOMRect[])[]>();
+    const recortesDe = (de: Element | null): readonly (readonly DOMRect[])[] => {
+      if (de === null || de === raiz) return [];
       const suyo = recortes.get(de);
       if (suyo !== undefined) return suyo;
       const { overflowX, overflowY } = getComputedStyle(de);
       const recorta = overflowX !== 'visible' || overflowY !== 'visible';
-      const sale = recorta ? [...de.getClientRects()] : recorteDe(de.parentElement);
+      const fuera = recortesDe(de.parentElement);
+      const sale = recorta ? [[...de.getClientRects()], ...fuera] : fuera;
       recortes.set(de, sale);
       return sale;
     };
@@ -217,14 +219,15 @@ export function enLaPagina(): void {
       const texto = nodo.textContent?.trim().replace(/\s+/gu, ' ') ?? '';
       if (texto === '' || padre === null || padre.closest('.katex-mathml, style, script') !== null) continue;
       if (!padre.checkVisibility({ visibilityProperty: true })) continue;
-      const recorte = recorteDe(padre);
+      const suyos = recortesDe(padre);
       tramo.selectNodeContents(nodo);
       for (const { left, top, width, height } of tramo.getClientRects()) {
         if (width <= 1 || height <= 1) continue;
         const [cx, cy] = [left + width / 2, top + height / 2];
         if (
-          recorte !== null &&
-          !recorte.some((r) => cx > r.left && cx < r.right && cy > r.top && cy < r.bottom)
+          !suyos.every((cajas) =>
+            cajas.some((r) => cx > r.left && cx < r.right && cy > r.top && cy < r.bottom),
+          )
         )
           continue;
         const caja = padre.closest(

@@ -643,7 +643,13 @@ test.describe('con el dedo', () => {
     await expect(cuenta(page)).toHaveText(/^2 de /u);
     await conElDedo(atras(page));
     await expect(cuenta(page)).toHaveText(/^1 de /u);
-    // Con la lengüeta de una solapa pasa lo mismo.
+    // Si estuviera desactivado no haría nada, y entonces se pasa la del libro.
+    await sigue(page).evaluate((boton) => boton.toggleAttribute('disabled', true));
+    await conElDedo(sigue(page));
+    await expect(lugar).not.toHaveText(pagina);
+    await page.touchscreen.tap(3, 841);
+    await expect(lugar).toHaveText(pagina);
+    // Con la lengüeta de una solapa pasa lo mismo que con un botón.
     await page.locator(`${LAMINA} .linea-de-vuelta`).evaluate((linea) => {
       const solapa = document.createElement('details');
       solapa.append(document.createElement('summary'));
@@ -706,6 +712,30 @@ test('las hojas tapadas de una lámina no se llevan el tabulador desde otra pág
   await expect(page.locator('.paginas > p a:focus')).toBeInViewport();
   await expect(laPagina(page)).toHaveText(pagina);
 });
+
+for (const ventana of [
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1366, 768],
+] as const)
+  test(`el tabulador va siempre a algo que se ve, a ${ventana.join(' × ')}`, async ({ page }) => {
+    await preparar(page, ventana, 100);
+    // Se llega pasando hojas, y no hay nada enfocado.
+    await expect(page.locator(':focus')).toHaveCount(0);
+    await page.keyboard.press('Tab');
+    await expect(page.locator(`${LAMINA} :focus`)).toBeInViewport();
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
+    const deLaLamina = (await laPagina(page).textContent()) ?? '';
+    await page.keyboard.press('ArrowRight');
+    await expect(laPagina(page)).not.toHaveText(deLaLamina);
+    // Con mayúsculas, a lo último de antes. Los relatos que no se están leyendo también tienen enlaces, y no se ven.
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('main :focus')).toBeInViewport();
+    await expect(laPagina(page)).toHaveText(deLaLamina);
+  });
 
 test('al volver a la primera hoja con el teclado, el foco pasa a «sigue»', async ({ page }) => {
   await abrir(page, [1366, 768], 100);

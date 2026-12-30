@@ -50,7 +50,7 @@ const AJENOS =
  */
 function debajoDe(agarre: HTMLElement, { clientX, clientY }: MouseEvent): HTMLElement | null {
   const debajo = document.elementsFromPoint(clientX, clientY).find((uno) => !agarre.contains(uno));
-  const suyo = debajo?.closest('a[href], button, summary');
+  const suyo = debajo?.closest('a[href], button:not(:disabled), summary');
   return suyo instanceof HTMLElement ? suyo : null;
 }
 

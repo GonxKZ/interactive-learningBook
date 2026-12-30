@@ -5,7 +5,7 @@ import { tintaDe } from '../grabado/tinta.ts';
 import { por, suma } from '../montaje/algebra.ts';
 import { anchoDeLetra } from '../montaje/camara.ts';
 import type { Solido, V3 } from '../montaje/montaje.ts';
-import { daLaCara, letrerosDe } from './legible.ts';
+import { altoDeLetra, daLaCara, letrerosDe } from './legible.ts';
 import type { Letrero } from './legible.ts';
 import { apartados, quienTapa } from './llamadas.ts';
 import type { Mirada, Suelto } from './llamadas.ts';
@@ -21,18 +21,19 @@ function enLaTinta({ texto, letra, centro, derecha, abajo }: Letrero): (x: numbe
   return (x, y) => suma(centro, suma(por(haciaElLado, x), por(haciaAbajo, y * (sube + baja) - sube)));
 }
 
-/** Lo que ocupa en la lámina cada texto que se ve, entero o en parte. */
+/** Lo que ocupa en la lámina cada texto que se ve, entero o en parte. Los más pequeños que `minima` no se dibujan. */
 export function letrasALaVista(
   solidos: readonly Solido[],
   despiece: number,
   mirada: Mirada,
+  minima = 0,
 ): readonly Suelto[] {
   const { proyector } = mirada;
   const enSuSitio = apartados(solidos, despiece);
   const tapado = quienTapa(enSuSitio, mirada.ojo);
   return enSuSitio.flatMap((solido) =>
     letrerosDe([solido]).flatMap((uno): Suelto[] => {
-      if (!daLaCara(uno, mirada)) return [];
+      if (!daLaCara(uno, mirada) || altoDeLetra(uno, mirada) < minima) return [];
       const tinta = enLaTinta(uno);
       if (DE_LADO_A_LADO.every((x) => tapado(tinta(x, 0.5), solido))) return [];
       const puntos = [tinta(-1, 0), tinta(1, 0), tinta(1, 1), tinta(-1, 1)].map((p) => proyector(p));

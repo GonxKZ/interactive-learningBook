@@ -101,6 +101,19 @@ describe('lo que hay escrito en la lámina', () => {
     for (const una of delante) expect(cajas([tarjeta, una])).toHaveLength(1);
   });
 
+  it('la que es tan pequeña que no se dibuja no estorba', () => {
+    // Un renglón de cuerpo 1 mide diez puntos de alto, y su letra, 8,6.
+    const conLetraDe = (cuerpo: number): Solido => ({
+      ...tarjeta,
+      impresos: [{ texto: 'cuatro', en: [0, 0], cuerpo }],
+    });
+    const cuantas = (minima: number): readonly number[] =>
+      [0.8, 1, 1.2].map((cuerpo) => letrasALaVista([conLetraDe(cuerpo)], 0, desdeArriba, minima).length);
+    expect(cuantas(0)).toEqual([1, 1, 1]);
+    expect(cuantas(8)).toEqual([0, 1, 1]);
+    expect(cuantas(9)).toEqual([0, 0, 1]);
+  });
+
   it('lo que queda detrás del ojo no está en la lámina', () => {
     expect(cajas([{ ...tarjeta, en: [0, 200, 0] }])).toEqual([]);
   });

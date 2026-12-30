@@ -572,15 +572,17 @@ describe('la línea no tacha lo que hay escrito', () => {
     expect([345, 0, 15]).toContain(enGrados(llamada));
   });
 
-  it('pero antes tacha un letrero que pisa otra pieza o la tapa con el nombre', () => {
+  it('y antes pisa otra pieza, o la tapa con el nombre, que tachar un letrero', () => {
     const muros = [
       rectangulo('muro', [150, 205, 250, 300]),
       rectangulo('muro', [100, 150, 190, 300]),
       rectangulo('muro', [210, 150, 300, 300]),
     ];
     const llamada = conLetras([[191, 180, 209, 190]], pedir([200, 200]), [chip, ...muros]);
-    expect(enGrados(llamada)).toBe(270);
-    expect(llamada).toMatchObject({ pisa: 0, tapa: 0, tacha: 1 });
+    // Por arriba solo estorba el letrero, y por los demás lados, un muro.
+    expect(enGrados(llamada)).not.toBe(270);
+    expect(llamada?.tacha).toBe(0);
+    expect((llamada?.pisa ?? 0) + (llamada?.tapa ?? 0)).toBe(1);
   });
 
   it('donde ya estaba, solo si ahí no tacha nada', () => {

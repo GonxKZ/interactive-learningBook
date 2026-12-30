@@ -21,7 +21,7 @@ import { esquinasDelLetrero, laMasPequena, LEGIBLE, letrerosDe, letrerosDePieza 
 import type { Acercarse, Letrero } from './legible.ts';
 import { anclasDe, esquinasDe, miradaDe } from './llamadas.ts';
 import type { Ancla, Mirada } from './llamadas.ts';
-import type { Guion, Parada } from './recorrido.ts';
+import type { Parada } from './recorrido.ts';
 import { seguirLeyendo } from './seguir.ts';
 import type { Camara, EnElPaso } from './seguir.ts';
 
@@ -486,7 +486,6 @@ export function planoDe(
   const nombradasEn = (tamano: Tamano): ReadonlySet<IdPieza> => {
     const { cuantos, suplentes, letras } = NOMBRES[tamano];
     const cortas = dibujadas.filter((id) => Array.from(nombreDe(id)).length <= letras);
-    const candidatas = [...principales(cortas, comparar, cuantos + suplentes)];
     const nombrar = nombradorDe(enReposo.solidos, poseCorta(reposo[tamano]), tamano, nombreDe);
     /** De unas cuantas, las que no tienen un sitio limpio si se escriben todas. */
     const sinSitio = (cuales: readonly IdPieza[]): readonly IdPieza[] => {
@@ -497,6 +496,10 @@ export function planoDe(
       );
       return cuales.filter((id) => !limpios.has(id));
     };
+    // La que no cabe ni ella sola no va a caber con otras.
+    const candidatas = [...principales(cortas, comparar, cuantos + suplentes)].filter(
+      (id) => sinSitio([id]).length === 0,
+    );
     // Se quitan de una en una, empezando por la que menos importa: con una menos, a otra le puede quedar sitio.
     let elegidas = candidatas.slice(0, cuantos);
     for (let malas = sinSitio(elegidas); malas.length > 0; malas = sinSitio(elegidas))

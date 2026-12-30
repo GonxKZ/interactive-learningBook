@@ -37,6 +37,10 @@ export function desdeQueAncho(papel: number): (alto: number) => number | null {
   };
 }
 
+/** Lo que mide, en puntos de la estampa, el letrero más pequeño que llega a verse, si como mucho se enseña así de ancha. */
+export const menorQueSeImprime = (papel: number, hasta: number): number =>
+  (LEGIBLE * papel) / (ESCALONES.findLast((escalon) => escalon <= hasta) ?? hasta);
+
 /**
  * Lo que mide el letrero más pequeño que enseña una estampa de esa anchura, en píxeles. Va de `LEGIBLE` a un poco más:
  * con el mismo número, el motor enseña los mismos.

@@ -2,8 +2,9 @@
 import type { IdPieza } from '../compartido/identificadores.ts';
 import { camaraDeEstampa } from '../grabado/geometria.ts';
 import type { Pose, Solido } from '../montaje/montaje.ts';
+import { menorQueSeImprime } from './legible.ts';
 import { letrasALaVista } from './letras-a-la-vista.ts';
-import { anclasDe, bultosDe, colocar, miradaDe, sueltosDe } from './llamadas.ts';
+import { anclasDe, bultosDe, colocadorDe, miradaDe, sueltosDe } from './llamadas.ts';
 import type { Llamada, Pagina, Pedido } from './llamadas.ts';
 import type { Guion } from './recorrido.ts';
 
@@ -12,12 +13,14 @@ export type Tamano = 'ancho' | 'estrecho';
 interface Papel extends Pagina {
   /** Cuerpo de los nombres, como mucho. */
   readonly letra: number;
+  /** Lo más ancha que se enseña, en píxeles. Más allá no aparece ningún letrero nuevo. */
+  readonly hasta: number;
 }
 
 /** Una va de lado a lado del libro abierto y la otra, en una sola página. */
 export const PAPELES: Readonly<Record<Tamano, Papel>> = {
-  ancho: { ancho: 1240, alto: 404, borde: 4, pliegue: 26, punto: 3.3, letra: 26 },
-  estrecho: { ancho: 400, alto: 380, borde: 2, punto: 3.3, letra: 21 },
+  ancho: { ancho: 1240, alto: 404, borde: 4, pliegue: 26, punto: 3.3, letra: 26, hasta: 1600 },
+  estrecho: { ancho: 400, alto: 380, borde: 2, punto: 3.3, letra: 21, hasta: 720 },
 };
 
 /** Alto del renglón de un nombre y aire a sus lados, en veces la letra. Lo mismo dice `levantable.css`. */
@@ -43,9 +46,12 @@ export function nombradorDe(
 ): (piezas: readonly IdPieza[]) => readonly Llamada[] {
   const papel = PAPELES[tamano];
   const mirada = miradaDe(camaraDeEstampa(pose, papel.ancho, papel.alto));
-  const bultos = bultosDe(solidos, 0, mirada);
-  const sueltos = sueltosDe(solidos, 0, mirada);
-  const letras = letrasALaVista(solidos, 0, mirada);
+  const colocar = colocadorDe(
+    bultosDe(solidos, 0, mirada),
+    papel,
+    sueltosDe(solidos, 0, mirada),
+    letrasALaVista(solidos, 0, mirada, menorQueSeImprime(papel.ancho, papel.hasta)),
+  );
   const vistos = new Map<IdPieza, Pedido>();
   const pedidoDe = (pieza: IdPieza): Pedido => {
     const visto = vistos.get(pieza) ?? {
@@ -56,7 +62,7 @@ export function nombradorDe(
     vistos.set(pieza, visto);
     return visto;
   };
-  return (piezas) => colocar(piezas.map(pedidoDe), bultos, papel, sueltos, letras);
+  return (piezas) => colocar(piezas.map(pedidoDe));
 }
 
 const SOLO_EN = { ancho: 'a-lo-ancho', estrecho: 'en-estrecho' } as const;

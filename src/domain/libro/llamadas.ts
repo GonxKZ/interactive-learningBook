@@ -138,9 +138,17 @@ interface Puesto {
 const extremo = (puntos: readonly V3[], cual: (a: number, b: number) => number): V3 =>
   puntos.reduce((a, b): V3 => [cual(a[0], b[0]), cual(a[1], b[1]), cual(a[2], b[2])]);
 
+/** De cada dibujo, lo último que se puso en su sitio: por lo mismo se pregunta muchas veces seguidas. */
+const yaPuestos = new WeakMap<
+  readonly Solido[],
+  { readonly despiece: number; readonly puestos: readonly Puesto[] }
+>();
+
 function ponerlos(solidos: readonly Solido[], despiece: number): readonly Puesto[] {
+  const ya = yaPuestos.get(solidos);
+  if (ya?.despiece === despiece) return ya.puestos;
   const turnos = turnosDe(solidos);
-  return solidos.flatMap((solido) => {
+  const puestos = solidos.flatMap((solido) => {
     const suyo = huecoDe(solido);
     if (suyo.length === 0) return [];
     const { aparte, giro } = solido;
@@ -164,6 +172,8 @@ function ponerlos(solidos: readonly Solido[], despiece: number): readonly Puesto
       },
     ];
   });
+  yaPuestos.set(solidos, { despiece, puestos });
+  return puestos;
 }
 
 const enElMontaje = ({ en, giro }: Puesto, p: V3): V3 => suma(en, giro === null ? p : girar(p, giro));
@@ -465,11 +475,10 @@ const A_GUSTO = 2.2;
 /** Lo que se alarga una línea, en renglones, con tal de no pasar rozando otra pieza. */
 const ROZAR = 4;
 /**
- * Lo que cuesta tachar un texto. Más que cualquier rodeo, y menos que tapar una pieza con el nombre: por eso, a partir de
- * tres, da igual cuántos sean.
+ * Lo que cuesta estropear algo, siempre más que cualquier rodeo. Un nombre que tapa otra pieza se quita al pasar a ella, y
+ * una línea que la pisa la deja ver: lo peor es tachar un texto, que ya no se lee.
  */
-const TACHAR = 30;
-const DE_SOBRA = 3;
+const CUESTA = { tapar: 1e2, pisar: 1e4, tachar: 1e6 } as const;
 /** Lo que ocupa la línea a cada lado, con su borde blanco, y el punto en el que empieza. Lo mismo dice `levantable.css`. */
 const MEDIO_HALO = 2.5;
 const PUNTO = 4.1;
@@ -483,10 +492,12 @@ interface Dibujado {
   readonly sueltos: readonly Suelto[];
   /** Los textos impresos en las piezas, en el sitio en el que se ven. */
   readonly letras: readonly Suelto[];
+  readonly pagina: Pagina;
 }
 
 interface Propuesta extends Omit<Llamada, 'pisa' | 'tapa' | 'tacha'> {
   readonly ancla: Ancla;
+  /** Lo feo que queda, sin contar lo malo que sea su punto. */
   readonly fea: number;
 }
 
@@ -508,8 +519,7 @@ function proponer({ pieza, ancho, alto }: Pedido, ancla: Ancla, rumbo: Rumbo): P
     hasta,
     caja: [x0, y0, x0 + ancho, y0 + alto],
     // Mejor corta, mejor hacia arriba y mejor inclinada que tumbada. El seno de 180 grados no da cero justo.
-    fea:
-      Math.abs(lejos) * (lejos < 0 ? 1.4 : 1) + (dy > 1e-9 ? 0.7 : 0) + dx ** 4 * 1.2 + (ancla.peor ?? 0) * 3,
+    fea: Math.abs(lejos) * (lejos < 0 ? 1.4 : 1) + (dy > 1e-9 ? 0.7 : 0) + dx ** 4 * 1.2,
   };
 }
 
@@ -605,7 +615,7 @@ function pisadas(desde: Punto, hasta: Punto, { propios, ajenos, delante }: Terre
 }
 
 /** Si la línea pasa rozando otra pieza: a menos de `aire` por un lado o por el otro. */
-function roza({ desde, hasta }: Propuesta, terreno: Terreno, aire: number): boolean {
+function pasaRozando({ desde, hasta }: Propuesta, terreno: Terreno, aire: number): boolean {
   const [dx, dy] = [hasta[0] - desde[0], hasta[1] - desde[1]];
   const largo = Math.hypot(dx, dy) || 1;
   const [ux, uy] = [(dx / largo) * aire, (dy / largo) * aire];
@@ -661,6 +671,9 @@ export function tachados(desde: Punto, hasta: Punto, letras: readonly Suelto[], 
 const cubre = (caja: Rectangulo, otro: Suelto): boolean =>
   sePisan(caja, otro.caja) && Math.abs(area(recortar(enPuntos(caja), otro.contorno))) > 0.5;
 
+const tapaAlgo = ({ caja }: Propuesta, { bultos, sueltos }: Dibujado): boolean =>
+  bultos.some((bulto) => cubre(caja, bulto)) || sueltos.some((suelto) => cubre(caja, suelto));
+
 /** Las que tapa el nombre. La suya cuenta por tres: es la que hay que ver. */
 function tapadas({ caja, ancla }: Propuesta, { bultos, sueltos }: Dibujado): number {
   const tapa = new Set<string>();
@@ -685,91 +698,180 @@ function hastaElla([x, y]: Punto, contorno: readonly Punto[]): number {
 const PROBADAS = { deprisa: 14, despacio: 30 } as const;
 /** Lo que cuesta que un punto caiga en un texto, que ya lo tacha. Todos los demás van antes. */
 const EN_UN_TEXTO = 5;
+/** Lo que vale, en renglones de línea, cada décima que un punto es peor que otro. */
+const PEOR = 3;
 
-/** Un punto pegado a otra pieza, o a donde ya llega otra línea, no deja claro qué se nombra. */
-function despejadas(
-  { anclas, alto }: Pedido,
-  { bultos, letras }: Pick<Dibujado, 'bultos' | 'letras'>,
-  puestas: readonly Llamada[],
-  { punto }: Pagina,
-  cuantas: number = PROBADAS.deprisa,
-): readonly Ancla[] {
-  const medidas = anclas.map((ancla) => {
-    const { en, quien, peor = 0 } = ancla;
-    const alLado = bultos.reduce(
-      (menos, bulto) =>
-        bulto.quien === quien || estaDentro(bulto.contorno, en)
-          ? menos
-          : Math.min(menos, hastaElla(en, bulto.contorno)),
-      Infinity,
-    );
-    const otra = Math.min(...puestas.map(({ desde }) => Math.hypot(desde[0] - en[0], desde[1] - en[1])));
-    const enTexto = tachados(en, en, letras, punto) > 0 ? EN_UN_TEXTO : 0;
-    return {
-      ...ancla,
-      peor: peor + Math.max(0, 1 - alLado / alto) + Math.max(0, 1 - otra / (alto * 5)) + enTexto,
-    };
-  });
-  return medidas.toSorted((a, b) => a.peor - b.peor).slice(0, cuantas);
+/** Lo mira la primera vez que se pregunta por ello, y ya no vuelve a mirarlo. */
+function unaVez<Cosa>(mirar: () => Cosa): () => Cosa {
+  let visto: { readonly es: Cosa } | null = null;
+  return () => (visto ??= { es: mirar() }).es;
 }
 
-const cerrar = (una: Propuesta, defectos: Pick<Llamada, 'pisa' | 'tapa' | 'tacha'>): Llamada => {
-  const { ancla: _, fea: __, ...llamada } = una;
-  return { ...llamada, ...defectos };
-};
-const LIMPIA = { pisa: 0, tapa: 0, tacha: 0 } as const;
+/** Un sitio para un nombre y lo que estropea, que se mira según hace falta. */
+interface Salida extends Propuesta {
+  readonly visto: { pisa?: number; tapa?: number; tacha?: number; roza?: boolean; limpia?: boolean };
+}
 
-/** El mejor sitio para un nombre: uno que no pise, tape ni tache nada o, si no lo hay, el que menos. */
-function colocarUna(
-  pedido: Pedido,
-  dibujado: Dibujado,
-  pagina: Pagina,
-  puestas: readonly Llamada[],
-): Llamada | null {
-  const { bultos, letras } = dibujado;
-  const aire = pedido.alto * 0.35;
-  const vale = (una: Propuesta): boolean =>
-    cabe(una, pagina) && puestas.every((otra) => convive(una, otra, aire));
-  const { rumbo: antes, anclas } = pedido;
-  if (antes !== undefined) {
-    for (const ancla of anclas) {
-      const misma = proponer(pedido, ancla, antes);
-      const { desde, hasta } = misma;
-      const libre = vale(misma) && pisadas(desde, hasta, terrenoDe(ancla, bultos)) === 0;
-      if (libre && tapadas(misma, dibujado) === 0 && tachados(desde, hasta, letras, pagina.punto) === 0)
-        return cerrar(misma, LIMPIA);
-    }
-  }
-  const propuestas = (anclas.length > 1 ? despejadas(pedido, dibujado, puestas, pagina) : anclas)
-    .flatMap((ancla) =>
-      RUMBOS.flatMap((rumbo) => {
+/** Un punto de una pieza y los sitios a los que se llega desde él. Nada de esto cambia con los demás nombres. */
+interface Partida {
+  readonly ancla: Ancla;
+  /** Pegado a otra pieza no deja claro qué se nombra, y encima de un texto ya lo tacha. */
+  readonly mala: () => number;
+  /** Los que caben en la página, del menos feo al más feo. */
+  readonly salidas: () => readonly Salida[];
+  /** Lo mismo, mirando más despacio. */
+  readonly muchas: () => readonly Salida[];
+  readonly tacha: (una: Salida) => number;
+  readonly pisa: (una: Salida) => number;
+  readonly tapa: (una: Salida) => number;
+  readonly roza: (una: Salida) => boolean;
+  /** Que no estropea nada. */
+  readonly limpia: (una: Salida) => boolean;
+}
+
+function partidaDe(pedido: Pedido, ancla: Ancla, dibujado: Dibujado): Partida {
+  const { bultos, letras, pagina } = dibujado;
+  const { alto, rumbo: antes } = pedido;
+  const { en, quien } = ancla;
+  const terreno = unaVez(() => terrenoDe(ancla, bultos));
+  const enTexto = unaVez(() => tachados(en, en, letras, pagina.punto) > 0);
+  const tacha = ({ visto, desde, hasta }: Salida): number =>
+    (visto.tacha ??= tachados(desde, hasta, letras, pagina.punto));
+  const pisa = ({ visto, desde, hasta }: Salida): number => (visto.pisa ??= pisadas(desde, hasta, terreno()));
+  const tapa = (una: Salida): number => (una.visto.tapa ??= tapadas(una, dibujado));
+  const roza = (una: Salida): boolean => (una.visto.roza ??= pasaRozando(una, terreno(), alto * 0.25));
+  const haciaCada = (rumbos: readonly Rumbo[]): readonly Salida[] =>
+    rumbos
+      .flatMap((rumbo) => {
         const una = proponer(pedido, ancla, rumbo);
         if (!cabe(una, pagina)) return [];
         // Entre dos sitios parecidos, el que ya tenía: un nombre que salta distrae.
         const suya = rumbo.angulo === antes?.angulo && rumbo.lejos === antes.lejos;
-        return [suya ? { ...una, fea: una.fea - QUEDARSE } : una];
-      }),
-    )
-    .sort((a, b) => a.fea - b.fea);
-  const terrenos = new Map<Ancla, Terreno>();
-  const bajo = (ancla: Ancla): Terreno => {
-    const terreno = terrenos.get(ancla) ?? terrenoDe(ancla, bultos);
-    terrenos.set(ancla, terreno);
-    return terreno;
+        return [{ ...una, fea: una.fea - (suya ? QUEDARSE : 0), visto: {} }];
+      })
+      .sort((a, b) => a.fea - b.fea);
+  return {
+    ancla,
+    mala: unaVez(() => {
+      const alLado = bultos.reduce(
+        (menos, bulto) =>
+          bulto.quien === quien || estaDentro(bulto.contorno, en)
+            ? menos
+            : Math.min(menos, hastaElla(en, bulto.contorno)),
+        Infinity,
+      );
+      return Math.max(0, 1 - alLado / alto) + (enTexto() ? EN_UN_TEXTO : 0);
+    }),
+    salidas: unaVez(() => haciaCada(RUMBOS)),
+    muchas: unaVez(() => (enTexto() ? [] : haciaCada(DESPACIO))),
+    tacha,
+    pisa,
+    tapa,
+    roza,
+    // Primero lo que menos cuesta mirar.
+    limpia: (una) => (una.visto.limpia ??= !tapaAlgo(una, dibujado) && tacha(una) === 0 && pisa(una) === 0),
   };
+}
+
+/** Una partida con lo peor que es que las demás, contando ya los nombres que hay puestos. */
+interface Elegida {
+  readonly partida: Partida;
+  readonly peor: number;
+}
+
+/** Los mejores puntos de una pieza. Uno pegado a donde ya llega otra línea tampoco deja claro qué se nombra. */
+function despejadas(
+  partidas: readonly Partida[],
+  { alto }: Pedido,
+  puestas: readonly Llamada[],
+  cuantas: number,
+): readonly Elegida[] {
+  // Con uno solo no hay nada que comparar.
+  if (partidas.length === 1) return partidas.map((partida) => ({ partida, peor: 0 }));
+  return partidas
+    .map((partida): Elegida => {
+      const { en, peor = 0 } = partida.ancla;
+      const otra = Math.min(...puestas.map(({ desde }) => Math.hypot(desde[0] - en[0], desde[1] - en[1])));
+      return { partida, peor: peor + partida.mala() + Math.max(0, 1 - otra / (alto * 5)) };
+    })
+    .sort((a, b) => a.peor - b.peor)
+    .slice(0, cuantas);
+}
+
+/** Los sitios de varios puntos juntos, del menos feo al más feo. */
+function* porOrden(
+  elegidas: readonly Elegida[],
+  cuales: (partida: Partida) => readonly Salida[],
+): Generator<{ readonly partida: Partida; readonly una: Salida; readonly fea: number }> {
+  const filas = elegidas.map(({ partida, peor }) => ({
+    partida,
+    suyas: cuales(partida),
+    aparte: peor * PEOR,
+    va: 0,
+  }));
+  for (;;) {
+    let primera: {
+      readonly fila: (typeof filas)[number];
+      readonly una: Salida;
+      readonly fea: number;
+    } | null = null;
+    for (const fila of filas) {
+      const una = fila.suyas[fila.va];
+      if (una === undefined) continue;
+      const fea = una.fea + fila.aparte;
+      if (primera === null || fea < primera.fea) primera = { fila, una, fea };
+    }
+    if (primera === null) return;
+    const { fila, una, fea } = primera;
+    fila.va += 1;
+    yield { partida: fila.partida, una, fea };
+  }
+}
+
+const cerrar = (
+  { pieza, rumbo, caja, desde, hasta }: Propuesta,
+  defectos: Pick<Llamada, 'pisa' | 'tapa' | 'tacha'>,
+): Llamada => ({ pieza, rumbo, caja, desde, hasta, ...defectos });
+const LIMPIA = { pisa: 0, tapa: 0, tacha: 0 } as const;
+
+/** Lo que hay que dejar entre un nombre y otro. */
+const aireDe = ({ alto }: Pedido): number => alto * 0.35;
+
+/** El mejor sitio para un nombre: uno que no pise, tape ni tache nada o, si no lo hay, el que menos. */
+function colocarUna(
+  pedido: Pedido,
+  partidas: readonly Partida[],
+  { pagina }: Dibujado,
+  puestas: readonly Llamada[],
+): Llamada | null {
+  const aire = aireDe(pedido);
+  const sinEstorbar = (una: Propuesta): boolean => puestas.every((otra) => convive(una, otra, aire));
+  const { rumbo: antes } = pedido;
+  if (antes !== undefined) {
+    for (const { ancla, tacha, pisa, tapa } of partidas) {
+      const misma: Salida = { ...proponer(pedido, ancla, antes), visto: {} };
+      if (cabe(misma, pagina) && sinEstorbar(misma) && pisa(misma) + tapa(misma) + tacha(misma) === 0)
+        return cerrar(misma, LIMPIA);
+    }
+  }
   let mejor: { readonly llamada: Llamada; readonly nota: number; readonly basta: boolean } | null = null;
-  for (const [vez, una] of propuestas.entries()) {
-    if (mejor !== null && (una.fea >= mejor.nota || (vez > TANTEOS && mejor.basta))) break;
-    // Pisar es peor que tapar, tapar es peor que tachar, y cualquiera de las tres, peor que quedar feo.
-    const tacha = tachados(una.desde, una.hasta, letras, pagina.punto);
-    const deBase = Math.min(tacha, DE_SOBRA) * TACHAR + una.fea;
-    if ((mejor !== null && deBase >= mejor.nota) || !vale(una)) continue;
-    const pisa = pisadas(una.desde, una.hasta, bajo(una.ancla));
-    if (mejor !== null && pisa * 1e4 + deBase >= mejor.nota) continue;
-    const tapa = tapadas(una, dibujado);
-    const roce = pisa === 0 && roza(una, bajo(una.ancla), pedido.alto * 0.25) ? ROZAR : 0;
+  let vez = 0;
+  for (const { partida, una, fea } of porOrden(
+    despejadas(partidas, pedido, puestas, PROBADAS.deprisa),
+    ({ salidas }) => salidas(),
+  )) {
+    if (mejor !== null && (fea >= mejor.nota || (vez > TANTEOS && mejor.basta))) break;
+    vez += 1;
+    const tacha = partida.tacha(una);
+    const sinPisar = tacha * CUESTA.tachar + fea;
+    if ((mejor !== null && sinPisar >= mejor.nota) || !sinEstorbar(una)) continue;
+    const pisa = partida.pisa(una);
+    const sinTapar = pisa * CUESTA.pisar + sinPisar;
+    if (mejor !== null && sinTapar >= mejor.nota) continue;
+    const tapa = partida.tapa(una);
+    const roce = pisa === 0 && partida.roza(una) ? ROZAR : 0;
     if (pisa + tapa + tacha + roce === 0) return cerrar(una, LIMPIA);
-    const nota = pisa * 1e4 + tapa * 1e2 + roce + deBase;
+    const nota = tapa * CUESTA.tapar + roce + sinTapar;
     if (mejor === null || nota < mejor.nota)
       mejor = { llamada: cerrar(una, { pisa, tapa, tacha }), nota, basta: pisa + tacha === 0 };
   }
@@ -781,73 +883,76 @@ const estropea = ({ pisa, tapa, tacha }: Llamada): boolean => pisa + tapa + tach
 /** El mejor de los sitios en los que un nombre no estropea nada, buscado más despacio. Puede no haber ninguno. */
 function sinEstropear(
   pedido: Pedido,
-  dibujado: Dibujado,
-  pagina: Pagina,
+  partidas: readonly Partida[],
   puestas: readonly Llamada[],
 ): Llamada | null {
-  const { bultos, letras } = dibujado;
-  const aire = pedido.alto * 0.35;
-  let mejor: Propuesta | null = null;
-  for (const ancla of despejadas(pedido, dibujado, puestas, pagina, PROBADAS.despacio)) {
-    if (tachados(ancla.en, ancla.en, letras, pagina.punto) > 0) continue;
-    const terreno = terrenoDe(ancla, bultos);
-    for (const rumbo of DESPACIO) {
-      const una = proponer(pedido, ancla, rumbo);
-      if (mejor !== null && una.fea >= mejor.fea) continue;
-      const limpia =
-        cabe(una, pagina) &&
-        tachados(una.desde, una.hasta, letras, pagina.punto) === 0 &&
-        puestas.every((otra) => convive(una, otra, aire)) &&
-        pisadas(una.desde, una.hasta, terreno) === 0 &&
-        tapadas(una, dibujado) === 0;
-      if (limpia) mejor = una;
-    }
-  }
-  return mejor === null ? null : cerrar(mejor, LIMPIA);
+  const aire = aireDe(pedido);
+  const elegidas = despejadas(partidas, pedido, puestas, PROBADAS.despacio);
+  for (const { partida, una } of porOrden(elegidas, ({ muchas }) => muchas()))
+    if (partida.limpia(una) && puestas.every((otra) => convive(una, otra, aire))) return cerrar(una, LIMPIA);
+  return null;
 }
 
 /** Las veces que se cambia el orden, como mucho, para que quepan todos. */
 const VUELTAS = 3;
 
 /**
- * Coloca todos los nombres a la vez. Si uno se queda sin un sitio limpio porque otro se lo ha quitado, pasa delante y
- * se empieza de nuevo. A los que aun así estropean algo se les busca sitio más despacio, con los demás ya en el suyo. El
- * que no cabe de ninguna manera no se escribe.
+ * Quien coloca los nombres en un dibujo, todos los que se le den a la vez. Si uno se queda sin un sitio limpio porque otro
+ * se lo ha quitado, pasa delante y se empieza de nuevo. A los que aun así estropean algo se les busca sitio más despacio,
+ * con los demás ya en el suyo, si no se pide que sea deprisa. El que no cabe de ninguna manera no se escribe.
+ *
+ * De cada nombre recuerda lo que ya ha mirado, y así probar con unos y con otros cuesta poco.
  */
-export function colocar(
-  pedidos: readonly Pedido[],
+export function colocadorDe(
   bultos: readonly Bulto[],
   pagina: Pagina,
   sueltos: readonly Suelto[] = [],
   letras: readonly Suelto[] = [],
-): readonly Llamada[] {
-  const dibujado = { bultos, sueltos, letras };
-  let orden = [...pedidos];
-  let mejor: readonly Llamada[] = [];
-  let menosMala = Infinity;
-  for (let vez = 0; vez < Math.min(VUELTAS, pedidos.length); vez += 1) {
-    const puestas: Llamada[] = [];
-    const sinSitio: Pedido[] = [];
-    let nota = 0;
-    for (const pedido of orden) {
-      const llamada = colocarUna(pedido, dibujado, pagina, puestas);
-      if (llamada !== null) puestas.push(llamada);
-      if (llamada === null || estropea(llamada)) sinSitio.push(pedido);
-      nota += llamada === null ? 1e6 : llamada.pisa * 1e3 + llamada.tapa + llamada.tacha / 10;
+  como: 'despacio' | 'deprisa' = 'despacio',
+): (pedidos: readonly Pedido[]) => readonly Llamada[] {
+  const dibujado: Dibujado = { bultos, sueltos, letras, pagina };
+  const conocidas = new WeakMap<Pedido, readonly Partida[]>();
+  const partidasDe = (pedido: Pedido): readonly Partida[] => {
+    const partidas =
+      conocidas.get(pedido) ?? pedido.anclas.map((ancla) => partidaDe(pedido, ancla, dibujado));
+    conocidas.set(pedido, partidas);
+    return partidas;
+  };
+  return (pedidos) => {
+    let orden = [...pedidos];
+    let mejor: readonly Llamada[] = [];
+    let menosMala = Infinity;
+    for (let vez = 0; vez < Math.min(VUELTAS, pedidos.length); vez += 1) {
+      const puestas: Llamada[] = [];
+      const sinSitio: Pedido[] = [];
+      let nota = 0;
+      for (const pedido of orden) {
+        const llamada = colocarUna(pedido, partidasDe(pedido), dibujado, puestas);
+        if (llamada !== null) puestas.push(llamada);
+        if (llamada === null || estropea(llamada)) sinSitio.push(pedido);
+        nota += llamada === null ? 1e6 : llamada.pisa * 1e3 + llamada.tapa + llamada.tacha / 10;
+      }
+      if (nota < menosMala) [mejor, menosMala] = [puestas, nota];
+      if (sinSitio.length === 0) break;
+      orden = [...sinSitio, ...orden.filter((pedido) => !sinSitio.includes(pedido))];
     }
-    if (nota < menosMala) [mejor, menosMala] = [puestas, nota];
-    if (sinSitio.length === 0) break;
-    orden = [...sinSitio, ...orden.filter((pedido) => !sinSitio.includes(pedido))];
-  }
-  for (const pedido of pedidos) {
-    const suya = mejor.find(({ pieza }) => pieza === pedido.pieza);
-    if (suya !== undefined && !estropea(suya)) continue;
-    const otras = mejor.filter((una) => una !== suya);
-    const limpia = sinEstropear(pedido, dibujado, pagina, otras);
-    if (limpia !== null) mejor = [...otras, limpia];
-  }
-  return mejor;
+    if (como === 'deprisa') return mejor;
+    for (const pedido of pedidos) {
+      const suya = mejor.find(({ pieza }) => pieza === pedido.pieza);
+      if (suya !== undefined && !estropea(suya)) continue;
+      const otras = mejor.filter((una) => una !== suya);
+      const limpia = sinEstropear(pedido, partidasDe(pedido), otras);
+      if (limpia !== null) mejor = [...otras, limpia];
+    }
+    return mejor;
+  };
 }
+
+/** Lo mismo, para una sola vez. */
+export const colocar = (
+  pedidos: readonly Pedido[],
+  ...dibujo: Parameters<typeof colocadorDe>
+): readonly Llamada[] => colocadorDe(...dibujo)(pedidos);
 
 /** Cuál de las iguales tiene ese punto: la menor de las que lo encierran o, si no, la más cercana. */
 export function duenoDe(pieza: IdPieza, en: Punto, bultos: readonly Bulto[]): string {

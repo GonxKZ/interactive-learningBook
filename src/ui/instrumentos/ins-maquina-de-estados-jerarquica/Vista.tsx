@@ -185,9 +185,11 @@ export default registrarVista(mesaDeMaquinas, {
       leer: ({ maquina }) => nombreDe(maquina, maquina.inicial),
       poner: (configuracion, escrito) => {
         const { maquina } = configuracion;
-        const suyo = maquina.estados.find(({ nombre }) => nombre === escrito.trim());
+        const suNombre = escrito.trim();
+        if (suNombre === '') return { error: 'Falta el estado en el que empieza.' };
+        const suyo = maquina.estados.find(({ nombre }) => nombre === suNombre);
         return suyo === undefined
-          ? { error: `La máquina no tiene ningún estado que se llame «${literal(escrito.trim())}».` }
+          ? { error: `La máquina no tiene ningún estado que se llame «${literal(suNombre)}».` }
           : { ...configuracion, maquina: { ...maquina, inicial: suyo.id } };
       },
     },

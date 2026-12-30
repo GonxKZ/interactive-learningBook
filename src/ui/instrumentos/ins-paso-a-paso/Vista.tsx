@@ -6,6 +6,7 @@ import { numeroDe } from '#dominio/instrumentos/ins-paso-a-paso/ensamblar-operan
 import { enPocoSitio } from '#dominio/instrumentos/ins-paso-a-paso/numeros.ts';
 import { prepararPrograma } from '#dominio/instrumentos/ins-paso-a-paso/programa.ts';
 import { CUATRO, legible } from '#dominio/instrumentos/ins-paso-a-paso/relato.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { casillasDe, renglonesDe } from './geometria.ts';
@@ -122,16 +123,19 @@ const deRegistro = (cual: 'rdi' | 'rsi'): Ajuste<Configuracion> => ({
   ayuda: 'En decimal, con signo o sin él, o en hexadecimal, como 0x10.',
   renglones: 1,
   leer: (configuracion) => empiezaCon(configuracion, cual),
-  poner: (configuracion, valor) =>
-    numeroDe(valor.trim()) === null
-      ? { error: `«${valor}» no es un número` }
+  poner: (configuracion, escrito) => {
+    const valor = escrito.trim();
+    if (valor === '') return { error: 'Falta el número.' };
+    return numeroDe(valor) === null
+      ? { error: `«${literal(valor)}» no es un número.` }
       : {
           ...configuracion,
           registros: [
             ...configuracion.registros.filter(({ registro }) => registro !== cual),
-            { registro: cual, valor: valor.trim() },
+            { registro: cual, valor },
           ],
-        },
+        };
+  },
 });
 
 export default registrarVista(mesaDePasoAPaso, {

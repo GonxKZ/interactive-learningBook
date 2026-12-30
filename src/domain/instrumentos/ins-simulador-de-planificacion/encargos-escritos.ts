@@ -52,8 +52,10 @@ function leerExtra(campo: string, donde: string): Pick<Encargo, 'disco' | 'bille
     return esError(espera) ? espera : { disco: { cada: corre, tarda: espera } };
   }
   const [, cuantos] = /^billetes\s+(\S+)$/u.exec(campo) ?? [];
-  if (cuantos === undefined)
-    return { error: `${donde} no se entiende «${literal(campo)}». Puede ir «disco 4/12» o «billetes 50».` };
+  if (cuantos === undefined) {
+    const falla = campo === '' ? 'hay una coma sin nada detrás' : `no se entiende «${literal(campo)}»`;
+    return { error: `${donde} ${falla}. Puede ir «disco 4/12» o «billetes 50».` };
+  }
   const billetes = leerNumero(cuantos, 'billetes', donde);
   return esError(billetes) ? billetes : { billetes };
 }

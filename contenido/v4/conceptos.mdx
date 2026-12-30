@@ -15,7 +15,7 @@ Este programa le hace la misma pregunta a cinco tipos. Quiere saber si dos valor
 
 Dos punteros no se pueden sumar, y ahí no hay discusión. Con `short` la suma existe, pero el resultado es un `int`, porque los enteros pequeños se agrandan antes de operar con ellos (<C id="conversiones">Conversiones y moldes</C>). La línea 7 pedía un `T`, y un `int` no lo es. Y `std::string` contesta que sí porque tiene un `+`, aunque el suyo pegue textos en lugar de sumarlos.
 
-Los dos últimos casos enseñan lo mismo. La pregunta se contesta al pie de la letra, y lo que no se haya preguntado no cuenta.
+`short` y `std::string` enseñan lo mismo por los dos lados. La pregunta se contesta al pie de la letra, y lo que no se haya preguntado no cuenta.
 
 ## Una pregunta con nombre
 
@@ -72,19 +72,23 @@ A la `Medida` y al `Bote` se les abren las dos barreras y fallan dentro, en una 
   </Respuesta>
 </Predice>
 
-Cada suma da un `int`, y al guardarla en `suma` se convierte otra vez en `short` sin que nadie lo pida. El cuerpo podía con ellos, y era el concepto el que los echaba, por pedir más de lo que hacía falta. Tanto si se queda corto como si se pasa, lo que se corrige es la pregunta:
+Cada suma da un `int`, y al guardarla en `suma` se convierte otra vez en `short` sin que nadie lo pida. El cuerpo podía con ellos, y era el concepto el que los echaba, por pedir más de lo que hacía falta. Tanto si se queda corto como si se pasa, la pregunta se puede corregir:
 
 <Comparativa titulo="Qué pasa al corregir lo que pide `Sumable`">
 
 | Lo que se cambia | Con quién se nota | Antes | Después |
 |---|---|---|---|
 | Se añade una línea con `T{}` | `Medida` | Falla en `T suma{}` | Falla en la llamada |
-| `T a, T b` pasa a ser `T const& a, T const& b` | `Bote` | Falla en `suma + uno` | Falla en la llamada |
+| `T a, T b` pasa a ser `T a, T const& b`, como en el cuerpo | `Bote` | Falla en `suma + uno` | Falla en la llamada |
 | `std::same_as` pasa a ser `std::convertible_to` | `short` | Falla en la llamada | Entra, y sale 37 |
 
 </Comparativa>
 
-El compilador no avisa de ninguna de las tres cosas, porque no compara lo que pide la firma con lo que hace el cuerpo. Eso le toca a quien escribe la plantilla.
+El compilador no avisa de ninguna de las tres cosas, porque no compara lo que pide la firma con lo que hace el cuerpo. Eso le toca a quien escribe la plantilla, y es fácil dejarse algo. Con las tres correcciones puestas, el `Bono` del dibujo, que lleva un `int const` dentro, cumple todo lo que se le pide y falla igual:
+
+<Salida ejemplo="conceptos/corregir" paso="bonos-las-tres-clang" />
+
+El cuerpo guarda cada resultado en `suma`, y a un bono ya hecho no se le cambia el valor, cosa que el concepto tampoco había preguntado. Otras veces lo que hay que corregir es el cuerpo, que pide cosas que no necesita.
 
 ## Cuatro sitios para la misma condición
 
@@ -411,13 +415,13 @@ En los dos hay que saltarse las otras candidatas, las que no eran la que quería
 
 <Desarrolla tema="disenar-con-conceptos" />
 
-`Sumable` dijo que sí a `std::string`. Con él, `total` acepta un vector de nombres y los pega todos, `AnaLuis`, que a lo mejor no es lo que nadie esperaba de una función con ese nombre. Stroustrup pone este mismo concepto, con el nombre de `Addable`, como ejemplo de lo que no hay que hacer <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.1, pág. 9" />. Su prueba es preguntarse qué idea representa. «Lo que tiene un `+`» no es ninguna. «Un número» sí, y un número tiene bastantes cosas más:
+`Sumable` dijo que sí a `std::string`. Con él, `total` acepta un vector de nombres y los pega todos, `AnaLuis`, que a lo mejor no es lo que nadie esperaba de una función con ese nombre. Stroustrup pone uno casi igual, con el nombre de `Addable`, como ejemplo de lo que no hay que hacer <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.1, pág. 9" />. Su prueba es preguntarse qué idea representa. «Lo que tiene un `+`» no es ninguna. «Un número» sí, y un número tiene bastantes cosas más:
 
 <Codigo ejemplo="conceptos/numero" archivo="numero.cpp" resalta="6-15,17-22,24-25" />
 
 <Salida ejemplo="conceptos/numero" paso="textos-clang" />
 
-Un texto ya no pasa por número, y lo que ha fallado es la resta, que `total` ni siquiera usa. Las flechas piden `std::convertible_to` y no `std::same_as` para que `short`, que también es un número, no se quede fuera como al principio, y la última línea pide poder crear un cero, que es por donde `total` empieza a sumar.
+Un texto ya no pasa por número, y lo que ha fallado es la resta, que `total` ni siquiera usa. Las flechas piden `std::convertible_to` y no `std::same_as` para que `short`, que también es un número, no se quede fuera como al principio, y la última línea pide poder crear un cero, que es por donde `total` empieza a sumar. Lo de poder copiar un número y guardarlo en otro lo trae `std::regular`. En el de Stroustrup falta, porque lo «olvidó», así, entre comillas, y él mismo avisa de que con un tipo que tenga las cuatro operaciones y no se pueda copiar ni mover volvería a salir uno de los errores de siempre, tarde y embrollado <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.4, pág. 13" />.
 
 Exigir una resta que no se usa parece pedir de más, y tiene una ventaja. La función sumaba antes con `+` y ahora con `+=`, y a quien la llamaba con un `Numero` le da igual. Si el concepto pidiera lo justo para el cuerpo de hoy, cada retoque de ese cuerpo cambiaría lo que se pide, y dejarían de compilar programas de gente que no ha tocado nada <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.3, págs. 11 y 12" />.
 

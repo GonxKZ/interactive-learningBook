@@ -1,0 +1,48 @@
+{
+  "id": "historia-de-cpp/una-lambda-con-nombre",
+  "titulo": "Una lambda que se llama a sí misma",
+  "archivos": [
+    "hasta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "veintitres",
+      "titulo": "Con C++23, en los dos",
+      "orden": "for cc in g++ clang++; do $cc -std=c++23 -Wall -Wextra hasta.cpp -o hasta && ./hasta; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10\n10"
+        }
+      }
+    },
+    {
+      "id": "gcc-20",
+      "titulo": "Con C++20, en GCC",
+      "orden": "g++ -std=c++20 -Wall -Wextra hasta.cpp -o hasta && ./hasta",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "only available with"
+      }
+    },
+    {
+      "id": "gcc-estricto",
+      "titulo": "Con C++20 y sin extensiones, en GCC",
+      "orden": "g++ -std=c++20 -pedantic-errors hasta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "only available with"
+      }
+    },
+    {
+      "id": "clang-20",
+      "titulo": "Con C++20, en Clang",
+      "orden": "clang++ -std=c++20 -Wall -Wextra hasta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incompatible with C++ standards before"
+      }
+    }
+  ],
+  "determinista": true
+}

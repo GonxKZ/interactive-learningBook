@@ -1,0 +1,30 @@
+{
+  "id": "inmutabilidad/dos-lecturas",
+  "huella": "9af4f6972ce36cab8d555db92551644b48ff29200445c0d4b867db677377cef6",
+  "huellas": {
+    "manifiesto": "d4a746f06b51742737a6ebd0968252473c7da9846667dec0b291f649f6a580db",
+    "archivos": [
+      {
+        "nombre": "DosLecturas.java",
+        "huella": "1541398eae2b5636f424c7890e52f5f09388814195d23077d567525c6023a2ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:37:13.184Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "javac DosLecturas.java && java DosLecturas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con una lectura, iguales veinte millones de veces\ncon dos, distintos\n",
+      "errores": ""
+    }
+  ]
+}

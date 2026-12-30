@@ -407,6 +407,7 @@
   .relato h3 {
     margin-block-end: 0.35em;
     font: var(--peso-normal) 1.74em / 1.05 var(--letra-prosa);
+    break-inside: avoid;
     break-after: avoid;
     hyphens: none;
   }
@@ -426,6 +427,7 @@
     margin-block-start: 0.7em;
     font: italic var(--peso-normal) 1.12em / 1.3 var(--letra-prosa);
     color: var(--acento);
+    break-inside: avoid;
     break-after: avoid;
   }
 
@@ -697,6 +699,25 @@
     .levantable figcaption {
       display: block;
       font-size: min(0.86 * var(--letra-de-relato), 2.6cqi);
+    }
+
+    /* Con el libro abierto, el dibujo en una página y lo que se lee en la otra. El lomo queda en el hueco. */
+    @media ((min-width: 64rem) and (min-aspect-ratio: 6/5)) or ((min-width: 40rem) and (max-height: 32rem)) {
+      :root[data-js] .levantable .composicion,
+      :root[data-js] .levantable .composicion:not(:has(> .texto)) {
+        --medianil: calc(2 * var(--blanco, 1.375rem));
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .levantable .vista[data-como] {
+        --alto: min((50cqi - var(--medianil) / 2) / var(--proporcion), 100cqb, var(--caja-alto, 100cqb));
+      }
+
+      /* Lo que se lee puede bajar hasta el margen del pie. El dibujo se queda donde acaba el texto de las demás páginas. */
+      .levantable .plancha {
+        align-self: center;
+        padding-block-end: max(0px, 100cqb - var(--caja-alto, 100cqb));
+      }
     }
 
     .levantable :is(.relato, .linea-de-vuelta) {

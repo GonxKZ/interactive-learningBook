@@ -198,9 +198,11 @@ El otro uso es al arrancar. Si el LSN de la página es mayor o igual que el de u
 
 Sigue la página 0. Al traer la 1 hay que echarla, y lleva dentro un cambio de la transacción 1, que no ha confirmado todavía. Primero se asegura el registro hasta el 2 y luego sale la página, que es la primera regla. Busca después el 16. En cuanto llega al disco, la transacción 4 está confirmada, con su página todavía en la memoria. El 17 se ha quedado en la izquierda y no ha existido nunca para nadie más.
 
-Esta lámina tiene las tres cosas a la vez, el registro, la memoria y el disco. Toca cada página para ver qué apuntes lleva dentro:
+En la lámina está el banco en ese momento, con la memoria arriba, el disco abajo y el registro en medio. Suma los seis saldos del disco y te saldrán 570 euros. Al principio había 600 y la transacción 4 ha ingresado 5, así que tendría que haber 605. Compara el número de cada página del disco con los apuntes de su color. Solo a una le falta algo que ya está apuntado, y sin embargo al arrancar habrá que tocar las tres. ¿Qué les pasa a las otras dos?
 
 <Lamina id="lam-registro-y-paginas" />
+
+Las otras dos tienen cosas de la transacción 2, que no llegó a confirmar. A Eva hay que devolverle 50 euros y a Bea quitarle 20. Se puede hacer porque los apuntes 2 y 11 llegaron al disco antes que las páginas que cambiaban. Si has sacado la página 0 sin mirar el registro, has visto cómo queda el banco cuando no es así.
 
 ## Varias confirmaciones en la misma sincronización
 

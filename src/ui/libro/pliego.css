@@ -16,7 +16,8 @@
     break-after: column;
   }
 
-  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+  /* Cuando el libro está abierto por dos (`libro.css`), que también pasa en un teléfono tumbado. */
+  @media ((min-width: 64rem) and (min-aspect-ratio: 6/5)) or ((min-width: 40rem) and (max-height: 32rem)) {
     html[data-js] .paginas > .levantable {
       inline-size: calc(2 * var(--ancho-hoja) - 2 * var(--blanco));
     }

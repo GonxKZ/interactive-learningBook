@@ -134,6 +134,8 @@ const ALTO = 0.7;
 
 /** El cuerpo de la letra y lo que hay de un renglón al siguiente. */
 const SE_LEE = 1.7;
+/** Lo de las paredes, un poco más, porque se mira de refilón. */
+const EN_LA_PARED = 1.73;
 const RENGLON = 1.75;
 
 const ARRIBA: Mas = { aparte: [0, 3, -1.6], turno: 0 };
@@ -229,10 +231,10 @@ const escalon = (pieza: string, { alto, desde, borde, rotulo, x, ancho, tono }: 
     'carton',
     { tono, ...mas },
   ),
-  caja(`${pieza}/rotulo`, pieza, [x, (alto + desde) / 2 + 0.05, borde], [ancho, 0.05, SE_LEE], 'carton', {
+  caja(`${pieza}/rotulo`, pieza, [x, (alto + desde) / 2 + 0.05, borde], [ancho, 0.05, EN_LA_PARED], 'carton', {
     tono,
     giro: [90, 0, 0],
-    impresos: [letra(rotulo, SE_LEE, [0, 0], { letra: 'interfaz' })],
+    impresos: [letra(rotulo, EN_LA_PARED, [0, 0], { letra: 'interfaz' })],
     ...mas,
   }),
 ];
@@ -393,7 +395,7 @@ function generada(estado: Estado): readonly Solido[] {
         arriba: [enLaFuncion(PARAMETROS + 0.3, CUERPO), CUERPO],
       },
       [
-        letra(`operator()(double x)${conConst}`, 1.5, [0, -1.05]),
+        letra(`operator()(double x)${conConst}`, 1.55, [0, -1.05]),
         ...escritos(contesta, [FUNCION.ancho / 2 - 3, 0.95]),
       ],
     ),
@@ -603,8 +605,9 @@ function loDeLaVacia(estado: Estado): readonly Solido[] {
           ...flecha(
             'puntero/hilo',
             'clase/operador',
-            [xPuntero + 3.5, yPuntero + ALTO, zPuntero - 0.8],
-            [xPuntero + 3.5, Y.clase + GROSOR.clase, FILA.clase + 1.4],
+            // Sale por la derecha, para no pasar por encima de lo que pone en la pared.
+            [xPuntero + OCHO / 2, yPuntero + ALTO / 2, zPuntero - 0.5],
+            [xPuntero + OCHO / 2 + 1.6, Y.clase + GROSOR.clase, FILA.clase + 1.4],
             { arco: 1, radio: 0.14 },
             { luz: luz('clase/operador') },
           ),

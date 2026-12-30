@@ -45,7 +45,7 @@ describe('las votaciones del comité', () => {
       const { si = 0, no = 0 } = estado.paises ?? {};
       const deLosPaises = montaje(estado).solidos.filter(({ id }) => id.startsWith('pais-'));
       const de = (material: string): number => deLosPaises.filter((uno) => uno.material === material).length;
-      expect([de('laca'), de('aluminio')], donde).toEqual([si, no]);
+      expect([de('laca'), de('cobre')], donde).toEqual([si, no]);
       expect(
         deLosPaises.filter(({ luz = 0 }) => luz > 0),
         donde,

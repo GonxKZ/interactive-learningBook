@@ -307,7 +307,7 @@ function losVotos(estado: Estado): readonly Solido[] {
     const montones = (['si', 'no'] as const).flatMap((cual): readonly Solido[] => {
       const x = VOTACIONES[donde][cual];
       const cuantos = suyos?.[cual] ?? 0;
-      const material = cual === 'si' ? 'laca' : 'aluminio';
+      const material = cual === 'si' ? 'laca' : 'cobre';
       const luz = suyos === undefined ? 0 : luzDe(estado, pieza);
       return [
         {
@@ -396,7 +396,7 @@ function losPaises(estado: Estado): readonly Solido[] {
         [x + columna, ALTO, z + fila],
         [1.7, haVotado ? 0.5 : 0.2, 0.7],
         // Sin luz: encendidos, el sí y el no saldrían del mismo color.
-        haVotado ? (i < si ? 'laca' : 'aluminio') : 'papel',
+        haVotado ? (i < si ? 'laca' : 'cobre') : 'papel',
         SUBE,
       );
     }),

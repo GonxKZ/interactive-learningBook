@@ -125,7 +125,7 @@ Separar lo que ya venía junto permite tener sitio de sobra sin tener objetos de
 
 <Salida ejemplo="construir-y-destruir/bandeja" paso="ejecutar" />
 
-Al declarar la bandeja no nace ninguna carta, y al final es su destructor el que tiene que destruir las que queden, porque para el compilador `bytes_` es un array de bytes y en un byte no hay nada que destruir. Si se le olvidara, los 96 bytes desaparecerían igual, y con ellos la dirección de lo que cada carta hubiera pedido para sus letras:
+Al declarar la bandeja no nace ninguna carta, y al final es su destructor el que tiene que destruir las que queden, porque para el compilador `bytes_` es un array de bytes y en un byte no hay nada que destruir. Si se le olvidara, los 96 bytes desaparecerían igual, y con ellos la dirección de lo que cada carta hubiera pedido para sus letras. Con una sola carta se ve así:
 
 <Lamina id="lam-vida-de-un-objeto" recorrido="liberar-sin-destruir" />
 

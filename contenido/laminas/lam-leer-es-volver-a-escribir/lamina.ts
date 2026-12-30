@@ -173,6 +173,19 @@ const lamina: Lamina = {
       hacia: 'vaso',
       explicacion: 'Al cerrarse lo deja con el nivel que tenga en ese momento.',
     },
+    {
+      tipo: 'posee',
+      desde: 'los-ocho',
+      hacia: 'vaso',
+      explicacion: 'Es uno de ellos, el que se ve grande.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'cronometro',
+      hacia: 'interruptor',
+      explicacion: 'Hasta los 35 nanosegundos no se puede cerrar, porque el vaso aún no estaría repuesto.',
+      cita: salp('tabla 1, p. 3'),
+    },
   ],
   recorridos: [
     {

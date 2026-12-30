@@ -150,6 +150,13 @@ const lamina: Lamina = {
   ],
   relaciones: [
     {
+      tipo: 'posee',
+      desde: 'bancos',
+      hacia: 'banco',
+      explicacion: 'Es uno de los ocho. En los otros siete puede haber otra fila abierta mientras tanto.',
+      cita: rowhammer('§2.2, p. 2'),
+    },
+    {
       tipo: 'alimenta',
       desde: 'numero-de-fila',
       hacia: 'descodificador',

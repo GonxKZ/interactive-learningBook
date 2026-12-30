@@ -78,6 +78,7 @@ const lamina: Lamina = {
       queEs: 'Átomos de silicio en filas que se repiten cada 0,543 nanómetros.',
       porQue:
         'Por sí solo apenas conduce, y con un campo eléctrico se consigue que conduzca. Un trozo de cobre conduciría siempre.',
+      sinElla: 'La puerta no tendría dónde juntar los electrones, y no habría paso que abrir.',
       cita: valvano('§4.2'),
     },
     {

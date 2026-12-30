@@ -205,6 +205,37 @@ test('del teléfono a la pantalla grande caben las seis escenas, sin cortar nada
   }
 });
 
+test('en cada paso se ven el renglón que se ejecuta y la barra que lleva debajo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, ['solar']);
+  // Una página en la que el programa no cabe entero.
+  await page.addStyleTag({ content: '.banco * { --alto-de-dibujo: 20rem !important; }' });
+  const una = escena(page, 'solar');
+  const tira = una.getByRole('slider', { name: 'La tira del tiempo' });
+  for (const ancho of [320, 548]) {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    await irAl(una, 0);
+    const pasos = Number(await tira.getAttribute('max'));
+    for (let paso = 1; paso <= pasos; paso += 1) {
+      await tira.press('ArrowRight');
+      await llegar(una, paso);
+      const tapado = await una.locator('.tyt__hoja').evaluate((hoja) => {
+        const renglon = hoja.querySelector<HTMLElement>('.tyt__linea[data-ahora]');
+        if (renglon === null) return [];
+        const { top, bottom } = hoja.getBoundingClientRect();
+        const barras = [...hoja.querySelectorAll<HTMLElement>('.tyt__barra')].filter(
+          ({ style }) => style.gridRowStart === renglon.style.gridRowStart,
+        );
+        return [renglon, ...barras]
+          .map((parte) => ({ que: parte.className, caja: parte.getBoundingClientRect() }))
+          .filter(({ caja }) => caja.top < top - 1 || caja.bottom > bottom + 1)
+          .map(({ que, caja }) => `${que}: ${Math.round(caja.bottom - bottom)} px por debajo`);
+      });
+      expect(tapado, `a ${ancho}, paso ${paso}`).toEqual([]);
+    }
+  }
+});
+
 for (const tema of ['light', 'dark'] as const) {
   test(`es accesible con el tema ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: tema });

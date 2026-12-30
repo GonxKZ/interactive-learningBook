@@ -78,6 +78,13 @@ export const llamaAlAnfitrion = (nombre: Importada): InstruccionWasm =>
   llama(numeroDeImportada(nombre), nombre);
 export const llamaAyuda = (nombre: Ayuda): InstruccionWasm =>
   llama(IMPORTADAS.length + AYUDAS.indexOf(nombre), nombre);
+const DEL_MODULO: readonly (Importada | Ayuda)[] = [...IMPORTADAS.map(({ nombre }) => nombre), ...AYUDAS];
+/**
+ * A cuál de las funciones que llevan todos los módulos llama una instrucción, si llama a alguna. Se mira por su número:
+ * el programa puede tener otra que se llame igual.
+ */
+export const queNoEsDelPrograma = ({ texto, bytes }: InstruccionWasm): Importada | Ayuda | null =>
+  texto.startsWith('call $') ? (DEL_MODULO[bytes[1] ?? Infinity] ?? null) : null;
 
 const FIRMA_DE_CUENTA: FirmaWasm = { parametros: ['i64', 'i64', 'i32', 'i32'], resultado: 'i64' };
 

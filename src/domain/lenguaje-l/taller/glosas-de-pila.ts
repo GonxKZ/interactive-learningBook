@@ -12,7 +12,7 @@ const FIJAS: Readonly<Partial<Record<NombreDeInstruccion, string>>> = {
   SUMA_E: CON_LOS_DOS('los suma. Si no cabe en 64 bits, el programa se para'),
   RESTA_E: CON_LOS_DOS('resta el segundo del primero. Si no cabe en 64 bits, el programa se para'),
   MUL_E: CON_LOS_DOS('los multiplica. Si no cabe en 64 bits, el programa se para'),
-  DIV_E: CON_LOS_DOS('divide el primero entre el segundo. Si es cero, el programa se para'),
+  DIV_E: CON_LOS_DOS('divide el primero entre el segundo. Si el segundo es cero, el programa se para'),
   MOD_E: CON_LOS_DOS('deja el resto de dividirlos. Si el segundo es cero, el programa se para'),
   NEG_E: 'Cambia el signo del entero de encima.',
   SUMA_N: CON_LOS_DOS('los suma'),

@@ -58,6 +58,13 @@ describe('las glosas de x86-64', () => {
         "Copia \`rcx\` en \`rax\` solo si el resultado ha sido negativo. No hay ningún salto.",
       ]
     `);
+    expect(glosarX86(['mov edi, 1', 'mov edi, 1', 'mov esi, 2', 'mov edx, 16', 'call l_error'])).toEqual([
+      'Copia `1` en `edi`.',
+      'El número de la clase de fallo.',
+      'La línea del programa donde ha pasado.',
+      'La columna donde ha pasado.',
+      'Avisa del fallo. De aquí no se vuelve.',
+    ]);
     expect(() => glosarX86(['hlt'])).toThrow('No hay glosa para `hlt`');
     expect(() => glosarX86(['jb .L1'])).toThrow('No hay glosa para `jb .L1` con los indicadores de nada.');
     expect(() => glosarX86(['neg rax', 'jb .L1'])).toThrow('con los indicadores de cuenta.');

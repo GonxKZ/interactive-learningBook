@@ -129,14 +129,23 @@ function glosar(texto: string, indicadores: Indicadores | null): string {
   throw new TypeError(`No hay glosa para \`${texto}\` con los indicadores de ${indicadores ?? 'nada'}.`);
 }
 
+/** Lo que se le dice a `l_error`, en el orden en que lo pone el generador, y la llamada. */
+const AVISO = [
+  'El número de la clase de fallo.',
+  'La línea del programa donde ha pasado.',
+  'La columna donde ha pasado.',
+  'Avisa del fallo. De aquí no se vuelve.',
+] as const;
+
 /**
  * La glosa de cada instrucción de un trozo, desde el principio: lo que hace un salto depende de la comparación
- * que tenga delante. Se escriben como las del generador: `add rax, [rbx + 8]`.
+ * que tenga delante, y un número suelto, de a quién se le da. Se escriben como las del generador: `add rax, [rbx + 8]`.
  */
 export function glosarX86(textos: readonly string[]): readonly string[] {
   let indicadores: Indicadores | null = null;
-  return textos.map((texto) => {
-    const glosa = glosar(texto, indicadores);
+  return textos.map((texto, lugar) => {
+    const falta = textos.slice(lugar, lugar + AVISO.length).indexOf('call l_error');
+    const glosa = falta === -1 ? glosar(texto, indicadores) : (AVISO.at(-1 - falta) ?? '');
     indicadores = CAMBIAN[texto.split(' ')[0] ?? ''] ?? indicadores;
     return glosa;
   });

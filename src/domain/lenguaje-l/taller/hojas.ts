@@ -92,6 +92,7 @@ const CLASE_DE_FICHA: Readonly<Partial<Record<Ficha['clase'], string>>> = {
   real: 'Un número con decimales.',
   texto: 'Un texto entre comillas.',
 };
+const PALABRA_DE_L = 'Una palabra de L. Nada del programa se puede llamar así.';
 const TITULOS_DE_NODO: Readonly<Partial<Record<ClaseDeNodo, string>>> = {
   programa: 'El programa entero.',
   estructura: 'Una estructura nueva con sus campos.',
@@ -136,7 +137,7 @@ function hojaDeFichas(programa: Pick<ProgramaEnHojas, 'fichas' | 'arbol'>): Hoja
       nodo: nodos[lugar] ?? -1,
       texto: ficha.lexema,
       margen: `${ficha.tramo.inicio.linea}:${ficha.tramo.inicio.columna}`,
-      glosa: CLASE_DE_FICHA[ficha.clase] ?? 'Una palabra o un signo de L, que siempre significa lo mismo.',
+      glosa: CLASE_DE_FICHA[ficha.clase] ?? (/^\p{L}/u.test(ficha.lexema) ? PALABRA_DE_L : 'Un signo de L.'),
     }));
   return [{ titulo: 'Las fichas', nodo: 0, renglones }];
 }
@@ -263,24 +264,19 @@ const FINALES = {
 } as const;
 
 function hojaDeNavegador({ comprobado }: Pick<ProgramaEnHojas, 'comprobado'>): Hoja {
-  return emitirWasm(comprobado).funciones.flatMap(({ nombre, nodo, instrucciones }) =>
-    nodo === null
-      ? []
-      : [
-          {
-            titulo: nombre,
-            nodo,
-            renglones: instrucciones.map(({ texto, bytes, nodo: suyo, sangria }, lugar) => ({
-              id: `navegador-${nodo}-${lugar}`,
-              nodo: suyo,
-              // El `end` que cierra la función está un nivel más afuera que lo de dentro.
-              texto: `${'  '.repeat(Math.max(0, sangria - 1))}${texto}`,
-              margen: bytes.map((byte) => byte.toString(16).padStart(2, '0')).join(' '),
-              glosa: glosarWasm(texto),
-            })),
-          },
-        ],
-  );
+  return emitirWasm(comprobado).funciones.flatMap(({ nombre, nodo, instrucciones }) => {
+    if (nodo === null) return [];
+    const glosas = glosarWasm(instrucciones);
+    const renglones = instrucciones.map(({ texto, bytes, nodo: suyo, sangria }, lugar) => ({
+      id: `navegador-${nodo}-${lugar}`,
+      nodo: suyo,
+      // El `end` que cierra la función está un nivel más afuera que lo de dentro.
+      texto: `${'  '.repeat(Math.max(0, sangria - 1))}${texto}`,
+      margen: bytes.map((byte) => byte.toString(16).padStart(2, '0')).join(' '),
+      glosa: en(glosas, lugar),
+    }));
+    return [{ titulo: nombre, nodo, renglones }];
+  });
 }
 
 /** Lo que escribe el emisor, tal como se lo daría a LLVM. Aquí no lo optimiza nadie. */

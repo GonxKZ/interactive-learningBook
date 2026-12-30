@@ -75,23 +75,23 @@ Escribir `ret`
 Empezar `.L24_p4_3_3`
   Empieza `.L24_p4_3_3`.
 Escribir `mov edi, 4`
-  Escribe `mov edi, 4`. Copia `4` en `edi`.
+  Escribe `mov edi, 4`. El número de la clase de fallo.
 Escribir `mov esi, 3`
-  Escribe `mov esi, 3`. Copia `3` en `esi`.
+  Escribe `mov esi, 3`. La línea del programa donde ha pasado.
 Escribir `mov edx, 3`
-  Escribe `mov edx, 3`. Copia `3` en `edx`.
+  Escribe `mov edx, 3`. La columna donde ha pasado.
 Escribir `call l_error`
-  Escribe `call l_error`. Llama a `l_error` y deja en la pila por dónde seguir al volver.
+  Escribe `call l_error`. Avisa del fallo. De aquí no se vuelve.
 Empezar `.L24_p1_3_53`
   Empieza `.L24_p1_3_53`.
 Escribir `mov edi, 1`
-  Escribe `mov edi, 1`. Copia `1` en `edi`.
+  Escribe `mov edi, 1`. El número de la clase de fallo.
 Escribir `mov esi, 3`
-  Escribe `mov esi, 3`. Copia `3` en `esi`.
+  Escribe `mov esi, 3`. La línea del programa donde ha pasado.
 Escribir `mov edx, 53`
-  Escribe `mov edx, 53`. Copia `53` en `edx`.
+  Escribe `mov edx, 53`. La columna donde ha pasado.
 Escribir `call l_error`
-  Escribe `call l_error`. Llama a `l_error` y deja en la pila por dónde seguir al volver.
+  Escribe `call l_error`. Avisa del fallo. De aquí no se vuelve.
 
 bloque-0: Bloque `entrada` = 3 líneas
   Por aquí empieza la función.
@@ -320,28 +320,28 @@ trozo-7: Trozo `.L24_3` = 3 instrucciones
 trozo-8: Trozo `.L24_p4_3_3` = 4 instrucciones
   No sale de ningún bloque: es la entrada de la función o un sitio donde el programa se para.
     x86-26: Instrucción `mov` = `mov edi, 4`
-      Copia `4` en `edi`.
+      El número de la clase de fallo.
       [sale de: línea 4, columna 3]
     x86-27: Instrucción `mov` = `mov esi, 3`
-      Copia `3` en `esi`.
+      La línea del programa donde ha pasado.
       [sale de: línea 4, columna 3]
     x86-28: Instrucción `mov` = `mov edx, 3`
-      Copia `3` en `edx`.
+      La columna donde ha pasado.
       [sale de: línea 4, columna 3]
     x86-29: Instrucción `call` = `call l_error`
-      Llama a `l_error` y deja en la pila por dónde seguir al volver.
+      Avisa del fallo. De aquí no se vuelve.
       [sale de: línea 4, columna 3]
 trozo-9: Trozo `.L24_p1_3_53` = 4 instrucciones
   No sale de ningún bloque: es la entrada de la función o un sitio donde el programa se para.
     x86-30: Instrucción `mov` = `mov edi, 1`
-      Copia `1` en `edi`.
+      El número de la clase de fallo.
       [sale de: línea 4, columna 3]
     x86-31: Instrucción `mov` = `mov esi, 3`
-      Copia `3` en `esi`.
+      La línea del programa donde ha pasado.
       [sale de: línea 4, columna 3]
     x86-32: Instrucción `mov` = `mov edx, 53`
-      Copia `53` en `edx`.
+      La columna donde ha pasado.
       [sale de: línea 4, columna 3]
     x86-33: Instrucción `call` = `call l_error`
-      Llama a `l_error` y deja en la pila por dónde seguir al volver.
+      Avisa del fallo. De aquí no se vuelve.
       [sale de: línea 4, columna 3]

@@ -5,6 +5,7 @@ import { CONDICIONES, type Particula } from '../anfitrion.ts';
 import * as PROGRAMAS from '../programas.ts';
 import { abrirCaja } from './ejecutar-wasm.ts';
 import { bytesDe, emitirWasm, escribirFuncionWasm, type ModuloWasm } from './emisor-wasm.ts';
+import { glosarWasm } from './glosas-wasm.ts';
 
 const deFuncion = (modulo: ModuloWasm, nombre: string): string => {
   const funcion = modulo.funciones.find((una) => una.nombre === nombre);
@@ -192,6 +193,37 @@ describe('lo que sale del emisor de WebAssembly', () => {
       comprobar('fn principal() { escribe("hola"); escribe("hola"); escribe("cierto"); }'),
     );
     expect(textos).toEqual(['falso', 'cierto', 'hola']);
+  });
+});
+
+describe('las explicaciones de cada instrucción', () => {
+  const explicar = (fuente: string, nombre: string): readonly string[] => {
+    const { instrucciones = [] } =
+      emitirWasm(comprobar(fuente)).funciones.find((una) => una.nombre === nombre) ?? {};
+    const glosas = glosarWasm(instrucciones);
+    return instrucciones.map(({ texto }, lugar) => `${texto} · ${glosas[lugar] ?? ''}`);
+  };
+
+  it('dicen a quién se le da cada número', () => {
+    expect(explicar('fn f(a: Ent) -> Ent { devuelve a * 3; }', 'f')).toEqual([
+      'local.get $a · Pone en la pila lo que vale `a`.',
+      'i64.const 3 · Pone `3` en la pila.',
+      'i32.const 1 · La línea del programa, por si hay que avisar de un fallo.',
+      'i32.const 34 · La columna, por si hay que avisar de un fallo.',
+      'call $mul · Multiplica los dos enteros con `mul`, una función del propio módulo que mira si el resultado cabe, porque WebAssembly no avisa.',
+      'return · Vuelve a quien ha llamado, con lo que haya encima de la pila.',
+      'unreachable · Aquí no se llega nunca. Si se llegara, el módulo se pararía.',
+      'end · Cierra el último bloque abierto.',
+    ]);
+  });
+
+  it('no confunden una función del programa con la del módulo que se llama igual', () => {
+    const lineas = explicar(
+      'fn suma(a: Ent, b: Ent) -> Ent { devuelve a + b; }\nfn dos() -> Ent { devuelve suma(1, 1); }',
+      'dos',
+    );
+    expect(lineas).toContain('call $suma · Llama a `suma` con los valores de encima y deja lo que devuelva.');
+    expect(lineas).toContain('i32.const 5 · Los niveles que va a ocupar en la pila de llamadas.');
   });
 });
 

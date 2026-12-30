@@ -250,7 +250,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Avanza cuando llegan filas',
         parrafos: [
-          'Se mueve porque C₀ ha llegado a su tope y hay que hacer sitio.{oneil §2, p. 4} Con mil filas por segundo recorre una hoja cada diez milisegundos. Si de madrugada no paga nadie se queda quieto, y las filas que estaban esperando pasan la noche en la memoria.',
+          'Se mueve porque C₀ ha llegado a su tope y hay que hacer sitio.{oneil §2, p. 4} Con mil filas por segundo recorre una hoja cada diez milisegundos, y las 2 304 000 en 6,4 horas. Si de madrugada no paga nadie se queda quieto, y las filas que estaban esperando pasan la noche en la memoria.',
         ],
       },
       {

@@ -24,7 +24,7 @@ jobs:
   medir:
     name: Perfil
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
@@ -39,8 +39,13 @@ jobs:
           EJECUCION: ${{ inputs.ejecucion }}
           PAGINAS: ${{ inputs.paginas }}
         run: |
-          gh run download "$EJECUCION" -n libro -D bajado
-          mkdir dist && tar --zstd -xf bajado/libro.tar.zst -C dist
           read -ra cuales <<<"$PAGINAS"
-          node --no-warnings letras-al-abrir.mts "${cuales[@]}"
-          node --no-warnings perfil-al-abrir.mts "${cuales[@]}"
+          # Varias copias, una detrás de otra y dos vueltas: en la misma máquina se pueden comparar.
+          for una in $EJECUCION; do
+            gh run download "$una" -n libro -D "bajado-$una"
+            mkdir "sitio-$una" && tar --zstd -xf "bajado-$una/libro.tar.zst" -C "sitio-$una" && rm -r "bajado-$una"
+          done
+          for vuelta in 1 2; do for una in $EJECUCION; do
+            echo "== vuelta $vuelta, copia $una"
+            SITIO="sitio-$una" node --no-warnings letras-al-abrir.mts "${cuales[@]}"
+          done; done

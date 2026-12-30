@@ -500,7 +500,7 @@ function cajon(
     pared('izquierda', [x - largo / 2, 0, 0], [0.25, 1.9, hondo]),
     pared('derecha', [x + largo / 2, 0, 0], [0.25, 1.9, hondo]),
     caja(`${id}/frente`, pieza, [x, 0, hondo / 2 + 0.1], [largo + 0.25, 1.5, 0.3], 'carton', { tono: -0.1 }),
-    cartel(`${id}/rotulo`, pieza, [x, 0, hondo / 2 + 2.1], {
+    cartel(`${id}/rotulo`, pieza, [x, 0, hondo / 2 + 1.8], {
       renglones: ['64 hojas'],
       cuerpo: 0.95,
       grados: 40,
@@ -950,13 +950,14 @@ function pregunta({ busca, va }: Estado): readonly Solido[] {
 /* — Todo junto ————————————————————————————————————————————————————————————————————————— */
 
 const solidosDe = (estado: Estado): readonly Solido[] => [
-  caja('memoria', 'memoria', [0, -0.35, -5.5], [48, 0.35, 18.6], 'laca', {
+  caja('memoria', 'memoria', [0, -0.35, -5.7], [48, 0.35, 18.2], 'laca', {
     tono: estado.apagada === true ? -0.8 : -0.15,
-    impresos: [letra('memoria', 3, [-20.6 + anchoDeLetra('memoria', 3) / 2, -7.5], { tinta: 'claro' })],
+    impresos: [letra('memoria', 3, [-20.6 + anchoDeLetra('memoria', 3) / 2, -7.3], { tinta: 'claro' })],
   }),
-  caja('disco', 'disco', [0, -0.35, 10.5], [48, 0.35, 11.8], 'resina', {
+  // Asoma por detrás de los bloques del fondo: si no, su contorno se metería entre uno y otro.
+  caja('disco', 'disco', [0, -0.35, 10.25], [48, 0.35, 12.3], 'resina', {
     tono: 0.1,
-    impresos: [letra('disco', 2.7, [-23.4 + anchoDeLetra('disco', 2.7) / 2, 3.7], { tinta: 'claro' })],
+    impresos: [letra('disco', 2.7, [-23.4 + anchoDeLetra('disco', 2.7) / 2, 3.95], { tinta: 'claro' })],
   }),
   ...c0(estado),
   ...laMesa(estado),

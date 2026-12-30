@@ -17,8 +17,13 @@ export interface Escrito {
   readonly pasos: (contado: ConOtrosNumeros) => void;
 }
 
-/** Cuenta un caso con otros números: primero se lee y después se ve ocurrir. Contesta que no si no ha llegado el dibujo. */
-export type ContarCon = (caso: string, con: Puestos, escrito: Escrito) => Promise<boolean>;
+/** Lo que se le pide a la lámina. */
+export interface QuienCuenta {
+  /** Cuenta un caso con otros números: primero se lee y después se ve ocurrir. Contesta que no si no ha llegado el dibujo. */
+  readonly contarCon: (caso: string, con: Puestos, escrito: Escrito) => Promise<boolean>;
+  /** Reparte otra vez en hojas lo que se está leyendo. */
+  readonly medirLoLeido: () => void;
+}
 
 export interface Huecos {
   /** Pone el cursor en el primero de un caso, listo para escribir encima. */
@@ -82,7 +87,7 @@ function ponerPasos(relato: HTMLElement, pasos: ConOtrosNumeros['pasos']): void 
 const conElDedo = (): boolean => matchMedia('(pointer: coarse)').matches;
 const enLista = new Intl.ListFormat('es');
 
-function atenderUno(raiz: HTMLElement, contarCon: ContarCon, relato: HTMLElement, huecos: HTMLFormElement) {
+function atenderUno(raiz: HTMLElement, lamina: QuienCuenta, relato: HTMLElement, huecos: HTMLFormElement) {
   const { casoDe: caso = '' } = relato.dataset;
   const aviso = huecos.querySelector('.aviso');
   const entradas = [...huecos.querySelectorAll('input')];
@@ -92,8 +97,11 @@ function atenderUno(raiz: HTMLElement, contarCon: ContarCon, relato: HTMLElement
   let buenos = delLibro;
   const hanCambiado = (): boolean => entradas.some((hueco, i) => leido(hueco) !== buenos[i]);
   const avisar = (que: string): void => {
+    if (aviso === null || aviso.textContent === que) return;
     huecos.toggleAttribute('data-avisa', que !== '');
-    if (aviso !== null) aviso.textContent = que;
+    aviso.textContent = que;
+    // El aviso les quita sitio a los pasos, y al irse se lo devuelve: puede que caigan en otras hojas.
+    lamina.medirLoLeido();
   };
   const pulsado = (loEsta: boolean): void => {
     huecos.toggleAttribute('data-pulsado', loEsta);
@@ -122,7 +130,7 @@ function atenderUno(raiz: HTMLElement, contarCon: ContarCon, relato: HTMLElement
     const con = Object.fromEntries(
       entradas.map(({ dataset }, i) => [dataset['entrada'] ?? '', numeros[i] ?? 0] as const),
     );
-    contarCon(caso, con, {
+    const contado = lamina.contarCon(caso, con, {
       titulo: ({ titulo }) => {
         // Se escriben como en el libro, si nadie ha seguido escribiendo.
         entradas.forEach((hueco, i) => {
@@ -139,7 +147,8 @@ function atenderUno(raiz: HTMLElement, contarCon: ContarCon, relato: HTMLElement
         ponerPasos(relato, pasos);
         pulsado(false);
       },
-    }).then(
+    });
+    contado.then(
       (haLlegado) => {
         if (haLlegado) return;
         // Nunca había llegado, así que lo que se lee sigue siendo la cuenta del libro.
@@ -201,13 +210,13 @@ function atenderUno(raiz: HTMLElement, contarCon: ContarCon, relato: HTMLElement
   };
 }
 
-export function atenderHuecos(raiz: HTMLElement, contarCon: ContarCon): Huecos {
+export function atenderHuecos(raiz: HTMLElement, lamina: QuienCuenta): Huecos {
   const suyos = new Map(
     [...raiz.querySelectorAll<HTMLElement>('[data-caso-de]')].flatMap((relato) => {
       const huecos = relato.querySelector<HTMLFormElement>('form.huecos');
       return huecos === null
         ? []
-        : [[relato.dataset['casoDe'], atenderUno(raiz, contarCon, relato, huecos)] as const];
+        : [[relato.dataset['casoDe'], atenderUno(raiz, lamina, relato, huecos)] as const];
     }),
   );
   return {

@@ -330,6 +330,36 @@ const loQueSePisa = (page: Page): Promise<readonly string[]> =>
     );
   });
 
+/** Pasa las hojas de los pasos con «sigue», hasta la última, y dice qué renglones no se han visto enteros en ninguna. */
+const pasarLasHojas = (page: Page): Promise<{ readonly sinVer: readonly string[]; readonly hay: number }> =>
+  caso(page).evaluate(async (suyo) => {
+    const lista = suyo.querySelector('ol');
+    const linea = suyo.closest('.levantable')?.querySelector<HTMLElement>('.linea-de-vuelta');
+    const sigue = linea?.querySelector<HTMLElement>('.vuelta');
+    if (lista === null || !linea || !sigue) throw new Error('No hay pasos');
+    const enPantalla = (): Promise<unknown> => new Promise((listo) => requestAnimationFrame(listo));
+    const escritos = [...lista.querySelectorAll('[data-paso]')];
+    const renglones = (): (readonly [string, DOMRect])[] =>
+      escritos.flatMap((paso, i) => {
+        const letras = document.createRange();
+        letras.selectNodeContents(paso);
+        return [...letras.getClientRects()].map((r, j) => [`${String(i + 1)}, ${String(j)}`, r] as const);
+      });
+    const faltan = new Set(renglones().map(([cual]) => cual));
+    for (let vez = 0; vez < 60; vez += 1) {
+      const caja = lista.getBoundingClientRect();
+      const haySigue = linea.checkVisibility();
+      const abajo = haySigue ? Math.min(caja.bottom, linea.getBoundingClientRect().top) : caja.bottom;
+      for (const [cual, { left, right, top, bottom }] of renglones())
+        if (left >= caja.left - 1 && right <= caja.right + 1 && top >= caja.top - 1 && bottom <= abajo + 1)
+          faltan.delete(cual);
+      if (!haySigue || sigue.textContent === 'al principio') break;
+      sigue.click();
+      await enPantalla();
+    }
+    return { sinVer: [...faltan], hay: escritos.length };
+  });
+
 for (const viewport of PANTALLAS) {
   const { width, height } = viewport;
   test.describe(`a ${String(width)} por ${String(height)}`, () => {
@@ -360,41 +390,7 @@ for (const viewport of PANTALLAS) {
       await contarCon(ANCHOS);
       for (const larga of LARGOS) {
         await contarCon(larga);
-        // Se pasa con «sigue» hasta el final, y cada renglón de cada paso tiene que verse alguna vez.
-        const { sinVer, hay } = await caso(page).evaluate(async (suyo) => {
-          const lista = suyo.querySelector('ol');
-          const linea = suyo.closest('.levantable')?.querySelector<HTMLElement>('.linea-de-vuelta');
-          const sigue = linea?.querySelector<HTMLElement>('.vuelta');
-          if (lista === null || !linea || !sigue) throw new Error('No hay pasos');
-          const enPantalla = (): Promise<unknown> => new Promise((listo) => requestAnimationFrame(listo));
-          const escritos = [...lista.querySelectorAll('[data-paso]')];
-          const renglones = (): (readonly [string, DOMRect])[] =>
-            escritos.flatMap((paso, i) => {
-              const letras = document.createRange();
-              letras.selectNodeContents(paso);
-              return [...letras.getClientRects()].map(
-                (r, j) => [`${String(i + 1)}, ${String(j)}`, r] as const,
-              );
-            });
-          const faltan = new Set(renglones().map(([cual]) => cual));
-          for (let vez = 0; vez < 60; vez += 1) {
-            const caja = lista.getBoundingClientRect();
-            const haySigue = linea.checkVisibility();
-            const abajo = haySigue ? Math.min(caja.bottom, linea.getBoundingClientRect().top) : caja.bottom;
-            for (const [cual, { left, right, top, bottom }] of renglones())
-              if (
-                left >= caja.left - 1 &&
-                right <= caja.right + 1 &&
-                top >= caja.top - 1 &&
-                bottom <= abajo + 1
-              )
-                faltan.delete(cual);
-            if (!haySigue || sigue.textContent === 'al principio') break;
-            sigue.click();
-            await enPantalla();
-          }
-          return { sinVer: [...faltan], hay: escritos.length };
-        });
+        const { sinVer, hay } = await pasarLasHojas(page);
         expect(sinVer).toEqual([]);
         expect(hay).toBeGreaterThan(20);
       }
@@ -406,6 +402,42 @@ for (const viewport of PANTALLAS) {
           .map(([texto, caja]) => `${texto} ${String(caja.width)}×${String(caja.height)}`),
       );
       expect(pequenos).toEqual([]);
+    });
+
+    test('mientras se avisa de un número que no vale, los pasos se siguen pudiendo leer todos', async ({
+      page,
+    }) => {
+      await page.goto(`${servidor.origen}${LAMINA}`);
+      await expect(page.locator('.levantable')).toHaveAttribute('data-viva', '');
+      await page.getByRole('button', { name: 'Prueba con otros números' }).click();
+      const avisado = caso(page).locator('form[data-avisa]');
+      const equivocarse = async (): Promise<void> => {
+        await huecoDe(page, 'b').fill('10000');
+        await huecoDe(page, 'b').press('Enter');
+        await expect(avisado).toBeVisible();
+      };
+      await huecoDe(page, 'a').fill('7');
+      await huecoDe(page, 'b').fill('7');
+      await huecoDe(page, 'b').press('Enter');
+      await expect(titulo(page)).toHaveText('De 7 y 7 a 7');
+      await expect(pasos(page)).toHaveCount(6);
+      await pasos(page).first().click();
+      const sinAviso = await pasarLasHojas(page);
+      expect(sinAviso.sinVer).toEqual([]);
+      await pasos(page).first().dispatchEvent('click');
+      await equivocarse();
+      expect(await loQueSePisa(page)).toEqual([]);
+      expect((await pasarLasHojas(page)).sinVer).toEqual([]);
+
+      // El paso que se estaba leyendo no se va de la vista, ni al salir el aviso ni al quitarse.
+      const ultimo = pasos(page).last();
+      await ultimo.dispatchEvent('click');
+      await expect(ultimo).toBeInViewport();
+      await huecoDe(page, 'b').fill('7');
+      await expect(avisado).toBeHidden();
+      await expect(ultimo).toBeInViewport();
+      await equivocarse();
+      await expect(ultimo).toBeInViewport();
     });
   });
 }

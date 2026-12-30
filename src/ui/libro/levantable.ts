@@ -996,7 +996,7 @@ class Levantable {
   }
 
   /** En cuántas hojas cae lo que se está leyendo, y si en el papel queda alto para leerlo. */
-  private medirLoLeido(): void {
+  medirLoLeido(): void {
     this.vuelta.medir();
     const { columnas, raiz } = this;
     if (columnas === undefined || raiz.dataset['contando'] !== undefined) return;
@@ -1482,7 +1482,7 @@ function atenderPasos(lamina: Levantable, relato: HTMLElement): void {
 export function prepararLevantable(raiz: HTMLElement): void {
   if (raiz.dataset['viva'] !== undefined) return;
   const lamina = new Levantable(raiz);
-  const huecos = atenderHuecos(raiz, (caso, con, reescribir) => lamina.contarCon(caso, con, reescribir));
+  const huecos = atenderHuecos(raiz, lamina);
   for (const palabra of document.querySelectorAll<HTMLElement>('[data-senala], [data-caso]'))
     if (laminaDe(palabra) === raiz.dataset['lamina']) atender(lamina, huecos, raiz, palabra);
   for (const relato of raiz.querySelectorAll<HTMLElement>('[data-caso-de]')) atenderPasos(lamina, relato);

@@ -1,8 +1,8 @@
 {
   "id": "pyobject/situaciones",
-  "huella": "b70a971d95df48865572d6c3f08cb4e5ed773e573d2039fd7dfed1e130c6b275",
+  "huella": "57a4f5505e729e0f501f518046ba82a7cd37ee3fd525ac7fbda3d26122a0f925",
   "huellas": {
-    "manifiesto": "815ca7aa7b72111d41b6c0b27ee20c4d65c599780aec8fca6acd76580f4acbb5",
+    "manifiesto": "792a6c8ef028aa441ff031fdc83a64773c9bd5535de6485303601ab9d2822f13",
     "archivos": [
       {
         "nombre": "mirar.py",
@@ -23,10 +23,14 @@
       {
         "nombre": "enteros.py",
         "huella": "50caf475f36f4c98806da587863f4007b9015a95998bef936890711a3a7822cd"
+      },
+      {
+        "nombre": "sueltos.py",
+        "huella": "17228cfe3ead32532c9527c89b5ad62959f86fc43c32329c6f305cb0d20c449b"
       }
     ]
   },
-  "ejecutado": "2026-12-30T08:01:13.674Z",
+  "ejecutado": "2026-12-30T08:34:10.277Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -63,6 +67,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "[varios]\n5 | contador 3221225472 | desborde 0 | marcas 5 | etiqueta 12 = 1·1·00 | dígitos 5 | 28 bytes\n-5 | contador 3221225472 | desborde 0 | marcas 5 | etiqueta 14 = 1·1·10 | dígitos 5 | 28 bytes\n0 | contador 3221225472 | desborde 0 | marcas 5 | etiqueta 5 = 0·1·01 | dígitos 0 | 28 bytes\n257 | contador 1 | desborde 0 | marcas 0 | etiqueta 8 = 1·0·00 | dígitos 257 | 28 bytes\n1073741823 | contador 1 | desborde 0 | marcas 0 | etiqueta 8 = 1·0·00 | dígitos 1073741823 | 28 bytes\n1073741824 | contador 1 | desborde 0 | marcas 0 | etiqueta 16 = 2·0·00 | dígitos 0 1 | 32 bytes\n[un_millon_de_cincos]\nun 5: 3221225472\ny un millón más: 3221225472 · la lista ocupa 8000056 bytes\n[uno_corriente]\nn = 257, contador 1\nm = n, contador 2\nsin ninguno, el 258 cae en el mismo sitio: True\n[sumar_sin_mirar]\nal empezar:     contador 3221225472 | desborde 0 | marcas 5\ntras 2**30 - 1: contador 4294967295 | desborde 0 | marcas 5\nuna más:        contador 0 | desborde 1 | marcas 5\nal destruirlo:  contador 3221225472 | desborde 1 | marcas 1 · sigue valiendo 201\n",
+      "errores": ""
+    },
+    {
+      "id": "sueltos",
+      "orden": "python3 sueltos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[por_campos]\n0 campos · 80 bytes · getsizeof dice 48\n1 campos · 80 bytes · getsizeof dice 48\n2 campos · 96 bytes · getsizeof dice 48\n3 campos · 96 bytes · getsizeof dice 48\n4 campos · 112 bytes · getsizeof dice 48\n5 campos · 112 bytes · getsizeof dice 48\n[el_limite_de_nombres]\n29 campos · 29 nombres en la clase · nace con diccionario: no\n30 campos · 30 nombres en la clase · nace con diccionario: no\n31 campos · 30 nombres en la clase · nace con diccionario: sí\n[la_particula_y_su_clase]\n__static_attributes__ ('v', 'x')\np.__sizeof__() 16 · getsizeof(p) 48 · la clase 1720\nse refiere a [3, 0.5, 'Particula']\ncallable(p) False · callable(Particula) True\n[en_la_lista]\nParticula · gc.is_tracked True · _gc_next lleno\ntuple · gc.is_tracked False · _gc_next 0\n[quien_admite_una_debil]\nParticula · sí\nset · sí\ntype · sí\nint · cannot create weak reference to 'int' object\nfloat · cannot create weak reference to 'float' object\nstr · cannot create weak reference to 'str' object\ntuple · cannot create weak reference to 'tuple' object\nlist · cannot create weak reference to 'list' object\ndict · cannot create weak reference to 'dict' object\n[una_cadena_larga]\n1000001 partículas en cadena · sigue viva la última: True\ndel cadena · sigue viva la última: False\n[otra_clase_para_un_5]\n__class__ assignment only supported for mutable types or ModuleType subclasses\n[otros_enteros]\nTrue | contador 3221225472 | marcas 5 | tipo bool | dígito 1 | 28 bytes\n1 | contador 3221225472 | marcas 5 | tipo int | dígito 1 | 28 bytes\n1 << 1000 | 34 dígitos | 160 bytes\n",
       "errores": ""
     }
   ]

@@ -1,7 +1,7 @@
 {
   "id": "pyobject/situaciones",
   "titulo": "Lo que cambia en la memoria de un objeto en cada situación",
-  "archivos": ["mirar.py", "particula.py", "vida.py", "clase.py", "enteros.py"],
+  "archivos": ["mirar.py", "particula.py", "vida.py", "clase.py", "enteros.py", "sueltos.py"],
   "pasos": [
     {
       "id": "particula",
@@ -37,6 +37,15 @@
       "espera": {
         "clase": "exito",
         "salida": { "contiene": "una más:        contador 0 | desborde 1 | marcas 5" }
+      }
+    },
+    {
+      "id": "sueltos",
+      "titulo": "Tamaños, límites y errores",
+      "orden": "python3 sueltos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "3 campos · 96 bytes · getsizeof dice 48" }
       }
     }
   ],

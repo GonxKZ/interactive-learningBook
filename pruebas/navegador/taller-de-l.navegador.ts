@@ -283,8 +283,9 @@ test('la hoja que se pasa lleva las partículas dibujadas y el programa por dond
     for (let i = 0; i < 20; i += 1) await otroFotograma();
     const [dibujo, altura] = [original.toDataURL(), ventana.scrollTop];
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    let copiado: Element | null = null;
-    while ((copiado = document.querySelector('.vuelo .cara .tl-lienzo')) === null) await otroFotograma();
+    const elQueVuela = (): Element | null => document.querySelector('.vuelo .cara .tl-lienzo');
+    while (elQueVuela() === null) await otroFotograma();
+    const copiado = elQueVuela();
     if (!(copiado instanceof HTMLCanvasElement)) throw new Error('No hay copia');
     const enBlanco = document.createElement('canvas');
     [enBlanco.width, enBlanco.height] = [original.width, original.height];

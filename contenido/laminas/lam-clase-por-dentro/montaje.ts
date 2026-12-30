@@ -385,7 +385,8 @@ function unaRacion(estado: Estado): readonly Solido[] {
           [BYTE.ancho, nacido ? (mirado(pieza) ? 1.3 : 0.9) : HUELLA, BYTE.fondo],
           nacido ? 'cobre' : 'carton',
           {
-            tono: miembro === 'den' ? -0.15 : 0,
+            // Más claro que el cobre de siempre: si no, según le dé la luz, unas cifras salen en negro y otras en blanco.
+            tono: miembro === 'den' ? 0.24 : 0.1,
             luz: mirado(pieza) ? 1 : 0,
             impresos: nacido ? [letra(loQueHay(estado, miembro, lugar), 1.36)] : [],
             ...DEL_OBJETO,

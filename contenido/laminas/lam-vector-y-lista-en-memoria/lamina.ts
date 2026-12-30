@@ -24,7 +24,7 @@ const lamina: Lamina = {
   ],
   fuentes: [
     norma('§16.3.2.4, §23.2.2.2, §23.2.4, §23.3.7, §23.3.11 y §23.3.13'),
-    zen4('§2.6.2, p. 17, y §2.12.1, p. 41'),
+    zen4('§2.2, figura 2, p. 13, y §2.12.1, p. 41'),
     { recurso: 'mit-6006-2020-lec02', lugar: 'p. 3' },
   ],
   piezas: [
@@ -91,7 +91,7 @@ const lamina: Lamina = {
       queEs: 'Lo que la caché trae de una vez cuando se pide cualquiera de sus bytes.',
       porQue: 'Con números seguidos, los ocho que vienen juntos se van a usar.',
       cabida: [{ cuantos: 8, de: 'números de 8 bytes' }],
-      cita: zen4('§2.6.2, p. 17'),
+      cita: zen4('§2.2, figura 2, p. 13'),
       termino: 'linea-de-cache',
     },
     {
@@ -374,7 +374,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'trozo/libres',
-          texto: 'Esa dirección es del trozo, así que se lee lo que haya. No salta ningún error.',
+          texto:
+            'Esa dirección es del trozo, así que se lee lo que haya. Compilado con `-O2`, no salta ningún error.',
         },
         {
           pieza: 'vector/fin',

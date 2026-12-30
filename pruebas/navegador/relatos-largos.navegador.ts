@@ -305,6 +305,21 @@ for (const [ventana, letra] of VENTANAS) {
   });
 }
 
+test('un título no queda partido entre dos hojas', async ({ page }) => {
+  for (const [ventana, letra] of VENTANAS) {
+    await abrir(page, ventana, letra);
+    // Los que no se están leyendo no se ven, pero están colocados igual.
+    const partidos = await page
+      .locator(LAMINA)
+      .evaluate((lamina) =>
+        [...lamina.querySelectorAll('.relato :is(h3, h4)')]
+          .filter((uno) => new Set([...uno.getClientRects()].map(({ left }) => Math.round(left))).size !== 1)
+          .map(({ textContent }) => textContent),
+      );
+    expect(partidos, `a ${ventana.join(' × ')}, con la letra al ${String(letra)} %`).toEqual([]);
+  }
+});
+
 /**
  * Qué párrafos y qué pasos se ven, aunque sea en parte. Un paso largo ocupa tres hojas con el teléfono tumbado, y de lo que
  * va partido `toBeInViewport` solo mira el primer trozo.

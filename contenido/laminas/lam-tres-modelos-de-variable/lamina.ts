@@ -4,6 +4,16 @@ import type { Cita } from '#dominio/compartido/identificadores.ts';
 
 const c23 = (lugar: string): Cita => ({ recurso: '04-especificacion-2024-wg14-c23-n3220', lugar });
 const jls = (lugar: string): Cita => ({ recurso: '09-2026-jls27', lugar });
+const ritchie = (lugar: string): Cita => ({
+  recurso: '05-1993-ritchie-hopl2-development-of-c-language-pdf',
+  lugar,
+});
+const libroBlanco = (lugar: string): Cita => ({
+  recurso: '05-1996-gosling-mcgilton-java-wp-02-simple-familiar',
+  lugar,
+});
+const resumen = (lugar: string): Cita => ({ recurso: '09-2021-shipilev-quark-26-identity-hash-code', lugar });
+const cambios = (lugar: string): Cita => ({ recurso: 'python-2025-registro-de-cambios-3-15-0a1', lugar });
 const datos = (lugar: string): Cita => ({ recurso: '08-guide-2026-python-datamodel', lugar });
 const ejecucion = (lugar: string): Cita => ({ recurso: '09-2026-python-executionmodel', lugar });
 
@@ -222,8 +232,18 @@ const lamina: Lamina = {
     'Los tamaños no guardan proporción. En CPython, el objeto del 5 ocupa 28 bytes, y un `int` de C, 4.',
     'El dibujo de C es el de la norma. Un compilador que optimiza puede tener estas variables en registros o quitarlas.',
     'En CPython, los nombres de una función están en su marco y los del módulo, en un diccionario. Aquí se ven igual.',
+    'La segunda partícula de Java y la de Python salen donde van los números, y mientras están ellas los números no se ven.',
   ],
-  fuentes: [c23('§6.7.11, párr. 14'), jls('§4.3.1 y §4.12'), ejecucion('§4.2.1'), datos('§3.1')],
+  fuentes: [
+    c23('§6.3.2.1, §6.5.17.2, §6.7.3.2 y §6.7.11'),
+    ritchie('p. 10'),
+    jls('§4.2.1, §4.3.1, §4.12 y §5.1.7'),
+    libroBlanco('§2.2.9'),
+    resumen('«Theory» y nota 1'),
+    ejecucion('§4.2.1'),
+    datos('§3.1'),
+    cambios('gh-133059'),
+  ],
   piezas: [...enC, ...enJava, ...enPython],
   relaciones: [
     {
@@ -261,6 +281,18 @@ const lamina: Lamina = {
       desde: 'm-java',
       hacia: 'n-java',
       explicacion: '`int m = n;` copió el número.',
+    },
+    {
+      tipo: 'equivale',
+      desde: 'n-java',
+      hacia: 'n-c',
+      explicacion: 'Un `int` está dentro de la variable en los dos lenguajes.',
+    },
+    {
+      tipo: 'equivale',
+      desde: 'q-python',
+      hacia: 'q-java',
+      explicacion: 'Con una partícula hacen lo mismo. No la copian y llevan los dos a la que había.',
     },
     {
       tipo: 'apunta',
@@ -304,39 +336,165 @@ const lamina: Lamina = {
       id: 'dos-particulas',
       titulo: 'En C hay dos partículas',
       pasos: [
-        { pieza: 'p-c', texto: '`p` tiene sus ocho bytes, un 0 y un 3.' },
-        { pieza: 'q-c', texto: '`q` recibe una copia de los dos números en sus propios ocho bytes.' },
-        { pieza: 'q-c', texto: '`q.x = 9` escribe en los de `q`. Al imprimir `p.x` sale el 0.' },
+        { pieza: 'p-c', texto: '`p` tiene sus ocho bytes, con un 0 y un 3.' },
+        { pieza: 'q-c', texto: '`q = p` escribe los mismos dos números en otros ocho.' },
+        { pieza: 'q-c', texto: '`q.x = 9` cae en los de `q`. Si se lee `p.x`, sigue saliendo 0.' },
+      ],
+    },
+    {
+      id: 'un-numero-en-c',
+      titulo: 'En C, con un número',
+      pasos: [
+        { pieza: 'n-c', texto: '`int n = 5;`. El 5 está dentro de la caja.' },
+        { pieza: 'm-c', texto: '`int m = n;` lo copia en otra.' },
+        { pieza: 'm-c', texto: '`m = 6` escribe encima, y en `n` sigue el 5.' },
+      ],
+    },
+    {
+      id: 'c-con-un-puntero',
+      titulo: 'En C, con un puntero',
+      pasos: [
+        { pieza: 'p-c', texto: 'Otra vez hay una sola partícula, la de `p`.' },
+        { pieza: 'q-c', texto: '`q = &p` guarda en `q` dónde está. No se ha copiado ningún número.' },
+        { pieza: 'p-c', texto: '`q->x = 9` sigue el cordel y escribe en `p`. Ahora `p.x` vale 9.' },
       ],
     },
     {
       id: 'una-en-java',
       titulo: 'En Java hay una, y dos referencias',
       pasos: [
-        { pieza: 'p-java', texto: '`p` guarda la referencia que devolvió `new`.' },
-        { pieza: 'q-java', texto: '`q = p` copia esa referencia.' },
-        { pieza: 'objeto-java', texto: '`q.x = 9` llega hasta el objeto. Por `p` se ve el 9.' },
+        { pieza: 'p-java', texto: '`new` crea la partícula, y en `p` queda la referencia que lleva a ella.' },
+        { pieza: 'q-java', texto: '`q = p` copia la referencia. La partícula no se ha movido.' },
+        {
+          pieza: 'objeto-java',
+          texto: '`q.x = 9` llega hasta el objeto y cambia su campo. Por `p` se ve también el 9.',
+        },
+      ],
+    },
+    {
+      id: 'java-otro-new',
+      titulo: 'En Java, con otro `new`',
+      pasos: [
+        { pieza: 'q-java', texto: '`p` y `q` llevan a la misma.' },
+        { pieza: 'objeto-java', texto: 'Un segundo `new` crea otra, con sus propios números.' },
+        {
+          pieza: 'q-java',
+          texto: 'Al asignársela a `q` cambia lo que hay en `q`. La primera se queda con `p`.',
+        },
+        { pieza: 'objeto-java', texto: '`q.x = 9` cae en la segunda, y `p.x` sigue a 0.' },
+      ],
+    },
+    {
+      id: 'java-null',
+      titulo: 'En Java, cuando `q` no lleva a nada',
+      pasos: [
+        { pieza: 'q-java', texto: '`q` lleva a la partícula.' },
+        {
+          pieza: 'q-java',
+          texto: '`q = null` quita la referencia. La partícula no se va, porque la tiene `p`.',
+        },
+        {
+          pieza: 'q-java',
+          texto: '`q.x = 9` no tiene a dónde ir, y el programa lanza una `NullPointerException`.',
+        },
+      ],
+    },
+    {
+      id: 'java-con-integer',
+      titulo: 'En Java, un número en un objeto',
+      pasos: [
+        {
+          pieza: 'n-java',
+          texto: 'Con `Integer` en lugar de `int`, el 5 está en un objeto y en `n` hay una referencia.',
+        },
+        { pieza: 'm-java', texto: '`m = n` copia la referencia, y los dos llevan al mismo 5.' },
+        { pieza: 'm-java', texto: '`m = 6` lleva `m` a otro objeto. El 5 no se ha tocado.' },
       ],
     },
     {
       id: 'una-en-python',
       titulo: 'En Python hay una, con dos nombres',
       pasos: [
-        { pieza: 'p-python', texto: '`p` se refiere a la partícula.' },
-        { pieza: 'objeto-python', texto: '`q = p` busca este objeto.' },
-        { pieza: 'q-python', texto: 'Y le pone un segundo nombre.' },
-        { pieza: 'objeto-python', texto: '`q.x = 9` cambia el campo `x` del objeto, que es el de los dos.' },
-        { pieza: 'nueve', texto: 'El campo se refiere ahora al 9.' },
+        { pieza: 'p-python', texto: '`p = Particula()` crea la partícula y le ata un nombre.' },
+        { pieza: 'q-python', texto: '`q = p` le ata otro.' },
+        { pieza: 'objeto-python', texto: '`q.x = 9` suelta el campo `x`, que estaba atado al 0.' },
+        { pieza: 'nueve', texto: 'Y lo ata al 9. Como la partícula es la misma, `p.x` también vale 9.' },
+      ],
+    },
+    {
+      id: 'python-otra-particula',
+      titulo: 'En Python, `q` pasa a otra',
+      pasos: [
+        { pieza: 'q-python', texto: '`p` y `q` son dos nombres de la misma.' },
+        {
+          pieza: 'objeto-python',
+          texto: '`Particula()` crea otra, y sus campos van al mismo 0 y al mismo 3.',
+        },
+        {
+          pieza: 'q-python',
+          texto: 'El nombre `q` se suelta y se ata a ella. A la primera no le ha pasado nada.',
+        },
+        { pieza: 'objeto-python', texto: '`q.x = 9` cambia solo la segunda.' },
+      ],
+    },
+    {
+      id: 'python-una-copia',
+      titulo: 'En Python, con `copy.copy`',
+      pasos: [
+        { pieza: 'objeto-python', texto: 'Hay una partícula, y la tiene `p`.' },
+        { pieza: 'objeto-python', texto: '`copy.copy(p)` crea otra de la misma clase, todavía sin campos.' },
+        {
+          pieza: 'tres',
+          texto: 'Le pone los mismos cordeles que tiene la primera. Hay un solo 3 para las dos.',
+        },
+        { pieza: 'nueve', texto: '`q.x = 9` mueve el campo de la copia, y el de la primera sigue en el 0.' },
+      ],
+    },
+    {
+      id: 'quitar-los-nombres',
+      titulo: 'Quitarle los dos nombres',
+      pasos: [
+        { pieza: 'p-python', texto: 'La partícula tiene dos nombres.' },
+        { pieza: 'objeto-python', texto: '`del p` quita uno. Por `q` se sigue llegando.' },
+        { pieza: 'q-python', texto: '`del q` quita el otro, y ya no la tiene nadie.' },
+        {
+          pieza: 'tres',
+          texto: 'CPython se la lleva en ese momento. El 3 y el 9 se quedan, porque estaban hechos de antes.',
+        },
       ],
     },
     {
       id: 'un-numero-en-python',
-      titulo: 'Con un número, en Python',
+      titulo: 'En Python, con un número',
       pasos: [
-        { pieza: 'n-python', texto: '`n = 5` liga `n` al 5.' },
-        { pieza: 'cinco', texto: '`m = n` le pone al 5 un segundo nombre, como antes a la partícula.' },
-        { pieza: 'm-python', texto: '`m = 6` no cambia el 5. Liga `m` a otro objeto.' },
-        { pieza: 'seis', texto: '`m` se refiere al 6, y `n` sigue en el 5.' },
+        { pieza: 'n-python', texto: '`n = 5` le ata al 5 el nombre `n`.' },
+        { pieza: 'cinco', texto: '`m = n` le ata otro, igual que antes a la partícula.' },
+        { pieza: 'seis', texto: 'Para `m = 6` hace falta un 6, que es otro objeto.' },
+        { pieza: 'm-python', texto: '`m` se suelta del 5 y se ata al 6. `n` sigue donde estaba.' },
+      ],
+    },
+    {
+      id: 'a-un-texto',
+      titulo: 'De un número a un texto',
+      pasos: [
+        { pieza: 'm-python', texto: '`m` está atado al 5, que es un `int`.' },
+        { pieza: 'seis', texto: '`"seis"` es un objeto de otro tipo, `str`.' },
+        {
+          pieza: 'm-python',
+          texto: '`m = "seis"` ata `m` a él. El nombre no tenía tipo, y Python no protesta.',
+        },
+      ],
+    },
+    {
+      id: 'el-cinco-forzado',
+      titulo: 'Escribir dentro del 5',
+      pasos: [
+        { pieza: 'n-python', texto: '`n` está atado al 5.' },
+        { pieza: 'm-python', texto: '`m` también.' },
+        {
+          pieza: 'cinco',
+          texto: 'Alguien escribe un 6 en los bytes del objeto. `n`, `m` y hasta `2 + 3` dan 6.',
+        },
       ],
     },
   ],

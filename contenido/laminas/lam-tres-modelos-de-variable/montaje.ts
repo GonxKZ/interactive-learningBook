@@ -144,7 +144,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     python('p-python'),
     python('objeto-python', { p: false }),
     python('q-python', { p: false, q: 'sin' }),
-    python('objeto-python', { p: false, q: 'sin', enP: null }),
+    python('tres', { p: false, q: 'sin', enP: null }),
   ],
   'un-numero-en-python': [
     python('n-python', { m: 'sin', seis: null }),

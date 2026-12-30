@@ -1,12 +1,12 @@
 {
   "id": "nombres-en-python/cambios",
-  "huella": "28bab5890553a1a7eeaf55442204a09610df533fb69837dcd5a6aad433991612",
+  "huella": "0d8fe9063e5210a93a9ad738fc4af3f0af24ab51dd43cf9903ce95534e1192cb",
   "huellas": {
     "manifiesto": "74932a1f57e5027f38b74cebf89d27dc70d7016eece33471e2306847f00b5738",
     "archivos": [
       {
         "nombre": "casos.c",
-        "huella": "7f48502ba981c69d44215d5cc54bbbcde8654e5ff6b1b31296703a2ce8d30091"
+        "huella": "24c752645de964911cccf9c9de3cf0a4c80a1728771a0a0dac31768ccb51d9ef"
       },
       {
         "nombre": "no-deja.c",
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "casos.py",
-        "huella": "6f37d7fc7c97dfe6ac1267ca3fa0865e92d224c07f4e9f0d2333aa65ab19218c"
+        "huella": "9c55183647d07bc302b4a7432a9caaf60783571a599d2e167a4c272041738491"
       },
       {
         "nombre": "errores.py",
@@ -26,11 +26,11 @@
       },
       {
         "nombre": "forzar.py",
-        "huella": "31454c677b07d33697d92af1785da5adec298bf2bce709bc800fb6d66a382e96"
+        "huella": "396a1bdc319c234914d886dc33e2fc4f0c1c798eae91fbbf3f8d4682d5490dc8"
       }
     ]
   },
-  "ejecutado": "2026-12-30T05:52:36.912Z",
+  "ejecutado": "2026-12-30T06:07:24.384Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
@@ -69,7 +69,7 @@
       "orden": "python3 casos.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "otra\ncon otra Particula(): 0 9\n  se va una partícula\n  se va una partícula\ncopiada\nla misma partícula: False · el mismo 3: True\np.x = 0 · q.x = 9\n  se va una partícula\n  se va una partícula\nsin_nombres\nsin p, q.x sigue valiendo 0\n  se va una partícula\nsin q\nun_texto\nn es int y m es str\n",
+      "salida": "otra\ncon otra Particula(): 0 9\n  se va una partícula\n  se va una partícula\ncopiada\nla misma partícula: False · el mismo 3: True\np.x = 0 · q.x = 9\n  se va una partícula\n  se va una partícula\nsin_nombres\nsin p, q.x sigue valiendo 9\n  se va una partícula\nsin q\nun_texto\nn es int y m es str\n",
       "errores": ""
     },
     {

@@ -1,12 +1,16 @@
 {
   "id": "nombres-en-python/tres-modelos",
-  "huella": "e2ec5dde75049bf3ff74d9759e2d7b9761b07a38f534c550d22493c071e0beb8",
+  "huella": "6eb61491f807a0868f0e5e3b865f153c80b3fd2078b6f6aa832b6242f4abba62",
   "huellas": {
-    "manifiesto": "f1afff3645497ee51983faa5988dcecef3e5b51ca18e211e23ad9c54483521ad",
+    "manifiesto": "040415f9b484d8d28eb4f85b358ebbd86d17d33d283f0fc933db80e19a5c0f8b",
     "archivos": [
       {
         "nombre": "asigna.c",
-        "huella": "125940692f7acbf7327e158779aa0c4b27f6e60f91141460cfc0579d7ea2d31c"
+        "huella": "c75984af0f45bff4803497d2d80a40121de4c7e1a3a35b909b0fc4fe82906f91"
+      },
+      {
+        "nombre": "con-puntero.c",
+        "huella": "1d482da02b1b305394e118d93be8bed8cc1a01e90a99b22e6c2ba8ab50db3fc2"
       },
       {
         "nombre": "Asigna.java",
@@ -14,14 +18,18 @@
       },
       {
         "nombre": "asigna.py",
-        "huella": "966be1014fbd51d75c397a1fc987a8aab570192a857545dfee105f3f15e95cfb"
+        "huella": "fb640ccca1375d4860d7014f2aa311e8a490338a5d1f3835df41fb64a58b279c"
+      },
+      {
+        "nombre": "con-copia.py",
+        "huella": "ea876417c0e17f803802756cdc6b37eb90954dcd9a30e331672688e3a48d711d"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:10:38.306Z",
+  "ejecutado": "2026-12-30T06:00:19.699Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
     "javac": "javac 21.0.13.1",
     "linux": "Linux 7.0.0-48-generic",
@@ -34,6 +42,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "p.x = 0, q.x = 9\nn = 5, m = 6\n",
+      "errores": ""
+    },
+    {
+      "id": "con-puntero",
+      "orden": "gcc -std=c23 -Wall con-puntero.c -o con-puntero && ./con-puntero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 9, q->x = 9\n",
       "errores": ""
     },
     {
@@ -50,6 +66,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "p.x = 9, q.x = 9\nn = 5, m = 6\n",
+      "errores": ""
+    },
+    {
+      "id": "con-copia",
+      "orden": "python3 con-copia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 0, q.x = 9\n",
       "errores": ""
     }
   ]

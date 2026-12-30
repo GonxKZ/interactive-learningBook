@@ -20,18 +20,19 @@ def otra():
 
 
 def copiada():
-    # region copia
+    
     p = Particula()
     q = copy.copy(p)
     print("la misma partícula:", q is p, "· el mismo 3:", q.v is p.v)
     q.x = 9
     print("p.x =", p.x, "· q.x =", q.x)
-    # endregion
+    
 
 
 def sin_nombres():
     p = Particula()
     q = p
+    q.x = 9
     del p
     print("sin p, q.x sigue valiendo", q.x)
     del q

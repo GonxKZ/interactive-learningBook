@@ -1,0 +1,205 @@
+{
+  "id": "paquetes-y-lambdas/despues",
+  "titulo": "Copiar una lambda, y llamarla demasiado tarde",
+  "determinista": true,
+  "archivos": [
+    "copiar.cpp",
+    "reasignar.cpp",
+    "desde-fuera.cpp",
+    "sin-capturas.cpp",
+    "crear.cpp",
+    "tarde.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "copiar",
+      "titulo": "Se copia la lambda, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumar(12) devuelve 12, y fuera hay 12\notra(15) devuelve 27, y fuera hay 27"
+        }
+      }
+    },
+    {
+      "id": "copiar-mutable",
+      "titulo": "Se copia una que lleva la cuenta dentro, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumar(12) devuelve 12, y fuera hay 0\notra(15) devuelve 15, y fuera hay 0"
+        }
+      }
+    },
+    {
+      "id": "reasignar",
+      "titulo": "Se le asigna a una copia ya hecha, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra reasignar.cpp -o reasignar",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    },
+    {
+      "id": "desde-fuera",
+      "titulo": "Se pide el tope desde fuera, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra desde-fuera.cpp -o desde-fuera",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has no member named"
+      }
+    },
+    {
+      "id": "sin-capturas",
+      "titulo": "Sin nada entre los corchetes, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-capturas.cpp -o sin-capturas && ./sin-capturas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 1 byte, y el puntero, 8\ntrue false"
+        }
+      }
+    },
+    {
+      "id": "crear",
+      "titulo": "Lo que cuesta crearla, en GCC",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel crear.cpp -o - | grep -E '^\\s+(mov|lea|ret)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mov\trax, rdi\n\tret"
+        }
+      }
+    },
+    {
+      "id": "tarde",
+      "titulo": "Se llama cuando la variable ya no está, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tarde.cpp -o tarde && ./tarde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 12, devuelve 12\ncon 15, devuelve 27"
+        }
+      }
+    },
+    {
+      "id": "tarde-o2",
+      "titulo": "Lo mismo con -O2, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tarde.cpp -o tarde && ./tarde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 12, devuelve 12\ncon 15, devuelve 30"
+        }
+      }
+    },
+    {
+      "id": "tarde-vigilada",
+      "titulo": "Lo mismo con AddressSanitizer, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address tarde.cpp -o tarde && ./tarde 2>&1 | grep -m1 -o \"AddressSanitizer: stack-use-after-scope\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "AddressSanitizer: stack-use-after-scope"
+        }
+      }
+    },
+    {
+      "id": "copiar-clang",
+      "titulo": "Se copia la lambda, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumar(12) devuelve 12, y fuera hay 12\notra(15) devuelve 27, y fuera hay 27"
+        }
+      }
+    },
+    {
+      "id": "copiar-mutable-clang",
+      "titulo": "Se copia una que lleva la cuenta dentro, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumar(12) devuelve 12, y fuera hay 0\notra(15) devuelve 15, y fuera hay 0"
+        }
+      }
+    },
+    {
+      "id": "reasignar-clang",
+      "titulo": "Se le asigna a una copia ya hecha, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra reasignar.cpp -o reasignar",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is implicitly deleted"
+      }
+    },
+    {
+      "id": "desde-fuera-clang",
+      "titulo": "Se pide el tope desde fuera, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra desde-fuera.cpp -o desde-fuera",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no member named 'tope'"
+      }
+    },
+    {
+      "id": "sin-capturas-clang",
+      "titulo": "Sin nada entre los corchetes, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sin-capturas.cpp -o sin-capturas && ./sin-capturas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 1 byte, y el puntero, 8\ntrue false"
+        }
+      }
+    },
+    {
+      "id": "crear-clang",
+      "titulo": "Lo que cuesta crearla, en Clang",
+      "orden": "clang++ -std=c++23 -O2 -S -masm=intel crear.cpp -o - | grep -E '^\\s+(mov|lea|ret)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mov\trax, rdi\n\tret"
+        }
+      }
+    },
+    {
+      "id": "tarde-clang",
+      "titulo": "Se llama cuando la variable ya no está, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tarde.cpp -o tarde && ./tarde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 12, devuelve 12\ncon 15, devuelve 27"
+        }
+      }
+    },
+    {
+      "id": "tarde-o2-clang",
+      "titulo": "Lo mismo con -O2, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 tarde.cpp -o tarde && ./tarde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 12, devuelve 12\ncon 15, devuelve 27"
+        }
+      }
+    },
+    {
+      "id": "tarde-vigilada-clang",
+      "titulo": "Lo mismo con AddressSanitizer, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -g -fsanitize=address tarde.cpp -o tarde && ./tarde 2>&1 | grep -m1 -o \"AddressSanitizer: stack-use-after-scope\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "AddressSanitizer: stack-use-after-scope"
+        }
+      }
+    }
+  ]
+}

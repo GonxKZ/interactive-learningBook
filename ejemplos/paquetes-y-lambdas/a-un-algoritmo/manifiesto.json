@@ -1,0 +1,54 @@
+{
+  "id": "paquetes-y-lambdas/a-un-algoritmo",
+  "titulo": "Una lambda que llama std::for_each",
+  "determinista": true,
+  "archivos": [
+    "repasar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "referencia",
+      "titulo": "Se le da a for_each la que suma fuera, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= repasar.cpp -o repasar && ./repasar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumar va por 27\nla que ha usado for_each va por 27"
+        }
+      }
+    },
+    {
+      "id": "mutable",
+      "titulo": "Se le da la que lleva la cuenta dentro, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable repasar.cpp -o repasar && ./repasar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumar va por 0\nla que ha usado for_each va por 27"
+        }
+      }
+    },
+    {
+      "id": "referencia-clang",
+      "titulo": "Se le da a for_each la que suma fuera, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= repasar.cpp -o repasar && ./repasar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumar va por 27\nla que ha usado for_each va por 27"
+        }
+      }
+    },
+    {
+      "id": "mutable-clang",
+      "titulo": "Se le da la que lleva la cuenta dentro, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable repasar.cpp -o repasar && ./repasar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumar va por 0\nla que ha usado for_each va por 27"
+        }
+      }
+    }
+  ]
+}

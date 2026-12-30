@@ -1,0 +1,150 @@
+{
+  "id": "paquetes-y-lambdas/por-dentro",
+  "huella": "75e7d6832bc2a60191444bcbb56e343481598e907ac4147c84b2928d6bd5bd02",
+  "huellas": {
+    "manifiesto": "3e458058974031c012835d1d69eb47bb302818606aaf52209ddc37f3a15665f6",
+    "archivos": [
+      {
+        "nombre": "sumar.cpp",
+        "huella": "f0f7baede6733e464aff99c88529580787b95f6105d187deac9d6e0b6aa16d98"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T16:50:16.316Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "base",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 27, y fuera hay 27\n",
+      "errores": ""
+    },
+    {
+      "id": "referencias",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&tope, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 12, y fuera hay 12\n",
+      "errores": ""
+    },
+    {
+      "id": "copias",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS= sumar.cpp -o sumar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sumar.cpp: In lambda function:\nsumar.cpp:7:29: error: assignment of read-only variable ‘total’\n    7 |         if (x > tope) total += x;\n      |                       ~~~~~~^~~~\n"
+    },
+    {
+      "id": "olvidada",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&total]\" -DDETRAS= sumar.cpp -o sumar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sumar.cpp: In lambda function:\nsumar.cpp:7:17: error: ‘tope’ is not captured\n    7 |         if (x > tope) total += x;\n      |                 ^~~~\n<command-line>: note: the lambda has no capture-default\nsumar.cpp:6:18: note: in expansion of macro ‘CORCHETES’\n    6 |     auto sumar = CORCHETES(double x) DETRAS {\n      |                  ^~~~~~~~~\nsumar.cpp:4:12: note: ‘double tope’ declared here\n    4 |     double tope = 10, total = 0;\n      |            ^~~~\n"
+    },
+    {
+      "id": "mutable",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 0\ncon 3, devuelve 12, y fuera hay 0\ncon 15, devuelve 27, y fuera hay 0\n",
+      "errores": ""
+    },
+    {
+      "id": "un-valor",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope = 20.0, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 0, y fuera hay 0\ncon 3, devuelve 0, y fuera hay 0\ncon 15, devuelve 0, y fuera hay 0\n",
+      "errores": "sumar.cpp: In function ‘int main()’:\nsumar.cpp:4:12: warning: variable ‘tope’ set but not used [-Wunused-but-set-variable]\n    4 |     double tope = 10, total = 0;\n      |            ^~~~\n"
+    },
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[=]\" -DDETRAS=mutable sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 0\ncon 3, devuelve 12, y fuera hay 0\ncon 15, devuelve 27, y fuera hay 0\n",
+      "errores": ""
+    },
+    {
+      "id": "ampersand",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 12, y fuera hay 12\n",
+      "errores": ""
+    },
+    {
+      "id": "base-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 27, y fuera hay 27\n",
+      "errores": ""
+    },
+    {
+      "id": "referencias-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&tope, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 12, y fuera hay 12\n",
+      "errores": ""
+    },
+    {
+      "id": "copias-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS= sumar.cpp -o sumar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sumar.cpp:7:29: error: cannot assign to a variable captured by copy in a non-mutable lambda\n    7 |         if (x > tope) total += x;\n      |                       ~~~~~ ^\n1 error generated.\n"
+    },
+    {
+      "id": "olvidada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&total]\" -DDETRAS= sumar.cpp -o sumar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sumar.cpp:7:17: error: variable 'tope' cannot be implicitly captured in a lambda with no capture-default specified\n    7 |         if (x > tope) total += x;\n      |                 ^\nsumar.cpp:4:12: note: 'tope' declared here\n    4 |     double tope = 10, total = 0;\n      |            ^\nsumar.cpp:6:18: note: lambda expression begins here\n    6 |     auto sumar = CORCHETES(double x) DETRAS {\n      |                  ^\n<command line>:1:19: note: expanded from macro 'CORCHETES'\n    1 | #define CORCHETES [&total]\n      |                   ^\nsumar.cpp:6:18: note: capture 'tope' by value\n<command line>:1:26: note: expanded from macro 'CORCHETES'\n    1 | #define CORCHETES [&total]\n      |                          ^\nsumar.cpp:6:18: note: capture 'tope' by reference\n<command line>:1:26: note: expanded from macro 'CORCHETES'\n    1 | #define CORCHETES [&total]\n      |                          ^\n1 error generated.\n"
+    },
+    {
+      "id": "mutable-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 0\ncon 3, devuelve 12, y fuera hay 0\ncon 15, devuelve 27, y fuera hay 0\n",
+      "errores": ""
+    },
+    {
+      "id": "un-valor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope = 20.0, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 0, y fuera hay 0\ncon 3, devuelve 0, y fuera hay 0\ncon 15, devuelve 0, y fuera hay 0\n",
+      "errores": "sumar.cpp:4:12: warning: variable 'tope' set but not used [-Wunused-but-set-variable]\n    4 |     double tope = 10, total = 0;\n      |            ^\n1 warning generated.\n"
+    },
+    {
+      "id": "igual-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[=]\" -DDETRAS=mutable sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 0\ncon 3, devuelve 12, y fuera hay 0\ncon 15, devuelve 27, y fuera hay 0\n",
+      "errores": ""
+    },
+    {
+      "id": "ampersand-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 12, y fuera hay 12\n",
+      "errores": ""
+    }
+  ]
+}

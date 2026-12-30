@@ -266,9 +266,11 @@ En <C id="operadores">Operadores para tus tipos</C> se hizo a mano un <T id="obj
 
 Hacen la misma cuenta y ocupan los mismos cuatro bytes. `PorFactor` la has escrito tú. Lo de la línea 13 es una <Define id="expresion-lambda">expresión lambda</Define>, y con ella el compilador escribe otra clase, con un miembro para `factor` y un `operator()` con lo que hay entre las llaves. Después crea un objeto de esa clase y te lo da <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.1, párrs. 1 y 2" />. En el curso de C++ de Stanford lo cuentan como «un oscuro secreto», con la lambda en un lado y la clase en el otro <F id="08-course-2026-stanford-cs106l-10" en="diaps. 42 a 45" />.
 
-<Lamina id="lam-lambda-por-dentro" recorrido="crearla" />
+La de la línea 13 solo se lleva una variable. La del dibujo empieza por `[tope, &total]`, así que se lleva dos, y cada una de una manera. Lo que hace es sumar en `total` los números que pasan de `tope`. Mira en qué se convierte cada trozo:
 
-Para verla de verdad hay que mirar el ensamblador. Sin optimizar están la clase, su función y la llamada. Con `-O2` no queda ninguna de las tres:
+<Lamina id="lam-lambda-por-dentro" recorrido="compilarla" />
+
+Para ver la clase de verdad hay que mirar el ensamblador. Sin optimizar están ella, su función y la llamada. Con `-O2` no queda ninguna de las tres:
 
 <RayosX id="rx-lambda-como-clase" />
 
@@ -325,6 +327,16 @@ Entre los corchetes van las <Define id="captura">capturas</Define>, las variable
 
 Con `[vida]`, el miembro de la clase se rellena en la línea 5, y desde entonces no tiene nada que ver con la variable. Con `[&vida]`, dentro de la lambda `vida` es la de fuera. En la clase es la diferencia entre un miembro `int` y uno `int&`.
 
+A la lambda del dibujo se le puede subir el tope a 20 después de haberla creado. Si luego se la llama con un 15, ¿lo suma?
+
+<Lamina id="lam-lambda-por-dentro" recorrido="tope-nuevo" />
+
+¿Y si entre los corchetes pone `&tope`?
+
+<Lamina id="lam-lambda-por-dentro" recorrido="por-referencia" />
+
+Con la copia lo suma, porque en el objeto sigue habiendo un 10, y con la referencia no. Ninguna de las dos está mal. Un tope que se elige al empezar se copia, y uno que alguien mueve con un mando mientras el programa funciona se captura por referencia. Hay más maneras de llevarse algo:
+
 <Comparativa titulo="Lo que se puede poner entre los corchetes">
 
 | Se escribe | Qué se lleva |
@@ -340,7 +352,11 @@ Con `[vida]`, el miembro de la clase se rellena en la línea 5, y desde entonces
 
 </Comparativa>
 
-La tercera llegó en C++14, y es la que permite mover algo adentro. Un `std::unique_ptr` no se puede copiar (<C id="punteros-inteligentes">Punteros inteligentes</C>), así que `[carta]` no compila, y hay que moverlo:
+En la tercera, el miembro no tiene por qué salir de ninguna variable:
+
+<Lamina id="lam-lambda-por-dentro" recorrido="un-valor-nuevo" />
+
+Llegó en C++14, y es la que permite mover algo adentro. Un `std::unique_ptr` no se puede copiar (<C id="punteros-inteligentes">Punteros inteligentes</C>), así que `[carta]` no compila, y hay que moverlo:
 
 <Codigo ejemplo="paquetes-y-lambdas/capturas" archivo="mudanza.cpp" resalta="6" />
 
@@ -366,7 +382,9 @@ La segunda trampa son las variables que no son locales:
 
 La copia vale 40. Solo se capturan las variables locales que mueren con su bloque, y `vida` es `static` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.1, párr. 7, y §7.5.5.3, párr. 4" />. A las estáticas y a las globales se llega sin capturarlas, porque están siempre en el mismo sitio. El `[=]` no se ha llevado nada, y la lambda ocupa un byte, que es lo que ocupa un objeto vacío.
 
-Las guías de C++ aconsejan `[&]` para una lambda que se usa en el sitio, como la que se le da a un algoritmo <F id="07-guide-2026-isocpp-core-guidelines" en="F.52" />, y evitar las referencias cuando la lambda se devuelve, se guarda o se manda a otro hilo <F id="07-guide-2026-isocpp-core-guidelines" en="F.53" />. En esos casos escribe los nombres uno a uno. Así se ve al leerla de qué depende.
+Las guías de C++ aconsejan `[&]` para una lambda que se usa en el sitio, como la que se le da a un algoritmo <F id="07-guide-2026-isocpp-core-guidelines" en="F.52" />, y evitar las referencias cuando la lambda se devuelve, se guarda o se manda a otro hilo <F id="07-guide-2026-isocpp-core-guidelines" en="F.53" />. En esos casos escribe los nombres uno a uno. Así se ve al leerla de qué depende. ¿Y si se olvida uno?
+
+<Lamina id="lam-lambda-por-dentro" recorrido="olvidada" />
 
 ## Lo copiado no se puede cambiar, si no lo pides
 
@@ -378,7 +396,11 @@ Una lambda que reparte turnos necesita recordar por cuál va. El primer intento 
 
 <Salida ejemplo="paquetes-y-lambdas/estado" paso="sin-mutable-clang" />
 
-El `operator()` que escribe el compilador es `const`, así que no puede tocar los miembros <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.2, párr. 5" />. Los autores lo discutieron y decidieron que por defecto no cambiara nada <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.1, pág. 54" />. Tiene su lógica, porque quien escribe `++x` en una lambda con `[x]` suele querer cambiar la `x` de fuera, y se quedaría cambiando una copia sin enterarse. Con `mutable` se dice que es a propósito:
+El `operator()` que escribe el compilador es `const`, así que no puede tocar los miembros <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.2, párr. 5" />. Los autores lo discutieron y decidieron que por defecto no cambiara nada <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.1, pág. 54" />. Tiene su lógica, porque quien escribe `++x` en una lambda con `[x]` suele querer cambiar la `x` de fuera, y se quedaría cambiando una copia sin enterarse. ¿Qué pasaría en la del dibujo si a `total` se le olvidara el `&`?
+
+<Lamina id="lam-lambda-por-dentro" recorrido="por-copia" />
+
+El `const` la para igual que a la de los turnos. Con `mutable` se dice que cambiar la copia es a propósito:
 
 <Codigo ejemplo="paquetes-y-lambdas/estado" archivo="turnos.cpp" resalta="4,7-10" />
 
@@ -393,11 +415,23 @@ El `operator()` que escribe el compilador es `const`, así que no puede tocar lo
   </Respuesta>
 </Predice>
 
-Copiar una lambda copia sus miembros, con lo que valgan en ese momento. Si la cuenta tiene que ser una sola, la lambda se pasa por referencia o con `std::ref`, como se hizo con el contador de `std::for_each` en <C id="operadores">Operadores para tus tipos</C>.
+Copiar una lambda copia sus miembros, con lo que valgan en ese momento. En el dibujo se copia una que lleva la cuenta dentro, y después se llama a las dos. ¿Cuánto hay en cada cuenta?
+
+<Lamina id="lam-lambda-por-dentro" recorrido="copiar-la-mutable" />
+
+¿Y si la cuenta está fuera y la lambda la usa por referencia?
+
+<Lamina id="lam-lambda-por-dentro" recorrido="copiarla" />
+
+Con la cuenta dentro hay dos, y cada lambda suma en la suya, mientras que con la cuenta fuera se copia una dirección y sigue habiendo una sola. Si va dentro y aun así tiene que ser una sola, la lambda se pasa por referencia o con `std::ref`, como se hizo con el contador de `std::for_each` en <C id="operadores">Operadores para tus tipos</C>.
 
 ### Sin capturas, también es una función
 
-Una lambda con los corchetes vacíos no lleva nada dentro, y todo lo que hace falta para llamarla es la dirección de su código. El compilador la convierte en <T id="puntero-a-funcion">puntero a función</T> cuando se le pide <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.2, párr. 8" />, y se puede entregar a una biblioteca de C:
+Una lambda con los corchetes vacíos no lleva nada dentro. ¿Qué hay que tener entonces para poder llamarla desde otro sitio?
+
+<Lamina id="lam-lambda-por-dentro" recorrido="sin-capturas" />
+
+Basta con saber dónde está su código. El compilador la convierte en <T id="puntero-a-funcion">puntero a función</T> cuando se le pide <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.2, párr. 8" />, y se puede entregar a una biblioteca de C:
 
 <Codigo ejemplo="paquetes-y-lambdas/puntero" archivo="ordenar.cpp" resalta="7-12" />
 
@@ -503,11 +537,11 @@ Con GCC y `-O2`:
   </Respuesta>
 </Predice>
 
-Las tres lambdas guardan la dirección de la misma `i`. Cuando se las llama, el bucle ha terminado e `i` ya no existe. La norma avisa en una nota de que llamar a una lambda así es probable que acabe en comportamiento indefinido <F id="08-spec-2026-eel-expr-prim-lambda" en="[expr.prim.lambda.capture], nota 10" />, y aquí acaba en él, porque las tres leen esa `i`. <Epi c="observacion">En la primera salida los números van de 32 en 32, que es lo que mide un `std::function`. En el sitio de `i` está ahora el puntero con el que el segundo bucle recorre el vector.</Epi> La segunda es más peligrosa, porque los tres treses tienen una explicación razonable, «es lo último que valió `i`», y alguien podría dar por bueno que siempre pasa eso.
+Las tres lambdas guardan la dirección de la misma `i`. Cuando se las llama, el bucle ha terminado e `i` ya no existe. La norma avisa en una nota de que llamar a una lambda así es probable que acabe en comportamiento indefinido <F id="08-spec-2026-eel-expr-prim-lambda" en="[expr.prim.lambda.capture], nota 10" />, y aquí acaba en él, porque las tres leen esa `i`. <Epi c="observacion">En la primera salida los números van de 32 en 32, que es lo que mide un `std::function`. En el sitio de `i` está ahora el puntero con el que el segundo bucle recorre el vector.</Epi> La segunda es más peligrosa, porque los tres treses tienen una explicación razonable, «es lo último que valió `i`», y alguien podría dar por bueno que siempre pasa eso. Con una lambda y una variable se ve quién se ha quedado con el sitio:
 
 <Lamina id="lam-lambda-por-dentro" recorrido="demasiado-tarde" />
 
-Ni GCC ni Clang dicen nada con `-Wall -Wextra`. La dirección se guarda en un `std::function`, este en un vector, y desde ahí los compiladores ya no siguen el rastro. AddressSanitizer sí lo caza, al ejecutar:
+El 30 sale con GCC y `-O2`. Sin optimizar, el mismo programa da 27 y parece que funciona, así que probarlo no basta, y los avisos tampoco ayudan. Ni GCC ni Clang dicen nada con `-Wall -Wextra`. La dirección se guarda en un `std::function`, este en un vector, y desde ahí los compiladores ya no siguen el rastro. AddressSanitizer sí lo caza, al ejecutar:
 
 <Salida ejemplo="paquetes-y-lambdas/colgante" paso="vigilada" />
 
@@ -527,7 +561,11 @@ En el caso más corto, el de una función que devuelve la lambda, Clang lo ve al
 
 <Desarrolla tema="tamano-de-una-lambda" />
 
-El tamaño de la clase se puede medir sin escribirla:
+En el objeto solo están los miembros, y por eso la lambda del dibujo seguiría ocupando 16 bytes aunque su cuerpo tuviera cien líneas. Son un `double` y una dirección, y aparecen cuando el programa llega a la línea en la que está escrita:
+
+<Lamina id="lam-lambda-por-dentro" recorrido="crearla" />
+
+El tamaño de cualquier otra se puede medir sin escribir su clase:
 
 <Codigo ejemplo="paquetes-y-lambdas/medidas" archivo="medidas.cpp" resalta="8-9,11-17" />
 

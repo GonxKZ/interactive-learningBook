@@ -166,8 +166,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo normal es llevarse la palabra entera',
         parrafos: [
-          'Lo más pequeño que tiene dirección es un byte. Para encender un solo bit hay que traer el byte, o la palabra de la que forma parte, cambiar ese bit en un registro y volver a escribirlo todo. Importa porque la SRAM es poca, y los síes y los noes de un programa se suelen juntar en una palabra, uno por bit. Se les llama banderas.',
-          'Son tres instrucciones, y entre la primera y la última puede llegar una interrupción, un aviso con el que el procesador deja lo que tiene entre manos, ejecuta otra función y luego sigue por donde iba. [En el ejemplo](caso:una-bandera-perdida), el programa lee `0x00` para encender la bandera 5. Antes de que escriba, la interrupción enciende la 0 y deja `0x01`. El programa no se entera, escribe `0x20`, y la bandera 0 se pierde. Tenía que haber quedado `0x21`.',
+          'Lo más pequeño que tiene dirección es un byte. Para encender un solo bit hay que traer el byte, o la palabra de la que forma parte, cambiar ese bit en un registro y volver a escribirlo todo. Hay que hacerlo a menudo, porque la SRAM es poca y los síes y los noes de un programa se suelen juntar en una palabra, uno por bit. Se les llama banderas.',
+          'Traer, cambiar y escribir son tres instrucciones, y entre la primera y la última puede llegar una interrupción, que es un aviso con el que el procesador deja lo que tiene entre manos, ejecuta otra función y luego sigue por donde iba. [En el ejemplo](caso:una-bandera-perdida), el programa lee `0x00` para encender la bandera 5. Antes de que escriba, la interrupción enciende la 0 y deja `0x01`. El programa no se entera, escribe `0x20`, y la bandera 0 se pierde. Tenía que haber quedado `0x21`.',
           'El hueco es tan corto que el aparato puede pasar todas las pruebas y fallar una tarde en casa de alguien.',
         ],
       },
@@ -184,7 +184,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Detrás de los dos cajones de cartón no hay más memoria. Cada palabra suya es una tecla que mueve un bit de la [primera casilla](sram/bits). La casilla tiene 8 388 608 bits, y con una tecla de cuatro bytes para cada uno salen 32 MiB, dos cajones justos. Las ocho que hay en la mesa son las del byte de las banderas.',
+          'Detrás de los dos cajones de cartón no hay más memoria. Cada palabra suya es una tecla que mueve un bit de la [primera casilla](sram/bits). La casilla tiene 8 388 608 bits, y con una tecla de cuatro bytes para cada uno salen 32 MiB, dos cajones justos. Las ocho teclas que hay en la mesa son las del byte de las banderas.',
         ],
       },
       {
@@ -200,10 +200,10 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuenta el último bit',
+        titulo: 'Qué número se escribe en ella',
         parrafos: [
-          'De lo que se escribe en una tecla solo se mira el último bit, de modo que [`0x0E` apaga la bandera y `0xFF` la enciende](caso:solo-cuenta-un-bit). Al leerla llega un 0 o un 1,{arm §2.2.5, p. 2-17} y ya no hay que separar el bit de los demás.',
-          'Para cambiar varias banderas a la vez, en cambio, las teclas no ayudan. Tres banderas son tres escrituras, y entre una y otra quien mire las verá a medias.',
+          'Cualquiera vale, porque solo se mira su último bit. [`0x0E` apaga la bandera y `0xFF` la enciende](caso:solo-cuenta-un-bit). Al leerla llega un 0 o un 1,{arm §2.2.5, p. 2-17} y ya no hay que separar el bit de los demás.',
+          'Para cambiar varias banderas a la vez las teclas no ayudan. Tres banderas son tres escrituras, y entre una y otra quien mire las verá a medias.',
         ],
       },
     ],
@@ -295,7 +295,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'El programa no lo nota',
         parrafos: [
           'Se lee y se escribe con las mismas instrucciones, y hasta se puede ejecutar desde allí. Lo que cambia es la espera, porque hay que salir del chip, y no todas las memorias contestan igual de rápido.{arm §2.2.4, p. 2-15}',
-          'También lo nota quien diseña la placa. Las direcciones y los datos salen por patas que ya no podrán hacer otra cosa, y las mueve un circuito que no todos los chips tienen. El STM32F100 de 128 KiB no lo lleva, y sus hermanos mayores, sí.{brown pp. 41 y 236}',
+          'Quien sí lo nota es quien diseña la placa. Las direcciones y los datos salen por patas que ya no podrán hacer otra cosa, y las mueve un circuito que no todos los chips tienen. El STM32F100 de 128 KiB no lo lleva, y sus hermanos mayores, sí.{brown pp. 41 y 236}',
         ],
       },
     ],
@@ -356,7 +356,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una cuenta en cada aviso',
         parrafos: [
-          'El aviso del reloj es el número 15.{arm §2.3.2, tabla 2-16, p. 2-23} A cuatro bytes por palabra, la suya está 60 bytes después del principio, que son `0x3C`. Mientras el VTOR vale 0, se lee en `0x0000003C`, en la flash. El programa [copia la tabla en la SRAM](caso:mover-la-tabla), le cambia esa palabra y escribe `0x20000000` en el VTOR. El aviso siguiente se busca en `0x2000003C`, y a partir de entonces entra la función nueva.',
+          'El aviso del reloj es el número 15.{arm §2.3.2, tabla 2-16, p. 2-23} A cuatro bytes por palabra, la suya está 60 bytes después del principio, que son `0x3C`. Mientras el VTOR vale 0, se lee en `0x0000003C`, en la flash. El programa [copia la tabla en la SRAM](caso:mover-la-tabla), le cambia esa palabra y escribe `0x20000000` en el VTOR. En el aviso siguiente la palabra se lee de `0x2000003C`, y desde entonces entra la función nueva.',
         ],
       },
       {
@@ -386,13 +386,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un tope para la pila',
         parrafos: [
-          'La pila de [la SRAM](sram/memoria) podía pisar las variables sin que nadie se enterara. Si se prohíben unos cuantos bytes entre las dos, [el primer registro que caiga en ellos](caso:la-pila-llega-al-tope) provoca el fallo, con las variables todavía intactas.',
+          'Sin ella, la pila de [la SRAM](sram/memoria) puede pisar las variables y no se entera nadie. Si se prohíben unos cuantos bytes entre las dos, [el primer registro que caiga en ellos](caso:la-pila-llega-al-tope) provoca el fallo, con las variables todavía intactas.',
         ],
       },
       {
         titulo: 'Solo vigila al procesador',
         parrafos: [
-          'El DMA es un circuito que copia datos de un sitio a otro sin ocupar al procesador, y pide sus propias direcciones. No pasan por la MPU.{st §4.2.4, p. 199} Si lleva una equivocada, [escribe encima de `pasos`](caso:el-dma-no-pregunta) aunque ese trozo esté apuntado como de solo lectura.',
+          'El DMA es un circuito que copia datos de un sitio a otro sin ocupar al procesador, y pide sus propias direcciones, que no pasan por la MPU.{st §4.2.4, p. 199} Si lleva una equivocada, [escribe encima de `pasos`](caso:el-dma-no-pregunta) aunque ese trozo esté apuntado como de solo lectura.',
         ],
       },
     ],

@@ -181,17 +181,15 @@ function laMatriz(estado: Estado, de: Matriz): readonly Solido[] {
     ),
     placa(`placa-relleno-${de}`, 'relleno', deMas(0), FILAS, { ejemplar: de }, 0.2),
     // Si son varias por fila, una encima de otra.
-    ...hasta(FILAS).map((fila): Solido => {
-      const { material, tono, ...suya } = tira(
+    ...hasta(FILAS).map((fila): Solido => ({
+      ...tira(
         ...([`relleno-${de}-${String(fila)}`, 'relleno', deMas(fila)] as const),
         ...([enSuMatriz(deMas(fila), PLACA), estado] as const),
         { luz: luzDe(estado, `relleno-${de}`), ejemplar: de },
-      );
-      return {
-        ...{ ...suya, forma: 'caja', material: 'carton', tono: -0.45 },
-        mide: [NUMERO.lado, NUMERO.alto.leida * Math.max(1, relleno[de]), NUMERO.lado],
-      };
-    }),
+      ),
+      ...{ forma: 'caja', material: 'carton', tono: -0.45 },
+      mide: [NUMERO.lado, NUMERO.alto.leida * Math.max(1, relleno[de]), NUMERO.lado],
+    })),
   ];
 }
 

@@ -97,11 +97,11 @@ function fuga({ gotea = false, lleno }: Estado): readonly Solido[] {
   );
 }
 
-/** Una regla de pie, que mide los vasos en voltios. */
+/** Una regla de pie, que mide los vasos en voltios. No es de ninguna pieza: con ella, los vasos se nombrarían señalándola. */
 function regla(): Solido {
   const alto = VASO[1] + 2.2;
   const marca = (texto: string, a: number): Impreso => letra(texto, 2.15, [0, alto / 2 - alturaDe(a)]);
-  return caja('regla', 'vasos', [X_DE_LA_REGLA, alto / 2, 0], [8.2, GRUESO, alto], 'papel', {
+  return caja('regla', null, [X_DE_LA_REGLA, alto / 2, 0], [8.2, GRUESO, alto], 'papel', {
     giro: [90, 0, 0],
     impresos: [marca('1,5 V', 1), marca('0 V', 0)],
   });

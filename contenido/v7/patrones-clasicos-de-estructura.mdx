@@ -334,8 +334,6 @@ Entre el primer `abre` y el segundo `cierra` puede entrar otro hilo y meter lo s
 
 Son las últimas líneas de la salida. Cierra dos veces antes de abrir ninguna, porque los dos `Paso` viven hasta el final de la frase. Con un cerrojo de verdad, el hilo se quedaría esperándose a sí mismo. Para estas cosas la mochila tiene que ofrecer una función que lo haga todo de una vez.
 
-<Instrumento id="ins-tipos-de-proxy" />
-
 ## El proxy que esconde una red engaña a quien lo usa
 
 <Desarrolla tema="proxy-remoto-que-engana" />
@@ -381,6 +379,10 @@ En 1994, Jim Waldo y otros tres ingenieros de Sun escribieron una nota sobre est
 Cuentan una historia muy parecida a la de la tienda. Alguien pone sus trabajos en una cola remota, le fallan por tiempo, los reintenta hasta que funcionan y descubre que algunos se han hecho dos, tres o cuatro veces. No se arregla con una cola mejor, porque la cola no tiene cómo saber que dos trabajos iguales son el mismo. Hay que añadir un número a cada petición, y eso es cambiar la interfaz <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="«The Myth of “Quality of Service”», p. 9" />. Es lo que hace la última fila, con un recibo:
 
 <Codigo ejemplo="patrones-clasicos-de-estructura/remoto" archivo="tienda.py" region="sellada" />
+
+Aquí están los tres proxies del capítulo, el de los retratos, el del cerrojo y el de la tienda, con una línea por cada llamada. En cada una se ve hasta dónde llega, y en la tienda puedes perder las respuestas que quieras.
+
+<Instrumento id="ins-tipos-de-proxy" />
 
 El proxy remoto no es una mala idea, porque escribir a mano cada mensaje es peor. Lo que no funciona es que tenga las mismas funciones que el objeto de aquí, porque a las de aquí les faltan los sitios donde se dice que algo ha tardado demasiado, que no se sabe si se ha hecho o que esta petición es la misma de antes. Se sigue en <C id="llamadas-remotas">Llamar a otra máquina</C>.
 

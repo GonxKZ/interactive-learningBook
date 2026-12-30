@@ -11,6 +11,7 @@
     sea n = 007.5;
     sea m = n-1;
     } sino si no a {
-    si sino sinónimo siesta
+    si sino
+    siesta sinónimo
     si n & m {
     sea s = "suelo;

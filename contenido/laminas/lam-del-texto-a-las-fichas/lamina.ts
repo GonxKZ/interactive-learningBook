@@ -5,6 +5,11 @@ import type { Cita } from '#dominio/compartido/identificadores.ts';
 const NYSTROM: Cita = { recurso: '06-2021-nystrom-crafting-interpreters-04-scanning', lugar: '§4.7' };
 const PFENNING: Cita = { recurso: '06-2014-cmu-15411-pfenning-07-lexical-analysis', lugar: 'pág. L7.3' };
 const MOGENSEN: Cita = { recurso: '06-2010-mogensen-basics-of-compiler-design', lugar: '§2.9, pág. 40' };
+const FORTRAN: readonly Cita[] = [
+  { recurso: '06-2012-stanford-cs143-04-lexical-analysis', lugar: 'pág. 13' },
+  { recurso: '05-1973-hoare-hints-on-programming-language-design', lugar: '§13.5, pág. 11' },
+];
+const PYTHON: Cita = { recurso: '06-2026-python-full-grammar-specification', lugar: 'regla `match_stmt`' };
 
 const caracteres: readonly Pieza[] = [
   {
@@ -14,7 +19,7 @@ const caracteres: readonly Pieza[] = [
     ingles: 'source text',
     categoria: 'implementacion',
     termino: 'codigo-fuente',
-    queEs: 'La quinta línea de la regla `suelo`, carácter a carácter. Son 31.',
+    queEs: 'La quinta línea de `suelo.l`, carácter a carácter. Son 31.',
     porQue: 'Es lo único que hay en el archivo.',
     sinElla: 'No habría nada que cortar.',
   },
@@ -334,19 +339,22 @@ const lamina: Lamina = {
       titulo: 'Cuatro palabras que empiezan igual',
       pasos: [
         {
-          pieza: 'reservada-si',
+          pieza: 'automata',
           texto: '`si` acaba en el 37, que es de los que valen, y detrás hay un espacio.',
         },
         {
-          pieza: 'reservada-si',
+          pieza: 'automata',
           texto: '`sino` pasa por el 37 y sigue. En el 31 vuelve a valer, otra vez como palabra reservada.',
         },
         {
-          pieza: 'reservada-si',
+          pieza: 'automata',
           texto:
-            '`sinónimo` va por el mismo camino hasta la `ó`, que lleva al 12. De ahí en adelante ya solo puede ser un nombre.',
+            'En la línea de abajo, `siesta` también pasa por el 37. La `e` lleva al 12, y de ahí en adelante ya solo puede ser un nombre.',
         },
-        { pieza: 'reservada-si', texto: 'Y a `siesta` la saca del camino la `e`.' },
+        {
+          pieza: 'automata',
+          texto: '`sinónimo` aguanta una letra más, y es la `ó` la que lleva al 12.',
+        },
       ],
     },
     {
@@ -380,6 +388,11 @@ const lamina: Lamina = {
         {
           pieza: 'texto',
           texto: 'L señala la comilla que abre, porque la que falta podría ir en muchos sitios.',
+        },
+        {
+          pieza: 'texto',
+          texto:
+            'Para seguir supone que iba justo antes del `;`, que es donde casi siempre falta, y lo de detrás se lee como si estuviera.',
         },
       ],
     },
@@ -480,7 +493,7 @@ const lamina: Lamina = {
     'Ocho de las trece fichas están dibujadas y no se explican aparte. Son nombres, otro real y símbolos sueltos.',
     'El sitio de cada estado en el tablero no quiere decir nada, y solo llevan su número los que se van usando.',
   ],
-  fuentes: [NYSTROM, PFENNING, MOGENSEN],
+  fuentes: [NYSTROM, PFENNING, MOGENSEN, ...FORTRAN, PYTHON],
 };
 
 export default lamina;

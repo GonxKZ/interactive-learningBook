@@ -80,14 +80,12 @@ export const LINEAS = {
   /** Lo que saldría si el signo formara parte del entero. */
   restaConSigno: partida('    sea m = n-1;', 'sea m = n -1 ;', { 12: 'real', 13: 'real' }),
   sinoSiNo: partida('    } sino si no a {', '} sino si no a {'),
-  parecidas: partida('    si sino sinónimo siesta', 'si sino sinónimo siesta', {
-    4: 'reservada-si',
-    7: 'reservada-si',
-    12: 'reservada-si',
-    21: 'reservada-si',
-  }),
+  reservadas: partida('    si sino', 'si sino', { 4: 'reservada-si', 7: 'reservada-si' }),
+  parecidas: partida('    siesta sinónimo', 'siesta sinónimo', { 4: 'reservada-si', 11: 'reservada-si' }),
   desconocida: partida('    si n & m {', 'si n m {', {}, [9]),
   abierta: partida('    sea s = "suelo;', 'sea s =', {}, [12, 13, 14, 15, 16, 17, 18]),
+  /** Para seguir, L supone que la comilla iba justo antes del `;`. */
+  supuesta: partida('    sea s = "suelo;', 'sea s = ;', {}, [12, 13, 14, 15, 16, 17]),
   /** Lo que saldría si se cortara en cuanto lo leído vale. */
   troceada: partida(LA_5, 's i p . y < 0 . 0 y p . v y < 0 . 0 {', { 13: 'real', 14: 'real', 15: 'real' }),
 } satisfies Readonly<Record<string, Linea>>;
@@ -239,32 +237,32 @@ const CASOS: Readonly<Record<string, readonly Estado[]>> = {
 
   'una-letra-mas': [
     {
-      ...nueva(LINEAS.parecidas),
+      ...nueva(LINEAS.reservadas),
       cortados: 6,
       lee: { desde: 4, camino: [0, 20, 37], para: true },
-      habla: 'reservada-si',
+      habla: 'automata',
       luces: [4],
     },
     {
-      ...nueva(LINEAS.parecidas),
+      ...nueva(LINEAS.reservadas),
       cortados: 11,
       lee: { desde: 7, camino: [0, 20, 37, 17, 31], para: true },
-      habla: 'reservada-si',
+      habla: 'automata',
       luces: [7],
     },
     {
       ...nueva(LINEAS.parecidas),
-      cortados: 20,
-      lee: { desde: 12, camino: [0, 20, 37, 17, ...veces(5, 12)], para: true },
-      habla: 'reservada-si',
-      luces: [12],
+      cortados: 10,
+      lee: { desde: 4, camino: [0, 20, 37, ...veces(4, 12)], para: true },
+      habla: 'automata',
+      luces: [4],
     },
     {
       ...nueva(LINEAS.parecidas),
-      cortados: 27,
-      lee: { desde: 21, camino: [0, 20, 37, ...veces(4, 12)] },
-      habla: 'reservada-si',
-      luces: [21],
+      cortados: 19,
+      lee: { desde: 11, camino: [0, 20, 37, 17, ...veces(5, 12)] },
+      habla: 'automata',
+      luces: [11],
     },
   ],
 
@@ -305,8 +303,13 @@ const CASOS: Readonly<Record<string, readonly Estado[]>> = {
     {
       ...nueva(LINEAS.abierta),
       cortados: 12,
-      lee: { desde: 12, camino: [0, ...veces(7, 3)] },
       habla: 'texto',
+      dice: 'Este texto no tiene la comilla del final.',
+    },
+    {
+      ...entera(LINEAS.supuesta),
+      habla: 'texto',
+      luces: [18],
       dice: 'Este texto no tiene la comilla del final.',
     },
   ],

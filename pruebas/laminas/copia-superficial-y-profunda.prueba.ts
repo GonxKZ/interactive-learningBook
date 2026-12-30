@@ -49,9 +49,7 @@ const grabadas = ({ salida }: Grabado): Historias =>
 const dibujadas = (escenas: readonly Escena[]): Historias =>
   Object.fromEntries(
     ['1', '2', '3'].flatMap((cual) => {
-      const veces = escenas.map(
-        ({ trozos }) => Object.entries(trozos).find(([suyo]) => suyo === cual)?.[1].devuelto,
-      );
+      const veces = escenas.map((escena) => elTrozo(cual, escena)?.devuelto);
       const historia = veces.flatMap((devuelto, i): readonly Que[] => {
         const antes = veces[i - 1];
         if (devuelto === undefined) return [];
@@ -62,6 +60,23 @@ const dibujadas = (escenas: readonly Escena[]): Historias =>
       return historia.length === 0 ? [] : [[cual, historia]];
     }),
   );
+
+const elTrozo = (cual: string, { trozos }: Escena) =>
+  Object.entries(trozos).find(([suyo]) => suyo === cual)?.[1];
+
+/** Los trozos que se devuelven de un paso al siguiente. */
+const devueltosEntre = (antes: Escena, ahora: Escena): readonly string[] =>
+  Object.entries(ahora.trozos).flatMap(([cual, { devuelto }]) =>
+    Array.from({ length: Math.max(0, devuelto - (elTrozo(cual, antes)?.devuelto ?? 0)) }, () => cual),
+  );
+
+/** Los trozos que tenían las estelas que han muerto de un paso al siguiente. */
+const deLasQueMueren = (antes: Escena, ahora: Escena): readonly string[] => {
+  const siguen = new Set(vivosDe(ahora).map(({ nombre }) => nombre));
+  return vivosDe(antes).flatMap(({ nombre, y }) =>
+    typeof y === 'number' && !siguen.has(nombre) ? [String(y)] : [],
+  );
+};
 
 /** «10 9.5 99», como se escribe en el dibujo. */
 const alturas = (dichas: string): readonly string[] =>
@@ -88,6 +103,16 @@ describe('los casos de la lámina', () => {
           expect(delPrograma[cual]?.slice(0, historia.length)).toEqual(historia);
           // Lo que el dibujo no llega a contar es que al final se devuelve.
           expect(delPrograma[cual]?.slice(historia.length).every((que) => que === 'se devuelve')).toBe(true);
+        }
+      });
+
+      it('cada trozo lleva las alturas que caben en los bytes que se piden', () => {
+        for (const { groups } of grabado.salida.matchAll(
+          /se piden (?<bytes>\d+) bytes, el trozo (?<cual>\d)/gu,
+        )) {
+          const { bytes = '', cual = '' } = groups ?? {};
+          const recien = escenas.map((escena) => elTrozo(cual, escena)).find((trozo) => trozo !== undefined);
+          expect((recien?.alturas.length ?? 0) * 8).toBe(Number(bytes));
         }
       });
 
@@ -121,6 +146,20 @@ describe('los casos de la lámina', () => {
       });
     },
   );
+
+  it.each(['asignar-con-la-del-compilador', 'asignar-con-una-de-verdad'])(
+    'en «%s», `prueba` empieza con otras alturas que las de `real`',
+    (caso) => {
+      const [antes] = escenasDe(caso);
+      expect(antes?.trozos[2]?.alturas).toHaveLength(3);
+      expect(antes?.trozos[2]?.alturas).not.toEqual(antes?.trozos[1]?.alturas);
+    },
+  );
+
+  it('la copia que se queda sin memoria no llega a nacer', () => {
+    const ultima = escenasDe('sin-memoria-para-la-copia').at(-1);
+    expect(ultima === undefined ? [] : objetosDe(ultima).map(({ nombre }) => nombre)).toEqual(['real']);
+  });
 
   it('la copia prohibida no compila, y GCC lo dice con esas palabras', () => {
     const grabado = GRABADOS.find(({ id }) => id === 'copia-prohibida');
@@ -157,11 +196,31 @@ describe('quién guarda qué dirección', () => {
     }
   });
 
-  it('con una copia de verdad no se devuelve nada dos veces ni se pierde nada', () => {
+  it.each(lamina.recorridos.map(({ id }) => id))('en «%s» se devuelve lo de quien muere', (caso) => {
+    const estados = estadosDe(caso);
+    for (const mitad of MITADES)
+      for (const [i, estado] of estados.entries()) {
+        const antes = estados[i - 1]?.[mitad];
+        if (antes === undefined) continue;
+        const ahora = estado[mitad];
+        // `real` devuelve otra vez el suyo, y ahí se para el programa.
+        const seRepite = ahora.aviso?.renglones[0] === 'double free';
+        // La asignación que suelta antes de copiar devuelve sin que muera nadie.
+        const suelta = caso === 'asignarla-a-si-misma' && mitad === 'profunda' && i === 1;
+        expect(devueltosEntre(antes, ahora)).toEqual([
+          ...deLasQueMueren(antes, ahora).toSorted(),
+          ...(seRepite || suelta ? ['1'] : []),
+        ]);
+      }
+  });
+
+  it('con una copia de verdad cada trozo es de una sola estela, y ni se devuelve dos veces ni se pierde', () => {
     for (const { estado } of todos) {
       const { trozos } = estado.profunda;
       expect(Object.values(trozos).every(({ devuelto }) => devuelto < 2)).toBe(true);
-      const guardadas = new Set(vivosDe(estado.profunda).map(({ y }) => String(y)));
+      const suyos = vivosDe(estado.profunda).flatMap(({ y }) => (typeof y === 'number' ? [String(y)] : []));
+      const guardadas = new Set(suyos);
+      expect(suyos).toHaveLength(guardadas.size);
       const sueltos = Object.entries(trozos).filter(
         ([cual, { devuelto }]) => devuelto === 0 && !guardadas.has(cual),
       );

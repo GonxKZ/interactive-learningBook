@@ -168,7 +168,13 @@ class Levantable {
   /** De cada caso, lo último que se ha pedido con otros números. */
   private readonly pedidos = new Map<string, ConOtrosNumeros>();
   private poses: readonly Pose[] = [];
-  private pidiendo: Promise<void> | null = null;
+  /** Lo que hay en cada paso, y cómo se cuenta con otros números. */
+  private readonly pedirDibujo = unaVez(async () => {
+    this.guion = await this.leerGuion();
+  });
+  private readonly pedirMotor = unaVez(async () => {
+    await Promise.all([this.pedirDibujo(), import('#ui/motor/motor.ts')]);
+  });
   private aire: EnElAire | null = null;
   private vista: Vista | null = null;
   private viaje: Viaje | null = null;
@@ -312,7 +318,7 @@ class Levantable {
     const turno = this.callar();
     // «Contar» ya está pulsado, y un color se pinta en el acto. Con las letras del título hay que colocar la lámina, que
     // en un teléfono se nota: se cambian en la imagen siguiente.
-    await Promise.all([this.pedirMotor(), trasPintar()]);
+    await Promise.all([this.pedirDibujo(), trasPintar()]);
     const contado = this.guion?.contar?.[caso]?.(con);
     if (contado === undefined) throw new RangeError(`No se sabe contar «${caso}» con otros números`);
     this.pedidos.set(caso, contado);
@@ -532,20 +538,7 @@ class Levantable {
     await this.pedirMotor().catch(() => null);
   }
 
-  /** Trae el motor y el dibujo. Si no llegan, la próxima vez se vuelven a pedir. */
-  private pedirMotor(): Promise<void> {
-    return (this.pidiendo ??= (async () => {
-      try {
-        const [guion] = await Promise.all([this.pedirGuion(), import('#ui/motor/motor.ts')]);
-        this.guion = guion;
-      } catch (error) {
-        this.pidiendo = null;
-        throw error;
-      }
-    })());
-  }
-
-  private async pedirGuion(): Promise<Guion | null> {
+  private async leerGuion(): Promise<Guion | null> {
     const carpeta = `/contenido/laminas/${this.raiz.dataset['lamina'] ?? ''}`;
     const escrito = GUIONES[`${carpeta}/guion.ts`];
     if (escrito !== undefined) return (await escrito()).guion;
@@ -1367,6 +1360,16 @@ const sinHojaEnElAire = (libro: HTMLElement | null): Promise<void> =>
     if (libro === null || !seEstaPasando(libro)) acabar();
     else libro.addEventListener('libro:pagina-quieta', acabar, { once: true });
   });
+
+/** Trae algo una sola vez, aunque se pida varias. Si no llega, la próxima se vuelve a pedir. */
+function unaVez(traer: () => Promise<void>): () => Promise<void> {
+  let trayendo: Promise<void> | null = null;
+  return () =>
+    (trayendo ??= traer().catch((error: unknown) => {
+      trayendo = null;
+      throw error;
+    }));
+}
 
 /** Se cumple cuando la página no tiene nada que hacer. Safari no sabe decirlo. */
 const ratoLibre = (): Promise<void> =>

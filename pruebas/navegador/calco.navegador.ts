@@ -25,6 +25,8 @@ declare global {
       readonly distintas: readonly string[];
       readonly enlaces: number;
     };
+    /** Lo que empieza a moverse en las copias, y lo que en alguna se ve más claro o más oscuro que en su página. */
+    loQueSeAnima: (texto: string) => Promise<readonly string[]>;
   }
 }
 
@@ -75,6 +77,31 @@ const PAGINA = `
         donde.remove();
       }
       return { paginas: total, distintas, enlaces };
+    };
+    globalThis.loQueSeAnima = async (texto) => {
+      paginas.innerHTML = texto;
+      const conReloj = (una) => una.timeline === document.timeline;
+      await Promise.all(document.getAnimations().filter(conReloj).map(({ finished }) => finished));
+      const ancho = paginas.clientWidth / Number(getComputedStyle(document.querySelector('.libro')).getPropertyValue('--hojas'));
+      const bloques = medirBloques(paginas, ancho);
+      const salen = [];
+      for (let pagina = 1; pagina <= Math.max(...bloques.map(({ hasta }) => hasta)); pagina += 1) {
+        const donde = document.createElement('div');
+        donde.className = 'vuelo';
+        document.querySelector('.libro').append(donde);
+        const cara = calcar(paginas, bloques, pagina, ancho, donde);
+        // Por dónde va lo que se corre se sabe al pintar.
+        for (let i = 0; i < 2; i += 1) await new Promise((listo) => requestAnimationFrame(listo));
+        for (const una of cara.getAnimations({ subtree: true }).filter(conReloj))
+          salen.push(pagina + ': se anima ' + una.effect.target.className);
+        for (const suyo of cara.querySelectorAll('[data-mirar]')) {
+          const original = paginas.querySelector('[data-mirar="' + suyo.dataset.mirar + '"]');
+          const [a, b] = [original, suyo].map((uno) => getComputedStyle(uno).opacity);
+          if (a !== b) salen.push(pagina + ': ' + suyo.dataset.mirar + ' tiene opacidad ' + b + ' y en su página ' + a);
+        }
+        donde.remove();
+      }
+      return salen;
     };
     document.body.dataset.listo = '';
   </script>`;
@@ -299,4 +326,32 @@ test('la copia no trae hojas de estilo enlazadas', async ({ page }) => {
     `AZAR enlaces: ${String(paginas)} páginas, ${String(enlaces)} hojas enlazadas en las copias, distintas ${String(distintas.length)}`,
   );
   expect(enlaces).toBe(0);
+});
+
+test('lo que se anima al aparecer no vuelve a empezar en la copia', async ({ page }) => {
+  const reglas = await Promise.all(
+    [...REGLAS, 'editorial/papel/solapa.css', 'libro/papel/papel.css'].map((cual) =>
+      readFile(new URL(`../../src/ui/${cual}`, import.meta.url), 'utf8'),
+    ),
+  );
+  // Una sombra que está mientras quede algo por correr, como la de un listado largo: no depende del reloj.
+  const seCorre =
+    '@keyframes queda { from, 90% { opacity: 1 } } .marco { overflow: auto; block-size: 60px } .queda { opacity: 0; animation: queda linear both; animation-timeline: scroll(nearest block) }';
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrirConModulos(page, `<style>${reglas.join('\n')}${seCorre}</style>${PAGINA}`);
+  await page.evaluate(() => document.documentElement.setAttribute('data-js', ''));
+  await expect(page.locator('body')).toHaveAttribute('data-listo', '');
+  const parrafo = `<p>${'Una línea de texto cualquiera. '.repeat(12)}</p>`;
+  const tramo = (cual: string): string => `<div class="ed-tramo" data-mirar="${cual}">${parrafo}</div>`;
+  const salen = await page.evaluate(
+    (uno) => window.loQueSeAnima(uno),
+    [
+      parrafo,
+      `<details class="ed-solapa" open><summary class="ed-solapa-lengueta">La respuesta</summary>${tramo('primero')}${tramo('segundo')}${tramo('tercero')}</details>`,
+      `<div class="nota" data-mirar="nota"><div class="nota__cara" data-visible data-mirar="cara de la nota">${parrafo}</div></div>`,
+      `<div class="marco" data-mirar="marco"><div class="queda" data-mirar="lo que queda">Queda</div>${parrafo}${parrafo}</div>`,
+      parrafo,
+    ].join(''),
+  );
+  expect(salen).toEqual([]);
 });

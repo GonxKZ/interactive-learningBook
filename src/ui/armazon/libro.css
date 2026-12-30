@@ -594,6 +594,17 @@
     content: none;
   }
 
+  /*
+   * La copia sale como está su página: lo que se anima al aparecer, como el final de una respuesta larga o una nota, no
+   * empieza otra vez. Con ese retraso ya ha acabado, y a lo que se mueve según por dónde vaya algo no le hace nada.
+   */
+  .cara :is(.paginas, .paginas *),
+  .cara .paginas *::before,
+  .cara .paginas *::after {
+    transition: none !important;
+    animation-delay: -3600s !important;
+  }
+
   /* Por dónde se parte la copia lo decide la página, digan lo que digan las reglas de cada bloque (calco.ts). */
   .cara [data-corte-de-pagina~='fuera'] {
     display: none !important;

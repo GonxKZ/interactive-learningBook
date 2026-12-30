@@ -15,7 +15,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Seis vértices, con los números del 0 al 5, y nueve aristas. Cada arista va en un sentido, así que del 0 se puede pasar al 4 y del 4 al 0, no. Para guardar el grafo basta con apuntar adónde se va desde cada vértice, y eso es lo que hay en los dos arrays de delante. [Los vecinos del 3](caso:los-del-tres), por ejemplo, se encuentran leyendo cuatro números.',
+          'Seis vértices, con los números del 0 al 5, y nueve aristas. Cada arista va en un sentido, así que del 0 se puede pasar al 4 y del 4 al 0, no. Para guardar el grafo basta con apuntar adónde se va desde cada vértice, y eso es lo que hay en los dos arrays de delante, [`inicio`](inicio) y [`vecinos`](vecinos). [Los vecinos del 3](caso:los-del-tres), por ejemplo, se encuentran leyendo cuatro números.',
         ],
       },
       {
@@ -105,7 +105,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Al 2 se llega desde el 1 y desde el 4, pero no se puede salir. En el array de los vecinos no hay nada suyo, y aun así tiene casilla en `inicio`, porque el número de cada vértice es el de su casilla, y si faltara esta, las del 3 en adelante quedarían corridas.',
+          'Al 2 se llega desde el 1 y desde el 4, pero no se puede salir. En el array de los vecinos no hay nada suyo, y aun así tiene [casilla en `inicio`](inicio/empieza), porque el número de cada vértice es el de su casilla, y si faltara esta, las del 3 en adelante quedarían corridas.',
         ],
       },
       {
@@ -133,7 +133,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Del 3 se va al 0 y al 4. Sin mirar el dibujo [se averigua con cuatro lecturas](caso:los-del-tres). Dos son de `inicio`, y dicen de qué casilla a qué casilla hay que mirar, y las otras dos son los vecinos.',
+          'Del 3 se va al 0 y al 4. Sin mirar el dibujo [se averigua con cuatro lecturas](caso:los-del-tres). Dos son de `inicio`, y dicen de qué casilla a qué casilla hay que mirar, y las otras dos son [los vecinos](vecinos/arista).',
         ],
       },
       {
@@ -173,7 +173,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El 5 antes que el 2',
         parrafos: [
-          'Quien recorre el grafo mira los vecinos en el orden en que están, así que desde el 4 pasa antes por el 5. Al revés también valdría, pero el recorrido saldría distinto. Para que salga siempre igual, vengan como vengan las aristas, se ordenan los vecinos de cada vértice.',
+          'Quien recorre el grafo mira los vecinos en el orden en que están, así que desde el 4 pasa antes por el 5. Al revés también valdría, pero el recorrido saldría distinto. Para que salga siempre igual, vengan como vengan las aristas, se ordenan [los vecinos de cada vértice](vecinos).',
         ],
       },
     ],
@@ -195,7 +195,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por el final se añade sin mover nada',
         parrafos: [
-          'Si al 5 se le da una flecha, se escribe detrás de todas y solo cambia el total. Con un vértice nuevo pasa lo mismo. Se repite el último número de `inicio` en una casilla más, y ya hay un vértice 6 sin vecinos.',
+          'Si al 5 se le da una flecha, se escribe detrás de todas y solo cambia [el total](inicio/total). Con un vértice nuevo pasa lo mismo. Se repite el último número de `inicio` en una casilla más, y ya hay un vértice 6 sin vecinos.',
         ],
       },
       {
@@ -251,7 +251,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un 7 que no es ningún vértice',
         parrafos: [
-          'En la casilla 4 hay un 7, y en este grafo los vértices acaban en el 5. Los números de `inicio` son sitios y los de `vecinos` son vértices. En el programa todos son enteros de 32 bits, así que el compilador no dice nada si se usan cambiados, y el error se descubre cuando los resultados salen raros.',
+          'En la casilla 4 hay un 7, y en este grafo los vértices acaban en el 5. Los números de `inicio` son sitios y los de [`vecinos`](vecinos/arista) son vértices. En el programa todos son enteros de 32 bits, así que el compilador no dice nada si se usan cambiados, y el error se descubre cuando los resultados salen raros.',
         ],
       },
       {

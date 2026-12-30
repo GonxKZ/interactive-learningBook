@@ -432,7 +432,7 @@ const lamina: Lamina = {
         {
           pieza: 'vectores',
           texto:
-            'De cada vector sale un hilo hasta su trozo de memoria. Dentro pone cuántos vecinos hay y cuántos caben.',
+            'En cada vector pone cuántos vecinos hay y cuántos caben, y de los que tienen alguno sale un hilo hasta su trozo de memoria.',
         },
         {
           pieza: 'vectores',

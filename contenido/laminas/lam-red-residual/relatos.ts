@@ -128,7 +128,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Se puede llegar y no seguir',
+        titulo: 'Llegar hasta aquí no basta',
         parrafos: [
           'En la última búsqueda se llega a Canal y de ahí a Dique, porque en los dos tubos queda un caño vacío, y por eso está en [el lado de la presa](corte/presa), aunque por él ya no pueda pasar ni un litro más hacia la villa.',
         ],
@@ -208,7 +208,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Aquí acaba el agua. Llegan 3 litros de Dique y 3 de Balsa, los mismos 6 que han salido de la presa.',
+          'Aquí acaba el agua. Llegan [3 litros de Dique](red/dique-villa) y [3 de Balsa](red/balsa-villa), los mismos 6 que han salido de la presa.',
         ],
       },
       {
@@ -252,7 +252,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Canal solo tapa una parte del hueco',
         parrafos: [
-          'Con este roto se pierden 4 litros, y Canal pasa de llevar 2 a llevar 3, que es todo lo que le cabe. A la villa llega la mitad que antes.',
+          'Con este roto se pierden 4 litros, y [el de Canal](red/presa-canal) pasa de llevar 2 a llevar 3, que es todo lo que le cabe. A la villa llega la mitad que antes.',
         ],
       },
     ],
@@ -268,7 +268,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El litro que no se manda',
         parrafos: [
-          'Si se usara ese caño, a Dique le llegarían 4 litros para un tubo de 3. Se le podría quitar a Arco el que todavía manda allí, pero Arco no tendría dónde ponerlo, porque el de Balsa va lleno, y habría que mandarle uno menos desde la presa. Lo que sale es [el otro reparto](caso:otro-reparto), con 3 litros por cada lado y los mismos 6 en la villa.',
+          'Si se usara ese caño, a Dique le llegarían 4 litros para [un tubo de 3](red/dique-villa). Se le podría quitar a Arco el que todavía manda allí, pero Arco no tendría dónde ponerlo, porque el de Balsa va lleno, y habría que mandarle uno menos desde la presa. Lo que sale es [el otro reparto](caso:otro-reparto), con 3 litros por cada lado y los mismos 6 en la villa.',
         ],
       },
       {
@@ -324,7 +324,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La flecha que hay va para el otro lado',
         parrafos: [
-          'Encima de los tres caños llenos hay una flecha de Balsa a Arco, porque esos 3 litros se podrían quitar. Para encontrar otro camino haría falta la contraria, y esa solo existe cuando queda un caño vacío.',
+          'Encima de los tres caños llenos hay una flecha de Balsa a Arco, porque esos 3 litros se podrían quitar. Para encontrar otro camino haría falta [la contraria](residual/cabe), y esa solo existe cuando queda un caño vacío.',
         ],
       },
     ],
@@ -366,7 +366,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'No entra en la cuenta',
         parrafos: [
-          'La cuerda lo pisa, y aun así sus 2 litros no están en la tablilla, porque solo se suman los tubos que van hacia el lado de la villa.{erickson p. 329} Con ellos saldrían 8. Es verdad que no pueden llegar más de 8, pero sabiendo solo eso no se podría decir que 6 es el máximo.',
+          'La cuerda lo pisa, y aun así sus 2 litros no están en [la tablilla](corte), porque solo se suman los tubos que van hacia el lado de la villa.{erickson p. 329} Con ellos saldrían 8. Es verdad que no pueden llegar más de 8, pero sabiendo solo eso no se podría decir que 6 es el máximo.',
         ],
       },
       {
@@ -381,7 +381,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
   'red/dique-villa': {
     apartados: [
       {
-        parrafos: ['Pone 3 de 3 desde el primer camino, aunque el agua ya no sea la misma.'],
+        parrafos: ['En su cartel pone 3 de 3 desde el primer camino, aunque el agua ya no sea la misma.'],
       },
       {
         titulo: 'El más estrecho de los tres',
@@ -392,7 +392,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuánto se gana con cada caño',
         parrafos: [
-          '[Con uno más](caso:ensanchar-el-que-toca) llegan 7 litros. Con dos, los mismos 7, porque de la presa ya no puede salir ni uno más. Tampoco se llega a 8 ensanchando a la vez el de Arco a Balsa, que es el otro que cruza el corte.',
+          '[Con uno más](caso:ensanchar-el-que-toca) llegan 7 litros. Con dos, los mismos 7, porque de la presa ya no puede salir ni uno más. Tampoco se llega a 8 ensanchando a la vez [el de Arco a Balsa](red/arco-balsa), que es el otro que cruza el corte.',
         ],
       },
     ],

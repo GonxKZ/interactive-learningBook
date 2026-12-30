@@ -682,6 +682,10 @@ function tapadas({ caja, ancla }: Propuesta, { bultos, sueltos }: Dibujado): num
   return tapa.size + encima + (tapa.has(ancla.quien) ? 2 : 0);
 }
 
+/** Lo que hay de un punto a una caja: nunca es más que lo que hay hasta lo que encierra. */
+const hastaLaCaja = ([x, y]: Punto, [x0, y0, x1, y1]: Rectangulo): number =>
+  Math.max(x0 - x, x - x1, y0 - y, y - y1, 0);
+
 /** Lo que hay de un punto al contorno de una pieza, si está fuera. */
 function hastaElla([x, y]: Punto, contorno: readonly Punto[]): number {
   let menos = Infinity;
@@ -755,10 +759,11 @@ function partidaDe(pedido: Pedido, ancla: Ancla, dibujado: Dibujado): Partida {
     mala: unaVez(() => {
       const alLado = bultos.reduce(
         (menos, bulto) =>
-          bulto.quien === quien || estaDentro(bulto.contorno, en)
+          hastaLaCaja(en, bulto.caja) >= menos || bulto.quien === quien || estaDentro(bulto.contorno, en)
             ? menos
             : Math.min(menos, hastaElla(en, bulto.contorno)),
-        Infinity,
+        // A más de un alto de letra ya no se confunde con ella: no hace falta saber a cuánto está.
+        alto,
       );
       return Math.max(0, 1 - alLado / alto) + (enTexto() ? EN_UN_TEXTO : 0);
     }),

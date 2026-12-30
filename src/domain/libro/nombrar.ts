@@ -173,8 +173,10 @@ function arrimado(
         if (largo < DESPEGADO) continue;
         const fea = forma * 0.4 + largo / renglon / 6;
         if (mejor !== null && fea >= mejor.nota) continue;
-        const { suya, ajena } = tapado(caja);
+        // Primero, si tacha: medir lo que tapa es lo que más cuesta, y una línea que tacha ya no va a servir.
         const tacha = tachados(ancla.en, hasta, letras);
+        if (mejor !== null && fea + tacha * TACHAR >= mejor.nota) continue;
+        const { suya, ajena } = tapado(caja);
         const nota = fea + suya * 12 + ajena * 2 + tacha * TACHAR;
         if (mejor !== null && nota >= mejor.nota) continue;
         mejor = {

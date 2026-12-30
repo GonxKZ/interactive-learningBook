@@ -199,6 +199,40 @@ test('en una página del libro el corte cabe entero, y ninguna hoja se parte', a
   }
 });
 
+test('sea cual sea el alto de la página, la figura elige un corte y se queda con él', async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const ancho of [486, 340]) {
+    await abrir(
+      page,
+      3 * ancho + 2 * 80,
+      `<style>main { max-width: none !important; padding: 0 !important; margin: 0 !important; height: var(--caja-alto); columns: ${ancho}px; column-gap: 80px; column-fill: auto; }</style>`,
+    );
+    const inquietas = await page.locator('main').evaluate(async (main) => {
+      const cuadros = async (cuantos: number): Promise<void> => {
+        for (let i = 0; i < cuantos; i += 1) await new Promise((listo) => requestAnimationFrame(listo));
+      };
+      const malas: string[] = [];
+      for (let alto = 400; alto <= 720; alto += 4) {
+        main.style.setProperty('--caja-alto', `${String(alto)}px`);
+        await cuadros(4);
+        const cambios = new Set<string>();
+        const ojo = new MutationObserver((vistos) => {
+          for (const { target } of vistos) {
+            const cual = target.parentElement?.closest('[data-rayosx]')?.getAttribute('data-rayosx');
+            cambios.add(`${cual ?? ''} a ${String(alto)}`);
+          }
+        });
+        ojo.observe(main, { attributes: true, childList: true, subtree: true });
+        await cuadros(5);
+        ojo.disconnect();
+        malas.push(...cambios);
+      }
+      return malas;
+    });
+    expect(inquietas, `en páginas de ${ancho}`).toEqual([]);
+  }
+});
+
 test('tocar el código lleva a la página donde están las capas', async ({ page }) => {
   await abrir(
     page,

@@ -171,7 +171,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
         cambia: [['n * n', 'n + n']],
         elegido: 'n + n',
         queHaPasado:
-          'La curva se cae y queda una recta casi en el suelo, porque 100 por 100 son 10 000 y 100 más 100 no pasa de 200. En cada etapa solo ha cambiado la instrucción que hace la cuenta.',
+          'La curva queda casi en el suelo, porque 100 por 100 son 10 000 y 100 más 100, solo 200. En cada etapa cambia lo que hace la cuenta y, en LLVM IR, también el nombre de los bloques.',
       },
       {
         id: 'no-cabe',
@@ -179,7 +179,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
         cambia: [['n * n', 'n * 100000000000000000']],
         elegido: 'n * 100000000000000000',
         queHaPasado:
-          'El mayor `Ent` es 9 223 372 036 854 775 807. Con `n` hasta 92 el producto cabe; de 93 en adelante no, y esas partículas se quedan donde estaban: son las que toman el salto `jo`.',
+          'El mayor `Ent` es 9 223 372 036 854 775 807. Con `n` hasta 92 el producto cabe. De 93 en adelante no, y esas partículas se paran: con x86-64 serían las que toman el salto `jo`.',
       },
       {
         id: 'decimales',
@@ -216,7 +216,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
         cambia: [['REBOTE = 0.8', 'REBOTE = 1.0']],
         elegido: '-p.vy * REBOTE',
         queHaPasado:
-          'Ahora el suelo devuelve toda la velocidad y no se paran nunca. El producto por 1.0 sigue en todas las etapas, aunque no sirva de nada, porque nadie ha pasado a quitarlo.',
+          'Ahora el suelo devuelve toda la velocidad y siguen botando, en vez de acabar rodando por él. El producto por 1.0 ya no sirve de nada, y nadie lo ha quitado de ninguna etapa.',
       },
     ],
   },
@@ -255,10 +255,10 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
       {
         id: 'abierta',
         rotulo: 'un chorro más abierto',
-        cambia: [['11.0 * lado', '30.0 * lado']],
-        elegido: '30.0 * lado',
+        cambia: [['11.0 * lado', '20.0 * lado']],
+        elegido: '20.0 * lado',
         queHaPasado:
-          'Cada partícula sale con casi el triple de velocidad hacia los lados. Las que ya estaban en el aire siguen como iban, y se nota el cambio cuando vuelven a salir.',
+          'Cada partícula sale con casi el doble de velocidad hacia los lados, y algunas llegan a salirse de la caja. Las que ya estaban en el aire siguen como iban hasta que vuelven a salir.',
       },
       {
         id: 'peso',
@@ -290,7 +290,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
         cambia: [['viento(30.0)', 'viento(-30.0)']],
         elegido: 'viento(-30.0)',
         queHaPasado:
-          'Arriba sopla ahora hacia la izquierda y abajo hacia la derecha. En cada etapa aparece una instrucción de más, la que cambia el signo de 30.0.',
+          'Arriba sopla ahora hacia la izquierda y abajo hacia la derecha. En cada etapa aparece lo que cambia el signo de 30.0.',
       },
     ],
   },

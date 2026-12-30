@@ -141,6 +141,11 @@ describe('lo que pasa con cada variación', () => {
     expect(una('intermedio')).toContain('suma_e');
     expect(una('procesador')).toBe('> add rsi, rsi');
     expect(una('navegador')).toBe('> call $suma');
+    // Y en LLVM IR el salto, porque el nombre de los bloques sale del de la cuenta.
+    expect(loQueDa('cuadrado/suma', 'llvm').filter((linea) => linea.startsWith('>'))).toEqual([
+      expect.stringContaining('@llvm.sadd.with.overflow.i64'),
+      expect.stringMatching(/^> br i1 %\d+, label %suma\.\d+\.no_cabe, label %suma\.\d+\.cabe$/u),
+    ]);
   });
 
   it('el número que no cabe para a las partículas de 93 en adelante', () => {
@@ -191,6 +196,20 @@ describe('lo que pasa con cada variación', () => {
     expect(da('intermedio')).toContain('mul_n');
     expect(da('procesador')).toContain('mulsd');
     expect(da('navegador')).toContain('f64.mul');
+  });
+
+  it('con el viento del revés, en cada etapa aparece lo que cambia el signo de 30.0', () => {
+    const nuevas = (etapa: NombreDeHoja): string =>
+      loQueDa('viento/reves', etapa)
+        .filter((linea) => linea.startsWith('>'))
+        .join(' ');
+    expect(nuevas('fichas')).toBe('> -');
+    expect(nuevas('arbol')).toContain('-');
+    expect(nuevas('pila')).toBe('> NEG_N');
+    expect(nuevas('llvm')).toContain('fneg');
+    expect(nuevas('intermedio')).toContain('neg_n');
+    expect(nuevas('procesador')).toContain('xorpd');
+    expect(nuevas('navegador')).toBe('> f64.neg');
   });
 
   it('con un divisor que nunca es cero, la comprobación sigue ahí', () => {

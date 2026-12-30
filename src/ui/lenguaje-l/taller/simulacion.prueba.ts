@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { analizar, type ProgramaComprobado } from '#dominio/lenguaje-l/analisis.ts';
-import { PROGRAMAS_DEL_TALLER } from '#dominio/lenguaje-l/taller/programas.ts';
+import type { Particula } from '#dominio/lenguaje-l/anfitrion.ts';
+import { PROGRAMAS_DEL_TALLER, variar } from '#dominio/lenguaje-l/taller/programas.ts';
 import { grabar } from './grabado.ts';
 import { LADO, repartirParticulas } from './reparto.ts';
-import { simular } from './simulacion.ts';
+import { DT, simular } from './simulacion.ts';
 
 function comprobar(fuente: string): ProgramaComprobado {
   const { comprobado } = analizar(fuente);
@@ -62,6 +63,31 @@ regla sube(p: Particula, dt: Num) -> Particula { escribe("una más"); devuelve p
     while (!simulacion.avanzar()) llamadas += 1;
     expect(llamadas).toBe(3);
     expect(simulacion.particulas().every(({ x }) => x === 1)).toBe(true);
+  });
+});
+
+describe('lo que se ve en la caja con algún cambio', () => {
+  /** Las partículas de un programa después de tantos segundos, con una variación o sin ella. */
+  const trasSegundos = (segundos: number, id: string, cual?: string): readonly Particula[] => {
+    const { fuente = '', variaciones = [] } = PROGRAMAS_DEL_TALLER.find((uno) => uno.id === id) ?? {};
+    const suya = variaciones.find((una) => una.id === cual);
+    const texto = suya === undefined ? fuente : (variar(fuente, suya) ?? '');
+    const simulacion = simular(comprobar(texto), repartirParticulas(2000));
+    for (let paso = 0; paso < segundos / DT; paso += 1) simulacion.avanzar();
+    return simulacion.particulas();
+  };
+
+  it('con el chorro más abierto, unas pocas se salen por los lados', () => {
+    const fuera = trasSegundos(20, 'fuente', 'abierta').filter(({ x }) => x < 0 || x > LADO).length;
+    expect(fuera).toBeGreaterThan(20);
+    expect(fuera).toBeLessThan(200);
+  });
+
+  it('con un suelo que no quita fuerza siguen botando, y con el otro acaban rodando por él', () => {
+    const ruedan = (particulas: readonly Particula[]): number =>
+      particulas.filter(({ y, vx, vy }) => y < 3 && Math.abs(vy) < 1 && Math.abs(vx) > 0).length;
+    expect(ruedan(trasSegundos(60, 'rebotan'))).toBe(2000);
+    expect(ruedan(trasSegundos(60, 'rebotan', 'sin-perder'))).toBeLessThan(20);
   });
 });
 

@@ -159,7 +159,6 @@ const SIN_CONTAR = [
   'lam-grafo-de-nodos-c2',
   'lam-grafo-de-un-fotograma-diferido',
   'lam-grafo-ocurre-antes',
-  'lam-hamt',
   'lam-hilos-virtuales',
   'lam-ida-y-vuelta-de-la-reflexion',
   'lam-idiomas-en-memoria',

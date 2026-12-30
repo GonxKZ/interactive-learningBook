@@ -472,9 +472,9 @@ const lamina: Lamina = {
           texto:
             'CF y OF se quedan abajo con cualquier número. SF y ZF también, porque el 5 no es negativo ni es cero, y `jg` salta.',
         },
-        { pieza: 'banderas', texto: 'Con un 0 se iza ZF, y no salta.' },
+        { pieza: 'jg', texto: 'Con un 0 se iza ZF, y no salta.' },
         {
-          pieza: 'banderas',
+          pieza: 'jg',
           texto:
             'Con un −5 se iza SF. OF no puede subir con ella, de modo que no son iguales, y tampoco salta.',
         },

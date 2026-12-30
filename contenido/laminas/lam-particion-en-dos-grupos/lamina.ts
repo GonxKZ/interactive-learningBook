@@ -120,6 +120,18 @@ const lamina: Lamina = {
       explicacion: 'Es lo que haría si pudiera. Los mensajes que lo intentan se pierden.',
     },
     {
+      tipo: 'alimenta',
+      desde: 'norte/copia',
+      hacia: 'red/aviso',
+      explicacion: 'Lo manda en cuanto apunta el 1.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'red',
+      hacia: 'red/aviso',
+      explicacion: 'Con el cable cortado lo pierde, y no le dice a nadie que lo ha perdido.',
+    },
+    {
       tipo: 'controla',
       desde: 'red',
       hacia: 'sur/copia',

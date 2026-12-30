@@ -156,7 +156,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué se promete algo del futuro',
         parrafos: [
-          'Al preguntar, Bea se entera de lo que C ha aceptado hasta ahora. Si un momento después le llegara a C otro mensaje viejo de Ana y lo aceptara, lo que le ha contado a Bea ya no valdría, y ella no lo sabría. Con el muro en el 2 eso no puede pasar, y lo que le han dicho seguirá siendo verdad cuando lo use.{sencillo §2.2, p. 7}',
+          'Al preguntar, Bea se entera de lo que hay hasta ahora. D le dice que no tiene nada, y es verdad, pero otro rojo de Ana puede ir todavía de camino hacia D. [Si llegara un momento después](caso:cerrar-el-paso) y D lo aceptara, lo que ha contado ya no valdría, y Bea no lo sabría. Por eso las tres suben el muro al contestar, y lo que han dicho seguirá siendo verdad cuando Bea lo use.{sencillo §2.2, p. 7}',
         ],
       },
       {

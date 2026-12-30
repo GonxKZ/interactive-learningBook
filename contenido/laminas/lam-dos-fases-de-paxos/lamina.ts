@@ -284,7 +284,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'aceptar',
-          texto: 'Propone el rojo. Era lo único que se podía proponer, y ella no se entera.',
+          texto: 'Propone el rojo. Era lo único que podía proponer, y lo hace sin saber que ya está elegido.',
         },
       ],
     },

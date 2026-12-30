@@ -50,7 +50,7 @@ const GRABADOS: Readonly<Record<string, readonly Titulo[]>> = {
 
 const LENGUAJES = ['c', 'cpp'] as const;
 const tituloDe = (titulo: Titulo, lenguaje: Lenguaje): string =>
-  typeof titulo === 'string' ? titulo : titulo[LENGUAJES.indexOf(lenguaje)];
+  typeof titulo === 'string' ? titulo : titulo[lenguaje === 'c' ? 0 : 1];
 
 /** Lo grabado de un programa: con cada manera de compilarlo, sus renglones. */
 function bloquesDe(caso: string, titulo: string): ReadonlyMap<string, readonly string[]> {

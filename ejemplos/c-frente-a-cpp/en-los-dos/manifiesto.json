@@ -51,7 +51,7 @@
   "pasos": [
     {
       "id": "cuatro-bytes",
-      "titulo": "La dirección de un char, guardada en un int*",
+      "titulo": "La dirección de un `char`, guardada en un `int*`",
       "orden": "bash probar.sh cuatro-bytes",
       "espera": {
         "clase": "exito",

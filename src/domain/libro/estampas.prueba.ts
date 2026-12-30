@@ -18,6 +18,7 @@ describe('los nombres de una estampa', () => {
     { ...caja, id: 'chip', pieza: 'chip', en: [-10, 0, 0], mide: [6, 1, 6] },
     { ...caja, id: 'ficha', pieza: 'ficha', en: [8, 0, 0], mide: [2, 1, 2] },
     { ...caja, id: 'pasta', pieza: 'pasta', en: [14, 0, 0], mide: [2, 1, 2] },
+    { ...caja, id: 'tornillo', pieza: 'tornillo', en: [-18, 0, 4], mide: [1, 1, 1] },
   ];
   const guion: Guion = {
     paradas: [
@@ -25,15 +26,16 @@ describe('los nombres de una estampa', () => {
       { pieza: 'chip', nivel: 0, enLaEstampa: 'siempre' },
       { pieza: 'ficha', nivel: 0, enLaEstampa: 'a-lo-ancho' },
       { pieza: 'pasta', nivel: 0 },
+      { pieza: 'tornillo', nivel: 0, enLaEstampa: 'en-estrecho' },
     ],
     montajeEn: () => ({ metros: 1, solidos, pose: reposo }),
     reposo: { ancho: reposo, estrecho: { ...reposo, distancia: 140 } },
     casos: {},
   };
-  const nombres = { placa: 'Módulo', chip: 'Chip', ficha: 'Ficha del módulo' };
+  const nombres = { placa: 'Módulo', chip: 'Chip', ficha: 'Ficha del módulo', tornillo: 'Tornillo' };
   const nombreDe = (pieza: string): string => new Map(Object.entries(nombres)).get(pieza) ?? 'sin nombre';
 
-  it('van los que dice el guion, y en la estrecha faltan los que solo caben a lo ancho', () => {
+  it('van los que dice el guion, y los que solo caben en una de las dos van solo en ella', () => {
     const enCada = (['ancho', 'estrecho'] as const).map((tamano) =>
       nombresDeLaEstampa(guion, tamano, nombreDe)
         .map(({ pieza }) => pieza)
@@ -41,8 +43,22 @@ describe('los nombres de una estampa', () => {
     );
     expect(enCada).toEqual([
       ['chip', 'ficha', 'placa'],
-      ['chip', 'placa'],
+      ['chip', 'placa', 'tornillo'],
     ]);
+  });
+
+  it('si una pieza está escrita, la línea de su nombre no pasa por encima de la letra', () => {
+    const escrito = solidos.map((una): Solido =>
+      una.id === 'chip' ? { ...una, impresos: [{ texto: '7935', en: [0, 0], cuerpo: 2 }] } : una,
+    );
+    const conLetra: Guion = { ...guion, montajeEn: () => ({ metros: 1, solidos: escrito, pose: reposo }) };
+    for (const tamano of ['ancho', 'estrecho'] as const) {
+      const [antes, ahora] = [guion, conLetra].map((uno) =>
+        nombresDeLaEstampa(uno, tamano, nombreDe).find(({ pieza }) => pieza === 'chip'),
+      );
+      expect(ahora).toMatchObject({ pisa: 0, tapa: 0, tacha: 0 });
+      expect(ahora?.desde).not.toEqual(antes?.desde);
+    }
   });
 
   it('cada uno mide lo que su nombre escrito, y ninguno pisa ni tapa nada', () => {

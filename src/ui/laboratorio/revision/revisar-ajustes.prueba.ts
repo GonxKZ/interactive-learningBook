@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { probarAjuste } from './revisar-ajustes.ts';
+import { esDeOtraEscena, probarAjuste } from './revisar-ajustes.ts';
 
 const probados = (minimo: number, maximo: number, salto?: number): readonly number[] => {
   const avisos: string[] = [];
@@ -34,5 +34,34 @@ describe('los valores que se prueban de un ajuste numérico', () => {
     expect(new Set(valores).size).toBe(33);
     expect([valores.at(0), valores.at(-1)]).toEqual([0, 1000]);
     expect(valores.every((valor) => valor % 10 === 0)).toBe(true);
+  });
+});
+
+describe('un ajuste que no se ofrece en esta escena', () => {
+  interface Dos {
+    readonly clase: 'fija' | 'libre';
+    readonly lento: boolean;
+  }
+  const lento = {
+    clase: 'activar' as const,
+    id: 'lento',
+    rotulo: 'Despacio',
+    disponible: ({ clase }: Dos) => clase === 'libre',
+    leer: (una: Dos) => una.lento,
+  };
+  const fija: Dos = { clase: 'fija', lento: false };
+
+  it('es de otra si al ponerlo no cambia nada', () => {
+    const suyo = {
+      ...lento,
+      poner: (una: Dos, valor: boolean) => (una.clase === 'libre' ? { ...una, lento: valor } : una),
+    };
+    expect(esDeOtraEscena(suyo, fija)).toBe(true);
+    expect(esDeOtraEscena(suyo, { ...fija, clase: 'libre' })).toBe(false);
+  });
+
+  it('es de esta si cambia algo, aunque todavía no se ofrezca', () => {
+    const suyo = { ...lento, poner: (una: Dos, valor: boolean) => ({ ...una, lento: valor }) };
+    expect(esDeOtraEscena(suyo, fija)).toBe(false);
   });
 });

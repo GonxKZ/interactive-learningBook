@@ -213,6 +213,15 @@ export function hojaHtml(memoria: Memoria, hoja: Hoja): string {
   return `<div class="ej-hoja" role="group" data-hoja="${escapar(hoja.id)}" ${atributos} style="${cajaEn(hoja.caja)}">${contenidoDeHoja(memoria, hoja)}</div>`;
 }
 
+/**
+ * Lo que se lee encima de la salida y en el botón que sigue. Se imprime como lo escribirá el programa al despertar: la
+ * dirección de una página que empieza a mitad de un programa cuenta las letras de delante, y con una de más lleva a otra.
+ */
+export const rotuloDeSalida = (haEscrito: boolean): string =>
+  haEscrito ? 'Ha escrito' : 'Todavía no ha escrito nada';
+export const rotuloDeAdelante = (linea: number | null): string =>
+  linea === null ? 'sigue' : `ejecuta la línea ${linea}`;
+
 export const letreroHtml = ({ id, clase, texto, caja }: Letrero): string =>
   `<p class="ej-letrero" data-letrero="${escapar(id)}" data-clase="${clase}" style="${cajaEn(caja)}">${escapar(texto)}</p>`;
 

@@ -1,5 +1,6 @@
 /** Todo lo que el lector puede señalar: procesos, descriptores, archivos abiertos, tuberías y archivos. */
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 import {
   abiertoDe,
   escribirLlamada,
@@ -39,7 +40,7 @@ export function todasLasPiezas(estado: Estado): readonly string[] {
 function destino(abierto: Abierto | undefined): string {
   switch (abierto?.clase) {
     case 'archivo':
-      return `lleva a \`${abierto.nombre}\``;
+      return `lleva a ${citarCodigo(abierto.nombre)}`;
     case 'lectura':
       return `lee de la tubería ${numeroDe(abierto.tuberia)}`;
     case 'escritura':
@@ -68,13 +69,13 @@ function explicarProceso(estado: Estado, proceso: Proceso): string {
   }
   const quien = esElInterprete(proceso) ? 'El intérprete de órdenes.' : `Hijo del ${proceso.padre}.`;
   const espera = esperaDe(estado, proceso);
-  if (espera === null) return `${quien} Lo siguiente que hará es \`${escribirLlamada(llamada)}\`.`;
+  if (espera === null) return `${quien} Lo siguiente que hará es ${citarCodigo(escribirLlamada(llamada))}.`;
   const motivos = {
     hijos: 'no ha terminado ninguno de sus hijos',
     datos: 'la tubería está vacía y todavía hay quien puede escribir en ella',
     hueco: 'en la tubería no cabe nada más',
   };
-  return `${quien} Está parado en \`${escribirLlamada(llamada)}\` porque ${motivos[espera.clase]}.`;
+  return `${quien} Está parado en ${citarCodigo(escribirLlamada(llamada))} porque ${motivos[espera.clase]}.`;
 }
 
 function relacionesDeProceso(estado: Estado, proceso: Proceso): readonly RelacionViva[] {
@@ -157,7 +158,7 @@ function examinarTuberia(estado: Estado, id: string): PiezaViva | null {
     explicacion:
       tuberia.lineas.length === 0
         ? 'Un trozo de memoria del núcleo por el que pasan datos de un proceso a otro. Ahora está vacía.'
-        : `Memoria del núcleo con lo que se ha escrito y nadie ha leído aún: \`${tuberia.lineas.join(' ')}\`.`,
+        : `Memoria del núcleo con lo que se ha escrito y nadie ha leído aún: ${citarCodigo(tuberia.lineas.join(' '))}.`,
     partes: extremos.map((clase) => `${id}/${clase}`),
     relaciones: [],
   };
@@ -207,12 +208,12 @@ function examinarArchivo(estado: Estado, id: string): PiezaViva | null {
   return {
     id,
     padre: null,
-    nombre: `\`${archivo.nombre}\``,
+    nombre: citarCodigo(archivo.nombre),
     valor: contar(archivo.lineas.length, 'línea', 'líneas'),
     explicacion:
       archivo.lineas.length === 0
         ? 'Un archivo vacío de la carpeta en la que se ejecuta la orden.'
-        : `Un archivo de la carpeta, que contiene \`${archivo.lineas.join(' ')}\`.`,
+        : `Un archivo de la carpeta, que contiene ${citarCodigo(archivo.lineas.join(' '))}.`,
     partes: [],
     relaciones: [],
   };
@@ -226,7 +227,7 @@ const examinarTerminal = ({ terminal }: Estado): PiezaViva => ({
   explicacion:
     terminal.length === 0
       ? 'Todavía no ha escrito nadie en ella.'
-      : `Lo que se ve en pantalla: \`${terminal.join(' ')}\`.`,
+      : `Lo que se ve en pantalla: ${citarCodigo(terminal.join(' '))}.`,
   partes: [],
   relaciones: [],
 });

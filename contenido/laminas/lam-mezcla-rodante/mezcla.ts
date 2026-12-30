@@ -72,7 +72,7 @@ export const TROZOS = 92;
 
 /**
  * Lo que espera en C₀ en cada trozo de las claves, de 0 a 1. El cursor se lo ha llevado todo por donde acaba de pasar, y
- * por donde hace más que no pasa es justo por delante de él.
+ * justo delante de él está la parte por la que hace más tiempo que no pasa.
  */
 export const loQueEspera = (donde: number, cursor: number): number =>
   donde < cursor ? cursor - donde : 1 - donde + cursor;

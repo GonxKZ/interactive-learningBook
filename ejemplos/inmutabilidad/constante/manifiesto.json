@@ -1,0 +1,26 @@
+{
+  "id": "inmutabilidad/constante",
+  "titulo": "Una constante que cambia entre dos compilaciones",
+  "archivos": ["Reglas.java", "ahora/Reglas.java", "Juego.java"],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "Compilar los dos archivos y jugar",
+      "orden": "javac Reglas.java Juego.java && java Juego",
+      "espera": { "clase": "exito", "salida": { "contiene": "vidas: 3, botas: 3" } }
+    },
+    {
+      "id": "despues",
+      "titulo": "Compilar solo las reglas nuevas y volver a jugar",
+      "orden": "javac -d . ahora/Reglas.java && java Juego",
+      "espera": { "clase": "exito", "salida": { "contiene": "vidas: 3, botas: 5" } }
+    },
+    {
+      "id": "bytecode",
+      "titulo": "Lo que hay escrito dentro de Juego.class",
+      "orden": "javap -c Juego | grep -E 'iconst_3|BOTAS' | cut -c 11- | tr -s ' '",
+      "espera": { "clase": "exito", "salida": { "contiene": "iconst_3" } }
+    }
+  ],
+  "determinista": true
+}

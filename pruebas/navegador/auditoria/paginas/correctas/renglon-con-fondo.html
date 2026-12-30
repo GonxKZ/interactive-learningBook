@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Correcta: un renglón con su propio fondo encima de unas rayas</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --papel: light-dark(#ffffff, #1b1c20);
+        --tinta: light-dark(#1a1a1a, #e6e4de);
+        --raya: light-dark(#85888f, #71747c);
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/2 sans-serif;
+        color: var(--tinta);
+        background: var(--papel);
+      }
+      p {
+        max-width: 40ch;
+        margin: 0 0 16px;
+        background: repeating-linear-gradient(90deg, var(--raya) 0 2px, transparent 2px 9px);
+      }
+      /* El papel va con el renglón, no con el párrafo: cubre las letras y deja ver las rayas a los lados. */
+      .papel {
+        background: var(--papel);
+      }
+      .banda {
+        background: linear-gradient(var(--papel) 0 0);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><span class="papel">Las rayas pasan por debajo de este renglón y no lo tocan.</span></p>
+      <p>
+        <span class="banda">Aquí el papel es una <b>banda</b> del mismo color.</span>
+      </p>
+    </main>
+  </body>
+</html>

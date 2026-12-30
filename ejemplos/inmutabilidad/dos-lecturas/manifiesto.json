@@ -1,0 +1,14 @@
+{
+  "id": "inmutabilidad/dos-lecturas",
+  "titulo": "Leer dos veces la variable que lleva al marcador",
+  "archivos": ["DosLecturas.java"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Comparar los goles con una lectura y con dos",
+      "orden": "javac DosLecturas.java && java DosLecturas",
+      "espera": { "clase": "exito", "salida": { "contiene": "con dos, distintos" } }
+    }
+  ],
+  "determinista": true
+}

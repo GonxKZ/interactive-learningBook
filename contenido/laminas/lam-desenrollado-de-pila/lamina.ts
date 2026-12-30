@@ -8,13 +8,16 @@ const lamina: Lamina = {
   pregunta: '¿Qué se destruye, qué se salva y en qué orden, entre el `throw` y el `catch`?',
   omite: [
     'Los objetos se dibujan del mismo tamaño y en el orden en que nacen. Dentro de un marco el compilador los pone donde quiere.',
-    'No se ve cómo se busca el `catch`. Antes de destruir nada, la biblioteca recorre la pila entera para saber si hay alguno. Se cuenta en el capítulo de los errores.',
+    'De las dos veces que se recorre la pila solo se ve la segunda, la que destruye. La primera, la que busca el `catch`, no cambia nada.',
+    'En el letrero del `catch` no caben `const`, `std::` ni el nombre `e`, que en el programa sí están.',
     'Las funciones de la biblioteca que hacen el trabajo tienen sus propios marcos, debajo de estos, mientras dura.',
     'Si se compila con optimización, varias de estas funciones pueden acabar en un solo marco. El orden en que se destruyen los objetos es el mismo.',
   ],
   fuentes: [
-    cpp23('§14.2, §14.3 y §14.4'),
-    { recurso: '07-paper-1989-koenig-stroustrup-exceptions', lugar: '§5, pp. 9 y 10' },
+    cpp23('§14.2 a §14.6 y §17.5'),
+    { recurso: '07-paper-1989-koenig-stroustrup-exceptions', lugar: '§1, §2, §4 a §7, §13 y §16.5' },
+    { recurso: '06-2026-itanium-cxx-abi-exception-handling', lugar: '§1.1, §2.4 y §3.3.1' },
+    { recurso: '07-guide-2026-isocpp-core-guidelines', lugar: 'E.17 y E.18' },
   ],
   piezas: [
     {
@@ -53,18 +56,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'Un objeto que nació dentro del `try`.',
       porQue:
-        'Es el tercero en morir y el último. Está en el mismo marco que el `catch`, y aun así ha terminado antes de que este empiece.',
-    },
-    {
-      id: 'main/catch',
-      padre: 'main',
-      nombre: 'El `catch`',
-      ingles: 'handler',
-      categoria: 'norma',
-      queEs: 'El bloque que atiende las excepciones de tipo `std::domain_error`.',
-      porQue: 'Cuando empieza a ejecutarse ya está todo deshecho por debajo.',
-      sinElla: 'La excepción seguiría buscando más arriba.',
-      cita: cpp23('§14.4, párr. 3'),
+        'Es el tercero en morir, y el último de los que se lleva la excepción. Está en el mismo marco que el `catch`, y termina antes de que este empiece.',
     },
     {
       id: 'paso',
@@ -122,6 +114,7 @@ const lamina: Lamina = {
       queEs: 'La línea que corta la ejecución. Crea la excepción y no vuelve.',
       porQue: 'La función no puede hacer lo que le han pedido, y no hay ningún valor que pueda devolver.',
       cita: cpp23('§14.2, párr. 2 y 3'),
+      capitulo: 'errores-y-excepciones',
     },
     {
       id: 'mover/aceleracion',
@@ -145,6 +138,17 @@ const lamina: Lamina = {
         'Se destruye cuando acaba el `catch` que la atiende.',
       ],
       cita: cpp23('§14.2, párr. 4'),
+    },
+    {
+      id: 'main/catch',
+      padre: 'main',
+      nombre: 'El `catch`',
+      ingles: 'handler',
+      categoria: 'norma',
+      queEs: 'El bloque que atiende las excepciones de tipo `std::domain_error`.',
+      porQue: 'Cuando empieza a ejecutarse ya está todo deshecho por debajo.',
+      sinElla: 'La excepción seguiría buscando más arriba.',
+      cita: cpp23('§14.4, párr. 3'),
     },
   ],
   relaciones: [
@@ -214,37 +218,286 @@ const lamina: Lamina = {
       id: 'sube-la-excepcion',
       titulo: 'Desde el `throw` hasta el `catch`',
       pasos: [
-        { pieza: 'mover/lanzar', texto: 'La masa es cero. Se crea la excepción y `mover` no sigue.' },
-        { pieza: 'excepcion', texto: 'Está fuera de la pila, y no le afecta lo que viene.' },
-        { pieza: 'mover/fuerza', texto: 'Se destruye `fuerza`, que fue la última en nacer.' },
-        { pieza: 'mover/aceleracion', texto: 'Aquí no hay ningún objeto. El marco de `mover` se abandona.' },
-        { pieza: 'paso/rejilla', texto: 'En `paso` estaba viva `rejilla`. Se destruye.' },
-        { pieza: 'paso/resumen', texto: '`resumen` no llegó a nacer. Se abandona también este marco.' },
+        {
+          pieza: 'mover/lanzar',
+          texto:
+            'La masa es cero, y `mover` no puede hacer lo que le han pedido. Crea la excepción y no sigue.',
+        },
+        {
+          pieza: 'excepcion',
+          texto: 'La excepción se guarda fuera de la pila, así que no le afecta nada de lo que viene ahora.',
+        },
+        {
+          pieza: 'mover/fuerza',
+          texto:
+            'Antes de salir de `mover` se destruye `fuerza`. Es la última que nació, y muere la primera.',
+        },
+        {
+          pieza: 'mover/aceleracion',
+          texto:
+            '`aceleracion` no llegó a nacer. Como no queda nada más que destruir, el marco de `mover` se abandona.',
+        },
+        {
+          pieza: 'paso/rejilla',
+          texto: 'En `paso` estaba viva `rejilla`, y se destruye aunque `paso` no diga nada de excepciones.',
+        },
+        {
+          pieza: 'paso/resumen',
+          texto:
+            '`resumen` iba a nacer cuando volviera `mover`, y no ha vuelto. Su sitio está vacío, y este marco también se abandona.',
+        },
         {
           pieza: 'main/try/simulacion',
-          texto: 'Dentro del `try` de `main` queda `simulacion`, y se destruye.',
+          texto:
+            'La excepción llega al `try` de `main`. De lo que nació dentro queda `simulacion`, y se destruye.',
         },
-        { pieza: 'main/catch', texto: 'Con todo deshecho, empieza el `catch`.' },
-        { pieza: 'main/ventana', texto: '`ventana` sigue viva, y morirá al final de `main`.' },
+        {
+          pieza: 'main/catch',
+          texto: 'Con todo recogido por debajo empieza el `catch`, que mira la excepción allí donde está.',
+        },
+        {
+          pieza: 'main/ventana',
+          texto:
+            'Al acabar el `catch` se destruye la excepción. `ventana` nació antes del `try`, así que llega viva al final de `main` y muere la última.',
+        },
       ],
     },
     {
       id: 'sin-excepcion',
-      titulo: 'Si la masa no fuera cero',
+      titulo: 'Con una masa que no es cero',
       pasos: [
-        { pieza: 'mover/fuerza', texto: 'Nace `fuerza`.' },
+        {
+          pieza: 'mover/fuerza',
+          texto: 'La masa es 2. `fuerza` ya ha nacido, y el `throw` de la línea siguiente no se ejecuta.',
+        },
         {
           pieza: 'mover/aceleracion',
-          texto: 'Nace `aceleracion`. Al acabar `mover` muere ella y después `fuerza`.',
+          texto: 'Nace `aceleracion`, y con ella `mover` ha hecho todo su trabajo.',
         },
-        { pieza: 'paso/resumen', texto: 'De vuelta en `paso` nace `resumen`. Mueren `resumen` y `rejilla`.' },
+        {
+          pieza: 'paso/resumen',
+          texto:
+            'Al volver de `mover` mueren `aceleracion` y `fuerza`, y en `paso` le llega el turno a `resumen`.',
+        },
         {
           pieza: 'main/try/simulacion',
-          texto: 'Al cerrar el `try` muere `simulacion`. El `catch` no se ejecuta.',
+          texto:
+            'Acaba `paso` y mueren `resumen` y `rejilla`. Al cerrar el `try` muere `simulacion`, y el `catch` se salta entero.',
         },
         {
           pieza: 'main/ventana',
-          texto: 'Y al final, `ventana`. El orden es siempre el contrario al de nacer.',
+          texto:
+            'Muere `ventana`, que fue la primera en nacer. Cada objeto ha muerto antes que los que ya estaban cuando él nació.',
+        },
+      ],
+    },
+    {
+      id: 'con-return',
+      titulo: '`return` en lugar de `throw`',
+      pasos: [
+        {
+          pieza: 'mover/lanzar',
+          texto: '`mover` ve que la masa es cero y vuelve sin haber calculado nada. A `paso` no se lo dice.',
+        },
+        {
+          pieza: 'mover/fuerza',
+          texto: 'Con un `return` también se sale de la función, así que `fuerza` se destruye igual.',
+        },
+        {
+          pieza: 'paso/resumen',
+          texto:
+            '`paso` sigue por la línea de después, como si todo hubiera ido bien, y construye un `resumen` de una cuenta que no se ha hecho.',
+        },
+        {
+          pieza: 'main/try/simulacion',
+          texto: 'Lo demás muere en orden. El `catch` no se ejecuta, porque nadie ha lanzado nada.',
+        },
+        {
+          pieza: 'main/ventana',
+          texto:
+            '`ventana` muere la última y el programa acaba con un 0, que es lo que se devuelve cuando no ha fallado nada.',
+        },
+      ],
+    },
+    {
+      id: 'atender-en-medio',
+      titulo: '`paso` la atiende, y no sube más',
+      pasos: [
+        {
+          pieza: 'paso',
+          texto:
+            'Esta versión de `paso` llama a `mover` dentro de un `try`, y su `catch (...)` vale para cualquier excepción. `mover` acaba de lanzar una.',
+        },
+        {
+          pieza: 'mover/fuerza',
+          texto: '`fuerza` se destruye y el marco de `mover` se abandona, igual que antes.',
+        },
+        {
+          pieza: 'paso',
+          texto:
+            'El `catch` de `paso` recoge la excepción. `rejilla` sigue viva, porque nació antes de ese `try`.',
+        },
+        {
+          pieza: 'paso/resumen',
+          texto:
+            'Al acabar el `catch` la excepción se destruye y `paso` sigue por la línea siguiente. Nace `resumen`, aunque `mover` no haya calculado nada.',
+        },
+        {
+          pieza: 'main/ventana',
+          texto:
+            'A `main` no le llega ninguna noticia. Su `catch` se salta, y los cuatro que quedaban mueren por el camino corriente.',
+        },
+      ],
+    },
+    {
+      id: 'relanzar',
+      titulo: '`paso` la atiende y la deja seguir',
+      pasos: [
+        {
+          pieza: 'paso',
+          texto:
+            '`fuerza` ya ha muerto, y el `catch (...)` de `paso` tiene la excepción. Dentro hay un `throw;`, sin nada detrás.',
+        },
+        {
+          pieza: 'paso/rejilla',
+          texto:
+            '`throw;` la deja seguir subiendo, así que también se sale de `paso`. `rejilla` muere y `resumen` no llega a nacer.',
+        },
+        {
+          pieza: 'main/try/simulacion',
+          texto: 'La subida continúa como si `paso` no hubiera dicho nada, y en `main` muere `simulacion`.',
+        },
+        {
+          pieza: 'excepcion',
+          texto: 'El `catch` de `main` recibe la misma excepción, con su tipo y su texto.',
+        },
+      ],
+    },
+    {
+      id: 'sin-nadie-que-la-atienda',
+      titulo: 'Una excepción que nadie atiende',
+      pasos: [
+        {
+          pieza: 'excepcion',
+          texto:
+            '`mover` lanza una excepción de otro tipo, `std::invalid_argument`, con el mismo texto de antes.',
+        },
+        {
+          pieza: 'main/catch',
+          texto:
+            'El único `catch` que hay es para `domain_error`, y esta no lo es. No queda nadie a quien preguntar.',
+        },
+        {
+          pieza: 'main',
+          texto:
+            'Se llama a `std::terminate` y el programa se para. Con GCC y Clang en Linux se para antes de haber destruido nada, y los cuatro objetos siguen vivos.',
+        },
+      ],
+    },
+    {
+      id: 'noexcept-en-medio',
+      titulo: '`paso` promete que no sale ninguna',
+      pasos: [
+        {
+          pieza: 'paso',
+          texto:
+            '`paso` lleva `noexcept`, con lo que promete que de ella no sale ninguna excepción. `mover` no ha prometido nada, y acaba de lanzar una.',
+        },
+        {
+          pieza: 'mover/fuerza',
+          texto: 'De `mover` sale como siempre, y `fuerza` se destruye.',
+        },
+        {
+          pieza: 'main',
+          texto:
+            'De `paso` no puede salir, así que se llama a `std::terminate`. El `catch` de `main` se queda sin empezar, y `rejilla`, `simulacion` y `ventana`, sin destruir.',
+        },
+      ],
+    },
+    {
+      id: 'un-destructor-que-lanza',
+      titulo: 'Un destructor que también lanza',
+      pasos: [
+        {
+          pieza: 'mover/fuerza',
+          texto: '`mover` ha lanzado y `fuerza` se ha destruido. Hasta aquí, todo como siempre.',
+        },
+        {
+          pieza: 'paso/rejilla',
+          texto:
+            'En esta versión `rejilla` guarda un archivo y lo cierra al destruirse. El disco está lleno, así que su destructor lanza otra excepción.',
+        },
+        {
+          pieza: 'excepcion',
+          texto: 'Hay dos en marcha, y el lenguaje no tiene ninguna regla para quedarse con una.',
+        },
+        {
+          pieza: 'main',
+          texto:
+            'Por eso se llama a `std::terminate`. Lo que se lee en la pantalla es el texto de la segunda, y de la partícula sin masa no se entera nadie.',
+        },
+      ],
+    },
+    {
+      id: 'con-exit',
+      titulo: '`std::exit` en mitad de `mover`',
+      pasos: [
+        {
+          pieza: 'mover/lanzar',
+          texto: '`mover` decide que así no se puede seguir, y llama a `std::exit`.',
+        },
+        {
+          pieza: 'main',
+          texto:
+            'De esa llamada no se vuelve. Los cuatro objetos se quedan sin destruir, y el programa acaba con el código que le han dado, un 0 que dice que todo ha ido bien.',
+        },
+      ],
+    },
+    {
+      id: 'con-un-puntero',
+      titulo: '`rejilla` hecha con `new`',
+      pasos: [
+        {
+          pieza: 'paso/rejilla',
+          texto:
+            'Esta versión de `paso` construye la rejilla con `new`. En su marco solo hay un puntero, y la rejilla está fuera de la pila.',
+        },
+        {
+          pieza: 'mover/fuerza',
+          texto: '`mover` lanza como antes, y `fuerza` se destruye.',
+        },
+        {
+          pieza: 'paso',
+          texto:
+            'El puntero desaparece con el marco de `paso`. El `delete` estaba escrito detrás de la llamada, y esa línea no se ha ejecutado.',
+        },
+        {
+          pieza: 'paso/rejilla',
+          texto:
+            'La excepción se atiende en `main` y el programa sigue, pero de esta rejilla ya no sabe nadie la dirección, y no se puede liberar.',
+        },
+      ],
+    },
+    {
+      id: 'un-constructor-que-lanza',
+      titulo: 'Lanza el constructor de `resumen`',
+      pasos: [
+        {
+          pieza: 'mover',
+          texto: 'Con una masa de 2, `mover` hace su trabajo y vuelve. Sus dos objetos ya se han destruido.',
+        },
+        {
+          pieza: 'paso/resumen',
+          texto: 'Le toca a `resumen`, y su constructor lanza una excepción antes de acabar.',
+        },
+        {
+          pieza: 'paso/rejilla',
+          texto:
+            '`rejilla` se destruye, porque estaba viva. De `resumen` no se ejecuta el destructor, porque nunca llegó a estar construido.',
+        },
+        {
+          pieza: 'excepcion',
+          texto: 'En `main` se atiende igual que las otras, y lo único que cambia es el texto.',
         },
       ],
     },

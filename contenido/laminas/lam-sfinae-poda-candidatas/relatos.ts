@@ -273,7 +273,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Solo se perdona lo que falla en la declaración',
         parrafos: [
           'El 7 de [`envolver(7)`](caso:uno-de-mas-adentro) no encaja, igual que no encajaba el de `medir(7)`. Pero ahora lo que falla es una clase que se estaba haciendo para poder leer la declaración, y eso ya no es la declaración misma, lo que la norma llama su contexto inmediato.{norma §13.10.3.1, párr. 8 y nota 6}',
-          'Además, una clase hecha se queda hecha para todo el programa. Si se llama a `envolver` con un 7, con un 8 y con un 9, `Envoltorio<int>` se hace una vez, y el compilador se queja una vez.',
+          'Además, una clase hecha se queda hecha. Si se llama a `envolver` con un 7, con un 8 y con un 9, `Envoltorio<int>` se hace una vez, y el compilador se queja una vez.',
         ],
       },
       {

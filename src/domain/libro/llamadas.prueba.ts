@@ -260,6 +260,20 @@ describe('a qué puntos de una pieza puede llegar su línea', () => {
     expect(desde([100, 50, 0], { ...caja, copias }, { ...encima, mide: [60, 1, 60] })).toEqual([]);
   });
 
+  it('al canto de una hoja metida entre otras, no: si no llega a medio punto, ni se dibuja', () => {
+    // De perfil, a diez puntos por unidad también lo alto.
+    const dePerfil: Proyector = ([, y, z]) => ({ x: z * 10, y: -y * 10, fondo: 100 });
+    const desde = (alto: number): readonly Ancla[] => {
+      const encima: Solido = { ...tapa, forma: 'caja', en: [0, alto, 0], mide: [4, 1, 8] };
+      return anclasDe('chip', [{ ...caja, mide: [4, alto, 6] }, encima], 0, {
+        ojo: [100, 50, 0],
+        proyector: dePerfil,
+      });
+    };
+    expect(desde(0.051)).toHaveLength(21);
+    expect(desde(0.049)).toEqual([]);
+  });
+
   it('si ninguno de los que se ven a la primera sirve, a los que se encuentran mirando más de cerca', () => {
     const aLaIzquierdaDe = (borde: number): readonly number[] =>
       anclasDe('chip', [caja], 0, { ojo, proyector }, ([x]) => x < borde).map(({ en: [x] }) => redondo(x));

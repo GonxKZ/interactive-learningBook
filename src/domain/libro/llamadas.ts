@@ -11,6 +11,7 @@ import { cuerposDe } from '../grabado/cuerpos.ts';
 import { area, dentroDe, envolvente, estaDentro, recortar } from '../grabado/geometria.ts';
 import type { Camara, Punto } from '../grabado/geometria.ts';
 import { tintaDe } from '../grabado/tinta.ts';
+import { DEJA_UNA_MOTA } from '../grabado/visibles.ts';
 import { alReves, cuaternion, girar, mezcla, por, resta, suma } from '../montaje/algebra.ts';
 import type { Cuaternion } from '../montaje/algebra.ts';
 import { proyectar } from '../montaje/camara.ts';
@@ -335,8 +336,11 @@ const REJILLA: readonly (readonly [number, number])[] = [
 /** Cuando ninguno de esos sirve: la cara de arriba entera, mirada más de cerca, y las de los lados. */
 const APURANDO = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95] as const;
 
-/** Los puntos de las caras de los lados que miran hacia el ojo. Solo de una caja suelta: lo demás no tiene lados. */
-function puntosDeLado(puesto: Puesto, ojo: V3): readonly V3[] {
+/**
+ * Los puntos de las caras de los lados que miran hacia el ojo. Solo de una caja suelta: lo demás no tiene lados. El canto
+ * de una hoja metida entre otras tampoco sirve, porque de tan fino no llega a dibujarse.
+ */
+function puntosDeLado(puesto: Puesto, { ojo, proyector }: Mirada): readonly V3[] {
   const { solido, desde, hasta, giro, en } = puesto;
   if (solido.forma !== 'caja' || solido.copias !== undefined) return [];
   const local = giro === null ? resta(ojo, en) : girar(resta(ojo, en), alReves(giro));
@@ -344,15 +348,17 @@ function puntosDeLado(puesto: Puesto, ojo: V3): readonly V3[] {
     const borde = local[k] > hasta[k] ? hasta[k] : local[k] < desde[k] ? desde[k] : null;
     if (borde === null) return [];
     const otro = k === 0 ? 2 : 0;
-    return APURANDO.flatMap((f) =>
-      [0.5, 0.15, 0.85].map((alto): V3 => {
-        const p: [number, number, number] = [0, 0, 0];
-        p[k] = borde;
-        p[otro] = mezcla(desde[otro], hasta[otro], f);
-        p[1] = mezcla(desde[1], hasta[1], alto);
-        return p;
-      }),
-    );
+    const punto = (f: number, alto: number): V3 => {
+      const p: [number, number, number] = [0, 0, 0];
+      p[k] = borde;
+      p[otro] = mezcla(desde[otro], hasta[otro], f);
+      p[1] = mezcla(desde[1], hasta[1], alto);
+      return p;
+    };
+    const [abajo, arriba] = [punto(0.5, 0), punto(0.5, 1)].map((p) => proyector(enElMontaje(puesto, p)));
+    if (abajo === undefined || arriba === undefined) return [];
+    if (Math.hypot(arriba.x - abajo.x, arriba.y - abajo.y) < DEJA_UNA_MOTA) return [];
+    return APURANDO.flatMap((f) => [0.5, 0.15, 0.85].map((alto) => punto(f, alto)));
   });
 }
 
@@ -460,7 +466,7 @@ export function anclasDe(
   if (aLaPrimera.some(({ en }) => sirve(en))) return aLaPrimera;
   const apurando = repartidos.flatMap(({ puesto }) => {
     const deArriba = APURANDO.flatMap((fx) => APURANDO.map((fz) => puntoDeArriba(puesto, fx, fz)));
-    return [...deArriba, ...puntosDeLado(puesto, ojo)].flatMap((local, i) =>
+    return [...deArriba, ...puntosDeLado(puesto, mirada)].flatMap((local, i) =>
       anclaEn(puesto, local, 0.5 + i / 100),
     );
   });

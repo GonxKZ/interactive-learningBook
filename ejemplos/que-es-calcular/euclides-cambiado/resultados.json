@@ -1,8 +1,8 @@
 {
   "id": "que-es-calcular/euclides-cambiado",
-  "huella": "7e8de7d097b5c050d985a9867c87335468077dd34cf83aa8b35df9138143491b",
+  "huella": "4fc2b80da9cb337b2ad791a3e590ba16e6b35f0e4af69f3f228ee20101d4f3ad",
   "huellas": {
-    "manifiesto": "8095c42f4e4b395c8957e7814c8d1635dfbf7ac7f314336849f441d35de00611",
+    "manifiesto": "f63f77cb62c6d23f2761f06c9262627ce6dfbeff348803b7c29aa61090e3e1bb",
     "archivos": [
       {
         "nombre": "cambios.c",
@@ -25,12 +25,16 @@
         "huella": "7eac53ca69de5b72cf868f031d966bab379f67860278e0cfc3d4ba46d88b8905"
       },
       {
+        "nombre": "no-cabe-escrito.c",
+        "huella": "ebef4a370b6c5179c4455817e9ea9b7b9363b1251cd67ad9235516d300da2c80"
+      },
+      {
         "nombre": "euclides.py",
         "huella": "5672c7dd3385f7df140eae4067db42f3e01105b567d13603ec0ec339554cfa02"
       }
     ]
   },
-  "ejecutado": "2026-12-28T13:29:22.276Z",
+  "ejecutado": "2026-12-30T11:06:46.289Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -110,6 +114,22 @@
       "senal": null,
       "salida": "",
       "errores": "no-cabe.c: In function ‘main’:\nno-cabe.c:15:27: warning: conversion from ‘long int’ to ‘int’ may change value [-Wconversion]\n   15 |   printf(\"mcd: %d\\n\", mcd(grande, 3));\n      |                           ^~~~~~\n"
+    },
+    {
+      "id": "no-cabe-escrito",
+      "orden": "gcc -std=c23 no-cabe-escrito.c -o no-cabe-escrito && ./no-cabe-escrito",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mcd: 1\n",
+      "errores": "no-cabe-escrito.c: In function ‘main’:\nno-cabe-escrito.c:13:27: warning: overflow in conversion from ‘long int’ to ‘int’ changes value from ‘4294967301’ to ‘5’ [-Woverflow]\n   13 |   printf(\"mcd: %d\\n\", mcd(4294967301, 3));\n      |                           ^~~~~~~~~~\n"
+    },
+    {
+      "id": "no-cabe-escrito-con-clang",
+      "orden": "clang -std=c23 no-cabe-escrito.c -o no-cabe-escrito && ./no-cabe-escrito",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mcd: 1\n",
+      "errores": "no-cabe-escrito.c:13:27: warning: implicit conversion from 'long' to 'int' changes value from 4294967301 to 5 [-Wconstant-conversion]\n   13 |   printf(\"mcd: %d\\n\", mcd(4294967301, 3));\n      |                       ~~~ ^~~~~~~~~~\n1 warning generated.\n"
     },
     {
       "id": "python",

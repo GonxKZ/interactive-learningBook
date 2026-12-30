@@ -7,6 +7,7 @@
     "sin-return.c",
     "sin-mirar.c",
     "no-cabe.c",
+    "no-cabe-escrito.c",
     "euclides.py"
   ],
   "pasos": [
@@ -94,6 +95,24 @@
       "espera": {
         "clase": "avisa",
         "diagnostico": "[-Wconversion]"
+      }
+    },
+    {
+      "id": "no-cabe-escrito",
+      "titulo": "Si está escrito en el programa, GCC avisa",
+      "orden": "gcc -std=c23 no-cabe-escrito.c -o no-cabe-escrito && ./no-cabe-escrito",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Woverflow]"
+      }
+    },
+    {
+      "id": "no-cabe-escrito-con-clang",
+      "titulo": "Y Clang también",
+      "orden": "clang -std=c23 no-cabe-escrito.c -o no-cabe-escrito && ./no-cabe-escrito",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wconstant-conversion]"
       }
     },
     {

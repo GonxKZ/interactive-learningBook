@@ -125,7 +125,11 @@ Separar lo que ya venía junto permite tener sitio de sobra sin tener objetos de
 
 <Salida ejemplo="construir-y-destruir/bandeja" paso="ejecutar" />
 
-Al declarar la bandeja no nace ninguna carta, y al final es su destructor el que tiene que destruir las que queden, porque para el compilador `bytes_` es un array de bytes y en un byte no hay nada que destruir. Así trabaja `std::vector` cuando reserva para mil y tiene tres. Con la misma idea se construye en una arena o en un pool, como los de <C id="arenas-pools-y-slabs">Asignadores con un propósito</C>, que piden los sitios una vez y los van usando para muchos objetos:
+Al declarar la bandeja no nace ninguna carta, y al final es su destructor el que tiene que destruir las que queden, porque para el compilador `bytes_` es un array de bytes y en un byte no hay nada que destruir. Si se le olvidara, los 96 bytes desaparecerían igual, y con ellos la dirección de lo que cada carta hubiera pedido para sus letras:
+
+<Lamina id="lam-vida-de-un-objeto" recorrido="liberar-sin-destruir" />
+
+`std::vector` hace lo mismo que la bandeja cuando reserva para mil y tiene tres. Con esa idea se construye en una arena o en un pool, como los de <C id="arenas-pools-y-slabs">Asignadores con un propósito</C>, que piden los sitios una vez y los van usando para muchos objetos:
 
 <Lamina id="lam-vida-de-un-objeto" recorrido="un-pool" />
 
@@ -340,17 +344,11 @@ Las cuatro fases dejan tres tramos: sitio sin objeto, sitio con objeto y otra ve
 
 Fuera de ese tramo el puntero sirve para muy poco <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 6" />, y cuando ya se ha liberado el sitio, para nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.5.1, párr. 4" />:
 
-| | Con el sitio pedido y nada dentro | Con el objeto vivo | Con el sitio liberado |
-|---|---|---|---|
-| Guardarlo como `void*` | Sí | Sí | No |
-| Construir ahí | Sí | Sí, y acaba con el que había | No |
-| Leer un miembro | No | Sí | No |
-| Llamar a una función miembro | No | Sí | No |
-| `delete` | No | Sí, si vino de `new` | No |
+<Lamina id="lam-vida-de-un-objeto" pieza="puntero" />
 
-La primera columna vale igual antes de construir que después de destruir.
+A las tres filas que tiene ahí les falta una, guardarlo en un `void*`, que está permitido mientras los bytes sean tuyos, viva alguien en ellos o no. Y para `delete` no basta con que el objeto esté vivo, porque la dirección tiene que haberla dado `new`.
 
-Parece una lista de formalidades hasta que el compilador se apoya en ella. Esta clase tiene su propio `operator new`, que llena de ceros el sitio antes de darlo. Su constructor no hace nada, porque quien la escribió cuenta con encontrar los ceros:
+Parecen formalidades hasta que el compilador se apoya en ellas. Esta clase tiene su propio `operator new`, que llena de ceros el sitio antes de darlo. Su constructor no hace nada, porque quien la escribió cuenta con encontrar los ceros:
 
 <Codigo ejemplo="construir-y-destruir/antes-de-nacer" archivo="ceros.cpp" />
 

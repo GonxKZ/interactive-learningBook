@@ -114,6 +114,8 @@ gh workflow run construir.yml -f rama=main                    # el libro entero,
 gh workflow run rendimiento.yml -f rama=feat/mi-cambio        # cuánto tarda y pesa, comparado con sus límites
 ```
 
+`entrega.yml` busca las pruebas a las que llega tu cambio, aunque estén en otra carpeta o tengan otro nombre. Al acabar dice qué se ha quedado sin mirar. Una hoja de estilos, por ejemplo, se ve en Chrome, así que hay que pedírsela a `medir.yml`. En tu máquina las pasa todas seguidas `node herramientas/entrega/pruebas.ts`.
+
 A `medir.yml` se le pueden pedir también las fotos, con `-f fotos=true`: devuelve cinco de cada simulador. El libro que deja `construir.yml` se baja con `gh run download` y se abre con cualquier servidor de archivos.
 
 ## Cuando algo sale en rojo

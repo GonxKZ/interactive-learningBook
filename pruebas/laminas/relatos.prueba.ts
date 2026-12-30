@@ -124,7 +124,6 @@ const SIN_CONTAR = [
   'lam-decoradores-de-e-s',
   'lam-defensas-sobre-un-marco-de-llamada',
   'lam-del-encendido-a-main',
-  'lam-del-texto-a-las-fichas',
   'lam-del-texto-al-programa',
   'lam-dentro-de-un-fatbinario',
   'lam-dentro-de-un-objeto',

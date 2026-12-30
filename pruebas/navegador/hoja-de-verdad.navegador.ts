@@ -287,6 +287,8 @@ function enLaPagina(): void {
 
   const reglas = document.createElement('style');
   reglas.textContent = `
+    /* La curva del lomo, la cinta y la esquina que se coge son del libro, y no de la página que se copia. */
+    :is(.lomo, .cinta, .agarre) { opacity: 0 !important; transition: none !important }
     html[data-mirar] :is(.vuelo, .vuelo .hoja, .vuelo .franja) { transform: none !important; clip-path: none !important; filter: none !important; opacity: 1 !important; inset-inline-start: 0 !important }
     html[data-mirar] .vuelo { pointer-events: none }
     html[data-mirar] .vuelo .cara { opacity: 0 !important; transform: none !important; inset-inline-start: 0 !important }
@@ -449,7 +451,8 @@ for (const ruta of RUTAS)
           pixeles.push(
             `pág. ${copia.cual} (${copia.clase} ${tecla}): ${cuantos} trozos distintos, en ${caja.join(' ')}`,
           );
-          if (pixeles.length <= 40) console.log(`   PÍXELES ${nombre} ${ventana.width} ${pixeles.at(-1) ?? ''}`);
+          if (pixeles.length <= 40)
+            console.log(`   PÍXELES ${nombre} ${ventana.width} ${pixeles.at(-1) ?? ''}`);
           if (pixeles.length > 14) continue;
           const archivo = `${info.outputDir}/p${String(copia.cual).padStart(3, '0')}-${copia.clase.replaceAll(' ', '-')}-${tecla}`;
           await writeFile(`${archivo}-pagina.png`, buena);

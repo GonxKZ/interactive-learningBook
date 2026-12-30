@@ -265,7 +265,9 @@ export class Escena {
   private readonly datosDePiezas = new Float32Array(PIEZAS * 2 * 4);
   private piezasSucias = true;
   private readonly quienes = new Map<number, { vivo: Vivo; nivel: NivelVivo }>();
-  private destacadas: ReadonlySet<number> = new Set();
+  /** Lo que se ha pedido destacar, por su nombre, y los números de lo que ya ha salido en el dibujo. */
+  private nombradas: readonly string[] = [];
+  private destacadas = new Set<number>();
   /** El último montaje que se le ha dado, con todas sus piezas. */
   private entero: Montaje;
   private quitada: Quitada | null = null;
@@ -388,7 +390,8 @@ export class Escena {
   }
 
   destacar(piezas: Iterable<string>): void {
-    this.destacadas = new Set([...piezas].flatMap((quien) => this.elegidas(quien)));
+    this.nombradas = [...piezas];
+    this.destacadas = new Set(this.nombradas.flatMap((quien) => this.elegidas(quien)));
     this.pedir();
   }
 
@@ -862,6 +865,8 @@ export class Escena {
     const numero = this.piezas.size + 1;
     if (numero >= PIEZAS) throw new Error('Demasiadas piezas distintas en una sola ilustración');
     this.piezas.set(clave, numero);
+    // Al pasar a otra parada, lo que hay en ella se pide destacar antes de ponerlo.
+    if (this.nombradas.some((quien) => seRefiereA(quien, clave))) this.destacadas.add(numero);
     return numero;
   }
 

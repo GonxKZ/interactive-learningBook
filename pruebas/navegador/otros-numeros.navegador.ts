@@ -289,6 +289,12 @@ for (const viewport of PANTALLAS) {
         await huecoDe(page, 'b').press('Enter');
         await expect(titulo(page)).toHaveText(acaba);
         await expect(pasos(page).first()).toContainText(a);
+        const seSalen = await caso(page).evaluate((suyo) =>
+          [...suyo.querySelectorAll('input')].flatMap(({ value, scrollWidth, clientWidth }) =>
+            scrollWidth > clientWidth ? [value] : [],
+          ),
+        );
+        expect(seSalen).toEqual([]);
         // Al tocar un paso se deja de contar. Si no, la lista vuelve sola a donde vaya la cuenta.
         await pasos(page).first().click();
         // Se pasa con «sigue» hasta el final, y cada renglón de cada paso tiene que verse alguna vez.

@@ -52,7 +52,8 @@
   }
 
   .huecos input {
-    inline-size: calc(var(--cifras) * 1ch + 1.1em);
+    /* El signo menos es más ancho que una cifra. */
+    inline-size: calc(var(--cifras) * 1ch + 1.6em);
     padding: 0 0.45em;
     border-radius: 0;
     text-align: end;

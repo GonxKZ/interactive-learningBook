@@ -278,7 +278,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Hay una casilla por segmento, y en ella pone dónde está. `m3` es la página 3 de la memoria y `t7`, la 7 del tambor. Si todavía no se ha guardado nada con ese nombre, lo que dice es que está vacío.{the EWD196-4}',
+          'Hay una casilla por segmento, y en ella pone dónde está. `m3` es la página 3 de la memoria y `t7`, la 7 del [tambor](maquina/tambor). Si todavía no se ha guardado nada con ese nombre, lo que dice es que está vacío.{the EWD196-4}',
         ],
       },
       {

@@ -133,7 +133,7 @@ const DE_QUE_NIVEL: Readonly<Record<Proceso, number>> = { seg: 1, tec: 2, lec: 3
 function procesos({ corre, esperan, prueban, suelos }: Estado): readonly Solido[] {
   const enBandeja = (proceso: Proceso): number => {
     const cual = proceso === corre ? 2 : esperan.includes(proceso) ? 0 : 1;
-    return (BANDEJAS[cual]?.z ?? 0) - 0.42;
+    return BANDEJAS[cual].z - 0.42;
   };
   return [
     ...BANDEJAS.map(({ id, z }) =>
@@ -147,10 +147,10 @@ function procesos({ corre, esperan, prueban, suelos }: Estado): readonly Solido[
       if (prueban !== undefined && DE_QUE_NIVEL[proceso] >= suelos) {
         // Tres de prueba, si hay sitio: uno con el procesador y los otros detrás de él.
         const cual = ['pr1', 'pr2', 'per'].indexOf(proceso);
-        const z = (BANDEJAS[cual === 0 ? 2 : 1]?.z ?? 0) - 0.42;
+        const { z } = BANDEJAS[cual === 0 ? 2 : 1];
         return cual < 0
           ? []
-          : [redondo(`ficha-${proceso}`, 'nivel-0/procesos', [x, 0.1, z], [0.86, 0.3], 'oro')];
+          : [redondo(`ficha-${proceso}`, 'nivel-0/procesos', [x, 0.1, z - 0.42], [0.86, 0.3], 'oro')];
       }
       return [
         redondo(`ficha-${proceso}`, 'nivel-0/procesos', [x, 0.1, enBandeja(proceso)], [0.86, 0.3], 'papel', {

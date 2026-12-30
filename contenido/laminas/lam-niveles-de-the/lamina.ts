@@ -45,6 +45,8 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Un solo procesador para todos los programas, y un reloj que lo interrumpe cada cierto tiempo.',
       porQue: 'Mientras un programa espera a un aparato, el procesador puede hacer otra cosa.',
+      sinElla:
+        'Ningún proceso avanzaría. Y si solo faltara el reloj, uno que no acabase nunca se lo quedaría para siempre.',
       capitulo: 'planificacion',
       cita: the(5),
     },
@@ -68,6 +70,7 @@ const lamina: Lamina = {
       detalle: [
         'Para la máquina son dos aparatos. Lo que se teclea no sale en el papel hasta que el programa lo manda imprimir.',
       ],
+      sinElla: 'El operador no se enteraría de que falta cinta, ni podría avisar de que ya la ha cambiado.',
       cita: the(6),
     },
     {

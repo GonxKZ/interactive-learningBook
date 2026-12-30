@@ -22,8 +22,9 @@ const SUELO = 0.4;
 const PASO = 1.6;
 /** Los que tiene la línea del principio. Las demás empiezan en el mismo sitio y acaban antes. */
 const CARACTERES = 31;
-/** Con menos, en un teléfono no se leería la línea entera. */
 const CUERPO = 2.63;
+/** Con menos, en un teléfono la línea se quedaría sin letras por su lado de la derecha, que está más lejos. */
+const CUERPO_DE_LA_LINEA = 2.73;
 const columna = (n: number): number => (n - (CARACTERES - 1) / 2) * PASO;
 const ANCHO = CARACTERES * PASO;
 
@@ -70,7 +71,7 @@ function linea(estado: Estado): readonly Solido[] {
       {
         tono: hueco && cortado ? -0.35 : 0,
         luz: luzDe(i, hueco),
-        impresos: signo === ' ' ? [] : [letra(signo, CUERPO)],
+        impresos: signo === ' ' ? [] : [letra(signo, CUERPO_DE_LA_LINEA)],
       },
     );
   });
@@ -134,12 +135,12 @@ function automata(estado: Estado): readonly Solido[] {
       `estado-${String(cual)}`,
       'automata',
       clavija(cual),
-      [2.42, altoDe(cual), 2.15],
+      [2.5, altoDe(cual), 2.15],
       pisado ? 'papel' : 'carton',
       {
         ...sube,
         luz: pisado ? (cual === ahora ? 1 : 0.4) : 0,
-        impresos: pisado ? [letra(String(cual), 2.1)] : [],
+        impresos: pisado ? [letra(String(cual), 2.2)] : [],
       },
     );
   });

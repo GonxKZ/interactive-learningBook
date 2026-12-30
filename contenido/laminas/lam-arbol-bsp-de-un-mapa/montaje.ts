@@ -708,9 +708,9 @@ function salida(estado: Estado): readonly Solido[] {
       luz: POCA * luzDe(estado, pieza),
       turno: 0,
     }),
-    // Aparte de la mesa, para que al separar las piezas suba con las fichas y no se quede debajo de la primera.
-    caja('titulo-de-salida', pieza, [x, MESA, z - 9.85], [3.64, 0.05, 1.4], 'plastico', {
-      tono: 0.3,
+    // Aparte de la mesa, para que al separar las piezas suba con las fichas y no se quede debajo de la primera. Y en
+    // negro: sobre el gris de la mesa la letra se leía mal, y según el paso salía clara u oscura.
+    caja('titulo-de-salida', pieza, [x, MESA, z - 9.85], [3.64, 0.05, 1.4], 'resina', {
       luz: POCA * luzDe(estado, pieza),
       impresos: [letra('sale', 1.5, [0, 0], { tinta: 'claro' })],
       aparte: [0, 1.1, 0],

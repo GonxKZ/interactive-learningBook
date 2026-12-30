@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/espera",
+  "huella": "8fad61c0716a8c382d84f584df8d4beff74e719eee05588ca3732d3579480679",
+  "huellas": {
+    "manifiesto": "5736df2e0e688c5d10ebf023ba813690762a9cd0ce8f210ca6a600b83009aa5a",
+    "archivos": [
+      {
+        "nombre": "espera.cu",
+        "huella": "a05d9670d4fd2505839c86e4f88f3fcdbf8a8d5b24788e066f99bba5ac0c3c6c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:55:07.295Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 88.49
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 espera.cu -o espera && ./espera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la memoria de la GPU     306 ns cada lectura\nen la RAM, por el bus      1416 ns cada lectura\n",
+      "errores": ""
+    }
+  ]
+}

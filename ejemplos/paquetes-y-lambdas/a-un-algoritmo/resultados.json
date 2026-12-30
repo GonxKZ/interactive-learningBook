@@ -1,0 +1,74 @@
+{
+  "id": "paquetes-y-lambdas/a-un-algoritmo",
+  "huella": "22b62d452cc4cf1494d44f5ab548a1aa66b3fbe2e386f7e240642a1e906e2f77",
+  "huellas": {
+    "manifiesto": "1d6b1819e6c34d32404c6c3ec25d8860c6262b123500ba68adc29411e857e80f",
+    "archivos": [
+      {
+        "nombre": "repasar.cpp",
+        "huella": "b6e2bc507773532a0c349fbb1bd5a691323103c080172b0bf8b3f390325ebc2f"
+      },
+      {
+        "nombre": "olvidada.cpp",
+        "huella": "736a9cd1e347063df28d50cc50dfcb26d1f3c8d19a76b2eadc8a5e43339efe39"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T15:15:22.728Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "referencia",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= repasar.cpp -o repasar && ./repasar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar va por 27\nla que ha usado for_each va por 27\n",
+      "errores": ""
+    },
+    {
+      "id": "mutable",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable repasar.cpp -o repasar && ./repasar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar va por 0\nla que ha usado for_each va por 27\n",
+      "errores": ""
+    },
+    {
+      "id": "olvidada",
+      "orden": "g++ -std=c++23 -Wall -Wextra olvidada.cpp -o olvidada",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "olvidada.cpp: In lambda function:\nolvidada.cpp:3:43: error: ‘tope’ is not captured\n    3 |     auto pasa = [](double x) { return x > tope; };\n      |                                           ^~~~\nolvidada.cpp:3:18: note: the lambda has no capture-default\n    3 |     auto pasa = [](double x) { return x > tope; };\n      |                  ^\nolvidada.cpp:2:12: note: ‘double tope’ declared here\n    2 |     double tope = 10;\n      |            ^~~~\n"
+    },
+    {
+      "id": "referencia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= repasar.cpp -o repasar && ./repasar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar va por 27\nla que ha usado for_each va por 27\n",
+      "errores": ""
+    },
+    {
+      "id": "mutable-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable repasar.cpp -o repasar && ./repasar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar va por 0\nla que ha usado for_each va por 27\n",
+      "errores": ""
+    },
+    {
+      "id": "olvidada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra olvidada.cpp -o olvidada",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "olvidada.cpp:3:43: error: variable 'tope' cannot be implicitly captured in a lambda with no capture-default specified\n    3 |     auto pasa = [](double x) { return x > tope; };\n      |                                           ^\nolvidada.cpp:2:12: note: 'tope' declared here\n    2 |     double tope = 10;\n      |            ^\nolvidada.cpp:3:17: note: lambda expression begins here\n    3 |     auto pasa = [](double x) { return x > tope; };\n      |                 ^\nolvidada.cpp:3:18: note: capture 'tope' by value\n    3 |     auto pasa = [](double x) { return x > tope; };\n      |                  ^\n      |                  tope\nolvidada.cpp:3:18: note: capture 'tope' by reference\n    3 |     auto pasa = [](double x) { return x > tope; };\n      |                  ^\n      |                  &tope\nolvidada.cpp:3:18: note: default capture by value\n    3 |     auto pasa = [](double x) { return x > tope; };\n      |                  ^\n      |                  =\nolvidada.cpp:3:18: note: default capture by reference\n    3 |     auto pasa = [](double x) { return x > tope; };\n      |                  ^\n      |                  &\n1 error generated.\n"
+    }
+  ]
+}

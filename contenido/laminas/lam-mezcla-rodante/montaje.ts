@@ -2,86 +2,357 @@
  * Todo está ordenado por la clave, de izquierda a derecha, y el cursor cruza la mesa por donde va la mezcla. A su derecha
  * está lo viejo, y a su izquierda, lo que ya se ha escrito de nuevo. Al fondo, la memoria: C₀, y en la mesa la hoja que
  * se lee y la que se escribe, cada una con su bloque. Delante, el disco.
+ *
+ * Un estado dice por qué bloque va el cursor, y de ahí salen lo que espera en C₀ y lo que hay en cada sitio del disco.
+ * Cuando el cursor va por una punta, o cuando se ha ido la luz, en la mesa no hay nada.
  */
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { apoyado, cartel, enElCuadro, plancha } from '#dominio/montaje/cuadro.ts';
 import type { Cuadro } from '#dominio/montaje/cuadro.ts';
-import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
-import type { Mas } from '#dominio/montaje/formas.ts';
+import { caja, flecha, letra, pasosDe, tarjeta, verTodo } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { HOJAS, loQueEspera, MEZCLADAS, POR_HOJA, salenDe, sorteo, TRAMO } from './mezcla.ts';
+import {
+  BLOQUES,
+  bolitas,
+  CUAL_SE_BORRA,
+  DEL_PUNTO,
+  DESDE_EL_PUNTO,
+  enTresCifras,
+  HOJAS,
+  MEZCLADAS,
+  POR_HOJA,
+  salenDe,
+  SIN_LA_BORRADA,
+  SOLO_DOS,
+  TRAMO,
+  TROZOS,
+} from './mezcla.ts';
+import type { EnC0, Entrada } from './mezcla.ts';
 
-const PASO = ['cursor', 'vieja', 'tramo', 'nueva', 'quitadas'] as const;
-const BLOQUE = ['espera', 'se-vacia', 'se-llena', 'escrito', 'libre'] as const;
-type Momento = (typeof PASO)[number] | (typeof BLOQUE)[number] | 'todo';
-export interface Estado {
-  readonly va: Momento;
+/* — Lo que puede cambiar ———————————————————————————————————————————————————————————————— */
+
+type Fila = 'detras' | 'delante';
+/** Las dos personas que pagan a la vez, y por dónde va la fila de cada una. */
+type Lugar = 'registro' | 'c0' | 'hoja' | 'disco';
+type Luz =
+  | 'cursor'
+  | 'vieja'
+  | 'tramo'
+  | 'nueva'
+  | 'c0'
+  | 'se-vacia'
+  | 'se-llena'
+  | 'por-mezclar'
+  | 'escrito'
+  | 'viejo'
+  | 'registro'
+  | 'punto';
+
+interface Mesa {
+  /** De la hoja vieja, las filas que quedan por juntar. */
+  readonly vieja: number;
+  /** Las que hay en la ventana del cursor. */
+  readonly tramo: 'nada' | 'diez' | 'con-la-marca' | 'dos';
+  /** De la hoja nueva, las casillas que ya están escritas. */
+  readonly nueva: number;
+  /** Las hojas que le quedan a un cajón y las que lleva el otro. */
+  readonly quedan: number;
+  readonly lleva: number;
+  /** Nadie más puede leer ni cambiar las dos hojas. */
+  readonly cerradas?: true;
 }
-export const REPOSO: Estado = { va: 'todo' };
+
+interface Disco {
+  /** La fila de la que se lee en esta vuelta. Lo nuevo se escribe en la otra. */
+  readonly lee: Fila;
+  /** Los bloques nuevos que hay escritos. */
+  readonly nuevos: number;
+  /** El primero de los viejos que todavía harían falta después de un corte. */
+  readonly guarda: number;
+  /** El último de los nuevos se ha quedado a medio escribir. */
+  readonly roto?: true;
+  /** Lo nuevo se escribe en el sitio de lo viejo, y no hay otra fila. */
+  readonly encima?: true;
+  /** Los dos bloques de la mesa, escritos como estaban. */
+  readonly medios?: true;
+  /** Lleva una parte pequeña de filas nuevas. */
+  readonly pocas?: true;
+  /** El último de los viejos lleva la fila que se ha borrado. */
+  readonly conLaBorrada?: true;
+}
+
+interface Punto {
+  /** La copia de C₀, tal como estaba cuando el cursor iba por ese bloque. */
+  readonly copia: number;
+  /** El bloque por el que se apuntó que iba el cursor. */
+  readonly cursor: number;
+  /** Los apuntes del registro que no están en la copia. */
+  readonly despues: number;
+}
+
+interface Busca {
+  readonly quien: string;
+  /** Hasta dónde ha llegado la pregunta. */
+  readonly hasta: 'c0' | 'por-mezclar' | 'nuevo' | 'marca' | 'candado' | 'hoja' | 'cajon';
+}
+
+export interface Estado {
+  /** Los bloques que el cursor ha dejado atrás en esta vuelta. */
+  readonly va: number;
+  /** Se ha ido la luz. */
+  readonly apagada?: true;
+  readonly c0: EnC0 | null;
+  /** El tramo ya se ha quitado de C₀. */
+  readonly sinTramo?: true;
+  readonly mesa: Mesa | null;
+  readonly disco: Disco;
+  readonly punto: Punto;
+  readonly eva?: Lugar;
+  readonly leo?: Lugar;
+  /** En C₀ hay una marca que borra una fila del disco. */
+  readonly marca?: true;
+  readonly busca?: Busca;
+  readonly luz?: Luz;
+}
+
+const MEDIA = BLOQUES / 2;
+const MESA: Mesa = {
+  vieja: POR_HOJA,
+  tramo: 'diez',
+  nueva: POR_HOJA,
+  quedan: HOJAS / 2 - 1,
+  lleva: salenDe(HOJAS / 2),
+};
+const DISCO: Disco = { lee: 'detras', nuevos: MEDIA, guarda: DEL_PUNTO };
+const PUNTO: Punto = { copia: DEL_PUNTO, cursor: DEL_PUNTO, despues: DESDE_EL_PUNTO };
+export const REPOSO: Estado = { va: MEDIA, c0: { va: MEDIA }, mesa: MESA, disco: DISCO, punto: PUNTO };
+
+/** A mitad de la vuelta, con lo que cambie en la mesa y lo demás. */
+const conLaMesa = (mesa: Partial<Mesa>, resto: Partial<Estado> = {}): Estado => ({
+  ...REPOSO,
+  mesa: { ...MESA, ...mesa },
+  ...resto,
+});
+const EN_BLANCO = { vieja: 0, tramo: 'nada', nueva: 0 } as const;
+/** Mientras se vacía un bloque y se llena otro, el nuevo no está en el disco. */
+const SIN_ESCRIBIR: Disco = { ...DISCO, nuevos: MEDIA - 1 };
+/** El cursor, en una punta. Hace un rato que se hizo el último punto de control. */
+const AL_FINAL: Estado = {
+  va: BLOQUES,
+  c0: { va: BLOQUES },
+  mesa: null,
+  disco: { lee: 'detras', nuevos: BLOQUES, guarda: BLOQUES - 2 },
+  punto: { copia: BLOQUES - 2, cursor: BLOQUES - 2, despues: DESDE_EL_PUNTO },
+};
+/** Recién hecho: no hay nada en el registro que no esté en la copia, y ningún viejo hace falta. */
+const recienHecho = (va: number): Punto => ({ copia: va, cursor: va, despues: 0 });
+/** Con la memoria perdida, y el cursor otra vez donde decía el punto de control. */
+const DESDE_LA_COPIA: Estado = { ...REPOSO, va: DEL_PUNTO, c0: { va: DEL_PUNTO }, mesa: null };
+const LO_DE_DESPUES = { va: DEL_PUNTO, despues: MEDIA - DEL_PUNTO } as const;
+const SIN_LUZ = { apagada: true, c0: null, mesa: null } as const;
+const CON_MENOS = { va: MEDIA, entre: 5 } as const;
+
 export const estadoDelPaso = pasosDe<Estado>({
-  'un-paso': PASO.map((va) => ({ va })),
-  'un-bloque': BLOQUE.map((va) => ({ va })),
+  'un-paso': [
+    conLaMesa({ ...EN_BLANCO, quedan: HOJAS / 2 }, { luz: 'cursor' }),
+    conLaMesa({ ...EN_BLANCO, vieja: POR_HOJA }, { luz: 'vieja' }),
+    conLaMesa({ nueva: 0 }, { luz: 'tramo' }),
+    conLaMesa({}, { luz: 'nueva' }),
+    conLaMesa({}, { sinTramo: true, luz: 'c0' }),
+  ],
+  'un-bloque': [
+    conLaMesa({ quedan: 0, lleva: HOJAS - 1 }, { disco: SIN_ESCRIBIR, luz: 'por-mezclar' }),
+    conLaMesa({ quedan: HOJAS - 1, lleva: 1 }, { disco: SIN_ESCRIBIR, luz: 'se-vacia' }),
+    conLaMesa({ quedan: 4, lleva: HOJAS - 2 }, { disco: SIN_ESCRIBIR, luz: 'se-llena' }),
+    conLaMesa({ quedan: 2, lleva: 0 }, { luz: 'escrito' }),
+    conLaMesa({ quedan: 0, lleva: 2 }, { luz: 'viejo' }),
+  ],
+  'dos-filas': [
+    conLaMesa({}, { eva: 'registro', leo: 'registro', disco: SIN_ESCRIBIR, luz: 'registro' }),
+    conLaMesa({}, { eva: 'c0', leo: 'c0', disco: SIN_ESCRIBIR }),
+    conLaMesa(
+      { quedan: HOJAS - 1, lleva: salenDe(HOJAS) - HOJAS },
+      { eva: 'hoja', leo: 'c0', disco: SIN_ESCRIBIR },
+    ),
+    conLaMesa({ quedan: 1, lleva: 0 }, { eva: 'disco', leo: 'c0' }),
+    { ...AL_FINAL, eva: 'disco', leo: 'c0' },
+  ],
+  'fin-de-vuelta': [
+    { ...AL_FINAL, luz: 'cursor' },
+    { ...AL_FINAL, disco: { ...AL_FINAL.disco, guarda: BLOQUES }, punto: recienHecho(BLOQUES) },
+    {
+      ...AL_FINAL,
+      va: 0,
+      c0: { va: 0 },
+      disco: { lee: 'delante', nuevos: 0, guarda: 0 },
+      punto: recienHecho(0),
+      luz: 'cursor',
+    },
+    { ...REPOSO, disco: { ...DISCO, lee: 'delante' } },
+  ],
+  buscar: [
+    { ...REPOSO, busca: { quien: 'Ada', hasta: 'c0' } },
+    { ...REPOSO, busca: { quien: 'Ada', hasta: 'por-mezclar' } },
+    { ...AL_FINAL, busca: { quien: 'Ada', hasta: 'c0' } },
+    { ...AL_FINAL, busca: { quien: 'Ada', hasta: 'nuevo' } },
+  ],
+  'buscar-en-la-hoja': [
+    conLaMesa({ vieja: POR_HOJA / 2, nueva: salenDe(POR_HOJA / 2), cerradas: true }),
+    conLaMesa(
+      { vieja: POR_HOJA / 2, nueva: salenDe(POR_HOJA / 2), cerradas: true },
+      { busca: { quien: 'Noa', hasta: 'candado' } },
+    ),
+    conLaMesa({ vieja: 0 }, { busca: { quien: 'Noa', hasta: 'hoja' } }),
+    conLaMesa(
+      { vieja: POR_HOJA, nueva: 0, tramo: 'nada', lleva: MESA.lleva + 1 },
+      { busca: { quien: 'Noa', hasta: 'cajon' } },
+    ),
+  ],
+  borrar: [
+    conLaMesa(EN_BLANCO, { marca: true }),
+    conLaMesa(EN_BLANCO, { marca: true, busca: { quien: 'Ada', hasta: 'marca' } }),
+    conLaMesa({ tramo: 'con-la-marca', nueva: 0 }, { luz: 'tramo' }),
+    conLaMesa({ tramo: 'con-la-marca' }, { sinTramo: true, luz: 'nueva' }),
+    conLaMesa({ tramo: 'nada', quedan: 0, lleva: 2 }, { disco: { ...DISCO, conLaBorrada: true } }),
+  ],
+  guardar: [
+    { ...REPOSO, punto: { ...PUNTO, copia: MEDIA } },
+    { ...REPOSO, punto: { ...PUNTO, copia: MEDIA }, disco: { ...DISCO, medios: true } },
+    { ...REPOSO, punto: recienHecho(MEDIA), disco: { ...DISCO, medios: true }, luz: 'punto' },
+    { ...REPOSO, punto: recienHecho(MEDIA), disco: { ...DISCO, medios: true, guarda: MEDIA } },
+  ],
+  'se-va-la-luz': [
+    { ...REPOSO, ...SIN_LUZ },
+    { ...DESDE_LA_COPIA, luz: 'punto' },
+    { ...DESDE_LA_COPIA, c0: LO_DE_DESPUES, luz: 'registro' },
+    { ...DESDE_LA_COPIA, c0: LO_DE_DESPUES, disco: { ...DISCO, nuevos: DEL_PUNTO } },
+    { ...REPOSO, luz: 'cursor' },
+  ],
+  'encima-de-lo-viejo': [
+    { ...REPOSO, disco: { ...SIN_ESCRIBIR, encima: true } },
+    { ...REPOSO, ...SIN_LUZ, disco: { ...DISCO, encima: true, roto: true } },
+    { ...DESDE_LA_COPIA, c0: LO_DE_DESPUES, disco: { ...DISCO, encima: true, roto: true }, luz: 'registro' },
+    { ...REPOSO, ...SIN_LUZ, disco: { ...DISCO, roto: true }, luz: 'viejo' },
+  ],
+  'menos-memoria': [
+    conLaMesa(EN_BLANCO, { c0: CON_MENOS, luz: 'c0' }),
+    conLaMesa({ tramo: 'dos', nueva: 0 }, { c0: CON_MENOS, luz: 'tramo' }),
+    conLaMesa({ tramo: 'dos' }, { c0: CON_MENOS, luz: 'nueva' }),
+    conLaMesa({ tramo: 'dos' }, { c0: CON_MENOS, disco: { ...DISCO, pocas: true } }),
+  ],
 }) satisfies EstadoDelPaso<Estado>;
 
 /** Lo de C₁ es de papel, y lo que llega de C₀, de cobre. También cuando ya están en la misma hoja. */
 const VIEJO = ['ceramica', 0.35] as const satisfies readonly [Material, number];
 const NUEVO = ['cobre', 0.1] as const satisfies readonly [Material, number];
+/** Lo que se borra y la marca que lo borra van del mismo negro. */
+const BORRADO = ['resina', 0.1] as const satisfies readonly [Material, number];
+
+/* — Dónde cae cada cosa ——————————————————————————————————————————————————————————————————— */
+
+const ANCHO = 46;
+const LARGO = 1.86;
+/** El hueco que deja el cursor entre lo que ha pasado y lo que le queda. */
+const HUECO = 2.6;
+const IZQUIERDA = -(BLOQUES * LARGO + HUECO) / 2;
+const xDelCursor = (va: number): number => IZQUIERDA + va * LARGO + HUECO / 2;
+const xDelBloque = (cual: number, va: number): number =>
+  IZQUIERDA + (cual + 0.5) * LARGO + (cual >= va ? HUECO : 0);
+const xDelTrozo = (i: number): number => -ANCHO / 2 + ((i + 0.5) * ANCHO) / TROZOS;
+const Z = { detras: 6.2, delante: 9, registro: 11.4, punto: 13.95 } as const;
+const laOtra = (fila: Fila): Fila => (fila === 'detras' ? 'delante' : 'detras');
 
 /* — C₀ ———————————————————————————————————————————————————————————————————————————————— */
 
-export const TROZOS = 92;
-const ANCHO = 46;
-const CURSOR = 0.5;
-/** Las filas que hay esperando en cada trozo de las claves. Justo delante del cursor, las diez del tramo. */
-export const ESPERAN: readonly number[] = (() => {
-  const dado = sorteo(25);
-  return Array.from({ length: TROZOS }, (_, i) => {
-    const donde = (i + 0.5) / TROZOS;
-    if (i === TROZOS * CURSOR) return TRAMO.length;
-    return Math.min(10, Math.max(0, Math.round(loQueEspera(donde, CURSOR) * 10 + (dado() - 0.5) * 2.2)));
-  });
-})();
 const GRANO = 0.42;
-const xDelTrozo = (i: number): number => -ANCHO / 2 + ((i + 0.5) * ANCHO) / TROZOS;
-const Z_DE_C0 = -5.4;
+const C0 = { delante: -4.8, fondo: 5.2, alto: 0.45 } as const;
+/** El trozo en el que están las que toca coger ahora. */
+const EL_TRAMO = TROZOS / 2;
+/** Dónde caen las filas de Eva y de Leo: a un bloque del cursor, una por cada lado. Y la que busca Ada, más lejos. */
+const TROZO = { eva: EL_TRAMO + 3, leo: EL_TRAMO - 4, ada: 70 } as const;
 
-function c0(sinTramo: boolean, luzDelTramo: number, luz: number): readonly Solido[] {
-  const granos = (
-    id: string,
-    pieza: string,
-    cuales: (i: number) => boolean,
-    suya: number,
-    mas: Mas = {},
-  ): Solido => ({
+/** Unas bolitas puestas en columnas, una por trozo. El dibujo solo vuelve a leerlas si cambia el número de edición. */
+function granos(
+  id: string,
+  pieza: string,
+  cuantas: readonly number[],
+  { x0 = 0, y, z, escala = 1 }: { x0?: number; y: number; z: number; escala?: number },
+  luz = 0,
+): Solido {
+  const diametro = GRANO * escala;
+  const puntos = cuantas.flatMap((unas, i) =>
+    Array.from({ length: unas }, (_, j) => [
+      x0 + xDelTrozo(i) * escala,
+      y + diametro / 2,
+      z - j * diametro * 1.05,
+      1,
+    ]).flat(),
+  );
+  return {
     id,
     pieza,
     forma: 'nube',
     en: [0, 0, 0],
-    diametro: GRANO,
+    diametro,
     material: NUEVO[0],
     tono: NUEVO[1],
-    luz: suya,
-    puntos: Float32Array.from(
-      ESPERAN.flatMap((cuantas, i) =>
-        cuales(i)
-          ? Array.from({ length: cuantas }, (_, j) => [
-              xDelTrozo(i),
-              0.45 + GRANO / 2,
-              Z_DE_C0 - j * GRANO * 1.05,
-              1,
-            ]).flat()
-          : [],
-      ),
-    ),
-    ...mas,
-  });
-  const elDelCursor = TROZOS * CURSOR;
+    luz,
+    puntos: Float32Array.from(puntos),
+    edicion: cuantas.reduce((suma, unas, i) => suma + unas * (i + 1) * (i + 7), 1),
+  };
+}
+/** Una fila que no hay que perder de vista entre las demás. */
+const granoSuelto = (id: string, trozo: number, [material, tono]: readonly [Material, number], luz: number) =>
+  ({
+    id,
+    pieza: 'memoria/c0',
+    forma: 'esfera',
+    en: [xDelTrozo(trozo), C0.alto, C0.delante - 0.6],
+    mide: [0.95, 0.95, 0.95],
+    material,
+    tono,
+    luz,
+  }) as const satisfies Solido;
+
+function c0({ c0: hay, mesa, sinTramo, luz, eva, leo, marca, busca, apagada }: Estado): readonly Solido[] {
+  const entre = hay?.entre ?? 1;
+  const cuantas = hay === null ? [] : bolitas(hay);
+  const aparte = mesa === null ? -1 : EL_TRAMO;
+  const elTramo = cuantas.map((unas, i) => (i === aparte ? unas : 0));
+  const fondo = entre === 1 ? C0.fondo : 1.3;
+  const encendido = luz === 'c0' ? 0.25 : 0;
   return [
-    caja('c0', 'memoria/c0', [0, 0, Z_DE_C0 - 2], [ANCHO + 0.8, 0.45, 5.2], 'resina', { tono: 0.3 }),
-    granos('c0/filas', 'memoria/c0', (i) => i !== elDelCursor, luz),
-    ...(sinTramo ? [] : [granos('c0/tramo', 'memoria/c0/tramo', (i) => i === elDelCursor, luzDelTramo)]),
-    cartel('c0/rotulo', 'memoria/c0', [20.6, 0.45, -8.4], { renglones: ['C₀'], cuerpo: 1.9 }),
+    caja('c0', 'memoria/c0', [0, 0, C0.delante - fondo / 2], [ANCHO + 0.8, C0.alto, fondo], 'resina', {
+      tono: apagada === true ? 0 : 0.3,
+    }),
+    ...(hay === null
+      ? []
+      : [
+          granos(
+            'c0/filas',
+            'memoria/c0',
+            cuantas.map((unas, i) => (i === aparte ? 0 : unas)),
+            { y: C0.alto, z: C0.delante - 0.6 },
+            encendido,
+          ),
+        ]),
+    ...(aparte < 0 || sinTramo === true
+      ? []
+      : [
+          granos(
+            'c0/tramo',
+            'memoria/c0/tramo',
+            elTramo,
+            { y: C0.alto, z: C0.delante - 0.6 },
+            luz === 'tramo' ? 0.6 : 0,
+          ),
+        ]),
+    ...(eva === 'c0' ? [granoSuelto('c0/eva', TROZO.eva, NUEVO, 0.9)] : []),
+    ...(leo === 'c0' ? [granoSuelto('c0/leo', TROZO.leo, NUEVO, 0.9)] : []),
+    ...(marca === true ? [granoSuelto('c0/marca', TROZO.eva, BORRADO, 0)] : []),
+    ...(busca?.quien === 'Ada' && busca.hasta === 'c0' ? [granoSuelto('c0/ada', TROZO.ada, NUEVO, 0.9)] : []),
+    cartel('c0/rotulo', 'memoria/c0', [17.4, 0, -11.2], { renglones: ['C₀'], cuerpo: 1.9 }),
   ];
 }
 
@@ -96,25 +367,26 @@ const HOJA = {
 } as const;
 const LA_VIEJA: Cuadro = apoyado([6.6, 0, 2.6], HOJA);
 const LA_NUEVA: Cuadro = apoyado([-6.6, 0, 2.6], HOJA);
+const enLaCasilla = (cuadro: Cuadro, i: number, sale = 0.2): V3 =>
+  enElCuadro(
+    cuadro,
+    (-(COLUMNAS - 1) / 2 + (i % COLUMNAS)) * CELDA,
+    -HOJA.alto / 2 + 1.55 + CELDA / 2 + Math.floor(i / COLUMNAS) * CELDA,
+    sale,
+  );
 
-/** Una hoja con sus 250 entradas. `cuales` dice qué hay en cada casilla, y `null` es que todavía está vacía. */
+type Casilla = 'vieja' | 'nueva' | 'borrada' | null;
+
+/** Una hoja con sus 250 entradas. `cuales` dice qué hay en cada casilla, y `null` es que ahí no hay nada. */
 function hoja(
   id: string,
   pieza: string,
   cuadro: Cuadro,
   titulo: string,
-  cuales: readonly (boolean | null)[],
+  cuales: readonly Casilla[],
   luz: number,
 ): readonly Solido[] {
-  const sitio = (i: number): V3 =>
-    enElCuadro(
-      cuadro,
-      (-(COLUMNAS - 1) / 2 + (i % COLUMNAS)) * CELDA,
-      -HOJA.alto / 2 + 1.55 + CELDA / 2 + Math.floor(i / COLUMNAS) * CELDA,
-      0.2,
-    );
   const giro: V3 = [cuadro.grados, 0, 0];
-  const hechas = cuales.some((esta) => esta !== null);
   const casilla = (
     cual: string,
     en: V3,
@@ -128,13 +400,26 @@ function hoja(
       canto: 0,
       luz: suya,
     });
-  /** Las viejas llenan la hoja. Las nuevas abultan más, y cada una tapa la casilla en la que ha caído. */
-  const rejilla: readonly Solido[] = hechas
-    ? Array.from({ length: POR_HOJA / COLUMNAS }, (_, fila) => ({
-        ...casilla(`viejas/${String(fila)}`, sitio(fila * COLUMNAS), VIEJO, 0.08, luz * 0.4),
-        copias: { cuantas: [COLUMNAS, 1, 1] as const, paso: [CELDA, 0, 0] as const },
-      }))
-    : [];
+  /** Las viejas llenan los renglones. Las demás abultan más, y cada una tapa la casilla en la que ha caído. */
+  const renglones: readonly Solido[] = Array.from({ length: POR_HOJA / COLUMNAS }, (_, fila) => {
+    const suyas = cuales.slice(fila * COLUMNAS, (fila + 1) * COLUMNAS);
+    const primera = suyas.findIndex((una) => una !== null);
+    const cuantas = suyas.filter((una) => una !== null).length;
+    return cuantas === 0
+      ? []
+      : [
+          {
+            ...casilla(
+              `viejas/${String(fila)}`,
+              enLaCasilla(cuadro, fila * COLUMNAS + primera),
+              VIEJO,
+              0.08,
+              luz * 0.4,
+            ),
+            copias: { cuantas: [cuantas, 1, 1] as const, paso: [CELDA, 0, 0] as const },
+          },
+        ];
+  }).flat();
   return [
     plancha(id, pieza, cuadro, 0.2, 'papel', { tono: 0.35, luz: luz * 0.3 }),
     caja(
@@ -143,16 +428,35 @@ function hoja(
       enElCuadro(cuadro, 0, -HOJA.alto / 2 + 0.72, 0.2),
       [HOJA.ancho, 0.1, 1.25],
       'carton',
-      {
-        giro,
-        tono: 0.15,
-        impresos: [letra(titulo, 0.96)],
-      },
+      { giro, tono: 0.15, impresos: [letra(titulo, 0.96)] },
     ),
-    ...rejilla,
-    ...cuales.flatMap((esta, i) =>
-      esta === true ? [casilla(`nuevas/${String(i)}`, sitio(i), NUEVO, 0.26, luz)] : [],
-    ),
+    ...renglones,
+    ...cuales.flatMap((una, i) => {
+      if (una === 'nueva') return [casilla(`nuevas/${String(i)}`, enLaCasilla(cuadro, i), NUEVO, 0.26, luz)];
+      return una === 'borrada'
+        ? [casilla(`borrada/${String(i)}`, enLaCasilla(cuadro, i), BORRADO, 0.26, 0)]
+        : [];
+    }),
+  ];
+}
+
+/** Un candado en la esquina de una hoja: mientras está, no la puede tocar nadie más. */
+function candado(id: string, pieza: string, cuadro: Cuadro): readonly Solido[] {
+  const giro: V3 = [cuadro.grados, 0, 0];
+  const [x, y] = [HOJA.ancho / 2 - 1.1, -HOJA.alto / 2 + 0.85];
+  return [
+    caja(`${id}/candado`, pieza, enElCuadro(cuadro, x, y, 0.3), [1.3, 0.5, 0.95], 'oro', { giro }),
+    {
+      id: `${id}/candado/arco`,
+      pieza,
+      forma: 'hilo',
+      en: enElCuadro(cuadro, x - 0.42, y - 0.45, 0.55),
+      hasta: enElCuadro(cuadro, x + 0.42, y - 0.45, 0.55),
+      radio: 0.13,
+      arco: 0.95,
+      material: 'aluminio',
+      tono: 0.2,
+    },
   ];
 }
 
@@ -191,11 +495,7 @@ function cajon(
               [x + primera, 0.3, -0.1],
               [paso * 0.55, 2.7, hondo - 0.7],
               'papel',
-              {
-                tono: 0.3,
-                canto: 0,
-                luz,
-              },
+              { tono: 0.3, canto: 0, luz },
             ),
             copias: { cuantas: [fichas, 1, 1] as const, paso: [paso, 0, 0] as const },
           },
@@ -203,204 +503,422 @@ function cajon(
   ];
 }
 
-/** Las diez que tocan ahora, en la ventana del cursor, con las tres últimas cifras de su cuenta. */
-function tramo(fuera: boolean, luz: number): readonly Solido[] {
-  if (!fuera) return [];
-  return TRAMO.map((cuenta, i) =>
-    caja(`tramo/${String(i)}`, 'memoria/c0/tramo', [0, 1.05, -3.6 + i * 0.72], [1.5, 0.35, 0.62], NUEVO[0], {
-      tono: 0.35,
-      luz,
-      impresos: [letra(String(cuenta % 1000).padStart(3, '0'), 0.5)],
-    }),
-  );
+/** Las que tocan ahora, en la ventana del cursor, con las tres últimas cifras de su cuenta. */
+function ventana({ tramo }: Mesa, luz: number): readonly Solido[] {
+  if (tramo === 'nada') return [];
+  const suyas = tramo === 'dos' ? SOLO_DOS : TRAMO;
+  return suyas.map((cuenta, i) => {
+    const esLaMarca = tramo === 'con-la-marca' && i === 5;
+    const [material, tono] = esLaMarca ? BORRADO : [NUEVO[0], 0.35];
+    const sitio = tramo === 'dos' ? 4 + i : i;
+    return caja(
+      `tramo/${String(sitio)}`,
+      'memoria/c0/tramo',
+      [0, 1.05, -3.6 + sitio * 0.72],
+      [1.5, 0.35, 0.62],
+      material,
+      {
+        tono,
+        luz: esLaMarca ? 0 : luz,
+        impresos: [
+          esLaMarca ? letra('−035', 0.5, [0, 0], { tinta: 'claro' }) : letra(enTresCifras(cuenta), 0.5),
+        ],
+      },
+    );
+  });
+}
+
+/** Lo que hay escrito en las dos hojas. De la vieja se van gastando las primeras, y la nueva se llena por el principio. */
+function lasDosHojas(estado: Estado, mesa: Mesa): readonly Solido[] {
+  const { tramo, vieja, nueva, cerradas } = mesa;
+  const { luz } = estado;
+  const caben = (juntas: readonly Entrada[]): readonly Casilla[] =>
+    juntas.slice(0, POR_HOJA).map((una, i): Casilla => {
+      if (i >= nueva) return null;
+      return una.nueva && (tramo !== 'dos' || SOLO_DOS.includes(una.cuenta)) ? 'nueva' : 'vieja';
+    });
+  const deLaVieja = Array.from({ length: POR_HOJA }, (_, i): Casilla => {
+    if (i < POR_HOJA - vieja) return null;
+    return estado.marca === true || tramo === 'con-la-marca'
+      ? i === CUAL_SE_BORRA && tramo === 'con-la-marca' && nueva === 0
+        ? 'borrada'
+        : 'vieja'
+      : 'vieja';
+  });
+  return [
+    ...hoja('vieja', 'memoria/se-vacia/hoja', LA_VIEJA, 'la vieja', deLaVieja, luz === 'vieja' ? 0.6 : 0),
+    ...hoja(
+      'nueva',
+      'memoria/se-llena/hoja',
+      LA_NUEVA,
+      'la nueva',
+      caben(tramo === 'con-la-marca' ? SIN_LA_BORRADA : MEZCLADAS),
+      luz === 'nueva' ? 0.8 : 0,
+    ),
+    ...(cerradas === true
+      ? [
+          ...candado('vieja', 'memoria/se-vacia/hoja', LA_VIEJA),
+          ...candado('nueva', 'memoria/se-llena/hoja', LA_NUEVA),
+        ]
+      : []),
+  ];
+}
+
+function laMesa(estado: Estado): readonly Solido[] {
+  const { mesa, luz, disco } = estado;
+  if (mesa === null) return [];
+  const lee = disco.lee;
+  const escribe = disco.encima === true ? lee : laOtra(lee);
+  return [
+    ...cajon('se-vacia', 'memoria/se-vacia', 17.8, mesa.quedan, 'derecha', luz === 'se-vacia' ? 0.45 : 0),
+    ...cajon('se-llena', 'memoria/se-llena', -17.8, mesa.lleva, 'izquierda', luz === 'se-llena' ? 0.45 : 0),
+    ...lasDosHojas(estado, mesa),
+    ...ventana(mesa, luz === 'tramo' ? 0.6 : 0),
+    ...flecha(
+      'se-lee',
+      'disco/por-mezclar',
+      [xDelBloque(MEDIA, MEDIA), 1, Z[lee] - 0.9],
+      [12.9, 1, 2.6],
+      { radio: 0.14, arco: lee === 'detras' ? 0.5 : 1.4 },
+      { luz: luz === 'se-vacia' ? 0.8 : 0 },
+    ),
+    ...flecha(
+      'se-escribe',
+      'memoria/se-llena',
+      [-12.9, 1, 2.6],
+      [xDelBloque(MEDIA - 1, MEDIA), 1, Z[escribe] - 0.7],
+      { radio: 0.14, arco: escribe === 'delante' ? 1.2 : 0.6 },
+      { luz: luz === 'escrito' ? 0.8 : 0 },
+    ),
+  ];
 }
 
 /* — El disco —————————————————————————————————————————————————————————————————————————— */
 
-const BLOQUES = 12;
-const LARGO = 1.86;
-const PISTA = { vieja: 6.2, nueva: 9, registro: 11.4 } as const;
-/** El centro de un bloque, contando desde el cursor hacia uno de los dos lados. */
-const xDelBloque = (cual: number, lado: 1 | -1): number => lado * (1.3 + LARGO / 2 + cual * LARGO);
+const MIDE: V3 = [LARGO - 0.22, 0.9, 2.1];
 
-function disco(va: Momento, ha: (cual: Momento) => boolean): readonly Solido[] {
-  const mide: V3 = [LARGO - 0.22, 0.9, 2.1];
-  const luz = (cual: Momento): number => (va === cual ? 0.6 : 0);
-  /** El que se está vaciando en la memoria ya no hace falta leerlo, pero su sitio sigue ocupado. */
-  const porMezclar = Array.from({ length: BLOQUES }, (_, i) =>
-    caja(
-      `por-mezclar/${String(i)}`,
-      'disco/por-mezclar',
-      [xDelBloque(i, 1), 0, PISTA.vieja],
-      mide,
-      VIEJO[0],
-      {
-        tono: VIEJO[1],
-        luz: i === 0 ? luz('espera') : 0,
-      },
-    ),
-  );
-  const viejos = Array.from({ length: BLOQUES }, (_, i) =>
-    caja(
-      `viejo/${String(i)}`,
-      'disco/viejos',
-      [xDelBloque(i, -1), 0, PISTA.vieja],
-      [mide[0], 0.3, mide[2]],
-      'ceramica',
-      {
-        tono: -0.6,
-        luz: i === 0 ? luz('libre') : 0,
-      },
-    ),
-  );
-  const nuevos = Array.from({ length: BLOQUES }, (_, i) => {
-    const [x, z] = [xDelBloque(i, -1), PISTA.nueva];
-    // El último es el que acaba de llenarse. Hasta que se escribe, su sitio está vacío.
-    if (i === 0 && BLOQUE.some((uno) => uno === va) && !ha('escrito')) return [];
-    const encendido = i === 0 ? luz('escrito') : 0;
-    return [
-      caja(`nuevo/${String(i)}`, 'disco/recien-escritos', [x, 0, z], mide, VIEJO[0], {
-        tono: VIEJO[1],
-        luz: encendido,
-      }),
-      {
-        ...caja(
-          `nuevo/${String(i)}/lo-nuevo`,
-          'disco/recien-escritos',
-          [x - 0.5, 0.9, z],
-          [0.1, 0.07, mide[2]],
-          NUEVO[0],
-          {
-            tono: NUEVO[1],
-            luz: encendido,
-          },
-        ),
-        copias: { cuantas: [4, 1, 1] as const, paso: [0.33, 0, 0] as const },
-      },
-    ];
-  }).flat();
-  // Lo que todavía no se ha escrito tiene su sitio esperando.
-  const libres = Array.from({ length: BLOQUES }, (_, i) =>
-    caja(
-      `sitio/${String(i)}`,
-      'disco',
-      [xDelBloque(i, 1), 0, PISTA.nueva],
-      [mide[0], 0.06, mide[2]],
-      'resina',
-      {
-        tono: 0.45,
-      },
-    ),
-  );
+/** Un bloque escrito, con las filas que le llegaron de C₀. Si se ha quedado a medias, solo tiene la primera mitad. */
+function bloque(
+  id: string,
+  pieza: string,
+  [x, , z]: V3,
+  { franjas, mitad = false, luz = 0 }: { franjas: 0 | 1 | 4; mitad?: boolean; luz?: number },
+): readonly Solido[] {
+  const largo = mitad ? MIDE[0] * 0.46 : MIDE[0];
+  const centro = mitad ? x - (MIDE[0] - largo) / 2 : x;
+  const cuantas = mitad ? Math.ceil(franjas / 2) : franjas;
   return [
-    ...porMezclar,
-    ...viejos,
-    ...nuevos,
-    ...libres,
-    cartel('c1/rotulo', 'disco', [21.6, 0, PISTA.registro + 3], { renglones: ['C₁'], cuerpo: 1.9 }),
-    cartel('registro/rotulo', 'disco/registro', [14.8, 0, PISTA.registro + 2.2], {
-      renglones: ['registro'],
-      cuerpo: 1.2,
+    caja(id, pieza, [centro, 0, z], [largo, MIDE[1], MIDE[2]], VIEJO[0], { tono: VIEJO[1], luz }),
+    ...(cuantas === 0
+      ? []
+      : [
+          {
+            ...caja(`${id}/lo-nuevo`, pieza, [x - 0.5, MIDE[1], z], [0.1, 0.07, MIDE[2]], NUEVO[0], {
+              tono: NUEVO[1],
+              luz,
+            }),
+            copias: { cuantas: [cuantas, 1, 1] as const, paso: [0.33, 0, 0] as const },
+          },
+        ]),
+  ];
+}
+
+/** Lo que hay en un sitio de la fila de la que se lee: un bloque sin mezclar, uno que ya no vale, o nada. */
+function delQueSeLee({ va, disco, luz }: Estado, i: number): readonly Solido[] {
+  const { lee, guarda, encima, roto, conLaBorrada, pocas } = disco;
+  const [id, en] = [`bloque/${lee}/${String(i)}`, [xDelBloque(i, va), 0, Z[lee]] as const];
+  if (encima === true && i < disco.nuevos) {
+    const aMedias = roto === true && i === disco.nuevos - 1;
+    return [
+      ...bloque(id, 'disco/recien-escritos', en, { franjas: pocas === true ? 1 : 4, mitad: aMedias }),
+      ...(aMedias
+        ? [
+            caja(
+              `${id}/resto`,
+              'disco/viejos',
+              [en[0] + MIDE[0] * 0.27, 0, en[2]],
+              [MIDE[0] * 0.46, MIDE[1], MIDE[2]],
+              VIEJO[0],
+              { tono: -0.3 },
+            ),
+          ]
+        : []),
+    ];
+  }
+  if (i >= va)
+    return bloque(id, 'disco/por-mezclar', en, {
+      franjas: 0,
+      luz: luz === 'por-mezclar' && i === va ? 0.6 : 0,
+    });
+  if (i < guarda) return [libre(lee, i, en)];
+  return [
+    caja(id, 'disco/viejos', en, [MIDE[0], 0.4, MIDE[2]], VIEJO[0], {
+      tono: -0.6,
+      luz: luz === 'viejo' && i === va - 1 ? 0.6 : 0,
     }),
-    // El registro no está ordenado por la clave. Va creciendo por el final.
-    caja('registro', 'disco/registro', [-6, 0, PISTA.registro], [34, 0.35, 1.3], 'papel', { tono: 0.1 }),
-    {
-      ...caja('registro/filas', 'disco/registro', [-22.7, 0.35, PISTA.registro], [0.24, 0.1, 1], NUEVO[0], {
-        tono: NUEVO[1],
-        canto: 0,
-      }),
-      copias: { cuantas: [92, 1, 1], paso: [0.36, 0, 0] },
-    },
+    ...(conLaBorrada === true && i === va - 1
+      ? [
+          caja(`${id}/borrada`, 'disco/viejos', [en[0], 0.4, en[2]], [0.16, 0.12, MIDE[2]], BORRADO[0], {
+            tono: BORRADO[1],
+          }),
+        ]
+      : []),
+  ];
+}
+/** Un sitio en el que se puede escribir. */
+const libre = (fila: Fila, i: number, en: V3): Solido =>
+  caja(`sitio/${fila}/${String(i)}`, 'disco', en, [MIDE[0], 0.06, MIDE[2]], 'resina', { tono: 0.45 });
+
+/** Y en la fila en la que se escribe: uno nuevo, o el sitio que lo espera. */
+function delQueSeEscribe({ va, disco, luz }: Estado, i: number): readonly Solido[] {
+  const { lee, nuevos, roto, medios, pocas } = disco;
+  const fila = laOtra(lee);
+  const [id, en] = [`bloque/${fila}/${String(i)}`, [xDelBloque(i, va), 0, Z[fila]] as const];
+  if (i < nuevos)
+    return bloque(id, 'disco/recien-escritos', en, {
+      franjas: pocas === true ? 1 : 4,
+      mitad: roto === true && i === nuevos - 1,
+      luz: luz === 'escrito' && i === nuevos - 1 ? 0.6 : 0,
+    });
+  // Los dos de la mesa, escritos a medias en sitios nuevos: el que se llenaba, y lo que quedaba del que se vaciaba.
+  if (medios === true && i < nuevos + 2)
+    return [
+      libre(fila, i, en),
+      ...bloque(id, 'disco/recien-escritos', en, { franjas: i === nuevos ? 4 : 0, mitad: true }),
+    ];
+  return [libre(fila, i, en)];
+}
+
+const APUNTES = TROZOS;
+const PASO_DEL_APUNTE = 0.36;
+const xDelApunte = (i: number): number => -22.7 + i * PASO_DEL_APUNTE;
+
+/** Unos apuntes seguidos del registro. */
+const apuntes = (id: string, desde: number, cuantos: number, tono: number, luz: number): readonly Solido[] =>
+  cuantos === 0
+    ? []
+    : [
+        {
+          ...caja(
+            `registro/${id}`,
+            'disco/registro',
+            [xDelApunte(desde), 0.35, Z.registro],
+            [0.24, 0.1, 1],
+            NUEVO[0],
+            { tono, canto: 0, luz },
+          ),
+          copias: { cuantas: [cuantos, 1, 1], paso: [PASO_DEL_APUNTE, 0, 0] },
+        },
+      ];
+
+/** El registro no está ordenado por la clave. Va creciendo por el final. */
+function registro({ punto, luz, eva, leo }: Estado): readonly Solido[] {
+  const guardados = APUNTES - punto.despues;
+  return [
+    caja('registro', 'disco/registro', [-6, 0, Z.registro], [34, 0.35, 1.3], 'papel', { tono: 0.1 }),
+    ...apuntes('guardadas', 0, guardados, 0.75, 0),
+    ...apuntes(
+      'filas',
+      guardados,
+      punto.despues,
+      NUEVO[1],
+      luz === 'registro' && eva === undefined && leo === undefined ? 0.7 : 0,
+    ),
+    ...(eva === undefined ? [] : apuntes('eva', APUNTES, 1, NUEVO[1], eva === 'registro' ? 0.9 : 0)),
+    ...(leo === undefined ? [] : apuntes('leo', APUNTES + 1, 1, NUEVO[1], leo === 'registro' ? 0.9 : 0)),
+    cartel('registro/rotulo', 'disco/registro', [15.2, 0, Z.registro + 2.2], {
+      renglones: ['registro'],
+      cuerpo: 1.3,
+    }),
+  ];
+}
+
+/** La copia de C₀, en pequeño, con el cursor donde estaba entonces, y hasta dónde del registro llega. */
+function puntoDeControl({ punto, luz }: Estado): readonly Solido[] {
+  const escala = 0.38;
+  const x0 = 1.2;
+  const pieza = 'disco/punto-de-control';
+  const encendido = luz === 'punto' ? 0.8 : 0.35;
+  return [
+    caja('punto', pieza, [x0, 0, Z.punto], [ANCHO * escala + 0.5, 0.25, 2.3], 'resina', { tono: 0.3 }),
+    granos('punto/copia', pieza, bolitas({ va: punto.copia }), {
+      x0,
+      y: 0.25,
+      z: Z.punto + 0.95,
+      escala,
+    }),
+    caja(
+      'punto/cursor',
+      pieza,
+      [x0 + xDelTrozo((punto.cursor / BLOQUES) * TROZOS - 0.5) * escala, 0.25, Z.punto],
+      [0.12, 0.5, 2.3],
+      'dato',
+      { luz: encendido },
+    ),
+    caja(
+      'punto/hasta',
+      pieza,
+      [xDelApunte(APUNTES - punto.despues) - PASO_DEL_APUNTE / 2, 0.35, Z.registro],
+      [0.12, 0.9, 1.5],
+      'dato',
+      { luz: encendido },
+    ),
+    cartel('punto/rotulo', pieza, [-11.7, 0, Z.punto + 1.1], {
+      renglones: ['punto de', 'control'],
+      cuerpo: 1.05,
+    }),
+  ];
+}
+
+function elDisco(estado: Estado): readonly Solido[] {
+  const sitios = Array.from({ length: BLOQUES }, (_, i) => i);
+  return [
+    ...sitios.flatMap((i) => delQueSeLee(estado, i)),
+    ...(estado.disco.encima === true ? [] : sitios.flatMap((i) => delQueSeEscribe(estado, i))),
+    ...registro(estado),
+    ...puntoDeControl(estado),
+    cartel('c1/rotulo', 'disco', [21.6, 0, Z.registro + 3], { renglones: ['C₁'], cuerpo: 1.9 }),
   ];
 }
 
 /* — El cursor ————————————————————————————————————————————————————————————————————————— */
 
 /** Como el de una regla de cálculo: un marco que se desliza por encima, con la línea en medio. */
-function cursor(luz: number): readonly Solido[] {
-  const [atras, delante] = [-10.6, 10.3];
+function cursor({ va, apagada, mesa, luz }: Estado): readonly Solido[] {
+  if (apagada === true) return [];
+  const [x, suya] = [xDelCursor(va), luz === 'cursor' ? 0.6 : 0];
+  const [atras, delante] = [-10.6, 10.4];
   const [z, largo] = [(atras + delante) / 2, delante - atras];
-  const lado = (id: string, x: number): Solido =>
-    caja(`cursor/${id}`, 'cursor', [x, 1.45, z], [0.2, 0.3, largo], 'aluminio', { tono: 0.2, luz });
+  const lado = (id: string, aparta: number): Solido =>
+    caja(`cursor/${id}`, 'cursor', [x + aparta, 1.45, z], [0.2, 0.3, largo], 'aluminio', {
+      tono: 0.2,
+      luz: suya,
+    });
   const travesano = (id: string, donde: number): Solido =>
-    caja(`cursor/${id}`, 'cursor', [0, 0, donde], [2.5, 1.9, 0.6], 'aluminio', { tono: 0.2, luz });
+    caja(`cursor/${id}`, 'cursor', [x, 0, donde], [2.5, 1.9, 0.6], 'aluminio', { tono: 0.2, luz: suya });
+  const linea = (id: string, de: number, a: number): Solido =>
+    caja(`cursor/linea/${id}`, 'cursor', [x, 1.5, (de + a) / 2], [0.09, 0.12, a - de], 'dato', {
+      luz: Math.max(0.6, suya),
+    });
+  // Donde están las fichas del tramo no hay línea: taparía sus cifras.
+  const conFichas = mesa !== null && mesa.tramo !== 'nada';
   return [
     lado('izquierda', -1),
     lado('derecha', 1),
     travesano('atras', atras),
     travesano('delante', delante),
-    caja('cursor/linea/atras', 'cursor', [0, 1.5, -7.4], [0.09, 0.12, 5.8], 'dato', {
-      luz: Math.max(0.6, luz),
-    }),
-    caja('cursor/linea/delante', 'cursor', [0, 1.5, 6.9], [0.09, 0.12, 6.2], 'dato', {
-      luz: Math.max(0.6, luz),
-    }),
+    linea('atras', -10.3, conFichas ? -4.5 : 3.8),
+    linea('delante', 3.8, 10),
+  ];
+}
+
+/* — Quien paga y quien pregunta ———————————————————————————————————————————————————————————— */
+
+/** La fila de cada persona lleva su nombre, y va por donde va su fila. */
+function susFilas({ eva, leo }: Estado): readonly Solido[] {
+  const cuerpo = 1.5;
+  const enElDisco: V3 = [xDelBloque(MEDIA - 1, MEDIA) - 1.35, MIDE[1] + 0.07, Z.delante + 0.9];
+  const fila = (id: 'eva' | 'leo', nombre: string, donde: Lugar | undefined): readonly Solido[] => {
+    const lado = id === 'eva' ? 1 : -1;
+    const que = { renglones: [nombre], cuerpo, material: NUEVO[0] } as const;
+    if (donde === undefined) return [];
+    if (donde === 'hoja') {
+      const cuadro = LA_NUEVA;
+      const [cual] = MEZCLADAS.flatMap((una, i) =>
+        una.nueva && enTresCifras(una.cuenta) === '043' ? [i] : [],
+      );
+      return [
+        tarjeta(
+          `fila/${id}`,
+          'memoria/se-llena/hoja',
+          enElCuadro(cuadro, -2.2, -HOJA.alto / 2 - 1.2),
+          { ...que, cuerpo: 1.2, grosor: 0.2 },
+          { tono: 0.35, giro: [cuadro.grados, 0, 0] },
+        ),
+        caja(
+          `fila/${id}/casilla`,
+          'memoria/se-llena/hoja',
+          enLaCasilla(cuadro, cual ?? 0, 0.3),
+          [CELDA * 1.3, 0.3, CELDA * 1.3],
+          'dato',
+          { giro: [cuadro.grados, 0, 0], luz: 1 },
+        ),
+      ];
+    }
+    const sitio: Readonly<Record<Exclude<Lugar, 'hoja'>, readonly [string, V3]>> = {
+      registro: ['disco/registro', [8.2 - lado * 2.7, 0, 10.65]],
+      c0: ['memoria/c0', [lado * 4.4, 0, -10.3]],
+      disco: ['disco/recien-escritos', enElDisco],
+    };
+    const [pieza, en] = sitio[donde];
+    return [cartel(`fila/${id}`, pieza, en, que, { tono: 0.35 })];
+  };
+  return [...fila('eva', 'Eva', eva), ...fila('leo', 'Leo', leo)];
+}
+
+/** Una pregunta: quién la hace, y el camino hasta donde se ha mirado. */
+function pregunta({ busca, va }: Estado): readonly Solido[] {
+  if (busca === undefined) return [];
+  const { quien, hasta } = busca;
+  const deLejos = hasta === 'c0' || hasta === 'por-mezclar' || hasta === 'nuevo';
+  const x = deLejos ? xDelTrozo(TROZO.ada) : 4.6;
+  const bloqueDeAda = Math.floor((TROZO.ada / TROZOS) * BLOQUES) - 1;
+  const xDeAda = xDelBloque(bloqueDeAda, va);
+  const enC0 = C0.delante - 0.6;
+  const acaba: Readonly<Record<Busca['hasta'], readonly [pieza: string, donde: V3, arco: number]>> = {
+    c0: ['memoria/c0', [x, 1.75, enC0], 1.2],
+    marca: ['memoria/c0', [xDelTrozo(TROZO.eva), 1.75, enC0], 1.2],
+    'por-mezclar': ['disco/por-mezclar', [xDeAda, 2.9, Z.detras], 3.4],
+    nuevo: ['disco/recien-escritos', [xDeAda, 2.9, Z.delante], 3.4],
+    candado: [
+      'memoria/se-vacia/hoja',
+      enElCuadro(LA_VIEJA, HOJA.ancho / 2 - 1.1, -HOJA.alto / 2 + 0.5, 1.1),
+      2,
+    ],
+    hoja: ['memoria/se-llena/hoja', enLaCasilla(LA_NUEVA, 121, 0.7), 2.4],
+    cajon: ['memoria/se-llena', [-17.8 - 2.4, 3.4, -0.1], 3],
+  };
+  const [pieza, donde, arco] = acaba[hasta];
+  const unaHoja = hasta === 'por-mezclar' || hasta === 'nuevo';
+  return [
+    cartel('pregunta', pieza, [x, 0, -10.3], { renglones: [quien], cuerpo: 1.5 }, { tono: 0.35 }),
+    ...flecha('pregunta/camino', pieza, [x, 1.6, -10.4], donde, { radio: 0.13, arco, material: 'dato' }),
+    // Del disco se trae una hoja suelta, que asoma del bloque en el que está.
+    ...(unaHoja
+      ? [
+          caja('pregunta/hoja', pieza, [xDeAda, 0.95, donde[2]], [0.16, 1.7, 1.9], 'papel', {
+            tono: 0.4,
+            luz: 0.5,
+          }),
+        ]
+      : []),
   ];
 }
 
 /* — Todo junto ————————————————————————————————————————————————————————————————————————— */
 
-export function montaje({ va }: Estado): Montaje {
-  const historia: readonly Momento[] = PASO.some((uno) => uno === va) ? PASO : BLOQUE;
-  const ha = (cual: Momento): boolean =>
-    va === 'todo' || (historia.includes(cual) && historia.indexOf(va) >= historia.indexOf(cual));
-  const luz = (cual: Momento, cuanta = 0.6): number => (va === cual ? cuanta : 0);
-  const enElBloque = historia === BLOQUE && va !== 'todo';
-  const mezclada = enElBloque || ha('nueva');
-  const lasNuevas = MEZCLADAS.slice(0, POR_HOJA).map(({ nueva }) => (mezclada ? nueva : null));
-  /** Las fichas que tiene cada cajón. La mezcla va por la mitad, y en la vida de un bloque se vacía uno y se llena otro. */
-  const [quedan, lleva] = ((): readonly [number, number] => {
-    if (va === 'espera') return [0, HOJAS - 1];
-    if (va === 'se-vacia') return [HOJAS - 1, 1];
-    if (va === 'se-llena') return [4, HOJAS - 2];
-    if (va === 'escrito') return [2, 0];
-    if (va === 'libre') return [0, 2];
-    return [HOJAS / 2 - 1, salenDe(HOJAS / 2)];
-  })();
-  const solidos: readonly Solido[] = [
-    caja('memoria', 'memoria', [0, -0.35, -5.5], [48, 0.35, 18.6], 'laca', {
-      tono: -0.15,
-      impresos: [letra('memoria', 3, [-23.4 + anchoDeLetra('memoria', 3) / 2, -7.5], { tinta: 'claro' })],
-    }),
-    caja('disco', 'disco', [0, -0.35, 9.9], [48, 0.35, 10.6], 'resina', {
-      tono: 0.1,
-      impresos: [letra('disco', 2.7, [-23.4 + anchoDeLetra('disco', 2.7) / 2, 3.7], { tinta: 'claro' })],
-    }),
-    ...c0(va === 'quitadas', luz('tramo'), luz('quitadas', 0.25)),
-    ...cajon('se-vacia', 'memoria/se-vacia', 17.8, quedan, 'derecha', luz('se-vacia', 0.45)),
-    ...cajon('se-llena', 'memoria/se-llena', -17.8, lleva, 'izquierda', luz('se-llena', 0.45)),
-    ...hoja(
-      'vieja',
-      'memoria/se-vacia/hoja',
-      LA_VIEJA,
-      'la vieja',
-      Array.from({ length: POR_HOJA }, () => (enElBloque || ha('vieja') ? false : null)),
-      luz('vieja'),
-    ),
-    ...hoja('nueva', 'memoria/se-llena/hoja', LA_NUEVA, 'la nueva', lasNuevas, luz('nueva', 0.8)),
-    ...tramo(enElBloque || ha('tramo'), luz('tramo')),
-    ...disco(va, ha),
-    ...cursor(luz('cursor')),
-    ...flecha(
-      'se-lee',
-      'disco/por-mezclar',
-      [xDelBloque(0, 1), 1, PISTA.vieja - 0.9],
-      [12.9, 1, 2.6],
-      { radio: 0.14, arco: 0.5 },
-      {
-        luz: luz('se-vacia', 0.8),
-      },
-    ),
-    ...flecha(
-      'se-escribe',
-      'memoria/se-llena',
-      [-12.9, 1, 2.6],
-      [xDelBloque(0, -1), 1, PISTA.nueva - 0.7],
-      { radio: 0.14, arco: 1.2 },
-      {
-        luz: luz('escrito', 0.8),
-      },
-    ),
-  ];
-  return conCamara(solidos, { grados: 0, altura: 46 });
-}
+const solidosDe = (estado: Estado): readonly Solido[] => [
+  caja('memoria', 'memoria', [0, -0.35, -5.5], [48, 0.35, 18.6], 'laca', {
+    tono: estado.apagada === true ? -0.8 : -0.15,
+    impresos: [letra('memoria', 3, [-20.6 + anchoDeLetra('memoria', 3) / 2, -7.5], { tinta: 'claro' })],
+  }),
+  caja('disco', 'disco', [0, -0.35, 9.9], [48, 0.35, 10.6], 'resina', {
+    tono: 0.1,
+    impresos: [letra('disco', 2.7, [-23.4 + anchoDeLetra('disco', 2.7) / 2, 3.7], { tinta: 'claro' })],
+  }),
+  ...c0(estado),
+  ...laMesa(estado),
+  ...elDisco(estado),
+  ...cursor(estado),
+  ...susFilas(estado),
+  ...pregunta(estado),
+];
+
+/** Siempre se mira desde el mismo sitio, pase lo que pase en la mesa. */
+const POSE = verTodo(solidosDe(REPOSO), { grados: 0, altura: 46 });
+
+export const montaje = (estado: Estado): Montaje => ({
+  metros: 1e-2,
+  pose: POSE,
+  solidos: solidosDe(estado),
+});

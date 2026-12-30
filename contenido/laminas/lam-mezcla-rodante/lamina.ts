@@ -7,6 +7,7 @@ const PARTES: Cita = { recurso: ONEIL, lugar: '§2, p. 4' };
 const PASO: Cita = { recurso: ONEIL, lugar: '§2, pp. 4-5' };
 const CURSOR: Cita = { recurso: ONEIL, lugar: '§2.1, p. 6' };
 const SITIO_NUEVO: Cita = { recurso: ONEIL, lugar: '§2.1, p. 7' };
+const RECUPERAR: Cita = { recurso: ONEIL, lugar: '§4.2, pp. 24-25' };
 
 const piezas: readonly Pieza[] = [
   {
@@ -154,7 +155,7 @@ const piezas: readonly Pieza[] = [
     categoria: 'implementacion',
     queEs: 'Las versiones anteriores de lo que ya se ha mezclado.',
     porQue:
-      'Se quedan hasta que lo nuevo está a salvo en el disco. Si la luz se va antes, con ellas se puede volver a empezar.',
+      'Se quedan hasta el siguiente punto de control. Si la luz se va antes, con ellos se puede volver a empezar.',
     sinElla: 'Un corte a mitad de una escritura estropearía la única copia que había.',
     detalle: [
       'Quedan libres enteros, porque el cursor ha pasado por todo el bloque. Se pueden reaprovechar sin leerlos.',
@@ -172,6 +173,17 @@ const piezas: readonly Pieza[] = [
     sinElla: 'Se perderían todas las filas que no hubieran llegado a C₁.',
     termino: 'registro-de-escritura-anticipada',
     cita: PARTES,
+  },
+  {
+    id: 'disco/punto-de-control',
+    padre: 'disco',
+    nombre: 'El punto de control',
+    ingles: 'checkpoint',
+    categoria: 'implementacion',
+    queEs: 'Una copia de C₀, con unas notas de por dónde iba todo cuando se hizo.',
+    porQue: 'Después de un corte se empieza por aquí, y del registro solo se lee lo que llegó más tarde.',
+    sinElla: 'Habría que leer el registro desde el primer día.',
+    cita: RECUPERAR,
   },
 ];
 
@@ -196,21 +208,21 @@ const lamina: Lamina = {
     },
     {
       tipo: 'copia',
-      desde: 'disco/por-mezclar',
-      hacia: 'memoria/se-vacia',
+      desde: 'memoria/se-vacia',
+      hacia: 'disco/por-mezclar',
       explicacion: 'El bloque siguiente se lee entero, 64 hojas en un solo viaje.',
     },
     {
       tipo: 'copia',
-      desde: 'memoria/se-llena',
-      hacia: 'disco/recien-escritos',
+      desde: 'disco/recien-escritos',
+      hacia: 'memoria/se-llena',
       explicacion: 'Cuando se llena, va al disco de una vez, a un sitio libre.',
     },
     {
       tipo: 'invalida',
       desde: 'disco/recien-escritos',
       hacia: 'disco/viejos',
-      explicacion: 'En cuanto lo nuevo está escrito, los bloques de los que salió dejan de valer.',
+      explicacion: 'Lo que dicen los bloques nuevos sustituye a lo que decían los viejos.',
     },
     {
       tipo: 'controla',
@@ -229,6 +241,24 @@ const lamina: Lamina = {
       desde: 'disco/registro',
       hacia: 'memoria/c0',
       explicacion: 'Lo que hay en C₀ está también apuntado aquí, y se puede rehacer.',
+    },
+    {
+      tipo: 'copia',
+      desde: 'disco/punto-de-control',
+      hacia: 'memoria/c0',
+      explicacion: 'Cada cierto tiempo se copia C₀ entera en el disco.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'disco/punto-de-control',
+      hacia: 'disco/registro',
+      explicacion: 'Dice a partir de qué fila hay que leer después de un corte.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'disco/punto-de-control',
+      hacia: 'disco/viejos',
+      explicacion: 'Con cada uno, los bloques viejos que había hasta entonces quedan libres.',
     },
   ],
   recorridos: [
@@ -268,7 +298,242 @@ const lamina: Lamina = {
         { pieza: 'disco/recien-escritos', texto: 'El nuevo se llena y se escribe en un sitio libre.' },
         {
           pieza: 'disco/viejos',
-          texto: 'El de antes ya no hace falta. Su sitio queda libre para otro bloque.',
+          texto:
+            'El de antes se guarda por si se va la luz. Después del próximo punto de control, su sitio valdrá para otro.',
+        },
+      ],
+    },
+    {
+      id: 'dos-filas',
+      titulo: 'Eva y Leo pagan a la vez',
+      pasos: [
+        {
+          pieza: 'disco/registro',
+          texto:
+            'Eva y Leo pagan en el mismo momento, y sus dos filas se apuntan seguidas al final del registro.',
+        },
+        {
+          pieza: 'memoria/c0',
+          texto:
+            'En C₀ va cada una al sitio de su cuenta. La de Eva cae un poco por delante del cursor, y la de Leo, un poco por detrás.',
+        },
+        {
+          pieza: 'memoria/se-llena/hoja',
+          texto: 'El cursor llega enseguida a la de Eva y se la lleva a la hoja nueva.',
+        },
+        {
+          pieza: 'disco/recien-escritos',
+          texto: 'Un segundo después está en el disco, con las demás de su bloque.',
+        },
+        {
+          pieza: 'memoria/c0',
+          texto:
+            'La de Leo sigue donde estaba. El cursor tiene que llegar al final y volver a empezar, y en el banco del capítulo eso son más de seis horas.',
+        },
+      ],
+    },
+    {
+      id: 'fin-de-vuelta',
+      titulo: 'El cursor llega a la última cuenta',
+      pasos: [
+        {
+          pieza: 'cursor',
+          texto:
+            'El cursor llega a la cuenta más alta. C₁ está escrito de nuevo de punta a punta, y en la mesa no queda ninguna hoja.',
+        },
+        {
+          pieza: 'disco/punto-de-control',
+          texto: 'Se hace un punto de control, y con él queda libre toda la fila de atrás.',
+        },
+        {
+          pieza: 'cursor',
+          texto:
+            'Salta a la cuenta más baja y empieza otra vuelta. Ahí es donde más filas hay esperando en C₀.',
+        },
+        {
+          pieza: 'disco/por-mezclar',
+          texto:
+            'A mitad de esta vuelta, las dos filas del disco han cambiado de papel. Se lee de la de delante y se escribe en la de atrás.',
+        },
+      ],
+    },
+    {
+      id: 'buscar',
+      titulo: 'Ada pide sus movimientos',
+      pasos: [
+        {
+          pieza: 'memoria/c0',
+          texto: 'Ada abre la aplicación. Se mira primero en C₀, donde están los últimos que ha hecho.',
+        },
+        {
+          pieza: 'disco/por-mezclar',
+          texto:
+            'Los demás están en C₁. El cursor no ha llegado a su cuenta, así que valen los de siempre. Se trae esa hoja sola, sin el resto del bloque.',
+        },
+        {
+          pieza: 'memoria/c0',
+          texto:
+            'Unas horas después vuelve a mirar. El cursor ya ha pasado por su cuenta, y en C₀ no hay casi nada suyo.',
+        },
+        {
+          pieza: 'disco/recien-escritos',
+          texto: 'Lo que había en C₀ está ahora en la hoja nueva, que ocupa otro sitio del disco.',
+        },
+      ],
+    },
+    {
+      id: 'buscar-en-la-hoja',
+      titulo: 'Noa pide justo la hoja que se está mezclando',
+      pasos: [
+        {
+          pieza: 'memoria/se-vacia/hoja',
+          texto:
+            'Mientras se juntan, las dos hojas están cerradas. Unas filas ya están en la nueva, y otras siguen solo en la vieja.',
+        },
+        {
+          pieza: 'memoria/se-vacia/hoja',
+          texto: 'Noa pide sus movimientos, que caen justo ahí, y le toca esperar.',
+        },
+        {
+          pieza: 'memoria/se-llena/hoja',
+          texto:
+            'La vieja se gasta y se abren los candados. Lo de Noa está en la hoja nueva, y como está en la memoria no hay que ir al disco.',
+        },
+        {
+          pieza: 'memoria/se-llena',
+          texto:
+            'La hoja pasa a su bloque, que todavía no se ha escrito. Si Noa vuelve a mirar, se lee de aquí.',
+        },
+      ],
+    },
+    {
+      id: 'borrar',
+      titulo: 'Borrar una fila que ya está en el disco',
+      pasos: [
+        {
+          pieza: 'memoria/c0',
+          texto:
+            'Hay que borrar una fila de la cuenta acabada en 035, que está en el disco. No se va a buscarla. Se deja en C₀ una marca con su misma clave.',
+        },
+        {
+          pieza: 'memoria/c0',
+          texto:
+            'Si Ada pregunta por esa fila, encuentra antes la marca y ya no hace falta mirar en el disco.',
+        },
+        {
+          pieza: 'memoria/c0/tramo',
+          texto:
+            'El cursor llega a ese sitio. La marca sale con las demás del tramo, y en la hoja vieja está la fila que borra.',
+        },
+        {
+          pieza: 'memoria/se-llena/hoja',
+          texto: 'Al juntarlas se anulan una a otra, y a la hoja nueva no pasa ninguna.',
+        },
+        {
+          pieza: 'disco/viejos',
+          texto: 'En el bloque viejo la fila sigue estando, hasta que se escriba otro encima.',
+        },
+      ],
+    },
+    {
+      id: 'guardar',
+      titulo: 'Se hace un punto de control',
+      pasos: [
+        {
+          pieza: 'disco/punto-de-control',
+          texto:
+            'La mezcla acaba la hoja que tiene en la mesa y se para. C₀ se copia entera en el disco, y mientras tanto las filas nuevas esperan.',
+        },
+        {
+          pieza: 'disco/recien-escritos',
+          texto:
+            'Los dos bloques que había en la memoria se escriben como están, el uno a medio llenar y el otro a medio vaciar.',
+        },
+        {
+          pieza: 'disco/punto-de-control',
+          texto:
+            'Se anota hasta qué fila del registro llega la copia, por dónde va el cursor y qué sitios del disco están libres.',
+        },
+        {
+          pieza: 'disco',
+          texto: 'Los bloques viejos que se guardaban ya no hacen falta, y en sus sitios se puede escribir.',
+        },
+      ],
+    },
+    {
+      id: 'se-va-la-luz',
+      titulo: 'Se va la luz a mitad de la vuelta',
+      pasos: [
+        {
+          pieza: 'memoria',
+          texto: 'Se va la luz. De la memoria no queda nada, ni siquiera por dónde iba el cursor.',
+        },
+        {
+          pieza: 'disco/punto-de-control',
+          texto:
+            'Al volver, se carga la copia de C₀ que había en el disco y se pone el cursor donde estaba entonces, dos bloques más atrás.',
+        },
+        {
+          pieza: 'disco/registro',
+          texto: 'Se lee el registro desde la señal, y las filas que habían llegado después vuelven a C₀.',
+        },
+        {
+          pieza: 'disco/por-mezclar',
+          texto:
+            'Los dos bloques nuevos que se escribieron después del punto se dan por no hechos. Los viejos de los que salieron siguen ahí, y se vuelven a mezclar.',
+        },
+        {
+          pieza: 'cursor',
+          texto: 'Al cabo de un rato, el cursor está donde lo pilló el corte. No falta ninguna fila.',
+        },
+      ],
+    },
+    {
+      id: 'encima-de-lo-viejo',
+      titulo: 'Se va la luz, y se estaba escribiendo encima de lo viejo',
+      pasos: [
+        {
+          pieza: 'disco/recien-escritos',
+          texto:
+            'Supón que cada bloque nuevo se escribiera encima del viejo, para no gastar el doble de sitio.',
+        },
+        {
+          pieza: 'disco/recien-escritos',
+          texto:
+            'La luz se va cuando el último va por la mitad. Las hojas del principio son nuevas, y las del final, viejas.',
+        },
+        {
+          pieza: 'disco/registro',
+          texto:
+            'El registro devuelve las filas que acababan de llegar. Las que se han pisado llevaban días en C₁, y en el registro ya no están.',
+        },
+        {
+          pieza: 'disco/viejos',
+          texto: 'Escribiendo en otro sitio, el viejo sigue entero y se puede volver a empezar por él.',
+        },
+      ],
+    },
+    {
+      id: 'menos-memoria',
+      titulo: 'C₀ con la quinta parte de memoria',
+      pasos: [
+        {
+          pieza: 'memoria/c0',
+          texto:
+            'En C₀ cabe ahora la quinta parte, así que el cursor tiene que pasar por cada cuenta cinco veces más a menudo.',
+        },
+        {
+          pieza: 'memoria/c0/tramo',
+          texto: 'Cuando llega a una hoja, solo hay dos filas esperándola.',
+        },
+        {
+          pieza: 'memoria/se-llena/hoja',
+          texto: 'Para meter esas dos se vuelven a escribir otras 248 que no han cambiado.',
+        },
+        {
+          pieza: 'disco/recien-escritos',
+          texto:
+            'En cada vuelta se escribe C₁ entero, igual que antes, y ahora hay que dar cinco vueltas en el tiempo de una.',
         },
       ],
     },
@@ -277,9 +542,9 @@ const lamina: Lamina = {
     'C₀ está en miniatura, y cada bolita son unas diecisiete filas. Las cuentas se han sorteado.',
     'Los nodos que hay por encima de las hojas. También se escriben en sitios nuevos, y tienen sus propios bloques a medio vaciar y a medio llenar.',
     'Las partes intermedias. Con más de dos hay una mezcla como esta entre cada una y la siguiente, y van todas a la vez.',
-    'Las búsquedas que llegan mientras se mezcla, y cómo se evita que lean una hoja a medio cambiar.',
+    'Los bloques nuevos tienen aquí una fila para ellos, y así se ven los dos a la vez. En un disco van cayendo en los sitios que han quedado libres un rato antes.',
   ],
-  fuentes: [PARTES, PASO, CURSOR, SITIO_NUEVO],
+  fuentes: [PARTES, PASO, CURSOR, SITIO_NUEVO, RECUPERAR],
 };
 
 export default lamina;

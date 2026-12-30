@@ -261,7 +261,7 @@ Falta la vuelta. Al ir a leer el archivo, el programa estaba en una línea, y ti
 
 <Lamina id="lam-modos-del-procesador-y-puertas-de-entrada" />
 
-Con `syscall` la dirección se queda en `rcx`, y el programa sabe que al volver no encontrará ahí lo que tuviera. Con un fallo y con un aviso va a la pila del núcleo, junto a otros cuatro valores. La pila del programa no la toca nadie, porque `rsp` lo ha escrito él y puede apuntar a cualquier parte. Lo que hace el núcleo entre la ida y la vuelta, registro por registro, es el tema de <C id="llamadas-al-sistema" />.
+En la pila del programa no puede ser, porque `rsp` lo ha escrito él y puede apuntar a cualquier parte. Lo que hace el núcleo entre la ida y la vuelta, registro por registro, es el tema de <C id="llamadas-al-sistema" />.
 
 ## El reloj devuelve el procesador al núcleo
 
@@ -389,9 +389,7 @@ Para comparar los tres repartos, pídeles lo mismo. En cada ordenador de la lám
 
 <Lamina id="lam-donde-vive-cada-servicio" />
 
-En el monolítico lo tenía el núcleo, y hay que entrar a por él. En el micronúcleo lo tenía el servidor de archivos, que es otro programa, y son dos mensajes, el de pedir y el de contestar. En el exonúcleo no lo tenía nadie más que tu programa, que lo saca de su propia memoria y no le pide nada a nadie.
-
-Si lo que falla es el código de los archivos, el que sale peor parado es el primero, porque ese código está encima del oro y puede llevarse por delante el ordenador entero. En los otros dos se pierde un programa, el servidor que usaban todos o el que llevaba la biblioteca mala. Pero los tres tienen debajo un núcleo, y un error ahí puede pararlo todo, tenga el tamaño que tenga.
+También se diferencian cuando algo sale mal. Si lo que falla es el código de los archivos, el que sale peor parado es el monolítico, porque ese código está encima del oro y puede llevarse por delante el ordenador entero. En los otros dos se pierde un programa, el servidor que usaban todos o el que llevaba la biblioteca mala. Pero los tres tienen debajo un núcleo, y un error ahí puede pararlo todo, tenga el tamaño que tenga.
 
 ## Un núcleo con demostración
 

@@ -1,0 +1,186 @@
+{
+  "id": "paquetes-y-lambdas/despues",
+  "huella": "55a3627dee116a20f4dd1319923c215e0571491c3a991a50d943d283bff26c0f",
+  "huellas": {
+    "manifiesto": "4a00b136abb06b65a06d16e10984559a926fda1e0db3d6304d3fc296b78bacb6",
+    "archivos": [
+      {
+        "nombre": "copiar.cpp",
+        "huella": "273510f3386681de231f9e45496d6850644d4358230b7680789be177767236da"
+      },
+      {
+        "nombre": "reasignar.cpp",
+        "huella": "7307bcca064e6296a66d29790f6f8466db29e3b2356ccf39e68aaf0f43e4ca71"
+      },
+      {
+        "nombre": "desde-fuera.cpp",
+        "huella": "9b28eff74338de5213a2df3350ccb03a2bcab5497082616d12f8e36efea94200"
+      },
+      {
+        "nombre": "sin-capturas.cpp",
+        "huella": "f8d331feeae6654611feef105f1c641a2d48921711324c70f70a0c70624b6c68"
+      },
+      {
+        "nombre": "crear.cpp",
+        "huella": "5595935491846dc1d5bc9ba8b8a6769c6c82ceb7628af6235e9a242dd91098aa"
+      },
+      {
+        "nombre": "tarde.cpp",
+        "huella": "6c40c13bdc6621538d15bdd68a57adb3d71aa1be17f8735099ff4594ca082d14"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T14:13:33.052Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "copiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar(12) devuelve 12, y fuera hay 12\notra(15) devuelve 27, y fuera hay 27\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar-mutable",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar(12) devuelve 12, y fuera hay 0\notra(15) devuelve 15, y fuera hay 0\n",
+      "errores": ""
+    },
+    {
+      "id": "reasignar",
+      "orden": "g++ -std=c++23 -Wall -Wextra reasignar.cpp -o reasignar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "reasignar.cpp: In function ‘int main()’:\nreasignar.cpp:8:12: error: use of deleted function ‘main()::<lambda(double)>& main()::<lambda(double)>::operator=(const main()::<lambda(double)>&)’\n    8 |     otra = sumar;\n      |            ^~~~~\nreasignar.cpp:3:31: note: a lambda closure type has a deleted copy assignment operator\n    3 |     auto sumar = [tope, &total](double x) {\n      |                               ^\n"
+    },
+    {
+      "id": "desde-fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra desde-fuera.cpp -o desde-fuera",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "desde-fuera.cpp: In function ‘int main()’:\ndesde-fuera.cpp:4:17: error: ‘struct main()::<lambda(double)>’ has no member named ‘tope’\n    4 |     return pasa.tope > 5;\n      |                 ^~~~\n"
+    },
+    {
+      "id": "sin-capturas",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-capturas.cpp -o sin-capturas && ./sin-capturas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 1 byte, y el puntero, 8\ntrue false\n",
+      "errores": ""
+    },
+    {
+      "id": "crear",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel crear.cpp -o - | grep -E '^\\s+(mov|lea|ret)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmov\trax, rdi\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde",
+      "orden": "g++ -std=c++23 -Wall -Wextra tarde.cpp -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 12, devuelve 12\ncon 15, devuelve 27\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde-o2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tarde.cpp -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 12, devuelve 12\ncon 15, devuelve 30\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde-vigilada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address tarde.cpp -o tarde && ./tarde 2>&1 | grep -m1 -o \"AddressSanitizer: stack-use-after-scope\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AddressSanitizer: stack-use-after-scope\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar(12) devuelve 12, y fuera hay 12\notra(15) devuelve 27, y fuera hay 27\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar-mutable-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar(12) devuelve 12, y fuera hay 0\notra(15) devuelve 15, y fuera hay 0\n",
+      "errores": ""
+    },
+    {
+      "id": "reasignar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra reasignar.cpp -o reasignar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "reasignar.cpp:8:10: error: object of type '(lambda at reasignar.cpp:3:18)' cannot be assigned because its copy assignment operator is implicitly deleted\n    8 |     otra = sumar;\n      |          ^\nreasignar.cpp:3:18: note: lambda expression begins here\n    3 |     auto sumar = [tope, &total](double x) {\n      |                  ^\n1 error generated.\n"
+    },
+    {
+      "id": "desde-fuera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra desde-fuera.cpp -o desde-fuera",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "desde-fuera.cpp:4:17: error: no member named 'tope' in '(lambda at desde-fuera.cpp:3:17)'\n    4 |     return pasa.tope > 5;\n      |            ~~~~ ^\n1 error generated.\n"
+    },
+    {
+      "id": "sin-capturas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sin-capturas.cpp -o sin-capturas && ./sin-capturas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 1 byte, y el puntero, 8\ntrue false\n",
+      "errores": ""
+    },
+    {
+      "id": "crear-clang",
+      "orden": "clang++ -std=c++23 -O2 -S -masm=intel crear.cpp -o - | grep -E '^\\s+(mov|lea|ret)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmov\trax, rdi\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tarde.cpp -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 12, devuelve 12\ncon 15, devuelve 27\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde-o2-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 tarde.cpp -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 12, devuelve 12\ncon 15, devuelve 27\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde-vigilada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -g -fsanitize=address tarde.cpp -o tarde && ./tarde 2>&1 | grep -m1 -o \"AddressSanitizer: stack-use-after-scope\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AddressSanitizer: stack-use-after-scope\n",
+      "errores": ""
+    }
+  ]
+}

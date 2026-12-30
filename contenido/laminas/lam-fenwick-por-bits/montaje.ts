@@ -57,6 +57,9 @@ function hacia(cuanto: number): V3 {
   return [enLaMesa * Math.sin(grados), cuanto * Math.sin(altura), enLaMesa * Math.cos(grados)];
 }
 
+/** Las placas de los números y las chapas de las sumas, un poco más oscuras que el papel para que se distingan. */
+const GRIS = { material: 'oxido', tono: -0.42 } as const;
+
 const luzDe = ({ luces }: Estado, id: string): number => (luces.includes(id) ? 1 : 0);
 /** Con el signo menos de verdad, que es más ancho que el guion. */
 const enTexto = (numero: number): string => String(numero).replace('-', '−');
@@ -121,8 +124,8 @@ const laChapa = (tabla: Solido, en: V3, guarda: number): Solido => ({
     tabla.pieza ?? null,
     en,
     [PASO - 0.4, GRUESO.chapa, RENGLON.tabla - 0.2],
-    'oxido',
-    { giro, luz: tabla.luz ?? 0, impresos: [letra(enTexto(guarda), 1.6)] },
+    GRIS.material,
+    { giro, tono: GRIS.tono, luz: tabla.luz ?? 0, impresos: [letra(enTexto(guarda), 1.6)] },
   ),
   ...(tabla.ejemplar !== undefined && { ejemplar: tabla.ejemplar }),
   ...(tabla.aparte !== undefined && { aparte: tabla.aparte }),
@@ -183,9 +186,9 @@ const losNumeros = (estado: Estado): readonly Solido[] =>
       'numeros',
       punto(xDe(posicion), NUMERO.sube, TABLERO),
       [PASO - 0.3, GRUESO.numero + 0.5 * (placas - 1), NUMERO.fondo],
-      'oxido',
+      GRIS.material,
       {
-        ...{ giro, ejemplar: String(posicion), luz: luzDe(estado, id) },
+        ...{ giro, tono: GRIS.tono, ejemplar: String(posicion), luz: luzDe(estado, id) },
         impresos: numero === null ? [] : [letra(enTexto(numero), 1.6)],
       },
     );

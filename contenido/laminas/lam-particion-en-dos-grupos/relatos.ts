@@ -59,7 +59,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
     ],
-    seVeEn: 'sur/copia',
   },
 
   sur: {
@@ -125,7 +124,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
     ],
-    seVeEn: 'norte/copia',
   },
 
   red: {
@@ -218,7 +216,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
     ],
-    seVeEn: 'bea',
   },
 
   bea: {

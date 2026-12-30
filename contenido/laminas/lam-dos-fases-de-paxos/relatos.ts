@@ -93,7 +93,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
     ],
-    seVeEn: 'comun',
   },
 
   'mayoria-de-ana/b': {
@@ -172,7 +171,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
     ],
-    seVeEn: 'mayoria-de-bea/d',
   },
 
   'comun/aceptado': {
@@ -280,7 +278,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
     ],
-    seVeEn: 'comun/prometido',
   },
 
   promesas: {

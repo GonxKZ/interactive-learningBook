@@ -363,6 +363,10 @@ async function leer(id: string) {
   return { ...suyos, lamina, montaje, casos };
 }
 
+/** Las piezas que tienen algo suyo en la lámina en reposo, también dentro de lo que se abre. */
+const dibujadasEn = (montaje: Parameters<typeof leerMontaje>[0]): ReadonlySet<string> =>
+  new Set(niveles(leerMontaje(montaje).enReposo).flatMap(({ solidos }) => solidos.map(({ pieza }) => pieza)));
+
 /** Las obras que cita un relato, por el nombre corto con el que las cita. */
 const citadasEn = ({ apartados }: Relato): readonly string[] =>
   apartados
@@ -429,11 +433,20 @@ describe.each(contadas)('%s', (id) => {
     ]).toEqual([]);
   });
 
+  test('la que está dibujada se enseña ella, sin llevar a otra', async () => {
+    const { montaje, RELATOS } = await leer(id);
+    const dibujadas = dibujadasEn(montaje);
+    const cambiadas = Object.entries(RELATOS).filter(
+      ([pieza, { seVeEn }]) => seVeEn !== undefined && dibujadas.has(pieza),
+    );
+    expect(
+      cambiadas.map(([pieza, { seVeEn = '' }]) => `«${pieza}» está dibujada y al tocarla se ve «${seVeEn}»`),
+    ).toEqual([]);
+  });
+
   test('a la pieza que no está dibujada se llega desde otra', async () => {
     const { lamina, montaje, RELATOS } = await leer(id);
-    const dibujadas = new Set(
-      niveles(leerMontaje(montaje).enReposo).flatMap(({ solidos }) => solidos.map(({ pieza }) => pieza)),
-    );
+    const dibujadas = dibujadasEn(montaje);
     const enlazadas = new Set(Object.values(RELATOS).flatMap((relato) => destinosDe(relato).piezas));
     const perdidas = lamina.piezas.filter((pieza) => !dibujadas.has(pieza.id) && !enlazadas.has(pieza.id));
     expect(perdidas.map((pieza) => pieza.id)).toEqual([]);

@@ -11,6 +11,7 @@ describe('faltas evidentes de un texto', () => {
     ['frase', 'El contador vale 0,1 tras la suma; el [[semaforo|semáforo]] sigue a 1.'],
     ['frase', 'Ejecuta `if (a != b) x = a ? 1 : 2;` sin esperar.'],
     ['frase', '*Nadie* espera… y el hilo 2 pasa.'],
+    ['frase', 'Ejecuta `echo a — b` tal como está escrito.'],
     ['rotulo', 'El hilo 1 ejecuta `x = 1`'],
     ['rotulo', '¿Quién gana?'],
     ['rotulo', '3 accesos seguidos'],

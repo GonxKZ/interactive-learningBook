@@ -171,7 +171,7 @@ export function faltasDeTexto(texto: string, forma: FormaDeTexto): string[] {
   );
   if (texto !== texto.trim()) faltas.push('empieza o acaba con espacios');
   if (/\s{2}/u.test(legible)) faltas.push('tiene dos espacios seguidos');
-  if (texto.includes('—')) faltas.push('usa la raya (—), que el libro no usa');
+  if (legible.includes('—')) faltas.push('usa la raya (—), que el libro no usa');
   faltas.push(...faltasDePlantilla(legible));
   if (forma !== 'valor') faltas.push(...faltasDeParejas(legible), ...faltasDeEscritura(legible));
   faltas.push(...faltasDeForma(legible.trim(), forma));

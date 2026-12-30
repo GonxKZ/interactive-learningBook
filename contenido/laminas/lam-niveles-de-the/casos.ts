@@ -34,7 +34,6 @@ export const seApunta = ({ de, cual }: Pagina): string => `${de.charAt(0)}${Stri
 
 /** Por dónde va un aviso de un sitio a otro. */
 export type Aviso =
-  | 'teclado'
   | 'libro'
   | 'consola-per'
   | 'consola-lec'
@@ -74,6 +73,8 @@ export interface Estado {
   readonly sinCinta?: boolean;
   /** Lo que se lee en el papel de cada consola del nivel 2. */
   readonly dicen?: Readonly<Partial<Record<Proceso, string>>>;
+  /** La letra que acaba de pulsar el operador. */
+  readonly tecla?: string;
   /** Los renglones que hay en el papel de la consola de verdad. */
   readonly papel?: readonly string[];
   /** Las letras que esperan en cada bandeja del nivel 3. */
@@ -118,7 +119,8 @@ const SIN_TAMBOR: Estado = { ...EN_MARCHA, averiado: true, donde: { a: m(1), b: 
 export const estadoDelPaso = pasosDe<Estado>({
   'lo-que-desaparece': [0, 1, 2, 3, 4, 5].map((suelos) => ({ ...EN_MARCHA, suelos })),
   'el-operador-teclea': [
-    { ...CON_FRASES_FUERA, suelos: 2, aviso: 'teclado', luces: ['teclado'] },
+    // La primera de «per», que es a quien le va a hablar.
+    { ...CON_FRASES_FUERA, suelos: 2, tecla: 'p', luces: ['teclado', 'tecla'] },
     {
       ...CON_FRASES_FUERA,
       corre: 'tec',

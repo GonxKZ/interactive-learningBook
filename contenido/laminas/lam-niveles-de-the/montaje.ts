@@ -462,7 +462,7 @@ const letrero = (id: string, pieza: string, en: V3, texto: string): readonly Sol
   );
 
 function maquina(estado: Estado): readonly Solido[] {
-  const { suelos, averiado = false, sinCinta = false, papel = [] } = estado;
+  const { suelos, averiado = false, sinCinta = false, papel = [], tecla } = estado;
   return [
     caja('maquina', 'maquina', [0, 0, 0], [NIVELES * TRAMO + 1.4, SUELO, FONDO + 1.4], 'estaño', {
       tono: -0.4,
@@ -486,6 +486,14 @@ function maquina(estado: Estado): readonly Solido[] {
       'papel',
       { renglones: papel, cuerpo: 0.4, tono: 0.5, turno: 0 },
     ),
+    ...(tecla === undefined
+      ? []
+      : [
+          caja('tecla', 'maquina/consola', [centroDe(2), pie(2) + 0.55, 1.1], [1.1, 0.3, 1], 'papel', {
+            impresos: [letra(tecla, 0.95)],
+            turno: 0,
+          }),
+        ]),
     pedestal(3),
     // Detrás, la impresora y el trazador con su pluma. Delante, las tres perforadoras y las tres lectoras.
     parte(3, 'impresora', 'perifericos', [-0.75, 0, -1], [1.3, 1.4, 0.8], 'aluminio'),
@@ -527,7 +535,6 @@ const juntoAlRenglon = (programa: 0 | 1, cual: number): V3 =>
 
 /** Los sitios por los que pasa un aviso, y lo que mide en cada uno para no tapar lo que hay escrito. */
 const SITIOS: Readonly<Record<Aviso, { readonly en: V3; readonly mide: number }>> = {
-  teclado: { en: [centroDe(2), pie(2) + 0.4, 1], mide: 0.7 },
   libro: { en: enElNivel(2, [-1.4, 0, 1]), mide: 0.6 },
   'consola-per': { en: enElNivel(2, [enSuConsola(0), 0, -0.3]), mide: 0.5 },
   'consola-lec': { en: enElNivel(2, [enSuConsola(1), 0, -0.3]), mide: 0.5 },

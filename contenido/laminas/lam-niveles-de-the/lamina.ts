@@ -415,7 +415,7 @@ const lamina: Lamina = {
             'De los seis procesos, `pr1` tiene el procesador, `pr2` podría tenerlo y los otros cuatro esperan algo.',
         },
         {
-          pieza: 'nivel-0/reloj',
+          pieza: 'nivel-0/procesos',
           texto:
             'Se cumple el plazo y el reloj interrumpe. Lo que `pr1` estaba calculando se queda a medias, con todo apuntado.',
         },
@@ -441,7 +441,7 @@ const lamina: Lamina = {
             'A `pr1` le ha salido mal una condición y repite la misma cuenta sin parar. Como no pide nada, tampoco espera a nadie.',
         },
         {
-          pieza: 'nivel-0/reloj',
+          pieza: 'nivel-0/procesos',
           texto:
             'Si nadie lo interrumpiera, tres horas después seguiría él con el procesador y `pr2` no habría empezado.',
         },
@@ -713,7 +713,7 @@ const lamina: Lamina = {
             'Cuando el 0 ya no fallaba pusieron el 1. Los de prueba piden páginas de la memoria en todas las combinaciones que pueden dar problemas.',
         },
         {
-          pieza: 'nivel-0/reloj',
+          pieza: 'nivel-0/procesos',
           texto:
             'El reloj interrumpe todo el rato y no hay que pensar en él. Uno de los que hacían las pruebas se olvidó de que existía.',
         },

@@ -136,9 +136,23 @@ function vaciarLoQueNoSeVe(elemento: Element, copia: Element): void {
   });
 }
 
+/** Un lienzo se copia en blanco: lo que tiene pintado hay que pasarlo aparte. */
+function pintarLosLienzos(elemento: Element, copia: Element): void {
+  const suyos = copia.querySelectorAll('canvas');
+  elemento.querySelectorAll('canvas').forEach((original, i) => {
+    // De uno que no mide nada no se puede copiar, y el navegador lo da por error.
+    if (original.width > 0 && original.height > 0) suyos[i]?.getContext('2d')?.drawImage(original, 0, 0);
+  });
+}
+
+/** Lo que corre dentro de su marco vuelve al principio al copiarlo, y hay que bajarlo hasta donde estaba. */
+const loQueCorre = (bloques: readonly Element[]): readonly Element[] =>
+  bloques.flatMap((bloque) => [...bloque.querySelectorAll('[data-corre]')]);
+
 function copiaDe(elemento: Element): Element {
   const copia = elemento.cloneNode(true);
   if (!(copia instanceof Element)) throw new TypeError('Un bloque del texto es un elemento');
+  pintarLosLienzos(elemento, copia);
   vaciarLoQueNoSeVe(elemento, copia);
   sinEstilos(copia);
   for (const dentro of copia.querySelectorAll('*')) mudo(dentro);
@@ -220,7 +234,9 @@ export function calcar(
   // Para medir, la mitad: con la altura entera, lo que baja un margen podría echar el bloque a otra página.
   const paraMedir = primero.arriba / 2;
   hueco.style.blockSize = abrePagina ? 'var(--caja-alto)' : `${paraMedir}px`;
-  const suyos = hermanos(primero.elemento, ultimo.elemento).map(copiaDe);
+  const originales = hermanos(primero.elemento, ultimo.elemento);
+  const suyos = originales.map(copiaDe);
+  const corridos = loQueCorre(originales).map(({ scrollTop }) => scrollTop);
   copia.append(hueco, ...suyos);
   cara.append(copia);
   // Hasta aquí, todo lo que se ha mirado es del original: con la copia ya puesta, habría que componerla para nada.
@@ -231,6 +247,10 @@ export function calcar(
 
   const saltadas = pagina - primero.desde + (abrePagina ? 1 : 0);
   copia.style.transform = `translateX(${-saltadas * anchoDeHoja}px)`;
+  loQueCorre(suyos).forEach((suyo, i) => {
+    const cuanto = corridos[i] ?? 0;
+    if (cuanto > 0) suyo.scrollTop = cuanto;
+  });
   const [abre] = suyos;
   if (!abrePagina && abre !== undefined) {
     // Los márgenes del primero ya están contados en su altura: lo que se haya bajado de más, se sube.

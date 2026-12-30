@@ -185,7 +185,7 @@ const escritos = (
   renglones: readonly Renglon[],
   ancho: number,
   tope: number = SE_LEE,
-  x = 0,
+  [x, z]: readonly [number, number] = [0, 0],
 ): readonly Impreso[] =>
   renglones.flatMap((uno, i) =>
     uno.dice === ''
@@ -194,7 +194,7 @@ const escritos = (
           letra(
             uno.dice,
             Math.min(tope, (ancho - AIRE) / loQueMide(uno)),
-            [x, (i - (renglones.length - 1) / 2) * RENGLON],
+            [x, z + (i - (renglones.length - 1) / 2) * RENGLON],
             { letra: uno.letra },
           ),
         ],
@@ -204,6 +204,8 @@ interface Cartulina {
   readonly mide: readonly [ancho: number, fondo: number];
   readonly renglones: readonly Renglon[];
   readonly tope?: number;
+  /** Lo que se aparta el letrero hacia el fondo, para que no lo tape lo que tenga delante. */
+  readonly sube?: number;
   readonly grosor?: number;
   readonly material?: Material;
 }
@@ -211,11 +213,11 @@ const cartulina = (
   id: string,
   pieza: string,
   en: V3,
-  { mide: [ancho, fondo], renglones, tope, grosor = 0.35, material = 'papel' }: Cartulina,
+  { mide: [ancho, fondo], renglones, tope, sube = 0, grosor = 0.35, material = 'papel' }: Cartulina,
   mas: Mas = {},
 ): Solido =>
   caja(id, pieza, en, [ancho, grosor, fondo], material, {
-    impresos: escritos(renglones, ancho, tope),
+    impresos: escritos(renglones, ancho, tope, [0, -sube]),
     ...mas,
   });
 
@@ -397,6 +399,7 @@ const tapa = (
       mide: [ancho - 0.3, puesta ? delante - detras - 0.3 : TIRA],
       renglones: [nombre],
       tope: puesta ? 2.1 : SE_LEE,
+      sube: puesta ? 0 : 0.12,
       grosor: puesta ? grosor : 0.5,
     },
     mas,
@@ -499,7 +502,7 @@ function laDeCorto(escena: Escena): readonly Solido[] {
             delante: delante - 0.25,
             tira: deDentro,
             puesta: abierto < OTRO_CONCEPTO,
-            grosor: 1,
+            grosor: 0.75,
             nombre: codigo(cosa.nombre),
           },
           { ...DE_LA_DE_DENTRO, luz: luz(pieza) },
@@ -671,7 +674,10 @@ function losRenglones(escena: Escena, de: DeQuien, laCaja: readonly Solido[]): r
         luz: suLuz * 0.5,
         impresos:
           manera.length === 0
-            ? escritos([palabras('cualquier'), palabras('tipo')], FICHA.ancho, SE_LEE, xDeFicha(0) - centro)
+            ? escritos([palabras('cualquier'), palabras('tipo')], FICHA.ancho, SE_LEE, [
+                xDeFicha(0) - centro,
+                0,
+              ])
             : [],
       }),
       ...(i > 0

@@ -298,7 +298,8 @@ function laParticula(estado: Estado): readonly Solido[] {
         [x0 + PALABRA + NUMEROS / 2, nivel, zDe(byte)],
         [NUMEROS - 0.15, 0.1, LISTON.fondo],
         'papel',
-        { tono: -0.12, impresos: [letra(String(byte).replace('-', '−'), 0.96)] },
+        // Suben con las palabras y con el cordel del tipo, que si no los taparía.
+        { tono: -0.12, impresos: [letra(String(byte).replace('-', '−'), 0.96)], ...SUBE },
       ),
     ]);
   const palabra = (

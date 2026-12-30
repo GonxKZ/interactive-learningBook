@@ -408,9 +408,30 @@ describe('el dibujo', () => {
         expect(textoDe(uno)).toBe(String(rama));
         expect(uno.en[0]).toBeCloseTo(bits.get(rama)?.en[0] ?? NaN);
       }
+    }
+  });
+
+  it.each(TODOS)('$donde: los huecos van en el orden de los bits, con el 0 a la derecha', ({ estado }) => {
+    for (const sitio of ['ahora', 'antes', 'hijo', 'nieto']) {
       const huecos = numerados(estado, `${sitio}/hueco/`);
       for (const [cual, uno] of huecos) if (textoDe(uno) !== '') expect(textoDe(uno)).toBe(String(cual));
+      const deDerechaAIzquierda = [...huecos].toSorted(([, a], [, b]) => b.en[0] - a.en[0]);
+      expect(deDerechaAIzquierda.map(([cual]) => cual)).toEqual([...huecos.keys()].map((_, i) => i));
     }
+  });
+
+  it('de las parejas que van apretadas se lee solo la última que hay', () => {
+    const escritas = ['diecisiete-ramas', 'volver-a-quince'].map((id) =>
+      pasosDe(id).map((estado) =>
+        solidosDe(estado).flatMap((uno) =>
+          uno.pieza === 'pareja' && uno.id.endsWith('/clave') ? [textoDe(uno)].filter(Boolean) : [],
+        ),
+      ),
+    );
+    expect(escritas).toEqual([
+      [['15'], ['16']],
+      [['16'], ['15'], ['14']],
+    ]);
   });
 
   it.each(Object.entries(CASOS))('%s: acaba con el árbol que tiene que ser', (id, { palabra, ahora }) => {
@@ -514,6 +535,9 @@ describe('al buscar', () => {
       pasosDe(id).flatMap(({ mira }) => (mira === null ? [] : [[mira.en, mira.rama] as const])),
     );
     expect([...miradas]).toEqual(camino.map(({ rama }, i) => [['ahora', 'hijo', 'nieto'][i], rama]));
+    // Del hash solo están escritos los grupos que han hecho falta.
+    const escritos = [...numerados(elPaso(id, -1), 'grupo/', '/numero').values()].map(textoDe);
+    expect(escritos.filter(Boolean)).toEqual(camino.map(({ rama }) => String(rama)));
   });
 
   it.each([...BUSQUEDAS.map(([id]) => id), 'mismo-hash', 'el-mismo-para-todas'])(

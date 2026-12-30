@@ -436,7 +436,7 @@ const cajetin = (
   return [
     caja(
       `cajetin-${cual}`,
-      cual,
+      pieza,
       [medio(x), 0, FILA_DE_DELANTE],
       [mide(x), 0.4, FONDO_DE_DELANTE],
       material,

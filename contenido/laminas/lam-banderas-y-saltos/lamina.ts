@@ -26,6 +26,7 @@ const lamina: Lamina = {
     { recurso: 'agner-fog-2025-instruction-tables', lugar: 'Zen 4, pág. 126' },
     { recurso: 'agner-2025-optimizing-asm', lugar: 'ejemplo 12.3, pág. 89' },
     { recurso: 'agner-2026-optimizing-cpp', lugar: 'ejemplo 15.4b, pág. 150' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.5.1, pág. 72, y §7.20.1, pág. 313' },
   ],
   piezas: [
     {
@@ -300,7 +301,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'cf',
-          texto: 'Nadie se ha quedado a deber, y CF vale 0. Tampoco ha dado cero, y ZF vale otro.',
+          texto: 'Nadie se ha quedado a deber, y CF vale 0. ZF también, porque no ha dado cero.',
         },
         { pieza: 'ja', texto: 'Es lo que pide `ja`, que no mira ninguna más. Salta.' },
         {
@@ -329,7 +330,7 @@ const lamina: Lamina = {
           pieza: 'of',
           texto: 'Las dos últimas casillas de lo que se debe son distintas, y con eso se iza OF.',
         },
-        { pieza: 'jg', texto: 'SF y OF tampoco son iguales esta vez, y `jg` no salta. −128 es menor que 1.' },
+        { pieza: 'jg', texto: 'SF y OF no son iguales, y `jg` no salta. −128 es menor que 1.' },
       ],
     },
     {
@@ -453,6 +454,33 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'con-cero',
+      titulo: '¿Es mayor que cero?',
+      pasos: [
+        {
+          pieza: 'sil',
+          texto:
+            '`testb %dil, %dil` nombra dos veces el mismo registro. Con eso basta para preguntar si el 5 es mayor que 0, sin traer ningún 0.',
+        },
+        {
+          pieza: 'resultado',
+          texto:
+            'No resta. Hace la «y» de cada bit consigo mismo, y sale el mismo 5. La fila «debe» se queda vacía, porque nadie ha pedido nada.',
+        },
+        {
+          pieza: 'jg',
+          texto:
+            'CF y OF se quedan abajo con cualquier número. SF y ZF también, porque el 5 no es negativo ni es cero, y `jg` salta.',
+        },
+        { pieza: 'banderas', texto: 'Con un 0 se iza ZF, y no salta.' },
+        {
+          pieza: 'banderas',
+          texto:
+            'Con un −5 se iza SF. OF no puede subir con ella, de modo que no son iguales, y tampoco salta.',
+        },
+      ],
+    },
+    {
       id: 'cuenta-atras',
       titulo: 'Repetir hasta llegar a cero',
       pasos: [
@@ -516,7 +544,7 @@ const lamina: Lamina = {
             'En AArch64 se llaman C, V, N y Z. Al restar 3 de 5 no se queda nada a deber, y la C se iza.',
         },
         { pieza: 'ja', texto: '`b.hi` es el `ja` de Arm, y pide la C a 1. Salta.' },
-        { pieza: 'cf', texto: 'Con un 3 y un 5 sí se debe algo, y la C se queda abajo.' },
+        { pieza: 'banderas', texto: 'Con un 3 y un 5 sí se debe algo, y la C se queda abajo.' },
         {
           pieza: 'ja',
           texto:

@@ -77,6 +77,8 @@ const CON_MOV = con('con-mov', 5, 3);
 const CON_XOR = con('con-xor', 5, 3);
 const CINCO_Y_TRES = con('con-signo', 5, 3);
 const CON_SUB = con('con-sub', 5, 3);
+/** `test` nombra dos veces el mismo registro. */
+const conCero = (cual: number) => con('con-cero', cual, cual);
 const vuelta = (quedan: number) => con('cuenta-atras', quedan, 1);
 const indice = (cual: number) => con('indice', cual, 4);
 /** El primer byte de «é» en UTF-8, y la z. */
@@ -148,6 +150,13 @@ export const PASOS = {
     CINCO_Y_TRES.comparado({ resultado: 'perdido' }),
     CON_SUB.comparado({ resultado: 'guardado' }),
     CON_SUB.estado({ ...CON_SUB.alDestino('jg'), resultado: 'guardado' }),
+  ],
+  'con-cero': [
+    conCero(5).empieza,
+    conCero(5).resta(COLUMNAS),
+    conCero(5).alDestino('jg'),
+    conCero(0).aLaSiguiente('jg'),
+    conCero(-5).aLaSiguiente('jg'),
   ],
   'cuenta-atras': [
     vuelta(3).empieza,

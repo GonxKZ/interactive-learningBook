@@ -1,6 +1,7 @@
 /**
  * La resta, escrita como en un cuaderno: los dos números, lo que debe cada columna y el resultado. A la derecha, lo que
- * vale cada fila con signo y sin él, y la misma cuenta hecha con números de verdad.
+ * vale cada fila con signo y sin él, y la misma cuenta hecha con números de verdad. La «y» de `test` no debe nada, y deja
+ * vacía la fila de las deudas.
  */
 import type { Solido } from '#dominio/montaje/montaje.ts';
 import {
@@ -116,9 +117,11 @@ export function elResultado({ estado, programa, resultado }: Escena): readonly S
  */
 export function laAlu({ estado, programa }: Escena): readonly Solido[] {
   const { a, b, columnas, trasXor } = estado;
+  const { isa, cuenta, numeros } = programa;
   const desde = NOMBRE.borde - 0.2;
-  const seSabe = (columna: number): boolean => !trasXor && columnas >= columna && columnas > 0;
-  const enCodigo = trasXor ? 'eax xor eax' : programa.numeros.join(' − ');
+  const seResta = !trasXor && cuenta === 'resta';
+  const seSabe = (columna: number): boolean => seResta && columnas >= columna && columnas > 0;
+  const enCodigo = trasXor ? 'eax xor eax' : numeros.join(cuenta === 'y' ? ' y ' : ' − ');
   return [
     {
       id: 'alu',
@@ -147,7 +150,7 @@ export function laAlu({ estado, programa }: Escena): readonly Solido[] {
       );
     }),
     !trasXor && columnas === COLUMNAS
-      ? deDosManeras('alu-cuenta', DE_LA_ALU, Z.alu, cuentas(programa.isa, a, b))
+      ? deDosManeras('alu-cuenta', DE_LA_ALU, Z.alu, cuentas(isa, a, b, cuenta))
       : papel(
           'alu-cuenta',
           DE_LA_ALU,

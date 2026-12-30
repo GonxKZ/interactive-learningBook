@@ -1,5 +1,6 @@
 /**
- * La resta columna a columna, las cuatro banderas que deja y lo que le pide a cada una cada salto.
+ * La resta columna a columna, las cuatro banderas que deja y lo que le pide a cada una cada salto. Y la «y» de `test`, que
+ * deja las mismas banderas sin restar.
  *
  * El resultado y las banderas los calcula la ALU de `ins-paso-a-paso`, que está comprobada contra un procesador. Las
  * deudas y las condiciones se calculan aquí, y la prueba de la lámina las compara con ella en las 65 536 parejas de bytes.
@@ -50,6 +51,14 @@ export function resta(
   const { resultado, banderas } = restar(enBits(a), enBits(b), false, ancho);
   return { resultado: Number(BigInt.asIntN(8 * ancho, resultado)), banderas: enValores(banderas, isa) };
 }
+/** Lo que deja `testb`, que hace la «y» de cada pareja de bits: ahí nadie pide nada, y CF y OF son siempre 0. */
+export function conjuncion(a: number, b: number): { readonly resultado: number; readonly banderas: Valores } {
+  const { resultado, banderas } = logica(BigInt.asUintN(COLUMNAS, BigInt(a & b)), 1);
+  return {
+    resultado: Number(BigInt.asIntN(COLUMNAS, resultado)),
+    banderas: enValores(banderas, 'x86-64'),
+  };
+}
 /** Las que deja `xorl %eax, %eax`, que siempre da cero. */
 export const TRAS_XOR = enValores(logica(0n, 4).banderas, 'x86-64');
 
@@ -75,10 +84,13 @@ export const lecturas = (isa: Isa, numero: number): DeDosManeras => [
   escrito(leido(isa, numero, true)),
   escrito(leido(isa, numero, false)),
 ];
-/** La resta hecha con números de verdad, que no se acaban en ocho bits. */
-export function cuentas(isa: Isa, a: number, b: number): DeDosManeras {
+/** Qué hace la ALU con los dos números. */
+export type Cuenta = 'resta' | 'y';
+/** La cuenta hecha con números de verdad, que no se acaban en ocho bits. */
+export function cuentas(isa: Isa, a: number, b: number, cuenta: Cuenta): DeDosManeras {
   const una = (conSigno: boolean): string => {
     const [uno, otro] = [leido(isa, a, conSigno), leido(isa, b, conSigno)];
+    if (cuenta === 'y') return `${escrito(uno)} y ${escrito(otro)} = ${escrito(leido(isa, a & b, conSigno))}`;
     return `${escrito(uno)} − ${otro < 0n ? `(${escrito(otro)})` : escrito(otro)} = ${escrito(uno - otro)}`;
   };
   return [una(true), una(false)];

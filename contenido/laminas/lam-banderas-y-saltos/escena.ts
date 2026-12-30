@@ -3,7 +3,7 @@ import type { Impreso, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import type { Estado } from './casos.ts';
 import { PROGRAMAS } from './programas.ts';
 import type { Programa } from './programas.ts';
-import { COLUMNAS, resta, TRAS_XOR } from './saltos.ts';
+import { COLUMNAS, conjuncion, resta, TRAS_XOR } from './saltos.ts';
 import type { Bandera, Valores } from './saltos.ts';
 
 export interface Escena {
@@ -18,7 +18,7 @@ export interface Escena {
 export function escenaDe(estado: Estado): Escena {
   const { a, b, rip, deciden, trasXor } = estado;
   const programa: Programa = PROGRAMAS[estado.programa];
-  const { resultado, banderas } = resta(programa.isa, a, b);
+  const { resultado, banderas } = programa.cuenta === 'y' ? conjuncion(a, b) : resta(programa.isa, a, b);
   return {
     estado,
     programa,

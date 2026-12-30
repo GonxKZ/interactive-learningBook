@@ -268,7 +268,7 @@ En `jg` no va escrito ningún número, solo el sitio al que hay que ir. Contesta
 
 <Lamina id="lam-banderas-y-saltos" />
 
-Para entender un salto en un listado se busca hacia arriba la última instrucción que ha tocado las banderas, que muchas veces es un `cmp`. Se leen los dos juntos, y `cmpq %rsi, %rdi` con `jg` quiere decir «salta si `rdi` es mayor que `rsi`». Un `test` de un registro consigo mismo lo compara con cero, de modo que `testq %rsi, %rsi` con `jle` salta si `rsi` es cero o negativo. Y si lo que hay es una cuenta, como el `decq` que resta una vuelta, el salto pregunta por lo que ha quedado de ella, y `jne` salta si todavía no es cero. (En la lámina hay un bucle que acaba así, sin ningún `cmp`.)
+Para entender un salto en un listado se busca hacia arriba la última instrucción que ha tocado las banderas, que muchas veces es un `cmp`. Se leen los dos juntos, y `cmpq %rsi, %rdi` con `jg` quiere decir «salta si `rdi` es mayor que `rsi`». Un `test` de un registro consigo mismo lo compara con cero, de modo que `testq %rsi, %rsi` con `jle` salta si `rsi` es cero o negativo. Y si lo que hay es una cuenta, como un `decq`, que resta uno, el salto pregunta por lo que ha quedado de ella, y `jne` salta si todavía no es cero. (En la lámina hay un bucle que acaba así, sin ningún `cmp`.)
 
 <Predice id="donde-va-el-cero" pregunta="Para `return a > b;`, con dos `int`, GCC no escribe ningún salto. Pone tres instrucciones y un `ret`: `cmpl`, que compara; `setg`, que deja un 1 o un 0 en `al`, el último byte de `eax`, y `xorl %eax, %eax`, que pone a cero los cuatro. ¿En qué orden van las tres?">
   <Opcion>`cmpl`, `xorl` y `setg`</Opcion>

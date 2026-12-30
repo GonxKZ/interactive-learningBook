@@ -16,6 +16,7 @@ export const OBRAS: Readonly<Record<string, string>> = {
   cortex: 'arm-2010-cortex-m4-dgug',
   asm: 'agner-2025-optimizing-asm',
   cpp: 'agner-2026-optimizing-cpp',
+  c23: '04-especificacion-2024-wg14-c23-n3220',
 };
 
 export const RELATOS: Readonly<Record<string, Relato>> = {
@@ -53,13 +54,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'A una función le llega en `rdi` su primer argumento,{psabi §3.2.3, p. 26} y `dil` es el final de ese registro, los ocho bits de menos peso de los 64, que se pueden leer y escribir por separado. Si el argumento mide un byte, basta con mirar aquí.',
-          'Cuando se abre la lámina hay ocho unos, que con signo son un −1 y sin él, un 255. El letrero de al lado pone las dos cosas porque el registro no guarda en ningún sitio cuál de ellas es. Lo decide [el salto](saltos), cuando la resta ya está hecha.',
+          'En el dibujo hay ocho unos, que con signo son un −1 y sin él, un 255. El letrero de al lado pone las dos cosas porque el registro no guarda en ningún sitio cuál de ellas es. Lo decide [el salto](saltos), cuando la resta ya está hecha.',
         ],
       },
       {
         titulo: 'Se lee empezando por el final',
         parrafos: [
-          '`cmpb %sil, %dil` pregunta cómo es `dil` comparado con `sil`. El que va detrás es del que se resta, y también por el que preguntan `jg` y `ja`. Un 5 en `dil` y un 3 en `sil` dan 2, y se salta. Si alguien los escribe cambiados no protesta nadie, pero sale un −2 y no se salta, porque la pregunta ha pasado a ser si 3 es mayor que 5.',
+          '`cmpb %sil, %dil` pregunta cómo es `dil` comparado con `sil`. El que va detrás es del que se resta, y también por el que preguntan `jg` y `ja`. Un 5 en `dil` y un 3 en `sil` dan 2, y se salta. Si alguien los escribe cambiados no protesta nadie, pero [sale un −2 y no se salta](caso:prestado), porque la pregunta ha pasado a ser si 3 es mayor que 5.',
         ],
       },
       {
@@ -93,13 +94,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Uno en la memoria, pero no los dos',
         parrafos: [
-          'Donde pone `%sil` podría ir una dirección, como en `cmpb (%rsi), %dil`, y donde pone `%dil`, también. Las dos cosas a la vez no, porque ninguna de las formas que tiene `CMP` lo admite,{intel CMP, p. 3-161} y para comparar una letra de un texto con la de otro hay que traer antes una de las dos a un registro.',
+          'Donde pone `%sil` podría ir una dirección, como en `cmpb (%rsi), %dil`, y donde pone `%dil`, también. Las dos cosas a la vez no, porque ninguna de las formas que tiene `CMP` lo admite,{intel CMP, p. 3-161} y quien lo use para comparar las letras de dos textos tiene que traer antes una de las dos a un registro.',
         ],
       },
       {
         titulo: 'Si es un 0',
         parrafos: [
-          'Restar 0 deja el número como estaba, y entonces las banderas hablan de él. ZF dice si es 0, y SF, si es negativo. En vez de `cmpb $0, %dil`, los compiladores escriben `testb %dil, %dil`, que hace la «y» de cada bit consigo mismo, deja las cuatro banderas igual y ocupa un byte menos.',
+          'Restar 0 deja el número como estaba, y entonces las banderas hablan de él. ZF dice si es 0, y SF, si es negativo. En vez de `cmpb $0, %dil`, los compiladores escriben [`testb %dil, %dil`](caso:con-cero), que hace la «y» de cada bit consigo mismo, deja las cuatro banderas igual y ocupa un byte menos.',
         ],
       },
     ],
@@ -150,7 +151,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando no es la diferencia',
         parrafos: [
-          'De −56 a 100 hay 156, y lo que queda en estos bits [se lee −100](caso:las-dos-arriba), porque el 156 no cabe con signo. A quien solo quiera saber cuál de los dos es mayor le da lo mismo, porque [una bandera](of) avisa de lo que ha pasado. Quien quiera el 156 tiene que restar con más bits.',
+          'De −56 a 100 hay 156, y lo que queda en estos bits [se lee −100](caso:las-dos-arriba), porque el 156 no cabe con signo. A quien solo quiera saber cuál de los dos es mayor le da lo mismo, porque [una bandera](of) avisa de lo que ha pasado. A quien quiera la distancia le basta con leer los mismos bits sin signo, siempre que sepa que el 100 es el mayor. En la resta al revés, −56 − 100, lo que queda es un 100.',
         ],
       },
     ],
@@ -173,13 +174,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Solo se acuerdan de la última cuenta',
         parrafos: [
-          'Si después de comparar [se hace otra](caso:una-en-medio), pone las suyas encima. `mov` y `lea` no las tocan, y pueden ir en medio sin peligro. Con lo que no se puede contar es con que sigan igual después de llamar a una función, porque ninguna está obligada a devolverlas como las encontró.{psabi §3.2.1, p. 22}',
+          'Cada cuenta pone las suyas encima de las que había. Después de llamar a una función ya no se puede contar con ellas, porque ninguna está obligada a devolverlas como las encontró.{psabi §3.2.1, p. 22}',
         ],
       },
       {
         titulo: 'No se dejan leer con un `mov`',
         parrafos: [
-          'El registro se llama `rflags`, y ninguna instrucción lo lee entero. Hay que mandarlo a la pila con `pushfq` y recogerlo de allí.{vol1 §3.4.3, p. 3-15} Estas cuatro son los bits 0, 6, 7 y 11,{vol1 figura 3-8, p. 3-16} y entre ellas hay otras que aquí no hacen falta.',
+          'El registro se llama `rflags`, y no hay ninguna instrucción que lo copie entero en otro. Hay que mandarlo a la pila con `pushfq` y recogerlo de allí.{vol1 §3.4.3, p. 3-15} Estas cuatro son los bits 0, 6, 7 y 11,{vol1 figura 3-8, p. 3-16} y entre ellas hay otras que aquí no hacen falta.',
         ],
       },
       {
@@ -195,25 +196,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un hilo va del primer bit [del resultado](resultado) a la bandera, y no hay más que contar de cómo se calcula. Si el número lleva signo, ese bit es el que dice que es negativo.{vol1 §3.4.3.1, p. 3-16} [−1 − 1](caso:con-signo) da −2, y SF se iza.',
+          'Un hilo va del bit de la izquierda [del resultado](resultado) a la bandera, y no hay más que contar de cómo se calcula. Si el número lleva signo, ese bit es el que dice que es negativo.{vol1 §3.4.3.1, p. 3-16} [−1 − 1](caso:con-signo) da −2, y SF se iza.',
         ],
       },
       {
         titulo: 'Casi bastaba con ella',
         parrafos: [
-          'Si a un número se le quita otro mayor, lo que queda es negativo, y para eso hay un salto, `js`, que mira solo esta bandera. Parece que no hiciera falta ninguna otra, y acierta mientras la resta quepa. [En −128 − 1](caso:solo-el-signo) el primer bit sale a 0, y quien se fíe de él dirá que −128 no es menor que 1. Con dos bytes se pueden hacer 65 536 parejas, y falla en 16 384, una de cada cuatro.',
+          'Si a un número se le quita otro mayor, lo que queda es negativo, y para eso hay un salto, `js`, que mira solo esta bandera. Parece que no hiciera falta ninguna otra, y acierta mientras la resta quepa. [En −128 − 1](caso:solo-el-signo) ese bit sale a 0, y quien se fíe de él dirá que −128 no es menor que 1. Con dos bytes se pueden hacer 65 536 parejas, y falla en 16 384, una de cada cuatro.',
         ],
       },
       {
         titulo: 'Donde se la usa sola',
         parrafos: [
-          'Para saber si un número es negativo no hay que compararlo con nada, y GCC y Clang traducen `if (x < 0)` por `testl %edi, %edi` y un `js`. La «y» de un número consigo mismo es el propio número, SF copia su signo, y como no se ha restado, no puede salir cambiado.',
+          'Para saber si un número es negativo no hay que compararlo con nada. GCC y Clang traducen `if (x < 0)` por `testl %edi, %edi` y un salto que solo mira SF, `js` o su contrario, `jns`. [La «y» de un número consigo mismo](caso:con-cero) es el propio número, SF copia su signo, y como no se ha restado, no puede salir cambiado.',
         ],
       },
       {
         titulo: 'Sin signo también se iza',
         parrafos: [
-          'El primer bit de un 251 es un 1, y 251 no tiene nada de negativo. Es lo que queda [al quitarle 4 a un 255](caso:indice). La bandera sube como siempre, y `ja` salta sin haberla mirado.',
+          'Un 251 empieza por un 1 y no tiene nada de negativo. Es lo que queda [al quitarle 4 a un 255](caso:indice). La bandera sube como siempre, y `ja` salta sin haberla mirado.',
         ],
       },
     ],
@@ -229,7 +230,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las dos últimas casillas',
         parrafos: [
-          'Para saberlo no hace falta repetir la cuenta con más bits. Se compara lo que [ya debía](alu) la última columna con lo que se queda a deber ella, que es [CF](cf). En −128 − 1 la octava debía uno y ha podido pagarlo, de modo que las casillas dicen 1 y 0, no coinciden, y OF sube. [En 3 − 5](caso:prestado) debía uno y se queda a deber otro, y no sube.',
+          'Para saberlo no hace falta repetir la cuenta con más bits. En [la fila «debe»](alu) está apuntado lo que cada columna le pide a la de su izquierda, y basta con comparar lo que ya debía la última con lo que se queda a deber ella, que es [CF](cf). En −128 − 1 la octava debía uno y ha podido pagarlo, de modo que las casillas dicen 1 y 0, no coinciden, y OF sube. [En 3 − 5](caso:prestado) debía uno y se queda a deber otro, y no sube.',
         ],
       },
       {
@@ -241,8 +242,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que falla al ordenar restando',
         parrafos: [
-          '`qsort`, la función de C que ordena, pide otra que diga cuál de dos números va delante. Si es el primero, tiene que devolver algo negativo, y `return a - b;` parece hecho a propósito. Casi siempre acierta. Pero 1 menos −2 147 483 648 son 2 147 483 649, que en un `int` no cabe y sale negativo, y el 1 acaba delante del número más bajo que hay.',
-          'En C nadie mira OF por su cuenta. Se le puede pedir a GCC y a Clang con `__builtin_sub_overflow`, que traducen por un `subl` y un `seto`, y el `seto` copia esta bandera en un byte. Para ordenar basta con comparar en vez de restar.',
+          '`qsort`, la función de C que ordena, pide otra que diga cuál de dos números va delante. Si es el primero, tiene que devolver algo negativo, y `return a - b;` parece hecho a propósito. Casi siempre acierta. Pero 1 menos −2 147 483 648 son 2 147 483 649, que no cabe en un `int`. La norma de C no dice qué tiene que salir entonces.{c23 §6.5.1, p. 72} En la práctica sale un negativo, y el 1 acaba delante del número más bajo que hay.',
+          'En C nadie mira OF por su cuenta. Desde C23 se le puede pedir con `ckd_sub`,{c23 §7.20.1, p. 313} y GCC y Clang lo traducen por un `subl` y un `seto`, que copia esta bandera en un byte. Para ordenar basta con comparar en vez de restar.',
         ],
       },
     ],
@@ -252,7 +253,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cuando la última columna pide, a su izquierda ya no hay nadie, y esa deuda se queda aquí. Sin signo no existen los números por debajo de 0, de modo que deber algo solo puede querer decir que se ha quitado más de lo que había. [En 3 − 5](caso:prestado) se debe uno, y CF vale 1.',
+          'Al restar columna a columna, la que no llega le pide uno a la de su izquierda. Cuando pide la última, ahí ya no hay nadie, y esa deuda se queda aquí. Sin signo no existen los números por debajo de 0, de modo que deber algo solo puede querer decir que se ha quitado más de lo que había. [En 3 − 5](caso:prestado) se debe uno, y CF vale 1.',
         ],
       },
       {
@@ -327,13 +328,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos instrucciones que se hacen como una',
         parrafos: [
-          'Si la comparación y el salto van seguidos, Zen 4 los junta al leerlos y los trata como una sola instrucción.{zen4 §2.9.3, p. 28} Es otro motivo para [no poner nada en medio](caso:una-en-medio), aunque sea algo que no toque las banderas.',
+          'Si la comparación y el salto van seguidos, Zen 4 los junta al leerlos y los trata como una sola instrucción.{zen4 §2.9.3, p. 28} Con un `mov` entre los dos ya no puede. En «El contrato entre software y hardware» está medido, y el programa que los lleva separados tarda un tercio más.',
         ],
       },
       {
         titulo: 'Se apuesta antes de saber',
         parrafos: [
-          'El procesador lee el salto varios ciclos antes de tener las banderas. En vez de esperarlas, apuesta por uno de los dos caminos y sigue por él. Si se equivoca, tira lo que llevaba hecho. AMD dice que en un Zen 4 eso suele costar 13 ciclos,{zen4 §2.8, p. 21} y al medirlo para este libro han salido cerca de veinte. Son más de los que tarda una docena de restas en fila, cada una con el resultado de la anterior.',
+          'El procesador lee el salto varios ciclos antes de tener las banderas. En vez de esperarlas, apuesta por uno de los dos caminos y sigue por él. Si se equivoca, tira lo que llevaba hecho. AMD dice que en un Zen 4 eso suele costar 13 ciclos,{zen4 §2.8, p. 21} y al medirlo en «Adivinar el camino» salen cerca de veinte. Son más de los que tarda una docena de restas en fila, cada una con el resultado de la anterior.',
         ],
       },
     ],
@@ -350,7 +351,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Por qué SF y OF tienen que coincidir',
         parrafos: [
           'Si OF está abajo, el signo del resultado es de fiar, y se salta con SF a 0, como [en 5 y 3](caso:con-sub), y no se salta con SF a 1, como [en −1 y 1](caso:con-signo).',
-          'Si OF está izada, el signo ha salido al revés y hay que creer lo contrario. [En 100 y −56](caso:las-dos-arriba) las dos valen 1, y salta. [En −128 y 1](caso:desborde) SF vale 0, y no salta. Solo se salta cuando las dos dicen lo mismo.',
+          'Si OF está izada, el signo ha salido al revés y hay que creer lo contrario. [En 100 y −56](caso:las-dos-arriba) las dos valen 1, y salta. [En −128 y 1](caso:desborde) SF vale 0, y no salta.',
         ],
       },
       {
@@ -372,13 +373,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos preguntas en una',
         parrafos: [
-          'Antes de leer `v[i]` en una lista de cinco hay que saber que `i` no es negativo y que no pasa de 4. [Con `ja` se hacen las dos a la vez](caso:indice). Un −1 leído sin signo es un 255, y ese ya es mayor que 4. Al traducir `i < 0 || i >= 5`, GCC y Clang ponen un `cmpl $4, %edi` y un `ja`.{cpp ejemplo 15.4b, p. 150}',
+          'Antes de leer `v[i]` en una lista de cinco hay que saber que `i` no es negativo y que no pasa de 4. [Con `ja` se hacen las dos a la vez](caso:indice).{cpp ejemplo 15.4b, p. 150} Un −1 leído sin signo es un 255, y ese ya es mayor que 4. Para `i < 0 || i >= 5`, a GCC y a Clang les basta con una comparación y un salto sin signo.',
         ],
       },
       {
         titulo: 'Direcciones y tamaños',
         parrafos: [
-          'Una dirección no lleva signo, y lo que mide un archivo tampoco. Al comparar dos punteros o dos `size_t`, el salto será `ja`, `jb` o el contrario de uno de los dos. Si se usara `jg`, las direcciones que empiezan por un 1 pasarían por negativas y quedarían por delante de todas las demás.',
+          'Una dirección no lleva signo. Tampoco un `size_t`, el tipo con el que C cuenta los bytes que ocupa algo. Al comparar dos direcciones o dos tamaños, el salto será `ja`, `jb` o el contrario de uno de los dos. Si se usara `jg`, las direcciones que empiezan por un 1 pasarían por negativas y quedarían por delante de todas las demás.',
         ],
       },
       {
@@ -428,7 +429,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando la distancia no cabe en un byte',
         parrafos: [
-          'Con uno solo se llega a 127 bytes hacia delante o a 128 hacia atrás. Más allá, la distancia ocupa cuatro bytes, y la orden, dos, `0f 8f`.{intel Jcc, p. 3-494} Quien escribe el programa pone siempre `jg destino`, y es el ensamblador el que mira si le vale la forma corta.',
+          'Con uno solo se llega a 127 bytes hacia delante o a 128 hacia atrás.{intel Jcc, p. 3-494} Más allá, la distancia ocupa cuatro bytes, y la orden, dos, `0f 8f`.{intel Jcc, p. 3-492} Quien escribe el programa pone siempre `jg destino`, y es el ensamblador el que mira si le vale la forma corta.',
         ],
       },
       {

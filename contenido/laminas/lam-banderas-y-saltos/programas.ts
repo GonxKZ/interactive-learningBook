@@ -4,7 +4,7 @@
  * Que los bytes dicen lo que pone al lado lo comprueba la prueba de la lámina con el decodificador del libro.
  */
 import type { Isa } from '#dominio/instrumentos/ins-decodificador/tipos.ts';
-import type { NombreDeSalto } from './saltos.ts';
+import type { Cuenta, NombreDeSalto } from './saltos.ts';
 
 /** Un renglón del programa: una instrucción, o el nombre de un sitio, que no ocupa nada. */
 export interface Renglon {
@@ -18,6 +18,7 @@ export interface Programa {
   readonly renglones: readonly Renglon[];
   /** Cómo se llaman los dos números que se comparan. El segundo puede ir escrito en la instrucción. */
   readonly numeros: readonly [string, string];
+  readonly cuenta: Cuenta;
   /** La instrucción que compara, la que salta y los dos sitios por los que se puede seguir. */
   readonly compara: number;
   readonly salta: number;
@@ -48,11 +49,15 @@ function programa(
   const nombrado = (texto: string): Renglon | undefined =>
     renglones.find((uno) => uno.texto === `${texto.split(' ').at(-1) ?? ''}:`);
   const cual = renglones.findIndex(({ texto }) => nombrado(texto) !== undefined);
-  const [salto, compara] = [renglones[cual], renglones.find(({ texto }) => /^(?:cmp|sub|blt)/u.test(texto))];
+  const [salto, compara] = [
+    renglones[cual],
+    renglones.find(({ texto }) => /^(?:cmp|sub|test|blt)/u.test(texto)),
+  ];
   if (salto === undefined || compara === undefined) throw new Error('Aquí no se compara o no se salta');
   return {
     isa,
     numeros,
+    cuenta: compara.texto.startsWith('test') ? 'y' : 'resta',
     saltos,
     renglones,
     compara: compara.direccion,
@@ -138,6 +143,7 @@ export const PROGRAMAS = {
   'solo-el-signo': contesta('es_menor', 'js', ['js']),
   menor: contesta('es_menor', 'jl', ['jl']),
   'con-sub': contesta('es_mayor', 'jg', LOS_DOS, ['40 28 f7', 'subb %sil, %dil']),
+  'con-cero': contesta('es_positivo', 'jg', ['jg'], ['40 84 ff', 'testb %dil, %dil'], 'dil'),
   indice: contesta('se_sale', 'ja', LOS_DOS, ['40 80 ff 04', 'cmpb $4, %dil'], '4'),
   letra: contesta('tras_la_z', 'jg', LOS_DOS, ['40 80 ff 7a', 'cmpb $122, %dil'], '122'),
   'con-mov': conAlgoEnMedio(DEVUELVE[0]),

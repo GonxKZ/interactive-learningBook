@@ -6,6 +6,7 @@ import { estadoDelPaso, montaje, REPOSO } from '#contenido/laminas/lam-banderas-
 import { PROGRAMAS } from '#contenido/laminas/lam-banderas-y-saltos/programas.ts';
 import type { Programa } from '#contenido/laminas/lam-banderas-y-saltos/programas.ts';
 import {
+  conjuncion,
   deudas,
   PIDE,
   resta,
@@ -123,7 +124,8 @@ describe('los programas', () => {
     for (const estado of todos) {
       const programa: Programa = PROGRAMAS[estado.programa];
       const nombre = suSalto(programa);
-      const { banderas } = resta(programa.isa, estado.a, estado.b);
+      const { a, b } = estado;
+      const { banderas } = programa.cuenta === 'y' ? conjuncion(a, b) : resta(programa.isa, a, b);
       const valores: Valores = estado.trasXor ? TRAS_XOR : banderas;
       const toca = esSalto(nombre)
         ? salta(nombre, valores)
@@ -251,6 +253,7 @@ describe('lo que se ve en cada paso', () => {
     ['solo-el-signo', 'CF 0 OF 1 SF 0 ZF 0', '1005 + 6 = 1011'],
     ['una-en-medio', 'CF 0 OF 0 SF 0 ZF 1', '1007'],
     ['con-sub', 'CF 0 OF 0 SF 0 ZF 0', '1005 + 6 = 1011'],
+    ['con-cero', 'CF 0 OF 0 SF 1 ZF 0', '1005'],
     ['cuenta-atras', 'CF 0 OF 0 SF 0 ZF 1', '1006'],
     ['indice', 'CF 0 OF 0 SF 1 ZF 0', '1006 + 6 = 1012'],
     ['el-char', 'C 1 V 0 N 0 Z 0', '1008 + 12 = 1020'],
@@ -286,6 +289,30 @@ describe('lo que se ve en cada paso', () => {
     // En el bucle se guarda en cada vuelta, y se va quedando sin nada.
     const quedan = enCada('cuenta-atras', 'vale-dil').map((texto) => texto.split(' ')[2]);
     expect(quedan).toEqual(['3', '2', '1', '0']);
+  });
+
+  it('con `test` no se resta: nadie debe nada, y el número sale como entró', () => {
+    const deben = PASOS['con-cero'].map((estado) =>
+      Array.from({ length: 9 }, (_, i) => pone(estado, `deuda-${i}`)).join(''),
+    );
+    expect(deben).toEqual(['', '', '', '', '']);
+    expect(['vale-dil', 'vale-sil', 'vale-resultado'].map((id) => pone(PASOS['con-cero'][4], id))).toEqual(
+      Array.from({ length: 3 }, () => 'con signo −5 sin signo 251'),
+    );
+    expect(enCada('con-cero', 'alu-cuenta')).toEqual([
+      'dil y dil',
+      '5 y 5 = 5 5 y 5 = 5',
+      '5 y 5 = 5 5 y 5 = 5',
+      '0 y 0 = 0 0 y 0 = 0',
+      '−5 y −5 = −5 251 y 251 = 251',
+    ]);
+    expect(placas('con-cero').slice(1)).toEqual([
+      NINGUNA,
+      'CF 0 OF 0 SF 0 ZF 0',
+      'CF 0 OF 0 SF 0 ZF 1',
+      'CF 0 OF 0 SF 1 ZF 0',
+    ]);
+    expect(enCada('con-cero', 'veredicto-0')).toEqual(['', '', 'salta', 'no salta', 'no salta']);
   });
 
   it('la bola está en la instrucción que toca', () => {
@@ -343,6 +370,13 @@ describe('las cuentas de los relatos', () => {
     expect(fallan).toEqual([]);
   });
 
+  it('leído sin signo, el resultado es la distancia si el primero es el mayor', () => {
+    const distancia = (a: number, b: number): number => resta('x86-64', a, b).resultado & 255;
+    expect([distancia(100, -56), distancia(-56, 100)]).toEqual([156, 100]);
+    const mayorDelante = parejas.filter(([a, b]) => conSigno(a) >= conSigno(b));
+    expect(mayorDelante.filter(([a, b]) => distancia(a, b) !== conSigno(a) - conSigno(b))).toEqual([]);
+  });
+
   it('CF recoge también lo que se sale al sumar', () => {
     const { resultado, banderas } = sumar(200n, 100n, false, 1);
     expect([resultado, banderas.cf]).toEqual([44n, true]);
@@ -353,6 +387,9 @@ describe('las cuentas de los relatos', () => {
       const { cf, of, sf, zf } = logica(BigInt(n), 1).banderas;
       expect(tras(n, 0)).toEqual({ cf: Number(cf), of: Number(of), sf: Number(sf), zf: Number(zf) });
     }
+    // Y con cualquiera de los 256, `jg` contesta si es mayor que 0.
+    const mayores = Array.from({ length: 256 }, (_, n) => salta('jg', conjuncion(n, n).banderas));
+    expect(mayores).toEqual(Array.from({ length: 256 }, (_, n) => conSigno(n) > 0));
     expect([lee('40 84 ff'), lee('40 80 ff 00'), lee('40 80 ff 04')]).toEqual([
       'testb %dil, %dil',
       'cmpb $0, %dil',

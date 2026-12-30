@@ -35,6 +35,9 @@ interface Sitio {
   readonly bloque: Bloque;
   readonly lugar: number;
   readonly parte: Parte | null;
+  /** La página que acaba, y los renglones que quedan en blanco en ella. */
+  readonly pagina: number;
+  readonly libres: number;
 }
 
 /** Un párrafo que se parte, y qué letras suyas pasan al otro lado. */
@@ -121,11 +124,20 @@ function llenarElFinal(vineta: HTMLElement, paginas: HTMLElement, ancho: number)
   const fin = [...(loDeAntes(vineta)?.getClientRects() ?? [])].at(-1);
   const cabeElPie =
     fin !== undefined && paginaEn(fin.left, paginas, ancho) === paginaDe(vineta, paginas, ancho);
-  const suelo =
-    paginas.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(paginas).paddingBlockEnd);
-  const queda = cabeElPie ? Math.floor(suelo - vineta.getBoundingClientRect().bottom) : 0;
+  const queda = cabeElPie ? Math.floor(sueloDe(paginas) - vineta.getBoundingClientRect().bottom) : 0;
   if (queda < VINETA) vineta.style.display = 'none';
   else vineta.style.setProperty('--queda', `${String(queda)}px`);
+}
+
+/** Dónde acaba el texto en todas las páginas. */
+const sueloDe = (paginas: HTMLElement): number =>
+  paginas.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(paginas).paddingBlockEnd);
+
+/** Los renglones que caben todavía debajo de un bloque, en la página en la que acaba. */
+function renglonesLibres({ elemento }: Bloque, paginas: HTMLElement): number {
+  const fin = [...elemento.getClientRects()].at(-1)?.bottom ?? 0;
+  const alto = Number.parseFloat(getComputedStyle(paginas.querySelector(':scope > p') ?? paginas).lineHeight);
+  return Math.max(0, (sueloDe(paginas) - fin) / alto);
 }
 
 /** Un párrafo se parte una vez como mucho. */
@@ -161,7 +173,12 @@ function susDosUltimos(bloque: Bloque, pagina: number, caeEn: DondeCae): Parte |
 }
 
 /** Lo último que queda delante de una lámina que se ponga al acabar una página. */
-function alFinalDe(pagina: number, bloques: readonly Bloque[], caeEn: DondeCae): Sitio | null {
+function alFinalDe(
+  pagina: number,
+  bloques: readonly Bloque[],
+  caeEn: DondeCae,
+  paginas: HTMLElement,
+): Sitio | null {
   const siguiente = bloques.findIndex(({ hasta }) => hasta > pagina);
   const pasa = bloques[siguiente];
   let lugar = (siguiente === -1 ? bloques.length : siguiente) - 1;
@@ -170,38 +187,58 @@ function alFinalDe(pagina: number, bloques: readonly Bloque[], caeEn: DondeCae):
     if (bloque === undefined || !sePuedePartir(pasa)) return null;
     // Con su primera mitad se queda lo que va con él, como su título.
     const parte = porDondeAcaba(pasa, pagina, caeEn);
-    if (parte !== null) return { bloque, lugar, parte };
+    if (parte !== null) return { bloque, lugar, parte, pagina, libres: 0 };
   }
   // Lo que va con lo que pasa se va también.
   for (; ; lugar -= 1) {
     const [antes, bloque] = [bloques[lugar - 1], bloques[lugar]];
     if (bloque?.hasta !== pagina) return null;
-    if (!seVaConLoSiguiente(bloque.elemento)) return { bloque, lugar, parte: null };
+    const libres = renglonesLibres(bloque, paginas);
+    if (!seVaConLoSiguiente(bloque.elemento)) return { bloque, lugar, parte: null, pagina, libres };
     const parte = antes !== undefined && sePuedePartir(bloque) ? susDosUltimos(bloque, pagina, caeEn) : null;
-    if (antes !== undefined && parte !== null) return { bloque: antes, lugar: lugar - 1, parte };
+    if (antes !== undefined && parte !== null)
+      return { bloque: antes, lugar: lugar - 1, parte, pagina, libres: libres + 2 };
   }
 }
 
 /** Los finales de página, de `cada` en `cada`: con dos, los de una derecha, y detrás de cada uno empieza un pliego. */
-function finales(bloques: readonly Bloque[], cada: number, caeEn: DondeCae): readonly Sitio[] {
-  const ultima = Math.max(0, ...bloques.map(({ hasta }) => hasta));
-  return Array.from({ length: Math.floor(ultima / cada) }, (_, i) =>
-    alFinalDe((i + 1) * cada, bloques, caeEn),
-  ).filter((sitio) => sitio !== null);
-}
-
-/** Del que más conviene al que menos. Delante de donde la puso el autor, para que no salga antes de que se la nombre. */
-function sitiosPara(
-  origen: Comment,
+function finales(
   bloques: readonly Bloque[],
   cada: number,
   caeEn: DondeCae,
+  paginas: HTMLElement,
+): readonly Sitio[] {
+  const ultima = Math.max(0, ...bloques.map(({ hasta }) => hasta));
+  return Array.from({ length: Math.floor(ultima / cada) }, (_, i) =>
+    alFinalDe((i + 1) * cada, bloques, caeEn, paginas),
+  ).filter((sitio) => sitio !== null);
+}
+
+/** Alejarla una página de donde se la nombra se nota tanto como dejar dos renglones en blanco. */
+const ALEJARLA = 2;
+
+/**
+ * Del que más conviene al que menos. Delante de donde la puso el autor, para que no salga antes de que se la nombre, y donde
+ * la página quede más llena. Y detrás de la anterior, para que se lean en su orden.
+ */
+function sitiosPara(
+  origen: Comment,
+  anterior: Element | undefined,
+  bloques: readonly Bloque[],
+  cada: number,
+  caeEn: DondeCae,
+  paginas: HTMLElement,
 ): readonly Sitio[] {
   const siguiente = bloques.findIndex(({ elemento }) => vieneDespues(origen, elemento));
   const desde = (siguiente === -1 ? bloques.length : siguiente) - 1;
-  const todos = finales(bloques, cada, caeEn);
+  const primero = bloques.findIndex(({ elemento }) => elemento === anterior);
+  const todos = finales(bloques, cada, caeEn, paginas).filter(({ lugar }) => lugar >= primero);
+  const cuesta = ({ pagina, libres }: Sitio): number => libres + ALEJARLA * pagina;
   return [
-    ...todos.filter(({ lugar }) => lugar >= desde).slice(0, PRUEBAS.delante),
+    ...todos
+      .filter(({ lugar }) => lugar >= desde)
+      .slice(0, PRUEBAS.delante)
+      .sort((a, b) => cuesta(a) - cuesta(b)),
     ...todos
       .filter(({ lugar }) => lugar < desde)
       .slice(-PRUEBAS.detras)
@@ -282,8 +319,14 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
   const empiezaPliego = ({ primera }: Pieza): boolean =>
     paginaDe(primera, paginas, ancho) % hojas === 1 % hojas;
   /** Prueba los finales de página, de `cada` en `cada`, hasta dar con uno que valga. */
-  const colocarla = (pieza: Pieza, bloques: readonly Bloque[], cada: number, vale: () => boolean): boolean =>
-    sitiosPara(pieza.origen, bloques, cada, caeEn).some(({ bloque, parte }) => {
+  const colocarla = (
+    pieza: Pieza,
+    anterior: Element | undefined,
+    bloques: readonly Bloque[],
+    cada: number,
+    vale: () => boolean,
+  ): boolean =>
+    sitiosPara(pieza.origen, anterior, bloques, cada, caeEn, paginas).some(({ bloque, parte }) => {
       const segunda = parte === null ? null : partirParrafo(parte.parrafo, parte.pasa);
       // Si no hay por dónde partirlo, pasa entero, y lo que va con él no se puede quedar.
       if (segunda === null && seVaConLoSiguiente(bloque.elemento)) return false;
@@ -304,12 +347,15 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
     const suya = paginaDe(imagen.primera, paginas, ancho);
     if (fin === undefined || paginaEn(fin.left, paginas, ancho) === suya) continue;
     apartar(imagen);
-    if (!colocarla(imagen, medirBloques(paginas, ancho), 1, () => true)) ponerDetras(imagen.origen, imagen);
+    if (!colocarla(imagen, undefined, medirBloques(paginas, ancho), 1, () => true))
+      ponerDetras(imagen.origen, imagen);
   }
   // En el orden en que se leen, que es el de sus orígenes: la que se movió ya no está donde estaba.
-  for (const pieza of piezas.toSorted((a, b) => (vieneDespues(a.origen, b.origen) ? -1 : 1))) {
+  const enOrden = piezas.toSorted((a, b) => (vieneDespues(a.origen, b.origen) ? -1 : 1));
+  for (const [cual, pieza] of enOrden.entries()) {
     const bloques = medirBloques(paginas, ancho);
-    if (colocarla(pieza, bloques, hojas, () => empiezaPliego(pieza))) continue;
+    const anterior = enOrden[cual - 1]?.todas.at(-1);
+    if (colocarla(pieza, anterior, bloques, hojas, () => empiezaPliego(pieza))) continue;
     // Un capítulo que no llega a llenar un pliego: se deja una página en blanco, como en cualquier libro.
     const ultimo =
       bloques.findLast(({ elemento }) => !vieneDespues(pieza.origen, elemento)) ?? bloques.at(-1);

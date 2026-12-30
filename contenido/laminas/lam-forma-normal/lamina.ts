@@ -420,7 +420,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'primera',
-          texto: 'La ficha de `Mediano` es la de la línea 3 en las dos funciones, y entra en el suyo.',
+          texto: 'La ficha de `Mediano` es la de la línea 3 en las dos funciones, y entra en su hueco.',
         },
         {
           pieza: 'funciones',

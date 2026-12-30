@@ -1,0 +1,216 @@
+/* Un armario con doce servidores, la lista cortada y las barras de lo que recibe cada uno. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .subs-ancho {
+    flex: none;
+  }
+
+  .subs-mesa {
+    /* La caja de un servidor, y lo que hay de ella a su barra. */
+    --caja: 2.75rem;
+    display: grid;
+    row-gap: 0.375rem;
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  /* Con la letra al doble no encoge más, y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .subs-mesa {
+      min-inline-size: 16rem;
+    }
+  }
+
+  .subs-cabecera {
+    display: flex;
+    justify-content: space-between;
+    min-block-size: var(--dedo);
+    white-space: nowrap;
+  }
+
+  .subs-cabecera > span {
+    align-self: center;
+    line-height: var(--dedo);
+  }
+
+  /* La raya del que más y lo que dice de él llevan la misma marca. */
+  .subs-cabecera > span:last-child {
+    padding-inline-start: 0.375rem;
+    border-inline-start: 3px solid var(--acento);
+  }
+
+  .subs-cabecera b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La lista ———————————————————————————————————————————————————————————————————— */
+
+  .subs-lista {
+    display: flex;
+    gap: 1px;
+  }
+
+  .subs-lista > span {
+    display: grid;
+    flex: 1 1 0;
+    box-sizing: border-box;
+    place-items: center;
+    min-block-size: var(--dedo);
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+  }
+
+  /* Por donde se corta. */
+  .subs-lista > span[data-corte] {
+    margin-inline-start: 0.375rem;
+  }
+
+  .subs-lista > span[data-suya] {
+    outline: 2px solid var(--tinta);
+    outline-offset: 0;
+  }
+
+  .subs-lista > span[data-apagado] {
+    text-decoration: line-through;
+  }
+
+  /* — Los colores, uno por puesto en la ronda ————————————————————————————————————————— */
+
+  .subs-mesa [data-tono='0'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .subs-mesa [data-tono='1'] {
+    background: var(--acento-suave);
+  }
+
+  .subs-mesa [data-tono='2'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .subs-mesa [data-tono='3'] {
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, var(--papel-elevado) 1px 4px);
+  }
+
+  /* Un número no se lee encima de las rayas. */
+  .subs-lista > [data-tono='3'] {
+    background:
+      linear-gradient(var(--papel-elevado)) content-box,
+      repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, var(--papel-elevado) 1px 4px);
+  }
+
+  /* — El armario —————————————————————————————————————————————————————————————————— */
+
+  .subs-armario {
+    position: relative;
+    display: grid;
+    border: 2px solid var(--tinta-secundaria);
+    border-inline-end: 0;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .subs-servidor {
+    display: grid;
+    grid-template-columns: var(--caja) minmax(0, 1fr);
+    column-gap: 0.25rem;
+    align-items: center;
+    box-sizing: border-box;
+
+    /* Con la letra al doble, un servidor crece con su número. */
+    --alto: max(var(--dedo), 1.5em);
+
+    block-size: var(--alto);
+  }
+
+  /* El frontal de un servidor, con su luz y sus rejillas. */
+  .subs-caja {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    box-sizing: border-box;
+    block-size: calc(var(--alto) - 2px);
+    padding-inline: 0.25rem;
+    border: 1px solid var(--tinta-secundaria);
+    background: var(--papel-hundido);
+    font-family: var(--letra-codigo);
+    text-align: end;
+  }
+
+  .subs-caja > i {
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    border: 1px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--acento);
+  }
+
+  .subs-barra {
+    display: flex;
+    block-size: calc(var(--alto) - 6px);
+  }
+
+  .subs-barra > i {
+    box-sizing: border-box;
+    flex: none;
+    inline-size: calc(100% * var(--parte));
+    border: 1px solid var(--papel-elevado);
+    border-inline-width: 0 1px;
+    outline: 1px solid var(--tinta-secundaria);
+    outline-offset: -1px;
+  }
+
+  .subs-barra > i[data-recien] {
+    outline: 2px solid var(--tinta);
+  }
+
+  .subs-servidor[data-apagado] > .subs-caja {
+    border-style: dashed;
+    background: none;
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .subs-servidor[data-apagado] > .subs-caja > i {
+    background: none;
+  }
+
+  .subs-servidor[data-apagado] > .subs-barra {
+    border-block-end: 1px dashed var(--linea-firme);
+  }
+
+  /* Lo que recibe el que más, y lo que tocaría si fuera igual para todos. */
+  .subs-tope,
+  .subs-normal {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--caja) + 0.25rem + (100% - var(--caja) - 0.25rem) * var(--donde));
+    inline-size: 0;
+    border-inline-start: 2px solid var(--acento);
+  }
+
+  .subs-normal {
+    border-inline-start: 1px dashed var(--tinta);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .subs-barra > i {
+      transition: inline-size 0.35s ease-out;
+    }
+
+    .subs-tope {
+      transition: inset-inline-start 0.35s ease-out;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .subs-mesa [data-tono],
+    .subs-caja > i {
+      forced-color-adjust: none;
+    }
+  }
+}

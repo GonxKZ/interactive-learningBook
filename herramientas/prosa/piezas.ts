@@ -1,7 +1,8 @@
 /** Piezas de prosa colocadas en su sitio del archivo, para cualquier formato. */
+import { partir, type Trozo } from '#dominio/anatomia/relato.ts';
 import type { ClaseDePieza, Pieza } from '#dominio/prosa/documento.ts';
 import { analizarMarcado } from '#dominio/texto/marcado.ts';
-import { alinear } from './alinear.ts';
+import { alinear, sitiosDe } from './alinear.ts';
 
 export interface Marcas {
   readonly negrita?: boolean;
@@ -51,6 +52,59 @@ export function piezasDeMarcado(texto: string, fuente: string, inicio: number): 
     const ultima = nuevas.at(-1);
     if (ultima !== undefined) cursor = ultima.inicio + ultima.texto.length;
     piezas.push(...nuevas);
+  }
+  return piezas;
+}
+
+/** Una pieza de un texto del que se sabe dónde está cada carácter. Se parte donde el archivo tiene algo que no se ve. */
+export function enSuSitio(pieza: Omit<Pieza, 'inicio'>, sitios: readonly number[]): Pieza[] {
+  const trozos: Pieza[] = [];
+  for (const [indice, caracter] of pieza.texto.split('').entries()) {
+    const inicio = sitios[indice] ?? 0;
+    const ultimo = trozos.at(-1);
+    if (ultimo !== undefined && ultimo.inicio + ultimo.texto.length === inicio)
+      trozos[trozos.length - 1] = { ...ultimo, texto: ultimo.texto + caracter };
+    else trozos.push({ ...pieza, texto: caracter, inicio });
+  }
+  return trozos;
+}
+
+/**
+ * Las piezas de un párrafo del relato de una lámina, que empieza en `inicio` del archivo. No se leen el
+ * destino de un enlace ni la obra que se cita. Con una marca sin cerrar se lee entero como prosa: el error
+ * ya lo señala la prueba de los relatos.
+ *
+ * Aquí no se busca cada palabra, porque lo que mide cada marca se sabe: buscándola, el corchete de `[[x](y)]`
+ * escrito como código se confundía con el del enlace que lo lleva.
+ */
+export function piezasDeRelato(parrafo: string, fuente: string, inicio: number): Pieza[] {
+  let trozos: readonly Trozo[];
+  try {
+    trozos = partir(parrafo);
+  } catch {
+    return piezasDe('texto', parrafo, fuente, inicio);
+  }
+  const sitios = sitiosDe(parrafo, fuente, inicio);
+  const piezas: Pieza[] = [];
+  let cursor = 0;
+  /** Lo que se lee, entre dos marcas de un carácter si no va suelto. */
+  const poner = (clase: Trozo['clase'], texto: string): void => {
+    const marca = clase === 'texto' ? 0 : 1;
+    const pieza = { clase: clase === 'codigo' ? clase : ('texto' as const), texto };
+    const desde = cursor + marca;
+    cursor = desde + texto.length;
+    piezas.push(
+      ...enSuSitio(clase === 'ingles' ? { ...pieza, cursiva: true } : pieza, sitios.slice(desde, cursor)),
+    );
+    cursor += marca;
+  };
+  for (const trozo of trozos) {
+    if (trozo.clase === 'cita') cursor += `{${trozo.obra} ${trozo.lugar}}`.length;
+    else if ('palabras' in trozo) {
+      cursor += '['.length;
+      for (const { clase, texto } of trozo.palabras) poner(clase, texto);
+      cursor += `](${trozo.clase === 'caso' ? 'caso:' : ''}${trozo.id})`.length;
+    } else poner(trozo.clase, trozo.texto);
   }
   return piezas;
 }

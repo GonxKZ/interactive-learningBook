@@ -1,0 +1,54 @@
+{
+  "id": "especializar-y-sobrecargar/figuras",
+  "huella": "af1dd989481e6a6b57b3ad65ef7700b4829df55d0dc47e6e8b7b9bd02108632e",
+  "huellas": {
+    "manifiesto": "683be1156df1a41f688e6ece07cf30a274f35cfec52fbb72432ba80699f0ab23",
+    "archivos": [
+      {
+        "nombre": "anotar.cpp",
+        "huella": "7e5b1bfd445f3d110e3e1c7780b3c64f1e0e13777a612bdea316cc3ed5bfa43a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:44:14.572Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra anotar.cpp -o anotar && ./anotar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una figura de 4 lados\notra cosa\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra anotar.cpp -o anotar && ./anotar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una figura de 4 lados\notra cosa\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLO anotar.cpp -o anotar && ./anotar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una figura de 4 lados\nuna figura de 3 lados\n",
+      "errores": ""
+    },
+    {
+      "id": "con-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DARREGLO anotar.cpp -o anotar && ./anotar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una figura de 4 lados\nuna figura de 3 lados\n",
+      "errores": ""
+    }
+  ]
+}

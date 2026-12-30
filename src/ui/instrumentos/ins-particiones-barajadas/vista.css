@@ -1,0 +1,234 @@
+/* Los servidores en círculo, una línea por pareja y las tres cuentas. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .parejas-ancho {
+    flex: none;
+  }
+
+  .parejas-mesa {
+    display: grid;
+    gap: 0.375rem;
+    font-family: var(--letra-interfaz);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  @container vista (width >= 27rem) {
+    .parejas-mesa {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: 1rem;
+      align-items: center;
+    }
+  }
+
+  /* Con la letra al doble no encoge más, y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .parejas-mesa {
+      min-inline-size: 16rem;
+    }
+  }
+
+  /* — El círculo —————————————————————————————————————————————————————————————————— */
+
+  .parejas-circulo {
+    /* Lo que mide un servidor, y dónde están las líneas. */
+    --servidor: 2.25rem;
+    --lado: 15rem;
+    /* El cuadrado de dentro que no llega a ningún servidor. */
+    --hasta-tocar: calc(0.1465 * var(--lado) + 0.8536 * var(--servidor) + 2px);
+    position: relative;
+    inline-size: var(--lado);
+    block-size: var(--lado);
+    margin-inline: auto;
+  }
+
+  .parejas-circulo[data-cuantos='16'] {
+    --servidor: 1.75rem;
+  }
+
+  @container vista (width >= 27rem) {
+    .parejas-circulo {
+      --lado: 17rem;
+    }
+  }
+
+  .parejas-servidor {
+    position: absolute;
+    display: grid;
+    box-sizing: border-box;
+    place-items: center;
+    inline-size: var(--servidor);
+    block-size: var(--servidor);
+    border: 2px solid var(--tinta);
+    border-radius: 4px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+    inset-block-start: calc(50% + (50% - var(--servidor) / 2) * var(--y));
+    inset-inline-start: calc(50% + (50% - var(--servidor) / 2) * var(--x));
+    translate: -50% -50%;
+  }
+
+  .parejas-servidor[data-caido] {
+    border-style: dashed;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    text-decoration: line-through;
+  }
+
+  .parejas-lineas {
+    position: absolute;
+    inset: var(--hasta-tocar);
+  }
+
+  .parejas-lineas > svg {
+    position: absolute;
+    inset: calc(var(--servidor) / 2 - var(--hasta-tocar));
+    inline-size: calc(var(--lado) - var(--servidor));
+    block-size: calc(var(--lado) - var(--servidor));
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .parejas-lineas path {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .parejas-lineas path[data-quedan='2'] {
+    stroke: var(--linea);
+  }
+
+  .parejas-lineas path[data-quedan='1'] {
+    stroke: var(--acento);
+  }
+
+  .parejas-lineas path[data-quedan='0'] {
+    stroke: var(--tinta);
+    stroke-dasharray: 5 3;
+  }
+
+  /* — Las tres cuentas ————————————————————————————————————————————————————————————————— */
+
+  .parejas-lado {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .parejas-malo {
+    text-align: center;
+  }
+
+  .parejas-cuentas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 0.25rem;
+  }
+
+  .parejas-cuentas > p {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    min-block-size: var(--dedo);
+    white-space: nowrap;
+  }
+
+  .parejas-cuentas i {
+    inline-size: 2.5rem;
+    block-size: 0.375rem;
+    margin-block: 0.125rem;
+  }
+
+  /* Los mismos trazos que en el círculo. */
+  .parejas-cuentas i[data-quedan='0'] {
+    background: repeating-linear-gradient(90deg, var(--tinta) 0 5px, transparent 5px 8px);
+  }
+
+  .parejas-cuentas i[data-quedan='1'] {
+    background: var(--acento);
+  }
+
+  .parejas-cuentas i[data-quedan='2'] {
+    background: var(--linea);
+  }
+
+  .parejas-cuentas b {
+    font-size: 1rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .parejas-cuentas small {
+    font-size: 0.75rem;
+  }
+
+  .parejas-botones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  @container vista (width >= 27rem) {
+    .parejas-malo {
+      text-align: start;
+    }
+
+    .parejas-cuentas {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.125rem;
+    }
+
+    .parejas-cuentas > p {
+      grid-template-columns: 1.5rem 2rem minmax(0, 1fr);
+      gap: 0 0.5rem;
+      align-items: center;
+      justify-items: start;
+      min-block-size: 1.75rem;
+    }
+
+    .parejas-cuentas i {
+      inline-size: 100%;
+    }
+
+    .parejas-botones {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .parejas-botones > button:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .parejas-botones > button {
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.1;
+  }
+
+  .parejas-botones > button[aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .parejas-botones > button:enabled {
+    cursor: pointer;
+  }
+
+  @media (forced-colors: active) {
+    .parejas-servidor[data-caido],
+    .parejas-cuentas i,
+    .parejas-lineas path {
+      forced-color-adjust: none;
+    }
+  }
+}

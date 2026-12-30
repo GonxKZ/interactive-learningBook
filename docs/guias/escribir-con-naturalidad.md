@@ -68,6 +68,8 @@ Algunas tienen un uso técnico correcto: la *clave* de una tabla hash, un *recor
 
 Negar es contenido, y hace falta, en dos casos. Uno es deshacer una confusión que la gente tiene de verdad: «`volatile` no sirve para comunicar hilos». Otro es nombrar la alternativa que se descartó, porque eso es la mitad del porqué: «TCP numera bytes en lugar de segmentos, y así puede reenviar lo perdido cortado de otra forma».
 
+**Discutir con nadie.** *Podría pensarse que, habrá quien diga, alguien objetará.* Vale si la gente lo piensa de verdad y el libro lo contesta. Si la objeción se ha inventado para poder responderla, sobra.
+
 **Las cosas de tres en tres.** *Rápido, seguro y fiable. Más simple, más claro, más mantenible.* Enumera lo que haya: si son dos, dos; si son siete, una lista.
 
 **La sentencia final.** *Y ahí está la diferencia. Esa es la clave. El sitio era bueno; el momento, no.* Cerrar cada párrafo con una frase redonda cansa y suena a anuncio. El párrafo termina cuando se acaba la idea.
@@ -75,6 +77,10 @@ Negar es contenido, y hace falta, en dos casos. Uno es deshacer una confusión q
 **El remate con pregunta.** *¿El resultado? Un desastre. ¿La solución? Paginar.* Eso es un anuncio. Una pregunta de verdad es la que se haría alguien que va siguiendo la explicación, y el libro la contesta razonando o deja que la conteste el lector. Cada capítulo sale de una de esas.
 
 **El ritmo de metrónomo.** Frases todas iguales, de entre ocho y veinte palabras, o telegramas seguidos: *Sin copias. Sin esperas. Sin sorpresas.* Al hablar mezclamos frases largas, que llevan su porqué dentro, con otras cortas. Lee en voz alta: si tropiezas o si suena a tambor, reescribe.
+
+**El mismo recorrido en cada apartado.** Primero qué es, después una cuenta, después qué pasaría si faltara y al final una frase redonda. Cada uno por separado está bien, pero al cuarto el lector ya sabe lo que viene. Empieza cada apartado por lo que tenga de raro.
+
+**Frases seguidas que empiezan igual.** *Este cable abre la fila. Este cable sube a 2,20 V. Este cable lo mueve el controlador.* Se juntan en una o dos.
 
 **Punto y coma por todas partes.** Uno por página ya es bastante. Casi siempre es un punto, o un *porque*.
 
@@ -84,6 +90,7 @@ Negar es contenido, y hace falta, en dos casos. Uno es deshacer una confusión q
 - **Negrita** solo para el término que se está definiendo o para una advertencia de verdad. Varias en un párrafo no destacan nada.
 - **Nada de listas con título en negrita y dos puntos** para contar algo que es un razonamiento. Las listas son para enumerar cosas sueltas.
 - **Títulos como frases**, con mayúscula solo al principio, que digan lo que se aprende. Ni «Ventajas e inconvenientes», ni «Retos y perspectivas», ni «Conclusión».
+- **La primera frase no repite el título.** Debajo de «Por qué se vacía sola» no se empieza diciendo que se vacía sola.
 - **Sin emojis, sin líneas de separación, sin tablas para dos datos.**
 - **Comillas españolas** («así»), y dentro de ellas las “inglesas”.
 - **Sin resumen al final** del capítulo ni del apartado. Quien acaba de leerlo no lo necesita. *En resumen, en conclusión, en definitiva, como hemos visto* no aparecen.

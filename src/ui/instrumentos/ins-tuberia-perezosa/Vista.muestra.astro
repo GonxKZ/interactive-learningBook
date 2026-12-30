@@ -1,0 +1,12 @@
+---
+/** Las escenas de la tubería, cada una como sale en el capítulo. */
+import { mesaDeLaTuberia } from '#dominio/instrumentos/ins-tuberia-perezosa/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-tuberia-perezosa">
+  <h2 id="muestra-ins-tuberia-perezosa">Por dónde pasa cada elemento</h2>
+  {mesaDeLaTuberia.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaTuberia.ficha.id} escena={id} />
+  ))}
+</section>

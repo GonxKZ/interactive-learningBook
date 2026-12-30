@@ -1,0 +1,28 @@
+{
+  "id": "orden-de-evaluacion/llamadas",
+  "huella": "a5c928dc618dd1f647d7e946d99081f79aef02c152c2181ccd2d754aa5208314",
+  "huellas": {
+    "manifiesto": "4bae49188a52e47cfcd7ef8ffdda7258ac4ceda20f47cfacb1ce850f049f9a25",
+    "archivos": [
+      {
+        "nombre": "llamadas.cpp",
+        "huella": "8f07576fac1d5a765b951feb0dd9fe6ab312ba7ea54e1a58fa5c32e3b837a37e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:30:51.860Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do for o in -O0 -O2; do $c -std=c++23 $o llamadas.cpp -o p && echo \"$c $o: $(./p)\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++ -O0: 5\ng++ -O2: 5\nclang++ -O0: 5\nclang++ -O2: 5\n",
+      "errores": ""
+    }
+  ]
+}

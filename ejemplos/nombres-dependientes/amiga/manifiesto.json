@@ -1,0 +1,79 @@
+{
+  "id": "nombres-dependientes/amiga",
+  "titulo": "La función que solo encuentra el argumento",
+  "determinista": true,
+  "archivos": [
+    "repetir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "amiga",
+      "titulo": "Por el argumento, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra repetir.cpp -o repetir && ./repetir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(3, 4)\n(3, 4)"
+        }
+      }
+    },
+    {
+      "id": "amiga-clang",
+      "titulo": "Por el argumento, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra repetir.cpp -o repetir && ./repetir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(3, 4)\n(3, 4)"
+        }
+      }
+    },
+    {
+      "id": "apellido",
+      "titulo": "Con `geo::` delante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAPELLIDO -c repetir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘repetir’ is not a member of ‘geo’"
+      }
+    },
+    {
+      "id": "apellido-clang",
+      "titulo": "Con `geo::` delante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DAPELLIDO -c repetir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no member named 'repetir' in namespace 'geo'"
+      }
+    },
+    {
+      "id": "fuera",
+      "titulo": "Con `geo::` delante y declarada también fuera, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAPELLIDO -DFUERA repetir.cpp -o repetir && ./repetir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(3, 4)\n(3, 4)\n(3, 4)"
+        }
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Con unas llaves, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLLAVES -c repetir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘repetir’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Con unas llaves, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLLAVES -c repetir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'repetir'"
+      }
+    }
+  ]
+}

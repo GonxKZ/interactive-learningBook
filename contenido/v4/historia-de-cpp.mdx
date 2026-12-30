@@ -230,7 +230,7 @@ Si no dices nada, los dos trabajan con C++17, así que la edición se escribe si
 
 En C++20 llegaron a la vez cuatro cosas grandes. Volvieron los conceptos, once años después de que los sacaran, y con ellos entraron los rangos, las <T id="corutina" adelanto="funciones que se pueden parar a medias y seguir más tarde">corutinas</T> y los módulos (<Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito>). La siguiente es <Hito id="ms-2023-cpp23-iso-14882-2024">C++23</Hito>. ISO tardó en publicarla, y por eso su número oficial es ISO/IEC 14882:2024. Las dos tienen su capítulo, <C id="de-cpp20-a-cpp23">Lo que trajeron C++20 y C++23</C>, y C++26 tiene el suyo, <C id="cpp26">Lo que trae C++26</C>.
 
-Señala una edición y verás qué trajo, en qué documento se puede leer gratis y desde cuándo la tienen los compiladores:
+Con todas en fila se puede hacer una prueba. Se coge un programa y, sin tocarle una letra, se compila con una edición y con la siguiente. Al del cerrojo lo has visto empezar a compilar. A otros les pasa al revés, y hay un bucle que con C++20 escribe tres notas y con C++23 no termina nunca. ¿Qué puede haber cambiado en la norma para que un bucle deje de acabar? Toca C++23 en la cinta y búscalo:
 
 <Lamina id="lam-linea-de-las-normas-de-cpp" recorrido="de-una-edicion-a-otra" />
 
@@ -238,7 +238,7 @@ Señala una edición y verás qué trajo, en qué documento se puede leer gratis
 
 <Desarrolla tema="cpp29" />
 
-Ya se puede volver al blog. El comité publica varias veces al año dos documentos, el <T id="borrador-de-trabajo">borrador</T> entero y un informe de los editores que dice qué ha cambiado desde el anterior. En el verano de 2026 salieron estos:
+Ya se puede volver al blog. El comité publica varias veces al año dos documentos, el <T id="borrador-de-trabajo">borrador</T> entero y un informe de los editores que dice qué ha cambiado desde el anterior. Estos son los borradores de la primavera y el verano de 2026. Los dos últimos están en la cinta, uno detrás de otro y con seis semanas entre medias:
 
 | Documento | Fecha | Qué es |
 |---|---|---|
@@ -479,7 +479,21 @@ Clang tiene un aviso hecho para esto. No está en `-Wall` ni en `-Wextra`, y hay
 
 <Salida ejemplo="historia-de-cpp/cambio-callado" paso="aviso" />
 
-GCC 15.2 tiene la misma opción y con este programa se calla. Así que antes de cambiar de edición se compila una vez con Clang y `-Wc++20-compat`. Después se pasan las mismas pruebas con las dos ediciones y se comparan los resultados, porque no todos los cambios tienen su aviso.
+GCC 15.2 tiene la misma opción y con este programa se calla.
+
+De otros cambios no avisa ninguno de los dos. Uno es el del bucle de la cinta, el que con C++23 no terminaba. Entero es así:
+
+<Codigo ejemplo="historia-de-cpp/bucle-que-espera" archivo="candado.cpp" />
+
+Un `std::mutex` es una puerta por la que pasa uno cada vez, y quien la encuentra cerrada espera a que se abra <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.6.4.2.1, párr. 7" />. `Candado` la cierra al crearse y la abre al destruirse. Este programa la cierra dos veces, una para pedir las notas y otra en cada vuelta, y solo funciona si la primera se ha abierto ya cuando llega la segunda.
+
+Eso depende de lo que dure el `Candado(p)` de la cabecera, un objeto al que nadie ha puesto nombre. En C++20 se destruye en cuanto se tiene la lista, antes de la primera vuelta. En C++23 dura lo que dure el bucle <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 7" />. La primera vuelta se encuentra la puerta cerrada y se pone a esperar. Para que se abra tiene que acabar el bucle, y el bucle está esperando.
+
+<Salida ejemplo="historia-de-cpp/bucle-que-espera" paso="veintitres" />
+
+El cambio se hizo para arreglar otro fallo. En `for (char letra : nueva().nombre())`, la función `nueva` devuelve una persona y `nombre`, una referencia al texto que esa persona lleva dentro. Con C++20 la persona se destruye antes de la primera vuelta, y el bucle lee una memoria que ya no es de nadie. Con C++23 sigue ahí hasta la última letra. Al candado le toca pagarlo, y el anexo C lo avisa con un ejemplo casi igual <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.1.4, párr. 1" />.
+
+Así que antes de cambiar de edición se compila una vez con Clang y `-Wc++20-compat`. Después se pasan las mismas pruebas con las dos ediciones y se comparan los resultados. A este bucle no lo descubre ningún aviso de GCC 15.2 ni de Clang 21, y una prueba que no acaba se nota enseguida.
 
 ## Por dónde se empieza a aprender
 

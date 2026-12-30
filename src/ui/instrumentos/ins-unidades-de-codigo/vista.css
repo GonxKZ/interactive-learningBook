@@ -1,0 +1,366 @@
+/*
+ * Un texto en tres lenguajes. Cada fila es una letra y cada columna, un lenguaje, con un cuadro por byte. En una columna
+ * caben cuatro, que es lo más que ocupa una letra. Cada cosa tiene su sitio desde el principio.
+ */
+@layer componentes {
+  .unidades {
+    --columnas: minmax(0, 3.125rem) repeat(3, minmax(0, 1fr));
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: var(--e2);
+    box-sizing: border-box;
+    /* Lo que ocupan nueve letras. Las que pasen de ahí se deslizan. */
+    block-size: calc(min(var(--alto-de-dibujo, 24.25rem), 24.25rem) + 2 * var(--contorno));
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .unidades :is(code, b, i, small) {
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .unidades :is(code, i, .unidades__posicion) {
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+  }
+
+  .unidades svg {
+    inline-size: auto;
+    block-size: 1.25em;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    vertical-align: -0.25em;
+  }
+
+  .unidades__fila {
+    display: grid;
+    grid-template-columns: var(--columnas);
+    column-gap: var(--e1);
+    align-items: stretch;
+  }
+
+  /* El nombre del lenguaje solo hace falta cuando van uno debajo de otro. */
+  .unidades small.unidades__quien {
+    display: none;
+  }
+
+  /* — La cabecera ————————————————————————————————————————————————————————— */
+
+  .unidades__rotulo {
+    align-self: end;
+    color: var(--tinta-secundaria);
+  }
+
+  .unidades__cabeza > .unidades__rotulo {
+    min-block-size: 1.5rem;
+    line-height: 1.5rem;
+  }
+
+  .unidades__lenguaje {
+    display: grid;
+    padding-inline-start: 0.875rem;
+    line-height: 1rem;
+  }
+
+  .unidades__lenguaje > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .unidades__lenguaje > small {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  /* — Las letras —————————————————————————————————————————————————————————— */
+
+  /* Filas enteras: la que no cabe del todo se queda para cuando se deslice. */
+  .unidades__letras {
+    display: grid;
+    grid-auto-rows: 1.5rem;
+    align-content: start;
+    box-sizing: content-box;
+    block-size: round(down, 100%, 1.5rem);
+  }
+
+  .unidades__letra {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .unidades__letra > b {
+    font-size: 0.9375rem;
+  }
+
+  .unidades__letra > code {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Un espacio, o algo que no se ve. */
+  .unidades__letra > b[data-invisible] {
+    inline-size: 0.5rem;
+    block-size: 0.25rem;
+    margin-block-start: 0.375rem;
+    border: solid var(--tinta-secundaria);
+    border-width: 0 var(--trazo) var(--trazo);
+  }
+
+  .unidades__hueco {
+    align-self: center;
+    margin-inline-start: 0.875rem;
+    border-block-end: var(--trazo) dotted var(--linea-firme);
+  }
+
+  .unidades__guardada {
+    position: relative;
+    display: grid;
+    grid-template-columns: 0.75rem minmax(0, 1fr);
+    column-gap: 0.125rem;
+    align-items: center;
+  }
+
+  .unidades__posicion {
+    color: var(--tinta-secundaria);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .unidades__bytes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+  }
+
+  .unidades__bytes > i {
+    position: relative;
+    block-size: 1.125rem;
+    border-radius: 2px;
+    background: var(--acento-suave);
+    color: var(--tinta);
+    text-align: center;
+  }
+
+  /* Los que han cambiado en este paso. En Rust solo es el último. */
+  .unidades__guardada[data-cambiada] .unidades__bytes > i {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .unidades .unidades__bytes > i[data-sobra] {
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea);
+  }
+
+  .unidades .unidades__guardada[data-cambiada] .unidades__bytes > i[data-sobra] {
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+  }
+
+  /* La segunda mitad de un par es otra posición. */
+  .unidades__bytes > i[data-otra]::before {
+    position: absolute;
+    inset-block: -2px;
+    inset-inline-start: -1px;
+    border-inline-start: var(--trazo) solid var(--tinta);
+    content: '';
+  }
+
+  /* — El corte ———————————————————————————————————————————————————————————— */
+
+  .unidades .unidades__bytes > i[data-fuera] {
+    background: none;
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea);
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .unidades__guardada[data-raya]::after,
+  .unidades__bytes > i[data-raya]::after {
+    position: absolute;
+    background: var(--tinta);
+    content: '';
+  }
+
+  .unidades__guardada[data-raya]::after {
+    inset-block-end: calc(var(--trazo-firme) / -2);
+    inset-inline: 0;
+    block-size: var(--trazo-firme);
+  }
+
+  .unidades__bytes > i[data-raya]::after {
+    inset-block: -3px;
+    inset-inline-start: calc(-0.5px - var(--trazo-firme) / 2);
+    inline-size: var(--trazo-firme);
+  }
+
+  .unidades__guardada[data-mal] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
+  }
+
+  /* — Lo que contestan ———————————————————————————————————————————————————————— */
+
+  .unidades__respuestas > .unidades__fila {
+    min-block-size: 1.5rem;
+    border-block-start: var(--trazo) dotted var(--linea-firme);
+    line-height: 1.5rem;
+  }
+
+  .unidades__respuestas > .unidades__fila[data-cual='corte'] {
+    min-block-size: 2.25rem;
+    line-height: 1.125rem;
+  }
+
+  .unidades__fila[data-cual='corte'] > :is(.unidades__rotulo, .unidades__respuesta) {
+    align-self: center;
+  }
+
+  .unidades__respuesta {
+    padding-inline-start: 0.875rem;
+  }
+
+  .unidades__respuesta > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .unidades__fila[data-cual='corte'] > .unidades__respuesta {
+    min-block-size: 1.5rem;
+  }
+
+  .unidades__respuesta > .unidades__hueco {
+    display: block;
+    margin-inline-start: 0;
+    padding-block-start: 0.75rem;
+  }
+
+  .unidades__fila[data-cual='corte'] > .unidades__respuesta > b {
+    font-family: var(--letra-codigo);
+    font-weight: normal;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .unidades__respuesta[data-mal] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, transparent 4px 8px);
+  }
+
+  /* En un teléfono caben justas las nueve filas de la escena, porque la cabecera y el corte van más apretados. */
+  @container vista (max-width: 27.99rem) {
+    .unidades {
+      gap: 0.1875rem;
+    }
+
+    .unidades__lenguaje {
+      line-height: 0.875rem;
+    }
+
+    /* El margen de la lista, donde se dibuja el contorno de lo tocado, no le quita sitio al rótulo. */
+    .unidades__cabeza {
+      position: relative;
+      z-index: 1;
+    }
+
+    .unidades__respuestas > .unidades__fila[data-cual='corte'] {
+      min-block-size: 2rem;
+      line-height: 0.9375rem;
+    }
+  }
+
+  @container vista (min-width: 28rem) {
+    .unidades {
+      --columnas: minmax(0, 5rem) repeat(3, minmax(0, 1fr));
+      font-size: 0.8125rem;
+    }
+
+    .unidades__fila {
+      column-gap: var(--e3);
+    }
+
+    .unidades__letra {
+      grid-template-columns: 1.75rem minmax(0, 1fr);
+    }
+
+    .unidades__letra > b {
+      font-size: 1.0625rem;
+    }
+  }
+
+  /* En media página, el número de cada letra se queda en su ficha. */
+  @container vista (max-width: 16.99rem) {
+    .unidades {
+      --columnas: minmax(0, 1.5rem) repeat(3, minmax(0, 1fr));
+    }
+
+    .unidades__cabeza > .unidades__rotulo {
+      font-size: 0.6875rem;
+    }
+
+    .unidades__letra > code {
+      display: none;
+    }
+
+    .unidades__respuestas {
+      --columnas: minmax(0, 3.125rem) repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, cada letra lleva debajo a los tres lenguajes, con su nombre. */
+  @container vista (max-width: 12rem) {
+    .unidades,
+    .unidades__respuestas {
+      --columnas: minmax(0, 1fr);
+    }
+
+    .unidades {
+      display: block;
+      block-size: calc(var(--alto-de-dibujo, 24rem) + 2 * var(--contorno));
+      font-size: 0.6875rem;
+    }
+
+    .unidades__letra > code {
+      display: block;
+    }
+
+    .unidades__lenguaje {
+      grid-template-columns: 3.125rem minmax(0, 1fr);
+      align-items: baseline;
+      min-block-size: 1.5rem;
+      padding-inline-start: 0;
+    }
+
+    .unidades small.unidades__quien {
+      display: block;
+      text-align: start;
+    }
+
+    .unidades .unidades__letras {
+      grid-auto-rows: auto;
+      block-size: auto;
+      margin: var(--e2) 0;
+      padding: 0;
+      overflow: visible;
+      background: none;
+    }
+
+    .unidades__guardada {
+      grid-template-columns: 2.375rem 0.75rem minmax(0, 1fr);
+      min-block-size: 1.5rem;
+    }
+
+    .unidades__respuesta {
+      display: grid;
+      grid-template-columns: 3.125rem minmax(0, 1fr);
+      padding-inline-start: 0;
+    }
+
+    .unidades__hueco {
+      display: none;
+    }
+  }
+}

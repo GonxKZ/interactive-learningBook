@@ -1,8 +1,8 @@
 {
   "id": "corutinas/la-misma-tabla",
-  "huella": "f34bcf79584a405425fb8e5df9144aca2691eed7ace7fb96fdb08be6deb2ab01",
+  "huella": "44ce9d1d016b81e1d168eff83b36da25379a63d7e3ce04a5f4f2c3a1b30f0a12",
   "huellas": {
-    "manifiesto": "cf27ccb0bdfc85b52f4cb67ee25333de71085ffcd17e5887b8a40b7db4b92591",
+    "manifiesto": "11d5514066c98202098426e1e578f973bb04c8275c6702bdd3cbb95adfaceccf",
     "archivos": [
       {
         "nombre": "tabla.py",
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "sin_guardar.c",
-        "huella": "a656f8593b2b863e4a0daa1fec6458a478bdf62055f3eab3f3094d862b3e4518"
+        "huella": "19d236718d69e2d513ae642942f275ff69e9fec5205bf754d8c3ce6b0048494b"
       },
       {
         "nombre": "corutina.h",
@@ -49,12 +49,20 @@
         "huella": "d309460e2a8d73240e30fd716ffd4902dae74316546a35c3dc7bc36cf4352660"
       },
       {
+        "nombre": "sin_apuntar.c",
+        "huella": "bb88c29c5bd0553710d4e8606da91cb9df3cf274f4178cd0dd89c9d0084c9391"
+      },
+      {
         "nombre": "Tabla.java",
         "huella": "349ddee7c65e1bbda19e780208dec09f47caeb169e676b6f33191205a486b1e5"
       },
       {
         "nombre": "Clavada.java",
         "huella": "6b34aa090f23c9c621f3ebffa5c70f55748369423942eaa78e3e4588787cc8d2"
+      },
+      {
+        "nombre": "Soltada.java",
+        "huella": "0c7284b9f1059c0d9d4327aa23e5693247be30e52ae0f385146a1e05796c3e0b"
       },
       {
         "nombre": "tabla.cpp",
@@ -66,7 +74,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-30T15:14:44.747Z",
+  "ejecutado": "2026-12-30T16:31:49.201Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -85,6 +93,14 @@
       "codigoDeSalida": null,
       "senal": "SIGSEGV",
       "salida": "cuenta para con un 2\nal seguir, i vale 7\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-pisar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 sin_guardar.c -o sin_guardar && ./sin_guardar sin-llamar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta para con un 2\nal seguir, i vale 2\ncuenta para con un 2\nal seguir, i vale 2\n",
       "errores": ""
     },
     {
@@ -168,6 +184,14 @@
       "errores": ""
     },
     {
+      "id": "sin-apuntar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 sin_apuntar.c -o sin_apuntar && ./sin_apuntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "para: estado 0, fila 0, estado 1, i 0\npara: estado 0, fila 0, estado 1, i 0\npara: estado 0, fila 0, estado 1, i 0\npara: estado 0, fila 0, estado 1, i 0\n",
+      "errores": ""
+    },
+    {
       "id": "java",
       "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Tabla.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED -Xint Tabla 5",
       "codigoDeSalida": 0,
@@ -189,6 +213,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "no se ha parado: Pinned: NATIVE\n  onPinned\n  onPinned0\n  cuenta\n  <clinit>\n  tabla\n  run\n  main\n",
+      "errores": ""
+    },
+    {
+      "id": "soltar-java",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Soltada.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Soltada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "después de acabar una, finally ejecutados: 1\ndespués de soltar otra a medias, los mismos: 1\n",
       "errores": ""
     },
     {

@@ -13,8 +13,10 @@
     "borrador.c",
     "soltarla.c",
     "a_mano.c",
+    "sin_apuntar.c",
     "Tabla.java",
     "Clavada.java",
+    "Soltada.java",
     "tabla.cpp",
     "tabla.rs"
   ],
@@ -26,6 +28,17 @@
       "espera": {
         "clase": "muere-por",
         "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "sin-pisar",
+      "titulo": "Lo mismo, sin que `main` llame a nadie entre medias",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 sin_guardar.c -o sin_guardar && ./sin_guardar sin-llamar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al seguir, i vale 2"
+        }
       }
     },
     {
@@ -139,6 +152,17 @@
       }
     },
     {
+      "id": "sin-apuntar",
+      "titulo": "Lo que pasa si `tabla` vuelve sin apuntar por dónde iba",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 sin_apuntar.c -o sin_apuntar && ./sin_apuntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "para: estado 0, fila 0, estado 1, i 0\npara: estado 0, fila 0, estado 1, i 0"
+        }
+      }
+    },
+    {
       "id": "java",
       "titulo": "Los marcos que guarda Java en cada parada, sin compilar",
       "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Tabla.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED -Xint Tabla 5",
@@ -168,6 +192,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "no se ha parado: Pinned: NATIVE"
+        }
+      }
+    },
+    {
+      "id": "soltar-java",
+      "titulo": "Soltar una continuación de Java que estaba a medias",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Soltada.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Soltada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "los mismos: 1"
         }
       }
     },

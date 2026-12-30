@@ -5,11 +5,12 @@ static void *en_main[5], *en_cuenta[5];
 
 static void cuenta(void) {
     for (volatile int i = 0; i < 3; i++) {
-        if (i == 2 && __builtin_setjmp(en_cuenta) == 0) {
+        if (i < 2) continue;                   // las dos primeras vueltas no paran
+        if (__builtin_setjmp(en_cuenta) == 0) {
             printf("cuenta para con un %d\n", i);
             __builtin_longjmp(en_main, 1);     // vuelve a main y deja su marco donde estaba
         }
-        if (i > 2) printf("al seguir, i vale %d\n", i);
+        printf("al seguir, i vale %d\n", i);
     }
 }
 
@@ -22,9 +23,10 @@ static void otra(void) {                       // una función cualquiera, que u
     for (int k = 0; k < 40; k++) suyas[k] = 7;
 }
 
-int main(void) {
+int main(int palabras, char **) {
+    static int seguidas;                       // esta no está en la pila
     setvbuf(stdout, NULL, _IONBF, 0);
     if (__builtin_setjmp(en_main) == 0) tabla();
-    otra();
-    __builtin_longjmp(en_cuenta, 1);
+    if (palabras == 1) otra();
+    if (seguidas++ < 2) __builtin_longjmp(en_cuenta, 1);
 }

@@ -158,7 +158,7 @@ export const ATRILES = {
     material: 'carton',
     x: 11.1,
     z: -7.6,
-    ancho: 3.4,
+    ancho: 3.7,
   },
   cargador: {
     maquina: 'ordenador',
@@ -246,9 +246,9 @@ export const ATRILES = {
     pieza: 'chip/perifericos',
     nombre: 'periféricos',
     material: 'aluminio',
-    x: 8.5,
+    x: 8.1,
     z: -0.9,
-    ancho: 6,
+    ancho: 7.2,
   },
   mpu: {
     maquina: 'chip',
@@ -364,7 +364,7 @@ export function hueco(luz: number): readonly Solido[] {
     lado('derecha', [ancho / 2, 0], [borde, borde, fondo]),
     caja('hueco/nadie', 'chip', sobre('chip', x, z), [ancho - 1, 0.02, fondo - 1], 'laca', {
       tono: 0.3,
-      impresos: [{ texto: 'nadie', en: [0, 0], cuerpo: 1.4, tinta: 'claro' }],
+      impresos: [{ texto: 'nadie', en: [0.8, -0.1], cuerpo: 2, tinta: 'claro' }],
     }),
   ];
 }

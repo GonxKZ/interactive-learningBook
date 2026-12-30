@@ -352,7 +352,7 @@ const mpu = ({ region }: EstadoDeLasDos): readonly Solido[] => [
       ]),
 ];
 
-const PALABRAS = { x: -0.7, z: -8.1, ancho: 3.8, fondo: 2.2 } as const;
+const PALABRAS = { x: -0.7, z: -8.1, ancho: 4, fondo: 2.2, cuerpo: 0.79 } as const;
 
 /** Lo que hay grabado en la primera hoja de la flash, y las dos palabras con las que empieza. */
 function grabado({ grabado: que, trabajan }: EstadoDeLasDos): readonly Solido[] {
@@ -384,12 +384,16 @@ function grabado({ grabado: que, trabajan }: EstadoDeLasDos): readonly Solido[] 
         giro: [FILA.grados, 0, 0],
         luz: trabajan.includes('dos-palabras') ? 0.6 : 0,
         impresos:
-          que === 'nada' ? [] : [letra('20002000', 0.68, [0, -0.45]), letra('0800008D', 0.68, [0, 0.45])],
+          que === 'nada'
+            ? []
+            : [letra('20002000', PALABRAS.cuerpo, [0, -0.48]), letra('0800008D', PALABRAS.cuerpo, [0, 0.48])],
         ...mas,
       },
     ),
   ];
 }
+
+const PATA = { x: 12.35, z: -0.9 } as const;
 
 /** La luz que hay en la pata 5. */
 const luzDeLaPata = (encendida: boolean): readonly Solido[] => [
@@ -397,7 +401,7 @@ const luzDeLaPata = (encendida: boolean): readonly Solido[] => [
     id: 'pata/pie',
     pieza: 'chip/perifericos',
     forma: 'cilindro',
-    en: sobre('chip', 12.2, -0.9),
+    en: sobre('chip', PATA.x, PATA.z),
     mide: [1.1, 0.5, 1.1],
     material: 'aluminio',
   },
@@ -405,7 +409,7 @@ const luzDeLaPata = (encendida: boolean): readonly Solido[] => [
     id: 'pata/luz',
     pieza: 'chip/perifericos',
     forma: 'esfera',
-    en: sobre('chip', 12.2, -0.9, 0.45),
+    en: sobre('chip', PATA.x, PATA.z, 0.45),
     mide: [1, 1, 1],
     material: encendida ? 'oro' : 'vidrio',
     tono: encendida ? 0.6 : 0,
@@ -464,8 +468,8 @@ const PUNTOS: Readonly<Record<Exclude<Sitio, Atril>, readonly V3[]>> = {
     sobre('ordenador', FUNCION.x + FUNCION.ancho / 2, FUNCION.z - 0.6, FUNCION.y + 0.2),
   ],
   'dos-palabras': [
-    sobre('chip', PALABRAS.x - PALABRAS.ancho / 2, PALABRAS.z, 2.2),
-    sobre('chip', PALABRAS.x + PALABRAS.ancho / 2, PALABRAS.z, 2.2),
+    sobre('chip', PALABRAS.x - PALABRAS.ancho / 2 - 0.15, PALABRAS.z, 2.2),
+    sobre('chip', PALABRAS.x + PALABRAS.ancho / 2 + 0.15, PALABRAS.z, 2.2),
   ],
   pasillo: [sobre('ordenador', 3.5, 1, 1.35)],
   'pasillo-del-chip': [sobre('chip', 3.8, -0.9, 0.5)],

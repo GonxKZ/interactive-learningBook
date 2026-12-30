@@ -5,6 +5,8 @@ const FORK = '03-especificacion-2025-man-man2_fork';
 const EXEC = '03-especificacion-2025-man-man2_execve';
 const SENALES = '03-especificacion-2025-man-man7_signal';
 const ESTADO = '03-especificacion-2025-man-man5_proc_pid_status';
+const LIMITES = '03-especificacion-2025-man-man2_getrlimit';
+const NORMA_DE_C = '04-especificacion-2024-wg14-c23-n3220';
 
 const lamina: Lamina = {
   id: 'lam-anatomia-de-un-proceso',
@@ -12,14 +14,28 @@ const lamina: Lamina = {
   pregunta: '¿Dónde está la palabra cuando `printf` ya ha vuelto y el archivo sigue vacío?',
   omite: [
     'Los tamaños no están a escala. El búfer son 4096 bytes y la biblioteca de C pasa de dos millones.',
-    'En la memoria faltan el cargador y unas páginas pequeñas que pone el núcleo. No cambian nada de lo que se cuenta aquí.',
-    'La ficha junta lo que en Linux está repartido en varios `struct`, y solo lleva los campos que nombra el capítulo.',
-    'De los registros se dibujan dos. En x86-64 hay dieciséis de uso general, el contador de programa, las banderas y los vectoriales.',
+    'En la memoria faltan el cargador, unas páginas pequeñas que pone el núcleo y, debajo de `main`, las dos funciones de la biblioteca que la han llamado.',
+    'La pila crece en el dibujo hacia delante. En la memoria crece hacia las direcciones bajas.',
+    'La ficha junta lo que en Linux está repartido en varios `struct`. De la del hijo se ven seis de las nueve tarjetas, y de las 64 señales, veinte.',
+    'De los registros se dibujan tres. En x86-64 hay dieciséis de uso general, el de la instrucción siguiente, el de las banderas y los vectoriales.',
+    'Hay un solo procesador, para que se vea el cambio de turno. Con dos, el padre y el hijo podrían estar en marcha a la vez.',
   ],
   fuentes: [
-    { recurso: XV6, lugar: '§1.2, §2.5 y §2.7' },
-    { recurso: FORK, lugar: '«DESCRIPTION»' },
+    { recurso: XV6, lugar: '§1.1 a §1.4, §2.5, §2.7, §3.1, §4.2, §4.4, §6.1, §9.4 y §10.13' },
+    { recurso: '03-paper-1974-ritchie-unix-1974', lugar: '§5, pág. 370' },
+    { recurso: FORK, lugar: '«DESCRIPTION» y «ERRORS»' },
     { recurso: EXEC, lugar: '«Effect on process attributes»' },
+    {
+      recurso: SENALES,
+      lugar: '«Signal dispositions», «Execution of signal handlers» y «Standard signals»',
+    },
+    { recurso: ESTADO, lugar: '«State» y «Uid, Gid»' },
+    { recurso: LIMITES, lugar: '«DESCRIPTION»' },
+    { recurso: '03-especificacion-2025-man-man2_brk', lugar: '«DESCRIPTION»' },
+    { recurso: '04-especificacion-2025-man3-mallopt', lugar: '«M_TOP_PAD»' },
+    { recurso: NORMA_DE_C, lugar: '§5.1.2.3.4, §7.23.3 y §7.24.4.4' },
+    { recurso: 'system-v-2025-amd64-psabi', lugar: '§3.2.2, págs. 22 y 23, y apéndice A.2.1, pág. 146' },
+    { recurso: '03-libro-2010-tlpi-04', lugar: '§4.3.1, pág. 74, y §4.7, pág. 83' },
   ],
   piezas: [
     {
@@ -38,11 +54,10 @@ const lamina: Lamina = {
       padre: 'memoria',
       nombre: 'Las instrucciones de `hola`',
       categoria: 'implementacion',
-      queEs: 'El programa, traído del archivo ejecutable. `main` son unas pocas.',
+      queEs: 'El programa, traído del archivo ejecutable. Las de `main` son una docena.',
       porQue: 'El procesador solo ejecuta lo que está en la memoria.',
       detalle: [
-        'Aquí no hay ningún rastro de la palabra repetida. Son una llamada a `puts`, otra a `fork` y otra a `wait`.',
-        'Están marcadas de solo lectura, y por eso todos los procesos que ejecutan `hola` a la vez pueden usar las mismas páginas.',
+        'De la palabra repetida no hay aquí ningún rastro. Las tres llamadas son a `puts`, a `fork` y a `wait`, porque el compilador cambia por `puts` un `printf` que no tiene nada que rellenar y acaba en salto de línea.',
       ],
       capitulo: 'del-archivo-al-proceso',
     },
@@ -79,7 +94,7 @@ const lamina: Lamina = {
           matiz: 'las cuatro letras y el salto de línea',
         },
       ],
-      cita: { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§7.23.3, párrs. 3 y 7' },
+      cita: { recurso: NORMA_DE_C, lugar: '§7.23.3, párrs. 3 y 7' },
     },
     {
       id: 'memoria/biblioteca',
@@ -87,7 +102,7 @@ const lamina: Lamina = {
       nombre: 'La biblioteca de C',
       categoria: 'implementacion',
       queEs: 'El código de `printf`, `fork`, `exit` y las demás, con sus propias variables.',
-      porQue: 'Hablar con el núcleo es incómodo y distinto en cada sistema. Esto lo hace por ti.',
+      porQue: 'Con ella, `hola.c` dice qué quiere imprimir y no cómo se le pide a este núcleo.',
       sinElla: '`hola` no tendría a quién llamar.',
       termino: 'biblioteca-estandar',
     },
@@ -157,7 +172,7 @@ const lamina: Lamina = {
       ingles: 'process control block',
       categoria: 'implementacion',
       queEs: 'Lo que el núcleo apunta de este proceso.',
-      porQue: 'El procesador se reparte. Hay que poder parar a uno y seguirlo más tarde.',
+      porQue: 'El procesador se reparte, y hay que poder parar un programa y seguirlo más tarde.',
       sinElla: 'El núcleo no sabría que `hola` existe.',
       cita: { recurso: XV6, lugar: '§2.5, págs. 26 y 27' },
     },
@@ -195,6 +210,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Aquí se copian los registros cada vez que el programa deja el procesador.',
       porQue: 'El siguiente va a usar los mismos, y borraría lo que hubiera.',
+      sinElla: 'Al devolverle el turno no se sabría por dónde iba.',
       capitulo: 'hilos',
     },
     {
@@ -222,7 +238,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Un tope para cada recurso.',
       porQue: 'Un programa con un error podría dejar sin memoria o sin procesos a todos los demás.',
-      cita: { recurso: '03-especificacion-2025-man-man2_getrlimit', lugar: '«DESCRIPTION»' },
+      cita: { recurso: LIMITES, lugar: '«DESCRIPTION»' },
     },
     {
       id: 'ficha/senales',
@@ -240,7 +256,7 @@ const lamina: Lamina = {
       nombre: 'Su carpeta',
       categoria: 'implementacion',
       queEs: 'Por dónde se empieza a buscar un nombre que no lleva una barra delante.',
-      porQue: 'Escribir la ruta entera cada vez sería insufrible.',
+      porQue: 'Casi nunca se escribe la ruta entera, y hay que saber desde dónde se busca.',
     },
     {
       id: 'ficha/descriptores',
@@ -307,6 +323,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'El byte 0. Todavía no se ha escrito nada.',
       porQue: 'Cada `write` empieza donde acabó el anterior.',
+      sinElla: 'Habría que decir en cada `write` a qué byte va.',
     },
     {
       id: 'archivo',
@@ -383,6 +400,12 @@ const lamina: Lamina = {
       explicacion: 'Cuando se vacíe, sus cinco bytes saldrán con un `write(1, …)`.',
     },
     {
+      tipo: 'alimenta',
+      desde: 'memoria/biblioteca',
+      hacia: 'registros/resultado',
+      explicacion: 'Aquí deja `printf` los bytes que dice haber escrito.',
+    },
+    {
       tipo: 'traduce',
       desde: 'ficha/tablas',
       hacia: 'memoria',
@@ -422,7 +445,8 @@ const lamina: Lamina = {
       tipo: 'controla',
       desde: 'ficha/senales',
       hacia: 'registros/siguiente',
-      explicacion: 'Si hay una pendiente con manejador, el programa sigue por él y no por donde iba.',
+      explicacion:
+        'Si llega una para la que el programa tiene una función preparada, lo siguiente es esa función.',
     },
     {
       tipo: 'controla',
@@ -471,6 +495,36 @@ const lamina: Lamina = {
       desde: 'archivo-abierto',
       hacia: 'archivo',
       explicacion: 'Puede haber varias fichas de estas para un mismo archivo, cada una con su posición.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'hijo',
+      hacia: 'ficha',
+      explicacion: 'De aquí saldrán su carpeta, su dueño y sus límites.',
+    },
+    {
+      tipo: 'copia',
+      desde: 'hijo/registros',
+      hacia: 'registros',
+      explicacion: 'Cuando nazca, con un 0 en `rax`.',
+    },
+    {
+      tipo: 'copia',
+      desde: 'hijo/memoria',
+      hacia: 'memoria',
+      explicacion: 'Con el búfer y la palabra dentro.',
+    },
+    {
+      tipo: 'copia',
+      desde: 'hijo/descriptores',
+      hacia: 'ficha/descriptores',
+      explicacion: 'Las mismas filas, con los mismos números.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'hijo/descriptores',
+      hacia: 'archivo-abierto',
+      explicacion: 'Su fila 1 llevará a la misma ficha que la del padre.',
     },
   ],
   recorridos: [
@@ -796,7 +850,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'ficha/senales',
-          texto: 'Se olvidan los manejadores, que eran funciones del programa anterior.',
+          texto:
+            'Se olvidan las funciones que `hola` tuviera preparadas para las señales, porque se han ido con su memoria.',
         },
         {
           pieza: 'ficha/carpeta',
@@ -897,12 +952,12 @@ const lamina: Lamina = {
         },
         {
           pieza: 'ficha/senales',
-          texto: 'El núcleo pone el bit de la 2, `SIGINT`. `hola` no se ha enterado todavía.',
+          texto: 'El núcleo enciende la casilla de la 2, `SIGINT`. `hola` no se ha enterado todavía.',
         },
         {
           pieza: 'ficha/estado',
           texto:
-            'El bit se mira cuando toca volver al programa. Como `hola` no dijo qué hacer con esta señal, se acaba ahí.',
+            'Las casillas se miran cuando toca volver al programa. Como `hola` no dijo qué hacer con esta señal, se acaba ahí.',
         },
         {
           pieza: 'memoria',
@@ -937,7 +992,7 @@ const lamina: Lamina = {
     },
     {
       id: 'con-un-manejador',
-      titulo: 'Una señal con manejador',
+      titulo: 'Una señal que `hola` sabe atender',
       pasos: [
         {
           pieza: 'ficha/senales',
@@ -988,7 +1043,7 @@ const lamina: Lamina = {
         {
           pieza: 'ficha/senales',
           texto:
-            'Le manda la 11, `SIGSEGV`, la misma que a quien sigue un puntero perdido, y el proceso se acaba.',
+            'El núcleo manda la 11, `SIGSEGV`, la misma que cuando se sigue un puntero perdido, y el proceso se acaba.',
         },
       ],
     },

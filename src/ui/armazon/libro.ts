@@ -41,7 +41,18 @@ const PARADA = 90;
 /** Lo que hay que llevar el dedo para salir del capítulo, en anchos de página. */
 const SALIR = 0.2;
 /** Lo que se mueve con el dedo por su cuenta. Un enlace no: deslizar desde él también pasa la página. */
-const AJENOS = '[data-pieza], .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
+const AJENOS =
+  '[data-pieza]:not(.relato), .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
+
+/**
+ * El enlace, el botón o la lengüeta que se ve debajo de una esquina. En un teléfono la esquina pisa el final del texto, y
+ * lo que se ve ahí se tiene que poder tocar. Para pasar la hoja del libro queda el resto de la esquina, y tirar de ella.
+ */
+function debajoDe(agarre: HTMLElement, { clientX, clientY }: MouseEvent): HTMLElement | null {
+  const debajo = document.elementsFromPoint(clientX, clientY).find((uno) => !agarre.contains(uno));
+  const suyo = debajo?.closest('a[href], button:not(:disabled), summary');
+  return suyo instanceof HTMLElement ? suyo : null;
+}
 
 interface Vuelo {
   /** `avance` va de 0, en la página derecha, a 1, en la izquierda. La primera vez, además, monta la hoja. */
@@ -126,8 +137,11 @@ export function abrirLibro(libro: HTMLElement): void {
       total,
       Math.max(1, Math.floor((x - paginas.getBoundingClientRect().left + paginas.scrollLeft) / ancho) + 1),
     );
-  const paginaDe = (elemento: Element | Range): number | null => {
-    const caja = [...elemento.getClientRects()].find(({ width, height }) => width + height > 0);
+  /** El sitio de algo. Lo que no cabe en una lámina queda tapado a su derecha, a la altura de otra página: vale el de ella. */
+  const suSitio = (algo: Element | Range): Element | Range =>
+    algo instanceof Element ? (algo.closest('[data-caja]') ?? algo) : algo;
+  const paginaDe = (algo: Element | Range): number | null => {
+    const caja = [...suSitio(algo).getClientRects()].find(({ width, height }) => width + height > 0);
     return caja === undefined ? null : paginaEn(caja.left);
   };
 
@@ -608,6 +622,14 @@ export function abrirLibro(libro: HTMLElement): void {
     );
     agarre.addEventListener('click', (evento) => {
       if (evento.detail !== 0 && !posado) return;
+      const suyo = evento.detail === 0 ? null : debajoDe(agarre, evento);
+      if (suyo !== null && paginas.contains(suyo)) {
+        // Como al tocarlo sin nada encima, también se lleva el foco. Si se quedara en algo de más atrás, al girar el
+        // teléfono se volvería allí.
+        suyo.focus({ preventScroll: true });
+        suyo.click();
+        return;
+      }
       const { top } = hojasDelLibro.getBoundingClientRect();
       // Con el teclado no hay altura: se pasa por la esquina de abajo.
       pasar(paso, evento.detail === 0 ? undefined : (evento.clientY - top) / alto);
@@ -639,7 +661,7 @@ export function abrirLibro(libro: HTMLElement): void {
   });
 
   // — Lo que mueve el navegador por su cuenta: enlaces, búsqueda y foco ——————————————
-  /** Mientras el foco lo pone el libro: ya está yendo a esa página, y con su hoja. */
+  /** Mientras el foco lo pone el libro, que ya sabe a qué página va. */
   let enfocando = false;
   document.addEventListener('click', (evento) => {
     if (evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey)
@@ -663,7 +685,7 @@ export function abrirLibro(libro: HTMLElement): void {
   paginas.addEventListener('focusin', ({ target }) => {
     if (vuelo !== null || enfocando || !(target instanceof HTMLElement) || target === paginas) return;
     // Lo que empieza en la hoja anterior y sigue en esta ya se ve: volver a su principio quitaría lo que se ha tocado.
-    const asoma = [...target.getClientRects()].some(
+    const asoma = [...suSitio(target).getClientRects()].some(
       ({ left, width, height }) => width + height > 0 && pliegoDe(paginaEn(left), hojas) === pagina,
     );
     if (asoma) {
@@ -695,7 +717,10 @@ export function abrirLibro(libro: HTMLElement): void {
     vuelo?.acabar(cumplida(vuelo));
     const deOtroTamano = cambiaDeTamano || haCambiado();
     cambiaDeTamano = false;
+    // Si una lámina cambia de sitio, aquí se le devuelve el foco, y las páginas ya son otras. A cuál se va lo dice la marca.
+    enfocando = true;
     componer();
+    enfocando = false;
     if (buscado instanceof HTMLElement) soloElPrincipio(buscado);
     // La marca se queda como está: si se moviera al principio de la página nueva, girar el teléfono y
     // volver a girarlo iría llevando la lectura hacia atrás. La de una página en blanco solo sirve si todo ha cambiado

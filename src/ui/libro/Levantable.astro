@@ -248,17 +248,20 @@ const partesDe = (id: string): string | undefined => {
           <ol>
             {pasos.map(({ pieza, texto }) => (
               <li>
-                <button type="button" data-paso data-de={pieza} data-nombre={enLlano(piezaDe(pieza).nombre)}>
+                {/* Un botón no se parte entre dos hojas. Un enlace sí, y un paso puede no caber en una. */}
+                <a
+                  href={`#${lamina.id}-${id}`}
+                  data-paso
+                  data-de={pieza}
+                  data-nombre={enLlano(piezaDe(pieza).nombre)}
+                >
                   <Marcado texto={texto} />
-                </button>
+                </a>
               </li>
             ))}
           </ol>
         </article>
       ))}
-      <button type="button" class="vuelta" hidden>
-        sigue
-      </button>
     </div>
     <p class="dicho" role="status"></p>
     {plano && (

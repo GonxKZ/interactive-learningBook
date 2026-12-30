@@ -46,6 +46,7 @@ interface Sitio {
    * lámina puesta lo de detrás sigue a la misma altura de la suya.
    */
   readonly vacios: number;
+  readonly blanco: number;
 }
 
 /** Un párrafo que se parte, y qué letras suyas pasan al otro lado. */
@@ -226,7 +227,7 @@ function alFinalDe(
     if (bloque === undefined || !sePuedePartir(pasa)) return null;
     // Con su primera mitad se queda lo que va con él, como su título.
     const parte = porDondeAcaba(pasa, pagina, caeEn);
-    if (parte !== null) return { bloque, lugar: ultimo, parte, pagina, vacios: 0 };
+    if (parte !== null) return { bloque, lugar: ultimo, parte, pagina, vacios: 0, blanco: 0 };
   }
   // Lo que va con lo que pasa se va también.
   for (let lugar = ultimo; ; lugar -= 1) {
@@ -234,11 +235,11 @@ function alFinalDe(
     if (bloque?.hasta !== pagina) return null;
     if (!seVaConLoSiguiente(bloque.elemento)) {
       const yaAcababa = lugar === ultimo && !empezado;
-      return { bloque, lugar, parte: null, pagina, vacios: yaAcababa ? 0 : libres(bloque) };
+      return { bloque, lugar, parte: null, pagina, vacios: yaAcababa ? 0 : libres(bloque), blanco: libres(bloque) };
     }
     const parte = antes !== undefined && sePuedePartir(bloque) ? susDosUltimos(bloque, pagina, caeEn) : null;
     if (antes !== undefined && parte !== null)
-      return { bloque: antes, lugar: lugar - 1, parte, pagina, vacios: libres(bloque) + 2 };
+      return { bloque: antes, lugar: lugar - 1, parte, pagina, vacios: libres(bloque) + 2, blanco: libres(bloque) + 2 };
   }
 }
 
@@ -264,7 +265,10 @@ const antesDe = (algo: Node, bloques: readonly Bloque[]): number =>
 
 /** Alejarla una página de donde se la nombra se nota tanto como dejar dos renglones en blanco. */
 const ALEJARLA = 2;
-const cuesta = ({ pagina, vacios }: Sitio): number => vacios + ALEJARLA * pagina;
+const cuesta = ({ pagina, vacios, blanco }: Sitio): number => {
+  const manera: unknown = Reflect.get(globalThis, 'MANERA');
+  return (manera === 'cerca' ? 0 : manera === 'lleno' ? blanco : vacios) + ALEJARLA * pagina;
+};
 
 /**
  * Del que más conviene al que menos. Delante de donde la puso el autor, para que no salga antes de que se la nombre, y ahí,
@@ -381,6 +385,7 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
     cada: number,
     anterior: Node | null = null,
   ): { readonly bloques: readonly Bloque[]; readonly primero: number; readonly sitios: readonly Sitio[] } => {
+    Reflect.set(globalThis, 'MEDIDAS', Number(Reflect.get(globalThis, 'MEDIDAS') ?? 0) + 1);
     const bloques = medirBloques(paginas, ancho);
     const primero = anterior === null ? 0 : antesDe(anterior, bloques);
     const sitios = finales(bloques, cada, caeEn, paginas).filter(({ lugar }) => lugar >= primero);

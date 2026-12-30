@@ -59,7 +59,7 @@ for (const capitulo of ['raii', 'memoria-virtual'])
         const suyos = cambios.flatMap(({ target, attributeName }) => {
           if (!(target instanceof Element)) return [];
           if (target.matches('.paginas') && attributeName === 'data-compuesto') return ['libro'];
-          return target.matches('.rx-mesa') ? ['corte'] : [];
+          return target.matches('es-rayosx, es-rayosx *') ? ['corte'] : [];
         });
         if (suyos.length > 0) golpes.push([...new Set(suyos)].toSorted().join(' y '));
       }).observe(document, { subtree: true, attributes: true });

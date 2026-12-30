@@ -131,11 +131,19 @@ const figuras = new Set<RayosX>();
 const revisarTodas = (): void => {
   for (const escribir of [...figuras].map((una) => una.revisar())) escribir?.();
 };
-const vigia = new ResizeObserver(() => {
-  // Mientras el libro se abre no se toca nada: avisa él, justo antes de repartirse, y así se coloca una vez y no tres.
-  if (document.querySelector('[data-libro]:not([data-abierto])') === null) revisarTodas();
-});
-document.addEventListener('libro:antes-de-repartir', revisarTodas, { capture: true });
+const vigia = new ResizeObserver(revisarTodas);
+// Mientras el libro se abre esperan todas a que avise, justo antes de repartirse. Miden y luego escriben, y el capítulo se
+// coloca una vez. Si cada una se encendiera al llegar su código, tres.
+document.addEventListener(
+  'libro:antes-de-repartir',
+  () => {
+    const nuevas = [...figuras].filter((una) => una.leer());
+    const cortes = [...figuras].map((una) => una.revisar());
+    for (const una of nuevas) una.encender();
+    for (const escribir of cortes) escribir?.();
+  },
+  { capture: true },
+);
 
 class RayosX extends HTMLElement {
   #capas: readonly Capa[] = [];
@@ -168,8 +176,13 @@ class RayosX extends HTMLElement {
   };
 
   connectedCallback(): void {
-    if (this.#capas.length === 0) this.#empezar();
     figuras.add(this);
+    if (this.closest('[data-libro]:not([data-abierto])') !== null) return;
+    if (this.leer()) this.encender();
+    else this.#vigilar();
+  }
+
+  #vigilar(): void {
     vigia.observe(this);
     const paginas = this.closest('.paginas');
     if (paginas !== null) vigia.observe(paginas);
@@ -180,10 +193,10 @@ class RayosX extends HTMLElement {
     figuras.delete(this);
   }
 
-  #empezar(): void {
+  /** Aprende lo que viene escrito en la página, sin cambiar nada. Dice si es la primera vez. */
+  leer(): boolean {
     const figura = this.querySelector<HTMLElement>('.rayosx');
-    const tirador = this.#tirador;
-    if (figura === null || tirador === null) return;
+    if (this.#capas.length > 0 || figura === null || this.#tirador === null) return false;
     this.#capas = [...this.querySelectorAll<HTMLElement>('.rx-capa')].map((nodo) => ({
       nodo,
       nombre: nodo.dataset['nombre'] ?? '',
@@ -197,19 +210,27 @@ class RayosX extends HTMLElement {
     this.#inicial = Number(figura.dataset['inicial']);
     this.#tope = Number(figura.dataset['tope']);
     this.#elegido = this.#inicial;
+    this.#hueco = this.querySelector<HTMLElement>('.rx-mesa')?.style.getPropertyValue('--hueco') ?? '';
+    // El corte que viene escrito es el primero que se probaría: si cabe, no hay que tocarlo.
+    this.#corte = `${this.#inicial} ${this.#tope}`;
+    this.#renglones = renglonesDe(tenderCortes(cortar(this.#capas, this.#inicial, this.#tope)));
+    return true;
+  }
+
+  /** Desde aquí, el lector puede tocarla. */
+  encender(): void {
+    const tirador = this.#tirador;
+    if (tirador === null) return;
     this.classList.add('con-vida');
     for (const trozo of this.querySelectorAll<HTMLElement>('.rx-simbolo[data-primero]')) {
       trozo.setAttribute('role', 'button');
       trozo.dataset['pieza'] = '';
       trozo.tabIndex = -1;
     }
-    this.#hueco = this.querySelector<HTMLElement>('.rx-mesa')?.style.getPropertyValue('--hueco') ?? '';
-    // El corte que viene escrito es el primero que se probaría: si cabe, no hay que tocarlo.
-    this.#corte = `${this.#inicial} ${this.#tope}`;
-    this.#renglones = renglonesDe(tenderCortes(cortar(this.#capas, this.#inicial, this.#tope)));
     for (const linea of this.querySelectorAll<HTMLElement>('.rx-tira .rx-renglon')) hacerBoton(linea);
     this.#senalar();
     this.#rotular();
+    this.#vigilar();
 
     tirador.disabled = false;
     tirador.addEventListener('pointerdown', () => {
@@ -312,6 +333,8 @@ class RayosX extends HTMLElement {
     const pagina = this.#pagina;
     return probar(this, ({ mesa, fuente, fondo, tiras, pie }) => {
       tiras.style.height = '';
+      // Con sus enlaces, que en la página aún no están si la figura no se ha encendido.
+      this.#rotular(pie);
       const caben = (juntos: readonly HTMLElement[], hueco: string): number => {
         mesa.style.setProperty('--hueco', hueco);
         mesa.toggleAttribute('data-apretada', hueco === HUECO_APRETADO);
@@ -777,11 +800,11 @@ class RayosX extends HTMLElement {
   }
 
   /** A dónde lleva cada enlace del pie. Al empezar ya se puede bajar, sin haber tocado nada. */
-  #rotular(): void {
+  #rotular(pie: ParentNode = this): void {
     const pagina = this.#paginas[this.#destino - 1];
     const [sube, baja] = [
-      this.querySelector<HTMLElement>('[data-sube]'),
-      this.querySelector<HTMLElement>('[data-baja]'),
+      pie.querySelector<HTMLElement>('[data-sube]'),
+      pie.querySelector<HTMLElement>('[data-baja]'),
     ];
     if (sube !== null) {
       sube.hidden = this.#destino === 0;

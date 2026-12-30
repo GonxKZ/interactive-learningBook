@@ -130,11 +130,10 @@ function marco(cual: Marco, estado: Estado): readonly Solido[] {
   return [
     caja(`bandeja/${cual}`, cual, [x, alto, 0], [ancho, BANDEJA, HONDO], 'papel', {
       tono: -0.25,
-      // En medio de `paso` está la llamada. Con una masa de cero no se vuelve de ella.
+      // En medio de `paso` está la llamada, algo atrás para que `resumen` no le toque las letras cuando nace. Con una masa de
+      // cero no se vuelve de ella.
       impresos:
-        cual === 'paso' && !vigila(estado)
-          ? [letra(`mover(${String(estado.masa)});`, LINEA, [0, -0.25])]
-          : [],
+        cual === 'paso' && !vigila(estado) ? [letra(`mover(${String(estado.masa)});`, LINEA, [0, -0.5])] : [],
       ...SUBE.bandeja,
     }),
     caja(
@@ -251,7 +250,10 @@ function vigilancia(estado: Estado): readonly Solido[] {
   return [
     caja('try', 'main/try', enLinea('main', 1.5, estado), [14, DEL_TRY, 2 * RENGLON - 0.1], 'cobre', {
       tono: 0.35,
-      impresos: [letra('try', LINEA, [-5.2, -RENGLON / 2]), letra('paso();', LINEA, [-0.6, RENGLON / 2])],
+      impresos: [
+        letra('try', LINEA, [-5.2, -RENGLON / 2]),
+        letra('paso();', LINEA, [-0.6, RENGLON / 2 - 0.3]),
+      ],
       ...SUBE.bandeja,
     }),
     barra('catch', 'main/catch', enLinea('main', 3, estado), 14.4, enciende(estado, 'main/catch'), [
@@ -269,7 +271,7 @@ function enMedio(estado: Estado): readonly Solido[] {
   return [
     caja('try-de-paso', 'paso', enLinea('paso', 1, estado), [10.7, DEL_TRY, 2.1], 'cobre', {
       tono: 0.35,
-      impresos: [letra('try', LINEA, [-4.1, 0]), letra('mover(0);', LINEA, [1.4, 0])],
+      impresos: [letra('try', LINEA, [-4.1, -0.15]), letra('mover(0);', LINEA, [1.4, -0.15])],
       ...SUBE.bandeja,
     }),
     ...(relanza
@@ -284,7 +286,7 @@ function enMedio(estado: Estado): readonly Solido[] {
 /** Lo que mide la excepción y a qué altura está, para que la escalera no la tape. */
 const LETRA_DEL_ATRIL = 1.2;
 const ATRIL: V3 = [8, 0, -DELANTE - 3.6];
-const ALZA = 3;
+const ALZA = 3.5;
 const enSuCartela = (renglones: Dice) => ({ renglones, cuerpo: LETRA_DEL_ATRIL });
 /** El borde de abajo de su cartela. */
 const AL_PIE: V3 = [ATRIL[0] - 1.6, ALZA + 0.1, ATRIL[2] + 1.7];

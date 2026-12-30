@@ -31,7 +31,6 @@ const SIN_CONTAR = [
   'lam-aos-frente-a-soa-en-la-gpu',
   'lam-aos-soa-aosoa',
   'lam-api-frente-a-abi',
-  'lam-arbol-bsp-de-un-mapa',
   'lam-arbol-de-tablas-de-paginas',
   'lam-arbol-de-tramos',
   'lam-arbol-del-declarador',

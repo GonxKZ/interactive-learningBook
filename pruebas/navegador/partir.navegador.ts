@@ -29,18 +29,19 @@ const PAGINA = `
   <style>.oculto { position: absolute; inline-size: 1px; overflow: hidden; white-space: nowrap; }</style>
   <main></main>
   <script type="module">
-    import { juntarParrafo, partirParrafo } from '#ui/libro/partir.ts';
+    import { dondeAcaba, juntarParrafo, partirParrafo } from '#ui/libro/partir.ts';
     globalThis.partirPor = (texto, cual) => {
       const main = document.querySelector('main');
       main.innerHTML = '<p>' + texto + '</p>';
       const parrafo = main.firstElementChild;
-      const segunda = partirParrafo(parrafo, (letra) => {
+      const corte = dondeAcaba(parrafo, (letra) => {
         if (letra.startContainer.parentElement.closest('.oculto') !== null) return true;
         const delante = document.createRange();
         delante.setStart(parrafo, 0);
         delante.setEnd(letra.startContainer, letra.startOffset);
         return delante.toString().length >= cual;
       });
+      const segunda = corte === null ? null : partirParrafo(parrafo, corte);
       if (segunda !== null) parrafo.after(segunda);
       const mitades = [...main.children];
       const nombres = (de) => [...de.querySelectorAll('[title]')].map(({ title }) => title);

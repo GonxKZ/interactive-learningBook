@@ -23,7 +23,6 @@ import type {
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDelQuorum>;
 type Con<Claves extends keyof Props> = Pick<Props, Claves>;

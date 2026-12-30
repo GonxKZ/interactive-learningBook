@@ -9,13 +9,19 @@ import { rotular } from '../ecuacion/rotular.ts';
 const AGARRES = '[data-lamina] [data-simbolo], [data-lamina] [data-vale], .ec-regla';
 const DEDO = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const;
 
+/** Las que han cambiado de tamaño y esperan a que lleguen las letras: con otras, sus símbolos miden otra cosa. */
+const esperan = new Set<HTMLElement>();
+function rotularLasQueEsperan(): void {
+  const cuales = [...esperan];
+  esperan.clear();
+  rotular(...cuales);
+}
 /** Una para todas: las que cambian de tamaño a la vez se rotulan a la vez. */
 const medida = new ResizeObserver((cambios) => {
-  rotular(...cambios.flatMap(({ target }) => (target instanceof HTMLElement ? [target] : [])));
+  for (const { target } of cambios) if (target instanceof HTMLElement) esperan.add(target);
+  if (document.fonts.status === 'loaded') rotularLasQueEsperan();
+  else void document.fonts.ready.then(rotularLasQueEsperan);
 });
-/** Las que hay en la página. Al llegar las letras, sus símbolos miden otra cosa. */
-const puestas = new Set<HTMLElement>();
-void document.fonts.ready.then(() => rotular(...puestas));
 
 class Ecuacion extends HTMLElement {
   #pedido = false;
@@ -28,7 +34,6 @@ class Ecuacion extends HTMLElement {
     if (figura === null) return;
     this.#figura = figura;
     this.#activar(true);
-    puestas.add(figura);
     medida.observe(figura);
     this.addEventListener('pointerover', this.#traer);
     this.addEventListener('focusin', this.#traer);
@@ -37,7 +42,6 @@ class Ecuacion extends HTMLElement {
 
   disconnectedCallback(): void {
     if (this.#figura === null) return;
-    puestas.delete(this.#figura);
     medida.unobserve(this.#figura);
   }
 

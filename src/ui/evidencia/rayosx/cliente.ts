@@ -11,8 +11,9 @@ import { transformacion } from '../ejecucion/camara.ts';
 import { viajar } from '../ejecucion/movimiento.ts';
 import { llevarA } from '../en-el-libro.ts';
 import { decirCapa, decirCorte, haciaAbajo, yMas } from './palabras.ts';
+import { partesDe, probar } from './probador.ts';
 import { recortar, tender, TOPE } from './tira.ts';
-import type { Renglon } from './tira.ts';
+import type { CapaTendida, Renglon } from './tira.ts';
 
 const calma = matchMedia('(prefers-reduced-motion: reduce)');
 /** Milisegundos: por renglón que baja la luz, por hoja que se pasa. */
@@ -86,6 +87,14 @@ const altoCon = (nodo: HTMLElement): number =>
 
 type Marcha = ((ms: number) => number | null) | null;
 
+/** El corte que se imprime: cuántas líneas de cada capa, cuánto se separan las hojas y qué se va a otra página. */
+interface Impreso {
+  readonly tope: number;
+  readonly hueco: string;
+  readonly partida: boolean;
+  readonly suelta: boolean;
+}
+
 /** Lo que dice un enlace del pie. En una página estrecha no cabe entero, y quien la oye lo tiene entero igual. */
 function decir(enlace: HTMLElement, verbo: string, adonde: string, variante = ''): void {
   enlace.setAttribute('aria-label', `${verbo}${adonde}${variante}`);
@@ -95,6 +104,46 @@ function decir(enlace: HTMLElement, verbo: string, adonde: string, variante = ''
     ...(variante === '' ? [] : [crear('span', 'rx-variante', variante)]),
   );
 }
+
+/** Una línea que tiene su trozo en el código también lo elige. */
+function hacerBoton(linea: HTMLElement): void {
+  if (linea.dataset['propio'] === undefined) return;
+  linea.setAttribute('role', 'button');
+  linea.dataset['pieza'] = '';
+  linea.tabIndex = -1;
+}
+
+const cortar = (capas: readonly Capa[], simbolo: number, tope: number) =>
+  capas.map(({ lineas }) => recortar(lineas, simbolo, tope));
+const tenderCortes = (cortes: ReturnType<typeof cortar>): readonly CapaTendida[] =>
+  tender(cortes.map(({ lugares }) => ({ encendidos: lugares.length })));
+/** Hasta qué renglón baja la luz. */
+const renglonesDe = (tendidas: readonly CapaTendida[]): number =>
+  Math.max(
+    0,
+    ...tendidas.flatMap(({ lengueta, renglones, pie }) =>
+      [lengueta, ...renglones, ...(pie === null ? [] : [pie])].map(({ orden }) => orden + 1),
+    ),
+  );
+
+/** Las del capítulo. Un solo vigía para todas: el navegador le cuenta de una vez todo lo que ha cambiado. */
+const figuras = new Set<RayosX>();
+const revisarTodas = (): void => {
+  for (const escribir of [...figuras].map((una) => una.revisar())) escribir?.();
+};
+const vigia = new ResizeObserver(revisarTodas);
+// Mientras el libro se abre esperan todas a que avise, justo antes de repartirse. Miden y luego escriben, y el capítulo se
+// coloca una vez. Si cada una se encendiera al llegar su código, tres.
+document.addEventListener(
+  'libro:antes-de-repartir',
+  () => {
+    const nuevas = [...figuras].filter((una) => una.leer());
+    const cortes = [...figuras].map((una) => una.revisar());
+    for (const una of nuevas) una.encender();
+    for (const escribir of cortes) escribir?.();
+  },
+  { capture: true },
+);
 
 class RayosX extends HTMLElement {
   #capas: readonly Capa[] = [];
@@ -113,8 +162,10 @@ class RayosX extends HTMLElement {
   #cuadro = 0;
   /** El ancho del visor y el alto de la página con los que se han repartido las hojas. */
   #medida = '';
-  /** El hueco entre hojas con el que se imprime. */
-  #hueco: string | null = null;
+  /** El hueco entre hojas que trae la página. */
+  #hueco = '';
+  /** El trozo y las líneas por capa que hay ahora en el corte. */
+  #corte = '';
   #alto = 0;
   /** Lo que miden juntos el código y las capas, hasta que cambie el alto de unas u otro. */
   #plano: { readonly ancho: number; readonly alto: number } | null = null;
@@ -125,10 +176,27 @@ class RayosX extends HTMLElement {
   };
 
   connectedCallback(): void {
-    if (this.#capas.length > 0) return;
+    figuras.add(this);
+    if (this.closest('[data-libro]:not([data-abierto])') !== null) return;
+    if (this.leer()) this.encender();
+    else this.#vigilar();
+  }
+
+  #vigilar(): void {
+    vigia.observe(this);
+    const paginas = this.closest('.paginas');
+    if (paginas !== null) vigia.observe(paginas);
+  }
+
+  disconnectedCallback(): void {
+    vigia.unobserve(this);
+    figuras.delete(this);
+  }
+
+  /** Aprende lo que viene escrito en la página, sin cambiar nada. Dice si es la primera vez. */
+  leer(): boolean {
     const figura = this.querySelector<HTMLElement>('.rayosx');
-    const tirador = this.#tirador;
-    if (figura === null || tirador === null) return;
+    if (this.#capas.length > 0 || figura === null || this.#tirador === null) return false;
     this.#capas = [...this.querySelectorAll<HTMLElement>('.rx-capa')].map((nodo) => ({
       nodo,
       nombre: nodo.dataset['nombre'] ?? '',
@@ -142,15 +210,27 @@ class RayosX extends HTMLElement {
     this.#inicial = Number(figura.dataset['inicial']);
     this.#tope = Number(figura.dataset['tope']);
     this.#elegido = this.#inicial;
+    this.#hueco = this.querySelector<HTMLElement>('.rx-mesa')?.style.getPropertyValue('--hueco') ?? '';
+    // El corte que viene escrito es el primero que se probaría: si cabe, no hay que tocarlo.
+    this.#corte = `${this.#inicial} ${this.#tope}`;
+    this.#renglones = renglonesDe(tenderCortes(cortar(this.#capas, this.#inicial, this.#tope)));
+    return true;
+  }
+
+  /** Desde aquí, el lector puede tocarla. */
+  encender(): void {
+    const tirador = this.#tirador;
+    if (tirador === null) return;
     this.classList.add('con-vida');
     for (const trozo of this.querySelectorAll<HTMLElement>('.rx-simbolo[data-primero]')) {
       trozo.setAttribute('role', 'button');
       trozo.dataset['pieza'] = '';
       trozo.tabIndex = -1;
     }
+    for (const linea of this.querySelectorAll<HTMLElement>('.rx-tira .rx-renglon')) hacerBoton(linea);
     this.#senalar();
     this.#rotular();
-    if (this.#pagina > 0) this.#imprimir();
+    this.#vigilar();
 
     tirador.disabled = false;
     tirador.addEventListener('pointerdown', () => {
@@ -191,23 +271,30 @@ class RayosX extends HTMLElement {
       this.#pintar(performance.now());
       this.#anunciar();
     });
-    const vigia = new ResizeObserver(() => {
-      const medida = this.#medir();
-      // Sin ancho, la página está oculta: al volver tendrá el suyo.
-      if (medida === null || medida === this.#medida) return;
-      if (this.#medida === '') {
-        if (this.#pagina > 0) this.#imprimir();
-        return;
-      }
+  }
+
+  /**
+   * Ha podido cambiar el sitio que tiene. Si nadie la ha tocado, mira cómo se imprime ahora y devuelve cómo escribirlo: se
+   * mira primero en todas las del capítulo, y luego se escribe en todas. Si hay hojas repartidas, se reparten otra vez.
+   */
+  revisar(): (() => void) | null {
+    const medida = this.#medir();
+    // Sin ancho, la página está oculta: al volver tendrá el suyo.
+    if (medida === null || medida === this.#medida) return null;
+    if (this.#medida === '') {
+      if (this.#pagina === 0) return null;
+      const impreso = this.#probarImpreso();
+      return () => {
+        this.#imprimir(impreso);
+      };
+    }
+    return () => {
       const [capa] = this.#paginas[this.#destino - 1]?.capas ?? [];
       this.#preparar();
       this.#t = this.#destino = capa === undefined ? 0 : this.#paginaDe(capa);
       this.#anunciar();
       this.#pedir();
-    });
-    vigia.observe(this);
-    const paginas = this.closest('.paginas');
-    if (paginas !== null) vigia.observe(paginas);
+    };
   }
 
   get #tirador(): HTMLInputElement | null {
@@ -242,56 +329,74 @@ class RayosX extends HTMLElement {
    * libro van las líneas de cada capa que dejan sitio al código, a la frase y al hilo; si ni con una caben, el código
    * va en la página de antes, y lo que se mueve sigue junto a lo que lo cuenta.
    */
-  #imprimir(): void {
-    const [mesa, fuente, fondo, pie] = ['.rx-mesa', '.rx-fuente', '.rx-fondo', '.rx-pie'].map((cual) =>
-      this.querySelector<HTMLElement>(cual),
-    );
-    const [tiras, pagina] = [this.#tiras, this.#pagina];
-    if (!mesa || !fuente || !fondo || !pie || tiras === null) return;
-    tiras.style.height = '';
-    this.#hueco ??= mesa.style.getPropertyValue('--hueco');
-    const caben = (juntos: readonly HTMLElement[], hueco: string): boolean => {
-      mesa.style.setProperty('--hueco', hueco);
-      mesa.toggleAttribute('data-apretada', hueco === HUECO_APRETADO);
-      for (let tope = this.#tope; tope > 0; tope--) {
-        this.#componer(this.#inicial, tope);
-        if (pagina === 0 || juntos.reduce((suma, nodo) => suma + altoCon(nodo), 0) <= pagina) return true;
+  #probarImpreso(): Impreso | null {
+    const pagina = this.#pagina;
+    return probar(this, ({ mesa, fuente, fondo, tiras, pie }) => {
+      tiras.style.height = '';
+      // Con sus enlaces, que en la página aún no están si la figura no se ha encendido.
+      this.#rotular(pie);
+      const caben = (juntos: readonly HTMLElement[], hueco: string): number => {
+        mesa.style.setProperty('--hueco', hueco);
+        mesa.toggleAttribute('data-apretada', hueco === HUECO_APRETADO);
+        for (let tope = this.#tope; tope > 0; tope--) {
+          this.#componer(tiras, this.#inicial, tope);
+          if (pagina === 0 || juntos.reduce((suma, nodo) => suma + altoCon(nodo), 0) <= pagina) return tope;
+        }
+        return 0;
+      };
+      // Antes de separar el código, las hojas se arriman. Y antes de separar la frase, se aprietan.
+      const [todo, sinCodigo] = [
+        [fuente, fondo, pie],
+        [fondo, pie],
+      ];
+      const maneras = [
+        ...[todo, sinCodigo].flatMap((juntos) =>
+          [this.#hueco, HUECO_JUSTO].map((hueco) => ({ juntos, hueco })),
+        ),
+        ...[todo, sinCodigo].map((juntos) => ({ juntos, hueco: HUECO_APRETADO })),
+      ];
+      for (const { juntos, hueco } of maneras) {
+        const tope = caben(juntos, hueco);
+        if (tope > 0) return { tope, hueco, partida: juntos !== todo, suelta: false };
       }
-      return false;
-    };
-    // Antes de separar el código, las hojas se arriman. Y antes de separar la frase, se aprietan.
-    const [todo, sinCodigo] = [
-      [fuente, fondo, pie],
-      [fondo, pie],
-    ];
-    const maneras = [
-      ...[todo, sinCodigo].flatMap((juntos) =>
-        [this.#hueco ?? '', HUECO_JUSTO].map((hueco) => ({ juntos, hueco })),
-      ),
-      ...[todo, sinCodigo].map((juntos) => ({ juntos, hueco: HUECO_APRETADO })),
-    ];
-    const cual = maneras.findIndex(({ juntos, hueco }) => caben(juntos, hueco));
-    mesa.toggleAttribute('data-partida', maneras[cual]?.juntos !== todo);
-    mesa.toggleAttribute('data-suelta', cual === -1);
+      return { tope: 1, hueco: HUECO_APRETADO, partida: true, suelta: true };
+    });
+  }
+
+  /** Deja en la figura el corte que se ha elegido. Lo que ya estaba así no se toca. */
+  #imprimir(impreso: Impreso | null): void {
+    const partes = partesDe(this);
+    if (impreso === null || partes === null) return;
+    const { mesa, tiras } = partes;
+    if (tiras.style.height !== '') tiras.style.height = '';
+    if (mesa.style.getPropertyValue('--hueco') !== impreso.hueco)
+      mesa.style.setProperty('--hueco', impreso.hueco);
+    mesa.toggleAttribute('data-apretada', impreso.hueco === HUECO_APRETADO);
+    mesa.toggleAttribute('data-partida', impreso.partida);
+    mesa.toggleAttribute('data-suelta', impreso.suelta);
+    this.#cortar(this.#inicial, impreso.tope);
   }
 
   /** Mide el sitio que hay debajo del código y reparte en él cada capa entera. Solo cuando cambia. */
   #preparar(): void {
-    const [fondo, tiras] = [this.#fondo, this.#tiras];
     const medida = this.#medir();
-    if (fondo === null || tiras === null || medida === null || medida === this.#medida) return;
+    if (this.#fondo === null || medida === null || medida === this.#medida) return;
     this.#medida = medida;
-    this.#imprimir();
-    // Con sus decimales: redondeado, lo de debajo se movería al tocar.
-    this.#alto = Number.parseFloat(getComputedStyle(tiras).height);
-    tiras.style.height = `${this.#alto}px`;
-    this.#encajar();
-    fondo.querySelector('.rx-hojas')?.remove();
+    this.#imprimir(this.#probarImpreso());
     const caja = crear('div', 'rx-hojas');
-    caja.style.visibility = 'hidden';
-    fondo.append(caja);
-    this.#paginas = this.#repartir(caja);
-    caja.style.visibility = '';
+    const encaja = probar(this, ({ fondo, tiras }) => {
+      // Con sus decimales: redondeado, lo de debajo se movería al tocar.
+      this.#alto = Number.parseFloat(getComputedStyle(tiras).height);
+      const suyo = this.#probarCorte(tiras);
+      caja.style.visibility = 'hidden';
+      fondo.append(caja);
+      this.#paginas = this.#repartir(caja);
+      caja.style.visibility = '';
+      return suyo;
+    });
+    this.#fondo.querySelector('.rx-hojas')?.remove();
+    this.#fondo.append(caja);
+    if (encaja !== null) this.#encajar(encaja);
     const tirador = this.#tirador;
     if (tirador !== null) {
       tirador.max = String(this.#paginas.length);
@@ -369,21 +474,17 @@ class RayosX extends HTMLElement {
   #copiar(linea: HTMLElement): HTMLElement {
     const copia = linea.cloneNode(true);
     if (!(copia instanceof HTMLElement)) return linea;
-    if (copia.dataset['propio'] !== undefined) {
-      copia.setAttribute('role', 'button');
-      copia.dataset['pieza'] = '';
-      copia.tabIndex = -1;
-    }
+    hacerBoton(copia);
     return copia;
   }
 
   // — El corte ———————————————————————————————————————————————————————————————————————
 
-  /** De cada capa, las líneas que salen del trozo, y el hilo que las une. */
-  #componer(simbolo: number, tope: number): void {
-    const cortes = this.#capas.map(({ lineas }) => recortar(lineas, simbolo, tope));
-    const tendidas = tender(cortes.map(({ lugares }) => ({ encendidos: lugares.length })));
-    for (const [lugar, tira] of [...this.querySelectorAll<HTMLElement>('.rx-tira')].entries()) {
+  /** De cada capa, las líneas que salen del trozo, y el hilo que las une. Devuelve cuántos renglones baja la luz. */
+  #componer(tiras: HTMLElement, simbolo: number, tope: number): number {
+    const cortes = cortar(this.#capas, simbolo, tope);
+    const tendidas = tenderCortes(cortes);
+    for (const [lugar, tira] of [...tiras.querySelectorAll<HTMLElement>('.rx-tira')].entries()) {
       const [corte, tendida, capa] = [cortes[lugar], tendidas[lugar], this.#capas[lugar]];
       const lengueta = tira.querySelector<HTMLElement>('.rx-lengueta');
       if (corte === undefined || tendida === undefined || capa === undefined || lengueta === null) continue;
@@ -402,25 +503,36 @@ class RayosX extends HTMLElement {
         nodos.push(poner(crear('p', 'rx-mas', 'De aquí no sale ninguna línea.'), tendida.pie));
       tira.replaceChildren(lengueta, ...nodos);
     }
-    this.#renglones = Math.max(
-      0,
-      ...tendidas.flatMap(({ lengueta, renglones, pie }) =>
-        [lengueta, ...renglones, ...(pie === null ? [] : [pie])].map(({ orden }) => orden + 1),
-      ),
-    );
+    return renglonesDe(tendidas);
+  }
+
+  /** Pone un corte en la figura, si no es el que ya tiene. */
+  #cortar(simbolo: number, tope: number): void {
+    const [tiras, corte] = [this.#tiras, `${simbolo} ${tope}`];
+    if (tiras === null || corte === this.#corte) return;
+    this.#corte = corte;
+    this.#renglones = this.#componer(tiras, simbolo, tope);
   }
 
   /** El corte del trozo elegido, con las líneas de cada capa que quepan sin cambiar el alto. */
-  #encajar(): void {
-    const tiras = this.#tiras;
-    if (tiras === null) return;
-    for (let tope = TOPE; tope > 0; tope--) {
-      this.#componer(this.#elegido, tope);
-      if (ocupado(tiras) <= this.#alto + 1) break;
+  #probarCorte(tiras: HTMLElement): { readonly tope: number; readonly alto: number } {
+    tiras.style.height = `${this.#alto}px`;
+    let tope = TOPE;
+    for (; tope > 1; tope--) {
+      this.#componer(tiras, this.#elegido, tope);
+      if (ocupado(tiras) <= this.#alto + 1) return { tope, alto: this.#alto };
     }
+    this.#componer(tiras, this.#elegido, tope);
     // Lo que no cabe ni así empuja: es mejor que cortarlo.
     const ocupa = ocupado(tiras);
-    tiras.style.height = `${ocupa <= this.#alto + 1 ? this.#alto : ocupa}px`;
+    return { tope, alto: ocupa <= this.#alto + 1 ? this.#alto : ocupa };
+  }
+
+  #encajar({ tope, alto }: { readonly tope: number; readonly alto: number }): void {
+    const tiras = this.#tiras;
+    if (tiras === null) return;
+    this.#cortar(this.#elegido, tope);
+    tiras.style.height = `${alto}px`;
     this.#plano = null;
   }
 
@@ -522,8 +634,10 @@ class RayosX extends HTMLElement {
     const enElCodigo = document.activeElement?.matches('.rx-simbolo') === true;
     const enUnaLinea = !enElCodigo && this.contains(document.activeElement);
     this.#elegido = simbolo;
+    // Se mira antes de escribir nada en la página.
+    const encaja = probar(this, ({ tiras }) => this.#probarCorte(tiras));
+    if (encaja !== null) this.#encajar(encaja);
     this.#encender();
-    this.#encajar();
     this.#tenderEnElCodigo();
     const pagina = this.#paginas[this.#destino - 1];
     const enciende = ({ nodo }: Pagina): boolean =>
@@ -686,11 +800,11 @@ class RayosX extends HTMLElement {
   }
 
   /** A dónde lleva cada enlace del pie. Al empezar ya se puede bajar, sin haber tocado nada. */
-  #rotular(): void {
+  #rotular(pie: ParentNode = this): void {
     const pagina = this.#paginas[this.#destino - 1];
     const [sube, baja] = [
-      this.querySelector<HTMLElement>('[data-sube]'),
-      this.querySelector<HTMLElement>('[data-baja]'),
+      pie.querySelector<HTMLElement>('[data-sube]'),
+      pie.querySelector<HTMLElement>('[data-baja]'),
     ];
     if (sube !== null) {
       sube.hidden = this.#destino === 0;
@@ -727,4 +841,8 @@ class RayosX extends HTMLElement {
   }
 }
 
-if (customElements.get('es-rayosx') === undefined) customElements.define('es-rayosx', RayosX);
+if (customElements.get('es-rayosx') === undefined) {
+  customElements.define('es-rayosx', RayosX);
+  // Antes de que el libro reparta sus páginas, cada figura tiene ya el alto con el que se va a quedar.
+  revisarTodas();
+}

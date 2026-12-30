@@ -24,7 +24,6 @@ import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { Cede, Dibujo } from '../formas/Dibujo.tsx';
 import { Huella } from './Huella.tsx';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDelCompiladorQueAprende>;
 

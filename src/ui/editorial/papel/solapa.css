@@ -67,7 +67,8 @@
     min-height: 2.75rem;
     margin-inline-start: calc(-1 * var(--vuelo));
     padding-inline: var(--vuelo) calc(var(--vuelo) + var(--e1));
-    font: italic var(--peso-fuerte) 0.94em / 1.2 var(--letra-prosa);
+    /* La cursiva del texto ya está puesta. La negrita cursiva sería otro archivo, solo para estas dos palabras. */
+    font: italic var(--peso-normal) 1em / 1.2 var(--letra-prosa);
     list-style: none;
     border-start-start-radius: 2px;
     border-start-end-radius: 0.75rem;

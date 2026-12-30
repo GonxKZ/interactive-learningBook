@@ -253,6 +253,14 @@
   }
 
   /*
+   * Las láminas no se ven hasta que el libro sabe en qué pliego va cada una. Donde las escribió el autor no se van a
+   * quedar, y colocar allí sus dibujos, que son de miles de trazos, era lo que más tardaba al abrir un capítulo.
+   */
+  html[data-js] .hojas > .paginas:not([data-compuesto]) > :is(.levantable, .otra-mitad) {
+    display: none;
+  }
+
+  /*
    * Sin esto, a un número impar de páginas le faltaría sitio para dejar la última a la izquierda. Dónde va lo dice
    * libro.ts.
    */

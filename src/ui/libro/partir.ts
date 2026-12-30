@@ -65,8 +65,8 @@ function letrasDe(parrafo: Element): readonly Letra[] {
   return letras;
 }
 
-/** El primer sitio del párrafo que cae detrás de una página, al principio de una palabra. */
-function dondeAcaba(parrafo: Element, pasa: (letra: Range) => boolean): Range | null {
+/** El primer sitio del párrafo que cae detrás de una página, al principio de una palabra. Solo mira: no cambia nada. */
+export function dondeAcaba(parrafo: Element, pasa: (letra: Range) => boolean): Range | null {
   const letras = letrasDe(parrafo);
   const letra = document.createRange();
   const estaDetras = (cual: number): boolean => {
@@ -112,10 +112,8 @@ function dondeAcaba(parrafo: Element, pasa: (letra: Range) => boolean): Range | 
   return nadaDelante(parrafo, corte) ? null : corte;
 }
 
-/** Parte un párrafo por la primera línea que `pasa` de la página. Devuelve su segunda mitad, que aún no está puesta. */
-export function partirParrafo(parrafo: HTMLElement, pasa: (letra: Range) => boolean): HTMLElement | null {
-  const corte = dondeAcaba(parrafo, pasa);
-  if (corte === null) return null;
+/** Parte un párrafo por donde `dondeAcaba` ha dicho. Devuelve su segunda mitad, que aún no está puesta. */
+export function partirParrafo(parrafo: HTMLElement, corte: Range): HTMLElement | null {
   const partidas = envoltorios(corte.startContainer, parrafo);
   const segunda = parrafo.cloneNode(false);
   if (!(segunda instanceof HTMLElement)) return null;

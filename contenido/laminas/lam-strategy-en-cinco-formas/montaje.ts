@@ -524,11 +524,15 @@ function conFunction(estado: Estado): readonly Solido[] {
       { dice: vacio ? '0' : 'llamar' },
       { luz: luz('function-invocador') },
     ),
-    // Por fuera de los renglones, para no pasar por encima de lo que dicen.
+    // Por fuera de los renglones, por el lado del color, para no pasar por encima de lo que dicen.
     ...pregunta(
       estado,
       forma,
-      [x + (RENGLON * BYTE) / 2 + 0.05, y + 0.3, renglon(vacio ? 2 : lee)],
+      [
+        x + (porDondeVa(estado, forma).hechos < 4 ? -1 : 1) * ((RENGLON * BYTE) / 2 + 0.05),
+        y + 0.3,
+        renglon(vacio ? 2 : lee),
+      ],
       0,
       lee === 2 ? 'function-gestor' : 'function-invocador',
     ),
@@ -690,7 +694,7 @@ function conVirtual(estado: Estado): readonly Solido[] {
             { arco: libre ? 1.2 : 0.5, radio: 0.09, tendida: haLlegado(estado, forma, 2) },
             { luz: haLlegado(estado, forma, 2) ? luz('virtual-de-quien') : 0, turno: 0.5 },
           ),
-          ...(libre && haLlegado(estado, forma, 2) ? letrero(forma, tabla[0] + 0.3, 'se para', -0.6) : []),
+          ...(libre && haLlegado(estado, forma, 2) ? letrero(forma, tabla[0] + 0.3, 'se para', 3) : []),
           plancha('virtual-lomo', 'virtual/tabla', [x, SUELO, tabla[1]], 3, 'oxido', -0.5),
           ...tabla
             .slice(0, 2)

@@ -78,9 +78,6 @@ const sinPararse = (estado: EstadoDeErrores): EstadoDeErrores => ({
   puestos: estado.puestos.map((puesto) => ({ ...puesto, parado: false })),
 });
 
-/** El aviso sale tal cual, así que el código va entre comillas y no entre acentos graves. */
-const entreComillas = (texto: string): string => texto.replaceAll(/`([^`]*)`/gu, '«$1»');
-
 export function leerPrograma(texto: string): readonly Instruccion[] | Error {
   const renglones = texto
     .split('\n')
@@ -99,11 +96,11 @@ export function leerPrograma(texto: string): readonly Instruccion[] | Error {
     const instruccion = leerLinea(renglon.slice(0, -1).trimEnd());
     if (instruccion === null)
       return {
-        error: `${cual} no se entiende. Aquí se pide con «malloc», se suelta con «free», se escribe con «v[0] = 7» o «strcpy», se lee con «if (v[0]) …» y un puntero puede valer lo que otro o «NULL».`,
+        error: `${cual} no se entiende. Aquí se pide con \`malloc\`, se suelta con \`free\`, se escribe con \`v[0] = 7\` o \`strcpy\`, se lee con \`if (v[0]) …\` y un puntero puede valer lo que otro o \`NULL\`.`,
       };
     const paso = motorDeErrores.reducir(estado, { tipo: 'ejecutar', instruccion });
     const [suceso] = paso.sucesos;
-    if (suceso?.tipo === 'no-procede') return { error: `${cual} no vale. ${entreComillas(suceso.porque)}.` };
+    if (suceso?.tipo === 'no-procede') return { error: `${cual} no vale. ${suceso.porque}.` };
     estado = sinPararse(paso.estado);
     programa.push(instruccion);
   }

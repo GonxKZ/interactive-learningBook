@@ -57,22 +57,22 @@ describe('los programas que se pueden ejecutar', () => {
     [
       'con un nombre que empieza por un número',
       [pedir('7a', 8)],
-      'La línea 1 no compila: «7a» no puede ser el nombre de una variable.',
+      'La línea 1 no compila: `7a` no puede ser el nombre de una variable.',
     ],
     [
       'con un espacio en el nombre',
       [pedir('mi nota', 8)],
-      'La línea 1 no compila: «mi nota» no puede ser el nombre de una variable.',
+      'La línea 1 no compila: `mi nota` no puede ser el nombre de una variable.',
     ],
     [
       'con una palabra de C',
       [pedir('while', 8)],
-      'La línea 1 no compila: «while» no puede ser el nombre de una variable.',
+      'La línea 1 no compila: `while` no puede ser el nombre de una variable.',
     ],
     [
       'con el nombre de una función',
       [pedir('a', 8), apuntar('free', 'a')],
-      'La línea 2 no compila: «free» no puede ser el nombre de una variable.',
+      'La línea 2 no compila: `free` no puede ser el nombre de una variable.',
     ],
     [
       'con medio byte',

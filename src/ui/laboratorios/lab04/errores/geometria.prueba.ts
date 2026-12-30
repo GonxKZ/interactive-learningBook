@@ -237,7 +237,7 @@ describe('el programa que escribe quien lee', () => {
     ['a = malloc(16)', 'La línea 1 no acaba en punto y coma'],
     ['a = malloc(16);\nprintf(a);', 'La línea 2 no se entiende'],
     ['a = malloc(1000);', 'de 1 a 96 bytes'],
-    ['free(a);', '«a» no vale nada todavía'],
+    ['free(a);', '`a` no vale nada todavía'],
     ['return 0;\na = malloc(8);', 'ya ha terminado'],
     ['a = malloc(8);\n'.repeat(LINEAS_COMO_MUCHO + 1), `Caben ${String(LINEAS_COMO_MUCHO)} líneas`],
   ])('de «%s» dice por qué no vale', (texto, dice) => {

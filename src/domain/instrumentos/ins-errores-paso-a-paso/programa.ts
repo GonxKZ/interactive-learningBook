@@ -2,6 +2,7 @@
  * Los programas que se pueden seguir: punteros a texto, y cuatro cosas que hacer con ellos. Bastan para
  * provocar todos los errores de la memoria dinámica que cuenta el capítulo.
  */
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 
 export type Instruccion =
   | { readonly clase: 'pedir'; readonly en: string; readonly bytes: number }
@@ -71,7 +72,7 @@ function defectoDe(instruccion: Instruccion, declarados: ReadonlySet<string>): s
         ? [instruccion.en, instruccion.a]
         : [null, instruccion.clase === 'copiar' ? instruccion.en : instruccion.que];
   if (recibe !== null && (!NOMBRE.test(recibe) || RESERVADAS.has(recibe))) {
-    return `«${recibe}» no puede ser el nombre de una variable`;
+    return `${citarCodigo(recibe)} no puede ser el nombre de una variable`;
   }
   if (usa !== null && !declarados.has(usa))
     return `usa \`${usa}\`, que no está declarado en ninguna línea anterior`;

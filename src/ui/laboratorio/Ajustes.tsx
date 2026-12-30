@@ -159,6 +159,15 @@ function Activar<Configuracion>({
 const esError = (valor: unknown): valor is { readonly error: string } =>
   typeof valor === 'object' && valor !== null && 'error' in valor && typeof valor.error === 'string';
 
+/** Por qué no vale lo que se ha escrito. Lleva las marcas del libro, como cualquier otra frase suya. */
+export function Aviso({ id, texto }: { readonly id: string; readonly texto: string }) {
+  return (
+    <p className="banco-ajuste__error" id={id} role="alert">
+      <Marcado texto={texto} />
+    </p>
+  );
+}
+
 function Texto<Configuracion>({
   ajuste,
   configuracion,
@@ -215,11 +224,7 @@ function Texto<Configuracion>({
           )
         }
       >
-        {error !== null && (
-          <p className="banco-ajuste__error" id={`${id}-error`} role="alert">
-            {error}
-          </p>
-        )}
+        {error !== null && <Aviso id={`${id}-error`} texto={error} />}
         {ajuste.ayuda !== undefined && (
           <p className="banco-ajuste__ayuda">
             <Marcado texto={ajuste.ayuda} />

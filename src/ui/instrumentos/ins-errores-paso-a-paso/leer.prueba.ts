@@ -26,14 +26,14 @@ describe('leer un programa', () => {
   it.each([
     ['', 'El programa no tiene ninguna línea.'],
     ['char *a = malloc(24)', 'La línea 1 no acaba en punto y coma.'],
-    ['a = malloc(24);', 'La línea 1 usa «a» sin declararlo. Le falta un «char *» delante.'],
-    ['char *a = malloc(24);\nchar *a = malloc(8);', 'La línea 2 declara «a» otra vez. Sobra el «char *».'],
+    ['a = malloc(24);', 'La línea 1 usa `a` sin declararlo. Le falta un `char *` delante.'],
+    ['char *a = malloc(24);\nchar *a = malloc(8);', 'La línea 2 declara `a` otra vez. Sobra el `char *`.'],
     [
       'char *a = malloc(24);\nfree(b);',
-      'La línea 2 no compila: usa «b», que no está declarado en ninguna línea anterior.',
+      'La línea 2 no compila: usa `b`, que no está declarado en ninguna línea anterior.',
     ],
-    ['char *free = malloc(24);', 'La línea 1 no compila: «free» no puede ser el nombre de una variable.'],
-    ['char *a = malloc(2000);', 'Entre todos los «malloc» se pueden pedir 1024 bytes, y aquí se piden 2000.'],
+    ['char *free = malloc(24);', 'La línea 1 no compila: `free` no puede ser el nombre de una variable.'],
+    ['char *a = malloc(2000);', 'Entre todos los `malloc` se pueden pedir 1024 bytes, y aquí se piden 2000.'],
     [`char *a = malloc(8);\nstrcpy(a, "${'x'.repeat(121)}");`, 'El texto de la línea 2 pasa de 120 letras.'],
     [
       `char *a = malloc(8);\n${'puts(a);\n'.repeat(12)}`,

@@ -18,6 +18,9 @@ const RAIZ = new URL('../../', import.meta.url);
 const CAPITULOS = ['v1/dram', 'v2/ambito-y-vida', 'v2/memoria-virtual'] as const;
 /** Uno de prueba, porque todos los del libro llevan alguna lámina. */
 const SIN_LAMINA = 'v2/procesos';
+/** El viaje de la portada, que también es un texto con sus páginas y no está en ningún volumen. */
+const VIAJE = '/descenso/';
+const direccionDe = (ruta: string): string => (ruta === VIAJE ? VIAJE : `/libro/${ruta.slice(3)}/`);
 const CARPETA = fileURLToPath(new URL('contenido/laminas/', RAIZ));
 /** Delante de cada una van tantas frases como le tocan por su sitio entre todas. */
 const SIN_MONTAJE = readdirSync(CARPETA)
@@ -450,7 +453,7 @@ test('las obras citadas siguen al texto, sin dejar una página a medias', async 
   expect(salto, 'al imprimir').toBe('auto');
 });
 
-for (const ruta of [...CAPITULOS, SIN_LAMINA]) {
+for (const ruta of [...CAPITULOS, SIN_LAMINA, VIAJE]) {
   test(`${ruta}: se pasan todas sus hojas, y ninguna se queda clavada ni se mueve sola`, async ({ page }) => {
     test.setTimeout(180_000);
     const errores: string[] = [];
@@ -462,7 +465,7 @@ for (const ruta of [...CAPITULOS, SIN_LAMINA]) {
       { width: 390, height: 844 },
     ]) {
       await page.setViewportSize(ventana);
-      await page.goto(`${servidor.origen}/libro/${ruta.slice(3)}/`);
+      await page.goto(servidor.origen + direccionDe(ruta));
       await page.evaluate(() => document.fonts.ready);
       const { hojas, fallos } = await recorrer(page);
       expect(fallos, `a ${ventana.width} × ${ventana.height}`).toEqual([]);
@@ -472,8 +475,8 @@ for (const ruta of [...CAPITULOS, SIN_LAMINA]) {
   });
 }
 
-for (const ruta of CAPITULOS) {
-  const direccion = `/libro/${ruta.slice(3)}/`;
+for (const ruta of [...CAPITULOS, VIAJE]) {
+  const direccion = direccionDe(ruta);
 
   test(`${ruta}: nada cerrado cae en dos páginas, y abrirlo no mueve la hoja`, async ({ page }) => {
     test.setTimeout(240_000);
@@ -513,7 +516,7 @@ for (const ruta of CAPITULOS) {
       });
       return { ida, vuelta };
     });
-    expect(ida.length).toBeGreaterThan(40);
+    expect(ida.length).toBeGreaterThan(ruta === VIAJE ? 25 : 40);
     expect(vuelta).toEqual(ida);
   });
 }

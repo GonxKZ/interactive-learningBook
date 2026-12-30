@@ -484,8 +484,23 @@
     );
   }
 
-  .agarre:is(:hover, :focus-visible)::after {
+  .agarre:focus-visible::after {
     --pliegue: 38px;
+  }
+
+  /* En un teléfono la esquina está encima del final del texto, y más levantada lo taparía. */
+  @media (hover: hover) and (min-width: 40rem) and (min-height: 32.01rem) {
+    .agarre:hover::after {
+      --pliegue: 38px;
+    }
+  }
+
+  /* Se ha pedido pasar y la hoja aún se está montando. De golpe: es lo primero que se ve. */
+  .libro[data-pasando='siguiente'] .agarre[data-paso='siguiente']::after,
+  .libro[data-pasando='anterior'] .agarre[data-paso='anterior']::after {
+    --pliegue: 38px;
+
+    transition: none;
   }
 
   .agarre:focus-visible {
@@ -595,6 +610,40 @@
 
   .cara > .paginas::after {
     content: none;
+  }
+
+  /*
+   * La copia sale como está su página: lo que se anima al aparecer, como el final de una respuesta larga o una nota, no
+   * empieza otra vez. Con ese retraso ya ha acabado, y a lo que se mueve según por dónde vaya algo no le hace nada.
+   */
+  .cara :is(.paginas, .paginas *),
+  .cara .paginas *::before,
+  .cara .paginas *::after {
+    transition: none !important;
+    animation-delay: -3600s !important;
+  }
+
+  /* Por dónde se parte la copia lo decide la página, digan lo que digan las reglas de cada bloque (calco.ts). */
+  .cara [data-corte-de-pagina~='fuera'] {
+    display: none !important;
+  }
+
+  .cara [data-corte-de-pagina~='antes'] {
+    break-before: auto !important;
+  }
+
+  .cara [data-corte-de-pagina~='dentro'] {
+    break-inside: auto !important;
+  }
+
+  .cara :is([data-corte-de-pagina~='empezado'], [data-corte-de-pagina~='empezado-con-borde']) {
+    margin-block-start: 0 !important;
+    break-before: auto !important;
+  }
+
+  .cara [data-corte-de-pagina~='empezado'] {
+    padding-block-start: 0 !important;
+    border-block-start-width: 0 !important;
   }
 
   .franja {

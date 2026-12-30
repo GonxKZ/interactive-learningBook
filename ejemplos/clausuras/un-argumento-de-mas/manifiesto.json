@@ -1,0 +1,21 @@
+{
+  "id": "clausuras/un-argumento-de-mas",
+  "titulo": "Un botón que recibe el clic",
+  "archivos": [
+    "clic.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Quien llama pasa un argumento",
+      "orden": "python3 clic.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "['clic', 'clic', 'clic']"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

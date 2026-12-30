@@ -1,0 +1,28 @@
+{
+  "id": "clases/bytes-de-una-racion",
+  "titulo": "Los trece bytes de unas cuantas raciones",
+  "archivos": ["mirar.cpp", "borrar.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mirar.cpp -o mirar && ./mirar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "03 00 00 00 04 00 00 00 fa 00 00 00 00"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que avisa GCC si no se le quita el tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c borrar.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wclass-memaccess]"
+      }
+    }
+  ],
+  "determinista": true
+}

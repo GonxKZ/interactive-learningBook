@@ -1,0 +1,54 @@
+{
+  "id": "traits-y-sfinae/cuatro",
+  "titulo": "El mismo programa, de cuatro maneras",
+  "determinista": true,
+  "archivos": [
+    "ocupa.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ocupa",
+      "titulo": "Las cuatro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ocupa.cpp -o ocupa && ./ocupa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 4\n8 4\n8 4\n8 4"
+        }
+      }
+    },
+    {
+      "id": "ocupa-clang",
+      "titulo": "Las cuatro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ocupa.cpp -o ocupa && ./ocupa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 4\n8 4\n8 4\n8 4"
+        }
+      }
+    },
+    {
+      "id": "mirar",
+      "titulo": "Lo que queda de las cuatro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fcf-protection=none -DMIRAR -c ocupa.cpp && objdump -dC --no-show-raw-insn ocupa.o | grep -E '>:|mov|ret'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "$0x8"
+        }
+      }
+    },
+    {
+      "id": "mirar-clang",
+      "titulo": "Lo que queda de las cuatro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -DMIRAR -c ocupa.cpp && objdump -dC --no-show-raw-insn ocupa.o | grep -E '>:|mov|ret'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "$0x8"
+        }
+      }
+    }
+  ]
+}

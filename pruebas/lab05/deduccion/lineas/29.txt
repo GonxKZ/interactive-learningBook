@@ -290,14 +290,14 @@ f(d2);
 
 struct B { }; struct D : B { }; extern D d2; extern B b2; template <class T> void f(T x, const B &y);
 f(3, d2);
-  => limite: Esta mesa no sabe si un `D` se convierte en `const B`.
+  => limite: Esta mesa no sabe si un `D` se convierte en `B`.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Preparar la pareja `const B &y` sobre `d2`] Se pide una referencia. Se compara `const B`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
   [Mirar la pareja `const B &y` sobre `d2`] En `const B &y` no queda ningún hueco, así que de `d2` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const B &)`.
   [Pasar `3`] `3` llega a `int` tal como es.
-  [Pasar `d2`] Esta mesa no sabe si un `D` se convierte en `const B`.
+  [Pasar `d2`] Esta mesa no sabe si un `D` se convierte en `B`.
 
 struct B { }; struct D : B { }; extern D d2; extern B b2; template <class T> void f(T x, const B &y);
 f(3, b2);

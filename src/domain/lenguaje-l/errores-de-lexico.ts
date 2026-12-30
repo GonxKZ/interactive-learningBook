@@ -175,7 +175,7 @@ export const textoSinCerrar = (tramo: Tramo): ErrorDeL =>
 export const escapeDesconocido = (escape: string, tramo: Tramo): ErrorDeL =>
   error({
     codigo: 'escape-desconocido',
-    mensaje: `L no conoce el escape \`${escape}\`.`,
+    mensaje: `L no conoce el escape ${codigo(escape)}.`,
     motivo: 'Dentro de un texto, la barra invertida solo puede ir en `\\"`, `\\\\`, `\\n`, `\\t` y `\\u{…}`.',
     sugerencia: 'Si querías una barra invertida, escribe dos: `\\\\`.',
     tramo,

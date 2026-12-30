@@ -1,0 +1,41 @@
+{
+  "id": "inmutabilidad/mas-larga",
+  "huella": "9b57f6841ec663daf4dd2b15d299c6afd4faad5aa19886bede1804443c2cd481",
+  "huellas": {
+    "manifiesto": "8d596042b41ac0d36843c43449536161e0e861ad137c875d5c028cd50d75d443",
+    "archivos": [
+      {
+        "nombre": "mas_larga.py",
+        "huella": "87792efd16de4449c250d596d6274310f3a10a9bcdd600d198eec5c0df5677de"
+      },
+      {
+        "nombre": "tamanos.py",
+        "huella": "aa3d64e12de51836deb73a6decc7152da9fa79d8e234e77c90d5af5d1175eaeb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:10:59.705Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "alargar",
+      "orden": "python3 mas_larga.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes: ('3B', [7, 4, 9, 5, 8])\nclase: ('3B', [7, 4, 9, 5, 8], 22)\nllevan la misma lista: True\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "python3 tamanos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una tupla con dos huecos: 64 bytes\ncon tres: 72 bytes\nuna lista vacía: 56 bytes\ncon cinco notas: 104 bytes\ncon seis: 104 bytes\ncon siete: 152 bytes\ncinco notas en una lista enlazada: 320 bytes\n",
+      "errores": ""
+    }
+  ]
+}

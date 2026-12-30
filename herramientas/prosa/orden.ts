@@ -21,6 +21,7 @@ const CARPETAS = [
   'ejemplos',
   'src/domain/instrumentos',
   'src/domain/laboratorios',
+  'src/ui/apertura',
   'src/ui/laboratorio',
 ];
 /** Las obras que no están en la biblioteca: un archivo JSON cada una. */
@@ -80,9 +81,9 @@ function leerDocumento(ruta: string, fuente: string): Documento {
   if (ruta.endsWith('.ts')) return extraerTs(fuente, ruta);
   if (ruta.endsWith('.json')) return extraerJson(fuente, ruta);
   if (ruta.endsWith('.jsonl')) return extraerJsonl(fuente, ruta);
-  const enElLibro = ruta.split('/').includes('contenido');
+  // El título de un `.mdx` lo pone su página.
   return ruta.endsWith('.mdx')
-    ? extraerMdx(fuente, { formato: 'mdx', nivelDePartida: enElLibro ? 1 : 0 })
+    ? extraerMdx(fuente, { formato: 'mdx', nivelDePartida: 1 })
     : extraerMdx(fuente, { formato: 'md', nivelDePartida: 0 });
 }
 
@@ -122,7 +123,8 @@ export interface Resultado {
 const USO = [
   'Uso: pnpm prosa [--json] [--todo | archivo o carpeta…]',
   'Sin rutas revisa los textos que cambia esta rama. Con --todo, el libro entero: contenido/, las fichas de',
-  'datos/textos/ y de datos/anadidas/, los manifiestos de ejemplos/ y los textos de laboratorios e instrumentos.',
+  'datos/textos/ y de datos/anadidas/, los manifiestos de ejemplos/ y los textos de la portada, de los laboratorios y',
+  'de los instrumentos.',
   'Con --json da el resultado en JSON.',
 ].join('\n');
 

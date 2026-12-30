@@ -1,8 +1,8 @@
 {
   "id": "limites-del-recolector/mini",
-  "huella": "9dbea2b9ea02dca711a61aebaa91e4ec563c50042cf2ab0906d02b2399c873c4",
+  "huella": "b431eca99c16e383a8bbda21528edc82eac5eff675c50dc5c8e6717bd72d0f40",
   "huellas": {
-    "manifiesto": "efb591dca17b09cd377cb158daa0da64fe7c7b8fe2f98a8cdc212a21ba4aca79",
+    "manifiesto": "dc5937fa533b51a4cb6abf66eb7681c715d2107494247ca06871f908676bb5c3",
     "archivos": [
       {
         "nombre": "recolector.ts",
@@ -18,7 +18,11 @@
       },
       {
         "nombre": "ejecuta.ts",
-        "huella": "4ad016d70b083298872b333446cdb18edad806bf5dd6b03f09d0e88ccc4a5a03"
+        "huella": "67ec0e7ae9241ffb4484259cdf90a1448e3329a488b9d4d60d4a7dd47f49a66c"
+      },
+      {
+        "nombre": "traza.ts",
+        "huella": "1e40d42cd97b4f6611d12734db94864bcc8e70866ed7082de84a427649d65f1a"
       },
       {
         "nombre": "camino.l",
@@ -54,9 +58,9 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:19:41.230Z",
+  "ejecutado": "2026-12-28T14:46:14.095Z",
   "herramientas": {
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "node": "v24.21.0"
   },
@@ -71,7 +75,7 @@
     },
     {
       "id": "con-prisa",
-      "orden": "node ejecuta.ts camino.l --con-prisa && node ejecuta.ts contador.l --con-prisa",
+      "orden": "node ejecuta.ts camino.l con-prisa.ts && node ejecuta.ts contador.l con-prisa.ts",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "acaba en x = 21\na: 3, b: 1\n",
@@ -79,7 +83,7 @@
     },
     {
       "id": "estres",
-      "orden": "for p in camino contador; do echo \"$p, metiendo antes: $(node ejecuta.ts $p.l --estres)\"; echo \"$p, con prisa: $(node ejecuta.ts $p.l --con-prisa --estres)\"; done",
+      "orden": "for p in camino contador; do echo \"$p, metiendo antes: $(node ejecuta.ts $p.l --estres)\"; echo \"$p, con prisa: $(node ejecuta.ts $p.l con-prisa.ts --estres)\"; done",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "camino, metiendo antes: acaba en x = 21\ncamino, con prisa: se rompe en la línea 5: no es una estructura\ncontador, metiendo antes: a: 3, b: 1\ncontador, con prisa: se rompe en la línea 4: no está\n",
@@ -95,10 +99,26 @@
     },
     {
       "id": "textos-raiz",
-      "orden": "node ejecuta.ts nombres.l --guarda-textos --cuenta | tail -n 3",
+      "orden": "node ejecuta.ts nombres.l guarda-textos.ts --cuenta | tail -n 3",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "había 9, quedan 3; textos, 194\nhabía 9, quedan 3; textos, 200\nhola, 99\n",
+      "errores": ""
+    },
+    {
+      "id": "traza",
+      "orden": "node traza.ts camino.l recogida 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "MIRA       QUEDAN POR MIRAR\n           principal (0) (10)→(11) sigue nada→nada\nnada→nada  principal (0) (10)→(11) sigue\nsigue      principal (0) (10)→(11) código\ncódigo     principal (0) (10)→(11)\n(10)→(11)  principal (0) (10) (11)\n(11)       principal (0) (10)\n(10)       principal (0)\n(0)        principal\nprincipal  código\ncódigo     -\nSOBRAN     (6) (6)→(7) (7) (7)→(8) (8) (8)→(9) (9) (9)→(10)\n",
+      "errores": ""
+    },
+    {
+      "id": "devuelve",
+      "orden": "node traza.ts camino.l devuelve 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes      principal (0) (0)→(1) 0 20 0 sigue (0)→(1) (1)→(2)\nen medio   principal (0) (0)→(1) 0 20 0\ndespués    principal (0) (0)→(1) 0 20 0 (1)→(2)\n",
       "errores": ""
     }
   ]

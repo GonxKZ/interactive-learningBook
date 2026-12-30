@@ -1,0 +1,49 @@
+{
+  "id": "limites-del-recolector/turno",
+  "huella": "475e0fa05973a7313a76867ec08df42d5cb7d4a59aef42058bcc3c59715512e2",
+  "huellas": {
+    "manifiesto": "857ea51beb4f8261da34659f22cdb0771a8d3d15a6e630cbe7492d252f304d99",
+    "archivos": [
+      {
+        "nombre": "Turno.java",
+        "huella": "dd4bd563c2d03f9af2b2951a5b396d66d297bd0fea3882555a7655268b0f618b"
+      },
+      {
+        "nombre": "Acaba.java",
+        "huella": "929770a061de7c08654ee385c452956442379493e880fddcf8e86aca1e444c3c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:42:39.960Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 63.82
+  },
+  "pasos": [
+    {
+      "id": "turno",
+      "orden": "javac Turno.java && java Turno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.1 s  sobra el objeto de la lenta\n0.9 s  sobra el objeto de la rápida\n2.1 s  cerrada la lenta\n2.1 s  cerrada la rápida\n",
+      "errores": ""
+    },
+    {
+      "id": "acaba",
+      "orden": "javac Acaba.java && java Acaba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main ha terminado\n",
+      "errores": ""
+    }
+  ]
+}

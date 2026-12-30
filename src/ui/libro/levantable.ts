@@ -11,8 +11,17 @@ import { estaDentro } from '#dominio/grabado/geometria.ts';
 import type { Punto } from '#dominio/grabado/geometria.ts';
 import { fileteDe } from '#dominio/libro/encuadre.ts';
 import { LEGIBLE, letraMinimaEn, SE_QUITA } from '#dominio/libro/legible.ts';
-import { anclasDe, bultosDe, duenoDe, llevados, loQueSeSale, masCerca } from '#dominio/libro/llamadas.ts';
-import type { Ancla, Bulto, Mirada, Rectangulo } from '#dominio/libro/llamadas.ts';
+import { letrasALaVista } from '#dominio/libro/letras-a-la-vista.ts';
+import {
+  anclasDe,
+  bultosDe,
+  duenoDe,
+  fueraDe,
+  llevados,
+  loQueSeSale,
+  masCerca,
+} from '#dominio/libro/llamadas.ts';
+import type { Ancla, Bulto, Mirada, Rectangulo, Suelto } from '#dominio/libro/llamadas.ts';
 import { nombrar, paginaDeNombres, RENGLONES } from '#dominio/libro/nombrar.ts';
 import type { Medida, Puesto } from '#dominio/libro/nombrar.ts';
 import { aSuTamano, conPoses, deCerca, impresa, viajar, vistaDe, yendoA } from '#dominio/libro/recorrido.ts';
@@ -46,6 +55,8 @@ const MARGEN = 0.3;
 const POR_PASO = 1100;
 /** Al contar un caso, lo que se espera en cada paso: para llegar con la vista y para leer cada letra. */
 const LECTURA = { alLlegar: 900, porLetra: 48 } as const;
+/** En renglones, lo que ocupan el nombre de la pieza y un par de líneas. Con menos alto no se lee nada. */
+const PARA_LEER = 4;
 
 /** Lo que tarda en volver a su sitio una pieza que se suelta: hasta entonces no se le pone el nombre. */
 const DE_VUELTA = 560;
@@ -84,6 +95,13 @@ interface Colgado {
   readonly en: Punto | null;
   /** Lo que se ha movido lo que se lleva en la mano. */
   readonly corrido?: Punto;
+}
+
+/** Lo que hay en la lámina visto desde un sitio: lo que ocupa cada pieza y, si se pregunta, lo que hay escrito. */
+interface Visto {
+  readonly clave: string;
+  readonly bultos: readonly Bulto[];
+  readonly letras: () => readonly Suelto[];
 }
 
 /** Lo que se está haciendo con el dedo o con el ratón desde que se posó en la lámina. */
@@ -177,7 +195,7 @@ class Levantable {
   private escritoCon = '';
   private medido: { readonly clave: string; readonly formas: readonly Forma[] } = { clave: '', formas: [] };
   private mudanza = -Infinity;
-  private visto: { readonly clave: string; readonly bultos: readonly Bulto[] } = { clave: '', bultos: [] };
+  private visto: Visto = { clave: '', bultos: [], letras: () => [] };
   private anclado: { readonly clave: string; readonly anclas: readonly Ancla[] } = { clave: '', anclas: [] };
   private deshacerGiro: (ms: number) => void = () => undefined;
   private alLlegar: () => void = () => undefined;
@@ -188,7 +206,7 @@ class Levantable {
     this.dicho = pedir(raiz, '.dicho', HTMLElement);
     this.relatos = [...raiz.querySelectorAll<HTMLElement>('.relato')];
     this.texto = raiz.querySelector<HTMLElement>('.texto');
-    this.vuelta = ponerVuelta(raiz, pedir(raiz, '.vuelta', HTMLButtonElement), () => this.leyendo);
+    this.vuelta = ponerVuelta(raiz, pedir(raiz, '.relatos', HTMLElement), () => this.leyendo);
     this.entera = pedir(raiz, '.entera', HTMLButtonElement);
     this.entera.addEventListener('click', () => {
       // Al papel, si está levantada; si no, a verla entera.
@@ -216,7 +234,7 @@ class Levantable {
     this.alAcercarse(() => void this.prepararMotor());
     new ResizeObserver(() => {
       this.amoldar(false);
-      this.vuelta.medir();
+      this.medirLoLeido();
     }).observe(raiz);
     this.escuchar();
   }
@@ -766,19 +784,24 @@ class Levantable {
   }
 
   /**
-   * Lo que ocupa cada pieza en la lámina. Solo se vuelve a mirar si ha cambiado algo desde la última vez, y eso lo dice la
-   * cámara que ha pintado y no la que se le ha pedido: con el equipo ocupado, la última puede tardar en llegar.
+   * Lo que se ve de la lámina. Solo se vuelve a mirar si ha cambiado algo desde la última vez, y eso lo dice la cámara que
+   * ha pintado y no la que se le ha pedido: con el equipo ocupado, la última puede tardar en llegar.
    */
-  private bultos({ escena, marco, montada }: EnElAire): readonly Bulto[] {
+  private loQueSeVe({ escena, marco, montada }: EnElAire): Visto {
     const nivel = this.paradaDe(this.sitio)?.nivel ?? 0;
     const despiece = this.vista?.despieces[nivel] ?? 0;
     const mirada = this.miradaEn({ escena, marco }, nivel);
     const senales = SENALES.flatMap((p) => Object.values(mirada.proyector(p)));
     const clave = [nivel, this.avance, despiece, ...mirada.ojo, ...senales].join();
-    if (this.visto.clave === clave) return this.visto.bultos;
-    const bultos = bultosDe(niveles(montada)[nivel]?.solidos ?? [], despiece, mirada);
-    this.visto = { clave, bultos };
-    return bultos;
+    if (this.visto.clave === clave) return this.visto;
+    const solidos = niveles(montada)[nivel]?.solidos ?? [];
+    let letras: readonly Suelto[] | null = null;
+    this.visto = {
+      clave,
+      bultos: bultosDe(solidos, despiece, mirada),
+      letras: () => (letras ??= letrasALaVista(solidos, despiece, mirada, SE_QUITA)),
+    };
+    return this.visto;
   }
 
   /** Desde dónde se mira ahora un nivel, en píxeles de la lámina. */
@@ -811,15 +834,25 @@ class Levantable {
     const { pieza, corrido } = colgado;
     const formas = this.escribirNombre(aire.capa, aire.rotulo, this.nombreDe(pieza));
     const [ancho, alto] = [aire.marco.clientWidth, aire.marco.clientHeight];
-    const quietos = this.bultos(aire);
+    const { clave, bultos: quietos, letras: todas } = this.loQueSeVe(aire);
     const bultos = corrido === undefined ? quietos : llevados(quietos, this.mano?.detras, corrido);
+    // Mientras se gira o se lleva una pieza no se mira lo que hay escrito, que cambia a cada instante. Al parar, sí.
+    const quieta = corrido === undefined && this.gesto?.arrastra !== true;
+    const letras = quieta ? todas : () => [];
     const suyo = this.escrito?.pieza === pieza ? this.escrito : null;
-    const con = [pieza, colgado.en, corrido, ancho, alto, this.medido.clave, this.visto.clave].join('|');
+    const con = [pieza, colgado.en, corrido, ancho, alto, this.medido.clave, clave, quieta].join('|');
     if (suyo !== null && this.escritoCon === con) return;
     const { forma, rumbo, caja, linea } = nombrar(
-      { pieza, medidas: formas, anclas: this.anclasEn(aire, colgado, bultos), antes: suyo },
+      {
+        pieza,
+        medidas: formas,
+        anclas: this.anclasEn(aire, colgado, bultos, letras),
+        otras: () => this.lasQueSeVen(aire, pieza, letras()),
+        antes: suyo,
+      },
       bultos,
       paginaDeNombres({ ancho, alto }, !aire.estrecha),
+      letras(),
     );
     this.escrito = { pieza, forma, rumbo };
     const seMuda =
@@ -849,16 +882,22 @@ class Levantable {
     aire: EnElAire,
     { pieza, quien, en }: Colgado,
     bultos: readonly Bulto[],
+    letras: () => readonly Suelto[],
   ): readonly Ancla[] {
     const { clientWidth, clientHeight } = aire.marco;
     if (en !== null && en[0] >= 0 && en[1] >= 0 && en[0] <= clientWidth && en[1] <= clientHeight)
       return [{ quien: quien ?? duenoDe(pieza, en, bultos), en }];
-    const clave = `${pieza} ${this.visto.clave}`;
+    return this.lasQueSeVen(aire, pieza, letras());
+  }
+
+  private lasQueSeVen(aire: EnElAire, pieza: string, letras: readonly Suelto[]): readonly Ancla[] {
+    const clave = `${pieza} ${this.visto.clave} ${String(letras.length)}`;
     if (this.anclado.clave !== clave) {
       const nivel = this.paradaDe(this.sitio)?.nivel ?? 0;
       const solidos = niveles(aire.montada)[nivel]?.solidos ?? [];
       const despiece = this.vista?.despieces[nivel] ?? 0;
-      this.anclado = { clave, anclas: anclasDe(pieza, solidos, despiece, this.miradaEn(aire, nivel)) };
+      const mirada = this.miradaEn(aire, nivel);
+      this.anclado = { clave, anclas: anclasDe(pieza, solidos, despiece, mirada, fueraDe(letras)) };
     }
     return this.anclado.anclas;
   }
@@ -913,7 +952,22 @@ class Levantable {
     this.separarDelPapel(false);
     // En una sola página vuelve el texto del capítulo, y el hilo, al principio.
     if (this.leyendo === this.texto) this.ensenar(this.relatos[0]);
+    this.medirLoLeido();
+  }
+
+  /** Al rehacer sus páginas, el libro puede haber cambiado la lámina de sitio, y entonces el relato vuelve a su principio. */
+  seguirLeyendo(): void {
+    if (!this.vuelta.enSuHoja()) this.medirLoLeido();
+  }
+
+  /** En cuántas hojas cae lo que se está leyendo, y si en el papel queda alto para leerlo. */
+  private medirLoLeido(): void {
     this.vuelta.medir();
+    const { leyendo, raiz } = this;
+    if (leyendo === undefined || raiz.dataset['contando'] !== undefined) return;
+    const renglon = Number.parseFloat(getComputedStyle(leyendo).lineHeight);
+    const cabePoco = leyendo.clientHeight < PARA_LEER * renglon;
+    raiz.toggleAttribute('data-sin-sitio', cabePoco && raiz.hasAttribute('data-sigue'));
   }
 
   /** Enseña un relato, y marca de quién es y por qué paso va. */
@@ -936,8 +990,8 @@ class Levantable {
       marcar(boton, i === paso ? 'step' : null);
     });
     relato.toggleAttribute('data-en-paso', pasos[paso] !== undefined);
-    if (nuevo) relato.scrollLeft = 0;
-    this.vuelta.medir();
+    if (nuevo) this.vuelta.olvidar();
+    this.medirLoLeido();
     const actual = pasos[paso];
     if (actual !== undefined) this.vuelta.irA(actual);
     escribir(this.dicho, actual?.textContent ?? relato.dataset['nombre'] ?? '');
@@ -961,7 +1015,7 @@ class Levantable {
     if (aire === null) return null;
     const justo = aire.escena.piezaEn(x, y);
     const { pieza: mirada, nivel = 0 } = this.paradaDe(this.sitio) ?? {};
-    const bultos = this.bultos(aire);
+    const { bultos } = this.loQueSeVe(aire);
     if (justo !== null && justo.nivel < nivel && mirada !== undefined) {
       // Lo mismo, visto un nivel más arriba: la fila entera es también la línea de palabra que se está mirando.
       const { left, top } = aire.marco.getBoundingClientRect();
@@ -1005,7 +1059,7 @@ class Levantable {
     const laMisma =
       colgado?.pieza === hay.pieza &&
       colgado.en !== null &&
-      duenoDe(hay.pieza, colgado.en, this.bultos(aire)) === quien;
+      duenoDe(hay.pieza, colgado.en, this.loQueSeVe(aire).bultos) === quien;
     return {
       pieza: hay.pieza,
       quien,
@@ -1036,8 +1090,10 @@ class Levantable {
 
   /** La pieza que se lleva vuelve a su sitio y lo que se mueva a partir de ahora no cuenta. */
   private dejarElGesto(): void {
+    const seArrastraba = this.gesto?.arrastra === true;
     this.gesto = null;
     this.soltar();
+    if (seArrastraba) this.volverARotular(0);
   }
 
   /**
@@ -1352,7 +1408,8 @@ function atender(lamina: Levantable, raiz: HTMLElement, palabra: HTMLElement): v
   }
   const relato = palabra.closest<HTMLElement>('[data-caso-de]');
   const puesto = [...(relato?.querySelectorAll('[data-paso]') ?? [])].indexOf(palabra);
-  palabra.addEventListener('click', () => {
+  palabra.addEventListener('click', (suceso) => {
+    suceso.preventDefault();
     lamina.callar();
     void lamina.irAlPaso(relato?.dataset['casoDe'] ?? '', puesto);
   });
@@ -1374,5 +1431,6 @@ export function prepararLevantable(raiz: HTMLElement): void {
   });
   libro?.addEventListener('libro:pagina-quieta', () => {
     lamina.amoldar(true);
+    lamina.seguirLeyendo();
   });
 }

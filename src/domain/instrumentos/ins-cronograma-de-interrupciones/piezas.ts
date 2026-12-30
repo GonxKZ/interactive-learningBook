@@ -1,6 +1,7 @@
 /** Las piezas que se pueden señalar en el cronograma y cómo están en cada instante. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 import { cerradas, quien } from './cronograma.ts';
 import type { Estado, FuenteViva } from './cronograma.ts';
 import { ORDINARIO, unidades } from './narracion.ts';
@@ -8,7 +9,7 @@ import { ORDINARIO, unidades } from './narracion.ts';
 export const PRIMER_NIVEL: readonly IdPieza[] = ['programa', 'mascara', 'controlador', 'procesador', 'pila'];
 
 const manejadorDe = (estado: Estado, fuente: number): string =>
-  `el manejador de «${quien(estado, fuente).nombre}»`;
+  `el manejador de «${literal(quien(estado, fuente).nombre)}»`;
 
 /** Las ocho palabras de quién hay apiladas, de la primera que entró a la última. */
 function interrumpidos(estado: Estado): readonly string[] {
@@ -94,7 +95,7 @@ function fuente(estado: Estado, lugar: number): PiezaViva | null {
   return {
     id: `controlador/fuente-${lugar}`,
     padre: 'controlador',
-    nombre: viva.nombre,
+    nombre: literal(viva.nombre),
     valor: comoEsta(estado, lugar, viva),
     explicacion:
       viva.perdidas === 0

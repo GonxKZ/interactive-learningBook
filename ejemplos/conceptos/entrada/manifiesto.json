@@ -1,0 +1,327 @@
+{
+  "id": "conceptos/entrada",
+  "titulo": "La misma total, con siete tipos y seis condiciones",
+  "determinista": true,
+  "archivos": [
+    "situaciones.cpp",
+    "tabla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "compras",
+      "titulo": "Un vector de compras, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "compras-clang",
+      "titulo": "Un vector de compras, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "enteros",
+      "titulo": "Un vector de int, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DENTEROS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "enteros-clang",
+      "titulo": "Un vector de int, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DENTEROS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "textos",
+      "titulo": "Un vector de textos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DTEXTOS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "AnaLuis"
+        }
+      }
+    },
+    {
+      "id": "textos-clang",
+      "titulo": "Un vector de textos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DTEXTOS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "AnaLuis"
+        }
+      }
+    },
+    {
+      "id": "punteros",
+      "titulo": "Un vector de direcciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPUNTEROS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "punteros-clang",
+      "titulo": "Un vector de direcciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPUNTEROS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "cortos",
+      "titulo": "Un vector de short, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTOS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "cortos-clang",
+      "titulo": "Un vector de short, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTOS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "cortos-convertible",
+      "titulo": "Los mismos short, si basta con que la suma se pueda convertir, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTOS -DCONVERTIBLE situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "cortos-convertible-clang",
+      "titulo": "Los mismos short, si basta con que la suma se pueda convertir, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTOS -DCONVERTIBLE situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "cortos-sin-concepto",
+      "titulo": "Los mismos short, con typename en vez del concepto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTOS -DSIN_CONCEPTO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "cortos-sin-concepto-clang",
+      "titulo": "Los mismos short, con typename en vez del concepto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTOS -DSIN_CONCEPTO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "sin-concepto",
+      "titulo": "Compras, con typename en vez del concepto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_CONCEPTO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator+’"
+      }
+    },
+    {
+      "id": "sin-concepto-clang",
+      "titulo": "Compras, con typename en vez del concepto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_CONCEPTO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "nada",
+      "titulo": "Compras, con un concepto que es true, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNADA situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator+’"
+      }
+    },
+    {
+      "id": "nada-clang",
+      "titulo": "Compras, con un concepto que es true, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNADA situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "otra",
+      "titulo": "Compras, con otra total que no pide nada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DOTRA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 cosas que no se suman"
+        }
+      }
+    },
+    {
+      "id": "otra-clang",
+      "titulo": "Compras, con otra total que no pide nada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DOTRA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 cosas que no se suman"
+        }
+      }
+    },
+    {
+      "id": "otra-enteros",
+      "titulo": "Números, con otra total que no pide nada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DENTEROS -DOTRA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "otra-enteros-clang",
+      "titulo": "Números, con otra total que no pide nada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DENTEROS -DOTRA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "medidas",
+      "titulo": "Medidas, que se suman y no se pueden crear vacías, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEDIDAS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘Medida::Medida(<brace-enclosed initializer list>)’"
+      }
+    },
+    {
+      "id": "medidas-clang",
+      "titulo": "Medidas, que se suman y no se pueden crear vacías, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEDIDAS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching constructor for initialization of 'Medida'"
+      }
+    },
+    {
+      "id": "medidas-crear",
+      "titulo": "Las mismas medidas, si el concepto pide también T{}, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEDIDAS -DCREAR situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "medidas-crear-clang",
+      "titulo": "Las mismas medidas, si el concepto pide también T{}, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEDIDAS -DCREAR situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "botes",
+      "titulo": "Botes, que se vacían al sumarlos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBOTES situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "discards qualifiers"
+      }
+    },
+    {
+      "id": "botes-clang",
+      "titulo": "Botes, que se vacían al sumarlos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBOTES situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "botes-fijos",
+      "titulo": "Los mismos botes, preguntando con T const&, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBOTES -DFIJOS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "botes-fijos-clang",
+      "titulo": "Los mismos botes, preguntando con T const&, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBOTES -DFIJOS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Lo que contesta cada pregunta con cada tipo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Bote   true   true   false  true"
+        }
+      }
+    },
+    {
+      "id": "tabla-clang",
+      "titulo": "Lo que contesta cada pregunta con cada tipo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Bote   true   true   false  true"
+        }
+      }
+    }
+  ]
+}

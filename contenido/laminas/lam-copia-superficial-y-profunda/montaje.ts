@@ -184,7 +184,10 @@ function trozo(mitad: Mitad, cual: Numero, que: Trozo, estado: Estado): readonly
     caja(`${id}/bandeja`, pieza, [x, SUELO, Z.trozo], [OBJETO, BANDEJA, 5], 'carton', {
       tono: devuelto > 0 ? -0.75 : -0.3,
       luz: devuelto > 0 ? luz * 0.6 : luz,
-      impresos: [letra(donde, 1.2, [-2.85, 1.6]), letra(como, 1.2, [1.6, 1.6], { letra: 'interfaz' })],
+      impresos: [
+        letra(donde, 1.4, [donde.length > 4 ? -2.5 : -2.85, 1.6]),
+        letra(como, 1.4, [1.6, 1.6], { letra: 'interfaz' }),
+      ],
       ...DETRAS,
     }),
     ...(alturas === 'un millón'
@@ -198,7 +201,7 @@ function trozo(mitad: Mitad, cual: Numero, que: Trozo, estado: Estado): readonly
                   [x - COLUMNA / 2, ENCIMA, Z.trozo - 0.6],
                   [2 * COLUMNA - 0.2, 0.3, COLUMNA - 0.2],
                   'aluminio',
-                  { luz: luz * 0.6, tono: 0.2, impresos: [letra('glibc', 1.4)], ...DETRAS },
+                  { luz: luz * 0.6, tono: 0.2, impresos: [letra('glibc', 1.5)], ...DETRAS },
                 ),
               ]
             : []),
@@ -237,13 +240,11 @@ function aviso(mitad: Mitad, { aviso: que, trozos }: Escena): readonly Solido[] 
   if (que === undefined) return [];
   const x = enX(mitad, 2);
   const deTrozo = que.pieza.endsWith('/alturas');
+  const largo = que.renglones.some((uno) => uno.length > 11);
   const [en, como]: readonly [V3, { readonly alza: number; readonly cuerpo: number }] = !deTrozo
     ? [[x, SUELO, Z.objeto + 0.4], { alza: 0.3, cuerpo: 1.2 }]
     : trozos[2] === undefined
-      ? [
-          [x + 0.3, SUELO, Z.trozo + 0.3],
-          { alza: 0.4, cuerpo: que.renglones.some((uno) => uno.length > 11) ? 0.95 : 1.15 },
-        ]
+      ? [[x + (largo ? 0 : 0.3), SUELO, Z.trozo + 0.3], { alza: 0.4, cuerpo: largo ? 0.99 : 1.15 }]
       : [[x, ENCIMA, Z.objeto - 0.6], { alza: 0, cuerpo: 1.1 }];
   // Cuando sale es lo que acaba de pasar, así que siempre va encendido.
   return cartela(

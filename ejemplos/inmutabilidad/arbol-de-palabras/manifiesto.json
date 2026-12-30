@@ -1,0 +1,20 @@
+{
+  "id": "inmutabilidad/arbol-de-palabras",
+  "titulo": "Unas palabras en el HAMT de CPython, con los nodos que crea cada cambio",
+  "archivos": ["palabras.py", "busca.py"],
+  "pasos": [
+    {
+      "id": "cambiar",
+      "titulo": "Poner, cambiar y quitar palabras, y mirar los nodos",
+      "orden": "python3 -B palabras.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "se pone taza, nodos nuevos: 2" } }
+    },
+    {
+      "id": "buscar",
+      "titulo": "Contar las comparaciones y ver cuándo cambia la clase de la raíz",
+      "orden": "python3 -B busca.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "alfombra: None, claves comparadas: 0" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,41 @@
+{
+  "id": "inmutabilidad/arbol-de-palabras",
+  "huella": "c15343226d5d4e0554de99ff75c94b72f4f76d886b822b2c766a0f39b1465b90",
+  "huellas": {
+    "manifiesto": "8e2915b7cb00c2fd7499a06526af5a39b43196af4bd63797c4046c2ddeb0c477",
+    "archivos": [
+      {
+        "nombre": "palabras.py",
+        "huella": "c78156e7ce757e8766c1ddb1cc6d52c5a4dc88928d207b79403db8e0c60bba86"
+      },
+      {
+        "nombre": "busca.py",
+        "huella": "4986df17f2a9148e21368be76d5721174733962453e7e54c6098213d388b6393"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T11:08:42.844Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cambiar",
+      "orden": "python3 -B palabras.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuatro palabras, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\nse pone taza, nodos nuevos: 2\n    hamt_bitmap_node de 112 bytes: otro nodo, lámpara, silla, cama\n    hamt_bitmap_node de 80 bytes: mesa, taza\nse pone plato, nodos nuevos: 1\n    hamt_bitmap_node de 128 bytes: mesa, lámpara, silla, plato, cama\nsilla pasa a valer 6, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: otro nodo, lámpara, silla, cama\n    hamt_bitmap_node de 80 bytes: mesa, taza\nse quita taza, nodos nuevos: 1\n    hamt_bitmap_node de 112 bytes: mesa, lámpara, silla, cama\ndos con el mismo hash, nodos nuevos: 2\n    hamt_bitmap_node de 64 bytes: otro nodo\n    hamt_collision_node de 80 bytes: limosnador, descosido\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar",
+      "orden": "python3 -B busca.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "silla: 5, claves comparadas: 1\ntaza: 4, claves comparadas: 1\npantalla: None, claves comparadas: 1\nalfombra: None, claves comparadas: 0\ncon 16 ramas: hamt_bitmap_node\ncon 17 ramas: hamt_array_node\nse quita una, y con 16: hamt_array_node\nse quita una, y con 15: hamt_bitmap_node\n",
+      "errores": ""
+    }
+  ]
+}

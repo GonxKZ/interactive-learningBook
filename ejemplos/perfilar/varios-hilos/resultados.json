@@ -1,0 +1,56 @@
+{
+  "id": "perfilar/varios-hilos",
+  "huella": "a5e7a9fdb1d498edad80055e797f390e6217578e891ff86e2291aeea03a55ec7",
+  "huellas": {
+    "manifiesto": "7511556c048c5807cfea534e6321a72bf733bb4a203698b5dc35500eb7f7c355",
+    "archivos": [
+      {
+        "nombre": "informe.hpp",
+        "huella": "edd29fcdf24c3336c55c97bc6429df5cef90a020b45c5c3360957a14f69b7d93"
+      },
+      {
+        "nombre": "perfil.hpp",
+        "huella": "87ef3d7cf2f0b8b018a1b2b832cadc9151fac0717265a3e87a9f7842e80d7657"
+      },
+      {
+        "nombre": "hilos.cpp",
+        "huella": "7b3c4c014fe153d8c0c84f963e0d6599a311904d3929fcfb6640932496e032b2"
+      },
+      {
+        "nombre": "relojes.cpp",
+        "huella": "16c68479b6be0b2709bdde39b535c0c15a8a972623337b53053d71b2abeaea86"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T13:20:43.876Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 89.46
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic hilos.cpp -o hilos && ./hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilo_de_cartas;leer_cartas;contar_palabras 1872\nhilo_de_noticias;leer_noticias;contar_palabras 993\n\nmilisegundos de procesador\nhilo_de_cartas 1873\nhilo_de_noticias 994\n",
+      "errores": ""
+    },
+    {
+      "id": "relojes",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra relojes.cpp -o relojes && ./relojes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos  un reloj  uno por hilo  con las juntadas\n    2      98 %          97 %             100 %\n    8      52 %          96 %             100 %\n   16      71 %          90 %             100 %\n",
+      "errores": ""
+    }
+  ]
+}

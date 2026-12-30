@@ -1,0 +1,43 @@
+{
+  "id": "perfilar/varios-hilos",
+  "titulo": "El perfilador, en un programa con varios hilos",
+  "archivos": [
+    "informe.hpp",
+    "perfil.hpp",
+    "hilos.cpp",
+    "relojes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las muestras de cada hilo y lo que ha gastado",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic hilos.cpp -o hilos && ./hilos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hilo_de_cartas;leer_cartas;contar_palabras"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "relojes",
+      "titulo": "Las señales que llegan de cada cien",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra relojes.cpp -o relojes && ./relojes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "8 +\\d\\d % +\\d\\d % +(99|100) %"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

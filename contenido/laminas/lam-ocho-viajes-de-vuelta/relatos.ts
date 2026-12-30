@@ -100,9 +100,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'De ahí el 1600 de DDR3-1600',
+        titulo: 'Por qué no un reloj el doble de rápido',
         parrafos: [
-          'Dos por vuelta son 1600 millones de viajes por segundo. En cada uno pasan 8 bytes, uno por chip, y el módulo entero llega como mucho a 12\u202f800 millones de bytes por segundo.',
+          'Los viajes serían los mismos y gastaría más. A un cable lo que le cuesta energía es cambiar de valor, y el del reloj cambia dos veces por golpe pase lo que pase, mientras que uno de datos cambia como mucho una vez por viaje. Aprovechando la subida y la bajada, ninguno de los dos tiene que ir más deprisa que el otro.',
         ],
       },
       {
@@ -128,9 +128,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Once bytes que sí hacían falta',
+        titulo: 'Lo que viene de propina también ocupa',
         parrafos: [
-          'Pedir menos no ahorra casi nada, porque el primer byte tarda 27,5 nanosegundos y los demás, entre todos, 5 más. Y lo que viene de propina se aprovecha a menudo: de los 63 bytes que no se habían pedido, once son el resto de la frase.',
+          'De los 64 bytes, `puts` va a usar doce, la frase y el 0 que la acaba. Los otros 52 se quedan en la caché hasta que otra línea los eche. Cuando lo que usa un programa está muy repartido por la memoria, la caché se le llena de cosas que nadie va a mirar.',
         ],
       },
       {
@@ -156,7 +156,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Doce bytes con un solo viaje',
+        titulo: 'Doce bytes con una sola lectura',
         parrafos: [
           'El primero cuesta 27,5 nanosegundos, y los otros once los da la L1 en unos pocos ciclos. [Sin nadie que guardara la línea](caso:sin-guardarla) habría que ir doce veces a la memoria: 27,5 + 11 × 13,75 = 178,75.',
         ],
@@ -208,13 +208,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las once letras están ya en la L1, y aún no se ven. `puts` las copia en una zona suya, les añade un salto de línea y [le pide al núcleo que las escriba](caso:hasta-la-pantalla), con `write(1, "Hola, mundo\\n", 12)`. Hace una sola petición para todas, porque cada petición cuesta mucho más que copiar doce bytes.',
+          'Aquí acaban las once letras, después de pasar [de `puts` al núcleo y del núcleo al terminal](caso:hasta-la-pantalla). Van todas juntas, con un salto de línea detrás, porque cada petición al núcleo cuesta. En el capítulo «Cruzar al núcleo» se han medido 383 nanosegundos para la más sencilla, y pidiendo las doce de una en una se irían 4,6 millonésimas de segundo.',
         ],
       },
       {
         titulo: 'Quién las dibuja',
         parrafos: [
-          'El terminal, que es otro programa. A él le llegan doce números, y por cada uno busca en el tipo de letra el dibujo que le toca y lo pinta en su ventana. El 72 dice que es una H, y qué forma tiene la H lo dice el tipo de letra.',
+          'El terminal, que es otro programa. Con el 72 busca en el tipo de letra la forma de la H y la pinta en su ventana, y con el 10, que es el último de los doce, no pinta nada, porque quiere decir que lo siguiente va en otro renglón. Si se cambia el tipo de letra, los doce números siguen siendo los mismos.',
         ],
       },
       {

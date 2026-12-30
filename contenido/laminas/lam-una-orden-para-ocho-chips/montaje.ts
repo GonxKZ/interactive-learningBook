@@ -23,8 +23,14 @@ export interface Estado {
   readonly soloUno?: boolean;
   /** Hay un noveno chip. */
   readonly nueve?: boolean;
-  /** Cómo está el bit que cambia: mal, señalado por la cuenta o ya arreglado. */
-  readonly bit?: 'mal' | 'hallado' | 'bien';
+  /** Lo que llega donde iba la H, si alguno de sus bits ha cambiado. */
+  readonly llega?: string;
+  /** Lo que se saca de la cuenta del noveno chip, en su tarjeta. */
+  readonly cuenta?: string;
+  /** El chip que trajo el bit que señala la cuenta. */
+  readonly senalado?: number;
+  /** Ya se ha comprobado, y se ha hecho lo que se podía. */
+  readonly comprobado?: 'arreglado' | 'avisa';
 }
 
 /** Un viaje por fila. Lo que se puede leer va como letra, y lo demás, en hexadecimal. */
@@ -170,7 +176,7 @@ const CHIP: V3 = [3.9, 0.9, 3.9];
 const EN_CHIP = -4.2;
 
 function chips(estado: Estado): readonly Solido[] {
-  const { orden, viajes, mudo = false, nueve = false, bit } = estado;
+  const { orden, viajes, mudo = false, nueve = false, llega, cuenta: sale, comprobado } = estado;
   const atienden = orden !== null && viajes === 0;
   const suyo = (i: number): string => (i === QUINTO ? 'quinto-chip' : 'chips');
   const puestos = Array.from({ length: CHIPS }, (_, i): Solido => {
@@ -186,7 +192,7 @@ function chips(estado: Estado): readonly Solido[] {
   });
   const puesto: V3 = nueve ? CHIP : [CHIP[0] - 0.4, 0.05, CHIP[2] - 0.4];
   const noveno = caja('chip/9', 'noveno-chip', [NOVENO, nueve ? 0.12 : 0.03, EN_CHIP], puesto, 'resina', {
-    luz: bit === undefined && nueve ? 0.5 : bit === 'hallado' ? 1 : 0,
+    luz: sale !== undefined ? 1 : nueve && llega === undefined && comprobado === undefined ? 0.5 : 0,
     impresos: nueve ? [letra('9', 2.7, [0, 0], { tinta: 'claro' })] : [],
   });
   return [...puestos, huella, noveno];
@@ -222,16 +228,24 @@ const zDe = (viaje: number): number =>
 const celdaDe = (viaje: number, alta = 0.5): V3 => [4.3, alta, hondaDe(viaje)];
 
 function llegado(estado: Estado): readonly Solido[] {
-  const { viajes, mudo = false, soloUno = false, nueve = false, bit } = estado;
+  const { viajes, mudo = false, soloUno = false, nueve = false, llega, cuenta: sale, senalado } = estado;
   const celdas = LINEA.flatMap((bytes, viaje) =>
     bytes.map((texto, chip): Solido => {
       const esLaH = viaje === 0 && chip === QUINTO;
       const ha = viaje < viajes;
       const perdido = mudo && chip === QUINTO;
-      const dice = esLaH && (bit === 'mal' || bit === 'hallado') ? '@' : texto;
+      const dice = esLaH ? (llega ?? texto) : texto;
       const interesa = soloUno ? esLaH : esDeLaFrase(viaje, chip);
       const luz =
-        !ha || perdido ? 0 : esLaH ? 1 : interesa && viaje === viajes - 1 ? 0.55 : interesa ? 0.3 : 0;
+        !ha || perdido
+          ? 0
+          : esLaH || (viaje === 0 && chip === senalado)
+            ? 1
+            : interesa && viaje === viajes - 1
+              ? 0.55
+              : interesa
+                ? 0.3
+                : 0;
       return caja(
         `byte/${String(viaje)}/${String(chip)}`,
         'linea',
@@ -249,7 +263,7 @@ function llegado(estado: Estado): readonly Solido[] {
   const comprueba = nueve
     ? COMPROBACION.map((texto, viaje) =>
         caja(`comprueba/${String(viaje)}`, 'noveno-chip', [NOVENO, 0, zDe(viaje)], celdaDe(viaje), 'papel', {
-          luz: bit === 'hallado' && viaje === 0 ? 1 : 0,
+          luz: sale !== undefined && viaje === 0 ? 1 : 0,
           tono: -0.14,
           impresos: [letra(texto, letraDe(viaje))],
         }),
@@ -258,27 +272,27 @@ function llegado(estado: Estado): readonly Solido[] {
   return [...celdas, ...comprueba];
 }
 
-/** Lo que dice la cuenta: el sitio del bit que ha cambiado. */
-const cuenta = ({ bit }: Estado): Solido => {
-  const hallado = bit === 'hallado';
+/** Lo que sale de la cuenta: el sitio de un bit, cuántos unos han llegado o cuántos bits están mal. */
+const cuenta = ({ cuenta: sale }: Estado): Solido => {
+  const hay = sale !== undefined;
   return enCuesta(
     tarjeta(
       'cuenta',
       'noveno-chip',
-      hallado ? [NOVENO - 1.2, 0.6, -6.9] : [NOVENO, 0.02, EN_CHIP + 0.5],
-      hallado
-        ? { renglones: ['bit 42'], cuerpo: 1.9, ancho: 8.4, fondo: 3, grosor: 0.3 }
+      hay ? [NOVENO - 1.2, 0.6, -6.9] : [NOVENO, 0.02, EN_CHIP + 0.5],
+      hay
+        ? { renglones: [sale], cuerpo: 1.9, ancho: 8.4, fondo: 3, grosor: 0.3 }
         : { renglones: [], ancho: 1, fondo: 1, grosor: 0.05 },
-      { luz: hallado ? 1 : 0 },
+      { luz: hay ? 1 : 0 },
     ),
-    hallado ? 30 : 0,
+    hay ? 30 : 0,
   );
 };
 
 function solidos(estado: Estado): readonly Solido[] {
   return [
     caja('controlador', 'controlador', [CENTRO, 0, -13.6], [35, 1.1, 5], 'resina', {
-      luz: estado.direccion === 'entera' ? 0.5 : 0,
+      luz: estado.direccion === 'entera' ? 0.5 : estado.comprobado === 'avisa' ? 1 : 0,
     }),
     ...direccion(estado),
     entero(estado),
@@ -320,9 +334,16 @@ const PASOS = {
   ],
   'con-nueve': [
     { ...REPOSO, nueve: true },
-    { ...REPOSO, nueve: true, bit: 'mal' },
-    { ...REPOSO, nueve: true, bit: 'hallado' },
-    { ...REPOSO, nueve: true, bit: 'bien' },
+    { ...REPOSO, nueve: true, llega: '@' },
+    { ...REPOSO, nueve: true, llega: '@', cuenta: 'bit 42' },
+    { ...REPOSO, nueve: true, comprobado: 'arreglado' },
+  ],
+  // Los dos vasos llenos de la H son los bits 42 y 45. 42 xor 45 es 7, que en el primer byte vale 8 y está bien.
+  'dos-mal': [
+    { ...REPOSO, nueve: true, llega: '00' },
+    { ...REPOSO, nueve: true, llega: '00', cuenta: 'bit 7', senalado: 0 },
+    { ...REPOSO, nueve: true, llega: '00', cuenta: '18 unos' },
+    { ...REPOSO, nueve: true, llega: '00', cuenta: 'dos mal', comprobado: 'avisa' },
   ],
 } satisfies Record<string, readonly Estado[]>;
 

@@ -29,13 +29,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Tarda más que leerlo',
         parrafos: [
-          'A los 13,75 nanosegundos ya se sabe lo que era, y hasta los 35 no está lleno del todo. El último tramo es el más lento, porque cuanto más se parecen el vaso y el cable, con menos fuerza pasa la carga de uno a otro.{salp §2.1 y tabla 1, p. 3}',
+          'A los 13,75 nanosegundos ya se sabe lo que era, y hasta los 35 no está lleno del todo. En ese tramo el que se retrasa es él. El cable ya está casi arriba, y cuanto más se parecen los dos, con menos fuerza pasa la carga de uno a otro.{salp §2.1 y tabla 1, p. 3}',
         ],
       },
       {
         titulo: 'Un vaso flojo acaba vacío',
         parrafos: [
-          'Por debajo de 0,75 voltios ya no se puede salvar. [Se queda en 0](caso:perdio-demasiado), más vacío de lo que estaba, y lo que era un error pequeño, una sola carga floja, se convierte en uno entero.',
+          'Por debajo de 0,75 voltios ya no se puede salvar. [Se queda en 0](caso:perdio-demasiado), más vacío de lo que estaba, y lo que era un vaso a medias se convierte en un bit equivocado.',
         ],
       },
     ],
@@ -51,8 +51,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué no se cierra en cuanto se lee',
         parrafos: [
-          'A los 13,75 nanosegundos ya se puede leer, y dan ganas de cerrar para ir a otra fila. Pero el vaso va por 1,35 voltios como mucho, y si se cerrara se quedaría con menos carga de la que tenía y tardaría menos en bajar de la raya. La norma obliga a esperar hasta los 35.{salp §2.1 y tabla 1, p. 3}',
-          'Hay quien ha medido cuánto se puede recortar, y muchos vasos aguantarían menos espera. El plazo lo ponen los peores.{latencia §2.3, p. 4}',
+          'A los 13,75 nanosegundos ya se puede leer, y dan ganas de cerrar para ir a otra fila. Pero el vaso va por 1,35 voltios como mucho, y [si se cerrara ahí](caso:cerrar-pronto) empezaría a perder desde más abajo y podría no llegar al refresco siguiente. La norma obliga a esperar hasta los 35.{salp §2.1 y tabla 1, p. 3}',
+          'Es una espera con margen. En 2016 se probó a ir recortándola hasta los 22,5, aguardando después 64 milésimas de segundo antes de volver a leer, y no falló ni un vaso.{latencia §6.2, p. 11}',
         ],
       },
       {
@@ -74,7 +74,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por el mismo cable vuelve la respuesta',
         parrafos: [
-          'En cuanto se decide, sube hasta 1,5 voltios o baja hasta 0, y arrastra al vaso. Es lo que más tarda, porque en el cable cabe diez veces más que en el [vaso](vaso) y hay que llenarlo o vaciarlo entero.',
+          'En cuanto se decide, sube hasta 1,5 voltios o baja hasta 0, y arrastra al vaso. La espera de los primeros 13,75 nanosegundos es sobre todo suya, porque en él cabe diez veces más que en el [vaso](vaso) y el amplificador tiene que moverlo casi entero.{salp §2.3, p. 3}',
         ],
       },
       {
@@ -119,19 +119,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Dos inversores, uno en cada sentido. Un inversor da un 1 si recibe un 0 y un 0 si recibe un 1, y puestos así cada uno sostiene al otro: si el de abajo dice 1, el de arriba contesta 0, y ese 0 hace que el de abajo siga diciendo 1.{clase diapositivas 152 y 153}',
+          'Las dos tarjetas son los dos inversores, cada uno conectado a un cable por la entrada y al otro por la salida.{clase diapositivas 152 y 153} Mientras se abre la fila está apagado, y se enciende cuando el vaso ya ha dejado su rastro en el cable. Encendido antes caería hacia cualquier lado, como un lápiz que se suelta de punta.',
         ],
       },
       {
-        titulo: 'Como un lápiz de punta',
+        titulo: 'Cuanto más torcido empieza, antes cae',
         parrafos: [
-          'Con los dos cables exactamente iguales se quedaría en equilibrio. Basta con que uno esté [un poco más alto](caso:era-un-uno) para que su inversor empuje al otro hacia abajo, y el otro, al bajar, empuja al primero hacia arriba, cada vez con más fuerza. A los 13,75 nanosegundos, las siete centésimas de diferencia ya son 1,2 voltios.',
+          'Al [encenderlo](caso:era-un-uno), un cable está siete centésimas de voltio por encima del otro, y cada inversor va agrandando lo que le da el contrario. Pongamos que la diferencia se dobla cada poco: 0,068, 0,136, 0,272, 0,544, 1,088. Con cuatro dobles y un poco más ya es de 1,2 voltios y se puede leer. Si el vaso hubiera dejado la mitad de rastro, haría falta uno más.',
+          'Los 13,75 nanosegundos están puestos para los que más tardan. En treinta módulos con los que se probó a esperar solo 10 no apareció ningún error, y con 7,5, sí.{latencia §4.3, p. 6}',
         ],
       },
       {
         titulo: 'No sabe decir «no estoy seguro»',
         parrafos: [
-          'Con 0,736 contra 0,75 [decide un 0](caso:perdio-demasiado) con la misma firmeza que con 0,682. Si lo que llega está mal, lo que escribe está mal.',
+          'Si el vaso se hubiera quedado en 0,75 justos, los dos cables estarían iguales y decidiría cualquier ruido. Pero decidiría, y con la misma firmeza de siempre. Todo lo que le llega [sale convertido en un 1 o en un 0](caso:perdio-demasiado), también lo que está mal.',
         ],
       },
       {
@@ -153,13 +154,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La mitad sale sola',
         parrafos: [
-          'El amplificador ha dejado un cable a 1,5 voltios y el otro a 0, y como son del mismo tamaño, al juntarlos se quedan a (1,5 + 0) / 2 = 0,75. No hay que fabricar esa tensión ni que medirla.',
+          'El amplificador ha dejado un cable a 1,5 voltios y el otro a 0, y como son del mismo tamaño, al juntarlos se quedan a (1,5 + 0) / 2 = 0,75. El chip los conecta además a una tensión de ese mismo valor, para que no se muevan de ahí por mucho que tarde en abrirse otra fila.{salp §5.3, p. 7}',
         ],
       },
       {
         titulo: 'Otros 13,75 nanosegundos',
         parrafos: [
-          'Con ellos se llega a los 48,75, que es lo menos que puede pasar entre dos filas del mismo banco.{salp §2.1 y tabla 1, p. 3} Si se abriera antes, los cables no estarían iguales del todo y el [amplificador](amplificador) saldría ya inclinado.',
+          'Con ellos se llega a los 48,75, que es lo menos que puede pasar entre dos filas del mismo banco.{salp §2.1 y tabla 1, p. 3} Si se abriera antes, los cables no estarían iguales del todo y el [amplificador](amplificador) saldría ya inclinado hacia lo que hubiera en la fila anterior.{latencia §5.1, p. 9}',
         ],
       },
       {
@@ -207,7 +208,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Las cuatro',
+        titulo: 'Cuatro marcas, cuatro turnos',
         parrafos: [
           'En el 0 [se abre](caso:era-un-uno). A los 13,75 se puede leer lo que hay en el [amplificador](amplificador), y a los 35 el [vaso](vaso) está repuesto y se puede cerrar. A los 48,75 los cables vuelven a estar a la mitad y [se puede abrir otra](caso:preparar-la-siguiente).',
         ],
@@ -219,9 +220,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'El refresco es esto mismo',
+        titulo: 'Repasar una fila es esto mismo',
         parrafos: [
-          'Abrir, esperar a que se reponga y cerrar. La única diferencia es que nadie lee nada, así que un refresco tarda casi lo mismo que una lectura, y mientras dura no se puede usar el banco.{rowhammer §2.4, p. 3}',
+          'Abrir, esperar a que se reponga y cerrar, y la única diferencia es que nadie lee nada. Una orden de refresco hace esto con cuatro filas de cada banco, y aunque el chip lleva varias a la vez tarda 160 nanosegundos, más del triple de lo que marca esta regla. Mientras tanto no se puede usar ningún banco.{rowhammer §2.4 y nota 13, pp. 3 y 7}',
         ],
       },
     ],

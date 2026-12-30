@@ -18,13 +18,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un condensador es un sitio en el que se deja carga y se vuelve a por ella. Dentro del chip es un pozo muy hondo y muy estrecho, que aquí se dibuja como un vaso. Con cada uno va un transistor que lo abre y lo cierra, y entre los dos hacen una celda.{rowhammer §2.1, p. 2}',
+          'Un condensador es un sitio en el que se deja carga y se vuelve a por ella. Dentro del chip es un pozo muy hondo y muy estrecho, que aquí se dibuja como un vaso. Con cada uno va un transistor que lo abre y lo cierra, y entre los dos hacen una celda.{rowhammer §2.1, p. 2} La regla de la izquierda mide en voltios lo lleno que está cada vaso.',
         ],
       },
       {
-        titulo: 'Con uno más hay el doble de combinaciones',
+        titulo: 'Con siete ya bastaba',
         parrafos: [
-          'Un vaso solo sabe decir dos cosas, lleno o vacío. Con dos ya son cuatro, porque pueden estar los dos vacíos, los dos llenos, lleno solo el primero o lleno solo el segundo, y de ahí en adelante cada vaso que se añade dobla las que había. Con ocho hay 256, sitio de sobra para el alfabeto, las cifras y los signos.',
+          'Siete vasos dan 128 combinaciones, que son justo las que usa ASCII, así que el octavo quedó libre. En los textos de hoy hace de aviso: un byte con el vaso del 128 lleno es un trozo de una letra que en ASCII no estaba.',
         ],
       },
       {
@@ -36,7 +36,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Y al apagar',
         parrafos: [
-          'Se vacían, cada uno a su ritmo. En un corte de luz muy corto se perderían unos pocos y los demás seguirían bien, sin que nada dijera cuáles.',
+          'Se vacían, cada uno a su ritmo. Como [casi todos aguantan bastante más](fuga) de lo que pide la norma,{escalar §IV.A, p. 2} en un corte de luz muy corto se perderían unos pocos y los demás seguirían bien, sin que nada dijera cuáles.',
         ],
       },
     ],
@@ -68,7 +68,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Son seis de los ocho, y no sobra ninguno: si se llenara uno cualquiera la suma sería otra, y [la letra también](caso:escribir-otra). El del 128 no se llena nunca con ASCII, que solo llega hasta el 127.',
+          'Son seis de los ocho, y no sobra ninguno: si se llenara uno cualquiera la suma sería otra, y [la letra también](caso:escribir-otra). Con el del 1 lleno saldría una I, y con el del 2, una J.',
         ],
       },
       {
@@ -190,21 +190,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'De mayúscula a minúscula hay un solo vaso',
+        titulo: 'Comparar sin mirar las mayúsculas',
         parrafos: [
-          'Las mayúsculas van seguidas, de la A, que es el 65, a la Z, que es el 90. Las minúsculas empiezan en el 97, 32 más allá, y como 32 es justo lo que vale uno de los vasos, [llenarlo convierte una mayúscula en su minúscula](caso:escribir-otra).',
+          'Las mayúsculas van de la A, que es el 65, a la Z, que es el 90, y cada minúscula está 32 más allá, así que entre las dos [solo cambia un vaso](caso:escribir-otra). A un programa que quiera saber si «Hola» y «HOLA» son la misma palabra le basta con llenar ese vaso en todas las letras de las dos y comparar lo que queda.',
         ],
       },
       {
         titulo: 'El 0 no es el «0»',
         parrafos: [
-          'La cifra que se escribe en pantalla es el 48. Un byte con los ocho vasos vacíos es otra cosa, y en C se usa para decir que el texto se ha acabado,{bits pág. 62} de modo que si [la H se vacía entera](caso:nadie-rellena) el programa cree que no hay nada que escribir.',
+          'El «0» que se ve en la pantalla es el número 48, contado en decimal, que en hexadecimal se escribe `30`. El `48` de la H ya estaba en hexadecimal, y es otro número. Un byte con los ocho vasos vacíos es una cosa distinta de los dos, y en C se usa para decir que el texto se ha acabado,{bits pág. 62} de modo que si [la H se vacía entera](caso:nadie-rellena) el programa cree que no hay nada que escribir.',
         ],
       },
       {
         titulo: 'La eñe no cupo',
         parrafos: [
-          'ASCII solo tiene 128 números, y para ella no quedó ninguno. Hoy se escribe con dos bytes, y en «El orden de los bytes y el texto» está cómo.',
+          'La primera A de ASCII es de *American*, y a quien hizo la tabla no le hacía falta la eñe. Hoy se escribe con dos bytes, los dos con el vaso del 128 lleno, y en «El orden de los bytes y el texto» está cómo.',
         ],
       },
     ],
@@ -218,15 +218,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuatro filas con cada orden',
+        titulo: 'Muchas filas con una sola orden',
         parrafos: [
-          'El controlador manda 8192 órdenes en esas 64 milésimas, una cada 7,8 millonésimas de segundo. Un banco tiene 32\u202f768 filas, y 32\u202f768 / 8192 = 4, así que con cada orden los ocho bancos repasan cuatro filas cada uno.',
+          'La orden de refrescar no dice qué filas tocan. De eso lleva la cuenta el chip, que cada vez repasa las cuatro siguientes de cada uno de sus ocho bancos. Hacer las 32 de una en una serían 32 × 48,75 = 1560 nanosegundos, y tarda 160 porque lleva muchas a la vez.{rowhammer §2.4 y nota 13, pp. 3 y 7}',
         ],
       },
       {
         titulo: 'Mientras refresca, el chip no contesta',
         parrafos: [
-          'Cuantas más filas tiene, más trabajo hay en cada orden. En los chips de 4 gigabits se iba en eso el 8 % del tiempo.{escalar §IV.A, p. 2} Y no se puede ahorrar repasando solo las filas que se usan mucho, porque los vasos de las demás se vacían igual y alguien puede volver a por ellos.',
+          'Cuantas más filas tiene, más trabajo hay en cada orden. En los chips de 4 gigabits se iba en eso el 8 % del tiempo, y en uno de 64 sería casi la mitad.{escalar §IV.A, p. 2} No se puede ahorrar repasando solo las filas que se usan mucho, porque los vasos de las demás se vacían igual y alguien puede volver a por ellos.',
         ],
       },
       {

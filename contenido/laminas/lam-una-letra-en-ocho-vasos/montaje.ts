@@ -36,6 +36,8 @@ const PLACA = 0.7;
 const VASO: V3 = [3, 6.8, 3];
 const PARED = 0.26;
 const MITAD = 0.5;
+const X_DE_LA_REGLA = -21.8;
+const GRUESO = 0.4;
 const CUERPO = 1.84;
 /** A qué altura queda dentro de un vaso un nivel de 0 a 1. */
 const alturaDe = (nivel: number): number => PLACA + PARED + (VASO[1] - 1.6 * PARED) * nivel;
@@ -95,16 +97,24 @@ function fuga({ gotea = false, lleno }: Estado): readonly Solido[] {
   );
 }
 
-/** Una regla de pie con la tensión, y la raya de la mitad, que cruza los ocho por delante. */
-function nivel(estado: Estado): readonly Solido[] {
-  const luz = enciende(estado, 'nivel');
+/** Una regla de pie, que mide los vasos en voltios. */
+function regla(): Solido {
   const alto = VASO[1] + 2.2;
   const marca = (texto: string, a: number): Impreso => letra(texto, 2.15, [0, alto / 2 - alturaDe(a)]);
+  return caja('regla', 'vasos', [X_DE_LA_REGLA, alto / 2, 0], [8.2, GRUESO, alto], 'papel', {
+    giro: [90, 0, 0],
+    impresos: [marca('1,5 V', 1), marca('0 V', 0)],
+  });
+}
+
+/** La raya de la mitad, que cruza los ocho por delante, y al principio, clavada en la regla, la tablilla que dice cuánto es. */
+function nivel(estado: Estado): readonly Solido[] {
+  const luz = enciende(estado, 'nivel');
   return [
-    caja('regla', 'nivel', [-21.8, alto / 2, 0], [8.2, 0.4, alto], 'papel', {
+    caja('tablilla', 'nivel', [X_DE_LA_REGLA, alturaDe(MITAD), GRUESO], [9, 0.3, 2.7], 'papel', {
       giro: [90, 0, 0],
       luz,
-      impresos: [marca('1,5 V', 1), marca('0,75 V', MITAD), marca('0 V', 0)],
+      impresos: [letra('0,75 V', 2.15)],
     }),
     caja('raya', 'nivel', [0, alturaDe(MITAD) - 0.07, 0.1], [35.4, 0.14, 0.14], 'cobre', { luz }),
   ];
@@ -224,6 +234,7 @@ function calendario(estado: Estado): readonly Solido[] {
 const solidos = (estado: Estado): readonly Solido[] => [
   ...vasos(estado),
   ...fuga(estado),
+  regla(),
   ...nivel(estado),
   ...cifras(estado),
   ...pesos(estado),

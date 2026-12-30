@@ -66,7 +66,7 @@ const EL_FINAL: Linea = [['n', 'd', 'o', '00', '', '', '', ''], ...NADA.slice(1)
 const Z = {
   fila: -17.2,
   selector: -14.8,
-  columna: -10.5,
+  columna: -10.8,
   chips: -9.4,
   patas: -8,
   viajes: -6.7,
@@ -76,6 +76,8 @@ const Z = {
   pantalla: 19.6,
 } as const;
 const HONDO = 1.85;
+/** Lo que mide un chip de delante atrás. Con menos, a «quinto chip» se le sale de la caja el rabo de la «q». */
+const DEL_CHIP = 2.6;
 const zDelViaje = (viaje: number): number => Z.viajes + viaje * HONDO;
 /** El cuerpo de cada fila. Mengua hacia delante, y así en la página se ven todas del mismo tamaño. */
 const DE_CADA_VIAJE = [2.12, 2.07, 2.01, 1.95, 1.89, 1.83, 1.77, 1.72] as const;
@@ -188,9 +190,9 @@ function patas(estado: Estado): readonly Solido[] {
   const orden = enQueOrden(estado.columna ?? 0);
   const luz = enciende(estado, 'patas');
   return [
-    caja('quinto', 'patas', [(xDelBit(0) + xDelBit(7)) / 2, 0, Z.chips], [15, 1, 2], 'resina', {
+    caja('quinto', 'patas', [(xDelBit(0) + xDelBit(7)) / 2, 0, Z.chips], [15, 1, DEL_CHIP], 'resina', {
       luz: luz * 0.4,
-      impresos: [letra('quinto chip', 2.12, [0, 0], { tinta: 'claro' })],
+      impresos: [letra('quinto chip', 2.12, [0, -0.13], { tinta: 'claro' })],
     }),
     ...Array.from({ length: BITS }, (_, bit) => {
       const suelta = rota && bit === LA_DEL_8;
@@ -281,7 +283,7 @@ function linea(estado: Estado): readonly Solido[] {
   const primera = columna === null ? 0 : columna - (columna % PALABRAS);
   return [
     ...Array.from({ length: BITS }, (_, byte) =>
-      caja(`chip/${String(byte + 1)}`, 'linea', [xDelByte(byte), 0, Z.chips], [2.4, 1, 2], 'resina', {
+      caja(`chip/${String(byte + 1)}`, 'linea', [xDelByte(byte), 0, Z.chips], [2.4, 1, DEL_CHIP], 'resina', {
         luz: byte === EL_QUINTO ? 0.6 : 0,
         impresos: [letra(String(byte + 1), 2.22, [0, 0], { tinta: byte === EL_QUINTO ? 'tinta' : 'claro' })],
       }),

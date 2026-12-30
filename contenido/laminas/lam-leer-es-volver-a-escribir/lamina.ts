@@ -20,7 +20,7 @@ const lamina: Lamina = {
   ],
   fuentes: [
     salp('§2.1, tabla 1 y figura 4, p. 3'),
-    latencia('§2.1 y §2.2, p. 3; §2.3, p. 4'),
+    latencia('§2.1 y §2.2, p. 3; §2.3, p. 4; §4.3, p. 6; §5.1, p. 9; §6.2, p. 11'),
     rowhammer('§2.2 a §2.4, pp. 2-3'),
     drepper('§2.1.2, p. 6'),
     clase('diapositivas 124 y 152 a 157'),
@@ -253,6 +253,27 @@ const lamina: Lamina = {
           pieza: 'amplificador',
           texto:
             'Baja el cable hasta 0 y vacía el vaso del todo. Ha escrito un 0 donde había un 1. De los ocho sale un 64, la arroba.',
+        },
+      ],
+    },
+    {
+      id: 'cerrar-pronto',
+      titulo: 'Si se cerrara antes de tiempo',
+      pasos: [
+        {
+          pieza: 'interruptor',
+          texto:
+            'A los 13,75 nanosegundos ya se ha leído, y alguien que tiene prisa cierra la fila. El vaso del 8 se queda como lo ha pillado, a 1,35 voltios.',
+        },
+        {
+          pieza: 'vaso',
+          texto:
+            'Supongamos que es de los que peor aguantan y que en 64 milésimas de segundo se le escapan 0,65 voltios. Uno lleno del todo llegaría al refresco con 0,85. Este llega con 0,7.',
+        },
+        {
+          pieza: 'amplificador',
+          texto:
+            'Al abrirlo, el cable se queda a (0,7 + 7,5) / 11 = 0,745, por debajo de la mitad, y el amplificador escribe un 0. La H se ha perdido por una prisa de hace 64 milésimas.',
         },
       ],
     },

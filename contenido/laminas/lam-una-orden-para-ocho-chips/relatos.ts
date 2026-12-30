@@ -32,7 +32,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Once golpes dan para mucho',
         parrafos: [
           'Cada chip tiene ocho bancos que trabajan por separado, y mientras uno abre su fila se puede ir dando órdenes a los demás. El controlador cambia incluso de orden lo que tiene pendiente, y atiende antes a quien pide una fila que ya está abierta aunque haya llegado después.{cs149 diapositiva 63}',
-          'Entre unas cosas y otras, cada 7,8 millonésimas de segundo manda un refresco, haya alguien leyendo o no. Son 8192 en 64 milésimas.{rowhammer §2.4, p. 3}',
+          'Lo que no se puede saltar es el refresco, que repone las filas antes de que se borren. Si hay lecturas esperando lo deja para después, hasta 64 millonésimas de segundo, y luego tiene que mandar seguidos todos los que debe.{rowhammer §2.4 y §6.2, pp. 3 y 7}',
         ],
       },
       {
@@ -114,7 +114,6 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Dos datos por golpe',
         parrafos: [
           'Las órdenes van una por golpe y los [datos](cables-de-datos) dos, uno al subir y otro al bajar.{drepper §2.2.4, p. 10} De esa manera [los ocho viajes](caso:pedir) caben en cuatro golpes, que son 5 nanosegundos, y el segundo viaje llega en el golpe 22,5.',
-          'Un reloj el doble de rápido habría dado lo mismo gastando más, porque a un cable lo que le cuesta energía es cambiar de valor, y el del reloj ya cambia dos veces por golpe.',
         ],
       },
     ],
@@ -130,13 +129,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ocho baratos en vez de uno caro',
         parrafos: [
-          'Para llenar 64 [cables](cables-de-datos) con un solo chip haría falta que tuviera 64 patas de datos, y los de pocas patas salen más baratos.{latencia §2.1, p. 3} Con ocho de ocho se llenan los mismos. También se podría poner uno, con sus ocho patas, y tener paciencia, pero entonces la [línea](linea) saldría en 64 viajes, que son 40 nanosegundos en vez de 5.',
+          'Para llenar 64 [cables](cables-de-datos) con un solo chip haría falta que tuviera 64 patas de datos, y los de pocas patas salen más baratos.{latencia §2.1, p. 3} Con ocho de ocho se llenan los mismos. También se fabrican de cuatro patas y de dieciséis. De los de cuatro harían falta dieciséis, y de los de dieciséis bastarían cuatro. Como cada uno de esos pone dos bytes por viaje, la H y la «o» saldrían del mismo.',
         ],
       },
       {
         titulo: 'Cómo se la reparten',
         parrafos: [
-          'El primero tiene los bytes 0, 8, 16, 24 y así hasta el 56. El segundo, los que van justo detrás, y el octavo, el 7, el 15 y los demás hasta el 63. En la línea se ve mirándola de arriba abajo, porque cada columna es lo que ha puesto un chip.',
+          'Para saber en qué chip cae un byte de la [línea](linea) se divide su número entre ocho y se mira el resto. El 29, por ejemplo, da 3 y sobran 5, así que llega en el cuarto viaje y lo trae el sexto chip. En el dibujo está ahí, en la cuarta fila y la sexta columna, y es un `f0`.',
         ],
       },
       {
@@ -158,7 +157,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un chip mudo no deja huecos',
         parrafos: [
-          'Cuando el quinto no contesta, [a la frase le faltan dos letras](caso:falta-uno), `_ola, mu_do`, y a la línea entera, ocho bytes. Lo malo es que sus ocho cables no se quedan en blanco. Quien los mira encuentra ceros o unos, los que sean, y los da por buenos.',
+          'Cuando [no contesta](caso:falta-uno), sus ocho cables siguen ahí, y quien los mira encuentra ceros o unos, los que sean, y los da por buenos. Si diera la casualidad de que fueran todos unos, en el sitio de la H habría un `ff`, que no es parte de ninguna letra, y muchos terminales pintarían ahí un rombo con una interrogación. Si fueran todos ceros sería peor, porque en C un byte a 0 acaba el texto y no saldría ni la primera letra.',
         ],
       },
       {
@@ -199,25 +198,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 64 bytes que se queda la caché, con un viaje en cada fila del dibujo y un [chip](chips) en cada columna. La frase ocupa las dos primeras filas. Lo demás es una tabla que dejó el compilador para las excepciones, y viene porque está al lado.',
+          'Los 64 bytes que se queda la caché, con [un viaje en cada fila](caso:pedir) del dibujo y un [chip](chips) en cada columna. La frase ocupa las dos primeras filas. Lo demás es una tabla que dejó el compilador para las excepciones, y viene porque está al lado.',
         ],
       },
       {
         titulo: 'Traer 64 cuesta casi lo mismo que traer 8',
         parrafos: [
-          'El primer viaje acaba a los 28,1 nanosegundos y los otros siete añaden 4,4, así que una vez que se ha esperado lo primero casi no cuesta traer el resto. Y suele hacer falta, porque quien ha leído la H va a leer la «o», y ya la tiene en la caché. [De los 63 bytes que nadie había pedido](caso:un-solo-byte), once los va a usar `puts` en seguida.',
+          'Hasta que asoma el primer byte pasan 27,5 nanosegundos, y 5 después han llegado todos, así que una vez que se ha esperado lo primero casi no cuesta traer el resto. Y suele hacer falta, porque quien ha leído la H va a leer la «o», y ya la tiene en la caché. [De los 63 bytes que nadie había pedido](caso:un-solo-byte), once los va a usar `puts` en seguida.',
         ],
       },
       {
-        titulo: 'La H no espera a las demás',
+        titulo: 'Y por qué no traer más',
         parrafos: [
-          'La línea [se va llenando de arriba abajo](caso:pedir), primero «Hola» y medio golpe después la fila siguiente. El procesador no aguarda a la última. En cuanto llega lo que le hacía falta, sigue.{drepper §3.5.2, pp. 34-35}',
-        ],
-      },
-      {
-        titulo: 'Una frase en dos líneas cuesta el doble',
-        parrafos: [
-          'La que empezara en el byte 60 de una acabaría en la siguiente, y harían falta dos lecturas como esta aunque tuviera cinco letras.',
+          'Las líneas de las primeras cachés tenían 32 bytes, y ahora casi todas son de 64.{drepper §3.2, p. 15} Con 128 serían dieciséis viajes, 10 nanosegundos en vez de 5, y quien solo quisiera una letra tendría los cables ocupados el doble de tiempo. En la caché, además, cabrían la mitad de líneas distintas.',
         ],
       },
     ],
@@ -237,9 +230,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Con tres bits mal se equivoca',
+        titulo: 'Con dos avisa y con tres se equivoca',
         parrafos: [
-          'Si en el mismo viaje fallan dos, sabe que algo va mal pero no qué, y solo puede avisar. Con tres, a veces cree que es uno y estropea otro que estaba bien. [Un chip entero que no contesta](caso:falta-uno) son hasta ocho bits mal en cada viaje, y para eso hacen falta otros códigos.',
+          'Si en el mismo viaje [fallan dos](caso:dos-mal), sabe que algo va mal pero no qué, y solo puede avisar. Con tres le salen las cuentas de uno solo, y tres de cada cuatro veces estropea otro que estaba bien. [Un chip entero que no contesta](caso:falta-uno) son hasta ocho bits mal en cada viaje, y para eso hacen falta otros códigos.',
         ],
       },
       {

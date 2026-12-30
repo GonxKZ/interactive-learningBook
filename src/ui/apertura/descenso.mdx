@@ -1,4 +1,4 @@
-La H está escrita en el programa de la portada, y aun así el ordenador tiene que ir a buscarla. El compilador convirtió ese texto en instrucciones y dejó las letras de la frase aparte, en la memoria, donde lo que hay no son letras. Son condensadores, unos con carga y otros sin ella, ocho por cada letra, y en una memoria de 2 GB hay 17 179 869 184. Para escribir una H hay que dar con los ocho que la guardan, averiguar cuáles están cargados y dejarlos como estaban, porque mirarlos los estropea.
+La H está escrita en el programa de la portada, y aun así el ordenador tiene que ir a buscarla. El compilador convirtió ese texto en instrucciones y dejó las letras de la frase aparte, en el mismo archivo. Cuando el programa se ejecuta pasan a la memoria, y allí cada letra son ocho condensadores, unos con carga y otros sin ella. En una de 2 GB hay 17 179 869 184. Para escribir una H hay que dar con los ocho que la guardan, averiguar cuáles están cargados y dejarlos como estaban, porque mirarlos los estropea.
 
 Este es el programa, entero:
 
@@ -18,7 +18,7 @@ Al hundir la tecla se cierra un contacto, y el teclado apunta cuál ha sido. Avi
 
 <Fotograma id="procesador" />
 
-La función le pasa la tecla al terminal, y el terminal, a quien esté leyendo de él, que es el intérprete de órdenes y lleva un rato dormido. En xv6, un sistema pequeño escrito para dar clase, las teclas las va juntando el núcleo, que borra la última si pulsas retroceso y no despierta al intérprete hasta que llega el salto de línea <F id="03-libro-2025-xv6-riscv-rev5" en="§6.1, p. 58" />. Bash prefiere corregir él mismo lo que escribes y <Epi c="observacion">las recoge de una en una</Epi>. En los dos casos, Intro es la tecla que dice que la orden está entera.
+La función le pasa la tecla al terminal, y el terminal, a quien esté leyendo de él, que es el intérprete de órdenes y lleva un rato dormido. En xv6, un sistema pequeño escrito para dar clase, las teclas las va juntando el núcleo, que borra la última si pulsas retroceso y no despierta al intérprete hasta que llega el salto de línea <F id="03-libro-2025-xv6-riscv-rev5" en="§6.1, p. 58" />. Bash prefiere corregir él mismo lo que escribes, y <Epi c="observacion">recoge las teclas de una en una</Epi>. En los dos casos, Intro es la tecla que dice que la orden está entera.
 
 Ahora hay que cumplirla. El intérprete crea un proceso para el compilador y lo espera, y como acaba bien crea otro para `./a.out` (<C id="procesos" />). Arrancarlo no obliga a leer el archivo de punta a punta, porque el núcleo solo apunta qué trozo va en qué direcciones, y ya lo traerá cuando alguien lo toque. De eso trata <C id="del-archivo-al-proceso" />.
 
@@ -104,7 +104,7 @@ Los demás pueden servir para la petición siguiente, porque la fila se queda ab
 
 La película cuenta el caso de en medio. El primero es el que hace que recorrer un array en orden vaya tan deprisa, y en <C id="dram" /> está medido.
 
-Abrir filas también tiene un peligro. Las líneas de palabra pasan muy cerca unas de otras, y cada vez que una sube y baja, los bits de las de al lado pierden un poco de carga. Con una vez no se nota, pero en 2014 se publicó lo que ocurre cuando un programa lo hace sin parar, y en el módulo más delicado bastaron 139 000 veces para que cambiara un bit de una fila que nadie había pedido <F id="kim-mutlu-2014-rowhammer" en="§6.2, p. 7" />.
+Las líneas de palabra pasan muy cerca unas de otras, y cada vez que una sube y baja, los bits de las de al lado pierden un poco de carga. Con una vez no se nota, pero en 2014 se publicó lo que ocurre cuando un programa lo hace sin parar, y en el módulo más delicado bastaron 139 000 veces para que cambiara un bit de una fila que nadie había pedido <F id="kim-mutlu-2014-rowhammer" en="§6.2, p. 7" />.
 
 <Lamina id="lam-abrir-una-fila" />
 
@@ -126,7 +126,7 @@ vaso     0  1  0  0  1  0  0  0
 
 Si se llenara también el del 32 saldría 104, que es la «h» minúscula. En ASCII, cada minúscula es su mayúscula más 32, y por eso las dos se diferencian en un solo vaso. Lo demás está en <C id="bytes-y-texto" />.
 
-Que un vaso esté lleno tampoco es mucho decir. Son unas decenas de miles de electrones <F id="drepper-2007-memory" en="§2.1.2, p. 6" />, que se van escapando por el aislante y por el transistor, aunque esté cerrado y nadie lea nada. Un vaso de DDR3 tiene que aguantar 64 milésimas de segundo, y antes de que pasen hay que rellenarlo <F id="kim-mutlu-2014-rowhammer" en="§2.4, p. 3" />. En ese tiempo el controlador manda 8192 órdenes de refresco, una cada 7,8 millonésimas de segundo, y con cada una repasa cuatro filas de cada banco. Cuando acaba ha dado la vuelta a las 32 768, y vuelve a empezar.
+Que un vaso esté lleno tampoco es mucho decir. Son unas decenas de miles de electrones <F id="drepper-2007-memory" en="§2.1.2, p. 6" />, que se van escapando por el aislante y por el transistor, aunque esté cerrado y nadie lea nada. Un vaso de DDR3 tiene que aguantar 64 milésimas de segundo, y antes de que pasen hay que rellenarlo <F id="kim-mutlu-2014-rowhammer" en="§2.4, p. 3" />. En ese tiempo el controlador manda 8192 órdenes de refresco, una cada 7,8 millonésimas de segundo, y con cada una el chip repasa cuatro filas de cada banco. Con la última se ha dado la vuelta a las 32 768, y toca empezar otra vez.
 
 ¿Y si no las mandara? La letra cambiaría antes de borrarse. Si se vaciara primero el vaso del 8 quedaría 64, que es la arroba, y el programa diría «@ola, mundo». Si se vaciara el del 64 quedaría 8, que en ASCII no es ninguna letra. Con los dos vacíos queda un 0, que en C quiere decir que el texto se ha acabado, así que `puts` miraría el primer byte, creería que no hay nada que escribir y dejaría una línea en blanco.
 
@@ -142,16 +142,16 @@ Lo que abre el vaso es un transistor, un grifo en el que no se mueve ninguna pie
 
 Encima de ese trozo está la _puerta_, una placa conductora que es parte de la línea de palabra. La separa del cristal una capa finísima de óxido, que es un aislante. Cuando la línea sube, la puerta se pone positiva y atrae electrones hacia la superficie del silicio, justo debajo del óxido, hasta que se han juntado los bastantes para hacer un camino, el _canal_, que une las dos orillas. Cuando baja se dispersan y el camino desaparece. En <C id="transistores-y-puertas" /> está cómo se calcula con eso, y allí a la puerta se la llama mando, para no confundirla con las lógicas.
 
-El vaso y el cable quedan unidos. En el cable cabe mucha más carga que en el vaso, y el chip lo había dejado a la mitad, a 0,75 voltios, antes de abrir. Lo que pasa después es lo que pasaría con dos depósitos de agua, que el nivel se iguala. Si el cable fuera diez veces mayor que el vaso, la cuenta saldría así:
+El vaso y el cable quedan unidos. En el cable cabe mucha más carga que en el vaso <F id="kim-mutlu-2012-salp-dram" en="§2.3, p. 3" />, y el chip lo había dejado a la mitad, a 0,75 voltios, antes de abrir. Lo que pasa después es lo que pasaría con dos depósitos de agua, que el nivel se iguala. Si el cable fuera diez veces mayor que el vaso, la cuenta saldría así:
 
 | El vaso estaba | Quedan los dos a                           |
 | -------------- | ------------------------------------------ |
 | lleno          | (1 × 1,5 + 10 × 0,75) / 11 = 0,818 voltios |
 | vacío          | (1 × 0 + 10 × 0,75) / 11 = 0,682 voltios   |
 
-(El diez es un ejemplo. Lo que se sabe seguro es que el cable es bastante mayor <F id="chang-mutlu-2016-dram-latency" en="§2.2, p. 3" />, y cuanto más lo sea, menos se mueve.) Ese es todo el rastro que deja un bit, siete centésimas de voltio por encima de la mitad o siete por debajo.
+(El diez es un ejemplo. Cuanto mayor sea el cable, menos se mueve.) Ese es todo el rastro que deja un bit, siete centésimas de voltio por encima de la mitad o siete por debajo.
 
-El vaso, mientras tanto, ha dejado de estar lleno. Se ha quedado a 0,818, igual que el cable, y en este momento la H no está en ninguna parte: los vasos se han quedado todos cerca de la mitad, y a las cachés aún no ha llegado nada. De ella quedan ocho cables que se han movido un poco, dos hacia arriba y seis hacia abajo.
+El vaso, mientras tanto, ha dejado de estar lleno. Se ha quedado a 0,818, igual que el cable, y en este momento la H no está en ninguna parte de la memoria: los vasos se han quedado todos cerca de la mitad, y a las cachés aún no ha llegado nada. De ella quedan ocho cables que se han movido un poco, dos hacia arriba y seis hacia abajo.
 
 <Lamina id="lam-el-paso-bajo-la-puerta" />
 
@@ -207,7 +207,7 @@ Un programa espera bastante más, porque antes se mira en las cachés y se hace 
 
 ### De dónde salen las cifras
 
-Los tiempos son los que da Micron para la memoria DDR3-1600 de once ciclos. También la hay de diez, y con ella abrir una fila cuesta 12,5 nanosegundos, que es lo que pone en el capítulo de la memoria. Los de aquí caben en los que resumen Yoongu Kim y otros en 2012 <F id="kim-mutlu-2012-salp-dram" en="tabla 1, p. 3" />. El módulo, los bancos, las filas, las 139 000 veces y las 64 milésimas de segundo son de otro artículo suyo, de 2014 <F id="kim-mutlu-2014-rowhammer" en="§2.2 y §2.4, pp. 2-3" />. Los electrones de un vaso los cuenta Ulrich Drepper <F id="drepper-2007-memory" en="§2.1.2, p. 6" />, y la distancia a la que se repite el silicio es la de CODATA.
+Los tiempos son los que da Micron para la memoria DDR3-1600 de once ciclos. También la hay de diez, y con ella abrir una fila cuesta 12,5 nanosegundos, que es lo que pone en el capítulo de la memoria. Los de aquí caben en los que resumen Yoongu Kim y otros en 2012 <F id="kim-mutlu-2012-salp-dram" en="tabla 1, p. 3" />. El módulo, los bancos, las filas y las 64 milésimas de segundo son de otro artículo suyo, de 2014 <F id="kim-mutlu-2014-rowhammer" en="§2.2 y §2.4, pp. 2-3" />, y las 139 000 veces, también <F id="kim-mutlu-2014-rowhammer" en="§6.2, p. 7" />. Los electrones de un vaso los cuenta Ulrich Drepper <F id="drepper-2007-memory" en="§2.1.2, p. 6" />, y la distancia a la que se repite el silicio es la de CODATA.
 
 ## Lo que se ha quedado por explicar
 

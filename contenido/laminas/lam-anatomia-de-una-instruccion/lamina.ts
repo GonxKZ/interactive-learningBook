@@ -6,10 +6,11 @@ const riscv = (lugar: string) => ({ recurso: 'riscv-2026-isa-spec', lugar });
 const lamina: Lamina = {
   id: 'lam-anatomia-de-una-instruccion',
   titulo: 'Una instrucción, bit a bit',
-  pregunta: '¿Qué dice cada bit de una instrucción?',
+  pregunta: '¿Qué dice cada bit de una instrucción, y qué pasa si se cambia?',
   omite: [
     'Las tres salen del mismo `s += v[i]` y no hacen lo mismo. La de x86-64 lee de la memoria y suma. Las otras dos solo leen, y la suma va en otra instrucción.',
-    'La de x86-64 no lleva desplazamiento ni constante, que irían detrás de estos cuatro bytes.',
+    'La lista empieza en la dirección 1000 para que las cuentas se puedan hacer a mano. En un programa de verdad, el número sería mucho mayor.',
+    'La suma y la resta cambian también las banderas, que aquí no están dibujadas.',
     'Los campos de AArch64 se han comprobado con un desensamblador, el de LLVM 21, y no con el manual de Arm.',
     'En la memoria, los bytes de AArch64 y de RISC-V van al revés de como se escriben aquí. El primero es el de la derecha.',
   ],
@@ -218,6 +219,40 @@ const lamina: Lamina = {
       sinElla: 'La cuenta de la dirección no tendría de dónde partir.',
       ocupa: { regla: 'bits del byte', desde: 0, hasta: 2 },
       cita: intel('tabla 2-3'),
+    },
+    {
+      id: 'registros',
+      padre: null,
+      nombre: 'Registros',
+      ingles: 'registers',
+      categoria: 'norma',
+      termino: 'registro',
+      queEs: 'Los que nombra la instrucción, con el número que guarda cada uno.',
+      porQue:
+        'En los bits no hay ni direcciones ni sumandos. Hay números de registro, y lo que valga la cuenta depende de lo que haya en ellos.',
+      sinElla: 'Una instrucción haría siempre la misma suma con los mismos dos números.',
+    },
+    {
+      id: 'memoria',
+      padre: null,
+      nombre: 'Memoria',
+      ingles: 'memory',
+      categoria: 'norma',
+      queEs: 'Treinta y dos bytes seguidos, que son los cuatro números de la lista `v`.',
+      porQue: 'Una lista no cabe en los registros, que son dieciséis en x86-64.',
+      sinElla: 'La instrucción no tendría de dónde traer el sumando.',
+      detalle: ['Cada número ocupa ocho bytes, con el de menos peso delante.'],
+    },
+    {
+      id: 'direccion',
+      padre: 'memoria',
+      nombre: 'Dirección',
+      ingles: 'effective address',
+      categoria: 'norma',
+      queEs: 'El número del primer byte que se toca, con la suma de la que sale.',
+      porQue:
+        'La memoria no sabe de listas ni de elementos. Hay que pedirle los bytes por el número del primero.',
+      sinElla: 'No se sabría qué bytes traer.',
     },
     {
       id: 'aarch64',
@@ -437,6 +472,42 @@ const lamina: Lamina = {
       explicacion: 'El índice se multiplica por 8 antes de sumarlo a la base.',
     },
     {
+      tipo: 'alimenta',
+      desde: 'registros',
+      hacia: 'direccion',
+      explicacion: 'Lo que se suma para dar la dirección es lo que guardan `rdi` y `rcx`.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'sib',
+      hacia: 'direccion',
+      explicacion: 'Dice qué dos registros se suman, y por cuánto se multiplica uno de ellos.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'memoria',
+      hacia: 'registros',
+      explicacion: 'El número leído se suma al que había en `rax`.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'reg',
+      hacia: 'registros',
+      explicacion: 'Dice en cuál se queda el resultado.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'a-rn',
+      hacia: 'direccion',
+      explicacion: 'Nombra el registro que ya trae la dirección hecha.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'r-rs1',
+      hacia: 'direccion',
+      explicacion: 'Nombra el registro con la dirección, a la que se le suma el inmediato.',
+    },
+    {
       tipo: 'equivale',
       desde: 'reg',
       hacia: 'a-rd',
@@ -501,25 +572,354 @@ const lamina: Lamina = {
   recorridos: [
     {
       id: 'leer',
-      titulo: 'Leer los cuatro bytes de x86-64',
+      titulo: 'Leer los cuatro bytes y hacer lo que dicen',
       pasos: [
-        { pieza: 'marca', texto: 'El primer byte empieza por `0100`. Es un REX.' },
-        { pieza: 'w', texto: 'W vale 1, así que la cuenta será de 64 bits.' },
-        { pieza: 'codigo', texto: '`03` es sumar a un registro. Detrás tiene que venir un ModR/M.' },
-        { pieza: 'reg', texto: 'El registro es el 0, `rax`.' },
-        { pieza: 'rm', texto: 'El otro operando está en la memoria, y `100` manda mirar un byte más.' },
-        { pieza: 'base', texto: 'La dirección parte de `rdi`, el registro 7.' },
-        { pieza: 'indice', texto: 'Se le suma `rcx`, el registro 1.' },
-        { pieza: 'escala', texto: 'Pero multiplicado por 8. La instrucción ya está completa.' },
+        {
+          pieza: 'marca',
+          texto:
+            'El primer byte empieza por `0100`. Eso no es ninguna orden, es un prefijo que cambia lo que diga la que viene detrás.',
+        },
+        { pieza: 'w', texto: 'W vale 1, así que la cuenta va a ser de 64 bits.' },
+        {
+          pieza: 'codigo',
+          texto:
+            '`03` es una suma que deja el resultado en un registro. No dice en cuál, y por eso detrás tiene que venir un byte más, el ModR/M.',
+        },
+        {
+          pieza: 'reg',
+          texto: 'Sus tres bits de en medio son `000`, el número de `rax`, que ahora guarda un 12.',
+        },
+        {
+          pieza: 'rm',
+          texto:
+            'El otro sumando está en la memoria, y el `100` del final avisa de que su dirección la explica el cuarto byte.',
+        },
+        { pieza: 'base', texto: 'La dirección parte de `rdi`, el registro 7, que guarda un 1000.' },
+        { pieza: 'indice', texto: 'Se le suma `rcx`, el registro 1, que guarda un 2.' },
+        {
+          pieza: 'escala',
+          texto:
+            'Pero la escala dice que ese 2 se multiplica antes por 8. La dirección es 1016, y la instrucción ya está entera.',
+        },
+        { pieza: 'direccion', texto: 'En 1016 empiezan los ocho bytes del tercer número de la lista, un 9.' },
+        { pieza: 'registros', texto: 'El 9 se suma al 12 que había en `rax`, y queda un 21.' },
+      ],
+    },
+    {
+      id: 'otra-operacion',
+      titulo: 'Cambiar solo el segundo byte',
+      pasos: [
+        {
+          pieza: 'codigo',
+          texto: 'Con un `03` se suma. En `rax` había un 12, en la memoria hay un 9, y queda un 21.',
+        },
+        {
+          pieza: 'codigo',
+          texto: 'Con un `2b` se resta, y queda un 3. Lo demás de la instrucción no ha cambiado.',
+        },
+        { pieza: 'codigo', texto: 'Con un `8b` se copia el 9, y lo que hubiera en `rax` se pierde.' },
+        {
+          pieza: 'codigo',
+          texto:
+            'Con un `8d` se guarda la propia dirección, 1016. El procesador hace la cuenta y no va a la memoria a mirar.',
+        },
+        {
+          pieza: 'memoria',
+          texto:
+            'Con un `01` se vuelve a sumar, pero en el otro sentido. El 21 se queda en la memoria, donde estaba el 9, y `rax` sigue valiendo 12.',
+        },
+      ],
+    },
+    {
+      id: 'el-bucle',
+      titulo: 'La misma instrucción, cuatro vueltas',
+      pasos: [
+        {
+          pieza: 'indice',
+          texto:
+            'Para sumar la lista entera, el programa pone un 0 en `rcx` y otro en `rax`, y repite esta instrucción cuatro veces.',
+        },
+        { pieza: 'x86', texto: 'Con la `i` a 0 se lee en 1000. Llega el 5.' },
+        {
+          pieza: 'x86',
+          texto:
+            'Otra instrucción le ha sumado 1 a `rcx`. Estos cuatro bytes son los de antes, pero la cuenta da ahora 1008, y al 5 se le suma un 7.',
+        },
+        { pieza: 'x86', texto: 'Con un 2 se lee en 1016, y la suma va por 21.' },
+        { pieza: 'x86', texto: 'Con un 3 llega el último número, un 4, y en `rax` queda un 25.' },
+      ],
+    },
+    {
+      id: 'otra-escala',
+      titulo: 'Contar de 8 en 8, de 4 en 4 y de 2 en 2',
+      pasos: [
+        {
+          pieza: 'escala',
+          texto:
+            'Con `11`, la `i` se multiplica por 8, que es lo que ocupa cada número de la lista. Un 2 lleva al tercero.',
+        },
+        {
+          pieza: 'x86',
+          texto: 'Con `10` se multiplica por 4. La dirección es 1008, donde está el 7, y la suma da 19.',
+        },
+        {
+          pieza: 'direccion',
+          texto:
+            'Con `01` sale 1004, que no es el principio de ningún número. El procesador lee igual los ocho bytes que hay desde ahí, y de esos, cuatro son del 5 y cuatro del 7.',
+        },
+        {
+          pieza: 'registros',
+          texto: 'Leídos juntos son 30 064 771 072. Eso es lo que suma, sin dar ningún error.',
+        },
+      ],
+    },
+    {
+      id: 'con-desplazamiento',
+      titulo: 'Poner un número detrás',
+      pasos: [
+        { pieza: 'mod', texto: 'Con el modo `00` no viene nada detrás de SIB, y se lee en 1016.' },
+        {
+          pieza: 'mod',
+          texto:
+            'Con `01` viene un byte más, que se suma a la dirección. Este es un 8, así que se lee en 1024 y la suma da 16. En C sería `s += v[i + 1]`.',
+        },
+        {
+          pieza: 'mod',
+          texto: 'Ese byte lleva signo. Un `f8` es −8, y con él se lee el número de antes, el 7.',
+        },
+        {
+          pieza: 'mod',
+          texto:
+            'Con `10`, el número ocupa cuatro bytes. Este vuelve a ser un 8, y la instrucción hace lo mismo que la de cinco bytes, pero mide ocho.',
+        },
+      ],
+    },
+    {
+      id: 'dos-registros',
+      titulo: 'Sumar sin ir a la memoria',
+      pasos: [
+        { pieza: 'mod', texto: 'Con el modo `00`, el otro sumando está en la memoria.' },
+        {
+          pieza: 'rm',
+          texto:
+            'Con `11` está en un registro, y `001` es `rcx`. La suma es 12 + 2, y el cuarto byte ya no hace falta.',
+        },
+        {
+          pieza: 'direccion',
+          texto:
+            'Con el modo `00` y el mismo `001`, el 2 de `rcx` pasa a ser una dirección. Ahí no hay nada que leer, y el programa muere.',
+        },
       ],
     },
     {
       id: 'quince',
       titulo: 'Llegar al registro 15',
       pasos: [
-        { pieza: 'base', texto: 'La base vale `111`, que es 7. Con tres bits no se puede contar más.' },
+        {
+          pieza: 'base',
+          texto:
+            'La base vale `111`, que es 7, y el registro 7 es `rdi`. Con tres bits no se puede contar más.',
+        },
         { pieza: 'b', texto: 'Se pone a 1 el bit B, y el primer byte pasa de `48` a `49`.' },
-        { pieza: 'base', texto: 'Los cuatro bits juntos son `1111`. La base ya no es `rdi`, es `r15`.' },
+        {
+          pieza: 'base',
+          texto:
+            'Los cuatro bits juntos son `1111`, un 15. La dirección ya no parte de `rdi`. Parte de `r15`, que guarda un 1008.',
+        },
+        { pieza: 'x86', texto: 'Se lee en 1024. Al 12 se le suma un 4, y queda un 16.' },
+      ],
+    },
+    {
+      id: 'sin-w',
+      titulo: 'Apagar la W',
+      pasos: [
+        {
+          pieza: 'memoria',
+          texto:
+            'El tercer número de la lista es ahora 4 294 967 305, que no cabe en cuatro bytes. Con la W a 1 se leen los ocho.',
+        },
+        { pieza: 'direccion', texto: 'Con la W a 0 solo se leen cuatro bytes. Son `09 00 00 00`, un 9.' },
+        {
+          pieza: 'registros',
+          texto:
+            'La suma da 21. Lo que faltaba del número estaba en el quinto byte y se ha quedado sin leer.',
+        },
+      ],
+    },
+    {
+      id: 'un-byte-tarde',
+      titulo: 'Empezar a leer un byte tarde',
+      pasos: [
+        { pieza: 'x86', texto: 'Leída desde el principio, suma a `rax` los ocho bytes que hay en 1016.' },
+        {
+          pieza: 'x86',
+          texto:
+            'Si el procesador empieza en el segundo byte, no ve ningún REX. Encuentra una suma de 32 bits, que lee cuatro bytes en vez de ocho.',
+        },
+        {
+          pieza: 'x86',
+          texto:
+            'Si empieza en el tercero, `04` pasa a ser el código de operación, y `cf` es un número, −49. La cuenta se hace en un solo byte, y de 12 − 49 sale un 219.',
+        },
+        {
+          pieza: 'x86',
+          texto:
+            'El cuarto, leído solo, es `iretl`, la instrucción con la que un sistema operativo vuelve de una interrupción.',
+        },
+      ],
+    },
+    {
+      id: 'mas-largas',
+      titulo: 'La misma suma, con un byte más',
+      pasos: [
+        {
+          pieza: 'rm',
+          texto:
+            'Si la dirección está entera en un registro, no hace falta SIB. `111` es `rdi`, y la instrucción mide tres bytes.',
+        },
+        {
+          pieza: 'rm',
+          texto:
+            'Con `rsp` no se puede, porque su número, `100`, es justo el que avisa de que detrás hay un SIB. Hay que ponerlo, aunque sea para decir en él que no hay índice.',
+        },
+        {
+          pieza: 'mod',
+          texto:
+            'El número de `rbp`, `101`, también está ocupado cuando el modo es `00`. Se usa el modo `01` con un desplazamiento de 0. Las tres leen en 1016 y suman lo mismo.',
+        },
+      ],
+    },
+    {
+      id: 'avanzar',
+      titulo: 'Cargar y avanzar',
+      pasos: [
+        {
+          pieza: 'a-rn',
+          texto: '`x0` guarda un 1000, el principio de la lista. La instrucción va a repetirse cuatro veces.',
+        },
+        { pieza: 'aarch64', texto: 'Trae a `x9` el 5 que hay en 1000, y después le suma 8 al puntero.' },
+        { pieza: 'aarch64', texto: '`x0` está ya en 1008, y la misma instrucción trae el 7.' },
+        { pieza: 'aarch64', texto: 'La tercera vez llega el 9.' },
+        {
+          pieza: 'aarch64',
+          texto:
+            'La cuarta trae el 4 y deja `x0` en 1032, justo detrás de la lista. No ha hecho falta ninguna `i`.',
+        },
+      ],
+    },
+    {
+      id: 'antes-o-despues',
+      titulo: 'Mover el puntero antes, después o nunca',
+      pasos: [
+        {
+          pieza: 'a-modo',
+          texto: 'Con `01` se lee en 1008, donde apunta `x0`, y después el puntero pasa a 1016.',
+        },
+        {
+          pieza: 'aarch64',
+          texto:
+            'Con `11` primero se mueve y luego se lee. El puntero acaba en el mismo sitio, pero llega el 9 en vez del 7.',
+        },
+        { pieza: 'aarch64', texto: 'Con `00` se lee también 8 bytes más allá, y `x0` se queda como estaba.' },
+      ],
+    },
+    {
+      id: 'tamanos',
+      titulo: 'Del número entero a un solo byte',
+      pasos: [
+        {
+          pieza: 'a-tamano',
+          texto:
+            'En la lista hay ahora un 66 051, que en la memoria empieza por los bytes `03`, `02` y `01`. Con `11` se leen los ocho.',
+        },
+        { pieza: 'direccion', texto: 'Con `10` se leen cuatro. El número cabe en ellos, y llega igual.' },
+        { pieza: 'direccion', texto: 'Con `01` se leen dos, `03` y `02`. Llega 3 + 2 × 256, que son 515.' },
+        {
+          pieza: 'direccion',
+          texto:
+            'Con `00` se lee uno, y llega un 3. El puntero avanza 8 en los cuatro casos, porque eso lo dice otro campo.',
+        },
+      ],
+    },
+    {
+      id: 'hacia-atras',
+      titulo: 'Hasta dónde puede saltar el puntero',
+      pasos: [
+        { pieza: 'a-inmediato', texto: '`000001000` es un 8. El puntero pasa de 1016 a 1024.' },
+        {
+          pieza: 'a-inmediato',
+          texto: '`111111000` es −8, y el puntero vuelve a 1008. Así se recorre una lista desde el final.',
+        },
+        { pieza: 'a-inmediato', texto: 'Lo más que cabe es 255, con el primer bit a 0 y los demás a 1.' },
+        {
+          pieza: 'a-inmediato',
+          texto:
+            'Hacia atrás se llega a −256, un 1 y ocho ceros. Para saltar más lejos hace falta otra instrucción.',
+        },
+      ],
+    },
+    {
+      id: 'escribir',
+      titulo: 'El mismo camino, al revés',
+      pasos: [
+        { pieza: 'a-opc', texto: 'Con `01`, el 9 viene de la memoria a `x9`.' },
+        {
+          pieza: 'registros',
+          texto: 'Con `00` va al revés. Lo que hay ahora en `x9`, un 30, sale hacia la memoria.',
+        },
+        { pieza: 'memoria', texto: 'Se queda donde estaba el 9, y el puntero avanza 8, igual que al leer.' },
+      ],
+    },
+    {
+      id: 'corta-y-larga',
+      titulo: 'Dos bytes o cuatro',
+      pasos: [
+        { pieza: 'riscv', texto: 'En dos bytes, `ld a3, 0(a0)` trae a `a3` el 9 que hay en 1016.' },
+        {
+          pieza: 'riscv',
+          texto:
+            'En cuatro hace exactamente lo mismo. Los registros tienen ahora cinco bits, y el desplazamiento, doce.',
+        },
+        {
+          pieza: 'r-rd',
+          texto:
+            'Para dejar el dato en `t0` solo vale la larga, porque con tres bits se nombran ocho registros y `t0` no es de esos ocho.',
+        },
+        { pieza: 'r-rs1', texto: 'Lo mismo pasa si es el puntero el que está en `t0`.' },
+      ],
+    },
+    {
+      id: 'inmediato-partido',
+      titulo: 'Un número en dos trozos',
+      pasos: [
+        { pieza: 'r-inmediato', texto: 'Con los cinco bits a 0 se lee en la dirección del puntero.' },
+        { pieza: 'r-inmediato', texto: 'Para sumarle 8 se pone a 1 el último bit del primer trozo.' },
+        { pieza: 'r-inmediato', texto: 'El que vale 16 está a su izquierda, como en cualquier número.' },
+        {
+          pieza: 'r-inmediato',
+          texto:
+            'Pero el que vale 64 no está a continuación del de 32. Está al otro lado de `a0`, en el segundo trozo.',
+        },
+        {
+          pieza: 'r-inmediato',
+          texto: 'Con los cinco a 1 se suman 248 bytes, y más lejos no llega la instrucción corta.',
+        },
+      ],
+    },
+    {
+      id: 'tres-bits',
+      titulo: 'Cambiar uno de los tres primeros bits',
+      pasos: [
+        {
+          pieza: 'r-funct3',
+          texto: 'Con `011` se cargan ocho bytes. En la lista hay ahora un 4 294 967 305, y llega entero.',
+        },
+        { pieza: 'riscv', texto: 'Con `010` se cargan cuatro, y llega un 9.' },
+        {
+          pieza: 'riscv',
+          texto: 'Con `111` el dato va al revés. El 30 que había en `a3` sale hacia la memoria.',
+        },
+        { pieza: 'memoria', texto: 'Los ocho bytes del número grande ya no están. En su sitio hay un 30.' },
       ],
     },
     {
@@ -528,21 +928,37 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'base',
-          texto: 'En x86-64 la dirección del array está en `rdi`. Son tres bits aquí y otro en REX.',
+          texto: 'En x86-64, la dirección de la lista está en `rdi`. Son tres bits aquí y otro en REX.',
         },
         { pieza: 'a-rn', texto: 'En AArch64 está en `x0`, con los cinco bits juntos.' },
-        { pieza: 'r-rs1', texto: 'En RISC-V está en `a0`. Tres bits, y no hay un cuarto en ningún sitio.' },
+        {
+          pieza: 'r-rs1',
+          texto: 'En RISC-V está en `a0`. Son tres bits, y no hay un cuarto en ningún sitio.',
+        },
       ],
     },
     {
       id: 'cuanto-mide',
       titulo: 'Saber cuánto mide',
       pasos: [
-        { pieza: 'r-opcode', texto: 'En RISC-V se miran dos bits. No son `11`, luego son dos bytes.' },
-        { pieza: 'aarch64', texto: 'En AArch64 no hay nada que mirar. Son cuatro.' },
-        { pieza: 'marca', texto: 'En x86-64 el primer byte es un prefijo, y no dice cuántos vienen.' },
-        { pieza: 'codigo', texto: 'El segundo dice que habrá un tercero.' },
-        { pieza: 'rm', texto: 'El tercero dice que habrá un cuarto, y que ahí se acaba.' },
+        {
+          pieza: 'r-opcode',
+          texto: 'En RISC-V se miran los dos últimos bits. Como no son `11`, la instrucción mide dos bytes.',
+        },
+        { pieza: 'aarch64', texto: 'En AArch64 no hay nada que mirar. Todas miden cuatro.' },
+        {
+          pieza: 'marca',
+          texto: 'En x86-64 el primer byte es un prefijo. Detrás viene algo más, y no dice cuánto.',
+        },
+        {
+          pieza: 'codigo',
+          texto: 'El segundo es una suma de las que llevan ModR/M, así que hay por lo menos un tercero.',
+        },
+        {
+          pieza: 'rm',
+          texto:
+            'El tercero dice que hay un cuarto y que no hay desplazamiento. Son cuatro, y ya se sabe dónde empieza la siguiente.',
+        },
       ],
     },
   ],

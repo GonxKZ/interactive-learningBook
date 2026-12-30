@@ -283,7 +283,6 @@ const SIN_CONTAR = [
   'lam-un-malloc-de-principio-a-fin',
   'lam-un-paso-en-la-gpu',
   'lam-un-periferico-por-dentro',
-  'lam-un-proceso-con-tres-hilos',
   'lam-un-programa-de-tres-archivos',
   'lam-un-redondeo-o-dos',
   'lam-un-solo-espacio-de-direcciones',

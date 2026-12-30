@@ -2,6 +2,7 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const OSTEP = '03-libro-2023-ostep-26-threads-intro';
 const CLONE = '03-especificacion-2025-man-man2_clone';
+const C23 = '04-especificacion-2024-wg14-c23-n3220';
 
 const lamina: Lamina = {
   id: 'lam-un-proceso-con-tres-hilos',
@@ -18,7 +19,27 @@ const lamina: Lamina = {
   ],
   fuentes: [
     { recurso: OSTEP, lugar: '§26.1 a §26.4, figuras 26.1 y 26.7' },
-    { recurso: CLONE, lugar: '«CLONE_FILES», «CLONE_FS», «CLONE_SIGHAND», «CLONE_THREAD» y «CLONE_VM»' },
+    { recurso: '03-libro-2023-ostep-27-threads-api', lugar: '§27.1 y §27.2' },
+    {
+      recurso: CLONE,
+      lugar:
+        '«CLONE_CHILD_CLEARTID», «CLONE_FILES», «CLONE_FS», «CLONE_SETTLS», «CLONE_SIGHAND», «CLONE_THREAD» y «CLONE_VM»',
+    },
+    {
+      recurso: '03-especificacion-2025-man-man7_signal',
+      lugar: '«Execution of signal handlers» y «Signal mask and pending signals»',
+    },
+    { recurso: '03-especificacion-2025-man-man7_sched', lugar: '«The autogroup feature»' },
+    { recurso: '03-especificacion-2025-man-man2_madvise', lugar: '«MADV_GUARD_INSTALL»' },
+    { recurso: 'linux-2026-man7-futex', lugar: '«DESCRIPTION»' },
+    { recurso: '06-2026-gcc-instrumentation-options', lugar: '«-fstack-clash-protection»' },
+    { recurso: C23, lugar: '§6.2.4, párr. 4, p. 38, y §7.26.5.9, p. 383' },
+    { recurso: '16_pap_1997_harrison_schmidt_thread_specific_storage_pattern', lugar: '§2.2, p. 2' },
+    { recurso: '03-especificacion-2013-drepper-tls', lugar: 'p. 6' },
+    { recurso: 'system-v-2025-amd64-psabi', lugar: '§3.2.1, p. 27' },
+    { recurso: 'intel-2026-sdm-vol1', lugar: '§3.4.2.1, p. 3-15' },
+    { recurso: 'intel-2026-sdm-vol3a', lugar: '§11.1.2.2, p. 11-4' },
+    { recurso: '03-paper-2013-clements-radixvm-2013', lugar: 'p. 3' },
   ],
   piezas: [
     {
@@ -179,7 +200,8 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Otro juego de registros, con los valores de B, en este mismo instante.',
       porQue: 'Con dos procesadores, dos hilos avanzan a la vez de verdad.',
-      sinElla: 'A y B se turnarían, y las sumas se perderían igual, aunque menos veces.',
+      sinElla:
+        'A y B se turnarían. Se cruzarían muchas menos veces, y en cada una se podría perder un turno entero de sumas.',
     },
     {
       id: 'procesador-2/eax',
@@ -227,7 +249,7 @@ const lamina: Lamina = {
       nombre: 'La carpeta de trabajo',
       categoria: 'implementacion',
       queEs: 'También es una. Si A llama a `chdir`, se mueven los tres.',
-      porQue: 'Cuando se pensó, un proceso tenía un solo hilo, y así se ha quedado.',
+      porQue: 'Las rutas que no empiezan por `/` se buscan desde aquí, las pida el hilo que las pida.',
       cita: { recurso: CLONE, lugar: '«CLONE_FS»' },
     },
     {

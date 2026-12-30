@@ -300,7 +300,7 @@ const lamina: Lamina = {
           texto: 'Se apaga en el 4. La marca ya había llegado a las copias, y nadie ha recibido respuesta.',
         },
         {
-          pieza: 'primera/respuesta',
+          pieza: 'primera',
           texto:
             'Segundos después sigue otra copia. El 5 ha pasado hace mucho, así que contesta sin esperar.',
         },

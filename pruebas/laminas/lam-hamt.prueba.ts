@@ -466,9 +466,8 @@ describe('en verde va lo que se ha hecho para la versión nueva', () => {
   ])('%s hace los mismos nodos que CPython', (id, paso, dicho, parejas) => {
     const estado = elPaso(id, paso);
     expect(nodosEnVerde(estado)).toBe(DICHOS.get(dicho)?.nuevos);
-    expect(verdes(estado).filter((uno) => uno.startsWith('pareja/'))).toEqual(
-      parejas.map((una) => expect.stringContaining(`pareja/${una}/`) as string),
-    );
+    const suyas = verdes(estado).flatMap((uno) => /^pareja\/(.+)\/\d+\/clave$/u.exec(uno)?.[1] ?? []);
+    expect(suyas).toEqual(parejas);
   });
 
   const deDiecisiete = [

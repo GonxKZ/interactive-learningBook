@@ -475,8 +475,9 @@ const solidosDe = (estado: Estado): readonly Solido[] => {
   const esta = (hueco: Hueco, cual: 'nodo' | 'pareja'): boolean =>
     !(falta.includes(cual) && nuevo(hueco)) && !(soltada && !ahora.huecos.includes(hueco));
   const conMapa = !completa && (antes === ahora || !falta.includes('raiz'));
+  const deAbajo = hijo !== null && esta(hijo, 'nodo') ? hijo : null;
   return [
-    ...laGrada(reparto),
+    ...laGrada({ hijo: deAbajo, nieto }),
     ...elHash(estado, luz),
     laPalabra(estado, reparto, luz),
     ...losNombres(estado, reparto, luz),
@@ -486,9 +487,9 @@ const solidosDe = (estado: Estado): readonly Solido[] => {
     ...(antes === null || antes === ahora || soltada
       ? []
       : elNodo({ cual: 'antes', nodo: antes, nuevo: false, mira }, reparto, luz)),
-    ...(hijo !== null && esta(hijo, 'nodo')
-      ? elNodo({ cual: 'hijo', nodo: hijo, nuevo: nuevo(hijo), mira }, reparto, luz)
-      : []),
+    ...(deAbajo === null
+      ? []
+      : elNodo({ cual: 'hijo', nodo: deAbajo, nuevo: nuevo(deAbajo), mira }, reparto, luz)),
     ...(nieto === null ? [] : elNodo({ cual: 'nieto', nodo: nieto, nuevo: false, mira }, reparto, luz)),
     ...[...pies.values()].flatMap(([ficha, pie]) =>
       esta(ficha.pareja, 'pareja')

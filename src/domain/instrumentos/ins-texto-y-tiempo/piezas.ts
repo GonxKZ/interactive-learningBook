@@ -266,6 +266,7 @@ function destinoDe(maquina: Maquina, objeto: Objeto): Objeto | null {
 function objeto(maquina: Maquina, suyo: Objeto): PiezaViva {
   const { id, sitio, vida, duracion, bytes, inalcanzableDesde } = suyo;
   const destino = destinoDe(maquina, suyo);
+  const numeros = suyo.valores.flatMap(({ valor }) => (valor?.clase === 'entero' ? [valor.n] : []));
   const relaciones: RelacionViva[] =
     suyo.declaracion === null
       ? []
@@ -286,6 +287,7 @@ function objeto(maquina: Maquina, suyo: Objeto): PiezaViva {
       norma('Duración del almacenamiento', DURACIONES[duracion]),
       norma('Tiene sitio', enPasos(sitio)),
       norma('Vive', vida === null ? 'todavía no' : enPasos(vida)),
+      ...(numeros.length > 1 ? [norma('Ha ido valiendo', numeros.join(', '))] : []),
       { nombre: 'Ocupa', valor: `${bytes} bytes`, categoria: 'abi', matiz: 'en x86-64 con Linux' },
       ...(inalcanzableDesde === null
         ? []
@@ -461,6 +463,9 @@ function memoria(maquina: Maquina, id: IdPieza): PiezaViva | null {
   };
 }
 
+/** Si no, en el sitio de lo que imprime va lo que dicen los compiladores. */
+const compila = (maquina: Maquina): boolean => maquina.analisis.errores.length === 0;
+
 export function piezas({ maquina, conMemoria }: Mirada): readonly IdPieza[] {
   return [
     'texto',
@@ -468,13 +473,13 @@ export function piezas({ maquina, conMemoria }: Mirada): readonly IdPieza[] {
       .filter((una) => llamadaQueLlamo(maquina, una) === undefined)
       .map(({ id }) => piezaDeLlamada(id)),
     ...maquina.objetos.filter((uno) => padreDeObjeto(uno) === null).map(({ id }) => piezaDeObjeto(id)),
-    ...(conMemoria ? ['memoria'] : ['salida']),
+    ...(conMemoria ? ['memoria'] : compila(maquina) ? ['salida'] : []),
   ];
 }
 
 function examinarSinContraer({ maquina, conMemoria }: Mirada, id: IdPieza): PiezaViva | null {
   if (id === 'texto') return texto(maquina);
-  if (id.startsWith('salida')) return conMemoria ? null : salida(maquina, id);
+  if (id.startsWith('salida')) return conMemoria || !compila(maquina) ? null : salida(maquina, id);
   if (id.startsWith('memoria')) return conMemoria ? memoria(maquina, id) : null;
   if (id.startsWith('uso/')) return uso(maquina, id);
   if (id.startsWith('nombre/')) {

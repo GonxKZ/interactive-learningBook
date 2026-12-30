@@ -20,6 +20,7 @@ import {
   piezaDeSalida,
   piezaDeUso,
 } from '#dominio/instrumentos/ins-texto-y-tiempo/rotulos.ts';
+import { lineasVivas } from '#dominio/instrumentos/ins-texto-y-tiempo/texto.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
 import { Marcado } from '../../texto/Marcado.tsx';
@@ -127,21 +128,13 @@ const seEscribeEntero = (texto: string): boolean => texto !== FLECHA && !texto.e
 
 function Objeto({ barra, pieza }: Repartir & { readonly barra: Barra }) {
   const { objeto, carril, sitio, abierta, vida, perdida, valores } = barra;
-  const atributos = pieza(piezaDeObjeto(objeto.id));
-  const nombre = atributos['aria-label'];
-  const escritos = valores.flatMap(({ texto }) => (texto === '' ? [] : [texto]));
   return (
     <span
       className="tyt__barra"
       data-abierta={marca(abierta)}
       data-dentro={marca(objeto.dentroDe !== null)}
       style={con({ a: sitio.desde, w: largoDe(sitio) }, enFilas(carril, carril))}
-      {...atributos}
-      aria-label={
-        nombre !== undefined && escritos.length > 1
-          ? `${nombre} · ha ido valiendo ${escritos.join(', ')}`
-          : nombre
-      }
+      {...pieza(piezaDeObjeto(objeto.id))}
     >
       <span className="tyt__sitio" style={dentroDe(barra, sitio)} />
       {vida !== null && <span className="tyt__vida" style={dentroDe(barra, vida)} />}
@@ -209,13 +202,12 @@ function Salida({
         </dl>
       </div>
     );
-  if (salida.length === 0) return null;
   // Lo que ya estaba en la salida no se vuelve a escribir en cada paso.
   const yaImpreso = anterior?.salida.length ?? 0;
   return (
     <p className="tyt__salida" {...pieza('salida')}>
       <span className="tyt__salida-rotulo" aria-hidden="true">
-        imprime
+        {salida.length === 0 ? 'no imprime nada' : 'imprime'}
       </span>
       {salida.map(({ texto, impresa }, lugar) =>
         impresa ? (
@@ -327,6 +319,7 @@ function Vista({ estado, anterior, configuracion, paso, pasos, pieza, relacion }
           style={{
             gridTemplateRows: ['var(--fila-de-ejes)', ...plano.filas.flatMap(altosDe)].join(' '),
           }}
+          {...pieza('texto')}
         >
           <span className="tyt__eje" aria-hidden="true">
             texto ↓
@@ -405,8 +398,12 @@ export default registrarVista(mesaDeTextoYTiempo, {
   viajes: ({ sucesos, anterior, estado: { maquina } }) => {
     const [aqui, antes] = [lineaActual(maquina), lineaActual(anterior.maquina)];
     const vuelta = maquina.llamadas.findLast(({ hasta }) => hasta === maquina.paso)?.lineaDeLlamada ?? null;
+    // Si la línea la acaba de escribir quien lee, antes no estaba, y de ella no puede salir nada volando.
+    const estaban = lineasVivas(anterior.maquina.analisis.texto);
     const llevar = (desde: number | null, hacia: string | undefined, que: string): readonly Viaje[] =>
-      desde === null || hacia === undefined ? [] : [{ desde: piezaDeLinea(desde), hacia, que }];
+      desde === null || !estaban.has(desde) || hacia === undefined
+        ? []
+        : [{ desde: piezaDeLinea(desde), hacia, que }];
     return sucesos.flatMap((suceso) => {
       const objetos = suceso.piezas.filter((id) => id.startsWith('objeto-'));
       if (suceso.tipo === 'guarda') return llevar(aqui, objetos[0], enCorto(suceso.valor));

@@ -1,7 +1,14 @@
 {
   "id": "nombres-en-python/cambios",
   "titulo": "Lo que pasa en cada lenguaje al cambiar una línea",
-  "archivos": ["casos.c", "Casos.java", "casos.py", "forzar.py"],
+  "archivos": [
+    "casos.c",
+    "no-deja.c",
+    "Casos.java",
+    "casos.py",
+    "errores.py",
+    "forzar.py"
+  ],
   "pasos": [
     {
       "id": "c",
@@ -12,6 +19,15 @@
         "salida": {
           "contiene": "p.x = 9\nla partícula ocupa 8 bytes, y el puntero, 8"
         }
+      }
+    },
+    {
+      "id": "no-deja",
+      "titulo": "Lo que C no acepta",
+      "orden": "gcc -std=c23 no-deja.c -o no-deja",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "assignment to expression with array type"
       }
     },
     {
@@ -33,6 +49,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "la misma partícula: False · el mismo 3: True\np.x = 0 · q.x = 9"
+        }
+      }
+    },
+    {
+      "id": "errores",
+      "titulo": "Lo que Python descubre al llegar",
+      "orden": "python3 errores.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NameError: name 'p' is not defined\nTypeError: can only concatenate str"
         }
       }
     },

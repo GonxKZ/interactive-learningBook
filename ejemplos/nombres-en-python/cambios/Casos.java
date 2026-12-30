@@ -30,6 +30,12 @@ class Casos {
         System.out.println("con Integer, después de m = n: " + (n == m));
         m = 6;
         System.out.println("con Integer, después de m = 6: n = " + n + ", m = " + m);
+        m = null;
+        try {
+            int suelto = m;
+        } catch (NullPointerException error) {
+            System.out.println(error.getMessage());
+        }
     }
 
     public static void main(String[] args) {

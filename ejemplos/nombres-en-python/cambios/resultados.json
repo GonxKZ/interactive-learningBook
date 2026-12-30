@@ -1,20 +1,28 @@
 {
   "id": "nombres-en-python/cambios",
-  "huella": "afd516cae2cb5458a476863b0039d97ca44cfcb934cdaeec313a67c371bf725d",
+  "huella": "28bab5890553a1a7eeaf55442204a09610df533fb69837dcd5a6aad433991612",
   "huellas": {
-    "manifiesto": "8756f81f81829e6417b36b1930a6870ea70670daf63f5ae1ed15691f27f46e18",
+    "manifiesto": "74932a1f57e5027f38b74cebf89d27dc70d7016eece33471e2306847f00b5738",
     "archivos": [
       {
         "nombre": "casos.c",
         "huella": "7f48502ba981c69d44215d5cc54bbbcde8654e5ff6b1b31296703a2ce8d30091"
       },
       {
+        "nombre": "no-deja.c",
+        "huella": "453f588c35580a5d1750dc9b871ab1edb38f5bda534747e27899062015f81666"
+      },
+      {
         "nombre": "Casos.java",
-        "huella": "ffe521237f1dadb2e492eda6c23d164d3de4d60940e375020cb53b4b2c94de93"
+        "huella": "f691e4b1cb4606ff086c1ec2743ebe2e6c9c5e845a06c8e4a3183a8e60d987e0"
       },
       {
         "nombre": "casos.py",
         "huella": "6f37d7fc7c97dfe6ac1267ca3fa0865e92d224c07f4e9f0d2333aa65ab19218c"
+      },
+      {
+        "nombre": "errores.py",
+        "huella": "6833ab9279d72668cf5f5800a9fcf3063c6c014bd40d81a074d35bc91a39b6f7"
       },
       {
         "nombre": "forzar.py",
@@ -22,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-28T14:21:26.779Z",
+  "ejecutado": "2026-12-30T05:52:36.912Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
@@ -41,11 +49,19 @@
       "errores": ""
     },
     {
+      "id": "no-deja",
+      "orden": "gcc -std=c23 no-deja.c -o no-deja",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-deja.c: In function ‘main’:\nno-deja.c:7:7: error: assignment to expression with array type\n    7 |     b = a;\n      |       ^\nno-deja.c:8:7: error: assignment to ‘int’ from ‘char *’ makes integer from pointer without a cast [-Wint-conversion]\n    8 |     m = \"seis\";\n      |       ^\n"
+    },
+    {
       "id": "java",
       "orden": "javac -g Casos.java && java Casos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con otro new: p.x = 0, q.x = 9\ncon null: p.x = 0\nCannot assign field \"x\" because \"q\" is null\ncon Integer, después de m = n: true\ncon Integer, después de m = 6: n = 5, m = 6\n",
+      "salida": "con otro new: p.x = 0, q.x = 9\ncon null: p.x = 0\nCannot assign field \"x\" because \"q\" is null\ncon Integer, después de m = n: true\ncon Integer, después de m = 6: n = 5, m = 6\nCannot invoke \"java.lang.Integer.intValue()\" because \"m\" is null\n",
       "errores": ""
     },
     {
@@ -54,6 +70,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "otra\ncon otra Particula(): 0 9\n  se va una partícula\n  se va una partícula\ncopiada\nla misma partícula: False · el mismo 3: True\np.x = 0 · q.x = 9\n  se va una partícula\n  se va una partícula\nsin_nombres\nsin p, q.x sigue valiendo 0\n  se va una partícula\nsin q\nun_texto\nn es int y m es str\n",
+      "errores": ""
+    },
+    {
+      "id": "errores",
+      "orden": "python3 errores.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rojo\nNameError: name 'p' is not defined\nTypeError: can only concatenate str (not \"int\") to str\n",
       "errores": ""
     },
     {

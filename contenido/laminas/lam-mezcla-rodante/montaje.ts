@@ -892,7 +892,7 @@ function pregunta({ busca, va }: Estado): readonly Solido[] {
   const { quien, hasta } = busca;
   const deLejos = hasta === 'c0' || hasta === 'por-mezclar' || hasta === 'nuevo';
   const deAda = xDelTrozo(TROZO.ada);
-  const x = deLejos ? 11.2 : hasta === 'marca' ? 9.8 : 4.6;
+  const x = deLejos ? 11.2 : hasta === 'marca' ? 10.4 : 4.6;
   const bloqueDeAda = Math.floor((TROZO.ada / TROZOS) * BLOQUES) - 1;
   const xDeAda = xDelBloque(bloqueDeAda, va);
   const enC0 = C0.delante - 0.6;

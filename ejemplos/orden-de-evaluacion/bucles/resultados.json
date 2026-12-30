@@ -1,0 +1,46 @@
+{
+  "id": "orden-de-evaluacion/bucles",
+  "huella": "41308ca9f20d81687a3f1816695d3f4e58a2273799605c98def672c504b2dafa",
+  "huellas": {
+    "manifiesto": "b487e999ee0e9596399f10ea7f173d9ce21151f1b3bbf2659ace3cc377774a84",
+    "archivos": [
+      {
+        "nombre": "bucles.cpp",
+        "huella": "3f22c2f9dbc566cf21c2c874b17e18bc63bb59d1217b0c66d754a2055bb09f34"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:33:28.697Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "suma",
+      "orden": "clang++ -std=c++23 -O2 -fno-asynchronous-unwind-tables -masm=intel -S bucles.cpp -o - | sed -n '/^_Z11sumar_hastai:/,/^[.]Lfunc_end/p' | grep -P '^\\t[a-z]|^[.]LBB' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ttest\tedi, edi\n\tjle\t.LBB0_1\n\tlea\teax, [rdi - 1]\n\tlea\tecx, [rdi - 2]\n\timul\trcx, rax\n\tshr\trcx\n\tlea\teax, [rcx + 2*rdi]\n\tdec\teax\n\tret\n.LBB0_1:\n\txor\teax, eax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "espera",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S bucles.cpp -o - | sed -n '/^_Z7esperari:/,/^[.]LFE/p' | grep -P '^\\t[a-z]|^[.]L[0-9]'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "volatil",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S bucles.cpp -o - | sed -n '/^_Z17esperar_de_verdadi:/,/^[.]LFE/p' | grep -P '^\\t[a-z]|^[.]L[0-9]'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmov\tDWORD PTR -4[rsp], 0\n\tmov\teax, DWORD PTR -4[rsp]\n\tcmp\tedi, eax\n\tjle\t.L13\n.L15:\n\tmov\teax, DWORD PTR -4[rsp]\n\tadd\teax, 1\n\tmov\tDWORD PTR -4[rsp], eax\n\tmov\teax, DWORD PTR -4[rsp]\n\tcmp\teax, edi\n\tjl\t.L15\n.L13:\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

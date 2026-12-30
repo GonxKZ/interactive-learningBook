@@ -1,0 +1,330 @@
+{
+  "id": "nombres-dependientes/alarma",
+  "huella": "95a63edd2844d7d270f28cc5e2ca033b9519b84ea3674e70509a4df03e7ac13a",
+  "huellas": {
+    "manifiesto": "6a0ce58b5223c66409ba21e67dbbb7989d5f0e4b54127d07026fb732d2b8a837",
+    "archivos": [
+      {
+        "nombre": "alarma.cpp",
+        "huella": "e6339c525bf4b01328fc9bf13f355963ab41095f447ea7a8bd1e7d53b46f47b2"
+      },
+      {
+        "nombre": "situaciones.cpp",
+        "huella": "b5a16a2aadc191c1751a8b47fb975c7297aff76f678fd8ccfdba9edd52a6def7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:17:35.795Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "alarma",
+      "orden": "g++ -std=c++23 -Wall -Wextra alarma.cpp -o alarma && ./alarma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(Punto)\n",
+      "errores": ""
+    },
+    {
+      "id": "alarma-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra alarma.cpp -o alarma && ./alarma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(Punto)\n",
+      "errores": ""
+    },
+    {
+      "id": "metodo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMETODO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In member function ‘void app::Alarma::probar(geo::Punto)’:\nsituaciones.cpp:94:16: error: cannot convert ‘geo::Punto’ to ‘int’\n   94 |         avisar(p);\n      |                ^\n      |                |\n      |                geo::Punto\nsituaciones.cpp:98:17: note: initializing argument 1 of ‘void app::Alarma::avisar(int)’\n   98 |     void avisar(int) DICE(\"Alarma::avisar(int)\")\n      |                 ^~~\n"
+    },
+    {
+      "id": "metodo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMETODO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:94:16: error: no viable conversion from 'geo::Punto' to 'int'\n   94 |         avisar(p);\n      |                ^\nsituaciones.cpp:98:20: note: passing argument to parameter here\n   98 |     void avisar(int) DICE(\"Alarma::avisar(int)\")\n      |                    ^\n1 error generated.\n"
+    },
+    {
+      "id": "bloque",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBLOQUE situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In member function ‘void app::Alarma::probar(geo::Punto)’:\nsituaciones.cpp:73:16: error: cannot convert ‘geo::Punto’ to ‘int’\n   73 |         avisar(p);\n      |                ^\n      |                |\n      |                geo::Punto\nsituaciones.cpp:72:21: note: initializing argument 1 of ‘void app::avisar(int)’\n   72 |         void avisar(int);\n      |                     ^~~\n"
+    },
+    {
+      "id": "bloque-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBLOQUE situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:73:16: error: no viable conversion from 'geo::Punto' to 'int'\n   73 |         avisar(p);\n      |                ^\nsituaciones.cpp:72:24: note: passing argument to parameter here\n   72 |         void avisar(int);\n      |                        ^\n1 error generated.\n"
+    },
+    {
+      "id": "variable",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DVARIABLE situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In member function ‘void app::Alarma::probar(geo::Punto)’:\nsituaciones.cpp:76:15: error: ‘avisar’ cannot be used as a function\n   76 |         avisar(p);\n      |         ~~~~~~^~~\n"
+    },
+    {
+      "id": "variable-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DVARIABLE situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:76:15: error: called object type 'bool' is not a function or function pointer\n   76 |         avisar(p);\n      |         ~~~~~~^\n1 error generated.\n"
+    },
+    {
+      "id": "using",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DUSING situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(Punto)\n",
+      "errores": ""
+    },
+    {
+      "id": "using-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DUSING situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(Punto)\n",
+      "errores": ""
+    },
+    {
+      "id": "using-texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DUSING -DTEXTO situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lib::avisar(char const*)\n",
+      "errores": ""
+    },
+    {
+      "id": "using-texto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DUSING -DTEXTO situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lib::avisar(char const*)\n",
+      "errores": ""
+    },
+    {
+      "id": "nadie",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DNADIE situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(Punto)\n",
+      "errores": ""
+    },
+    {
+      "id": "nadie-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DNADIE situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(Punto)\n",
+      "errores": ""
+    },
+    {
+      "id": "nada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNADIE -DSIETE situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In member function ‘void app::Alarma::probar(geo::Punto)’:\nsituaciones.cpp:78:9: error: ‘avisar’ was not declared in this scope\n   78 |         avisar(7);\n      |         ^~~~~~\nsituaciones.cpp:78:9: note: suggested alternatives:\nsituaciones.cpp:13:6: note:   ‘lib::avisar’\n   13 | void avisar(char const*) DICE(\"lib::avisar(char const*)\")\n      |      ^~~~~~\nsituaciones.cpp:34:6: note:   ‘geo::avisar’\n   34 | void avisar(Punto) DICE(\"geo::avisar(Punto)\")\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "nada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNADIE -DSIETE situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:78:9: error: use of undeclared identifier 'avisar'\n   78 |         avisar(7);\n      |         ^~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "mas-abajo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DMAS_ABAJO -DSIETE situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "mas-abajo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DMAS_ABAJO -DSIETE situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "siete",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DSIETE situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::avisar(double)\n",
+      "errores": ""
+    },
+    {
+      "id": "siete-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DSIETE situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::avisar(double)\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-juntas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOS_JUNTAS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-juntas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDOS_JUNTAS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "plantilla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPLANTILLA situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::avisar(double)\nBase::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "plantilla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPLANTILLA situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::avisar(double)\nBase::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "parentesis",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPARENTESIS situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In member function ‘void app::Alarma::probar(geo::Punto)’:\nsituaciones.cpp:80:18: error: cannot convert ‘geo::Punto’ to ‘double’\n   80 |         (avisar)(p);\n      |                  ^\n      |                  |\n      |                  geo::Punto\nsituaciones.cpp:40:13: note: initializing argument 1 of ‘void app::avisar(double)’\n   40 | void avisar(double) DICE(\"app::avisar(double)\")\n      |             ^~~~~~\n"
+    },
+    {
+      "id": "parentesis-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPARENTESIS situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:80:18: error: no viable conversion from 'geo::Punto' to 'double'\n   80 |         (avisar)(p);\n      |                  ^\nsituaciones.cpp:40:19: note: passing argument to parameter here\n   40 | void avisar(double) DICE(\"app::avisar(double)\")\n      |                   ^\n1 error generated.\n"
+    },
+    {
+      "id": "base",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DBASE situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mapa::avisar(Marca)\n",
+      "errores": ""
+    },
+    {
+      "id": "base-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DBASE situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mapa::avisar(Marca)\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(vector)\n",
+      "errores": ""
+    },
+    {
+      "id": "lista-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(vector)\n",
+      "errores": ""
+    },
+    {
+      "id": "apellido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAPELLIDO situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(Punto)\n",
+      "errores": ""
+    },
+    {
+      "id": "apellido-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DAPELLIDO situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "geo::avisar(Punto)\n",
+      "errores": ""
+    },
+    {
+      "id": "amiga",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAMIGA situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la amiga de Punto\n",
+      "errores": ""
+    },
+    {
+      "id": "amiga-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DAMIGA situaciones.cpp -o caso && ./caso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la amiga de Punto\n",
+      "errores": ""
+    },
+    {
+      "id": "amiga-con-apellido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DAMIGA_CON_APELLIDO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In member function ‘void app::Alarma::probar(geo::Punto)’:\nsituaciones.cpp:87:20: error: too many arguments to function ‘void geo::avisar(Punto)’\n   87 |         geo::avisar(p, 1);\n      |         ~~~~~~~~~~~^~~~~~\nsituaciones.cpp:34:6: note: declared here\n   34 | void avisar(Punto) DICE(\"geo::avisar(Punto)\")\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "amiga-con-apellido-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DAMIGA_CON_APELLIDO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:87:24: error: too many arguments to function call, expected 1, have 2\n   87 |         geo::avisar(p, 1);\n      |         ~~~~~~~~~~~    ^\nsituaciones.cpp:34:6: note: 'avisar' declared here\n   34 | void avisar(Punto) DICE(\"geo::avisar(Punto)\")\n      |      ^      ~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "dos-iguales",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDOS_IGUALES situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In member function ‘void app::Alarma::probar(geo::Punto)’:\nsituaciones.cpp:94:15: error: call of overloaded ‘avisar(geo::Punto&)’ is ambiguous\n   94 |         avisar(p);\n      |         ~~~~~~^~~\nsituaciones.cpp:94:15: note: there are 2 candidates\nsituaciones.cpp:46:6: note: candidate 1: ‘void app::avisar(geo::Punto)’\n   46 | void avisar(geo::Punto) DICE(\"app::avisar(Punto)\")\n      |      ^~~~~~\nsituaciones.cpp:34:6: note: candidate 2: ‘void geo::avisar(Punto)’\n   34 | void avisar(Punto) DICE(\"geo::avisar(Punto)\")\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "dos-iguales-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDOS_IGUALES situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:94:9: error: call to 'avisar' is ambiguous\n   94 |         avisar(p);\n      |         ^~~~~~\nsituaciones.cpp:34:6: note: candidate function\n   34 | void avisar(Punto) DICE(\"geo::avisar(Punto)\")\n      |      ^\nsituaciones.cpp:46:6: note: candidate function\n   46 | void avisar(geo::Punto) DICE(\"app::avisar(Punto)\")\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

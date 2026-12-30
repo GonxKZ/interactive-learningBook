@@ -1,0 +1,40 @@
+{
+  "id": "especializar-y-sobrecargar/cuesta",
+  "huella": "c3fa700663ec9681566af84c1fa1ef3cfd50af8d385b376ab3e8b5bdbf74d932",
+  "huellas": {
+    "manifiesto": "824159d796a4828daf190e73c5925fa5cf4ea8c6fbf2e3b75945ff618a0d29c3",
+    "archivos": [
+      {
+        "nombre": "generar.sh",
+        "huella": "626457fbfe7fec475e3351f1570a8e694a01c49b72ac638e4e3c6cbc430b0c54"
+      },
+      {
+        "nombre": "medir.sh",
+        "huella": "4ed2b5dd037ab8ad8c9040fab6b5fbe9fc9eaf8e3ccdfd035ec1ceecb01e418a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:57:26.690Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1401,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 49.56
+  },
+  "pasos": [
+    {
+      "id": "coste",
+      "orden": "bash generar.sh && bash medir.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                          GCC    Clang\n10 distintas             0.05     0.06\n10 mismas                0.09     0.12\n100 distintas            0.05     0.07\n100 mismas               0.64     0.86\n1000 distintas           0.09     0.10\n1000 mismas              8.96    11.20\n",
+      "errores": ""
+    }
+  ]
+}

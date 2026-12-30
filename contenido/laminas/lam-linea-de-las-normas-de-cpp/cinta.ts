@@ -6,6 +6,7 @@
  *
  * La comparten la lámina de C++ y la de C.
  */
+import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import { caja, flecha, letra } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
@@ -36,6 +37,7 @@ const DEL_TOMO = 1;
 export const xDe = (ano: number): number =>
   IZQUIERDA + (ano - (ano < SE_PARTE ? SE_PARTE - ANOS_POR_RENGLON : SE_PARTE)) * ANO;
 const zDelTomo = (ano: number): number => (ano < SE_PARTE ? RENGLON.atras : RENGLON.delante) + DEL_TOMO;
+export const sitioDelTomo = (ano: number): V3 => [xDe(ano), TABLA.alto, zDelTomo(ano)];
 
 /** Los dos renglones, con sus años y una raya dorada hasta donde ha llegado el tiempo. Suben con los tomos que llevan. */
 export function cinta(pieza: string, { hasta }: Momento): readonly Solido[] {
@@ -175,6 +177,84 @@ export function ficha(
       ...SUBE,
       luz: esta ? luzDe(mira, id) : 0,
       impresos: esta ? [letra(nombre, 1.2)] : [],
+    },
+  );
+}
+
+export interface Lengueta {
+  readonly pieza: string;
+  readonly en: V3;
+  /** Lo que mide de lado a lado la cosa en la que está metida. */
+  readonly ancho: number;
+  readonly dice: string;
+  /** Por qué lado asoma, o 0 si sigue dentro. */
+  readonly asoma: -1 | 0 | 1;
+  readonly luz: number;
+}
+
+/** Un número escrito en una tira de papel que está entre las hojas. Al preguntar por él, asoma. */
+export function lengueta({ pieza, en: [x, y, z], ancho, dice, asoma, luz }: Lengueta): Solido {
+  const cuerpo = 1.1;
+  const [fuera, dentro] = [anchoDeLetra(dice, cuerpo) + 0.4, 0.35];
+  const mide: V3 = [asoma === 0 ? ancho - 0.6 : fuera + dentro, asoma === 0 ? 0.01 : 0.06, 1.6];
+  const donde: V3 = [x + (asoma * (ancho + fuera - dentro)) / 2, y, z];
+  return caja(`${pieza}/numero`, pieza, donde, mide, 'papel', {
+    ...SUBE,
+    luz,
+    impresos: asoma === 0 ? [] : [letra(dice, cuerpo, [(asoma * dentro) / 2, 0])],
+  });
+}
+
+/** Lo que va escrito en la ficha de un programa: el código y, debajo, lo que pasa con él según la edición que tiene al lado. */
+export interface Escrito {
+  readonly codigo: readonly string[];
+  readonly dice?: string;
+  readonly cuerpo?: number;
+}
+
+export interface Programa extends Escrito {
+  /** El centro de su borde de delante. */
+  readonly en: V3;
+}
+
+const renglonesDe = ({
+  codigo,
+  dice,
+}: Escrito): readonly { readonly texto: string; readonly letra: 'codigo' | 'interfaz' }[] => [
+  ...codigo.map((texto) => ({ texto, letra: 'codigo' as const })),
+  ...(dice === undefined ? [] : [{ texto: dice, letra: 'interfaz' as const }]),
+];
+const CUERPO_DEL_PROGRAMA = 1.3;
+
+/** Lo que ocupa de lado a lado la ficha de un programa, para poder arrimarla a otra cosa sin pisarla. */
+export const anchoDelPrograma = (escrito: Escrito): number => {
+  const { cuerpo = CUERPO_DEL_PROGRAMA } = escrito;
+  return Math.max(...renglonesDe(escrito).map(({ texto }) => anchoDeLetra(texto, cuerpo))) + 0.6 * cuerpo;
+};
+
+/** Va en una ficha oscura, como una pantalla, para que no se confunda con ningún documento. */
+export function programa(pieza: string, este: Programa): Solido {
+  const {
+    cuerpo = CUERPO_DEL_PROGRAMA,
+    en: [x, y, z],
+  } = este;
+  const renglones = renglonesDe(este);
+  const [paso, aire] = [1.05 * cuerpo, 0.2 * cuerpo];
+  const fondo = renglones.length * paso + aire;
+  return caja(
+    'programa/ficha',
+    pieza,
+    [x, y, z - fondo / 2],
+    [anchoDelPrograma(este), 0.3, fondo],
+    'resina',
+    {
+      ...SUBE,
+      impresos: renglones.map((uno, i) =>
+        letra(uno.texto, cuerpo, [0, (i - (renglones.length - 1) / 2) * paso], {
+          letra: uno.letra,
+          tinta: 'claro',
+        }),
+      ),
     },
   );
 }

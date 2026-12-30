@@ -43,9 +43,13 @@ export function ponerVuelta(
   const medir = (): void => {
     const texto = leyendo();
     if (texto === undefined) return;
+    // Primero se mira si cabe todo sin la última línea. Al quitarla puede haber una columna menos, y el navegador echa el
+    // texto atrás, así que después se vuelve a donde se iba.
+    const donde = texto.scrollLeft;
     raiz.toggleAttribute('data-sigue', false);
     const sigue = !acaba(texto, texto.clientWidth);
     raiz.toggleAttribute('data-sigue', sigue);
+    if (sigue && texto.scrollLeft !== donde) texto.scrollLeft = donde;
     boton.style.display = sigue ? '' : 'none';
     escribir(boton, acaba(texto, texto.scrollLeft + pasoDe(texto)) ? 'desde el principio' : 'sigue');
   };

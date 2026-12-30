@@ -1,0 +1,233 @@
+/* Un edificio con un piso por servicio y la base de datos debajo. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .pisos-ancho {
+    flex: none;
+  }
+
+  .pisos-casa {
+    display: grid;
+    border: 2px solid var(--tinta);
+    border-block-start-width: 6px;
+    border-radius: 3px 3px 0 0;
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  /* Con la letra al doble no encoge más, y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .pisos-casa,
+    .pisos-clave {
+      min-inline-size: 16rem;
+    }
+  }
+
+  /* Qué quiere decir cada color de las tiras. */
+  .pisos-clave {
+    display: flex;
+    gap: 1rem;
+    margin-block-end: 0.25rem;
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .pisos-clave i {
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: 0.75rem;
+    block-size: 0.625rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--acento-suave);
+  }
+
+  .pisos-clave i[data-otra] {
+    background: var(--acento);
+  }
+
+  .pisos-piso,
+  .pisos-base {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 0.375rem;
+    align-items: center;
+    padding: 1px 0.25rem 1px 1px;
+  }
+
+  .pisos-piso {
+    border-block-end: 1px solid var(--linea-firme);
+  }
+
+  /* — Lo que insiste cada uno ———————————————————————————————————————————————————————— */
+
+  .pisos-intentos {
+    display: grid;
+    box-sizing: border-box;
+    place-content: center;
+    justify-items: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: inherit;
+    line-height: 1.05;
+  }
+
+  .pisos-intentos > b {
+    font-size: 1.125rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .pisos-intentos > small {
+    font-size: var(--letra-chica);
+  }
+
+  button.pisos-intentos:enabled {
+    cursor: pointer;
+  }
+
+  /* El aviso manda más que lo que quiera insistir. */
+  .pisos-piso[data-callado] > .pisos-intentos {
+    border-style: dashed;
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  /* — Las llamadas ————————————————————————————————————————————————————————————————— */
+
+  .pisos-dentro {
+    display: grid;
+    row-gap: 0.1875rem;
+    min-inline-size: 0;
+  }
+
+  .pisos-dentro > span:first-child {
+    display: flex;
+    justify-content: space-between;
+    white-space: nowrap;
+  }
+
+  .pisos-dentro small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  .pisos-dentro b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .pisos-llamadas {
+    /* Los huecos entre una y la siguiente. */
+    --huecos: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--cada) - 1px),
+      var(--papel-elevado) calc(var(--cada) - 1px) var(--cada)
+    );
+    display: block;
+    box-sizing: border-box;
+    block-size: 1.125rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  .pisos-llamadas > i {
+    display: block;
+    block-size: 100%;
+    background:
+      var(--huecos),
+      repeating-linear-gradient(
+        90deg,
+        var(--acento-suave) 0 var(--cada),
+        var(--acento) var(--cada) var(--tanda)
+      );
+    clip-path: inset(0 calc(100% - var(--hecho)) 0 0);
+  }
+
+  .pisos-llamadas[data-sin-tanda] > i {
+    background: var(--huecos), var(--acento-suave);
+  }
+
+  /* A la base de datos todas le cuestan lo mismo, sea quien sea el que insiste. */
+  .pisos-llamadas[data-iguales] > i {
+    background: var(--huecos), var(--tinta-secundaria);
+  }
+
+  .pisos-llamadas[data-juntas] > i {
+    background: var(--acento);
+  }
+
+  .pisos-llamadas[data-juntas][data-iguales] > i {
+    background: var(--tinta-secundaria);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pisos-llamadas > i {
+      transition: clip-path 0.4s ease-out;
+    }
+  }
+
+  /* — El sótano ——————————————————————————————————————————————————————————————————— */
+
+  .pisos-base {
+    min-block-size: 3.25rem;
+    background: var(--papel-hundido);
+    font-size: 0.8125rem;
+  }
+
+  .pisos-base > svg {
+    inline-size: 2rem;
+    block-size: 2rem;
+    margin-inline: auto;
+  }
+
+  .pisos-base > svg :is(path, ellipse) {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+  }
+
+  .pisos-base > svg path:last-child {
+    fill: none;
+  }
+
+  .pisos-base .pisos-llamadas {
+    block-size: 1.375rem;
+  }
+
+  .pisos-avisa {
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-size: 0.875rem;
+    line-height: 1.1;
+  }
+
+  .pisos-avisa[aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .pisos-avisa:enabled {
+    cursor: pointer;
+  }
+
+  @media (forced-colors: active) {
+    .pisos-llamadas,
+    .pisos-llamadas > i,
+    .pisos-clave i {
+      forced-color-adjust: none;
+    }
+  }
+}

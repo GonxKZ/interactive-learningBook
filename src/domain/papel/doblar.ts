@@ -6,6 +6,8 @@
  * Las reglas para escribir una hoja están en su tipo, y `defectosDeHoja` dice cuál no se cumple.
  * La arista de un doblez no es viva: se reparte en unos cuantos quiebros muy juntos, y recoge la luz como el papel.
  */
+import { alcances, SOLO } from '../grabado/renglones.ts';
+import type { Alcance } from '../grabado/renglones.ts';
 import { anchoDeLetra } from '../montaje/camara.ts';
 import type { Hoja, Impreso, V3 } from '../montaje/montaje.ts';
 
@@ -24,6 +26,8 @@ export interface LetreroDoblado {
   /** Abajo a la izquierda, abajo a la derecha, arriba a la derecha y arriba a la izquierda. */
   readonly esquinas: readonly [V3, V3, V3, V3];
   readonly normal: V3;
+  /** Dónde están los textos del borde de su grupo, que se leen a la vez que él. */
+  readonly alcance: Alcance;
 }
 
 export interface HojaDoblada {
@@ -290,7 +294,12 @@ export function doblar(hoja: Hoja, grosor: number): HojaDoblada {
     });
   }
 
-  const letreros = (hoja.impresos ?? []).map((impreso): LetreroDoblado => {
+  const impresos = hoja.impresos ?? [];
+  // Cada paño queda en una cara distinta, y se lee por su lado.
+  const suPano = ({ en }: Impreso): string =>
+    quiebros.map((uno) => (aLaIzquierda(uno, en) > 0 ? 1 : 0)).join('');
+  const hastaDonde = alcances(impresos, suPano);
+  const letreros = impresos.map((impreso, i): LetreroDoblado => {
     const [x, z] = impreso.en;
     const [w, h] = [anchoDeLetra(impreso.texto, impreso.cuerpo) / 2, impreso.cuerpo / 2];
     const girar = giroPara(quiebros, [impreso.en], grosor);
@@ -303,6 +312,7 @@ export function doblar(hoja: Hoja, grosor: number): HojaDoblada {
         girar([x - w, grosor, z - h]),
       ],
       normal: girar([0, 1, 0], true),
+      alcance: hastaDonde[i] ?? SOLO,
     };
   });
   return { haz: trozos.map(cara(grosor, 1)), enves: trozos.map(cara(0, -1)), canto, letreros };

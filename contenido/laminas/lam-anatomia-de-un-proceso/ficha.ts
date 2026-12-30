@@ -80,7 +80,7 @@ function escrito({ plano, de }: Dibujar, cual: Tarjeta, ancho: number): readonly
     senales: () => [],
     'registros-guardados': () =>
       REGISTROS.map(({ nombre }, fila) =>
-        codigo(nombre, 1.05, [-ancho / 2 + 0.2 + anchoDelCodigo(nombre, 1.05) / 2, zDelHueco(fila)]),
+        codigo(nombre, 1.05, [-ancho / 2 + 0.1 + anchoDelCodigo(nombre, 1.05) / 2, zDelHueco(fila)]),
       ),
     tablas: () => [],
     estado: () => [codigo(de.estado, 2.5 * letra, [0, -1.35]), rotulo(de.como, 1.15 * letra, [0, 0.45])],

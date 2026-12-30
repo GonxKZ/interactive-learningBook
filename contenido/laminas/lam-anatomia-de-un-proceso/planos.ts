@@ -28,6 +28,8 @@ export interface Plano {
   readonly instrucciones: Tramo;
   readonly monton: Tramo;
   readonly biblioteca: Tramo;
+  /** La del 7 es más baja, porque está pegada a su pila y la taparía. */
+  readonly altoDeLaBiblioteca: number;
   readonly pila: Tramo;
   /** De centro a centro de dos letras de la palabra, y lo que mide cada una. */
   readonly letras: readonly [paso: number, lado: number];
@@ -45,6 +47,7 @@ export const PLANO_DEL_6: Plano = {
   instrucciones: [-16.4, 6.6],
   monton: [-7.8, 9.2],
   biblioteca: [0.2, 6],
+  altoDeLaBiblioteca: 1.5,
   pila: [6.75, 6.3],
   letras: [1.6, 1.3],
   letra: 1,
@@ -68,13 +71,14 @@ export const PLANO_DEL_7: Plano = {
   instrucciones: [24.95, 4.7],
   monton: [31, 6.6],
   biblioteca: [35.65, 1.9],
+  altoDeLaBiblioteca: 0.5,
   pila: [38.25, 2.7],
   letras: [1.22, 1.1],
   letra: 0.85,
   tarjetas: {
     tablas: [29.15, 3.1],
-    'registros-guardados': [33.4, 4.9],
-    estado: [37.95, 3.7],
+    'registros-guardados': [33.55, 5.2],
+    estado: [38.1, 3.4],
     numero: [29.45, 3.7],
     padre: [33.35, 3.7],
     carpeta: [37.6, 4.4],
@@ -122,9 +126,11 @@ export const REGISTROS = [
 export const DE_UN_VALOR = { ancho: 3.6, fondo: 1.3 } as const;
 /** Dónde va cada registro en su tarjeta, contando desde el centro. */
 export const zDelHueco = (fila: number): number => -2.15 + fila * 1.4;
-/** El hueco de cada registro en la ficha. */
+/** El hueco de cada registro en la ficha, pegado a la derecha para que quepa su nombre. */
 export const enSuHueco = (plano: Plano, fila: number): V3 => {
-  const [x, y, z] = enLaTarjeta(plano, 'registros-guardados', 0.62, zDelHueco(fila));
+  const [, ancho] = plano.tarjetas['registros-guardados'] ?? [0, 0];
+  const dx = (ancho - DE_UN_VALOR.ancho) / 2 - 0.1;
+  const [x, y, z] = enLaTarjeta(plano, 'registros-guardados', dx, zDelHueco(fila));
   return [x, y + 0.06, z];
 };
 

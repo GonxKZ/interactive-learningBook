@@ -85,7 +85,7 @@ function haciaLaSiguiente({ quien, de }: { readonly quien: Quien; readonly de: P
   ];
   if (de.enLaBiblioteca) {
     const [suya] = plano.biblioteca;
-    return [...sale, [suya, y, POR_DETRAS], [suya, ESCALON + 1.65, -11.7]];
+    return [...sale, [suya, y, POR_DETRAS], [suya, ESCALON + plano.altoDeLaBiblioteca + 0.15, -11.7]];
   }
   if (de.renglon === null) return [];
   const [marca, alto, z] = enElRenglon(plano, de.renglon);

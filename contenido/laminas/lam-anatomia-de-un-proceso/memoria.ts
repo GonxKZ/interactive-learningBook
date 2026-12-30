@@ -167,7 +167,7 @@ function biblioteca(dibujar: Dibujar): readonly Solido[] {
         id('biblioteca'),
         pieza('memoria/biblioteca'),
         [x, ESCALON, DE_LA_MEMORIA.z],
-        [ancho, 1.5, DE_LA_MEMORIA.fondo],
+        [ancho, plano.altoDeLaBiblioteca, DE_LA_MEMORIA.fondo],
         'resina',
         {
           ...PEGADO,
@@ -187,7 +187,7 @@ function biblioteca(dibujar: Dibujar): readonly Solido[] {
       cilindro(
         id('cuando-se-vacia'),
         pieza('memoria/biblioteca'),
-        [x - 2.5, ESCALON + 1.5, DE_LA_MEMORIA.z + CUANDO[de.vacia]],
+        [x - 2.5, ESCALON + plano.altoDeLaBiblioteca, DE_LA_MEMORIA.z + CUANDO[de.vacia]],
         [0.7, 0.4, 0.7],
         'cobre',
         DENTRO,

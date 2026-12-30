@@ -106,8 +106,8 @@ const suelo = ({ pieza, desde, hasta }: Bloque, hastaZ: number, material: Materi
  */
 const FUERA = { aparte: [0, 2.4, 1.6], turno: 0.3 } as const;
 const FUERA_LA_FILA = { aparte: [0, 1.2, 1.5], turno: 0.3 } as const;
-/** Las teclas tienen otra fila delante, y se levantan casi en su sitio. */
-const FUERA_LAS_TECLAS = { aparte: [0, 0.6, 0.45], turno: 0.3 } as const;
+/** Las filas que van debajo de un nombre suben con él: si subieran menos, les daría su sombra. */
+const FUERA_CON_SU_NOMBRE = { aparte: [0, 2.4, 1.8], turno: 0.3 } as const;
 /** Lo que se está usando se enciende, y vuelve a ser de papel al acabar. */
 const siSeUsa = (usada: boolean, material: Material = 'papel'): Pick<Ficha, 'material' | 'luz'> => ({
   material: usada ? 'dato' : material,
@@ -214,7 +214,7 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
           ancho: lados.length === 1 ? 8.6 : 4.1,
           alza: SOBRE.variable,
           ...siSeUsa(usa(estado, texto === 'pila' ? 'pila' : 'variables')),
-          ...FUERA,
+          ...FUERA_CON_SU_NOMBRE,
         },
       ),
     ),
@@ -226,7 +226,7 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
             [x, 0.32, FILAS.variable - 0.7],
             [9.6, 0.4, 2],
             'cobre',
-            FUERA,
+            FUERA_CON_SU_NOMBRE,
           ),
         ]
       : []),
@@ -239,7 +239,7 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
               [x, MESA.alto + SOBRE.variable - 0.1, FILAS.variable],
               [0.34, 0.9, 1.85],
               'cobre',
-              FUERA,
+              FUERA_CON_SU_NOMBRE,
             ),
           ),
         ]
@@ -251,13 +251,13 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
         tono: 0.15,
         alza: tecla === bit ? 0 : SOBRE.tecla,
         ...siSeUsa(tecla === bit, 'carton'),
-        ...FUERA_LAS_TECLAS,
+        ...FUERA_CON_SU_NOMBRE,
       }),
       ficha(`sram/bit/${String(bit)}`, 'sram/bits', xDelBit(bit), FILAS.valores, {
         renglones: [((bits >> bit) & 1) === 1 ? '1' : '0'],
         ...DE_UN_BIT,
         ...siSeUsa(((bits >> bit) & 1) === 1),
-        ...FUERA_LA_FILA,
+        ...FUERA_CON_SU_NOMBRE,
       }),
     ]).flat(),
   ];
@@ -288,7 +288,7 @@ function puerto({ chip, patas, teclaDelPuerto, conReloj }: EstadoDelMapa): reado
           tono: 0.15,
           alza: pulsada ? -0.05 : SOBRE.tecla,
           ...siSeUsa(pulsada, 'carton'),
-          ...FUERA_LAS_TECLAS,
+          ...FUERA_CON_SU_NOMBRE,
         }),
         {
           id: `puerto/pata/${String(pata)}`,
@@ -297,7 +297,7 @@ function puerto({ chip, patas, teclaDelPuerto, conReloj }: EstadoDelMapa): reado
           en: [xDeLaPata(pata), 0.3, FILAS.variable + 0.85],
           mide: [0.48, puesta ? 1.1 : 0.55, 0.48],
           ...{ material: puesta ? 'dato' : 'vidrio', luz: puesta ? 1 : 0 },
-          ...FUERA_LA_FILA,
+          ...FUERA_CON_SU_NOMBRE,
         },
       ];
     }).flat(),
@@ -305,7 +305,7 @@ function puerto({ chip, patas, teclaDelPuerto, conReloj }: EstadoDelMapa): reado
       ficha(`puerto/numero/${String(pata)}`, pieza, xDeLaPata(pata), FILAS.valores - 0.4, {
         renglones: [String(pata)],
         ancho: pata > 9 ? 1.7 : 1.1,
-        ...FUERA_LA_FILA,
+        ...FUERA_CON_SU_NOMBRE,
       }),
     ),
   ];

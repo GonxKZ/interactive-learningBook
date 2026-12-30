@@ -264,7 +264,26 @@ Las letras son las iniciales de *less* y *greater* para los números con signo, 
   </Respuesta>
 </Predice>
 
+Al salto no le llega ninguno de los dos números. En `jg` va escrito a dónde hay que ir y nada más, y lo único que pasa de la comparación a él son las banderas. Queda por ver de dónde sale cada una, y cómo una misma resta puede servir para contestar que sí y que no. Con 64 columnas sería largo, y en la lámina se hace con ocho. `cmpb` compara los últimos bytes de los mismos registros, `dil` y `sil`, y se empieza por el mismo −1 y el mismo 1. Mientras la recorres, busca en qué momento queda decidido que en `dil` hay un −1 y no un 255.
+
 <Lamina id="lam-banderas-y-saltos" />
+
+Lo decide la letra del salto, cuando la resta ya está hecha. Antes de seguir, prueba con una función que contesta a una pregunta en vez de elegir un camino.
+
+<Predice id="donde-va-el-cero" pregunta="GCC traduce `return a > b;`, con dos `int`, por tres instrucciones y un `ret`. `cmpl` compara, `setg` escribe un 1 o un 0 en `al`, que es solo el último byte de `eax`, y `xorl %eax, %eax` pone a cero los cuatro. ¿En qué orden van?">
+  <Opcion>`cmpl`, `xorl` y `setg`</Opcion>
+  <Opcion>`cmpl`, `setg` y `xorl`</Opcion>
+  <Opcion correcta>`xorl`, `cmpl` y `setg`</Opcion>
+  <Respuesta>
+
+El `xorl` va el primero. Entre las otras dos pisaría las banderas, como en la lámina, y detrás de `setg` borraría la respuesta.
+
+<Salida ejemplo="leer-ensamblador/el-cero-delante" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+En los listados que quedan hay también saltos sin ningún `cmp` cerca. Son como el del bucle de la lámina que cuenta hacia atrás, porque la instrucción de antes, que suele ser un `decq`, ya ha dejado puestas las banderas que hacen falta.
 
 ## En Arm hay que pedirlo y en RISC-V no las hay
 
@@ -422,7 +441,7 @@ La instrucción que hace el trabajo es `jmpq *0x402008(,%rdi,8)`. El asterisco a
 
 Los ocho primeros bytes son otra cosa. Desde `402008` están las direcciones, con el byte de menos peso delante (<C id="bytes-y-texto">El orden de los bytes y el texto</C>). La primera, `34114000 00000000`, es `0x401134`, y ahí está en el listado de arriba el `lea` que suma los dos números, el `case 0`. La del `case 6` es la séptima, `5d114000`, y en `0x40115d` empiezan las tres líneas que terminan en `shlq`.
 
-Mira otra vez la única comparación, `cmpl $0x7, %edi` y `ja`. `orden` es un `int`, con signo, y aun así el salto es el de los números sin signo. Es un truco. Si `orden` fuera −3, leído sin signo sería un número enorme, mayor que 7, y saltaría al `default` como los demás que se salen. Con una comparación se comprueban las dos puntas. El manual de RISC-V propone lo mismo para vigilar los límites de un array <F id="riscv-2026-isa-spec" en="§2.1.5.2" />.
+Mira otra vez la única comparación, `cmpl $0x7, %edi` y `ja`. `orden` es un `int`, con signo, y aun así el salto es el de los números sin signo. Es el mismo truco con el que la lámina de las banderas miraba un índice. Si `orden` fuera −3, leído sin signo sería un número enorme, mayor que 7, y saltaría al `default` como los demás que se salen. Con una comparación se comprueban las dos puntas. El manual de RISC-V propone lo mismo para vigilar los límites de un array <F id="riscv-2026-isa-spec" en="§2.1.5.2" />.
 
 Una tabla solo compensa si los casos están juntos. Con los casos 1, 40, 900, 5000 y 70 000 haría falta una de setenta mil direcciones, casi todas repetidas, y el compilador vuelve a las comparaciones:
 

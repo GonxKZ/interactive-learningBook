@@ -109,7 +109,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Comparar no tiene un circuito propio. Los dos números se restan y se mira cómo ha salido la cuenta, y para eso vale la ALU, la parte del procesador que suma y resta. En Zen 4 tarda un ciclo, lo mismo que una resta que se vaya a guardar.{tablas Zen 4, p. 126}',
+          'Comparar no tiene un circuito propio. Los dos números se restan y [se mira cómo ha salido la cuenta](banderas), y para eso vale la ALU, la parte del procesador que suma y resta. En Zen 4 tarda un ciclo, lo mismo que una resta que se vaya a guardar.{tablas Zen 4, p. 126}',
           'Se va de derecha a izquierda, como en un cuaderno. Cuando a una columna no le llega, le pide uno a la siguiente, que aquí vale por dos, y en la fila «debe» queda apuntado. [En 3 − 5](caso:prestado) nadie pide hasta la tercera, y desde ahí piden todas.',
         ],
       },
@@ -195,7 +195,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un hilo va del primer bit del resultado a la bandera, y no hay más que contar de cómo se calcula. Si el número lleva signo, ese bit es el que dice que es negativo.{vol1 §3.4.3.1, p. 3-16} [−1 − 1](caso:con-signo) da −2, y SF se iza.',
+          'Un hilo va del primer bit [del resultado](resultado) a la bandera, y no hay más que contar de cómo se calcula. Si el número lleva signo, ese bit es el que dice que es negativo.{vol1 §3.4.3.1, p. 3-16} [−1 − 1](caso:con-signo) da −2, y SF se iza.',
         ],
       },
       {
@@ -229,7 +229,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las dos últimas casillas',
         parrafos: [
-          'Para saberlo no hace falta repetir la cuenta con más bits. Se compara lo que ya debía la última columna con lo que se queda a deber ella. En −128 − 1 la octava debía uno y ha podido pagarlo, de modo que las casillas dicen 1 y 0, no coinciden, y OF sube. [En 3 − 5](caso:prestado) debía uno y se queda a deber otro, y no sube.',
+          'Para saberlo no hace falta repetir la cuenta con más bits. Se compara lo que [ya debía](alu) la última columna con lo que se queda a deber ella, que es [CF](cf). En −128 − 1 la octava debía uno y ha podido pagarlo, de modo que las casillas dicen 1 y 0, no coinciden, y OF sube. [En 3 − 5](caso:prestado) debía uno y se queda a deber otro, y no sube.',
         ],
       },
       {
@@ -286,7 +286,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Toca los ocho bits a la vez, y se iza si en ninguno hay un 1. [De un 5 menos otro 5](caso:iguales) no queda nada, y así se sabe que eran iguales. Es la única de las cuatro que sirve lo mismo con signo que sin él, porque el 0 se escribe igual de las dos maneras.{vol1 §3.4.3.1, p. 3-17}',
+          'Toca los ocho bits [del resultado](resultado) a la vez, y se iza si en ninguno hay un 1. [De un 5 menos otro 5](caso:iguales) no queda nada, y así se sabe que eran iguales. Es la única de las cuatro que sirve lo mismo con signo que sin él, porque el 0 se escribe igual de las dos maneras.{vol1 §3.4.3.1, p. 3-17}',
         ],
       },
       {
@@ -314,7 +314,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cada renglón es una instrucción que puede saltar o no. Lo que pide está debajo de la bandera a la que se lo pide, y se enciende si se cumple. Cuando se enciende todo el renglón, salta.',
+          'Cada renglón es una instrucción que puede saltar o no. Lo que pide está debajo de [la bandera](banderas) a la que se lo pide, y se enciende si se cumple. Cuando se enciende todo el renglón, salta.',
           'Los dos miran la misma resta. Para un −1 y un 1, `jg` [contesta que no](caso:con-signo) y `ja` [contesta que sí](caso:sin-signo), y aciertan los dos. Al primero se le pregunta por números con signo, y al otro, por números que no lo llevan.',
         ],
       },
@@ -333,7 +333,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se apuesta antes de saber',
         parrafos: [
-          'El procesador lee el salto varios ciclos antes de tener las banderas. En vez de esperarlas, apuesta por uno de los dos caminos y sigue por él. Si se equivoca, tira lo que llevaba hecho, y en Zen 4 suele perder 13 ciclos,{zen4 §2.8, p. 21} los mismos que tardan trece restas en las que cada una espera a la anterior.',
+          'El procesador lee el salto varios ciclos antes de tener las banderas. En vez de esperarlas, apuesta por uno de los dos caminos y sigue por él. Si se equivoca, tira lo que llevaba hecho. AMD dice que en un Zen 4 eso suele costar 13 ciclos,{zen4 §2.8, p. 21} y al medirlo para este libro han salido cerca de veinte. Son más de los que tarda una docena de restas en fila, cada una con el resultado de la anterior.',
         ],
       },
     ],
@@ -400,7 +400,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se suma menos de lo que parece',
         parrafos: [
-          'De la dirección de `jg`, que es la 1003, a la del destino hay 8. Se suman 6 porque la distancia se cuenta desde el final del salto,{intel Jcc, p. 3-494} que ocupa dos bytes. En AArch64 y en RISC-V se cuenta desde el principio. [En el programa de Arm](caso:en-arm) el salto está en la 1004 y el destino en la 1016, y se suman los 12.',
+          'De la dirección de `jg`, que es la 1003, a la [del destino](destino) hay 8. Se suman 6 porque la distancia se cuenta desde el final del salto,{intel Jcc, p. 3-494} que ocupa dos bytes. En AArch64 y en RISC-V se cuenta desde el principio. [En el programa de Arm](caso:en-arm) el salto está en la 1004 y el destino en la 1016, y se suman los 12.',
         ],
       },
       {

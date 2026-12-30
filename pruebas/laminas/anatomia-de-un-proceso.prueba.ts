@@ -244,6 +244,14 @@ describe('las filas de la tabla', () => {
 });
 
 describe('la ficha', () => {
+  it('`fork` rellena la del hijo de una cosa en una, y la del archivo abierto no la copia', () => {
+    const LLEGAN = ['numero-7', 'rip-7', 'escalon-7', 'fila-1-7', 'hilo-1-7'];
+    const pasos = pasosDe('lo-que-copia-fork');
+    const llegadas = pasos.map((estado) => LLEGAN.filter((id) => seVe(buscar(estado, id))));
+    expect(llegadas.slice(0, 5)).toEqual(LLEGAN.map((_, i) => LLEGAN.slice(0, i + 1)));
+    expect(pasos.filter((estado) => seVe(buscar(estado, 'abierto-otro')))).toEqual([]);
+  });
+
   it('cargar otro programa cambia la memoria, y de la ficha solo las señales y las tablas', () => {
     const [antes, , despues] = pasosDe('lo-que-tira-exec');
     const SE_QUEDA = ['numero-6', 'padre-6', 'dueno-6', 'carpeta-6', 'limites-6', 'fila-0-6', 'fila-1-6'];

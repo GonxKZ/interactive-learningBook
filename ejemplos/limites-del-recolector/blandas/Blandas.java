@@ -50,6 +50,10 @@ class Blandas {
     }
 
     public static void main(String[] args) {
+        if (args.length == 0) {
+            System.out.println("             acierta   tarda  parado  recogidas");
+            return;
+        }
         Cache cache = args[0].equals("blandas") ? new ConBlandas() : new ConTope(Integer.parseInt(args[0]));
         var azar = RandomGenerator.of("L64X128MixRandom");
         int aciertos = 0, visitas = 400_000;
@@ -69,7 +73,7 @@ class Blandas {
             veces += r.getCollectionCount();
             ms += r.getCollectionTime();
         }
-        System.out.printf("%-12s acierta el %2.0f %%, tarda %4.1f s, y %4.1f ha estado parado, en %d recogidas%n",
-            args[0].equals("blandas") ? "con blandas:" : "tope " + args[0] + ":", 100.0 * aciertos / visitas, segundos, ms / 1000.0, veces);
+        System.out.printf("  %-9s  %5.0f %%  %4.1f s  %4.1f s  %9d%n",
+            args[0].equals("blandas") ? args[0] : "tope " + args[0], 100.0 * aciertos / visitas, segundos, ms / 1000.0, veces);
     }
 }

@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "tras llenar la memoria"
+          "contiene": "tras llenar todo  está    null    null   null, en la cola"
         }
       }
     }

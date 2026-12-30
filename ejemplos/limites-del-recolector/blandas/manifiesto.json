@@ -20,11 +20,11 @@
     {
       "id": "cache",
       "titulo": "Una caché con tope y otra con blandas, en 64 MiB",
-      "orden": "javac Blandas.java && for g in UseParallelGC UseG1GC; do echo $g; for c in 3000 blandas; do java -XX:+$g -Xmx64m Blandas $c; done; done",
+      "orden": "javac Blandas.java && java Blandas && for g in UseParallelGC UseG1GC; do echo $g; for c in 3000 blandas; do java -XX:+$g -Xmx64m Blandas $c; done; done",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "con blandas"
+          "contiene": "blandas"
         }
       },
       "limites": {

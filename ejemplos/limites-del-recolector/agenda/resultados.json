@@ -1,16 +1,16 @@
 {
   "id": "limites-del-recolector/agenda",
-  "huella": "271d4510239225642fdcf1581a7b00bb334f32ff541a14087fdc6d18971c7c95",
+  "huella": "db51694d3f1d0bbb733cb9659a1efd24d3c50c8178702841ec6abcaba20ed1d8",
   "huellas": {
     "manifiesto": "abcc61832f5fe9da2dfb2a36e4a3e32c0cf8757e8c736719ceae9dfd36d5dba9",
     "archivos": [
       {
         "nombre": "Agenda.java",
-        "huella": "3c51c0b25a61827b3a03576f965597a08675cb680c9534162f8b526703764d33"
+        "huella": "0e9ca5f1ebb74ee80e1637e30b5fd3bbaacd8459c08a6250b3d331930a3cd437"
       }
     ]
   },
-  "ejecutado": "2026-12-28T14:00:04.424Z",
+  "ejecutado": "2026-12-28T14:48:23.120Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -22,7 +22,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 5263,
     "turbo": true,
-    "carga": 70.14
+    "carga": 78.29
   },
   "pasos": [
     {
@@ -30,7 +30,7 @@
       "orden": "javac Agenda.java && java Agenda",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "olvidada.txt   8192 bytes, y acaba en «ci». ¿Sigue abierta? No\ncerrada.txt   20000 bytes, y acaba en «cita 1999». ¿Sigue abierta? No\n",
+      "salida": "olvidada.txt   8192 bytes, acaba en «ci», cerrado\ncerrada.txt   20000 bytes, acaba en «cita 1999», cerrado\n",
       "errores": ""
     }
   ]

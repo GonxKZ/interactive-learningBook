@@ -31,7 +31,7 @@
     {
       "id": "con-prisa",
       "titulo": "Recoger antes de meter",
-      "orden": "node ejecuta.ts camino.l --con-prisa && node ejecuta.ts contador.l --con-prisa",
+      "orden": "node ejecuta.ts camino.l con-prisa.ts && node ejecuta.ts contador.l con-prisa.ts",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -42,7 +42,7 @@
     {
       "id": "estres",
       "titulo": "Recoger en cada oportunidad",
-      "orden": "for p in camino contador; do echo \"$p, metiendo antes: $(node ejecuta.ts $p.l --estres)\"; echo \"$p, con prisa: $(node ejecuta.ts $p.l --con-prisa --estres)\"; done",
+      "orden": "for p in camino contador; do echo \"$p, metiendo antes: $(node ejecuta.ts $p.l --estres)\"; echo \"$p, con prisa: $(node ejecuta.ts $p.l con-prisa.ts --estres)\"; done",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -64,7 +64,7 @@
     {
       "id": "textos-raiz",
       "titulo": "Si la tabla es raíz",
-      "orden": "node ejecuta.ts nombres.l --guarda-textos --cuenta | tail -n 3",
+      "orden": "node ejecuta.ts nombres.l guarda-textos.ts --cuenta | tail -n 3",
       "espera": {
         "clase": "exito",
         "salida": {

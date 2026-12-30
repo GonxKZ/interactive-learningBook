@@ -6,6 +6,9 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 
 class Fuerzas {
+    static {
+        System.out.println("                  fuerte  blanda  débil  fantasma");
+    }
     static byte[] mega() {
         return new byte[1 << 20];
     }
@@ -23,7 +26,7 @@ class Fuerzas {
         Thread.sleep(100);
         mira("tras recolectar", fuerte, blanda, debil, fantasma);
         llena();
-        mira("tras llenar la memoria", fuerte, blanda, debil, fantasma);
+        mira("tras llenar todo", fuerte, blanda, debil, fantasma);
     }
     // endregion
 
@@ -43,7 +46,7 @@ class Fuerzas {
     }
 
     static void mira(String cuando, byte[] f, Reference<byte[]> b, Reference<byte[]> d, Reference<byte[]> t) {
-        System.out.printf("%-24s fuerte: %s, blanda: %s, débil: %s, fantasma: %s, en la cola: %s%n",
-            cuando, f == null ? "null" : "está", esta(b), esta(d), esta(t), t.refersTo(null) ? "sí" : "no");
+        System.out.printf("%-16s  %s    %s    %s   %s%s%n",
+            cuando, f == null ? "null" : "está", esta(b), esta(d), esta(t), t.refersTo(null) ? ", en la cola" : "");
     }
 }

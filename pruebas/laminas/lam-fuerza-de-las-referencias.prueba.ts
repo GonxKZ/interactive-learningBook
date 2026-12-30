@@ -24,22 +24,27 @@ const renglonesDe = (
   { pasos }: { readonly pasos: readonly { readonly id: string; readonly salida: string }[] },
   paso: string,
 ): readonly string[] => pasos.find(({ id }) => id === paso)?.salida.split('\n') ?? [];
-const renglon = (empieza: string): string =>
-  renglonesDe(fuerzas, 'fuerzas')
-    .find((uno) => uno.startsWith(empieza))
-    ?.replace(/^.*?(?=fuerte:)/u, '') ?? '';
+/** Un renglón de la tabla de `Fuerzas.java`, escrito como se lee en las fichas. */
+const renglon = (empieza: string): string => {
+  const celdas = (linea: string): readonly string[] => linea.trim().split(/ {2,}/u);
+  const [nombres = '', ...filas] = renglonesDe(fuerzas, 'fuerzas');
+  const [, ...dicen] = celdas(filas.find((uno) => uno.startsWith(empieza)) ?? '');
+  return celdas(nombres)
+    .map((cual, i) => `${cual}: ${dicen[i] ?? '¿?'}`)
+    .join(', ');
+};
 const lejos = ([x, y, z]: V3, [a, b, c]: V3): number => Math.hypot(x - a, y - b, z - c);
 
 describe('lo que contesta cada una', () => {
   it('con las cuatro puestas, lo mismo que en el programa recién empezado', () => {
-    expect(renglon('recién creadas')).toContain(`${contestan(REPOSO)}, en la cola: no`);
+    expect(renglon('recién creadas')).toBe(contestan(REPOSO));
     expect(contestan(en('fuerte'))).toBe(contestan(REPOSO));
   });
 
   it('cuando ha faltado memoria, las que no son fuertes dan `null`, como en el programa', () => {
     const sinLaFuerte = (texto: string): string => texto.slice(texto.indexOf('blanda:'));
-    expect(renglon('tras llenar la memoria')).toContain(
-      `${sinLaFuerte(contestan(en('debil')))}, en la cola: sí`,
+    expect(sinLaFuerte(renglon('tras llenar todo'))).toBe(
+      `${sinLaFuerte(contestan(en('debil')))}, en la cola`,
     );
   });
 

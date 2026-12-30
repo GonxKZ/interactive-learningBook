@@ -26,8 +26,8 @@ class Agenda {
     static void mira(String nombre) throws IOException {
         String todo = Files.readString(Path.of(nombre));
         String ultima = todo.substring(todo.lastIndexOf('\n', todo.length() - 2) + 1).strip();
-        System.out.printf("%-12s  %5d bytes, y acaba en «%s». ¿Sigue abierta? %s%n",
-            nombre, todo.length(), ultima, abierta(nombre) ? "Sí" : "No");
+        System.out.printf("%-12s  %5d bytes, acaba en «%s», %s%n",
+            nombre, todo.length(), ultima, abierta(nombre) ? "abierto" : "cerrado");
     }
 
     static boolean abierta(String nombre) throws IOException {

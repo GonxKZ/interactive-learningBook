@@ -344,7 +344,7 @@ También puede ocurrir que el turno no llegue. Este programa hace un encargo y t
 
 <Salida ejemplo="limites-del-recolector/turno" paso="acaba" />
 
-Al acabar `main` se acaba todo, porque el hilo del `Cleaner` no mantiene el programa en marcha, y nadie ha escrito que se cierra. Python advierte de lo mismo con su `__del__` <F id="08-guide-2026-python-datamodel" en="§3.3.1" />. Hacer antes de salir los encargos que falten tampoco sería seguro, y Boehm lo explica con los finalizadores. Habría que ejecutar también los de objetos a los que todavía se llega, y puede haber otros hilos trabajando con ellos en ese momento <F id="09-2003-boehm-destructors-finalizers-and-synchronization-slides" en="«Myth #5»" />.
+Al acabar `main` se acaba todo, porque el hilo del `Cleaner` no mantiene el programa en marcha, y nadie ha escrito que se cierra. Con su `__del__`, Python advierte de lo mismo <F id="08-guide-2026-python-datamodel" en="§3.3.1" />. Hacer antes de salir los encargos que falten tampoco sería seguro, y Boehm lo explica con los finalizadores. Habría que ejecutar también los de objetos a los que todavía se llega, y puede haber otros hilos trabajando con ellos en ese momento <F id="09-2003-boehm-destructors-finalizers-and-synchronization-slides" en="«Myth #5»" />.
 
 Por eso el documento de Java pide no usar un `Cleaner` si el recurso hace falta pronto <F id="09-2022-jep-421-deprecate-finalization" en="«Alternative techniques»" />. Es lo que cerraba los archivos del principio, cuando los cerraba, porque `FileInputStream` lo lleva como red por si alguien olvida el `close()`.
 
@@ -434,7 +434,7 @@ Hasta aquí, tener una referencia a un objeto era impedir que se fuera. Java tie
 
 <Codigo ejemplo="limites-del-recolector/referencias" archivo="Fuerzas.java" region="cuatro" />
 
-`llena` pide memoria hasta que no queda, y la suelta. `mira` escribe qué contesta cada referencia:
+`llena` pide memoria hasta que no queda, y la suelta. `mira` escribe qué contesta cada referencia y si la fantasma ha llegado a la cola:
 
 <Salida ejemplo="limites-del-recolector/referencias" paso="fuerzas" />
 
@@ -560,7 +560,7 @@ Y se prueba con dos recolectores, Parallel y G1:
 
 <Salida ejemplo="limites-del-recolector/blandas" paso="cache" />
 
-Encuentran la página hecha casi las mismas veces. La diferencia está en el tiempo. Con blandas no se borra nada hasta que falta sitio, así que el montón pasa la vida lleno, y al recolector le toca pasar más a menudo y encontrarse cada vez con más cosas que conservar. Con Parallel, de los 12,9 segundos que ha durado la prueba, 11,6 ha estado todo parado. Con G1 se nota menos. Y en ningún caso elige el programa qué se borra ni cuándo.
+Encuentran la página hecha casi las mismas veces. La diferencia está en el tiempo. Con blandas no se borra nada hasta que falta sitio, así que el montón pasa la vida lleno, y al recolector le toca pasar más a menudo y encontrarse cada vez con más cosas que conservar. Con Parallel, de los 10,3 segundos que ha durado la prueba, 9,1 ha estado todo parado. Con G1 se nota menos. Y en ningún caso elige el programa qué se borra ni cuándo.
 
 | Para… | En Java |
 |---|---|
@@ -599,7 +599,7 @@ La primera vez se han despedido los dos y no se ha recogido ninguno. A `b` no lo
 
 La <C id="maquina-virtual">máquina de L</C> crea estructuras y funciones, y no libera ninguna. No hacía falta, porque está escrita en TypeScript y de eso se ocupa otro recolector. Vamos a ponerle uno propio, de <T id="marcado-y-barrido">marcado y barrido</T>. En JavaScript no se puede liberar un objeto a mano, así que aquí será vaciarlo. Si alguien lo sigue usando se encontrará con un objeto sin campos y el programa se parará, que es más de lo que se puede esperar en C.
 
-Estas son las cosas que puede haber en su montón:
+En su montón puede haber esto:
 
 <Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="objetos" />
 
@@ -621,7 +621,7 @@ Este programa da veinte pasos por un camino recto, y en cada uno crea un punto y
 
 <Salida ejemplo="limites-del-recolector/mini" paso="camino" />
 
-Los siete que quedan casi todas las veces son las dos funciones, `casa`, el tramo `t` con sus dos puntos y el tramo que `sigue` tiene a medio hacer. En la tercera recogida se puede ver por dónde llega el recolector a cada uno. A la izquierda va el que está mirando y a la derecha los que le quedan. Los puntos van entre paréntesis y los tramos, entre corchetes con sus dos puntos dentro:
+Los siete que quedan casi todas las veces son las dos funciones, `casa`, el tramo `t` con sus dos puntos y el tramo que `sigue` tiene a medio hacer. En la tercera recogida se puede ver por dónde llega el recolector a cada uno. A la izquierda va el que está mirando y a la derecha los que le quedan. De cada punto se escribe la `x` entre paréntesis, porque la `y` es siempre 0, y un tramo son sus dos puntos con una flecha en medio:
 
 <Salida ejemplo="limites-del-recolector/mini" paso="traza" />
 
@@ -657,7 +657,7 @@ El momento es el final de una función. `DEVUELVE` saca el resultado de la pila,
 
 <Salida ejemplo="limites-del-recolector/mini" paso="devuelve" />
 
-A mitad falta el tramo que devuelve `sigue`, el que va del (1, 0) al (2, 0). Lo tiene solo una variable de la máquina, y ahí el recolector no mira. Si pasa en ese momento lo vacía, y el error sale en la vuelta siguiente y en otra línea. `contador` devuelve una función, y le pasa lo mismo.
+A mitad falta el tramo que devuelve `sigue`, el que va del (1) al (2). Lo tiene solo una variable de la máquina, y ahí el recolector no mira. Si pasa en ese momento lo vacía, y el error sale en la vuelta siguiente y en otra línea. `contador` devuelve una función, y le pasa lo mismo.
 
 Nystrom dice que es la causa más corriente de estos errores, un objeto recién sacado o recién hecho que solo conoce una variable de la máquina, y no de L. Lo arregla dejándolo en la pila hasta que tenga otro sitio <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.7" />. En la nuestra bastaba con el orden que tenía.
 

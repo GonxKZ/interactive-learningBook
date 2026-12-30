@@ -9,20 +9,21 @@ import { MaquinaQueRecoge } from './recolector.ts';
 type Objeto = Parameters<MaquinaQueRecoge['vecinos']>[0];
 const [archivo = '', que = '', cual = '1'] = process.argv.slice(2);
 
-/** Un punto, por sus dos números. Un tramo, por sus dos puntos. */
+/** De un punto, su x, porque la y es siempre 0. De un tramo, sus dos puntos. */
 function nombre(cosa: unknown): string {
   if (cosa === null) return 'nada';
   if (typeof cosa !== 'object') return String(cosa);
-  if (Array.isArray(cosa)) {
-    const campos = cosa.map(nombre).join(', ');
-    return typeof cosa[0] === 'number' ? `(${campos})` : `[${campos}]`;
-  }
-  if ('trozo' in cosa) return nombre(cosa.trozo).replace('código de ', '');
-  return 'nombre' in cosa ? `código de ${String(cosa.nombre)}` : '¿?';
+  if (Array.isArray(cosa))
+    return typeof cosa[0] === 'number' ? `(${cosa[0]})` : cosa.map(nombre).join('→');
+  if ('bytes' in cosa) return 'código';
+  const trozo = 'trozo' in cosa ? cosa.trozo : null;
+  return typeof trozo === 'object' && trozo !== null && 'nombre' in trozo
+    ? String(trozo.nombre)
+    : '¿?';
 }
-const lista = (cosas: unknown[]): string => cosas.map(nombre).join('  ') || '-';
+const lista = (cosas: unknown[]): string => cosas.map(nombre).join(' ') || '-';
 const di = (uno: string, otro: string): void =>
-  console.log(`${uno.padEnd(20)}  ${otro}`);
+  console.log(`${uno.padEnd(9)}  ${otro}`);
 
 class QueCuenta extends MaquinaQueRecoge {
   van = 0;
@@ -37,7 +38,7 @@ class QueCuenta extends MaquinaQueRecoge {
     for (const objeto of this.objetos) this.nombres.set(objeto, nombre(objeto));
     di('MIRA', 'QUEDAN POR MIRAR');
     super.recoge();
-    di('SOBRAN', this.sobran.join('  '));
+    di('SOBRAN', this.sobran.join(' '));
     this.nombres.clear();
   }
 

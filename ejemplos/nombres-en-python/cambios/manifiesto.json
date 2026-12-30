@@ -1,0 +1,52 @@
+{
+  "id": "nombres-en-python/cambios",
+  "titulo": "Lo que pasa en cada lenguaje al cambiar una línea",
+  "archivos": ["casos.c", "Casos.java", "casos.py", "forzar.py"],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall casos.c -o casos && ./casos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "p.x = 9\nla partícula ocupa 8 bytes, y el puntero, 8"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac -g Casos.java && java Casos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Cannot assign field \"x\" because \"q\" is null"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 casos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la misma partícula: False · el mismo 3: True\np.x = 0 · q.x = 9"
+        }
+      }
+    },
+    {
+      "id": "forzar",
+      "titulo": "Escribir en el 5",
+      "orden": "python3 forzar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 6 6\n6 6 6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

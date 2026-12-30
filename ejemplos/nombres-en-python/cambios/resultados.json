@@ -1,0 +1,68 @@
+{
+  "id": "nombres-en-python/cambios",
+  "huella": "afd516cae2cb5458a476863b0039d97ca44cfcb934cdaeec313a67c371bf725d",
+  "huellas": {
+    "manifiesto": "8756f81f81829e6417b36b1930a6870ea70670daf63f5ae1ed15691f27f46e18",
+    "archivos": [
+      {
+        "nombre": "casos.c",
+        "huella": "7f48502ba981c69d44215d5cc54bbbcde8654e5ff6b1b31296703a2ce8d30091"
+      },
+      {
+        "nombre": "Casos.java",
+        "huella": "ffe521237f1dadb2e492eda6c23d164d3de4d60940e375020cb53b4b2c94de93"
+      },
+      {
+        "nombre": "casos.py",
+        "huella": "6f37d7fc7c97dfe6ac1267ca3fa0865e92d224c07f4e9f0d2333aa65ab19218c"
+      },
+      {
+        "nombre": "forzar.py",
+        "huella": "31454c677b07d33697d92af1785da5adec298bf2bce709bc800fb6d66a382e96"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T14:21:26.779Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall casos.c -o casos && ./casos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p: 00 00 00 00 03 00 00 00\nq: 09 00 00 00 03 00 00 00\nn: 05 00 00 00\nm: 06 00 00 00\np.x = 9\nla partícula ocupa 8 bytes, y el puntero, 8\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac -g Casos.java && java Casos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con otro new: p.x = 0, q.x = 9\ncon null: p.x = 0\nCannot assign field \"x\" because \"q\" is null\ncon Integer, después de m = n: true\ncon Integer, después de m = 6: n = 5, m = 6\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 casos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "otra\ncon otra Particula(): 0 9\n  se va una partícula\n  se va una partícula\ncopiada\nla misma partícula: False · el mismo 3: True\np.x = 0 · q.x = 9\n  se va una partícula\n  se va una partícula\nsin_nombres\nsin p, q.x sigue valiendo 0\n  se va una partícula\nsin q\nun_texto\nn es int y m es str\n",
+      "errores": ""
+    },
+    {
+      "id": "forzar",
+      "orden": "python3 forzar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 6 6\n6 6 6\n",
+      "errores": ""
+    }
+  ]
+}

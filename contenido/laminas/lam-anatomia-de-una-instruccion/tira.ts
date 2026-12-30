@@ -387,7 +387,7 @@ export const enHexadecimal = (byte: number): string => byte.toString(16).padStar
 
 /** El cartón de una fila, con lo que dice al fondo y sus bytes en hexadecimal por detrás de sus ocho bits. */
 function bandeja({ fila, z, bytes, dice, salta }: Puesta): readonly Solido[] {
-  const [conNombre, conTexto] = [fila.rotulo, dice].map((texto) => anchoDeLetra(texto, ROTULO));
+  const [deTexto = 0, deNombre = 0] = [dice, fila.rotulo].map((texto) => anchoDeLetra(texto, ROTULO));
   const deMas = fila.porBytes ? Math.max(0, bytes.length - 4) : 0;
   const deBits = fila.porBytes ? ANCHO : deFila(bytes.length * 8) + 0.9;
   // La de dos bytes deja sitio para el texto más largo de las suyas, y así no cambia de tamaño de un paso a otro.
@@ -395,6 +395,9 @@ function bandeja({ fila, z, bytes, dice, salta }: Puesta): readonly Solido[] {
   const crece =
     deMas === 0 ? 0 : DE_MAS.desde + (deMas - 1) * DE_MAS.paso + DE_MAS.ancho / 2 + 0.4 - ANCHO / 2;
   const [x, ancho] = [crece / 2, suyo + crece];
+  // El nombre, donde acaba la fila de cuatro bytes. Un texto muy largo lo empuja un poco.
+  const [desde, hasta] = [0.6 - ancho / 2, suyo - 0.4 - ancho / 2];
+  const nombre = Math.max(hasta - deNombre, desde + deTexto + 0.6);
   const enZ = (BORDES.detras + BORDES.delante) / 2;
   return [
     {
@@ -415,13 +418,8 @@ function bandeja({ fila, z, bytes, dice, salta }: Puesta): readonly Solido[] {
       material: 'carton',
       aparte: [0, 2.1, -0.3],
       impresos: [
-        { texto: dice, en: [0.6 - (ancho - (conTexto ?? 0)) / 2, 0], cuerpo: ROTULO, letra: 'codigo' },
-        {
-          texto: fila.rotulo,
-          en: [(ancho - (conNombre ?? 0)) / 2 - 0.4, 0],
-          cuerpo: ROTULO,
-          tinta: 'acento',
-        },
+        { texto: dice, en: [desde + deTexto / 2, 0], cuerpo: ROTULO, letra: 'codigo' },
+        { texto: fila.rotulo, en: [nombre + deNombre / 2, 0], cuerpo: ROTULO, tinta: 'acento' },
       ],
     },
     ...bytes.slice(0, ABIERTOS / 8).map((byte, cual): Solido => {

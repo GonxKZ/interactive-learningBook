@@ -183,7 +183,7 @@ function registros({ estado, ahora, hecho }: Escena): readonly Solido[] {
 /* ---- La memoria ---- */
 
 /** De atrás adelante, contado desde su borde: la dirección, los bytes que hay en ella y los números de la lista. */
-const DE_MEMORIA = { fondo: 5, direccion: 1.1, bytes: 2.5, lista: 3.98 } as const;
+const DE_MEMORIA = { fondo: 5.1, direccion: 1.1, bytes: 2.5, lista: 3.98 } as const;
 const DE_ELEMENTO = POR_ELEMENTO * CASILLA - 0.1;
 const entre = (desde: number, cuantos: number): number =>
   (xDeCasilla(desde) + xDeCasilla(desde + cuantos - 1)) / 2;

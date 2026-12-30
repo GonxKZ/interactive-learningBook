@@ -187,11 +187,14 @@ function losTrozos({ trozos, mira }: Estado): readonly Solido[] {
   });
 }
 
+/** Lo que se aparta una flecha del borde de donde llega: lo justo para no pisar lo que hay escrito en medio. */
+const JUNTO_AL_BORDE = 0.6;
+
 /** De la carta a sus letras. Sale de donde llega la flecha de `p`, y así se sigue el camino de una vez. */
 function deLaCartaASusLetras({ trozos, mira }: Estado): readonly Solido[] {
   const letras = trozos.find(({ carril }) => carril === 0);
   if (letras === undefined) return [];
-  const [x, alto] = [corte(letras.de) + 1.7, ENCIMA + BLOQUE];
+  const [x, alto] = [corte(letras.de) + 0.3 + JUNTO_AL_BORDE, ENCIMA + BLOQUE];
   return flecha(
     'guarda',
     letras.pieza,
@@ -235,7 +238,7 @@ const rotulo = (
 const rotulosDelSitio = ({ miembros, mira }: Estado): readonly Solido[] =>
   CARRILES.map(({ id, z }, i) =>
     rotulo(`rotulo-${id}`, 'sitio', miembros[i] ?? '', z, HONDO_DE_CARRIL, {
-      cuerpo: 1.32,
+      cuerpo: 1.4,
       luz: mira === 'sitio' ? 1 : 0,
     }),
   );
@@ -300,7 +303,7 @@ function elPuntero({ columnas, trozos, filas = FILAS, miembros, lanza, mira }: E
       const [x, ancho] = [(desde + hasta) / 2, hasta - desde];
       // La flecha va a la última partícula que haya nacido en ese tramo.
       const cuando = trozos.findLast((uno) => uno.alza !== undefined && uno.de >= de && uno.a <= a)?.de ?? de;
-      const hilo = Math.max(corte(cuando) + 0.3, desde) + 1.4;
+      const hilo = Math.max(corte(cuando) + 0.3, desde) + JUNTO_AL_BORDE;
       const suya = `${String(orden)}-${pieza}`;
       return [
         caja(`direccion-${suya}`, pieza, [x, SUELO, zDeFila(0)], [ancho, 0.3, 1.9], 'papel', {
@@ -331,7 +334,7 @@ function elPuntero({ columnas, trozos, filas = FILAS, miembros, lanza, mira }: E
           : flecha(
               `apunta-${suya}`,
               pieza,
-              [hilo, SUELO + 0.3, zDeFila(0) - 0.5],
+              [hilo, SUELO + 0.3, zDeFila(0) - 0.72],
               [hilo, loQueHay(trozos, cuando), miembros.length === 1 ? CARRILES[0].z + 1 : 0.1],
               { arco: 0.6, radio: 0.11 },
               { luz },

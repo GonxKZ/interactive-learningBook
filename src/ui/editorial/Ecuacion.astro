@@ -137,7 +137,13 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numerosLargos);
       </figcaption>
       <div class="ec-lamina" data-lamina>
         <div class="ec-formula" data-formula set:html={dibujada.letras} />
-        <div class="ec-rotulos" aria-hidden="true" data-rotulos></div>
+        <div class="ec-rotulos" aria-hidden="true" data-rotulos data-pagefind-ignore="all">
+          {[...ecuacion.simbolos, { ...ecuacion.resultado, id: RESULTADO }].map(({ id, nombre }) => (
+            <span class="ec-rotulo" data-simbolo={id}>
+              <Marcado texto={nombre} nombrar={nombrar} />
+            </span>
+          ))}
+        </div>
         <div class="ec-cuenta" aria-hidden="true">
           <div class="ec-numeros" set:html={conValores(dibujada.numeros, numeros)} />
           <div class="ec-numeros ec-molde" set:html={moldeDe(dibujada.numeros, numerosLargos)} />

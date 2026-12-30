@@ -72,23 +72,27 @@ const redondo =
 export const cilindro = redondo('cilindro');
 export const esfera = redondo('esfera');
 
-export const vaso = (
+const PARED = 0.18;
+/** Un cajón sin tapa: el fondo y sus cuatro paredes. */
+export function cajon(
   id: string,
   pieza: Pieza,
-  en: V3,
-  mide: V3,
+  [x, y, z]: V3,
+  [ancho, alto, fondo]: V3,
   material: Material,
   mas: Mas = {},
-): Solido => ({
-  id,
-  ...(pieza !== null && { pieza }),
-  forma: 'vaso',
-  en,
-  mide,
-  pared: 0.18,
-  material,
-  ...mas,
-});
+): readonly Solido[] {
+  const [alLado, alFondo] = [(ancho - PARED) / 2, (fondo - PARED) / 2];
+  const pared = (cual: string, en: V3, mide: V3): Solido =>
+    caja(`${cual}-${id}`, pieza, en, mide, material, mas);
+  return [
+    caja(id, pieza, [x, y, z], [ancho, 0.12, fondo], material, mas),
+    pared('detras', [x, y, z - alFondo], [ancho, alto, PARED]),
+    pared('izquierda', [x - alLado, y, z], [PARED, alto, fondo - 2 * PARED]),
+    pared('derecha', [x + alLado, y, z], [PARED, alto, fondo - 2 * PARED]),
+    pared('delante', [x, y, z + alFondo], [ancho, alto, PARED]),
+  ];
+}
 
 /** Un papelito que se pone y se quita encima de una tarjeta. */
 export const papelito = (

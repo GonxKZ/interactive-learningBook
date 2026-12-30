@@ -64,6 +64,8 @@ export interface Proceso {
   readonly dueno: string;
   readonly compara: string;
   readonly topeDeFilas: string;
+  /** Lo que mediría la pila con una página más, y su límite, en KiB. */
+  readonly noCabe: string;
   /** El número y el nombre de la señal que se le ha apuntado. */
   readonly senal: readonly [numero: number, nombre: string] | null;
   readonly manejador: boolean;
@@ -129,6 +131,7 @@ const HOLA: Proceso = {
   dueno: '1000',
   compara: '',
   topeDeFilas: '1024',
+  noCabe: '',
   senal: null,
   manejador: false,
   filas: [TERMINAL, SALIDA, TERMINAL, LIBRE, LIBRE, LIBRE],
@@ -385,8 +388,28 @@ const CASOS = {
 
   'lo-que-tira-exec': [
     { padre: { programa: 'que-se-cambia', siguiente: 'execve', manejador: true } },
-    { padre: { programa: 'pwd', renglon: 0, siguiente: 'getcwd', resultado: '0' } },
-    { padre: { bufer: null, monton: 'vacio', palabra: 'fuera', vacia: 'nadie-lo-sabe' } },
+    {
+      padre: {
+        tiene: { ...TODO, memoria: false },
+        registros: 'ficha',
+        bufer: null,
+        monton: 'vacio',
+        palabra: 'fuera',
+        vacia: 'nadie-lo-sabe',
+      },
+      mapa: 'nadie',
+    },
+    {
+      padre: {
+        tiene: TODO,
+        registros: 'procesador',
+        programa: 'pwd',
+        renglon: 0,
+        siguiente: 'getcwd',
+        resultado: '0',
+      },
+      mapa: 'padre',
+    },
     { padre: { manejador: false } },
     { peticion: { texto: 'getcwd(…)', hacia: 'carpeta' } },
     {
@@ -516,10 +539,10 @@ const CASOS = {
     },
     { padre: { renglon: 2, pila: ['main', 'baja', 'baja'] } },
     { padre: { llena: true } },
-    { choca: 'pila' },
+    { choca: 'pila', padre: { noCabe: '8196 > 8192' } },
     {
       choca: null,
-      padre: { ...MUERTO, senal: [11, 'SIGSEGV'], como: 'señal 11' },
+      padre: { ...MUERTO, senal: [11, 'SIGSEGV'], como: 'señal 11', noCabe: '' },
       mapa: 'nadie',
       abierto: null,
     },

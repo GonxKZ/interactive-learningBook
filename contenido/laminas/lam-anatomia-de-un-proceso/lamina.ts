@@ -130,6 +130,14 @@ const lamina: Lamina = {
       termino: 'puntero-de-pila',
     },
     {
+      id: 'registros/resultado',
+      padre: 'registros',
+      nombre: 'Lo que ha devuelto',
+      categoria: 'implementacion',
+      queEs: 'El valor que deja en `rax` la última función al volver. Ahora hay un 5, de `printf`.',
+      porQue: 'Quien llama tiene que saber cómo ha ido, y un registro es lo más rápido.',
+    },
+    {
       id: 'frontera',
       padre: null,
       nombre: 'La frontera',
@@ -309,6 +317,38 @@ const lamina: Lamina = {
       porQue: 'Es lo que va a quedar cuando todos los procesos hayan terminado.',
       capitulo: 'sistemas-de-archivos',
     },
+    {
+      id: 'hijo',
+      padre: null,
+      nombre: 'El sitio del hijo',
+      categoria: 'implementacion',
+      queEs: 'Una ficha libre. Cuando `hola` llame a `fork`, aquí estará el proceso 7.',
+      porQue: 'Para lanzar un programa hace falta antes otro proceso, y se hace copiando uno.',
+    },
+    {
+      id: 'hijo/registros',
+      padre: 'hijo',
+      nombre: 'Los registros del hijo',
+      categoria: 'implementacion',
+      queEs: 'Una copia de los de su padre, con un valor cambiado.',
+      porQue: 'Con ellos, el hijo empieza a mitad de `main`, por donde iba el padre.',
+    },
+    {
+      id: 'hijo/memoria',
+      padre: 'hijo',
+      nombre: 'La memoria del hijo',
+      categoria: 'implementacion',
+      queEs: 'Otra igual que la de su padre, con las mismas direcciones y con otro búfer.',
+      porQue: 'Desde que nace, lo que escriba uno no lo tiene que ver el otro.',
+    },
+    {
+      id: 'hijo/descriptores',
+      padre: 'hijo',
+      nombre: 'La tabla del hijo',
+      categoria: 'implementacion',
+      queEs: 'Los mismos números, que llevan a las mismas cosas abiertas.',
+      porQue: 'El hijo sigue donde estaba el padre, y puede escribir sin abrir nada.',
+    },
   ],
   relaciones: [
     {
@@ -438,66 +478,554 @@ const lamina: Lamina = {
       id: 'el-viaje-de-la-palabra',
       titulo: 'Hasta dónde ha llegado `hola`',
       pasos: [
-        { pieza: 'memoria/instrucciones', texto: '`main` llama a `printf` con la dirección del texto.' },
+        {
+          pieza: 'memoria/instrucciones',
+          texto: '`main` llama a `printf` y le da la dirección del texto, que está aquí mismo.',
+        },
         {
           pieza: 'memoria/biblioteca',
-          texto: 'La biblioteca mira la salida. No es una terminal, así que no hay prisa.',
+          texto:
+            'Antes de guardar nada, la biblioteca pregunta con `fstat` qué hay detrás del 1. Es un archivo, así que esperará a tener el búfer lleno.',
+        },
+        {
+          pieza: 'memoria/monton',
+          texto:
+            'El búfer hay que ponerlo en algún sitio, y el montón está sin estrenar. Le pide páginas al núcleo.',
         },
         {
           pieza: 'memoria/monton/bufer',
-          texto: 'Copia los cinco bytes aquí, y `printf` vuelve. La palabra se queda parada en este punto.',
+          texto:
+            'Copia los cinco bytes y `printf` vuelve. La palabra se queda aquí, y en el archivo no hay nada todavía.',
+        },
+      ],
+    },
+    {
+      id: 'si-acabara-ahora',
+      titulo: 'Si `hola` acabara aquí, sin `fork`',
+      pasos: [
+        {
+          pieza: 'memoria/biblioteca',
+          texto:
+            '`main` ha vuelto y la biblioteca llama a `exit`, que lo primero que mira es si queda algo en algún búfer.',
+        },
+        {
+          pieza: 'memoria/monton/bufer',
+          texto: 'Quedan cinco bytes. Los manda con un solo `write` al descriptor 1.',
         },
         {
           pieza: 'ficha/descriptores/1',
-          texto:
-            'Al terminar el programa, `exit` vacía el búfer con un `write` al 1. Es el primer viaje al núcleo.',
+          texto: 'El núcleo mira adónde lleva la fila 1 y encuentra `salida.txt`, abierto.',
         },
-        { pieza: 'archivo-abierto/posicion', texto: 'El núcleo escribe en la posición 0 y la deja en la 5.' },
-        { pieza: 'archivo', texto: 'La palabra ha salido del proceso.' },
+        {
+          pieza: 'archivo-abierto/posicion',
+          texto: 'Escribe desde el byte 0 y deja la posición en el 5. La palabra ha salido del proceso.',
+        },
+      ],
+    },
+    {
+      id: 'con-la-pantalla',
+      titulo: 'Sin redirigir, a la pantalla',
+      pasos: [
+        {
+          pieza: 'ficha/descriptores/1',
+          texto: 'Se escribe `./hola` a secas, y la fila 1 lleva a la terminal, igual que la 0 y la 2.',
+        },
+        {
+          pieza: 'memoria/biblioteca',
+          texto:
+            'Esta vez `fstat` contesta que es una terminal, y la biblioteca vaciará el búfer en cada salto de línea.',
+        },
+        {
+          pieza: 'memoria/monton/bufer',
+          texto:
+            'El búfer es más pequeño, de 1024 bytes, y recibe los mismos cinco. El último es un salto de línea.',
+        },
+        {
+          pieza: 'terminal-abierta',
+          texto: 'Se vacía antes de que `printf` vuelva, y la palabra sale en la pantalla.',
+        },
+        {
+          pieza: 'hijo/memoria',
+          texto:
+            'Cuando llega `fork`, el búfer que se copia está vacío, y al hijo no le queda nada por escribir.',
+        },
+      ],
+    },
+    {
+      id: 'mil-veces',
+      titulo: 'Mil veces `hola`',
+      pasos: [
+        {
+          pieza: 'memoria/instrucciones',
+          texto: 'Este programa imprime la palabra mil veces. Son 5000 bytes, y en el búfer caben 4096.',
+        },
+        {
+          pieza: 'memoria/monton/bufer',
+          texto:
+            'Se llena en la vuelta 820. Dentro hay 819 palabras enteras, que son 4095 bytes, y la `h` de la siguiente.',
+        },
+        {
+          pieza: 'ficha/descriptores/1',
+          texto: 'La biblioteca lo vacía con un `write` de 4096 bytes, el primero del programa.',
+        },
+        {
+          pieza: 'archivo',
+          texto: 'El archivo acaba en una palabra a medias. Las otras cuatro letras ya están en el búfer.',
+        },
+        {
+          pieza: 'memoria/monton/bufer',
+          texto: 'Faltan 180 palabras. Con esas cuatro letras son 904 bytes, y no llegan a llenarlo.',
+        },
+        {
+          pieza: 'archivo-abierto/posicion',
+          texto:
+            'Salen al terminar, con otro `write`, y la posición acaba en el 5000. Han sido dos viajes para mil `printf`.',
+        },
+      ],
+    },
+    {
+      id: 'un-mensaje-de-error',
+      titulo: 'Un mensaje de error',
+      pasos: [
+        {
+          pieza: 'memoria/instrucciones',
+          texto: 'El programa avisa de que falta un dato con `fprintf(stderr, …)`.',
+        },
+        {
+          pieza: 'ficha/descriptores/2',
+          texto: 'La biblioteca no junta los errores. Los 14 bytes van al 2 en cuanto se piden.',
+        },
+        {
+          pieza: 'terminal-abierta',
+          texto: 'Salen en la pantalla antes que la palabra, que se imprimió primero y sigue en el búfer.',
+        },
+      ],
+    },
+    {
+      id: 'pedir-mas-memoria',
+      titulo: 'De dónde salen los 4096 bytes',
+      pasos: [
+        {
+          pieza: 'memoria/monton',
+          texto: '`hola` arranca sin montón. Hasta el primer `printf` no lo ha necesitado nadie.',
+        },
+        {
+          pieza: 'ficha/tablas',
+          texto:
+            'La biblioteca pide sitio con `brk`. El núcleo apunta que hay 34 páginas más, y no busca memoria para ninguna.',
+        },
+        {
+          pieza: 'memoria/monton',
+          texto:
+            'Ya hay montón, de 136 KiB. Cada página recibirá su memoria la primera vez que alguien la toque.',
+        },
+        {
+          pieza: 'memoria/monton/bufer',
+          texto:
+            'De ahí salen los 4096 bytes. Lo que sobra es para los próximos `malloc`, que ya no tendrán que ir al núcleo.',
+        },
       ],
     },
     {
       id: 'lo-que-copia-fork',
-      titulo: 'Lo que hace `fork` con cada cosa',
+      titulo: 'Qué copia `fork` y qué no',
       pasos: [
-        { pieza: 'ficha/numero', texto: 'El hijo recibe un número nuevo. Con él ya es otro proceso.' },
         {
-          pieza: 'registros/siguiente',
-          texto: 'Copia los registros, así que los dos van por la misma instrucción.',
+          pieza: 'hijo',
+          texto:
+            'El núcleo busca una ficha libre, le pone un número nuevo, el 7, y apunta que su padre es el 6.',
         },
         {
-          pieza: 'memoria/monton/bufer',
-          texto: 'Copia la memoria entera. Desde aquí hay dos búferes, cada uno con su `hola` pendiente.',
+          pieza: 'hijo/registros',
+          texto: 'Copia los registros, y en `rax` pone un 0. Es lo que `fork` le va a devolver al hijo.',
         },
-        { pieza: 'ficha/descriptores/1', texto: 'Copia la tabla, fila a fila.' },
+        {
+          pieza: 'hijo/memoria',
+          texto: 'Copia la memoria entera, con el búfer dentro. Desde aquí hay dos palabras sin escribir.',
+        },
+        { pieza: 'hijo/descriptores', texto: 'Copia la tabla, fila a fila.' },
         {
           pieza: 'archivo-abierto',
-          texto: 'Esto se queda como está. Las dos tablas llevan a la misma ficha, con una sola posición.',
+          texto:
+            'La ficha de `salida.txt` no se copia. Las dos tablas llevan a la misma, y la posición es una para los dos.',
+        },
+        {
+          pieza: 'archivo-abierto/posicion',
+          texto: 'El hijo termina y vacía su búfer. Escribe desde el 0 y deja la posición en el 5.',
         },
         {
           pieza: 'archivo',
           texto:
-            'Los dos terminan y vacían. El segundo empieza en la posición 5, donde acabó el primero, y quedan dos líneas.',
+            'El padre vacía el suyo, que empieza donde acabó el otro. Ha habido un solo `printf` y quedan dos líneas.',
+        },
+      ],
+    },
+    {
+      id: 'esperar-al-hijo',
+      titulo: 'El padre espera al hijo',
+      pasos: [
+        {
+          pieza: 'ficha/estado',
+          texto:
+            'El padre llama a `wait`, y el 7 no ha terminado. Pasa a `S` y deja el procesador hasta que haya algo que recoger.',
+        },
+        {
+          pieza: 'registros/resultado',
+          texto: 'El hijo ejecuta el mismo `wait`, pero no tiene hijos. Le devuelve −1 y sigue.',
+        },
+        {
+          pieza: 'archivo-abierto/posicion',
+          texto: 'Vuelve de `main`, y `exit` vacía su búfer. La posición pasa del 0 al 5.',
+        },
+        {
+          pieza: 'hijo',
+          texto:
+            'Ha terminado. Suelta la memoria y los archivos, y queda su ficha en `Z`, con un 0 para quien pregunte cómo acabó.',
+        },
+        { pieza: 'hijo', texto: 'El padre recoge ese 0, y la ficha del 7 vuelve a estar libre.' },
+        {
+          pieza: 'registros/resultado',
+          texto: '`wait` le devuelve un 7, el número del hijo que ha recogido.',
+        },
+        {
+          pieza: 'archivo',
+          texto: 'Ahora termina él y escribe la segunda línea. Con `wait`, la del hijo va siempre delante.',
+        },
+      ],
+    },
+    {
+      id: 'se-queda-sin-padre',
+      titulo: 'El padre no espera',
+      pasos: [
+        {
+          pieza: 'ficha/estado',
+          texto:
+            'Este programa no llama a `wait`. El padre acaba el primero, escribe su línea y se queda en `Z`.',
+        },
+        { pieza: 'hijo', texto: 'El hijo sigue, y el núcleo le apunta otro padre, el proceso 1.' },
+        { pieza: 'archivo', texto: 'Cuando termina, escribe la suya detrás.' },
+        {
+          pieza: 'hijo',
+          texto: 'El 1 recoge su código, como el de todos los que se quedan solos, y la ficha se libera.',
+        },
+      ],
+    },
+    {
+      id: 'le-quitan-el-turno',
+      titulo: 'Le quitan el procesador',
+      pasos: [
+        {
+          pieza: 'ficha/estado',
+          texto: 'Hay dos procesos en `R` y un procesador. Lo tiene el 6, y el 7 espera.',
+        },
+        {
+          pieza: 'ficha/registros-guardados',
+          texto:
+            'Salta el reloj. El núcleo copia aquí los registros del 6, que se ha quedado entre dos instrucciones.',
+        },
+        {
+          pieza: 'hijo',
+          texto: 'Cambia de tablas. Desde ahora, las mismas direcciones llevan a la memoria del 7.',
+        },
+        {
+          pieza: 'registros',
+          texto: 'Pone en el procesador los registros que tenía guardados el 7, que sigue por su `wait`.',
+        },
+        {
+          pieza: 'registros',
+          texto: 'En el turno siguiente se hace lo mismo al revés, y el 6 sigue sin haber notado nada.',
+        },
+      ],
+    },
+    {
+      id: 'cambiar-de-carpeta',
+      titulo: 'El hijo se cambia de carpeta',
+      pasos: [
+        {
+          pieza: 'hijo',
+          texto: 'El 7 llama a `chdir("/")`. Cambia la suya, y la de su padre se queda en `/tmp`.',
+        },
+        {
+          pieza: 'ficha/carpeta',
+          texto:
+            'Los dos abren `notas.txt`, así, sin barra delante. El padre llega a `/tmp/notas.txt` y el hijo, a `/notas.txt`.',
+        },
+        {
+          pieza: 'archivo-abierto',
+          texto:
+            '`salida.txt` estaba abierto de antes, y ahí la carpeta ya no pinta nada. El hijo escribe en el mismo.',
+        },
+      ],
+    },
+    {
+      id: 'cada-uno-abre',
+      titulo: 'Si cada uno abre el archivo',
+      pasos: [
+        {
+          pieza: 'archivo-abierto',
+          texto:
+            'El hijo abre `salida.txt` por su cuenta. Ahora hay dos fichas del mismo archivo, cada una con su posición.',
+        },
+        {
+          pieza: 'archivo-abierto/posicion',
+          texto: 'El hijo escribe desde su 0 y pasa al 5. La posición del padre no se ha movido.',
+        },
+        {
+          pieza: 'archivo',
+          texto:
+            'El padre también escribe desde el 0, encima. Han salido diez bytes y en el archivo hay cinco.',
         },
       ],
     },
     {
       id: 'lo-que-tira-exec',
-      titulo: 'Lo que tiraría un `exec` en este momento',
+      titulo: 'Otro programa en el mismo proceso',
       pasos: [
-        { pieza: 'memoria', texto: 'La memoria entera se cambia por la del programa nuevo.' },
         {
-          pieza: 'memoria/monton/bufer',
-          texto: 'Con ella se va el búfer, y la palabra no llega a escribirse nunca.',
+          pieza: 'memoria/instrucciones',
+          texto: 'En vez de `fork`, `hola` llama a `execve` para cargar `pwd`. La palabra sigue en el búfer.',
+        },
+        {
+          pieza: 'memoria',
+          texto:
+            'La memoria de `hola` se suelta entera. Dentro iba la palabra, que ya no se escribirá nunca.',
+        },
+        {
+          pieza: 'memoria/instrucciones',
+          texto: 'En su lugar está la de `pwd`, que empieza por el principio y sin montón.',
         },
         {
           pieza: 'ficha/senales',
           texto: 'Se olvidan los manejadores, que eran funciones del programa anterior.',
         },
-        { pieza: 'ficha/numero', texto: 'El número sigue siendo el mismo.' },
+        {
+          pieza: 'ficha/carpeta',
+          texto:
+            'El resto de la ficha se queda. `pwd` pregunta en qué carpeta está, y es la que tenía `hola`.',
+        },
+        {
+          pieza: 'ficha/descriptores/1',
+          texto:
+            'También la tabla. `pwd` escribe en su salida de siempre, y lo que imprime acaba en `salida.txt`.',
+        },
+      ],
+    },
+    {
+      id: 'como-llego-aqui',
+      titulo: 'Cómo llegó el 1 al archivo',
+      pasos: [
+        {
+          pieza: 'memoria',
+          texto:
+            'Un momento antes, el 6 era una copia de `bash`, con las tres primeras filas en la terminal.',
+        },
+        { pieza: 'ficha/descriptores', texto: 'Abre `salida.txt`, y le toca la primera fila libre, la 3.' },
+        {
+          pieza: 'ficha/descriptores/1',
+          texto: 'Con `dup2(3, 1)` copia la fila 3 en la 1, y la salida ya lleva al archivo.',
+        },
+        { pieza: 'ficha/descriptores', texto: 'Cierra la 3, que ha dejado de hacer falta.' },
+        { pieza: 'memoria/instrucciones', texto: 'Y carga `hola`, que se encuentra la tabla puesta.' },
+      ],
+    },
+    {
+      id: 'el-orden-importa',
+      titulo: '`2>&1`, delante o detrás',
+      pasos: [
+        {
+          pieza: 'terminal-abierta',
+          texto:
+            '`> salida.txt 2>&1` son dos órdenes, y el intérprete las hace de izquierda a derecha. Primero lleva el 1 al archivo.',
+        },
+        {
+          pieza: 'ficha/descriptores/2',
+          texto: 'Después copia en el 2 lo que haya en el 1. Los errores van también al archivo.',
+        },
+        {
+          pieza: 'terminal-abierta',
+          texto: 'Escritas al revés, lo primero es copiar el 1 en el 2, y el 1 todavía lleva a la pantalla.',
+        },
+        {
+          pieza: 'ficha/descriptores/1',
+          texto: 'Llevar luego el 1 al archivo no cambia el 2. Los errores siguen saliendo en la pantalla.',
+        },
+      ],
+    },
+    {
+      id: 'sin-entrada',
+      titulo: 'Lanzado sin entrada',
+      pasos: [
+        {
+          pieza: 'ficha/descriptores/0',
+          texto: '`<&-` cierra la entrada antes de cargar el programa, y la fila 0 se queda libre.',
+        },
+        {
+          pieza: 'ficha/descriptores/0',
+          texto: '`hola` abre `notas.txt`. Le dan el número más bajo que esté libre, que es el 0.',
+        },
+        {
+          pieza: 'ficha/descriptores/0',
+          texto: 'Desde ahora, quien lea de la entrada estará leyendo `notas.txt`. Aquí se lleva 24 bytes.',
+        },
+      ],
+    },
+    {
+      id: 'no-caben-mas',
+      titulo: 'Cuando la tabla se llena',
+      pasos: [
+        {
+          pieza: 'ficha/limites',
+          texto:
+            '`ulimit -n 6` baja el límite a seis filas, de la 0 a la 5, y lo hereda lo que se lance después.',
+        },
+        { pieza: 'ficha/descriptores', texto: '`hola` abre tres archivos, que se llevan la 3, la 4 y la 5.' },
+        {
+          pieza: 'registros/resultado',
+          texto: 'El cuarto `open` devuelve −1. Al archivo no le pasa nada, es que no queda ninguna fila.',
+        },
+        { pieza: 'ficha/descriptores', texto: 'Cierra la 4, lo intenta otra vez y le dan esa.' },
+      ],
+    },
+    {
+      id: 'ctrl-c',
+      titulo: 'Control-C con la palabra dentro',
+      pasos: [
+        {
+          pieza: 'terminal-abierta',
+          texto:
+            'Se pulsa Control-C. En vez de pasarle esa tecla a `hola`, la terminal pide que se le mande una señal.',
+        },
+        {
+          pieza: 'ficha/senales',
+          texto: 'El núcleo pone el bit de la 2, `SIGINT`. `hola` no se ha enterado todavía.',
+        },
+        {
+          pieza: 'ficha/estado',
+          texto:
+            'El bit se mira cuando toca volver al programa. Como `hola` no dijo qué hacer con esta señal, se acaba ahí.',
+        },
+        {
+          pieza: 'memoria',
+          texto:
+            'Nadie ha llamado a `exit`, así que la memoria se suelta con la palabra dentro. El archivo se queda vacío.',
+        },
+        {
+          pieza: 'terminal-abierta',
+          texto: 'El intérprete dice que ha acabado con un 130, que es 128 más el número de la señal.',
+        },
+      ],
+    },
+    {
+      id: 'ctrl-z',
+      titulo: 'Parado con Control-Z',
+      pasos: [
+        { pieza: 'ficha/senales', texto: 'Control-Z manda otra señal, la 20, que pide parar y no acabar.' },
+        {
+          pieza: 'ficha/estado',
+          texto: 'Pasa a `T`. Se guardan sus registros, y la memoria y los archivos se quedan como están.',
+        },
+        {
+          pieza: 'terminal-abierta',
+          texto: 'El intérprete avisa y vuelve a pedir órdenes. El 6 sigue ahí, sin gastar procesador.',
+        },
+        { pieza: 'ficha/senales', texto: 'Con `fg` le llega la 18, `SIGCONT`, y vuelve a estar listo.' },
+        {
+          pieza: 'registros',
+          texto: 'Cuando le toca el turno sigue por la misma instrucción, con los valores que tenía.',
+        },
+      ],
+    },
+    {
+      id: 'con-un-manejador',
+      titulo: 'Una señal con manejador',
+      pasos: [
+        {
+          pieza: 'ficha/senales',
+          texto:
+            'Este programa ha dicho qué hacer con la 10, `SIGUSR1`. Hay que llamar a su función `una_mas`.',
+        },
+        {
+          pieza: 'ficha/numero',
+          texto: 'Desde otra terminal alguien escribe `kill -USR1 6`, con el número por el que se le conoce.',
+        },
+        {
+          pieza: 'memoria/pila',
+          texto: 'Antes de volver al programa, el núcleo deja en la pila una copia de los registros.',
+        },
+        {
+          pieza: 'registros/siguiente',
+          texto:
+            'Y cambia uno. Lo siguiente es ahora la primera instrucción de `una_mas`, que `main` no ha llamado.',
+        },
+        {
+          pieza: 'memoria/pila',
+          texto:
+            'Cuando la función acaba, el núcleo recupera la copia, y `hola` sigue por el `fork` al que iba.',
+        },
+      ],
+    },
+    {
+      id: 'la-pila-se-llena',
+      titulo: 'Una función que no para de llamarse',
+      pasos: [
+        {
+          pieza: 'memoria/instrucciones',
+          texto: '`baja` guarda 1000 bytes suyos y se llama a sí misma, sin nada que la pare.',
+        },
+        {
+          pieza: 'registros/cima',
+          texto: 'Cada llamada pone otra hoja y mueve la cima algo más de 1000 bytes.',
+        },
+        {
+          pieza: 'memoria/pila',
+          texto: 'Al cabo de unas 8000 llamadas ya no caben más en los 8 MiB que le dejan.',
+        },
+        {
+          pieza: 'ficha/limites',
+          texto:
+            'La siguiente necesita otra página. Con ella la pila mediría 8196 KiB, y el límite son 8192.',
+        },
+        {
+          pieza: 'ficha/senales',
+          texto:
+            'Le manda la 11, `SIGSEGV`, la misma que a quien sigue un puntero perdido, y el proceso se acaba.',
+        },
+      ],
+    },
+    {
+      id: 'tocar-su-ficha',
+      titulo: 'Escribir en su propia ficha',
+      pasos: [
+        {
+          pieza: 'frontera',
+          texto:
+            'El programa escribe un 0 en la dirección de su ficha. El procesador ve que esa página es del núcleo y no llega a escribir nada.',
+        },
+        { pieza: 'ficha/senales', texto: 'Avisa al núcleo, que le apunta la 11, `SIGSEGV`.' },
+        {
+          pieza: 'memoria',
+          texto: '`hola` no había dicho qué hacer con ella, y se acaba. La palabra se pierde con la memoria.',
+        },
+      ],
+    },
+    {
+      id: 'abrir-lo-de-otro',
+      titulo: 'Abrir un archivo de otro',
+      pasos: [
+        {
+          pieza: 'ficha/dueno',
+          texto:
+            '`hola` quiere abrir `/etc/shadow`, que es de `root`, el usuario 0. El núcleo compara, y no es el 1000.',
+        },
+        { pieza: 'registros/resultado', texto: '`open` devuelve −1, y la tabla se queda como estaba.' },
+        {
+          pieza: 'ficha/dueno',
+          texto:
+            '`passwd` lo lanza la misma persona, pero el archivo de ese programa lleva una marca, y con ella corre como si fuera su dueño, el 0.',
+        },
         {
           pieza: 'ficha/descriptores',
-          texto: 'La tabla se queda. Por eso redirigir antes de cargar el programa funciona.',
+          texto: 'Ahora sí es el mismo, y el archivo queda abierto en la fila 3.',
         },
       ],
     },

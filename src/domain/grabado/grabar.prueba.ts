@@ -185,9 +185,11 @@ it('un letrero que no se lee a ninguna anchura no se imprime, y el que se lee a 
     ancho: ANCHO,
     alto: ALTO,
     titulo: '',
-    desdeQueAncho: (alto) => {
+    enQueAnchuras: (alto) => {
       medidas.push(alto);
-      return alto > 40 ? 0 : alto > 20 ? 640 : null;
+      if (alto <= 20) return null;
+      const desde = alto > 40 ? 0 : 640;
+      return { desde, entero: desde, crece: 1 };
     },
   });
   expect(
@@ -200,6 +202,53 @@ it('un letrero que no se lee a ninguna anchura no se imprime, y el que se lee a 
   const [menudo = 0, mediano = 0, grande = 0] = medidas.toSorted((a, b) => a - b);
   expect(mediano / menudo).toBeCloseTo(2, 0);
   expect(grande / mediano).toBeCloseTo(2, 0);
+});
+
+describe('el letrero que se agranda para que se lea', () => {
+  const con = (crece: number, cuerpo = 3): string =>
+    grabar(
+      montaje([
+        caja('placa', [0, 0, 0], [12, 1, 4], { impresos: [{ texto: 'letrero', en: [0, 0], cuerpo }] }),
+      ]),
+      { ancho: ANCHO, alto: ALTO, titulo: '', enQueAnchuras: () => ({ desde: 0, entero: 700.2, crece }) },
+    ).svg;
+  const hueco = (svg: string): number => Number(/stroke-width:(\d+)/u.exec(svg)?.[1] ?? Infinity);
+
+  it('lleva escrito desde qué anchura se lee tal como es', () => {
+    expect(con(1.1)).toMatch(/<text class="i crece" style="[^"]*;--entero:701"/u);
+    expect(con(1)).not.toMatch(/crece|--entero/u);
+  });
+
+  it('deja el hueco que cabe con la letra más grande a la que llega', () => {
+    // La letra ocupa ya casi toda la placa. Un 10 % más, y se queda con menos papel alrededor.
+    expect(hueco(con(1.1))).toBeLessThan(hueco(con(1)));
+    // En una placa en la que sobra sitio, el hueco es el de siempre.
+    expect([1, 1.2].map((crece) => hueco(con(crece, 1)))).toEqual([Infinity, Infinity]);
+  });
+
+  it('lo que puede crecer lo dice quien conoce la lámina, letrero a letrero', () => {
+    const topes: number[] = [];
+    const placa = caja('placa', [0, 0, 0], [20, 1, 20], {
+      impresos: ['uno', 'dos'].map((texto, i) => ({ texto, en: [0, i * 5 - 3], cuerpo: 3 })),
+    });
+    const { svg } = grabar(montaje([placa]), {
+      ancho: ANCHO,
+      alto: ALTO,
+      titulo: '',
+      topeDe: ({ id }, { texto }) => (id === 'placa' && texto === 'dos' ? 1.15 : 1),
+      enQueAnchuras: (_, tope) => {
+        topes.push(tope);
+        return { desde: 0, entero: 300, crece: tope };
+      },
+    });
+    expect(topes).toEqual([1, 1.15]);
+    expect(
+      [...svg.matchAll(/class="i( crece)?"[^>]*>(\w+)</gu)].map(([, crece, texto]) => [texto, crece]),
+    ).toEqual([
+      ['uno', undefined],
+      ['dos', ' crece'],
+    ]);
+  });
 });
 
 describe('lo que llega hasta detrás de quien mira', () => {
@@ -484,7 +533,10 @@ describe('la letra impresa', () => {
     const svg = con('A<B & C>D', 3);
     expect(svg).toContain('>A&lt;B &amp; C&gt;D</text>');
     expect(svg).toContain('class="i claro"');
-    expect(svg).toContain(`font-size="${String(tamanoDeLetra(1000))}" dy="${String(LINEA_BASE * 1000)}"`);
+    // La línea va en letras y no en puntos: si la letra se agranda, baja con ella.
+    expect(svg).toContain(
+      `font-size="${String(tamanoDeLetra(1000))}" dy="${(LINEA_BASE / tamanoDeLetra(1)).toFixed(4)}em"`,
+    );
     const [a = 0, b = 0, c = 0, d = 0, x = 0, y = 0] =
       /matrix\(([^)]+)\)/u.exec(svg)?.[1]?.split(' ').map(Number) ?? [];
     const camara = camaraDeEstampa(pose, ANCHO, ALTO);

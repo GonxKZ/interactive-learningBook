@@ -8,13 +8,12 @@ import {
   altoDeLetra,
   daLaCara,
   desdeDondeSeLee,
-  desdeQueAncho,
+  enQueAnchuras,
   ESCALONES,
   esquinasDelLetrero,
   laMasPequena,
   LEGIBLE,
   letraMinimaEn,
-  menorQueSeImprime,
   letrerosDe,
   letrerosDePieza,
 } from './legible.ts';
@@ -138,7 +137,8 @@ describe('letrerosDePieza', () => {
 });
 
 describe('los letreros de una estampa', () => {
-  const desdeCual = desdeQueAncho(1000);
+  const anchuras = enQueAnchuras(1000);
+  const desdeCual = (alto: number, tope = 1): number | null => anchuras(alto, tope)?.desde ?? null;
 
   it('cada uno sale desde la anchura a la que se lee, y el que no se lee a ninguna no sale', () => {
     expect(desdeCual(40)).toBe(0);
@@ -148,23 +148,28 @@ describe('los letreros de una estampa', () => {
     expect(desdeCual(3)).toBeNull();
   });
 
-  it('por debajo de un tamaño no sale en ninguna pantalla, y eso depende de lo ancha que llegue a verse', () => {
-    // A 1600 píxeles, una letra de 5,625 puntos mide nueve. En una sola página no se pasa del escalón de 695.
-    expect(menorQueSeImprime(1000, 1600)).toBeCloseTo(5.625, 9);
-    expect(menorQueSeImprime(1000, 720)).toBeCloseTo(9000 / 695, 9);
-    expect(menorQueSeImprime(1000, 200)).toBeCloseTo(45, 9);
-    const minima = menorQueSeImprime(1000, 1600);
-    expect([minima * 1.001, minima * 0.999].map((alto) => desdeCual(alto))).toEqual([1600, null]);
+  it('al que puede crecer le basta con una estampa más estrecha', () => {
+    // Con 9 puntos hacen falta mil píxeles. Un 20 % más grande, 834, y el primer escalón que llega es el de 835.
+    expect(anchuras(9, 1.2)).toEqual({ desde: 835, entero: 1000, crece: 1000 / 835 });
+    // Con el tope más bajo, 910, y hay que esperar al de 915.
+    expect(anchuras(9, 1.1)).toEqual({ desde: 915, entero: 1000, crece: 1000 / 915 });
+    expect(anchuras(9)).toEqual({ desde: 1000, entero: 1000, crece: 1 });
+    // El que se lee desde la más estrecha no crece nunca, aunque pueda.
+    expect(anchuras(60, 1.2)).toEqual({ desde: 0, entero: 150, crece: 1 });
+    // Y al que no se lee a ninguna puede bastarle para salir en la más ancha.
+    expect([desdeCual(5), desdeCual(5, 1.2)]).toEqual([null, 1600]);
   });
 
   it('el motor enseña los mismos que la estampa, y ninguno que no se lea', () => {
     fc.assert(
       fc.property(
         fc.double({ min: 1, max: 60, noNaN: true }),
+        fc.double({ min: 1, max: 1.2, noNaN: true }),
         fc.integer({ min: 240, max: 1700 }),
-        (alto, anchura) => {
-          const desde = desdeCual(alto);
-          const enPixeles = (alto * anchura) / 1000;
+        (alto, tope, anchura) => {
+          const desde = desdeCual(alto, tope);
+          // Tan grande como puede llegar a verse.
+          const enPixeles = (alto * tope * anchura) / 1000;
           const enLaEstampa = desde !== null && desde <= anchura;
           const enElMotor = enPixeles >= letraMinimaEn(anchura) - 1e-9;
           expect(enLaEstampa).toBe(enElMotor);

@@ -6,11 +6,12 @@
 import { expect, test } from 'vitest';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import { camaraDeEstampa } from '#dominio/grabado/geometria.ts';
+import { aCuanto } from '#dominio/grabado/letra.ts';
 import { conSuMontaje } from '#dominio/libro/con-su-montaje.ts';
 import { conPasoAdelante } from '#dominio/libro/encuadre.ts';
 import { PAPELES } from '#dominio/libro/estampas.ts';
 import { leerMontaje } from '#dominio/libro/estados.ts';
-import { SE_QUITA } from '#dominio/libro/legible.ts';
+import { SE_QUITA, topeDe } from '#dominio/libro/legible.ts';
 import { letrasALaVista } from '#dominio/libro/letras-a-la-vista.ts';
 import { anclasDe, bultosDe, duenoDe, fueraDe, miradaDe, tachados } from '#dominio/libro/llamadas.ts';
 import type { Ancla } from '#dominio/libro/llamadas.ts';
@@ -51,7 +52,9 @@ function defectos({ piezas }: Lamina, guion: Guion): readonly string[] {
         const suyo = ancla === undefined ? null : mirada.proyector(ancla);
         const enLaPagina =
           suyo !== null && suyo.x >= 0 && suyo.y >= 0 && suyo.x <= ancho && suyo.y <= alto && suyo.fondo > 0;
-        const letras = letrasALaVista(solidos, despiece, mirada, SE_QUITA);
+        const letras = letrasALaVista(solidos, despiece, mirada, (mide, { solido, cual }) =>
+          aCuanto(mide, topeDe(guion.topes, solido, cual), SE_QUITA),
+        );
         const otras = (): readonly Ancla[] => anclasDe(pieza, solidos, despiece, mirada, fueraDe(letras));
         const anclas: readonly Ancla[] = enLaPagina
           ? [{ quien: duenoDe(pieza, [suyo.x, suyo.y], bultos), en: [suyo.x, suyo.y] }]

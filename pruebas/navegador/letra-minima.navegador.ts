@@ -1,8 +1,11 @@
 /**
  * Un letrero demasiado pequeño para leerse no se enseña. Con la cámara quieta, está o no está; en marcha, se apaga. Sus
- * renglones salen todos o ninguno, y son los mismos que enseña la estampa.
+ * renglones salen todos o ninguno, y son los mismos que enseña la estampa. Al que le falta poco y tiene sitio se le agranda
+ * la letra hasta que se lee, igual en los dos.
  */
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import fc from 'fast-check';
 import { abrirConModulos, conElProcesador } from './modulos.ts';
 
@@ -26,7 +29,17 @@ interface EnVentana {
   readonly altura: number;
   /** Lo que mide el renglón de en medio, en veces la letra más pequeña que se enseña. */
   readonly parte: number;
+  /** Lo que puede crecer. */
+  readonly tope: number;
 }
+/** Un texto en medio de su placa. Sin agrandar mediría `mide` píxeles. */
+interface Uno {
+  readonly anchura: number;
+  readonly mide: number;
+  readonly tope: number;
+}
+/** Lo que ocupa la tinta en la lámina, en píxeles, o `null` si no hay ninguna. */
+type Tinta = readonly [x0: number, y0: number, x1: number, y1: number] | null;
 /** Cuántos de sus renglones salen. */
 type Salen = 'todos' | 'ninguno' | 'a medias';
 declare global {
@@ -37,12 +50,17 @@ declare global {
     renglones: (
       como: EnVentana,
     ) => Readonly<Record<'motor' | 'estampa' | 'cuenta', Salen>> & { readonly holgura: number };
+    /** Lo que ocupa la tinta de un texto en el motor. Deja puesta la estampa, para mirar lo que ocupa en ella. */
+    tintaDe: (uno: Uno) => Tinta;
   }
 }
 
-const PAGINA = `
+const paginaCon = (estilosDeLaEstampa: string): string => `
   <style>
-    :root { --papel: #f8f6f1; --tinta: #1c1f26; --acento: #1d9e60; --tono: 155; color-scheme: light }
+    ${estilosDeLaEstampa}
+    .en-papel { container: estampa / inline-size }
+    :root { --papel: #f8f6f1; --tinta: #1c1f26; --acento: #1d9e60; --tono: 155; color-scheme: light;
+      --letra-interfaz: sans-serif; --letra-codigo: monospace }
     body { margin: 0; background: var(--papel) }
     figure { margin: 0; width: 600px; height: 400px }
   </style>
@@ -53,7 +71,7 @@ const PAGINA = `
     import { camaraDeEstampa } from '#dominio/grabado/geometria.ts';
     import { grabar } from '#dominio/grabado/grabar.ts';
     import { PAPELES } from '#dominio/libro/estampas.ts';
-    import { altoDeLetra, desdeQueAncho, letraMinimaEn, letrerosDe } from '#dominio/libro/legible.ts';
+    import { altoDeLetra, enQueAnchuras, letraMinimaEn, letrerosDe } from '#dominio/libro/legible.ts';
     import { miradaDe } from '#dominio/libro/llamadas.ts';
     const motor = abrirMotor();
     const montaje = (texto, altura) => ({
@@ -64,9 +82,9 @@ const PAGINA = `
     let escena = null;
     const puntos = (texto, { levanta, altura, enMarcha }, letraMinima) =>
       pintar(montaje(texto, altura), { levanta, enMarcha, letraMinima });
-    const pintar = (cual, { levanta, enMarcha, letraMinima }) => {
+    const pintar = (cual, { levanta, enMarcha, letraMinima, tope = 1 }) => {
       escena?.retirar();
-      escena = motor.montar(document.querySelector('#lamina'), cual);
+      escena = motor.montar(document.querySelector('#lamina'), cual, { crece: () => tope });
       escena.fijar({ levanta, materia: 0, sombra: 0, letraMinima });
       // Una millonésima de grado: la cámara se mueve, y la imagen es la misma.
       escena.ir({ gira: 1e-6 });
@@ -86,7 +104,38 @@ const PAGINA = `
       const escrito = puntos('███', como, mide * parte);
       return { mide, tinta: escrito.reduce((peor, x, i) => Math.max(peor, Math.abs(x - nada[i])), 0) };
     };
-    globalThis.renglones = ({ tamano, anchura, sitios, grados, altura, parte }) => {
+    globalThis.tintaDe = ({ anchura, mide, tope }) => {
+      const papel = PAPELES.ancho;
+      const alto = (anchura * papel.alto) / papel.ancho;
+      const lamina = document.querySelector('#lamina');
+      Object.assign(lamina.style, { width: anchura + 'px', height: alto + 'px' });
+      const pose = { mira: [0, 0, 0], distancia: 50, grados: 20, altura: 50 };
+      const con = (cuerpo, ...textos) => ({ metros: 1e-3, pose, solidos: [{ id: 'pieza', pieza: 'pieza', forma: 'caja',
+        en: [0, -1, 0], mide: [30, 1, 20], material: 'papel', impresos: textos.map((texto) => ({ texto, en: [0, 0], cuerpo })) }] });
+      const [deUnaUnidad] = letrerosDe(con(1, '███').solidos);
+      const cuerpo = mide / altoDeLetra(deUnaUnidad, miradaDe(camaraDeEstampa(pose, anchura, alto)));
+      const como = { levanta: 0, enMarcha: false, letraMinima: letraMinimaEn(anchura), tope };
+      const nada = pintar(con(cuerpo), como);
+      const escrito = pintar(con(cuerpo, '███'), como);
+      const { drawingBufferWidth: w, drawingBufferHeight: h } = motor.gl;
+      const lienzo = lamina.querySelector('canvas');
+      const escala = w / lienzo.offsetWidth;
+      const xs = [], ys = [];
+      for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
+        const i = (y * w + x) * 4;
+        if (nada[i] - escrito[i] < 110) continue;
+        // El motor cuenta los renglones de abajo arriba.
+        xs.push(x / escala + lienzo.offsetLeft), ys.push((h - 1 - y) / escala + lienzo.offsetTop);
+      }
+      const { svg } = grabar(con(cuerpo, '███'), { ...papel, titulo: '', enQueAnchuras: enQueAnchuras(papel.ancho), topeDe: () => tope });
+      escena.retirar();
+      escena = null;
+      lamina.innerHTML = '<div class="en-papel">' + svg + '</div>';
+      const menor = (todos) => todos.reduce((a, b) => Math.min(a, b));
+      const mayor = (todos) => todos.reduce((a, b) => Math.max(a, b));
+      return xs.length === 0 ? null : [menor(xs), menor(ys), mayor(xs), mayor(ys)];
+    };
+    globalThis.renglones = ({ tamano, anchura, sitios, grados, altura, parte, tope }) => {
       const papel = PAPELES[tamano];
       const alto = (anchura * papel.alto) / papel.ancho;
       Object.assign(document.querySelector('#lamina').style, { width: anchura + 'px', height: alto + 'px' });
@@ -108,20 +157,20 @@ const PAGINA = `
       const cuantos = (salen) =>
         salen.every(Boolean) ? 'todos' : salen.some(Boolean) ? 'a medias' : 'ninguno';
 
-      const enMotor = (cual, letraMinima) => pintar(cual, { levanta: 0, enMarcha: false, letraMinima });
+      const enMotor = (cual, letraMinima) => pintar(cual, { levanta: 0, enMarcha: false, letraMinima, tope });
       const nada = enMotor({ ...elegido, solidos: [{ ...elegido.solidos[0], impresos: [] }] }, 0);
       const tinta = (datos) => datos.reduce((total, x, i) => total + (Math.abs(x - nada[i]) > 40), 0);
       const [entera, suya] = [0, letraMinima].map((minima) => tinta(enMotor(elegido, minima)));
 
-      const { svg } = grabar(elegido, { ...papel, titulo: 'Una prueba', desdeQueAncho: desdeQueAncho(papel.ancho) });
+      const { svg } = grabar(elegido, { ...papel, titulo: 'Una prueba', enQueAnchuras: enQueAnchuras(papel.ancho), topeDe: () => tope });
       const enLaEstampa = [...svg.matchAll(/<text([^>]*)>/gu)].filter(
         ([, atributos]) => Number(/data-desde="([0-9]+)"/u.exec(atributos)?.[1] ?? 0) <= anchura);
       const altos = mide(letrerosDe(elegido.solidos), anchura, alto);
       return {
         motor: entera > 0 && suya === entera ? 'todos' : suya === 0 ? 'ninguno' : 'a medias',
         estampa: cuantos(sitios.map((_, i) => i < enLaEstampa.length)),
-        cuenta: cuantos(altos.map((uno) => uno >= letraMinima)),
-        holgura: Math.min(...altos.map((uno) => Math.abs(uno - letraMinima))),
+        cuenta: cuantos(altos.map((uno) => uno * tope >= letraMinima)),
+        holgura: Math.min(...altos.map((uno) => Math.abs(uno * tope - letraMinima))),
       };
     };
     document.body.dataset.listo = String(motor !== null);
@@ -129,7 +178,8 @@ const PAGINA = `
 
 test.beforeEach(async ({ page }) => {
   await conElProcesador(page);
-  await abrirConModulos(page, PAGINA);
+  const estilos = await readFile(new URL('../../src/ui/libro/estampa.css', import.meta.url), 'utf8');
+  await abrirConModulos(page, paginaCon(estilos));
   await expect(page.locator('body')).toHaveAttribute('data-listo', 'true');
 });
 
@@ -166,14 +216,18 @@ const sitios: fc.Arbitrary<EnVentana['sitios']> = fc.oneof(
   }),
 );
 const letrero = (tamano: EnVentana['tamano'], anchura: fc.Arbitrary<number>): fc.Arbitrary<EnVentana> =>
-  fc.record({
-    tamano: fc.constant(tamano),
-    anchura,
-    sitios,
-    grados: entre(-40, 40),
-    altura: entre(25, 80),
-    parte: entre(0.93, 1.12),
-  });
+  fc
+    .record({
+      tamano: fc.constant(tamano),
+      anchura,
+      sitios,
+      grados: entre(-40, 40),
+      altura: entre(25, 80),
+      parte: entre(0.93, 1.12),
+      tope: fc.constantFrom(1, 1.08, 1.2),
+    })
+    // Al que puede crecer se le pone la letra más pequeña: así sigue estando cerca del límite.
+    .map((como) => ({ ...como, parte: como.parte / como.tope }));
 
 test('los renglones de un letrero salen todos o ninguno, los mismos en el motor y en la estampa', async ({
   page,
@@ -217,8 +271,84 @@ test('donde no hay texto no se mira: una ele sale en cuanto se lee su texto más
     [1.2, 'todos'],
   ];
   for (const [parte, salen] of casos) {
-    const como: EnVentana = { tamano: 'ancho', anchura: 900, sitios: ele, grados: 40, altura: 35, parte };
+    const como: EnVentana = {
+      tamano: 'ancho',
+      anchura: 900,
+      sitios: ele,
+      grados: 40,
+      altura: 35,
+      parte,
+      tope: 1,
+    };
     const { motor, estampa, cuenta } = await page.evaluate((uno) => window.renglones(uno), como);
     expect({ parte, motor, estampa, cuenta }).toEqual({ parte, motor: salen, estampa: salen, cuenta: salen });
   }
+});
+
+/** Lo que ocupa la tinta de la estampa que ha quedado puesta, en una foto. */
+async function tintaDeLaEstampa(page: Page): Promise<Tinta> {
+  const lamina = page.locator('#lamina');
+  const conTexto = (await lamina.screenshot()).toString('base64');
+  const sinTexto = (await lamina.screenshot({ style: '.estampa text { visibility: hidden }' })).toString(
+    'base64',
+  );
+  return page.evaluate(
+    async (fotos) => {
+      const [antes, ahora] = await Promise.all(
+        fotos.map(async (base64) => {
+          const imagen = await createImageBitmap(
+            await (await fetch(`data:image/png;base64,${base64}`)).blob(),
+          );
+          const pincel = new OffscreenCanvas(imagen.width, imagen.height).getContext('2d');
+          if (pincel === null) throw new Error('No se puede leer la foto');
+          pincel.drawImage(imagen, 0, 0);
+          return pincel.getImageData(0, 0, imagen.width, imagen.height);
+        }),
+      );
+      if (antes === undefined || ahora === undefined) throw new Error('Faltan las fotos');
+      const [xs, ys]: [number[], number[]] = [[], []];
+      for (let i = 0; i < ahora.data.length; i += 4) {
+        if ((antes.data[i] ?? 0) - (ahora.data[i] ?? 0) < 110) continue;
+        xs.push((i / 4) % ahora.width);
+        ys.push(Math.floor(i / 4 / ahora.width));
+      }
+      return xs.length === 0
+        ? null
+        : ([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as const);
+    },
+    [sinTexto, conTexto],
+  );
+}
+
+test('al que le falta poco se le agranda la letra, y ocupa lo mismo en el motor que en la estampa', async ({
+  page,
+}) => {
+  const ocupa = async (uno: Uno): Promise<readonly [motor: Tinta, estampa: Tinta]> => [
+    await page.evaluate((cual) => window.tintaDe(cual), uno),
+    await tintaDeLaEstampa(page),
+  ];
+  const ancho = (tinta: Tinta): number => (tinta === null ? 0 : tinta[2] - tinta[0] + 1);
+  const anchura = 1000;
+  const [deNueve] = await ocupa({ anchura, mide: 9, tope: 1 });
+  expect(ancho(deNueve)).toBeGreaterThan(12);
+  for (const [mide, tope] of [
+    [8.6, 1.2],
+    [8, 1.2],
+    [7.6, 1.2],
+  ] as const) {
+    const [enElMotor, enLaEstampa] = await ocupa({ anchura, mide, tope });
+    if (enElMotor === null || enLaEstampa === null) throw new Error(`Con ${String(mide)} no sale`);
+    // Agrandada ocupa lo que una de 9 píxeles, en los dos sitios.
+    expect(Math.abs(ancho(enElMotor) - ancho(deNueve)), `el motor, con ${String(mide)}`).toBeLessThan(1.6);
+    for (const [i, borde] of enElMotor.entries())
+      expect(
+        Math.abs(borde - (enLaEstampa[i] ?? Infinity)),
+        `borde ${String(i)}, ${String(mide)}`,
+      ).toBeLessThan(1.6);
+  }
+  // La que ya se lee se queda como está, y a la que no le basta con lo que puede crecer no se la enseña a medias.
+  const [grande, grandeEnEstampa] = await ocupa({ anchura, mide: 12, tope: 1.2 });
+  expect(ancho(grande) / ancho(deNueve)).toBeCloseTo(12 / 9, 0);
+  expect(Math.abs(ancho(grande) - ancho(grandeEnEstampa))).toBeLessThan(1.6);
+  expect(await ocupa({ anchura, mide: 8, tope: 1.08 })).toEqual([null, null]);
 });

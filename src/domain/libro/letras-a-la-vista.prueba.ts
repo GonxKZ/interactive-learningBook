@@ -108,10 +108,24 @@ describe('lo que hay escrito en la lámina', () => {
       impresos: [{ texto: 'cuatro', en: [0, 0], cuerpo }],
     });
     const cuantas = (minima: number): readonly number[] =>
-      [0.8, 1, 1.2].map((cuerpo) => letrasALaVista([conLetraDe(cuerpo)], 0, desdeArriba, minima).length);
+      [0.8, 1, 1.2].map(
+        (cuerpo) =>
+          letrasALaVista([conLetraDe(cuerpo)], 0, desdeArriba, (mide) => (mide < minima ? null : 1)).length,
+      );
     expect(cuantas(0)).toEqual([1, 1, 1]);
     expect(cuantas(8)).toEqual([0, 1, 1]);
     expect(cuantas(9)).toEqual([0, 0, 1]);
+  });
+
+  it('la que se agranda ocupa lo que ocupa ya agrandada, desde el centro de su renglón', () => {
+    const conLetraDe = (veces: number): readonly number[] =>
+      letrasALaVista([{ ...tarjeta, en: [10, 0, 5] }], 0, desdeArriba, () => veces)[0]?.caja ?? [];
+    const centro = [100, 50, 100, 50];
+    const desdeElCentro = (caja: readonly number[]): readonly number[] =>
+      caja.map((n, i) => Number((n - (centro[i] ?? 0)).toFixed(6)));
+    expect(desdeElCentro(conLetraDe(1.2))).toEqual(
+      desdeElCentro(conLetraDe(1)).map((n) => Number((n * 1.2).toFixed(6))),
+    );
   });
 
   it('lo que queda detrás del ojo no está en la lámina', () => {

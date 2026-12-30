@@ -10,7 +10,7 @@ import type { Estado } from './casos.ts';
 import { mesa } from './mesa.ts';
 import { tira } from './tira.ts';
 
-export { estadoDelPaso, REPOSO } from './casos.ts';
+export { estadoDelPaso, PASOS, REPOSO } from './casos.ts';
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 0.01,

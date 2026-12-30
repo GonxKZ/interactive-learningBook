@@ -17,11 +17,13 @@ const GRUESO = 0.3;
 /** Lo que queda entre las instrucciones y lo que tienen detrás y delante. */
 const HUECO = 0.35;
 /** Lo que asoma el taco a los lados de su número, y lo que se deja entre lo escrito en un registro. */
-const RODEA = 0.7;
+const RODEA = 0.5;
 const SEPARA = 0.45;
 
-const cuerpoQueCabe = (texto: string, ancho: number, cuerpo = LETRA): number =>
-  Math.min(cuerpo, ancho / anchoDeLetra(texto, 1));
+/** Las cifras son más estrechas que la letra del código. En un número de once se nota. */
+const anchoDeNumero = (texto: string, cuerpo: number): number => texto.length * cuerpo * 0.52;
+const numeroQueCabe = (texto: string, ancho: number): number =>
+  Math.min(LETRA, ancho / anchoDeNumero(texto, 1));
 
 /** Lo que se ve en un paso: cómo están los registros y la lista, y qué ha hecho la instrucción, si ya ha hecho algo. */
 interface Escena {
@@ -36,18 +38,18 @@ export function escenaDe(estado: Estado): Escena {
   return { estado, hecho, ahora: llega === 'final' && hecho !== null ? hecho.despues : antes };
 }
 
-const FONDO_DEL_TACO = 1.5;
+const FONDO_DEL_TACO = LETRA;
 /** El número que viaja. Es siempre el mismo taco, y por eso se le ve ir de un sitio a otro. */
-const taco = (id: 'dato' | 'puntero', pieza: string, texto: string, en: V3, ancho?: number): Solido => ({
+const taco = (id: 'dato' | 'puntero', pieza: string, texto: string, en: V3, ancho: number): Solido => ({
   id,
   pieza,
   forma: 'caja',
   en,
-  mide: [ancho ?? anchoDeLetra(texto, LETRA) + RODEA, GRUESO, FONDO_DEL_TACO],
+  mide: [ancho, GRUESO, FONDO_DEL_TACO],
   material: 'dato',
   luz: 1,
   aparte: [0, 1.6, 0],
-  impresos: [{ texto, en: [0, 0], cuerpo: ancho === undefined ? LETRA : cuerpoQueCabe(texto, ancho - 0.2) }],
+  impresos: [{ texto, en: [0, 0], cuerpo: numeroQueCabe(texto, ancho - RODEA) }],
 });
 
 /* ---- Los registros ---- */
@@ -55,7 +57,7 @@ const taco = (id: 'dato' | 'puntero', pieza: string, texto: string, en: V3, anch
 const FONDO_DE_REGISTROS = 2.2;
 /** Lo que ocupa cada uno: el de la dirección, el de la `i` y el del dato. Al que más se escribe se le da más sitio. */
 const ANCHOS = {
-  'x86-64': { direccion: 8.8, indice: 5.7, dato: 15.7 },
+  'x86-64': { direccion: 8.5, indice: 5.6, dato: 16.1 },
   aarch64: { direccion: 18.4, indice: 0, dato: 12.2 },
   riscv64: { direccion: 18.4, indice: 0, dato: 12.2 },
 } as const satisfies Readonly<Record<Isa, object>>;
@@ -85,23 +87,24 @@ function papeles({ corre }: Estado, { registros }: Situacion): readonly Papel[] 
   });
 }
 
-const MARGEN = 0.45;
+const MARGEN = 0.35;
 /** Lo que se escribe en un registro, de izquierda a derecha: su nombre, de dónde sale lo que guarda y lo que guarda. */
 function renglon({ x, ancho }: Papel, nombre: string, valor: string, cuenta: string) {
-  const mide = (texto: string, cuerpo = LETRA): number => anchoDeLetra(texto, cuerpo);
-  const queda = ancho - 2 * MARGEN - mide(nombre) - mide(valor) - 2 * SEPARA - RODEA;
-  const cuerpo = cuenta === '' ? 0 : cuerpoQueCabe(`${cuenta} =`, queda);
+  const deNombre = anchoDeLetra(nombre, LETRA);
+  const cabe = ancho - 2 * MARGEN - deNombre - SEPARA;
+  const deValor = Math.min(anchoDeNumero(valor, LETRA) + RODEA, cabe);
+  const cuerpo =
+    cuenta === '' ? 0 : Math.min(LETRA, (cabe - deValor - SEPARA) / anchoDeLetra(`${cuenta} =`, 1));
   // Una cuenta de números muy largos no cabe, y con letra diminuta no la leería nadie.
   const conCuenta = cuerpo >= 1.2 ? `${cuenta} =` : '';
-  const trozos = [mide(nombre), conCuenta === '' ? 0 : mide(conCuenta, cuerpo) + SEPARA, mide(valor) + RODEA];
-  const todo = trozos.reduce((suma, uno) => suma + uno, SEPARA);
+  const deCuenta = conCuenta === '' ? 0 : anchoDeLetra(conCuenta, cuerpo) + SEPARA;
+  const todo = deNombre + SEPARA + deCuenta + deValor;
   // Cada papel escribe hacia el centro de la mesa, y así lo que dice queda cerca de lo que lo cambia.
   const empieza = x < 0 ? ancho / 2 - MARGEN - todo : MARGEN - ancho / 2;
-  const [deNombre = 0, deCuenta = 0, deValor = 0] = trozos;
   return {
     nombre: empieza + deNombre / 2,
     cuenta: { texto: conCuenta, cuerpo, x: empieza + deNombre + SEPARA + (deCuenta - SEPARA) / 2 },
-    valor: empieza + deNombre + deCuenta + SEPARA + deValor / 2,
+    valor: { x: empieza + todo - deValor / 2, ancho: deValor },
   };
 }
 
@@ -140,16 +143,26 @@ function registros({ estado, ahora, hecho }: Escena): readonly Solido[] {
                   cuerpo: sitios.cuenta.cuerpo,
                 } as const,
               ]),
-          ...(cambia || sale ? [] : [{ texto, en: [sitios.valor, 0], cuerpo: LETRA } as const]),
+          ...(cambia || sale
+            ? []
+            : [
+                {
+                  texto,
+                  en: [sitios.valor.x, 0],
+                  cuerpo: numeroQueCabe(texto, sitios.valor.ancho - RODEA),
+                } as const,
+              ]),
         ],
       },
       ...(cambia || sale
         ? [
-            taco(sitio === 2 ? 'dato' : 'puntero', 'registros', texto, [
-              x + sitios.valor,
-              BANDEJA + GRUESO,
-              z,
-            ]),
+            taco(
+              sitio === 2 ? 'dato' : 'puntero',
+              'registros',
+              texto,
+              [x + sitios.valor.x, BANDEJA + GRUESO, z],
+              sitios.valor.ancho,
+            ),
           ]
         : []),
     ];
@@ -170,13 +183,13 @@ function registros({ estado, ahora, hecho }: Escena): readonly Solido[] {
 /* ---- La memoria ---- */
 
 /** De atrás adelante, contado desde su borde: la dirección, los bytes que hay en ella y los números de la lista. */
-const DE_MEMORIA = { fondo: 5, direccion: 1.1, bytes: 2.5, lista: 3.92 } as const;
+const DE_MEMORIA = { fondo: 5, direccion: 1.1, bytes: 2.5, lista: 3.98 } as const;
 const DE_ELEMENTO = POR_ELEMENTO * CASILLA - 0.1;
 const entre = (desde: number, cuantos: number): number =>
   (xDeCasilla(desde) + xDeCasilla(desde + cuantos - 1)) / 2;
 /** Lo que ocupan en la mesa unos cuantos bytes seguidos, con el borde de cobre que los señala. */
 const loQueMiden = (desde: number, cuantos: number): number =>
-  xDeCasilla(desde + cuantos - 1) - xDeCasilla(desde) + CASILLA + 0.1;
+  xDeCasilla(desde + cuantos - 1) - xDeCasilla(desde) + CASILLA + 0.04;
 
 /** La cuenta de la dirección, tal como se escribiría, o lo que se lleva de ella. */
 function cuentaDe({ estado, hecho }: Escena): string | null {
@@ -235,7 +248,7 @@ function direccion(escena: Escena, borde: number): readonly Solido[] {
     centro,
     deBytes,
     ancho,
-    dato: leido === null ? 0 : anchoDeLetra(leido, LETRA) + RODEA,
+    dato: leido === null ? 0 : anchoDeNumero(leido, LETRA) + RODEA,
   });
   return [
     {
@@ -286,7 +299,7 @@ function memoria(escena: Escena): readonly Solido[] {
         mide: [DE_ELEMENTO, GRUESO, FONDO_DEL_TACO],
         material: 'papel',
         aparte: [0, 1.4, 0],
-        impresos: cambia ? [] : [{ texto, en: [0, 0], cuerpo: cuerpoQueCabe(texto, DE_ELEMENTO - 0.2) }],
+        impresos: cambia ? [] : [{ texto, en: [0, 0], cuerpo: numeroQueCabe(texto, DE_ELEMENTO - RODEA) }],
       },
       ...(cambia ? [taco('dato', 'memoria', texto, [en[0], BANDEJA + GRUESO, en[2]], DE_ELEMENTO)] : []),
     ];

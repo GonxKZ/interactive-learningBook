@@ -46,8 +46,8 @@ const ALTURAS = [1.4, 2.2] as const;
 const DE_MAS = { ancho: 2, paso: 2.15, desde: ANCHO / 2 + 1.2 } as const;
 
 /** De atrás adelante: lo que dice, sus bytes, sus bits y el nombre de cada campo. */
-const Z = { dice: -2.67, byte: -1.05, bits: 0.8, letrero: 2.02 } as const;
-const BORDES = { detras: -3.5, delante: 2.75 } as const;
+const Z = { dice: -2.8, byte: -1.15, bits: 0.8, letrero: 2.02 } as const;
+const BORDES = { detras: -3.65, delante: 2.75 } as const;
 const DE_UNA_A_OTRA = 6.65;
 
 interface Fila {
@@ -385,7 +385,7 @@ function bytesDeMas(
 }
 export const enHexadecimal = (byte: number): string => byte.toString(16).padStart(2, '0');
 
-/** El cartón de una fila, con lo que dice escrito al fondo y sus bytes en hexadecimal por detrás de sus ocho bits. */
+/** El cartón de una fila, con lo que dice al fondo y sus bytes en hexadecimal por detrás de sus ocho bits. */
 function bandeja({ fila, z, bytes, dice, salta }: Puesta): readonly Solido[] {
   const [conNombre, conTexto] = [fila.rotulo, dice].map((texto) => anchoDeLetra(texto, ROTULO));
   const deMas = fila.porBytes ? Math.max(0, bytes.length - 4) : 0;
@@ -394,23 +394,31 @@ function bandeja({ fila, z, bytes, dice, salta }: Puesta): readonly Solido[] {
   const suyo = Math.max(deBits, 21.6);
   const crece =
     deMas === 0 ? 0 : DE_MAS.desde + (deMas - 1) * DE_MAS.paso + DE_MAS.ancho / 2 + 0.4 - ANCHO / 2;
-  // Crece por la derecha, y lo impreso se queda donde estaba. Entre los dos letreros va de punta a punta, y así, al
-  // acercarse a leerlos, se ve la fila entera.
-  const borde = -(suyo + crece) / 2 + 0.6;
+  const [x, ancho] = [crece / 2, suyo + crece];
   const enZ = (BORDES.detras + BORDES.delante) / 2;
   return [
     {
       id: `bandeja-${fila.pieza}`,
       pieza: fila.pieza,
       forma: 'caja',
-      en: [crece / 2, 0, z + enZ],
-      mide: [suyo + crece, BANDEJA, BORDES.delante - BORDES.detras],
+      en: [x, 0, z + enZ],
+      mide: [ancho, BANDEJA, BORDES.delante - BORDES.detras],
       material: 'carton',
+    },
+    {
+      // Una tira del mismo cartón. Va de punta a punta, y así, al acercarse a leerla, se ve la fila entera.
+      id: `${fila.pieza}-dicho`,
+      pieza: fila.pieza,
+      forma: 'caja',
+      en: [x, BANDEJA, z + Z.dice],
+      mide: [ancho, 0.04, ROTULO],
+      material: 'carton',
+      aparte: [0, 2.1, -0.3],
       impresos: [
-        { texto: dice, en: [borde + (conTexto ?? 0) / 2, Z.dice - enZ], cuerpo: ROTULO, letra: 'codigo' },
+        { texto: dice, en: [0.6 - (ancho - (conTexto ?? 0)) / 2, 0], cuerpo: ROTULO, letra: 'codigo' },
         {
           texto: fila.rotulo,
-          en: [borde + suyo - 1 - (conNombre ?? 0) / 2, Z.dice - enZ],
+          en: [(ancho - (conNombre ?? 0)) / 2 - 0.4, 0],
           cuerpo: ROTULO,
           tinta: 'acento',
         },
@@ -424,21 +432,14 @@ function bandeja({ fila, z, bytes, dice, salta }: Puesta): readonly Solido[] {
         pieza: fila.porBytes ? (DE_BYTE[cual] ?? fila.pieza) : fila.pieza,
         forma: 'caja',
         en: [primera + 3.5 * CASILLA, BANDEJA, z + Z.byte],
-        mide: [8 * CASILLA - 0.1, 0.1, 1.6],
+        mide: [8 * CASILLA - 0.1, 0.1, ROTULO],
         material: 'papel',
         tono: cual < salta ? -0.35 : 0,
         // Sube con el campo que más sube: si no, los bits lo tapan.
         aparte: [0, ALTURAS[1], -0.3],
         turno: 0,
         impresos: [
-          {
-            texto: enHexadecimal(byte),
-            // Hacia atrás, para que no le muerda el borde un bit levantado, ni su contorno.
-            en: [0, -0.15],
-            cuerpo: ROTULO,
-            tinta: 'acento',
-            letra: 'codigo',
-          },
+          { texto: enHexadecimal(byte), en: [0, 0], cuerpo: ROTULO, tinta: 'acento', letra: 'codigo' },
         ],
       };
     }),

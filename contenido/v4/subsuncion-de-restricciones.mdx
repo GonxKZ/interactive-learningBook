@@ -42,7 +42,7 @@ Con cuatro conceptos pequeños se ve mejor:
 
 <Codigo ejemplo="subsuncion-de-restricciones/forma" archivo="forma.cpp" resalta="4-11,13-14" />
 
-`Corto<T>` se escribe con `Numero`, que se escribe con `Entero` y con `ConComa`. Desmontado del todo es `(is_integral_v<T> || is_floating_point_v<T>) && sizeof(T) <= 4`, tres átomos unidos de dos maneras. Un 1.5 es un número y no es corto. Un `1.5f` y un 7 son las dos cosas, y se los queda la función que pide más:
+`Corto<T>` se escribe con `Numero`, que se escribe con `Entero` y con `ConComa`. Desmontado del todo es `(is_integral_v<T> || is_floating_point_v<T>) && sizeof(T) <= 4`, tres átomos unidos con un `||` y un `&&`. Un 1.5 es un número y no es corto. Un `1.5f` y un 7 son las dos cosas, y se los queda la función que pide más:
 
 <Salida ejemplo="subsuncion-de-restricciones/forma" paso="forma" />
 
@@ -111,7 +111,7 @@ Este programa enfrenta cinco parejas hechas con esas tres letras. `juzgar` inten
 
 <Codigo ejemplo="subsuncion-de-restricciones/cinco" archivo="cinco.cpp" resalta="4-6,8-13,32-37,39-45" />
 
-Merece la pena hacerlas en un papel antes de mirar. La `a` es la que está escrita primero en cada `struct`.
+Hazlas en un papel, con las dos listas de la tabla, antes de mirar la respuesta. La `a` es la que está escrita primero en cada `struct`.
 
 <Predice id="la-quinta-pareja" pregunta="En la quinta, la `a` pide `(E || C) && S`, y la `b`, `E`. ¿Quién se queda con el `int`?">
   <Opcion>La `a`, que pide más cosas</Opcion>
@@ -218,9 +218,13 @@ Pero la misma línea hace dos cosas según dónde se compile. Si estuviera dentr
 
 <Desarrolla tema="nombrar-conceptos" />
 
-Con lo anterior ya se sabe por qué falla el programa de los tamaños. `sizeof(T) >= 4` es un átomo, `sizeof(T) >= 8` es otro, y el compilador no mira qué hay dentro. Para él son tan distintos como `E` y `C`.
+Con lo anterior ya se sabe por qué falla el programa de los tamaños. `sizeof(T) >= 4` es un átomo, `sizeof(T) >= 8` es otro, y el compilador no mira qué hay dentro. Para él son tan distintos como `E` y `C`. En el dibujo pasa lo mismo con cuatro bytes y ocho, y se arregla metiendo una condición dentro de la otra:
 
-Aquí la segunda función repite la condición de la primera y le añade otra:
+<Lamina id="lam-forma-normal" recorrido="ocho-bytes" />
+
+<Lamina id="lam-forma-normal" recorrido="mediano-dentro" />
+
+En este otro programa, la segunda función repite la condición de la primera y le añade otra:
 
 <Codigo ejemplo="subsuncion-de-restricciones/iguales" archivo="iguales.cpp" resalta="16-22,25" />
 
@@ -240,7 +244,9 @@ El arreglo es ponerle un nombre a la condición. Para entender por qué hace fal
 
 <Desarrolla tema="restricciones-atomicas" />
 
-Clang explica el motivo en la nota. Las dos `std::is_integral_v<T>` se parecen, y no las considera la misma. Para que dos átomos sean idénticos no basta con que ponga lo mismo. Tienen que salir del mismo sitio del código, letra por letra en el mismo archivo y en la misma línea, y preguntar por el mismo tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.3, párr. 2" />. GCC se limita a enseñar las dos candidatas.
+Clang explica el motivo en la nota. Las dos `std::is_integral_v<T>` se parecen, y no las considera la misma. Para que dos átomos sean idénticos no basta con que ponga lo mismo. Tienen que salir del mismo sitio del código, letra por letra en el mismo archivo y en la misma línea, y preguntar por el mismo tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.3, párr. 2" />. GCC se limita a enseñar las dos candidatas. En el dibujo son dos fichas que ponen lo mismo, cada una con su línea apuntada:
+
+<Lamina id="lam-forma-normal" recorrido="escrito-a-mano" />
 
 Un concepto es la manera de que dos condiciones salgan del mismo sitio. La definición está escrita una sola vez, y todas las que la usan, al desmontarse, llegan a esa línea. Con `-DCON_NOMBRE` se compila la primera mitad, donde `is_integral_v` está dentro de `Entero`:
 
@@ -278,7 +284,9 @@ Con `Junto`, la llamada es ambigua:
 
 <Salida ejemplo="subsuncion-de-restricciones/una-sola" paso="junto-clang" />
 
-`Junto` contesta que sí a los mismos tipos que `Separado`, y su `is_integral` está encerrado en una expresión que el compilador no abre. Lo mismo pasa con una función `constexpr` que devuelva un `bool`.
+`Junto` contesta que sí a los mismos tipos que `Separado`, y su `is_integral` está encerrado en una expresión que el compilador no abre. Lo mismo pasa con una función `constexpr` que devuelva un `bool`, y también con un `bool(…)` puesto alrededor de la condición:
+
+<Lamina id="lam-forma-normal" recorrido="encerrado" />
 
 ### Las llaves de un `requires` también tapan
 
@@ -290,7 +298,7 @@ Con `-DCUAL=Separado` compila. Con `-DCUAL=EnLlaves`, no:
 
 <Salida ejemplo="subsuncion-de-restricciones/llaves" paso="en-llaves-clang" />
 
-Todo lo que hay entre las llaves es un solo átomo, y `std::integral` se ha quedado dentro. La biblioteca lo escribe al revés. En `std::input_iterator`, los conceptos de los que se parte van fuera, unidos con `&&`, y para las llaves queda solo lo que se añade <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.3.4.9" />.
+Todo lo que hay entre las llaves es un solo átomo, y `std::integral` se ha quedado dentro. La biblioteca lo escribe al revés. En `std::bidirectional_iterator`, los conceptos de los que se parte van fuera, unidos con `&&`, y entre las llaves están solo `--i` e `i--`, que es lo que se le añade a un iterador que únicamente avanza <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.3.4.12" />.
 
 Los dos `static_assert` están para avisar. Cuando un concepto deja de subsumir a otro no lo dice nadie, y el empate sale mucho después, en la llamada de otra persona, con el primer tipo que cumpla los dos. Con esas dos líneas sale al compilar el archivo en el que está escrito el concepto.
 
@@ -307,6 +315,12 @@ Los dos `static_assert` están para avisar. Cuando un concepto deja de subsumir 
 Se arregla igual que antes, dándole un nombre a la negación. Con `NoEntero` en las dos, gana la segunda:
 
 <Salida ejemplo="subsuncion-de-restricciones/negar" paso="con-nombre" />
+
+A `Corto` le sobraban los números con coma para ganar a `Entero`, y prohibirlos con un `!` no lo arregla. `Numero<T> && !ConComa<T>` admite los mismos tipos que `Entero<T>`, pero al desmontarla salen dos maneras de cumplirla, y en una de ellas hay que ser un número con coma y no serlo:
+
+<Lamina id="lam-forma-normal" recorrido="sin-coma" />
+
+El compilador no sabe que esa manera es imposible, y le busca la pregunta de `Entero` como a cualquier otra. Por eso `Numero<T> && !ConComa<T> && (sizeof(T) <= 4)`, que solo deja pasar enteros cortos, empata con `Entero` igual que empataba `Corto`. Para que gane hay que escribir `Entero<T> && (sizeof(T) <= 4)`.
 
 Hay otra sorpresa con la negación, y esta no se ve en ningún mensaje. `Uno` y `Otro` parecen decir lo mismo, que lo de dentro no sea un entero:
 

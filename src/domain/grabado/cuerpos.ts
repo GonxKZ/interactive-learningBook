@@ -5,7 +5,7 @@ import type { HojaDoblada, Pano } from '../papel/doblar.ts';
 import { convexoDe, lamina } from './convexos.ts';
 import type { Convexo } from './convexos.ts';
 import { cruz, estaDentro, girar, mas, punto, unidad } from './geometria.ts';
-import { alcances, extremosDe } from './renglones.ts';
+import { alcances, extremosDe, SOLO } from './renglones.ts';
 
 export interface Cara {
   /** Esquinas de la cara, en orden. */
@@ -392,7 +392,7 @@ function letrasDe(solido: Solido, en: V3): readonly Letra[] {
       derecha: mas([0, 0, 0], derecha, impreso.cuerpo),
       abajo: mas([0, 0, 0], abajo, impreso.cuerpo),
       normal: girar([0, 1, 0], solido.giro),
-      extremos: extremosDe(centro, derecha, abajo, hastaDonde[i] ?? [0, 0, 0, 0]),
+      extremos: extremosDe(centro, derecha, abajo, hastaDonde[i] ?? SOLO),
     };
   });
 }

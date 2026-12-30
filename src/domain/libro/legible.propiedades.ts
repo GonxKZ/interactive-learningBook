@@ -22,14 +22,15 @@ import type { Mirada } from './llamadas.ts';
 
 const entre = (min: number, max: number): fc.Arbitrary<number> => fc.double({ min, max, noNaN: true });
 
-/** Una tabla de renglones, con el nombre encima en letra mayor. Cada texto dice algo distinto. */
+/** Una tabla de renglones con el nombre encima, en letra mayor. Puede tener casillas vacías. Cada texto dice algo distinto. */
 const impresos: fc.Arbitrary<readonly Impreso[]> = fc
   .record({
     filas: fc.integer({ min: 1, max: 6 }),
     columnas: fc.integer({ min: 1, max: 3 }),
     cuerpo: entre(0.7, 1.4),
+    vacias: fc.uniqueArray(fc.nat({ max: 17 }), { maxLength: 12 }),
   })
-  .map(({ filas, columnas, cuerpo }) => [
+  .map(({ filas, columnas, cuerpo, vacias }) => [
     { texto: 'Nombre', en: [0, -7.5], cuerpo: cuerpo * 1.5 },
     ...Array.from({ length: filas * columnas }, (_, i): Impreso => {
       const [fila, columna] = [Math.floor(i / columnas), i % columnas];
@@ -38,7 +39,7 @@ const impresos: fc.Arbitrary<readonly Impreso[]> = fc
         en: [(columna - (columnas - 1) / 2) * 6, -4 + fila * cuerpo * 1.4],
         cuerpo,
       };
-    }),
+    }).filter((_, i) => !vacias.includes(i)),
   ]);
 
 const PLANA: V3 = [22, 1, 22];
@@ -136,6 +137,22 @@ describe('los renglones de un letrero', () => {
           expect([0, suyos.length]).toContain(salen.length);
         }
         expect(enLaEstampa.toSorted()).toEqual(leidos.map(({ texto }) => texto).toSorted());
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it('miden lo que mide el más pequeño de los que hay, y no lo que mediría una casilla vacía', () => {
+    fc.assert(
+      fc.property(solido, pose, ventana, (uno, desde, donde) => {
+        const { mirada, letreros } = loQueSeLee({ metros: 1, solidos: [uno], pose: desde }, donde);
+        for (const suyos of Map.groupBy(letreros, grupoDe).values()) {
+          const solos = suyos.map((renglon) =>
+            altoDeLetra({ ...renglon, extremos: [renglon.centro] }, mirada),
+          );
+          for (const renglon of suyos)
+            expect(altoDeLetra(renglon, mirada)).toBeCloseTo(Math.min(...solos), 6);
+        }
       }),
       { numRuns: 300 },
     );

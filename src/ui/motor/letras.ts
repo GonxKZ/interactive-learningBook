@@ -1,5 +1,7 @@
 /** La letra impresa sobre las piezas: una lámina con todos los textos y un cuadro por cada uno. */
 import { LETRAS, LINEA_BASE, PARTE_DE_LETRA } from '#dominio/grabado/letra.ts';
+import { EN_EL_BORDE } from '#dominio/grabado/renglones.ts';
+import type { Alcance } from '#dominio/grabado/renglones.ts';
 import { limitar, por, resta, suma } from '#dominio/montaje/algebra.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import type { Corta } from '#dominio/montaje/montaje.ts';
@@ -25,8 +27,8 @@ const ALTO_MINIMO = 8;
  * difumina la letra donde le hace falta un halo.
  */
 const HUECO = 24;
-/** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, su derecha y su alto, dónde se guarda su tinta y con qué renglones se lee. */
-const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3, 1, 4] as const;
+/** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, su derecha y su alto, dónde se guarda su tinta y los textos del borde de su grupo, de dos en dos. */
+const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3, 1, 4, 4, 4] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
 const VERTICES = [0, 1, 2, 0, 2, 3] as const;
 /** Dónde está un renglón en la lámina, lo que se le guarda a lo ancho y lo que ocupa de verdad. */
@@ -52,6 +54,10 @@ export interface Tramo {
 }
 
 const claveDe = (texto: string, letra: 'interfaz' | 'codigo'): string => `${letra}/${texto}`;
+
+/** Los del borde de un grupo, hasta llenar el sitio que tienen en cada vértice: si son menos, se repite el primero. */
+const alCompleto = (alcance: Alcance): Alcance =>
+  Array.from({ length: EN_EL_BORDE }, (_, i) => alcance[i] ?? alcance[0] ?? [0, 0]);
 const luzDe = ({ solido, ahora }: Vivo): number => (solido.material === 'dato' ? 1 : (ahora[LUZ] ?? 0));
 
 export class Letras {
@@ -218,9 +224,7 @@ export class Letras {
     const holgura = (sobra: number): number =>
       debajo ? limitar(sobra / cuerpo + medio - mitad, 0, HOLGURA_DE_LETRA) : asoma;
     const [origen, alLado, enfrente, encima] = letrero.esquinas;
-    const { alcance } = letrero;
-    const [aLoAncho, aLoAlto] = [cuerpo * medio, -cuerpo / 2];
-    const renglones = alcance.map((cuanto, i) => cuanto / (i < 2 ? aLoAncho : aLoAlto));
+    const borde = alCompleto(letrero.alcance).flatMap(([x, z]) => [x / (cuerpo * medio), (-2 * z) / cuerpo]);
     const comunes = [
       ...(vivo.solido.aparte ?? [0, 0, 0]),
       vivo.puesto,
@@ -247,7 +251,7 @@ export class Letras {
         0.5,
         ...entero,
         memoria,
-        ...renglones,
+        ...borde,
       ];
     };
     const [x0, x1] = [-mitad - holgura(izquierda), mitad + holgura(derecha)];

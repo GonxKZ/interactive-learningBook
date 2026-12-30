@@ -5,7 +5,7 @@
  * aparece crece donde está. Cada número va con su resorte, así que se puede cambiar de idea a mitad de camino.
  */
 import { evaluar, crearResorte } from '#dominio/fisica/resorte.ts';
-import { alcances } from '#dominio/grabado/renglones.ts';
+import { alcances, SOLO } from '#dominio/grabado/renglones.ts';
 import type { Alcance } from '#dominio/grabado/renglones.ts';
 import { cuaternion, girar, limitar, por, resta, suma } from '#dominio/montaje/algebra.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
@@ -641,7 +641,7 @@ export class NivelVivo {
             impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],
             normal: girar([0, 1, 0], q),
-            alcance: hastaDonde[i] ?? [0, 0, 0, 0],
+            alcance: hastaDonde[i] ?? SOLO,
             sobra: loQueSobra(solido, impreso),
           },
         });

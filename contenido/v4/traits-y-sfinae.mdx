@@ -65,11 +65,11 @@ Las otras respuestas también son exactas:
 
 <Instrumento id="ins-consultor-de-rasgos" escena="donde-esta-el-const" />
 
-Una pregunta se fija en lo de fuera y no pasa de ahí, aunque casi todas se saltan un `const`. Si lo de fuera es una referencia, hablan de ella:
+Una pregunta se fija en lo de fuera y no pasa de ahí. A casi todas les da igual que haya un `const` delante, y `std::is_integral_v<int const>` contesta que sí, pero si lo de fuera es una referencia, hablan de ella:
 
 <Instrumento id="ins-consultor-de-rasgos" escena="con-una-referencia" />
 
-Las dos primeras de la tabla se dan mucho en plantillas con un parámetro `T&&`, donde `T` puede ser una referencia (<C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>). Se arregla quitando la referencia antes de preguntar, con algo que está en el apartado siguiente.
+Las dos primeras de la tabla se dan mucho en plantillas con un parámetro `T&&`, donde `T` puede ser una referencia (<C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>). Se arregla quitando la referencia antes de preguntar, y para eso está `std::remove_cvref_t`, que viene más abajo.
 
 ### El tipo tiene que estar entero
 
@@ -79,7 +79,7 @@ De una clase se puede decir primero que existe y, más abajo, lo que lleva dentr
 
 <Salida ejemplo="traits-y-sfinae/enganos" paso="antes-clang" />
 
-Hay dos errores. El primero es de la línea 5, que pregunta antes de tiempo, y el segundo, de la 11, que con la clase ya entera tendría que contestar que sí y no lo hace. Una plantilla se rellena una sola vez para cada tipo y lo que sale se guarda, así que la línea 11 se encuentra con la respuesta estropeada de la 5. En un programa grande, la que pregunta antes de tiempo puede estar en una cabecera, y la que falla, en otro archivo.
+Hay dos errores. El primero es de la línea 5, que pregunta antes de tiempo, y el segundo, de la 11, que con la clase ya entera tendría que contestar que sí y no lo hace. En cada archivo, una plantilla de clase se rellena una sola vez para cada tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.4.1, párr. 7" /> y lo que sale se guarda, así que la línea 11 se encuentra con la respuesta estropeada de la 5. Ninguno de los dos está asegurado, porque preguntar antes de tiempo es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.2, párr. 5" /> y el compilador podría no decir nada.
 
 ## Tipos que salen de otros
 
@@ -298,12 +298,14 @@ Al cambiarlo de sitio se ve que cuentan dos cosas, cuándo se rellena ese trozo 
 |---|---|---|
 | En la lista de la plantilla, en lo que devuelve o en un parámetro | Al buscar a quién llamar | Se retira |
 | Con un `requires` | Al buscar, en cuanto se sabe el tipo | Se retira |
-| En una clase que hay que hacer para seguir | Al buscar, pero ya fuera de la declaración | No compila |
-| En un valor por defecto, en un `noexcept` o en el cuerpo | Cuando la plantilla ya ha ganado | No compila |
+| Con un `static_assert`, en una clase que hay que hacer para seguir | Al buscar, pero ya fuera de la declaración | No compila |
+| En esa misma clase, si con un tipo pequeño sale vacía | Al buscar, cuando se le pide lo que no tiene | Se retira |
+| En un valor por defecto | Cuando la plantilla ya ha ganado, y solo si hace falta | No compila, y con `medir(7, 3)` sí |
+| En un `noexcept` o en el cuerpo | Cuando la plantilla ya ha ganado | No compila |
 
 </Comparativa>
 
-En cualquiera de los tres sitios de la primera fila, una plantilla que no sirve se aparta sin molestar, y eso se puede provocar. Para que una función valga solo con ciertos tipos, basta con poner en uno de ellos algo que con los demás no exista.
+En cualquiera de los tres sitios de la primera fila, una plantilla que no sirve se aparta sin molestar, y eso se puede provocar. Para que una función valga solo con ciertos tipos, basta con poner en uno de esos sitios algo que los demás tipos no tengan.
 
 ## Fallar a propósito
 
@@ -392,6 +394,22 @@ En la línea 7 hay un segundo hueco, `typename = void`, que nadie rellena y que 
 
 Quien pregunta escribe un solo tipo, y el otro lo pone el valor por defecto, así que la pregunta es por `TieneClear<std::string, int>`. La especialización vale para un texto y `void`, que es lo que da `void_t`. No encaja, y se usa la general. Con `void` en los dos lados sí coinciden. El compilador no puede avisar, porque el programa está igual de bien escrito de las dos maneras, y por eso a un rasgo recién hecho se le pregunta por un tipo del que se sepa que tiene que decir que sí, y por otro del que se sepa que no.
 
+### Un rasgo hecho a mano no avisa si se le pregunta pronto
+
+Con `std::is_copy_constructible` y una `Carta` de la que solo se sabía el nombre salían dos errores. Con `TieneClear` no sale ninguno:
+
+<Codigo ejemplo="traits-y-sfinae/deteccion" archivo="pronto.cpp" resalta="10,12,15-17,19" />
+
+<Salida ejemplo="traits-y-sfinae/deteccion" paso="pronto" />
+
+En la línea 19 la clase ya está entera y tiene su `clear`, y aun así se contesta que no. La respuesta es de la línea 12. Allí no se podía escribir `x.clear()`, porque de `Carta` no se sabía nada, y la especialización se retiró como con cualquier tipo que no lo tenga. `TieneClear<Carta>` quedó hecha con un `false` dentro, que es lo que la línea 19 se encuentra. Sin la 12, el programa escribe `true`. <Epi c="observacion">Ni GCC 15 ni Clang 21 avisan, tampoco con `-Wall -Wextra`.</Epi>
+
+En un programa grande cuesta encontrarlo, porque la primera pregunta puede estar en una cabecera que no ha escrito quien se topa con el `false`. Para que el rasgo proteste, la plantilla general puede pedir el tamaño del tipo, que solo se sabe cuando la clase está entera:
+
+<Codigo ejemplo="traits-y-sfinae/deteccion" archivo="entera.cpp" resalta="4-7,12" />
+
+<Salida ejemplo="traits-y-sfinae/deteccion" paso="entera-clang" />
+
 ### Preguntar también puede parar la compilación
 
 `probar` e `intentar` hacen la misma pregunta, si a una función se la puede llamar con lo que les han dado. Una pregunta por `dicho` y la otra, por `callado`:
@@ -475,7 +493,7 @@ Lo que depende de `N`, que son las preguntas, las divisiones y las llamadas, se 
 
 Son las que saldrían a lápiz. Un cuadrado da x², otro da x⁴, con una x más se llega a x⁵ y con el último cuadrado, a x¹⁰.
 
-Con una función corriente a la que se le pasa el 10, que todo lo demás desaparezca depende de lo que decida el optimizador:
+Si el 10 se le pasa a una función corriente, lo demás desaparece o no según lo que decida el optimizador:
 
 <Codigo ejemplo="traits-y-sfinae/cuentas" archivo="corriente.cpp" resalta="1-8,10" />
 
@@ -531,7 +549,7 @@ No nombra la línea 7. Nombra una de dentro de la biblioteca, que resta dos iter
 
 <Salida ejemplo="traits-y-sfinae/dentro" paso="ranges" />
 
-Con GCC no es más corto que el otro. Con Clang sí, 24 líneas en vez de 38. En los dos cambia por dónde empieza.
+Con GCC no es más corto que el otro, y con Clang baja de 38 líneas a 24, pero en los dos cambia por dónde empieza.
 
 El segundo caso es un `doble` para enteros al que alguien le da un texto:
 

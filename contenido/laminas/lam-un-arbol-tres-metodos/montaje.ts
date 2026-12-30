@@ -77,7 +77,8 @@ const LETRAS = 16;
 
 /** Un apunte es tan largo como el trozo de texto del que habla. */
 function peg({ linea, tiras, encendidas, corre }: Estado): readonly Solido[] {
-  const mas: Mas = { aparte: [0, 1.4, 0], turno: 0.2 };
+  // Al levantarse se adelanta, para no tapar los números del texto.
+  const mas: Mas = { aparte: [0, 1.4, 1.3], turno: 0.2 };
   const suyas = linea.apuntes.slice(0, tiras).map(({ regla, desde, hasta }, i) => {
     const largo = (hasta ?? desde + 1) - desde;
     const cabe = hasta !== null && largo > 1;

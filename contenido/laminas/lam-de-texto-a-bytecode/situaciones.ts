@@ -110,7 +110,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     hasta('entre cero', 'texto'),
     hasta('entre cero', 'con la cuenta', ['tira-2', 'tira-3', 'tira-4']),
     compilado('entre cero', ['tamano-de-pila']),
-    compilado('entre cero', ['bytes-4', 'tira-de-4'], { pila: ['7', '2', '0'] }),
+    compilado('entre cero', ['bytes-4'], { pila: ['7', '2', '0'] }),
     compilado('entre cero', ['marca'], { pila: ['7', '2', '0'], senala: { linea: 2, de: 11, a: 16 } }),
   ],
 
@@ -235,7 +235,7 @@ export const estadoDelPaso = pasosDe<Estado>({
   ],
   'en-el-mismo-segundo': [
     hasta('como está', 'texto', ['trozo', 'hora'], { pone: 'con un 4', hora: HORA, guardado: HORA }),
-    deSiempre(['seis', 'trozo'], { desde: 'objeto', pone: 'con un 4', hora: HORA }),
+    deSiempre(['seis'], { desde: 'objeto', pone: 'con un 4', hora: HORA }),
     hasta('como está', 'texto', ['hora-guardada'], {
       pone: 'con un 4',
       hora: '10:37:02',

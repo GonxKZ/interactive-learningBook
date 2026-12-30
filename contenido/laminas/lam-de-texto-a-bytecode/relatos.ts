@@ -23,19 +23,19 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`mitad.py` son cuatro renglones y 66 letras, contando los espacios y los finales de línea. Dentro hay una función que mira si un número es mayor que otro. Para poder ejecutarla, CPython [la pasa por cinco etapas](caso:todas), y lo que sale de la última son 38 bytes y unas tablas.{compilador «Abstract»}',
+          '`mitad.py` son cuatro renglones y 66 letras, contando los espacios y los finales de línea, con una función que devuelve la mitad de un número si es mayor que 6 y un 0 si no lo es. Para poder ejecutarla, CPython [la pasa por cinco etapas](caso:todas), y lo que sale de la última son 38 bytes y unas tablas.{compilador «Abstract»}',
         ],
       },
       {
         titulo: 'Cuándo se compila',
         parrafos: [
-          'Basta con importarlo o con lanzarlo, y se compila el archivo entero antes de ejecutar su primera línea. A la función no la llama nadie todavía. El `def` guarda su código con el nombre `mitad`, y hasta que alguien escriba `mitad(7)` no se compara nada. Por eso hay errores que salen enseguida, como [unos dos puntos que faltan](caso:dos-puntos), y otros que esperan a la primera llamada, como [un nombre mal escrito](caso:otro-nombre).',
+          'Basta con importarlo o con lanzarlo, y se compila el archivo entero antes de ejecutar su primera línea. A la función no la llama nadie todavía, porque el `def` solo guarda su código con el nombre `mitad`, y hasta que alguien escriba `mitad(7)` no se compara nada. Por eso hay errores que salen enseguida, como [unos dos puntos que faltan](caso:dos-puntos), y otros que esperan a la primera llamada, como [un nombre mal escrito](caso:otro-nombre).',
         ],
       },
       {
         titulo: 'Un renglón que solo es para quien lee',
         parrafos: [
-          '[Un comentario](caso:un-comentario) no pasa de la primera etapa. Quien corta el texto se lo salta, y a partir de ahí nadie sabe que existía, así que los 38 bytes son los mismos. Lo único que cambia es un byte de [la tabla de líneas](lineas), que era `d8` y ahora es `e0`, porque el `if` ha bajado de la línea 2 a la 3. Por muchos comentarios que haya, la función tarda lo mismo.',
+          '[Un comentario](caso:un-comentario) no pasa de la primera etapa, porque quien corta el texto se lo salta y a partir de ahí nadie sabe que existía. Los 38 bytes son los mismos, y la función tarda lo mismo por muchos que se le pongan. Lo único que cambia es un byte de [la tabla de líneas](lineas), que era `d8` y ahora es `e0`, porque el `if` ha bajado de la línea 2 a la 3.',
         ],
       },
       {
@@ -51,7 +51,7 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cinco letras, contando los dos espacios, que van de la columna 11 a la 16. Para comprobarlo con la regla de arriba hacen falta dos costumbres de Python. La primera columna es la 0, y la del final es la primera que ya se queda fuera.',
+          'Cinco letras, contando los dos espacios, que van de la columna 11 a la 16. Para comprobarlo con la regla de arriba hay que conocer dos costumbres de Python, que la primera columna es la 0 y que la del final es la primera que ya se queda fuera.',
         ],
       },
       {
@@ -63,13 +63,13 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Escribir el 6 no ahorra nada',
         parrafos: [
-          '[Con el resultado puesto a mano](caso:un-seis-a-mano) salen las mismas doce instrucciones, en los mismos 38 bytes. Solo es distinta [la constante que sobra](constantes), un 6 donde había un 2. Así que se puede escribir `24 * 60 * 60` en lugar de 86400, que se ve de dónde sale y le cuesta lo mismo al programa.',
+          '[Con el resultado puesto a mano](caso:un-seis-a-mano) salen las mismas doce instrucciones, en los mismos 38 bytes, y solo es distinta [la constante que sobra](constantes), un 6 donde había un 2. Por eso se puede escribir `24 * 60 * 60` en lugar de 86400 sin que el programa lo note, y quien lo lea verá de dónde sale.',
         ],
       },
       {
         titulo: 'Una cuenta que no se puede hacer',
         parrafos: [
-          '[Con `2 / 0`](caso:entre-cero) el compilador prueba, le da un error, y deja las tres instrucciones como estaban sin decir nada. Dividir entre cero es algo que le pasa a un programa mientras se ejecuta, y quien lo escribió puede haberlo metido en un `try` precisamente para recogerlo. El mensaje, `ZeroDivisionError: division by zero`, sale la primera vez que se llama a la función.',
+          '[Con `2 / 0`](caso:entre-cero) el compilador prueba, le da un error y deja las tres instrucciones como estaban. No dice nada porque dividir entre cero es algo que le pasa a un programa mientras se ejecuta, y quien lo escribió puede haberlo metido en un `try` precisamente para recogerlo. El mensaje, `ZeroDivisionError: division by zero`, sale la primera vez que se llama a la función.',
         ],
       },
     ],
@@ -85,7 +85,7 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las que no se ven en el archivo',
         parrafos: [
-          'Detrás de cada renglón hay un `↵`, que dice que la línea se ha acabado. En Python hace falta, porque una instrucción termina donde termina su línea. El `∎` es el final del archivo, y las flechas que van hacia los lados son [del sangrado](sangrado). Con ellas, del primer renglón salen siete piezas, del segundo nueve, y seis de cada uno de los otros dos.',
+          'Detrás de cada renglón hay un `↵`, que dice que la línea se ha acabado, y en Python hace falta porque una instrucción termina donde termina su línea. El `∎` es el final del archivo, y las flechas que van hacia los lados son [del sangrado](sangrado). Con ellas, del primer renglón salen siete piezas, del segundo nueve, y seis de cada uno de los otros dos.',
         ],
       },
       {
@@ -97,7 +97,7 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un texto que no se acaba',
         parrafos: [
-          '[Con una comilla de más](caso:una-comilla) delante del 2 empieza un texto, y los textos duran hasta la comilla siguiente. En ese renglón no hay otra. Se llega al final con once piezas cortadas y ahí se deja, con el mensaje `unterminated string literal (detected at line 2)`, que quiere decir que hay un texto sin cerrar.',
+          '[Con una comilla de más](caso:una-comilla) delante del 2 empieza un texto, y los textos duran hasta la comilla siguiente. Como en ese renglón no hay otra, se llega al final con once piezas cortadas y ahí se deja, con el mensaje `unterminated string literal (detected at line 2)`, que quiere decir que hay un texto sin cerrar.',
         ],
       },
       {
@@ -113,19 +113,19 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En C o en Java, lo que va dentro de un `if` se mete entre llaves. En Python se escribe más a la derecha, y quien corta el texto convierte esos espacios en dos marcas, `→` donde se entra y `←` donde se sale. En `mitad` se entra dos veces, una por la función y otra por el `if`, y se sale otras dos.',
+          'En C o en Java, lo que va dentro de un `if` se mete entre llaves, y en Python se escribe más a la derecha. Quien corta el texto convierte esos espacios en dos marcas, `→` donde se entra y `←` donde se sale. En `mitad` se entra dos veces, una por la función y otra por el `if`, y se sale otras dos.',
         ],
       },
       {
         titulo: 'Una lista de columnas abiertas',
         parrafos: [
-          'Empieza con un 0. El `if` está en la columna 4, que es más, así que se apunta el 4 y se pone una `→`. Con el `return` de dentro pasa lo mismo, y en la lista ya hay 0, 4 y 8. El otro `return` vuelve a la 4. Se borra el 8, se pone una `←`, y como lo último que queda es justo un 4, se sigue. Al acabarse el archivo se borra también el 4, y de ahí sale la flecha que hay antes del final.{letras «Indentation»}',
+          'Para saber cuándo toca poner cada una se lleva una lista, que empieza con un 0. El `if` está en la columna 4, que es más, así que se apunta el 4 y se pone una `→`, y con el `return` de dentro pasa lo mismo, de modo que en la lista ya hay 0, 4 y 8. El otro `return` vuelve a la 4. Se borra el 8, se pone una `←` y, como lo último que queda es justo un 4, se sigue. Al acabarse el archivo se borra también el 4, y de ahí sale la flecha que hay antes del final.{letras «Indentation»}',
         ],
       },
       {
-        titulo: 'Dos fallos que ven dos distintos',
+        titulo: 'Dos fallos que saltan en dos etapas',
         parrafos: [
-          '[Sin sangrar el `return` de dentro](caso:sin-sangrar) el texto se corta bien, porque la columna 4 ya estaba abierta. Quien protesta es [el árbol](arbol), que detrás de los dos puntos esperaba una `→`. [Con dos espacios delante del último](caso:a-medio-sangrar) no se llega al árbol. Se borran el 8 y el 4 buscando un 2, y lo que queda en la lista es un 0.',
+          '[Sin sangrar el `return` de dentro](caso:sin-sangrar) el texto se corta bien, porque la columna 4 ya estaba abierta, y quien protesta es [el árbol](arbol), que detrás de los dos puntos esperaba una `→`. [Con dos espacios delante del último](caso:a-medio-sangrar) no se llega al árbol, porque al cortar se borran el 8 y el 4 buscando un 2, y lo que queda en la lista es un 0.',
         ],
       },
       {
@@ -147,7 +147,7 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De dónde sale la forma',
         parrafos: [
-          'De la gramática de Python, que es una lista de reglas con lo que puede ir en cada sitio. La de la comparación pide una cuenta a cada lado, y la de la multiplicación está varias reglas más adentro, de modo que cuando se llega al `>` las tres piezas de `2 * 3` ya están cogidas.{gramatica reglas `comparison` y `term`}',
+          'Python tiene una gramática, que es una lista de reglas con lo que puede ir en cada sitio. La de la comparación pide una cuenta a cada lado, y la de la multiplicación está varias reglas más adentro, de modo que cuando se llega al `>` las tres piezas de `2 * 3` ya están cogidas.{gramatica reglas `comparison` y `term`}',
         ],
       },
       {
@@ -159,7 +159,7 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De 28 piezas, 13 nodos',
         parrafos: [
-          'Los paréntesis, los dos puntos, los finales de línea y las flechas no suben. Servían para saber qué va dentro de qué, y eso ahora lo dicen las ramas. Los dos `return` cuelgan de sitios distintos, uno del `if` y otro de la función, y ya no importa con cuántos espacios estuvieran escritos.',
+          'Los paréntesis, los dos puntos, los finales de línea y las flechas no suben, porque servían para saber qué va dentro de qué, y eso ahora lo dicen las ramas. Los dos `return` cuelgan de sitios distintos, uno del `if` y otro de la función, y ya no importa con cuántos espacios estuvieran escritos.',
         ],
       },
       {
@@ -181,7 +181,7 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En `x * 2 * 3` no hay ninguno así',
         parrafos: [
-          '[Las multiplicaciones seguidas se agrupan de izquierda a derecha](caso:la-x-delante). El primer asterisco junta la `x` con el 2, y el segundo, lo que haya salido con el 3, y en ningún nodo hay dos números solos. Cada llamada multiplica dos veces y la función ocupa 68 bytes. Escrito `2 * 3 * x`, el 2 y el 3 quedan juntos, su cuenta se puede hacer al compilar, y son 54.',
+          '[Las multiplicaciones seguidas se agrupan de izquierda a derecha](caso:la-x-delante). El primer asterisco junta la `x` con el 2, y el segundo, lo que haya salido con el 3, así que en ningún nodo hay dos números solos, cada llamada multiplica dos veces y la función ocupa 68 bytes. Escrito `2 * 3 * x`, el 2 y el 3 quedan juntos, su cuenta se puede hacer al compilar, y son 54.',
         ],
       },
       {
@@ -215,7 +215,7 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que cambia después',
         parrafos: [
-          'Las variables de la función [van por número](variables), y leer una son dos bytes. Los nombres de fuera [se buscan](de-fuera), y detrás de la instrucción se dejan cuatro parejas de bytes para que el intérprete apunte dónde encontró el suyo. Con la `y`, la función pasa de 38 bytes a 46.',
+          'Las variables de la función [van por número](variables), y para leer una bastan dos bytes. Los nombres de fuera [se buscan](de-fuera), y detrás de la instrucción se dejan cuatro parejas de bytes para que el intérprete apunte dónde encontró el suyo. Con la `y`, la función pasa de 38 bytes a 46.',
         ],
       },
     ],
@@ -239,13 +239,13 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Escrita sin ahorrar',
         parrafos: [
-          'Pone un 2, pone un 3 y multiplica, aunque vaya a dar siempre 6. Después de comparar pregunta si lo que ha salido es verdad, y delante del `return 0` deja un `NOP`, que es una instrucción que no hace nada. Para no escribir lo que sobra habría que estar pensando en todo a la vez. Es más fácil escribirlo así y dejar que [la etapa siguiente](grafo) quite lo que no haga falta.',
+          'Pone un 2, pone un 3 y multiplica, aunque vaya a dar siempre 6. Después de comparar pregunta si lo que ha salido es verdad, y delante del `return 0` deja un `NOP`, que es una instrucción que no hace nada. Para no escribir lo que sobra habría que estar pensando en todo a la vez, y es más fácil escribirlo así y dejar que [la etapa siguiente](grafo) quite lo que no haga falta.',
         ],
       },
       {
         titulo: 'Las que no salen del archivo',
         parrafos: [
-          '`RESUME` está al principio de todas las funciones, y no toca ningún dato. En ella hace el intérprete sus comprobaciones antes de empezar.{instruccion `RESUME`} Las dos del final [devuelven `None`](bloque-muerto), por si la función se acaba sin haber llegado a un `return`.',
+          '`RESUME` está al principio de todas las funciones y no toca ningún dato, porque es donde el intérprete hace sus comprobaciones antes de empezar.{instruccion `RESUME`} Las dos del final [devuelven `None`](bloque-muerto), por si la función se acaba sin haber llegado a un `return`.',
         ],
       },
     ],
@@ -277,7 +277,7 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`POP_JUMP_IF_FALSE` coge de la pila la respuesta de la comparación. Si es que no, se sigue por la fila a la que lleva la flecha, que es la 12 contando desde 0. Si es que sí, por la de debajo.',
+          '`POP_JUMP_IF_FALSE` coge de la pila la respuesta de la comparación. Si es que no, se sigue por la fila a la que lleva la flecha, que es la 12 contando desde 0, y si es que sí, por la de debajo.',
         ],
       },
       {
@@ -311,7 +311,7 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para qué se corta',
         parrafos: [
-          'Para juntar dos instrucciones seguidas hay que estar seguro de que quien llega a la segunda ha pasado por la primera. Dentro de un bloque lo es. Si a la segunda se pudiera llegar con un salto, a quien viniera por ahí le faltaría lo que hacía la otra.',
+          'Para juntar dos instrucciones seguidas hace falta que quien llega a la segunda haya pasado siempre por la primera, y dentro de un bloque es así. Si a la segunda se pudiera llegar con un salto, a quien viniera por ahí le faltaría lo que hacía la otra.',
         ],
       },
       {
@@ -351,7 +351,7 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una que se añade y no hace nada',
         parrafos: [
-          '`NOT_TAKEN` está en el camino de quien no salta. No calcula nada. Sirve para que un programa que vigile a este, como un depurador, se entere de por cuál de los dos lados se ha ido.{instruccion `NOT_TAKEN`}',
+          '`NOT_TAKEN` no calcula nada. Está en el camino de quien no salta, y gracias a ella un programa que vigile a este, como un depurador, se entera de por cuál de los dos lados se ha ido.{instruccion `NOT_TAKEN`}',
         ],
       },
     ],
@@ -361,7 +361,7 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En esta etapa, que es la cuarta, aparece el 6. El compilador ha encontrado dos instrucciones que ponen un número y, justo detrás, una que los multiplica, y ha hecho él la cuenta.',
+          'En esta etapa, que es la cuarta, aparece el 6, porque el compilador ha encontrado dos instrucciones que ponen un número y, justo detrás, una que los multiplica, y ha hecho él la cuenta.',
         ],
       },
       {
@@ -407,13 +407,13 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Aquí no había nada que adelantar',
         parrafos: [
-          'También hay un 2, pero al otro lado está la `x`. Lo que se arregla es la manera de ponerlos. La `x` se toma [prestada](bloque-condicion), y el 2, que se cogía de una tabla, va [dentro de su instrucción](seis).',
+          'También hay un 2, pero al otro lado está la `x`, y lo único que se arregla es la manera de ponerlos. La `x` se toma [prestada](bloque-condicion), y el 2, que se cogía de una tabla, va [dentro de su instrucción](seis).',
         ],
       },
       {
         titulo: 'Un bloque que puede no estar',
         parrafos: [
-          '[Con un `if 0:`](caso:si-nunca) desaparece entero. No es que el intérprete se lo salte en cada llamada. Sus instrucciones no llegan a escribirse, y el `return x / 2` queda solo en el archivo.',
+          '[Con un `if 0:`](caso:si-nunca) desaparece entero. El intérprete no tiene que saltárselo en cada llamada, porque sus instrucciones no llegan a escribirse, y el `return x / 2` queda solo en el archivo.',
         ],
       },
     ],
@@ -423,13 +423,13 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Aquí vienen los que saltan. Pone un 0 y lo devuelve. Con un 5 se ejecutan siete de las doce instrucciones, y con un 7, diez.',
+          'Aquí llega quien salta, y lo único que se hace es poner un 0 y devolverlo. Con un 5 se ejecutan siete de las doce instrucciones, y con un 7, diez.',
         ],
       },
       {
         titulo: 'El 6 también salta',
         parrafos: [
-          'Se pregunta si la `x` es mayor, y 6 no es mayor que 6. `mitad(6)` da 0, mientras que `mitad(6.5)` da 3.25. Si se quisiera que el 6 entrara, habría que haber escrito `>=`.',
+          'Se pregunta si la `x` es mayor, y 6 no es mayor que 6, así que `mitad(6)` da 0, mientras que `mitad(6.5)` da 3.25. Para que el 6 entrara habría que haber escrito `>=`.',
         ],
       },
       {
@@ -457,7 +457,7 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué está apartado',
         parrafos: [
-          'Encima hay un `return 0`, que ya se ha ido de la función, y ningún salto trae hasta aquí. [Al empezar a arreglar](caso:arreglar) es lo primero que se quita. A las instrucciones a las que no se puede llegar se les llama código muerto.',
+          'Encima hay un `return 0`, que ya se ha ido de la función, y ningún salto trae hasta aquí, de modo que [al empezar a arreglar](caso:arreglar) es lo primero que se quita. A las instrucciones a las que no se puede llegar se las llama código muerto.',
         ],
       },
       {
@@ -469,7 +469,7 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se mira el camino y no la condición',
         parrafos: [
-          'En un `if x > 6 and x < 3:` no entra ningún número, y lo de dentro se compila igual que lo demás. El compilador solo sabe por dónde se va cuando delante del salto hay un valor fijo, como en [el `if 0:`](caso:si-nunca).',
+          'En un `if x > 6 and x < 3:` no entra ningún número, y aun así lo de dentro se compila igual que lo demás, porque el compilador solo sabe por dónde se va cuando delante del salto hay un valor fijo, como en [el `if 0:`](caso:si-nunca).',
         ],
       },
     ],
@@ -493,13 +493,13 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Uno solo para todas las llamadas',
         parrafos: [
-          'Mil llamadas usan el mismo objeto de código. Lo que es de cada una, como lo que vale su `x` o lo que tiene en la pila, va en otro sitio, que se hace al llamar y se deshace al volver.',
+          'Mil llamadas usan el mismo objeto de código, y lo que es de cada una, como lo que vale su `x` o lo que tiene en la pila, va en otro sitio, que se hace al llamar y se deshace al volver.',
         ],
       },
       {
         titulo: 'No se puede cambiar, pero cambia',
         parrafos: [
-          'Desde un programa no hay forma de escribir en sus bytes. El intérprete sí lo hace. Apunta cosas en [los huecos](huecos) y cambia unas instrucciones por otras más rápidas mientras las ejecuta, y esos cambios no cuentan cuando se comparan dos objetos de código.{codigo introducción}',
+          'Python no da ninguna manera de cambiarle los bytes desde un programa, pero el intérprete sí escribe en ellos. Mientras los ejecuta va apuntando cosas en [los huecos](huecos) y poniendo unas instrucciones más rápidas en lugar de otras, y esos cambios no cuentan cuando se comparan dos objetos de código.{codigo introducción}',
         ],
       },
     ],
@@ -527,7 +527,7 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un dato de más de un byte',
         parrafos: [
-          'Con un byte se llega a 255. Si hace falta un número mayor, delante se pone otra instrucción, `EXTENDED_ARG`, que lleva los bits que faltan. Puede haber hasta tres seguidas, y entonces el dato son cuatro bytes.{interprete «Instruction decoding»} Donde antes se nota es en [los saltos largos](salto-contado).',
+          'Con un byte se llega a 255, y si hace falta un número mayor, delante se pone otra instrucción, `EXTENDED_ARG`, que lleva los bits que faltan. Puede haber hasta tres seguidas, y entonces el dato son cuatro bytes.{interprete «Instruction decoding»} Donde antes se nota es en [los saltos largos](salto-contado).',
         ],
       },
     ],
@@ -543,17 +543,17 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Va dentro de la instrucción',
         parrafos: [
-          'Los números del 0 al 255 caben en el byte del dato, y para esos no hace falta ninguna tabla.{instruccion `LOAD_SMALL_INT`} Al ejecutarla tampoco se fabrica nada. CPython tiene hechos de antemano los objetos de los números pequeños, y la instrucción pone en la pila el 6 que ya existe.{ejecuta `LOAD_SMALL_INT`}',
+          'Los números del 0 al 255 caben en el byte del dato, y para esos no hace falta ninguna tabla.{instruccion `LOAD_SMALL_INT`} Al ejecutarla tampoco se fabrica nada, porque CPython tiene hechos de antemano los objetos de los números pequeños y la instrucción pone en la pila el 6 que ya existe.{ejecuta `LOAD_SMALL_INT`}',
         ],
       },
       {
         titulo: 'Los que se quedan fuera',
         parrafos: [
-          '[El 300 de `100 * 3`](caso:cien-por-tres) tiene que ir a [la tabla](constantes). También los negativos, aunque sean pequeños, porque el byte empieza a contar en 0. Con `x > -6` la instrucción es `LOAD_CONST`.',
+          '[El 300 de `100 * 3`](caso:cien-por-tres) tiene que ir a [la tabla](constantes), y también los negativos, aunque sean pequeños, porque el byte empieza a contar en 0. Con `x > -6` la instrucción es `LOAD_CONST`.',
         ],
       },
       {
-        titulo: 'Un 6 que ya no pone en el archivo',
+        titulo: 'Un 6 que ya no está en el archivo',
         parrafos: [
           'Si alguien cambia el 3 por un 4 y [CPython no se da cuenta](caso:en-el-mismo-segundo), aquí sigue habiendo un 6, y con él se compara. Lo que se ejecuta son los bytes, y el archivo solo cuenta cuando se compila.',
         ],
@@ -571,19 +571,19 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sitio para apuntar',
         parrafos: [
-          'Las reserva el compilador y las usa el intérprete.{interprete «Inline cache entries»} La primera es un contador. Cuando llega a cero, el intérprete mira de qué tipo son los valores que están pasando por ahí, y si tiene una versión de la instrucción hecha para ellos, la cambia. En las demás parejas apunta lo que esa versión necesite.{interprete «Specialization»}',
+          'Las reserva el compilador y las usa el intérprete.{interprete «Inline cache entries»} La primera es un contador, y cuando llega a cero el intérprete mira de qué tipo son los valores que están pasando por ahí y, si tiene una versión de la instrucción hecha para ellos, la cambia. En las demás parejas apunta lo que esa versión necesite.{interprete «Specialization»}',
         ],
       },
       {
         titulo: 'Por qué cinco',
         parrafos: [
-          'La división gasta una en el contador, y las otras cuatro son ocho bytes, lo que mide una dirección de memoria. Hay una versión especial que guarda en ellas dónde está la ficha de su cuenta, con la función que la hace.{ejecuta `BINARY_OP_EXTEND`} Como los huecos tienen que medir lo mismo en todas las versiones de una instrucción, los llevan todas, los usen o no.{interprete «Inline cache entries»}',
+          'La división gasta una en el contador, y las otras cuatro son ocho bytes, lo que mide una dirección de memoria. Hay una versión especial que guarda en ellas la dirección de una ficha, y en la ficha está la función que hace esa cuenta.{ejecuta `BINARY_OP_EXTEND`} Como los huecos tienen que medir lo mismo en todas las versiones de una instrucción, los llevan todas, los usen o no.{interprete «Inline cache entries»}',
         ],
       },
       {
         titulo: 'En el disco, a cero',
         parrafos: [
-          'En el archivo [se guardan](guardado) vacíos. Un número de 16 bits se escribe con sus dos bytes en un orden o en el otro según el procesador, y el archivo tiene que valer para todos. Los contadores se ponen al leerlo.{codigo introducción}',
+          'En el archivo [se guardan](guardado) vacíos, porque un número de 16 bits se escribe con sus dos bytes en un orden o en el otro según el procesador, y el archivo tiene que valer para todos. Los contadores se ponen al leerlo.{codigo introducción}',
         ],
       },
       {
@@ -611,7 +611,7 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuánto falta, y no adónde se va',
         parrafos: [
-          'Hasta Python 3.10, el dato decía a qué instrucción se iba, contando desde el principio de la función. Desde la 3.11 dice cuánto falta para llegar.{instruccion `POP_JUMP_IF_FALSE`} Es un número más pequeño, y con él es más fácil que baste un byte.',
+          'Hasta Python 3.10, el dato decía a qué instrucción se iba, contando desde el principio de la función. Desde la 3.11 dice cuánto falta para llegar,{instruccion `POP_JUMP_IF_FALSE`} que es un número más pequeño, y así es más fácil que quepa en un byte.',
         ],
       },
       {
@@ -633,7 +633,7 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué no se tira',
         parrafos: [
-          'Al acabar los arreglos se quitan de la lista las constantes que han dejado de hacer falta, menos la primera. Una función puede empezar con un texto que explique qué hace, y ese texto es su primera constante. No lo lee ninguna instrucción y se tiene que conservar para la ayuda. El compilador no mira si lo que hay en esa casilla es un texto o un 2.{arreglos `remove_unused_consts`}',
+          'Al acabar los arreglos se quitan de la lista las constantes que han dejado de hacer falta, menos la primera. Una función puede empezar con un texto que explique qué hace, y ese texto, que es su primera constante, se tiene que conservar para la ayuda aunque no lo lea ninguna instrucción. El compilador no mira si lo que hay en esa casilla es un texto o un 2.{arreglos `remove_unused_consts`}',
         ],
       },
       {
@@ -661,7 +661,7 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para ejecutar no hace falta el nombre',
         parrafos: [
-          'En cada llamada se aparta una fila de casillas, una por variable, y la instrucción dice cuál. Nadie va buscando la letra `x`. Con `distancia_recorrida_en_metros` en su lugar salen los mismos 38 bytes, así que un nombre largo no hace más lenta la función.',
+          'En cada llamada se aparta una fila de casillas, una por variable, y la instrucción dice cuál, así que nadie va buscando la letra `x`. Con `distancia_recorrida_en_metros` en su lugar salen los mismos 38 bytes, y la función no es más lenta por usar un nombre largo.',
         ],
       },
       {
@@ -673,7 +673,7 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las que sobran también están',
         parrafos: [
-          'Una variable a la que se le da valor y que no se lee nunca tiene aquí su nombre, y entre las instrucciones, la que escribe en su casilla. El compilador no las quita.',
+          'Una variable a la que se le da valor y que no se lee nunca tiene aquí su nombre, y entre las instrucciones, la que escribe en su casilla, porque el compilador no quita ni una cosa ni la otra.',
         ],
       },
     ],
@@ -701,7 +701,7 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los campos también vienen aquí',
         parrafos: [
-          'En `p.x`, la `x` no es ninguna variable. Es el nombre de un campo de `p`, y hasta que se ejecute no se sabe si `p` lo tiene.',
+          'En `p.x`, la `x` es el nombre de un campo de `p`, y se apunta aquí porque hasta que se ejecute no se sabe si `p` lo tiene.',
         ],
       },
     ],
@@ -791,7 +791,7 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un cambio que no se nota',
         parrafos: [
-          'La hora se apunta en segundos. [Si se cambia el 3 por un 4 en el mismo segundo](caso:en-el-mismo-segundo) en que se había guardado, el archivo sigue midiendo 66 bytes, la hora es la misma, y se da por bueno lo de antes. En el archivo pone `2 * 4`, y `mitad(7)` da 3.5, como con un 6. A una persona no le da tiempo. A un programa que escribe archivos y los importa enseguida, sí. Se arregla guardándolo otra vez, porque la hora ya será distinta.',
+          'La hora se apunta en segundos. [Si se cambia el 3 por un 4 en el mismo segundo](caso:en-el-mismo-segundo) en que se había guardado, el archivo sigue midiendo 66 bytes, la hora es la misma, y se da por bueno lo de antes. En el archivo pone `2 * 4`, y `mitad(7)` da 3.5, como con un 6. A una persona no le da tiempo, pero a un programa que escribe archivos y los importa enseguida, sí. Se arregla guardándolo otra vez, porque la hora ya será distinta.',
         ],
       },
       {

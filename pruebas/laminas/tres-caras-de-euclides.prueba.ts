@@ -237,12 +237,12 @@ describe('contar con dos números', () => {
     expect(dice(1071, 462)).toEqual([
       'Se empieza con 1071 y 462. En la hoja, en la burbuja y en la memoria están los mismos dos números.',
       '`b` vale 462, que no es 0. Se puede dar la vuelta.',
-      '462 cabe 2 veces en 1071 y sobran 147. El programa guarda ese 147 en `resto`.',
+      '462 cabe dos veces en 1071 y sobran 147. El programa guarda ese 147 en `resto`.',
       'El 462 pasa a ser el primero y el 147, el segundo. El 1071 ya no hace falta.',
-      'Segunda vuelta. 147 cabe 3 veces en 462 y sobran 21. Quedan 147 y 21.',
-      'Tercera vuelta. 21 cabe 7 veces en 147 y no sobra nada. Quedan 21 y 0.',
+      'Segunda vuelta. 147 cabe tres veces en 462 y sobran 21. Quedan 147 y 21.',
+      'Tercera vuelta. 21 cabe siete veces en 147 y no sobra nada. Quedan 21 y 0.',
       '`b` vale 0 y no hay más vueltas. Con palabras se había visto ya, al no sobrar nada.',
-      'La respuesta es 21. 1071 entre 21 da 51 y 462 entre 21 da 22, sin que sobre nada.',
+      'La respuesta es 21, que cabe 51 veces en 1071 y 22 veces en 462 sin que sobre nada.',
     ]);
   });
 
@@ -252,6 +252,7 @@ describe('contar con dos números', () => {
     [12, -18, '12 entre −18 da 0 y el resto es 12.', 'El −18 pasa a ser el primero y el 12, el segundo.'],
     [-18, 9, '−18 entre 9 da −2 y no sobra nada.', 'El 9 pasa a ser el primero y el 0, el segundo.'],
     [7, 7, '7 cabe una vez en 7 y no sobra nada.', 'El 7 pasa a ser el primero y el 0, el segundo.'],
+    [12, 4, '4 cabe tres veces en 12 y no sobra nada. El programa guarda un 0', 'El 12 ya no hace falta.'],
   ])('con %i y %i, la primera vuelta', (a, b, division, despues) => {
     const [, , divide, pasa] = dice(a, b);
     expect(divide).toContain(division);
@@ -264,15 +265,22 @@ describe('contar con dos números', () => {
     [-6, 0, 'El dibujo y el programa contestan −6. El máximo común divisor es 6'],
     [12, -18, 'Contesta −6. El máximo común divisor es 6'],
     [21, 13, 'La respuesta es 1. Ningún número mayor divide a los dos.'],
+    [7, 7, 'La respuesta es 7. Los dos son el mismo número, y ninguno mayor que él puede dividirlo.'],
+    [0, 5, 'A 0 lo divide cualquier número, y el mayor de los que dividen a 5 es el propio 5.'],
+    [4, 12, 'La respuesta es 4, que cabe una vez en 4 y tres veces en 12 sin que sobre nada.'],
+    [
+      18,
+      -12,
+      'La respuesta es 6, que divide a los dos sin que sobre nada: 18 entre 6 da 3, y −12 entre 6 da −2.',
+    ],
   ])('con %i y %i, la respuesta', (a, b, contesta) => {
     expect(dice(a, b).at(-1)).toContain(contesta);
   });
 
-  it('de la décima vuelta en adelante, se dicen con su número', () => {
-    const vueltasDichas = dice(6765, 4181).filter((una) => /^(?:\p{L}+ vuelta|Vuelta \d+)\. /u.test(una));
-    expect(vueltasDichas.at(7)).toMatch(/^Novena vuelta\. /u);
-    expect(vueltasDichas.at(8)).toMatch(/^Vuelta 10\. /u);
-    expect(vueltasDichas.at(-1)).toMatch(/^Vuelta 18\. 1 cabe 2 veces en 2/u);
+  it('cada vuelta se dice con su nombre, también en la pareja que más da', () => {
+    const vueltasDichas = dice(4181, 6765).filter((una) => /^\p{L}+ vuelta\. /u.test(una));
+    expect(new Set(vueltasDichas.map((una) => una.split(' ')[0])).size).toBe(18);
+    expect(vueltasDichas.at(-1)).toMatch(/^Decimonovena vuelta\. 1 cabe dos veces en 2/u);
   });
 });
 
@@ -289,6 +297,14 @@ describe('los relatos', () => {
       expect([id, a.filter((otra) => !piezas.has(otra) || otra === id)]).toEqual([id, []]);
     expect([...piezas].filter((id) => !destinos.some(({ piezas: a }) => a.includes(id)))).toEqual([]);
     expect(new Set(destinos.flatMap(({ casos }) => casos))).toEqual(new Set(Object.keys(CASOS)));
+  });
+
+  it('entre dos cifras no hay un punto, que se leería como el de un decimal', () => {
+    const escrito = [
+      ...Object.values(CASOS).flatMap(({ pasos }) => pasos.map(({ texto }) => texto)),
+      ...Object.values(RELATOS).flatMap(({ apartados }) => apartados.flatMap(({ parrafos }) => parrafos)),
+    ];
+    expect(escrito.filter((uno) => /\d\. [`[]?−?\d/u.test(uno))).toEqual([]);
   });
 
   it('desde cada pieza se puede ver ocurrir algo', () => {

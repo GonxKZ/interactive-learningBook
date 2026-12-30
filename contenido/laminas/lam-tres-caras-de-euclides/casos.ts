@@ -106,19 +106,30 @@ const ORDINALES = [
   'Séptima',
   'Octava',
   'Novena',
+  'Décima',
+  'Undécima',
+  'Duodécima',
+  'Decimotercera',
+  'Decimocuarta',
+  'Decimoquinta',
+  'Decimosexta',
+  'Decimoséptima',
+  'Decimoctava',
+  'Decimonovena',
 ];
-const laVuelta = (cual: number): string => {
-  const suyo = ORDINALES[cual - 1];
-  return suyo === undefined ? `Vuelta ${n(cual)}` : `${suyo} vuelta`;
-};
+/** Con palabras: detrás viene un número, y «Vuelta 13. 21 cabe…» se leería 13,21. Con cuatro cifras no se pasa de 19. */
+const laVuelta = (cual: number): string => `${ORDINALES[cual - 1] ?? 'Otra'} vuelta`;
 
-/** «462 cabe 2 veces en 1071 y sobran 147». Con números negativos no hay nada que quepa: se dice la división. */
+const EN_LETRA = ['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+const veces = (cuantas: number): string =>
+  cuantas === 1 ? 'una vez' : `${EN_LETRA[cuantas - 2] ?? n(cuantas)} veces`;
+
+/** «462 cabe dos veces en 1071 y sobran 147». Con números negativos no hay nada que quepa: se dice la división. */
 function laDivision(a: number, b: number): string {
   const { cabe, sobra } = dividir(a, b);
   if (a < 0 || b < 0)
     return `${n(a)} entre ${n(b)} da ${n(cabe)} y ${sobra === 0 ? 'no sobra nada' : `el resto es ${n(sobra)}`}`;
-  const veces = cabe === 0 ? 'no cabe ninguna vez' : cabe === 1 ? 'cabe una vez' : `cabe ${n(cabe)} veces`;
-  return `${n(b)} ${veces} en ${n(a)} y ${sobra === 0 ? 'no sobra nada' : sobra === 1 ? 'sobra 1' : `sobran ${n(sobra)}`}`;
+  return `${n(b)} ${cabe === 0 ? 'no cabe ninguna vez' : `cabe ${veces(cabe)}`} en ${n(a)} y ${sobra === 0 ? 'no sobra nada' : sobra === 1 ? 'sobra 1' : `sobran ${n(sobra)}`}`;
 }
 
 /** Qué pareja queda después de la primera vuelta, y qué se ha ganado con ella. */
@@ -144,9 +155,15 @@ function laRespuesta([a, b]: Pareja, sale: number): string {
   if (b === 0) return sinDividir(a);
   if (sale < 0)
     return `Contesta ${n(sale)}. El máximo común divisor es ${n(-sale)}, y se ha quedado con el signo menos.`;
-  if (sale === 1) return 'La respuesta es 1. Ningún número mayor divide a los dos.';
+  const respuesta = `La respuesta es ${n(sale)}`;
+  if (sale === 1) return `${respuesta}. Ningún número mayor divide a los dos.`;
+  if (a === b) return `${respuesta}. Los dos son el mismo número, y ninguno mayor que él puede dividirlo.`;
+  if (a === 0)
+    return `${respuesta}. A 0 lo divide cualquier número, y el mayor de los que dividen a ${n(b)} es el propio ${n(b)}.`;
   const [enA, enB] = [dividir(a, sale), dividir(b, sale)];
-  return `La respuesta es ${n(sale)}. ${n(a)} entre ${n(sale)} da ${n(enA.cabe)} y ${n(b)} entre ${n(sale)} da ${n(enB.cabe)}, sin que sobre nada.`;
+  return a < 0 || b < 0
+    ? `${respuesta}, que divide a los dos sin que sobre nada: ${n(a)} entre ${n(sale)} da ${n(enA.cabe)}, y ${n(b)} entre ${n(sale)} da ${n(enB.cabe)}.`
+    : `${respuesta}, que cabe ${veces(enA.cabe)} en ${n(a)} y ${veces(enB.cabe)} en ${n(b)} sin que sobre nada.`;
 }
 
 /** La cuenta entera con dos números, con lo que se dice en cada paso y lo que hay en cada sitio. */
@@ -212,11 +229,15 @@ export function contar({ a, b }: { readonly a: number; readonly b: number }): Co
         ...tras(0),
         otraVuelta: true,
       }),
-      paso('palabras/divide', `${laDivision(a, b)}. El programa guarda ese ${n(primerResto)} en \`resto\`.`, {
-        ...tras(0),
-        filas: filasTras(1).slice(0, 1),
-        memoria: { a: guardado(0), b: guardado(1), resto: guardado(2) },
-      }),
+      paso(
+        'palabras/divide',
+        `${laDivision(a, b)}. El programa guarda ${primerResto === 0 ? 'un 0' : `ese ${n(primerResto)}`} en \`resto\`.`,
+        {
+          ...tras(0),
+          filas: filasTras(1).slice(0, 1),
+          memoria: { a: guardado(0), b: guardado(1), resto: guardado(2) },
+        },
+      ),
       paso('programa/pasar', loQuePasa(a, b), {
         ...tras(1),
         // Con palabras, si no sobra nada ya se ha acabado: no hay pareja que pasar a otra fila.

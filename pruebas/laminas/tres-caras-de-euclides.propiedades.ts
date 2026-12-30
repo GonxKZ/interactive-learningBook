@@ -178,7 +178,7 @@ describe('la cuenta con los números que ponga quien lee', () => {
         for (const { pieza, aLaVista = [], texto } of contar({ a, b }).pasos) {
           for (const una of [pieza, ...aLaVista]) expect(piezas).toContain(una);
           expect(aLaVista).not.toContain(pieza);
-          expect(texto).not.toMatch(/NaN|undefined|-\d/u);
+          expect(texto).not.toMatch(/NaN|undefined|-\d|\d\. −?\d|Otra vuelta/u);
         }
       }),
     );

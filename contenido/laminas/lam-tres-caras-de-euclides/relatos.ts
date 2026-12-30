@@ -62,7 +62,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con decimales, se cambia de unidad',
         parrafos: [
-          'La receta pide números enteros. Si el suelo mide 10,71 por 4,62 metros, basta con medirlo en centímetros. De tamaño, en cambio, no hay tope, porque en [la hoja](palabras/cuenta) cabe un número todo lo largo que se quiera. Al programa [no le pasa lo mismo](caso:no-caben), que guarda cada uno en un sitio de tamaño fijo.',
+          'La receta pide números enteros. Si el suelo mide 10,71 por 4,62 metros, basta con medirlo en centímetros. De tamaño, en cambio, no hay tope, porque en [la hoja](palabras/cuenta) cabe un número todo lo largo que se quiera. Al programa [no le pasa lo mismo](caso:no-caben), porque guarda cada uno en un sitio de tamaño fijo.',
         ],
       },
     ],
@@ -133,7 +133,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué es el mayor',
+        titulo: 'Más grande no hay ninguno',
         parrafos: [
           '21 divide a 147, porque no ha sobrado nada, y se divide a sí mismo. Un número más grande no puede dividir a 21, y por eso no hay ninguno mayor que divida a los dos. Como [las parejas anteriores comparten los mismos divisores](caso:lo-que-no-cambia), tampoco lo hay para 1071 y 462.',
         ],
@@ -219,7 +219,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que se deja sin decir',
         parrafos: [
-          'Pone `a mod b`, que es lo que sobra al dividir `a` entre `b`, y no explica cómo se divide. Mientras los dos sean positivos solo hay una manera. Si uno es negativo hay más, porque −18 es 12 × −2 y 6 más, y también 12 × −1 y 6 menos, así que pueden sobrar 6 o −6. [12 y −18](caso:uno-negativo) acaban en −6 porque aquí se divide como en C. De la otra manera, el mismo dibujo contestaría 6.',
+          'Pone `a mod b`, que es lo que sobra al dividir `a` entre `b`, y no explica cómo se divide. Mientras los dos sean positivos solo hay una manera. Si uno es negativo hay más, porque −18 es 12 × −2 y 6 más, y también 12 × −1 y 6 menos, así que pueden sobrar 6 o −6. La cuenta de [12 y −18](caso:uno-negativo) acaba en −6 porque aquí se divide como en C. De la otra manera, el mismo dibujo contestaría 6.',
           'Tampoco dice dónde están apuntados los números. Por eso le vale lo mismo a quien tenga un lápiz que a quien vaya a escribir [un programa](programa), y a cambio se ve de un vistazo algo que en [las palabras](palabras) hay que ir siguiendo: solo se repite una cosa, y hay un único sitio por donde salir.',
         ],
       },
@@ -296,7 +296,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué nunca son muchas',
+        titulo: 'Nunca son muchas',
         parrafos: [
           'Si el mayor va delante, cada dos vueltas el primer número se queda en menos de la mitad.{dpv §1.2.3, p. 30} El 1071 ha pasado a 147 en dos. Partiéndolo once veces por la mitad ya baja de 1, así que ninguna pareja de 1071 con otro más pequeño puede dar más de veintidós vueltas. Probándolas todas, ninguna pasa de once, que son las que dan, por ejemplo, 1071 y 662.',
         ],
@@ -396,7 +396,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué basta con `a`',
+        titulo: 'Basta con `a`',
         parrafos: [
           'Se llega con un 0 en `b`, y a 0 lo divide cualquier número, porque 0 es cero veces lo que sea. Los que dividen a la vez a 21 y a 0 son entonces los que dividen a 21, y de esos el mayor es el propio 21.',
         ],
@@ -503,7 +503,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué va la primera',
+        titulo: 'Después ya sería tarde',
         parrafos: [
           'La división necesita los dos números de la pareja, y la línea siguiente ya escribe encima de uno. [Si no se guarda antes lo que sobra](caso:sin-guardar-el-resto), el programa acaba dividiendo 462 entre 462, cree que ha terminado y contesta 462, que ni siquiera divide a 1071. En [el dibujo](dibujo/vuelta/accion) esta línea no hace falta, porque los dos cambian a la vez.',
         ],
@@ -559,9 +559,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por qué está después de la llave',
+        titulo: 'Una línea más arriba contestaría 462',
         parrafos: [
-          'Dentro del bucle saldría en la primera vuelta y contestaría 462, que es lo que hay en `a` en ese momento. Fuera solo se llega cuando [la condición](programa/mientras) ha dicho que no, y entonces `b` es 0 y [la respuesta está en `a`](dibujo/final).',
+          'Dentro del bucle saldría en la primera vuelta, cuando en `a` solo está el segundo de los dos números que le han dado. Fuera solo se llega cuando [la condición](programa/mientras) ha dicho que no, y entonces `b` es 0 y [la respuesta está en `a`](dibujo/final).',
         ],
       },
       {

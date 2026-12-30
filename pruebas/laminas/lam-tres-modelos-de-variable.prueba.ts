@@ -7,7 +7,14 @@ import lamina from '#contenido/laminas/lam-tres-modelos-de-variable/lamina.ts';
 import { estadoDelPaso, montaje, REPOSO } from '#contenido/laminas/lam-tres-modelos-de-variable/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-tres-modelos-de-variable/montaje.ts';
 import { RELATOS } from '#contenido/laminas/lam-tres-modelos-de-variable/relatos.ts';
-import type { Solido } from '#dominio/montaje/montaje.ts';
+import { camaraDeEstampa } from '#dominio/grabado/geometria.ts';
+import { conPasoAdelante } from '#dominio/libro/encuadre.ts';
+import { PAPELES } from '#dominio/libro/estampas.ts';
+import { esquinasDelLetrero, letrerosDe } from '#dominio/libro/legible.ts';
+import { miradaDe } from '#dominio/libro/llamadas.ts';
+import { planoDe } from '#dominio/libro/plano.ts';
+import { leerMontaje } from '#dominio/montaje/contrato.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 import cambios from '../../ejemplos/nombres-en-python/cambios/resultados.json';
 import modelos from '../../ejemplos/nombres-en-python/tres-modelos/resultados.json';
 
@@ -205,6 +212,29 @@ it('en cada paso se enciende la pieza de la que se habla, y nada de los otros do
       expect(encendidas, donde).toContain(pieza);
       expect([...new Set(encendidas.map((una) => lenguaDe.get(una)))], donde).toEqual([lenguaDe.get(pieza)]);
     });
+});
+
+describe('lo que se enciende se ve entero, sin que el borde del papel corte su letra', () => {
+  const { casos } = planoDe(lamina, leerMontaje({ montaje, REPOSO, estadoDelPaso }));
+
+  it.each(lamina.recorridos.map(({ id }) => id))('%s', (caso) => {
+    const cortados = (casos[caso] ?? []).flatMap(({ pose, poseEstrecha = pose }, paso) =>
+      (['ancho', 'estrecho'] as const).flatMap((tamano) => {
+        const desde = tamano === 'ancho' ? pose : poseEstrecha;
+        if (desde === undefined) throw new RangeError(`El paso ${String(paso + 1)} no tiene cámara`);
+        const { ancho, alto } = PAPELES[tamano];
+        const { proyector } = miradaDe(camaraDeEstampa(conPasoAdelante(desde), ancho, alto));
+        const fuera = (lugar: V3): boolean => {
+          const { x, y } = proyector(lugar);
+          return x < 0 || y < 0 || x > ancho || y > alto;
+        };
+        return letrerosDe(montaje(estadoDelPaso(caso, paso)).solidos.filter(({ luz = 0 }) => luz === 1))
+          .filter((letrero) => esquinasDelLetrero(letrero).some(fuera))
+          .map(({ texto }) => `${tamano}, paso ${String(paso + 1)}: ${texto}`);
+      }),
+    );
+    expect(cortados).toEqual([]);
+  });
 });
 
 it('los mensajes que se citan son los que dan los programas', () => {

@@ -446,10 +446,13 @@ const lamina: Lamina = {
         { pieza: 'objeto-python', texto: 'Hay una partícula, y la tiene `p`.' },
         { pieza: 'objeto-python', texto: '`copy.copy(p)` crea otra de la misma clase, todavía sin campos.' },
         {
-          pieza: 'tres',
+          pieza: 'objeto-python',
           texto: 'Le pone los mismos cordeles que tiene la primera. Hay un solo 3 para las dos.',
         },
-        { pieza: 'nueve', texto: '`q.x = 9` mueve el campo de la copia, y el de la primera sigue en el 0.' },
+        {
+          pieza: 'objeto-python',
+          texto: '`q.x = 9` mueve el campo de la copia, y el de la primera sigue en el 0.',
+        },
       ],
     },
     {

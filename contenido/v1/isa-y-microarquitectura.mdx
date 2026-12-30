@@ -276,7 +276,7 @@ Señala una línea del código fuente y mira qué queda de ella en cada capa:
 
 En la columna de bytes de x86-64 hay instrucciones de 1, 2, 3, 4 y 7 bytes. La de 7, `nopl`, no hace nada. El compilador la ha puesto de relleno para que el bucle empiece en una dirección múltiplo de 16, y sin ella la función mediría 25 bytes. En AArch64 no hay sorpresas: doce instrucciones de cuatro bytes. En RISC-V, ocho de las diez se han quedado en dos bytes.
 
-El bucle también cambia. x86-64 lee de la memoria y suma en una sola instrucción, `addq`. Las otras dos cargan primero el número en un registro y lo suman después. AArch64 aprovecha la carga para adelantar la dirección ocho bytes, que es lo que hace el `#0x8` de `ldr x9, [x0], #0x8`. En la lámina se pueden dar cuatro vueltas con cada uno, en «La misma instrucción, cuatro vueltas» y en «Cargar y avanzar».
+El bucle también cambia. x86-64 lee de la memoria y suma en una sola instrucción, `addq`. Las otras dos cargan primero el número en un registro y lo suman después. AArch64 aprovecha la carga para adelantar la dirección ocho bytes, que es lo que hace el `#0x8` de `ldr x9, [x0], #0x8`. En la lámina se pueden dar las cuatro vueltas con x86-64, en «La misma instrucción, cuatro vueltas y una de más», y con AArch64, en «Cargar y avanzar».
 
 Que gane RISC-V choca con lo que uno esperaría de un repertorio tan simple. Una función de seis líneas no demuestra nada en general, claro, aunque con otras ISA sencillas y comprimidas ya se había visto lo mismo <F id="riscv-2026-isa-spec" en="§7.1, pág. 157" />. Para saber cómo son de largas las instrucciones de x86-64 hace falta un programa grande.
 

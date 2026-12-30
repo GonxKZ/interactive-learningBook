@@ -318,7 +318,7 @@ Para entenderlo hay que contar atómicas. Coger un cerrojo libre es una, y solta
 
 Cuando hay varios hilos, lo caro es que la línea vaya de un núcleo a otro, como viste en <C id="coherencia" />, y cada CAS que falla ha hecho el viaje para nada. Por eso no hay una respuesta que valga para todo, y suele ganar quien mueve menos líneas.
 
-A Michael y Scott les salió al revés. En su máquina de 12 procesadores, su cola ganaba a todas las demás desde tres en adelante, y con uno o dos iba lo bastante bien como para recomendarla siempre <F id="michael-scott-1996-queues" en="§4, p. 7" />. La prueba no era la misma. Entre una operación y la siguiente, sus procesos hacían unos 6 µs de otra cosa, para que ninguno encadenara muchas seguidas con todo en su caché, que da tiempos demasiado buenos <F id="michael-scott-1996-queues" en="§4, p. 6" />.
+A Michael y Scott les salió al revés. En su máquina de 12 procesadores, su cola ganaba a todas las demás desde tres en adelante, y con uno o dos iba lo bastante bien como para recomendarla siempre <F id="michael-scott-1996-queues" en="§4, pp. 7 y 8" />. La prueba no era la misma. Entre una operación y la siguiente, sus procesos hacían unos 6 µs de otra cosa, para que ninguno encadenara muchas seguidas con todo en su caché, que da tiempos demasiado buenos <F id="michael-scott-1996-queues" en="§4, p. 6" />.
 
 En la nuestra pasa justo eso. Vamos a repetirla con 600 sumas entre una operación y otra, y a restar después lo que tardan, como hicieron ellos. Bajo «sin» está su cola. Las otras dos llevan un cerrojo, y la de los nodos es igual que la suya, con las mismas dos listas:
 

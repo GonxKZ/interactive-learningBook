@@ -289,7 +289,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con un 1 en su lugar',
         parrafos: [
-          'Es [meter la casa en su ventana](caso:dentro-de-si-misma), y aquí el programa no se para, porque el bucle da siete vueltas pase lo que pase. Lo que hace la casa es leer dónde cayó la ventana en el fotograma anterior y colocarse a partir de ahí, de modo que en cada uno se va 100 columnas a la derecha. En medio segundo está a tres mil.',
+          'Es [meter la casa en su ventana](caso:dentro-de-si-misma), y aquí el programa no se para, porque el bucle da siete vueltas pase lo que pase. Lo que hace la casa es leer dónde cayó la ventana en el fotograma anterior y colocarse a partir de ahí, de modo que en cada uno se va 100 columnas a la derecha. A sesenta fotogramas por segundo, en medio segundo está a tres mil.',
         ],
       },
       {
@@ -311,19 +311,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Mide lo mismo que [la casa](array/casa) y que [un cristal](array/dibujo), y tiene los mismos cuatro datos. Que es un grupo se sabe solo porque su byte dice que no es un dibujo.',
+          'Hay dos, en los sitios 1 y 4, y cada una mide lo mismo que [la casa](array/casa) y que [un cristal](array/dibujo), con los mismos cuatro datos. Que son grupos se sabe solo porque su byte dice que no son dibujos.',
         ],
       },
       {
         titulo: 'Sin llamar a nadie',
         parrafos: [
-          '[Su padre es el 0](caso:de-principio-a-fin), que se acaba de colocar en 100, 50. Le suma su 0, 10, escribe 100, 60 y ahí termina, porque no sabe quiénes son los suyos.',
+          '[El padre de la primera es el 0](caso:de-principio-a-fin), que se acaba de colocar en 100, 50. Le suma su 0, 10, escribe 100, 60 y ahí termina, porque no sabe quiénes son los suyos.',
         ],
       },
       {
         titulo: 'Encontrar a sus hijos',
         parrafos: [
-          'Hay que recorrer el array y ver cuáles tienen un 1. Para colocarlos no hace falta, y para borrarla sí, aunque es rápido si van todos detrás de ella, con el cristal en el 2 y la cortina en el 3. En el 4 empieza ya la otra ventana.',
+          'Los de la primera son los que tienen un 1, y para saber cuáles hay que recorrer el array. Para colocarlos no hace falta, y para borrarla sí, aunque es rápido si van todos detrás de ella, con el cristal en el 2 y la cortina en el 3. En el 4 empieza ya la otra ventana.',
         ],
       },
       {
@@ -345,7 +345,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El cristal está en el sitio 2, su padre es el 1, y tiene levantado el byte que dice que se pinta.',
+          'Son cuatro, un cristal y una cortina en cada ventana. El primer cristal está en el sitio 2, su padre es el 1, y tiene levantado el byte que dice que se pinta.',
           '[Cuando le toca](caso:de-principio-a-fin), la ventana ya está en 100, 60, y con su 0, 0 escribe otra vez 100, 60. La cortina, que va detrás, suma su 2, 2 y escribe 102, 62. Es lo mismo que salía con objetos.',
         ],
       },

@@ -11,7 +11,7 @@ const lamina: Lamina = {
   titulo: 'Una casa con dos ventanas, en objetos y en un array',
   pregunta: '¿Cuántas veces hay que ir a la memoria para colocar los cuatro dibujos?',
   omite: [
-    'El montículo añade a cada petición su propia cabecera. Los 256 bytes son los que se piden.',
+    'El montón añade a cada petición su propia cabecera. Los 256 bytes son los que se piden.',
     'En el dibujo los objetos salen uno al lado del otro. Donde caen de verdad depende de cuándo se crearon.',
     'Una escena real guarda además el giro, el tamaño y la imagen de cada pieza.',
   ],
@@ -121,7 +121,7 @@ const lamina: Lamina = {
     {
       id: 'array/ventana',
       padre: 'array',
-      nombre: 'Una ventana, en el sitio 1',
+      nombre: 'Una ventana del array',
       categoria: 'implementacion',
       queEs: 'Su padre es el 0.',
       porQue: 'El array está ordenado para que cada padre vaya antes que sus hijos.',
@@ -131,9 +131,9 @@ const lamina: Lamina = {
     {
       id: 'array/dibujo',
       padre: 'array',
-      nombre: 'Un dibujo, en el sitio 2',
+      nombre: 'Un dibujo del array',
       categoria: 'implementacion',
-      queEs: 'Su padre es el 1, y un byte dice que es un dibujo.',
+      queEs: 'Su padre es una de las ventanas, y un byte dice que es un dibujo.',
       porQue: 'Cuando se llega a él, su padre ya está colocado.',
       sinElla: 'No se vería nada.',
       cabida: [{ cuantos: 16, de: 'bytes' }],
@@ -208,7 +208,7 @@ const lamina: Lamina = {
       tipo: 'describe',
       desde: 'array/padre',
       hacia: 'array/ventana',
-      explicacion: 'En los dos dibujos de la ventana pone un 1.',
+      explicacion: 'En los dos dibujos de la primera ventana pone un 1.',
     },
     {
       tipo: 'alimenta',

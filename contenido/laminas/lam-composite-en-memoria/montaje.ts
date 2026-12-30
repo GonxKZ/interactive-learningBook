@@ -33,7 +33,7 @@ const encima = SUELO + GRUESO;
  * Lo que mide la letra según lo lejos que esté. Con la misma en todas las filas, las del fondo se verían más pequeñas y
  * en algunas pantallas se leerían unas sí y otras no. Con esta, en un teléfono no se lee ninguna hasta que uno se acerca.
  */
-const cuerpoEn = (z: number): number => 1.07 - (z < -1.3 ? 0.01 : 0.0145) * (z + 1.3);
+const cuerpoEn = (z: number): number => 1.07 - (z < -14 ? 0.0125 : z < -1.3 ? 0.01 : 0.0145) * (z + 1.3);
 
 const luzDe = ({ luces }: Estado, ...nombres: readonly string[]): number =>
   nombres.some((uno) => luces.includes(uno)) ? 1 : 0;
@@ -320,7 +320,8 @@ function esperan(estado: Estado): readonly Solido[] {
       'plastico',
       { tono: 0.4, turno: 0 },
     ),
-    caja('pila-nombre', pieza, [centro, 0, rotulo], [quien + lleva, 0.12, HONDO - 0.12], 'papel', {
+    // Tan alto como las filas, para que la primera no lo tape.
+    caja('pila-nombre', pieza, [centro, 0, rotulo], [quien + lleva, encima, HONDO - 0.12], 'papel', {
       impresos: [letra('están esperando', cuerpoEn(rotulo))],
       turno: 0,
     }),
@@ -421,8 +422,9 @@ const FILA = {
 } as const;
 const PLANCHA = 0.3;
 
-const piezaDe = (quien: Quien): IdPieza =>
-  quien === 0 ? 'array/casa' : quien === 1 ? 'array/ventana' : quien === 2 ? 'array/dibujo' : 'array';
+/** Como en los objetos, las dos ventanas son la misma pieza de la lámina, y sus dibujos, otra. */
+const piezaDe = ({ quien, dibujo }: Pieza): IdPieza =>
+  quien === 0 ? 'array/casa' : dibujo ? 'array/dibujo' : 'array/ventana';
 
 /** El rótulo de una fila, a la izquierda y tumbado en la mesa. */
 const nombre = (
@@ -473,8 +475,9 @@ function enArray(estado: Estado): readonly Solido[] {
           ),
         )
       : []),
-    ...estado.filas.flatMap(({ quien, padre, x, y, dibujo }, sitio) => {
-      const pieza = piezaDe(quien);
+    ...estado.filas.flatMap((una, sitio) => {
+      const { quien, padre, x, y, dibujo } = una;
+      const pieza = piezaDe(una);
       // Lo que se nombra es quién es, y así se la ve correrse cuando cambia de sitio.
       const id = `sitio-${String(quien)}`;
       const suya = Math.max(luzDe(estado, id), sitio < 4 ? 0.6 * luzLinea : 0);

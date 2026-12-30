@@ -244,6 +244,10 @@ const VUELO = 3.4;
 const JUNTO: V3 = [0, VUELO, 0];
 /** Lo que va encima de una tarjeta sube un poco más y se adelanta, para no tapar su nombre. */
 const ENCIMA: V3 = [0, VUELO + 1, 1.2];
+/** Lo que está en una bandeja con el título detrás sube menos que lo demás, y así el título se sigue leyendo. */
+const BAJO_EL_TITULO: V3 = [0, VUELO - 0.6, 1.2];
+/** Lo que está escrito en un registro, por lo mismo. */
+const EN_EL_REGISTRO: V3 = [0, VUELO + 0.4, 1.2];
 
 const FILA_DE_INSTRUCCIONES = 8.9;
 /** Las que cualquier programa puede ejecutar comparten la última tarjeta. */
@@ -351,12 +355,14 @@ interface Tendido {
   readonly material?: Material;
   /** Sin tender, se queda recogido en su pie: no se ve, y sigue siendo el mismo cuando se tiende. */
   readonly tendido?: boolean;
+  /** Lo que se mueve al separarse las piezas, que es lo mismo que se mueve lo que une. */
+  readonly aparte?: V3;
 }
 const hilo = (
   id: string,
   pieza: string | undefined,
   [en, hasta]: readonly [V3, V3],
-  { arco = 0, radio = 0.11, luz = 0, material = 'cobre', tendido = true }: Tendido = {},
+  { arco = 0, radio = 0.11, luz = 0, material = 'cobre', tendido = true, aparte = JUNTO }: Tendido = {},
 ): Solido => ({
   id,
   ...(pieza === undefined ? {} : { pieza }),
@@ -367,7 +373,7 @@ const hilo = (
   arco: tendido ? arco : 0,
   material,
   luz: tendido ? luz : 0,
-  aparte: JUNTO,
+  aparte,
   turno: 0.4,
 });
 
@@ -410,7 +416,13 @@ const PLANTAS: readonly Solido[] = [
   caja('dado', 'registros', [0, 0, REGISTRO_Z], [54.4, DADO, 5.2], 'silicio', { tono: -0.2 }),
   caja('bloque-del-nivel-0', 'nivel-0', [0, 0, -8.2], [54.4, ALTO, 16.4], 'resina', {
     tono: 0.1,
-    impresos: [letra('Nivel 0', 1.5, [ARCO.x, 7.15], 'claro')],
+  }),
+  // Su nombre va en una placa: al separarse las piezas sube con las demás, y el arco no lo tapa.
+  caja('nombre-del-nivel-0', 'nivel-0', [ARCO.x, ALTO, -1.05], [6.4, 0.04, 1.9], 'resina', {
+    tono: 0.1,
+    aparte: JUNTO,
+    turno: 0.6,
+    impresos: [letra('Nivel 0', 1.5, [0, 0], 'claro')],
   }),
 ];
 
@@ -640,13 +652,13 @@ function aparatos({ suenaElReloj }: Estado): readonly Solido[] {
         'aluminio',
         {
           tono: plato * 0.15,
-          aparte: [0, 1 + plato * 1.4, 0],
+          aparte: [0, 0.6 + plato, 0.6],
           ...despacio,
         },
       ),
     ),
     cilindro('eje-del-disco', 'aparatos', DISCO, [1.5, 2, 1.5], 'electrodo', {
-      aparte: [0, 5, 0],
+      aparte: [0, 3.4, 0.6],
       ...despacio,
     }),
     caja('red', 'aparatos', [23.4, TERRAZA, 15.3], [6, 1.5, 2.8], 'laca', {
@@ -682,7 +694,7 @@ function registros({ nivel, lstar, idtr, sinPuertas, bajas, va }: Estado): reado
         : [ARRANQUE.x + 1.4, ALTO + 0.5 + sobre * 0.14, ARRANQUE.z + 0.9],
       [9, 0.12, 2],
       'papel',
-      { tono: 0.35, aparte: ENCIMA, turno: 0.25, impresos: [codigo(texto, 1.15)] },
+      { tono: 0.35, aparte: EN_EL_REGISTRO, turno: 0.25, impresos: [codigo(texto, 1.15)] },
     );
   const placa = (cual: 3 | 0): Solido =>
     caja(
@@ -700,7 +712,7 @@ function registros({ nivel, lstar, idtr, sinPuertas, bajas, va }: Estado): reado
       },
     );
   return [
-    tarjeta('cpl', codigo('CPL', 1.15, [-4.9, 0])),
+    tarjeta('cpl', codigo('CPL', 1.15, [-5.3, 0])),
     tarjeta('lstar', codigo('IA32_LSTAR', 1.1, [APARTADO.lstar, -1.25])),
     tarjeta('fmask', codigo('IA32_FMASK', 1.1, [APARTADO.fmask, -1.25])),
     tarjeta('idtr', codigo('IDTR', 1.15, [APARTADO.idtr, -1.25])),
@@ -727,7 +739,7 @@ function registros({ nivel, lstar, idtr, sinPuertas, bajas, va }: Estado): reado
         'papel',
         {
           tono: baja ? -0.6 : 0.3,
-          aparte: ENCIMA,
+          aparte: EN_EL_REGISTRO,
           turno: 0.25,
           impresos: i === LA_DE_INTERRUPCIONES ? [codigo('IF', 0.8)] : [],
         },
@@ -743,7 +755,7 @@ function registros({ nivel, lstar, idtr, sinPuertas, bajas, va }: Estado): reado
           : [ARRANQUE.x + 0.2 + lugar * 1.2, ALTO + 0.5, ARRANQUE.z + 0.9],
         [0.7, 0.2, 0.7],
         'oro',
-        { luz: bajas.includes(i) ? 0.7 : 0, aparte: ENCIMA, turno: 0.25 },
+        { luz: bajas.includes(i) ? 0.7 : 0, aparte: EN_EL_REGISTRO, turno: 0.25 },
       ),
     ),
     hilo(
@@ -828,7 +840,7 @@ function pared(estado: Estado): readonly Solido[] {
     }),
     caja('remate-de-la-tabla', 'idt', [TABLA.x, ALTO, -0.9], [TABLA.ancho, 0.35, 1.9], 'carton', {
       tono: 0.3,
-      aparte: [0, VUELO - 1.4, 0],
+      aparte: JUNTO,
       turno: 0.6,
       // A la izquierda, donde no lo cruza ningún hilo que suba de una puerta.
       impresos: [letra('tabla de vectores', 1.6, [-13.2, 0])],
@@ -952,7 +964,7 @@ function nucleo(estado: Estado): readonly Solido[] {
   const rutina = (cual: Puerta, texto: string): Solido =>
     caja(`rutina-${cual}`, 'rutinas', [RUTINAS.x, ALTO + 0.3, RUTINA_Z[cual]], [15.8, 0.5, 2.35], 'carton', {
       tono: va === 'rutina' && puerta === cual ? 0.4 : 0.1,
-      aparte: JUNTO,
+      aparte: BAJO_EL_TITULO,
       turno: 0.45,
       impresos: [codigo(texto, 1.25, [-2.3, 0])],
     });
@@ -972,7 +984,7 @@ function nucleo(estado: Estado): readonly Solido[] {
   ): Solido =>
     caja(id, pieza, enElPanel(columna, fila, cuantos), [cuantos * 3.55 - 0.2, alta, 2.3], 'papel', {
       tono: 0.1,
-      aparte: ENCIMA,
+      aparte: BAJO_EL_TITULO,
       turno: 0.35,
       impresos: [codigo(texto, 0.86)],
       ...resto,
@@ -985,7 +997,7 @@ function nucleo(estado: Estado): readonly Solido[] {
       direccionJunta ? [PANEL.x + enFila * 1.86, ALTO + 2.2, PANEL.z + 0.6] : enElPanel(...en),
       direccionJunta ? [bytes * 1.86 - 0.12, 0.4, 2.4] : [bytes * 3.55 - 0.2, 0.3, 2.3],
       'papel',
-      { tono: 0.4, luz: 0.25, aparte: ENCIMA, turno: 0.35, impresos: [codigo(texto, 0.86)] },
+      { tono: 0.4, luz: 0.25, aparte: BAJO_EL_TITULO, turno: 0.35, impresos: [codigo(texto, 0.86)] },
     );
   const { x: puertaX, base, alta } = huecoDe(mirada);
   const instruccionX = INSTRUCCIONES[instruccion].x;
@@ -1143,7 +1155,7 @@ function nucleo(estado: Estado): readonly Solido[] {
       senal ? [9.4, 0.4, 3.2] : [6, 0.3, 2],
       'laca',
       {
-        aparte: senal ? ENCIMA : JUNTO,
+        aparte: senal ? ENCIMA : BAJO_EL_TITULO,
         turno: 0.2,
         impresos: senal ? [codigo(instruccion === 'jmp' ? 'SIGSEGV' : 'señal', 1.7, [0, 0], 'claro')] : [],
       },
@@ -1195,18 +1207,24 @@ function nucleo(estado: Estado): readonly Solido[] {
           : [PANEL.x - 7, ALTO + 0.6, PANEL.z + 2.1],
         [RUTINAS.x + 7.8, ALTO + 0.7, RUTINA_Z[mirada]],
       ],
-      { arco: 0.9, luz: direccionJunta || va === 'rutina' ? 1 : 0.1, radio: 0.14 },
+      {
+        arco: 0.9,
+        luz: direccionJunta || va === 'rutina' ? 1 : 0.1,
+        radio: 0.14,
+        aparte: BAJO_EL_TITULO,
+      },
     ),
     hilo(
       'de-la-puerta-a-la-pila',
       'ist',
+      // Por la raya que hay entre las dos primeras filas del panel, sin cruzar lo que llevan escrito.
       [
         [PANEL.x - 5.3, ALTO + 0.7, PANEL.z - 1.65],
         seApunta === 'aparte'
           ? [PILAS.aparte - 1.7, ALTO + 0.9, PANEL.z - 1.65]
           : [PILA.x - PILA.ancho / 2 + 0.2, ALTO + 0.5, PANEL.z - 1.65],
       ],
-      { arco: seApunta === 'aparte' ? 0.2 : 0, luz: guardado ? 0.6 : 0 },
+      { arco: seApunta === 'aparte' ? 0.2 : 0, luz: guardado ? 0.6 : 0, aparte: BAJO_EL_TITULO },
     ),
     caja('bandeja-de-la-pila', 'pila', [PILA.x, ALTO, PILA.z], [PILA.ancho, 0.3, PILA.fondo], 'carton', {
       tono: 0.2,

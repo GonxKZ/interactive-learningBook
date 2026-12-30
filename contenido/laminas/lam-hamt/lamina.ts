@@ -13,8 +13,8 @@ const lamina: Lamina = {
     'En CPython cada hueco guarda dos direcciones, la de la clave y la de su valor. Aquí sale un solo hilo, que va a la pareja.',
     'De los cinco últimos grupos del hash no se escriben las cifras. Un bit levantado es un 1, y uno bajo, un 0.',
     'El nodo con todos los huecos lleva las cuatro ramas de la raíz de antes, para poder compararlos. CPython no lo usaría con tan pocas.',
-    'Los nodos y las parejas están repartidos por la memoria, sin ningún orden.',
-    'En el recorrido de las diecisiete ramas las claves son números, y de cada pareja se dibuja solo la clave, porque su valor es el mismo número.',
+    'En la memoria, los nodos y las parejas están repartidos sin ningún orden.',
+    'En los dos recorridos de las diecisiete ramas las claves son números. De cada pareja se dibuja solo la clave, porque su valor es el mismo número, y solo se escribe la última.',
   ],
   fuentes: [CPYTHON, HASH, CONTAR, DATOS],
   piezas: [
@@ -179,7 +179,7 @@ const lamina: Lamina = {
     },
     {
       id: 'buscar-mancha',
-      titulo: 'Tres palabras que empiezan igual',
+      titulo: 'Una palabra que está en el tercer nodo',
       pasos: [
         {
           pieza: 'raiz',

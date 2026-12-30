@@ -178,7 +178,7 @@ const loQueOcupa = ({ clave, valor }: Ficha): number => clave + valor;
 function repartidas(
   fichas: readonly Ficha[],
   [desde, hasta]: readonly [number, number],
-  maximo = 1.4,
+  maximo: number,
 ): readonly number[] {
   const anchos = fichas.map(loQueOcupa);
   const ocupan = anchos.reduce((suma, uno) => suma + uno, 0);
@@ -234,7 +234,8 @@ export function repartir({ antes, ahora, funcion, falta }: Estado): Reparto {
     { y, z }: Apoyo,
   ): readonly (readonly [string, EnSuSitio])[] => {
     const fichas = parejas.map(fichaDe);
-    const equis = repartidas(fichas, sitio);
+    // Las de un lado a otro van juntas, para que en un teléfono se puedan ver todas de cerca.
+    const equis = repartidas(fichas, sitio, parejas.length > 3 ? 0.4 : 1.4);
     const enFila = vanJuntos(parejas.length)
       ? enPeine(parejas, parejas.find(yaEsta))
       : fichas.map((ficha, i) => [ficha, equis[i] ?? 0] as const);

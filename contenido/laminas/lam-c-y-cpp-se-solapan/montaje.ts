@@ -14,7 +14,7 @@ import type { Mas, Tarjeta } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { CASOS } from './casos.ts';
 import type { Prueba } from './casos.ts';
-import { anchoDe, mesaDePruebas } from './mesa.ts';
+import { anchoDe, mesaDePruebas, tonoDe } from './mesa.ts';
 
 /** Los que se pueden llevar a lo común cambiándoles algo. */
 type Llevado = 'molde' | 'typedef' | 'constexpr';
@@ -105,7 +105,12 @@ function placa(
   luz = 0,
 ): Solido {
   const { impresos = [] } = tarjeta(id, pieza, en, que);
-  return caja(id, pieza, en, [ancho, grosor, fondo], material, { ...APARTE, luz, impresos });
+  return caja(id, pieza, en, [ancho, grosor, fondo], material, {
+    ...APARTE,
+    tono: tonoDe(material),
+    luz,
+    impresos,
+  });
 }
 
 function chapas({ mira }: Estado): readonly Solido[] {
@@ -342,10 +347,11 @@ const fronteras = ({ rechaza }: Estado): readonly Solido[] =>
 
 /* Las flechas a lo común ------------------------------------------------------------------------------ */
 
+/** Cada punta se queda a medio paso de su tarjeta, para no taparle la letra. */
 const FLECHAS = [
-  { cual: 'molde', de: [-11.3, -8.9], a: [-10, -5.6] },
-  { cual: 'typedef', de: [-12.3, 9.2], a: [-10.6, 6.6] },
-  { cual: 'constexpr', de: [-1.6, 9.2], a: [-1.2, 3.75] },
+  { cual: 'molde', de: [-11.3, -8.9], a: [-10, -6.1] },
+  { cual: 'typedef', de: [-12.3, 9.2], a: [-10.6, 7.1] },
+  { cual: 'constexpr', de: [-1.6, 9.2], a: [-1.2, 4.25] },
 ] as const;
 const aLoComun = ({ mira, flechas }: Estado): readonly Solido[] =>
   FLECHAS.filter(({ cual }) => flechas.includes(cual)).flatMap(({ cual, de, a }) =>
@@ -436,7 +442,8 @@ function distintos({ mira, prueba }: Estado): readonly Solido[] {
         const z = zDe(grupo * 3 + i);
         const cuerpo = 1.3 - 0.03 * (grupo * 3 + i);
         const { ancho, ...sitios } = casillas(delResultado);
-        const luz = luzSi(mira === suya);
+        // Con otro programa en la mesa, lo que dice la fila no es lo que sale ahí, y se apaga.
+        const luz = luzSi(mira === suya && (prueba === undefined || prueba.de === suya));
         return [
           prueba?.de === suya
             ? caja(

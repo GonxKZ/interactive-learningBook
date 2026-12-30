@@ -44,8 +44,12 @@ const ROTULO = { cuerpo: 0.88, z: -1.35 } as const;
 const luzSi = (cierto: boolean | undefined, cuanta = 1): number => (cierto === true ? cuanta : 0);
 const deLeer = (texto: string, cuerpo: number, en: Impreso['en'], tinta?: Impreso['tinta']): Impreso =>
   letra(texto, cuerpo, en, { letra: 'interfaz', ...(tinta !== undefined && { tinta }) });
-/** Lo que no ha salido va en verde. Con su tono, una cara pide letra blanca o negra según le dé la luz; más oscura, siempre blanca. */
-const tonoDe = (material: Material): number => (material === 'laca' ? -0.7 : 0);
+/**
+ * Lo que no ha salido va en verde. Con su tono, una cara pide letra blanca o negra según le dé la luz; más oscura, siempre
+ * blanca. Al cobre le pasa al revés: un poco más claro, la letra negra se lee mejor.
+ */
+const TONOS: Partial<Readonly<Record<Material, number>>> = { laca: -0.7, cobre: 0.2 };
+export const tonoDe = (material: Material): number => TONOS[material] ?? 0;
 
 /* El programa ------------------------------------------------------------------------------------------ */
 
@@ -78,7 +82,7 @@ function enElAtril(sube: number, despega = 0): V3 {
 }
 
 function programa(prueba: Prueba): readonly Solido[] {
-  const { de, mira, renglones } = prueba;
+  const { de = 'hoja', mira, renglones } = prueba;
   const { cuerpo = 0.8, izquierda = 0 } = COMO_SE_ESCRIBE.get(prueba) ?? {};
   const largo = ANCHO - 0.5;
   const echado: Mas = { giro: [ATRIL.grados, 0, 0] };
@@ -364,6 +368,7 @@ function fila(lenguaje: Lenguaje, mira: string, suyo: Resultado): Puesta {
     z,
     solidos: [
       caja(`fila-${lenguaje}`, mira, [CENTRO, MESA.suelo, z], [ANCHO, FILA.grosor, FILA.fondo], material, {
+        tono: tonoDe(material),
         impresos: [
           letra(nombre, 1.35, [MARGEN / 2 - ANCHO / 2, suyo.con === undefined ? 0 : -0.55]),
           ...(suyo.con === undefined ? [] : [letra(suyo.con, 0.95, [MARGEN / 2 - ANCHO / 2, 0.8])]),

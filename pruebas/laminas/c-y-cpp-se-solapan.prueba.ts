@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CASOS } from '#contenido/laminas/lam-c-y-cpp-se-solapan/casos.ts';
 import type { Lenguaje, Resultado } from '#contenido/laminas/lam-c-y-cpp-se-solapan/casos.ts';
+import { estadoDelPaso, montaje, REPOSO } from '#contenido/laminas/lam-c-y-cpp-se-solapan/montaje.ts';
+import type { Estado } from '#contenido/laminas/lam-c-y-cpp-se-solapan/montaje.ts';
+import type { Solido } from '#dominio/montaje/montaje.ts';
 import grabado from '../../ejemplos/c-frente-a-cpp/en-los-dos/resultados.json';
 
 /** El título con el que se ha grabado el programa de cada paso. Si son dos, el de C y el de C++. */
@@ -137,6 +140,40 @@ describe('los casos de C y C++', () => {
     if (pila !== undefined && !cae) expect(renglones).toContain(`${String(pila.dentro)} bytes en la pila`);
     if (pila?.aparte !== undefined) expect(renglones).toContain(`${String(pila.aparte)} bytes en otra parte`);
   });
+});
+
+const elDe = (estado: Estado, cual: string): Solido | undefined =>
+  montaje(estado).solidos.find(({ id }) => id === cual);
+
+describe('el tablero oscuro mientras se cuenta un caso', () => {
+  /** Lo que pone en una fila del tablero, si está encendida. */
+  const encendida = (estado: Estado, cual: string): readonly string[] =>
+    LENGUAJES.flatMap((lenguaje) => {
+      const { luz = 0, impresos = [] } = elDe(estado, `sale-${cual}-${lenguaje}`) ?? {};
+      return luz > 0 ? impresos.map(({ texto }) => texto) : [];
+    });
+
+  it.each(PASOS)('en `$caso` $paso, la fila encendida dice lo que sale en la mesa', (este) => {
+    const { c, cpp } = este.prueba;
+    // Las otras tres filas no dan un número.
+    for (const cual of ['letra', 'mesa', 'abs']) {
+      const dice = encendida(estadoDelPaso(este.caso, este.paso - 1), cual);
+      if (dice.length > 0) expect(dice).toEqual([c.sale?.[0], cpp.sale?.[0]]);
+    }
+  });
+
+  it.each(PASOS.filter(({ prueba: { mira, de } }) => mira.startsWith('distinto/') && de === undefined))(
+    'en `$caso` $paso hay otro programa en la mesa, y la tarjeta sigue en el tablero',
+    ({ caso, paso, prueba: { mira } }) => {
+      expect(elDe(estadoDelPaso(caso, paso - 1), mira)?.en).toEqual(elDe(REPOSO, mira)?.en);
+    },
+  );
+});
+
+it.each(['molde', 'typedef', 'constexpr'])('la flecha de `%s` se para antes de la tarjeta', (cual) => {
+  const [tarjeta, punta] = [`comun/${cual}`, `se-lleva-${cual}/punta`].map((id) => elDe(REPOSO, id));
+  const [suya = 0, bola = 0] = [tarjeta, punta].map((uno) => (uno && 'mide' in uno ? uno.mide[2] : 0));
+  expect(Math.abs((punta?.en[2] ?? 0) - (tarjeta?.en[2] ?? 0))).toBeGreaterThan((suya + bola) / 2);
 });
 
 describe('lo que hay dentro de los bloques', () => {

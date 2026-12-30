@@ -51,8 +51,8 @@ export interface Resultado {
 export interface Prueba {
   /** De qué se habla en este paso. */
   readonly mira: string;
-  /** De qué pieza es el programa. Su tarjeta está ahora en la mesa. */
-  readonly de: string;
+  /** De qué pieza es el programa. Su tarjeta está ahora en la mesa. Si no es el de ninguna, lo trae una hoja. */
+  readonly de?: string;
   readonly programa: readonly string[];
   /** Los renglones del programa de los que se habla, contando desde cero. */
   readonly renglones: readonly number[];
@@ -433,7 +433,7 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
       mira: 'solo-c/variable',
       de: 'solo-c/variable',
       programa: conN("3'000'000"),
-      renglones: [0],
+      renglones: [0, 1],
       c: { pila: { dentro: 12_000_000 }, cae: true },
       cpp: NO_ES_CPP,
     },
@@ -457,7 +457,7 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
     },
     {
       mira: 'distinto/mesa',
-      de: 'solo-cpp/punto',
+      de: 'distinto/mesa',
       programa: ['int mesa[99];', 'int main(void) {', '    struct mesa { int sillas; };', '    sizeof(mesa)'],
       renglones: [3],
       c: {
@@ -670,7 +670,6 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
     },
     {
       mira: 'distinto/letra',
-      de: 'distinto/letra',
       programa: ['sizeof(1 == 1)'],
       renglones: [0],
       c: bytes(1, 0, 0, 0),
@@ -678,14 +677,12 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
     },
     {
       mira: 'distinto/letra',
-      de: 'distinto/letra',
       programa: ['sizeof("a")'],
       renglones: [0],
       ...enLosDos(bytes(97, 0)),
     },
     {
       mira: 'distinto/letra',
-      de: 'distinto/letra',
       programa: ["char c = 'a';", 'sizeof(c)'],
       renglones: [0],
       ...enLosDos(bytes(97)),
@@ -694,7 +691,6 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
   'menos-dos-y-medio': [
     {
       mira: 'distinto/abs',
-      de: 'distinto/abs',
       programa: ['abs(-2)'],
       renglones: [0],
       ...cadaUno((lenguaje) => absoluto(lenguaje, '-2', 'int', '-2', '2')),
@@ -709,7 +705,6 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
     },
     {
       mira: 'distinto/abs',
-      de: 'distinto/abs',
       programa: ['fabs(-2.5)'],
       renglones: [0],
       ...cadaUno((lenguaje) => absoluto(lenguaje, '-2.5', 'double', '-2.5', '2.5')),
@@ -748,7 +743,6 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
     },
     {
       mira: 'comun/constexpr',
-      de: 'distinto/const',
       programa: ['constexpr int LIMITE = 10;'],
       renglones: [0],
       ...enLosDos(cadaUnoLaSuya(false, SALE_BIEN)),
@@ -789,7 +783,6 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
     },
     {
       mira: 'distinto/return',
-      de: 'distinto/return',
       programa: [SALUDAR[0], '    puts("hola"); return 0;', '}', SALUDAR[3]],
       renglones: [1],
       ...cadaUno(vuelve),
@@ -817,7 +810,6 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
     },
     {
       mira: 'distinto/inline',
-      de: 'distinto/inline',
       programa: [...doble('inline'), 'extern inline int doble(int n);'],
       renglones: [2],
       c: {
@@ -833,7 +825,6 @@ export const CASOS: Readonly<Record<string, readonly Prueba[]>> = {
     },
     {
       mira: 'distinto/inline',
-      de: 'distinto/inline',
       programa: doble('static inline'),
       renglones: [0],
       ...enLosDos({

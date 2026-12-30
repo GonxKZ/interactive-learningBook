@@ -4,16 +4,23 @@
  * empieza o que acaba ahí, y es donde contesta su compilador cuando un programa no puede pasar. Las flechas llevan a lo
  * común, cambiando el programa.
  *
- * En medio hay un tablero oscuro: ahí lo que se escribe vale en los dos y no hace lo mismo.
+ * A la derecha hay un tablero oscuro: ahí lo que se escribe vale en los dos y no hace lo mismo.
+ *
+ * En un caso, lo común deja el sitio a la mesa de pruebas (`mesa.ts`), y el programa del que se habla se va a ella.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, flecha, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Mas, Tarjeta } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { CASOS } from './casos.ts';
+import type { Prueba } from './casos.ts';
+import { anchoDe, mesaDePruebas } from './mesa.ts';
 
 /** Los que se pueden llevar a lo común cambiándoles algo. */
 type Llevado = 'molde' | 'typedef' | 'constexpr';
 type Rechazado = 'solo-c/malloc' | 'solo-c/color' | 'solo-cpp/punto' | 'solo-cpp/const';
+/** Lo que C23 trajo a lo común. */
+type DeC23 = 'vacio' | 'constexpr';
 
 export interface Estado {
   readonly mira?: string;
@@ -23,6 +30,10 @@ export interface Estado {
   readonly faltan: readonly Llevado[];
   /** De los que ya están, las flechas que cuentan de dónde salen. */
   readonly flechas: readonly Llevado[];
+  /** Los que siguen donde estaban antes de C23. */
+  readonly antes?: readonly DeC23[];
+  /** Lo que hay en la mesa de pruebas, que ocupa el sitio de lo común. */
+  readonly prueba?: Prueba;
 }
 
 const TODO_PUESTO = { faltan: [], flechas: [] } as const;
@@ -58,10 +69,17 @@ export const estadoDelPaso = pasosDe<Estado>({
     { mira: 'comun/constexpr', faltan: [], flechas: ['molde', 'typedef', 'constexpr'] },
   ],
   'lo-que-movio-c23': [
-    { mira: 'comun/vacio', faltan: ['constexpr'], flechas: [] },
+    { mira: 'comun/vacio', antes: ['vacio', 'constexpr'], ...TODO_PUESTO },
+    { mira: 'comun/vacio', antes: ['constexpr'], ...TODO_PUESTO },
     { mira: 'comun/constexpr', ...TODO_PUESTO },
     { mira: 'solo-c/color', rechaza: 'solo-c/color', ...TODO_PUESTO },
   ],
+  ...Object.fromEntries(
+    Object.entries(CASOS).map(([caso, pruebas]) => [
+      caso,
+      pruebas.map((prueba) => ({ mira: prueba.mira, prueba, ...TODO_PUESTO })),
+    ]),
+  ),
 }) satisfies EstadoDelPaso<Estado>;
 
 /* Las dos chapas ----------------------------------------------------------------------------------- */
@@ -69,12 +87,13 @@ export const estadoDelPaso = pasosDe<Estado>({
 const CHAPA = 0.6;
 const ANCHO = 32;
 /** De detrás adelante: acaba lo de C, empieza y acaba lo común, y acaba lo de C++. */
-const Z = { detras: -15.8, entraCpp: -8.5, comun: -6, acabaComun: 6.8, acabaC: 8.7, delante: 13.4 } as const;
+const Z = { detras: -15.8, entraCpp: -8.5, acabaC: 8.7, delante: 13.4 } as const;
 /** De cada diente al siguiente hay uno de la otra. */
 const DIENTES = 6;
 
 const luzSi = (cierto: boolean, cuanta = 1): number => (cierto ? cuanta : 0);
 const APARTE: Mas = { aparte: [0, 1.1, 0], turno: 0.2 };
+const suPadre = (pieza: string): string => pieza.slice(0, pieza.indexOf('/'));
 
 type Placa = Omit<Tarjeta, 'ancho' | 'fondo'> & { readonly mide: readonly [ancho: number, fondo: number] };
 /** Una tarjeta que mide lo que se le dice, aunque la letra quede justa. Al despiezar suben todas a la vez. */
@@ -136,6 +155,7 @@ interface Fila {
   readonly programas: readonly Programa[];
 }
 
+/** Cuanto más cerca está una fila, menor es su letra. Así en la pantalla miden lo mismo, y se leen todas o ninguna. */
 const FILAS = {
   solosEnC: [
     {
@@ -160,21 +180,34 @@ const FILAS = {
   ],
   comunes: [
     {
-      z: -3.75,
-      fondo: 3.7,
-      cuerpo: 1.3,
+      z: -4,
+      fondo: 3.2,
+      cuerpo: 1.31,
+      programas: [{ id: 'comun/molde', renglones: ['int *p =', '(int *)malloc(8);'], x: -9.25, ancho: 12.7 }],
+    },
+    {
+      z: -0.73,
+      fondo: 2.95,
+      cuerpo: 1.24,
       programas: [
-        { id: 'comun/molde', renglones: ['int *p =', '(int *)malloc(8);'], x: -8.85, ancho: 13.1 },
-        { id: 'comun/vacio', renglones: ['int f();'], x: 1.5, ancho: 6.6 },
+        { id: 'comun/cabecera', renglones: ['#ifdef __cplusplus', 'extern "C"'], x: -9.25, ancho: 12.7 },
       ],
     },
     {
-      z: 4.55,
-      fondo: 3.7,
-      cuerpo: 1.27,
+      z: 2.35,
+      fondo: 2.8,
+      cuerpo: 1.19,
       programas: [
-        { id: 'comun/typedef', renglones: ['typedef struct', 'punto {…} punto;'], x: -9.35, ancho: 12.1 },
-        { id: 'comun/constexpr', renglones: ['constexpr', 'int N = 4;'], x: 0.9, ancho: 7.8 },
+        { id: 'comun/vacio', renglones: ['int f();', ''], x: -12.4, ancho: 6.4 },
+        { id: 'comun/constexpr', renglones: ['constexpr', 'int N = 4;'], x: -2.4, ancho: 7.6 },
+      ],
+    },
+    {
+      z: 5.28,
+      fondo: 2.65,
+      cuerpo: 1.12,
+      programas: [
+        { id: 'comun/typedef', renglones: ['typedef struct', 'punto {…} punto;'], x: -9.8, ancho: 11.6 },
       ],
     },
   ],
@@ -182,7 +215,7 @@ const FILAS = {
     {
       z: 11.05,
       fondo: 3.7,
-      cuerpo: 1.23,
+      cuerpo: 1.1,
       programas: [
         { id: 'solo-cpp/punto', renglones: ['punto p;'], x: -12.35, ancho: 6.1 },
         { id: 'solo-cpp/const', renglones: ['const int N = 4;', 'int t[N];'], x: -3.15, ancho: 11.5 },
@@ -192,43 +225,71 @@ const FILAS = {
   ],
 } as const satisfies Readonly<Record<string, readonly Fila[]>>;
 
-const tarjetas = (filas: readonly Fila[], { mira, faltan }: Estado): readonly Solido[] =>
+/** Dónde estaba antes de C23 lo que hoy es común: uno en el tablero oscuro y el otro solo en C++. */
+const ANTES = {
+  'comun/vacio': { en: [6, 0.8, -4.95], renglones: ['int f();'], cuerpo: 1.3, mide: [7.6, 1.5] },
+  'comun/constexpr': {
+    en: [-3.15, 1, 11.05],
+    renglones: ['constexpr', 'int N = 4;'],
+    cuerpo: 1.1,
+    mide: [11.5, 3.7],
+  },
+} as const satisfies Readonly<Record<string, Placa & { en: V3 }>>;
+
+const sigueAntes = ({ antes = [] }: Estado, id: string): id is keyof typeof ANTES =>
+  antes.some((uno) => id === `comun/${uno}`);
+
+const tarjetas = (filas: readonly Fila[], estado: Estado): readonly Solido[] =>
   filas.flatMap(({ z, fondo, cuerpo, programas }) =>
     programas.map(({ id, renglones, x, ancho }) => {
-      const falta = faltan.some((uno) => id === `comun/${uno}`);
-      // El que todavía no está deja su sitio marcado.
-      return falta
-        ? caja(id, id, [x, CHAPA, z], [ancho, 0.06, fondo], 'carton')
-        : placa(
-            id,
-            id,
-            [x, CHAPA, z],
-            { renglones, cuerpo, mide: [ancho, fondo], grosor: 0.4 },
-            luzSi(mira === id),
-          );
+      const { mira, faltan, prueba } = estado;
+      const luz = luzSi(mira === id);
+      // El que se ha ido a la mesa deja su sitio marcado, y el que todavía no ha llegado, también.
+      if (prueba?.de === id)
+        return caja(`sitio-${id}`, suPadre(id), [x, CHAPA, z], [ancho, 0.06, fondo], 'carton');
+      if (faltan.some((uno) => id === `comun/${uno}`))
+        return caja(id, id, [x, CHAPA, z], [ancho, 0.06, fondo], 'carton');
+      if (sigueAntes(estado, id)) {
+        const { en, ...que } = ANTES[id];
+        return placa(id, id, en, { ...que, grosor: 0.4 }, luz);
+      }
+      return placa(
+        id,
+        // Si en la mesa se está hablando de ella, la cámara tiene que ir a la mesa.
+        prueba?.mira === id ? suPadre(id) : id,
+        [x, CHAPA, z],
+        { renglones, cuerpo, mide: [ancho, fondo], grosor: 0.4 },
+        luz,
+      );
     }),
   );
 
 /** Lo que llegó a C con C23. */
-const etiquetas = ({ mira, faltan }: Estado): readonly Solido[] =>
+const etiquetas = (estado: Estado): readonly Solido[] =>
   (
     [
-      ['vacio', 1.5, -1.05],
-      ['constexpr', 0.9, 1.85],
+      ['vacio', [-13.5, 1, 3.05], 1.25],
+      ['constexpr', [-7.6, CHAPA, 2.35], 1.9],
     ] as const
-  ).flatMap(([cual, x, z]) =>
-    faltan.some((uno) => uno === cual)
+  ).flatMap(([cual, en, fondo]) => {
+    const id = `comun/${cual}`;
+    return sigueAntes(estado, id) || estado.faltan.some((uno) => uno === cual)
       ? []
       : [
           placa(
             `c23-${cual}`,
-            `comun/${cual}`,
-            [x, CHAPA, z],
-            { renglones: ['C23'], cuerpo: 1.24, mide: [3.4, 1.5], material: 'oro' },
-            luzSi(mira === `comun/${cual}`, 0.6),
+            id,
+            en,
+            {
+              renglones: ['C23'],
+              cuerpo: cual === 'vacio' ? 1.12 : 1.25,
+              mide: [2.7, fondo],
+              material: 'oro',
+            },
+            luzSi(estado.mira === id, 0.6),
           ),
-        ],
-  );
+        ];
+  });
 
 /* Los letreros de las fronteras ----------------------------------------------------------------------- */
 
@@ -252,7 +313,7 @@ const RECHAZOS: Readonly<Record<Rechazado, Rechazo>> = {
 
 const FRONTERAS = [
   { id: 'entra', dice: 'aquí empieza C++', material: 'aluminio', z: -7.25, cuerpo: 1.4 },
-  { id: 'acaba', dice: 'aquí acaba C', material: 'cobre', z: 7.75, cuerpo: 1.24 },
+  { id: 'acaba', dice: 'aquí acaba C', material: 'cobre', z: 7.75, cuerpo: 1.12 },
 ] as const;
 
 const fronteras = ({ rechaza }: Estado): readonly Solido[] =>
@@ -263,7 +324,7 @@ const fronteras = ({ rechaza }: Estado): readonly Solido[] =>
     // En dos renglones, un poco menor, para que quepa entre una fila y la otra.
     const cuerpo = renglones.length === 1 ? suyo : 1.33;
     const ancho =
-      habla === undefined ? 12.4 : Math.max(...renglones.map((uno) => uno.length)) * 0.52 * cuerpo + 1;
+      habla === undefined ? 12.4 : 1.2 * Math.max(...renglones.map((uno) => anchoDe(uno, cuerpo))) + 1;
     return placa(
       `frontera-${id}`,
       habla === undefined ? 'comun' : (rechaza ?? null),
@@ -283,8 +344,8 @@ const fronteras = ({ rechaza }: Estado): readonly Solido[] =>
 
 const FLECHAS = [
   { cual: 'molde', de: [-11.3, -8.9], a: [-10, -5.6] },
-  { cual: 'typedef', de: [-12.3, 9.2], a: [-10.6, 6.4] },
-  { cual: 'constexpr', de: [-3.1, 9.2], a: [-0.4, 6.4] },
+  { cual: 'typedef', de: [-12.3, 9.2], a: [-10.6, 6.6] },
+  { cual: 'constexpr', de: [-1.6, 9.2], a: [-1.2, 3.75] },
 ] as const;
 const aLoComun = ({ mira, flechas }: Estado): readonly Solido[] =>
   FLECHAS.filter(({ cual }) => flechas.includes(cual)).flatMap(({ cual, de, a }) =>
@@ -300,90 +361,136 @@ const aLoComun = ({ mira, flechas }: Estado): readonly Solido[] =>
 
 /* Lo que no significa lo mismo -------------------------------------------------------------------------- */
 
-const TABLERO = { x: 10.6, ancho: 9.9, desde: -5.8, hasta: 6.6, alto: 0.2 } as const;
-const COLUMNA = 4.75;
-/** Lo que sale en cada lenguaje. Un `const` de fuera de las funciones es como si llevara delante esas palabras. */
-const DISTINTOS = [
-  { id: 'letra', programa: "sizeof('a')", enC: '4', enCpp: '1' },
-  { id: 'mesa', programa: 'sizeof(mesa)', enC: '396', enCpp: '4' },
-  { id: 'const', programa: 'const int N', enC: 'extern', enCpp: 'static' },
-] as const;
+const TABLERO = { desde: 2, hasta: 15.6, detras: -5.8, delante: 6.6, alto: 0.2 } as const;
+const HUECO = 0.12;
+const FONDO_DEL_RENGLON = 1.66;
 
-function distintos({ mira }: Estado): readonly Solido[] {
+interface Distinto {
+  readonly id: string;
+  readonly programa: string;
+  readonly enC: string;
+  readonly enCpp: string;
+}
+/** Arriba, los que dan otro número, y debajo, los que hacen otra cosa. */
+const DISTINTOS: readonly { readonly delResultado: number; readonly filas: readonly Distinto[] }[] = [
+  {
+    delResultado: 2.55,
+    filas: [
+      { id: 'letra', programa: "sizeof('a')", enC: '4', enCpp: '1' },
+      { id: 'mesa', programa: 'sizeof(mesa)', enC: '396', enCpp: '4' },
+      { id: 'abs', programa: 'abs(-2.5)', enC: '2', enCpp: '2.5' },
+    ],
+  },
+  {
+    delResultado: 4.45,
+    filas: [
+      { id: 'const', programa: 'const', enC: 'extern', enCpp: 'static' },
+      { id: 'return', programa: 'f() { }', enC: 'vuelve', enCpp: 'sigue' },
+      { id: 'inline', programa: 'inline', enC: 'falta', enCpp: 'está' },
+    ],
+  },
+];
+
+function distintos({ mira, prueba }: Estado): readonly Solido[] {
   const encima = CHAPA + TABLERO.alto;
-  const columnas = [
-    { lenguaje: 'C', material: 'cobre', x: TABLERO.x - COLUMNA / 2 - 0.05 },
-    { lenguaje: 'C++', material: 'aluminio', x: TABLERO.x + COLUMNA / 2 + 0.05 },
-  ] as const;
+  const izquierda = TABLERO.desde + HUECO;
+  const derecha = TABLERO.hasta - HUECO;
+  /** Dónde caen las tres casillas de una fila, y lo que mide cada una. */
+  const casillas = (delResultado: number) => {
+    const enCpp = derecha - delResultado / 2;
+    const enC = enCpp - delResultado - HUECO;
+    const ancho = enC - delResultado / 2 - HUECO - izquierda;
+    return { enC, enCpp, programa: izquierda + ancho / 2, ancho };
+  };
+  const zDe = (cual: number): number =>
+    TABLERO.detras + 1.6 + 2 * HUECO + FONDO_DEL_RENGLON / 2 + cual * (FONDO_DEL_RENGLON + HUECO);
+  const cabeza = casillas(2.55);
   return [
     caja(
       'tablero',
       'distinto',
-      [TABLERO.x, CHAPA, (TABLERO.desde + TABLERO.hasta) / 2],
-      [TABLERO.ancho, TABLERO.alto, TABLERO.hasta - TABLERO.desde],
+      [(TABLERO.desde + TABLERO.hasta) / 2, CHAPA, (TABLERO.detras + TABLERO.delante) / 2],
+      [TABLERO.hasta - TABLERO.desde, TABLERO.alto, TABLERO.delante - TABLERO.detras],
       'resina',
       APARTE,
     ),
-    ...columnas.map(({ lenguaje, material, x }) =>
-      placa(`cabeza-${lenguaje}`, 'distinto', [x, encima, TABLERO.desde + 0.85], {
+    ...(
+      [
+        ['C', 'cobre', cabeza.enC],
+        ['C++', 'aluminio', cabeza.enCpp],
+      ] as const
+    ).map(([lenguaje, material, x]) =>
+      placa(`cabeza-${lenguaje}`, 'distinto', [x, encima, TABLERO.detras + HUECO + 0.8], {
         renglones: [lenguaje],
         cuerpo: 1.3,
-        mide: [COLUMNA, 1.5],
+        mide: [2.55, 1.6],
         grosor: 0.2,
         material,
       }),
     ),
-    ...DISTINTOS.flatMap(({ id, programa, enC, enCpp }, i) => {
-      const pieza = `distinto/${id}`;
-      const z = TABLERO.desde + 1.75 + i * 3.58;
-      const cuerpo = 1.29 - 0.015 * i;
-      return [
-        placa(
-          `programa-${id}`,
-          pieza,
-          [TABLERO.x, encima, z + 0.85],
-          { renglones: [programa], cuerpo, mide: [2 * COLUMNA + 0.1, 1.7] },
-          luzSi(mira === pieza, 0.4),
-        ),
-        ...columnas.map(({ lenguaje, material, x }) =>
+    ...DISTINTOS.flatMap(({ delResultado, filas }, grupo) =>
+      filas.flatMap(({ id, programa, enC, enCpp }, i) => {
+        const suya = `distinto/${id}`;
+        // Si en la mesa se está hablando de ella, la cámara tiene que ir a la mesa.
+        const pieza = prueba?.mira === suya ? 'distinto' : suya;
+        const z = zDe(grupo * 3 + i);
+        const cuerpo = 1.3 - 0.03 * (grupo * 3 + i);
+        const { ancho, ...sitios } = casillas(delResultado);
+        const luz = luzSi(mira === suya);
+        return [
+          prueba?.de === suya
+            ? caja(
+                `sitio-${suya}`,
+                'distinto',
+                [sitios.programa, encima, z],
+                [ancho, 0.06, FONDO_DEL_RENGLON],
+                'carton',
+              )
+            : placa(
+                suya,
+                pieza,
+                [sitios.programa, encima, z],
+                { renglones: [programa], cuerpo, mide: [ancho, FONDO_DEL_RENGLON] },
+                0.4 * luz,
+              ),
           placa(
-            `sale-${id}-${lenguaje}`,
+            `sale-${id}-c`,
             pieza,
-            [x, encima, z + 2.6],
-            {
-              renglones: [lenguaje === 'C' ? enC : enCpp],
-              cuerpo,
-              mide: [COLUMNA, 1.7],
-              material,
-            },
-            luzSi(mira === pieza),
+            [sitios.enC, encima, z],
+            { renglones: [enC], cuerpo, mide: [delResultado, FONDO_DEL_RENGLON], material: 'cobre' },
+            luz,
           ),
-        ),
-      ];
-    }),
+          placa(
+            `sale-${id}-cpp`,
+            pieza,
+            [sitios.enCpp, encima, z],
+            { renglones: [enCpp], cuerpo, mide: [delResultado, FONDO_DEL_RENGLON], material: 'aluminio' },
+            luz,
+          ),
+        ];
+      }),
+    ),
   ];
 }
 
+/** El letrero de lo común, al lado de los dos primeros programas. */
+const igual = ({ mira }: Estado): Solido =>
+  caja('igual', 'comun', [-0.65, CHAPA, -2.42], [4, 0.3, 6.35], 'carton', {
+    ...APARTE,
+    luz: luzSi(mira === 'comun'),
+    impresos: ['igual', 'en los', 'dos'].map((texto, i) =>
+      letra(texto, 1.3, [0, (i - 1) * 1.6], { letra: 'interfaz' }),
+    ),
+  });
+
 const todo = (estado: Estado): readonly Solido[] => [
   ...chapas(estado),
-  ...tarjetas([...FILAS.solosEnC, ...FILAS.comunes, ...FILAS.solosEnCpp], estado),
-  ...etiquetas(estado),
-  placa(
-    'igual',
-    'comun',
-    [-9.4, CHAPA, 0.4],
-    {
-      renglones: ['igual en los dos'],
-      cuerpo: 1.28,
-      mide: [11.6, 1.9],
-      material: 'carton',
-      letra: 'interfaz',
-    },
-    luzSi(estado.mira === 'comun'),
-  ),
+  ...tarjetas([...FILAS.solosEnC, ...FILAS.solosEnCpp], estado),
   ...fronteras(estado),
-  ...aLoComun(estado),
   ...distintos(estado),
+  ...(estado.prueba === undefined
+    ? [...tarjetas(FILAS.comunes, estado), ...etiquetas(estado), igual(estado), ...aLoComun(estado)]
+    : mesaDePruebas(estado.prueba)),
 ];
 
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */

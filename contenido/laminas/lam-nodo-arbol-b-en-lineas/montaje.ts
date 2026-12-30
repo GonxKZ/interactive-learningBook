@@ -191,12 +191,16 @@ function elQueSePide(estado: Estado): readonly Solido[] {
 }
 
 /**
- * Cuando el nodo se parte, lo que sale de él se queda detrás, corrido hacia la derecha para que no parezcan otras dos líneas
- * suyas: la primera del nodo nuevo y, encima, la clave que se va al de arriba.
+ * Cuando el nodo se parte, lo que sale de él se queda detrás: la primera línea del nodo nuevo y, encima, la clave que se va al
+ * de arriba. No van alineadas con él, para que no parezcan otras dos líneas suyas, y la del nodo nuevo se corre hacia la
+ * izquierda, porque hacia la derecha su sombra caería en el primer nodo suelto.
  */
-const FUERA = { separa: 0.7, corre: 3 } as const;
-/** Dos cifras y el nombre del nodo. */
-const DE_ARRIBA = 11.4;
+const FUERA = {
+  separa: 0.7,
+  nuevo: { largo: LINEA.largo, corre: -1.2 },
+  /** Con sitio para dos cifras y el nombre. */
+  deArriba: { largo: 11.4, corre: 2.6 },
+} as const;
 
 function loQueSale(estado: Estado): readonly Solido[] {
   const { partido } = estado;
@@ -204,9 +208,10 @@ function loQueSale(estado: Estado): readonly Solido[] {
   const { giro, punto } = delNodo;
   const bandeja = (
     id: string,
-    { fila, largo, dice, claves }: { fila: number; largo: number; dice: string; claves: readonly number[] },
+    { largo, corre }: { largo: number; corre: number },
+    { fila, dice, claves }: { fila: number; dice: string; claves: readonly number[] },
   ): readonly Solido[] => {
-    const izquierda = DEL_NODO - LINEA.largo / 2 + fila * FUERA.corre;
+    const izquierda = DEL_NODO - LINEA.largo / 2 + corre;
     const sube = subeDe(-fila) + fila * FUERA.separa;
     const ocupan = claves.length * (OCHO / 2);
     return [
@@ -228,10 +233,8 @@ function loQueSale(estado: Estado): readonly Solido[] {
     ];
   };
   return [
-    ...bandeja('nodo-nuevo', { fila: 1, largo: LINEA.largo, dice: 'nodo nuevo', claves: partido.nuevo }),
-    ...bandeja('nodo-de-arriba', {
-      ...{ fila: 2, largo: DE_ARRIBA, dice: 'nodo de arriba', claves: [partido.sube] },
-    }),
+    ...bandeja('nodo-nuevo', FUERA.nuevo, { fila: 1, dice: 'nodo nuevo', claves: partido.nuevo }),
+    ...bandeja('nodo-de-arriba', FUERA.deArriba, { fila: 2, dice: 'nodo de arriba', claves: [partido.sube] }),
   ];
 }
 

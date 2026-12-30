@@ -41,15 +41,17 @@ En 1993 Peter Fenwick tenía este mismo problema con un compresor de textos. Par
 
 Su idea es que un número entero se puede escribir como suma de potencias de dos, y que una suma larga se puede partir de la misma manera. Trece es 8 + 4 + 1. Los trece primeros números son un tramo de ocho, otro de cuatro y uno suelto. Si las sumas de esos tres tramos estuvieran guardadas, bastaría con juntarlas.
 
-Queda por decidir dónde se guarda cada tramo. El de 8 acaba en el sitio 8, el de 4 acaba en el 12, y el suelto, en el 13. Cada uno va en la casilla en la que acaba.
+Queda por decidir dónde se guarda cada tramo. El de 8 acaba en el sitio 8, el de 4 acaba en el 12, y el suelto, en el 13, así que cada uno va en la casilla en la que acaba. En la lámina están las dieciséis casillas de una lista de dieciséis números, cada una encima del tramo que suma. Busca primero las tres que hacen falta para los trece primeros, y después, las de los once. ¿Cómo sabe el programa a cuál tiene que ir cada vez, si no lo pone en ninguna parte?
 
 <Lamina id="lam-fenwick-por-bits" recorrido="sumar-trece" />
 
-Escribe la posición en binario y fíjate en el uno que está más a la derecha. En 01100, que es 12, vale 4, y la casilla 12 guarda cuatro números, los que acaban en ella. En 13, que es 01101, vale 1. Ese es el único dato que hace falta, y ya está en el número de la casilla. Es un <Define id="arbol-de-fenwick">árbol de Fenwick</Define>. No hay ningún puntero, y ocupa lo mismo que los datos.
+Para los trece son la 13, la 12 y la 8, y para los once, la 11, la 10 y la 8. Escribe la posición en binario y fíjate en el uno que está más a la derecha. En 01100, que es 12, vale 4, y la casilla 12 guarda cuatro números, los que acaban en ella. En 13, que es 01101, vale 1. Ese es el único dato que hace falta, y ya está en el número de la casilla. Es un <Define id="arbol-de-fenwick">árbol de Fenwick</Define>. No hay ningún puntero, y ocupa lo mismo que los datos.
 
 Para sumar los $k$ primeros se coge la casilla $k$, que tiene los últimos. Lo que falta acaba justo donde empieza ese tramo, y esa posición es $k$ sin su último uno. Se repite hasta llegar a cero, y se dan tantos pasos como unos tenga $k$ <F id="fenwick-1993-bit-tr88" en="p. 3" />.
 
 Para cambiar el número que está en el sitio $k$ hay que corregir todas las casillas que lo tengan debajo. La más corta es la $k$. La siguiente tiene que cubrir ese tramo entero, y se encuentra sumando el último uno en lugar de quitarlo. De 5 se pasa a 6, de 6 a 8 y de 8 a 16.
+
+<Lamina id="lam-fenwick-por-bits" recorrido="cambiar-el-cinco" />
 
 ¿No se salta ninguna? Entre $k$ y $k$ más su último uno, todas las posiciones son $k$ con algún uno más en los ceros del final. Sus tramos empiezan después de $k$, así que no lo cubren. Y la posición a la que se llega acaba en más ceros que $k$, con lo que su tramo es por lo menos el doble de largo y sí lo cubre. En cada paso el último uno se mueve a la izquierda, y por eso no puede haber más pasos que bits.
 
@@ -65,6 +67,10 @@ Casi todos los procesadores x86 de los últimos diez años tienen una instrucci�
 
 La casilla 7 guarda un solo número, la 8 resume media tabla y la 16, la tabla entera. Un intervalo cualquiera se saca restando dos sumas, igual que antes.
 
+Falta meter el año la primera vez. Con `cambia`, minuto a minuto, serían unos cinco millones y medio de sumas, y se puede hacer con un millón. Se pasa una sola vez por las casillas, de la primera a la última. Cuando le toca a una, las que tiene debajo ya le han dado lo suyo y solo le falta su propio número, así que se lo suma y le da el total a la siguiente que la cubre. Son dos sumas por minuto <F id="cpalg-2026-fenwick_tree_bit" en="«Linear construction»" />.
+
+<Lamina id="lam-fenwick-por-bits" recorrido="llenar" />
+
 El artículo decía que el nombre era *Binary Indexed Tree*, y todavía hay quien lo llama BIT. Desde entonces ha servido para mucho más que comprimir, y casi todo el mundo lo conoce por el apellido de su autor.
 
 ¿Cuándo sigue compensando la tabla de totales? Cuando se pregunta mucho y se cambia muy poco. La fórmula cuenta casillas en los dos lados:
@@ -78,6 +84,8 @@ El artículo decía que el nombre era *Binary Indexed Tree*, y todavía hay quie
 A veces la pregunta va al revés. Se sabe la cantidad y se quiere el sitio. ¿En qué minuto se había vendido ya la mitad de lo del año? ¿En qué minuto entró el cliente número mil? El compresor de Fenwick lo necesitaba para descomprimir, porque del archivo sale una cuenta y hay que averiguar a qué letra corresponde.
 
 Con el árbol se puede ir probando sitios por la mitad y sumar en cada uno, que son veinte sumas de hasta veinte casillas. Pero las casillas grandes ya son las mitades. En una lista de dieciséis, la 8 dice cuánto suman los ocho primeros. Si con eso no se llega, el sitio está en la otra mitad, se descuenta lo que se lleva y se prueba con cuatro más. Un solo recorrido, mirando una casilla por bit.
+
+<Lamina id="lam-fenwick-por-bits" recorrido="buscar-la-mitad" />
 
 Este es el programa del artículo de 1993, pasado a Python:
 
@@ -99,7 +107,11 @@ Cuando todos los minutos tienen algún cliente, de cada acumulado saca su sitio.
 
 Fenwick lo sabía. En el artículo avisa de que falla con los ceros, dice que no parece que tenga arreglo eficiente y propone sumar una cantidad fija a todos los elementos para que no haya ninguno <F id="fenwick-1993-bit-tr88" en="p. 6" />. Los compresores que tienen en cuenta muchas letras anteriores tienen las tablas casi vacías, justo el caso malo, y menos de dos años después publicó otro informe de cinco páginas para corregirlo <F id="fenwick-1995-bit-tr110" en="pp. 2-3" />.
 
-El arreglo está en qué se compara. En lugar de avanzar mientras no se pase, hay que avanzar solo si con esos **todavía no se llega**. Así se acaba en el último sitio donde faltaba algo, y la respuesta es el siguiente. Además vale para cualquier cantidad, coincida o no con un acumulado, mientras no pase del total. Si pasa, contesta el último sitio sin avisar:
+El arreglo está en qué se compara. En lugar de avanzar mientras no se pase, hay que avanzar solo si con esos **todavía no se llega**. Así se acaba en el último sitio donde faltaba algo, y la respuesta es el siguiente. Además vale para cualquier cantidad, coincida o no con un acumulado, mientras no pase del total. Si pasa, contesta el último sitio sin avisar.
+
+<Lamina id="lam-fenwick-por-bits" recorrido="con-dos-ceros" />
+
+En el programa solo cambian la comparación y el uno que se suma al final:
 
 <Codigo ejemplo="consultas-de-intervalo/buscar" archivo="buscar.py" region="de-1995" />
 
@@ -118,6 +130,8 @@ Se puede apuntar mucho menos. En lugar de guardar cuánta gente ha visto cada se
 <Codigo ejemplo="consultas-de-intervalo/video" archivo="video.py" region="escalones" />
 
 Es el mismo árbol, con los papeles cambiados. Antes se cambiaba un sitio y se preguntaba por un tramo, y ahora se cambia un tramo y se pregunta por un sitio <F id="cpalg-2026-fenwick_tree_bit" en="«Range Update and Point Query»" />.
+
+<Lamina id="lam-fenwick-por-bits" recorrido="un-tramo-de-golpe" />
 
 ¿Y si hace falta cambiar un tramo y también preguntar por otro? Queremos los segundos vistos entre todos desde el principio hasta el $k$. Un escalón que está en el sitio $j$ cuenta en todos los segundos desde el $j$ hasta el $k$, que son $k - j + 1$. Si todos contaran $k$ veces bastaría con multiplicar por $k$ la suma de los escalones. Cuentan menos, y lo que sobra es $j - 1$ por cada uno. Eso no depende de $k$, así que se puede ir guardando en un segundo árbol:
 

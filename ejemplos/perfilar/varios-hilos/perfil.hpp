@@ -19,14 +19,18 @@
 struct Muestra {
     void* direcciones[32];
     int cuantas;
+    int vale;  // los avisos que representa
 };
 Muestra muestras[20'000];
 std::atomic<int> tomadas = 0;
 
-void apuntar(int) {
-    int mia = tomadas.fetch_add(1);  // esta fila ya no es de nadie más
+void apuntar(int, siginfo_t* aviso, void*) {
+    // Con esta suma, la fila ya no es de nadie más.
+    int mia = tomadas.fetch_add(1);
     if (mia >= 20'000) return;
-    muestras[mia].cuantas = backtrace(muestras[mia].direcciones, 32);
+    Muestra& esta = muestras[mia];
+    esta.vale = 1 + aviso->si_overrun;
+    esta.cuantas = backtrace(esta.direcciones, 32);
 }
 // endregion
 
@@ -35,8 +39,8 @@ void preparar_la_senal() {
     void* nada[1];
     backtrace(nada, 1);  // la primera vez carga una biblioteca
     struct sigaction accion = {};
-    accion.sa_handler = apuntar;
-    accion.sa_flags = SA_RESTART;
+    accion.sa_sigaction = apuntar;
+    accion.sa_flags = SA_SIGINFO | SA_RESTART;
     sigaction(SIGPROF, &accion, nullptr);
 }
 
@@ -45,19 +49,28 @@ void preparar_la_senal() {
 void perfilar_este_hilo() {
     sigevent aviso = {};
     aviso.sigev_signo = SIGPROF;
-    aviso.sigev_notify = SIGEV_THREAD_ID;  // para un hilo concreto,
-    aviso.sigev_notify_thread_id = gettid();  // que es este
+    // Para un hilo concreto, que es este.
+    aviso.sigev_notify = SIGEV_THREAD_ID;
+    aviso.sigev_notify_thread_id = gettid();
     timer_t mio;
     timer_create(CLOCK_THREAD_CPUTIME_ID, &aviso, &mio);
-    itimerspec cada = {{0, 1'000'000}, {0, 1'000'000}};  // un milisegundo
+    // Un millón de nanosegundos es un milisegundo.
+    itimerspec cada = {{0, 1'000'000}, {0, 1'000'000}};
     timer_settime(mio, 0, &cada, nullptr);
 }
 // endregion
 
+// Los milisegundos de procesador que lleva gastados este hilo.
+double gastados() {
+    timespec t;
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
+    return t.tv_sec * 1e3 + t.tv_nsec / 1e6;
+}
+
 // Cuando ya han acabado los hilos.
 void plegar() {
     std::map<std::string, int> veces;
-    int cuantas = std::min(tomadas.load(), 20'000);
+    int cuantas = std::min(tomadas.load(), 20'000), total = 0;
     for (int i = 0; i < cuantas; i++) {
         std::string pila;
         // Las dos primeras direcciones son de la propia señal.
@@ -70,9 +83,10 @@ void plegar() {
             pila = pila.empty() ? nombre : nombre + ";" + pila;
             if (nombre.starts_with("hilo")) break;
         }
-        veces[pila]++;
+        veces[pila] += muestras[i].vale;
+        total += muestras[i].vale;
     }
     for (auto& [pila, suyas] : veces)
-        if (suyas * 200 >= cuantas)  // las de menos de un 0,5 %, fuera
+        if (suyas * 200 >= total)  // las de menos de un 0,5 %, fuera
             std::printf("%s %d\n", pila.c_str(), suyas);
 }

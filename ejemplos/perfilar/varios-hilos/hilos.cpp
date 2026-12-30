@@ -2,12 +2,6 @@
 #include "perfil.hpp"
 #include <thread>
 
-// Los milisegundos de procesador que lleva gastados este hilo.
-double gastados() {
-    timespec t;
-    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
-    return t.tv_sec * 1e3 + t.tv_nsec / 1e6;
-}
 double ms_de_cartas, ms_de_noticias;
 
 extern "C" {

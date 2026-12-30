@@ -1,8 +1,8 @@
 {
   "id": "perfilar/varios-hilos",
-  "huella": "9518d326a365421017c5a47ef63e0eac1cac41fff7bd404d933233d20e02e11a",
+  "huella": "a5e7a9fdb1d498edad80055e797f390e6217578e891ff86e2291aeea03a55ec7",
   "huellas": {
-    "manifiesto": "e97ebde83eb42cc420afc6724eaba57e19109472712d842adcc140f760f0e748",
+    "manifiesto": "7511556c048c5807cfea534e6321a72bf733bb4a203698b5dc35500eb7f7c355",
     "archivos": [
       {
         "nombre": "informe.hpp",
@@ -10,15 +10,19 @@
       },
       {
         "nombre": "perfil.hpp",
-        "huella": "1999b46d084fb8d94eefadef968785c67c2ffd9722219780f6d67443f441c789"
+        "huella": "87ef3d7cf2f0b8b018a1b2b832cadc9151fac0717265a3e87a9f7842e80d7657"
       },
       {
         "nombre": "hilos.cpp",
-        "huella": "5b81e460b55e7e9417419077e96d008d8d6c672fae0ec9bf5e2fa047b7781e8b"
+        "huella": "7b3c4c014fe153d8c0c84f963e0d6599a311904d3929fcfb6640932496e032b2"
+      },
+      {
+        "nombre": "relojes.cpp",
+        "huella": "16c68479b6be0b2709bdde39b535c0c15a8a972623337b53053d71b2abeaea86"
       }
     ]
   },
-  "ejecutado": "2026-12-30T10:56:36.817Z",
+  "ejecutado": "2026-12-30T13:20:43.876Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
@@ -29,7 +33,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 5263,
     "turbo": true,
-    "carga": 77.37
+    "carga": 89.46
   },
   "pasos": [
     {
@@ -37,7 +41,15 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic hilos.cpp -o hilos && ./hilos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "hilo_de_cartas;leer_cartas;contar_palabras 2490\nhilo_de_noticias;leer_noticias;contar_palabras 1398\n\nmilisegundos de procesador\nhilo_de_cartas 2532\nhilo_de_noticias 1452\n",
+      "salida": "hilo_de_cartas;leer_cartas;contar_palabras 1872\nhilo_de_noticias;leer_noticias;contar_palabras 993\n\nmilisegundos de procesador\nhilo_de_cartas 1873\nhilo_de_noticias 994\n",
+      "errores": ""
+    },
+    {
+      "id": "relojes",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra relojes.cpp -o relojes && ./relojes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos  un reloj  uno por hilo  con las juntadas\n    2      98 %          97 %             100 %\n    8      52 %          96 %             100 %\n   16      71 %          90 %             100 %\n",
       "errores": ""
     }
   ]

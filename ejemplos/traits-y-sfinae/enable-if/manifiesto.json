@@ -5,7 +5,8 @@
   "archivos": [
     "cierto.cpp",
     "doble.cpp",
-    "repetida.cpp"
+    "repetida.cpp",
+    "lista.cpp"
   ],
   "pasos": [
     {
@@ -96,6 +97,28 @@
       "orden": "clang++ -std=c++23 -Wall -Wextra -DARREGLO repetida.cpp -o repetida && ./repetida",
       "espera": {
         "clase": "exito"
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Un constructor que se retira, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 veces 7\ndesde un sitio hasta otro"
+        }
+      }
+    },
+    {
+      "id": "lista-clang",
+      "titulo": "Un constructor que se retira, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 veces 7\ndesde un sitio hasta otro"
+        }
       }
     }
   ]

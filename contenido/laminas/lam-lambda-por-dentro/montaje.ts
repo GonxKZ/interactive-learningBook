@@ -214,11 +214,13 @@ interface Escalon {
   readonly desde: number;
   readonly borde: number;
   readonly rotulo: string;
+  /** Dónde va el rótulo: el centro y lo que ocupa. */
+  readonly x: number;
   readonly ancho: number;
   readonly tono: number;
 }
 /** Un escalón, con lo que hay en él escrito en la pared que da a quien mira. */
-const escalon = (pieza: string, { alto, desde, borde, rotulo, ancho, tono }: Escalon, mas: Mas) => [
+const escalon = (pieza: string, { alto, desde, borde, rotulo, x, ancho, tono }: Escalon, mas: Mas) => [
   caja(
     pieza,
     pieza,
@@ -227,30 +229,27 @@ const escalon = (pieza: string, { alto, desde, borde, rotulo, ancho, tono }: Esc
     'carton',
     { tono, ...mas },
   ),
-  caja(
-    `${pieza}/rotulo`,
-    pieza,
-    [enLaFuncion(0.4, ancho), (alto + desde) / 2 + 0.1, borde],
-    [ancho, 0.05, 1.6],
-    'carton',
-    { tono, giro: [90, 0, 0], impresos: [letra(rotulo, 1.6, [0, 0], { letra: 'interfaz' })], ...mas },
-  ),
+  caja(`${pieza}/rotulo`, pieza, [x, (alto + desde) / 2 + 0.05, borde], [ancho, 0.05, SE_LEE], 'carton', {
+    tono,
+    giro: [90, 0, 0],
+    impresos: [letra(rotulo, SE_LEE, [0, 0], { letra: 'interfaz' })],
+    ...mas,
+  }),
 ];
 const ESCALONES: readonly Solido[] = [
   ...escalon(
     'lambda',
-    { alto: Y.lambda, desde: Y.clase, borde: BORDE.lambda, rotulo: 'lo que escribes', ancho: 9.6, tono: 0.2 },
+    {
+      ...{ alto: Y.lambda, desde: Y.clase, borde: BORDE.lambda, tono: 0.2 },
+      ...{ rotulo: 'escribes tú', x: BANDEJA.x, ancho: 8 },
+    },
     ARRIBA,
   ),
   ...escalon(
     'clase',
     {
-      alto: Y.clase,
-      desde: Y.mesa,
-      borde: BORDE.clase,
-      rotulo: 'lo que escribe el compilador',
-      ancho: 17.2,
-      tono: -0.05,
+      ...{ alto: Y.clase, desde: Y.mesa, borde: BORDE.clase, tono: -0.05 },
+      ...{ rotulo: 'escribe el compilador', x: enLaFuncion(0.4, 14.2), ancho: 14.2 },
     },
     EN_MEDIO,
   ),
@@ -340,7 +339,8 @@ const mundoDe = ({ lambda, objeto, sucesos, hechos }: Estado): Mundo | null =>
 
 /** Lo que se lee al final de la función mientras dura una llamada: si el número pasa del tope, o si no se puede sumar. */
 function loQueContesta({ va }: Estado, mundo: Mundo | null, llamada: Llamada | null): readonly Renglon[] {
-  if (va !== 'compara' || llamada === null) return [];
+  if (va === 'llega' || llamada === null) return [];
+  if (va === 'entra') return [palabras('¿pasa?')];
   if (mundo === null) return [palabras('no puede')];
   return [palabras(pasaDelTope(alLlegar(mundo, llamada), llamada) ? 'pasa' : 'no pasa')];
 }
@@ -393,7 +393,7 @@ function generada(estado: Estado): readonly Solido[] {
         arriba: [enLaFuncion(PARAMETROS + 0.3, CUERPO), CUERPO],
       },
       [
-        ...escritos([codigo(`operator()(double x)${conConst}`)], [0, -1.05]),
+        letra(`operator()(double x)${conConst}`, 1.5, [0, -1.05]),
         ...escritos(contesta, [FUNCION.ancho / 2 - 3, 0.95]),
       ],
     ),
@@ -525,7 +525,7 @@ function delObjeto(estado: Estado): readonly Solido[] {
   const enX = llamada.a === 0 ? FUNCION.izquierda + 0.5 : FUNCION.izquierda + FUNCION.ancho - 0.8;
   return flecha(
     'hilo/objeto',
-    'clase/operador',
+    'objeto',
     [enX, Y.clase + GROSOR.clase, FILA.clase + 1.7],
     [BANDEJA.x + llamada.a * A_LA_COPIA + BANDEJA.ancho / 2 - 0.2, Y.bandeja, FILA.objeto - 1.4],
     { arco: 0.4, radio: 0.14 },

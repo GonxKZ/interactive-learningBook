@@ -174,7 +174,6 @@ const SIN_CONTAR = [
   'lam-l1-sin-coherencia',
   'lam-la-misma-direccion-otro-objeto',
   'lam-la-suma-de-1936-a-hoy',
-  'lam-lambda-por-dentro',
   'lam-linea-de-cache',
   'lam-linea-de-cache-desperdiciada',
   'lam-linea-de-tiempo-del-bucle',

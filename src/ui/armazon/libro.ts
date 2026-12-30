@@ -157,11 +157,12 @@ export function abrirLibro(libro: HTMLElement): void {
 
   /** Reparte el capítulo en páginas y devuelve cómo escribir las cifras de los índices, que se deja para el final. */
   function componer(): () => void {
-    libro.dispatchEvent(new CustomEvent('libro:antes-de-repartir'));
-    ponerTope(0);
+    // Lo que mide la hoja se lee antes del aviso: quien lo oye cambia el texto, y leerlo después obligaría a colocarlo todo.
     hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
     ancho = paginas.clientWidth / hojas;
     alto = paginas.clientHeight;
+    libro.dispatchEvent(new CustomEvent('libro:antes-de-repartir'));
+    ponerTope(0);
     ponerEnSuPliego(paginas, ancho, hojas);
     total = cuantasPaginas(paginas.scrollWidth, ancho);
     const pliegos = Math.ceil(total / hojas);

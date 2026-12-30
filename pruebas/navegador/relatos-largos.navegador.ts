@@ -608,7 +608,12 @@ for (const { que, abrirlo, primero, sucesos, movimientos } of LECTURAS)
             await page.close();
           },
         ),
-        { seed: semilla, numRuns: 6, interruptAfterTimeLimit: 300_000 },
+        {
+          seed: semilla,
+          numRuns: 6,
+          // Si falla, busca la mezcla más corta que falla, y hay que dejarle tiempo para decirla.
+          plugins: [fc.interruptAfterTimeLimit(300_000, { failOnInterrupt: true })],
+        },
       );
     });
 

@@ -7,7 +7,7 @@
  * estarlo con ella en medio y el texto caería en otra página. Y después de ponerla se mira dónde ha quedado.
  *
  * Lo mismo se hace con un programa grabado cuando la ventana es baja y su lámina ocupa las dos páginas. Si la ventana
- * crece y vuelve a caber en una, regresa a donde lo puso el autor.
+ * crece y vuelve a caber en una, regresa a donde lo puso el autor. El taller de L ocupa siempre las dos.
  */
 import { medirBloques, vaConElSiguiente } from '../armazon/calco.ts';
 import type { Bloque } from '../armazon/calco.ts';
@@ -59,8 +59,9 @@ const laminasDe = (paginas: HTMLElement): readonly HTMLElement[] => [
   ...paginas.querySelectorAll<HTMLElement>(':scope > .levantable'),
 ];
 
+/** Lo que no es una lámina y puede pedir un pliego: un programa grabado y el taller de L. */
 const grabadosDe = (paginas: HTMLElement): readonly HTMLElement[] => [
-  ...paginas.querySelectorAll<HTMLElement>(':scope > es-ejecucion'),
+  ...paginas.querySelectorAll<HTMLElement>(':scope > :is(es-ejecucion, estratos-taller)'),
 ];
 
 /** Si un programa grabado ocupa un pliego en esta ventana. Lo decide su hoja de estilos, que sabe lo que mide. */
@@ -149,6 +150,10 @@ export function ponerEnSuPliego(paginas: HTMLElement, ancho: number, hojas: numb
 
 function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
   const enfocado = document.activeElement;
+  const corridos = Array.from(
+    paginas.querySelectorAll('[data-corre]'),
+    (uno) => [uno, uno.scrollTop] as const,
+  );
   juntarParrafos(paginas);
   for (const hueco of paginas.querySelectorAll(':scope > [data-en-blanco]')) hueco.remove();
   const { piden = [], caben = [] } = Object.groupBy(grabadosDe(paginas), (uno) =>
@@ -196,7 +201,8 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
     enBlanco.dataset['enBlanco'] = '';
     pieza.primera.before(enBlanco);
   }
-  // Al cambiarla de sitio, el navegador quita el foco de lo que hubiera dentro.
+  // Al cambiarla de sitio, el navegador devuelve al principio lo que corre dentro, y le quita el foco.
+  for (const [uno, cuanto] of corridos) if (cuanto > 0) uno.scrollTop = cuanto;
   if (enfocado instanceof HTMLElement && document.activeElement !== enfocado)
     enfocado.focus({ preventScroll: true });
 }

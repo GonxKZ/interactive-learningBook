@@ -315,7 +315,7 @@ describe('lo que se ve en cada paso', () => {
 const tras = (a: number, b: number): Valores => resta('x86-64', a, b).banderas;
 /** Los bytes de una instrucción, para leerla en la dirección 0. */
 const lee = (hex: string): string => {
-  const bytes = Uint8Array.from(hex.split(' '), (uno) => Number.parseInt(uno, 16));
+  const bytes = hex.split(' ').map((uno) => Number.parseInt(uno, 16));
   const leida = decodificar('x86-64', bytes, 0n);
   return leida.tipo === 'instruccion' && leida.largo === bytes.length ? leida.texto : '';
 };

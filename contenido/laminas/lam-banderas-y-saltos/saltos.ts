@@ -55,8 +55,8 @@ export const TRAS_XOR = enValores(logica(0n, 4).banderas, 'x86-64');
 
 /** Lo que valen unos bits, leídos con signo o sin él. */
 const leido = (isa: Isa, numero: number, conSigno: boolean): bigint => {
-  const enBits = conSigno ? BigInt.asIntN : BigInt.asUintN;
-  return enBits(8 * ANCHO[isa], BigInt(numero));
+  const [bits, entero] = [8 * ANCHO[isa], BigInt(numero)];
+  return conSigno ? BigInt.asIntN(bits, entero) : BigInt.asUintN(bits, entero);
 };
 /** Un número en un papel. Los que ocupan muchos bits se escriben como se cuentan: 2⁶⁴ − 1. */
 function escrito(numero: bigint): string {

@@ -173,9 +173,14 @@ function letrasDe(solido: Solido, despiezado: boolean): readonly { texto: string
   if (!('mide' in solido)) return [];
   const [x, y, z] = apartado(solido, despiezado);
   const { en, mide, impresos = [] } = solido;
-  return impresos.map(({ texto, en: [a, b], cuerpo, letra }) => {
+  return impresos.map((impreso) => {
+    const {
+      texto,
+      en: [a, b],
+      cuerpo,
+    } = impreso;
     const suyas = Array.from(texto);
-    const cada = anchoDe({ texto, cuerpo, letra }) / suyas.length;
+    const cada = anchoDe(impreso) / suyas.length;
     return {
       texto,
       puntos: suyas.flatMap((una, cual) =>
@@ -269,8 +274,13 @@ describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
       return solidos.flatMap((solido) => {
         if (!('mide' in solido)) return [];
         const { en, mide, impresos = [] } = solido;
-        return impresos.flatMap(({ texto, en: [a, b], cuerpo, letra }) => {
-          const ancho = anchoDe({ texto, cuerpo, letra });
+        return impresos.flatMap((impreso) => {
+          const {
+            texto,
+            en: [a, b],
+            cuerpo,
+          } = impreso;
+          const ancho = anchoDe(impreso);
           return puntas
             .filter(
               ({ punta: [x, y, z], radio }) =>
@@ -322,9 +332,10 @@ describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
   it('no deja que ninguna letra se salga de su sólido', () => {
     const fuera = montajes.flatMap(({ donde, solidos }) =>
       solidos.flatMap((solido) =>
-        ('mide' in solido ? (solido.impresos ?? []) : []).flatMap(({ texto, en, cuerpo, letra }) => {
+        ('mide' in solido ? (solido.impresos ?? []) : []).flatMap((impreso) => {
+          const { texto, en, cuerpo } = impreso;
           const [ancho, , fondo] = 'mide' in solido ? solido.mide : [0, 0, 0];
-          const largo = anchoDe({ texto, cuerpo, letra });
+          const largo = anchoDe(impreso);
           const cabe =
             Math.abs(en[0]) + largo / 2 <= ancho / 2 + 0.01 &&
             Math.abs(en[1]) + cuerpo / 2 <= fondo / 2 + 0.01;

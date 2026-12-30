@@ -496,7 +496,7 @@ const lamina: Lamina = {
         { pieza: 'lamparas', texto: 'La del este hace lo contrario, y deja en sombra la izquierda.' },
         {
           pieza: 'luz',
-          texto: 'Donde llegan las dos se suman. Con las siete, las medidas van de 56 a 128.',
+          texto: 'Donde llegan las dos se suman. Con las siete, las medidas van de 54 a 128.',
         },
       ],
     },
@@ -512,7 +512,7 @@ const lamina: Lamina = {
         {
           pieza: 'luz',
           texto:
-            'Se mide la luz. Por el hueco entra la del pasillo, y la punta de la pared pasa de 72 a 119.',
+            'Se mide la luz. Por el hueco entra la del pasillo, y la punta de la pared pasa de 71 a 117.',
         },
         {
           pieza: 'listas',

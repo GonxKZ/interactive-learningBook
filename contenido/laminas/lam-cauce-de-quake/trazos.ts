@@ -77,7 +77,8 @@ export const nombre = (
   caja(`${pieza}/nombre`, pieza, [x, MESA, z], [ancho, 0.05, 1.1], 'carton', {
     tono: -0.1,
     luz: MARCO * luzDe(estado, pieza),
-    impresos: [letra(dice, alto)],
+    // Algo hacia el fondo, para que lo de la mesa de delante no llegue a la letra.
+    impresos: [letra(dice, alto, [0, -0.1])],
     ...sube,
   });
 

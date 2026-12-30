@@ -109,12 +109,12 @@ const EN_EL_RECORRIDO = new Set(REPOSO.imagen.recorrido.lista.map(({ id }) => id
 const SE_QUITAN = [...DE_LA_LISTA].filter((id) => !EN_EL_RECORRIDO.has(id));
 const DE_LA_ENTRADA = NIVEL.hojas.find(({ numero }) => numero === 9)?.caras ?? [];
 
-/** Lo que da una lámpara sola a lo ancho de la pared del fondo, en la fila que queda más cerca de su altura. */
+const [LA_DEL_OESTE = { en: [0, 0], alto: 0 }] = LAMPARAS;
+/** Lo que da una lámpara sola a lo ancho de la pared del fondo, en la fila que queda a su altura. */
 const DE_UNA_EN_UNA = [0, 1].map((cual) => {
   const suyas = medir(caraDe(LA_DEL_FONDO), NIVEL.caras, LAMPARAS.slice(cual, cual + 1));
-  return Array.from({ length: 11 }, (_, s) => suyas[4 * 11 + s]?.valor ?? -1);
+  return Array.from({ length: 11 }, (_, s) => suyas[LA_DEL_OESTE.alto * 11 + s]?.valor ?? -1);
 });
-const [LA_DEL_OESTE = { en: [0, 0], alto: 0 }] = LAMPARAS;
 const LEJOS_DE_LA_PARED = (caraDe(LA_DEL_FONDO).en - LA_DEL_OESTE.en[1]) * TEXELES;
 
 /** Lo que cuesta un téxel de mezclar y uno de pintar, en ciclos de un Pentium: Abrash, capítulo 68. */
@@ -237,10 +237,10 @@ const LO_QUE_CUENTAN: readonly Cuenta[] = [
       const queda = 0.5 + (0.5 * enLinea) / deLado;
       return [
         `son ${String(enLinea)} téxeles, así que llegan 300 − ${String(enLinea)} = ${String(300 - enLinea)}`,
-        `Se apunta la mitad, ${String(Math.round(DE_UNA_EN_UNA[0]?.[2] ?? -1))}`,
+        `Se apunta la mitad, ${String(DE_UNA_EN_UNA[0]?.[2])}`,
         `la distancia es de ${String(Math.round(deLado))} téxeles`,
         `pierde un ${String(Math.round(100 * (1 - queda)))} %`,
-        `(300 − 167) × 0,98 ÷ 2 = ${String(Math.round(DE_UNA_EN_UNA[0]?.[5] ?? -1))}`,
+        `(300 − 167) × 0,98 ÷ 2 = ${String(DE_UNA_EN_UNA[0]?.[5])}`,
       ];
     },
   ],
@@ -271,7 +271,7 @@ const LO_QUE_CUENTAN: readonly Cuenta[] = [
     'luz',
     'De izquierda a derecha, a la altura de los ojos',
     () => {
-      const fila = Array.from({ length: 11 }, (_, s) => String(Math.round(luzEn(s, 3))));
+      const fila = Array.from({ length: 11 }, (_, s) => String(luzEn(s, 3)));
       return [`Pone ${fila.slice(0, 10).join(', ')} y ${fila[10] ?? ''}.`];
     },
   ],
@@ -279,15 +279,15 @@ const LO_QUE_CUENTAN: readonly Cuenta[] = [
     'luz',
     'Con las cuatro esquinas no basta',
     () => [
-      `tienen ${[luzEn(0, 0), luzEn(10, 0), luzEn(0, 6)].map((uno) => String(Math.round(uno))).join(', ')} y ${String(Math.round(luzEn(10, 6)))}`,
-      `el ${String(Math.round(Math.max(...LUZ.map(({ valor }) => valor))))} que hay en medio`,
+      `tienen ${[luzEn(0, 0), luzEn(10, 0), luzEn(0, 6)].join(', ')} y ${String(luzEn(10, 6))}`,
+      `el ${String(Math.max(...LUZ.map(({ valor }) => valor)))} que hay en medio`,
     ],
   ],
   [
     'luz',
     'Ninguna sombra acaba en una raya',
     () => [
-      `se ilumina con ${conComa((Math.round(luzEn(2, 3)) + Math.round(luzEn(3, 3))) / 2, 1)}, que es la media`,
+      `entre el ${String(luzEn(2, 3))} y el ${String(luzEn(3, 3))} se ilumina con ${conComa((luzEn(2, 3) + luzEn(3, 3)) / 2, 1)}, que es la media`,
     ],
   ],
   [

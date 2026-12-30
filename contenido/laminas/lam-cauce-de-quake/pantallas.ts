@@ -434,7 +434,7 @@ function imagen(estado: Estado): readonly Solido[] {
 /* — La profundidad ————————————————————————————————————————————————————————————————————————————————— */
 
 /** Lo que sube el relieve como mucho, y lo que sube cada unidad de `1/z` mientras no se pase de ahí. */
-const [CIMA, POR_CERCA] = [0.9, 4.3] as const;
+const [CIMA, POR_CERCA] = [0.62, 2.96] as const;
 const EN_EL_BORDE = PROFUNDO / HASTA_EL_SUELO;
 
 /** Una lámina en cuesta: por cada punto pasa a la altura que le toca. */

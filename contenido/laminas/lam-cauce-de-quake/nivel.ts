@@ -416,13 +416,13 @@ export interface Lampara {
   readonly alto: number;
 }
 export const LAMPARAS: readonly Lampara[] = [
-  { en: [2, 11], alto: 4.5 },
-  { en: [12.5, 12], alto: 4.5 },
-  { en: [8, 25], alto: 4.5 },
-  { en: [20, 25], alto: 4.5 },
-  { en: [19, 14], alto: 4.5 },
-  { en: [3.5, 4], alto: 4.5 },
-  { en: [15, 4], alto: 4.5 },
+  { en: [2, 11], alto: 5 },
+  { en: [12.5, 12], alto: 5 },
+  { en: [8, 25], alto: 5 },
+  { en: [20, 25], alto: 5 },
+  { en: [19, 14], alto: 5 },
+  { en: [3.5, 4], alto: 5 },
+  { en: [15, 4], alto: 5 },
 ];
 
 /** Si entre dos puntos del plano no se cruza ninguna cara. Las paredes llegan del suelo al techo. */
@@ -472,7 +472,8 @@ export function medir(cara: Cara, caras: readonly Cara[], lamparas = LAMPARAS): 
         const lejos = Math.hypot(lampara[0] - en[0], lampara[1] - en[1], alto - t);
         return Math.max(0, (FUERZA - lejos * TEXELES) * (0.5 + (0.5 * deFrente) / lejos));
       });
-      const valor = Math.min(TOPE, SE_QUEDA * deCada.reduce((suma, una) => suma + una, 0));
+      // Se guarda en un byte, y los decimales se pierden. Lo que falte por redondeo no cuenta.
+      const valor = Math.floor(Math.min(TOPE, SE_QUEDA * deCada.reduce((suma, una) => suma + una, 0)) + 1e-9);
       return { s, t, en, deCada, valor };
     }),
   );

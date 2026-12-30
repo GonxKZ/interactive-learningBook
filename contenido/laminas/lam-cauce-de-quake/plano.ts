@@ -4,7 +4,7 @@ import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { cortesDe, estaMarcada, haLlegado, siguen } from './casos.ts';
 import type { Estado, Pieza, Raya, Trazos } from './casos.ts';
 import { ESTALLA, ejesDe } from './imagen.ts';
-import { LAMPARAS, PASO, PUERTA, RENDIJA, carasDe } from './nivel.ts';
+import { ALTO, LAMPARAS, PASO, PUERTA, RENDIJA, carasDe } from './nivel.ts';
 import type { Cara, Punto } from './nivel.ts';
 import {
   ARBOL,
@@ -91,17 +91,17 @@ function paredes(estado: Estado): readonly Solido[] {
 
 /* — El suelo ——————————————————————————————————————————————————————————————————————————————————————— */
 
-/** Dónde se escribe el número de cada hoja, donde no lo tape nada. */
-const NUMEROS: ReadonlyMap<number, Punto> = new Map([
-  [1, [16.6, 24]],
-  [2, [21.6, 17]],
-  [3, [3.6, 24.6]],
-  [4, [10.4, 10.2]],
-  [5, [6, 18.7]],
-  [6, [6, 12.6]],
-  [7, [2.1, 17.2]],
-  [8, [19.6, 4]],
-  [9, [5.6, 3.6]],
+/** Dónde se escribe el número de cada hoja, donde no lo tape nada, y lo que mide. Los del fondo son algo mayores. */
+const NUMEROS: ReadonlyMap<number, readonly [en: Punto, alto: number]> = new Map([
+  [1, [[21.7, 23.7], 1.45]],
+  [2, [[17, 14.6], 1.35]],
+  [3, [[3.5, 25.6], 1.45]],
+  [4, [[9.8, 13.2], 1.35]],
+  [5, [[5.9, 19.7], 1.35]],
+  [6, [[6, 13.8], 1.35]],
+  [7, [[2.8, 17.4], 1.35]],
+  [8, [[19.6, 4], 1.35]],
+  [9, [[4.9, 5.6], 1.35]],
 ]);
 
 function suelos(estado: Estado): readonly Solido[] {
@@ -111,7 +111,7 @@ function suelos(estado: Estado): readonly Solido[] {
     const centro: Punto = [(x0 + x1) / 2, (y0 + y1) / 2];
     const [x, z] = enPlano(centro);
     const clara = !haLlegado(estado, 'marcas') || estaMarcada(marcas, numero);
-    const [nx, ny] = NUMEROS.get(numero) ?? centro;
+    const [[nx, ny], alto] = NUMEROS.get(numero) ?? [centro, 1.35];
     return caja(
       `suelo/${String(numero)}`,
       'nivel',
@@ -125,7 +125,7 @@ function suelos(estado: Estado): readonly Solido[] {
         turno: 0,
         impresos: numeradas
           ? [
-              letra(String(numero), 1.35, [(nx - centro[0]) * UNO, (centro[1] - ny) * UNO], {
+              letra(String(numero), alto, [(nx - centro[0]) * UNO, (centro[1] - ny) * UNO], {
                 tinta: clara ? 'tinta' : 'claro',
               }),
             ]
@@ -163,7 +163,7 @@ function cortes(estado: Estado): readonly Solido[] {
       id,
       'nivel',
       [x, MESA, z],
-      [eje === 0 ? 0.07 : largo, reciente ? 1.7 : SUELO + 0.05, eje === 0 ? largo : 0.07],
+      [eje === 0 ? 0.07 : largo, reciente ? 1.4 : SUELO + 0.05, eje === 0 ? largo : 0.07],
       'cobre',
       { luz: reciente ? 0.6 : 0, canto: 0.01, aparte: [0, 0.9, 0], turno: 0.1 },
     );
@@ -183,10 +183,13 @@ function hueco(estado: Estado): Solido {
 
 /* — Lo que hay dentro ——————————————————————————————————————————————————————————————————————————————— */
 
+/** Las lámparas cuelgan cerca del techo, y en el dibujo quedan a la misma parte de lo que miden las paredes. */
+const COLGADA = (alto: number): number => MESA + (ALTA * alto) / ALTO;
+const BOMBILLA = 0.56;
 const lamparas = (estado: Estado): readonly Solido[] =>
-  LAMPARAS.map(({ en }, i) => {
+  LAMPARAS.map(({ en, alto }, i) => {
     const [x, z] = enPlano(en);
-    return bola(`lampara/${String(i)}`, 'lamparas', [x, MESA + SUELO, z], 0.62, 'oro', {
+    return bola(`lampara/${String(i)}`, 'lamparas', [x, COLGADA(alto) - BOMBILLA / 2, z], BOMBILLA, 'oro', {
       luz: luzDe(estado, `lampara-${String(i)}`),
       aparte: [0, 2.2, 0],
       turno: 0.2,
@@ -305,7 +308,8 @@ function rayas(estado: Estado, cual: keyof Trazos): readonly Solido[] {
   const suyas = estado.trazos[cual] ?? [];
   const segmentos = segmentosDe(suyas);
   const choca = suyas.flatMap((raya) => raya.golpes);
-  const alto = cual === 'mirada' ? ALTO_DEL_OJO : MESA + 0.62;
+  const alto =
+    cual === 'mirada' ? ALTO_DEL_OJO : cual === 'luz' ? COLGADA(LAMPARAS[0]?.alto ?? 0) : MESA + 0.62;
   const aLo = (punto: Punto): V3 => {
     const [x, z] = enPlano(punto);
     return [x, alto, z];

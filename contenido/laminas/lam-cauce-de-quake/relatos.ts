@@ -175,19 +175,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De izquierda a derecha, a la altura de los ojos',
         parrafos: [
-          'Pone 77, 80, 82, 119, 123, 126, 115, 116, 65, 75 y 72. A las tres primeras solo les da [la lámpara del oeste](lamparas), y un poco la de la entrada. El salto a 119 está donde empieza a verse la del este, que hasta ahí tenía el pilar delante, y la bajada a 65, donde el pilar tapa la del oeste.',
+          'Pone 75, 78, 80, 117, 121, 123, 113, 114, 63, 74 y 71. A las tres primeras solo les da [la lámpara del oeste](lamparas), y un poco la de la entrada. El salto a 117 está donde empieza a verse la del este, que hasta ahí tenía el pilar delante, y la bajada a 63, donde el pilar tapa la del oeste.',
         ],
       },
       {
         titulo: 'Con las cuatro esquinas no basta',
         parrafos: [
-          'Lo corriente era calcular la luz en las esquinas de cada polígono y repartirla por dentro.{niveles § Lighting} Las de esta pared tienen 64, 63, 77 y 72, y las repartas como las repartas no sale el 128 que hay en medio. Para que saliera habría que cortar la pared en trozos y tener así más esquinas, con lo que habría más polígonos en cada imagen, mientras que con las medidas aparte la pared sigue siendo uno solo por muchas sombras que tenga.',
+          'Lo corriente era calcular la luz en las esquinas de cada polígono y repartirla por dentro.{niveles § Lighting} Las de esta pared tienen 61, 60, 78 y 73, y las repartas como las repartas no sale el 128 que hay en medio. Para que saliera habría que cortar la pared en trozos y tener así más esquinas, con lo que habría más polígonos en cada imagen, mientras que con las medidas aparte la pared sigue siendo uno solo por muchas sombras que tenga.',
         ],
       },
       {
         titulo: 'Ninguna sombra acaba en una raya',
         parrafos: [
-          'Un téxel que está a mitad de camino entre el 82 y el 119 se ilumina con 100,5, que es la media. La sombra más dura que puede haber tarda 16 téxeles en aclararse, unos 60 centímetros.',
+          'Un téxel que está a mitad de camino entre el 80 y el 117 se ilumina con 98,5, que es la media. La sombra más dura que puede haber tarda 16 téxeles en aclararse, unos 60 centímetros.',
         ],
       },
       {

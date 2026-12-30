@@ -36,9 +36,12 @@ import { islas } from '#contenido/laminas/lam-cauce-de-quake/regiones.ts';
 import type { Fila, Isla } from '#contenido/laminas/lam-cauce-de-quake/regiones.ts';
 import { cuerposDe } from '#dominio/grabado/cuerpos.ts';
 import { camaraDeEstampa, girar } from '#dominio/grabado/geometria.ts';
+import { atravesar } from '#dominio/grabado/convexos.ts';
 import { altoDeLetra, letrerosDe, SE_QUITA } from '#dominio/libro/legible.ts';
 import { miradaDe } from '#dominio/libro/llamadas.ts';
+import type { Mirada } from '#dominio/libro/llamadas.ts';
 import { planoDe } from '#dominio/libro/plano.ts';
+import { por, resta, suma } from '#dominio/montaje/algebra.ts';
 import { leerMontaje } from '#dominio/montaje/contrato.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { ANCHOS } from './anchos.ts';
@@ -334,6 +337,16 @@ describe('la caché', () => {
   );
 });
 
+describe('una explosión', () => {
+  it('se rehacen las paredes que alcanza y, al apagarse, una vez más las mismas', () => {
+    const hechas = (paso: number): readonly string[] =>
+      (CASOS['una-explosion']?.[paso - 1]?.hechas ?? []).map(({ id }) => id).toSorted();
+    expect(CASOS['una-explosion']?.[2]?.explosion).toBeNull();
+    expect(hechas(2)).toHaveLength(9);
+    expect(hechas(3)).toEqual(hechas(2));
+  });
+});
+
 /* — El dibujo —————————————————————————————————————————————————————————————————————————————————————— */
 
 const PASOS: readonly (readonly [string, Estado])[] = [
@@ -395,6 +408,18 @@ describe.each(PASOS)('el dibujo de %s', (_, estado) => {
       if (!haLlegado(estado, 'marcas')) expect(alta).toBe(true);
       else if (haLlegado(estado, 'recorrido')) expect(alta).toBe(imagen.recorrido.hojas.has(numero));
       else expect(alta).toBe(estaMarcada(marcas, numero));
+    }
+  });
+
+  it('por donde se ha bajado en el árbol, los hilos son de cobre', () => {
+    const tendidos = queEmpiezanPor(estado, 'rama/').filter(
+      (uno) => uno.forma === 'hilo' && Math.hypot(...resta(uno.hasta, uno.en)) > 0.1,
+    );
+    expect(tendidos).toHaveLength(2 * estado.cortes);
+    for (const { id, material } of tendidos) {
+      const tarjeta = suSolido(estado, id.replace('/hilo', ''));
+      const levantada = 'mide' in tarjeta && tarjeta.mide[1] > 0.3;
+      expect(material, id).toBe(levantada ? 'cobre' : 'resina');
     }
   });
 
@@ -527,14 +552,46 @@ describe('el relieve de la profundidad', () => {
 
 /* — La letra —————————————————————————————————————————————————————————————————————————————————————— */
 
+/** Cómo se ve la lámina entera en una pantalla corriente. */
+const enElPapel = (): Mirada => {
+  const pantalla = ANCHOS['1366'];
+  if (pantalla === undefined) throw new Error('no hay medidas de 1366');
+  const { tamano, ancho, alto } = pantalla;
+  return miradaDe(camaraDeEstampa(planoDe(lamina, leerMontaje(dibujo)).reposo[tamano], ancho, alto));
+};
+/** Quince puntos repartidos por la tinta de un letrero, que son los tres cuartos de en medio de lo que mide. */
+const TINTA = [-0.95, -0.47, 0, 0.47, 0.95].flatMap((a) => [-0.7, 0, 0.7].map((b) => [a, b] as const));
+
 describe('la letra', () => {
-  it('en el papel se lee toda, con la lámina entera', () => {
-    const pantalla = ANCHOS['1366'];
-    if (pantalla === undefined) throw new Error('no hay medidas de 1366');
-    const { tamano, ancho, alto } = pantalla;
-    const mirada = miradaDe(
-      camaraDeEstampa(planoDe(lamina, leerMontaje(dibujo)).reposo[tamano], ancho, alto),
+  it('nada tapa los números del plano ni los nombres de las mesas', () => {
+    const mirada = enElPapel();
+    const aMedias = [REPOSO, estadoDe('cortar-el-nivel', 4), estadoDe('medir-la-luz', 1)].flatMap(
+      (estado) => {
+        const { solidos } = montaje(estado);
+        const tapan = solidos.flatMap((uno) =>
+          cuerposDe(uno).flatMap(({ convexos }) => convexos.map((convexo) => ({ id: uno.id, convexo }))),
+        );
+        const suyos = solidos.filter(({ id }) => /^suelo\/|\/nombre$/u.test(id));
+        return suyos.flatMap((solido) =>
+          letrerosDe([solido]).flatMap(({ texto, centro, derecha, abajo, normal }) => {
+            const tapados = TINTA.filter(([a, b]) => {
+              const punto = suma(suma(centro, suma(por(derecha, a), por(abajo, b))), por(normal, 0.03));
+              const haciaElOjo = resta(mirada.ojo, punto);
+              return tapan.some(({ id, convexo }) => {
+                const corte = id === solido.id ? null : atravesar(convexo, punto, haciaElOjo);
+                return corte !== null && corte[1] > 1e-4 && corte[0] < 1;
+              });
+            });
+            return tapados.length > TINTA.length / 4 ? [`${solido.id} «${texto}»`] : [];
+          }),
+        );
+      },
     );
+    expect(aMedias).toEqual([]);
+  });
+
+  it('en el papel se lee toda, con la lámina entera', () => {
+    const mirada = enElPapel();
     const chicas = montaje(REPOSO)
       .solidos.flatMap((solido) => letrerosDe([solido]).map((uno) => ({ id: solido.id, uno })))
       .filter(({ uno }) => altoDeLetra(uno, mirada) < SE_QUITA)
@@ -661,7 +718,7 @@ const LO_QUE_DICEN: readonly (readonly [string, number, (estado: Estado) => read
     'medir-la-luz',
     3,
     ({ medidas }) => [
-      `van de ${String(Math.round(Math.min(...(medidas ?? []))))} a ${String(Math.round(Math.max(...(medidas ?? []))))}.`,
+      `van de ${String(Math.min(...(medidas ?? [])))} a ${String(Math.max(...(medidas ?? [])))}.`,
     ],
   ],
   [
@@ -728,5 +785,64 @@ describe('los números que se leen en los pasos', () => {
   it.each(LO_QUE_DICEN)('%s %i', (cual, paso, cuentas) => {
     const dice = textoDe(cual, paso);
     for (const trozo of cuentas(estadoDe(cual, paso))) expect(dice).toContain(trozo);
+  });
+});
+
+/** Los renglones del cartel que se escriben a mano, con la cuenta de la que tienen que salir. */
+const deUnaPared = ({ medidas }: Estado): string =>
+  `De ${String(Math.min(...(medidas ?? [])))} a ${String(Math.max(...(medidas ?? [])))}`;
+const enLista = (hojas: readonly number[]): string =>
+  `${hojas.slice(0, -1).join(', ')} y ${String(hojas.at(-1))}`;
+const nuevasEnLaFila = (paso: number): readonly number[] => {
+  const fila = (cual: number): readonly number[] =>
+    cual === 0 ? [6] : (estadoDe('quien-ve-a-quien', cual).filas.get(6) ?? []);
+  return fila(paso).filter((hoja) => !fila(paso - 1).includes(hoja));
+};
+const divisionesDe = (estado: Estado, cada: number): string => {
+  const pared = aLaVista(estado.imagen).find(({ poligono }) => poligono.id === 'salon-oeste');
+  const [desde = 0, hasta = 0] = pared?.u ?? [];
+  return `${String(Math.ceil((hasta - desde) / cada) + (cada === 1 ? 0 : 1))} divisiones`;
+};
+const delMonstruo = ({ ojo, imagen, monstruo }: Estado): string => {
+  const { todos, pasan } = pasanLaPrueba(figuraDe(ojo, monstruo), imagen);
+  return `${String(pasan)} de ${String(todos)} píxeles`;
+};
+const EN_EL_CARTEL: readonly (readonly [string, number, (estado: Estado) => readonly string[]])[] = [
+  ['cortar-el-nivel', 1, ({ nivel }) => ['Antes de cortar', `${String(nivel.caras.length + 2)} polígonos`]],
+  ['cortar-el-nivel', 2, ({ cortes }) => ['Con un corte', `${String(cortes + 1)} trozos`]],
+  ['cortar-el-nivel', 3, ({ cortes }) => [`Con ${enLetra(cortes)} cortes`, `${String(cortes + 1)} salas`]],
+  [
+    'cortar-el-nivel',
+    4,
+    ({ cortes, nivel }) => [
+      `Con ${enLetra(cortes)} cortes`,
+      `${String(nivel.hojas.length)} hojas y un macizo`,
+    ],
+  ],
+  ['quien-ve-a-quien', 1, () => ['Pegadas a la hoja 6', `La ${nuevasEnLaFila(1).join(' y la ')}`]],
+  ['quien-ve-a-quien', 2, () => ['Por dos huecos', `Se llega a la ${nuevasEnLaFila(2).join(' y la ')}`]],
+  ['quien-ve-a-quien', 3, () => ['Por tres huecos', `Se llega a la ${nuevasEnLaFila(3).join(' y la ')}`]],
+  ['quien-ve-a-quien', 4, ({ filas }) => ['La lista de la hoja 6', enLista(filas.get(6) ?? [])]],
+  [
+    'quien-ve-a-quien',
+    5,
+    ({ nivel }) => [
+      `Las ${enLetra(nivel.hojas.length)} listas`,
+      `${String(cuantasVe(nivel))} de ${String(nivel.hojas.length ** 2)}`,
+    ],
+  ],
+  ['medir-la-luz', 1, (estado) => ['Solo con la del oeste', deUnaPared(estado)]],
+  ['medir-la-luz', 2, (estado) => ['Solo con la del este', deUnaPared(estado)]],
+  ['medir-la-luz', 3, (estado) => ['Con las siete lámparas', deUnaPared(estado)]],
+  ['de-16-en-16', 1, (estado) => ['Una división por píxel', divisionesDe(estado, 1)]],
+  ['de-16-en-16', 3, (estado) => ['Cada 16 píxeles', divisionesDe(estado, 16)]],
+  ['detras-del-pilar', 1, (estado) => ['Asoma por un lado', delMonstruo(estado)]],
+  ['detras-del-pilar', 2, (estado) => ['Detrás del todo', delMonstruo(estado)]],
+];
+
+describe('el cartel de la cuenta', () => {
+  it.each(EN_EL_CARTEL)('%s %i', (cual, paso, renglones) => {
+    const estado = estadoDe(cual, paso);
+    expect(loQuePone(suSolido(estado, 'cuenta'))).toEqual(renglones(estado));
   });
 });

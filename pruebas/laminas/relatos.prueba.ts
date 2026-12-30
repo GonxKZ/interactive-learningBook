@@ -20,7 +20,6 @@ const SIN_CONTAR = [
   'lam-alu-de-cuatro-bits',
   'lam-ambitos-de-hilos',
   'lam-ambitos-y-ranuras',
-  'lam-anatomia-de-un-concepto',
   'lam-anatomia-de-un-double',
   'lam-anatomia-de-un-proceso',
   'lam-anatomia-de-una-funcion',

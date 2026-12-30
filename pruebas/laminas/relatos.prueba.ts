@@ -87,7 +87,6 @@ const SIN_CONTAR = [
   'lam-colapso-de-referencias',
   'lam-colas-de-mlfq',
   'lam-colas-de-robo',
-  'lam-como-trabaja-wg21',
   'lam-composite-en-memoria',
   'lam-con-y-sin-sistema',
   'lam-concepto-y-modelo',

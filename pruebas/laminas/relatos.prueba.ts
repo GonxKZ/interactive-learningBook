@@ -39,7 +39,6 @@ const SIN_CONTAR = [
   'lam-atlas-de-simbolos',
   'lam-auto-frente-a-decltype',
   'lam-baldosas-sobre-un-arbol',
-  'lam-banderas-y-saltos',
   'lam-biestable-sr-con-nand',
   'lam-bloque-de-control',
   'lam-bloques-anidados-y-pila-de-activaciones',

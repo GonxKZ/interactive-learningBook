@@ -1,0 +1,21 @@
+{
+  "id": "leer-ensamblador/el-cero-delante",
+  "titulo": "Un 0 o un 1 sacado de las banderas",
+  "archivos": [
+    "es-mayor.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c es-mayor.c -o gcc.o && llvm-objdump -d --no-show-raw-insn gcc.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "setg"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

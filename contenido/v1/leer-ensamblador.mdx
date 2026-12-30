@@ -264,7 +264,24 @@ Las letras son las iniciales de *less* y *greater* para los números con signo, 
   </Respuesta>
 </Predice>
 
+En `jg` no va escrito ningún número, solo el sitio al que hay que ir. Contesta fiándose de las banderas, y falta por ver de dónde sale cada una y cómo una misma resta puede servir para decir que sí y que no. Con 64 columnas sería largo, y en la lámina se hace con ocho. `cmpb` compara los últimos bytes de los mismos registros, `dil` y `sil`, y se empieza por el mismo −1 y el mismo 1. Mientras la recorres, busca en qué momento queda decidido que en `dil` hay un −1 y no un 255.
+
 <Lamina id="lam-banderas-y-saltos" />
+
+Para entender un salto en un listado se busca hacia arriba la última instrucción que ha tocado las banderas, que muchas veces es un `cmp`. Se leen los dos juntos, y `cmpq %rsi, %rdi` con `jg` quiere decir «salta si `rdi` es mayor que `rsi`». Un `test` de un registro consigo mismo lo compara con cero, de modo que `testq %rsi, %rsi` con `jle` salta si `rsi` es cero o negativo. Y si lo que hay es una cuenta, como un `decq`, que resta uno, el salto pregunta por lo que ha quedado de ella, y `jne` salta si todavía no es cero. (En la lámina hay un bucle que acaba así, sin ningún `cmp`.)
+
+<Predice id="donde-va-el-cero" pregunta="Para `return a > b;`, con dos `int`, GCC no escribe ningún salto. Pone tres instrucciones y un `ret`: `cmpl`, que compara; `setg`, que deja un 1 o un 0 en `al`, el último byte de `eax`, y `xorl %eax, %eax`, que pone a cero los cuatro. ¿En qué orden van las tres?">
+  <Opcion>`cmpl`, `xorl` y `setg`</Opcion>
+  <Opcion>`cmpl`, `setg` y `xorl`</Opcion>
+  <Opcion correcta>`xorl`, `cmpl` y `setg`</Opcion>
+  <Respuesta>
+
+El `xorl` va el primero. Entre las otras dos pisaría las banderas, como en el recorrido «Una instrucción en medio» de la lámina, y detrás de `setg` borraría la respuesta.
+
+<Salida ejemplo="leer-ensamblador/el-cero-delante" paso="gcc" />
+
+  </Respuesta>
+</Predice>
 
 ## En Arm hay que pedirlo y en RISC-V no las hay
 
@@ -274,7 +291,7 @@ Aquí están las dos versiones de `mayor`, con signo y sin él. En C solo cambia
 
 <Codigo ejemplo="leer-ensamblador/con-y-sin-signo" archivo="dos.c" />
 
-En x86-64 la diferencia es una letra, `cmovg` o `cmova`:
+En x86-64 la diferencia es una letra, `cmovg` o `cmova`. Hasta llegar a ella no hay nada en el programa que diga si los números llevan signo:
 
 <Salida ejemplo="leer-ensamblador/con-y-sin-signo" paso="x86-64" />
 
@@ -422,7 +439,7 @@ La instrucción que hace el trabajo es `jmpq *0x402008(,%rdi,8)`. El asterisco a
 
 Los ocho primeros bytes son otra cosa. Desde `402008` están las direcciones, con el byte de menos peso delante (<C id="bytes-y-texto">El orden de los bytes y el texto</C>). La primera, `34114000 00000000`, es `0x401134`, y ahí está en el listado de arriba el `lea` que suma los dos números, el `case 0`. La del `case 6` es la séptima, `5d114000`, y en `0x40115d` empiezan las tres líneas que terminan en `shlq`.
 
-Mira otra vez la única comparación, `cmpl $0x7, %edi` y `ja`. `orden` es un `int`, con signo, y aun así el salto es el de los números sin signo. Es un truco. Si `orden` fuera −3, leído sin signo sería un número enorme, mayor que 7, y saltaría al `default` como los demás que se salen. Con una comparación se comprueban las dos puntas. El manual de RISC-V propone lo mismo para vigilar los límites de un array <F id="riscv-2026-isa-spec" en="§2.1.5.2" />.
+Mira otra vez la única comparación, `cmpl $0x7, %edi` y `ja`. `orden` es un `int`, con signo, y aun así el salto es el de los números sin signo. Es el mismo truco con el que la lámina de las banderas miraba un índice. Si `orden` fuera −3, leído sin signo sería un número enorme, mayor que 7, y saltaría al `default` como los demás que se salen. Con una comparación se comprueban las dos puntas. El manual de RISC-V propone lo mismo para vigilar los límites de un array <F id="riscv-2026-isa-spec" en="§2.1.5.2" />.
 
 Una tabla solo compensa si los casos están juntos. Con los casos 1, 40, 900, 5000 y 70 000 haría falta una de setenta mil direcciones, casi todas repetidas, y el compilador vuelve a las comparaciones:
 

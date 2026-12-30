@@ -380,7 +380,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Aquí están las dos palabras enteras. Es lo que preguntaba el buscador y lo último que se contesta. De las otras 55 respuestas no le interesa ninguna, pero sin ellas no se llega a esta.',
+          'Aquí están las dos palabras enteras. Es lo que preguntaba el buscador y lo último que se contesta. De las otras 55 respuestas no le interesa ninguna, pero esta sale de sus tres vecinas, cada una de ellas sale de otras tres, y así hasta la esquina de arriba.',
         ],
       },
       {

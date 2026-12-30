@@ -46,7 +46,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En 1978 no copiaba estructuras',
         parrafos: [
-          'El libro de Kernighan y Ritchie, que salió ese año, explicaba un C en el que una estructura no se podía copiar entera ni pasársela a una función, y había que ir campo por campo. Avisaba de que eso iba a cambiar, y cambió poco después de publicarse.{ritchie p. 10}',
+          'El libro de Kernighan y Ritchie, que salió ese año, explicaba un C en el que una estructura no se podía copiar entera ni pasársela a una función, y había que ir campo por campo. Avisaba de que eso iba a cambiar, y cambió cuando el libro ya se había publicado.{ritchie p. 10}',
         ],
       },
       {
@@ -184,9 +184,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuarenta bytes en lugar de 24',
+        titulo: 'Una partícula de 24 bytes',
         parrafos: [
-          'En HotSpot, la máquina de Java más usada, una referencia suele ocupar 4 bytes, lo mismo que un `int`, y las cuatro variables suman 16. El objeto son 12 bytes de cabecera y 8 de sus dos campos, que se redondean al siguiente múltiplo de 8, 24.{alineados «Theory»}',
+          '[En C](p-c) eran 8. Aquí el objeto lleva delante una cabecera de 12, y como HotSpot, la máquina de Java más usada, redondea cada objeto al siguiente múltiplo de 8, los 20 que suman acaban siendo 24.{alineados «Theory»} Aparte van las dos referencias que llevan a él.',
         ],
       },
       {
@@ -242,7 +242,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Puede no llevar a ninguna parte',
         parrafos: [
-          'Después de [`q = null`](caso:java-null) la partícula sigue en su sitio, porque la tiene `p`. Lo malo es querer cambiarle luego un campo, porque no hay objeto al que ir y salta una `NullPointerException`. Las versiones de ahora explican además qué ha pasado, `Cannot assign field "x" because "q" is null`, mientras que en C un programa que sigue un puntero sin destino no está obligado a avisar de nada.{c23 §6.5.4.2, párr. 4, p. 82}',
+          'Después de [`q = null`](caso:java-null) la partícula sigue en su sitio, porque la tiene `p`. Lo malo es querer cambiarle luego un campo, porque no hay objeto al que ir y salta una `NullPointerException`. Las versiones de ahora explican además qué ha pasado. Si se ha compilado con `javac -g`, que guarda cómo se llaman las variables, el mensaje es `Cannot assign field "x" because "q" is null`, y si no, en el sitio de `q` pone algo como `<local2>`. En C, un programa que sigue un puntero sin destino no está obligado a avisar de nada.{c23 §6.5.4.2, párr. 4, p. 82}',
         ],
       },
       {
@@ -276,7 +276,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sobrevive a quien la creó',
         parrafos: [
-          '[La de C](p-c) desaparecía con su función. Esta sigue en el montón mientras [quede una variable que lleve a ella](caso:java-null), así que una función puede crearla, devolverla y terminar, y la partícula continúa ahí. De recuperar su sitio se encarga el recolector, algún tiempo después de que la hayan soltado todas.',
+          '[La de C](p-c) desaparecía con su función. Esta sigue en el montón mientras se pueda llegar a ella [desde alguna variable del programa](caso:java-null), así que una función puede crearla, devolverla y terminar, y la partícula continúa ahí. De recuperar su sitio se encarga el recolector, algún tiempo después de que la hayan soltado todas.',
         ],
       },
     ],
@@ -298,7 +298,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El mismo 5, en un objeto',
         parrafos: [
-          '`Integer` es una clase con un `int` dentro, y está para los sitios en los que solo caben [referencias](q-java), como las listas. [Con `Integer n = 5;`](caso:java-con-integer) el 5 sale de la caja y se va al montón, y donde bastaban 4 bytes hacen falta 4 para la referencia y 16 para el objeto. En una lista de un millón son 20 MB en vez de 4.',
+          '`Integer` es una clase con un `int` dentro, y está para los sitios en los que solo caben [referencias](q-java), como las listas. [Con `Integer n = 5;`](caso:java-con-integer) el 5 sale de la caja y se va al montón, a un objeto de 16 bytes. Una lista de un millón gasta además 4 en cada referencia, y son 20 MB, cuando un array de `int` ocuparía 4.',
         ],
       },
     ],
@@ -314,19 +314,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con `Integer` sale igual, por otro camino',
         parrafos: [
-          'También acaban en 5 y en 6, pero [`m = n` ha copiado una referencia y `m = 6` la ha cambiado por la de otro objeto](caso:java-con-integer). Si a un `Integer` se le pudiera cambiar el número que lleva, `n` valdría ahora 6. Como no se puede, da igual que los dos hayan estado compartiéndolo.',
+          'Los dos acaban también en 5 y en 6, pero [`m = n` ha copiado una referencia y `m = 6` la ha cambiado por la de otro objeto](caso:java-con-integer). Si a un `Integer` se le pudiera cambiar el número que lleva, `n` valdría ahora 6. Como no se puede, da igual que los dos hayan estado compartiéndolo.',
         ],
       },
       {
         titulo: 'Dos 127 son iguales y dos 128 no',
         parrafos: [
-          'Entre dos `int`, `==` compara los números, y entre dos `Integer`, las referencias. Con `Integer a = 127, b = 127;` da `true` y con 128 da `false`, porque la especificación obliga a que los números del −128 al 127 compartan objeto y con los demás no promete nada.{jls §5.1.7, p. 127} Quien no quiera sorpresas los compara con `equals`.',
+          'Entre dos `int`, `==` compara los números, y entre dos `Integer`, las referencias. Con `Integer a = 127, b = 127;` da `true` y con 128 da `false`, porque la especificación obliga a que dos constantes iguales entre −128 y 127 acaben en el mismo objeto y de lo demás no promete nada.{jls §5.1.7, p. 127} Quien no quiera sorpresas los compara con `equals`.',
         ],
       },
       {
-        titulo: 'Una regla más de la cuenta',
+        titulo: 'Lo que Python deja fuera',
         parrafos: [
-          'En Java hay que mirar el tipo de una variable para saber qué copia el igual. [Python](python) se ahorra esa pregunta.',
+          '[Python](python) no tiene nada parecido a un `int` de Java. Allí un 5 es siempre un objeto, y el igual solo tiene una cosa que hacer.',
         ],
       },
     ],
@@ -354,7 +354,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que se paga por ello',
         parrafos: [
-          'En CPython, el intérprete más usado, cada nombre es un puntero de 8 bytes y un 5 son otros 28, cuando en [C](c) eran 4 en total. A cambio, en una misma lista caben un número, un texto y una función, y todos se manejan igual.',
+          'En CPython, el intérprete más usado, los nombres de una función son punteros de 8 bytes y un 5 son otros 28, cuando en [C](c) eran 4 en total. A cambio, en una misma lista caben un número, un texto y una función, y todos se manejan igual.',
         ],
       },
     ],
@@ -442,7 +442,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'A este objeto, de tipo `int`, va el campo `x` de [la partícula](objeto-python) en cuanto [se escribe `q.x = 9`](caso:una-en-python).',
+          'El campo `x` de [la partícula](objeto-python) va a este objeto, de tipo `int`, en cuanto [se escribe `q.x = 9`](caso:una-en-python).',
         ],
       },
       {
@@ -536,7 +536,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En CPython 3.14 ocupa 28 bytes. Los 8 primeros son para contar cuántos lo tienen, los 8 siguientes dicen de qué tipo es y otros 8, cuántas cifras lleva y con qué signo. El 5 está en los 4 últimos, que son los únicos que gastaba [C](n-c).',
+          'Es un objeto, como [la partícula](objeto-python), y en CPython 3.14 ocupa 28 bytes. Los 8 primeros son para contar cuántos lo tienen, los 8 siguientes dicen de qué tipo es y otros 8, cuántas cifras lleva y con qué signo. El 5 está en los 4 últimos, que son los únicos que gastaba [C](n-c).',
         ],
       },
       {

@@ -358,7 +358,7 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'p-c', texto: 'Otra vez hay una sola partícula, la de `p`.' },
         { pieza: 'q-c', texto: '`q = &p` guarda en `q` dónde está. No se ha copiado ningún número.' },
-        { pieza: 'p-c', texto: '`q->x = 9` sigue el cordel y escribe en `p`. Ahora `p.x` vale 9.' },
+        { pieza: 'p-c', texto: '`q->x = 9` va a donde dice `q` y escribe en `p`. Ahora `p.x` vale 9.' },
       ],
     },
     {

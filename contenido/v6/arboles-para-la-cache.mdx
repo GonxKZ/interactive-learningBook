@@ -54,7 +54,7 @@ Los viajes se pueden contar en un programa, apuntando las direcciones que mira c
 
 <Salida ejemplo="arboles-para-la-cache/bloques" paso="contar" />
 
-`std::set` toca más o menos una línea por piso. En el array ordenado son algo menos, porque las cuatro últimas preguntas caen ya en la misma línea. La última fila es la que más enseña. Un nodo de 4 KiB hace que se toquen tres páginas, menos que nadie, y 192 líneas, diez veces más que nadie. El tamaño de un nodo se elige para un bloque concreto, y el que es bueno para un disco puede ser malísimo para una caché.
+`std::set` toca más o menos una línea por piso. En el array ordenado son algo menos, porque las tres o cuatro últimas preguntas suelen caer en la misma línea. La última fila es la que más enseña. Un nodo de 4 KiB hace que se toquen tres páginas, menos que nadie, y 192 líneas, diez veces más que nadie. El tamaño de un nodo se elige para un bloque concreto, y el que es bueno para un disco puede ser malísimo para una caché.
 
 ## Un nodo que se parte por la mitad
 
@@ -258,7 +258,7 @@ Aquí están las mismas quince claves de las dos maneras. Sigue al 16, que estab
 
 <Lamina id="lam-eytzinger" recorrido="colocar" />
 
-En el array ordenado, a los lados del 16 estaban el 14 y el 18, que no se miran casi nunca. Ahora le siguen el 8 y el 24, y una de las dos es la que toca después de él en todas las búsquedas.
+En el array ordenado, a los lados del 16 estaban el 14 y el 18, que salen en una búsqueda de cada ocho. Con un millón de claves, las dos de al lado del centro saldrían en una de cada medio millón. Ahora le siguen el 8 y el 24, y uno de los dos es el que toca después de él en todas las búsquedas.
 
 Para colocar las claves se recorre el árbol en orden, con los números, y se van sacando del array ordenado una detrás de otra:
 
@@ -278,7 +278,7 @@ Buscando el 13 se acaba en 10110. No hay unos al final, se quita el cero y queda
 
 <Lamina id="lam-eytzinger" recorrido="buscar" />
 
-Ahora las claves que más se miran están juntas al principio. Aun así, en la medida la fila `eytzinger` tarda más o menos lo mismo que `sin-saltos`. En el array ordenado las cuatro últimas preguntas caían en la misma línea y salían gratis, y aquí cada una va a una línea distinta. Lo que se gana por arriba se pierde por abajo.
+Ahora las claves que más se miran están juntas al principio. Aun así, en la medida la fila `eytzinger` tarda más o menos lo mismo que `sin-saltos`. En el array ordenado las tres o cuatro últimas preguntas solían caer en la misma línea y salían gratis, y aquí cada una va a una distinta. Lo que se gana por arriba se pierde por abajo.
 
 <Lamina id="lam-eytzinger" recorrido="las-que-mas-se-miran" />
 

@@ -291,38 +291,43 @@ for (const viewport of PANTALLAS) {
         await expect(pasos(page).first()).toContainText(a);
         // Al tocar un paso se deja de contar. Si no, la lista vuelve sola a donde vaya la cuenta.
         await pasos(page).first().click();
-        // Se pasa con «sigue» hasta el final, y cada paso tiene que verse entero alguna vez.
-        const vistos = await caso(page).evaluate(async (suyo) => {
+        // Se pasa con «sigue» hasta el final, y cada renglón de cada paso tiene que verse alguna vez.
+        const { sinVer, hay } = await caso(page).evaluate(async (suyo) => {
           const lista = suyo.querySelector('ol');
-          const sigue = suyo.closest('.levantable')?.querySelector<HTMLElement>('.vuelta');
-          if (lista === null || sigue === null || sigue === undefined) throw new Error('No hay pasos');
-          const enteros = new Set<number>();
-          const botones = [...lista.querySelectorAll('[data-paso]')];
-          lista.scrollLeft = 0;
+          const linea = suyo.closest('.levantable')?.querySelector<HTMLElement>('.linea-de-vuelta');
+          const sigue = linea?.querySelector<HTMLElement>('.vuelta');
+          if (lista === null || !linea || !sigue) throw new Error('No hay pasos');
+          const enPantalla = (): Promise<unknown> => new Promise((listo) => requestAnimationFrame(listo));
+          const escritos = [...lista.querySelectorAll('[data-paso]')];
+          const renglones = (): (readonly [string, DOMRect])[] =>
+            escritos.flatMap((paso, i) => {
+              const letras = document.createRange();
+              letras.selectNodeContents(paso);
+              return [...letras.getClientRects()].map(
+                (r, j) => [`${String(i + 1)}, ${String(j)}`, r] as const,
+              );
+            });
+          const faltan = new Set(renglones().map(([cual]) => cual));
           for (let vez = 0; vez < 30; vez += 1) {
             const caja = lista.getBoundingClientRect();
-            const tapa = sigue.style.display === 'none' ? null : sigue.getBoundingClientRect();
-            botones.forEach((boton, i) => {
-              // Un paso puede empezar en una columna y acabar en la siguiente: se mira renglón a renglón.
-              const renglones = [...boton.getClientRects()];
-              const seVe = renglones.every(
-                ({ left, right, top, bottom }) =>
-                  left >= caja.left - 1 &&
-                  right <= caja.right + 1 &&
-                  top >= caja.top - 1 &&
-                  bottom <= caja.bottom + 1 &&
-                  (tapa === null || bottom <= tapa.top + 1 || right <= tapa.left || left >= tapa.right),
-              );
-              if (renglones.length > 0 && seVe) enteros.add(i);
-            });
-            if (sigue.style.display === 'none' || sigue.textContent === 'desde el principio') break;
+            const haySigue = linea.checkVisibility();
+            const abajo = haySigue ? Math.min(caja.bottom, linea.getBoundingClientRect().top) : caja.bottom;
+            for (const [cual, { left, right, top, bottom }] of renglones())
+              if (
+                left >= caja.left - 1 &&
+                right <= caja.right + 1 &&
+                top >= caja.top - 1 &&
+                bottom <= abajo + 1
+              )
+                faltan.delete(cual);
+            if (!haySigue || sigue.textContent === 'al principio') break;
             sigue.click();
-            await new Promise((listo) => requestAnimationFrame(listo));
+            await enPantalla();
           }
-          return { enteros: enteros.size, hay: botones.length };
+          return { sinVer: [...faltan], hay: escritos.length };
         });
-        expect(vistos.enteros).toBe(vistos.hay);
-        expect(vistos.hay).toBeGreaterThan(20);
+        expect(sinVer).toEqual([]);
+        expect(hay).toBeGreaterThan(20);
       }
       const pequenos = await caso(page).evaluate((suyo) =>
         [...suyo.querySelectorAll<HTMLElement>('form :is(input, button)')]
@@ -394,7 +399,8 @@ test('desde Intro hasta el primer cambio pasan menos de 50 milisegundos, y la re
     await huecoDe(page, 'b').fill(String(b));
     // Nadie escribe otros dos números antes de que se vea la cuenta anterior.
     await expect(caso(page).locator('form')).not.toHaveAttribute('data-pulsado');
-    await page.evaluate(() => new Promise((listo) => requestIdleCallback(listo)));
+    // Si el dibujo no para de moverse, el navegador nunca está libre: se espera un segundo como mucho.
+    await page.evaluate(() => new Promise((listo) => requestIdleCallback(listo, { timeout: 1000 })));
     const cuenta = await page.evaluateHandle(() => {
       const [form, h3] = ['form', 'h3'].map((cual) =>
         document.querySelector(`[data-caso-de="la-cuenta"] ${cual}`),

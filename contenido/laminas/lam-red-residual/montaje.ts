@@ -361,8 +361,18 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       lleva: { ...VACIOS, 'presa-arco': 3, 'arco-balsa': 3, 'balsa-villa': 3 },
       luz: ['red/villa'],
     },
-    { ...SIN_FLECHAS, rotos: ['dique-villa', 'arco-balsa'], lleva: VACIOS, luz: ['red/villa'] },
-    { ...SIN_FLECHAS, rotos: ['presa-arco', 'presa-canal'], lleva: VACIOS, luz: ['red/villa'] },
+    {
+      ...SIN_FLECHAS,
+      rotos: ['dique-villa', 'arco-balsa'],
+      lleva: VACIOS,
+      luz: ['red/arco-balsa', 'red/villa'],
+    },
+    {
+      ...SIN_FLECHAS,
+      rotos: ['presa-arco', 'presa-canal'],
+      lleva: VACIOS,
+      luz: ['red/presa-arco', 'red/presa-canal', 'red/villa'],
+    },
   ],
   'sin-canal': [
     {
@@ -386,6 +396,7 @@ export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.35;
 const RADIO = 3.1;
+const CANO = { radio: 0.3, paso: 0.68 } as const;
 /** Lo que se aparta el lado de la villa. */
 const SEPARA = 2;
 
@@ -427,23 +438,26 @@ const nudos = (estado: Estado): readonly Solido[] =>
     };
   });
 
-/** Los dos extremos de un tubo, en el borde de sus nudos, y hacia dónde queda su lado. */
+/**
+ * Los dos extremos de un caño, dentro ya de sus nudos, y hacia dónde queda su lado. Los nudos son redondos, así que un
+ * caño que va apartado del centro del haz tiene que ser más largo para llegar.
+ */
 function extremos(
   { de, a }: Tubo,
   estado: Estado,
+  aparte = 0,
 ): { readonly de: V3; readonly a: V3; readonly lado: Punto } {
   const [x0, y0, z0] = sitioDe(de, estado);
   const [x1, y1, z1] = sitioDe(a, estado);
   const largo = Math.hypot(x1 - x0, z1 - z0);
   const [ux, uz] = [(x1 - x0) / largo, (z1 - z0) / largo];
-  const corta = RADIO - 0.25;
+  const corta = Math.sqrt(RADIO ** 2 - (Math.abs(aparte) + CANO.radio) ** 2) - 0.1;
   return {
     de: [x0 + ux * corta, y0 - 0.5, z0 + uz * corta],
     a: [x1 - ux * corta, y1 - 0.5, z1 - uz * corta],
     lado: [-uz, ux],
   };
 }
-const CANO = { radio: 0.3, paso: 0.68 } as const;
 const alLado = ([x, y, z]: V3, [px, pz]: Punto, cuanto: number, sube = 0): V3 => [
   x + px * cuanto,
   y + sube,
@@ -461,7 +475,7 @@ function tubo(cual: Tubo & { readonly id: IdTubo }, estado: Estado): readonly So
   const pieza = `red/${cual.id}`;
   const [lleva, caben] = [estado.lleva[cual.id], estado.caben[cual.id]];
   const roto = estado.rotos.includes(cual.id);
-  const { de, a, lado } = extremos(cual, estado);
+  const { lado } = extremos(cual, estado);
   const luz = encendida(estado, pieza);
   const cuantos = roto ? CABEN[cual.id] : caben;
   const enHaz = (cano: number): number => (cano - (cuantos - 1) / 2) * CANO.paso;
@@ -469,6 +483,7 @@ function tubo(cual: Tubo & { readonly id: IdTubo }, estado: Estado): readonly So
   return [
     ...Array.from({ length: cuantos }, (_, cano): readonly Solido[] => {
       const lleno = cano < lleva;
+      const { de, a } = extremos(cual, estado, enHaz(cano));
       const [desde, hasta] = [alLado(de, lado, enHaz(cano)), alLado(a, lado, enHaz(cano))];
       const suyo = {
         pieza,

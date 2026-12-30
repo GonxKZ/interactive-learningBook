@@ -504,11 +504,11 @@ const lamina: Lamina = {
           texto: 'Se rompe el de Dique a la villa. Quedan los 3 litros que van por Balsa.',
         },
         {
-          pieza: 'red/arco-balsa',
+          pieza: 'red',
           texto: 'Se rompe también el de Arco a Balsa, y no llega nada. Entre los dos llevaban 6.',
         },
         {
-          pieza: 'red/presa',
+          pieza: 'red',
           texto:
             'Rompiendo los dos que salen de la presa tampoco llega nada. Entre esos caben 7, uno más que entre los otros.',
         },
@@ -519,7 +519,7 @@ const lamina: Lamina = {
       titulo: 'Sin el tubo de Canal a Dique',
       pasos: [
         {
-          pieza: 'red/canal-dique',
+          pieza: 'red',
           texto: 'Los 2 litros que bajaban por Canal no tienen por dónde seguir. Quedan los 4 de Arco.',
         },
         {

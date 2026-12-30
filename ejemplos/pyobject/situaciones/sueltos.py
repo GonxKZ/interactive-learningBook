@@ -2,6 +2,7 @@
 
 import gc
 import sys
+import tracemalloc
 import weakref
 
 from mirar import contador, corto, nombres, objeto, octeto, palabra
@@ -95,6 +96,21 @@ def sin_vuelta_atras():
     cuenta("otra vez con dos")
 
 
+def lo_que_cuesta_vars():
+    """El diccionario usa los huecos de la partícula, y `getsizeof` los vuelve a contar."""
+    varias = [Particula() for _ in range(1000)]
+    gc.collect()
+    recientes = [{} for _ in range(100)]  # Gastan los que CPython guarda para volver a usarlos.
+    tracemalloc.start()
+    antes = tracemalloc.get_traced_memory()[0]
+    for p in varias:
+        vars(p)
+    pedidos = tracemalloc.get_traced_memory()[0] - antes
+    tracemalloc.stop()
+    print("cada diccionario pide", pedidos // len(varias), "bytes · getsizeof dice", sys.getsizeof(vars(p)))
+    del recientes
+
+
 def en_la_lista():
     for cosa in (Particula(), tuple([1, 2])):
         gc.collect()
@@ -166,6 +182,7 @@ for caso in (
     con_slots,
     la_x_de_la_clase,
     sin_vuelta_atras,
+    lo_que_cuesta_vars,
     en_la_lista,
     quien_admite_una_debil,
     varias_debiles,

@@ -37,7 +37,9 @@ import {
   enElBufer,
   enElRenglon,
   enLaTarjeta,
+  enSuHueco,
   ENTRE_HILERAS,
+  REGISTROS,
   suPieza,
   zDeLaFila,
   zDelRenglon,
@@ -331,8 +333,11 @@ function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
   const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos.slice(0, paso + 1) ?? [];
   return new Map(pasos.map(({ pieza }, lugar) => [pieza, lugar === paso ? 0.8 : 0.12]));
 }
-/** Lo que no se enciende aunque se hable de su pieza: los huecos vacíos y lo que hay debajo de todo. */
-const APAGADOS = /^(?:hueco|sitio-|tablero|escalon|letra-)/;
+/**
+ * Lo que no se enciende aunque se hable de su pieza: los huecos vacíos y lo que hay debajo de todo. El escalón del 6 sí,
+ * porque de la memoria entera no hay otra cosa.
+ */
+const APAGADOS = /^(?:hueco|sitio-(?:7|de-)|tablero|escalon-7|letra-)/;
 /**
  * Los hilos que cruzan media lámina se encienden con su registro, pero no son de su pieza. Si lo fueran, para ir a ver el
  * registro habría que alejarse hasta que cupiera el hilo entero.
@@ -346,7 +351,11 @@ export function montaje(estado: Estado): Montaje {
   const { padre, hijo } = estado;
   const delPadre: Dibujar = { plano: PLANOS['6'], de: padre, donde: ({ en }) => en };
   const los6 = [...memoriaDe(delPadre), ...fichaDe(delPadre)];
-  const sitios = new Map(los6.map(({ id, en }) => [id, en]));
+  const sitios = new Map([
+    ...los6.map(({ id, en }) => [id, en] as const),
+    // Los registros se copian de los que hay guardados en la ficha, y no del procesador.
+    ...REGISTROS.map(({ nombre }, fila) => [`${nombre}-6`, enSuHueco(PLANOS['6'], fila)] as const),
+  ]);
   const delHijo: Dibujar = {
     plano: PLANOS['7'],
     de: hijo,
@@ -354,9 +363,13 @@ export function montaje(estado: Estado): Montaje {
     donde: ({ id, en }) => (hijo.estado === 'Z' ? en : (sitios.get(id.replace(/7$/, '6')) ?? en)),
   };
   const luz = luces(estado);
+  // De la ficha del hijo, cuando se queda libre, no hay otra cosa que encender que sus huecos.
+  const esLibre = ({ id, pieza }: Solido): boolean =>
+    pieza === 'hijo' && !hijo.tiene.numero && id.startsWith('hueco-');
   const conLuz = (uno: Solido): Solido => {
     const pieza = DE_LEJOS[uno.id.slice(0, 'hilo-rip'.length)] ?? uno.pieza;
-    const suya = pieza === undefined || APAGADOS.test(uno.id) ? undefined : luz.get(pieza);
+    const apagada = APAGADOS.test(uno.id) && !esLibre(uno);
+    const suya = pieza === undefined || apagada ? undefined : luz.get(pieza);
     return suya === undefined ? uno : { ...uno, luz: Math.max(suya, uno.luz ?? 0) };
   };
   return {

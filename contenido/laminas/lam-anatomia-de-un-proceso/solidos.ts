@@ -48,10 +48,10 @@ export const codigo = (
   tinta: Impreso['tinta'] = 'tinta',
 ): Impreso => ({ texto, en, cuerpo, tinta, letra: 'codigo' });
 
-/** Lo que ocupa a lo ancho una letra de código, en veces su cuerpo. */
+/** Lo que ocupa a lo ancho una letra de código, en veces su cuerpo. Los puntos suspensivos ocupan dos. */
 const DE_CODIGO = 0.43;
 export const anchoDelCodigo = (texto: string, cuerpo: number): number =>
-  Array.from(texto).length * DE_CODIGO * cuerpo;
+  Array.from(texto.replaceAll('…', '..')).length * DE_CODIGO * cuerpo;
 /** El cuerpo más grande, sin pasar de `mayor`, con el que un texto cabe en ese ancho. */
 export const paraQueQuepa = (texto: string, ancho: number, mayor: number): number =>
   Math.min(mayor, ancho / anchoDelCodigo(texto, 1));
@@ -138,7 +138,7 @@ const estaGuardado = (uno: Solido): boolean =>
  */
 export function esconder(solidos: readonly Solido[]): readonly Solido[] {
   const bases = solidos.flatMap((uno) =>
-    uno.forma === 'caja' && uno.aparte === undefined && uno.giro === undefined && !estaGuardado(uno)
+    uno.forma === 'caja' && uno.aparte === undefined && uno.giro === undefined && uno.mide[1] >= ORO
       ? [{ en: uno.en, mide: uno.mide }]
       : [],
   );
@@ -197,13 +197,17 @@ export function conCodos(
         ? guardado(hilo(`${id}-${String(i)}`, pieza, [x, y, z], [x, y, z], comun))
         : hilo(`${id}-${String(i)}`, pieza, desde, hasta, comun);
     }),
-    siEsta(
-      punta && puntos.length > 0,
-      esfera(`${id}-punta`, pieza, [x, y - bola / 2, z], [bola, bola, bola], 'cobre', {
-        aparte: JUNTO,
-        turno: 0.4,
-        luz: de.luz ?? 0,
-      }),
-    ),
+    ...(punta
+      ? [
+          siEsta(
+            puntos.length > 0,
+            esfera(`${id}-punta`, pieza, [x, y - bola / 2, z], [bola, bola, bola], 'cobre', {
+              aparte: JUNTO,
+              turno: 0.4,
+              luz: de.luz ?? 0,
+            }),
+          ),
+        ]
+      : []),
   ];
 }

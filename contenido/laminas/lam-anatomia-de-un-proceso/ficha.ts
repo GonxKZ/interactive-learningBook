@@ -71,9 +71,10 @@ const valor = (texto: string, ancho: number, mayor: number, z = -0.6): Impreso =
 
 function escrito({ plano, de }: Dibujar, cual: Tarjeta, ancho: number): readonly Impreso[] {
   const { letra } = plano;
+  // La cantidad acaba en el centro de la tarjeta, y su unidad empieza ahí.
   const conUnidad = (cantidad: string, unidad: string, z: number): readonly Impreso[] => [
-    codigo(cantidad, 1.25, [-0.35 - anchoDelCodigo(cantidad, 1.25) / 2, z]),
-    rotulo(unidad, 1.15, [1.15, z]),
+    codigo(cantidad, 1.1, [-0.05 - anchoDelCodigo(cantidad, 1.1) / 2, z]),
+    rotulo(unidad, 1.1, [0.3 + unidad.length * 0.17, z]),
   ];
   const POR_TARJETA: Readonly<Record<Tarjeta, () => readonly Impreso[]>> = {
     senales: () => [],

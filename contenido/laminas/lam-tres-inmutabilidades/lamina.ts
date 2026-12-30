@@ -7,6 +7,11 @@ const OKASAKI = {
   recurso: '09-1996-okasaki-purely-functional-data-structures-thesis',
   lugar: 'p. 2',
 };
+const MIT = { recurso: 'mit-6851-lec1', lugar: '§2.2, p. 2' };
+const JAVASCRIPT = {
+  recurso: '05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years',
+  lugar: 'p. 111',
+};
 
 const lamina: Lamina = {
   id: 'lam-tres-inmutabilidades',
@@ -18,7 +23,7 @@ const lamina: Lamina = {
     'Los objetos no llevan dibujadas sus cabeceras.',
     'Rust tiene su propia respuesta. Si la variable es la dueña de la lista, sin `mut` no se puede cambiar ni el nombre ni la lista.',
   ],
-  fuentes: [FINAL, DATOS, TIPOS, OKASAKI],
+  fuentes: [FINAL, DATOS, TIPOS, OKASAKI, MIT, JAVASCRIPT],
   piezas: [
     {
       id: 'nombre',

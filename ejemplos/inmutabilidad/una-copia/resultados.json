@@ -1,0 +1,41 @@
+{
+  "id": "inmutabilidad/una-copia",
+  "huella": "af20cb3b4ce0f2652dc5687adda8f74805cd06fd00c59698dfe1c36d0852d6d1",
+  "huellas": {
+    "manifiesto": "a8e06b4cf06df77d90a89be45ed65b2fc7cd037ccf31041ec7e097a929cc58fa",
+    "archivos": [
+      {
+        "nombre": "copia.py",
+        "huella": "0e8386e22d519e710feb079cc196b78744ae3de886c285b48c43b83e71ea4f58"
+      },
+      {
+        "nombre": "iguales.py",
+        "huella": "3085289c1173222dc9bc3beccd17c50d18957110f404117134be0e008db29e56"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:04:06.586Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ordenar",
+      "orden": "python3 copia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "('3B', [4, 5, 7, 8, 9])\n('3B', (7, 4, 9, 5, 8))\nla tupla de una tupla es ella misma: True\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "python3 iguales.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iguales: True\niguales: False\n",
+      "errores": ""
+    }
+  ]
+}

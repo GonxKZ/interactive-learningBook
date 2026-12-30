@@ -28,7 +28,7 @@ const SUELO = 0.4;
 /** El centro de la mesa del árbol y del texto, entre la escalera y las barras. */
 const CENTRO = 0.7;
 
-const LETRA = 1.6;
+const LETRA = 1.5;
 const TEXTO_Z = 4.6;
 /** Con el sitio de detrás de la última, que también cuenta. */
 const sitioDeLetra = (texto: string, i: number): number => CENTRO + (i - texto.length / 2) * LETRA;
@@ -50,15 +50,16 @@ function texto({ linea, lee }: Estado): readonly Solido[] {
       },
     ),
   );
-  // Debajo de cada letra, su número. El último es el de detrás del texto, que es adonde llega quien lo lee entero.
-  const numeros = Array.from({ length: linea.texto.length + 1 }, (_, i) =>
+  // Debajo, el número de las letras en las que empieza o acaba un apunte. El de detrás de la última también cuenta.
+  const sitios = new Set(linea.apuntes.flatMap(({ desde, hasta }) => [desde, hasta ?? desde]));
+  const numeros = [...sitios].map((i) =>
     caja(
       `numero-${String(i)}`,
       'texto',
-      [sitioDeLetra(linea.texto, i), SUELO, TEXTO_Z + 1.75],
-      [LETRA - 0.1, 0.05, 1.1],
+      [sitioDeLetra(linea.texto, i), SUELO, TEXTO_Z + 1.95],
+      [i < 10 ? LETRA - 0.1 : 2.4, 0.05, 1.5],
       'papel',
-      { aparte: [0, 0.6, 0], turno: 0, impresos: [letra(String(i), 0.95, [0, 0], { letra: 'interfaz' })] },
+      { aparte: [0, 0.6, 0], turno: 0, impresos: [letra(String(i), 1.45, [0, 0], { letra: 'interfaz' })] },
     ),
   );
   return [
@@ -139,16 +140,18 @@ function peg({ linea, tiras, encendidas, corre }: Estado): readonly Solido[] {
   ];
 }
 
-const PELDANO = { alto: 0.4, asoma: 1.83, nombre: 9.1, cubo: 1.15 } as const;
+const PELDANO = { alto: 0.4, asoma: 2, nombre: 11.4, cubo: 0.75 } as const;
 /** Donde caben las llamadas de cada función, una al lado de otra. La que más tiene, cuatro. */
 const ANCHO_DEL_PELDANO = PELDANO.nombre + 4 * PELDANO.cubo + 0.3;
-const ESCALERA = { derecha: -13.2, atras: -12.4 } as const;
+const ESCALERA = { derecha: -12.7, atras: -12.8 } as const;
 const peldano = (i: number): V3 => [
   ESCALERA.derecha - ANCHO_DEL_PELDANO / 2,
   SUELO,
   ESCALERA.atras + (i + 0.5) * PELDANO.asoma,
 ];
 const altoDelPeldano = (i: number): number => (FUNCIONES.length - i) * PELDANO.alto;
+/** Los nombres del fondo, más grandes, para que de lejos se lean igual que los de delante. */
+const letraDelPeldano = (i: number): number => 1.5 + (FUNCIONES.length - 1 - i) * 0.05;
 
 function escalera({ linea, llamadas, abiertas, decide, cambiadas }: Estado): readonly Solido[] {
   const orden = cambiadas === true ? CAMBIADAS : FUNCIONES;
@@ -165,7 +168,7 @@ function escalera({ linea, llamadas, abiertas, decide, cambiadas }: Estado): rea
           `llamada-${una}-${String(vez)}`,
           pieza,
           [x - ANCHO_DEL_PELDANO / 2 + PELDANO.nombre + (vez + 0.5) * PELDANO.cubo, y + altoDelPeldano(i), z],
-          [PELDANO.cubo - 0.25, abierta ? 0.9 : 0.25, PELDANO.asoma - 0.7],
+          [PELDANO.cubo - 0.2, abierta ? 0.9 : 0.25, PELDANO.asoma - 0.8],
           'papel',
           { ...mas, luz: abierta ? 0.7 : 0, tono: abierta ? 0 : -0.15 },
         );
@@ -180,7 +183,7 @@ function escalera({ linea, llamadas, abiertas, decide, cambiadas }: Estado): rea
         {
           ...mas,
           luz: decide === una ? 1 : 0,
-          impresos: [letra(una, 1.45, [(PELDANO.nombre - ANCHO_DEL_PELDANO) / 2, 0])],
+          impresos: [letra(una, letraDelPeldano(i), [(PELDANO.nombre - ANCHO_DEL_PELDANO) / 2, 0])],
         },
       ),
       ...cubos,
@@ -199,9 +202,9 @@ function escalera({ linea, llamadas, abiertas, decide, cambiadas }: Estado): rea
   ];
 }
 
-const FUERZAS = { izquierda: 15.2, atras: -10.9, entre: 3.2, filas: 6 } as const;
+const FUERZAS = { izquierda: 14.7, atras: -10.9, entre: 3.2, filas: 6 } as const;
 /** Una barra de 70 mide setenta veces esto. Todas empiezan en la misma raya. */
-const LARGO = 0.155;
+const LARGO = 0.19;
 /** El uno de más de `expresion(61)` y `expresion(71)`, cuatro veces más ancho de lo que le toca. */
 const UNO_DE_MAS = 0.6;
 const largoDe = (fuerza: number): number => {
@@ -226,7 +229,7 @@ function barra(fila: Fila, i: number, viva: boolean, primera61: boolean): readon
         {
           ...mas,
           tono: entra ? CLARO : -0.2,
-          impresos: [letra(`${fila.signo}  ${String(fila.atrae)}`, 1.6)],
+          impresos: [letra(`${fila.signo}  ${String(fila.atrae)}`, 1.85)],
         },
       ),
     ];
@@ -235,16 +238,16 @@ function barra(fila: Fila, i: number, viva: boolean, primera61: boolean): readon
   const nombre = `expresion(${String(fila.pide)})`;
   if (fila.pide === 0)
     return [
-      caja(`barra-${String(i)}`, pieza, [FUERZAS.izquierda + 5.1, SUELO, z], [10.2, 0.12, 2.2], 'papel', {
+      caja(`barra-${String(i)}`, pieza, [FUERZAS.izquierda + 5.8, SUELO, z], [11.6, 0.12, 2.2], 'papel', {
         ...mas,
-        impresos: [letra(nombre, 1.3)],
+        impresos: [letra(nombre, 1.6)],
       }),
     ];
   const [largo, justo] = [largoDe(fila.pide), largoDe(fila.pide - (fila.pide % 10))];
   return [
     caja(`barra-${String(i)}`, pieza, [FUERZAS.izquierda + justo / 2, SUELO, z], [justo, 0.6, 2.2], 'papel', {
       ...mas,
-      impresos: [letra(nombre, 1.2)],
+      impresos: [letra(nombre, Math.min(1.5, justo / nombre.length / 0.6))],
     }),
     ...(largo > justo
       ? [
@@ -305,8 +308,8 @@ function fuerzas({ linea, filas, vivas }: Estado): readonly Solido[] {
     caja(
       'mesa-de-las-fuerzas',
       'pratt',
-      [FUERZAS.izquierda + 6.2, 0, medio],
-      [13.6, SUELO, (FUERZAS.filas - 1) * FUERZAS.entre + 3.4],
+      [FUERZAS.izquierda + 7.55, 0, medio],
+      [16.3, SUELO, (FUERZAS.filas - 1) * FUERZAS.entre + 3.4],
       'carton',
     ),
     ...rayas,
@@ -314,11 +317,11 @@ function fuerzas({ linea, filas, vivas }: Estado): readonly Solido[] {
   ];
 }
 
-const ARBOL = { z: -5, ancho: 25.4, fondo: 14.6 } as const;
+const ARBOL = { z: -5, ancho: 24.4, fondo: 14.6 } as const;
 const hondoDe = ({ hijos }: Arbol): number => 1 + Math.max(0, ...hijos.map(hondoDe));
 const sitiosDe = (arbol: Arbol): ReadonlyMap<string, V3> =>
   sitiosDelArbol(arbol, {
-    entreHojas: 8.4,
+    entreHojas: 8.1,
     entreNiveles: hondoDe(arbol) > 3 ? 3.9 : 4.6,
     centro: [CENTRO, SUELO, ARBOL.z],
   });
@@ -343,7 +346,7 @@ function arbol(estado: Estado): readonly Solido[] {
         ...mas,
         luz: nuevo === id ? 1 : 0,
         tono: (pieza === 'arbol' ? 0 : CLARO) - (hecho ? 0 : 0.25),
-        impresos: [letra(valores[id] ?? rotulo, 1.7)],
+        impresos: [letra(valores[id] ?? rotulo, 1.9)],
       }),
     ];
   });

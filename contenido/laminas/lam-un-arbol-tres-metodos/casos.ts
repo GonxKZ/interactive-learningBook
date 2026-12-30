@@ -496,9 +496,9 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       abiertas: [...entre(0, 6), ...entre(10, 14)],
       decide: 'primario',
       lee: [7, 8],
-      dice: FALTA_UN_VALOR,
     },
-    { ...nada(sinLado), filas: 3, vivas: [2], lee: [7, 8], dice: FALTA_UN_VALOR },
+    { ...nada(sinLado), filas: 3, vivas: [2], lee: [7, 8] },
+    { ...nada(sinLado), llamadas: 14, filas: 3, lee: [7, 8], dice: FALTA_UN_VALOR },
     {
       ...nada(sinLado, soloElCampo),
       tiras: 3,
@@ -509,8 +509,9 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     },
   ],
   'falta-el-operador': [
-    { ...nada(sinSigno), llamadas: 14, decide: 'expresion', lee: [9, 11], dice: SOBRA_ALGO },
-    { ...nada(sinSigno), filas: 3, vivas: [0], lee: [9, 11], dice: SOBRA_ALGO },
+    { ...nada(sinSigno), llamadas: 14, decide: 'expresion', lee: [9, 11] },
+    { ...nada(sinSigno), filas: 3, vivas: [0], lee: [9, 11] },
+    { ...nada(sinSigno), llamadas: 14, filas: 3, lee: [9, 11], dice: SOBRA_ALGO },
     {
       ...nada(sinSigno, sinDt),
       tiras: 3,

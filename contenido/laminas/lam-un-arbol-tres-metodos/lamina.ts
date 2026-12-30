@@ -467,7 +467,12 @@ const lamina: Lamina = {
         },
         {
           pieza: 'pratt',
-          texto: '`expresion(61)` tampoco sabe empezar por un asterisco, y contesta lo mismo.',
+          texto: '`expresion(61)` tampoco sabe empezar por un asterisco.',
+        },
+        {
+          pieza: 'arbol',
+          texto:
+            'Los dos se paran ahí y no dan ningún árbol. Dicen que en la columna 8 falta una expresión y hay un `*`.',
         },
         {
           pieza: 'peg',
@@ -487,8 +492,12 @@ const lamina: Lamina = {
         },
         {
           pieza: 'pratt',
+          texto: '`dt` no está en la tabla de los operadores, así que ninguna de las llamadas sigue.',
+        },
+        {
+          pieza: 'arbol',
           texto:
-            '`dt` no está en la tabla de los operadores, así que ninguna llamada sigue, y contesta lo mismo.',
+            'El árbol de `p.vy - G` ya estaba hecho, pero la línea no se ha acabado. Los dos lo tiran y avisan.',
         },
         { pieza: 'peg', texto: 'La PEG llega hasta la 9 y da un árbol. De lo que sobra no dice nada.' },
       ],

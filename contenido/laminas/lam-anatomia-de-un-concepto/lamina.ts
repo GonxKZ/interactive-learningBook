@@ -191,7 +191,8 @@ const lamina: Lamina = {
         { pieza: 'concepto/objetos', texto: 'Se supone que hay dos compras, `a` y `b`, sin crear ninguna.' },
         {
           pieza: 'concepto/suma',
-          texto: 'A las compras nadie les ha puesto un `+`. La barrera no sube, y no se pregunta nada más.',
+          texto:
+            'Como a las compras nadie les ha puesto un `+`, la barrera no sube y no se pregunta nada más.',
         },
         { pieza: 'no', texto: 'La plantilla se retira, y del cuerpo no se ha mirado nada.' },
         {
@@ -218,7 +219,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'plantilla/cuerpo',
-          texto: 'Al ejecutarla, la suma empieza en 0, pasa por 5 y por 25, y acaba en 37.',
+          texto: 'Al ejecutar, `suma` empieza en 0, pasa por 5 y por 25 y acaba en 37.',
         },
       ],
     },
@@ -234,7 +235,7 @@ const lamina: Lamina = {
         { pieza: 'concepto/resultado', texto: 'Sale otro texto, y la segunda barrera también sube.' },
         {
           pieza: 'plantilla/cuerpo',
-          texto: '`total` escribe `AnaLuis`, porque de lo que hace el `+` no se ha preguntado nada.',
+          texto: 'Sale `AnaLuis`, porque de lo que hace el `+` no se ha preguntado nada.',
         },
       ],
     },
@@ -278,7 +279,10 @@ const lamina: Lamina = {
         },
         { pieza: 'concepto/resultado', texto: 'Un `int` se puede convertir en `short`, y con eso le basta.' },
         { pieza: 'si', texto: 'El mismo vector que antes se quedaba fuera ahora cumple.' },
-        { pieza: 'plantilla/cuerpo', texto: 'El cuerpo no ha cambiado, y escribe 37.' },
+        {
+          pieza: 'plantilla/cuerpo',
+          texto: 'El cuerpo es el de antes y da 37, porque lo único que estorbaba era la pregunta.',
+        },
       ],
     },
     {
@@ -319,7 +323,11 @@ const lamina: Lamina = {
         { pieza: 'concepto/suma', texto: 'Las compras se quedan en la primera barrera, como antes.' },
         { pieza: 'no', texto: 'La plantilla se retira, pero esta vez hay otra con el mismo nombre.' },
         { pieza: 'no', texto: 'Esa lleva un `typename`, no pide nada, y las compras van a ella.' },
-        { pieza: 'no', texto: 'El programa compila y escribe que son 2 cosas que no se suman.' },
+        {
+          pieza: 'no',
+          texto:
+            'El programa compila, porque esa otra se limita a contarlas, y escribe que son 2 cosas que no se suman.',
+        },
       ],
     },
     {
@@ -344,7 +352,7 @@ const lamina: Lamina = {
       id: 'pedir-que-se-cree',
       titulo: 'El concepto pregunta también si se puede crear',
       pasos: [
-        { pieza: 'concepto', texto: 'Lleva una línea más, `T{}`, y con ella hay otra barrera al final.' },
+        { pieza: 'concepto', texto: 'El concepto lleva una línea más, `T{}`, y con ella otra barrera.' },
         { pieza: 'concepto', texto: '`Medida{}` no se puede escribir, y la barrera nueva no sube.' },
         { pieza: 'no', texto: 'La plantilla se retira antes de llegar al cuerpo.' },
         {

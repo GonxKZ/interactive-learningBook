@@ -36,14 +36,38 @@ function nadaDelante(etiqueta: Element, sitio: Range): boolean {
   return delante.toString().trim() === '';
 }
 
-/** El primer sitio del párrafo que cae detrás de una página, al principio de una palabra. */
-function dondeAcaba(parrafo: Element, pasa: (letra: Range) => boolean): Range | null {
-  const letras: (readonly [nodo: Text, lugar: number])[] = [];
-  const textos = document.createTreeWalker(parrafo, NodeFilter.SHOW_TEXT);
+type Letra = readonly [nodo: Text, lugar: number];
+
+/** Un espacio por el que se puede pasar de renglón. El de «64 MiB» es duro. */
+const HUECO = /[^\S\u00A0\u202F]/u;
+
+/**
+ * Lo escrito en un párrafo, letra a letra. Lo que una nota dice en voz alta no cuenta: no ocupa sitio en el renglón, y el
+ * navegador lo pone a la derecha, a veces en otra página.
+ */
+function letrasDe(parrafo: Element): readonly Letra[] {
+  const letras: Letra[] = [];
+  const textos = document.createTreeWalker(
+    parrafo,
+    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+    (nodo) => {
+      if (!(nodo instanceof Element)) return NodeFilter.FILTER_ACCEPT;
+      const { display, position } = getComputedStyle(nodo);
+      return display === 'none' || position === 'absolute'
+        ? NodeFilter.FILTER_REJECT
+        : NodeFilter.FILTER_SKIP;
+    },
+  );
   while (textos.nextNode() !== null) {
     const nodo = textos.currentNode;
     if (nodo instanceof Text) for (let i = 0; i < nodo.length; i += 1) letras.push([nodo, i]);
   }
+  return letras;
+}
+
+/** El primer sitio del párrafo que cae detrás de una página, al principio de una palabra. */
+function dondeAcaba(parrafo: Element, pasa: (letra: Range) => boolean): Range | null {
+  const letras = letrasDe(parrafo);
   const letra = document.createRange();
   const estaDetras = (cual: number): boolean => {
     const [nodo, lugar] = letras[cual] ?? [];
@@ -58,17 +82,27 @@ function dondeAcaba(parrafo: Element, pasa: (letra: Range) => boolean): Range | 
     if (estaDetras(medio)) detras = medio;
     else antes = medio + 1;
   }
-  // Una palabra partida con un guion pasa entera: al separar los dos trozos, el guion se perdería.
-  const esBlanco = (cual: number): boolean => {
+  if (antes === letras.length) return null;
+  const esHueco = (cual: number): boolean => {
     const [nodo, lugar] = letras[cual] ?? [];
-    return nodo !== undefined && lugar !== undefined && /\s/u.test(nodo.data.charAt(lugar));
+    return nodo !== undefined && lugar !== undefined && HUECO.test(nodo.data.charAt(lugar));
   };
-  while (antes > 0 && !esBlanco(antes - 1)) antes -= 1;
+  // Una palabra partida con un guion pasa entera: al separar los dos trozos, el guion se perdería. Y con lo que no se parte
+  // pasa lo que tiene pegado delante, que es la palabra de una nota o el signo que abre unas comillas.
+  let indivisa: Element | undefined;
+  for (let hasta = letras.length; antes < hasta;) {
+    hasta = antes;
+    while (antes > 0 && !esHueco(antes - 1)) antes -= 1;
+    const [suyo] = letras[antes] ?? [];
+    if (suyo === undefined) return null;
+    const entera = envoltorios(suyo, parrafo).find((etiqueta) => !seParte(etiqueta));
+    if (entera !== undefined) antes = letras.findIndex(([nodo]) => entera.contains(nodo));
+    indivisa = entera;
+  }
   const [nodo, lugar] = letras[antes] ?? [];
   if (antes === 0 || nodo === undefined || lugar === undefined) return null;
   const corte = document.createRange();
   corte.setStart(nodo, lugar);
-  const indivisa = envoltorios(nodo, parrafo).find((etiqueta) => !seParte(etiqueta));
   if (indivisa !== undefined) corte.setStartBefore(indivisa);
   // Con el corte ya en su sitio, pasa entera la etiqueta que no tenga nada escrito delante. De un enlace quedaría aquí un
   // trozo sin letras, y el tabulador se pararía en él.

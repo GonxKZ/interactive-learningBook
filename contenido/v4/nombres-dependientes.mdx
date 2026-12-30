@@ -282,17 +282,25 @@ Con las dos búsquedas a la vez ya no es tan fácil decir a quién se llama. En 
 
 <Codigo ejemplo="nombres-dependientes/alarma" archivo="alarma.cpp" resalta="3,8,10,14,17" />
 
-¿Cuáles de las cuatro encuentra la línea 17, y con cuál se queda? En el dibujo está cada una en su sitio.
-
-<Lamina id="lam-donde-busca-el-compilador" recorrido="la-del-argumento" />
-
-Se ha llamado a la de `geo`:
+<Predice id="cual-avisar" pregunta="¿Con cuál de las cuatro se queda la línea 17?" ejemplo="nombres-dependientes/alarma" paso="alarma">
+  <Opcion salida="app::avisar(double)">Con la de `app`, que es la que está más cerca</Opcion>
+  <Opcion salida="la amiga de Punto">Con la amiga, que está dentro de `Punto`</Opcion>
+  <Opcion salida="geo::avisar(Punto)">Con la que está en `geo`, fuera de `Punto`</Opcion>
+  <Opcion salida="::avisar(int)">Con la del espacio global</Opcion>
+  <Respuesta>
 
 <Salida ejemplo="nombres-dependientes/alarma" paso="alarma" />
 
 La de `app` estaba más cerca, y solo le ha servido para tapar a la del espacio global. A la hora de elegir da igual por qué camino ha llegado cada una, y un punto no se convierte en `double`.
 
-De ahí sale una manera de leer los errores de este capítulo. Si `Alarma` tuviera un método `avisar(int)`, la línea 17 no compilaría, y GCC diría que no puede convertir un `geo::Punto` en `int`, sin decir una palabra de la función de `geo`, que es la que se quería. Cuando el mensaje no nombra la función que esperabas, no hay que mirar si encaja, porque no se ha llegado a verla. Lo que ha fallado es la búsqueda.
+  </Respuesta>
+</Predice>
+
+En el dibujo está cada una en su sitio. Sigue las dos búsquedas y mira cuáles encuentra cada una.
+
+<Lamina id="lam-donde-busca-el-compilador" recorrido="la-del-argumento" />
+
+Saber que hay dos búsquedas sirve también para leer los errores de este capítulo. Si `Alarma` tuviera un método `avisar(int)`, la línea 17 no compilaría, y GCC diría que no puede convertir un `geo::Punto` en `int`, sin decir una palabra de la función que se quería. Cuando el mensaje no nombra la función que esperabas, no hay que mirar si encaja, porque no se ha llegado a verla. Lo que ha fallado es la búsqueda.
 
 Con ese método en medio, la segunda búsqueda no se hace. Tampoco si la primera ha encontrado una función declarada dentro del bloque o algo que no sea una función. Y se puede impedir a propósito poniendo el nombre entre paréntesis, que es lo que hace la línea 19 del programa del punto:
 

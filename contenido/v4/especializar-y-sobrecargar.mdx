@@ -70,7 +70,7 @@ Con cuatro funciones y una carta se podía acertar sin saberse las reglas, pero 
 
 <Lamina id="lam-embudo-de-la-sobrecarga" recorrido="una-carta" />
 
-Con `::enviar(carta)` se envía un 3, que son las páginas de la carta, y nadie avisa. La función hecha para cartas existía y encajaba del todo, pero el compilador solo elige entre las que ha encontrado. Con la plantilla, la respuesta depende de una palabra, porque si pide un `T const&` pierde, y si pide un `T&` gana. La primera pregunta va de lo que entra en la lista y la segunda, de lo que cuesta llegar a cada función, y por ese orden se explican.
+La primera pregunta va de lo que entra en la lista y la segunda, de lo que cuesta llegar a cada función, y por ese orden se explican.
 
 <Instrumento id="ins-resolutor-de-sobrecarga" />
 
@@ -93,7 +93,7 @@ En este programa alguien se ha olvidado el `std::` delante de `abs`:
 
 <Epi c="implementacion">En esta biblioteca, `<cstdlib>` trae también la `abs` de C, y la deja en el espacio global.</Epi> Es la única que se encuentra desde `main`, porque las demás están en `std`, y un `double`, que no es de ningún espacio de nombres, no lleva a mirar allí. En la lista hay una sola función, que pide un `int`, y con una sola no hay nada que comparar.
 
-GCC no dice nada. Clang sí, y propone escribir `std::abs`. Cuando se llama a una función que no esperabas, lo primero es averiguar si la que esperabas estaba entre las candidatas.
+GCC no dice nada. Clang sí, y propone escribir `std::abs`. Cuando se llama a una función que no esperabas, lo primero es averiguar si la que esperabas estaba entre las candidatas. Con `::enviar(carta)` no estaba la de `correo`, que encajaba del todo, y por eso se envía un 3, que son las páginas de la carta.
 
 Con los operadores y con los constructores se hace lo mismo. Una suma de dos objetos busca entre los `operator+` que encuentre, y un objeto que se crea, entre los constructores de su clase <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.1, párr. 2" />.
 

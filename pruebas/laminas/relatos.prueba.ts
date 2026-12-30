@@ -257,7 +257,6 @@ const SIN_CONTAR = [
   'lam-read-frente-a-mmap',
   'lam-recta-de-los-flotantes',
   'lam-red-residual',
-  'lam-reduccion-de-grafos',
   'lam-referencia-y-puntero',
   'lam-reflexion-en-una-superficie',
   'lam-registro-y-paginas',

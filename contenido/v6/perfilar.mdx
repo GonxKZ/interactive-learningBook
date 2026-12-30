@@ -112,7 +112,7 @@ Para ver la diferencia, varios hilos gastan un segundo de procesador cada uno y 
 
 <Salida ejemplo="perfilar/varios-hilos" paso="relojes" />
 
-Con dos hilos el reloj común falla poco, y es fácil no darse cuenta. Con un temporizador en cada hilo tampoco llegan todas, pero cada señal trae apuntado cuántos avisos se han juntado en ella, y sumándolos sale la cuenta entera. De las que se pierden con el reloj común no queda rastro.
+Con dos hilos el reloj común falla poco, y es fácil no darse cuenta. Con ocho pierde casi la mitad y con dieciséis, menos de un tercio, así que tampoco hay un número por el que multiplicar para arreglarlo. Con un temporizador en cada hilo las señales siguen sin llegar todas, pero cada una trae apuntado cuántos avisos se han juntado en ella, y sumándolos sale la cuenta entera. De las que se pierden con el reloj común no queda rastro.
 
 La segunda cosa es la fila en la que se apunta. Dos hilos que leyeran `tomadas` a la vez escribirían en la misma, así que ahora cada uno reserva la suya con una suma <T id="operacion-atomica">atómica</T>. De paso se guarda cuántos avisos representa cada muestra:
 

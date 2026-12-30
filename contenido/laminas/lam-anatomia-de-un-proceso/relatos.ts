@@ -446,7 +446,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La misma letra para el que corre y el que espera turno',
         parrafos: [
-          '[Cuando le quitan el turno](caso:le-quitan-el-turno), la `R` no cambia. El dibujo escribe debajo cuál de las dos cosas es, porque en `/proc` no hay manera de saberlo.',
+          '[Cuando le quitan el turno](caso:le-quitan-el-turno), la `R` no cambia, y con ella sola no se sabe si está corriendo o esperando. El dibujo lo escribe debajo.',
         ],
       },
       {
@@ -617,7 +617,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una carpeta borrada',
         parrafos: [
-          'El núcleo guarda aquí la carpeta y no su ruta, y eso se nota si alguien la borra con el programa en marcha. `getcwd`, que es la llamada que usa `pwd`, falla, y crear un archivo también, aunque en lo que ya estaba abierto se sigue escribiendo sin problema. En `/proc/6/cwd` aparece la ruta antigua con `(deleted)` detrás.',
+          'El núcleo guarda aquí la carpeta y no su ruta, y eso se nota si alguien la borra con el programa en marcha. `getcwd`, la llamada con la que un programa pregunta dónde está, falla, y crear un archivo también, aunque en lo que ya estaba abierto se sigue escribiendo sin problema. En `/proc/6/cwd` aparece la ruta antigua con `(deleted)` detrás. El `pwd` de `bash` no se entera, porque contesta con la que tenía apuntada.',
         ],
       },
     ],
@@ -855,7 +855,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El hijo no empieza por el principio',
         parrafos: [
-          'Casi todo el mundo lo supone la primera vez, que el hijo repite el programa desde `main`. Si fuera así, `printf` se ejecutaría dos veces y en la terminal saldrían dos palabras, y [sale una](caso:con-la-pantalla). El hijo [aparece a la vuelta de `fork`](caso:lo-que-copia-fork) sin haber ejecutado nada de lo de arriba, y lo que sabe de ello es lo que se ha encontrado escrito en [la memoria](hijo/memoria).',
+          'Lo primero que se piensa es que repite el programa desde `main`. Si fuera así, `printf` se ejecutaría dos veces y en la terminal saldrían dos palabras, y [sale una](caso:con-la-pantalla). El hijo [aparece a la vuelta de `fork`](caso:lo-que-copia-fork) sin haber ejecutado nada de lo de arriba, y lo que sabe de ello es lo que se ha encontrado escrito en [la memoria](hijo/memoria).',
         ],
       },
       {

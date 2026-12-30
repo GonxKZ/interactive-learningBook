@@ -157,7 +157,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'La frontera',
       categoria: 'implementacion',
-      queEs: 'Hasta aquí llega el programa. Lo de debajo está en la memoria del núcleo.',
+      queEs: 'Hasta aquí llega el programa. Lo del otro lado está en la memoria del núcleo.',
       porQue:
         'En la ficha está escrito lo que el programa tiene prohibido. Si pudiera cambiarla, no habría nada prohibido.',
       sinElla: 'Al programa le bastaría con escribir un 0 en el hueco del dueño para ser `root`.',
@@ -624,11 +624,12 @@ const lamina: Lamina = {
         },
         {
           pieza: 'archivo',
-          texto: 'El archivo acaba en una palabra a medias. Las otras cuatro letras ya están en el búfer.',
+          texto:
+            'El archivo acaba en una palabra a medias. Los cuatro bytes que le faltan ya están en el búfer.',
         },
         {
           pieza: 'memoria/monton/bufer',
-          texto: 'Faltan 180 palabras. Con esas cuatro letras son 904 bytes, y no llegan a llenarlo.',
+          texto: 'Quedan por imprimir 180 palabras. Con esos cuatro bytes son 904, y no llegan a llenarlo.',
         },
         {
           pieza: 'archivo-abierto/posicion',
@@ -1070,7 +1071,7 @@ const lamina: Lamina = {
         {
           pieza: 'ficha/dueno',
           texto:
-            '`hola` quiere abrir `/etc/shadow`, que es de `root`, el usuario 0. El núcleo compara, y no es el 1000.',
+            '`hola` quiere abrir `/etc/shadow`, que es de `root`, el usuario 0. El núcleo compara los dos dueños, y el de `hola` es el 1000.',
         },
         { pieza: 'registros/resultado', texto: '`open` devuelve −1, y la tabla se queda como estaba.' },
         {

@@ -36,15 +36,19 @@ En la quinta línea tú ves palabras, números y signos. En el archivo hay 31 ca
 
 <Salida ejemplo="gramaticas/de-l" paso="linea-5" />
 
-Cada renglón es una <Define id="token">ficha</Define>, que en inglés se llama *token*. Es un trozo de texto que a partir de aquí se trata como una sola cosa, y lleva tres datos. La clase dice si es un nombre, un número real o un símbolo, y con eso basta para saber si la frase está bien construida. El texto hará falta más tarde, cuando haya que buscar qué variable es esa `p`. El sitio, con su línea y su columna, es para los mensajes de error. Se apunta ahora porque las etapas siguientes ya no ven el archivo.
+Cada renglón es una <Define id="token">ficha</Define>, que en inglés se llama *token*. Es un trozo de texto que a partir de aquí se trata como una sola cosa, y lleva tres datos. La clase dice si es un nombre, un número real o un símbolo. El texto dice cuál. Para saber si la frase está bien construida importa si un símbolo es un `<` o una `{`, pero de un nombre basta casi siempre con saber que lo es, y su texto se guarda para más tarde, cuando haya que buscar qué variable es esa `p`. El sitio, con su línea y su columna, es para los mensajes de error. Se apunta ahora porque las etapas siguientes ya no ven el archivo.
 
 La parte del compilador que saca las fichas es el <Define id="analizador-lexico">analizador léxico</Define> (*lexer* o *scanner*). Los espacios no han salido, y los comentarios tampoco salen, porque solo servían para separar una cosa de otra. No en todos los lenguajes es así. En Python, donde el sangrado dice qué hay dentro de un `if`, la gramática usa fichas para el salto de línea y para los cambios de sangrado, que se llaman `NEWLINE`, `INDENT` y `DEDENT` <F id="06-2026-python-full-grammar-specification" en="regla `block`" />.
 
 Se podría describir un lenguaje entero letra a letra, sin este paso, aunque entonces cada regla tendría que decir en qué puntos se admite un espacio o un comentario. La especificación de Java lo reparte en dos gramáticas. La léxica está hecha de caracteres y termina en las fichas, y la sintáctica está hecha de fichas y termina en el programa <F id="06-2023-jls-se21-chapter-2-grammars" en="§2.2 y §2.3" />. Este capítulo sigue ese orden.
 
+Falta saber cómo se decide dónde cortar, porque en el archivo no hay nada que diga que `0.0` es una sola cosa y `p.y` son tres. Además, en la línea 5 hay dos `y` que no son lo mismo. Una es el nombre de un campo y la otra quiere decir que se tienen que cumplir las dos condiciones. ¿En qué momento las distingue el compilador?
+
 <Lamina id="lam-del-texto-a-las-fichas" pieza="operador-y" />
 
-Fíjate en las dos `y` de la línea. Una es el nombre de un campo y la otra quiere decir que se tienen que cumplir las dos condiciones. Para el analizador léxico son iguales, dos nombres. Quién las distingue se cuenta más abajo.
+Al cortar no las distingue. Las dos salen como nombres, con la misma clase y el mismo texto, y es la gramática la que mira después qué hay delante de cada una. Gracias a eso L tiene un operador que se llama `y` y cualquier programa puede llamar `y` a una altura. En «Palabras que no puedes usar» está lo que han hecho otros lenguajes con las suyas.
+
+De los cortes se encarga una tabla que nadie ha escrito a mano. Se calcula a partir de una descripción de cada clase de palabra, y por esas descripciones hay que empezar.
 
 ## Cómo se describe una palabra
 

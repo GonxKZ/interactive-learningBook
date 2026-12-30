@@ -29,7 +29,7 @@
     },
     {
       "id": "dicho",
-      "titulo": "Con Mediano dentro de Corto, en GCC",
+      "titulo": "La de ocho bytes va dentro de la de cuatro, en GCC",
       "orden": "g++ -std=c++23 -Wall -Wextra -DDICHO mediano.cpp -o mediano && ./mediano",
       "espera": {
         "clase": "exito",
@@ -60,7 +60,7 @@
     },
     {
       "id": "dicho-clang",
-      "titulo": "Con Mediano dentro de Corto, en Clang",
+      "titulo": "La de ocho bytes va dentro de la de cuatro, en Clang",
       "orden": "clang++ -std=c++23 -Wall -Wextra -DDICHO mediano.cpp -o mediano && ./mediano",
       "espera": {
         "clase": "exito",

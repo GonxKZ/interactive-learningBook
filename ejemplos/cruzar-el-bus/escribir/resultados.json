@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/escribir",
+  "huella": "3eb79d463062936074eb2119ad8e13836db273fe40d213a81e3d1c49cfbdf417",
+  "huellas": {
+    "manifiesto": "34a6b6a76790a80531bddba561de46263541afb8731ee6152ff4802dcf954f6e",
+    "archivos": [
+      {
+        "nombre": "escribir.cu",
+        "huella": "fe58480e07327c93808cac13147eba2fd17964ea79b621d28789150edbd89dba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T14:54:19.571Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 545,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 72.49
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 escribir.cu -o escribir && ./escribir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la memoria de la GPU      13 ns cada escritura\nen la RAM, por el bus        20 ns cada escritura\n",
+      "errores": ""
+    }
+  ]
+}

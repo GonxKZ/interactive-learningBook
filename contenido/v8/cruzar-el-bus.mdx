@@ -10,20 +10,30 @@ Este trozo de programa le da a la GPU un kernel de unos 20 milisegundos y despu�
 
 <Salida ejemplo="cruzar-el-bus/async" paso="vuelve" />
 
-La tabla está en microsegundos. Si la memoria es de `malloc`, la llamada tarda 29 milisegundos, porque el programa se queda parado hasta que acaba el kernel y además espera a la copia. Si es de `cudaMallocHost` vuelve en 24 microsegundos. El programa es el mismo, y solo cambia la función con la que se pidió el búfer.
+La tabla está en microsegundos. Si la memoria es de `malloc`, la llamada tarda 29 milisegundos, porque el programa se queda parado hasta que acaba el kernel y además espera a la copia. Si es de `cudaMallocHost` vuelve en 24 microsegundos, y lo único que ha cambiado en el programa es la función con la que se pidió el búfer.
 
   </Respuesta>
 </Predice>
 
-Para explicar esa tabla hay que saber qué hay entre la memoria de la CPU y la de la GPU, y quién lleva los datos. Todas las medidas del capítulo son de este portátil, con una GeForce RTX 4070 Laptop, y cada una es la menor de muchas.
+Para explicar esa tabla hay que saber qué hay entre la memoria de la CPU y la de la GPU, quién lleva los datos de una a otra y en qué momento tiene que meterse la CPU por medio. Todas las medidas del capítulo son de este portátil, con una GeForce RTX 4070 Laptop, y cada una es la menor de muchas.
 
 ## Dos memorias y un enlace estrecho
 
 <Desarrolla tema="dos-memorias-y-un-bus" />
 
-La GPU está en su propio chip y tiene su propia memoria, la <T id="memoria-global">memoria global</T>. La CPU tiene la RAM. Entre las dos hay un enlace <T id="pcie">PCIe</T>, el mismo que usan los discos y las tarjetas de red.
+La tarjeta tiene su propia memoria, la <T id="memoria-global">memoria global</T>. Podría usar la RAM, y hay GPU que lo hacen, como <C id="de-dibujar-a-calcular">la que viene dentro del procesador</C>, pero la de este portátil da <C id="dram">89,6 GB/s como mucho</C> y habría que repartírsela con la CPU. La de la tarjeta da casi el triple y es para ella sola. A cambio, lo que prepara la CPU nace en el lado que no es, y alguien lo tiene que llevar.
 
-Los de este portátil son ocho carriles de cuarta generación. Con dieciséis daría 31,5 GB/s en cada sentido <F id="17-2020-nvidia-ampere-a100-whitepaper" en="pág. 53" />, así que con ocho son 15,75. Medidos salen 13,4. Dentro de la tarjeta, el <C id="memoria-global-de-gpu">capítulo anterior</C> llegaba a unos 250, y eso es casi diecinueve veces más.
+El camino es un enlace <T id="pcie">PCIe</T>, el mismo que usan los discos y las tarjetas de red. En el capítulo de <C id="mover-datos">mover datos</C> vimos que está hecho de carriles y que por cada uno pasa un bit detrás de otro en los dos sentidos. Este tiene ocho, de cuarta generación, y cada uno lleva 16 000 millones de bits por segundo. Entre los ocho son 128 000 millones, que en bytes son 16 GB/s, y sin embargo en una copia grande medimos 13,4.
+
+Los 2,6 que faltan se pueden buscar con un lápiz, y se van en tres sitios. El primero son los bits que pone el propio enlace. De cada 130 que pasan por un carril, 128 son nuestros y 2 son suyos, así que quedan 16 × 128 / 130 = 15,75 GB/s, la mitad de los 31,5 que da NVIDIA para dieciséis carriles <F id="17-2020-nvidia-ampere-a100-whitepaper" en="pág. 53" />.
+
+El segundo es la conversación entre los dos extremos. Por los mismos cables se van diciendo qué ha llegado bien y cuánto sitio les queda para lo siguiente, y eso se lleva entre un 8 y un 10 %, según la cuenta que hicieron en 2018 Rolf Neugebauer y otros cinco autores para un enlace de tercera generación <F id="sigcomm-2018-neugebauer-understanding-pcie" en="§3, pág. 330" />. Si suponemos que en la cuarta es el mismo 8, quedan 14,49.
+
+Y el tercero son las cabeceras. Los datos cruzan en paquetes, y cada paquete lleva además 20 bytes que dicen qué es, a qué petición contesta y cómo comprobar que ha llegado entero. Si caben 256 bytes de datos, que es lo corriente, de cada 276 que pasan hay 256 que sirven, y 14,49 × 256 / 276 son 13,44 GB/s. Hemos medido 13,40.
+
+A la vuelta la cabecera tiene 24 bytes, porque es la GPU la que escribe en la RAM y en cada paquete tiene que decir en qué dirección. La misma cuenta da entonces 13,25, y la medida es 13,14. En algunas máquinas caben 512 bytes en cada paquete. Cuántos caben en los de este portátil solo se puede leer con permisos de administrador, pero con 512 nos habrían salido 13,9, y no hemos pasado nunca de 13,4.
+
+Dentro de la tarjeta, el <C id="memoria-global-de-gpu">capítulo anterior</C> llegaba a unos 250 GB/s. En lo que cruza un byte por el bus, allí se leen casi diecinueve.
 
 El enlace no va siempre a esa velocidad. Cuando la GPU no se usa puede bajar de generación, y sube en cuanto hay trabajo:
 
@@ -41,13 +51,25 @@ Este programa pide dos búferes en la CPU, cada uno con una función, y copia de
 
 <Salida ejemplo="cruzar-el-bus/tamano" paso="medir" />
 
-De momento mira solo la parte de la derecha. Cuatro bytes tardan 10 microsegundos y 4096 tardan casi lo mismo. Lo que se paga ahí no es el viaje. Es que la CPU dé la orden, la GPU la recoja y la CPU se entere de que ha terminado. Cuando la copia es grande ese coste ya no se nota, y salen los 13,4 GB/s.
+De momento mira solo la parte de la derecha. Cuatro bytes tardan 10 microsegundos y 4096 tardan casi lo mismo, aunque son mil veces más. A 13,4 GB/s, esos 4096 pasan en 0,3, así que casi todo el tiempo se va en otra cosa.
+
+Para saber en qué, hay que averiguar cuándo llegan los datos, y desde la CPU eso solo se ve si vienen hacia ella. Este programa copia de la GPU a la CPU y, en cuanto da la orden, se queda mirando el último byte del búfer hasta que cambia:
+
+<Codigo ejemplo="cruzar-el-bus/reparto" archivo="reparto.cu" region="reparto" />
+
+<Salida ejemplo="cruzar-el-bus/reparto" paso="medir" />
+
+Así son 8 microsegundos en total, algo menos que los 9,4 que tardaba `cudaMemcpy` en este sentido. En dar la orden se van casi 5, los cuatro bytes aparecen en la RAM 1,7 después, y hasta que la CPU se entera de que la copia ha terminado pasan otros 1,6. Al hacer la copia más grande solo crece la columna de en medio. Entre la segunda fila y la última hay 1 044 480 bytes más y se tardan 77,5 microsegundos más, que son 13,5 GB/s, mientras las otras dos columnas se quedan como estaban.
+
+Lo que tarda una copia tiene entonces dos partes, una que se paga siempre y otra que depende de los bytes:
 
 <Ecuacion id="ec-tiempo-de-una-copia" />
 
+Las dos se igualan cuando los datos necesitan esos mismos 10 microsegundos para cruzar, y a 13,4 GB/s eso son 134 000 bytes. En una copia más pequeña el enlace pasa más tiempo esperando que llevando datos:
+
 <Instrumento id="ins-tiempo-de-una-copia" escena="sueltas-o-juntas" />
 
-Las dos partes se igualan hacia los 130 KB. En una copia más pequeña el enlace pasa más tiempo esperando que llevando datos, y por eso Harris recomienda juntar las pequeñas en una sola <F id="17-2012-harris-optimize-data-transfers" en="§Batching Small Transfers" />. Hemos probado con mil veinticuatro trozos de 4 KiB que están repartidos por la memoria de la CPU. De uno en uno:
+Por eso Mark Harris, de NVIDIA, recomendaba en 2012 juntar las pequeñas en una sola <F id="17-2012-harris-optimize-data-transfers" en="§Batching Small Transfers" />. Hemos probado con mil veinticuatro trozos de 4 KiB que están repartidos por la memoria de la CPU. De uno en uno:
 
 <Codigo ejemplo="cruzar-el-bus/trozos" archivo="trozos.cu" region="sueltos" />
 
@@ -57,9 +79,9 @@ Y juntándolos primero:
 
 <Salida ejemplo="cruzar-el-bus/trozos" paso="medir" />
 
-La segunda copia los datos dos veces, una en la CPU y otra por el bus, y aun así tarda casi ocho veces menos.
+Sueltas salen a 8,3 microsegundos cada una, de los que los datos ocupan 0,3. Juntas, los 4 MiB cruzan en 313 microsegundos, y casi todo lo demás es de la CPU, que ha tenido que ir recogiendo los trozos por la memoria. Los datos se copian dos veces, una en la CPU y otra por el bus, y aun así se tarda casi ocho veces menos.
 
-Con este instrumento puedes cambiar el tamaño y el número de copias y ver en qué se va el tiempo:
+Con el mismo instrumento puedes probar otros tamaños y otro número de copias, y ver cuándo deja de notarse el coste fijo:
 
 <Instrumento id="ins-tiempo-de-una-copia" escena="libre" />
 
@@ -67,11 +89,15 @@ Con este instrumento puedes cambiar el tamaño y el número de copias y ver en q
 
 <Desarrolla tema="memoria-paginable" />
 
-Queda explicar la columna de la izquierda, y para eso hay que recordar cómo se reparte la memoria de un proceso. Las direcciones que usa el programa son <T id="direccion-virtual">virtuales</T>. El sistema operativo decide en qué <T id="marco-de-pagina">marco</T> de la RAM está cada página, y puede cambiarla a otro o <C id="fallos-de-pagina">sacarla al disco</C> si hace falta sitio, sin que el programa se entere, porque le basta con corregir la tabla. La memoria que se puede mover así se llama <Define id="memoria-paginable">memoria paginable</Define>, y es la que dan `malloc`, `new` y `mmap` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.3" />.
+Queda explicar la columna de la izquierda, y para eso hay que recordar cómo se reparte la memoria de un proceso. Las direcciones que usa el programa son <T id="direccion-virtual">virtuales</T>. El sistema operativo decide en qué <T id="marco-de-pagina">marco</T> de la RAM está cada página, lo apunta en una tabla, y la CPU pasa por esa tabla cada vez que lee o escribe. Un búfer de 1 MiB parece seguido, pero son 256 páginas de 4 KiB que pueden estar en 256 marcos desperdigados por toda la RAM.
 
-A la GPU eso le viene mal. Sus copias las hace por <T id="dma">DMA</T>, leyendo la RAM sin que la CPU intervenga. Si a mitad de camino el sistema cambia una página de marco, leería datos de otro.
+Ese reparto cambia mientras el programa está en marcha. Si falta sitio, el sistema <C id="fallos-de-pagina">saca páginas al disco</C>, y si le conviene juntar memoria las cambia de marco, como hace <C id="paginas-enormes">`khugepaged`</C> cuando recoge 512 páginas sueltas, las copia a un bloque y suelta los marcos viejos. El programa no se entera de ninguna de las dos cosas, porque basta con que la tabla esté bien en el momento en que la CPU la mira. La memoria que se puede mover así se llama <Define id="memoria-paginable">memoria paginable</Define>, y es la que dan `malloc`, `new` y `mmap` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.3" />.
 
-Lo que hace el controlador es dar un rodeo. Tiene para él un búfer que el sistema ha prometido no mover, y primero la CPU copia ahí los datos y después la GPU los coge de ese sitio <F id="17-2012-harris-optimize-data-transfers" en="§Pinned Host Memory" />. En la lámina están los dos caminos:
+A la GPU eso le viene mal. Sus copias las hace por <T id="dma">DMA</T>, leyendo la RAM sin que la CPU intervenga, y para eso hay que darle de antemano los marcos en los que están los datos. Supón que le damos los 256 de ese búfer y que, cuando va por la página 100, el sistema decide mover la 200. Copia sus 4096 bytes a un marco nuevo, corrige la tabla y le da el viejo a otro programa, que empieza a escribir en él. La GPU no se ha enterado, así que al llegar a la 200 lee el marco viejo, y en medio de nuestros datos quedan 4096 bytes de otro. No habría ni un error ni un aviso.
+
+Linux tiene una llamada que parece hecha para esto, `mlock`. Con ella promete que unas páginas se quedan en la RAM, y viene bien cuando no se puede perder el tiempo esperando al disco. En qué marco se quedan ya no lo promete, porque al juntar memoria puede mover también las páginas que están así, y es lo que hace si nadie cambia su configuración <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="compact_unevictable_allowed" />. La GPU necesita una promesa más fuerte, que la página esté en la RAM y que siga en el mismo marco.
+
+El controlador se guarda un búfer con esa promesa ya hecha, y para copiar desde memoria corriente da un rodeo. Primero la CPU copia ahí los datos y después la GPU los coge de ese sitio <F id="17-2012-harris-optimize-data-transfers" en="§Pinned Host Memory" />. Si una página se mueve durante la primera mitad no pasa nada, porque quien está leyendo es la CPU, y ella sí mira la tabla. En la lámina están los dos caminos, lo que pasaría sin el rodeo si el sistema moviera una página a media copia, y también las copias pequeñas de antes, sueltas y juntas:
 
 <Lamina id="lam-camino-de-una-copia" recorrido="con-rodeo" />
 
@@ -87,7 +113,23 @@ Nsight Systems apunta cada copia que hace la GPU y de qué clase de memoria sale
 
 Con memoria fijada son unos 5 milisegundos y con la otra, entre dos y tres veces más. En la tabla de los tamaños pasa algo parecido, salvo en las copias muy pequeñas, donde solo se nota el coste fijo.
 
-<Epi c="observacion">Lo que se gana depende de lo ocupada que esté la CPU</Epi>, porque la mitad del rodeo la hace ella. Cuando medimos, el portátil estaba con otros programas. Con la CPU libre y copias grandes, el controlador puede ir llenando un trozo del búfer mientras el anterior cruza, y la diferencia es bastante menor. La memoria fijada no depende de eso.
+El rodeo se puede hacer también a mano, y así se ve lo que cuesta cada mitad. Lo más sencillo es ir por trozos y por turnos, de manera que la CPU llena un búfer fijado, la GPU se lo lleva y vuelta a empezar:
+
+<Codigo ejemplo="cruzar-el-bus/rodeo" archivo="rodeo.cu" region="por-turnos" />
+
+Mientras una de las dos trabaja, la otra está parada. Con un segundo búfer ya no hace falta, porque la CPU puede ir llenando uno mientras la GPU vacía el otro:
+
+<Codigo ejemplo="cruzar-el-bus/rodeo" archivo="rodeo.cu" region="a-la-vez" />
+
+<Salida ejemplo="cruzar-el-bus/rodeo" paso="medir" />
+
+Por turnos se suman las dos mitades, que son 44,4 y 20,9 milisegundos. A la vez se tarda lo que la más lenta, y aquí la más lenta es la de la CPU. `cudaMemcpy` anda por el mismo sitio, y lo más probable es que el controlador haga algo parecido con su búfer.
+
+En la lámina están los dos, por turnos y a la vez. Cambia de uno a otro y fíjate en quién está parado en cada paso:
+
+<Lamina id="lam-camino-de-una-copia" recorrido="a-la-vez" />
+
+De ahí sale lo que se gana al fijar la memoria, y <Epi c="observacion">depende más de la CPU que de la GPU</Epi>. La de este portátil, que mientras medíamos estaba también con otros programas, mueve esos 256 MiB a 6 GB/s, menos de la mitad de lo que da el enlace. Harris hizo la misma prueba en dos ordenadores de 2012, y le salieron dos respuestas distintas. En su portátil, fijar la memoria subía la copia de 2,3 a 5,8 GB/s, y en el de mesa, que tenía una CPU bastante mejor, de 5,4 a 6,2 <F id="17-2012-harris-optimize-data-transfers" en="§Pinned Host Memory" />. Si la CPU copia más deprisa que el enlace, el que frena es el enlace, y el rodeo casi no se nota.
 
 De todas formas, la velocidad no es la razón principal para usarla. Lo importante está en la tabla del principio.
 
@@ -97,11 +139,11 @@ De todas formas, la velocidad no es la razón principal para usarla. Lo importan
 
 Vuelve a mirarla, ahora por columnas.
 
-Desde memoria fijada, `cudaMemcpyAsync` solo deja apuntada la copia y vuelve. Cuando el kernel acaba, la GPU lee los datos sin ayuda de nadie, así que da igual que sean 4 KiB que 64 MiB.
+Desde memoria fijada, `cudaMemcpyAsync` solo deja apuntada la copia y vuelve. Cuando el kernel acaba, la GPU lee los datos sin ayuda de nadie, así que da igual que sean 4 KiB que 64 MiB. La CPU ha gastado 24 microsegundos, y tiene por delante los 20 milisegundos del kernel y los 5 de la copia para ir preparando lo siguiente.
 
 Bajando a memoria de `malloc` espera siempre, incluso con 4 KiB. Los datos no existen hasta que acaba el kernel, y después alguien tiene que llevarlos del búfer del controlador al nuestro. Ese alguien es el hilo que ha hecho la llamada.
 
-Subiendo desde `malloc` hay de las dos cosas. Una copia de hasta 2 MiB vuelve pronto, porque el controlador la guarda entera en su búfer y con eso ya puede soltar al programa. Con 4 MiB no lo hace, y hay que esperar a que la GPU se lleve lo primero. Como la GPU está con el kernel, la espera son los 20 milisegundos.
+Subiendo desde `malloc` hay de las dos cosas. Una copia de hasta 2 MiB vuelve pronto, porque el controlador la guarda entera en su búfer y con eso ya puede soltar al programa. Con 4 MiB no lo hace, y hay que esperar a que la GPU se lleve lo primero, que no va a ser hasta que acabe el kernel, así que la espera son otra vez los 20 milisegundos. Con 64 MiB son 29, porque después del kernel el hilo todavía tiene que ir llenando el búfer a medida que se vacía.
 
 En un bucle se para mucho antes. Aquí se piden copias seguidas con la GPU ocupada, y se apunta cuál es la primera que no vuelve enseguida:
 
@@ -111,7 +153,9 @@ En un bucle se para mucho antes. Aquí se piden copias seguidas con la GPU ocupa
 
 De las de 64 KiB o menos caben muchas, unos 4 MiB entre todas. En cuanto pasan de ahí, a la tercera el programa ya espera, y da igual que sean de 65 KiB o de un mega. NVIDIA no explica cómo reparte ese búfer, así que solo podemos contar lo que se ve.
 
-También reconoce que el nombre está mal puesto. El manual dice que el sufijo no es el apropiado, porque cada función puede esperar o no según lo que se le pase, y que el controlador puede parar al programa si la memoria es paginable <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="pág. 3" />. Y avisa de que no hay que confiar en lo que no está escrito, que es lo que pasa con todos estos límites.
+También reconoce que el nombre está mal puesto. El manual dice que el sufijo no es el apropiado, porque cada función puede esperar o no según lo que se le pase, y que con memoria paginable el controlador puede quedarse esperando a que acabe lo que haya en el stream antes de empezar a llenar su búfer <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="pág. 3" />. Son los 20 milisegundos de la tabla. Y avisa de que no hay que confiar en lo que no está escrito, que es lo que pasa con todos estos límites.
+
+La sorpresa contraria también está en esa página. `cudaMemcpy`, sin sufijo, puede volver antes de que los datos hayan llegado a la GPU, porque desde memoria paginable le basta con tenerlos ya en el búfer del controlador. No estropea nada, porque el búfer del programa ya se puede volver a usar y un kernel que se lance después en el mismo stream espera a que lleguen.
 
 Que la copia quede pendiente tiene un peligro. Aquí se escribe un 1, se pide la copia y se cambia por un 2:
 
@@ -130,29 +174,54 @@ Con `malloc`, el 1 ya estaba guardado en el búfer del controlador. Con memoria 
   </Respuesta>
 </Predice>
 
-Este fallo aparece cuando alguien cambia `malloc` por `cudaMallocHost` para ir más deprisa y todo lo demás lo deja igual. El búfer no se puede volver a usar hasta saber que la copia ha terminado. Se puede preguntar con un evento, o esperar con `cudaStreamSynchronize`.
+Este fallo aparece cuando alguien cambia `malloc` por `cudaMallocHost` para ir más deprisa y todo lo demás lo deja igual. El búfer no se puede volver a usar hasta saber que la copia ha terminado, y para eso se pregunta con un evento o se espera con `cudaStreamSynchronize`.
 
 ## Lo que cuesta fijar
 
 <Desarrolla tema="memoria-fijada" />
 
-Hay tres maneras de tener memoria fijada. `cudaMallocHost` la pide nueva. `cudaHostAlloc` hace lo mismo y además admite opciones. Y `cudaHostRegister` fija una que ya existe, por ejemplo la que ha pedido una biblioteca que no es nuestra <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.3" />.
+Hay tres maneras de tener memoria fijada. `cudaMallocHost` la pide nueva, `cudaHostAlloc` hace lo mismo y además admite opciones, y `cudaHostRegister` fija una que ya existe, por ejemplo la que ha pedido una biblioteca que no es nuestra <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.3" />.
 
 <Codigo ejemplo="cruzar-el-bus/fijar" archivo="fijar.cu" region="fijar" />
 
 <Salida ejemplo="cruzar-el-bus/fijar" paso="medir" />
 
-Fijar 256 MiB que ya estaban en uso son 92 milisegundos, lo que tardan cuatro o cinco copias de ese tamaño. `cudaMallocHost` parece mucho más cara, pero casi todo su tiempo se va en conseguir la memoria, igual que a un búfer corriente se le va la primera vez que se escribe en él, que es lo que mide la primera columna.
+Fijar 256 MiB que ya estaban en uso son 92 milisegundos, lo que tardan cuatro o cinco copias de ese tamaño. Son 65 536 páginas de 4 KiB, a 1,4 microsegundos cada una, y hay que pasar por todas, porque además de prometer que no se van a mover hay que apuntarlas en las tablas de la GPU, para que las encuentre <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="pág. 445" />. `cudaMallocHost` parece mucho más cara, pero casi todo su tiempo se va en conseguir la memoria, igual que a un búfer corriente se le va la primera vez que se escribe en él, que es lo que mide la primera columna.
 
-Por eso se fija una vez, al principio, y se usa el mismo búfer durante todo el programa. Fijar y soltar en cada copia sale peor que no fijar.
+Por eso se fija una vez, al principio, y se usa el mismo búfer durante todo el programa. Fijar y soltar en cada copia sale peor que no fijar, porque con 256 MiB serían los 92 milisegundos más los 20 de la copia, y con el rodeo eran 45.
 
 Tampoco conviene fijarlo todo. Esa memoria deja de estar disponible para los demás, porque el sistema ya no la puede sacar al disco, y NVIDIA dice que cuánto es demasiado no se sabe de antemano <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1" />.
+
+### Una opción para lo que la CPU solo escribe
+
+Una de las opciones de `cudaHostAlloc` es `cudaHostAllocWriteCombined`, y a la memoria que se pide con ella la vamos a llamar *combinada*. NVIDIA dice que en algunas máquinas cruza el bus más deprisa, y la recomienda para búferes que la CPU solo escribe y la GPU solo lee <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="pág. 47" />. Se pide igual que la otra:
+
+<Codigo ejemplo="cruzar-el-bus/combinada" archivo="combinada.cu" region="pedir" />
+
+Llenar 64 MiB le cuesta a la CPU 5,9 milisegundos si la memoria es fijada corriente y 3,8 si es combinada. Llevárselos a la GPU son 5 con cualquiera de las dos.
+
+<Predice id="sumar-la-combinada" pregunta="¿Y si es la CPU la que suma los números que hay en cada una?">
+  <Opcion>Con la combinada también tarda menos</Opcion>
+  <Opcion>Tarda lo mismo con las dos</Opcion>
+  <Opcion correcta>Con la combinada tarda más de cien veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cruzar-el-bus/combinada" paso="medir" />
+
+Son 10 milisegundos con una y más de un segundo con la otra.
+
+  </Respuesta>
+</Predice>
+
+La memoria combinada no pasa por las cachés. Al escribir, el procesador va juntando los números en huecos de 64 bytes y los saca enteros sin haber leído antes lo que había, igual que con <C id="mover-datos">las escrituras no temporales</C>, y por eso llenarla cuesta un tercio menos. Al leer tampoco hay caché, y ahí se paga. De la fijada corriente se trae cada vez una línea con dieciséis enteros, y la CPU va pidiendo las siguientes por adelantado. De la combinada no se guarda nada, así que cada instrucción que lee tiene que ir hasta la RAM. El compilador hace que cada una coja cuatro enteros, con lo que para sumar los 64 MiB hacen falta 4,2 millones de idas y vueltas, a 271 nanosegundos cada una.
+
+El programa da el mismo resultado con las dos, y el fallo no salta a la vista. Basta con que alguien sume lo que hay en el búfer para comprobar algo, y esa línea tarda más de cien veces lo que tardaba.
 
 ## Subir, bajar y calcular a la vez
 
 <Desarrolla tema="motores-de-copia" />
 
-Las copias no las hacen los núcleos de la GPU. Hay unas piezas que solo hacen eso, los <Define id="motor-de-copia">motores de copia</Define>. Esta GPU tiene dos, y con dos se puede subir, bajar y ejecutar un kernel al mismo tiempo <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.2" />.
+Las copias las hacen unas piezas que no saben hacer otra cosa, los <Define id="motor-de-copia">motores de copia</Define>, y los núcleos de la GPU no intervienen. Con un motor ya se puede copiar mientras se ejecuta un kernel. Esta GPU tiene dos, así que además puede subir y bajar al mismo tiempo <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.2, pág. 34" />.
 
 Hace falta que cada cosa vaya en un stream distinto, porque dentro de un stream todo se hace en orden:
 
@@ -160,7 +229,7 @@ Hace falta que cada cosa vaya en un stream distinto, porque dentro de un stream 
 
 <Predice id="dos-a-la-vez" pregunta="Subir 128 MiB son 10 milisegundos y bajarlos, otros 10. ¿Y las dos cosas a la vez?">
   <Opcion>20 milisegundos, porque el enlace es uno</Opcion>
-  <Opcion correcta>Unos 12 milisegundos</Opcion>
+  <Opcion correcta>Unos 13 milisegundos</Opcion>
   <Opcion>5 milisegundos, porque se reparten el trabajo</Opcion>
   <Respuesta>
 
@@ -171,13 +240,19 @@ PCIe tiene unos cables para ir y otros para volver. Dos subidas sí tardan 20, p
   </Respuesta>
 </Predice>
 
-Un programa que procesa muchos trozos puede aprovecharlo. Mientras la GPU calcula uno, sube el siguiente y baja el anterior. Cómo se organiza lo cuenta <C id="streams-y-grafos">el capítulo de los streams</C>.
+Cada sentido tiene sus cables, y aun así juntas tardan 12,7 milisegundos y no 10. Una parte se explica con las peticiones. Para subir datos la GPU tiene que pedirlos, y lo hace por los cables de bajada, donde las peticiones van mezcladas con lo que baja. Cada una son 24 bytes y suele pedir 512 <F id="sigcomm-2018-neugebauer-understanding-pcie" en="§3, pág. 330" />, así que le quitan a la bajada menos de un 5 %. De dónde sale el resto no lo hemos averiguado, aunque las dos copias trabajan sobre la misma RAM y puede que esté ahí.
+
+Mira los dos sentidos del bus en el segundo paso, y en el tercero, los núcleos:
+
+<Lamina id="lam-camino-de-una-copia" recorrido="ida-y-vuelta" />
+
+Un programa que procesa muchos trozos puede aprovecharlo, porque mientras la GPU calcula uno va subiendo el siguiente y bajando el anterior. Cómo se organiza lo cuenta <C id="streams-y-grafos">el capítulo de los streams</C>.
 
 ## Un kernel que lee la RAM
 
 <Desarrolla tema="memoria-mapeada" />
 
-La memoria fijada tiene otra ventaja. El puntero que devuelve `cudaMallocHost` se puede usar dentro de un kernel. Es <Define id="memoria-anfitrion-mapeada">memoria mapeada</Define>, y cada lectura va por el bus hasta la RAM <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.3.1" />. El kernel no nota la diferencia:
+La memoria fijada tiene otra ventaja. El puntero que devuelve `cudaMallocHost` se puede usar dentro de un kernel. Es <Define id="memoria-anfitrion-mapeada">memoria mapeada</Define>, y cada lectura va por el bus hasta la RAM <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.3.1" />. El kernel no nota la diferencia (en este portátil podría usar hasta uno de `malloc`, pero entonces los datos se mudan a la GPU, y eso es la <C id="memoria-unificada">memoria unificada</C>):
 
 <Codigo ejemplo="cruzar-el-bus/mapeada" archivo="mapeada.cu" region="kernel" />
 
@@ -187,9 +262,35 @@ Le pasamos los 256 MiB de la CPU directamente, y lo comparamos con copiarlos ant
 
 <Salida ejemplo="cruzar-el-bus/mapeada" paso="medir" />
 
-Leerlo todo una vez cuesta casi lo mismo de las dos maneras, porque los bytes que cruzan son los mismos, y directamente sale algo mejor. A la segunda pasada ya se pierde. Los datos no se quedan en la GPU, y vuelven a cruzar enteros.
+Leerlo todo una vez cuesta casi lo mismo de las dos maneras, porque los bytes que cruzan son los mismos, y directamente sale algo mejor. A la segunda pasada ya se pierde, porque lo que viene de la RAM no se guarda en la GPU <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.3, pág. 34" /> y tiene que volver a cruzar entero.
 
-Se gana cuando el kernel solo necesita una parte. Con uno de cada 64 son 5 milisegundos en vez de 20, y con uno de cada 1024, poco más de uno. Fíjate en que con uno de cada 8 no se gana nada. Se piden <T id="sector-de-cache">sectores</T> de 32 bytes, igual que en la memoria global, y saltando de ocho en ocho se tocan todos. Con uno de cada 16 se toca la mitad, pero no se tarda la mitad, porque por el bus un sector suelto sale más caro que uno que va con sus vecinos.
+Se gana cuando el kernel solo necesita una parte. Con uno de cada 64 son 5 milisegundos en vez de 20, y con uno de cada 1024, poco más de uno. Con uno de cada 8, en cambio, no se gana nada, porque se piden <T id="sector-de-cache">sectores</T> de 32 bytes, igual que en la memoria global, y saltando de ocho en ocho se tocan todos.
+
+Con uno de cada 16 se toca la mitad de los sectores, y aun así el tiempo baja solo de 22 a 17 milisegundos. Es por las cabeceras del principio. Si cada sector suelto cruza en su propio paquete, van 20 bytes de cabecera por cada 32 de datos, y de los 14,49 GB/s que deja el enlace quedan 14,49 × 32 / 52 = 8,9. La mitad de los 256 MiB son 134 millones de bytes, que a ese paso tardan 15 milisegundos.
+
+### Una lectura suelta tarda 1,4 microsegundos
+
+Hasta aquí hemos contado bytes. Lo que espera un hilo por cada lectura se mide con un kernel que tiene uno solo, y en el que cada número dice dónde está el siguiente:
+
+<Codigo ejemplo="cruzar-el-bus/espera" archivo="espera.cu" region="kernel" />
+
+<Salida ejemplo="cruzar-el-bus/espera" paso="medir" />
+
+Por el bus se espera casi cinco veces más que en la memoria de la tarjeta, y un solo hilo, que recibe cuatro bytes cada 1,4 microsegundos, no llega ni a 3 MB/s. Para que el enlace vaya lleno tiene que haber muchas lecturas pedidas a la vez. En 1416 nanosegundos, a 13,4 GB/s, pasan 19 000 bytes, y esos son los <T id="bytes-en-vuelo" adelanto="lo que ya se ha pedido a la memoria y todavía no ha llegado">bytes en vuelo</T> que hacen falta, casi 600 sectores. El kernel de antes los tenía sin proponérselo, porque lo ejecutaban 73 728 hilos.
+
+Aquí hay uno solo. Sigue el sector que ha pedido y fíjate en dónde *no* se queda:
+
+<Lamina id="lam-camino-de-una-copia" recorrido="sin-copia" />
+
+Escribir también se puede, y es otra cosa, porque el hilo no tiene que esperar a que vuelva nada. Este no lee ningún número. Solo los va dejando por toda la memoria:
+
+<Codigo ejemplo="cruzar-el-bus/escribir" archivo="escribir.cu" region="kernel" />
+
+<Salida ejemplo="cruzar-el-bus/escribir" paso="medir" />
+
+De 1416 nanosegundos hemos pasado a 20, no mucho más que en la memoria de la tarjeta. Las escrituras cruzan el bus sin pedir contestación <F id="sigcomm-2018-neugebauer-understanding-pcie" en="§4.1, pág. 332" />, así que el hilo se pone con la siguiente cuando la primera todavía va de camino. Para devolver un número suelto, como una cuenta o el aviso de que algo ha ido mal, sale mucho más barato que lo escriba el kernel que pedir otra copia de diez microsegundos. El programa de las lecturas sueltas ya lo hacía, porque `donde` está en la RAM y el kernel deja ahí el último sitio al que ha llegado.
+
+Con los <T id="operacion-atomica">atómicos</T> hay una trampa. Un `atomicAdd` sobre memoria mapeada funciona entre los hilos de la GPU, pero si la CPU cambia ese mismo número mientras tanto, para ella no es atómico <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.3.1.3, pág. 129" />, y se puede perder una suma.
 
 NVIDIA avisa de que no es una manera de ahorrarse las copias en general <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.3.1" />. Es buena para lo que se lee una vez, y para tablas enormes de las que se consulta un poco.
 
@@ -197,7 +298,7 @@ NVIDIA avisa de que no es una manera de ahorrarse las copias en general <F id="1
 
 <Desarrolla tema="un-espacio-de-direcciones" />
 
-Hay un detalle que hemos dejado pasar. En casi todas las copias hay un argumento que dice en qué sentido van, `cudaMemcpyHostToDevice` o al revés. En realidad no hace falta. Las direcciones de la CPU y las de todas las GPU de un proceso se reparten para que ninguna se repita, y a eso se le llama <Define id="espacio-de-direcciones-virtual-unificado">espacio de direcciones virtual unificado</Define>. Mirando el número se sabe en qué memoria está <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.1" />. Se le puede preguntar a CUDA:
+Hay un detalle que hemos dejado pasar. En casi todas las copias hay un argumento que dice en qué sentido van, `cudaMemcpyHostToDevice` o al revés. Hubo un tiempo en que era imprescindible, porque una dirección de la CPU y otra de la GPU podían ser el mismo número, y el programa tenía que llevar apuntado de quién era cada puntero <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.4, pág. 35" />. Ya no hace falta. Las direcciones de la CPU y las de todas las GPU de un proceso se reparten para que ninguna se repita, y a eso se le llama <Define id="espacio-de-direcciones-virtual-unificado">espacio de direcciones virtual unificado</Define>. Mirando el número se sabe en qué memoria está <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.1" />. Se le puede preguntar a CUDA:
 
 <Codigo ejemplo="cruzar-el-bus/punteros" archivo="punteros.cu" region="preguntar" />
 
@@ -209,17 +310,51 @@ Y se puede dejar que `cudaMemcpy` lo averigüe:
 
 Las direcciones cambian en cada ejecución, y en la salida van con letras. De la que viene de `malloc` CUDA no sabe nada. La segunda también salió de `malloc`, pero al fijarla quedó apuntada.
 
+A esa segunda le queda una rareza. La de `cudaMallocHost` se usa con la misma dirección en los dos lados, pero la que se fija después puede tener otra para la GPU, y antes de pasársela a un kernel hay que pedirla con `cudaHostGetDevicePointer` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.3.1.2, pág. 128" />. <Epi c="observacion">En este portátil las dos coinciden</Epi>, y un programa probado solo aquí se lo puede saltar sin que nada falle hasta que se ejecuta en otra máquina.
+
+En esta otra lámina las direcciones van del 0 al 30, y las cuatro del programa son la 2, la 9, la 19 y la 26. Pregunta por cada una:
+
 <Lamina id="lam-un-solo-espacio-de-direcciones" recorrido="de-quien-es" />
 
-Lo que está unificado son los números. Los datos siguen donde estaban, y si la CPU usa un puntero de `cudaMalloc` el programa se cae. Para que los datos se muevan solos está la <C id="memoria-unificada">memoria unificada</C>.
+Los números los reparte el controlador, pero las direcciones de un proceso las da Linux, y para que ninguna se repita tienen que haberse puesto de acuerdo. Se ve en <C id="memoria-virtual">el mapa del proceso</C>, donde está apuntado cada tramo de direcciones con sus permisos. Otro programa busca ahí las cuatro, le pregunta a CUDA por cada una y también por la que está cuatro bytes más allá, y al final se equivoca dos veces a propósito. La primera, en el sentido de una copia:
+
+<Codigo ejemplo="cruzar-el-bus/punteros" archivo="tramos.cu" region="al-reves" />
+
+Y la segunda, leyendo desde la CPU lo que señala el puntero de `cudaMalloc`:
+
+<Salida ejemplo="cruzar-el-bus/punteros" paso="tramos" />
+
+La dirección que ha dado `cudaMalloc` también está en el mapa, con `---p`. Al pedir memoria de la tarjeta, el controlador ha apartado esos números en el proceso sin permiso para leer, escribir ni ejecutar. Como ya están ocupados, Linux no se los dará después a ningún `malloc`, y como no dejan hacer nada, el programa se para en cuanto la CPU los usa. Es lo que quiere decir <C id="traducir-direcciones">`SEGV_ACCERR`</C>, que el tramo existe y que ese acceso está prohibido.
+
+CUDA contesta por su cuenta, sin fijarse en el tramo. Cuatro bytes más allá de cada dirección ya dice que no es suya, aunque la página sea la misma y esté fijada, porque solo responde de lo que se le ha pedido o registrado, desde el primer byte hasta el último.
+
+La copia con el sentido cambiado ha salido bien. <Epi c="observacion">En este portátil CUDA se fía de los dos números y no de lo que hemos escrito</Epi>, pero el manual avisa de que si no coinciden el comportamiento no está definido <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="pág. 472" />, así que con otro controlador podría fallar. Recomienda `cudaMemcpyDefault`, donde no hay ningún sentido que equivocar.
+
+Lo que está unificado son los números, y los datos siguen donde estaban. Para que también se muevan ellos solos está la <C id="memoria-unificada">memoria unificada</C>.
+
+### Un número que no ha dado nadie
+
+Las dos equivocaciones de ese programa eran con direcciones buenas. En un puntero mal calculado, o al que nadie ha dado un valor, puede haber un número cualquiera. Este otro programa se inventa uno y lo usa de cuatro maneras, y al final intenta soltar cada memoria con la función de la otra. Al kernel se lo pasa así:
+
+<Codigo ejemplo="cruzar-el-bus/punteros" archivo="nadie.cu" region="en-un-kernel" />
+
+<Salida ejemplo="cruzar-el-bus/punteros" paso="de-nadie" />
+
+Preguntar no hace daño, pero la respuesta es la misma que daba para el puntero de `malloc`. CUDA no ha mirado si allí hay algo, y cuando se le pide una copia trata el número como memoria corriente, va a leerlo con la CPU y el programa se para, igual que si lo hubiera leído él. Esta vez el motivo es `SEGV_MAPERR`, que quiere decir que esa dirección no está en ningún tramo del mapa.
+
+El kernel tampoco encuentra nada, y sin embargo el programa sigue adelante. El lanzamiento dice que todo ha ido bien porque todavía no se ha leído nada. El error sale al esperar, y a partir de ahí lo devuelve cualquier llamada, hasta la que solo pide memoria, como ya pasaba con <C id="primer-kernel">el puntero nulo del primer kernel</C>. En un programa que lanza muchos, para saber cuál ha sido ayuda ejecutarlo con la variable de entorno `CUDA_LAUNCH_BLOCKING=1`. Con ella cada lanzamiento espera a que el suyo acabe, y el error sale en la llamada que lo ha provocado <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.2.3.1, pág. 530" />.
+
+Al soltar, `cudaFree` ve que ese puntero no es suyo y devuelve un error. `free` no pregunta nada. Da por hecho que delante del trozo están <C id="pedir-y-devolver-memoria">los apuntes que dejó `malloc`</C>, y al ir a leerlos da con el tramo `---p` de la tarjeta.
 
 ## Un enlace más ancho
 
 <Desarrolla tema="nvlink" />
 
-En las tarjetas para centros de datos hay otro camino. <Define id="nvlink">NVLink</Define> es una conexión de NVIDIA que une unas GPU con otras. La Pascal de 2016 tenía cuatro enlaces, que entre los dos sentidos daban 160 GB/s, cinco veces lo que PCIe entonces <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="págs. 7 y 20" />. La A100 tiene doce de 25 GB/s en cada sentido <F id="17-2020-nvidia-ampere-a100-whitepaper" en="pág. 52" />. Son 300 de ida y otros 300 de vuelta, casi diez veces lo que le da su PCIe.
+En las tarjetas para centros de datos hay otro camino. <Define id="nvlink">NVLink</Define> es una conexión de NVIDIA que une unas GPU con otras. Por dentro se parece a PCIe, con cables que solo van y cables que solo vuelven. En la Pascal de 2016, cada enlace tenía ocho pares por sentido, y por cada par pasaban 20 000 millones de bits por segundo, que hacen 20 GB/s de ida y otros 20 de vuelta. La tarjeta tenía cuatro enlaces, 160 GB/s contándolo todo, que era cinco veces lo que daba PCIe entonces <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="págs. 7 y 20" />. La A100 tiene doce de 25 GB/s en cada sentido <F id="17-2020-nvidia-ampere-a100-whitepaper" en="pág. 52" />. Son 300 de ida y otros 300 de vuelta, casi diez veces lo que le da su PCIe.
 
-En algunas máquinas también une la GPU con la CPU. En 2016 se podía con los POWER8 de IBM <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 22" />.
+Hace falta porque, cuando varias GPU se reparten un trabajo, cada una necesita una y otra vez lo que han calculado las demás. Si en cada paso hay que pasar 1 GB de una A100 a otra, por PCIe se van 32 milisegundos y por NVLink, poco más de 3. Si el cálculo de ese paso dura 20, con el primero las tarjetas pasan más tiempo mandándose datos que calculando.
+
+En algunas máquinas también une la GPU con la CPU. En 2016 se podía con los POWER8 de IBM <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 22" />, y ahora con la CPU que hace la propia NVIDIA, que sale en el <C id="memoria-unificada">próximo capítulo</C>.
 
 En este portátil no hay NVLink, y con una sola GPU tampoco serviría de mucho. Volverá cuando haya <C id="varias-gpu">varias</C>.
 
@@ -244,9 +379,11 @@ El kernel tarda 2,6 milisegundos, y los 256 MiB de ida y los 256 de vuelta, 40,5
   </Respuesta>
 </Predice>
 
-Un kernel cien veces mejor no se notaría, porque quedarían esos 40,5. Es la <C id="leyes-del-rendimiento">ley de Amdahl</C> con el bus en el papel de la parte que no se puede acelerar. Para que el viaje merezca la pena hay que hacer mucho con cada dato. Con 512 términos, el cálculo ya pasa de la mitad.
+Un kernel cien veces mejor no se notaría, porque quedarían esos 40,5. Es la <C id="leyes-del-rendimiento">ley de Amdahl</C> con el bus en el papel de la parte que no se puede acelerar. Para que el viaje merezca la pena hay que hacer mucho con cada dato, y la última fila dice cuánto. Son 4096 términos en 518,4 milisegundos, 0,127 cada uno. El cálculo empieza a durar más que el viaje cuando pasa de 40,5 / 0,127, unos 320 términos por cada número.
 
-NVIDIA pone dos ejemplos con matrices de N × N <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§3.2" />. Al sumar dos hay una operación por cada tres números que cruzan, y la GPU no puede ganar. Al multiplicarlas cruzan los mismos y se hacen N³ operaciones, así que cuanto más grandes son, menos se nota el viaje.
+NVIDIA pone dos ejemplos con matrices de N × N <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§3.2" />. En los dos cruzan tres, dos a la ida y una a la vuelta. Al sumarlas hay una operación por cada tres números que cruzan. Con 4096 filas son 201 millones de bytes, 15 milisegundos de bus para una suma que en la GPU dura menos de uno. A los <C id="dram">33,7 GB/s</C> que llega a leer un solo núcleo de la CPU, recorrerlos sin moverlos de sitio son 6.
+
+Al multiplicarlas cruzan los mismos bytes, pero se hacen N³ multiplicaciones y otras tantas sumas. Con 4096 filas son 137 000 millones de operaciones, unos 6 milisegundos a los <C id="multiplicar-matrices">22 billones por segundo</C> que da esta tarjeta, y el viaje sigue durando más del doble. Pero al doblar las filas el viaje se multiplica por cuatro y el cálculo por ocho, así que hacia las 10 000 se igualan, y de ahí en adelante cada vez se nota menos.
 
 ## No salir de la GPU
 
@@ -260,9 +397,11 @@ En el otro se llevan una vez y se traen al final:
 
 <Codigo ejemplo="cruzar-el-bus/viaje" archivo="viaje.cu" region="sin-salir" />
 
-Tarda siete veces menos, y los kernels son los mismos.
+Tarda siete veces menos, y los kernels son los mismos. Con lápiz sale algo menos en los dos casos. Diez veces 43,1 son 431 milisegundos, y un solo viaje de 40,5 con diez cálculos de 2,6, 66,5. Los números de la tabla son los mejores de quince intentos, y en diez pasos seguidos no todos salen así de bien.
 
-A menudo hay en medio un paso que en la GPU no va más deprisa que en la CPU, o que incluso va más despacio, y lo natural sería dejarlo en la CPU. Las guías de NVIDIA dicen que se pase también a la GPU, porque hacerlo fuera obliga a dos viajes que suelen costar más que lo que se pierde <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§3.2" />. Y si los datos se pueden generar con un kernel, el primer viaje también sobra.
+A menudo hay en medio un paso que en la GPU no va más deprisa que en la CPU, o que incluso va más despacio, y lo natural sería dejarlo en la CPU. NVIDIA aconseja pasarlo también a la GPU <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1, pág. 31" />. Supón que la CPU lo hace en 12 milisegundos y que a la GPU se le da mal y tarda 30. Para hacerlo en la CPU tienen que salir los 256 MiB y volver a entrar, y los 12 se convierten en 52,5. Con estos datos, la GPU puede permitirse ser 40 milisegundos más lenta en ese paso y todavía sale a cuenta.
+
+Lo mismo vale para lo que un kernel le deja al siguiente, que se pide con `cudaMalloc`, se usa y se suelta sin que la CPU llegue a verlo. Y si los datos del principio se pueden generar con un kernel, el primer viaje también sobra.
 
 ## Ejercicios
 
@@ -296,9 +435,31 @@ Piensa en quién mueve los datos en cada caso.
 
 Con memoria fijada, no. La copia la hace un motor de la GPU, la CPU solo da la orden y el enlace ya va lleno. Con dieciséis hilos habría dieciséis órdenes en fila.
 
-Con memoria de `malloc` podría ayudar algo. La primera mitad del rodeo sí la hace la CPU, y si es ella la que va despacio, tener varios hilos llenando búferes fijados la aceleraría. Pero para eso hay que fijar los búferes uno mismo, y entonces lo razonable es que los datos nazcan ya en ellos.
+Con memoria de `malloc` podría ayudar algo. La primera mitad del rodeo sí la hace la CPU, y en este portátil es la lenta, 44 milisegundos de cada 256 MiB frente a los 21 del enlace. Con varios hilos llenando búferes fijados se podría acercar a esos 21. Pero para eso hay que fijar los búferes uno mismo, y entonces lo razonable es que los datos nazcan ya en ellos.
 
 El tope en los dos casos son los 13,4 GB/s del enlace.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="otra-cpu" titulo="Con una CPU más rápida" tipo="lapiz">
+
+En otro ordenador el enlace es igual que este, pero la CPU copia de `malloc` a memoria fijada a 20 GB/s. ¿Cuánto tardan 256 MiB por turnos, con trozos pequeños? ¿Y a la vez, con dos búferes? ¿Y desde memoria fijada? Di qué se gana entonces al fijarla.
+
+<Pista>
+
+Son 268 millones de bytes. Calcula primero cada mitad por separado.
+
+</Pista>
+
+<Solucion>
+
+La mitad de la CPU son 268 / 20 = 13,4 milisegundos, y la del enlace, 268 / 13,4 = 20.
+
+Por turnos se suman, 33,4. A la vez manda la más lenta, que ahora es el enlace, 20 milisegundos, los mismos que desde memoria fijada.
+
+En tiempo de copia no se gana nada. Se gana todo lo demás. La CPU estaría ocupada 13 de esos 20 milisegundos copiando lo que ya tenía, y `cudaMemcpyAsync` seguiría esperando al kernel antes de volver.
 
 </Solucion>
 

@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/espera",
+  "titulo": "Lo que espera un hilo por un número de cada memoria",
+  "archivos": [
+    "espera.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Una lectura detrás de otra, sin adelantar ninguna",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 espera.cu -o espera && ./espera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^en la RAM, por el bus +\\d{4} ns cada lectura$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

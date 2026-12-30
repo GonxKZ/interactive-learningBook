@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/rodeo",
+  "titulo": "El rodeo del controlador, hecho a mano",
+  "archivos": [
+    "rodeo.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "256 MiB desde memoria de malloc, de cinco maneras",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 rodeo.cu -o rodeo && ./rodeo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^cudaMemcpy desde malloc +\\d+\\.\\d ms$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

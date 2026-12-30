@@ -2,7 +2,9 @@
   "id": "cruzar-el-bus/punteros",
   "titulo": "De quién es un puntero",
   "archivos": [
-    "punteros.cu"
+    "punteros.cu",
+    "tramos.cu",
+    "nadie.cu"
   ],
   "pasos": [
     {
@@ -13,6 +15,36 @@
         "clase": "exito",
         "salida": {
           "contiene": "CPU, fijada"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "tramos",
+      "titulo": "Lo que ha apuntado Linux, lo que sabe CUDA y dos maneras de equivocarse",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 tramos.cu -o tramos && ./tramos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SEGV_ACCERR"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "de-nadie",
+      "titulo": "Un número que no ha dado nadie, y las funciones de soltar cambiadas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 nadie.cu -o nadie && ./nadie",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^    al esperar a que acabe +cudaErrorIllegalAddress$"
         }
       },
       "limites": {

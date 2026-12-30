@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/reparto",
+  "titulo": "En qué se van los microsegundos de una copia pequeña",
+  "archivos": [
+    "reparto.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Una copia de la GPU a la CPU, por partes",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 reparto.cu -o reparto && ./reparto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +4 +\\d\\.\\d +\\d\\.\\d +\\d\\.\\d +\\d+\\.\\d$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

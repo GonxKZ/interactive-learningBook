@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/combinada",
+  "titulo": "Memoria fijada que la CPU escribe y no lee",
+  "archivos": [
+    "combinada.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Escribirla, llevársela y leerla",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 combinada.cu -o combinada && ./combinada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^la CPU los lee +\\d+\\.\\d +\\d{3,}\\.\\d$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

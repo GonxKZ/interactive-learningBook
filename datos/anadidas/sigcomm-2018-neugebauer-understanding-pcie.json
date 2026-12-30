@@ -1,0 +1,30 @@
+{
+  "id": "sigcomm-2018-neugebauer-understanding-pcie",
+  "title": "Understanding PCIe performance for end host networking",
+  "authors": [
+    "Rolf Neugebauer",
+    "Gianni Antichi",
+    "José Fernando Zazo",
+    "Yury Audzevich",
+    "Sergio López-Buedo",
+    "Andrew W. Moore"
+  ],
+  "year": 2018,
+  "first_year": 2018,
+  "edition": "las actas de SIGCOMM 2018, páginas 327 a 341",
+  "opened": "2026-12-30",
+  "chapters": ["cruzar-el-bus"],
+  "category": "paper",
+  "topic_folder": "02_cpu_caches_y_transferencia",
+  "subtopics": ["PCIe", "DMA", "IOMMU"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://doi.org/10.1145/3230543.3230560",
+  "access_group": "author_or_institutional_repo",
+  "access_type": "version_autor_o_repositorio_institucional",
+  "license": "De los autores, con los derechos de publicación cedidos a ACM. Se puede copiar para uso personal o en clase, sin ánimo de lucro y con su aviso",
+  "license_family": "Author-Authorized Free Distribution",
+  "related_ids": [],
+  "why_essential": "Dice, byte a byte, qué se lleva PCIe de cada copia: los bits del enlace, la conversación entre los dos extremos y las cabeceras de los paquetes.",
+  "web_ready_summary": "Un modelo de lo que da de verdad un enlace PCIe según el tamaño de cada transferencia, y un programa que lo mide en varios servidores."
+}

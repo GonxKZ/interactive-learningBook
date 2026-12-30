@@ -1,28 +1,36 @@
 {
   "id": "cruzar-el-bus/punteros",
-  "huella": "33e78e1ed7ff7ded7df0bf7a6471571e1e6fe14e435bb118a5800e4d4365b0a1",
+  "huella": "d02d0b6d45bef61b45748681fae053ed1d77cf459219f2debf958c6da69dc7c2",
   "huellas": {
-    "manifiesto": "d7059f35c4773730110819822b1ddbb408ec496fce67ea33a04f2285f6e2cf73",
+    "manifiesto": "1d6f7c238b8e1f94cc302d7a6cf01872f5cfa888e9b9197f8881fc61fc877353",
     "archivos": [
       {
         "nombre": "punteros.cu",
         "huella": "b06b15d28635fe560f0f60b28e7656167d747da5094b9a9f949e8ca4258c5b12"
+      },
+      {
+        "nombre": "tramos.cu",
+        "huella": "02fc21cd2e79fc7516c4b8ff31804f53e3f4d7ec16d919324fb94485081b0369"
+      },
+      {
+        "nombre": "nadie.cu",
+        "huella": "f520ae22ea80e24d9a296085839fa153dda85f72562c012a82048e42446f2ffa"
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:17:36.189Z",
+  "ejecutado": "2026-12-30T14:56:15.778Z",
   "herramientas": {
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
     "linux": "Linux 7.0.0-48-generic",
     "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
   },
   "estado": {
-    "perfil": "low-power",
-    "megahercios": 1397,
-    "megaherciosPermitidos": 4001,
+    "perfil": "balanced",
+    "megahercios": 545,
+    "megaherciosPermitidos": 5263,
     "turbo": true,
-    "carga": 50.83
+    "carga": 81.08
   },
   "pasos": [
     {
@@ -31,6 +39,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "malloc            ‹A›   no es de CUDA\ncudaHostRegister  ‹A+0x20›   CPU, fijada\ncudaMallocHost    ‹B›   CPU, fijada\ncudaMalloc        ‹C›   GPU\n\nde malloc a la GPU y de la GPU a la fijada: 5\n",
+      "errores": ""
+    },
+    {
+      "id": "tramos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 tramos.cu -o tramos && ./tramos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  Linux   CUDA            CUDA, 4 bytes después\nmalloc            rw-p    no es de CUDA   no es de CUDA\ncudaHostRegister  rw-p    CPU, fijada     no es de CUDA\ncudaMallocHost    rw-s    CPU, fijada     no es de CUDA\ncudaMalloc        ---p    GPU             no es de CUDA\n\ncon el sentido al revés, a la GPU le llega un 5\nla CPU lee la dirección que ha dado cudaMalloc: SEGV_ACCERR\n",
+      "errores": ""
+    },
+    {
+      "id": "de-nadie",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 nadie.cu -o nadie && ./nadie",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con un número que no ha dado nadie\n  preguntar a CUDA            no es de CUDA\n  copiar desde esa memoria    SEGV_MAPERR\n  leerlo desde la CPU         SEGV_MAPERR\n  leerlo desde un kernel      \n    al lanzarlo               cudaSuccess\n    al esperar a que acabe    cudaErrorIllegalAddress\n    en la llamada siguiente   cudaErrorIllegalAddress\n\nsoltando cada uno con la función del otro\n  cudaFree, uno de malloc     cudaErrorInvalidValue\n  free, uno de cudaMalloc     SEGV_ACCERR\n",
       "errores": ""
     }
   ]

@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/escribir",
+  "titulo": "Lo que tarda un hilo en dejar un número en cada memoria",
+  "archivos": [
+    "escribir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Una escritura detrás de otra, por toda la memoria",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 escribir.cu -o escribir && ./escribir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^en la RAM, por el bus +\\d+ ns cada escritura$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -76,10 +76,10 @@ describe('la hoja que se mezcla', () => {
     expect(fuera).toEqual(Array.from({ length: 10 }, () => '059'));
   });
 
-  it('las diez dejan C₀ cuando la hoja está acabada, y no antes', () => {
-    expect(pasos('un-paso').map((estado) => queEmpiezanPor(estado, 'c0/tramo').length)).toEqual([
-      1, 1, 1, 1, 0,
-    ]);
+  it('las diez dejan C₀ y la ventana del cursor cuando la hoja está acabada, y no antes', () => {
+    const estados = pasos('un-paso');
+    expect(estados.map((estado) => queEmpiezanPor(estado, 'c0/tramo').length)).toEqual([1, 1, 1, 1, 0]);
+    expect(estados.map((estado) => queEmpiezanPor(estado, 'tramo/').length)).toEqual([0, 0, 10, 10, 0]);
   });
 
   it('al borrar no pasan a la hoja nueva ni la fila ni su marca, y en el bloque viejo la fila sigue', () => {

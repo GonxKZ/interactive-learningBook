@@ -518,29 +518,41 @@ function cajon(
   ];
 }
 
-/** Las que tocan ahora, en la ventana del cursor, con las tres últimas cifras de su cuenta. */
-function ventana({ tramo }: Mesa, luz: number): readonly Solido[] {
-  if (tramo === 'nada') return [];
-  const suyas = tramo === 'dos' ? SOLO_DOS : TRAMO;
-  return suyas.map((cuenta, i) => {
-    const esLaMarca = tramo === 'con-la-marca' && i === 5;
-    const [material, tono] = esLaMarca ? BORRADO : [NUEVO[0], 0.35];
-    const sitio = tramo === 'dos' ? 4 + i : i;
-    return caja(
-      `tramo/${String(sitio)}`,
-      'memoria/c0/tramo',
-      [0, 1.05, -3.6 + sitio * 0.72],
-      [1.5, 0.35, 0.62],
-      material,
-      {
-        tono,
-        luz: esLaMarca ? 0 : luz,
-        impresos: [
-          esLaMarca ? letra('−035', 0.5, [0, 0], { tinta: 'claro' }) : letra(enTresCifras(cuenta), 0.5),
-        ],
-      },
-    );
-  });
+/** Las que se están juntando ahora. Cuando se quitan de C₀ dejan también la ventana. */
+const enLaVentana = ({ mesa, sinTramo }: Estado): Mesa['tramo'] =>
+  mesa === null || sinTramo === true ? 'nada' : mesa.tramo;
+
+/** La ventana del cursor: una bandeja con sitio para diez fichas, que llevan las tres últimas cifras de su cuenta. */
+function ventana(estado: Estado): readonly Solido[] {
+  const pieza = 'memoria/c0/tramo';
+  const tramo = enLaVentana(estado);
+  const luz = estado.luz === 'tramo' ? 0.6 : 0;
+  const suyas = tramo === 'nada' ? [] : tramo === 'dos' ? SOLO_DOS : TRAMO;
+  const [primera, paso] = [-3.6, 0.72];
+  return [
+    caja('tramo', pieza, [0, 0.95, primera + 4.5 * paso], [1.7, 0.1, 10 * paso + 0.1], 'aluminio', {
+      tono: -0.1,
+    }),
+    ...suyas.map((cuenta, i) => {
+      const esLaMarca = tramo === 'con-la-marca' && i === 5;
+      const [material, tono] = esLaMarca ? BORRADO : [NUEVO[0], 0.35];
+      const sitio = tramo === 'dos' ? 4 + i : i;
+      return caja(
+        `tramo/${String(sitio)}`,
+        pieza,
+        [0, 1.05, primera + sitio * paso],
+        [1.5, 0.35, 0.62],
+        material,
+        {
+          tono,
+          luz: esLaMarca ? 0 : luz,
+          impresos: [
+            esLaMarca ? letra('−035', 0.5, [0, 0], { tinta: 'claro' }) : letra(enTresCifras(cuenta), 0.5),
+          ],
+        },
+      );
+    }),
+  ];
 }
 
 /** Lo que hay escrito en las dos hojas. De la vieja se van gastando las primeras, y la nueva se llena por el principio. */
@@ -588,7 +600,7 @@ function laMesa(estado: Estado): readonly Solido[] {
     ...cajon('se-vacia', 'memoria/se-vacia', 17.8, mesa.quedan, 'derecha', luz === 'se-vacia' ? 0.45 : 0),
     ...cajon('se-llena', 'memoria/se-llena', -17.8, mesa.lleva, 'izquierda', luz === 'se-llena' ? 0.45 : 0),
     ...lasDosHojas(estado, mesa),
-    ...ventana(mesa, luz === 'tramo' ? 0.6 : 0),
+    ...ventana(estado),
     ...flecha(
       'se-lee',
       'disco/por-mezclar',
@@ -799,7 +811,8 @@ function elDisco(estado: Estado): readonly Solido[] {
 /* — El cursor ————————————————————————————————————————————————————————————————————————— */
 
 /** Como el de una regla de cálculo: un marco que se desliza por encima, con la línea en medio. */
-function cursor({ va, apagada, mesa, luz }: Estado): readonly Solido[] {
+function cursor(estado: Estado): readonly Solido[] {
+  const { va, apagada, luz } = estado;
   if (apagada === true) return [];
   const [x, suya] = [xDelCursor(va), luz === 'cursor' ? 0.6 : 0];
   const [atras, delante] = [-10.6, 10.4];
@@ -816,7 +829,7 @@ function cursor({ va, apagada, mesa, luz }: Estado): readonly Solido[] {
       luz: Math.max(0.6, suya),
     });
   // Donde están las fichas del tramo no hay línea: taparía sus cifras.
-  const conFichas = mesa !== null && mesa.tramo !== 'nada';
+  const conFichas = enLaVentana(estado) !== 'nada';
   return [
     lado('izquierda', -1),
     lado('derecha', 1),
@@ -892,7 +905,7 @@ function pregunta({ busca, va }: Estado): readonly Solido[] {
   const { quien, hasta } = busca;
   const deLejos = hasta === 'c0' || hasta === 'por-mezclar' || hasta === 'nuevo';
   const deAda = xDelTrozo(TROZO.ada);
-  const x = deLejos ? 11.2 : hasta === 'marca' ? 10.4 : 4.6;
+  const x = deLejos ? 11.2 : hasta === 'marca' ? -4.6 : 4.6;
   const bloqueDeAda = Math.floor((TROZO.ada / TROZOS) * BLOQUES) - 1;
   const xDeAda = xDelBloque(bloqueDeAda, va);
   const enC0 = C0.delante - 0.6;

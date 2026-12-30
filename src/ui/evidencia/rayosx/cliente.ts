@@ -12,7 +12,6 @@ import { viajar } from '../ejecucion/movimiento.ts';
 import { llevarA } from '../en-el-libro.ts';
 import { decirCapa, decirCorte, haciaAbajo, yMas } from './palabras.ts';
 import { partesDe, probar } from './probador.ts';
-import type { Figura } from './probador.ts';
 import { recortar, tender, TOPE } from './tira.ts';
 import type { CapaTendida, Renglon } from './tira.ts';
 

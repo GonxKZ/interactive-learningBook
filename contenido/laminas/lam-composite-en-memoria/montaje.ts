@@ -426,17 +426,21 @@ const PLANCHA = 0.3;
 const piezaDe = ({ quien, dibujo }: Pieza): IdPieza =>
   quien === 0 ? 'array/casa' : dibujo ? 'array/dibujo' : 'array/ventana';
 
+/** Lo que sube cada fila al separar las piezas, y con ella su rótulo. Si no, quedaría al lado de la de detrás. */
+const SUBE = { aparte: [0, 0.8, 0], turno: 0.4 } as const;
+
 /** El rótulo de una fila, a la izquierda y tumbado en la mesa. */
 const nombre = (
   id: string,
   pieza: IdPieza,
   z: number,
   renglones: readonly string[],
-  { cuerpo = cuerpoEn(z), hondo = HONDO }: { cuerpo?: number; hondo?: number } = {},
+  { cuerpo = cuerpoEn(z), hondo = HONDO, ...mas }: Mas & { cuerpo?: number; hondo?: number } = {},
 ): Solido =>
   caja(id, pieza, [X0 - CASILLA / 2 - 2.05, 0, z], [3.8, 0.12, hondo - 0.12], 'papel', {
     impresos: renglones.map((dice, i) => letra(dice, cuerpo, [0, (i - (renglones.length - 1) / 2) * HONDO])),
-    turno: 0,
+    ...SUBE,
+    ...mas,
   });
 
 function enArray(estado: Estado): readonly Solido[] {
@@ -448,7 +452,8 @@ function enArray(estado: Estado): readonly Solido[] {
     nombre('nombre-x', 'array', FILA.x, ['x']),
     nombre('nombre-y', 'array', FILA.y, ['y']),
     nombre('nombre-dibujo', 'array', FILA.dibujo, ['dibujo']),
-    nombre('nombre-linea', 'linea', FILA.linea, ['64 bytes'], { cuerpo: 0.9 }),
+    // Las líneas no se mueven de la mesa.
+    nombre('nombre-linea', 'linea', FILA.linea, ['64 bytes'], { cuerpo: 0.9, aparte: [0, 0, 0], turno: 0 }),
     ...([0, 1] as const).map((cual) =>
       caja(
         `linea-${String(cual)}`,
@@ -483,7 +488,7 @@ function enArray(estado: Estado): readonly Solido[] {
       const suya = Math.max(luzDe(estado, id), sitio < 4 ? 0.6 * luzLinea : 0);
       const deSuSitio = Math.max(suya, luzDe(estado, 'encima'));
       const alli = (z: number): V3 => [xDe(sitio), PLANCHA, z];
-      const mas = { luz: suya, aparte: [0, 0.8, 0], turno: 0.4 } as const;
+      const mas = { luz: suya, ...SUBE } as const;
       return [
         // El número es del sitio, así que se queda donde está.
         caja(`numero-${String(sitio)}`, pieza, [xDe(sitio), 0, FILA.sitio], [1.3, 0.2, 1], 'carton', {
@@ -573,7 +578,7 @@ function pantalla(estado: Estado): readonly Solido[] {
           [xDe(sitio), PLANCHA, z],
           CASILLA,
           punto === undefined ? '' : String(punto[eje]),
-          { luz, aparte: [0, 0.8, 0], turno: 0.4 },
+          { luz, ...SUBE },
         ),
       );
     }),

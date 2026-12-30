@@ -14,7 +14,13 @@ const lamina: Lamina = {
     'Los campos de AArch64 se han comprobado con un desensamblador, el de LLVM 21, y no con el manual de Arm.',
     'En la memoria, los bytes de AArch64 y de RISC-V van al revés de como se escriben aquí. El primero es el de la derecha.',
   ],
-  fuentes: [intel('§2.1, figura 2-1, y tablas 2-2, 2-3 y 2-4'), riscv('§1.5, §7.1.1 y §7.1.2.2')],
+  fuentes: [
+    intel('§2.1, figura 2-1, y tablas 2-2, 2-3 y 2-4'),
+    { recurso: 'intel-2026-sdm-vol1', lugar: '§3.1.1, §3.4.1 y §4.1.1' },
+    riscv('§1.5, §7.1.1 y §7.1.2.2'),
+    { recurso: 'amd-2023-sog-zen4-57647', lugar: '§2.12' },
+    { recurso: 'system-v-2025-amd64-psabi', lugar: '§3.2.3' },
+  ],
   piezas: [
     {
       id: 'x86',
@@ -957,7 +963,7 @@ const lamina: Lamina = {
         {
           pieza: 'rm',
           texto:
-            'El tercero dice que hay un cuarto y que no hay desplazamiento. Son cuatro, y ya se sabe dónde empieza la siguiente.',
+            'El tercero dice que hay un cuarto, y el cuarto no pide ninguno más. Son cuatro, y ya se sabe dónde empieza la siguiente.',
         },
       ],
     },

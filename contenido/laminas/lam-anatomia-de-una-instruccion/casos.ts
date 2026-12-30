@@ -272,7 +272,7 @@ export const PASOS = {
     lasTres('aarch64', DE_AARCH64, mide('4 bytes')),
     lasTres('x86-64', ['marca', 'w', 'r', 'x', 'b'], mide('2 bytes o más')),
     lasTres('x86-64', ['codigo'], mide('3 bytes o más')),
-    lasTres('x86-64', ['mod', 'rm'], mide('4 bytes')),
+    lasTres('x86-64', ['mod', 'rm', 'base'], mide('4 bytes')),
   ],
 } satisfies Readonly<Record<string, readonly Estado[]>>;
 

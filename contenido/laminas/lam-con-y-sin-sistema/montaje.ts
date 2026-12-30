@@ -5,14 +5,16 @@
 import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, dePie, letra } from '#dominio/montaje/formas.ts';
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { PASOS, REGION, REPOSO } from './casos.ts';
+import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { PASOS, PILA_DE_DIBUJAR, QUIETAS, REGION, REPOSO, SRAM } from './casos.ts';
 import type { Casilla, EstadoDeLasDos, Pagina, Rastro, Sitio, Trozo } from './casos.ts';
 import {
   altoDe,
   atril,
   ATRILES,
+  BYTES_DE_HOJA,
   CANTO,
+  FUERA,
   HOJA,
   hueco,
   MESAS,
@@ -33,11 +35,11 @@ export const estadoDelPaso = ((recorrido, paso) =>
 /* ---- El ordenador ---- */
 
 /** A qué altura asoma de la torre la función que se está usando. */
-const FUNCION = { x: -3.7, z: -7.4, y: 5.6, ancho: 5.4, alto: 1.9 } as const;
+const FUNCION = { x: -3.7, z: -7.4, y: 4.3, ancho: 5.4, alto: 1.9 } as const;
 
 /** La torre de la biblioteca y, si se usa una función, su hoja encendida y su nombre asomando. */
-function torre({ biblioteca, funcion }: EstadoDeLasDos): readonly Solido[] {
-  if (biblioteca === 'falta') return [];
+function torre({ vacios, funcion }: EstadoDeLasDos): readonly Solido[] {
+  if (vacios.includes('biblioteca')) return [];
   const [x, , z] = MONTONES.biblioteca.en;
   return [
     ...monton(MONTONES.biblioteca),
@@ -76,8 +78,7 @@ const tienePagina = (casilla: Casilla, paginas: readonly Pagina[]): casilla is P
   paginas.some((una) => una === casilla);
 
 /** Lo que pone en cada casilla: de qué página del programa es y en cuál de la memoria está. */
-function casillas({ programa, paginas, trabajan }: EstadoDeLasDos): readonly Solido[] {
-  const sinTabla = programa === 'fuera' && paginas.length === 0;
+function casillas({ paginas, trabajan }: EstadoDeLasDos): readonly Solido[] {
   return ORDEN.map((una): Solido => {
     const suya = tienePagina(una, paginas) ? EN_LA[una] : 'nada';
     const [x, y, z] = sobre('ordenador', CASILLAS[una], FILA.z);
@@ -86,56 +87,136 @@ function casillas({ programa, paginas, trabajan }: EstadoDeLasDos): readonly Sol
       giro: [FILA.grados, 0, 0],
       luz: trabajan.includes(`casilla-${una}`) ? 0.7 : 0,
       tono: suya === 'nada' ? -0.35 : 0.2,
-      impresos: sinTabla ? [] : [letra(`${una.toUpperCase()}→${suya}`, suya === 'nada' ? 1 : 1.3)],
-      aparte: [0, 3, 0],
-      turno: 0.2,
+      impresos:
+        paginas.length === 0 ? [] : [letra(`${una.toUpperCase()}→${suya}`, suya === 'nada' ? 1 : 1.3)],
+      ...FUERA,
     });
   });
 }
 
-const DICE_LA_PAGINA: Readonly<Record<Pagina, string>> = { '4': 'variables', e: 'pila', f: 'pila' };
+/** Lo que se ve de una cosa que ocupa cuatro bytes, que a escala sería más fina que un pelo. */
+const APENAS = 0.14;
+/** Cómo se señala un sitio al que se acaba de llegar. */
+const MARCA = { material: 'dato', luz: 1 } as const;
+
+/** El sitio de un byte de una página, a lo ancho de la mesa. */
+const enLaPagina = (una: Pagina, byte: number): number =>
+  CASILLAS[una] + (byte / BYTES_DE_HOJA - 0.5) * HOJA.ancho;
+/** Dónde empiezan `caja` y `quietas` en la página 4, y hasta dónde baja en la E la pila de `dibujar`. */
+const EN_LA_CUATRO = { caja: 0x40, quietas: 0x840 } as const;
+const BAJA_HASTA = 0x7f0;
+/** Lo que hay escrito va al fondo de la hoja. Delante queda sitio para el número de la página. */
+const ESCRITO = { z: PAGINAS_Z - 0.65, fondo: 2.5, alto: 0.5, sobre: 0.15 } as const;
+const PILA = { material: 'cobre', tono: 0.2 } as const;
+
+/** Unos bytes seguidos de las páginas, desde un sitio hasta otro de la mesa. */
+const bloque = (
+  id: string,
+  desde: number,
+  hasta: number,
+  { pone = '', material = 'papel', tono = 0 }: { pone?: string; material?: Material; tono?: number } = {},
+): Solido =>
+  caja(
+    `pagina/${id}`,
+    'ordenador/memoria',
+    sobre('ordenador', (desde + hasta) / 2, ESCRITO.z, ESCRITO.sobre),
+    [hasta - desde, ESCRITO.alto, ESCRITO.fondo],
+    material,
+    {
+      tono,
+      impresos: pone === '' ? [] : [letra(pone, pone.length > 5 ? 0.95 : 0.72)],
+      aparte: [0, 2, 0],
+      turno: 0.3,
+    },
+  );
+
+/** Las páginas que admite la pila, menos la primera, que es la F: van todas en un montón en el sitio de la E. */
+const PAGINAS_DE_PILA = (8 * 1024 * 1024) / BYTES_DE_HOJA - 1;
+
+/** Lo que hay en la pila: poca cosa, una pantalla entera que ocupa dos páginas o todo lo que admite Linux. */
+function laPila(pila: EstadoDeLasDos['pila']): readonly Solido[] {
+  const [abajo, arriba] = [enLaPagina('f', 0), enLaPagina('f', BYTES_DE_HOJA)];
+  if (pila === 'poca') return [bloque('pila', arriba - APENAS, arriba, PILA)];
+  if (pila === 'pantalla')
+    return [bloque('pila', enLaPagina('e', BAJA_HASTA), arriba, { ...PILA, pone: 'pantalla' })];
+  return [
+    bloque('pila', abajo, arriba, PILA),
+    {
+      ...caja(
+        'pagina/e/monton',
+        'ordenador/memoria',
+        sobre('ordenador', CASILLAS.e, PAGINAS_Z, ESCRITO.sobre),
+        [HOJA.ancho, HOJA.grosor, HOJA.fondo],
+        PILA.material,
+        { tono: PILA.tono },
+      ),
+      copias: { cuantas: [1, PAGINAS_DE_PILA, 1], paso: [1, HOJA.paso, 1] },
+    },
+  ];
+}
 
 /** Las páginas del programa, cada una delante de su casilla. Donde no hay, se ve el hueco. */
-function paginas({ paginas: puestas, vacias }: EstadoDeLasDos): readonly Solido[] {
-  return ORDEN.flatMap((una): readonly Solido[] => {
-    const [x, y, z] = sobre('ordenador', CASILLAS[una], PAGINAS_Z);
-    const suelo = caja(`pagina/${una}/hueco`, 'ordenador/memoria', [x, y, z], [4.1, 0.04, 4.1], 'laca', {
-      tono: -0.5,
-    });
-    if (!tienePagina(una, puestas)) return [suelo];
-    const nueva = vacias.includes(una);
-    return [
-      suelo,
-      caja(
-        `pagina/${una}`,
-        'ordenador/memoria',
-        [x, y + 0.05, z],
-        [HOJA.ancho, HOJA.grosor * 4, HOJA.fondo],
-        nueva ? 'dato' : 'papel',
-        {
-          luz: nueva ? 0.6 : 0,
-          impresos: [
-            letra(nueva ? 'ceros' : DICE_LA_PAGINA[una], 0.66, [0, -1], { letra: 'interfaz' }),
-            letra(`página ${EN_LA[una]}`, 0.66, [0, 0.9], { letra: 'interfaz' }),
-          ],
-          aparte: [0, 2, 0],
-          turno: 0.3,
-        },
-      ),
-    ];
-  });
+function paginas({ paginas: puestas, nuevas, pila, quietas }: EstadoDeLasDos): readonly Solido[] {
+  const [caja4, quietas4] = [enLaPagina('4', EN_LA_CUATRO.caja), enLaPagina('4', EN_LA_CUATRO.quietas)];
+  return [
+    ...ORDEN.flatMap((una): readonly Solido[] => {
+      const [x, y, z] = sobre('ordenador', CASILLAS[una], PAGINAS_Z);
+      const suelo = caja(`pagina/${una}/hueco`, 'ordenador/memoria', [x, y, z], [4.1, 0.04, 4.1], 'laca', {
+        tono: -0.5,
+      });
+      if (!tienePagina(una, puestas)) return [suelo];
+      const nueva = nuevas.includes(una);
+      return [
+        suelo,
+        caja(
+          `pagina/${una}`,
+          'ordenador/memoria',
+          [x, y + 0.05, z],
+          [HOJA.ancho, 0.1, HOJA.fondo],
+          nueva ? 'dato' : 'papel',
+          {
+            luz: nueva ? 0.6 : 0,
+            impresos: [
+              letra(`pág. ${EN_LA[una]}`, 0.95, [0, 1.4], { letra: 'interfaz' }),
+              // La que Linux añade a la pila más tarde llega a cero. A las otras las llena él al empezar.
+              ...(nueva && una === 'e' ? [letra('ceros', 1, [0, -0.3], { letra: 'interfaz' })] : []),
+            ],
+            aparte: [0, 2, 0],
+            turno: 0.3,
+          },
+        ),
+      ];
+    }),
+    ...(tienePagina('4', puestas)
+      ? [
+          bloque('caja', caja4, quietas4, { pone: 'caja' }),
+          ...(quietas === 'ordenador'
+            ? [
+                caja(
+                  'pagina/quietas',
+                  'ordenador/memoria',
+                  sobre('ordenador', quietas4 + APENAS / 2, ESCRITO.z, ESCRITO.sobre),
+                  [APENAS, 0.75, ESCRITO.fondo - 0.2],
+                  MARCA.material,
+                  { luz: MARCA.luz },
+                ),
+              ]
+            : []),
+        ]
+      : []),
+    ...(tienePagina('f', puestas) ? laPila(pila) : []),
+  ];
 }
 
 /* ---- El chip ---- */
 
 /** Lo que mide de hondo lo que se apoya en la tira de la SRAM. */
 const HONDO = 3.4;
-const APENAS = 0.14;
 
 const DE_QUE: Readonly<Record<Trozo['id'], Pick<Solido, 'material' | 'tono'>>> = {
   variables: { material: 'papel' },
   tabla: { material: 'papel' },
-  pila: { material: 'cobre', tono: 0.2 },
+  pila: PILA,
 };
 
 const TESELAS = { cuantas: 20, filas: 4 } as const;
@@ -146,7 +227,7 @@ const ruidoDe = (tesela: number, encendido: number): number => {
 };
 
 /** Las dos hojas de la SRAM: lo que hay escrito en cada byte y, donde nadie ha escrito, el ruido. */
-function sram({ sram: trozos, corriente, encendidos, pisada }: EstadoDeLasDos): readonly Solido[] {
+function sram({ sram: trozos, corriente, encendidos, pisada, quietas }: EstadoDeLasDos): readonly Solido[] {
   const de = 'chip/sram';
   const largo = (TIRA.bytes / 4096) * HOJA.ancho;
   const alto = 0.12;
@@ -189,23 +270,23 @@ function sram({ sram: trozos, corriente, encendidos, pisada }: EstadoDeLasDos): 
         },
       );
     }),
-    ...(pisada
-      ? [
-          caja(
-            'sram/pisada',
-            de,
-            sobre('chip', xDe(PILA_ACABA + 6), TIRA.z, alto),
-            [APENAS, 1, HONDO + 0.4],
-            'dato',
-            { luz: 1 },
-          ),
-        ]
-      : []),
+    ...(pisada ? [marcaEnLaSram('pisada', PILA_ACABA + 6)] : []),
+    ...(quietas === 'chip' ? [marcaEnLaSram('quietas', QUIETAS + 2)] : []),
   ];
 }
 
 /** Hasta dónde llega la pila de `dibujar`: 12 bytes por debajo del final de las variables. */
-const PILA_ACABA = 2040;
+const PILA_ACABA = SRAM - PILA_DE_DIBUJAR;
+
+const marcaEnLaSram = (cual: string, byte: number): Solido =>
+  caja(
+    `sram/${cual}`,
+    'chip/sram',
+    sobre('chip', xDe(byte), TIRA.z, 0.12),
+    [APENAS, 0.8, HONDO + 0.4],
+    MARCA.material,
+    { luz: MARCA.luz },
+  );
 
 const tesela = (i: number, x: number, z: number, ruido: number): Solido =>
   caja(
@@ -224,8 +305,7 @@ const mpu = ({ region }: EstadoDeLasDos): readonly Solido[] => [
   caja('mpu/barra', 'chip/mpu', sobre('chip', -4.05, FILA.z), [17.1, 0.4, 0.7], 'aluminio', {
     tono: region === 'sin-poner' ? -0.45 : 0.2,
     luz: region === 'salta' ? 0.7 : 0,
-    aparte: [0, 3, 0],
-    turno: 0.2,
+    ...FUERA,
   }),
   ...(region === 'sin-poner'
     ? []
@@ -260,10 +340,7 @@ function grabado({ grabado: que, trabajan }: EstadoDeLasDos): readonly Solido[] 
             [x, encima, z + (HOJA.fondo - hondo) / 2],
             [HOJA.ancho, 0.05, hondo],
             'papel',
-            {
-              aparte: [0, 3.6, 0],
-              turno: 0.15,
-            },
+            { luz: trabajan.includes('flash') ? 0.8 : 0, aparte: [0, 3.6, 0], turno: 0.15 },
           ),
         ]),
     caja(
@@ -301,7 +378,6 @@ const luzDeLaPata = (encendida: boolean): readonly Solido[] => [
     mide: [1, 1, 1],
     material: encendida ? 'oro' : 'vidrio',
     tono: encendida ? 0.6 : 0,
-    luz: encendida ? 1 : 0,
   },
 ];
 
@@ -330,10 +406,13 @@ const ladosDelMonton = ({ en: [x, y, z], bytes }: (typeof MONTONES)['disco' | 'f
 };
 
 const deLaCasilla = (una: Casilla): readonly V3[] => [
-  sobre('ordenador', CASILLAS[una], FILA.z - 1, 1),
+  sobre('ordenador', CASILLAS[una], FILA.z - 1.05, 1.3),
   sobre('ordenador', CASILLAS[una], FILA.z + 1, 0.15),
 ];
-const deLaPagina = (una: Pagina): readonly V3[] => [sobre('ordenador', CASILLAS[una], PAGINAS_Z, 0.2)];
+/** El byte de cada página al que se va: `quietas`, lo más bajo de la pila de `dibujar` y, en la F, el del medio. */
+const deLaPagina = (una: Pagina, byte: number): readonly V3[] => [
+  sobre('ordenador', enLaPagina(una, byte), ESCRITO.z - 0.8, 0.7),
+];
 const enLaSram = (byte: number, z: number, y: number): readonly V3[] => [
   sobre('chip', xDe(byte), TIRA.z + z, y),
 ];
@@ -344,9 +423,9 @@ const PUNTOS: Readonly<Record<Exclude<Sitio, Atril>, readonly V3[]>> = {
   'casilla-4': deLaCasilla('4'),
   'casilla-e': deLaCasilla('e'),
   'casilla-f': deLaCasilla('f'),
-  'pagina-4': deLaPagina('4'),
-  'pagina-e': deLaPagina('e'),
-  'pagina-f': deLaPagina('f'),
+  'pagina-4': deLaPagina('4', EN_LA_CUATRO.quietas + 70),
+  'pagina-e': deLaPagina('e', BAJA_HASTA),
+  'pagina-f': deLaPagina('f', BYTES_DE_HOJA / 2),
   'monton-del-disco': ladosDelMonton(MONTONES.disco),
   'monton-de-la-flash': ladosDelMonton(MONTONES.flash),
   funcion: [
@@ -354,13 +433,15 @@ const PUNTOS: Readonly<Record<Exclude<Sitio, Atril>, readonly V3[]>> = {
     sobre('ordenador', FUNCION.x + FUNCION.ancho / 2, FUNCION.z - 0.6, FUNCION.y + 0.2),
   ],
   'dos-palabras': [
-    sobre('chip', PALABRAS.x - PALABRAS.ancho / 2, PALABRAS.z, 1.7),
-    sobre('chip', PALABRAS.x + PALABRAS.ancho / 2, PALABRAS.z, 1.7),
+    sobre('chip', PALABRAS.x - PALABRAS.ancho / 2, PALABRAS.z, 2.2),
+    sobre('chip', PALABRAS.x + PALABRAS.ancho / 2, PALABRAS.z, 2.2),
   ],
-  pasillo: [sobre('ordenador', 3.8, -0.9, 0.5)],
+  pasillo: [sobre('ordenador', 3.5, 1, 1.35)],
   'pasillo-del-chip': [sobre('chip', 3.8, -0.9, 0.5)],
-  'borde-de-la-mmu': [sobre('ordenador', -4.5, 0.95, 0.4)],
-  cable: [[0, 1.2, -10.4]],
+  'junto-al-disco': [sobre('ordenador', -4.5, -3.2, 1.4)],
+  'esquina-del-programa': [sobre('ordenador', -4.9, 1.05, 1.3)],
+  'detras-de-linux': [sobre('ordenador', 3.2, -9.8, 2.6)],
+  cable: [[0, 2.4, -10.2]],
   'sram-abajo': enLaSram(700, -HONDO / 2, 0.75),
   'sram-arriba': enLaSram(8160, -HONDO / 2, 0.75),
   quietas: enLaSram(2050, -0.9, 0.75),
@@ -405,17 +486,39 @@ const COMO_VA = {
 function rastro({ por, clase, pieza }: Rastro, cual: number): readonly Solido[] {
   const ultimo = por.at(-1);
   if (ultimo === undefined) return [];
-  return por.slice(1).map((sitio, i): Solido => {
-    const [en, hasta] = losMasCercanos(puntosDe(por[i] ?? sitio), puntosDe(sitio));
-    return {
-      id: `rastro/${String(cual)}/${String(i)}`,
-      pieza: pieza ?? duenoDe(ultimo),
-      forma: 'hilo',
-      en,
-      hasta,
-      arco: Math.min(1.4, entre(en, hasta) * 0.12),
-      ...COMO_VA[clase],
-    };
+  const suya = pieza ?? duenoDe(ultimo);
+  const { radio, ...aspecto } = COMO_VA[clase];
+  const tramos = por.slice(1).map((sitio, i) => losMasCercanos(puntosDe(por[i] ?? sitio), puntosDe(sitio)));
+  // El que va de un sitio a otro salta de uno a otro. El que da un rodeo va pegado a la mesa.
+  const salto = tramos.length === 1 ? { cada: 0.12, tope: 1.4 } : { cada: 0.04, tope: 0.5 };
+  return tramos.flatMap(([en, hasta], i): readonly Solido[] => {
+    const id = `rastro/${String(cual)}/${String(i)}`;
+    const deAntes = tramos[i - 1]?.[1];
+    const [x, y, z] = en;
+    return [
+      ...(deAntes !== undefined && entre(deAntes, en) < 0.01
+        ? [
+            {
+              id: `${id}/codo`,
+              pieza: suya,
+              forma: 'esfera',
+              en: [x, y - radio, z],
+              mide: [2 * radio, 2 * radio, 2 * radio],
+              ...aspecto,
+            } as const,
+          ]
+        : []),
+      {
+        id,
+        pieza: suya,
+        forma: 'hilo',
+        en,
+        hasta,
+        radio,
+        arco: Math.min(salto.tope, entre(en, hasta) * salto.cada),
+        ...aspecto,
+      },
+    ];
   });
 }
 
@@ -424,38 +527,32 @@ function luzDelProcesador(va: EstadoDeLasDos['va']): readonly Solido[] {
   if (va === null) return [];
   const [x, y, z] =
     va === 'dos-palabras'
-      ? sobre('chip', PALABRAS.x + PALABRAS.ancho / 2 - 0.5, PALABRAS.z - 1, 2.05)
+      ? sobre('chip', PALABRAS.x + PALABRAS.ancho / 2 - 0.5, PALABRAS.z - 1, 2.65)
       : sobre(
           ATRILES[va].maquina,
-          ATRILES[va].x + ATRILES[va].ancho / 2 - 0.7,
+          ATRILES[va].x + ATRILES[va].ancho / 2 - 0.2,
           ATRILES[va].z - CANTO.medio,
           CANTO.alto + 0.1,
         );
   return [
-    { id: 'procesador', forma: 'esfera', en: [x, y, z], mide: [0.95, 0.95, 0.95], material: 'dato', luz: 1 },
+    { id: 'procesador', forma: 'esfera', en: [x, y, z], mide: [0.85, 0.85, 0.85], material: 'dato', luz: 1 },
   ];
 }
 
 /* ---- Todo junto ---- */
 
-/** Quién se queda sin nombre: el programa si no está en marcha, y las ayudas si nadie las ha escrito. */
-const estaVacio = (cual: Atril, { programa, ayudas, biblioteca, dice }: EstadoDeLasDos): boolean =>
-  dice[cual] === undefined &&
-  ((cual === 'programa' && programa === 'fuera') ||
-    (cual === 'ayudas' && !ayudas) ||
-    (cual === 'biblioteca' && biblioteca === 'falta'));
-
 const LOS_ATRILES = Object.keys(ATRILES).filter((cual): cual is Atril => Object.hasOwn(ATRILES, cual));
 
 const atriles = (estado: EstadoDeLasDos): readonly Solido[] =>
   LOS_ATRILES.flatMap((cual) => {
-    const vacio = estaVacio(cual, estado);
-    const espera = cual === 'programa' && estado.programa === 'espera';
+    const vacio = estado.vacios.includes(cual) && estado.dice[cual] === undefined;
+    const espera = cual === 'programa' && estado.espera;
+    const apagado = !estado.corriente && ATRILES[cual].maquina === 'chip';
     const pone = cual === 'pantalla' ? estado.pantalla : estado.dice[cual];
     return atril(cual, {
       ...(pone !== undefined && { pone }),
       vacio,
-      tono: vacio ? -0.5 : espera ? -0.25 : 0,
+      tono: vacio ? -0.5 : apagado ? -0.4 : espera ? -0.25 : 0,
       luz: estado.trabajan.includes(cual) ? 0.55 : 0,
     });
   });

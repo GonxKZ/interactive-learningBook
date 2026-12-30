@@ -1,9 +1,9 @@
 /**
  * Lo que puede pasar en las dos máquinas, paso a paso.
  *
- * Los tamaños, los nombres y los resultados son los de los ejemplos de este capítulo y del siguiente, «Desde que llega la
- * corriente». Las direcciones del chip son las suyas. Las del ordenador están recortadas a cuatro cifras, y con eso la
- * primera es la página y las otras tres, el sitio dentro de ella.
+ * Los tamaños, los nombres y los resultados son los de los ejemplos de este capítulo y del siguiente, «Del botón de
+ * encendido a main». Las direcciones del chip son las suyas. Las del ordenador están recortadas a cuatro cifras, y con eso
+ * la primera es la página y las otras tres, el sitio dentro de ella.
  */
 import type { Atril } from './mesas.ts';
 
@@ -21,11 +21,15 @@ export type Sitio =
   /** La función de la biblioteca que se está usando, que asoma de la torre. */
   | 'funcion'
   | 'dos-palabras'
-  /** El pasillo que queda en cada mesa entre el programa y lo de fuera. */
+  /** El pasillo que queda en cada mesa entre el programa y lo de fuera, por el que se llega a Linux. */
   | 'pasillo'
   | 'pasillo-del-chip'
-  /** Delante de la MMU, para llegar a su primera casilla sin cruzar las demás. */
-  | 'borde-de-la-mmu'
+  /** Entre el atril de la biblioteca y el del disco, para no pasar por encima de ninguno. */
+  | 'junto-al-disco'
+  /** Entre el programa y la MMU, para llegar a la primera casilla por debajo de los nombres. */
+  | 'esquina-del-programa'
+  /** Por detrás de Linux, y de una mesa a la otra. */
+  | 'detras-de-linux'
   | 'cable'
   | 'sram-abajo'
   | 'sram-arriba'
@@ -71,15 +75,20 @@ export interface EstadoDeLasDos {
   /** Lo que hace o lo que dice cada uno en este paso. */
   readonly dice: Readonly<Partial<Record<Atril, string>>>;
 
-  /** El programa del ordenador: en marcha, esperando su turno o sin empezar. */
-  readonly programa: 'en-marcha' | 'espera' | 'fuera';
-  /** Las páginas que tiene puestas. Las de `vacias` acaban de llegar y están a cero. */
+  /** Los atriles en los que no hay nadie: el programa sin empezar, o lo que no se ha escrito o no se ha grabado. */
+  readonly vacios: readonly Atril[];
+  /** Si el programa del ordenador espera su turno. */
+  readonly espera: boolean;
+  /** Las páginas que tiene puestas, y las que Linux acaba de poner. */
   readonly paginas: readonly Pagina[];
-  readonly vacias: readonly Pagina[];
-  readonly biblioteca: 'puesta' | 'falta';
+  readonly nuevas: readonly Pagina[];
+  /** Lo que hay en su pila: poca cosa, la pantalla que prepara `dibujar` o todas las páginas que admite Linux. */
+  readonly pila: 'poca' | 'pantalla' | 'toda';
   /** La función de la biblioteca que se está usando. */
   readonly funcion: 'printf' | 'memcpy' | 'exit' | null;
   readonly pantalla: string;
+  /** En qué máquina se está leyendo o cambiando `quietas`, que en las dos va justo detrás de la caja. */
+  readonly quietas: 'ordenador' | 'chip' | null;
 
   /** Si le llega corriente al chip, y cuántas veces se ha encendido: en cada una, la SRAM sale con otro ruido. */
   readonly corriente: boolean;
@@ -89,7 +98,6 @@ export interface EstadoDeLasDos {
   readonly pisada: boolean;
   /** Lo que hay grabado en la flash. */
   readonly grabado: 'programa' | 'tabla' | 'nada';
-  readonly ayudas: boolean;
   readonly region: 'sin-poner' | 'puesta' | 'salta';
   /** Si la luz que hay en la pata 5 está encendida. */
   readonly pata: boolean;
@@ -102,18 +110,19 @@ export const REPOSO: EstadoDeLasDos = {
   trabajan: [],
   rastros: [],
   dice: {},
-  programa: 'en-marcha',
+  vacios: [],
+  espera: false,
   paginas: ['4', 'f'],
-  vacias: [],
-  biblioteca: 'puesta',
+  nuevas: [],
+  pila: 'poca',
   funcion: null,
   pantalla: '',
+  quietas: null,
   corriente: true,
   encendidos: 1,
   sram: [LAS_VARIABLES, pila(8)],
   pisada: false,
   grabado: 'programa',
-  ayudas: true,
   region: 'sin-poner',
   pata: false,
   hueco: false,
@@ -129,8 +138,9 @@ const seguidos = (...cambios: readonly Partial<EstadoDeLasDos>[]): readonly Esta
         trabajan: [],
         rastros: [],
         dice: {},
-        vacias: [],
+        nuevas: [],
         funcion: null,
+        quietas: null,
         hueco: false,
         ...cambio,
       },
@@ -154,7 +164,7 @@ const ARRANQUE = 'chip/arranque';
 const PALABRAS = 'chip/dos-palabras';
 
 /** El programa todavía no ha empezado, o ya ha acabado: ni páginas ni turno. */
-const SIN_PROGRAMA = { programa: 'fuera', paginas: [] } as const;
+const SIN_PROGRAMA = { vacios: ['programa'], paginas: [] } as const;
 
 /** Cómo está todo en cada paso de cada recorrido de la lámina. */
 export const PASOS = {
@@ -164,35 +174,38 @@ export const PASOS = {
     {
       trabajan: ['memoria', 'casilla-4', 'casilla-f'],
       paginas: ['4', 'f'],
-      vacias: ['4', 'f'],
+      nuevas: ['4', 'f'],
       rastros: [lleva('linux', 'casilla-f', 'pagina-f')],
     },
     {
       va: 'cargador',
       trabajan: ['cargador'],
-      rastros: [pide('linux', 'cargador')],
-      dice: { cargador: '33 llamadas' },
+      rastros: [de('ordenador/cargador', pide('cargador', 'pasillo', 'linux'))],
+      dice: { cargador: '29 llamadas' },
     },
-    { trabajan: ['biblioteca'], funcion: 'printf', rastros: [de(BIBLIOTECA, lleva('cargador', 'funcion'))] },
+    {
+      trabajan: ['biblioteca'],
+      funcion: 'printf',
+      rastros: [de(BIBLIOTECA, lleva('cargador', 'junto-al-disco', 'funcion'))],
+    },
     {
       va: 'programa',
-      programa: 'en-marcha',
+      vacios: [],
       trabajan: ['programa'],
-      rastros: [pide('cargador', 'programa')],
     },
   ),
   turnos: seguidos(
     { va: 'programa', trabajan: ['programa'] },
     { va: 'linux', trabajan: ['linux'], rastros: [pide('programa', 'linux')], dice: { linux: 'el reloj' } },
-    { va: 'otro', programa: 'espera', trabajan: ['otro'], dice: { programa: 'espera' } },
-    { va: 'programa', programa: 'en-marcha', trabajan: ['programa'], rastros: [pide('linux', 'programa')] },
+    { va: 'otro', espera: true, trabajan: ['otro'], dice: { programa: 'espera' } },
+    { va: 'programa', espera: false, trabajan: ['programa'], rastros: [pide('linux', 'programa')] },
   ),
   'escribir-una-linea': seguidos(
     {
       va: 'programa',
       trabajan: ['programa'],
       funcion: 'printf',
-      rastros: [de(PROGRAMA, pide('programa', 'funcion'))],
+      rastros: [de(PROGRAMA, pide('programa', 'junto-al-disco', 'funcion'))],
     },
     {
       va: 'biblioteca',
@@ -219,16 +232,21 @@ export const PASOS = {
     {
       trabajan: ['memoria', 'casilla-4'],
       rastros: [lleva('casilla-4', 'pagina-4')],
+      quietas: 'ordenador',
       dice: { memoria: '0x9840' },
     },
     { va: 'main', trabajan: ['main'], dice: { main: '0x20000800' } },
-    { trabajan: ['sram'], rastros: [lleva('main', 'quietas')], dice: { sram: '0x20000800' } },
+    {
+      trabajan: ['sram'],
+      quietas: 'chip',
+      rastros: [lleva('main', 'quietas')],
+      dice: { sram: '0x20000800' },
+    },
   ),
   'la-pila-crece': seguidos(
     {
       va: 'programa',
-      trabajan: ['programa'],
-      rastros: [de(PROGRAMA, pide('programa', 'casilla-e'))],
+      trabajan: ['programa', 'casilla-e'],
       dice: { programa: '0xE7F0' },
     },
     {
@@ -238,38 +256,44 @@ export const PASOS = {
       dice: { mmu: 'sin página' },
     },
     {
-      trabajan: ['linux', 'casilla-e'],
+      trabajan: ['memoria', 'linux', 'casilla-e'],
       paginas: ['4', 'e', 'f'],
-      vacias: ['e'],
-      rastros: [de(LINUX, lleva('linux', 'pasillo', 'casilla-e', 'pagina-e'))],
+      nuevas: ['e'],
+      rastros: [lleva('linux', 'pasillo', 'casilla-e', 'pagina-e')],
     },
     {
       va: 'programa',
       trabajan: ['programa', 'casilla-e'],
+      pila: 'pantalla',
       rastros: [de(PROGRAMA, lleva('programa', 'casilla-e', 'pagina-e'))],
       dice: { programa: '0xE7F0' },
     },
   ),
   'la-pila-se-acaba': seguidos(
     { va: 'programa', trabajan: ['programa'], dice: { programa: '16 bytes más' } },
-    { trabajan: ['memoria'], paginas: ['4', 'e', 'f'], dice: { memoria: '2048 páginas' } },
+    {
+      trabajan: ['memoria'],
+      paginas: ['4', 'e', 'f'],
+      pila: 'toda',
+      dice: { memoria: '2048 páginas' },
+    },
     { ...SIN_PROGRAMA, va: 'otro', trabajan: ['linux'], dice: { linux: 'SIGSEGV' } },
   ),
   'un-puntero-perdido': seguidos(
     {
       va: 'programa',
       trabajan: ['programa'],
-      rastros: [de(PROGRAMA, pide('programa', 'borde-de-la-mmu', 'casilla-0'))],
+      rastros: [de(PROGRAMA, pide('programa', 'esquina-del-programa', 'casilla-0'))],
       dice: { programa: '0x0004' },
     },
     {
       va: 'linux',
       trabajan: ['mmu', 'casilla-0'],
-      rastros: [de(MMU, pide('casilla-0', 'borde-de-la-mmu', 'pasillo', 'linux'))],
+      rastros: [de(MMU, pide('casilla-0', 'pasillo', 'linux'))],
       dice: { mmu: 'sin página' },
     },
     {
-      programa: 'espera',
+      espera: true,
       trabajan: ['linux'],
       rastros: [de(LINUX, pide('linux', 'programa'))],
       dice: { linux: 'SIGSEGV' },
@@ -281,22 +305,29 @@ export const PASOS = {
       va: 'programa',
       trabajan: ['programa', 'casilla-4'],
       rastros: [de(PROGRAMA, lleva('programa', 'casilla-4', 'pagina-4'))],
+      quietas: 'ordenador',
       dice: { programa: 'caja[256]' },
     },
-    { trabajan: ['memoria'], dice: { memoria: 'quietas = 5' } },
-    { va: 'main', trabajan: ['sram'], rastros: [lleva('main', 'quietas')], dice: { sram: 'quietas = 5' } },
+    { trabajan: ['memoria'], quietas: 'ordenador', dice: { memoria: 'quietas = 5' } },
+    {
+      va: 'main',
+      trabajan: ['sram'],
+      quietas: 'chip',
+      rastros: [lleva('main', 'quietas')],
+      dice: { sram: 'quietas = 5' },
+    },
   ),
   'sin-la-biblioteca': seguidos(
     {
-      programa: 'fuera',
+      vacios: ['programa'],
       va: 'cargador',
       trabajan: ['cargador'],
-      rastros: [pide('monton-del-disco', 'cargador')],
+      rastros: [pide('monton-del-disco', 'junto-al-disco', 'cargador')],
       dice: { cargador: 'libc.so.6' },
     },
-    { biblioteca: 'falta', trabajan: ['biblioteca'], dice: { biblioteca: 'no está' } },
+    { vacios: ['programa', 'biblioteca'], trabajan: ['biblioteca'], dice: { biblioteca: 'no está' } },
     {
-      ...SIN_PROGRAMA,
+      paginas: [],
       va: 'otro',
       pantalla: 'error',
       trabajan: ['cargador'],
@@ -308,7 +339,7 @@ export const PASOS = {
       va: 'programa',
       trabajan: ['programa'],
       funcion: 'memcpy',
-      rastros: [de(PROGRAMA, pide('programa', 'funcion'))],
+      rastros: [de(PROGRAMA, pide('programa', 'junto-al-disco', 'funcion'))],
       dice: { programa: '256 bytes' },
     },
     { va: 'biblioteca', trabajan: ['biblioteca'], funcion: 'memcpy' },
@@ -325,7 +356,7 @@ export const PASOS = {
       va: 'programa',
       trabajan: ['programa'],
       funcion: 'exit',
-      rastros: [de(PROGRAMA, pide('programa', 'funcion'))],
+      rastros: [de(PROGRAMA, pide('programa', 'junto-al-disco', 'funcion'))],
       dice: { programa: 'return 0' },
     },
     {
@@ -338,11 +369,19 @@ export const PASOS = {
     { trabajan: ['disco'], dice: { disco: '15 960 bytes' } },
   ),
   'grabar-el-programa': seguidos(
-    { grabado: 'nada', sram: [], corriente: false, trabajan: ['disco'], dice: { disco: '212 bytes' } },
+    {
+      grabado: 'nada',
+      vacios: ['ayudas', 'arranque', 'main'],
+      sram: [],
+      corriente: false,
+      trabajan: ['disco'],
+      dice: { disco: '212 bytes' },
+    },
     {
       grabado: 'programa',
+      vacios: [],
       trabajan: ['flash'],
-      rastros: [lleva('monton-del-disco', 'cable', 'monton-de-la-flash')],
+      rastros: [lleva('monton-del-disco', 'detras-de-linux', 'cable', 'monton-de-la-flash')],
       dice: { flash: '0x08000000' },
     },
     { corriente: true, va: 'dos-palabras', trabajan: ['dos-palabras'] },
@@ -367,14 +406,15 @@ export const PASOS = {
       ],
     },
     { trabajan: ['sram'], dice: { sram: 'resto: ruido' } },
-    { va: 'main', trabajan: ['main'], sram: [LAS_VARIABLES, pila(8)], rastros: [pide('arranque', 'main')] },
+    { va: 'main', trabajan: ['main'], sram: [LAS_VARIABLES, pila(8)] },
   ),
   'sin-el-arranque': seguidos(
     {
       sram: [],
       va: 'dos-palabras',
       trabajan: ['dos-palabras'],
-      rastros: [de(PALABRAS, pide('dos-palabras', 'pasillo-del-chip', 'main'))],
+      rastros: [de(PALABRAS, pide('dos-palabras', 'arranque'))],
+      dice: { arranque: 'main()' },
     },
     { va: 'main', trabajan: ['sram'], dice: { sram: 'todo ruido' } },
     { trabajan: ['main'], dice: { main: '0 vueltas' } },
@@ -396,7 +436,7 @@ export const PASOS = {
       sram: [],
       trabajan: ['flash'],
       rastros: [de('chip/flash', lleva('monton-de-la-flash', 'pasillo-del-chip', 'main'))],
-      dice: { flash: 'con const' },
+      dice: { flash: 'const' },
     },
   ),
   'la-pila-no-cabe': seguidos(
@@ -451,14 +491,16 @@ export const PASOS = {
   ),
   'faltan-las-ayudas': seguidos(
     {
-      ayudas: false,
-      va: null,
+      grabado: 'nada',
+      vacios: ['ayudas'],
+      sram: [],
+      corriente: false,
       trabajan: ['main'],
       rastros: [de(MAIN, pide('main', 'ayudas'))],
       dice: { main: '256 bytes' },
     },
     { trabajan: ['ayudas'], dice: { ayudas: 'no está' } },
-    { grabado: 'nada', sram: [], trabajan: ['flash'], dice: { flash: 'vacía' } },
+    { trabajan: ['flash'], dice: { flash: 'vacía' } },
   ),
   'se-va-la-corriente': seguidos(
     { corriente: false, sram: [], trabajan: ['sram'], dice: { sram: 'apagada' } },

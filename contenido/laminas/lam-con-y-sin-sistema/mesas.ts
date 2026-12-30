@@ -15,6 +15,9 @@ export type Maquina = 'ordenador' | 'chip';
 
 const MESA = { ordenador: -14.6, chip: 14.6, ancho: 26, fondo: 21, alto: 0.5 } as const;
 
+/** Por dónde sale una pieza al separarla: hacia arriba y un poco hacia quien mira, para no tapar lo de detrás. */
+export const FUERA = { aparte: [0, 2.2, 0.8], turno: 0.2 } as const;
+
 /** Un sitio de una mesa: lo que está a la derecha de su centro, hacia quien mira y por encima de la mesa. */
 export const sobre = (maquina: Maquina, x: number, z: number, y = 0): V3 => [
   MESA[maquina] + x,
@@ -26,7 +29,7 @@ export const sobre = (maquina: Maquina, x: number, z: number, y = 0): V3 => [
 
 export const BYTES_DE_HOJA = 4096;
 /** Una hoja mide 4 de ancho, así que 1 KiB es 1. */
-export const HOJA = { ancho: 4, fondo: 4, grosor: 0.025, paso: 0.03 } as const;
+export const HOJA = { ancho: 4, fondo: 4, grosor: 0.01, paso: 0.012 } as const;
 export const hojasDe = (bytes: number): number => Math.ceil(bytes / BYTES_DE_HOJA);
 export const altoDe = (bytes: number): number => hojasDe(bytes) * HOJA.paso;
 
@@ -40,12 +43,15 @@ interface Monton {
   readonly separa: number;
 }
 
+/** Los montones van sobre una peana, para que no los tape el atril que tienen delante. */
+const PEANA = 1.2;
+
 /** Lo que se cuenta en hojas y no cambia: el ejecutable, la biblioteca y la flash. */
 export const MONTONES = {
   disco: {
     pieza: 'ordenador/disco',
     bytes: 15_960,
-    en: sobre('ordenador', -0.7, -7.9),
+    en: sobre('ordenador', -0.7, -7.9, PEANA),
     material: 'papel',
     partes: 4,
     separa: 0.8,
@@ -53,15 +59,15 @@ export const MONTONES = {
   biblioteca: {
     pieza: 'ordenador/biblioteca',
     bytes: 2_190_608,
-    en: sobre('ordenador', -8.7, -7.9),
+    en: sobre('ordenador', -8.7, -7.9, PEANA),
     material: 'carton',
     partes: 5,
-    separa: 1.1,
+    separa: 0.7,
   },
   flash: {
     pieza: 'chip/flash',
     bytes: 128 * 1024,
-    en: sobre('chip', -0.7, -7.9),
+    en: sobre('chip', -0.7, -7.9, PEANA),
     material: 'silicio',
     partes: 4,
     separa: 0.9,
@@ -74,7 +80,15 @@ export const monton = (
   mas: Mas = {},
 ): readonly Solido[] => {
   const hojas = hojasDe(bytes) / partes;
-  return Array.from({ length: partes }, (_, i): Solido => ({
+  const peana = caja(
+    `${pieza}/peana`,
+    pieza,
+    [x, y - PEANA, z],
+    [HOJA.ancho, PEANA, HOJA.fondo],
+    'aluminio',
+    { tono: -0.2 },
+  );
+  const suyas = Array.from({ length: partes }, (_, i): Solido => ({
     ...caja(
       `${pieza}/hojas/${String(i)}`,
       pieza,
@@ -85,6 +99,7 @@ export const monton = (
     ),
     copias: { cuantas: [1, hojas, 1], paso: [1, HOJA.paso, 1] },
   }));
+  return [peana, ...suyas];
 };
 
 /* ---- Los atriles ---- */
@@ -278,14 +293,14 @@ export function atril(
   const { maquina, pieza, nombre, material, x, z, ancho } = ATRILES[cual];
   const [suX, suY, suZ] = sobre(maquina, x, z);
   const tinta: Impreso['tinta'] = material === 'resina' ? 'claro' : 'tinta';
-  const suyo = { aparte: [0, 3, 0], turno: 0.2 } as const;
+  // Todo hacia el fondo, porque el canto de delante lo tapa el atril de la fila siguiente.
   const escrito: readonly Impreso[] = vacio
     ? []
     : pone === ''
-      ? [{ texto: nombre, en: [0, 0], cuerpo: cabe(nombre, ancho, 1.4), tinta }]
+      ? [{ texto: nombre, en: [0, -0.35], cuerpo: cabe(nombre, ancho, 1.4), tinta }]
       : [
-          { texto: nombre, en: [0, -0.8], cuerpo: cabe(nombre, ancho, 1.1), tinta },
-          letra(pone, cabe(pone, ancho, 1), [0, 0.75], { tinta }),
+          { texto: nombre, en: [0, -0.92], cuerpo: cabe(nombre, ancho, 1.1), tinta },
+          letra(pone, cabe(pone, ancho, 1), [0, 0.16], { tinta }),
         ];
   return [
     caja(
@@ -299,7 +314,7 @@ export function atril(
         luz,
         tono,
         impresos: escrito,
-        ...suyo,
+        ...FUERA,
       },
     ),
     caja(
@@ -308,7 +323,7 @@ export function atril(
       [suX, suY, suZ - 0.35],
       [ancho * 0.6, CANTO.alto / 2, 0.4],
       'aluminio',
-      suyo,
+      FUERA,
     ),
   ];
 }
@@ -328,9 +343,10 @@ const mesa = (maquina: Maquina, nombre: string, tono: number, impresos: readonly
 
 export const MESAS: readonly Solido[] = [
   mesa('ordenador', 'tu ordenador', 0),
+  // La primera empieza donde la tira, y así no la corta el borde cuando se mira de cerca.
   mesa('chip', 'el chip', 0.3, [
-    letra('0x20000000', 0.8, [xDe(0), 8.9], { tinta: 'claro' }),
-    letra('0x20002000', 0.8, [xDe(TIRA.bytes), 8.9], { tinta: 'claro' }),
+    letra('0x20000000', 0.8, [xDe(0) + 2.45, 8.9], { tinta: 'claro' }),
+    letra('0x20002000', 0.8, [xDe(TIRA.bytes) + 0.7, 8.9], { tinta: 'claro' }),
   ]),
 ];
 

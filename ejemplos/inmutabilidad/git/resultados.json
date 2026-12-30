@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/git",
+  "huella": "be8239afd1f75aa5fa101db02c2346729376d8f8846c90186461c728995f1780",
+  "huellas": {
+    "manifiesto": "5d1ad900851e872abc0c8472604b471e85b387c80c9ab529e2311dc484bbb44d",
+    "archivos": [
+      {
+        "nombre": "versiones.sh",
+        "huella": "202bd702d33d793642a123218a41a545cfd3570d35980ecaedca239cdc33f673"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:37:14.912Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash versiones.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con mil archivos hay 1012 objetos\nal cambiar uno, 1016\ncarpeta-3: b2f0314 y 8c5cfef\ncarpeta-4: 715355d y 715355d\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/nodos-de-cpython",
+  "huella": "2e3c0362ba3d1f03dfefd5f4e16647c8dcbd696c33151c7563f4702b8244b9c1",
+  "huellas": {
+    "manifiesto": "e009e409460ea3ec9c2a0c495e0e335e214e7235a0531e3e23182bcdcb6ee76a",
+    "archivos": [
+      {
+        "nombre": "nodos.py",
+        "huella": "dc4b323f903b06c7d60c331edea183e67a3abbc465a6f9bcdb7649b3de280803"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:37:17.687Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 nodos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 ramas\n    1 hamt_bitmap_node de 304\n17 ramas\n    1 hamt_array_node de 296\n    17 hamt_bitmap_node de 64\n3 claves con el mismo hash\n    1 hamt_bitmap_node de 64\n    1 hamt_collision_node de 96\n",
+      "errores": ""
+    }
+  ]
+}

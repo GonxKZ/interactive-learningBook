@@ -147,6 +147,20 @@ function medirUno(
           return { contraste: contraste(encima, fondo), texto: encima, fondo };
         });
   const peor = percentil(muestras, PERCENTIL);
+  if (peor !== undefined && peor.contraste < 4.5) {
+    const { fondo: malo } = peor;
+    const ver = (de: Imagen): string => {
+      const filas: string[] = [];
+      for (let y = y0 - 3; y < y1 + 3; y += 1) {
+        let fila = '';
+        for (let x = x0 - 8; x < x1 + 8; x += 1)
+          fila += (de.datos[(y * de.ancho + x) * 4] ?? 0).toString(16).padStart(2, '0') + (x === x0 - 1 || x === x1 - 1 ? '|' : ' ');
+        filas.push(`${String(y - y0).padStart(3)} ${fila}`);
+      }
+      return filas.join('\n');
+    };
+    console.log(`MIRA ${String(texto.indice)} caja ${JSON.stringify(texto.tinta)} de ${String(letra.length)} fondo ${JSON.stringify(malo)}\n${ver(a)}\n---\n${ver(b)}`);
+  }
   const mediana = muestras[Math.floor(muestras.length / 2)];
   return {
     indice: texto.indice,

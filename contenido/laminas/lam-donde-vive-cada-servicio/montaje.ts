@@ -1024,13 +1024,7 @@ function hilosDelExo({ hilos, bloque, apunta, apuntaElOtro }: Exo): readonly Sol
       pideLa5[0],
       0.6,
     ),
-    hiloQueSale(
-      'exo-apunta',
-      'exo-programa',
-      apunta ? [linea, alBordeDe(FILAS.exo, 3)] : null,
-      linea,
-      0.4,
-    ),
+    hiloQueSale('exo-apunta', 'exo-programa', apunta ? [linea, alBordeDe(FILAS.exo, 3)] : null, linea, 0.4),
     hiloQueSale(
       'exo-apunta-el-otro',
       undefined,

@@ -290,22 +290,7 @@ Que un tipo lleve algo dentro se le puede pedir en muchos sitios de una función
 
 <Lamina id="lam-sfinae-poda-candidatas" recorrido="un-siete" />
 
-Al cambiarlo de sitio se ve que cuentan dos cosas, cuándo se rellena ese trozo y si es de la declaración misma:
-
-<Comparativa titulo="Lo que un `int` no tiene, pedido en cada sitio">
-
-| Dónde se pide | Cuándo se mira | Con un 7 |
-|---|---|---|
-| En la lista de la plantilla, en lo que devuelve o en un parámetro | Al buscar a quién llamar | Se retira |
-| Con un `requires` | Al buscar, en cuanto se sabe el tipo | Se retira |
-| Con un `static_assert`, en una clase que hay que hacer para seguir | Al buscar, pero ya fuera de la declaración | No compila |
-| En esa misma clase, si con un tipo pequeño sale vacía | Al buscar, cuando se le pide lo que no tiene | Se retira |
-| En un valor por defecto | Cuando la plantilla ya ha ganado, y solo si hace falta | No compila, y con `medir(7, 3)` sí |
-| En un `noexcept` o en el cuerpo | Cuando la plantilla ya ha ganado | No compila |
-
-</Comparativa>
-
-En cualquiera de los tres sitios de la primera fila, una plantilla que no sirve se aparta sin molestar, y eso se puede provocar. Para que una función valga solo con ciertos tipos, basta con poner en uno de esos sitios algo que los demás tipos no tengan.
+Hay sitios en los que una plantilla que no sirve se aparta sin molestar, y eso se puede provocar. Para que una función valga solo con ciertos tipos, basta con poner en uno de ellos algo que los demás tipos no tengan.
 
 ## Fallar a propósito
 
@@ -339,7 +324,22 @@ Con un 3 y un 7, `I` es `int`, la condición es falsa, `enable_if_t` no da ning�
 
 ### La condición cabe en tres sitios
 
-Para que la función se retire, la condición tiene que estar en la declaración, y se suele poner en uno de estos:
+Que la función se retire depende de cuándo se rellena el trozo en el que está la condición, y de si ese trozo es de la declaración misma:
+
+<Comparativa titulo="Lo que un `int` no tiene, pedido en cada sitio">
+
+| Dónde se pide | Cuándo se mira | Con un 7 |
+|---|---|---|
+| En la lista de la plantilla, en lo que devuelve o en un parámetro | Al buscar a quién llamar | Se retira |
+| Con un `requires` | Al buscar, en cuanto se sabe el tipo | Se retira |
+| Con un `static_assert`, en una clase que hay que hacer para seguir | Al buscar, pero ya fuera de la declaración | No compila |
+| En esa misma clase, si con un tipo pequeño sale vacía | Al buscar, cuando se le pide lo que no tiene | Se retira |
+| En un valor por defecto | Cuando la plantilla ya ha ganado, y solo si hace falta | No compila, y con `medir(7, 3)` sí |
+| En un `noexcept` o en el cuerpo | Cuando la plantilla ya ha ganado | No compila |
+
+</Comparativa>
+
+La condición de un `enable_if` se pone en uno de los tres sitios de la primera fila, y cada uno tiene su inconveniente:
 
 <Comparativa titulo="Tres sitios para la misma condición">
 

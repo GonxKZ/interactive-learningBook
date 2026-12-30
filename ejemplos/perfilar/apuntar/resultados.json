@@ -1,0 +1,64 @@
+{
+  "id": "perfilar/apuntar",
+  "huella": "9795fae2c88719aba31d3906ccfc4ba418f26cacd93d323eb89f1f0487284d11",
+  "huellas": {
+    "manifiesto": "072def5f42ab5fcafafaaf21d53c234f28c7ed71e9acc7a8db5a972a27804ee4",
+    "archivos": [
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "apuntes.hpp",
+        "huella": "51998c450df1888286ed15efa9a6b97b9e9c579080ce8086d49ace0efc6ea535"
+      },
+      {
+        "nombre": "letras.hpp",
+        "huella": "0998468da1eb9647ff81d9e9b9877b735b804e93835b210ca3072789f68ffc1a"
+      },
+      {
+        "nombre": "texto.cpp",
+        "huella": "07316fd16c53b2e14fe1ce12d866a5bdf9f6c909ecd971e9a6febce9042b3469"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T10:46:02.439Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 87.13
+  },
+  "pasos": [
+    {
+      "id": "sin-apuntar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra texto.cpp -o texto && ./texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  veces  por letra    del total\ncontar_vocales        1        0.8       21 %\nresumir               1        3.0       79 %\n",
+      "errores": ""
+    },
+    {
+      "id": "apuntando",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -rdynamic -finstrument-functions -finstrument-functions-exclude-file-list=medir,apuntes,texto,/c++/ texto.cpp -o texto && ./texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  veces  por letra    del total\ncontar_vocales        1      168.3       98 %\nes_vocal         100000       78.0       46 %\nresumir               1        3.0        2 %\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-la-pequena",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -rdynamic -finstrument-functions -finstrument-functions-exclude-file-list=medir,apuntes,texto,/c++/ -finstrument-functions-exclude-function-list=es_vocal texto.cpp -o texto && ./texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  veces  por letra    del total\ncontar_vocales        1        0.8       22 %\nresumir               1        3.0       78 %\n",
+      "errores": ""
+    }
+  ]
+}

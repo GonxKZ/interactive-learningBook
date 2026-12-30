@@ -63,6 +63,10 @@ Para aplicar la regla basta con una pila de ámbitos. Al abrir un bloque se pone
 
 Todo lo que hay que saber de la regla está en ese bucle. Se queda con el más interior porque empieza por el final de la lista. Y se queda con el anterior porque lo que viene después en el texto aún no se ha apuntado.
 
+Este es el programa de las tres `x` pasado a L, con una `m` porque un parámetro de L no se puede cambiar. Cada recuadro es una tabla de la pila. Cuando se llega a la última suma hay una `x` tachada y quedan otras dos, así que sigue el hilo hasta la que se lleva.
+
+<Instrumento id="ins-resolutor-de-nombres-de-l" escena="tres-ambitos" />
+
 ## Primero el valor y después el nombre
 
 El resto del resolutor es un recorrido del árbol que va abriendo, apuntando y buscando.
@@ -83,8 +87,6 @@ A la derecha de cada paso está la pila. Cada par de llaves es un ámbito, y el 
 <Salida ejemplo="analisis-semantico/de-l" paso="pasos" />
 
 Hay dos `n`. La de la línea 2 y la de la línea 14 no se ven nunca a la vez, y el resolutor no las confunde porque cuando llega a la segunda ya ha quitado el ámbito en el que estaba la primera. Fíjate también en `principal`. Su nombre se apunta al final, cuando ya se ha recorrido el cuerpo, y lo mismo pasa con todas las funciones. Una función de L no se ve a sí misma, y por eso en L no hay recursión.
-
-<Instrumento id="ins-resolutor-de-nombres-de-l" escena="tres-ambitos" />
 
 Este programa de C declara dos variables que se llaman igual, y la segunda usa el nombre en su propia línea.
 

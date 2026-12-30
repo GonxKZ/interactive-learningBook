@@ -116,6 +116,25 @@ const elegirUnaDeCada = (listas: readonly (readonly string[])[]): readonly (read
 /** El `optional` que no lleva nada. Si lo que lleva es otro vacío, se dice, porque no es lo mismo. */
 const VACIO = 'vacío';
 
+/** Lo que lleva detrás el valor que ya dice en qué alternativa va. */
+const SITIO = /, el \d+\.º/u;
+
+/** El mismo valor en dos alternativas son dos valores, y se distinguen por el sitio. */
+function conSuSitio(deCada: readonly (readonly string[])[]): readonly string[] {
+  const enVarias = (uno: string): boolean => deCada.filter((suyos) => suyos.includes(uno)).length > 1;
+  const escritos = (deDentro: (uno: string) => boolean): readonly string[] =>
+    deCada.flatMap((suyos, i) => {
+      const sitio = `el ${String(i + 1)}.º`;
+      return suyos.map((uno) => {
+        if (deDentro(uno)) return `«${uno}», ${sitio}`;
+        return enVarias(uno) ? `${uno}, ${sitio}` : uno;
+      });
+    });
+  const todos = escritos(() => false);
+  // Si dentro hay otra suma, sus valores ya dicen «el 2.º», y puede coincidir con el de esta. Entonces van los dos.
+  return new Set(todos).size === todos.length ? todos : escritos((uno) => SITIO.test(uno));
+}
+
 /** Los valores, uno a uno. Con los enormes, ninguno: se cuentan y no se enseñan. */
 export function valores(tipo: Tipo): readonly string[] {
   switch (tipo.clase) {
@@ -123,18 +142,8 @@ export function valores(tipo: Tipo): readonly string[] {
       return SUELTOS[tipo.nombre] ?? [];
     case 'producto':
       return elegirUnaDeCada(tipo.partes.map(valores)).map((uno) => `{${uno.join(', ')}}`);
-    case 'suma': {
-      const deCada = tipo.partes.map(valores);
-      const repetidos = new Set(
-        deCada.flatMap((suyos, i) =>
-          suyos.filter((uno) => deCada.some((otros, k) => k !== i && otros.includes(uno))),
-        ),
-      );
-      // El mismo valor en dos alternativas son dos valores, y se distinguen por el sitio.
-      return deCada.flatMap((suyos, i) =>
-        suyos.map((uno) => (repetidos.has(uno) ? `${uno}, el ${i + 1}.º` : uno)),
-      );
-    }
+    case 'suma':
+      return conSuSitio(tipo.partes.map(valores));
     case 'opcional':
       return [VACIO, ...valores(tipo.de).map((uno) => (uno.includes(VACIO) ? `lleva «${uno}»` : uno))];
     case 'funcion': {

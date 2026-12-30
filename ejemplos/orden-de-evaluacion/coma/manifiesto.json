@@ -1,0 +1,23 @@
+{
+  "id": "orden-de-evaluacion/coma",
+  "titulo": "Una coma dentro de unos corchetes",
+  "archivos": ["coma.cpp"],
+  "pasos": [
+    {
+      "id": "ediciones",
+      "titulo": "En tres ediciones de C++",
+      "orden": "for c in g++ clang++; do for e in 17 20 23; do if $c -std=c++$e -w coma.cpp -o p 2> /dev/null; then echo \"$c, C++$e: $(./p)\"; else echo \"$c, C++$e: no compila\"; fi; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "clang++, C++20: 30\nclang++, C++23: no compila" }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que dice GCC en C++20",
+      "orden": "g++ -std=c++20 -c coma.cpp",
+      "espera": { "clase": "avisa", "diagnostico": "comma" }
+    }
+  ],
+  "determinista": true
+}

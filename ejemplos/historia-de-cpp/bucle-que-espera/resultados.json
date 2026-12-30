@@ -1,0 +1,36 @@
+{
+  "id": "historia-de-cpp/bucle-que-espera",
+  "huella": "e4ff17d82b0fdb80cf124389da7c853e3bc3b0fd036e68f4b1df43fec26cead1",
+  "huellas": {
+    "manifiesto": "d8a96b52c6cd40a14c2ba2429a27effd10a933fdabf2a4bd32459c52518bb349",
+    "archivos": [
+      {
+        "nombre": "candado.cpp",
+        "huella": "7f12e55691a02fa703bf500dd5133838126427e5b633918f81b1d9270f5501b3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:07:51.875Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "veinte",
+      "orden": "for cc in g++ clang++; do\n  $cc -std=c++20 -Wall -Wextra candado.cpp -o candado\n  echo \"$cc: $(timeout 2 ./candado | tr '\\n' ' ')\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: 7 4 9 \nclang++: 7 4 9 \n",
+      "errores": ""
+    },
+    {
+      "id": "veintitres",
+      "orden": "for cc in g++ clang++; do\n  $cc -std=c++23 -Wall -Wextra candado.cpp -o candado\n  echo \"$cc: $(timeout 2 ./candado || echo 'a los dos segundos sigue esperando')\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: a los dos segundos sigue esperando\nclang++: a los dos segundos sigue esperando\n",
+      "errores": ""
+    }
+  ]
+}

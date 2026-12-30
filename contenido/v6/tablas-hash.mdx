@@ -74,9 +74,11 @@ Hay que decidir qué se hace cuando la casilla está ocupada. La respuesta más 
 
 Lo que cuesta depende de lo largas que sean las listas, y su longitud media sale de una división. Con `n` claves y `m` casillas hay α = n/m claves por casilla. Ese α es el <Define id="factor-de-carga">factor de carga</Define>.
 
+En la lámina hay cuatro claves y cinco casillas, así que α es 0,8. Debajo están las mismas cuatro en otra tabla que no tiene listas, para que puedas compararlas. Busca la 17 en una y en otra y cuenta cuántas veces hay que ir a la memoria.
+
 <Lamina id="lam-tabla-hash-encadenada-y-abierta" />
 
-La media no cuenta cómo están repartidas.
+Con listas son tres viajes, a la casilla, al nodo de delante y al de la 17. En la tabla de abajo, uno. Fíjate también en cómo han quedado las cinco casillas de arriba. Una tiene dos claves y otras dos no tienen ninguna, y el 0,8 de media no dice nada de eso.
 
 <Predice
   id="casillas-vacias"

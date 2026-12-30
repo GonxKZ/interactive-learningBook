@@ -1,0 +1,28 @@
+{
+  "id": "orden-de-evaluacion/contador",
+  "huella": "80009209ce073151a0282698dac3b3690b4b962c1d90f538b93eaba4ff6fe13a",
+  "huellas": {
+    "manifiesto": "969a0be9ca943e6258c4f97de1dcb6809e896ca517b8cb2592e5b802e9002f4b",
+    "archivos": [
+      {
+        "nombre": "contador.cpp",
+        "huella": "2fda35ca43c0b90ab131a30e7acac7c0183b8ca35c2e06192a924226add02fb4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:29:29.439Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra contador.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: sale 10, y en i queda 4\nclang++: sale 14, y en i queda 4\n",
+      "errores": ""
+    }
+  ]
+}

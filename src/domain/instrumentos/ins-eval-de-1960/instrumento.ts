@@ -82,7 +82,7 @@ export const mesaDelEval: Mesa<Configuracion, Estado, Accion, Suceso> = {
         'La función `(LAMBDA () X)` usa una `X` que no es suya, y en el programa hay dos. Mira en qué pareja la encuentra cada historia.',
       configuracion: { programa: DOS_EQUIS, definiciones: [LLAMA], regla: 'quien-llama' },
       comparar: {
-        rotulos: ['Con la lista de quien llama', 'Con la lista de donde se escribió'],
+        rotulos: ['La lista de quien llama', 'La de donde se escribió'],
         configuracion: { programa: DOS_EQUIS, definiciones: [LLAMA], regla: 'donde-se-escribe' },
       },
       horizonte: 30,

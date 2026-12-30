@@ -301,7 +301,6 @@ const SIN_CONTAR = [
   'lam-un-proceso-con-tres-hilos',
   'lam-un-programa-de-tres-archivos',
   'lam-un-redondeo-o-dos',
-  'lam-un-solo-espacio-de-direcciones',
   'lam-una-capacidad-cheri',
   'lam-una-entrada-de-tlb-tres-tamanos',
   'lam-una-funcion-pase-a-pase',

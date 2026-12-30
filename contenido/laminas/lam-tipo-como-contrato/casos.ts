@@ -121,11 +121,14 @@ const ESCRITA: Funcion = { ...MITAD, firma: ['double mitad(int n)', '{ return n 
 const responde =
   (quien: string, clase: Respuesta['clase']) =>
   (...dice: readonly string[]): Respuesta => ({ quien, clase, dice });
-const gcc = responde('GCC no lo compila', 'no');
-const escribe = responde('el programa escribe', 'escribe');
+const gcc = responde('GCC se niega', 'no');
+const escribe = responde('en la pantalla', 'escribe');
+
+const elEnlazador = (falta: string): Respuesta =>
+  responde('el enlazador', 'no')('undefined', 'reference to', falta);
 
 const NO_ES_UN_NUMERO = gcc('invalid conversion', 'from ‘const char*’', 'to ‘int’');
-const NO_HAY_RESTO = gcc('invalid operands of', 'types ‘double’ and', '‘int’ to binary', '‘operator%’');
+const NO_HAY_RESTO = gcc('invalid operands', 'of types ‘double’', 'and ‘int’');
 
 export const REPOSO: Escena = {
   mira: 'rechazo',
@@ -266,7 +269,7 @@ const delNombre = {
       linea: SIN_VALOR,
       memoria: [{ ...NOTA, etiqueta: 'edad: int' }],
       fila: [programa('println("{}", edad);')],
-      respuesta: responde('GCC avisa con -Wall', 'avisa')('‘edad’ is used', 'uninitialized'),
+      respuesta: responde('GCC avisa', 'avisa')('‘edad’ is used', 'uninitialized'),
     }),
   ],
   'en-otro-archivo': [
@@ -285,13 +288,13 @@ const delNombre = {
       linea: EXTERNA,
       memoria: [{ etiqueta: 'edad: int' }],
       fila: [programa('edad / 2')],
-      respuesta: responde('el enlazador no la encuentra', 'no')('undefined reference', 'to `edad’'),
+      respuesta: elEnlazador("`edad'"),
     }),
   ],
   'una-errata': [
     paso('nombre', {
       fila: [programa('edda = 30;')],
-      respuesta: gcc('‘edda’ was not', 'declared in this', 'scope; did you', 'mean ‘edad’?'),
+      respuesta: gcc('did you mean', '‘edad’?'),
     }),
     paso('declaracion', {
       linea: EN_PYTHON,
@@ -329,11 +332,7 @@ const delNombre = {
         dePython('edad', texto('"veinticinco"', { pie: 'str, 52 bytes' })),
       ],
       fila: [programa('print(edad / 2)')],
-      respuesta: responde('Python se para ahí', 'no')(
-        'unsupported operand',
-        'type(s) for /:',
-        "'str' and 'int'",
-      ),
+      respuesta: responde('Python se para', 'no')('unsupported operand', 'type(s) for /:', "'str' and 'int'"),
     }),
   ],
 } satisfies Readonly<Record<string, readonly Escena[]>>;
@@ -404,14 +403,14 @@ const delContrato = {
       fila: [
         { cifras: '11100111', pie: '-25', borra: true },
         DA,
-        { cifras: '11110011', pie: '-13, y tenía que ser -12', luz: true },
+        { cifras: '11110011', pie: '-13', luz: true },
       ],
     }),
     paso('operaciones', {
       linea: declara('int', '-25', { dentro: true }),
       memoria: [edad('e7 ff ff ff')],
       fila: [
-        { cifras: '11101000', pie: '-25 + 1, que es -24', borra: true },
+        { cifras: '11101000', pie: '-25 + 1 = -24', borra: true },
         DA,
         { cifras: '11110100', pie: '-12', luz: true },
       ],
@@ -450,12 +449,7 @@ const delContrato = {
       linea: declara('int', EL_MAYOR, { dentro: true }),
       memoria: [edad('ff ff ff 7f')],
       fila: [programa('edad + 1')],
-      respuesta: responde('el programa se para ahí', 'no')(
-        'signed integer',
-        'overflow: 2147483647',
-        '+ 1 cannot be',
-        "represented in 'int'",
-      ),
+      respuesta: responde('se para ahí', 'no')('signed integer', 'overflow:', '2147483647 + 1'),
     }),
     paso('valores', {
       linea: SIN_SIGNO,
@@ -518,7 +512,7 @@ const delContrato = {
     }),
     paso('representacion', {
       memoria: [{ etiqueta: 'cuatro bytes', bytes: bytes('68 6f 6c 61') }],
-      fila: [int('1634496360', { pie: 'como int', luz: true }), texto('hola', { pie: 'como cuatro letras' })],
+      fila: [int('1634496360', { pie: 'como int', luz: true }), texto('hola', { pie: 'como letras' })],
     }),
   ],
 } satisfies Readonly<Record<string, readonly Escena[]>>;
@@ -541,7 +535,7 @@ const deRechazo = {
     paso('objeto', {
       memoria: [edad('04 80 d1 5e')],
       fila: [CON_TEXTO, int('1590796292', { pie: 'media dirección', luz: true })],
-      respuesta: responde('en C, con -fpermissive', 'escribe')('1590796292', '1368231940', '1213140996'),
+      respuesta: responde('en C escribe', 'escribe')('1590796292', '1368231940', '1213140996'),
     }),
   ],
   'con-decimales': [
@@ -549,22 +543,13 @@ const deRechazo = {
     paso('objeto', { fila: [programa('edad = 25.9;'), double('25.9'), DA, int('25', enLuz)] }),
     paso('rechazo', {
       fila: [programa('edad = 25.9;'), double('25.9'), DA, int('25')],
-      respuesta: responde('Clang avisa', 'avisa')(
-        'implicit conversion',
-        "from 'double' to 'int'",
-        'changes value',
-        'from 25.9 to 25',
-      ),
+      respuesta: responde('Clang avisa', 'avisa')('changes value', 'from 25.9 to 25'),
     }),
     paso('rechazo', {
       linea: SOLO_EL_TIPO,
       memoria: [],
       fila: [programa('int edad{25.9};'), double('25.9')],
-      respuesta: responde('Clang no lo compila', 'no')(
-        "type 'double' cannot",
-        "be narrowed to 'int'",
-        'in initializer list',
-      ),
+      respuesta: responde('Clang se niega', 'no')("'double' cannot", 'be narrowed', "to 'int'"),
     }),
     paso('entra', {
       funcion: { ...ESCRITA, entra: int('25'), sale: double('12.5') },
@@ -626,16 +611,12 @@ const deLaFuncion = {
     paso('sale', {
       funcion: { ...CON_UN_DOUBLE, entra: double('¿?'), sale: double('¿?') },
       fila: [programa('double mitad(int);'), programa('mitad(edad)'), EN_EDI],
-      respuesta: responde('en C escribe, tres veces', 'escribe')(
-        '3.07286e-310',
-        '3.43196e-310',
-        '3.22787e-310',
-      ),
+      respuesta: responde('en C escribe', 'escribe')('3.07286e-310', '3.43196e-310', '3.22787e-310'),
     }),
     paso('rechazo', {
       funcion: { ...CON_UN_DOUBLE, firma: ['double mitad(double n)', '_Z5mitadd'] },
       fila: [programa('mitad(edad)'), programa('_Z5mitadi')],
-      respuesta: responde('en C++ no se enlaza', 'no')('undefined reference', 'to `mitad(int)’'),
+      respuesta: elEnlazador("`mitad(int)'"),
     }),
   ],
 } satisfies Readonly<Record<string, readonly Escena[]>>;

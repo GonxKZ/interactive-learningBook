@@ -734,7 +734,7 @@ const lamina: Lamina = {
             'El 25 se copia en `edi`, un registro del procesador, que es donde la función lo va a buscar. El de la memoria se queda donde estaba.',
         },
         {
-          pieza: 'operaciones',
+          pieza: 'funcion',
           texto: 'Dentro se divide entre `2.0`, que es un `double`, y el 25 se convierte antes.',
         },
         {
@@ -752,7 +752,7 @@ const lamina: Lamina = {
       titulo: 'Dos archivos que no dicen lo mismo de `mitad`',
       pasos: [
         {
-          pieza: 'entra',
+          pieza: 'funcion',
           texto:
             'El archivo que llama dice que `mitad` pide un `int`. En el otro, quien la escribió puso un `double`. Se compilan por separado, y los dos compilan.',
         },

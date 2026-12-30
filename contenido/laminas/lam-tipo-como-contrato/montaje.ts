@@ -22,8 +22,8 @@ export const estadoDelPaso = pasosDe<Estado>(CASOS) satisfies EstadoDelPaso<Esta
 /* Dónde va cada cosa ------------------------------------------------------------------------------------ */
 
 /** Las dos columnas y la fila de delante, por sus bordes. */
-const IZQUIERDA = { desde: -12.8, hasta: 2.1 } as const;
-const DERECHA = { desde: 2.6, hasta: 12.8 } as const;
+const IZQUIERDA = { desde: -12.8, hasta: 1.5 } as const;
+const DERECHA = { desde: 1.9, hasta: 12.8 } as const;
 const LINEA = { detras: -4.5, delante: -0.1, alto: 0.4 } as const;
 const MEMORIA = { detras: 0.3, delante: 4.3, alto: 0.3 } as const;
 const FUNCION = { detras: -9.7, delante: -3.2, alto: 0.9 } as const;
@@ -124,18 +124,18 @@ const enElLomo = (tipo: ConContrato): string =>
   tipo === 'const char[3]' ? 'char[3]' : tipo.replace(' de Python', '');
 
 const CUESTA = atril([enMedio(IZQUIERDA), 0.35, -4.95], 48);
-const ATRIL = { ancho: IZQUIERDA.hasta - IZQUIERDA.desde, fondo: 5.5, lomo: 3.1 } as const;
+const ATRIL = { ancho: IZQUIERDA.hasta - IZQUIERDA.desde, fondo: 5.5, lomo: 2.9 } as const;
 const CLAUSULA = {
   desde: -ATRIL.ancho / 2 + ATRIL.lomo + 0.35,
   ancho: ATRIL.ancho - ATRIL.lomo - 0.55,
-  /** Dónde empieza lo que dice cada una, después de su nombre. */
-  dice: 5.35,
-  cuerpo: 0.98,
+  /** Dónde empieza lo que dice cada una, después de su verbo. */
+  dice: 3,
+  cuerpo: 1.12,
 } as const;
 const SITIOS = [
-  { id: 'valores', nombre: 'valores', sube: 4.1, fondo: 2.5 },
-  { id: 'operaciones', nombre: 'operaciones', sube: 2.12, fondo: 1.36 },
-  { id: 'representacion', nombre: 'representación', sube: 0.7, fondo: 1.36 },
+  { id: 'valores', verbo: 'guarda', sube: 4, fondo: 2.7 },
+  { id: 'operaciones', verbo: 'admite', sube: 1.95, fondo: 1.36 },
+  { id: 'representacion', verbo: 'ocupa', sube: 0.55, fondo: 1.36 },
 ] as const;
 
 /** Lo que se lee, empezando en `x`. */
@@ -181,7 +181,7 @@ function contrato(escena: Escena): readonly Solido[] {
           nombre === '' ? [] : [letra(nombre, Math.min(1.7, (ATRIL.lomo - 0.4) / anchoDe(nombre, 1)))],
       },
     ),
-    ...SITIOS.map(({ id, nombre: suyo, sube, fondo }): Solido => {
+    ...SITIOS.map(({ id, verbo, sube, fondo }): Solido => {
       const dice = tipo === undefined ? [] : [CONTRATOS[tipo][id]].flat();
       const { cuerpo } = CLAUSULA;
       return caja(
@@ -194,12 +194,12 @@ function contrato(escena: Escena): readonly Solido[] {
           ...comun,
           luz: enciende(escena, id),
           impresos: [
-            desdeAqui(suyo, cuerpo, [izquierda, 0], 'interfaz'),
+            desdeAqui(verbo, cuerpo, [izquierda, 0], 'interfaz'),
             ...dice.map((renglon, i) =>
               desdeAqui(
                 renglon,
                 cuerpo,
-                [izquierda + CLAUSULA.dice, (i - (dice.length - 1) / 2) * 1.12],
+                [izquierda + CLAUSULA.dice, (i - (dice.length - 1) / 2) * 1.15 * cuerpo],
                 id === 'operaciones' ? 'codigo' : 'interfaz',
               ),
             ),
@@ -315,6 +315,8 @@ function linea(escena: Escena): Puesta {
 
 const CASILLA = { ancho: 1.6, hueco: 0.12, alto: 0.7, fondo: 1.95, z: 3.1 } as const;
 const ETIQUETA = { cuerpo: 1.2, fondo: 1.6, z: 1.3 } as const;
+/** Lo que lleva escrito debajo un valor que se enseña entero. */
+const PIE = 1.1;
 
 /** Los bytes de un objeto, uno al lado de otro desde `desde`. */
 function casillas(escena: Escena, id: string, suyos: readonly string[], desde: number): readonly Solido[] {
@@ -342,7 +344,7 @@ function casillas(escena: Escena, id: string, suyos: readonly string[], desde: n
 /** Un valor con su tipo escrito encima, como lo guarda Python, o un texto entero. */
 function entero(escena: Escena, id: string, suyo: Taco, desde: number): Solido {
   const { dice, pie = '' } = suyo;
-  const ancho = Math.max(anchoDe(dice, 1.2), anchoDe(pie, 1, DE_LEER)) + 0.8;
+  const ancho = Math.max(anchoDe(dice, 1.2), anchoDe(pie, PIE, DE_LEER)) + 0.8;
   const conPie = pie !== '';
   const { material = 'oro' } = taco(id, 'objeto', suyo, [0, 0, 0], { cuerpo: 1.2 });
   return caja(
@@ -356,7 +358,7 @@ function entero(escena: Escena, id: string, suyo: Taco, desde: number): Solido {
       luz: enciende(escena, 'objeto'),
       impresos: [
         ...enPalabras(dice, 1.2, [0, conPie ? -0.42 : 0]),
-        ...(conPie ? [letra(pie, 1, [0, 0.5], { letra: 'interfaz' })] : []),
+        ...(conPie ? [letra(pie, PIE, [0, 0.5], { letra: 'interfaz' })] : []),
       ],
     },
   );
@@ -415,7 +417,7 @@ function memoria(escena: Escena, nombre: number | undefined): readonly Solido[] 
   const anchoDelPrimero =
     primero?.taco === undefined
       ? (primero?.bytes?.length ?? 0) * (CASILLA.ancho + CASILLA.hueco)
-      : Math.max(anchoDe(primero.taco.dice, 1.2), anchoDe(primero.taco.pie ?? '', 1, DE_LEER)) + 0.8;
+      : Math.max(anchoDe(primero.taco.dice, 1.2), anchoDe(primero.taco.pie ?? '', PIE, DE_LEER)) + 0.8;
   return [
     bandejaDe('memoria', null, IZQUIERDA, MEMORIA, { ...APARTE.memoria, tono: -0.45 }),
     ...(primero === undefined ? [] : objeto(escena, primero, 0, desde, nombre)),
@@ -426,12 +428,12 @@ function memoria(escena: Escena, nombre: number | undefined): readonly Solido[] 
 /* La función --------------------------------------------------------------------------------------------------------- */
 
 const FIRMA = atril([enMedio(DERECHA), FUNCION.alto, -7.35], 40);
-const MOLDES = { z: -5.85, ancho: 3, entra: 5.05, sale: 10.35 } as const;
+const MOLDES = { z: -5.85, ancho: 3.2, entra: 4.6, sale: 10.1 } as const;
 
 function funcion(escena: Escena): readonly Solido[] {
   const { firma, pide, entra, sale } = escena.funcion;
-  const ancho = DERECHA.hasta - DERECHA.desde - 0.5;
-  const cuerpo = Math.min(1.2, ...firma.map((uno) => (ancho - 0.4) / anchoDe(uno, 1)));
+  const ancho = DERECHA.hasta - DERECHA.desde - 0.2;
+  const cuerpo = Math.min(1.25, ...firma.map((uno) => (ancho - 0.25) / anchoDe(uno, 1)));
   const fondo = firma.length * 1.25 * cuerpo + 0.35;
   const lados = [
     { id: 'entra', x: MOLDES.entra, letrero: pide.registro, hueco: pide.tipo, lleva: entra },
@@ -495,9 +497,9 @@ function respuesta(escena: Escena): readonly Solido[] {
   const [ancho, fondo] = [DERECHA.hasta - DERECHA.desde - 0.3, TARJETA.delante - TARJETA.detras - 0.3];
   const cabe = Math.min(
     ...dice.map((uno) => (ancho - 0.5) / anchoDe(uno, 1)),
-    (fondo - 1.75) / (dice.length * 1.2),
+    (fondo - 1.8) / (dice.length * 1.2),
   );
-  const cuerpo = Math.min(clase === 'escribe' ? 1.8 : 1.2, cabe);
+  const cuerpo = Math.min(clase === 'escribe' ? 1.8 : 1.3, cabe);
   const tinta = clase === 'avisa' ? 'tinta' : 'claro';
   const medio = 0.7;
   return [
@@ -512,7 +514,7 @@ function respuesta(escena: Escena): readonly Solido[] {
         ...APARTE.tarjeta,
         tono: PLANCHAS[clase].tono,
         impresos: [
-          letra(quien, 1.15, [0, 0.95 - fondo / 2], { letra: 'interfaz', tinta }),
+          letra(quien, 1.2, [0, 1 - fondo / 2], { letra: 'interfaz', tinta }),
           ...dice.flatMap((renglon, i) =>
             enPalabras(renglon, cuerpo, [0, medio + (i - (dice.length - 1) / 2) * 1.2 * cuerpo], tinta),
           ),

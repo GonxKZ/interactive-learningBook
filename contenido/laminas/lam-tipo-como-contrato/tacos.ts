@@ -15,8 +15,8 @@ export const anchoDe = (texto: string, cuerpo: number, cada: number = DE_CODIGO)
   Array.from(texto).length * cada * cuerpo;
 
 /**
- * Un renglón de código, palabra a palabra, con su centro en `[x, z]`. La cámara le guarda a cada texto más sitio del que
- * ocupa, y suelto le guardaría a cada palabra solo el suyo.
+ * Un renglón de código a trozos, con su centro en `[x, z]`. La cámara le guarda a cada texto más sitio del que ocupa, y de
+ * una vez se lo guardaría también fuera de la mesa. Se corta en los espacios y detrás de cada paréntesis.
  */
 export function enPalabras(
   texto: string,
@@ -25,7 +25,7 @@ export function enPalabras(
   tinta?: Impreso['tinta'],
 ): readonly Impreso[] {
   const desde = x - anchoDe(texto, cuerpo) / 2;
-  return [...texto.matchAll(/\S+/gu)].map(({ 0: palabra, index }) =>
+  return [...texto.matchAll(/[^\s(]*\(|[^\s(]+/gu)].map(({ 0: palabra, index }) =>
     letra(
       palabra,
       cuerpo,

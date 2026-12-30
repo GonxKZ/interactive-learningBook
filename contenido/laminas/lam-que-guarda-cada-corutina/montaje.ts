@@ -1,355 +1,749 @@
 /**
- * Lo que guarda una corutina parada, todo a la misma escala: un cuadro son 8 bytes. A la izquierda, las dieciséis
- * páginas que se reservan para una pila en C. De las quince de abajo está solo el andamio, porque el sistema todavía no
- * ha puesto memoria en ellas. En la de arriba solo se usan 21 cuadros. Después, los 52 de Java, los 26 de Python y los 2 de la
- * máquina hecha a mano, que se ve además doce veces más grande.
+ * La misma función a medias, guardada de cuatro maneras, en una mesa con cuatro atriles. Al fondo, el programa. Delante de
+ * él, la pila del hilo, con los marcos de Java a un lado y la pila de C al otro. En el atril siguiente, las que se guardan
+ * función a función, el `struct` escrito a mano y los dos generadores de Python. Y en el borde, una página de memoria, en
+ * la que se compara lo que ocupa cada una.
  *
- * Los tamaños son los que imprimen los programas del capítulo. Los 21 cuadros se han contado mirando la pila de
- * `arbol.c` al pararse.
+ * En las cuatro se leen las mismas dos variables. Las fichas de cobre son por dónde hay que seguir. Lo que corre está en la
+ * pila del hilo, salvo en C, que lo que cambia es la pila a la que señala `%rsp`.
  */
-import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, letra, medidaDe, tarjeta } from '#dominio/montaje/formas.ts';
-import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { conCamara, flecha, flechaConCodos, letra } from '#dominio/montaje/formas.ts';
+import type { Mas } from '#dominio/montaje/formas.ts';
+import type { Impreso, Material, Montaje, Solido } from '#dominio/montaje/montaje.ts';
+import {
+  alRenglon,
+  ANCHO,
+  CLARO,
+  COLUMNA,
+  CUERPO,
+  deRenglonARenglon,
+  enElPlano,
+  escrito,
+  FICHA,
+  hastaAbajo,
+  laMesa,
+  loQueMide,
+  loQueSeAparta,
+  MITAD,
+  punto,
+  TABLA,
+  UTIL,
+} from './sitios.ts';
+import type { EnElPlano } from './sitios.ts';
+import { LINEA, PROGRAMA, REPOSO } from './situaciones.ts';
+import type { Estado, Manera, Marco } from './situaciones.ts';
 
-const RECORRIDOS = {
-  'de-mas-a-menos': ['pila-propia', 'trozo', 'generador', 'maquina', 'numero'],
-} as const;
-type Pieza = (typeof RECORRIDOS)['de-mas-a-menos'][number];
-const ORDEN = RECORRIDOS['de-mas-a-menos'];
+export { estadoDelPaso, REPOSO } from './situaciones.ts';
+export type { Estado } from './situaciones.ts';
 
-export interface Estado {
-  /** Cuántas de las cinco se han contado ya. Las que faltan están vacías. */
-  readonly contadas: number;
-  readonly toca: Pieza | null;
+/** Si algo está encendido: basta con que se nombre el principio de su `id`. */
+const luzDe =
+  ({ luce }: Estado) =>
+  (id: string): number =>
+    luce.some((una) => id === una || id.startsWith(`${una}/`)) ? 1 : 0;
+type Luz = ReturnType<typeof luzDe>;
+
+/* ---- Tableros, renglones y fichas ---- */
+
+/** Un renglón de un tablero: en qué atril está, el medio del tablero y cuál es, contando desde arriba. */
+interface Renglon {
+  readonly plano: 'delante' | 'detras';
+  readonly centro: number;
+  readonly cual: number;
 }
-export const REPOSO: Estado = { contadas: ORDEN.length, toca: null };
-export const estadoDelPaso = ((nombre, paso) => ({
-  contadas: paso + 1,
-  toca: suPaso(RECORRIDOS[suRecorrido(RECORRIDOS, nombre)], paso),
-})) satisfies EstadoDelPaso<Estado>;
-
-/* ---- A escala ---- */
-
-/** Un cuadro son 8 bytes, y mide esto de lado. */
-const CUADRO = 0.5;
-const BYTES = 8;
-const CARA = CUADRO * 0.84;
-const SUELO = 0.4;
-const ALTO = { vacio: 0.07, lleno: 0.5 } as const;
-
-interface Rejilla {
-  readonly bytes: number;
-  readonly porFila: number;
-  /** El centro de la rejilla. */
-  readonly en: V3;
-  readonly material: Material;
-  readonly lleno: boolean;
-  readonly luz: number;
+interface Tablero extends Omit<Renglon, 'cual'> {
+  readonly ocupa: readonly [medio: number, largo: number];
+  /** El rótulo, y el renglón en el que va. */
+  readonly rotulo?: readonly [texto: string, cual: number];
+  readonly material?: Material;
 }
-/** Tantos cuadros como hacen falta para esos bytes. */
-function rejilla(id: string, pieza: string, { bytes, porFila, en, material, lleno, luz }: Rejilla): Solido {
-  const filas = bytes / BYTES / porFila;
-  return {
-    id,
-    pieza,
-    forma: 'caja',
-    en: [en[0] - ((porFila - 1) / 2) * CUADRO, en[1], en[2] - ((filas - 1) / 2) * CUADRO],
-    mide: [CARA, lleno ? ALTO.lleno : ALTO.vacio, CARA],
-    material,
-    luz,
-    copias: { cuantas: [porFila, 1, filas], paso: [CUADRO, 1, CUADRO] },
-  };
-}
-
-/** Un rótulo de pie delante de lo suyo. `en` es la mitad de su borde de abajo. */
-function rotulo(
+const ROTULO = 1.3;
+function tablero(
   id: string,
   pieza: string | null,
-  [x, y, z]: V3,
-  renglones: readonly string[],
-  { luz, inclinado = 38, tono = 0 }: { luz: number; inclinado?: number; tono?: number },
+  { plano, centro, ocupa: [medio, largo], rotulo, material = 'plastico' }: Tablero,
+  mas: Mas = {},
 ): Solido {
-  const que = { renglones, cuerpo: 0.92, letra: 'interfaz', grosor: 0.2 } as const;
-  const medio = medidaDe(que)[1] / 2;
-  const g = (inclinado * Math.PI) / 180;
-  return tarjeta(id, pieza, [x, y + medio * Math.sin(g), z - medio * Math.cos(g)], que, {
-    giro: [inclinado, 0, 0],
-    luz,
-    tono,
-    aparte: [0, 0, 1],
+  const impresos: readonly Impreso[] =
+    rotulo === undefined
+      ? []
+      : [
+          {
+            ...letra(rotulo[0], ROTULO, [
+              (loQueMide(rotulo[0], ROTULO) - UTIL) / 2,
+              medio - alRenglon(plano, rotulo[1]),
+            ]),
+            ...CLARO,
+          },
+        ];
+  return enElPlano(id, pieza, plano, [centro, medio, 0], [ANCHO, TABLA, largo], material, {
+    impresos,
+    ...mas,
   });
 }
 
-/* ---- La pila de C ---- */
-
-const PAGINA = { porFila: 32, filas: 16, bytes: 4096 } as const;
-/** 64 KiB. */
-const PAGINAS = 16;
-const PISO = 0.62;
-const TORRE = { x: -10.4, ancho: PAGINA.porFila * CUADRO, fondo: PAGINA.filas * CUADRO } as const;
-const ARRIBA = SUELO + (PAGINAS - 1) * PISO;
-/** Las que no tienen memoria, una encima de otra. */
-const VACIAS = {
-  material: 'aluminio',
-  copias: { cuantas: [1, PAGINAS - 1, 1], paso: [1, PISO, 1] },
-} as const;
-/** De los 512 cuadros de la página, los que tenían algo: los marcos, y lo que mete `cambia` antes de irse. */
-const EN_USO = { marcos: 14, registros: 7 } as const;
-
-/** Un tramo de la primera fila de la página. La pila crece hacia las direcciones bajas, que aquí son las de la derecha. */
-function tramo(
+interface Ficha {
+  /** Lo que se corre su medio desde el del tablero. */
+  readonly corre: number;
+  readonly ancho: number;
+  readonly material: Material;
+  readonly sale?: number;
+  readonly ocupa?: number;
+}
+const ficha = (
   id: string,
   pieza: string,
-  {
-    desde,
-    cuantos,
-    material,
-    luz,
-    alto,
-  }: { desde: number; cuantos: number; material: Material; luz: number; alto: number },
-): Solido {
-  return {
+  { plano, centro, cual }: Renglon,
+  { corre, ancho, material, sale = 0, ocupa = 1 }: Ficha,
+  mas: Mas,
+): Solido => {
+  const [medio, largo] = deRenglonARenglon(plano, cual, cual + ocupa - 1);
+  return enElPlano(
     id,
     pieza,
-    forma: 'caja',
-    en: [TORRE.x - TORRE.ancho / 2 + (desde + 0.5) * CUADRO, ARRIBA + 0.2, TORRE.fondo / 2 - CUADRO / 2],
-    mide: [CARA, alto, CARA],
+    plano,
+    [centro + corre, medio, TABLA + sale],
+    [ancho, FICHA.grueso, largo - 0.2],
     material,
-    luz,
-    aparte: [0, 1.4, 1.2],
-    copias: { cuantas: [cuantos, 1, 1], paso: [CUADRO, 1, 1] },
+    mas,
+  );
+};
+/** Pegada al borde derecho del tablero. */
+const aLaDerecha = (ancho: number): number => (UTIL - ancho) / 2;
+const aLaIzquierda = (ancho: number): number => (ancho - UTIL) / 2;
+
+const DE_CLASE = { ajeno: 'silicio', pisado: 'oxido' } as const satisfies Readonly<Record<string, Material>>;
+const ENTRE_FICHAS = 0.06;
+/** El ancho de una ficha de cobre. En casi todas cabe una cifra, y en alguna no hay nada que escribir. */
+const DE_COBRE = loQueMide('3');
+
+interface DeMarco {
+  readonly pieza: string;
+  readonly piezaDeVariable?: string;
+  readonly piezaDeSigue?: string;
+  readonly sale?: number;
+  /** Lo que se añade al nombre de sus fichas, si puede haber otro igual. */
+  readonly cual?: string;
+  readonly deSigue?: string;
+}
+/** El marco de una función: su nombre, su variable y, a la derecha, por dónde sigue. */
+function elMarco(
+  id: string,
+  en: Renglon,
+  { nombre, variable, sigue, clase, ocupa = 1 }: Marco,
+  { pieza, piezaDeVariable = pieza, piezaDeSigue = pieza, sale = 0, cual = '', deSigue = 'sigue' }: DeMarco,
+  luz: Luz,
+): readonly Solido[] {
+  const deNombre = loQueMide(nombre);
+  const deVariable = variable === undefined ? 0 : loQueMide(variable);
+  const material = clase === undefined ? 'papel' : DE_CLASE[clase];
+  const poner = (que: string, suya: string, donde: Ficha, texto: string, mas: Partial<Impreso>): Solido => {
+    const suyo = `${id}/${que}${cual}`;
+    return ficha(suyo, suya, en, { sale, ocupa, ...donde }, { luz: luz(suyo), ...escrito(texto, mas) });
   };
+  return [
+    poner(
+      'nombre',
+      pieza,
+      { corre: aLaIzquierda(deNombre), ancho: deNombre, material },
+      nombre,
+      clase === undefined ? {} : CLARO,
+    ),
+    ...(variable === undefined
+      ? []
+      : [
+          poner(
+            'variable',
+            piezaDeVariable,
+            {
+              corre: aLaIzquierda(deVariable) + deNombre + ENTRE_FICHAS,
+              ancho: deVariable,
+              material: clase === 'pisado' ? 'oxido' : 'resina',
+            },
+            variable,
+            CLARO,
+          ),
+        ]),
+    ...(sigue === undefined
+      ? []
+      : [
+          poner(
+            deSigue,
+            piezaDeSigue,
+            {
+              corre: aLaDerecha(DE_COBRE),
+              ancho: DE_COBRE,
+              material: clase === 'pisado' ? 'oxido' : 'cobre',
+            },
+            sigue,
+            CLARO,
+          ),
+        ]),
+  ];
 }
 
-function pila(luz: number): readonly Solido[] {
-  const { marcos, registros } = EN_USO;
-  const usados = marcos + registros;
+/** Los bytes de cada una, en el rótulo de su tablero. */
+export const BYTES = { pila: 4096, java: 816, python: 208 + 200, mano: 16 } as const satisfies Readonly<
+  Record<Manera, number>
+>;
+function losBytes(de: Manera, en: Renglon, luz: Luz): Solido {
+  const texto = String(BYTES[de]);
+  const ancho = loQueMide(texto);
+  return ficha(
+    `bytes/${de}`,
+    'escala',
+    en,
+    { corre: aLaDerecha(ancho), ancho, material: 'oro' },
+    { luz: luz(`bytes/${de}`), ...escrito(texto) },
+  );
+}
+
+/* ---- El programa ---- */
+
+const DEL_PROGRAMA = 1.4;
+/** Lo que sube cada renglón del programa, y dónde empieza cada función. */
+const LINEAS = [3.55, 2.2, 0.85] as const;
+const EMPIEZA = { tabla: -MITAD + 0.5, cuenta: 0.8 } as const;
+function elPrograma(luz: Luz): readonly Solido[] {
+  const [medio, largo] = hastaAbajo('programa');
+  const renglones = (['tabla', 'cuenta'] as const).flatMap((funcion, va) =>
+    PROGRAMA[funcion].map((dice, i) => ({
+      numero: va * 3 + i + 1,
+      x: EMPIEZA[funcion],
+      sube: LINEAS[i] ?? 0,
+      dice,
+    })),
+  );
+  /** Alineado a la izquierda, con su sangría. */
+  const impreso = (dice: string, x: number, sube: number): Impreso => {
+    const texto = dice.trimStart();
+    const sangria = loQueMide(' '.repeat(dice.length - texto.length), DEL_PROGRAMA, 0);
+    return letra(texto, DEL_PROGRAMA, [x + sangria + loQueMide(texto, DEL_PROGRAMA, 0) / 2, medio - sube]);
+  };
+  const conFicha: readonly number[] = [LINEA.tabla, LINEA.cuenta];
   return [
-    // Direcciones reservadas, sin memoria detrás: de cada página está solo el marco.
-    ...[-1, 1].flatMap((lado): readonly Solido[] => [
+    enElPlano(
+      'programa/hoja',
+      'programa',
+      'programa',
+      [0, medio, 0],
+      [2 * MITAD - 0.2, 0.25, largo],
+      'papel',
       {
-        id: `reservadas/largo-${String(lado)}`,
-        pieza: 'sin-usar',
-        forma: 'caja',
-        en: [TORRE.x, SUELO, lado * (TORRE.fondo / 2 + 0.12)],
-        mide: [TORRE.ancho, 0.14, 0.14],
-        ...VACIAS,
+        impresos: renglones.flatMap(({ numero, x, sube, dice }) => [
+          ...(conFicha.includes(numero)
+            ? []
+            : [letra(String(numero), DEL_PROGRAMA, [x + 0.7, medio - sube])]),
+          impreso(dice, x + 2, sube),
+        ]),
       },
-      {
-        id: `reservadas/corto-${String(lado)}`,
-        pieza: 'sin-usar',
-        forma: 'caja',
-        en: [TORRE.x + lado * (TORRE.ancho / 2 + 0.12), SUELO, 0],
-        mide: [0.14, 0.14, TORRE.fondo],
-        ...VACIAS,
-      },
-    ]),
-    ...[-1, 1].flatMap((dx) =>
-      [-1, 1].map((dz) =>
-        caja(
-          `poste-${String(dx)}-${String(dz)}`,
-          'pila-propia',
-          [TORRE.x + dx * (TORRE.ancho / 2 + 0.12), SUELO, dz * (TORRE.fondo / 2 + 0.12)],
-          [0.24, ARRIBA - SUELO, 0.24],
-          'tungsteno',
+    ),
+    ...renglones
+      .filter(({ numero }) => conFicha.includes(numero))
+      .map(({ numero, x, sube }) =>
+        enElPlano(
+          `programa/${String(numero)}`,
+          'programa',
+          'programa',
+          [x + 0.7, sube, 0.25],
+          [1.3, FICHA.grueso, 1.25],
+          'cobre',
+          { luz: luz(`programa/${String(numero)}`), ...escrito(String(numero), CLARO, DEL_PROGRAMA) },
         ),
       ),
-    ),
-    caja(
-      'pagina',
-      'pila-propia',
-      [TORRE.x, ARRIBA, 0],
-      [TORRE.ancho + 0.5, 0.2, TORRE.fondo + 0.5],
-      'aluminio',
-      {
-        luz: luz * 0.35,
-      },
-    ),
-    tramo('marcos', 'marcos', { desde: 0, cuantos: marcos, material: 'cobre', luz, alto: 0.7 }),
-    tramo('registros', 'registros', { desde: marcos, cuantos: registros, material: 'oro', luz, alto: 0.7 }),
-    tramo('sin-usar/primera-fila', 'sin-usar', {
-      desde: usados,
-      cuantos: PAGINA.porFila - usados,
-      material: 'papel',
-      luz: 0,
-      alto: 0.12,
-    }),
-    {
-      ...rejilla('sin-usar', 'sin-usar', {
-        bytes: PAGINA.bytes - PAGINA.porFila * BYTES,
-        porFila: PAGINA.porFila,
-        en: [TORRE.x, ARRIBA + 0.2, -CUADRO / 2],
-        material: 'papel',
-        lleno: false,
-        luz: 0,
-      }),
-      aparte: [0, 1.4, 0],
-    },
-    // La escala, debajo de los cuadros que se usan.
-    rotulo('un-cuadro', null, [TORRE.x - 3.1, ARRIBA - 1.5, TORRE.fondo / 2 + 0.9], ['un cuadro, 8 bytes'], {
-      luz: 0,
-      inclinado: 66,
-    }),
-    // La única que tiene memoria de verdad.
-    rotulo(
-      'pila-propia/con-memoria',
-      'pila-propia',
-      [TORRE.x + 5.2, ARRIBA - 1.5, TORRE.fondo / 2 + 0.9],
-      ['4096 bytes'],
-      { luz, inclinado: 66 },
-    ),
-    rotulo(
-      'pila-propia/reservado',
-      'pila-propia',
-      [TORRE.x, SUELO, TORRE.fondo / 2 + 2.6],
-      ['C, con pila: 64 KiB', 'tres llamadas'],
-      { luz },
-    ),
   ];
 }
 
-/* ---- Los tres que caben en la mano ---- */
+/* ---- La pila del hilo ---- */
 
-const EN_MEDIO = 2.6;
-/** Lo que se levantan de donde se apoyan, para que su rótulo no los tape. */
-const PEANA = 1.9;
-/** El de detrás está en un escalón: así el de delante no le tapa el suyo. */
-const ESCALON = 1.9;
-const montones = (contadas: number, toca: Pieza | null): readonly Solido[] =>
-  (
-    [
-      { pieza: 'trozo', bytes: 416, z: -3.8, y: SUELO + ESCALON, dice: ['Java: 416 bytes', 'diez llamadas'] },
-      { pieza: 'generador', bytes: 208, z: 2, y: SUELO, dice: ['Python: 208 bytes', 'una función'] },
-    ] as const
-  ).flatMap(({ pieza, bytes, z, y, dice }) => {
-    const luz = toca === pieza ? 1 : 0;
-    const porFila = 13;
-    const filas = bytes / BYTES / porFila;
-    return [
-      caja(
-        `${pieza}/fondo`,
-        pieza,
-        [EN_MEDIO, y, z],
-        [porFila * CUADRO + 0.4, PEANA, filas * CUADRO + 0.4],
-        'silicio',
-        { luz: luz * 0.35 },
-      ),
-      rejilla(pieza, pieza, {
-        bytes,
-        porFila,
-        en: [EN_MEDIO, y + PEANA, z],
-        material: 'cobre',
-        lleno: contadas > ORDEN.indexOf(pieza),
-        luz,
-      }),
-      // A los dos les da la sombra de la torre, y más al de detrás: su papel es más claro para que se lea igual.
-      rotulo(`${pieza}/nombre`, pieza, [EN_MEDIO, y, z + (filas * CUADRO) / 2 + 2.7], dice, {
-        luz,
-        tono: pieza === 'trozo' ? 0.5 : 0.15,
-      }),
-    ];
-  });
-
-/* ---- La máquina hecha a mano ---- */
-
-const VECES = 12;
-const MAQUINA: V3 = [13.6, SUELO, 3.6];
-const LUPA = { y: 5, z: -3.4, inclinada: 50 } as const;
-/** El `struct cuenta` parado la tercera vez: ha dado el 2 y todavía no ha comprobado si acaba. */
-const CAMPOS = [
-  { nombre: 'estado', vale: '1', pieza: 'numero' },
-  { nombre: 'i', vale: '2', pieza: 'vivas' },
-  { nombre: 'hasta', vale: '3', pieza: 'vivas' },
-  { nombre: 'valor', vale: '2', pieza: 'vivas' },
-] as const;
-/** Cada campo son 4 bytes, medio cuadro. */
-const CAMPO = CUADRO / 2;
-
-function maquina(contadas: number, toca: Pieza | null): readonly Solido[] {
-  const g = (LUPA.inclinada * Math.PI) / 180;
-  const [medio, fondo] = [(CAMPOS.length / 2) * CAMPO, CUADRO / 2];
-  /** Un punto de la lupa, dado en unidades de lo que amplía. */
-  const enLaLupa = (dx: number, dz: number, sube = 0): V3 => [
-    MAQUINA[0] + dx * VECES,
-    LUPA.y - dz * VECES * Math.sin(g) + sube * Math.cos(g),
-    LUPA.z + dz * VECES * Math.cos(g) + sube * Math.sin(g),
-  ];
-  const luzDe = (pieza: 'numero' | 'vivas'): number =>
-    toca === 'numero' ? Number(pieza === 'numero') : toca === 'maquina' ? Number(pieza === 'vivas') : 0;
-  const puesto = (pieza: 'numero' | 'vivas'): boolean => contadas > (pieza === 'numero' ? 4 : 3);
-  return [
-    caja('maquina/fondo', 'maquina', MAQUINA, [2 * medio + 0.4, PEANA, CUADRO + 0.4], 'silicio'),
-    ...CAMPOS.map(({ nombre, pieza }, i) =>
-      caja(
-        `maquina/${nombre}`,
-        pieza,
-        [MAQUINA[0] + (i + 0.5) * CAMPO - medio, MAQUINA[1] + PEANA, MAQUINA[2]],
-        [CAMPO * 0.8, puesto(pieza) ? ALTO.lleno : ALTO.vacio, CARA],
-        pieza === 'numero' ? 'oro' : 'cobre',
-        { luz: luzDe(pieza) },
-      ),
-    ),
-    // Lo mismo, visto de cerca. Los dos hilos salen de sus esquinas y llegan a las de la ampliación.
-    ...[-1, 1].map((dx): Solido => ({
-      id: `lupa/rayo-${String(dx)}`,
-      pieza: 'maquina',
-      forma: 'hilo',
-      en: [MAQUINA[0] + dx * (medio + 0.1), MAQUINA[1] + PEANA, MAQUINA[2] - fondo],
-      hasta: enLaLupa(dx * (medio + 0.02), fondo + 0.02),
-      radio: 0.05,
-      material: 'tungsteno',
-    })),
-    caja(
-      'lupa',
-      'maquina',
-      enLaLupa(0, 0),
-      [2 * medio * VECES + 0.5, 0.25, CUADRO * VECES + 0.5],
-      'silicio',
-      {
-        giro: [LUPA.inclinada, 0, 0],
-      },
-    ),
-    caja(
-      'lupa/pie',
-      'maquina',
-      [MAQUINA[0], SUELO, LUPA.z - 0.6],
-      [2 * medio * VECES * 0.5, LUPA.y - SUELO - 0.2, 0.4],
-      'tungsteno',
-    ),
-    ...CAMPOS.map(({ nombre, vale, pieza }, i) => {
-      const lleno = puesto(pieza);
-      return caja(
-        `lupa/${nombre}`,
-        pieza,
-        enLaLupa((i + 0.5) * CAMPO - medio, 0, 0.25),
-        [CAMPO * VECES * 0.94, lleno ? 0.5 : 0.08, CUADRO * VECES * 0.94],
-        pieza === 'numero' ? 'oro' : 'cobre',
-        {
-          giro: [LUPA.inclinada, 0, 0],
-          tono: 0.3,
-          luz: luzDe(pieza),
-          impresos: lleno ? [letra(nombre, 0.74, [0, -1.9]), letra(vale, 1.9, [0, 0.5])] : [],
-        },
-      );
-    }),
-    rotulo(
-      'maquina/nombre',
-      'maquina',
-      [MAQUINA[0] + 0.7, SUELO, MAQUINA[2] + 2.9],
-      ['C, a mano: 16 bytes', 'una función'],
-      { luz: toca === 'maquina' ? 1 : 0 },
-    ),
-  ];
-}
-
-const solidosDe = ({ contadas, toca }: Estado): readonly Solido[] => [
-  caja('mesa', null, [0.6, 0, 0.6], [40, SUELO, 12.8], 'carton', { canto: 0.12 }),
-  ...pila(toca === 'pila-propia' ? 1 : 0),
-  caja('escalon', null, [EN_MEDIO, SUELO, -2.8], [9, ESCALON, 5.6], 'carton', { canto: 0.12 }),
-  ...montones(contadas, toca),
-  ...maquina(contadas, toca),
+const DEL_HILO = { plano: 'detras', centro: COLUMNA.medio } as const;
+const MAIN: Marco = { nombre: 'main' };
+/** El primer renglón que queda libre en la pila del hilo, debajo de `main` y de todo lo demás. */
+const libreEnElHilo = ({ pila, java, mano, debajoDeMain }: Estado): number =>
+  2 +
+  (pila.losDeMain ? 1 : 0) +
+  (java.estan === 'hilo' ? java.marcos.length : 0) +
+  mano.corren.length +
+  (mano.borrador ? 1 : 0) +
+  debajoDeMain.reduce((van, { ocupa = 1 }) => van + ocupa, 0);
+const laPilaDelHilo = ({ debajoDeMain }: Estado, luz: Luz): readonly Solido[] => [
+  tablero('hilo/tablero', 'hilo', {
+    ...DEL_HILO,
+    ocupa: hastaAbajo('detras'),
+    rotulo: ['el hilo', 0],
+    material: 'laca',
+  }),
+  ...elMarco('hilo/main', { ...DEL_HILO, cual: 1 }, MAIN, { pieza: 'hilo' }, luz),
+  ...debajoDeMain.flatMap((marco, i) =>
+    elMarco(`hilo/${marco.nombre}`, { ...DEL_HILO, cual: 2 + i }, marco, { pieza: 'hilo' }, luz),
+  ),
 ];
 
-const { pose } = conCamara(solidosDe(REPOSO), { grados: 14, altura: 36 });
+/* ---- C, con su propia pila ---- */
+
+const DE_LA_PILA = { plano: 'detras', centro: COLUMNA.derecha } as const;
+/** En el orden en que se meten, con la dirección delante. */
+const REGISTROS = ['direccion', 'rbp', 'rbx', 'r12', 'r13', 'r14', 'r15'] as const;
+interface LosSiete {
+  readonly rbx?: number | null;
+  /** La primera vez, la dirección es la de una función. */
+  readonly arranca?: boolean;
+}
+function losRegistros(
+  id: string,
+  en: Renglon,
+  { rbx = null, arranca = false }: LosSiete,
+  luz: Luz,
+): readonly Solido[] {
+  const deLaDireccion = arranca ? loQueMide('arranca') : UTIL / 7 - ENTRE_FICHAS;
+  const deUno = (UTIL - deLaDireccion - ENTRE_FICHAS) / 6;
+  return REGISTROS.map((cual, i) => {
+    const direccion = cual === 'direccion';
+    const ancho = direccion ? deLaDireccion : deUno - ENTRE_FICHAS;
+    const corre = direccion
+      ? aLaIzquierda(ancho)
+      : -UTIL / 2 + deLaDireccion + ENTRE_FICHAS + (i - 0.5) * deUno;
+    const dice = direccion && arranca ? 'arranca' : cual === 'rbx' && rbx !== null ? String(rbx) : '';
+    return ficha(
+      `${id}/${cual}`,
+      'registros',
+      en,
+      { corre, ancho, material: direccion ? 'cobre' : 'aluminio' },
+      { luz: luz(`${id}/${cual}`), ...escrito(dice, direccion ? CLARO : {}) },
+    );
+  });
+}
+
+const PAGINAS = 16;
+/** Lo que mide a lo ancho el sitio de una página. Son diecisiete, para que quepa lo que hay detrás de la última. */
+const DE_PAGINA = UTIL / (PAGINAS + 1);
+const DETRAS = {
+  vecina: 'laca',
+  pisada: 'oxido',
+  prohibida: 'tungsteno',
+  tocada: 'oxido',
+} as const satisfies Readonly<Record<string, Material>>;
+function lasPaginas({ tocadas, detras }: Estado['pila'], luz: Luz): readonly Solido[] {
+  const una = (id: string, cual: number, grueso: number, material: Material, mas: Mas = {}): Solido =>
+    enElPlano(
+      id,
+      'sin-usar',
+      'detras',
+      [COLUMNA.derecha - UTIL / 2 + (cual + 0.5) * DE_PAGINA, 0.55, TABLA],
+      [DE_PAGINA - 0.07, grueso, 0.7],
+      material,
+      { luz: luz(id), ...mas },
+    );
+  return [
+    ...Array.from({ length: PAGINAS }, (_, cual) =>
+      cual < tocadas
+        ? una(`pagina-suya/${String(cual)}`, cual, 0.45, 'oro')
+        : una(`pagina-suya/${String(cual)}`, cual, 0.06, 'papel', { tono: -0.2 }),
+    ),
+    ...(detras === null ? [] : [una('detras', PAGINAS, 0.45, DETRAS[detras])]),
+  ];
+}
+
+const AL_MONTON: EnElPlano = [COLUMNA.derecha + 1.1, alRenglon('delante', 0), 0];
+function losPedidos({ pedidos }: Estado['pila'], luz: Luz): readonly Solido[] {
+  if (pedidos === null) return [];
+  const texto = '1000 bytes';
+  const ancho = loQueMide(texto);
+  const [x, sube] = AL_MONTON;
+  const mas = { aparte: loQueSeAparta('marcos') };
+  return [
+    enElPlano(
+      'pedidos/bloque',
+      'marcos',
+      'delante',
+      AL_MONTON,
+      [ancho, 0.6, FICHA.alto],
+      pedidos === 'suyos' ? 'silicio' : 'oxido',
+      { luz: luz('pedidos'), ...escrito(texto, CLARO) },
+    ),
+    ...(pedidos === 'suyos'
+      ? flechaConCodos(
+          'pedidos/flecha',
+          'marcos',
+          [
+            punto('detras', [COLUMNA.derecha + UTIL / 2, alRenglon('detras', 2), TABLA + 0.2]),
+            punto('detras', [MITAD + 0.2, alRenglon('detras', 2), TABLA + 0.2]),
+            punto('delante', [MITAD + 0.2, sube, 0.3]),
+            punto('delante', [x + ancho / 2, sube, 0.3]),
+          ],
+          {},
+          mas,
+        )
+      : []),
+  ];
+}
+
+function laDeC({ pila }: Estado, luz: Luz): readonly Solido[] {
+  const { hay, marcos, registros, rbx, losDeMain } = pila;
+  const deMain = losDeMain ? losRegistros('de-main', { ...DEL_HILO, cual: 2 }, {}, luz) : [];
+  if (!hay) return [...deMain, ...losPedidos(pila, luz)];
+  return [
+    ...deMain,
+    tablero('pila/tablero', 'pila-propia', {
+      ...DE_LA_PILA,
+      ocupa: hastaAbajo('detras'),
+      rotulo: ['C con pila', 0],
+    }),
+    ...marcos.flatMap((marco, i) =>
+      elMarco(`pila/${marco.nombre}`, { ...DE_LA_PILA, cual: 1 + i }, marco, { pieza: 'marcos' }, luz),
+    ),
+    ...(registros === null
+      ? []
+      : losRegistros(
+          'registros',
+          { ...DE_LA_PILA, cual: 1 + marcos.length },
+          { rbx, arranca: registros === 'de la primera vez' },
+          luz,
+        )),
+    ...lasPaginas(pila, luz),
+    ...losPedidos(pila, luz),
+    ...(pila.detras === 'tocada'
+      ? [
+          ficha(
+            'pila/SIGSEGV',
+            'sin-usar',
+            { ...DE_LA_PILA, cual: 3 },
+            { corre: aLaDerecha(loQueMide('SIGSEGV')), ancho: loQueMide('SIGSEGV'), material: 'oxido' },
+            { luz: 1, ...escrito('SIGSEGV', CLARO) },
+          ),
+        ]
+      : []),
+  ];
+}
+
+/** El primer renglón libre de su pila. */
+const libreEnLaSuya = ({ marcos, registros }: Estado['pila']): number =>
+  1 + marcos.length + (registros === null ? 0 : 1);
+/** El puntero de pila, entre las dos, y la flecha que dice dónde acaba la que se está usando. */
+function elPuntero(estado: Estado, luz: Luz): readonly Solido[] {
+  const { senala } = estado.pila;
+  const x = COLUMNA.derecha - ANCHO / 2 - 0.35;
+  const sube = alRenglon('delante', 0);
+  const [hasta, cual] =
+    senala === 'hilo'
+      ? [ANCHO / 2 - 0.9, libreEnElHilo(estado)]
+      : [COLUMNA.derecha - ANCHO / 2 + 0.9, libreEnLaSuya(estado.pila)];
+  const suena = luz('rsp');
+  return [
+    enElPlano(
+      'rsp/ficha',
+      'puntero',
+      'delante',
+      [x, sube, 0],
+      [loQueMide('%rsp'), 0.45, FICHA.alto],
+      'estaño',
+      {
+        luz: suena,
+        ...escrito('%rsp'),
+      },
+    ),
+    ...flecha(
+      'rsp/flecha',
+      'puntero',
+      punto('delante', [x, sube + FICHA.alto / 2, 0.45]),
+      punto('detras', [hasta, Math.max(0.3, alRenglon('detras', cual) + 0.35), TABLA + 0.2]),
+      { arco: 0.4, radio: 0.1 },
+      { luz: suena, aparte: loQueSeAparta('puntero') },
+    ),
+  ];
+}
+
+/* ---- Java ---- */
+
+const DEL_OBJETO = { plano: 'detras', centro: COLUMNA.izquierda } as const;
+function laDeJava({ java }: Estado, luz: Luz): readonly Solido[] {
+  const { marcos, estan, objeto, anclada } = java;
+  const donde = estan === 'hilo' ? DEL_HILO : DEL_OBJETO;
+  return [
+    ...(objeto
+      ? [
+          tablero('java/objeto', 'trozo', {
+            ...DEL_OBJETO,
+            ocupa: deRenglonARenglon('detras', 1, 3),
+            rotulo: ['Java', 1],
+          }),
+          losBytes('java', { ...DEL_OBJETO, cual: 1 }, luz),
+        ]
+      : []),
+    ...marcos.flatMap((marco, i) =>
+      elMarco(`java/${marco.nombre}`, { ...donde, cual: 2 + i }, marco, { pieza: 'trozo' }, luz),
+    ),
+    ...(anclada
+      ? [
+          ficha(
+            'java/anclada',
+            'trozo',
+            { ...DEL_OBJETO, cual: 2 },
+            { corre: 0, ancho: loQueMide('anclada'), material: 'oxido' },
+            { luz: luz('java/anclada'), ...escrito('anclada', CLARO) },
+          ),
+        ]
+      : []),
+  ];
+}
+
+/* ---- Python ---- */
+
+const DE_FUERA = { plano: 'delante', centro: COLUMNA.medio } as const;
+const DE_DENTRO = { plano: 'delante', centro: COLUMNA.derecha } as const;
+const UN_OBJETO = deRenglonARenglon('delante', 1, 2);
+function laDePython({ python }: Estado, luz: Luz): readonly Solido[] {
+  const { tabla, cuenta, ejemplar, delega, vuelven, salta } = python;
+  const cual = `/${String(ejemplar)}`;
+  const arriba = alRenglon('delante', 2) + FICHA.alto / 2;
+  const encima = TABLA + FICHA.grueso / 2;
+  const deLasFlechas = (id: string, pieza: string): Mas => ({
+    luz: Math.max(0.4, luz(id)),
+    aparte: loQueSeAparta(pieza),
+  });
+  const excepcion = (donde: Omit<Renglon, 'cual'>, pieza: string): Solido =>
+    ficha(
+      'salta/GeneratorExit',
+      pieza,
+      { ...donde, cual: 1 },
+      { corre: 0, ancho: Math.min(UTIL, loQueMide('GeneratorExit')), material: 'oxido', sale: 0.05 },
+      { luz: luz('salta'), ...escrito('GeneratorExit', CLARO) },
+    );
+  return [
+    ...(tabla === null
+      ? []
+      : [
+          tablero('python/tabla/objeto', 'generador', {
+            ...DE_FUERA,
+            ocupa: UN_OBJETO,
+            rotulo: ['Python', 1],
+          }),
+          ...elMarco('python/tabla', { ...DE_FUERA, cual: 2 }, tabla, { pieza: 'generador' }, luz),
+        ]),
+    ...(cuenta === null
+      ? []
+      : [
+          tablero(`python/cuenta/objeto${cual}`, 'delegado', { ...DE_DENTRO, ocupa: UN_OBJETO }),
+          ...elMarco('python/cuenta', { ...DE_DENTRO, cual: 2 }, cuenta, { pieza: 'delegado', cual }, luz),
+          ...(salta === 'cuenta' ? [] : [losBytes('python', { ...DE_DENTRO, cual: 1 }, luz)]),
+        ]),
+    ...(delega
+      ? flecha(
+          'delega',
+          'delegado',
+          punto('delante', [UTIL / 2 - 0.2, arriba - FICHA.alto / 2, TABLA + FICHA.grueso]),
+          punto('delante', [COLUMNA.derecha - UTIL / 2 - 0.02, arriba - FICHA.alto / 2, encima]),
+          { arco: 0.35 },
+          deLasFlechas('delega', 'delegado'),
+        )
+      : []),
+    ...(vuelven.includes('cuenta')
+      ? flecha(
+          'vuelve/cuenta',
+          'delegado',
+          punto('delante', [COLUMNA.derecha - UTIL / 2 + 1.4, arriba, encima]),
+          punto('delante', [2.4, arriba, encima]),
+          { arco: 1.5, material: 'oro' },
+          deLasFlechas('vuelve/cuenta', 'delegado'),
+        )
+      : []),
+    ...(vuelven.includes('tabla')
+      ? flechaConCodos(
+          'vuelve/tabla',
+          'generador',
+          [
+            punto('delante', [1.1, arriba, encima]),
+            punto('detras', [1.1, alRenglon('detras', 1), encima]),
+            punto('detras', [loQueMide('main') - UTIL / 2, alRenglon('detras', 1), encima]),
+          ],
+          { material: 'oro' },
+          deLasFlechas('vuelve/tabla', 'generador'),
+        )
+      : []),
+    ...(salta === null
+      ? []
+      : [salta === 'cuenta' ? excepcion(DE_DENTRO, 'delegado') : excepcion(DE_FUERA, 'generador')]),
+  ];
+}
+
+/* ---- C, a mano ---- */
+
+const DEL_STRUCT = { plano: 'delante', centro: COLUMNA.izquierda } as const;
+const SOCALO = 0.14;
+/** Las llamadas que están corriendo en la pila del hilo, cada una con la dirección de su parte del `struct`. */
+function lasLlamadas({ mano }: Estado, luz: Luz): readonly Solido[] {
+  const { corren, borrador } = mano;
+  const llamadas = corren.flatMap((funcion, i) => {
+    const id = `mano/llama/${funcion}`;
+    const en = { ...DEL_HILO, cual: 2 + i };
+    const pasillo = -ANCHO / 2 - 0.2 - i * 0.28;
+    const hasta = alRenglon('delante', 1 + i);
+    return [
+      ...elMarco(id, en, { nombre: `sigue_${funcion}` }, { pieza: 'maquina' }, luz),
+      ...flechaConCodos(
+        `${id}/flecha`,
+        'maquina',
+        [
+          punto('detras', [-UTIL / 2, alRenglon('detras', en.cual), TABLA + 0.15]),
+          punto('detras', [pasillo, alRenglon('detras', en.cual), TABLA + 0.15]),
+          punto('delante', [pasillo, hasta, TABLA + 0.15]),
+          punto('delante', [COLUMNA.izquierda + UTIL / 2 + 0.05, hasta, TABLA + 0.15]),
+        ],
+        {},
+        { luz: Math.max(0.4, luz(id)), aparte: loQueSeAparta('maquina') },
+      ),
+    ];
+  });
+  return borrador
+    ? [
+        ...llamadas,
+        ...elMarco(
+          'mano/borrador',
+          { ...DEL_HILO, cual: 2 + corren.length },
+          { nombre: '1000 bytes', clase: 'ajeno' },
+          { pieza: 'vivas' },
+          luz,
+        ),
+      ]
+    : llamadas;
+}
+function laEscritaAMano(estado: Estado, luz: Luz): readonly Solido[] {
+  const { va, estados } = estado.mano;
+  const suyos = {
+    pieza: 'maquina',
+    piezaDeVariable: 'vivas',
+    piezaDeSigue: 'numero',
+    deSigue: 'estado',
+  } as const;
+  const [medio, largo] = deRenglonARenglon('delante', 2, 2);
+  return [
+    tablero('mano/tabla/struct', 'maquina', {
+      ...DEL_STRUCT,
+      ocupa: deRenglonARenglon('delante', 0, 2),
+      rotulo: ['C a mano', 0],
+    }),
+    losBytes('mano', { ...DEL_STRUCT, cual: 0 }, luz),
+    ...elMarco(
+      'mano/tabla',
+      { ...DEL_STRUCT, cual: 1 },
+      { nombre: 'tabla', variable: `fila ${String(va.fila)}`, sigue: String(estados.tabla) },
+      suyos,
+      luz,
+    ),
+    // El de dentro es parte del de fuera, y va en un hueco suyo.
+    enElPlano(
+      'mano/cuenta/struct',
+      'maquina',
+      'delante',
+      [COLUMNA.izquierda, medio, TABLA],
+      [ANCHO - 0.1, SOCALO, largo - 0.06],
+      'aluminio',
+    ),
+    ...elMarco(
+      'mano/cuenta',
+      { ...DEL_STRUCT, cual: 2 },
+      { nombre: 'cuenta', variable: `i ${String(va.i)}`, sigue: String(estados.cuenta) },
+      { ...suyos, sale: SOCALO },
+      luz,
+    ),
+    ...lasLlamadas(estado, luz),
+  ];
+}
+
+/* ---- Una página ---- */
+
+const DE_LA_PAGINA = 2 * MITAD - 0.2;
+const loQueMiden = (bytes: number): number => (bytes / BYTES.pila) * DE_LA_PAGINA;
+/** Lo que se usa de verdad de la página de la de C. */
+export const USADOS = 184;
+function laPagina({ llena }: Estado, luz: Luz): readonly Solido[] {
+  const [medio, largo] = hastaAbajo('pagina');
+  const suelo = 0.25;
+  /** Un trozo que empieza en un byte, con lo que mide escrito a su derecha. */
+  const trozo = (
+    id: string,
+    [desde, bytes]: readonly [number, number],
+    alto: number,
+    texto: string,
+    mas: Mas = {},
+  ): Solido => {
+    const ancho = loQueMiden(bytes);
+    return enElPlano(
+      id,
+      'escala',
+      'pagina',
+      [loQueMiden(desde) + ancho / 2 - DE_LA_PAGINA / 2, medio, suelo],
+      [ancho, alto, largo - 0.2],
+      'oro',
+      {
+        ...mas,
+        ...(texto !== '' && {
+          impresos: [letra(texto, ROTULO, [(ancho - loQueMide(texto, ROTULO)) / 2, 0])],
+        }),
+      },
+    );
+  };
+  const todas = (de: 'java' | 'python'): readonly Solido[] => {
+    const cuantas = Math.floor(BYTES.pila / BYTES[de]);
+    return Array.from({ length: cuantas }, (_, i) =>
+      trozo(`llena/${de}/${String(i)}`, [i * BYTES[de], BYTES[de]], 0.5, String(BYTES[de]), {
+        tono: i % 2 === 0 ? 0 : -0.18,
+        luz: luz('llena') * 0.3,
+      }),
+    );
+  };
+  const lleva: Readonly<Record<Manera | 'ninguna', () => readonly Solido[]>> = {
+    // Una encima de otra, desde el mismo borde.
+    ninguna: () => [
+      trozo('empezada/java', [0, BYTES.java], 0.25, String(BYTES.java)),
+      trozo('empezada/python', [0, BYTES.python], 0.5, String(BYTES.python), { tono: 0.12 }),
+      trozo('empezada/mano', [0, BYTES.mano], 0.8, '', { tono: 0.25 }),
+    ],
+    pila: () => [trozo('llena/pila', [0, USADOS], 0.5, '', { luz: luz('llena') })],
+    java: () => todas('java'),
+    python: () => todas('python'),
+    mano: () => {
+      const paso = loQueMiden(BYTES.mano);
+      const primera = trozo('llena/mano', [0, BYTES.mano], 0.5, '', { luz: luz('llena') * 0.3 });
+      return [
+        {
+          ...primera,
+          ...(primera.forma === 'caja' && { mide: [paso * 0.7, 0.5, largo - 0.2] }),
+          copias: { cuantas: [BYTES.pila / BYTES.mano, 1, 1], paso: [paso, 0, 0] },
+        },
+      ];
+    },
+  };
+  const texto = `${String(BYTES.pila)} bytes`;
+  return [
+    enElPlano('pagina', 'escala', 'pagina', [0, medio, 0], [DE_LA_PAGINA, suelo, largo], 'silicio', {
+      impresos: [
+        {
+          ...letra(texto, ROTULO, [(DE_LA_PAGINA - loQueMide(texto, ROTULO)) / 2, 0]),
+          ...CLARO,
+        },
+      ],
+    }),
+    ...lleva[llena ?? 'ninguna'](),
+  ];
+}
+
+/* ---- Todo junto ---- */
+
+const solidosDe = (estado: Estado): readonly Solido[] => {
+  const luz = luzDe(estado);
+  return [
+    ...laMesa,
+    ...elPrograma(luz),
+    ...laPilaDelHilo(estado, luz),
+    ...laDeC(estado, luz),
+    ...elPuntero(estado, luz),
+    ...laDeJava(estado, luz),
+    ...laDePython(estado, luz),
+    ...laEscritaAMano(estado, luz),
+    ...laPagina(estado, luz),
+  ];
+};
+const { pose } = conCamara(solidosDe(REPOSO), { grados: -8, altura: 42 });
 export const montaje = (estado: Estado): Montaje => ({ metros: 1e-2, pose, solidos: solidosDe(estado) });
+export { CUERPO };

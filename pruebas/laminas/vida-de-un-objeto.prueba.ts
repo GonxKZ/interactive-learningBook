@@ -112,6 +112,13 @@ describe('lo que se pierde', () => {
   });
 });
 
+describe('con un puntero nulo', () => {
+  it('se lee en las propias operaciones que no se destruye ni se libera nada', () => {
+    expect(salidaDe(raras, 'nulo')).toContain('no ha pasado nada');
+    expect(escrito(alFinal('un-puntero-nulo'))).toEqual(expect.arrayContaining(['no destruye', 'no libera']));
+  });
+});
+
 describe('cuando no hay sitio', () => {
   it('`new` lanza, y con `std::nothrow` da un puntero nulo', () => {
     const salida = salidaDe(sinMemoria, 'ejecutar');

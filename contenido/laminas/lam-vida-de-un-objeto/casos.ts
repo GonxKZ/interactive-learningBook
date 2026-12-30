@@ -221,7 +221,7 @@ const variable = (van: number, mira: string): Estado => {
 const estatica = (van: number, mira: string): Estado => {
   const { trozos, columnas, ...resto } = vida(van, mira, {
     palabras: ['antes de main', van >= DESTRUIDA ? 'después de main' : ''],
-    letreros: { pide: ['ya está', 'en .bss'], libera: ['acaba', 'el proceso'] },
+    letreros: { pide: ['ya está', 'con ceros'], libera: ['acaba', 'el proceso'] },
   });
   return {
     ...resto,
@@ -469,7 +469,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     {
       mira: 'delete',
       palabras: ['p = nullptr', 'delete p'],
-      letreros: {},
+      letreros: { destruye: ['no destruye', 'nada'], libera: ['no libera', 'nada'] },
       filos: [],
       miembros: ['int x_', 'int v_'],
       sitios: [],

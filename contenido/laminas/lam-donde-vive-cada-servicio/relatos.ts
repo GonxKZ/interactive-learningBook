@@ -861,7 +861,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El dueño puede dejar que lo use otro',
         parrafos: [
-          'El 3 es del otro programa, y es él el que decide si [te da permiso](caso:pedir-un-bloque-ajeno) para leerlo. El núcleo lo apunta al lado de su nombre, y no opina.{engler §3.2, p. 5}',
+          'El 3 es del otro programa, y decide él si [te da permiso](caso:pedir-un-bloque-ajeno) para leerlo. El núcleo lo apunta al lado de su nombre, y no opina.{engler §3.2, p. 5}',
         ],
       },
       {

@@ -308,8 +308,15 @@ class RayosX extends HTMLElement {
   #probarImpreso(): Impreso | null {
     const pagina = this.#pagina;
     return probar(this, ({ mesa, fuente, fondo, tiras, pie }) => {
+      // La copia viene como quedó la figura la última vez. Lo que se eligió entonces no puede contar en lo que mide ahora.
       tiras.style.height = '';
+      mesa.removeAttribute('data-suelta');
+      const [todo, sinCodigo] = [
+        [fuente, fondo, pie],
+        [fondo, pie],
+      ];
       const caben = (juntos: readonly HTMLElement[], hueco: string): number => {
+        mesa.toggleAttribute('data-partida', juntos !== todo);
         mesa.style.setProperty('--hueco', hueco);
         mesa.toggleAttribute('data-apretada', hueco === HUECO_APRETADO);
         for (let tope = this.#tope; tope > 0; tope--) {
@@ -319,10 +326,6 @@ class RayosX extends HTMLElement {
         return 0;
       };
       // Antes de separar el código, las hojas se arriman. Y antes de separar la frase, se aprietan.
-      const [todo, sinCodigo] = [
-        [fuente, fondo, pie],
-        [fondo, pie],
-      ];
       const maneras = [
         ...[todo, sinCodigo].flatMap((juntos) =>
           [this.#hueco, HUECO_JUSTO].map((hueco) => ({ juntos, hueco })),

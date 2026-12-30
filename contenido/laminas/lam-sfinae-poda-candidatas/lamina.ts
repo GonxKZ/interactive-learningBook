@@ -116,6 +116,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: '`Envoltorio<int>`, una clase que no estaba hecha.',
       porQue: 'Hasta que no se rellena no se sabe qué es su `tipo`.',
+      sinElla: 'No se sabría qué devuelve `envolver`.',
       cita: { recurso: CPP23, lugar: '§13.10.3.1, nota 6' },
     },
     {

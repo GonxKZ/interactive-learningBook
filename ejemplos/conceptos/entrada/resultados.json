@@ -1,0 +1,214 @@
+{
+  "id": "conceptos/entrada",
+  "huella": "4ded4e8010477a5b2c2fd1bfd261eb2921b42ef286db9130850d698bf913c965",
+  "huellas": {
+    "manifiesto": "a60c7e53dce4189795827ffc9458d53e4127ce7ea88d7c61999000f0fc9ab07a",
+    "archivos": [
+      {
+        "nombre": "situaciones.cpp",
+        "huella": "abf8b99f7fc2e302b5d3f079f90bc23759da0753d5cf18c0fe12cb1609915216"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:50:15.549Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:76:10: error: no matching function for call to ‘total(std::vector<Compra>&)’\n   76 |     total(compras);\n      |     ~~~~~^~~~~~~~~\nsituaciones.cpp:76:10: note: there is 1 candidate\nsituaciones.cpp:43:3: note: candidate 1: ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&)’\n   43 | T total(std::vector<T> const& v) {\n      |   ^~~~~\nsituaciones.cpp:43:3: note: template argument deduction/substitution failed:\nsituaciones.cpp:43:3: note: constraints not satisfied\nsituaciones.cpp: In substitution of ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&) [with T = Compra]’:\nsituaciones.cpp:76:10:   required from here\n   76 |     total(compras);\n      |     ~~~~~^~~~~~~~~\nsituaciones.cpp:33:9:   required for the satisfaction of ‘Sumable<T>’ [with T = Compra]\nsituaciones.cpp:33:19:   in requirements with ‘T a’, ‘T b’ [with T = Compra]\nsituaciones.cpp:34:9: note: the required expression ‘(a + b)’ is invalid\n   34 |     { a + b } -> std::same_as<T>;\n      |       ~~^~~\ncc1plus: note: set ‘-fconcepts-diagnostics-depth=’ to at least 2 for more detail\n"
+    },
+    {
+      "id": "compras-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:76:5: error: no matching function for call to 'total'\n   76 |     total(compras);\n      |     ^~~~~\nsituaciones.cpp:43:3: note: candidate template ignored: constraints not satisfied [with T = Compra]\n   43 | T total(std::vector<T> const& v) {\n      |   ^\nsituaciones.cpp:41:11: note: because 'Compra' does not satisfy 'Sumable'\n   41 | template <Sumable T>\n      |           ^\nsituaciones.cpp:34:9: note: because 'a + b' would be invalid: invalid operands to binary expression ('Compra' and 'Compra')\n   34 |     { a + b } -> std::same_as<T>;\n      |         ^\n1 error generated.\n"
+    },
+    {
+      "id": "enteros",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DENTEROS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37\n",
+      "errores": ""
+    },
+    {
+      "id": "enteros-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DENTEROS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37\n",
+      "errores": ""
+    },
+    {
+      "id": "textos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DTEXTOS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AnaLuis\n",
+      "errores": ""
+    },
+    {
+      "id": "textos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DTEXTOS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AnaLuis\n",
+      "errores": ""
+    },
+    {
+      "id": "punteros",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPUNTEROS situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:67:10: error: no matching function for call to ‘total(std::vector<int*>&)’\n   67 |     total(punteros);\n      |     ~~~~~^~~~~~~~~~\nsituaciones.cpp:67:10: note: there is 1 candidate\nsituaciones.cpp:43:3: note: candidate 1: ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&)’\n   43 | T total(std::vector<T> const& v) {\n      |   ^~~~~\nsituaciones.cpp:43:3: note: template argument deduction/substitution failed:\nsituaciones.cpp:43:3: note: constraints not satisfied\nsituaciones.cpp: In substitution of ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&) [with T = int*]’:\nsituaciones.cpp:67:10:   required from here\n   67 |     total(punteros);\n      |     ~~~~~^~~~~~~~~~\nsituaciones.cpp:33:9:   required for the satisfaction of ‘Sumable<T>’ [with T = int*]\nsituaciones.cpp:33:19:   in requirements with ‘T a’, ‘T b’ [with T = int*]\nsituaciones.cpp:34:9: note: the required expression ‘(a + b)’ is invalid\n   34 |     { a + b } -> std::same_as<T>;\n      |       ~~^~~\ncc1plus: note: set ‘-fconcepts-diagnostics-depth=’ to at least 2 for more detail\n"
+    },
+    {
+      "id": "punteros-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPUNTEROS situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:67:5: error: no matching function for call to 'total'\n   67 |     total(punteros);\n      |     ^~~~~\nsituaciones.cpp:43:3: note: candidate template ignored: constraints not satisfied [with T = int *]\n   43 | T total(std::vector<T> const& v) {\n      |   ^\nsituaciones.cpp:41:11: note: because 'int *' does not satisfy 'Sumable'\n   41 | template <Sumable T>\n      |           ^\nsituaciones.cpp:34:9: note: because 'a + b' would be invalid: invalid operands to binary expression ('int *' and 'int *')\n   34 |     { a + b } -> std::same_as<T>;\n      |         ^\n1 error generated.\n"
+    },
+    {
+      "id": "cortos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTOS situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:60:29: error: no matching function for call to ‘total(std::vector<short int>&)’\n   60 |     std::println(\"{}\", total(cortos));\n      |                        ~~~~~^~~~~~~~\nsituaciones.cpp:60:29: note: there is 1 candidate\nsituaciones.cpp:43:3: note: candidate 1: ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&)’\n   43 | T total(std::vector<T> const& v) {\n      |   ^~~~~\nsituaciones.cpp:43:3: note: template argument deduction/substitution failed:\nsituaciones.cpp:43:3: note: constraints not satisfied\nsituaciones.cpp: In substitution of ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&) [with T = short int]’:\nsituaciones.cpp:60:29:   required from here\n   60 |     std::println(\"{}\", total(cortos));\n      |                        ~~~~~^~~~~~~~\nsituaciones.cpp:33:9:   required for the satisfaction of ‘Sumable<T>’ [with T = short int]\nsituaciones.cpp:33:19:   in requirements with ‘T a’, ‘T b’ [with T = short int]\nsituaciones.cpp:34:9: note: ‘(a + b)’ does not satisfy return-type-requirement\n   34 |     { a + b } -> std::same_as<T>;\n      |       ~~^~~\ncc1plus: note: set ‘-fconcepts-diagnostics-depth=’ to at least 2 for more detail\n"
+    },
+    {
+      "id": "cortos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTOS situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:60:24: error: no matching function for call to 'total'\n   60 |     std::println(\"{}\", total(cortos));\n      |                        ^~~~~\nsituaciones.cpp:43:3: note: candidate template ignored: constraints not satisfied [with T = short]\n   43 | T total(std::vector<T> const& v) {\n      |   ^\nsituaciones.cpp:41:11: note: because 'short' does not satisfy 'Sumable'\n   41 | template <Sumable T>\n      |           ^\nsituaciones.cpp:34:18: note: because type constraint 'std::same_as<int, short>' was not satisfied:\n   34 |     { a + b } -> std::same_as<T>;\n      |                  ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/concepts:65:9: note: because '__detail::__same_as<int, short>' evaluated to false\n   65 |       = __detail::__same_as<_Tp, _Up> && __detail::__same_as<_Up, _Tp>;\n      |         ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/concepts:59:27: note: because 'std::is_same_v<int, short>' evaluated to false\n   59 |       concept __same_as = std::is_same_v<_Tp, _Up>;\n      |                           ^\n1 error generated.\n"
+    },
+    {
+      "id": "cortos-sin-concepto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTOS -DSIN_CONCEPTO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37\n",
+      "errores": ""
+    },
+    {
+      "id": "cortos-sin-concepto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTOS -DSIN_CONCEPTO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-concepto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_CONCEPTO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In instantiation of ‘T total(const std::vector<T>&) [with T = Compra]’:\nsituaciones.cpp:76:10:   required from here\n   76 |     total(compras);\n      |     ~~~~~^~~~~~~~~\nsituaciones.cpp:45:40: error: no match for ‘operator+’ (operand types are ‘Compra’ and ‘const Compra’)\n   45 |     for (T const& uno : v) suma = suma + uno;\n      |                                   ~~~~~^~~~~\nsituaciones.cpp:45:40: note: there are 2 candidates\nsituaciones.cpp:24:6: note: candidate 1: ‘Bote operator+(Bote&, Bote&)’\n   24 | Bote operator+(Bote& a, Bote& b) {\n      |      ^~~~~~~~\nsituaciones.cpp:24:22: note: no known conversion for argument 1 from ‘Compra’ to ‘Bote&’\n   24 | Bote operator+(Bote& a, Bote& b) {\n      |                ~~~~~~^\nsituaciones.cpp:18:8: note: candidate 2: ‘Medida operator+(Medida, Medida)’\n   18 | Medida operator+(Medida a, Medida b) { return Medida(a.cm + b.cm); }\n      |        ^~~~~~~~\nsituaciones.cpp:18:25: note: no known conversion for argument 1 from ‘Compra’ to ‘Medida’\n   18 | Medida operator+(Medida a, Medida b) { return Medida(a.cm + b.cm); }\n      |                  ~~~~~~~^\n"
+    },
+    {
+      "id": "sin-concepto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_CONCEPTO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:45:40: error: invalid operands to binary expression ('Compra' and 'const Compra')\n   45 |     for (T const& uno : v) suma = suma + uno;\n      |                                   ~~~~ ^ ~~~\nsituaciones.cpp:76:5: note: in instantiation of function template specialization 'total<Compra>' requested here\n   76 |     total(compras);\n      |     ^\nsituaciones.cpp:18:8: note: candidate function not viable: no known conversion from 'Compra' to 'Medida' for 1st argument\n   18 | Medida operator+(Medida a, Medida b) { return Medida(a.cm + b.cm); }\n      |        ^         ~~~~~~~~\nsituaciones.cpp:24:6: note: candidate function not viable: no known conversion from 'Compra' to 'Bote &' for 1st argument\n   24 | Bote operator+(Bote& a, Bote& b) {\n      |      ^         ~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "nada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNADA situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In instantiation of ‘T total(const std::vector<T>&) [with T = Compra]’:\nsituaciones.cpp:76:10:   required from here\n   76 |     total(compras);\n      |     ~~~~~^~~~~~~~~\nsituaciones.cpp:45:40: error: no match for ‘operator+’ (operand types are ‘Compra’ and ‘const Compra’)\n   45 |     for (T const& uno : v) suma = suma + uno;\n      |                                   ~~~~~^~~~~\nsituaciones.cpp:45:40: note: there are 2 candidates\nsituaciones.cpp:24:6: note: candidate 1: ‘Bote operator+(Bote&, Bote&)’\n   24 | Bote operator+(Bote& a, Bote& b) {\n      |      ^~~~~~~~\nsituaciones.cpp:24:22: note: no known conversion for argument 1 from ‘Compra’ to ‘Bote&’\n   24 | Bote operator+(Bote& a, Bote& b) {\n      |                ~~~~~~^\nsituaciones.cpp:18:8: note: candidate 2: ‘Medida operator+(Medida, Medida)’\n   18 | Medida operator+(Medida a, Medida b) { return Medida(a.cm + b.cm); }\n      |        ^~~~~~~~\nsituaciones.cpp:18:25: note: no known conversion for argument 1 from ‘Compra’ to ‘Medida’\n   18 | Medida operator+(Medida a, Medida b) { return Medida(a.cm + b.cm); }\n      |                  ~~~~~~~^\n"
+    },
+    {
+      "id": "nada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNADA situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:45:40: error: invalid operands to binary expression ('Compra' and 'const Compra')\n   45 |     for (T const& uno : v) suma = suma + uno;\n      |                                   ~~~~ ^ ~~~\nsituaciones.cpp:76:5: note: in instantiation of function template specialization 'total<Compra>' requested here\n   76 |     total(compras);\n      |     ^\nsituaciones.cpp:18:8: note: candidate function not viable: no known conversion from 'Compra' to 'Medida' for 1st argument\n   18 | Medida operator+(Medida a, Medida b) { return Medida(a.cm + b.cm); }\n      |        ^         ~~~~~~~~\nsituaciones.cpp:24:6: note: candidate function not viable: no known conversion from 'Compra' to 'Bote &' for 1st argument\n   24 | Bote operator+(Bote& a, Bote& b) {\n      |      ^         ~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "otra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DOTRA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 cosas que no se suman\n",
+      "errores": ""
+    },
+    {
+      "id": "otra-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DOTRA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 cosas que no se suman\n",
+      "errores": ""
+    },
+    {
+      "id": "otra-enteros",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DENTEROS -DOTRA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37\n",
+      "errores": ""
+    },
+    {
+      "id": "otra-enteros-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DENTEROS -DOTRA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37\n",
+      "errores": ""
+    },
+    {
+      "id": "medidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEDIDAS situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In instantiation of ‘T total(const std::vector<T>&) [with T = Medida]’:\nsituaciones.cpp:70:10:   required from here\n   70 |     total(medidas);\n      |     ~~~~~^~~~~~~~~\nsituaciones.cpp:44:7: error: no matching function for call to ‘Medida::Medida(<brace-enclosed initializer list>)’\n   44 |     T suma{};\n      |       ^~~~\nsituaciones.cpp:44:7: note: there are 3 candidates\nsituaciones.cpp:15:14: note: candidate 1: ‘Medida::Medida(int)’\n   15 |     explicit Medida(int cuantos) : cm(cuantos) {}\n      |              ^~~~~~\nsituaciones.cpp:15:14: note: candidate expects 1 argument, 0 provided\nsituaciones.cpp:14:8: note: candidate 2: ‘constexpr Medida::Medida(const Medida&)’\n   14 | struct Medida {\n      |        ^~~~~~\nsituaciones.cpp:14:8: note: candidate expects 1 argument, 0 provided\nsituaciones.cpp:14:8: note: candidate 3: ‘constexpr Medida::Medida(Medida&&)’\nsituaciones.cpp:14:8: note: candidate expects 1 argument, 0 provided\n"
+    },
+    {
+      "id": "medidas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEDIDAS situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:44:7: error: no matching constructor for initialization of 'Medida'\n   44 |     T suma{};\n      |       ^   ~~\nsituaciones.cpp:70:5: note: in instantiation of function template specialization 'total<Medida>' requested here\n   70 |     total(medidas);\n      |     ^\nsituaciones.cpp:15:14: note: candidate constructor not viable: requires single argument 'cuantos', but no arguments were provided\n   15 |     explicit Medida(int cuantos) : cm(cuantos) {}\n      |              ^      ~~~~~~~~~~~\nsituaciones.cpp:14:8: note: candidate constructor (the implicit copy constructor) not viable: requires 1 argument, but 0 were provided\n   14 | struct Medida {\n      |        ^~~~~~\nsituaciones.cpp:14:8: note: candidate constructor (the implicit move constructor) not viable: requires 1 argument, but 0 were provided\n   14 | struct Medida {\n      |        ^~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "botes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBOTES situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In instantiation of ‘T total(const std::vector<T>&) [with T = Bote]’:\nsituaciones.cpp:73:10:   required from here\n   73 |     total(botes);\n      |     ~~~~~^~~~~~~\nsituaciones.cpp:45:40: error: binding reference of type ‘Bote&’ to ‘const Bote’ discards qualifiers\n   45 |     for (T const& uno : v) suma = suma + uno;\n      |                                   ~~~~~^~~~~\nsituaciones.cpp:24:31: note: initializing argument 2 of ‘Bote operator+(Bote&, Bote&)’\n   24 | Bote operator+(Bote& a, Bote& b) {\n      |                         ~~~~~~^\n"
+    },
+    {
+      "id": "botes-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBOTES situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:45:40: error: invalid operands to binary expression ('Bote' and 'const Bote')\n   45 |     for (T const& uno : v) suma = suma + uno;\n      |                                   ~~~~ ^ ~~~\nsituaciones.cpp:73:5: note: in instantiation of function template specialization 'total<Bote>' requested here\n   73 |     total(botes);\n      |     ^\nsituaciones.cpp:24:6: note: candidate function not viable: 2nd argument ('const Bote') would lose const qualifier\n   24 | Bote operator+(Bote& a, Bote& b) {\n      |      ^                  ~~~~~~~\nsituaciones.cpp:18:8: note: candidate function not viable: no known conversion from 'Bote' to 'Medida' for 1st argument\n   18 | Medida operator+(Medida a, Medida b) { return Medida(a.cm + b.cm); }\n      |        ^         ~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

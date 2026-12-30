@@ -110,8 +110,8 @@ const BAJA_HASTA = 0x7f0;
 /** Lo que hay escrito va al fondo de la hoja. Delante queda sitio para el número de la página. */
 const ESCRITO = { z: PAGINAS_Z - 0.65, fondo: 2.5, alto: 0.5, sobre: 0.15 } as const;
 const PILA = { material: 'cobre', tono: 0.2 } as const;
-/** Lo que mide de hondo el letrero que lleva encima un bloque, y su grosor. Si el bloque es estrecho, sobresale hasta aquí. */
-const LETRERO = { fondo: 1.15, grosor: 0.1, ancho: 2.6 } as const;
+/** El letrero que lleva encima un bloque. Si el bloque es más estrecho que `ancho`, el letrero asoma por la izquierda. */
+const LETRERO = { fondo: 1.15, grosor: 0.1, ancho: 2.4, margen: 0.1 } as const;
 
 interface Bloque extends Mas {
   readonly id: string;
@@ -127,12 +127,14 @@ function conNombre({ id, pieza, en, mide, material, pone, ...mas }: Bloque): rea
   const suyo = caja(id, pieza, en, mide, material, mas);
   if (pone === '') return [suyo];
   const [[x, y, z], [ancho, alto]] = [en, mide];
-  const cuerpo = Math.min(0.95, (Math.max(ancho, LETRERO.ancho) - 0.2) / anchoDeLetra(pone, 1));
+  const cuerpo = Math.min(0.95, (Math.max(ancho, LETRERO.ancho) - LETRERO.margen) / anchoDeLetra(pone, 1));
+  const suAncho = anchoDeLetra(pone, cuerpo) + LETRERO.margen;
+  // A la derecha de `caja` pasan cosas en casi todos los casos, y ahí no puede taparlas.
   const nombre = caja(
     `${id}/nombre`,
     pieza,
-    [x, y + alto, z + LETRERO.fondo / 2],
-    [anchoDeLetra(pone, cuerpo) + 0.2, LETRERO.grosor, LETRERO.fondo],
+    [Math.min(x, x + ancho / 2 - 0.2 - suAncho / 2), y + alto, z + LETRERO.fondo / 2],
+    [suAncho, LETRERO.grosor, LETRERO.fondo],
     'papel',
     { ...mas, tono: 0, impresos: [letra(pone, cuerpo)] },
   );
@@ -209,7 +211,7 @@ function paginas({ paginas: puestas, nuevas, pila, quietas }: EstadoDeLasDos): r
           {
             luz: nueva ? 0.6 : 0,
             impresos: [
-              letra(`pág. ${EN_LA[una]}`, 1.04, [0, 1.35], { letra: 'interfaz' }),
+              letra(`pág. ${EN_LA[una]}`, 1.12, [0, 1.33], { letra: 'interfaz' }),
               // La que Linux añade a la pila más tarde llega a cero. A las otras las llena él al empezar.
               ...(nueva && una === 'e' ? [letra('ceros', 1.1, [0, -0.3], { letra: 'interfaz' })] : []),
             ],

@@ -86,11 +86,13 @@ En el dibujo está el mismo grupo de antes, y cada clave va en una caja tapada. 
 
 <Lamina id="lam-swisstable-grupo-de-control" recorrido="acierto" />
 
-Con la 7, una. Con la 13, ninguna. Para descartar once claves han bastado dos comparaciones de dieciséis bytes, una con su H2 y otra con `80`, el byte de las vacías. Cada comparación son los tres pasos de arriba, y se reconocen en las instrucciones que genera el compilador.
+Cada comparación con el grupo entero son los tres pasos de arriba, y se reconocen en las instrucciones que genera el compilador.
 
 <RayosX id="rx-swisstable-coincidencia-h2" />
 
 Comparar y juntar son una instrucción cada uno. Copiar el byte cuesta más con el x86-64 básico, que no sabe hacerlo de una vez y lo hace en tres pasos, con dos copias, con cuatro y con dieciséis. AVX2 trae una instrucción para eso. De todas formas la copia se hace una vez por búsqueda.
+
+Al buscar la 13 en la lámina no hay que destapar ninguna caja. Para descartar las once claves bastan dos comparaciones de dieciséis bytes, una con su H2 y otra con `80`, el byte de las vacías.
 
 Falta recorrer la máscara. Lo normal es que tenga un uno o ninguno, y un bucle de dieciséis vueltas sería tirar el tiempo que se acaba de ganar. Hay un truco que va de uno en uno. Avanza y fíjate en cómo cambia `mascara`.
 

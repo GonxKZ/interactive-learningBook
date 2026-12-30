@@ -62,7 +62,6 @@ const SIN_CONTAR = [
   'lam-carrera-con-un-manejador',
   'lam-carriles-y-mascaras',
   'lam-carrito-que-resucita',
-  'lam-cauce-de-quake',
   'lam-cauce-dirigido-por-gpu',
   'lam-cauce-grafico',
   'lam-celda-cons-en-la-ibm-704',

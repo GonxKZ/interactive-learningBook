@@ -463,11 +463,11 @@ Con la plaza de antes se puede ver sin ningún juego. La lista de columnas escri
 
 <Desarrolla tema="precio-del-preproceso" />
 
-Ya está el recorrido entero:
+Quake hace una parte del trabajo una sola vez, cuando se prepara el nivel, y la otra en cada imagen. En un nivel de seis salas caben las dos en una mesa. Sigue primero una imagen de principio a fin y mira el cartel de delante, donde se van contando los polígonos que quedan de los 40 que hay. Luego gira, anda, cierra la puerta y, al final, abre un paso en la pared del salón. ¿Qué piezas cambian en cada caso, y cuáles no se tocan hasta que se mueve la pared?
 
 <Lamina id="lam-cauce-de-quake" />
 
-El grupo de la izquierda no lo ve el jugador, y lo sufría quien hacía los niveles. Calcular lo visible en uno de Quake tardaba entre 10 y 30 minutos en un ordenador con cuatro procesadores Alpha, y en Quake 2, con una luz más elaborada, hasta una hora. Mover una pared y ver cómo queda costaba eso, y el propio Carmack dudaba de si no se habían pasado <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ The Potentially Visible Set (PVS)" />.
+Al girar, al andar y al cerrar la puerta, el árbol, las listas y la luz se quedan como estaban. Para abrir el paso hay que volver a hacer las tres cosas, y mientras faltan las listas cuentan como visibles las nueve hojas, se mire desde donde se mire. Quien juega no lo nota, porque recibe el nivel acabado. Quien lo está construyendo, sí. Calcular lo visible en uno de Quake tardaba entre 10 y 30 minutos en un ordenador con cuatro procesadores Alpha, y en Quake 2, con una luz más elaborada, hasta una hora. Mover una pared y ver cómo queda costaba eso, y el propio Carmack dudaba de si no se habían pasado <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ The Potentially Visible Set (PVS)" />.
 
 <Comparativa id="tab-que-se-calcula-antes" titulo="Qué se hace antes y qué se pierde por ello">
 

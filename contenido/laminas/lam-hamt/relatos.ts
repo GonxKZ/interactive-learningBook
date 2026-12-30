@@ -32,13 +32,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Lo que se le pide',
         parrafos: [
           'Robert Nystrom lo deja en tres condiciones. Si la palabra es la misma, el número también, porque con otro se bajaría por otra rama y no se encontraría lo que está guardado. Tiene que repartir las palabras sin que se amontonen en unas pocas ramas. Y tiene que ser rápido, ya que todo lo que se hace con el árbol empieza por él.{nystrom §20.3}',
-          '[Prueba con uno que da siempre 7](caso:el-mismo-para-todas) y verás lo que pasa cuando no reparte.',
+          '[Prueba con uno que da siempre 7](caso:el-mismo-para-todas) y mira dónde acaban todas.',
         ],
       },
       {
         titulo: 'El de Python cambia cada vez que se abre',
         parrafos: [
-          'Si escribes `hash("silla")` en dos terminales salen dos números distintos, aunque en cada una sea siempre el mismo mientras no la cierres. A los textos les mezcla un número al azar,{datos `object.__hash__`} y el motivo está en [la fila de parejas](iguales). Con ese hash, esta página diría una cosa hoy y otra mañana. En `crc32` no hay nada de azar, y «silla» da 2 353 959 594 en cualquier ordenador.',
+          'Abre Python en dos terminales y escribe `hash("silla")` en cada una. Salen dos números distintos, aunque en cada una sea siempre el mismo mientras no salgas de Python. A los textos les mezcla un número al azar,{datos `object.__hash__`} y el motivo está en [la fila de parejas](iguales). Con ese hash, esta página diría una cosa hoy y otra mañana. En `crc32` no hay nada de azar, y «silla» da 2 353 959 594 en cualquier ordenador.',
         ],
       },
     ],
@@ -48,7 +48,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Para empezar, de los 32 bits solo se usan estos. El último vale 1, el que tiene a su izquierda, 2, y los otros tres, 4, 8 y 16. Los de «silla» son 01010, así que se suman el 8 y el 2 y sale la rama 10. Con los cinco a 0 saldría la 0, y con los cinco a 1, la 31.',
+          'Para empezar, de los 32 bits solo se usan estos. El último vale 1 y, hacia la izquierda, los demás valen 2, 4, 8 y 16. Los de «silla» son 01010, así que se suman el 8 y el 2 y sale la rama 10. Con los cinco a 0 saldría la 0, y con los cinco a 1, la 31.',
           'Es todo lo que la raíz llega a saber de la palabra. Con ese número se mira [un bit del mapa](mapa), y si la rama existe, se sigue por ella.',
         ],
       },
@@ -61,7 +61,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Coincidir es fácil',
         parrafos: [
-          '[Busca «pantalla»](caso:buscar-pantalla), que acaba en los mismos cinco bits que «silla». Con tantas ramas para elegir parece mala suerte, pero pasa enseguida, como con los cumpleaños en una clase,{nystrom §20.2} y al poner siete palabras en un árbol vacío ya es algo más probable que dos compartan rama que lo contrario.',
+          '[Busca «pantalla»](caso:buscar-pantalla), que acaba en los mismos cinco bits que «silla». Con tantas ramas para elegir parece mala suerte, pero pasa enseguida.{nystrom §20.2} En una clase de veintitrés personas ya es más probable que dos cumplan años el mismo día que lo contrario. Aquí hay treinta y dos ramas en lugar de 365 días, y basta con siete palabras.',
         ],
       },
       {
@@ -84,7 +84,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Y si vuelven a coincidir',
         parrafos: [
           'Se pasa a los cinco de después. [«mesa» y «mancha»](caso:buscar-mancha) van las dos por la 18 y luego por la 23, y en el tercer grupo una tiene un 0 y la otra un 9. Cada vez es más raro. Con un hash que reparta bien, dos palabras comparten el primer grupo una vez de cada 32, los dos primeros, una de cada 1024, y los tres primeros, una de cada 32 768.',
-          'Por eso en un árbol de cien mil claves se miran casi siempre cuatro grupos, y los otros doce bits del hash no llegan a usarse.',
+          'Por eso, en un árbol de cien mil claves, con cuatro grupos basta en nueve de cada diez búsquedas, y los otros doce bits del hash no llegan a usarse.',
         ],
       },
       {
@@ -113,7 +113,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Para cada cambio se hace otra',
         parrafos: [
           '[Pon «plato»](caso:meter-plato). Va por la rama 5, que estaba libre, y hace falta un hueco más. A la raíz que hay no se le añade, porque puede que alguien la esté usando, así que se hace otra con cinco huecos, en la que se copia lo que había en los cuatro y se pone «plato» en el suyo.',
-          '[Con «taza»](caso:meter-taza) los huecos siguen siendo cuatro, pero uno tiene que llevar a un nodo nuevo, y eso también obliga a hacer otra raíz. Cualquier cambio, por abajo que ocurra, acaba subiendo hasta aquí.',
+          '[Con «taza»](caso:meter-taza) los huecos siguen siendo cuatro, pero uno tiene que llevar a un nodo nuevo, y eso también obliga a hacer otra raíz. Cualquier cambio, por muy abajo que ocurra, acaba subiendo hasta aquí.',
         ],
       },
       {
@@ -125,7 +125,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que ocupa',
         parrafos: [
-          'En CPython, [la raíz de un árbol vacío](caso:arbol-vacio) son 48 bytes, y cada hueco añade 16, porque guarda dos direcciones, la de la clave y la del valor. Con cuatro palabras son 112, y con «plato», 128. La vacía no cambia al poner la primera palabra, así que puede servir para todos los árboles que empiecen, y CPython tiene una sola.',
+          'En CPython, [la raíz de un árbol vacío](caso:arbol-vacio) son 48 bytes. Allí la pareja va dentro del propio hueco, con la dirección de la clave y la del valor, y por eso cada uno añade 16. Con cuatro palabras son 112, y con «plato», 128. La vacía no cambia al poner la primera palabra, así que puede servir para todos los árboles que empiecen, y CPython tiene una sola.',
         ],
       },
     ],
@@ -152,9 +152,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Tres ciclos',
+        titulo: 'Contar unos cuesta muy poco',
         parrafos: [
-          'Es lo que tarda en estar listo, en un procesador de Intel, el resultado de la instrucción que cuenta los unos de un número. Casi todos los procesadores tienen una, y en Java se llega a ella con `Long.bitCount`.{contar p. 1} Antes hay que borrar los unos que no interesan, los de la izquierda, y de eso se encarga `mapa & (bit - 1)` en el programa del capítulo.',
+          'En un procesador de Intel, la instrucción que cuenta los unos de un número tiene listo el resultado en tres ciclos. Casi todos los procesadores tienen una, y en Java se llega a ella con `Long.bitCount`.{contar p. 1} Antes hay que borrar los unos que no interesan, los de la izquierda, y de eso se encarga `mapa & (bit - 1)` en el programa del capítulo.',
         ],
       },
       {
@@ -216,7 +216,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que se nota es bajar',
         parrafos: [
-          'Los nodos se crean en momentos distintos y acaban repartidos por la memoria, y Nystrom, que avisa de lo mismo al hablar de listas enlazadas, dice que a la caché no le sienta bien.{nystrom §20.2.1} Contar los unos de un mapa es rapidísimo, y lo que se paga al buscar es ir a por el siguiente nodo. Con cien mil claves hay que ir a por cuatro.',
+          'Los nodos se crean en momentos distintos y acaban repartidos por la memoria, y Nystrom, que avisa de lo mismo al hablar de listas enlazadas, dice que a la caché no le sienta bien.{nystrom §20.2.1} Contar los unos de un mapa es rapidísimo, y lo que se paga al buscar es ir a por el siguiente nodo. Con cien mil claves hay que ir a por unos cuatro.',
         ],
       },
     ],
@@ -227,7 +227,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Estas dos palabras tienen [los 32 bits iguales](caso:mismo-hash). Irían juntas por la rama 16, la 5, la 4, la 30, la 17, la 10 y la 3, y ahí se acaba el hash. Se guardan una detrás de otra en un nodo sin mapa, y para encontrar una hay que ir comparando claves hasta dar con ella. «descosido» sale a la primera, y «limosnador», a la segunda.',
-          'CPython no espera a gastar los siete grupos. Al poner la segunda ve que los dos hash son el mismo número, y hace la fila allí donde se han encontrado, que en este caso es la raíz.',
+          'CPython no espera a gastar los siete grupos. Al poner la segunda ve que los dos hash son el mismo número, y cuelga la fila del hueco en el que se han encontrado, que en este caso es de la raíz.',
         ],
       },
       {
@@ -289,7 +289,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos árboles por poco más que uno',
         parrafos: [
-          'Para tener el segundo solo han hecho falta [una pareja, un nodo y una raíz](caso:meter-taza). En CPython los dos nodos suman 192 bytes. Con cinco palabras no se gana mucho respecto a copiarlo todo, pero con cien mil cada versión nueva son cuatro nodos, y todo lo demás lo comparte con la anterior.',
+          'Para tener el segundo solo han hecho falta [una pareja, un nodo y una raíz](caso:meter-taza). En CPython los dos nodos suman 192 bytes. Con cinco palabras no se gana mucho respecto a copiarlo todo, pero con cien mil cada versión nueva son unos cuatro nodos, y todo lo demás lo comparte con la anterior.',
         ],
       },
       {

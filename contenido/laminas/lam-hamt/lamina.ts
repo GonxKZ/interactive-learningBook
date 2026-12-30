@@ -208,7 +208,7 @@ const lamina: Lamina = {
         {
           pieza: 'raiz',
           texto:
-            'Y otra raíz, que en ese hueco lleva el nodo nuevo. Lo que hay en los otros tres no se copia.',
+            'Y otra raíz, que en ese hueco lleva el nodo nuevo. Los otros tres llevan a las mismas parejas de siempre.',
         },
       ],
     },
@@ -332,7 +332,10 @@ const lamina: Lamina = {
       titulo: 'Quitar ramas hasta que vuelve el mapa',
       pasos: [
         { pieza: 'completo', texto: 'Con diecisiete ramas, la raíz es de las de treinta y dos huecos.' },
-        { pieza: 'completo', texto: 'Se quita el 16. Con dieciséis, la nueva es todavía de la misma clase.' },
+        {
+          pieza: 'completo',
+          texto: 'Se quita el 16. Con dieciséis ramas, la nueva es todavía de la misma clase.',
+        },
         {
           pieza: 'raiz',
           texto:

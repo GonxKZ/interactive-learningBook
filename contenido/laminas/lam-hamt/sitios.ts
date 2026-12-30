@@ -139,7 +139,8 @@ export const PUESTOS: Readonly<Record<Sitio, Puesto>> = {
     huecos: 4.6,
   },
   hijo: { ...DE_UN_NODO, pie: [-8.75, 2.4, -3.1] },
-  nieto: { ...DE_UN_NODO, pie: [8.6, 2.4, -3.1] },
+  // Algo más ancha, para que quepa el número de la rama 0, que está en el borde.
+  nieto: { ...DE_UN_NODO, pie: [8.6, 2.4, -3.1], ancho: 11.8 },
   antes: {
     pie: [6.3, 1, -1.7],
     ancho: 16.2,

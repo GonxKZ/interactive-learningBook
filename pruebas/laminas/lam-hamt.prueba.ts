@@ -407,6 +407,8 @@ describe('el dibujo', () => {
       for (const [rama, uno] of escritos) {
         expect(textoDe(uno)).toBe(String(rama));
         expect(uno.en[0]).toBeCloseTo(bits.get(rama)?.en[0] ?? NaN);
+        const tabla = elSolido(estado, `${sitio}/tabla`);
+        expect(derechaDe(uno), `la ${String(rama)} no se sale de la tabla`).toBeLessThan(derechaDe(tabla));
       }
     }
   });
@@ -696,11 +698,21 @@ describe('los números de los textos', () => {
   });
 
   it('de lo fácil que es coincidir con siete palabras', () => {
-    const distintas = (cuantas: number): number =>
-      Array.from({ length: cuantas }, (_, i) => (32 - i) / 32).reduce((suma, una) => suma * una, 1);
-    expect(distintas(6)).toBeGreaterThan(0.5);
-    expect(distintas(7)).toBeLessThan(0.5);
-    expect(seDice('primeros')).toContain('al poner siete palabras en un árbol vacío');
+    const distintas = (cuantas: number, entre: number): number =>
+      Array.from({ length: cuantas }, (_, i) => (entre - i) / entre).reduce((va, una) => va * una, 1);
+    expect(distintas(6, 32)).toBeGreaterThan(0.5);
+    expect(distintas(7, 32)).toBeLessThan(0.5);
+    expect(distintas(22, 365)).toBeGreaterThan(0.5);
+    expect(distintas(23, 365)).toBeLessThan(0.5);
+    expect(seDice('primeros')).toMatch(
+      /clase de veintitrés personas .+ 365 días, y basta con siete palabras/u,
+    );
+  });
+
+  it('de las búsquedas a las que les basta con cuatro grupos', () => {
+    // Que ninguna de las otras 99 999 tenga iguales los veinte primeros bits.
+    expect((1 - 2 ** -20) ** 99_999).toBeCloseTo(0.9, 1);
+    expect(seDice('segundos')).toContain('con cuatro grupos basta en nueve de cada diez búsquedas');
   });
 
   it('de «mesa», «taza» y «mancha» en cada grupo', () => {
@@ -722,11 +734,9 @@ describe('los números de los textos', () => {
     const [cuatro = 0] = bytesDe('cuatro palabras');
     const [conPlato = 0] = bytesDe('se pone plato');
     const [raiz = 0, abajo = 0] = bytesDe('se pone taza');
+    expect(seDice('raiz')).toContain(`son ${String(vacio)} bytes.`);
     expect(seDice('raiz')).toContain(
-      `son ${String(vacio)} bytes, y cada hueco añade ${String((cuatro - vacio) / 4)}`,
-    );
-    expect(seDice('raiz')).toContain(
-      `Con cuatro palabras son ${String(cuatro)}, y con «plato», ${String(conPlato)}.`,
+      `cada uno añade ${String((cuatro - vacio) / 4)}. Con cuatro palabras son ${String(cuatro)}, y con «plato», ${String(conPlato)}.`,
     );
     expect(seDice('hijo')).toContain(`de ${String(abajo)} bytes`);
     expect(seDice('antes')).toContain(`suman ${String(raiz + abajo)} bytes`);
@@ -752,6 +762,7 @@ describe('los números de los textos', () => {
     );
     expect(seDice('iguales')).toContain(`puede dar ${String(2 ** 32)} números`);
     expect((10_000 * 9999) / 2 / 1e6).toBeCloseTo(50, 1);
+    expect(seDice('iguales')).toMatch(/recibir diez mil .+ casi 50 millones de comparaciones/u);
   });
 
   it('de lo que contesta CPython cuando se vuelve a poner lo mismo, o no se guarda', () => {

@@ -2,7 +2,6 @@
 import { LADO } from './reparto.ts';
 
 export interface Colores {
-  readonly papel: string;
   readonly dato: string;
   readonly tinta: string;
 }
@@ -16,16 +15,18 @@ const CASILLAS = 6;
 export function pintarCaja(
   lienzo: CanvasRenderingContext2D,
   casillas: Float64Array,
-  { papel, dato, tinta }: Colores,
+  { dato, tinta }: Colores,
   sigue: { readonly cual: number; readonly camino: readonly Camino[] },
 ): void {
   const { width: ancho, height: alto } = lienzo.canvas;
   const escala = Math.min(ancho, alto) / LADO;
   const cuantas = casillas.length / CASILLAS;
-  // Lo de antes no se borra del todo: el rastro dice hacia dónde va cada una.
+  // Lo de antes no se borra del todo: el rastro dice hacia dónde va cada una. Se quita lo pintado en vez de poner papel
+  // encima, que al redondear acaba siendo de otro color: debajo se ve el de la hoja de estilos.
+  lienzo.globalCompositeOperation = 'destination-out';
   lienzo.globalAlpha = cuantas > 1 ? 0.35 : 0.15;
-  lienzo.fillStyle = papel;
   lienzo.fillRect(0, 0, ancho, alto);
+  lienzo.globalCompositeOperation = 'source-over';
   lienzo.globalAlpha = 1;
 
   const lado = Math.max(1, escala * (cuantas > 4000 ? 0.45 : cuantas > 200 ? 0.75 : 1.2));

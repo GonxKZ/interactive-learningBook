@@ -1,5 +1,6 @@
 /** Mantiene en marcha la caja de un taller: mueve las partículas, las pinta y cuenta lo que pasa. */
 import type { ProgramaComprobado } from '#dominio/lenguaje-l/analisis.ts';
+import { alCambiarDeTema } from '#ui/motor/ambiente.ts';
 import { masCercana, pintarCaja, type Camino, type Colores } from './pintar-caja.ts';
 import { LADO, repartirParticulas } from './reparto.ts';
 import { DT, simular, type Observacion, type Simulacion } from './simulacion.ts';
@@ -26,6 +27,7 @@ export class Controlador {
   private readonly alObservar: (observacion: Observacion) => void;
   private readonly vigiaDeTamano: ResizeObserver;
   private readonly vigiaDeVista: IntersectionObserver;
+  private readonly abierto = new AbortController();
   private simulacion: Simulacion | null = null;
   private partida = -1;
   private siguiendo = 0;
@@ -44,16 +46,21 @@ export class Controlador {
       this.medir();
     });
     this.vigiaDeTamano.observe(lienzo);
-    this.vigiaDeVista = new IntersectionObserver(([entrada]) => {
-      this.seVe = entrada?.isIntersecting ?? false;
+    this.vigiaDeVista = new IntersectionObserver((entradas) => {
+      // Si llegan varios avisos juntos, el que vale es el último.
+      this.seVe = entradas.at(-1)?.isIntersecting ?? false;
       this.pedir();
     });
     this.vigiaDeVista.observe(lienzo);
+    alCambiarDeTema(() => {
+      this.repintar();
+    }, this.abierto.signal);
   }
 
   cerrar(): void {
     this.vigiaDeTamano.disconnect();
     this.vigiaDeVista.disconnect();
+    this.abierto.abort();
     this.marchar(false);
   }
 
@@ -163,17 +170,18 @@ export class Controlador {
     this.lienzo.height = lado;
     this.pintar();
   }
-  /** Los colores son los de la página: cambian con el tema y con el volumen. */
-  repintar(): void {
+  /** Los colores son los de la página y cambian con el tema. Lo que se hubiera pintado con los de antes se quita. */
+  private repintar(): void {
     this.colores = null;
+    this.lienzo.getContext('2d')?.clearRect(0, 0, this.lienzo.width, this.lienzo.height);
     this.pintar();
   }
   private pintar(): void {
     const contexto = this.lienzo.getContext('2d');
     if (contexto === null || this.simulacion === null) return;
     if (this.colores === null) {
-      const { color, backgroundColor, borderTopColor } = getComputedStyle(this.lienzo);
-      this.colores = { dato: color, papel: backgroundColor, tinta: borderTopColor };
+      const { color, borderTopColor } = getComputedStyle(this.lienzo);
+      this.colores = { dato: color, tinta: borderTopColor };
     }
     const sigue = { cual: this.siguiendo, camino: this.rastro };
     pintarCaja(contexto, this.simulacion.caja.casillas(), this.colores, sigue);

@@ -2,6 +2,7 @@
 import { UNIVERSO } from '#dominio/instrumentos/ins-arbol-van-emde-boas/arbol.ts';
 import type { Configuracion } from '#dominio/instrumentos/ins-arbol-van-emde-boas/estado.ts';
 import type { Ajuste } from '#ui/laboratorio/vista.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 const MAYOR = UNIVERSO - 1;
 
@@ -11,7 +12,7 @@ export function leerNumeros(escrito: string): readonly number[] | { readonly err
   const malo = trozos.find((trozo) => !/^\d+$/u.test(trozo) || Number(trozo) > MAYOR);
   return malo === undefined
     ? [...new Set(trozos.map(Number))]
-    : { error: `«${malo}» no es un número del 0 al ${MAYOR}.` };
+    : { error: `«${literal(malo)}» no es un número del 0 al ${MAYOR}.` };
 }
 
 export const ajustes: readonly Ajuste<Configuracion>[] = [

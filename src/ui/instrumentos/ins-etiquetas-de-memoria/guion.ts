@@ -1,6 +1,7 @@
 /** El guion de la escena libre, escrito a mano: una orden por renglón. */
 import { BYTES, NOMBRES } from '#dominio/instrumentos/ins-etiquetas-de-memoria/estado.ts';
 import type { Accion } from '#dominio/instrumentos/ins-etiquetas-de-memoria/estado.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 const ORDENES_MAXIMAS = 40;
 const ES_ASI = 'Escribe «pide 24», «usa A 23», «libera A» o «reutiliza A».';
@@ -28,14 +29,14 @@ function leerOrden(renglon: string): Accion | { readonly error: string } {
     const bytes = Number(pide[1]);
     return bytes >= 1 && bytes <= BYTES
       ? { tipo: 'pedir', bytes }
-      : { error: `En «${renglon}», los bytes van del 1 al ${BYTES}.` };
+      : { error: `En «${literal(renglon)}», los bytes van del 1 al ${BYTES}.` };
   }
   const partes = /^(usa|libera|reutiliza)\s+([a-z])(?:\s+(-?\d+))?$/iu.exec(renglon);
   const [, verbo = '', letra = '', numero] = partes ?? [];
   const puntero = letra.toUpperCase();
   const lleva = verbo.toLowerCase() === 'usa';
   if (partes === null || lleva !== (numero !== undefined))
-    return { error: `«${renglon}» no se entiende. ${ES_ASI}` };
+    return { error: `«${literal(renglon)}» no se entiende. ${ES_ASI}` };
   if (!NOMBRES.includes(puntero))
     return { error: `No hay ningún puntero ${puntero}: van de la ${NOMBRES.at(0)} a la ${NOMBRES.at(-1)}.` };
   if (verbo.toLowerCase() === 'libera') return { tipo: 'liberar', puntero };
@@ -43,7 +44,9 @@ function leerOrden(renglon: string): Accion | { readonly error: string } {
   const byte = Number(numero);
   return Math.abs(byte) < BYTES
     ? { tipo: 'usar', puntero, byte }
-    : { error: `En «${renglon}», el byte se cuenta desde el principio del bloque, hasta el ${BYTES - 1}.` };
+    : {
+        error: `En «${literal(renglon)}», el byte se cuenta desde el principio del bloque, hasta el ${BYTES - 1}.`,
+      };
 }
 
 export function leerGuion(escrito: string): readonly Accion[] | { readonly error: string } {

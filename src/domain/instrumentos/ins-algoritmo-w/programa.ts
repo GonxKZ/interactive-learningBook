@@ -1,4 +1,5 @@
 /** El ML del capítulo, el mismo que lee `ml.py`: funciones, llamadas, `let`, parejas, enteros, booleanos y cajas. */
+import { literal } from '#dominio/texto/marcado.ts';
 
 interface ConNumero {
   /** El sitio en el que está al leer de izquierda a derecha. Es su nombre dentro del árbol. */
@@ -43,7 +44,7 @@ function enFichas(texto: string): readonly string[] {
     }
     FICHA.lastIndex = sitio;
     const ficha = FICHA.exec(texto)?.[0];
-    if (ficha === undefined) throw new NoSeEntiende(`Aquí no se usa «${texto.charAt(sitio)}».`);
+    if (ficha === undefined) throw new NoSeEntiende(`Aquí no se usa «${literal(texto.charAt(sitio))}».`);
     fichas.push(ficha);
     sitio += ficha.length;
   }

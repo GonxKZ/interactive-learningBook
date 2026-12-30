@@ -16,6 +16,7 @@ import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '../../laboratorio/vista.ts';
 import type { Medidas } from '../formas/comun.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 type Props = PropsDeVista<typeof mesaDelPeg>;
 
@@ -137,7 +138,7 @@ function revisar(texto: string): string | null {
   if (texto === '') return 'Escribe algo que leer, como `(1)`.';
   const rara = /and|or|[\d+<()]/gu[Symbol.replace](texto, '');
   if (rara !== '')
-    return `La gramática no tiene «${Array.from(rara)[0] ?? ''}». Solo números, \`+\`, \`<\`, \`and\`, \`or\` y paréntesis.`;
+    return `La gramática no tiene «${literal(Array.from(rara)[0] ?? '')}». Solo números, \`+\`, \`<\`, \`and\`, \`or\` y paréntesis.`;
   if (texto.length > LO_MAS.letras) return `De ${LO_MAS.letras} letras como mucho.`;
   const { fin } = leer(texto, true);
   if (fin === null) return 'Así no se puede empezar a leer. Mira si falta un número o un paréntesis.';

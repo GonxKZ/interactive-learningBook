@@ -1,4 +1,5 @@
 /** Una cuenta escrita sin paréntesis, los árboles que puede tener y lo que vale cada uno. */
+import { literal } from '#dominio/texto/marcado.ts';
 
 export const OPERADORES = ['+', '-', '*', '/'] as const;
 export type Operador = (typeof OPERADORES)[number];
@@ -31,7 +32,7 @@ export function leerFrase(texto: string): Frase | { readonly error: string } {
   const fichas = texto.match(/\d+|\S/gu) ?? [];
   const raro = fichas.find((ficha) => !/^\d+$/u.test(ficha) && !esOperador(ficha));
   if (raro !== undefined)
-    return { error: `«${raro}» no cabe aquí. Solo números, \`+\`, \`-\`, \`*\` y \`/\`.` };
+    return { error: `«${literal(raro)}» no cabe aquí. Solo números, \`+\`, \`-\`, \`*\` y \`/\`.` };
   const numeros = fichas.filter((_, i) => i % 2 === 0);
   const operadores = fichas.filter((_, i) => i % 2 === 1).filter(esOperador);
   if (numeros.some((uno) => !/^\d+$/u.test(uno)) || numeros.length !== operadores.length + 1)

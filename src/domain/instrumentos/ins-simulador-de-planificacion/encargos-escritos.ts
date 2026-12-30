@@ -3,6 +3,7 @@
  * que hace con el disco, como «disco 4/12», y los billetes que tiene, como «billetes 50».
  */
 import type { Encargo } from './maquina.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 export const COMO_MUCHO = 6;
 
@@ -52,7 +53,7 @@ function leerExtra(campo: string, donde: string): Pick<Encargo, 'disco' | 'bille
   }
   const [, cuantos] = /^billetes\s+(\S+)$/u.exec(campo) ?? [];
   if (cuantos === undefined)
-    return { error: `${donde} no se entiende «${campo}». Puede ir «disco 4/12» o «billetes 50».` };
+    return { error: `${donde} no se entiende «${literal(campo)}». Puede ir «disco 4/12» o «billetes 50».` };
   const billetes = leerNumero(cuantos, 'billetes', donde);
   return esError(billetes) ? billetes : { billetes };
 }

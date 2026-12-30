@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { literal } from '#dominio/texto/marcado.ts';
 import {
   ENTEROS,
   MAXIMO_DE_LINEAS,
@@ -75,7 +76,7 @@ describe('el lenguaje en el que se escriben los programas', () => {
     'lee *qr',
     'p = &x;q',
   ])('«%s» no se entiende', (linea) => {
-    expect(leerPrograma(linea)).toEqual({ error: `Renglón 1: «${linea}» no se entiende.` });
+    expect(leerPrograma(linea)).toEqual({ error: `Renglón 1: «${literal(linea)}» no se entiende.` });
   });
 
   const error = (linea: string): string => {
@@ -140,7 +141,7 @@ describe('el lenguaje en el que se escriben los programas', () => {
     ['p = &z', 'Renglón 1: «p = &z» no se entiende.'],
     ['p = &x\np = q + r', 'Renglón 2: «p = q + r» no se entiende.'],
     ['p = q', 'Renglón 1: «p = q» no se entiende.'],
-    ['*a = 1', 'Renglón 1: «*a = 1» no se entiende.'],
+    ['*a = 1', String.raw`Renglón 1: «\*a = 1» no se entiende.`],
     ['', 'Falta el programa.'],
     [
       Array(MAXIMO_DE_LINEAS + 1)

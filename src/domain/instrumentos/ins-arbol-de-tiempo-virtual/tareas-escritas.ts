@@ -3,6 +3,7 @@
  * «corre 0,5 y duerme 8», si no quiere el procesador siempre, y «despierta 10», si empieza dormida.
  */
 import type { Encargo } from './maquina.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 export const COMO_MUCHO = 8;
 
@@ -57,7 +58,7 @@ function leerRenglon(renglon: string, cual: number): Encargo | MalEscrito {
   for (const campo of campos.filter((uno) => uno !== '')) {
     const suyo = CAMPOS.find(({ dice }) => dice.test(campo));
     if (suyo === undefined)
-      return { error: `${donde} no se entiende «${campo}». Se escribe «A; nice 0; porción 2,8».` };
+      return { error: `${donde} no se entiende «${literal(campo)}». Se escribe «A; nice 0; porción 2,8».` };
     const numeros = suyo.dice.exec(campo)?.slice(1) ?? [];
     for (const [lugar, que] of suyo.lleva.entries()) {
       const numero = leerNumero(numeros[lugar] ?? '', que);

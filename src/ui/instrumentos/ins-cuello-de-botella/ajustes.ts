@@ -1,6 +1,7 @@
 /** La lista que se suma. El motor solo la deja cambiar antes de empezar, y por eso es un ajuste. */
 import type { Configuracion } from '#dominio/instrumentos/ins-cuello-de-botella/motor.ts';
 import type { Ajuste } from '#ui/laboratorio/vista.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 const MAXIMOS = 5;
 const MAYOR = 255;
@@ -10,7 +11,7 @@ function leerLista(escrito: string): readonly number[] | { readonly error: strin
   if (trozos.length === 0 || trozos.length > MAXIMOS)
     return { error: `La lista necesita entre 1 y ${MAXIMOS} números.` };
   const malo = trozos.find((trozo) => !/^\d+$/u.test(trozo) || Number(trozo) > MAYOR);
-  if (malo !== undefined) return { error: `«${malo}» no es un número del 1 al ${MAYOR}.` };
+  if (malo !== undefined) return { error: `«${literal(malo)}» no es un número del 1 al ${MAYOR}.` };
   const lista = trozos.map(Number);
   return lista.includes(0)
     ? { error: 'Con un 0 en medio, el programa creería que la lista acaba ahí.' }

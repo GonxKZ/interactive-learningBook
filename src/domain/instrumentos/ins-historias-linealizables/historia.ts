@@ -2,6 +2,8 @@
  * Una historia de lecturas y escrituras, escrita como en el capítulo. Una línea por persona: `x=1` escribe, `x?1` lee y le
  * contestan 1, y los guiones llegan hasta la respuesta.
  */
+import { literal } from '#dominio/texto/marcado.ts';
+
 export interface Operacion {
   readonly quien: string;
   /** Cuándo sale la petición, y cuándo tiene la respuesta. */
@@ -23,9 +25,9 @@ const conMayuscula = (nombre: string): string => `${nombre.charAt(0).toUpperCase
 function deLaLinea(linea: string): readonly Operacion[] | string {
   const [nombre = ''] = linea.trim().split(' ');
   if (linea.startsWith(' '))
-    return `Delante de «${nombre}» sobra sitio. El nombre empieza en la primera letra.`;
+    return `Delante de «${literal(nombre)}» sobra sitio. El nombre empieza en la primera letra.`;
   if (!/^\p{L}{1,4}$/u.test(nombre))
-    return `Cada línea empieza por un nombre de cuatro letras como mucho, y «${nombre}» no vale.`;
+    return `Cada línea empieza por un nombre de cuatro letras como mucho, y «${literal(nombre)}» no vale.`;
   if (linea.slice(nombre.length, MARGEN).trim() !== '')
     return `El dibujo de ${conMayuscula(nombre)} tiene que empezar en la sexta letra, para que se vea qué se cruza.`;
   const operaciones: Operacion[] = [];
@@ -34,7 +36,7 @@ function deLaLinea(linea: string): readonly Operacion[] | string {
     if (trozo !== '') {
       const [, dato, signo, valor] = /^([a-z])([=?])(\d)-+$/.exec(trozo) ?? [];
       if (dato === undefined || valor === undefined)
-        return `«${trozo}» no se entiende. Se escribe \`x=1--\` o \`x?1--\`: una letra minúscula, una sola cifra y los guiones que tarde, uno por lo menos.`;
+        return `«${literal(trozo)}» no se entiende. Se escribe \`x=1--\` o \`x?1--\`: una letra minúscula, una sola cifra y los guiones que tarde, uno por lo menos.`;
       operaciones.push({
         quien: conMayuscula(nombre),
         pide: sitio,
@@ -60,7 +62,7 @@ export function leerHistoria(texto: string): readonly Operacion[] | { readonly e
   const nombres = lineas.map((linea) => linea.trim().split(' ')[0]?.toLocaleLowerCase('es'));
   const repetido = nombres.find((nombre, i) => nombres.indexOf(nombre) !== i);
   if (repetido !== undefined)
-    return { error: `Hay dos líneas de ${conMayuscula(repetido)}. Todo lo suyo va en la misma.` };
+    return { error: `Hay dos líneas de ${literal(conMayuscula(repetido))}. Todo lo suyo va en la misma.` };
   const juntas: Operacion[] = [];
   for (const linea of lineas) {
     const suyas = deLaLinea(linea);

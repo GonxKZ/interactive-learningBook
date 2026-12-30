@@ -1,0 +1,92 @@
+{
+  "id": "subsuncion-de-restricciones/deshacer",
+  "titulo": "Dos arreglos para una llamada ambigua, y uno que no lo es",
+  "determinista": true,
+  "archivos": [
+    "tercera.cpp",
+    "mediano.cpp",
+    "sin-coma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tercera",
+      "titulo": "Con una tercera función, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tercera.cpp -o tercera && ./tercera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la que pide las dos cosas\nla de Corto\nla de Entero"
+        }
+      }
+    },
+    {
+      "id": "sin-decirlo",
+      "titulo": "Cuatro bytes contra ocho, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mediano.cpp -o mediano",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "dicho",
+      "titulo": "La de ocho bytes va dentro de la de cuatro, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDICHO mediano.cpp -o mediano && ./mediano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "sin-coma",
+      "titulo": "Prohibiendo los números con coma, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-coma.cpp -o sin-coma",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "tercera-clang",
+      "titulo": "Con una tercera función, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tercera.cpp -o tercera && ./tercera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la que pide las dos cosas\nla de Corto\nla de Entero"
+        }
+      }
+    },
+    {
+      "id": "sin-decirlo-clang",
+      "titulo": "Cuatro bytes contra ocho, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mediano.cpp -o mediano",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "dicho-clang",
+      "titulo": "La de ocho bytes va dentro de la de cuatro, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDICHO mediano.cpp -o mediano && ./mediano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "sin-coma-clang",
+      "titulo": "Prohibiendo los números con coma, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sin-coma.cpp -o sin-coma",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    }
+  ]
+}

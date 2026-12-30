@@ -1,0 +1,38 @@
+{
+  "id": "subsuncion-de-restricciones/versiones",
+  "huella": "d49aace288266a715a66c13e75eb5572687827f6a1263a5324bb465d556d539a",
+  "huellas": {
+    "manifiesto": "0ad706915668a3f036ccd3c613eb7ff33694ebd51e476265a16bbe555a7d1474",
+    "archivos": [
+      {
+        "nombre": "versiones.cpp",
+        "huella": "da8bf97fc79dfca059c9c745c8489d5c9e1a2483bbe5ccc7ed5a4a95eecb9ef5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T11:32:24.615Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "versiones",
+      "orden": "g++ -std=c++23 -Wall -Wextra versiones.cpp -o versiones && ./versiones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int       un entero con signo\nunsigned  un entero\nstring    otra cosa\n",
+      "errores": ""
+    },
+    {
+      "id": "versiones-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra versiones.cpp -o versiones && ./versiones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int       un entero con signo\nunsigned  un entero\nstring    otra cosa\n",
+      "errores": ""
+    }
+  ]
+}

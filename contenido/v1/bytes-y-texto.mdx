@@ -325,13 +325,22 @@ El primer byte dice cuántos hay. Si empieza por 0, está solo. Si no, tiene tan
 
 Haz la ñ a mano. 241 en binario es `11110001`, ocho cifras. No cabe en siete, así que hacen falta dos bytes, que tienen once equis. Se completa con ceros por la izquierda, `00011110001`, y se reparte de derecha a izquierda. Los seis últimos, `110001`, van al segundo byte, y los cinco que quedan, `00011`, al primero. Con sus prefijos quedan `11000011` y `10110001`, o sea, `c3 b1`.
 
-En la lámina está hecho con tarjetas, una por cada bit. Antes de tocarla prueba con el «€», que es el 8364 y en binario tiene catorce cifras. ¿Cuántos bytes le tocan? ¿Cuántos ceros hay que ponerle delante? Y si el último de esos bytes se pierde por el camino, ¿qué puede saber quien lo lee?
+En la lámina está hecho con tarjetas, una por cada bit. Antes de tocarla haz tú el «€», que es el 8364 y en binario tiene catorce cifras, `10000010101100`. Mira cuántos bytes le tocan y cuántos ceros hay que ponerle delante.
+
+<Predice id="un-euro-sin-acabar" pregunta="Por el camino se pierde el último byte de ese «€». ¿Qué puede saber quien lee los que llegan?">
+  <Opcion>Nada, porque el carácter está sin acabar</Opcion>
+  <Opcion correcta>Que falta un byte, y poco más</Opcion>
+  <Opcion>Que era un «€», porque han llegado los bits que más pesan</Opcion>
+  <Respuesta>
+
+El euro lleva dos ceros delante y ocupa tres bytes, `e2 82 ac`. El primero avisa de que son tres, así que quien lee sabe que falta uno, y tiene diez cifras de dieciséis. Con esas diez empiezan 64 números, y no puede saber cuál era. En la lámina es el recorrido «Falta el último byte».
+
+  </Respuesta>
+</Predice>
 
 <Lamina id="lam-utf-8-byte-a-byte" recorrido="una-enie" />
 
-El euro lleva dos ceros delante y ocupa tres bytes, `e2 82 ac`. Si se pierde el último, quien lee sabe que falta uno, porque el primero avisó de que eran tres, y tiene diez cifras de dieciséis. Con esas diez empiezan 64 números, y no puede saber cuál era.
-
-Lo que no dice ninguno de esos bytes es que aquello sea UTF-8. El laboratorio guarda «año» y lo lee de dos maneras a la vez:
+En ninguno de los bytes que se escriben pone que aquello sea UTF-8. El laboratorio guarda «año» y lo lee de dos maneras a la vez:
 
 <Laboratorio id="lab01" escena="texto/una-enie" />
 

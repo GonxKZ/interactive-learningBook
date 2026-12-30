@@ -90,13 +90,22 @@ Un Intel de hace quince años entiende casi las mismas instrucciones que este Ry
 
 La forma en que un procesador concreto cumple su ISA se llama <Define id="microarquitectura">microarquitectura</Define>. Son decisiones de ingeniería que el programa no puede ver en sus resultados y que solo se notan en el tiempo que tarda y en lo que gasta. Los fabricantes les ponen nombre propio, y la de este Ryzen se llama Zen 4.
 
-En la lámina hay dos procesadores que cumplen la misma ISA. Uno es de los más sencillos que se pueden hacer, y va de instrucción en instrucción. El otro es un Zen 4, que tiene cuatro unidades para hacer cuentas a la vez. Para que la carrera sea justa van los dos al mismo reloj, y les llegan las mismas ocho instrucciones. Cuatro ponen un número en un registro y las otras cuatro los van sumando. Antes de tocarla, apuesta. ¿Cuántas veces más deprisa acabará Zen 4? Y cuando hayan acabado los dos, ¿se podrá saber mirando los registros cuál ha hecho las cuentas?
+En la lámina hay dos procesadores que cumplen la misma ISA. Uno es de los más sencillos que se pueden hacer, y va de instrucción en instrucción. El otro es un Zen 4, que tiene cuatro unidades para hacer cuentas a la vez. Para que la carrera sea justa van los dos al mismo reloj, y les llegan las mismas ocho instrucciones. Cuatro ponen un número en un registro y las otras cuatro los van sumando.
+
+<Predice id="cuatro-unidades" pregunta="¿Cuántas veces más deprisa acaba Zen 4?">
+  <Opcion>Cuatro, una por cada unidad</Opcion>
+  <Opcion>Entre dos y tres</Opcion>
+  <Opcion correcta>No llega a dos</Opcion>
+  <Respuesta>
+
+El sencillo tarda 10 ciclos y Zen 4, 6, porque unas sumas necesitan el resultado de otras, y mientras no lo tienen no hay nada que darles a las demás unidades. Con ocho instrucciones que no se necesitan entre sí acaba en 4 ciclos, y con ocho en las que cada una espera a la anterior tarda 10, como el otro. En la lámina se pueden ver las tres carreras.
+
+  </Respuesta>
+</Predice>
 
 <Lamina id="lam-isa-frente-a-microarquitectura" recorrido="dos-ritmos" />
 
-No llega ni al doble. El sencillo tarda 10 ciclos y Zen 4, 6, porque unas sumas necesitan el resultado de otras, y mientras no lo tienen no hay nada que darles a las demás unidades. Con ocho instrucciones que no se necesitan entre sí acaba en 4 ciclos, y con ocho en las que cada una espera a la anterior tarda 10, como el otro. Lo que no cambia nunca son los registros. Acaban iguales, y en ellos no se nota quién los ha llenado.
-
-Esos ciclos se cuentan desde que entra la primera instrucción hasta que sale la última, sin nada detrás. Un Ryzen de verdad no tardaría 6, porque tiene bastantes más etapas que las tres del dibujo. En un programa largo eso casi no se nota, ya que unas instrucciones van entrando mientras otras salen, y lo que importa es cuántas acaban en cada ciclo. Un poco más abajo está medido.
+Cuando acaban los dos, en sus registros hay los mismos números, y mirándolos no se sabe quién los ha puesto. Lo único que los distingue son los ciclos. En la lámina se cuentan desde que entra la primera instrucción hasta que sale la última, sin nada detrás. Un Ryzen de verdad tardaría más, porque tiene bastantes más etapas que las tres del dibujo. En un programa largo eso casi no se nota, ya que unas instrucciones van entrando mientras otras salen, y lo que importa es cuántas acaban en cada ciclo. Un poco más abajo está medido.
 
 Dos cifras de Zen 4 enseñan hasta dónde llega la separación. Un programa de x86-64 puede nombrar 16 registros para enteros <F id="intel-2026-sdm-vol1" en="§7.2" />. Dentro hay 224 <F id="agner-fog-2026-microarchitecture" en="§24.8, pág. 249" />, que son las casillas de cobre de la lámina. Los otros 208 trabajan sin que ninguna instrucción pueda mencionarlos, y para qué los quiere se explica en <C id="renombrado-de-registros">Muchos registros con el mismo nombre</C>. Con las <T id="cache" adelanto="memorias pequeñas y muy rápidas que guardan copias de lo último que se ha usado">cachés</T> pasa algo parecido, porque el programa pide un dato por su dirección y no llega a saber de dónde ha venido.
 
@@ -151,7 +160,7 @@ Para verla trabajar hay que darle algo que sumar. En la lámina, `v` es una list
 
 <Lamina id="lam-anatomia-de-una-instruccion" recorrido="leer" />
 
-Queda un 21, porque 1000 + 2 × 8 son 1016 y ahí está el 9. Vamos ahora byte a byte y con el nombre de cada trozo, que es de las pocas veces en la vida en que merece la pena.
+Vamos byte a byte y con el nombre de cada trozo, que es de las pocas veces en la vida en que merece la pena.
 
 El primero es `48`, en binario `0100 1000`. En x86-64, un byte que empieza por `0100` delante de un código de operación es un prefijo llamado REX. Sus otros cuatro bits se llaman W, R, X y B. W vale 1 y dice que la operación es de 64 bits. Los otros tres son bits de sobra para nombrar registros, y aquí valen 0 <F id="intel-2025-sdm-vol2a" en="§2.2.1.2, tabla 2-4" />.
 
@@ -159,7 +168,7 @@ Luego viene `03`, el código de operación. En la ficha de `ADD` pone que suma a
 
 `04`, que es `00 000 100`, es el byte ModR/M y se parte en tres campos. El del medio, `000`, es el registro número 0, `rax`. El primero y el último van juntos y dicen dónde está el otro operando. La combinación `00` con `100` significa «en memoria, y la dirección la explica el byte siguiente» <F id="intel-2025-sdm-vol2a" en="tabla 2-2" />.
 
-`cf`, que es `11 001 111`, es ese byte siguiente. Se llama SIB, por *scale, index, base*. La escala `11` es multiplicar por 8 (los dos bits son un exponente: 1, 2, 4 u 8). El índice `001` es `rcx` y la base `111` es `rdi` <F id="intel-2025-sdm-vol2a" en="tabla 2-3" />.
+`cf`, que es `11 001 111`, es ese byte siguiente. Se llama SIB, por *scale, index, base*. La escala `11` es multiplicar por 8 (los dos bits son un exponente: 1, 2, 4 u 8). El índice `001` es `rcx` y la base `111` es `rdi` <F id="intel-2025-sdm-vol2a" en="tabla 2-3" />. Con los números de la lámina la dirección es 1000 + 2 × 8, o sea, 1016. Ahí está el 9, y en `rax` queda un 21.
 
 Los números de los registros van en un orden que no es el del alfabeto y que hay que mirar en la tabla: `rax` 0, `rcx` 1, `rdx` 2, `rbx` 3, `rsp` 4, `rbp` 5, `rsi` 6, `rdi` 7.
 

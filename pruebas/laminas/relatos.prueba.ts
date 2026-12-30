@@ -271,7 +271,6 @@ const SIN_CONTAR = [
   'lam-semiespacios',
   'lam-send-y-sync',
   'lam-servicio-de-imagenes',
-  'lam-sfinae-poda-candidatas',
   'lam-siete-capas-de-invocar',
   'lam-siete-reducciones',
   'lam-sistema-de-trabajos-con-fibras',

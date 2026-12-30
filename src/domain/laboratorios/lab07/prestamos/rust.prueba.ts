@@ -72,6 +72,7 @@ describe('leer un programa', () => {
     ],
     ["fn f<'a: >(x: &'a i32) {}", '1: se esperaba un tiempo de vida y hay `>`'],
     ['fn f<T>(x: T) {}', '1: se esperaba un tiempo de vida y hay `T`'],
+    ['fn f<', '1: falta un tiempo de vida al final'],
     ['fn f(x: &&) {}', '1: se esperaba un nombre y hay `)`'],
     ['fn main() {\n    let _ = 1;\n}', `2: ${SIN_NOMBRE}`],
     ['fn main() {\n    let x = _;\n}', `2: ${SIN_NOMBRE}`],

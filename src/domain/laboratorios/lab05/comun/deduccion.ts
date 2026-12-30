@@ -828,10 +828,10 @@ function rematar(sinRematar: Deduccion, argumentos: readonly Argumento[], taller
       condiciones,
       fallo:
         honda === null
-          ? fallo('limite', `No se sabe si se cumple \`${suya.texto}\`. ${suya.porque}`)
+          ? fallo('limite', `No se sabe si se cumple ${citarCodigo(suya.texto)}. ${suya.porque}`)
           : fallo(
               'condicion',
-              `${molde.origen === 'variable' ? 'El tipo se deduce, y el concepto no lo admite' : 'Los tipos se deducen, y la plantilla no los admite'}. No se cumple \`${suya.texto}\`${honda.texto === suya.texto ? '' : `, por \`${honda.texto}\``}. ${honda.porque}`,
+              `${molde.origen === 'variable' ? 'El tipo se deduce, y el concepto no lo admite' : 'Los tipos se deducen, y la plantilla no los admite'}. No se cumple ${citarCodigo(suya.texto)}${honda.texto === suya.texto ? '' : `, por ${citarCodigo(honda.texto)}`}. ${honda.porque}`,
               molde.origen === 'variable' ? '[dcl.type.auto.deduct] ¶5' : '[temp.deduct.general] ¶5',
             ),
     };

@@ -14,6 +14,7 @@ import type {
   Sentencia,
   TipoEscrito,
 } from './lenguaje.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 
 type Clase = 'nombre' | 'numero' | 'texto' | 'region' | 'signo' | 'fin';
 
@@ -40,7 +41,7 @@ function sinEscapes(texto: string, linea: number): string {
     const numero = groups['corto'] ?? groups['largo']?.replaceAll('_', '');
     const letra = numero === undefined ? 32 : Number.parseInt(numero, 16);
     if (groups['malo'] !== undefined || letra > 0x10_ff_ff || (letra >= 0xd8_00 && letra <= 0xdf_ff))
-      throw new FueraDeLaMesa(linea, `\`${todo}\` no quiere decir nada dentro de un texto`, true);
+      throw new FueraDeLaMesa(linea, `${citarCodigo(todo)} no quiere decir nada dentro de un texto`, true);
     sale += texto.slice(desde, index) + String.fromCodePoint(letra);
     desde = index + todo.length;
   }
@@ -71,7 +72,8 @@ function trocear(codigo: string): readonly Ficha[] {
     const desde = FICHAS.lastIndex;
     const grupos = FICHAS.exec(codigo)?.groups;
     if (grupos === undefined) {
-      throw new FueraDeLaMesa(linea, `no se esperaba \`${codigo.slice(desde, desde + 1)}\``);
+      const [raro = ''] = codigo.slice(desde);
+      throw new FueraDeLaMesa(linea, `no se esperaba ${citarCodigo(raro)}`);
     }
     if (grupos['salto'] !== undefined) linea += 1;
     const { documento } = grupos;
@@ -145,7 +147,7 @@ class Lector {
     return this.tropezar(
       clase === 'fin'
         ? `el programa se acaba y falta \`${texto}\``
-        : `se esperaba \`${texto}\` y hay \`${hay}\``,
+        : `se esperaba ${citarCodigo(texto)} y hay ${citarCodigo(hay)}`,
     );
   }
   /** `&&x` son dos referencias seguidas, y se leen de una en una. */
@@ -159,14 +161,20 @@ class Lector {
     if (texto === '_') return this.tropezar(SIN_NOMBRE);
     if (clase !== 'nombre' || PALABRAS.has(texto) || texto.includes('::') || texto.endsWith('!')) {
       return this.tropezar(
-        clase === 'fin' ? 'falta un nombre al final' : `se esperaba un nombre y hay \`${texto}\``,
+        clase === 'fin' ? 'falta un nombre al final' : `se esperaba un nombre y hay ${citarCodigo(texto)}`,
       );
     }
     return this.toma().texto;
   }
   private region(): string {
     const { clase, texto } = this.mira();
-    if (clase !== 'region') return this.tropezar(`se esperaba un tiempo de vida y hay \`${texto}\``);
+    if (clase !== 'region') {
+      return this.tropezar(
+        clase === 'fin'
+          ? 'falta un tiempo de vida al final'
+          : `se esperaba un tiempo de vida y hay ${citarCodigo(texto)}`,
+      );
+    }
     this.lugar += 1;
     return texto.slice(1);
   }
@@ -189,7 +197,7 @@ class Lector {
       else if (this.es('fn')) funciones.push(this.funcion());
       else
         this.tropezar(
-          `fuera de las funciones solo puede haber \`struct\` y \`fn\`, y hay \`${this.mira().texto}\``,
+          `fuera de las funciones solo puede haber \`struct\` y \`fn\`, y hay ${citarCodigo(this.mira().texto)}`,
         );
     }
     return { estructuras, funciones };
@@ -466,7 +474,9 @@ class Lector {
       return { clase: 'vec', elementos: this.lista(']', () => this.expresion(true)), linea };
     }
     if (clase !== 'nombre' || PALABRAS.has(texto) || texto.endsWith('!')) {
-      return this.tropezar(clase === 'fin' ? 'el programa se acaba a medias' : `no se esperaba \`${texto}\``);
+      return this.tropezar(
+        clase === 'fin' ? 'el programa se acaba a medias' : `no se esperaba ${citarCodigo(texto)}`,
+      );
     }
     if (texto === '_') return this.tropezar(SIN_NOMBRE);
     this.lugar += 1;

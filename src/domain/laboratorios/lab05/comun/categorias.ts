@@ -66,6 +66,7 @@ import {
   SIN_CV,
 } from './tipos.ts';
 import type { Nombrado, Tipo, TipoFuncion } from './tipos.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 
 export interface Juicio extends Operando {
   /** Por qué es eso y no otra cosa, en una frase. */
@@ -413,7 +414,7 @@ class Juez {
   }
 
   private escrita({ desde, hasta }: Expresion): string {
-    return `\`${this.programa.analisis.texto.slice(desde, hasta).replace(/\s+/gu, ' ')}\``;
+    return citarCodigo(this.programa.analisis.texto.slice(desde, hasta).replace(/\s+/gu, ' '));
   }
 
   // ─── El recorrido ───────────────────────────────────────────────────────────────────────────

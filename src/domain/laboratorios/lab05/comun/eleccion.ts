@@ -102,7 +102,7 @@ function enfrentar(
   const textoDe = (cual: number | undefined): string => argumentos[cual ?? 0]?.texto ?? '';
   if (mias.length > 0 && suyas.length > 0)
     return empate(
-      `Una recibe mejor el argumento ${(mias[0] ?? 0) + 1}, \`${textoDe(mias[0])}\`, y otra, el ${(suyas[0] ?? 0) + 1}, \`${textoDe(suyas[0])}\`.`,
+      `Una recibe mejor el argumento ${(mias[0] ?? 0) + 1}, ${citarCodigo(textoDe(mias[0]))}, y otra, el ${(suyas[0] ?? 0) + 1}, ${citarCodigo(textoDe(suyas[0]))}.`,
     );
   const [cual = -1] = [...mias, ...suyas];
   const [mia, rival] = [una.llegadas[cual] ?? null, otra.llegadas[cual] ?? null];

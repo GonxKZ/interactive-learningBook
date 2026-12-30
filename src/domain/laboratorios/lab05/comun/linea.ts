@@ -145,7 +145,7 @@ class Lector {
     const partes = desglosar(nombre);
     const escritos = (partes?.argumentos ?? []).map((texto) => {
       const valor = this.taller.leerArgumento(texto);
-      if (valor === null) throw new NoSeSigue('limite', `Esta mesa no sabe qué es \`${texto}\`.`);
+      if (valor === null) throw new NoSeSigue('limite', `Esta mesa no sabe qué es ${citarCodigo(texto)}.`);
       return valor;
     });
     const moldes: Molde[] = [];
@@ -213,7 +213,7 @@ class Lector {
     if (suTipo.clase !== 'nombrado' || !esClase(suTipo))
       throw new NoSeSigue(
         'error',
-        `\`${suyo.texto}\` es de tipo ${enTexto(sinCv(suTipo))}, y eso no tiene métodos.`,
+        `${citarCodigo(suyo.texto)} es de tipo ${enTexto(sinCv(suTipo))}, y eso no tiene métodos.`,
         '[expr.ref] ¶4',
       );
     const clase = suTipo.nombre;

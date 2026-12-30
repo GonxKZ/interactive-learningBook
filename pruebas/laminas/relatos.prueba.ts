@@ -213,7 +213,6 @@ const SIN_CONTAR = [
   'lam-memoria-sombra-de-asan',
   'lam-memorias-pequenas-del-sm',
   'lam-mesh-dos-paginas-en-una',
-  'lam-mezcla-rodante',
   'lam-mirar-atras',
   'lam-mismas-piezas-otros-nombres',
   'lam-monton-generacional',

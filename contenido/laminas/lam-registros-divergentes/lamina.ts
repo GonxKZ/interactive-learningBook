@@ -254,7 +254,7 @@ const lamina: Lamina = {
       titulo: 'Una máquina recién añadida',
       pasos: [
         {
-          pieza: 'corto/hueco',
+          pieza: 'lider/previa',
           texto: 'La máquina g acaba de entrar en el grupo y no tiene nada. El líder pregunta por la 10.',
         },
         {

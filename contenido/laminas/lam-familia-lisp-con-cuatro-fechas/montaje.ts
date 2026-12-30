@@ -148,7 +148,7 @@ export interface Estado {
   readonly programa?: readonly string[];
   /** Los seis, del primero al último, si solo valiera esa clase de fechas. */
   readonly orden?: Orden;
-  readonly grupos?: 'juntos' | 'separados' | 'en-uno';
+  readonly grupos?: 'separados' | 'en-uno';
 }
 const HOY = 1993;
 export const REPOSO: Estado = { hay: TODOS, ano: HOY };
@@ -192,7 +192,6 @@ export const estadoDelPaso = pasosDe<Estado>({
       ano: LA_REUNION,
       habla: 'interlisp',
       fechas: 'ninguna',
-      grupos: 'juntos',
       contesta: { interlisp: no('un grupo') },
     },
     {
@@ -309,19 +308,30 @@ const FILA = 3.15;
 const zDe = (fila: number): number => (fila - 2) * FILA - 0.5;
 const EJE = zDe(4) + 2.35;
 const GRUESO = 0.22;
-const CUERPO = 1.25;
-const DE_NOMBRE = 1.35;
-const LADO = 1.65;
+const CUERPO = 1.28;
+const DE_NOMBRE = 1.46;
+const DE_RESPUESTA = 1.4;
+const LADO = 1.69;
+/** Cuando de cada uno se ve una sola fecha hay sitio de sobra, y la ficha crece para que se lea también en el teléfono. */
+const SOLA = 1.15;
 const SUBE: Mas = { aparte: [0, 0.9, 0.9], turno: 0.3 };
 
 /** Una ficha con la forma de lo que dice: redonda, cuadrada, una página con la esquina cortada o de seis lados. */
-function ficha(id: string, pieza: string, que: Que, en: V3, texto: string, mas: Mas = {}): Solido {
-  const impresos = texto === '' ? [] : [letra(texto, CUERPO)];
+function ficha(
+  id: string,
+  pieza: string,
+  que: Que,
+  en: V3,
+  { pone: texto, veces = 1 }: { readonly pone: string; readonly veces?: number },
+  mas: Mas = {},
+): Solido {
+  const impresos = texto === '' ? [] : [letra(texto, CUERPO * veces)];
   const comun = { id, pieza, en, material: 'papel' as const, ...SUBE, ...mas };
-  const [m, q, alto] = [LADO / 2, LADO * 0.27, 0.4];
-  if (que === 'pensado') return { ...comun, impresos, forma: 'cilindro', mide: [LADO, alto, LADO] };
+  const lado = LADO * veces;
+  const [m, q, alto] = [lado / 2, lado * 0.27, 0.4];
+  if (que === 'pensado') return { ...comun, impresos, forma: 'cilindro', mide: [lado, alto, lado] };
   if (que === 'hecho')
-    return { ...comun, impresos, forma: 'caja', mide: [LADO - 0.1, alto + 0.25, LADO - 0.1] };
+    return { ...comun, impresos, forma: 'caja', mide: [lado - 0.1, alto + 0.25, lado - 0.1] };
   const contorno: readonly (readonly [number, number])[] =
     que === 'escrito'
       ? [
@@ -343,11 +353,11 @@ function ficha(id: string, pieza: string, que: Que, en: V3, texto: string, mas: 
 }
 
 /** El sello dorado de una norma votada, en la esquina de su página. `en` es el centro de la página. */
-const sello = (id: string, pieza: string, [x, y, z]: V3): Solido => ({
+const sello = (id: string, pieza: string, [x, y, z]: V3, veces = 1): Solido => ({
   id,
   pieza,
   forma: 'cilindro',
-  en: [x + 0.5, y, z + 0.62],
+  en: [x + 0.5 * veces, y, z + 0.62 * veces],
   mide: [0.55, 0.12, 0.55],
   material: 'oro',
   ...SUBE,
@@ -382,10 +392,11 @@ function tira(cual: Cual, estado: Estado): readonly Solido[] {
   const [z, arriba] = [zDe(fila), SUELO + GRUESO];
   const suyas = fechasDe(cual, estado);
   const porUna = estado.fechas !== undefined && estado.fechas !== 'ninguna';
+  const veces = porUna ? SOLA : 1;
   const desde = porUna ? suyas[0]?.ano : TIRAS[cual].desde;
   const hasta = Math.min(TIRAS[cual].hasta, estado.ano);
   // El nombre de LISP va detrás de la tira, porque encima lleva sus cuatro fechas.
-  const zNombre = cual === 'lisp' ? z - 1.95 : z;
+  const zNombre = cual === 'lisp' ? z - 2.3 : z;
   return [
     ...(desde === undefined
       ? []
@@ -429,11 +440,15 @@ function tira(cual: Cual, estado: Estado): readonly Solido[] {
                 { tono: -0.4, luz: luz * 0.4 },
               ),
             ]),
-        ficha(`fecha-${id}`, cual, que, [x, y, z], norma === 'pendiente' ? '?' : tapada ? '' : pone, {
-          tono: norma === 'pendiente' ? -0.5 : 0,
-          luz: porUna ? 1 : luz,
-        }),
-        ...(norma === 'votada' ? [sello(`sello-${id}`, cual, [x, y + 0.4, z])] : []),
+        ficha(
+          `fecha-${id}`,
+          cual,
+          que,
+          [x, y, z],
+          { pone: norma === 'pendiente' ? '?' : tapada ? '' : pone, veces },
+          { tono: norma === 'pendiente' ? -0.5 : 0, luz: porUna ? 1 : luz },
+        ),
+        ...(norma === 'votada' ? [sello(`sello-${id}`, cual, [x, y + 0.4, z], veces)] : []),
       ];
     }),
   ];
@@ -449,10 +464,10 @@ function contestaciones({ contesta = {}, habla }: Estado): readonly Solido[] {
       `contesta-${cual}`,
       cual,
       [xDe(TIRAS[cual].contesta), SUELO + GRUESO, zDe(TIRAS[cual].fila)],
-      [anchoDeLetra(texto, CUERPO) + 0.9, 0.45, 1.7],
+      [anchoDeLetra(texto, DE_RESPUESTA) * (esAviso ? 0.85 : 1) + 0.7, 0.45, 1.8],
       esAviso ? 'carton' : 'papel',
       {
-        impresos: [letra(texto, CUERPO, [0, 0], { letra: esAviso ? 'interfaz' : 'codigo' })],
+        impresos: [letra(texto, DE_RESPUESTA, [0, 0], { letra: esAviso ? 'interfaz' : 'codigo' })],
         luz: habla === cual && !esAviso ? 1 : 0,
         ...SUBE,
       },
@@ -499,7 +514,7 @@ const hilos = ({ hay, habla, ano, programa, fechas = 'ninguna' }: Estado): reado
 /* — Los cuatro grupos de 1981 ————————————————————————————————————————————————————————— */
 
 const DE_GRUPO = 1.15;
-const anchoDeGrupo = (nombre: string): number => anchoDeLetra(nombre, DE_GRUPO) + 0.5;
+const anchoDeGrupo = (nombre: string): number => anchoDeLetra(nombre, DE_GRUPO) + 0.35;
 /** En cuatro direcciones, desde donde acaba la tira de MacLisp. */
 const SE_VAN: Readonly<Record<(typeof GRUPOS)[number], readonly [ano: number, z: number]>> = {
   máquinas: [1985.4, zDe(2) - 0.9],
@@ -519,18 +534,14 @@ function grupos({ grupos: como, habla }: Estado): readonly Solido[] {
     const [ano, z] = SE_VAN[nombre];
     const ancho = anchos[i] ?? 0;
     const en: V3 =
-      como === 'juntos'
-        ? [xDe(1983.8), SUELO + i * 0.32, zDe(2) + i * 0.12]
-        : como === 'separados'
-          ? [xDe(ano), SUELO, z]
-          : [xDe(1980.4) + enFila(i), SUELO + GRUESO, zDe(3)];
+      como === 'separados' ? [xDe(ano), SUELO, z] : [xDe(1980.4) + enFila(i), SUELO + GRUESO, zDe(3)];
     // Al S-1, que es el que sale hacia delante, la flecha le llega por detrás.
     const hasta: V3 = nombre === 'S-1' ? [en[0], SUELO + 0.2, z - 0.75] : [en[0] - ancho / 2, SUELO + 0.2, z];
     return [
       caja(`grupo-${nombre}`, pieza, en, [ancho, 0.3, 1.5], 'papel', {
         tono: -0.05 * i,
-        luz: habla === pieza && como !== 'juntos' ? 0.6 : 0,
-        impresos: como === 'juntos' ? [] : [letra(nombre, DE_GRUPO)],
+        luz: habla === pieza ? 0.6 : 0,
+        impresos: [letra(nombre, DE_GRUPO)],
       }),
       ...flecha(`va-${nombre}`, pieza, punta, hasta, { tendida: como === 'separados', arco: 0.5 }),
     ];
@@ -573,7 +584,7 @@ const hoja = (): readonly Solido[] => [
 const clase = (que: Que, [x, y, z]: V3, dice: string, luz: 0 | 1 = 0): readonly Solido[] => {
   const ancho = 0.5 * DE_NOMBRE * dice.length;
   return [
-    ficha(`leyenda-${que}`, que, que, [x, y, z], '', { luz }),
+    ficha(`leyenda-${que}`, que, que, [x, y, z], { pone: '' }, { luz }),
     caja(`leyenda-${que}-dice`, que, [x + 1.5 + ancho / 2, y, z], [ancho, 0.02, 1.5], 'carton', {
       tono: 0.4,
       impresos: [letra(dice, DE_NOMBRE, [0, 0], { letra: 'interfaz' })],
@@ -588,7 +599,7 @@ function leyenda(): readonly Solido[] {
   return [
     caja('leyenda', null, [x, SUELO, z], [15.6, 0.15, 4.9], 'carton', { tono: 0.4 }),
     ...(['pensado', 'hecho', 'escrito', 'usado'] as const).flatMap((que, i) =>
-      clase(que, [x + (i % 2) * 7.5 - 6.5, SUELO + 0.15, z + Math.floor(i / 2) * 2.3 - 1.15], que),
+      clase(que, [x + (i % 2) * 8 - 6.5, SUELO + 0.15, z + Math.floor(i / 2) * 2.3 - 1.15], que),
     ),
   ];
 }

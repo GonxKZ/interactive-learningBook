@@ -1,0 +1,32 @@
+{
+  "id": "limites-del-recolector/vieja",
+  "titulo": "Una referencia débil a un objeto viejo",
+  "archivos": [
+    "Vieja.java"
+  ],
+  "pasos": [
+    {
+      "id": "nueva",
+      "titulo": "La foto acaba de nacer",
+      "orden": "javac Vieja.java && java -Xmx64m Vieja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de 20 recogidas: null"
+        }
+      }
+    },
+    {
+      "id": "vieja",
+      "titulo": "La foto había pasado ya con los viejos",
+      "orden": "javac Vieja.java && java -Xmx64m Vieja vieja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de 20 recogidas: está"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

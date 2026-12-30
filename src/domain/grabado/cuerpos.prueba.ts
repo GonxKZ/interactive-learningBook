@@ -107,6 +107,16 @@ describe('las copias', () => {
     expect(sitios.at(-1)).toEqual([5, 5, 4, 15]);
   });
 
+  it('cada una gira en su sitio, y la fila no gira con ellas', () => {
+    const copias = { cuantas: [2, 1, 3], paso: [4, 0, 2] } as const;
+    const en: V3 = [1, 0, 1];
+    const tumbadas = cuerposDe({ ...comun, forma: 'caja', en, mide: [1, 1, 1], giro: [90, 0, 0], copias });
+    const [primera] = tumbadas;
+    const corridas = tumbadas.map(({ vertices }) => mas(vertices[0] ?? en, primera?.vertices[0] ?? en, -1));
+    const esperadas = [0, 2, 4].flatMap((z) => [0, 4].map((x) => [casi(x), casi(0), casi(z)]));
+    expect(corridas).toEqual(esperadas);
+  });
+
   it('sin luces propias llevan la del sólido', () => {
     const { copias: _, ...suelta } = muchas;
     expect(uno({ ...suelta, luz: 0.4 }).luz).toBe(0.4);

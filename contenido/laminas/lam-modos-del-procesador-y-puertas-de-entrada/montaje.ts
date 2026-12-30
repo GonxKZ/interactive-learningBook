@@ -13,14 +13,16 @@ import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
-type Instruccion = 'syscall' | 'hlt' | 'jmp' | 'add';
-/** Las tres puertas de la tabla por las que se entra en los recorridos. */
-export type Puerta = '13' | '14' | 'reloj';
+type Instruccion = 'syscall' | 'hlt' | 'jmp' | 'add' | 'mov' | 'int 14';
+/** Las puertas de la tabla por las que se entra en los recorridos. */
+export type Puerta = '8' | '13' | '14' | 'reloj';
 /** Por dónde va el procesador. */
 type Sitio = 'arranque' | 'instruccion' | 'puerta-de-peticiones' | 'entrada' | 'pared' | 'puerta' | 'rutina';
 
 export interface Estado {
   readonly instruccion: Instruccion;
+  /** Lo que ejecuta el procesador cuando no es del programa, sino del núcleo. */
+  readonly delNucleo: string | null;
   readonly va: Sitio;
   readonly nivel: 0 | 3;
   /** Lo que ya ha escrito el arranque. */
@@ -33,18 +35,31 @@ export interface Estado {
   readonly rechazada: boolean;
   /** La puerta que se ha abierto. */
   readonly puerta: Puerta | null;
+  /** El número de la que se ha buscado en la tabla y no se abre. */
+  readonly llama: number | null;
+  /** Si se está mirando qué nivel pide esa puerta. */
+  readonly comparado: boolean;
   /** Si el salto a una dirección del núcleo está apuntando, se ha topado con la pared o no lo hay. */
   readonly salto: 'no' | 'apunta' | 'topa';
   /** Si `syscall` ha dejado la vuelta en `rcx` y en `r11`. */
   readonly enRegistros: boolean;
-  readonly banderasApagadas: boolean;
-  /** Si lo que hay que recordar del programa está en la pila del núcleo. */
+  /** Las banderas que están apagadas, por su sitio. */
+  readonly bajas: readonly number[];
+  /** Si se ha apuntado lo que hay que recordar de lo que se interrumpe. */
   readonly guardado: boolean;
+  /** Dónde cae: en la pila del núcleo, fuera de ella porque ya no cabe, o en la pila aparte. */
+  readonly seApunta: 'pila' | 'fuera' | 'aparte';
+  /** Cuántos escalones de la pila del núcleo estaban ya ocupados. */
+  readonly deAntes: 0 | 1 | 6;
   readonly pila: 'programa' | 'nucleo';
   /** Si los tres trozos de la dirección se han juntado. */
   readonly direccionJunta: boolean;
   readonly senal: boolean;
   readonly suenaElReloj: boolean;
+  /** Si la página que buscaba el programa ya se ha traído del disco. */
+  readonly traida: boolean;
+  /** Si `IDTR` dice que la tabla no mide nada. */
+  readonly sinPuertas: boolean;
   readonly recorrido: string | null;
   readonly paso: number;
 }
@@ -52,6 +67,7 @@ export interface Estado {
 /** Todo preparado, y un programa a punto de pedir algo. */
 export const REPOSO: Estado = {
   instruccion: 'syscall',
+  delNucleo: null,
   va: 'instruccion',
   nivel: 3,
   tabla: true,
@@ -60,14 +76,20 @@ export const REPOSO: Estado = {
   programa: true,
   rechazada: false,
   puerta: null,
+  llama: null,
+  comparado: false,
   salto: 'no',
   enRegistros: false,
-  banderasApagadas: false,
+  bajas: [],
   guardado: false,
+  seApunta: 'pila',
+  deAntes: 0,
   pila: 'programa',
   direccionJunta: false,
   senal: false,
   suenaElReloj: false,
+  traida: false,
+  sinPuertas: false,
   recorrido: null,
   paso: 0,
 };
@@ -84,6 +106,22 @@ const SIN_NADA: Cambio = {
 };
 const EN_LA_PILA: Cambio = { guardado: true, pila: 'nucleo' };
 
+const BANDERAS = 8;
+const LA_DE_INTERRUPCIONES = 3;
+/** Las que `syscall` apaga, y las que siguen apagadas cuando el núcleo vuelve a admitir interrupciones. */
+const MARCADAS: readonly number[] = [1, LA_DE_INTERRUPCIONES, 6];
+const CON_INTERRUPCIONES = MARCADAS.filter((una) => una !== LA_DE_INTERRUPCIONES);
+
+/** El núcleo, atendiendo una petición. */
+const DENTRO: Cambio = {
+  instruccion: 'syscall',
+  va: 'entrada',
+  nivel: 0,
+  enRegistros: true,
+  bajas: CON_INTERRUPCIONES,
+  pila: 'nucleo',
+};
+
 /** Qué cambia en cada paso de cada recorrido. Lo que no se dice sigue como estaba. */
 const CAMBIOS = {
   preparar: [
@@ -97,8 +135,14 @@ const CAMBIOS = {
     { instruccion: 'syscall' },
     { nivel: 0, enRegistros: true },
     { va: 'puerta-de-peticiones' },
-    { banderasApagadas: true },
+    { bajas: MARCADAS },
     { va: 'entrada', pila: 'nucleo' },
+  ],
+  volver: [
+    { ...DENTRO, deAntes: 1 },
+    { pila: 'programa', bajas: MARCADAS, deAntes: 0, delNucleo: 'mov' },
+    { va: 'instruccion', instruccion: 'add', nivel: 3, delNucleo: 'sysret' },
+    { enRegistros: false, bajas: [], delNucleo: null },
   ],
   tropezar: [
     { instruccion: 'hlt' },
@@ -122,6 +166,44 @@ const CAMBIOS = {
     EN_LA_PILA,
     { va: 'rutina', suenaElReloj: false },
   ],
+  arreglar: [
+    { instruccion: 'mov' },
+    { va: 'puerta', puerta: '14', rechazada: true },
+    { ...EN_LA_PILA, nivel: 0 },
+    { va: 'rutina', traida: true },
+    { va: 'instruccion', puerta: null, nivel: 3, guardado: false, pila: 'programa' },
+    { rechazada: false },
+  ],
+  'llamar-con-int': [
+    { instruccion: 'int 14' },
+    { va: 'puerta', llama: 14 },
+    { comparado: true },
+    { ...EN_LA_PILA, puerta: '13', llama: null, comparado: false, nivel: 0 },
+    { va: 'rutina', senal: true },
+  ],
+  esperar: [
+    { ...DENTRO, va: 'puerta-de-peticiones', bajas: MARCADAS, pila: 'programa' },
+    { suenaElReloj: true },
+    { va: 'entrada', bajas: CON_INTERRUPCIONES, pila: 'nucleo', deAntes: 1, delNucleo: 'sti' },
+    { va: 'puerta', puerta: 'reloj' },
+    { guardado: true },
+    { va: 'rutina', suenaElReloj: false },
+  ],
+  'sin-sitio': [
+    { ...DENTRO, deAntes: 6, delNucleo: 'call' },
+    { va: 'puerta', puerta: '14' },
+    { guardado: true, seApunta: 'fuera' },
+    { puerta: '8' },
+    { seApunta: 'aparte' },
+    { va: 'rutina' },
+  ],
+  'sin-tabla': [
+    { ...DENTRO, sinPuertas: true, delNucleo: 'lidt' },
+    { delNucleo: 'int3' },
+    { va: 'puerta', llama: 13 },
+    { llama: 8 },
+    { ...SIN_NADA, llama: null, delNucleo: null, sinPuertas: false, enRegistros: false, bajas: [] },
+  ],
 } as const satisfies Readonly<Record<string, readonly Cambio[]>>;
 
 function enOrden(recorrido: keyof typeof CAMBIOS): readonly Estado[] {
@@ -140,6 +222,12 @@ const PASOS: Readonly<Record<keyof typeof CAMBIOS, readonly Estado[]>> = {
   tropezar: enOrden('tropezar'),
   colarse: enOrden('colarse'),
   interrumpir: enOrden('interrumpir'),
+  volver: enOrden('volver'),
+  arreglar: enOrden('arreglar'),
+  'llamar-con-int': enOrden('llamar-con-int'),
+  esperar: enOrden('esperar'),
+  'sin-sitio': enOrden('sin-sitio'),
+  'sin-tabla': enOrden('sin-tabla'),
 };
 
 export const estadoDelPaso = ((recorrido, paso) =>
@@ -158,13 +246,17 @@ const JUNTO: V3 = [0, VUELO, 0];
 const ENCIMA: V3 = [0, VUELO + 1, 1.2];
 
 const FILA_DE_INSTRUCCIONES = 8.9;
+/** Las que cualquier programa puede ejecutar comparten la última tarjeta. */
+const LA_CUARTA = { x: 3.2, ancho: 6.6, pieza: 'nivel-3' } as const;
 const INSTRUCCIONES: Readonly<
   Record<Instruccion, { readonly x: number; readonly ancho: number; readonly pieza: string }>
 > = {
   syscall: { x: -21.9, ancho: 9, pieza: 'pide' },
   hlt: { x: -12.6, ancho: 6.6, pieza: 'tropieza' },
   jmp: { x: -4.7, ancho: 6.6, pieza: 'salta' },
-  add: { x: 3.2, ancho: 6.6, pieza: 'nivel-3' },
+  add: LA_CUARTA,
+  mov: LA_CUARTA,
+  'int 14': LA_CUARTA,
 };
 
 /** Lo que hay que recordar de un programa para volver a él, en el orden en que se apila. */
@@ -200,7 +292,12 @@ interface Hueco {
   readonly base: number;
   readonly alta: number;
 }
-/** Dónde está cada puerta en la pared. La 13 y la 14, en su sitio, contando desde el cero. */
+/** Una de las 32 primeras, en su sitio, contando desde el cero. */
+const huecoDelFallo = (numero: number): Hueco => ({
+  x: TABLA.primera + numero * TABLA.paso,
+  ...FILA_DE_FALLOS,
+});
+/** Dónde está en la pared cada puerta que se abre. */
 export const huecoDe = (cual: Puerta): Hueco =>
   cual === 'reloj'
     ? {
@@ -208,14 +305,18 @@ export const huecoDe = (cual: Puerta): Hueco =>
         base: FILAS_DE_APARATOS.base - LA_DEL_RELOJ.fila * FILAS_DE_APARATOS.paso,
         alta: FILAS_DE_APARATOS.alta,
       }
-    : { x: TABLA.primera + Number(cual) * TABLA.paso, ...FILA_DE_FALLOS };
+    : huecoDelFallo(Number(cual));
 
 const ENTRADA = { x: -21.4, z: -6, ancho: 10.4, fondo: 7.4 } as const;
 const ARRANQUE = { x: -21.4, z: -13, ancho: 10.4, fondo: 5 } as const;
 const RUTINAS = { x: -6.5, z: -8.9, ancho: 17, fondo: 12.6 } as const;
 const PANEL = { x: 10.7, z: -8.9, ancho: 15.2, fondo: 12.6 } as const;
 const PILA = { x: 23, z: -8.9, ancho: 7.8, fondo: 12.6 } as const;
-const RUTINA_Z: Readonly<Record<Puerta, number>> = { '13': -11.5, '14': -8.05, reloj: -4.6 };
+/** En la misma bandeja, la pila que se guarda aparte, al lado de la puerta que la pide, y la de siempre. */
+const PILAS = { aparte: PILA.x - 2.05, pila: PILA.x + 1.75 } as const;
+const RUTINA_Z: Readonly<Record<Puerta, number>> = { '8': -11.7, '13': -9.15, '14': -6.6, reloj: -4.05 };
+/** En la tarjeta de una rutina, a la derecha del nombre: dónde se para la bola y dónde va su dibujo. */
+const EN_LA_RUTINA = { bola: RUTINAS.x + 3.1, dibujo: RUTINAS.x + 6.1 } as const;
 
 /* ---- Piezas de papel ---- */
 
@@ -325,21 +426,43 @@ function programa({
   rechazada,
   enRegistros,
   guardado,
+  seApunta,
+  deAntes,
   puerta,
   pila,
   suenaElReloj,
+  delNucleo,
 }: Estado): readonly Solido[] {
   const dentroDelDisco = !hay;
   const donde = (en: V3): V3 => (dentroDelDisco ? EN_EL_DISCO : en);
-  const papel = (cual: string, en: V3, luz: number, pieza?: string): Solido =>
+  const papel = (
+    cual: string,
+    en: V3,
+    luz: number,
+    resto: Resto & { readonly pieza?: string } = {},
+  ): Solido => {
+    const { pieza, ...suyo } = resto;
     // En la pila, cada uno cabe en su escalón.
-    caja(`valor-de-${cual}`, pieza, donde(en), [3.1, 0.14, pieza === 'pila' ? 1.7 : 2.4], 'papel', {
+    return caja(`valor-de-${cual}`, pieza, donde(en), [3.1, 0.14, pieza === undefined ? 2.4 : 1.7], 'papel', {
       tono: 0.35,
       luz,
       aparte: ENCIMA,
       turno: 0.2,
       impresos: [codigo(cual.replace('copia-de-', ''), 0.84)],
+      ...suyo,
     });
+  };
+  /** Los que no caben se quedan en el aire, detrás del último escalón y de dos en dos. */
+  const enSuPila = (lugar: number): V3 => {
+    const fila = Math.floor(lugar / 2);
+    if (seApunta === 'fuera')
+      return [PILA.x + (lugar % 2 === 0 ? -1.75 : 1.75), ALTO + 2.4 + fila, -15.6 - fila * 1.2];
+    return seApunta === 'aparte' ? enLaPila(lugar, PILAS.aparte) : enLaPila(deAntes + lugar);
+  };
+  const suPila = seApunta === 'aparte' ? 'ist' : 'pila';
+  const conError = guardado && puerta !== 'reloj';
+  const texto = (cual: 'syscall' | 'hlt' | 'jmp' | 'add'): string =>
+    cual === 'add' && (instruccion === 'mov' || instruccion === 'int 14') ? instruccion : cual;
   return [
     ...(['syscall', 'hlt', 'jmp', 'add'] as const).map((cual): Solido => {
       const { x, ancho, pieza } = INSTRUCCIONES[cual];
@@ -350,16 +473,22 @@ function programa({
         [ancho, 0.5, 3.8],
         'papel',
         {
-          tono: cual === instruccion ? 0.4 : 0.1,
+          tono: texto(cual) === instruccion ? 0.4 : 0.1,
           aparte: JUNTO,
           turno: 0.3,
-          impresos: [codigo(cual, 1.6, [-0.9, 0])],
+          impresos: [codigo(texto(cual), instruccion === 'int 14' && cual === 'add' ? 1.2 : 1.6, [-0.9, 0])],
         },
       );
     }),
-    caja('bandeja-del-programa', 'nivel-3', donde([-14.55, TERRAZA, 14.6]), [24.2, 0.2, 3.4], 'oxido', {
-      tono: -0.2,
-    }),
+    // Es más ancha que el disco: hasta que hay programa, espera hundida en su sitio.
+    caja(
+      'bandeja-del-programa',
+      'nivel-3',
+      [-14.55, hay ? TERRAZA : TERRAZA - 0.4, 14.6],
+      [24.2, 0.2, 3.4],
+      'oxido',
+      { tono: -0.2 },
+    ),
     ...CASILLAS.map((cual): Solido =>
       caja(
         `casilla-de-${cual}`,
@@ -377,22 +506,28 @@ function programa({
     ),
     // Lo que se guarda al entrar por la tabla viaja de aquí a la pila del núcleo.
     ...DEL_PROGRAMA.map((cual, lugar) =>
-      guardado ? papel(cual, enLaPila(lugar), 0.5, 'pila') : papel(cual, enCasilla(cual, 1), 0),
+      guardado
+        ? papel(cual, enSuPila(lugar), 0.5, {
+            pieza: suPila,
+            ...(seApunta === 'fuera' ? { giro: [20, 0, lugar % 2 === 0 ? 7 : -7] } : {}),
+          })
+        : papel(cual, enCasilla(cual, 1), 0),
     ),
     // El código de error lo ponen algunos fallos. Un aparato, no.
     caja(
       'codigo-de-error',
-      guardado && puerta !== 'reloj' ? 'pila' : 'registros',
-      guardado && puerta !== 'reloj' ? enLaPila(DEL_PROGRAMA.length) : [0, 0.3, REGISTRO_Z],
+      conError ? suPila : 'registros',
+      conError ? enSuPila(DEL_PROGRAMA.length) : [0, 0.3, REGISTRO_Z],
       [3.1, 0.14, 1.7],
       'papel',
       {
         tono: 0.35,
         luz: guardado ? 0.3 : 0,
         // Mientras no hace falta está dentro del procesador, y no sale al separarse las piezas.
-        aparte: guardado && puerta !== 'reloj' ? ENCIMA : [0, 0, 0],
+        aparte: conError ? ENCIMA : [0, 0, 0],
         turno: 0.2,
-        impresos: [codigo('error', 0.84)],
+        // Si se ha llamado a una puerta sin permiso dice a cuál: su número por 8, más 2.
+        impresos: [codigo(instruccion === 'int 14' ? String(14 * 8 + 2) : 'error', 0.84)],
       },
     ),
     // Lo que se guarda al entrar con `syscall` no sale del procesador.
@@ -422,7 +557,13 @@ function programa({
         : [REGISTRO_X.cpl + 4.2, DADO + 0.5, REGISTRO_Z],
       [3.5, 0.14, 2],
       'papel',
-      { tono: 0.35, luz: 0.4, aparte: ENCIMA, turno: 0.25, impresos: [codigo(instruccion, 0.78)] },
+      {
+        tono: 0.35,
+        luz: 0.4,
+        aparte: ENCIMA,
+        turno: 0.25,
+        impresos: [codigo(delNucleo ?? instruccion, 0.78)],
+      },
     ),
     hilo(
       'pila-en-uso',
@@ -431,7 +572,7 @@ function programa({
         [enCasilla('rsp')[0] + 1.9, TERRAZA + 0.3, 14.6],
         pila === 'programa'
           ? [PILA_DEL_PROGRAMA[0] - 2.2, TERRAZA + 1.2, 14.6]
-          : [PILA.x - 1.6, ALTO + 0.4, -3.4],
+          : [seApunta === 'aparte' ? PILAS.aparte : PILAS.pila, ALTO + 0.3, PILA.z + PILA.fondo / 2 - 0.1],
       ],
       { arco: pila === 'programa' ? 0.7 : 2.2, tendido: hay, luz: pila === 'nucleo' ? 0.4 : 0 },
     ),
@@ -523,12 +664,7 @@ function aparatos({ suenaElReloj }: Estado): readonly Solido[] {
 
 /* ---- Lo que decide el procesador ---- */
 
-const BANDERAS = 8;
-/** Las que están marcadas para apagarse. La segunda es la que admite interrupciones. */
-const MARCADAS: readonly number[] = [1, 3, 6];
-const LA_DE_INTERRUPCIONES = 3;
-
-function registros({ nivel, lstar, idtr, banderasApagadas, va }: Estado): readonly Solido[] {
+function registros({ nivel, lstar, idtr, sinPuertas, bajas, va }: Estado): readonly Solido[] {
   const arriba = DADO + 0.4;
   const tarjeta = (id: keyof typeof REGISTRO_X, titulo: Impreso): Solido =>
     caja(`registro-${id}`, id, [REGISTRO_X[id], DADO, REGISTRO_Z], [12.7, 0.4, 4.4], 'carton', {
@@ -580,10 +716,9 @@ function registros({ nivel, lstar, idtr, banderasApagadas, va }: Estado): readon
     placa(3),
     placa(0),
     papel('lstar', lstar, 'entrada', 1),
-    papel('idtr', idtr, 'tabla · 256', 2),
+    papel('idtr', idtr, sinPuertas ? 'tabla · 0' : 'tabla · 256', 2),
     ...Array.from({ length: BANDERAS }, (_, i): Solido => {
-      const marcada = MARCADAS.includes(i);
-      const baja = banderasApagadas && marcada;
+      const baja = bajas.includes(i);
       return caja(
         `bandera-${String(i)}`,
         'fmask',
@@ -608,7 +743,7 @@ function registros({ nivel, lstar, idtr, banderasApagadas, va }: Estado): readon
           : [ARRANQUE.x + 0.2 + lugar * 1.2, ALTO + 0.5, ARRANQUE.z + 0.9],
         [0.7, 0.2, 0.7],
         'oro',
-        { luz: banderasApagadas ? 0.7 : 0, aparte: ENCIMA, turno: 0.25 },
+        { luz: bajas.includes(i) ? 0.7 : 0, aparte: ENCIMA, turno: 0.25 },
       ),
     ),
     hilo(
@@ -627,16 +762,19 @@ function registros({ nivel, lstar, idtr, banderasApagadas, va }: Estado): readon
         [REGISTRO_X.idtr + 6, arriba, REGISTRO_Z - 1.8],
         [TABLA.x + TABLA.ancho / 2 - 0.4, 5.4, 0.4],
       ],
-      { arco: 1, tendido: idtr, luz: 0.1 },
+      { arco: 1, tendido: idtr && !sinPuertas, luz: 0.1 },
     ),
   ];
 }
 
 /* ---- La pared ---- */
 
-/** La puerta que se dibuja por dentro cuando no se ha abierto ninguna. */
-const DE_MUESTRA: Puerta = '14';
+const LAS_QUE_SE_ABREN = ['8', '13', '14', 'reloj'] as const satisfies readonly Puerta[];
+/** La puerta que se dibuja por dentro: la que se abre, la que se busca o, si no hay ninguna, la de muestra. */
+const miradaDe = ({ puerta, llama }: Estado): Puerta =>
+  puerta ?? LAS_QUE_SE_ABREN.find((cual) => cual === String(llama)) ?? '14';
 const PIEZA_DE: Readonly<Record<Puerta, string>> = {
+  '8': 'puerta',
   '13': 'puerta-13',
   '14': 'puerta-14',
   reloj: 'puertas-de-aparatos',
@@ -692,7 +830,8 @@ function pared(estado: Estado): readonly Solido[] {
       tono: 0.3,
       aparte: [0, VUELO - 1.4, 0],
       turno: 0.6,
-      impresos: [letra('tabla de vectores', 1.65, [-9.5, 0])],
+      // A la izquierda, donde no lo cruza ningún hilo que suba de una puerta.
+      impresos: [letra('tabla de vectores', 1.6, [-13.2, 0])],
     }),
     caja('rotulo-de-los-fallos', 'idt', [-12.6, FILA_DE_FALLOS.base + 0.75, 0.4], [5, 0.1, 1.5], 'laca', {
       giro: dePie,
@@ -708,7 +847,8 @@ function pared(estado: Estado): readonly Solido[] {
       turno: 0.5,
       impresos: [codigo('32–255', 1.3, [0, 0], 'claro')],
     }),
-    ...tira('de-fallos', 'puerta', 0, [13, 1, 1], FILA_DE_FALLOS, 'estaño'),
+    ...tira('de-fallos', 'puerta', 0, [8, 1, 1], FILA_DE_FALLOS, 'estaño'),
+    ...tira('de-mas-fallos', 'puerta', 9, [4, 1, 1], FILA_DE_FALLOS, 'estaño'),
     ...tira('de-otros-fallos', 'puerta', 15, [PUERTAS_POR_FILA - 15, 1, 1], FILA_DE_FALLOS, 'estaño'),
     ...tira(
       'de-aparatos',
@@ -719,7 +859,7 @@ function pared(estado: Estado): readonly Solido[] {
       'cobre',
       [LA_DEL_RELOJ.columna, LA_DEL_RELOJ.fila, 0],
     ),
-    ...(['13', '14', 'reloj'] as const).flatMap((cual): readonly Solido[] => {
+    ...LAS_QUE_SE_ABREN.flatMap((cual): readonly Solido[] => {
       const { x, base, alta } = huecoDe(cual);
       const seAbre = abierta === cual;
       const angulo = seAbre ? 105 : 0;
@@ -795,18 +935,26 @@ function pared(estado: Estado): readonly Solido[] {
 
 /* ---- El nivel 0 ---- */
 
+/** Los cinco valores y el código de error. */
+const ESCALONES = DEL_PROGRAMA.length + 1;
 /** Un escalón por cada cosa que se apila. Lo último queda detrás y más alto. */
-const enLaPila = (lugar: number): V3 => [PILA.x, ALTO + 0.55 + lugar * 0.3, -5.1 - lugar * 1.8];
+const enLaPila = (lugar: number, x: number = PILAS.pila): V3 => [
+  x,
+  ALTO + 0.55 + lugar * 0.3,
+  -5.1 - lugar * 1.8,
+];
 
-function nucleo({ puerta, direccionJunta, senal, instruccion, guardado, va }: Estado): readonly Solido[] {
-  const mirada = puerta ?? DE_MUESTRA;
+function nucleo(estado: Estado): readonly Solido[] {
+  const { puerta, comparado, direccionJunta, senal, instruccion, guardado, seApunta, deAntes, traida, va } =
+    estado;
+  const mirada = miradaDe(estado);
   const arriba = ALTO + 0.5;
   const rutina = (cual: Puerta, texto: string): Solido =>
-    caja(`rutina-${cual}`, 'rutinas', [RUTINAS.x, ALTO + 0.3, RUTINA_Z[cual]], [15.8, 0.5, 3.1], 'carton', {
+    caja(`rutina-${cual}`, 'rutinas', [RUTINAS.x, ALTO + 0.3, RUTINA_Z[cual]], [15.8, 0.5, 2.35], 'carton', {
       tono: va === 'rutina' && puerta === cual ? 0.4 : 0.1,
       aparte: JUNTO,
       turno: 0.45,
-      impresos: [codigo(texto, 1.25, [-1.4, 0])],
+      impresos: [codigo(texto, 1.25, [-2.3, 0])],
     });
   /** Los bytes de una puerta, de cuatro en cuatro, como los dibuja el manual. */
   const enElPanel = (columna: number, fila: number, cuantos = 1): V3 => [
@@ -820,8 +968,9 @@ function nucleo({ puerta, direccionJunta, senal, instruccion, guardado, va }: Es
     texto: string,
     [columna, fila, cuantos]: V3,
     resto: Resto = {},
+    alta = 0.3,
   ): Solido =>
-    caja(id, pieza, enElPanel(columna, fila, cuantos), [cuantos * 3.55 - 0.2, 0.3, 2.3], 'papel', {
+    caja(id, pieza, enElPanel(columna, fila, cuantos), [cuantos * 3.55 - 0.2, alta, 2.3], 'papel', {
       tono: 0.1,
       aparte: ENCIMA,
       turno: 0.35,
@@ -925,14 +1074,40 @@ function nucleo({ puerta, direccionJunta, senal, instruccion, guardado, va }: Es
         impresos: [letra('rutinas', 1.3, [-5.6, -5.55])],
       },
     ),
+    rutina('8', '8 fallo doble'),
     rutina('13', '13 protección'),
     rutina('14', '14 página'),
     rutina('reloj', 'reloj'),
+    ...[0, 1].map((i) =>
+      caja(
+        `dibujo-de-la-8-${String(i)}`,
+        'rutinas',
+        [EN_LA_RUTINA.dibujo - 0.4 + i * 0.8, ALTO + 0.8 + i * 0.2, RUTINA_Z['8'] + 0.2 - i * 0.4],
+        [1.8, 0.3, 1.4],
+        'laca',
+        { tono: i * 0.4, aparte: ENCIMA, turno: 0.3 },
+      ),
+    ),
+    caja(
+      'pagina-del-disco',
+      traida ? 'rutinas' : 'aparatos',
+      traida ? [EN_LA_RUTINA.dibujo, ALTO + 1.6, RUTINA_Z['14']] : [DISCO[0], TERRAZA + 0.1, DISCO[2]],
+      [3.3, 0.2, 2.1],
+      'papel',
+      {
+        tono: 0.4,
+        luz: traida ? 0.6 : 0,
+        aparte: traida ? ENCIMA : [0, 0, 0],
+        turno: 0.2,
+        // En el disco está debajo de los platos, y no hay quien lo lea.
+        impresos: traida ? [codigo('página', 0.84)] : [],
+      },
+    ),
     caja(
       'dibujo-de-la-13',
       'rutinas',
-      [RUTINAS.x + 5.9, ALTO + 0.8, RUTINA_Z['13']],
-      [2.6, 0.4, 1.9],
+      [EN_LA_RUTINA.dibujo, ALTO + 0.8, RUTINA_Z['13']],
+      [2.6, 0.4, 1.7],
       'laca',
       { aparte: ENCIMA, turno: 0.3 },
     ),
@@ -940,8 +1115,8 @@ function nucleo({ puerta, direccionJunta, senal, instruccion, guardado, va }: Es
       caja(
         `dibujo-de-la-14-${String(i)}`,
         'rutinas',
-        [RUTINAS.x + 5.8 + i * 0.12, ALTO + 0.8 + i * 0.18, RUTINA_Z['14'] - i * 0.06],
-        [2.7, 0.14, 1.9],
+        [EN_LA_RUTINA.dibujo - 0.1 + i * 0.12, ALTO + 0.8 + i * 0.18, RUTINA_Z['14'] - i * 0.06],
+        [2.7, 0.14, 1.7],
         'papel',
         {
           tono: i * 0.15,
@@ -953,8 +1128,8 @@ function nucleo({ puerta, direccionJunta, senal, instruccion, guardado, va }: Es
     cilindro(
       'dibujo-del-reloj',
       'rutinas',
-      [RUTINAS.x + 5.9, ALTO + 0.8, RUTINA_Z.reloj],
-      [2.2, 0.4, 2.2],
+      [EN_LA_RUTINA.dibujo, ALTO + 0.8, RUTINA_Z.reloj],
+      [2, 0.4, 2],
       'laca',
       { aparte: ENCIMA, turno: 0.3 },
     ),
@@ -988,8 +1163,16 @@ function nucleo({ puerta, direccionJunta, senal, instruccion, guardado, va }: Es
     ),
     trozo('bajo', '15…0', [0, 0, 2], 2, 3),
     byte('selector', 'puerta', 'selector', [2, 0, 2]),
-    byte('que-pila', 'ist', 'IST 0', [0, 1, 1], { tono: 0.3 }),
-    byte('quien-llama', 'dpl', 'DPL 0', [1, 1, 1], { tono: 0.3 }),
+    byte('que-pila', 'ist', mirada === '8' ? 'IST 1' : 'IST 0', [0, 1, 1], { tono: 0.3 }),
+    // Al compararlo con el nivel del que llama, se levanta de los demás.
+    byte(
+      'quien-llama',
+      'dpl',
+      'DPL 0',
+      [1, 1, 1],
+      { tono: 0.3, luz: comparado ? 0.9 : 0 },
+      comparado ? 1.5 : 0.3,
+    ),
     trozo('medio', '31…16', [2, 1, 2], 2, 1),
     trozo('alto', '63…32', [0, 2, 4], 4, -2),
     byte('reservado', 'puerta', 'reservado', [0, 3, 4], { tono: -0.3 }),
@@ -1019,28 +1202,50 @@ function nucleo({ puerta, direccionJunta, senal, instruccion, guardado, va }: Es
       'ist',
       [
         [PANEL.x - 5.3, ALTO + 0.7, PANEL.z - 1.65],
-        [PILA.x - PILA.ancho / 2 + 0.2, ALTO + 0.5, PANEL.z - 1.65],
+        seApunta === 'aparte'
+          ? [PILAS.aparte - 1.7, ALTO + 0.9, PANEL.z - 1.65]
+          : [PILA.x - PILA.ancho / 2 + 0.2, ALTO + 0.5, PANEL.z - 1.65],
       ],
-      { luz: guardado ? 0.6 : 0 },
+      { arco: seApunta === 'aparte' ? 0.2 : 0, luz: guardado ? 0.6 : 0 },
     ),
     caja('bandeja-de-la-pila', 'pila', [PILA.x, ALTO, PILA.z], [PILA.ancho, 0.3, PILA.fondo], 'carton', {
       tono: 0.2,
       aparte: JUNTO,
       turno: 0.6,
-      impresos: [letra('pila', 1.35, [0.3, 5.35])],
+      impresos: [letra('aparte', 0.95, [-2.05, 5.25]), letra('pila', 1.2, [1.75, 5.25])],
     }),
-    ...Array.from({ length: DEL_PROGRAMA.length + 1 }, (_, lugar): Solido => {
+    ...(['pila', 'aparte'] as const).flatMap((cual) =>
+      Array.from({ length: ESCALONES }, (_, lugar): Solido => {
+        const [x, y, z] = enLaPila(lugar, PILAS[cual]);
+        return caja(
+          cual === 'pila' ? `escalon-${String(lugar)}` : `escalon-aparte-${String(lugar)}`,
+          cual === 'pila' ? 'pila' : 'ist',
+          [x, ALTO + 0.3, z],
+          [3.6, y - ALTO - 0.3, 1.8],
+          cual === 'pila' ? 'oxido' : 'estaño',
+          {
+            tono: -0.2 + (lugar % 2) * 0.12,
+            aparte: JUNTO,
+            turno: 0.55,
+          },
+        );
+      }),
+    ),
+    // Lo que el núcleo ya tenía en su pila. Si no hay nada, está escondido en la bandeja.
+    ...Array.from({ length: ESCALONES }, (_, lugar): Solido => {
       const [x, y, z] = enLaPila(lugar);
+      const hay = lugar < deAntes;
       return caja(
-        `escalon-${String(lugar)}`,
+        `de-antes-${String(lugar)}`,
         'pila',
-        [x, ALTO + 0.3, z],
-        [3.6, y - ALTO - 0.3, 1.8],
-        'oxido',
+        [x, hay ? y : ALTO + 0.1, z],
+        [3.1, 0.14, 1.7],
+        'carton',
         {
-          tono: -0.2 + (lugar % 2) * 0.12,
-          aparte: JUNTO,
-          turno: 0.55,
+          tono: 0.1,
+          aparte: hay ? ENCIMA : JUNTO,
+          turno: hay ? 0.2 : 0.6,
+          impresos: hay ? [codigo('antes', 0.84)] : [],
         },
       );
     }),
@@ -1050,8 +1255,9 @@ function nucleo({ puerta, direccionJunta, senal, instruccion, guardado, va }: Es
 /* ---- Por dónde va el procesador ---- */
 
 /** El sitio de la bola, y si está al otro lado de la pared. */
-const sitioDe = ({ va, instruccion, puerta }: Estado): V3 => {
-  const { x, base, alta } = huecoDe(puerta ?? DE_MUESTRA);
+const sitioDe = (estado: Estado): V3 => {
+  const { va, instruccion, llama } = estado;
+  const { x, base, alta } = llama === null ? huecoDe(miradaDe(estado)) : huecoDelFallo(llama);
   switch (va) {
     case 'arranque':
       return [ARRANQUE.x - 3.4, ALTO + 1, ARRANQUE.z + 1.2];
@@ -1070,19 +1276,23 @@ const sitioDe = ({ va, instruccion, puerta }: Estado): V3 => {
     case 'puerta':
       return [x + 0.1, base + alta / 2 - 0.5, 1.4];
     case 'rutina':
-      return [RUTINAS.x + 3.4, ALTO + 0.8, RUTINA_Z[puerta ?? DE_MUESTRA]];
+      return [EN_LA_RUTINA.bola, ALTO + 0.8, RUTINA_Z[miradaDe(estado)]];
   }
 };
 
 function porDondeVa(estado: Estado): readonly Solido[] {
-  const { va, nivel, puerta, salto, instruccion } = estado;
+  const { va, nivel, salto, instruccion, delNucleo } = estado;
   const [x, y, z] = sitioDe(estado);
   const enLaPared = va === 'puerta';
   const grande = enLaPared ? 1.1 : 1.7;
-  const salida = sitioDe({ ...estado, va: 'instruccion' });
+  // El núcleo también puede fallar, y a él también lo interrumpen. Su instrucción está entre los registros.
+  const salida: V3 =
+    delNucleo === null
+      ? sitioDe({ ...estado, va: 'instruccion' })
+      : [REGISTRO_X.cpl + 4.2, DADO + 0.3, REGISTRO_Z - 1];
   const cruza = va === 'puerta' || va === 'rutina';
-  const { x: puertaX, base, alta } = huecoDe(puerta ?? DE_MUESTRA);
-  const enLaPuerta: V3 = [puertaX, base + alta / 2, 0.7];
+  const [enLaPuertaX, enLaPuertaY] = sitioDe({ ...estado, va: 'puerta' });
+  const enLaPuerta: V3 = [enLaPuertaX - 0.1, enLaPuertaY + 0.5, 0.7];
   return [
     // El permiso para tocarlo todo. En el nivel 3 se queda debajo del número 0.
     cilindro(
@@ -1114,7 +1324,7 @@ function porDondeVa(estado: Estado): readonly Solido[] {
     hilo(
       'camino-hasta-la-rutina',
       undefined,
-      [enLaPuerta, [RUTINAS.x + 3.4, ALTO + 1.6, RUTINA_Z[puerta ?? DE_MUESTRA]]],
+      [enLaPuerta, [EN_LA_RUTINA.bola, ALTO + 1.6, RUTINA_Z[miradaDe(estado)]]],
       {
         arco: 3.4,
         tendido: va === 'rutina',

@@ -27,7 +27,7 @@ const piezas: readonly Pieza[] = [
     nombre: 'El paquete',
     categoria: 'ilustracion',
     queEs: 'Lo que ha salido del navegador, una cabecera de IP de 20 bytes y lo que lleva dentro.',
-    porQue: 'Va a llegar así, sin que nadie le cambie un byte, a la máquina que lo va a atender.',
+    porQue: 'Con esas direcciones y ese contenido va a llegar a la máquina que lo va a atender.',
     cita: CAMINO,
   },
   {
@@ -226,7 +226,7 @@ const lamina: Lamina = {
       tipo: 'equivale',
       desde: 'sobre/dentro',
       hacia: 'paquete',
-      explicacion: 'Es el mismo, byte a byte.',
+      explicacion: 'Es el mismo, con sus dos direcciones y lo que llevaba.',
     },
     {
       tipo: 'describe',
@@ -273,6 +273,93 @@ const lamina: Lamina = {
           pieza: 'persona',
           texto: 'El navegador ve una respuesta de quien esperaba. Maglev no la ha visto.',
         },
+      ],
+    },
+    {
+      id: 'ya-la-conocia',
+      titulo: 'El segundo paquete',
+      pasos: [
+        { pieza: 'paquete', texto: 'Sale otro paquete de la misma conexión, con las mismas direcciones.' },
+        {
+          pieza: 'maglev/conexiones',
+          texto: 'Está apuntada desde el primero, así que no hace falta mirar la otra tabla.',
+        },
+        { pieza: 'sobre/ip', texto: 'Va al mismo servidor que el de antes.' },
+      ],
+    },
+    {
+      id: 'se-cae-el-servidor',
+      titulo: 'Se apaga el servidor a mitad',
+      pasos: [
+        { pieza: 'servidor', texto: 'Se apaga la 10.0.4.21, que estaba atendiendo esta conexión.' },
+        {
+          pieza: 'maglev/conexiones',
+          texto:
+            'La conexión sigue apuntada, pero ese servidor ya no contesta cuando Maglev le pregunta si está bien.',
+        },
+        {
+          pieza: 'maglev/tabla',
+          texto: 'La tabla se rellena sin él, y la casilla de esta conexión pasa a ser de la 10.0.4.24.',
+        },
+        {
+          pieza: 'servidor',
+          texto:
+            'El nuevo no sabe por qué byte iban y corta la conexión. El navegador tendrá que abrir otra.',
+        },
+      ],
+    },
+    {
+      id: 'falta-un-maglev',
+      titulo: 'Se apaga una máquina Maglev',
+      pasos: [
+        { pieza: 'maglev', texto: 'Se apaga la que llevaba esta conexión.' },
+        { pieza: 'router', texto: 'El router deja de contar con ella y manda el siguiente paquete a otra.' },
+        { pieza: 'maglev/conexiones', texto: 'Esta otra no ha visto nunca la conexión.' },
+        {
+          pieza: 'maglev/tabla',
+          texto:
+            'Mira en su tabla, que es igual que la de la otra, y en la misma casilla está el mismo servidor.',
+        },
+        { pieza: 'servidor', texto: 'Le llega a quien le tenía que llegar, y sigue por donde iba.' },
+      ],
+    },
+    {
+      id: 'se-llena',
+      titulo: 'Alguien llena la tabla de conexiones',
+      pasos: [
+        {
+          pieza: 'maglev/conexiones',
+          texto: 'Un ataque ha abierto conexiones hasta llenarla. Esta llega y no cabe.',
+        },
+        { pieza: 'maglev/tabla', texto: 'Con cada paquete suyo hay que volver a mirar la casilla.' },
+        { pieza: 'sobre/ip', texto: 'Mientras no cambie la lista de servidores, siempre sale el mismo.' },
+      ],
+    },
+    {
+      id: 'sin-sobre',
+      titulo: 'Cambiar la dirección en vez de envolver',
+      pasos: [
+        {
+          pieza: 'paquete/destino',
+          texto: 'Maglev borra la dirección virtual y escribe encima la del servidor.',
+        },
+        { pieza: 'servidor', texto: 'El paquete llega, y con 24 bytes menos.' },
+        {
+          pieza: 'respuesta/remite',
+          texto: 'El servidor contesta con la dirección a la que le han escrito, la suya.',
+        },
+        {
+          pieza: 'persona',
+          texto: 'El navegador no ha hablado nunca con la 10.0.4.21, y tira la respuesta.',
+        },
+      ],
+    },
+    {
+      id: 'vuelve-por-maglev',
+      titulo: 'La respuesta, por donde vino',
+      pasos: [
+        { pieza: 'respuesta', texto: 'La página ya está lista en el servidor, partida en muchos paquetes.' },
+        { pieza: 'maglev', texto: 'Si volvieran por Maglev, pasarían todos por aquí.' },
       ],
     },
   ],

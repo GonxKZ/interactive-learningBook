@@ -1,0 +1,167 @@
+{
+  "id": "lenguaje-e-implementacion/cinco-caminos",
+  "huella": "c3006cbd3a338ad6704eb55bd26a5794001a8ee1d8b2618fb350324b10dd9327",
+  "huellas": {
+    "manifiesto": "4042a633a6e47d4626d38e3fa8b04709668c0fd490ef38430a20fd0cfc635a22",
+    "archivos": [
+      {
+        "nombre": "arbol.py",
+        "huella": "72f1bd618834fa8897ab2a10a4b5e13172ede892fb2ee1a6dbc9fdc0546b1829"
+      },
+      {
+        "nombre": "doce.c",
+        "huella": "9ca313f49ec13adc21dd242b4719dd863e1bfec7c4ae8edf380cab98577e69d5"
+      },
+      {
+        "nombre": "doce.js",
+        "huella": "a84f3bf1040395a0ef75ed0c40b30f7db48f5028ac715d73f882772226eadfab"
+      },
+      {
+        "nombre": "no-cabe.js",
+        "huella": "60e25b6177efe83917befcc022ba137112e06cc308fa7c7fa7d0f1c5d6dcca61"
+      },
+      {
+        "nombre": "vueltas.py",
+        "huella": "36cb4c87a6e4c521a2fc7f76e430648e3e16fa2a9dd58e2c5c4ce9e35345fc29"
+      },
+      {
+        "nombre": "guardado.py",
+        "huella": "45a1588e2e0f2c5aff589ddd86dadb86dc07d01ca1d66ac351be0bf6731096ff"
+      },
+      {
+        "nombre": "suma.c",
+        "huella": "bbae583decc0d542abfaf138b36ee3d7d1686c422589c26eecf4c88cf0790bcd"
+      },
+      {
+        "nombre": "para-arm.c",
+        "huella": "a1ad13b4ab840d10cde4e0ba45c43b3ead356fe97b8ed69ad06c0fcbd9bf8ec3"
+      },
+      {
+        "nombre": "recolector.mjs",
+        "huella": "93dd7dddc9c98fbe987ab74a28129c88190f2dd7b4b4063556cf2e82c2518049"
+      },
+      {
+        "nombre": "Principal.java",
+        "huella": "dd43fce0493b040882102bb295859e7a65c95ee49cd15a20013e9ee981b51b4f"
+      },
+      {
+        "nombre": "apunta.js",
+        "huella": "3d38b7eece335ffe67d01f93d41c0409b7ce146dd9ee465329ec267a3924cc22"
+      },
+      {
+        "nombre": "al-reves.js",
+        "huella": "f0705e30ecd26df8c6b7bec522f4561859f90095994cd5469a4a8b68f2b15854"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:53:53.856Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "arbol",
+      "orden": "python3 arbol.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma(3, 4) = 7 | visitas: 3\ns = 56 | llamadas: 10 | visitas: 30\n100 sumas, una dentro de otra: 101\n10000 sumas, una dentro de otra: se acaba la pila\n",
+      "errores": ""
+    },
+    {
+      "id": "mismo",
+      "orden": "node --jitless --allow-natives-syntax doce.js\nclang -O2 doce.c -o doce && ./doce\nnode --allow-natives-syntax doce.js compilada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "s = 56\ns = 56\ns = 56\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta-hecha",
+      "orden": "clang -O2 doce.c -o doce\nllvm-objdump -d --no-leading-addr --no-show-raw-insn doce | sed -n '/<main>:/,/ret/p' | grep -E 'add|cmp|0x38' | sed 's/^ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmovl\t$0x38, %esi\n",
+      "errores": ""
+    },
+    {
+      "id": "guardado",
+      "orden": "python3 guardado.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la primera vez              lo traduce y lo guarda\nla segunda                  usa el guardado\ncon el texto cambiado       lo traduce y lo guarda\ny otra vez                  usa el guardado\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "node --print-bytecode --print-bytecode-filter=suma al-reves.js | sed -n 's/^.*@ *\\([0-9]*\\) : [0-9a-f ]*[0-9a-f]  */\\1  /p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0  Ldar a0\n2  Add a1, [0]\n5  Return\n",
+      "errores": ""
+    },
+    {
+      "id": "otro-procesador",
+      "orden": "for para in x86_64 aarch64; do\n  clang --target=$para-linux-gnu -O2 -c suma.c -o suma.o\n  echo \"$para:$(llvm-objdump -s -j .text suma.o | tail -1 | cut -c6-24)\"\ndone\nclang --target=aarch64-linux-gnu -nostdlib -static -fuse-ld=lld para-arm.c -o para-arm\n./para-arm 2>/dev/null || echo \"el de aarch64 no arranca en este ordenador\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86_64: 8d0437c3          \naarch64: 2000000b c0035fd6 \nel de aarch64 no arranca en este ordenador\n",
+      "errores": ""
+    },
+    {
+      "id": "no-cabe",
+      "orden": "node --no-maglev --no-use-osr --no-concurrent-recompilation --trace-deopt no-cabe.js | sed -E 's/0x[0-9a-f]+ //g; s/ \\(sfi = [^)]*\\)//; s/, FP to SP.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[bailout (kind: deopt-eager, reason: overflow): begin. deoptimizing <JSFunction suma>, <Code TURBOFAN_JS>, opt id 0, bytecode offset 2, deopt exit 2\n2147483648\n",
+      "errores": ""
+    },
+    {
+      "id": "apunta",
+      "orden": "node --allow-natives-syntax apunta.js | grep -oE 'BinaryOp:[A-Za-z]+'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "BinaryOp:SignedSmall\nBinaryOp:Number\n",
+      "errores": ""
+    },
+    {
+      "id": "vueltas",
+      "orden": "python3 vueltas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "i =  0  el intérprete\ni =  1  el intérprete\ni =  2  el intérprete\ni =  3  el intérprete, y se graba\ni =  4  la traza\ni =  5  la traza\ni =  6  la traza\ni =  7  la traza\ni =  8  la traza\ni =  9  la traza\ni = 10  la traza hasta «r», y el intérprete desde la 3\ni = 11  la traza hasta «c», y el intérprete desde la 6\ns = 56\n\nmil vueltas con una traza: s = 450000, 896 enteras y 100 salidas\nmil vueltas con otra en la guarda: s = 450000, 992 enteras y 4 salidas\n",
+      "errores": ""
+    },
+    {
+      "id": "recolector",
+      "orden": "node --expose-gc recolector.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes de que pase: uno, dos, tres, cuatro\ndespués:           uno, tres\nen uso:            uno, tres\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Principal.java\njava -Xlog:class+load:stdout:none Principal | grep -vE '^(java|jdk|sun)[./]' | sed 's/ source:.*/ (cargada)/'\njavap -c Principal | sed -n '/Exception table/,$p' | head -3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Principal (cargada)\nempieza\nSuma (cargada)\n7\n10\n  estaba en addExact\n  estaba en suma\n  estaba en bucle\n  estaba en main\nlo recoge main\n    Exception table:\n       from    to  target type\n          30    41    44   Class java/lang/ArithmeticException\n",
+      "errores": ""
+    },
+    {
+      "id": "falta",
+      "orden": "javac Principal.java && rm Suma.class\njava Principal 2>&1 | grep -v '^\\s' | cut -d' ' -f-7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza\nException in thread \"main\" java.lang.NoClassDefFoundError: Suma\nCaused by: java.lang.ClassNotFoundException: Suma\n",
+      "errores": ""
+    }
+  ]
+}

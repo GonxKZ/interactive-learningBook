@@ -1,0 +1,49 @@
+{
+  "id": "limites-del-recolector/precio",
+  "huella": "e9725b8d8ab0260783f91e19fa08413b464a01623327ac34cf118303d29b71b5",
+  "huellas": {
+    "manifiesto": "02250afada55ac2d21bf40e1473ec7d4fbac8bbef4687cdb2904dd89fa5ff931",
+    "archivos": [
+      {
+        "nombre": "Precio.java",
+        "huella": "02d82447632f08191f07766291bfe9cf242d4a99552cdcf3df711fa6e38860a4"
+      },
+      {
+        "nombre": "Admision.java",
+        "huella": "5fb943b637ba24f742fcd335bd30c9d44860737b6110f9a06d63fc5d6a95d9af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:50:53.331Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 59.15
+  },
+  "pasos": [
+    {
+      "id": "precio",
+      "orden": "javac -Xlint:-removal Precio.java 2> n; for clase in corriente finalizador cleaner; do java -Xmx512m Precio $clase; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "corriente      16 bytes y    53 ns cada uno\nfinalizador    56 bytes y  1239 ns cada uno\ncleaner        64 bytes y  1067 ns cada uno\n",
+      "errores": ""
+    },
+    {
+      "id": "admision",
+      "orden": "javac -Xlint:-removal Admision.java 2> n; java Admision",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el constructor dice que no: no se admite -500\ncuentas en la lista: 1, con saldo 0\n",
+      "errores": ""
+    }
+  ]
+}

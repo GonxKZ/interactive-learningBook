@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/corchetes",
+  "huella": "267c8a63c703d4669cc0f55f421a4eb4de04050cf3b4594b51ab7e852b9a9489",
+  "huellas": {
+    "manifiesto": "fd29b7b3fe2179f74bbcda3121447ce0039e38359d2344e490dee3b76238c435",
+    "archivos": [
+      {
+        "nombre": "corchetes.py",
+        "huella": "4ea87dceb6bb075e95fcd1446938f3c9dfb706cfc5b9581e55c2aae39fee0030"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:51:57.304Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 corchetes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "True después de mirar 6\nTrue después de mirar 2\n",
+      "errores": ""
+    }
+  ]
+}

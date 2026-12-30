@@ -3,7 +3,8 @@
   "titulo": "Una candidata que se retira",
   "determinista": true,
   "archivos": [
-    "sfinae.cpp"
+    "sfinae.cpp",
+    "situaciones.cpp"
   ],
   "pasos": [
     {
@@ -44,6 +45,320 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "solo tipos grandes"
+      }
+    },
+    {
+      "id": "un-siete",
+      "titulo": "Con un 7, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DNADA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "un-siete-clang",
+      "titulo": "Con un 7, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DNADA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "vector",
+      "titulo": "Con un vector, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DVECTOR situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la plantilla"
+        }
+      }
+    },
+    {
+      "id": "vector-clang",
+      "titulo": "Con un vector, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DVECTOR situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la plantilla"
+        }
+      }
+    },
+    {
+      "id": "dos-tipos",
+      "titulo": "Con un 7 y un 2.5 para la misma T, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOS_TIPOS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "dos-tipos-clang",
+      "titulo": "Con un 7 y un 2.5 para la misma T, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDOS_TIPOS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "en-la-lista",
+      "titulo": "Con el fallo en la lista de la plantilla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "en-la-lista-clang",
+      "titulo": "Con el fallo en la lista de la plantilla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "en-lo-que-devuelve",
+      "titulo": "Con el fallo en lo que devuelve, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDEVUELVE situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "en-lo-que-devuelve-clang",
+      "titulo": "Con el fallo en lo que devuelve, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDEVUELVE situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "una-expresion",
+      "titulo": "Con una llamada que no se puede hacer, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DEXPRESION situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "una-expresion-clang",
+      "titulo": "Con una llamada que no se puede hacer, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DEXPRESION situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "privado",
+      "titulo": "Con un nombre privado, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPRIVADO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "privado-clang",
+      "titulo": "Con un nombre privado, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPRIVADO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "sin-otra",
+      "titulo": "Sin otra función, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_OTRA situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘medir(int)’"
+      }
+    },
+    {
+      "id": "sin-otra-clang",
+      "titulo": "Sin otra función, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_OTRA situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'medir'"
+      }
+    },
+    {
+      "id": "en-el-cuerpo",
+      "titulo": "Con el fallo en el cuerpo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCUERPO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘int’ is not a class, struct, or union type"
+      }
+    },
+    {
+      "id": "en-el-cuerpo-clang",
+      "titulo": "Con el fallo en el cuerpo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCUERPO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "type 'int' cannot be used prior to '::' because it has no members"
+      }
+    },
+    {
+      "id": "por-defecto",
+      "titulo": "Con el fallo en un valor por defecto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPOR_DEFECTO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘cuantos’ is not a member of ‘int’"
+      }
+    },
+    {
+      "id": "por-defecto-clang",
+      "titulo": "Con el fallo en un valor por defecto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPOR_DEFECTO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "type 'int' cannot be used prior to '::' because it has no members"
+      }
+    },
+    {
+      "id": "con-el-segundo",
+      "titulo": "Con el segundo argumento, sin usar el valor por defecto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPOR_DEFECTO -DCON_EL_SEGUNDO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la plantilla"
+        }
+      }
+    },
+    {
+      "id": "con-el-segundo-clang",
+      "titulo": "Con el segundo argumento, sin usar el valor por defecto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPOR_DEFECTO -DCON_EL_SEGUNDO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la plantilla"
+        }
+      }
+    },
+    {
+      "id": "envolver",
+      "titulo": "Con el fallo en otra plantilla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DENVOLVER situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "solo tipos grandes"
+      }
+    },
+    {
+      "id": "envolver-clang",
+      "titulo": "Con el fallo en otra plantilla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DENVOLVER situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "solo tipos grandes"
+      }
+    },
+    {
+      "id": "ocho-bytes",
+      "titulo": "Con un tipo de ocho bytes, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DOCHO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la plantilla"
+        }
+      }
+    },
+    {
+      "id": "ocho-bytes-clang",
+      "titulo": "Con un tipo de ocho bytes, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DOCHO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la plantilla"
+        }
+      }
+    },
+    {
+      "id": "vacia",
+      "titulo": "Con la otra plantilla vacía, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DVACIA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "vacia-clang",
+      "titulo": "Con la otra plantilla vacía, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DVACIA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "condicion",
+      "titulo": "Con la condición delante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCONDICION situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "condicion-clang",
+      "titulo": "Con la condición delante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCONDICION situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
       }
     }
   ]

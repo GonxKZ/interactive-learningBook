@@ -302,7 +302,10 @@ const lamina: Lamina = {
             'Se pasa a la clase base, y como `Animal` está al principio de un `Perro` la dirección no cambia.',
         },
         { pieza: 'puntero/const', texto: 'Se añade el `const`, y la dirección sigue siendo la misma.' },
-        { pieza: 'estandar', texto: 'Han sido los pasos 1, 2 y 4. En el 3 no había nada que hacer.' },
+        {
+          pieza: 'estandar/excepciones',
+          texto: 'Han sido los pasos 1, 2 y 4. En el 3 no había nada que hacer.',
+        },
       ],
     },
     {

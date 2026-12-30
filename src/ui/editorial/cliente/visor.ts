@@ -419,8 +419,23 @@ function montar(anfitrion: HTMLElement): (() => void) | null {
   const alCerrar = () => cerrarTodo(true);
   // La palabra se va con su hoja, y la ficha con ella. El foco no vuelve: llevaría el libro atrás.
   const alPasarLaHoja = () => cerrarTodo(false);
+  /**
+   * El libro ha rehecho sus páginas, como al girar el teléfono. Si la palabra está en una lámina, puede habérsela llevado a
+   * otro sitio, y entonces el navegador cierra la ficha y no lo dice. Se abre otra vez junto a su palabra.
+   */
+  const alRehacerse = () => {
+    if (mostrada === null) return;
+    if (!abierta()) {
+      panel.showPopover();
+      recolocar(false);
+      if (document.activeElement === document.body)
+        cuerpo.querySelector<HTMLElement>('[data-ficha-titulo]')?.focus({ preventScroll: true });
+    }
+    programar();
+  };
   const libro = document.querySelector('[data-libro]');
   libro?.addEventListener('libro:antes-de-pasar', alPasarLaHoja);
+  libro?.addEventListener('libro:pagina-quieta', alRehacerse);
   cerrar.addEventListener('click', alCerrar);
 
   return () => {
@@ -438,6 +453,7 @@ function montar(anfitrion: HTMLElement): (() => void) | null {
     volver.removeEventListener('click', retroceder);
     cerrar.removeEventListener('click', alCerrar);
     libro?.removeEventListener('libro:antes-de-pasar', alPasarLaHoja);
+    libro?.removeEventListener('libro:pagina-quieta', alRehacerse);
     if (panel.parentElement !== casa) casa.append(panel);
   };
 }

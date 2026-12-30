@@ -1,0 +1,79 @@
+/* Los fotogramas de la película en su texto: de lado a lado de la página, con una línea debajo que dice en qué fijarse. */
+@layer componentes {
+  /* El de la portadilla ocupa lo que le dejan el título y la pregunta. */
+  .portadilla > .fotograma__imagen {
+    block-size: auto;
+  }
+
+  /* Los 64 bytes de la línea se miran juntos. */
+  .paginas pre.astro-code:not(:has(.line:nth-of-type(10))) {
+    break-inside: avoid;
+  }
+
+  .fotograma {
+    margin: calc(0.5 * var(--renglon)) calc(-1 * var(--blanco)) var(--renglon);
+    break-inside: avoid;
+  }
+
+  .fotograma__imagen {
+    position: relative;
+    container: imagen / size;
+    block-size: clamp(9rem, 0.34 * var(--caja-alto), 22rem);
+  }
+
+  /* La viñeta del final. Lo que queda de página lo sabe el libro (en-su-pliego.ts), y con margen abriría otra en blanco. */
+  .fotograma[data-vineta] {
+    margin-block-end: 0;
+  }
+
+  .fotograma[data-vineta] > .fotograma__imagen {
+    block-size: min(28rem, var(--queda, 0.34 * var(--caja-alto)));
+  }
+
+  .fotograma__imagen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--cuadrada) 50% 50% / cover no-repeat;
+  }
+
+  @container imagen (min-aspect-ratio: 3/2) {
+    .fotograma__imagen::before {
+      background-image: var(--ancha);
+    }
+  }
+
+  .fotograma__papel {
+    display: none;
+  }
+
+  .fotograma > figcaption {
+    margin: 0.6em var(--blanco) 0;
+    color: var(--tinta-secundaria);
+    font: 0.84em / 1.45 var(--letra-prosa);
+    text-align: start;
+  }
+
+  @media print {
+    .fotograma {
+      margin-inline: 0;
+    }
+
+    .fotograma__imagen {
+      display: none;
+    }
+
+    .fotograma__papel {
+      display: block;
+      inline-size: 90mm;
+      block-size: auto;
+      margin: 0 auto;
+    }
+
+    .fotograma > figcaption {
+      margin-inline: 0;
+      font-size: 9.5pt;
+      text-align: center;
+    }
+  }
+}

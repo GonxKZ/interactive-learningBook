@@ -170,7 +170,8 @@ export const estadoDelPaso = pasosDe<Estado>({
     { ...comparar(FORO, PREGUNTA, CONTESTA), columna: 'norte' },
   ],
   'la-errata-se-queda-sola': [
-    { ...REPOSO, aqui: ERRATA.id, vistos: [ERRATA.id] },
+    // Primero el norte solo. Después aparece lo demás, y se ve que el mensaje había salido de más abajo.
+    { sucesos: solo(FORO, 'norte'), aqui: ERRATA.id, vistos: [ERRATA.id] },
     { ...REPOSO, aqui: ERRATA.id, vistos: [ERRATA.id, COPIA.id, LLEGA_AL_SUR.id] },
     comparar(FORO, ERRATA, CONTESTA),
   ],

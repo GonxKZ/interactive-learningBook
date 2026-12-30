@@ -143,7 +143,8 @@ function haceX86(bytes: readonly number[], antes: Situacion): Hecho {
         const desde = (leidos?.desde ?? LISTA) - LISTA;
         return numeroDe(bytesDeLaLista(antes.lista).slice(desde, desde + operando.ancho));
       }
-      default:
+      case 'destino':
+      case undefined:
         return 0n;
     }
   };

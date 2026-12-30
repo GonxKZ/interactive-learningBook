@@ -212,7 +212,13 @@ const SOLO_EN_LLVM = new Set(['48 66 03 04 cf', 'fc408409']);
 const { rdi, rcx } = { rdi: 1000n, rcx: 2n };
 const LISTA = [5n, 7n, 9n, 4n] as const;
 /** Cuánto queda en `rax` después de ejecutar una instrucción. */
-const enRax = (bytes: string, rax: bigint, base = rdi, indice = rcx, lista = LISTA): bigint | undefined =>
+const enRax = (
+  bytes: string,
+  rax: bigint,
+  base = rdi,
+  indice = rcx,
+  lista: readonly bigint[] = LISTA,
+): bigint | undefined =>
   loQueHace('x86-64', enBytes(bytes), {
     registros: [
       { nombre: 'rdi', vale: base },

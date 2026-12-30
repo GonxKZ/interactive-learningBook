@@ -130,14 +130,12 @@ describe('lo que hace la de x86-64', () => {
     expect(en(hecho, 'rax')).toBe(21n);
   });
   it('la misma instrucción, con la i de 0 a 3, suma la lista entera', () => {
-    let [ahora, sumas] = [
-      con([
-        ['rdi', 1000n],
-        ['rcx', 0n],
-        ['rax', 0n],
-      ]),
-      [] as readonly (bigint | undefined)[],
-    ];
+    let ahora = con([
+      ['rdi', 1000n],
+      ['rcx', 0n],
+      ['rax', 0n],
+    ]);
+    let sumas: readonly (bigint | undefined)[] = [];
     for (const i of [0n, 1n, 2n, 3n]) {
       const suma = ahora.registros[2] ?? null;
       const hecho = hace('48 03 04 cf', {

@@ -44,6 +44,8 @@ const ROTULO = { cuerpo: 0.88, z: -1.35 } as const;
 const luzSi = (cierto: boolean | undefined, cuanta = 1): number => (cierto === true ? cuanta : 0);
 const deLeer = (texto: string, cuerpo: number, en: Impreso['en'], tinta?: Impreso['tinta']): Impreso =>
   letra(texto, cuerpo, en, { letra: 'interfaz', ...(tinta !== undefined && { tinta }) });
+/** Lo que no ha salido va en verde. Con su tono, una cara pide letra blanca o negra según le dé la luz; más oscura, siempre blanca. */
+const tonoDe = (material: Material): number => (material === 'laca' ? -0.7 : 0);
 
 /* El programa ------------------------------------------------------------------------------------------ */
 
@@ -157,6 +159,7 @@ function letreros(
     desde += fondo + 0.15;
     const tinta = material === 'papel' || material === 'carton' ? 'tinta' : 'claro';
     return caja(`${fila}-${id}`, mira, [izquierda + ancho / 2, y, centro], [ancho, 0.4, fondo], material, {
+      tono: tonoDe(material),
       impresos: renglones.map((uno, j) => {
         const en = [0, (j - (renglones.length - 1) / 2) * RENGLON * cuerpo] as const;
         return comoTexto === true ? deLeer(uno, cuerpo, en, tinta) : letra(uno, cuerpo, en, { tinta });
@@ -250,6 +253,7 @@ function bloques(fila: Lenguaje, mira: string, puestos: readonly Puesto[], z: nu
     const { texto = '', material = 'ceramica', luz } = bloque;
     return [
       caja(id, mira, [x, PISO, z + BLOQUE.z], [ancho, BLOQUE.alto, BLOQUE.fondo], material, {
+        tono: tonoDe(material),
         luz: luzSi(luz, 0.7),
         ...(texto !== '' && {
           impresos: [letra(texto, cuerpo, [0, 0], material === 'laca' ? { tinta: 'claro' } : {})],

@@ -196,6 +196,25 @@ describe('quién guarda qué dirección', () => {
     }
   });
 
+  it.each(todos)('en $paso, quien guarda un puntero nulo dice que no tiene alturas', ({ estado }) => {
+    const sinTrozo = MITADES.flatMap((mitad) => objetosDe(estado[mitad])).filter(
+      ({ y, es }) => y === undefined && es === undefined,
+    );
+    expect(sinTrozo.filter(({ n }) => n !== '0')).toEqual([]);
+  });
+
+  it('el segundo nombre es el de la referencia que se declara o el del parámetro, y dura lo que su bloque', () => {
+    const segundos = todos.flatMap(({ estado }) =>
+      MITADES.flatMap((mitad) =>
+        objetosDe(estado[mitad]).flatMap(({ tambien }) =>
+          tambien === undefined ? [] : [`${estado[mitad].linea} ${tambien}`],
+        ),
+      ),
+    );
+    expect([...new Set(segundos)]).toEqual(['Estela& prueba = real; prueba', 'mirar(real); e']);
+    expect(escenasDe('otro-nombre').map(({ real }) => real.tambien)).toEqual(['prueba', 'prueba', undefined]);
+  });
+
   it.each(lamina.recorridos.map(({ id }) => id))('en «%s» se devuelve lo de quien muere', (caso) => {
     const estados = estadosDe(caso);
     for (const mitad of MITADES)

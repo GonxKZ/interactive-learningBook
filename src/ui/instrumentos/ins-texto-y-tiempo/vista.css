@@ -33,7 +33,8 @@
     /* De un renglón a otro se pasa por encima del texto, y ahí el trazo tiene que estorbar poco. */
     --trazo-que-cruza: 1px;
     --tinta-que-cruza: var(--linea-firme);
-    --fondo-de-llamada: transparent;
+    /* Cada renglón acaba donde acaba su letra: lo que queda a la derecha es de la llamada en la que está. */
+    --sitio-del-renglon: start;
     --letra-de-valor: 0.75rem;
     --letra-de-ambito: 0.6875rem;
     --alto-de-memoria: 1.75rem;
@@ -148,7 +149,7 @@
       --bajo-el-renglon: 0;
       --trazo-que-cruza: 1.5px;
       --tinta-que-cruza: var(--tinta);
-      --fondo-de-llamada: var(--papel-hundido);
+      --sitio-del-renglon: normal;
     }
   }
 
@@ -163,7 +164,7 @@
       --bajo-el-renglon: 0;
       --trazo-que-cruza: 1.5px;
       --tinta-que-cruza: var(--tinta);
-      --fondo-de-llamada: var(--papel-hundido);
+      --sitio-del-renglon: normal;
     }
   }
 
@@ -174,6 +175,11 @@
 
   .tyt :is(p, dl, dd) {
     margin: 0;
+  }
+
+  /* Los nombres del margen, que van de pie, sobresalen un poco por la izquierda. */
+  .tyt__hoja {
+    --contorno: 8px;
   }
 
   .tyt__plano {
@@ -227,6 +233,11 @@
     grid-column: numero / var(--acaba-la-linea);
     grid-template-columns: subgrid;
     align-items: start;
+    pointer-events: none;
+  }
+
+  .tyt__linea > * {
+    pointer-events: auto;
   }
 
   .tyt__numero {
@@ -247,12 +258,16 @@
     display: var(--se-ve-el-andamio);
   }
 
+  /* Con un margen, y no con un relleno: ese sitio es de la barra, y ahí se tiene que poder tocar. */
   .tyt__linea[data-con-barra] {
-    padding-block-end: var(--bajo-el-renglon);
+    margin-block-end: var(--bajo-el-renglon);
   }
 
   /* Como los nombres de un mapa: el papel asoma alrededor de cada letra y corta los trazos que pasan por debajo. */
   .tyt__linea > code {
+    justify-self: var(--sitio-del-renglon);
+    /* Sin el fondo que lleva el código dentro de un párrafo, que taparía la ejecución. */
+    background: none;
     text-shadow:
       1.5px 0 var(--papel-elevado),
       -1.5px 0 var(--papel-elevado),
@@ -331,6 +346,8 @@
 
   .tyt__ambito > span {
     position: absolute;
+    /* La letra es más ancha que su columna, y el corchete de al lado no la tiene que tapar. */
+    z-index: 1;
     /* Las físicas: las lógicas giran con la letra. */
     top: 0.25rem;
     right: 0;
@@ -398,7 +415,7 @@
     inline-size: calc(100% * min(var(--w), var(--ahora) - var(--a)) / var(--columnas));
     margin-inline-start: calc(100% * var(--a) / var(--columnas));
     border-inline-start: 1px solid var(--linea-firme);
-    background: var(--fondo-de-llamada);
+    background: var(--papel-hundido);
   }
 
   /* La línea quebrada: un trazo al pie del renglón que se ejecuta y otro de ese renglón al siguiente. */
@@ -457,6 +474,8 @@
 
   .tyt__barra > .tyt__sitio {
     border: 1px solid var(--linea-firme);
+    /* Los trazos que van de un renglón a otro pasan por detrás de los números. */
+    background: var(--papel-elevado);
   }
 
   /* Lo que sigue existiendo no tiene cierre por la derecha. */
@@ -527,9 +546,19 @@
     color: var(--tinta-secundaria);
   }
 
+  /* De un puntero ya sale su flecha dibujada: si la escrita no cabe, no hace falta decir que falta. */
+  .tyt__valor[data-flecha]:not([data-ultimo]):has(> b)::after {
+    display: none;
+  }
+
   .tyt__valor > b {
     color: var(--tinta-secundaria);
     font-weight: var(--peso-normal);
+  }
+
+  /* Encima del rayado de lo que se ha perdido no se leería. */
+  .tyt__perdida ~ .tyt__valor > b {
+    background: var(--papel-elevado);
   }
 
   .tyt__valor[data-ultimo] > b {
@@ -569,11 +598,18 @@
     border-style: dashed;
   }
 
-  /* Un poco más de sitio para el dedo que el ancho del trazo. */
+  /* Se toca en su trazo, con un poco más de sitio para el dedo. Por dentro pueden pasar otras. */
+  .tyt__flecha {
+    pointer-events: none;
+  }
+
   .tyt__flecha::after {
     content: '';
     position: absolute;
-    inset: 0 -0.25rem;
+    inset-block: 0;
+    inset-inline: auto -0.3125rem;
+    inline-size: 0.625rem;
+    pointer-events: auto;
   }
 
   /* — Lo que sale del programa ——————————————————————————————————————————— */
@@ -587,10 +623,21 @@
   .tyt__salida {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.5ch;
+    align-items: center;
+    gap: 0 0.5ch;
+  }
+
+  /* Lo que cabe bajo un dedo, aunque sea una cifra sola. */
+  .tyt__salida > :not(.tyt__salida-rotulo) {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    padding-inline: 0.5ch;
   }
 
   .tyt__salida-rotulo {
+    margin-inline-end: 0.5ch;
     color: var(--tinta-secundaria);
     font: italic var(--cuerpo-nota) / 1.25 var(--letra-prosa);
   }
@@ -658,6 +705,7 @@
   }
 
   .tyt__trozo--devuelto {
+    pointer-events: none;
     opacity: calc(var(--en) - var(--paso, 0));
   }
 

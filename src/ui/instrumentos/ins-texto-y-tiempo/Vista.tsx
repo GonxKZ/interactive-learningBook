@@ -118,6 +118,13 @@ function Ambito({ franja, pieza }: Repartir & { readonly franja: Franja }) {
 const dentroDe = (barra: Barra, trozo: Trozo, cifras = 0): CSSProperties =>
   con({ d: trozo.desde - barra.sitio.desde, en: trozo.desde, dura: largoDe(trozo), cifras });
 
+const FLECHA = '→';
+/**
+ * Un número recién escrito no se corta: sigue por el futuro, que está vacío. Lo que mide un bloque también está en la
+ * memoria de abajo, y de un puntero ya sale su flecha; los dos esperan a que su barra sea bastante larga.
+ */
+const seEscribeEntero = (texto: string): boolean => texto !== FLECHA && !texto.endsWith(' B');
+
 function Objeto({ barra, pieza }: Repartir & { readonly barra: Barra }) {
   const { objeto, carril, sitio, abierta, vida, perdida, valores } = barra;
   const atributos = pieza(piezaDeObjeto(objeto.id));
@@ -143,7 +150,8 @@ function Objeto({ barra, pieza }: Repartir & { readonly barra: Barra }) {
         <Fragment key={valor.desde}>
           <span
             className="tyt__valor"
-            data-ultimo={marca(valor.ultimo)}
+            data-ultimo={marca(valor.ultimo && seEscribeEntero(valor.texto))}
+            data-flecha={marca(valor.texto === FLECHA)}
             style={dentroDe(barra, valor, valor.texto.length)}
           >
             {valor.texto !== '' && <b data-valor={marca(valor.ultimo)}>{valor.texto}</b>}
@@ -315,7 +323,7 @@ function Vista({ estado, anterior, configuracion, paso, pasos, pieza, relacion }
       <div ref={hoja} className="tyt__hoja banco__desliza">
         <div
           className="tyt__plano"
-          data-auditoria="permite-blanco-pequeno: cada pieza mide lo que mide su renglón, y todas se recorren con el teclado; permite-blancos-juntos: son palabras de un mismo renglón; permite-cruce: las letras llevan un halo de papel que corta los trazos"
+          data-auditoria="permite-blanco-pequeno: cada pieza mide lo que mide su renglón, y todas se recorren con el teclado; permite-blancos-juntos: son palabras de un mismo renglón; permite-cruce: las letras llevan un halo de papel que corta los trazos; permite-solape: lo que pasa durante una llamada se dibuja dentro de ella; permite-tapado: un renglón se toca en lo que lleva escrito, una flecha en su trazo y una llamada en lo que dejan libre sus renglones y sus barras; permite-fuera-de-caja: el último valor sigue por el futuro, que está vacío"
           style={{
             gridTemplateRows: ['var(--fila-de-ejes)', ...plano.filas.flatMap(altosDe)].join(' '),
           }}

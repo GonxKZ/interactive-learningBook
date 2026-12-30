@@ -913,3 +913,52 @@ test('al pasar a otra pieza se empieza por el principio, y si cabe entera no se 
   expect(await leer(page)).toEqual(primera);
   await expect(cuenta(page)).toHaveText(/^1 de /u);
 });
+
+const espiar = (page: Page, cuando: string): Promise<void> =>
+  relato(page).evaluate(async (suyo, dice) => {
+    const { left, width } = suyo.getBoundingClientRect();
+    const paso = width + Number.parseFloat(getComputedStyle(suyo).columnGap);
+    const hojaDe = (caja: DOMRect): string => ((caja.left - left + suyo.scrollLeft) / paso).toFixed(2);
+    const trozos = [...suyo.querySelectorAll('p, li')];
+    const uno = trozos[7];
+    if (uno === undefined) return;
+    const cajas = [...uno.getClientRects()];
+    const entera = uno.getBoundingClientRect();
+    const ratio = await new Promise<number>((listo) => {
+      new IntersectionObserver((vistos, mira) => {
+        mira.disconnect();
+        listo(vistos[0]?.intersectionRatio ?? NaN);
+      }).observe(uno);
+    });
+    const enlace = uno.querySelector('a');
+    const selector = '.linea-de-vuelta span';
+    console.log(
+      `ESPIA ${dice}: ${document.querySelector(`main .levantable ${selector}`)?.textContent ?? ''}, corrido ${(suyo.scrollLeft / paso).toFixed(2)} hojas, ${String(trozos.length)} trozos, el 7 tiene ${String(cajas.length)} cajas de la hoja ${cajas[0] === undefined ? '' : hojaDe(cajas[0])} a la ${hojaDe(cajas.at(-1) ?? entera)}; entera en ${hojaDe(entera)} y mide ${(entera.width / paso).toFixed(2)}; su enlace, ${String(enlace?.getClientRects().length)} cajas; ratio ${ratio.toFixed(3)}; foco en ${document.activeElement?.className ?? ''} ${document.activeElement?.tagName ?? ''}`,
+    );
+  }, cuando);
+
+for (const [cual, como] of [
+  ['girado', { tumbado: true, barra: false, letra: 100 }],
+  ['con la letra grande', { tumbado: false, barra: false, letra: 150 }],
+] as const)
+  test(`ESPIA del paso largo, ${cual}`, async ({ page }) => {
+    page.on('console', (mensaje) => {
+      if (mensaje.text().startsWith('ESPIA')) console.log(`${cual}: ${mensaje.text()}`);
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await abrirUnCaso(page);
+    await quieto(page);
+    await tocarElUltimo(page, '[data-paso]');
+    await espiar(page, 'tocado un paso');
+    await poner(page, como);
+    await espiar(page, 'cambiado');
+    await relato(page).evaluate((suyo) => {
+      suyo.querySelectorAll('p, li')[7]?.scrollIntoView({ block: 'start', inline: 'center' });
+      const { width } = suyo.getBoundingClientRect();
+      console.log(`ESPIA lo deja en ${(suyo.scrollLeft / width).toFixed(2)} anchos, arriba ${String(suyo.scrollTop)}`);
+    });
+    await espiar(page, 'justo después');
+    await quieto(page);
+    await espiar(page, 'quieto');
+    console.log(`${cual}: ve ${JSON.stringify((await leer(page)).vistas.slice(0, 3))}`);
+  });

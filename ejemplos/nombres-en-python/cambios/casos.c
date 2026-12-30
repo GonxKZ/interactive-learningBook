@@ -27,12 +27,10 @@ static void un_numero(void) {
 }
 
 static void con_puntero(void) {
-    
     struct particula p = {0, 3};
     struct particula *q = &p;
     q->x = 9;
     printf("p.x = %d\n", p.x);
-    
     printf("la partícula ocupa %zu bytes, y el puntero, %zu\n", sizeof p, sizeof q);
 }
 

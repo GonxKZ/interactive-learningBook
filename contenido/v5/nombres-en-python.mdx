@@ -634,19 +634,19 @@ Y en Python:
 
 <Salida ejemplo="nombres-en-python/tres-modelos" paso="python" />
 
-Las tres veces se ha escrito lo mismo, y en C `p.x` sigue a 0 mientras que en Java y en Python vale 9. ¿Qué habría que cambiar en el programa de C para que `p` también viera el 9? ¿Y en el de Python, para que no lo viera? Toca la `q` de cada uno en la lámina y prueba las situaciones que se cuentan en ella.
+Las tres veces se ha escrito lo mismo, y en C `p.x` sigue a 0 mientras que en Java y en Python vale 9. ¿Qué habría que cambiar en el programa de C para que `p` también viera el 9? ¿Y en el de Python, para que no lo viera? Las dos cosas se pueden probar en la lámina, en la `q` de cada uno.
 
 <Lamina id="lam-tres-modelos-de-variable" />
 
 En C hay que declarar `q` como un puntero y guardar en él dónde está `p`:
 
-<Codigo ejemplo="nombres-en-python/tres-modelos" archivo="con-puntero.c" compara="asigna.c" region="particula" />
+<Codigo ejemplo="nombres-en-python/tres-modelos" archivo="con-puntero.c" region="particula" resalta="2, 3" />
 
 <Salida ejemplo="nombres-en-python/tres-modelos" paso="con-puntero" />
 
 En Python hay que pedir la copia, con un `import copy` al principio del programa:
 
-<Codigo ejemplo="nombres-en-python/tres-modelos" archivo="con-copia.py" compara="asigna.py" region="particula" />
+<Codigo ejemplo="nombres-en-python/tres-modelos" archivo="con-copia.py" region="particula" resalta="2" />
 
 <Salida ejemplo="nombres-en-python/tres-modelos" paso="con-copia" />
 

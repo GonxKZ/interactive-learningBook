@@ -1,12 +1,12 @@
 {
   "id": "nombres-en-python/tres-modelos",
-  "huella": "6eb61491f807a0868f0e5e3b865f153c80b3fd2078b6f6aa832b6242f4abba62",
+  "huella": "d4729223e6a74f6104f34068064548305d2ba2718c3abe2e9cf923cf0a857929",
   "huellas": {
     "manifiesto": "040415f9b484d8d28eb4f85b358ebbd86d17d33d283f0fc933db80e19a5c0f8b",
     "archivos": [
       {
         "nombre": "asigna.c",
-        "huella": "c75984af0f45bff4803497d2d80a40121de4c7e1a3a35b909b0fc4fe82906f91"
+        "huella": "125940692f7acbf7327e158779aa0c4b27f6e60f91141460cfc0579d7ea2d31c"
       },
       {
         "nombre": "con-puntero.c",
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "asigna.py",
-        "huella": "fb640ccca1375d4860d7014f2aa311e8a490338a5d1f3835df41fb64a58b279c"
+        "huella": "966be1014fbd51d75c397a1fc987a8aab570192a857545dfee105f3f15e95cfb"
       },
       {
         "nombre": "con-copia.py",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-30T06:00:19.699Z",
+  "ejecutado": "2026-12-30T06:28:23.903Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",

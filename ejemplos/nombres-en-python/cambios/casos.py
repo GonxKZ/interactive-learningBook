@@ -20,13 +20,11 @@ def otra():
 
 
 def copiada():
-    
     p = Particula()
     q = copy.copy(p)
     print("la misma partícula:", q is p, "· el mismo 3:", q.v is p.v)
     q.x = 9
     print("p.x =", p.x, "· q.x =", q.x)
-    
 
 
 def sin_nombres():

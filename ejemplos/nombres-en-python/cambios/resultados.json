@@ -1,12 +1,12 @@
 {
   "id": "nombres-en-python/cambios",
-  "huella": "0d8fe9063e5210a93a9ad738fc4af3f0af24ab51dd43cf9903ce95534e1192cb",
+  "huella": "64a6168634ca05ff2dfb45330f2d6ae0bb87602ac2e35e8c752f7fe89d2e9fd0",
   "huellas": {
     "manifiesto": "74932a1f57e5027f38b74cebf89d27dc70d7016eece33471e2306847f00b5738",
     "archivos": [
       {
         "nombre": "casos.c",
-        "huella": "24c752645de964911cccf9c9de3cf0a4c80a1728771a0a0dac31768ccb51d9ef"
+        "huella": "b55adb99e53449b8448a45e60221548c382560cab9038ae6559f7618c7e37c6e"
       },
       {
         "nombre": "no-deja.c",
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "casos.py",
-        "huella": "9c55183647d07bc302b4a7432a9caaf60783571a599d2e167a4c272041738491"
+        "huella": "e3c1ddbdd9d987b69545a72f033b1417a4474a10fbbdfc682f699f06db3c1276"
       },
       {
         "nombre": "errores.py",
@@ -26,11 +26,11 @@
       },
       {
         "nombre": "forzar.py",
-        "huella": "396a1bdc319c234914d886dc33e2fc4f0c1c798eae91fbbf3f8d4682d5490dc8"
+        "huella": "580ba1876b2c1eb07447c893d0f98ba9c506b7de8268175fc5c52baa88b31038"
       }
     ]
   },
-  "ejecutado": "2026-12-30T06:07:24.384Z",
+  "ejecutado": "2026-12-30T06:28:25.092Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",

@@ -28,7 +28,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Leyendo por columnas salen los mismos viajes',
         parrafos: [
-          '[Si se baja por la primera columna](caso:por-columnas), la que se cruza es esta, y en la otra se avanza por filas. Son 256 viajes para leer y 64 para escribir, otra vez 320. Algo se gana, porque una línea que solo se ha leído se puede tirar, pero una en la que se ha escrito hay que llevarla de vuelta a la memoria, y de esas ahora hay 64 en vez de 256.',
+          '[Si se baja por la primera columna](caso:por-columnas), la que se cruza es esta, y en la otra se avanza por filas. Son 256 viajes a la memoria para leer y 64 para escribir, los mismos 320 que yendo fila a fila. Algo se gana, porque una línea que solo se ha leído se puede tirar, mientras que una en la que se ha escrito hay que llevarla de vuelta, y de esas ahora hay 64 en vez de 256.',
         ],
       },
       {
@@ -50,7 +50,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un viaje repartido entre cuatro',
         parrafos: [
-          'En la máquina del curso del MIT, ir a la memoria cuesta 50 nanosegundos y mirar en la caché más cercana, 2.{mit p. 3} Con cuatro números por línea, el primero cuesta 50 y los demás 2, y cada uno sale a 14 de media. En esa máquina las líneas son de 64 bytes, donde caben dieciséis `float`, y la media se queda en 5.',
+          'En la máquina que pone de ejemplo el curso 6.172 del MIT, ir a la memoria cuesta 50 nanosegundos y mirar en la caché más cercana, 2.{mit p. 3} Con cuatro números por línea, el primero cuesta 50 y los demás 2, y cada uno sale a 14 de media. En esa máquina las líneas son de 64 bytes, donde caben dieciséis `float`, y la media se queda en 5.',
         ],
       },
       {
@@ -90,7 +90,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Escribir sin traer',
         parrafos: [
-          'Si se van a cambiar los cuatro números, los que había no le sirven a nadie. Los procesadores tienen instrucciones que escriben directamente en la memoria, y cuando con ellas se llena una línea entera no hay que leer nada.{drepper §6.1, p. 47} Bajando por una columna no ayudan, porque en cada línea se escribe un número y se pasa a la siguiente. [Por teselas](tesela), al acabar una, sus cuatro líneas están llenas.',
+          'Si se van a cambiar los cuatro números de una línea, los que había no le sirven a nadie. Los procesadores tienen instrucciones que escriben directamente en la memoria, y cuando con ellas se llena una línea entera no hay que leer nada.{drepper §6.1, p. 47} Bajando por una columna no ayudan, porque en cada línea se escribe un número y se pasa a la siguiente. [Por teselas](tesela), al acabar una, sus cuatro líneas están llenas.',
         ],
       },
     ],
@@ -106,19 +106,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuatro visitas y cuatro viajes',
         parrafos: [
-          'Hasta que no se han leído cuatro filas no están llenas. Si aguantaran en la caché de una fila a la siguiente, las cuatro visitas costarían un solo viaje. [No aguanta ninguna](caso:fila-a-fila), y en cada visita hay que ir a por ellas.',
+          'Hasta que no se han leído cuatro filas de la otra matriz, ninguna de las dieciséis está llena. Si aguantaran en la caché de una fila a la siguiente, las cuatro visitas costarían un solo viaje. [No aguanta ninguna](caso:fila-a-fila), y en cada visita hay que ir a por ellas.',
         ],
       },
       {
         titulo: 'Veinte líneas entre una visita y la siguiente',
         parrafos: [
-          'Desde que se escribe en una de estas hasta que se vuelve a ella se tocan las otras quince y cuatro o cinco de [la que se lee](leida). En dieciséis huecos no caben. [Harían falta 21](caso:sin-conjuntos), y que cada línea pudiera ir a cualquiera de ellos.',
+          'Desde que se escribe en una de estas hasta que se vuelve a ella se tocan las otras quince, y además cuatro o cinco de [la que se lee](leida). En dieciséis huecos no caben. [Harían falta 21](caso:sin-conjuntos), y que cada línea pudiera ir a cualquiera de ellos.',
         ],
       },
       {
         titulo: 'De cuatro en cuatro',
         parrafos: [
-          'Esta matriz va en la memoria detrás de la otra, que ocupa las líneas 0 a 63. Como cada fila son cuatro líneas, las de esta columna son la 64, la 68, la 72 y así hasta la 124, y al dividir cualquiera de ellas entre los cuatro conjuntos sobra 0. Por eso tienen todas el mismo tono y van todas [al mismo sitio](cache/conjunto). En la matriz del principio se salta de 256 en 256 en una L2 de 2048 conjuntos, y las 4096 líneas de una columna se reparten entre ocho.',
+          'Esta matriz va en la memoria detrás de la otra, que ocupa las líneas 0 a 63. Como cada fila son cuatro líneas, las de esta columna son la 64, la 68, la 72 y así hasta la 124, y al dividir cualquiera de ellas entre los cuatro conjuntos sobra 0. Por eso tienen todas el mismo tono y van todas [al mismo sitio](cache/conjunto). En la matriz del principio del capítulo se salta de 256 en 256 en una L2 de 2048 conjuntos, y las 4096 líneas de una columna se reparten entre ocho.',
         ],
       },
     ],
@@ -140,13 +140,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La primera vez se paga siempre',
         parrafos: [
-          '[Al empezar no hay ninguna](caso:una-vez-cada-una), y traer las 128 una vez no se puede evitar. Fila a fila son 320, así que 192 viajes son a por líneas que ya habían estado aquí. Sin caché serían 512, uno por cada número que se lee y otro por cada uno que se escribe.',
+          '[Al empezar la caché está vacía](caso:una-vez-cada-una), y traer las 128 una vez no se puede evitar. Fila a fila son 320, así que 192 viajes son a por líneas que ya habían estado aquí. Sin caché serían 512, uno por cada número que se lee y otro por cada uno que se escribe.',
         ],
       },
       {
         titulo: 'Sin conjuntos también son 320',
         parrafos: [
-          '[Con los dieciséis huecos abiertos a cualquier línea](caso:sin-conjuntos) se llenan todos y no se ahorra ni un viaje. Como falta sitio, cada línea que entra echa a la que lleva más tiempo sin usarse, y al ir siempre en el mismo orden esa es justo la que va a hacer falta. Con cinco huecos más se baja de golpe a 128. Los 192 de ir fila a fila son por tanto fallos de capacidad, y lo que los quita es [cambiar el orden](tesela).',
+          '[Con los dieciséis huecos abiertos a cualquier línea](caso:sin-conjuntos) se llenan todos y no se ahorra ni un viaje. Como falta sitio, cada línea que entra echa a la que lleva más tiempo sin usarse, y como se va siempre en el mismo orden, esa es justo la que antes se va a volver a pedir. Con cinco huecos más se baja de golpe a 128. Los 192 de ir fila a fila son por tanto fallos de capacidad, y lo que los quita es [cambiar el orden](tesela).',
         ],
       },
     ],
@@ -174,7 +174,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con el doble de sitio, los mismos',
         parrafos: [
-          'Entre una visita y la siguiente hacen falta 21 huecos, y [con ocho en cada conjunto](caso:con-el-doble) hay 32. Siguen siendo 320 viajes, porque las dieciséis líneas de la columna vienen todas a este y la mitad no cabe. Aquí los que sobran sí son todos de conflicto, y [una línea de más en cada fila](relleno) los quita sin cambiar el orden. Es lo que le pasaba en la L2 a la matriz del principio, porque en ella caben 16 384 líneas y una columna solo son 4096.',
+          'Para que una línea aguante hasta la siguiente visita hacen falta 21 huecos, y [con ocho en cada conjunto](caso:con-el-doble) hay 32. Siguen siendo 320 viajes, porque las dieciséis líneas de la columna vienen todas a este y la mitad no cabe. Aquí los que sobran sí son todos de conflicto, y [una línea de más en cada fila](relleno) los quita sin cambiar el orden. Es lo que le pasaba en la L2 a la matriz del principio del capítulo, porque en ella caben 16 384 líneas y una columna solo son 4096.',
         ],
       },
     ],
@@ -196,13 +196,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En la diagonal no caben',
         parrafos: [
-          '[En las cuatro teselas que la cruzan](caso:la-diagonal) las filas y las columnas son las mismas, y las ocho líneas van a un solo conjunto, que tiene cuatro huecos. Cada una cuesta 20 viajes. En las otras doce, lo que se lee va a un conjunto y lo que se escribe a otro, y cuestan 8.',
+          '[En cuatro de las dieciséis teselas](caso:la-diagonal) las filas y las columnas son las mismas. Las ocho líneas van entonces a un solo conjunto, que tiene cuatro huecos, y cada una de esas teselas cuesta 20 viajes. En las otras doce, lo que se lee va a un conjunto y lo que se escribe a otro, y cuestan 8.',
         ],
       },
       {
         titulo: 'La de dos se queda corta y la de ocho se pasa',
         parrafos: [
-          '[Con dos por dos](caso:tesela-de-dos) se escribe media línea y hay que volver a por la otra media, y al acabar son 200 viajes. [Con ocho por ocho](caso:tesela-de-ocho) se escribe en ocho líneas del mismo conjunto, que se echan unas a otras como si no hubiera teselas, y son 320. La de cuatro llena la línea y cabe.',
+          '[Con teselas de dos por dos](caso:tesela-de-dos) se escribe media línea y hay que volver a por la otra media, y al acabar son 200 viajes. [Con ocho por ocho](caso:tesela-de-ocho) se escribe en ocho líneas del mismo conjunto, que se echan unas a otras como si no hubiera teselas, y son 320. La de cuatro llena la línea y cabe.',
         ],
       },
       {
@@ -214,7 +214,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Copiarla antes',
         parrafos: [
-          'Para las que chocan consigo mismas, el curso del MIT da dos salidas.{mit p. 8} Una es copiar la tesela a una matriz pequeña, con sus líneas seguidas, y de ahí llevarla a su sitio llenando una línea detrás de otra. En esta caché harían falta 137 viajes, y cada número se copiaría dos veces. La otra es [añadir algo al final de cada fila](relleno), y no hay que copiar nada.',
+          'Para las teselas que chocan consigo mismas, el curso del MIT da dos salidas.{mit p. 8} Una es copiar la tesela a una matriz pequeña, con sus líneas seguidas, y de ahí llevarla a su sitio llenando una línea detrás de otra. En esta caché harían falta 137 viajes, y cada número se copiaría dos veces. La otra es [añadir algo al final de cada fila](relleno), y no hay que copiar nada.',
         ],
       },
     ],
@@ -230,13 +230,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por sí solo ahorra 27 viajes',
         parrafos: [
-          'Fila a fila se pasa de 320 a 293. Ya no queda ningún hueco vacío, pero en cada vuelta a cada conjunto le tocan cinco líneas y caben cuatro. [Con teselas](tesela) hacen falta ocho a la vez, dos por conjunto, y [con las dos cosas](caso:dos-remedios) no se trae ninguna dos veces. Son 128.',
+          'Yendo fila a fila se pasa de 320 viajes a 293. Ya no queda ningún hueco vacío, pero en cada vuelta a cada conjunto le tocan cinco líneas y caben cuatro. [Con teselas](tesela) hacen falta ocho a la vez, dos por conjunto, y [con las dos cosas](caso:dos-remedios) no se trae ninguna dos veces. Son 128.',
         ],
       },
       {
         titulo: 'Una línea sirve y dos no',
         parrafos: [
-          '[Con dos](caso:otros-rellenos) la fila ocupa seis, así que de una a la siguiente se saltan dos conjuntos. La columna usa la mitad de la caché y vuelven a salir 320. Con tres se usan los cuatro y son 311. Con cuatro la fila ocupa ocho, y van todas otra vez al mismo. Para que se repartan por todos, el ancho de la fila en líneas y el número de conjuntos no se tienen que poder dividir por un mismo número. Los conjuntos suelen ser una potencia de dos, y entonces basta con que la fila ocupe un número impar de líneas.',
+          '[Con dos líneas de más](caso:otros-rellenos) la fila ocupa seis, así que de una a la siguiente se saltan dos conjuntos. La columna usa la mitad de la caché y vuelven a salir 320. Con tres se usan los cuatro y son 311. Con cuatro la fila ocupa ocho, y van todas otra vez al mismo. Para que se repartan por todos, el ancho de la fila en líneas y el número de conjuntos no se tienen que poder dividir por un mismo número. Los conjuntos suelen ser una potencia de dos, y entonces basta con que la fila ocupe un número impar de líneas.',
         ],
       },
       {
@@ -248,13 +248,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La cuenta que hay que cambiar en el programa',
         parrafos: [
-          'Para llegar a un número se multiplica su fila por lo que ocupa una fila, que ahora son 20 sitios. [Quien siga multiplicando por 16](caso:con-la-cuenta-vieja) escribe el de la fila 5, columna 2, en el 82, que es de la fila 4. No salta ningún error, y la matriz sale mal. En el programa del capítulo hay dos números para esto, `N`, que son los que se copian, y `fila`, que son los que se saltan.',
+          'Para llegar a un número se multiplica el de su fila por lo que ocupa una fila, que ahora son 20 sitios, y se le suma el de su columna. [Quien siga multiplicando por 16](caso:con-la-cuenta-vieja) escribe el de la fila 5, columna 2, en el 82, que es de la fila 4. No salta ningún error, y la matriz sale mal. En el programa del capítulo hay dos números para esto, `N`, que son los que se copian, y `fila`, que son los que se saltan.',
         ],
       },
       {
         titulo: 'Lo que ocupa',
         parrafos: [
-          'Una línea de más donde había cuatro es un 25 % más de memoria. En la matriz del principio son dieciséis números por cada 4096, un 0,4 %, y con eso se pasa de 17,8 millones de fallos a 2,1.',
+          'Una línea de más donde había cuatro es un 25 % más de memoria. En la matriz del principio del capítulo son dieciséis números por cada 4096, un 0,4 %, y con eso se pasa de 17,8 millones de fallos a 2,1.',
         ],
       },
     ],

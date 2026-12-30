@@ -1,6 +1,6 @@
 {
   "id": "inmutabilidad/mas-larga",
-  "huella": "8b815d7c9353a105310c8dc177cf44f0b23f94b53a7f1fe342720dcde156e617",
+  "huella": "9b57f6841ec663daf4dd2b15d299c6afd4faad5aa19886bede1804443c2cd481",
   "huellas": {
     "manifiesto": "8d596042b41ac0d36843c43449536161e0e861ad137c875d5c028cd50d75d443",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "tamanos.py",
-        "huella": "7d983dd2ab1073df025f484b7ac7af1d950ef23699ca4477bdf1583cb833b214"
+        "huella": "aa3d64e12de51836deb73a6decc7152da9fa79d8e234e77c90d5af5d1175eaeb"
       }
     ]
   },
-  "ejecutado": "2026-12-30T09:01:51.109Z",
+  "ejecutado": "2026-12-30T09:10:59.705Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -34,7 +34,7 @@
       "orden": "python3 tamanos.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "una tupla con dos huecos: 64 bytes\ncon tres: 72 bytes\nuna lista con cinco notas: 104 bytes\ncon seis: 104 bytes\ncon siete: 152 bytes\ncinco notas en una lista enlazada: 320 bytes\n",
+      "salida": "una tupla con dos huecos: 64 bytes\ncon tres: 72 bytes\nuna lista vacía: 56 bytes\ncon cinco notas: 104 bytes\ncon seis: 104 bytes\ncon siete: 152 bytes\ncinco notas en una lista enlazada: 320 bytes\n",
       "errores": ""
     }
   ]

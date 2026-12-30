@@ -3,8 +3,9 @@ from sys import getsizeof
 print("una tupla con dos huecos:", getsizeof(("3B", 7)), "bytes")
 print("con tres:", getsizeof(("3B", 7, 22)), "bytes")
 
+print("una lista vacía:", getsizeof([]), "bytes")
 notas = [7, 4, 9, 5, 8]
-print("una lista con cinco notas:", getsizeof(notas), "bytes")
+print("con cinco notas:", getsizeof(notas), "bytes")
 notas.append(6)
 print("con seis:", getsizeof(notas), "bytes")
 notas.append(3)

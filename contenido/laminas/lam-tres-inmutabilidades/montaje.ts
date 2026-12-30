@@ -40,7 +40,7 @@ interface MesaDelObjeto {
 }
 
 type Version = 'version-vieja' | 'version-nueva' | 'comun';
-export interface Nodo {
+interface Nodo {
   readonly vale: number;
   readonly sigue: string | null;
   readonly pieza: Version;
@@ -256,7 +256,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 /** Los nodos a los que se llega desde alguno de los nombres que hay. A los demás no los puede leer nadie. */
-export function alcanzados({ nodos, nombres }: MesaDeLaEstructura): ReadonlySet<string> {
+function alcanzados({ nodos, nombres }: MesaDeLaEstructura): ReadonlySet<string> {
   const vistos = new Set<string>();
   for (const primero of Object.values(nombres)) {
     let va: string | null = primero;

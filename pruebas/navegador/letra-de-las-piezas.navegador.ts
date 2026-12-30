@@ -110,7 +110,13 @@ const pagina = (tokens: string): string => `
           for (let py = Math.ceil(Math.min(...ys)); py <= Math.max(...ys); py += 1)
             for (let px = Math.ceil(Math.min(...xs)); px <= Math.max(...xs); px += 1) suyos.push([px, py]);
           const cuanto = ([px, py]) => cambia[py * ancho + px] ?? 0;
-          const tintaDeVerdad = Math.max(...suyos.map(cuanto));
+          // El renglón va inclinado, y en su recuadro entra también letra del de al lado. Si la otra tinta destaca más, la
+          // suya se quedaría en la mitad: se mira solo en su renglón.
+          const enSuRenglon = Array.from({ length: 200 * 24 }, (_, k) => {
+            const p = enLaCara(x, z, como.giro)([(k % 200) / 66 - 1.5, sitio(i) + (Math.floor(k / 200) - 11.5) / 32]);
+            return [Math.round(p.x * escala), Math.round(alto - 1 - p.y * escala)];
+          });
+          const tintaDeVerdad = Math.max(...enSuRenglon.map(cuanto));
           const esLetra = (p) => cuanto(p) >= tintaDeVerdad / 2;
           const lejos = suyos.filter(([px, py]) => {
             if (cuanto([px, py]) <= 2) return false;

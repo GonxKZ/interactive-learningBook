@@ -27,7 +27,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Cuántas hay en cada lado',
         parrafos: [
           'Con una vale. La demostración parte el sistema en dos grupos, los que sean, con tal de que ninguno esté vacío{cap teorema 1, pp. 4-5}, y como dentro de un grupo se pueden preguntar todo, cada uno es para ella una sola máquina.',
-          'Hay sistemas en los que sí importa. Si para leer o escribir piden el visto bueno de más de la mitad de las máquinas, el lado que tenga más de la mitad sigue trabajando y el otro se para.{brewer «Managing partitions»}',
+          'Hay sistemas en los que sí importa, porque para leer o escribir piden el visto bueno de más de la mitad de las máquinas. [Con tres en cada lado](caso:la-mayoria) se paran los dos, y con cuatro y dos sigue trabajando el de cuatro.{brewer «Managing partitions»} Allí no se lee nada viejo, porque entre seis máquinas no caben dos grupos de cuatro que no tengan alguna en común.',
         ],
       },
     ],
@@ -166,13 +166,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Mandado y sin respuesta',
         parrafos: [
-          'Quien lo mandó no sabe nada más. A lo mejor se ha perdido el aviso, o a lo mejor llegó, el sur lo guardó y lo que se ha perdido es la contestación. Desde el norte las dos cosas son iguales.',
+          'Quien lo mandó no sabe nada más. A lo mejor [se ha perdido el aviso](caso:espera-el-norte), o a lo mejor llegó, el sur lo guardó y [lo que se ha perdido es la contestación](caso:se-pierde-la-vuelta). Desde el norte las dos cosas son iguales.',
         ],
       },
       {
-        titulo: 'Repetirlo',
+        titulo: 'Mandarlo dos veces',
         parrafos: [
-          'Con este se puede hacer sin miedo, porque poner `x` a 1 dos veces lo deja en 1. Si el mensaje dijera «súmale uno», al repetirlo se sumaría dos veces, y quien lo recibe tendría que acordarse de cuáles ha contado ya.',
+          'Repetir este aviso no estropea nada, porque poner `x` a 1 dos veces lo deja en 1. Si el mensaje dijera «súmale uno», al repetirlo se sumaría dos veces, y quien lo recibe tendría que acordarse de cuáles ha contado ya.',
+          'Hay que tener cuidado con la repetición que llega tarde. Si Ana ha puesto después un 3, un aviso de los de antes devolvería la copia al 1. Se evita numerando las escrituras y tirando el aviso que traiga un número menor que el último.',
           'Mientras el cable siga partido, todos [acaban en el mismo sitio](caso:espera-el-norte).',
         ],
       },
@@ -234,7 +235,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'No tiene cómo darse cuenta',
+        titulo: 'No puede darse cuenta',
         parrafos: [
           'Es un valor corriente, y `x` lo ha tenido. Se enteraría si llamara a Ana por teléfono, o si [volviera a preguntar](caso:vuelve-la-red) cuando hayan arreglado el cable y viera un 1.',
         ],

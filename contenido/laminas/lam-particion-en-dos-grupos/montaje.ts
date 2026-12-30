@@ -35,6 +35,8 @@ export interface Estado {
   readonly ana: Charla;
   readonly bea: Charla;
   readonly avisos: Readonly<Record<Lado, Avisos>>;
+  /** Cómo quedan repartidas las seis máquinas, cuando para contestar tienen que estar de acuerdo cuatro. */
+  readonly mayoria?: 'tres y tres' | 'cuatro y dos';
   /** De lo que se habla en este paso. */
   readonly luz?: 'red' | 'ana' | 'norte' | 'sur' | 'bea';
 }
@@ -95,16 +97,30 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { ...YA_ESCRITA, bea: PREGUNTA, avisos: avisos(1, 3), luz: 'red' },
   ],
   'espera-el-norte': [
-    { ...SIN_NADIE, ana: ESCRIBE, avisos: avisos(1), luz: 'ana' },
-    { ...SIN_NADIE, ana: ESCRIBE, avisos: avisos(3), luz: 'red' },
-    { ...SIN_NADIE, ana: ESCRIBE, avisos: avisos(3), bea: leido('0'), luz: 'bea' },
+    { ...YA_ESCRITA, ana: ESCRIBE, luz: 'ana' },
+    { ...YA_ESCRITA, ana: ESCRIBE, avisos: avisos(3), luz: 'red' },
+    { ...YA_ESCRITA, ana: ESCRIBE, avisos: avisos(3), bea: leido('0'), luz: 'bea' },
+  ],
+  'se-pierde-la-vuelta': [
+    { ...entera({ ...YA_ESCRITA, ana: ESCRIBE }, 'norte'), luz: 'red' },
+    { ...YA_ESCRITA, copias: LAS_DOS_A_UNO, ana: ESCRIBE, avisos: avisos(0, 1), luz: 'sur' },
+    {
+      ...YA_ESCRITA,
+      copias: LAS_DOS_A_UNO,
+      ana: ESCRIBE,
+      bea: leido('1'),
+      avisos: avisos(0, 1),
+      luz: 'ana',
+    },
+  ],
+  'la-mayoria': [
+    { ...SIN_NADIE, ana: ESCRIBE, bea: PREGUNTA, avisos: avisos(1, 1), mayoria: 'tres y tres' },
+    { ...YA_ESCRITA, bea: PREGUNTA, avisos: avisos(1, 1), mayoria: 'cuatro y dos', luz: 'ana' },
+    { ...YA_ESCRITA, bea: PREGUNTA, avisos: avisos(1, 3), mayoria: 'cuatro y dos', luz: 'sur' },
   ],
   'con-la-red-entera': [
     { ...entera(SIN_NADIE), luz: 'red' },
-    {
-      ...entera({ ...SIN_NADIE, copias: { norte: '1', sur: '0' }, ana: ESCRIBE }, 'norte'),
-      luz: 'ana',
-    },
+    { ...entera({ ...YA_ESCRITA, ana: ESCRIBE }, 'norte'), luz: 'ana' },
     { ...entera({ ...SIN_NADIE, copias: LAS_DOS_A_UNO, ana: ESCRIBE }, 'sur'), luz: 'sur' },
     { ...entera({ ...SIN_NADIE, copias: LAS_DOS_A_UNO, ana: ESCRITA, bea: leido('1') }), luz: 'bea' },
   ],
@@ -222,30 +238,44 @@ const VECINAS = [
 ] as const;
 const LA_COPIA = { x: 0.6, z: -0.9, ancho: 4.4, disco: 0.62, hueco: 0.12 } as const;
 const ALTO_DE_LA_COPIA = 3 * (LA_COPIA.disco + LA_COPIA.hueco);
+/** El sitio que hay en el norte para la del sur que se queda con ellas cuando son cuatro. */
+const LA_CUARTA = [4.9, -1.9] as const;
 
-const vecinas = (lado: Lado): readonly Solido[] =>
-  VECINAS.flatMap(([x, z], i): readonly Solido[] => [
-    ...[0, 1, 2].map((piso) =>
-      caja(
-        `${lado}-maquina-${String(i)}-${String(piso)}`,
-        lado,
-        enLaIsla(lado, x, piso * 0.78, z),
-        [1.9, 0.7, 1.6],
-        'aluminio',
-        { tono: piso === 2 ? 0.1 : -0.35, aparte: [0, 0.35 * piso, 0], turno: 0.3 },
+/** Donde manda la mayoría, cada una lleva encima el número que hace en su lado, y si llegan a cuatro se encienden. */
+const vecinas = (lado: Lado, mayoria: Estado['mayoria']): readonly Solido[] =>
+  VECINAS.flatMap((sitio, i): readonly Solido[] => {
+    const cruza = mayoria === 'cuatro y dos' && lado === 'sur' && i === 2;
+    const [suyo, [x, z]] = cruza ? (['norte', LA_CUARTA] as const) : ([lado, sitio] as const);
+    const llegan = mayoria === 'cuatro y dos' && suyo === 'norte';
+    return [
+      ...[0, 1, 2].map((piso) =>
+        caja(
+          `${lado}-maquina-${String(i)}-${String(piso)}`,
+          suyo,
+          enLaIsla(suyo, x, piso * 0.78, z),
+          [1.9, 0.7, 1.6],
+          'aluminio',
+          {
+            tono: piso === 2 ? 0.1 : -0.35,
+            luz: llegan ? 1 : 0,
+            aparte: [0, 0.35 * piso, 0],
+            turno: 0.3,
+            ...(piso === 2 && mayoria !== undefined && { impresos: [letra(String(cruza ? 4 : i + 1), 1.2)] }),
+          },
+        ),
       ),
-    ),
-    {
-      id: `${lado}-cable-${String(i)}`,
-      pieza: lado,
-      forma: 'hilo',
-      en: enLaIsla(lado, x, 0.25, z + 0.7),
-      hasta: enLaIsla(lado, LA_COPIA.x + (x - LA_COPIA.x) * 0.36, 0.25, LA_COPIA.z - 1.4),
-      radio: 0.08,
-      material: 'cobre',
-      turno: 0.3,
-    },
-  ]);
+      {
+        id: `${lado}-cable-${String(i)}`,
+        pieza: suyo,
+        forma: 'hilo',
+        en: enLaIsla(suyo, x, 0.25, z + 0.7),
+        hasta: enLaIsla(suyo, LA_COPIA.x + (x - LA_COPIA.x) * 0.36, 0.25, LA_COPIA.z - 1.4),
+        radio: 0.08,
+        material: 'cobre',
+        turno: 0.3,
+      },
+    ];
+  });
 
 /** Lo que pone en la ficha de una copia: el nombre del dato en la esquina y lo que vale, o que está parada. */
 const rotulo = (guarda: Guarda): readonly Impreso[] =>
@@ -501,15 +531,15 @@ function sobres(lado: Lado, { perdidos, enCamino = false }: Avisos, luz: number)
   });
 }
 
-function solidosDe({ red, copias, ana, bea, avisos: mandados, luz }: Estado): readonly Solido[] {
+function solidosDe({ red, copias, ana, bea, avisos: mandados, mayoria, luz }: Estado): readonly Solido[] {
   const si = (cual: Estado['luz']): number => (luz === cual ? 1 : 0);
   const leyendo = bea.contesta === null ? 0 : si('bea');
   return [
     caja('mar', null, [0, 0, 0], [41, MAR, 16.4], 'laca', { tono: 0.8, turno: 0 }),
     ...isla('norte'),
     ...isla('sur'),
-    ...vecinas('norte'),
-    ...vecinas('sur'),
+    ...vecinas('norte', mayoria),
+    ...vecinas('sur', mayoria),
     ...copia('norte', copias.norte, Math.max(si('norte'), si('ana'))),
     ...copia('sur', copias.sur, Math.max(si('sur'), leyendo)),
     ...persona('norte', 'Ana', 3),

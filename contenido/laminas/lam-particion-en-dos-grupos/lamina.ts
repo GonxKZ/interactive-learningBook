@@ -225,6 +225,42 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'se-pierde-la-vuelta',
+      titulo: 'Si llega el aviso y se pierde la contestación',
+      pasos: [
+        {
+          pieza: 'red/aviso',
+          texto: 'El cable está entero y el aviso va de camino. A Ana todavía no le han dicho nada.',
+        },
+        {
+          pieza: 'sur/copia',
+          texto: 'El sur lo guarda y contesta que lo tiene. Justo entonces se corta el cable.',
+        },
+        {
+          pieza: 'ana',
+          texto: 'Bea ya lee un 1, y Ana sigue esperando. En el norte no saben que el aviso ha llegado.',
+        },
+      ],
+    },
+    {
+      id: 'la-mayoria',
+      titulo: 'Si para contestar hacen falta cuatro',
+      pasos: [
+        {
+          pieza: 'norte',
+          texto: 'Son seis máquinas y hacen falta cuatro. Con tres en cada lado no contesta nadie.',
+        },
+        {
+          pieza: 'norte',
+          texto: 'Si el corte deja cuatro en el norte, se bastan, y a Ana le dicen que está hecho.',
+        },
+        {
+          pieza: 'sur',
+          texto: 'Las dos del sur saben que no son bastantes y se callan. Bea se queda sin respuesta.',
+        },
+      ],
+    },
+    {
       id: 'con-la-red-entera',
       titulo: 'Un día sin cortes',
       pasos: [
@@ -288,7 +324,7 @@ const lamina: Lamina = {
     },
   ],
   omite: [
-    'Cuántas máquinas hay en cada grupo. Dentro de un grupo se oyen todas, y para la demostración cuentan como una.',
+    'Que en un grupo puede haber muchas más máquinas. Dentro de él se oyen todas, y para la demostración cuentan como una.',
     'Cómo se guarda el dato en cada máquina. Aquí es un solo número, y lo que se demuestra con uno vale para muchos.',
   ],
   fuentes: [DEFINICIONES, DEMOSTRACION, TARDAR, DECIDIR, CABLES],

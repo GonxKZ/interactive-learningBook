@@ -1,6 +1,7 @@
 /**
  * Lo que se lee de cada pieza. Los tamaños salen de `arboles-para-la-cache/mas`, los ciclos de `arboles-para-la-cache/nodo` y
- * lo que hace el compilador, de mirar lo que genera GCC 15 con `menores`. Lo demás se cuenta en el dibujo.
+ * los de las claves en orden, de `arboles-equilibrados/ciclos`. Lo que hace el compilador, de mirar lo que genera GCC 15 con
+ * `menores`. Lo demás se cuenta en el dibujo.
  */
 import type { Relato } from '#dominio/anatomia/relato.ts';
 
@@ -29,7 +30,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Las claves juntas, y los hijos aparte',
         parrafos: [
           'Las claves van del byte 0 al 79 y los hijos, del 88 al 255. Parecería más natural poner a cada clave su hijo al lado, pero cada pareja son 12 bytes, en una línea cabrían cinco, y para comparar las veinte claves habría que leer las cuatro líneas siempre. De esta manera se leen las dos primeras, y de las direcciones, solo la línea en la que esté la que toca.',
-          'El nodo empieza en un múltiplo de 256, porque si empezara en cualquier parte sus cuatro líneas serían casi siempre cinco.',
+          'El nodo empieza donde empieza una línea, y así sus 256 bytes son cuatro justas. Si empezara en cualquier otra parte estarían repartidos en cinco.',
         ],
       },
       {
@@ -41,7 +42,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué cuatro líneas',
         parrafos: [
-          'Con un millón de claves, buscar una cuesta 628 ciclos en el programa del capítulo. Con nodos de una sola línea son 1413, porque en 64 bytes caben cuatro claves con sus cinco hijos y el árbol sale mucho más alto, y con nodos de 4 KiB son 1048, porque hay sesenta y cuatro líneas que traer y cientos de claves que comparar. De 256 bytes a 1024 apenas cambia.',
+          'Con un millón de claves, buscar una cuesta 628 ciclos en el programa del capítulo. Con nodos de una sola línea son 1413, porque en 64 bytes caben cuatro claves con sus cinco hijos y el árbol sale mucho más alto. Con nodos de 4 KiB hay menos pisos y aun así son 1048, porque en cada uno de los de dentro caben 340 claves, que son 22 líneas que traer y comparar, y en la hoja, 1020, que son 64. De 256 bytes a 1024 apenas cambia.',
         ],
       },
     ],
@@ -64,8 +65,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué las mira todas',
         parrafos: [
-          'Podría pararse en la primera que no sea menor, pero para eso haría falta un salto después de cada comparación, y el procesador tendría que adivinar en cuál se sale. Contándolas todas hace siempre lo mismo y no hay nada que adivinar.',
-          'Además se pueden comparar varias de un golpe. GCC las mira de cuatro en cuatro, y si se le deja usar todo lo que tiene este procesador, la línea entera se compara con una sola instrucción.',
+          'El programa podría pararse en la primera clave que no sea menor, pero para eso haría falta un salto después de cada comparación, y el procesador tendría que adivinar en cuál se sale. Contándolas todas hace siempre lo mismo y no hay nada que adivinar.',
+          'Además se pueden comparar varias de un golpe. Si no se le dice en qué procesador va a correr, GCC las mira de cuatro en cuatro. Con el `-mavx2` del capítulo van de ocho en ocho, y dejándole usar todo lo que tiene uno como este, la línea entera se compara con una sola instrucción.',
         ],
       },
       {
@@ -81,7 +82,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las cuatro claves que no cabían en la primera, la cuenta de las que hay y las direcciones de los cinco primeros hijos. Como lleva claves se lee en todas las búsquedas, y se pide a la vez que [la primera](nodo/claves), porque para saber dónde está basta con sumar 64 a la dirección del nodo.',
+          'En la segunda línea van las cuatro claves que no cabían en la primera, la cuenta de las que hay y las direcciones de los cinco primeros hijos. Como lleva claves se lee en todas las búsquedas, y se pide a la vez que [la primera](nodo/claves), porque para saber dónde está basta con sumar 64 a la dirección del nodo.',
         ],
       },
       {
@@ -93,14 +94,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La n y las casillas vacías',
         parrafos: [
-          'La n es cuántas claves hay, y la búsqueda se las arregla sin mirarla. En las casillas vacías está escrito el entero más grande que cabe en 4 bytes, que [no es menor que nada](caso:a-medio-llenar), así que la cuenta sale bien sin saber dónde acaban las claves. Es un truco que ya daban Rao y Ross.{rao p. 5}',
+          'La n es cuántas claves hay, y la búsqueda se las arregla sin mirarla. En las casillas que sobran está escrito el entero más grande que cabe en 4 bytes, el 2 147 483 647, que en el dibujo es un ∞ porque [no es menor que nada](caso:a-medio-llenar). Así la cuenta sale bien sin saber dónde acaban las claves. Es un truco que ya daban Rao y Ross.{rao p. 5}',
           'Quien la usa es la inserción, que tiene que saber [cuántas claves se corren](caso:meter-una) y si [queda sitio](caso:no-cabe).',
         ],
       },
       {
         titulo: 'Cuatro bytes en los que no se guarda nada',
         parrafos: [
-          'Van detrás de la n. Una dirección ocupa 8 bytes y tiene que empezar en un múltiplo de 8, y como la n acaba en el 83, la primera no puede empezar antes del 88.',
+          'La n acaba en el byte 83. Una dirección ocupa 8 y tiene que empezar en un múltiplo de 8, así que la primera no puede ir antes del 88, y los cuatro de en medio se quedan sin usar.',
         ],
       },
     ],
@@ -116,14 +117,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dónde está la que toca',
         parrafos: [
-          'Es una cuenta. Si ha salido el décimo, delante de su dirección hay otras nueve, que son 72 bytes, y como la primera está en el byte 88 del nodo, la suya está en el 160. [Las dos primeras líneas](nodo/claves) llegan hasta el 127 y esta hasta el 191, así que [está aquí](caso:en-el-nodo). De los 64 bytes de la línea se usan 8.',
+          'Si ha salido el décimo hijo, delante de su dirección hay otras nueve, que son 72 bytes, y como la primera está en el byte 88 del nodo, la suya está en el 160. [Las dos primeras líneas](nodo/claves) llegan hasta el 127 y esta hasta el 191, así que [está aquí](caso:en-el-nodo). De los 64 bytes de la línea se usan 8.',
         ],
       },
       {
         titulo: '¿Hay que esperar otra vez?',
         parrafos: [
-          'Hasta que no se han contado las claves no se sabe qué hijo toca, así que el programa pide esta línea más tarde que las otras dos. Casi no se nota, porque el procesador lleva la cuenta de las líneas que se le piden y trae por adelantado las que van seguidas.{zen4 §2.12.1, p. 41}',
-          'Lo he medido saltando de un nodo a otro al azar. Cuando la dirección está en esta línea se tarda alrededor de un 10 % más que cuando está en la segunda, y si hubiera otra espera entera se tardaría cerca del doble.',
+          'Hasta que no se han contado las claves no se sabe qué hijo toca, así que el programa pide esta línea más tarde que las otras dos. Suele estar ya de camino, porque el procesador lleva la cuenta de las líneas que se le piden y, cuando van seguidas, trae por adelantado las que vienen detrás.{zen4 §2.12.1, p. 41}',
         ],
       },
       {
@@ -139,7 +139,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las direcciones de los ocho hijos últimos. Hace falta [cuando son menores trece claves o más](caso:segun-la-clave), y entonces la que sobra es [la tercera](nodo/hijos), porque en una búsqueda nunca se usan las dos.',
+          'Aquí están las direcciones de los ocho últimos hijos. Esta línea hace falta [cuando son menores trece claves o más](caso:segun-la-clave), y entonces la que sobra es [la tercera](nodo/hijos), porque en una búsqueda nunca se usan las dos.',
         ],
       },
       {
@@ -196,7 +196,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La raíz. Su dirección está en el propio `std::set`, y por eso se puede pedir nada más empezar. Es el único de los cuatro con el que se puede hacer.',
+          'La raíz del árbol. Su dirección está en el propio `std::set`, y por eso se puede pedir nada más empezar, que es algo que no se puede hacer con ninguno de los otros tres.',
         ],
       },
       {
@@ -218,7 +218,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El 48. Está en cualquier otra parte de la memoria, y dónde solo lo ponía en [la raíz](binario/primero), así que hasta que no ha llegado esa línea [no se ha podido pedir esta](caso:en-el-binario).',
+          'El 48 está en cualquier otra parte de la memoria, y el sitio solo estaba escrito en [la raíz](binario/primero), así que hasta que no ha llegado esa línea [no se ha podido pedir esta](caso:en-el-binario).',
           'El 39 es menor que 48. Se sigue por la izquierda, y de siete claves quedan tres.',
         ],
       },
@@ -241,7 +241,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Meterlas en orden no lo arregla',
         parrafos: [
-          'Si las claves entran de menor a mayor, `malloc` deja los nodos uno detrás de otro, y con eso parece que se tendría que buscar más deprisa. He comparado un millón metidas en orden con las mismas revueltas, y no se gana nada, porque en cada piso se salta por encima de la mitad de lo que queda y, aunque los nodos estén en fila, el siguiente cae lejos en casi todos.',
+          'Si las claves entran de menor a mayor, `malloc` deja los nodos uno detrás de otro, y con eso parece que se tendría que buscar más deprisa. Con un millón en un `std::map` se tarda más, 3894 ciclos por búsqueda en vez de 3466. En cada piso se salta por encima de la mitad de lo que queda, así que el siguiente cae casi siempre igual de lejos, y encima los nodos de arriba quedan separados por potencias de dos, van todos a parar al mismo conjunto de la caché y se echan unos a otros.',
         ],
       },
     ],

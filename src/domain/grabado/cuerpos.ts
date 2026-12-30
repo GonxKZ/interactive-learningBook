@@ -5,6 +5,7 @@ import type { HojaDoblada, Pano } from '../papel/doblar.ts';
 import { convexoDe, lamina } from './convexos.ts';
 import type { Convexo } from './convexos.ts';
 import { cruz, estaDentro, girar, mas, punto, unidad } from './geometria.ts';
+import { alcances, extremosDe } from './renglones.ts';
 
 export interface Cara {
   /** Esquinas de la cara, en orden. */
@@ -27,6 +28,8 @@ export interface Letra {
   readonly derecha: V3;
   readonly abajo: V3;
   readonly normal: V3;
+  /** Los centros de las esquinas de su grupo de renglones, que se leen todos a la vez. */
+  readonly extremos: readonly V3[];
 }
 
 /** Lo que se raya con anillos: un cilindro o una esfera, de base redonda u ovalada. */
@@ -346,17 +349,19 @@ function recorte(
       const pano = haz[i];
       return pano === undefined ? [] : [lamina(pano.esquinas.map(poner), girar(pano.normal, giro))];
     });
-    const letras = letreros.flatMap(({ impreso, esquinas: [a, b, c, d], normal }): Letra[] => {
+    const letras = letreros.flatMap(({ impreso, esquinas: [a, b, c, d], normal, alcance }): Letra[] => {
       const suyo = haz.findIndex((pano) => estaDentro(pano.plano, impreso.en));
       if (!panos.includes(Math.max(0, suyo))) return [];
       const centro = mas(mas(mas(mas([0, 0, 0], a, 0.25), b, 0.25), c, 0.25), d, 0.25);
+      const [derecha, abajo] = [unidad(mas(b, a, -1)), unidad(mas(a, d, -1))];
       return [
         {
           impreso,
           centro: poner(centro),
-          derecha: girar(mas([0, 0, 0], unidad(mas(b, a, -1)), impreso.cuerpo), giro),
-          abajo: girar(mas([0, 0, 0], unidad(mas(a, d, -1)), impreso.cuerpo), giro),
+          derecha: girar(mas([0, 0, 0], derecha, impreso.cuerpo), giro),
+          abajo: girar(mas([0, 0, 0], abajo, impreso.cuerpo), giro),
           normal: girar(normal, giro),
+          extremos: extremosDe(centro, derecha, abajo, alcance).map(poner),
         },
       ];
     });
@@ -376,13 +381,20 @@ const enUnLado = (esquinas: readonly V3[], p: V3): boolean =>
 /** Lo impreso en la cara de arriba de un sólido, en el sitio de esa copia. */
 function letrasDe(solido: Solido, en: V3): readonly Letra[] {
   const alto = 'mide' in solido ? solido.mide[1] : solido.forma === 'hoja' ? (solido.grosor ?? 0) : 0;
-  return (solido.impresos ?? []).map((impreso) => ({
-    impreso,
-    centro: mas(en, girar([impreso.en[0], alto, impreso.en[1]], solido.giro)),
-    derecha: girar([impreso.cuerpo, 0, 0], solido.giro),
-    abajo: girar([0, 0, impreso.cuerpo], solido.giro),
-    normal: girar([0, 1, 0], solido.giro),
-  }));
+  const impresos = solido.impresos ?? [];
+  const hastaDonde = alcances(impresos);
+  const [derecha, abajo] = [girar([1, 0, 0], solido.giro), girar([0, 0, 1], solido.giro)];
+  return impresos.map((impreso, i) => {
+    const centro = mas(en, girar([impreso.en[0], alto, impreso.en[1]], solido.giro));
+    return {
+      impreso,
+      centro,
+      derecha: mas([0, 0, 0], derecha, impreso.cuerpo),
+      abajo: mas([0, 0, 0], abajo, impreso.cuerpo),
+      normal: girar([0, 1, 0], solido.giro),
+      extremos: extremosDe(centro, derecha, abajo, hastaDonde[i] ?? [0, 0, 0, 0]),
+    };
+  });
 }
 
 /** A partir de aquí no hay estampa que lo aguante: ni se distingue ni cabe en una página. */

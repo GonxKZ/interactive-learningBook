@@ -1,0 +1,141 @@
+/*
+ * La tubería. Las filas se reparten el alto, que es el mismo con dos operaciones que con siete. Las columnas miden todas
+ * lo que el número más largo, y si no caben se deslizan todas a la vez con las placas quietas.
+ */
+@layer componentes {
+  .tuberia {
+    --ancho: max(1.625rem, var(--letras) * 0.45rem + 0.625rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(max-content, 1fr);
+    box-sizing: border-box;
+    block-size: calc(min(var(--alto-de-dibujo, 21rem), 21rem) + 2 * var(--contorno));
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .tuberia :is(code, small, b, i) {
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .tuberia__fila {
+    display: grid;
+    grid-template-rows: auto minmax(1.75rem, 1fr);
+  }
+
+  /* La placa se queda a la vista cuando las columnas se deslizan. */
+  .tuberia__placa {
+    position: sticky;
+    inset-inline-start: 0;
+    display: flex;
+    gap: var(--e2);
+    align-items: baseline;
+    justify-content: space-between;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 0.125rem 0.375rem;
+    border-inline-start: 3px solid var(--tinta-secundaria);
+    background: var(--papel-hundido);
+    line-height: 1rem;
+  }
+
+  .tuberia__placa > code {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tuberia__placa > small {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    text-align: end;
+  }
+
+  /* La fuente y la última, que son las que dan y piden. */
+  .tuberia__fila:is(:first-child, :last-child) > .tuberia__placa {
+    border-color: var(--acento);
+  }
+
+  .tuberia__columnas {
+    display: grid;
+    grid-auto-columns: var(--ancho);
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .tuberia__elemento,
+  .tuberia__huella {
+    grid-row: 1;
+    grid-column: var(--columna);
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: 1.5rem;
+  }
+
+  .tuberia__huella {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .tuberia__elemento {
+    border: var(--trazo) solid var(--tinta-secundaria);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .tuberia__elemento[data-como='espera'] {
+    border-style: dashed;
+    border-color: var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .tuberia__elemento[data-como='va'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .tuberia__elemento[data-como='va'] > [data-valor] {
+    color: inherit;
+  }
+
+  .tuberia__elemento[data-como='fuera'] {
+    border-color: transparent;
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+    text-decoration-thickness: var(--trazo-firme);
+  }
+
+  .tuberia__elemento[data-como='guardado'] {
+    border: var(--trazo-firme) solid var(--acento);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  .tuberia__elemento[data-como='llega'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  @container vista (min-width: 28rem) {
+    .tuberia {
+      --ancho: max(2rem, var(--letras) * 0.5rem + 0.75rem);
+      font-size: 0.8125rem;
+    }
+
+    .tuberia__huella {
+      font-size: 0.75rem;
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .tuberia {
+      block-size: calc(var(--alto-de-dibujo, 24rem) + 2 * var(--contorno));
+      font-size: 0.625rem;
+    }
+  }
+}

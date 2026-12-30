@@ -1,0 +1,85 @@
+{
+  "id": "recoleccion-concurrente/registro",
+  "huella": "5ca7f13d203d11adbb0abe83ce44e2f6f2427517a98448ee032b7dad5f0f56c5",
+  "huellas": {
+    "manifiesto": "dc460c8209cfe15651527e72ca11a0a3894ab92d9b41d23383177e855a60efd4",
+    "archivos": [
+      {
+        "nombre": "Cache.java",
+        "huella": "b2cc958c0b19a7677f0a4522ef405f93bbaa128e9fc76dbf895c58571699864e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:26:03.562Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 47.02
+  },
+  "pasos": [
+    {
+      "id": "completa",
+      "orden": "javac Cache.java && java -XX:+UseParallelGC -Xmx256m -Xlog:gc:file=r:uptime Cache 450000 > n; grep -m 1 Full r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1.819s] GC(3) Pause Full (Ergonomics) 198M->70M(245M) 303.216ms\n",
+      "errores": ""
+    },
+    {
+      "id": "g1",
+      "orden": "javac Cache.java && java -XX:+UseG1GC -Xmx256m -Xlog:gc:file=r:uptime Cache 900000 > n; sed '/Concurrent Start/,$!d;/Mark Cycle [0-9]/q' r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1.100s] GC(6) Pause Young (Concurrent Start) (G1 Evacuation Pause) 171M->167M(256M) 47.456ms\n[1.101s] GC(7) Concurrent Mark Cycle\n[1.216s] GC(8) Pause Young (Normal) (G1 Evacuation Pause) 188M->184M(256M) 59.826ms\n[1.355s] GC(9) Pause Young (Normal) (G1 Evacuation Pause) 207M->203M(256M) 71.488ms\n[1.440s] GC(10) Pause Young (Normal) (G1 Evacuation Pause) 220M->217M(256M) 39.941ms\n[1.549s] GC(11) Pause Young (Normal) (G1 Evacuation Pause) 229M->227M(256M) 24.955ms\n[1.610s] GC(7) Pause Remark 234M->234M(256M) 3.614ms\n[1.642s] GC(12) Pause Young (Normal) (G1 Evacuation Pause) 237M->236M(256M) 19.294ms\n[1.753s] GC(13) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure) 246M->255M(256M) 39.935ms\n[2.274s] GC(14) Pause Full (G1 Compaction Pause) 255M->140M(256M) 521.464ms\n[2.275s] GC(7) Concurrent Mark Cycle 1174.579ms\n",
+      "errores": ""
+    },
+    {
+      "id": "g1-lleno",
+      "orden": "javac Cache.java && java -XX:+UseG1GC -Xmx256m -Xlog:gc:file=r:uptime Cache 900000 > n; grep -m 1 -B 2 Full r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2.258s] GC(13) Pause Young (Prepare Mixed) (G1 Evacuation Pause) (Evacuation Failure) 246M->252M(256M) 41.296ms\n[2.349s] GC(14) Pause Young (Mixed) (G1 Evacuation Pause) (Evacuation Failure) 255M->255M(256M) 84.643ms\n[2.857s] GC(15) Pause Full (G1 Compaction Pause) 255M->140M(256M) 508.638ms\n",
+      "errores": ""
+    },
+    {
+      "id": "shenandoah",
+      "orden": "javac Cache.java && java -XX:+UseShenandoahGC -Xmx256m -Xlog:gc:file=r:uptime Cache 450000 > n; grep \"GC(4)\" r | grep -E \"Pause|marking \\(|evacuation|update references|cleanup\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1.334s] GC(4) Pause Init Mark (unload classes) 0.028ms\n[1.432s] GC(4) Concurrent marking (unload classes) 97.722ms\n[1.433s] GC(4) Pause Final Mark (unload classes) 0.831ms\n[1.434s] GC(4) Concurrent cleanup 156M->101M(256M) 0.077ms\n[1.438s] GC(4) Concurrent evacuation 3.227ms\n[1.439s] GC(4) Pause Init Update Refs 0.018ms\n[1.481s] GC(4) Concurrent update references 40.439ms\n[1.482s] GC(4) Pause Final Update Refs 0.070ms\n[1.482s] GC(4) Concurrent cleanup 117M->115M(256M) 0.063ms\n",
+      "errores": ""
+    },
+    {
+      "id": "shenandoah-lleno",
+      "orden": "javac Cache.java && java -XX:+UseShenandoahGC -XX:+UnlockExperimentalVMOptions -XX:-ShenandoahPacing -Xmx256m -Xlog:gc:file=r:uptime Cache 900000 > n; grep -m 1 -B 1 \"Pause Degenerated\" r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1.332s] Trigger: Handle Allocation Failure\n[1.547s] GC(5) Pause Degenerated GC (Mark) 242M->216M(256M) 215.079ms\n",
+      "errores": ""
+    },
+    {
+      "id": "zgc",
+      "orden": "javac Cache.java && java -XX:+UseZGC -XX:+ZGenerational -Xmx256m -Xlog:gc:file=r:uptime Cache 900000 > n; awk '/s$/; /Allocation Stall \\(main\\)/ { ya = 1 } ya && /->/ { exit }' r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[0.935s] GC(0) Major Collection (Warmup) 26M(10%)->54M(21%) 0.255s\n[1.764s] GC(2) Minor Collection (Allocation Rate) 152M(59%)->254M(99%) 0.428s\n[2.294s] Allocation Stall (main) 512.833ms\n[2.424s] GC(3) Minor Collection (Allocation Rate) 254M(99%)->222M(87%) 0.661s\n",
+      "errores": ""
+    },
+    {
+      "id": "zgc-holgura",
+      "orden": "javac Cache.java && for vivas in 900000 600000 300000; do java -XX:+UseZGC -XX:+ZGenerational -Xmx256m -Xlog:gc:file=r:none Cache $vivas > n; echo \"$vivas páginas: $(grep -c \"Allocation Stall (main)\" r) esperas, $(cat n)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "900000 páginas: 22 esperas, la vuelta más larga, 1099.5 ms\n600000 páginas: 5 esperas, la vuelta más larga, 358.3 ms\n300000 páginas: 0 esperas, la vuelta más larga, 7.8 ms\n",
+      "errores": ""
+    }
+  ]
+}

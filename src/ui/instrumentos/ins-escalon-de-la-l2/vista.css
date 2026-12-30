@@ -1,0 +1,67 @@
+@import '../formas/formas.css';
+/*
+ * Las partes de lo que se lee, de ocho en ocho si caben. Una que está en la L2 tiene fondo, y una que no, el borde de rayas. Si se ha
+ * partido, los trozos quedan separados.
+ */
+@layer componentes {
+  .escalon {
+    display: grid;
+    gap: var(--e2);
+  }
+
+  .escalon__trozo {
+    display: grid;
+    grid-template-columns: repeat(var(--partes), minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .escalon__parte {
+    display: grid;
+    justify-items: stretch;
+    text-align: center;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1.125rem;
+  }
+
+  .escalon__parte > b {
+    box-sizing: border-box;
+    min-block-size: var(--dedo);
+    align-content: center;
+    border: var(--trazo) dashed var(--linea-firme);
+    border-radius: 2px;
+    font-weight: 600;
+    color: var(--tinta-secundaria);
+    print-color-adjust: exact;
+  }
+
+  .escalon__parte[data-dentro] > b {
+    border-style: solid;
+    background: var(--papel-hundido);
+    color: var(--tinta);
+  }
+
+  .escalon__parte[data-ahora='fuera'] > b {
+    border: var(--trazo) solid var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .escalon__parte[data-ahora='dentro'] > b {
+    border: var(--trazo) solid var(--acento);
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
+  }
+
+  .escalon__parte > small {
+    font-size: inherit;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Con la letra al doble en un teléfono no caben ocho que se puedan tocar. Van de cuatro en cuatro, como las de la L2. */
+  @container vista (max-width: 12rem) {
+    .escalon__trozo {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}

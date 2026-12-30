@@ -1,0 +1,46 @@
+{
+  "id": "nombres-dependientes/mismo-nombre",
+  "huella": "420e2f096a192bb60c19094e0fcbd8b908651614943477586177ff7c7a3739c8",
+  "huellas": {
+    "manifiesto": "bd58b84c104c18e90072683a7ab904e772068f7e437f5814118a47016f956203",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "d3305a271a9876cec8ca2e585f504d562fdf2aad3c48d4d854bb57e8948fb3c3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:12:53.494Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c contar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "contar.cpp: In function ‘int main()’:\ncontar.cpp:15:25: error: ‘contar’ cannot be used as a function\n   15 |     long contar = contar(lista);\n      |                   ~~~~~~^~~~~~~\n"
+    },
+    {
+      "id": "igual-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c contar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "contar.cpp:15:25: error: called object type 'long' is not a function or function pointer\n   15 |     long contar = contar(lista);\n      |                   ~~~~~~^\n1 error generated.\n"
+    },
+    {
+      "id": "otro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DOTRO contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    }
+  ]
+}

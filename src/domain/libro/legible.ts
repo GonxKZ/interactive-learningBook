@@ -7,7 +7,8 @@
  */
 import type { IdPieza } from '../compartido/identificadores.ts';
 import { cuerposDe } from '../grabado/cuerpos.ts';
-import { tamanoDeLetra } from '../grabado/letra.ts';
+import type { Punto } from '../grabado/geometria.ts';
+import { altoDeLosRenglones } from '../grabado/renglones.ts';
 import { por, punto, resta, suma } from '../montaje/algebra.ts';
 import { anchoDeLetra } from '../montaje/camara.ts';
 import type { Pose, Solido, V3 } from '../montaje/montaje.ts';
@@ -52,6 +53,8 @@ export interface Letrero {
   readonly derecha: V3;
   readonly abajo: V3;
   readonly normal: V3;
+  /** Los centros de las esquinas de su grupo de renglones: se leen todos a la vez. */
+  readonly extremos: readonly V3[];
 }
 
 const tieneLetra = (solido: Solido): boolean =>
@@ -69,13 +72,14 @@ export const letrerosDe = (
     return cuerposDe(puesto).flatMap(({ letras }) =>
       letras
         .filter(({ impreso }) => impreso.texto.trim() !== '')
-        .map(({ impreso: { texto }, centro, derecha, abajo, normal }) => ({
+        .map(({ impreso: { texto }, centro, derecha, abajo, normal, extremos }) => ({
           pieza,
           texto,
           centro,
           derecha: por(derecha, anchoDeLetra(texto, 1) / 2),
           abajo: por(abajo, 0.5),
           normal,
+          extremos,
         })),
     );
   });
@@ -88,18 +92,19 @@ export const esquinasDelLetrero = ({ centro, derecha, abajo }: Letrero): readonl
 export const daLaCara = ({ centro, normal }: Letrero, { ojo }: Pick<Mirada, 'ojo'>): boolean =>
   punto(normal, resta(ojo, centro)) > 0;
 
-/** Lo que mide la letra de un texto tal como se ve: tumbada o de lado mide menos. */
+/**
+ * Lo que mide la letra de un texto tal como se ve: tumbada o de lado mide menos. Si es uno de varios renglones, lo que mide
+ * el más pequeño, y así salen todos o ninguno.
+ */
 export function altoDeLetra(
-  { centro, derecha, abajo }: Letrero,
+  { extremos, derecha, abajo }: Letrero,
   { proyector }: Pick<Mirada, 'proyector'>,
 ): number {
-  const lado = (hacia: V3): readonly [number, number] => {
-    const [a, b] = [proyector(suma(centro, hacia)), proyector(suma(centro, por(hacia, -1)))];
-    return [a.x - b.x, a.y - b.y];
+  const ver = (p: V3): Punto | null => {
+    const { x, y, fondo } = proyector(p);
+    return fondo > 0 ? [x, y] : null;
   };
-  const [[x, y], [u, v]] = [lado(derecha), lado(abajo)];
-  const largo = Math.hypot(x, y);
-  return largo === 0 ? 0 : tamanoDeLetra(Math.abs(x * v - y * u) / largo);
+  return altoDeLosRenglones(ver, { extremos, derecha, medio: abajo });
 }
 
 /**

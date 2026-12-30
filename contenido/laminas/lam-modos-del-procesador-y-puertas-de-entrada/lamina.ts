@@ -13,8 +13,18 @@ const lamina: Lamina = {
     'No dibuja `sysenter` ni las puertas de llamada, que son maneras más antiguas de entrar. Tampoco FRED, la que trae Intel para sustituir a la tabla.',
     'Por dentro se dibuja una sola puerta, porque las 256 están hechas igual.',
     'No dibuja las marcas que prohíben al nivel 3 leer la memoria del núcleo. Están en las tablas de páginas.',
+    'La puerta del reloj está en un sitio cualquiera de los 224. En Linux 7.0 es la 236, en la última fila, donde la taparían los registros.',
   ],
-  fuentes: [intel('§6.5, §6.8.8, §6.9, §7.2 y §7.10 a §7.14')],
+  fuentes: [
+    intel(
+      '§2.2 a §2.5, §5.6.1, §6.5, §6.8.6, §6.8.8, §6.9, §7.2 a §7.15, §11.7.1, §12.7.1, tabla 12-1 y §13.8',
+    ),
+    { recurso: 'intel-2026-sdm-vol1', lugar: '§3.4.3.2' },
+    { recurso: 'intel-2025-sdm-vol2a', lugar: '«HLT»' },
+    { recurso: '03-libro-2023-ostep-02-intro', lugar: 'p. 15' },
+    { recurso: '03-libro-2023-ostep-06-cpu-mechanisms', lugar: '§6.2 y §6.3' },
+    { recurso: '03-libro-2018-xv6-x86-rev11', lugar: 'cap. 3' },
+  ],
   piezas: [
     {
       id: 'nivel-3',
@@ -531,6 +541,30 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'volver',
+      titulo: 'La petición está hecha y se vuelve',
+      pasos: [
+        {
+          pieza: 'entrada',
+          texto:
+            'El núcleo ya ha hecho lo que le pedían. Ahora devuelve el procesador, y se queda con el permiso.',
+        },
+        {
+          pieza: 'pila',
+          texto: 'Vuelve a poner la pila del programa. Lo hace él, porque `sysret` no la toca.',
+        },
+        {
+          pieza: 'cpl-3',
+          texto: '`sysret` pone un 3 en el nivel y salta. Las dos cosas a la vez, como al entrar.',
+        },
+        {
+          pieza: 'nivel-3',
+          texto:
+            'La dirección del salto es la que esperaba en `rcx`, y las banderas, las de `r11`. El programa sigue detrás de `syscall`.',
+        },
+      ],
+    },
+    {
       id: 'tropezar',
       titulo: 'El programa ejecuta hlt',
       pasos: [
@@ -575,6 +609,148 @@ const lamina: Lamina = {
         { pieza: 'cpl-0', texto: 'El nivel pasa a 0 sin que el programa haya hecho nada.' },
         { pieza: 'pila', texto: 'Apunta por dónde iba la cuenta.' },
         { pieza: 'rutinas', texto: 'El núcleo vuelve a tener el procesador y puede dárselo a otro.' },
+      ],
+    },
+    {
+      id: 'arreglar',
+      titulo: 'Un fallo que se arregla',
+      pasos: [
+        {
+          pieza: 'nivel-3',
+          texto:
+            'El programa lee una variable con `mov`. Lo que busca está todavía en el disco, y él no lo sabe.',
+        },
+        {
+          pieza: 'puerta-14',
+          texto: 'El procesador no puede leerla y va a la puerta 14. En `cr2` deja la dirección que buscaba.',
+        },
+        {
+          pieza: 'pila',
+          texto:
+            'Apunta cinco valores en la pila del núcleo. En `rip` va la dirección del propio `mov`, porque habrá que repetirlo.',
+        },
+        {
+          pieza: 'rutinas',
+          texto: 'La rutina mira `cr2`, ve que esa dirección sí es del programa y trae la página del disco.',
+        },
+        {
+          pieza: 'cpl-3',
+          texto: '`iret` saca los cinco valores. Con uno vuelve el 3, y con otro, la dirección del `mov`.',
+        },
+        {
+          pieza: 'nivel-3',
+          texto: 'El `mov` se ejecuta otra vez, ahora entero. El programa solo podría notar que ha tardado.',
+        },
+      ],
+    },
+    {
+      id: 'llamar-con-int',
+      titulo: 'El programa llama a la puerta 14 sin motivo',
+      pasos: [
+        {
+          pieza: 'nivel-3',
+          texto: 'Ejecuta `int 14`, que llama a una puerta por su número. No ha fallado ninguna página.',
+        },
+        {
+          pieza: 'puerta-14',
+          texto: 'El procesador la busca en la tabla y, antes de abrirla, mira quién puede llamarla.',
+        },
+        { pieza: 'dpl', texto: 'Aquí pone un 0, y el programa está en el 3. No se abre.' },
+        {
+          pieza: 'puerta-13',
+          texto:
+            'Se abre la 13, y con ella va un código de error que dice cuál se quería usar: 114, que es 14 por 8 más 2.',
+        },
+        {
+          pieza: 'rutinas',
+          texto: 'Linux cierra el programa con la misma señal que si hubiera ejecutado `hlt`.',
+        },
+      ],
+    },
+    {
+      id: 'esperar',
+      titulo: 'El reloj avisa con las interrupciones apagadas',
+      pasos: [
+        {
+          pieza: 'fmask',
+          texto:
+            'Un programa acaba de entrar con `syscall`. `IF` está apagada y el núcleo no ha puesto aún su pila.',
+        },
+        {
+          pieza: 'aparatos',
+          texto: 'Justo ahora avisa el reloj. El aviso queda apuntado y su puerta no se abre.',
+        },
+        {
+          pieza: 'entrada',
+          texto:
+            'El núcleo pone su pila, guarda lo que no quiere perder y enciende las interrupciones con `sti`.',
+        },
+        { pieza: 'puertas-de-aparatos', texto: 'El aviso, que seguía esperando, pasa ahora por su puerta.' },
+        {
+          pieza: 'pila',
+          texto:
+            'El nivel ya era el 0, así que no se cambia de pila. Los cinco valores van encima de lo que el núcleo tenía a medias.',
+        },
+        {
+          pieza: 'rutinas',
+          texto:
+            'La rutina del reloj corre con la petición debajo, sin acabar. `iret` la dejará seguir, en el nivel 0.',
+        },
+      ],
+    },
+    {
+      id: 'sin-sitio',
+      titulo: 'Al núcleo se le acaba la pila',
+      pasos: [
+        {
+          pieza: 'pila',
+          texto:
+            'Una función del núcleo ha llamado a otra, y esa a otra más, hasta llenar la pila. La siguiente escribe donde ya no hay sitio.',
+        },
+        { pieza: 'puerta-14', texto: 'Ahí no hay memoria. Es un fallo de página, y se abre la puerta 14.' },
+        {
+          pieza: 'pila',
+          texto:
+            'Al pasar hay que apuntar cinco valores, y en el nivel 0 van a la misma pila. No caben: es un fallo dentro de otro.',
+        },
+        {
+          pieza: 'puerta',
+          texto: 'Para eso está la puerta 8, la del fallo doble. El procesador deja la 14 y va a ella.',
+        },
+        {
+          pieza: 'ist',
+          texto:
+            'En la 8, Linux ha escrito un 1: que se use la pila aparte número 1, esté como esté la otra.',
+        },
+        {
+          pieza: 'rutinas',
+          texto:
+            'La rutina ya tiene donde trabajar. Escribe en la pantalla qué pila se ha acabado y para la máquina.',
+        },
+      ],
+    },
+    {
+      id: 'sin-tabla',
+      titulo: 'Una tabla con cero puertas',
+      pasos: [
+        {
+          pieza: 'idtr',
+          texto:
+            'Linux quiere reiniciar el ordenador y nada le ha funcionado. Escribe en `IDTR` que la tabla no mide nada.',
+        },
+        { pieza: 'nivel-0', texto: 'Después ejecuta `int3`, que necesita la puerta 3.' },
+        {
+          pieza: 'idt',
+          texto: 'La 3 cae fuera de la tabla. Eso es un fallo, el 13, y su puerta también cae fuera.',
+        },
+        {
+          pieza: 'idt',
+          texto: 'Un fallo dentro de otro pide la 8. Tampoco está, y al tercero el procesador se para.',
+        },
+        {
+          pieza: 'arranque',
+          texto: 'La placa ve un procesador parado y lo reinicia. Todo empieza otra vez por aquí.',
+        },
       ],
     },
   ],

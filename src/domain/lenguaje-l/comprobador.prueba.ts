@@ -263,7 +263,7 @@ describe('los juicios', () => {
       'no: los dos lados son del mismo tipo',
       'no: `1 + 2.0` ya tiene un error',
     ]);
-    expect(deFallo('fn f() -> Ent { }')).toEqual(['no: todos los caminos devuelven `Ent`']);
+    expect(deFallo('fn f() -> Ent { }')).toEqual(['no: en todos los caminos hay un `devuelve`']);
     expect(deFallo('fn f() { devuelve 1; }')).toEqual([
       'no: la función no devuelve nada',
       'no: `1` es `Ent`',

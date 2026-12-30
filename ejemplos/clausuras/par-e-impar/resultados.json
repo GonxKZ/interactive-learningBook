@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/par-e-impar",
+  "huella": "06e4cd9c9255ca8f3520854a0b414cb441fc6730cb44e6d4ff06688e1c42722d",
+  "huellas": {
+    "manifiesto": "cdb562e5cc17f54fb5d4e656c2491ba3478f762049262145788bf73d08883eed",
+    "archivos": [
+      {
+        "nombre": "parimpar.py",
+        "huella": "075ea10bcf12fc9183d09d6e0b93061d3866ffe63339234de9e291246afa07c9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:40:41.980Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 parimpar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "False ('impar',) ('par',)\n[True, True]\n[False, False]\n",
+      "errores": ""
+    }
+  ]
+}

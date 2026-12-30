@@ -71,6 +71,7 @@ describe('las marcas de los textos que van en un atributo', () => {
 
   it('en un dibujo, un atributo de C++ no es un término sin enlazar', () => {
     expect(pagina('<svg><text>[[nodiscard]]</text><text>[[likely]] si</text></svg>')).toEqual([]);
+    expect(pagina('<svg><g aria-label="[[indeterminate]]: GCC, no"></g></svg>')).toEqual([]);
     expect(pagina('<svg><text>[[puntero]]</text></svg><p>[[nodiscard]]</p>')).toEqual([
       '[[puntero]]',
       '[[nodiscard]]',

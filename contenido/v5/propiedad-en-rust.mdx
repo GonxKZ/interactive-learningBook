@@ -46,7 +46,13 @@ Con `let b = a`, si las dos variables se quedaran con el vector, habría dos due
 
 El mensaje señala tres sitios. En el primero nace el valor, y dice de qué tipo es, porque de eso depende todo. En el segundo se mueve. En el tercero se intenta usar, y ahí está el error. Cuando veas un E0382, busca el segundo. Es donde el valor cambió de dueño, y muchas veces no te habías dado cuenta de que lo hacía.
 
-Se arregla de tres maneras por lo menos, y no dan lo mismo. Si solo hacía falta un dato del valor, se saca antes de moverlo:
+Con un texto pasa igual. Avanza de línea en línea y mira la columna de `a` cuando llega `let b = a`:
+
+<Instrumento id="ins-dueno-y-movimientos" escena="leer-lo-que-se-fue" />
+
+Desde la línea 3, `a` no tiene nada, y la 4 la quiere leer. Por eso no compila, y un programa que no compila no ejecuta ninguna de sus líneas. El instrumento recorre las primeras para que se vea de dónde viene el error. Toca la 4 y súbela un puesto. Ahora `a` se lee cuando todavía tiene su texto, y el programa compila.
+
+Cambiar el orden no siempre se puede. Quedan otras tres maneras por lo menos, y no dan lo mismo. Si solo hacía falta un dato del valor, se saca antes de moverlo:
 
 <Codigo ejemplo="propiedad-en-rust/mover" archivo="arreglos.rs" region="orden" />
 
@@ -190,6 +196,12 @@ Asignar sin `let` sí sustituye, y el valor viejo se destruye en ese momento:
 
 <Salida ejemplo="propiedad-en-rust/orden" paso="reasignar" />
 
+Aquí están las dos formas con un texto en lugar de un aviso. Los dos programas escriben `mar`, y lo que cambia es la línea en la que desaparece `"sol"`:
+
+<Instrumento id="ins-dueno-y-movimientos" escena="tapar-y-asignar" />
+
+Con otro `let` hay dos columnas que se llaman `a`, y la primera sigue llena hasta la llave. Asignando hay una sola, y para meter el texto nuevo ha tenido que salir el viejo.
+
 El tercero es la raya. `_` no es un nombre, así que no se queda con el valor, y si nadie más lo tiene se destruye en la misma línea. `_x` es una variable corriente. El guion bajo del principio solo le dice al compilador que no avise si no se usa:
 
 <Codigo ejemplo="propiedad-en-rust/orden" archivo="orden.rs" region="raya" />
@@ -215,6 +227,12 @@ Hasta aquí, mirando el texto se sabe qué queda en cada variable al llegar a la
 Si `entregar` es verdadero, `a` se ha ido con `guardar` y no hay que tocarla. Si es falso, sigue ahí y hay que destruirla:
 
 <Salida ejemplo="propiedad-en-rust/rama" paso="ejecutar" />
+
+En este otro programa decide un número. Con un 3 se entra en el `if`, y allí `drop` destruye el texto. Cambia el 3 por un 1 y recórrelo otra vez:
+
+<Instrumento id="ins-dueno-y-movimientos" escena="en-una-rama" />
+
+Con el 1 se salta la línea 5, y el texto lo destruye la llave del final. Es la misma llave y el mismo programa. En una ejecución `a` llega vacía y en la otra llega llena, y la llave tiene que acertar en las dos.
 
 La función se compila una vez, y solo al ejecutarla se sabe cuál de las dos cosas toca. Así que el compilador le añade una variable, una <Define id="bandera-de-drop">bandera de `drop`</Define>, que dice si todavía queda algo que destruir <F id="10-2026-rustonomicon-print" en="«Drop Flags»" />. Se puede ver en el <T id="mir" adelanto="una forma intermedia del programa, ya sin bucles ni llaves, en la que rustc hace sus comprobaciones">MIR</T>, una forma intermedia en la que rustc escribe el programa antes de traducirlo a código máquina. `quiza` es la función de antes, y `siempre` entrega el aviso sin preguntar:
 
@@ -326,7 +344,13 @@ La `<T>` dice que sirve para cualquier tipo. La función `drop` que has visto en
 
 <Salida ejemplo="propiedad-en-rust/llamar" paso="a-mano" />
 
-Al devolver un valor pasa lo contrario, y la dueña es quien recibe el resultado. Así que una función que solo quiere mirar un texto podría cogerlo y devolverlo después, junto con lo que ha calculado:
+Al devolver un valor pasa lo contrario, y la dueña es quien recibe el resultado. A esta función se le entregan dos textos y solo devuelve uno:
+
+<Instrumento id="ins-dueno-y-movimientos" escena="entrar-y-salir" />
+
+`"sol"` se destruye en la llave de `elegir`, porque era de `_uno` y nadie se lo ha llevado de allí. `"mar"` sale de la función y acaba en `c`. En `main`, `a` y `b` están vacías desde la línea de la llamada, y al llegar a la última llave solo queda por destruir lo de `c`.
+
+Así que una función que solo quiere mirar un texto podría cogerlo y devolverlo después, junto con lo que ha calculado:
 
 <Codigo ejemplo="propiedad-en-rust/llamar" archivo="devolver.rs" region="contar" />
 

@@ -1,0 +1,58 @@
+{
+  "id": "perfilar/apuntar",
+  "titulo": "Lo que cambia un programa al apuntar la hora en cada función",
+  "archivos": [
+    "medir.hpp",
+    "apuntes.hpp",
+    "letras.hpp",
+    "texto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-apuntar",
+      "titulo": "Los ciclos de cada función, medidos desde fuera",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra texto.cpp -o texto && ./texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "contar_vocales +1 +[01]\\.\\d +[12]\\d %"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "apuntando",
+      "titulo": "Apuntando la entrada y la salida de todas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -rdynamic -finstrument-functions -finstrument-functions-exclude-file-list=medir,apuntes,texto,/c++/ texto.cpp -o texto && ./texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "es_vocal +100000 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sin-la-pequena",
+      "titulo": "Apuntándolas todas menos la pequeña",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -rdynamic -finstrument-functions -finstrument-functions-exclude-file-list=medir,apuntes,texto,/c++/ -finstrument-functions-exclude-function-list=es_vocal texto.cpp -o texto && ./texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "contar_vocales +1 +[01]\\.\\d +[12]\\d %"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

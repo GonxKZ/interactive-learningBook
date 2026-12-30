@@ -1,6 +1,6 @@
 {
   "id": "perfilar/perfilador",
-  "huella": "bd90db25d6eb042f582a59a79305f9432ab8b54f8913a2ebc89f5412ef61f30b",
+  "huella": "96136ebe94bec573403f40f528d4ab19508d3d4c14eced88f963a424e958fc2b",
   "huellas": {
     "manifiesto": "6737c86eaf29da8e0a024fe6bb3520852e276ab598ec5c4cad11ebc89af14aa5",
     "archivos": [
@@ -42,7 +42,7 @@
       },
       {
         "nombre": "llamas.py",
-        "huella": "a899358500155d24cc03bc00a5f1028303bd66985f5ad5167b5371ed92d065f1"
+        "huella": "a886630ec83dfd0923260261fb5093c2abafbc900e1c0dd8df41dba383ae8502"
       },
       {
         "nombre": "coste.py",
@@ -50,20 +50,20 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:09:05.972Z",
+  "ejecutado": "2026-12-30T13:30:41.219Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "python3": "Python 3.14.4",
     "valgrind": "valgrind-3.26.0"
   },
   "estado": {
-    "perfil": "low-power",
-    "megahercios": 1401,
-    "megaherciosPermitidos": 4001,
+    "perfil": "balanced",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 5263,
     "turbo": true,
-    "carga": 33.46
+    "carga": 99.58
   },
   "pasos": [
     {
@@ -71,7 +71,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && ./perfilado",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main;leer_avisos;contar_palabras 295\nmain;leer_cartas;contar_palabras 1719\nmain;leer_noticias;contar_palabras 859\n",
+      "salida": "main;leer_avisos;contar_palabras 291\nmain;leer_cartas;contar_palabras 1791\nmain;leer_noticias;contar_palabras 911\n",
       "errores": ""
     },
     {
@@ -79,7 +79,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && ./perfilado | python3 llamas.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "|contar|-----------contar_palabras-----------|-contar_palabras--|\n|leer_a|-------------leer_cartas-------------|--leer_noticias---|\n|------------------------------main-----------------------------|\n",
+      "salida": "|con|-------contar_palabras-------|contar_palabr|\n|lee|---------leer_cartas---------|leer_noticias|\n|----------------------main---------------------|\n",
       "errores": ""
     },
     {
@@ -87,7 +87,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -rdynamic perfilado.cpp -o perfilado && ./perfilado",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main;contar_palabras 2908\n",
+      "salida": "main;contar_palabras 2838\n",
       "errores": ""
     },
     {
@@ -95,7 +95,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -fno-omit-frame-pointer -rdynamic perfilado.cpp -o perfilado && ./perfilado marcos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main;contar_palabras 2547\n",
+      "salida": "main;contar_palabras 2804\n",
       "errores": ""
     },
     {
@@ -103,7 +103,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && ./perfilado marcos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "contar_palabras 2550\n",
+      "salida": "contar_palabras 2866\n",
       "errores": ""
     },
     {
@@ -111,7 +111,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -pg llano.cpp -o llano && ./llano 1000 && gprof -b -q ./llano | sed -n '5,11p'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "\nindex % time    self  children    called     name\n                0.78    0.00    1000/3000        leer_cartas [4]\n                0.78    0.00    1000/3000        leer_noticias [5]\n                0.78    0.00    1000/3000        leer_avisos [3]\n[1]    100.0    2.34    0.00    3000         contar_palabras [1]\n-----------------------------------------------\n",
+      "salida": "\nindex % time    self  children    called     name\n                1.02    0.00    1000/3000        leer_cartas [4]\n                1.02    0.00    1000/3000        leer_noticias [5]\n                1.02    0.00    1000/3000        leer_avisos [3]\n[1]    100.0    3.05    0.00    3000         contar_palabras [1]\n-----------------------------------------------\n",
       "errores": ""
     },
     {
@@ -127,7 +127,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls llano.cpp -o llano && python3 coste.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "dentro de Callgrind gasta 42 veces más CPU\n",
+      "salida": "dentro de Callgrind gasta 40 veces más CPU\n",
       "errores": ""
     },
     {
@@ -135,7 +135,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic esperas.cpp -o esperas && ./esperas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main;calcular 691\n",
+      "salida": "main;calcular 695\n",
       "errores": ""
     },
     {
@@ -143,7 +143,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic esperas.cpp -o esperas && ./esperas todo",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main;calcular 699\nmain;esperar_respuesta;clock_nanosleep 1957\n",
+      "salida": "main;calcular 756\nmain;esperar_respuesta;clock_nanosleep 1846\n",
       "errores": ""
     },
     {
@@ -151,7 +151,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic repetidos.cpp -o repetidos && ./repetidos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main;con_lista 71\nmain;con_lista;es_nuevo_en_lista 3519\nmain;con_lista;leer 114\n",
+      "salida": "main;con_lista 64\nmain;con_lista;es_nuevo_en_lista 4015\nmain;con_lista;leer 128\n",
       "errores": ""
     },
     {
@@ -159,7 +159,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra comparar.cpp -o comparar && ./comparar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                ciclos por número\nlista                990\ntabla                 33\nsin preguntar         27\n",
+      "salida": "                ciclos por número\nlista               1040\ntabla                 34\nsin preguntar         27\n",
       "errores": ""
     },
     {
@@ -167,7 +167,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic repetidos.cpp -o repetidos && ./repetidos tabla",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main;con_tabla 302\nmain;con_tabla;es_nuevo_en_tabla 268\nmain;con_tabla;leer 1265\n",
+      "salida": "main;con_tabla 408\nmain;con_tabla;es_nuevo_en_tabla 332\nmain;con_tabla;leer 1886\n",
       "errores": ""
     }
   ]

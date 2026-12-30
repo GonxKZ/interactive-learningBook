@@ -1,0 +1,49 @@
+{
+  "id": "perfilar/sesenta-muestras",
+  "huella": "cc6976a03ec696cce71f27074a314c1d01535fb60717e73ae8791bc63ae740da",
+  "huellas": {
+    "manifiesto": "062450f3a9adf63fa047058a66d5bc16a656c60493af072edbeaf855c0be0caf",
+    "archivos": [
+      {
+        "nombre": "informe.hpp",
+        "huella": "edd29fcdf24c3336c55c97bc6429df5cef90a020b45c5c3360957a14f69b7d93"
+      },
+      {
+        "nombre": "perfil.hpp",
+        "huella": "6d4a91f4fea2344f287143157e19df5d4611b870686284337d80de0fbf6d105d"
+      },
+      {
+        "nombre": "perfilado.cpp",
+        "huella": "eda84bc53ebe70da985bdea0c0e2a248be5d13c2ad6850b0bea2ff1bfc74e597"
+      },
+      {
+        "nombre": "cinco.py",
+        "huella": "90b46ae182d2e0f4b79e2e50a4e1fe44537c60800399984b2e9015ccfa41b849"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T13:32:32.962Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 94.62
+  },
+  "pasos": [
+    {
+      "id": "cinco-veces",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && python3 cinco.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "muestras   cartas   noticias     avisos\n      79   46  58 %    22  28 %    11  14 %\n      77   43  56 %    29  38 %     5   6 %\n      66   38  58 %    20  30 %     8  12 %\n      71   45  63 %    20  28 %     6   8 %\n      66   44  67 %    19  29 %     3   5 %\n",
+      "errores": ""
+    }
+  ]
+}

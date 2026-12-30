@@ -1,0 +1,28 @@
+{
+  "id": "perfilar/sesenta-muestras",
+  "titulo": "El perfil del informe con muy pocas muestras",
+  "archivos": [
+    "informe.hpp",
+    "perfil.hpp",
+    "perfilado.cpp",
+    "cinco.py"
+  ],
+  "pasos": [
+    {
+      "id": "cinco-veces",
+      "titulo": "Cinco perfiles con una muestra cada 50 ms",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && python3 cinco.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muestras   cartas"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

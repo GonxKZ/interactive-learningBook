@@ -1,0 +1,73 @@
+{
+  "id": "subsuncion-de-restricciones/deshacer",
+  "titulo": "Dos arreglos para una llamada ambigua",
+  "determinista": true,
+  "archivos": [
+    "tercera.cpp",
+    "mediano.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tercera",
+      "titulo": "Con una tercera función, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tercera.cpp -o tercera && ./tercera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la que pide las dos cosas\nla de Corto\nla de Entero"
+        }
+      }
+    },
+    {
+      "id": "sin-decirlo",
+      "titulo": "Cuatro bytes contra ocho, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mediano.cpp -o mediano",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "dicho",
+      "titulo": "Con Mediano dentro de Corto, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDICHO mediano.cpp -o mediano && ./mediano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "tercera-clang",
+      "titulo": "Con una tercera función, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tercera.cpp -o tercera && ./tercera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la que pide las dos cosas\nla de Corto\nla de Entero"
+        }
+      }
+    },
+    {
+      "id": "sin-decirlo-clang",
+      "titulo": "Cuatro bytes contra ocho, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mediano.cpp -o mediano",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "dicho-clang",
+      "titulo": "Con Mediano dentro de Corto, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDICHO mediano.cpp -o mediano && ./mediano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    }
+  ]
+}

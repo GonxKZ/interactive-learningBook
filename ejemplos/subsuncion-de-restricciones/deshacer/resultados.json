@@ -1,0 +1,74 @@
+{
+  "id": "subsuncion-de-restricciones/deshacer",
+  "huella": "211d8db947304c6a56f4e47aefc315f7ea79a951880c415e06d9eb3bba27c71b",
+  "huellas": {
+    "manifiesto": "100328b330d6ca6579f7fb63c32ec6c4009b2dbd56530ed133b405d7f111d275",
+    "archivos": [
+      {
+        "nombre": "tercera.cpp",
+        "huella": "9622c1b4f955e27b81cc866c450e3b95a74cd91297143df5b7c6b13ae106c29a"
+      },
+      {
+        "nombre": "mediano.cpp",
+        "huella": "e1706169458b25cde344ae2d6fadefdb10c91422c3acbb95dd5bcf1e3aed1236"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T11:10:53.557Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tercera",
+      "orden": "g++ -std=c++23 -Wall -Wextra tercera.cpp -o tercera && ./tercera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la que pide las dos cosas\nla de Corto\nla de Entero\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-decirlo",
+      "orden": "g++ -std=c++23 -Wall -Wextra mediano.cpp -o mediano",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mediano.cpp: In function ‘int main()’:\nmediano.cpp:16:17: error: call of overloaded ‘ver(int)’ is ambiguous\n   16 | int main() { ver(7); }\n      |              ~~~^~~\nmediano.cpp:16:17: note: there are 2 candidates\nmediano.cpp:13:6: note: candidate 1: ‘void ver(auto:11) [with auto:11 = int]’\n   13 | void ver(Mediano auto) { std::println(\"la de Mediano\"); }\n      |      ^~~\nmediano.cpp:14:6: note: candidate 2: ‘void ver(auto:12) [with auto:12 = int]’\n   14 | void ver(Corto auto) { std::println(\"la de Corto\"); }\n      |      ^~~\n"
+    },
+    {
+      "id": "dicho",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDICHO mediano.cpp -o mediano && ./mediano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la de Corto\n",
+      "errores": ""
+    },
+    {
+      "id": "tercera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tercera.cpp -o tercera && ./tercera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la que pide las dos cosas\nla de Corto\nla de Entero\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-decirlo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mediano.cpp -o mediano",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mediano.cpp:16:14: error: call to 'ver' is ambiguous\n   16 | int main() { ver(7); }\n      |              ^~~\nmediano.cpp:13:6: note: candidate function [with auto:1 = int]\n   13 | void ver(Mediano auto) { std::println(\"la de Mediano\"); }\n      |      ^\nmediano.cpp:14:6: note: candidate function [with auto:1 = int]\n   14 | void ver(Corto auto) { std::println(\"la de Corto\"); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "dicho-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDICHO mediano.cpp -o mediano && ./mediano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la de Corto\n",
+      "errores": ""
+    }
+  ]
+}

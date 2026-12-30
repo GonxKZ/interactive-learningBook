@@ -80,21 +80,26 @@ De todo eso, en el programa solo se ve `printf`.
 
 Y falta lo que `strace` no enseña. Mientras tu programa corre hay cientos más en marcha, y el <T id="sistema-operativo" adelanto="el programa que reparte la máquina entre los demás: les da memoria, archivos y turnos de procesador, y no les deja pisarse">sistema operativo</T> reparte el procesador entre todos. Si uno escribe en una dirección que no es suya, lo mata y los demás siguen. Cuando termina, recoge su memoria aunque se la haya dejado sin liberar. Todo eso lo cuenta <C id="nucleo-y-privilegios" />. Aquí interesa lo que pasa cuando no hay quien lo haga.
 
-En la lámina hay dos mesas, y en cada una, un programa a punto de empezar. El de la izquierda está en tu ordenador y el de la derecha, en un chip sin sistema operativo. Acompáñalos hasta la primera línea de `main`, primero a uno y luego al otro. ¿Quién ha trabajado antes en cada mesa, y cuánto de eso tendrías que escribir tú?
+<Predice id="lo-que-te-toca" pregunta="Cuando empieza `main`, el programa ya está en la memoria, tiene una pila y sus variables valen lo que tienen que valer. En un chip sin sistema operativo, ¿de cuánto de eso tienes que ocuparte tú?">
+  <Opcion>De nada. El procesador lo deja preparado al encenderse</Opcion>
+  <Opcion correcta>De que las variables tengan su valor</Opcion>
+  <Opcion>De las tres cosas, porque allí no hay nadie más</Opcion>
+  <Respuesta>De que las variables tengan su valor. Se lo dan unas líneas tuyas que se ejecutan antes que `main`, y a esa parte del programa se le llama arranque. Al programa no hay que llevarlo a ningún sitio, porque se grabó en el chip antes de encenderlo, y de la pila solo eliges en qué dirección empieza. En tu ordenador no tienes que ocuparte de nada. Linux lee el ejecutable del disco y prepara la pila, y entre él y el cargador dejan las variables como tienen que estar.</Respuesta>
+</Predice>
+
+En la lámina hay dos mesas, y en cada una, un programa a punto de empezar. El de la izquierda está en tu ordenador y el de la derecha, en un chip sin sistema operativo. Acompáñalos hasta la primera línea de `main`, primero a uno y luego al otro. ¿Quién da el primer paso en cada mesa, y qué es lo primero que lee?
 
 <Lamina id="lam-con-y-sin-sistema" recorrido="en-el-ordenador" />
 
-En tu ordenador, nada. Linux, el cargador y la biblioteca ya estaban hechos. En el chip, el procesador lee dos palabras y lo demás lo hace el arranque, que va dentro del programa, así que es cosa tuya. Con los otros trabajos ocurre algo parecido. Unos pasan al propio programa y otros se quedan sin hacer.
+Con el programa en marcha también hay trabajo que repartir. En el chip, una parte le toca al propio programa y el resto se queda sin hacer.
 
-<Comparativa titulo="Quién se ocupa de cada cosa">
+<Comparativa titulo="Quién se ocupa de cada cosa mientras el programa corre">
 
 | Qué hace falta                             | En tu ordenador                                       | En un chip sin sistema operativo                                      |
 | ------------------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------- |
-| Que las instrucciones estén en la memoria  | Linux lee el ejecutable del disco                     | Se grabaron en el chip antes de encenderlo                            |
-| Que las variables empiecen con su valor    | Linux y el cargador, antes de `main`                  | Unas líneas del propio programa, antes de `main`                      |
-| Una pila                                   | Linux, que además la agranda hasta el límite          | Una dirección que elige quien enlaza. Nadie mira si se queda corta    |
 | `memcpy`, `printf`, `malloc`               | La biblioteca de C                                    | No están, salvo que alguien los escriba o los traiga                  |
 | Escribir en una pantalla                   | Se le pide a Linux                                    | Se escribe en las direcciones donde está conectada                    |
+| Que la pila no se quede corta              | Linux la agranda hasta el límite                      | Nadie lo mira                                                         |
 | Que un puntero perdido no estropee nada    | Linux mata el programa                                | Según la dirección, un fallo del procesador o nada                    |
 | Que otro programa use el procesador        | Linux les va dando el turno                           | No hay otro programa                                                  |
 | Lo que ocurre cuando `main` acaba          | Linux recoge la memoria y pasa a otra cosa            | No hay adónde volver                                                  |
@@ -314,7 +319,7 @@ Hay dos tablas iguales, así que alguien ha tenido que copiar una de otra. Busca
 
 <Lamina id="lam-con-y-sin-sistema" recorrido="una-tabla-en-las-dos" />
 
-La copia la hace el arranque cada vez que se enciende el chip, antes de `main`. Con `const` se la ahorra, porque quien escribe el programa promete que la tabla no va a cambiar, y entonces se puede leer siempre de la flash. La diferencia ya está en el archivo compilado, antes de grabar nada. Sin `const`, la tabla va en un apartado que se llama `.data`, el de las variables que empiezan con un valor. Con `const` pasa a otro.
+La copia la hace el arranque, las líneas que van antes de `main`, cada vez que se enciende el chip. Con `const` se la ahorra, porque quien escribe el programa promete que la tabla no va a cambiar, y entonces se puede leer siempre de la flash. La diferencia ya está en el archivo compilado, antes de grabar nada. Sin `const`, la tabla va en un apartado que se llama `.data`, el de las variables que empiezan con un valor. Con `const` pasa a otro.
 
 <Salida ejemplo="sin-sistema-operativo/tabla-sin-const" paso="con-const" />
 

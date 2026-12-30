@@ -1,0 +1,17 @@
+{
+  "id": "orden-de-evaluacion/cinco",
+  "titulo": "Dos cambios que se distinguen",
+  "archivos": ["cinco.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En C++11 y en C++23",
+      "orden": "for c in g++ clang++; do for e in 11 23; do $c -std=c++$e -w cinco.cpp -o p && echo \"$c, C++$e: $(./p)\"; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "g++, C++11: 6\ng++, C++23: 6\nclang++, C++11: 6\nclang++, C++23: 6" }
+      }
+    }
+  ],
+  "determinista": true
+}

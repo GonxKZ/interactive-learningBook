@@ -1,0 +1,228 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .ligadura {
+    --ficha: 1.5rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    font-size: var(--letra-de-dato);
+  }
+
+  .ligadura :is(code, small) {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  .ligadura code {
+    font-family: var(--letra-codigo);
+  }
+
+  .ligadura small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .ligadura-declaracion [data-se-toca],
+  .ligadura-nombre[data-se-toca] > code {
+    text-decoration: underline 1px;
+    text-underline-offset: 2px;
+  }
+
+  .ligadura-declaracion {
+    display: flex;
+    gap: var(--e4);
+    margin-block-end: var(--e2);
+    line-height: 1.5rem;
+  }
+
+  .ligadura-declaracion b {
+    display: inline-block;
+    min-inline-size: var(--dedo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Las cinco columnas —————————————————————————————————————————————————————————— */
+
+  .ligadura-fila,
+  .ligadura-funcion {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0 var(--e1);
+    align-items: end;
+  }
+
+  /* Lo que se da, en dos renglones, y qué es, en otros dos. */
+  .ligadura-cabecera {
+    display: grid;
+    grid-template-rows: repeat(2, 1.875rem);
+    justify-items: center;
+    line-height: 0.9375rem;
+    text-align: center;
+  }
+
+  .ligadura-cabecera > code {
+    align-self: end;
+    font-size: 0.75rem;
+  }
+
+  .ligadura-fila[data-altura] {
+    align-items: center;
+    min-block-size: calc(var(--ficha) + 4px);
+  }
+
+  .ligadura-fila[data-altura] > span {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--ficha);
+  }
+
+  /* El suelo: hasta aquí llega lo que no compila. */
+  .ligadura-fila[data-altura='suelo'] {
+    margin-block-start: var(--e2);
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    background: repeating-linear-gradient(-45deg, var(--papel-hundido) 0 4px, transparent 4px 8px);
+  }
+
+  .ligadura-fila[data-altura='suelo'] > small {
+    grid-column: 1 / -1;
+    background: var(--papel-elevado);
+    line-height: 1.125rem;
+  }
+
+  /* — Cada función —————————————————————————————————————————————————————————————————— */
+
+  .ligadura-nombre {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: var(--e1);
+    align-items: center;
+    justify-self: start;
+    line-height: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .ligadura-nombre > i {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    font: 600 0.6875rem / 1 var(--letra-interfaz);
+  }
+
+  .ligadura-funcion:not([data-puesta]) .ligadura-nombre > code {
+    color: var(--tinta-secundaria);
+  }
+
+  .ligadura-celda {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: calc(var(--ficha) + 5px);
+    border-block-end: 3px solid transparent;
+  }
+
+  /* Donde se liga hay suelo. Si la función no está, queda la señal y se pasa de largo. */
+  .ligadura-celda[data-cabe] {
+    border-block-end-color: var(--tinta);
+  }
+
+  .ligadura-funcion:not([data-puesta]) .ligadura-celda[data-cabe] {
+    border-block-end: 1px dashed var(--linea-firme);
+  }
+
+  /* — Las fichas ———————————————————————————————————————————————————————————————————— */
+
+  .ligadura-ficha {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: var(--ficha);
+    block-size: var(--ficha);
+    padding-inline: 2px;
+    border: 2px solid var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font: 600 0.75rem / 1 var(--letra-codigo);
+  }
+
+  .ligadura-ficha > b {
+    font-weight: inherit;
+  }
+
+  /* El banco tiñe lo que cambia, y aquí la tinta la pone la ficha. */
+  .ligadura-ficha > b[data-valor] {
+    color: inherit;
+  }
+
+  .ligadura-ficha[data-clase='rvalue'] {
+    border-radius: 0.75rem;
+  }
+
+  .ligadura-ficha[data-constante] {
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 3px, var(--papel-elevado) 3px 6px);
+    color: var(--tinta);
+  }
+
+  /* Un `int` recién hecho, que no es ninguna de las variables. */
+  .ligadura-ficha[data-nuevo] {
+    padding-inline: 5px;
+    border-style: dashed;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-size: 0.6875rem;
+  }
+
+  @container vista (min-width: 25rem) {
+    .ligadura {
+      --nombre: 8.25rem;
+    }
+
+    .ligadura-fila,
+    .ligadura-funcion {
+      grid-template-columns: var(--nombre) repeat(5, minmax(0, 1fr));
+    }
+
+    .ligadura-fila:not([data-altura='suelo']) > :first-child {
+      grid-column: 2;
+    }
+
+    .ligadura-cabecera {
+      grid-template-rows: 1.875rem 0.9375rem;
+    }
+
+    .ligadura-nombre,
+    .ligadura-fila[data-altura='suelo'] > small {
+      grid-column: 1;
+    }
+
+    .ligadura-fila[data-altura='suelo'] > small {
+      justify-self: start;
+      line-height: 1.5rem;
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .ligadura {
+      font-size: 0.6875rem;
+    }
+
+    .ligadura-cabecera {
+      grid-template-rows: 2.8125rem 1.875rem;
+    }
+
+    .ligadura-cabecera > code,
+    .ligadura small,
+    .ligadura-ficha {
+      font-size: 0.5625rem;
+    }
+
+    .ligadura-declaracion {
+      flex-wrap: wrap;
+      gap: 0 var(--e4);
+    }
+  }
+}

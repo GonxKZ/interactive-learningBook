@@ -1,8 +1,9 @@
 /** Lee el texto de un programa. Lo que no está en el trozo de Rust de la mesa se rechaza diciendo dónde. */
 import { contar } from '../comun/lenguaje.ts';
-import { FueraDeLaMesa } from './lenguaje.ts';
+import { acabaEnValor, daValor, FueraDeLaMesa } from './lenguaje.ts';
 import type {
   Bloque,
+  Cota,
   Estructura,
   Expresion,
   Funcion,
@@ -106,6 +107,9 @@ const COMPARAN: readonly Operador[] = ['==', '!=', '<', '>', '<=', '>='];
 /** De menos a más fuerte; los de una misma fila se agrupan por la izquierda. */
 const OPERADORES: readonly (readonly Operador[])[] = [['||'], ['&&'], COMPARAN, ['+', '-'], ['*']];
 
+/** De una rama que acaba en `return` no se espera ningún valor. */
+const salen = ({ sentencias }: Bloque): boolean => sentencias.at(-1)?.clase === 'devolver';
+
 /** Un lector descendente: cada función consume las fichas de lo que lee. */
 class Lector {
   private lugar = 0;
@@ -194,6 +198,17 @@ class Lector {
   private regiones(): readonly string[] {
     return this.si('<') ? this.lista('>', () => this.region()) : [];
   }
+  /** `<'a, 'b: 'a>`: los tiempos de vida de una función, y cuáles tienen que durar más que otros. */
+  private conCotas(): Pick<Funcion, 'regiones' | 'cotas'> {
+    const cotas: Cota[] = [];
+    if (!this.si('<')) return { regiones: [] };
+    const regiones = this.lista('>', () => {
+      const mayor = this.region();
+      for (let otra = this.si(':'); otra; otra = this.si('+')) cotas.push({ mayor, menor: this.region() });
+      return mayor;
+    });
+    return cotas.length === 0 ? { regiones } : { regiones, cotas };
+  }
 
   private estructura(): Estructura {
     const { linea } = this.exige('struct');
@@ -211,7 +226,7 @@ class Lector {
   private funcion(): Funcion {
     const { linea } = this.exige('fn');
     const nombre = this.nombre();
-    const regiones = this.regiones();
+    const suyas = this.conCotas();
     this.exige('(');
     const parametros = this.lista(')', (): Parametro => {
       const cambia = this.si('mut');
@@ -220,7 +235,7 @@ class Lector {
       return { nombre: suyo, cambia, tipo: this.tipo() };
     });
     const devuelve: TipoEscrito = this.si('->') ? this.tipo() : { tipo: 'nada' };
-    return { nombre, regiones, parametros, devuelve, cuerpo: this.bloque(true), linea };
+    return { nombre, ...suyas, parametros, devuelve, cuerpo: this.bloque(true), linea };
   }
 
   private tipo(): TipoEscrito {
@@ -244,15 +259,18 @@ class Lector {
     return { tipo: 'nombre', nombre, regiones: this.regiones() };
   }
 
-  /** `conValor` admite una última expresión sin punto y coma. */
+  /** `conValor` admite una última expresión sin punto y coma, o un `if` con una en cada rama. */
   private bloque(conValor: boolean): Bloque {
     this.exige('{');
     const sentencias: Sentencia[] = [];
     let valor: Expresion | null = null;
     while (!this.es('}')) {
       if (this.mira().clase === 'fin') this.tropezar('falta cerrar una llave');
+      const anterior = sentencias.at(-1);
       if (valor !== null) this.tropezar('falta un punto y coma en la línea de antes');
-      const leida = this.sentencia();
+      if (anterior !== undefined && daValor(anterior))
+        this.tropezar('nadie se queda con el valor que da el `if` de antes', true);
+      const leida = this.es('if') ? this.condicional(this.mira().linea, conValor) : this.sentencia();
       if ('clase' in leida) sentencias.push(leida);
       else ({ valor } = leida);
     }
@@ -267,8 +285,6 @@ class Lector {
     switch (texto) {
       case 'let':
         return this.sea(linea);
-      case 'if':
-        return this.condicional(linea);
       case 'while': {
         this.lugar += 1;
         const condicion = this.expresion(false);
@@ -307,14 +323,22 @@ class Lector {
     return { clase: 'sea', nombre, cambia, tipo, valor, linea };
   }
 
-  private condicional(linea: number): Sentencia {
+  private condicional(linea: number, conValor: boolean): Sentencia {
     this.exige('if');
     const condicion = this.expresion(false);
-    const entonces = this.bloque(false);
-    if (!this.si('else')) return { clase: 'si', condicion, entonces, siNo: null, linea };
-    if (!this.es('if')) return { clase: 'si', condicion, entonces, siNo: this.bloque(false), linea };
-    const otra = this.condicional(this.mira().linea);
-    const siNo: Bloque = { sentencias: [otra], valor: null, cierra: this.mira(-1).linea };
+    const entonces = this.bloque(conValor);
+    let siNo: Bloque | null = null;
+    if (this.si('else')) {
+      const { linea: suya } = this.mira();
+      siNo = this.es('if')
+        ? { sentencias: [this.condicional(suya, conValor)], valor: null, cierra: this.mira(-1).linea }
+        : this.bloque(conValor);
+    }
+    const [una, otra] = [acabaEnValor(entonces), siNo !== null && acabaEnValor(siNo)];
+    if (una && siNo === null)
+      throw new FueraDeLaMesa(linea, 'un `if` que da un valor necesita un `else`', true);
+    if (siNo !== null && una !== otra && !salen(una ? siNo : entonces))
+      throw new FueraDeLaMesa(linea, 'una rama del `if` da un valor y la otra no', true);
     return { clase: 'si', condicion, entonces, siNo, linea };
   }
 
@@ -326,11 +350,12 @@ class Lector {
     const valores = this.si(',') ? this.lista(')', () => this.expresion(true)) : [];
     if (valores.length === 0 && this.mira(-1).texto !== ')') this.exige(')');
     this.exige(';');
-    const partes = sinEscapes(texto, linea)
-      .replaceAll(/\{\{|\}\}/gu, '')
-      .split('{}');
+    const sinDobles = sinEscapes(texto, linea).replaceAll(/\{\{|\}\}/gu, '');
+    /** Los de `{nota}`, que se leen como si fueran detrás de la coma. */
+    const dentro = [...sinDobles.matchAll(/\{([A-Za-z_][A-Za-z0-9_]*)\}/gu)].map(([, nombre = '']) => nombre);
+    const partes = sinDobles.replaceAll(/\{[A-Za-z_][A-Za-z0-9_]*\}/gu, '').split('{}');
     if (partes.some((parte) => /[{}]/u.test(parte)))
-      throw new FueraDeLaMesa(linea, 'la mesa solo entiende `{}`, con el valor detrás de la coma');
+      throw new FueraDeLaMesa(linea, 'la mesa solo entiende `{}` y `{nombre}`');
     const huecos = partes.length - 1;
     if (huecos !== valores.length) {
       throw new FueraDeLaMesa(
@@ -339,7 +364,8 @@ class Lector {
         true,
       );
     }
-    return { clase: 'mostrar', valores, linea };
+    const nombrados = [...new Set(dentro)].map((nombre): Expresion => ({ clase: 'variable', nombre, linea }));
+    return { clase: 'mostrar', valores: [...valores, ...nombrados], linea };
   }
 
   private deExpresion(linea: number): Sentencia | { readonly valor: Expresion } {

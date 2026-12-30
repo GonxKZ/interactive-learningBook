@@ -1,0 +1,32 @@
+{
+  "id": "especializar-y-sobrecargar/objeto",
+  "titulo": "El mismo método para mirar y para cambiar",
+  "determinista": true,
+  "archivos": [
+    "tablero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tablero",
+      "titulo": "El tablero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tablero.cpp -o tablero && ./tablero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la que deja cambiar\nla que solo deja mirar"
+        }
+      }
+    },
+    {
+      "id": "tablero-clang",
+      "titulo": "El tablero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tablero.cpp -o tablero && ./tablero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la que deja cambiar\nla que solo deja mirar"
+        }
+      }
+    }
+  ]
+}

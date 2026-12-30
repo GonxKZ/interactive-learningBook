@@ -42,6 +42,22 @@ describe('contar', () => {
     expect(cuantos(tipoDe('variant<Parada, Conectando, Conectada, Fallo>'))).toBe(6n);
   });
 
+  it('una suma dentro de otra dice en cuál de las dos está cada uno', () => {
+    const escritos = valores(tipoDe('variant<variant<Fallo, Fallo>, optional<Fallo>, Fallo>'));
+    expect(new Set(escritos).size).toBe(13);
+    // El segundo de dentro, y el del `optional`, que es la segunda de fuera.
+    expect(escritos).toEqual(expect.arrayContaining(['«tarda, el 2.º», el 1.º', 'tarda, el 2.º']));
+  });
+
+  it('si no hay dos iguales, no se repite el sitio', () => {
+    expect(valores(tipoDe('variant<variant<monostate, monostate>, bool>'))).toEqual([
+      'nada dentro, el 1.º',
+      'nada dentro, el 2.º',
+      'false',
+      'true',
+    ]);
+  });
+
   it('los enormes se cuentan sin enseñarlos', () => {
     const tipo = tipoDe('pair<int, int>');
     expect(enCifras(cuantos(tipo))).toBe('18\u202F446\u202F744\u202F073\u202F709\u202F551\u202F616');

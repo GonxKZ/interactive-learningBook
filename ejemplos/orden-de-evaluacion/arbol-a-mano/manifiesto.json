@@ -1,0 +1,17 @@
+{
+  "id": "orden-de-evaluacion/arbol-a-mano",
+  "titulo": "El árbol que ha construido Clang",
+  "archivos": ["nota.cpp", "solo-el-arbol.sed"],
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "Pedirle el árbol a Clang",
+      "orden": "clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump nota.cpp | sed -nEf solo-el-arbol.sed",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "    | | `-BinaryOperator 'int' '*'\n    | |   |-IntegerLiteral 'int' 5" }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,8 +1,10 @@
 /** Lo que se le puede preguntar a un montaje sin dibujarlo. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import { LETRAS, PARTE_DE_LETRA } from '#dominio/grabado/letra.ts';
 import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import { apartado, turnosDe } from '#dominio/montaje/despiece.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { medirTexto } from '#ui/dibujo/letra/tipografias.ts';
 
 interface Hueco {
   readonly id: string;
@@ -44,15 +46,14 @@ export function encimadas(solidos: readonly Solido[]): readonly string[] {
   );
 }
 
-/** Los letreros que no caben en la cara de su sólido. Una letra ocupa algo más de media vez su cuerpo. */
+/** Los letreros que no caben en la cara de su sólido, medidos con la letra con la que se imprimen. */
 export const letrasQueSeSalen = (solidos: readonly Solido[]): readonly string[] =>
   solidos.flatMap((solido) =>
     solido.forma === 'caja'
-      ? (solido.impresos ?? []).flatMap(({ texto, en, cuerpo }) => {
+      ? (solido.impresos ?? []).flatMap(({ texto, en, cuerpo, letra = 'interfaz' }) => {
           const [ancho, , fondo] = solido.mide;
-          const cabe =
-            Math.abs(en[0]) + texto.length * cuerpo * 0.26 <= ancho / 2 &&
-            Math.abs(en[1]) + cuerpo / 2 <= fondo / 2;
+          const largo = medirTexto(texto, { letra, peso: LETRAS[letra].peso }, cuerpo) * PARTE_DE_LETRA;
+          const cabe = Math.abs(en[0]) + largo / 2 <= ancho / 2 && Math.abs(en[1]) + cuerpo / 2 <= fondo / 2;
           return cabe ? [] : [`«${texto}» en ${solido.id}`];
         })
       : [],

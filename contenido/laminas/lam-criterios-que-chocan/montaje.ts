@@ -43,7 +43,7 @@ const CUERPO = 2;
 
 const ANCHO = 9.8;
 const FONDO = 10;
-const PASO = ANCHO + 1.7;
+const PASO = ANCHO + 1.3;
 const DETRAS = -7.8;
 const DELANTE = 8.1;
 const ALTO = { sube: 3.4, igual: 1.7, baja: 0.35 } as const;

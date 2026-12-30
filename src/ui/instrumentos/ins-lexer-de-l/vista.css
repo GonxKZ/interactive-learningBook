@@ -1,0 +1,279 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* Una debajo de otra, las tres partes son del dibujo entero: si no caben, cede el programa y las otras dos se ven. */
+  .corte {
+    display: contents;
+  }
+
+  .corte > * {
+    flex: none;
+    min-inline-size: 0;
+  }
+
+  .corte > .formas__cede {
+    flex: 0 1 auto;
+    min-block-size: calc(var(--minimo) * var(--dedo));
+  }
+
+  /* Con la letra al doble en un teléfono se desliza todo a la vez, y no un trozo dentro de otro. */
+  @container vista (max-width: 12rem) {
+    .corte > .formas__cede {
+      flex: none;
+    }
+  }
+
+  .corte-programa {
+    position: relative;
+    margin: 0;
+    /* A la derecha, el sitio de una letra: el espacio en el que se parte un renglón cuelga por fuera. */
+    padding: 0.25rem 0.5rem 0.25rem 0.125rem;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+
+    font: var(--letra-de-dato) / 1.7 var(--letra-codigo);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .corte-programa b {
+    font-weight: inherit;
+  }
+
+  .corte-por-leer {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Cortar no mueve el texto: cada ficha se queda en su sitio con una raya debajo, que no llega a la de al lado. */
+  .corte-programa .corte-ficha {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .corte-programa .corte-ficha::after {
+    position: absolute;
+    inset: auto 1.5px -0.1875rem;
+    border-block-end: 1.5px solid var(--tinta-secundaria);
+    content: '';
+  }
+
+  .corte-programa .corte-ficha[data-regla='palabra-reservada'],
+  .corte-programa .corte-ficha[data-regla='palabra-blanda'] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .corte-programa .corte-ficha[data-ultima]::after {
+    border-block-end: 3px solid var(--acento);
+  }
+
+  /* La cuchilla no ocupa sitio en el renglón. */
+  .corte-cursor {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    inline-size: 0;
+    block-size: 1em;
+    vertical-align: text-bottom;
+  }
+
+  /* Se ve un filo de 2 px, y responde un cuadro en el que cabe el dedo. */
+  .corte-cursor::before {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--dedo) / -2);
+    inline-size: var(--dedo);
+    block-size: var(--dedo);
+    background: linear-gradient(var(--acento) 0 0) center / 2px 100% no-repeat;
+    translate: 0 -50%;
+    content: '';
+  }
+
+  .corte-cursor::after {
+    position: absolute;
+    inset-block-start: -0.4375rem;
+    inset-inline-start: -4px;
+    inline-size: 8px;
+    block-size: 6px;
+    background: var(--acento);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    content: '';
+  }
+
+  /* — Las que han salido ————————————————————————————————————————————————————————— */
+
+  /* Dos renglones, y se deslizan para que se vea la última. */
+  .corte-bandeja {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-content: start;
+    box-sizing: border-box;
+    block-size: calc(2 * var(--dedo) + 0.875rem);
+    padding: 0.25rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-hundido);
+    list-style: none;
+  }
+
+  .corte-bandeja .corte-ficha {
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    min-inline-size: var(--dedo);
+    min-block-size: var(--dedo);
+    padding-inline: 0.375rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    font: var(--letra-de-dato) / 1.2 var(--letra-codigo);
+    white-space: pre;
+  }
+
+  /* Cada clase tiene su forma: las palabras de L, con filo grueso; los nombres, redondos, y los símbolos, a puntos. */
+  .corte-bandeja .corte-ficha[data-regla='palabra-reservada'],
+  .corte-bandeja .corte-ficha[data-regla='palabra-blanda'] {
+    border: 2px solid var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .corte-bandeja .corte-ficha[data-regla='palabra-blanda'] {
+    border-style: dashed;
+  }
+
+  .corte-bandeja .corte-ficha[data-regla='nombre'] {
+    border-radius: 0.75rem;
+  }
+
+  .corte-bandeja .corte-ficha[data-regla='simbolo'] {
+    border-style: dotted;
+  }
+
+  .corte-bandeja .corte-ficha[data-regla='fin'] {
+    border-style: dashed;
+    font-family: var(--letra-interfaz);
+  }
+
+  .corte-bandeja .corte-ficha[data-ultima] {
+    border-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  /* Se apuntan en la esquina, y el programa se queda como está. */
+  .corte-errores {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    justify-content: end;
+  }
+
+  .corte-errores > b {
+    padding-inline: 0.25em;
+    border: var(--trazo) solid var(--tinta);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    font-size: var(--letra-chica);
+    line-height: 1.5;
+  }
+
+  /* — Las reglas, puestas en fila sobre el mismo trozo ————————————————————————————— */
+
+  .corte-reglas {
+    display: grid;
+    list-style: none;
+  }
+
+  .corte-reglas > li {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: var(--e2);
+    align-items: center;
+    min-block-size: var(--dedo);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .corte-reglas small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  /* Su puesto en la lista: en un empate gana la de número más bajo. */
+  .corte-reglas small > b {
+    display: inline-block;
+    inline-size: 1.1em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .corte-reglas > li > span {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--dedo);
+    overflow: hidden;
+    font: var(--letra-de-dato) / 1.4 var(--letra-codigo);
+    white-space: pre;
+  }
+
+  .corte-reglas > li > span > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .corte-reglas > li > span > :is(b, i) {
+    display: inline-block;
+    border-block-end: 3px solid var(--tinta-secundaria);
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  /* Lo que ha leído y ha tenido que devolver. */
+  .corte-reglas > li > span > i {
+    border-block-end: 1.5px dashed var(--tinta-secundaria);
+    padding-block-end: 1.5px;
+  }
+
+  .corte-reglas > li[data-encaja] > small {
+    color: var(--tinta);
+  }
+
+  .corte-reglas > li[data-gana] > small {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .corte-reglas > li[data-gana] > span > b {
+    border-block-end-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  @container vista (max-width: 13rem) {
+    .corte-reglas > li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+
+  /* En una página del libro van en dos columnas, y así se ven también las fichas que salen. */
+  @container vista (25rem <= width < 34rem) {
+    .corte-reglas {
+      grid-template-rows: repeat(4, auto);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: column;
+      column-gap: var(--e4);
+    }
+  }
+
+  @container vista (min-width: 34rem) {
+    .corte-bandeja {
+      grid-column: 1 / -1;
+    }
+
+    .corte {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: var(--e3) var(--e5);
+      align-items: start;
+    }
+  }
+}

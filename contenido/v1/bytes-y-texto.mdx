@@ -325,7 +325,13 @@ El primer byte dice cuántos hay. Si empieza por 0, está solo. Si no, tiene tan
 
 Haz la ñ a mano. 241 en binario es `11110001`, ocho cifras. No cabe en siete, así que hacen falta dos bytes, que tienen once equis. Se completa con ceros por la izquierda, `00011110001`, y se reparte de derecha a izquierda. Los seis últimos, `110001`, van al segundo byte, y los cinco que quedan, `00011`, al primero. Con sus prefijos quedan `11000011` y `10110001`, o sea, `c3 b1`.
 
+En la lámina está hecho con tarjetas, una por cada bit. Antes de tocarla prueba con el «€», que es el 8364 y en binario tiene catorce cifras. ¿Cuántos bytes le tocan? ¿Cuántos ceros hay que ponerle delante? Y si el último de esos bytes se pierde por el camino, ¿qué puede saber quien lo lee?
+
 <Lamina id="lam-utf-8-byte-a-byte" recorrido="una-enie" />
+
+El euro lleva dos ceros delante y ocupa tres bytes, `e2 82 ac`. Si se pierde el último, quien lee sabe que falta uno, porque el primero avisó de que eran tres, y tiene diez cifras de dieciséis. Con esas diez empiezan 64 números, y no puede saber cuál era.
+
+Lo que no dice ninguno de esos bytes es que aquello sea UTF-8. El laboratorio guarda «año» y lo lee de dos maneras a la vez:
 
 <Laboratorio id="lab01" escena="texto/una-enie" />
 
@@ -393,6 +399,12 @@ El punto es el 46, `2e`, y cabe en un byte. Pero nada impide meter esos mismos b
 </Predice>
 
 Por eso está prohibido escribir un carácter con más bytes de los que hacen falta. De cada uno solo vale la forma más corta <F id="yergeau-2003-rfc3629-utf8" en="§3" />. En la plantilla de cuatro caben además números que pasan de U+10FFFF, y tampoco valen, porque la lista se acaba ahí. Entre unas cosas y otras hay trece bytes que no salen nunca en un texto en UTF-8, `c0`, `c1` y los que van de `f5` a `ff` <F id="yergeau-2003-rfc3629-utf8" en="§1" />.
+
+Aquí está el punto en un byte y en dos. Fíjate en lo que queda en el primero de los dos cuando bajan las tarjetas:
+
+<Lamina id="lam-utf-8-byte-a-byte" recorrido="demasiado-largo" />
+
+En el primero solo hay ceros de relleno. Quien lee lo puede ver sin saber qué carácter es. Si detrás de `110` vienen cuatro ceros o más, el número cabía en un byte y alguien lo ha alargado.
 
 La norma cuenta que un virus que atacaba servidores web en 2001 usaba el mismo truco que este pedido <F id="yergeau-2003-rfc3629-utf8" en="§10" />. En los dos casos falla lo mismo, que se mira el texto en una forma y se usa en otra. El arreglo tiene dos partes. Hay que comprobarlo después de descodificar. Y el descodificador tiene que rechazar lo que no es UTF-8 en vez de sacar lo que pueda. El de Python lo rechaza y, si le pides que siga, cambia cada trozo que no se puede leer por un carácter reservado para eso, U+FFFD. A un euro que ha perdido su último byte le pone uno solo, porque los dos que quedan podían ser el principio de algo. En `c0 ae c0 ae` pone cuatro, porque ninguno podía serlo:
 

@@ -1,0 +1,43 @@
+{
+  "id": "clausuras/anidadas-de-gcc",
+  "titulo": "Una función de C dentro de otra",
+  "archivos": [
+    "anidada.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una función que usa la variable de otra",
+      "orden": "gcc -std=gnu23 -c anidada.c && gcc anidada.o -o anidada && ./anidada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Lo que hay en la dirección que recibe dos_veces",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break dos_veces' -ex run -ex 'x/4i $rdi' -ex 'info symbol *(long *)($rdi+6)' ./anidada 2>/dev/null | tail -5 | sed -E 's/(0x7ff+)[0-9a-f]+/\\1…/g; s/ of .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suma in section .text"
+        }
+      }
+    },
+    {
+      "id": "permisos",
+      "titulo": "Los permisos de la pila",
+      "orden": "readelf -lW anidada | grep GNU_STACK | tr -s ' '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "RWE"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

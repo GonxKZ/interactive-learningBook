@@ -162,8 +162,8 @@ const LO_QUE_CUENTAN: readonly Cuenta[] = [
     'arbol',
     undefined,
     () => [
-      `Seis salas y ${enLetra(NIVEL.hojas.length)} hojas`,
-      `se queda en ${enLetra(
+      `de las seis salas han salido ${enLetra(NIVEL.hojas.length)}`,
+      `hay que dejarlo en ${enLetra(
         new Set(
           [
             [6, 12],
@@ -567,7 +567,7 @@ const LO_QUE_CUENTAN: readonly Cuenta[] = [
         poligono.id === 'pilar-sur' ? u : [],
       );
       return [
-        `tiene ${String((hasta - desde) * TEXELES)} téxeles de ancho y en la pantalla ocupa ${String((tramo ?? 0) - (empieza ?? 0))} columnas`,
+        `tiene ${String((hasta - desde) * TEXELES)} de ancho y en la pantalla ocupa ${String((tramo ?? 0) - (empieza ?? 0))} columnas`,
       ];
     },
   ],

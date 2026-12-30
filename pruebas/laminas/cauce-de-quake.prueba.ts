@@ -29,8 +29,8 @@ import type { Imagen, Ojo, Pixel } from '#contenido/laminas/lam-cauce-de-quake/i
 import lamina from '#contenido/laminas/lam-cauce-de-quake/lamina.ts';
 import * as dibujo from '#contenido/laminas/lam-cauce-de-quake/montaje.ts';
 import { montaje } from '#contenido/laminas/lam-cauce-de-quake/montaje.ts';
-import { bajaHasta, nodosDe, seVe } from '#contenido/laminas/lam-cauce-de-quake/nivel.ts';
-import type { Punto } from '#contenido/laminas/lam-cauce-de-quake/nivel.ts';
+import { bajaHasta, nodosDe, rectaPor, seVe } from '#contenido/laminas/lam-cauce-de-quake/nivel.ts';
+import type { Paso, Punto } from '#contenido/laminas/lam-cauce-de-quake/nivel.ts';
 import { ESCALON } from '#contenido/laminas/lam-cauce-de-quake/taller.ts';
 import { islas } from '#contenido/laminas/lam-cauce-de-quake/regiones.ts';
 import type { Fila, Isla } from '#contenido/laminas/lam-cauce-de-quake/regiones.ts';
@@ -159,6 +159,45 @@ describe('el nivel, cortado en hojas', () => {
     expect(nodosDe(NIVEL.arbol)).toHaveLength(19);
     expect(NIVEL.hojas).toHaveLength(9);
     expect(NIVEL.caras).toHaveLength(38);
+  });
+});
+
+describe('buscar una recta que quepa por unos huecos', () => {
+  const hasta = (max: number, min = 0.05): fc.Arbitrary<number> => fc.double({ min, max, noNaN: true });
+  /** Una recta cualquiera y huecos abiertos alrededor de ella, cada vez más lejos. Alguna recta pasa seguro: esa. */
+  const CON_SALIDA = fc
+    .tuple(
+      hasta(2, -2),
+      fc.array(fc.tuple(hasta(4, 0.5), hasta(3), hasta(3)), { minLength: 2, maxLength: 7 }),
+    )
+    .map(([sube, huecos]) => {
+      let x = 0;
+      return huecos.map(([avanza, arriba, abajo], i): Paso => {
+        x += avanza;
+        return { de: i, a: i + 1, izquierda: [x, sube * x + arriba], derecha: [x, sube * x - abajo] };
+      });
+    });
+
+  test.prop([CON_SALIDA])('si hay alguna, la encuentra, y pasa por todos', (huecos) => {
+    const [p, q] = rectaPor(huecos) ?? [];
+    if (p === undefined || q === undefined) throw new Error('no ha encontrado ninguna');
+    if (huecos.length > 1)
+      for (const { izquierda, derecha } of huecos) {
+        const y = p[1] + ((q[1] - p[1]) * (izquierda[0] - p[0])) / (q[0] - p[0]);
+        expect(y).toBeGreaterThan(derecha[1]);
+        expect(y).toBeLessThan(izquierda[1]);
+      }
+  });
+
+  it('no la hay si los huecos no se alinean', () => {
+    const hueco = (x: number, abajo: number): Paso => ({
+      de: 0,
+      a: 1,
+      izquierda: [x, abajo + 1],
+      derecha: [x, abajo],
+    });
+    expect(rectaPor([hueco(0, 0), hueco(1, 3), hueco(2, 0)])).toBeNull();
+    expect(rectaPor([hueco(0, 0), hueco(1, 3), hueco(2, 6)])).not.toBeNull();
   });
 });
 

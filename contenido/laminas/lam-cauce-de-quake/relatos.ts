@@ -56,13 +56,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Seis salas y nueve hojas. Una hoja es lo que queda cuando ya no hay ninguna pared en medio, y el salón, que tiene un pilar en el centro, se queda en cuatro: una por cada lado del pilar.',
+          'Una hoja es un trozo de nivel en el que ya no queda ninguna pared en medio, y por eso de las seis salas han salido nueve. El salón tiene un pilar en el centro y hay que dejarlo en cuatro, una por cada lado del pilar.',
         ],
       },
       {
         titulo: 'Lo que se gana con un trozo vacío',
         parrafos: [
-          'Desde cualquier punto de una hoja se ve todo su borde, porque ninguna de las paredes que la rodean tapa a otra.{visible § The Structure of Quake Levels} Averiguar quién tapa a quién era un problema de cuarenta polígonos y pasa a ser de nueve hojas, y ese lo resuelve el orden en que se recorre el árbol.',
+          'Desde cualquier punto de una hoja se ve todo su borde, porque ninguna de las paredes que la rodean tapa a otra.{visible § The Structure of Quake Levels} Averiguar quién tapa a quién era un problema de cuarenta polígonos y pasa a ser de nueve hojas. Ese lo resuelve el orden en que se recorre el árbol, porque en cada corte se va primero al lado en el que está el ojo y las hojas van saliendo de cerca a lejos.',
         ],
       },
       {
@@ -97,7 +97,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una fila por cada hoja, con los números de las que se pueden llegar a ver desde ella. En la de la 6 faltan la 2, la 5 y la 8, y con eso, antes de calcular nada de la imagen, ya están descartados el pasillo, lo que hay detrás del pilar y el almacén.',
+          'En la fila de la 6 faltan la 2, la 5 y la 8. Cada fila es de una hoja y lleva los números de las que se pueden llegar a ver desde ella, así que antes de calcular nada de la imagen ya están descartados el pasillo, lo que hay detrás del pilar y el almacén.',
         ],
       },
       {
@@ -169,7 +169,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Setenta y siete números para una pared de 160 × 96 téxeles. Hay uno cada 16, y contando los dos bordes salen once a lo ancho y siete a lo alto. En el dibujo, donde llega más luz el escalón está más alto y es más claro.',
+          'Donde llega más luz, el escalón está más alto y es más claro. La pared mide 160 × 96 téxeles y hay una medida cada 16, así que contando los dos bordes salen once a lo ancho y siete a lo alto, setenta y siete en total.',
         ],
       },
       {
@@ -273,7 +273,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cuatro planos que pasan por el ojo, uno por cada borde de la pantalla. Desde arriba se ven dos, que son las rayas que salen del ojo, y lo que cae entre ellas es lo que puede salir en la imagen.',
+          'Entre las dos rayas que salen del ojo está lo que puede salir en la imagen. Son dos de los cuatro planos de una pirámide que tiene la punta en el ojo, y cada uno pasa por un borde de la pantalla. Los de arriba y abajo no se distinguen en el plano.',
         ],
       },
       {
@@ -342,13 +342,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las 200 líneas de la pantalla, repartidas en 1184 trozos que encajan uno detrás de otro. En el dibujo hay una franja por cada diez líneas, y en medio, levantada, está la línea que queda a la altura de los ojos.',
+          'Aquí ya se sabe de quién es cada píxel. Las 200 líneas de la pantalla han quedado repartidas en 1184 trozos, que encajan uno detrás de otro. En el dibujo hay una franja por cada diez líneas, y en medio, levantada, está la que queda a la altura de los ojos.',
         ],
       },
       {
         titulo: 'Solo se decide en los bordes',
         parrafos: [
-          'Entre un borde y el siguiente no empieza ni acaba nadie, y el que mandaba sigue mandando. [La línea de los ojos](caso:una-linea) tiene 320 píxeles y 22 bordes, así que basta con decidir 22 veces. En cada uno se mira cuál de los polígonos abiertos lleva el turno más bajo, y si ha cambiado se cierra un trozo y empieza otro.',
+          'Entre un borde y el siguiente no empieza ni acaba nadie, y el que mandaba sigue mandando. [La línea de los ojos](caso:una-linea) tiene 320 píxeles y 22 bordes, así que basta con decidir 22 veces. En cada uno se mira, entre los que han empezado y no han acabado, cuál lleva el turno más bajo, y si ha cambiado se cierra un trozo y se abre otro.',
         ],
       },
       {
@@ -414,7 +414,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La cara del pilar tiene 32 téxeles de ancho y en la pantalla ocupa 58 columnas, así que cada téxel sale casi dos veces. Para pintarla hay que saber, píxel a píxel, cuál toca.',
+          'Cada téxel del pilar sale casi dos veces, porque su cara tiene 32 de ancho y en la pantalla ocupa 58 columnas. Para pintarla hay que saber, píxel a píxel, cuál toca.',
         ],
       },
       {
@@ -483,7 +483,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Entre trescientos y quinientos triángulos cada uno, y puede haber una docena a la vez.{niveles § Polygon Models and Z-Buffering} Con meter uno solo en [la lista de aristas](aristas) se juntarían tantos polígonos como tiene a la vista un nivel entero.',
+          'Cada monstruo está hecho de entre trescientos y quinientos triángulos, y puede haber una docena a la vez.{niveles § Polygon Models and Z-Buffering} Con meter uno solo en [la lista de aristas](aristas) se juntarían en ella tantos polígonos como los del nivel que hay a la vista.',
         ],
       },
       {

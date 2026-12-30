@@ -19,7 +19,7 @@ const taller = (lugar: string) => ({ recurso: 'id-software-1996-quake-tools', lu
 const lamina: Lamina = {
   id: 'lam-cauce-de-quake',
   titulo: 'Cómo dibuja Quake una imagen',
-  pregunta: '¿Qué parte del trabajo está hecha antes de encender el juego?',
+  pregunta: '¿Qué parte del trabajo está ya hecha cuando empiezas a jugar?',
   omite: [
     'El nivel está hecho para este dibujo. En el de verdad hay unos diez mil polígonos, y también escaleras, rampas y suelos a distinta altura.',
     'El constructor hace otros diez cortes que solo separan lo que queda fuera del nivel. No se dibujan.',
@@ -66,7 +66,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'El nivel partido en dos una y otra vez, hasta que dentro de cada trozo no queda ninguna pared.',
       porQue: 'Con él se sabe en qué trozo está el ojo y qué va antes que qué.',
-      sinElla: 'Habría que comparar cada pared con todas las demás.',
+      sinElla: 'Para saber quién tapa a quién habría que comparar cada pared con todas las demás.',
       termino: 'arbol-bsp',
       cifras: [
         {
@@ -84,7 +84,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Para cada hoja, las que se pueden llegar a ver desde algún sitio de ella.',
       porQue: 'Con mirar una lista se descarta de golpe casi todo el nivel.',
-      sinElla: 'Habría que recorrer las hojas de todas las salas en cada imagen.',
+      sinElla: 'En cada imagen se bajaría también a las salas que no se ven desde ningún sitio de esta.',
       termino: 'conjunto-potencialmente-visible',
       cifras: [
         {
@@ -221,7 +221,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Un anillo de memoria con las paredes ya mezcladas con su luz.',
       porQue: 'De una imagen a la siguiente, casi todas son las mismas.',
-      sinElla: 'Habría que mezclar la textura con la luz en cada píxel y en cada imagen.',
+      sinElla: 'La textura se mezclaría con la luz en cada píxel y en cada imagen.',
       termino: 'cache-de-superficies',
       cifras: [{ nombre: 'A 320 × 200', valor: '600 KB', categoria: 'implementacion' }],
       casos: [
@@ -490,7 +490,8 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'lamparas',
-          texto: 'La del oeste ilumina la parte izquierda. A partir de ahí la para el pilar.',
+          texto:
+            'La del oeste ilumina la parte izquierda de la pared. A la derecha no llega, porque la para el pilar.',
         },
         { pieza: 'lamparas', texto: 'La del este hace lo contrario, y deja en sombra la izquierda.' },
         {
@@ -573,11 +574,11 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'tramos',
-          texto: 'Hasta la columna 77 solo está abierta la pared del oeste, y el tramo es suyo.',
+          texto: 'Hasta la columna 77 no hay más que la pared del oeste, y el tramo es suyo.',
         },
         {
           pieza: 'tramos',
-          texto: 'Ahora hay dos abiertas, una con el turno 8 y otra con el 11. Manda la del 8.',
+          texto: 'Ahora hay dos a la vez, una con el turno 8 y otra con el 11. Manda la del 8.',
         },
         {
           pieza: 'tramos',
@@ -585,7 +586,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'tramos',
-          texto: 'En la 189 se acaba el pilar. La del turno 8 seguía abierta, y vuelve a mandar.',
+          texto: 'En la 189 se acaba el pilar. La del turno 8 seguía detrás, y vuelve a mandar.',
         },
         {
           pieza: 'tramos',

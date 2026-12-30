@@ -369,7 +369,7 @@ export function huecosDe({ plano, de }: Pick<Dibujar, 'plano' | 'de'>): readonly
     ),
     {
       ...hueco('descriptores', plano.tabla, 5.05, 14.4),
-      impresos: de.tiene.tabla ? [] : [rotulo('descriptores', (plano.tabla[1] - 0.5) / 4.75, [0, -6.4])],
+      impresos: de.tiene.tabla ? [] : [rotulo('descriptores', (plano.tabla[1] - 0.5) / 4.75, [0, -4.7])],
     },
   ];
 }

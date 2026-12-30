@@ -13,8 +13,8 @@ export const FUNCIONES = {
 
 /** Un nodo, por el sitio que ocupa en la mesa. */
 export type Sitio = 'ahora' | 'antes' | 'hijo' | 'nieto';
-/** Lo que falta por hacer de una versión nueva. */
-type PorHacer = 'pareja' | 'nodo' | 'raiz';
+/** Lo que se hace para una versión nueva. */
+type DeLaNueva = 'pareja' | 'nodo' | 'raiz';
 
 export interface Estado {
   readonly palabra: string;
@@ -24,7 +24,10 @@ export interface Estado {
   /** Las dos versiones del árbol, ya acabadas. Cuando solo se busca, no hay más que una. */
   readonly antes: Nodo | null;
   readonly ahora: Nodo;
-  readonly falta: readonly PorHacer[];
+  /** La raíz de ahora es de las de treinta y dos huecos. Con dieciséis ramas puede serlo o no. */
+  readonly completa: boolean;
+  /** Lo que no hay de la versión nueva, porque aún no se ha hecho o porque ya se ha liberado. */
+  readonly falta: readonly DeLaNueva[];
   /** El bit del mapa que se está mirando, y si se han contado ya los unos que tiene a la derecha. */
   readonly mira: { readonly en: Sitio; readonly rama: number; readonly cuenta: boolean } | null;
   /** La clave junto a la que se ha puesto la palabra, para compararlas. */
@@ -50,7 +53,9 @@ const numeros = (hasta: number): Nodo =>
     (nodo, clave) => pone(nodo, { clave, vale: Number(clave) }, FUNCIONES.hash),
     VACIO,
   );
-export const DIECISEIS = numeros(16);
+const QUINCE = numeros(15);
+const DIECISEIS = pone(QUINCE, { clave: '15', vale: 15 }, FUNCIONES.hash);
+const DIECISIETE = pone(DIECISEIS, { clave: '16', vale: 16 }, FUNCIONES.hash);
 
 export const REPOSO: Estado = {
   palabra: 'silla',
@@ -58,6 +63,7 @@ export const REPOSO: Estado = {
   leidos: 7,
   antes: CUATRO,
   ahora: CINCO,
+  completa: false,
   falta: [],
   mira: null,
   compara: null,
@@ -145,6 +151,11 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { leidos: 2, mira: null, falta: ['raiz'], luce: ['grupo/1', 'hijo', 'pareja/taza', 'pareja/mesa'] },
     { falta: [], luce: ['ahora/hueco', 'ahora/tabla'] },
   ),
+  'no-guardar-la-nueva': seguir(
+    { palabra: 'taza', leidos: 2 },
+    { luce: ['ahora/nombre', 'ahora/tabla', 'hijo/tabla', 'pareja/taza'] },
+    { falta: SIN_HACER, luce: ['antes/nombre', 'antes/tabla'] },
+  ),
   'meter-plato': seguir(
     { palabra: 'plato', ahora: con(['plato'], CUATRO), falta: SIN_HACER },
     {
@@ -201,7 +212,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       palabra: '16',
       funcion: 'hash',
       antes: DIECISEIS,
-      ahora: pone(DIECISEIS, { clave: '16', vale: 16 }, FUNCIONES.hash),
+      ahora: DIECISIETE,
       falta: SIN_HACER,
     },
     {
@@ -212,8 +223,15 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     {
       mira: null,
       falta: [],
+      completa: true,
       luce: ['completo/tabla', 'completo/hueco/16', 'completo/nodo/16', 'pareja/16'],
     },
+  ),
+  'volver-a-quince': seguir(
+    { ...buscando('16', DIECISIETE), funcion: 'hash', leidos: 1, completa: true },
+    { luce: ['completo/hueco/16', 'completo/nodo/16', 'pareja/16'] },
+    { ahora: DIECISEIS, luce: ['completo/tabla'] },
+    { palabra: '15', ahora: QUINCE, completa: false, luce: ['ahora/tabla'] },
   ),
 };
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;

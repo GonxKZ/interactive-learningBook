@@ -213,6 +213,21 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'no-guardar-la-nueva',
+      titulo: 'Poner «taza» y no guardar la raíz',
+      pasos: [
+        {
+          pieza: 'raiz',
+          texto: 'Se hacen la pareja, el nodo y la raíz, y lo que se devuelve es la dirección de la raíz.',
+        },
+        {
+          pieza: 'antes',
+          texto:
+            'Si nadie se la guarda, las tres cosas se liberan. El árbol que queda es el de antes, sin «taza».',
+        },
+      ],
+    },
+    {
       id: 'meter-plato',
       titulo: 'Poner «plato»',
       pasos: [
@@ -309,6 +324,19 @@ const lamina: Lamina = {
           pieza: 'completo',
           texto:
             'La raíz nueva tiene los treinta y dos huecos, y cada rama va en el de su número. Las parejas pasan cada una a un nodo propio.',
+        },
+      ],
+    },
+    {
+      id: 'volver-a-quince',
+      titulo: 'Quitar ramas hasta que vuelve el mapa',
+      pasos: [
+        { pieza: 'completo', texto: 'Con diecisiete ramas, la raíz es de las de treinta y dos huecos.' },
+        { pieza: 'completo', texto: 'Se quita el 16. Con dieciséis, la nueva es todavía de la misma clase.' },
+        {
+          pieza: 'raiz',
+          texto:
+            'Se quita también el 15. Con quince ramas vuelve a llevar mapa, y las parejas suben a la raíz.',
         },
       ],
     },

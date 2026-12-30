@@ -8,13 +8,16 @@ const lamina: Lamina = {
   pregunta: '¿Qué se destruye, qué se salva y en qué orden, entre el `throw` y el `catch`?',
   omite: [
     'Los objetos se dibujan del mismo tamaño y en el orden en que nacen. Dentro de un marco el compilador los pone donde quiere.',
-    'No se ve cómo se busca el `catch`. Antes de destruir nada, la biblioteca recorre la pila entera para saber si hay alguno. Se cuenta en el capítulo de los errores.',
+    'De las dos veces que se recorre la pila solo se ve la segunda, la que destruye. La primera, la que busca el `catch`, no cambia nada.',
+    'En el letrero del `catch` no caben `const`, `std::` ni el nombre `e`, que en el programa sí están.',
     'Las funciones de la biblioteca que hacen el trabajo tienen sus propios marcos, debajo de estos, mientras dura.',
     'Si se compila con optimización, varias de estas funciones pueden acabar en un solo marco. El orden en que se destruyen los objetos es el mismo.',
   ],
   fuentes: [
-    cpp23('§14.2, §14.3 y §14.4'),
-    { recurso: '07-paper-1989-koenig-stroustrup-exceptions', lugar: '§5, pp. 9 y 10' },
+    cpp23('§14.2 a §14.6 y §17.5'),
+    { recurso: '07-paper-1989-koenig-stroustrup-exceptions', lugar: '§1, §2, §4 a §7 y §13' },
+    { recurso: '06-2026-itanium-cxx-abi-exception-handling', lugar: '§1.1, §2.4 y §3.3.1' },
+    { recurso: '07-guide-2026-isocpp-core-guidelines', lugar: 'E.17 y E.18' },
   ],
   piezas: [
     {
@@ -53,18 +56,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'Un objeto que nació dentro del `try`.',
       porQue:
-        'Es el tercero en morir y el último. Está en el mismo marco que el `catch`, y aun así ha terminado antes de que este empiece.',
-    },
-    {
-      id: 'main/catch',
-      padre: 'main',
-      nombre: 'El `catch`',
-      ingles: 'handler',
-      categoria: 'norma',
-      queEs: 'El bloque que atiende las excepciones de tipo `std::domain_error`.',
-      porQue: 'Cuando empieza a ejecutarse ya está todo deshecho por debajo.',
-      sinElla: 'La excepción seguiría buscando más arriba.',
-      cita: cpp23('§14.4, párr. 3'),
+        'Es el tercero en morir, y el último de los que se lleva la excepción. Está en el mismo marco que el `catch`, y termina antes de que este empiece.',
     },
     {
       id: 'paso',
@@ -122,6 +114,7 @@ const lamina: Lamina = {
       queEs: 'La línea que corta la ejecución. Crea la excepción y no vuelve.',
       porQue: 'La función no puede hacer lo que le han pedido, y no hay ningún valor que pueda devolver.',
       cita: cpp23('§14.2, párr. 2 y 3'),
+      capitulo: 'errores-y-excepciones',
     },
     {
       id: 'mover/aceleracion',
@@ -145,6 +138,17 @@ const lamina: Lamina = {
         'Se destruye cuando acaba el `catch` que la atiende.',
       ],
       cita: cpp23('§14.2, párr. 4'),
+    },
+    {
+      id: 'main/catch',
+      padre: 'main',
+      nombre: 'El `catch`',
+      ingles: 'handler',
+      categoria: 'norma',
+      queEs: 'El bloque que atiende las excepciones de tipo `std::domain_error`.',
+      porQue: 'Cuando empieza a ejecutarse ya está todo deshecho por debajo.',
+      sinElla: 'La excepción seguiría buscando más arriba.',
+      cita: cpp23('§14.4, párr. 3'),
     },
   ],
   relaciones: [

@@ -9,38 +9,79 @@
  */
 export function traerAlAcercarse(elemento: string, traer: () => Promise<unknown>): void {
   if (customElements.get(elemento) !== undefined) return;
-  let pedido: Promise<boolean> | null = null;
+  const libro = document.querySelector<HTMLElement>('[data-libro]');
+  const paginas = libro?.querySelector('.paginas') ?? null;
+  const despiertos = new AbortController();
+  const { signal } = despiertos;
+  let pedido: Promise<void> | null = null;
 
-  const pedir = async (): Promise<boolean> => {
+  const pedir = async (): Promise<void> => {
     try {
       await traer();
-      observador.disconnect();
-      document.removeEventListener('click', alTocar, true);
-      return true;
+      despiertos.abort();
     } catch {
       // Sin conexión, se queda como en el papel. La próxima vez que esté cerca se vuelve a pedir.
       pedido = null;
-      return false;
     }
   };
-  const despertar = (): Promise<boolean> => (pedido ??= pedir());
+  const despertar = (): Promise<void> => (pedido ??= pedir());
 
-  /** Si se toca antes de que esté listo, el toque lo espera y se repite. Un enlace hace lo suyo. */
-  const alTocar = ({ target }: MouseEvent): void => {
-    if (!(target instanceof HTMLElement || target instanceof SVGElement)) return;
-    if (target.closest(elemento) === null || target.closest('a') !== null) return;
-    void despertar().then((listo) => {
-      if (listo) target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  /** El último toque, que está esperando al código. Si después se toca otra cosa o se pasa la hoja, ya no vale. */
+  let toque: MouseEvent | null = null;
+  let repitiendo = false;
+  /**
+   * Lo que se toca antes de tiempo se retiene entero y se repite cuando hay quien lo atienda. Si el código no llega, se
+   * repite igual: la lista de pasos se abre, y el número de un recorrido lleva a donde llevaría sin JavaScript.
+   */
+  const alTocar = (suceso: MouseEvent): void => {
+    if (repitiendo) return;
+    toque = null;
+    const { target, ctrlKey, metaKey, shiftKey } = suceso;
+    if (!(target instanceof Element) || target.closest(elemento) === null) return;
+    // Un enlace que sale de la página, o el que se abre en otra pestaña, hace lo suyo.
+    const sale = target.closest('a')?.getAttribute('href')?.startsWith('#') === false;
+    if (sale || ctrlKey || metaKey || shiftKey) return;
+    suceso.preventDefault();
+    suceso.stopPropagation();
+    toque = suceso;
+    void despertar().then(() => {
+      if (toque !== suceso) return;
+      toque = null;
+      repitiendo = true;
+      target.dispatchEvent(new MouseEvent('click', suceso));
+      repitiendo = false;
     });
   };
+  // En el cuerpo, al subir: lo que ha resultado ser un arrastre ya no llega hasta aquí, y el libro aún no lo ha atendido.
+  document.body.addEventListener('click', alTocar, { signal });
 
-  const observador = new IntersectionObserver(
-    (vistas) => {
-      if (vistas.some(({ isIntersecting }) => isIntersecting)) void despertar();
+  if (libro === null || paginas === null) {
+    // Fuera del libro, la página es de eso que se toca, y no hay nada que esperar.
+    void despertar();
+    return;
+  }
+  /**
+   * El que ocupa varias páginas cuenta en todas. Un `IntersectionObserver` solo mira la primera, y en un programa largo el
+   * dibujo va en la última: quien volvía a él con la dirección lo encontraba dormido.
+   */
+  const hayUnoCerca = (): boolean => {
+    const { left, right, width } = paginas.getBoundingClientRect();
+    return [...paginas.querySelectorAll(elemento)].some((uno) =>
+      [...uno.getClientRects()].some((trozo) => trozo.right > left - width && trozo.left < right + width),
+    );
+  };
+  const mirar = (): void => {
+    if (hayUnoCerca()) void despertar();
+  };
+  libro.addEventListener('libro:pagina-quieta', mirar, { signal });
+  // De la respuesta cerrada de un ejercicio solo tiene sitio el principio. Lo que va más abajo, cuando se abre.
+  libro.addEventListener('toggle', mirar, { capture: true, signal });
+  libro.addEventListener(
+    'libro:antes-de-pasar',
+    () => {
+      toque = null;
     },
-    // Las páginas van una al lado de otra: a un ancho a cada lado están la de antes y la de después.
-    { root: document.querySelector('.paginas'), rootMargin: '100%' },
+    { signal },
   );
-  for (const uno of document.querySelectorAll(elemento)) observador.observe(uno);
-  document.addEventListener('click', alTocar, true);
+  if (libro.dataset['abierto'] !== undefined) mirar();
 }

@@ -16,13 +16,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`sumar` recibe un número y, si pasa del tope, lo añade a una cuenta. Todo lo que hace está escrito en el sitio en que se va a usar, y se lee de izquierda a derecha. Entre los corchetes va [lo que se lleva](lambda/copia) de las variables de alrededor, entre los paréntesis, [lo que recibe](lambda/parametros) cada vez que se la llama, y entre las llaves, [lo que hace con ello](lambda/cuerpo).',
+          '`sumar` tiene tres partes, y se lee de izquierda a derecha. Entre los corchetes va [lo que se lleva](lambda/copia) de las variables de alrededor, entre los paréntesis, [lo que recibe](lambda/parametros) cada vez que se la llama, y entre las llaves, [lo que hace con ello](lambda/cuerpo). Aquí, si el número pasa del tope, lo añade a una cuenta.',
         ],
       },
       {
         titulo: 'Escribirla no la ejecuta',
         parrafos: [
-          'El compilador saca de ella [una clase](caso:compilarla). Cuando el programa llega a esa línea crea [un objeto](caso:crearla) de esa clase y sigue adelante, y lo que hay entre las llaves espera a que alguien [la llame](caso:llamarla), que puede ser en la línea siguiente o dentro de una hora. En un bucle de tres vueltas saldrían tres objetos de una sola clase.',
+          'El compilador saca de ella [una clase](caso:compilarla). Cuando el programa llega a esa línea hace con ella [un objeto](caso:crearla) y sigue adelante, y el cuerpo espera a que alguien [la llame](caso:llamarla), que puede ser en la línea siguiente o dentro de una hora. En un bucle de tres vueltas saldrían tres objetos de una sola clase.',
         ],
       },
       {
@@ -34,13 +34,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los corchetes obligan a decir qué se usa de fuera',
         parrafos: [
-          'Mientras no se le diga otra cosa, una lambda no puede usar las variables de la función en la que está. Hay que nombrarlas, y al lado de cada nombre se ve si se copia o no. En la primera propuesta empezaba con `<>`, y se cambió por `[]`, en parte, para tener un sitio en el que ponerlas.{hopl §4.3.1, pág. 54}',
+          'Mientras no se le diga otra cosa, una lambda no puede usar las variables de la función en la que está. Lo corriente es nombrarlas, y en cada nombre se ve si se copia o no. En la primera propuesta empezaba con `<>`, y se cambió por `[]`, en parte, para tener un sitio en el que ponerlas.{hopl §4.3.1, pág. 54}',
         ],
       },
       {
         titulo: 'Crearla puede costar una instrucción',
         parrafos: [
-          'Cuesta lo que cueste copiar lo que se lleva, y aquí son un `double` y una dirección. Si una función crea esta lambda y la devuelve, con `-O2` solo queda un `mov` antes del `ret`. Pone la dirección de `total` donde va el resultado, y con el tope no hay que hacer nada, porque ya estaba en el registro en el que tenía que salir.',
+          'Cuesta lo que cueste copiar lo que se lleva, y aquí es poco. Si una función crea esta lambda y la devuelve, con `-O2` solo queda un `mov` antes del `ret`, el que pone la dirección de `total` donde va el resultado, porque el tope ya estaba en el registro en el que tenía que salir.',
         ],
       },
     ],
@@ -62,7 +62,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El nombre puede ser nuevo',
         parrafos: [
-          '`[tope = 20.0, &total]` [mete en el objeto un tope](caso:un-valor-nuevo) que no sale de ninguna variable. A la derecha del `=` va lo que haga falta, una cuenta o un `std::move`, y se calcula una sola vez, al crear la lambda.{norma §7.5.5.3, párrs. 6 y 15} Se puede desde C++14, y es como se mete en una lambda algo que no se deja copiar, como un `std::unique_ptr`.',
+          '`[tope = 20.0, &total]` [mete en el objeto un tope](caso:un-valor-nuevo) al que se le da el valor ahí mismo. A la derecha del `=` va lo que haga falta, una cuenta o un `std::move`, y se calcula una sola vez, al crear la lambda.{norma §7.5.5.3, párrs. 6 y 15} Se puede desde C++14, y es como se mete en una lambda algo que no se deja copiar, como un `std::unique_ptr`.',
         ],
       },
       {
@@ -78,7 +78,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Con el `&` delante, la lambda usa la variable de fuera en lugar de llevarse su valor. Aquí hace falta, porque la cuenta se va a leer después desde fuera, y lo que se suma en una llamada [tiene que quedarse en `total`](caso:llamarla).',
+          'Con el `&` delante, la lambda no se lleva ningún número. Usa la misma variable que hay fuera, y lo que le suma en una llamada [sigue ahí](caso:llamarla) cuando la llamada acaba.',
         ],
       },
       {
@@ -90,7 +90,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si falta, puede que el programa compile igual',
         parrafos: [
-          'Al quitarlo, [el compilador se queja](caso:por-copia), y así se ve que algo está mal. Pero si la lambda lleva `mutable`, [compila](caso:con-mutable), las llamadas devuelven los mismos números que antes, y la única pista es que `total` sigue a 0.',
+          'Al quitarlo, [el compilador se queja](caso:por-copia), y así se ve que algo está mal. Pero si la lambda lleva `mutable`, [el programa compila](caso:con-mutable), las llamadas devuelven los mismos números que antes, y la única pista es que `total` sigue a 0.',
         ],
       },
       {
@@ -118,13 +118,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: '`mutable` se escribe detrás de los paréntesis',
         parrafos: [
-          'Con esa palabra, la lambda [puede cambiar lo que se ha copiado](caso:con-mutable). Se pone cuando tiene que acordarse de algo de una llamada a la siguiente, y al que la lee le dice que ahí dentro hay algo que va cambiando.',
+          'Con esa palabra, la lambda [puede cambiar lo que se ha copiado](caso:con-mutable). Se pone cuando tiene que acordarse de algo de una llamada a la siguiente, y a quien la lee le dice que ahí dentro hay algo que va cambiando.',
         ],
       },
       {
         titulo: 'El tipo de lo que devuelve sale del `return`',
         parrafos: [
-          'Aquí es un `double`, una copia de la cuenta.{norma §7.5.5.1, párr. 5} Si hubiera un `return 1;` y más abajo un `return x;`, los compiladores no elegirían entre `int` y `double`, y habría que decírselo con `-> double` detrás de los paréntesis.',
+          'Aquí es un `double`, una copia de la cuenta.{norma §7.5.5.1, párr. 5} Con un `return 1;` y más abajo un `return x;` no compilaría, porque saldrían un `int` y un `double`, y habría que decir cuál se quiere con `-> double` detrás de los paréntesis.',
         ],
       },
     ],
@@ -146,7 +146,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las variables de dentro empiezan de nuevo en cada llamada',
         parrafos: [
-          'Una que se declare entre las llaves nace al entrar y desaparece al salir, y una cuenta puesta ahí no pasaría nunca del primer número. Lo que haya que recordar va [en el objeto](caso:con-mutable) o [fuera de él](lambda/referencia).',
+          'Una que se declare entre las llaves nace al entrar y desaparece al salir, y una cuenta puesta ahí no pasaría nunca del primer número. Con `static` sí se acordaría, pero sería la misma para todas las copias de la lambda. Lo que haya que recordar suele ir [en el objeto](caso:con-mutable) o [fuera de él](lambda/referencia).',
         ],
       },
       {
@@ -166,9 +166,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'No tiene nombre, y hay que guardarla con `auto`',
+        titulo: 'No tiene nombre, y la lambda se guarda con `auto`',
         parrafos: [
-          'Su tipo no se puede escribir, así que lo tiene que averiguar el compilador. Lo hace con `auto sumar = …`, y también cuando se le da a una plantilla como `std::for_each`. En un vector de tareas sí hay que poner un tipo, y entonces se usa `std::function<double(double)>`, donde cabe cualquier cosa que reciba un `double` y devuelva otro.',
+          'Su tipo no se puede escribir, así que lo tiene que averiguar el compilador. Lo hace con `auto sumar = …`, y también cuando la lambda se le da a una plantilla como `std::for_each`. En un vector de tareas sí hay que poner un tipo, y entonces se usa `std::function<double(double)>`, donde cabe cualquier cosa que reciba un `double` y devuelva otro.',
         ],
       },
       {
@@ -190,13 +190,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`tope` es un `double` y este miembro también. [Cuando se crea la lambda](caso:crearla) recibe lo que valga la variable, y desde ese momento cada uno va por su lado.',
+          '[Al crear la lambda](caso:crearla), este miembro recibe lo que valga `tope` en ese momento. A partir de ahí hay dos números, y cada uno va por su lado.',
         ],
       },
       {
         titulo: 'Mide lo mismo que lo que se captura',
         parrafos: [
-          'Un `double` son ocho bytes. Si se capturara un `std::string` habría aquí un texto entero, que en GCC ocupa 32, y si es largo, copiarlo obliga a pedir memoria.',
+          'Un `double` son ocho bytes. Si se capturara un `std::string`, aquí habría otro `std::string`, que con GCC ocupa 32, y copiar uno largo obliga además a pedir memoria.',
         ],
       },
       {
@@ -218,7 +218,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una referencia dice dónde está `total`, y para saber cuánto vale hay que ir a mirarlo. En el objeto acaba siendo [una dirección](objeto/direccion) de ocho bytes, y mediría lo mismo si `total` fuera un vector con un millón de números.',
+          'Con una referencia no se sabe cuánto vale `total` hasta que se va a mirar. En el objeto acaba siendo [una dirección](objeto/direccion) de ocho bytes, y mediría lo mismo si `total` fuera un vector con un millón de números.',
         ],
       },
       {
@@ -230,13 +230,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sin el `&` sería un número más',
         parrafos: [
-          'El compilador escribiría [`double total;`](caso:por-copia), y sumar ahí sí es cambiar el objeto. De eso se queja.',
+          'El compilador escribiría [`double total;`](caso:por-copia), y sumar en él sí es cambiar el objeto. El `const` lo prohíbe, y el programa no compila.',
         ],
       },
       {
-        titulo: 'La norma no obliga a que haya uno',
+        titulo: 'Otro compilador podría no ponerlo',
         parrafos: [
-          'Deja sin decidir si lo que se captura por referencia ocupa algo en la clase.{norma §7.5.5.3, párr. 12} GCC y Clang guardan una dirección por cada `&`, y de ahí salen ocho de los 16 bytes de `sumar`.',
+          'La norma deja sin decidir si lo que se captura por referencia ocupa algo en la clase.{norma §7.5.5.3, párr. 12} GCC y Clang guardan una dirección por cada `&`, y de ahí salen ocho de los 16 bytes de `sumar`.',
         ],
       },
     ],
@@ -246,13 +246,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`sumar(12)` es la manera corta de escribir `sumar.operator()(12)`, que también compila. C++ ya dejaba llamar así a un objeto mucho antes de tener lambdas, y lo que hace el compilador es escribir por ti una de esas clases.{hopl §4.3.1, pág. 55}',
+          '`sumar(12)` es la manera corta de escribir `sumar.operator()(12)`, que también compila. Mucho antes de que hubiera lambdas ya se podía llamar así a un objeto, si su clase tenía una función con ese nombre. Con una lambda, la clase la escribe el compilador.{hopl §4.3.1, pág. 55}',
         ],
       },
       {
         titulo: 'Con el 12 le llega también el objeto',
         parrafos: [
-          'En la llamada [no se ve](caso:llamarla), pero la función recibe además dónde está `sumar`, y ahí encuentra el tope y la dirección de `total`. Si el compilador no consigue poner el cuerpo en el sitio de la llamada, eso es lo que cuesta de más haber capturado algo, una dirección que hay que pasar y dos lecturas.',
+          '[Nadie lo ha escrito](caso:llamarla), pero la función recibe además dónde está `sumar`, y ahí encuentra el tope y la dirección de `total`. Si el compilador no consigue poner el cuerpo en el sitio de la llamada, eso es lo que cuesta de más haber capturado algo, una dirección que hay que pasar y dos lecturas.',
         ],
       },
       {
@@ -280,7 +280,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`sumar` es una variable más de la función que la crea. En sus 16 bytes hay [un 10](objeto/copia) y [una dirección](objeto/direccion). El código no va dentro, porque es el mismo para todos los objetos de su clase. Si no hubiera capturado nada, [ocuparía un byte](caso:sin-capturas).',
+          '`sumar` es una variable más de la función que la crea, y dentro tiene [un 10](objeto/copia) y [una dirección](objeto/direccion). El código no está ahí, porque es el mismo para todos los objetos de su clase. Una lambda que no captura nada [ocupa un byte](caso:sin-capturas), y también se puede guardar y copiar.',
         ],
       },
       {
@@ -336,13 +336,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Aquí no hay ningún 12. Estos ocho bytes dicen en qué sitio de la memoria está `total`, y la función [va allí](caso:llamarla) cada vez que tiene que leerlo o cambiarlo.',
+          'Aquí no hay ningún 12. Para leer la cuenta o cambiarla, la función [va hasta `total`](caso:llamarla) con esta dirección, que es una lectura más que si el número estuviera en el objeto.',
         ],
       },
       {
         titulo: 'Dos copias de la dirección llevan al mismo sitio',
         parrafos: [
-          'Con [`auto otra = sumar;`](caso:copiarla) los dos hilos acaban en la misma variable. Se llama a una con 12 y a la otra con 15, y como la cuenta es una sola, va por 27.',
+          'Con [`auto otra = sumar;`](caso:copiarla) los dos cables acaban en la misma variable. Se llama a una con 12 y a la otra con 15, y como la cuenta es una sola, va por 27.',
         ],
       },
       {
@@ -364,7 +364,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En la pizarra están las líneas que se van ejecutando y lo que devuelve cada llamada. [`sumar(12)`](caso:llamarla) se escribe igual que si `sumar` fuera una función, y quien lee esa línea no puede saber que detrás hay un objeto.',
+          'La lambda ya está creada, y en la pizarra se lee lo que se hace con ella después. [`sumar(12)`](caso:llamarla) se escribe igual que si `sumar` fuera una función, y quien lee esa línea no puede saber que detrás hay un objeto.',
         ],
       },
       {
@@ -376,7 +376,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Muchas veces la llama otro',
         parrafos: [
-          'Se le da a un algoritmo, a un botón o a otro hilo, que la llamará cuando le toque. Quien llama pone el número, y todo lo demás tiene que ir [en el objeto](objeto).',
+          'Se le da a un algoritmo o a un botón, que la llamará cuando le toque. Quien llama pone el número, y todo lo demás tiene que ir [en el objeto](objeto).',
         ],
       },
       {
@@ -392,7 +392,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es una variable de la función que crea la lambda, y empieza valiendo 10. [De ella sale la copia](caso:crearla), y después se le puede poner [un 20](caso:tope-nuevo) sin que la lambda se entere.',
+          'La lambda [saca de aquí su copia](caso:crearla), y hasta ahí llega la relación entre las dos. Después se le puede poner [un 20](caso:tope-nuevo) a esta variable, y la lambda no se entera.',
         ],
       },
       {
@@ -414,13 +414,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La cuenta está aquí, fuera de la lambda. [Cuando un número pasa del tope](caso:llamarla) se suma en esta variable, y al final basta con leerla.',
+          '[Cuando un número pasa del tope](caso:llamarla), la función lo suma aquí. Después de la última llamada basta con leer esta variable, y la lambda ya no hace falta para nada.',
         ],
       },
       {
         titulo: 'Desaparece al acabar su bloque, y la lambda puede seguir viva',
         parrafos: [
-          'Pasa cuando se ha guardado fuera, y entonces se la puede [llamar demasiado tarde](caso:demasiado-tarde). La función lee y escribe en un sitio que ya no es de `total`, y la norma no dice qué tiene que ocurrir.{norma §7.5.5.3, párr. 16}',
+          'Pasa cuando se la ha guardado en una variable que dura más, y entonces se la puede [llamar demasiado tarde](caso:demasiado-tarde). La función lee y escribe en un sitio que ya no es de `total`, y la norma no dice qué tiene que ocurrir.{norma §7.5.5.3, párr. 16}',
         ],
       },
       {

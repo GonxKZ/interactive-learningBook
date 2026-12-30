@@ -35,7 +35,7 @@ const lamina: Lamina = {
       nombre: 'El `tope` de los corchetes',
       categoria: 'norma',
       queEs: 'Una captura por copia.',
-      porQue: 'La lambda se lleva el número, y ya no depende de que la variable siga ahí.',
+      porQue: 'El tope lo elige quien crea la lambda, y quien la llama no tiene que saberlo.',
       termino: 'captura',
       cita: { recurso: CPP23, lugar: '§7.5.5.3, párr. 10' },
     },
@@ -55,7 +55,7 @@ const lamina: Lamina = {
       nombre: 'Los parámetros',
       categoria: 'norma',
       queEs: '`(double x)`, lo que se le da en cada llamada.',
-      porQue: 'Cambian de una llamada a otra. Las capturas se eligen una vez, al crearla.',
+      porQue: 'Con ellos, la misma lambda sirve para muchos números.',
       cita: { recurso: CPP23, lugar: '§7.5.5.1, párr. 5' },
     },
     {
@@ -64,7 +64,7 @@ const lamina: Lamina = {
       nombre: 'El cuerpo',
       categoria: 'norma',
       queEs: 'Lo que se hace cada vez que se la llama.',
-      porQue: 'Escribe `tope` y `total` a secas, y el compilador pone en su sitio los miembros del objeto.',
+      porQue: 'Suele ser corto, y así se lee en el mismo sitio en que se usa.',
       cita: { recurso: CPP23, lugar: '§7.5.5.3, párr. 11' },
     },
     {
@@ -72,7 +72,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'La clase',
       categoria: 'norma',
-      queEs: 'Lo que escribe el compilador. No tiene nombre, y es distinta para cada lambda.',
+      queEs: 'Lo que escribe el compilador, una distinta para cada lambda.',
       porQue: 'Con ella, una función que se lleva variables es un objeto como cualquier otro.',
       termino: 'tipo-de-clausura',
       cita: { recurso: CPP23, lugar: '§7.5.5.2, párr. 1' },
@@ -92,7 +92,7 @@ const lamina: Lamina = {
       nombre: '`double& total;`',
       categoria: 'implementacion',
       queEs: 'Un miembro que dice dónde está la variable.',
-      porQue: 'La norma no obliga a que lo haya. GCC y Clang ponen uno por cada `&`.',
+      porQue: 'Con él, la función sabe a qué variable tiene que ir.',
       cita: { recurso: CPP23, lugar: '§7.5.5.3, párr. 12' },
     },
     {
@@ -111,7 +111,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'El objeto',
       categoria: 'observacion',
-      queEs: 'Lo que hay en la memoria. Son 16 bytes, y dentro solo están las capturas.',
+      queEs: 'Lo que ocupa `sumar` en la memoria, que son 16 bytes.',
       porQue: 'Es lo que se guarda en una variable, se copia y se le pasa a otra función.',
       cita: { recurso: CPP23, lugar: '§7.5.5.1, párr. 2' },
     },
@@ -121,7 +121,7 @@ const lamina: Lamina = {
       nombre: 'El tope del objeto',
       categoria: 'observacion',
       queEs: 'Ocho bytes con el número que tenía `tope` al crear la lambda.',
-      porQue: 'Con él se comparan todas las llamadas.',
+      porQue: 'Así la lambda no depende de lo que le pase después a la variable.',
       cita: { recurso: CPP23, lugar: '§7.5.5.3, párr. 15' },
     },
     {
@@ -129,8 +129,8 @@ const lamina: Lamina = {
       padre: 'objeto',
       nombre: 'La dirección de `total`',
       categoria: 'observacion',
-      queEs: 'Otros ocho bytes, que dicen dónde está la variable y no cuánto vale.',
-      porQue: 'La función la sigue cada vez que lee o escribe `total`.',
+      queEs: 'Otros ocho bytes, con la dirección de la variable.',
+      porQue: 'Con ella, lo que se suma dentro se ve fuera.',
     },
     {
       id: 'llamada',
@@ -146,7 +146,7 @@ const lamina: Lamina = {
       nombre: 'El `tope` de fuera',
       categoria: 'ilustracion',
       queEs: 'Una variable de la función que crea la lambda. Empieza valiendo 10.',
-      porQue: 'De ella sale la copia, y con eso se acaba la relación.',
+      porQue: 'Se cambia a mitad del programa, y así se ve si a la lambda le llega el cambio.',
     },
     {
       id: 'total',
@@ -154,7 +154,7 @@ const lamina: Lamina = {
       nombre: 'El `total` de fuera',
       categoria: 'ilustracion',
       queEs: 'La otra variable, en la que se va sumando.',
-      porQue: 'La lambda la usa y no es suya, así que puede desaparecer antes que ella.',
+      porQue: 'Está fuera para que la cuenta se pueda leer sin preguntarle a la lambda.',
       termino: 'referencia-colgante',
       cita: { recurso: CPP23, lugar: '§7.5.5.3, párr. 16' },
     },
@@ -207,7 +207,7 @@ const lamina: Lamina = {
         {
           pieza: 'clase/miembro-referencia',
           texto:
-            'De `&total` sale una referencia. La norma no obliga a hacerlo así, pero es lo que hacen GCC y Clang.',
+            'De `&total` sale una referencia. Así lo hacen GCC y Clang, y la norma deja que otro compilador lo haga de otra manera.',
         },
         {
           pieza: 'clase/operador',
@@ -223,15 +223,16 @@ const lamina: Lamina = {
         {
           pieza: 'lambda',
           texto:
-            'El programa llega a la lambda y se reserva sitio para un objeto. Lo que hay entre las llaves no se ejecuta.',
+            'El programa llega a esa línea y hay que hacer un objeto de la clase. Lo que va entre las llaves no se ejecuta todavía.',
         },
         {
           pieza: 'objeto/copia',
-          texto: 'Como `tope` va a secas, se copia lo que vale ahora. Ese 10 es ya del objeto.',
+          texto:
+            'Como `tope` va a secas, se copia lo que vale en ese momento, y desde entonces ese 10 es del objeto.',
         },
         {
           pieza: 'objeto/direccion',
-          texto: '`total` lleva un `&`, así que no se copia el 0. Se guarda dónde está la variable.',
+          texto: '`total` lleva un `&`, así que en vez de copiar el 0 se guarda dónde está la variable.',
         },
         {
           pieza: 'objeto',
@@ -248,7 +249,7 @@ const lamina: Lamina = {
         {
           pieza: 'clase/operador',
           texto:
-            'Allí dentro se llama `x`. Con él llega algo que en la llamada no se ve, que es dónde está el objeto.',
+            'Allí dentro el 12 se llama `x`. Con él llega algo que no se ve en la llamada, dónde está el objeto, porque sin eso no habría manera de encontrar el tope.',
         },
         { pieza: 'objeto/copia', texto: 'El tope se lee del objeto. Como 12 pasa de 10, hay que sumar.' },
         {
@@ -257,7 +258,7 @@ const lamina: Lamina = {
             'La función sigue la dirección y suma en la variable de fuera, que pasa de 0 a 12. Eso es también lo que devuelve.',
         },
         { pieza: 'clase/operador', texto: 'Con un 3 se mira el mismo tope, y esta vez no pasa.' },
-        { pieza: 'llamada', texto: 'No se ha sumado nada, y la llamada devuelve el 12 que ya había.' },
+        { pieza: 'llamada', texto: 'Como no se ha sumado nada, la llamada devuelve el 12 que ya había.' },
       ],
     },
     {
@@ -271,7 +272,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'clase/operador',
-          texto: 'Se llama con 15, y la función compara con el tope que lleva el objeto. Pasa de 10.',
+          texto:
+            'Se llama con 15, y la función lo compara con el tope que lleva el objeto, que sigue siendo 10.',
         },
         {
           pieza: 'total',
@@ -286,7 +288,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'lambda/copia',
-          texto: 'Con un `&` delante, de `tope` se guarda también dónde está, y del objeto salen dos hilos.',
+          texto: 'Con un `&` delante, de `tope` se guarda también dónde está, y del objeto salen dos cables.',
         },
         { pieza: 'tope', texto: 'Se pone el 20, y en el objeto no hay ningún 10 que se quede atrás.' },
         {
@@ -333,7 +335,7 @@ const lamina: Lamina = {
           pieza: 'clase/operador',
           texto: 'Ya puede cambiar lo que hay en su objeto. Llega un 12, y pasa de 10.',
         },
-        { pieza: 'objeto/direccion', texto: 'La suma se hace en el `total` de dentro.' },
+        { pieza: 'objeto/direccion', texto: 'Los 12 se suman en el `total` que va dentro del objeto.' },
         {
           pieza: 'total',
           texto:
@@ -404,7 +406,7 @@ const lamina: Lamina = {
         {
           pieza: 'objeto',
           texto:
-            'La clase no tiene miembros. El objeto ocupa un byte de todas formas, porque dos objetos distintos no pueden estar en el mismo sitio.',
+            'La clase no tiene miembros. El objeto ocupa un byte de todas formas, para que el que vaya detrás no empiece en la misma dirección.',
         },
         {
           pieza: 'clase/operador',
@@ -420,7 +422,7 @@ const lamina: Lamina = {
         {
           pieza: 'total',
           texto:
-            'La lambda se ha guardado fuera del bloque, y el bloque ha acabado. El 10 lo lleva dentro, pero el hilo llega a un sitio en el que ya no hay ningún `total`.',
+            'La lambda se ha guardado fuera del bloque, y el bloque ha acabado. El 10 lo lleva dentro, pero el cable llega a un sitio en el que ya no hay ningún `total`.',
         },
         {
           pieza: 'llamada',

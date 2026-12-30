@@ -13,7 +13,6 @@ import { Elegir } from '../comun/Mando.tsx';
 import type { Medidas } from '../formas/comun.ts';
 import { Dibujo, Zonas } from '../formas/Dibujo.tsx';
 import { A_LA_VISTA, bocaDe, bolasDe, columnasDe, encargosDe } from './tubo.ts';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDeLaSustitucion>;
 

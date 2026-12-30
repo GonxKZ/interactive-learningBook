@@ -11,6 +11,8 @@ import { escaparate } from '../editorial/escaparate.ts';
 import { abrirConModulos } from './modulos.ts';
 
 const RAIZ = new URL('../../', import.meta.url);
+/** Los nombres puestos junto a su símbolo. Los que no tienen sitio están en la página, sin verse. */
+const PUESTOS = '.ec-rotulos[data-puestos] .ec-rotulo:not([data-sin-sitio])';
 const CARGAR = /\/ecuacion\/cargar\.ts$/u;
 
 /** La hoja de KaTeX con sus letras dentro: sin ellas las medidas serían otras. */
@@ -51,7 +53,7 @@ async function abrir(pagina: Page, ancho = 480): Promise<Locator> {
         export const cargarEcuacion = async (id) => ecuacionesDePrueba.find((una) => una.id === id) ?? null;`,
     }),
   );
-  await expect(pagina.locator('.ec-rotulo').first()).toBeVisible();
+  await expect(pagina.locator(PUESTOS).first()).toBeVisible();
   return pagina.locator('ed-ecuacion');
 }
 const simbolo = (figura: Locator, id: string) => figura.locator(`.ec-formula [data-simbolo="${id}"]`).first();
@@ -186,13 +188,13 @@ test('en todos los anchos cada símbolo tiene su nombre, y nada se sale ni se pi
   for (const ancho of [320, 390, 480, 768, 1024, 1440, 1920]) {
     await abrir(page, ancho);
     await page.evaluate(() => document.fonts.ready);
-    const fallos = await page.evaluate(() => {
+    const fallos = await page.evaluate((puestos) => {
       const malos: string[] = [];
       if (document.documentElement.scrollWidth > innerWidth) malos.push('la página se desborda');
       for (const figura of document.querySelectorAll('.ec')) {
         const id = figura.getAttribute('data-ecuacion') ?? '';
         const hoja = figura.getBoundingClientRect();
-        const rotulos = [...figura.querySelectorAll('.ec-rotulo')];
+        const rotulos = [...figura.querySelectorAll(puestos)];
         const sueltos = figura.querySelectorAll('.ec-tira[data-suelto]').length;
         if (sueltos > 0 || rotulos.length !== figura.querySelectorAll('[data-nombre]').length)
           malos.push(`${id}: faltan nombres`);
@@ -213,7 +215,7 @@ test('en todos los anchos cada símbolo tiene su nombre, y nada se sale ni se pi
         });
       }
       return malos;
-    });
+    }, PUESTOS);
     expect(fallos, `a ${ancho} px`).toEqual([]);
   }
 });
@@ -229,7 +231,7 @@ test('compuesta en páginas, ninguna pieza se parte y los nombres siguen junto a
       hoja.style.cssText = `position: absolute; inset: 0 auto auto 0; width: 1380px; max-width: none; height: ${altura}px; columns: 3 420px; column-gap: 60px; column-fill: auto;`;
     }, alto);
     const fallos = () =>
-      page.evaluate(() => {
+      page.evaluate((puestos) => {
         const partidas = [...document.querySelectorAll('.ec-lamina, .ec-tira, .ec-resultado, .ec-caso')]
           .filter((pieza) => pieza.getClientRects().length > 1)
           .map((pieza) => `se parte ${pieza.className}`);
@@ -243,7 +245,7 @@ test('compuesta en páginas, ninguna pieza se parte y los nombres siguen junto a
         });
         const lejos = [...document.querySelectorAll('.ec-lamina')].flatMap((lamina) => {
           const { left, right, top, bottom } = lamina.getBoundingClientRect();
-          return [...lamina.querySelectorAll('.ec-rotulo')]
+          return [...lamina.querySelectorAll(puestos)]
             .filter((rotulo) => {
               const caja = rotulo.getBoundingClientRect();
               // Los de arriba asoman dos píxeles en cualquier sitio: ahí empieza su línea.
@@ -257,7 +259,7 @@ test('compuesta en páginas, ninguna pieza se parte y los nombres siguen junto a
             .map((rotulo) => `«${rotulo.textContent}» está fuera de su fórmula`);
         });
         return [...partidas, ...asoman, ...lejos];
-      });
+      }, PUESTOS);
     await expect.poll(fallos, `con páginas de ${alto} px`).toEqual([]);
   }
   // En una página que no es la primera también se tira de un símbolo.

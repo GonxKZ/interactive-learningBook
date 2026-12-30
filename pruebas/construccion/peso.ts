@@ -1,4 +1,4 @@
-/** Cuánto código pide una página al abrirse: sus guiones, todo lo que importan y lo que lleva escrito dentro. */
+/** Cuánto pide una página al abrirse: sus guiones, con todo lo que importan, y las hojas de estilo que enlaza. */
 import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -9,6 +9,8 @@ const GUIONES =
 const ESCRITOS_DENTRO = /<script\b(?![^>]*\ssrc=)(?![^>]*json)[^>]*>([\s\S]*?)<\/script>/gu;
 /** `import('./otro.js')` queda fuera: llega cuando hace falta, y es de lo que se trata. */
 const IMPORTA = /(?:^|[;}\s])(?:import|export)\s*(?:[^'"()]*?from\s*)?["'](\.{0,2}\/[^"']+)["']/gu;
+
+const HOJAS = /<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref="([^"?]+)"/gu;
 
 export interface Pesada {
   readonly bytes: number;
@@ -48,4 +50,15 @@ export function balanza(dist: string): (html: string) => Pesada {
       partes: [...partes].toSorted(([, uno], [, otro]) => otro - uno),
     };
   };
+}
+
+/** Lo que pesan las hojas de estilo que enlaza. Hasta que no llegan todas no se pinta nada. */
+export function balanzaDeHojas(dist: string): (html: string) => number {
+  const pesadas = new Map<string, number>();
+  return (html) =>
+    [...new Set([...html.matchAll(HOJAS)].map(([, ruta = '']) => ruta))].reduce((suma, ruta) => {
+      const bytes = pesadas.get(ruta) ?? comprimido(readFileSync(join(dist, ruta)));
+      pesadas.set(ruta, bytes);
+      return suma + bytes;
+    }, 0);
 }

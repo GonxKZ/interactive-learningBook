@@ -5,6 +5,7 @@ import type { Forma, Salto } from './ensamblar-instrucciones.ts';
 import { ETIQUETA, leerOperando, numeroDe, partirPorComas } from './ensamblar-operandos.ts';
 import type { MemoriaEscrita, OperandoEscrito } from './ensamblar-operandos.ts';
 import { enUtf8 } from './numeros.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 /** Un ensamblador pequeño: de un texto con la sintaxis de AT&T a los mismos bytes que da el de GNU. */
 
@@ -240,9 +241,10 @@ function leerTexto(texto: string): Leidas {
     let resto = sinComentario(linea).trim();
     for (let marca = /^([^\s:"]+):\s*/u.exec(resto); marca !== null; marca = /^([^\s:"]+):\s*/u.exec(resto)) {
       const [entera, nombre = ''] = marca;
-      if (!ETIQUETA.test(nombre)) errores.push({ numero, motivo: `«${nombre}» no sirve como etiqueta.` });
+      if (!ETIQUETA.test(nombre))
+        errores.push({ numero, motivo: `«${literal(nombre)}» no sirve como etiqueta.` });
       else if (marcas.some((otra) => otra.nombre === nombre)) {
-        errores.push({ numero, motivo: `La etiqueta «${nombre}» ya está puesta en otra línea.` });
+        errores.push({ numero, motivo: `La etiqueta «${literal(nombre)}» ya está puesta en otra línea.` });
       }
       marcas.push({ nombre, lugar: piezas.length });
       resto = resto.slice(entera.length);
@@ -255,7 +257,7 @@ function leerTexto(texto: string): Leidas {
   const perdidas = piezas.flatMap((pieza) =>
     queNombra(pieza)
       .filter((nombre) => !conocidas.has(nombre))
-      .map((nombre) => ({ numero: pieza.numero, motivo: `No hay ninguna etiqueta «${nombre}».` })),
+      .map((nombre) => ({ numero: pieza.numero, motivo: `No hay ninguna etiqueta «${literal(nombre)}».` })),
   );
   return { piezas, marcas, errores: [...errores, ...perdidas].toSorted((a, b) => a.numero - b.numero) };
 }

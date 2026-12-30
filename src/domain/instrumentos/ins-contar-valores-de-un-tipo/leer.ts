@@ -1,6 +1,7 @@
 /** Lee un tipo como `pair<variant<bool, optional<bool>>, Palo>`. Los `std::` sobran, y se pueden poner. */
 import { cifrasDe, ENORMES, logaritmo, SUELTOS } from './tipos.ts';
 import type { Tipo } from './tipos.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 
 class NoSeEntiende extends Error {}
 
@@ -9,7 +10,7 @@ const CONOCIDOS = [...Object.keys(SUELTOS), ...Object.keys(ENORMES)];
 function partir(texto: string): readonly string[] {
   const limpio = texto.replaceAll('std::', '');
   const raro = /[^\w\s<>(),]/u.exec(limpio);
-  if (raro !== null) throw new NoSeEntiende(`No sé leer \`${raro[0]}\`.`);
+  if (raro !== null) throw new NoSeEntiende(`No sé leer ${citarCodigo(raro[0])}.`);
   return limpio.match(/\w+|[<>(),]/gu) ?? [];
 }
 

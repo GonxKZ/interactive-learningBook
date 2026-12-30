@@ -1,6 +1,7 @@
 import { CONDICIONES, nombreDeRegistro } from '../ins-decodificador/x86-nombres.ts';
 import type { Ancho, EnRegistro } from '../ins-decodificador/x86-tipos.ts';
 import type { Leido, MemoriaEscrita, OperandoEscrito } from './ensamblar-operandos.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 /** De una instrucción escrita a la forma que tendrán sus bytes. */
 
@@ -450,7 +451,9 @@ function sinSalto(nombre: string, operandos: readonly OperandoEscrito[]): Leido<
   const partes = separar(nombre);
   if (partes !== null) return conTamano(...partes, operandos);
   return (
-    conCondicion(nombre, operandos) ?? { error: `No conozco ninguna instrucción que se llame «${nombre}».` }
+    conCondicion(nombre, operandos) ?? {
+      error: `No conozco ninguna instrucción que se llame «${literal(nombre)}».`,
+    }
   );
 }
 

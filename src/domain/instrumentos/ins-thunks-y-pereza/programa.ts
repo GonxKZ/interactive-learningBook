@@ -2,6 +2,7 @@
  * Un lenguaje de una página: funciones, cuentas con enteros y un `si`. No hay variables que cambien, así que da igual
  * cuándo se haga cada cuenta. Un `!` delante de un argumento obliga a calcularlo antes de llamar.
  */
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 
 export type Signo = '+' | '-' | '*' | '/' | '==' | '<' | '>';
 
@@ -64,7 +65,7 @@ class Renglon {
     this.nodos = nodos;
     this.#fichas = [...texto.matchAll(PALABRAS)].flatMap(({ groups = {} }): readonly Ficha[] => {
       const { nombre, numero, signo, suelto } = groups;
-      if (suelto !== undefined) this.falla(`Aquí sobra \`${suelto}\`.`);
+      if (suelto !== undefined) this.falla(`Aquí sobra ${citarCodigo(suelto)}.`);
       if (nombre !== undefined) return [{ clase: 'nombre', valor: nombre }];
       if (numero !== undefined) return [{ clase: 'numero', valor: numero }];
       return signo === undefined ? [] : [{ clase: 'signo', valor: signo }];
@@ -174,7 +175,7 @@ class Lector {
     if (clase === 'numero')
       return poner(renglon, { clase: 'numero', valor: negativo ? -Number(valor) : Number(valor) });
     if (clase === 'signo' || negativo || RESERVADAS.has(valor))
-      return renglon.falla(`Aquí sobra \`${valor}\`.`);
+      return renglon.falla(`Aquí sobra ${citarCodigo(valor)}.`);
     if (renglon.sigue('(')) return this.#llamada(valor);
     if (!this.#parametros.includes(valor)) renglon.falla(`No se sabe qué es \`${valor}\`.`);
     return poner(renglon, { clase: 'variable', nombre: valor });
@@ -199,7 +200,7 @@ function leerParametros(renglon: Renglon): readonly string[] {
   while (!renglon.sigue(')')) {
     if (parametros.length > 0 && !renglon.sigue(',')) renglon.cierra();
     const { clase, valor } = renglon.coge();
-    if (clase !== 'nombre') renglon.falla(`Aquí sobra \`${valor}\`.`);
+    if (clase !== 'nombre') renglon.falla(`Aquí sobra ${citarCodigo(valor)}.`);
     if (parametros.includes(valor)) renglon.falla(`Hay dos parámetros que se llaman \`${valor}\`.`);
     parametros.push(valor);
   }
@@ -219,7 +220,7 @@ function leerTodo(texto: string): Programa {
   const cuerpoDe = (renglon: Renglon, parametros: readonly string[]): number => {
     const cuerpo = new Lector(renglon, parametros, pendientes).entero();
     const sobra = renglon.mira();
-    return sobra === undefined ? cuerpo : renglon.falla(`Aquí sobra \`${sobra.valor}\`.`);
+    return sobra === undefined ? cuerpo : renglon.falla(`Aquí sobra ${citarCodigo(sobra.valor)}.`);
   };
   for (const renglon of renglones.slice(0, -1)) {
     if (!renglon.esDefinicion())

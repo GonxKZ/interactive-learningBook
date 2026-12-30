@@ -2,6 +2,7 @@
  * Un trozo pequeño de JavaScript: escribir, temporizadores, promesas ya cumplidas y funciones `async`. Es lo justo para
  * que un programa escrito aquí dé en Node lo mismo.
  */
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 
 /** Lo que se escribe o se le da a una función: un texto entre comillas, o el parámetro que lo tiene. */
 export type Texto = { readonly literal: string } | { readonly parametro: string };
@@ -69,7 +70,7 @@ function trocear(linea: string, numero: number): readonly Ficha[] {
     else if (simple !== undefined || doble !== undefined) poner('texto', simple ?? doble ?? '');
     else if (signo !== undefined) poner('signo', signo);
     else if (suelto === `'` || suelto === '"') fallar(numero, 'Falta la comilla que cierra el texto.');
-    else if (suelto !== undefined) fallar(numero, `Aquí sobra \`${suelto}\`.`);
+    else if (suelto !== undefined) fallar(numero, `Aquí sobra ${citarCodigo(suelto)}.`);
   }
   return fichas;
 }
@@ -256,7 +257,7 @@ class Lector {
     const ficha = this.#mira();
     const linea = this.#linea();
     if (ficha === undefined) return fallar(linea, 'Aquí falta algo.');
-    if (ficha.clase !== 'nombre') return fallar(linea, `Aquí sobra \`${ficha.valor}\`.`);
+    if (ficha.clase !== 'nombre') return fallar(linea, `Aquí sobra ${citarCodigo(ficha.valor)}.`);
     const deOtro = DE_OTRO[IGUAL_QUE[ficha.valor] ?? ficha.valor];
     if (deOtro !== undefined) fallar(linea, deOtro);
     this.#van += 1;
@@ -285,7 +286,7 @@ class Lector {
       else if (parametros.includes(ficha.valor)) textos.push({ parametro: ficha.valor });
       else if (ficha.clase === 'nombre')
         fallar(ficha.linea, `No se sabe qué es \`${ficha.valor}\`. Los textos van entre comillas.`);
-      else fallar(ficha.linea, `Aquí sobra \`${ficha.valor}\`.`);
+      else fallar(ficha.linea, `Aquí sobra ${citarCodigo(ficha.valor)}.`);
     }
     return textos;
   }

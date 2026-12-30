@@ -17,7 +17,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El tamaño lo saca el compilador de la clase',
         parrafos: [
-          'Con `malloc(8)`, el 8 lo pone quien programa, y si un día la partícula tiene tres miembros hay que acordarse de cambiarlo. Aquí solo se escribe el nombre de la clase, y de él salen los 8 bytes y también el tipo de lo que se guarda en `p`, que es un `Particula*`.',
+          'Con `malloc`, el tamaño lo pone quien programa. Si escribe un 8 y un día la partícula tiene tres miembros, hay que acordarse de cambiarlo, y por eso se acostumbra a poner `sizeof(Particula)`. Aquí basta con el nombre de la clase, y de él salen los 8 bytes y también el tipo de lo que se guarda en `p`, que es un `Particula*`.',
         ],
       },
       {
@@ -39,7 +39,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es una llamada a `operator new(8)`, una función que recibe cuántos bytes hacen falta y contesta con la dirección del primero. No le han dicho que sean para una partícula. [A `malloc` tampoco](caso:con-malloc), y por eso con ninguna de las dos basta para [tener un objeto](new/construir).',
+          'Es una llamada a `operator new(8)`, una función que recibe cuántos bytes hacen falta y contesta con la dirección del primero. No le han dicho que sean para una partícula. [A `malloc` tampoco](caso:con-malloc), y por eso ninguna de las dos puede [llamar a un constructor](new/construir).',
           'Lo que garantiza es que esos bytes no son de nadie más.{cpp23 §6.7.5.5.2, párr. 2, p. 69} Quién tiene cada trozo lo lleva apuntado el gestor de memoria, que en este programa es el de la biblioteca de C.',
         ],
       },
@@ -64,7 +64,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La función se puede cambiar por otra',
         parrafos: [
-          'Un programa puede traer su propio `operator new`, y desde ese momento lo usan también sus bibliotecas. Así se averigua quién pide memoria y cuánta. Una clase puede tener uno para ella sola, como [la que llenaba su sitio de ceros](caso:escribir-antes).',
+          'Un programa puede traer su propio `operator new`, y entonces lo usan también sus bibliotecas. Así se averigua quién pide memoria y cuánta. Una clase puede tener uno para ella sola, como [la que llenaba su sitio de ceros](caso:escribir-antes).',
         ],
       },
     ],
@@ -75,13 +75,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'El constructor recibe la dirección que acaba de dar [la petición](new/pedir) y escribe en ella el 1 y el 2. Hasta que no termina no hay ninguna partícula, aunque los 8 bytes estén desde antes.{cpp23 §6.7.3, párr. 1, p. 64}',
-          'Si se saltara, `p->x()` leería [lo que dejó en ese sitio](sitio/antes) quien lo tuvo antes, que puede ser un trozo de un nombre. En C es un fallo corriente, porque nada obliga a llamar a la función que pone los valores, y evitarlo fue una de las primeras cosas que Stroustrup le añadió. Ya en 1980 el compilador garantizaba que esa función se ejecutase antes de usar el objeto.{historia §2.4, p. 7}',
+          'Si se saltara, `p->x()` leería [lo que dejó en ese sitio](sitio/antes) quien lo tuvo antes, que puede ser un trozo de un nombre. En C es un fallo corriente, porque nada obliga a llamar a la función que pone los valores, y evitarlo fue una de las primeras cosas que Stroustrup añadió a C. Ya en 1980 el compilador garantizaba que esa función se ejecutase antes de usar el objeto.{historia §2.4, p. 7}',
         ],
       },
       {
         titulo: 'Le da igual de dónde haya salido el sitio',
         parrafos: [
-          'Escrito `new (sitio) Particula(1, 2)`, con una dirección entre paréntesis, construye ahí y no pide nada. Así pasan [tres partículas](caso:un-pool) por los mismos 8 bytes. Un `std::vector` lo hace cada vez que le añades algo y todavía le queda hueco.',
+          'Escrito `new (sitio) Particula(1, 2)`, con una dirección entre paréntesis, construye ahí y no pide nada, y así pasan [tres partículas](caso:un-pool) por los mismos 8 bytes. Un `std::vector` lo hace cada vez que le añades algo y todavía le queda hueco.',
         ],
       },
       {
@@ -93,7 +93,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Construir donde ya vive una acaba con ella',
         parrafos: [
-          '[La nueva](caso:construir-encima) escribe un 3 y un 4 sobre el 1 y el 2, y la vida de la anterior termina porque le han usado el sitio. Su destructor no se ejecuta, y el lenguaje lo permite.{cpp23 §6.7.3, párr. 5, p. 64} Con dos `int` no se pierde nada, pero un archivo abierto se quedaría abierto.',
+          '[La nueva](caso:construir-encima) escribe un 3 y un 4 sobre el 1 y el 2, y la vida de la anterior termina porque le han usado el sitio. Su destructor no se ejecuta, y el lenguaje lo permite.{cpp23 §6.7.3, párr. 5, p. 64} Una partícula no pierde nada con eso, pero [una carta](caso:liberar-sin-destruir) perdería sus letras.',
         ],
       },
     ],
@@ -110,7 +110,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El destructor de lo que no llegó a nacer no se ejecuta',
         parrafos: [
-          '`~Particula()` está escrito para una partícula entera, y aquí no la hay. Lo que sí se destruye son los miembros que ya se habían terminado de construir, empezando por el último.{cpp23 §14.3, párr. 3, p. 455} Con un `int` no hay nada que hacer, pero un `std::string` que fuera miembro devolvería sus letras.',
+          '`~Particula()` está escrito para una partícula entera, y aquí no la hay. Lo que sí se destruye son los miembros que ya se habían terminado de construir, empezando por el último.{cpp23 §14.3, párr. 3, p. 455} Si uno de ellos fuera un `std::string`, devolvería ahí sus letras.',
         ],
       },
       {
@@ -157,7 +157,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Conviene que lo escriba un destructor',
         parrafos: [
-          'En una función con tres `return` y alguna excepción es fácil que por uno de los caminos falte. Por eso se suele guardar el puntero en una variable cuya clase haga el `delete` al destruirse, y así lo pone el compilador en todas las salidas.',
+          'En una función con tres `return` y alguna excepción es fácil que por uno de los caminos falte, y por eso se suele guardar el puntero en una variable cuya clase haga el `delete` al destruirse. Así lo pone el compilador en todas las salidas.',
         ],
       },
     ],
@@ -167,8 +167,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El destructor se llama como la clase con una tilde delante, `~Particula()`, y deja recogido lo que el objeto tuviera a su cargo. El de un `std::string` devuelve la memoria de sus letras, y el de un archivo lo cierra.',
-          'En C, quien acaba de usar una `struct` tiene que saber qué hay que soltar y con qué función. Aquí lo sabe la clase, y basta con destruir el objeto.',
+          'El destructor se llama como la clase con una tilde delante, `~Particula()`, y deja recogido lo que el objeto tuviera a su cargo. El de un `std::string` [devuelve la memoria de sus letras](caso:liberar-sin-destruir), y el de un archivo lo cierra.',
+          'En C, quien termina de usar una `struct` tiene que saber qué hay que soltar y con qué función, mientras que aquí lo sabe la clase y basta con destruir el objeto.',
         ],
       },
       {
@@ -189,6 +189,12 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
           'El compilador lo pone [al final del bloque](caso:una-variable) en el que está declarada, sin que se vea escrito en ninguna parte.{cpp23 §11.4.7, párr. 14, p. 284} Si además lo llamas tú, [se ejecuta dos veces](caso:destruir-dos-veces).',
         ],
       },
+      {
+        titulo: '`delete` elige el destructor por el tipo de `p`',
+        parrafos: [
+          'Se fija en cómo está declarado el puntero, y casi siempre es lo mismo que hay al otro lado. Deja de serlo cuando una clase se ha hecho a partir de otra, porque un puntero a la primera puede llevar a un objeto de la segunda. Borrarlo así es comportamiento indefinido,{cpp23 §7.6.2.9, párr. 3, p. 142} y lo que suele ocurrir es que se ejecuta solo el destructor de la primera y se pierde lo que la otra hubiera añadido. Para que `delete` se lo pregunte al objeto, ese destructor tiene que llevar delante la palabra `virtual`.',
+        ],
+      },
     ],
   },
 
@@ -202,13 +208,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quien pida lo mismo se queda con tu sitio',
         parrafos: [
-          'El gestor de la biblioteca de C se guarda los trozos que le devuelven y los reparte antes de cortar otros nuevos. Por eso [la siguiente partícula](caso:despues-de-liberar) cae justo donde estaba esta, y un puntero viejo acaba leyendo los números de otra.',
+          'El gestor de la biblioteca de C se guarda los trozos que le devuelven y los reparte antes de cortar otros nuevos, y por eso [la siguiente partícula](caso:despues-de-liberar) cae justo donde estaba esta. Un puntero viejo acaba leyendo los números de otra.',
         ],
       },
       {
         titulo: 'Liberar y destruir son dos funciones distintas',
         parrafos: [
-          'Se puede [llamar solo a esta](caso:liberar-sin-destruir), y no es un error del lenguaje.{cpp23 §6.7.3, párr. 5, p. 64} La vida de la partícula se acaba igual, porque se ha quedado sin sitio, y lo que tuviera a su cargo se pierde con ella.',
+          'Se puede [llamar solo a esta](caso:liberar-sin-destruir), y no es un error del lenguaje.{cpp23 §6.7.3, párr. 5, p. 64} La vida del objeto se acaba igual, porque se ha quedado sin sitio. A una partícula le da lo mismo, y una carta deja sus letras pedidas para siempre.',
         ],
       },
       {
@@ -243,7 +249,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Guardarlo sale más barato que pedir otro',
         parrafos: [
-          'Stroustrup cuenta que en los primeros años hubo programas que pasaban en `malloc` la mitad de su tiempo o más. Casi todo se iba en pedir y soltar objetos pequeños de unas pocas clases, y lo arregló quedándose con los sitios para el siguiente.{historia §3.3.6, p. 26} [Tres partículas](caso:un-pool) que pasan por aquí le cuestan al gestor de memoria una sola petición.',
+          'Stroustrup cuenta que en los primeros años hubo programas que pasaban en `malloc` la mitad de su tiempo o más. Casi todo se iba en pedir y soltar objetos pequeños de unas pocas clases, y lo arregló dándole a cada una de esas clases su propio repartidor.{historia §3.3.6, p. 26} [Tres partículas](caso:un-pool) que pasan por aquí le cuestan al gestor de memoria una sola petición.',
         ],
       },
     ],
@@ -253,7 +259,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 8 bytes ya son del programa y en ellos está lo que dejara el último que los usó. El `?` del dibujo no quiere decir que estén vacíos. Un byte tiene siempre algún valor, y lo que pasa es que nadie ha dicho cuál.',
+          'Los 8 bytes ya son del programa y en ellos está lo que dejara el último que los usó. El `?` del dibujo no quiere decir que estén vacíos, porque un byte tiene siempre algún valor. Lo que pasa es que nadie ha dicho cuál.',
           'La partícula todavía no existe, y [con su dirección](puntero/vacio) se puede hacer muy poco más que construirla.',
         ],
       },
@@ -329,7 +335,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Volver a destruir es un error que a veces no se ve',
         parrafos: [
-          'Después de llamar a mano al destructor, [un `delete` lo ejecuta otra vez](caso:destruir-dos-veces) sobre unos bytes en los que ya no hay nadie. Con dos `int` el programa sigue como si nada. Si dentro hubiera un `std::string`, el segundo intentaría devolver unas letras ya devueltas, y ahí se acabaría el programa.',
+          'Después de llamar a mano al destructor, [un `delete` lo ejecuta otra vez](caso:destruir-dos-veces) sobre unos bytes en los que ya no hay nadie. Con dos `int` el programa sigue como si nada. Con un `std::string` de más de quince letras, que son las que le caben dentro, el segundo intentaría devolver lo que ya devolvió el primero, y ahí se acabaría el programa.',
           'Lo que se ha destruido a mano se devuelve con `operator delete`, que solo libera.',
         ],
       },
@@ -376,7 +382,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El compilador deja escribir `p->x()`',
         parrafos: [
-          'Le basta con el tipo de `p`, que es `Particula*`. Ni GCC ni Clang avisan de que al otro lado no hay ninguna, ni siquiera con `-Wall -Wextra`, y la función lee [lo que hubiera en el sitio](sitio/antes) y lo da por bueno. Para la norma es comportamiento indefinido.{cpp23 §6.7.3, párr. 6.2, p. 65}',
+          'Le basta con el tipo de `p`, que es `Particula*`, y la función lee [lo que hubiera en el sitio](sitio/antes) y lo da por bueno. Para la norma es comportamiento indefinido.{cpp23 §6.7.3, párr. 6.2, p. 65}',
+          'Con bytes de `operator new`, ni GCC ni Clang avisan de que ahí no hay ninguna partícula, ni siquiera con `-Wall -Wextra`. Con los de `malloc`, GCC sí ve que se va a leer algo que nadie ha escrito.',
         ],
       },
       {
@@ -414,7 +421,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'A la dirección de una variable no se le pone `delete`',
         parrafos: [
-          'Con `&p` se tiene la dirección de [una partícula que es una variable](caso:una-variable), y mientras vive se usa como otra cualquiera. Pero su sitio no lo dio `new`, y `delete &p` es comportamiento indefinido.{cpp23 §7.6.2.9, párr. 2, p. 141} GCC avisa si ve las dos cosas juntas.',
+          'Con `&p` se tiene la dirección de [una partícula que es una variable](caso:una-variable), y mientras vive se usa como otra cualquiera, pero su sitio no lo dio `new` y `delete &p` es comportamiento indefinido.{cpp23 §7.6.2.9, párr. 2, p. 141} GCC avisa si ve las dos cosas juntas.',
         ],
       },
     ],

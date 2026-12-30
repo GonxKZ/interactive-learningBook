@@ -1,0 +1,14 @@
+{
+  "id": "inmutabilidad/perdida",
+  "titulo": "Un camino que cambia dentro de un conjunto",
+  "archivos": ["Perdida.java"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Meter un camino, alargarlo y buscarlo",
+      "orden": "javac Perdida.java && java Perdida",
+      "espera": { "clase": "exito", "salida": { "contiene": "¿está [3, 5, 8]? false" } }
+    }
+  ],
+  "determinista": true
+}

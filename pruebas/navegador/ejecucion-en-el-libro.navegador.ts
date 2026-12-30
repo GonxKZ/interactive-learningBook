@@ -77,20 +77,23 @@ test('el código de los programas llega al acercarse a uno, y un toque adelantad
   const espera = new Promise<void>((listo) => {
     soltar = listo;
   });
-  // El que define `es-ejecucion`, se llame como se llame al construir.
+  // El que define `es-ejecucion`, se llame como se llame al construir. Lo que se pide al abrir no se retiene: así, si está
+  // entre eso, la prueba lo dice, y no se queda esperando una página que no acaba de cargar.
+  let abierto = false;
   await page.route('**/_astro/*.js', async (ruta) => {
     const respuesta = await ruta.fetch();
     const texto = await respuesta.text();
     if (/define\(\s*["'`]es-ejecucion/u.test(texto)) {
       pedidos.push(ruta.request().url());
-      await espera;
+      if (abierto) await espera;
     }
     await ruta.fulfill({ response: respuesta, body: texto });
   });
   await page.goto(`${servidor.origen}/libro/errores-de-memoria/`);
   await expect(page.locator('[data-libro][data-abierto]')).toBeAttached();
   await page.waitForLoadState('networkidle');
-  expect(pedidos).toEqual([]);
+  expect(pedidos, 'lo que ejecuta los programas se ha pedido al abrir, sin ninguno cerca').toEqual([]);
+  abierto = true;
 
   const camara = page.locator('.hojas > .paginas > es-ejecucion', {
     has: page.locator('[data-elemento="ejemplo:errores-de-memoria/camara"]'),
@@ -105,6 +108,44 @@ test('el código de los programas llega al acercarse a uno, y un toque adelantad
   soltar();
   await expect(camara).toHaveClass(/con-vida/u);
   await expect(camara.locator('[data-frase] .ej-paso-linea')).toHaveText('línea 31', { timeout: 20_000 });
+});
+
+test('quien vuelve con la dirección a la página del dibujo lo encuentra en marcha', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // En un teléfono, el listado de este programa ocupa tres páginas y el dibujo va en la cuarta.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const abierto = page.locator('[data-libro][data-abierto]');
+  await page.goto(`${servidor.origen}/libro/errores-de-memoria/`);
+  await expect(abierto).toBeAttached();
+  const programa = page.locator('.hojas > .paginas > es-ejecucion').first();
+  const dibujo = programa.locator('.ej-lamina');
+  const letras = () =>
+    page.locator('es-ejecucion').evaluateAll((todos) => todos.map((uno) => uno.textContent.length));
+  const dormidos = await letras();
+  await dibujo.evaluate((lamina) => {
+    lamina.id ||= 'el-dibujo';
+    location.hash = lamina.id;
+  });
+  await expect(dibujo).toBeInViewport();
+  await expect(programa).toHaveClass(/con-vida/u);
+  expect(
+    await letras(),
+    'la dirección de una página cuenta letras, y al despertar no cambia ninguna',
+  ).toEqual(dormidos);
+  // Al pasar la hoja y volver, la dirección es la de la página, como cuando se llega leyendo.
+  await page.keyboard.press('ArrowRight');
+  await expect(dibujo).not.toBeInViewport();
+  await page.keyboard.press('ArrowLeft');
+  await expect(dibujo).toBeInViewport();
+  const direccion = page.url();
+
+  await page.goto('about:blank');
+  await page.goto(direccion);
+  await expect(abierto).toBeAttached();
+  await expect(dibujo).toBeInViewport();
+  await expect(programa).toHaveClass(/con-vida/u);
+  await expect(programa.locator('[data-tirador]')).toBeEnabled();
 });
 
 /** Lo que se sale de su sitio en alguno de los pasos de una ejecución. */

@@ -197,15 +197,35 @@ const lamina: Lamina = {
       id: 'de-la-pregunta-a-las-gracias',
       titulo: 'De la pregunta a las gracias',
       pasos: [
-        { pieza: 'norte/pregunta', texto: 'Marca 1. Se sube por el hilo del norte.' },
-        { pieza: 'norte/envio', texto: 'Marca 2. De aquí sale el mensaje que va al sur.' },
-        { pieza: 'sur/llegada', texto: 'Marca 3. Se sube por el hilo del sur.' },
-        { pieza: 'sur/envio', texto: 'Marca 5. Otro mensaje, ahora al este.' },
-        { pieza: 'este/llegada', texto: 'Marca 6. Se sube por el del este.' },
+        { pieza: 'norte/pregunta', texto: 'El contador del norte estaba en cero. La pregunta es el 1.' },
+        {
+          pieza: 'norte/envio',
+          texto: 'Mandar la copia cuenta como otro suceso, el 2. El mensaje se lleva ese número.',
+        },
+        {
+          pieza: 'sur/llegada',
+          texto: 'En el sur no había pasado nada. El mensaje trae un 2, así que la llegada es el 3.',
+        },
+        { pieza: 'sur/envio', texto: 'Bea contesta en el 4 y su respuesta sale del 5, ahora hacia el este.' },
+        { pieza: 'este/llegada', texto: 'El este iba por el 1. Le llega un 5 y salta al 6.' },
         {
           pieza: 'este/gracias',
+          texto: 'Las gracias son el 7. Hay camino desde la pregunta, y el número ha subido en cada paso.',
+        },
+      ],
+    },
+    {
+      id: 'la-ha-leido',
+      titulo: '¿Ha leído Bea la pregunta?',
+      pasos: [
+        {
+          pieza: 'norte/pregunta',
+          texto: 'La pregunta tiene 1, 0, 0 y la respuesta, 2, 2, 0. En ninguna columna gana la pregunta.',
+        },
+        {
+          pieza: 'sur/respuesta',
           texto:
-            'Marca 7. Hay camino, así que la pregunta ocurre antes que las gracias, y la marca ha subido en cada paso.',
+            'Basta con la columna del norte. La pregunta fue lo primero que pasó allí, y Bea conoce dos cosas.',
         },
       ],
     },
@@ -215,7 +235,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'norte/errata',
-          texto: 'Marca 3. Es lo último del norte, y de aquí no sale ningún mensaje.',
+          texto: 'Es lo último del norte, y de aquí no sale ningún mensaje.',
         },
         {
           pieza: 'norte/envio',
@@ -224,7 +244,124 @@ const lamina: Lamina = {
         {
           pieza: 'sur/respuesta',
           texto:
-            'Está más arriba, en el 4, y no ha visto la errata. En los vectores se nota. La errata tiene más del norte, la respuesta tiene más del sur, y no hay manera de ordenarlos.',
+            'La errata gana en la columna del norte, 3 contra 2, y la respuesta en la del sur. Ninguna va antes.',
+        },
+      ],
+    },
+    {
+      id: 'corregir-antes-de-mandar',
+      titulo: 'Corregir antes de mandar',
+      pasos: [
+        {
+          pieza: 'norte/errata',
+          texto: 'Ana corrige y después manda la copia. La errata es ahora el 2 y el envío, el 3.',
+        },
+        {
+          pieza: 'sur/respuesta',
+          texto: 'Todo lo del sur sube un peldaño. Bea conoce tres cosas del norte, y la errata es una.',
+        },
+        {
+          pieza: 'norte/errata',
+          texto: 'La errata tiene 2, 0, 0 y la respuesta, 3, 2, 0. Ahora sí va antes.',
+        },
+      ],
+    },
+    {
+      id: 'se-corta-la-red',
+      titulo: 'Se corta la red entre el norte y el sur',
+      pasos: [
+        {
+          pieza: 'norte/envio',
+          texto: 'El mensaje sale con su 2 y se queda por el camino. En el norte no cambia nada.',
+        },
+        {
+          pieza: 'sur/respuesta',
+          texto:
+            'Bea no tiene a qué contestar y escribe otra cosa. Su contador estaba en cero, y lleva un 1.',
+        },
+        {
+          pieza: 'este/llegada',
+          texto: 'Lo de Bea llega al este y es el 3. En la columna del norte trae un cero.',
+        },
+        {
+          pieza: 'norte/pregunta',
+          texto: 'Entre la pregunta y las gracias ya no hay camino. Cada una gana en alguna columna.',
+        },
+      ],
+    },
+    {
+      id: 'se-para-el-sur',
+      titulo: 'Se para la máquina del sur',
+      pasos: [
+        {
+          pieza: 'sur/respuesta',
+          texto: 'Bea contesta y la máquina se apaga. El contador se queda en el 4, y su respuesta no sale.',
+        },
+        {
+          pieza: 'este/gracias',
+          texto: 'Al este no le llega nada. Caro escribe otra cosa y lleva un 2.',
+        },
+        {
+          pieza: 'sur/envio',
+          texto: 'Esta vez el sur funciona y se pierde el mensaje. En el este hay los mismos números.',
+        },
+      ],
+    },
+    {
+      id: 'ponerlos-en-fila',
+      titulo: 'Ponerlos todos en una fila',
+      pasos: [
+        {
+          pieza: 'este/foto',
+          texto: 'En el primer peldaño hay dos. Por orden alfabético, el este va antes que el norte.',
+        },
+        {
+          pieza: 'norte/errata',
+          texto: 'En el tercero también hay dos, y el norte va antes que el sur.',
+        },
+        {
+          pieza: 'este/gracias',
+          texto: 'Cualquiera que tenga los números saca esta misma fila sin preguntar a nadie.',
+        },
+        {
+          pieza: 'norte/pregunta',
+          texto: 'Con el norte por delante en los empates, la foto es la segunda. También vale.',
+        },
+      ],
+    },
+    {
+      id: 'una-llamada-de-telefono',
+      titulo: 'Caro llama a Bea por teléfono',
+      pasos: [
+        {
+          pieza: 'este/gracias',
+          texto: 'Caro da las gracias, llama a Bea y le dice que ya está resuelto.',
+        },
+        {
+          pieza: 'sur',
+          texto: 'Bea cierra la pregunta. El sur iba por el 5, así que es el 6, y las gracias eran el 7.',
+        },
+        {
+          pieza: 'este/gracias',
+          texto: 'Las columnas tampoco lo ven. Para el foro, ninguna de las dos va antes.',
+        },
+      ],
+    },
+    {
+      id: 'cortar-el-dibujo',
+      titulo: 'Lo que ha pasado y lo que no',
+      pasos: [
+        {
+          pieza: 'escalera',
+          texto: 'Se corta por detrás del tercer peldaño. Han pasado los cinco que están encendidos.',
+        },
+        {
+          pieza: 'sur/respuesta',
+          texto: 'La raya puede ir torcida. Esta vale, porque todo lo que ha llegado había salido antes.',
+        },
+        {
+          pieza: 'sur/llegada',
+          texto: 'La pregunta ha llegado al sur y en el norte no ha salido. Así no ha estado el foro nunca.',
         },
       ],
     },

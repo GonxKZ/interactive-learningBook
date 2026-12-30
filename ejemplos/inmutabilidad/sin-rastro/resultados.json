@@ -1,0 +1,42 @@
+{
+  "id": "inmutabilidad/sin-rastro",
+  "huella": "7d591e918e2a118d1296914bb3bdf36f32a4e43d65e0a42b26dea438fceb9ac7",
+  "huellas": {
+    "manifiesto": "9d4f921e581148fb3210eab3990acc0ea2bd1d9b79498ff07b9c38d95d7436cd",
+    "archivos": [
+      {
+        "nombre": "con/Notas.java",
+        "huella": "4bd5a8920865af3d88614896c14db2b54b68f55375864cc14ce98a2a43a5eea2"
+      },
+      {
+        "nombre": "sin/Notas.java",
+        "huella": "4347e06f2b05f22718b2f92ddb90f0f604b1cb4e3f32c578da0a47c45d3b72a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T08:57:32.636Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ordenar",
+      "orden": "java con/Notas.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[4, 5, 7, 8, 9]\n",
+      "errores": ""
+    },
+    {
+      "id": "comparar",
+      "orden": "javac con/Notas.java && javac sin/Notas.java && cmp con/Notas.class sin/Notas.class && echo iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iguales\n",
+      "errores": ""
+    }
+  ]
+}

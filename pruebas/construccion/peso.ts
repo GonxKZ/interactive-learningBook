@@ -1,5 +1,5 @@
 /** Cuánto código pide una página al abrirse: sus guiones, todo lo que importan y lo que lleva escrito dentro. */
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -18,14 +18,13 @@ export interface Pesada {
 
 const comprimido = (texto: string | Buffer): number => gzipSync(texto).length;
 
-/** La balanza de un sitio construido. Lo que ya ha pesado no lo vuelve a leer. */
+/** La balanza de un sitio construido. Lo que ya ha pesado no lo vuelve a leer, y se para si falta algo que pide la página. */
 export function balanza(dist: string): (html: string) => Pesada {
   const leidos = new Map<string, { readonly bytes: number; readonly pide: readonly string[] }>();
   const leer = (ruta: string) => {
     const antes = leidos.get(ruta);
     if (antes !== undefined) return antes;
-    const lugar = join(dist, ruta);
-    const texto = existsSync(lugar) ? readFileSync(lugar) : Buffer.alloc(0);
+    const texto = readFileSync(join(dist, ruta));
     const pide = [...texto.toString().matchAll(IMPORTA)].map(([, cual = '']) =>
       posix.resolve(posix.dirname(ruta), cual),
     );

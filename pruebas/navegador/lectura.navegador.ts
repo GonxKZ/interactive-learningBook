@@ -942,20 +942,45 @@ test('nada se sale de su página, tampoco con la letra al 200 %', async ({ page 
       const paginas = document.querySelector('.hojas > .paginas');
       const caja = document.querySelector('[data-libro]');
       if (paginas === null || caja === null) throw new Error('No hay libro');
-      const ancho = paginas.clientWidth / Number(getComputedStyle(caja).getPropertyValue('--hojas'));
+      const hojas = Number(getComputedStyle(caja).getPropertyValue('--hojas'));
+      const ancho = paginas.clientWidth / hojas;
       const origen = paginas.getBoundingClientRect().left - paginas.scrollLeft;
+      /** Los trozos de página por los que asoma algo: una lámina tapa las hojas de su relato que no se están leyendo. */
+      const marcosDe = (suyo: Element): readonly DOMRect[] => {
+        const marcos: DOMRect[] = [];
+        for (let uno: Element | null = suyo; uno !== null && uno !== paginas; uno = uno.parentElement)
+          if (getComputedStyle(uno).overflowX !== 'visible') marcos.push(uno.getBoundingClientRect());
+        return marcos;
+      };
       const textos = document.createTreeWalker(paginas, NodeFilter.SHOW_TEXT);
       const tramo = document.createRange();
       const fuera: string[] = [];
       while (textos.nextNode() !== null) {
-        if (textos.currentNode.textContent?.trim() === '') continue;
-        // Lo que solo se oye no ocupa sitio, y una fórmula que ni partida cabe se lleva con el dedo.
-        if (textos.currentNode.parentElement?.closest('.solo-lectores, .katex-display') !== null) continue;
-        tramo.selectNodeContents(textos.currentNode);
-        for (const { left, right, width, height } of tramo.getClientRects()) {
-          if (width < 2 || height < 2) continue;
-          const principio = Math.floor((left - origen) / ancho) * ancho;
-          if (right - origen > principio + ancho) fuera.push(textos.currentNode.textContent?.trim() ?? '');
+        const texto = textos.currentNode.textContent ?? '';
+        const suyo = textos.currentNode.parentElement;
+        // Una fórmula que ni partida cabe se lleva con el dedo.
+        if (suyo === null || texto.trim() === '' || suyo.closest('.katex-display') !== null) continue;
+        if (!suyo.checkVisibility({ visibilityProperty: true })) continue;
+        const marcos = marcosDe(suyo);
+        // Una lámina va de lado a lado del libro abierto.
+        const suSitio = suyo.closest('[data-caja="doble"]') === null ? ancho : ancho * hojas;
+        // Palabra a palabra: en un listado, los espacios del final de un renglón cuelgan de él, y no se ven.
+        for (const { 0: palabra, index } of texto.matchAll(/\S+/gu)) {
+          tramo.setStart(textos.currentNode, index);
+          tramo.setEnd(textos.currentNode, index + palabra.length);
+          for (const caja of tramo.getClientRects()) {
+            const [left, top] = [
+              Math.max(caja.left, ...marcos.map((marco) => marco.left)),
+              Math.max(caja.top, ...marcos.map((marco) => marco.top)),
+            ];
+            const [right, bottom] = [
+              Math.min(caja.right, ...marcos.map((marco) => marco.right)),
+              Math.min(caja.bottom, ...marcos.map((marco) => marco.bottom)),
+            ];
+            if (right - left < 2 || bottom - top < 2) continue;
+            const principio = Math.floor((left - origen) / suSitio) * suSitio;
+            if (right - origen > principio + suSitio) fuera.push(`«${palabra}», en «${texto.trim()}»`);
+          }
         }
       }
       return [document.documentElement.scrollWidth > innerWidth ? 'la ventana' : [], fuera].flat();

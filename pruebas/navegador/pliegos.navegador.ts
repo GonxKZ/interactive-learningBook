@@ -18,6 +18,8 @@ const VENTANAS = [
   { width: 1366, height: 768 },
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
+  // Un teléfono tumbado también abre el libro por dos páginas.
+  { width: 844, height: 390 },
   // Al volver a la primera, el libro queda como estaba.
   { width: 1366, height: 768 },
 ];

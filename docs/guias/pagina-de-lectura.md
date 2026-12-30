@@ -147,6 +147,8 @@ import { traerAlAcercarse } from '#ui/armazon/al-acercarse.ts';
 traerAlAcercarse('es-ejecucion', () => import('./cliente.ts'));
 ```
 
+El que ocupa varias páginas cuenta en todas, y fuera del libro no se espera a nada. Quien toca antes de que haya llegado el código no pierde el toque: se guarda el último, con el sitio donde se dio, y se repite en cuanto hay quien lo atienda, si no se ha pasado la hoja. Por eso el elemento tiene que estar listo al acabar su `connectedCallback`.
+
 Vale si el elemento mide lo mismo antes y después de despertar. Los Rayos X reparten sus renglones al hacerlo y cambian de alto, y por eso llegan con la página: si lo hicieran más tarde, se movería lo que se está leyendo. `pruebas/construccion/peso.prueba.ts` pesa los capítulos del libro recién construido y dice cuál se pasa y por qué archivos.
 
 Las pruebas están en `pruebas/navegador/lectura.navegador.ts`. Construyen un capítulo y lo hojean en Chrome de 320 a 1920 px, con la letra al 200 %, sin JavaScript, con teclado, con el dedo y arrastrando la hoja. `paginas.navegador.ts` recorre tres capítulos del libro y falla si algo cerrado cae en dos páginas, si al abrirlo se mueve la hoja o si la dirección de una página lleva a otra. `programas.navegador.ts` pone todas las disecciones en un capítulo y falla si a un programa le falta una línea, si su título se queda solo o si una llave no abraza su pieza.

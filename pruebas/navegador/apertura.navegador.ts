@@ -340,9 +340,12 @@ for (const letra of [125, 150, 200])
               return ancho > 1 && alto > 1 ? [`${una.que} y ${otra.que} se pisan`] : [];
             }),
           ),
+          // En una página muy baja no sale: su sitio es para el texto.
           ...[...document.querySelectorAll('.paginas .viaje__imagen')].flatMap((imagen) => {
             const { height } = imagen.getBoundingClientRect();
-            return height < 60 ? [`la imagen del viaje mide ${Math.round(height)} de alto`] : [];
+            return imagen.checkVisibility() && height < 60
+              ? [`la imagen del viaje mide ${Math.round(height)} de alto`]
+              : [];
           }),
         ];
       });

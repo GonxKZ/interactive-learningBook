@@ -1,291 +1,742 @@
 /**
- * Los 4 GiB de direcciones de un Cortex-M4, en 256 hojas.
- *
- * Cada hoja son 16 MiB. Se leen como una página: 16 renglones de 1 MiB, y dentro de un renglón las direcciones van
- * de izquierda a derecha. Todo está a esa escala: el bus privado es un renglón de una hoja y la SRAM de verdad, tres
- * dieciseisavos de otro. Solo se agrandan el puerto A, el VTOR y la MPU, que no llegarían a verse. Un acceso enciende
- * su hoja entera, que se ve por el canto con la pila cerrada, y pone una luz en su dirección exacta.
+ * Un Cortex-M4 pidiendo direcciones. Detrás, el mapa entero en una cajonera (`cajonera.ts`); delante, lo que hay de verdad
+ * en el chip, cada cosa con un hilo hasta las casillas en las que contesta, y el procesador, con un tablero para cada
+ * acceso y sus dos caminos. Lo que pasa en cada caso está en `casos.ts`.
  */
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { aliasDelBit, bitDelAlias } from '#dominio/cortex-m/mapa.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
+import { anchoDeLetra } from '#dominio/montaje/camara.ts';
+import { caja, conCamara, enCuesta, flechaConCodos, letra } from '#dominio/montaje/formas.ts';
+import type { Mas } from '#dominio/montaje/formas.ts';
+import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { bitDelAlias, enHexadecimal } from '#dominio/cortex-m/mapa.ts';
+import { PASOS, REPOSO } from './casos.ts';
+import type { Cifras, Destino, EstadoDelMapa, Tablero, Viaje } from './casos.ts';
+import {
+  alLado,
+  cajonAbierto,
+  cajonesDeAlias,
+  casillaEncendida,
+  donde,
+  MIB,
+  mueble,
+  sitioDe,
+  tapaDeLaCasilla,
+} from './cajonera.ts';
+import type { Cajon, Ocupado } from './cajonera.ts';
 
-export interface EstadoDelMapa {
-  /** La dirección que ha pedido el procesador, `'procesador'` si está con sus cuentas, o `null` si no ha empezado. */
-  readonly direccion: number | 'procesador' | null;
-}
+export { REPOSO };
 
-export const REPOSO: EstadoDelMapa = { direccion: null };
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<EstadoDelMapa>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<EstadoDelMapa>;
 
-const MIB = 2 ** 20;
-export const BYTES_DE_HOJA = 16 * MIB;
-const RENGLONES = BYTES_DE_HOJA / MIB;
-/** El lado de una hoja. Un renglón mide 1 de alto. */
-const LADO = 16;
-const GROSOR = 0.1;
-const PASO = 0.16;
+const KIB = 1024;
+/** Lo que sale un cajón que tiene algo dentro, y uno del que se está pidiendo una dirección. */
+const ENTORNADO = 0.9;
+const ABIERTO = 2.2;
 
-/** Dónde cae una dirección: en qué hoja, en qué renglón y a qué altura del renglón. */
-export function donde(direccion: number): V3 {
-  const hoja = Math.floor(direccion / BYTES_DE_HOJA);
-  const renglon = Math.floor(direccion / MIB) % RENGLONES;
-  const enElRenglon = (direccion % MIB) / MIB;
-  return [-LADO / 2 + enElRenglon * LADO, hoja * PASO, -LADO / 2 + renglon + 0.5];
-}
+/* ---- La mesa ---- */
 
-interface Region {
+const MESA = { alto: 0.4, delante: 15.4, detras: 2.4, ancho: 54.2 } as const;
+/** Lo que se levanta cada fila, para que la de delante no le tape la letra. */
+const SOBRE = { nombre: 0.4, variable: 0.5, tecla: 0.15 } as const;
+/** El canto de delante de cada fila de fichas, y el eje de cada camino. */
+const FILAS = { nombre: 5.2, variable: 7.1, teclas: 8.6, valores: 10.2, suelo: 10.5 } as const;
+const CAMINOS = { sistema: 11.7, codigo: 14.2 } as const;
+
+interface Bloque {
   readonly pieza: string;
   readonly desde: number;
-  readonly hojas: number;
-  readonly tono: number;
+  readonly hasta: number;
+}
+const BLOQUES = {
+  flash: { pieza: 'codigo/flash', desde: -26.8, hasta: -18.2 },
+  sram: { pieza: 'sram/memoria', desde: -17.6, hasta: -7 },
+  puerto: { pieza: 'perifericos/puerto-a', desde: -6.4, hasta: 4.2 },
+  procesador: { pieza: 'procesador', desde: 7.1, hasta: 26.8 },
+} as const satisfies Readonly<Record<string, Bloque>>;
+
+const mitad = ({ desde, hasta }: Bloque): number => (desde + hasta) / 2;
+
+interface Ficha extends Mas {
+  readonly renglones: readonly string[];
+  readonly ancho: number;
+  readonly cuerpo?: number;
+  readonly material?: Material;
+  readonly alza?: number;
 }
 
-/** Las siete regiones, en hojas. El bus privado y lo del fabricante comparten la 224, y esa va aparte. */
-export const REGIONES: readonly Region[] = [
-  { pieza: 'codigo', desde: 0, hojas: 32, tono: 0 },
-  { pieza: 'sram', desde: 32, hojas: 32, tono: -0.4 },
-  { pieza: 'perifericos', desde: 64, hojas: 32, tono: 0 },
-  { pieza: 'ram-externa', desde: 96, hojas: 64, tono: -0.4 },
-  { pieza: 'dispositivos-externos', desde: 160, hojas: 64, tono: 0 },
-  { pieza: 'fabricante', desde: 225, hojas: 31, tono: 0 },
-];
-const HOJA_DEL_BUS = 224;
-
-/** Aire entre dos regiones al separarlas. */
-const HUECO = 3;
-const subir = (region: number): V3 => [0, region * HUECO, 0];
-const regionDe = (hoja: number): number => {
-  const i = REGIONES.findIndex(({ desde, hojas }) => hoja >= desde && hoja < desde + hojas);
-  return i === -1 ? REGIONES.length - 1 : i;
-};
-
-const hojas: readonly Solido[] = REGIONES.map(({ pieza, desde, hojas: cuantas, tono }, i) => ({
-  id: `hojas-${pieza}`,
-  pieza,
-  forma: 'caja',
-  en: [0, desde * PASO, 0],
-  mide: [LADO, GROSOR, LADO],
-  material: 'papel',
-  tono,
-  aparte: subir(pieza === 'fabricante' ? i + 1 : i),
-  turno: 1 - i / REGIONES.length,
-  copias: { cuantas: [1, cuantas, 1], paso: [1, PASO, 1] },
-}));
-
-interface Zona {
-  readonly id: string;
-  readonly pieza: string;
-  readonly desde: number;
-  /** Cuánto ocupa a lo ancho y a lo alto, en unidades del dibujo. */
-  readonly mide: readonly [ancho: number, alto: number];
-  readonly material: Solido['material'];
-  /** Cuánto sale de la hoja al despiezar, para que se lea debajo. */
-  readonly sale: number;
-  readonly encima?: number;
+const RENGLON = 1.25;
+/** El cuerpo de los nombres, que son lo que está más lejos de quien mira. */
+const DE_NOMBRE = 1.05;
+/** Una ficha echada hacia atrás, para que su letra se lea desde donde se mira. `z` es el de su canto de delante. */
+function ficha(
+  id: string,
+  pieza: string,
+  x: number,
+  z: number,
+  { renglones, ancho, cuerpo = 1, material = 'papel', alza = 0, ...mas }: Ficha,
+): Solido {
+  const fondo = (renglones.length * RENGLON + 0.6) * cuerpo;
+  return enCuesta(
+    caja(id, pieza, [x, MESA.alto + alza, z], [ancho, 0.22, fondo], material, {
+      ...mas,
+      impresos: renglones.flatMap((texto, i) =>
+        texto === '' ? [] : [letra(texto, cuerpo, [0, (i - (renglones.length - 1) / 2) * RENGLON * cuerpo])],
+      ),
+    }),
+  );
 }
 
-/** Lo que hay que mover algo hacia delante para que salga entero de debajo de su región. */
-const FUERA = LADO + 1.5;
-
-/** Un trozo de una hoja. Las que están a escala dan su tamaño en bytes. */
-function zona({ id, pieza, desde, mide: [ancho, alto], material, sale, encima = 0 }: Zona): Solido {
-  const [x, y, z] = donde(desde);
-  const [dx, dy, dz] = subir(regionDe(Math.floor(desde / BYTES_DE_HOJA)));
-  return {
-    id,
+const suelo = ({ pieza, desde, hasta }: Bloque, hastaZ: number, material: Material): Solido =>
+  caja(
+    `${pieza}/suelo`,
     pieza,
-    forma: 'caja',
-    en: [x + ancho / 2, y + GROSOR + encima, z - 0.5 + alto / 2],
-    mide: [ancho, 0.04, alto],
+    [(desde + hasta) / 2, 0.15, (MESA.detras + hastaZ) / 2],
+    [hasta - desde, 0.3, hastaZ - MESA.detras],
     material,
-    aparte: [dx, dy, dz + sale],
-    turno: 0,
-  };
-}
-const renglones = (bytes: number): readonly [number, number] =>
-  bytes < MIB ? [(bytes / MIB) * LADO, 1] : [LADO, bytes / MIB];
+  );
 
-const HOJAS_DE_UN_ALIAS = (32 * MIB) / BYTES_DE_HOJA;
-const alias = (region: 'sram' | 'perifericos', desde: number): Solido => {
-  const [x, y, z] = donde(desde);
-  const [dx, dy, dz] = subir(regionDe(Math.floor(desde / BYTES_DE_HOJA)));
-  return {
-    id: `alias-${region}`,
-    pieza: `${region}/alias`,
-    forma: 'caja',
-    en: [x + LADO / 2, y + 0.02, z - 0.5 + LADO / 2],
-    mide: [LADO + 0.4, GROSOR, LADO + 0.4],
-    material: 'carton',
-    tono: 0.3,
-    aparte: [dx - FUERA, dy, dz],
-    turno: 0,
-    copias: { cuantas: [1, HOJAS_DE_UN_ALIAS, 1], paso: [1, PASO, 1] },
-  };
+/**
+ * Lo que se acerca cada cosa al sacarla. Se mira desde arriba, así que lo que sube tapa lo que tiene detrás, y por eso las
+ * filas de delante salen hacia quien mira más que hacia arriba.
+ */
+const FUERA = { aparte: [0, 2.4, 1.6], turno: 0.3 } as const;
+const FUERA_LA_FILA = { aparte: [0, 1.2, 1.5], turno: 0.3 } as const;
+/** Las teclas tienen otra fila delante, y se levantan casi en su sitio. */
+const FUERA_LAS_TECLAS = { aparte: [0, 0.6, 0.45], turno: 0.3 } as const;
+/** Lo que se está usando se enciende, y vuelve a ser de papel al acabar. */
+const siSeUsa = (usada: boolean, material: Material = 'papel'): Pick<Ficha, 'material' | 'luz'> => ({
+  material: usada ? 'dato' : material,
+  luz: usada ? 1 : 0,
+});
+
+/* ---- Las memorias y el puerto ---- */
+
+interface Chip {
+  readonly flash: readonly string[];
+  readonly sram: readonly string[];
+  readonly periferico: readonly string[];
+  /** Lo que ocupa en el mapa. */
+  readonly ocupa: readonly Ocupado[];
+}
+
+const silicio = (id: string, pieza: string, desde: number, bytes: number): Ocupado => ({
+  id: `mapa/${id}`,
+  pieza,
+  desde,
+  bytes,
+  material: 'silicio',
+});
+
+const CHIPS: Readonly<Record<EstadoDelMapa['chip'], Chip>> = {
+  STM32F429: {
+    flash: ['flash 2 MiB', '0x08000000'],
+    sram: ['SRAM 192 KiB', '0x20000000'],
+    periferico: ['puerto A', '0x40020000'],
+    ocupa: [
+      { ...silicio('repetida', 'codigo/flash', 0, 2 * MIB), material: 'vidrio' },
+      silicio('flash', 'codigo/flash', 0x08000000, 2 * MIB),
+      silicio('sram', 'sram/memoria', 0x20000000, 192 * KIB),
+      silicio('puerto-a', 'perifericos/puerto-a', 0x40020000, KIB),
+    ],
+  },
+  LM3S8962: {
+    flash: ['flash 256 KiB', '0x00000000'],
+    sram: ['SRAM 64 KiB', '0x20000000'],
+    periferico: ['sus puertos', ''],
+    ocupa: [
+      silicio('flash', 'codigo/flash', 0, 256 * KIB),
+      silicio('sram', 'sram/memoria', 0x20000000, 64 * KIB),
+    ],
+  },
 };
 
-const FIJOS: readonly Solido[] = [
-  ...hojas,
-  zona({
-    id: 'flash',
-    pieza: 'codigo/flash',
-    desde: 0x08000000,
-    mide: renglones(2 * MIB),
-    material: 'silicio',
-    sale: FUERA + 1,
-  }),
-  zona({
-    id: 'bits',
-    pieza: 'sram/bits',
-    desde: 0x20000000,
-    mide: renglones(MIB),
-    material: 'carton',
-    sale: FUERA,
-  }),
-  zona({
-    id: 'memoria',
-    pieza: 'sram/memoria',
-    desde: 0x20000000,
-    mide: renglones(192 * 1024),
-    material: 'silicio',
-    sale: FUERA,
-    encima: 0.04,
-  }),
-  alias('sram', 0x22000000),
-  zona({
-    id: 'puerto-a',
-    pieza: 'perifericos/puerto-a',
-    desde: 0x40020000,
-    mide: [0.5, 1],
-    material: 'silicio',
-    sale: FUERA,
-  }),
-  alias('perifericos', 0x42000000),
-  {
-    id: 'hoja-compartida',
-    pieza: 'fabricante',
-    forma: 'caja',
-    en: [0, HOJA_DEL_BUS * PASO, 0.5],
-    mide: [LADO, GROSOR, LADO - 1],
-    material: 'papel',
-    aparte: subir(REGIONES.length),
-    turno: 0.15,
-  },
-  {
-    id: 'bus-privado',
-    pieza: 'bus-privado',
-    forma: 'caja',
-    en: [0, HOJA_DEL_BUS * PASO, -LADO / 2 + 0.5],
-    mide: [LADO, GROSOR, 1],
-    material: 'silicio',
-    aparte: subir(REGIONES.length - 1),
-    turno: 0.15,
-  },
-  ...(
-    [
-      ['vtor', 0xe000ed08, 0],
-      ['mpu', 0xe000ed90, 0.6],
-    ] as const
-  ).map(([nombre, direccion, aUnLado]): Solido => {
-    const [x, y, z] = donde(direccion);
-    return {
-      id: nombre,
-      pieza: `bus-privado/${nombre}`,
-      forma: 'caja',
-      en: [x + aUnLado, y + GROSOR, z],
-      mide: [0.4, 0.3, 0.7],
-      material: 'electrodo',
-      aparte: [0, (REGIONES.length - 1) * HUECO + 2, 0],
-      turno: 0,
-    };
-  }),
-];
+const usa = ({ viajes }: EstadoDelMapa, destino: Destino): boolean => viajes.some(({ a }) => a === destino);
 
-const PROCESADOR: V3 = [18, 0, 0];
-
-/** Las que son una hoja de papel o de cartón. Los trozos que llevan encima son más finos. */
-const HOJAS = FIJOS.filter((solido) => solido.forma === 'caja' && solido.mide[1] === GROSOR);
-
-/** Menos que el aire entre dos hojas y más que lo que sobresale un trozo de la suya. */
-const PEGADO = 0.05;
-
-/** Lo de más arriba que hay debajo de un punto. Al despiezar, lo que esté ahí va con ello. */
-function debajoDe([x, y, z]: V3, solidos: readonly Solido[]): Pick<Solido, 'pieza' | 'aparte' | 'turno'> {
-  const debajo = solidos.findLast((solido) => {
-    if (solido.forma !== 'caja') return false;
-    const { en, mide, copias } = solido;
-    const alto = mide[1] + ((copias?.cuantas[1] ?? 1) - 1) * PASO;
-    return (
-      Math.abs(x - en[0]) <= mide[0] / 2 &&
-      Math.abs(z - en[2]) <= mide[2] / 2 &&
-      en[1] <= y + PEGADO &&
-      y <= en[1] + alto + PEGADO
-    );
-  });
-  const { pieza, aparte = [0, 0, 0], turno = 0 } = debajo ?? {};
-  return { ...(pieza === undefined ? {} : { pieza }), aparte, turno };
-}
-
-/** Lo que enciende una dirección: su hoja, que asoma por los cuatro lados, y su sitio exacto en ella. */
-function acceso(direccion: number, i: number): readonly Solido[] {
-  const [x, y, z] = donde(direccion);
-  const en: V3 = [x, y + GROSOR, z];
+function flash(estado: EstadoDelMapa): readonly Solido[] {
+  const { pieza } = BLOQUES.flash;
+  const x = mitad(BLOQUES.flash);
   return [
-    {
-      id: `hoja-${i}`,
-      ...debajoDe(en, HOJAS),
-      forma: 'caja',
-      en: [0, y, 0],
-      mide: [LADO + 0.6, GROSOR, LADO + 0.6],
-      material: 'papel',
-      luz: 1,
-    },
-    {
-      id: `acceso-${i}`,
-      ...debajoDe(en, FIJOS),
-      forma: 'esfera',
-      en,
-      mide: [0.5, 0.5, 0.5],
-      material: 'dato',
-      luz: 1,
-    },
+    suelo(BLOQUES.flash, FILAS.suelo, 'silicio'),
+    ficha('flash/nombre', pieza, x, FILAS.nombre, {
+      renglones: CHIPS[estado.chip].flash,
+      ancho: 8.4,
+      cuerpo: DE_NOMBRE,
+      alza: SOBRE.nombre,
+      ...FUERA,
+    }),
+    ficha('flash/tabla', pieza, x, FILAS.variable + 0.4, {
+      renglones: ['tabla'],
+      ancho: 6.4,
+      ...siSeUsa(usa(estado, 'tabla')),
+      ...FUERA,
+    }),
+    ficha('flash/programa', pieza, x, FILAS.valores - 0.2, {
+      renglones: ['programa'],
+      ancho: 6.4,
+      ...siSeUsa(usa(estado, 'programa')),
+      ...FUERA,
+    }),
   ];
 }
 
-/** Las direcciones que enciende un acceso: la suya y, si es el alias de un bit, la de la palabra de ese bit. */
-export function encendidas({ direccion }: EstadoDelMapa): readonly number[] {
-  if (typeof direccion !== 'number') return [];
-  const suyo = bitDelAlias(direccion);
-  return suyo === null ? [direccion] : [direccion, suyo.direccion];
+const BIT = 1.26;
+const xDelBit = (bit: number): number => mitad(BLOQUES.sram) + (3.5 - bit) * BIT;
+
+function sram(estado: EstadoDelMapa): readonly Solido[] {
+  const { pieza } = BLOQUES.sram;
+  const { chip, enLaSram, bits, tecla, mpu } = estado;
+  const x = mitad(BLOQUES.sram);
+  return [
+    suelo(BLOQUES.sram, FILAS.suelo, 'silicio'),
+    ficha('sram/nombre', pieza, x, FILAS.nombre, {
+      renglones: CHIPS[chip].sram,
+      ancho: 8.8,
+      cuerpo: DE_NOMBRE,
+      alza: SOBRE.nombre,
+      ...FUERA,
+    }),
+    ficha('sram/variable', pieza, x, FILAS.variable, {
+      renglones: [enLaSram],
+      ancho: 8.6,
+      alza: SOBRE.variable,
+      ...siSeUsa(usa(estado, 'variables')),
+      ...FUERA,
+    }),
+    ...(mpu === 'guarda pasos'
+      ? [
+          caja(
+            'sram/variable/marco',
+            'bus-privado/mpu',
+            [x, 0.32, FILAS.variable - 0.7],
+            [9.6, 0.4, 2],
+            'cobre',
+            FUERA,
+          ),
+        ]
+      : []),
+    ...Array.from({ length: 8 }, (_, bit): readonly Solido[] => [
+      ficha(`sram/tecla/${String(bit)}`, 'sram/alias', xDelBit(bit), FILAS.teclas, {
+        renglones: [String(bit)],
+        ancho: 1.14,
+        cuerpo: 1,
+        tono: 0.15,
+        alza: tecla === bit ? -0.15 : SOBRE.tecla,
+        ...siSeUsa(tecla === bit, 'carton'),
+        ...FUERA_LAS_TECLAS,
+      }),
+      ficha(`sram/bit/${String(bit)}`, 'sram/bits', xDelBit(bit), FILAS.valores, {
+        renglones: [((bits >> bit) & 1) === 1 ? '1' : '0'],
+        ancho: 1.14,
+        ...siSeUsa(((bits >> bit) & 1) === 1),
+        ...FUERA_LA_FILA,
+      }),
+    ]).flat(),
+  ];
 }
 
-export const montaje = (estado: EstadoDelMapa): Montaje => ({
-  metros: 1e-3,
-  pose: { mira: [-2, 30, 0], distancia: 158, grados: -32, altura: 22 },
-  solidos: [
-    ...FIJOS,
-    {
-      id: 'procesador',
-      pieza: 'procesador',
-      forma: 'caja',
-      en: PROCESADOR,
-      mide: [5, 1, 5],
-      material: 'silicio',
-      luz: estado.direccion === 'procesador' ? 1 : 0,
-      impresos: [{ texto: 'Cortex-M4', en: [0, 0], cuerpo: 0.7, tinta: 'claro' }],
-    },
-    ...encendidas(estado).flatMap(acceso),
-  ],
-});
+const PATA = 0.63;
+const xDeLaPata = (pata: number): number => mitad(BLOQUES.puerto) + (7.5 - pata) * PATA;
 
-/** Los dos recorridos de la lámina, dirección a dirección. */
-export const RECORRIDOS = {
-  'una-suma-de-una-variable': [0x08000100, 0x20000000, 0x08000102, 'procesador', 0x20000000],
-  'encender-una-pata': ['procesador', aliasDelBit(0x40020014, 5), 0x40020014],
-} as const;
+function puerto({ chip, patas, teclaDelPuerto, conReloj }: EstadoDelMapa): readonly Solido[] {
+  const { pieza } = BLOQUES.puerto;
+  return [
+    suelo(BLOQUES.puerto, FILAS.suelo, conReloj ? 'aluminio' : 'resina'),
+    ficha('puerto/nombre', pieza, mitad(BLOQUES.puerto), FILAS.nombre, {
+      renglones: conReloj ? CHIPS[chip].periferico : ['puerto A', 'sin reloj'],
+      ancho: 8.4,
+      cuerpo: DE_NOMBRE,
+      alza: SOBRE.nombre,
+      ...FUERA,
+    }),
+    ...Array.from({ length: 16 }, (_, pata): readonly Solido[] => {
+      const puesta = patas.includes(pata);
+      const pulsada = teclaDelPuerto === pata;
+      return [
+        ficha(`puerto/tecla/${String(pata)}`, 'perifericos/alias', xDeLaPata(pata), FILAS.variable, {
+          renglones: [''],
+          ancho: 0.52,
+          cuerpo: 0.6,
+          tono: 0.15,
+          alza: pulsada ? -0.05 : SOBRE.tecla,
+          ...siSeUsa(pulsada, 'carton'),
+          ...FUERA_LAS_TECLAS,
+        }),
+        {
+          id: `puerto/pata/${String(pata)}`,
+          pieza,
+          forma: 'cilindro',
+          en: [xDeLaPata(pata), 0.3, FILAS.variable + 0.85],
+          mide: [0.48, puesta ? 1.1 : 0.55, 0.48],
+          ...{ material: puesta ? 'dato' : 'vidrio', luz: puesta ? 1 : 0 },
+          ...FUERA_LA_FILA,
+        },
+      ];
+    }).flat(),
+    ...patas.map((pata): Solido =>
+      ficha(`puerto/numero/${String(pata)}`, pieza, xDeLaPata(pata), FILAS.valores, {
+        renglones: [String(pata)],
+        ancho: pata > 9 ? 1.7 : 1.1,
+        ...FUERA_LA_FILA,
+      }),
+    ),
+  ];
+}
 
-/** Cómo está en el paso `paso`, contado desde 0, de un recorrido de la lámina. */
-export function estadoDelPaso(recorrido: string, paso: number): EstadoDelMapa {
-  const pasos = Object.entries(RECORRIDOS).find(([id]) => id === recorrido)?.[1];
-  const direccion = pasos?.[paso];
-  if (direccion === undefined) throw new RangeError(`El mapa no tiene el paso ${paso} de «${recorrido}»`);
-  return { direccion };
+/* ---- El procesador ---- */
+
+const COLUMNAS = { titulo: 11.55, prefijo: 16.7, cifra: 18.2 } as const;
+const PASO_DE_CIFRA = 1.13;
+const ZETAS = { dentro: FILAS.nombre, dato: 9.6, instruccion: 14.2 } as const;
+
+const mirada = (cifras: Cifras | undefined, cual: number): boolean =>
+  cifras === 'resto' ? cual > 2 : cifras === cual + 1;
+
+function tablero(
+  cual: 'dato' | 'instruccion',
+  { titulo, dice, direccion, cifras, mal = false }: Tablero,
+): readonly Solido[] {
+  const z = ZETAS[cual];
+  const pone = direccion === null ? '' : enHexadecimal(direccion).slice(2);
+  const id = `procesador/${cual}`;
+  return [
+    ficha(`${id}/titulo`, 'procesador', COLUMNAS.titulo, z, {
+      renglones: [titulo, dice],
+      ancho: 8.4,
+      material: mal ? 'cobre' : 'papel',
+      ...FUERA_LA_FILA,
+    }),
+    ficha(`${id}/0x`, 'procesador', COLUMNAS.prefijo, z, {
+      renglones: ['0x'],
+      ancho: 1.65,
+      cuerpo: 1.6,
+      tono: -0.2,
+      ...FUERA_LA_FILA,
+    }),
+    ...Array.from({ length: 8 }, (_, i): Solido =>
+      ficha(`${id}/cifra/${String(i)}`, 'procesador', COLUMNAS.cifra + i * PASO_DE_CIFRA, z, {
+        renglones: [pone.charAt(i)],
+        ancho: 1.06,
+        cuerpo: 1.6,
+        alza: mirada(cifras, i) ? 0.8 : 0,
+        ...siSeUsa(mirada(cifras, i)),
+        ...FUERA_LA_FILA,
+      }),
+    ),
+  ];
+}
+
+const PUERTAS = { x: 4.7, ancho: 5, barrera: 1.9 } as const;
+
+function puertas({ cerrada, viajes, mpu }: EstadoDelMapa): readonly Solido[] {
+  const quien = mpu === 'apagada' ? 'procesador' : 'bus-privado/mpu';
+  return (['sistema', 'codigo'] as const).flatMap((cual): readonly Solido[] => {
+    const z = CAMINOS[cual];
+    const usada = viajes.some(({ por, de }) => por === cual && de === undefined);
+    return [
+      ficha(`puerta/${cual}`, 'procesador', PUERTAS.x, z + 0.8, {
+        renglones: [cual === 'codigo' ? 'código' : 'sistema'],
+        ancho: PUERTAS.ancho,
+        alza: 0.5,
+        ...siSeUsa(usada, cerrada === cual ? 'cobre' : 'aluminio'),
+        ...FUERA_LA_FILA,
+      }),
+      ...(cerrada === cual
+        ? [
+            caja(
+              `puerta/${cual}/barrera`,
+              quien,
+              [PUERTAS.barrera, 0.3, z],
+              [0.35, 2.4, 1.7],
+              'cobre',
+              FUERA_LA_FILA,
+            ),
+          ]
+        : []),
+    ];
+  });
+}
+
+/** Los circuitos que el procesador lleva dentro: la MPU, el VTOR y los registros en los que apunta los fallos. */
+function porDentro({ cerrada, vtor, guardado, mpu, dato }: EstadoDelMapa): readonly Solido[] {
+  const z = ZETAS.dentro;
+  const escribe = (desde: number, hasta: number): boolean =>
+    cerrada === null && dato.direccion !== null && dato.direccion >= desde && dato.direccion <= hasta;
+  return [
+    caja('dentro/suelo', 'bus-privado', [16.95, 0.3, 3.85], [19.3, 0.16, 3], 'aluminio', FUERA),
+    ficha('dentro/mpu', 'bus-privado/mpu', 10.6, z, {
+      renglones: ['MPU', mpu],
+      ancho: 6.2 + (mpu === 'guarda pasos' ? 1.3 : 0),
+      cuerpo: DE_NOMBRE,
+      ...siSeUsa(escribe(0xe000ed90, 0xe000eda3), mpu === 'apagada' ? 'papel' : 'cobre'),
+      ...FUERA,
+    }),
+    ficha('dentro/vtor', 'bus-privado/vtor', 18, z, {
+      renglones: ['VTOR', enHexadecimal(vtor)],
+      ancho: 6.9,
+      cuerpo: DE_NOMBRE,
+      ...siSeUsa(escribe(0xe000ed08, 0xe000ed0b)),
+      ...FUERA,
+    }),
+    ...(guardado === null
+      ? []
+      : [
+          ficha('dentro/guardado', 'bus-privado', 25, z, {
+            renglones: guardado,
+            ancho: 6.9,
+            cuerpo: DE_NOMBRE,
+            material: 'cobre',
+            ...FUERA,
+          }),
+        ]),
+    ...(cerrada === 'dentro'
+      ? [caja('dentro/barrera', 'bus-privado', [16.95, 0.3, 5.75], [19.3, 1.05, 0.4], 'cobre', FUERA)]
+      : []),
+  ];
+}
+
+/* ---- Los caminos ---- */
+
+/** Donde empieza un viaje, los codos por los que se sube a cada memoria y la altura a la que va. */
+const PUERTA = 2.1;
+const SUBE = { codigo: -20.4, sistema: -14.7, puerto: -5.6, fuera: -2 } as const;
+const Y = 0.75;
+/** El DMA, que sale al camino sin pasar por ninguna puerta. */
+const DMA = { x: 5.65, z: 9 } as const;
+
+/** Los puntos por los que va un viaje, de quien lo empieza a quien contesta. */
+function ruta({ por, a, de }: Viaje, { tecla, teclaDelPuerto }: EstadoDelMapa): readonly V3[] {
+  const z = CAMINOS[por];
+  const sale: readonly V3[] =
+    de === 'dma'
+      ? [
+          [DMA.x, Y, DMA.z + 0.2],
+          [DMA.x, Y, z],
+        ]
+      : [[PUERTA, Y, z]];
+  const llega = (x: number, hasta: number): readonly V3[] => [...sale, [x, Y, z], [x, Y, hasta]];
+  switch (a) {
+    case 'tabla':
+      return llega(SUBE.codigo + 0.9, FILAS.variable + 0.5);
+    case 'programa':
+      return llega(SUBE.codigo, FILAS.valores + 0.1);
+    case 'variables':
+      return llega(-17.2, FILAS.variable + 0.2);
+    case 'tecla':
+      return llega(xDelBit(tecla ?? 0), FILAS.valores + 0.3);
+    case 'bits':
+      return llega(SUBE.sistema, FILAS.valores + 0.3);
+    case 'puerto-a':
+      return llega(
+        teclaDelPuerto === null ? SUBE.puerto : xDeLaPata(teclaDelPuerto),
+        teclaDelPuerto === null ? FILAS.suelo : FILAS.teclas + 0.3,
+      );
+    case 'fuera':
+      return [...sale, [SUBE.fuera, Y, z], [SUBE.fuera, 2.2, CAMINOS.codigo], [SUBE.fuera, Y, 16.9]];
+    case 'nadie':
+      return [...sale, [por === 'codigo' ? SUBE.codigo : -17.2, Y, z]];
+  }
+}
+
+const tira = (id: string, pieza: string, [x0, z0]: [number, number], [x1, z1]: [number, number]): Solido =>
+  caja(
+    id,
+    pieza,
+    [(x0 + x1) / 2, 0.3, (z0 + z1) / 2],
+    [Math.abs(x1 - x0) + 1, 0.12, Math.abs(z1 - z0) + 1],
+    'cobre',
+    { aparte: [0, 0.4, 0.6], turno: 0.5 },
+  );
+
+/** Lo que lleva un viaje, en una vagoneta. Va cerca de donde se carga, donde no tape lo que hay detrás. */
+function vagoneta(id: string, { por, a, lleva }: Viaje): readonly Solido[] {
+  if (lleva === '') return [];
+  const ancho = anchoDeLetra(lleva, 1) + 1;
+  const x = por === 'codigo' ? -13.5 : a === 'puerto-a' || a === 'fuera' ? 1.5 - ancho / 2 : -5.5 + ancho / 2;
+  return [
+    ficha(`${id}/lleva`, por === 'codigo' ? 'codigo' : 'sram', x, CAMINOS[por] + 0.8, {
+      renglones: [lleva],
+      ancho,
+      alza: 0.5,
+      ...siSeUsa(true),
+    }),
+  ];
+}
+
+function caminos(estado: EstadoDelMapa): readonly Solido[] {
+  const { viajes, espera, dma } = estado;
+  return [
+    tira('camino/codigo', 'codigo', [SUBE.codigo, CAMINOS.codigo], [6.6, CAMINOS.codigo]),
+    tira(
+      'camino/codigo/flash',
+      'codigo',
+      [SUBE.codigo, FILAS.suelo + 0.4],
+      [SUBE.codigo, CAMINOS.codigo - 1],
+    ),
+    tira('camino/sistema', 'sram', [-17, CAMINOS.sistema], [6.6, CAMINOS.sistema]),
+    ...viajes.flatMap((uno, i): readonly Solido[] => {
+      const id = `viaje/${String(i)}`;
+      const puntos = ruta(uno, estado);
+      return [
+        ...flechaConCodos(
+          id,
+          uno.por === 'codigo' ? 'codigo' : 'sram',
+          uno.vuelve ? puntos.toReversed() : puntos,
+          {
+            radio: 0.17,
+            material: 'dato',
+          },
+        ),
+        ...vagoneta(id, uno),
+      ];
+    }),
+    ...(espera === null
+      ? []
+      : [
+          ficha('espera', 'codigo', -0.4, CAMINOS.sistema + 0.8, {
+            renglones: [espera],
+            ancho: 4.8,
+            alza: 0.5,
+          }),
+        ]),
+    ...(dma
+      ? [ficha('dma', 'perifericos', DMA.x, DMA.z, { renglones: ['DMA'], ancho: 2.5, material: 'aluminio' })]
+      : []),
+  ];
+}
+
+/* ---- Lo de fuera ---- */
+
+const DE_FUERA = {
+  memoria: {
+    pieza: 'ram-externa',
+    nombre: 'memoria',
+    material: 'silicio',
+    desde: 0x60000000,
+    baja: [
+      [-6.7, 2.8, 2.6],
+      [-6.7, 1, 17.2],
+    ],
+  },
+  pantalla: {
+    pieza: 'dispositivos-externos',
+    nombre: 'pantalla',
+    material: 'aluminio',
+    desde: 0xa0000000,
+    baja: [
+      [5.65, 2.8, 2.6],
+      [5.65, 1, 10.7],
+      [1.9, 1, 10.7],
+      [1.9, 1, 17.2],
+    ],
+  },
+} as const satisfies Readonly<
+  Record<
+    NonNullable<EstadoDelMapa['fuera']>['que'],
+    { pieza: string; nombre: string; material: Material; desde: number; baja: readonly V3[] }
+  >
+>;
+
+function deFuera({ fuera }: EstadoDelMapa): readonly Solido[] {
+  if (fuera === null) return [];
+  const { pieza, nombre, material } = DE_FUERA[fuera.que];
+  return [
+    caja('fuera/placa', pieza, [SUBE.fuera, -0.3, 18.4], [11, 0.6, 3.6], material),
+    ficha('fuera/nombre', pieza, SUBE.fuera, 19.9, { renglones: [nombre, fuera.pone], ancho: 7.4 }),
+  ];
+}
+
+/* ---- El mapa ---- */
+
+const EN_CUALQUIERA = [
+  { ...silicio('bits', 'sram/bits', 0x20000000, MIB), material: 'carton' },
+  silicio('bus-privado', 'bus-privado', 0xe0000000, MIB),
+] as const satisfies readonly Ocupado[];
+
+/** De qué pieza es cada armario, y con él los cajones suyos en los que no hay nada. */
+const PIEZA_DEL_ARMARIO = [
+  ...['codigo', 'codigo', 'sram', 'sram', 'perifericos', 'perifericos'],
+  ...['ram-externa', 'ram-externa', 'ram-externa', 'ram-externa'],
+  ...['dispositivos-externos', 'dispositivos-externos', 'dispositivos-externos', 'dispositivos-externos'],
+] as const;
+const piezaDe = (armario: number): string => PIEZA_DEL_ARMARIO[armario] ?? 'fabricante';
+
+const claveDe = (direccion: number): string => {
+  const { armario, cajon } = sitioDe(direccion);
+  return `${String(armario)}/${String(cajon)}`;
+};
+
+/** Las direcciones que hay en los tableros. La de una tecla lleva también a la palabra en la que está su bit. */
+const pedidasEn = ({ instruccion, dato }: EstadoDelMapa) =>
+  [instruccion, dato].flatMap(({ direccion, cifras }) =>
+    direccion === null
+      ? []
+      : [direccion, bitDelAlias(direccion)?.direccion ?? direccion]
+          .filter((una, i, todas) => todas.indexOf(una) === i)
+          .map((una) => ({ direccion: una, cifras })),
+  );
+
+/** Lo que sale el cajón de una dirección: mucho si se está pidiendo, y si solo tiene algo, una rendija. */
+const sale = (estado: EstadoDelMapa, direccion: number): number =>
+  pedidasEn(estado).some((una) => una.cifras !== 1 && claveDe(una.direccion) === claveDe(direccion))
+    ? ABIERTO
+    : ENTORNADO;
+
+function mapa(estado: EstadoDelMapa): readonly Solido[] {
+  const { chip, cartel, fuera, mpu } = estado;
+  const pedidas = pedidasEn(estado);
+  const ocupado: readonly Ocupado[] = [
+    ...EN_CUALQUIERA,
+    ...CHIPS[chip].ocupa,
+    ...(fuera?.que === 'memoria' ? [silicio('fuera', 'ram-externa', 0x60000000, 8 * MIB)] : []),
+    ...(fuera?.que === 'pantalla' ? [silicio('fuera', 'dispositivos-externos', 0xa0000000, KIB)] : []),
+  ];
+  const abiertos = new Map(
+    [...ocupado.map(({ desde }) => desde), ...pedidas.map(({ direccion }) => direccion)].map((una) => [
+      claveDe(una),
+      una,
+    ]),
+  );
+  return [
+    ...mueble(pedidas.flatMap(({ direccion, cifras }) => (cifras === 1 ? [sitioDe(direccion).armario] : []))),
+    cajonesDeAlias('sram/alias', 2),
+    cajonesDeAlias('perifericos/alias', 4),
+    ...[...abiertos].flatMap(([clave, una]) => {
+      const { armario, cajon } = sitioDe(una);
+      const suyo: Cajon = {
+        armario,
+        cajon,
+        sale: sale(estado, una),
+        pieza: piezaDe(armario),
+        ocupado: ocupado.filter(({ desde }) => claveDe(desde) === clave),
+      };
+      return cajonAbierto(suyo);
+    }),
+    ...pedidas.flatMap(({ direccion, cifras }, i) =>
+      cifras === 1 || cifras === 2
+        ? []
+        : [casillaEncendida(`casilla/${String(i)}`, piezaDe(sitioDe(direccion).armario), direccion, ABIERTO)],
+    ),
+    ...(mpu === 'tapa la 0' ? [tapaDeLaCasilla('bus-privado/mpu', 0, sale(estado, 0))] : []),
+    ...(cartel === null
+      ? []
+      : alLado(piezaDe(sitioDe(cartel.direccion).armario), cartel.direccion, cartel.texto, (cual) =>
+          mirada(cartel.cifras, cual),
+        )),
+  ];
+}
+
+/** El hilo que va del VTOR a la tabla que mira el procesador. Pasa por detrás de los nombres y entre dos bloques. */
+function elDelVtor(vtor: number): readonly Solido[] {
+  const [pasillo, z] = vtor === 0 ? [-17.9, FILAS.variable - 0.2] : [-6.7, FILAS.variable - 0.5];
+  return flechaConCodos(
+    'hilo/vtor',
+    'bus-privado/vtor',
+    [
+      [18, 2.8, 2.7],
+      [pasillo, 2.8, 2.7],
+      [pasillo, 1.1, z],
+      [pasillo - 1.4, 1.1, z],
+    ],
+    { radio: 0.12, material: 'oro' },
+    { luz: 0 },
+  );
+}
+
+/** El hilo que va del cajón a lo que hay fuera del chip. Baja entre dos bloques y pasa por encima de los caminos. */
+function elDeFuera(estado: EstadoDelMapa): readonly Solido[] {
+  const { fuera } = estado;
+  if (fuera === null) return [];
+  const { pieza, desde, baja } = DE_FUERA[fuera.que];
+  return flechaConCodos(
+    'hilo/fuera',
+    pieza,
+    [donde(desde, sale(estado, desde)), ...baja],
+    { radio: 0.07 },
+    { luz: 0 },
+  );
+}
+
+/**
+ * Los hilos salen de su cajón hacia delante y bajan por un plano que queda por delante de cualquier cajón abierto, hasta el
+ * canto de atrás del nombre de cada cosa.
+ */
+const HILOS = { z: 2.55, abajo: 2.75 } as const;
+const alNombre = (x: number): V3 => [x, HILOS.abajo, HILOS.z];
+
+/** Los hilos que van de cada cosa a las casillas en las que contesta. */
+function hilos(estado: EstadoDelMapa): readonly Solido[] {
+  const { chip, vtor, apunta, tecla, teclaDelPuerto } = estado;
+  const hilo = (
+    id: string,
+    pieza: string,
+    direccion: number,
+    hasta: V3,
+    encendido = false,
+  ): readonly Solido[] => {
+    const desde = donde(direccion, sale(estado, direccion));
+    return flechaConCodos(
+      `hilo/${id}`,
+      pieza,
+      [desde, [desde[0], desde[1], HILOS.z], hasta],
+      { radio: encendido ? 0.11 : 0.07, material: encendido ? 'dato' : 'cobre' },
+      { luz: encendido ? 1 : 0 },
+    );
+  };
+  const enLaFlash = alNombre(-23.3);
+  return [
+    ...(chip === 'STM32F429'
+      ? [
+          ...hilo('flash', 'codigo/flash', 0x08100000, enLaFlash),
+          ...hilo('repetida', 'codigo/flash', 0x00100000, enLaFlash),
+          ...hilo('puerto-a', 'perifericos/puerto-a', 0x40020000, alNombre(-3.8)),
+        ]
+      : hilo('flash', 'codigo/flash', 0x00020000, enLaFlash)),
+    ...hilo('sram', 'sram/memoria', 0x20018000, alNombre(-14.6)),
+    ...hilo('bus-privado', 'bus-privado', 0xe0080000, [21.9, 0.6, HILOS.z]),
+    ...(tecla === null ? [] : hilo('tecla', 'sram/alias', 0x22002000 + 4 * tecla, alNombre(-13.2), true)),
+    ...(teclaDelPuerto === null
+      ? []
+      : hilo('tecla-del-puerto', 'perifericos/alias', 0x42400280 + 4 * teclaDelPuerto, alNombre(-2.4), true)),
+    ...elDeFuera(estado),
+    ...(apunta ? elDelVtor(vtor) : []),
+  ];
+}
+
+/* ---- Todo ---- */
+
+export function montaje(estado: EstadoDelMapa): Montaje {
+  return conCamara(
+    [
+      ...mapa(estado),
+      ...hilos(estado),
+      caja(
+        'mesa',
+        'fabricante',
+        [0, -0.3, (MESA.detras + MESA.delante) / 2],
+        [MESA.ancho, 0.45, MESA.delante - MESA.detras + 0.8],
+        'laca',
+      ),
+      ficha('mesa/nombre', 'fabricante', -24.1, MESA.delante, {
+        renglones: [estado.chip],
+        ancho: 5.6,
+        cuerpo: 0.95,
+        alza: -0.35,
+        ...FUERA,
+      }),
+      ...flash(estado),
+      ...sram(estado),
+      ...puerto(estado),
+      suelo(BLOQUES.procesador, 15, 'silicio'),
+      ...tablero('dato', estado.dato),
+      ...tablero('instruccion', estado.instruccion),
+      ...puertas(estado),
+      ...porDentro(estado),
+      ...caminos(estado),
+      ...deFuera(estado),
+    ],
+    { grados: -4, altura: 42 },
+  );
 }

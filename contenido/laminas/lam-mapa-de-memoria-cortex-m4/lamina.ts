@@ -319,28 +319,391 @@ const lamina: Lamina = {
   ],
   recorridos: [
     {
+      id: 'cifra-a-cifra',
+      titulo: 'Leer una dirección cifra a cifra',
+      pasos: [
+        {
+          pieza: 'perifericos',
+          texto:
+            'La primera cifra de `0x40020014` es un 4 y dice en qué armario está. Cada armario son 256 MiB.',
+        },
+        { pieza: 'perifericos', texto: 'La segunda es un 0 y elige el cajón de arriba, de 16 MiB.' },
+        {
+          pieza: 'perifericos',
+          texto: 'La tercera, otro 0, es la primera de sus dieciséis casillas, y cada casilla es 1 MiB.',
+        },
+        {
+          pieza: 'perifericos/puerto-a',
+          texto:
+            'Las cinco que quedan, 20014, son el byte 131\u202f092 de esa casilla. Ahí contesta el puerto A, con la palabra que maneja sus patas.',
+        },
+      ],
+    },
+    {
       id: 'una-suma-de-una-variable',
       titulo: 'Sumar 1 a una variable',
       pasos: [
-        { pieza: 'codigo/flash', texto: 'El procesador lee la instrucción que carga la variable.' },
-        { pieza: 'sram/memoria', texto: 'La variable está en la SRAM, y de ahí pasa a un registro.' },
         {
           pieza: 'codigo/flash',
-          texto: 'Mientras llegaba, por el otro camino ya venía la instrucción de sumar.',
+          texto:
+            'El procesador pide cuatro bytes de la flash, y en ellos vienen dos instrucciones, `ldr` y `adds`.',
         },
-        { pieza: 'procesador', texto: 'Suma dentro del procesador, sin tocar ninguna memoria.' },
-        { pieza: 'sram/memoria', texto: 'Escribe el resultado en la misma dirección de la que lo leyó.' },
+        {
+          pieza: 'sram/memoria',
+          texto:
+            '`ldr` trae `pasos` de la SRAM, que vale 4. A la vez, por el otro camino, llegan las dos instrucciones siguientes.',
+        },
+        {
+          pieza: 'procesador',
+          texto: '`adds` hace 4 + 1 dentro del procesador, y para eso no hay que pedir ninguna dirección.',
+        },
+        { pieza: 'sram/memoria', texto: '`str` escribe el 5 en la misma dirección de la que salió el 4.' },
+      ],
+    },
+    {
+      id: 'el-programa-en-la-sram',
+      titulo: 'Ejecutar una función que está en la SRAM',
+      pasos: [
+        {
+          pieza: 'sram/memoria',
+          texto:
+            '`paso` se ha copiado a la SRAM, así que sus instrucciones vienen también por el camino del sistema.',
+        },
+        {
+          pieza: 'sram',
+          texto:
+            'La que acaba de llegar, `ldr`, lee un número de la caja, que está en la misma memoria. La instrucción siguiente espera en la puerta.',
+        },
+        {
+          pieza: 'sram/memoria',
+          texto:
+            'Cuando la lectura acaba, pasa la instrucción. Con `paso` en la flash habrían venido las dos a la vez.',
+        },
+      ],
+    },
+    {
+      id: 'encender-el-chip',
+      titulo: 'Lo primero que se lee al encender',
+      pasos: [
+        {
+          pieza: 'codigo/flash',
+          texto:
+            'Llega la corriente. El VTOR vale 0, y el procesador lee la palabra que hay en la dirección 0, que dice dónde empieza la pila.',
+        },
+        {
+          pieza: 'codigo/flash',
+          texto:
+            'La segunda palabra, en la 4, dice dónde está la primera función. El 1 con el que acaba no es de la dirección.',
+        },
+        {
+          pieza: 'codigo/flash',
+          texto:
+            'Y la pide por su dirección de verdad, `0x0800008C`. Las dos palabras de antes eran de esta misma flash, que también se ve desde la 0.',
+        },
+      ],
+    },
+    {
+      id: 'un-puntero-nulo',
+      titulo: 'Leer con un puntero que vale 0',
+      pasos: [
+        {
+          pieza: 'codigo',
+          texto:
+            '`p` vale 0 y el programa lee lo que hay allí. En el mapa, la 0 es una dirección como otra cualquiera.',
+        },
+        {
+          pieza: 'codigo/flash',
+          texto:
+            'Contesta la flash con la primera palabra de la tabla. El programa recibe `0x20002000` y sigue como si fuera un dato suyo.',
+        },
+      ],
+    },
+    {
+      id: 'leer-donde-no-hay-nada',
+      titulo: 'Leer donde no hay nada',
+      pasos: [
+        {
+          pieza: 'codigo',
+          texto:
+            '`0x0BADCAFE` cae en el primer armario, en una casilla vacía. El encargo sale por el camino del código y no contesta nadie.',
+        },
+        {
+          pieza: 'procesador',
+          texto:
+            'El procesador deja la lectura en un fallo y apunta la dirección culpable en un registro suyo, el BFAR.',
+        },
+      ],
+    },
+    {
+      id: 'escribir-donde-no-hay-nada',
+      titulo: 'Escribir donde no hay nada',
+      pasos: [
+        {
+          pieza: 'sram',
+          texto:
+            'El programa escribe ocho bytes en `0x30000000`, donde tampoco hay nada. El procesador los deja encargados.',
+        },
+        {
+          pieza: 'procesador',
+          texto:
+            'Una escritura no trae ningún dato que haya que esperar, así que sigue con la instrucción siguiente.',
+        },
+        {
+          pieza: 'procesador',
+          texto:
+            'El fallo llega tarde, cuando se está ejecutando otra cosa. El BFAR no vale, y la dirección de vuelta es de una función que no ha hecho nada malo.',
+        },
+        {
+          pieza: 'procesador',
+          texto:
+            'Si se le pide que espere en cada escritura, va más despacio, pero el fallo señala la que lo ha provocado.',
+        },
+      ],
+    },
+    {
+      id: 'una-bandera-perdida',
+      titulo: 'Dos banderas en la misma palabra',
+      pasos: [
+        {
+          pieza: 'sram/bits',
+          texto:
+            'El programa quiere encender la bandera 5. Lee la palabra entera, que vale 0, para cambiarle ese bit.',
+        },
+        { pieza: 'sram/bits', texto: 'Justo entonces salta una interrupción y enciende la bandera 0.' },
+        {
+          pieza: 'sram/bits',
+          texto:
+            'El programa sigue por donde iba y escribe su copia, con la 5 encendida y la 0 apagada. Una de las dos se ha perdido.',
+        },
+      ],
+    },
+    {
+      id: 'una-bandera-con-su-alias',
+      titulo: 'Las mismas banderas, cada una con su tecla',
+      pasos: [
+        {
+          pieza: 'sram/alias',
+          texto: 'El programa escribe un 1 en `0x22002014`, que es la dirección del bit 5 y de ningún otro.',
+        },
+        {
+          pieza: 'sram/alias',
+          texto:
+            'Los circuitos leen la palabra, cambian ese bit y la vuelven a escribir, sin que nadie pueda ponerse en medio.',
+        },
+        {
+          pieza: 'sram/alias',
+          texto:
+            'La interrupción hace lo mismo con el bit 0, en `0x22002000`. Las dos banderas se quedan encendidas.',
+        },
+      ],
+    },
+    {
+      id: 'solo-cuenta-un-bit',
+      titulo: 'Escribir 0x0E en una tecla',
+      pasos: [
+        {
+          pieza: 'sram/alias',
+          texto:
+            'Las banderas 0 y 5 están encendidas, y el programa escribe `0x0E` en la tecla de la 5. En binario es 1110.',
+        },
+        {
+          pieza: 'sram/alias',
+          texto: 'Solo se mira el último bit, que es un 0, así que la bandera 5 se apaga.',
+        },
+        { pieza: 'sram/alias', texto: '`0xFF` acaba en 1 y la vuelve a encender.' },
+      ],
+    },
+    {
+      id: 'saltar-a-un-periferico',
+      titulo: 'Ejecutar lo que hay en un periférico',
+      pasos: [
+        {
+          pieza: 'perifericos',
+          texto:
+            'Un puntero a función estropeado vale `0x40020000`, y el procesador va a pedir allí su próxima instrucción.',
+        },
+        {
+          pieza: 'procesador',
+          texto:
+            'En esta región no se ejecuta nada, y eso lo sabe él por la dirección. Por la puerta no sale nada y el programa acaba en un fallo.',
+        },
       ],
     },
     {
       id: 'encender-una-pata',
       titulo: 'Poner una pata a 1',
       pasos: [
-        { pieza: 'procesador', texto: 'Escribe un 1 en 0x42400294.' },
-        { pieza: 'perifericos/alias', texto: 'Esa dirección es un alias. Es la palabra de un solo bit.' },
+        {
+          pieza: 'perifericos/alias',
+          texto:
+            '`0x42400294` está en los cajones de cartón. Es la tecla del bit 5 de `0x40020014`, la palabra de salida del puerto A.',
+        },
         {
           pieza: 'perifericos/puerto-a',
-          texto: 'El hardware cambia el bit 5 de 0x40020014, la palabra con los datos de salida del puerto.',
+          texto:
+            'El 1 llega a la tecla. Al puerto le leen esa palabra y se la escriben con un solo bit cambiado.',
+        },
+        {
+          pieza: 'perifericos/puerto-a',
+          texto: 'La pata 5 pasa a 1 y las otras quince se quedan como estaban.',
+        },
+      ],
+    },
+    {
+      id: 'escribir-la-palabra-entera',
+      titulo: 'Escribir las 16 patas de una vez',
+      pasos: [
+        {
+          pieza: 'perifericos/puerto-a',
+          texto: 'Las patas 3 y 12 están a 1. En la palabra de salida, cada bit es una pata.',
+        },
+        {
+          pieza: 'perifericos/puerto-a',
+          texto:
+            'El programa quiere encender la 5 y escribe `0x0020`. En ese número los bits 3 y 12 son ceros, y esas dos patas se apagan.',
+        },
+        {
+          pieza: 'perifericos/puerto-a',
+          texto:
+            'Para respetarlas hay que leer antes la palabra, `0x1008`, y juntarle el bit. Se escribe `0x1028`.',
+        },
+      ],
+    },
+    {
+      id: 'sin-reloj',
+      titulo: 'Un puerto al que no le llega el reloj',
+      pasos: [
+        {
+          pieza: 'perifericos/puerto-a',
+          texto:
+            'Al encender el chip, el puerto está sin reloj. La escritura sale igual, no hay ningún fallo y la pata no se mueve.',
+        },
+        {
+          pieza: 'perifericos',
+          texto:
+            'El reloj lo reparte otro circuito, que contesta en `0x40023830`. Con un 1 en su primer bit se lo da al puerto A.',
+        },
+        {
+          pieza: 'perifericos/puerto-a',
+          texto: 'Con el reloj en marcha y la pata puesta como salida, la misma escritura la enciende.',
+        },
+      ],
+    },
+    {
+      id: 'una-memoria-de-fuera',
+      titulo: 'Una memoria soldada en la placa',
+      pasos: [
+        {
+          pieza: 'ram-externa',
+          texto:
+            'Se suelda fuera del chip una memoria de 8 MiB que contesta a partir de `0x60000000`. En el cajón llena ocho casillas.',
+        },
+        {
+          pieza: 'ram-externa',
+          texto: 'El programa guarda en ella un 7 con la misma instrucción que usaría para la SRAM.',
+        },
+      ],
+    },
+    {
+      id: 'una-pantalla-de-fuera',
+      titulo: 'Dos órdenes a una pantalla',
+      pasos: [
+        {
+          pieza: 'dispositivos-externos',
+          texto: 'A una pantalla conectada a partir de `0xA0000000` se le manda primero que borre.',
+        },
+        {
+          pieza: 'dispositivos-externos',
+          texto:
+            'Y después, una letra. En esta región las escrituras llegan en el orden del programa, y la A no se borra.',
+        },
+      ],
+    },
+    {
+      id: 'mover-la-tabla',
+      titulo: 'Cambiar de tabla sin apagar',
+      pasos: [
+        {
+          pieza: 'bus-privado/vtor',
+          texto:
+            'El reloj avisa por tercera vez. Como el VTOR vale 0, el procesador busca en la tabla de la flash a qué función llamar.',
+        },
+        {
+          pieza: 'bus-privado/vtor',
+          texto:
+            'El programa ha copiado la tabla a la SRAM con otra función en esa palabra. Ahora escribe en el VTOR dónde está la copia.',
+        },
+        {
+          pieza: 'bus-privado/vtor',
+          texto: 'En el cuarto aviso la palabra se lee de la SRAM, y se llama a la función nueva.',
+        },
+      ],
+    },
+    {
+      id: 'sin-privilegios',
+      titulo: 'Una tarea que no puede mover la tabla',
+      pasos: [
+        {
+          pieza: 'procesador',
+          texto: 'Una tarea que se ejecuta sin privilegios intenta escribir en el VTOR.',
+        },
+        {
+          pieza: 'procesador',
+          texto:
+            'A los circuitos del procesador no llega. El VTOR sigue valiendo 0, y la tabla, en su sitio.',
+        },
+      ],
+    },
+    {
+      id: 'una-region-prohibida',
+      titulo: 'El mismo puntero nulo, con la MPU en marcha',
+      pasos: [
+        {
+          pieza: 'bus-privado/mpu',
+          texto:
+            'El programa escribe en la MPU una región de 32 bytes que empieza en la 0 y en la que no se puede ni leer.',
+        },
+        {
+          pieza: 'procesador',
+          texto:
+            'Cuando el puntero nulo pide la 0, la MPU no deja salir el acceso y en el MMFAR queda la dirección.',
+        },
+        {
+          pieza: 'codigo/flash',
+          texto:
+            'En `0x08000000` la tabla se sigue pudiendo leer. La MPU compara el número que se pide, y no sabe que los dos llevan a la misma palabra.',
+        },
+      ],
+    },
+    {
+      id: 'el-dma-no-pregunta',
+      titulo: 'Escribir sin pasar por la MPU',
+      pasos: [
+        {
+          pieza: 'bus-privado/mpu',
+          texto:
+            'Una región de solo lectura guarda `pasos`. El programa intenta escribir un 9 y la MPU lo para.',
+        },
+        {
+          pieza: 'sram/memoria',
+          texto:
+            'El DMA copia datos por su cuenta y lleva mal una dirección. A él no lo mira la MPU, y `pasos` vale 9.',
+        },
+      ],
+    },
+    {
+      id: 'otro-chip',
+      titulo: 'El mismo mapa en otro chip',
+      pasos: [
+        {
+          pieza: 'fabricante',
+          texto:
+            'En el STM32F429, la flash llena dos casillas a partir de `0x08000000`, y la SRAM, un trozo de otra.',
+        },
+        {
+          pieza: 'fabricante',
+          texto:
+            'En el LM3S8962 la flash empieza en la 0 y no llena ni una. La SRAM y los circuitos del procesador siguen donde estaban.',
         },
       ],
     },

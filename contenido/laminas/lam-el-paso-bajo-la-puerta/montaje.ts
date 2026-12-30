@@ -184,14 +184,7 @@ function medidas(estado: Estado): readonly Solido[] {
   return [
     una('marca/vaso', 'vaso', -12.6, ['vaso', voltios(estado.vaso)], 12.2, enciende(estado, 'vaso')),
     una('marca/puerta', 'puerta', 0.2, ['puerta', DICE[estado.puerta]], 12.4, enciende(estado, 'puerta')),
-    una(
-      'marca/cable',
-      'linea-de-bit',
-      13,
-      ['cable', voltios(estado.cable)],
-      12.2,
-      enciende(estado, 'cable'),
-    ),
+    una('marca/cable', 'linea-de-bit', 13, ['cable', voltios(estado.cable)], 12.2, enciende(estado, 'cable')),
   ];
 }
 

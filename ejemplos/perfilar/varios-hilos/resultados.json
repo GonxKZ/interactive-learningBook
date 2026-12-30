@@ -1,0 +1,44 @@
+{
+  "id": "perfilar/varios-hilos",
+  "huella": "9518d326a365421017c5a47ef63e0eac1cac41fff7bd404d933233d20e02e11a",
+  "huellas": {
+    "manifiesto": "e97ebde83eb42cc420afc6724eaba57e19109472712d842adcc140f760f0e748",
+    "archivos": [
+      {
+        "nombre": "informe.hpp",
+        "huella": "edd29fcdf24c3336c55c97bc6429df5cef90a020b45c5c3360957a14f69b7d93"
+      },
+      {
+        "nombre": "perfil.hpp",
+        "huella": "1999b46d084fb8d94eefadef968785c67c2ffd9722219780f6d67443f441c789"
+      },
+      {
+        "nombre": "hilos.cpp",
+        "huella": "5b81e460b55e7e9417419077e96d008d8d6c672fae0ec9bf5e2fa047b7781e8b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T10:56:36.817Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 77.37
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic hilos.cpp -o hilos && ./hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilo_de_cartas;leer_cartas;contar_palabras 2490\nhilo_de_noticias;leer_noticias;contar_palabras 1398\n\nmilisegundos de procesador\nhilo_de_cartas 2532\nhilo_de_noticias 1452\n",
+      "errores": ""
+    }
+  ]
+}

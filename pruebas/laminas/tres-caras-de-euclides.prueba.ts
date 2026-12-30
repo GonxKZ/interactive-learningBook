@@ -65,6 +65,42 @@ const loQueSaleEn = (pieza: string, estado: Estado): readonly string[] =>
     .map(({ texto }) => texto);
 
 describe('el dibujo', () => {
+  /** En cada paso de un caso, el número que mira la flecha que vuelve, si se puede seguir y la pareja que deja. */
+  const laFlecha = (caso: Caso): readonly string[] =>
+    CASOS[caso].pasos.map(({ estado }) =>
+      ['dibujo/vuelta/guarda', 'dibujo/vuelta/accion']
+        .flatMap((pieza) => loQueSaleEn(pieza, estado))
+        .filter((texto) => texto !== '')
+        .join(' · '),
+    );
+
+  it.each<[Caso, readonly string[]]>([
+    [
+      'la-cuenta',
+      [
+        ...Array.from({ length: 4 }, () => '462 ≠ 0 · sí · 462, 147'),
+        '147 ≠ 0 · sí · 147, 21',
+        '21 ≠ 0 · sí · 21, 0',
+        '0 ≠ 0 · no',
+        '0 ≠ 0 · no',
+      ],
+    ],
+    [
+      'uno-negativo',
+      [
+        ...Array.from({ length: 4 }, () => '−18 ≠ 0 · sí · −18, 12'),
+        '12 ≠ 0 · sí · 12, −6',
+        '−6 ≠ 0 · sí · −6, 0',
+        '0 ≠ 0 · no',
+        '0 ≠ 0 · no',
+      ],
+    ],
+    ['b-es-cero', Array.from({ length: 4 }, () => '0 ≠ 0 · no')],
+    ['una-vuelta-despacio', Array.from({ length: 7 }, () => '462 ≠ 0 · sí · 462, 147')],
+  ])('en %s, la flecha dice la vuelta que se acaba de dar, y antes de darla, la que toca', (caso, dice) => {
+    expect(laFlecha(caso)).toEqual(dice);
+  });
+
   it('al mirar la condición dice lo que sale, y al acabar contestan los tres', () => {
     const [{ estado: empieza }, { estado: mira }, ...mas] = CASOS['la-cuenta'].pasos;
     const [salida, final] = mas.slice(-2).map(({ estado }) => estado);

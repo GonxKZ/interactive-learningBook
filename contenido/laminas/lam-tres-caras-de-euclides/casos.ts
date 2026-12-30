@@ -43,6 +43,8 @@ export interface Estado {
   readonly filas: readonly Fila[];
   /** Lo que valen `a` y `b` en la burbuja. */
   readonly pareja: Pareja;
+  /** Si esos dos los ha dejado una vuelta y no son los del principio. */
+  readonly vueltaDada?: boolean;
   readonly memoria: Memoria;
   /** Lo que contestan la hoja y el dibujo cuando se ha acabado. */
   readonly respuesta?: number;
@@ -156,6 +158,7 @@ export function contar({ a, b }: { readonly a: number; readonly b: number }): Co
   const tras = (dadas: number) => ({
     filas: filasTras(dadas),
     pareja: [resto(dadas), resto(dadas + 1)] as const,
+    vueltaDada: dadas > 0,
     memoria: { a: guardado(dadas), b: guardado(dadas + 1) },
   });
   const inicio = paso(
@@ -283,7 +286,7 @@ const DESPACIO: Contado<Estado> = (() => {
       paso(
         'dibujo/vuelta/accion',
         'En el dibujo los dos valores cambian a la vez. No hace falta guardar nada.',
-        { ...dada, pareja: [462, 147] },
+        { ...dada, pareja: [462, 147], vueltaDada: true },
       ),
       paso(
         'palabras/repite',
@@ -291,6 +294,7 @@ const DESPACIO: Contado<Estado> = (() => {
         {
           ...dada,
           pareja: [462, 147],
+          vueltaDada: true,
           filas: [
             { primero: 1071, segundo: 462, division: dividir(1071, 462) },
             { primero: 462, segundo: 147 },
@@ -307,7 +311,7 @@ const LO_QUE_NO_CAMBIA: Contado<Estado> = (() => {
   const comparten = [1, 3, 7, 21];
   const tras = (vueltas: number): Omit<Estado, 'pieza' | 'encendidas'> => {
     const { filas, pareja, memoria } = (pasos[vueltas === 0 ? 0 : vueltas + 2] ?? pasos[0]).estado;
-    return { filas, pareja, memoria, comparten };
+    return { filas, pareja, vueltaDada: vueltas > 0, memoria, comparten };
   };
   const vuelta = (cual: number, texto: string): Paso =>
     paso('dibujo/vuelta', texto, { ...tras(cual), encendidas: ['dibujo/burbuja', 'dibujo/vuelta'] });

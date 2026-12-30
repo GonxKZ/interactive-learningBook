@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { contar } from '#contenido/laminas/lam-tres-caras-de-euclides/casos.ts';
 import type { Estado } from '#contenido/laminas/lam-tres-caras-de-euclides/casos.ts';
 import lamina from '#contenido/laminas/lam-tres-caras-de-euclides/lamina.ts';
+import { montaje } from '#contenido/laminas/lam-tres-caras-de-euclides/montaje.ts';
 
 const TOPE = 9999;
 const numero = fc.oneof(
@@ -46,6 +47,18 @@ function mayorDivisor(a: number, b: number): number {
   return cual;
 }
 
+/** Un número como va en los papeles del dibujo. */
+const enElPapel = (numero: number): string => String(numero).replace('-', '−');
+/** Los renglones de las dos etiquetas de la flecha que vuelve: los tres de la condición y los tres de lo que cambia. */
+const loQueLleva = (estado: Estado): readonly string[] =>
+  ['dibujo/vuelta/guarda', 'dibujo/vuelta/accion'].flatMap((id) =>
+    montaje(estado).solidos.flatMap((solido) =>
+      solido.id === id && solido.forma === 'hoja'
+        ? (solido.hoja.impresos ?? []).map(({ texto }) => texto)
+        : [],
+    ),
+  );
+
 const estados = (a: number, b: number): readonly Estado[] =>
   contar({ a, b }).pasos.map(({ estado }) => estado);
 /** Sin las que se repiten seguidas: en varios pasos de una misma vuelta se ven los mismos números. */
@@ -82,6 +95,26 @@ describe('la cuenta con los números que ponga quien lee', () => {
         expect(texto).toContain(
           sale < 0 ? `es ${String(mayor)}, y se ha quedado con el signo menos` : String(sale),
         );
+      }),
+    );
+  });
+
+  it('la flecha que vuelve lleva escrita una vuelta que se da, y si se acaba de dar, con la pareja que hay', () => {
+    fc.assert(
+      fc.property(pareja, ([a, b]) => {
+        const suyas = alMirarB(a, b).map((dos) => dos.map(enElPapel).join(', '));
+        for (const estado of estados(a, b)) {
+          const [, mira = '', sePuede, , , deja = ''] = loQueLleva(estado);
+          const hay = estado.pareja.map(enElPapel).join(', ');
+          const cual = suyas.indexOf(hay);
+          expect(sePuede).toBe(mira === '0 ≠ 0' ? 'no' : 'sí');
+          if (deja === '') expect([sePuede, cual]).toEqual(['no', suyas.length - 1]);
+          else {
+            expect([hay, suyas[cual + 1]]).toContain(deja);
+            expect(mira).toBe(`${deja.split(', ')[0] ?? ''} ≠ 0`);
+          }
+          if (estado.vueltaDada === true && estado.otraVuelta === undefined) expect(deja).toBe(hay);
+        }
       }),
     );
   });

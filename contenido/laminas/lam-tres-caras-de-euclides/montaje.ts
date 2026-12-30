@@ -234,8 +234,13 @@ const enUnCirculo = (renglones: readonly string[], ancho: number, comoMucho: num
 
 /** Todo lo que va recortado en papel. Junto a lo que vale siempre va, con otra tinta, lo que vale en este momento. */
 function recortes(estado: Estado): readonly Recorte[] {
-  const { pareja, respuesta, devuelve, otraVuelta, comparten, escrito = {} } = estado;
+  const { pareja, vueltaDada, respuesta, devuelve, otraVuelta, comparten, escrito = {} } = estado;
   const [a, b] = pareja;
+  /** La flecha lleva escrita la vuelta que se acaba de dar. Al principio, y al mirar otra vez `b`, lleva la que toca. */
+  const [mirado, quedan] =
+    vueltaDada === true && otraVuelta === undefined
+      ? [a, [a, b]]
+      : [b, b === 0 ? undefined : [b, (a % b) + 0]];
   /** Si en el dibujo ya se ha ido por la flecha de abajo. */
   const seSale = b === 0 && (otraVuelta === false || respuesta !== undefined);
   const ahora = (texto: string, ancho: number): Renglon => ({
@@ -273,14 +278,14 @@ function recortes(estado: Estado): readonly Recorte[] {
       'dibujo/vuelta/guarda',
       4.9,
       0.8,
-      ['b ≠ 0', ahora(`${cifras(b)} ≠ 0`, 4.6), ahora(b === 0 ? 'no' : 'sí', 4.6)],
+      ['b ≠ 0', ahora(`${cifras(mirado)} ≠ 0`, 4.6), ahora(mirado === 0 ? 'no' : 'sí', 4.6)],
       'codigo',
     ),
     tira(
       'dibujo/vuelta/accion',
       5.5,
       0.8,
-      ['a, b :=', 'b, a mod b', ...(b === 0 ? [''] : [ahora(`${cifras(b)}, ${cifras((a % b) + 0)}`, 5.25)])],
+      ['a, b :=', 'b, a mod b', quedan === undefined ? '' : ahora(quedan.map(cifras).join(', '), 5.25)],
       'codigo',
     ),
     tira('dibujo/salida', 3, 0.8, seSale ? ['b = 0', ahora('sí', 2.7)] : ['b = 0'], 'codigo'),

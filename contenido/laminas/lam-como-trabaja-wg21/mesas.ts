@@ -66,7 +66,7 @@ const GRANDE = 1.47;
 /** La cámara se acerca hasta que se lee el rótulo. Si fuera mayor, los nombres de las mesas se quedarían por debajo. */
 const DE_ROTULO = 1.55;
 /** Lo de atrás se ve más pequeño, así que lleva la letra algo mayor, y todos los nombres se leen a la vez. */
-const cuerpoEn = (z: number): number => CUERPO + Math.max(0, -z) * 0.02;
+const cuerpoEn = (z: number): number => CUERPO + Math.max(0, -z) * 0.0225;
 
 /** Las cinco zonas de atrás, de izquierda a derecha. */
 const ZONAS = {
@@ -368,7 +368,11 @@ function elBorrador(estado: Estado): readonly Solido[] {
   ];
 }
 
-const PAISES = { x: -0.6, z: 4.2, ancho: 13.4, fondo: 6.2 } as const;
+/**
+ * Con la letra algo mayor que la de las mesas, la cámara se queda más lejos, y en un teléfono no se lee ninguna de las de atrás.
+ * Un poco más cerca se leerían unas sí y otras no.
+ */
+const PAISES = { x: -0.6, z: 4.2, ancho: 13.4, fondo: 6.2, cuerpo: 1.31 } as const;
 /** Quince, los que había cuando se votó C++20, en tres filas. */
 const CADA_PAIS = [-0.9, 0.1, 1.1].flatMap((fila) =>
   [-4.8, -2.4, 0, 2.4, 4.8].map((x) => [x, fila] as const),
@@ -382,7 +386,7 @@ function losPaises(estado: Estado): readonly Solido[] {
     caja('suelo-paises', 'paises', [x, 0, z], [ancho, ALTO, fondo], 'carton', {
       ...SUBE,
       luz: luz * 0.5,
-      impresos: [letra('los países', CUERPO, [0, -2.4], { letra: 'interfaz' })],
+      impresos: [letra('los países', PAISES.cuerpo, [0, -2.4], { letra: 'interfaz' })],
     }),
     ...CADA_PAIS.map(([columna, fila], i) => {
       const haVotado = i < si + no;
@@ -391,8 +395,9 @@ function losPaises(estado: Estado): readonly Solido[] {
         'paises',
         [x + columna, ALTO, z + fila],
         [1.7, haVotado ? 0.5 : 0.2, 0.7],
+        // Sin luz: encendidos, el sí y el no saldrían del mismo color.
         haVotado ? (i < si ? 'laca' : 'aluminio') : 'papel',
-        { ...SUBE, luz: haVotado ? luz : 0 },
+        SUBE,
       );
     }),
     caja(

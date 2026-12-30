@@ -153,6 +153,39 @@ describe('planoDe', () => {
     expect(parada('aparte-de-todo')?.pose).toBeUndefined();
   });
 
+  it('de la que no tiene dibujo propio se sabe por qué partes se ve, en reposo y en cada paso', () => {
+    const conBandeja = {
+      piezas: [
+        pieza('placa', null),
+        pieza('bandeja', 'placa'),
+        pieza('chip', 'bandeja'),
+        pieza('celda', 'chip'),
+        pieza('cristal', 'bandeja'),
+        pieza('nota', 'chip'),
+      ],
+      recorridos: [
+        {
+          id: 'quitar',
+          titulo: 'Quitar',
+          pasos: [
+            { pieza: 'bandeja', texto: '' },
+            { pieza: 'bandeja', texto: '' },
+          ],
+        },
+      ],
+    } as const;
+    const sinCristal: Montaje = { ...montaje, solidos: FUERA.slice(0, 2) };
+    const { paradas, casos } = planoDe(conBandeja, {
+      enReposo: montaje,
+      enElPaso: (_, paso) => (paso === 0 ? montaje : sinCristal),
+    });
+    // La celda también es suya, pero está dentro del chip, en otro nivel. La nota no está dibujada en ninguna parte.
+    expect(paradas.flatMap(({ pieza: id, partes }) => (partes === undefined ? [] : [[id, partes]]))).toEqual([
+      ['bandeja', ['chip', 'cristal']],
+    ]);
+    expect(casos['quitar']?.map(({ partes }) => partes)).toEqual([['chip', 'cristal'], ['chip']]);
+  });
+
   it('el nombre cuelga de un punto de la pieza', () => {
     const ancla = parada('cristal')?.ancla;
     expect(ancla?.[1]).toBeCloseTo(1 + 5 + 1, 3);

@@ -15,6 +15,8 @@ import type { Mandos } from './levantamiento.ts';
 
 export interface Parada {
   readonly pieza: IdPieza;
+  /** Las partes por las que se ve, si no tiene dibujo propio: un rango de memoria es sus chips. */
+  readonly partes?: readonly IdPieza[];
   /** En qué montaje está: 0 el de fuera, 1 el que hay dentro, y así. De una parada a otra se baja uno como mucho. */
   readonly nivel: number;
   /** Cuánto está separado ese montaje al llegar, de 0 a 1. Si falta, como en la parada anterior. */

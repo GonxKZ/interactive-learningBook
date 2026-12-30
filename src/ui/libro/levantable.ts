@@ -382,12 +382,20 @@ class Levantable {
 
   /** En el aire se destaca lo que se señala y, si no se señala nada, la pieza de la que se habla. */
   private destacar(): void {
-    const suya = this.paradaDe(this.sitio)?.pieza;
+    const parada = this.paradaDe(this.sitio);
+    const suya = parada?.pieza;
     const una = this.sitio?.ejemplar === undefined ? '' : `#${this.sitio.ejemplar}`;
     const cual =
       this.senalada ??
       (suya === undefined || suya === this.guion?.paradas[0]?.pieza ? undefined : `${suya}${una}`);
-    this.aire?.escena.destacar(cual === undefined ? [] : [cual]);
+    if (cual === undefined) {
+      this.aire?.escena.destacar([]);
+      return;
+    }
+    // La que no tiene dibujo propio se destaca con sus partes. En un paso pueden no ser las mismas que en reposo.
+    const { partes = [] } =
+      [parada, ...(this.guion?.paradas ?? [])].find((otra) => otra?.pieza === cual) ?? {};
+    this.aire?.escena.destacar([cual, ...partes]);
   }
 
   private trazadoDe({ caso }: Sitio): Trazado | undefined {

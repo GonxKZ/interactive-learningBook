@@ -665,6 +665,54 @@ test('si el navegador se queda con la tarjeta, se sigue leyendo sobre la estampa
   await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
 });
 
+/** Cuántos puntos del dibujo llevan el color con el que se rodea lo señalado. Los nombres, que van encima, no cuentan. */
+async function rodeados(page: Page): Promise<number> {
+  const foto = await page
+    .locator('.capa-de-lamina canvas')
+    .screenshot({ style: '.capa-de-lamina :not(:has(canvas), canvas) { visibility: hidden !important }' });
+  return page.evaluate(async (base64) => {
+    const capa = document.querySelector('.capa-de-lamina');
+    const imagen = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+    const pincel = new OffscreenCanvas(imagen.width, imagen.height).getContext('2d');
+    if (capa === null || pincel === null) throw new Error('No hay dibujo');
+    // La variable dice los dos colores, el de día y el de noche. Puesta en algo, solo el que toca.
+    const muestra = capa.appendChild(document.createElement('i'));
+    muestra.style.color = 'var(--acento)';
+    pincel.fillStyle = getComputedStyle(muestra).color;
+    muestra.remove();
+    pincel.fillRect(0, 0, 1, 1);
+    const acento = [...pincel.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    pincel.drawImage(imagen, 0, 0);
+    const { data } = pincel.getImageData(0, 0, imagen.width, imagen.height);
+    let cuantos = 0;
+    for (let i = 0; i < data.length; i += 4)
+      if (acento.every((tono, j) => Math.abs((data[i + j] ?? 0) - tono) < 16)) cuantos += 1;
+    return cuantos;
+  }, foto.toString('base64'));
+}
+
+test('en el aire, la pieza que no tiene dibujo propio se rodea por sus partes', async ({ page }) => {
+  test.setTimeout(240_000);
+  await conElProcesador(page);
+  await page.goto(`${servidor.origen}/libro/coherencia/#lam-organizacion-de-la-dram`);
+  const lamina = page.locator('.levantable');
+  await expect(lamina).toHaveAttribute('data-viva', '');
+  /** Va a una pieza desde cualquiera de los sitios en los que se la nombra. */
+  const irA = async (pieza: string): Promise<void> => {
+    await lamina.locator(`a[data-senala="${pieza}"]`).first().dispatchEvent('click');
+    await expect(lamina.locator('.relato[data-presente]')).toHaveAttribute('data-pieza', pieza);
+    await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
+  };
+  // El rango son sus ocho chips con sus bancos y sus patas. La celda, el transistor y el condensador, tres niveles más abajo.
+  for (const pieza of ['rango', 'celda']) {
+    await irA(pieza);
+    await expect.poll(() => rodeados(page), { message: pieza, timeout: 60_000 }).toBeGreaterThan(300);
+  }
+  // Con la primera, que es de lo que va la lámina entera, no se rodea nada.
+  await irA('linea-de-cache');
+  await expect.poll(() => rodeados(page), { timeout: 60_000 }).toBeLessThan(30);
+});
+
 test('con el teclado, volver a pedir los ocho chips acerca uno, y otra vez los devuelve a su sitio', async ({
   page,
 }) => {

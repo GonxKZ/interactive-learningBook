@@ -380,11 +380,16 @@ export function planoDe(
     const suyas = hallada.propia ? anclasDeUna(id) : [];
     // De una bandeja llena no se ve la bandeja: su nombre cuelga de lo que lleva.
     const anclas = suyas.length > 0 ? suyas : descendientes(id).flatMap(anclasDeUna);
+    const partes =
+      hallada.cual === id && !hallada.propia
+        ? descendientes(id).filter((una) => piso.puntos[como].has(una))
+        : [];
     const [ancla] = anclas
       .flatMap(({ lugar, peor = 0 }) => (lugar === undefined ? [] : [{ lugar, peor, fuera: fuera(lugar) }]))
       .sort((a, b) => a.fuera - b.fuera || a.peor - b.peor);
     return {
       pieza: id,
+      ...(partes.length === 0 ? {} : { partes }),
       nivel: hallada.nivel,
       despiece,
       pose: enCada.ancho.pose,

@@ -24,6 +24,7 @@ def llamar(titulo, texto, valor):
 llamar("como está", COMO_ESTA, 7)
 llamar("como está", COMO_ESTA, 5)
 llamar("como está", COMO_ESTA, "a")
+llamar("con paréntesis", COMO_ESTA.replace("x > 2 * 3", "(x > 2) * 3"), 5)
 llamar("con otro nombre", COMO_ESTA.replace("x > 2", "y > 2"), 7)
 llamar("entre cero", COMO_ESTA.replace("2 * 3", "2 / 0"), 7)
 llamar("sin el último return", COMO_ESTA.replace("    return 0\n", ""), 5)

@@ -1,6 +1,6 @@
 {
   "id": "cpython-en-marcha/compilar",
-  "titulo": "Lo que queda en cada etapa al compilar una función, con quince maneras de escribirla",
+  "titulo": "Lo que queda en cada etapa al compilar una función, con diecisiete maneras de escribirla",
   "archivos": ["compilar.py", "llamar.py", "saltos.py", "guardar.py"],
   "pasos": [
     {

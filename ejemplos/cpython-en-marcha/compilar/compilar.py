@@ -1,4 +1,4 @@
-"""Lo que queda en cada etapa al compilar `mitad.py` tal como está y con catorce cambios."""
+"""Lo que queda en cada etapa al compilar `mitad.py` tal como está y con dieciséis cambios."""
 import ast
 import dis
 import io
@@ -26,10 +26,12 @@ PROGRAMAS = {
     "sin una comilla": con("if x > '2 * 3:"),
     "sin los dos puntos": con("if x > 2 * 3"),
     "sin sangrar": COMO_ESTA.replace("        return", "    return"),
+    "a medio sangrar": COMO_ESTA.replace("    return 0", "  return 0"),
     "con un comentario": COMO_ESTA.replace("    if", "    # más de seis\n    if"),
     "con paréntesis de más": con("if x > (2 * 3):"),
     "con paréntesis": con("if (x > 2) * 3:"),
     "con un 6": con("if x > 6:"),
+    "con un 4": con("if x > 2 * 4:"),
     "con otro nombre": con("if y > 2 * 3:"),
     "entre cero": con("if x > 2 / 0:"),
     "cien por tres": con("if x > 100 * 3:"),
@@ -48,7 +50,7 @@ def piezas(texto):
         for una in tokenize.generate_tokens(io.StringIO(texto).readline):
             if una.type not in (tokenize.COMMENT, tokenize.NL):
                 hechas.append([tokenize.tok_name[una.type], una.string, *una.start, una.end[1]])
-    except tokenize.TokenError:
+    except (tokenize.TokenError, IndentationError):
         pass
     return hechas
 

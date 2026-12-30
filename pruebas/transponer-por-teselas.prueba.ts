@@ -166,7 +166,8 @@ describe('lo que se ve en cada paso', () => {
   it.each(queDicen(/devuelta/u))('%s: el cartel es la ida y la vuelta', (_, estado) => {
     const { traidas: van, devueltas, porVolver } = segunElMotor(estado);
     const vuelven = devueltas + (estado.van === 2 * LADO * LADO ? porVolver : 0);
-    expect(Object.values(estado.cuenta).map((texto) => Number.parseInt(texto, 10))).toEqual([van, vuelven]);
+    const { partes, total } = estado.cuenta;
+    expect([partes, total].map((texto) => Number.parseInt(texto, 10))).toEqual([van, vuelven]);
   });
 });
 

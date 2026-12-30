@@ -44,6 +44,11 @@ function hojasDe(texto: HTMLElement): number {
   return paso > hueco ? Math.max(1, Math.ceil((texto.scrollWidth - HOLGURA) / paso)) : 1;
 }
 
+/** De qué depende el reparto en hojas: de lo que mide el sitio y de lo que mide la letra. */
+function repartoDe(texto: HTMLElement): string {
+  return [texto.clientWidth, texto.clientHeight, getComputedStyle(texto).fontSize].join();
+}
+
 /** En qué hoja ha caído un tramo del texto. Lo que no ocupa sitio no está en ninguna. */
 function hojaDe(texto: HTMLElement, tramo: Range): number | null {
   const [primera] = tramo.getClientRects();
@@ -166,15 +171,18 @@ export function ponerVuelta(
   let medido: HTMLElement | undefined;
   let hojas = 1;
   let hoja = 0;
+  /** Con qué medidas se repartió. */
+  let reparto = '';
   /** Por dónde se va. Al principio no hace falta. */
   let lugar: Lugar | null = null;
 
   const ir = (texto: HTMLElement, cual: number): void => {
     hoja = Math.min(Math.max(cual, 0), hojas - 1);
     const { hueco, paso } = medidasDe(texto);
+    const corrido = texto.scrollLeft;
     // Si la última hoja no está llena, el navegador no la enseña desde su principio sin decirle dónde acaba.
-    if (hoja > 0) texto.style.setProperty('--fin', `${String(hojas * paso - hueco - 1)}px`);
-    if (hoja > 0 || texto.scrollLeft > 0) texto.scrollLeft = hoja * paso;
+    if (hojas > 1) texto.style.setProperty('--fin', `${String(hojas * paso - hueco - 1)}px`);
+    if (hoja > 0 || corrido > 0) texto.scrollLeft = hoja * paso;
     // Al esconderse con el foco dentro, el teclado se quedaría sin sitio.
     if (hoja === 0 && document.activeElement === atras) sigue.focus({ preventScroll: true });
     atras.style.visibility = hoja === 0 ? 'hidden' : '';
@@ -208,6 +216,7 @@ export function ponerVuelta(
     raiz.toggleAttribute('data-sigue', hojas > 1);
     linea.style.display = hojas > 1 ? '' : 'none';
     if (hojas > 1) hojas = hojasDe(texto);
+    reparto = repartoDe(texto);
     ir(texto, dondeSigue(texto));
   };
 
@@ -217,20 +226,32 @@ export function ponerVuelta(
   };
 
   /** Quien lee pasa a otra hoja. Antes se mide otra vez: la letra puede haber llegado después que el texto. */
-  const pasar = (aCual: () => number) => (): void => {
+  const pasar = (aCual: () => number): void => {
     medir();
     const texto = leyendo();
     if (texto === undefined) return;
     ir(texto, aCual());
     lugar = hoja === 0 ? null : lugarDe(texto);
   };
-  atras.addEventListener(
-    'click',
-    pasar(() => hoja - 1),
-  );
-  sigue.addEventListener(
-    'click',
-    pasar(() => (hoja === hojas - 1 ? 0 : hoja + 1)),
+  atras.addEventListener('click', () => {
+    pasar(() => hoja - 1);
+  });
+  sigue.addEventListener('click', () => {
+    pasar(() => (hoja === hojas - 1 ? 0 : hoja + 1));
+  });
+  // El navegador también mueve el texto por su cuenta, y lo deja entre dos hojas: al buscar una palabra en la página, o
+  // cuando un lector de pantalla llega a otro párrafo. Lo mueve porque aquello no se veía, así que está al menos en la
+  // hoja de al lado. Si han cambiado las medidas, no es eso: se ha girado el teléfono y aún no se ha vuelto a medir.
+  raiz.addEventListener(
+    'scroll',
+    ({ target }) => {
+      const texto = leyendo();
+      if (texto === undefined || target !== texto || enSuHoja() || repartoDe(texto) !== reparto) return;
+      const corridas = texto.scrollLeft / medidasDe(texto).paso - hoja;
+      const cual = hoja + Math.sign(corridas) * Math.max(1, Math.round(Math.abs(corridas)));
+      pasar(() => cual);
+    },
+    { capture: true },
   );
 
   /** Se sigue por aquello a lo que se ha ido, y no por el principio de su hoja: al girar el teléfono caerían en dos. */

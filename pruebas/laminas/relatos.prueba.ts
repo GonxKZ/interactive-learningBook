@@ -143,7 +143,6 @@ const SIN_CONTAR = [
   'lam-familias-de-inicializacion',
   'lam-fila-de-bytes',
   'lam-filtro-de-bloom',
-  'lam-forma-normal',
   'lam-formato-glb',
   'lam-funcion-de-fallo',
   'lam-funciones-coloreadas',

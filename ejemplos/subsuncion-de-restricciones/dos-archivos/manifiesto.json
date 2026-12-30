@@ -1,0 +1,47 @@
+{
+  "id": "subsuncion-de-restricciones/dos-archivos",
+  "titulo": "La misma llamada, con una función más a la vista",
+  "determinista": true,
+  "archivos": [
+    "entero.hpp",
+    "corto.hpp",
+    "uno.cpp",
+    "dos.cpp",
+    "main.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dos-archivos",
+      "titulo": "La misma llamada en dos archivos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra main.cpp uno.cpp dos.cpp -o dos-archivos && ./dos-archivos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno.cpp  entero\ndos.cpp  entero y corto"
+        }
+      }
+    },
+    {
+      "id": "dos-archivos-clang",
+      "titulo": "La misma llamada en dos archivos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra main.cpp uno.cpp dos.cpp -o dos-archivos && ./dos-archivos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno.cpp  entero\ndos.cpp  entero y corto"
+        }
+      }
+    },
+    {
+      "id": "nombres-clang",
+      "titulo": "Cómo se llama cada función en su objeto",
+      "orden": "clang++ -std=c++23 -c uno.cpp dos.cpp\nfor o in uno.o dos.o; do echo \"$o  $(nm -j $o | grep ver)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno.o  _Z3verITkSt8integraliEPKcT_\ndos.o  _Z3verITk5CortoiEPKcT_"
+        }
+      }
+    }
+  ]
+}

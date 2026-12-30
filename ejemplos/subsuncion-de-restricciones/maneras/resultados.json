@@ -1,0 +1,40 @@
+{
+  "id": "subsuncion-de-restricciones/maneras",
+  "huella": "c21fc93947ee5d98c1fa5d2d63def7a910249d90a9118d63b50682a238244bd9",
+  "huellas": {
+    "manifiesto": "cfc9e8131ae6a31c035fe0b0ee8c34535605b7a3997acc526f3a73b1c6d4a0c2",
+    "archivos": [
+      {
+        "nombre": "generar.sh",
+        "huella": "61db90d6fec2269c79cdc9579e4b71d6e54ec136d166b07f6f578796af6f0250"
+      },
+      {
+        "nombre": "medir.sh",
+        "huella": "4c816e2b30f0752c1d77d0d6366a767bf602a2450d1015597dc16a2ab10b7005"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T11:19:39.336Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 78.71
+  },
+  "pasos": [
+    {
+      "id": "maneras",
+      "orden": "bash generar.sh && bash medir.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "             maneras   GCC Clang\ncon-2              4   1.0   1.0\ncon-8            256   0.9   0.9\ncon-10          1024   1.0   1.1\ncon-12          4096   1.0   3.1\ncon-14         16384   0.9  64.0\nencerradas         1   1.0   1.0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "subsuncion-de-restricciones/llaves",
+  "huella": "e0b946b8d482d7cce6c130ca3a82de8de423b8766300b33f1890a9d191da05c1",
+  "huellas": {
+    "manifiesto": "55e47670eba94c225d036444fa581747a0c1875cdb105fb04537a5c6899abbdc",
+    "archivos": [
+      {
+        "nombre": "llaves.cpp",
+        "huella": "229413bfda72a75fc5ba61ad9eb571e5de3208ef13ebaf9297a6a911d84b91dc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T11:44:20.346Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "separado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCUAL=Separado llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "en-llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCUAL=EnLlaves llaves.cpp -o llaves",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp:15:19: error: call of overloaded ‘cual(int)’ is ambiguous\n   15 | static_assert(cual(7) == 2);\n      |               ~~~~^~~\nllaves.cpp:15:19: note: there are 2 candidates\nllaves.cpp:12:15: note: candidate 1: ‘constexpr int cual(auto:11) [with auto:11 = int]’\n   12 | constexpr int cual(std::integral auto) { return 1; }\n      |               ^~~~\nllaves.cpp:13:15: note: candidate 2: ‘constexpr int cual(auto:12) [with auto:12 = int]’\n   13 | constexpr int cual(CUAL auto) { return 2; }\n      |               ^~~~\n"
+    },
+    {
+      "id": "separado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCUAL=Separado llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "en-llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCUAL=EnLlaves llaves.cpp -o llaves",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp:15:15: error: call to 'cual' is ambiguous\n   15 | static_assert(cual(7) == 2);\n      |               ^~~~\nllaves.cpp:12:15: note: candidate function [with auto:1 = int]\n   12 | constexpr int cual(std::integral auto) { return 1; }\n      |               ^\nllaves.cpp:13:15: note: candidate function [with auto:1 = int]\n   13 | constexpr int cual(CUAL auto) { return 2; }\n      |               ^\n1 error generated.\n"
+    }
+  ]
+}

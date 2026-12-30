@@ -1,0 +1,38 @@
+{
+  "id": "subsuncion-de-restricciones/repartidas",
+  "huella": "9616200a4b54311f8e0b9b62c02caad737f5319f820d6d80238e5412304a4c0a",
+  "huellas": {
+    "manifiesto": "3183586f9a50e0bfb1ca511635f79a66d9083c30941da2bc7e8bd9b087e62c30",
+    "archivos": [
+      {
+        "nombre": "repartidas.cpp",
+        "huella": "aaf70244db9edc5d9dd002493f4d28abe6aa028a79db78141cc9294b3937f69e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T11:31:57.440Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "repartidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra repartidas.cpp -o repartidas && ./repartidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entero y corto\nentero\n",
+      "errores": ""
+    },
+    {
+      "id": "repartidas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra repartidas.cpp -o repartidas && ./repartidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entero y corto\nentero\n",
+      "errores": ""
+    }
+  ]
+}

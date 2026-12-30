@@ -1,0 +1,32 @@
+{
+  "id": "subsuncion-de-restricciones/escala",
+  "titulo": "Cuatro conceptos de la biblioteca, cada uno con el anterior dentro",
+  "determinista": true,
+  "archivos": [
+    "escala.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "escala",
+      "titulo": "Lo que escribe, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra escala.cpp -o escala && ./escala",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y se compara"
+        }
+      }
+    },
+    {
+      "id": "escala-clang",
+      "titulo": "Lo que escribe, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escala.cpp -o escala && ./escala",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y se compara"
+        }
+      }
+    }
+  ]
+}

@@ -15,10 +15,11 @@ const AUMENTO = 57;
 const LEJOS = 5;
 
 /** Los trozos del aro a lo largo y alrededor del tubo. En el programa son 128 y 64. */
-export const VUELTA = 16;
-export const TUBO = 8;
+export const VUELTA = 12;
+export const TUBO = 6;
 const RADIO = 0.6;
-const GROSOR = 0.25;
+/** El tubo es más fino que el del programa (0,25): con tan pocos píxeles, así se ven los agujeros. */
+const GROSOR = 0.17;
 
 /** 12 bits para la copia y 20 para el triángulo. Con `<<`, a partir de la copia 2048 saldría un número negativo. */
 export const junta = (copia: number, triangulo: number): number => copia * 2 ** 20 + triangulo;
@@ -125,9 +126,9 @@ export interface Muestra {
   readonly brillo: V3;
   readonly rugosidad: number;
 }
-/** Un cuadro de la textura abarca dos trozos del aro por cada lado. */
+/** Un cuadro de la textura abarca dos trozos del aro a lo largo y medio tubo. */
 export const esClaro = (vuelta: number, tubo: number): boolean =>
-  (Math.floor(vuelta / 2) + Math.floor(tubo / 2)) % 2 === 0;
+  (Math.floor(vuelta / 2) + Math.floor((2 * tubo) / TUBO)) % 2 === 0;
 const CLARO: V3 = [0.9, 0.86, 0.78];
 const VERDE: V3 = [0.1, 0.42, 0.24];
 /** El oro no tiene parte mate, y su brillo es de color. El del plástico es blanco y mucho más flojo. */

@@ -1,7 +1,7 @@
 /**
  * La plantilla es una carretera. A la entrada pone lo que pide, y encima lleva un control, el concepto, con una barrera
  * detrás de cada línea. Pasado el control tuerce hacia delante, donde están la firma y el cuerpo. El tipo es una ficha que
- * la recorre. Si una barrera no sube, se queda en un apartadero y no llega al cuerpo.
+ * la recorre. Si una barrera no se abre, se queda en un apartadero y no llega al cuerpo.
  *
  * Detrás está la llamada. El cartel del error se planta en la línea a la que culpa, que puede ser esa o una del cuerpo.
  */
@@ -115,8 +115,8 @@ export const estadoDelPaso = pasosDe<Estado>({
   ),
   'pedir-que-se-cree': pasos(
     'pedir-que-se-cree',
-    ['concepto', 'resultado'],
-    ['concepto', 'crear'],
+    ['concepto/crear', 'resultado'],
+    ['concepto/crear', 'crear'],
     ...NO_HAY_FUNCION,
   ),
   'hay-que-cambiarlos': pasos(
@@ -127,11 +127,18 @@ export const estadoDelPaso = pasosDe<Estado>({
     ['si', 'si'],
     ...FALLA_DENTRO,
   ),
-  'objetos-fijos': pasos(
-    'objetos-fijos',
+  'como-el-cuerpo': pasos(
+    'como-el-cuerpo',
     ['concepto/objetos', 'objetos'],
     ['concepto/suma', 'suma'],
     ...NO_HAY_FUNCION,
+  ),
+  'no-se-puede-guardar': pasos(
+    'no-se-puede-guardar',
+    ['llamada', null],
+    ['concepto/crear', 'crear'],
+    ['si', 'si'],
+    ...FALLA_DENTRO,
   ),
 }) satisfies EstadoDelPaso<Estado>;
 
@@ -143,7 +150,7 @@ const PISO = { carretera: SUELO, control: 2 * SUELO } as const;
 const DETRAS = -7.6;
 const TRAMO = { detras: -4.4, delante: 4.4 } as const;
 const CONTROL = { detras: -4.1, delante: 4.1 } as const;
-const Z = { rotulo: -3.2, tarjeta: -0.6, ficha: 2.75 } as const;
+const Z = { rotulo: -3.2, tarjeta: -0.6, ficha: 2.4 } as const;
 const APARTADERO = 6.15;
 const CUERPO = { ancho: 19, detras: 7.7, delante: 14.2, firma: 8.6, lineas: 12 } as const;
 const LINEAS_DEL_CUERPO = [
@@ -227,7 +234,7 @@ function loQuePone(linea: Linea, tipo: Tipo, pide: Pide, mirada: boolean): reado
   const seCumple = noSeCumple(tipo, pide) !== linea;
   switch (linea) {
     case 'objetos':
-      return ['a', 'b'].map((uno) => codigo(`${mirada ? objetos.replace('T', nombre) : objetos} ${uno}`));
+      return objetos.map((uno) => codigo(mirada ? uno.replace('T', nombre) : uno));
     case 'suma':
       return [
         codigo('a + b'),
@@ -329,23 +336,21 @@ const DEL_CUERPO: Mas = { aparte: [0, 0.8, 2.6], turno: 0.2 };
 const DE_LA_CURVA: Mas = { aparte: [1.6, 0.8, 0], turno: 0.3 };
 const DE_LA_ENTRADA: Mas = { aparte: [-1, 1.2, 0], turno: 0.35 };
 
-/** Un brazo a rayas sobre su poste. Bajado cruza el camino, y levantado lo deja libre. */
+/** Un brazo a rayas en el borde de delante. Cerrado cruza el camino, y abierto se pliega contra el borde. */
 function barrera(linea: Linea, pieza: string, x: number, abierta: boolean, luz: number): readonly Solido[] {
-  const [alto, z] = [PISO.control + 1.5, CONTROL.delante - 0.5];
-  const grados = abierta ? 76 : 0;
-  const giro = (grados * Math.PI) / 180;
-  const TROZO = 0.9;
+  const [alto, z] = [PISO.control + 0.7, CONTROL.delante - 0.4];
+  const TROZO = 0.75;
   return [
-    caja(`barrera-${linea}/poste`, pieza, [x, PISO.control, z], [0.8, 2.2, 0.8], 'resina', DEL_CONTROL),
+    caja(`barrera-${linea}/poste`, pieza, [x, PISO.control, z], [0.8, 1.5, 0.8], 'resina', DEL_CONTROL),
     ...[0, 1, 2].map((i): Solido => {
-      const lejos = 0.65 + i * TROZO;
+      const lejos = 0.4 + (i + 0.5) * TROZO;
       return caja(
         `barrera-${linea}/brazo-${String(i)}`,
         pieza,
-        [x, alto + Math.sin(giro) * lejos, z - Math.cos(giro) * lejos],
+        abierta ? [x - lejos, alto, z] : [x, alto, z - lejos],
         [0.45, 0.4, TROZO],
         i % 2 === 0 ? 'cobre' : 'papel',
-        { ...DEL_CONTROL, giro: [grados, 0, 0], luz },
+        { ...DEL_CONTROL, giro: [0, abierta ? 90 : 0, 0], luz },
       );
     }),
   ];
@@ -355,7 +360,7 @@ const PIEZA_DE: Readonly<Record<Linea, string>> = {
   objetos: 'concepto/objetos',
   suma: 'concepto/suma',
   resultado: 'concepto/resultado',
-  crear: 'concepto',
+  crear: 'concepto/crear',
   verdad: 'concepto',
 };
 
@@ -519,7 +524,7 @@ function elControl({ pide, tipo, luz, pasa, planta }: Escena): readonly Solido[]
     ),
     ...lineas.flatMap(({ linea, x, ancho, acaba }): readonly Solido[] => {
       const pieza = PIEZA_DE[linea];
-      const subida = pasa(linea) && noSeCumple(tipo, pide) !== linea;
+      const abierta = pasa(linea) && noSeCumple(tipo, pide) !== linea;
       return [
         cartulina(
           `control/${linea}`,
@@ -528,7 +533,7 @@ function elControl({ pide, tipo, luz, pasa, planta }: Escena): readonly Solido[]
           { mide: [ancho, DE_DOS_RENGLONES], renglones: loQuePone(linea, tipo, pide, pasa(linea)) },
           { ...DEL_CONTROL, luz: luz(pieza) },
         ),
-        ...(LLEVA_BARRERA.has(linea) ? barrera(linea, pieza, acaba - 0.6, subida, luz(pieza)) : []),
+        ...(LLEVA_BARRERA.has(linea) ? barrera(linea, pieza, acaba - 0.6, abierta, luz(pieza)) : []),
       ];
     }),
   ];

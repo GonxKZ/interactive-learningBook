@@ -14,7 +14,7 @@ const lamina: Lamina = {
   fuentes: [
     { recurso: CPP23, lugar: '§13.5' },
     { recurso: CPP23, lugar: '§7.5.7' },
-    { recurso: BUENOS, lugar: '§5 y §8.2' },
+    { recurso: BUENOS, lugar: '«Abstract» y §8.2' },
   ],
   piezas: [
     {
@@ -60,7 +60,7 @@ const lamina: Lamina = {
       nombre: 'El cuerpo',
       categoria: 'ilustracion',
       queEs: '`T suma{}` y `suma = suma + uno`.',
-      porQue: 'Le pide dos cosas al tipo, y el concepto solo ha preguntado por una.',
+      porQue: 'Le pide al tipo cuatro cosas, y el concepto solo ha preguntado por una.',
     },
     {
       id: 'concepto',
@@ -100,6 +100,15 @@ const lamina: Lamina = {
       queEs: '`std::same_as<T>`.',
       porQue: 'Pide que la suma sea del mismo tipo, y la de dos `short` no lo es.',
       cita: { recurso: CPP23, lugar: '§7.5.7.4, párr. 1' },
+    },
+    {
+      id: 'concepto/crear',
+      padre: 'concepto',
+      nombre: 'Crear uno vacío',
+      categoria: 'norma',
+      queEs: '`T{}`, una línea que `Sumable` no tiene y se le puede añadir.',
+      porQue: 'El cuerpo empieza creando uno, y sin esta línea nadie ha preguntado si se puede.',
+      cita: { recurso: CPP23, lugar: '§7.5.7.2, párr. 1' },
     },
     {
       id: 'si',
@@ -167,6 +176,12 @@ const lamina: Lamina = {
       hacia: 'no',
       explicacion: 'Si el tipo no es el que se pide, tampoco.',
     },
+    {
+      tipo: 'controla',
+      desde: 'concepto/crear',
+      hacia: 'no',
+      explicacion: 'Si está en el concepto y no se puede escribir, tampoco.',
+    },
     { tipo: 'precede', desde: 'si', hacia: 'plantilla/cuerpo', explicacion: 'El cuerpo se rellena después.' },
     { tipo: 'compite', desde: 'si', hacia: 'no', explicacion: 'Solo sale una de las dos.' },
     { tipo: 'precede', desde: 'no', hacia: 'error', explicacion: 'Si no queda ninguna función, se dice.' },
@@ -192,7 +207,7 @@ const lamina: Lamina = {
         {
           pieza: 'concepto/suma',
           texto:
-            'Como a las compras nadie les ha puesto un `+`, la barrera no sube y no se pregunta nada más.',
+            'Como a las compras nadie les ha puesto un `+`, la barrera no se abre y no se pregunta nada más.',
         },
         { pieza: 'no', texto: 'La plantilla se retira, y del cuerpo no se ha mirado nada.' },
         {
@@ -207,10 +222,10 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'deduce', texto: 'Ahora el vector lleva un 5, un 20 y un 12, y `T` es `int`.' },
         { pieza: 'plantilla/condicion', texto: 'Se pregunta `Sumable<int>`.' },
-        { pieza: 'concepto/suma', texto: 'Dos `int` se pueden sumar, y sube la primera barrera.' },
+        { pieza: 'concepto/suma', texto: 'Dos `int` se pueden sumar, y se abre la primera barrera.' },
         {
           pieza: 'concepto/resultado',
-          texto: 'Lo que sale es otro `int`, como se pedía, y sube la segunda.',
+          texto: 'Lo que sale es otro `int`, como se pedía, y se abre la segunda.',
         },
         { pieza: 'si', texto: 'Se cumple, y la ficha sigue por la carretera.' },
         {
@@ -232,7 +247,7 @@ const lamina: Lamina = {
           pieza: 'concepto/suma',
           texto: 'La biblioteca tiene un `+` para los textos, que los pone uno detrás de otro.',
         },
-        { pieza: 'concepto/resultado', texto: 'Sale otro texto, y la segunda barrera también sube.' },
+        { pieza: 'concepto/resultado', texto: 'Sale otro texto, y la segunda barrera también se abre.' },
         {
           pieza: 'plantilla/cuerpo',
           texto: 'Sale `AnaLuis`, porque de lo que hace el `+` no se ha preguntado nada.',
@@ -265,7 +280,7 @@ const lamina: Lamina = {
           pieza: 'concepto/resultado',
           texto: 'El concepto pide el mismo tipo, y un `int` no es un `short`.',
         },
-        { pieza: 'no', texto: 'La segunda barrera no sube, y la plantilla se retira.' },
+        { pieza: 'no', texto: 'La segunda barrera no se abre, y la plantilla se retira.' },
         { pieza: 'error', texto: 'El error señala la llamada, aunque el cuerpo habría podido con ellos.' },
       ],
     },
@@ -335,7 +350,7 @@ const lamina: Lamina = {
       titulo: 'Se puede sumar, pero no crear',
       pasos: [
         { pieza: 'llamada', texto: 'Son dos medidas, una de 170 centímetros y otra de 15.' },
-        { pieza: 'concepto/suma', texto: 'Las medidas tienen su `+`, y sube la primera barrera.' },
+        { pieza: 'concepto/suma', texto: 'Las medidas tienen su `+`, y se abre la primera barrera.' },
         { pieza: 'concepto/resultado', texto: 'De sumar dos medidas sale otra medida.' },
         { pieza: 'si', texto: 'El concepto no pregunta nada más, así que se cumple.' },
         {
@@ -352,8 +367,11 @@ const lamina: Lamina = {
       id: 'pedir-que-se-cree',
       titulo: 'El concepto pregunta también si se puede crear',
       pasos: [
-        { pieza: 'concepto', texto: 'El concepto lleva una línea más, `T{}`, y con ella otra barrera.' },
-        { pieza: 'concepto', texto: '`Medida{}` no se puede escribir, y la barrera nueva no sube.' },
+        {
+          pieza: 'concepto/crear',
+          texto: 'El concepto lleva una línea más, `T{}`, y con ella otra barrera.',
+        },
+        { pieza: 'concepto/crear', texto: '`Medida{}` no se puede escribir, y la barrera nueva no se abre.' },
         { pieza: 'no', texto: 'La plantilla se retira antes de llegar al cuerpo.' },
         {
           pieza: 'error',
@@ -386,19 +404,45 @@ const lamina: Lamina = {
       ],
     },
     {
-      id: 'objetos-fijos',
-      titulo: 'La pregunta, con objetos `const` como los del cuerpo',
+      id: 'como-el-cuerpo',
+      titulo: 'La pregunta, con una `b` que no se puede cambiar',
       pasos: [
         {
           pieza: 'concepto/objetos',
-          texto: 'La `a` y la `b` llevan ahora un `const&`, igual que el `uno` del cuerpo.',
+          texto: 'La `a` se puede cambiar, como `suma`, y la `b` lleva un `const&`, como `uno`.',
         },
-        { pieza: 'concepto/suma', texto: 'El `+` de los botes necesita vaciarlos, y con estos no puede.' },
+        {
+          pieza: 'concepto/suma',
+          texto: 'El `+` de los botes necesita vaciar los dos, y la `b` no se deja.',
+        },
         { pieza: 'no', texto: 'La plantilla se retira en la primera barrera.' },
         {
           pieza: 'error',
+          texto: 'El error señala la llamada, porque se ha preguntado por la misma suma que hace el cuerpo.',
+        },
+      ],
+    },
+    {
+      id: 'no-se-puede-guardar',
+      titulo: 'Un bono pasa las tres barreras y falla al guardarlo',
+      pasos: [
+        {
+          pieza: 'llamada',
+          texto: 'Son dos bonos, de 5 y de 20 euros, y a un bono ya hecho no se le cambia el valor.',
+        },
+        {
+          pieza: 'concepto/crear',
           texto:
-            'El error señala la llamada, porque ya se ha preguntado por unos botes que no se pueden cambiar.',
+            'El concepto lleva ya `const&`, `convertible_to` y `T{}`, y al bono se le abren todas las barreras.',
+        },
+        { pieza: 'si', texto: 'Se cumple todo lo que se ha preguntado.' },
+        {
+          pieza: 'plantilla/cuerpo',
+          texto: 'De la suma sale otro bono, y el cuerpo quiere guardarlo en `suma`, que ya tiene su valor.',
+        },
+        {
+          pieza: 'error',
+          texto: 'El error sale dentro, porque guardar es otra de las cosas que hace el cuerpo.',
         },
       ],
     },

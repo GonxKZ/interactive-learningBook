@@ -1,6 +1,6 @@
 /**
- * Lo que se lee de cada pieza. Lo que recibe quien llama en cada situación, o en qué línea sale el error, está grabado en
- * `ejemplos/conceptos/entrada` y en `ejemplos/conceptos/total`, con GCC y con Clang.
+ * Lo que se lee de cada pieza. Lo que recibe quien llama en cada situación, o en qué línea sale el error, está grabado con
+ * GCC y con Clang en `ejemplos/conceptos`: en `entrada`, en `corregir` y en `total`.
  */
 import type { Relato } from '#dominio/anatomia/relato.ts';
 
@@ -27,7 +27,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Es la única línea que puede corregir quien llama',
         parrafos: [
-          'Quien llama no tiene por qué haber escrito `total`, ni saber cómo suma por dentro. Si [el mensaje](error) señala esta línea, sabe qué ha dado y qué le pedían. Si señala una de dentro, le toca leer una función de otra persona para averiguar en qué se ha equivocado, y por eso la plantilla lleva un control a la entrada.',
+          'Quien llama no tiene por qué haber escrito `total`, ni saber cómo suma por dentro. Si [el mensaje](error) señala esta línea, puede llamar con otra cosa o ponerle a su tipo lo que le falta, que aquí es un `+`. Si señala una de dentro, ni siquiera está claro de quién es el fallo, y por eso la plantilla lleva un control a la entrada.',
         ],
       },
     ],
@@ -87,7 +87,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una sola palabra cambia de sitio el error',
         parrafos: [
-          'Prueba a poner otra vez `typename`, sin tocar nada más. [La compra entra](caso:sin-concepto), llega hasta la suma y falla allí, en una línea de `total`. Con `Sumable`, [la misma compra](caso:preguntar-por-compra) no pasa de la entrada, y el error se da en la línea que ha escrito quien llama. En ninguno de los dos casos hay programa, pero en el segundo se sabe antes y se dice a quien puede hacer algo.',
+          'Prueba a poner otra vez `typename`, sin tocar nada más. [La compra entra](caso:sin-concepto), llega hasta la suma y falla allí, en una línea de `total`. Con `Sumable`, [la misma compra](caso:preguntar-por-compra) no pasa de la entrada, y el error se da en la línea que ha escrito quien llama. En ninguno de los dos casos hay programa, pero en el segundo se sabe antes y se le dice a quien puede hacer algo.',
         ],
       },
       {
@@ -109,7 +109,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que no se ha preguntado aparece después',
         parrafos: [
-          'Una `Medida` se puede sumar con otra, pero para crearla hay que decir cuántos centímetros son. [El concepto la deja pasar](caso:no-se-puede-crear), porque de eso no ha preguntado nada, y el cuerpo falla en su primera línea, donde quiere una medida vacía para empezar a sumar. Añádele al concepto una línea con [`T{}`](caso:pedir-que-se-cree), que es justo lo que hace el cuerpo, y la medida se queda en la entrada. La biblioteca trae un concepto que pregunta eso y algo más, `std::default_initializable`.',
+          'Una `Medida` se puede sumar con otra, pero para crearla hay que decir cuántos centímetros son. [El concepto la deja pasar](caso:no-se-puede-crear), porque de eso no ha preguntado nada, y el cuerpo falla en su primera línea, donde quiere una medida vacía para empezar a sumar. Para que se quede en la entrada hay que añadirle al concepto [otra línea](concepto/crear).',
         ],
       },
       {
@@ -119,9 +119,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'No se pueden hacer excepciones para un tipo',
+        titulo: 'Con `Compra` no se puede hacer una excepción',
         parrafos: [
-          'Una plantilla de clase se puede escribir aparte para un tipo concreto, pero un concepto no lo admite{norma §13.7.9, nota 1}, así que no hay manera de decir que `Compra` es sumable aunque le falte el `+`. Lo único que se puede hacer es ponérselo.',
+          'Una plantilla de clase se puede escribir aparte para un tipo concreto, pero un concepto no lo admite{norma §13.7.9, nota 1}, así que no hay manera de decir que `Compra` es sumable aunque le falte el `+`. Aquí lo único que se puede hacer es ponérselo. Algunos de la biblioteca sí dejan una puerta. `std::ranges::view`, además de mirar lo que el tipo sabe hacer, mira una variable, `enable_view`, que cada uno puede poner a `true` para los suyos.{norma §26.4.4, párr. 7}',
         ],
       },
     ],
@@ -138,7 +138,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Hay que preguntar con los mismos objetos que usa el cuerpo',
         parrafos: [
           'Al sumar dos `Bote` se vacían los dos, así que su `+` necesita botes que se puedan cambiar. `T a, T b` se pueden cambiar, y [el concepto contesta que sí](caso:hay-que-cambiarlos). El cuerpo, en cambio, suma con un `T const& uno`, que no se puede tocar, y falla dentro de `total`.',
-          'Si los objetos imaginarios se escriben como los del cuerpo, [`T const& a, T const& b`](caso:objetos-fijos), la pregunta ya tiene en cuenta que no se van a poder cambiar, y el bote no entra. A una `Medida` o a un `int` les da igual, porque su `+` no toca lo que suma.',
+          'Con [`T a, T const& b`](caso:como-el-cuerpo) se pregunta por la suma que se va a hacer, la de una `suma` que se puede cambiar y un `uno` que no, y el bote no entra. A la `a` no se le pone `const`, porque entonces se pediría de más. El concepto echaría, por ejemplo, a una jarra que al sumarla solo vacíe la de la izquierda, y con esa el cuerpo puede.',
         ],
       },
     ],
@@ -160,7 +160,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De lo que hace el `+` no se pregunta nada',
         parrafos: [
-          'El `+` de [dos textos](caso:dos-nombres) los pega, y el concepto dice que sí, porque la línea se puede escribir. `total` de «Ana» y «Luis» es «AnaLuis», que a lo mejor no es lo que se espera de una función con ese nombre. Stroustrup pone uno casi igual, llamado `Addable`, como ejemplo de lo que no conviene. Con una sola operación es fácil que lo cumpla algo en lo que nadie había pensado, y por eso prefiere un `Number` que pida las cuatro operaciones y alguna cosa más.{buenos §5.1, págs. 9 y 10}',
+          'El `+` de [dos textos](caso:dos-nombres) los pega, y la barrera se abre igual que con dos números, porque solo se ha preguntado si la línea se puede escribir. Un concepto que quisiera números y no textos tendría que pedir algo que los textos no tengan, como una resta.',
         ],
       },
     ],
@@ -176,7 +176,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos `short` suman un `int`',
         parrafos: [
-          'Los enteros más pequeños que un `int` se convierten en `int` antes de operar con ellos{norma §7.3.7, párr. 1}, y el resultado se queda así. Con [un vector de `short`](caso:un-short), lo que se pregunta es `std::same_as<int, short>`, y como no son el mismo tipo, la barrera no sube, aunque 5, 20 y 12 se puedan sumar sin ningún problema.',
+          'Los enteros más pequeños que un `int` se convierten en `int` antes de operar con ellos{norma §7.3.7, párr. 1, y §7.4, párr. 1.3}, y el resultado se queda así. Con [un vector de `short`](caso:un-short), lo que se pregunta es `std::same_as<int, short>`, y como no son el mismo tipo, la barrera no se abre, aunque 5, 20 y 12 se puedan sumar sin ningún problema.',
           'Cambia `std::same_as` por [`std::convertible_to`](caso:con-convertible), que se conforma con que el tipo se pueda convertir, y el mismo vector entra y da 37.',
         ],
       },
@@ -184,7 +184,30 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Si se pide de más, se quedan fuera tipos que servían',
         parrafos: [
           'El cuerpo no necesitaba tanto. Guarda cada suma en una variable de tipo `T`, y al guardarla se convierte sola, así que sin ninguna condición `total` habría dado 37 con los `short`. El concepto los rechazaba por algo que a la función le da igual, y a quien llama le salía un error en una línea que estaba bien.',
-          'Lo contrario tiene su precio. Un `short` llega hasta 32\u202F767, y con `std::convertible_to` nadie avisa de que una suma más grande no cabe.',
+          'Con `std::convertible_to`, en cambio, nadie avisa si el total no cabe. Un `short` llega hasta 32\u202F767, y al sumar 30\u202F000 y 5000 sale −30\u202F536 sin una sola queja del compilador.',
+        ],
+      },
+    ],
+  },
+
+  'concepto/crear': {
+    seVeEn: 'concepto',
+    apartados: [
+      {
+        parrafos: [
+          '`T{}` crea uno sin darle ningún valor, y por ahí empieza [el cuerpo](plantilla/cuerpo), que hace una `suma` vacía antes de ponerse a sumar. `Sumable` no pregunta si se puede. Con [esa línea añadida](caso:pedir-que-se-cree) el control tiene una barrera más y la `Medida` se queda en ella, así que el error pasa de una línea de `total` a la de la llamada.',
+        ],
+      },
+      {
+        titulo: 'Quien escribe la clase decide si hay uno vacío',
+        parrafos: [
+          'Un `int` creado así vale 0{norma §9.4.1, párr. 9}, y un `std::string` no tiene ninguna letra. En una clase lo dice quien la escribe. Quien hizo `Medida` podría haber puesto que, si no se da nada, son 0 centímetros, y entonces a la medida se le abriría esta barrera, y el cuerpo también podría con ella.',
+        ],
+      },
+      {
+        titulo: 'La biblioteca ya tiene un concepto que lo pregunta',
+        parrafos: [
+          '`std::default_initializable` pide `T{}` y también `T t;`, sin las llaves.{norma §18.4.12} Parecen lo mismo, y con un `int const` no lo son. Con las llaves vale 0, y sin ellas se quedaría para siempre con un valor que nadie ha puesto, así que el compilador no lo admite.',
         ],
       },
     ],
@@ -194,7 +217,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Han subido todas las barreras, el concepto vale `true` y la ficha puede seguir. La plantilla cuenta como una más de las que se pueden llamar, y si es la mejor, o la única, se compila [el cuerpo](plantilla/cuerpo) con el tipo puesto.{norma §13.5.2.1, párr. 2}',
+          'Se han abierto todas las barreras, el concepto vale `true` y la ficha puede seguir. La plantilla cuenta como una más de las que se pueden llamar, y si es la mejor, o la única, se compila [el cuerpo](plantilla/cuerpo) con el tipo puesto.{norma §13.5.2.1, párr. 2}',
         ],
       },
       {
@@ -216,7 +239,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Basta con una barrera que no suba para que el concepto valga `false`. Se miran en el orden en el que están escritas y en la primera que falla se para{norma §7.5.7.1, párr. 5}, de manera que de `Compra` no se llega a preguntar de qué tipo sería la suma. La ficha se queda a un lado de la carretera, y del [cuerpo](plantilla/cuerpo) no se ha mirado nada.',
+          'Basta con una barrera cerrada para que el concepto valga `false`. Se miran en el orden en el que están escritas y en la primera que falla se para{norma §7.5.7.1, párr. 5}, de manera que de `Compra` no se llega a preguntar de qué tipo sería la suma. La ficha se queda a un lado de la carretera, y del [cuerpo](plantilla/cuerpo) no se ha mirado nada.',
         ],
       },
       {
@@ -232,14 +255,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Son dos líneas. La primera hace una `suma` vacía, que con un `int` es 0, y la segunda le va sumando lo que hay en el vector. Con [5, 20 y 12](caso:preguntar-por-int) pasa por 5 y por 25 y acaba en 37.',
+          'Son dos líneas. La primera hace una `suma` vacía, que con un `int` es 0, y la segunda le va sumando lo que hay en el vector. Con [5, 20 y 12](caso:preguntar-por-int) pasa por 5 y por 25 y acaba en 37, que es lo que se devuelve.',
         ],
       },
       {
-        titulo: 'Nadie comprueba que se conforme con lo que ha pedido',
+        titulo: 'Le pide al tipo cuatro cosas',
         parrafos: [
-          'La primera línea necesita que `T` se pueda crear sin decir nada, y eso [no está en el concepto](concepto). Con `int` no se nota, y sí el día que llega [una `Medida`](caso:no-se-puede-crear), que puede ser años después de haber escrito la función.',
-          'Que C++ no lo mire fue una decisión. Comprobar el cuerpo obligaría a poner en la primera línea hasta lo que hace falta para escribir una traza, y una plantilla con conceptos no podría usar otra que no los tuviera. Quienes diseñaron los conceptos calculan, a ojo, que el 90 % de lo que se gana con ellos está en decir mejor lo que se pide y en comprobarlo en la llamada.{buenos §8.2, págs. 20 y 21}',
+          'Tiene que poder crearse sin decir nada, sumarse, guardarse en `suma` y devolverse. [El concepto](concepto) solo pregunta por la segunda, y nadie ha comprobado que el cuerpo se conforme con eso. Con un `int` no se nota, y sí el día que llega [una `Medida`](caso:no-se-puede-crear), que puede ser años después de haber escrito la función.',
+          'Al concepto se le puede pedir que [cree uno vacío](caso:pedir-que-se-cree), que sume [como suma el cuerpo](caso:como-el-cuerpo) y que se conforme con [un resultado que se pueda convertir](caso:con-convertible). Con las tres cosas puestas, [un bono](caso:no-se-puede-guardar) que una vez hecho no cambia de valor pasa todas las barreras y falla dentro, cuando el cuerpo quiere guardar el resultado.',
+        ],
+      },
+      {
+        titulo: 'Que C++ no lo compruebe fue una decisión',
+        parrafos: [
+          'Comprobarlo obligaría a poner en la primera línea hasta lo que hace falta para escribir un mensaje mientras se busca un fallo, y una plantilla con conceptos no podría usar otra que no los tuviera. Quienes diseñaron los conceptos calculan, a ojo, que el 90 % de lo que se gana con ellos está en decir mejor lo que se pide y en comprobarlo en la llamada.{buenos §8.2, págs. 20 y 21}',
         ],
       },
       {
@@ -261,7 +290,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si señala el cuerpo, a quien llama no le sirve',
         parrafos: [
-          'Hay cuatro casos en los que aparece dentro de `total`. A [uno](caso:sin-concepto) le falta la condición, y la de [otro](caso:no-pide-nada) vale `true` para cualquiera. En los dos que quedan, el concepto no ha preguntado [si se puede crear](caso:no-se-puede-crear) o ha preguntado [con otros objetos](caso:hay-que-cambiarlos). Quien ha llamado no puede arreglar ninguno, porque lo que hay que cambiar está en la plantilla.',
+          'Hay cinco casos en los que aparece dentro de `total`. A [uno](caso:sin-concepto) le falta la condición, y la de [otro](caso:no-pide-nada) vale `true` para cualquiera. En los tres que quedan, el concepto no ha preguntado [si se puede crear](caso:no-se-puede-crear) o [si se puede guardar](caso:no-se-puede-guardar), o ha preguntado [con otros objetos](caso:hay-que-cambiarlos). Para que el error salga en la llamada hay que cambiar la plantilla, y eso no está en manos de quien llama.',
         ],
       },
       {

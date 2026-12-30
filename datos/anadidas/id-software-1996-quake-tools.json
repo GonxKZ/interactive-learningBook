@@ -1,0 +1,23 @@
+{
+  "id": "id-software-1996-quake-tools",
+  "title": "Quake Tools: qbsp, light, vis",
+  "authors": ["id Software"],
+  "year": 1996,
+  "first_year": 1996,
+  "edition": "copia de id Software en GitHub, commit c0d1b91c74eb",
+  "opened": "2026-12-30",
+  "chapters": ["tres-dimensiones-sin-gpu"],
+  "category": "especificacion",
+  "topic_folder": "15_videojuegos_motores_dod_y_ecs",
+  "subtopics": ["Quake", "árbol BSP", "conjunto potencialmente visible", "mapa de luz"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://github.com/id-Software/Quake-Tools/tree/c0d1b91c74eb654365ac7755bc837e497caaca73",
+  "access_group": "open_licensed_book_or_work",
+  "access_type": "libro_abierto_con_licencia",
+  "license": "GNU General Public License, version 2",
+  "license_family": "GNU GPL / GFDL",
+  "related_ids": ["id-software-1997-quake", "15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps"],
+  "why_essential": "Los tres programas que preparan un nivel de Quake antes de jugar. `qbsp` lo corta en hojas y comprueba que esté cerrado, `vis` busca qué hojas se ven desde cada una y `light` mide la luz que llega a cada pared.",
+  "web_ready_summary": "El código de las herramientas con las que se hicieron los niveles de Quake, con licencia GPL. El editor de niveles también está en el repositorio. Los mapas originales no están incluidos."
+}

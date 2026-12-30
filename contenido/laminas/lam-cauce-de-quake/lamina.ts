@@ -28,6 +28,7 @@ const lamina: Lamina = {
     'Faltan el cielo, el agua, las partículas y mirar hacia arriba y hacia abajo. La versión para tarjetas gráficas no usa ni aristas ni tramos.',
   ],
   fuentes: [
+    c64('§ VSD: The Toughest 3-D Challenge of All y § The Structure of Quake Levels'),
     c70('§ Preprocessing the World y § Drawing the World'),
     c66('§ Sorted Spans y § Drawing Moving Objects'),
     c68('§ Surface Caching'),

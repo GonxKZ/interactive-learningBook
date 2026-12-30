@@ -4,15 +4,12 @@ import { describe, expect, it } from 'vitest';
 import {
   CASOS,
   CON_PASO,
-  CON_RENDIJA,
-  LA_DEL_FONDO,
   NIVEL,
   REPOSO,
   abiertosEn,
   cortesDe,
   estaMarcada,
   haLlegado,
-  luzDe,
 } from '#contenido/laminas/lam-cauce-de-quake/casos.ts';
 import type { Construido, Estado } from '#contenido/laminas/lam-cauce-de-quake/casos.ts';
 import {
@@ -30,7 +27,7 @@ import type { Imagen, Ojo, Pixel } from '#contenido/laminas/lam-cauce-de-quake/i
 import lamina from '#contenido/laminas/lam-cauce-de-quake/lamina.ts';
 import * as dibujo from '#contenido/laminas/lam-cauce-de-quake/montaje.ts';
 import { montaje } from '#contenido/laminas/lam-cauce-de-quake/montaje.ts';
-import { ALTO, bajaHasta, nodosDe, seVe } from '#contenido/laminas/lam-cauce-de-quake/nivel.ts';
+import { bajaHasta, nodosDe, seVe } from '#contenido/laminas/lam-cauce-de-quake/nivel.ts';
 import type { Punto } from '#contenido/laminas/lam-cauce-de-quake/nivel.ts';
 import { ESCALON } from '#contenido/laminas/lam-cauce-de-quake/taller.ts';
 import { islas } from '#contenido/laminas/lam-cauce-de-quake/regiones.ts';

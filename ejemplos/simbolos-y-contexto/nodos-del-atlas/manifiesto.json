@@ -1,0 +1,20 @@
+{
+  "id": "simbolos-y-contexto/nodos-del-atlas",
+  "titulo": "Una línea por cada oficio, y los nodos que ve Clang en ella",
+  "archivos": ["lineas.cpp", "nodos.awk"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilan todas con GCC",
+      "orden": "g++ -std=c++26 -w -fsyntax-only lineas.cpp && echo compilan",
+      "espera": { "clase": "exito", "salida": { "contiene": "compilan" } }
+    },
+    {
+      "id": "nodos",
+      "titulo": "Los nodos de cada una, con Clang",
+      "orden": "clang++ -std=c++26 -w -fsyntax-only -Xclang -ast-dump -fno-color-diagnostics lineas.cpp | awk -f nodos.awk",
+      "espera": { "clase": "exito", "salida": { "contiene": "asterisco_puntero: VarDecl" } }
+    }
+  ],
+  "determinista": true
+}

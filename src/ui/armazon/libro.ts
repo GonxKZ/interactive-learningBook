@@ -84,20 +84,6 @@ function sinEscapar(trozo: string): string {
   }
 }
 
-/**
- * Lleva a su sitio el punto que marca dónde acaba el último pliego (`.paginas::after`). Se escribe en una regla: como
- * propiedad del libro la heredaría todo lo que hay dentro, y habría que volver a mirar los estilos del capítulo entero.
- */
-function topeDelLibro(): (pixeles: number) => void {
-  const hoja = new CSSStyleSheet();
-  hoja.replaceSync('.paginas::after { translate: 0 }');
-  document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
-  const [regla] = hoja.cssRules;
-  return (pixeles) => {
-    if (regla instanceof CSSStyleRule) regla.style.translate = `${String(pixeles)}px`;
-  };
-}
-
 export function abrirLibro(libro: HTMLElement): void {
   const encontrar = (selector: string): HTMLElement => {
     const elemento = libro.querySelector<HTMLElement>(selector);
@@ -141,7 +127,13 @@ export function abrirLibro(libro: HTMLElement): void {
   };
 
   const vigia = vigilar(paginas, paginaDe, pedirRecomponer);
-  const ponerTope = topeDelLibro();
+  /**
+   * Lleva a su sitio el punto que marca dónde acaba el último pliego (`.paginas::after`). Con una propiedad suya, y no en
+   * una hoja de estilo: al cambiar cualquiera, Chrome da por nuevas todas las letras y compone el capítulo desde cero.
+   */
+  const ponerTope = (pixeles: number): void => {
+    paginas.style.setProperty('--tope-del-libro', `${String(pixeles)}px`);
+  };
 
   function componer(): void {
     ponerTope(0);
@@ -400,28 +392,23 @@ export function abrirLibro(libro: HTMLElement): void {
     const elemento = document.createElement('div');
     elemento.className = 'vuelo';
     hojasDelLibro.append(elemento);
-    const enBlanco = (): HTMLElement => {
-      const papel = document.createElement('div');
-      papel.className = 'cara';
-      return papel;
-    };
-    let caras: { readonly anverso: HTMLElement; readonly reverso: HTMLElement };
     // Lo que ya está debajo antes de que caiga la hoja: el pliego al que se va, menos la página que tapa.
     if (hojas === 2) {
       const quieta = cara(adelante ? salida : salida + 1, elemento);
       quieta.dataset['quieta'] = adelante ? 'izquierda' : 'derecha';
-      caras = adelante
-        ? { anverso: cara(salida + 1, elemento), reverso: cara(destino, elemento) }
-        : { anverso: cara(destino + 1, elemento), reverso: cara(salida, elemento) };
-      mostrar(destino);
-    } else {
-      caras = { anverso: cara(adelante ? salida : destino, elemento), reverso: enBlanco() };
-      if (adelante) mostrar(destino);
     }
-    // Estas dos solo hacían falta para componerlas: cada franja lleva la suya.
-    caras.anverso.remove();
-    caras.reverso.remove();
-    const hoja = levantarHoja(elemento, caras, { ancho, alto, agarre });
+    const hoja = levantarHoja(elemento, { ancho, alto, agarre });
+    const enBlanco = (): HTMLElement => {
+      const papel = document.createElement('div');
+      papel.className = 'cara';
+      hoja.primera.append(papel);
+      return papel;
+    };
+    const de = (cual: number): HTMLElement => cara(cual, hoja.primera);
+    if (hojas === 1) hoja.vestir({ anverso: de(adelante ? salida : destino), reverso: enBlanco() });
+    else if (adelante) hoja.vestir({ anverso: de(salida + 1), reverso: de(destino) });
+    else hoja.vestir({ anverso: de(destino + 1), reverso: de(salida) });
+    if (hojas === 2 || adelante) mostrar(destino);
     libro.dataset['pasando'] = '';
     return {
       hoja,

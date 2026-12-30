@@ -393,7 +393,7 @@ class Comprobador {
     if (salida !== null && !esErroneo(retorno)) {
       this.error(faltaDevuelve(que, retorno, { tramo: cabecera, salida }));
     }
-    const texto = devuelve ? `todos los caminos devuelven ${decir(retorno)}` : 'no promete devolver nada';
+    const texto = devuelve ? 'en todos los caminos hay un `devuelve`' : 'no promete devolver nada';
     this.juzgar('funcion', funcion, [{ texto, nodo: funcion.cuerpo.id, seCumple: salida === null }], tipo);
     return tipo;
   }

@@ -1,0 +1,63 @@
+{
+  "id": "parametrizar/comparaciones-del-instrumento",
+  "huella": "23ba7229760032d40a73f1ebf048c9fc305256c0abb4e7a456c9e50bc3c91a10",
+  "huellas": {
+    "manifiesto": "e6237bfcc737fe1cdc53e28f472c9b000f3fc85d6a8bec856b16156b6876127c",
+    "archivos": [
+      {
+        "nombre": "trazar.cpp",
+        "huella": "dbd7aed1f6812f7b6789b49d04240808e7a9b08dabbbd422c02c00be6fb04c03"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "175b3766a4304b27ebc689ecb7aa19772d930ee86fe6b8b1bfb8268078faabcd"
+      },
+      {
+        "nombre": "quedan.cpp",
+        "huella": "10dad5b830b249c67f3ed9f79d1a36bc6a178faddbb24c9265288258d0e881f1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T07:20:08.495Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "trazar",
+      "orden": "g++ -std=c++23 -Wall -Wextra trazar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "qsort int: 0-1 2-3 0-2 0-3 1-3 4-5 6-7 4-6 5-6 5-7 0-4 1-4 1-5 2-5 2-6 3-6 3-7 | 12345789\nqsort double: 0-1 2-3 0-2 0-3 1-3 4-5 6-7 4-6 5-6 0-4 0-5 0-6 1-6 2-6 3-6 | 72951348\nsort: 1-0 2-0 fuera-1 3-0 4-0 fuera-3 fuera-2 5-0 fuera-4 fuera-3 fuera-2 fuera-1 fuera-0 6-0 fuera-5 fuera-4 7-0 fuera-6 fuera-5 fuera-4 fuera-3 fuera-2 | 12345789\nqsort int: 0-1 2-3 0-2 1-2 4-5 6-7 4-6 5-6 0-4 1-4 2-4 3-4 | 12345789\nqsort double: 0-1 2-3 0-2 1-2 4-5 6-7 4-6 5-6 5-7 0-4 1-4 2-4 3-4 | 12345987\nsort: 1-0 fuera-0 2-0 fuera-1 3-0 fuera-2 4-0 fuera-3 5-0 fuera-4 6-0 fuera-5 7-0 fuera-6 | 12345789\nqsort int: 0-1 2-3 0-2 0-3 4-5 6-7 4-6 4-7 0-4 0-5 0-6 0-7 | 12345789\nqsort double: 0-1 2-3 0-2 0-3 4-5 6-7 4-6 4-7 0-4 0-5 0-6 0-7 | 12345789\nsort: 1-0 2-0 3-0 4-0 5-0 6-0 7-0 | 12345789\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra contar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "qsort      105049088\nstd::sort  135889381\n",
+      "errores": ""
+    },
+    {
+      "id": "quedan",
+      "orden": "g++ -std=c++23 -O2 -c quedan.cpp -o p.o && nm -C p.o | grep -iE 'por_entero|menor' | cut -c18-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "t por_entero(void const*, void const*)\nt void std::__introsort_loop<int*, long, __gnu_cxx::__ops::_Iter_comp_iter<Menor> >(int*, int*, long, __gnu_cxx::__ops::_Iter_comp_iter<Menor>) [clone .isra.0]\n",
+      "errores": ""
+    },
+    {
+      "id": "quedan-clang",
+      "orden": "clang++ -std=c++23 -O2 -c quedan.cpp -o p.o && nm -C p.o | grep -iE 'por_entero|menor' | cut -c18-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "t por_entero(void const*, void const*)\nW void std::__introsort_loop<int*, long, __gnu_cxx::__ops::_Iter_comp_iter<Menor> >(int*, int*, long, __gnu_cxx::__ops::_Iter_comp_iter<Menor>)\nW void std::__final_insertion_sort<int*, __gnu_cxx::__ops::_Iter_comp_iter<Menor> >(int*, int*, __gnu_cxx::__ops::_Iter_comp_iter<Menor>)\n",
+      "errores": ""
+    }
+  ]
+}

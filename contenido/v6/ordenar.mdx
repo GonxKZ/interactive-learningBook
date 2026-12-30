@@ -21,11 +21,11 @@ Quien sí compara tiene un límite, y no depende de lo listo que sea. Con diecis
 
 <Desarrolla tema="cota-inferior-por-comparaciones" />
 
-Ordena tres números, `a`, `b` y `c`, preguntando solo cuál de dos es menor. Según lo que te contesten harás una pregunta u otra, y al final dirás en qué orden van:
+Ordena tres números, `a`, `b` y `c`, preguntando solo cuál de dos es menor. Según lo que te contesten harás una pregunta u otra, y al final dirás en qué orden van. ¿Se puede con dos preguntas, vengan como vengan? En el dibujo están todos los caminos. El número más alto es el mayor, y cuando la respuesta es que no, se cambian de sitio los dos que se comparan.
 
 <Lamina id="lam-arbol-de-decision" recorrido="tres-preguntas" />
 
-Tres números pueden estar de seis maneras, y cada una tiene que acabar en una hoja distinta. Si dos acabaran en la misma, el programa habría movido los números igual en los dos casos, y uno de los dos estaría mal. Con dos preguntas solo hay cuatro hojas, así que aunque a veces basten, porque las respuestas han sido buenas, alguna de las seis maneras necesita la tercera.
+Tres números pueden estar de seis maneras, y cada una tiene que acabar en una hoja distinta. Si dos acabaran en la misma, el programa habría movido los números igual en los dos casos, y uno de los dos estaría mal, que es lo que pasa al quitar las terceras preguntas del dibujo. Con dos preguntas solo hay cuatro hojas, así que aunque a veces basten, porque las respuestas han sido buenas, alguna de las seis maneras necesita la tercera.
 
 El mismo dibujo vale para cualquier programa que ordene comparando, por raro que sea. Pon una pregunta en cada bifurcación y una respuesta en cada rama. Si en el peor caso hace C preguntas, el árbol tiene 2ᶜ hojas como mucho, y hace falta una por cada manera de colocar n números, que son n! <F id="dpv-2006-ch02" en="p. 63" />.
 

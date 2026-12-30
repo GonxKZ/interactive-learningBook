@@ -1,0 +1,28 @@
+{
+  "id": "nombres-dependientes/sin-argumentos",
+  "titulo": "Un método de la base, sin nada delante",
+  "determinista": true,
+  "archivos": [
+    "hija.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c hija.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "there are no arguments to ‘avisar’ that depend on a template parameter, so a declaration of ‘avisar’ must be available"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que dice Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c hija.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'avisar'"
+      }
+    }
+  ]
+}

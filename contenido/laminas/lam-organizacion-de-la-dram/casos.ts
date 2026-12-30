@@ -7,7 +7,7 @@
  * el condensador está otra vez lleno. Cuánto es «un poco» no lo dice ninguna fuente que tengamos. Se dibuja exagerado.
  */
 import type { EstadoDeDram } from './solidos.ts';
-import { enReposo, LADO, LETRA } from './solidos.ts';
+import { CHIP_ABIERTO, enReposo, LADO, LETRA } from './solidos.ts';
 
 /** Lo que marca un condensador lleno. */
 export const LLENO = 236;
@@ -29,6 +29,10 @@ interface Instante {
   /** Lo que les queda a los llenos de la fila de al lado, y a la celda que acaba cayendo. */
   readonly alLado: number;
   readonly laQueCae: number;
+  /** La columna que se lee, si se lee alguna. */
+  readonly columna?: number;
+  /** Los chips que tienen un dato en las patas. */
+  readonly salen?: readonly number[];
 }
 
 const cerrada: Instante = { fila: LETRA.fila, abre: 0, bit: 0, unos: 1, ceros: 0, alLado: 1, laQueCae: 1 };
@@ -38,10 +42,23 @@ const sePuedeLeer: Instante = { ...conduce, bit: 0.8, unos: 0.9, ceros: 0.1 };
 const repuesta: Instante = { ...conduce, bit: 1 };
 const seCierra: Instante = { ...cerrada, bit: 1 };
 const otra = { fila: OTRA_FILA } as const;
+/** La columna del bit que se sigue, y otra cualquiera de la misma fila. */
+const [SUYA, OTRA_COLUMNA] = [4, 1];
+const TODOS = [0, 1, 2, 3, 4, 5, 6, 7];
 
 /** Un estado por cada paso escrito del recorrido. */
 export const CASOS = {
-  subir: [repuesta, repuesta, repuesta, repuesta, repuesta, repuesta, repuesta, repuesta],
+  subir: [
+    cerrada,
+    reparte,
+    sePuedeLeer,
+    repuesta,
+    { ...repuesta, columna: SUYA },
+    { ...repuesta, columna: SUYA, salen: [CHIP_ABIERTO] },
+    { ...repuesta, columna: SUYA, salen: TODOS },
+    // Han pasado los ocho viajes, y los cables quedan libres.
+    repuesta,
+  ],
   'leer-con-el-banco-cerrado': [
     cerrada,
     cerrada,
@@ -50,18 +67,22 @@ export const CASOS = {
     reparte,
     reparte,
     sePuedeLeer,
-    sePuedeLeer,
-    { ...sePuedeLeer, bit: 0.95, unos: 0.97, ceros: 0.03 },
+    { ...sePuedeLeer, columna: SUYA },
+    { ...sePuedeLeer, bit: 0.95, unos: 0.97, ceros: 0.03, columna: SUYA, salen: TODOS },
     repuesta,
   ],
-  'leer-de-la-fila-abierta': [repuesta, repuesta, repuesta],
+  'leer-de-la-fila-abierta': [
+    repuesta,
+    { ...repuesta, columna: OTRA_COLUMNA },
+    { ...repuesta, columna: OTRA_COLUMNA, salen: TODOS },
+  ],
   'conflicto-de-fila': [
     repuesta,
     seCierra,
     cerrada,
     { ...cerrada, ...otra },
     { ...sePuedeLeer, ...otra },
-    { ...repuesta, ...otra },
+    { ...repuesta, ...otra, columna: SUYA, salen: TODOS },
   ],
   refrescar: [
     { ...cerrada, unos: 0.74 },
@@ -128,7 +149,10 @@ export function estadoEn(caso: Caso, avance: number): EstadoDeDram {
     carga[LA_QUE_CAE] = Math.round(laQueCae * LLENO);
   }
   if (fila !== FILA_DE_AL_LADO) pintar(fila, unos, ceros);
-  return { fila, abre, bit, carga, edicion: edicionDe(caso, avance) };
+  // Un dato está en un cable o no está: no se reparte por el camino.
+  const { columna, salen = [] } = avance - paso < 0.5 ? a : (pasos[paso + 1] ?? a);
+  const chips = TODOS.map((chip) => (salen.includes(chip) ? 1 : 0));
+  return { fila, abre, bit, carga, edicion: edicionDe(caso, avance), columna, chips };
 }
 
 /** Un número distinto para cada carga distinta, y el mismo cada vez que se vuelve al mismo sitio. */

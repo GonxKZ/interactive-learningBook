@@ -2,11 +2,12 @@
 import type { IdPieza } from '../compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '../laboratorios/nucleo/motor.ts';
 import { leerPrograma } from './analisis.ts';
+import { hijosDe, type Nodo } from './ast.ts';
 import { codigo, type ErrorDeL } from './errores.ts';
 import type { Fijo } from './errores-de-nombres.ts';
 import { motorDeGuion, numeroDe, pieza, type MotorDeGuion } from './guion.ts';
 import { examinarError, idsDeErrores } from './piezas-de-error.ts';
-import { decirPosicion } from './posicion.ts';
+import { decirPosicion, type Tramo } from './posicion.ts';
 import {
   resolverNombres,
   type Ambito,
@@ -23,6 +24,8 @@ export interface AmbitoConNombres {
 
 export interface Busqueda {
   readonly nombre: string;
+  /** Dónde está el uso que se resuelve. */
+  readonly tramo: Tramo;
   /** Los ámbitos que ha mirado, de dentro afuera. */
   readonly recorrido: readonly number[];
   readonly hallazgo: Hallazgo;
@@ -45,8 +48,8 @@ export interface VistaDeNombres {
   readonly errores: readonly ErrorDeL[];
 }
 
-/** Un suceso con el nombre del último ámbito que toca. */
-export type SucesoDeBusqueda = SucesoDeNombres & { readonly donde: string };
+/** Un suceso con el nombre del último ámbito que toca, y lo que ocupa en el texto si es el que se abre. */
+export type SucesoDeBusqueda = SucesoDeNombres & { readonly donde: string; readonly ocupa: Tramo | null };
 
 const DE_DONDE_SALE: Readonly<Record<Fijo, string>> = {
   anfitrion: 'Lo pone el anfitrión.',
@@ -89,8 +92,8 @@ function aplicar(vista: VistaDeNombres, suceso: SucesoDeBusqueda): VistaDeNombre
       };
     }
     case 'busca': {
-      const { nombre, recorrido, hallazgo, simbolo } = suceso;
-      return { ...vista, busqueda: { nombre, recorrido, hallazgo, simbolo } };
+      const { nombre, tramo, recorrido, hallazgo, simbolo } = suceso;
+      return { ...vista, busqueda: { nombre, tramo, recorrido, hallazgo, simbolo } };
     }
     case 'captura': {
       const { funcion, captura, lugar } = suceso;
@@ -303,6 +306,12 @@ function preparar({ fuente }: { readonly fuente: string }): {
   const { texto, programa, errores } = leerPrograma(fuente);
   const guion: SucesoDeBusqueda[] = [];
   const ambitos = new Map<number, string>();
+  const tramos = new Map<number, Tramo>();
+  const medir = (nodo: Nodo): void => {
+    tramos.set(nodo.id, nodo.tramo);
+    for (const { nodo: hijo } of hijosDe(nodo)) medir(hijo);
+  };
+  medir(programa);
   const tocado = (suceso: SucesoDeNombres): number => {
     if (suceso.tipo === 'abre' || suceso.tipo === 'cierra') return suceso.ambito.id;
     if (suceso.tipo === 'declara') return suceso.ambito;
@@ -312,7 +321,9 @@ function preparar({ fuente }: { readonly fuente: string }): {
   if (errores.length === 0) {
     resolverNombres(programa, (suceso) => {
       if (suceso.tipo === 'abre') ambitos.set(suceso.ambito.id, suceso.ambito.nombre);
-      guion.push({ ...suceso, donde: ambitos.get(tocado(suceso)) ?? '' });
+      const nodo = suceso.tipo === 'abre' ? suceso.ambito.nodo : null;
+      const ocupa = nodo === null ? null : (tramos.get(nodo) ?? null);
+      guion.push({ ...suceso, donde: ambitos.get(tocado(suceso)) ?? '', ocupa });
     });
   }
   return { guion, vista: { texto, abiertos: [], cerrados: [], busqueda: null, capturas: [], errores } };

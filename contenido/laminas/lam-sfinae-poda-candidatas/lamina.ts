@@ -385,6 +385,24 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'con-el-segundo',
+      titulo: 'Con `medir(7, 3)`, el valor por defecto no se mira',
+      pasos: [
+        { pieza: 'llamada', texto: 'La plantilla es la misma, y ahora se le dan las dos cosas que pide.' },
+        {
+          pieza: 'sustituye/parametros',
+          texto:
+            'Se rellena el primer parámetro. Lo que vale el segundo ya se sabe, y no hay que ir a buscarlo.',
+        },
+        { pieza: 'otra', texto: 'La plantilla puede con las dos y gana, así que esta se descarta.' },
+        {
+          pieza: 'cuerpo',
+          texto:
+            'Se compila el cuerpo y hay programa. Queda un taco sin poner, porque a `T::cuantos` no ha ido nadie.',
+        },
+      ],
+    },
+    {
       id: 'uno-de-mas-adentro',
       titulo: '`envolver(7)` no compila',
       pasos: [
@@ -454,10 +472,13 @@ const lamina: Lamina = {
           pieza: 'sustituye/plantilla',
           texto: 'Se comprueba en cuanto se sabe `T`, antes que lo que devuelve. 4 no llega a 8.',
         },
-        { pieza: 'retirada', texto: 'Se retira, y a `Envoltorio<int>` no se ha llegado.' },
+        {
+          pieza: 'dentro',
+          texto: 'La plantilla se retira con la caja todavía cerrada, y nadie ha hecho `Envoltorio<int>`.',
+        },
         {
           pieza: 'otra',
-          texto: 'Se llama a la otra, porque nadie ha intentado hacer la clase que no se podía hacer.',
+          texto: 'Se llama a la otra, y compila porque la clase que no se podía hacer no ha hecho falta.',
         },
       ],
     },

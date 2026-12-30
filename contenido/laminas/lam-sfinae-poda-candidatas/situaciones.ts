@@ -65,6 +65,7 @@ const LISTA: Renglon = { parte: 'sustituye/plantilla', dice: 'template <typename
 const VACIO: Renglon = { parte: 'sustituye/fuera', dice: 'void' };
 const UNA_T: Renglon = { parte: 'sustituye/parametros', dice: ['', ' const&'] };
 const SU_VALOR: Renglon = { parte: 'sustituye/parametros', dice: ['', '::value_type const*'] };
+const POR_DEFECTO: Renglon = { parte: 'sustituye/parametros', dice: ['int = ', '::cuantos'] };
 const SALUDA = 'println("la plantilla");';
 const NO_LO_TIENE = ['un int no', 'lo tiene'] as const;
 
@@ -151,8 +152,16 @@ export const SITUACIONES = {
   },
   'en-el-valor-por-defecto': {
     ...CON_UN_SIETE,
-    declaracion: [LISTA, VACIO, UNA_T, { parte: 'sustituye/parametros', dice: ['int = ', '::cuantos'] }],
+    declaracion: [LISTA, VACIO, UNA_T, POR_DEFECTO],
     fallo: { donde: 'en un valor por defecto', renglon: 3, dice: NO_LO_TIENE },
+  },
+  'con-el-segundo': {
+    carril: 'medir',
+    llamada: 'medir(7, 3)',
+    tipos: ['int'],
+    declaracion: [LISTA, VACIO, UNA_T, POR_DEFECTO],
+    cuerpo: SALUDA,
+    otra: 'medir(...)',
   },
   'uno-de-mas-adentro': MAS_ADENTRO,
   'de-ocho-bytes': {

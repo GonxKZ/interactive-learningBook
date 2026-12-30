@@ -27,6 +27,7 @@ const COMPILADA: readonly (readonly [Cual, paso: string])[] = [
   ['sin-otra', 'sin-otra'],
   ['en-el-cuerpo', 'en-el-cuerpo'],
   ['en-el-valor-por-defecto', 'por-defecto'],
+  ['con-el-segundo', 'con-el-segundo'],
   ['uno-de-mas-adentro', 'envolver'],
   ['de-ocho-bytes', 'ocho-bytes'],
   ['la-caja-vacia', 'vacia'],

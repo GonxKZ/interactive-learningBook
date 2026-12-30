@@ -159,6 +159,13 @@ export const estadoDelPaso = pasosDe<Estado>({
     ['sustituye/parametros', { ...hasta(4), ...FALLA }],
     ['error', NO_COMPILA],
   ),
+  'con-el-segundo': pasos(
+    'con-el-segundo',
+    ['llamada'],
+    ['sustituye/parametros', hasta(3)],
+    ['otra', GANA],
+    ['cuerpo', { cajon: true }],
+  ),
   'uno-de-mas-adentro': pasos(
     'uno-de-mas-adentro',
     ['llamada'],
@@ -189,7 +196,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     'la-condicion-antes',
     ['deduce', CON_EL_TIPO],
     ['sustituye/plantilla', { ...hasta(2), ...FALLA }],
-    ['retirada', SE_RETIRA],
+    ['dentro', SE_RETIRA],
     ['otra', SE_QUEDA_LA_OTRA],
   ),
 }) satisfies EstadoDelPaso<Estado>;
@@ -334,7 +341,7 @@ const alLado = (hacia: -1 | 1, lejos: number): Mas => ({ aparte: [hacia, 0, lejo
 /** Dónde va cada cosa a la derecha, de atrás adelante, contando desde el borde del atril. */
 const A_LA_DERECHA = {
   medir: { vista: -5.5, acaba: -3, otra: -1.1 },
-  envolver: { caja: -3.6, vista: -0.95, acaba: -0.95, otra: 0.8 },
+  envolver: { caja: -3.6, vista: -0.95, acaba: -0.95, otra: 1 },
 } as const satisfies Readonly<Record<Carril, Readonly<Record<string, number>>>>;
 
 /** Una de las dos llamadas, con lo que necesitan saber sus partes para dibujarse. */
@@ -501,7 +508,7 @@ function elAtril(suya: Suya): readonly Solido[] {
     }),
     dePie(`${carril}/cajon`, 'cuerpo', [EN_MEDIO_X, 0, delCuerpo], [ANCHO.atril, ALZA - 0.05, 0.3], 'papel', {
       renglones: ['{ … }'],
-      cuerpo: 1.02,
+      cuerpo: 1.025,
       ...DEL_CAJON,
     }),
     caja(

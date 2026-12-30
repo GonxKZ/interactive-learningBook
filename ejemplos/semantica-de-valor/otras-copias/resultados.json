@@ -1,0 +1,149 @@
+{
+  "id": "semantica-de-valor/otras-copias",
+  "huella": "f2c949ba5b7b05b7bf295db47918a2c612c637ffd267513699caf34e470ad2aa",
+  "huellas": {
+    "manifiesto": "138087a67eb83efd1c581e2deeb34aa8a5f0e0f76eff0e92f56ad4b196c99857",
+    "archivos": [
+      {
+        "nombre": "trozos.hpp",
+        "huella": "d0953fe0d8fd9207198d1ce786f93c99d5f2741c05bbb84e2f9372f3fa92e067"
+      },
+      {
+        "nombre": "copias.cpp",
+        "huella": "8772be111c1d35593f498ae9cab74ee624adfbce4251d9df579a4352040828f7"
+      },
+      {
+        "nombre": "prohibida.cpp",
+        "huella": "1edd553b27f2d668836a6bc543a5670e9dfe668353f6afd69b217a74ce1e4ead"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T12:15:49.198Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar-con-la-del-compilador",
+      "orden": "g++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias probar-con-la-del-compilador",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "    se piden 24 bytes, el trozo 1\nprueba, en el trozo 1: 10 9.5 99\nreal, en el trozo 1: 10 9.5 99\nse acaba el bloque de prueba\n    se devuelve el trozo 1\nse acaba el de real\n    se devuelve el trozo 1, que ya estaba devuelto\n",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "probar-con-una-de-verdad",
+      "orden": "./copias probar-con-una-de-verdad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    se piden 24 bytes, el trozo 1\n    se piden 24 bytes, el trozo 2\nprueba, en el trozo 2: 10 9.5 99\nreal, en el trozo 1: 10 9.5 8.1\nse acaba el bloque de prueba\n    se devuelve el trozo 2\nse acaba el de real\n    se devuelve el trozo 1\n",
+      "errores": ""
+    },
+    {
+      "id": "con-un-vector",
+      "orden": "./copias con-un-vector",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    se piden 24 bytes, el trozo 1\n    se piden 24 bytes, el trozo 2\nprueba, en el trozo 2: 10 9.5 99\nreal, en el trozo 1: 10 9.5 8.1\nse acaba el bloque de prueba\n    se devuelve el trozo 2\nse acaba el de real\n    se devuelve el trozo 1\n",
+      "errores": ""
+    },
+    {
+      "id": "asignar-con-la-del-compilador",
+      "orden": "./copias asignar-con-la-del-compilador",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "    se piden 24 bytes, el trozo 1\n    se piden 24 bytes, el trozo 2\nprueba = real\nprueba, en el trozo 1: 10 9.5 8.1\nse acaba el bloque de las dos\n    se devuelve el trozo 1\n    se devuelve el trozo 1, que ya estaba devuelto\n",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "asignar-con-una-de-verdad",
+      "orden": "./copias asignar-con-una-de-verdad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    se piden 24 bytes, el trozo 1\n    se piden 24 bytes, el trozo 2\nprueba = real\n    se piden 24 bytes, el trozo 3\n    se devuelve el trozo 2\nprueba, en el trozo 3: 10 9.5 8.1\nse acaba el bloque de las dos\n    se devuelve el trozo 3\n    se devuelve el trozo 1\n",
+      "errores": ""
+    },
+    {
+      "id": "asignarla-a-si-misma",
+      "orden": "./copias asignarla-a-si-misma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    se piden 24 bytes, el trozo 1\nreal = real\n    se devuelve el trozo 1\n    se piden 24 bytes y vuelve a tocar el trozo 1\nla primera sigue igual: no; la segunda: no; la tercera: sí\n    se devuelve el trozo 1\n",
+      "errores": ""
+    },
+    {
+      "id": "pasarla-a-una-funcion",
+      "orden": "./copias pasarla-a-una-funcion",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "    se piden 24 bytes, el trozo 1\nmirar(real)\ne, en el trozo 1: 10 9.5 8.1\n    se devuelve el trozo 1\nla primera sigue igual: no; la segunda: no; la tercera: sí\n    se devuelve el trozo 1, que ya estaba devuelto\n",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "el-trozo-para-otra",
+      "orden": "./copias el-trozo-para-otra",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "    se piden 24 bytes, el trozo 1\n    se devuelve el trozo 1\n    se piden 24 bytes y vuelve a tocar el trozo 1\nreal, en el trozo 1: 1 2 3\notra, en el trozo 1: 7 2 3\n    se devuelve el trozo 1\n    se devuelve el trozo 1, que ya estaba devuelto\n",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "sin-memoria-para-la-copia",
+      "orden": "./copias sin-memoria-para-la-copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    se piden 24 bytes, el trozo 1\n    se piden 24 bytes y no hay\nprueba no ha nacido\nreal, en el trozo 1: 10 9.5 8.1\n    se devuelve el trozo 1\n",
+      "errores": ""
+    },
+    {
+      "id": "otro-nombre",
+      "orden": "./copias otro-nombre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    se piden 24 bytes, el trozo 1\nse acaba el bloque de prueba\nreal, en el trozo 1: 10 9.5 99\n    se devuelve el trozo 1\n",
+      "errores": ""
+    },
+    {
+      "id": "un-millon-de-alturas",
+      "orden": "./copias un-millon-de-alturas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con una copia de verdad\n    se piden 8000000 bytes, el trozo 1\n    se piden 8000000 bytes, el trozo 2\ncon la del compilador\n    se piden 8000000 bytes, el trozo 3\ny sin contar las alturas, 16 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "una-vacia",
+      "orden": "./copias una-vacia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    se piden 0 bytes, el trozo 1\n    se piden 0 bytes, el trozo 2\ncon dos direcciones distintas: sí\ncon un vector dentro\ncon un puntero nulo: sí\n    se devuelve el trozo 2\n    se devuelve el trozo 1\n",
+      "errores": ""
+    },
+    {
+      "id": "mover-en-lugar-de-copiar",
+      "orden": "./copias mover-en-lugar-de-copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    se piden 24 bytes, el trozo 1\nprueba = std::move(real)\nprueba, en el trozo 1: 10 9.5 8.1\nreal tiene un puntero nulo: sí\n    se devuelve el trozo 1\n",
+      "errores": ""
+    },
+    {
+      "id": "copia-prohibida",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCOPIAR prohibida.cpp -o prohibida",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prohibida.cpp: In function ‘int main()’:\nprohibida.cpp:25:21: error: use of deleted function ‘Estela::Estela(const Estela&)’\n   25 |     Estela prueba = real;\n      |                     ^~~~\nprohibida.cpp:9:5: note: declared here\n    9 |     Estela(const Estela&) = delete;\n      |     ^~~~~~\nprohibida.cpp:25:21: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n   25 |     Estela prueba = real;\n      |                     ^~~~\n"
+    },
+    {
+      "id": "sin-copiarla",
+      "orden": "g++ -std=c++23 -Wall -Wextra prohibida.cpp -o prohibida && ./prohibida && echo \"compila\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    }
+  ]
+}

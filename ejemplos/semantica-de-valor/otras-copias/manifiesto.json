@@ -1,0 +1,167 @@
+{
+  "id": "semantica-de-valor/otras-copias",
+  "titulo": "La misma estela, copiada de otras maneras",
+  "archivos": [
+    "trozos.hpp",
+    "copias.cpp",
+    "prohibida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "probar-con-la-del-compilador",
+      "titulo": "Probar una altura con la copia del compilador",
+      "orden": "g++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias probar-con-la-del-compilador",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "probar-con-una-de-verdad",
+      "titulo": "La misma prueba con una copia de verdad",
+      "orden": "./copias probar-con-una-de-verdad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "real, en el trozo 1: 10 9.5 8.1"
+        }
+      }
+    },
+    {
+      "id": "con-un-vector",
+      "titulo": "Con un vector en lugar del puntero",
+      "orden": "./copias con-un-vector",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "prueba, en el trozo 2: 10 9.5 99"
+        }
+      }
+    },
+    {
+      "id": "asignar-con-la-del-compilador",
+      "titulo": "Asignar con la función del compilador",
+      "orden": "./copias asignar-con-la-del-compilador",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "asignar-con-una-de-verdad",
+      "titulo": "Asignar copiando antes de soltar",
+      "orden": "./copias asignar-con-una-de-verdad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se devuelve el trozo 2"
+        }
+      }
+    },
+    {
+      "id": "asignarla-a-si-misma",
+      "titulo": "Asignarla a sí misma, soltando antes de copiar",
+      "orden": "./copias asignarla-a-si-misma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la primera sigue igual: no"
+        }
+      }
+    },
+    {
+      "id": "pasarla-a-una-funcion",
+      "titulo": "Pasarla por valor a una función",
+      "orden": "./copias pasarla-a-una-funcion",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "el-trozo-para-otra",
+      "titulo": "Otra estela en el trozo que se ha devuelto",
+      "orden": "./copias el-trozo-para-otra",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "sin-memoria-para-la-copia",
+      "titulo": "Copiar cuando no queda memoria",
+      "orden": "./copias sin-memoria-para-la-copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "prueba no ha nacido"
+        }
+      }
+    },
+    {
+      "id": "otro-nombre",
+      "titulo": "Con una referencia en lugar de una copia",
+      "orden": "./copias otro-nombre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "real, en el trozo 1: 10 9.5 99"
+        }
+      }
+    },
+    {
+      "id": "un-millon-de-alturas",
+      "titulo": "Copiar una estela de un millón de alturas",
+      "orden": "./copias un-millon-de-alturas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 bytes"
+        }
+      }
+    },
+    {
+      "id": "una-vacia",
+      "titulo": "Copiar una estela sin alturas",
+      "orden": "./copias una-vacia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se piden 0 bytes, el trozo 2"
+        }
+      }
+    },
+    {
+      "id": "mover-en-lugar-de-copiar",
+      "titulo": "Mover en lugar de copiar",
+      "orden": "./copias mover-en-lugar-de-copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "real tiene un puntero nulo: sí"
+        }
+      }
+    },
+    {
+      "id": "copia-prohibida",
+      "titulo": "Copiar cuando la clase lo prohíbe",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCOPIAR prohibida.cpp -o prohibida",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    },
+    {
+      "id": "sin-copiarla",
+      "titulo": "Y pasarla por referencia",
+      "orden": "g++ -std=c++23 -Wall -Wextra prohibida.cpp -o prohibida && ./prohibida && echo \"compila\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

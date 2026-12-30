@@ -107,7 +107,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si el núcleo dice que no',
         parrafos: [
-          'Con un límite de memoria tan bajo que `brk` falle, `printf` no protesta y la palabra sale igual. La biblioteca lleva dentro un búfer de un solo byte para estos apuros. Con él, el archivo acaba con 6 bytes en lugar de 10, que son `hola` y dos saltos de línea, porque las cuatro letras salieron antes de [copiar el proceso](caso:lo-que-copia-fork) y lo único que quedaba en aquel byte era el salto.',
+          'Con un límite de memoria tan bajo que `brk` falle, `printf` no protesta y la palabra sale igual. La biblioteca lleva dentro un búfer de un solo byte para estos apuros. Con él, en el archivo acaba `hola` y dos saltos de línea, 6 bytes en lugar de 10, porque las cuatro letras salieron antes de [copiar el proceso](caso:lo-que-copia-fork) y lo único que quedaba en aquel byte era el salto.',
           'De este montón ha salido [el búfer](memoria/monton/bufer), y quien decide cuándo se llena y cuándo se vacía es [la biblioteca](memoria/biblioteca).',
         ],
       },
@@ -156,14 +156,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Pregunta una vez y se queda con la respuesta',
         parrafos: [
-          '[En el primer `printf`](caso:el-viaje-de-la-palabra), antes de guardar nada, le pregunta al núcleo con `fstat` qué hay detrás del 1. Si es un archivo coge un búfer de 4096 bytes y espera a llenarlo. [Si es una terminal](caso:con-la-pantalla) le basta con uno de 1024, y lo vacía en cada salto de línea.',
+          '[En el primer `printf`](caso:el-viaje-de-la-palabra), antes de guardar nada, la biblioteca le pregunta al núcleo con `fstat` qué hay detrás del 1. Si es un archivo coge un búfer de 4096 bytes y espera a llenarlo. [Si es una terminal](caso:con-la-pantalla) le basta con uno de 1024, y lo vacía en cada salto de línea.',
           'Ya no vuelve a preguntar. Un programa que empiece escribiendo en un archivo y cambie luego el 1 a la terminal seguirá guardándoselo todo hasta el final, aunque haya alguien delante esperando.',
         ],
       },
       {
         titulo: 'Está antes y después de `main`',
         parrafos: [
-          'Parece que el programa empieza en `main`, y a `main` la llama ella. También recoge lo que `main` devuelve, y entonces hace [lo mismo que si alguien hubiera llamado a `exit`](caso:si-acabara-ahora),{c §5.1.2.3.4, párr. 1} que antes de irse mira si queda algo en algún búfer y lo manda.{c §7.24.4.4, párrs. 3 y 4} El `write` que todavía no se ha hecho saldrá de ahí, de una función que `hola.c` no nombra.',
+          'Parece que el programa empieza en `main`, y a `main` la llama la biblioteca. También recoge lo que `main` devuelve, y entonces hace [lo mismo que si alguien hubiera llamado a `exit`](caso:si-acabara-ahora),{c §5.1.2.3.4, párr. 1} que antes de irse mira si queda algo en algún búfer y lo manda.{c §7.24.4.4, párrs. 3 y 4} El `write` que todavía no se ha hecho saldrá de ahí, de una función que `hola.c` no nombra.',
         ],
       },
       {
@@ -215,7 +215,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'La memoria de `hola` pasa de los dos megas y medio, y lo que el procesador tiene entre manos en este instante cabe en 144 bytes. Son 16 registros de uso general, el que dice por dónde va el programa y el de las banderas, a 8 bytes cada uno, sin contar los que se usan para operar con vectores.',
-          'Un registro es una casilla que está dentro del propio procesador. Las cuentas se hacen en ellas porque ir a la memoria a por cada número tardaría mucho más.',
+          'Un registro es una casilla que está dentro del propio procesador, y las cuentas se hacen ahí porque ir a la memoria a por cada número tardaría mucho más.',
         ],
       },
       {
@@ -245,7 +245,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Es la dirección de la instrucción que toca. El procesador la lee, deja aquí la dirección de la que viene detrás y la ejecuta, una vez tras otra. Saltar es escribir aquí otra dirección.',
-          'Las 12 instrucciones de `main` ocupan 45 bytes porque no todas miden lo mismo. Un `ret` es un byte y una llamada son cinco, así que hasta que no ha leído una el procesador no sabe dónde empieza la siguiente.',
+          'Las 12 instrucciones de `main` ocupan 45 bytes, que no se pueden repartir a partes iguales, porque no todas miden lo mismo. Un `ret` es un byte y una llamada son cinco, así que hasta que no ha leído una el procesador no sabe dónde empieza la siguiente.',
         ],
       },
       {
@@ -263,7 +263,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El núcleo también escribe aquí',
         parrafos: [
-          'En esta lámina lo hace dos veces. [Al cargar otro programa](caso:lo-que-tira-exec) pone la primera instrucción del nuevo.{xv6 §1.1, p. 12} [Con una señal](caso:con-un-manejador) pone la de una función que `main` no ha llamado, y cuando acaba lo deja como estaba.',
+          'Cuando el núcleo [le devuelve el turno](caso:le-quitan-el-turno) a `hola`, pone aquí la dirección que tenía guardada. [Al cargar otro programa](caso:lo-que-tira-exec) pone la de la primera instrucción del nuevo,{xv6 §1.1, p. 12} y [con una señal](caso:con-un-manejador), la de una función que `main` no ha llamado, hasta que esa función acaba y vuelve la de antes.',
         ],
       },
     ],
@@ -344,7 +344,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De los demás programas lo separan las tablas',
         parrafos: [
-          'Este bit protege al núcleo, y no impide que `hola` lea la memoria de otro programa. Eso lo consiguen [sus tablas](ficha/tablas), en las que la memoria de los demás ni aparece.',
+          'Este bit protege al núcleo, y no impide que `hola` lea la memoria de otro programa. De eso se encargan [sus tablas](ficha/tablas), en las que la memoria de los demás ni aparece. Están en [la ficha](ficha), con todo lo que el núcleo sabe de él.',
         ],
       },
     ],
@@ -372,7 +372,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos páginas y media por proceso',
         parrafos: [
-          'La de Linux mide 9920 bytes, sin contar lo que cuelga de ella, como las tablas. En un ordenador con cuatrocientos procesos son 9920 × 400, casi cuatro megas solo para llevar la cuenta de quién hay.',
+          'La ficha de Linux mide 9920 bytes, sin contar lo que cuelga de ella, como las tablas. En un ordenador con cuatrocientos procesos son 9920 × 400, casi cuatro megas solo para llevar la cuenta de quién hay.',
           'La tarjeta que más se consulta es la de [las tablas](ficha/tablas), porque el procesador las necesita en cada acceso a la memoria.',
         ],
       },
@@ -423,7 +423,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Tirando del hilo se llega al 1',
         parrafos: [
-          'Como todos los programas tienen padre, siguiendo esta tarjeta de ficha en ficha se acaba siempre en el mismo sitio. `pstree -ps $$` te enseña el camino desde tu terminal, que suele pasar por el programa de la ventana y por el que lleva tu sesión.',
+          'Todos los procesos tienen padre menos el 1, así que siguiendo esta tarjeta de ficha en ficha se acaba siempre en él. `pstree -ps $$` te enseña el camino desde tu terminal, que suele pasar por el programa de la ventana y por el que lleva tu sesión.',
         ],
       },
     ],
@@ -463,7 +463,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Mientras `hola` tiene el procesador, lo que pone aquí está pasado de fecha. Los números buenos son [los del procesador](registros), y esta copia solo sirve cuando no lo tiene.',
+          'Mientras `hola` tiene el procesador, los tres huecos están vacíos en el dibujo. En la memoria del núcleo siguen puestos los números de la última vez, pero están pasados de fecha, porque los buenos son [los del procesador](registros).',
         ],
       },
       {
@@ -512,7 +512,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: '52 KiB en vez de 256 GiB',
         parrafos: [
           'En x86-64 un programa puede usar 128 TiB de direcciones, que son 34 359 738 368 páginas. Con 8 bytes por línea harían falta 256 GiB de tablas, más memoria de la que tiene casi cualquier ordenador, y por eso se guardan en forma de árbol, donde lo vacío no ocupa. Las de `hola` son 52 KiB.',
-          'Las tarjetas de hasta aquí cambian cuando `hola` pide algo o pierde el turno. [Las señales](ficha/senales) llegan de fuera.',
+          'Las tablas cambian cuando `hola` pide algo. [Las señales](ficha/senales) le llegan de fuera, sin que haya pedido nada.',
         ],
       },
     ],
@@ -528,7 +528,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se compara al abrir',
         parrafos: [
-          'Los archivos también tienen un número de dueño, y permisos distintos para él, para su grupo y para los demás. [Cuando `hola` pide `/etc/shadow`](caso:abrir-lo-de-otro), donde están las contraseñas, el núcleo ve que el archivo es del 0, que `hola` es del 1000 y que a los demás no se les deja nada, y contesta que no.',
+          'Los archivos también tienen un número de dueño, y permisos distintos para él, para su grupo y para los demás. [Cuando `hola` pide `/etc/shadow`](caso:abrir-lo-de-otro), donde se guarda con qué comprobar las contraseñas, el núcleo ve que el archivo es del 0, que `hola` es del 1000 y que a los demás no se les deja nada, y contesta que no.',
           'Una vez abierto ya no se vuelve a mirar. Un programa puede abrir algo siendo el 0, ponerse después un número cualquiera y seguir usándolo.',
         ],
       },
@@ -605,7 +605,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Es donde estabas tú',
         parrafos: [
-          'Al escribir la orden, `hola` ha heredado la carpeta de `bash`, que es en la que estuvieras, y da lo mismo dónde esté guardado el programa. De ahí sale un error muy corriente. Un programa abre `datos.txt`, funciona cuando lo lanzas desde su carpeta y deja de encontrarlo cuando lo lanzas desde otra.',
+          'Al escribir la orden, `hola` ha heredado la carpeta de `bash`, la que tuvieras en ese momento, y da lo mismo dónde esté guardado el programa. De ahí sale un error muy corriente. Un programa abre `datos.txt`, funciona cuando lo lanzas desde su carpeta y deja de encontrarlo cuando lo lanzas desde otra.',
         ],
       },
       {
@@ -656,7 +656,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`hola` no lee nada y aun así tiene esta fila puesta, porque la recibió con las demás. Un programa que leyera de ella recibiría lo que escribas en [la terminal](terminal-abierta), línea a línea, y mientras no escribieras nada se quedaría esperando.',
+          '`hola` no lee nada y aun así tiene esta fila puesta, porque la recibió con las demás. Un programa que leyera de ella recibiría lo que escribieras en [la terminal](terminal-abierta), línea a línea, y mientras no escribieras nada se quedaría esperando.',
         ],
       },
       {
@@ -796,7 +796,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Existe y mide cero bytes. Lo creó [el intérprete al abrirlo](caso:como-llego-aqui), antes de cargar `hola`, y por eso una orden mal escrita deja el archivo igual. Con `esto-no-existe > vacio.txt` sale un error, y al lado aparece `vacio.txt` sin nada dentro.',
+          'Existe y mide cero bytes. Lo creó [el intérprete al abrirlo](caso:como-llego-aqui), antes de cargar `hola`, así que una orden mal escrita también deja su archivo. Con `esto-no-existe > vacio.txt` sale un error, y al lado aparece `vacio.txt` sin nada dentro.',
         ],
       },
       {
@@ -849,7 +849,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Todos los números son los de su padre menos uno. `rip` dice que lo siguiente es `wait`, `rsp` marca la misma dirección de la pila y en `rax` hay un 0, donde el padre tendrá un 7.',
+          'Salvo el de `rax`, los números son los de su padre. `rip` dice que lo siguiente es `wait`, `rsp` marca la misma dirección de la pila y en `rax`, donde el padre tendrá un 7, hay un 0.',
         ],
       },
       {

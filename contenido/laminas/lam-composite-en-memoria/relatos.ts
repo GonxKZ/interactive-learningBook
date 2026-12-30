@@ -289,7 +289,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con un 1 en su lugar',
         parrafos: [
-          'Es [meter la casa en su ventana](caso:dentro-de-si-misma), y aquí el programa no se para, porque el bucle da siete vueltas pase lo que pase. Lo que hace la casa es leer dónde cayó la ventana en el fotograma anterior y colocarse a partir de ahí, de modo que en cada uno se va 100 columnas a la derecha. A sesenta fotogramas por segundo, en medio segundo está a tres mil.',
+          'Es [meter la casa en su ventana](caso:dentro-de-si-misma), y aquí el programa no se para, porque el bucle da siete vueltas pase lo que pase. Lo que hace la casa es leer dónde cayó [la ventana](array/ventana) en el fotograma anterior y colocarse a partir de ahí, de modo que en cada uno se va 100 columnas a la derecha. A sesenta fotogramas por segundo, en medio segundo está a tres mil.',
         ],
       },
       {

@@ -1,0 +1,163 @@
+{
+  "id": "corutinas/la-misma-tabla",
+  "huella": "d9e1969be9c22dd8f9d1d84274c404a355a2830fc9b488e59dade8146d00c040",
+  "huellas": {
+    "manifiesto": "66c74d0086d68f6198dcb2f31ff82dc5fe679b63466bd992a0e735444b51a0b9",
+    "archivos": [
+      {
+        "nombre": "tabla.py",
+        "huella": "0d24817d281258f9cffe69ad7a24b90f01c0aef38f36aed8be809c4615091a2d"
+      },
+      {
+        "nombre": "enlace.py",
+        "huella": "a3a031aa9e366823b37d03fbadd700908c0fdf01b40190e78f1496db6f2eb37d"
+      },
+      {
+        "nombre": "soltarla.py",
+        "huella": "129efefd0aa15c90caee566836bd5d07de3cb65f6580492cc0bd0e7f5136a487"
+      },
+      {
+        "nombre": "corutina.h",
+        "huella": "5e062ff1bdeaa0c2768aa2eb919e6d80cfc830a1f6be82ef0bed432c0d1694a3"
+      },
+      {
+        "nombre": "pila.c",
+        "huella": "ec76a374fae88848d732dbc0dd8bd38281b0021216bca543b201c14bb95d1a33"
+      },
+      {
+        "nombre": "registros.c",
+        "huella": "9202c4ba40193c286fc4a338487a03ce813d45be1654465efb26ffc431c73755"
+      },
+      {
+        "nombre": "soltarla.c",
+        "huella": "1eab3c2ff513cad8fa87a89b5df17373a213c2fc68d44655166d3f899070b126"
+      },
+      {
+        "nombre": "a_mano.c",
+        "huella": "7d293c99d29ea886fcd58023ac0f9dd4474a43dc46081a743bfae4de1e5acd78"
+      },
+      {
+        "nombre": "Tabla.java",
+        "huella": "349ddee7c65e1bbda19e780208dec09f47caeb169e676b6f33191205a486b1e5"
+      },
+      {
+        "nombre": "tabla.cpp",
+        "huella": "a33eeff9a0aba8f0376b92d852e90ab781ff837530100dd21c4adf61d1faed94"
+      },
+      {
+        "nombre": "tabla.rs",
+        "huella": "67238a47eab7bd879d24538c4459bbdd466792f668be82f6748c175e5797d02d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T14:16:41.395Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 tabla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fila 0, i 0: dos objetos, de 208 y 200 bytes\nfila 0, i 1: dos objetos, de 208 y 200 bytes\nfila 0, i 2: dos objetos, de 208 y 200 bytes\nfila 1, i 0: dos objetos, de 208 y 200 bytes\nfila 1, i 1: dos objetos, de 208 y 200 bytes\nfila 1, i 2: dos objetos, de 208 y 200 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "enlace",
+      "orden": "python3 enlace.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta corre, y detrás de ella están: cuenta, tabla, <module>\nparada, detrás de cuenta está: None\ny detrás de tabla: None\nsin yield from, tabla devuelve: None\n",
+      "errores": ""
+    },
+    {
+      "id": "pila",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 pila.c -o pila && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fila 0, i 0: arranca 16, tabla 48, cuenta 32, cede 32 y los registros 56. En total, 184 bytes\nfila 0, i 1: arranca 16, tabla 48, cuenta 32, cede 32 y los registros 56. En total, 184 bytes\nfila 0, i 2: arranca 16, tabla 48, cuenta 32, cede 32 y los registros 56. En total, 184 bytes\nfila 1, i 0: arranca 16, tabla 48, cuenta 32, cede 32 y los registros 56. En total, 184 bytes\nfila 1, i 1: arranca 16, tabla 48, cuenta 32, cede 32 y los registros 56. En total, 184 bytes\nfila 1, i 2: arranca 16, tabla 48, cuenta 32, cede 32 y los registros 56. En total, 184 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "registros",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 registros.c -o registros && ./registros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "para con un 0, y en el sitio de %rbx hay un 1\npara con un 1, y en el sitio de %rbx hay un 2\npara con un 2, y en el sitio de %rbx hay un 3\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 a_mano.c -o a_mano && ./a_mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "estado 1, fila 0, estado 1, i 0: 16 bytes\nestado 1, fila 0, estado 1, i 1: 16 bytes\nestado 1, fila 0, estado 1, i 2: 16 bytes\nestado 1, fila 1, estado 1, i 0: 16 bytes\nestado 1, fila 1, estado 1, i 1: 16 bytes\nestado 1, fila 1, estado 1, i 2: 16 bytes\nal acabar, estado 2\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Tabla.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED -Xint Tabla 5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fila 0, i 0: ha pedido 816 bytes\nfila 0, i 1: ha pedido 0 bytes\nfila 0, i 2: ha pedido 0 bytes\nfila 1, i 0: ha pedido 0 bytes\nfila 1, i 1: ha pedido 0 bytes\nfila 1, i 2: ha pedido 0 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "java-compilada",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Tabla.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED -Xbatch Tabla 100000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compilada, la primera parada pide 200 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un marco de 48 bytes\nun marco de 40 bytes\nparada con un 0\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -O0 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un marco de 40 bytes\nun marco de 32 bytes\nparada con un 0\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 -O tabla.rs && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta ocupa 12 bytes, y tabla, que la lleva dentro, 24\nha parado 6 veces\n",
+      "errores": ""
+    },
+    {
+      "id": "soltar-c",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltarla.c -o soltarla && ./soltarla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la que ha acabado deja 0 peticiones sin devolver\nla que se ha tirado a medias deja 1\n",
+      "errores": ""
+    },
+    {
+      "id": "soltar-python",
+      "orden": "python3 soltarla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la suelto\n  cuenta: se acaba, y todavía iba por el 1\nya no queda nada\n",
+      "errores": ""
+    }
+  ]
+}

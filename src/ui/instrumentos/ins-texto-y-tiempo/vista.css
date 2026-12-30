@@ -181,8 +181,11 @@
   }
 
   /* Los nombres del margen, que van de pie, sobresalen un poco por la izquierda. */
-  .tyt__hoja {
-    --contorno: 8px;
+  .tyt > .tyt__hoja {
+    --a-los-lados: 8px;
+
+    margin-inline: calc(-1 * var(--a-los-lados));
+    padding-inline: var(--a-los-lados);
   }
 
   .tyt__plano {
@@ -289,6 +292,11 @@
     overflow-wrap: anywhere;
   }
 
+  /* En el hueco entre dos palabras, un trozo de trazo tan alto como una letra parecería una barra del programa. */
+  .tyt__linea > code > span {
+    background: linear-gradient(var(--papel-elevado) 0 0) 0 0.2em / 100% 0.8em no-repeat;
+  }
+
   .tyt__linea [data-clase='clave'] {
     font-weight: var(--peso-fuerte);
   }
@@ -371,6 +379,12 @@
   .tyt__hueco {
     background:
       repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, transparent 1px 4px), var(--papel-elevado);
+  }
+
+  /* No se ve: es el sitio que tiene que quedar a la vista en cada paso, el del renglón con la barra que lleva debajo. */
+  .tyt__sigue {
+    grid-column: numero / var(--acaba-la-linea);
+    pointer-events: none;
   }
 
   /* — El tiempo ————————————————————————————————————————————————————————— */
@@ -568,12 +582,21 @@
 
   /* Encima del rayado de lo que se ha perdido no se leería. */
   .tyt__perdida ~ .tyt__valor > b {
-    background: var(--papel-elevado);
+    background: linear-gradient(var(--papel-elevado) 0 0) 0 60% / 100% 0.85em no-repeat;
   }
 
+  /* Sus cifras siguen más allá del borde de la barra y de la raya del presente: la banda los corta, y se lee entero. */
   .tyt__valor[data-ultimo] > b {
+    --banda: var(--papel-elevado);
+
+    padding-inline-end: 1px;
+    background: linear-gradient(var(--banda) 0 0) 0 60% / 100% 0.85em no-repeat;
     color: var(--acento);
     font-weight: var(--peso-fuerte);
+  }
+
+  .tyt__valor[data-ultimo][data-en-vida] > b {
+    --banda: var(--acento-suave);
   }
 
   /* La flecha sale del extremo del puntero y vuelve al presente a la altura de lo que señala. */

@@ -145,6 +145,8 @@ function Objeto({ barra, pieza }: Repartir & { readonly barra: Barra }) {
             className="tyt__valor"
             data-ultimo={marca(valor.ultimo && seEscribeEntero(valor.texto))}
             data-flecha={marca(valor.texto === FLECHA)}
+            // Un constructor escribe en el sitio antes de que el objeto empiece a vivir.
+            data-en-vida={marca(vida !== null && valor.desde >= vida.desde)}
             style={dentroDe(barra, valor, valor.texto.length)}
           >
             {valor.texto !== '' && <b data-valor={marca(valor.ultimo)}>{valor.texto}</b>}
@@ -300,8 +302,9 @@ function Vista({ estado, anterior, configuracion, paso, pasos, pieza, relacion }
   const { maquina } = estado;
   // Un programa que no cabe entero se desliza en su hoja, y siempre se ve la línea por la que va.
   const antesDeEmpezar = paso === 0 && lineaActual(maquina) === null;
-  const hoja = useSeguir<HTMLDivElement>(antesDeEmpezar ? '.tyt__linea' : '[data-ahora]', paso);
+  const hoja = useSeguir<HTMLDivElement>(antesDeEmpezar ? '.tyt__linea' : '.tyt__sigue', paso);
   const plano = disponer(maquina);
+  const enCurso = plano.filas.find(({ numero }) => numero === lineaActual(maquina));
   const fin = maquina.final?.clase ?? '';
   return (
     <div
@@ -315,7 +318,7 @@ function Vista({ estado, anterior, configuracion, paso, pasos, pieza, relacion }
       <div ref={hoja} className="tyt__hoja banco__desliza">
         <div
           className="tyt__plano"
-          data-auditoria="permite-blanco-pequeno: cada pieza mide lo que mide su renglón, y todas se recorren con el teclado; permite-blancos-juntos: son palabras de un mismo renglón; permite-cruce: las letras llevan un halo de papel que corta los trazos; permite-solape: lo que pasa durante una llamada se dibuja dentro de ella; permite-tapado: un renglón se toca en lo que lleva escrito, una flecha en su trazo y una llamada en lo que dejan libre sus renglones y sus barras; permite-fuera-de-caja: el último valor sigue por el futuro, que está vacío"
+          data-auditoria="permite-blanco-pequeno: cada pieza mide lo que mide su renglón, y todas se recorren con el teclado; permite-blancos-juntos: son palabras de un mismo renglón; permite-tapado: un renglón se toca en lo que lleva escrito, una flecha en su trazo y una llamada en lo que dejan libre sus renglones y sus barras; permite-fuera-de-caja: el último valor sigue por el futuro, que está vacío"
           style={{
             gridTemplateRows: ['var(--fila-de-ejes)', ...plano.filas.flatMap(altosDe)].join(' '),
           }}
@@ -334,7 +337,10 @@ function Vista({ estado, anterior, configuracion, paso, pasos, pieza, relacion }
           </span>
           <span className="tyt__futuro" />
           {/* En una capa aparte: si una se mueve, el banco la pone por encima de lo quieto, y son el fondo. */}
-          <span className="tyt__fondo">
+          <span
+            className="tyt__fondo"
+            data-auditoria="permite-solape: lo que pasa durante una llamada se dibuja dentro de ella"
+          >
             {plano.regiones.map(({ llamada, desde, hasta, tiempo }) => (
               <span
                 key={llamada}
@@ -349,6 +355,13 @@ function Vista({ estado, anterior, configuracion, paso, pasos, pieza, relacion }
             .map((fila) => (
               <Linea key={fila.numero} fila={fila} maquina={maquina} pieza={pieza} />
             ))}
+          {enCurso !== undefined && (
+            <span
+              className="tyt__sigue"
+              aria-hidden="true"
+              style={enFilas(enCurso.carril, enCurso.carril + enCurso.carriles - 1)}
+            />
+          )}
           {plano.franjas.map((franja) => (
             <Ambito key={franja.declaracion.id} franja={franja} pieza={pieza} />
           ))}

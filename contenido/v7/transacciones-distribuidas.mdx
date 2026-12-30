@@ -228,7 +228,7 @@ En la lámina se ve también la hora de verdad, la que ninguna de las dos máqui
 
 <Lamina id="lam-espera-de-commit" />
 
-La espera aguanta que se apague una máquina y que las dos vayan a la vez. Lo que no aguanta es un reloj que mienta sobre su margen. A lo que se consigue le llaman <Define id="consistencia-externa">consistencia externa</Define>. Si una transacción ha terminado antes de que empezara otra, va delante, aunque no compartan ningún dato y aunque lo que las une sea una llamada de teléfono que Spanner no ha visto.
+A lo que se consigue con la espera le llaman <Define id="consistencia-externa">consistencia externa</Define>. Si una transacción ha terminado antes de que empezara otra, va delante, aunque no compartan ningún dato y aunque lo que las une sea una llamada de teléfono que Spanner no ha visto.
 
 La espera es por lo menos el doble del margen, y en nuestra simulación son 8 ms de media. En Spanner medida sola eran unos 5 <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§5.1, p. 9" />, y casi no se nota, porque mientras tanto Paxos está escribiendo en las otras copias, que suele tardar más <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§4.2.1, p. 8" />. Si un día los relojes se ponen peor, las transacciones van más lentas y siguen saliendo bien.
 

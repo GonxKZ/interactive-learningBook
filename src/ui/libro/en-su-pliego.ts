@@ -61,9 +61,18 @@ function suOtraMitad(lamina: HTMLElement): HTMLElement | null {
   return null;
 }
 
+/** De dónde se quitó. Las láminas las aparta la página en cuanto llega el texto (`Libro.astro`), y lo deja apuntado. */
+function dondeEstaba(uno: HTMLElement): Comment | null {
+  const suyo: unknown = origenes.get(uno) ?? Reflect.get(uno, 'origen');
+  return suyo instanceof Comment ? suyo : null;
+}
+
 function origenDe(lamina: HTMLElement): Comment {
-  const suyo = origenes.get(lamina);
-  if (suyo !== undefined) return suyo;
+  const suyo = dondeEstaba(lamina);
+  if (suyo !== null) {
+    origenes.set(lamina, suyo);
+    return suyo;
+  }
   const origen = document.createComment('pliego');
   lamina.before(origen);
   origenes.set(lamina, origen);
@@ -93,9 +102,16 @@ const pideSuPliego = (grabado: HTMLElement): boolean => getComputedStyle(grabado
 
 /** En el orden en que los escribió el autor, estén ahora donde estén. */
 export function comoLosEscribio(elementos: readonly HTMLElement[]): readonly HTMLElement[] {
-  if (!elementos.some((uno) => origenes.has(uno))) return elementos;
-  const suSitio = (uno: HTMLElement): Node => origenes.get(uno) ?? uno;
+  if (!elementos.some((uno) => dondeEstaba(uno) !== null)) return elementos;
+  const suSitio = (uno: HTMLElement): Node => dondeEstaba(uno) ?? uno;
   return elementos.toSorted((a, b) => (vieneDespues(suSitio(a), suSitio(b)) ? -1 : 1));
+}
+
+/** Si detrás no queda más que láminas apartadas. */
+function yaEstaAlFinal(uno: HTMLElement): boolean {
+  let detras = uno.nextElementSibling;
+  while (detras?.matches('.levantable, .otra-mitad') === true) detras = detras.nextElementSibling;
+  return detras === null;
 }
 
 /** Lo último que se ve delante de algo. */
@@ -223,9 +239,10 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
   const imagenes = imagenesDe(paginas).map(suelta);
   const vineta = vinetaDe(paginas);
   if (vineta !== null) vineta.style.display = 'none';
-  const apartar = ({ todas }: Pieza): void => {
+  const apartar = ({ primera, todas }: Pieza): void => {
     for (const suyo of todas) suyo.style.display = 'none';
-    paginas.append(...todas);
+    // Quitar algo de en medio puede obligar a repasar los estilos de todo el capítulo. Si ya está al final, no se toca.
+    if (!yaEstaAlFinal(primera)) paginas.append(...todas);
   };
   const ponerDetras = (detrasDe: ChildNode, { todas }: Pieza, sigue: HTMLElement | null = null): void => {
     detrasDe.after(...todas, ...(sigue === null ? [] : [sigue]));

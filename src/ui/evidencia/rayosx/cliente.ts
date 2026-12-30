@@ -138,7 +138,8 @@ document.addEventListener(
   'libro:antes-de-repartir',
   () => {
     const nuevas = [...figuras].filter((una) => una.leer());
-    const cortes = [...figuras].map((una) => una.revisar());
+    // También si miden lo mismo que antes: el libro se reparte otra vez cuando llega una letra, y con ella caben otras líneas.
+    const cortes = [...figuras].map((una) => una.revisar(true));
     for (const una of nuevas) una.encender();
     for (const escribir of cortes) escribir?.();
   },
@@ -162,6 +163,8 @@ class RayosX extends HTMLElement {
   #cuadro = 0;
   /** El ancho del visor y el alto de la página con los que se han repartido las hojas. */
   #medida = '';
+  /** Lo que medían cuando se probó qué corte se imprime. */
+  #probada = '';
   /** El hueco entre hojas que trae la página. */
   #hueco = '';
   /** El trozo y las líneas por capa que hay ahora en el corte. */
@@ -276,13 +279,15 @@ class RayosX extends HTMLElement {
   /**
    * Ha podido cambiar el sitio que tiene. Si nadie la ha tocado, mira cómo se imprime ahora y devuelve cómo escribirlo: se
    * mira primero en todas las del capítulo, y luego se escribe en todas. Si hay hojas repartidas, se reparten otra vez.
+   * Con las mismas medidas no se vuelve a probar, salvo que se pida.
    */
-  revisar(): (() => void) | null {
+  revisar(otraVez = false): (() => void) | null {
     const medida = this.#medir();
     // Sin ancho, la página está oculta: al volver tendrá el suyo.
     if (medida === null || medida === this.#medida) return null;
     if (this.#medida === '') {
-      if (this.#pagina === 0) return null;
+      if (this.#pagina === 0 || (medida === this.#probada && !otraVez)) return null;
+      this.#probada = medida;
       const impreso = this.#probarImpreso();
       return () => {
         this.#imprimir(impreso);

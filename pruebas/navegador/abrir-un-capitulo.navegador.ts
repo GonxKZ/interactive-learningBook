@@ -6,8 +6,17 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { z } from 'zod';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
+
+/** De lo que apunta Chrome, lo que se mira aquí. */
+const SUCESO = z.object({
+  name: z.string().default(''),
+  ts: z.number().default(0),
+  args: z.object({ elementCount: z.number().default(0) }).default({ elementCount: 0 }),
+});
 
 const SITIO = fileURLToPath(new URL('../../dist/', import.meta.url));
 
@@ -113,3 +122,62 @@ test('con el libro ya abierto, el navegador no vuelve a pedir las letras', async
   });
   expect(enlaces).toEqual([]);
 });
+
+/** Un repaso de los estilos: cuándo, y de cuántos elementos. */
+interface Repaso {
+  readonly cuando: number;
+  readonly elementos: number;
+}
+
+/** Abre un capítulo y apunta los repasos que hace Chrome, y cuándo empieza el libro a repartirse. */
+async function repasosAlAbrir(
+  page: Page,
+  capitulo: string,
+): Promise<{ readonly reparte: number; readonly repasos: readonly Repaso[] }> {
+  await page.addInitScript(() => {
+    document.addEventListener('libro:antes-de-repartir', () => performance.mark('se reparte'), {
+      capture: true,
+      once: true,
+    });
+  });
+  const cdp = await page.context().newCDPSession(page);
+  const repasos: Repaso[] = [];
+  let reparte = Number.POSITIVE_INFINITY;
+  cdp.on('Tracing.dataCollected', ({ value }) => {
+    for (const { name, ts, args } of value.map((suceso) => SUCESO.parse(suceso))) {
+      if (name === 'se reparte') reparte = Math.min(reparte, ts);
+      if (name === 'UpdateLayoutTree') repasos.push({ cuando: ts, elementos: args.elementCount });
+    }
+  });
+  const recogido = new Promise((listo) => cdp.once('Tracing.tracingComplete', listo));
+  await cdp.send('Tracing.start', {
+    transferMode: 'ReportEvents',
+    traceConfig: { includedCategories: ['devtools.timeline', 'blink.user_timing'] },
+  });
+  await page.goto(`${servidor?.origen ?? ''}/libro/${capitulo}/`);
+  await expect(page.locator('[data-libro]')).toHaveAttribute('data-abierto', '');
+  // Lo que se pone en marcha al abrirse: las figuras se vuelven a mirar, y llega el código de lo que está cerca.
+  await page.waitForTimeout(1500);
+  await cdp.send('Tracing.end');
+  await recogido;
+  return { reparte, repasos };
+}
+
+/**
+ * Al meter algo en medio del texto, o al quitarlo, Chrome puede repasar los estilos de todo lo que hay en él. Pasa en
+ * cuanto hay una fórmula: trae para ellas una regla que no dice a quién afecta. Al final del texto no cuesta nada.
+ */
+for (const capitulo of ['raii', 'dram', 'coherencia'])
+  test(`en «${capitulo}», los estilos del texto se repasan una vez al repartirlo, y luego ninguna`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1350, height: 940 });
+    const { reparte, repasos } = await repasosAlAbrir(page, capitulo);
+    const delTexto = await page.locator('main.paginas *').count();
+    const grandes = repasos.filter(({ cuando, elementos }) => cuando >= reparte && elementos > delTexto / 3);
+    expect(repasos.length).toBeGreaterThan(5);
+    expect(
+      grandes.map(({ elementos }) => elementos),
+      `de ${String(delTexto)} elementos`,
+    ).toHaveLength(1);
+  });

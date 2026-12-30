@@ -1,0 +1,14 @@
+{
+  "id": "inmutabilidad/git",
+  "titulo": "Dos versiones de una carpeta en Git",
+  "archivos": ["versiones.sh"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Guardar mil archivos, cambiar uno y volver a guardar",
+      "orden": "bash versiones.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "con mil archivos hay 1012 objetos" } }
+    }
+  ],
+  "determinista": true
+}

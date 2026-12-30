@@ -47,9 +47,9 @@ Al acabar 2016 hubo uno. Esto es lo que opina de él la biblioteca de Python:
 
 <Salida ejemplo="relojes-logicos/hora" paso="intercalar" />
 
-Entre las dos horas pasaron dos segundos, y la resta dice uno. El 60 no se puede ni escribir. En el reloj de Unix, que cuenta los segundos desde 1970 como si los intercalares no existieran, el segundo de más y el siguiente tienen el mismo número. Un programa que midiera algo durante ese minuto vería el tiempo pararse o dar un salto atrás.
+Entre las dos horas pasaron dos segundos, y la resta dice uno. El 60 no se puede ni escribir. El reloj de Unix cuenta los segundos desde 1970 como si los intercalares no existieran. El segundo de más y el siguiente tienen el mismo número, así que un programa que midiera algo durante ese minuto vería el tiempo pararse o dar un salto atrás.
 
-La noche del 30 de junio de 2012 el segundo intercalar destapó un fallo en Linux. Muchos programas con varios hilos se quedaron dando vueltas sin avanzar, y con ellos cayeron servicios de medio mundo, entre ellos las reservas y la facturación de algunas compañías aéreas <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§3, p. 24, y §3.1, p. 28" />. Desde entonces lo habitual es que los servidores de hora lo repartan. En vez de meter un segundo de golpe, van un poco más despacio durante unas horas, y ningún programa ve un 60. Mientras dura, quien pregunte a un servidor que lo reparte y a otro que no recibirá dos horas distintas.
+La noche del 30 de junio de 2012 el segundo intercalar destapó un fallo en Linux. Muchos programas con varios hilos se quedaron dando vueltas sin avanzar, y con ellos cayeron servicios de medio mundo, entre ellos las reservas y la facturación de algunas compañías aéreas <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§3, p. 24, y §3.1, p. 28" />. Desde entonces lo habitual es que los servidores de hora lo repartan, y en vez de meter un segundo de golpe van un poco más despacio durante unas horas, sin que ningún programa vea un 60. Mientras dura, quien pregunte a un servidor que lo reparte y a otro que no recibirá dos horas distintas.
 
 ## Preguntar la hora por una red que tarda
 
@@ -57,7 +57,7 @@ La noche del 30 de junio de 2012 el segundo intercalar destapó un fallo en Linu
 
 Si preguntas la hora por carta, cuando llegue la respuesta ya será otra. El protocolo que usan casi todos los ordenadores, NTP, resuelve eso apuntando cuatro horas. El cliente apunta cuándo sale la pregunta (t₁) y cuándo vuelve la respuesta (t₄), con su reloj. El servidor apunta cuándo le llega (t₂) y cuándo contesta (t₃), con el suyo <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§3.2, p. 30" />.
 
-Lo que ha estado en la red es lo que ha esperado el cliente menos lo que ha tardado el servidor, y para esa resta no hace falta que los relojes coincidan. Si la ida y la vuelta han durado lo mismo, la mitad es lo que tenía la respuesta de vieja al llegar. De ahí sale cuánto le falta al reloj del cliente:
+Lo que ha estado en la red es lo que ha esperado el cliente menos lo que ha tardado el servidor, y para esa resta no hace falta que los relojes coincidan. Si la ida y la vuelta han durado lo mismo, la mitad es lo que tenía la respuesta de vieja al llegar, y de ahí sale cuánto le falta al reloj del cliente:
 
 <Ecuacion id="ec-desfase-de-un-reloj" />
 
@@ -65,7 +65,7 @@ La trampa está en ese «si». Un paquete puede encontrar una cola a la ida y ni
 
 <Salida ejemplo="relojes-logicos/hora" paso="ntp" />
 
-El error es la mitad de la diferencia entre las dos primeras columnas. El cliente solo conoce la tercera. Sabe que el error no puede pasar de la mitad de lo que se ha tardado en la red, que es el caso en que un camino lo ha gastado todo y el otro nada. La norma de NTP usa esa misma cota, y le suma un poco porque los dos relojes no van exactamente al mismo ritmo mientras dura la pregunta <F id="mills-2010-rfc5905-ntpv4" en="§4, p. 9" />. Por eso pregunta muchas veces, a varios servidores, y se fía más de las respuestas que han tardado poco.
+El error es la mitad de la diferencia entre las dos primeras columnas, pero el cliente solo conoce la tercera. Sabe que el error no puede pasar de la mitad de lo que se ha tardado en la red, que es el caso en que un camino lo ha gastado todo y el otro nada. La norma de NTP usa esa misma cota, y le suma un poco porque los dos relojes no van exactamente al mismo ritmo mientras dura la pregunta <F id="mills-2010-rfc5905-ntpv4" en="§4, p. 9" />. Por eso pregunta muchas veces, a varios servidores, y se fía más de las respuestas que han tardado poco.
 
 Los servidores están en estratos. En el 0 están los relojes atómicos y los receptores de GPS, los del 1 tienen uno enchufado, los del 2 preguntan a los del 1, y así. Con una red buena se consiguen unos pocos milisegundos de error, y con una mala puede ser mucho más <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§3.2, p. 29" />. En el foro pasaban diez entre una cosa y la siguiente, y entre dos programas del mismo edificio pueden pasar décimas. NTP reduce el problema y no lo quita.
 
@@ -83,11 +83,11 @@ Ese golpe puede ser hacia atrás. Este programa simula una máquina que hace alg
 
 <Salida ejemplo="relojes-logicos/hora" paso="medir" />
 
-Un programa que divida entre ese tiempo, o que espere a que pase de cien, hará cualquier cosa con un número negativo. Las dos últimas líneas ya no son de la simulación. Son lo que dice Python de los relojes de la máquina en que se ha ejecutado, y uno de ellos se puede mover.
+Un programa que divida entre ese tiempo, o que espere a que pase de cien, hará cualquier cosa con un número negativo. Las dos últimas líneas quedan fuera de la simulación, porque son lo que dice Python de los relojes de la máquina en que se ha ejecutado, y uno de ellos se puede mover.
 
-El que da la hora es el reloj de pared. El otro es un <Define id="reloj-monotono">reloj monótono</Define>, que en Linux empieza a contar cuando arranca la máquina y nunca retrocede. NTP le puede cambiar un poco el ritmo, y no lo puede hacer saltar. Lo que ha tardado algo se mide siempre restando dos lecturas del segundo. A cambio, una lectura suelta no significa nada, y tampoco compararla con la de otra máquina, que arrancó en otro momento <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§3.2, pp. 31-32" />.
+El que da la hora es el reloj de pared. El otro es un <Define id="reloj-monotono">reloj monótono</Define>, que en Linux empieza a contar cuando arranca la máquina y nunca retrocede. NTP le puede cambiar un poco el ritmo, y no lo puede hacer saltar, así que lo que ha tardado algo se mide siempre restando dos lecturas suyas. A cambio, una lectura suelta no significa nada, y tampoco compararla con la de otra máquina, que arrancó en otro momento <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§3.2, pp. 31-32" />.
 
-Así que hay un reloj para saber la hora y otro para medir. Para ordenar lo que pasa en tres máquinas no sirve ninguno de los dos.
+Así que hay un reloj para saber la hora y otro para medir, y para ordenar lo que pasa en tres máquinas no sirve ninguno de los dos.
 
 ## A veces no hay un «primero»
 
@@ -95,7 +95,7 @@ Así que hay un reloj para saber la hora y otro para medir. Para ordenar lo que 
 
 En 1978 Leslie Lamport se preguntó qué se puede decir del orden sin mirar ningún reloj. En la primera página de su artículo hay una frase que incomoda. En un sistema distribuido, a veces es imposible decir cuál de dos sucesos ocurrió primero <F id="lamport-1978-time-clocks" en="p. 1" />.
 
-En nuestra historia Caro sube una foto justo después de que Ana pregunte. Lo sabemos porque hemos escrito la historia nosotros. La máquina del este no sabe que alguien ha preguntado, y la del norte no sabe que hay una foto. Si se hubieran cambiado de orden, cada una habría apuntado las mismas cosas en el mismo orden y habría mandado los mismos mensajes. Nada de lo que hace el sistema depende de cuál fue antes, y nada de lo que guarda permite averiguarlo.
+En nuestra historia Caro sube una foto justo después de que Ana pregunte. Lo sabemos porque hemos escrito la historia nosotros, pero la máquina del este no sabe que alguien ha preguntado, y la del norte no sabe que hay una foto. Si se hubieran cambiado de orden, cada una habría apuntado las mismas cosas en el mismo orden y habría mandado los mismos mensajes. Nada de lo que hace el sistema depende de cuál fue antes, y nada de lo que guarda permite averiguarlo.
 
 Lamport lo compara con la relatividad <F id="lamport-1978-time-clocks" en="p. 2" />. Si dos cosas pasan lejos y casi a la vez, no hay tiempo para que una señal vaya de la primera a la segunda, ni a la velocidad de la luz, y ninguna ha podido influir en la otra. Entre ordenadores las señales son los mensajes, y son mucho más lentos.
 
@@ -113,13 +113,15 @@ En <C id="ocurre-antes">el capítulo de los modelos de memoria</C> está la mism
 
 <Codigo ejemplo="relojes-logicos/sucesos" archivo="relojes.py" region="antes" />
 
-La pregunta de Ana ocurre antes que el agradecimiento de Caro, aunque no haya ningún mensaje del norte al este. Se llega pasando por el sur. En un dibujo con un hilo para lo que hace cada máquina y otro para cada mensaje, un suceso ocurre antes que otro si se puede ir del primero al segundo siguiendo los hilos, sin bajar nunca:
+La pregunta de Ana ocurre antes que el agradecimiento de Caro, aunque no haya ningún mensaje del norte al este. Se llega pasando por el sur. En la lámina hay un hilo para lo que hace cada máquina y otro para cada mensaje, y un suceso ocurre antes que otro si se puede ir del primero al segundo siguiendo los hilos, sin bajar nunca. Intenta ir de la errata que corrige Ana a la respuesta de Bea. Después corta la red entre el norte y el sur, y mira qué peldaños cambian. Los números que verás junto a cada suceso los explicamos justo después:
 
 <Lamina id="lam-diagrama-espacio-tiempo" />
 
+Con la red cortada, las gracias de Caro bajan del séptimo peldaño al cuarto y dejan de depender de la pregunta. El norte ha hecho lo mismo en los dos casos, y lo que cambia el orden es qué mensajes han llegado.
+
 Cuando no se puede ir en ninguna de las dos direcciones, los dos sucesos son **concurrentes**. La palabra engaña, porque suena a que pasaron a la vez. Quiere decir que ninguno ha podido influir en el otro. La foto de Caro y el envío de la respuesta de Bea son concurrentes, y entre ellos pasaron cincuenta milésimas.
 
-Tampoco hay que leer de más en la otra dirección. Que uno ocurra antes que otro dice que ha podido influir. Caro pudo haber dado las gracias sin leer la respuesta, solo porque le tocaba.
+Tampoco hay que leer de más en la otra dirección. Que uno ocurra antes que otro dice que ha podido influir, pero Caro pudo haber dado las gracias sin leer la respuesta, solo porque le tocaba.
 
 <Predice id="errata-y-respuesta" pregunta="Ana corrige una errata en el norte después de mandar la pregunta. Bea contesta en el sur diez milésimas más tarde. ¿Qué relación tienen los dos sucesos?">
   <Opcion>La errata ocurre antes, porque se corrigió antes</Opcion>
@@ -159,13 +161,13 @@ En la tabla hay números repetidos. Si se ordena por el número y, cuando empata
 
 La pregunta va delante de la respuesta. La foto de Caro ha quedado la primera, y no fue la primera. Era concurrente con la pregunta, así que cualquiera de los dos órdenes valía, y lo que ha decidido es que `este` va antes que `norte` en el alfabeto. Lo importante es que cualquiera que tenga estas marcas saca la misma fila sin hablar con nadie.
 
-Con eso se puede hacer que varias máquinas se pongan de acuerdo. En el artículo se reparten un recurso que solo puede usar una cada vez, y sin nadie al mando. Poner a un encargado que atienda por orden de llegada tiene un problema. Una máquina le pide el recurso y después avisa a otra, que también lo pide, y la petición de la segunda puede llegar antes <F id="lamport-1978-time-clocks" en="p. 4" />.
+Con eso se puede hacer que varias máquinas se pongan de acuerdo. En el artículo se reparten un recurso que solo puede usar una cada vez, y sin nadie al mando. Poner a un encargado que atienda por orden de llegada tiene un problema, porque si una máquina le pide el recurso y después avisa a otra, que también lo pide, la petición de la segunda puede llegar antes <F id="lamport-1978-time-clocks" en="p. 4" />.
 
 Estas son las reglas de Lamport. Cada máquina tiene su propia cola con las peticiones de todas:
 
 <Codigo ejemplo="relojes-logicos/exclusion" archivo="reparto.py" region="reglas" />
 
-La que importa es la última. Ser la primera de la cola no basta, porque podría venir de camino una petición con un número menor. Hay que haber recibido de cada una de las demás algo con un número mayor que el tuyo. Como los mensajes de cada una llegan en orden y su contador no baja, ya no puede llegar de ella nada anterior.
+La que importa es la última. Ser la primera de la cola no basta, porque podría venir de camino una petición con un número menor, así que hay que haber recibido de cada una de las demás algo con un número mayor que el tuyo. Como los mensajes de cada una llegan en orden y su contador no baja, ya no puede llegar de ella nada anterior.
 
 Para ver si es verdad hemos hecho que cada máquina pida el recurso una vez, y hemos probado todas las mezclas posibles de peticiones y de llegadas:
 
@@ -179,11 +181,11 @@ Lamport avisa del precio. Hace falta saber de todas, y si una se apaga se paran 
 
 <Desarrolla tema="comportamiento-anomalo" />
 
-Ana manda un cambio en el norte. Cuando ve que está hecho llama por teléfono a Bea, y Bea manda otro en el sur. El segundo se hizo sabiendo el primero, y puede llevar un número menor, porque el contador del sur iba más atrasado. El sistema no ha visto pasar la llamada. Por dentro son dos sucesos concurrentes, y los ordena como le parece <F id="lamport-1978-time-clocks" en="p. 5" />.
+Ana manda un cambio en el norte. Cuando ve que está hecho llama por teléfono a Bea, y Bea manda otro en el sur. El segundo se hizo sabiendo el primero, y puede llevar un número menor, porque el contador del sur iba más atrasado. El sistema no ha visto pasar la llamada, así que por dentro son dos sucesos concurrentes, y los ordena como le parece <F id="lamport-1978-time-clocks" en="p. 5" />.
 
 Ningún algoritmo que mire solo los mensajes del sistema puede arreglarlo. Lamport da dos salidas. Una es meter la llamada en el sistema, con lo que Ana le diría a Bea el número de su cambio y Bea pediría uno mayor. Funciona, y deja el problema en manos de las personas.
 
-La otra es volver a los relojes de cuarzo, si están lo bastante de acuerdo. Pide que la diferencia entre dos relojes sea siempre menor que lo que tarda en llegar la noticia más rápida de un sitio a otro <F id="lamport-1978-time-clocks" en="p. 6" />. Con una llamada, que cuesta unos segundos, basta con NTP. Entre dos programas que se avisan en medio milisegundo dentro del mismo edificio, no.
+La otra es volver a los relojes de cuarzo, si están lo bastante de acuerdo. Pide que la diferencia entre dos relojes sea siempre menor que lo que tarda en llegar la noticia más rápida de un sitio a otro <F id="lamport-1978-time-clocks" en="p. 6" />. Con una llamada, que cuesta unos segundos, basta con NTP, pero entre dos programas que se avisan en medio milisegundo dentro del mismo edificio, no.
 
 Google se lo tomó en serio en Spanner, su base de datos repartida por varios continentes. Puso relojes atómicos y receptores de GPS en los centros de datos, y cambió la pregunta. Su reloj no contesta «son las tres», contesta «entre esta hora y esta otra, seguro». Quien confirma un cambio coge la más tardía y espera a que haya pasado antes de decir que está hecho, y así cualquiera que se entere después tendrá una hora mayor <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§8.2, pp. 87-88" />. Lo veremos con calma en <C id="transacciones-distribuidas" />.
 
@@ -191,7 +193,7 @@ Google se lo tomó en serio en Spanner, su base de datos repartida por varios co
 
 <Desarrolla tema="lo-que-no-dice-un-reloj-escalar" />
 
-Si un suceso ocurre antes que otro, su número es menor. Es muy fácil darle la vuelta a la frase sin querer.
+Si un suceso ocurre antes que otro, su número es menor, y es muy fácil darle la vuelta a la frase sin querer.
 
 <Predice id="uno-y-cinco" pregunta="La foto de Caro tiene un 1 y el envío de la respuesta de Bea, un 5. ¿Qué se puede decir solo con esos dos números?">
   <Opcion>Que la foto ocurrió antes que la respuesta</Opcion>
@@ -208,7 +210,7 @@ Estos son todos los pares concurrentes de la historia, con sus marcas delante:
 
 Son once de treinta y seis, y en nueve los números son distintos. Al meter en una fila lo que no estaba en fila se ha perdido algo. Quien solo tenga las marcas ve la errata de Ana con un 3 y la respuesta de Bea con un 4, y no sabe si Bea la había leído corregida.
 
-Para repartir un recurso da igual, porque allí hacía falta un orden y cualquiera servía. Hay sitios en los que importa mucho. Si dos personas cambian el mismo dato en dos copias, un programa que se quede con el número mayor borra uno de los dos cambios. Está bien si quien hizo el segundo había visto el primero. Si eran concurrentes, ha tirado el trabajo de alguien sin avisar.
+Para repartir un recurso da igual, porque allí hacía falta un orden y cualquiera servía. Hay sitios en los que importa mucho. Si dos personas cambian el mismo dato en dos copias, un programa que se quede con el número mayor borra uno de los dos cambios. Está bien si quien hizo el segundo había visto el primero, pero si eran concurrentes ha tirado el trabajo de alguien sin avisar.
 
 ## Un contador para cada máquina
 
@@ -220,7 +222,7 @@ Las reglas se parecen a las de antes. En cada suceso, una máquina suma uno en s
 
 <Codigo ejemplo="relojes-logicos/sucesos" archivo="relojes.py" region="vectores" />
 
-Vuelve a la tabla y mira ahora los vectores. La llegada de la respuesta al este es `(2, 3, 2)`. Se lee «he visto dos cosas del norte, tres del sur y dos mías». Y dice algo más, porque del norte hubo tres. La que falta es la errata, y Caro todavía no la conoce. Cuando da las gracias, su vector dice exactamente qué había leído.
+Vuelve a la tabla y mira ahora los vectores. La llegada de la respuesta al este es `(2, 3, 2)`. Se lee «he visto dos cosas del norte, tres del sur y dos mías». Y dice algo más, porque del norte hubo tres, y la que falta es la errata, que Caro todavía no conoce. Cuando da las gracias, su vector dice exactamente qué había leído.
 
 Cada vector es la lista de todo lo que ocurre antes que ese suceso, y él mismo, contada por máquinas. Con contar basta, porque si se ha visto el segundo suceso de una máquina se ha visto también el primero.
 
@@ -238,7 +240,7 @@ Las marcas de Lamport nunca se saltan un «antes», y más de trescientas mil ve
 
 Dos vectores siempre se pueden juntar, cogiendo el mayor de cada casilla, y sale el menor de los que están por encima de ambos. También al revés, con el menor de cada casilla. A un orden en el que eso se puede hacer con cualquier pareja se le llama retículo, y es lo que da sentido a mezclar lo que saben dos máquinas. Volverá a salir en <C id="crdt" />.
 
-El precio es el tamaño. Con cien máquinas y ocho bytes por casilla son 800 bytes en cada mensaje, y con cien mil teléfonos no hay nada que hacer. Además, hay que saber quiénes son todos. Por eso los vectores se usan entre las copias de un dato, que son pocas, y no entre todos los que lo leen.
+El precio es el tamaño. Con cien máquinas y ocho bytes por casilla son 800 bytes en cada mensaje, y con cien mil teléfonos no hay nada que hacer. Además, hay que saber quiénes son todos, y por eso los vectores se usan entre las copias de un dato, que son pocas, y no entre todos los que lo leen.
 
 Con un poco de cuidado se ahorra algo. Para comparar dos sucesos no hacen falta las listas enteras si se sabe de qué máquina es cada uno. Basta con mirar si el segundo ha visto al primero, y eso está en una sola casilla <F id="16_pap_1989_mattern_virtual_time_global_states_vector_clocks" en="teorema 11, p. 9" />.
 
@@ -246,7 +248,7 @@ Con un poco de cuidado se ahorra algo. Para comparar dos sucesos no hacen falta 
 
 <Desarrolla tema="cortes-consistentes" />
 
-Cambiamos de problema. Tres sucursales de un banco empiezan con 100 euros cada una y se mandan dinero. Alguien quiere saber cuánto hay en total sin cerrarlas. Tiene que salir 300, y lo que haría cualquiera es preguntar a cada una cuánto tiene:
+Cambiamos de problema. Tres sucursales de un banco empiezan con 100 euros cada una y se mandan dinero, y alguien quiere saber cuánto hay en total sin cerrarlas. Tiene que salir 300, y lo que haría cualquiera es preguntar a cada una cuánto tiene:
 
 <Codigo ejemplo="relojes-logicos/instantanea" archivo="preguntar.py" region="preguntar" />
 
@@ -311,7 +313,7 @@ En esa foto el norte tiene 60, el sur tiene 120 y hay 20 de camino hacia el nort
 
 <Salida ejemplo="relojes-logicos/instantanea" paso="nunca" />
 
-El banco no estuvo así en ningún momento. Cuando el sur llegó a 120, el norte ya tenía sus 20. No es un fallo del programa, y los autores ponen un ejemplo parecido y se preguntan para qué sirve entonces <F id="16_pap_1985_chandy_lamport_distributed_snapshots" en="§4, p. 9" />.
+El banco no estuvo así en ningún momento, porque cuando el sur llegó a 120 el norte ya tenía sus 20. No es un fallo del programa, y los autores ponen un ejemplo parecido y se preguntan para qué sirve entonces <F id="16_pap_1985_chandy_lamport_distributed_snapshots" en="§4, p. 9" />.
 
 Lo que demuestran es que se podría haber pasado por ahí. Desde como estaba el sistema al empezar la foto se puede llegar al estado de la foto, y desde el de la foto se puede llegar a como estaba al terminar <F id="16_pap_1985_chandy_lamport_distributed_snapshots" en="teorema 1, p. 10" />. Solo cambia el orden de sucesos concurrentes, que nadie de dentro podría distinguir. Nuestro programa comprueba las dos cosas en las 944 mezclas.
 
@@ -359,7 +361,7 @@ Cambia lo que cada una entiende por listo:
 
 Para la FIFO cada mensaje lleva su número, y se espera al siguiente de esa persona. Para la causal lleva además cuántos mensajes de cada una había entregado quien lo mandó, que es un vector. Se entrega cuando aquí se han entregado por lo menos los mismos <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§4.3, pp. 45-46" />. Este vector cuenta mensajes entregados y no sucesos, y por eso no crece cada vez que pasa algo.
 
-En las dos primeras, quien manda un mensaje se lo puede enseñar a sí mismo en el momento. En la total no, porque todavía no sabe dónde le va a tocar. Una manera de saberlo es que haya una encargada. Se le manda todo a ella, le pone un número y lo reparte. Es sencillo y rápido, y si se apaga se para todo. Cambiarla por otra sin que se entreguen dos mensajes con el mismo número es bastante más difícil de lo que parece, y es de lo que trata <C id="raft" />.
+En las dos primeras, quien manda un mensaje se lo puede enseñar a sí mismo en el momento, y en la total no, porque todavía no sabe dónde le va a tocar. Una manera de saberlo es que haya una encargada a la que se le manda todo, y que ella le ponga un número y lo reparta. Es sencillo y rápido, y si se apaga se para todo. Cambiarla por otra sin que se entreguen dos mensajes con el mismo número es bastante más difícil de lo que parece, y es de lo que trata <C id="raft" />.
 
 La otra es la de Lamport, sin encargada. Los mensajes se entregan por su marca, y se espera a tener de cada persona algo con una marca igual o mayor, para estar seguros de que nada se va a colar delante. Los de cada una tienen que llegar en orden, porque si no, haber oído un 5 de Ana no asegura que no quede un 3 suyo de camino <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§4.3, p. 46" />. Es la misma conversación, con dos mensajes de «sigo aquí»:
 

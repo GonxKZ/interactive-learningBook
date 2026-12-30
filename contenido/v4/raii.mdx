@@ -87,7 +87,7 @@ Se puede aprovechar esa cuenta para limpiar. Hace falta un objeto que consiga el
 
 A esto se le llama <Define id="raii">RAII</Define>, por *resource acquisition is initialization*, «conseguir el recurso es inicializar». El nombre habla de la mitad fácil. La que resuelve el problema es la otra, que liberar el recurso es destruir el objeto.
 
-La idea nació con las excepciones. Andrew Koenig y Bjarne Stroustrup las propusieron para C++ en un artículo de 1989, y ya se preguntaban qué hacer con un constructor que necesita dos recursos y falla al pedir el segundo. Su respuesta fue representar cada uno con un objeto <F id="07-paper-1989-koenig-stroustrup-exceptions" en="§6, pp. 11 y 12" />. Stroustrup contó después que se había fijado en que muchos recursos se liberan en el orden contrario al que se consiguen, y que eso se parecía mucho a lo que ya hacían los constructores y los destructores <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§6.4, pág. 45" />.
+La idea nació con las excepciones. Andrew Koenig y Bjarne Stroustrup presentaron su diseño para C++ en noviembre de 1989, y en el artículo que salió de aquella charla ya se preguntaban qué hacer con un constructor que necesita dos recursos y falla al pedir el segundo. Su respuesta fue representar cada uno con un objeto <F id="07-paper-1989-koenig-stroustrup-exceptions" en="§6, pp. 11 y 12" />. Stroustrup contó después que se había fijado en que muchos recursos se liberan en el orden contrario al que se consiguen, y que eso se parecía mucho a lo que ya hacían los constructores y los destructores <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§6.4, pág. 45" />.
 
 ## Una clase para un descriptor
 
@@ -210,9 +210,17 @@ Este recorrido se llama <Define id="desenrollado-de-pila">desenrollado de la pil
 
 `paso` no tiene ningún `try` ni sabe que por ella puede pasar una excepción, y aun así deja todo en orden. Cuando se diseñó, se quería que la inmensa mayoría de las funciones no tuvieran que decir nada de los errores que solo pasan por ellas <F id="07-paper-1989-koenig-stroustrup-exceptions" en="§1, p. 1" />.
 
+Alguien tiene que saber, de todas formas, qué había vivo en `paso` cuando llegó la excepción. Lo sabe el compilador, que al traducir la función le escribe una segunda salida, como el `call close` que antes estaba apartado en `procesar.cold`, y deja al lado una tabla que dice, según la línea en la que se estuviera, qué hay que destruir. En el dibujo cada función es un escalón de la pila, y cada objeto tiene en él su sitio desde que la función empieza, aunque tarde en nacer o no llegue a nacer nunca. Haz que suba la excepción y fíjate en qué sitios había alguien. Después cambia una línea del programa y mira quién se salva:
+
 <Lamina id="lam-desenrollado-de-pila" />
 
-Fíjate en lo que no está en esa lista. Aquí hay dos avisos, uno pedido con `new` y otro dentro de un vector:
+Los dos sitios vacíos se abandonan sin tocarlos, porque un destructor solo se ejecuta si el objeto llegó a construirse del todo. Un constructor que lanza a mitad de camino deja también un sitio sin objeto, y lo que hubiera conseguido hasta ese momento se pierde, salvo que ya lo tenga guardado un miembro suyo, porque los miembros terminados sí se destruyen <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.3, párr. 3" />:
+
+<Lamina id="lam-desenrollado-de-pila" recorrido="un-constructor-que-lanza" />
+
+Por eso Koenig y Stroustrup pedían un objeto para cada recurso. Una clase que abra dos archivos en su constructor y guarde los dos números se deja abierto el primero cuando falla el segundo. Con dos miembros de tipo `Descriptor`, el primero se cierra solo.
+
+Todo lo que se ha destruido hasta aquí era una variable de alguna función. Estos dos avisos no lo son, porque uno se ha pedido con `new` y el otro está dentro de un vector:
 
 <Codigo ejemplo="raii/puntero-suelto" archivo="puntero.cpp" region="tramo" />
 
@@ -220,7 +228,48 @@ Fíjate en lo que no está en esa lista. Aquí hay dos avisos, uno pedido con `n
 
 `suelto` es una variable automática y ha muerto como las demás, pero es un puntero, y al morir un puntero no le pasa nada a lo que señala. El `delete` estaba escrito y no se ha llegado a él, porque la excepción ha salido antes. El vector, en cambio, sí tiene un destructor que se ocupa de lo suyo.
 
+A la `rejilla` de antes le pasaría lo mismo, y en el dibujo se ve cómo se queda cuando ya no hay ninguna función que sepa dónde está:
+
+<Lamina id="lam-desenrollado-de-pila" recorrido="con-un-puntero" />
+
 De ahí sale la costumbre de no dejar nunca el resultado de un `new` en un puntero corriente. La memoria va en un `std::vector`, en un `std::string` o en uno de los <C id="punteros-inteligentes">Punteros inteligentes</C>.
+
+### Quien está en medio puede quedársela o dejarla seguir
+
+`paso` no dice nada de los errores porque no tiene nada que hacer con ellos. Cuando una función sí lo tiene, puede meterse en medio con tres cosas que ya salieron en <C id="construir-y-destruir">Construir y destruir</C>, que son `catch (...)`, `throw;` y `noexcept`:
+
+<Codigo ejemplo="raii/otros-finales" archivo="finales.cpp" region="en-medio" />
+
+La primera se queda con la excepción, sea del tipo que sea. Como `rejilla` había nacido antes del `try`, sigue viva, y `resumen` se construye igual que si no hubiera fallado nada. `main` no llega a enterarse:
+
+<Lamina id="lam-desenrollado-de-pila" recorrido="atender-en-medio" />
+
+La segunda la atiende, hace lo suyo y la vuelve a soltar, y a partir de ahí todo va como en el programa del principio. Sirve para arreglar lo que ningún destructor va a arreglar, y así es como un `Lote`, un poco más abajo, quitará una masa que se ha quedado sin nombre:
+
+<Lamina id="lam-desenrollado-de-pila" recorrido="relanzar" />
+
+La tercera promete que de ella no sale ninguna excepción. El compilador se lo cree, aunque la llamada a `mover(0)` esté ahí a la vista:
+
+<Predice
+  id="promesa-en-medio"
+  pregunta="Se llama a `paso_que_promete`, y en `main` hay un `catch` para ese error. ¿Qué muere antes de que acabe el programa?"
+  ejemplo="raii/otros-finales"
+  paso="noexcept-en-medio"
+>
+  <Opcion>Lo mismo que sin `noexcept`</Opcion>
+  <Opcion>`fuerza` y `rejilla`</Opcion>
+  <Opcion correcta>Solo `fuerza`</Opcion>
+  <Opcion>Nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="raii/otros-finales" paso="noexcept-en-medio" />
+
+La excepción ha subido hasta el borde de la función que había prometido que por ahí no saldría ninguna, y en ese punto se ha llamado a `std::terminate`. Cuánto se destruye antes lo decide cada compilador <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.6.2, párr. 2" />. <Epi c="implementacion">GCC y Clang en Linux limpian lo que había por debajo</Epi> y no tocan nada de ahí para arriba, ni siquiera la `rejilla` de esa misma función. El `catch` de `main` servía y no ha llegado a usarse.
+
+  </Respuesta>
+</Predice>
+
+<Lamina id="lam-desenrollado-de-pila" recorrido="noexcept-en-medio" />
 
 ## Las salidas que no pasan por la llave
 
@@ -236,7 +285,11 @@ Con `std::exit` se suelta el de fuera, y del archivo no se acuerda nadie:
 
 <Salida ejemplo="raii/salir-de-golpe" paso="exit" />
 
-`std::exit` destruye los objetos estáticos y no toca los automáticos <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.5, párr. 9" />. `std::abort` no destruye nada. Y falta la que más sorprende:
+`std::exit` destruye los objetos estáticos y no toca los automáticos <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.5, párr. 9" />, ni los de la función que la llama ni los de las que están esperando más arriba:
+
+<Lamina id="lam-desenrollado-de-pila" recorrido="con-exit" />
+
+`std::abort` no destruye nada. Y falta la que más sorprende:
 
 <Predice
   id="sin-catch"
@@ -252,10 +305,14 @@ Con `std::exit` se suelta el de fuera, y del archivo no se acuerda nadie:
 
 <Salida ejemplo="raii/salir-de-golpe" paso="throw" />
 
-Si nadie atiende la excepción se llama a `std::terminate`. La norma deja que cada compilador decida si antes desenrolla la pila <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.6.2, párr. 2" />. <Epi c="implementacion">GCC y Clang en Linux no lo hacen</Epi>, porque antes de destruir nada buscan si hay algún `catch`, y como no lo hay, ni empiezan.
+Si nadie atiende la excepción se llama a `std::terminate`. La norma deja que cada compilador decida si antes desenrolla la pila <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.6.2, párr. 2" />. <Epi c="implementacion">GCC y Clang en Linux no lo hacen</Epi>, porque antes de destruir nada buscan si hay algún `catch`, y como no lo hay, ni empiezan. Con `noexcept` sí habían empezado, porque una función que lo lleva cuenta como un sitio donde pararse.
 
   </Respuesta>
 </Predice>
+
+Que haya un `catch` no cambia nada si es para otro tipo de error:
+
+<Lamina id="lam-desenrollado-de-pila" recorrido="sin-nadie-que-la-atienda" />
 
 El sistema operativo cerrará el archivo de todas formas, pero no borrará un temporal que se quedó a medias ni mandará por la red el mensaje de despedida que hubiera en un destructor. Los programas que necesitan eso ponen un `catch` en `main` que atienda cualquier cosa que llegue, y así la pila se desenrolla.
 
@@ -433,6 +490,10 @@ En C, el papel de `scope_exit` lo hará `defer`, el de la especificación técni
 <Salida ejemplo="raii/disco-lleno" paso="ejecutar" />
 
 La primera dice que lo ha escrito, y no hay nada escrito. Un `std::ofstream` va juntando las letras en su memoria y las manda de golpe, cuando tiene muchas o al cerrarse, así que al preguntar `if (archivo)` todavía no lo había intentado. El error ha llegado en el destructor, que no tiene a quién decírselo. No devuelve nada y, como vimos en <C id="construir-y-destruir">Construir y destruir</C>, si lanza termina el programa. La norma manda que este se calle <F id="07-spec-2023-wg21-cpp23-n4950" en="§31.10.2.2, párr. 5" />.
+
+Aunque se le dejara lanzar, muchas veces no serviría de nada, porque el archivo se está destruyendo por otra excepción que ya sube, y con dos a la vez el programa se acaba:
+
+<Lamina id="lam-desenrollado-de-pila" recorrido="un-destructor-que-lanza" />
 
 La segunda función cierra ella misma. Mientras sigue dentro del bloque todavía puede mirar el resultado y avisar.
 

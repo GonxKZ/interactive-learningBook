@@ -1,0 +1,153 @@
+{
+  "id": "conceptos/corregir",
+  "titulo": "Tres correcciones a lo que pide Sumable",
+  "determinista": true,
+  "archivos": [
+    "corregir.cpp",
+    "tabla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cortos-convertible",
+      "titulo": "Los short, pidiendo que la suma se pueda convertir, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTOS -DCONVERTIBLE corregir.cpp -o corregir && ./corregir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "cortos-convertible-clang",
+      "titulo": "Los short, pidiendo que la suma se pueda convertir, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTOS -DCONVERTIBLE corregir.cpp -o corregir && ./corregir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37"
+        }
+      }
+    },
+    {
+      "id": "cortos-no-cabe",
+      "titulo": "Dos short grandes, pidiendo lo mismo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DNO_CABE -DCONVERTIBLE corregir.cpp -o corregir && ./corregir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-30536"
+        }
+      }
+    },
+    {
+      "id": "cortos-no-cabe-clang",
+      "titulo": "Dos short grandes, pidiendo lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DNO_CABE -DCONVERTIBLE corregir.cpp -o corregir && ./corregir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-30536"
+        }
+      }
+    },
+    {
+      "id": "medidas-crear",
+      "titulo": "Las medidas, pidiendo también T{}, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEDIDAS -DCREAR corregir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "medidas-crear-clang",
+      "titulo": "Las medidas, pidiendo también T{}, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEDIDAS -DCREAR corregir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "botes-como-el-cuerpo",
+      "titulo": "Los botes, preguntando con T a y T const& b, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBOTES -DCOMO_EL_CUERPO corregir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "botes-como-el-cuerpo-clang",
+      "titulo": "Los botes, preguntando con T a y T const& b, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBOTES -DCOMO_EL_CUERPO corregir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "jarras",
+      "titulo": "Jarras, que solo vacían la de la izquierda, con la misma pregunta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DJARRAS -DCOMO_EL_CUERPO corregir.cpp -o corregir && ./corregir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "jarras-clang",
+      "titulo": "Jarras, que solo vacían la de la izquierda, con la misma pregunta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DJARRAS -DCOMO_EL_CUERPO corregir.cpp -o corregir && ./corregir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "bonos-las-tres",
+      "titulo": "Bonos, que no se cambian una vez hechos, con las tres correcciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c corregir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function ‘Bono& Bono::operator=(Bono&&)’"
+      }
+    },
+    {
+      "id": "bonos-las-tres-clang",
+      "titulo": "Bonos, que no se cambian una vez hechos, con las tres correcciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c corregir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "object of type 'Bono' cannot be assigned"
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Lo que contesta cada pregunta con cada tipo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Jarra  true   true   true   false  true   true"
+        }
+      }
+    },
+    {
+      "id": "tabla-clang",
+      "titulo": "Lo que contesta cada pregunta con cada tipo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Jarra  true   true   true   false  true   true"
+        }
+      }
+    }
+  ]
+}

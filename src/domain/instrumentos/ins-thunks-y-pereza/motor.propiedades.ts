@@ -73,8 +73,8 @@ function pasosComoMucho(texto: string): number {
 
 /**
  * Por nombre, un argumento se calcula cada vez que se usa, y si cada función usa el suyo varias veces, un programa de
- * cuatro líneas da veinte mil pasos. Salen pocos así, uno de cada cuatro mil, y se descartan: harían las mismas cuentas
- * muchas más veces.
+ * cuatro líneas da veinte mil pasos. Salen pocos así, unos cuantos de cada diez mil, y se descartan: harían las mismas
+ * cuentas muchas más veces.
  */
 const CABEN = 2_000;
 const programa = fc

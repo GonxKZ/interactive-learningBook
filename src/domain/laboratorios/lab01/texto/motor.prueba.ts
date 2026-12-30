@@ -5,7 +5,16 @@ import type { AccionDeTexto, AlFallar, ConfiguracionDeTexto, EstadoDeTexto, Line
 import { mesaDeTexto } from './mesa.ts';
 import { motorDeTexto as motor } from './motor.ts';
 import { letrasDe, medir, puntosDe, textoDe } from './programa.ts';
-import { dibujarLetra, enPython, escribirEntrada, nombrar, papelDe, partir, textoEscrito } from './textos.ts';
+import {
+  dibujarLetra,
+  dibujoDe,
+  enPython,
+  escribirEntrada,
+  nombrar,
+  papelDe,
+  partir,
+  textoEscrito,
+} from './textos.ts';
 
 const PASO: AccionDeTexto = { tipo: 'paso' };
 const TERMINAR: AccionDeTexto = { tipo: 'terminar-linea' };
@@ -57,12 +66,22 @@ describe('medir un texto', () => {
   it('al separar las letras no se pierde ninguna de vista', () => {
     expect(['ñ', '*', ' ', '\u200B', '\r\n', '🏳️‍🌈'].map(dibujarLetra)).toEqual([
       'ñ',
-      '\\*',
+      '*',
       '␣',
       'U+200B',
       'U+000D U+000A',
       '🏳️‍🌈',
     ]);
+  });
+
+  it('una letra que en las frases del libro sería una marca se dibuja tal cual y se escribe protegida', () => {
+    for (const letra of ['\\', '`', '*', '[', ']']) {
+      const [punto = 0] = puntosDe(letra);
+      expect(dibujoDe(punto)).toBe(letra);
+      expect(dibujarLetra(letra)).toBe(letra);
+      expect(textoEscrito([punto])).toBe(`«\\${letra}»`);
+      expect(nombrar(punto)).toBe(`«\\${letra}»`);
+    }
   });
 
   it('dentro de una frase, lo que no se ve va con su número, y las cuentas salen', () => {

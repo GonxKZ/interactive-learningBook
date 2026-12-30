@@ -1,4 +1,5 @@
 /** Lo que tiene que cumplir cualquiera de los cuatro montajes, en cada paso de cada recorrido. */
+import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import * as anatomia from '#contenido/laminas/lam-anatomia-de-una-instruccion/montaje.ts';
 import * as banderas from '#contenido/laminas/lam-banderas-y-saltos/montaje.ts';
@@ -14,7 +15,7 @@ const todos = <E>(reposo: E, pasos: Readonly<Record<string, readonly E[]>>, mont
   Object.entries({ 'en el papel': [reposo], ...pasos }).flatMap(([recorrido, estados]) =>
     estados.flatMap((estado, paso) => {
       // Muchos pasos solo cambian lo que se cuenta: con mirar el primero de los iguales basta.
-      const visto = estados.slice(0, paso).some((otro) => JSON.stringify(otro) === JSON.stringify(estado));
+      const visto = estados.slice(0, paso).some((otro) => isDeepStrictEqual(otro, estado));
       return visto ? [] : [{ donde: `${recorrido}, paso ${paso + 1}`, ...montar(estado) }];
     }),
   );

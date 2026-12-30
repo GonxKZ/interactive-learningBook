@@ -1,0 +1,81 @@
+{
+  "id": "pyobject/situaciones",
+  "huella": "83bf4b86eb8481e606b07bdc2a6f626b57d9f5ebc2d73e1ea566ace6b20ca321",
+  "huellas": {
+    "manifiesto": "792a6c8ef028aa441ff031fdc83a64773c9bd5535de6485303601ab9d2822f13",
+    "archivos": [
+      {
+        "nombre": "mirar.py",
+        "huella": "df1ece3e93c682569199f0cc48cf5424de0d77d1c02f897272cd6b94d4fde17f"
+      },
+      {
+        "nombre": "particula.py",
+        "huella": "95cff04d52d8f0e2ed41a5ff83214e66cbfc39a248d8f98a1a2ffb894e9c3d7f"
+      },
+      {
+        "nombre": "vida.py",
+        "huella": "68c03d7de41c9dadd65f56f3c1a08e44018426218a11d76dfc902c5bc65c26a2"
+      },
+      {
+        "nombre": "clase.py",
+        "huella": "0ae6ed66f05a02c0615d4b551523baaea3a461792a995bc0e18182362682a67b"
+      },
+      {
+        "nombre": "enteros.py",
+        "huella": "9e96145b43b12a8dbde1add746693edd221047a6f9b3d587a5cc63f75dc9cb0e"
+      },
+      {
+        "nombre": "sueltos.py",
+        "huella": "fed69ce99d5389d1dc87f517cfdfe23214b929bce76f4e0906619f9b51351605"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T10:57:29.604Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "particula",
+      "orden": "python3 particula.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[otro_nombre]\nun nombre        débiles 0 | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 2 de 3 | v → 3 | x → 0.5 | 0 | orden x v\nq = p            débiles 0 | __dict__ 0 | contador 2 | desborde 0 | marcas 0 | tipo Particula | hay 2 de 3 | v → 3 | x → 0.5 | 0 | orden x v\ndel q            débiles 0 | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 2 de 3 | v → 3 | x → 0.5 | 0 | orden x v\n[referencia_debil]\nweakref.ref(p)   débiles sí | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 2 de 3 | v → 3 | x → 0.5 | 0 | orden x v\nlleva a w: True · otra vez da el mismo: True\ndel p, y w() da None\n[diccionario]\np.__dict__       débiles 0 | __dict__ sí | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 2 de 3 | v → 3 | x → 0.5 | 0 | orden x v\nusa los valores de la partícula: True\ncambia x en él   débiles 0 | __dict__ sí | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 2 de 3 | v → 3 | x → 7.5 | 0 | orden x v\np.x vale 7.5 · el diccionario ocupa 88 bytes\n[cambiar_un_campo]\np.x = 1.5        débiles 0 | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 2 de 3 | v → 3 | x → 1.5 | 0 | orden x v\ndel p.x          débiles 0 | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 1 de 3 | v → 3 | 0 | 0 | orden v\nAttributeError: 'Particula' object has no attribute 'x'\np.x = 2.5        débiles 0 | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 2 de 3 | v → 3 | x → 2.5 | 0 | orden v x\n[mas_campos]\nla clase conoce  ['v', 'x']\np.masa = 1       débiles 0 | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 3 de 3 | v → 3 | x → 0.5 | masa → 1 | orden x v masa\nla clase conoce  ['v', 'x', 'masa']\np.carga = 2      débiles 0 | __dict__ sí | contador 1 | desborde 0 | marcas 0 | tipo Particula | ya no valen | 0 | 0 | 0 | orden\n{'x': 0.5, 'v': 3, 'masa': 1, 'carga': 2} · 272 bytes · getsizeof(p) dice 48\n[dos_terceros_campos]\notra.color = …   débiles 0 | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 2 de 3 | v → 3 | x → 0.5 | 0 | orden x v\nla clase conoce  ['v', 'x', 'color']\np.masa = 1       débiles 0 | __dict__ sí | contador 1 | desborde 0 | marcas 0 | tipo Particula | ya no valen | 0 | 0 | 0 | orden\nla clase conoce  ['v', 'x', 'color']\n[ella_misma]\np.yo = p         débiles 0 | __dict__ 0 | contador 2 | desborde 0 | marcas 0 | tipo Particula | hay 3 de 3 | v → 3 | x → 0.5 | yo → ella misma | orden x v yo\ndel p            débiles 0 | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 3 de 3 | v → 3 | x → 0.5 | yo → ella misma | orden x v yo\n[con_una_funcion]\np.__call__ = f   débiles 0 | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 3 de 3 | v → 3 | x → 0.5 | __call__ → f | orden x v __call__\n[leido_de_un_archivo]\np.v = '3'        débiles 0 | __dict__ 0 | contador 1 | desborde 0 | marcas 0 | tipo Particula | hay 2 de 3 | v → '3' | x → 0.5 | 0 | orden x v\np.v + 1 da TypeError: can only concatenate str (not \"int\") to str\n[de_otra_clase]\np.__class__ = …  débiles 0 | __dict__ sí | contador 1 | desborde 0 | marcas 0 | tipo Otra | ya no valen | 0 | 0 | 0 | orden\nsus campos       {'x': 0.5, 'v': 3}\n",
+      "errores": ""
+    },
+    {
+      "id": "vida",
+      "orden": "python3 vida.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[un_circulo]\np.yo = p, contador 2\ndel p, contador 1 · sigue viva: True\ngc.collect() se lleva 1 · sigue viva: False\n[salir_de_la_lista]\ndetrás de a va p: True · delante de b, p: True\ndetrás de a va b: True · delante de b, a: True\n[guardarse_al_morir]\np = Terca(), contador 1 · ya se ha llamado a __del__: no\ndel p, contador 1 · ya se ha llamado a __del__: sí\nguardadas.clear() · sigue viva: False\n[contador_lleno]\ncontador 2**31 - 1: 2147483647\ncaja.append(p):     2147483648 · marcas 0\ncaja.clear():       2147483648\ndel p:              2147483648 · sigue viva: True\n",
+      "errores": ""
+    },
+    {
+      "id": "clase",
+      "orden": "python3 clase.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[la_clase_sin_nombre]\nsola, contador 4 ['getset_descriptor', 'getset_descriptor', 'tuple']\np = Particula(), contador 5\ndel Particula, contador 4 · type(p) da Particula\ndel p, contador 3 · sigue viva: True\ngc.collect() · sigue viva: False\n[otra_clase]\nParticula 5 · Otra 4\nParticula 4 · Otra 5 · cambia la palabra [-24, 8, 16, 24, 32]\ntype(p) da Otra · los campos están en {'x': 0.5, 'v': 3}\n[llamar]\nsin nada · tp_call 0 · 'Particula' object is not callable\np.__call__ = f · tp_call 0 · 'Particula' object is not callable\nParticula.__call__ = f · tp_call lleno · p() contesta\n[las_funciones]\ntp_dealloc · la misma en dos clases: True · la misma en list: False · cero en int: False\ntp_traverse · la misma en dos clases: True · la misma en list: False · cero en int: True\nel tipo de una clase es type\n",
+      "errores": ""
+    },
+    {
+      "id": "enteros",
+      "orden": "python3 enteros.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[varios]\n5 | contador 3221225472 | desborde 0 | marcas 5 | etiqueta 12 = 1·1·00 | dígitos 5 | 28 bytes\n-5 | contador 3221225472 | desborde 0 | marcas 5 | etiqueta 14 = 1·1·10 | dígitos 5 | 28 bytes\n0 | contador 3221225472 | desborde 0 | marcas 5 | etiqueta 5 = 0·1·01 | dígitos 0 | 28 bytes\n257 | contador 1 | desborde 0 | marcas 0 | etiqueta 8 = 1·0·00 | dígitos 257 | 28 bytes\n1073741823 | contador 1 | desborde 0 | marcas 0 | etiqueta 8 = 1·0·00 | dígitos 1073741823 | 28 bytes\n1073741824 | contador 1 | desborde 0 | marcas 0 | etiqueta 16 = 2·0·00 | dígitos 0 1 | 32 bytes\n[el_uno_y_true]\n1 | contador 3221225472 | desborde 0 | marcas 5 | etiqueta 12 = 1·1·00 | dígitos 1 | tipo int\nTrue | contador 3221225472 | desborde 0 | marcas 5 | etiqueta 8 = 1·0·00 | dígitos 1 | tipo bool\nTrue + True da 2\n[la_palabra_entera]\nlos ocho primeros bytes de un 5, como un solo número: 1407378104778752\n[un_millon_de_cincos]\nun 5: 3221225472\ny un millón más: 3221225472 · la lista ocupa 8000056 bytes\n[uno_corriente]\nn = 257, contador 1\nm = n, contador 2\nsin ninguno, el 258 cae en el mismo sitio: True\n[sumar_sin_mirar]\nal empezar:     contador 3221225472 | desborde 0 | marcas 5\ntras 2**30 - 1: contador 4294967295 | desborde 0 | marcas 5\nuna más:        contador 0 | desborde 1 | marcas 5\nal destruirlo:  contador 3221225472 | desborde 1 | marcas 1 · sigue valiendo 201\n",
+      "errores": ""
+    },
+    {
+      "id": "sueltos",
+      "orden": "python3 sueltos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[por_campos]\n0 campos · 80 bytes · getsizeof dice 48\n1 campos · 80 bytes · getsizeof dice 48\n2 campos · 96 bytes · getsizeof dice 48\n3 campos · 96 bytes · getsizeof dice 48\n4 campos · 112 bytes · getsizeof dice 48\n5 campos · 112 bytes · getsizeof dice 48\n[el_limite_de_nombres]\n29 campos · 29 nombres en la clase · nace con diccionario: no\n30 campos · 30 nombres en la clase · nace con diccionario: no\n31 campos · 30 nombres en la clase · nace con diccionario: sí\n[la_particula_y_su_clase]\n__static_attributes__ ('v', 'x')\np.__sizeof__() 16 · getsizeof(p) 48 · la clase 1720\nse refiere a [3, 0.5, 'Particula']\ncallable(p) False · callable(Particula) True\n[con_slots]\n48 bytes · getsizeof dice 48\n'Particula' object has no attribute 'masa' and no __dict__ for setting new attributes\n[la_x_de_la_clase]\np.x 0.5\ndel p.x, y p.x da 7\n[sin_vuelta_atras]\ncon dos campos · caben, hay, dentro, valen [3, 2, 1, 1] · diccionario no\ncon cuatro · caben, hay, dentro, valen [3, 3, 1, 0] · diccionario sí\notra vez con dos · caben, hay, dentro, valen [3, 3, 1, 0] · diccionario sí\n[lo_que_cuesta_vars]\ncada diccionario pide 64 bytes · getsizeof dice 88\n[en_la_lista]\nParticula · gc.is_tracked True · _gc_next lleno\ntuple · gc.is_tracked False · _gc_next 0\n[quien_admite_una_debil]\nParticula · sí\nset · sí\ntype · sí\nint · cannot create weak reference to 'int' object\nfloat · cannot create weak reference to 'float' object\nstr · cannot create weak reference to 'str' object\ntuple · cannot create weak reference to 'tuple' object\nlist · cannot create weak reference to 'list' object\ndict · cannot create weak reference to 'dict' object\n[varias_debiles]\nsin aviso, la misma: True · con aviso, la misma: False\nen la lista hay 3\n[una_cadena_larga]\n1000001 partículas en cadena · sigue viva la última: True\ndel cadena · sigue viva la última: False\n[otra_clase_para_un_5]\n__class__ assignment only supported for mutable types or ModuleType subclasses\n[otros_enteros]\nNone | contador 3221225472 | marcas 5\n3 | contador 3221225472 | marcas 5\nTrue | contador 3221225472 | marcas 5 | tipo bool | dígito 1 | 28 bytes\n1 | contador 3221225472 | marcas 5 | tipo int | dígito 1 | 28 bytes\n1 << 1000 | 34 dígitos | 160 bytes\n",
+      "errores": ""
+    }
+  ]
+}

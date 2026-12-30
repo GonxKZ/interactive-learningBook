@@ -18,7 +18,7 @@ const lamina: Lamina = {
   omite: [
     'De `struct file` se ven cinco de sus 19 miembros, y de la tabla, nueve de los 34. Las cifras dicen dónde está cada uno de verdad.',
     'No se ven los cerrojos ni la cuenta de referencias que impiden que otro hilo cierre el archivo a mitad de la lectura.',
-    'Las hojas no guardan la escala entre sí. En la memoria del núcleo del sistema operativo, estas estructuras están repartidas y lejos unas de otras.',
+    'Los cables son direcciones. En la memoria del núcleo del sistema operativo, estas estructuras están repartidas y lejos unas de otras.',
   ],
   fuentes: [
     { recurso: VFS, lugar: '«The File Object» y «struct file_operations»' },
@@ -223,6 +223,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'La función que atiende un `write`.',
       porQue: 'Escribir en una tubería puede tener que esperar a que alguien lea, y en un archivo no.',
+      detalle: ['En ext4 está vacía. Las escrituras van a `write_iter`, igual que las lecturas a `read_iter`.'],
       cifras: [enEsteNucleo('Sitio', 'a 32 bytes del principio')],
       cita: { recurso: VFS, lugar: '«struct file_operations», `write`' },
     },
@@ -254,6 +255,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'La que coloca el archivo en el espacio de direcciones de un proceso.',
       porQue: 'No tiene sentido en una tubería, y ahí la casilla se queda vacía.',
+      detalle: ['En este núcleo, la de ext4 también lo está: ha pasado a `mmap_prepare`, una casilla más nueva.'],
       cifras: [enEsteNucleo('Sitio', 'a 96 bytes del principio')],
       capitulo: 'archivos-en-memoria',
       cita: { recurso: VFS, lugar: '«struct file_operations», `mmap`' },
@@ -464,8 +466,9 @@ const lamina: Lamina = {
         { pieza: 'archivo', texto: 'Está ocupado, y lleva a una `struct file`.' },
         { pieza: 'archivo/f-op', texto: 'A ocho bytes del principio está la dirección de su tabla.' },
         {
-          pieza: 'tabla/read',
-          texto: 'En la tabla se mira la casilla de leer. Aquí se decide qué código se va a ejecutar.',
+          pieza: 'tabla/read-iter',
+          texto:
+            'En esta tabla la casilla `read` está vacía y la de `read_iter` no. Aquí se decide qué código se va a ejecutar.',
         },
         {
           pieza: 'funciones',
@@ -491,7 +494,10 @@ const lamina: Lamina = {
           texto:
             'Después llama a la casilla `open` de esa tabla, por si hay algo que preparar. En un dispositivo, aquí es donde el controlador pone su propia tabla.',
         },
-        { pieza: 'archivo/private-data', texto: 'Lo que prepare se queda apuntado aquí.' },
+        {
+          pieza: 'archivo/private-data',
+          texto: 'Lo que prepare se queda apuntado aquí. En un archivo corriente no hace falta nada.',
+        },
         {
           pieza: 'descriptores/tres',
           texto:

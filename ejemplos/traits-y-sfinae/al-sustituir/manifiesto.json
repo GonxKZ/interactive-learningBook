@@ -1,0 +1,175 @@
+{
+  "id": "traits-y-sfinae/al-sustituir",
+  "titulo": "Plantillas que se retiran o que se quedan",
+  "determinista": true,
+  "archivos": [
+    "al-sustituir.cpp",
+    "tres.cpp",
+    "orden.cpp",
+    "callado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "todas",
+      "titulo": "Todas las que compilan, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra al-sustituir.cpp -o al-sustituir && ./al-sustituir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "medir: la otra\nmedir: la plantilla\ncontar: la plantilla\nmultiplicar: 20\nguardar: la otra\nguardar: la plantilla\nmirar: la otra\nmirar: la plantilla\nabrir: la otra"
+        }
+      }
+    },
+    {
+      "id": "todas-clang",
+      "titulo": "Todas las que compilan, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra al-sustituir.cpp -o al-sustituir && ./al-sustituir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "medir: la otra\nmedir: la plantilla\ncontar: la plantilla\nmultiplicar: 20\nguardar: la otra\nguardar: la plantilla\nmirar: la otra\nmirar: la plantilla\nabrir: la otra"
+        }
+      }
+    },
+    {
+      "id": "noexcept",
+      "titulo": "Un noexcept que no se puede rellenar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNOEXCEPT al-sustituir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘seguro’ is not a member of ‘int’"
+      }
+    },
+    {
+      "id": "noexcept-clang",
+      "titulo": "Un noexcept que no se puede rellenar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNOEXCEPT al-sustituir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot be used prior to '::'"
+      }
+    },
+    {
+      "id": "con-texto",
+      "titulo": "Una clase con un texto por los puntos suspensivos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_TEXTO al-sustituir.cpp -o al-sustituir && ./al-sustituir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acoger: vale"
+        }
+      }
+    },
+    {
+      "id": "con-texto-clang",
+      "titulo": "Una clase con un texto por los puntos suspensivos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_TEXTO al-sustituir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot pass object of non-trivial type"
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Las veces que se queja GCC con tres llamadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tres.cpp 2>&1 | grep -c 'static assertion failed'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    },
+    {
+      "id": "tres-clang",
+      "titulo": "Las veces que se queja Clang con tres llamadas",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tres.cpp 2>&1 | grep -c 'static assertion failed'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    },
+    {
+      "id": "delante",
+      "titulo": "Lo que devuelve, delante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "delante: la otra"
+        }
+      }
+    },
+    {
+      "id": "delante-clang",
+      "titulo": "Lo que devuelve, delante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "delante: la otra"
+        }
+      }
+    },
+    {
+      "id": "detras",
+      "titulo": "Lo que devuelve, detrás, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDETRAS orden.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "solo tipos grandes"
+      }
+    },
+    {
+      "id": "detras-clang",
+      "titulo": "Lo que devuelve, detrás, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDETRAS orden.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "solo tipos grandes"
+      }
+    },
+    {
+      "id": "dicho",
+      "titulo": "Preguntar por una que dice lo que devuelve, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra callado.cpp -o callado && ./callado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "probar: la otra"
+        }
+      }
+    },
+    {
+      "id": "dicho-clang",
+      "titulo": "Preguntar por una que dice lo que devuelve, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra callado.cpp -o callado && ./callado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "probar: la otra"
+        }
+      }
+    },
+    {
+      "id": "callado",
+      "titulo": "Preguntar por una que se lo calla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCALLADO callado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "request for member ‘total’"
+      }
+    },
+    {
+      "id": "callado-clang",
+      "titulo": "Preguntar por una que se lo calla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCALLADO callado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "member reference base type"
+      }
+    }
+  ]
+}

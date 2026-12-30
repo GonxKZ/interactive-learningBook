@@ -1,0 +1,92 @@
+{
+  "id": "nombres-en-python/cambios",
+  "huella": "64a6168634ca05ff2dfb45330f2d6ae0bb87602ac2e35e8c752f7fe89d2e9fd0",
+  "huellas": {
+    "manifiesto": "74932a1f57e5027f38b74cebf89d27dc70d7016eece33471e2306847f00b5738",
+    "archivos": [
+      {
+        "nombre": "casos.c",
+        "huella": "b55adb99e53449b8448a45e60221548c382560cab9038ae6559f7618c7e37c6e"
+      },
+      {
+        "nombre": "no-deja.c",
+        "huella": "453f588c35580a5d1750dc9b871ab1edb38f5bda534747e27899062015f81666"
+      },
+      {
+        "nombre": "Casos.java",
+        "huella": "f691e4b1cb4606ff086c1ec2743ebe2e6c9c5e845a06c8e4a3183a8e60d987e0"
+      },
+      {
+        "nombre": "casos.py",
+        "huella": "e3c1ddbdd9d987b69545a72f033b1417a4474a10fbbdfc682f699f06db3c1276"
+      },
+      {
+        "nombre": "errores.py",
+        "huella": "6833ab9279d72668cf5f5800a9fcf3063c6c014bd40d81a074d35bc91a39b6f7"
+      },
+      {
+        "nombre": "forzar.py",
+        "huella": "580ba1876b2c1eb07447c893d0f98ba9c506b7de8268175fc5c52baa88b31038"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T06:28:25.092Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall casos.c -o casos && ./casos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p: 00 00 00 00 03 00 00 00\nq: 09 00 00 00 03 00 00 00\nn: 05 00 00 00\nm: 06 00 00 00\np.x = 9\nla partícula ocupa 8 bytes, y el puntero, 8\n",
+      "errores": ""
+    },
+    {
+      "id": "no-deja",
+      "orden": "gcc -std=c23 no-deja.c -o no-deja",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-deja.c: In function ‘main’:\nno-deja.c:7:7: error: assignment to expression with array type\n    7 |     b = a;\n      |       ^\nno-deja.c:8:7: error: assignment to ‘int’ from ‘char *’ makes integer from pointer without a cast [-Wint-conversion]\n    8 |     m = \"seis\";\n      |       ^\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac -g Casos.java && java Casos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con otro new: p.x = 0, q.x = 9\ncon null: p.x = 0\nCannot assign field \"x\" because \"q\" is null\ncon Integer, después de m = n: true\ncon Integer, después de m = 6: n = 5, m = 6\nCannot invoke \"java.lang.Integer.intValue()\" because \"m\" is null\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 casos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "otra\ncon otra Particula(): 0 9\n  se va una partícula\n  se va una partícula\ncopiada\nla misma partícula: False · el mismo 3: True\np.x = 0 · q.x = 9\n  se va una partícula\n  se va una partícula\nsin_nombres\nsin p, q.x sigue valiendo 9\n  se va una partícula\nsin q\nun_texto\nn es int y m es str\n",
+      "errores": ""
+    },
+    {
+      "id": "errores",
+      "orden": "python3 errores.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rojo\nNameError: name 'p' is not defined\nTypeError: can only concatenate str (not \"int\") to str\n",
+      "errores": ""
+    },
+    {
+      "id": "forzar",
+      "orden": "python3 forzar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 6 6\n6 6 6\n",
+      "errores": ""
+    }
+  ]
+}

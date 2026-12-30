@@ -113,10 +113,11 @@ const PROCESADOR: readonly Solido[] = [
     {
       tono: 0.25,
       // En dos renglones y a un lado: por el otro cruzan las líneas, y una letra con algo encima no se lee.
+      // El de arriba queda más lejos, y con un cuerpo algo mayor se ven los dos iguales.
       impresos: ['controlador', 'de memoria'].map((texto, i) => ({
         texto,
-        en: [-3.02, i * 1.6 - 0.8] as const,
-        cuerpo: 1.25,
+        en: [-3.12, i * 1.6 - 0.8] as const,
+        cuerpo: i === 0 ? 1.3 : 1.25,
         tinta: 'tinta' as const,
       })),
       ...ALZA.borde,

@@ -3,7 +3,8 @@
   "titulo": "Al pie de la letra",
   "determinista": true,
   "archivos": [
-    "enganos.cpp"
+    "enganos.cpp",
+    "incompleta.cpp"
   ],
   "pasos": [
     {
@@ -44,6 +45,46 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "entera",
+      "titulo": "Preguntar con la clase entera, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c incompleta.cpp && echo compila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    },
+    {
+      "id": "entera-clang",
+      "titulo": "Preguntar con la clase entera, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c incompleta.cpp && echo compila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Preguntar antes de tiempo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DANTES incompleta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid use of incomplete type"
+      }
+    },
+    {
+      "id": "antes-clang",
+      "titulo": "Preguntar antes de tiempo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DANTES incompleta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incomplete type 'Carta'"
       }
     }
   ]

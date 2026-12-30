@@ -93,7 +93,7 @@ describe('el escalón', () => {
   const alPasarElPago = alto(REPOSO);
 
   it('la maleta lo baja después del pago, y ya no vuelve a subir', () => {
-    for (const { id } of lamina.recorridos) {
+    for (const { id } of lamina.recorridos.filter((uno) => uno.id !== 'correo-antes')) {
       const altos = pasos(id).map(alto);
       altos.forEach((ahora, i) => {
         const antes = altos[i - 1];
@@ -101,6 +101,18 @@ describe('el escalón', () => {
       });
     }
     expect(alto(pasos('sale')[2] ?? REPOSO)).toBeGreaterThan(alPasarElPago);
+  });
+
+  it('con el correo antes del pago sí vuelve a subir, y el que ya ha salido solo se arregla con otro', () => {
+    const estados = pasos('correo-antes');
+    expect(estados.slice(0, 2).map((estado) => alto(estado) > alPasarElPago)).toEqual([false, true]);
+    const perdones = estados.map((estado) =>
+      montaje(estado).solidos.filter(({ impresos }) => impresos?.some(({ texto }) => texto === 'perdón')),
+    );
+    expect(perdones.map(({ length }) => length)).toEqual([0, 0, 0, 1]);
+    // Todo lo demás se ha deshecho.
+    expect(estados.map(libres).at(-1)).toEqual([10, 10]);
+    expect(monedas(estados.at(-1) ?? REPOSO)).toBe(0);
   });
 
   it('delante de cada tarima alta de antes hay una parada que la cancela, y de las otras no', () => {

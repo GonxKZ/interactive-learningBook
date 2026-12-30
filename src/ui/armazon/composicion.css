@@ -80,7 +80,7 @@
 
   /* Una tabla se parte entre filas, con dos a cada lado como poco, y repite su cabecera. */
   .paginas thead,
-  .paginas tbody > tr:first-child {
+  .paginas tbody > tr:first-child:not(:last-child) {
     break-after: avoid;
   }
 

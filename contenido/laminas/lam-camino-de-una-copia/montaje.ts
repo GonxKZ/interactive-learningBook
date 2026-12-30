@@ -59,6 +59,8 @@ export interface Estado {
   readonly vuelve?: boolean;
   /** Cuánto manda copiar la orden, mientras la GPU la tiene pendiente. */
   readonly orden?: string;
+  /** Cuántas se han dado como esa. Las demás van detrás, en un montón. */
+  readonly ordenes?: number;
   readonly reloj?: string;
   /** Cuántas páginas de malloc están ya fijadas. */
   readonly clavadas?: number;
@@ -145,6 +147,8 @@ const elCarril = (carril: number, sentido: 'va' | 'vuelve'): number =>
 /** Lo que suben los datos al separarse, para que se vea en qué chip estaban. */
 const SUBE: V3 = [0, 1.6, 0];
 
+const ORDEN: V3 = [7.3, 0, 4.6];
+
 function clavo(cual: Bufer, i: number, [x, , z]: V3, puesto = true): Solido {
   return {
     id: `clavo-${cual}/${String(i)}`,
@@ -160,6 +164,7 @@ function clavo(cual: Bufer, i: number, [x, , z]: V3, puesto = true): Solido {
 function bufer(cual: Bufer, encendido: boolean): readonly Solido[] {
   const { en, mide, nombre } = BUFER[cual];
   const pieza = `cpu/${cual}`;
+  /** El suyo va delante, y si subiera con los datos los taparía. */
   const delante = cual === 'intermedio';
   return [
     caja(`chip-${cual}`, pieza, [en[0], 0, en[2]], mide, 'plastico'),
@@ -168,8 +173,8 @@ function bufer(cual: Bufer, encendido: boolean): readonly Solido[] {
       pieza,
       [en[0], 0, delante ? en[2] + 3 : -6.5],
       { renglones: [nombre], cuerpo: CUERPO_DE_LETRERO, ancho: 4.6, alza: delante ? 0 : 0.6 },
-      // Con los datos, que si suben ellos solos lo tapan.
-      { luz: encendido ? 0.35 : 0, aparte: SUBE, turno: 0 },
+      // Los de atrás suben con los datos, que si no los tapan.
+      { luz: encendido ? 0.35 : 0, aparte: delante ? [0, 0, 1.4] : SUBE, turno: 0 },
     ),
   ];
 }
@@ -195,8 +200,13 @@ const luzDe = (sitio: 'paginable' | 'fijada' | 'memoria', i: number, { de, copia
 /** Lo que se tuerce cada una de las de malloc, en grados. */
 const TORCIDAS = [5, -7, 4, -3, -6, 6, -4, 8] as const;
 
+/** Si lo que llevan las páginas son números, los de los marcos parecerían datos. */
+const conCifras = ({ malloc = [], fijada = [], lleva = [] }: Estado): boolean =>
+  [...malloc, ...fijada, ...lleva].some((dice) => dice !== null && /\d/u.test(dice));
+
 function deMalloc(estado: Estado): readonly Solido[] {
   const { malloc = LETRAS, mudada, clavadas = 0 } = estado;
+  const seNumeran = !conCifras(estado);
   const deNadie = (marco: number): boolean =>
     !DE_OTROS.some((uno) => uno === marco) &&
     !malloc.some((_, i) => marcoDe(i, estado) === marco) &&
@@ -205,7 +215,7 @@ function deMalloc(estado: Estado): readonly Solido[] {
   return [
     ...Array.from({ length: MARCOS }, (_, marco) =>
       caja(`marco/${String(marco)}`, 'cpu', elMarco(marco), [LADO, 0.04, LADO], 'resina', {
-        impresos: deNadie(marco) ? [letra(String(marco), 0.95, [0, 0], { tinta: 'claro' })] : [],
+        impresos: seNumeran && deNadie(marco) ? [letra(String(marco), 0.95, [0, 0], { tinta: 'claro' })] : [],
       }),
     ),
     ...DE_OTROS.map((marco) =>
@@ -520,21 +530,49 @@ function placaDeLaGpu(estado: Estado): readonly Solido[] {
   ];
 }
 
+/** Una orden más. Asoma por la derecha de la primera, justo detrás, y mientras no se da está dentro de ella. */
+function otraOrden(primera: Solido, cual: number, dada: boolean): readonly Solido[] {
+  if (primera.forma !== 'caja') return [];
+  const [x, y, z] = primera.en;
+  const [ancho, grueso, fondo] = primera.mide;
+  return [
+    {
+      ...primera,
+      id: `orden/${String(cual)}`,
+      en: dada ? [x + cual * 0.42, y - cual * 0.05, z - cual * 0.035] : primera.en,
+      mide: dada ? [ancho, 0.05, fondo] : [ancho * 0.8, grueso / 2, fondo * 0.8],
+      luz: 0,
+      impresos: [],
+    },
+  ];
+}
+
 /** La orden de copiar. Mientras no se da, espera dentro de la CPU. */
-function laOrden({ orden }: Estado): readonly Solido[] {
-  if (orden === undefined)
-    return cartela('orden', 'orden', [CPU[0], 0.42, CPU[2] + 0.4], {
-      renglones: [],
-      cuerpo: 0.3,
-      grosor: 0.05,
-    });
-  return cartela(
-    'orden',
-    'orden',
-    [7.3, 0, 6],
-    { renglones: ['copiar', orden], cuerpo: CUERPO_DE_LETRERO, ancho: 5, material: 'cobre' },
-    { luz: 0.35 },
-  );
+function laOrden({ orden, ordenes = 1 }: Estado): readonly Solido[] {
+  const letrero =
+    orden === undefined
+      ? cartela('orden', 'orden', [CPU[0], 0.42, CPU[2] + 0.4], { renglones: [], cuerpo: 0.3, grosor: 0.05 })
+      : cartela(
+          'orden',
+          'orden',
+          ORDEN,
+          {
+            renglones: ['copiar', orden],
+            cuerpo: CUERPO_DE_LETRERO,
+            ancho: 5,
+            alza: 0.4,
+            material: 'cobre',
+          },
+          { luz: 0.35 },
+        );
+  return [
+    ...letrero,
+    ...letrero
+      .slice(0, 1)
+      .flatMap((primera) =>
+        Array.from({ length: CUBOS - 1 }, (_, i) => otraOrden(primera, i + 1, i + 1 < ordenes)).flat(),
+      ),
+  ];
 }
 
 /** Lo que ha pasado desde que se pide la copia. Si no se cuenta, espera dentro de la ranura del bus. */
@@ -542,7 +580,7 @@ function reloj({ reloj: dice }: Estado): readonly Solido[] {
   const medio = (BUS_DE + BUS_A) / 2;
   if (dice === undefined)
     return cartela('reloj', 'reloj', [medio, -0.3, 0], { renglones: [], cuerpo: 0.3, grosor: 0.05 });
-  return cartela('reloj', 'reloj', [medio, -0.5, -5.6], {
+  return cartela('reloj', 'reloj', [medio, -0.5, -4.9], {
     renglones: [dice],
     cuerpo: 1.45,
     ancho: 7.6,
@@ -588,6 +626,8 @@ const IDA_Y_VUELTA = {
   orden: '128 MiB',
 } as const satisfies Estado;
 const UN_NUMERO: Dentro = LETRAS.map((_, i) => (i === 0 ? '7' : null));
+/** Ocho trozos, recogidos por la CPU en el búfer fijado. */
+const JUNTOS = { de: 'paginable', fijada: NADA, copia: de8('fijada') } as const satisfies Estado;
 
 export const estadoDelPaso = pasosDe<Estado>({
   'con-rodeo': [
@@ -724,6 +764,21 @@ export const estadoDelPaso = pasosDe<Estado>({
       orden: '128 MiB',
       reloj: '55 ms',
     },
+  ],
+  juntar: [
+    { ...DESDE_MALLOC, reloj: '0 µs' },
+    {
+      de: 'paginable',
+      copia: LETRAS.map((_, i) => (i === 0 ? 'memoria' : 'paginable')),
+      trabajan: ['sube'],
+      hilos: ['malloc-cpu', 'cpu-intermedio', 'intermedio-bus', 'motor-memoria'],
+      orden: '4 KiB',
+      reloj: '8,3 µs',
+    },
+    { de: 'paginable', copia: de8('memoria'), orden: '4 KiB', ordenes: CUBOS, reloj: '67 µs' },
+    { ...JUNTOS, trabajan: ['cpu'], hilos: ['malloc-cpu', 'cpu-fijada'], reloj: '6 µs' },
+    { ...JUNTOS, orden: '32 KiB', reloj: '11 µs' },
+    { de: 'paginable', copia: de8('memoria'), orden: '32 KiB', reloj: '17 µs' },
   ],
   'un-dos-fijada': [
     { ...DESDE_FIJADA, fijada: UNOS, trabajan: ['nucleos'], reloj: '0 ms' },

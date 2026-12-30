@@ -18,7 +18,7 @@ const lamina: Lamina = {
     'Las cachés de la CPU, por las que pasa la parte que hace ella.',
     'Cuánto mide el búfer del controlador y en cuántos trozos lo reparte. NVIDIA no lo cuenta.',
     'Las colas por las que le llegan las órdenes a la GPU. Aquí la orden es un letrero que cruza.',
-    'Cuánto es un cubo cambia de un caso a otro, y se dice en su primer paso: 32 MiB, una página o un sector.',
+    'Cuánto es un cubo cambia de un caso a otro, desde un número hasta 32 MiB, y se dice en su primer paso.',
   ],
   fuentes: [HARRIS, api('pág. 3'), guia('§2.6.3'), practicas('§10.1.2'), PCIE, MOVER],
   piezas: [
@@ -300,7 +300,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'gpu/memoria',
-          texto: 'A los 65 están todos, y dos de cada tres milisegundos se han ido en la CPU.',
+          texto:
+            'A los 65 están todos, y dos de cada tres milisegundos se han ido en la CPU. Aquí ha ido una mitad detrás de la otra. A `cudaMemcpy` le salen 42, y lo más probable es que las solape.',
         },
       ],
     },
@@ -325,7 +326,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'gpu/memoria',
-          texto: 'A los 21 han llegado todos, en la tercera parte de lo que costaba con el rodeo.',
+          texto: 'A los 21 han llegado todos, en la mitad de lo que tarda `cudaMemcpy` desde `malloc`.',
         },
       ],
     },
@@ -389,7 +390,7 @@ const lamina: Lamina = {
         {
           pieza: 'gpu/memoria',
           texto:
-            'Con el viaje son 112 milisegundos, y con el rodeo habrían sido 45. Para una sola copia no compensa. Si se van a hacer cuatro desde el mismo búfer, sí.',
+            'Con el viaje son 112 milisegundos, y con el rodeo habrían sido 42. Para una sola copia no compensa. Si se van a hacer cinco desde el mismo búfer, sí.',
         },
       ],
     },
@@ -438,6 +439,42 @@ const lamina: Lamina = {
           pieza: 'gpu/memoria',
           texto:
             'Falta que cruce, y son 55 en vez de 65. Con trozos de 1 MiB lo único que no se solapa es el último, y entonces se tarda lo que tarda la CPU. Hemos medido 44.',
+        },
+      ],
+    },
+    {
+      id: 'juntar',
+      titulo: 'Ocho copias pequeñas, o una sola',
+      pasos: [
+        {
+          pieza: 'cpu/paginable',
+          texto:
+            'Cada cubo es ahora un trozo de 4 KiB que el programa pidió por su cuenta. Hay ocho, cada uno en un sitio de la RAM, y los ocho hacen falta en la tarjeta.',
+        },
+        {
+          pieza: 'orden',
+          texto:
+            'Lo más corto de escribir es una copia por trozo. La del A tarda 8,3 microsegundos, y en cruzar el bus solo se le van 0,3.',
+        },
+        {
+          pieza: 'gpu/memoria',
+          texto:
+            'Los otros siete cuestan lo mismo, porque cada uno lleva su orden. Son 67 microsegundos, y en 64 de ellos por el bus no ha pasado ningún dato.',
+        },
+        {
+          pieza: 'cpu/procesador',
+          texto:
+            'Volvamos a empezar. Antes de pedir nada, la CPU recoge los ocho y los deja seguidos en un búfer fijado. Le lleva 6 microsegundos.',
+        },
+        {
+          pieza: 'orden',
+          texto:
+            'Ahora basta con una orden. Darla cuesta lo mismo que cualquiera de las de antes, y esta manda copiar los 32 KiB.',
+        },
+        {
+          pieza: 'gpu/memoria',
+          texto:
+            'A los 17 han llegado todos, en la cuarta parte del tiempo. Y cuantos más sean, más se gana. Con 1024 trozos se tarda casi ocho veces menos.',
         },
       ],
     },

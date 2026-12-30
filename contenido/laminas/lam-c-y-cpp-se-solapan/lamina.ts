@@ -432,7 +432,7 @@ const lamina: Lamina = {
     },
     {
       id: 'un-seis',
-      titulo: 'Un color que no existe',
+      titulo: 'Un 5 y un 300 metidos en un color',
       pasos: [
         {
           pieza: 'solo-c/color',
@@ -457,7 +457,7 @@ const lamina: Lamina = {
     },
     {
       id: 'escrito-al-reves',
-      titulo: 'Escribes primero `y` y se calcula antes `x`',
+      titulo: 'Dos funciones que dicen cuándo las llaman',
       pasos: [
         {
           pieza: 'solo-c/orden',
@@ -477,7 +477,7 @@ const lamina: Lamina = {
     },
     {
       id: 'la-promesa',
-      titulo: 'Rompes la promesa y sale un 1 donde hay un 2',
+      titulo: 'Dos punteros a la misma variable',
       pasos: [
         {
           pieza: 'solo-c/restrict',
@@ -501,7 +501,7 @@ const lamina: Lamina = {
     },
     {
       id: 'tres-millones',
-      titulo: 'Dos millones caben en la pila y tres no',
+      titulo: 'Un array cada vez más grande en la pila',
       pasos: [
         {
           pieza: 'solo-c/variable',
@@ -576,7 +576,7 @@ const lamina: Lamina = {
     },
     {
       id: 'una-constante',
-      titulo: 'Un tamaño con nombre',
+      titulo: 'Un 4 y un 0,1 con nombre',
       pasos: [
         {
           pieza: 'solo-cpp/const',
@@ -650,7 +650,7 @@ const lamina: Lamina = {
     },
     {
       id: 'cuanto-ocupa',
-      titulo: 'Una letra ocupa cuatro bytes en C',
+      titulo: 'Letras y comparaciones, byte a byte',
       pasos: [
         {
           pieza: 'distinto/letra',
@@ -669,7 +669,7 @@ const lamina: Lamina = {
     },
     {
       id: 'menos-dos-y-medio',
-      titulo: 'El ,5 que se pierde al entrar en `abs`',
+      titulo: 'Un −2,5 entra en `abs`',
       pasos: [
         {
           pieza: 'distinto/abs',
@@ -732,7 +732,7 @@ const lamina: Lamina = {
     },
     {
       id: 'inline',
-      titulo: 'Con `-O2` se junta y sin optimizar no',
+      titulo: 'La función `doble`, copiada o llamada',
       pasos: [
         {
           pieza: 'distinto/inline',

@@ -4,7 +4,9 @@
  */
 import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, dePie, letra } from '#dominio/montaje/formas.ts';
+import { anchoDeLetra } from '#dominio/montaje/camara.ts';
+import { caja, dePie, enCuesta, letra } from '#dominio/montaje/formas.ts';
+import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { PASOS, PILA_DE_DIBUJAR, QUIETAS, REGION, REPOSO, SRAM } from './casos.ts';
 import type { Casilla, EstadoDeLasDos, Pagina, Rastro, Sitio, Trozo } from './casos.ts';
@@ -108,8 +110,34 @@ const BAJA_HASTA = 0x7f0;
 /** Lo que hay escrito va al fondo de la hoja. Delante queda sitio para el número de la página. */
 const ESCRITO = { z: PAGINAS_Z - 0.65, fondo: 2.5, alto: 0.5, sobre: 0.15 } as const;
 const PILA = { material: 'cobre', tono: 0.2 } as const;
-/** El nombre va un poco a la izquierda, para que no lo tape la marca que se pone a veces a la derecha de la caja. */
-const CORRIDA = -0.08;
+/** Lo que mide de hondo el letrero que lleva encima un bloque, y su grosor. */
+const LETRERO = { fondo: 1.15, grosor: 0.1 } as const;
+
+interface Bloque extends Mas {
+  readonly id: string;
+  readonly pieza: string;
+  readonly en: V3;
+  readonly mide: V3;
+  readonly material: Material;
+  readonly pone: string;
+}
+
+/** Unos bytes seguidos de la memoria y su nombre, en un letrero echado hacia atrás: tumbado no se leería en un teléfono. */
+function conNombre({ id, pieza, en, mide, material, pone, ...mas }: Bloque): readonly Solido[] {
+  const suyo = caja(id, pieza, en, mide, material, mas);
+  if (pone === '') return [suyo];
+  const [[x, y, z], [ancho, alto]] = [en, mide];
+  const cuerpo = Math.min(0.95, (ancho - 0.2) / anchoDeLetra(pone, 1));
+  const nombre = caja(
+    `${id}/nombre`,
+    pieza,
+    [x, y + alto, z + LETRERO.fondo / 2],
+    [anchoDeLetra(pone, cuerpo) + 0.2, LETRERO.grosor, LETRERO.fondo],
+    'papel',
+    { ...mas, tono: 0, impresos: [letra(pone, cuerpo)] },
+  );
+  return [suyo, enCuesta(nombre)];
+}
 
 /** Unos bytes seguidos de las páginas, desde un sitio hasta otro de la mesa. */
 const bloque = (
@@ -117,20 +145,18 @@ const bloque = (
   desde: number,
   hasta: number,
   { pone = '', material = 'papel', tono = 0 }: { pone?: string; material?: Material; tono?: number } = {},
-): Solido =>
-  caja(
-    `pagina/${id}`,
-    'ordenador/memoria',
-    sobre('ordenador', (desde + hasta) / 2, ESCRITO.z, ESCRITO.sobre),
-    [hasta - desde, ESCRITO.alto, ESCRITO.fondo],
+): readonly Solido[] =>
+  conNombre({
+    id: `pagina/${id}`,
+    pieza: 'ordenador/memoria',
+    en: sobre('ordenador', (desde + hasta) / 2, ESCRITO.z, ESCRITO.sobre),
+    mide: [hasta - desde, ESCRITO.alto, ESCRITO.fondo],
     material,
-    {
-      tono,
-      impresos: pone === '' ? [] : [letra(pone, 0.72, [CORRIDA, 0])],
-      aparte: [0, 2, 0],
-      turno: 0.3,
-    },
-  );
+    pone,
+    tono,
+    aparte: [0, 2, 0],
+    turno: 0.3,
+  });
 
 /** Las páginas que admite la pila, menos la primera, que es la F: van todas en un montón en el sitio de la E. */
 const PAGINAS_DE_PILA = (8 * 1024 * 1024) / BYTES_DE_HOJA - 1;
@@ -138,15 +164,15 @@ const PAGINAS_DE_PILA = (8 * 1024 * 1024) / BYTES_DE_HOJA - 1;
 /** Lo que hay en la pila: poca cosa, una pantalla entera que ocupa dos páginas o todo lo que admite Linux. */
 function laPila(pila: EstadoDeLasDos['pila']): readonly Solido[] {
   const [abajo, arriba] = [enLaPagina('f', 0), enLaPagina('f', BYTES_DE_HOJA)];
-  if (pila === 'poca') return [bloque('pila', arriba - APENAS, arriba, PILA)];
+  if (pila === 'poca') return bloque('pila', arriba - APENAS, arriba, PILA);
   // La pantalla va partida, porque en la memoria las dos páginas no están seguidas.
   if (pila === 'pantalla')
     return [
-      bloque('pila/e', enLaPagina('e', BAJA_HASTA), enLaPagina('e', BYTES_DE_HOJA), PILA),
-      bloque('pila', abajo, arriba, { ...PILA, pone: 'pantalla' }),
+      ...bloque('pila/e', enLaPagina('e', BAJA_HASTA), enLaPagina('e', BYTES_DE_HOJA), PILA),
+      ...bloque('pila', abajo, arriba, { ...PILA, pone: 'pantalla' }),
     ];
   return [
-    bloque('pila', abajo, arriba, PILA),
+    ...bloque('pila', abajo, arriba, PILA),
     {
       ...caja(
         'pagina/e/monton',
@@ -195,7 +221,7 @@ function paginas({ paginas: puestas, nuevas, pila, quietas }: EstadoDeLasDos): r
     }),
     ...(tienePagina('4', puestas)
       ? [
-          bloque('caja', caja4, quietas4, { pone: 'caja' }),
+          ...bloque('caja', caja4, quietas4, { pone: 'caja' }),
           ...(quietas === 'ordenador'
             ? [
                 caja(
@@ -260,21 +286,18 @@ function sram({ sram: trozos, corriente, encendidos, pisada, quietas }: EstadoDe
           return { x, solido: tesela(i, x, z, ruido) };
         }).flatMap(({ x, solido }) => (libre(x) ? [solido] : []))
       : []),
-    ...trozos.map(({ id, desde, bytes, pone }) => {
+    ...trozos.flatMap(({ id, desde, bytes, pone }) => {
       const [a, b] = [xDe(desde), xDe(desde + bytes)];
       const ancho = Math.max(APENAS, b - a);
       const x = id === 'pila' ? b - ancho / 2 : a + ancho / 2;
-      return caja(
-        `sram/${id}`,
-        de,
-        sobre('chip', x, TIRA.z, alto),
-        [ancho, 0.5, HONDO],
-        DE_QUE[id].material,
-        {
-          ...(DE_QUE[id].tono !== undefined && { tono: DE_QUE[id].tono }),
-          impresos: pone === '' ? [] : [letra(pone, pone.length > 5 ? 0.95 : 0.72, [CORRIDA, 0])],
-        },
-      );
+      return conNombre({
+        id: `sram/${id}`,
+        pieza: de,
+        en: sobre('chip', x, TIRA.z, alto),
+        mide: [ancho, 0.5, HONDO],
+        ...DE_QUE[id],
+        pone,
+      });
     }),
     ...(pisada ? [marcaEnLaSram('pisada', PILA_ACABA + 6)] : []),
     ...(quietas === 'chip' ? [marcaEnLaSram('quietas', QUIETAS + 2)] : []),

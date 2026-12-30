@@ -155,7 +155,7 @@ export const ATRILES = {
     maquina: 'ordenador',
     pieza: 'ordenador/linux',
     nombre: 'otro',
-    material: 'papel',
+    material: 'carton',
     x: 11.1,
     z: -7.6,
     ancho: 3.4,

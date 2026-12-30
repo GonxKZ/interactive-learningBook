@@ -834,12 +834,13 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'chip/main',
-          texto: '`main` llega a `return 0` y vuelve al arranque, que tampoco tiene más que hacer.',
+          texto:
+            '`main` llega a `return 0`. El arranque había pasado a él con un salto, sin apuntar un sitio al que volver.',
         },
         {
           pieza: 'chip',
           texto:
-            'Al encenderse, el procesador puso `0xFFFFFFFF` como dirección a la que volver. Va allí y da un fallo.',
+            'En `lr`, donde va la dirección de vuelta, sigue el `0xFFFFFFFF` que puso el procesador al encenderse. Va allí y da un fallo.',
         },
         {
           pieza: 'chip/main',

@@ -5,7 +5,7 @@
  * existe, y estar unida a algo; y el dibujo entero tiene que saber contar al menos un proceso.
  */
 import type { IdPieza } from '../compartido/identificadores.ts';
-import type { Anatomia, Lugar, Pieza, Recorrido, Tramo } from './anatomia.ts';
+import type { Anatomia, Entrada, Lugar, Pieza, Recorrido, Tramo } from './anatomia.ts';
 import { defectosDeUniones } from './desmontar.ts';
 import { LECTURAS } from './relacion.ts';
 import type { Relacion } from './relacion.ts';
@@ -169,16 +169,30 @@ function defectosDeQuorum(miembros: readonly Relacion[]): readonly string[] {
 function defectosDeRecorridos(recorridos: readonly Recorrido[], porId: PorId): readonly string[] {
   if (recorridos.length === 0) return ['No cuenta ningún recorrido'];
   const vistos = new Set<string>();
-  return recorridos.flatMap(({ id, titulo, pasos }) => {
+  return recorridos.flatMap(({ id, titulo, pasos, entradas = [] }) => {
     const suyos: string[] = [];
     if (vistos.has(id)) suyos.push(`El recorrido «${id}» está repetido`);
     vistos.add(id);
     if (vacio(titulo) || pasos.some((paso) => vacio(paso.texto))) {
       suyos.push(`El recorrido «${id}» tiene pasos sin explicar`);
     }
-    for (const { pieza } of pasos) {
+    for (const pieza of pasos.flatMap(({ pieza: suya, aLaVista = [] }) => [suya, ...aLaVista])) {
       if (!porId.has(pieza)) suyos.push(`El recorrido «${id}» menciona la pieza inexistente «${pieza}»`);
     }
-    return suyos;
+    return [...suyos, ...defectosDeEntradas(id, entradas)];
+  });
+}
+
+/** Los números que puede cambiar quien lee: cada uno con su nombre, sus límites y uno para empezar que esté entre ellos. */
+function defectosDeEntradas(recorrido: string, entradas: readonly Entrada[]): readonly string[] {
+  return entradas.flatMap(({ id, nombre, desde, hasta, alEmpezar }, i) => {
+    const cual = `El número «${id}» del recorrido «${recorrido}»`;
+    return [
+      ...(entradas.findIndex((otra) => otra.id === id) < i ? [`${cual} está repetido`] : []),
+      ...(vacio(nombre) ? [`${cual} no tiene nombre`] : []),
+      ...([desde, hasta, alEmpezar].every(Number.isSafeInteger) ? [] : [`${cual} no es un entero`]),
+      ...(desde < hasta ? [] : [`${cual} no se puede cambiar: sus dos límites son el mismo`]),
+      ...(alEmpezar >= desde && alEmpezar <= hasta ? [] : [`${cual} empieza fuera de sus límites`]),
+    ];
   });
 }

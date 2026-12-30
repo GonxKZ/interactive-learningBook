@@ -2,7 +2,7 @@ El proyecto pasa de C a C++ y te toca empezar por un archivo pequeño que lleva 
 
 <Codigo ejemplo="c-frente-a-cpp/la-linea-del-malloc" archivo="notas.c" resalta="5" />
 
-Como C no tiene nada que objetar ninguno de los dos compiladores, ni con todos los avisos puestos. Como C++, GCC se para en la quinta línea.
+Compilado como C, ni GCC ni Clang ponen pegas, y eso con todos los avisos puestos. Como C++, GCC se para en la quinta línea.
 
 <Salida ejemplo="c-frente-a-cpp/la-linea-del-malloc" paso="gcc" />
 
@@ -10,7 +10,7 @@ Clang dice lo mismo a su manera:
 
 <Salida ejemplo="c-frente-a-cpp/la-linea-del-malloc" paso="clang" />
 
-El programa no ha cambiado ni en una letra, pero ahora se lee en otro lenguaje y en ese lenguaje la quinta línea está prohibida. Es la diferencia más famosa entre los dos. Hay más de treinta apuntadas en la propia norma de C++, y alguna que no está ahí. Aquí tienes las que te vas a encontrar.
+El programa no ha cambiado ni en una letra, pero ahora se lee en otro lenguaje y en ese lenguaje la quinta línea está prohibida. Es la diferencia más famosa entre los dos. En la propia norma de C++ hay apuntadas más de treinta, y todavía queda alguna que no está ahí. Aquí tienes las que te vas a encontrar y, al final, un archivo entero que cambia de lenguaje para ver si sigue escribiendo lo mismo.
 
 ## Lo que está escrito en los dos no siempre dice lo mismo
 
@@ -18,7 +18,7 @@ El programa no ha cambiado ni en una letra, pero ahora se lee en otro lenguaje y
 
 <Mito n={2} />
 
-La norma de C++ tiene un apartado entero, el C.6, con lo que cambia respecto a C <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6" />. En cada entrada pone qué se cambió, por qué, qué le pasa a un programa de C que contara con ello y cuánto cuesta arreglarlo. Todo lo que hay ahí cae en uno de estos tres montones:
+La norma de C++ acaba con unos anexos, y el anexo C tiene un apartado entero, el C.6, con lo que cambia respecto al otro lenguaje <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6" />. En cada entrada pone qué se cambió, por qué, qué le pasa a un programa de C que contara con ello y cuánto cuesta arreglarlo. Si a eso se le suma lo que C++ añade, las diferencias caen en tres montones:
 
 | | Un ejemplo |
 |---|---|
@@ -26,19 +26,21 @@ La norma de C++ tiene un apartado entero, el C.6, con lo que cambia respecto a C
 | **Compila en C++ y no en C** | `punto p;` si `punto` es una `struct` |
 | **Compila en los dos y hace cosas distintas** | `sizeof('a')` |
 
-Los dos primeros los encuentra el compilador y se arreglan en una tarde. El tercero es el que da miedo, porque el programa compila, se ejecuta y calcula otra cosa.
+Los dos primeros los encuentra el compilador y se arreglan en una tarde, pero el tercero da miedo, porque el programa compila, se ejecuta y calcula otra cosa.
 
-Señala un programa y mira en qué zona cae:
+Imagina cada lenguaje como una chapa, y las dos puestas de manera que se pisan por el medio, así que lo que cae ahí vale en C y en C++. ¿Dónde pondrías el tercer montón? Señala un programa y mira en qué zona está:
 
 <Lamina id="lam-c-y-cpp-se-solapan" recorrido="las-cuatro-zonas" />
 
-Al principio la idea sí era que cupiera todo. C con clases pretendía aceptar cualquier programa de C que no usara sus palabras nuevas, hasta que a finales de 1983 Stroustrup dejó de intentarlo. Lo que buscaba entonces era que se comprobaran mejor los tipos, y eso obligaba a rechazar cosas que C admite <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 7" />. O sea que el primer C++ que se vendió, el de 1985, ya no contenía a C. Desde entonces C ha tenido cinco ediciones, y en C++ no ha entrado todo lo que trajeron.
+El tercer montón también está en medio, porque a esos programas no les pone pegas nadie, y tiene un tablero aparte con lo que hace cada lenguaje.
 
-## Un `void*` sirve para todo, y por eso no se fía
+Al principio la idea sí era que la chapa de C cupiera entera en la otra. C con clases pretendía aceptar cualquier programa de C que no usara sus palabras nuevas, hasta que a finales de 1983 Stroustrup dejó de intentarlo, porque lo que buscaba entonces era que se comprobaran mejor los tipos, y eso obligaba a rechazar cosas que C admite <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 7" />. O sea que el primer C++ que se vendió, el de 1985, ya no contenía a C. Desde entonces C ha tenido cinco ediciones, y en C++ no ha entrado todo lo que trajeron.
+
+## Un `void*` vale para todo, y por eso C++ no se fía
 
 <Desarrolla tema="void-puntero" />
 
-`malloc` devuelve un `void*`, una dirección sin decir de qué. En C, esa dirección se convierte sola en la de cualquier objeto <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 1" />, y por eso no hay que escribir nada. Con `malloc` es cómodo y no hace daño, porque la memoria está recién pedida y todavía no hay nada en ella que se pueda confundir. Con otras funciones no lo es tanto:
+`malloc` devuelve un `void*`, una dirección sin decir de qué. En C, esa dirección se convierte sola en la de cualquier objeto <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 1" />, y por eso no hay que escribir nada. Con `malloc` es cómodo y no hace daño, pero con otras funciones no sale tan bien:
 
 <Codigo ejemplo="c-frente-a-cpp/void-asterisco" archivo="apagar.c" resalta="2,8" />
 
@@ -52,18 +54,24 @@ Al principio la idea sí era que cupiera todo. C con clases pretendía aceptar c
 
 <Salida ejemplo="c-frente-a-cpp/void-asterisco" paso="c" />
 
-Para que se note hay que ejecutarlo con la memoria vigilada, con `-fsanitize=address`. Entonces sale que se han escrito cuatro bytes fuera de sitio.
+Para que se note hay que ejecutarlo con la memoria vigilada, con `-fsanitize=address`, y entonces sale que se han escrito cuatro bytes fuera de sitio.
 
 <Salida ejemplo="c-frente-a-cpp/void-asterisco" paso="vigilado" />
 
   </Respuesta>
 </Predice>
 
-De `char*` a `void*` y de `void*` a `int*` hay dos pasos, y en C ninguno pide permiso. Con los dos seguidos se ha convertido la dirección de un `char` en la de un `int`, algo que el compilador no habría dejado hacer de golpe sin avisar. En C++ el primer paso sigue siendo libre. El segundo hay que escribirlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.4, párr. 1" />:
+Uno de los cuatro era de `marca`. ¿De quién eran los otros tres?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="cuatro-bytes" />
+
+Eran de otros tres `char`, que se han quedado a cero sin que el programa los nombrara. Con el molde puesto también compila C++, y los borra igual.
+
+De `char*` a `void*` y de `void*` a `int*` hay dos pasos, y en C ninguno pide permiso. Con los dos seguidos se ha convertido la dirección de un `char` en la de un `int`, algo que el compilador no habría dejado hacer de golpe sin avisar. En C++ el primer paso sigue siendo libre, pero el segundo hay que escribirlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.4, párr. 1" />:
 
 <Diseccion id="dis-malloc-sin-molde" />
 
-El programa de `apagar` es una variante del que pone Stroustrup para explicar por qué lo prohibió <F id="07-guide-2026-stroustrup-faq" en="«Why must I use a cast to convert from void*?»" />. C++ se lo pudo permitir porque tenía `new`, que ya sabe de qué tipo es lo que crea. C no lo tenía, y pedir un molde en cada `malloc` habría sido una pesadez <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 7" />. De quién inventó el `void*` no está seguro. Recuerda vagamente haberlo hecho él con Larry Rosler y Steve Johnson, y otra persona de aquel comité recuerda haberlo propuesto antes, a partir de algo que se usaba «en algún lugar de Australia» <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 5" />.
+El programa de `apagar` es una variante del que pone Stroustrup para explicar por qué lo prohibió <F id="07-guide-2026-stroustrup-faq" en="«Why must I use a cast to convert from void*?»" />. C++ se lo pudo permitir porque para pedir memoria tenía `new`, y en C habría hecho falta un molde en cada `malloc` <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 7" />. Lo que sigue sin estar claro es de dónde salió el `void*` <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 5" />, y al tocar `malloc(8);` en la lámina se leen tres versiones.
 
 Los dos lenguajes parten de ideas distintas sobre quién responde de los tipos. C da por hecho que sabes lo que haces al pasar por un `void*` y no te molesta. C++ te deja hacer lo mismo, pero quiere que se vea en el programa, para que quien busque un fallo sepa en qué líneas hay que mirar dos veces.
 
@@ -77,7 +85,7 @@ La segunda es la que elegirías si el programa fuera a ser de C++ para siempre. 
 
 <Codigo ejemplo="c-frente-a-cpp/la-linea-del-malloc" archivo="vector.cpp" resalta="5" />
 
-## Una letra ocupa cuatro bytes en C
+## Una letra cambia de tipo al pasar de C a C++
 
 <Desarrolla tema="literales-de-caracter" />
 
@@ -94,35 +102,45 @@ Un 4. Como C++, un 1.
   </Respuesta>
 </Predice>
 
-En C, `'a'` es un `int` que vale 97 <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.4.5, párr. 11" />. En C++ es un `char` que vale 97. Casi nunca se nota, porque al guardarlo en un `char` o al compararlo con otra letra sale lo mismo, y para verlo hay que preguntar por el tipo o por el tamaño.
+En C, `'a'` es un `int` que vale 97 <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.4.5, párr. 11" />, y en C++ es un `char` que vale 97.
 
 <Diseccion id="dis-sizeof-de-un-caracter" />
 
-C++ lo cambió por la sobrecarga, que C no tiene, porque si hay una función para números y otra para letras con el mismo nombre, lo que todo el mundo espera es que `escribir('x')` vaya a la de letras:
+¿Pasará lo mismo con otras cosas pequeñas? Mira lo que ocupan el resultado de una comparación, `1 == 1`, un texto como `"a"` y la misma letra cuando ya está guardada en una variable:
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="cuanto-ocupa" />
+
+En C, una comparación da un `int` que vale 0 o 1 <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 4" />, aunque desde C23 `bool` ya sea una palabra del lenguaje. En C++ da un `bool`. Casi nunca se nota, porque en cuanto el valor se guarda en una variable manda el tipo de la variable, y para verlo hay que preguntar por el tipo o por el tamaño.
+
+C++ cambió el tipo de las letras por la sobrecarga, que C no tiene, porque si hay una función para números y otra para letras con el mismo nombre, lo que todo el mundo espera es que `escribir('x')` vaya a la de letras:
 
 <Codigo ejemplo="c-frente-a-cpp/una-letra" archivo="escribir.cpp" resalta="3-4,7" />
 
 <Salida ejemplo="c-frente-a-cpp/una-letra" paso="escribir" />
 
-Es la razón que da el anexo, casi con el mismo ejemplo <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.2, párr. 2" />. Con las reglas de C habría salido «el número 120».
+Es la razón que da el anexo de la norma, casi con el mismo ejemplo <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.2, párr. 2" />. Con las reglas de C habría salido «el número 120».
 
-## Una constante que se queda en su archivo
+## En C++, una constante se queda en su archivo
 
 <Desarrolla tema="const-y-enlace" />
 
-`const int LIMITE = 10;` quiere decir en los dos que `LIMITE` no se puede cambiar. En lo demás no se parecen.
-
-Lo primero es si vale como tamaño de un array.
+`const int LIMITE = 10;` quiere decir en los dos que `LIMITE` no se puede cambiar, y en lo demás no se parecen. Lo primero es si vale como tamaño de un array:
 
 <Codigo ejemplo="c-frente-a-cpp/constante-de-tamano" archivo="turnos.c" />
 
-En C++, sí. Una constante entera que nace con un valor conocido se puede usar donde haga falta un número escrito. En C no, y GCC lo rechaza:
+En C++ vale, porque una constante entera que nace con un valor conocido se puede usar donde haga falta un número escrito. En C no, y GCC lo rechaza:
 
 <Salida ejemplo="c-frente-a-cpp/constante-de-tamano" paso="gcc" />
 
-Para C, `LIMITE` es una variable que nadie va a cambiar, y el tamaño de un array que está fuera de las funciones tiene que ser una <T id="expresion-constante" adelanto="una cuenta que el compilador puede hacer sin ejecutar el programa">expresión constante</T>. Los nombres que valen ahí son los de una enumeración y los de `constexpr` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.6, párrs. 7 y 8" />. Clang lo acepta como añadido suyo y lo dice si se le pide con `-Wpedantic`. Durante más de treinta años, en C se ha escrito `#define LIMITE 10` o `enum { LIMITE = 10 };`, y las dos cosas siguen valiendo en los dos lenguajes. Desde C23 basta con cambiar la palabra:
+Para C, `LIMITE` es una variable que nadie va a cambiar, y el tamaño de un array que está fuera de las funciones tiene que ser una <T id="expresion-constante" adelanto="una cuenta que el compilador puede hacer sin ejecutar el programa">expresión constante</T>, donde los nombres que valen son los de una enumeración y los de `constexpr` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.6, párrs. 7 y 8" />. Clang lo acepta como añadido suyo, y avisa. Durante más de treinta años, en C se ha escrito `#define LIMITE 10` o `enum { LIMITE = 10 };`, y las dos cosas siguen valiendo en los dos lenguajes. Desde C23 basta con cambiar la palabra:
 
 <Codigo ejemplo="c-frente-a-cpp/constante-de-tamano" archivo="turnos23.c" />
+
+Con un número que tenga decimales, la palabra es la misma y los dos lenguajes vuelven a separarse. ¿Qué hace cada uno con un 0,1, que no cabe exacto en un `float`?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="una-constante" />
+
+C no deja que una `constexpr` cambie de valor al guardarla <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.2, párr. 5" />, así que el 0,1 hay que escribirlo ya redondeado, `0.1f`, mientras que C++ lo redondea por su cuenta. A `LIMITE` no le afecta, porque un 10 cabe entero en un `int`.
 
 Lo segundo se ve cuando la constante está en una cabecera. `juego.c` y `sala.c` incluyen los dos `limite.h`, que solo tiene la línea de `LIMITE`.
 
@@ -145,11 +163,17 @@ En C se queja el enlazador.
 
 <Salida ejemplo="c-frente-a-cpp/la-misma-constante" paso="nombres" />
 
-<Epi c="abi">La `R` mayúscula de C es un nombre que se ve desde fuera.</Epi> La `r` minúscula de C++ es uno que no, y la `L` que lleva delante el nombre dice lo mismo. Los dos lenguajes hicieron cosas razonables. C++ quería que una constante se pudiera poner en una cabecera, como un `#define`, y el comité de C prefirió que siguiera la regla de las demás variables <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 6" />.
+<Epi c="abi">La `R` mayúscula de C es un nombre que se ve desde fuera.</Epi> La `r` minúscula de C++ es uno que no, y la `L` que lleva delante el nombre dice lo mismo. En C++ se hizo a propósito, para que una constante pudiera ocupar el sitio de un `#define` <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 6" />, que también es de cada archivo que lo incluye.
 
 Si la cabecera es para C, en ella se pone solo `extern const int LIMITE;`, que dice que existe, y el valor se escribe en uno de los `.c`. Así hay una sola, aunque ya no vale como tamaño de un array en ninguno de los dos lenguajes, porque quien compila los demás archivos no sabe cuánto vale.
 
-## Decir `struct` o no decirlo
+Un programa que ya esté hecho así tiene una trampa el día que pasa a C++. Si `juego.c` pide `LIMITE` con `extern` y `sala.c` la define sin más, ¿la encuentra?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="dos-archivos" />
+
+En C, sí. En C++, `sala.c` se ha quedado la suya para uso propio, y el enlazador dice que no existe una constante que está escrita con todas sus letras en el otro archivo. Se arregla incluyendo también en `sala.c` la cabecera del `extern`, porque una `const` que ya se ha declarado así no se esconde <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.6, párr. 3.2" />.
+
+## En C, lo que va detrás de `struct` se apunta en otra lista
 
 <Desarrolla tema="etiquetas-y-nombres" />
 
@@ -167,15 +191,21 @@ De ahí viene una costumbre que verás en medio mundo:
 
 Le pone a la `struct punto` un alias que también se llama `punto`, uno en cada lista. Compila en los dos lenguajes, y en C++ no hace falta.
 
-Ahora se entiende el programa del mito. Dentro de `main`, `struct mesa` crea en C una etiqueta, que no le hace nada al array de fuera. En C++ crea un nombre corriente, y un nombre de dentro tapa al de fuera. El anexo cuenta este caso, y dice que las ventajas de no tener que escribir `struct` pesaban mucho más <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.7, párr. 1" />.
+Hay una `struct` a la que el alias no le basta, la que se nombra a sí misma, como el nodo de una lista enlazada. ¿Por qué `nodo *siguiente;` sigue sin valer en C con el `typedef` puesto?
 
-Hay otra consecuencia. En C, una `struct` definida dentro de otra se puede usar desde fuera como si no estuviera dentro. En C++ hay que decir dónde está, `caja::tapa`:
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="dos-listas" />
+
+El alias se escribe detrás de la última llave, así que dentro de ellas todavía no está apuntado y C necesita que se le diga `struct nodo *siguiente;`, mientras que en C++ el nombre ya vale en cuanto se ha leído `struct nodo` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.2, párr. 3" />.
+
+El segundo paso de la lámina es el programa del mito. Dentro de `main`, `struct mesa` crea en C una etiqueta, que no le hace nada al array de fuera, mientras que en C++ crea un nombre corriente, y un nombre de dentro tapa al de fuera. El anexo cuenta este caso, y dice que las ventajas de no tener que escribir `struct` pesaban mucho más <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.7, párr. 1" />.
+
+Hay otra consecuencia. En C, una `struct` definida dentro de otra se puede usar desde fuera como si no estuviera dentro, y en C++ hay que decir dónde está, `caja::tapa`:
 
 <Codigo ejemplo="c-frente-a-cpp/sin-decir-struct" archivo="tapa.c" resalta="5" />
 
 <Salida ejemplo="c-frente-a-cpp/sin-decir-struct" paso="tapa-cpp" />
 
-## Unos paréntesis vacíos
+## Unos paréntesis vacíos, que en C no decían nada
 
 <Desarrolla tema="funciones-sin-prototipo" />
 
@@ -194,25 +224,31 @@ Hasta C17, `int area();` quería decir que hay una función `area` y no decía n
   </Respuesta>
 </Predice>
 
+Como compila, se puede ejecutar. Supón que `area` trabaja con dos `double` y que se la llama con un 3 y un 4, los dos números que le hacen falta, escritos sin decimales. ¿Cuánto sale?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="area" />
+
+Sale 0. Quien llama deja los enteros en unos registros y `area` busca sus `double` en otros, como se cuenta en <C id="llamadas-y-pila">Llamar y volver</C>, así que multiplica lo que hubiera quedado en ellos de antes. En todo el camino nadie ha comparado una cosa con la otra, y para la norma es comportamiento indefinido <F id="07-spec-2018-wg14-c17-n2310" en="§6.5.2.2, párr. 6" />. Con los tipos escritos entre los paréntesis, el compilador convierte los dos números antes de llamar y sale 12.
+
 En C++, `int area();` es una función sin parámetros, y llamarla con un 3 es un error:
 
 <Salida ejemplo="c-frente-a-cpp/parentesis-vacios" paso="cpp" />
 
-Es de las pocas diferencias que se han cerrado, porque C23 hizo lo mismo que C++ <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 13" />. La norma de C++23 cuenta aún la regla vieja de C, porque salió antes, y C17 la tenía en la lista de lo que algún día se quitaría <F id="07-spec-2018-wg14-c17-n2310" en="§6.11.6" />. En C17 y en lo anterior, para decir que no recibe nada se escribe `int area(void);`, que vale en todos. Stroustrup la tuvo en C con clases y la quitó cuando Dennis Ritchie y Doug McIlroy le dijeron que era «una abominación». Años más tarde volvió a admitirla para parecerse más a C <F id="07-paper-2002-stroustrup-sibling-rivalry" en="pp. 7 y 8" />.
+Es de las pocas diferencias que se han cerrado, porque C23 hizo lo mismo que C++ <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 13" />. La norma de C++23 cuenta aún la regla vieja, porque el C con el que se compara es C17 <F id="07-spec-2023-wg21-cpp23-n4950" en="§1, párr. 2" />, que ya la tenía en la lista de lo que algún día se quitaría <F id="07-spec-2018-wg14-c17-n2310" en="§6.11.6" />. En C17 y en lo anterior, para decir que no recibe nada se escribe `int area(void);`, que vale en todos. Stroustrup la tuvo en C con clases y la quitó cuando Dennis Ritchie y Doug McIlroy le dijeron que era «una abominación», aunque años más tarde volvió a admitirla para parecerse más a C <F id="07-paper-2002-stroustrup-sibling-rivalry" en="pp. 7 y 8" />.
 
 C++ quitó también dos restos de los setenta. Uno es llamar a una función que no se ha declarado, que en C estuvo permitido hasta que C99 lo quitó <F id="07-spec-2007-wg14-c99-n1256" en="prólogo, párr. 5" />. El otro es la definición a la antigua, con los tipos después de los paréntesis:
 
 <Codigo ejemplo="c-frente-a-cpp/parentesis-vacios" archivo="antigua.c" resalta="1-2" />
 
-C23 la ha retirado. Clang 21 ya no la admite como C23, y GCC 15.2 todavía la compila y avisa.
+C23 la ha retirado, y por eso Clang 21 ya no la admite en esa edición, aunque GCC 15.2 todavía la compila y avisa.
 
-## Meter un cinco donde solo hay tres colores
+## En C cabe un cinco donde solo hay tres colores
 
 <Desarrolla tema="enumeraciones-en-los-dos" />
 
 <Codigo ejemplo="c-frente-a-cpp/colores" archivo="color.c" resalta="6-7" />
 
-Como C escribe un 6, un color que no existe. En C, `rojo` es un `int` y un `enum color` acepta cualquier entero que se le dé. En C++ una enumeración solo recibe valores suyos <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 11" />, y las dos líneas señaladas fallan:
+Compilado como C escribe un 6, un color que no existe. En C, `rojo` es un `int` y un `enum color` acepta cualquier entero que se le dé, pero en C++ una enumeración solo recibe valores suyos <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 11" />, y las dos líneas señaladas fallan:
 
 <Salida ejemplo="c-frente-a-cpp/colores" paso="cpp" />
 
@@ -228,11 +264,17 @@ C23 ha tomado una cosa de aquí. Se puede elegir con qué entero se guarda la en
 
 GCC y Clang escriben `4 1` en los dos lenguajes.
 
+En un byte caben 256 valores, y de los colores solo tres tienen nombre. ¿Cuál queda si se guarda un 300 poniendo el molde?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="un-seis" />
+
+Queda un 44, que no es ninguno de los tres. El molde pasa primero el 300 al entero con el que se guarda la enumeración, donde entran los ocho últimos bits <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.9, párr. 10" />, y ninguno de los dos lenguajes comprueba después si ese valor tiene nombre.
+
 ## Tres comodidades de C que en C++ se quedan a medias
 
 <Desarrolla tema="arrays-variables-y-designadores" />
 
-C99 añadió tres maneras de escribir menos. La norma de C++ se había cerrado el año antes, y ninguna de las tres ha entrado después tal como es en C.
+C99 añadió tres maneras de escribir menos cuando la norma de C++ llevaba un año cerrada, y ninguna de las tres ha entrado después tal como es en C.
 
 La primera es el array cuyo tamaño se sabe al ejecutar el programa:
 
@@ -242,7 +284,11 @@ No está en C++, aunque GCC lo compila de todas formas y no dice nada ni con `-W
 
 <Salida ejemplo="c-frente-a-cpp/tamano-en-marcha" paso="estricto" />
 
-En C++ se usa un `std::vector`, que pide la memoria en otro sitio y puede decir que no la hay. Un array de tamaño variable vive en la pila, y si `n` es enorme el programa muere sin que haya forma de preguntarlo antes. Desde C11, un compilador de C tampoco está obligado a tenerlos <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.10.4, párr. 1" />. Sí tiene que admitirlos como parámetro, `int mapa[filas][columnas]`, que en C++ no compila de ninguna manera en GCC.
+El array vive en la pila, que en Linux suele llegar hasta 8 MiB. ¿Cuántos `int` se le pueden pedir?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="tres-millones" />
+
+Con dos millones se queda casi llena y con tres el programa muere al llegar al array, y la norma de C no trae ninguna manera de preguntar antes si cabe. Por eso en C++ se usa un `std::vector`, que pide la memoria en otro sitio y puede decir que no la hay. Desde C11, un compilador de C tampoco está obligado a tener arrays así, aunque C23 le pide que los admita al menos como parámetro, `int mapa[filas][columnas]` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.10.4, párr. 1" />. En C++, ese parámetro lo rechaza GCC, el mismo que compila el array sin decir nada, y Clang lo deja pasar con un aviso.
 
 La segunda es dar los valores de una `struct` diciendo el nombre de cada uno. C++20 la copió, con una condición:
 
@@ -250,15 +296,19 @@ La segunda es dar los valores de una `struct` diciendo el nombre de cada uno. C+
 
 <Salida ejemplo="c-frente-a-cpp/con-nombre" paso="orden-gcc" />
 
-Tienen que ir en el orden en que están declarados. <Epi c="observacion">Clang 21 lo deja pasar con un aviso, y con `-pedantic-errors` lo rechaza también.</Epi> En C++ los miembros se crean en ese orden y se destruyen en el contrario, y crear uno puede ejecutar una función tuya. Escritos de otra manera, leerías un orden y ocurriría otro <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 9" />. Tampoco se pueden mezclar con valores sin nombre, ni usarse para una posición de un array, `{[3] = 90}`.
+Tienen que ir en el orden en que están declarados. <Epi c="observacion">Clang 21 lo deja pasar con un aviso, y con `-pedantic-errors` lo rechaza también.</Epi> Si cada valor lleva escrito su nombre, ¿qué más da cuál vaya delante? Cambia los dos números por dos funciones que digan cuándo se las llama:
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="escrito-al-reves" />
+
+En C, el orden en que se calculan no está decidido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.11, párr. 24" />, y GCC ha llamado antes a la que estaba escrita detrás. En C++ los miembros se crean en el orden en que se declaran y se destruyen en el contrario, y crear uno puede ejecutar una función tuya. Escritos de otra manera, leerías un orden y ocurriría otro <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 9" />. Tampoco se pueden mezclar con valores sin nombre, ni usarse para una posición de un array, `{[3] = 90}`.
 
 La tercera es el *literal compuesto*, una `struct` escrita donde se usa, sin darle nombre:
 
 <Codigo ejemplo="c-frente-a-cpp/con-nombre" archivo="suelto.c" resalta="6" />
 
-En C es un objeto como otro cualquiera y dura hasta el final del bloque <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.6" />, así que se puede pasar su dirección. En C++, `punto{1, 2}` crea un temporal que desaparece al acabar la línea, y no te deja quedarte con su dirección. Los dos compiladores de C++ rechazan este programa.
+En C es un objeto como otro cualquiera y dura hasta el final del bloque <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.6" />, así que se puede pasar su dirección. En C++, `punto{1, 2}` crea un temporal que desaparece al acabar la línea, y como no te deja quedarte con su dirección, los dos compiladores rechazan este programa.
 
-## Lo que solo existe en C
+## `restrict` y `_Generic` no han salido de C
 
 <Desarrolla tema="solo-en-c" />
 
@@ -271,19 +321,49 @@ Quedan cosas de C que no han pasado a C++ en ninguna forma, casi siempre porque 
 | `double _Complex` | Números complejos | `std::complex<double>` |
 | `char texto[];` al final de una `struct` | Que detrás venga un texto de cualquier largo | Un miembro `std::string`, o pedir la memoria a mano |
 
-Que la norma no las tenga no impide que un compilador las acepte. Este guion compila cada una como C++ y dice «vale» si pasa sin extensiones, «extensión» si hace falta permitirlas y «no» si no hay manera. La última fila es el array variable de antes.
+`restrict` es una promesa tuya, y el compilador se la cree sin comprobarla. ¿Qué pasa si los dos punteros van al mismo sitio?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="la-promesa" />
+
+Sin optimizar no se nota. Con `-O2`, la función devuelve un 1 que ya no está en la memoria, porque GCC no vuelve a leer lo que le has prometido que nadie más toca. Con `__restrict` ocurre lo mismo en C++.
+
+`_Generic` hace a mano lo que la sobrecarga hace sola. ¿Coinciden también cuando llega un tipo que no está previsto, por ejemplo un `long`?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="dos-funciones" />
+
+C++ puede convertir el `long` en `int` o en `double`, y como para la norma ninguna de las dos conversiones es mejor que la otra, no compila. `_Generic` ni lo intenta. Si el tipo no está en su lista y no hay una línea `default`, tampoco compila <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.2.1, párr. 2" />.
+
+Que la norma no tenga una de estas cosas no impide que un compilador la acepte. Este guion compila las cuatro como C++ y dice «vale» si una pasa sin extensiones, «extensión» si hace falta permitirlas y «no» si no hay manera. La última fila es el array variable de antes.
 
 <Salida ejemplo="c-frente-a-cpp/solo-en-c" paso="cpp" />
 
-Los dos compiladores no coinciden, y ese es el problema de contar con ellas. `_Generic` funciona en Clang y no en GCC. A `_Complex`, GCC ni siquiera le pone pegas con `-pedantic-errors`, y sigue sin ser C++. Si el programa tiene que compilar en más de un sitio, compílalo con `-pedantic-errors` desde el primer día.
+Los dos compiladores no coinciden, y ese es el problema de contar con ellas. `_Generic` funciona en Clang y no en GCC, que en cambio no le pone pegas a `_Complex` ni con `-pedantic-errors`, aunque siga sin ser C++. Si el programa tiene que compilar en más de un sitio, compílalo con `-pedantic-errors` desde el primer día.
 
 <Instrumento id="ins-compilar-como-c-y-como-cpp" />
 
-## Una cabecera para los dos
+## El mismo `abs` da un número en C y otro en C++
+
+Casi todo lo que has visto hasta aquí lo encuentra un compilador. Los dos programas que vienen ahora compilan en los dos lenguajes, y el primero cabe en una línea. ¿Cuánto vale `abs(-2.5)`?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="menos-dos-y-medio" />
+
+A C le sale un 2 porque su `abs` solo sabe de enteros <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.6.1" />. En C++, las mismas cabeceras traen uno para cada tipo con decimales <F id="07-spec-2023-wg21-cpp23-n4950" en="§28.7.2" />, y el `double` entra tal cual. Es otra vez la sobrecarga, la que obligó a cambiar el tipo de la letra. <Epi c="observacion">Al compilarlo como C avisan los dos, Clang siempre y GCC si lleva `-Wextra`.</Epi> `fabs` recibe un `double` en los dos lenguajes y es lo que hay que escribir.
+
+El segundo es una función que dice que devuelve un `int` y no devuelve nada:
+
+<Codigo ejemplo="c-frente-a-cpp/en-los-dos" archivo="saludar.c" resalta="3-5,12" />
+
+`main` no usa lo que tendría que devolver `saludar`, así que en C no pasa nada. En C++, ¿qué ejecuta el procesador al llegar a la llave de la línea 5?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="sin-return" />
+
+Para C, llegar al final sin devolver nada solo está mal si alguien usa el valor <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.9.2, párr. 13" />, pero para C++ es comportamiento indefinido siempre <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.7.4, párr. 4" />, así que G++ puede dar por hecho que nadie llega ahí. <Epi c="observacion">Con `-O2` no pone ni la instrucción de volver.</Epi> El procesador sigue con lo que haya detrás, que en este archivo es `otra`. De esto G++ avisa sin que se lo pidas.
+
+## Una cabecera que entienden los dos
 
 <Desarrolla tema="cabeceras-compartidas" />
 
-Pasar un programa de C a C++ se hace pocas veces. Todos los días, en cambio, hay programas de C++ que usan bibliotecas escritas en C, desde la que descomprime las imágenes hasta la que habla con el sistema. Los dos se compilan por separado, cada uno con su compilador, y se juntan al final.
+Pasar un programa de C a C++ se hace pocas veces, pero todos los días hay programas de C++ que usan bibliotecas escritas en C, desde la que descomprime las imágenes hasta la que habla con el sistema. Los dos se compilan por separado, cada uno con su compilador, y se juntan al final.
 
 `marcador.c` lleva los puntos de una partida. Su cabecera, hecha sin pensar en nadie más, tiene una línea:
 
@@ -299,7 +379,11 @@ La función está, pero cada uno la llama de una manera. Es lo que viste en <C i
 
 `extern "C"` le dice al compilador de C++ que esa función tiene <Define id="enlace-de-lenguaje">enlace de lenguaje</Define> de C <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.11, párrs. 1 a 3" />. En la práctica quiere decir que use el nombre sin adornos y que la llame como la llamaría C. <Epi c="observacion">En los rayos X se ve que las instrucciones son las mismas.</Epi> Tampoco convierte la función en C, y dentro de ella puedes usar un `std::vector` si quieres.
 
-Un compilador de C no sabe qué es `extern "C"`. Por eso va entre dos `#ifdef` que solo se cumplen en C++:
+Con eso se arregla el juego. Pero esa cabecera la lee también quien compila la biblioteca, y lo hace con un compilador de C. ¿Qué dirá al llegar a `extern "C"`?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="una-cabecera" />
+
+No sabe lo que es, y se para. Por eso va entre dos `#ifdef` que solo se cumplen en C++:
 
 <Diseccion id="dis-extern-c" />
 
@@ -316,17 +400,33 @@ Dentro de `extern "C"` no puede haber plantillas ni dos funciones que se llamen 
 - convertir un `void*` sin molde en una función `inline`;
 - las constantes con `const` pensadas para tamaños de array, si alguien la va a compilar con un C anterior a C23.
 
+Casi todo lo que vale en uno solo se puede escribir de otra manera que valga en los dos. ¿Cuál sería la de `int *p = malloc(8);`, la de `punto p;` y la de una `const` como tamaño?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="llevar-a-lo-comun" />
+
+Con un molde, con un `typedef` y con `constexpr`, aunque la última pide C23.
+
+Queda una trampa que no da ningún error al compilar. Una cabecera puede llevar una función pequeña entera, con `inline` delante, para que cada archivo que la incluya copie la cuenta en su sitio. Funciona en los dos mientras se copie de verdad. ¿Y si se compila sin optimizar, y en vez de copiarla se la llama?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="inline" />
+
+En C++ cada archivo deja su copia de `doble` y el enlazador se queda con una. En C, `inline` a secas solo enseña la cuenta para que se pueda copiar, y la función a la que se llama tiene que estar escrita en algún archivo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.5, párr. 7" />. Por eso un programa que siempre ha enlazado con `-O2` puede dejar de hacerlo el día que lo compilas sin optimizar para buscar un fallo. En una cabecera para los dos se pone `static inline`, y cada archivo tiene la suya.
+
 Una excepción de C++ que sale por una función de C es un problema aparte, y está en <C id="abi-y-ffi">API, ABI y hablar entre lenguajes</C>.
 
 ## Lo que C23 tomó de C++, a su manera
 
 <Desarrolla tema="auto-en-c23-y-cpp" />
 
-C23 es la edición que más ha copiado. Este archivo compila sin avisos en los dos lenguajes y con los dos compiladores:
+C23 es la edición que más ha copiado. De los programas de la lámina, dos cambiaron de zona con ella. ¿Cuáles eran, y de dónde venían?
+
+<Lamina id="lam-c-y-cpp-se-solapan" recorrido="lo-que-movio-c23" />
+
+Los paréntesis vacíos estaban entre los que hacían cosas distintas, y `constexpr`, en la parte que solo era de C++. Este otro archivo compila sin avisos en los dos lenguajes y con los dos compiladores:
 
 <Codigo ejemplo="c-frente-a-cpp/lo-que-c23-tomo" archivo="iguales.c" />
 
-`constexpr`, `static_assert` con un solo argumento, los atributos entre dobles corchetes, `bool` sin incluir nada y `nullptr`. Hasta 2023 ninguna de las cinco cosas era C.
+Lleva `constexpr`, `static_assert` con un solo argumento, los atributos entre dobles corchetes, `bool` sin incluir nada y `nullptr`, y hasta C23 ninguna de las cinco cosas era C.
 
 El parecido se acaba en cuanto se sale de lo más sencillo, porque el comité de C fue cogiendo solo la parte que necesitaba:
 
@@ -362,7 +462,7 @@ La de C++ no ha hecho una copia.
   </Respuesta>
 </Predice>
 
-Para `decltype`, el nombre de una variable entre paréntesis es una expresión y da `int&`, una <T id="referencia" adelanto="otro nombre para un objeto que ya existe">referencia</T>. `otra` es otro nombre de `vidas`, y al cambiar una cambia la otra. En C no hay referencias, y `typeof((vidas))` es `int`. La regla completa está en <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>.
+Para `decltype`, el nombre de una variable entre paréntesis es una expresión y da `int&`, una <T id="referencia" adelanto="otro nombre para un objeto que ya existe">referencia</T>, así que `otra` es otro nombre de `vidas` y al cambiar una cambia la otra. En C no hay referencias, y `typeof((vidas))` es `int`. La regla completa está en <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>.
 
 Y `auto` ya existía. En C venía de los setenta y significaba «variable local», que es lo que son todas dentro de una función si no se dice otra cosa, así que casi nadie la escribía. Y como en C89 lo que no llevaba tipo era un `int`, esta línea ha pasado por todo:
 
@@ -375,11 +475,11 @@ Y `auto` ya existía. En C venía de los setenta y significaba «variable local�
 | C23 | Un `double` que vale 7,8 | `0` |
 | C++23 | Un `double` que vale 7,8 | `0` |
 
-## Dos hermanos que no viven juntos
+## Stroustrup quiso quitar las diferencias, y han salido otras
 
 <Desarrolla tema="rivalidad-entre-hermanos" />
 
-En 2002 Stroustrup escribió una serie de tres artículos sobre esto. El que usamos aquí se titula «Rivalidad entre hermanos», porque según él C++ no es hijo del C de hoy. Los dos salen del C de Kernighan y Ritchie y han ido cada uno por su camino <F id="07-paper-2002-stroustrup-sibling-rivalry" en="pp. 1 y 2" />. Sostenía que casi todas las diferencias venían de accidentes de la historia y de prisas del momento, así que se podían quitar si los dos lenguajes cambiaban a la vez.
+En 2002 Stroustrup escribió una serie de tres artículos sobre esto. Uno de ellos se titula «Rivalidad entre hermanos», porque según él C++ y el C de hoy salen los dos del C de Kernighan y Ritchie, y cada uno ha ido después por su camino <F id="07-paper-2002-stroustrup-sibling-rivalry" en="pp. 1 y 2" />. Sostenía que casi todas las diferencias venían de accidentes de la historia y de prisas del momento, así que se podían quitar si los dos lenguajes cambiaban a la vez.
 
 Enumeraba cuatro respuestas posibles <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 19" />:
 
@@ -390,19 +490,74 @@ Enumeraba cuatro respuestas posibles <F id="07-paper-2002-stroustrup-sibling-riv
 
 Lo que ha ocurrido se parece a la cuarta, sin que nadie la votara. Hay gente que está en los dos comités y vigila que no se separen más. C ha tomado de C++ el modelo de memoria <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 31" />, los atributos, `constexpr`, `auto` y `nullptr`. C++ ha tomado de C los enteros de `<stdint.h>`, los nombres en las llaves <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 125" /> y, en C++26, `#embed` <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.4" />. Muchas veces lo que se copia llega cambiado, porque cada comité lo adapta a lo que ya tiene, y donde faltaba algo aparece una diferencia nueva. Dieciocho años después de aquellos artículos, Stroustrup cuenta que eso ha pasado con casi todo lo que C ha tomado de C++ <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 20" />.
 
-En la práctica son dos lenguajes, y un archivo se escribe para uno, salvo las cabeceras que tengan que servir a los dos. Si tienes que pasar de C a C++ uno que ya funciona:
+En la práctica son dos lenguajes, y un archivo se escribe para uno, salvo las cabeceras que tengan que servir a los dos.
+
+## Pasar un archivo entero y comprobar que sigue dando lo mismo
+
+Este programa lleva años compilándose como C. Cuando acabas cada tramo de una carrera te dice a cuántos metros has quedado de tu corredor virtual, el que ponen las aplicaciones a tu lado para marcarte el ritmo.
+
+<Codigo ejemplo="c-frente-a-cpp/la-carrera" archivo="carrera.c" />
+
+Si te toca pasarlo a C++, este orden ahorra trabajo:
 
 1. Compílalo como C con `-Wall -Wextra -Wc++-compat` y deja los avisos a cero.
-2. Cámbiale la terminación y arregla los errores. Los moldes de `malloc`, los colores y las palabras reservadas salen solos.
+2. Cámbiale la terminación y arregla los errores que queden.
 3. Busca a mano lo que nadie avisa, `sizeof` de una letra o de un nombre que también sea una `struct`, y las constantes que se usan desde otro archivo.
-4. Compáralo con el de antes, con las mismas pruebas.
-5. Y ya con todo verde, empieza a cambiar `malloc` por `std::vector` y `char*` por `std::string`. Hasta aquí tenías un programa de C que un compilador de C++ acepta.
+4. Compara lo que escribe con lo que escribía antes.
+5. Y ya con todo igual, empieza a cambiar `malloc` por `std::vector` y `char*` por `std::string`. Hasta aquí tenías un programa de C que un compilador de C++ acepta.
 
-La opción `-Wc++-compat` del primer paso la tienen GCC y Clang, y sirve también para una cabecera que vayan a compartir los dos lenguajes. Compila como C y avisa de lo que C++ no entendería. Así ve seis de las diferencias de este capítulo:
+La opción `-Wc++-compat` la tienen GCC y Clang, y sirve también para una cabecera que vayan a compartir los dos lenguajes, porque compila como C y avisa de lo que C++ no entendería:
+
+<Salida ejemplo="c-frente-a-cpp/la-carrera" paso="avisos" />
+
+`virtual` es una palabra corriente en español y en C se puede usar de nombre, pero C++ ya la tiene cogida. `malloc` va sin su molde. Y `t++` suma uno a un tramo, que es lo que pasaba con los colores. Las tres cosas se arreglan sin salir de C. El corredor pasa a llamarse `ideal`, a `malloc` se le pone el molde y los dos bucles llevan la cuenta en un `int`, y después de eso ya no hay avisos y el programa escribe lo mismo.
+
+Al cambiarle la terminación aparece un error del que `-Wc++-compat` no había dicho nada:
+
+<Salida ejemplo="c-frente-a-cpp/la-carrera" paso="orden" />
+
+Los tres puntos del corredor están escritos con la `y` delante de la `x`, que en C se puede. A la opción se le escapan más cosas. Esto es lo que contesta a seis de las diferencias de este capítulo:
 
 <Salida ejemplo="c-frente-a-cpp/avisos-en-c" paso="tabla" />
 
 Caza las tres que iban a dar un error de todos modos y se calla con las tres que cambian de significado, que son las que hay que buscar a mano.
+
+En la carrera no hay ninguna de esas tres. Con la `x` delante, el archivo compila en GCC y en Clang con todos los avisos y no sale ninguno.
+
+<Predice id="la-carrera-en-cpp" pregunta="¿Escribe lo mismo que cuando era de C?">
+  <Opcion>Sí, porque ya no queda nada que arreglar</Opcion>
+  <Opcion>No. Al cambiar el orden de la `x` y la `y`, las distancias son otras</Opcion>
+  <Opcion correcta>No. Dos distancias cambian en la última cifra</Opcion>
+  <Respuesta>
+
+A la izquierda, el de C. A la derecha, el de C++.
+
+<Salida ejemplo="c-frente-a-cpp/la-carrera" paso="comparar" />
+
+  </Respuesta>
+</Predice>
+
+La diferencia está en `sqrt`, y es la misma que había con `abs`, solo que ahora quien pierde es C++. En C hay un `sqrt` que recibe un `double` y devuelve otro <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.12.7.10" />, así que la suma, que es un `float`, se convierte al entrar y la raíz sale con unas dieciséis cifras buenas. En C++, `<math.h>` trae uno para cada tipo con decimales <F id="07-spec-2023-wg21-cpp23-n4950" en="§28.7.1, párr. 2" />. Se elige el de `float`, que da unas siete, y las que se escriban detrás ya no significan nada (<C id="coma-flotante">Números con coma</C>). En el puente, los dos cuadrados suman 1709 y su raíz es 41,3400532, o sea que el bueno era el de C.
+
+Buscando a mano no habrías llegado hasta aquí. La ha cazado el cuarto paso, el de comparar, y ya sabes otra cosa que mirar en el tercero, las cuentas de `<math.h>` que reciban un `float`. Es una millonésima de metro y no le importa a nadie, aunque a una prueba que compare los dos textos sí. Si dentro de `separacion` la `x` y la `y` son `double`, el programa vuelve a escribir lo de antes:
+
+<Salida ejemplo="c-frente-a-cpp/la-carrera" paso="con-double" />
+
+En un archivo más largo saldrán otras cosas. Estas siete líneas compilan como C, y debajo de cada una está lo que dice G++:
+
+<Salida ejemplo="c-frente-a-cpp/mensajes-de-cpp" paso="tabla" />
+
+| Línea | Por qué no la quiere C++ | Qué se escribe |
+|---|---|---|
+| 1 | «este» son cuatro letras y un cero, y el cero no cabe. C lo deja fuera <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 10" /> | `char lado[] = "este";` |
+| 2 | Entre llaves no se puede perder nada, y se perdería el ,5 <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.5, párr. 7" /> | El número entero que se quería guardar, o un array de `double` |
+| 3 | `\|` opera con enteros y da un `int`, como pasaba al sumar uno a un color | `(enum modo)(leer \| escribir)` |
+| 4 | Los nombres de las `struct` y los demás van en la misma lista <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 3" /> | Otro nombre para uno de los dos |
+| 5 | En C, restarle uno a un `false` da `true`, porque −1 no es 0. C++ no lo permite <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.4, párr. 2" /> | `luz = !luz;` o `luz = false;`, lo que se quisiera hacer |
+| 6 | `register` ya no hacía nada, y C++17 lo quitó <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 2" /> | Nada. Se borra |
+| 7 | Con otro número se salta a `default`, y allí hay una `a` a la que nadie ha dado valor <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.5, párr. 1" /> | Unas llaves alrededor de lo que hay en el `case` |
+
+Casi todo lo que ha salido aquí, desde los cuatro bytes de una letra hasta el `void*` que no se convierte solo, depende de lo que cada lenguaje entiende por un tipo. Para saber qué es eso está <C id="que-es-un-tipo">Qué es un tipo</C>, que viene ahora.
 
 ## Ejercicios
 
@@ -431,7 +586,7 @@ Esto dicen GCC y G++ con `-pedantic-errors`:
 
 <Salida ejemplo="c-frente-a-cpp/fragmentos" paso="tabla" />
 
-En C++, un texto está hecho de `const char`, y la 1 dejaría cambiarlo. La 2 es sobrecarga. En la 3, C permite repetir la declaración de una variable sin valor y la junta en una sola. C++ la llama definición, y dos son demasiadas <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.3, párr. 1" />. La 5 crea una constante sin valor, que en C++ no sirve para nada y está prohibida <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 4" />. En la 6, `new` es una palabra de C++.
+En C++, un texto está hecho de `const char`, y la 1 dejaría cambiarlo. La 2 es sobrecarga. En la 3, C permite repetir la declaración de una variable sin valor y la junta en una sola, pero C++ la llama definición, y dos son demasiadas <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.3, párr. 1" />. La 5 crea una constante sin valor, que en C++ no sirve para nada y está prohibida <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 4" />. En la 6, `new` es una palabra de C++.
 
 Las que más se fallan son la 4 y la 7. Con C17 las dos eran errores, las llaves vacías y el parámetro sin nombre, y mucha gente las recuerda así.
 
@@ -453,7 +608,7 @@ Los comentarios con `//` venían de C++, y C los adoptó en C99.
 
 <Solucion>
 
-En C89, `//` no empieza ningún comentario. El compilador ve una barra, después un comentario entre `/*` y `*/`, y después un 3. Divide 12 entre 3.
+En C89, `//` no empieza ningún comentario, así que el compilador ve una barra, después un comentario entre `/*` y `*/` y después un 3, y divide 12 entre 3.
 
 <Salida ejemplo="c-frente-a-cpp/dos-barras" paso="c89" />
 
@@ -469,7 +624,7 @@ La diferencia existió entre C y C++ hasta 1999. Hoy está entre dos ediciones d
 
 <Ejercicio id="cabecera-de-sonido" titulo="Una cabecera para una biblioteca de sonido" tipo="codigo">
 
-Escribe la cabecera de una biblioteca de C con dos funciones. `mezclar` suma un array de `float` a otro, y promete con `restrict` que no se pisan. `nombre_de_onda` recibe un `enum` con dos tipos de onda y devuelve un texto. Se tiene que poder incluir desde C y desde C++ con `-pedantic-errors`. Comprueba con `nm` que los nombres coinciden.
+Escribe la cabecera de una biblioteca de C con dos funciones. `mezclar` suma un array de `float` a otro y promete con `restrict` que no se pisan, y `nombre_de_onda` recibe un `enum` con dos tipos de onda y devuelve un texto. Se tiene que poder incluir desde C y desde C++ con `-pedantic-errors`. Comprueba con `nm` que los nombres coinciden.
 
 <Pista>
 
@@ -487,7 +642,7 @@ La macro se elige en el mismo `#ifdef` que abre el bloque. El `typedef` deja esc
 
 Las dos primeras líneas son de la biblioteca, con una `T` de función definida. Las otras dos, de un programa de C++ que las usa.
 
-Un fallo corriente es llamar a los parámetros `new` y `old`, que en C no molestan a nadie. Otro es dejar la `}` fuera de su `#ifdef`. En C aparece un error que señala una llave al final de la cabecera.
+Un fallo corriente es llamar a los parámetros `new` y `old`, que en C no molestan a nadie. Otro es dejar la `}` fuera de su `#ifdef`, y entonces en C aparece un error que señala una llave al final de la cabecera.
 
 </Solucion>
 
@@ -495,7 +650,7 @@ Un fallo corriente es llamar a los parámetros `new` y `old`, que en C no molest
 
 <Ejercicio id="molde-o-no" titulo="¿Pongo el molde en C?" tipo="codigo">
 
-En tu equipo se discute si en C hay que escribir `(int *)malloc(…)`. Alguien dice que protege. Compila estas dos funciones como C con todos los avisos y decide. Hay un error en las dos.
+En tu equipo se discute si en C hay que escribir `(int *)malloc(…)`, y alguien dice que protege. Estas dos funciones tienen el mismo error. Compílalas como C, con todos los avisos, y decide.
 
 <Codigo ejemplo="c-frente-a-cpp/molde-o-no" archivo="sin.c" resalta="4" />
 
@@ -513,11 +668,11 @@ Se pide el sitio de un `int` por altura y cada `double` necesita el doble. La fu
 
 <Salida ejemplo="c-frente-a-cpp/molde-o-no" paso="con" />
 
-Así que quien decía que protege tiene parte de razón. El molde dice en voz alta qué tipo creías que estabas pidiendo, y si no es el que se devuelve se nota. Pero protege de un error que se puede evitar del todo:
+Así que quien decía que protege tiene parte de razón, porque el molde dice en voz alta qué tipo creías que estabas pidiendo, y si no es el que se devuelve se nota. Pero protege de un error que se puede evitar del todo:
 
 <Codigo ejemplo="c-frente-a-cpp/molde-o-no" archivo="mejor.c" resalta="4" />
 
-Con `sizeof *todas` no hay ningún tipo que pueda no coincidir. En C, esta forma es la que da menos ocasiones de equivocarse. El molde queda para los archivos que se compilan también como C++.
+Con `sizeof *todas` no hay ningún tipo que pueda no coincidir, así que en C esta forma es la que da menos ocasiones de equivocarse, y el molde queda para los archivos que se compilan también como C++.
 
 Es posible que te den un motivo en contra del molde que ya no vale. En C89, si se olvidaba incluir `<stdlib.h>`, `malloc` se tomaba por una función que devolvía `int`, y el molde callaba el aviso. C99 prohibió llamar a una función sin declararla, y los dos compiladores de este libro lo rechazan en C23 con molde y sin él.
 

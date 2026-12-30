@@ -1,6 +1,6 @@
 import sys
 
-ANCHO = 64
+ANCHO = 48
 
 
 # region: dibujar

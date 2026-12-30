@@ -508,7 +508,7 @@ export function disco(isla: Diseno, { bloque, leyendo, numeros, reparto }: Lectu
       return caja(
         `${isla}-bloque-${String(i)}`,
         pieza,
-        enElDisco(isla, i, suyo ? 0.8 : 0),
+        enElDisco(isla, i, suyo ? 0.6 : 0),
         [BLOQUES.lado, BLOQUES.alto, BLOQUES.lado],
         colorDe(reparto === undefined ? 't' : reparto[i]),
         {

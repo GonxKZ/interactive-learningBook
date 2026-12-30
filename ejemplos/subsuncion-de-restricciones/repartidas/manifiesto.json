@@ -1,0 +1,32 @@
+{
+  "id": "subsuncion-de-restricciones/repartidas",
+  "titulo": "Una condición escrita en dos sitios",
+  "determinista": true,
+  "archivos": [
+    "repartidas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "repartidas",
+      "titulo": "Lo que escribe, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra repartidas.cpp -o repartidas && ./repartidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entero y corto\nentero"
+        }
+      }
+    },
+    {
+      "id": "repartidas-clang",
+      "titulo": "Lo que escribe, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra repartidas.cpp -o repartidas && ./repartidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entero y corto\nentero"
+        }
+      }
+    }
+  ]
+}

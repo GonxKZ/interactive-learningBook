@@ -1,0 +1,1129 @@
+/*
+ * El taller de L en dos páginas del libro: el programa con su caja y, enfrente, lo que ha dado el trozo elegido en cada
+ * etapa. Todo mide lo mismo pase lo que pase: al escribir, al cambiar de programa o al abrir una etapa, nada se mueve de
+ * sitio. Las medidas van en letras, así que crecen con la página.
+ * El acento es para los datos: las partículas, lo que valen las cosas, lo elegido y lo que ha cambiado.
+ */
+@layer componentes {
+  estratos-taller {
+    display: block;
+  }
+
+  .tl {
+    --interfaz: max(0.75rem, calc(0.79 * var(--cuerpo-prosa)));
+    --letra: max(0.6875rem, calc(0.71 * var(--cuerpo-prosa)));
+    --menuda: max(0.6875rem, calc(0.67 * var(--cuerpo-prosa)));
+    --alto-de-taller: 44rem;
+    font-family: var(--letra-interfaz);
+    font-size: var(--interfaz);
+    line-height: 1.38;
+    color: var(--tinta);
+
+    & *,
+    & *::before,
+    & *::after {
+      box-sizing: border-box;
+    }
+    & code,
+    & pre,
+    & textarea {
+      font-family: var(--letra-codigo);
+      font-variant-ligatures: none;
+    }
+    & code {
+      /* Dentro de una frase que se toca, el subrayado sigue también por debajo del código. */
+      display: inline;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: 0.93em;
+      line-height: inherit;
+    }
+    & p,
+    & ol,
+    & ul {
+      margin: 0;
+      padding: 0;
+      text-align: start;
+      text-indent: 0;
+      list-style: none;
+      hyphens: none;
+    }
+    & li {
+      margin: 0;
+      padding: 0;
+    }
+    & li::before {
+      content: none;
+    }
+    & button {
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+    & button:disabled {
+      cursor: default;
+    }
+    & :focus-visible {
+      outline: 2px solid var(--foco);
+      outline-offset: 2px;
+    }
+  }
+  .tl-oculto {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* — Las páginas ———————————————————————————————————————————————————————————— */
+
+  .tl-pagina {
+    container: pagina-de-taller / size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.75em;
+    block-size: var(--alto-de-taller);
+    break-inside: avoid;
+  }
+  .tl-pagina--hojas {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0;
+  }
+  .tl-pagina + .tl-pagina {
+    margin-block-start: 2rem;
+  }
+  .tl-media {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  /* En el libro, cada una es una página. La primera empieza siempre en la izquierda (en-su-pliego.ts). */
+  html[data-js] .paginas > estratos-taller {
+    margin-block: 0;
+    break-before: column;
+    break-after: column;
+
+    & .tl {
+      --alto-de-taller: calc(var(--alto-hoja) - var(--arriba) - 1.75rem);
+    }
+    & .tl-pagina + .tl-pagina {
+      margin-block-start: 0;
+      break-before: column;
+    }
+  }
+  /* En las páginas más bajas no caben dos cosas a la vez: cada media va en la suya. */
+  @media (max-height: 32rem), (max-width: 23rem) and (max-height: 37rem) {
+    html[data-js] .paginas > estratos-taller {
+      & .tl-pagina {
+        display: block;
+        block-size: auto;
+        container-type: normal;
+        break-inside: auto;
+      }
+      & .tl-media {
+        container: pagina-de-taller / size;
+        block-size: var(--alto-de-taller);
+        break-inside: avoid;
+      }
+      & .tl-media + .tl-media {
+        break-before: column;
+      }
+      & .tl-caja {
+        --lado: min(100cqb - 6px, 52cqi);
+      }
+    }
+    /* Y si además es estrecha, la caja va encima de sus mandos. */
+    @container pagina-de-taller (max-aspect-ratio: 3/4) {
+      html[data-js] .paginas > estratos-taller .tl-caja {
+        --lado: min(100cqi - 6px, 100cqb - 17.5em);
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+      }
+      html[data-js] .paginas > estratos-taller .tl-marco {
+        inline-size: var(--lado);
+      }
+      html[data-js] .paginas > estratos-taller .tl-ficha {
+        inline-size: 100%;
+      }
+    }
+  }
+
+  /* — Los programas, en lengüetas que asoman por encima de la hoja ————————————— */
+
+  .tl-lenguetas {
+    display: flex;
+    flex: none;
+    gap: 0.35em;
+    padding-inline: 0.75em;
+
+    & button {
+      display: block;
+      padding: 0.2em 0.7em 0.35em;
+      border: var(--trazo) solid var(--linea);
+      border-block-end: 0;
+      border-radius: 0.5em 0.5em 0 0;
+      background: var(--papel-hundido);
+      color: var(--tinta-secundaria);
+      white-space: nowrap;
+      transform: translateY(0.2em);
+      transition: transform var(--cambio);
+    }
+    & button:hover {
+      transform: translateY(0.08em);
+    }
+    & button[aria-pressed='true'] {
+      background: var(--papel-elevado);
+      color: var(--tinta);
+      transform: none;
+    }
+  }
+
+  /* — El listado ————————————————————————————————————————————————————————————— */
+
+  .tl-listado {
+    position: relative;
+    display: grid;
+    flex: 1 1 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-block-size: 0;
+    padding-block-start: 0.5em;
+    border: var(--trazo) solid var(--linea);
+    background: var(--papel-elevado);
+  }
+  .tl-ventana {
+    --alto: round(1.42 * var(--letra), 1px);
+    /* Un número entero de renglones: así no asoma medio. */
+    block-size: round(down, 100%, var(--alto));
+    line-height: var(--alto);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .tl-papel {
+    position: relative;
+    min-block-size: 100%;
+  }
+  .tl-impreso,
+  .tl-campo {
+    --numeros: 2.6em;
+    --valores: 7.6em;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0 var(--valores) 0 var(--numeros);
+    border: 0;
+    background: none;
+    font-size: var(--letra);
+    line-height: var(--alto);
+    letter-spacing: 0;
+    tab-size: 4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .tl .tl-impreso {
+    overflow: visible;
+    counter-reset: renglon;
+  }
+  .tl-campo {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    resize: none;
+    overflow: hidden;
+    color: transparent;
+    caret-color: var(--tinta);
+
+    &::selection {
+      background: color-mix(in oklab, var(--acento) 25%, transparent);
+      color: transparent;
+    }
+    &:focus-visible {
+      outline: none;
+    }
+  }
+  .tl-listado:has(.tl-campo:focus-visible) {
+    outline: 2px solid var(--foco);
+    outline-offset: 2px;
+  }
+  .tl-renglon {
+    position: relative;
+    display: block;
+    min-block-size: var(--alto);
+    counter-increment: renglon;
+
+    &::before {
+      content: counter(renglon);
+      position: absolute;
+      inset-inline-start: calc(-1 * var(--numeros));
+      inline-size: calc(var(--numeros) - 0.8em);
+      color: var(--tinta-tenue);
+      text-align: end;
+    }
+  }
+  .tl-palabra {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+  .tl-valor,
+  .tl-dato,
+  .tl-despues {
+    color: var(--acento);
+    font-family: var(--letra-codigo);
+    font-variant-numeric: tabular-nums;
+  }
+  .tl-comentario,
+  .tl-texto {
+    color: var(--tinta-secundaria);
+  }
+  .tl-comentario {
+    font-style: italic;
+  }
+  .tl-renglon > .tl-valor {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(0.5em - var(--valores));
+    max-inline-size: calc(var(--valores) - 1em);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Un valor escrito en el programa va en tinta: solo es dato lo que ha salido al ejecutar. */
+  .tl-renglon > .tl-valor:not(:last-child) {
+    position: static;
+    max-inline-size: none;
+    color: inherit;
+    white-space: inherit;
+  }
+  .tl-elegido:is(span) {
+    background: var(--acento-suave);
+  }
+  .tl-nueva {
+    box-shadow: inset 0 -1.5px var(--acento);
+  }
+  .tl-senalado {
+    background: color-mix(in oklab, var(--acento) 30%, transparent);
+  }
+  .tl-sin-pasar {
+    color: var(--tinta-tenue);
+    font-weight: var(--peso-normal);
+  }
+  .tl-error {
+    text-decoration: underline wavy var(--tinta) 1.5px;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.2em;
+  }
+  .tl-hueco::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0;
+    block-size: 1em;
+    margin-inline: -1px;
+    border-inline-start: 2px solid var(--tinta);
+    vertical-align: text-bottom;
+  }
+
+  /* Pasar de hoja dentro de una tira: la esquina levantada dice que hay más. */
+  .tl-folio {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    color: var(--tinta-secundaria);
+    font-size: var(--menuda);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .tl .tl-pasa {
+    position: relative;
+    inline-size: 2rem;
+    block-size: 1.5rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: calc(50% - 0.25em) auto auto calc(50% - 0.25em);
+      inline-size: 0.5em;
+      block-size: 0.5em;
+      border: solid var(--tinta-secundaria);
+      border-width: 0 0 1.5px 1.5px;
+      transform: rotate(45deg);
+    }
+    &.tl-pasa--sigue::before {
+      transform: rotate(-135deg);
+    }
+    &:disabled {
+      visibility: hidden;
+    }
+  }
+
+  /* — Lo que propone y lo que ha pasado ——————————————————————————————————————— */
+
+  /* Mide siempre lo mismo. En una columna que da la vuelta, el último párrafo se ve entero o no se ve. */
+  .tl-dice {
+    display: flex;
+    flex: none;
+    flex-flow: column wrap;
+    row-gap: 0.3em;
+    block-size: calc(5 * 1.38em + 0.3em);
+    margin-block-start: 0.6em;
+    overflow: clip;
+
+    & > p {
+      inline-size: 100%;
+    }
+  }
+  .tl :is(.tl-que-ha-pasado, .tl-como-se-usa) {
+    color: var(--tinta-secundaria);
+  }
+  .tl-donde {
+    color: var(--tinta-tenue);
+  }
+  /* Lo que se toca dentro de una frase va subrayado, como en el resto del libro. */
+  .tl .tl-toca {
+    text-decoration: underline var(--acento);
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      text-decoration-thickness: var(--trazo-firme);
+    }
+    &[aria-pressed='true'] {
+      margin-inline: -0.15em;
+      padding-inline: 0.15em;
+      background: var(--acento-suave);
+      text-decoration: none;
+    }
+  }
+
+  /* — La caja ———————————————————————————————————————————————————————————————— */
+
+  .tl-caja {
+    --lado: min(37cqb, 52cqi);
+    display: grid;
+    grid-template-columns: var(--lado) minmax(0, 1fr);
+    gap: 1em;
+    padding: 3px;
+  }
+  .tl-marco {
+    position: relative;
+    aspect-ratio: 1;
+    border: var(--trazo) solid var(--linea-firme);
+    outline: var(--trazo) solid var(--linea);
+    outline-offset: 2px;
+  }
+  .tl-lienzo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    /* De aquí salen los colores con los que se pinta. */
+    border: 0 solid var(--tinta);
+    background: var(--papel);
+    color: var(--acento);
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+  .tl-grabado {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--papel);
+    overflow: hidden;
+    pointer-events: none;
+
+    & path {
+      fill: none;
+      stroke: var(--tinta-secundaria);
+      stroke-width: 0.35;
+    }
+    & circle {
+      fill: var(--acento);
+    }
+    &[data-tapado='true'] {
+      visibility: hidden;
+    }
+  }
+  .tl-ficha {
+    display: grid;
+    align-content: space-between;
+    gap: 0.25em;
+    min-inline-size: 0;
+  }
+  .tl-mandos {
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+
+    & > p {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 1em;
+    }
+  }
+  .tl-rueda {
+    flex: none;
+    inline-size: 2.4em;
+    block-size: 2.4em;
+
+    & svg {
+      display: block;
+      fill: none;
+      stroke: var(--tinta);
+      stroke-width: 1.4;
+    }
+    & circle {
+      fill: var(--papel-elevado);
+      stroke-dasharray: 1.2 2.727;
+      stroke-width: 2;
+    }
+    & .tl-aguja {
+      stroke-linecap: round;
+      stroke-width: 1.8;
+    }
+    &[aria-pressed='true'] .tl-aguja {
+      stroke: var(--acento);
+      animation: tl-gira 2s linear infinite;
+    }
+  }
+  @keyframes tl-gira {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  .tl .tl-paso {
+    padding-block: 0.2em;
+    text-decoration: underline var(--linea-firme);
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.25em;
+
+    &:hover:not(:disabled) {
+      text-decoration-color: var(--acento);
+    }
+    &:disabled {
+      color: var(--tinta-tenue);
+      text-decoration: none;
+    }
+  }
+  .tl-cuantas {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 3.2em;
+    align-items: center;
+    gap: 0.75em;
+
+    & output {
+      color: var(--tinta);
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+    }
+    /* Una regla impresa con cuatro marcas y una pinza que corre por ella. */
+    & input {
+      appearance: none;
+      inline-size: 100%;
+      block-size: 1.75rem;
+      margin: 0;
+      background:
+        repeating-linear-gradient(
+            90deg,
+            var(--linea-firme) 0 1px,
+            transparent 1px calc((100% - 0.35rem - 1px) / 3)
+          )
+          0.35rem 50% / calc(100% - 0.35rem) 0.6rem no-repeat,
+        linear-gradient(var(--linea-firme) 0 0) 50% / calc(100% - 0.7rem) 1px no-repeat;
+      cursor: pointer;
+
+      &::-webkit-slider-thumb {
+        appearance: none;
+        inline-size: 0.7rem;
+        block-size: 1.2rem;
+        border: var(--trazo) solid var(--tinta);
+        border-radius: 1px;
+        background: var(--papel-elevado);
+      }
+      &::-moz-range-thumb {
+        inline-size: 0.7rem;
+        block-size: 1.2rem;
+        border: var(--trazo) solid var(--tinta);
+        border-radius: 1px;
+        background: var(--papel-elevado);
+      }
+    }
+  }
+  .tl-datos {
+    inline-size: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font: inherit;
+
+    & caption {
+      padding-block-end: 0.2em;
+      text-align: start;
+      font: inherit;
+      color: inherit;
+    }
+    & caption input {
+      inline-size: 4.5em;
+      padding: 0 0.2em;
+      border: 0;
+      border-block-end: var(--trazo) dotted var(--linea-firme);
+      background: none;
+      color: var(--tinta);
+      font: inherit;
+      font-weight: var(--peso-fuerte);
+    }
+    & th,
+    & td {
+      padding: 0.08em 0.4em 0.08em 0;
+      border: 0;
+      border-block-start: var(--trazo) solid var(--linea);
+      background: none;
+      font-family: var(--letra-codigo);
+      font-size: var(--letra);
+      font-weight: var(--peso-normal);
+      text-align: end;
+      white-space: nowrap;
+    }
+    & th {
+      inline-size: 3em;
+      color: var(--tinta-secundaria);
+      text-align: start;
+    }
+    & td {
+      inline-size: 50%;
+    }
+  }
+
+  /* — El trozo elegido ———————————————————————————————————————————————————————— */
+
+  .tl-elegido:is(p) {
+    block-size: 1.95em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    & code {
+      padding: 0.15em 0.4em;
+      background: var(--acento-suave);
+      font-size: 1.12em;
+    }
+  }
+  .tl .tl-nota {
+    block-size: calc(2 * 1.38em);
+    margin-block-end: 0.4em;
+    overflow: clip;
+    color: var(--tinta-secundaria);
+
+    & > .tl-senalada {
+      color: var(--tinta);
+    }
+    & b {
+      font-weight: var(--peso-normal);
+    }
+  }
+
+  /* Un hilo cose todas las etapas, con un nudo en cada una. Donde el trozo no da nada propio, el nudo va hueco. */
+  .tl-tira,
+  .tl-etapa {
+    --hilo: 0.35em;
+    position: relative;
+    padding-inline-start: 1.35em;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: var(--hilo);
+      border-inline-start: 1.5px solid var(--acento);
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 0.62em;
+      inset-inline-start: calc(var(--hilo) + 0.75px - 0.22em);
+      inline-size: 0.44em;
+      block-size: 0.44em;
+      border: 1.5px solid var(--acento);
+      border-radius: 50%;
+      background: var(--acento);
+    }
+    &[data-ajena='true']::after {
+      background: var(--papel);
+    }
+  }
+  .tl-tira:first-of-type::before {
+    inset-block-start: 0.8em;
+  }
+  .tl-etapa:last-child:not([data-abierta='true'])::before {
+    inset-block-end: auto;
+    block-size: 0.8em;
+  }
+  .tl-tira {
+    display: grid;
+    flex: none;
+    /* La última es de lo que ha cambiado, y está aunque no haya nada que decir: así no se corre el dibujo. */
+    grid-template-columns: 5.2em minmax(0, 1fr) 3.4em;
+    padding-block-end: 0.4em;
+  }
+  .tl-titulo {
+    font-weight: var(--peso-fuerte);
+  }
+  /* Todas a la derecha: de arriba abajo se lee en qué etapas ha cambiado algo. */
+  .tl .tl-cambia {
+    color: var(--tinta-tenue);
+    font-size: var(--menuda);
+    line-height: calc(1.38 * var(--interfaz));
+    text-align: end;
+
+    &[data-cambia='true'] {
+      color: var(--acento);
+      font-weight: var(--peso-fuerte);
+    }
+  }
+  .tl-hoja {
+    min-inline-size: 0;
+  }
+
+  .tl-fichas {
+    display: flex;
+    gap: 0.3em;
+    block-size: 1.65em;
+    white-space: nowrap;
+  }
+  .tl .tl-ficha-de-l {
+    min-inline-size: 1.7em;
+    padding-inline: 0.35em;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    font-size: var(--letra);
+    line-height: 1.65;
+    text-align: center;
+  }
+  .tl-siguen {
+    color: var(--tinta-secundaria);
+  }
+  .tl :is(.tl-ficha-de-l, .tl-pieza, .tl-linea)[data-encendida='true'] {
+    background: var(--acento-suave);
+  }
+  .tl :is(.tl-ficha-de-l, .tl-pieza)[data-nueva='true'] {
+    border-color: var(--acento);
+    box-shadow: inset 0 -2px var(--acento);
+  }
+
+  /* El árbol: recortes de papel unidos por hilos. */
+  .tl-arbol {
+    /* Se abre lo justo: con dos piezas, de lado a lado de la página no se vería que van juntas. */
+    inline-size: min(100%, calc(var(--letras) * 1.05 * var(--letra)));
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 0.95em;
+      overflow: visible;
+    }
+    & path {
+      fill: none;
+      stroke: var(--linea-firme);
+      stroke-width: 1.25;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+  .tl-piso {
+    position: relative;
+    block-size: 2.7em;
+  }
+  .tl .tl-pieza {
+    position: absolute;
+    display: grid;
+    justify-items: center;
+    min-inline-size: 1.9em;
+    padding: 0.05em 0.4em;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    font-size: var(--letra);
+    line-height: 1.32;
+    white-space: nowrap;
+    translate: -50% 0;
+
+    &[data-plegada='true'] {
+      border-block-end-width: 3px;
+      border-block-end-style: double;
+    }
+    &:hover {
+      box-shadow: 0 0.35rem 0.5rem -0.35rem oklch(0 0 0 / 0.5);
+      translate: -50% -1px;
+    }
+    & > .tl-dato {
+      min-block-size: 1.32em;
+      font-size: max(0.6875rem, 0.92em);
+    }
+  }
+  /* De lo que lo contiene solo asoma el nombre, con el hilo que baja hasta el trozo. */
+  .tl-fuera:is(p) {
+    position: relative;
+    block-size: 1.95em;
+
+    & button {
+      position: absolute;
+      padding-block-end: 0.45em;
+      color: var(--tinta-secundaria);
+      white-space: nowrap;
+      translate: -50% 0;
+    }
+    & button::after {
+      content: '';
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-start: 50%;
+      block-size: 0.5em;
+      border-inline-start: 1.25px solid var(--linea-firme);
+    }
+    & button:hover {
+      color: var(--tinta);
+    }
+  }
+
+  /* — Las etapas que dejan instrucciones —————————————————————————————————————— */
+
+  .tl-etapa {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+
+    &[data-abierta='true'] {
+      flex: 1 1 0;
+      min-block-size: 0;
+    }
+    &[data-abierta='false'] > .tl-hoja {
+      display: none;
+    }
+  }
+  .tl-cabeza {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    min-inline-size: 0;
+  }
+  .tl .tl-abre {
+    display: flex;
+    flex: 1;
+    gap: 0.75em;
+    align-items: baseline;
+    min-inline-size: 0;
+    min-block-size: 1.5rem;
+    padding-block: 0.24em;
+  }
+  .tl-asoma {
+    flex: 1;
+    overflow: hidden;
+    color: var(--tinta-secundaria);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tl-etapa :is(.tl-titulo, .tl-cambia) {
+    flex: none;
+  }
+  /* Con más interlínea levantarían el renglón un píxel al aparecer. */
+  .tl-etapa :is(.tl-cambia, .tl-como-se-lee) {
+    line-height: 1.2;
+  }
+  .tl-como-se-lee {
+    overflow: hidden;
+    color: var(--tinta-tenue);
+    font-size: var(--menuda);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tl .tl-ajena {
+    padding-block-end: 0.4em;
+    color: var(--tinta-secundaria);
+  }
+  .tl-etapa > .tl-hoja {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    min-block-size: 0;
+
+    &:has(> .tl-ajena) {
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+  }
+  /* Las líneas van en columnas del alto de la hoja y se ve una cada vez: así ninguna queda partida. */
+  .tl-rollo {
+    min-block-size: 0;
+    overflow: clip;
+  }
+  .tl-lineas:is(ol) {
+    position: relative;
+    block-size: 100%;
+    columns: 1;
+    column-gap: 2rem;
+    column-fill: auto;
+    transform: translateX(calc(-1 * var(--pagina) * (100% + 2rem)));
+    transition: transform 260ms ease;
+
+    & > li {
+      break-inside: avoid;
+      border-block-start: var(--trazo) solid var(--linea);
+    }
+  }
+  .tl-etiqueta {
+    display: block;
+    padding-block-start: 0.2em;
+    color: var(--tinta-tenue);
+    font-family: var(--letra-codigo);
+    font-size: var(--menuda);
+  }
+  .tl .tl-linea {
+    display: grid;
+    grid-template-columns: minmax(0, 15.5em) minmax(0, 1fr);
+    column-gap: 1em;
+    inline-size: 100%;
+    padding: 0.16em 0.3em 0.22em;
+    line-height: 1.33;
+
+    /* Por dentro: lo que se sale de la hoja no se ve. */
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    & > code {
+      font-size: var(--letra);
+      padding-inline-start: 1.5em;
+      overflow-wrap: anywhere;
+      text-indent: -1.5em;
+      white-space: pre-wrap;
+    }
+    &[data-nueva='true'] {
+      box-shadow: inset 2px 0 var(--acento);
+    }
+  }
+  .tl-glosa {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    color: var(--tinta-secundaria);
+    font-size: var(--menuda);
+  }
+  .tl-sitio {
+    grid-column: 1;
+    padding-inline-start: 1.5em;
+    color: var(--tinta-tenue);
+    font-family: var(--letra-codigo);
+    font-size: var(--menuda);
+  }
+  /* Las de LLVM y las de tres direcciones son largas: lo que hacen va debajo. */
+  .tl :is([data-hoja='llvm'], [data-hoja='intermedio']) .tl-linea {
+    grid-template-columns: minmax(0, 1fr);
+
+    & > .tl-glosa {
+      grid-area: auto;
+      padding-inline-start: 1.4em;
+    }
+    & > code {
+      font-size: var(--menuda);
+    }
+  }
+
+  .tl [data-solo='estrecha'] {
+    display: none;
+  }
+
+  /* — Una página estrecha ———————————————————————————————————————————————————— */
+
+  @container pagina-de-taller (inline-size < 26rem) {
+    .tl-impreso,
+    .tl-campo {
+      --letra: 0.6875rem;
+      --numeros: 1.9em;
+      --valores: 0.3em;
+    }
+    .tl-ventana {
+      --letra: 0.6875rem;
+    }
+    .tl-renglon::before {
+      inline-size: calc(var(--numeros) - 0.5em);
+    }
+    /* El valor de cada renglón no cabe al lado: se lee al elegir el trozo, en la página siguiente. */
+    .tl-renglon > .tl-valor:last-child {
+      display: none;
+    }
+    .tl-lenguetas {
+      gap: 0.1em;
+      justify-content: space-between;
+      padding-inline: 0;
+      font-size: var(--menuda);
+
+      & button {
+        padding-inline: 0.36em;
+      }
+    }
+    .tl-dice {
+      block-size: calc(6 * 1.38em + 0.3em);
+    }
+    .tl-caja {
+      gap: 0.75em;
+    }
+    .tl-cuantas {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      & > input {
+        grid-area: 2 / 1 / auto / -1;
+        block-size: 1.5rem;
+      }
+    }
+    .tl-mandos > p {
+      column-gap: 0.7em;
+    }
+    .tl-datos .tl-despues {
+      display: none;
+    }
+    .tl .tl-nota {
+      block-size: calc(3 * 1.38em);
+    }
+    .tl-tira {
+      grid-template-columns: 3.7em minmax(0, 1fr) 3.3em;
+    }
+    .tl .tl-linea {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      & > .tl-glosa {
+        grid-area: 2 / 1 / auto / -1;
+        padding-inline-start: 1.4em;
+      }
+      & > .tl-sitio {
+        grid-area: 1 / 2;
+        padding: 0;
+      }
+    }
+    .tl [data-solo='ancha'] {
+      display: none;
+    }
+    .tl [data-solo='estrecha'] {
+      display: block;
+    }
+  }
+
+  /* En un teléfono alto la caja va más grande, con los mandos debajo. */
+  @container pagina-de-taller (inline-size < 26rem) and (block-size > 42rem) {
+    .tl-caja {
+      --lado: min(34cqb, 100cqi - 7.6em);
+    }
+    .tl-ficha {
+      display: contents;
+    }
+    .tl-mandos {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+    .tl-cuantas {
+      grid-row: 3;
+      grid-column: 1 / -1;
+      grid-template-columns: auto minmax(0, 1fr) 3.2em;
+
+      & > input {
+        grid-area: auto;
+      }
+    }
+    .tl-datos {
+      grid-row: 1;
+      grid-column: 2;
+      align-self: start;
+
+      & caption input {
+        inline-size: 2.4em;
+      }
+    }
+  }
+  @container pagina-de-taller (inline-size < 19rem) {
+    .tl-lenguetas button {
+      padding-inline: 0.2em;
+    }
+    .tl-dice {
+      block-size: calc(8 * 1.38em + 0.3em);
+    }
+    .tl .tl-nota {
+      block-size: calc(4 * 1.38em);
+    }
+    /* El dibujo no cabe al lado del nombre: va debajo. */
+    .tl-tira {
+      grid-template-columns: minmax(0, 1fr) 3.3em;
+
+      & > .tl-hoja {
+        grid-area: 2 / 1 / auto / -1;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl-lineas:is(ol) {
+      transition: none;
+    }
+    .tl .tl-aguja {
+      animation: none;
+    }
+  }
+
+  /* Donde no se puede tocar nada, se lee todo seguido y no se propone nada. */
+  @media print, (scripting: none) {
+    .tl .tl-pagina {
+      display: block;
+      block-size: auto;
+      container-type: inline-size;
+      break-inside: auto;
+    }
+    .tl .tl-ventana,
+    .tl .tl-dice,
+    .tl .tl-nota {
+      block-size: auto;
+    }
+    .tl .tl-listado,
+    .tl .tl-etapa[data-abierta] {
+      flex: none;
+
+      & > .tl-hoja {
+        display: block;
+      }
+    }
+    .tl .tl-lineas {
+      block-size: auto;
+      transform: none;
+    }
+    .tl .tl-caja {
+      --lado: 14rem;
+      margin-block: 1em;
+    }
+    /* De las lengüetas queda la del programa que se lee. */
+    .tl :is(.tl-propone, .tl-como-se-usa, .tl-mandos, .tl-cuantas, .tl-folio),
+    .tl-lenguetas > li:has([aria-pressed='false']) {
+      display: none;
+    }
+    .tl :is(.tl-media--programa, .tl-media--caja, .tl-tira, .tl-linea) {
+      break-inside: avoid;
+    }
+    .tl-cabeza {
+      break-after: avoid;
+    }
+  }
+
+  @media print {
+    .tl-campo,
+    .tl-lienzo {
+      display: none;
+    }
+    .tl-grabado[data-tapado='true'] {
+      visibility: visible;
+    }
+  }
+}

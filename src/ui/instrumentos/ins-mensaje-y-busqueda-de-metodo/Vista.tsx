@@ -29,7 +29,6 @@ import { Valores } from '../formas/Valores.tsx';
 import { alturaDe, ALTO, busquedasDe, CALLE, CARRETERA, CARRILES, PLANTAS, trazoDe } from './recorrido.ts';
 import type { Busqueda } from './recorrido.ts';
 import { Vehiculo } from './Vehiculo.tsx';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDeLosMensajes>;
 

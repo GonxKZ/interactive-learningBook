@@ -22,7 +22,8 @@
       inline-size: calc(2 * var(--ancho-hoja) - 2 * var(--blanco));
     }
 
-    html[data-js] .paginas > .otra-mitad {
+    /* Solo con el libro ya repartido. Antes ocuparía una página de la que luego se va, y habría que colocarlo dos veces. */
+    html[data-js] .paginas[data-compuesto] > .otra-mitad {
       display: block;
       /* Llena su página justa: con un margen de más, la siguiente saldría en blanco. */
       block-size: var(--caja-alto);

@@ -4,9 +4,11 @@
  *   montaje(estado)                   qué sólidos hay cuando está así
  *   REPOSO                            cómo está en el papel, antes de tocarla
  *   estadoDelPaso(recorrido, paso)    cómo está en cada paso de cada recorrido de `lamina.ts`, contados desde 0
+ *   alMirar(pieza)                    cómo se queda al tocar una pieza, si no es como en el papel
+ *   CONTAR[recorrido](números)        el recorrido entero con los números que ponga quien lee, si los puede cambiar
  *
- * El archivo lo comprueba al escribirse, con `satisfies EstadoDelPaso<Estado>`. La lámina que no cambia nunca exporta
- * solo `montaje`.
+ * El archivo lo comprueba al escribirse, con `satisfies EstadoDelPaso<Estado>` y `satisfies Contar<Estado>`. La lámina
+ * que no cambia nunca exporta solo `montaje`.
  *
  * Contar algo es verlo ocurrir, y mover la cámara no lo es. Si en un recorrido no cambia nada de un paso a otro, hay que
  * decir por qué en `SIN_CAMBIO`. Desde dónde se mira cada paso no va aquí: va en `guion.ts`. Todo esto se comprueba con
@@ -17,12 +19,50 @@
  * encendidas conducen o guardan un 1. `LA_LUZ_ES` dice cuáles y qué quiere decir, y en esas cuenta. Todo eso lo mira
  * `relatos.prueba.ts`.
  */
-import type { PasoDeRecorrido, Recorrido } from '../anatomia/anatomia.ts';
+import type { Entrada, PasoDeRecorrido, Recorrido } from '../anatomia/anatomia.ts';
+import type { IdPieza } from '../compartido/identificadores.ts';
 import { dicenLoMismo } from './igual.ts';
 import { niveles } from './montaje.ts';
 import type { Montaje, Solido } from './montaje.ts';
 
 export type EstadoDelPaso<Estado> = (recorrido: string, paso: number) => Estado;
+
+/** Un paso de un recorrido: de qué pieza se habla, qué se dice y cómo está el dibujo. */
+export type PasoContado<Estado> = PasoDeRecorrido & { readonly estado: Estado };
+
+/** Un recorrido entero. Los pasos y el dibujo salen juntos, así que lo que se lee es lo que se ve. */
+export interface Contado<Estado> {
+  readonly titulo: string;
+  readonly pasos: readonly [PasoContado<Estado>, PasoContado<Estado>, ...PasoContado<Estado>[]];
+}
+
+/** Por el nombre de cada recorrido con entradas, quien lo cuenta con los números que se le den. */
+export type Contar<Estado> = Readonly<Record<string, (con: never) => Contado<Estado>>>;
+
+/** Los números que ha puesto quien lee, por el nombre de su entrada. */
+export type Puestos = Readonly<Record<string, number>>;
+
+/** Los números con los que se cuenta un recorrido mientras nadie los cambie. */
+export const losDelLibro = (entradas: readonly Entrada[]): Puestos =>
+  Object.fromEntries(entradas.map(({ id, alEmpezar }) => [id, alEmpezar]));
+
+/** Todas las maneras de poner cada número en uno de sus dos límites o en el del libro. */
+export const enLosLimites = (entradas: readonly Entrada[]): readonly Puestos[] =>
+  entradas.reduce<readonly Puestos[]>(
+    (hechas, { id, desde, hasta, alEmpezar }) =>
+      hechas.flatMap((con) =>
+        [...new Set([desde, alEmpezar, hasta])].map((numero) => ({ ...con, [id]: numero })),
+      ),
+    [{}],
+  );
+
+/** Un recorrido contado, como va en `lamina.ts`: lo que se dice, sin el dibujo. */
+export function comoRecorrido(
+  id: string,
+  { titulo, pasos: [uno, otro, ...mas] }: Contado<unknown>,
+): Recorrido {
+  return { id, titulo, pasos: [loQueDice(uno), loQueDice(otro), ...mas.map(loQueDice)] };
+}
 
 /** Por qué no cambia nada en un recorrido, por su nombre, o en uno de sus pasos: `leer/3`. */
 export type SinCambio = Readonly<Record<string, string>>;
@@ -43,16 +83,43 @@ const esMontaje = (algo: unknown): algo is Montaje =>
   Array.isArray(algo['solidos']) &&
   esObjeto(algo['pose']);
 
+/** Un recorrido contado con otros números. */
+export interface OtraCuenta {
+  readonly titulo: string;
+  readonly pasos: readonly PasoDeRecorrido[];
+  /** Cómo queda el dibujo en cada paso. Se monta al pedirlo: hacerlos todos a la vez se nota al cambiar un número. */
+  readonly enElPaso: (paso: number) => Montaje;
+}
+
 /** Un montaje ya leído: cómo está en el papel y en cada paso. */
 export interface MontajeLeido {
   readonly enReposo: Montaje;
   /** El mismo paso da siempre el mismo objeto: el motor no recorre dos veces una lista de sólidos que ya tiene. */
   readonly enElPaso: (recorrido: string, paso: number) => Montaje;
+  /** Cómo se queda al tocar una pieza. Si falta, como en el papel. */
+  readonly alMirar?: (pieza: IdPieza) => Montaje;
+  /** Por el nombre de cada recorrido en el que se pueden cambiar los números, quien lo cuenta con otros. */
+  readonly contar?: Readonly<Record<string, (con: Puestos) => OtraCuenta>>;
 }
+
+const esPasoContado = (algo: unknown): algo is PasoContado<unknown> =>
+  esObjeto(algo) &&
+  typeof algo['pieza'] === 'string' &&
+  typeof algo['texto'] === 'string' &&
+  algo['estado'] !== undefined;
+
+const esContado = (algo: unknown): algo is Contado<unknown> =>
+  esObjeto(algo) &&
+  typeof algo['titulo'] === 'string' &&
+  Array.isArray(algo['pasos']) &&
+  algo['pasos'].every(esPasoContado);
+
+/** Lo que se dice en un paso, sin el dibujo. */
+const loQueDice = ({ estado: _, ...dice }: PasoContado<unknown>): PasoDeRecorrido => dice;
 
 /** Lee lo que exporta un `montaje.ts`. Si no cumple, el error dice qué le falta. */
 export function leerMontaje(modulo: Exportado): MontajeLeido {
-  const { montaje, REPOSO, estadoDelPaso } = modulo;
+  const { montaje, REPOSO, estadoDelPaso, alMirar, CONTAR } = modulo;
   const comprobado = (algo: unknown, cuando: string): Montaje => {
     if (!esMontaje(algo)) throw new TypeError(`\`montaje\` no da un montaje ${cuando}`);
     return algo;
@@ -68,15 +135,48 @@ export function leerMontaje(modulo: Exportado): MontajeLeido {
   if (REPOSO === undefined) throw new TypeError('No exporta `REPOSO`, el estado en el que está en el papel');
   if (!esFuncion(estadoDelPaso))
     throw new TypeError('No exporta `estadoDelPaso(recorrido, paso)`, el estado de cada paso');
+  if (alMirar !== undefined && !esFuncion(alMirar))
+    throw new TypeError('`alMirar` es una función: de una pieza, el estado en el que se queda al tocarla');
+  if (CONTAR !== undefined && !esObjeto(CONTAR))
+    throw new TypeError('`CONTAR` es un objeto con una función por recorrido');
   const hechos = new Map<string, Montaje>();
+  const unaVez = (cual: string, estado: () => unknown): Montaje => {
+    const hecho = hechos.get(cual) ?? comprobado(montaje(estado()), cual);
+    hechos.set(cual, hecho);
+    return hecho;
+  };
+  const conOtros =
+    (recorrido: string, cuenta: unknown) =>
+    (con: Puestos): OtraCuenta => {
+      const cual = `«${recorrido}» con ${JSON.stringify(con)}`;
+      const contado = esFuncion(cuenta) ? cuenta(con) : undefined;
+      if (!esContado(contado)) throw new TypeError(`\`CONTAR\` no dice el título y los pasos de ${cual}`);
+      const { titulo, pasos } = contado;
+      const montados = new Map<number, Montaje>();
+      return {
+        titulo,
+        pasos: pasos.map(loQueDice),
+        enElPaso: (paso) => {
+          const hecho =
+            montados.get(paso) ??
+            comprobado(montaje(suPaso(pasos, paso).estado), `en el paso ${String(paso + 1)} de ${cual}`);
+          montados.set(paso, hecho);
+          return hecho;
+        },
+      };
+    };
   return {
     enReposo: comprobado(montaje(REPOSO), 'en `REPOSO`'),
-    enElPaso: (recorrido, paso) => {
-      const cual = `en el paso ${String(paso + 1)} de «${recorrido}»`;
-      const hecho = hechos.get(cual) ?? comprobado(montaje(estadoDelPaso(recorrido, paso)), cual);
-      hechos.set(cual, hecho);
-      return hecho;
-    },
+    enElPaso: (recorrido, paso) =>
+      unaVez(`en el paso ${String(paso + 1)} de «${recorrido}»`, () => estadoDelPaso(recorrido, paso)),
+    ...(alMirar !== undefined && {
+      alMirar: (pieza: IdPieza) => unaVez(`al mirar «${pieza}»`, () => alMirar(pieza)),
+    }),
+    ...(CONTAR !== undefined && {
+      contar: Object.fromEntries(
+        Object.entries(CONTAR).map(([recorrido, cuenta]) => [recorrido, conOtros(recorrido, cuenta)]),
+      ),
+    }),
   };
 }
 
@@ -126,6 +226,9 @@ const loQueHay = (
   solidos: solidos.map(decir),
   dentro: dentro === undefined ? undefined : { ...dentro, montaje: loQueHay(dentro.montaje, decir) },
 });
+
+/** Lo que se ve, puesto en un texto: así se comparan dos montajes. */
+const comoSeVe = (montaje: Montaje): string => JSON.stringify(loQueHay(montaje, loQueSeVeDe));
 
 const tablaDe = (modulo: Exportado, nombre: 'SIN_CAMBIO' | 'LA_LUZ_ES'): Exportado => {
   const tabla = modulo[nombre];
@@ -178,8 +281,63 @@ function dibuja({ enElPaso }: MontajeLeido, recorrido: string, paso: number): bo
   }
 }
 
-/** Lo que le falta a un montaje para poder contar los recorridos de su lámina, en frases que dicen qué hacer. */
-export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recorrido[]): readonly string[] {
+/** Lo que falla en un recorrido contado con otros números. Tiene que servir igual que los que están escritos. */
+function defectosDeOtraCuenta(id: string, con: Puestos, { pasos, enElPaso }: OtraCuenta): readonly string[] {
+  const cual = `En «${id}» con ${JSON.stringify(con)}`;
+  const montajes = pasos.map((_, paso) => enElPaso(paso));
+  return [
+    ...(pasos.length < 2 ? [`${cual} hay menos de dos pasos`] : []),
+    ...(new Set(montajes.map(comoSeVe)).size < 2 ? [`${cual} no cambia nada de un paso a otro`] : []),
+    ...[...new Set(montajes.flatMap(repetidos))].map(
+      (nombre) => `${cual} hay dos sólidos que se llaman «${nombre}»`,
+    ),
+  ];
+}
+
+/** Lo que falta para poder contar un recorrido con otros números, y que con los del libro salga lo del libro. */
+function defectosDeContar(
+  { contar = {}, enElPaso }: MontajeLeido,
+  { id, titulo, pasos, entradas }: Recorrido,
+): readonly string[] {
+  const suya = contar[id];
+  if (entradas === undefined)
+    return suya === undefined ? [] : [`\`CONTAR\` cuenta «${id}», que en \`lamina.ts\` no tiene entradas`];
+  if (suya === undefined)
+    return [`En «${id}» se pueden cambiar los números, y \`CONTAR\` no dice cómo se cuenta`];
+  const conLosDelLibro = suya(losDelLibro(entradas));
+  const [suyos, delLibro] = [
+    conLosDelLibro.pasos.map((_, paso) => comoSeVe(conLosDelLibro.enElPaso(paso))),
+    pasos.map((_, paso) => comoSeVe(enElPaso(id, paso))),
+  ];
+  return [
+    ...(JSON.stringify([conLosDelLibro.titulo, conLosDelLibro.pasos]) === JSON.stringify([titulo, pasos])
+      ? []
+      : [`En «${id}», \`CONTAR\` con los números del libro no dice lo mismo que \`lamina.ts\``]),
+    ...(JSON.stringify(suyos) === JSON.stringify(delLibro)
+      ? []
+      : [`En «${id}», \`CONTAR\` con los números del libro no dibuja lo mismo que \`estadoDelPaso\``]),
+    ...enLosLimites(entradas).flatMap((con) => defectosDeOtraCuenta(id, con, suya(con))),
+  ];
+}
+
+/** Lo que falla, o el error que da al buscarlo. */
+function loQueFalla(buscar: () => readonly string[]): readonly string[] {
+  try {
+    return buscar();
+  } catch (error) {
+    return [elError(error)];
+  }
+}
+
+/**
+ * Lo que le falta a un montaje para poder contar los recorridos de su lámina, y para que se puedan tocar sus piezas, en
+ * frases que dicen qué hacer.
+ */
+export function defectosDelMontaje(
+  modulo: Exportado,
+  recorridos: readonly Recorrido[],
+  piezas: readonly IdPieza[] = [],
+): readonly string[] {
   let leido: MontajeLeido;
   try {
     leido = leerMontaje(modulo);
@@ -205,7 +363,7 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
         const dibujo = leido.enElPaso(id, paso);
         for (const nombre of repetidos(dibujo)) conDosIguales.add(nombre);
         for (const { solidos } of niveles(dibujo)) for (const { pieza } of solidos) dibujadas.add(pieza);
-        dibujos.push(JSON.stringify(loQueHay(dibujo, loQueSeVeDe)));
+        dibujos.push(comoSeVe(dibujo));
       }
     } catch (error) {
       defectos.push(elError(error));
@@ -235,6 +393,19 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
     if (!dibujadas.has(pieza)) defectos.push(`\`LA_LUZ_ES\` habla de «${pieza}», que no está en el dibujo`);
     if (!esMotivo(motivo)) defectos.push(`\`LA_LUZ_ES\` no dice qué es la luz de «${pieza}»`);
   }
+  for (const recorrido of recorridos) defectos.push(...loQueFalla(() => defectosDeContar(leido, recorrido)));
+  for (const nombre of Object.keys(leido.contar ?? {}))
+    if (!recorridos.some(({ id }) => id === nombre))
+      defectos.push(`\`CONTAR\` cuenta «${nombre}», que no es ningún recorrido`);
+  const { alMirar } = leido;
+  if (alMirar !== undefined)
+    for (const pieza of piezas)
+      defectos.push(
+        ...loQueFalla(() => {
+          for (const nombre of repetidos(alMirar(pieza))) conDosIguales.add(nombre);
+          return [];
+        }),
+      );
   return [...defectos, ...[...conDosIguales].map((nombre) => `Hay dos sólidos que se llaman «${nombre}»`)];
 }
 

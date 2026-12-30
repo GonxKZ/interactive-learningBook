@@ -5,8 +5,10 @@
  * en cualquier momento, también a mitad de otro viaje. Por eso un viaje no va de una parada a la siguiente: va de lo
  * que se está viendo a donde se quiera ir. Todo es función del tiempo, y grabar un vídeo es pedir instantes.
  */
+import type { PasoDeRecorrido } from '../anatomia/anatomia.ts';
 import type { IdPieza } from '../compartido/identificadores.ts';
 import { suma } from '../montaje/algebra.ts';
+import type { Puestos } from '../montaje/contrato.ts';
 import type { Montaje, Pose, V3 } from '../montaje/montaje.ts';
 import { desdeDondeSeLee, LEGIBLE } from './legible.ts';
 import type { Acercarse } from './legible.ts';
@@ -174,8 +176,18 @@ export interface Trazado {
 export interface Guion extends Trazado {
   /** Desde dónde está grabada la estampa, a lo ancho del libro y en una página estrecha. */
   readonly reposo: { readonly ancho: Pose; readonly estrecho: Pose };
+  /** Cómo está en el papel, si no es como en la primera parada. Así se despega y así vuelve. */
+  readonly enElPapel?: Montaje;
   /** Por el nombre de su recorrido, con una parada para cada uno de sus pasos. */
   readonly casos: Readonly<Record<string, Trazado>>;
+  /** De los casos en los que quien lee puede cambiar los números, quien los cuenta con otros. */
+  readonly contar?: Readonly<Record<string, (con: Puestos) => ConOtrosNumeros>>;
+}
+
+/** Un caso contado con los números que ha puesto quien lee. */
+export interface ConOtrosNumeros extends Trazado {
+  readonly titulo: string;
+  readonly pasos: readonly PasoDeRecorrido[];
 }
 
 /** El mismo montaje visto desde otras cámaras, una por nivel. Los sólidos son los mismos objetos. */

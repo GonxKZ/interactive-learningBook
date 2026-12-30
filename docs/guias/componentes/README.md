@@ -133,6 +133,18 @@ La caja de partículas del libro y, enfrente, dónde está cada byte de la que s
 <CajaDeParticulas titulo="Sesenta y cuatro partículas, y los bytes de una" pasos={1} seguida={37} />
 ```
 
+### `<TallerDeL programa abierta? hojas? conProgramas?>`
+
+Un programa en L que el lector cambia, la caja con las partículas que mueve y, en la página de enfrente, lo que da cada trozo suyo en todas las etapas, de las fichas al código máquina. Ocupa un pliego y no cambia de tamaño. Todas sus propiedades están en [su guía](lenguaje-l.md#poner-el-taller-en-un-capítulo).
+
+```mdx
+<TallerDeL
+  programa="cuadrado"
+  abierta="llvm"
+  hojas={['fichas', 'arbol', 'pila', 'llvm', 'procesador', 'navegador']}
+/>
+```
+
 ### `<Secuencia id>`
 
 Quién le dice qué a quién y cuándo: hilos, núcleos o máquinas. Los datos están en `contenido/secuencias/<id>.ts`.

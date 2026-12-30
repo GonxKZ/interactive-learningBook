@@ -13,11 +13,10 @@ const CITAS = '[data-pagina-de], .ed-f';
 type Sitio = readonly number[];
 
 export interface Vigia {
-  /**
-   * El libro se acaba de repartir, y lo que hay es lo que vale. `escribir` pone las cifras de página, y no cuenta como un
-   * cambio del texto.
-   */
-  readonly repartido: (destinos: readonly Element[], escribir: () => void) => void;
+  /** El libro se acaba de repartir, y lo que hay es lo que vale. Solo mira. */
+  readonly repartido: (destinos: readonly Element[]) => void;
+  /** Lo que se escriba dentro, como las cifras de página, no cuenta como un cambio del texto. */
+  readonly sinContar: (escribir: () => void) => void;
   /** Si algo se ha movido y todavía no se ha repartido: lo que se vea estos fotogramas aún no está en su sitio. */
   readonly hayMovidos: () => boolean;
 }
@@ -85,7 +84,7 @@ export function vigilar(
 
   const citado = (nodo: Node): boolean =>
     nodo instanceof Element && (nodo.matches(CITAS) || nodo.querySelector(CITAS) !== null);
-  const reescritos = new MutationObserver((cambios) => {
+  const mirarCambios = (cambios: readonly MutationRecord[]): void => {
     if (
       destinos.some(({ isConnected }) => !isConnected) ||
       cambios.some(({ type, target, addedNodes, removedNodes }) =>
@@ -95,7 +94,8 @@ export function vigilar(
       )
     )
       alMoverse();
-  });
+  };
+  const reescritos = new MutationObserver(mirarCambios);
   reescritos.observe(paginas, {
     subtree: true,
     childList: true,
@@ -115,14 +115,18 @@ export function vigilar(
 
   return {
     hayMovidos: () => movidos.size > 0,
-    repartido(cuales, escribir) {
+    sinContar(escribir) {
+      mirarCambios(reescritos.takeRecords());
+      escribir();
+      reescritos.takeRecords();
+    },
+    repartido(cuales) {
       destinos = cuales;
       cancelAnimationFrame(espera);
       movidos.clear();
       const bloques = [...paginas.children].flatMap(conCaja);
       sitios = new Map(bloques.map((bloque) => [bloque, sitioDe(bloque)]));
       caian = dondeCaen();
-      escribir();
       reescritos.takeRecords();
       for (const bloque of bloques) {
         if (vigilados.has(bloque)) continue;

@@ -1,0 +1,38 @@
+{
+  "id": "subsuncion-de-restricciones/no-bool",
+  "huella": "beb1d58a2301fac147b0c3cc5b95594dd3df7af7d072d3c81ad0369525315f04",
+  "huellas": {
+    "manifiesto": "1c14e9b945b5438f37e4de616723c80e24337d9e7b4520d992dd9cd0fe5126c8",
+    "archivos": [
+      {
+        "nombre": "no-bool.cpp",
+        "huella": "a02c3175961e1a52c8a394c73295a5e4e04d115d0aa5d206c82b8d6c85286c23"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T11:33:19.290Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "no-bool",
+      "orden": "g++ -std=c++23 -Wall -Wextra no-bool.cpp -o no-bool",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-bool.cpp:4:15: error: constraint expression does not have type ‘bool’\n    4 |     requires (sizeof(T))\n      |              ~^~~~~~~~~~\n"
+    },
+    {
+      "id": "no-bool-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra no-bool.cpp -o no-bool",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-bool.cpp:4:15: error: atomic constraint must be of type 'bool' (found 'unsigned long')\n    4 |     requires (sizeof(T))\n      |               ^~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

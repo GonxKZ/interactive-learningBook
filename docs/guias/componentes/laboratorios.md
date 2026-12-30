@@ -282,6 +282,19 @@ Incluye acciones que no proceden (un hilo que no existe, un valor fuera de rango
 
 Se prueban cien historias, o las que diga la mesa en `historias`. Si las pides con `CASOS=1000 pnpm pruebas <archivo>`, son mil en todas, y es lo que hace la CI con las propiedades que cambian en un PR.
 
+Cuando una historia del azar encuentre un defecto, arréglalo y déjala escrita en `guardadas`, porque puede pasar un mes hasta que vuelva a salir. Se prueba siempre, antes que las demás, y empieza en la escena que dice el mensaje:
+
+```ts
+probarAccionesDelLector(mesaDelTurno, acciones, {
+  guardadas: [
+    {
+      en: 'escena «con-y-sin-cerrojo», historia «Con cerrojo»',
+      decisiones: [{ tipo: 'piloto' }, { tipo: 'propia', accion: { hilo: -1 } }],
+    },
+  ],
+});
+```
+
 ### Las del dibujo
 
 Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan los momentos de todas sus escenas y se comparan con lo que dice el motor. Las hacen `pruebas/laboratorio/cada-dibujo.ts`, sin navegador, y `pruebas/navegador/vistas.navegador.ts`, que mide en Chrome.

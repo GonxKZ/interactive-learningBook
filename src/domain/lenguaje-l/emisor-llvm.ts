@@ -142,11 +142,12 @@ const CON_AVISO = {
   '*': { palabra: 'mul', intrinseca: 'smul', hace: 'Multiplica' },
 } as const;
 const CON_NUM = {
-  '+': { instruccion: 'fadd', hace: 'Suma' },
-  '-': { instruccion: 'fsub', hace: 'Resta' },
-  '*': { instruccion: 'fmul', hace: 'Multiplica' },
-  '/': { instruccion: 'fdiv', hace: 'Divide' },
-  '%': { instruccion: 'frem', hace: 'Calcula el resto de' },
+  '+': { instruccion: 'fadd', hace: 'Suma los dos como manda IEEE 754.' },
+  '-': { instruccion: 'fsub', hace: 'Resta los dos como manda IEEE 754.' },
+  '*': { instruccion: 'fmul', hace: 'Multiplica los dos como manda IEEE 754.' },
+  '/': { instruccion: 'fdiv', hace: 'Divide los dos como manda IEEE 754.' },
+  // El que manda IEEE 754 es otro: redondea el cociente al entero más cercano. Este hace lo mismo que `fmod`.
+  '%': { instruccion: 'frem', hace: 'Calcula el resto de los dos, con el signo del primero.' },
 } as const;
 const MENOR_ENT = '-9223372036854775808';
 
@@ -692,7 +693,7 @@ class EmisorDeFuncion {
       case '%': {
         if (esPrimitivo(tipo, 'Num')) {
           const { instruccion, hace } = CON_NUM[operador];
-          return this.registro(`${instruccion} double ${a}, ${b}`, `${hace} los dos como manda IEEE 754.`);
+          return this.registro(`${instruccion} double ${a}, ${b}`, hace);
         }
         if (operador === '/' || operador === '%') return this.division(operador, a, b, sitio);
         const { palabra, intrinseca, hace } = CON_AVISO[operador];
@@ -790,7 +791,7 @@ class EmisorDeFuncion {
     const lugar = lugarDeCampo(tipo, nombre);
     const donde = this.registro(
       `getelementptr inbounds ${suyo}, ptr ${base}, i32 0, i32 ${lugar}`,
-      `Dónde está \`${nombre}\` dentro del \`${tipo.nombre}\`. Es una cuenta con direcciones, y no lee nada.`,
+      `Dónde está \`${nombre}\` dentro de \`${tipo.nombre}\`. Es una cuenta con direcciones, y no lee nada.`,
     );
     const campo = tipo.campos[lugar];
     if (campo === undefined) throw new RangeError(`\`${tipo.nombre}\` no tiene \`${nombre}\`.`);

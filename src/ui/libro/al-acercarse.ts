@@ -9,7 +9,7 @@ type Preparar = (raiz: HTMLElement) => void;
 
 const traerlo = async (): Promise<Preparar> => (await import('./levantable.ts')).prepararLevantable;
 
-const LLEVAN = '[data-senala], [data-caso], [data-paso]';
+const LLEVAN = '[data-senala], [data-caso], [data-paso], [data-con-otros]';
 
 /** A qué lámina lleva una palabra: la que dice, o en la que está. */
 export const laminaDe = (palabra: HTMLElement): string | undefined =>

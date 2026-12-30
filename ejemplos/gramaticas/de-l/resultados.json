@@ -1,8 +1,8 @@
 {
   "id": "gramaticas/de-l",
-  "huella": "46923bf3626e2e33a040784a1a3c116eeee4f088661ede2665ed23b50784ab4d",
+  "huella": "dfe83f0d543920261bfc77bbe2470ded79dc20b9c196e43f5a026276d4a86150",
   "huellas": {
-    "manifiesto": "1a8b57142446a509d69bd089a20d041664601748eb9136a50c0a4bff111b6a6f",
+    "manifiesto": "f1efa9fee286f0337f503232e69caad52ba8f9807999f6d501474bcfb45fc9d3",
     "archivos": [
       {
         "nombre": "ambigua.ebnf",
@@ -15,6 +15,14 @@
       {
         "nombre": "automata.ts",
         "huella": "d2ee7ee3f2ecb548c634a5f0a3c304b826527e5ecd70f311c08502b03429dd77"
+      },
+      {
+        "nombre": "camina.ts",
+        "huella": "d21f0f95e513aae96fa119f365a4d9d121658b3a6d00e048ed56de6d36a35783"
+      },
+      {
+        "nombre": "casillas.ts",
+        "huella": "9ac06b4a4efbc472d9ab5beefee1307a1610f4adea6eab4f28d9ffd62e545b8e"
       },
       {
         "nombre": "comparadas.l",
@@ -71,6 +79,10 @@
       {
         "nombre": "l-sentencias.ebnf",
         "huella": "9a7b8b5f0b64323d515caaa0b55fbe1a054491fae8ed554dde5980d6eb684dcb"
+      },
+      {
+        "nombre": "lineas.txt",
+        "huella": "f1106ab1e3a7b17652cf47ce1ca6d482a45de723f975337b93f1343fb7ad7787"
       },
       {
         "nombre": "pares.ts",
@@ -134,9 +146,9 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:07:24.688Z",
+  "ejecutado": "2026-12-30T13:33:59.926Z",
   "herramientas": {
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "node": "v24.21.0"
   },
@@ -163,6 +175,22 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "1:1   reservada  fn\n1:4   nombre     principal\n1:13  símbolo    (\n1:14  símbolo    )\n1:16  símbolo    {\n2:5   reservada  sea\n2:9   nombre     año\n2:13  símbolo    =\n2:15  entero     2026\n2:19  símbolo    ;\n3:5   reservada  sea\n3:9   nombre     n\n3:11  símbolo    =\n3:13  entero     0\n3:14  entero     0\n3:15  entero     7\n3:16  símbolo    ;\n4:5   reservada  sea\n4:9   nombre     m\n4:11  símbolo    =\n4:13  entero     1\n4:14  nombre     _\n4:15  símbolo    ;\n5:5   reservada  si\n5:8   nombre     n\nlínea 5, columna 10: ninguna ficha empieza por «&»\n",
+      "errores": ""
+    },
+    {
+      "id": "camina",
+      "orden": "node camina.ts lineas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«    si p.y < 0.0 y p.vy < 0.0 {»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  si       por 0 20 37 · vale tras 5 6\n  7  hueco               por 0 1 · vale tras 7\n  8  nombre     p        por 0 18 · vale tras 8\n  9  símbolo    .        por 0 8 · vale tras 9\n 10  nombre     y        por 0 12 · vale tras 10\n 11  hueco               por 0 1 · vale tras 11\n 12  símbolo    <        por 0 11 · vale tras 12\n 13  hueco               por 0 1 · vale tras 13\n 14  real       0.0      por 0 9 24 39 · vale tras 14 16\n 17  hueco               por 0 1 · vale tras 17\n 18  nombre     y        por 0 12 · vale tras 18\n 19  hueco               por 0 1 · vale tras 19\n 20  nombre     p        por 0 18 · vale tras 20\n 21  símbolo    .        por 0 8 · vale tras 21\n 22  nombre     vy       por 0 21 12 · vale tras 22 23\n 24  hueco               por 0 1 · vale tras 24\n 25  símbolo    <        por 0 11 · vale tras 25\n 26  hueco               por 0 1 · vale tras 26\n 27  real       0.0      por 0 9 24 39 · vale tras 27 29\n 30  hueco               por 0 1 · vale tras 30\n 31  símbolo    {        por 0 5 · vale tras 31\n31 caracteres, 13 fichas, 52 consultas\n\n«    si p.y<0.0 y p.vy<0.0{»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  si       por 0 20 37 · vale tras 5 6\n  7  hueco               por 0 1 · vale tras 7\n  8  nombre     p        por 0 18 · vale tras 8\n  9  símbolo    .        por 0 8 · vale tras 9\n 10  nombre     y        por 0 12 · vale tras 10\n 11  símbolo    <        por 0 11 · vale tras 11\n 12  real       0.0      por 0 9 24 39 · vale tras 12 14\n 15  hueco               por 0 1 · vale tras 15\n 16  nombre     y        por 0 12 · vale tras 16\n 17  hueco               por 0 1 · vale tras 17\n 18  nombre     p        por 0 18 · vale tras 18\n 19  símbolo    .        por 0 8 · vale tras 19\n 20  nombre     vy       por 0 21 12 · vale tras 20 21\n 22  símbolo    <        por 0 11 · vale tras 22\n 23  real       0.0      por 0 9 24 39 · vale tras 23 25\n 26  símbolo    {        por 0 5 · vale tras 26\n26 caracteres, 13 fichas, 42 consultas\n\n«    sip.y<0.0yp.vy<0.0{»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  nombre     sip      por 0 20 37 12 · vale tras 5 6 7\n  8  símbolo    .        por 0 8 · vale tras 8\n  9  nombre     y        por 0 12 · vale tras 9\n 10  símbolo    <        por 0 11 · vale tras 10\n 11  real       0.0      por 0 9 24 39 · vale tras 11 13\n 14  nombre     yp       por 0 12 12 · vale tras 14 15\n 16  símbolo    .        por 0 8 · vale tras 16\n 17  nombre     vy       por 0 21 12 · vale tras 17 18\n 19  símbolo    <        por 0 11 · vale tras 19\n 20  real       0.0      por 0 9 24 39 · vale tras 20 22\n 23  símbolo    {        por 0 5 · vale tras 23\n23 caracteres, 11 fichas, 34 consultas\n\n«#   si p.y < 0.0 y p.vy < 0.0 {»\n  1  hueco               por 0 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 · vale tras 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31\n31 caracteres, 0 fichas, 31 consultas\n\n«    {p < si 0.0 .vy y 0.0 y. <p»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  símbolo    {        por 0 5 · vale tras 5\n  6  nombre     p        por 0 18 · vale tras 6\n  7  hueco               por 0 1 · vale tras 7\n  8  símbolo    <        por 0 11 · vale tras 8\n  9  hueco               por 0 1 · vale tras 9\n 10  reservada  si       por 0 20 37 · vale tras 10 11\n 12  hueco               por 0 1 · vale tras 12\n 13  real       0.0      por 0 9 24 39 · vale tras 13 15\n 16  hueco               por 0 1 · vale tras 16\n 17  símbolo    .        por 0 8 · vale tras 17\n 18  nombre     vy       por 0 21 12 · vale tras 18 19\n 20  hueco               por 0 1 · vale tras 20\n 21  nombre     y        por 0 12 · vale tras 21\n 22  hueco               por 0 1 · vale tras 22\n 23  real       0.0      por 0 9 24 39 · vale tras 23 25\n 26  hueco               por 0 1 · vale tras 26\n 27  nombre     y        por 0 12 · vale tras 27\n 28  símbolo    .        por 0 8 · vale tras 28\n 29  hueco               por 0 1 · vale tras 29\n 30  símbolo    <        por 0 11 · vale tras 30\n 31  nombre     p        por 0 18 · vale tras 31\n31 caracteres, 13 fichas, 52 consultas\n\n«    si p y < 0.0 y p.vy < 0.0 {»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  si       por 0 20 37 · vale tras 5 6\n  7  hueco               por 0 1 · vale tras 7\n  8  nombre     p        por 0 18 · vale tras 8\n  9  hueco               por 0 1 · vale tras 9\n 10  nombre     y        por 0 12 · vale tras 10\n 11  hueco               por 0 1 · vale tras 11\n 12  símbolo    <        por 0 11 · vale tras 12\n 13  hueco               por 0 1 · vale tras 13\n 14  real       0.0      por 0 9 24 39 · vale tras 14 16\n 17  hueco               por 0 1 · vale tras 17\n 18  nombre     y        por 0 12 · vale tras 18\n 19  hueco               por 0 1 · vale tras 19\n 20  nombre     p        por 0 18 · vale tras 20\n 21  símbolo    .        por 0 8 · vale tras 21\n 22  nombre     vy       por 0 21 12 · vale tras 22 23\n 24  hueco               por 0 1 · vale tras 24\n 25  símbolo    <        por 0 11 · vale tras 25\n 26  hueco               por 0 1 · vale tras 26\n 27  real       0.0      por 0 9 24 39 · vale tras 27 29\n 30  hueco               por 0 1 · vale tras 30\n 31  símbolo    {        por 0 5 · vale tras 31\n31 caracteres, 12 fichas, 52 consultas\n\n«    si y < 1.0 y y > 0.0 {»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  si       por 0 20 37 · vale tras 5 6\n  7  hueco               por 0 1 · vale tras 7\n  8  nombre     y        por 0 12 · vale tras 8\n  9  hueco               por 0 1 · vale tras 9\n 10  símbolo    <        por 0 11 · vale tras 10\n 11  hueco               por 0 1 · vale tras 11\n 12  real       1.0      por 0 10 24 39 · vale tras 12 14\n 15  hueco               por 0 1 · vale tras 15\n 16  nombre     y        por 0 12 · vale tras 16\n 17  hueco               por 0 1 · vale tras 17\n 18  nombre     y        por 0 12 · vale tras 18\n 19  hueco               por 0 1 · vale tras 19\n 20  símbolo    >        por 0 11 · vale tras 20\n 21  hueco               por 0 1 · vale tras 21\n 22  real       0.0      por 0 9 24 39 · vale tras 22 24\n 25  hueco               por 0 1 · vale tras 25\n 26  símbolo    {        por 0 5 · vale tras 26\n26 caracteres, 9 fichas, 43 consultas\n\n«    si p.y < 0 {»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  si       por 0 20 37 · vale tras 5 6\n  7  hueco               por 0 1 · vale tras 7\n  8  nombre     p        por 0 18 · vale tras 8\n  9  símbolo    .        por 0 8 · vale tras 9\n 10  nombre     y        por 0 12 · vale tras 10\n 11  hueco               por 0 1 · vale tras 11\n 12  símbolo    <        por 0 11 · vale tras 12\n 13  hueco               por 0 1 · vale tras 13\n 14  entero     0        por 0 9 · vale tras 14\n 15  hueco               por 0 1 · vale tras 15\n 16  símbolo    {        por 0 5 · vale tras 16\n16 caracteres, 7 fichas, 27 consultas\n\n«    para i en 0..n {»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  para     por 0 18 34 36 31 · vale tras 5 6 7 8\n  9  hueco               por 0 1 · vale tras 9\n 10  nombre     i        por 0 12 · vale tras 10\n 11  hueco               por 0 1 · vale tras 11\n 12  reservada  en       por 0 15 31 · vale tras 12 13\n 14  hueco               por 0 1 · vale tras 14\n 15  entero     0        por 0 9 24 · vale tras 15\n 16  símbolo    ..       por 0 8 5 · vale tras 16 17\n 18  nombre     n        por 0 17 · vale tras 18\n 19  hueco               por 0 1 · vale tras 19\n 20  símbolo    {        por 0 5 · vale tras 20\n20 caracteres, 7 fichas, 32 consultas\n\n«    sea n = 007;»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  sea      por 0 20 36 31 · vale tras 5 6 7\n  8  hueco               por 0 1 · vale tras 8\n  9  nombre     n        por 0 17 · vale tras 9\n 10  hueco               por 0 1 · vale tras 10\n 11  símbolo    =        por 0 11 · vale tras 11\n 12  hueco               por 0 1 · vale tras 12\n 13  entero     0        por 0 9 25 25 · vale tras 13\n 14  entero     0        por 0 9 25 · vale tras 14\n 15  entero     7        por 0 10 · vale tras 15\n 16  símbolo    ;        por 0 5 · vale tras 16\n16 caracteres, 7 fichas, 29 consultas\n\n«    sea n = 007.5;»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  sea      por 0 20 36 31 · vale tras 5 6 7\n  8  hueco               por 0 1 · vale tras 8\n  9  nombre     n        por 0 17 · vale tras 9\n 10  hueco               por 0 1 · vale tras 10\n 11  símbolo    =        por 0 11 · vale tras 11\n 12  hueco               por 0 1 · vale tras 12\n 13  real       007.5    por 0 9 25 25 24 39 · vale tras 13 17\n 18  símbolo    ;        por 0 5 · vale tras 18\n18 caracteres, 5 fichas, 26 consultas\n\n«    sea n = 0000000000;»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  sea      por 0 20 36 31 · vale tras 5 6 7\n  8  hueco               por 0 1 · vale tras 8\n  9  nombre     n        por 0 17 · vale tras 9\n 10  hueco               por 0 1 · vale tras 10\n 11  símbolo    =        por 0 11 · vale tras 11\n 12  hueco               por 0 1 · vale tras 12\n 13  entero     0        por 0 9 25 25 25 25 25 25 25 25 25 · vale tras 13\n 14  entero     0        por 0 9 25 25 25 25 25 25 25 25 · vale tras 14\n 15  entero     0        por 0 9 25 25 25 25 25 25 25 · vale tras 15\n 16  entero     0        por 0 9 25 25 25 25 25 25 · vale tras 16\n 17  entero     0        por 0 9 25 25 25 25 25 · vale tras 17\n 18  entero     0        por 0 9 25 25 25 25 · vale tras 18\n 19  entero     0        por 0 9 25 25 25 · vale tras 19\n 20  entero     0        por 0 9 25 25 · vale tras 20\n 21  entero     0        por 0 9 25 · vale tras 21\n 22  entero     0        por 0 9 · vale tras 22\n 23  símbolo    ;        por 0 5 · vale tras 23\n23 caracteres, 14 fichas, 85 consultas\n\n«    sea m = n-1;»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  sea      por 0 20 36 31 · vale tras 5 6 7\n  8  hueco               por 0 1 · vale tras 8\n  9  nombre     m        por 0 12 · vale tras 9\n 10  hueco               por 0 1 · vale tras 10\n 11  símbolo    =        por 0 11 · vale tras 11\n 12  hueco               por 0 1 · vale tras 12\n 13  nombre     n        por 0 17 · vale tras 13\n 14  símbolo    -        por 0 7 · vale tras 14\n 15  entero     1        por 0 10 · vale tras 15\n 16  símbolo    ;        por 0 5 · vale tras 16\n16 caracteres, 7 fichas, 26 consultas\n\n«    } sino si no a {»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  símbolo    }        por 0 5 · vale tras 5\n  6  hueco               por 0 1 · vale tras 6\n  7  reservada  sino     por 0 20 37 17 31 · vale tras 7 8 9 10\n 11  hueco               por 0 1 · vale tras 11\n 12  reservada  si       por 0 20 37 · vale tras 12 13\n 14  hueco               por 0 1 · vale tras 14\n 15  reservada  no       por 0 17 31 · vale tras 15 16\n 17  hueco               por 0 1 · vale tras 17\n 18  nombre     a        por 0 12 · vale tras 18\n 19  hueco               por 0 1 · vale tras 19\n 20  símbolo    {        por 0 5 · vale tras 20\n20 caracteres, 6 fichas, 31 consultas\n\n«    si sino»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  si       por 0 20 37 · vale tras 5 6\n  7  hueco               por 0 1 · vale tras 7\n  8  reservada  sino     por 0 20 37 17 31 · vale tras 8 9 10 11\n11 caracteres, 2 fichas, 14 consultas\n\n«    siesta sinónimo»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  nombre     siesta   por 0 20 37 12 12 12 12 · vale tras 5 6 7 8 9 10\n 11  hueco               por 0 1 · vale tras 11\n 12  nombre     sinónimo por 0 20 37 17 12 12 12 12 12 · vale tras 12 13 14 15 16 17 18 19\n19 caracteres, 2 fichas, 22 consultas\n\n«    si n & m {»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  si       por 0 20 37 · vale tras 5 6\n  7  hueco               por 0 1 · vale tras 7\n  8  nombre     n        por 0 17 · vale tras 8\n  9  hueco               por 0 1 · vale tras 9\n 10  nada       & m {    por 0 · vale tras nada\n14 caracteres, 2 fichas, 15 consultas\n\n«    sea s = \"suelo;»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  sea      por 0 20 36 31 · vale tras 5 6 7\n  8  hueco               por 0 1 · vale tras 8\n  9  nombre     s        por 0 20 · vale tras 9\n 10  hueco               por 0 1 · vale tras 10\n 11  símbolo    =        por 0 11 · vale tras 11\n 12  hueco               por 0 1 · vale tras 12\n 13  nada       \"suelo;  por 0 3 3 3 3 3 3 3 · vale tras nada\n19 caracteres, 3 fichas, 26 consultas\n\n",
+      "errores": ""
+    },
+    {
+      "id": "camina-corta",
+      "orden": "node camina.ts lineas.txt corta | sed '/^$/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«    si p.y < 0.0 y p.vy < 0.0 {»\n  1  hueco               por 0 1 · vale tras 1\n  2  hueco               por 0 1 · vale tras 2\n  3  hueco               por 0 1 · vale tras 3\n  4  hueco               por 0 1 · vale tras 4\n  5  nombre     s        por 0 20 · vale tras 5\n  6  nombre     i        por 0 12 · vale tras 6\n  7  hueco               por 0 1 · vale tras 7\n  8  nombre     p        por 0 18 · vale tras 8\n  9  símbolo    .        por 0 8 · vale tras 9\n 10  nombre     y        por 0 12 · vale tras 10\n 11  hueco               por 0 1 · vale tras 11\n 12  símbolo    <        por 0 11 · vale tras 12\n 13  hueco               por 0 1 · vale tras 13\n 14  entero     0        por 0 9 · vale tras 14\n 15  símbolo    .        por 0 8 · vale tras 15\n 16  entero     0        por 0 9 · vale tras 16\n 17  hueco               por 0 1 · vale tras 17\n 18  nombre     y        por 0 12 · vale tras 18\n 19  hueco               por 0 1 · vale tras 19\n 20  nombre     p        por 0 18 · vale tras 20\n 21  símbolo    .        por 0 8 · vale tras 21\n 22  nombre     v        por 0 21 · vale tras 22\n 23  nombre     y        por 0 12 · vale tras 23\n 24  hueco               por 0 1 · vale tras 24\n 25  símbolo    <        por 0 11 · vale tras 25\n 26  hueco               por 0 1 · vale tras 26\n 27  entero     0        por 0 9 · vale tras 27\n 28  símbolo    .        por 0 8 · vale tras 28\n 29  entero     0        por 0 9 · vale tras 29\n 30  hueco               por 0 1 · vale tras 30\n 31  símbolo    {        por 0 5 · vale tras 31\n31 caracteres, 19 fichas, 31 consultas\n\n",
       "errores": ""
     },
     {
@@ -211,6 +239,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "no determinista  determinista  mínimo\n            145            54      35  reservada\n              7             3       2  nombre\n             17             5       4  entero\n             45            12       7  real\n             15             6       4  texto\n            105            25       7  símbolo\n             15             5       3  hueco\n            343           103      57  todas a la vez\n",
+      "errores": ""
+    },
+    {
+      "id": "casillas",
+      "orden": "node casillas.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con las siete reglas\n  57 estados, y valen 47\n  91 clases de letras, y 35 columnas distintas\n  5187 casillas, 1842 con algo\nsin la de las palabras reservadas\n  23 estados, y valen 13\n  72 clases de letras, y 19 columnas distintas\n  1656 casillas, 319 con algo\n",
       "errores": ""
     },
     {
@@ -347,6 +383,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "frases: 500, con más de un árbol: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "con-signo",
+      "orden": "sed -i \"s/'0|\\[1-9\\]/'-?0|-?[1-9]/\" reglas.ts\nnode camina.ts lineas.txt | grep -A 11 'n-1'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«    sea m = n-1;»\n  1  hueco               por 0 1 1 1 1 · vale tras 1 2 3 4\n  5  reservada  sea      por 0 20 38 33 · vale tras 5 6 7\n  8  hueco               por 0 1 · vale tras 8\n  9  nombre     m        por 0 12 · vale tras 9\n 10  hueco               por 0 1 · vale tras 10\n 11  símbolo    =        por 0 11 · vale tras 11\n 12  hueco               por 0 1 · vale tras 12\n 13  nombre     n        por 0 17 · vale tras 13\n 14  entero     -1       por 0 7 25 · vale tras 14 15\n 16  símbolo    ;        por 0 5 · vale tras 16\n16 caracteres, 6 fichas, 25 consultas\n",
       "errores": ""
     }
   ]

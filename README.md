@@ -79,11 +79,13 @@ El libro no está acabado, y se puede leer desde la primera página. Esto es lo 
 
 | Parte | Hecho | Lo que falta |
 |---|---|---|
-| Capítulos | Los 292, con sus programas, citas y ejercicios | Ampliar unos 57 que se quedan cortos |
-| Láminas que se levantan del papel | 323 de 358 | 35 enseñan de momento sus piezas en texto |
-| Láminas en las que cada pieza cuenta todo lo suyo | 56 de 358 | Las demás llevan una ficha corta por pieza |
-| Simuladores que se manejan en la página | 240 de 379 | 139. En su sitio, la página dice que falta |
+| Capítulos | Los 292, con sus programas, citas y ejercicios | Ampliar unos 50 que se quedan cortos |
+| Láminas que se levantan del papel | 326 de 358 | 32 enseñan de momento sus piezas en texto |
+| Láminas en las que cada pieza cuenta todo lo suyo | 81 de 358 | Las demás llevan una ficha corta por pieza |
+| Simuladores que se manejan en la página | 241 de 378 | 137. En su sitio, la página dice que falta |
 | Mitos, historia, glosario y biblioteca | Los 21 mitos, la cronología y las fichas de las 1840 obras | Repasarlo todo otra vez al final |
+
+Contándolo todo junto va por el 62 %, más o menos. Es una estimación, y lo que más pesa en ella son los capítulos, las láminas explicadas y los simuladores.
 
 Lo que más trabajo da ahora es la tercera fila. Una lámina no se da por hecha cuando se levanta, sino cuando explica de principio a fin lo que enseña, con los casos en los que falla. Después queda leer el libro entero otra vez, página a página, y medir lo que tarda en abrirse en un teléfono.
 

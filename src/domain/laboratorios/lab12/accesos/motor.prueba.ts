@@ -299,7 +299,7 @@ describe('las piezas de los accesos', () => {
     const estado = iniciar(conPaso(16), 1);
     expect(piezas(estado, mirar)).toEqual([['carga', 'linea-0/sector-0', 'linea-0/sector-2']]);
     expect(piezas(aplicar(estado, mirar), traer)).toEqual([
-      ['carga', 'viaje-1', 'linea-0/sector-0', 'warp-0/carril-0'],
+      ['carga', 'viaje-1', 'linea-0/sector-0', 'l2', 'warp-0/carril-0'],
     ]);
     const dos = aplicar(iniciar(conPaso(0), 2), mirar, traer);
     expect(piezas(dos, lanzar)[0]?.slice(0, 3)).toEqual(['warp-1', 'warp-1/carril-0', 'warp-1/carril-1']);
@@ -359,6 +359,14 @@ describe('las piezas de los accesos', () => {
     const lanzado = aplicar(algo, traer, traer, traer, mirar, traer, traer, traer, traer, lanzar);
     expect(examinar(lanzado, 'warp-0')?.valor).toBe('32 de 32 carriles con su dato');
     expect(examinar(lanzado, 'warp-1')?.valor).toBe('0 de 32 carriles con su dato');
+  });
+
+  it('si el warp lee varios campos, dice de cuál son los datos', () => {
+    const uno = aplicar(iniciar(particulas('vectores', 2)), mirar, traer, traer, traer, traer);
+    const datosDe = (estado: EstadoDeAccesos) => examinar(estado, 'warp-0')?.valor;
+    expect(datosDe(uno)).toBe('Lee «x»: 32 de 32 carriles con su dato');
+    expect(datosDe(aplicar(uno, lanzar))).toBe('Lee «y»: 0 de 32 carriles con su dato');
+    expect(datosDe(aplicar(uno, terminar))).toBe('Lee «y»: 32 de 32 carriles con su dato');
   });
 
   it('un carril dice qué espera, dónde está y con quién lo comparte', () => {

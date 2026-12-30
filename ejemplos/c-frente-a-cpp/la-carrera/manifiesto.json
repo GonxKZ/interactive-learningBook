@@ -1,0 +1,61 @@
+{
+  "id": "c-frente-a-cpp/la-carrera",
+  "titulo": "Un archivo entero que pasa de C a C++",
+  "archivos": ["carrera.c", "sin-avisos.c", "carrera.cpp", "con-double.cpp"],
+  "pasos": [
+    {
+      "id": "avisos",
+      "titulo": "Todavía en C, lo que C++ no entendería",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wc++-compat -fno-diagnostics-show-caret -c carrera.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "identifier ‘virtual’ conflicts with C++ keyword"
+      }
+    },
+    {
+      "id": "sin-avisos",
+      "titulo": "Con los avisos a cero sigue escribiendo lo mismo",
+      "orden": "gcc -std=c23 carrera.c -o p -lm && ./p > antes.txt; for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wc++-compat -Werror sin-avisos.c -o p -lm && ./p | diff -s antes.txt -; done",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "Con la terminación cambiada, en GCC",
+      "orden": "cp sin-avisos.c prueba.cpp && g++ -std=c++23 -Wall -fmax-errors=1 -fno-diagnostics-show-caret prueba.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "designator order for field ‘punto::x’ does not match declaration order"
+      }
+    },
+    {
+      "id": "comparar",
+      "titulo": "Lo que escribía en C y lo que escribe en C++",
+      "orden": "gcc -std=c23 carrera.c -o p -lm && ./p > en-c.txt && g++ -std=c++23 -Wall -Wextra carrera.cpp -o p && ./p > en-cpp.txt; diff --side-by-side --width=48 --expand-tabs en-c.txt en-cpp.txt; true",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "puente: 41.340054 m"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo mismo con Clang, y optimizando con los dos",
+      "orden": "g++ -std=c++23 carrera.cpp -o p && ./p > en-cpp.txt; for o in -O0 -O2; do for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -pedantic-errors -Werror $o carrera.cpp -o p && ./p | diff -s en-cpp.txt -; done; done",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "con-double",
+      "titulo": "Con la resta en double",
+      "orden": "gcc -std=c23 carrera.c -o p -lm && ./p > en-c.txt; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra con-double.cpp -o p && ./p | diff -s en-c.txt -; done",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

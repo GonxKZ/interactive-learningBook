@@ -1,0 +1,268 @@
+{
+  "id": "subsuncion-de-restricciones/desmontar",
+  "titulo": "Dos funciones y lo que pide cada una, cambiado de trece maneras",
+  "determinista": true,
+  "archivos": [
+    "desmontar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contra-entero",
+      "titulo": "Corto contra Entero, con un 7, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Entero auto)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘ver(int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "contra-entero-clang",
+      "titulo": "Corto contra Entero, con un 7, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Entero auto)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'ver' is ambiguous"
+      }
+    },
+    {
+      "id": "contra-numero",
+      "titulo": "Corto contra Numero, con un 7, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Numero auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "contra-numero-clang",
+      "titulo": "Corto contra Numero, con un 7, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Numero auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "solo-enteros",
+      "titulo": "Un Corto que solo admite enteros, contra Entero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTO='Entero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Entero auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "solo-enteros-clang",
+      "titulo": "Un Corto que solo admite enteros, contra Entero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTO='Entero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Entero auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "con-un-double",
+      "titulo": "Con un 1.5, que ocupa ocho bytes, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Numero auto)' -DCON='1.5' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "con-un-double-clang",
+      "titulo": "Con un 1.5, que ocupa ocho bytes, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Numero auto)' -DCON='1.5' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la otra"
+        }
+      }
+    },
+    {
+      "id": "con-un-texto",
+      "titulo": "Con un texto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Numero auto)' -DCON='\"hola\"' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘ver(const char [5])’"
+      }
+    },
+    {
+      "id": "con-un-texto-clang",
+      "titulo": "Con un texto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Numero auto)' -DCON='\"hola\"' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'ver'"
+      }
+    },
+    {
+      "id": "sin-condicion",
+      "titulo": "Corto contra una que no pide nada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "sin-condicion-clang",
+      "titulo": "Corto contra una que no pide nada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "piden-lo-mismo",
+      "titulo": "Un Corto que pide lo mismo que Numero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTO='Numero<T>' -DOTRA='void ver(Numero auto)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘ver(int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "piden-lo-mismo-clang",
+      "titulo": "Un Corto que pide lo mismo que Numero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTO='Numero<T>' -DOTRA='void ver(Numero auto)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'ver' is ambiguous"
+      }
+    },
+    {
+      "id": "escrito-a-mano",
+      "titulo": "La otra pregunta lo mismo que Entero, escrito otra vez, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTO='Entero<T> && (sizeof(T) <= 4)' -DOTRA='template <typename T> requires std::is_integral_v<T> void ver(T)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘ver(int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "escrito-a-mano-clang",
+      "titulo": "La otra pregunta lo mismo que Entero, escrito otra vez, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTO='Entero<T> && (sizeof(T) <= 4)' -DOTRA='template <typename T> requires std::is_integral_v<T> void ver(T)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'ver' is ambiguous"
+      }
+    },
+    {
+      "id": "encerrado",
+      "titulo": "La condición de Corto, dentro de un bool(…), con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTO='bool(Numero<T> && (sizeof(T) <= 4))' -DOTRA='void ver(Numero auto)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘ver(int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "encerrado-clang",
+      "titulo": "La condición de Corto, dentro de un bool(…), con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTO='bool(Numero<T> && (sizeof(T) <= 4))' -DOTRA='void ver(Numero auto)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'ver' is ambiguous"
+      }
+    },
+    {
+      "id": "ocho-bytes",
+      "titulo": "Corto contra ocho bytes o menos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Mediano auto)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘ver(int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "ocho-bytes-clang",
+      "titulo": "Corto contra ocho bytes o menos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTO='Numero<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Mediano auto)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'ver' is ambiguous"
+      }
+    },
+    {
+      "id": "mediano-dentro",
+      "titulo": "Corto lleva dentro lo que pide la otra, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTO='Mediano<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Mediano auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "mediano-dentro-clang",
+      "titulo": "Corto lleva dentro lo que pide la otra, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTO='Mediano<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Mediano auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "sin-coma",
+      "titulo": "Un número sin coma contra Entero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTO='Numero<T> && (!ConComa<T>)' -DOTRA='void ver(Entero auto)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘ver(int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "sin-coma-clang",
+      "titulo": "Un número sin coma contra Entero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTO='Numero<T> && (!ConComa<T>)' -DOTRA='void ver(Entero auto)' -DCON='7' desmontar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'ver' is ambiguous"
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Los dos lados del && cambiados de sitio, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTO='(sizeof(T) <= 4) && Numero<T>' -DOTRA='void ver(Numero auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "al-reves-clang",
+      "titulo": "Los dos lados del && cambiados de sitio, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTO='(sizeof(T) <= 4) && Numero<T>' -DOTRA='void ver(Numero auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    }
+  ]
+}

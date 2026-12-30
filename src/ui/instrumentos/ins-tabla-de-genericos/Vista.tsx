@@ -22,7 +22,6 @@ import { haLlegadoA } from '#dominio/instrumentos/ins-tabla-de-genericos/piezas.
 import { AL_USARLO } from '#dominio/instrumentos/ins-tabla-de-genericos/relato.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDeLosGenericos>;
 type DeUnLenguaje = Pick<Props, 'estado' | 'pieza' | 'sucesos'> & { readonly lenguaje: Lenguaje };

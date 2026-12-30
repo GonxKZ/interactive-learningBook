@@ -23,7 +23,6 @@ import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
 import { LADO, ruedaDe } from './rueda.ts';
 import type { Punto, Rueda } from './rueda.ts';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDeMaglev>;
 type Con<Claves extends keyof Props> = Pick<Props, Claves>;

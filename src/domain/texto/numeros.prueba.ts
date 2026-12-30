@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enteroLeido, escritor, numeroEscrito } from './numeros.ts';
+import { alrededorDeLosNumeros, enteroLeido, escritor, numeroEscrito } from './numeros.ts';
 
 describe('un número escrito', () => {
   it.each([
@@ -61,5 +61,21 @@ describe('un entero escrito a mano', () => {
 
   it.each(['', ' ', '1,5', '1.634', '0x50', 'cinco', '−', '5−'])('«%s» no es un entero', (escrito) => {
     expect(enteroLeido(escrito)).toBeNull();
+  });
+});
+
+describe('lo que hay alrededor de los números de una frase', () => {
+  it.each([
+    ['De 1071 y 462 a 21', 2, ['De ', ' y ', ' a 21']],
+    ['De −4181 y 12\u202F765 a −1', 2, ['De ', ' y ', ' a −1']],
+    ['12 veces', 1, ['', ' veces']],
+    ['De 5 a 7', 2, ['De ', ' a ', '']],
+    ['Sin números', 0, ['Sin números']],
+  ])('en «%s», con %d', (frase, cuantos, trozos) => {
+    expect(alrededorDeLosNumeros(frase, cuantos)).toEqual(trozos);
+  });
+
+  it('si hay menos números de los que se piden, lo dice', () => {
+    expect(() => alrededorDeLosNumeros('De 5 a nada', 2)).toThrow('no hay 2 números');
   });
 });

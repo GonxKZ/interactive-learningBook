@@ -1,0 +1,50 @@
+{
+  "id": "subsuncion-de-restricciones/llaves",
+  "titulo": "Lo que va entre las llaves no se compara",
+  "determinista": true,
+  "archivos": [
+    "llaves.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "separado",
+      "titulo": "Con las dos condiciones a la vista, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCUAL=Separado llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    },
+    {
+      "id": "en-llaves",
+      "titulo": "Con las dos dentro de las llaves, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCUAL=EnLlaves llaves.cpp -o llaves",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "separado-clang",
+      "titulo": "Con las dos condiciones a la vista, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCUAL=Separado llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    },
+    {
+      "id": "en-llaves-clang",
+      "titulo": "Con las dos dentro de las llaves, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCUAL=EnLlaves llaves.cpp -o llaves",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    }
+  ]
+}

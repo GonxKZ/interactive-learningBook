@@ -38,7 +38,6 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import type { Marca, Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDePatrones>;
 type Con<Claves extends keyof Props> = Pick<Props, Claves>;

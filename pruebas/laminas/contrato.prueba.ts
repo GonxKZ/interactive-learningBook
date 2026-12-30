@@ -44,7 +44,14 @@ const LA_LUZ_ES = [
 describe('todas las láminas montadas cumplen su contrato', () => {
   test.each(montadas)('$id', ({ modulo, lamina }) => {
     expect(lamina, 'el montaje no tiene su `lamina.ts` al lado').toBeDefined();
-    expect(defectosDelMontaje(modulo, lamina?.recorridos ?? [])).toEqual([]);
+    const { recorridos = [], piezas = [] } = lamina ?? {};
+    expect(
+      defectosDelMontaje(
+        modulo,
+        recorridos,
+        piezas.map(({ id: pieza }) => pieza),
+      ),
+    ).toEqual([]);
   });
 
   test('ninguna calla un paso, ni toma la luz por un dato, sin que conste aquí', () => {

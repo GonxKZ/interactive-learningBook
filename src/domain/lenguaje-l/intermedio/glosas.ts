@@ -114,7 +114,8 @@ function glosarSola(
     return `Una copia de ${decir(primero)} con otro valor en ${
       datos.length === 1 ? 'un campo' : `${datos.length} campos`
     }. La primera se queda como estaba.`;
-  if (operacion === 'campo') return `El campo ${dato + 1} de ${decir(primero)}. Nada puede cambiarlo.`;
+  if (operacion === 'campo')
+    return `El campo ${dato} de ${decir(primero)}, contando desde cero. Nada puede cambiarlo.`;
   if (operacion === 'llama') return `Llama a ${codigo(nombreDe(dato))} y espera a que vuelva.`;
   if (operacion === 'llama_valor')
     return `Llama a la función que hay en ${decir(primero)}. No se sabe cuál es hasta que se ejecuta.`;

@@ -9,19 +9,28 @@
  *
  * `probarAccionesDelLector` añade historias con las acciones que puede hacer el lector y que ninguna
  * alternativa propone, como escribir una dirección o cortar un cable. Va en el `*.propiedades.ts` de
- * cada mesa, con un generador de esas acciones.
+ * cada mesa, con un generador de esas acciones. La historia que una vez encontró un defecto se deja escrita en
+ * `guardadas`, para que se pruebe siempre y no cuando le toque.
  */
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { claveDe } from '../datos.ts';
+import { historiasDe } from '../recorrido.ts';
 import { explorarMesa, revisarRecorrido } from '../revision.ts';
 import type { Alcance, Decision, Defecto, OpcionesDeRevision, Recorrido } from '../revision.ts';
 
 export interface OpcionesDelArnes extends OpcionesDeRevision {
   /** Historias al azar que se prueban. Por omisión, 100. Si se piden con `CASOS`, son esas. */
   readonly historias?: number;
+}
+
+/** Una historia que se prueba siempre, antes que las del azar. */
+export interface HistoriaGuardada<Accion> {
+  /** Dónde empieza, tal como lo dice el mensaje del defecto: `escena «libre»`. */
+  readonly en: string;
+  readonly decisiones: readonly Decision<Accion>[];
 }
 
 const HISTORIAS = 100;
@@ -49,6 +58,19 @@ const horizonteMayor = <Configuracion, Estado, Accion, Suceso>({
   escenarios,
 }: Mesa<Configuracion, Estado, Accion, Suceso>): number =>
   Math.max(...escenarios.map(({ horizonte }) => horizonte));
+
+/** Las guardadas, como las del azar: la escena, por su número entre todas las historias de la mesa. */
+export function comoLasDelAzar<Configuracion, Estado, Accion, Suceso>(
+  { ficha, escenarios }: Mesa<Configuracion, Estado, Accion, Suceso>,
+  guardadas: readonly HistoriaGuardada<Accion>[],
+): [number, Decision<Accion>[]][] {
+  const lugares = escenarios.flatMap((escenario) => historiasDe(escenario).map(({ lugar }) => lugar));
+  return guardadas.map(({ en, decisiones: suyas }) => {
+    const escena = lugares.indexOf(en);
+    if (escena === -1) throw new RangeError(`${ficha.id} no tiene ${en}. Tiene: ${lugares.join('; ')}`);
+    return [escena, [...suyas]];
+  });
+}
 
 /** Los mensajes de unos defectos, uno por línea, para que una prueba que falla diga qué ha visto. */
 export const explicar = (defectos: readonly Defecto[]): string =>
@@ -119,10 +141,13 @@ export function probarMesa<Configuracion, Estado, Accion, Suceso>(
 export function probarAccionesDelLector<Configuracion, Estado, Accion, Suceso>(
   mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
   acciones: fc.Arbitrary<Accion>,
-  opciones: Pick<OpcionesDelArnes, 'historias'> = {},
+  opciones: Pick<OpcionesDelArnes, 'historias'> & {
+    readonly guardadas?: readonly HistoriaGuardada<Accion>[];
+  } = {},
 ): void {
   const numRuns = casos(opciones.historias ?? HISTORIAS);
-  test.prop([fc.nat(), decisiones(horizonteMayor(mesa), acciones)], { numRuns })(
+  const examples = comoLasDelAzar(mesa, opciones.guardadas ?? []);
+  test.prop([fc.nat(), decisiones(horizonteMayor(mesa), acciones)], { numRuns, examples })(
     `la mesa ${mesa.ficha.id} acepta cualquier acción del lector en cualquier momento`,
     (escena, lista) => {
       expect(explicar(revisarRecorrido(mesa, escena, lista))).toBe('');

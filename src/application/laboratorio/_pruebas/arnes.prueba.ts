@@ -1,6 +1,7 @@
 import { fc } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { buscarDefectosAlAzar, explicar } from './arnes.ts';
+import { historiasDe } from '../recorrido.ts';
+import { buscarDefectosAlAzar, comoLasDelAzar, explicar } from './arnes.ts';
 import { mesaDeCuenta, motorDeCuenta } from './cuenta.ts';
 import type { MesaDeCuenta } from './cuenta.ts';
 import { DEFECTUOSAS } from './defectuosos.ts';
@@ -54,4 +55,22 @@ describe('el arnés al azar', () => {
       expect(defectos.map((defecto) => defecto.regla)).toContain(regla);
     },
   );
+});
+
+describe('las historias guardadas', () => {
+  const decisiones = [{ tipo: 'piloto' }] as const;
+  const lugares = mesaDeCuenta.escenarios.flatMap((escenario) =>
+    historiasDe(escenario).map(({ lugar }) => lugar),
+  );
+
+  it('empiezan en la escena que nombra el mensaje del defecto', () => {
+    const guardadas = lugares.map((en) => ({ en, decisiones }));
+    expect(comoLasDelAzar(mesaDeCuenta, guardadas)).toEqual(lugares.map((_, escena) => [escena, decisiones]));
+  });
+
+  it('si la escena ya no está, lo dice en vez de empezar en otra', () => {
+    expect(() => comoLasDelAzar(mesaDeCuenta, [{ en: 'escena «otra»', decisiones }])).toThrow(
+      `no tiene escena «otra». Tiene: ${lugares.join('; ')}`,
+    );
+  });
 });

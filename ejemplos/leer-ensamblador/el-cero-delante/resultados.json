@@ -1,0 +1,30 @@
+{
+  "id": "leer-ensamblador/el-cero-delante",
+  "huella": "e321d8a6411c1eb99d34387f095c310d7691ad4883e7afabe68728662c554ec8",
+  "huellas": {
+    "manifiesto": "9709635a6aeefb572b88688c99756737167af6e7286275e4bdde2e5c07fc7dac",
+    "archivos": [
+      {
+        "nombre": "es-mayor.c",
+        "huella": "4b9a485e3fd0f512e4965d0f7659764e11040cfa6b0998efe8fc830fdbbfae9e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T13:52:46.312Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c es-mayor.c -o gcc.o && llvm-objdump -d --no-show-raw-insn gcc.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ngcc.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <es_mayor>:\n       0:      \txorl\t%eax, %eax\n       2:      \tcmpl\t%esi, %edi\n       4:      \tsetg\t%al\n       7:      \tretq\n",
+      "errores": ""
+    }
+  ]
+}

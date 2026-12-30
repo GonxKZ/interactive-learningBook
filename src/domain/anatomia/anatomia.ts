@@ -111,6 +111,23 @@ export interface Pieza extends FichaDePieza {
 export interface PasoDeRecorrido {
   readonly pieza: IdPieza;
   readonly texto: string;
+  /**
+   * Las piezas que hay que ver a la vez que la suya para entender el paso, de más a menos importante. Si no caben todas
+   * con la letra legible, se quedan fuera las últimas.
+   */
+  readonly aLaVista?: readonly IdPieza[];
+}
+
+/** Un número entero que puede poner quien lee antes de contar un recorrido. */
+export interface Entrada {
+  readonly id: string;
+  /** Cómo se llama en la página: «El primero». */
+  readonly nombre: string;
+  /** Los límites, los dos dentro. */
+  readonly desde: number;
+  readonly hasta: number;
+  /** El que tiene mientras nadie lo cambie, y con el que se imprime. */
+  readonly alEmpezar: number;
 }
 
 /** Un camino con principio y final por las piezas: «qué le ocurre a una lectura que falla en L1». */
@@ -118,6 +135,8 @@ export interface Recorrido {
   readonly id: string;
   readonly titulo: string;
   readonly pasos: readonly [PasoDeRecorrido, PasoDeRecorrido, ...PasoDeRecorrido[]];
+  /** Lo que se puede cambiar. Cómo se cuenta con otros números lo dice `CONTAR`, en el `montaje.ts` de la lámina. */
+  readonly entradas?: readonly [Entrada, ...Entrada[]];
 }
 
 export interface Anatomia {

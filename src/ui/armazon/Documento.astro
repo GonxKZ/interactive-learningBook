@@ -60,10 +60,7 @@ const raiz = import.meta.env.BASE_URL;
         document.documentElement.dataset.partePalabras = '';
       prueba.remove();
     </script>
-    <PrecargaDeLetra />
-    {letras.map((ruta) => (
-      <link rel="preload" href={ruta} as="font" type="font/woff2" crossorigin />
-    ))}
+    <PrecargaDeLetra ademas={letras} />
     <style
       is:inline
       set:html={[tokens, tramas, armazon, ...(estilos ?? [prosa, libro, composicion])].join('\n')}

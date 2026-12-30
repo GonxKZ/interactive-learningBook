@@ -1,0 +1,131 @@
+{
+  "id": "que-es-calcular/euclides-cambiado",
+  "titulo": "Euclides con un solo cambio cada vez",
+  "archivos": [
+    "cambios.c",
+    "un-solo-igual.c",
+    "sin-return.c",
+    "sin-mirar.c",
+    "no-cabe.c",
+    "no-cabe-escrito.c",
+    "euclides.py"
+  ],
+  "pasos": [
+    {
+      "id": "cambios",
+      "titulo": "Cuatro cambios que nadie señala",
+      "orden": "gcc -std=c23 -Wall -Wextra cambios.c -o cambios && ./cambios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^sin guardar el resto: 462\\nal cambiar de orden: 0 y 0\\ncon return en el bucle: 462\\nmirando si es mayor: 21 y 12$"
+        }
+      }
+    },
+    {
+      "id": "un-solo-igual",
+      "titulo": "Con un solo signo igual, GCC no dice nada",
+      "orden": "gcc -std=c23 un-solo-igual.c -o un-solo-igual && ./un-solo-igual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1071"
+        }
+      }
+    },
+    {
+      "id": "un-solo-igual-con-wall",
+      "titulo": "Pidiéndole los avisos con -Wall, sí",
+      "orden": "gcc -std=c23 -Wall un-solo-igual.c -o un-solo-igual",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wparentheses]"
+      }
+    },
+    {
+      "id": "un-solo-igual-con-clang",
+      "titulo": "Clang avisa sin que se lo pidan",
+      "orden": "clang -std=c23 un-solo-igual.c -o un-solo-igual && ./un-solo-igual",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wparentheses]"
+      }
+    },
+    {
+      "id": "sin-return",
+      "titulo": "Sin la última línea también se traduce",
+      "orden": "gcc -std=c23 sin-return.c -o sin-return && ./sin-return",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "sin-return-con-wall",
+      "titulo": "Con -Wall, GCC dice lo que falta",
+      "orden": "gcc -std=c23 -Wall sin-return.c -o sin-return",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wreturn-type]"
+      }
+    },
+    {
+      "id": "sin-mirar",
+      "titulo": "Sin mirar si b es 0",
+      "orden": "gcc -std=c23 sin-mirar.c -o sin-mirar && ./sin-mirar",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGFPE"
+      }
+    },
+    {
+      "id": "no-cabe",
+      "titulo": "Con un número que no cabe en un int",
+      "orden": "gcc -std=c23 -Wall -Wextra no-cabe.c -o no-cabe && ./no-cabe",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^a = 5, b = 3\\na = 3, b = 2\\na = 2, b = 1\\nmcd: 1$"
+        }
+      }
+    },
+    {
+      "id": "no-cabe-con-wconversion",
+      "titulo": "GCC lo avisa con -Wconversion",
+      "orden": "gcc -std=c23 -Wconversion no-cabe.c -o no-cabe",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wconversion]"
+      }
+    },
+    {
+      "id": "no-cabe-escrito",
+      "titulo": "Si está escrito en el programa, GCC avisa",
+      "orden": "gcc -std=c23 no-cabe-escrito.c -o no-cabe-escrito && ./no-cabe-escrito",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Woverflow]"
+      }
+    },
+    {
+      "id": "no-cabe-escrito-con-clang",
+      "titulo": "Y Clang también",
+      "orden": "clang -std=c23 no-cabe-escrito.c -o no-cabe-escrito && ./no-cabe-escrito",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wconstant-conversion]"
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python los dos cambian a la vez",
+      "orden": "python3 euclides.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "21 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

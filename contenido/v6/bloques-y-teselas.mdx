@@ -110,7 +110,11 @@ Vamos a la matriz del principio. La función lleva ya las teselas. Con una de la
 
 Al leer `a` se avanza por una fila, y dieciséis números seguidos están en la misma línea. Al escribir `b` se baja por una columna. Cada número está en otra línea, y no se vuelve a ella hasta la fila siguiente de `a`, así que tiene que aguantar en la caché mientras se escriben otras 4095.
 
+La lámina lo hace en pequeño, para poder contarlo. Las matrices son de 16 × 16, en cada línea hay cuatro números y en la caché caben dieciséis líneas, justo las que tiene una columna de `b`. Al leer la segunda fila de `a` hay que volver a esas dieciséis. ¿Cuántas siguen ahí?
+
 <Lamina id="lam-transponer-por-teselas" />
+
+No sigue ninguna. De una fila de `b` a la siguiente hay cuatro líneas, tantas como conjuntos, así que las dieciséis van a los mismos cuatro huecos mientras los otros doce están casi vacíos. Sin conjuntos tampoco aguantarían, porque entre una visita y la siguiente se pasa por otras veinte líneas. Lo que falta es sitio, y contra eso sirven las teselas, que solo necesitan ocho a la vez. A la matriz del principio le ocurre en la L2 solo lo primero. Allí la columna cabría cuatro veces, y con repartirla entre los conjuntos es suficiente.
 
 En el laboratorio se ve paso a paso, con matrices de 8 × 8 y una caché de ocho líneas.
 

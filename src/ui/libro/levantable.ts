@@ -313,24 +313,33 @@ class Levantable {
     }
   }
 
-  /** Lo mismo, con los números que ha puesto quien lee. Lo que se lee se cambia antes de que se mueva nada. */
-  async contarCon(caso: string, con: Puestos, { titulo, pasos }: Escrito): Promise<void> {
+  /**
+   * Lo mismo, con los números que ha puesto quien lee. Lo que se lee se cambia antes de que se mueva nada. Contesta que no
+   * si no ha llegado el dibujo, que es quien sabe hacer la cuenta.
+   */
+  async contarCon(caso: string, con: Puestos, { titulo, pasos }: Escrito): Promise<boolean> {
     const turno = this.callar();
     // «Contar» ya está pulsado, y un color se pinta en el acto. Con las letras del título hay que colocar la lámina, que
     // en un teléfono se nota: se cambian en la imagen siguiente.
-    await Promise.all([this.pedirDibujo(), trasPintar()]);
+    const llega = this.pedirDibujo().then(
+      () => true,
+      () => false,
+    );
+    const [haLlegado] = await Promise.all([llega, trasPintar()]);
+    if (!haLlegado) return false;
     const contado = this.guion?.contar?.[caso]?.(con);
     if (contado === undefined) throw new RangeError(`No se sabe contar «${caso}» con otros números`);
     this.pedidos.set(caso, contado);
     titulo(contado);
     await trasPintar();
     // Dos veces seguidas: el título ya es el de la segunda, y ella escribe sus pasos.
-    if (this.pedidos.get(caso) !== contado) return;
+    if (this.pedidos.get(caso) !== contado) return true;
     this.conOtros.set(caso, contado);
     pasos(contado);
     // Es otra cuenta: se va derecho a su principio, sin deshacer la que se estaba viendo.
     if (this.sitio?.caso === caso) this.avance = 0;
     if (turno === this.turno) void this.contar(caso);
+    return true;
   }
 
   callar(): number {

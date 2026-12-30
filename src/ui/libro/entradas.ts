@@ -17,8 +17,8 @@ export interface Escrito {
   readonly pasos: (contado: ConOtrosNumeros) => void;
 }
 
-/** Cuenta un caso con otros números: primero se lee y después se ve ocurrir. */
-export type ContarCon = (caso: string, con: Puestos, escrito: Escrito) => Promise<void>;
+/** Cuenta un caso con otros números: primero se lee y después se ve ocurrir. Contesta que no si no ha llegado el dibujo. */
+export type ContarCon = (caso: string, con: Puestos, escrito: Escrito) => Promise<boolean>;
 
 export interface Huecos {
   /** Pone el cursor en el primero de un caso, listo para escribir encima. */
@@ -80,6 +80,7 @@ function ponerPasos(relato: HTMLElement, pasos: ConOtrosNumeros['pasos']): void 
 }
 
 const conElDedo = (): boolean => matchMedia('(pointer: coarse)').matches;
+const enLista = new Intl.ListFormat('es');
 
 function atenderUno(raiz: HTMLElement, contarCon: ContarCon, relato: HTMLElement, huecos: HTMLFormElement) {
   const { casoDe: caso = '' } = relato.dataset;
@@ -102,12 +103,20 @@ function atenderUno(raiz: HTMLElement, contarCon: ContarCon, relato: HTMLElement
   const contar = (): void => {
     // Lo que no vale se dice y se quita, y ese hueco se queda con el número que tenía.
     const malas = entradas.filter((hueco) => leido(hueco) === null);
-    for (const hueco of malas) hueco.value = numeroEscrito(buenos[entradas.indexOf(hueco)] ?? 0);
-    const [mala] = malas;
-    avisar(mala === undefined ? '' : `${mala.dataset['aviso'] ?? ''} Se queda el ${mala.value}.`);
-    if (mala !== undefined && document.activeElement === mala) mala.select();
-    if (mala !== undefined && !hanCambiado()) return;
+    for (const hueco of malas) {
+      hueco.value = numeroEscrito(buenos[entradas.indexOf(hueco)] ?? 0);
+      if (document.activeElement === hueco) hueco.select();
+    }
+    const limites = new Set(malas.map(({ dataset }) => dataset['aviso'] ?? ''));
+    const seQuedan = enLista.format(malas.map(({ value }) => `el ${value}`));
+    avisar(
+      malas.length === 0
+        ? ''
+        : `${[...limites].join(' ')} ${malas.length === 1 ? 'Se queda' : 'Se quedan'} ${seQuedan}.`,
+    );
+    if (malas.length > 0 && !hanCambiado()) return;
     const numeros = entradas.map((hueco) => leido(hueco) ?? 0);
+    const deAntes = buenos;
     buenos = numeros;
     pulsado(true);
     const con = Object.fromEntries(
@@ -130,12 +139,22 @@ function atenderUno(raiz: HTMLElement, contarCon: ContarCon, relato: HTMLElement
         ponerPasos(relato, pasos);
         pulsado(false);
       },
-    }).catch(() => {
-      // Nunca había llegado, así que lo que se lee sigue siendo la cuenta del libro.
-      buenos = delLibro;
-      pulsado(false);
-      avisar('No se ha podido contar, porque falta la conexión. Cuando vuelva, prueba otra vez.');
-    });
+    }).then(
+      (haLlegado) => {
+        if (haLlegado) return;
+        // Nunca había llegado, así que lo que se lee sigue siendo la cuenta del libro.
+        buenos = delLibro;
+        pulsado(false);
+        avisar('No se ha podido contar, porque falta la conexión. Cuando vuelva, prueba otra vez.');
+      },
+      (error: unknown) => {
+        buenos = deAntes;
+        pulsado(false);
+        avisar('Con esos números no se ha podido contar. Prueba con otros.');
+        // El fallo es del dibujo, y tiene que verse en la consola.
+        throw error;
+      },
+    );
   };
   const volver = (): boolean => {
     for (const hueco of entradas) hueco.value = hueco.defaultValue;

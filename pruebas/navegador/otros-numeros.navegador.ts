@@ -202,6 +202,15 @@ for (const { donde, opciones } of SITIOS) {
       await expect(titulo(page)).toHaveText('De 924 y 462 a 462');
       await huecoDe(page, 'b').fill('6');
       await expect(aviso).toBeEmpty();
+      // Si están mal los dos, se dice de los dos.
+      await huecoDe(page, 'a').fill('mil');
+      await huecoDe(page, 'b').fill('');
+      await huecoDe(page, 'b').press('Enter');
+      await expect(aviso).toHaveText(
+        'Aquí va un número entero, del −9999 al 9999. Se quedan el 924 y el 462.',
+      );
+      await expect(huecoDe(page, 'a')).toHaveValue('924');
+      await expect(huecoDe(page, 'b')).toHaveValue('462');
     });
 
     test('las flechas mueven el cursor por el hueco, y fuera de él pasan la hoja', async ({ page }) => {
@@ -428,4 +437,31 @@ test('si no llega lo que hace falta para contar, se dice, y después se puede vo
   await page.unrouteAll();
   await huecoDe(page, 'b').press('Enter');
   await expect(titulo(page)).toHaveText('De 48 y 18 a 6');
+});
+
+test('si lo que falla es la cuenta, no se dice que falte la conexión, y el fallo sale en la consola', async ({
+  page,
+}) => {
+  // El mismo dibujo, con una cuenta que no se puede hacer.
+  await page.route(/\/montaje\.[^/]*\.js/u, async (ruta) => {
+    const suyo = await (await ruta.fetch()).text();
+    const rota = `const rota = { 'la-cuenta': () => { throw new RangeError('rota') } };`;
+    await ruta.fulfill({
+      contentType: 'text/javascript',
+      body: `${rota}${suyo.replace(/[\w$]+ as CONTAR/u, 'rota as CONTAR')}`,
+    });
+  });
+  const fallos: string[] = [];
+  page.on('pageerror', ({ message }) => fallos.push(message));
+  await page.goto(`${servidor.origen}${LAMINA}`);
+  await expect(page.locator('.levantable')).toHaveAttribute('data-viva', '');
+  await page.getByRole('button', { name: 'Prueba con otros números' }).click();
+  await huecoDe(page, 'a').fill('48');
+  await huecoDe(page, 'b').press('Enter');
+  await expect(caso(page).locator('[role="alert"]')).toHaveText(
+    'Con esos números no se ha podido contar. Prueba con otros.',
+  );
+  await expect(titulo(page)).toHaveText('De 1071 y 462 a 21');
+  await expect(caso(page).locator('form')).not.toHaveAttribute('data-pulsado');
+  await expect.poll(() => fallos).toEqual(['rota']);
 });

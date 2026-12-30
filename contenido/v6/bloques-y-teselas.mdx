@@ -10,7 +10,7 @@ Con esos dieciséis números se ha arreglado una cosa y han quedado otras dos po
 
 En <C id="datos-y-cache" /> se colocaban los datos para que de cada línea se usara todo. Aun así, un número que hace falta cien veces se puede estar trayendo cien veces, si entre uso y uso lo echan.
 
-Para que un dato se aproveche dos veces con un solo viaje, el segundo uso tiene que llegar antes de que lo echen de la caché. Como lo echan los que se usan entre medias, lo que cuenta es cuántas líneas distintas se tocan entre un uso y el siguiente. Si son menos de las que caben, la segunda vez no cuesta ningún viaje.
+Para usar un dato dos veces y traerlo solo una, el segundo uso tiene que llegar antes de que lo echen de la caché. Como lo echan los que se usan entre medias, lo que cuenta es cuántas líneas distintas se tocan entre un uso y el siguiente. Si son menos de las que caben, la segunda vez no cuesta ningún viaje.
 
 En el producto de matrices, con el resultado en `c[i][j]` y los bucles por `i`, `j` y `k`, el número `b[k][j]` se usa una vez para cada `i`. Entre dos usos se recorre la matriz `b` entera. Si `b` no cabe en la caché, cada vez que se vuelve a un número ya no está.
 
@@ -110,6 +110,22 @@ Vamos a la matriz del principio. La función lleva ya las teselas. Con una de la
 
 Al leer `a` se avanza por una fila, y dieciséis números seguidos están en la misma línea. Al escribir `b` se baja por una columna. Cada número está en otra línea, y no se vuelve a ella hasta la fila siguiente de `a`, así que tiene que aguantar en la caché mientras se escriben otras 4095.
 
+La lámina lo hace en pequeño, para poder contarlo. Las matrices son de 16 × 16, en cada línea hay cuatro números y en la caché caben dieciséis líneas, justo las que tiene una columna de `b`.
+
+<Predice
+  id="la-columna-al-volver"
+  pregunta="Con la segunda fila de `a` hay que volver a esas dieciséis líneas. ¿Cuántas siguen en la caché cuando les toca?"
+>
+  <Opcion>Las dieciséis</Opcion>
+  <Opcion>Cuatro</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+De una fila de `b` a la siguiente hay cuatro líneas, tantas como conjuntos, así que las dieciséis van a los mismos cuatro huecos mientras los otros doce están casi vacíos. Al acabar la columna quedan dentro las cuatro últimas. Pero la segunda fila empieza otra vez por arriba, y cuando llega a esas cuatro ya las ha echado.
+
+  </Respuesta>
+</Predice>
+
 <Lamina id="lam-transponer-por-teselas" />
 
 En el laboratorio se ve paso a paso, con matrices de 8 × 8 y una caché de ocho líneas.
@@ -128,6 +144,14 @@ Cada remedio arregla una parte:
 - La de 16 usa la línea entera, y con eso la L2 baja al mínimo. En la L1 sus dieciséis líneas van al mismo conjunto, que tiene ocho vías, y falla siempre.
 - Los dieciséis números de relleno hacen que cada fila empiece una línea más allá. Las 4096 líneas se reparten por toda la L2, y caben. En la L1 no pueden caber de ninguna manera, y las páginas siguen siendo las mismas.
 - Con relleno y con teselas de 16, todo queda en el mínimo o muy cerca.
+
+En la lámina también hacen falta los dos. Aunque su caché no tuviera conjuntos, entre una visita a una línea de `b` y la siguiente se pasa por unas veinte, y solo caben dieciséis. A la matriz grande le basta en la L2 con el relleno porque allí la columna cabría cuatro veces, y a la pequeña le pasa lo mismo en cuanto su caché tiene el doble de sitio.
+
+<Lamina id="lam-transponer-por-teselas" recorrido="con-el-doble" />
+
+No sirve cualquier relleno. La cuenta es la misma de antes, con la fila en el lugar del paso. Con dieciséis números más, una fila son 257 líneas, que no comparten ningún divisor con los 2048 conjuntos, y por eso la columna pasa por todos. En la caché de la lámina, donde una fila son cuatro líneas y hay cuatro conjuntos, con una de más basta, y con dos la columna solo usa la mitad.
+
+<Lamina id="lam-transponer-por-teselas" recorrido="otros-rellenos" />
 
 Cuál de ellos corre más depende de lo que cueste cada clase de fallo y de lo que el procesador traiga por adelantado, y eso solo lo dice el reloj. Lo que sale de la tabla es qué está mal en cada caso. Si vas a añadir teselas a una matriz de 4096 columnas, prueba antes a cambiarle el ancho.
 
@@ -207,6 +231,8 @@ Son fallos por cada mil multiplicaciones. Mira primero la columna de la caché s
 Entre 8 y 24 los fallos no bajan seguidos. Las teselas de 12, 18 y 20 parten líneas, y los dos trozos se traen por separado. Con la de 18 se falla más que con la de 12.
 
 La segunda columna es una caché de ocho vías, y va parecida. En la tercera la matriz es de 256 × 256, un poco mayor, y no hay tesela que valga. Una fila son 2048 bytes, 32 líneas, y en esa caché hay 16 conjuntos. Todas las filas de una tesela de `b` van a parar al mismo. La de 8 ocupa ocho líneas, la dieciseisava parte de la caché, y no tiene sitio.
+
+<Lamina id="lam-transponer-por-teselas" recorrido="tesela-de-ocho" />
 
 Así se elige el lado, entonces. Se empieza por el mayor múltiplo de lo que cabe en una línea con el que la tesela que se queda no llena la caché, y se prueban unos cuantos por debajo. En esta máquina, la L1 tiene 4096 `double` y salen 48 o 56. En la L2 caben 131 072 y sale algo más de 300.
 

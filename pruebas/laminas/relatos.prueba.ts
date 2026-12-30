@@ -260,7 +260,6 @@ const SIN_CONTAR = [
   'lam-tipo-como-contrato',
   'lam-tlb-junto-a-la-mmu',
   'lam-traductor-fortran-1957',
-  'lam-transponer-por-teselas',
   'lam-treinta-y-dos-bancos',
   'lam-tres-arboles-de-l',
   'lam-tres-capas-de-un-asignador-moderno',

@@ -4,7 +4,7 @@
  */
 import { caja } from '#dominio/montaje/formas.ts';
 import type { Impreso, Material, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import type { Parte, Proceso } from './casos.ts';
+import type { Parte } from './casos.ts';
 import {
   DE_UN_VALOR,
   enLaTarjeta,
@@ -46,6 +46,17 @@ const NOMBRES: Readonly<Record<Tarjeta, string>> = {
   carpeta: 'carpeta',
   limites: 'límites',
 };
+const TARJETAS = [
+  'senales',
+  'estado',
+  'registros-guardados',
+  'tablas',
+  'numero',
+  'padre',
+  'dueno',
+  'carpeta',
+  'limites',
+] as const satisfies readonly Tarjeta[];
 /** Con qué parte de la copia llega cada tarjeta. */
 const LLEGA_CON: Readonly<Record<Tarjeta, Parte>> = {
   senales: 'tabla',
@@ -99,7 +110,7 @@ function escrito({ plano, de }: Dibujar, cual: Tarjeta, ancho: number): readonly
 
 function tarjetas(dibujar: Dibujar): readonly Solido[] {
   const { plano } = dibujar;
-  return (Object.keys(NOMBRES) as readonly Tarjeta[]).flatMap((cual) => {
+  return TARJETAS.flatMap((cual) => {
     const tramo = plano.tarjetas[cual];
     if (tramo === undefined) return [];
     const [x, ancho] = tramo;

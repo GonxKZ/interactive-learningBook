@@ -154,7 +154,7 @@ function adondeLleva(
     const z = -1.1 + fila * 0.8;
     return [x, enLaPantalla(z), z] as const;
   }
-  const enElOtro = otro !== null && otro.nombre === que && (que === NOTAS || loAbreEl);
+  const enElOtro = otro?.nombre === que && (que === NOTAS || loAbreEl);
   if (!enElOtro && (que !== SALIDA || abierto === null)) return null;
   const { z } = sitioDelAbierto(enElOtro ? 'otro' : 'suyo', otro !== null);
   return [x, ORO + 0.35, z + (fila - 1) * 0.35] as const;

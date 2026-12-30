@@ -165,7 +165,7 @@ describe('dónde está la palabra', () => {
   it('mil palabras son 5000 bytes en dos viajes, de 4096 y de 904', () => {
     const cuentas = pasosDe('mil-veces').map((estado) => [
       letrero(estado, 'cuenta-del-bufer-6').replace('búfer ', ''),
-      letrero(estado, 'archivo').match(/\d+ bytes/u)?.[0],
+      /\d+ bytes/u.exec(letrero(estado, 'archivo'))?.[0],
       letrero(estado, 'posicion-suyo'),
     ]);
     expect(cuentas).toEqual([

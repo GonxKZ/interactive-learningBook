@@ -25,7 +25,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos son de los ochenta y tres llegaron después',
         parrafos: [
-          'A mediados de los ochenta C++ ya quería saber de qué tipo es cada cosa. Por eso no deja que [un `void*`](solo-c/malloc) se convierta solo en otro puntero, ni que [un `enum`](solo-c/color) guarde un número cualquiera.',
+          'A mediados de los ochenta C++ ya quería saber de qué tipo es cada cosa, y por eso no deja que [un `void*`](solo-c/malloc) se convierta solo en otro puntero ni que [un `enum`](solo-c/color) guarde un número cualquiera.',
           '[Los miembros con nombre](solo-c/orden), [`restrict`](solo-c/restrict) y [el array de tamaño variable](solo-c/variable) son de C99, y la primera norma de C++ se había cerrado el año antes. Los primeros han acabado entrando en C++20, con una condición, y los otros dos siguen fuera.',
         ],
       },
@@ -48,14 +48,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`malloc(8)` pide 8 bytes y te da la dirección donde empiezan. No sabe para qué los quieres, así que te la da como un `void*`, una dirección sin decir de qué. En C esa dirección se convierte sola en la de un `int`, o en la de lo que haya a la izquierda del igual.{c23 §6.3.2.3, párr. 1, p. 50} C++ se para en esa línea y contesta *invalid conversion*, conversión no permitida, hasta que [se escribe el molde](comun/molde).',
+          '`malloc(8)` pide 8 bytes y te da la dirección donde empiezan, pero como no sabe para qué los quieres te la da como un `void*`, una dirección sin decir de qué. En C esa dirección se convierte sola en la de un `int`, o en la de lo que haya a la izquierda del igual.{c23 §6.3.2.3, párr. 1, p. 50} C++ se para en esa línea y contesta *invalid conversion*, conversión no permitida, hasta que [se escribe el molde](comun/molde).',
         ],
       },
       {
         titulo: 'Un `int` escrito encima de un `char`',
         parrafos: [
           'Con `malloc` no hace daño, porque la memoria está recién pedida. Donde lo hace es en las funciones que reciben un `void*`. Dale a una la dirección de un `char`, que es un byte, y si dentro la guarda en un `int*` [escribirá cuatro](caso:cuatro-bytes). Los otros tres son de lo que haya al lado.',
-          'Compilando como C, ni GCC ni Clang avisan, aunque se lo pidas con `-Wall -Wextra -Wpedantic`, porque los dos pasos están permitidos. De `char*` a `void*` se puede, y de `void*` a `int*`, también.',
+          'Compilando como C, ni GCC ni Clang avisan, aunque se lo pidas con `-Wall -Wextra -Wpedantic`, porque los dos pasos están permitidos, el de `char*` a `void*` y el de `void*` a `int*`.',
         ],
       },
       {
@@ -84,7 +84,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Así puede haber una función para los colores',
         parrafos: [
-          'Si un color fuera un `int` corriente, C++ no podría elegir entre [dos funciones que se llaman igual](solo-cpp/dos), una que pinta con un color y otra que escribe un número.{rival p. 8} En C no hay nada que elegir, y no estorba.',
+          'Si un color fuera un `int` corriente, C++ no podría elegir entre [dos funciones que se llaman igual](solo-cpp/dos), una que pinta con un color y otra que escribe un número, mientras que en C no hay nada que elegir y no estorba.{rival p. 8}',
         ],
       },
       {
@@ -149,7 +149,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con arrays largos no es una lectura, son todas',
         parrafos: [
-          'Al sumar dos arrays, el compilador querría cargar varios números a la vez. Si no sabe que el del resultado está aparte, cada suma puede haber cambiado el dato de la siguiente y tiene que ir de una en una. El comité de C contaba que en una máquina vectorial un programa con arrays podía ir diez veces más rápido, o más, que el mismo con punteros, y que cada compilador se había inventado ya su manera de decirlo.{razones §6.7.3.1, p. 77}',
+          'Al sumar dos arrays, el compilador querría cargar varios números a la vez, pero si no sabe que el del resultado está aparte, cada suma puede haber cambiado el dato de la siguiente y tiene que ir de una en una. El comité de C contaba que en una máquina vectorial un programa con arrays podía ir diez veces más rápido, o más, que el mismo con punteros, y que cada compilador se había inventado ya su manera de decirlo.{razones §6.7.3.1, p. 77}',
         ],
       },
       {
@@ -190,7 +190,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'C++ ya tenía `std::vector`',
         parrafos: [
-          'Pide la memoria en otro sitio, la suelta solo y, si no la hay, lanza una excepción. GCC compila el array variable también como C++ sin una palabra, y es fácil usarlos sin saber que no son C++. Con `-pedantic-errors` aparece el error.',
+          'Pide la memoria en otro sitio, la suelta solo y, si no la hay, lanza una excepción. GCC compila el array variable también como C++ sin una palabra, y es fácil usarlos sin saber que no son C++ hasta que un día se compila con `-pedantic-errors` y aparece el error.',
         ],
       },
       {
@@ -229,7 +229,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Antes de esta línea se ha escrito `struct punto { int x, y; };`. Para C++, a partir de ahí hay un tipo que se llama `punto` y se usa como se usaría `int`. Para C el tipo se llama `struct punto`, con las dos palabras, y `punto` a secas no es nada. GCC contesta *unknown type name*, nombre de tipo desconocido.',
+          'Antes de esta línea se ha escrito `struct punto { int x, y; };`. Para C++, a partir de ahí hay un tipo que se llama `punto` y se usa como se usaría `int`, mientras que para C el tipo se llama `struct punto`, con las dos palabras, y `punto` a secas no es nada. GCC contesta *unknown type name*, nombre de tipo desconocido.',
         ],
       },
       {
@@ -263,7 +263,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En el archivo objeto tienen nombres distintos',
         parrafos: [
-          'Los archivos objeto los junta el enlazador, que solo entiende de nombres. Para que no las confunda, el compilador de C++ mete los tipos en el nombre, y salen `_Z1fi`, con la i de `int`, y `_Z1fd`, con la de de `double`. El de C lo deja como lo has escrito. De ahí viene que un programa en C++ [no encuentre una función de C](caso:una-cabecera) si nadie le avisa de que lo es.',
+          'Los archivos objeto los junta el enlazador, que solo entiende de nombres, así que el compilador de C++ mete los tipos en el nombre para que no las confunda. Salen `_Z1fi`, con la i de `int`, y `_Z1fd`, con la de de `double`. El de C lo deja como lo has escrito. De ahí viene que un programa en C++ [no encuentre una función de C](caso:una-cabecera) si nadie le avisa de que lo es.',
         ],
       },
       {
@@ -319,7 +319,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una cabecera de C tiene que caber entera',
         parrafos: [
-          'Las bibliotecas escritas en C se usan desde C++ sin traducir nada. Se compilan como C, y lo único que lee el compilador de C++ es la cabecera, que por eso no puede salirse de aquí. [Con una línea que solo ve C++](comun/cabecera) se ponen además de acuerdo en los nombres.',
+          'Las bibliotecas escritas en C se usan desde C++ sin traducir nada, porque se compilan como C y lo único que lee el compilador de C++ es la cabecera, que por eso no puede salirse de aquí. [Con una línea que solo ve C++](comun/cabecera) se ponen además de acuerdo en los nombres.',
         ],
       },
       {
@@ -431,7 +431,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Antes quería decir «no digo qué recibe»',
         parrafos: [
-          'Con esa declaración, un compilador de C17 no tiene con qué comparar las llamadas. Si `area` espera dos `double` y se le pasan un 3 y un 4, [nadie los convierte y sale un 0](caso:area). Los enteros y los números con decimales se dejan en sitios distintos del procesador, y la función va a buscarlos donde no están.',
+          'Con esa declaración, un compilador de C17 no tiene con qué comparar las llamadas. Si `area` espera dos `double` y se le pasan un 3 y un 4, [nadie los convierte y sale un 0](caso:area), porque los enteros y los números con decimales se dejan en sitios distintos del procesador y la función va a buscarlos donde no están.',
         ],
       },
       {
@@ -492,7 +492,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se buscan cuando un archivo cambia de lenguaje',
         parrafos: [
-          'Mientras cada archivo lo compile siempre el mismo, no molestan. El día que a uno le cambias `.c` por `.cpp` hay que ejecutar sus pruebas en los dos y comparar. Y las que están en una cabecera, como [`inline`](distinto/inline), se notan desde el primer día, porque la leen los dos a la vez.',
+          'Mientras cada archivo lo compile siempre el mismo no molestan, pero el día que a uno le cambias `.c` por `.cpp` hay que ejecutar sus pruebas en los dos y comparar. Las que están en una cabecera, como [`inline`](distinto/inline), se notan desde el primer día, porque la leen los dos a la vez.',
         ],
       },
     ],
@@ -508,7 +508,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'C++ lo cambió para poder elegir',
         parrafos: [
-          "Si hay una función que escribe letras y [otra con el mismo nombre](solo-cpp/dos) que escribe números, `escribir('x')` tiene que ir a la de las letras. Con la regla de C iría a la otra, y en la pantalla saldría un 120.{cpp23 §C.6.2, párr. 2, p. 1926}",
+          "Si hay una función que escribe letras y [otra con el mismo nombre](solo-cpp/dos) que escribe números, `escribir('x')` tiene que ir a la de las letras, y con la regla de C iría a la otra y en la pantalla saldría un 120.{cpp23 §C.6.2, párr. 2, p. 1926}",
         ],
       },
       {
@@ -620,7 +620,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'GCC cuenta con que no vas a llegar ahí',
         parrafos: [
-          'Si llegar al final está prohibido, no hace falta escribir lo que habría después. Sin optimizar, GCC pone en ese sitio una instrucción que para el programa en el acto. Con `-O2` no pone ni la de volver, y el procesador [sigue con lo que haya detrás en la memoria](caso:sin-return), que suele ser otra función.',
+          'Si llegar al final está prohibido, no hace falta escribir lo que habría después, así que sin optimizar GCC pone en ese sitio una instrucción que para el programa en el acto. Con `-O2` no pone ni la de volver, y el procesador [sigue con lo que haya detrás en la memoria](caso:sin-return), que suele ser otra función.',
         ],
       },
       {
@@ -666,7 +666,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se hizo así para no tocar los enlazadores',
         parrafos: [
-          'Tirar las repetidas es trabajo del enlazador, y el comité de C quiso que sirvieran los que ya había. Por eso pide que un archivo, y solo uno, diga que la pone él.{razones §6.7.4, p. 81}',
+          'Tirar las repetidas es trabajo del enlazador, y como el comité de C quiso que sirvieran los que ya había, pide que un archivo, y solo uno, diga que la pone él.{razones §6.7.4, p. 81}',
         ],
       },
       {

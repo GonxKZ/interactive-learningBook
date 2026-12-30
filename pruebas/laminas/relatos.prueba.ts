@@ -297,7 +297,6 @@ const SIN_CONTAR = [
   'lam-tres-inmutabilidades',
   'lam-tres-maneras-de-dar-significado',
   'lam-tres-modelos-de-coste',
-  'lam-tres-modelos-de-variable',
   'lam-tres-puertas-al-nucleo',
   'lam-tres-salidas-antes-de-las-plantillas',
   'lam-tres-vistas-de-p',

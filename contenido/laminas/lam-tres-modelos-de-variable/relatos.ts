@@ -11,6 +11,7 @@ export const OBRAS: Readonly<Record<string, string>> = {
   jls: '09-2026-jls27',
   blanco: '05-1996-gosling-mcgilton-java-wp-02-simple-familiar',
   resumen: '09-2021-shipilev-quark-26-identity-hash-code',
+  alineados: '09-2019-shipilev-quark-24-object-alignment',
   ejecucion: '09-2026-python-executionmodel',
   datos: '08-guide-2026-python-datamodel',
   cambios: 'python-2025-registro-de-cambios-3-15-0a1',
@@ -51,7 +52,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las flechas hay que pedirlas',
         parrafos: [
-          'Para que dos variables lleven a la misma partícula, una de ellas tiene que declararse como [un puntero](caso:c-con-un-puntero), con su `*` y su `&`. En los otros dos lenguajes es lo que ocurre cuando no se dice nada.',
+          'Para que dos variables lleven a la misma partícula, una de ellas tiene que ser [un puntero](caso:c-con-un-puntero). Se declara con un `*`, y la dirección que va dentro se pide con un `&`. En los otros dos lenguajes es lo que ocurre cuando no se dice nada.',
         ],
       },
     ],
@@ -65,9 +66,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'A cuatro bytes de distancia',
+        titulo: 'Cómo se llega a un campo',
         parrafos: [
-          'Es lo que hay desde el principio de `p` hasta `p.v`, y como el compilador mete ese 4 en la propia instrucción que lee el campo, se llega a él de una vez. Cuando la partícula es un objeto hay que hacer antes otra parada, en [la referencia](p-java).',
+          'Desde el principio de `p` hasta `p.v` hay 4 bytes. El compilador mete ese 4 en la propia instrucción que lee el campo, y así se llega a él de una vez. Cuando la partícula es un objeto hay que hacer antes otra parada, en [la referencia](p-java).',
         ],
       },
       {
@@ -129,7 +130,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La caja está llena desde el principio',
         parrafos: [
-          'Con `int n;`, sin darle ningún valor, los cuatro bytes ya están ahí, con lo que hubiera antes en ese sitio. La norma lo llama una representación indeterminada{c23 §6.7.11, párr. 11, p. 137}, y leerla es un error que unas veces da 0 y otras cualquier cosa. Java no deja compilar ese programa, y en Python [un nombre que no está atado a nada](caso:quitar-los-nombres) no existe.',
+          'Con `int n;`, sin darle ningún valor, los cuatro bytes ya están ahí, con lo que hubiera antes en ese sitio. La norma lo llama una representación indeterminada{c23 §6.7.11, párr. 11, p. 137}, y un programa que la lea está mal aunque alguna vez acierte. GCC avisa si se le pide con `-Wall`, Java ni siquiera lo compila, y en Python [un nombre que no está atado a nada](caso:quitar-los-nombres) no existe.',
         ],
       },
       {
@@ -185,7 +186,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuarenta bytes en lugar de 24',
         parrafos: [
-          'En HotSpot, la máquina de Java más usada, una referencia ocupa 4 bytes mientras el montón no pase de 32 GiB, lo mismo que un `int`, y las cuatro variables suman 16. El objeto son 12 bytes de cabecera y 8 de sus dos campos, que se redondean al siguiente múltiplo de 8, 24.',
+          'En HotSpot, la máquina de Java más usada, una referencia suele ocupar 4 bytes, lo mismo que un `int`, y las cuatro variables suman 16. El objeto son 12 bytes de cabecera y 8 de sus dos campos, que se redondean al siguiente múltiplo de 8, 24.{alineados «Theory»}',
         ],
       },
       {
@@ -241,7 +242,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Puede no llevar a ninguna parte',
         parrafos: [
-          'Después de [`q = null`](caso:java-null) la partícula sigue en su sitio, porque la tiene `p`. Lo malo es pedirle luego un campo a `q`, que acaba en una `NullPointerException`. Las versiones de ahora explican además por qué, con un `Cannot assign field "x" because "q" is null`, mientras que en C un programa que sigue un puntero sin destino no está obligado a avisar de nada.{c23 §6.5.4.2, párr. 4, p. 82}',
+          'Después de [`q = null`](caso:java-null) la partícula sigue en su sitio, porque la tiene `p`. Lo malo es querer cambiarle luego un campo, porque no hay objeto al que ir y salta una `NullPointerException`. Las versiones de ahora explican además qué ha pasado, `Cannot assign field "x" because "q" is null`, mientras que en C un programa que sigue un puntero sin destino no está obligado a avisar de nada.{c23 §6.5.4.2, párr. 4, p. 82}',
         ],
       },
       {
@@ -275,7 +276,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sobrevive a quien la creó',
         parrafos: [
-          '[La de C](p-c) desaparecía con su función. Esta sigue en el montón mientras [quede una variable que lleve a ella](caso:java-null), así que una función puede crearla, devolverla y terminar, y la partícula no se mueve. De recuperar su sitio se encarga el recolector, algún tiempo después de que la hayan soltado todas.',
+          '[La de C](p-c) desaparecía con su función. Esta sigue en el montón mientras [quede una variable que lleve a ella](caso:java-null), así que una función puede crearla, devolverla y terminar, y la partícula continúa ahí. De recuperar su sitio se encarga el recolector, algún tiempo después de que la hayan soltado todas.',
         ],
       },
     ],
@@ -291,7 +292,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Siempre tiene un número',
         parrafos: [
-          'Una variable de tipo `int` no puede ser `null` ni guardar otra cosa{jls §4.12.1, p. 98}, así que con ella no hay `NullPointerException` que valga. Donde sí aparece es al darle un `Integer` que no lleva a nada. Con `Integer m = null;`, la línea `int n = m;` falla, porque Java intenta sacar el número de un objeto que no existe.',
+          'Una variable de tipo `int` no puede ser `null` ni guardar otra cosa.{jls §4.12.1, p. 98} El peligro está en darle un `Integer` que no lleva a nada. Con `Integer m = null;`, la línea `int n = m;` compila y al ejecutarla salta una `NullPointerException`, porque Java intenta sacar el número de un objeto que no existe.',
         ],
       },
       {
@@ -335,7 +336,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'No hay ninguna caja. Hay objetos, y nombres atados a ellos con un cordel. La referencia del lenguaje lo resume en una frase, *names refer to objects*, los nombres se refieren a objetos{ejecucion §4.2.1}, y sirve para todo, porque aquí un número también es un objeto.',
+          'No hay ninguna caja. Hay objetos, y nombres atados a ellos con un cordel, que es lo que se llama ligar un nombre. La referencia del lenguaje lo resume en una frase, *names refer to objects*, los nombres se refieren a objetos{ejecucion §4.2.1}, y sirve para todo, porque aquí un número también es un objeto.',
         ],
       },
       {
@@ -441,7 +442,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es un objeto de tipo `int`, y a él va el campo `x` de [la partícula](objeto-python) [desde que se escribe `q.x = 9`](caso:una-en-python).',
+          'A este objeto, de tipo `int`, va el campo `x` de [la partícula](objeto-python) en cuanto [se escribe `q.x = 9`](caso:una-en-python).',
         ],
       },
       {
@@ -463,7 +464,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es el valor del campo `v`, que en este programa no lo toca nadie. En él se ve hasta dónde llega una copia de Python.',
+          'Es el valor del campo `v`, que en este programa no toca nadie. En él se ve hasta dónde llega una copia de Python.',
         ],
       },
       {

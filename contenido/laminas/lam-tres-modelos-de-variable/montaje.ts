@@ -552,7 +552,7 @@ function particulaDePython(
     ...siEsta(campoX !== null, [
       caja(id, 'objeto-python', [BANDEJA.x, SUELO, z], [BANDEJA.ancho, 0.5, BANDEJA.fondo], 'oxido', {
         tono: GRIS,
-        luz: mira === cual ? 0.5 : 0,
+        luz: mira === cual ? 0.7 : 0,
         ...SUBE,
       }),
     ]),

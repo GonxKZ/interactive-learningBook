@@ -13,6 +13,7 @@ const libroBlanco = (lugar: string): Cita => ({
   lugar,
 });
 const resumen = (lugar: string): Cita => ({ recurso: '09-2021-shipilev-quark-26-identity-hash-code', lugar });
+const alineados = (lugar: string): Cita => ({ recurso: '09-2019-shipilev-quark-24-object-alignment', lugar });
 const cambios = (lugar: string): Cita => ({ recurso: 'python-2025-registro-de-cambios-3-15-0a1', lugar });
 const datos = (lugar: string): Cita => ({ recurso: '08-guide-2026-python-datamodel', lugar });
 const ejecucion = (lugar: string): Cita => ({ recurso: '09-2026-python-executionmodel', lugar });
@@ -235,11 +236,12 @@ const lamina: Lamina = {
     'La segunda partícula de Java y la de Python salen donde van los números, y mientras están ellas los números no se ven.',
   ],
   fuentes: [
-    c23('§6.3.2.1, §6.5.17.2, §6.7.3.2 y §6.7.11'),
+    c23('§6.3.2.1, §6.5.4.2, §6.5.17.2, §6.7.3.2 y §6.7.11'),
     ritchie('p. 10'),
-    jls('§4.2.1, §4.3.1, §4.12 y §5.1.7'),
+    jls('§4.2.1, §4.3.1, §4.12, §5.1.7 y §8.4.1'),
     libroBlanco('§2.2.9'),
     resumen('«Theory» y nota 1'),
+    alineados('«Theory»'),
     ejecucion('§4.2.1'),
     datos('§3.1'),
     cambios('gh-133059'),

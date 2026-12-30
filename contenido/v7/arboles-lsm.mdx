@@ -102,9 +102,11 @@ Se trae del disco un bloque de hojas de $C_1$, que los autores llaman el bloque 
 
 Lo que dice por dónde va la mezcla es un cursor que avanza por las claves. Las que ha dejado atrás están recién escritas, con lo que hubiera en $C_0$ para ellas. Las que tiene delante están como las dejó la vuelta anterior. Cuando llega a la mayor de todas, salta a la menor y empieza otra vuelta. A esto lo llamaron <Define id="mezcla-rodante">mezcla rodante</Define> (*rolling merge*), y mientras lleguen filas no se acaba nunca <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.1, p. 6" />.
 
-<Lamina id="lam-mezcla-rodante" />
+En la lámina está el índice del banco con el cursor a mitad de una vuelta. Eva y Leo pagan en el mismo momento. Sigue sus dos filas hasta el disco y fíjate en cuánto tarda cada una. Después lleva el cursor hasta la última cuenta y mira lo que queda esperando en $C_0$.
 
-El ritmo lo ponen los clientes. En cada vuelta el cursor se lleva lo que ha llegado desde la anterior, y entre una y otra eso tiene que caber en $C_0$. Si se la hace más pequeña hay que dar más vueltas en el mismo tiempo, y en cada una se vuelve a escribir $C_1$ entero. Llevado al límite, con una $C_0$ de una sola entrada habría que reescribir todo el árbol por cada fila que llega <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§3.3, p. 15" />.
+<Lamina id="lam-mezcla-rodante" recorrido="dos-filas" />
+
+La fila de Eva está en el disco al cabo de un segundo, y la de Leo tarda más de seis horas, porque el cursor acababa de pasar por su cuenta. El ritmo lo ponen los clientes. En cada vuelta el cursor se lleva lo que ha llegado desde la anterior, y entre una y otra eso tiene que caber en $C_0$. Si se la hace más pequeña hay que dar más vueltas en el mismo tiempo, y en cada una se vuelve a escribir $C_1$ entero. Llevado al límite, con una $C_0$ de una sola entrada habría que reescribir todo el árbol por cada fila que llega <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§3.3, p. 15" />.
 
 ## Lo viejo se queda donde estaba
 
@@ -112,9 +114,9 @@ El ritmo lo ponen los clientes. En cada vuelta el cursor se lleva lo que ha lleg
 
 El bloque que se acaba de llenar no se escribe encima del que se leyó. Va a un sitio libre, y el viejo se da por perdido cuando el nuevo ya está en el disco. La idea la tomaron de LFS, <C id="sobrevivir-a-un-apagon" a="escribir-siempre-en-un-sitio-nuevo">el sistema de archivos de Rosenblum y Ousterhout</C>, y de ahí viene también lo de *log-structured* <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.1, p. 7" />.
 
-Si la luz se va a mitad de una mezcla, los bloques que se estaban leyendo siguen enteros en su sitio. $C_0$ sí se pierde, porque estaba en la memoria, y se rehace con el registro. Se vuelven a leer los apuntes de las filas que no habían llegado al disco y se meten otra vez <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2, p. 4" />. Para no tener que leer el registro desde el primer día, cada cierto tiempo se manda al disco todo lo que está a medias y se anota hasta dónde se ha llegado. Eso es un punto de control, y lo que hay apuntado antes de él ya no hace falta.
+Si la luz se va a mitad de una mezcla, los bloques que se estaban leyendo siguen enteros en su sitio. $C_0$ sí se pierde, porque estaba en la memoria, y para rehacerla se vuelven a leer en el registro los apuntes de las filas que no habían llegado al disco y se meten otra vez <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2, p. 4" />. Para no tener que leer el registro desde el primer día, cada cierto tiempo se manda al disco todo lo que está a medias y se anota hasta dónde se ha llegado. Eso es un punto de control, y lo que hay apuntado antes de él ya no hace falta. En la lámina de la mezcla puedes hacer uno, cortar la luz a mitad de la vuelta y ver lo que se perdería si se escribiera encima de lo viejo.
 
-LFS pagaba un precio que aquí no aparece. Sus trozos viejos suelen tener dentro algo que todavía sirve, y para reaprovecharlos hay que leerlos y copiar lo que vale a otro lado. Cuando el cursor ha pasado por un bloque de $C_1$, todo lo que había en él está ya en los bloques nuevos. Se puede usar otra vez sin leerlo <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.1, p. 7" />.
+LFS pagaba un precio que aquí no aparece. Sus trozos viejos suelen tener dentro algo que todavía sirve, y para reaprovecharlos hay que leerlos y copiar lo que vale a otro lado. Cuando el cursor ha pasado por un bloque de $C_1$, todo lo que había en él está ya en los bloques nuevos, así que su sitio se puede usar otra vez sin leerlo <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.1, p. 7" />.
 
 ## Partes intermedias para no subir de golpe
 

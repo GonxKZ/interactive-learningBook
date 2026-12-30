@@ -13,6 +13,7 @@ import {
   type InstruccionLeida,
 } from '../bytecode.ts';
 import { compilar } from '../compilador.ts';
+import { emitirIr } from '../emisor-llvm.ts';
 import type { Ficha } from '../fichas.ts';
 import {
   bajar,
@@ -282,6 +283,22 @@ function hojaDeNavegador({ comprobado }: Pick<ProgramaEnHojas, 'comprobado'>): H
   );
 }
 
+/** Lo que escribe el emisor, tal como se lo daría a LLVM. Aquí no lo optimiza nadie. */
+const hojaDeLlvm = ({ comprobado }: Pick<ProgramaEnHojas, 'comprobado'>): Hoja =>
+  emitirIr(comprobado).funciones.map(({ nombre, nodo, bloques }, funcion) => ({
+    titulo: nombre,
+    nodo,
+    renglones: bloques.flatMap(({ etiqueta, instrucciones }, bloque) =>
+      instrucciones.map(({ texto, nodo: suyo, glosa }, lugar) => ({
+        id: `llvm-${funcion}-${bloque}-${lugar}`,
+        nodo: suyo,
+        texto,
+        margen: etiqueta ?? '',
+        glosa,
+      })),
+    ),
+  }));
+
 /** Los pases que quitan lo que solo añade ruido. El programa sigue reconociéndose línea a línea. */
 export const PASES_DEL_TALLER: readonly NombreDePase[] = ['copias', 'muertas'];
 
@@ -303,6 +320,8 @@ export function ponerEnHojas(
         return hojaDelArbol(base);
       case 'pila':
         return hojaDePila(base);
+      case 'llvm':
+        return hojaDeLlvm(base);
       case 'navegador':
         return hojaDeNavegador(base);
       case 'intermedio':

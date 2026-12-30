@@ -3,7 +3,8 @@
   "titulo": "¿Se puede escribir esto?",
   "determinista": true,
   "archivos": [
-    "vaciar.cpp"
+    "vaciar.cpp",
+    "olvido.cpp"
   ],
   "pasos": [
     {
@@ -25,6 +26,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "[] 0\ntrue false\n[]"
+        }
+      }
+    },
+    {
+      "id": "olvido",
+      "titulo": "Con otro tipo por defecto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra olvido.cpp -o olvido && ./olvido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "olvido-clang",
+      "titulo": "Con otro tipo por defecto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra olvido.cpp -o olvido && ./olvido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
         }
       }
     }

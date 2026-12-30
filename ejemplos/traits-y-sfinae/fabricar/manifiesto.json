@@ -5,7 +5,9 @@
   "archivos": [
     "fabricar.cpp",
     "deshacer.cpp",
-    "signos.cpp"
+    "signos.cpp",
+    "constante.cpp",
+    "sin-t.cpp"
   ],
   "pasos": [
     {
@@ -90,6 +92,68 @@
       "espera": {
         "clase": "avisa",
         "diagnostico": "[-Wsign-compare]"
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "Un puntero que es const, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false\ntrue"
+        }
+      }
+    },
+    {
+      "id": "constante-clang",
+      "titulo": "Un puntero que es const, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false\ntrue"
+        }
+      }
+    },
+    {
+      "id": "otra-mas",
+      "titulo": "Con una especialización más, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DOTRA_MAS constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\ntrue"
+        }
+      }
+    },
+    {
+      "id": "otra-mas-clang",
+      "titulo": "Con una especialización más, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DOTRA_MAS constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\ntrue"
+        }
+      }
+    },
+    {
+      "id": "sin-t",
+      "titulo": "Sin el _t del final, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-t.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "conversion from ‘const int’ to non-scalar type"
+      }
+    },
+    {
+      "id": "sin-t-clang",
+      "titulo": "Sin el _t del final, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-t.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable conversion"
       }
     }
   ]

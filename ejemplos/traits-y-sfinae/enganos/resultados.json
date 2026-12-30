@@ -1,20 +1,24 @@
 {
   "id": "traits-y-sfinae/enganos",
-  "huella": "b805168a6b12d8be7366dae40b49267b6e4d34ebbe40920ec7d1786a25d72d30",
+  "huella": "b14e44596a6342c979d7d83f46f7f62b611f6a5de37e64aa12cf13138547f561",
   "huellas": {
-    "manifiesto": "8e7372c39ad0770ab453c62248371cb0f8ba110788ff27bf216b307d805b23ee",
+    "manifiesto": "e1b0c641231ce8b1135cbb568cd58969b6c4b6aac79caff3a22f9d10a04749cd",
     "archivos": [
       {
         "nombre": "enganos.cpp",
         "huella": "7639b6430d26d20969f34fb9470b802a4a422ea1bcff0f7fc1da25e93fa5e7b1"
+      },
+      {
+        "nombre": "incompleta.cpp",
+        "huella": "19949ada985763635fde077294e1573e26f2f451ea19590b2e21375fe3cf9fd4"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:03:39.631Z",
+  "ejecutado": "2026-12-28T14:40:59.848Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
@@ -49,6 +53,38 @@
       "senal": null,
       "salida": "",
       "errores": "In file included from enganos.cpp:1:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/memory:68:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_tempbuf.h:61:\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_construct.h:129:4: error: no matching function for call to 'construct_at'\n  129 |           std::construct_at(__p, std::forward<_Args>(__args)...);\n      |           ^~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_uninitialized.h:145:7: note: in instantiation of function template specialization 'std::_Construct<std::unique_ptr<int>, const std::unique_ptr<int> &>' requested here\n  145 |         std::_Construct(std::__addressof(*__result), *__first);\n      |              ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_uninitialized.h:618:14: note: in instantiation of function template specialization 'std::__do_uninit_copy<__gnu_cxx::__normal_iterator<const std::unique_ptr<int> *, std::vector<std::unique_ptr<int>>>, __gnu_cxx::__normal_iterator<const std::unique_ptr<int> *, std::vector<std::unique_ptr<int>>>, std::unique_ptr<int> *>' requested here\n  618 |         return std::__do_uninit_copy(std::move(__first), __last, __result);\n      |                     ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_vector.h:636:9: note: in instantiation of function template specialization 'std::__uninitialized_copy_a<__gnu_cxx::__normal_iterator<const std::unique_ptr<int> *, std::vector<std::unique_ptr<int>>>, __gnu_cxx::__normal_iterator<const std::unique_ptr<int> *, std::vector<std::unique_ptr<int>>>, std::unique_ptr<int> *, std::unique_ptr<int>>' requested here\n  636 |           std::__uninitialized_copy_a(__x.begin(), __x.end(),\n      |                ^\nenganos.cpp:17:21: note: in instantiation of member function 'std::vector<std::unique_ptr<int>>::vector' requested here\n   17 |     Punteros otro = uno;\n      |                     ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_construct.h:96:5: note: candidate template ignored: constraints not satisfied [with _Tp = std::unique_ptr<int>, _Args = <const std::unique_ptr<int> &>]\n   96 |     construct_at(_Tp* __location, _Args&&... __args)\n      |     ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_construct.h:94:37: note: because '::new ((void *)0) _Tp(std::declval<_Args>()...)' would be invalid: call to deleted constructor of 'std::unique_ptr<int>'\n   94 |       && requires { ::new((void*)0) _Tp(std::declval<_Args>()...); }\n      |                                     ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_construct.h:133:38: error: call to deleted constructor of 'std::unique_ptr<int>'\n  133 |       ::new(static_cast<void*>(__p)) _Tp(std::forward<_Args>(__args)...);\n      |                                      ^   ~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/unique_ptr.h:524:7: note: 'unique_ptr' has been explicitly marked deleted here\n  524 |       unique_ptr(const unique_ptr&) = delete;\n      |       ^\n2 errors generated.\n"
+    },
+    {
+      "id": "entera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c incompleta.cpp && echo compila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "entera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c incompleta.cpp && echo compila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DANTES incompleta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from incompleta.cpp:1:\n/usr/include/c++/15/type_traits: In instantiation of ‘constexpr const bool std::is_copy_constructible_v<Carta>’:\nincompleta.cpp:5:19:   required from here\n    5 | bool antes = std::is_copy_constructible_v<Carta>;\n      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/type_traits:3563:7: error: invalid use of incomplete type ‘struct Carta’\n 3563 |     = __is_constructible(_Tp, __add_lval_ref_t<const _Tp>);\n      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nincompleta.cpp:3:8: note: forward declaration of ‘struct Carta’\n    3 | struct Carta;  // Se sabe que existe, y nada más.\n      |        ^~~~~\nincompleta.cpp:11:20: error: non-constant condition for static assertion\n   11 | static_assert(std::is_copy_constructible_v<Carta>);\n      |               ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "antes-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DANTES incompleta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from incompleta.cpp:1:\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/type_traits:3563:7: error: incomplete type 'Carta' used in type trait expression\n 3563 |     = __is_constructible(_Tp, __add_lval_ref_t<const _Tp>);\n      |       ^\nincompleta.cpp:5:19: note: in instantiation of variable template specialization 'std::is_copy_constructible_v<Carta>' requested here\n    5 | bool antes = std::is_copy_constructible_v<Carta>;\n      |                   ^\nincompleta.cpp:3:8: note: forward declaration of 'Carta'\n    3 | struct Carta;  // Se sabe que existe, y nada más.\n      |        ^\nincompleta.cpp:11:15: error: static assertion failed due to requirement 'std::is_copy_constructible_v<Carta>'\n   11 | static_assert(std::is_copy_constructible_v<Carta>);\n      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n2 errors generated.\n"
     }
   ]
 }

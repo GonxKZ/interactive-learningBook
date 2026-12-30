@@ -1,0 +1,356 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .thompson-tira {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) var(--e4);
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .thompson-tira > * {
+    padding: 0;
+    background: none;
+    font: 0.9375rem / 1.6 var(--letra-codigo);
+  }
+
+  .thompson-tira > span {
+    display: flex;
+    align-items: center;
+    min-inline-size: 5rem;
+    min-block-size: var(--dedo);
+    padding-inline: var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .thompson-tira b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Lo que se acaba de montar, en la expresión. */
+  .thompson-tira mark {
+    background: var(--acento-tenue);
+    box-shadow: 0 2px 0 var(--acento);
+    color: inherit;
+  }
+
+  /* Por donde va la lectura. */
+  .thompson-tira i {
+    flex: none;
+    align-self: stretch;
+    inline-size: 2px;
+    margin-inline: 1px;
+    background: var(--acento);
+  }
+
+  .thompson-tira i + span {
+    color: var(--tinta-secundaria);
+  }
+
+  .thompson-tira > [data-parada] {
+    border-style: dashed;
+  }
+
+  .thompson-tira > [data-parada] b {
+    text-decoration: line-through;
+  }
+
+  /* — El autómata ———————————————————————————————————————————————————————————————— */
+
+  /*
+   * Un número de estado mide 11 unidades, así que una unidad no baja de un píxel. Donde no cabe entero, se desliza. Con la
+   * tabla debajo crece menos, y así se ven cinco filas a la vez.
+   */
+  .thompson-automata {
+    --unidad: min(0.1rem, calc(7rem / var(--alto)));
+
+    display: block;
+    inline-size: 100%;
+    min-inline-size: calc(var(--ancho) * 1px);
+    max-inline-size: max(calc(var(--ancho) * 1px), calc(var(--ancho) * var(--unidad)));
+    block-size: auto;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .thompson-automata[data-solo] {
+    --unidad: 0.1rem;
+  }
+
+  .thompson-dedo {
+    fill: transparent;
+  }
+
+  .thompson-trozo {
+    --hilo: var(--linea-firme);
+  }
+
+  .thompson-trozo[data-montado] {
+    --hilo: var(--tinta-secundaria);
+  }
+
+  .thompson-trozo[data-montado] > [data-clase='letra'] {
+    --hilo: var(--tinta);
+  }
+
+  .thompson-trozo path {
+    fill: none;
+    stroke: var(--hilo);
+    stroke-width: 1;
+  }
+
+  .thompson-trozo .thompson-punta {
+    fill: var(--hilo);
+    stroke: none;
+  }
+
+  /* Los pasos libres son hilos finos, y los que se dan leyendo llevan su letra en medio. */
+  .thompson-trozo[data-montado] > [data-clase='letra'] > path {
+    stroke-width: 1.75;
+  }
+
+  .thompson-trozo:not([data-montado]) path {
+    stroke-dasharray: 2 2;
+  }
+
+  .thompson-letra {
+    fill: var(--papel);
+    stroke: var(--linea-firme);
+    stroke-width: 1;
+  }
+
+  .thompson-trozo[data-montado] .thompson-letra {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+  }
+
+  .thompson-trozo text {
+    fill: var(--tinta-secundaria);
+    font: 12px var(--letra-codigo);
+    text-anchor: middle;
+  }
+
+  .thompson-trozo[data-montado] text {
+    fill: var(--tinta);
+  }
+
+  /* Lo último que se ha puesto, y los pasos que se dan. */
+  .thompson-trozo[data-recien],
+  .thompson-trozo[data-recien] > [data-clase='letra'],
+  .thompson-trozo > [data-dado],
+  .thompson-trozo[data-montado] > [data-dado] {
+    --hilo: var(--acento);
+  }
+
+  .thompson-trozo[data-recien] > g > path,
+  .thompson-trozo > [data-dado] > path {
+    stroke-width: 2;
+  }
+
+  .thompson-trozo:is([data-recien], [data-senalada], [data-elegida]) .thompson-letra,
+  .thompson-trozo > [data-dado] > .thompson-letra {
+    fill: var(--acento-tenue);
+    stroke: var(--acento);
+  }
+
+  .thompson-estado {
+    --relleno: var(--papel-elevado);
+
+    pointer-events: none;
+  }
+
+  .thompson-estado circle {
+    fill: var(--relleno);
+    stroke: var(--linea-firme);
+    stroke-width: 1.2;
+  }
+
+  .thompson-estado[data-montado] circle {
+    stroke: var(--tinta);
+  }
+
+  .thompson-estado > .thompson-final {
+    fill: none;
+    stroke-width: 1;
+  }
+
+  /* Dos cifras rozan el anillo. Alrededor llevan el color de su círculo, y ninguna cae encima de la raya. */
+  .thompson-estado text {
+    fill: var(--tinta);
+    font: 500 11px var(--letra-interfaz);
+    letter-spacing: -0.01em;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--relleno);
+    stroke-width: 1.2;
+  }
+
+  /* Los que dice la frase al montar, y los dos de un paso que se toca. */
+  .thompson-estado[data-esta='nombrado'] circle {
+    stroke: var(--acento);
+  }
+
+  /* En estos se estaba antes de leer la letra. */
+  .thompson-estado[data-esta='parte'] circle {
+    stroke: var(--tinta-secundaria);
+  }
+
+  .thompson-estado[data-esta='parte'] text {
+    fill: var(--tinta-secundaria);
+  }
+
+  /* Encendido: ahí se podría estar. Lleno del todo, si ha llegado leyendo la letra. */
+  .thompson-estado:is([data-esta='encendido'], [data-esta='llega']) circle {
+    stroke: var(--acento);
+  }
+
+  .thompson-estado[data-esta='encendido'] {
+    --relleno: var(--acento-suave);
+  }
+
+  .thompson-estado[data-esta='llega'] {
+    --relleno: var(--acento);
+  }
+
+  .thompson-estado[data-esta='llega'] text {
+    fill: var(--sobre-acento);
+  }
+
+  /* — La tabla —————————————————————————————————————————————————————————————————— */
+
+  /* La primera columna pide lo que mide la lista más larga en un renglón. Si no lo tiene, la parte. */
+  .thompson-tabla p {
+    display: grid;
+    grid-template-columns:
+      minmax(0, calc(2.25rem + var(--cifras) * 0.36rem + var(--numeros) * 0.25rem))
+      var(--columnas)
+      minmax(2.125rem, 1fr);
+    align-items: center;
+    min-block-size: max(var(--dedo), 1.5rem);
+    border-block-end: var(--trazo) solid var(--linea);
+    font: var(--letra-de-dato) / 1.2 var(--letra-codigo);
+    text-align: center;
+  }
+
+  /* Los rótulos no se van cuando la tabla se desliza. */
+  .thompson-tabla > p:first-child {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: calc(-1 * var(--contorno, 0px));
+    border-block-end-color: var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .thompson-tabla > p:first-child > small:first-child {
+    padding-inline-start: 0.375rem;
+    text-align: start;
+  }
+
+  .thompson-tabla code {
+    padding: 0;
+    background: none;
+    font: inherit;
+    white-space: nowrap;
+  }
+
+  .thompson-tabla small {
+    color: var(--tinta-secundaria);
+    font: var(--letra-chica) / 1.2 var(--letra-interfaz);
+  }
+
+  /* El fondo es de la lista que está encendida en el autómata. La barra, de la fila en la que se ha quedado el texto. */
+  .thompson-tabla > p[data-encendida] {
+    background: var(--acento-tenue);
+  }
+
+  .thompson-tabla > p[data-actual] {
+    box-shadow: inset 3px 0 0 var(--acento);
+  }
+
+  .thompson-fila {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.25rem;
+    align-items: center;
+    padding-inline-start: 0.375rem;
+  }
+
+  /* El anillo es más pequeño que el cuadro en el que está: con las filas juntas, dos anillos no se tocan. */
+  .thompson-fila > b {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-content: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .thompson-fila > b::before {
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border: 1px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    content: '';
+  }
+
+  /* El que vale lleva dos, igual que el final del autómata. El de dentro no llega a la letra. */
+  .thompson-fila > b[data-vale]::before {
+    outline: 1px solid var(--tinta);
+    outline-offset: -3.5px;
+  }
+
+  .thompson-lista {
+    display: grid;
+    font: var(--letra-chica) / 1.15 var(--letra-interfaz);
+    text-align: start;
+    word-spacing: 0.08em;
+  }
+
+  .thompson-lista > * {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+
+  .thompson-lista > i {
+    font-style: normal;
+    visibility: hidden;
+  }
+
+  .thompson-por-salir {
+    background: repeating-linear-gradient(-45deg, transparent 0 3px, var(--papel-hundido) 3px 6px);
+  }
+
+  .thompson-por-salir > p {
+    visibility: hidden;
+  }
+
+  .thompson-tabla [data-casilla] {
+    display: grid;
+    place-content: center;
+    min-block-size: var(--dedo);
+  }
+
+  .thompson-tabla [data-casilla='nada'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .thompson-tabla [data-casilla='sin-mirar'] {
+    background: repeating-linear-gradient(-45deg, transparent 0 3px, var(--papel-hundido) 3px 6px);
+  }
+
+  .thompson-tabla [data-casilla][data-cambiada] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* La casilla que se acaba de mirar: de su fila sale la lista, y dentro pone a cuál se ha ido. */
+  .thompson-tabla [data-casilla][data-mirada] {
+    background: var(--acento-tenue);
+    box-shadow: inset 0 0 0 1.5px var(--acento);
+  }
+}

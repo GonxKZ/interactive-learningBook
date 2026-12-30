@@ -19,8 +19,12 @@ const realidad = z
     cuidadosos: dichos,
     firmas: dichos,
     anidados: dichos,
+    caminos: dichos,
     negados: dichos,
+    casosConPolonius: dichos,
+    caminosConPolonius: dichos,
   })
+
   .parse(JSON.parse(readFileSync(new URL('realidad.json', import.meta.url), 'utf8')));
 
 /** La prueba de mutación repite esto por cada cambio que hace en el motor. Con una muestra le basta. */
@@ -57,12 +61,14 @@ const distintos = (familia: Familia, desde: number): readonly unknown[] =>
 
 describe('el motor y rustc', () => {
   it('hay programas de sobra, muchos compilan y salen todos los errores que la mesa conoce', () => {
-    const { version, casos, sueltos, cuidadosos, firmas, anidados } = realidad;
+    const { version, casos, sueltos, cuidadosos, firmas, anidados, caminos } = realidad;
+
     expect(version).toContain('1.98');
     expect(casos).toHaveLength(CASOS.length);
-    expect([sueltos, cuidadosos, firmas, anidados].map(({ length }) => length)).toEqual([
-      3000, 3000, 1500, 2000,
+    expect([sueltos, cuidadosos, firmas, anidados, caminos].map(({ length }) => length)).toEqual([
+      3000, 3000, 1500, 2000, 1000,
     ]);
+
     expect(cuidadosos.filter((dicho) => dicho === '').length).toBeGreaterThan(1000);
     // Una clase de error que no sale en ningún programa es una clase que no se ha comprobado.
     const salen = new Set(
@@ -104,7 +110,7 @@ describe('el motor y rustc', () => {
   });
 
   it.each(
-    (['sueltos', 'cuidadosos', 'firmas', 'anidados'] as const).flatMap((familia) =>
+    (['sueltos', 'cuidadosos', 'firmas', 'anidados', 'caminos'] as const).flatMap((familia) =>
       lotesDe(familia).map((desde) => ({ familia, desde })),
     ),
   )(
@@ -114,4 +120,27 @@ describe('el motor y rustc', () => {
     },
     120_000,
   );
+
+  /**
+   * En el 767 y en el 898 a una referencia se le asigna lo que salió de ella: `s = r;` y después `r = s;`. Al asignar `r`
+   * lo que estaba prestado ya es otra cosa, y el motor da aquel préstamo por acabado. `rustc` lo sigue contando y se
+   * queja al leer `r`.
+   */
+  const CON_POLONIUS_DIFERENTES: readonly number[] = [767, 898];
+
+  it('siguiendo los caminos acepta lo mismo que `rustc` con Polonius', () => {
+    const { casosConPolonius, caminosConPolonius, caminos } = realidad;
+    const seAparta = (familia: Familia, dice: readonly string[]): readonly number[] =>
+      dice.flatMap((rustc, numero) =>
+        numero % CADA === 0 && segunElMotor(familia, numero, 'polonius') !== rustc ? [numero] : [],
+      );
+    expect(seAparta('casos', casosConPolonius)).toEqual([]);
+    expect(seAparta('caminos', caminosConPolonius)).toEqual(
+      CON_POLONIUS_DIFERENTES.filter((numero) => numero % CADA === 0),
+    );
+
+    // Si las dos cuentas dijeran siempre lo mismo, con esto no se habría comprobado nada.
+    const cambian = caminos.filter((conLaDeSiempre, numero) => conLaDeSiempre !== caminosConPolonius[numero]);
+    expect(cambian.length).toBeGreaterThan(100);
+  });
 });

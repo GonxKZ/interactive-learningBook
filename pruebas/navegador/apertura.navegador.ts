@@ -340,6 +340,45 @@ for (const letra of [125, 150, 200])
     }
   });
 
+test('en el perfil, lo que mide el dibujo no pisa ningún nombre, tampoco con la letra grande', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto(`${servidor.origen}#p1`);
+  await abierto(page);
+  for (const letra of [100, 150, 200])
+    for (const ventana of VENTANAS) {
+      await page.setViewportSize(ventana);
+      await page.evaluate((tanto) => {
+        document.documentElement.style.fontSize = `${tanto}%`;
+      }, letra);
+      // El libro se compone otra vez en cuanto ve que ha cambiado.
+      await page.waitForTimeout(400);
+      const pisa = await page.evaluate(() => {
+        const perfil = document.querySelector('.paginas .perfil__corte');
+        const medida = perfil?.querySelector('.perfil__medida');
+        if (!(perfil instanceof HTMLElement) || !(medida instanceof HTMLElement)) return ['no hay perfil'];
+        const nombres = [...perfil.querySelectorAll('.perfil__parada')].filter((uno) =>
+          uno.checkVisibility(),
+        );
+        perfil.style.setProperty('--mide', '"999 nm"');
+        const malos = Array.from({ length: 41 }, (_, i) => i / 40).flatMap((parte) => {
+          perfil.style.setProperty('--recorrido', String(parte));
+          const suya = medida.getBoundingClientRect();
+          return nombres.flatMap((uno) => {
+            const caja = uno.getBoundingClientRect();
+            const ancho = Math.min(suya.right, caja.right) - Math.max(suya.left, caja.left);
+            const alto = Math.min(suya.bottom, caja.bottom) - Math.max(suya.top, caja.top);
+            return ancho > 0 && alto > 0.5 ? [`${uno.textContent.trim()}, ${alto.toFixed(1)}`] : [];
+          });
+        });
+        perfil.style.setProperty('--recorrido', '0');
+        return [...new Set(malos)];
+      });
+      expect(pisa, `a ${ventana.width} × ${ventana.height} y al ${letra} %`).toEqual([]);
+    }
+});
+
 test('a doble página, el texto rodea la taza y el cuaderno sin tocarlos, y el ordenador se ve entero', async ({
   page,
 }) => {

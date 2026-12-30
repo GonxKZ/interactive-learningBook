@@ -351,6 +351,17 @@ export const motorDescensoRecursivo: MotorDeGuion<
   ...COMUN,
   id: 'ins-descenso-recursivo-de-l',
   preparar: ({ fuente }: { readonly fuente: string }) => leer(fuente, analizarSintaxis, FUERZAS_DE_L),
+  // De un programa entero solo se enseña la ficha que toca. Las demás están en el nodo que las ha usado.
+  piezas: ({ lugar, sueltos, errores }) => [
+    'pila',
+    `ficha-${lugar}`,
+    ...sueltos.map((id) => `nodo-${id}`),
+    ...idsDeErrores(errores),
+  ],
+  examinar: (vista, id) => {
+    const ficha = numeroDe(id, 'ficha');
+    return ficha !== null && ficha !== vista.lugar ? null : examinar(vista, id);
+  },
 });
 
 export interface ConfiguracionDePratt {

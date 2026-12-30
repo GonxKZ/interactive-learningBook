@@ -82,13 +82,15 @@ De ahí sale también lo que cuesta fallar menos. Cada bit que se añade por cla
 
 <Salida ejemplo="estructuras-aproximadas/bloom" paso="memoria" />
 
-<Instrumento id="ins-falsos-positivos" />
+<Instrumento id="ins-falsos-positivos" escena="siete-o-catorce" />
 
 Hay dos cosas que un filtro de Bloom hace mal. La primera es que nunca avisa de que está lleno. Este se preparó para cien mil claves, y siempre cabe otra:
 
 <Salida ejemplo="estructuras-aproximadas/bloom" paso="pasarse" />
 
 Con el doble de lo previsto falla una de cada siete veces, y con ocho veces más dice «quizá» a casi todo. El programa que lo usa sigue funcionando, cada vez más despacio.
+
+<Instrumento id="ins-falsos-positivos" escena="se-llena" />
 
 La segunda es que no se puede borrar, porque al poner a cero los bits de una clave se rompen todas las que compartían alguno con ella:
 
@@ -371,6 +373,8 @@ Con un solo número la estimación baila muchísimo, porque basta con un golpe d
 
 <Codigo ejemplo="estructuras-aproximadas/distintos" archivo="distintos.cpp" region="registros" />
 
+<Instrumento id="ins-hyperloglog" escena="pasan" />
+
 Después hay que hacer una media. Si se hiciera la corriente, un registro con una racha de suerte la dispararía. Philippe Flajolet, Éric Fusy, Olivier Gandouet y Frédéric Meunier usan la media armónica, que es la inversa de la media de los inversos. La de 2, 2 y 1024 es 3, y la corriente, 343, así que a los valores muy altos les hace poco caso. Después la multiplican por una constante para quitar lo que se desvía siempre hacia el mismo lado <F id="flajolet-2007-hyperloglog" en="§1, pp. 3-4" />:
 
 <Codigo ejemplo="estructuras-aproximadas/distintos" archivo="distintos.cpp" region="estima" />
@@ -387,9 +391,11 @@ Un millón de visitantes contados en 128 registros, con un error del 6 %. ¿Ha 
 
 Un registro solo tiene que guardar cuántos ceros, y con cinco bits llega hasta 31. Con kilobyte y medio, dicen los autores, se cuentan más de mil millones de cosas distintas con un error típico del 2 % <F id="flajolet-2007-hyperloglog" en="p. 1" />. Si se quiere la mitad de error hacen falta cuatro veces más registros.
 
-<Instrumento id="ins-hyperloglog" />
+<Instrumento id="ins-hyperloglog" escena="veinte-grupos" />
 
 Dos con los mismos registros y la misma función hash se pueden juntar. En cada registro se deja el mayor de los dos, y queda exactamente el que habría salido viendo pasar a todos. Así se cuenta en muchas máquinas a la vez, o se guarda uno por día y se saca el del mes.
+
+<Instrumento id="ins-hyperloglog" escena="dos-dias" />
 
 <Predice id="los-dos-dias" pregunta="El lunes vino un millón de personas y el martes otro, y 50 000 vinieron los dos días. Si se suman las estimaciones de cada día y se resta la de los dos juntos, ¿qué sale con 2048 registros?">
   <Opcion>Entre 49 000 y 51 000</Opcion>
@@ -552,7 +558,7 @@ El fallo habitual es calcular el mejor filtro y no mirar cuánto se mueve la lis
 
 Pon el instrumento en ocho bits por clave. Antes de moverlo, calcula cuántos sitios convienen y qué tasa saldrá. Después busca el mejor probando, y mira cuánto empeora con uno más y con uno menos.
 
-<Instrumento id="ins-falsos-positivos" />
+<Instrumento id="ins-falsos-positivos" escena="libre" />
 
 <Pista>
 

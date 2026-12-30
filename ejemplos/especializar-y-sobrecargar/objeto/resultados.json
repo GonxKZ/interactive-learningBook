@@ -1,0 +1,38 @@
+{
+  "id": "especializar-y-sobrecargar/objeto",
+  "huella": "9ea00023127d1991e8363fdc6f280c50cf9a8a9e43d99aff85e7420f5a4106d1",
+  "huellas": {
+    "manifiesto": "e9f0b4a3bfbb6ab883ced847490da0abd72d46afb402db117d731ce9401c1449",
+    "archivos": [
+      {
+        "nombre": "tablero.cpp",
+        "huella": "21188e85e6e617e02a005157d9877a8628185cc11770d2e5c0178d72d9ee98d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:44:23.970Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tablero",
+      "orden": "g++ -std=c++23 -Wall -Wextra tablero.cpp -o tablero && ./tablero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la que deja cambiar\nla que solo deja mirar\n.x.\n",
+      "errores": ""
+    },
+    {
+      "id": "tablero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tablero.cpp -o tablero && ./tablero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la que deja cambiar\nla que solo deja mirar\n.x.\n",
+      "errores": ""
+    }
+  ]
+}

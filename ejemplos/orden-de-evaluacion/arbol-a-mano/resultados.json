@@ -1,0 +1,33 @@
+{
+  "id": "orden-de-evaluacion/arbol-a-mano",
+  "huella": "511917baa5bac366f44a046f809b8e849b44575c76d7646bdbba3cd40d76a0c5",
+  "huellas": {
+    "manifiesto": "4adaa50b9034bf86aca4c5215a0a04d085f962964ef2bce73230bb7c4dccc399",
+    "archivos": [
+      {
+        "nombre": "nota.cpp",
+        "huella": "a12d8b35cc795b22d97bd474f4141e624e1ba05515fa372449cf1e22364a600e"
+      },
+      {
+        "nombre": "solo-el-arbol.sed",
+        "huella": "75d597ffc9c74e385e7ee47bc8492338e60cc4ec4c253c80565a4d59830b0f79"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:28:54.041Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump nota.cpp | sed -nEf solo-el-arbol.sed",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "`-ReturnStmt\n  `-BinaryOperator 'bool' '&&'\n    |-BinaryOperator 'bool' '>'\n    | |-BinaryOperator 'int' '+'\n    | | |-DeclRefExpr 'int' lvalue ParmVar 'nota' 'int'\n    | | `-BinaryOperator 'int' '*'\n    | |   |-IntegerLiteral 'int' 5\n    | |   `-DeclRefExpr 'int' lvalue ParmVar 'extra' 'int'\n    | `-IntegerLiteral 'int' 50\n    `-UnaryOperator 'bool' prefix '!' cannot overflow\n      `-DeclRefExpr 'bool' lvalue ParmVar 'repite' 'bool'\n",
+      "errores": ""
+    }
+  ]
+}

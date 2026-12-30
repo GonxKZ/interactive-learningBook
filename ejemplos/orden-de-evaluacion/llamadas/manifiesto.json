@@ -1,0 +1,17 @@
+{
+  "id": "orden-de-evaluacion/llamadas",
+  "titulo": "La misma suma, con cada incremento en una función",
+  "archivos": ["llamadas.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con cada compilador, sin optimizar y optimizando",
+      "orden": "for c in g++ clang++; do for o in -O0 -O2; do $c -std=c++23 $o llamadas.cpp -o p && echo \"$c $o: $(./p)\"; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "g++ -O0: 5\ng++ -O2: 5\nclang++ -O0: 5\nclang++ -O2: 5" }
+      }
+    }
+  ],
+  "determinista": true
+}

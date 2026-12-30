@@ -1,0 +1,50 @@
+{
+  "id": "especializar-y-sobrecargar/fichas",
+  "titulo": "Un número o un puntero",
+  "determinista": true,
+  "archivos": [
+    "borrar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "borrar",
+      "titulo": "Con un 0 y con `nullptr`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra borrar.cpp -o borrar && ./borrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la ficha con ese número\nla ficha con ese nombre"
+        }
+      }
+    },
+    {
+      "id": "borrar-clang",
+      "titulo": "Con un 0 y con `nullptr`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra borrar.cpp -o borrar && ./borrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la ficha con ese número\nla ficha con ese nombre"
+        }
+      }
+    },
+    {
+      "id": "nulo",
+      "titulo": "Con `NULL`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DNULO borrar.cpp -o borrar",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘borrar(NULL)’ is ambiguous"
+      }
+    },
+    {
+      "id": "nulo-clang",
+      "titulo": "Con `NULL`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DNULO borrar.cpp -o borrar",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'borrar' is ambiguous"
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "nombres-dependientes/sin-argumentos",
+  "huella": "99ff245ba2bffe075c7eaa86bb972aa9122896ae73972e3ff5af3c7912323795",
+  "huellas": {
+    "manifiesto": "ed0369a22503f1cdf08e6aac6e0be89aecfc4de874b302e080841b29ca0597f4",
+    "archivos": [
+      {
+        "nombre": "hija.cpp",
+        "huella": "63788842e8442e06a97a8df4c13c2160c040512e03d175a06a0396fcd3b48b0a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:38:05.265Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c hija.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "hija.cpp: In member function ‘void Hija<T>::probar()’:\nhija.cpp:8:21: error: there are no arguments to ‘avisar’ that depend on a template parameter, so a declaration of ‘avisar’ must be available [-Wtemplate-body]\n    8 |     void probar() { avisar(); }\n      |                     ^~~~~~\nhija.cpp:8:21: note: (if you use ‘-fpermissive’, G++ will accept your code, but allowing the use of an undeclared name is deprecated)\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c hija.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "hija.cpp:8:21: error: use of undeclared identifier 'avisar'\n    8 |     void probar() { avisar(); }\n      |                     ^~~~~~\n1 error generated.\n"
+    }
+  ]
+}

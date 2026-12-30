@@ -1,0 +1,74 @@
+/* Los bloques de un montón. Cada fotograma tiene su rayado, además de su número. `data-trama` es de los volúmenes. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .monton {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(var(--dedo), 1fr));
+    gap: 2px;
+  }
+
+  .monton-bloque {
+    --lleno: 100%;
+    --relleno: var(--papel-elevado);
+
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: max(var(--dedo), 1.625rem);
+    border: var(--trazo) solid var(--linea-firme);
+    /* Se llena de abajo arriba. */
+    background:
+      linear-gradient(0deg, transparent var(--lleno), var(--papel-elevado) var(--lleno)), var(--relleno);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+  }
+
+  .monton-bloque[data-a-medias] {
+    --lleno: 22%;
+  }
+
+  .monton-bloque > b {
+    padding-inline: 3px;
+    background: var(--papel-elevado);
+    font-weight: inherit;
+    line-height: 1.1;
+  }
+
+  .monton-bloque[data-rayado='libre'] {
+    border-style: dashed;
+    border-color: var(--linea);
+    background: none;
+  }
+
+  .monton-bloque[data-rayado='1'] {
+    --relleno: var(--acento-suave);
+  }
+
+  .monton-bloque[data-rayado='2'] {
+    --relleno: repeating-linear-gradient(-45deg, var(--acento) 0 1.5px, var(--papel-elevado) 1.5px 6px);
+  }
+
+  .monton-bloque[data-rayado='3'] {
+    --relleno: repeating-linear-gradient(
+      90deg,
+      var(--tinta-secundaria) 0 1.5px,
+      var(--papel-elevado) 1.5px 5px
+    );
+  }
+
+  .monton-bloque[data-rayado='0'] {
+    --relleno: repeating-linear-gradient(0deg, var(--linea-firme) 0 1.5px, var(--papel-elevado) 1.5px 5px);
+  }
+
+  /* Lleva la etiqueta de otro, o lo ha recibido alguien cuando otro lo estaba usando. */
+  .monton-bloque[data-mal] {
+    border: 2.5px solid var(--tinta);
+  }
+
+  .monton-bloque[data-mal] > b {
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline wavy;
+    text-underline-offset: 2px;
+  }
+}

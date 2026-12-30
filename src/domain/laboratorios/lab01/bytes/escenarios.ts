@@ -242,7 +242,7 @@ const libre: EscenarioDeBytes = {
   id: 'libre',
   titulo: 'A tu aire',
   invitacion:
-    'Cambia el número, el tipo, el sitio y la máquina, y pulsa los bits de la tira. Abajo se ven a la vez todas las lecturas de los mismos bytes.',
+    'Cambia el número, el tipo, el sitio y la máquina, o toca un byte de la tira y cambia sus bits. Abajo se ven a la vez todas las lecturas de los mismos bytes.',
   configuracion: programa('little', declara('x', 'float', '1'), guarda('x', 0), {
     clase: 'lee',
     nombre: 'y',

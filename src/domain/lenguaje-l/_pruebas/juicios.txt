@@ -35,7 +35,7 @@ entra en n
       sí: la función devuelve `Ent`
       sí: `f(n)` es `Ent`
   sí [funcion] fn aplica(f: fn(Ent) -> Ent, n: Ent) -> Ent { devuelve f(n);: fn(fn(Ent) -> Ent, Ent) -> Ent
-      sí: todos los caminos devuelven `Ent`
+      sí: en todos los caminos hay un `devuelve`
   aplica: fn(fn(Ent) -> Ent, Ent) -> Ent
 entra en fn nada() { devuelve; }
 entra en devuelve;
@@ -135,7 +135,7 @@ entra en falso
       sí: la función devuelve `Bool`
       sí: `"a" ++ "b" == "ab" o falso` es `Bool`
   sí [funcion] fn sigue(n: Ent) -> Bool { si n > 3 y n != MAX { devuelve ci: fn(Ent) -> Bool
-      sí: todos los caminos devuelven `Bool`
+      sí: en todos los caminos hay un `devuelve`
   sigue: fn(Ent) -> Bool
 entra en fn principal() { var p = Punto { y: 1.0, x: -2.0 }; p = p co
 entra en var p = Punto { y: 1.0, x: -2.0 };
@@ -198,7 +198,7 @@ entra en 1
       sí: la función devuelve `Ent`
       sí: `n + 1` es `Ent`
   sí [funcion] fn(n: Ent) -> Ent { devuelve n + 1; }: fn(Ent) -> Ent
-      sí: todos los caminos devuelven `Ent`
+      sí: en todos los caminos hay un `devuelve`
   g: fn(Ent) -> Ent
   sí [ligadura] sea g = fn(n: Ent) -> Ent { devuelve n + 1; };
       sí: `fn(n: Ent) -> Ent { devuelve n …` es `fn(Ent) -> Ent`
@@ -377,5 +377,5 @@ entra en dt
       sí: la función devuelve `Particula`
       sí: `p con { vy: p.vy - 9.8 * dt }` es `Particula`
   sí [funcion] regla cae(p: Particula, dt: Num) -> Particula { devuelve p c: fn(Particula, Num) -> Particula
-      sí: todos los caminos devuelven `Particula`
+      sí: en todos los caminos hay un `devuelve`
   cae: fn(Particula, Num) -> Particula

@@ -1,0 +1,12 @@
+---
+/** Las escenas de la evaluación perezosa, cada una como sale en el capítulo. */
+import { mesaDeLaPereza } from '#dominio/instrumentos/ins-thunks-y-pereza/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-thunks-y-pereza">
+  <h2 id="muestra-ins-thunks-y-pereza">Cuándo se hace cada cuenta</h2>
+  {mesaDeLaPereza.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaPereza.ficha.id} escena={id} />
+  ))}
+</section>

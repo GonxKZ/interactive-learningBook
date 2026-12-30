@@ -17,6 +17,8 @@ export type Tipo =
   | { readonly clase: 'bool' }
   | { readonly clase: 'nada' }
   | { readonly clase: 'string' }
+  /** Un trozo de texto. No tiene un tamaño fijo, y solo se ve detrás de una referencia. */
+  | { readonly clase: 'str' }
   | { readonly clase: 'vec'; readonly de: Tipo }
   | { readonly clase: 'box'; readonly de: Tipo }
   | { readonly clase: 'estructura'; readonly nombre: string; readonly regiones: readonly Region[] }
@@ -94,6 +96,8 @@ export interface Dura {
   readonly mayor: Region;
   readonly menor: Region;
   readonly linea: number;
+  /** El paso en el que se exige: el que recibe el valor, o el que lo entrega. */
+  readonly paso: number;
   readonly motivo: Motivo;
 }
 
@@ -117,6 +121,12 @@ export interface Cuerpo {
   }[];
   readonly regiones: number;
   readonly duran: readonly Dura[];
+  /**
+   * Las regiones que están detrás de un `&mut`. Escribiendo a través de él se les puede meter un préstamo sin tocar la
+   * variable que las lleva en su tipo.
+   */
+  readonly detrasDeMut: ReadonlySet<Region>;
+
   /** Lo que se sabe de las regiones de la firma sin mirar el cuerpo. */
   readonly sabidas: readonly { readonly mayor: Region; readonly menor: Region }[];
   /** Las regiones de cada parámetro dentro de la función, y la de la firma con la que coincide cada una. */
@@ -146,6 +156,7 @@ export const esCopia = (tipo: Tipo): boolean => {
     case 'referencia':
       return !tipo.exclusiva;
     case 'string':
+    case 'str':
     case 'vec':
     case 'box':
     case 'estructura':
@@ -161,6 +172,7 @@ export const regionesDe = (tipo: Tipo): readonly Region[] => {
     case 'bool':
     case 'nada':
     case 'string':
+    case 'str':
       return [];
     case 'vec':
     case 'box':
@@ -186,6 +198,7 @@ export const seDestruye = (tipo: Tipo, campos: (nombre: string) => readonly Tipo
     case 'entero':
     case 'bool':
     case 'nada':
+    case 'str':
     case 'referencia':
       return false;
   }

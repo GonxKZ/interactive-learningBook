@@ -1,0 +1,54 @@
+{
+  "id": "especializar-y-sobrecargar/fichas",
+  "huella": "65e92006df39f56294a31f3ef97ce291a7cf1a3d1e475bb8b39435c6985ec389",
+  "huellas": {
+    "manifiesto": "abe8e00642057d188c2a7266c3dc6c7b1b04b170b3f99888289bb85e19ae9c91",
+    "archivos": [
+      {
+        "nombre": "borrar.cpp",
+        "huella": "7e5a9f0dfa31caab460c4518078bfa8f71c581951355b695bc9d8b278f0a4b3b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:44:02.071Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "borrar",
+      "orden": "g++ -std=c++23 -Wall -Wextra borrar.cpp -o borrar && ./borrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la ficha con ese número\nla ficha con ese nombre\n",
+      "errores": ""
+    },
+    {
+      "id": "borrar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra borrar.cpp -o borrar && ./borrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la ficha con ese número\nla ficha con ese nombre\n",
+      "errores": ""
+    },
+    {
+      "id": "nulo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DNULO borrar.cpp -o borrar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "borrar.cpp: In function ‘int main()’:\nborrar.cpp:14:11: error: call of overloaded ‘borrar(NULL)’ is ambiguous\n   14 |     borrar(NULL);\n      |     ~~~~~~^~~~~~\nborrar.cpp:14:11: note: there are 2 candidates\nborrar.cpp:5:6: note: candidate 1: ‘void borrar(int)’\n    5 | void borrar(int) { std::println(\"la ficha con ese número\"); }\n      |      ^~~~~~\nborrar.cpp:6:6: note: candidate 2: ‘void borrar(const char*)’\n    6 | void borrar(char const*) { std::println(\"la ficha con ese nombre\"); }\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "nulo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DNULO borrar.cpp -o borrar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "borrar.cpp:14:5: error: call to 'borrar' is ambiguous\n   14 |     borrar(NULL);\n      |     ^~~~~~\nborrar.cpp:5:6: note: candidate function\n    5 | void borrar(int) { std::println(\"la ficha con ese número\"); }\n      |      ^\nborrar.cpp:6:6: note: candidate function\n    6 | void borrar(char const*) { std::println(\"la ficha con ese nombre\"); }\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

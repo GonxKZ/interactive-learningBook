@@ -46,6 +46,14 @@ describe('lo que ocupa cada pieza en la lámina', () => {
     ]);
   });
 
+  it('las copias de algo girado giran cada una en su sitio, y la fila no gira con ellas', () => {
+    const copias = { cuantas: [1, 1, 3], paso: [0, 0, 20] } as const;
+    // Tumbada hacia atrás, cada una ocupa de −3 a 3 de alto y de 0 a 2 de fondo.
+    const [una] = cajasDe([{ ...caja, giro: [90, 0, 0] }]);
+    expect(una).toEqual([-20, -3, 20, 23]);
+    expect(cajasDe([{ ...caja, giro: [90, 0, 0], copias }])).toEqual([[-20, -3, 20, 423]]);
+  });
+
   it('gira sobre el centro de su base', () => {
     expect(cajasDe([{ ...caja, giro: [0, 90, 0] }])).toEqual([[-30, -22, 30, 20]]);
   });

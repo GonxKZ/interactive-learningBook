@@ -22,6 +22,7 @@ const lamina: Lamina = {
     { recurso: '06-2026-itanium-cxx-abi', lugar: '§2.5.2' },
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.2, párr. 8 y 9' },
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.7, párr. 4' },
+    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§13.9.2, párr. 11' },
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§14.6.2, párr. 2' },
     { recurso: '07-paper-2017-sean-parent-runtime-polymorphism', lugar: 'p. 270' },
     { recurso: '08-paper-1995-veldhuizen-expression-templates', lugar: '«Optimizing Vector Expressions»' },
@@ -47,6 +48,7 @@ const lamina: Lamina = {
         { nombre: 'Con los datos a la vista', valor: '20 bytes', categoria: 'implementacion' },
         { nombre: 'Así', valor: '40 bytes', categoria: 'implementacion' },
       ],
+      termino: 'pimpl',
     },
     {
       id: 'chispa/puntero',
@@ -128,6 +130,7 @@ const lamina: Lamina = {
       detalle: ['Con el parámetro de objeto explícito de C++23 ocupa lo mismo.'],
       sinElla: 'Solo quedaría la de 16 bytes.',
       cabida: [{ cuantos: 4, de: 'bytes' }],
+      termino: 'crtp',
     },
     {
       id: 'fuerza',
@@ -138,6 +141,7 @@ const lamina: Lamina = {
       porQue: 'Todas las fuerzas miden 8 bytes por fuera, y caben en el mismo vector.',
       sinElla: 'Haría falta una jerarquía a la vista de todos.',
       cifras: [{ nombre: 'Peticiones de memoria', valor: '1', categoria: 'implementacion' }],
+      termino: 'borrado-de-tipos',
     },
     {
       id: 'fuerza/puntero',
@@ -178,6 +182,7 @@ const lamina: Lamina = {
       porQue: 'Qué operación es no ocupa nada, porque está en el tipo.',
       sinElla: 'Habría que pedir un vector entero para el resultado.',
       cabida: [{ cuantos: 16, de: 'bytes' }],
+      termino: 'plantilla-de-expresiones',
     },
     {
       id: 'cuenta/lados',
@@ -198,6 +203,7 @@ const lamina: Lamina = {
       porQue: 'El compilador la destruye al salir del bloque, y ahí es cuando actúa.',
       sinElla: 'Habría que escribir la limpieza en cada salida.',
       cabida: [{ cuantos: 16, de: 'bytes' }],
+      termino: 'guarda-de-ambito',
     },
     {
       id: 'guarda/accion',
@@ -252,6 +258,7 @@ const lamina: Lamina = {
         { nombre: 'En Rust', valor: '0 bytes', categoria: 'implementacion' },
         { nombre: 'En C++, como miembro corriente', valor: '8 bytes', categoria: 'abi' },
       ],
+      termino: 'estado-de-tipo',
     },
     {
       id: 'distancia',
@@ -362,7 +369,7 @@ const lamina: Lamina = {
         {
           pieza: 'fuerza',
           texto:
-            'El tipo borrado también pide un bloque. Por fuera todas las fuerzas miden 8 bytes, y lo de cada una está detrás.',
+            'Esta fuerza puede ser un peso o un viento, y por fuera mide 8 bytes en los dos casos. Lo suyo está en otro bloque de `malloc`.',
         },
         {
           pieza: 'guarda',
@@ -372,7 +379,7 @@ const lamina: Lamina = {
         {
           pieza: 'recurrente',
           texto:
-            'A la curva con funciones virtuales, CRTP le quita 12 de sus 16 bytes. Lo que queda es el `float`.',
+            'La curva de al lado gasta 12 de sus 16 bytes en poder averiguar de qué clase es con el programa en marcha. De esta ya se sabía al compilar, y queda el `float`.',
         },
         { pieza: 'distancia', texto: 'Unos kilómetros ocupan lo mismo que el `f64` que llevan dentro.' },
         {
@@ -398,7 +405,7 @@ const lamina: Lamina = {
         {
           pieza: 'chispa',
           texto:
-            'Lee los 4 bytes que hay allí y contesta que 4. Ha ido a la memoria dos veces, y con los datos a la vista habría ido una.',
+            'Lee los 4 bytes que hay allí y contesta que 7. Ha ido a la memoria dos veces, y con los datos a la vista habría ido una.',
         },
       ],
     },
@@ -440,12 +447,33 @@ const lamina: Lamina = {
         {
           pieza: 'chispa',
           texto:
-            'La primera sigue teniendo la …020. Pregunta su altura, lee un trozo de lo que ha escrito `malloc` y le sale 7e-45.',
+            'La primera sigue teniendo la …020. Pregunta su altura, lee un trozo de lo que ha escrito `malloc` y le sale un número que es casi 0.',
         },
         {
           pieza: 'chispa',
           texto:
             'Al morir borra el mismo bloque otra vez. `malloc` encuentra allí su clave, ve que ya estaba libre y para el programa.',
+        },
+      ],
+    },
+    {
+      id: 'quien-escribe-el-destructor',
+      titulo: 'Quién escribe el destructor',
+      pasos: [
+        {
+          pieza: 'chispa',
+          texto:
+            'Si no lo escribe nadie, lo pone el compilador allí donde muere una chispa. En `nivel.cpp` no sabe qué lleva un `Dentro`, y no puede borrarlo.',
+        },
+        {
+          pieza: 'chispa',
+          texto:
+            'Con `~Chispa();` en la cabecera, al nivel le basta con llamar a una función que estará en otro archivo, y ya compila.',
+        },
+        {
+          pieza: 'chispa',
+          texto:
+            'La función se escribe en `chispa.cpp`, donde están los cinco números. Es un `= default`, y ahí el compilador sí sabe lo que borra.',
         },
       ],
     },
@@ -529,12 +557,28 @@ const lamina: Lamina = {
         {
           pieza: 'recurrente',
           texto:
-            'La base lo toma por una `Recta` y lee esos 4 bytes como si fueran `hasta`. Con un 8 ahí, la media sale 4,5 y no 0,5.',
+            'La base lo toma por una `Recta` y lee esos 4 bytes como si fueran `hasta`. Con un 8 ahí, la media sale 4,5, y el brillo nunca pasa de 1.',
         },
         {
           pieza: 'recurrente',
           texto:
             'Con el constructor privado y `friend Concreta`, un `Parpadeo` no puede construir una `Curva<Recta>`, y no compila.',
+        },
+      ],
+    },
+    {
+      id: 'la-que-olvida-en',
+      titulo: 'Una curva a la que le falta `en`',
+      pasos: [
+        {
+          pieza: 'recurrente',
+          texto:
+            '`Rebote` hereda de `Curva<Rebote>` y se le ha olvidado `en`. Compila, porque quien llama a `en` es `media`, y `media` no se escribe hasta que alguien la pide.',
+        },
+        {
+          pieza: 'recurrente',
+          texto:
+            'Al pedirla, el compilador la escribe, busca `Rebote::en` y no está. El error sale dentro de `curvas.hpp`, en una línea que está bien.',
         },
       ],
     },
@@ -628,6 +672,22 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'pedirle-otra-cosa',
+      titulo: 'Preguntarle al imán dónde tiene el centro',
+      pasos: [
+        {
+          pieza: 'fuerza',
+          texto:
+            'Dentro hay un imán con el centro en el (3, 4). Para dibujarlo se pide `f.centro`, y no compila, porque una `Fuerza` solo sabe contestar a `en`.',
+        },
+        {
+          pieza: 'fuerza',
+          texto:
+            'Tampoco se puede preguntar si es un imán. `dynamic_cast` necesita que lo que le dan tenga tabla, y aquí la tiene el modelo, que no se ve.',
+        },
+      ],
+    },
+    {
       id: 'hacer-la-cuenta',
       titulo: 'Sumar cuando ya se sabe dónde va',
       pasos: [
@@ -664,6 +724,27 @@ const lamina: Lamina = {
         {
           pieza: 'cuenta',
           texto: '`y = suma;` la hace en este momento, así que se encuentra con el 5, y el primero sale 15.',
+        },
+      ],
+    },
+    {
+      id: 'uno-mas-corto',
+      titulo: 'Sumar un vector de cuatro y uno de dos',
+      pasos: [
+        {
+          pieza: 'cuenta',
+          texto:
+            'Aquí `b` solo tiene dos números. `a + b` compila igual, porque la cuenta apunta dónde está cada vector y no mira cuántos lleva.',
+        },
+        {
+          pieza: 'cuenta',
+          texto:
+            'El bucle es el de `y`, que tiene cuatro. Pide los dos primeros, que están en los dos vectores, y salen 11 y 22.',
+        },
+        {
+          pieza: 'cuenta',
+          texto:
+            'Los otros dos los pide igual. Detrás de `b` hay un hueco a 0 y un 49 de `malloc`, que leído como `double` es casi 0, y salen 3 y 4.',
         },
       ],
     },

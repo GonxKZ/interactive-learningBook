@@ -1,9 +1,10 @@
 /**
  * Lo que se lee de cada pieza. Los números son los de los ejemplos del capítulo, ejecutados con GCC 15 y rustc 1.98 en
- * x86-64. Aparte se ha probado lo que no está en ellos: escribir delante de un bloque o en su hueco, una guarda sin
- * nombre o que se mueve después de soltarla, salir con `std::exit`, asignar una curva a otra de distinta clase, sumar en
- * el mismo vector, fallar a media edición y cuánto miden `lock_guard`, `unique_lock`, `Box<dyn Curva>` y
- * `RefCell<Escena>`.
+ * x86-64. Aparte se ha probado lo que no está en ellos: escribir delante de un bloque o en su hueco, cambiar el tamaño
+ * de uno que está libre, una chispa sin su destructor o con él en la cabecera, una guarda sin nombre o que se mueve
+ * después de soltarla, salir con `std::exit`, asignar una curva a otra de distinta clase, una curva sin `en`, sacarle a
+ * una fuerza lo que lleva, sumar en el mismo vector y sumar dos de distinto largo, fallar a media edición y cuánto miden
+ * `lock_guard`, `unique_lock`, `Box<dyn Curva>`, `RefCell<Escena>` y el `std::variant` de las tres curvas.
  */
 import type { Relato } from '#dominio/anatomia/relato.ts';
 
@@ -87,9 +88,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
+        titulo: 'Dónde se escribe el destructor',
+        parrafos: [
+          'Con un `= default` basta, siempre que [vaya en `chispa.cpp`](caso:quien-escribe-el-destructor) y la cabecera solo lo declare.{sutter «2. What is the best way to express the basic Pimpl Idiom in C++11?»} Si no se declara, el compilador pone uno en cada archivo en el que muera una chispa, y allí de `Dentro` no sabe más que el nombre. El error, `invalid application of ‘sizeof’ to incomplete type`, sale dentro de la biblioteca y de tu código solo enseña la línea `class Chispa {`, así que cuesta adivinar que lo que falta es un destructor.',
+        ],
+      },
+      {
         titulo: 'Mover una chispa',
         parrafos: [
-          'La nueva se lleva estos 8 bytes y en la vieja queda un 0, igual que [al mover una fuerza](caso:mover-la-fuerza). Los números no cambian de sitio, así que cuesta lo mismo con cinco variables que con cincuenta. La vieja sigue existiendo, y si alguien le pregunta la altura, la función lee en la dirección 4 y el sistema para el programa.',
+          'La nueva se lleva estos 8 bytes y en la vieja queda un 0, igual que [al mover una fuerza](caso:mover-la-fuerza). Los números no cambian de sitio, así que cuesta lo mismo con cinco variables que con cincuenta. La cabecera tiene que decir que se puede, porque C++ deja de ponerlo por su cuenta en cuanto se declara un destructor.{norma §11.4.5.3, párr. 8} La vieja sigue existiendo, y si alguien le pregunta la altura, la función lee en la dirección 4 y el sistema para el programa.',
         ],
       },
     ],
@@ -129,7 +136,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con el bloque ya libre',
         parrafos: [
-          '[El 33 sigue ahí](caso:dos-duenos), porque la próxima vez que alguien pida memoria hará falta saber si este bloque le sirve. Lo que `malloc` tiene que apuntar de más lo escribe detrás, encima de los números de la chispa.',
+          '[El 33 sigue ahí](caso:dos-duenos), aunque `malloc` no lo lee para volver a dar el bloque. Lo saca de una lista en la que todos miden 32,{lea «Algorithms»} y quien lo mira es `free`, la próxima vez que se lo devuelvan. En la prueba se cambió por un 65 después de soltarlo, y el bloque se volvió a dar como si nada. Al soltarlo otra vez fue a parar a la lista de los de 64, y el siguiente que pidió 56 bytes se llevó uno en el que caben 24.',
+          'Lo que `malloc` tiene que apuntar de más va detrás, encima de los números de la chispa.',
         ],
       },
     ],
@@ -207,7 +215,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una curva dice cuánto brilla [una chispa](chispa) según el trozo de vida que lleva. Esta baja en línea recta, y para eso le basta con guardar [cuánto se brilla al final](virtual/dato), que es un `float` de 4 bytes metido en un objeto de 16.',
+          'Una curva dice cuánto brilla [una chispa](chispa) según el trozo de vida que lleva. Esta baja en línea recta, y para eso le basta con guardar [cuánto brilla al final](virtual/dato), que es un `float` de 4 bytes metido en un objeto de 16.',
         ],
       },
       {
@@ -303,13 +311,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Son los 4 bytes del `float`. La curva contesta lo mismo que [la recta de la tabla](virtual), y no lleva ni la dirección ni el hueco. A escribirla así se le llama CRTP.',
+          'Son los 4 bytes del `float`. Contesta lo mismo que [la recta de la tabla](virtual) sin llevar ni la dirección ni el hueco, porque al compilar ya se sabe que es una recta y luego no queda nada que averiguar.',
         ],
       },
       {
         titulo: 'Quién sabe ahora de qué clase es',
         parrafos: [
-          'Lo dice el tipo. `Recta` hereda de `Curva<Recta>`, una base hecha para ella, y en el código de esa base pone que la curva es una `Recta`. Con eso el compilador llama a `Recta::en` directamente, y en el programa terminado ya no queda nada que elegir.',
+          '`Curva` es ahora una plantilla, un molde del que el compilador saca una clase distinta por cada nombre que se ponga entre los ángulos. La recta hereda de la que lleva el suyo, `Curva<Recta>`, y en el código de esa, donde la otra iba a mirar la tabla, pone que hay que llamar a `Recta::en`. Cuando una clase hereda así, de un molde relleno con su propio nombre, se habla de CRTP, por *curiously recurring template pattern*.',
         ],
       },
       {
@@ -325,9 +333,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Ya no caben en el mismo vector',
+        titulo: 'Olvidarse de `en`, y que compile',
         parrafos: [
-          'Entre una recta y un escalón no hay ninguna base común, así que tampoco hay un tipo del que pudiera ser ese vector. Si la curva se elige en un menú, con el juego en marcha, hay que volver a [las virtuales](virtual).',
+          '[Una curva sin `en`](caso:la-que-olvida-en) se puede crear, y hasta puede estar meses en el juego, porque de un molde solo se escriben las funciones que se usan.{norma §13.9.2, párr. 11} El día que alguien le pide la media, el error sale dentro de `curvas.hpp`, en una línea que está bien. Con [funciones virtuales](virtual) se ve mucho antes. La base deja dicho que `en` es obligatoria, y el compilador no deja crear una curva que no la tenga.',
+        ],
+      },
+      {
+        titulo: 'Cuando hay que tenerlas juntas',
+        parrafos: [
+          'Con [las virtuales](virtual) se podía hacer un vector de punteros a la base, y aquí no hay una base que les valga a la recta y al escalón. Si la curva se elige en un menú, con el juego en marcha, hay que volver a ellas o escribir la lista de las que puede haber. Un `std::variant<Recta, Suave, Escalon>` guarda cualquiera de las tres en 8 bytes, y añadir una cuarta obliga a compilar otra vez todo lo que lo use.',
         ],
       },
       {
@@ -343,13 +357,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Por fuera son 8 bytes a los que se les puede preguntar hacia dónde empujan, y lo que contesta está en el montón. Ahora es un peso, y podría ser un viento, un imán o algo que alguien invente el año que viene, y desde aquí se vería igual. A hacerlo así se le llama borrado de tipos.',
+          'Por fuera son 8 bytes a los que se les puede preguntar hacia dónde empujan, y lo que contesta está en el montón. Ahora es un peso, y podría ser un viento, un imán o algo que alguien invente el año que viene, y desde aquí se vería igual.',
         ],
       },
       {
         titulo: 'La línea en la que se olvida el tipo',
         parrafos: [
-          'En `Fuerza f = Peso{};` el compilador todavía sabe que eso es un `Peso`, y lo aprovecha para escribir una clase, `Modelo<Peso>`, que lleva el peso dentro y sabe copiarlo y preguntarle. De esa línea en adelante `f` es una `Fuerza` a secas, y lo que se sabía del peso solo está [en la tabla de su modelo](fuerza/direccion).',
+          'En `Fuerza f = Peso{};` el compilador todavía sabe que eso es un `Peso`, y lo aprovecha para escribir una clase, `Modelo<Peso>`, que lleva el peso dentro y sabe copiarlo y preguntarle. De esa línea en adelante `f` es una `Fuerza` a secas, y lo que se sabía del peso solo está [en la tabla de su modelo](fuerza/direccion). Por eso se habla de borrado de tipos.',
         ],
       },
       {
@@ -368,6 +382,12 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Un `=` que pide memoria',
         parrafos: [
           '[Copiar una fuerza](caso:copiar-la-fuerza) es hacer otro modelo en otro bloque, y al leer la línea no hay nada que lo diga. [Moverla](caso:mover-la-fuerza) son 8 bytes, y la que había se queda sin nada.',
+        ],
+      },
+      {
+        titulo: 'Lo que ya no se le puede sacar',
+        parrafos: [
+          '[Con un imán dentro](caso:pedirle-otra-cosa) se puede saber cómo empuja en un punto, y no dónde tiene el centro, aunque esté justo detrás de la dirección de la tabla. Quien quiera dibujarlo tiene que apuntarse el centro antes de meterlo o añadir otra función al `Concepto`, y entonces la necesitan todas las fuerzas, también el peso, que no está en ningún sitio. `std::any` y `std::function` sí dejan sacar lo que llevan, si se acierta con el tipo.',
         ],
       },
       {
@@ -510,6 +530,12 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Si `a` cambia antes de tiempo',
         parrafos: [
           '[El resultado sale con el valor nuevo](caso:cambiar-un-lado). Quien escribe `auto suma = a + b;` espera un vector con los números de ese momento, que es lo que le habría dado un operador corriente.',
+        ],
+      },
+      {
+        titulo: 'Si `b` es más corto que `a`',
+        parrafos: [
+          '[Con dos números en `b` y cuatro en `a`](caso:uno-mas-corto) la línea compila, y GCC no avisa ni con `-Wall -Wextra`. Los que faltan se leen detrás de `b`, donde en la prueba había un hueco a 0 y el 49 de `malloc`, que como `double` es 2,4 × 10⁻³²². Por eso salen 11, 22, 3 y 4, que parece lo que daría un `b` con dos ceros al final. Compilada sin optimizar, la biblioteca de GCC 15 mira cada índice y para el programa en el primero que se sale, pero el juego se entrega optimizado. Lo que se hace es comparar los dos largos en el operador, una sola vez por cuenta.',
         ],
       },
       {
@@ -759,7 +785,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De qué sirve algo que no está',
         parrafos: [
-          'Gracias a él, `Pin<Entrada>` y `Pin<Salida>` son dos tipos distintos, cada uno con sus funciones. [`esta_alto` está escrita para los de entrada](caso:pasar-a-salida), y si se le pide a uno de salida, el compilador la busca y no la encuentra. A esto se le llama estado de tipo.',
+          'Gracias a él, `Pin<Entrada>` y `Pin<Salida>` son dos tipos distintos, cada uno con sus funciones. [`esta_alto` está escrita para los de entrada](caso:pasar-a-salida), y si se le pide a uno de salida, el compilador la busca y no la encuentra. Un estado que solo está en el tipo es un estado de tipo, o *typestate* si el libro está en inglés.',
         ],
       },
       {

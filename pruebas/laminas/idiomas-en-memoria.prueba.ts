@@ -122,6 +122,22 @@ describe('la chispa', () => {
     expect(tamanos).toEqual([bloqueDe(24), bloqueDe(28)]);
     expect([0, 1].map((paso) => ocupa(bandeja(escenaDe('otra-variable', paso), 'monton')))).toEqual(tamanos);
   });
+
+  it('desde el nivel se ve un bloque cerrado, y desde `chispa.cpp`, el mismo abierto', () => {
+    const [sinEl, declarado, escrito] = [0, 1, 2].map((paso) =>
+      escenaDe('quien-escribe-el-destructor', paso),
+    );
+    if (sinEl === undefined || declarado === undefined || escrito === undefined)
+      throw new Error('faltan pasos');
+    for (const escena of [sinEl, declarado]) {
+      const { cosas, filas } = bandeja(escena, 'monton');
+      expect(cosas.map(({ clase, en: [, , bytes], filas: suyas }) => [clase, bytes, suyas])).toEqual([
+        ['tapado', 16, filas.length],
+      ]);
+    }
+    expect(ocupa(bandeja(escrito, 'monton'))).toBe(bloqueDe(20));
+    expect(bandeja(escrito, 'monton').filas).toEqual(bandeja(sinEl, 'monton').filas);
+  });
 });
 
 describe('las curvas', () => {
@@ -167,6 +183,15 @@ describe('las curvas', () => {
     expect(vale(escena, 'ficha')).toBeCloseTo(media(vale(escena, 'recurrente/dato')), 9);
     expect(media(0)).toBeCloseTo(0.5, 9);
   });
+
+  it('la que olvida `en` mide lo mismo que las demás, y la función que falta no aparece nunca', () => {
+    const pasos = [0, 1].map((paso) => escenaDe('la-que-olvida-en', paso));
+    for (const escena of pasos) {
+      expect(rotulosDe(escena, 'pila')).toContain(`${String(ocupa(bandeja(escena, 'pila')))} bytes`);
+      expect(cosa(escena, 'en').clase).toBe('huella');
+    }
+    expect(pasos.map((escena) => cosa(escena, 'media').clase)).toEqual(['huella', 'papel']);
+  });
 });
 
 describe('la fuerza', () => {
@@ -187,6 +212,19 @@ describe('la fuerza', () => {
         for (const { id: cual, dice } of suyos) expect(conHilo.includes(cual)).toBe(dice.at(-1) !== '0');
       });
   });
+
+  it('un peso, un viento, un imán y el vector que los tiene gastan lo que imprimió el ejemplo', () => {
+    const [, gastados] = numerosTras('Fuerza, el tipo borrado', salidaDe('borrado', 'ocupa'));
+    const [fuerza = 0] = numerosTras('sizeof(Fuerza)', salidaDe('borrado', 'ocupa'));
+    const enElMonton = (caso: string, paso: number) => ocupa(bandeja(escenaDe(caso, paso), 'monton'));
+    const modelos = [
+      enElMonton('preguntar-a-la-fuerza', 0),
+      enElMonton('un-viento-en-su-sitio', 2),
+      enElMonton('pedirle-otra-cosa', 0),
+    ];
+    const bloques = [...modelos, fuerza * modelos.length].map(bloqueDe);
+    expect(bloques.reduce((a, b) => a + b, 0)).toBe(gastados);
+  });
 });
 
 describe('la cuenta', () => {
@@ -200,9 +238,24 @@ describe('la cuenta', () => {
     },
   );
 
+  it('detrás del vector corto están el hueco de su bloque y el tamaño del siguiente, y se suman', () => {
+    const escena = escenaDe('uno-mas-corto', 2);
+    const suyos = (cual: string) =>
+      cosasDe(escena)
+        .filter(({ id }) => id.startsWith(`${cual}-`))
+        .map(({ id }) => vale(escena, id));
+    const [a, b, detras, y] = [suyos('a'), suyos('b'), suyos('detras'), suyos('y')];
+    const hueco = bloqueDe(8 * b.length) - 8 - 8 * b.length;
+    expect(detras).toEqual([...Array.from({ length: hueco / 8 }, () => 0), bloqueDe(8 * y.length) + 1]);
+    /** Lo que sale al leer como `double` los 8 bytes de un entero. */
+    const comoDouble = (entero: number): number =>
+      new Float64Array(new BigUint64Array([BigInt(entero)]).buffer)[0] ?? Number.NaN;
+    expect(y).toEqual(a.map((uno, i) => uno + ([...b, ...detras.map(comoDouble)][i] ?? Number.NaN)));
+  });
+
   it('ocupa los 16 bytes de sus dos direcciones', () => {
     expect(salidaDe('expresiones', 'tipo')).toContain('16 bytes');
-    for (const caso of ['hacer-la-cuenta', 'guardada-para-luego'])
+    for (const caso of ['hacer-la-cuenta', 'guardada-para-luego', 'uno-mas-corto'])
       expect(ocupa(bandeja(escenaDe(caso, 0), 'cuenta'))).toBe(16);
   });
 });

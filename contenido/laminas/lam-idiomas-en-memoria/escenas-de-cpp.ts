@@ -4,7 +4,7 @@
  * Las direcciones son las tres últimas cifras de una ejecución de los ejemplos del capítulo, con GCC 15 en x86-64.
  */
 import { huella, loQueOcupa, sobran, trozo } from './de-cerca.ts';
-import type { Bandeja, Cosa, Escena } from './de-cerca.ts';
+import type { Bandeja, Cosa, Escena, Hilo } from './de-cerca.ts';
 
 /** El nombre de una bandeja a la izquierda y lo que mide a la derecha. Por en medio suben los hilos. */
 const rotulo = (nombre: string, mide: string): Bandeja['rotulos'] => [
@@ -18,7 +18,7 @@ const bytes = (cuantos: number): string => `${String(cuantos)} bytes`;
 export type Variable = readonly [nombre: string, vale: string];
 const CHISPA: readonly Variable[] = [
   ['x', '0'],
-  ['y', '4'],
+  ['y', '7'],
   ['vx', '0'],
   ['vy', '0'],
   ['queda', '2'],
@@ -155,6 +155,41 @@ export function dosChispas({
       hilo('chispa/hilo', 'chispa/puntero', 0.15),
       ...(otra === null ? [] : [hilo('chispa/hilo-2', 'chispa/puntero-2', 0.5)]),
     ],
+    luces,
+  };
+}
+
+/**
+ * El bloque de una chispa, visto por el compilador desde uno de los dos archivos. El nivel solo ha leído que hay un
+ * `Dentro`, y lo que lleva está en `chispa.cpp`.
+ */
+export function elDestructor(
+  desde: 'nivel.cpp' | 'chispa.cpp',
+  ficha: readonly string[],
+  luces: readonly string[],
+): Escena {
+  const abierto = bloqueDeLaChispa([]);
+  const cerrado: Cosa = {
+    ...trozo('chispa/tapado', 'chispa/dentro', 'tapado', [0, 0, 16], 'struct Dentro;', '¿cuánto mide?'),
+    filas: 2,
+  };
+  const [cosas, llega]: readonly [readonly Cosa[], Hilo['a']] =
+    desde === 'nivel.cpp' ? [[cerrado], [cerrado.id, 8.15]] : [abierto.cosas, ['chispa/dentro-0', 0.15]];
+  return {
+    bandejas: [
+      { ...abierto, rotulos: rotulo('lo que ve', desde), cosas },
+      {
+        id: 'pila',
+        pieza: 'chispa',
+        filas: ['alta'],
+        rotulos: rotulo('pila', bytes(8)),
+        cosas: [
+          trozo('ficha', 'chispa', 'papel', [0, 0, 7.6], ...ficha),
+          trozo('chispa/puntero', 'chispa/puntero', 'direccion', [0, 8, 8], 'd', '…020'),
+        ],
+      },
+    ],
+    hilos: [{ id: 'chispa/hilo', pieza: 'chispa/puntero', de: ['chispa/puntero', 0.15], a: llega }],
     luces,
   };
 }
@@ -396,6 +431,42 @@ export const laBaseDeOtra = ({
   luces,
 });
 
+/** Un rebote que hereda de `Curva<Rebote>` y al que se le ha olvidado `en`, que es lo que la base va a llamar. */
+export const curvaSinEn = (
+  seLePide: boolean,
+  ficha: readonly string[],
+  luces: readonly string[],
+): Escena => ({
+  bandejas: [
+    {
+      id: 'programa',
+      pieza: 'recurrente',
+      filas: ['baja', 'baja'],
+      rotulos: [['su base', 12]],
+      cosas: [
+        trozo('en', 'recurrente', 'huella', [0, 0, 16], 'falta Rebote::en'),
+        seLePide
+          ? trozo('media', 'recurrente', 'papel', [1, 0, 16], 'Curva<Rebote>::media')
+          : trozo('media', 'recurrente', 'huella', [1, 0, 16], 'media, sin pedir'),
+      ],
+    },
+    {
+      id: 'pila',
+      pieza: 'recurrente',
+      filas: ['alta'],
+      rotulos: rotulo('Rebote', bytes(4)),
+      cosas: [
+        trozo('recurrente/dato', 'recurrente', 'dato', [0, 0, 4], 'veces', '3'),
+        trozo('ficha', 'recurrente', 'papel', [0, 7, 9], ...ficha),
+      ],
+    },
+  ],
+  hilos: seLePide
+    ? [{ id: 'recurrente/llama', pieza: 'recurrente', de: ['media', 15.7], a: ['en', 15.7] }]
+    : [],
+  luces,
+});
+
 // — La fuerza con el tipo borrado —————————————————————————————————————————————————————————————————————————————————
 
 /** Un modelo por fila. Empieza por la dirección de su tabla, y detrás va la fuerza tal cual. */
@@ -410,6 +481,14 @@ const modeloDelViento = (fila: number): readonly Cosa[] => [
   trozo('viento/desde', 'fuerza/peso', 'dato', [fila, 12, 4], 'desde', '0'),
   trozo('viento/hasta', 'fuerza/peso', 'dato', [fila + 1, 0, 4], 'hasta', '100'),
   sobran('viento/relleno', 'fuerza/peso', [fila + 1, 4, 4]),
+];
+/** Un imán con el centro en (3, 4), que tira el doble. */
+const MODELO_DEL_IMAN: readonly Cosa[] = [
+  trozo('iman/direccion', 'fuerza/direccion', 'direccion', [0, 0, 8], 'tabla', '…d10'),
+  trozo('iman/x', 'fuerza/peso', 'dato', [0, 8, 4], 'x', '3'),
+  trozo('iman/y', 'fuerza/peso', 'dato', [0, 12, 4], 'y', '4'),
+  trozo('iman/tira', 'fuerza/peso', 'dato', [1, 0, 4], 'tira', '2'),
+  sobran('iman/relleno', 'fuerza/peso', [1, 4, 4]),
 ];
 const unaFuerza = (id: string, fila: number, nombre: string, vale: string): Cosa =>
   trozo(id, 'fuerza/puntero', 'direccion', [fila, 0, 8], nombre, vale);
@@ -570,12 +649,47 @@ export function dosFuerzas({
   };
 }
 
+/** Una fuerza que lleva un imán, y lo que no se le puede sacar desde fuera. */
+export const pedirleElIman = (ficha: readonly string[], luces: readonly string[]): Escena => ({
+  bandejas: [
+    {
+      id: 'monton',
+      pieza: 'fuerza',
+      filas: ['alta', 'alta'],
+      rotulos: rotulo('montón', bytes(24)),
+      cosas: MODELO_DEL_IMAN,
+    },
+    {
+      id: 'pila',
+      pieza: 'fuerza',
+      filas: ['alta'],
+      rotulos: rotulo('pila', bytes(8)),
+      cosas: [unaFuerza('fuerza/puntero', 0, 'f', '…040'), fichaDeLaFuerza('ficha', 0, ...ficha)],
+    },
+  ],
+  hilos: [
+    {
+      id: 'fuerza/hilo',
+      pieza: 'fuerza/puntero',
+      de: ['fuerza/puntero', 0.15],
+      a: ['iman/direccion', 0.15],
+    },
+  ],
+  luces,
+});
+
 // — La cuenta sin hacer ———————————————————————————————————————————————————————————————————————————————————————————
 
-/** Los cuatro números de un vector. No están a escala, que serían 32 bytes. */
-const cuatro = (id: string, desde: number, valores: readonly number[]): readonly Cosa[] =>
+/** Lo que ocupa cada número de un vector. No están a escala, que serían 8 bytes. */
+const UN_NUMERO = 1.9;
+const enHilera = (
+  id: string,
+  desde: number,
+  valores: readonly number[],
+  clase: 'numero' | 'ajeno' = 'numero',
+): readonly Cosa[] =>
   valores.map((vale, i) =>
-    trozo(`${id}-${String(i)}`, 'cuenta', 'numero', [0, desde + 1.9 * i, 1.9], String(vale)),
+    trozo(`${id}-${String(i)}`, 'cuenta', clase, [0, desde + UN_NUMERO * i, UN_NUMERO], String(vale)),
   );
 const lado = (id: string, desde: 0 | 8, nombre: string, direccion: string, fila = 0): Cosa =>
   trozo(
@@ -591,11 +705,16 @@ const lado = (id: string, desde: 0 | 8, nombre: string, direccion: string, fila 
 export const sumarVectores = ({
   nombre = 'a + b',
   a = [1, 2, 3, 4],
+  b = [10, 20, 30, 40],
+  detras = [],
   y = [0, 0, 0, 0],
   luces,
 }: {
   readonly nombre?: string;
   readonly a?: readonly number[];
+  readonly b?: readonly number[];
+  /** Lo que hay en la memoria donde acaba `b`, de 8 en 8 bytes. */
+  readonly detras?: readonly number[];
   readonly y?: readonly number[];
   readonly luces: readonly string[];
 }): Escena => ({
@@ -605,10 +724,17 @@ export const sumarVectores = ({
       pieza: 'cuenta',
       filas: ['baja'],
       rotulos: [
-        ['a', 4],
-        ['b', 12],
+        ['a', 0.2 + (UN_NUMERO * a.length) / 2],
+        ['b', 8.2 + (UN_NUMERO * b.length) / 2],
+        ...(detras.length === 0
+          ? []
+          : [['detrás', 8.2 + UN_NUMERO * (b.length + detras.length / 2)] as const]),
       ],
-      cosas: [...cuatro('a', 0.2, a), ...cuatro('b', 8.2, [10, 20, 30, 40])],
+      cosas: [
+        ...enHilera('a', 0.2, a),
+        ...enHilera('b', 8.2, b),
+        ...enHilera('detras', 8.2 + UN_NUMERO * b.length, detras, 'ajeno'),
+      ],
     },
     {
       id: 'cuenta',
@@ -622,7 +748,7 @@ export const sumarVectores = ({
       pieza: 'cuenta',
       filas: ['baja'],
       rotulos: [['y', 8]],
-      cosas: cuatro('y', 4.2, y),
+      cosas: enHilera('y', 4.2, y),
     },
   ],
   hilos: [

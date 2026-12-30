@@ -14,7 +14,18 @@ import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Impreso, Material, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export type Clase =
-  'direccion' | 'dato' | 'malloc' | 'marca' | 'sobra' | 'tabla' | 'numero' | 'papel' | 'vidrio' | 'huella';
+  | 'direccion'
+  | 'dato'
+  | 'malloc'
+  | 'marca'
+  | 'sobra'
+  | 'tabla'
+  | 'numero'
+  | 'ajeno'
+  | 'papel'
+  | 'vidrio'
+  | 'tapado'
+  | 'huella';
 
 export interface Cosa {
   readonly id: string;
@@ -22,6 +33,8 @@ export interface Cosa {
   readonly clase: Clase;
   /** La fila de su bandeja, el byte de esa fila en el que empieza y cuántos ocupa. */
   readonly en: readonly [fila: number, desde: number, bytes: number];
+  /** Las filas que coge, si es más de una. */
+  readonly filas?: number;
   /** De arriba abajo. Casi siempre, cómo se llama y cuánto vale. */
   readonly dice: readonly string[];
   /** Lo que se aparta su letra del borde de la izquierda, cuando por él pasan dos hilos. */
@@ -118,8 +131,12 @@ const HECHURA: Readonly<Record<Clase, Hechura>> = {
   sobra: { material: 'plastico', tono: 0.15, alto: 1.1, tinta: 'claro' },
   tabla: { material: 'oro', tono: 0.25, alto: 1.25 },
   numero: { material: 'laca', tono: 0.45, alto: 1.5 },
+  // Lo que hay detrás de un vector y no es suyo.
+  ajeno: { material: 'tungsteno', tono: -0.45, alto: 1.5 },
   papel: { material: 'papel', tono: 0.3, alto: 0.5 },
   vidrio: { material: 'vidrio', tono: 0, alto: 0.3 },
+  // Un bloque del que se sabe que está y no qué lleva.
+  tapado: { material: 'plastico', tono: -0.35, alto: 2.75 },
   huella: { material: 'carton', tono: -0.35, alto: 0.08 },
 };
 
@@ -163,14 +180,16 @@ function sitiosDeLasBandejas(bandejas: readonly Bandeja[]): ReadonlyMap<string, 
 interface SitioDeFila extends Sitio {
   readonly fila: Fila;
 }
-const enLaFila = ({ filas }: Bandeja, { y, z }: Sitio, cual: number): SitioDeFila => {
+const enLaFila = ({ filas }: Bandeja, { y, z }: Sitio, cual: number, cuantas = 1): SitioDeFila => {
   const fila = filas[cual] ?? 'baja';
+  const hasta = (cuantasFilas: number): number =>
+    suma(filas.slice(0, cuantasFilas).map((otra) => HONDA[otra] + JUNTA));
   return {
     x: enX(0),
     y,
-    z: z + MARGEN + suma(filas.slice(0, cual).map((otra) => HONDA[otra] + JUNTA)),
+    z: z + MARGEN + hasta(cual),
     ancho: POR_FILA * BYTE,
-    hondo: HONDA[fila],
+    hondo: hasta(cual + cuantas) - hasta(cual) - JUNTA,
     fila,
   };
 };
@@ -389,8 +408,8 @@ function elSuelo(
       id: `suelo/chispa-${String(i)}`,
       pieza,
       forma: 'esfera',
-      en: [en(donde), encima + 0.5, z + 2.75],
-      mide: [1.5, 1.5, 1.5],
+      en: [en(donde), encima, (fondo + frente) / 2],
+      mide: [1.4, 1.4, 1.4],
       material: 'dato',
       luz: 0.4 + luzDe(`suelo/chispa-${String(i)}`),
     })),
@@ -408,18 +427,18 @@ interface Puesta {
 export function deCerca({ bandejas, hilos = [], fichas = [], suelo, luces = [] }: Escena): readonly Solido[] {
   const sitios = sitiosDeLasBandejas(bandejas);
   const luzDe = (id: string): number => (luces.includes(id) ? 0.55 : 0);
-  const filaDe = (cual: string, fila: number): SitioDeFila => {
+  const filaDe = (cual: string, fila: number, cuantas?: number): SitioDeFila => {
     const bandeja = bandejas.find(({ id }) => id === cual);
     const sitio = sitios.get(cual);
     if (bandeja === undefined || sitio === undefined)
       throw new RangeError(`No hay ninguna bandeja «${cual}»`);
-    return enLaFila(bandeja, sitio, fila);
+    return enLaFila(bandeja, sitio, fila, cuantas);
   };
   const puestas = new Map(
     bandejas.flatMap(({ id: cual, cosas }) =>
       cosas.map((cosa): [string, Puesta] => {
         const [fila, desde, bytes] = cosa.en;
-        const sitio = { ...filaDe(cual, fila), x: enX(desde), ancho: bytes * BYTE };
+        const sitio = { ...filaDe(cual, fila, cosa.filas), x: enX(desde), ancho: bytes * BYTE };
         return [cosa.id, { cosa, sitio, luz: luzDe(cosa.id) }];
       }),
     ),

@@ -9,13 +9,16 @@ import {
   cambiarDeFuerza,
   conMasNumeros,
   curvaPorLaTabla,
+  curvaSinEn,
   dosChispas,
   dosFuerzas,
+  elDestructor,
   guardarLaDivision,
   laBaseDeOtra,
   laGuarda,
   lasMedias,
   loQueCaptura,
+  pedirleElIman,
   preguntarALaFuerza,
   sumarVectores,
   unaChispa,
@@ -34,6 +37,8 @@ const cerca = (...escenas: readonly Escena[]): readonly Estado[] =>
 export const REPOSO: Estado = mesa();
 
 const DOS_CHISPAS = [3, -1];
+/** Detrás de `b` quedan 8 bytes de su bloque, vacíos, y el tamaño del siguiente, que son 48 y el 1 de `malloc`. */
+const MAS_CORTO = { b: [10, 20], detras: [0, 49] } as const;
 
 export const estadoDelPaso = pasosDe<Estado>({
   'una-chispa-por-dentro': [
@@ -52,7 +57,7 @@ export const estadoDelPaso = pasosDe<Estado>({
   'preguntar-la-altura': cerca(
     unaChispa({ ficha: ['altura()', '?'], luces: ['chispa/puntero'] }),
     unaChispa({ ficha: ['altura()', '…020 + 4'], laAltura: true, luces: ['chispa/mas-cuatro'] }),
-    unaChispa({ ficha: ['altura()', '4'], laAltura: true, luces: ['chispa/dentro-1'] }),
+    unaChispa({ ficha: ['altura()', '7'], laAltura: true, luces: ['chispa/dentro-1'] }),
   ),
   'otra-variable': cerca(
     unaChispa({ mas: [['brillo', '1']], ficha: ['sizeof', '8'], luces: ['chispa/dentro-5'] }),
@@ -80,13 +85,22 @@ export const estadoDelPaso = pasosDe<Estado>({
       luces: ['chispa/puntero', 'chispa/puntero-2'],
     }),
     dosChispas({ borrada: true, una: ['una'], otra: null, luces: ['chispa/dentro-0', 'chispa/dentro-2'] }),
-    dosChispas({ borrada: true, una: ['altura()', '7e-45'], otra: null, luces: ['chispa/puntero'] }),
+    dosChispas({ borrada: true, una: ['altura()', 'casi 0'], otra: null, luces: ['chispa/puntero'] }),
     dosChispas({
       borrada: true,
       una: ['delete d', 'ya libre'],
       otra: null,
       luces: ['chispa/dentro-2', 'ficha'],
     }),
+  ),
+  'quien-escribe-el-destructor': cerca(
+    elDestructor('nivel.cpp', ['~Chispa()', 'no compila'], ['chispa/tapado', 'ficha']),
+    elDestructor('nivel.cpp', ['~Chispa();', 'compila'], ['ficha']),
+    elDestructor(
+      'chispa.cpp',
+      ['= default;', 'compila'],
+      ['ficha', ...[0, 1, 2, 3, 4].map((i) => `chispa/dentro-${String(i)}`)],
+    ),
   ),
 
   // — Las curvas —
@@ -121,6 +135,10 @@ export const estadoDelPaso = pasosDe<Estado>({
     }),
     laBaseDeOtra({ numero: ['veces', '8'], ficha: ['Parpadeo p;', 'no compila'], luces: ['ficha'] }),
   ),
+  'la-que-olvida-en': cerca(
+    curvaSinEn(false, ['Rebote r;', 'compila'], ['recurrente/dato', 'ficha']),
+    curvaSinEn(true, ['r.media()', 'no compila'], ['recurrente/llama', 'ficha']),
+  ),
 
   // — La fuerza —
   'preguntar-a-la-fuerza': cerca(
@@ -130,7 +148,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     preguntarALaFuerza('funcion', '(0; −9,8)', ['fuerza/peso', 'ficha']),
   ),
   'un-viento-en-su-sitio': cerca(
-    cambiarDeFuerza('pedido', ['viento/direccion', 'viento/fuerza', 'viento/hasta']),
+    cambiarDeFuerza('pedido', ['viento/direccion', 'viento/fuerza', 'viento/desde', 'viento/hasta']),
     cambiarDeFuerza('cambiado', ['fuerza/puntero']),
     cambiarDeFuerza('devuelto', ['ficha']),
   ),
@@ -180,6 +198,10 @@ export const estadoDelPaso = pasosDe<Estado>({
       luces: ['ficha'],
     }),
   ),
+  'pedirle-otra-cosa': cerca(
+    pedirleElIman(['f.centro', 'no compila'], ['iman/x', 'iman/y', 'ficha']),
+    pedirleElIman(['dynamic_cast', 'no compila'], ['iman/direccion', 'ficha']),
+  ),
 
   // — La cuenta —
   'hacer-la-cuenta': cerca(
@@ -192,14 +214,19 @@ export const estadoDelPaso = pasosDe<Estado>({
     sumarVectores({ nombre: 'suma', a: [5, 2, 3, 4], luces: ['a-0'] }),
     sumarVectores({ nombre: 'suma', a: [5, 2, 3, 4], y: [15, 22, 33, 44], luces: ['a-0', 'y-0'] }),
   ),
+  'uno-mas-corto': cerca(
+    sumarVectores({ ...MAS_CORTO, luces: ['cuenta/a', 'cuenta/b'] }),
+    sumarVectores({ ...MAS_CORTO, y: [11, 22, 0, 0], luces: ['b-0', 'b-1', 'y-0', 'y-1'] }),
+    sumarVectores({ ...MAS_CORTO, y: [11, 22, 3, 4], luces: ['detras-0', 'detras-1', 'y-2', 'y-3'] }),
+  ),
   'guardada-para-luego': cerca(
     guardarLaDivision(true, [['auto cuenta = …;', 0, 12]], ['cuenta/a', 'cuenta/b']),
     guardarLaDivision(false, [['auto cuenta = …;', 0, 12]], ['cuenta/hilo-a', 'cuenta/hilo-b']),
     guardarLaDivision(
       false,
       [
-        ['-O0: 1', 0, 6.6],
-        ['-O1: se para', 7, 9],
+        ['-O0: bien', 0, 7],
+        ['-O1: se para', 7.3, 8.7],
       ],
       ['ficha-1'],
     ),

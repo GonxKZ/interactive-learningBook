@@ -16,9 +16,12 @@ const lamina: Lamina = {
     { recurso: N4950, lugar: '§C.6' },
     { recurso: C23, lugar: '§6.2.3, §6.6, §6.7 y §7.24.6.1' },
     { recurso: '07-paper-2002-stroustrup-sibling-rivalry', lugar: 'pp. 5 a 12' },
-    { recurso: '07-spec-2003-wg14-c99-rationale', lugar: '§6.3.2.3, §6.7.3.1, §6.7.4, §6.7.5.2 y §6.7.8' },
+    {
+      recurso: '04-especificacion-2003-wg14-c99-rationale',
+      lugar: '§6.3.2.3, §6.7.3.1, §6.7.4, §6.7.5.2 y §6.7.8',
+    },
     { recurso: '07-spec-2018-wg14-c17-n2310', lugar: '§6.11.6' },
-    { recurso: '07-paper-1993-ritchie-development-c', lugar: 'pp. 10 y 12' },
+    { recurso: '05-1993-ritchie-hopl2-development-of-c-language-pdf', lugar: 'pp. 10 y 12' },
   ],
   piezas: [
     {

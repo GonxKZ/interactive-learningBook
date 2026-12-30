@@ -9,9 +9,9 @@ export const OBRAS: Readonly<Record<string, string>> = {
   cpp23: '07-spec-2023-wg21-cpp23-n4950',
   c23: '04-especificacion-2024-wg14-c23-n3220',
   rival: '07-paper-2002-stroustrup-sibling-rivalry',
-  razones: '07-spec-2003-wg14-c99-rationale',
+  razones: '04-especificacion-2003-wg14-c99-rationale',
   c17: '07-spec-2018-wg14-c17-n2310',
-  ritchie: '07-paper-1993-ritchie-development-c',
+  ritchie: '05-1993-ritchie-hopl2-development-of-c-language-pdf',
 };
 
 export const RELATOS: Readonly<Record<string, Relato>> = {

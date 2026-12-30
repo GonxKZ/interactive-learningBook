@@ -2,6 +2,7 @@
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { INSTRUCCIONES, SIN_CAPAS } from './capas.ts';
 import type { Capa, Clase } from './capas.ts';
 import type { Estado } from './cadena.ts';
@@ -47,7 +48,7 @@ export function loQueLleva({ clase, lleva, seguidos }: Capa): string {
     case 'clave':
       return 'no recuerda nada';
     case 'suma':
-      return `la suma vale ${lleva}`;
+      return `la suma vale ${numeroEscrito(lleva)}`;
     case 'cuenta':
       return `van ${lleva}`;
   }

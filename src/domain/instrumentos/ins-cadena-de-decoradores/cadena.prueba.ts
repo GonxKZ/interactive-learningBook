@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { iniciar, reducir, siguiente } from './cadena.ts';
 import type { Estado } from './cadena.ts';
-import { CAPAS, deLaClave, deshacer, INSTRUCCIONES, SIN_CAPAS } from './capas.ts';
+import { CAPAS, deLaClave, deshacer, INSTRUCCIONES, SIN_CAPAS, vaPorParejas } from './capas.ts';
 import type { Clase } from './capas.ts';
 
 const guardado = z.object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) });
@@ -68,6 +68,31 @@ test.prop([
   const { disco, enCamino } = hastaElFinal(clases, datos, bloque);
   expect(enCamino).toEqual([]);
   expect(deshacer(clases, disco)).toEqual(datos);
+});
+
+describe('lo que suelta la que comprime va de dos en dos', () => {
+  const VAN: readonly (readonly [readonly Clase[], boolean])[] = [
+    [['comprime'], true],
+    [['cifra', 'comprime'], true],
+    [['comprime', 'suma', 'cuenta'], true],
+    [['comprime', 'cifra'], false],
+    [['comprime', 'clave', 'cuenta'], false],
+    [['cuenta'], false],
+    [[], false],
+  ];
+  it.each(VAN)('%j', (clases, van) => {
+    expect(vaPorParejas(clases)).toBe(van);
+  });
+
+  test.prop([
+    fc.uniqueArray(fc.constantFrom(...CAPAS), { maxLength: 4 }).filter(vaPorParejas),
+    fc.array(fc.nat({ max: 3 }), { maxLength: 40 }),
+    fc.integer({ min: 1, max: 12 }),
+  ])('y los que dicen cuántos suman los que había', (clases, datos, bloque) => {
+    const { disco } = hastaElFinal(clases, datos, bloque);
+    const cuantos = disco.filter((_, i) => i % 2 === 0);
+    expect(cuantos.reduce((suma, uno) => suma + uno, 0)).toBe(datos.length);
+  });
 });
 
 test.prop([fc.nat({ max: 200 })])('la clave da siempre el mismo byte', (lugar) => {

@@ -78,7 +78,11 @@ export const mesaDeLasCapas: Mesa<Configuracion, Estado, Accion, Suceso> = {
       comparar: { rotulos: ['De uno en uno', 'Los ocho juntos'], configuracion: { ...LAS_DE_C, bloque: 8 } },
       prediccion: {
         pregunta: '¿Cuántas llamadas se hacen de uno en uno, contando las del disco?',
-        opciones: ['8, una por byte', '24, una por byte y por capa', '32'],
+        opciones: [
+          '8, una por byte',
+          '24, una por byte y por capa',
+          '32, una por byte y por capa, y las del disco',
+        ],
         segun: 'las-dos-historias',
         correcta: ([{ estado }]) => Math.max(0, [8, 24, 32].indexOf(estado.llamadas)),
         explicacion: ([{ estado: uno }, { estado: juntos }]) =>
@@ -89,7 +93,7 @@ export const mesaDeLasCapas: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'el-orden-importa',
       titulo: 'Comprimir y cifrar, o al revés',
       invitacion:
-        'Una fila del mapa, casi toda de hierba. Cada color es un valor. Mira qué le llega a la capa que comprime en cada historia.',
+        'Una fila del mapa, casi toda de hierba. Cada color es un valor. Mira qué le llega en cada historia a la capa que comprime, y qué suelta, que va de dos en dos, cuántos y cuál.',
       configuracion: LAS_DE_PYTHON,
       horizonte: 20,
       fotogramas: [0, 2, 5, 12],

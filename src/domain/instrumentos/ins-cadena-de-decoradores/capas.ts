@@ -78,6 +78,13 @@ export function alCerrar(capa: Capa): Hecho {
     : { capa: { ...capa, seguidos: null }, pasa: [seguidos.cuantos, seguidos.byte] };
 }
 
+/**
+ * Si lo que sale de la última de esas capas va de dos en dos, cuántos y cuál, como lo suelta la que comprime. Las que no
+ * cambian nada lo dejan como llega.
+ */
+export const vaPorParejas = (clases: readonly Clase[]): boolean =>
+  clases.findLast((clase) => clase !== 'suma' && clase !== 'cuenta') === 'comprime';
+
 /** Instrucciones por byte, medidas con valgrind en `instrucciones.sh`. De las de Python no hay medida. */
 export const INSTRUCCIONES: Readonly<Partial<Record<Clase, number>>> = { clave: 6, suma: 11, cuenta: 6 };
 /** Las del bucle y las de escribir en la memoria, sin ninguna capa. */

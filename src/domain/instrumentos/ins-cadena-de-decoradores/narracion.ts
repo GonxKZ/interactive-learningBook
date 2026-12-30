@@ -1,5 +1,6 @@
 /** Cómo se cuenta cada llamada. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { laQueToca } from './cadena.ts';
 import type { Accion, Estado, Suceso } from './cadena.ts';
 import { cuantos, EL_DISCO, enHexadecimal, idDeCapa, NOMBRE } from './piezas.ts';
@@ -20,7 +21,7 @@ function alPasar({ clase, llegan, pasa, capa }: Suceso & { readonly tipo: 'pasa'
     case 'clave':
       return `${recibe} y les cambia unos bits. Lo que era ${enHexadecimal(llegan)} sale como ${enHexadecimal(pasa)}.`;
     case 'suma':
-      return `${recibe}, los añade a su suma, que vale ${capa.lleva}, y los pasa como llegan.`;
+      return `${recibe}, los añade a su suma, que vale ${numeroEscrito(capa.lleva)}, y los pasa como llegan.`;
     case 'cuenta':
       return `${recibe}. Con ellos van ${capa.lleva}, y los pasa como llegan.`;
   }

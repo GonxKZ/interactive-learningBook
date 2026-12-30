@@ -50,6 +50,22 @@
     background: oklch(var(--claro) 0.11 var(--tono));
   }
 
+  /* Cuántos van iguales seguidos. No es una casilla, y por eso va en blanco, con su número y pegado a la suya. */
+  .capas__bytes > b {
+    box-sizing: border-box;
+    flex: 0 1 1rem;
+    min-inline-size: calc(var(--cifras) * 1ch + 2px);
+    border: var(--trazo) solid var(--linea-firme);
+    border-inline-end: 0;
+    margin-inline-end: -1px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: calc(0.875rem - 2 * var(--trazo));
+    text-align: center;
+  }
+
   .capas__bytes > [data-como='mandado'] {
     opacity: 0.3;
   }
@@ -85,6 +101,11 @@
 
   .capas__disco > .capas__bytes > i {
     flex: 0 0 calc(100% / 24 - 1px);
+    block-size: 0.875rem;
+  }
+
+  .capas__disco > .capas__bytes > b {
+    flex: 0 0 calc(100% / 24);
     block-size: 0.875rem;
   }
 

@@ -1,10 +1,10 @@
 /**
  * Cada capa está dibujada dentro de la que la guarda, y en medio de todas, el disco. Los bytes van en cuadritos de
- * colores, uno por valor: dos iguales tienen siempre el mismo color. En cada capa se ve lo último que le ha pasado a la de
- * dentro, y señalada, la que acaba de recibir la llamada.
+ * colores, uno por valor: dos iguales tienen siempre el mismo color. Los que dicen cuántos hay llevan su número, y ningún
+ * color. En cada capa se ve lo último que le ha pasado a la de dentro, y señalada, la que acaba de recibir la llamada.
  */
 import type { ReactNode } from 'react';
-import { CAPAS } from '#dominio/instrumentos/ins-cadena-de-decoradores/capas.ts';
+import { CAPAS, vaPorParejas } from '#dominio/instrumentos/ins-cadena-de-decoradores/capas.ts';
 import type { Clase } from '#dominio/instrumentos/ins-cadena-de-decoradores/capas.ts';
 import { FILA, mesaDeLasCapas } from '#dominio/instrumentos/ins-cadena-de-decoradores/instrumento.ts';
 import {
@@ -32,19 +32,33 @@ const colorDe = (byte: number): Medidas => ({
   '--claro': 0.62 + 0.3 * ((byte * 0.618) % 1),
 });
 
+/** Lo que hace falta de ancho para que se lea entero. */
+const sitioPara = (cuantos: number): Medidas => ({ '--cifras': String(cuantos).length });
+
 type ComoVa = 'mandado' | 'toca';
-/** `como` dice, si hace falta, cuáles se han mandado ya y cuáles van en la próxima llamada. */
+/**
+ * `como` dice, si hace falta, cuáles se han mandado ya y cuáles van en la próxima llamada. Los que van por parejas son
+ * cuántos y cuál, y con el mismo color parecerían dos casillas.
+ */
 const Bytes = ({
   bytes,
   como,
+  porParejas = false,
 }: {
   readonly bytes: readonly number[];
   readonly como?: (lugar: number) => ComoVa | undefined;
+  readonly porParejas?: boolean;
 }) => (
   <span className="capas__bytes" aria-hidden>
-    {bytes.map((byte, i) => (
-      <i key={i} style={colorDe(byte)} data-como={como?.(i)} />
-    ))}
+    {bytes.map((byte, i) =>
+      porParejas && i % 2 === 0 ? (
+        <b key={i} style={sitioPara(byte)}>
+          {byte}
+        </b>
+      ) : (
+        <i key={i} style={colorDe(byte)} data-como={como?.(i)} />
+      ),
+    )}
   </span>
 );
 
@@ -54,6 +68,7 @@ const Caja = ({
   nombre,
   dice,
   pasa,
+  porParejas,
   ahora,
   atributos,
   children,
@@ -61,6 +76,7 @@ const Caja = ({
   readonly nombre: string;
   readonly dice: string;
   readonly pasa: readonly number[];
+  readonly porParejas: boolean;
   readonly ahora: boolean;
   readonly atributos: ReturnType<Props['pieza']>;
   readonly children?: ReactNode;
@@ -69,7 +85,7 @@ const Caja = ({
     <p>
       <code>{nombre}</code> <span data-valor>{dice}</span>
     </p>
-    <Bytes bytes={pasa} />
+    <Bytes bytes={pasa} porParejas={porParejas} />
     {children}
   </div>
 );
@@ -78,6 +94,7 @@ const Caja = ({
 function Capas({ estado, pieza, desde }: Con & { readonly desde: number }) {
   const { capas, pasaron, disco, ultima } = estado;
   const capa = capas[desde];
+  const porParejas = vaPorParejas(capas.slice(0, desde + 1).map(({ clase }) => clase));
   if (capa === undefined)
     return (
       <div
@@ -88,7 +105,7 @@ function Capas({ estado, pieza, desde }: Con & { readonly desde: number }) {
         <p>
           el disco <span data-valor>{cuantos(disco.length, 'byte', 'bytes')}</span>
         </p>
-        <Bytes bytes={disco} />
+        <Bytes bytes={disco} porParejas={porParejas} />
       </div>
     );
   return (
@@ -96,6 +113,7 @@ function Capas({ estado, pieza, desde }: Con & { readonly desde: number }) {
       nombre={NOMBRE[capa.clase]}
       dice={loQueLleva(capa)}
       pasa={pasaron[desde] ?? []}
+      porParejas={porParejas}
       ahora={ultima === desde}
       atributos={pieza(idDeCapa(desde))}
     >

@@ -484,7 +484,7 @@ Para las blandas hay una regla escrita. HotSpot les da un segundo de vida por ca
 
 <Salida ejemplo="limites-del-recolector/blandas" paso="reloj" />
 
-Con 94 MiB libres le tocan 94 × 20 = 1880 milésimas, y con 233, 4660. Dura siempre un poco más, porque solo se puede borrar cuando pasa el recolector. La otra sigue ahí en los tres casos, porque cada `get()` le vuelve a poner el reloj a cero.
+Con 93 MiB libres le tocan 93 × 20 = 1860 milésimas, y con 233, 4660. Dura siempre un poco más, porque solo se puede borrar cuando pasa el recolector. La otra sigue ahí en los tres casos, porque cada `get()` le vuelve a poner el reloj a cero.
 
 De las débiles se espera que duren muy poco, y a veces duran mucho. En este programa se crea una foto, se deja una débil que lleva a ella, se suelta lo demás y se gasta memoria hasta que ha habido veinte recogidas:
 

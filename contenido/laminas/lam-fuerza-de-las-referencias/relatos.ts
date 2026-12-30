@@ -193,7 +193,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con el cronómetro en la mano',
         parrafos: [
-          'Ese segundo se puede bajar, y así no hay que esperar varios minutos en cada prueba. Con 20 milésimas por mega y 94 MiB libres le tocaban 1,9 segundos y duró 2,1, con 143 le tocaban 2,9 y duró 3,1, y con 233 eran 4,7 y fueron 4,9. Siempre dura un poco más de la cuenta, porque solo se puede borrar en el momento en que pasa el recolector.',
+          'Ese segundo se puede bajar, y así no hay que esperar varios minutos en cada prueba. Con 20 milésimas por mega y 93 MiB libres le tocaban 1,9 segundos y duró 2,1, con 143 le tocaban 2,9 y duró 3,1, y con 233 eran 4,7 y fueron 4,9. Siempre dura un poco más de la cuenta, porque solo se puede borrar en el momento en que pasa el recolector.',
         ],
       },
       {
@@ -246,7 +246,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un montón lleno de gomas va despacio',
         parrafos: [
-          'Como no se borran hasta que falta sitio, un programa que guarde así todo lo que hace vive con el montón lleno, y con el montón lleno el recolector pasa a cada rato. Con uno de los recolectores de Java y 64 MiB, una caché de páginas tardó 12,9 segundos con blandas y 4,0 con un mapa que guardaba 3000 como mucho. La segunda encontraba la página ya hecha el 50 % de las veces, y la primera, el 47 %.',
+          'Como no se borran hasta que falta sitio, un programa que guarde así todo lo que hace vive con el montón lleno, y con el montón lleno el recolector pasa a cada rato. Con uno de los recolectores de Java y 64 MiB, una caché de páginas tardó 10,3 segundos con blandas y 4,3 con un mapa que guardaba 3000 como mucho. La segunda encontraba la página ya hecha el 50 % de las veces, y la primera, el 47 %.',
         ],
       },
       {

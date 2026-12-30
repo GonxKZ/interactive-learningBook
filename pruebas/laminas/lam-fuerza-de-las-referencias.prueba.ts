@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-fuerza-de-las-referencias/lamina.ts';
 import { estadoDelPaso, montaje, REPOSO } from '#contenido/laminas/lam-fuerza-de-las-referencias/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-fuerza-de-las-referencias/montaje.ts';
+import { RELATOS } from '#contenido/laminas/lam-fuerza-de-las-referencias/relatos.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
+import blandas from '../../ejemplos/limites-del-recolector/blandas/resultados.json';
 import casos from '../../ejemplos/limites-del-recolector/limpiador/resultados.json';
 import fuerzas from '../../ejemplos/limites-del-recolector/referencias/resultados.json';
 
@@ -151,4 +153,39 @@ it('en cada paso se enciende la pieza de la que se habla', () => {
         pieza,
       ]);
     });
+});
+
+describe('los tiempos que se cuentan son los de la última vez que se ejecutaron los programas', () => {
+  const contado = (pieza: string): string =>
+    (RELATOS[pieza]?.apartados ?? []).flatMap(({ parrafos }) => parrafos).join('\n');
+  const conComa = (cuanto: number): string => cuanto.toFixed(1).replace('.', ',');
+
+  it('lo que aguanta una blanda según lo que quede libre', () => {
+    const [[a, durante] = [], ...otras] = renglonesDe(blandas, 'reloj').flatMap((linea) => {
+      const [, libres, dura] = /con +(\d+) MiB libres, la olvidada aguanta ([\d.]+) s/u.exec(linea) ?? [];
+      return libres === undefined ? [] : [[Number(libres), Number(dura)] as const];
+    });
+    const toca = (libres = NaN): string => conComa(libres * 0.02);
+    expect(otras).toHaveLength(2);
+    expect(contado('memoria')).toContain(
+      `${String(a)} MiB libres le tocaban ${toca(a)} segundos y duró ${conComa(durante ?? NaN)}, con ${otras
+        .map(([libres, dura], i) =>
+          i === 0
+            ? `${String(libres)} le tocaban ${toca(libres)} y duró ${conComa(dura)}`
+            : `${String(libres)} eran ${toca(libres)} y fueron ${conComa(dura)}`,
+        )
+        .join(', y con ')}.`,
+    );
+  });
+
+  it('lo que tarda la caché con blandas y con tope', () => {
+    const [tope, conBlandas] = renglonesDe(blandas, 'cache').flatMap((linea) => {
+      const [, acierta, tarda] = /(\d+) % +([\d.]+) s/u.exec(linea) ?? [];
+      return acierta === undefined ? [] : [{ acierta, tarda: conComa(Number(tarda)) }];
+    });
+    expect(contado('blanda')).toContain(
+      `tardó ${conBlandas?.tarda ?? ''} segundos con blandas y ${tope?.tarda ?? ''} con un mapa que guardaba 3000 como mucho. ` +
+        `La segunda encontraba la página ya hecha el ${tope?.acierta ?? ''} % de las veces, y la primera, el ${conBlandas?.acierta ?? ''} %.`,
+    );
+  });
 });

@@ -270,8 +270,6 @@ La de la línea 13 solo se lleva una variable. La del dibujo empieza por `[tope,
 
 <Lamina id="lam-lambda-por-dentro" recorrido="compilarla" />
 
-Han salido un miembro por cada variable y una función con todo lo demás. En el objeto solo están los miembros, y por eso seguiría ocupando 16 bytes aunque el cuerpo tuviera cien líneas.
-
 Para ver la clase de verdad hay que mirar el ensamblador. Sin optimizar están ella, su función y la llamada. Con `-O2` no queda ninguna de las tres:
 
 <RayosX id="rx-lambda-como-clase" />
@@ -561,7 +559,7 @@ En el caso más corto, el de una función que devuelve la lambda, Clang lo ve al
 
 <Desarrolla tema="tamano-de-una-lambda" />
 
-Los 16 bytes del dibujo son un `double` y una dirección, y aparecen cuando el programa llega a la línea en la que está la lambda:
+En el objeto solo están los miembros, y por eso la lambda del dibujo seguiría ocupando 16 bytes aunque su cuerpo tuviera cien líneas. Son un `double` y una dirección, y aparecen cuando el programa llega a la línea en la que está escrita:
 
 <Lamina id="lam-lambda-por-dentro" recorrido="crearla" />
 

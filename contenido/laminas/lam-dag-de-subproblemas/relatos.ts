@@ -72,7 +72,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Para tener «car» cuando no hay nada escrito se ponen tres letras, y con menos no se puede. El número de cada casilla es, por tanto, el de su columna. Como encima no hay otra fila, solo le llega la flecha de la izquierda, y [se escribe sin comparar nada](caso:por-filas).',
+          'Para tener «car» cuando no hay nada escrito se ponen tres letras, y con menos no se puede. El número de cada casilla es, por tanto, el de su columna. Como encima no hay otra fila, solo le llega [la flecha de la izquierda](flechas/derecha), y [se escribe sin comparar nada](caso:por-filas).',
         ],
       },
       {
@@ -94,7 +94,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Aquí la palabra a la que hay que llegar está vacía, y lo único que se puede hacer es ir quitando letras. Con «mac» son tres y con «maceta», seis. A cada casilla le llega solo la flecha de la que tiene encima.',
+          'Aquí la palabra a la que hay que llegar está vacía, y lo único que se puede hacer es ir quitando letras. Con «mac» son tres y con «maceta», seis. A cada casilla le llega solo [la flecha de la que tiene encima](flechas/abajo).',
         ],
       },
       {
@@ -144,7 +144,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo último que se hace para pasar de «mac» a «carp» puede ser quitar la ce, poner la pe o cambiar la ce por la pe, y en los tres casos lo que hay que hacer antes ya está contado en una casilla vecina. [Se prueban las tres](caso:tres-maneras) y se queda la que menos suma.',
+          'Lo último que se hace para pasar de «mac» a «carp» puede ser [quitar la ce](flechas/abajo), [poner la pe](flechas/derecha) o [cambiar la ce por la pe](flechas/diagonal), y en los tres casos lo que hay que hacer antes ya está contado en una casilla vecina. [Se prueban las tres](caso:tres-maneras) y se queda la que menos suma.',
         ],
       },
       {
@@ -234,7 +234,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Pasar a la columna siguiente es poner una letra de «carpeta» sin gastar ninguna de «maceta», y cuesta 1. [En el camino que está marcado](caso:el-mas-corto) se hace una vez, para meter la erre detrás de la a, y «caceta» pasa a ser «carceta».',
+          'Pasar a la columna siguiente es poner una letra de «carpeta» sin gastar ninguna de «maceta», y cuesta 1. [En el camino que está marcado](caso:el-mas-corto) se hace una vez, para meter la erre detrás de la a, y [«caceta» pasa a ser «carceta»](camino/palabra).',
         ],
       },
       {
@@ -318,7 +318,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La ficha sale de una esquina y acaba en la otra. Cada flecha por la que pasa es algo que se le hace a la palabra, y el número que tiene debajo es lo que lleva pagado. [Por este camino](caso:el-mas-corto) se cambia la eme por una ce, se pone la erre y se cambia la otra ce por una pe.',
+          'La ficha sale de una esquina y acaba en la otra. Cada flecha por la que pasa es algo que se le hace a [la palabra](camino/palabra), y el número que tiene debajo es lo que lleva pagado. [Por este camino](caso:el-mas-corto) se cambia la eme por una ce, se pone la erre y se cambia la otra ce por una pe.',
         ],
       },
       {
@@ -352,7 +352,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Esto es lo que hay escrito cuando la ficha está en una casilla. El principio ya es el de «carpeta» y lo de detrás es todavía de «maceta», así que al avanzar [una se va convirtiendo en la otra](caso:el-mas-corto) y se lee «maceta», «caceta», «carceta» y «carpeta».',
+          'Esto es lo que hay escrito cuando [la ficha](camino) está en una casilla. El principio ya es el de «carpeta» y lo de detrás es todavía de «maceta», así que al avanzar [una se va convirtiendo en la otra](caso:el-mas-corto) y se lee «maceta», «caceta», «carceta» y «carpeta».',
         ],
       },
       {
@@ -398,7 +398,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Escribir una letra más',
         parrafos: [
-          'Mientras escribes, la palabra crece por el final. [Con una ese](caso:una-letra-mas) se añade una columna, y como las flechas no van hacia atrás, nada de lo que había cambia. Si la letra se mete por el principio, en cambio, hay que rellenar otra vez la tabla entera.',
+          'Mientras escribes, la palabra crece por el final. [Con una ese](caso:una-letra-mas) se añade una columna, y como [las flechas no van hacia atrás](flechas), nada de lo que había cambia. Si la letra se mete por el principio, en cambio, hay que rellenar otra vez la tabla entera.',
         ],
       },
       {

@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/un-argumento-de-mas",
+  "huella": "55888abb90fb5a4056be39caeee6fe453c7c71b9da1ee8207f5a50dbd85a4b5d",
+  "huellas": {
+    "manifiesto": "0ed1283ef29c7ed4e3d4c06a9b0bfdfe889d286139c3743570433c4097f57d93",
+    "archivos": [
+      {
+        "nombre": "clic.py",
+        "huella": "111b97a5364ba59a0bbbe83b99aa524e7c0ae9391754218f2c7ec356a9f7f70c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:40:46.726Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 clic.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[0, 1, 2] ['clic', 'clic', 'clic']\n[0, 1, 2]\n",
+      "errores": ""
+    }
+  ]
+}

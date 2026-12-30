@@ -1,0 +1,153 @@
+{
+  "id": "lenguaje-e-implementacion/cinco-caminos",
+  "titulo": "El mismo programa por los cinco caminos",
+  "archivos": [
+    "arbol.py",
+    "doce.c",
+    "doce.js",
+    "no-cabe.js",
+    "vueltas.py",
+    "guardado.py",
+    "suma.c",
+    "para-arm.c",
+    "recolector.mjs",
+    "Principal.java",
+    "apunta.js",
+    "al-reves.js"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "arbol",
+      "titulo": "Recorriendo el árbol",
+      "orden": "python3 arbol.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "visitas: 30"
+        }
+      }
+    },
+    {
+      "id": "mismo",
+      "titulo": "La máquina virtual, el compilador de antes y el de sobre la marcha",
+      "orden": "node --jitless --allow-natives-syntax doce.js\nclang -O2 doce.c -o doce && ./doce\nnode --allow-natives-syntax doce.js compilada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "s = 56"
+        }
+      }
+    },
+    {
+      "id": "cuenta-hecha",
+      "titulo": "Lo que queda del bucle en el ejecutable",
+      "orden": "clang -O2 doce.c -o doce\nllvm-objdump -d --no-leading-addr --no-show-raw-insn doce | sed -n '/<main>:/,/ret/p' | grep -E 'add|cmp|0x38' | sed 's/^ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0x38"
+        }
+      }
+    },
+    {
+      "id": "guardado",
+      "titulo": "Cuándo traduce Python",
+      "orden": "python3 guardado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "usa el guardado"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "El bytecode de `b + a`",
+      "orden": "node --print-bytecode --print-bytecode-filter=suma al-reves.js | sed -n 's/^.*@ *\\([0-9]*\\) : [0-9a-f ]*[0-9a-f]  */\\1  /p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Add a1"
+        }
+      }
+    },
+    {
+      "id": "otro-procesador",
+      "titulo": "Los mismos dos números en otro procesador",
+      "orden": "for para in x86_64 aarch64; do\n  clang --target=$para-linux-gnu -O2 -c suma.c -o suma.o\n  echo \"$para:$(llvm-objdump -s -j .text suma.o | tail -1 | cut -c6-24)\"\ndone\nclang --target=aarch64-linux-gnu -nostdlib -static -fuse-ld=lld para-arm.c -o para-arm\n./para-arm 2>/dev/null || echo \"el de aarch64 no arranca en este ordenador\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no arranca"
+        }
+      }
+    },
+    {
+      "id": "no-cabe",
+      "titulo": "Una suma que no cabe",
+      "orden": "node --no-maglev --no-use-osr --no-concurrent-recompilation --trace-deopt no-cabe.js | sed -E 's/0x[0-9a-f]+ //g; s/ \\(sfi = [^)]*\\)//; s/, FP to SP.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "overflow"
+        }
+      }
+    },
+    {
+      "id": "apunta",
+      "titulo": "Lo que apunta V8 después de una suma que no cabe",
+      "orden": "node --allow-natives-syntax apunta.js | grep -oE 'BinaryOp:[A-Za-z]+'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "BinaryOp:Number"
+        }
+      }
+    },
+    {
+      "id": "vueltas",
+      "titulo": "Doce vueltas con una traza, y mil con dos",
+      "orden": "python3 vueltas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "992 enteras"
+        }
+      }
+    },
+    {
+      "id": "recolector",
+      "titulo": "Antes y después de que pase el recolector",
+      "orden": "node --expose-gc recolector.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Una clase que se carga al usarla, y un error",
+      "orden": "javac Principal.java\njava -Xlog:class+load:stdout:none Principal | grep -vE '^(java|jdk|sun)[./]' | sed 's/ source:.*/ (cargada)/'\njavap -c Principal | sed -n '/Exception table/,$p' | head -3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lo recoge main"
+        }
+      }
+    },
+    {
+      "id": "falta",
+      "titulo": "Lo mismo, sin el archivo de una clase",
+      "orden": "javac Principal.java && rm Suma.class\njava Principal 2>&1 | grep -v '^\\s' | cut -d' ' -f-7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NoClassDefFoundError"
+        }
+      }
+    }
+  ]
+}

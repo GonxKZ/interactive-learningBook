@@ -8,8 +8,12 @@
  *
  * Lo mismo se hace con un programa grabado cuando la ventana es baja y su lámina ocupa las dos páginas. Si la ventana
  * crece y vuelve a caber en una, regresa a donde lo puso el autor. El taller de L ocupa siempre las dos.
+ *
+ * Y con las imágenes del texto que llevan `data-flota`. La que no cabe en lo que queda de página sale al principio de la
+ * siguiente, sea izquierda o derecha, y en la que deja sigue el texto. La última puede ser una viñeta, con `data-vineta`:
+ * llena lo que haya quedado de la página en la que acaba el texto, y si queda poco no sale.
  */
-import { medirBloques, vaConElSiguiente } from '../armazon/calco.ts';
+import { correr, medirBloques, vaConElSiguiente } from '../armazon/calco.ts';
 import type { Bloque } from '../armazon/calco.ts';
 import { juntarParrafo, juntarParrafos, partirParrafo } from './partir.ts';
 
@@ -55,6 +59,9 @@ function origenDe(lamina: HTMLElement): Comment {
   return origen;
 }
 
+/** Lo que va sin compañía: un programa grabado, una imagen. */
+const suelta = (primera: HTMLElement): Pieza => ({ primera, todas: [primera], origen: origenDe(primera) });
+
 const laminasDe = (paginas: HTMLElement): readonly HTMLElement[] => [
   ...paginas.querySelectorAll<HTMLElement>(':scope > .levantable'),
 ];
@@ -63,6 +70,13 @@ const laminasDe = (paginas: HTMLElement): readonly HTMLElement[] => [
 const grabadosDe = (paginas: HTMLElement): readonly HTMLElement[] => [
   ...paginas.querySelectorAll<HTMLElement>(':scope > :is(es-ejecucion, estratos-taller)'),
 ];
+
+const imagenesDe = (paginas: HTMLElement): readonly HTMLElement[] => [
+  ...paginas.querySelectorAll<HTMLElement>(':scope > [data-flota]'),
+];
+
+const vinetaDe = (paginas: HTMLElement): HTMLElement | null =>
+  paginas.querySelector<HTMLElement>(':scope > [data-vineta]');
 
 /** Si un programa grabado ocupa un pliego en esta ventana. Lo decide su hoja de estilos, que sabe lo que mide. */
 const pideSuPliego = (grabado: HTMLElement): boolean => getComputedStyle(grabado).breakBefore === 'column';
@@ -74,34 +88,60 @@ export function comoLosEscribio(elementos: readonly HTMLElement[]): readonly HTM
   return elementos.toSorted((a, b) => (vieneDespues(suSitio(a), suSitio(b)) ? -1 : 1));
 }
 
-/** La página en la que empieza algo, contada desde 1. */
-function paginaDe(algo: Range | Element, paginas: HTMLElement, ancho: number): number {
-  const { left } = algo.getBoundingClientRect();
-  return Math.floor((left - paginas.getBoundingClientRect().left + paginas.scrollLeft) / ancho) + 1;
+/** Lo último que se ve delante de algo. */
+function loDeAntes(algo: Element): Element | null {
+  let anterior = algo.previousElementSibling;
+  while (anterior?.getClientRects().length === 0) anterior = anterior.previousElementSibling;
+  return anterior;
 }
 
-/** Los finales de una página derecha: detrás de cada uno empieza un pliego. */
-function finales(bloques: readonly Bloque[], hojas: number): readonly (Sitio & { readonly lugar: number })[] {
+/** La página en la que empieza algo, contada desde 1. */
+const paginaDe = (algo: Range | Element, paginas: HTMLElement, ancho: number): number =>
+  paginaEn(algo.getBoundingClientRect().left, paginas, ancho);
+
+const paginaEn = (x: number, paginas: HTMLElement, ancho: number): number =>
+  Math.floor((x - paginas.getBoundingClientRect().left + paginas.scrollLeft) / ancho) + 1;
+
+/** Lo menos que mide de alto una viñeta para que se vea lo que hay en ella, en píxeles. */
+const VINETA = 144;
+
+/** Le da a la viñeta el alto que queda en la página donde acaba el texto. */
+function llenarElFinal(vineta: HTMLElement, paginas: HTMLElement, ancho: number): void {
+  // Sin alto, lo que ocupa es su pie y el aire de alrededor.
+  vineta.style.setProperty('--queda', '0px');
+  vineta.style.removeProperty('display');
+  const fin = [...(loDeAntes(vineta)?.getClientRects() ?? [])].at(-1);
+  const cabeElPie =
+    fin !== undefined && paginaEn(fin.left, paginas, ancho) === paginaDe(vineta, paginas, ancho);
+  const suelo =
+    paginas.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(paginas).paddingBlockEnd);
+  const queda = cabeElPie ? Math.floor(suelo - vineta.getBoundingClientRect().bottom) : 0;
+  if (queda < VINETA) vineta.style.display = 'none';
+  else vineta.style.setProperty('--queda', `${String(queda)}px`);
+}
+
+/** Los finales de página, de `cada` en `cada`: con dos, los de una derecha, y detrás de cada uno empieza un pliego. */
+function finales(bloques: readonly Bloque[], cada: number): readonly (Sitio & { readonly lugar: number })[] {
   return bloques.flatMap((bloque, lugar) => {
     const { elemento, hasta } = bloque;
-    if (hasta % hojas !== 0) return [];
+    if (hasta % cada !== 0) return [];
     // El último que cabe en la página. Lo que va pegado a lo siguiente se va con ello.
     const ultimo = bloques
       .slice(lugar + 1)
       .find((otro) => otro.hasta > hasta || !seVaConLoSiguiente(otro.elemento));
     if ((ultimo !== undefined && ultimo.hasta <= hasta) || seVaConLoSiguiente(elemento)) return [];
     const detras = bloques[lugar + 1];
-    return detras?.elemento.tagName === 'P' && detras.desde === hasta
-      ? [{ bloque, lugar, sigue: detras.elemento }]
-      : [{ bloque, lugar }];
+    if (detras?.elemento.tagName !== 'P' || detras.desde !== hasta) return [{ bloque, lugar }];
+    // Un párrafo se parte una vez como mucho: si ya sigue a una imagen, se busca otro sitio.
+    return detras.elemento.matches('[data-sigue]') ? [] : [{ bloque, lugar, sigue: detras.elemento }];
   });
 }
 
 /** Del que más conviene al que menos. Delante de donde la puso el autor, para que no salga antes de que se la nombre. */
-function sitiosPara(origen: Comment, bloques: readonly Bloque[], hojas: number): readonly Sitio[] {
+function sitiosPara(origen: Comment, bloques: readonly Bloque[], cada: number): readonly Sitio[] {
   const siguiente = bloques.findIndex(({ elemento }) => vieneDespues(origen, elemento));
   const desde = (siguiente === -1 ? bloques.length : siguiente) - 1;
-  const todos = finales(bloques, hojas);
+  const todos = finales(bloques, cada);
   return [
     ...todos.filter(({ lugar }) => lugar >= desde).slice(0, PRUEBAS.delante),
     ...todos
@@ -123,9 +163,15 @@ function comoEstan(paginas: HTMLElement, ancho: number, hojas: number): string {
   const enElLibro = ({ right, bottom }: DOMRect): string =>
     [right - left + paginas.scrollLeft, bottom - top].map(Math.round).join();
   const texto = document.createRange();
-  const piezas = [...laminasDe(paginas), ...grabadosDe(paginas).filter(pideSuPliego)].map((pieza) => {
-    let anterior = pieza.previousElementSibling;
-    while (anterior?.getClientRects().length === 0) anterior = anterior.previousElementSibling;
+  const vineta = vinetaDe(paginas);
+  const suyas = [
+    ...laminasDe(paginas),
+    ...grabadosDe(paginas).filter(pideSuPliego),
+    ...imagenesDe(paginas),
+    ...(vineta === null ? [] : [vineta]),
+  ];
+  const piezas = suyas.map((pieza) => {
+    const anterior = loDeAntes(pieza);
     if (anterior !== null) texto.selectNodeContents(anterior);
     const renglon = anterior === null ? undefined : [...texto.getClientRects()].at(-1);
     return [
@@ -150,10 +196,6 @@ export function ponerEnSuPliego(paginas: HTMLElement, ancho: number, hojas: numb
 
 function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
   const enfocado = document.activeElement;
-  const corridos = Array.from(
-    paginas.querySelectorAll('[data-corre]'),
-    (uno) => [uno, uno.scrollTop] as const,
-  );
   juntarParrafos(paginas);
   for (const hueco of paginas.querySelectorAll(':scope > [data-en-blanco]')) hueco.remove();
   const { piden = [], caben = [] } = Object.groupBy(grabadosDe(paginas), (uno) =>
@@ -165,44 +207,65 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
       const otraMitad = suOtraMitad(primera);
       return otraMitad === null ? [] : [{ primera, todas: [primera, otraMitad], origen: origenDe(primera) }];
     }),
-    ...piden.map((primera) => ({ primera, todas: [primera], origen: origenDe(primera) })),
+    ...piden.map(suelta),
   ];
+  const imagenes = imagenesDe(paginas).map(suelta);
+  const vineta = vinetaDe(paginas);
+  if (vineta !== null) vineta.style.display = 'none';
   const apartar = ({ todas }: Pieza): void => {
     for (const suyo of todas) suyo.style.display = 'none';
     paginas.append(...todas);
   };
-  const poner = ({ primera, todas }: Pieza, detrasDe: Element, sigue: HTMLElement | null): boolean => {
+  const ponerDetras = (detrasDe: ChildNode, { todas }: Pieza, sigue: HTMLElement | null = null): void => {
     detrasDe.after(...todas, ...(sigue === null ? [] : [sigue]));
     for (const suyo of todas) suyo.style.removeProperty('display');
-    return paginaDe(primera, paginas, ancho) % hojas === 1 % hojas;
   };
-
-  for (const pieza of piezas) apartar(pieza);
-  // En el orden en que se leen, que es el de sus orígenes: la que se movió ya no está donde estaba.
-  for (const pieza of piezas.toSorted((a, b) => (vieneDespues(a.origen, b.origen) ? -1 : 1))) {
-    const bloques = medirBloques(paginas, ancho);
-    const puesta = sitiosPara(pieza.origen, bloques, hojas).some(({ bloque, sigue }) => {
+  const empiezaPliego = ({ primera }: Pieza): boolean =>
+    paginaDe(primera, paginas, ancho) % hojas === 1 % hojas;
+  /** Prueba los finales de página, de `cada` en `cada`, hasta dar con uno que valga. */
+  const colocarla = (pieza: Pieza, bloques: readonly Bloque[], cada: number, vale: () => boolean): boolean =>
+    sitiosPara(pieza.origen, bloques, cada).some(({ bloque, sigue }) => {
       const segunda =
         sigue === undefined
           ? null
           : partirParrafo(sigue, (letra) => paginaDe(letra, paginas, ancho) > bloque.hasta);
-      if (poner(pieza, segunda === null ? bloque.elemento : (sigue ?? bloque.elemento), segunda)) return true;
+      ponerDetras(segunda === null ? bloque.elemento : (sigue ?? bloque.elemento), pieza, segunda);
+      if (vale()) return true;
       apartar(pieza);
       if (segunda !== null) juntarParrafo(segunda);
       return false;
     });
-    if (puesta) continue;
+
+  for (const pieza of [...piezas, ...imagenes]) apartar(pieza);
+  // Las imágenes van antes que las láminas. Cada lámina corre lo que tiene detrás un pliego justo, y lo que ya estaba
+  // puesto sigue a la misma altura de su página.
+  for (const imagen of imagenes) ponerDetras(imagen.origen, imagen);
+  for (const imagen of imagenes) {
+    const anterior = loDeAntes(imagen.primera);
+    const fin = anterior === null ? undefined : [...anterior.getClientRects()].at(-1);
+    const suya = paginaDe(imagen.primera, paginas, ancho);
+    if (fin === undefined || paginaEn(fin.left, paginas, ancho) === suya) continue;
+    apartar(imagen);
+    if (!colocarla(imagen, medirBloques(paginas, ancho), 1, () => true)) ponerDetras(imagen.origen, imagen);
+  }
+  // En el orden en que se leen, que es el de sus orígenes: la que se movió ya no está donde estaba.
+  for (const pieza of piezas.toSorted((a, b) => (vieneDespues(a.origen, b.origen) ? -1 : 1))) {
+    const bloques = medirBloques(paginas, ancho);
+    if (colocarla(pieza, bloques, hojas, () => empiezaPliego(pieza))) continue;
     // Un capítulo que no llega a llenar un pliego: se deja una página en blanco, como en cualquier libro.
     const ultimo =
       bloques.findLast(({ elemento }) => !vieneDespues(pieza.origen, elemento)) ?? bloques.at(-1);
-    if (ultimo === undefined || poner(pieza, ultimo.elemento, null)) continue;
+    if (ultimo === undefined) continue;
+    ponerDetras(ultimo.elemento, pieza);
+    if (empiezaPliego(pieza)) continue;
     const enBlanco = document.createElement('div');
     enBlanco.className = 'otra-mitad';
     enBlanco.dataset['enBlanco'] = '';
     pieza.primera.before(enBlanco);
   }
-  // Al cambiarla de sitio, el navegador devuelve al principio lo que corre dentro, y le quita el foco.
-  for (const [uno, cuanto] of corridos) if (cuanto > 0) uno.scrollTop = cuanto;
+  if (vineta !== null) llenarElFinal(vineta, paginas, ancho);
+  // Al cambiarla de sitio, el navegador devuelve al principio lo que se había corrido dentro, y le quita el foco.
+  correr(paginas);
   if (enfocado instanceof HTMLElement && document.activeElement !== enfocado)
     enfocado.focus({ preventScroll: true });
 }

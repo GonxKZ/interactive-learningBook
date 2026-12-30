@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/indireccion",
+  "huella": "33634712f3118113e625f5735e08a7e1ea0d65523fe70b769ed0b428d3bb7a1d",
+  "huellas": {
+    "manifiesto": "3d11696df8ee154b1ef64b799d83dd23bc41859b46bd3dcf0ae1c08447347c6b",
+    "archivos": [
+      {
+        "nombre": "primero.py",
+        "huella": "14aaa2055abee138d5b637d148fba4c84328d70edfe0e280bd7f7f3bf74bb9c4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:51:59.852Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 primero.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "señalando la cuenta\n  se multiplica 2 por 8\n  la raíz vale 16\n  y la cuenta, 16\ncopiándola\n  se multiplica 2 por 8\n  la raíz vale 16\n  se multiplica 2 por 8\n  y la cuenta, 16\n",
+      "errores": ""
+    }
+  ]
+}

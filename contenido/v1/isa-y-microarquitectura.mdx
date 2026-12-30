@@ -90,9 +90,15 @@ Un Intel de hace quince años entiende casi las mismas instrucciones que este Ry
 
 La forma en que un procesador concreto cumple su ISA se llama <Define id="microarquitectura">microarquitectura</Define>. Son decisiones de ingeniería que el programa no puede ver en sus resultados y que solo se notan en el tiempo que tarda y en lo que gasta. Los fabricantes les ponen nombre propio, y la de este Ryzen se llama Zen 4.
 
-<Lamina id="lam-isa-frente-a-microarquitectura" />
+En la lámina hay dos procesadores que cumplen la misma ISA. Uno es de los más sencillos que se pueden hacer, y va de instrucción en instrucción. El otro es un Zen 4, que tiene cuatro unidades para hacer cuentas a la vez. Para que la carrera sea justa van los dos al mismo reloj, y les llegan las mismas ocho instrucciones. Cuatro ponen un número en un registro y las otras cuatro los van sumando. Antes de tocarla, apuesta. ¿Cuántas veces más deprisa acabará Zen 4? Y cuando hayan acabado los dos, ¿se podrá saber mirando los registros cuál ha hecho las cuentas?
 
-Dos cifras de Zen 4 enseñan hasta dónde llega la separación. Un programa de x86-64 puede nombrar 16 registros para enteros <F id="intel-2026-sdm-vol1" en="§7.2" />. Dentro hay 224 <F id="agner-fog-2026-microarchitecture" en="§24.8, pág. 249" />. Los otros 208 trabajan sin que ninguna instrucción pueda mencionarlos, y para qué los quiere se explica en <C id="renombrado-de-registros">Muchos registros con el mismo nombre</C>. Con las <T id="cache" adelanto="memorias pequeñas y muy rápidas que guardan copias de lo último que se ha usado">cachés</T> pasa algo parecido, porque el programa pide un dato por su dirección y no llega a saber de dónde ha venido.
+<Lamina id="lam-isa-frente-a-microarquitectura" recorrido="dos-ritmos" />
+
+No llega ni al doble. El sencillo tarda 10 ciclos y Zen 4, 6, porque unas sumas necesitan el resultado de otras, y mientras no lo tienen no hay nada que darles a las demás unidades. Con ocho instrucciones que no se necesitan entre sí acaba en 4 ciclos, y con ocho en las que cada una espera a la anterior tarda 10, como el otro. Lo que no cambia nunca son los registros. Acaban iguales, y en ellos no se nota quién los ha llenado.
+
+Esos ciclos se cuentan desde que entra la primera instrucción hasta que sale la última, sin nada detrás. Un Ryzen de verdad no tardaría 6, porque tiene bastantes más etapas que las tres del dibujo. En un programa largo eso casi no se nota, ya que unas instrucciones van entrando mientras otras salen, y lo que importa es cuántas acaban en cada ciclo. Un poco más abajo está medido.
+
+Dos cifras de Zen 4 enseñan hasta dónde llega la separación. Un programa de x86-64 puede nombrar 16 registros para enteros <F id="intel-2026-sdm-vol1" en="§7.2" />. Dentro hay 224 <F id="agner-fog-2026-microarchitecture" en="§24.8, pág. 249" />, que son las casillas de cobre de la lámina. Los otros 208 trabajan sin que ninguna instrucción pueda mencionarlos, y para qué los quiere se explica en <C id="renombrado-de-registros">Muchos registros con el mismo nombre</C>. Con las <T id="cache" adelanto="memorias pequeñas y muy rápidas que guardan copias de lo último que se ha usado">cachés</T> pasa algo parecido, porque el programa pide un dato por su dirección y no llega a saber de dónde ha venido.
 
 <Nota titulo="A veces la pared deja pasar algo">
 
@@ -120,10 +126,12 @@ En este Zen 4, el primer bloque sale a un <T id="ciclo-de-reloj">ciclo de reloj<
 
 <Salida ejemplo="isa-y-microarquitectura/fusion" paso="ejecutar" />
 
+Ocho instrucciones en un ciclo son más de las que pueden hacer cuatro unidades, y salen porque los cuatro `mov` no ocupan ninguna. Para copiar un registro en otro, a Zen 4 le basta con apuntar que los dos nombres comparten casilla <F id="agner-fog-2026-microarchitecture" en="§24.13, pág. 251" />. En la lámina es el recorrido «Copiar sin mover nada».
+
   </Respuesta>
 </Predice>
 
-El porqué está más abajo, en «Comparar y saltar de una vez», porque para entenderlo hay que desmontar antes una instrucción.
+El porqué de ese tercio está más abajo, en «Comparar y saltar de una vez», ya que para entenderlo hay que desmontar antes una instrucción.
 
 ## Desmontar una instrucción de x86-64
 
@@ -137,7 +145,13 @@ Se entiende mejor con una delante. Volvemos a los cuatro bytes `48 03 04 cf`, qu
 addq (%rdi,%rcx,8), %rax
 ```
 
-Se lee «suma a `rax` los ocho bytes que hay en la dirección `rdi` más ocho veces `rcx`». Vamos byte a byte, porque es de las pocas veces en la vida en que merece la pena.
+Se lee «suma a `rax` los ocho bytes que hay en la dirección `rdi` más ocho veces `rcx`». Los cuatro bytes tienen que decir que se suma, que los números son de 64 bits, cuáles son los tres registros y por cuánto se multiplica uno de ellos.
+
+Para verla trabajar hay que darle algo que sumar. En la lámina, `v` es una lista con un 5, un 7, un 9 y un 4 que empieza en la dirección 1000, y ese 1000 está en `rdi`. En `rcx` hay un 2 y en `rax`, un 12. Echa la cuenta de lo que va a quedar en `rax`, y después lee los 32 bits de izquierda a derecha y fíjate en dónde estaba escrita cada cosa.
+
+<Lamina id="lam-anatomia-de-una-instruccion" recorrido="leer" />
+
+Queda un 21, porque 1000 + 2 × 8 son 1016 y ahí está el 9. Vamos ahora byte a byte y con el nombre de cada trozo, que es de las pocas veces en la vida en que merece la pena.
 
 El primero es `48`, en binario `0100 1000`. En x86-64, un byte que empieza por `0100` delante de un código de operación es un prefijo llamado REX. Sus otros cuatro bits se llaman W, R, X y B. W vale 1 y dice que la operación es de 64 bits. Los otros tres son bits de sobra para nombrar registros, y aquí valen 0 <F id="intel-2025-sdm-vol2a" en="§2.2.1.2, tabla 2-4" />.
 
@@ -149,9 +163,17 @@ Luego viene `03`, el código de operación. En la ficha de `ADD` pone que suma a
 
 Los números de los registros van en un orden que no es el del alfabeto y que hay que mirar en la tabla: `rax` 0, `rcx` 1, `rdx` 2, `rbx` 3, `rsp` 4, `rbp` 5, `rsi` 6, `rdi` 7.
 
-<Lamina id="lam-anatomia-de-una-instruccion" pieza="modrm" />
+De los cuatro bytes, el único que manda hacer algo es el segundo, y los demás dicen con qué. Si se cambia ese y no se toca nada más, sale otra instrucción con los mismos registros y la misma dirección. En la lámina se prueba con `2b`, `8b`, `8d` y `01`. Con uno de ellos el procesador no llega a ir a la memoria, y con otro deja en ella el resultado. Busca cuáles son.
 
-Mira los campos de los registros. Tienen tres bits, y con tres bits se cuentan ocho. Los x86 tuvieron ocho registros hasta que AMD los pasó a 64 bits y quiso llegar a dieciséis. No quedaba sitio en ModR/M ni en SIB, así que el cuarto bit de cada número de registro tuvo que irse a otro lado. Eso son R, X y B. Si pones a 1 el bit B de nuestro REX, los bytes pasan a ser `49 03 04 cf` y la base deja de ser `rdi`, el 7, para ser `r15`, el 15.
+<Lamina id="lam-anatomia-de-una-instruccion" recorrido="otra-operacion" />
+
+Con `8d` no va. Calcula la dirección y la guarda en `rax`. En ensamblador esa instrucción se llama `leaq`, y en <C id="leer-ensamblador">Leer ensamblador</C> tiene un apartado para ella sola. `01` es otra suma, de las que dejan el resultado en la memoria <F id="intel-2025-sdm-vol2a" en="ADD, pág. 3-14" />. Cuál de los dos sumandos lo recibe no pone ni en ModR/M ni en SIB, porque ya lo ha dicho el código de operación.
+
+Mira ahora los campos de los registros. Tienen tres bits, y con tres bits se cuentan ocho. Los x86 tuvieron ocho registros hasta que AMD los pasó a 64 bits y quiso llegar a dieciséis. No quedaba sitio en ModR/M ni en SIB, así que el cuarto bit de cada número de registro tuvo que irse a otro lado. Eso son R, X y B. El de la base es B. ¿Qué registro sale si se pone a 1 en nuestro REX, y cuánto pasa a valer el primer byte?
+
+<Lamina id="lam-anatomia-de-una-instruccion" recorrido="quince" />
+
+Los bytes son ahora `49 03 04 cf`, y la base ha dejado de ser `rdi`, el 7, para ser `r15`, el 15. En el campo de la base sigue poniendo `111`. Quien lo lea sin haber mirado antes el REX dirá que es `rdi`, y al leer bytes a mano es una equivocación muy fácil.
 
 Tampoco quedaba sitio para un prefijo nuevo. <Epi c="norma">Los dieciséis valores que ocupa REX, de `40` a `4f`, eran ya instrucciones que sumaban o restaban 1 a un registro, y en el modo de 64 bits dejaron de existir para que REX pudiera ocupar su lugar</Epi> <F id="intel-2025-sdm-vol2a" en="§2.2.1.2" />.
 
@@ -186,6 +208,12 @@ Que la longitud cambie tiene una consecuencia incómoda. Para saber dónde empie
   </Respuesta>
 </Predice>
 
+Lo que haría cada una con los registros y la lista de antes se ve aquí:
+
+<Lamina id="lam-anatomia-de-una-instruccion" recorrido="un-byte-tarde" />
+
+La que empieza en el segundo byte también deja un 21 en `rax`. El 9 cabe en cuatro bytes, así que da lo mismo leer la mitad, y nadie notaría el error hasta el día en que hubiera en la lista un número de los que no caben. La que empieza en el tercero deja un 219, que no sale de ninguna cuenta que el programa quisiera hacer.
+
 Pruébalo tú con el código de una función entera, moviendo el punto por el que se empieza a leer. Fíjate en cuántas instrucciones tarda en volver a coincidir con la lectura buena.
 
 <Instrumento id="ins-decodificador" escena="empezar-tarde" />
@@ -219,9 +247,13 @@ Baja la vista por la columna de `rs1`. En los tres formatos que lo tienen está 
 
 <Instrumento id="ins-decodificador" escena="campos-fijos" />
 
-Y luego están las instrucciones de dos bytes. La extensión C, de *compressed*, da una versión corta a las más corrientes. Nuestro `ld a3, 0(a0)` tiene las dos formas, `00053683` con cuatro bytes y `6114` con dos. En la corta solo hay tres bits para cada registro, que dan para elegir entre ocho, y `a0` y `a3` están entre los elegidos <F id="riscv-2026-isa-spec" en="§7.1" />. Con la dirección en `t0`, que no lo está, harían falta los cuatro bytes.
+Y luego están las instrucciones de dos bytes. La extensión C, de *compressed*, da una versión corta a las más corrientes. Nuestro `ld a3, 0(a0)` tiene las dos formas, `00053683` con cuatro bytes y `6114` con dos. En la corta solo hay tres bits para cada registro, que dan para elegir entre ocho, y `a0` y `a3` están entre los elegidos <F id="riscv-2026-isa-spec" en="§7.1" />. `t0`, en cambio, se quedó fuera. ¿Qué se hace si el dato tiene que ir a `t0`, o si la dirección está en él?
 
-Con dos longitudes parece que vuelve el problema de x86-64, y apenas se nota. <Epi c="norma">Todas las instrucciones de cuatro bytes acaban en `11` y las de dos bytes, en `00`, `01` o `10`</Epi> <F id="riscv-2026-isa-spec" en="§1.5" />. Mirando dos bits, los primeros que llegan, ya se sabe cuánto mide. En x86-64 pueden hacer falta los prefijos, el código de operación, el ModR/M y el SIB.
+<Lamina id="lam-anatomia-de-una-instruccion" recorrido="corta-y-larga" />
+
+Hay que gastar los cuatro bytes. También los piden un desplazamiento negativo y uno que pase de 248, porque el de la corta son cinco bits sin signo que cuentan de 8 en 8 <F id="riscv-2026-isa-spec" en="§7.1.2.2" />.
+
+Con dos longitudes parece que vuelve el problema de x86-64, y apenas se nota. <Epi c="norma">Todas las instrucciones de cuatro bytes acaban en `11` y las de dos bytes, en `00`, `01` o `10`</Epi> <F id="riscv-2026-isa-spec" en="§1.5" />. Mirando dos bits, los primeros que llegan, ya se sabe cuánto mide. En x86-64 pueden hacer falta los prefijos, el código de operación, el ModR/M y el SIB. (En la lámina, el recorrido «Saber cuánto mide» lo hace con las tres.)
 
 ## La misma función en cada máquina
 
@@ -252,7 +284,7 @@ Señala una línea del código fuente y mira qué queda de ella en cada capa:
 
 En la columna de bytes de x86-64 hay instrucciones de 1, 2, 3, 4 y 7 bytes. La de 7, `nopl`, no hace nada. El compilador la ha puesto de relleno para que el bucle empiece en una dirección múltiplo de 16, y sin ella la función mediría 25 bytes. En AArch64 no hay sorpresas: doce instrucciones de cuatro bytes. En RISC-V, ocho de las diez se han quedado en dos bytes.
 
-El bucle también cambia. x86-64 lee de la memoria y suma en una sola instrucción, `addq`. Las otras dos cargan primero el número en un registro y lo suman después. AArch64 aprovecha la carga para adelantar la dirección ocho bytes, que es lo que hace el `#0x8` de `ldr x9, [x0], #0x8`.
+El bucle también cambia. x86-64 lee de la memoria y suma en una sola instrucción, `addq`. Las otras dos cargan primero el número en un registro y lo suman después. AArch64 aprovecha la carga para adelantar la dirección ocho bytes, que es lo que hace el `#0x8` de `ldr x9, [x0], #0x8`. En la lámina se pueden dar las cuatro vueltas con x86-64, en «La misma instrucción, cuatro vueltas y una de más», y con AArch64, en «Cargar y avanzar».
 
 Que gane RISC-V choca con lo que uno esperaría de un repertorio tan simple. Una función de seis líneas no demuestra nada en general, claro, aunque con otras ISA sencillas y comprimidas ya se había visto lo mismo <F id="riscv-2026-isa-spec" en="§7.1, pág. 157" />. Para saber cómo son de largas las instrucciones de x86-64 hace falta un programa grande.
 
@@ -344,7 +376,11 @@ En el `suma` de x86-64, `addq %rcx, %rax` sería una macro op con una sola micro
 
 AMD no publica cómo son esas operaciones por dentro. Sí dice que miden todas lo mismo y que sus campos son regulares <F id="amd-2023-sog-zen4-57647" en="§2.3, pág. 14" />, y eso es lo que hacía tan fácil de leer la tabla de RISC-V. Lo que pedían Patterson y Ditzel ha acabado dentro de la ISA a la que ponían pegas.
 
-Traducir en cada ciclo cuesta, y en un bucle se traduciría lo mismo una y otra vez. Por eso Zen 4 guarda lo ya traducido en una memoria aparte, la caché de operaciones. Caben unas 6900, y cuando el código está ahí, el decodificador ni se usa <F id="amd-2023-sog-zen4-57647" en="§2.9.1, págs. 26-27" />. Con un cronómetro se ve perfectamente dónde se acaba. Este bloque son dos `mov` escritos una y otra vez, uno detrás de otro y sin ningún salto. `.rept` le dice al ensamblador cuántas veces repetir lo que hay hasta `.endr`:
+Traducir en cada ciclo cuesta, y en un bucle se traduciría lo mismo una y otra vez. Por eso Zen 4 guarda lo ya traducido en una memoria aparte, la caché de operaciones. Caben unas 6900, y cuando el código está ahí, el decodificador ni se usa <F id="amd-2023-sog-zen4-57647" en="§2.9.1, págs. 26-27" />. Estas son las ocho instrucciones de antes, en la segunda vuelta de un bucle:
+
+<Lamina id="lam-isa-frente-a-microarquitectura" recorrido="segunda-vuelta" />
+
+Han entrado seis de golpe y aun así acaban en el ciclo 6, igual que la primera vez, porque unas sumas esperan a otras. Para ver lo que gana la caché hace falta un programa en el que nadie espere a nadie, y con uno así se ve además, cronómetro en mano, cuántas le caben. Este bloque son dos `mov` escritos una y otra vez, uno detrás de otro y sin ningún salto. `.rept` le dice al ensamblador cuántas veces repetir lo que hay hasta `.endr`:
 
 <Codigo ejemplo="isa-y-microarquitectura/ya-traducidas" archivo="bloque.s" region="bloque" />
 
@@ -352,7 +388,7 @@ Al medirlo con bloques cada vez más largos sale esto:
 
 <Salida ejemplo="isa-y-microarquitectura/ya-traducidas" paso="ejecutar" />
 
-Mientras el bloque cabe, salen casi seis instrucciones por ciclo. Seis es el máximo de macro ops que este procesador puede repartir en un ciclo <F id="amd-2023-sog-zen4-57647" en="§2.9.8, pág. 31" />. Cuando no cabe hay que volver a decodificar, y salen cuatro, que es lo que da de sí el decodificador. La caída empieza antes de las 6900, entre las 5000 y las 6000, y la guía ya advierte de que la capacidad real puede quedarse por debajo de la nominal.
+Mientras el bloque cabe, salen casi seis instrucciones por ciclo. Con cuatro unidades de cálculo es posible porque todas son copias de un registro en otro, que no pasan por ninguna. Seis es el máximo de macro ops que este procesador puede repartir en un ciclo <F id="amd-2023-sog-zen4-57647" en="§2.9.8, pág. 31" />. Cuando no cabe hay que volver a decodificar, y salen cuatro, que es lo que da de sí el decodificador. La caída empieza antes de las 6900, entre las 5000 y las 6000, y la guía ya advierte de que la capacidad real puede quedarse por debajo de la nominal.
 
 ### Comparar y saltar de una vez
 
@@ -403,6 +439,12 @@ AMX, unas instrucciones de Intel para multiplicar matrices, no está. ¿Qué pas
 <Salida ejemplo="isa-y-microarquitectura/que-tiene" paso="sin-preguntar" />
 
 `SIGILL` es de *illegal instruction*. El ensamblador la aceptó, porque existe en el manual. El procesador la encontró, vio que no la tenía y avisó. Es lo que le pasa a quien compila con `-march=native`, que usa todo lo que tenga la máquina en la que está, y luego manda el ejecutable a otra persona.
+
+En la lámina de los dos núcleos hay un caso igual. La segunda instrucción es `popcnt`, que cuenta los unos de un número, y el núcleo sencillo se fabricó antes de que la añadieran:
+
+<Lamina id="lam-isa-frente-a-microarquitectura" recorrido="no-la-conoce" />
+
+El sencillo ha hecho la primera, se ha parado en la segunda y no ha tocado las de detrás. Zen 4, con los mismos bytes, ha llegado hasta el final. Si el programa hubiera preguntado antes con `cpuid`, en uno habría usado `popcnt` y en el otro habría contado los unos de uno en uno, y los dos tendrían su 10 en `rcx`.
 
 ## La ISA no basta para que dos programas se entiendan
 

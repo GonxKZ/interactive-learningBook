@@ -1,0 +1,42 @@
+{
+  "id": "clausuras/se-copia-o-se-muda",
+  "titulo": "Qué hace move con cada tipo",
+  "archivos": [
+    "entero.rs",
+    "lista.rs"
+  ],
+  "pasos": [
+    {
+      "id": "entero",
+      "titulo": "Con un entero",
+      "orden": "rustc --edition 2024 entero.rs && ./entero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuera vale 103"
+        }
+      }
+    },
+    {
+      "id": "sin-move",
+      "titulo": "El mismo programa, sin move",
+      "orden": "sed 's/move //' entero.rs > presta.rs && rustc --edition 2024 presta.rs && ./presta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuera vale 105"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Con un Vec",
+      "orden": "rustc --edition 2024 lista.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0382"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,49 @@
+{
+  "id": "limites-del-recolector/blandas",
+  "huella": "b0562f2651415ec9c2d5116d9d36fdca60bdc4139072a0b952b7c41482f06a63",
+  "huellas": {
+    "manifiesto": "5c5994ad34139c627e0354d2b881497d331bc75821e3c2530e12605851fd4314",
+    "archivos": [
+      {
+        "nombre": "Reloj.java",
+        "huella": "922ddf23064ab942387ca7e7bcd7b2049c9f69848b1bee05431376f79f1321f8"
+      },
+      {
+        "nombre": "Blandas.java",
+        "huella": "c0da9623acac139c9cddbad8b593ada75e6bb1fe97def7a1b72c369ded3dc38b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T14:48:09.042Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 75.37
+  },
+  "pasos": [
+    {
+      "id": "reloj",
+      "orden": "javac Reloj.java && for ocupa in 150 100 10; do java -XX:+UseSerialGC -Xms256m -Xmx256m -XX:SoftRefLRUPolicyMSPerMB=20 Reloj $ocupa; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con  93 MiB libres, la olvidada aguanta 2.1 s y la usada sigue\ncon 143 MiB libres, la olvidada aguanta 3.1 s y la usada sigue\ncon 233 MiB libres, la olvidada aguanta 4.9 s y la usada sigue\n",
+      "errores": ""
+    },
+    {
+      "id": "cache",
+      "orden": "javac Blandas.java && java Blandas && for g in UseParallelGC UseG1GC; do echo $g; for c in 3000 blandas; do java -XX:+$g -Xmx64m Blandas $c; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "             acierta   tarda  parado  recogidas\nUseParallelGC\n  tope 3000     50 %   4.3 s   3.4 s        121\n  blandas       47 %  10.3 s   9.1 s        430\nUseG1GC\n  tope 3000     50 %   7.9 s   5.6 s        698\n  blandas       50 %   9.5 s   5.2 s        877\n",
+      "errores": ""
+    }
+  ]
+}

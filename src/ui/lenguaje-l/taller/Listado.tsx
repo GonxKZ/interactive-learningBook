@@ -137,7 +137,6 @@ export function Listado({
       <div
         className="tl-ventana"
         ref={ventana}
-        data-corre=""
         onWheel={(evento) => {
           // La rueda pasa la página del libro. Mientras quede programa por ver, corre el programa.
           const { scrollTop, scrollHeight, clientHeight } = evento.currentTarget;

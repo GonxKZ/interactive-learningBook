@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/en-la-pila",
+  "huella": "d3a1f0c841a04f47a10862e27f4830bceae06f8052535a5f23940f8b7642affb",
+  "huellas": {
+    "manifiesto": "f24a3bf56476d8b08568902ae3f9dae707c1362516ae21e91461667dd3bc2022",
+    "archivos": [
+      {
+        "nombre": "pila.c",
+        "huella": "542328b3c0f691eb2270386ef31d7a1735aba25868c770fb274bb23f29641b62"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:40:38.742Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra pila.c -o pila && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a da 4\ndespués de crear b, a da 71\nb da 72\n",
+      "errores": ""
+    }
+  ]
+}

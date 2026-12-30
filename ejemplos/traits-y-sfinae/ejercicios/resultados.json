@@ -1,8 +1,8 @@
 {
   "id": "traits-y-sfinae/ejercicios",
-  "huella": "d207e7dbfb3d215aa4d4b2fe2454e3a20a63bfadf6b81e3e217b6dc2b6940e08",
+  "huella": "93d22688f7a28771b6de386c96515c7ca3b5e7f230d5d4eac9b0163a9e930899",
   "huellas": {
-    "manifiesto": "73d874bbcf1bef4a24892c84d3a701f7aa1550f2fe347d7c3c436491d19b9411",
+    "manifiesto": "344ff9e7a6056a18c97513402a7f62392a78708b54a634468652bd4dec567413",
     "archivos": [
       {
         "nombre": "rasgos.cpp",
@@ -19,14 +19,18 @@
       {
         "nombre": "retira.cpp",
         "huella": "dfc872eee3ed1b80beb59abc733ea8bf03ec46ba6a8b13fc265dae697877af89"
+      },
+      {
+        "nombre": "bits.cpp",
+        "huella": "e32fa3a8d52309af58d33c0f723f3a0b7b9580e001058e492f6d4c2bf875316f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:28:18.997Z",
+  "ejecutado": "2026-12-28T14:46:47.073Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
@@ -109,6 +113,38 @@
       "senal": null,
       "salida": "",
       "errores": "retira.cpp:9:25: error: member reference base type 'int' is not a structure or union\n    9 | auto dos(T x) { return x.size(); }\n      |                        ~^~~~~\nretira.cpp:20:24: note: in instantiation of function template specialization 'dos<int>' requested here\n   20 |     std::println(\"{}\", dos(7));\n      |                        ^\n1 error generated.\n"
+    },
+    {
+      "id": "bits",
+      "orden": "g++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16\n",
+      "errores": ""
+    },
+    {
+      "id": "bits-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16\n",
+      "errores": ""
+    },
+    {
+      "id": "bits-arreglo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLO bits.cpp -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "bits-arreglo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DARREGLO bits.cpp -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
     }
   ]
 }

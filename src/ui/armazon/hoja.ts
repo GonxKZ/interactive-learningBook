@@ -6,6 +6,7 @@
 import { siluetaDe, solapar, sombreadoDe } from '#dominio/papel/juntas.ts';
 import { hojaAlPasar } from '#dominio/papel/pasar.ts';
 import type { DeQueHoja, Franja as Trozo } from '#dominio/papel/pasar.ts';
+import { correr, pintarLosLienzos } from './calco.ts';
 
 const CURVAS = 8;
 /** Las curvas y, como mucho, dos trozos planos. */
@@ -60,6 +61,7 @@ function ensenar(
     const suya = copiar(cual);
     caras.set(cual, suya);
     luz.before(suya);
+    correr(suya);
   }
   elemento.style.opacity = cual === null ? '0' : '';
   for (const [lado, cara] of caras) cara.style.opacity = lado === cual ? '' : '0';
@@ -106,9 +108,11 @@ export function levantarHoja(
   vuelo.append(...sombras.map(({ elemento }) => elemento), entera);
 
   const copiar = (cual: Lado): HTMLElement => {
-    const copia = primera.caras.get(cual)?.cloneNode(true);
-    if (!(copia instanceof HTMLElement))
+    const suya = primera.caras.get(cual);
+    const copia = suya?.cloneNode(true);
+    if (suya === undefined || !(copia instanceof HTMLElement))
       throw new TypeError('La hoja se dobla cuando ya tiene sus dos páginas');
+    pintarLosLienzos(suya, copia);
     return copia;
   };
   const vestir: HojaEnElAire['vestir'] = (caras) => {

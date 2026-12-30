@@ -145,14 +145,14 @@ extern int i;
 extern S s;
 template <class T> void f(T x, const decltype(x) &y);
 f(i, s);
-  => error: El parámetro queda en `const int &`, y `s` es un lvalue de tipo `S`. Un `&` sin `const` pide un lvalue de su mismo tipo.
+  => error: El parámetro queda en `const int &`, y `s`, que es un lvalue de tipo `S`, no se convierte en `int`.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Preparar la pareja `const decltype(x) &y` sobre `s`] Se pide una referencia. Se compara `const decltype(x)`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
   [Mirar la pareja `const decltype(x) &y` sobre `s`] En `const decltype(x) &y` no queda ningún hueco, así que de `s` no se deduce nada. Ya se verá si llega.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, const int &)`.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Pasar `s`] El parámetro queda en `const int &`, y `s` es un lvalue de tipo `S`. Un `&` sin `const` pide un lvalue de su mismo tipo. Lo dice `[dcl.init.ref]` ¶5.
+  [Pasar `s`] El parámetro queda en `const int &`, y `s`, que es un lvalue de tipo `S`, no se convierte en `int`. Lo dice `[dcl.init.ref]` ¶5.
 
 extern int i;
 template <class T> void f(T x, decltype((x)) y);

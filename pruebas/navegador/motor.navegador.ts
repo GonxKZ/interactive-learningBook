@@ -88,8 +88,8 @@ const PAGINA = `
     document.body.dataset.listo = String(globalThis.motor !== null);
   </script>`;
 
-async function abrir(pagina: Page): Promise<void> {
-  await conElProcesador(pagina);
+async function abrir(pagina: Page, conCuantas?: { readonly muestras: 4 }): Promise<void> {
+  await conElProcesador(pagina, conCuantas);
   const fallos: string[] = [];
   pagina.on('console', (aviso) => {
     if (aviso.type() === 'error' || aviso.type() === 'warning') fallos.push(aviso.text());
@@ -102,7 +102,9 @@ async function abrir(pagina: Page): Promise<void> {
 test('dibuja en tinta y en materia, armado y despiezado, cortado y por dentro, sin un error de la tarjeta', async ({
   page,
 }) => {
-  await abrir(page);
+  // Aquí hacen falta las cuatro muestras del motor. Al juntarlas, WebGL da un error si los formatos o las medidas no son los
+  // mismos, y con una sola los deja pasar.
+  await abrir(page, { muestras: 4 });
   const estados = [
     { levanta: 0, materia: 0 },
     { levanta: 1, materia: 0.5 },

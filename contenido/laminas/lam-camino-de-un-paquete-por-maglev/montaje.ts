@@ -16,9 +16,19 @@ export interface Estado {
   readonly paquete: Sitio;
   /** Maglev ha mirado ya la tabla y ha apuntado a quién le toca esta conexión. */
   readonly apuntada: boolean;
-  readonly respuesta: 'no-ha-salido' | 'sale' | 'llega';
+  readonly respuesta: 'no-ha-salido' | 'sale' | 'llega' | 'por-maglev' | 'tirada';
   /** Con todo a la vista: el paquete está en su sitio, y otra vez dentro del sobre. */
   readonly todo?: boolean;
+  /** Esta máquina se apaga, y al paquete le toca otra que no conoce la conexión. */
+  readonly maglev?: 'apagada' | 'otra';
+  /** Se apaga el servidor de esta conexión, y el siguiente paquete va a otro. */
+  readonly servidor?: 'apagado' | 'otro';
+  /** Hasta cuándo se rellena la tabla sin el que se ha apagado. */
+  readonly rehecha?: boolean;
+  /** Alguien ha llenado con las suyas la tabla de conexiones. */
+  readonly llena?: boolean;
+  /** Maglev cambia la dirección de destino en vez de meter el paquete en otro. */
+  readonly sinSobre?: boolean;
 }
 
 export const REPOSO: Estado = {
@@ -29,6 +39,9 @@ export const REPOSO: Estado = {
   todo: true,
 };
 const DE_IDA: Estado = { luces: [], paquete: 'navegador', apuntada: false, respuesta: 'no-ha-salido' };
+/** La conexión ya estaba abierta y apuntada cuando pasa algo. */
+const ABIERTA: Estado = { ...DE_IDA, paquete: 'maglev', apuntada: true };
+const SIN_SOBRE: Estado = { ...DE_IDA, sinSobre: true, paquete: 'servidor', apuntada: true };
 
 export const estadoDelPaso = pasosDe<Estado>({
   'de-ida': [
@@ -50,6 +63,39 @@ export const estadoDelPaso = pasosDe<Estado>({
       luces: ['persona', 'respuesta/remite'],
     },
   ],
+  'ya-la-conocia': [
+    { ...ABIERTA, paquete: 'navegador', luces: ['paquete'] },
+    { ...ABIERTA, luces: ['maglev/conexiones'] },
+    { ...ABIERTA, paquete: 'sobre', luces: ['sobre/ip'] },
+  ],
+  'se-cae-el-servidor': [
+    { ...ABIERTA, paquete: 'router', servidor: 'apagado', luces: ['servidor'] },
+    { ...ABIERTA, servidor: 'apagado', luces: ['maglev/conexiones'] },
+    { ...ABIERTA, servidor: 'otro', rehecha: true, luces: ['maglev/tabla'] },
+    { ...ABIERTA, paquete: 'servidor', servidor: 'otro', rehecha: true, luces: ['servidor'] },
+  ],
+  'falta-un-maglev': [
+    { ...ABIERTA, paquete: 'navegador', maglev: 'apagada', luces: ['maglev'] },
+    { ...DE_IDA, paquete: 'router', maglev: 'otra', luces: ['router'] },
+    { ...DE_IDA, paquete: 'maglev', maglev: 'otra', luces: ['maglev/conexiones'] },
+    { ...ABIERTA, maglev: 'otra', luces: ['maglev/tabla'] },
+    { ...ABIERTA, maglev: 'otra', paquete: 'servidor', luces: ['servidor'] },
+  ],
+  'se-llena': [
+    { ...DE_IDA, paquete: 'maglev', llena: true, luces: ['maglev/conexiones'] },
+    { ...ABIERTA, llena: true, luces: ['maglev/tabla'] },
+    { ...ABIERTA, paquete: 'sobre', llena: true, luces: ['sobre/ip'] },
+  ],
+  'sin-sobre': [
+    { ...SIN_SOBRE, paquete: 'maglev', luces: ['paquete/destino'] },
+    { ...SIN_SOBRE, luces: ['servidor'] },
+    { ...SIN_SOBRE, respuesta: 'sale', luces: ['respuesta/remite'] },
+    { ...SIN_SOBRE, respuesta: 'tirada', luces: ['persona'] },
+  ],
+  'vuelve-por-maglev': [
+    { ...ABIERTA, paquete: 'servidor', respuesta: 'sale', luces: ['respuesta'] },
+    { ...ABIERTA, paquete: 'servidor', respuesta: 'por-maglev', luces: ['maglev', 'respuesta'] },
+  ],
 }) satisfies EstadoDelPaso<Estado>;
 
 interface Color {
@@ -62,6 +108,7 @@ const DIRECCION = {
   navegador: { es: '198.51.100.7', material: 'cobre', tono: 0.3 },
   virtual: { es: '203.0.113.1', material: 'oro', tono: 0.25 },
   servidor: { es: '10.0.4.21', material: 'laca', tono: -0.3, tinta: 'claro' },
+  otro: { es: '10.0.4.24', material: 'papel', tono: -0.7, tinta: 'claro' },
 } as const satisfies Readonly<Record<string, Color & { readonly es: string }>>;
 type DeQuien = keyof typeof DIRECCION;
 
@@ -145,6 +192,7 @@ const caminos = (): readonly Solido[] => {
     z: readonly [number, number],
   ): Solido => caja(id, pieza, [medio(x), 0, medio(z)], [mide(x), 0.12, mide(z)], 'carton');
   const alrededorDe = (z: number): readonly [number, number] => [z - 2.6, z + 2.6];
+  const bajoElSobre = [FILA.ida - SOBRE.fondo / 2, FILA.ida + SOBRE.fondo / 2] as const;
   const punta = (id: string, x: number, sube: boolean): Solido => ({
     id,
     forma: 'hoja',
@@ -169,8 +217,9 @@ const caminos = (): readonly Solido[] => {
   return [
     cinta('camino-al-router', null, [izquierda, antes], alrededorDe(FILA.ida)),
     cinta('camino-a-maglev', null, [ROUTER.x - 1.7, ROUTER.x + 1.7], [deMaglev, BORDE.detras]),
-    cinta('camino-desde-maglev', null, [SOBRE.x - 1.7, SOBRE.x + 1.7], [deMaglev, FILA.ida]),
-    cinta('camino-al-servidor', null, [SOBRE.x, despues], alrededorDe(FILA.ida)),
+    // Las dos hacen esquina debajo del sobre. Sin él se ve entera, y con él no asoma por delante.
+    cinta('camino-desde-maglev', null, [SOBRE.x - 1.7, SOBRE.x + 1.7], [deMaglev, bajoElSobre[0]]),
+    cinta('camino-al-servidor', null, [SOBRE.x - 1.7, despues], bajoElSobre),
     cinta('camino-de-vuelta', 'respuesta', [izquierda, despues], alrededorDe(FILA.vuelta)),
     punta('sube-a-maglev', ROUTER.x, true),
     punta('baja-de-maglev', SOBRE.x, false),
@@ -251,6 +300,8 @@ function router(estado: Estado): readonly Solido[] {
 
 /** El principio de la tabla que llena el programa del capítulo con cuatro servidores. El 0 es la 10.0.4.21. */
 const TROZO = '213332311120201110123332323';
+/** El mismo trozo si falta el 0. En él solo cambian tres casillas, que eran suyas. */
+const SIN_EL_0 = '213332311123221112123332323';
 const COLUMNAS = 9;
 /** La casilla que le toca a esta conexión. */
 const LA_SUYA = 11;
@@ -258,12 +309,21 @@ const COLOR_DEL_SERVIDOR: readonly Color[] = [
   DIRECCION.servidor,
   { material: 'papel', tono: -0.2 },
   { material: 'papel', tono: -0.45 },
-  { material: 'papel', tono: -0.7 },
+  DIRECCION.otro,
 ];
-/** De quién eran las conexiones que ya había. */
-const APUNTADAS = [2, 0, 3, 1, 1] as const;
+/** De quién eran las conexiones que ya había, en esta máquina y en la otra. */
+const APUNTADAS = { esta: [2, 0, 3, 1, 1], otra: [1, 3, 0, 2, 3] } as const;
+/** Lo que se queda sin color porque no está en marcha. */
+const APAGADO = { material: 'carton', tono: -0.3 } as const;
+const LETRERO_DE_MAGLEV = { apagada: 'apagada', otra: 'otra Maglev' } as const;
+
+/** Las que caben en el dibujo. La última es la de esta conexión, si no se ha llenado antes con otras. */
+const LAS_QUE_CABEN = 6;
 
 function maglev(estado: Estado): readonly Solido[] {
+  const { maglev: cual, llena = false, rehecha = false, servidor: elServidor } = estado;
+  const apagada = cual === 'apagada';
+  const apuntadas = APUNTADAS[cual === 'otra' ? 'otra' : 'esta'];
   const { x: enX, z, fondo, alto } = MAGLEV;
   const [luzDeLasConexiones, luzDeLaTabla] = [
     luzDe(estado, 'maglev/conexiones'),
@@ -281,10 +341,18 @@ function maglev(estado: Estado): readonly Solido[] {
       tono: CHAPA.tono,
       luz: luzDe(estado, 'maglev') * 0.3,
     }),
-    caja('nombre-de-maglev', 'maglev', [libre, alto, z - 2.35], [MAGLEV.hueco - 0.6, 0.25, 1.8], 'papel', {
-      luz: luzDe(estado, 'maglev'),
-      impresos: [deInterfaz('Maglev', CUERPO)],
-    }),
+    caja(
+      'nombre-de-maglev',
+      'maglev',
+      [libre, alto, z - 2.35],
+      [MAGLEV.hueco - 0.6, 0.25, 1.8],
+      apagada ? APAGADO.material : 'papel',
+      {
+        luz: luzDe(estado, 'maglev'),
+        tono: apagada ? APAGADO.tono : 0,
+        impresos: [deInterfaz(cual === undefined ? 'Maglev' : LETRERO_DE_MAGLEV[cual], CUERPO)],
+      },
+    ),
     hueco('hueco-de-maglev', 'maglev', [libre - PAQUETE.punta / 2, alto, z + 1.15]),
     caja(
       'fondo-de-las-conexiones',
@@ -297,40 +365,59 @@ function maglev(estado: Estado): readonly Solido[] {
         impresos: [deInterfaz('conexiones', CUERPO, [0, -2.3])],
       },
     ),
-    ...Array.from({ length: 6 }, (_, i) => {
-      const suyo = i < APUNTADAS.length ? APUNTADAS[i] : estado.apuntada ? 0 : undefined;
-      const esLaNueva = i === APUNTADAS.length;
+    ...Array.from({ length: LAS_QUE_CABEN }, (_, i) => {
+      const esLaNueva = i === apuntadas.length && !llena;
+      const deQuien = rehecha ? 3 : 0;
+      const suyo = apagada
+        ? undefined
+        : llena
+          ? (i * 2 + 1) % 4
+          : esLaNueva
+            ? estado.apuntada
+              ? deQuien
+              : undefined
+            : apuntadas[i];
       const [columna, enZ] = [i % 2, fila(Math.floor(i / 2))];
       const centro = CONEXIONES.x + (columna === 0 ? -1.7 : 1.7);
       const vacia = suyo === undefined;
+      // Las que iban al que se ha apagado siguen escritas, y ya no valen.
+      const tachada = suyo === 0 && elServidor !== undefined;
+      const cliente: Color = vacia
+        ? { material: 'papel', tono: -0.3 }
+        : llena
+          ? { material: 'tungsteno', tono: -0.3 }
+          : esLaNueva
+            ? DIRECCION.navegador
+            : { material: 'papel', tono: -0.3 };
+      const servidorSuyo: Color = vacia
+        ? { material: 'papel', tono: -0.3 }
+        : tachada
+          ? APAGADO
+          : colorDe(suyo);
       return [
         caja(
           `cliente-${String(i)}`,
           'maglev/conexiones',
           [centro - 0.75, arriba, enZ],
           [1.3, vacia ? 0.03 : 0.35, 1],
-          esLaNueva && !vacia ? 'cobre' : 'papel',
-          {
-            tono: esLaNueva && !vacia ? DIRECCION.navegador.tono : -0.3,
-          },
+          cliente.material,
+          { tono: cliente.tono },
         ),
         caja(
           `apuntado-${String(i)}`,
           'maglev/conexiones',
           [centro + 0.75, arriba, enZ],
-          [1.3, vacia ? 0.03 : 0.35, 1],
-          vacia ? 'papel' : colorDe(suyo).material,
-          {
-            tono: vacia ? -0.3 : colorDe(suyo).tono,
-          },
+          [1.3, vacia || tachada ? 0.03 : 0.35, 1],
+          servidorSuyo.material,
+          { tono: servidorSuyo.tono },
         ),
       ];
     }).flat(),
     caja('fondo-de-la-tabla', 'maglev/tabla', [TABLA.x, alto, z], [TABLA.ancho, 0.25, fondo - 0.5], 'papel', {
       impresos: [deInterfaz('tabla', CUERPO, [0, -2.3])],
     }),
-    ...Array.from(TROZO, (servidor, i) => {
-      const { material, tono } = colorDe(Number(servidor));
+    ...Array.from(rehecha ? SIN_EL_0 : TROZO, (servidor, i) => {
+      const { material, tono } = apagada ? APAGADO : colorDe(Number(servidor));
       const laSuya = i === LA_SUYA && luzDeLaTabla === 1;
       return caja(
         `casilla-${String(i)}`,
@@ -354,6 +441,7 @@ const elPaquete = (
   estado: Estado,
 ): readonly Solido[] => {
   const [entero, remite, destino] = piezas;
+  const aQuien = estado.sinSobre === true ? 'servidor' : 'virtual';
   const luz = luzDe(estado, entero);
   const arriba = y + PAQUETE.alto;
   return [
@@ -372,7 +460,7 @@ const elPaquete = (
       ...DEL_PAQUETE,
       luz: luzDe(estado, remite),
     }),
-    ficha(`${id}/a`, destino, [x, arriba, z + 0.98], ['a', 'virtual'], PAQUETE.ancho - 0.2, {
+    ficha(`${id}/a`, destino, [x, arriba, z + 0.98], ['a', aQuien], PAQUETE.ancho - 0.2, {
       ...DEL_PAQUETE,
       luz: luzDe(estado, destino),
     }),
@@ -389,6 +477,7 @@ const POSADO: Readonly<Record<Sitio, V3>> = {
 };
 
 function sobre(estado: Estado): readonly Solido[] {
+  if (estado.sinSobre === true) return [];
   const { x, ancho, fondo, pared } = SOBRE;
   const luz = luzDe(estado, 'sobre');
   const bordes: readonly (readonly [string, V3, V3])[] = [
@@ -416,7 +505,7 @@ function sobre(estado: Estado): readonly Solido[] {
             puestas
               ? [deIp.x, 0.75, enZ]
               : [TABLA.x - 3, 0.75, medio([MAGLEV.z + MAGLEV.fondo / 2, BORDE.detras])],
-            ['a', 'servidor'],
+            ['a', estado.servidor === 'otro' ? 'otro' : 'servidor'],
             deIp.ancho,
             { ...colgada, luz: luzDe(estado, 'sobre/ip') },
           ),
@@ -441,68 +530,116 @@ function servidor(estado: Estado): readonly Solido[] {
   const { x, ancho, alto } = SERVIDOR;
   const luz = luzDe(estado, 'servidor');
   const [z, fondo] = [medio([BORDE.detras, BORDE.delante]), mide([BORDE.detras, BORDE.delante])];
+  const apagado = estado.servidor === 'apagado';
   return [
     caja('servidor', 'servidor', [x, 0, z], [ancho, alto, fondo], CHAPA.material, { tono: CHAPA.tono }),
     hueco('hueco-del-servidor', 'servidor', [x - PAQUETE.punta / 2, alto, FILA.ida]),
-    caja('nombre-del-servidor', 'servidor', [x, alto, 1.35], [ancho - 0.8, 0.25, 1.8], 'papel', {
-      luz,
-      impresos: [deInterfaz('servidor', CUERPO)],
-    }),
+    caja(
+      'nombre-del-servidor',
+      'servidor',
+      [x, alto, 1.35],
+      [ancho - 0.8, 0.25, 1.8],
+      apagado ? APAGADO.material : 'papel',
+      {
+        luz,
+        tono: apagado ? APAGADO.tono : 0,
+        impresos: [
+          deInterfaz(apagado ? 'apagado' : estado.servidor === 'otro' ? 'otro servidor' : 'servidor', CUERPO),
+        ],
+      },
+    ),
     // Los discos, en sus bahías.
     {
       ...caja('discos', 'servidor', [x - 4.55, alto, 3.75], [1.1, 0.35, 2.4], 'estaño'),
       copias: { cuantas: [8, 1, 1], paso: [1.3, 0, 0] },
     },
-    ficha('direccion-del-servidor', 'servidor', [x, alto, 6.2], ['', 'servidor'], ancho - 0.8, { luz }),
+    ficha(
+      'direccion-del-servidor',
+      'servidor',
+      [x, alto, 6.2],
+      ['', estado.servidor === 'otro' ? 'otro' : 'servidor'],
+      ancho - 0.8,
+      { luz },
+    ),
   ];
 }
 
 const DE_LA_RESPUESTA = { aparte: [0, 0, 1.6], turno: 0.4 } as const;
 /** Una página no cabe en un paquete. Aquí van unos cuantos de los que hacen falta. */
 const LOS_DEMAS = 8;
+/** Los que se amontonan encima de Maglev si la respuesta vuelve por él. */
+const ENCIMA_DE_MAGLEV = 3;
+
+/** Lo que gira la respuesta que el navegador no quiere. */
+const TIRADA = 13;
 
 function respuesta(estado: Estado): readonly Solido[] {
   const { respuesta: suya } = estado;
   if (suya === 'no-ha-salido') return [];
-  const llega = suya === 'llega';
-  const x = llega ? EN_EL_CAMINO + PAQUETE.punta : SOBRE.x + 1;
-  const alto = 1;
+  const [llega, tirada, porMaglev] = [suya === 'llega', suya === 'tirada', suya === 'por-maglev'];
+  const alto = porMaglev ? 0.25 : 1;
+  const enMaglev = POSADO.maglev;
+  const [x, y, z]: V3 = porMaglev
+    ? [enMaglev[0] + PAQUETE.punta, enMaglev[1] + ENCIMA_DE_MAGLEV * alto, enMaglev[2] + 1]
+    : [llega || tirada ? EN_EL_CAMINO + PAQUETE.punta : SOBRE.x + 1, 0.12, FILA.vuelta];
   const luz = luzDe(estado, 'respuesta');
-  const flecha = (id: string, enX: number, ancho: number, muesca: number, tono = 0): Solido => ({
+  const giro: V3 = [0, tirada ? TIRADA : 0, 0];
+  const flecha = (id: string, en: V3, ancho: number, muesca: number, tono = 0): Solido => ({
     id,
     pieza: 'respuesta',
     forma: 'hoja',
-    en: [enX, 0.12, FILA.vuelta],
+    en,
+    giro,
     hoja: { contorno: enPunta(ancho, PAQUETE.fondo, PAQUETE.punta, 'izquierda', muesca) },
     grosor: alto,
-    material: 'papel',
+    material: tirada ? APAGADO.material : 'papel',
     ...DE_LA_RESPUESTA,
     luz,
-    tono,
+    tono: tirada ? APAGADO.tono : tono,
   });
+  /** Una de sus dos direcciones, a un lado del centro. Si está torcida, la dirección va torcida con ella. */
+  const suDireccion = (dz: number): V3 => {
+    const angulo = ((tirada ? TIRADA : 0) * Math.PI) / 180;
+    return [x + dz * Math.sin(angulo), y + alto, z + dz * Math.cos(angulo)];
+  };
   return [
-    flecha('respuesta', x, PAQUETE.ancho, 0),
+    flecha('respuesta', [x, y, z], PAQUETE.ancho, 0),
     ficha(
       'respuesta/de',
       'respuesta/remite',
-      [x, 0.12 + alto, FILA.vuelta - 0.98],
-      ['de', 'virtual'],
+      suDireccion(-0.98),
+      // Contesta con la dirección a la que venía el paquete.
+      ['de', estado.sinSobre === true ? 'servidor' : 'virtual'],
       PAQUETE.ancho - 0.2,
       {
         ...DE_LA_RESPUESTA,
+        giro,
         luz: luzDe(estado, 'respuesta/remite'),
       },
     ),
-    ficha(
-      'respuesta/a',
-      'respuesta',
-      [x, 0.12 + alto, FILA.vuelta + 0.98],
-      ['a', 'navegador'],
-      PAQUETE.ancho - 0.2,
-      { ...DE_LA_RESPUESTA, luz },
-    ),
+    ficha('respuesta/a', 'respuesta', suDireccion(0.98), ['a', 'navegador'], PAQUETE.ancho - 0.2, {
+      ...DE_LA_RESPUESTA,
+      giro,
+      luz,
+    }),
     ...Array.from({ length: llega ? LOS_DEMAS : 0 }, (_, i) =>
-      flecha(`respuesta-${String(i)}`, 1.2 + i * 1.6, 1.15, PAQUETE.punta, i % 2 === 0 ? 0 : -0.2),
+      flecha(
+        `respuesta-${String(i)}`,
+        [1.2 + i * 1.6, 0.12, FILA.vuelta],
+        1.15,
+        PAQUETE.punta,
+        i % 2 === 0 ? 0 : -0.2,
+      ),
+    ),
+    // Si pasaran por Maglev se irían amontonando allí.
+    ...Array.from({ length: porMaglev ? ENCIMA_DE_MAGLEV : 0 }, (_, i) =>
+      flecha(
+        `respuesta-${String(i)}`,
+        [x, enMaglev[1] + i * alto, z],
+        PAQUETE.ancho,
+        0,
+        i % 2 === 0 ? -0.2 : 0,
+      ),
     ),
   ];
 }

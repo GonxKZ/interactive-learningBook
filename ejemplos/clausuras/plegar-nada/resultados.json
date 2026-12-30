@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/plegar-nada",
+  "huella": "0d967d0391dadb10b15efa6b3d73ef22d49ec07417b8fa9826b207d10718c8f2",
+  "huellas": {
+    "manifiesto": "06883e74640dbb7bc58cfca5f4373a1aba863b59bd63b0ae8a50913e79a1f1f8",
+    "archivos": [
+      {
+        "nombre": "vacia.py",
+        "huella": "44a444bbf069a43d2f04ce820dce8a5418b4ea222d5a272d2075f8f3f6c0588f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:40:43.932Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 vacia.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "12.5 0.0\n12.5\n",
+      "errores": "Traceback (most recent call last):\n  File \"vacia.py\", line 6, in <module>\n    print(reduce(max, []))\n          ~~~~~~^^^^^^^^^\nTypeError: reduce() of empty iterable with no initial value\n"
+    }
+  ]
+}

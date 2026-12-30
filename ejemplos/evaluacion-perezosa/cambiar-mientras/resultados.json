@@ -1,0 +1,43 @@
+{
+  "id": "evaluacion-perezosa/cambiar-mientras",
+  "huella": "7c70ec52d6f7b90cd0308bade2276b146baba997bc65fee38ca49575bbae6729",
+  "huellas": {
+    "manifiesto": "3b9878488374eb68b16222dc3e2dac6cfd651d882cfd393982f0c08f357276d5",
+    "archivos": [
+      {
+        "nombre": "quita.py",
+        "huella": "210c7ada3e4c59aea402d8172631defadfb917210b9c3cf9e36147c85faf1c9c"
+      },
+      {
+        "nombre": "Quita.java",
+        "huella": "3b05cd30a0a04f4f99feb9f1cdc3c8d391ea95c1b669309fde0dbbcb7f8a189f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:52:04.693Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 quita.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[4, 7]\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Quita.java && java Quita",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Exception in thread \"main\" java.util.ConcurrentModificationException\n\tat java.base/java.util.ArrayList$Itr.checkForComodification(ArrayList.java:1095)\n\tat java.base/java.util.ArrayList$Itr.next(ArrayList.java:1049)\n\tat Quita.main(Quita.java:7)\n"
+    }
+  ]
+}

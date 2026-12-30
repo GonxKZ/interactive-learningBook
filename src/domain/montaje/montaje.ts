@@ -96,6 +96,7 @@ export type Forma = Solido['forma'];
 export interface Copias {
   /** Cuántas a lo largo de x, de y y de z. */
   readonly cuantas: V3;
+  /** De una a la siguiente. Si el sólido está girado, cada copia gira en su sitio y la fila no gira con ellas. */
   readonly paso: V3;
   /**
    * La luz de cada copia (en un vaso, lo lleno que está), de 0 a 255, con x por dentro, luego z y luego y. El motor

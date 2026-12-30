@@ -103,13 +103,18 @@ describe('en qué acaba la línea', () => {
     ['f(3);', 'template <class T> void f(T *);', false],
     ['f(3);', 'template <class T> void f(T); template <class T> void f(T &&);', false],
     ['f(3);', 'template <class T> void f(T, std::string = "");', true],
-    ['f(3, S{});', 'struct S { }; template <class T> void f(T, std::string);', null],
+    ['f(3, S{});', 'struct S { }; template <class T> void f(T, std::string);', false],
+    ['f(3, S{});', 'struct S { }; template <class T> void f(T, std::optional<int>);', null],
     ['decltype(auto) x = 3;', '', true],
     ['auto x = 3 +;', '', false],
     ['3;', '', null],
     ['Caja c(3);', 'template <class T> struct Caja { Caja(T); };', true],
     ['Caja c(3);', 'template <class T> struct Caja { Caja(T); Caja(int); };', false],
-    ['Caja c(3, S{});', 'struct S { }; template <class T> struct Caja { Caja(T, std::string); };', null],
+    [
+      'Caja c(3, S{});',
+      'struct S { }; template <class T> struct Caja { Caja(T, std::optional<int>); };',
+      null,
+    ],
   ])('%s con %s', (linea, cabecera, esperado) => {
     expect(acaba(linea, cabecera)).toBe(esperado);
   });

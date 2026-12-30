@@ -82,6 +82,12 @@ function prosa(texto: string): { readonly legible: string; readonly errores: rea
   return { legible, errores };
 }
 
+/**
+ * Lo que va entre comillas es de otro: puede ser una letra que escribe quien lee, y ser un «?» suelto o una «,». Acaba en
+ * la primera comilla que no lleva nada pegado detrás, porque lo citado también puede tener las suyas.
+ */
+const CITADO = /«.*?»(?=[\s.,;:)?!…]|$)/gsu;
+
 function contar(texto: string, signo: string): number {
   return texto.split(signo).length - 1;
 }
@@ -170,10 +176,11 @@ export function faltasDeTexto(texto: string, forma: FormaDeTexto): string[] {
     (error) => `tiene mal el marcado: ${error.charAt(0).toLowerCase()}${error.slice(1)}`,
   );
   if (texto !== texto.trim()) faltas.push('empieza o acaba con espacios');
-  if (/\s{2}/u.test(legible)) faltas.push('tiene dos espacios seguidos');
-  if (legible.includes('—')) faltas.push('usa la raya (—), que el libro no usa');
+  const propio = legible.replace(CITADO, '«»');
+  if (/\s{2}/u.test(propio)) faltas.push('tiene dos espacios seguidos');
+  if (propio.includes('—')) faltas.push('usa la raya (—), que el libro no usa');
   faltas.push(...faltasDePlantilla(legible));
-  if (forma !== 'valor') faltas.push(...faltasDeParejas(legible), ...faltasDeEscritura(legible));
+  if (forma !== 'valor') faltas.push(...faltasDeParejas(propio), ...faltasDeEscritura(propio));
   faltas.push(...faltasDeForma(legible.trim(), forma));
   return faltas;
 }

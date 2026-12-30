@@ -66,6 +66,19 @@ describe('faltas evidentes de un texto', () => {
     expect(faltasDeTexto('Mira el [[linea-de-cache]] de al lado.', 'frase')).toEqual([]);
   });
 
+  it('lo que se cita entre comillas es de otro, y sus signos no son de la frase', () => {
+    for (const signo of ['?', '¿', '!', '¡', '(', ')', ',', ';', '—', '«', '»']) {
+      expect(faltasDeTexto(`Se lee el signo «${signo}», que es el primero.`, 'frase')).toEqual([]);
+      expect(faltasDeTexto(`Y al final queda «a${signo}b».`, 'frase')).toEqual([]);
+    }
+    expect(faltasDeTexto('El texto es «el arbol  de la la casa».', 'frase')).toEqual([]);
+    expect(faltasDeTexto('Se lee «ñ», y falta algo?', 'frase')).toEqual(['cierra ?, pero no lo abre']);
+    expect(faltasDeTexto('Se lee «ñ» —o eso parece.', 'frase')).toEqual([
+      'usa la raya (—), que el libro no usa',
+    ]);
+    expect(faltasDeTexto('El valor es «undefined».', 'frase')).toEqual(['deja «undefined» a la vista']);
+  });
+
   it('las tildes se exigen en palabras que nunca se escriben sin ella', () => {
     for (const correcta of [
       'La posición cambia.',

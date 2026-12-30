@@ -64,7 +64,7 @@ const tablero = (id: string, pieza: Pieza, desde: number, hasta: number, nombre?
 export const losTableros = ({ hijo }: Estado): readonly Solido[] => [
   tablero('tablero-6', 'ficha', -20, 3.05, 'ficha del 6'),
   tablero('tablero-de-la-tabla-6', 'ficha', 3.75, 10.35),
-  tablero('tablero-de-la-tabla-7', 'hijo', 22.45, 27.35),
+  tablero('tablero-de-la-tabla-7', 'hijo', 21.95, 27.35),
   tablero('tablero-7', 'hijo', 27.4, 40, hijo.tiene.numero ? 'ficha del 7' : 'ficha libre'),
 ];
 /** Lo que se ve detrás mientras el 7 no tiene memoria. */
@@ -188,7 +188,6 @@ function unAbierto({ cual, nombre, posicion }: Abierto, hayDos: boolean): readon
         [COLUMNA[1], ALTO_DE_LA_FICHA, fondo],
         'laca',
         {
-          tono: 0.2,
           aparte: JUNTO,
           turno: 0.5,
           impresos: entera
@@ -221,7 +220,7 @@ export const losAbiertos = ({ abierto, otro }: Estado): readonly Solido[] => [
 /* ---- El archivo ---- */
 
 const DEL_ARCHIVO = { z: 10.35, ancho: 9, fondo: 4.1, alto: 0.3 } as const;
-const LINEAS = [10.25, 11.62] as const;
+const LINEAS = [10.38, 11.72] as const;
 /** Dónde cae cada letra en el archivo. */
 export const enElArchivo = (linea: 0 | 1, letra: number): V3 => [
   COLUMNA[0] - 3.55 + letra * 1.32,
@@ -245,8 +244,8 @@ export function elArchivo({ archivo }: Estado): readonly Solido[] {
         {
           tono: 0.1,
           impresos: [
-            codigo(SALIDA, 1.1, [-1.95, -1.35]),
-            codigo(enBytes, paraQueQuepa(enBytes, 3.3, 1.1), [2.65, -1.35]),
+            codigo(SALIDA, 1.1, [-1.95, -1.48]),
+            codigo(enBytes, paraQueQuepa(enBytes, 3.3, 1.1), [2.65, -1.48]),
             ...renglones.flatMap((texto, i) =>
               texto === ''
                 ? []

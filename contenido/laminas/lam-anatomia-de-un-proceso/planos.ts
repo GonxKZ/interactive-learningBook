@@ -83,7 +83,7 @@ export const PLANO_DEL_7: Plano = {
     padre: [33.35, 3.7],
     carpeta: [37.6, 4.4],
   },
-  tabla: [24.95, 4.7],
+  tabla: [24.7, 5.2],
   pasillo: 27.5,
 };
 

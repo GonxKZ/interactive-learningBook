@@ -72,7 +72,8 @@ const LLEGA_CON: Readonly<Record<Tarjeta, Parte>> = {
 /** Dónde va el nombre en la cara de cada tarjeta. */
 const NOMBRE_EN = 1.95;
 const nombreDe = (plano: Plano, cual: Tarjeta): Impreso =>
-  rotulo(NOMBRES[cual], 1.3 * plano.letra, [0, NOMBRE_EN]);
+  // La tarjeta del número es la más estrecha, y su nombre rozaría los bordes.
+  rotulo(NOMBRES[cual], Math.min(1.3 * plano.letra, cual === 'numero' ? 1.12 : 2), [0, NOMBRE_EN]);
 
 /* ---- Lo que lleva escrito cada tarjeta ---- */
 
@@ -97,7 +98,7 @@ function escrito({ plano, de }: Dibujar, cual: Tarjeta, ancho: number): readonly
     estado: () => [codigo(de.estado, 2.5 * letra, [0, -1.35]), rotulo(de.como, 1.15 * letra, [0, 0.45])],
     numero: () => [valor(plano.quien, ancho, 2.8 * letra)],
     padre: () => [valor(de.padre, ancho, de.padre.length === 1 ? 2.8 * letra : 1.9)],
-    dueno: () => [valor(de.dueno, ancho, 1.9)],
+    dueno: () => [valor(de.dueno, ancho, 1.9, de.compara === '' ? -0.6 : -0.15)],
     carpeta: () => [valor(de.carpeta, ancho, 1.9, de.busca === '' ? -0.6 : -1.7)],
     limites: () => {
       // Lo que se compara va delante de los topes, sin taparlos.
@@ -278,7 +279,10 @@ function valores({ plano, de, donde }: Dibujar): readonly Solido[] {
 function tabla(dibujar: Dibujar): readonly Solido[] {
   const { plano, de } = dibujar;
   const poner = suyo(dibujar, 'tabla');
-  const [x, ancho] = plano.tabla;
+  const {
+    tabla: [x, ancho],
+    letra,
+  } = plano;
   return [
     poner(true, (id, pieza) =>
       caja(
@@ -304,8 +308,10 @@ function tabla(dibujar: Dibujar): readonly Solido[] {
             ...PEGADO,
             tono: que === '' ? -0.25 : 0.2,
             impresos: [
-              codigo(numero, 1.35 * plano.letra, [-ancho / 2 + 0.65, 0]),
-              ...(que === '' ? [] : [codigo(que, paraQueQuepa(que, ancho - 1.6, 1.15), [0.55, 0])]),
+              codigo(numero, 1.35 * letra, [-ancho / 2 + 0.65 * letra, 0]),
+              ...(que === ''
+                ? []
+                : [codigo(que, paraQueQuepa(que, ancho - 1.6 * letra, 1.15), [0.55 * letra, 0])]),
             ],
           },
         ),

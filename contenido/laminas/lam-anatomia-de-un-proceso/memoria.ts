@@ -233,7 +233,7 @@ function pila(dibujar: Dibujar): readonly Solido[] {
             ...PEGADO,
             tono: 0.3 - cual * 0.15,
             // Debajo de la torre no se leerían.
-            impresos: de.llena ? [] : [codigo(texto, paraQueQuepa(texto, ancho - 0.8, 1.2), [0, -0.55])],
+            impresos: de.llena ? [] : [codigo(texto, paraQueQuepa(texto, ancho - 0.8, 1.1), [0, -0.68])],
           },
         ),
       );
@@ -271,7 +271,7 @@ function letreroDeLaMemoria({ plano, de }: Dibujar) {
   const largo = 5.1 * cuerpo;
   return [
     rotulo(`memoria del ${plano.quien}`, cuerpo, [izquierda + largo / 2, 3.3]),
-    codigo(nombre, cuerpo, [izquierda + largo + 0.5 + anchoDelCodigo(nombre, cuerpo) / 2, 3.3]),
+    codigo(nombre, cuerpo, [izquierda + largo + 0.9 + anchoDelCodigo(nombre, cuerpo) / 2, 3.3]),
   ];
 }
 

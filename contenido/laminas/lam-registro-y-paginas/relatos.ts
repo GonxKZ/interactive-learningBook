@@ -25,7 +25,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Un traspaso toca dos páginas',
         parrafos: [
           'La transacción 1 pasa 30 euros de Ana a Caro, que no están en la misma. Sin registro habría que llevar las dos al disco antes de contestar, y como serían dos escrituras en dos sitios, un corte entre una y otra haría desaparecer 30 euros.',
-          'Con él se escriben tres apuntes seguidos, los dos cambios y la confirmación, que son 144 bytes en un solo sitio. Las páginas, que en PostgreSQL ocupan 8192 cada una{postgres «Reliability»}, pueden quedarse en la [memoria](memoria) el tiempo que haga falta.',
+          'Con él se escriben tres apuntes, los dos cambios y la confirmación, que son 144 bytes y van todos al final del mismo archivo. Las páginas, que en PostgreSQL ocupan 8192 cada una{postgres «Reliability»}, pueden quedarse en la [memoria](memoria) el tiempo que haga falta.',
         ],
       },
       {
@@ -124,7 +124,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sirve en los dos sentidos',
         parrafos: [
-          'Con los 160 se pone el cambio en una página [a la que le falte](caso:cobrar-de-una-promesa), y con los 130 se quita. Saltando del 14 al 11 y del 11 al 2 [se deshace la transacción entera](caso:quitar-lo-que-sobra) sin leer los apuntes de las demás.',
+          'De los 130 a los 160 van 30 euros. En una página [a la que le falte](caso:cobrar-de-una-promesa) el cambio se le suman, y para quitarlo se le restan. Saltando del 14 al 11 y del 11 al 2 [se deshace la transacción entera](caso:quitar-lo-que-sobra) sin leer los apuntes de las demás.',
+          'Nuestro programa no mira cuánto hay antes de sumar o de restar. Se fía de que el número de la página diga la verdad, y si [el número llega y el saldo no](caso:pagina-a-medias), devuelve dinero que nadie había quitado.',
         ],
       },
       {
@@ -405,10 +406,10 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Las cuentas no salen',
+        titulo: 'De quién son los 35 euros que faltan',
         parrafos: [
-          'La página 1 va por el apunte 10, la 0 por el 11 y la 2 por el 12, así que juntas no son el banco de ningún momento. Suma los seis saldos y te saldrán 570 euros. Al principio había 600 y se han ingresado 5, de modo que tendría que haber 605.',
-          'De los 35 que faltan, 5 son [los de Dani](disco/pagina-1). Los otros 30 son de la transacción 2, que ya le ha quitado [50 a Eva](disco/pagina-2) y aquí solo le ha dado [20 a Bea](disco/pagina-0).',
+          'La página 1 va por el apunte 10, la 0 por el 11 y la 2 por el 12, así que juntas no son el banco de ningún momento. Por eso los seis saldos suman 35 euros de menos.',
+          'Cinco son [los de Dani](disco/pagina-1), que están en el apunte 15. Los otros 30 iban para Caro. La transacción 2 ha sacado [50 de la cuenta de Eva](disco/pagina-2), y de esos aquí solo han llegado [los 20 de Bea](disco/pagina-0). Los de Caro están en el 14.',
         ],
       },
       {
@@ -440,7 +441,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El 11 dice lo que había antes',
         parrafos: [
-          'Bea tenía 100. [Al arrancar](caso:quitar-lo-que-sobra) se trae la página, se le ponen otra vez y se apunta con el 18, que es el número con el que volverá al disco.',
+          'Bea tenía 100. [Al arrancar](caso:quitar-lo-que-sobra) se trae la página, se le quitan los 20 de más y se apunta con el 18, que es el número con el que volverá al disco.',
         ],
       },
       {

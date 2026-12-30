@@ -505,7 +505,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'memoria/pagina-0',
-          texto: 'La 5 no confirmó y se le devuelve el euro que nadie había quitado. Ana tiene 71.',
+          texto:
+            'La 5 no confirmó. Para deshacer el 17 se suma el euro que quitaba, y no lo había quitado nadie. Ana tiene 71.',
         },
       ],
     },

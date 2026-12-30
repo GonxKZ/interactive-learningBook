@@ -50,7 +50,7 @@ export function montaje(estado: Estado): Montaje {
   };
   return {
     metros: 0.01,
-    pose: { mira: [0, 1, 1], distancia: 150, grados: -8, altura: 52 },
+    pose: { mira: [0, 1, 1.6], distancia: 154, grados: -8, altura: 52 },
     solidos: esconder([
       ...laMemoria(estado),
       ...losProcesadores(estado),

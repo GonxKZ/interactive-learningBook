@@ -103,8 +103,9 @@ export const enLaFicha = (quien: Quien, fila: number): V3 => [
 
 /* ---- El núcleo ---- */
 
-/** Todo lo dorado. Delante de lo común queda un borde para su nombre. */
-export const NUCLEO = { z: 11.8, fondo: 19 } as const;
+/** Todo lo dorado. Delante de las fichas y de lo común queda un borde para el nombre de cada cosa. */
+export const NUCLEO = { z: 12.4, fondo: 20.2 } as const;
+export const BANDEJA = { z: 8.15, fondo: 11.3 } as const;
 export const FICHA = { z: 7.6, fondo: 9.8 } as const;
 /** La tarjeta de los registros, detrás, y las otras tres, delante. */
 export const GUARDADOS = { z: 5.05, fondo: 4.1 } as const;
@@ -115,9 +116,9 @@ export const TARJETAS = {
   senales: [3.25, 3],
 } as const satisfies Readonly<Record<string, Tramo>>;
 
-export const COMUN = { z: 16.35, fondo: 6.7 } as const;
+export const COMUN = { z: 17.45, fondo: 6.7 } as const;
 /** Lo común, en una sola hilera. */
-export const DE_LO_COMUN = { z: 15.75, fondo: 5 } as const;
+export const DE_LO_COMUN = { z: 16.85, fondo: 5 } as const;
 export const COMUNES = {
   numero: [-12.65, 4.8],
   tablas: [-6.5, 7],

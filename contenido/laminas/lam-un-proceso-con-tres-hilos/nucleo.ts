@@ -2,7 +2,7 @@
  * Lo que apunta el núcleo, encima del oro: una ficha por hilo y, delante, lo que hay una sola vez para todo el proceso.
  */
 import { caja } from '#dominio/montaje/formas.ts';
-import type { Impreso, Material, Solido } from '#dominio/montaje/montaje.ts';
+import type { Impreso, Material, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import {
   codigo,
   EN_EL_TABLERO,
@@ -19,6 +19,7 @@ import {
 import type { Estado, Quien } from './casos.ts';
 import {
   ANCHO,
+  BANDEJA,
   COLUMNAS,
   COMUN,
   COMUNES,
@@ -45,6 +46,14 @@ const elSuelo = (): Solido =>
     impresos: [rotulo('núcleo', 1.2, [-13.1, NUCLEO.fondo / 2 - 0.75])],
   });
 
+/** Las tres fichas van en la misma bandeja, que sube con ellas para que no le tapen el nombre. */
+const laBandeja = (): Solido =>
+  caja('bandeja', 'fichas', [0, ORO, BANDEJA.z], [30.1, 0.12, BANDEJA.fondo], 'carton', {
+    ...PEGADO,
+    tono: 0.15,
+    impresos: [rotulo('lo de cada hilo', 1.2, [0, BANDEJA.fondo / 2 - 0.7])],
+  });
+
 /** Un nombre de interfaz, o un valor, que tiene que caber en su tarjeta. */
 const palabra = (texto: string, ancho: number, mayor: number, z: number): Impreso =>
   rotulo(texto, Math.min(mayor, ancho / (texto.length * 0.42)), [0, z]);
@@ -57,6 +66,20 @@ const aLaIzquierda = (texto: string, cuerpo: number, borde: number, z: number): 
 
 /* ---- Las fichas ---- */
 
+/** Una señal es del mismo color mientras espera a que alguien la recoja y cuando ya la tiene un hilo. */
+const unaSenal = (
+  id: string,
+  pieza: string,
+  en: V3,
+  [ancho, fondo]: readonly [ancho: number, fondo: number],
+  texto: Impreso,
+): Solido =>
+  caja(id, pieza, en, [ancho, 0.28, fondo], 'laca', {
+    tono: 0.2,
+    aparte: ENCIMA,
+    turno: 0.3,
+    impresos: [texto],
+  });
 const PIEZA_DE = { a: 'fichas/a', b: 'fichas/b', main: 'fichas/main' } as const;
 
 function unaFicha(estado: Estado, quien: Quien): readonly Solido[] {
@@ -81,9 +104,10 @@ function unaFicha(estado: Estado, quien: Quien): readonly Solido[] {
       `sitio-de-la-ficha-${quien}`,
       null,
       [x, ORO, FICHA.z],
-      [ANCHO - 0.2, 0.1, FICHA.fondo - 0.2],
+      [ANCHO - 0.2, 0.2, FICHA.fondo - 0.2],
       'carton',
       {
+        ...PEGADO,
         tono: -0.3,
         impresos: esta ? [] : [rotulo('sin ficha', 1.4, [0, 0])],
       },
@@ -141,13 +165,12 @@ function unaFicha(estado: Estado, quien: Quien): readonly Solido[] {
     }),
     siEsta(
       esta && senal !== '',
-      papelito(
+      unaSenal(
         `senal-${quien}`,
         pieza,
         [x + 3, EN_EL_TABLERO, DE_LA_FICHA.z + DE_LA_FICHA.fondo / 2 + 0.55],
         [3.3, 1],
-        [rotulo(`señal ${senal}`, 1, [0, 0], 'claro')],
-        { luz: 0.6 },
+        rotulo(`señal ${senal}`, 1, [0, 0], 'claro'),
       ),
     ),
   ];
@@ -255,13 +278,12 @@ const losDescriptores = ({ filas }: Estado): readonly Solido[] => {
 const loQueLlega = ({ pendiente, busca }: Estado): readonly Solido[] => [
   siEsta(
     pendiente !== '',
-    papelito(
+    unaSenal(
       'pendiente',
       'comun/manejadores',
       enLoComun('manejadores', 0, -1.6),
       [2.7, 1.5],
-      [codigo(pendiente, 1.4, [0, 0], 'claro')],
-      { luz: 0.6 },
+      codigo(pendiente, 1.4, [0, 0], 'claro'),
     ),
   ),
   siEsta(
@@ -280,6 +302,7 @@ const loQueLlega = ({ pendiente, busca }: Estado): readonly Solido[] => [
 
 export const elNucleo = (estado: Estado): readonly Solido[] => [
   elSuelo(),
+  laBandeja(),
   ...QUIENES.flatMap((quien) => unaFicha(estado, quien)),
   caja('comun', 'comun', [0, ORO, COMUN.z], [30.1, GRUESO, COMUN.fondo], 'carton', {
     ...PEGADO,

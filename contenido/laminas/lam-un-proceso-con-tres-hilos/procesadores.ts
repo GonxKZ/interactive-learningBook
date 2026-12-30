@@ -104,7 +104,7 @@ const sinProcesador = (columna: Quien, vacio: boolean): Solido =>
     [COLUMNAS[columna].x, 0, PROCESADOR.z],
     [ANCHO, 0.3, PROCESADOR.fondo],
     'carton',
-    { tono: -0.25, impresos: vacio ? [rotulo('sin procesador', 1.2, [0, 0])] : [] },
+    { ...PEGADO, tono: -0.25, impresos: vacio ? [rotulo('sin procesador', 1.2, [0, 0])] : [] },
   );
 
 /* ---- Los valores ---- */

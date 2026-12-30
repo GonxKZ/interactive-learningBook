@@ -12,7 +12,7 @@ import {
   siEsta,
 } from '../lam-anatomia-de-un-proceso/solidos.ts';
 import type { Estado, Procesador, Quien, Sitio } from './casos.ts';
-import { cimaDeLaPila, DELANTE_DEL_VALOR } from './memoria.ts';
+import { cimaDeLaPila, DE_QUE_PIEZA, DELANTE_DEL_VALOR } from './memoria.ts';
 import {
   AL_PIE_DE_LAS_HOJAS,
   COLUMNAS,
@@ -83,9 +83,10 @@ function losDelHilo(estado: Estado, procesador: Procesador): readonly Solido[] {
     const llega = pilaDe === procesador ? sale[0] : x;
     return [sale, ...porLaZanja(sale, llega, ESCALON + 0.75, -0.2), [llega, y + 0.1, z]];
   };
+  const { pila, propio } = DE_QUE_PIEZA[pilaDe];
   return [
-    ...conCodos(`hilo-rsp-${procesador}`, null, esta ? haciaLaCima() : [], 5),
-    ...conCodos(`hilo-fs-${procesador}`, null, esta ? haciaLoPropio() : [], 3),
+    ...conCodos(`hilo-rsp-${procesador}`, pila, esta ? haciaLaCima() : [], 5),
+    ...conCodos(`hilo-fs-${procesador}`, propio, esta ? haciaLoPropio() : [], 3),
   ];
 }
 
@@ -165,7 +166,7 @@ function laEspera({ main, memoria, a, b }: Estado): readonly Solido[] {
   const porArriba = ESCALON + 0.95;
   return conCodos(
     'hilo-de-la-espera',
-    'memoria/pila-main',
+    DE_QUE_PIEZA[aQuien].propio,
     esta
       ? [
           [x, y + 0.3, z - HOJA.fondo / 2 + 0.1],

@@ -37,7 +37,7 @@ const PEGADO = { aparte: JUNTO, turno: 0.4 } as const;
 const DENTRO = { aparte: ENCIMA, turno: 0.3 } as const;
 
 /** Lo de B se señala entero, porque es lo mismo que ya se ha contado de A. Lo de `main`, igual. */
-const DE_QUE_PIEZA = {
+export const DE_QUE_PIEZA = {
   a: { pila: 'memoria/pila-a', guarda: 'memoria/guarda-a', propio: 'memoria/propio-a' },
   b: { pila: 'memoria/pila-b', guarda: 'memoria/pila-b', propio: 'memoria/pila-b' },
   main: { pila: 'memoria/pila-main', guarda: 'memoria/pila-main', propio: 'memoria/pila-main' },
@@ -139,7 +139,7 @@ function laGlobal({ global, memoria }: Estado): readonly Solido[] {
         [VALOR.ancho, 0.35, VALOR.fondo],
         'dato',
         {
-          ...DENTRO,
+          ...PEGADO,
           luz: 0.5,
           impresos: [codigo(valor, paraQueQuepa(valor, VALOR.ancho - 1, 2.8), [0, 0], 'claro')],
         },
@@ -343,20 +343,30 @@ function elChoque({ choca, memoria }: Estado): Solido {
 
 /* ---- El conjunto ---- */
 
-function elEscalon({ memoria, puntero }: Estado): Solido {
-  const letrero = memoria
-    ? rotulo('memoria', 1.15, [PUNTERO.x, DETRAS.z - MEMORIA.z])
-    : rotulo('sin memoria', 1.8, [0, 0]);
-  return caja('escalon', 'memoria', [0, 0, MEMORIA.z], [30.6, ESCALON, MEMORIA.fondo], 'carton', {
-    tono: -0.1,
+const DEL_ESCALON = { tono: -0.1 } as const;
+const elEscalon = ({ memoria }: Estado): Solido =>
+  caja('escalon', 'memoria', [0, 0, MEMORIA.z], [30.6, ESCALON, MEMORIA.fondo], 'carton', {
+    ...DEL_ESCALON,
     turno: 0,
-    // El puntero se pone encima del nombre.
-    impresos: memoria && puntero ? [] : [letrero],
+    impresos: memoria ? [] : [rotulo('sin memoria', 1.8, [0, 0])],
   });
-}
+/** El nombre sube con lo que tiene a los lados, para que no se lo tapen. En su sitio se pone el puntero cuando lo hay. */
+const elNombre = ({ memoria, puntero }: Estado): Solido =>
+  siEsta(
+    memoria && !puntero,
+    caja(
+      'nombre-de-la-memoria',
+      'memoria',
+      [PUNTERO.x, ESCALON, DETRAS.z],
+      [PUNTERO.ancho + 0.2, 0.05, DETRAS.fondo],
+      'carton',
+      { ...PEGADO, ...DEL_ESCALON, impresos: [rotulo('memoria', 1.15, [0, 0])] },
+    ),
+  );
 
 export const laMemoria = (estado: Estado): readonly Solido[] => [
   elEscalon(estado),
+  elNombre(estado),
   ...lasFunciones(estado),
   ...lasMarcas(estado),
   ...laGlobal(estado),

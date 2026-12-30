@@ -260,9 +260,12 @@ test('las partículas se mueven, se paran y vuelven al principio', async ({ page
   await expect(altura).not.toHaveText(alPrincipio);
   await marcha.click();
   await expect(marcha).toHaveAttribute('aria-pressed', 'false');
-  const parada = await altura.innerText();
-  await page.waitForTimeout(400);
-  await expect(altura).toHaveText(parada);
+  // Al parar se cuenta una vez más, y ese número puede llegar un momento después que el botón.
+  await expect(async () => {
+    const parada = await altura.innerText();
+    await page.waitForTimeout(400);
+    expect(await altura.innerText()).toBe(parada);
+  }).toPass({ timeout: 10_000 });
   expect(fallos).toEqual([]);
 });
 
@@ -327,11 +330,12 @@ test('la hoja que se pasa lleva las partículas dibujadas y el programa por dond
     if (!(original instanceof HTMLCanvasElement) || ventana === null) throw new Error('No hay taller');
     for (let i = 0; i < 20; i += 1) await otroFotograma();
     const [dibujo, altura] = [original.toDataURL(), ventana.scrollTop];
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    // La caja está en la página izquierda, que es la que se levanta al volver atrás.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
     // La hoja se dobla en franjas, y cada una lleva su copia de la página.
     const losQueVuelan = (): readonly HTMLCanvasElement[] =>
-      Array.from(document.querySelectorAll<HTMLCanvasElement>('.vuelo .cara canvas.tl-lienzo'));
-    while (losQueVuelan().length < 3) await otroFotograma();
+      Array.from(document.querySelectorAll<HTMLCanvasElement>('.vuelo .franja canvas.tl-lienzo'));
+    for (let i = 0; i < 600 && losQueVuelan().length < 3; i += 1) await otroFotograma();
     const copiados = losQueVuelan();
     const enBlanco = document.createElement('canvas');
     [enBlanco.width, enBlanco.height] = [original.width, original.height];
@@ -343,6 +347,7 @@ test('la hoja que se pasa lleva las partículas dibujadas y el programa por dond
     };
   });
   expect(copia.pintado).toBe(true);
+  expect(copia.iguales.length).toBeGreaterThanOrEqual(3);
   expect(new Set(copia.iguales)).toEqual(new Set([true]));
   expect(copia.altura).toBeGreaterThan(0);
   expect(new Set(copia.suyas)).toEqual(new Set([copia.altura]));

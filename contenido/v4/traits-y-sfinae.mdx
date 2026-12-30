@@ -79,7 +79,7 @@ De una clase se puede decir primero que existe y, más abajo, lo que lleva dentr
 
 <Salida ejemplo="traits-y-sfinae/enganos" paso="antes-clang" />
 
-Hay dos errores. El primero es de la línea 5, que pregunta antes de tiempo, y el segundo, de la 11, que con la clase ya entera tendría que contestar que sí y no lo hace. En cada archivo, una plantilla de clase se rellena una sola vez para cada tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.4.1, párr. 7" /> y lo que sale se guarda, así que la línea 11 se encuentra con la respuesta estropeada de la 5. Ninguno de los dos está asegurado, porque preguntar antes de tiempo es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.2, párr. 5" /> y el compilador podría no decir nada.
+Hay dos errores. El primero es de la línea 5, que pregunta antes de tiempo, y el segundo, de la 11, que con la clase ya entera tendría que contestar que sí y no lo hace. En cada archivo, una plantilla de clase se rellena una sola vez para cada tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.4.1, párr. 7" /> y lo que sale se guarda, así que la línea 11 se encuentra con la respuesta estropeada de la 5. Ninguno de los dos errores está asegurado, porque preguntar antes de tiempo es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.2, párr. 5" /> y el compilador podría no decir nada.
 
 ## Tipos que salen de otros
 

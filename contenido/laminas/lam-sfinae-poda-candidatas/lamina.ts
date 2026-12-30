@@ -398,7 +398,7 @@ const lamina: Lamina = {
         {
           pieza: 'cuerpo',
           texto:
-            'Se compila el cuerpo y hay programa. Queda un taco sin poner, porque a `T::cuantos` no ha ido nadie.',
+            'Se compila el cuerpo y hay programa. El hueco de `T::cuantos` sigue vacío, porque nadie lo ha necesitado.',
         },
       ],
     },

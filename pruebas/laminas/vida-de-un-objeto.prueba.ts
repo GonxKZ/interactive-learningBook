@@ -47,7 +47,6 @@ describe('las cuatro operaciones', () => {
     ['una-vida', fases, 'juntas'],
     ['construir-encima', raras, 'encima'],
     ['destruir-dos-veces', raras, 'dos-destructores'],
-    ['liberar-sin-destruir', raras, 'sin-destruir'],
     ['despues-de-liberar', raras, 'tarde'],
     ['delete-dos-veces', raras, 'dos-delete'],
     ['un-puntero-nulo', raras, 'nulo'],
@@ -69,6 +68,42 @@ describe('las cuatro operaciones', () => {
     expect(cuantas(estado)[2]).toBe(0);
     expect(escrito(estado)).toContain('4 bytes');
     expect(estado.lanza).toBe('libera');
+  });
+});
+
+describe('una carta, que tiene algo a su cargo', () => {
+  /** Los renglones del programa que piden o devuelven memoria, con sus bytes si los dice. */
+  const cuentas = (paso: string): readonly string[] =>
+    salidaDe(raras, paso)
+      .split('\n')
+      .map((linea) => linea.trim())
+      .filter((linea) => /^(?:pide|libera)/u.test(linea));
+  /** Hasta cuándo son del programa los bytes de cada carril, el de las letras y el de la carta. */
+  const hasta = (paso: number): readonly (number | undefined)[] =>
+    [0, 1].map(
+      (cual) =>
+        estadoDelPaso('liberar-sin-destruir', paso).sitios.find(([, , carril]) => carril === cual)?.[1],
+    );
+
+  it('al construirla se piden otros 17 bytes, que son 16 letras y un cero', () => {
+    expect(cuentas('sin-destruir').slice(0, 2)).toEqual(['pide 32 bytes', 'pide 17 bytes']);
+    const dicho = escrito(estadoDelPaso('liberar-sin-destruir', 0));
+    expect(dicho).toEqual(expect.arrayContaining(['32 bytes', 'una carta…']));
+    expect('una carta de Ana'.length + 1).toBe(17);
+  });
+
+  it('si solo se libera, las letras siguen pedidas hasta el borde del dibujo', () => {
+    expect(cuentas('sin-destruir')).toHaveLength(3);
+    expect(pasoDe(raras, 'letras-perdidas').errores).toContain('Direct leak of 17 byte(s)');
+    expect(cuantas(estadoDelPaso('liberar-sin-destruir', 1))).toEqual([1, 1, 0, 1]);
+    expect(hasta(1)).toEqual([4, 3]);
+    expect(escrito(estadoDelPaso('liberar-sin-destruir', 1))).toContain('una carta de Ana');
+  });
+
+  it('con `delete` se devuelven las letras antes que la carta', () => {
+    expect(cuentas('con-delete').slice(2)).toEqual(['libera 17 bytes', 'libera 32 bytes']);
+    expect(cuantas(estadoDelPaso('liberar-sin-destruir', 2))).toEqual([1, 1, 1, 1]);
+    expect(hasta(2)).toEqual([2, 3]);
   });
 });
 

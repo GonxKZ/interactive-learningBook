@@ -1,8 +1,8 @@
 {
   "id": "construir-y-destruir/vidas-raras",
-  "huella": "9a0aceb448213cde70d5f3ad4f5777abcd5a3a556ae7ba370fc2b91610c4170b",
+  "huella": "fbd42743ae39d5beea9254d342cb2648369a050752b0682421f57deea6b74608",
   "huellas": {
-    "manifiesto": "e84d518835892189dcec9536a6c3318a3d69c16b210f857154f2f5e063a0d1a2",
+    "manifiesto": "b8eec3d591c02175c5f38a3d00e8644edac25763632f8b7f436efd9f81a2a5c7",
     "archivos": [
       {
         "nombre": "espia.hpp",
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "sin-destruir.cpp",
-        "huella": "2b09671cc2620695302e7734faaa171a5019c7458c460f15ad44fbb43aa7e46b"
+        "huella": "2bc119395ef9df98a4e2b479ed6adeebc139434c18a4e156640d5134325ac5b1"
       },
       {
         "nombre": "tarde.cpp",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-28T14:35:56.738Z",
+  "ejecutado": "2026-12-30T07:30:22.396Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
@@ -46,10 +46,10 @@
   },
   "estado": {
     "perfil": "balanced",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 5263,
     "turbo": true,
-    "carga": 66.28
+    "carga": 81.37
   },
   "pasos": [
     {
@@ -73,8 +73,24 @@
       "orden": "g++ -std=c++23 -Wall -Wextra sin-destruir.cpp -o sin-destruir && ./sin-destruir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "  pide 8 bytes\n  construye\noperator delete\n  libera\n",
+      "salida": "  pide 32 bytes\n  pide 17 bytes\noperator delete\n  libera\n",
       "errores": ""
+    },
+    {
+      "id": "con-delete",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_DELETE sin-destruir.cpp -o con-delete && ./con-delete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pide 32 bytes\n  pide 17 bytes\ndelete\n  libera 17 bytes\n  libera 32 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "letras-perdidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address sin-destruir.cpp -o sin-destruir && ./sin-destruir",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 17 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in operator new(unsigned long) espia.hpp:7\n    #2 ‹B+0x1615› in std::__new_allocator<char>::allocate(unsigned long, void const*) /usr/include/c++/15/bits/new_allocator.h:151\n    #3 ‹B+0xfac› in std::allocator<char>::allocate(unsigned long) /usr/include/c++/15/bits/allocator.h:203\n    #4 ‹B+0xfac› in std::allocator_traits<std::allocator<char> >::allocate(std::allocator<char>&, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:614\n    #5 ‹B+0xfac› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_S_allocate(std::allocator<char>&, unsigned long) /usr/include/c++/15/bits/basic_string.h:142\n    #6 ‹B+0xbeb› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_create(unsigned long&, unsigned long) /usr/include/c++/15/bits/basic_string.tcc:164\n    #7 ‹B+0x85b› in void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_construct<char const*>(char const*, char const*, std::forward_iterator_tag) /usr/include/c++/15/bits/basic_string.tcc:235\n    #8 ‹B+0x5bc› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string<std::allocator<char> >(char const*, std::allocator<char> const&) /usr/include/c++/15/bits/basic_string.h:714\n    #9 ‹B+0x185› in main sin-destruir.cpp:9\n    #10 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #11 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #12 ‹B-0xfc› in _start (sin-destruir+0x23a4) (BuildId: a3dfcc53816b36b43e06c7b585c821fc7f060801)\n\nSUMMARY: AddressSanitizer: 17 byte(s) leaked in 1 allocation(s).\n"
     },
     {
       "id": "tarde",

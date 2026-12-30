@@ -3,8 +3,7 @@
  * acaba al liberarlos. La partícula es el bloque de cobre que lleva encima, y se queda corta por los dos lados.
  *
  * Detrás están las cuatro operaciones, del material de lo que tratan: de aluminio las del sitio y de cobre las del
- * objeto. Delante, lo que se puede hacer con el puntero en cada tramo, que es la tabla del capítulo. Lo que se hace sin
- * poder hacerse sale en laca.
+ * objeto. Delante, lo que se puede hacer con el puntero en cada tramo. Lo que se hace sin poder hacerse sale en laca.
  *
  * Los letreros de las operaciones son los que escribe `cuatro-fases`. La dirección es el final de la que da ese programa
  * con la aleatorización apagada, y la siguiente petición de 8 bytes vuelve a dar la misma.
@@ -159,17 +158,19 @@ const [BLOQUE, SIN_NADIE] = [1, 0.12] as const;
 const TONOS = { carton: [0, -0.12], cobre: [0.1, 0.24] } as const;
 
 function losTrozos({ trozos, mira }: Estado): readonly Solido[] {
-  return trozos.flatMap(({ id, pieza, de, a, dice, alza }) => {
+  return trozos.flatMap(({ id, pieza, de, a, dice, alza, carril: primero = 0, seLeeEn }) => {
     const luz = mira === pieza ? 1 : 0;
     const tramo = entre(de, a);
     const ancho = anchoDe(tramo);
+    const alLado = seLeeEn === undefined ? 0 : corte(seLeeEn) - enMedio(tramo);
     const material = alza === undefined ? 'carton' : 'cobre';
     const mas: Mas =
       alza === undefined
         ? { luz }
         : { luz: Math.max(luz, alza === 0.5 ? 0.5 : 0), aparte: [0, 1.8, 0], turno: 0.4 };
     return dice.map((texto, i) => {
-      const { id: carril, z } = CARRILES[i] ?? CARRILES[0];
+      const cual = primero + i;
+      const { id: carril, z } = CARRILES[cual] ?? CARRILES[0];
       return caja(
         `${id}-${carril}`,
         pieza,
@@ -177,8 +178,8 @@ function losTrozos({ trozos, mira }: Estado): readonly Solido[] {
         [ancho, alza === undefined ? SIN_NADIE : BLOQUE * alza + 0.25 * luz, HONDO_DE_CARRIL],
         material,
         {
-          tono: TONOS[material][i] ?? 0,
-          impresos: [letra(texto, cuerpoPara(texto, ancho, alza === undefined ? 1.5 : 1.8))],
+          tono: TONOS[material][cual] ?? 0,
+          impresos: [letra(texto, cuerpoPara(texto, ancho, alza === undefined ? 1.5 : 1.8), [alLado, 0])],
           ...mas,
         },
       );
@@ -186,14 +187,30 @@ function losTrozos({ trozos, mira }: Estado): readonly Solido[] {
   });
 }
 
+/** De la carta a sus letras. Sale de donde llega la flecha de `p`, y así se sigue el camino de una vez. */
+function deLaCartaASusLetras({ trozos, mira }: Estado): readonly Solido[] {
+  const letras = trozos.find(({ carril }) => carril === 0);
+  if (letras === undefined) return [];
+  const [x, alto] = [corte(letras.de) + 1.7, ENCIMA + BLOQUE];
+  return flecha(
+    'guarda',
+    letras.pieza,
+    [x, alto, CARRILES[1].z],
+    [x, alto, CARRILES[0].z + 0.85],
+    { arco: 0.6, radio: 0.11 },
+    { luz: mira === letras.pieza ? 1 : 0, aparte: [0, 1.8, 0], turno: 0.4 },
+  );
+}
+
 const laRegleta = ({ sitios, miembros, mira }: Estado): readonly Solido[] =>
-  sitios.map(([de, a], i) => {
+  sitios.map(([de, a, carril], i) => {
     const [desde, hasta] = [corte(de) + 0.15, a === FINAL ? corte(a) : corte(a) - 0.15];
+    const cuantos = carril === undefined ? miembros.length : 1;
     return caja(
       i === 0 ? 'regleta' : `regleta-${String(i)}`,
       'sitio',
-      [(desde + hasta) / 2, SUELO, CARRILES[0].z + ((miembros.length - 1) * ENTRE_CARRILES) / 2],
-      [hasta - desde, REGLETA, miembros.length * ENTRE_CARRILES - 0.1],
+      [(desde + hasta) / 2, SUELO, CARRILES[carril ?? 0].z + ((cuantos - 1) * ENTRE_CARRILES) / 2],
+      [hasta - desde, REGLETA, cuantos * ENTRE_CARRILES - 0.1],
       'aluminio',
       { luz: mira === 'sitio' ? 1 : mira === 'new/pedir' ? 0.6 : 0 },
     );
@@ -232,7 +249,8 @@ function losFilos({ filos, sitios, lanza, mira }: Estado): readonly Solido[] {
   return [
     ...filos.flatMap(([cual, cuando]): readonly Solido[] => {
       const { pieza, material } = OPERACIONES.find((una) => una.cual === cual) ?? OPERACIONES[0];
-      const dentro = sitios.some(([de, a]) => cuando > de && cuando < a);
+      // Si los dos carriles no van a la vez, el filo sale del suelo, que en uno de ellos puede no haber bytes.
+      const dentro = sitios.some(([de, a, carril]) => carril === undefined && cuando > de && cuando < a);
       const suya = `${cual}-${String(cuando)}`;
       return [
         filo(`filo-${suya}`, pieza, material, corte(cuando), dentro),
@@ -266,9 +284,9 @@ const zDeFila = (cual: number): number => PRIMERA_FILA + cual * ENTRE_FILAS;
 /** Lo que pone donde iría la dirección cuando no hay ninguna que seguir. */
 const SIN_DIRECCION: readonly string[] = ['0', 'nadie la tiene', 'sin nombre'];
 
-/** Lo que hay encima de la mesa en un momento, y hasta dónde sube. */
+/** Hasta dónde sube lo que hay en un momento en la dirección de `p`, que no es la de las letras de una carta. */
 function loQueHay(trozos: readonly Trozo[], cuando: number): number {
-  const suyo = trozos.findLast(({ de, a }) => cuando >= de && cuando < a);
+  const suyo = trozos.findLast(({ de, a, carril }) => carril !== 0 && cuando >= de && cuando < a);
   if (suyo === undefined) return SUELO + 0.15;
   return ENCIMA + (suyo.alza === undefined ? SIN_NADIE : BLOQUE * suyo.alza);
 }
@@ -363,6 +381,7 @@ const partes = (estado: Estado) => ({
   palabras: lasPalabras(estado),
   regleta: laRegleta(estado),
   trozos: losTrozos(estado),
+  guarda: deLaCartaASusLetras(estado),
   rotulosDelSitio: rotulosDelSitio(estado),
   filos: losFilos(estado),
   puntero: elPuntero(estado),

@@ -26,9 +26,25 @@
     },
     {
       "id": "sin-destruir",
-      "titulo": "Liberar sin destruir",
+      "titulo": "Liberar una carta sin destruirla",
       "orden": "g++ -std=c++23 -Wall -Wextra sin-destruir.cpp -o sin-destruir && ./sin-destruir",
-      "espera": { "clase": "exito", "salida": { "contiene": "libera" } }
+      "espera": { "clase": "exito", "salida": { "contiene": "pide 17 bytes" } }
+    },
+    {
+      "id": "con-delete",
+      "titulo": "La misma carta, con delete",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_DELETE sin-destruir.cpp -o con-delete && ./con-delete",
+      "espera": { "clase": "exito", "salida": { "contiene": "libera 17 bytes" } }
+    },
+    {
+      "id": "letras-perdidas",
+      "titulo": "Buscar lo que se ha quedado pedido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address sin-destruir.cpp -o sin-destruir && ./sin-destruir",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "Direct leak of 17 byte(s)"
+      }
     },
     {
       "id": "tarde",

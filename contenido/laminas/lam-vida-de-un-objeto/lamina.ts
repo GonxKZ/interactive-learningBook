@@ -11,6 +11,7 @@ const lamina: Lamina = {
     'Los cuatro momentos están a la misma distancia. En un programa, entre construir y destruir puede pasar un microsegundo o un mes, y las otras esperas suelen ser cortas.',
     'No se dibuja lo que hace por dentro la función que da la memoria. Eso se cuenta en el capítulo del asignador.',
     'El destructor de `Particula` está escrito solo para que se vea cuándo se ejecuta. Con dos `int` no haría falta ninguno.',
+    'De la carta se ve la dirección que guarda su texto. Un `std::string` lleva además cuántas letras tiene y cuántas le caben.',
     'De la casilla que se llena de ceros solo se ven los 4 bytes de `valor_`. Lleva otros 16 delante para que no caigan encima las notas que glibc escribe al principio de lo que se libera.',
   ],
   fuentes: [
@@ -97,6 +98,7 @@ const lamina: Lamina = {
       detalle: ['Se puede hacer sola, con `p->~Particula()`.'],
       termino: 'destructor',
       cita: cpp23('§11.4.7, párr. 14'),
+      capitulo: 'herencia-y-despacho',
     },
     {
       id: 'delete/liberar',
@@ -374,17 +376,17 @@ const lamina: Lamina = {
         {
           pieza: 'sitio/vida',
           texto:
-            'Esta vez es una `struct` con dos `int` a la vista. Desde C++20 se da por creada sin que nadie la construya, y nace con lo que hubiera en los bytes.',
+            'Esta vez es una `struct` con dos `int` a la vista, y desde C++20 se da por creada sin que nadie la construya. Por eso está en alto desde el mismo `malloc`, con lo que hubiera en los bytes.',
         },
         {
           pieza: 'puntero/vivo',
           texto:
-            'Se escriben los dos números a mano. Hasta entonces no se podía leer ninguno, porque nadie los había puesto.',
+            'En cuanto se escriben los dos números a mano, `p->x` da 1. Antes no se podía leer, porque nadie había puesto nada ahí.',
         },
         {
           pieza: 'delete/liberar',
           texto:
-            '`free` devuelve los bytes y no llama a ningún destructor. A esta `struct` le da igual, pero un `std::string` habría perdido sus letras.',
+            '`free` devuelve los bytes sin llamar a ningún destructor. A esta `struct` le da igual, porque no tiene nada que recoger.',
         },
       ],
     },
@@ -454,7 +456,7 @@ const lamina: Lamina = {
         {
           pieza: 'sitio/antes',
           texto:
-            'Con `-O2`, GCC ve que nadie tiene derecho a leer esos ceros y no los escribe. Se lee lo que dejó el último que usó los bytes, un 1 en cada uno, y los cuatro juntos son 16 843 009.',
+            'El mismo programa, compilado con `-O2`. GCC ve que nadie tiene derecho a leer esos ceros y no los escribe, así que se lee lo que dejó el último que usó los bytes. Hay un 1 en cada uno, y los cuatro juntos son 16 843 009.',
         },
       ],
     },
@@ -482,7 +484,7 @@ const lamina: Lamina = {
         {
           pieza: 'delete/destruir',
           texto:
-            'Alguien llama a mano a `p->~Particula()`, y la vida se acaba. Los bytes siguen siendo suyos.',
+            'Alguien llama a mano a `p->~Particula()`, y la vida se acaba. Los bytes siguen siendo del programa.',
         },
         {
           pieza: 'sitio/despues',
@@ -493,13 +495,22 @@ const lamina: Lamina = {
     },
     {
       id: 'liberar-sin-destruir',
-      titulo: 'Liberar sin destruir',
+      titulo: 'Liberar una carta sin destruirla',
       pasos: [
-        { pieza: 'sitio/vida', texto: 'La partícula está viva.' },
+        {
+          pieza: 'new/construir',
+          texto:
+            'Una `Carta` lleva dentro un `std::string`. Al construirla, el texto pide por su cuenta otros 17 bytes, que son 16 letras y un cero, y se queda con su dirección.',
+        },
         {
           pieza: 'delete/liberar',
           texto:
-            '`operator delete(p)` devuelve los bytes, y con ellos se acaba la vida. Al destructor no lo llama nadie, así que un archivo que tuviera abierto seguiría abierto.',
+            '`operator delete(p)` devuelve los 32 bytes de la carta sin llamar a su destructor. Como la dirección de las letras iba ahí dentro, siguen pedidas y ya no hay quien llegue a ellas.',
+        },
+        {
+          pieza: 'delete/destruir',
+          texto:
+            'Con `delete p`, lo primero es el destructor. El de la carta llama al del texto, que devuelve los 17 bytes cuando todavía sabe dónde están, y después se liberan los 32.',
         },
       ],
     },

@@ -20,7 +20,17 @@ export interface Trozo {
   readonly dice: readonly string[];
   /** Cuánto levanta el objeto. Sin él, es sitio sin nadie. */
   readonly alza?: number;
+  /** En qué carril empieza, si no es en el de atrás. */
+  readonly carril?: Carril;
+  /** A qué altura del tiempo se lee, si no es en medio. */
+  readonly seLeeEn?: number;
 }
+
+/** Los dos carriles de los bytes. El 0 es el de atrás. */
+export type Carril = 0 | 1;
+
+/** De cuándo a cuándo son del programa unos bytes. Con un carril, solo los suyos. */
+export type Sitio = readonly [de: number, a: number, carril?: Carril];
 
 /** Lo que se puede hacer con la dirección durante un rato: construir ahí, llamar a una función y darla a `delete`. */
 export interface Columna {
@@ -45,8 +55,7 @@ export interface Estado {
   /** En qué momento se hace cada operación. */
   readonly filos: readonly (readonly [cual: Operacion, cuando: number])[];
   readonly miembros: readonly string[];
-  /** De cuándo a cuándo son del programa los bytes. */
-  readonly sitios: readonly (readonly [de: number, a: number])[];
+  readonly sitios: readonly Sitio[];
   readonly trozos: readonly Trozo[];
   readonly columnas: readonly Columna[];
   /** Lo que se intenta con la dirección, si no es lo de siempre. */
@@ -194,6 +203,47 @@ const conMalloc = (propio: Partial<Estado>): Estado => ({
   trozos: [vivo(0, 2, ['?', '?'])],
   columnas: [{ ...CON_OBJETO, de: 0, a: 2, puede: ['sí', '', 'sí'] }],
   filas: ['construir', 'p->x', 'free(p)'],
+  ...propio,
+});
+
+/**
+ * Una `Carta`, que es un `std::string`, y en el carril de atrás las letras que ese texto ha pedido por su cuenta. Las
+ * letras caen 48 bytes después, que es lo que gasta el gestor de memoria en una petición de 32.
+ */
+const [LETRAS, CARTA] = [0, 1] as const;
+const DONDE_ESTAN = '…c060';
+/** Enteras solo caben si les toca más de un tramo. */
+const [ENTERAS, EMPIEZAN] = ['una carta de Ana', 'una carta…'] as const;
+/** Hasta cuándo están pedidos los bytes de la carta, hasta cuándo vive y hasta cuándo están pedidas sus letras. */
+const carta = (pedida: number, viva: number, letras: number, propio: Partial<Estado>): Estado => ({
+  palabras: ['new Carta{…}', ''],
+  letreros: {
+    pide: ['pide', '32 bytes'],
+    destruye: ['destruye', '~Carta'],
+    libera: ['libera', '32 bytes'],
+  },
+  filos: [
+    ['pide', 0],
+    ['construye', 1],
+  ],
+  miembros: ['sus letras', 'texto'],
+  sitios: [
+    [0, pedida, CARTA],
+    [1, letras, LETRAS],
+  ],
+  trozos: [
+    { ...vacio(0, 1, ['?']), carril: CARTA },
+    // Si se quedan pedidas, se leen donde acaba la carta, que es donde se ve que siguen ahí.
+    {
+      ...vivo(1, letras, [letras > pedida ? ENTERAS : EMPIEZAN], 'letras'),
+      carril: LETRAS,
+      ...(letras > pedida ? { seLeeEn: pedida } : {}),
+    },
+    { ...vivo(1, viva, [DONDE_ESTAN]), carril: CARTA },
+    ...(viva < pedida ? [{ ...vacio(viva, pedida, [DONDE_ESTAN], 'despues'), carril: CARTA }] : []),
+  ],
+  columnas: [ANTES, { ...VIDA, a: viva, puede: ['sí', 'sí', 'sí'] }],
+  filas: ['construir', 'p->texto', 'delete p'],
   ...propio,
 });
 
@@ -394,15 +444,20 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     },
   ],
   'liberar-sin-destruir': [
-    vida(VIVA, 'sitio/vida'),
-    {
-      ...ENTERA,
+    carta(2, 2, 2, { mira: 'new/construir' }),
+    carta(3, 3, FINAL, {
       mira: 'delete/liberar',
-      palabras: ['new Particula(1, 2)', 'operator delete(p)'],
+      palabras: ['new Carta{…}', 'operator delete(p)'],
       filos: ENTERA.filos.filter(([cual]) => cual !== 'destruye'),
-      trozos: [vacio(0, 1, ['?', '?']), vivo(1, 3, ['1', '2'])],
-      columnas: [ANTES, { ...VIDA, a: 3 }, AL_FINAL],
-    },
+      columnas: [ANTES, { ...VIDA, a: 3, puede: ['sí', 'sí', 'sí'] }, AL_FINAL],
+    }),
+    carta(3, 2, 2, {
+      mira: 'delete/destruir',
+      palabras: ['new Carta{…}', 'delete p'],
+      filos: ENTERA.filos,
+      columnas: [ANTES, { ...VIDA, puede: ['sí', 'sí', 'sí'] }, DESPUES, AL_FINAL],
+      cartel: DE_OTRO,
+    }),
   ],
   'sin-delete': [
     vida(VIVA, 'puntero/vivo'),

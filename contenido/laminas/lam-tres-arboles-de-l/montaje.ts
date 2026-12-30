@@ -3,52 +3,22 @@
  *
  * Cada bloque son 8 bytes y tiene siempre el mismo tamaño, así que se ve quién gasta más. Un nodo es un montón de
  * bloques con una tarjeta encima que dice qué es. En las dos primeras bandejas los nodos forman un árbol y se llega a
- * ellos por hilos, que son direcciones. En la tercera están en fila, y el único hilo de cada signo va al sitio de su
- * lado izquierdo. Delante de la fila está el otro array, el de los resultados.
+ * ellos por hilos, que son direcciones. En la tercera están en fila, y en cada signo pone en qué sitio está su lado
+ * izquierdo. Delante de la fila está el otro array, el de los resultados.
  *
  * Un byte es la octava parte de un bloque, también en el signo y en la marca.
  *
  * Una unidad es un centímetro de papel.
  */
-import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
-import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { verTodo } from '#dominio/montaje/formas.ts';
+import { caja, cartela, letra, verTodo } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import lamina from './lamina.ts';
+import { calcula, dice, esSigno, ladosDe, REPOSO, vaEnFila } from './casos.ts';
+import type { Cuenta, Estado, Manera, Nodo, Quien } from './casos.ts';
 
-export interface Estado {
-  readonly recorrido: string | null;
-  /** Paso del recorrido en el que se está. `null` en reposo. */
-  readonly paso: number | null;
-}
+export { estadoDelPaso, REPOSO } from './casos.ts';
+export type { Estado } from './casos.ts';
 
-export const REPOSO: Estado = { recorrido: null, paso: null };
-
-export const estadoDelPaso = ((recorrido, paso) => {
-  const cual = suRecorrido(
-    lamina.recorridos.map(({ id }) => id),
-    recorrido,
-  );
-  return { recorrido: cual, paso: suNumero(pasosDe(lamina, cual), paso) };
-}) satisfies EstadoDelPaso<Estado>;
-
-/** Los nodos en el orden del array: los dos lados de un signo van siempre antes que él. */
-export interface Nodo {
-  readonly dice: string;
-  /** El sitio del lado izquierdo. El derecho es el de justo antes. Los números no tienen. */
-  readonly izquierda?: number;
-  readonly vale: number;
-}
-export const NODOS: readonly Nodo[] = [
-  { dice: '1', vale: 1 },
-  { dice: '2', vale: 2 },
-  { dice: '+', izquierda: 0, vale: 3 },
-  { dice: '3', vale: 3 },
-  { dice: '4', vale: 4 },
-  { dice: '−', izquierda: 3, vale: -1 },
-  { dice: '*', izquierda: 2, vale: -3 },
-];
-const RAIZ = NODOS.length - 1;
+// — Lo que ocupa cada nodo ————————————————————————————————————————————————————————————————————————————————————————
 
 /** Un trozo de un nodo, en bytes. */
 export interface Trozo {
@@ -77,30 +47,38 @@ const MARCA: Palabra = [
 ];
 const SIN_USAR: Trozo = { id: 'hueco', bytes: 8, material: 'vidrio', pieza: 'variante/hueco' };
 
-const esSigno = ({ izquierda }: Nodo): boolean => izquierda !== undefined;
-
-/** Lo que ocupa cada nodo, de los primeros bytes a los últimos, que son los de abajo. */
-export const conObjetos = (nodo: Nodo): readonly Palabra[] =>
-  esSigno(nodo) ? [TABLA, SIGNO, ...LADOS] : [TABLA, [VALOR]];
-
-export const conVariante = (nodo: Nodo): readonly Palabra[] =>
-  esSigno(nodo)
-    ? [SIGNO, ...LADOS, MARCA]
-    : [
-        [VALOR],
-        [SIN_USAR],
-        [{ ...SIN_USAR, id: 'hueco-2' }],
-        MARCA.map((trozo) => (trozo.id === 'cola' ? { ...trozo, pieza: 'variante/hueco' } : trozo)),
-      ];
-
-export const enElArray = (nodo: Nodo): readonly Palabra[] => [
-  [
-    { id: 'clase', bytes: 1, material: 'oro' },
-    { id: 'relleno', bytes: 3, material: 'vidrio' },
-    { id: 'cual', bytes: 4, material: esSigno(nodo) ? 'cobre' : 'vidrio' },
+/** De los primeros bytes a los últimos, que son los de abajo. */
+export const PALABRAS: Readonly<Record<Manera, (nodo: Nodo) => readonly Palabra[]>> = {
+  objetos: (nodo) => (esSigno(nodo) ? [TABLA, SIGNO, ...LADOS] : [TABLA, [VALOR]]),
+  variante: (nodo) =>
+    esSigno(nodo)
+      ? [SIGNO, ...LADOS, MARCA]
+      : [
+          [VALOR],
+          [SIN_USAR],
+          [{ ...SIN_USAR, id: 'hueco-2' }],
+          MARCA.map((trozo) => (trozo.id === 'cola' ? { ...trozo, pieza: 'variante/hueco' } : trozo)),
+        ],
+  array: (nodo) => [
+    [
+      { id: 'clase', bytes: 1, material: 'oro' },
+      { id: 'relleno', bytes: 3, material: 'vidrio' },
+      { id: 'cual', bytes: 4, material: esSigno(nodo) ? 'cobre' : 'vidrio' },
+    ],
+    [esSigno(nodo) ? { ...VALOR, material: 'vidrio' } : VALOR],
   ],
-  [esSigno(nodo) ? { ...VALOR, material: 'vidrio' } : VALOR],
-];
+};
+export const bytesDe = (manera: Manera, cuenta: Cuenta): number =>
+  cuenta.reduce(
+    (suma, nodo) =>
+      suma +
+      PALABRAS[manera](nodo)
+        .flat()
+        .reduce((suyos, { bytes }) => suyos + bytes, 0),
+    0,
+  );
+
+// — Dónde está cada cosa ——————————————————————————————————————————————————————————————————————————————————————————
 
 const BLOQUE = { lado: 2.8, alto: 0.9, junta: 0.08 } as const;
 const BASE = 0.4;
@@ -109,247 +87,354 @@ const TARJETA = 0.18;
 const PASO = 3.7;
 const ESCALON = 4.6;
 
-/** Dónde cae cada nodo del árbol, contado desde el centro de su bandeja. */
-const EN_EL_ARBOL: readonly (readonly [x: number, z: number])[] = [
-  [-1.5 * PASO, ESCALON],
-  [-0.5 * PASO, ESCALON],
-  [-PASO, 0],
-  [0.5 * PASO, ESCALON],
-  [1.5 * PASO, ESCALON],
-  [PASO, 0],
-  [0, -ESCALON],
-];
-const enLaFila = (sitio: number): readonly [x: number, z: number] => [(sitio - RAIZ / 2) * BLOQUE.lado, -2.4];
-
-const CENTROS = { objetos: -21.5, variante: -3.5, array: 17.5 } as const;
-type Manera = keyof typeof CENTROS;
+const CENTROS: Readonly<Record<Manera, number>> = { objetos: -21.5, variante: -3.5, array: 17.5 };
 const MANERAS = ['objetos', 'variante', 'array'] as const;
 
-const PIEZAS_DEL_ARRAY = new Map([
-  [0, 'array/numero'],
-  [2, 'array/signo'],
-  [RAIZ, 'array/raiz'],
-]);
+/** Dónde cae cada nodo del árbol, contado desde el centro de su bandeja. */
+const EN_EL_ARBOL: Readonly<Record<Quien, readonly [x: number, z: number]>> = {
+  uno: [-1.5 * PASO, ESCALON],
+  dos: [-0.5 * PASO, ESCALON],
+  mas: [-PASO, 0],
+  tres: [0.5 * PASO, ESCALON],
+  cuatro: [1.5 * PASO, ESCALON],
+  menos: [PASO, 0],
+  por: [0, -ESCALON],
+  // El que se pide después cae en otra parte.
+  hecha: [-2.4 * PASO, 0.4],
+};
+/** Con todo sumas hay cuatro escalones, y tienen que ser más cortos. */
+const EN_CUATRO_ESCALONES: Readonly<Partial<Record<Quien, readonly [x: number, z: number]>>> = {
+  uno: [-1.5 * PASO, 5.25],
+  dos: [-0.5 * PASO, 5.25],
+  mas: [-PASO, 1.75],
+  tres: [0.5 * PASO, 1.75],
+  menos: [0, -1.75],
+  cuatro: [1.5 * PASO, -1.75],
+  por: [PASO, -5.25],
+};
+/** En el array los sitios se cuentan desde la izquierda, haya los que haya. */
+const FILA = { nodos: -2.4, numeros: 0.2, resultados: 3.2 } as const;
+const enLaFila = (sitio: number): number => (sitio - 3) * BLOQUE.lado;
 
-function piezaDe(manera: Manera, sitio: number): string {
-  if (manera === 'array') return PIEZAS_DEL_ARRAY.get(sitio) ?? 'array';
-  if (manera === 'variante') return 'variante/nodo';
-  return NODOS[sitio]?.izquierda === undefined ? 'objetos/numero' : 'objetos/signo';
-}
+/** Lo que se corre lo que se ha leído de un archivo. Con el árbol, medio sitio: así se ve el suelo donde estaba ayer. */
+const CORRIDO = { objetos: [-PASO / 2, 0], variante: [-PASO / 2, 0], array: [0, -1.6] } as const;
 
-const palabrasDe = { objetos: conObjetos, variante: conVariante, array: enElArray };
-
-const sitioDe = (manera: Manera, cual: number): readonly [x: number, z: number] => {
-  const [x, z] = manera === 'array' ? enLaFila(cual) : (EN_EL_ARBOL[cual] ?? [0, 0]);
+const sitioDe = (manera: Manera, cuenta: Cuenta, nodo: Nodo): readonly [x: number, z: number] => {
+  const enElArbol =
+    (vaEnFila(cuenta) ? EN_CUATRO_ESCALONES[nodo.quien] : undefined) ?? EN_EL_ARBOL[nodo.quien];
+  const [x, z] = manera === 'array' ? ([enLaFila(cuenta.indexOf(nodo)), FILA.nodos] as const) : enElArbol;
   return [CENTROS[manera] + x, z];
 };
+const corridoDe = ({ mudadas }: Estado, manera: Manera): readonly [x: number, z: number] =>
+  mudadas.includes(manera) ? CORRIDO[manera] : [0, 0];
+
+function piezaDe(manera: Manera, cuenta: Cuenta, nodo: Nodo): string {
+  if (manera === 'objetos') return esSigno(nodo) ? 'objetos/signo' : 'objetos/numero';
+  if (manera === 'variante') return 'variante/nodo';
+  if (nodo === cuenta.at(-1)) return 'array/raiz';
+  if (nodo.quien === 'mas' && esSigno(nodo)) return 'array/signo';
+  return nodo === cuenta[0] ? 'array/numero' : 'array';
+}
 
 /** El montón de bloques de un nodo, con su tarjeta. */
-function monton(manera: Manera, nodo: Nodo, cual: number): readonly Solido[] {
-  const palabras = palabrasDe[manera](nodo);
-  const [x, z] = sitioDe(manera, cual);
+function monton(
+  manera: Manera,
+  cuenta: Cuenta,
+  nodo: Nodo,
+  [dx, dz]: readonly [number, number],
+): readonly Solido[] {
+  const palabras = PALABRAS[manera](nodo);
+  const [x0, z0] = sitioDe(manera, cuenta, nodo);
+  const [x, z] = [x0 + dx, z0 + dz];
   const alto = palabras.length * BLOQUE.alto;
   const ancho = BLOQUE.lado - (manera === 'array' ? BLOQUE.junta : 0);
-  const pieza = piezaDe(manera, cual);
-  const turno = 0.2 + cual * 0.05;
+  const pieza = piezaDe(manera, cuenta, nodo);
+  const id = `${manera}-${nodo.quien}`;
+  const turno = 0.2 + cuenta.indexOf(nodo) * 0.05;
   const bloques = palabras.flatMap((palabra, fila) => {
     let hecho = 0;
     return palabra.map((trozo): Solido => {
       const largo = (ancho * trozo.bytes) / 8;
       const desde = x - ancho / 2 + hecho + largo / 2;
       hecho += largo;
-      return {
-        id: `${manera}-${cual}-${fila}-${trozo.id}`,
-        pieza: trozo.pieza ?? pieza,
-        forma: 'caja',
-        en: [desde, BASE + alto - (fila + 1) * BLOQUE.alto, z],
-        mide: [largo - BLOQUE.junta / 2, BLOQUE.alto - BLOQUE.junta, ancho],
-        material: trozo.material,
-        ...(trozo.tono === undefined ? {} : { tono: trozo.tono }),
-        aparte: [0, 0.7 * (palabras.length - fila), 0],
-        turno,
-      };
+      return caja(
+        `${id}-${String(fila)}-${trozo.id}`,
+        trozo.pieza ?? pieza,
+        [desde, BASE + alto - (fila + 1) * BLOQUE.alto, z],
+        [largo - BLOQUE.junta / 2, BLOQUE.alto - BLOQUE.junta, ancho],
+        trozo.material,
+        {
+          ...(trozo.tono !== undefined && { tono: trozo.tono }),
+          aparte: [0, 0.7 * (palabras.length - fila), 0],
+          turno,
+        },
+      );
     });
   });
+  const encima = BASE + alto;
+  // En el array, delante del signo va el sitio de su lado izquierdo.
+  const izquierda = manera === 'array' && esSigno(nodo) ? `←${String(nodo.izquierda)}` : null;
   return [
     ...bloques,
-    {
-      id: `${manera}-${cual}-tarjeta`,
-      pieza,
-      forma: 'caja',
-      en: [x, BASE + alto, z],
-      mide: [ancho - 0.5, TARJETA, ancho - 0.5],
-      material: 'papel',
+    caja(`${id}-tarjeta`, pieza, [x, encima, z], [ancho - 0.5, TARJETA, ancho - 0.5], 'papel', {
       tono: 0.45,
       aparte: [0, 0.7 * (palabras.length + 1), 0],
       turno,
-      impresos: [{ texto: nodo.dice, en: [0, 0], cuerpo: 1.9, letra: 'codigo' }],
-    },
+      impresos: [letra(dice(nodo), 1.9, [0, izquierda === null ? 0 : -0.35])],
+    }),
+    ...(izquierda === null
+      ? []
+      : [
+          caja(`${id}-izquierda`, pieza, [x, encima + TARJETA, z + 0.72], [1.7, 0.08, 1], 'cobre', {
+            tono: 0.5,
+            aparte: [0, 0.7 * (palabras.length + 1), 0],
+            turno,
+            impresos: [letra(izquierda, 1)],
+          }),
+        ]),
   ];
 }
 
-/** Por dónde sale o llega un hilo: por delante o por detrás del montón, a la altura que se diga. */
-const alBorde = (manera: Manera, cual: number, delante: boolean, y: number): V3 => {
-  const [x, z] = sitioDe(manera, cual);
-  return [x, BASE + y, z + ((delante ? 1 : -1) * BLOQUE.lado) / 2];
-};
+/** Lo que lleva averiguado un nodo, en un letrero de pie sobre su montón. */
+function letreros(estado: Estado, manera: Manera): readonly Solido[] {
+  const cuenta = estado.cuentas[manera];
+  const suyos = estado.saben[manera] ?? {};
+  return cuenta.flatMap((nodo) => {
+    const sabe = suyos[nodo.quien];
+    if (sabe === undefined) return [];
+    const [x, z] = sitioDe(manera, cuenta, nodo);
+    const encima = BASE + PALABRAS[manera](nodo).length * BLOQUE.alto + TARJETA;
+    return cartela(
+      `sabe-${manera}-${nodo.quien}`,
+      piezaDe(manera, cuenta, nodo),
+      [x, encima, z - 1.4],
+      { renglones: [sabe], cuerpo: 1.2, alza: 1, material: 'dato' },
+      { luz: 0.35, turno: 0.6 },
+    );
+  });
+}
 
-const hilosDelArbol = (manera: 'objetos' | 'variante'): readonly Solido[] =>
-  NODOS.flatMap(({ izquierda }, cual) =>
-    izquierda === undefined
-      ? []
-      : [izquierda, cual - 1].map((lado, orden): Solido => ({
-          id: `${manera}-hilo-${cual}-${lado}`,
-          pieza: piezaDe(manera, cual),
-          forma: 'hilo',
-          en: alBorde(manera, cual, true, (manera === 'objetos' ? 1.5 - orden : 2.5 - orden) * BLOQUE.alto),
-          hasta: alBorde(manera, lado, false, BLOQUE.alto),
-          radio: 0.11,
-          arco: 0.5,
-          material: 'cobre',
-          turno: 0.6,
-        })),
+// — Los hilos —————————————————————————————————————————————————————————————————————————————————————————————————————
+
+/** De cada signo a sus dos lados. Si el árbol se ha mudado, siguen acabando donde estaban ayer. */
+function hilosDelArbol(estado: Estado, manera: 'objetos' | 'variante'): readonly Solido[] {
+  const cuenta = estado.cuentas[manera];
+  const mudada = estado.mudadas.includes(manera);
+  const [dx, dz] = corridoDe(estado, manera);
+  return cuenta.flatMap((nodo) =>
+    ladosDe(cuenta, nodo).map((lado, orden): Solido => {
+      const [x, z] = sitioDe(manera, cuenta, nodo);
+      const [hastaX, hastaZ] = sitioDe(manera, cuenta, lado);
+      const sale = (manera === 'objetos' ? 1.5 - orden : 2.5 - orden) * BLOQUE.alto;
+      return {
+        id: `${manera}-hilo-${nodo.quien}-${orden === 0 ? 'izquierda' : 'derecha'}`,
+        pieza: piezaDe(manera, cuenta, nodo),
+        forma: 'hilo',
+        en: [x + dx, BASE + sale, z + dz + BLOQUE.lado / 2],
+        hasta: mudada ? [hastaX, BASE + 0.1, hastaZ] : [hastaX, BASE + BLOQUE.alto, hastaZ - BLOQUE.lado / 2],
+        radio: 0.11,
+        arco: 0.5,
+        material: 'cobre',
+        turno: 0.6,
+      };
+    }),
   );
+}
 
-/** En el array los hilos saltan por encima, del signo a su lado izquierdo. */
-const hilosDelArray: readonly Solido[] = NODOS.flatMap(({ izquierda }, cual): readonly Solido[] => {
-  if (izquierda === undefined) return [];
-  const y = BASE + 2 * BLOQUE.alto;
-  const [desde, z] = sitioDe('array', cual);
-  const [hasta] = sitioDe('array', izquierda);
-  const atras = z - BLOQUE.lado / 2 + 0.25;
-  return [
+/** Los bytes sin usar de un número, leídos como dos direcciones. Llevan a cualquier parte. */
+function hilosPerdidos({ cuentas, tomadoPorSigno }: Estado): readonly Solido[] {
+  const cuenta = cuentas.variante;
+  const nodo = cuenta.find(({ quien }) => quien === tomadoPorSigno);
+  if (nodo === undefined) return [];
+  const pieza = 'variante/hueco';
+  const [x, z] = sitioDe('variante', cuenta, nodo);
+  const alli = z + BLOQUE.lado / 2 + 1.45;
+  return ([-1.1, 1.3] as const).flatMap((aUnLado, orden): readonly Solido[] => [
     {
-      id: `array-hilo-${cual}`,
-      pieza: piezaDe('array', cual),
+      id: `perdido-${String(orden)}`,
+      pieza,
       forma: 'hilo',
-      en: [desde - 0.3, y, atras],
-      hasta: [hasta + 0.3, y, atras],
+      en: [x + 0.4 * aUnLado, BASE + (2.5 - orden) * BLOQUE.alto, z + BLOQUE.lado / 2],
+      hasta: [x + aUnLado, BASE + 0.1, alli - 0.5],
       radio: 0.11,
-      arco: 0.6 * (cual - izquierda),
+      arco: 0.5,
       material: 'cobre',
       turno: 0.6,
     },
-  ];
-});
+    caja(`perdido-${String(orden)}-donde`, pieza, [x + aUnLado, BASE, alli], [1.5, 0.12, 1.2], 'vidrio', {
+      turno: 0.6,
+      impresos: [letra('?', 1.1, [0, 0], { tinta: 'claro' })],
+    }),
+  ]);
+}
 
-/** La tabla de los signos está detrás y a un lado, donde no la tapa ningún montón, y los tres la señalan. */
-const EN_LA_TABLA: V3 = [CENTROS.objetos - 9.2, BASE, -ESCALON - 0.6];
-const LA_TABLA: readonly Solido[] = [
-  {
-    id: 'tabla-de-binaria',
-    pieza: 'objetos/tabla',
-    forma: 'caja',
-    en: EN_LA_TABLA,
-    mide: [4.6, 0.5, 2.4],
-    material: 'oro',
-    tono: -0.1,
-    turno: 0.1,
-    impresos: [{ texto: 'evalua', en: [0, 0], cuerpo: 1.05, letra: 'codigo' }],
-  },
-  ...NODOS.flatMap((nodo, cual): readonly Solido[] => {
+/** En el array los hilos saltan por encima, del signo a su lado izquierdo. Se mudan con él, porque son sitios. */
+function hilosDelArray(estado: Estado): readonly Solido[] {
+  const cuenta = estado.cuentas.array;
+  const [dx, dz] = corridoDe(estado, 'array');
+  return cuenta.flatMap((nodo, sitio): readonly Solido[] => {
     if (!esSigno(nodo)) return [];
-    const [x, z] = sitioDe('objetos', cual);
+    const y = BASE + 2 * BLOQUE.alto;
+    const atras = FILA.nodos + dz - BLOQUE.lado / 2 + 0.25;
     return [
       {
-        id: `hilo-a-la-tabla-${cual}`,
-        pieza: 'objetos/tabla',
+        id: `array-hilo-${nodo.quien}`,
+        pieza: piezaDe('array', cuenta, nodo),
         forma: 'hilo',
-        en: [x - BLOQUE.lado / 2, BASE + 3.5 * BLOQUE.alto, z - 0.6],
+        en: [CENTROS.array + dx + enLaFila(sitio) - 0.3, y, atras],
+        hasta: [CENTROS.array + dx + enLaFila(nodo.izquierda) + 0.3, y, atras],
+        radio: 0.11,
+        arco: 0.6 * (sitio - nodo.izquierda),
+        material: 'cobre',
+        turno: 0.6,
+      },
+    ];
+  });
+}
+
+/** La tabla de los signos está detrás y a un lado, donde no la tapa ningún montón, y todos ellos la señalan. */
+const EN_LA_TABLA: V3 = [CENTROS.objetos - 9.2, BASE, -ESCALON - 0.6];
+const LARGO_DE_LA_TABLA = 4.6;
+/** El programa también se carga cada vez en otro sitio, y con él su tabla. */
+const SE_CORRE_LA_TABLA = 2.3;
+function laTabla(estado: Estado): readonly Solido[] {
+  const pieza = 'objetos/tabla';
+  const cuenta = estado.cuentas.objetos;
+  const mudada = estado.mudadas.includes('objetos');
+  const [dx, dz] = corridoDe(estado, 'objetos');
+  const [x0, , z0] = EN_LA_TABLA;
+  const signos = cuenta.filter(esSigno);
+  return [
+    caja(
+      'tabla-de-binaria',
+      pieza,
+      [x0, BASE, z0 + (mudada ? SE_CORRE_LA_TABLA : 0)],
+      [LARGO_DE_LA_TABLA, 0.5, 2.4],
+      'oro',
+      { tono: -0.1, turno: 0.1, impresos: [letra('evalua', 1.05)] },
+    ),
+    ...signos.map((nodo): Solido => {
+      const [x, z] = sitioDe('objetos', cuenta, nodo);
+      const llega = nodo.quien === 'por' ? -0.7 : nodo.quien === 'menos' ? 0 : 0.7;
+      return {
+        id: `tabla-${nodo.quien}`,
+        pieza,
+        forma: 'hilo',
+        en: [x + dx - BLOQUE.lado / 2, BASE + 3.5 * BLOQUE.alto, z + dz - 0.6],
         // Llegan al canto de la derecha, y no pisan la palabra.
-        hasta: [
-          EN_LA_TABLA[0] + 2.3,
-          BASE + 0.3,
-          EN_LA_TABLA[2] + (cual === RAIZ ? -0.7 : cual === 5 ? 0 : 0.7),
-        ],
+        hasta: [x0 + LARGO_DE_LA_TABLA / 2, BASE + (mudada ? 0.1 : 0.3), z0 + llega],
         radio: 0.08,
         arco: 1,
         material: 'oro',
         turno: 0.6,
+      };
+    }),
+  ];
+}
+
+// — Las bandejas ——————————————————————————————————————————————————————————————————————————————————————————————————
+
+/** Lo ancho de cada una, y lo que se corre la de los objetos para que quepa la tabla. */
+const ANCHA: Readonly<Record<Manera, number>> = { objetos: 19.7, variante: 15.6, array: 21.2 };
+const HACIA_LA_TABLA = 1.85;
+const bandejas = ({ cuentas }: Estado): readonly Solido[] =>
+  MANERAS.map((manera, lugar) => {
+    const corrida = manera === 'objetos' ? HACIA_LA_TABLA : 0;
+    return caja(
+      `bandeja-${manera}`,
+      manera,
+      [CENTROS[manera] - corrida, 0, 0.9],
+      [ANCHA[manera], BASE, 16],
+      'carton',
+      {
+        tono: lugar % 2 === 0 ? 0.35 : 0.2,
+        turno: 0,
+        impresos: [
+          letra(`${String(bytesDe(manera, cuentas[manera]))} bytes`, 1.5, [corrida, 6.7], {
+            letra: 'interfaz',
+          }),
+        ],
       },
-    ];
-  }),
-];
-
-const BANDEJAS: readonly Solido[] = (
-  [
-    ['objetos', 19.7, '160 bytes'],
-    ['variante', 15.6, '224 bytes'],
-    ['array', 21.2, '112 bytes'],
-  ] as const
-).map(([manera, ancho, texto], lugar) => ({
-  id: `bandeja-${manera}`,
-  pieza: manera,
-  forma: 'caja',
-  en: [CENTROS[manera] - (manera === 'objetos' ? 1.85 : 0), 0, 0.9],
-  mide: [ancho, BASE, 16],
-  material: 'carton',
-  tono: lugar % 2 === 0 ? 0.35 : 0.2,
-  turno: 0,
-  impresos: [{ texto, en: [manera === 'objetos' ? 1.85 : 0, 6.7], cuerpo: 1.5, letra: 'interfaz' }],
-}));
-
-/** Cuántos resultados hay ya apuntados en cada paso de la segunda historia. */
-const APUNTADOS = [2, 3, 6, 7];
-export const apuntados = ({ recorrido, paso }: Estado): number =>
-  (recorrido === 'de-izquierda-a-derecha' && paso !== null ? APUNTADOS[paso] : undefined) ?? NODOS.length;
-
-/** Los resultados, uno delante de cada nodo. El que falta por calcular es un hueco. */
-const resultados = (hay: number): readonly Solido[] =>
-  NODOS.map(({ vale }, cual): Solido => {
-    const [x] = sitioDe('array', cual);
-    const hecho = cual < hay;
-    return {
-      id: `resultado-${cual}`,
-      pieza: 'array/resultados',
-      forma: 'caja',
-      en: [x, BASE, 3.2],
-      mide: [BLOQUE.lado - BLOQUE.junta, hecho ? BLOQUE.alto : 0.2, BLOQUE.lado],
-      material: hecho ? 'laca' : 'vidrio',
-      tono: hecho ? 0.45 : 0,
-      aparte: [0, 0.5, 1],
-      turno: 0.5,
-      impresos: hecho
-        ? [{ texto: String(vale).replace('-', '−'), en: [0, 0], cuerpo: 1.7, letra: 'codigo' }]
-        : [],
-    };
+    );
   });
 
-/** Lo que se enciende en cada paso, además de la pieza de la que se habla: el principio de los nombres. */
-const LUCES = new Map<string, readonly (readonly string[])[]>([
-  [
-    'de-llamada-en-llamada',
-    [
-      ['objetos-2-', 'objetos-hilo-2-'],
-      ['objetos-0-', 'objetos-1-', 'objetos-hilo-2-'],
-      ['tabla-de-binaria', 'hilo-a-la-tabla-2'],
-    ],
-  ],
-  [
-    'de-izquierda-a-derecha',
-    [
-      ['array-0-', 'array-1-', 'resultado-0', 'resultado-1'],
-      ['array-2-', 'array-hilo-2', 'resultado-0', 'resultado-1', 'resultado-2'],
-      ['array-3-', 'array-4-', 'array-5-', 'resultado-3', 'resultado-4', 'resultado-5'],
-      ['array-6-', 'array-hilo-6', 'resultado-2', 'resultado-5', 'resultado-6'],
-    ],
-  ],
-]);
+/** Las huellas de donde estaba ayer lo que hoy se ha leído en otro sitio. */
+function huellas(estado: Estado): readonly Solido[] {
+  const huella = (
+    id: string,
+    pieza: string,
+    x: number,
+    z: number,
+    ancho: number,
+    hondo: number = BLOQUE.lado,
+  ): Solido =>
+    caja(`huella-${id}`, pieza, [x, BASE, z], [ancho, 0.05, hondo], 'carton', { tono: -0.35, turno: 0 });
+  return estado.mudadas.flatMap((manera): readonly Solido[] => {
+    const cuenta = estado.cuentas[manera];
+    if (manera === 'array')
+      return [huella('array', 'array', CENTROS.array, FILA.nodos, cuenta.length * BLOQUE.lado)];
+    return [
+      ...cuenta.map((nodo) => {
+        const [x, z] = sitioDe(manera, cuenta, nodo);
+        return huella(`${manera}-${nodo.quien}`, manera, x, z, BLOQUE.lado);
+      }),
+      huella('tabla', 'objetos/tabla', EN_LA_TABLA[0], EN_LA_TABLA[2], LARGO_DE_LA_TABLA, 2.4),
+    ];
+  });
+}
+
+/** El número de cada sitio, que es de lo que hablan los signos. */
+const numeros = ({ cuentas }: Estado): readonly Solido[] =>
+  cuentas.array.map((_, sitio) =>
+    caja(
+      `numero-${String(sitio)}`,
+      'array',
+      [CENTROS.array + enLaFila(sitio), BASE, FILA.numeros],
+      [1.5, 0.12, 1.2],
+      'carton',
+      { tono: -0.1, turno: 0.1, impresos: [letra(String(sitio), 1.05)] },
+    ),
+  );
+
+/** Los resultados, uno delante de cada nodo. El que falta por calcular es un hueco. */
+const resultados = ({ cuentas, apuntados }: Estado): readonly Solido[] =>
+  calcula(cuentas.array).map((vale, sitio) => {
+    const hecho = sitio < apuntados;
+    return caja(
+      `resultado-${String(sitio)}`,
+      'array/resultados',
+      [CENTROS.array + enLaFila(sitio), BASE, FILA.resultados],
+      [BLOQUE.lado - BLOQUE.junta, hecho ? BLOQUE.alto : 0.2, BLOQUE.lado],
+      hecho ? 'laca' : 'vidrio',
+      {
+        tono: hecho ? 0.45 : 0,
+        aparte: [0, 0.5, 1],
+        turno: 0.5,
+        impresos: hecho ? [letra(String(vale).replace('-', '−'), 1.7)] : [],
+      },
+    );
+  });
 
 function solidosDe(estado: Estado): readonly Solido[] {
-  const { recorrido, paso } = estado;
-  const encendidos = (paso === null ? undefined : LUCES.get(recorrido ?? '')?.[paso]) ?? [];
   const solidos: readonly Solido[] = [
-    ...BANDEJAS,
-    ...LA_TABLA,
-    ...MANERAS.flatMap((manera) => NODOS.flatMap((nodo, cual) => monton(manera, nodo, cual))),
-    ...hilosDelArbol('objetos'),
-    ...hilosDelArbol('variante'),
-    ...hilosDelArray,
-    ...resultados(apuntados(estado)),
+    ...bandejas(estado),
+    ...huellas(estado),
+    ...laTabla(estado),
+    ...MANERAS.flatMap((manera) => {
+      const cuenta = estado.cuentas[manera];
+      return cuenta.flatMap((nodo) => monton(manera, cuenta, nodo, corridoDe(estado, manera)));
+    }),
+    ...hilosDelArbol(estado, 'objetos'),
+    ...hilosDelArbol(estado, 'variante'),
+    ...hilosPerdidos(estado),
+    ...hilosDelArray(estado),
+    ...letreros(estado, 'objetos'),
+    ...letreros(estado, 'variante'),
+    ...numeros(estado),
+    ...resultados(estado),
   ];
   return solidos.map((solido) =>
-    encendidos.some((principio) => solido.id.startsWith(principio)) ? { ...solido, luz: 0.8 } : solido,
+    estado.luces.some((principio) => solido.id.startsWith(principio)) ? { ...solido, luz: 0.8 } : solido,
   );
 }
 

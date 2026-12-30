@@ -132,7 +132,7 @@ const enSuColumna = (proceso: Proceso): number =>
 /** El nivel en el que está lo que hace cada proceso. Mientras se prueba, solo están los de los niveles puestos. */
 const DE_QUE_NIVEL: Readonly<Record<Proceso, number>> = { seg: 1, tec: 2, lec: 3, per: 3, pr1: 4, pr2: 4 };
 
-/** Las seis fichas. Al probar, en el sitio de los programas están los procesos de prueba, que son de oro. */
+/** Las seis fichas. Al probar, tres de los procesos que faltan por poner dejan su sitio a los de prueba, que son de oro. */
 function procesos({ corre, esperan, prueban, suelos }: Estado): readonly Solido[] {
   const enBandeja = (proceso: Proceso): number => {
     const cual = proceso === corre ? 2 : esperan.includes(proceso) ? 0 : 1;
@@ -142,14 +142,14 @@ function procesos({ corre, esperan, prueban, suelos }: Estado): readonly Solido[
     ...BANDEJAS.map(({ id, z, cuerpo, x }) =>
       caja(`bandeja-${id}`, 'nivel-0/procesos', [CENTRO_DE_LAS_BANDEJAS, 0, z], [5.7, 0.1, 2.25], 'carton', {
         tono: 0.25,
-        impresos: [letra(id, cuerpo, [x, 0.66], { letra: 'interfaz' })],
+        impresos: [letra(id, cuerpo, [x, 0.56], { letra: 'interfaz' })],
       }),
     ),
     ...PROCESOS.flatMap((proceso): readonly Solido[] => {
       const x = enSuColumna(proceso);
       if (prueban !== undefined && DE_QUE_NIVEL[proceso] >= suelos) {
-        // Tres de prueba, si hay sitio: uno con el procesador y los otros detrás de él.
-        const cual = ['pr1', 'pr2', 'per'].indexOf(proceso);
+        // Tres de prueba, uno con el procesador y los otros a la derecha, donde no tapan el nombre de la bandeja de detrás.
+        const cual = ['pr1', 'lec', 'per'].indexOf(proceso);
         const { z } = BANDEJAS[cual === 0 ? 2 : 1];
         return cual < 0
           ? []

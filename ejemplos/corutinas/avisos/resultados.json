@@ -1,18 +1,22 @@
 {
   "id": "corutinas/avisos",
-  "huella": "02d9667279956c9b0c538fb32e2336f610c2d818ef5c481ee804def1c9a7e17e",
+  "huella": "a7c01015bfb726514b68c31f9db27fc9f320c69d4264ed0d3a470a7db91eec80",
   "huellas": {
-    "manifiesto": "7ab640b2c8036a53923eb8002392d20917346c0361f7099c03fbdd7f0993c5b3",
+    "manifiesto": "c626df310414eced566cfad4af7cf66cd15feaf2b158cadf41b01baff3b517cc",
     "archivos": [
       {
         "nombre": "lector.py",
         "huella": "b11f79d2a98a7c43b11c86ee21ec46adda3c0d535e5a542f05a3cb50e61e6a23"
+      },
+      {
+        "nombre": "protestas.py",
+        "huella": "ff89f088f99d64239515f1f8c0ed8089ab5374b07d815a133d58dbc840de9ed5"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:50:45.244Z",
+  "ejecutado": "2026-12-30T09:41:23.619Z",
   "herramientas": {
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "python3": "Python 3.14.4"
   },
@@ -23,6 +27,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "  abro\n  leo leche\n  me avisan: línea estropeada\n  leo pan\n  cierro\n",
+      "errores": ""
+    },
+    {
+      "id": "protestas",
+      "orden": "python3 protestas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin haberla arrancado: can't send non-None value to a just-started generator\nse para mientras la cierran: generator ignored GeneratorExit\n  abro\n  cierro\nya no la tiene nadie\n",
       "errores": ""
     }
   ]

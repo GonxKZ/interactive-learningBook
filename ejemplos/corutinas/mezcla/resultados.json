@@ -1,0 +1,29 @@
+{
+  "id": "corutinas/mezcla",
+  "huella": "6f5aebd87d946e97e03ac814f8bf9320b20fc435ab910251cfcffa7cdfdde775",
+  "huellas": {
+    "manifiesto": "78ea8e9023f62bf6964e4bf1e408f4f46d7b14fe266a1c68ba1db66c31edf9ec",
+    "archivos": [
+      {
+        "nombre": "mezcla.py",
+        "huella": "6398869a2f394cbe8126a4d279cbdc593b23dfbb3a8216466e292cf7e174c054"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:41:35.014Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 mezcla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "del primero: 1\ndel segundo: 2\ndel segundo: 3\ndel primero: 4\ndel primero: 9\ndel segundo: 10\n",
+      "errores": ""
+    }
+  ]
+}

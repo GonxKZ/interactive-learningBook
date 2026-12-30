@@ -2,17 +2,29 @@
   "id": "corutinas/continuacion",
   "titulo": "Lo que queda por hacer, en una función",
   "archivos": [
-    "elige.py"
+    "elige.py",
+    "clases.py"
   ],
   "pasos": [
     {
       "id": "ejecutar",
-      "titulo": "Usarlo muchas veces",
+      "titulo": "Usar lo que queda por hacer varias veces",
       "orden": "python3 elige.py",
       "espera": {
         "clase": "exito",
         "salida": {
           "contiene": "3 4 5"
+        }
+      }
+    },
+    {
+      "id": "clases",
+      "titulo": "La que vuelve, la que no se puede repetir y la que no vuelve",
+      "orden": "python3 clases.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y termina el programa"
         }
       }
     }

@@ -1,0 +1,41 @@
+{
+  "id": "corutinas/las-dos-mandan",
+  "huella": "f060805af57172cf4295e8f06a537d780c8f9b6db860c15ed071856e55050fce",
+  "huellas": {
+    "manifiesto": "0739199018830bda39ab2b55bee2f9a7682bbae4fe96b85ea5d8ea8153a10832",
+    "archivos": [
+      {
+        "nombre": "al_reves.py",
+        "huella": "0a3a4c820a4f030ec730444b50a0980668ce1dddd728378063fa22126e311827"
+      },
+      {
+        "nombre": "las_dos.py",
+        "huella": "951006dd930571be3d34c9fd543ca0fa1aafc2655c38062f8e000e181a9c8026"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:41:34.145Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "al-reves",
+      "orden": "python3 al_reves.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 de huevos\n3 de leche\n2 de pan\n",
+      "errores": ""
+    },
+    {
+      "id": "las-dos",
+      "orden": "python3 las_dos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 de huevos\n3 de leche\n2 de pan\n",
+      "errores": ""
+    }
+  ]
+}

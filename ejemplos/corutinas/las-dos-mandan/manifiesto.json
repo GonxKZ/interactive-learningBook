@@ -1,0 +1,33 @@
+{
+  "id": "corutinas/las-dos-mandan",
+  "titulo": "Dos funciones que quieren llevar el bucle",
+  "archivos": [
+    "al_reves.py",
+    "las_dos.py"
+  ],
+  "pasos": [
+    {
+      "id": "al-reves",
+      "titulo": "Una de las dos, puesta del revés",
+      "orden": "python3 al_reves.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 de huevos\n3 de leche\n2 de pan"
+        }
+      }
+    },
+    {
+      "id": "las-dos",
+      "titulo": "Cada una con su bucle",
+      "orden": "python3 las_dos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 de huevos\n3 de leche\n2 de pan"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

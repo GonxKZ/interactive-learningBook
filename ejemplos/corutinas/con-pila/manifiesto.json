@@ -3,7 +3,10 @@
   "titulo": "Una corutina con su propia pila",
   "archivos": [
     "corutina.h",
-    "arbol.c"
+    "arbol.c",
+    "ordena.c",
+    "desborda.c",
+    "otro_hilo.c"
   ],
   "pasos": [
     {
@@ -14,6 +17,59 @@
         "clase": "exito",
         "salida": {
           "contiene": "1 2 3 4 5"
+        }
+      }
+    },
+    {
+      "id": "ordena",
+      "titulo": "Parar en mitad de `qsort`",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 ordena.c -o ordena && ./ordena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 5 7 8 9   ha acabado"
+        }
+      }
+    },
+    {
+      "id": "desborda",
+      "titulo": "Una pila que se queda corta",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 desborda.c -o desborda && ./desborda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "solo le quedan bien"
+        }
+      }
+    },
+    {
+      "id": "con-guarda",
+      "titulo": "La misma, con una página prohibida al final de cada pila",
+      "orden": "./desborda con-guarda",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "otro-hilo",
+      "titulo": "Seguir en otro hilo, sin optimizar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 -pthread otro_hilo.c -o otro_hilo && ./otro_hilo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en el segundo hilo, errno vale 2"
+        }
+      }
+    },
+    {
+      "id": "otro-hilo-optimizado",
+      "titulo": "Lo mismo, optimizado",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -pthread otro_hilo.c -o otro_hilo && ./otro_hilo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en el segundo hilo, errno vale 0\nen el primer hilo, errno vale 2"
         }
       }
     }

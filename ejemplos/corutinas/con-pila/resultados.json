@@ -1,8 +1,8 @@
 {
   "id": "corutinas/con-pila",
-  "huella": "ad2d61f8901f3814439df6e74b3576f3eece6ddb27666456b2d5e9746c24d236",
+  "huella": "39ae5d3c41c18aa0e102055f85354296e3fd491a44a2c70dc722d2287be47180",
   "huellas": {
-    "manifiesto": "62a5b3da61fba6b1b79c15297ef4d103eb84c8c70c449a28f78afa6cbfebd247",
+    "manifiesto": "3618f5d6e3df116c3bd831fbf3d408eb2c0fb3de8d12f6a9c94bbb83f62195a1",
     "archivos": [
       {
         "nombre": "corutina.h",
@@ -11,13 +11,25 @@
       {
         "nombre": "arbol.c",
         "huella": "a8cc328972627fb10e07b09b3b747669cd802afbb80d2f6cc40ada68cce38823"
+      },
+      {
+        "nombre": "ordena.c",
+        "huella": "4dea2e440c0c2e591ab399eee93755e084df6e20b528857106101ea704e55047"
+      },
+      {
+        "nombre": "desborda.c",
+        "huella": "08ad8a345e5b0e8a3ae7ab2ce2d778d3bb2f1b3464a9ec34be22b4a316920fb5"
+      },
+      {
+        "nombre": "otro_hilo.c",
+        "huella": "00f3586d856ee2b73a83a1d8e97c5a13822d981b6786d748791efd38abc5950e"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:13:19.558Z",
+  "ejecutado": "2026-12-30T09:43:11.795Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
@@ -27,6 +39,46 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "1 2 3 4 5 \n1000 corutinas paradas: 4096 bytes de pila cada una\n",
+      "errores": ""
+    },
+    {
+      "id": "ordena",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 ordena.c -o ordena && ./ordena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 4 9 5 8   va a comparar 7 y 4\n4 7 9 5 8   va a comparar 5 y 8\n4 7 9 5 8   va a comparar 9 y 5\n4 7 9 5 8   va a comparar 9 y 8\n4 7 5 8 9   va a comparar 4 y 5\n4 7 5 8 9   va a comparar 7 y 5\n4 7 5 8 9   va a comparar 7 y 8\n4 5 7 8 9   ha acabado\n",
+      "errores": ""
+    },
+    {
+      "id": "desborda",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 desborda.c -o desborda && ./desborda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "99 corutinas tienen bien sus mil notas\nla otra ha bajado 64 niveles y ha vuelto sin ningún error\na una de las 99 solo le quedan bien 586\n",
+      "errores": ""
+    },
+    {
+      "id": "con-guarda",
+      "orden": "./desborda con-guarda",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "99 corutinas tienen bien sus mil notas\n",
+      "errores": ""
+    },
+    {
+      "id": "otro-hilo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 -pthread otro_hilo.c -o otro_hilo && ./otro_hilo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el primer hilo, errno vale 1\nen el segundo hilo, errno vale 2\nen el primer hilo, errno vale 1\n",
+      "errores": ""
+    },
+    {
+      "id": "otro-hilo-optimizado",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -pthread otro_hilo.c -o otro_hilo && ./otro_hilo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el primer hilo, errno vale 1\nen el segundo hilo, errno vale 0\nen el primer hilo, errno vale 2\n",
       "errores": ""
     }
   ]

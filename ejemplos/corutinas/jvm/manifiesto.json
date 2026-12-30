@@ -3,7 +3,8 @@
   "titulo": "La continuación que lleva Java por dentro",
   "archivos": [
     "Parada.java",
-    "Bytes.java"
+    "Bytes.java",
+    "Anclada.java"
   ],
   "pasos": [
     {
@@ -36,6 +37,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "a 100 llamadas"
+        }
+      }
+    },
+    {
+      "id": "anclada",
+      "titulo": "Los marcos que Java 21 no sabe guardar",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Anclada.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Anclada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pinned: NATIVE"
+        }
+      }
+    },
+    {
+      "id": "anclada-25",
+      "titulo": "El mismo archivo, con Java 25",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Anclada.java && /usr/lib/jvm/java-25-openjdk-amd64/bin/java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Anclada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dentro de synchronized: se ha parado"
         }
       }
     }

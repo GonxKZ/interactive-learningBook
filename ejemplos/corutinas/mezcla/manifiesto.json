@@ -1,0 +1,21 @@
+{
+  "id": "corutinas/mezcla",
+  "titulo": "Dos recorridos a la vez, cada uno a su paso",
+  "archivos": [
+    "mezcla.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las claves de dos árboles, en orden",
+      "orden": "python3 mezcla.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "del segundo: 2\ndel segundo: 3\ndel primero: 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -2,7 +2,8 @@
   "id": "corutinas/avisos",
   "titulo": "Un error y un cierre, mientras está parada",
   "archivos": [
-    "lector.py"
+    "lector.py",
+    "protestas.py"
   ],
   "pasos": [
     {
@@ -13,6 +14,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "cierro"
+        }
+      }
+    },
+    {
+      "id": "protestas",
+      "titulo": "Un generador que protesta, y otro que nadie cierra",
+      "orden": "python3 protestas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "generator ignored GeneratorExit"
         }
       }
     }

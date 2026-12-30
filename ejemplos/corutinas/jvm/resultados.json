@@ -1,8 +1,8 @@
 {
   "id": "corutinas/jvm",
-  "huella": "88d42b7b09ba4352ee7e33b1044dea669fc4b039ae2df7993d079de59ccdf951",
+  "huella": "2d65b3e8d4c19764506d778a227f14da975abd520ec1556cc16a58a5eed3162c",
   "huellas": {
-    "manifiesto": "4d8dae6ecc9f8c492b4bee2aa219734b7c91d425ceeb3e3860ea44b601c7b947",
+    "manifiesto": "a29ca94b0965646a11022484584526529818c8c304b536f792b88da6cdcb5b22",
     "archivos": [
       {
         "nombre": "Parada.java",
@@ -11,12 +11,16 @@
       {
         "nombre": "Bytes.java",
         "huella": "39e51329b663691f698c26676760f4d5e348f6c6c2f847397e9f68b8bcbd0f64"
+      },
+      {
+        "nombre": "Anclada.java",
+        "huella": "29f58a69d9dde4604cc9648661cedea7d89822d6d6d8d676bcf230644ba2e2de"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:14:02.006Z",
+  "ejecutado": "2026-12-30T09:42:29.792Z",
   "herramientas": {
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
     "javac": "javac 21.0.13.1",
     "linux": "Linux 7.0.0-48-generic"
@@ -44,6 +48,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "parada a 0 llamadas de profundidad: 248 bytes\nparada a 10 llamadas de profundidad: 416 bytes\nparada a 100 llamadas de profundidad: 1896 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "anclada",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Anclada.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Anclada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con tres llamadas: se ha parado\ndentro de synchronized: Pinned: MONITOR\nal cargar una clase: Pinned: NATIVE\n",
+      "errores": ""
+    },
+    {
+      "id": "anclada-25",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Anclada.java && /usr/lib/jvm/java-25-openjdk-amd64/bin/java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Anclada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con tres llamadas: se ha parado\ndentro de synchronized: se ha parado\nal cargar una clase: Pinned: NATIVE\n",
       "errores": ""
     }
   ]

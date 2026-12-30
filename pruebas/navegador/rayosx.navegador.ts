@@ -199,6 +199,39 @@ test('en una página del libro el corte cabe entero, y ninguna hoja se parte', a
   }
 });
 
+test('los últimos renglones de un código más largo que la página no echan de ella lo que se lee debajo', async ({
+  page,
+}) => {
+  const ancho = 486;
+  await abrir(
+    page,
+    5 * ancho + 4 * 80,
+    `<style>main { --caja-alto: 480px; max-width: none !important; padding: 0 !important; margin: 0 !important; height: var(--caja-alto); columns: ${ancho}px; column-gap: 80px; column-fill: auto; }</style>`,
+  );
+  const { malas, partidos } = await page.locator('main').evaluate(async (main) => {
+    const [una, ...otras] = main.querySelectorAll('es-rayosx');
+    const ultima = [...(una?.querySelectorAll('.rx-fuente .rx-linea') ?? [])].at(-1);
+    if (una === undefined || ultima === undefined) throw new Error('No hay figura');
+    for (const otra of otras) otra.remove();
+    for (let i = 0; i < 30; i += 1) ultima.after(ultima.cloneNode(true));
+    const sitio = (cual: string): readonly DOMRect[] => [
+      ...(una.querySelector(cual)?.getClientRects() ?? []),
+    ];
+    const [sueltas, enDos]: [string[], number[]] = [[], []];
+    for (let alto = 480; alto <= 620; alto += 4) {
+      main.style.setProperty('--caja-alto', `${String(alto)}px`);
+      for (let i = 0; i < 5; i += 1) await new Promise((listo) => requestAnimationFrame(listo));
+      const [codigo, fondo, pie] = [sitio('.rx-fuente'), sitio('.rx-fondo'), sitio('.rx-pie')];
+      if (codigo.length > 1) enDos.push(alto);
+      if (fondo.length !== 1 || pie.length !== 1 || fondo[0]?.left !== pie[0]?.left)
+        sueltas.push(`a ${String(alto)}`);
+    }
+    return { malas: sueltas, partidos: enDos.length };
+  });
+  expect(partidos).toBeGreaterThan(20);
+  expect(malas).toEqual([]);
+});
+
 test('sea cual sea el alto de la página, la figura elige un corte y se queda con él', async ({ page }) => {
   test.setTimeout(120_000);
   for (const ancho of [486, 340]) {

@@ -1,0 +1,55 @@
+{
+  "id": "inmutabilidad/constante",
+  "huella": "0eb96d5069d189aa41da86a3078728aa25ad8a98f63134b892d1228c7c424790",
+  "huellas": {
+    "manifiesto": "0ba1b611cbd3d6016add09dfd2f3e066eb91f293aef66efd7d68fa3051e84b29",
+    "archivos": [
+      {
+        "nombre": "Reglas.java",
+        "huella": "22d59dd250812ec4173ef02432158740fdca6bde4f69ce744b32c89e0ddb5291"
+      },
+      {
+        "nombre": "ahora/Reglas.java",
+        "huella": "97d5b693752c53262188bf818b1c09b4d346d6c55b8d48ef03e3175cd5ad508e"
+      },
+      {
+        "nombre": "Juego.java",
+        "huella": "6d2d0c9b59bee05858865b9cb984143b58668b80fee5e5db6d6b452758bc50cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:39:09.818Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "javac Reglas.java Juego.java && java Juego",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vidas: 3, botas: 3\n",
+      "errores": ""
+    },
+    {
+      "id": "despues",
+      "orden": "javac -d . ahora/Reglas.java && java Juego",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vidas: 3, botas: 5\n",
+      "errores": ""
+    },
+    {
+      "id": "bytecode",
+      "orden": "javap -c Juego | grep -E 'iconst_3|BOTAS' | cut -c 11- | tr -s ' '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iconst_3\ngetstatic #9 // Field Reglas.BOTAS:Ljava/lang/Integer;\n",
+      "errores": ""
+    }
+  ]
+}

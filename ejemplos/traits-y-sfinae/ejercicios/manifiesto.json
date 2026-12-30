@@ -6,7 +6,8 @@
     "rasgos.cpp",
     "escribible.cpp",
     "avanzar.cpp",
-    "retira.cpp"
+    "retira.cpp",
+    "bits.cpp"
   ],
   "pasos": [
     {
@@ -107,6 +108,50 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "is not a structure or union"
+      }
+    },
+    {
+      "id": "bits",
+      "titulo": "Dieciséis bool en un vector, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16"
+        }
+      }
+    },
+    {
+      "id": "bits-clang",
+      "titulo": "Dieciséis bool en un vector, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16"
+        }
+      }
+    },
+    {
+      "id": "bits-arreglo",
+      "titulo": "Con un caso para ellos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLO bits.cpp -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    },
+    {
+      "id": "bits-arreglo-clang",
+      "titulo": "Con un caso para ellos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DARREGLO bits.cpp -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
       }
     }
   ]

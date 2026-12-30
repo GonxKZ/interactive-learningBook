@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/tuberia-sin-fin",
+  "titulo": "Una tubería que no sabe cuándo parar",
+  "archivos": [
+    "SinFin.java"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Todos los números, con un límite",
+      "orden": "javac SinFin.java && java SinFin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un millón de números"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

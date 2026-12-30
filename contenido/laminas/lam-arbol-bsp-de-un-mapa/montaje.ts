@@ -1,454 +1,758 @@
 /**
- * El mapa desde arriba, con las paredes de pie, y al lado el árbol que se ha hecho con ellas. Cada pared lleva la letra
- * de su nodo. Delante van cayendo las letras en el orden en que salen, y la pared se levanta cuando le toca.
+ * A la izquierda, el mapa visto desde arriba, y debajo la imagen que se está pintando. A la derecha, el árbol, y debajo la
+ * cuenta que se acaba de hacer. En la última tira van cayendo las paredes en el orden en que salen.
+ *
+ * Una pared lleva el mismo color en los cuatro sitios. En el mapa se levanta cuando sale, y si da la espalda al ojo se queda
+ * a media altura. La recta del nodo que se mira parte el suelo que le toca: lo de delante es claro y lo de detrás, oscuro,
+ * igual que las ramas del árbol. Un nodo que espera a que se acabe su primera rama sobresale, y al salir se hunde.
+ *
+ * Quién sale, qué columnas pinta y por dónde pasa cada recta lo calcula `casos.ts`. Una unidad es un centímetro de papel.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, enCuesta, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import {
+  BORDES,
+  CASOS,
+  COLUMNAS,
+  columnasDe,
+  golpesDe,
+  lado,
+  letraDe,
+  MEDIA_IMAGEN,
+  QUIENES,
+  recortar,
+  regionDe,
+  REPOSO,
+  sitiosDe,
+} from './casos.ts';
+import type { Estado, Lado, Mancha, Pared, Pieza, Punto, Quien, Sitio } from './casos.ts';
+import {
+  AL_PIE,
+  ALFILER,
+  ALTA,
+  ALTURA,
+  cabe,
+  corrido,
+  CUESTA,
+  DONDE_SE_PARTE,
+  LETRA,
+  letrerosDe,
+  medidaDelRotulo,
+  mirada,
+  OJO,
+  POR_ENCIMA,
+  puntoDe,
+  rotuloDe,
+  rumbo,
+  UNO,
+} from './letreros.ts';
+import type { Letreros } from './letreros.ts';
 
-export interface Estado {
-  /** Cuántas han salido ya, y cuántas de ellas acaban de salir. */
-  readonly salen: number;
-  readonly nuevas: number;
-  readonly mira: 'ojo' | 'nodo-b' | null;
-  /** Por dónde va el reparto de las paredes en el nodo de B, o `null` si el árbol está hecho. */
-  readonly reparto: 'llegan' | 'signos' | 'cortada' | 'lejos' | 'cerca' | null;
-}
-export const REPOSO: Estado = { salen: 10, nuevas: 0, mira: null, reparto: null };
-const EN_CAMINO: Estado = { ...REPOSO, salen: 0 };
+export type { Estado } from './casos.ts';
+export { REPOSO } from './casos.ts';
+export const estadoDelPaso = pasosDe<Estado>(CASOS) satisfies EstadoDelPaso<Estado>;
 
-export const estadoDelPaso = pasosDe({
-  'desde-la-esquina': [
-    { ...EN_CAMINO, mira: 'ojo' },
-    { ...EN_CAMINO, salen: 1, nuevas: 1 },
-    { ...EN_CAMINO, salen: 1, mira: 'nodo-b' },
-    { ...EN_CAMINO, salen: 3, nuevas: 2 },
-    { ...EN_CAMINO, salen: 7, nuevas: 4 },
-    { ...EN_CAMINO, salen: 8, nuevas: 1 },
-    { ...EN_CAMINO, salen: 10, nuevas: 2 },
-  ],
-  'partir-la-e': [
-    { ...EN_CAMINO, reparto: 'llegan' },
-    { ...EN_CAMINO, reparto: 'signos' },
-    { ...EN_CAMINO, reparto: 'cortada' },
-    { ...EN_CAMINO, reparto: 'lejos' },
-    { ...EN_CAMINO, reparto: 'cerca' },
-  ],
-}) satisfies EstadoDelPaso<Estado>;
+/** Un punto de la mesa visto desde arriba, en centímetros. */
+type Planta = readonly [x: number, z: number];
+type Pintura = readonly [Material, number];
 
-/* — Las paredes y el árbol ————————————————————————————————————————————————————— */
+const LADOS = ['delante', 'detras'] as const satisfies readonly Lado[];
+/** El grueso de las mesas, que es la altura a la que se apoya todo. */
+const MESA = 0.35;
 
-type Punto = readonly [x: number, y: number];
-type Quien = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'E2' | 'F2';
+/* — De qué color es cada pared, y de quién es ———————————————————————————————————————————————————————————————— */
 
-interface Trozo {
-  readonly id: Quien;
-  readonly de: Punto;
-  readonly a: Punto;
-  /** Lo que se señala al tocar la pared, y al tocar su letra o su nodo. */
-  readonly pared: string;
-  readonly nodo: string;
-  /** Dónde está su letra en el mapa. */
-  readonly letrero: Punto;
-  /** De quién cuelga en el árbol, y a qué lado. */
-  readonly padre: Quien | null;
-  readonly lado: 'delante' | 'detrás' | null;
-  /** Su sitio en el árbol: a cuánto del centro, y en qué nivel. */
-  readonly en: readonly [x: number, nivel: number];
-}
-/** `E2` y `F2` son los pedazos que quedan al otro lado de la recta de B. */
-export const TROZOS: readonly Trozo[] = [
-  {
-    id: 'A',
-    de: [2, 2],
-    a: [2, 6],
-    pared: 'derecha',
-    nodo: 'raiz',
-    letrero: [1.15, 4],
-    padre: null,
-    lado: null,
-    en: [-5.4, 0],
-  },
-  {
-    id: 'B',
-    de: [2, 6],
-    a: [6, 6],
-    pared: 'derecha',
-    nodo: 'nodo-b',
-    letrero: [4, 5.15],
-    padre: 'A',
-    lado: 'detrás',
-    en: [-2, 1],
-  },
-  {
-    id: 'C',
-    de: [6, 6],
-    a: [6, 2],
-    pared: 'derecha',
-    nodo: 'derecha',
-    letrero: [6.85, 4],
-    padre: 'B',
-    lado: 'detrás',
-    en: [2.6, 2],
-  },
-  {
-    id: 'D',
-    de: [6, 2],
-    a: [2, 2],
-    pared: 'derecha',
-    nodo: 'derecha',
-    letrero: [4, 1.15],
-    padre: 'C',
-    lado: 'detrás',
-    en: [6.6, 3],
-  },
-  {
-    id: 'E',
-    de: [9, 4],
-    a: [11, 6],
-    pared: 'trozo-cerca',
-    nodo: 'trozo-cerca',
-    letrero: [10.75, 4.75],
-    padre: 'C',
-    lado: 'delante',
-    en: [-0.4, 3],
-  },
-  {
-    id: 'E2',
-    de: [11, 6],
-    a: [12, 7],
-    pared: 'trozo-lejos',
-    nodo: 'trozo-lejos',
-    letrero: [10.4, 7.25],
-    padre: 'B',
-    lado: 'delante',
-    en: [-7.6, 2],
-  },
-  {
-    id: 'F2',
-    de: [12, 7],
-    a: [13, 6],
-    pared: 'trozo-lejos',
-    nodo: 'trozo-lejos',
-    letrero: [13.6, 7.25],
-    padre: 'E2',
-    lado: 'detrás',
-    en: [-4.6, 3],
-  },
-  {
-    id: 'F',
-    de: [13, 6],
-    a: [15, 4],
-    pared: 'trozo-cerca',
-    nodo: 'trozo-cerca',
-    letrero: [13.25, 4.75],
-    padre: 'E',
-    lado: 'detrás',
-    en: [2.4, 4],
-  },
-  {
-    id: 'G',
-    de: [15, 4],
-    a: [12, 1],
-    pared: 'torcida',
-    nodo: 'torcida',
-    letrero: [14.35, 1.95],
-    padre: 'F',
-    lado: 'detrás',
-    en: [5, 5],
-  },
-  {
-    id: 'H',
-    de: [12, 1],
-    a: [9, 4],
-    pared: 'torcida',
-    nodo: 'torcida',
-    letrero: [9.65, 1.95],
-    padre: 'G',
-    lado: 'detrás',
-    en: [7.6, 6],
-  },
-];
-/** En qué orden salen con el ojo en (0, 0). */
-export const ORDEN: readonly Quien[] = ['A', 'D', 'C', 'E', 'H', 'G', 'F', 'B', 'E2', 'F2'];
-export const letraDe = (quien: Quien): string => quien.charAt(0);
-const OJO: Punto = [0, 0];
+const COLOR: Readonly<Record<Quien, Pintura>> = {
+  A: ['ceramica', 0.35],
+  B: ['ceramica', -0.45],
+  C: ['ceramica', 0.05],
+  D: ['ceramica', -0.2],
+  E: ['laca', 0.75],
+  E2: ['laca', 0.75],
+  F: ['laca', 0.4],
+  F2: ['laca', 0.4],
+  G: ['laca', 0],
+  H: ['laca', 1],
+};
+const tintaDe = (quien: Quien): Pick<Impreso, 'tinta'> => ({
+  tinta: COLOR[quien][0] === 'laca' ? 'claro' : 'tinta',
+});
 
-const haSalido = (quien: Quien, { salen }: Estado): boolean => ORDEN.indexOf(quien) < salen;
-const acabaDeSalir = (quien: Quien, { salen, nuevas }: Estado): boolean =>
-  haSalido(quien, { ...REPOSO, salen }) && ORDEN.indexOf(quien) >= salen - nuevas;
+/** La pieza que se señala al tocar una pared, y la que se señala al tocar su nodo. */
+const deQueColumna = (quien: Quien): Pieza => {
+  const suya = letraDe(quien);
+  if (suya === 'E') return 'pared-e';
+  return suya === 'A' || suya === 'B' || suya === 'C' || suya === 'D' ? 'cuadrado' : 'rombo';
+};
+const deQueNodo = (quien: Quien): Pieza => (quien === 'A' ? 'raiz' : quien === 'B' ? 'nodo-b' : 'arbol');
 
-/** Si se habla de esa pared: porque acaba de salir o porque se está repartiendo. */
-function seMira(quien: Quien, estado: Estado): boolean {
-  switch (estado.reparto) {
-    case 'llegan':
-      return quien !== 'A';
-    case 'cortada':
-      return quien === 'E' || quien === 'E2';
-    case 'lejos':
-      return quien === 'E2';
-    case 'cerca':
-      return quien === 'E';
-    // Los signos van encima de la recta. No son de ninguna pared.
-    case 'signos':
-    case null:
-      return acabaDeSalir(quien, estado);
-  }
-}
+const luzDe = ({ luces }: Estado, ...cuales: Estado['luces']): number =>
+  cuales.some((uno) => luces.includes(uno)) ? 1 : 0;
+/** En lo grande y en lo que tiene un color que mirar, la luz es poca. */
+const POCA = 0.12;
 
-/* — El mapa ——————————————————————————————————————————————————————————————————— */
-
-const SUELO = 0.4;
-/** Lo que no está todavía se queda dentro del cartón, donde no se ve. */
-const DENTRO = 0.1;
-const UNO = 1.45;
-const MAPA = { izquierda: -22.8, derecha: 2.3, fondo: -9.9, frente: 2.4 };
-const enMapa = ([x, y]: Punto): readonly [x: number, z: number] => [
-  MAPA.izquierda + 1.35 + x * UNO,
-  MAPA.frente - 0.9 - y * UNO,
-];
-const DE_PIE = 1.5;
-const TUMBADA = 0.22;
-
-/** Una pared va de punto a punto y deja un hueco en cada extremo, para que se vea que son ocho. */
-function pared({ id, de, a, pared: pieza }: Trozo, estado: Estado): Solido {
-  const { reparto } = estado;
-  // Mientras no se ha cortado, sus dos pedazos se tocan.
-  const entera = reparto !== null && (letraDe(id) === 'F' || (letraDe(id) === 'E' && !yaSeHaCortado(estado)));
-  const largo = Math.hypot(a[0] - de[0], a[1] - de[1]);
-  const quita = (p: Punto): number => (entera && p[1] === 6 ? 0 : 0.17);
-  const en = (t: number): Punto => [
-    de[0] + (t / largo) * (a[0] - de[0]),
-    de[1] + (t / largo) * (a[1] - de[1]),
-  ];
-  const [desde, hasta] = [quita(de), largo - quita(a)];
-  const [x, z] = enMapa(en((desde + hasta) / 2));
-  const dePie = reparto !== null || haSalido(id, estado);
-  return caja(
-    `pared-${id}`,
-    pieza,
-    [x, SUELO, z],
-    [(hasta - desde) * UNO, dePie ? DE_PIE : TUMBADA, 0.5],
-    'ceramica',
-    {
-      giro: [0, (Math.atan2(a[1] - de[1], a[0] - de[0]) * 180) / Math.PI, 0],
-      luz: seMira(id, estado) ? 1 : 0,
-      aparte: [0, 2.5, 0],
-      turno: 0,
-    },
-  );
-}
-const yaSeHaCortado = ({ reparto }: Estado): boolean => reparto !== 'llegan' && reparto !== 'signos';
-/** Un pedazo de los de arriba no existe hasta que se corta su pared. */
-const existe = (quien: Quien, estado: Estado): boolean =>
-  estado.reparto === null || (quien === 'E2' ? yaSeHaCortado(estado) : quien !== 'F2');
-
-function letrero({ id, nodo, letrero: donde }: Trozo, estado: Estado): Solido {
-  const [x, z] = enMapa(donde);
-  const esta = existe(id, estado);
-  return caja(`letrero-${id}`, nodo, [x, esta ? SUELO : DENTRO, z], [1.9, esta ? 0.18 : 0.1, 1.85], 'papel', {
-    luz: esta && (seMira(id, estado) || (id === 'B' && estado.mira === 'nodo-b')) ? 1 : 0,
-    aparte: [0, 1.2, 0],
-    turno: 0.2,
-    impresos: esta ? [letra(letraDe(id), 1.8, [0, 0], { letra: 'interfaz' })] : [],
-  });
-}
-
-/** Lo que sale en cada punta de E al mirar de qué lado de la recta está. */
-function signo(
+/** Lo que en este momento no está se guarda dentro de la mesa. */
+const guardada = (id: string, pieza: Pieza, [x, z]: Planta, material: Material = 'papel'): Solido =>
+  caja(id, pieza, [x, 0.08, z], [0.2, 0.1, 0.2], material);
+const hilo = (
   id: string,
-  texto: string,
-  [x, z]: readonly [number, number],
-  alto: number,
-  { reparto }: Estado,
-): Solido {
-  const esta = reparto !== null && reparto !== 'llegan';
-  return caja(id, 'pared-e', [x, esta ? alto : DENTRO, z], esta ? [1.3, 0.3, 1.3] : [1, 0.1, 1], 'papel', {
-    luz: reparto === 'signos' ? 1 : 0,
-    impresos: esta ? [letra(texto, 1.7, [0, 0], { letra: 'interfaz' })] : [],
-  });
+  pieza: Pieza,
+  en: V3,
+  hasta: V3,
+  radio: number,
+  [material, tono]: Pintura,
+  mas: Mas = {},
+): Solido => ({ id, pieza, forma: 'hilo', en, hasta, radio, material, tono, ...mas });
+const hiloGuardado = (id: string, pieza: Pieza, [x, z]: Planta, pintura: Pintura = ['cobre', 0]): Solido =>
+  hilo(id, pieza, [x, 0.12, z], [x + 0.05, 0.12, z], 0.02, pintura);
+
+/** Recorrido en el sentido de las agujas del reloj, que es como se escribe el contorno de una hoja. */
+function comoElReloj(puntos: readonly Planta[]): readonly Planta[] {
+  const suma = puntos.reduce((total, [x, z], i) => {
+    const [bx, bz] = puntos[(i + 1) % puntos.length] ?? [x, z];
+    return total + x * bz - bx * z;
+  }, 0);
+  return suma > 0 ? puntos : puntos.toReversed();
+}
+const NADA: readonly Planta[] = [
+  [-0.05, -0.05],
+  [0.05, -0.05],
+  [0.05, 0.05],
+  [-0.05, 0.05],
+];
+
+/* — El mapa ——————————————————————————————————————————————————————————————————————————————————————————————————— */
+
+const MAPA = {
+  x: -25.5,
+  z: -11,
+  ancho: (BORDES.derecha - BORDES.izquierda) * UNO,
+  fondo: (BORDES.arriba - BORDES.abajo) * UNO,
+} as const;
+const CENTRO_DEL_MAPA: Planta = [MAPA.x + MAPA.ancho / 2, MAPA.z + MAPA.fondo / 2];
+const enMapa = ([x, y]: Punto): Planta => [
+  MAPA.x + (x - BORDES.izquierda) * UNO,
+  MAPA.z + (BORDES.arriba - y) * UNO,
+];
+
+const DE_ESPALDAS = 0.7;
+const TUMBADA = 0.26;
+
+function altoDe({ salida, levantadas, espaldas, ojo }: Estado, suya: Pared): number {
+  if (!levantadas.includes(suya.id)) return TUMBADA;
+  return !espaldas && salida.includes(suya.id) && lado(suya, ojo) <= 0 ? DE_ESPALDAS : ALTA;
 }
 
-/** El punto en el que la recta de B cruza a E, clavado con un alfiler que asoma por encima de las paredes. */
-function alfiler({ reparto }: Estado): readonly Solido[] {
-  const [x, z] = enMapa([11, 6]);
-  const esta = reparto === 'cortada';
-  const comun = { pieza: 'pared-e', luz: esta ? 1 : 0, material: 'cobre' } as const;
+/** La pared, el palito que dice cuál es su cara de delante, y su letra, que también está delante. */
+function pared(quien: Quien, estado: Estado, { letras }: Letreros): readonly Solido[] {
+  const pieza = deQueColumna(quien);
+  const suya = estado.paredes.find(({ id }) => id === quien);
+  const [material, tono] = COLOR[quien];
+  if (suya === undefined)
+    return [
+      guardada(`pared-${quien}`, pieza, CENTRO_DEL_MAPA, material),
+      hiloGuardado(`cara-${quien}`, 'cara', CENTRO_DEL_MAPA),
+      guardada(`letra-${quien}`, pieza, CENTRO_DEL_MAPA),
+    ];
+  const { de, a } = suya;
+  // Mientras no se parte, sus dos trozos se tocan y son una sola pared, con una letra entre los dos.
+  const enDos = estado.paredes.filter(({ id }) => letraDe(id) === letraDe(quien)).length > 1;
+  const entera = enDos && !estado.partidas.includes(letraDe(quien));
+  const cruza = (p: Punto): boolean => entera && p[1] === 6;
+  const largo = Math.hypot(a[0] - de[0], a[1] - de[1]);
+  const [desde, hasta] = [cruza(de) ? 0 : 0.14, largo - (cruza(a) ? 0 : 0.14)];
+  const medio = (desde + hasta) / 2 / largo;
+  const [x, z] = enMapa(puntoDe(suya, medio));
+  const luz = luzDe(estado, quien, pieza);
+  const letrero = letras.get(quien);
+  const [px, pz] = letrero === undefined ? [x, z] : enMapa(letrero.pie);
+  const [lx, lz] = letrero === undefined ? [x, z] : enMapa(letrero.en);
   return [
-    {
-      ...comun,
-      id: 'alfiler',
-      forma: 'cilindro',
-      en: [x, esta ? SUELO : DENTRO, z],
-      mide: esta ? [0.24, DE_PIE + 1, 0.24] : [0.2, 0.1, 0.2],
-    },
-    {
-      ...comun,
-      id: 'alfiler-cabeza',
-      forma: 'esfera',
-      en: [x, esta ? SUELO + DE_PIE + 0.8 : DENTRO, z],
-      mide: esta ? [0.9, 0.9, 0.9] : [0.1, 0.1, 0.1],
-    },
+    caja(
+      `pared-${quien}`,
+      pieza,
+      [x, MESA, z],
+      [(hasta - desde) * UNO, altoDe(estado, suya), 0.42],
+      material,
+      {
+        tono,
+        giro: [0, (Math.atan2(a[1] - de[1], a[0] - de[0]) * 180) / Math.PI, 0],
+        luz: POCA * luz,
+        aparte: [0, 2.2, 0],
+        turno: 0.1,
+      },
+    ),
+    letrero !== undefined
+      ? hilo(`cara-${quien}`, 'cara', [px, MESA + 0.2, pz], [lx, MESA + 0.2, lz], 0.1, ['cobre', 0], {
+          luz: luzDe(estado, 'cara'),
+          aparte: [0, 2.2, 0],
+          turno: 0.2,
+        })
+      : hiloGuardado(`cara-${quien}`, 'cara', [lx, lz]),
+    letrero !== undefined
+      ? caja(`letra-${quien}`, pieza, [lx, MESA + 0.06, lz], [LETRA[0], 0.24, LETRA[1]], 'papel', {
+          luz,
+          impresos: [letra(letraDe(quien), 1.54)],
+          aparte: [0, 2.2, 0],
+          turno: 0.2,
+        })
+      : guardada(`letra-${quien}`, pieza, [lx, lz]),
   ];
 }
 
-function mapa(estado: Estado): readonly Solido[] {
-  const { izquierda, derecha, fondo, frente } = MAPA;
-  const { mira, reparto } = estado;
-  const [ancho, medio] = [derecha - izquierda, (izquierda + derecha) / 2];
-  const [ojoX, ojoZ] = enMapa(OJO);
-  const [, corteZ] = enMapa([0, 6]);
-  const centroZ = (fondo + frente) / 2;
-  const saleB = acabaDeSalir('B', estado);
+/** Las dos mitades del trozo de suelo que le toca al nodo que corta, y su recta. */
+function suelo(estado: Estado): readonly Solido[] {
+  const { corte, arbol } = estado;
+  const suya = sitiosDe(arbol).find(({ nodo }) => nodo.pared.id === corte)?.nodo.pared;
+  const region = suya === undefined ? [] : regionDe(arbol, suya.id);
+  const [cx, cz] = CENTRO_DEL_MAPA;
+  const mitad = (que: Lado): Solido => {
+    const puntos = suya === undefined ? [] : recortar(region, suya, que);
+    const hay = puntos.length > 2;
+    const [material, tono]: Pintura = que === 'delante' ? ['papel', -0.2] : ['carton', -0.45];
+    return {
+      id: `suelo-${que}`,
+      pieza: que,
+      forma: 'hoja',
+      en: [cx, hay ? MESA : 0.1, cz],
+      grosor: 0.06,
+      material,
+      tono,
+      luz: POCA * luzDe(estado, que) + (estado.hueco?.lado === que ? 0.25 : 0),
+      hoja: {
+        contorno: hay
+          ? comoElReloj(
+              puntos.map((punto): Planta => {
+                const [x, z] = enMapa(punto);
+                return [x - cx, z - cz];
+              }),
+            )
+          : NADA,
+      },
+      aparte: [0, 0.4, 0],
+      turno: 0,
+    };
+  };
+  // Los dos puntos en los que la recta sale de ese trozo de suelo.
+  const enLaRecta =
+    suya === undefined ? [] : recortar(region, suya, 'delante').filter((p) => lado(suya, p) === 0);
+  const [uno, otro] = [enLaRecta.at(0), enLaRecta.at(-1)];
+  const luz = luzDe(estado, 'corte');
+  const recta = (): Solido => {
+    if (uno === undefined || otro === undefined) return hiloGuardado('recta', 'corte', CENTRO_DEL_MAPA);
+    const [[x0, z0], [x1, z1]] = [enMapa(uno), enMapa(otro)];
+    return hilo('recta', 'corte', [x0, MESA + 0.14, z0], [x1, MESA + 0.14, z1], 0.13, ['cobre', 0], {
+      luz,
+      aparte: [0, 1.1, 0],
+      turno: 0.2,
+    });
+  };
+  return [...LADOS.map(mitad), recta()];
+}
+
+/** El ojo, mirando hacia donde mira, con las dos rayas entre las que cae la imagen y, si lo hay, un rayo. */
+function ojo(estado: Estado, { rotulo }: Letreros): readonly Solido[] {
+  const pieza = 'ojo';
+  const { ojo: aqui, hacia, rayo } = estado;
+  const [x, z] = enMapa(aqui);
+  const luz = luzDe(estado, pieza);
+  const donde = rotuloDe(estado);
+  const [ancho, fondo] = medidaDelRotulo(donde);
+  const [rx, rz] = enMapa(rotulo);
+  const [ux, uy] = rumbo(hacia);
+  const junto: Mas = { aparte: [0, 2.2, 0], turno: 0.2 };
+  const [porLaIzquierda, porLaDerecha] = mirada(estado);
+  const vista = (id: string, punta: Punto): Solido => {
+    const [fx, fz] = enMapa(punta);
+    return hilo(id, pieza, [x, MESA + 0.6, z], [fx, MESA + 0.16, fz], 0.06, ['resina', 0], junto);
+  };
+  const golpes =
+    rayo === null ? [] : golpesDe(estado.paredes, aqui, rayo.hacia).filter(({ a }) => a <= rayo.llega);
+  const elRayo = (): Solido => {
+    if (rayo === null) return hiloGuardado('rayo', pieza, [x, z], ['oro', 0]);
+    const largo = Math.hypot(rayo.hacia[0] - aqui[0], rayo.hacia[1] - aqui[1]);
+    const d: Punto = [(rayo.hacia[0] - aqui[0]) / largo, (rayo.hacia[1] - aqui[1]) / largo];
+    const [fx, fz] = enMapa(corrido(aqui, d, Math.min(rayo.llega, cabe(aqui, d))));
+    return hilo('rayo', pieza, [x, MESA + POR_ENCIMA, z], [fx, MESA + POR_ENCIMA, fz], 0.12, ['oro', 0], {
+      luz: 0.6,
+    });
+  };
   return [
-    caja('mesa-del-mapa', 'mapa', [medio, 0, centroZ], [ancho, SUELO, frente - fondo], 'carton', {
-      impresos: [letra('(0, 0)', 1.3, [ojoX + 3 - medio, ojoZ + 0.1 - centroZ], { letra: 'interfaz' })],
-    }),
-    ...TROZOS.flatMap((trozo) => [pared(trozo, estado), letrero(trozo, estado)]),
-    caja('recta-de-b', 'corte', [medio, SUELO, corteZ], [ancho, 0.14, 0.2], 'cobre', {
-      luz: mira === 'nodo-b' || reparto === 'signos' || saleB ? 1 : 0,
-      aparte: [0, 1.2, 0],
-      turno: 0.4,
-    }),
-    ...alfiler(estado),
-    signo('signo-menos', '−', enMapa([9.05, 4.05]), SUELO + DE_PIE, estado),
-    signo('signo-mas', '+', enMapa([12, 7.05]), SUELO + DE_PIE, estado),
     {
       id: 'ojo',
-      pieza: 'ojo',
+      pieza,
       forma: 'esfera',
-      en: [ojoX, SUELO, ojoZ],
-      mide: [1.8, 1.8, 1.8],
+      en: [x, MESA, z],
+      mide: [OJO, OJO, OJO],
       material: 'papel',
-      luz: mira === 'ojo' ? 1 : 0,
+      tono: 0.3,
+      luz: 0.5 * luz,
+      ...junto,
     },
     {
       id: 'pupila',
-      pieza: 'ojo',
+      pieza,
       forma: 'esfera',
-      en: [ojoX + 0.5, SUELO + 0.75, ojoZ - 0.05],
-      mide: [0.95, 0.95, 0.95],
+      en: [x + 0.42 * ux, MESA + 0.55, z - 0.42 * uy],
+      mide: [0.72, 0.72, 0.72],
       material: 'resina',
+      ...junto,
     },
+    vista('vista-izquierda', porLaIzquierda),
+    vista('vista-derecha', porLaDerecha),
+    enCuesta(
+      caja('ojo-donde', pieza, [rx, MESA + AL_PIE, rz], [ancho, 0.16, fondo], 'papel', {
+        luz,
+        impresos: [letra(donde, 1.03)],
+        ...junto,
+      }),
+      CUESTA,
+    ),
+    elRayo(),
+    ...[0, 1, 2, 3].map((i): Solido => {
+      const golpe = golpes[i];
+      if (golpe === undefined) return guardada(`golpe-${String(i)}`, pieza, [x, z], 'oro');
+      const [gx, gz] = enMapa(golpe.en);
+      return {
+        id: `golpe-${String(i)}`,
+        pieza,
+        forma: 'caja',
+        en: [gx, MESA + POR_ENCIMA - 0.3, gz],
+        mide: [0.62, 0.6, 0.62],
+        material: 'oro',
+        luz: 0.6,
+      };
+    }),
   ];
 }
 
-/* — El árbol —————————————————————————————————————————————————————————————————— */
-
-const ARBOL = { x: 12.9, ancho: 20.2, primero: -8.6, nivel: 2.62 };
-const FICHA = [2.6, 0.7, 2] as const;
-const DELANTE_DE_B = 'E2';
-const DETRAS_DE_B = 'C';
-const sitioDe = (quien: Quien): V3 => {
-  const [x, nivel] = TROZOS.find(({ id }) => id === quien)?.en ?? [0, 0];
-  return [ARBOL.x + x, SUELO, ARBOL.primero + nivel * ARBOL.nivel];
-};
-
-/** Mientras se reparte solo están A y B, y a cada lado de B, el pedazo de E que le ha tocado. */
-function dondeEsta(quien: Quien, { reparto }: Estado): V3 | null {
-  if (reparto === null || quien === 'A' || quien === 'B') return sitioDe(quien);
-  if (quien === 'E2' && (reparto === 'lejos' || reparto === 'cerca')) return sitioDe(DELANTE_DE_B);
-  if (quien === 'E' && reparto === 'cerca') return sitioDe(DETRAS_DE_B);
-  return null;
+/** Lo que da la cuenta en las dos puntas de E, y el sitio por el que se parte. */
+function puntasDeE(estado: Estado): readonly Solido[] {
+  const pieza = 'pared-e';
+  const { signos, alfiler } = estado;
+  /** Un poste encima de la punta, para que se vea de cuál es el número. */
+  const signo = (id: string, sitio: Punto, texto: string): Solido => {
+    const [x, z] = enMapa(sitio);
+    return signos
+      ? caja(id, pieza, [x, MESA, z], [texto.length * 0.7 + 0.5, ALTA + 0.2, 1.35], 'cobre', {
+          tono: 0.35,
+          luz: luzDe(estado, 'cuenta'),
+          impresos: [letra(texto, 1.2)],
+        })
+      : guardada(id, pieza, [x, z], 'cobre');
+  };
+  const [x, z] = enMapa(DONDE_SE_PARTE);
+  return [
+    signo('signo-de-abajo', [9, 4], '−8'),
+    signo('signo-de-arriba', [12, 7], '4'),
+    alfiler
+      ? {
+          id: 'alfiler',
+          pieza,
+          forma: 'cilindro',
+          en: [x, MESA, z],
+          mide: [0.22, ALFILER - 0.35, 0.22],
+          material: 'cobre',
+          luz: 0.6,
+        }
+      : {
+          id: 'alfiler',
+          pieza,
+          forma: 'cilindro',
+          en: [x, 0.08, z],
+          mide: [0.1, 0.1, 0.1],
+          material: 'cobre',
+        },
+    alfiler
+      ? {
+          id: 'alfiler-cabeza',
+          pieza,
+          forma: 'esfera',
+          en: [x, MESA + ALFILER - 0.7, z],
+          mide: [0.7, 0.7, 0.7],
+          material: 'cobre',
+          luz: 0.6,
+        }
+      : {
+          id: 'alfiler-cabeza',
+          pieza,
+          forma: 'esfera',
+          en: [x, 0.08, z],
+          mide: [0.1, 0.1, 0.1],
+          material: 'cobre',
+        },
+  ];
 }
 
-function nodo({ id, nodo: pieza }: Trozo, estado: Estado): Solido {
-  const donde = dondeEsta(id, estado);
-  const [x, y, z] = donde ?? [sitioDe(id)[0], DENTRO, sitioDe(id)[2]];
-  return caja(`nodo-${id}`, pieza, [x, y, z], donde === null ? [1, 0.1, 1] : FICHA, 'papel', {
-    luz: donde !== null && (seMira(id, estado) || (id === 'B' && estado.mira === 'nodo-b')) ? 1 : 0,
-    aparte: [0, 1.5, 0],
-    turno: 0.2,
-    impresos: donde === null ? [] : [letra(letraDe(id), 1.74, [0, 0], { letra: 'interfaz' })],
-  });
+const mapa = (estado: Estado, letreros = letrerosDe(estado)): readonly Solido[] => [
+  caja(
+    'mesa-del-mapa',
+    'mapa',
+    [CENTRO_DEL_MAPA[0], 0, CENTRO_DEL_MAPA[1]],
+    [MAPA.ancho, MESA, MAPA.fondo],
+    'carton',
+    { tono: 0.05, luz: POCA * luzDe(estado, 'mapa'), turno: 0 },
+  ),
+  ...suelo(estado),
+  ...QUIENES.flatMap((quien) => pared(quien, estado, letreros)),
+  ...ojo(estado, letreros),
+  ...puntasDeE(estado),
+];
+
+/* — La imagen ————————————————————————————————————————————————————————————————————————————————————————————————— */
+
+const PUNTO = 0.056;
+const IMAGEN = {
+  x: MAPA.x + 0.35 + (COLUMNAS * PUNTO) / 2,
+  z: 6.3,
+  ancho: COLUMNAS * PUNTO,
+  alto: 2 * MEDIA_IMAGEN * PUNTO,
+  /** Lo que mide el marco de atrás adelante. */
+  fondo: 8.2,
+} as const;
+
+/** El hueco que ocupa una pared en la imagen, recortado por arriba y por abajo donde no cabe. */
+function trapecio({ desde, hasta, altos: [uno, otro] }: Mancha): readonly Planta[] {
+  const x = (columna: number): number => (columna - COLUMNAS / 2) * PUNTO;
+  const corta = (uno - MEDIA_IMAGEN) * (otro - MEDIA_IMAGEN) < 0;
+  const columna = desde + ((MEDIA_IMAGEN - uno) / (otro - uno)) * (hasta - desde);
+  const enMedio: readonly Planta[] = corta ? [[x(columna), -MEDIA_IMAGEN * PUNTO]] : [];
+  const arriba: readonly Planta[] = [
+    [x(desde), -Math.min(uno, MEDIA_IMAGEN) * PUNTO],
+    ...enMedio,
+    [x(hasta), -Math.min(otro, MEDIA_IMAGEN) * PUNTO],
+  ];
+  return comoElReloj([...arriba, ...arriba.map(([a, z]): Planta => [a, -z]).toReversed()]);
 }
 
-/** Cada rama va de un nodo a uno de los suyos. Las dos de B llevan escrito de qué lado son. */
-function ramas(estado: Estado): readonly Solido[] {
-  return TROZOS.flatMap(({ id, padre, lado }): readonly Solido[] => {
-    if (padre === null) return [];
-    const [x0, , z0] = sitioDe(padre);
-    const [x1, , z1] = sitioDe(id);
-    const deB = padre === 'B';
-    // Las de B están desde el principio: son los dos montones que se van a llenar.
-    const esta = estado.reparto === null || id === 'B' || deB;
-    const pieza = !deB ? 'arbol' : lado === 'delante' ? 'delante' : 'detras';
-    const y = esta ? SUELO + 0.3 : DENTRO + 0.05;
-    return [
-      {
-        id: `rama-${id}`,
-        pieza,
-        forma: 'hilo',
-        en: [x0, y, z0],
-        hasta: esta ? [x1, y, z1] : [x0 + 0.01, y, z0],
-        radio: esta ? 0.17 : 0.02,
-        arco: 0,
-        material: deB ? 'cobre' : 'aluminio',
+/** La columna de la letra: en medio o, si se lo tapa algo pintado después, en medio de lo más ancho que le queda a la vista. */
+function dondeVaLaLetra({ desde, hasta }: Mancha, despues: readonly Mancha[]): number | null {
+  const [MEDIA_LETRA, CABE] = [9, 24];
+  const libres: { desde: number; hasta: number }[] = [];
+  for (let columna = desde; columna < hasta; columna += 1) {
+    if (despues.some((otra) => otra.desde <= columna && columna < otra.hasta)) continue;
+    const ultimo = libres.at(-1);
+    if (ultimo?.hasta === columna) ultimo.hasta += 1;
+    else libres.push({ desde: columna, hasta: columna + 1 });
+  }
+  const enMedio = (desde + hasta) / 2;
+  if (
+    hasta - desde >= CABE &&
+    libres.some((l) => l.desde <= enMedio - MEDIA_LETRA && enMedio + MEDIA_LETRA <= l.hasta)
+  )
+    return enMedio;
+  const [ancho] = libres.toSorted((uno, otro) => otro.hasta - otro.desde - (uno.hasta - uno.desde));
+  return ancho === undefined || ancho.hasta - ancho.desde < CABE ? null : (ancho.desde + ancho.hasta) / 2;
+}
+
+function imagen(estado: Estado): readonly Solido[] {
+  const pieza = 'pantalla';
+  const { x, z, ancho, alto, fondo } = IMAGEN;
+  const { manchas } = estado;
+  const luz = luzDe(estado, pieza);
+  const mitad = (id: string, corre: number, material: Material, tono: number): Solido =>
+    caja(id, pieza, [x, MESA, z + corre], [ancho, 0.05, alto / 2], material, { tono, turno: 0 });
+  // Lo que queda a la derecha de la imagen, con el mismo borde por todas partes.
+  const cancho = MAPA.ancho - ancho - 3 * 0.35;
+  const cx = x + ancho / 2 + 0.35 + cancho / 2;
+  const pintada = (id: string, cual: number, [material, tono]: Pintura): Solido => {
+    const mancha = manchas[cual];
+    const comun = { id, pieza, forma: 'hoja', material, tono } as const;
+    if (mancha === undefined)
+      return { ...comun, en: [x, 0.1, z], grosor: 0.05, hoja: { contorno: NADA }, turno: 0 };
+    const columna = dondeVaLaLetra(mancha, manchas.slice(cual + 1));
+    return {
+      ...comun,
+      en: [x, MESA + 0.06 + 0.04 * cual, z],
+      grosor: 0.04,
+      luz: POCA * luzDe(estado, mancha.quien),
+      hoja: {
+        contorno: trapecio(mancha),
+        impresos:
+          columna === null
+            ? []
+            : [
+                letra(
+                  letraDe(mancha.quien),
+                  1.4,
+                  [(columna - COLUMNAS / 2) * PUNTO, 0],
+                  tintaDe(mancha.quien),
+                ),
+              ],
       },
+      aparte: [0, 0.5 + 0.4 * cual, 0],
+      turno: 0.1,
+    };
+  };
+  /** La segunda parte de una pared que asoma por los dos lados de otra. */
+  const otra = manchas.findIndex(({ quien }, i) => manchas.findIndex((uno) => uno.quien === quien) < i);
+  return [
+    caja('pantalla', pieza, [CENTRO_DEL_MAPA[0], 0, z], [MAPA.ancho, MESA, fondo], 'plastico', {
+      tono: 0.3,
+      luz: POCA * luz,
+      turno: 0,
+    }),
+    mitad('imagen-techo', -alto / 4, 'plastico', -0.4),
+    mitad('imagen-suelo', alto / 4, 'resina', 0),
+    // Cada pared, encima de las que se han pintado antes. Al despiezar se separan en ese mismo orden.
+    ...QUIENES.map((quien) =>
+      pintada(
+        `mancha-${quien}`,
+        manchas.findIndex((uno) => uno.quien === quien),
+        COLOR[quien],
+      ),
+    ),
+    pintada('mancha-otra', otra, COLOR[manchas[otra]?.quien ?? 'F']),
+    caja('columnas', pieza, [cx, MESA, z], [cancho, 0.25, alto], 'papel', {
+      luz: 0.5 * luz,
+      impresos: [
+        letra('columnas', 1.12, [0, -2.05]),
+        letra('pintadas', 1.12, [0, -0.55]),
+        letra(String(columnasDe(manchas)), 2.1, [0, 1.55]),
+      ],
+      turno: 0,
+    }),
+  ];
+}
+
+/* — El árbol —————————————————————————————————————————————————————————————————————————————————————————————————— */
+
+/** La mesa llega hasta debajo de la cuenta, para que al mirar el árbol se vea también la que se está haciendo. */
+const ARBOL = { x: 11.1, z: -0.3, ancho: 21, fondo: 21.4, primero: -9.55, nivel: 2.3, paso: 2 } as const;
+
+/**
+ * Dónde va cada nodo: su nivel, y en qué columna. Las columnas siguen el árbol de izquierda a derecha, con lo de delante de
+ * cada nodo a su izquierda y lo de detrás a su derecha.
+ */
+function enElArbol(sitios: readonly Sitio[]): ReadonlyMap<Quien, Planta> {
+  const orden: Quien[] = [];
+  const bajar = (nodo: Sitio['nodo'] | null): void => {
+    if (nodo === null) return;
+    bajar(nodo.delante);
+    orden.push(nodo.pared.id);
+    bajar(nodo.detras);
+  };
+  bajar(sitios[0]?.nodo ?? null);
+  return new Map(
+    sitios.map(({ nodo: { pared: suya }, camino }) => [
+      suya.id,
+      [
+        ARBOL.x + (orden.indexOf(suya.id) - (orden.length - 1) / 2) * ARBOL.paso,
+        ARBOL.primero + camino.length * ARBOL.nivel,
+      ],
+    ]),
+  );
+}
+
+const NODO = { ancho: 2, fondo: 1.62 } as const;
+const [SIN_MIRAR, ESPERA, YA_ESTA] = [0.55, 1.5, 0.24];
+/** Las ramas pasan por debajo de la cara de los nodos, también de los que ya están hundidos. */
+const RAMA = 0.11;
+
+/** La letra de la pared y, si se ha hecho la cuenta, su signo. */
+function nodo(quien: Quien, donde: Planta | undefined, estado: Estado): Solido {
+  const pieza = deQueNodo(quien);
+  const { cuentas, salida: salen, saltados, puestos } = estado;
+  if (donde === undefined || !puestos.includes(quien))
+    return guardada(`nodo-${quien}`, pieza, donde ?? [ARBOL.x, ARBOL.z], COLOR[quien][0]);
+  const [x, z] = donde;
+  const da = cuentas.get(quien);
+  const signo = da === undefined ? '' : da > 0 ? '+' : da < 0 ? '−' : '0';
+  const alto = salen.includes(quien) ? YA_ESTA : da === undefined ? SIN_MIRAR : ESPERA;
+  const seSalta = saltados.includes(quien);
+  const [material, tono]: Pintura = seSalta ? ['plastico', 0.2] : COLOR[quien];
+  const tinta: Pick<Impreso, 'tinta'> = seSalta ? { tinta: 'claro' } : tintaDe(quien);
+  return caja(
+    `nodo-${quien}`,
+    pieza,
+    [x, MESA, z],
+    [NODO.ancho, seSalta ? YA_ESTA : alto, NODO.fondo],
+    material,
+    {
+      tono,
+      luz: 0.5 * luzDe(estado, quien, pieza),
+      impresos:
+        signo === ''
+          ? [letra(letraDe(quien), 1.54, [0, 0], tinta)]
+          : [letra(letraDe(quien), 1.54, [-0.46, 0], tinta), letra(signo, 1.54, [0.48, 0], tinta)],
+      aparte: [0, 1.2, 0],
+      turno: 0.3,
+    },
+  );
+}
+
+const PINTURA_DE: Readonly<Record<Lado, Pintura>> = { delante: ['papel', 0.4], detras: ['resina', 0] };
+
+/** Las dos ramas de un nodo. La que no lleva a otro acaba en una baldosa, que es un trozo de suelo sin paredes. */
+function ramas({ nodo: suyo }: Sitio, donde: ReadonlyMap<Quien, Planta>, estado: Estado): readonly Solido[] {
+  const quien = suyo.pared.id;
+  const [x, z] = donde.get(quien) ?? [ARBOL.x, ARBOL.z];
+  const puesto = estado.puestos.includes(quien);
+  return LADOS.flatMap((que): readonly Solido[] => {
+    const signo = que === 'delante' ? -1 : 1;
+    const hijo = suyo[que];
+    const [hx, hz] =
+      hijo === null ? [x + 0.72 * signo, z + 1.5] : (donde.get(hijo.pared.id) ?? [x, z + ARBOL.nivel]);
+    const suelta = hijo === null && puesto;
+    const baldosa = `vacio-${quien}-${que}`;
+    const encontrada = estado.hueco?.de === quien && estado.hueco.lado === que;
+    return [
+      puesto
+        ? hilo(
+            `rama-${quien}-${que}`,
+            que,
+            [x + 0.45 * signo, MESA + RAMA, z + NODO.fondo / 2 - 0.1],
+            [hx, MESA + RAMA, hz - (hijo === null ? 0 : NODO.fondo / 2 - 0.1)],
+            0.1,
+            PINTURA_DE[que],
+            { luz: luzDe(estado, que), aparte: [0, 0.6, 0], turno: 0.3 },
+          )
+        : hiloGuardado(`rama-${quien}-${que}`, que, [x, z], PINTURA_DE[que]),
+      suelta
+        ? caja(baldosa, 'vacio', [hx, MESA, hz], [0.78, encontrada ? 0.7 : 0.26, 0.62], 'papel', {
+            tono: 0.1,
+            luz: encontrada ? 1 : 0.6 * luzDe(estado, 'vacio'),
+            aparte: [0, 0.6, 0],
+            turno: 0.3,
+          })
+        : guardada(baldosa, 'vacio', [x, z]),
     ];
   });
 }
 
+/** De qué se hacen los letreros y los montones de cada lado: lo de delante, claro, y lo de detrás, oscuro. */
+const FONDO: Readonly<Record<Lado, { readonly material: Material; readonly tinta: 'tinta' | 'claro' }>> = {
+  delante: { material: 'papel', tinta: 'tinta' },
+  detras: { material: 'resina', tinta: 'claro' },
+};
+
 function arbol(estado: Estado): readonly Solido[] {
-  const { x, ancho, primero, nivel } = ARBOL;
-  const [bX, , bZ] = sitioDe('B');
-  const mas: Mas = { aparte: [0, 1.5, 0], turno: 0.4 };
-  const lado = (id: string, pieza: string, texto: string, corre: number, mide: number): Solido =>
-    caja(id, pieza, [bX + corre, SUELO, bZ], [mide, 0.12, 1.8], 'papel', {
-      ...mas,
-      impresos: [letra(texto, 1.4, [0, 0], { letra: 'interfaz' })],
+  const sitios = sitiosDe(estado.arbol);
+  const donde = enElArbol(sitios);
+  const { x, z, ancho, fondo } = ARBOL;
+  const [bx, bz] = donde.get('B') ?? [x, z];
+  // Los dos letreros van a los lados de B, y solo en el árbol en el que caben.
+  const caben = donde.has('E2') && estado.puestos.includes('B');
+  const letrero = (que: Lado, texto: string, [corre, baja]: Planta): Solido => {
+    const { material, tinta } = FONDO[que];
+    if (!caben) return guardada(`letrero-${que}`, que, [x, z], material);
+    const mide: V3 = [texto.length * 0.88 + 0.1, 0.12, 1.4];
+    return caja(`letrero-${que}`, que, [bx + corre, MESA, bz + baja], mide, material, {
+      luz: 0.5 * luzDe(estado, que),
+      impresos: [letra(texto, 1.46, [0, 0], { tinta })],
+      aparte: [0, 1.5, 0],
+      turno: 0.3,
     });
+  };
+  /** Las paredes que ya se han repartido a un lado y todavía no tienen nodo. */
+  const monton = (que: Lado): Solido => {
+    const { material, tinta } = FONDO[que];
+    const suyo = estado.montones.find(({ lado: cual }) => cual === que);
+    const padre = sitios.find(({ nodo: { pared: suya } }) => suya.id === suyo?.de);
+    const hijo = padre?.nodo[que];
+    const sitio = hijo === null || hijo === undefined ? undefined : donde.get(hijo.pared.id);
+    if (suyo === undefined || sitio === undefined) return guardada(`monton-${que}`, que, [x, z], material);
+    const texto = suyo.paredes.map(letraDe).join(' ');
+    const mide = Math.max(1.8, texto.length * 0.82 + 0.7);
+    // Empieza donde irá su primer nodo, si no se sale por la derecha.
+    const desde = Math.min(sitio[0] - NODO.ancho / 2, x + ancho / 2 - 0.3 - mide);
+    return caja(`monton-${que}`, que, [desde + mide / 2, MESA, sitio[1]], [mide, 0.5, NODO.fondo], material, {
+      luz: 0.5 * luzDe(estado, que),
+      impresos: texto === '' ? [] : [letra(texto, 1.36, [0, 0], { tinta })],
+    });
+  };
   return [
-    caja('mesa-del-arbol', 'arbol', [x, 0, primero + 3 * nivel], [ancho, SUELO, 6 * nivel + 2.6], 'carton'),
-    ...ramas(estado),
-    lado('lado-delante', 'delante', 'delante', -4.6, 5.2),
-    lado('lado-detras', 'detras', 'detrás', 4.2, 4.6),
-    ...TROZOS.map((trozo) => nodo(trozo, estado)),
+    caja('mesa-del-arbol', 'arbol', [x, 0, z], [ancho, MESA, fondo], 'carton', {
+      tono: 0.05,
+      luz: POCA * luzDe(estado, 'arbol'),
+      turno: 0,
+    }),
+    letrero('delante', 'delante', [-4.25, 0.25]),
+    letrero('detras', 'detrás', [4.5, -0.1]),
+    ...LADOS.map(monton),
+    ...QUIENES.flatMap((quien): readonly Solido[] => {
+      const sitio = sitios.find(({ nodo: { pared: suya } }) => suya.id === quien);
+      const suyas =
+        sitio === undefined
+          ? LADOS.flatMap((que) => [
+              hiloGuardado(`rama-${quien}-${que}`, que, [x, z], PINTURA_DE[que]),
+              guardada(`vacio-${quien}-${que}`, 'vacio', [x, z]),
+            ])
+          : ramas(sitio, donde, estado);
+      return [...suyas, nodo(quien, donde.get(quien), estado)];
+    }),
   ];
 }
 
-/* — En qué orden salen —————————————————————————————————————————————————————————— */
+/* — La cuenta y lo que sale ——————————————————————————————————————————————————————————————————————————————————— */
+
+const cuenta = (estado: Estado): Solido => {
+  const { tira } = estado;
+  return caja('cuenta', 'cuenta', [ARBOL.x, MESA, 8.45], [ARBOL.ancho - 0.7, 0.14, 3.2], 'papel', {
+    luz: 0.35 * luzDe(estado, 'cuenta'),
+    impresos: tira.map((texto, i) => letra(texto, 1.05, [0, tira.length === 1 ? 0 : 1.5 * (i - 0.5)])),
+    turno: 0,
+  });
+};
+
+const SALIDA = { x: 24.1, z: -0.3, ancho: 3.8, fondo: 21.4, primero: -8.05, paso: 1.92 } as const;
 
 function salida(estado: Estado): readonly Solido[] {
-  const { izquierda, derecha } = MAPA;
-  const [desde, hasta] = [MAPA.frente + 0.5, ARBOL.primero + 6 * ARBOL.nivel + 1.3];
-  const [medio, z] = [(izquierda + derecha) / 2, (desde + hasta) / 2];
-  const paso = 2.42;
+  const pieza = 'salida';
+  const { x, z, ancho, fondo, primero, paso } = SALIDA;
   return [
-    caja('mesa-de-salida', 'ojo', [medio, 0, z], [derecha - izquierda, SUELO, hasta - desde], 'carton', {
-      impresos: [
-        letra('más cerca', 1.7, [-7.8, 1.6], { letra: 'interfaz' }),
-        letra('más lejos', 1.7, [7.9, 1.6], { letra: 'interfaz' }),
-      ],
+    caja('mesa-de-salida', pieza, [x, 0, z], [ancho, MESA, fondo], 'plastico', {
+      tono: 0.3,
+      luz: POCA * luzDe(estado, pieza),
+      turno: 0,
     }),
-    ...ORDEN.flatMap((quien, i): readonly Solido[] => {
-      const esta = haSalido(quien, estado);
-      const x = medio + (i - (ORDEN.length - 1) / 2) * paso;
-      const pieza = quien === 'B' ? 'corte' : (TROZOS.find(({ id }) => id === quien)?.nodo ?? 'ojo');
-      return [
-        caja(`hueco-${String(i)}`, 'ojo', [x, SUELO, z - 0.95], [2.2, 0.06, 2.3], 'carton', { tono: -0.25 }),
-        caja(
-          `sale-${quien}`,
-          pieza,
-          [x, esta ? SUELO + 0.06 : DENTRO, z - 0.95],
-          esta ? [2, 0.6, 2.1] : [1, 0.1, 1],
-          'papel',
-          {
-            luz: acabaDeSalir(quien, estado) ? 1 : 0,
-            aparte: [0, 1.5, 0],
-            turno: 0.6,
-            impresos: esta ? [letra(letraDe(quien), 1.74, [0, 0], { letra: 'interfaz' })] : [],
-          },
-        ),
-      ];
+    // Aparte de la mesa, para que al separar las piezas suba con las fichas y no se quede debajo de la primera. Y en
+    // negro: sobre el gris de la mesa la letra se leía mal, y según el paso salía clara u oscura.
+    caja('titulo-de-salida', pieza, [x, MESA, z - 9.85], [3.64, 0.05, 1.4], 'resina', {
+      luz: POCA * luzDe(estado, pieza),
+      impresos: [letra('sale', 1.5, [0, 0], { tinta: 'claro' })],
+      aparte: [0, 1.1, 0],
+      turno: 0.4,
+    }),
+    {
+      ...caja('huecos', pieza, [x, MESA, primero], [3.1, 0.04, 1.68], 'resina', { turno: 0 }),
+      copias: { cuantas: [1, 1, QUIENES.length], paso: [0, 0, paso] },
+    },
+    ...QUIENES.map((_, i): Solido => {
+      const quien = estado.salida[i];
+      const id = `sale-${String(i)}`;
+      const en: Planta = [x, primero + i * paso];
+      if (quien === undefined) return guardada(id, pieza, en);
+      const suya = estado.paredes.find(({ id: cual }) => cual === quien);
+      // Entre paréntesis, como en el programa, las que dan la espalda al ojo.
+      const deEspaldas = suya !== undefined && lado(suya, estado.ojo) <= 0;
+      const [material, tono] = COLOR[quien];
+      return caja(id, pieza, [en[0], MESA + 0.04, en[1]], [2.95, 0.5, 1.55], material, {
+        tono,
+        luz: 0.5 * luzDe(estado, quien),
+        impresos: [letra(deEspaldas ? `(${letraDe(quien)})` : letraDe(quien), 1.45, [0, 0], tintaDe(quien))],
+        aparte: [0, 1.1, 0],
+        turno: 0.4,
+      });
     }),
   ];
 }
 
-const solidos = (estado: Estado): readonly Solido[] => [...mapa(estado), ...arbol(estado), ...salida(estado)];
+const solidosDe = (estado: Estado): readonly Solido[] => [
+  ...mapa(estado),
+  ...imagen(estado),
+  ...arbol(estado),
+  cuenta(estado),
+  ...salida(estado),
+];
 
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
-const POSE = conCamara(solidos(REPOSO), { grados: -10, altura: 50 }).pose;
+const POSE = conCamara(solidosDe(REPOSO), { grados: -6, altura: ALTURA }).pose;
 
-export const montaje = (estado: Estado): Montaje => ({ metros: 1e-2, pose: POSE, solidos: solidos(estado) });
+export const montaje = (estado: Estado): Montaje => ({
+  metros: 0.01,
+  pose: POSE,
+  solidos: solidosDe(estado),
+});

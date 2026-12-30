@@ -24,7 +24,7 @@ const EN_EL_PERFIL: Readonly<Record<string, number>> = {
 
 /** Lo que se espera, en milisegundos, a que la hoja que lleva hasta la tecla acabe de pasar. */
 const PARA_LLEGAR = 4000;
-/** Donde no hay tarjeta gráfica que valga, la tecla pasa la página: el descenso está grabado a la vuelta. */
+/** Donde no hay tarjeta gráfica que valga, la tecla pasa la página: a la vuelta empieza el mismo viaje, por escrito. */
 const DESCENSO = '#descenso';
 /** Lo que ya tiene su tecla: con el foco en un enlace o en un botón, el espacio es suyo. */
 const CON_SU_TECLA = 'a:not([data-a-la-tecla]), button:not([data-intro])';
@@ -121,16 +121,19 @@ function atenderAire(aire: HTMLElement, pase: Pase): void {
   );
 }
 
-/** La lámina grabada de lo que pasa en ese segundo. */
-function laminaDe(segundo: number): string {
-  const cerca = PARADAS.toSorted((a, b) => Math.abs(a.t - segundo) - Math.abs(b.t - segundo))[0];
-  return cerca === undefined || cerca.id === PARADAS[0]?.id ? DESCENSO : `${DESCENSO}-${cerca.id}`;
+/** Dónde se cuenta lo que pasa en ese segundo. Más cerca de la tecla que de los chips, a la vuelta; si no, donde lleve su parada. */
+function dondeSeCuenta(segundo: number): string {
+  const deLejos = ({ t }: { readonly t: number }): number => Math.abs(t - segundo);
+  const cerca = PARADAS.toSorted((a, b) => deLejos(a) - deLejos(b))[0];
+  if (cerca === undefined || deLejos(cerca) > segundo) return DESCENSO;
+  const suya = document.querySelector<HTMLAnchorElement>(`.paginas [data-etapa="${cerca.id}"]`);
+  return suya?.href ?? DESCENSO;
 }
 
 function atenderPerfil(perfil: HTMLElement, pase: Pase): void {
   const fin = Number(perfil.getAttribute('aria-valuemax') ?? 0);
   const ir = async (segundo: number, enElPerfil: boolean): Promise<void> => {
-    if (!(await pase.irA(segundo, enElPerfil))) location.hash = laminaDe(segundo);
+    if (!(await pase.irA(segundo, enElPerfil))) location.assign(dondeSeCuenta(segundo));
   };
   const llevar = ({ clientX }: PointerEvent): void => {
     const { left, width } = perfil.getBoundingClientRect();

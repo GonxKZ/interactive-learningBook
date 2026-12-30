@@ -10,8 +10,8 @@ import { registro } from '#ui/laboratorio/registro.ts';
 import { cargarVista } from '#ui/laboratorio/vistas.ts';
 import { sePrueba } from './afectadas.ts';
 
-/** Con el principio de cada historia basta: lo escrito se nombra desde los primeros pasos. */
-const PASOS = 12;
+/** Basta con el principio de cada historia. En la de la pila, lo escrito no se nombra hasta pasado el paso 12. */
+const PASOS = 30;
 const PLAZO = 240_000;
 
 const simuladores: readonly IdMotor[] = [
@@ -38,7 +38,10 @@ function cambiando(
     );
 }
 
-/** El signo solo, a los dos lados de lo que hay, pegado a una palabra y dentro de un texto entre comillas. */
+/**
+ * El signo solo, a los dos lados de lo que hay, pegado a una palabra y dentro de un texto entre comillas. Ahí va también
+ * con una barra delante, que en muchos lenguajes lo convierte en otra cosa.
+ */
 function conSignos(texto: string): readonly string[] {
   // El acento grave rompe tanto el código como la prosa. Los otros dos, solo la prosa.
   const signos = { '`': 3, '*': 1, '[': 1 };
@@ -46,6 +49,7 @@ function conSignos(texto: string): readonly string[] {
     ...[signo, `${signo}${texto}`, `${texto}${signo}`],
     ...cambiando(texto, PALABRAS, cuantos, (palabra) => `${palabra}${signo}`),
     ...cambiando(texto, PALABRAS, cuantos, () => `"a${signo}b"`),
+    ...cambiando(texto, PALABRAS, cuantos, () => `"a\\${signo}b"`),
     ...cambiando(
       texto,
       ENTRE_COMILLAS,

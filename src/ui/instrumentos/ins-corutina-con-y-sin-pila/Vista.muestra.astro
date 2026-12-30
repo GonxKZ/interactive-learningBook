@@ -1,0 +1,12 @@
+---
+/** Las escenas de las corutinas, cada una como sale en el capítulo. */
+import { mesaDeLasCorutinas } from '#dominio/instrumentos/ins-corutina-con-y-sin-pila/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-corutina-con-y-sin-pila">
+  <h2 id="muestra-ins-corutina-con-y-sin-pila">Parar con una pila y sin ella</h2>
+  {mesaDeLasCorutinas.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLasCorutinas.ficha.id} escena={id} />
+  ))}
+</section>

@@ -1,0 +1,115 @@
+{
+  "id": "recoleccion-concurrente/registro",
+  "titulo": "Lo que apunta la JVM",
+  "archivos": [
+    "Cache.java"
+  ],
+  "pasos": [
+    {
+      "id": "completa",
+      "titulo": "Una recogida completa",
+      "orden": "javac Cache.java && java -XX:+UseParallelGC -Xmx256m -Xlog:gc:file=r:uptime Cache 450000 > n; grep -m 1 Full r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pause Full (Ergonomics)"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "g1",
+      "titulo": "G1, del principio al fin de un marcado",
+      "orden": "javac Cache.java && java -XX:+UseG1GC -Xmx256m -Xlog:gc:file=r:uptime Cache 900000 > n; sed '/Concurrent Start/,$!d;/Mark Cycle [0-9]/q' r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pause Remark"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "g1-lleno",
+      "titulo": "G1 cuando no le queda sitio",
+      "orden": "javac Cache.java && java -XX:+UseG1GC -Xmx256m -Xlog:gc:file=r:uptime Cache 900000 > n; grep -m 1 -B 2 Full r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pause Full"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "shenandoah",
+      "titulo": "Un ciclo de Shenandoah",
+      "orden": "javac Cache.java && java -XX:+UseShenandoahGC -Xmx256m -Xlog:gc:file=r:uptime Cache 450000 > n; grep \"GC(4)\" r | grep -E \"Pause|marking \\(|evacuation|update references|cleanup\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pause Final Update Refs"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "shenandoah-lleno",
+      "titulo": "Shenandoah cuando no llega",
+      "orden": "javac Cache.java && java -XX:+UseShenandoahGC -XX:+UnlockExperimentalVMOptions -XX:-ShenandoahPacing -Xmx256m -Xlog:gc:file=r:uptime Cache 900000 > n; grep -m 1 -B 1 \"Pause Degenerated\" r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pause Degenerated"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "zgc",
+      "titulo": "ZGC, hasta que alguien espera",
+      "orden": "javac Cache.java && java -XX:+UseZGC -XX:+ZGenerational -Xmx256m -Xlog:gc:file=r:uptime Cache 900000 > n; awk '/s$/; /Allocation Stall \\(main\\)/ { ya = 1 } ya && /->/ { exit }' r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Allocation Stall (main)"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "zgc-holgura",
+      "titulo": "ZGC, con menos páginas vivas",
+      "orden": "javac Cache.java && for vivas in 900000 600000 300000; do java -XX:+UseZGC -XX:+ZGenerational -Xmx256m -Xlog:gc:file=r:none Cache $vivas > n; echo \"$vivas páginas: $(grep -c \"Allocation Stall (main)\" r) esperas, $(cat n)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "300000 páginas: 0 esperas"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

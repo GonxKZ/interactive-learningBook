@@ -1,0 +1,334 @@
+/* Tres montones con una tapa encima, y los trece enanos. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .frenos-calculos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .frenos-calculos > span {
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .frenos-calculos > [data-elegido] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .frenos-calculos > button,
+  .frenos-hilos > button {
+    box-sizing: border-box;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 1px;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .frenos-calculos > button[aria-pressed='true'],
+  .frenos-hilos > button[aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .frenos-calculos > button:enabled,
+  .frenos-hilos > button:enabled {
+    cursor: pointer;
+  }
+
+  .frenos-ancho {
+    flex: none;
+  }
+
+  /* — Los montones ——————————————————————————————————————————————————————————————— */
+
+  .frenos-montones,
+  .frenos-banco {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4rem 5rem;
+    column-gap: 0.5rem;
+  }
+
+  @container vista (width >= 27rem) {
+    .frenos-montones,
+    .frenos-banco {
+      grid-template-columns: minmax(0, 1fr) 6rem 6rem;
+    }
+  }
+
+  /* Encima queda el sitio de lo que dice la tapa cuando está arriba del todo. */
+  .frenos-banco {
+    position: relative;
+    grid-column: 1 / -1;
+    block-size: 6.25rem;
+    margin-block-start: 1.375rem;
+    border-block-end: 2px solid var(--tinta);
+  }
+
+  .frenos-tapa {
+    position: absolute;
+    inset-block-end: var(--alto);
+    inset-inline: 0;
+    block-size: 4px;
+    background: var(--tinta);
+    font-style: normal;
+  }
+
+  .frenos-tapa > b {
+    position: absolute;
+    inset-block-end: 5px;
+    inset-inline-end: 0;
+    font-family: var(--letra-codigo);
+    font-size: 0.875rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .frenos-monton {
+    display: flex;
+    gap: 1px;
+    align-items: end;
+    justify-content: center;
+    min-block-size: 0;
+    block-size: 100%;
+  }
+
+  .frenos-monton > i {
+    box-sizing: border-box;
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: var(--alto);
+    border: 1px solid var(--tinta);
+    border-block-end: 0;
+    background: var(--papel-elevado);
+  }
+
+  /* Un trozo por hilo, todos igual de anchos. */
+  .frenos-monton[data-freno='cuentas'] {
+    justify-content: start;
+  }
+
+  .frenos-monton[data-freno='cuentas'] > i {
+    inline-size: calc(100% / var(--caben) - 1px);
+    background: var(--acento-suave);
+  }
+
+  .frenos-monton > i[data-sitio] {
+    block-size: 0.375rem;
+    border: 0;
+    border-inline-end: 1px solid var(--linea-firme);
+    background: none;
+  }
+
+  .frenos-monton[data-freno='lineas'] > i {
+    background: repeating-linear-gradient(var(--papel-elevado) 0 3px, var(--linea-firme) 3px 4px);
+  }
+
+  /* Los eslabones de la cadena. */
+  .frenos-monton[data-freno='cadena'] > i {
+    inline-size: 1rem;
+    border: 0;
+    background: radial-gradient(circle, transparent 3px, var(--tinta) 3.5px 5px, transparent 5.5px) 50% 100% /
+      12px 9px repeat-y;
+  }
+
+  .frenos-rotulo {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    min-block-size: 1.875rem;
+    padding-block-start: 0.125rem;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  /* Donde empieza su montón, que con un hilo está pegado a la izquierda. */
+  .frenos-rotulo[data-freno='cuentas'] {
+    justify-items: start;
+  }
+
+  .frenos-rotulo > small {
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+  }
+
+  .frenos-rotulo > b {
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    font-weight: inherit;
+  }
+
+  .frenos-rotulo[data-manda] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Los hilos y la memoria ————————————————————————————————————————————————————— */
+
+  .frenos-hilos {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 2.75rem;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.25;
+  }
+
+  .frenos-hilos > p {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .frenos-hilos b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .frenos-hilos small {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+  }
+
+  .frenos-hilos > button {
+    flex: none;
+    padding-inline: 0.5rem;
+  }
+
+  /* — Los trece ————————————————————————————————————————————————————————————————— */
+
+  .frenos-enanos {
+    display: grid;
+    row-gap: 0.25rem;
+  }
+
+  .frenos-enanos > div {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  @container vista (width >= 27rem) {
+    .frenos-enanos > div {
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+    }
+  }
+
+  .frenos-enano {
+    display: grid;
+    box-sizing: border-box;
+    place-items: center;
+    min-block-size: 1.625rem;
+    border: 1px solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    line-height: 1;
+  }
+
+  .frenos-enano > b {
+    padding: 1px 3px;
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    font-weight: inherit;
+  }
+
+  .frenos-enano[data-freno='cuentas'] {
+    background: var(--acento-suave);
+  }
+
+  .frenos-enano[data-freno='ancho'] {
+    background: repeating-linear-gradient(var(--papel-elevado) 0 3px, var(--linea-firme) 3px 4px);
+  }
+
+  .frenos-enano[data-freno='latencia'] {
+    background: radial-gradient(circle, var(--tinta-secundaria) 1px, transparent 1.5px) 0 0 / 5px 5px;
+  }
+
+  /* La mitad de cada cosa. */
+  .frenos-enano[data-freno='cuentas'][data-tambien='ancho'] {
+    background:
+      linear-gradient(90deg, var(--acento-suave) 50%, transparent 50%),
+      repeating-linear-gradient(var(--papel-elevado) 0 3px, var(--linea-firme) 3px 4px);
+  }
+
+  .frenos-enano:is([data-freno='depende'], [data-freno='no-se-sabe']) {
+    border-style: dashed;
+  }
+
+  .frenos-enano[data-freno='nada'] {
+    background: var(--tinta);
+  }
+
+  .frenos-enano[data-suyo] {
+    outline: 3px solid var(--acento);
+    outline-offset: -1px;
+  }
+
+  .frenos-enano[data-suyo] > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .frenos-enanos > p {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.625rem;
+    font-family: var(--letra-interfaz);
+    font-size: var(--letra-chica);
+    line-height: 1.4;
+  }
+
+  .frenos-enanos > p > span {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .frenos-enanos > p i {
+    inline-size: 1rem;
+    min-block-size: 0.75rem;
+  }
+
+  /* Con la letra al doble, de dos en dos, y lo demás no encoge más. */
+  @container vista (max-width: 12rem) {
+    .frenos-calculos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .frenos-montones {
+      min-inline-size: 15rem;
+    }
+
+    .frenos-hilos {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .frenos-hilos > p > * {
+      min-block-size: 2lh;
+    }
+
+    .frenos-enanos > div {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .frenos-monton > i,
+    .frenos-enano {
+      forced-color-adjust: none;
+    }
+  }
+}

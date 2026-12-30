@@ -181,7 +181,9 @@ Para los campos en los que habrá negativos está `sint32`, que antes de escribi
 
 <Salida ejemplo="serializacion/varint" paso="negativos" />
 
-El 64 ha pasado de uno a dos bytes, y es lo que cuesta. En un campo que nunca será negativo no conviene.
+El 64 ha pasado de uno a dos bytes, y es lo que cuesta. En un campo que nunca será negativo no conviene. Aquí se escribe el mismo número de las dos maneras. Prueba con uno positivo, y con el más negativo que quepa:
+
+<Instrumento id="ins-codificar-varint" escena="menos-dos" />
 
 Cambiar después un campo de `int32` a `sint32` es peor que no haberlo pensado. El tipo de cable es el mismo, así que el programa nuevo lee los mensajes viejos sin protestar, y donde ponía un 5 entiende un −3.
 

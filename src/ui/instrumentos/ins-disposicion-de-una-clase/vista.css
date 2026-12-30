@@ -1,0 +1,242 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .clase {
+    /* Lo que mide un dedo y el margen que lo separa de la fila de al lado. */
+    --byte: calc(1.5rem + 2px);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e2);
+    font-size: var(--letra-de-dato);
+  }
+
+  .clase :is(code, small) {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  .clase code {
+    font-family: var(--letra-codigo);
+  }
+
+  .clase small {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .clase b {
+    font-weight: inherit;
+  }
+
+  /* — La clase escrita ———————————————————————————————————————————————————————————— */
+
+  .clase-escrita {
+    display: grid;
+    gap: 2px;
+    line-height: 1.5rem;
+  }
+
+  .clase-linea {
+    display: flex;
+    gap: var(--e1);
+    align-items: center;
+    border-inline-start: 3px solid transparent;
+  }
+
+  /* El compilador ya ha pasado por ella. */
+  .clase-linea[data-colocada] {
+    border-inline-start-color: var(--acento);
+  }
+
+  /* La flecha que sube la línea, con el puesto que tiene ahora. */
+  .clase-sube {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.75rem;
+    min-block-size: var(--dedo);
+    font-size: var(--letra-chica);
+  }
+
+  .clase-sube > i {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    background: var(--linea-firme);
+    clip-path: polygon(50% 0, 100% 60%, 65% 60%, 65% 100%, 35% 100%, 35% 60%, 0 60%);
+  }
+
+  .clase-sube[data-se-toca] > i {
+    background: var(--acento);
+  }
+
+  .clase-tipo {
+    min-inline-size: var(--dedo);
+  }
+
+  /* Lo que se puede poner delante espera a la derecha, fuera del código. */
+  .clase-delante {
+    box-sizing: border-box;
+    margin-inline-start: auto;
+    padding-inline: 3px;
+    border: var(--trazo) dashed var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    line-height: calc(1.5rem - 2 * var(--trazo));
+    white-space: nowrap;
+  }
+
+  .clase-delante[data-puesto] {
+    margin-inline-start: 0;
+    border-style: solid;
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    color: var(--tinta);
+    font-size: 0.75rem;
+  }
+
+  .clase-tipo[data-se-toca] {
+    text-decoration: underline 1px;
+    text-underline-offset: 2px;
+  }
+
+  .clase-tipo > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Un objeto ————————————————————————————————————————————————————————————————————— */
+
+  .clase-medida {
+    display: flex;
+    gap: var(--e3);
+    align-items: baseline;
+    justify-content: space-between;
+    line-height: 1.5rem;
+  }
+
+  .clase-medida > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .clase-medida > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .clase-memoria {
+    display: grid;
+    grid-auto-rows: var(--byte);
+    grid-template-columns: 1.25rem repeat(8, minmax(0, 1fr));
+    align-content: start;
+    /* Sitio para todos aunque los cambien por `double`. Si creciera, movería lo que hay detrás. */
+    min-block-size: calc(var(--filas) * var(--byte));
+  }
+
+  .clase-memoria > small {
+    grid-column: 1;
+    align-self: center;
+    font-family: var(--letra-codigo);
+  }
+
+  /* Los ocho bytes de una fila, aunque todavía no haya nada en ellos. */
+  .clase-fila {
+    grid-column: 2 / -1;
+    margin: 1px;
+    border-inline-end: var(--trazo) solid var(--linea);
+    background: repeating-linear-gradient(90deg, var(--linea) 0 1px, transparent 1px 12.5%);
+  }
+
+  .clase-memoria > [data-pieza] {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    margin: 1px;
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  .clase-bloque {
+    border: 1.5px solid var(--acento);
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .clase-hueco {
+    border: var(--trazo) dashed var(--linea-firme);
+    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, var(--papel-elevado) 1px 5px);
+    font-family: var(--letra-codigo);
+  }
+
+  .clase-hueco > b {
+    padding-inline: 3px;
+    background: var(--papel-elevado);
+  }
+
+  /* — Lo que no está en el objeto —————————————————————————————————————————————————— */
+
+  .clase-aparte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--e2);
+    align-items: center;
+    min-block-size: calc(var(--dedo) + 2px);
+  }
+
+  .clase-aparte > small {
+    min-inline-size: 5.75rem;
+  }
+
+  .clase-suelta {
+    box-sizing: border-box;
+    padding-inline: var(--e1);
+    border: var(--trazo) solid var(--linea-firme);
+    font-size: 0.75rem;
+    line-height: calc(1.5rem - 2 * var(--trazo));
+  }
+
+  /* En un teléfono caben cuatro filas. La quinta solo hace falta con cinco `double`, y entonces crece. */
+  @container vista (17rem <= width < 22rem) {
+    .clase-memoria {
+      min-block-size: calc(min(var(--filas), 4) * var(--byte));
+    }
+  }
+
+  /* En media hoja, el atributo y su miembro caben justos en un renglón. */
+  @container vista (width < 17rem) {
+    .clase-escrita,
+    .clase-delante[data-puesto] {
+      font-size: var(--letra-chica);
+    }
+
+    .clase-linea {
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .clase-sube {
+      min-inline-size: 1.5rem;
+    }
+
+    .clase-delante {
+      padding-inline: 2px;
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .clase-linea {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .clase-memoria > small,
+    .clase-memoria > [data-pieza] {
+      font-size: 0.5625rem;
+    }
+
+    .clase-medida {
+      flex-wrap: wrap;
+    }
+  }
+}

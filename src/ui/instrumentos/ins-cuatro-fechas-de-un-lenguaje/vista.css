@@ -1,0 +1,261 @@
+@import '../formas/formas.css';
+
+/*
+ * A la izquierda, los hilos; a la derecha, la tabla. Los dos miden sus renglones con lo mismo, así que cada hilo acaba en su
+ * ficha. Las columnas son las mismas en la cabecera y en las fichas.
+ */
+@layer componentes {
+  .trenza {
+    --fila: 1.75rem;
+    /* Cada fecha, lo que mide un dedo: su título es el botón que ordena por ella. */
+    --columnas: minmax(max-content, 1fr) repeat(4, minmax(44px, 0.6fr));
+
+    display: grid;
+    grid-template-columns: minmax(3rem, 0.42fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 0.25rem;
+    font-family: var(--letra-interfaz);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trenza-cabecera,
+  .trenza-ficha {
+    display: grid;
+    grid-template-columns: var(--columnas);
+    align-items: center;
+  }
+
+  /* — La cabecera: cada columna es el botón que ordena por ella ————————————————————— */
+
+  .trenza-cabecera {
+    grid-column: 2;
+    min-block-size: 44px;
+    border-block-end: 1.5px solid var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.1;
+  }
+
+  .trenza-cabecera > .trenza-nombre {
+    display: flex;
+    align-items: center;
+    min-block-size: 24px;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .trenza-columna {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    margin: 0;
+    /* Sin este margen, dos títulos seguidos se leen como uno. */
+    padding: 0 0.3em;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  button.trenza-columna {
+    cursor: pointer;
+    text-decoration: underline dotted 1px var(--tinta-secundaria);
+    text-underline-offset: 0.25em;
+  }
+
+  .trenza-columna[data-marca='ahora'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+    text-decoration: none;
+  }
+
+  /* — Las fichas —————————————————————————————————————————————————————————————————— */
+
+  .trenza-fichas {
+    grid-column: 2;
+  }
+
+  .trenza-ficha {
+    box-sizing: border-box;
+    block-size: var(--fila);
+    border-block-end: 1px solid var(--linea);
+  }
+
+  .trenza-ficha > .trenza-nombre {
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+  }
+
+  .trenza-fecha {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    box-sizing: border-box;
+    font-family: var(--letra-codigo);
+  }
+
+  .trenza-fecha[data-marca='antes'] {
+    background: var(--papel-hundido);
+  }
+
+  .trenza-fecha[data-marca='ahora'] {
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .trenza-fecha[data-falta] {
+    font-weight: normal;
+  }
+
+  .trenza-fecha[data-falta='no-se-sabe'] {
+    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 6px);
+  }
+
+  /* — Los hilos ——————————————————————————————————————————————————————————————————— */
+
+  .trenza-hilos {
+    position: relative;
+    grid-row: 1 / 3;
+    grid-column: 1;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+
+  .trenza-cuenta {
+    display: grid;
+    place-content: center;
+    grid-auto-flow: column;
+    gap: 0.1875rem;
+    border-block-end: 1.5px solid transparent;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .trenza-cuenta > b {
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: 0.875rem;
+  }
+
+  .trenza-hilos > svg {
+    inline-size: 100%;
+    block-size: calc(var(--fichas) * var(--fila));
+    overflow: visible;
+  }
+
+  .trenza-hilos path {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1px;
+    stroke-dasharray: 2 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .trenza-hilos path[data-vale] {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.75px;
+    stroke-dasharray: none;
+  }
+
+  .trenza-cruce {
+    position: absolute;
+    inset-block-end: calc((var(--fichas) - var(--y)) * var(--fila));
+    inset-inline-start: calc(var(--x) * 100%);
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: 1.5px solid var(--papel-elevado);
+    border-radius: 50%;
+    background: var(--acento);
+    translate: -50% 50%;
+  }
+
+  .trenza-leyenda {
+    display: flex;
+    gap: var(--e4);
+    justify-content: end;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  @container vista (max-width: 28.99rem) {
+    .formas:has(> .trenza) {
+      gap: var(--e1);
+    }
+
+    .trenza {
+      --fila: 1.5625rem;
+      --columnas: minmax(max-content, 1fr) repeat(4, 44px);
+
+      grid-template-columns: minmax(2rem, 1fr) max-content;
+      font-size: 0.75rem;
+    }
+
+    .trenza-cabecera,
+    .trenza-cuenta {
+      font-size: 0.6875rem;
+    }
+
+    .trenza-cuenta {
+      grid-auto-flow: row;
+      gap: 0;
+      justify-items: center;
+      line-height: 1.1;
+    }
+
+    .trenza-ficha > .trenza-nombre {
+      padding-inline-end: 0.25rem;
+    }
+  }
+
+  /*
+   * Con la letra al doble en un teléfono, el nombre va encima de sus fechas y los títulos de las columnas, de pie. Así cada
+   * año sigue debajo de su título.
+   */
+  @container vista (max-width: 12rem) {
+    .trenza {
+      --fila: 2.25rem;
+      --columnas: repeat(4, minmax(44px, 1fr));
+
+      grid-template-columns: minmax(0.5rem, 1fr) minmax(0, max-content);
+      font-size: 0.5625rem;
+    }
+
+    .trenza-cabecera,
+    .trenza-cuenta {
+      font-size: 0.5rem;
+    }
+
+    .trenza-cuenta {
+      visibility: hidden;
+    }
+
+    .trenza-cabecera > .trenza-nombre {
+      grid-column: 1 / -1;
+    }
+
+    .trenza-columna {
+      writing-mode: vertical-rl;
+      max-inline-size: 5.5em;
+      padding-inline: 0.1875rem;
+    }
+
+    .trenza-ficha {
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .trenza-ficha > .trenza-nombre {
+      grid-column: 1 / -1;
+    }
+
+    .trenza-leyenda {
+      gap: var(--e2);
+      font-size: 0.5rem;
+    }
+  }
+}

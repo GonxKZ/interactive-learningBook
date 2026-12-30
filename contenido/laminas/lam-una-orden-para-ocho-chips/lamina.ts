@@ -311,6 +311,32 @@ const lamina: Lamina = {
         },
       ],
     },
+    {
+      id: 'dos-mal',
+      titulo: 'Dos bits cambiados a la vez',
+      pasos: [
+        {
+          pieza: 'quinto-chip',
+          texto:
+            'Esta vez se han vaciado los dos vasos llenos de la H. En vez de `48` llega `00`, que en C quiere decir que el texto se ha acabado.',
+        },
+        {
+          pieza: 'noveno-chip',
+          texto:
+            'El controlador repite la cuenta y le sale un 7. Pero el bit 7 lo ha traído el primer chip, y está bien. Con dos cambiados, la cuenta no señala a ninguno de los dos.',
+        },
+        {
+          pieza: 'noveno-chip',
+          texto:
+            'Uno de los ocho bits del noveno está puesto para que, contándolos todos, los unos de un viaje sean pares. Eran 20 y han llegado 18. Con un solo fallo serían impares, así que han sido dos.',
+        },
+        {
+          pieza: 'controlador',
+          texto:
+            'Como no sabe cuáles son, no puede arreglarlos. Lo que hace es avisar, y el ordenador se para en vez de seguir con una letra que no es.',
+        },
+      ],
+    },
   ],
 };
 

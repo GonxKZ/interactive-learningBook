@@ -287,7 +287,7 @@ const lamina: Lamina = {
         {
           pieza: 'bancos',
           texto:
-            'Cinco golpes de reloj después de la nuestra llega otra petición, para el banco 5. Se pone a abrir su fila mientras el 3 abre la nuestra.',
+            'Cinco golpes de reloj después de la nuestra, que es lo menos que hay que esperar, sale otra orden, para el banco 5. Se pone a abrir su fila mientras el 3 abre la nuestra.',
         },
         {
           pieza: 'regla',

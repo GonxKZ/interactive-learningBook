@@ -57,7 +57,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Al bajar, lo que haya se queda',
         parrafos: [
-          'Se cierran todos a la vez, estén como estén. Si baja antes de que los vasos se hayan rellenado, a medias se quedan.',
+          'La tensión tarda también en irse, y se cierran en el mismo orden, el último un poco después que el primero. Cada uno se queda como esté, así que si la línea baja antes de que se hayan rellenado, a medias se quedan.',
         ],
       },
     ],
@@ -101,7 +101,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se cruza en los dos sentidos',
         parrafos: [
-          'Si el vaso está más alto que el cable, el nivel baja en el vaso, y si está más bajo, [sube](caso:guardaba-un-cero). El camino no sabe de unos ni de ceros. Junta dos sitios y se queda abierto hasta que se igualan, y cuando después el cable suba o baje del todo, por él volverá a llenarse o a vaciarse el vaso.',
+          'Si el vaso está más alto que el cable, el nivel baja en el vaso, y si está más bajo, [sube](caso:guardaba-un-cero). El camino no sabe de unos ni de ceros. Junta dos sitios mientras la [puerta](puerta) esté alta. Lo primero que hacen es igualarse, y cuando después el cable suba o baje del todo, por ese mismo camino volverá a llenarse o a vaciarse el vaso.',
         ],
       },
       {

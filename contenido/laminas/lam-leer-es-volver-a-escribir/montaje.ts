@@ -286,6 +286,8 @@ const [CON_UNO, CON_CERO] = [seIgualan(LLENO), seIgualan(0)];
 /** Hasta dónde ha llegado el cable cuando ya se puede leer: al 90 % o al 10 %. */
 const CASI = 0.9 * LLENO;
 const POCO = 0.1 * LLENO;
+/** Lo que pierde en 64 milésimas de segundo un vaso de los que peor aguantan. Es un ejemplo, y con él uno lleno llega. */
+const SE_ESCAPA = 0.65;
 
 const CERRADO = { linea: MITAD, referencia: MITAD, abierto: false, hora: null, ocho: [LLENO, 0] } as const;
 const REPUESTO: Estado = {
@@ -370,6 +372,29 @@ const PASOS = {
     {
       ...REPUESTO,
       ocurre: ['vaso', 'amplificador', 'los-ocho'],
+      vaso: 0,
+      linea: 0,
+      referencia: LLENO,
+      decide: 0,
+      esElDel8: true,
+    },
+  ],
+  'cerrar-pronto': [
+    {
+      ocurre: ['interruptor', 'vaso'],
+      vaso: CASI,
+      linea: CASI,
+      referencia: POCO,
+      abierto: false,
+      decide: 1,
+      hora: 13.75,
+      ocho: [CASI, POCO],
+      esElDel8: true,
+    },
+    { ...CERRADO, ocurre: ['vaso', 'los-ocho'], vaso: CASI - SE_ESCAPA, ocho: [1.15, 0.1], esElDel8: true },
+    {
+      ...REPUESTO,
+      ocurre: ['amplificador', 'vaso', 'los-ocho'],
       vaso: 0,
       linea: 0,
       referencia: LLENO,

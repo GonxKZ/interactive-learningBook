@@ -22,7 +22,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con ocho bancos no hay que esperar a uno',
         parrafos: [
-          'Un banco solo puede tener una fila abierta, y mientras la abre no sirve para otra cosa. Teniendo ocho, [cuando uno está abriendo, otro ya puede empezar con la suya](caso:otro-banco), y el segundo dato llega 6,25 nanosegundos después del primero. En el mismo banco llegaría 48,75 después, porque habría que dejar que la fila abierta acabara de reponerse, que son 35, y luego cerrarla, 13,75.',
+          'Un banco solo puede tener una fila abierta, y mientras la abre no sirve para otra cosa. Teniendo ocho, [cuando uno está abriendo, otro ya puede empezar con la suya](caso:otro-banco). Solo hay que dejar pasar cinco golpes de reloj, 6,25 nanosegundos, un plazo que pone la norma para que el chip no abra demasiadas filas seguidas.{salp §5.3, p. 7} En el mismo banco serían 48,75, porque habría que dejar que la fila abierta acabara de reponerse, que son 35, y luego cerrarla, 13,75.',
         ],
       },
       {
@@ -42,9 +42,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: '40\u202f960 cables en vez de 268 millones',
+        titulo: 'Por qué no es cuadrada',
         parrafos: [
-          'Es lo que se gana poniendo un cable por fila y otro por columna, 32\u202f768 + 8192, en lugar de uno por bit. A cambio, un bit no se puede tocar solo, porque el cable de su [fila](fila) es también el de otros 8191.',
+          'Con un cable por fila y otro por columna hacen falta 32\u202f768 + 8192, que son 40\u202f960. Una cuadrícula de 16\u202f384 por 16\u202f384 guardaría lo mismo con 32\u202f768, pero al abrir una [fila](fila) se moverían el doble de bits para llevarse los mismos 64. Mover de más no hay quien lo evite, porque el cable de una fila es el de todas sus celdas, y aquí se ha preferido que sean 8192.',
         ],
       },
       {
@@ -132,9 +132,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'De cada 128 bits se lee uno',
+        titulo: 'Con filas de 64 bits harían falta cuatro millones',
         parrafos: [
-          'Los otros siete chips están abriendo su fila 7935 al mismo tiempo, así que entre todos mueven 8 × 8192 = 65\u202f536 bits, 8 KB, para que se lean 64 bytes.',
+          'De los 8192 se leen 64, y dan ganas de hacer las filas de ese tamaño para no mover los demás. Pero entonces serían 268\u202f435\u202f456 / 64 = 4\u202f194\u202f304 en cada banco, y cada una necesita su cable y su salida en el [descodificador](descodificador). Se ha preferido mover de más y contar con que [el siguiente lo aproveche](caso:ya-abierta).',
         ],
       },
       {
@@ -156,7 +156,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuánto es un poco',
         parrafos: [
-          'Tan poco que durante años no importó, porque cada celda se rellena antes de 64 milésimas de segundo y en ese tiempo una fila normal se abre unas cuantas veces. A un programa que solo se dedique a eso le da tiempo a [más de un millón](caso:martillear), una cada 50 nanosegundos.',
+          'Lo que pierde una celda cada vez es tan poco que durante años no importó, porque se rellena antes de 64 milésimas de segundo y en ese tiempo una fila normal se abre unas cuantas veces. A un programa que solo se dedique a eso le da tiempo a [más de un millón](caso:martillear), una cada 50 nanosegundos.',
           'En 2014 se probaron 129 módulos y en 110 aparecieron errores. En el más delicado bastaron 139\u202f000.{rowhammer resumen y §6.2, pp. 1 y 7}',
         ],
       },
@@ -169,7 +169,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El remedio se echa a suertes',
         parrafos: [
-          'Refrescarlo todo más a menudo funciona, pero le quita tiempo a quien quiere leer. En el mismo artículo proponen que, al cerrar una fila, el controlador [rellene de vez en cuando a las de al lado](caso:con-remedio), al azar y con muy poca probabilidad.{rowhammer §8.2, p. 11} No hay que llevar la cuenta de nada, porque a una fila que se abre diez veces casi nunca le toca, y a una que se abre cien mil le toca unas cien.',
+          'Refrescarlo todo más a menudo funciona, pero le quita tiempo a quien quiere leer. En el mismo artículo proponen que una de cada mil veces que cierre una fila, escogida al azar, el controlador [rellene también una de las de al lado](caso:con-remedio).{rowhammer §8.2, p. 11} Así no hay que llevar la cuenta de nada. Con una fila que se abre diez veces casi nunca se rellena a las de al lado, y con una que se abre cien mil les toca unas cien veces entre las dos.',
         ],
       },
       {

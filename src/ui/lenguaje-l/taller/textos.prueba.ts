@@ -23,13 +23,13 @@ describe('lo que ha cambiado en una etapa', () => {
   });
 });
 
-describe('si ha cambiado una etapa que no está abierta', () => {
+describe('si ha cambiado lo que se ve de una etapa que no está abierta', () => {
   it.each([
     [0, 0, 0, 'igual'],
     [2, 2, 1, 'cambia'],
     [0, 3, 0, 'cambia'],
-    [1, 1, 0, 'cambia otra'],
-    [6, 4, 0, 'cambian otras'],
+    [1, 1, 0, 'igual'],
+    [6, 4, 0, 'igual'],
   ])('entran %i y salen %i, con %i a la vista: «%s»', (entran, salen, seVen, dicho) => {
     expect(decirSiCambia(cambio(entran, salen), seVen)).toBe(dicho);
   });

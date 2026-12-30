@@ -125,7 +125,7 @@ describe('lo que se dice de un cambio al lado del trozo elegido', () => {
       />,
     );
     // Las fichas de `n * n` son las mismas: las nuevas están en los tipos y en la llamada. En el árbol cambia su tipo.
-    expect(letras(html)).toMatch(/Fichas n \* n cambian otras Árbol .* cambia $/u);
+    expect(letras(html)).toMatch(/Fichas n \* n igual Árbol .* cambia $/u);
   });
 });
 
@@ -187,7 +187,7 @@ describe('lo que se lee debajo del programa', () => {
 
   it('con un programa del lector, dice lo que ha escrito o dónde mirar', () => {
     expect(trasHacer('viento', [escribir('viento', '+ ', '+  ')])).toContain(
-      'cada etapa dice si en ella ha cambiado algo',
+      'en cada etapa se ve si ha cambiado lo que da el trozo elegido',
     );
     const saluda = 'fn principal() { escribe("hola"); escribe(texto(3)); }\n#';
     expect(trasHacer('cuadrado', [escribir('cuadrado', '#', saluda)])).toContain(

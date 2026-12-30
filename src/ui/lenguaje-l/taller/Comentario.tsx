@@ -76,7 +76,12 @@ function LoTuyo({ observacion: { principal } }: Pick<PropsDeComentario, 'observa
         El programa ha escrito <code>{enUnaLinea(principal.salida.join(' · '), 100)}</code>.
       </>
     );
-  return <>Ese es ya el programa que mueve las partículas, y cada etapa dice si en ella ha cambiado algo.</>;
+  return (
+    <>
+      Ese es ya el programa que mueve las partículas, y en cada etapa se ve si ha cambiado lo que da el trozo
+      elegido.
+    </>
+  );
 }
 
 const EN_FRASE = new Intl.ListFormat('es', { type: 'disjunction' });

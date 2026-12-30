@@ -55,8 +55,8 @@ function Etapa({ cual, estado, cambio, hacer }: PropsDeEtapa): ReactElement {
   const [lista, setLista] = useState<HTMLOListElement | null>(null);
   const lineas = usePaginas(lista, renglones, cambio.nuevas);
   const seHaTocado = programa.texto !== original.texto;
-  const cambia = cambio.nuevas.size + cambio.quitadas > 0;
   const seVen = renglones.filter(({ id }) => cambio.nuevas.has(id)).length;
+  const dice = estaAbierta ? decirCambio(cambio, seVen) : decirSiCambia(cambio, seVen);
   const pasada: CSSProperties & Readonly<Record<'--pagina', number>> = { '--pagina': lineas.pagina };
   return (
     <div
@@ -92,8 +92,8 @@ function Etapa({ cual, estado, cambio, hacer }: PropsDeEtapa): ReactElement {
             </span>
           )}
           {seHaTocado && (
-            <span className="tl-cambia" data-cambia={cambia}>
-              {estaAbierta ? decirCambio(cambio, seVen) : decirSiCambia(cambio, seVen)}
+            <span className="tl-cambia" data-cambia={dice !== 'igual'}>
+              {dice}
             </span>
           )}
         </button>

@@ -105,14 +105,14 @@ function Tira({
 }: PropsDeTrozo & { readonly cual: 'fichas' | 'arbol'; readonly children: ReactNode }): ReactElement {
   const cambio = cambios.get(cual) ?? SIN_CAMBIOS;
   const { renglones } = useMemo(() => extraer(programa, cual, elegido), [programa, cual, elegido]);
-  const seVen = renglones.filter(({ id }) => cambio.nuevas.has(id)).length;
+  const dice = decirSiCambia(cambio, renglones.filter(({ id }) => cambio.nuevas.has(id)).length);
   return (
     <div className="tl-tira" role="group" aria-label={TITULOS[cual]} data-hoja={cual}>
       <p className="tl-titulo">{TITULOS[cual]}</p>
       <div className="tl-hoja">{children}</div>
       {programa.texto !== original.texto && (
-        <p className="tl-cambia" data-cambia={cambio.nuevas.size + cambio.quitadas > 0}>
-          {decirSiCambia(cambio, seVen)}
+        <p className="tl-cambia" data-cambia={dice !== 'igual'}>
+          {dice}
         </p>
       )}
     </div>

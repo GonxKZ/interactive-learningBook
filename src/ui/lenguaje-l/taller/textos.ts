@@ -55,11 +55,14 @@ export function decirCambio({ nuevas: { size: entran }, quitadas: salen }: Cambi
   return `${enTotal}${entran === 1 ? 'entra' : 'entran'} ${plural(entran, 'línea')} y ${salen === 1 ? 'sale' : 'salen'} ${salen}`;
 }
 
-/** Lo mismo en una palabra, para donde no cabe la cuenta: si ha cambiado lo que se ve o es en otra parte del programa. */
-export function decirSiCambia({ nuevas: { size: entran }, quitadas: salen }: Cambio, seVen: number): string {
-  if (entran + salen === 0) return 'igual';
-  if (entran === 0 || seVen > 0) return 'cambia';
-  return entran === 1 ? 'cambia otra' : 'cambian otras';
+/** Lo mismo en una palabra, para donde no cabe la cuenta. Habla solo de lo que se ve al lado. */
+export function decirSiCambia(
+  { nuevas: { size: entran }, quitadas: salen }: Cambio,
+  seVen: number,
+): 'igual' | 'cambia' {
+  // De unas líneas que solo se han ido no se sabe si eran de aquí.
+  const seFueron = entran === 0 && salen > 0;
+  return seVen > 0 || seFueron ? 'cambia' : 'igual';
 }
 
 /** Un trozo del programa en un solo renglón. Lo que no cabe se corta. */

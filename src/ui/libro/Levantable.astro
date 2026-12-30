@@ -213,7 +213,11 @@ const partesDe = (id: string): string | undefined => {
           </h3>
           {relato.apartados.map(({ titulo, parrafos }) => (
             <Fragment>
-              {titulo && <h4>{titulo}</h4>}
+              {titulo && (
+                <h4>
+                  <Marcado texto={titulo} />
+                </h4>
+              )}
               {parrafos.map((texto) => (
                 <Parrafo texto={texto} lamina={lamina.id} obras={obras} />
               ))}

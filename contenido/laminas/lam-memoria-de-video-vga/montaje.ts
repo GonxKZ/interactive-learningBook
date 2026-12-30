@@ -3,9 +3,11 @@
  *
  * En medio de la tarjeta están los cuatro planos, en escalera, y cada fila es uno. Las columnas son direcciones: delante,
  * en la ventana, está su número, y detrás, sus cuatro bytes. A la izquierda de cada plano están su latch y su bit del Map
- * Mask, que es una barrera. A la derecha sale lo que lee la tarjeta, que va a la paleta y de ahí a la pantalla.
+ * Mask, que es una barrera. Delante de los latches, el Read Map tiene un brazo que toca el del plano que se lee. A la
+ * derecha sale lo que lee la tarjeta, que va a la paleta y de ahí a la pantalla.
  *
- * Los números de la primera línea de la imagen son los que hay en los planos, repartidos como los reparte el modo X.
+ * Los números de la primera línea de la imagen son los que hay en los planos, repartidos como los reparte el modo X. Qué
+ * hay en cada paso sale de `casos.ts`.
  *
  * Una unidad es un centímetro de papel.
  */
@@ -14,95 +16,13 @@ import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Color, Estado, Plano } from './casos.ts';
+import { CASOS, CIELO, COLUMNAS, CUATRO, DIBUJO, EL_ROJO, NUBE, REPOSO, ROJO } from './casos.ts';
 
-/** Una dirección de las cuatro que se dibujan. */
-type Direccion = 0 | 1 | 2 | 3;
+export { REPOSO } from './casos.ts';
+export const estadoDelPaso = pasosDe(CASOS) satisfies EstadoDelPaso<Estado>;
 
-export interface Estado {
-  /** El píxel de la columna 6 ya es del color nuevo en la memoria, y ya se ve en el monitor. */
-  readonly pintado: boolean;
-  readonly visto: boolean;
-  /** Los cuatro píxeles de la dirección 1 están también en la 3. */
-  readonly copiado: boolean;
-  /** Un bit por plano: el primero es el del plano 0. */
-  readonly mapMask: readonly [boolean, boolean, boolean, boolean];
-  /** Todos los bits del Bit Mask valen lo mismo. */
-  readonly bitMask: 0 | 1;
-  readonly latches: boolean;
-  /** Dónde está el byte que manda el procesador. */
-  readonly byte: 'procesador' | 'ventana' | 'entregado';
-  readonly dice: readonly [string, string];
-  /** La dirección que atiende la ventana, si la usa alguien. */
-  readonly pide?: Direccion;
-  readonly luces: readonly string[];
-}
-
-export const LATCHES_VACIOS = '';
-
-/** Se ha pintado el píxel y se está viendo. */
-export const REPOSO: Estado = {
-  pintado: true,
-  visto: true,
-  copiado: false,
-  mapMask: [false, false, true, false],
-  bitMask: 1,
-  latches: true,
-  byte: 'entregado',
-  dice: ['6/4 = 1', 'resto 2'],
-  luces: [],
-};
-
-const SIN_PINTAR: Estado = {
-  ...REPOSO,
-  pintado: false,
-  visto: false,
-  latches: false,
-  mapMask: [true, true, true, true],
-  byte: 'procesador',
-};
-const CON_MASCARA: Estado = { ...SIN_PINTAR, mapMask: REPOSO.mapMask };
-const COPIANDO: Estado = {
-  ...REPOSO,
-  mapMask: [true, true, true, true],
-  bitMask: 0,
-  latches: false,
-  dice: ['lee', 'la 1'],
-};
-
-const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  'un-pixel': [
-    { ...SIN_PINTAR, luces: ['procesador'] },
-    { ...CON_MASCARA, luces: ['map-mask'] },
-    { ...CON_MASCARA, byte: 'ventana', pide: 1, luces: ['ventana'] },
-    { ...CON_MASCARA, byte: 'entregado', pide: 1, pintado: true, luces: ['nuevo'] },
-    { ...REPOSO, latches: false, luces: ['lector', 'nuevo', 'punto'] },
-  ],
-  'copiar-cuatro': [
-    { ...COPIANDO, dice: ['pone', 'todo a 0'], luces: ['bit-mask'] },
-    { ...COPIANDO, pide: 1, luces: ['procesador', 'pide'] },
-    { ...COPIANDO, pide: 1, latches: true, luces: ['latches', 'direccion'] },
-    { ...COPIANDO, dice: ['escribe', 'en la 3'], pide: 3, latches: true, luces: ['procesador', 'pide'] },
-    {
-      ...COPIANDO,
-      dice: ['escribe', 'en la 3'],
-      pide: 3,
-      latches: true,
-      copiado: true,
-      luces: ['latches', 'copia'],
-    },
-  ],
-  'hasta-el-color': [
-    { ...REPOSO, luces: ['nuevo', 'sale'] },
-    { ...REPOSO, luces: ['sale', 'dac'] },
-    { ...REPOSO, luces: ['casilla'] },
-    { ...REPOSO, luces: ['casilla', 'punto'] },
-  ],
-};
-export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
-
-// — La imagen ——————————————————————————————————————————————————————————————————————————————————————————————————
-
-/** Los colores de las primeras casillas. El 4 es el del ejemplo. */
+/** Los colores de las primeras casillas. El de la 4 es el del ejemplo, y puede cambiar. */
 const COLORES: readonly (readonly [Material, number])[] = [
   ['resina', 0],
   ['oxido', -0.35],
@@ -111,45 +31,19 @@ const COLORES: readonly (readonly [Material, number])[] = [
   ['cobre', 0.1],
   ['papel', 0.4],
 ];
-const CIELO = 1;
-const NUBE = 5;
-export const EL_NUEVO = 4;
+/** Con qué se pinta la casilla 4: si lleva verde, de verde, y si no, de rojo. */
+const conQue = ([, verde]: Color): readonly [Material, number] =>
+  verde > 0 ? ['laca', 0.5] : ['cobre', 0.1];
 
-/** Una cometa delante de una nube. Cada letra es un número de casilla, y el punto, el cielo. */
-const DIBUJO = [
-  '...55545........',
-  '..555442........',
-  '....44422.......',
-  '...4444222......',
-  '....44422.......',
-  '.....442........',
-  '......4.........',
-  '......3.........',
-  '.......3........',
-  '........3.3.....',
-];
-
-/** Lo que hay en cada píxel de la primera línea. */
-export const linea = ({ pintado, copiado }: Pick<Estado, 'pintado' | 'copiado'>): readonly number[] => {
-  const nueva = Array.from(DIBUJO[0] ?? '', (letraDe, x) => {
-    if (letraDe === '.') return CIELO;
-    return x === 6 && !pintado ? NUBE : Number(letraDe);
-  });
-  return nueva.map((color, x) => (copiado && x >= 12 ? (nueva[x - 8] ?? color) : color));
-};
-
-/** El byte de un plano en una dirección: el píxel de la columna `4 · dirección + plano`. */
-export const byteEn = (
-  estado: Pick<Estado, 'pintado' | 'copiado'>,
-  plano: number,
-  direccion: number,
-): number => linea(estado)[4 * direccion + plano] ?? CIELO;
+/** El material y el tono de un número de casilla, con el color que tenga la 4. */
+function colorDe(cual: number, cuatro: Color): readonly [Material, Mas] {
+  const [material, tono] = cual === EL_ROJO ? conQue(cuatro) : (COLORES[cual] ?? ['resina', 0]);
+  return [material, { tono }];
+}
 
 // — La tarjeta —————————————————————————————————————————————————————————————————————————————————————————————————
 
 const PLACA = 0.4;
-const PLANOS = [0, 1, 2, 3] as const;
-const DIRECCIONES = [0, 1, 2, 3] as const;
 
 const EN_X = {
   bitMask: -12.4,
@@ -184,17 +78,19 @@ function casilla(
   texto: string,
   {
     ancho = 1.6,
+    fondo = 1.6,
     cuerpo = 1.3,
     material = 'papel',
     ...mas
   }: Mas & {
     ancho?: number;
+    fondo?: number;
     cuerpo?: number;
     material?: Material;
   } = {},
 ): Solido {
   const vacia = texto === '';
-  return caja(id, pieza, en, [ancho, vacia ? 0.08 : 0.3, 1.6], vacia ? 'carton' : material, {
+  return caja(id, pieza, en, [ancho, vacia ? 0.08 : 0.3, fondo], vacia ? 'carton' : material, {
     impresos: vacia ? [] : [letra(texto, cuerpo)],
     ...mas,
   });
@@ -208,7 +104,7 @@ const pie = (id: string, pieza: IdPieza, x: number, plano: number): Solido =>
   });
 
 const planos = (estado: Estado): readonly Solido[] =>
-  PLANOS.flatMap((plano): readonly Solido[] => {
+  CUATRO.flatMap((plano): readonly Solido[] => {
     const y = alturaDelPlano(plano);
     const z = fondoDelPlano(plano);
     const sube = alSeparar(plano);
@@ -225,7 +121,7 @@ const planos = (estado: Estado): readonly Solido[] =>
           ejemplar: String(plano),
           tono: 0.5,
           impresos: [
-            letra(`plano ${String(plano)}`, 0.75, [EN_X.resto + 0.15 - (izquierda + derecha) / 2, 0], {
+            letra(`plano ${String(plano)}`, 0.75, [EN_X.resto + 0.05 - (izquierda + derecha) / 2, 0], {
               letra: 'interfaz',
               tinta: 'claro',
             }),
@@ -235,20 +131,16 @@ const planos = (estado: Estado): readonly Solido[] =>
       ),
       // Los cuatro bytes de la dirección 1 van sobre un fondo de otro color.
       caja(`direccion-${String(plano)}`, 'direccion', [enX(1), y, z], [1.86, 0.06, 1.9], 'oro', sube),
-      ...DIRECCIONES.map((direccion) =>
+      ...CUATRO.map((direccion) =>
         casilla(
           `byte-${String(plano)}-${String(direccion)}`,
           direccion === 1 ? 'direccion' : 'plano',
           [enX(direccion), y, z],
-          String(byteEn(estado, plano, direccion)),
+          String(estado.tarjeta.memoria[4 * direccion + plano] ?? CIELO),
           {
             ...(direccion === 1 ? {} : { ejemplar: String(plano) }),
             tono: direccion === 1 ? 0.3 : -0.05,
-            luz: Math.max(
-              direccion === 1 && plano === 2 ? luzDe(estado, 'nuevo') : 0,
-              direccion === 1 ? luzDe(estado, 'direccion') : 0,
-              direccion === 3 ? luzDe(estado, 'copia') : 0,
-            ),
+            luz: estado.nuevas.includes(4 * direccion + plano) ? 1 : 0,
             ...sube,
           },
         ),
@@ -256,16 +148,21 @@ const planos = (estado: Estado): readonly Solido[] =>
     ];
   });
 
-/** El marco de la lectura: sube por la escalera y rodea los cuatro bytes de una dirección. */
+/**
+ * El marco de la lectura: sube por la escalera y rodea los cuatro bytes de una dirección. Si lee una de las que no se
+ * dibujan, se va a la derecha y rodea los nombres de los planos, que ocupan su sitio.
+ */
 function lector(estado: Estado): readonly Solido[] {
   const pieza = 'lector';
-  const x = enX(1);
+  const fuera = estado.lee === 'otras';
+  const [x, medio] = estado.lee === 'otras' ? [EN_X.resto + 0.08, 1.8] : [enX(estado.lee), 0.94];
   const luz = luzDe(estado, 'lector', 'sale');
   const [delante, detras] = [fondoDelPlano(0) + 1.12, fondoDelPlano(3) - 1];
-  /** Un punto de una de sus dos barras largas, que suben lo mismo que la escalera. */
-  const punto = (lado: number, z: number): V3 => [
+  const sube = (alturaDelPlano(3) - alturaDelPlano(0)) / (delante - detras);
+  /** Un punto de sus barras largas, que suben lo mismo que la escalera. Sobre los nombres van pegadas a cada plano. */
+  const punto = (lado: number, z: number, plano: number): V3 => [
     x + lado,
-    alturaDelPlano(0) + 0.42 + (delante - z) * ((alturaDelPlano(3) - alturaDelPlano(0)) / (delante - detras)),
+    fuera ? alturaDelPlano(plano) + 0.14 : alturaDelPlano(0) + 0.42 + (delante - z) * sube,
     z,
   ];
   const barra = (id: string, en: V3, hasta: V3, plano: number, arco = 0): Solido => ({
@@ -280,47 +177,66 @@ function lector(estado: Estado): readonly Solido[] {
     luz,
     ...alSeparar(plano),
   });
-  const sale = (plano: number): Solido =>
+  const sale = (plano: Plano): Solido =>
     casilla(
       `sale-${String(plano)}`,
       pieza,
       [EN_X.sale, alturaDelPlano(plano), fondoDelPlano(plano)],
-      String(byteEn({ ...estado, pintado: estado.visto }, plano, 1)),
+      String(estado.sale[plano]),
       {
         luz: Math.max(luzDe(estado, 'lector'), plano === 2 ? luzDe(estado, 'sale') : 0),
         ...alSeparar(plano),
       },
     );
   return [
-    ...PLANOS.flatMap((plano) =>
-      [-0.94, 0.94].map((lado) =>
+    ...CUATRO.flatMap((plano) =>
+      [-medio, medio].map((lado) =>
         barra(
           `marco-${lado < 0 ? 'izquierdo' : 'derecho'}-${String(plano)}`,
-          punto(lado, plano === 0 ? delante : fondoDelPlano(plano) + 1),
-          punto(lado, fondoDelPlano(plano) - 1),
+          punto(lado, plano === 0 ? delante : fondoDelPlano(plano) + 1, plano),
+          punto(lado, fondoDelPlano(plano) - 1, plano),
           plano,
         ),
       ),
     ),
-    barra('marco-delante', punto(-0.94, delante), punto(0.94, delante), 0),
-    barra('marco-detras', punto(-0.94, detras), punto(0.94, detras), 3),
-    ...PLANOS.flatMap((plano) => [pie(`sale-pie-${String(plano)}`, pieza, EN_X.sale, plano), sale(plano)]),
-    barra('sale-cable', punto(0.94, detras), [EN_X.sale, alturaDelPlano(3) + 0.1, detras + 0.1], 3, 0.5),
+    barra('marco-delante', punto(-medio, delante, 0), punto(medio, delante, 0), 0),
+    barra('marco-detras', punto(-medio, detras, 3), punto(medio, detras, 3), 3),
+    ...CUATRO.flatMap((plano) => [pie(`sale-pie-${String(plano)}`, pieza, EN_X.sale, plano), sale(plano)]),
+    barra(
+      'sale-cable',
+      punto(medio, detras, 3),
+      [EN_X.sale, alturaDelPlano(3) + 0.1, detras + 0.1],
+      3,
+      fuera ? 0.25 : 0.5,
+    ),
+    // La copia que hace del inicio al empezar cada imagen. Es la que usa, aunque los registros cambien después.
+    caja('lector-copia-pie', pieza, [EN_X.sale + 0.4, PLACA, 2.5], [2.7, 0.3, 1.1], 'estaño', {
+      tono: -0.3,
+      turno: 0,
+    }),
+    casilla('lector-copia', pieza, [EN_X.sale + 0.4, PLACA + 0.3, 2.5], estado.copia, {
+      ancho: 2.7,
+      fondo: 1.1,
+      cuerpo: 1,
+      luz: luzDe(estado, 'copia'),
+      aparte: [0, 0.25, 0],
+      turno: 0.3,
+    }),
   ];
 }
 
 /** Los latches y las barreras del Map Mask, cada uno en la fila de su plano. */
 const alLado = (estado: Estado): readonly Solido[] =>
-  PLANOS.flatMap((plano): readonly Solido[] => {
+  CUATRO.flatMap((plano): readonly Solido[] => {
     const [y, z] = [alturaDelPlano(plano), fondoDelPlano(plano)];
-    const abierta = estado.mapMask[plano];
+    const abierta = estado.tarjeta.mapMask[plano];
     return [
       pie(`latch-pie-${String(plano)}`, 'latches', EN_X.latch, plano),
       casilla(
         `latch-${String(plano)}`,
         'latches',
         [EN_X.latch, y, z],
-        estado.latches ? String(byteEn(estado, plano, 1)) : LATCHES_VACIOS,
+        String(estado.tarjeta.latches?.[plano] ?? ''),
         { luz: luzDe(estado, 'latches'), ...alSeparar(plano, 0.5) },
       ),
       pie(`map-mask-pie-${String(plano)}`, 'map-mask', EN_X.mapMask, plano),
@@ -342,13 +258,49 @@ const alLado = (estado: Estado): readonly Solido[] =>
     ];
   });
 
+/** El número del Read Map, el brazo que toca el latch de ese plano y el hilo por el que su byte sale al bus. */
+function readMap(estado: Estado): readonly Solido[] {
+  const pieza = 'read-map';
+  const plano = estado.tarjeta.readMap;
+  const [x, z] = [EN_X.latch, 2.85];
+  const luz = luzDe(estado, 'read-map');
+  const hilo = (id: string, en: V3, hasta: V3, arco: number): Solido => ({
+    id,
+    pieza,
+    forma: 'hilo',
+    en,
+    hasta,
+    radio: 0.09,
+    arco,
+    material: 'cobre',
+    luz,
+    turno: 0.2,
+  });
+  return [
+    caja('read-map-pie', pieza, [x, PLACA, z], [1.8, 0.12, 1.75], 'estaño', { tono: -0.3, turno: 0 }),
+    casilla('read-map', pieza, [x, PLACA + 0.12, z], String(plano), {
+      luz,
+      aparte: [0, 0.6, 0],
+      turno: 0.2,
+    }),
+    hilo(
+      'read-map-brazo',
+      [x - 0.7, alturaDelPlano(plano) + 0.32, fondoDelPlano(plano) + 0.45],
+      [x - 0.7, PLACA + 0.42, z - 0.55],
+      0.35 + 0.3 * plano,
+    ),
+    hilo('read-map-al-bus', [x + 0.55, PLACA + 0.3, z + 0.8], [x + 0.55, 0.5, DELANTE - 0.55], 0.15),
+  ];
+}
+
 /** Los ocho bits del Bit Mask, dos en cada escalón, y los dos bytes de la dirección de inicio. */
 function registros(estado: Estado): readonly Solido[] {
   const y = PLACA + 0.35;
   const x0 = EN_X.sale + 0.4;
   const inicio = [x0 - 0.74, x0 + 0.74];
+  const [vale, encendido] = estado.tarjeta.bitMask === 0 ? (['0', false] as const) : (['1', true] as const);
   return [
-    ...PLANOS.flatMap((plano): readonly Solido[] => [
+    ...CUATRO.flatMap((plano): readonly Solido[] => [
       pie(`registros-pie-${String(plano)}`, 'registros', EN_X.bitMask, plano),
       // De cada escalón sale un hilo a su latch: estos bits dicen si se guarda lo que hay en él.
       {
@@ -369,11 +321,11 @@ function registros(estado: Estado): readonly Solido[] {
         'bit-mask',
         [EN_X.bitMask, alturaDelPlano(plano), fondoDelPlano(plano) + 0.44 - 0.88 * (i % 2)],
         [1.4, 0.25, 0.84],
-        estado.bitMask === 1 ? 'cobre' : 'papel',
+        encendido ? 'cobre' : 'papel',
         {
-          tono: estado.bitMask === 1 ? 0.35 : 0,
+          tono: encendido ? 0.35 : 0,
           luz: luzDe(estado, 'bit-mask'),
-          impresos: [letra(String(estado.bitMask), 0.95)],
+          impresos: [letra(vale, 0.95)],
           ...alSeparar(plano, 0.5),
         },
       );
@@ -383,9 +335,10 @@ function registros(estado: Estado): readonly Solido[] {
       turno: 0,
     }),
     ...inicio.map((x, i) =>
-      casilla(`inicio-${String(i)}`, 'inicio', [x, y, DELANTE], '00', {
+      casilla(`inicio-${String(i)}`, 'inicio', [x, y, DELANTE], estado.inicio[i] ?? '', {
         ancho: 1.42,
         cuerpo: 1.05,
+        luz: luzDe(estado, 'inicio'),
         aparte: [0, 0.8, 0],
         turno: 0.3,
       }),
@@ -394,10 +347,10 @@ function registros(estado: Estado): readonly Solido[] {
       id: 'inicio-cable',
       pieza: 'inicio',
       forma: 'hilo',
-      en: [EN_X.sale, y, DELANTE - 1],
-      hasta: [EN_X.sale, PLACA + 0.2, fondoDelPlano(0) + 0.9],
+      en: [x0, y + 0.1, DELANTE - 0.95],
+      hasta: [x0, PLACA + 0.45, 3],
       radio: 0.1,
-      arco: 0.2,
+      arco: 0.15,
       material: 'cobre',
       turno: 0,
     },
@@ -422,7 +375,7 @@ function ventana(estado: Estado): readonly Solido[] {
     barra('ventana-detras', [centro, PLACA, z - fondo / 2 - 0.11], [ancho + 0.44, 0.5, 0.22]),
     barra('ventana-izquierda', [izquierda - 0.11, PLACA, z], [0.22, 0.5, fondo]),
     barra('ventana-derecha', [derecha + 0.11, PLACA, z], [0.22, 0.5, fondo]),
-    ...DIRECCIONES.map((direccion) =>
+    ...CUATRO.map((direccion) =>
       hoja(
         `ventana-${String(direccion)}`,
         enX(direccion),
@@ -452,12 +405,9 @@ const FILAS: readonly (readonly [Material, number])[] = (
 function dac(estado: Estado): readonly Solido[] {
   const luz = luzDe(estado, 'dac');
   const deLaCuatro = luzDe(estado, 'casilla', 'dac');
-  const partes = [
-    ['rojo', '63'],
-    ['verde', '0'],
-    ['azul', '0'],
-  ] as const;
-  const [ux, uy, uz] = enLaPaleta(EL_NUEVO);
+  const partes = ['rojo', 'verde', 'azul'] as const;
+  const suColor = estado.casilla ?? ROJO;
+  const [ux, uy, uz] = enLaPaleta(EL_ROJO);
   return [
     caja('dac', 'dac', [PALETA.x, PLACA, PALETA.z], [7.1, 0.5, 7.1], 'plastico', {
       tono: 0.4,
@@ -482,16 +432,17 @@ function dac(estado: Estado): readonly Solido[] {
         };
       }),
     ),
-    ...COLORES.map(([material, tono], cual) =>
-      caja(
+    ...COLORES.map((_, cual) => {
+      const [material, mas] = colorDe(cual, suColor);
+      return caja(
         `color-${String(cual)}`,
-        cual === EL_NUEVO ? 'casilla' : 'dac',
+        cual === EL_ROJO ? 'casilla' : 'dac',
         enLaPaleta(cual),
-        [0.36, cual === EL_NUEVO ? 0.75 : 0.35, 0.36],
+        [0.36, cual === EL_ROJO ? 0.75 : 0.35, 0.36],
         material,
-        { tono, luz: cual === EL_NUEVO ? deLaCuatro : 0 },
-      ),
-    ),
+        { ...mas, luz: cual === EL_ROJO && estado.casilla === null ? deLaCuatro : 0 },
+      );
+    }),
     {
       id: 'casilla-hilo',
       pieza: 'casilla',
@@ -503,13 +454,12 @@ function dac(estado: Estado): readonly Solido[] {
       material: 'cobre',
       luz: deLaCuatro,
     },
-    casilla('casilla-numero', 'casilla', [PALETA.x - 2.95, PLACA, DELANTE], String(EL_NUEVO), {
+    casilla('casilla-numero', 'casilla', [PALETA.x - 2.95, PLACA, DELANTE], String(EL_ROJO), {
       ancho: 1.3,
-      material: 'cobre',
-      tono: 0.1,
-      luz: luzDe(estado, 'casilla'),
+      material: conQue(suColor)[0],
+      tono: conQue(suColor)[1],
     }),
-    ...partes.map(([nombre, vale], i): Solido => ({
+    ...partes.map((nombre, i): Solido => ({
       ...caja(
         `casilla-${nombre}`,
         'casilla',
@@ -518,7 +468,11 @@ function dac(estado: Estado): readonly Solido[] {
         'papel',
         { tono: 0.1, luz: luzDe(estado, 'casilla') },
       ),
-      impresos: [letra(vale, 1.1, [0, -0.35]), letra(nombre, 0.55, [0, 0.62], { letra: 'interfaz' })],
+      impresos: [
+        // Sin mirar la casilla todavía no se sabe qué hay en ella.
+        ...(estado.casilla === null ? [] : [letra(String(estado.casilla[i]), 1.1, [0, -0.35])]),
+        letra(nombre, 0.55, [0, 0.62], { letra: 'interfaz' }),
+      ],
     })),
   ];
 }
@@ -539,12 +493,13 @@ function procesador(estado: Estado): readonly Solido[] {
     ...caja(id, pieza, en, [0.3, 0.3, 0.5], 'estaño', { turno: 0 }),
     copias: { cuantas: [9, 1, 1], paso: [0.58, 0, 0] },
   });
-  const donde: V3 =
-    estado.byte === 'procesador'
-      ? [x, 0.85, z - 1.75]
-      : estado.byte === 'entregado'
-        ? [enX(1), PLACA + 0.05, DELANTE]
-        : [enX(1), PLACA + 0.3, DELANTE - HUECO_DEL_BYTE];
+  const { vale, donde } = estado.byte;
+  const enLaVentana = enX(estado.pide ?? 1);
+  const sitio: Readonly<Record<typeof donde, V3>> = {
+    procesador: [x, 0.85, z - 1.75],
+    ventana: [enLaVentana, PLACA + 0.3, DELANTE - HUECO_DEL_BYTE],
+    entregado: [enLaVentana, PLACA + 0.05, DELANTE],
+  };
   return [
     caja('procesador', pieza, [x, 0.15, z], [5.8, 0.7, 5.8], 'plastico', { tono: 0.3, turno: 0 }),
     patas('patas-delante', [x - 4 * 0.58, 0, z + 3.05]),
@@ -570,11 +525,11 @@ function procesador(estado: Estado): readonly Solido[] {
       copias: { cuantas: [1, 1, 5], paso: [0, 0, 0.3] },
     },
     // El byte que viaja. Entregado, está ya en su plano, y aquí no queda nada.
-    caja('byte', pieza, donde, estado.byte === 'entregado' ? [0.2, 0.1, 0.2] : [1.25, 0.6, 1.25], 'cobre', {
+    caja('byte', pieza, sitio[donde], donde === 'entregado' ? [0.2, 0.1, 0.2] : [1.25, 0.6, 1.25], 'cobre', {
       tono: 0.2,
-      luz: estado.byte === 'entregado' ? 0 : luzDe(estado, 'procesador', 'ventana'),
-      impresos: estado.byte === 'entregado' ? [] : [letra(String(EL_NUEVO), 1.05)],
-      aparte: [0, estado.byte === 'procesador' ? 1 : 0, 0],
+      luz: donde === 'entregado' ? 0 : luzDe(estado, 'procesador', 'ventana'),
+      impresos: donde === 'entregado' ? [] : [letra(vale, 1.05)],
+      aparte: [0, donde === 'procesador' ? 1 : 0, 0],
       turno: 0.3,
     }),
   ];
@@ -582,10 +537,14 @@ function procesador(estado: Estado): readonly Solido[] {
 
 const PANTALLA = { x: 19.4, z: -0.4, ancho: 6.8, alto: 4.25, abajo: 1.35, giro: -22 } as const;
 
+/** Las columnas de la fila del haz en las que salen puntos sueltos al escribir la paleta a media imagen. */
+const NEVADAS = [1, 3, 4, 9, 11, 12, 14] as const;
+
 function monitor(estado: Estado): readonly Solido[] {
   const pieza = 'monitor';
   const { x, z, ancho, alto, abajo, giro } = PANTALLA;
-  const lado = ancho / 16;
+  const { primera, desde, corrida, cuatro, haz, nieve } = estado.pantalla;
+  const lado = ancho / COLUMNAS;
   const angulo = (giro * Math.PI) / 180;
   /** Está un poco vuelto hacia quien mira: todo lo suyo gira con él. */
   const suya = (id: string, [a, y, b]: V3, mide: V3, material: Material, mas: Mas = {}): Solido =>
@@ -597,63 +556,85 @@ function monitor(estado: Estado): readonly Solido[] {
       material,
       { turno: 0, ...mas, giro: [0, giro, 0] },
     );
-  const primera = linea({ pintado: estado.visto, copiado: estado.copiado });
-  const puntos = DIBUJO.flatMap((renglon, fila) =>
-    Array.from(renglon, (letraDe, columna) => ({
-      fila,
-      columna,
-      color: fila === 0 ? (primera[columna] ?? CIELO) : letraDe === '.' ? CIELO : Number(letraDe),
-      // Los de la copia están siempre, aunque al principio sean cielo.
-      hay: letraDe !== '.' || (fila === 0 && columna >= 12),
-    })),
-  ).filter(({ hay }) => hay);
+  /** Los que son cielo, o se han salido de la pantalla, no asoman por delante de él. */
+  const punto = (id: string, columna: number, fila: number, color: number, luz = 0): Solido => {
+    const seVe = color !== CIELO && columna >= 0 && columna < COLUMNAS && fila >= 0 && fila < DIBUJO.length;
+    const [c, f] = [
+      Math.min(COLUMNAS - 1, Math.max(0, columna)),
+      Math.min(DIBUJO.length - 1, Math.max(0, fila)),
+    ];
+    const [material, mas] = colorDe(seVe ? color : CIELO, cuatro[f] ?? ROJO);
+    return suya(
+      id,
+      [(c - (COLUMNAS - 1) / 2) * lado, abajo + alto - (f + 1) * lado, seVe ? 0.72 : 0.6],
+      [lado, lado, 0.1],
+      material,
+      { ...mas, luz: seVe ? luz : 0 },
+    );
+  };
+  /** Poca: en la pantalla lo que se mira es el color. */
+  const encendido = 0.3 * luzDe(estado, 'punto');
   return [
     suya('monitor-pie', [0, 0, -0.6], [3.6, 0.4, 2.8], 'carton', { tono: -0.1 }),
     suya('monitor-cuello', [0, 0.4, -0.6], [1.6, 0.5, 1.6], 'carton', { tono: -0.25 }),
     suya('monitor-tubo', [0, 1.3, -2.1], [5.6, 4, 2.6], 'carton', { tono: -0.2 }),
     suya('monitor-marco', [0, 0.9, 0], [ancho + 1, alto + 0.9, 1.3], 'carton', { tono: 0.1 }),
-    suya('monitor-cielo', [0, abajo, 0.65], [ancho, alto, 0.1], ...colorDe(CIELO)),
-    ...puntos.map(({ fila, columna, color }) => {
-      const [material, mas] = colorDe(color);
-      return suya(
-        `punto-${String(columna)}-${String(fila)}`,
-        // Los que son cielo no asoman por delante de él.
-        [(columna - 7.5) * lado, abajo + alto - (fila + 1) * lado, color === CIELO ? 0.6 : 0.72],
-        [lado, lado, 0.1],
-        material,
-        { ...mas, luz: fila === 0 && columna === 6 ? luzDe(estado, 'punto') : 0 },
-      );
-    }),
+    suya('monitor-cielo', [0, abajo, 0.65], [ancho, alto, 0.1], ...colorDe(CIELO, ROJO)),
+    // La primera fila es la que está en los planos: sus puntos cambian de número. Los demás se corren con la imagen.
+    ...primera.map((color, columna) =>
+      punto(`punto-${String(columna)}-0`, columna, 0, color, estado.nuevas.includes(columna) ? encendido : 0),
+    ),
+    ...DIBUJO.flatMap((renglon, linea) =>
+      Array.from(renglon, (letraDe, columna) => {
+        const fila = linea - desde;
+        return { linea, columna, fila, vale: letraDe === '.' ? CIELO : Number(letraDe) };
+      }),
+    )
+      .filter(({ linea, vale }) => linea > 0 && vale !== CIELO)
+      .map(({ linea, columna, fila, vale }) =>
+        punto(
+          `punto-${String(columna)}-${String(linea)}`,
+          columna + (corrida[Math.max(0, fila)] ?? 0),
+          fila,
+          // Esa línea es ahora la primera, y ya está dibujada con los números de los planos.
+          fila === 0 ? CIELO : vale,
+        ),
+      ),
+    ...NEVADAS.map((columna, i) => punto(`nieve-${String(i)}`, columna, haz ?? 0, nieve ? NUBE : CIELO)),
+    // El haz, encima de la fila que va a pintar. Entre una imagen y la siguiente está escondido detrás del marco.
+    suya(
+      'haz',
+      haz === null ? [0, abajo - 0.3, 0.3] : [0, abajo + alto - haz * lado - 0.045, 0.8],
+      [ancho, 0.09, 0.08],
+      'ceramica',
+      { tono: 0.8 },
+    ),
     ...[-0.35, 0, 0.35].map((corre, i): Solido => ({
       id: `monitor-cable-${String(i)}`,
-      pieza,
       forma: 'hilo',
       en: [PALETA.x + 3.5, PLACA + 0.25, PALETA.z + corre],
       hasta: [x - 1.7, 0.3, z - 1 + corre],
       radio: 0.09,
       arco: 0.35,
       material: 'cobre',
-      luz: luzDe(estado, 'punto'),
+      luz: encendido,
       turno: 0,
     })),
   ];
 }
 
-/** El material y el tono de una casilla de la paleta. */
-function colorDe(cual: number): readonly [Material, Mas] {
-  const [material, tono] = COLORES[cual] ?? ['resina', 0];
-  return [material, { tono }];
-}
-
 function solidosDe(estado: Estado): readonly Solido[] {
   const [sx, sy, sz] = [EN_X.sale, alturaDelPlano(2), fondoDelPlano(2)];
-  const [px, py, pz] = enLaPaleta(EL_NUEVO);
+  const [px, py, pz] = enLaPaleta(EL_ROJO);
+  /** Hasta que se busca en la paleta, la flecha está sin tender. */
+  const llega: V3 = estado.llega ? [px, py + 0.85, pz] : [sx + 1.4, sy + 0.2, sz];
   return [
     ...placa,
     ...procesador(estado),
     ...ventana(estado),
     ...registros(estado),
     ...alLado(estado),
+    ...readMap(estado),
     caja(
       'planos',
       'planos',
@@ -672,8 +653,8 @@ function solidosDe(estado: Estado): readonly Solido[] {
       'a-la-paleta',
       'lector',
       [sx + 0.8, sy + 0.2, sz],
-      [px, py + 0.85, pz],
-      { arco: 0.9, radio: 0.09 },
+      llega,
+      { arco: estado.llega ? 0.9 : 0.05, radio: 0.09 },
       { luz: luzDe(estado, 'sale', 'dac') },
     ),
     ...monitor(estado),

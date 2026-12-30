@@ -1,0 +1,54 @@
+{
+  "id": "especializar-y-sobrecargar/figuras",
+  "titulo": "Una clase derivada y una plantilla",
+  "determinista": true,
+  "archivos": [
+    "anotar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "La plantilla sin condición, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra anotar.cpp -o anotar && ./anotar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una figura de 4 lados\notra cosa"
+        }
+      }
+    },
+    {
+      "id": "sin-clang",
+      "titulo": "La plantilla sin condición, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra anotar.cpp -o anotar && ./anotar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una figura de 4 lados\notra cosa"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "La plantilla con una condición, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLO anotar.cpp -o anotar && ./anotar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una figura de 4 lados\nuna figura de 3 lados"
+        }
+      }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "La plantilla con una condición, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DARREGLO anotar.cpp -o anotar && ./anotar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una figura de 4 lados\nuna figura de 3 lados"
+        }
+      }
+    }
+  ]
+}

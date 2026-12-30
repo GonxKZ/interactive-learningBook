@@ -53,6 +53,7 @@ export {
 export { bytesDeEstructura, emitirIr, tipoDeIr, type SucesoDeIr } from './emisor-llvm.ts';
 export { CLASES_DE_FALLO, EXPLICACION_DE_FALLO, type ClaseDeFallo, type FalloSituado } from './fallos.ts';
 export {
+  REGLAS_LEXICAS,
   PALABRAS_BLANDAS,
   PALABRAS_RESERVADAS,
   SIMBOLOS,
@@ -61,7 +62,7 @@ export {
   type ReglaLexica,
 } from './fichas.ts';
 export * from './gramatica.ts';
-export type { AccionDeGuion, EstadoDeGuion, MotorDeL } from './guion.ts';
+export type { AccionDeGuion, Acabado, EstadoDeGuion, MotorDeL } from './guion.ts';
 export { escribirExpresion, escribirPrograma, escribirSentencia, escribirTipo } from './impresor.ts';
 export { interpretar } from './interprete.ts';
 export {
@@ -93,10 +94,30 @@ export {
   type Nombrado,
 } from './motor-de-maquina.ts';
 export { preparar, type ProgramaPreparado } from './preparar.ts';
-export { motorDeNombres, type VistaDeNombres } from './motor-de-nombres.ts';
-export { motorDeTipos, type JuicioEscrito, type VistaDeTipos } from './motor-de-tipos.ts';
-export { motorLexico, type EstadoLexico } from './motor-lexico.ts';
-export { motorDescensoRecursivo, motorPratt, type VistaDeLectura } from './motor-sintactico.ts';
+export {
+  motorDeNombres,
+  type AmbitoConNombres,
+  type Busqueda,
+  type SucesoDeBusqueda,
+  type VistaDeNombres,
+} from './motor-de-nombres.ts';
+export {
+  motorDeTipos,
+  type JuicioEscrito,
+  type SucesoDeComprobacion,
+  type VistaDeTipos,
+} from './motor-de-tipos.ts';
+export { motorLexico, type EstadoLexico, type SucesoLexico } from './motor-lexico.ts';
+export {
+  LO_QUE_LEE,
+  motorDescensoRecursivo,
+  motorPratt,
+  type Comparacion,
+  type ConfiguracionDePratt,
+  type ReglaAbierta,
+  type SucesoDeLectura,
+  type VistaDeLectura,
+} from './motor-sintactico.ts';
 export { contiene, decirPosicion, trozoDe, type Posicion, type Tramo } from './posicion.ts';
 export { FUERZAS_DE_L, type TablaDeFuerzas } from './pratt.ts';
 export { PRELUDIO_DE_IR } from './preludio-llvm.ts';

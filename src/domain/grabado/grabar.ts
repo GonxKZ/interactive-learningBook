@@ -18,6 +18,7 @@ import {
   area,
   camaraDeEstampa,
   dentroDe,
+  estaDelante,
   estaDentro,
   desdeElOjo,
   envolvente,
@@ -51,6 +52,7 @@ import {
   TONO_DE_CRUCE,
   TONO_MAXIMO,
 } from './rayado.ts';
+import { altoDeLosRenglones } from './renglones.ts';
 import { sinLoTapado, sinMotas } from './visibles.ts';
 
 export interface Estampa {
@@ -393,7 +395,7 @@ interface ComoSeImprime {
  * hueco que deja en el rayado, más estrecho si al lado está el borde de la pieza.
  */
 function letrero(c: Camara, letra: Letra, { caras, ventanas, luz, desdeQueAncho }: ComoSeImprime): string {
-  const { impreso, centro, derecha, abajo, normal } = letra;
+  const { impreso, centro, derecha, abajo, normal, extremos } = letra;
   if (punto(normal, mas(c.ojo, centro, -1)) <= 0) return '';
   const [o, x, z] = [
     proyectar(c, centro),
@@ -405,8 +407,9 @@ function letrero(c: Camara, letra: Letra, { caras, ventanas, luz, desdeQueAncho 
   const [ax = 0, ay = 0, bx = 0, by = 0] = m;
   const [aLoAncho, aLoAlto] = [Math.hypot(ax, ay) * 100, Math.hypot(bx, by) * 100];
   if (aLoAncho < 3) return '';
-  // De un renglón al siguiente: una letra inclinada mide menos que su lado.
-  const desde = desdeQueAncho?.(tamanoDeLetra((Math.abs(ax * by - ay * bx) * 1e4) / aLoAncho));
+  const medio = mas([0, 0, 0], abajo, 0.5);
+  const ver = (p: V3): Punto | null => (estaDelante(c, p) ? proyectar(c, p) : null);
+  const desde = desdeQueAncho?.(altoDeLosRenglones(ver, { extremos, derecha, medio }));
   if (desde === null) return '';
   const siCabe = desde === undefined || desde === 0 ? '' : ` data-desde="${desde}"`;
   const { tinta = 'tinta' } = impreso;

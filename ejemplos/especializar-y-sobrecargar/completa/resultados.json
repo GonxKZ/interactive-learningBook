@@ -1,8 +1,8 @@
 {
   "id": "especializar-y-sobrecargar/completa",
-  "huella": "c0aa1f07bf1e591e6ea309b01f15f3c687e3aba8f3a7bbd3e1d6a61b98a19d5d",
+  "huella": "e5672b96d6a7c956a6e9445453d69f1690df1648fd561427449d6c0c98bbd1b2",
   "huellas": {
-    "manifiesto": "db273e403826976f718206b7c22818100d24043105c3244616b4c33a02380449",
+    "manifiesto": "6a99e65e28e7845e38ba099c3993ad981d7668df7f89b69b36534924fcb220df",
     "archivos": [
       {
         "nombre": "etiqueta.cpp",
@@ -23,14 +23,18 @@
       {
         "nombre": "dos.cpp",
         "huella": "1e82b9f8e11decaad91122c4a2eb0658b12875f87c580a8ac185a254a255f015"
+      },
+      {
+        "nombre": "metodo.cpp",
+        "huella": "ef06201c815ac2c539fbc9b1374151e3431ea6a5e3d2c128533ed0aca1af09d4"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:17:47.166Z",
+  "ejecutado": "2026-12-28T11:43:25.294Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
@@ -96,6 +100,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "metodo",
+      "orden": "g++ -std=c++23 -Wall -Wextra metodo.cpp -o metodo && ./metodo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7]\n[x]\nfalse\n",
+      "errores": ""
+    },
+    {
+      "id": "metodo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra metodo.cpp -o metodo && ./metodo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7]\n[x]\nfalse\n",
       "errores": ""
     }
   ]

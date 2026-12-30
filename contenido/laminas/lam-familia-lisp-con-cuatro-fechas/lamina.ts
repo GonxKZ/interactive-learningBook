@@ -22,13 +22,14 @@ const lamina: Lamina = {
     'Donde falta una fecha es porque las fuentes citadas no la dan, o porque eso no llegó a pasar. No se ha puesto ninguna a ojo.',
     'Las líneas dicen de cuál salió cada uno. Unos Lisp copiaban de otros sin parar, y esas copias no se dibujan.',
     'Donde dos fechas caen casi en el mismo sitio, una se ha corrido un poco. Vale el número que lleva escrito.',
+    'La ficha de usar MacLisp no lleva número. Las fuentes dicen «finales de los sesenta», sin más.',
   ],
   fuentes: [
-    evolucion('pp. 6 a 18, 22 a 45, 53, 54 y 56, y la bibliografía'),
-    historia('pp. 2 a 9'),
-    articulo('pp. 1 a 4, 14 y 21'),
+    evolucion('pp. 6 a 20, 22 a 45, 53, 54 y 56, y la bibliografía'),
+    historia('pp. 2 a 10'),
+    articulo('pp. 1 a 4, 14, 17 y 21'),
     libro('nodos 2, 6, 64 y 90'),
-    scheme('pp. 5, 13 y 51'),
+    scheme('pp. 1, 13 y 51'),
   ],
   piezas: [
     {
@@ -191,6 +192,7 @@ const lamina: Lamina = {
         {
           nombre: 'Decisiones tomadas',
           valor: 'principios de 1983',
+          matiz: 'casi todas',
           categoria: 'observacion',
           cita: evolucion('p. 41'),
         },
@@ -346,11 +348,12 @@ const lamina: Lamina = {
         {
           pieza: 'common-lisp',
           texto:
-            'En los meses siguientes se ponen a hacer uno entre los cuatro, y a principios de 1983 está decidido.',
+            'En los meses siguientes se ponen a hacer uno entre los cuatro, y a principios de 1983 está casi todo decidido.',
         },
         {
           pieza: 'common-lisp',
-          texto: 'En 1984 sale el libro. De los cuatro grupos quedan cuatro maneras de hacer el mismo Lisp.',
+          texto:
+            'En 1984 sale el libro. El nombre es nuevo, porque con NIL o con Spice Lisp el mérito parecería de uno solo de los grupos.',
         },
       ],
     },
@@ -364,12 +367,15 @@ const lamina: Lamina = {
             '`F` espera tres datos y devuelve la lista con los tres. Se la llama con dos, y las reglas de 1960 no dicen qué pasa.',
         },
         { pieza: 'interlisp', texto: 'El que falta vale `NIL`, y sigue.' },
-        { pieza: 'maclisp', texto: 'Tres son tres. Es un error.' },
+        { pieza: 'maclisp', texto: 'Tres son tres, y con dos es un error.' },
         {
           pieza: 'maquinas-lisp',
-          texto: 'Sigue si quien escribió `F` puso `&OPTIONAL` delante del tercero, y si no, se para.',
+          texto: 'Sigue si quien escribió `F` puso `&OPTIONAL` delante del tercero, y si no, es un error.',
         },
-        { pieza: 'scheme', texto: 'Una función escrita con tres nombres recibe tres datos, ni uno menos.' },
+        {
+          pieza: 'scheme',
+          texto: 'Es un error. Una función escrita con tres nombres recibe tres datos, ni más ni menos.',
+        },
         { pieza: 'common-lisp', texto: 'Lo mismo que en las máquinas Lisp, de donde copió el `&OPTIONAL`.' },
       ],
     },

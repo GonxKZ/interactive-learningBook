@@ -116,7 +116,7 @@ const TIRAS: Readonly<Record<Cual, Tira>> = {
     rotulo: 1980,
     contesta: 1986.2,
     fechas: [
-      { que: 'pensado', ano: 1975 },
+      { que: 'pensado', ano: 1975, pone: '75' },
       { que: 'hecho', ano: 1975, pone: '75' },
       { que: 'escrito', ano: 1975.9, pone: '75', corre: 0.6 },
       { que: 'escrito', ano: 1990.9, pone: '90', norma: 'votada' },
@@ -211,9 +211,9 @@ export const estadoDelPaso = pasosDe<Estado>({
     [
       ['lisp', no('sin valor')],
       ['interlisp', si('(1 2 NIL)')],
-      ['maclisp', no('se para')],
+      ['maclisp', no('es un error')],
       ['maquinas-lisp', si('(1 2 NIL)')],
-      ['scheme', no('se para')],
+      ['scheme', no('es un error')],
       ['common-lisp', si('(1 2 NIL)')],
     ],
   ),
@@ -412,9 +412,10 @@ function tira(cual: Cual, estado: Estado): readonly Solido[] {
     ),
     ...suyas.flatMap(({ que, ano, hasta: acaba, pone = '', norma, x }): readonly Solido[] => {
       const id = `${cual}-${que}${norma === undefined ? '' : '-norma'}`;
-      // La que se piensa y se hace a la vez: la cuadrada, encima de la redonda.
-      const debajo = que === 'hecho' && suyas.some((otra) => otra.que === 'pensado' && otra.ano === ano);
-      const y = arriba + (debajo ? 0.4 : 0);
+      // La que se piensa y se hace a la vez: la cuadrada, encima de la redonda, que entonces no enseña su número.
+      const conOtra = (una: Que): boolean => suyas.some((otra) => otra.que === una && otra.ano === ano);
+      const y = arriba + (que === 'hecho' && conOtra('pensado') ? 0.4 : 0);
+      const tapada = que === 'pensado' && conOtra('hecho');
       return [
         ...(acaba === undefined
           ? []
@@ -428,7 +429,7 @@ function tira(cual: Cual, estado: Estado): readonly Solido[] {
                 { tono: -0.4, luz: luz * 0.4 },
               ),
             ]),
-        ficha(`fecha-${id}`, cual, que, [x, y, z], norma === 'pendiente' ? '?' : pone, {
+        ficha(`fecha-${id}`, cual, que, [x, y, z], norma === 'pendiente' ? '?' : tapada ? '' : pone, {
           tono: norma === 'pendiente' ? -0.5 : 0,
           luz: porUna ? 1 : luz,
         }),
@@ -475,7 +476,7 @@ const SALEN: readonly Salida[] = [
   { de: 'maclisp', a: 'scheme', sale: 1970.4, llega: 1974.4 },
   { de: 'maclisp', a: 'common-lisp', sale: 1981, llega: 1981.2 },
   { de: 'maquinas-lisp', a: 'common-lisp', sale: 1981.8, llega: 1983.6 },
-  { de: 'scheme', a: 'common-lisp', sale: 1986.9, llega: 1986.9 },
+  { de: 'scheme', a: 'common-lisp', sale: 1981.9, llega: 1982.4 },
 ];
 const hilos = ({ hay, habla, ano, programa, fechas = 'ninguna' }: Estado): readonly Solido[] =>
   SALEN.flatMap(({ de, a, sale, llega }) => {

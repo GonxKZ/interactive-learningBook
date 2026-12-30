@@ -26,13 +26,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Llevarlo a otra máquina era poco trabajo',
         parrafos: [
           'Casi todos los Lisp de aquellos años tenían un trozo pequeño escrito con las instrucciones de su ordenador, y lo demás estaba escrito en el propio Lisp.{evolucion p. 6} Al cambiar de ordenador se rehacía el trozo pequeño, y el resto ya estaba.',
-          'Por eso en poco tiempo hubo muchos. El de la PDP-1 lo hizo en 1963 Peter Deutsch, que todavía iba al instituto.{evolucion p. 6}',
+          'Por eso en poco tiempo hubo muchos. En la PDP-1 coincidieron dos, el que hicieron en Stanford McCarthy y Steve Russell y el que hizo en 1963, en la empresa BBN, Peter Deutsch, que todavía iba al instituto.{evolucion p. 6}',
         ],
       },
       {
         titulo: 'Cinco años casi sin diferencias',
         parrafos: [
-          'En 1965 seguían siendo iguales, o lo que cambiaba de uno a otro no tenía importancia.{evolucion p. 6} Y eso que cada grupo iba por su cuenta y trabajaba para los pocos investigadores que tenía al lado. El caso típico, según Steele y Gabriel, era «un laboratorio de inteligencia artificial con un mago de Lisp al fondo del pasillo».{evolucion p. 7}',
+          'En 1965 todos seguían siendo iguales, o lo que cambiaba de uno a otro no tenía importancia.{evolucion p. 6} Y eso que cada grupo iba por su cuenta y trabajaba para los pocos investigadores que tenía al lado. El caso típico, según Steele y Gabriel, era «un laboratorio de inteligencia artificial con un mago de Lisp al fondo del pasillo».{evolucion p. 7}',
           'Si a ese mago se le ocurría cambiar algo, no tenía a quién pedir permiso. Con unos cuantos magos y diez años por delante [salieron lenguajes distintos](caso:separarse-y-juntarse).',
         ],
       },
@@ -63,7 +63,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Tres datos son tres datos',
         parrafos: [
-          'A una función de tres había que darle tres, y [con dos se paraba](caso:un-dato-de-menos).{evolucion p. 18} Para quien programa es más incómodo, y a cambio el error sale en la línea donde está el olvido. En [Interlisp](interlisp) esa llamada seguía adelante y el problema aparecía después, si aparecía, en otra función que no tenía la culpa.',
+          'A una función de tres datos había que darle tres, ni uno más ni uno menos, y [con dos era un error](caso:un-dato-de-menos).{evolucion p. 18} Para quien programa es más incómodo, y a cambio el error sale en la línea donde está el olvido. En [Interlisp](interlisp) esa llamada seguía adelante y el problema aparecía después, si aparecía, en otra función que no tenía la culpa.',
         ],
       },
       {
@@ -113,7 +113,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El orden que tenía la función de 1960',
         parrafos: [
-          'En el artículo, a la función que recorre una lista se le da primero la lista y después lo que hay que hacer con cada elemento.{articulo p. 21} Interlisp lo dejó como estaba, mientras que [MacLisp le dio la vuelta](caso:recorrer-una-lista).{evolucion p. 18}',
+          'En el artículo, a la función que recorre una lista se le da primero la lista y después la función con la que la recorre.{articulo p. 21} Interlisp lo dejó como estaba, mientras que [MacLisp le dio la vuelta](caso:recorrer-una-lista).{evolucion p. 18}',
         ],
       },
       {
@@ -130,7 +130,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Con 18 bits se numeran 262 144 palabras, algo más de un megabyte, y en una PDP-10 un programa no podía pasar de ahí por mucha memoria que se comprara. A mediados de los setenta los de inteligencia artificial ya no cabían.{evolucion pp. 15 y 22}',
-          'Con direcciones más largas ya no van dos en una palabra de 36 bits, y entonces hay que volver a pensar cómo se guarda casi todo.{evolucion p. 22} En 1974, Richard Greenblatt propuso empezar de cero con un ordenador hecho para Lisp, uno por persona, que costara menos de 70 000 dólares.{evolucion p. 26}',
+          'Con direcciones más largas ya no van dos en una palabra de 36 bits, y entonces hay que volver a pensar cómo se guarda casi todo.{evolucion p. 22} En 1974, Richard Greenblatt propuso en el laboratorio del MIT empezar de cero con un ordenador hecho para Lisp, uno por persona, que costara menos de 70 000 dólares.{evolucion p. 26} Siete años después los vendían dos empresas salidas de allí. Iba a ser una, pero quienes la montaban no se pusieron de acuerdo.{evolucion pp. 27 y 36}',
         ],
       },
       {
@@ -154,13 +154,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Semanas con el recolector apagado',
         parrafos: [
-          'Tardaron años en tener uno que recuperase las celdas abandonadas, y cuando lo tuvieron, quienes usaban las máquinas preferían apagarlo. El compilador y el editor se habían escrito procurando no gastar celdas, y había tanto sitio que se podía trabajar varios días, o semanas, antes de guardarlo todo en el disco y volver a arrancar.{evolucion p. 27}',
+          'Las máquinas Lisp tardaron años en tener un programa que recuperase las celdas abandonadas, y cuando lo tuvieron, quienes las usaban preferían apagarlo. El compilador y el editor se habían escrito procurando no gastar celdas, y había tanto sitio que se podía trabajar varios días, o semanas, antes de guardarlo todo en el disco y volver a arrancar.{evolucion p. 27}',
         ],
       },
       {
         titulo: 'Un manual con el título alrededor',
         parrafos: [
-          'El manual es de noviembre de 1978, y las letras de la tapa eran tan grandes que daban la vuelta al libro. Visto de frente, en el libro ponía `CHINE NUAL`, y así lo llamaron.{evolucion pp. 15 y 109} En la primavera de 1981 vendían estos ordenadores dos empresas salidas del mismo laboratorio, porque los que iban a montar una no se habían puesto de acuerdo.{evolucion pp. 27 y 36}',
+          'El manual es de noviembre de 1978, y las letras de la tapa eran tan grandes que daban la vuelta al libro. Visto de frente, en el libro ponía `CHINE NUAL`, y así lo llamaron.{evolucion pp. 15 y 109}',
         ],
       },
     ],
@@ -195,7 +195,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El único con una norma votada',
         parrafos: [
-          'La del sello dorado es de 1990. Ese año, IEEE, una asociación de ingenieros que publica normas, aprobó un texto que dice qué es Scheme.{evolucion p. 103} En 1993 ninguno de los otros cinco tenía una norma votada, así que [si solo contaran las normas](caso:una-sola-fecha) este sería el más antiguo, y LISP no habría empezado.',
+          'La norma del sello dorado es de 1990. Ese año, IEEE, una asociación de ingenieros que publica normas, aprobó un texto que dice qué es Scheme.{evolucion p. 103} En 1993 ninguno de los otros cinco tenía una norma votada, así que [si solo contaran las normas](caso:una-sola-fecha) este sería el más antiguo, y LISP no habría empezado.',
         ],
       },
     ],
@@ -217,7 +217,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De dónde salió cada cosa',
         parrafos: [
-          'Lo primero de la lista fue el ámbito léxico, que [Scheme](scheme) tenía desde 1975,{evolucion p. 37} y se exigió que el intérprete y el compilador [dieran lo mismo](caso:de-quien-es-la-x).{libro nodo 6} De las máquinas Lisp vino [poder decir qué datos pueden faltar](caso:un-dato-de-menos).{evolucion p. 37} En `MAPCAR` ganó [el orden de MacLisp](caso:recorrer-una-lista).{libro nodo 90}',
+          'Lo primero que apuntaron fue el ámbito léxico, que [Scheme](scheme) tenía desde 1975,{evolucion p. 37} y se exigió que el intérprete y el compilador [dieran lo mismo](caso:de-quien-es-la-x).{libro nodo 6} De las máquinas Lisp vino [poder decir qué datos pueden faltar](caso:un-dato-de-menos).{evolucion p. 37} En `MAPCAR` ganó [el orden de MacLisp](caso:recorrer-una-lista).{libro nodo 90}',
           'Cuando dos de los de antes no coincidían, y no había un buen motivo para otra cosa, estaba dicho a cuál parecerse. Primero, al de las máquinas Lisp, después a MacLisp y por último a Interlisp.{libro nodo 6}',
         ],
       },
@@ -230,7 +230,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos laboratorios con Lisp no se podían pasar un programa',
         parrafos: [
-          'Los dos decían que usaban Lisp, y aun así lo de uno no funcionaba en el otro. El motivo se ve en cuanto se les pide lo mismo a los seis. Con [dos datos en vez de tres](caso:un-dato-de-menos), unos seguían y otros se paraban, y con [una lista y una función](caso:recorrer-una-lista) cada uno las quería en su orden. Un solo lenguaje para todos era quitarse eso de encima.',
+          'Antes de Common Lisp, que en dos sitios se usara Lisp no quería decir que lo de uno funcionase en el otro. El motivo se ve en cuanto se les pide lo mismo. Con [dos datos en vez de tres](caso:un-dato-de-menos), unos seguían y para otros era un error, y [una lista y una función](caso:recorrer-una-lista) las quería cada uno en su orden.',
         ],
       },
     ],
@@ -253,7 +253,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En Common Lisp costó ponerse de acuerdo',
         parrafos: [
-          'La barra que hay debajo de la ficha dice cuánto duró. En [Common Lisp](common-lisp) va de la reunión de abril de 1981 a las decisiones de principios de 1983.{evolucion pp. 36 y 41} Otros dos años, y esta vez había de sobra dónde probar las cosas. Lo difícil era que un grupo cambiara lo que ya tenía hecho por lo que había hecho otro.',
+          'La barra que hay debajo de la ficha dice cuánto duró. En [Common Lisp](common-lisp) va de la reunión de abril de 1981 a principios de 1983, cuando estaba decidido casi todo.{evolucion pp. 36 y 41}',
+          'Una de las cosas que se dejaron para el final fue `NIL`, que en los Lisp de antes era a la vez la lista vacía y un nombre como los demás. Symbolics, que vendía [máquinas Lisp](maquinas-lisp), contestó que en un lenguaje nuevo se lo habría pensado otra vez, pero que cambiarlo ahora costaba mucho más de lo que se ganaba, y amenazó con irse del grupo. Se quedó como estaba.{evolucion p. 40}',
         ],
       },
     ],
@@ -263,7 +264,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La cuadrada es de cuando se empieza a escribir el programa que lo ejecuta. Al principio puede ser muy poca cosa. En el otoño de 1958, lo que hacían en el MIT era traducir a mano unas cuantas funciones a las instrucciones de la 704, para aprender cómo tendría que hacerlo un compilador.{historia p. 7}',
+          'En el otoño de 1958, lo que hacían en el MIT era traducir a mano unas cuantas funciones a las instrucciones de la 704, para aprender cómo tendría que hacerlo un compilador.{historia p. 7} Con tan poca cosa ya cuenta la ficha cuadrada, que es de cuando se empieza a escribir el programa que va a ejecutar el lenguaje.',
         ],
       },
       {
@@ -325,7 +326,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La de seis lados es de cuando trabajan con él personas que no lo han hecho. Lleva debajo una barra, porque dura. La más larga es la de [MacLisp](maclisp), desde finales de los sesenta hasta principios de los ochenta.{evolucion p. 7}',
+          'Con [MacLisp](maclisp) se trabajó desde finales de los sesenta hasta principios de los ochenta,{evolucion p. 7} y por eso es el que tiene la barra más larga debajo de la ficha de seis lados, que es de cuando usan un lenguaje personas que no lo han hecho.',
         ],
       },
       {
@@ -344,7 +345,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Antes que el manual, o después',
         parrafos: [
-          'Con MacLisp se trabajó unos cinco años antes de que hubiera un manual completo.{evolucion pp. 11 y 13} Con [Common Lisp](common-lisp) fue al contrario, porque hasta 1985 o 1986 no se pudo conseguir uno con facilidad,{evolucion p. 45} y el libro ya llevaba uno o dos años en las librerías.',
+          'El manual completo de MacLisp llegó cuando ya se llevaba unos cinco años trabajando con él.{evolucion pp. 11 y 13} Con [Common Lisp](common-lisp) fue al contrario, porque hasta 1985 o 1986 no se pudo conseguir uno con facilidad,{evolucion p. 45} y el libro ya llevaba uno o dos años en las librerías.',
         ],
       },
     ],

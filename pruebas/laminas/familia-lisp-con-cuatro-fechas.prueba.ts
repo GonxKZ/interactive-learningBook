@@ -105,6 +105,15 @@ describe('el orden por una sola fecha', () => {
   );
 });
 
+it('cada ficha que se queda sola lleva su año, menos la de usar MacLisp, que no lo tiene', () => {
+  const sinAno = estadosDe('una-sola-fecha').flatMap((estado) =>
+    montaje(estado).solidos.flatMap((uno) =>
+      uno.id.startsWith('fecha-') && escritoEn(uno) === '' ? uno.id : [],
+    ),
+  );
+  expect(sinAno).toEqual(['fecha-maclisp-usado']);
+});
+
 it('en cada pregunta, lo que ya ha contestado un Lisp se queda, y si cambia es él quien habla', () => {
   for (const id of ['un-dato-de-menos', 'de-quien-es-la-x', 'recorrer-una-lista', 'una-errata']) {
     const estados = estadosDe(id);

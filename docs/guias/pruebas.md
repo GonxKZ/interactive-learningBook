@@ -61,7 +61,7 @@ Siempre que se pueda, compara con algo de fuera. Un motor puede ser coherente co
 | `pnpm lint` | Ninguna capa conoce a una de fuera, y no se usan las construcciones que hemos prohibido |
 | `pnpm contenido:comprobar` | El libro no tiene huecos ni nombres que no existan ([guía](comprobar-el-contenido.md)) |
 | `pnpm pruebas` | Los ejemplos y las propiedades. También que los enlaces, las órdenes y las rutas de esta documentación existan |
-| `pnpm pruebas:construccion` | Un libro pequeño se construye bien, y uno con errores se detiene |
+| `pnpm pruebas:construccion` | Un libro pequeño se construye bien, y uno con errores se detiene. En el libro entero, si antes se ha construido, que ningún enlace lleve a donde no hay nada y que ningún capítulo pida más de 60 kB de código al abrirse |
 | `pnpm navegador` | Lo que solo se puede saber en Chrome: pasar páginas, tocar, arrastrar, imprimir, leer sin JavaScript, y que sirva también a quien no ve o no usa el ratón |
 | `pnpm visual` | Nada se pisa, se corta ni se sale en ninguna página ([guía](auditoria-visual.md)) |
 | `pnpm rendimiento` | El libro se abre en menos de un segundo, pasa la hoja en menos de 50 ms y lleva menos de 60 kB de código |

@@ -279,7 +279,6 @@ const SIN_CONTAR = [
   'lam-raices-de-la-jvm',
   'lam-read-frente-a-mmap',
   'lam-recta-de-los-flotantes',
-  'lam-red-residual',
   'lam-reduccion-de-grafos',
   'lam-referencia-y-puntero',
   'lam-reflexion-en-una-superficie',

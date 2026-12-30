@@ -24,7 +24,7 @@ const lamina: Lamina = {
     'Los nudos están más bajos cuanto más cerca de la villa, para que se vea hacia dónde va el agua. En una red de flujo la altura no cuenta, y un tubo va hacia donde se diga.',
     'Las flechas de la red residual en las que no cabe nada no se dibujan.',
   ],
-  fuentes: [mit('transparencias 3 a 16'), dpv('pp. 211 a 215'), erickson('pp. 327 a 335')],
+  fuentes: [mit('transparencias 3 a 16'), dpv('pp. 211 a 215'), erickson('pp. 327 a 355')],
   piezas: [
     {
       id: 'red',

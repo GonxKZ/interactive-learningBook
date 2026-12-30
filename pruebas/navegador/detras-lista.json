@@ -1,0 +1,62 @@
+{
+"main": [
+{
+"capitulo": "v7/raft",
+"lamina": "lam-registros-divergentes",
+"antes": "éhaceellídermientrasnocontesta",
+"despues": "ellíderarreglalosregistr",
+"contesta": ""
+},
+{
+"capitulo": "v7/repartir-carga-y-maquinas",
+"lamina": "lam-camino-de-un-paquete-por-maglev",
+"antes": "elarespuestavuelvapordondevino",
+"despues": "larespuestanovuelvepordo",
+"contesta": ""
+},
+{
+"capitulo": "v6/medir",
+"lamina": "lam-distribucion-de-tiempos",
+"antes": "ensaquéhabríasconcluidoconella",
+"despues": "enlasegundaparejabtardav",
+"contesta": ""
+},
+{
+"capitulo": "v7/dividir-un-sistema",
+"lamina": "lam-niveles-de-the",
+"antes": "asiesenivelpodríairunomásabajo",
+"despues": "elordensaledequiénnecesi",
+"contesta": ""
+}
+],
+"ahora": [
+{
+"capitulo": "v7/raft",
+"lamina": "lam-registros-divergentes",
+"antes": "éhaceellídermientrasnocontesta",
+"despues": "ellíderarreglalosregistr",
+"contesta": "deunaenunaconbretrocede"
+},
+{
+"capitulo": "v7/repartir-carga-y-maquinas",
+"lamina": "lam-camino-de-un-paquete-por-maglev",
+"antes": "ssequedaelnavegadorsinsupágina",
+"despues": "unapáginade73000bytesson",
+"contesta": ""
+},
+{
+"capitulo": "v6/medir",
+"lamina": "lam-distribucion-de-tiempos",
+"antes": "ensaquéhabríasconcluidoconella",
+"despues": "elordenenquesemidetambié",
+"contesta": "conunaparejasueltasepuede"
+},
+{
+"capitulo": "v7/dividir-un-sistema",
+"lamina": "lam-niveles-de-the",
+"antes": "rcadaniveldiquéaparatovaatapar",
+"despues": "elordensaledequiénnecesi",
+"contesta": ""
+}
+]
+}

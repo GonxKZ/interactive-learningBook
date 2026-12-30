@@ -1,0 +1,35 @@
+---
+/** Lo que tarda cada paso en los chips, en nanosegundos, y en la película, en segundos. */
+import { HORAS } from './pelicula.ts';
+
+const decimales = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
+const [abre, , leible, primero] = HORAS;
+const ultimo = HORAS[HORAS.length - 1] ?? abre;
+const tiempos = [
+  ['La celda reparte su carga y el amplificador la empuja: ya se puede leer', abre, leible],
+  ['Se pide la columna y sale el primer dato', leible, primero],
+  ['Salen los ocho datos', primero, ultimo],
+  ['En total', abre, ultimo],
+] as const;
+---
+
+<div class="tabla">
+  <table>
+    <thead>
+      <tr>
+        <th>Lo que pasa</th>
+        <th>Tarda</th>
+        <th>En&nbsp;la&nbsp;película</th>
+      </tr>
+    </thead>
+    <tbody>
+      {tiempos.map(([paso, [t0, ns0], [t1, ns1]]) => (
+        <tr>
+          <td>{paso}</td>
+          <td>{decimales.format(ns1 - ns0)}&nbsp;ns</td>
+          <td>{decimales.format(t1 - t0)}&nbsp;s</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

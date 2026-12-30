@@ -21,7 +21,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De quién es cada clave',
         parrafos: [
-          'Es del primer nodo que haya desde ella hacia delante, contando su mismo sitio.{chord §4.2, p. 3} La 12 es del 14, y la 14 también. Con los números en fila, la 15 se quedaría sin dueño, porque el último nodo es el 14, pero en redondo se sigue andando y el primero que aparece es [el 0](circulo/n0).',
+          'Una clave es del primer nodo que se encuentra andando hacia delante desde ella, y si hay uno en su mismo número, de ese.{chord §4.2, p. 3} La 12 es del 14, y la 14 también. Con los números en fila, la 15 se quedaría sin dueño, porque el último nodo es el 14, pero en redondo se sigue andando y el primero que aparece es [el 0](circulo/n0).',
         ],
       },
       {
@@ -45,20 +45,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Guarda la 1, la 2 y la 3, y es quien hace las preguntas en casi todo lo que vas a ver.',
-          'En las cuatro filas de [su tabla](dedos) tiene apuntado quién va detrás de él y quién hay a dos, a cuatro y a ocho posiciones. Como las dos primeras llevan al mismo, solo salen tres de los otros cinco nodos. Faltan el 14 y el 0.',
+          'En las cuatro filas de [su tabla](dedos) tiene apuntado cuál es el nodo siguiente y quién hay a dos, a cuatro y a ocho posiciones. Como las dos primeras llevan al mismo, solo salen tres de los otros cinco nodos. Faltan el 14 y el 0.',
         ],
       },
       {
         titulo: 'Por qué no los apunta a todos',
         parrafos: [
-          'Con seis podría. Si fueran un millón tendría que guardar un millón de direcciones, y enterarse cada vez que alguien enciende o apaga su ordenador, y de eso es de lo que se libra Chord.{chord §4, p. 3} Que se vaya uno solo les importa a los pocos que lo tenían apuntado.',
+          'Siendo seis los podría apuntar a todos. Si fueran un millón tendría que guardar un millón de direcciones, y enterarse cada vez que alguien enciende o apaga su ordenador, y de eso es de lo que se libra Chord.{chord §4, p. 3} Cuando uno se va, se enteran los pocos que lo tenían apuntado.',
         ],
       },
       {
         titulo: 'Una vuelta entera para acabar en casa',
         parrafos: [
           'Le piden [la 2](caso:busca-la-2), que la tiene él, y aun así pregunta por todo el círculo, porque lo único que mira es si la clave cae entre él y el siguiente, y la 2 le queda a la espalda.',
-          'Se arregla con un número más. Cada nodo sabe también quién va delante de él{chord §4.4, p. 5}, que para el 3 es el 0, y como todo lo que haya desde el 1 hasta el 3 es suyo, basta mirarlo antes de preguntar a nadie.',
+          'Se arregla con un número más. Cada nodo sabe también cuál es el anterior{chord §4.4, p. 5}, que para el 3 es el 0, y como todo lo que haya desde el 1 hasta el 3 es suyo, basta mirarlo antes de preguntar a nadie.',
         ],
       },
     ],
@@ -72,20 +72,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con los siguientes ya se llega',
         parrafos: [
-          'Aunque cada nodo supiera solo quién va detrás de él, [se encontraría cualquier clave](caso:sin-dedos). El 3 pregunta al 5, el 5 lleva [al 8](circulo/n8), y así de uno en uno hasta pasar por encima de ella. Para la 15 son cinco saltos.',
-          'Lo malo es el tamaño. Puede hacer falta pasar por todos los nodos{chord §4.3, p. 4}, y de media se pasa por la mitad, porque la clave puede caer en cualquier sitio. En un círculo de un millón serían medio millón de preguntas para encontrar un archivo.',
+          'Aunque cada nodo conociera solo al siguiente, [se encontraría cualquier clave](caso:sin-dedos). El 3 pregunta al 5, el 5 lleva [al 8](circulo/n8), y así de uno en uno hasta dejar la clave atrás. Para la 15 son cinco saltos.',
+          'Lo malo es el tamaño. Puede hacer falta pasar por todos los nodos{chord §4.3, p. 4}, y de media se pasa por la mitad, porque la clave puede caer en cualquier sitio. En un círculo de 4096 serían unas dos mil preguntas, y si cada una tarda 50 ms en ir y volver, encontrar un archivo llevaría más de minuto y medio.',
         ],
       },
       {
         titulo: 'El 3 se queda sin siguiente',
         parrafos: [
-          'Ocurre [si el 5 se apaga](caso:se-apaga-el-5). Para eso cada nodo apunta a unos cuantos de los que le siguen, por orden, y cuando el primero no contesta usa el segundo.{chord §5.2, p. 8} Detrás del 5 va el 8, así que desde ese momento la 4 y la 5 son del 8.',
+          '[Si el 5 se apaga](caso:se-apaga-el-5), la primera fila del 3 ya no lleva a ningún sitio. Para eso cada nodo apunta aparte a unos cuantos de los que le siguen, por orden, y cuando el primero no contesta usa el segundo.{chord §5.2, p. 8} Después del 5 viene el 8, así que desde ese momento la 4 y la 5 son suyas.',
         ],
       },
       {
         titulo: 'El 8 es el dueño, y quizá no las tenga',
         parrafos: [
-          'Chord solo dice de quién es una clave{chord §1, p. 1}, y de que no se pierda lo que había dentro se encarga el programa que lo usa. Lo normal es que guarde copias de cada cosa en los nodos que van detrás del dueño{chord §5.2, p. 8}, porque uno de ellos será el dueño siguiente.',
+          'Chord solo dice de quién es una clave{chord §1, p. 1}, y de que no se pierda lo que había dentro se encarga el programa que lo usa. Lo normal es que guarde copias de cada cosa en los nodos que siguen al dueño{chord §5.2, p. 8}, porque si el dueño falta le toca al primero de ellos.',
         ],
       },
     ],
@@ -100,13 +100,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Un rodeo que hace falta',
         parrafos: [
           'Cuando [el 3 busca la 10](caso:busca-la-10), que es del 11, le pregunta al 8, y eso que al 11 lo tiene apuntado. Lo que no sabe el 3 es si entre el 8 y el 11 hay alguien, porque con un nodo en el 10 la clave sería de ese otro.',
-          'El 8 sí lo sabe. Detrás de él va el 11, y si en el 9 y en el 10 no hay nadie, la 10 es del 11.',
+          'El 8 sí lo sabe. Su siguiente es el 11, así que en el 9 y en el 10 no hay nadie, y la 10 es del 11.',
         ],
       },
       {
         titulo: 'Todas las búsquedas acaban igual',
         parrafos: [
-          'La última pregunta se la lleva el nodo que va justo delante de la clave. Es el único que puede decir quién va detrás, y ese es el dueño{chord §4.3, p. 4}, así que el último salto se da siempre con [la primera fila](dedos/uno) de una tabla.',
+          'La última pregunta se la lleva el último nodo que hay antes de la clave. Como sabe cuál es su siguiente, puede asegurar que la clave cae entre los dos y que ese es el dueño{chord §4.3, p. 4}, así que el último salto se da siempre con [la primera fila](dedos/uno) de una tabla.',
         ],
       },
     ],
@@ -140,20 +140,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Guarda la 12, la 13 y la 14. Detrás de él ya no hay ninguno hasta dar la vuelta, así que es quien sabe de quién es [la 15](clave).',
+          'Guarda la 12, la 13 y la 14. Es el último antes de dar la vuelta, y como su siguiente es el 0, es quien sabe de quién es [la 15](clave).',
         ],
       },
       {
-        titulo: 'Alguien se pone delante',
+        titulo: 'Alguien se mete en medio',
         parrafos: [
-          'Es lo que pasa cuando [entra el 13](caso:entra-el-13). Lo único que trae es la dirección de uno cualquiera de los que ya están, y le pide que busque el 13 como si fuera una clave. La respuesta le dice que detrás de él va el 14, y entonces se presenta al 14.',
-          'Falta que lo sepa el 11, y a ese no le avisa nadie. Se entera porque cada nodo le pregunta cada poco al siguiente quién lleva delante{chord §5.1, p. 7}, y cuando el 14 le contesta que el 13, lo pone en [su primera fila](dedos/uno).',
+          'Cuando [entra el 13](caso:entra-el-13), lo único que trae es la dirección de uno cualquiera de los que ya están, y le pide que busque el 13 como si fuera una clave. Le contestan que es del 14, así que ese va a ser su siguiente, y se presenta a él.',
+          'Falta que lo sepa el 11, y a ese no le avisa nadie. Se entera porque cada nodo le pregunta cada poco a su siguiente quién va antes que él{chord §5.1, p. 7}, y cuando el 14 le contesta que el 13, lo pone en [su primera fila](dedos/uno).',
         ],
       },
       {
         titulo: 'Mientras el 11 no lo sabe',
         parrafos: [
-          'Quien busque la 12 llega al 11, y el 11 lo manda al 14, que ya se la ha pasado al 13. La búsqueda sale mal, pero el programa ve que ahí no está y puede volver a preguntar un momento después, porque quién va detrás de cada uno es lo que antes se arregla.{chord §5.1, p. 7}',
+          'Quien busque la 12 llega al 11, y el 11 lo manda al 14, que ya se la ha pasado al 13. La búsqueda sale mal, pero el programa ve que ahí no está y puede volver a preguntar un momento después, porque el siguiente de cada uno es lo primero que se arregla.{chord §5.1, p. 7}',
         ],
       },
     ],
@@ -176,8 +176,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Donde se equivoca el que lo programa',
         parrafos: [
-          'Para saber si la 15 cae entre el 14 y el 0, lo primero que sale es comprobar que 14 < 15 y que 15 < 0. Lo segundo es falso, y aun así la 15 está en medio.',
-          'Cuando el final del tramo es menor que el principio, el tramo pasa por el cero, y ahí vale con una de las dos cosas, que la clave sea mayor que el 14 o que sea menor que el 0. Si se olvida, todo va bien hasta que alguien busca justo en ese trozo del círculo.',
+          'Para saber si la 15 cae entre el 14 y el 0, lo primero que sale es comprobar que 14 < 15 y que 15 ≤ 0. Lo segundo es falso, y aun así la 15 está en medio.',
+          'Cuando el final del tramo es menor que el principio, el tramo pasa por el cero, y ahí vale con una de las dos cosas, que la clave sea mayor que el 14 o que no pase del 0. Si se olvida, todo va bien hasta que alguien busca justo en ese trozo del círculo.',
         ],
       },
     ],
@@ -194,13 +194,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Por qué va doblando',
         parrafos: [
           'Con un dedo para cada distancia harían falta quince filas, y eso es conocer el círculo entero. Doblando salen cuatro para 16 números y doce para 4096, porque cada vez que el círculo se hace el doble de grande, la tabla crece una fila.',
-          'Y aun así se llega pronto. El dedo más largo que no se pase de la clave recorre más de la mitad de lo que falta hasta el nodo que va delante de ella.{chord §4.3, p. 5} [Para la 15](caso:busca-la-15) ese nodo es el 14, y está a once posiciones. Con un salto quedan tres, y con otro ya se ha llegado.',
+          'Y aun así se llega pronto. El dedo más largo que no se pase de la clave recorre más de la mitad de lo que falta hasta el último nodo que hay antes de ella.{chord §4.3, p. 5} [Para la 15](caso:busca-la-15) ese nodo es el 14, y está a once posiciones. Con un salto quedan tres, y con otro ya se ha llegado.',
         ],
       },
       {
         titulo: 'Una tabla vieja también vale',
         parrafos: [
-          'Cada nodo repasa la suya de vez en cuando, una fila cualquiera cada vez.{chord §5.1 y figura 7, p. 7} Mientras no le toca, una fila puede llevar a uno que ya no es el primero de su trozo. Pero ese también está en el círculo, y desde él se sigue, aunque se tarde algo más.{chord §5.1, p. 7}',
+          'Cada nodo repasa su tabla de vez en cuando, una fila cualquiera cada vez.{chord §5.1 y figura 7, p. 7} Mientras no le toca, una fila puede llevar a uno que ya no es el primero de su trozo. La búsqueda avanza igual, porque ese nodo tiene su propia tabla y continúa con ella, aunque se tarde algo más.{chord §5.1, p. 7}',
         ],
       },
       {
@@ -242,7 +242,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Parece que sobra',
         parrafos: [
-          'Ahora mismo sí. Pero si entrara un nodo en el 4, la primera fila pasaría a llevar al 4 y esta seguiría llevando al 5, porque son dos preguntas distintas que hoy tienen la misma respuesta.',
+          'Con los seis nodos que hay, esta fila no añade nada a la primera. Pero si entrara uno en el 4, la primera fila pasaría a llevar al 4 y esta seguiría llevando al 5, porque son dos preguntas distintas que hoy tienen la misma respuesta.',
           'En otro nodo puede ser la que haga falta. Cuando el 11 recibe [la pregunta por la 15](caso:busca-la-15), salta con la suya de dos, que pide el 13 y lleva al 14.',
         ],
       },
@@ -259,7 +259,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Pide el 7. Como ahí no hay nadie, vale el primero que venga detrás, que es [el 8](circulo/n8). El dedo es de cuatro y el salto acaba siendo de cinco.',
+          'Pide el 7. Como ahí no hay nadie, vale el primero que haya después, que es [el 8](circulo/n8). El dedo es de cuatro y el salto acaba siendo de cinco.',
         ],
       },
       {
@@ -271,7 +271,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En el 6 podría haber alguien',
         parrafos: [
-          'El 3 no se enteraría. Esta fila ha preguntado desde el 7, y la de antes desde el 5, donde encontró uno y ya no siguió, así que un nodo en el 6 no sale en ninguna. Para llegar a él habría que preguntarle al 5, que lo tendría en su primera fila.',
+          'Si hubiera un nodo en el 6, el 3 no lo sabría. Esta fila ha preguntado desde el 7, y la de antes desde el 5, donde encontró uno y ya no siguió, así que un nodo en el 6 no sale en ninguna. Para llegar a él habría que preguntarle al 5, que lo tendría en su primera fila.',
         ],
       },
     ],
@@ -281,7 +281,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Pide el 11, justo enfrente, y [ahí hay un nodo](circulo/n11). Si no lo hubiera, valdría el primero de detrás, que está aún más lejos, de modo que con este dedo se avanza siempre ocho o más.',
+          'Pide el 11, justo enfrente, y [ahí hay un nodo](circulo/n11). Si no lo hubiera, valdría el siguiente, que está aún más lejos, de modo que con este dedo se avanza siempre ocho o más.',
         ],
       },
       {
@@ -293,7 +293,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué no hay otro más largo',
         parrafos: [
-          'El siguiente sería de dieciséis, y dieciséis posiciones son una vuelta. Volvería a llevar al 3.',
+          'El que vendría después sería de dieciséis, que es una vuelta entera, y volvería a llevar al 3.',
         ],
       },
     ],
@@ -315,8 +315,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hacia atrás estaba más cerca',
         parrafos: [
-          'Del 3 a la 15 hay cuatro posiciones hacia atrás, y su dueño es el nodo que va justo delante del 3. Aun así se dan tres cuartos de vuelta, porque los dedos solo señalan hacia delante.',
-          'Que el 3 conozca al 0 tampoco le ahorra el viaje. Le faltaría saber quién va delante del 0, porque si hubiera un nodo en el 15 la clave sería de ese.',
+          'Andando hacia atrás, del 3 a la 15 hay cuatro posiciones, y su dueño es el nodo anterior al 3. Aun así se dan tres cuartos de vuelta, porque los dedos solo señalan hacia delante.',
+          'Que el 3 conozca al 0 tampoco le ahorra el viaje. Le faltaría saber quién va antes que el 0, porque si hubiera un nodo en el 15 la clave sería de ese.',
         ],
       },
     ],

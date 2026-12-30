@@ -45,9 +45,9 @@ export interface Estado {
   readonly sinDedos?: boolean;
   /** El que no contesta. Los demás siguen teniéndolo en su tabla. */
   readonly apagado?: Nodo;
-  /** El 3 mira su lista de los que van detrás. */
+  /** El 3 mira su lista de los siguientes. */
   readonly lista?: boolean;
-  /** Ha entrado el 13. Solo lo tiene en su tabla el nodo de delante, cuando se entera. */
+  /** Ha entrado el 13. Solo lo tiene en su tabla el nodo anterior, cuando se entera. */
   readonly entra?: 'nadie lo sabe' | 'lo sabe el 11';
   /** La búsqueda ha acabado aunque no esté en el dueño, y lo que se ha averiguado. */
   readonly averigua?: string;
@@ -92,7 +92,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     { camino: [3, 8], clave: 4, lista: true, apagado: 5 },
   ],
   'entra-el-13': [
-    { camino: [3, 11, 14], clave: 13, entra: 'nadie lo sabe', averigua: 'detrás va el 14' },
+    { camino: [3, 11, 14], clave: 13, entra: 'nadie lo sabe', averigua: 'le sigue el 14' },
     { camino: [3, 11], clave: 12, elige: 'uno', entra: 'nadie lo sabe' },
     { camino: [3, 11], clave: 12, elige: 'uno', entra: 'lo sabe el 11' },
     { camino: [3, 11, 13], clave: 12, entra: 'lo sabe el 11' },
@@ -109,7 +109,7 @@ const duenoDe = (estado: Estado): Nodo =>
   );
 const hallada = (estado: Estado): boolean =>
   estado.averigua !== undefined || (estado.camino.length > 1 && estado.camino.at(-1) === duenoDe(estado));
-/** Lo que pone en una fila de la tabla de un nodo. Al entrar el 13 se arregla primero la de quién va detrás. */
+/** Lo que pone en una fila de la tabla de un nodo. Al entrar el 13 se arregla primero la del siguiente. */
 const dedoDe = (nodo: Nodo, lejos: number, { entra }: Estado): Nodo =>
   nodo === 11 && lejos === 1 && entra === 'lo sabe el 11' ? NUEVO : quienTiene(nodo + lejos);
 /** Los nodos que conoce uno: los de sus cuatro dedos, sin repetir. */
@@ -436,7 +436,7 @@ function tabla(estado: Estado): readonly Solido[] {
       : ({ texto: String(nodo), material: 'aluminio', luz } as const);
   const deUnaFila = { mide: [TABLA.celda - 0.1, 0.6, TABLA.fila - 0.2], cuerpo: 1.5, hueco: 0.1 } as const;
   const filas = DEDOS.flatMap(({ cual, lejos }, i) => {
-    // Sin dedos solo apunta quién va detrás de él.
+    // Sin dedos solo apunta cuál es el siguiente.
     if (alFinal || (sinDedos && i > 0)) return [];
     const luz = elige === cual ? 1 : 0;
     return celdas(
@@ -469,8 +469,8 @@ function tabla(estado: Estado): readonly Solido[] {
     },
     { luz: 1 },
   );
-  // Los tres que van detrás del 3, por orden. Vale el primero que conteste.
-  const losDeDetras = celdas(
+  // Los tres que siguen al 3, por orden. Vale el primero que conteste.
+  const losSiguientes = celdas(
     'los-de-detras',
     'dedos/uno',
     {
@@ -505,7 +505,7 @@ function tabla(estado: Estado): readonly Solido[] {
       renglones: [
         averigua ??
           (lista
-            ? `detrás del ${String(de)}`
+            ? `siguen al ${String(de)}`
             : alFinal
               ? `la tiene el ${String(duenoDe(estado))}`
               : `tabla del ${String(de)}`),
@@ -516,7 +516,7 @@ function tabla(estado: Estado): readonly Solido[] {
       grosor: 0.3,
       letra: 'interfaz',
     }),
-    ...(lista ? losDeDetras : alFinal ? [cuantosSaltos] : [...cabeceras, ...filas]),
+    ...(lista ? losSiguientes : alFinal ? [cuantosSaltos] : [...cabeceras, ...filas]),
     // De quién es, mientras es del 3. Los demás no la tienen al lado, y lo dice el título.
     ...flecha(
       'es-del-3',

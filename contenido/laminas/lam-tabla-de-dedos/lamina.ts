@@ -34,7 +34,7 @@ const piezas: readonly Pieza[] = [
   nodo(8, 'las claves 6, 7 y 8', 'El tercer dedo del 3 pide el 7, y el primero que hay desde ahí es este.'),
   nodo(11, 'las claves 9, 10 y 11', 'Es lo más lejos que llega el 3 de un salto.'),
   nodo(14, 'las claves 12, 13 y 14', 'Es el último antes de la clave 15, así que sabe quién la tiene.'),
-  nodo(0, 'las claves 15 y 0', 'La 15 es suya porque detrás del 14 no hay nadie más hasta él.'),
+  nodo(0, 'las claves 15 y 0', 'La 15 es suya porque entre el 14 y él no hay nadie más.'),
   {
     id: 'dedos',
     padre: null,
@@ -167,7 +167,7 @@ const lamina: Lamina = {
       id: 'sin-dedos',
       titulo: 'La misma búsqueda sin dedos',
       pasos: [
-        { pieza: 'circulo/n3', texto: 'Solo sabe quién va detrás. La 15 está a doce posiciones.' },
+        { pieza: 'circulo/n3', texto: 'Solo conoce al siguiente. La 15 está a doce posiciones.' },
         { pieza: 'circulo/n5', texto: 'Un salto, y quedan diez. El 5 solo conoce al 8.' },
         { pieza: 'circulo/n8', texto: 'Dos, y quedan siete.' },
         { pieza: 'circulo/n11', texto: 'Tres, y quedan cuatro.' },
@@ -190,10 +190,13 @@ const lamina: Lamina = {
           pieza: 'dedos/cuatro',
           texto: 'El 11 se pasa de la 10. De los demás, el que llega más lejos es el 8.',
         },
-        { pieza: 'circulo/n8', texto: 'Detrás del 8 va el 11, y en medio no hay nadie. La 10 cae ahí.' },
+        {
+          pieza: 'circulo/n8',
+          texto: 'El siguiente del 8 es el 11, y en medio no hay nadie. La 10 cae ahí.',
+        },
         {
           pieza: 'circulo/n11',
-          texto: 'Era suya. El único que podía asegurarlo es el que va justo delante.',
+          texto: 'Era suya. El único que podía asegurarlo es el nodo anterior.',
         },
       ],
     },
@@ -203,7 +206,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'clave',
-          texto: 'La 2 es del propio 3 y está justo detrás de él. Hacia delante quedan quince.',
+          texto: 'La 2 es del propio 3, y la tiene a un paso hacia atrás. Hacia delante quedan quince.',
         },
         {
           pieza: 'circulo/n11',
@@ -229,7 +232,7 @@ const lamina: Lamina = {
           texto:
             'Prueba con un dedo más corto, el que lleva al 8. En la tabla del 8, el que más se acerca es el 14.',
         },
-        { pieza: 'circulo/n14', texto: 'Detrás del 14 va el 0, y la 15 cae entre los dos.' },
+        { pieza: 'circulo/n14', texto: 'El siguiente del 14 es el 0, y la 15 cae entre los dos.' },
         {
           pieza: 'circulo/n0',
           texto: 'Tres saltos, los mismos que antes, y el rato que se ha esperado al 11.',
@@ -242,7 +245,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'circulo/n5',
-          texto: 'La 4 era del 5, y el 5 no contesta. Ahora es del primero que haya detrás.',
+          texto: 'La 4 era del 5, y el 5 no contesta. Ahora es del primero que haya después.',
         },
         {
           pieza: 'dedos/cuatro',
@@ -263,7 +266,7 @@ const lamina: Lamina = {
         {
           pieza: 'circulo',
           texto:
-            'Llega el 13, que solo conoce al 3. Le pide que busque su número, y así sabe que detrás va el 14.',
+            'Llega el 13, que solo conoce al 3. Le pide que busque su número, y así sabe que su siguiente es el 14.',
         },
         {
           pieza: 'circulo/n11',
@@ -272,7 +275,7 @@ const lamina: Lamina = {
         {
           pieza: 'circulo/n14',
           texto:
-            'El 11 le pregunta al 14 quién tiene delante. Le dice que el 13, y lo apunta en la primera fila.',
+            'El 11 le pregunta al 14 quién va antes que él. Le dice que el 13, y lo apunta en la primera fila.',
         },
         {
           pieza: 'circulo',
@@ -282,7 +285,7 @@ const lamina: Lamina = {
     },
   ],
   omite: [
-    'Las listas de los que van detrás. Todos tienen la suya, y solo se ve la del 3 cuando le hace falta.',
+    'Las listas de los siguientes. Todos tienen la suya, y solo se ve la del 3 cuando le hace falta.',
     'El nodo anterior, que cada uno también apunta y que solo hace falta cuando entra otro.',
   ],
   fuentes: [SUCESOR, DEDOS, BUSCAR],

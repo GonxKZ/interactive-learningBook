@@ -32,15 +32,18 @@ const NUMERO = { lado: 0.58, alto: { leida: 0.4, escrita: 0.16 }, paso: 0.72 } a
 const TIRA = NUMEROS * NUMERO.paso + 0.22;
 const ENTRE_FILAS = 0.76;
 const TABLERO = 0.35;
+const TONO_DEL_TABLERO = -0.35;
+/** Los números que se eligen juntos van sobre una placa. Sin ella, el perfil de lo elegido los rodearía uno a uno. */
+const PLACA = 0.06;
 /** Lo que se deja delante para el nombre, y a la izquierda y arriba para numerar las filas y las columnas. */
 const NOMBRE = 2.3;
 const MARGEN = 1.8;
 const ENCIMA = 2.2;
 const ANCHO = LINEAS * TIRA;
-/** El relleno está apartado de su matriz mientras no se use. */
-const APARTADO = 0.65;
+/** Lo que se aparta el relleno de su matriz mientras no se usa, en anchos de tira. */
+const APARTADO = 0.21;
 const FONDO = NOMBRE + FILAS * ENTRE_FILAS + ENCIMA;
-const DE_LA_MATRIZ = MARGEN + ANCHO + APARTADO + TIRA + 0.3;
+const DE_LA_MATRIZ = MARGEN + ANCHO + (APARTADO + 1) * TIRA + 0.3;
 const DE_LA_CACHE = ANCHO + 1;
 const CARTEL = { ancho: ANCHO, fondo: 3.9 } as const;
 const ENTRE_TABLEROS = 0.9;
@@ -122,6 +125,17 @@ function piezaDe({ de, fila, cual }: Linea): string {
   if (de === 'leida') return fila === 0 && cual === 0 ? 'leida/linea' : 'leida';
   return cual === 0 ? 'escrita/columna' : 'escrita';
 }
+/** Lo que hay entre el tablero y los números de una línea. */
+const debajoDe = (linea: Linea): number => (piezaDe(linea).includes('/') ? PLACA : 0);
+/** Las que van sobre una placa salen con ella en el despiece. */
+const conSuPlaca = (linea: Linea): Mas => (debajoDe(linea) > 0 ? { aparte: HACIA_FUERA } : {});
+
+/** Una placa debajo de esa línea y de las que tiene debajo, hasta completar `filas`. */
+function placa(id: string, pieza: string, linea: Linea, filas: number, mas: Mas): Solido {
+  const enMedio = { ...linea, fila: linea.fila + (filas - 1) / 2 };
+  const mide: V3 = [TIRA - PLACA, PLACA, filas * ENTRE_FILAS - PLACA];
+  return caja(id, pieza, enSuMatriz(enMedio), mide, 'papel', { giro, tono: TONO_DEL_TABLERO, ...mas });
+}
 
 /** Los números de las filas 0, 4, 8 y 12 a la izquierda, y los de las columnas, encima. */
 const losNumerosDe = (de: Matriz): readonly Impreso[] =>
@@ -138,32 +152,33 @@ const losNumerosDe = (de: Matriz): readonly Impreso[] =>
 
 function laMatriz(estado: Estado, de: Matriz): readonly Solido[] {
   const { relleno } = estado.manera;
+  const primera: Linea = { de, fila: 0, cual: 0 };
+  /** Las líneas de más esperan al lado, y se arriman cuando se usan. */
+  const deMas = (fila: number): Linea => ({ de, fila, cual: LINEAS + (relleno[de] > 0 ? 0 : APARTADO) });
   return [
     caja(`tablero-${de}`, de, punto(X[de], FONDO / 2), [DE_LA_MATRIZ, TABLERO, FONDO], 'papel', {
-      ...{ giro, tono: -0.35 },
+      ...{ giro, tono: TONO_DEL_TABLERO },
       impresos: [
         letra(NOMBRES[de], 1.75, [0, FONDO / 2 - NOMBRE / 2], { letra: 'interfaz' }),
         ...losNumerosDe(de),
       ],
     }),
+    placa(`placa-${de}`, piezaDe(primera), primera, de === 'leida' ? 1 : FILAS, conSuPlaca(primera)),
     ...hasta(FILAS).flatMap((fila) =>
       hasta(LINEAS).map((cual) => {
         const linea: Linea = { de, fila, cual };
-        const [nombre, pieza] = [nombreDe(linea), piezaDe(linea)];
-        return tira(`tira-${nombre}`, pieza, linea, enSuMatriz(linea), estado, {
-          luz: luzDe(estado, nombre),
-          ...(pieza.includes('/') && { aparte: HACIA_FUERA }),
+        const nombre = nombreDe(linea);
+        return tira(`tira-${nombre}`, piezaDe(linea), linea, enSuMatriz(linea, debajoDe(linea)), estado, {
+          ...{ luz: luzDe(estado, nombre), ...conSuPlaca(linea) },
         });
       }),
     ),
-    // Las líneas de más. Esperan al lado, y se arriman cuando se usan. Si son varias, una encima de otra.
+    placa(`placa-relleno-${de}`, 'relleno', deMas(0), FILAS, { ejemplar: de }),
+    // Si son varias por fila, una encima de otra.
     ...hasta(FILAS).map((fila): Solido => {
-      const linea: Linea = { de, fila, cual: LINEAS };
-      const [x, y, z] = enSuMatriz(linea);
       const { material, tono, ...suya } = tira(
-        ...([`relleno-${de}-${String(fila)}`, 'relleno', linea] as const),
-        [x + (relleno[de] > 0 ? 0 : APARTADO), y, z],
-        estado,
+        ...([`relleno-${de}-${String(fila)}`, 'relleno', deMas(fila)] as const),
+        ...([enSuMatriz(deMas(fila), PLACA), estado] as const),
         { luz: luzDe(estado, `relleno-${de}`), ejemplar: de },
       );
       return {
@@ -206,6 +221,10 @@ const COLUMNAS = 4;
 /** Los huecos que hay como mucho en algún paso. */
 const HUECOS = 32;
 const HONDO = { desde: 3.95, todos: 7.8 } as const;
+/** Lo que levanta un hueco del tablero, y cuánto se oscurece y se enciende respecto a las líneas que van en él. */
+const HUECO = 0.12;
+const TONO_DEL_HUECO = -0.3;
+const LUZ_DEL_HUECO = 0.4;
 /** La etiqueta de cada conjunto, delante de sus huecos. */
 const ETIQUETA = { en: 3.1, fondo: 1.35 } as const;
 
@@ -248,13 +267,13 @@ function losHuecos(estado: Estado): readonly Solido[] {
       `hueco-${String(cual)}`,
       conjunto === 0 && cual % COLUMNAS === 0 ? 'cache/conjunto' : 'cache',
       sitio,
-      [(TIRA - 0.12) * encoge, existe ? 0.12 : 0.06, (paso - 0.12) * encoge],
+      [(TIRA - 0.12) * encoge, existe ? HUECO : HUECO / 2, (paso - 0.12) * encoge],
       colorDe(conjunto).material,
       {
         ...{
           giro,
-          tono: (colorDe(conjunto).tono ?? 0) - 0.3,
-          luz: luzDe(estado, `conjunto-${String(conjunto)}`) * 0.4,
+          tono: (colorDe(conjunto).tono ?? 0) + TONO_DEL_HUECO,
+          luz: luzDe(estado, `conjunto-${String(conjunto)}`) * LUZ_DEL_HUECO,
         },
         ...(conjunto === 0 && cual % COLUMNAS === 0 && { aparte: HACIA_FUERA }),
       },
@@ -288,41 +307,65 @@ const lasEtiquetas = (estado: Estado): readonly Solido[] =>
     );
   });
 
+type Hueco = readonly [conjunto: number, via: number];
+/** Si es de los que salen en el despiece, que son los de la primera columna. */
+const esDelPrimero = ({ conjuntos }: Manera, [conjunto, via]: Hueco): boolean =>
+  conjunto === 0 && (conjuntos > 1 || via % COLUMNAS === 0);
+
+/** La primera línea de todas es la misma pieza en su matriz y en la caché, y aquí también lleva su placa. */
+const PRIMERA: Linea = { de: 'leida', fila: 0, cual: 0 };
+function laPlacaDeLaCopia(estado: Estado, hueco: Hueco | undefined): Solido {
+  const nombres = ['placa-copia', piezaDe(PRIMERA)] as const;
+  // Si no está en la caché, espera dentro de la de su matriz, sin verse.
+  if (hueco === undefined)
+    return caja(...nombres, enSuMatriz(PRIMERA), [TIRA * 0.8, PLACA / 2, ENTRE_FILAS * 0.8], 'resina', {
+      ...{ giro, ...conSuPlaca(PRIMERA) },
+    });
+  const [sitio, paso] = enSuHueco(estado.manera, ...hueco);
+  const mide: V3 = [TIRA - 0.3, PLACA, Math.min(ENTRE_FILAS, paso - 0.3)];
+  return caja(...nombres, subido(sitio, HUECO), mide, 'resina', {
+    ...{ giro, tono: TONO_DEL_HUECO, luz: luzDe(estado, 'conjunto-0') * LUZ_DEL_HUECO },
+    ...(esDelPrimero(estado.manera, hueco) && { aparte: HACIA_FUERA }),
+  });
+}
+
 function laCache(estado: Estado): readonly Solido[] {
   const { manera, van, cuenta } = estado;
   const { huecos } = recorrer(manera, van);
   const donde = new Map(
     huecos.flatMap((suyo, conjunto) =>
-      suyo.flatMap((una, via) => (una === null ? [] : [[nombreDe(una), [conjunto, via]] as const])),
+      suyo.flatMap((una, via) => (una === null ? [] : [[nombreDe(una), [conjunto, via] as const] as const])),
     ),
   );
   return [
     caja('tablero-cache', 'cache', punto(0, FONDO / 2), [DE_LA_CACHE, TABLERO, FONDO], 'papel', {
-      ...{ giro, tono: -0.35 },
+      ...{ giro, tono: TONO_DEL_TABLERO },
       impresos: [letra('la caché', 1.75, [0, FONDO / 2 - NOMBRE / 2], { letra: 'interfaz' })],
     }),
     ...lasEtiquetas(estado),
     ...losHuecos(estado),
     ...QUE_ENTRAN.map((linea): Solido => {
       const nombre = nombreDe(linea);
-      const [conjunto, via] = donde.get(nombre) ?? [null, 0];
-      if (conjunto === null)
-        // La que no está en la caché espera dentro de la suya, sin verse.
-        return tira(`copia-${nombre}`, piezaDe(linea), linea, enSuMatriz(linea, 0.03), estado, {
-          encoge: 0.8,
-        });
-      const [sitio] = enSuHueco(manera, conjunto, via);
-      const delPrimero = conjunto === 0 && (manera.conjuntos > 1 || via % COLUMNAS === 0);
+      const hueco = donde.get(nombre);
+      if (hueco === undefined)
+        // La que no está en la caché espera dentro de la suya, sin verse, y se va con ella en el despiece.
+        return tira(
+          ...([`copia-${nombre}`, piezaDe(linea), linea] as const),
+          ...([enSuMatriz(linea, debajoDe(linea) + 0.02), estado] as const),
+          { encoge: 0.8, ...conSuPlaca(linea) },
+        );
+      const esLaPrimera = nombre === nombreDe(PRIMERA);
       return tira(
         `copia-${nombre}`,
-        // La primera de todas es la misma línea en los dos sitios. Las demás, en la caché, son de su conjunto.
-        nombre === 'leida-0-0' ? 'leida/linea' : delPrimero ? 'cache/conjunto' : 'cache',
+        // Las demás, en la caché, son de su conjunto.
+        esLaPrimera ? 'leida/linea' : esDelPrimero(manera, hueco) ? 'cache/conjunto' : 'cache',
         linea,
-        subido(sitio, 0.12),
+        subido(enSuHueco(manera, ...hueco)[0], HUECO + (esLaPrimera ? PLACA : 0)),
         estado,
-        { luz: luzDe(estado, nombre), ...(delPrimero && { aparte: HACIA_FUERA }) },
+        { luz: luzDe(estado, nombre), ...(esDelPrimero(manera, hueco) && { aparte: HACIA_FUERA }) },
       );
     }),
+    laPlacaDeLaCopia(estado, donde.get(nombreDe(PRIMERA))),
     caja(
       'cuenta',
       'cache',

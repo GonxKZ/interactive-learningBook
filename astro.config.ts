@@ -11,6 +11,7 @@ import { progreso } from './integraciones/progreso.ts';
 
 export default defineConfig({
   output: 'static',
+  vite: { build: { minify: false } },
   trailingSlash: 'always',
   compressHTML: true,
   // Dos capítulos con el mismo nombre, o dos páginas con la misma dirección, detienen la construcción.

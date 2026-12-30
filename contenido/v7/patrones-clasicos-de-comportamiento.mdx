@@ -84,7 +84,11 @@ Con un `enum` de un byte y un `switch` salen tan pocas instrucciones como con la
 
 La pregunta está escrita dentro del bucle, y con `-O3` GCC la saca fuera. Mira una vez cuál es y se queda en un bucle que ya solo hace eso.
 
+Aquí están las cinco, una al lado de otra, con lo que hay en la memoria y lo que hay que andar hasta hacer la cuenta. Sigue la llamada por la segunda, y después cambia la mezcla en cada una. ¿En cuál hay que tocar menos cosas? ¿Y qué hace cada una si nadie le ha puesto ninguna?
+
 <Lamina id="lam-strategy-en-cinco-formas" recorrido="dos-lecturas" />
+
+En las tres primeras se cambia una dirección y en el `enum`, un número. La plantilla no se puede cambiar en marcha. Con el hueco sin rellenar, el objeto y el puntero paran el programa, `std::function` lanza una excepción y la plantilla ni siquiera compila. El `enum` con un número que no conoce no hace nada, y tampoco lo dice. El objeto tiene además un peligro suyo, que es que alguien lo destruya mientras una capa lo sigue señalando. Entonces el programa se para o, si en el hueco que ha quedado libre ha caído otra mezcla, pinta con ella.
 
 <Comparativa titulo="Qué permite cada forma de guardar una mezcla">
 

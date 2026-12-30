@@ -201,10 +201,10 @@ const PROPIAS = {
 
 /** El nombre de cada peldaño, un ejemplo y su cuerpo: los de detrás están más lejos y llevan la letra más grande. */
 const RANGOS = [
-  ['exacta', 'exacta', 'int a int', 1.45, 1.4],
-  ['promocion', 'promoción', 'char a int', 1.4, 1.34],
-  ['conversion', 'conversión', 'int a double', 1.35, 1.28],
-  ['usuario', 'usuario', 'texto a string', 1.3, 1.2],
+  ['exacta', 'exacta', 'int a int', 1.66, 1.42],
+  ['promocion', 'promoción', 'char a int', 1.53, 1.36],
+  ['conversion', 'conversión', 'int a double', 1.42, 1.3],
+  ['usuario', 'usuario', 'texto a string', 1.33, 1.22],
   ['puntos', 'f(...)', 'lo que sea', 1.3, 1.2],
 ] as const;
 export type Rango = (typeof RANGOS)[number][0];
@@ -309,12 +309,16 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
-const CUERPO = 1.3;
+const CUERPO = 1.39;
+/** Las fichas de una fila llevan la misma letra, la que admite la más estrecha, y así se leen todas o ninguna. */
+const DE_FILA = { puntero: 1.35, letra: CUERPO } as const satisfies Readonly<Record<Fila, number>>;
+/** Las cabeceras están detrás, y al mirar la fila de más adelante tienen que leerse también en un teléfono. */
+const DE_CABECERA = 1.72;
 /** En una ficha, la letra es tan grande como deje el renglón más largo. */
-const cuerpoQueCabe = (renglones: readonly string[], ancho: number): number =>
-  Math.min(CUERPO, ancho / (0.6 * Math.max(1, ...renglones.map((texto) => texto.length))));
+const cuerpoQueCabe = (renglones: readonly string[], ancho: number, comoMucho: number): number =>
+  Math.min(comoMucho, ancho / (0.5 * Math.max(1, ...renglones.map((texto) => texto.length))));
 /** Las columnas del tablero: el rótulo y los cuatro pasos. Cada una mide lo que pide su nombre. */
-const ANCHOS = [7.4, 8, 7.2, 9.6, 11] as const;
+const ANCHOS = [7.4, 8, 6.9, 9.8, 11.1] as const;
 const LARGO = ANCHOS.reduce((suma, ancho) => suma + ancho, 0);
 const IZQUIERDA = -27.1;
 const DERECHA = IZQUIERDA + LARGO;
@@ -341,8 +345,8 @@ const rotulo = (cual: 'estandar' | Fila, renglones: readonly string[]): Solido =
     ...SUBE,
     impresos: renglones.map((texto, i) =>
       cual === 'estandar'
-        ? letra(texto, 1.36, [0, (i - 0.5) * 1.6], { letra: 'interfaz' })
-        : letra(texto, CUERPO, [0, (i - 0.5) * 1.6]),
+        ? letra(texto, DE_CABECERA, [0, (i - 0.5) * 1.7], { letra: 'interfaz' })
+        : letra(texto, DE_FILA[cual], [0, (i - 0.5) * 1.6]),
     ),
   });
 
@@ -376,8 +380,8 @@ function estandar({ haciendo }: Estado): readonly Solido[] {
           ...SUBE,
           luz: gastado ? (paso === ultimo ? 1 : 0.45) : 0,
           impresos: [
-            letra(String(paso), 1.4, [0, -0.85], { letra: 'interfaz' }),
-            letra(nombre, 1.35, [0, 0.8], { letra: 'interfaz' }),
+            letra(String(paso), DE_CABECERA, [0, -0.85], { letra: 'interfaz' }),
+            letra(nombre, DE_CABECERA, [0, 0.85], { letra: 'interfaz' }),
           ],
         },
       );
@@ -408,7 +412,7 @@ function conversion(fila: Fila, { haciendo }: Estado): readonly Solido[] {
       const puesta = puestas[cual];
       const antes = puestas[cual - 1]?.[0];
       const renglones = puesta?.[1] ?? (suya?.nada?.includes(paso) === true ? ['nada'] : []);
-      const cuerpo = cuerpoQueCabe(renglones, anchoDeFicha(paso) - 0.4);
+      const cuerpo = cuerpoQueCabe(renglones, anchoDeFicha(paso) - 0.4, DE_FILA[fila]);
       const alto = SUELO + 0.8;
       const izquierda = x(paso) - anchoDeFicha(paso) / 2;
       return [
@@ -429,7 +433,7 @@ function conversion(fila: Fila, { haciendo }: Estado): readonly Solido[] {
             ...SUBE,
             luz: suya !== undefined && cual >= 0 && cual === puestas.length - 1 ? 1 : 0,
             impresos: renglones.map((texto, j, todos) =>
-              letra(texto, cuerpo, [0, (j - (todos.length - 1) / 2) * 1.5]),
+              letra(texto, cuerpo, [0, 0.12 + (j - (todos.length - 1) / 2) * 1.5]),
             ),
           },
         ),

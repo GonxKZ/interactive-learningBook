@@ -1,0 +1,55 @@
+{
+  "id": "traits-y-sfinae/cuatro",
+  "huella": "3f95464e5e92eb320efd8e2027857ca2955a96aba57f3e99b3b85ee746e75a71",
+  "huellas": {
+    "manifiesto": "d606d545f1df4eb1e96e5492b488bc40adc47765295180ff949145e8b72b4162",
+    "archivos": [
+      {
+        "nombre": "ocupa.cpp",
+        "huella": "c8d9d5715881588c40e492d3ae94989a70be2f5aafdf2d71930d103c2ab82a9b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T14:44:13.617Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ocupa",
+      "orden": "g++ -std=c++23 -Wall -Wextra ocupa.cpp -o ocupa && ./ocupa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 4\n8 4\n8 4\n8 4\n",
+      "errores": ""
+    },
+    {
+      "id": "ocupa-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ocupa.cpp -o ocupa && ./ocupa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 4\n8 4\n8 4\n8 4\n",
+      "errores": ""
+    },
+    {
+      "id": "mirar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fcf-protection=none -DMIRAR -c ocupa.cpp && objdump -dC --no-show-raw-insn ocupa.o | grep -E '>:|mov|ret'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <uno(double)>:\n   0:\tmov    $0x8,%eax\n   5:\tret\n0000000000000010 <dos(double)>:\n  10:\tmov    $0x8,%eax\n  15:\tret\n0000000000000020 <tres(double)>:\n  20:\tmov    $0x8,%eax\n  25:\tret\n0000000000000030 <cuatro(double)>:\n  30:\tmov    $0x8,%eax\n  35:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "mirar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -DMIRAR -c ocupa.cpp && objdump -dC --no-show-raw-insn ocupa.o | grep -E '>:|mov|ret'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <uno(double)>:\n   0:\tmov    $0x8,%eax\n   5:\tret\n0000000000000010 <dos(double)>:\n  10:\tmov    $0x8,%eax\n  15:\tret\n0000000000000020 <tres(double)>:\n  20:\tmov    $0x8,%eax\n  25:\tret\n0000000000000030 <cuatro(double)>:\n  30:\tmov    $0x8,%eax\n  35:\tret\n",
+      "errores": ""
+    }
+  ]
+}

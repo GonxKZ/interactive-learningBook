@@ -17,20 +17,29 @@ const lamina: Lamina = {
   metros: 0.3,
   omite: [
     'El ordenador en el que se han hecho las medidas del capítulo tiene un solo zócalo. El segundo se dibuja para explicar qué es NUMA.',
-    'De los núcleos de cada procesador se dibujan cuatro. El del libro tiene ocho.',
+    'De los núcleos de cada procesador se dibujan cuatro, y uno es mayor que los demás porque es el que se abre. El del libro tiene ocho.',
     'La red que une los núcleos dentro del chip se dibuja como un anillo. Cada fabricante la hace a su manera, y no siempre lo publica.',
     'Las distancias no guardan proporción. Un procesador mide un par de centímetros y la placa, unos treinta.',
     'Faltan el disco, el puente que reúne los dispositivos lentos y la alimentación.',
     'El búfer y el anillo de fichas se dibujan enormes. Dentro de la memoria no se verían.',
+    'La tabla del IOMMU está de verdad en la memoria. Aquí se dibuja a su lado para poder leerla.',
+    'Los hilos que cruzan la placa marcan por dónde acaba de pasar algo. No son cables.',
   ],
   fuentes: [
-    drepper('§2 y figuras 2.1 a 2.3, pp. 3-4; §5.4, pp. 45-46; §6.1, p. 47'),
-    guiaDeDma('«CPU and DMA addresses», «Types of DMA mappings» y «Using Streaming DMA mappings»'),
-    ldd3('cap. 15, pp. 440-449'),
-    ostep('§36.5, pp. 6-7'),
+    drepper(
+      '§2 y figuras 2.1 a 2.3, pp. 3-4; §2.3, p. 13; §5.2, p. 44; §5.4 y figura 5.2, pp. 45-46; §6.1, p. 47; §6.3.5, pp. 64-65',
+    ),
+    zen4('§2.6.2, p. 17; §2.13.4 y §2.13.5, pp. 43-44'),
+    { recurso: '02-bakhvalov-2024-perf-book-2ed', lugar: '§3.5.1, p. 50' },
     nodos('«What is NUMA?»'),
+    ostep('§36.1, pp. 1-3; §36.4 a §36.6, pp. 5-8'),
+    ldd3('cap. 15, pp. 413, 425 y 440-450; cap. 17, pp. 525-526'),
+    guiaDeDma(
+      '«CPU and DMA addresses», «What memory is DMA’able?», «Types of DMA mappings» y «Using Streaming DMA mappings»',
+    ),
     a100('pp. 17 y 53'),
     consejosDeCuda('§10.1, pp. 31-33'),
+    { recurso: '17-2012-harris-optimize-data-transfers', lugar: '«Pinned Host Memory»' },
   ],
   piezas: [
     {
@@ -81,21 +90,6 @@ const lamina: Lamina = {
         'Lo último que se ha escrito puede estar solo aquí. Un dispositivo que leyera la DRAM a ciegas se llevaría un valor viejo.',
       ],
       cita: drepper('§6.1, p. 47'),
-    },
-    {
-      id: 'bufer-de-escritura',
-      padre: 'nucleo',
-      nombre: 'Búferes para juntar escrituras',
-      ingles: 'write combining buffers',
-      categoria: 'implementacion',
-      queEs: 'Unos huecos de 64 bytes donde se reúnen las escrituras que no van a pasar por las cachés.',
-      porQue: 'La memoria se escribe por líneas. Mandar un viaje por cada 8 bytes lo multiplicaría por ocho.',
-      sinElla: 'Las escrituras no temporales saldrían a trozos, y serían más lentas que las corrientes.',
-      detalle: [
-        'Cuando un hueco se llena, la línea sale entera hacia la memoria y nadie ha tenido que leerla antes.',
-        'Si se queda a medias, puede tardar en salir. Por eso la guía de AMD recomienda empezar en una dirección múltiplo de 64, y las copias de este tipo acaban con una instrucción, `sfence`, que obliga a vaciarlos.',
-      ],
-      cita: zen4('§2.13.4, p. 43'),
     },
     {
       id: 'cache-compartida',
@@ -153,49 +147,6 @@ const lamina: Lamina = {
       cita: drepper('§2.3, p. 13'),
     },
     {
-      id: 'iommu',
-      padre: 'procesador',
-      nombre: 'IOMMU',
-      ingles: 'I/O memory management unit',
-      categoria: 'implementacion',
-      termino: 'iommu',
-      queEs:
-        'Traduce las direcciones que escriben los dispositivos y no deja pasar las que nadie les ha concedido.',
-      porQue:
-        'Una tarjeta puede escribir en la memoria sin que el procesador la vea. Conviene que solo alcance lo suyo.',
-      sinElla:
-        'La dirección de bus es la física. Un error en un controlador, o una tarjeta malintencionada, llegan a cualquier byte.',
-      detalle: [
-        'Retirar un permiso cuesta, y muchos sistemas juntan varios para quitarlos a la vez. Ganan velocidad, y dejan un rato en el que el dispositivo aún puede escribir en un búfer que ya ha devuelto.',
-        'También sirve para que un búfer repartido en páginas sueltas le parezca seguido al dispositivo, y para que uno que solo sabe escribir direcciones de 32 bits llegue a memoria que está más arriba.',
-        'En 2005, el manual de controladores de Linux decía que los x86 no lo tenían. El del ordenador del libro sí, y casi todos sus dispositivos pasan por él.',
-      ],
-      cifras: [
-        {
-          nombre: 'Dispositivos con traducción',
-          valor: '30 grupos de 32',
-          categoria: 'implementacion',
-          matiz: 'en el ordenador del libro',
-        },
-      ],
-      cita: ldd3('cap. 15, p. 445'),
-    },
-    {
-      id: 'salida-pcie',
-      padre: 'procesador',
-      nombre: 'Salida hacia los dispositivos',
-      ingles: 'PCIe root complex',
-      categoria: 'implementacion',
-      queEs: 'La parte del procesador donde empiezan los enlaces PCIe.',
-      porQue:
-        'Un núcleo habla de direcciones y líneas, y un enlace, de paquetes. Aquí se pasa de lo uno a lo otro.',
-      sinElla: 'No se puede llegar a la gráfica, ni a la red, ni a los discos.',
-      detalle: [
-        'Cuando un núcleo escribe en una dirección que pertenece a un registro de la tarjeta, la escritura no va a la DRAM. Sale por aquí.',
-      ],
-      cita: ostep('§36.6, p. 8'),
-    },
-    {
       id: 'memoria',
       padre: null,
       nombre: 'Memoria principal',
@@ -218,36 +169,95 @@ const lamina: Lamina = {
       cita: drepper('§2, pp. 3-4'),
     },
     {
-      id: 'bufer',
-      padre: 'memoria',
-      nombre: 'Búfer de la transferencia',
-      ingles: 'DMA buffer',
+      id: 'bufer-de-escritura',
+      padre: 'nucleo',
+      nombre: 'Búferes para juntar escrituras',
+      ingles: 'write combining buffers',
       categoria: 'implementacion',
-      queEs: 'Los bytes que se van a mandar, o el hueco para los que van a llegar.',
-      porQue: 'Emisor y receptor trabajan a ritmos distintos y necesitan un sitio donde dejarse las cosas.',
-      sinElla: 'El dispositivo tendría que esperar a que un núcleo recogiera cada palabra.',
+      queEs: 'Unos huecos de 64 bytes donde se reúnen las escrituras que no van a pasar por las cachés.',
+      porQue: 'La memoria se escribe por líneas. Mandar un viaje por cada 8 bytes lo multiplicaría por ocho.',
+      sinElla: 'Las escrituras no temporales saldrían a trozos, y serían más lentas que las corrientes.',
       detalle: [
-        'Tiene tres direcciones a la vez. La virtual, con la que lo ve el programa. La física, con la que lo ve el controlador de memoria. Y la de bus, con la que lo ve el dispositivo.',
-        'Tiene que quedarse quieto. Si el sistema operativo lo llevara al disco a mitad de una transferencia, el dispositivo escribiría en una página que ya es de otro. Por eso se fija antes de empezar.',
-        'Mientras dura la transferencia pertenece al dispositivo, y el programa no debe tocarlo.',
+        'Cuando un hueco se llena, la línea sale entera hacia la memoria y nadie ha tenido que leerla antes.',
+        'Si se queda a medias, puede tardar en salir. Por eso la guía de AMD recomienda empezar en una dirección múltiplo de 64, y las copias de este tipo acaban con una instrucción, `sfence`, que obliga a vaciarlos.',
       ],
-      cita: ldd3('cap. 15, pp. 445 y 449'),
+      cita: zen4('§2.13.4, p. 43'),
     },
     {
-      id: 'anillo',
-      padre: 'memoria',
-      nombre: 'Anillo de fichas',
-      ingles: 'descriptor ring',
+      id: 'otro-procesador',
+      padre: null,
+      nombre: 'Segundo procesador',
+      ingles: 'remote socket',
       categoria: 'implementacion',
-      queEs:
-        'Una tabla circular con una ficha por búfer, que dice dónde está, cuánto mide y si ya está listo.',
-      porQue: 'Con muchas fichas preparadas, el dispositivo empieza con la siguiente sin esperar a nadie.',
-      sinElla: 'El dispositivo no sabe qué búfer usar, y habría que decírselo uno a uno.',
+      termino: 'numa',
+      queEs: 'Otro chip igual que el primero, con su propio controlador y su propia memoria.',
+      porQue: 'Con dos controladores hay el doble de ancho de banda para repartir entre los programas.',
+      sinElla: 'La mitad de la memoria desaparece, porque solo se llega a ella a través de él.',
+      cita: nodos('«What is NUMA?»'),
+    },
+    {
+      id: 'conexion-entre-zocalos',
+      padre: null,
+      nombre: 'Conexión entre procesadores',
+      ingles: 'socket interconnect',
+      categoria: 'implementacion',
+      queEs: 'El enlace que une dos procesadores de la misma placa.',
+      porQue: 'Cada procesador tiene su memoria, y los programas esperan poder usarla entera.',
+      sinElla:
+        'Serían dos ordenadores en una caja. Un hilo del primero no alcanzaría la memoria del segundo.',
       detalle: [
-        'Aquí escriben los dos, el núcleo y el dispositivo, y cada uno lee lo que ha escrito el otro. Por eso se pide con una correspondencia coherente, que vale para toda la vida del controlador.',
-        'El orden importa. Si la marca de «lista» llegara a la memoria antes que la dirección, el dispositivo escribiría en cualquier parte. La guía de Linux pone una barrera entre las dos escrituras.',
+        'Lleva también los avisos de coherencia, porque las cachés de los dos procesadores tienen que ponerse de acuerdo.',
+        'Con más de dos procesadores puede haber que cruzar varios enlaces seguidos, y el coste sube con cada uno.',
       ],
-      cita: guiaDeDma('«Types of DMA mappings»'),
+      cita: drepper('§2, p. 4'),
+    },
+    {
+      id: 'memoria-lejana',
+      padre: null,
+      nombre: 'Memoria del otro procesador',
+      ingles: 'remote memory',
+      categoria: 'implementacion',
+      termino: 'numa',
+      queEs: 'Módulos iguales a los de este lado. Lo único que cambia es por dónde hay que ir.',
+      porQue:
+        'Repartir la memoria entre los procesadores evita que todos hagan cola en el mismo controlador.',
+      sinElla: 'El programa tendría la mitad de memoria, y toda cerca.',
+      detalle: [
+        'El programa no nota nada raro. La dirección es normal, la instrucción es la misma y el resultado también. Solo cambia el tiempo.',
+        'Linux intenta dar a cada hilo memoria del nodo en el que está corriendo. Si después el hilo se muda, su memoria se queda atrás.',
+      ],
+      cifras: [
+        {
+          nombre: 'Lecturas a un salto',
+          valor: 'un 9 % más lentas',
+          categoria: 'implementacion',
+          matiz: 'en un Opteron de cuatro procesadores, según AMD; Drepper midió un 20 % leyendo seguido',
+          cita: drepper('§5.4, p. 46'),
+        },
+        {
+          nombre: 'Lecturas a dos saltos',
+          valor: 'un 30 % más lentas',
+          categoria: 'implementacion',
+          matiz: 'en el mismo ordenador',
+          cita: drepper('§5.4, p. 46'),
+        },
+      ],
+      cita: nodos('«What is NUMA?»'),
+    },
+    {
+      id: 'salida-pcie',
+      padre: 'procesador',
+      nombre: 'Salida hacia los dispositivos',
+      ingles: 'PCIe root complex',
+      categoria: 'implementacion',
+      queEs: 'La parte del procesador donde empiezan los enlaces PCIe.',
+      porQue:
+        'Un núcleo habla de direcciones y líneas, y un enlace, de paquetes. Aquí se pasa de lo uno a lo otro.',
+      sinElla: 'No se puede llegar a la gráfica, ni a la red, ni a los discos.',
+      detalle: [
+        'Cuando un núcleo escribe en una dirección que pertenece a un registro de la tarjeta, la escritura no va a la DRAM. Sale por aquí.',
+      ],
+      cita: ostep('§36.6, p. 8'),
     },
     {
       id: 'enlace',
@@ -315,6 +325,53 @@ const lamina: Lamina = {
       cita: ostep('§36.5, pp. 6-7'),
     },
     {
+      id: 'registros-de-red',
+      padre: 'tarjeta-de-red',
+      nombre: 'Registros de la tarjeta',
+      ingles: 'device registers',
+      categoria: 'implementacion',
+      capitulo: 'registros-del-hardware',
+      queEs: 'Unas pocas casillas de la tarjeta que el procesador ve como direcciones de memoria.',
+      porQue: 'Hace falta una manera de darle órdenes, y el núcleo ya sabe escribir en direcciones.',
+      sinElla: 'La tarjeta no se entera de que hay fichas nuevas.',
+      detalle: [
+        'Uno de ellos hace de timbre. Escribir en él un número quiere decir «hay fichas hasta la 57».',
+      ],
+      cita: ostep('§36.6, p. 8'),
+    },
+    {
+      id: 'anillo',
+      padre: 'memoria',
+      nombre: 'Anillo de fichas',
+      ingles: 'descriptor ring',
+      categoria: 'implementacion',
+      queEs:
+        'Una tabla circular con una ficha por búfer, que dice dónde está, cuánto mide y si ya está listo.',
+      porQue: 'Con muchas fichas preparadas, el dispositivo empieza con la siguiente sin esperar a nadie.',
+      sinElla: 'El dispositivo no sabe qué búfer usar, y habría que decírselo uno a uno.',
+      detalle: [
+        'Aquí escriben los dos, el núcleo y el dispositivo, y cada uno lee lo que ha escrito el otro. Por eso se pide con una correspondencia coherente, que vale para toda la vida del controlador.',
+        'El orden importa. Si la marca de «lista» llegara a la memoria antes que la dirección, el dispositivo escribiría en cualquier parte. La guía de Linux pone una barrera entre las dos escrituras.',
+      ],
+      cita: guiaDeDma('«Types of DMA mappings»'),
+    },
+    {
+      id: 'bufer',
+      padre: 'memoria',
+      nombre: 'Búfer de la transferencia',
+      ingles: 'DMA buffer',
+      categoria: 'implementacion',
+      queEs: 'Los bytes que se van a mandar, o el hueco para los que van a llegar.',
+      porQue: 'Emisor y receptor trabajan a ritmos distintos y necesitan un sitio donde dejarse las cosas.',
+      sinElla: 'El dispositivo tendría que esperar a que un núcleo recogiera cada palabra.',
+      detalle: [
+        'Tiene tres direcciones a la vez. La virtual, con la que lo ve el programa. La física, con la que lo ve el controlador de memoria. Y la de bus, con la que lo ve el dispositivo.',
+        'Tiene que quedarse quieto. Si el sistema operativo lo llevara al disco a mitad de una transferencia, el dispositivo escribiría en una página que ya es de otro. Por eso se fija antes de empezar.',
+        'Mientras dura la transferencia pertenece al dispositivo, y el programa no debe tocarlo.',
+      ],
+      cita: ldd3('cap. 15, pp. 445 y 449'),
+    },
+    {
       id: 'dma-de-red',
       padre: 'tarjeta-de-red',
       nombre: 'Motor de DMA de la tarjeta',
@@ -331,19 +388,32 @@ const lamina: Lamina = {
       cita: ostep('§36.5, pp. 6-7'),
     },
     {
-      id: 'registros-de-red',
-      padre: 'tarjeta-de-red',
-      nombre: 'Registros de la tarjeta',
-      ingles: 'device registers',
+      id: 'iommu',
+      padre: 'procesador',
+      nombre: 'IOMMU',
+      ingles: 'I/O memory management unit',
       categoria: 'implementacion',
-      capitulo: 'registros-del-hardware',
-      queEs: 'Unas pocas casillas de la tarjeta que el procesador ve como direcciones de memoria.',
-      porQue: 'Hace falta una manera de darle órdenes, y el núcleo ya sabe escribir en direcciones.',
-      sinElla: 'La tarjeta no se entera de que hay fichas nuevas.',
+      termino: 'iommu',
+      queEs:
+        'Traduce las direcciones que escriben los dispositivos y no deja pasar las que nadie les ha concedido.',
+      porQue:
+        'Una tarjeta puede escribir en la memoria sin que el procesador la vea. Conviene que solo alcance lo suyo.',
+      sinElla:
+        'La dirección de bus es la física. Un error en un controlador, o una tarjeta malintencionada, llegan a cualquier byte.',
       detalle: [
-        'Uno de ellos hace de timbre. Escribir en él un número quiere decir «hay fichas hasta la 57».',
+        'Retirar un permiso cuesta, y muchos sistemas juntan varios para quitarlos a la vez. Ganan velocidad, y dejan un rato en el que el dispositivo aún puede escribir en un búfer que ya ha devuelto.',
+        'También sirve para que un búfer repartido en páginas sueltas le parezca seguido al dispositivo, y para que uno que solo sabe escribir direcciones de 32 bits llegue a memoria que está más arriba.',
+        'En 2005, el manual de controladores de Linux decía que los x86 no lo tenían. El del ordenador del libro sí, y casi todos sus dispositivos pasan por él.',
       ],
-      cita: ostep('§36.6, p. 8'),
+      cifras: [
+        {
+          nombre: 'Dispositivos con traducción',
+          valor: '30 grupos de 32',
+          categoria: 'implementacion',
+          matiz: 'en el ordenador del libro',
+        },
+      ],
+      cita: ldd3('cap. 15, p. 445'),
     },
     {
       id: 'aviso',
@@ -418,67 +488,6 @@ const lamina: Lamina = {
       porQue: 'Son la razón de haber traído los datos hasta aquí.',
       sinElla: 'La gráfica sería una memoria muy cara.',
       cita: consejosDeCuda('§10.1, p. 31'),
-    },
-    {
-      id: 'conexion-entre-zocalos',
-      padre: null,
-      nombre: 'Conexión entre procesadores',
-      ingles: 'socket interconnect',
-      categoria: 'implementacion',
-      queEs: 'El enlace que une dos procesadores de la misma placa.',
-      porQue: 'Cada procesador tiene su memoria, y los programas esperan poder usarla entera.',
-      sinElla:
-        'Serían dos ordenadores en una caja. Un hilo del primero no alcanzaría la memoria del segundo.',
-      detalle: [
-        'Lleva también los avisos de coherencia, porque las cachés de los dos procesadores tienen que ponerse de acuerdo.',
-        'Con más de dos procesadores puede haber que cruzar varios enlaces seguidos, y el coste sube con cada uno.',
-      ],
-      cita: drepper('§2, p. 4'),
-    },
-    {
-      id: 'otro-procesador',
-      padre: null,
-      nombre: 'Segundo procesador',
-      ingles: 'remote socket',
-      categoria: 'implementacion',
-      termino: 'numa',
-      queEs: 'Otro chip igual que el primero, con su propio controlador y su propia memoria.',
-      porQue: 'Con dos controladores hay el doble de ancho de banda para repartir entre los programas.',
-      sinElla: 'La mitad de la memoria desaparece, porque solo se llega a ella a través de él.',
-      cita: nodos('«What is NUMA?»'),
-    },
-    {
-      id: 'memoria-lejana',
-      padre: null,
-      nombre: 'Memoria del otro procesador',
-      ingles: 'remote memory',
-      categoria: 'implementacion',
-      termino: 'numa',
-      queEs: 'Módulos iguales a los de este lado. Lo único que cambia es por dónde hay que ir.',
-      porQue:
-        'Repartir la memoria entre los procesadores evita que todos hagan cola en el mismo controlador.',
-      sinElla: 'El programa tendría la mitad de memoria, y toda cerca.',
-      detalle: [
-        'El programa no nota nada raro. La dirección es normal, la instrucción es la misma y el resultado también. Solo cambia el tiempo.',
-        'Linux intenta dar a cada hilo memoria del nodo en el que está corriendo. Si después el hilo se muda, su memoria se queda atrás.',
-      ],
-      cifras: [
-        {
-          nombre: 'Lecturas a un salto',
-          valor: 'un 9 % más lentas',
-          categoria: 'implementacion',
-          matiz: 'en un Opteron de cuatro procesadores, según AMD; Drepper midió un 20 % leyendo seguido',
-          cita: drepper('§5.4, p. 46'),
-        },
-        {
-          nombre: 'Lecturas a dos saltos',
-          valor: 'un 30 % más lentas',
-          categoria: 'implementacion',
-          matiz: 'en el mismo ordenador',
-          cita: drepper('§5.4, p. 46'),
-        },
-      ],
-      cita: nodos('«What is NUMA?»'),
     },
   ],
   relaciones: [
@@ -712,27 +721,213 @@ const lamina: Lamina = {
   recorridos: [
     {
       id: 'copiar-con-el-nucleo',
-      titulo: 'Un núcleo copia un búfer grande',
+      titulo: 'Un núcleo copia una línea',
       pasos: [
-        { pieza: 'nucleo', texto: 'Pide 32 bytes del origen. No están en ninguna caché.' },
+        {
+          pieza: 'nucleo',
+          texto:
+            'Quiere copiar 64 bytes. Pide los 32 primeros del origen, que es lo que le cabe en uno de sus registros.',
+        },
         {
           pieza: 'controlador-de-memoria',
-          texto: 'Trae la línea de 64 bytes del origen. Es el primer viaje, y el único que uno esperaba.',
+          texto:
+            'No estaban en ninguna caché. De la memoria no sale menos de una línea, así que vienen los 64. Primer viaje.',
         },
         {
           pieza: 'caches-propias',
           texto:
-            'El núcleo escribe en el destino, que tampoco está. Antes de cambiarlo hay que traerlo entero. Segundo viaje, para leer unos bytes que se van a pisar.',
+            'La línea se queda en sus cachés, así que los otros 32 bytes ya están aquí y leerlos no costará casi nada.',
         },
         {
-          pieza: 'cache-compartida',
+          pieza: 'nucleo',
           texto:
-            'La línea cambiada baja de caché en caché hasta que no cabe y hay que devolverla a la memoria. Tercer viaje.',
+            'Escribe los 32 que ha leído en el destino, que tampoco está en ninguna caché. Con eso cambia media línea, y la otra media hay que conservarla, porque el núcleo no sabe si también se va a pisar.',
         },
+        {
+          pieza: 'controlador-de-memoria',
+          texto: 'Para no perderla, trae la línea del destino entera. Segundo viaje.',
+        },
+        {
+          pieza: 'caches-propias',
+          texto:
+            'Aquí se cambian los 32 primeros y, enseguida, los otros 32. De lo que se ha ido a buscar no queda nada.',
+        },
+        {
+          pieza: 'memoria',
+          texto:
+            'Más tarde, cuando haga falta el sitio, la línea cambiada baja a la memoria. Tercer viaje, para copiar 64 bytes.',
+        },
+      ],
+    },
+    {
+      id: 'copiar-sin-cache',
+      titulo: 'La misma copia, sin pasar por las cachés',
+      pasos: [
+        { pieza: 'caches-propias', texto: 'La línea del origen se lee como antes. Un viaje.' },
         {
           pieza: 'bufer-de-escritura',
           texto:
-            'Con escrituras no temporales, los 64 bytes se juntan aquí y salen de una vez. El segundo viaje no hace falta.',
+            'Los 32 primeros bytes no van a la caché. Se quedan en uno de estos huecos, que está a medio llenar.',
+        },
+        {
+          pieza: 'bufer-de-escritura',
+          texto: 'Llegan los otros 32. La línea está completa, y nadie ha ido a ver qué había antes.',
+        },
+        {
+          pieza: 'controlador-de-memoria',
+          texto: 'Sale entera hacia la memoria, y el hueco queda libre.',
+        },
+        {
+          pieza: 'memoria',
+          texto: 'Segundo viaje, y último. La línea está ya en la memoria, y en ninguna caché.',
+        },
+        {
+          pieza: 'caches-propias',
+          texto:
+            'Si el programa la lee a continuación tiene que bajar a por ella, y el viaje que se había ahorrado lo gasta ahora.',
+        },
+      ],
+    },
+    {
+      id: 'hueco-a-medias',
+      titulo: 'Un hueco se queda a medias',
+      pasos: [
+        {
+          pieza: 'bufer-de-escritura',
+          texto: 'La copia era de 40 bytes y se ha acabado sin llenar el hueco.',
+        },
+        {
+          pieza: 'memoria',
+          texto:
+            'A la memoria no ha llegado nada. El hueco espera a los 24 que faltan, y puede pasar bastante rato.',
+        },
+        {
+          pieza: 'nucleo',
+          texto: 'Por eso estas copias acaban en `sfence`, que obliga a vaciar los huecos.',
+        },
+        { pieza: 'memoria', texto: 'Los 40 bytes salen, aunque no llenen una línea.' },
+      ],
+    },
+    {
+      id: 'de-un-nucleo-a-otro',
+      titulo: 'Un núcleo lee lo que acaba de escribir el de al lado',
+      pasos: [
+        {
+          pieza: 'procesador',
+          texto: 'Un núcleo escribe en una línea. La única copia buena está en sus cachés.',
+        },
+        {
+          pieza: 'red-del-chip',
+          texto:
+            'El de al lado la necesita. La petición sale a la red, y por ella se averigua quién la tiene.',
+        },
+        {
+          pieza: 'cache-compartida',
+          texto: 'La línea sale de la caché del primero y cruza el chip. La memoria no se entera.',
+        },
+        {
+          pieza: 'caches-propias',
+          texto:
+            'Llega en 24 nanosegundos, medidos en el ordenador del libro. Si ya hubiera estado aquí, habría sido uno.',
+        },
+      ],
+    },
+    {
+      id: 'esperar-turno',
+      titulo: 'Un núcleo y una tarjeta piden a la vez',
+      pasos: [
+        { pieza: 'nucleo', texto: 'Un núcleo pide una línea que no está en ninguna caché.' },
+        {
+          pieza: 'salida-pcie',
+          texto: 'En ese momento la tarjeta de red está dejando un paquete, y entra por aquí.',
+        },
+        {
+          pieza: 'controlador-de-memoria',
+          texto:
+            'Los dos llegan al mismo sitio, y el controlador no distingue a uno de otro. Esta vez ha pasado antes el de la red, y el núcleo espera.',
+        },
+        {
+          pieza: 'nucleo',
+          texto:
+            'Su línea llega un poco más tarde. No estaba haciendo nada para la tarjeta, y aun así lo nota.',
+        },
+      ],
+    },
+    {
+      id: 'leer-lejos',
+      titulo: 'Leer la memoria del otro procesador',
+      pasos: [
+        {
+          pieza: 'nucleo',
+          texto: 'Lee una dirección con la instrucción de siempre. No está en ninguna caché de este lado.',
+        },
+        {
+          pieza: 'red-del-chip',
+          texto:
+            'Por el número se sabe que esos bytes cuelgan del otro procesador, y la petición sale hacia allí.',
+        },
+        {
+          pieza: 'conexion-entre-zocalos',
+          texto: 'Cruza. De paso pregunta si alguna caché de allí tiene una copia más nueva.',
+        },
+        {
+          pieza: 'otro-procesador',
+          texto: 'Su controlador la atiende como si la hubiera pedido uno de sus núcleos.',
+        },
+        {
+          pieza: 'memoria-lejana',
+          texto: 'La memoria contesta. Es igual que la de este lado y tarda lo mismo.',
+        },
+        {
+          pieza: 'nucleo',
+          texto:
+            'La línea vuelve por donde fue la petición. Si de cerca cuesta 100, así han sido 109 en el ordenador que midió AMD. Con dos conexiones por medio eran 130.',
+        },
+      ],
+    },
+    {
+      id: 'el-hilo-se-muda',
+      titulo: 'El hilo se muda y su memoria no',
+      pasos: [
+        {
+          pieza: 'nucleo',
+          texto: 'Un hilo corre en este núcleo. Linux le ha dado memoria de la de al lado.',
+        },
+        {
+          pieza: 'otro-procesador',
+          texto: 'Este procesador se llena de trabajo, y el sistema pasa el hilo a un núcleo del otro.',
+        },
+        {
+          pieza: 'conexion-entre-zocalos',
+          texto: 'La memoria se ha quedado donde estaba. Desde ahora cada línea que pide tiene que cruzar.',
+        },
+        {
+          pieza: 'memoria-lejana',
+          texto:
+            'La que reserve a partir de aquí sí será de esta. La otra seguirá lejos, salvo que alguien la traslade página a página.',
+        },
+      ],
+    },
+    {
+      id: 'a-que-ritmo-va',
+      titulo: 'Lo que cabe por el enlace',
+      pasos: [
+        {
+          pieza: 'enlace',
+          texto: 'Nadie lo está usando, y para gastar menos ha bajado a 2,5 GT/s.',
+        },
+        {
+          pieza: 'enlace',
+          texto: 'Hay algo que mandar y sube a 16. Se encienden los cables de ida, y los de vuelta no.',
+        },
+        {
+          pieza: 'carril',
+          texto:
+            'Por cada carril pasan 16\u202f000 millones de bits por segundo, que son 2 GB. Con los ocho salen 16, y quitando lo que el enlace añade por su cuenta quedan 15,75.',
+        },
+        {
+          pieza: 'enlace',
+          texto: 'Si solo hay cuatro conectados todo sigue funcionando, pero cabe la mitad.',
         },
       ],
     },
@@ -743,92 +938,248 @@ const lamina: Lamina = {
         {
           pieza: 'bufer',
           texto:
-            'El controlador reserva un hueco y pide una dirección de bus para él. Desde ese momento es de la tarjeta.',
+            'El controlador de la tarjeta, que es un programa del sistema, reserva un hueco para un paquete que todavía no ha llegado. Está vacío, y fijado para que nadie lo cambie de sitio.',
         },
         {
           pieza: 'anillo',
           texto:
-            'Escribe esa dirección y el tamaño en una ficha y, después de una barrera, la marca como lista.',
+            'Escribe en una ficha dónde está y cuánto cabe y, después de una barrera, la marca como lista.',
         },
         {
           pieza: 'registros-de-red',
-          texto: 'Llama al timbre con el número de la ficha y se va a hacer otra cosa.',
+          texto:
+            'Toca el timbre, que es escribir en un registro de la tarjeta el número de la última ficha buena.',
         },
         {
           pieza: 'dma-de-red',
           texto:
-            'Llega un paquete por el cable. La tarjeta lee la ficha y empieza a escribir en la dirección que pone.',
+            'El núcleo ya está con otra cosa cuando llega un paquete de 512 bytes, ocho líneas. El motor lee la ficha y sabe dónde dejarlo.',
         },
         {
           pieza: 'iommu',
           texto:
-            'Busca esa dirección en la tabla de la tarjeta de red y la cambia por la física. Si no estuviera, no pasaría.',
+            'En la ficha pone la página 7, que solo significa algo para la tarjeta. Aquí se mira en la tabla y sale la 49, la de verdad.',
         },
         {
-          pieza: 'cache-compartida',
-          texto:
-            'Si alguna caché tenía una copia de esas líneas, deja de valer. Lo bueno está ya en la memoria.',
+          pieza: 'bufer',
+          texto: 'Las ocho líneas van cayendo en el búfer. Ninguna ha pasado por un núcleo.',
         },
-        { pieza: 'aviso', texto: 'La tarjeta marca la ficha como terminada y avisa.' },
+        { pieza: 'aviso', texto: 'La tarjeta marca la ficha como usada y avisa.' },
         {
           pieza: 'nucleo',
           texto:
-            'El controlador recupera el búfer y lo lee. Es la primera vez que esos bytes pasan por el procesador.',
+            'El núcleo deja lo que hacía, recupera el búfer y lo lee. Es la primera vez que esos bytes pasan por él.',
         },
       ],
     },
     {
-      id: 'llevar-a-la-gpu',
-      titulo: 'Llevar datos a la tarjeta gráfica',
+      id: 'mandar-un-paquete',
+      titulo: 'La tarjeta de red se lleva un paquete de la memoria',
       pasos: [
         {
           pieza: 'bufer',
-          texto: 'Los datos están en memoria corriente, la que da `malloc`. No está fijada.',
+          texto:
+            'Un programa quiere mandar 512 bytes. Un núcleo los deja en el búfer, y ya no va a tocarlos más.',
         },
         {
-          pieza: 'nucleo',
+          pieza: 'anillo',
+          texto: 'Escribe en una ficha dónde empiezan y cuántos son, y la marca como lista.',
+        },
+        { pieza: 'registros-de-red', texto: 'Toca el timbre. Lo que queda no es cosa suya.' },
+        {
+          pieza: 'dma-de-red',
           texto:
-            'El controlador de la gráfica los copia a trozos a un búfer propio, que sí lo está. Trabaja un núcleo.',
+            'El motor lee la ficha y va a buscar los bytes. Hacen el camino al revés que cuando llega un paquete.',
         },
         {
-          pieza: 'dma-de-gpu',
-          texto:
-            'El motor de copia lee cada trozo por DMA. Si los datos hubieran nacido en memoria fijada, se empezaría aquí.',
+          pieza: 'tarjeta-de-red',
+          texto: 'Salen por el cable. En el búfer siguen estando, porque leer no gasta nada.',
         },
         {
-          pieza: 'enlace',
+          pieza: 'aviso',
           texto:
-            'Los bytes pasan repartidos entre los carriles. En esta parte del camino es donde menos caben.',
-        },
-        { pieza: 'memoria-de-gpu', texto: 'Se quedan en la memoria de la gráfica. Ahora hay dos copias.' },
-        {
-          pieza: 'calculo-de-gpu',
-          texto:
-            'Las unidades de cálculo empiezan. Mientras trabajan, el motor de copia puede ir trayendo el lote siguiente.',
+            'La tarjeta avisa de que ya los ha leído. Hasta ahora el programa no podía escribir otra cosa en el búfer.',
         },
       ],
     },
     {
-      id: 'leer-lejos',
-      titulo: 'Leer la memoria del otro procesador',
+      id: 'leer-antes',
+      titulo: 'Leer el búfer antes del aviso',
+      pasos: [
+        { pieza: 'bufer', texto: 'En este búfer hubo otro paquete. Ya se usó, y sus bytes siguen ahí.' },
+        { pieza: 'bufer', texto: 'Está llegando uno nuevo. De sus ocho líneas han caído tres.' },
+        {
+          pieza: 'nucleo',
+          texto:
+            'Un programa con prisa lo lee sin esperar. Se lleva tres líneas del paquete nuevo y cinco del viejo, pegadas.',
+        },
+        {
+          pieza: 'bufer',
+          texto: 'Caen las otras cinco. El programa ya se ha ido con la mezcla, y nada le ha avisado.',
+        },
+        { pieza: 'aviso', texto: 'El aviso llega ahora. Era lo que había que esperar.' },
+      ],
+    },
+    {
+      id: 'sin-fichas',
+      titulo: 'Llegan más paquetes que fichas hay',
+      pasos: [
+        { pieza: 'anillo', texto: 'Hay ocho fichas listas, cada una con su búfer.' },
+        {
+          pieza: 'dma-de-red',
+          texto:
+            'Llegan ocho paquetes seguidos y el núcleo está con otra cosa. Cada paquete gasta una ficha.',
+        },
+        {
+          pieza: 'tarjeta-de-red',
+          texto:
+            'Llega el noveno. No queda ficha que diga dónde dejarlo, y se queda en la tarjeta, que tiene un poco de memoria suya.',
+        },
+        {
+          pieza: 'tarjeta-de-red',
+          texto: 'Ahí cabe poco. Como el núcleo no vuelve a tiempo, el paquete se pierde.',
+        },
+        {
+          pieza: 'nucleo',
+          texto: 'El núcleo lee por fin tres paquetes, y sus fichas vuelven a estar listas.',
+        },
+        { pieza: 'dma-de-red', texto: 'El siguiente que llega ya tiene dónde caer.' },
+      ],
+    },
+    {
+      id: 'un-aviso-para-ocho',
+      titulo: 'Un aviso para muchos paquetes',
       pasos: [
         {
+          pieza: 'aviso',
+          texto:
+            'Con un aviso por paquete, el núcleo suelta cada vez lo que tiene entre manos. Por un cable de 1 Gbit/s llegan unos 80\u202f000 paquetes de 1500 bytes por segundo, uno cada 12 microsegundos.',
+        },
+        {
+          pieza: 'aviso',
+          texto: 'Así que le dice a la tarjeta que se calle, y sigue con lo suyo.',
+        },
+        { pieza: 'anillo', texto: 'Los paquetes siguen cayendo y no molestan a nadie.' },
+        { pieza: 'nucleo', texto: 'De vez en cuando mira él el anillo y los recoge todos seguidos.' },
+      ],
+    },
+    {
+      id: 'la-marca-se-adelanta',
+      titulo: 'La marca llega antes que la dirección',
+      pasos: [
+        {
+          pieza: 'anillo',
+          texto:
+            'El núcleo reutiliza una ficha, que todavía lleva la dirección de la última vez. Escribe la nueva y luego la marca de lista, en ese orden.',
+        },
+        {
+          pieza: 'anillo',
+          texto:
+            'A la memoria pueden llegar al revés. La marca ya se ve, y la dirección sigue siendo la vieja.',
+        },
+        { pieza: 'dma-de-red', texto: 'La tarjeta ve la marca y se fía de lo que hay escrito.' },
+        {
+          pieza: 'memoria',
+          texto: 'Si nadie lo para, el paquete cae en una página que ya es de otro.',
+        },
+        {
+          pieza: 'anillo',
+          texto:
+            'Con una barrera entre las dos escrituras, la marca no puede llegar antes. Cuando se ve, la dirección ya es la buena.',
+        },
+      ],
+    },
+    {
+      id: 'dato-solo-en-la-cache',
+      titulo: 'La tarjeta manda un dato viejo',
+      pasos: [
+        {
+          pieza: 'caches-propias',
+          texto:
+            'En una placa sin ayuda del hardware, un programa suma del 1 al 8 y guarda el total. El 36 está en la caché. En la memoria sigue el 0 de antes.',
+        },
+        {
+          pieza: 'dma-de-red',
+          texto: 'Le pide a la tarjeta que lo mande. Ella lee la memoria y se lleva el 0.',
+        },
+        {
+          pieza: 'bufer',
+          texto: 'Faltaba un paso. Antes de dar el encargo hay que bajar la línea a la memoria.',
+        },
+        { pieza: 'dma-de-red', texto: 'Ahora lo que sale es el 36.' },
+      ],
+    },
+    {
+      id: 'copia-vieja',
+      titulo: 'El programa lee el paquete anterior',
+      pasos: [
+        {
+          pieza: 'caches-propias',
+          texto:
+            'En la misma placa, el núcleo leyó este búfer la última vez que se usó. En su caché queda una copia.',
+        },
+        {
+          pieza: 'bufer',
+          texto: 'La tarjeta deja en la memoria un paquete nuevo. Nadie se lo ha dicho a la caché.',
+        },
+        {
           pieza: 'nucleo',
-          texto: 'Lee una dirección como cualquier otra. No está en ninguna caché de este lado.',
+          texto:
+            'El programa lee el búfer. La caché tiene esas direcciones y contesta enseguida, con lo viejo.',
         },
-        { pieza: 'red-del-chip', texto: 'La dirección dice que esos bytes cuelgan del otro procesador.' },
-        {
-          pieza: 'conexion-entre-zocalos',
-          texto: 'La petición cruza. De paso pregunta si alguna caché de allí tiene una copia más nueva.',
-        },
-        {
-          pieza: 'otro-procesador',
-          texto: 'Su controlador hace la lectura como si la hubiera pedido uno de sus núcleos.',
-        },
-        { pieza: 'memoria-lejana', texto: 'La DRAM tarda lo mismo que la de este lado.' },
+        { pieza: 'caches-propias', texto: 'Antes de leer había que tirar esa copia.' },
         {
           pieza: 'nucleo',
-          texto: 'La línea vuelve por donde fue la petición. Lo que ha costado de más es ese viaje.',
+          texto: 'Sin ella, la lectura baja hasta la memoria y encuentra el paquete nuevo.',
+        },
+      ],
+    },
+    {
+      id: 'linea-compartida',
+      titulo: 'Un búfer y un contador en la misma línea',
+      pasos: [
+        {
+          pieza: 'bufer',
+          texto:
+            'También en esa placa. El búfer acaba a mitad de una línea, y en los 16 bytes que sobran el programa lleva una cuenta. Va por 4.',
+        },
+        {
+          pieza: 'caches-propias',
+          texto: 'El núcleo le suma uno. Para eso se ha traído la línea entera, con los 48 bytes del búfer.',
+        },
+        {
+          pieza: 'bufer',
+          texto: 'La tarjeta deja en la memoria esos 48 bytes. La caché no se entera.',
+        },
+        {
+          pieza: 'bufer',
+          texto:
+            'Más tarde la línea baja de la caché, entera. La cuenta queda bien, y encima del paquete ha caído lo que había antes.',
+        },
+      ],
+    },
+    {
+      id: 'no-le-llega',
+      titulo: 'Una tarjeta que no llega hasta el búfer',
+      pasos: [
+        {
+          pieza: 'bufer',
+          texto:
+            'El búfer ha tocado por encima de los 4 GiB. Esta tarjeta escribe las direcciones con 32 bits, y no llega tan arriba. El ordenador no traduce.',
+        },
+        {
+          pieza: 'memoria',
+          texto: 'El sistema le da otro hueco más abajo, y el paquete cae ahí.',
+        },
+        {
+          pieza: 'nucleo',
+          texto: 'Después, un núcleo lo copia a su sitio. El trabajo que se iba a ahorrar lo hace ahora.',
+        },
+        { pieza: 'bufer', texto: 'Ya está donde lo esperaba el programa, con una copia de más.' },
+        {
+          pieza: 'iommu',
+          texto:
+            'Si alguien traduce, sobra todo esto. La tarjeta escribe un número que le cabe, y aquí se cambia por el de la página de arriba.',
         },
       ],
     },
@@ -838,21 +1189,123 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'anillo',
-          texto: 'Un error del controlador deja en la ficha la dirección de un búfer que ya había devuelto.',
+          texto:
+            'Un búfer se ha devuelto, y su página es ya de otro programa. Su fila se ha borrado de la tabla. Por un error, su dirección sigue en la ficha.',
         },
         {
           pieza: 'dma-de-red',
-          texto: 'La tarjeta no tiene manera de saberlo. Escribe el paquete donde le han dicho.',
+          texto: 'La tarjeta no tiene manera de saberlo. Llega un paquete y va a dejarlo donde le han dicho.',
         },
         {
           pieza: 'iommu',
+          texto: 'Esa dirección ya no lleva a ninguna parte. La escritura se queda delante del arco.',
+        },
+        {
+          pieza: 'nucleo',
           texto:
-            'La dirección ya no está en su tabla. La escritura se queda aquí y el sistema apunta el fallo. Si la acaban de retirar, puede que todavía pase.',
+            'La página está como estaba, y el sistema apunta que la tarjeta ha pedido algo que no era suyo.',
+        },
+      ],
+    },
+    {
+      id: 'sin-iommu',
+      titulo: 'El mismo error, sin nadie que mire',
+      pasos: [
+        {
+          pieza: 'iommu',
+          texto:
+            'Sin traducción no hay tabla que mirar. La dirección que escribe la tarjeta es la de la memoria.',
+        },
+        {
+          pieza: 'dma-de-red',
+          texto: 'La ficha lleva la dirección de un búfer que ya se devolvió, y llega un paquete.',
+        },
+        {
+          pieza: 'memoria',
+          texto: 'Cae encima de la página de otro programa. No ha saltado ningún error.',
+        },
+        {
+          pieza: 'nucleo',
+          texto:
+            'Cuando ese programa lea su página encontrará trozos de un paquete. El fallo sale ahí, lejos de quien lo cometió.',
+        },
+      ],
+    },
+    {
+      id: 'llevar-a-la-gpu',
+      titulo: 'Llevar a la gráfica lo que hay en memoria corriente',
+      pasos: [
+        {
+          pieza: 'bufer',
+          texto:
+            'Los datos están en memoria de la que da `malloc`. El sistema puede cambiarla de sitio cuando quiera, y una tarjeta no puede leer algo que se mueve.',
+        },
+        {
+          pieza: 'nucleo',
+          texto: 'Así que un núcleo los va copiando a otra parte. Es aquí donde trabaja.',
         },
         {
           pieza: 'memoria',
           texto:
-            'Sin IOMMU, el paquete habría caído encima de lo que hubiera ahora en esa página, que puede ser de cualquier programa.',
+            'La otra parte es un búfer del controlador de la gráfica, que está fijado. El núcleo ha acabado con esta línea.',
+        },
+        {
+          pieza: 'dma-de-gpu',
+          texto: 'El motor de copia va a buscarla ahí sin que le ayude nadie.',
+        },
+        {
+          pieza: 'enlace',
+          texto:
+            'La línea cruza, repartida entre los ocho carriles. Podrían llevar casi el triple, pero las líneas les llegan al ritmo al que copia el núcleo.',
+        },
+        {
+          pieza: 'memoria-de-gpu',
+          texto:
+            'Y se queda en la memoria de la gráfica. Medio gigabyte tarda así 102 milisegundos, y el núcleo ha trabajado 92.',
+        },
+        {
+          pieza: 'calculo-de-gpu',
+          texto: 'Las unidades de cálculo ya pueden leerla, a la velocidad de su propia memoria.',
+        },
+      ],
+    },
+    {
+      id: 'desde-memoria-fijada',
+      titulo: 'Lo mismo, desde memoria fijada',
+      pasos: [
+        {
+          pieza: 'bufer',
+          texto: 'El mismo medio gigabyte, en un búfer que el programa pidió fijado. No se va a mover.',
+        },
+        {
+          pieza: 'nucleo',
+          texto:
+            'El núcleo escribe el encargo, de dónde a dónde y cuántos bytes. Son 0,11 milisegundos, y ha terminado.',
+        },
+        {
+          pieza: 'dma-de-gpu',
+          texto: 'El motor de copia lee directamente del búfer. El núcleo está con otra cosa.',
+        },
+        { pieza: 'enlace', texto: 'Cruza a 13,3 GB/s, cerca de los 15,75 que caben.' },
+        { pieza: 'memoria-de-gpu', texto: 'Son 40 milisegundos en vez de 102.' },
+      ],
+    },
+    {
+      id: 'solapar',
+      titulo: 'Traer un lote mientras se calcula otro',
+      pasos: [
+        {
+          pieza: 'dma-de-gpu',
+          texto: 'Hay tres lotes. En el primer turno el motor trae el 1 y las unidades esperan.',
+        },
+        {
+          pieza: 'calculo-de-gpu',
+          texto: 'En el segundo calculan con él, y mientras tanto el motor trae el 2.',
+        },
+        { pieza: 'calculo-de-gpu', texto: 'En el tercero calculan con el 2 y llega el 3.' },
+        {
+          pieza: 'calculo-de-gpu',
+          texto: 'En el cuarto acaban. De uno en uno, traer y calcular habrían sido seis turnos.',
         },
       ],
     },

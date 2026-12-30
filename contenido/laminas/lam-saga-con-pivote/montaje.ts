@@ -4,7 +4,10 @@
  * bajas no lo hay, y cada paso lleva encima el hilo con el que se repite.
  *
  * Al fondo está quien manda, con la libreta en la que apunta por dónde va. Lo que pone en ella y lo que ha pasado de
- * verdad van por separado, porque el corte cae justo entre las dos cosas.
+ * verdad van por separado, porque el corte cae justo entre las dos cosas. El servicio que no contesta se queda de cartón,
+ * y a quien se avisa es una ficha que está al pie del camino de vuelta y que va adonde haga falta.
+ *
+ * Lo que queda en cada caso es lo que da la saga de `ejemplos/patrones-de-la-nube/viaje`, cortada donde se dice.
  *
  * Una unidad es un centímetro de papel.
  */
@@ -38,8 +41,20 @@ export interface Estado {
   readonly banco: 'sí' | 'no' | null;
   /** Si quien manda está en marcha. */
   readonly manda: boolean;
-  /** Dónde está la maleta: en una tarima, o al final del camino de vuelta. */
-  readonly maleta: Paso | 'vuelta';
+  /** Dónde está la maleta: en una tarima, en la primera parada del camino de vuelta, o al final. */
+  readonly maleta: Paso | 'C2' | 'vuelta';
+  /** El hotel no tiene ninguna cama libre. */
+  readonly lleno?: boolean;
+  /** El servicio que no contesta. */
+  readonly caido?: 2 | 4;
+  /** Por qué intento va el paso que no sale. */
+  readonly intento?: number;
+  /** Adónde ha ido la persona a la que se avisa. */
+  readonly acude?: 2 | 4;
+  /** Cuántas veces ha cobrado el banco, si no es una. */
+  readonly cobros?: 2;
+  /** Los correos que han salido, si no son los que tocan. */
+  readonly correos?: 1 | 2;
   readonly luces: readonly string[];
 }
 
@@ -56,6 +71,21 @@ const van = (paso: Paso, luces: readonly string[] = []): Estado => ({
 /** El viaje hecho. Así se ve de qué trata cada tarima. */
 export const REPOSO: Estado = van(5);
 const SIN_SALDO: Estado = { ...van(2), banco: 'no', maleta: 3 };
+const CANCELADO: Estado = {
+  ...van(1),
+  dados: 0,
+  apuntados: 0,
+  hacia: 'atrás',
+  maleta: 'vuelta',
+  luces: ['C1', 'C2'],
+};
+/** Cobrado y sin apuntar: quien manda se ha apagado justo en medio. */
+const COBRADO: Estado = { ...van(3, ['3']), apuntados: 2 };
+const HOTEL_LLENO: Estado = { ...van(1), maleta: 2, lleno: true };
+const SIN_BILLETE: Estado = { ...van(3), caido: 4 };
+const SIN_CANCELAR: Estado = { ...SIN_SALDO, hacia: 'atrás', maleta: 'C2', caido: 2 };
+/** Con el correo delante del pago. Ya ha salido cuando el banco dice que no. */
+const CORREO_FUERA: Estado = { ...van(2), apuntados: 3, maleta: 5, correos: 1 };
 
 const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   sale: [van(1, ['1']), van(2, ['2']), van(3, ['3']), van(4, ['4', 'repite-4']), van(5, ['5'])],
@@ -64,20 +94,37 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     van(2, ['2']),
     { ...SIN_SALDO, luces: ['3'] },
     { ...SIN_SALDO, hacia: 'atrás', luces: ['registro'] },
-    {
-      ...SIN_SALDO,
-      dados: 0,
-      apuntados: 0,
-      hacia: 'atrás',
-      maleta: 'vuelta',
-      luces: ['compensaciones'],
-    },
+    { ...CANCELADO, banco: 'no' },
   ],
-  corte: [
-    { ...van(3, ['3']), apuntados: 2, manda: false },
-    { ...van(3, ['registro']), apuntados: 2 },
-    van(3, ['3']),
-    van(4, ['4']),
+  corte: [{ ...COBRADO, manda: false }, { ...COBRADO, luces: ['registro'] }, van(3, ['3']), van(4, ['4'])],
+  'sin-clave': [
+    { ...COBRADO, manda: false },
+    { ...COBRADO, luces: ['registro'] },
+    { ...van(3, ['3']), cobros: 2 },
+  ],
+  'hotel-lleno': [
+    van(1, ['1']),
+    { ...HOTEL_LLENO, luces: ['2'] },
+    { ...HOTEL_LLENO, hacia: 'atrás', luces: ['registro'] },
+    { ...CANCELADO, lleno: true, luces: ['C1'] },
+  ],
+  'no-contesta': [
+    { ...SIN_BILLETE, luces: ['4', 'repite-4'] },
+    { ...SIN_BILLETE, intento: 20, luces: ['registro'] },
+    { ...SIN_BILLETE, intento: 20, acude: 4, luces: ['persona'] },
+    van(4, ['4', 'repite-4']),
+  ],
+  'no-se-puede-cancelar': [
+    { ...SIN_CANCELAR, luces: ['C2'] },
+    { ...SIN_CANCELAR, intento: 20, luces: ['registro'] },
+    { ...SIN_CANCELAR, intento: 20, acude: 2, luces: ['persona'] },
+    { ...CANCELADO, banco: 'no' },
+  ],
+  'correo-antes': [
+    { ...CORREO_FUERA, luces: ['5'] },
+    { ...CORREO_FUERA, banco: 'no', maleta: 3, luces: ['3'] },
+    { ...CANCELADO, banco: 'no', correos: 1 },
+    { ...CANCELADO, banco: 'no', correos: 2, luces: ['5'] },
   ],
 };
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
@@ -98,23 +145,36 @@ const luzDe = ({ luces }: Estado, ...nombres: readonly string[]): number =>
 
 // — Las tarimas ———————————————————————————————————————————————————————————————————————————————————————————————————
 
+/** Lo que se oscurece el cartón de un servicio que no contesta. */
+const SIN_COLOR = -0.3;
+
 /** Las cinco, cada una con su letrero, y el hilo que lleva a la siguiente. El del pago baja el escalón. */
 const tarimas = (estado: Estado): readonly Solido[] =>
   PASOS_DEL_VIAJE.flatMap(({ paso, pieza, dice, material, tono }) => {
     const [x, y] = [xDe(paso), altoDe(paso)];
-    const luz = luzDe(estado, String(paso));
+    const caido = estado.caido === paso;
+    const luz = caido ? 0 : luzDe(estado, String(paso));
     const siguiente = PASOS_DEL_VIAJE.find((uno) => uno.paso === paso + 1);
     return [
-      caja(`tarima-${String(paso)}`, pieza, [x, BASE, 0], [TARIMA.ancho, y - BASE, TARIMA.fondo], material, {
-        tono,
-        luz: 0.25 * luz,
-        turno: 0,
-      }),
+      caja(
+        `tarima-${String(paso)}`,
+        pieza,
+        [x, BASE, 0],
+        [TARIMA.ancho, y - BASE, TARIMA.fondo],
+        caido ? 'carton' : material,
+        { tono: caido ? SIN_COLOR : tono, luz: 0.25 * luz, turno: 0 },
+      ),
       tarjeta(
         `tarima-${String(paso)}-dice`,
         pieza,
         [x, y, FONDO_DE.letrero],
-        { renglones: [`T${String(paso)}`, dice], cuerpo: 1, ancho: 4.6, grosor: 0.2 },
+        {
+          renglones: [`T${String(paso)}`, caido ? 'caído' : dice],
+          cuerpo: 1,
+          ancho: 4.6,
+          grosor: 0.2,
+          material: caido ? 'carton' : 'papel',
+        },
         { luz, aparte: [0, 0.6, 0], turno: 0.3 },
       ),
       ...(siguiente === undefined
@@ -184,11 +244,16 @@ function reservas(estado: Estado): readonly Solido[] {
       turno: 0.4,
     };
   };
+  const deOtro: Mas & { material: Material } = {
+    ...suyo(2, EL_NUESTRO + 1),
+    material: 'plastico',
+    tono: 0.5,
+  };
   return SITIOS.flatMap((i) => {
     const [x1, z1] = sitioEn(1, i);
     const [x2, z2] = sitioEn(2, i);
     const { material: delAsiento, ...unAsiento } = suyo(1, i);
-    const { material: deLaCama, ...unaCama } = suyo(2, i);
+    const { material: deLaCama, ...unaCama } = estado.lleno === true ? deOtro : suyo(2, i);
     return [
       caja(
         `asiento-${String(i)}`,
@@ -220,7 +285,7 @@ function reservas(estado: Estado): readonly Solido[] {
 }
 
 /** El datáfono, con lo que contesta el banco, y las monedas, que solo están si se ha cobrado. */
-function pago({ banco, dados, luces }: Estado): readonly Solido[] {
+function pago({ banco, dados, luces, cobros }: Estado): readonly Solido[] {
   const pieza = 'pivote';
   const luz = luces.includes('3') ? 1 : 0;
   const z = FONDO_DE.cosa;
@@ -244,25 +309,30 @@ function pago({ banco, dados, luces }: Estado): readonly Solido[] {
       }),
       copias: { cuantas: [3, 1, 2], paso: [0.6, 0, 0.48] },
     },
-    ...[0, 1, 2].map((i): Solido => ({
-      id: `moneda-${String(i)}`,
-      pieza,
-      forma: 'cilindro',
-      en: [1.5, cobrado ? ALTA + 0.28 * i : 0.05, z],
-      mide: cobrado ? [1.5, 0.24, 1.5] : [0.1, 0.05, 0.1],
-      material: 'oro',
-      tono: i % 2 === 0 ? 0.1 : -0.1,
-      luz: cobrado ? luz : 0,
-      aparte: [0, 0.8, 0],
-      turno: 0.4,
-    })),
+    // El segundo montón solo está si se ha cobrado dos veces.
+    ...[0, 1, 2, 3, 4, 5].map((i): Solido => {
+      const enSuSitio = cobrado && i < 3 * (cobros ?? 1);
+      return {
+        id: `moneda-${String(i)}`,
+        pieza,
+        forma: 'cilindro',
+        en: [1.5, enSuSitio ? ALTA + 0.28 * (i % 3) : 0.05, z + (i < 3 ? 0 : 1.65)],
+        mide: enSuSitio ? [1.5, 0.24, 1.5] : [0.1, 0.05, 0.1],
+        material: 'oro',
+        tono: i % 2 === 0 ? 0.1 : -0.1,
+        luz: enSuSitio ? luz : 0,
+        aparte: [0, 0.8, 0],
+        turno: 0.4,
+      };
+    }),
   ];
 }
 
 /** El billete, con su talón, y el sobre. Mientras no estén hechos se ve su sitio en cartón. */
 function papeles(estado: Estado): readonly Solido[] {
   const z = FONDO_DE.cosa;
-  const hecho = (paso: 4 | 5): boolean => estado.dados >= paso;
+  const correos = estado.correos ?? (estado.dados >= 5 ? 1 : 0);
+  const hecho = (paso: 4 | 5): boolean => (paso === 5 ? correos > 0 : estado.dados >= paso);
   const mas = (paso: 4 | 5): Mas => ({
     luz: hecho(paso) ? luzDe(estado, String(paso)) : 0,
     aparte: [0, 0.8, 0],
@@ -304,6 +374,19 @@ function papeles(estado: Estado): readonly Solido[] {
       material: 'cobre',
       ...mas(5),
     },
+    // El primero no se puede recoger. Encima va el que dice que no.
+    ...(correos === 2
+      ? [
+          caja(
+            'segundo-sobre',
+            'reintentables/correo',
+            [xSobre + 0.3, BAJA + 0.42, z + 0.45],
+            [3.5, 0.25, 2.2],
+            'papel',
+            { ...mas(5), giro: [0, -12, 0], impresos: [letra('perdón', 0.85)] },
+          ),
+        ]
+      : []),
   ];
 }
 
@@ -313,7 +396,7 @@ function papeles(estado: Estado): readonly Solido[] {
 function vuelta(estado: Estado): readonly Solido[] {
   const pieza = 'compensaciones';
   const { z, fondo, alto } = VUELTA;
-  const luz = luzDe(estado, 'compensaciones');
+  const luzDeLaParada = (paso: 1 | 2): number => luzDe(estado, `C${String(paso)}`);
   const encima = alto + 0.25;
   const paradas = ([2, 1] as const).flatMap((paso) => [
     tarjeta(
@@ -321,7 +404,7 @@ function vuelta(estado: Estado): readonly Solido[] {
       pieza,
       [xDe(paso), alto, z - 0.85],
       { renglones: [`C${String(paso)}`, 'cancela'], cuerpo: 0.95, ancho: 4.3, grosor: 0.25 },
-      { luz, aparte: [0, 0.6, 0], turno: 0.4 },
+      { luz: luzDeLaParada(paso), aparte: [0, 0.6, 0], turno: 0.4 },
     ),
     // Sube a la tarima de su paso, que es lo que anula.
     ...flecha(
@@ -330,7 +413,7 @@ function vuelta(estado: Estado): readonly Solido[] {
       [xDe(paso) - 1.8, encima, z - 2.1],
       [xDe(paso) - 1.8, ALTA, TARIMA.fondo / 2 - 0.4],
       { arco: 0.5, radio: 0.1 },
-      { luz, turno: 0.4 },
+      { luz: luzDeLaParada(paso), turno: 0.4 },
     ),
   ]);
   return [
@@ -342,7 +425,7 @@ function vuelta(estado: Estado): readonly Solido[] {
       [-1.4, ALTA, TARIMA.fondo / 2 - 0.4],
       [xDe(2) + 2.3, encima, z - 0.85],
       { arco: 0.6, radio: 0.12 },
-      { luz, turno: 0.3 },
+      { luz: luzDeLaParada(2), turno: 0.3 },
     ),
     ...flecha(
       'vuelta-sigue',
@@ -350,7 +433,7 @@ function vuelta(estado: Estado): readonly Solido[] {
       [xDe(2) - 2.2, encima, z - 0.85],
       [xDe(1) + 2.3, encima, z - 0.85],
       { arco: 0.4, radio: 0.12 },
-      { luz, turno: 0.3 },
+      { luz: Math.min(luzDeLaParada(1), luzDeLaParada(2)), turno: 0.3 },
     ),
   ];
 }
@@ -396,7 +479,7 @@ function peon(
 }
 
 function quienManda(estado: Estado): readonly Solido[] {
-  const { manda, apuntados, hacia, maleta } = estado;
+  const { manda, apuntados, hacia, maleta, intento } = estado;
   // Está más cerca de las tarimas que la libreta, y así lo que pide no pasa por encima de lo que apunta.
   const [x, z] = [-6.8, -6.6];
   const libro = { x: 3.4, z: -9.2, hoja: 6.7 } as const;
@@ -414,7 +497,7 @@ function quienManda(estado: Estado): readonly Solido[] {
       { renglones, cuerpo, ancho: libro.hoja - 0.15, fondo: 4.4, grosor: 0.3 },
       { luz, giro: [0, 0, lado * 3], aparte: [0, 0.8, 0], turno: 0.3 },
     );
-  const alPaso = maleta === 'vuelta' ? 1 : maleta;
+  const alPaso = maleta === 'vuelta' ? 1 : maleta === 'C2' ? 2 : maleta;
   return [
     ...peon('coordinador', 'coordinador', [x, 0, z], 'cobre', { dePie: manda }),
     caja(
@@ -429,7 +512,7 @@ function quienManda(estado: Estado): readonly Solido[] {
       },
     ),
     pagina('cuantos', -1, ['van', String(apuntados)], 1.3),
-    pagina('hacia', 1, ['hacia', hacia], 1.3),
+    pagina('hacia', 1, intento === undefined ? ['hacia', hacia] : ['intento', String(intento)], 1.3),
     ...flecha(
       'coordinador-pide',
       'coordinador',
@@ -445,10 +528,10 @@ function quienManda(estado: Estado): readonly Solido[] {
 function maleta({ maleta: donde, luces }: Estado): readonly Solido[] {
   const pieza = 'coordinador/registro';
   const [x, y, z]: V3 =
-    donde === 'vuelta'
-      ? [xDe(1) - 1.2, VUELTA.alto, VUELTA.z + 1.9]
+    donde === 'vuelta' || donde === 'C2'
+      ? [xDe(donde === 'C2' ? 2 : 1) - 1.2, VUELTA.alto, VUELTA.z + 1.9]
       : [xDe(donde) - 0.2, altoDe(donde), FONDO_DE.maleta];
-  const luz = luces.includes('compensaciones') ? 0.6 : 0;
+  const luz = luces.includes('C1') || luces.includes('C2') ? 0.6 : 0;
   return [
     caja('maleta', pieza, [x, y, z], [1.7, 1.1, 0.75], 'electrodo', { tono: -0.2, luz, turno: 0.5 }),
     {
@@ -469,26 +552,31 @@ function maleta({ maleta: donde, luces }: Estado): readonly Solido[] {
   ];
 }
 
-/** Al pie del camino de vuelta, a quien se avisa si algo no sale ni repitiéndolo. */
-function persona(): readonly Solido[] {
+/** A quien se avisa si algo no sale ni repitiéndolo. Espera al pie del camino de vuelta, y va adonde esté el atasco. */
+function persona({ acude, luces }: Estado): readonly Solido[] {
   const pieza = 'persona';
-  const [x, z] = [xDe(1) + ENTRE / 2 - 2.6, 12.6];
+  const z = 12.6;
+  const x = acude === undefined ? xDe(1) + ENTRE / 2 - 2.6 : xDe(acude) - 1.2;
+  const luz = luces.includes(pieza) ? 1 : 0;
+  // Del camino de vuelta o, si el atasco está después del pago, de la tarima en la que está.
+  const avisa: V3 =
+    acude === 4 ? [x, BAJA, TARIMA.fondo / 2 - 0.2] : [x, VUELTA.alto, VUELTA.z + VUELTA.fondo / 2 - 0.2];
   return [
-    ...peon('persona', pieza, [x, 0, z], 'electrodo'),
+    ...peon('persona', pieza, [x, 0, z], 'electrodo', { luz }),
     tarjeta(
       'persona-dice',
       pieza,
       [x + 5.4, 0, z + 0.2],
       { renglones: ['una persona'], cuerpo: 1, letra: 'interfaz', grosor: 0.2 },
-      { turno: 0 },
+      { luz, turno: 0 },
     ),
     ...flecha(
       'persona-aviso',
       pieza,
-      [x, VUELTA.alto, VUELTA.z + VUELTA.fondo / 2 - 0.2],
+      avisa,
       [x, 2.6, z - 0.9],
-      { arco: 0.8, radio: 0.09, material: 'estaño' },
-      { luz: 0, turno: 0.2 },
+      { arco: acude === 4 ? 1.8 : 0.8, radio: 0.09, material: 'estaño' },
+      { luz, turno: 0.2 },
     ),
   ];
 }
@@ -504,7 +592,7 @@ const solidosDe = (estado: Estado): readonly Solido[] => [
   noSeVuelve(estado),
   ...quienManda(estado),
   ...maleta(estado),
-  ...persona(),
+  ...persona(estado),
 ];
 
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */

@@ -28,11 +28,13 @@ En la primera línea trabaja de principio a fin. En la tercera, una décima de m
 
 En los capítulos anteriores un dato cambiaba de sitio porque una instrucción lo leía y otra lo escribía. Lo que acabas de medir no encaja en esa idea. Alguien ha leído esa memoria, y no ha sido el programa.
 
-En la lámina están los sitios por los que puede pasar un byte. Sigue primero el camino a la gráfica y busca en qué momento trabaja un núcleo.
+En la lámina están los sitios por los que puede pasar un byte. Empieza por la segunda línea del programa, la que lleva a la gráfica lo que había en memoria corriente, y busca en qué momento trabaja un núcleo.
 
 <Lamina id="lam-caminos-de-un-byte" recorrido="llevar-a-la-gpu" />
 
-Vamos a recorrerlos del más corto al más largo, y en cada uno preguntaremos lo mismo. Quién lleva los bytes, cuántos caben por segundo y qué hay que preparar antes. Al llegar a la tarjeta sabrás también qué es esa memoria *fijada* y por qué la segunda línea no va como la tercera.
+El núcleo ha copiado cada línea a otra parte de la memoria, y de ahí en adelante no ha vuelto a hacer nada. En la tercera línea del programa esa copia no hace falta, porque los datos ya salían de memoria *fijada*. Por qué la gráfica no puede leerlos de cualquier sitio lo sabrás al llegar a ella, que es el final del camino.
+
+Antes vamos a recorrer los demás, del más corto al más largo, y en cada uno preguntaremos lo mismo. Quién lleva los bytes, cuántos caben por segundo y qué hay que preparar antes.
 
 ## Copiar no es mover
 
@@ -72,11 +74,11 @@ Se lee la del origen, se lee también la del destino y, más tarde, se escribe l
   </Respuesta>
 </Predice>
 
-La segunda sobra, y tiene una explicación. El núcleo escribe trozos más pequeños que una línea, y cuando escribe el primero no sabe si después vendrán los demás. Si solo cambia 32 bytes, los otros 32 tienen que conservar lo que tenían. Para no perderlos, trae la línea entera a la caché y la cambia allí <F id="drepper-2007-memory" en="§6.1, p. 47" />. En una copia grande el destino se pisa entero, y leerlo antes no ha servido para nada. Sigue los tres viajes.
+La segunda sobra, y tiene una explicación. El núcleo escribe trozos más pequeños que una línea, y cuando escribe el primero no sabe si después vendrán los demás. Si solo cambia 32 bytes, los otros 32 tienen que conservar lo que tenían. Para no perderlos, trae la línea entera a la caché y la cambia allí <F id="drepper-2007-memory" en="§6.1, p. 47" />. En una copia grande el destino se pisa entero, y leerlo antes no ha servido para nada. Sigue los tres viajes y mira qué queda al final de lo que trajo el segundo.
 
 <Lamina id="lam-caminos-de-un-byte" recorrido="copiar-con-el-nucleo" />
 
-El procesador ayuda cuando puede. Si ve venir varias escrituras seguidas que llenan una línea, intenta juntarlas y se ahorra la lectura <F id="02-bakhvalov-2024-perf-book-2ed" en="§3.8.3, pp. 69-70" />. Pero depende de que se dé cuenta a tiempo, y no es algo con lo que un programa pueda contar.
+De los 64 bytes que trajo ese viaje no ha quedado ninguno. El procesador se lo ahorra cuando puede. Si ve venir varias escrituras seguidas que llenan una línea, intenta juntarlas y no la lee <F id="02-bakhvalov-2024-perf-book-2ed" en="§3.8.3, pp. 69-70" />. Pero depende de que se dé cuenta a tiempo, y no es algo con lo que un programa pueda contar.
 
 Tenlo en cuenta cuando leas una cifra. Si un programa dice que copia a 10 GB/s, está contando los bytes copiados. Por los cables de la memoria han pasado 20, o 30.
 
@@ -185,11 +187,11 @@ El dibujo no lo es todo. El mismo anillo que da un viaje corto tiene que llevar 
 
 Un ordenador con dos procesadores en la misma placa tiene un problema de colas. Si la memoria cuelga de un solo controlador, todos pasan por él. La solución que se impuso fue dar a cada procesador su controlador y sus módulos, y unirlos con una conexión directa para que cada uno pueda usar también los del otro. Así hay el doble de ancho de banda, y la memoria deja de estar igual de lejos de todos. Eso es <Define id="numa">NUMA</Define>, acceso no uniforme a la memoria.
 
-El programa no lo nota en el resultado, porque lee cualquier dirección con la misma instrucción y las cachés siguen de acuerdo. Lo nota en el tiempo.
+El programa no lo nota en el resultado, porque lee cualquier dirección con la misma instrucción y las cachés siguen de acuerdo. Lo nota en el tiempo. Acompaña a una lectura que tiene que ir hasta el otro lado y busca en qué parte del viaje se le va.
 
 <Lamina id="lam-caminos-de-un-byte" recorrido="leer-lejos" />
 
-A lo que cuesta de más se le llama *factor NUMA* <F id="drepper-2007-memory" en="§2, p. 4" />. Drepper recoge las cifras de AMD para un ordenador de cuatro procesadores Opteron, en el que para llegar a la memoria más lejana había que cruzar dos conexiones. Las lecturas a un salto eran un 9 % más lentas, y las de dos saltos, un 30 %. Leyendo seguido, él midió un 20 % a un salto <F id="drepper-2007-memory" en="§5.4, p. 46" />. Son máquinas de hace casi veinte años. Quédate con la forma de la cuenta, y mide en la tuya.
+La memoria de allí ha contestado igual de deprisa que la de aquí. Lo que se añade es la ida y la vuelta por la conexión, y a eso que cuesta de más se le llama *factor NUMA* <F id="drepper-2007-memory" en="§2, p. 4" />. Drepper recoge las cifras de AMD para un ordenador de cuatro procesadores Opteron, en el que para llegar a la memoria más lejana había que cruzar dos conexiones. Las lecturas a un salto eran un 9 % más lentas, y las de dos saltos, un 30 %. Leyendo seguido, él midió un 20 % a un salto <F id="drepper-2007-memory" en="§5.4, p. 46" />. Son máquinas de hace casi veinte años. Quédate con la forma de la cuenta, y mide en la tuya.
 
 Para el sistema operativo, cada procesador con su memoria es un *nodo*. Linux intenta que la memoria de un programa salga del nodo en el que está corriendo <F id="03-especificacion-2025-kdoc-mm_numa" en="«What is NUMA?»" />. Júntalo con lo que has visto al cronometrar la primera copia y aparece una trampa.
 
@@ -259,11 +261,11 @@ En algunos ordenadores la de bus y la física son el mismo número, y durante a�
 - Que una tarjeta que solo sabe escribir direcciones de 32 bits, hasta los 4 GiB, llegue a memoria que está más arriba.
 - Que no alcance nada que no se le haya concedido. Una dirección que no está en la tabla no pasa.
 
-La tercera es la que más pesa hoy. Un dispositivo con DMA se salta todas las barreras entre programas, porque entra en la memoria sin que lo vea ningún núcleo. Sigue lo que ocurre cuando un error del controlador deja en la ficha una dirección vieja.
+La tercera es la que más pesa hoy. Un dispositivo con DMA se salta todas las barreras entre programas, porque entra en la memoria sin que lo vea ningún núcleo. Sigue lo que ocurre cuando un error del controlador deja en la ficha una dirección vieja, y fíjate en hasta dónde llega el paquete.
 
 <Lamina id="lam-caminos-de-un-byte" recorrido="direccion-equivocada" />
 
-En 2005, el manual de controladores de Linux decía que la plataforma x86, la de los PC, no tenía IOMMU <F id="corbet-rubini-kroah-hartman-2005-ldd3" en="cap. 15, p. 445" />. Vamos a ver en qué ha quedado. Linux cuenta en sus archivos qué dispositivos hay y si sus direcciones se traducen.
+El paquete se ha quedado delante del arco, y la página del otro programa está como estaba. En un ordenador sin IOMMU habría caído encima, y nadie se habría enterado hasta que ese programa fuera a leerla. Así eran los PC en 2005, cuando el manual de controladores de Linux decía que la plataforma x86 no tenía ninguno <F id="corbet-rubini-kroah-hartman-2005-ldd3" en="cap. 15, p. 445" />. Vamos a ver en qué ha quedado. Linux cuenta en sus archivos qué dispositivos hay y si sus direcciones se traducen.
 
 <Codigo ejemplo="mover-datos/enlace" archivo="enlace.sh" />
 
@@ -287,9 +289,11 @@ Este programa del laboratorio suma ocho números y guarda el total en cada vuelt
 
 Ahora pon una tarjeta que lee `total` de la memoria por DMA, justo antes de que la línea baje. Se lleva el cero.
 
-También pasa al revés. La tarjeta escribe un paquete en la memoria, pero en una caché queda una copia vieja de esas direcciones, de cuando el búfer se usó la última vez. El programa lee y encuentra el paquete anterior.
+También pasa al revés. La tarjeta escribe un paquete en la memoria, pero en una caché queda una copia vieja de esas direcciones, de cuando el búfer se usó la última vez. El programa lee y encuentra el paquete anterior. Míralo en una placa en la que las tarjetas van a la memoria sin preguntar a las cachés, y busca qué faltaba por hacer antes de leer.
 
-Son dos averías opuestas, y se arreglan con acciones opuestas <F id="corbet-rubini-kroah-hartman-2005-ldd3" en="cap. 15, p. 445" />:
+<Lamina id="lam-caminos-de-un-byte" recorrido="copia-vieja" />
+
+El paquete nuevo estaba ya en la memoria. Lo que sobraba era la copia de la caché, y en cuanto se tira, la lectura no tiene más remedio que bajar a por él. Con la tarjeta que leía `total` era lo contrario, porque lo bueno estaba arriba y había que bajarlo. Son dos averías opuestas, y se arreglan con acciones opuestas <F id="corbet-rubini-kroah-hartman-2005-ldd3" en="cap. 15, p. 445" />:
 
 <Comparativa titulo="Qué hay que hacer con las cachés">
 
@@ -358,7 +362,11 @@ Una ranura larga puede ser de otra generación, o tener conectados menos carrile
 
 Una GPU como la de este ordenador tiene su propia memoria, y es muy rápida. La de una V100 da 898 GB/s, y el enlace que la une con el procesador, 16 <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1, p. 31" />. Para que trabaje a gusto, los datos tienen que estar en su lado, y el camino más corto hasta allí es una copia.
 
-La segunda y la tercera línea del programa hacen esa copia y solo cambian en el origen. Con memoria corriente, la que da `malloc`, el sistema puede llevarse una página en cualquier momento, así que el motor de DMA no puede leerla. El controlador de la gráfica reserva un búfer fijado, va copiando los datos a trozos con el procesador y transfiere cada trozo desde ahí <F id="17-2012-harris-optimize-data-transfers" en="«Pinned Host Memory»" />. Se copia dos veces, y en la primera trabaja un núcleo. Está en la columna del procesador.
+La segunda y la tercera línea del programa hacen esa copia y solo cambian en el origen. Con memoria corriente, la que da `malloc`, el sistema puede llevarse una página en cualquier momento, así que el motor de DMA no puede leerla. El controlador de la gráfica reserva un búfer fijado, va copiando los datos a trozos con el procesador y transfiere cada trozo desde ahí <F id="17-2012-harris-optimize-data-transfers" en="«Pinned Host Memory»" />. Se copia dos veces, y en la primera trabaja un núcleo. Es lo que salía en la columna del procesador, y el camino que has seguido en la primera lámina. En esta el programa pidió fijada la memoria desde el principio, y falta uno de los pasos de entonces. Busca cuál.
+
+<Lamina id="lam-caminos-de-un-byte" recorrido="desde-memoria-fijada" />
+
+Falta la copia del núcleo, que era lo que frenaba todo lo demás. Ahora escribe un encargo y se va, el motor no tiene que esperar a nadie, y por el mismo enlace pasa más del doble en cada segundo.
 
 Dan ganas de pedir así toda la memoria. El sistema, sin embargo, reparte la que hay contando con que puede quitártela. Si un programa fija 16 de los 32 GB de este ordenador, los demás se apañan con los otros 16, aunque el primero lleve una hora sin tocar los suyos. NVIDIA pide no abusar <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1, p. 32" />. Con un par de búferes que se fijan al arrancar y se reutilizan se puede llevar todo, por turnos.
 

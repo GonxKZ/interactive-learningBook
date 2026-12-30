@@ -1,0 +1,14 @@
+{
+  "id": "inmutabilidad/nodos-de-cpython",
+  "titulo": "Las tres clases de nodo del HAMT de CPython",
+  "archivos": ["nodos.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Elegir los hash y mirar qué nodos salen",
+      "orden": "python3 nodos.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "hamt_collision_node" } }
+    }
+  ],
+  "determinista": true
+}

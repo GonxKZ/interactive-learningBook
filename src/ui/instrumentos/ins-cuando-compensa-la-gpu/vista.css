@@ -1,0 +1,24 @@
+@import '../formas/formas.css';
+/* Las cuentas de debajo hacen de leyenda: las dos primeras llevan delante la trama de su trozo. */
+@layer componentes {
+  .compensa .formas-valor:not([data-pieza='primero'])::before {
+    content: '';
+    flex: none;
+    align-self: center;
+    box-sizing: border-box;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border: var(--trazo) solid var(--acento);
+    border-radius: 2px;
+    background: var(--trama);
+    print-color-adjust: exact;
+  }
+
+  .compensa [data-pieza='van'] {
+    --trama: var(--acento);
+  }
+
+  .compensa [data-pieza='mudanza'] {
+    --trama: var(--acento-suave);
+  }
+}

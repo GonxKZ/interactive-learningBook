@@ -1,0 +1,21 @@
+{
+  "id": "limites-del-recolector/fases",
+  "titulo": "Lo que hace el recolector con cada referencia",
+  "archivos": [
+    "Mil.java"
+  ],
+  "pasos": [
+    {
+      "id": "fases",
+      "titulo": "Mil de cada clase, con memoria de sobra",
+      "orden": "javac -Xlint:-removal Mil.java 2> n; java -XX:+UseSerialGC -Xlog:gc+phases+ref=debug:stdout:none Mil | sed \"s/GC(0) //; s/: [0-9.,]*ms$//; s/, Dropped.*//; /Total/d\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "PhantomReference Discovered: 1000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

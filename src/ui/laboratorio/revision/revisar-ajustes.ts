@@ -40,6 +40,19 @@ export interface ValorProbado<Configuracion> {
   readonly configuracion: Configuracion;
 }
 
+/**
+ * Si un ajuste es de otra clase de escena: en esta no se ofrece, y ponga lo que ponga no cambia nada. El que no se ofrece
+ * todavía, pero sí cambia algo, puede aparecer al tocar otro, y se prueba.
+ */
+export function esDeOtraEscena<Configuracion>(
+  ajuste: Ajuste<Configuracion>,
+  configuracion: Configuracion,
+): boolean {
+  if (ajuste.disponible?.(configuracion) !== false) return false;
+  const probados = probarAjuste(ajuste, configuracion, () => undefined);
+  return probados.every(({ configuracion: nueva }) => nueva === configuracion);
+}
+
 /** Pone los valores que admite un ajuste, o unos cuantos si es un número y admite muchos, y mira que se lean igual. */
 export function probarAjuste<Configuracion>(
   ajuste: Ajuste<Configuracion>,

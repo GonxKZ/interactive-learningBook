@@ -3,6 +3,7 @@
  * de glibc, con los bloques, su cabecera y sus bytes, las listas de libres y la cima.
  */
 import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
+import { citarCodigo } from '../../texto/marcado.ts';
 import { numeroEscrito } from '../../texto/numeros.ts';
 import { autorDe, leerByte, leerCabecera, listasConBloques, tamanoDeBloque } from './glibc.ts';
 import type { Autor, Cabecera, ListaDeLibres, Monton } from './glibc.ts';
@@ -74,7 +75,9 @@ function piezasDelPrograma(
       padre: 'programa',
       nombre: `Línea ${String(linea)}`,
       valor: valorDe(linea),
-      explicacion: conFalta.has(linea) ? `Dice \`${codigo}\`. Aquí hay un error.` : `Dice \`${codigo}\`.`,
+      explicacion: conFalta.has(linea)
+        ? `Dice ${citarCodigo(codigo)}. Aquí hay un error.`
+        : `Dice ${citarCodigo(codigo)}.`,
       partes: [],
       relaciones: [],
     };

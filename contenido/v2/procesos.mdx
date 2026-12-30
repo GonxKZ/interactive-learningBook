@@ -298,7 +298,7 @@ En C se puede hacer sin `dup2`, con un truco más viejo:
 
 <Codigo ejemplo="procesos/redirigir" archivo="redirige.c" />
 
-Deja libre el 1 y se fía de que `open` ocupe ese hueco. Sale bien si el 0 está ocupado. Con la entrada cerrada, el hueco más bajo sería el 0, y `echo` escribiría donde siempre. `dup2` no depende de los huecos, porque se le dice qué fila hay que cambiar.
+Deja libre el 1 y se fía de que `open` ocupe ese hueco, que es lo que pasa mientras el 0 esté ocupado. Con la entrada cerrada, el hueco más bajo es el 0. El archivo se queda en él, el 1 sigue cerrado y lo que escribe `echo` no llega a ninguna parte. `dup2` no depende de los huecos, porque se le dice qué fila hay que cambiar.
 
 En el siguiente tablero están los mismos pasos, con los descriptores de cada proceso a la vista. Tú decides quién avanza. Contesta a su pregunta antes de empezar.
 

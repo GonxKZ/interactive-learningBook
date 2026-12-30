@@ -179,6 +179,127 @@ const lamina: Lamina = {
         },
       ],
     },
+    {
+      id: 'la-siguiente-orden',
+      titulo: 'Llega otra orden',
+      pasos: [
+        {
+          pieza: 'lider/siguiente',
+          texto: 'Con los tres arreglados, un cliente pide otra cosa. El líder la apunta en la 12.',
+        },
+        {
+          pieza: 'lider/previa',
+          texto: 'Dice que delante va la 11, con un 8. Los tres la tienen, y la apuntan a la primera.',
+        },
+      ],
+    },
+    {
+      id: 'saltar-mandatos',
+      titulo: 'Saltarse un mandato entero',
+      pasos: [
+        {
+          pieza: 'otra-historia',
+          texto: 'f contesta que no, y añade que ahí tiene un 3 y que sus treses empiezan en la 7.',
+        },
+        {
+          pieza: 'lider/siguiente',
+          texto:
+            'El líder no tiene ninguno y salta los cinco. En la 6, f tiene un 2, y sus doses empiezan en la 4.',
+        },
+        {
+          pieza: 'otra-historia/borra',
+          texto: 'Pregunta por la 3 y acierta. Le ha dicho que no dos veces, y antes eran siete.',
+        },
+      ],
+    },
+    {
+      id: 'sin-comprobar',
+      titulo: 'Si no se mirara la anterior',
+      pasos: [
+        {
+          pieza: 'corto/hueco',
+          texto: 'El líder le manda a b la 11 y nada más. b la pone en su sitio, con seis vacías delante.',
+        },
+        {
+          pieza: 'otra-historia/borra',
+          texto: 'f cambia su último 3 por el 8. Debajo quedan siete que el líder no tiene.',
+        },
+        {
+          pieza: 'de-mas/ultima',
+          texto: 'A d le sale bien, porque la 10 ya era igual. Los tres han contestado lo mismo.',
+        },
+      ],
+    },
+    {
+      id: 'se-apaga-b',
+      titulo: 'Se apaga b',
+      pasos: [
+        {
+          pieza: 'corto',
+          texto: 'b no contesta. Nadie ha dicho que no, y el líder le manda otra vez lo mismo.',
+        },
+        {
+          pieza: 'lider',
+          texto: 'No la espera. Arregla a f y a d, y apunta en la 12 lo que le pide un cliente.',
+        },
+        { pieza: 'corto', texto: 'b arranca. Sus cuatro entradas estaban en el disco, y contesta que no.' },
+        {
+          pieza: 'corto/hueco',
+          texto: 'Empieza la bajada de siempre. En la 4 dice que sí, y recibe las ocho que le faltan.',
+        },
+      ],
+    },
+    {
+      id: 'una-nueva',
+      titulo: 'Una máquina recién añadida',
+      pasos: [
+        {
+          pieza: 'lider/previa',
+          texto: 'La máquina g acaba de entrar en el grupo y no tiene nada. El líder pregunta por la 10.',
+        },
+        {
+          pieza: 'lider/previa',
+          texto: 'Le ha dicho que no diez veces, hasta la 1. Antes de la 1 no hay nada que comparar.',
+        },
+        { pieza: 'corto/hueco', texto: 'Ahí siempre se dice que sí, y recibe las once de una vez.' },
+      ],
+    },
+    {
+      id: 'llega-tarde',
+      titulo: 'Un mensaje que llega tarde',
+      pasos: [
+        {
+          pieza: 'corto',
+          texto:
+            'b ya tiene las doce. Por la red venía aún el mensaje de antes, con las que van de la 5 a la 11.',
+        },
+        { pieza: 'corto/hueco', texto: 'Las siete son las que ya tenía. Contesta que sí y no toca nada.' },
+        {
+          pieza: 'corto',
+          texto: 'Si cortara por donde acaba el mensaje perdería la 12, y el líder cuenta con que la tiene.',
+        },
+      ],
+    },
+    {
+      id: 'se-queda-sin-red',
+      titulo: 'Si d se hubiera quedado sin red',
+      pasos: [
+        {
+          pieza: 'de-mas',
+          texto:
+            'd mandaba en el 7 y le cortaron la red. Siguió apuntando lo que le pedían, sin poder copiarlo.',
+        },
+        {
+          pieza: 'lider',
+          texto:
+            'Vuelve la red, y al líder le llega un mensaje con un 7. Contesta que no, que ya van por el 8.',
+        },
+        {
+          pieza: 'de-mas/ultima',
+          texto: 'Deja de mandar en ese momento. Sus dos últimas se borran, como si se hubiera apagado.',
+        },
+      ],
+    },
   ],
   omite: [
     'Las órdenes. De cada entrada solo se ve el mandato, que es lo que se compara.',

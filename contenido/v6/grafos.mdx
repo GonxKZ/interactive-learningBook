@@ -68,9 +68,11 @@ Esa última manera se llama <Define id="csr">CSR</Define>, de *compressed sparse
 
 <Codigo ejemplo="grafos/rejilla" archivo="grafo.hpp" region="grafo" />
 
+Aquí está guardado así un grafo de seis vértices. Con esos dos arrays y nada más hay que poder contestar adónde se va desde cualquiera de ellos. Prueba con el 3, y luego con el 2. Después piensa qué habría que mover para añadir una arista del 1 al 5, y qué se movería si el mismo grafo estuviera en una tabla o con un vector por vértice.
+
 <Lamina id="lam-grafo-en-csr" recorrido="los-del-tres" />
 
-Para saber cuántos vecinos tiene uno se restan dos casillas. Cuando no tiene ninguno las dos son iguales, y el bucle no da ninguna vuelta sin que haya que preguntar nada.
+Para saber cuántos vecinos tiene uno se restan dos casillas. Al 3 le salen 7 − 5, que son dos, y al 2 le salen 5 − 5, así que el bucle no da ninguna vuelta y no hace falta preguntar antes si hay alguno.
 
 Las aristas suelen llegar en cualquier orden, leídas de un archivo. Hay que ponerlas seguidas por el vértice del que salen, y eso ya se ha hecho en <C id="ordenar">Ordenar</C>. Es repartir en montones, con un montón por vértice:
 
@@ -84,7 +86,7 @@ Se cuentan las que salen de cada uno, se suman las cuentas para saber dónde emp
 
 Son dos pasadas por las aristas y una por los vértices. En una GPU se hace igual, con cada uno de los tres pasos repartido entre muchos hilos (<C id="scan-e-histograma">Sumas de prefijos, histogramas y ordenar</C>).
 
-Para añadir la arista que va del 1 al 5 hay que abrir hueco en la casilla 5 del array de vecinos, mover los cuatro que hay detrás y sumar uno a las casillas 2 a 6 de `inicio`. En un grafo de cien millones de aristas, una sola cuesta mover la mitad de ellas de media. Quien tiene que cambiarlo de vez en cuando va guardando las nuevas aparte y lo reconstruye entero cuando se han juntado muchas.
+Lo malo es añadir una después. En la lámina, la que va del 1 al 5 necesita la casilla 5 del array de vecinos, y para abrirle hueco hay que mover los cuatro que hay desde ahí y sumar uno a las casillas 2 a 6 de `inicio`. En un grafo de cien millones de aristas, una sola cuesta mover la mitad de ellas de media. Quien tiene que cambiarlo de vez en cuando va guardando las nuevas aparte y lo reconstruye entero cuando se han juntado muchas.
 
 ## Del más cercano al más lejano
 

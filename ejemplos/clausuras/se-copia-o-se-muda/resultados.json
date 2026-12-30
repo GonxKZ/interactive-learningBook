@@ -1,0 +1,49 @@
+{
+  "id": "clausuras/se-copia-o-se-muda",
+  "huella": "c72708f0303563bf503ff6386be93ec28a4aceaa4c38519c1b4635f494eef547",
+  "huellas": {
+    "manifiesto": "b001ef799d8bec8a8a49aa9eea95ad7537306f72f9d6e2141835b2017d4201be",
+    "archivos": [
+      {
+        "nombre": "entero.rs",
+        "huella": "325fbc231d7dcd2a7ee41c1bd1564b108ddcc3df07536dc7b8080275207daa1a"
+      },
+      {
+        "nombre": "lista.rs",
+        "huella": "aacaec7c5e3e515841dc1162afb636183e6317655a92627e7129bc76f71f06b9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:40:49.518Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "entero",
+      "orden": "rustc --edition 2024 entero.rs && ./entero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dentro va por 5\nfuera vale 103\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-move",
+      "orden": "sed 's/move //' entero.rs > presta.rs && rustc --edition 2024 presta.rs && ./presta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dentro va por 5\nfuera vale 105\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "rustc --edition 2024 lista.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `lista`\n --> lista.rs:4:34\n  |\n2 |     let lista = vec![3, -1, 4];\n  |         ----- move occurs because `lista` has type `Vec<i32>`, which does not implement the `Copy` trait\n3 |     let cuantos = move || lista.len();\n  |                   ------- ----- variable moved due to use in closure\n  |                   |\n  |                   value moved into closure here\n4 |     println!(\"{} {}\", cuantos(), lista.len());\n  |                                  ^^^^^ value borrowed here after move\n  |\nhelp: consider cloning the value before moving it into the closure\n  |\n3 ~     let value = lista.clone();\n4 ~     let cuantos = move || value.len();\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    }
+  ]
+}

@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { camaraDeEstampa, estaDentro } from '../grabado/geometria.ts';
 import type { Punto } from '../grabado/geometria.ts';
 import type { Pose, Solido } from '../montaje/montaje.ts';
+import { letrasALaVista } from './letras-a-la-vista.ts';
 import { anclasDe, bultosDe, colocar, duenoDe, llevados, miradaDe } from './llamadas.ts';
-import type { Bulto, Llamada, Pagina, Pedido } from './llamadas.ts';
+import type { Bulto, Llamada, Pagina, Pedido, Suelto } from './llamadas.ts';
 
-/** Una mesa con cosas encima, cada una en su casilla. */
+/** Una mesa con cosas encima, cada una en su casilla y algunas con algo escrito. */
 const montajes = fc
   .array(
     fc.record({
@@ -16,12 +17,14 @@ const montajes = fc
       grados: fc.constantFrom(0, 0, 0, 30, 45),
       sube: fc.double({ min: 0, max: 14, noNaN: true }),
       copias: fc.constantFrom(1, 1, 3),
+      texto: fc.constantFrom('', '', '7935', 'La H'),
+      llena: fc.double({ min: 0.3, max: 0.9, noNaN: true }),
     }),
     { minLength: 2, maxLength: 9 },
   )
   .map((cosas): readonly Solido[] => [
     { id: 'mesa', pieza: 'mesa', forma: 'caja', en: [0, -1, 0], mide: [60, 1, 44], material: 'laca' },
-    ...cosas.map(({ ancho, alto, fondo, grados, sube, copias }, i): Solido => ({
+    ...cosas.map(({ ancho, alto, fondo, grados, sube, copias, texto, llena }, i): Solido => ({
       id: `cosa-${i}`,
       pieza: i % 3 === 0 ? 'cosa' : `cosa-${i}`,
       ...(i % 3 === 0 ? { ejemplar: String(i) } : {}),
@@ -31,6 +34,10 @@ const montajes = fc
       giro: [0, grados, 0],
       aparte: [0, sube, 0],
       material: 'resina',
+      // Lo escrito cabe en su cara, como en cualquier lámina.
+      ...(texto === ''
+        ? {}
+        : { impresos: [{ texto, en: [0, 0], cuerpo: Math.min(ancho / 2.6, fondo) * llena }] }),
       ...(copias === 1 ? {} : { copias: { cuantas: [copias, 1, 1], paso: [ancho / 3, 1, 1] } }),
     })),
   ]);
@@ -61,17 +68,19 @@ const loQueSeVe = vistas.map(({ solidos, pose, pagina, despiece }) =>
 interface Caso {
   readonly pagina: Pagina;
   readonly bultos: readonly Bulto[];
+  readonly letras: readonly Suelto[];
   readonly pedidos: readonly Pedido[];
   readonly llamadas: readonly Llamada[];
 }
 const casos: fc.Arbitrary<Caso> = vistas.map(({ solidos, pose, pagina, despiece }) => {
   const mirada = miradaDe(camaraDeEstampa(pose, pagina.ancho, pagina.alto));
   const bultos = bultosDe(solidos, despiece, mirada);
+  const letras = letrasALaVista(solidos, despiece, mirada);
   const pedidos = [...new Set(solidos.map(({ pieza = '' }) => pieza))].slice(0, 4).map((pieza): Pedido => {
     const anclas = anclasDe(pieza, solidos, despiece, mirada);
     return { pieza, ancho: 60 + pieza.length * 5, alto: 30, anclas };
   });
-  return { pagina, bultos, pedidos, llamadas: colocar(pedidos, bultos, pagina) };
+  return { pagina, bultos, letras, pedidos, llamadas: colocar(pedidos, bultos, pagina, [], letras) };
 });
 
 const enLaLinea = ({ desde, hasta }: Llamada): readonly Punto[] =>
@@ -87,6 +96,21 @@ const enElNombre = ({ caja: [x0, y0, x1, y1] }: Llamada): readonly Punto[] =>
       y0 + 1 + ((y1 - y0 - 2) * j) / 6,
     ]),
   ).flat();
+/** Puntos de la línea con lo que ocupa su borde blanco, y del redondel en el que empieza. Sin apurar, tampoco. */
+function enSuTrazo(llamada: Llamada): readonly Punto[] {
+  const { desde, hasta } = llamada;
+  const largo = Math.hypot(hasta[0] - desde[0], hasta[1] - desde[1]) || 1;
+  const [ux, uy] = [(hasta[0] - desde[0]) / largo, (hasta[1] - desde[1]) / largo];
+  return [
+    ...enLaLinea(llamada).flatMap(([x, y]) =>
+      [-2.4, 0, 2.4].map((lado): Punto => [x - uy * lado, y + ux * lado]),
+    ),
+    ...Array.from({ length: 24 }, (_, i): Punto => {
+      const angulo = (i / 24) * 2 * Math.PI;
+      return [desde[0] + 4 * Math.cos(angulo), desde[1] + 4 * Math.sin(angulo)];
+    }),
+  ];
+}
 const quienesHay = (bultos: readonly Bulto[], p: Punto): readonly string[] =>
   bultos.filter(({ contorno }) => estaDentro(contorno, p)).map(({ quien }) => quien);
 
@@ -133,6 +157,12 @@ const REGLAS: Readonly<Record<string, (caso: Caso) => void>> = {
     for (const llamada of llamadas.filter(({ tapa }) => tapa === 0))
       expect(enElNombre(llamada).flatMap((p) => quienesHay(bultos, p)).length).toBeLessThan(2);
   },
+  'si dice que no tacha nada, ni su línea ni su punto tocan una letra': ({ llamadas, letras }) => {
+    for (const llamada of llamadas.filter(({ tacha }) => tacha === 0)) {
+      const trazo = enSuTrazo(llamada);
+      expect(letras.filter(({ contorno }) => trazo.some((p) => estaDentro(contorno, p)))).toEqual([]);
+    }
+  },
   'los nombres no se pisan, ni los cruza la línea de otro': ({ llamadas }) => {
     for (const una of llamadas) {
       for (const otra of llamadas) {
@@ -153,11 +183,12 @@ const REGLAS: Readonly<Record<string, (caso: Caso) => void>> = {
       expect(enAlguna).toBe(true);
     }
   },
-  'donde ya estaba, si sigue valiendo, se queda': ({ llamadas, bultos, pedidos, pagina }) => {
+  'donde ya estaba, si sigue valiendo, se queda': ({ llamadas, bultos, letras, pedidos, pagina }) => {
     const [primera] = llamadas;
     const pedido = pedidos.find(({ pieza }) => pieza === primera?.pieza);
-    if (primera === undefined || pedido === undefined || primera.pisa > 0) return;
-    const [otraVez] = colocar([{ ...pedido, rumbo: primera.rumbo }], bultos, pagina);
+    if (primera === undefined || pedido === undefined || primera.pisa + primera.tapa + primera.tacha > 0)
+      return;
+    const [otraVez] = colocar([{ ...pedido, rumbo: primera.rumbo }], bultos, pagina, [], letras);
     expect(otraVez?.rumbo).toEqual(primera.rumbo);
   },
 };
@@ -172,13 +203,16 @@ describe('los nombres de una lámina, se mire desde donde se mire', () => {
     60_000,
   );
 
-  it('casi siempre hay sitio para todos sin pisar nada', () => {
+  it('casi siempre hay sitio para todos sin pisar nada, y pocas veces hay que tachar algo', () => {
     const muestra = fc.sample(casos, { numRuns: 40, seed: 7 });
-    const limpias = muestra.flatMap(({ llamadas }) => llamadas).filter(({ pisa }) => pisa === 0).length;
+    const todas = muestra.flatMap(({ llamadas }) => llamadas);
+    const limpias = todas.filter(({ pisa }) => pisa === 0).length;
+    const sinTachar = todas.filter(({ pisa, tacha }) => pisa + tacha === 0).length;
     const pedidas = muestra
       .flatMap(({ pedidos }) => pedidos)
       .filter(({ anclas }) => anclas.length > 0).length;
     expect(limpias / pedidas).toBeGreaterThan(0.9);
+    expect(sinTachar / pedidas).toBeGreaterThan(0.85);
   });
 
   test.prop([loQueSeVe, fc.double({ min: 0, max: 1, noNaN: true }), fc.integer({ min: -90, max: 90 })])(

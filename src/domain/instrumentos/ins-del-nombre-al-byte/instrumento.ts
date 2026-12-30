@@ -5,6 +5,7 @@
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
 import type { Escenario, FichaDeMesa, Finales, Invariante } from '../../laboratorios/nucleo/motor.ts';
+import { citarCodigo, literal } from '../../texto/marcado.ts';
 import { byteDelDisco } from '../comun-discos/disco.ts';
 import { INODO_RAIZ, bloquesDelInodo } from '../comun-discos/ext2.ts';
 import { numeroEscrito } from '../../texto/numeros.ts';
@@ -24,13 +25,13 @@ function averiguado(suceso: Extract<Suceso, { delDisco: boolean }>): string {
     case 'abre-inodo':
       return `El inodo ${suceso.inodo} es un ${suceso.clase} y su contenido empieza en el bloque ${suceso.primero}.`;
     case 'sigue-enlace':
-      return `El inodo ${suceso.inodo} es un enlace simbólico. Guarda la ruta «${suceso.ruta}», y ahora hay que seguirla.`;
+      return `El inodo ${suceso.inodo} es un enlace simbólico. Guarda la ruta «${literal(suceso.ruta)}», y ahora hay que seguirla.`;
     case 'no-se-puede-entrar':
-      return `«${suceso.nombre}» es un archivo, así que no se puede buscar nada dentro.`;
+      return `«${literal(suceso.nombre)}» es un archivo, así que no se puede buscar nada dentro.`;
     case 'encuentra':
-      return `En el bloque ${suceso.bloque} está «${suceso.nombre}», y a su lado el número de inodo ${suceso.inodo}.`;
+      return `En el bloque ${suceso.bloque} está «${literal(suceso.nombre)}», y a su lado el número de inodo ${suceso.inodo}.`;
     case 'no-esta-aqui': {
-      const aqui = `«${suceso.nombre}» no está en el bloque ${suceso.bloque}`;
+      const aqui = `«${literal(suceso.nombre)}» no está en el bloque ${suceso.bloque}`;
       if (suceso.quedan === 0) return `${aqui}, y al directorio no le quedan más.`;
       const verbo = suceso.quedan === 1 ? 'queda' : 'quedan';
       return `${aqui}. Al directorio le ${verbo} ${cuenta(suceso.quedan, 'bloque', 'bloques')} por mirar.`;
@@ -62,8 +63,8 @@ function contar(suceso: Suceso): string {
       return 'El camino ha terminado. Pide otra ruta para empezar de nuevo.';
     case 'pide':
       return suceso.recuerda === 0
-        ? `Le pides «${suceso.ruta}». La memoria está vacía.`
-        : `Le pides «${suceso.ruta}». En la memoria hay ${cuenta(suceso.recuerda, 'bloque', 'bloques')}.`;
+        ? `Le pides «${literal(suceso.ruta)}». La memoria está vacía.`
+        : `Le pides «${literal(suceso.ruta)}». En la memoria hay ${cuenta(suceso.recuerda, 'bloque', 'bloques')}.`;
     case 'olvida': {
       if (suceso.bloques === 0) return 'No había ningún bloque en la memoria.';
       const verbo = suceso.bloques === 1 ? 'Se pierde' : 'Se pierden';
@@ -142,7 +143,7 @@ const motor = {
           ? `Mirar el bloque ${accion.bloque}, que ya está en la memoria`
           : `Leer el bloque ${accion.bloque}`;
       case 'pedir':
-        return `Pedir \`${accion.ruta}\``;
+        return `Pedir ${citarCodigo(accion.ruta)}`;
       case 'olvidar':
         return 'Vaciar la memoria';
     }

@@ -51,7 +51,13 @@ Un <Define id="monticulo">montículo</Define> es un árbol así en el que ningú
 
 <Codigo ejemplo="colas-de-prioridad/monticulo" archivo="monticulo.hpp" region="cumple" />
 
-<Lamina id="lam-monticulo-en-array" recorrido="sacar" />
+En el dibujo está el montículo del principio dos veces, delante como array y detrás como árbol. Elige un número de abajo y busca a su padre, al padre de su padre y así hasta el 3, sin mirar los alambres.
+
+<Lamina id="lam-monticulo-en-array" recorrido="de-padre-en-padre" />
+
+Se llega con una resta y una división en cada piso, así que los alambres están solo para que se vea, y si se quitaran no cambiaría nada. Que el árbol tenga orden de arriba abajo no quiere decir que el array esté ordenado.
+
+<Lamina id="lam-monticulo-en-array" recorrido="no-esta-ordenado" />
 
 Los árboles de <C id="arboles-equilibrados">Árboles que se equilibran</C> también servirían de cola de prioridad, y con costes parecidos sobre el papel <F id="mit-6006-2020-lec08" en="p. 2" />. Pero llevan punteros en los nodos y alturas o colores que hay que mantener, y dan giros para no torcerse. Aquí tienes uno. Quita varias veces la menor de sus claves y fíjate en cuántos nodos hay que tocar.
 
@@ -73,7 +79,13 @@ El cambio no estropea nada por debajo. El padre que baja era menor o igual que t
 
 <Salida ejemplo="colas-de-prioridad/monticulo" paso="meter" />
 
+El último, el 50, se ha quedado donde ha caído. Supón que ahora se saca el 3 y llega un 5. ¿Hasta dónde sube?
+
+<Lamina id="lam-monticulo-en-array" recorrido="meter-el-5" />
+
 Para sacar el menor, el hueco queda arriba y la casilla que sobra está al final. Así que el último pasa a ser el primero, que casi nunca es su sitio, y se le deja caer. En cada piso cambia con el menor de sus dos hijos. Si cambiara con el otro, quedaría un hermano mayor por encima de uno menor.
+
+<Lamina id="lam-monticulo-en-array" recorrido="sacar" />
 
 <Ejecucion id="colas-de-prioridad/un-paso" />
 
@@ -108,9 +120,15 @@ Cuando ya se tienen todos los números no hace falta meterlos de uno en uno. El 
 
 <Codigo ejemplo="colas-de-prioridad/construir" archivo="construir.hpp" region="de-abajo-arriba" />
 
+Con los doce del principio, tal como llegaron, se puede seguir a cada padre mientras baja.
+
+<Lamina id="lam-monticulo-en-array" recorrido="todos-de-golpe" />
+
+Estos otros son quince, puestos lo peor posible:
+
 <Salida ejemplo="colas-de-prioridad/construir" paso="ver" />
 
-Son quince números puestos lo peor posible, y han bastado once intercambios. Parece que tendría que costar lo mismo que meterlos, ya que son los mismos números y los mismos pisos. La diferencia está en quién hace el camino largo. Al meterlos, los que pueden tener que recorrer el árbol entero son los del último piso, que son la mitad, mientras que de abajo arriba solo lo recorre la raíz.
+Han bastado once intercambios. Parece que tendría que costar lo mismo que meterlos, ya que son los mismos números y los mismos pisos. La diferencia está en quién hace el camino largo. Al meterlos, los que pueden tener que recorrer el árbol entero son los del último piso, que son la mitad, mientras que de abajo arriba solo lo recorre la raíz.
 
 La cuenta se puede hacer entera. En un árbol de h pisos llenos, la raíz baja h − 1 como mucho. Los dos siguientes, h − 2, los cuatro siguientes, h − 3, y las hojas nada. La suma es
 
@@ -158,6 +176,8 @@ Un nodo puede tener cuatro hijos en lugar de dos, y los de la casilla i estaría
 
 <Salida ejemplo="colas-de-prioridad/niveles" paso="contar" />
 
+<Lamina id="lam-monticulo-en-array" recorrido="sacar-con-cuatro" />
+
 Con d hijos, cada piso son d comparaciones, d − 1 entre hermanos y otra con el que baja. Los pisos son log n en base d. Ese producto vale lo mismo con dos hijos que con cuatro, es un poco menor con tres y de ahí en adelante no para de crecer. Es lo que hace la última columna.
 
 Por tanto, cuántos hijos conviene depende de cuántas veces se sube por cada vez que se baja. El caso clásico es el algoritmo de Dijkstra, que encuentra el camino más corto desde un sitio a todos los demás. Se explica en <C id="caminos-y-flujos">Caminos mínimos y flujos</C>, y para este capítulo basta con saber qué le pide a la cola. Saca cada vértice una vez, y por cada arista puede tener que subir a alguien.
@@ -175,6 +195,8 @@ Con cuatro aristas por vértice, el mínimo está en seis hijos. Con treinta, en
 Dijkstra lleva apuntado lo lejos que está cada vértice por el mejor camino que conoce. Tiene una esquina a 340 metros, y de pronto encuentra un camino de 290. La esquina ya estaba en la cola con el 340.
 
 La operación se llama <Define id="decrease-key">bajar la clave</Define>, *decrease-key* en inglés. En un montículo es subir, y esa función ya está escrita. Lo que falta es saber desde qué casilla, porque el número puede estar en cualquiera y un montículo no sirve para buscar. Hay que llevar al lado otro array que diga dónde está cada vértice.
+
+<Lamina id="lam-monticulo-en-array" recorrido="buscar-el-22" />
 
 <Codigo ejemplo="colas-de-prioridad/posiciones" archivo="con-posiciones.hpp" region="bajar-la-clave" />
 

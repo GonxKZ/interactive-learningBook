@@ -149,7 +149,8 @@ export function analizarMarcado(fuente: string): Marcado {
   return { fragmentos, errores };
 }
 
-const conEscapes = (texto: string): string => texto.replace(ESPECIALES, '\\$&');
+/** Un texto ajeno tal cual, para ponerlo entre comillas: un asterisco suyo no se toma por una marca del libro. */
+export const literal = (texto: string): string => texto.replace(ESPECIALES, '\\$&');
 
 function escribirCodigo(texto: string): string {
   if (texto.includes('`')) throw new RangeError(`Un código no puede contener un acento grave: ${texto}`);
@@ -160,13 +161,13 @@ function escribirRealce(marca: '*' | '**', texto: string): string {
   if (texto === '' || texto.trim() !== texto) {
     throw new RangeError(`Un realce no puede estar vacío ni empezar o acabar en blanco: «${texto}»`);
   }
-  return `${marca}${conEscapes(texto)}${marca}`;
+  return `${marca}${literal(texto)}${marca}`;
 }
 
 function escribirFragmento(fragmento: Fragmento): string {
   switch (fragmento.clase) {
     case 'texto':
-      return conEscapes(fragmento.texto);
+      return literal(fragmento.texto);
     case 'codigo':
       return escribirCodigo(fragmento.texto);
     case 'fuerza':
@@ -176,7 +177,7 @@ function escribirFragmento(fragmento: Fragmento): string {
     case 'termino':
       return fragmento.texto === null
         ? `[[${fragmento.id}]]`
-        : `[[${fragmento.id}|${conEscapes(fragmento.texto)}]]`;
+        : `[[${fragmento.id}|${literal(fragmento.texto)}]]`;
   }
 }
 
@@ -197,6 +198,17 @@ export function escribirMarcado(fragmentos: readonly Fragmento[]): string {
     inicio += pieza.length;
   });
   return escrito;
+}
+
+/**
+ * Lo que ha escrito otro, como quien usa un simulador, dentro de una frase del libro. Va como código, y así el paréntesis
+ * que se dejó sin cerrar no se le cuenta a la frase. Un código no puede llevar un acento grave: si lo lleva, va todo
+ * entre comillas, los acentos sueltos y lo que hay entre ellos como código.
+ */
+export function citarCodigo(escrito: string): string {
+  const trozos = escrito.split('`').map((trozo) => (trozo === '' ? '' : `\`${trozo}\``));
+  const citado = trozos.join('\\`');
+  return trozos.length === 1 && escrito !== '' ? citado : `«${citado}»`;
 }
 
 /** Sin marcas, para lectores de pantalla, búsqueda e índices. `nombrar` da el nombre de cada término. */

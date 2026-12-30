@@ -1,0 +1,53 @@
+{
+  "id": "limites-del-recolector/a-la-vez",
+  "huella": "bf9416c26becbae20df31e5ef29022a3aed5295327dd8872f3607bffe5a2d7f5",
+  "huellas": {
+    "manifiesto": "750a252c061b86be22c4e48681bf074f806d927862fa8e3990194a8bc0b1e801",
+    "archivos": [
+      {
+        "nombre": "cerrojo.py",
+        "huella": "0209c0f13e910ddc8ec8086bbb099db805d9472b71e68de7e5c67da86c6e4b29"
+      },
+      {
+        "nombre": "fuera.py",
+        "huella": "b86abfea45e8a6def77d313bd4ba645b29dd0a36006e6cae099fee32fb02c52d"
+      },
+      {
+        "nombre": "salva.py",
+        "huella": "a08522bb0fc9515cd3b4d8c6fee90577b33977769203270a0b53f859afaf2dbd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:50:02.655Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cerrojo",
+      "orden": "python3 cerrojo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la 7 ha esperado dos segundos y no ha podido\nnúmeros libres: []\n",
+      "errores": ""
+    },
+    {
+      "id": "fuera",
+      "orden": "python3 fuera.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "números libres: [7]\n",
+      "errores": ""
+    },
+    {
+      "id": "salva",
+      "orden": "python3 salva.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  __del__ de a\n  __del__ de b\nla primera vez recoge 0\nsalvado a y con él b\nla segunda vez recoge 2\n",
+      "errores": ""
+    }
+  ]
+}

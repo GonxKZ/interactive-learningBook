@@ -29,7 +29,7 @@ const piezas: readonly Pieza[] = [
     sinElla: 'Cada fila tendría que ir directamente a su hoja del disco, como en un árbol B.',
     detalle: [
       'Puede ser un AVL o un árbol 2-3. Como no va al disco, sus nodos no tienen que medir una página.',
-      'Donde más filas esperan es justo delante del cursor, porque por ahí es por donde hace más que no pasa.',
+      'Donde más filas esperan es justo delante del cursor, porque es la parte por la que hace más tiempo que no pasa.',
     ],
     termino: 'memtable',
     cita: PARTES,

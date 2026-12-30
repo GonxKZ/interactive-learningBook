@@ -57,7 +57,17 @@ El programa pasa por todas las situaciones a las que se puede llegar con tres hi
 
 «Uno solo» pregunta si un hilo acaba cuando los demás se quedan quietos donde estén. Con cerrojo no, porque pueden haberse quedado con él cogido. «Alguno» busca vueltas en las que no acaba nadie. «Todos» busca vueltas en las que un hilo da pasos y no acaba él, aunque los otros sí. En la del CAS hay una. Cada vez que va a guardar, otro se le ha adelantado.
 
+En el dibujo están las cuatro, metidas una dentro de otra, con tres hilos en cada caja y la cuenta en 5. En todas se ha parado A, y en la segunda también B. Mira en cada una quién consigue sumar.
+
 <Lamina id="lam-garantias-de-progreso" recorrido="uno-se-para" />
+
+En la caja de fuera no ha acabado nadie, porque los demás están esperando a que A haga algo. Para eso no hace falta ni un cerrojo, y con el bucle que esperaba a una variable pasa lo mismo:
+
+<Lamina id="lam-garantias-de-progreso" recorrido="esperar-sin-cerrojo" />
+
+Y esta es la vuelta que ha encontrado el programa en la del CAS, en la que A no se para nunca y tampoco acaba:
+
+<Lamina id="lam-garantias-de-progreso" recorrido="uno-pierde-siempre" />
 
 ## Un instante para cada operación
 
@@ -318,7 +328,7 @@ Para entenderlo hay que contar atómicas. Coger un cerrojo libre es una, y solta
 
 Cuando hay varios hilos, lo caro es que la línea vaya de un núcleo a otro, como viste en <C id="coherencia" />, y cada CAS que falla ha hecho el viaje para nada. Por eso no hay una respuesta que valga para todo, y suele ganar quien mueve menos líneas.
 
-A Michael y Scott les salió al revés. En su máquina de 12 procesadores, su cola ganaba a todas las demás desde tres en adelante, y con uno o dos iba lo bastante bien como para recomendarla siempre <F id="michael-scott-1996-queues" en="§4, p. 7" />. La prueba no era la misma. Entre una operación y la siguiente, sus procesos hacían unos 6 µs de otra cosa, para que ninguno encadenara muchas seguidas con todo en su caché, que da tiempos demasiado buenos <F id="michael-scott-1996-queues" en="§4, p. 6" />.
+A Michael y Scott les salió al revés. En su máquina de 12 procesadores, su cola ganaba a todas las demás desde tres en adelante, y con uno o dos iba lo bastante bien como para recomendarla siempre <F id="michael-scott-1996-queues" en="§4, pp. 7 y 8" />. La prueba no era la misma. Entre una operación y la siguiente, sus procesos hacían unos 6 µs de otra cosa, para que ninguno encadenara muchas seguidas con todo en su caché, que da tiempos demasiado buenos <F id="michael-scott-1996-queues" en="§4, p. 6" />.
 
 En la nuestra pasa justo eso. Vamos a repetirla con 600 sumas entre una operación y otra, y a restar después lo que tardan, como hicieron ellos. Bajo «sin» está su cola. Las otras dos llevan un cerrojo, y la de los nodos es igual que la suya, con las mismas dos listas:
 
@@ -337,6 +347,8 @@ A una operación de la pila le ganaron 49 veces seguidas. No hay nada en el prog
 Si lo que se quiere cabe en una instrucción, ya está hecho. Sumar uno a un contador con `fetch_add` es una sola en un x86, y no se repite nunca.
 
 Para lo demás hay una idea que ya has visto dos veces, ayudar. Cada hilo, antes de empezar, apunta lo que quiere hacer en una casilla suya que ven todos. Quien va a cambiar la estructura mira si le toca echar una mano a alguna casilla, por turno, y si la encuentra sin hacer la hace antes que lo suyo. Así, un hilo que siempre pierde acaba enganchado por los que le ganan. Herlihy construye de esta manera cualquier objeto a partir del consenso, y demuestra que con n hilos nadie da más de n + 1 vueltas <F id="herlihy-1991-wait-free" en="pp. 21 a 23, teorema 14" />.
+
+<Lamina id="lam-garantias-de-progreso" recorrido="se-ayudan" />
 
 Lo que se paga es que todos hacen ese trabajo de más en todas las operaciones, también cuando no hay nadie a quien ayudar. Por eso Herlihy, Victor Luchangco y Mark Moir propusieron en 2003 ir en la otra dirección. Se pide solo que no haya obstrucción, que es mucho más fácil de escribir, y el que se estorba espera un rato antes de volver a probar <F id="herlihy-2003-obstruction-free" en="pp. 1 y 2" />.
 

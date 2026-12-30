@@ -85,7 +85,7 @@ export function sinLoTapado(
 }
 
 /** En puntos. Una flecha recogida mide la décima parte. */
-const DEJA_UNA_MOTA = 0.5;
+export const DEJA_UNA_MOTA = 0.5;
 
 /** Lo que ocupa hacia donde más ocupa. Lo que está hecho de muchas cosas pequeñas se ve aunque cada una no se vea. */
 function loQueMide(solido: Solido): number {

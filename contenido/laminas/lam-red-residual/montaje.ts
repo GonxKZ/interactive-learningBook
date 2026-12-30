@@ -1,12 +1,14 @@
 /**
- * Seis depósitos, cada uno más bajo que el anterior, y los tubos que los unen. Un tubo es un haz con tantos caños como
- * litros caben, y los que llevan agua se distinguen de los que van vacíos. Por encima de cada haz van las flechas de la
- * red residual: hacia delante por los caños vacíos y hacia atrás por los llenos.
+ * Seis nudos, cada uno más bajo que el anterior, y los tubos que los unen. Un tubo es un haz con tantos caños como litros
+ * caben, y los que llevan agua se distinguen de los que van vacíos. Encima de cada nudo va escrito lo que pasa por él. Las
+ * flechas de la red residual van por encima de los tubos: hacia delante, sobre los caños vacíos, y hacia atrás, sobre los
+ * llenos.
  *
- * La mesa está cortada en dos. Al llegar al corte se separa, y solo quedan tres haces entre un lado y el otro.
+ * Una cuerda tendida en la mesa parte los nudos en dos grupos, y una tablilla dice cuánto cabe por los tubos que la cruzan.
+ * La mesa está cortada por donde menos cabe, y ahí se separa.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 type Punto = readonly [x: number, z: number];
@@ -14,91 +16,392 @@ interface Nudo {
   readonly nombre: string;
   readonly en: Punto;
   readonly alto: number;
-  /** A qué lado del corte cae. */
-  readonly lado: 'presa' | 'villa';
 }
 const NUDOS = {
-  presa: { nombre: 'Presa', en: [-18.4, 0], alto: 2.3, lado: 'presa' },
-  arco: { nombre: 'Arco', en: [-7.4, -6.2], alto: 1.8, lado: 'presa' },
-  canal: { nombre: 'Canal', en: [-9.4, 6.2], alto: 1.7, lado: 'presa' },
-  dique: { nombre: 'Dique', en: [3.6, 6.4], alto: 1.1, lado: 'presa' },
-  balsa: { nombre: 'Balsa', en: [8.4, -6.2], alto: 1.4, lado: 'villa' },
-  villa: { nombre: 'Villa', en: [18.4, 2.2], alto: 0.6, lado: 'villa' },
+  presa: { nombre: 'Presa', en: [-13, 0], alto: 2.3 },
+  arco: { nombre: 'Arco', en: [-5.5, -7], alto: 1.8 },
+  canal: { nombre: 'Canal', en: [-5.5, 7], alto: 1.7 },
+  balsa: { nombre: 'Balsa', en: [5, -7], alto: 1.4 },
+  dique: { nombre: 'Dique', en: [5, 7], alto: 1.1 },
+  villa: { nombre: 'Villa', en: [15, 0], alto: 0.6 },
 } as const satisfies Record<string, Nudo>;
 type IdNudo = keyof typeof NUDOS;
+const TODOS = ['presa', 'arco', 'canal', 'balsa', 'dique', 'villa'] as const satisfies readonly IdNudo[];
 
-/** Lo que pasa por cada tubo y lo que cabe, en litros por segundo, y dónde va su cartel. */
-const TUBOS = [
-  { de: 'presa', a: 'arco', lleva: 4, cabe: 4, cartel: [-17.6, -7.6] },
-  { de: 'presa', a: 'canal', lleva: 2, cabe: 3, cartel: [-17.6, 6.6] },
-  { de: 'arco', a: 'dique', lleva: 1, cabe: 4, cartel: [-5.6, 0.7] },
-  { de: 'arco', a: 'balsa', lleva: 3, cabe: 3, cartel: [-2, -10.2] },
-  { de: 'canal', a: 'dique', lleva: 2, cabe: 3, cartel: [-3, 9.4] },
-  { de: 'balsa', a: 'dique', lleva: 0, cabe: 2, cartel: [10.2, 0.4] },
-  { de: 'dique', a: 'villa', lleva: 3, cabe: 3, cartel: [15.2, 8.2] },
-  { de: 'balsa', a: 'villa', lleva: 3, cabe: 4, cartel: [17.4, -6.6] },
-] as const satisfies readonly {
+interface Tubo {
+  readonly id: string;
   readonly de: IdNudo;
   readonly a: IdNudo;
-  readonly lleva: number;
-  readonly cabe: number;
   readonly cartel: Punto;
-}[];
-type Tubo = (typeof TUBOS)[number];
+}
+/** De dónde sale cada uno, adónde llega y dónde va su cartel. */
+const TUBOS = [
+  { id: 'presa-arco', de: 'presa', a: 'arco', cartel: [-12.9, -6.4] },
+  { id: 'presa-canal', de: 'presa', a: 'canal', cartel: [-12.9, 6.4] },
+  { id: 'arco-dique', de: 'arco', a: 'dique', cartel: [-4.9, 0.6] },
+  { id: 'arco-balsa', de: 'arco', a: 'balsa', cartel: [-3, -11] },
+  { id: 'canal-dique', de: 'canal', a: 'dique', cartel: [-0.2, 10.9] },
+  { id: 'balsa-dique', de: 'balsa', a: 'dique', cartel: [8.6, 0] },
+  { id: 'dique-villa', de: 'dique', a: 'villa', cartel: [13.4, 6.4] },
+  { id: 'balsa-villa', de: 'balsa', a: 'villa', cartel: [13.4, -6.4] },
+] as const satisfies readonly Tubo[];
+type IdTubo = (typeof TUBOS)[number]['id'];
+/** Litros por segundo en cada tubo: los que lleva o los que caben. */
+type Litros = Readonly<Record<IdTubo, number>>;
+
+const CABEN: Litros = {
+  'presa-arco': 4,
+  'presa-canal': 3,
+  'arco-dique': 4,
+  'arco-balsa': 3,
+  'canal-dique': 3,
+  'balsa-dique': 2,
+  'dique-villa': 3,
+  'balsa-villa': 4,
+};
+const VACIOS: Litros = {
+  'presa-arco': 0,
+  'presa-canal': 0,
+  'arco-dique': 0,
+  'arco-balsa': 0,
+  'canal-dique': 0,
+  'balsa-dique': 0,
+  'dique-villa': 0,
+  'balsa-villa': 0,
+};
+/** Lo que llevan después de cada uno de los tres caminos. */
+const CON_UNO: Litros = { ...VACIOS, 'presa-arco': 3, 'arco-dique': 3, 'dique-villa': 3 };
+const CON_DOS: Litros = { ...CON_UNO, 'presa-arco': 4, 'arco-balsa': 1, 'balsa-villa': 1 };
+const CON_TRES: Litros = {
+  ...CON_DOS,
+  'presa-canal': 2,
+  'canal-dique': 2,
+  'arco-dique': 1,
+  'arco-balsa': 3,
+  'balsa-villa': 3,
+};
+
+/** Las maneras de partir que se ven, con lo que queda del lado de la presa y por dónde va la cuerda. */
+interface Corte {
+  readonly conLaPresa: readonly IdNudo[];
+  readonly cuerda: readonly Punto[];
+}
+const FONDO = 12.7;
+const CORTES = {
+  menor: {
+    conLaPresa: ['presa', 'arco', 'canal', 'dique'],
+    cuerda: [
+      [0.6, -FONDO],
+      [0.6, -4],
+      [2.6, -1.4],
+      [6.4, 2.5],
+      [8.8, 3],
+      [9.8, 6],
+      [9.8, FONDO],
+    ],
+  },
+  'solo-la-presa': {
+    conLaPresa: ['presa'],
+    cuerda: [
+      [-9.4, -FONDO],
+      [-9.4, -6.4],
+      [-9.4, -3],
+      [-9.4, 0],
+      [-9.4, 3],
+      [-9.4, 6.4],
+      [-9.4, FONDO],
+    ],
+  },
+  'con-canal': {
+    conLaPresa: ['presa', 'canal'],
+    cuerda: [
+      [-9.4, -FONDO],
+      [-9.4, -6.4],
+      [-9.4, -1.6],
+      [-8.4, 2.4],
+      [-1.8, 3.4],
+      [-0.2, 6],
+      [-0.2, FONDO],
+    ],
+  },
+  'con-arco': {
+    conLaPresa: ['presa', 'arco'],
+    cuerda: [
+      [0.6, -FONDO],
+      [0.6, -5.6],
+      [-2.4, -2.6],
+      [-8.2, -1.8],
+      [-9.4, 2],
+      [-9.4, 6.4],
+      [-9.4, FONDO],
+    ],
+  },
+  'con-canal-y-dique': {
+    conLaPresa: ['presa', 'canal', 'dique'],
+    cuerda: [
+      [-9.4, -FONDO],
+      [-9.4, -3.6],
+      [-8.2, -1.8],
+      [2, -1.8],
+      [8.8, 3],
+      [9.8, 6],
+      [9.8, FONDO],
+    ],
+  },
+  'todos-menos-la-villa': {
+    conLaPresa: ['presa', 'arco', 'canal', 'dique', 'balsa'],
+    cuerda: [
+      [9.8, -FONDO],
+      [9.8, -6],
+      [10.4, -3.6],
+      [11.66, 0],
+      [10.4, 3.6],
+      [9.8, 6],
+      [9.8, FONDO],
+    ],
+  },
+} as const satisfies Record<string, Corte>;
+type IdCorte = keyof typeof CORTES;
 
 export interface Estado {
+  readonly lleva: Litros;
+  readonly caben: Litros;
+  readonly rotos: readonly IdTubo[];
+  /** Qué flechas se ven de la red residual. */
+  readonly flechas: 'todas' | 'solo-hacia-delante' | 'ninguna';
   /** Los nudos a los que ya se ha llegado buscando otro camino. */
   readonly alcanzados: readonly IdNudo[];
-  /** Las flechas de la red residual por las que se ha pasado. */
-  readonly camino: readonly string[];
-  readonly residual: boolean;
+  /** Las flechas por las que se ha pasado, y si iban por lo que cabe o por lo que se quita. */
+  readonly camino: readonly `${'cabe' | 'quitar'} ${IdTubo}`[];
+  readonly corte: IdCorte | null;
+  /** Lo que dice la tablilla, si no es cuánto cabe por el corte. */
+  readonly cuenta: string | null;
   readonly separada: boolean;
   /** Las piezas encendidas. */
   readonly luz: readonly string[];
 }
 
-export const REPOSO: Estado = { alcanzados: [], camino: [], residual: true, separada: true, luz: [] };
-const JUNTA: Estado = { ...REPOSO, separada: false };
-const TODOS_LOS_DE_AQUI = ['presa', 'canal', 'dique', 'arco'] as const;
-const HASTA_ARCO = ['residual/presa-canal', 'residual/canal-dique', 'residual/dique-arco'];
-const CORTADA: Estado = { ...REPOSO, residual: false };
+export const REPOSO: Estado = {
+  lleva: CON_TRES,
+  caben: CABEN,
+  rotos: [],
+  flechas: 'todas',
+  alcanzados: [],
+  camino: [],
+  corte: 'menor',
+  cuenta: null,
+  separada: true,
+  luz: [],
+};
+/** La red de una pieza, sin partir. */
+const ENTERA: Estado = { ...REPOSO, corte: null, separada: false };
+const SIN_FLECHAS: Estado = { ...ENTERA, flechas: 'ninguna' };
+const CONTANDO: Estado = { ...REPOSO, flechas: 'ninguna' };
+
+const HASTA_DIQUE = ['cabe presa-canal', 'cabe canal-dique'] as const;
+const HASTA_LA_VILLA = [...HASTA_DIQUE, 'quitar arco-dique', 'cabe arco-balsa', 'cabe balsa-villa'] as const;
+const LOS_CUATRO = ['presa', 'canal', 'dique', 'arco'] as const;
+
+const partida = (corte: IdCorte, ...luz: readonly string[]): Estado => ({
+  ...SIN_FLECHAS,
+  corte,
+  luz: ['corte', ...luz],
+});
 
 const PASOS: Readonly<Record<string, readonly Estado[]>> = {
+  'desde-cero': [
+    { ...ENTERA, lleva: VACIOS },
+    { ...ENTERA, lleva: CON_UNO, luz: ['red/presa-arco', 'red/arco-dique', 'red/dique-villa'] },
+    { ...ENTERA, lleva: CON_DOS, luz: ['red/presa-arco', 'red/arco-balsa', 'red/balsa-villa'] },
+    {
+      ...ENTERA,
+      luz: ['red/presa-canal', 'red/canal-dique', 'red/arco-dique', 'red/arco-balsa', 'red/balsa-villa'],
+    },
+  ],
+  'solo-hacia-delante': [
+    { ...ENTERA, lleva: CON_DOS, flechas: 'solo-hacia-delante', luz: ['red/villa'] },
+    {
+      ...ENTERA,
+      lleva: CON_DOS,
+      flechas: 'solo-hacia-delante',
+      alcanzados: ['presa', 'canal', 'dique'],
+      camino: HASTA_DIQUE,
+      luz: ['red/dique-villa'],
+    },
+    { ...ENTERA, lleva: CON_DOS, alcanzados: TODOS, camino: HASTA_LA_VILLA },
+  ],
+  'dos-que-cambian-de-sitio': [
+    {
+      ...SIN_FLECHAS,
+      lleva: { ...CON_DOS, 'presa-canal': 2, 'canal-dique': 2 },
+      luz: ['red/dique', 'red/canal-dique'],
+    },
+    {
+      ...SIN_FLECHAS,
+      lleva: { ...CON_DOS, 'presa-canal': 2, 'canal-dique': 2, 'arco-dique': 1 },
+      luz: ['red/arco', 'red/arco-dique'],
+    },
+    {
+      ...SIN_FLECHAS,
+      lleva: { ...CON_DOS, 'presa-canal': 2, 'canal-dique': 2, 'arco-dique': 1, 'arco-balsa': 3 },
+      luz: ['red/balsa', 'red/arco-balsa'],
+    },
+    { ...SIN_FLECHAS, luz: ['red/villa', 'red/balsa-villa'] },
+  ],
   'hasta-donde': [
-    { ...JUNTA, alcanzados: ['presa'], luz: ['red/presa', 'red/presa-arco'] },
-    ...[1, 2, 3].map((cuantos) => ({
-      ...JUNTA,
-      alcanzados: TODOS_LOS_DE_AQUI.slice(0, cuantos + 1),
-      camino: HASTA_ARCO.slice(0, cuantos),
-      luz: HASTA_ARCO.slice(cuantos - 1, cuantos),
-    })),
-    { ...JUNTA, alcanzados: TODOS_LOS_DE_AQUI, camino: HASTA_ARCO, luz: ['red/arco-balsa'] },
-    { ...REPOSO, alcanzados: TODOS_LOS_DE_AQUI, luz: ['corte'] },
+    { ...ENTERA, alcanzados: ['presa'], luz: ['red/presa-arco'] },
+    { ...ENTERA, alcanzados: ['presa', 'canal'], camino: HASTA_DIQUE.slice(0, 1) },
+    { ...ENTERA, alcanzados: ['presa', 'canal', 'dique'], camino: HASTA_DIQUE, luz: ['red/dique-villa'] },
+    {
+      ...ENTERA,
+      alcanzados: LOS_CUATRO,
+      camino: [...HASTA_DIQUE, 'quitar arco-dique'],
+      luz: ['red/arco-balsa'],
+    },
+    { ...REPOSO, alcanzados: LOS_CUATRO, luz: ['corte'] },
   ],
   'por-que-basta': [
-    { ...CORTADA, luz: ['red/arco-balsa'] },
-    { ...CORTADA, luz: ['red/dique-villa'] },
-    { ...CORTADA, luz: ['red/balsa-dique'] },
-    { ...CORTADA, luz: ['red/villa', 'red/arco-balsa', 'red/dique-villa', 'corte'] },
+    { ...CONTANDO, cuenta: 'cruzan 3', luz: ['red/arco-balsa'] },
+    { ...CONTANDO, cuenta: 'cruzan 3 + 3', luz: ['red/dique-villa'] },
+    { ...CONTANDO, cuenta: '3 + 3 − 0', luz: ['red/balsa-dique'] },
+    { ...CONTANDO, luz: ['corte', 'red/villa'] },
+  ],
+  'otros-cortes': [
+    partida('solo-la-presa', 'red/presa-arco', 'red/presa-canal'),
+    partida('con-arco', 'red/presa-canal', 'red/arco-dique', 'red/arco-balsa'),
+    partida('con-canal-y-dique', 'red/presa-arco', 'red/dique-villa'),
+    partida('todos-menos-la-villa', 'red/dique-villa', 'red/balsa-villa'),
+    { ...CONTANDO, luz: ['corte', 'red/arco-balsa', 'red/dique-villa'] },
+  ],
+  'todos-llenos': [
+    { ...SIN_FLECHAS, lleva: { ...CON_TRES, 'arco-dique': 4 }, luz: ['red/arco', 'red/arco-dique'] },
+    { ...SIN_FLECHAS, lleva: CABEN, luz: ['red/dique'] },
+    { ...SIN_FLECHAS, luz: ['red/arco', 'red/dique'] },
+  ],
+  'otro-reparto': [
+    {
+      ...ENTERA,
+      lleva: {
+        ...CON_TRES,
+        'presa-arco': 3,
+        'presa-canal': 3,
+        'arco-dique': 0,
+        'canal-dique': 3,
+      },
+      luz: ['red/presa', 'red/villa'],
+    },
+    {
+      ...REPOSO,
+      lleva: {
+        ...CON_TRES,
+        'presa-arco': 3,
+        'presa-canal': 3,
+        'arco-dique': 0,
+        'canal-dique': 3,
+      },
+      alcanzados: LOS_CUATRO,
+      camino: ['cabe presa-arco', 'cabe arco-dique', 'quitar canal-dique'],
+      luz: ['corte'],
+    },
+  ],
+  'uno-que-vuelve': [
+    {
+      ...CONTANDO,
+      lleva: { ...CON_TRES, 'presa-canal': 1, 'canal-dique': 1, 'balsa-dique': 1, 'balsa-villa': 2 },
+      cuenta: '3 + 3 − 1',
+      luz: ['red/balsa-dique', 'red/villa'],
+    },
+    {
+      ...ENTERA,
+      lleva: { ...CON_TRES, 'presa-canal': 1, 'canal-dique': 1, 'balsa-dique': 1, 'balsa-villa': 2 },
+      alcanzados: TODOS,
+      camino: [...HASTA_DIQUE, 'quitar balsa-dique', 'cabe balsa-villa'],
+    },
+    { ...CONTANDO, cuenta: '3 + 3 − 0', luz: ['red/balsa-dique', 'red/villa'] },
+  ],
+  'ensanchar-en-balde': [
+    { ...ENTERA, caben: { ...CABEN, 'presa-arco': 6 }, luz: ['red/presa-arco'] },
+    { ...REPOSO, caben: { ...CABEN, 'presa-arco': 6 }, alcanzados: LOS_CUATRO, luz: ['corte'] },
+  ],
+  'ensanchar-el-que-toca': [
+    {
+      ...ENTERA,
+      caben: { ...CABEN, 'dique-villa': 4 },
+      alcanzados: ['presa', 'canal', 'dique', 'villa'],
+      camino: [...HASTA_DIQUE, 'cabe dique-villa'],
+      luz: ['red/dique-villa'],
+    },
+    {
+      ...ENTERA,
+      caben: { ...CABEN, 'dique-villa': 4 },
+      lleva: { ...CON_TRES, 'presa-canal': 3, 'canal-dique': 3, 'dique-villa': 4 },
+      luz: ['red/villa', 'red/dique-villa'],
+    },
+    {
+      ...ENTERA,
+      caben: { ...CABEN, 'dique-villa': 5 },
+      lleva: { ...CON_TRES, 'presa-canal': 3, 'canal-dique': 3, 'dique-villa': 4 },
+      corte: 'solo-la-presa',
+      alcanzados: ['presa'],
+      luz: ['corte', 'red/presa-arco', 'red/presa-canal'],
+    },
+  ],
+  'dejarla-sin-agua': [
+    {
+      ...SIN_FLECHAS,
+      rotos: ['dique-villa'],
+      lleva: { ...VACIOS, 'presa-arco': 3, 'arco-balsa': 3, 'balsa-villa': 3 },
+      luz: ['red/villa'],
+    },
+    { ...SIN_FLECHAS, rotos: ['dique-villa', 'arco-balsa'], lleva: VACIOS, luz: ['red/villa'] },
+    { ...SIN_FLECHAS, rotos: ['presa-arco', 'presa-canal'], lleva: VACIOS, luz: ['red/villa'] },
+  ],
+  'sin-canal': [
+    {
+      ...SIN_FLECHAS,
+      rotos: ['canal-dique'],
+      lleva: { ...CON_TRES, 'presa-canal': 0, 'canal-dique': 0, 'dique-villa': 1 },
+      luz: ['red/canal-dique', 'red/villa'],
+    },
+    {
+      ...ENTERA,
+      rotos: ['canal-dique'],
+      caben: { ...CABEN, 'canal-dique': 0 },
+      lleva: { ...CON_TRES, 'presa-canal': 0, 'canal-dique': 0, 'dique-villa': 1 },
+      corte: 'con-canal',
+      alcanzados: ['presa', 'canal'],
+      luz: ['corte', 'red/presa-arco'],
+    },
   ],
 };
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.35;
-const RADIO = 2.75;
+const RADIO = 2.9;
 /** Lo que se aparta el lado de la villa. */
-const SEPARA = { juntas: 0.35, abiertas: 3.2 } as const;
+const SEPARA = 2.4;
 
-const corrido = ({ separada }: Estado, lado: Nudo['lado']): number =>
-  lado === 'presa' ? 0 : separada ? SEPARA.abiertas : SEPARA.juntas;
-const sitioDe = (id: IdNudo, estado: Estado): V3 => {
-  const { en, alto, lado } = NUDOS[id];
-  return [en[0] + corrido(estado, lado), SUELO + alto, en[1]];
-};
 const encendida = ({ luz }: Estado, pieza: string): number => (luz.includes(pieza) ? 1 : 0);
+/** El lado de la mesa en el que está cada nudo no cambia, aunque la cuerda se tienda por otro sitio. */
+const enLaOtraMitad = (id: IdNudo): boolean => !CORTES.menor.conLaPresa.some((suyo) => suyo === id);
+const corrido = ({ separada }: Estado, conLaVilla: boolean): number => (separada && conLaVilla ? SEPARA : 0);
+const sitioDe = (id: IdNudo, estado: Estado): V3 => {
+  const { en, alto } = NUDOS[id];
+  return [en[0] + corrido(estado, enLaOtraMitad(id)), SUELO + alto, en[1]];
+};
 
-const depositos = (estado: Estado): readonly Solido[] =>
-  (['presa', 'arco', 'canal', 'dique', 'balsa', 'villa'] as const).map((id): Solido => {
+/** Lo que pasa por un nudo. Si no sale lo mismo que entra, se escriben las dos cosas. */
+function loQuePasa(id: IdNudo, { lleva }: Estado): string {
+  const suma = (cuales: readonly { readonly id: IdTubo }[]): number =>
+    cuales.reduce((total, uno) => total + lleva[uno.id], 0);
+  const entra = suma(TUBOS.filter(({ a }) => a === id));
+  const sale = suma(TUBOS.filter(({ de }) => de === id));
+  if (id === 'presa') return String(sale);
+  return id === 'villa' || entra === sale ? String(entra) : `${String(entra)}→${String(sale)}`;
+}
+
+const nudos = (estado: Estado): readonly Solido[] =>
+  TODOS.map((id): Solido => {
     const [x, y, z] = sitioDe(id, estado);
     const llega = estado.alcanzados.includes(id);
     return {
@@ -109,11 +412,14 @@ const depositos = (estado: Estado): readonly Solido[] =>
       mide: [2 * RADIO, y - SUELO, 2 * RADIO],
       material: llega ? 'dato' : 'papel',
       luz: Math.max(encendida(estado, `red/${id}`), llega ? 0.45 : 0),
-      impresos: [letra(NUDOS[id].nombre, 1.55, [0, 0], { letra: 'interfaz' })],
+      impresos: [
+        letra(NUDOS[id].nombre, 1.7, [0, -0.95], { letra: 'interfaz' }),
+        letra(loQuePasa(id, estado), 1.8, [0, 1.15]),
+      ],
     };
   });
 
-/** Los dos extremos de un tubo, en el borde de sus depósitos, y hacia dónde queda su lado. */
+/** Los dos extremos de un tubo, en el borde de sus nudos, y hacia dónde queda su lado. */
 function extremos(
   { de, a }: Tubo,
   estado: Estado,
@@ -140,133 +446,166 @@ const entre = ([x0, y0, z0]: V3, [x1, y1, z1]: V3, parte: number): V3 => [
   y0 + (y1 - y0) * parte,
   z0 + (z1 - z0) * parte,
 ];
+const alSuelo = ([x, , z]: V3): V3 => [x, SUELO + CANO.radio, z];
 
 /** Un haz de caños: los llenos primero y los vacíos después. Lo que hay entre ellos es lo que dice el cartel. */
-function tubo(cual: Tubo, estado: Estado): readonly Solido[] {
-  const pieza = `red/${cual.de}-${cual.a}`;
+function tubo(cual: Tubo & { readonly id: IdTubo }, estado: Estado): readonly Solido[] {
+  const pieza = `red/${cual.id}`;
+  const [lleva, caben] = [estado.lleva[cual.id], estado.caben[cual.id]];
+  const roto = estado.rotos.includes(cual.id);
   const { de, a, lado } = extremos(cual, estado);
   const luz = encendida(estado, pieza);
-  const enHaz = (cano: number): number => (cano - (cual.cabe - 1) / 2) * CANO.paso;
-  const cruza = NUDOS[cual.de].lado !== NUDOS[cual.a].lado;
+  const cuantos = roto ? CABEN[cual.id] : caben;
+  const enHaz = (cano: number): number => (cano - (cuantos - 1) / 2) * CANO.paso;
   const [x, z] = cual.cartel;
-  const suLado = cruza ? (x > 5 ? 'villa' : 'presa') : NUDOS[cual.de].lado;
-  /** El centro de los que van llenos o de los que van vacíos, que es por donde pasa su flecha. */
-  const centro = (desde: number, cuantos: number): number => enHaz(desde + (cuantos - 1) / 2);
-  const residual = (id: string, corre: number, alReves: boolean): readonly Solido[] => {
-    const suya = `residual/${id}`;
-    const [sale, llega] = alReves ? [a, de] : [de, a];
-    const [desde, hasta] = [0.14, 0.86].map((parte) => alLado(entre(sale, llega, parte), lado, corre, 1.05));
-    if (desde === undefined || hasta === undefined) return [];
-    const deCamino = estado.camino.includes(suya);
-    const comun = {
-      pieza: suya,
-      material: alReves ? ('cobre' as const) : ('oro' as const),
-      luz: Math.max(encendida(estado, suya), deCamino ? 0.7 : 0),
-      aparte: [0, 0.5, 0] as const,
-      turno: 0,
-    };
-    const radio = deCamino ? 0.2 : 0.13;
-    return [
-      { ...comun, id: suya, forma: 'hilo', en: desde, hasta, radio, arco: 0.35 },
-      {
-        ...comun,
-        id: `${suya}/punta`,
-        forma: 'esfera',
-        en: [hasta[0], hasta[1] - radio * 2, hasta[2]],
-        mide: [radio * 4, radio * 4, radio * 4],
-      },
-    ];
-  };
   return [
-    ...Array.from({ length: cual.cabe }, (_, cano): Solido => {
-      const lleno = cano < cual.lleva;
-      return {
-        id: `${pieza}/${String(cano)}`,
+    ...Array.from({ length: cuantos }, (_, cano): readonly Solido[] => {
+      const lleno = cano < lleva;
+      const [desde, hasta] = [alLado(de, lado, enHaz(cano)), alLado(a, lado, enHaz(cano))];
+      const suyo = {
         pieza,
         forma: 'hilo',
-        en: alLado(de, lado, enHaz(cano)),
-        hasta: alLado(a, lado, enHaz(cano)),
         radio: CANO.radio,
         arco: 0,
         material: lleno ? 'silicio' : 'aluminio',
         tono: lleno ? 0.1 : 0.45,
         luz,
-      };
-    }),
-    caja(`${pieza}/cartel`, pieza, [x + corrido(estado, suLado), SUELO, z], [6, 0.25, 2.3], 'papel', {
-      luz,
-      impresos: [letra(`${String(cual.lleva)} de ${String(cual.cabe)}`, 1.5)],
-    }),
-    ...(estado.residual && cual.lleva < cual.cabe
-      ? residual(`${cual.de}-${cual.a}`, centro(cual.lleva, cual.cabe - cual.lleva), false)
-      : []),
-    ...(estado.residual && cual.lleva > 0
-      ? residual(`${cual.a}-${cual.de}`, centro(0, cual.lleva), true)
-      : []),
+      } as const;
+      const id = `${pieza}/${String(cano)}`;
+      if (!roto) return [{ ...suyo, id, en: desde, hasta }];
+      return [
+        { ...suyo, id, en: desde, hasta: alSuelo(entre(desde, hasta, 0.36)) },
+        { ...suyo, id: `${id}/resto`, en: hasta, hasta: alSuelo(entre(desde, hasta, 0.64)) },
+      ];
+    }).flat(),
+    tarjeta(
+      `${pieza}/cartel`,
+      pieza,
+      [x + corrido(estado, x > 5), SUELO, z],
+      {
+        renglones: [roto ? 'roto' : `${String(lleva)} de ${String(caben)}`],
+        cuerpo: 1.65,
+        ancho: 5.5,
+        grosor: 0.25,
+        letra: 'interfaz',
+      },
+      { luz },
+    ),
+    ...(roto ? [] : flechasDe(cual, estado, (cano) => alLado([0, 0, 0], lado, enHaz(cano)))),
   ];
 }
 
-/** Por dónde va el corte: deja a Balsa y a Villa a un lado y a los otros cuatro al otro. */
-const LINEA: readonly Punto[] = [
-  [1.4, -11.4],
-  [2, -3.4],
-  [6.6, 1.4],
-  [10.6, 3.8],
-  [12.6, 11.4],
-];
-const BORDE = 22.4;
+/**
+ * Las de la red residual que salen de un tubo. Cada una va sobre el medio de sus caños, y es más gruesa cuantos más tiene
+ * debajo.
+ */
+function flechasDe(
+  cual: Tubo & { readonly id: IdTubo },
+  estado: Estado,
+  enElHaz: (cano: number) => V3,
+): readonly Solido[] {
+  const [lleva, caben] = [estado.lleva[cual.id], estado.caben[cual.id]];
+  const { de, a } = extremos(cual, estado);
+  const una = (tipo: 'cabe' | 'quitar', desde: number, cuantos: number): readonly Solido[] => {
+    const [corre, , aFondo] = enElHaz(desde + (cuantos - 1) / 2);
+    const [sale, llega] = tipo === 'cabe' ? [de, a] : [a, de];
+    const punto = (parte: number): V3 => {
+      const [x, y, z] = entre(sale, llega, parte);
+      return [x + corre, y + 1.05, z + aFondo];
+    };
+    const deCamino = estado.camino.includes(`${tipo} ${cual.id}`);
+    return flecha(
+      `${tipo}-${cual.id}`,
+      `residual/${tipo}`,
+      punto(0.12),
+      punto(0.86),
+      {
+        radio: 0.1 + 0.03 * cuantos + (deCamino ? 0.08 : 0),
+        arco: 0.35,
+        material: tipo === 'cabe' ? 'oro' : 'cobre',
+      },
+      {
+        ejemplar: cual.id,
+        luz: Math.max(encendida(estado, `residual/${tipo}`), deCamino ? 0.8 : 0),
+        aparte: [0, 0.6, 0],
+        turno: 0,
+      },
+    );
+  };
+  return [
+    ...(estado.flechas !== 'ninguna' && lleva < caben ? una('cabe', lleva, caben - lleva) : []),
+    ...(estado.flechas === 'todas' && lleva > 0 ? una('quitar', 0, lleva) : []),
+  ];
+}
 
-function mesa(estado: Estado): readonly Solido[] {
-  const luz = encendida(estado, 'corte');
-  const corre = corrido(estado, 'villa');
+const BORDE = { izquierda: -17, derecha: 18.6 } as const;
+
+const mesa = (estado: Estado): readonly Solido[] => {
+  const { cuerda } = CORTES.menor;
+  const comun = { forma: 'hoja', grosor: SUELO, material: 'carton' } as const;
   return [
     {
+      ...comun,
       id: 'lado-de-la-presa',
       pieza: 'corte/presa',
-      forma: 'hoja',
       en: [0, 0, 0],
-      hoja: { contorno: [[-BORDE, -11.4], ...LINEA, [-BORDE, 11.4]] },
-      grosor: SUELO,
-      material: 'carton',
+      hoja: { contorno: [[BORDE.izquierda, -FONDO], ...cuerda, [BORDE.izquierda, FONDO]] },
       tono: 0.1,
-      luz: luz * 0.6,
+      luz: encendida(estado, 'corte/presa') * 0.6,
     },
     {
+      ...comun,
       id: 'lado-de-la-villa',
       pieza: 'corte/villa',
-      forma: 'hoja',
-      en: [corre, 0, 0],
-      hoja: { contorno: [[BORDE, -11.4], [BORDE, 11.4], ...LINEA.toReversed()] },
-      grosor: SUELO,
-      material: 'carton',
-      tono: -0.35,
+      en: [corrido(estado, true), 0, 0],
+      hoja: { contorno: [[BORDE.derecha, -FONDO], [BORDE.derecha, FONDO], ...cuerda.toReversed()] },
+      tono: estado.separada ? -0.35 : 0.1,
+      luz: encendida(estado, 'corte/villa') * 0.6,
     },
-    // El filo del corte, por el lado al que se llega.
-    ...LINEA.slice(1).map(([x, z], i): Solido => {
-      const [x0, z0] = LINEA[i] ?? [x, z];
+  ];
+};
+
+/** La cuerda que parte los nudos en dos grupos y la tablilla con lo que cabe de un lado al otro. */
+function corte(estado: Estado): readonly Solido[] {
+  if (estado.corte === null) return [];
+  const { conLaPresa, cuerda }: Corte = CORTES[estado.corte];
+  const luz = encendida(estado, 'corte');
+  const aEsteLado = (id: IdNudo): boolean => conLaPresa.includes(id);
+  const caben = TUBOS.filter(({ de, a }) => aEsteLado(de) && !aEsteLado(a)).reduce(
+    (total, { id }) => total + estado.caben[id],
+    0,
+  );
+  return [
+    ...cuerda.slice(1).map(([x, z], i): Solido => {
+      const [x0, z0] = cuerda[i] ?? [x, z];
       return {
-        id: `filo-${String(i)}`,
+        id: `cuerda-${String(i)}`,
         pieza: 'corte',
         forma: 'hilo',
-        en: [x0, SUELO, z0],
-        hasta: [x, SUELO, z],
-        radio: 0.13,
+        en: [x0, SUELO + 0.05, z0],
+        hasta: [x, SUELO + 0.05, z],
+        radio: 0.17,
         arco: 0,
         material: 'tungsteno',
         luz,
       };
+    }),
+    caja('tablilla', 'corte', [13 + corrido(estado, true), SUELO, -10.9], [9.6, 0.4, 2.5], 'papel', {
+      luz,
+      impresos: [letra(estado.cuenta ?? `caben ${String(caben)}`, 1.65, [0, 0], { letra: 'interfaz' })],
     }),
   ];
 }
 
 const solidosDe = (estado: Estado): readonly Solido[] => [
   ...mesa(estado),
-  ...depositos(estado),
+  ...corte(estado),
+  ...nudos(estado),
   ...TUBOS.flatMap((cual) => tubo(cual, estado)),
 ];
 
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
-const POSE = conCamara(solidosDe(REPOSO), { grados: -6, altura: 50 }).pose;
+const POSE = conCamara(solidosDe(REPOSO), { grados: -6, altura: 52 }).pose;
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 1e-2,

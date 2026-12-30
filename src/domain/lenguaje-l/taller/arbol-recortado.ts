@@ -12,22 +12,27 @@ export interface Pieza {
   readonly texto: string;
   /** Si tiene partes que no se ven. */
   readonly plegada: boolean;
-  /** Entre 0 y 1, el centro de la pieza de izquierda a derecha. */
+  /** Dónde cae su centro, contado en letras desde la izquierda. */
   readonly x: number;
   /** En qué piso está. La raíz, en el 0. */
   readonly piso: number;
-  /** Lo que ocupa a lo ancho, como parte del total. */
+  /** Las letras que ocupa a lo ancho con todo lo que cuelga de ella. El de la raíz es el del dibujo entero. */
   readonly ancho: number;
   readonly padre: number | null;
   /** Lo que hace dentro de su padre. */
   readonly papel: string;
 }
 export interface Medidas {
-  readonly hojas: number;
+  /** Las letras que caben a lo ancho. */
+  readonly letras: number;
   readonly pisos: number;
 }
 
 const LARGO_PLEGADO = 12;
+/** Lo que ocupa la pieza más corta, que lleva debajo lo que vale, y el aire que separa una de otra. */
+const LA_MAS_CORTA = 5;
+const AIRE = 2;
+const ocupa = (rotulo: string): number => Math.max(LA_MAS_CORTA, Array.from(rotulo).length) + AIRE;
 
 function plegar(texto: string): string {
   const seguido = texto.replaceAll(/\s+/gu, ' ');
@@ -42,49 +47,59 @@ export function recortarArbol(
   texto: string,
   arbol: ReadonlyMap<number, LugarEnElArbol>,
   raiz: number,
-  { hojas, pisos }: Medidas,
+  { letras, pisos }: Medidas,
 ): readonly Pieza[] {
-  // Se abre primero lo que está más arriba, y solo si lo que tiene dentro cabe.
   const abiertas = new Set<number>();
-  let cuantas = 1;
+  const estaPlegada = (nodo: number): boolean => !abiertas.has(nodo) && partesDe(arbol, nodo).length > 0;
+  const rotular = (nodo: number): string => {
+    const { nodo: suyo } = buscar(arbol, nodo);
+    return estaPlegada(nodo) ? plegar(trozoDe(texto, suyo.tramo)) : rotuloDe(suyo);
+  };
+  const loDeDentro = (nodo: number): number =>
+    abiertas.has(nodo) ? partesDe(arbol, nodo).reduce((suma, parte) => suma + medir(parte.nodo.id), 0) : 0;
+  const medir = (nodo: number): number => Math.max(ocupa(rotular(nodo)), loDeDentro(nodo));
+
+  // Se abre primero lo que está más arriba, y solo si lo que tiene dentro cabe.
   let piso: readonly number[] = [raiz];
   for (let nivel = 1; nivel < pisos && piso.length > 0; nivel += 1) {
-    const siguiente: number[] = [];
-    for (const nodo of piso) {
+    piso = piso.flatMap((nodo) => {
       const partes = partesDe(arbol, nodo);
-      if (partes.length === 0 || cuantas - 1 + partes.length > hojas) continue;
+      if (partes.length === 0) return [];
       abiertas.add(nodo);
-      cuantas += partes.length - 1;
-      siguiente.push(...partes.map((parte) => parte.nodo.id));
-    }
-    piso = siguiente;
+      if (medir(raiz) <= letras) return partes.map((parte) => parte.nodo.id);
+      abiertas.delete(nodo);
+      return [];
+    });
   }
 
-  const piezas: Pieza[] = [];
-  let columna = 0;
-  const colocar = (nodo: number, suPiso: number, padre: number | null, papel: string): Pieza => {
-    const partes = partesDe(arbol, nodo);
-    const abierta = abiertas.has(nodo);
-    const lugar = piezas.length;
-    const plegada = partes.length > 0 && !abierta;
-    const { nodo: suyo } = buscar(arbol, nodo);
-    const rotulo = plegada ? plegar(trozoDe(texto, suyo.tramo)) : rotuloDe(suyo);
-    const base = { nodo, texto: rotulo, plegada, piso: suPiso, padre, papel };
-    // Se reserva el sitio en la lista antes de colocar sus partes, para que vaya delante de ellas.
-    piezas.push({ ...base, x: 0, ancho: 0 });
-    let puesta: Pieza;
-    if (abierta) {
-      const hijas = partes.map((parte) => colocar(parte.nodo.id, suPiso + 1, nodo, parte.papel));
-      const [primera, ultima] = [hijas[0], hijas.at(-1)];
-      const x = ((primera?.x ?? 0) + (ultima?.x ?? 0)) / 2;
-      puesta = { ...base, x, ancho: hijas.reduce((suma, { ancho }) => suma + ancho, 0) };
-    } else {
-      puesta = { ...base, x: (columna + 0.5) / cuantas, ancho: 1 / cuantas };
-      columna += 1;
-    }
-    piezas[lugar] = puesta;
-    return puesta;
+  const colocar = (
+    nodo: number,
+    desde: number,
+    { piso: suPiso, padre, papel }: Pick<Pieza, 'piso' | 'padre' | 'papel'>,
+  ): readonly Pieza[] => {
+    const ancho = medir(nodo);
+    const partes = abiertas.has(nodo) ? partesDe(arbol, nodo) : [];
+    // Si lo de dentro es más estrecho que su propio rótulo, va centrado debajo.
+    let siguiente = desde + (ancho - loDeDentro(nodo)) / 2;
+    const dentro = partes.map((parte) => {
+      const suyas = colocar(parte.nodo.id, siguiente, { piso: suPiso + 1, padre: nodo, papel: parte.papel });
+      siguiente += medir(parte.nodo.id);
+      return suyas;
+    });
+    const x = partes.length === 0 ? desde + ancho / 2 : (centro(dentro.at(0)) + centro(dentro.at(-1))) / 2;
+    const suya = {
+      nodo,
+      texto: rotular(nodo),
+      plegada: estaPlegada(nodo),
+      x,
+      piso: suPiso,
+      ancho,
+      padre,
+      papel,
+    };
+    return [suya, ...dentro.flat()];
   };
-  colocar(raiz, 0, null, 'raíz');
-  return piezas;
+  return colocar(raiz, 0, { piso: 0, padre: null, papel: 'raíz' });
 }
+
+const centro = (piezas: readonly Pieza[] | undefined): number => piezas?.[0]?.x ?? 0;

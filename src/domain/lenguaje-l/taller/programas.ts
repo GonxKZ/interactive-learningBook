@@ -11,6 +11,8 @@ export interface Variacion {
   readonly elegido: string;
   /** Qué ha pasado en las hojas y en la caja. Cabe en tres renglones. */
   readonly queHaPasado: string;
+  /** Si solo se nota con las partículas en el sitio del que salieron: las que ya se han parado no se enteran. */
+  readonly desdeElPrincipio?: true;
 }
 
 export interface ProgramaDelTaller {
@@ -201,6 +203,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
       {
         id: 'luna',
         rotulo: 'la gravedad de la Luna',
+        desdeElPrincipio: true,
         cambia: [['G = 9.8', 'G = 1.62']],
         elegido: '1.62',
         queHaPasado:
@@ -209,6 +212,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
       {
         id: 'sin-perder',
         rotulo: 'un suelo que no quita fuerza',
+        desdeElPrincipio: true,
         cambia: [['REBOTE = 0.8', 'REBOTE = 1.0']],
         elegido: '-p.vy * REBOTE',
         queHaPasado:
@@ -225,6 +229,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
       {
         id: 'doble',
         rotulo: 'el doble de fuerza',
+        desdeElPrincipio: true,
         cambia: [['ATRAE = 9000.0', 'ATRAE = 18000.0']],
         elegido: '18000.0',
         queHaPasado:
@@ -233,6 +238,7 @@ export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
       {
         id: 'muelle',
         rotulo: 'una fuerza de muelle',
+        desdeElPrincipio: true,
         cambia: [['ATRAE / (lejos * lejos * lejos)', '0.8']],
         elegido: '0.8',
         queHaPasado:

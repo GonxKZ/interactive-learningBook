@@ -69,7 +69,9 @@ export function nodoEn({ arbol }: Pick<ProgramaEnHojas, 'arbol'>, tramo: Tramo):
   let mejor = -1;
   let profundidad = -1;
   for (const [id, lugar] of arbol) {
-    if (lugar.profundidad <= profundidad || !contiene(lugar.nodo.tramo, tramo)) continue;
+    // El programa entero vale siempre: lo que se escribe antes de la primera declaración no está dentro de ninguna.
+    const estaDentro = lugar.profundidad === 0 || contiene(lugar.nodo.tramo, tramo);
+    if (lugar.profundidad <= profundidad || !estaDentro) continue;
     mejor = id;
     ({ profundidad } = lugar);
   }
@@ -106,7 +108,7 @@ const TITULOS_DE_NODO: Readonly<Partial<Record<ClaseDeNodo, string>>> = {
   si: 'Elige entre dos caminos.',
   para: 'Repite lo que hay entre sus llaves.',
   devuelve: 'Acaba la función con ese valor.',
-  identificador: 'Lo que vale un nombre.',
+  identificador: 'Un nombre. Da lo que valga en ese momento.',
   unaria: 'Una cuenta con un solo valor.',
   binaria: 'Una cuenta con dos valores.',
   llamada: 'Llama a una función.',

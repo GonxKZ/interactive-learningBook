@@ -139,6 +139,16 @@ public:
         return {int(versiones.size()) - 1};
     }
 
+    // region: mueve
+    // `de` no llega a existir. Lo que se iba a pintar en ella va a `a`.
+    void mueve(Handle de, Handle a) {
+        const int vieja = versiones[de.version].recurso;
+        for (Version& v : versiones)
+            if (v.recurso == vieja)
+                v.recurso = versiones[a.version].recurso;
+    }
+    // endregion
+
     std::span<const int> lee(int p) const {
         return entre(lecturas, pases[p].lee);
     }

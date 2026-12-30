@@ -125,6 +125,48 @@
       }
     },
     {
+      "id": "mover",
+      "titulo": "La última textura es ya la pantalla",
+      "orden": "./fotograma mover",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "541"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "flecha",
+      "titulo": "Una lectura que sobra",
+      "orden": "./fotograma flecha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "542"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "seguidos",
+      "titulo": "Dos fotogramas en la misma memoria",
+      "orden": "./fotograma seguidos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1202"
+        }
+      },
+      "limites": {
+        "segundos": 1800
+      }
+    },
+    {
       "id": "azar",
       "titulo": "Diez mil fotogramas al azar",
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror azar.cpp -o azar && ./azar",

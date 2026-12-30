@@ -6,27 +6,43 @@
 
 constexpr int BANDAS = 60;
 
+// En qué paso empieza cada pase, y en cuál han acabado todos.
+struct Horario {
+    std::vector<int> empieza;
+    int ultimo = -1, acaban = 0;
+};
+
 // Una barrera delante de un pase le hace esperar a todos los que ha recibido
-// antes, como en Vulkan. Devuelve cuántos pasos ha tardado el fotograma.
+// antes, como en Vulkan, y esos incluyen los del fotograma `antes`.
 template <class Vale>
-int pintar_solapados(const Grafo& g, Memoria& m, Vale vale) {
-    std::vector<int> empieza(g.pases.size(), -1);
-    int anterior = -1, acaban = 0;
+Horario horario(const Grafo& g, Vale vale, const Horario& antes = {}) {
+    Horario h{std::vector<int>(g.pases.size(), -1), antes.ultimo, antes.acaban};
     for (int p = 0; p < int(g.pases.size()); ++p) {
         if (g.pases[p].sobra) continue;
         const bool espera =
             std::ranges::any_of(g.barreras, [&](const Barrera& b) {
                 return b.espera == p && vale(b);
             });
-        empieza[p] = espera ? std::max(acaban, anterior + 1) : anterior + 1;
-        anterior = empieza[p];
-        acaban = std::max(acaban, empieza[p] + BANDAS);
+        h.empieza[p] = espera ? std::max(h.acaban, h.ultimo + 1) : h.ultimo + 1;
+        h.ultimo = h.empieza[p];
+        h.acaban = std::max(h.acaban, h.empieza[p] + BANDAS);
     }
-    for (int paso = 0; paso < acaban; ++paso)
-        for (int p = 0; p < int(g.pases.size()); ++p) {
-            const int banda = paso - empieza[p];
-            if (empieza[p] >= 0 && banda >= 0 && banda < BANDAS)
-                g.pases[p].pinta(m, {banda, BANDAS});
-        }
-    return acaban;
+    return h;
+}
+
+inline void pinta_lo_que_toca(const Grafo& g, Memoria& m, const Horario& h,
+                              int paso) {
+    for (int p = 0; p < int(g.pases.size()); ++p) {
+        const int banda = paso - h.empieza[p];
+        if (h.empieza[p] >= 0 && banda >= 0 && banda < BANDAS)
+            g.pases[p].pinta(m, {banda, BANDAS});
+    }
+}
+
+// Devuelve cuántos pasos ha tardado el fotograma.
+template <class Vale>
+int pintar_solapados(const Grafo& g, Memoria& m, Vale vale) {
+    const Horario h = horario(g, vale);
+    for (int paso = 0; paso < h.acaban; ++paso) pinta_lo_que_toca(g, m, h, paso);
+    return h.acaban;
 }

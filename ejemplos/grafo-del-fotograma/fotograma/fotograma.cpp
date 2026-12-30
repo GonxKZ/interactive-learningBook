@@ -3,6 +3,7 @@
 #include <format>
 #include <map>
 #include <print>
+#include <set>
 #include <string_view>
 
 #include "pases.hpp"
@@ -182,6 +183,83 @@ void humo() {
     }
 }
 
+int pasos_de(Grafo& g) {
+    Memoria m{g, true};
+    return pintar_solapados(g, m, [](const Barrera&) { return true; });
+}
+// En cuántos pases hay que pararse. Las barreras de cada uno van juntas.
+std::size_t paradas(const Grafo& g) {
+    std::set<int> pases;
+    for (const Barrera& b : g.barreras) pases.insert(b.espera);
+    return pases.size();
+}
+
+// La misma imagen, con la oclusión mirando menos cosas y en otro sitio.
+void flecha() {
+    Grafo como_estaba = compilado({});
+    const auto buena = de_uno_en_uno(como_estaba, true);
+    std::println("{:<28}{:>8}{:>7}{:>13}   {}", "la oclusión", "paradas",
+                 "pasos", "píxeles mal", "el color");
+    const auto prueba = [&](std::string_view que, Oclusion como) {
+        Grafo g = compilado({.oclusion = como});
+        const int pasos = pasos_de(g);
+        const auto& color =
+            *std::ranges::find(g.recursos, "color", &Recurso::nombre);
+        std::println("{:<28}{:>8}{:>7}{:>13}   {} a {}", que, paradas(g), pasos,
+                     distintos(buena, g.de_fuera.front()), color.primero + 1,
+                     color.ultimo + 1);
+    };
+    prueba("mira las normales", Oclusion::con_normales);
+    prueba("solo mira la profundidad", Oclusion::sin_normales);
+    prueba("y va antes de la geometría", Oclusion::antes);
+}
+
+// La última textura no llega a existir, porque ya es la pantalla.
+void mover() {
+    std::vector<std::byte> buena;
+    std::println("{:<30}{:>6}{:>9}{:>7}{:>13}", "", "pases", "paradas", "pasos",
+                 "píxeles mal");
+    for (const bool directo : {false, true}) {
+        Grafo g = compilado({.directo = directo});
+        const int pasos = pasos_de(g);
+        if (!directo) buena = g.de_fuera.front();
+        std::println("{:<30}{:>6}{:>9}{:>7}{:>13}",
+                     directo ? "alisar pinta en la pantalla"
+                             : "presentar copia la imagen",
+                     std::ranges::count(g.pases, false, &Pase::sobra),
+                     paradas(g), pasos,
+                     distintos(buena, g.de_fuera.front()));
+    }
+}
+
+// Dos fotogramas iguales, uno detrás de otro.
+void seguidos() {
+    Grafo g = compilado({});
+    const auto buena = de_uno_en_uno(g, true);
+    const auto todas = [](const Barrera&) { return true; };
+    const Horario uno = horario(g, todas);
+    const auto prueba = [&](std::string_view que, bool espera, bool aparte) {
+        Memoria suya{g, true}, otra{g, true};
+        Horario antes = uno;
+        if (espera) antes.ultimo = uno.acaban - 1;
+        const Horario dos = horario(g, todas, antes);
+        std::size_t mal = 0;
+        for (int paso = 0; paso < dos.acaban; ++paso) {
+            if (paso == uno.acaban) mal = distintos(buena, g.de_fuera.front());
+            pinta_lo_que_toca(g, suya, uno, paso);
+            pinta_lo_que_toca(g, aparte ? otra : suya, dos, paso);
+        }
+        std::println("{:<36}{:>6}{:>12}{:>12}", que, dos.acaban,
+                     con_espacios(mal),
+                     con_espacios(distintos(buena, g.de_fuera.front())));
+    };
+    std::println("{:<36}{:>6}{:>12}{:>12}", "", "pasos", "mal en el 1",
+                 "mal en el 2");
+    prueba("sin nada entre los dos", false, false);
+    prueba("con una barrera entre los dos", true, false);
+    prueba("cada uno con sus texturas", false, true);
+}
+
 int main(int cuantos, char** palabras) {
     const std::string_view que = cuantos > 1 ? palabras[1] : "";
     const std::map<std::string_view, void (*)()> pasos{
@@ -189,6 +267,8 @@ int main(int cuantos, char** palabras) {
         {"revisar", revisar},   {"barreras", barreras},
         {"igual", igual},       {"sin-barreras", sin_barreras},
         {"colas", colas},       {"humo", humo},
+        {"flecha", flecha},     {"mover", mover},
+        {"seguidos", seguidos},
     };
     if (!pasos.contains(que)) return 64;
     pasos.at(que)();

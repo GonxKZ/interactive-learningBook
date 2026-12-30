@@ -3,11 +3,15 @@
 #include "escena.hpp"
 
 enum class Humo { no, lee, cambia };
+// Qué mira la oclusión, y si va antes o después de la geometría.
+enum class Oclusion { con_normales, sin_normales, antes };
 struct Ajustes {
     int ancho = 1920, alto = 1080, sombra = 2048;
     bool revisa = false;  // enseña las normales en vez de la imagen
     bool dos_colas = false;
     Humo humo = Humo::no;
+    Oclusion oclusion = Oclusion::con_normales;
+    bool directo = false;  // `alisar` pinta ya en la pantalla
 };
 
 namespace pintar {
@@ -85,7 +89,8 @@ inline auto geometria(Handle hz, Handle hc, Handle hn, Handle hm) {
 inline auto oclusion(Handle hz, Handle hn, Handle ho) {
     return [=](Memoria& m, Banda banda) {
         const auto z = ver<float>(m, hz);
-        const auto normal = ver<Cuatro>(m, hn);
+        const bool mira = hn.version >= 0;
+        const auto normal = mira ? ver<Cuatro>(m, hn) : Vista<Cuatro>{};
         const auto tapa = ver<std::uint8_t>(m, ho);
         const int lejos = std::max(1, z.alto / 60);
         for (int y = banda.desde(z.alto); y < banda.hasta(z.alto); ++y)
@@ -99,7 +104,11 @@ inline auto oclusion(Handle hz, Handle hn, Handle ho) {
                                                    y + int(r * std::sin(giro)));
                     if (d > 0.03f && d < 0.8f) ++delante;
                 }
-                const bool nada = normal(x, y)[3] == 0;
+                // region: nada
+                // Al cielo no se le pone oclusión.
+                const bool nada = mira ? normal(x, y)[3] == 0
+                                       : aqui >= LEJOS;
+                // endregion
                 tapa(x, y) = nada ? 255 : std::uint8_t(255 - 17 * delante);
             }
     };
@@ -285,14 +294,18 @@ inline auto alisar(Handle de, Handle a) {
     };
 }
 
+// region: copiar
 inline auto copiar(Handle de, Handle a) {
     return [=](Memoria& m, Banda banda) {
         const auto antes = ver<Cuatro>(m, de);
         const auto luego = ver<Cuatro>(m, a);
-        for (int y = banda.desde(luego.alto); y < banda.hasta(luego.alto); ++y)
-            for (int x = 0; x < luego.ancho; ++x) luego(x, y) = antes(x, y);
+        const int hasta = banda.hasta(luego.alto);
+        for (int y = banda.desde(luego.alto); y < hasta; ++y)
+            for (int x = 0; x < luego.ancho; ++x)
+                luego(x, y) = antes(x, y);
     };
 }
+// endregion
 
 }  // namespace pintar
 
@@ -327,6 +340,23 @@ inline void fotograma(Grafo& g, const Ajustes& a) {
             return pintar::humo(z, motas);
         });
     // endregion
+    Handle tapa, tapa_suave;
+    const auto pon_oclusion = [&](Handle normales) {
+        g.pase("oclusión", [&](Obra& obra) {
+            obra.lee(z);
+            if (normales.version >= 0) obra.lee(normales);
+            if (a.dos_colas) obra.aparte();
+            tapa = obra.crea("oclusión", de(1));
+            return pintar::oclusion(z, normales, tapa);
+        });
+        g.pase("difuminar", [&](Obra& obra) {
+            obra.lee(tapa);
+            if (a.dos_colas) obra.aparte();
+            tapa_suave = obra.crea("oclusión suave", de(1));
+            return pintar::difuminar(tapa, tapa_suave);
+        });
+    };
+    if (a.oclusion == Oclusion::antes) pon_oclusion({});
     // region: geometria
     Handle color, normal, material;
     g.pase("geometría", [&](Obra& obra) {
@@ -337,20 +367,8 @@ inline void fotograma(Grafo& g, const Ajustes& a) {
         return pintar::geometria(z, color, normal, material);
     });
     // endregion
-    Handle tapa, tapa_suave;
-    g.pase("oclusión", [&](Obra& obra) {
-        obra.lee(z);
-        obra.lee(normal);
-        if (a.dos_colas) obra.aparte();
-        tapa = obra.crea("oclusión", de(1));
-        return pintar::oclusion(z, normal, tapa);
-    });
-    g.pase("difuminar", [&](Obra& obra) {
-        obra.lee(tapa);
-        if (a.dos_colas) obra.aparte();
-        tapa_suave = obra.crea("oclusión suave", de(1));
-        return pintar::difuminar(tapa, tapa_suave);
-    });
+    if (a.oclusion == Oclusion::con_normales) pon_oclusion(normal);
+    if (a.oclusion == Oclusion::sin_normales) pon_oclusion({});
     if (a.dos_colas) pon_sombras();
     // region: iluminar
     Handle luz;
@@ -397,6 +415,12 @@ inline void fotograma(Grafo& g, const Ajustes& a) {
         vista = obra.crea("vista de normales", de(4));
         return pintar::copiar(normal, vista);
     });
+    // endregion
+    // region: mover
+    if (a.directo) {
+        g.mueve(lisa, pantalla);
+        return;
+    }
     // endregion
     // region: presentar
     const Handle final = a.revisa ? vista : lisa;

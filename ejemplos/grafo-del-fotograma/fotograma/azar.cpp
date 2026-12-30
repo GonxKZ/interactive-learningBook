@@ -156,7 +156,8 @@ bool se_pisan_las_colas(const Grafo& g, int aparte) {
 int main() {
     Azar azar{2017};
     constexpr int CUANTOS = 10'000;
-    int mal_quitados = 0, mal_leidas = 0, por_llegada = 0, por_tamano = 0;
+    int mal_quitados = 0, mal_leidas = 0;
+    int por_llegada = 0, por_tamano = 0, alguno = 0;
     int cortadas = 0, sube = 0, con_dos = 0, a_la_vez_mal = 0;
     std::size_t sobran = 0, pases = 0;
     Parejas parejas{};
@@ -171,10 +172,12 @@ int main() {
         }
         pases += si.size();
         mal_leidas += pisadas(g);
-        por_llegada += g.bytes == g.minimo();
+        const bool llega = g.bytes == g.minimo();
+        por_llegada += llega;
         g.reparte(Orden::por_tamano);
         mal_leidas += pisadas(g);
         por_tamano += g.bytes == g.minimo();
+        alguno += llega || g.bytes == g.minimo();
         g.pon_barreras();
         const auto [todas, sueltas] = sin_barrera(g);
         parejas.todas += todas;
@@ -208,6 +211,7 @@ int main() {
     std::println("");
     std::println("llegan a lo mínimo, por llegada     {:>6}", por_llegada);
     std::println("llegan a lo mínimo, por tamaño      {:>6}", por_tamano);
+    std::println("llegan con uno de los dos           {:>6}", alguno);
     std::println("");
     std::println("con un pase en la otra cola         {:>6}", con_dos);
     std::println("de esos, se pisan las dos colas     {:>6}", a_la_vez_mal);

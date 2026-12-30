@@ -1,12 +1,12 @@
 {
   "id": "grafo-del-fotograma/fotograma",
-  "huella": "5fd117cad71ebfddd730ba18282c26728e7af74678cc497b71eeb9a2e0351eec",
+  "huella": "c1660efd4cb34bb7371e9e4eb87d797b685c7d94391e99767503bce0e6bc91d2",
   "huellas": {
-    "manifiesto": "fccf37f1f18fe9ae263cf9b37dde6ca9ffd4207c118e080f609d3103734ba702",
+    "manifiesto": "d16943930e8c40d0eb014695781200734e0a3e6d80ea13b302ee96e28bb9a0e4",
     "archivos": [
       {
         "nombre": "grafo.hpp",
-        "huella": "f6c6e0e974f9ebd23a211415288745192e771c9779e7b5effa72d9b930bfb001"
+        "huella": "913841c2dd4bde6cdf34b36be2f355dcb8f1868bec48910111542e14f5c0d8dd"
       },
       {
         "nombre": "escena.hpp",
@@ -14,19 +14,19 @@
       },
       {
         "nombre": "pases.hpp",
-        "huella": "a0e698d96ab4a4790b4a72275485504e9f55f4c0520bdf588f93f50c351fa0e3"
+        "huella": "c475cbeba0a6ed1f0b078fe71a5c83025441ef888050b296cc5e466473c62a59"
       },
       {
         "nombre": "tarjeta.hpp",
-        "huella": "d0ec6a3033a6c64bf15e580b852e2ee433e04f0784f4838ebdb2305675b8cef1"
+        "huella": "a1a16587c7d2075363bf115ef7d07010069353a8c7a22e27b1c43adb22d3b554"
       },
       {
         "nombre": "fotograma.cpp",
-        "huella": "00bebe61514c508d8bb85b8fa00a8c276cadce8e8025e6bff4a7fc31b7062111"
+        "huella": "89d14e64cd527d9ef4619b4384fb3ee45c59374619edab4cef3102eea64c1223"
       },
       {
         "nombre": "azar.cpp",
-        "huella": "90765c7acaa25c83cdc4ef871a7ba49374f2718e8a30643930d9a6900e64079f"
+        "huella": "e0875765248bde8b688b99cace07fa830be9025cef07692c8efcb62ac470b764"
       },
       {
         "nombre": "coste.cpp",
@@ -38,11 +38,11 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:04:30.379Z",
+  "ejecutado": "2026-12-30T15:51:17.609Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
@@ -111,11 +111,35 @@
       "errores": ""
     },
     {
+      "id": "mover",
+      "orden": "./fotograma mover",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                               pases  paradas  pasos  píxeles mal\npresentar copia la imagen         11        9    601            0\nalisar pinta en la pantalla       10        8    541            0\n",
+      "errores": ""
+    },
+    {
+      "id": "flecha",
+      "orden": "./fotograma flecha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la oclusión                  paradas  pasos  píxeles mal   el color\nmira las normales                  9    601            0   3 a 6\nsolo mira la profundidad           8    542            0   3 a 6\ny va antes de la geometría         8    542            0   5 a 6\n",
+      "errores": ""
+    },
+    {
+      "id": "seguidos",
+      "orden": "./fotograma seguidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                     pasos mal en el 1 mal en el 2\nsin nada entre los dos                1143   1 970 432           0\ncon una barrera entre los dos         1202           0           0\ncada uno con sus texturas             1143           0           0\n",
+      "errores": ""
+    },
+    {
       "id": "azar",
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror azar.cpp -o azar && ./azar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "10000 grafos, 95270 pases, sobran 43142\npases mal quitados o mal dejados         0\nlecturas que encuentran otra cosa        0\ncon las vidas un pase más cortas      9307 grafos fallan\nparejas que tocan los mismos bytes  118652\nde esas, sin barrera entre medias        0\n\nllegan a lo mínimo, por llegada       4340\nllegan a lo mínimo, por tamaño        7864\n\ncon un pase en la otra cola           4983\nde esos, se pisan las dos colas          0\nde esos, piden más memoria             589\n",
+      "salida": "10000 grafos, 95270 pases, sobran 43142\npases mal quitados o mal dejados         0\nlecturas que encuentran otra cosa        0\ncon las vidas un pase más cortas      9307 grafos fallan\nparejas que tocan los mismos bytes  118652\nde esas, sin barrera entre medias        0\n\nllegan a lo mínimo, por llegada       4340\nllegan a lo mínimo, por tamaño        7864\nllegan con uno de los dos             8249\n\ncon un pase en la otra cola           4983\nde esos, se pisan las dos colas          0\nde esos, piden más memoria             589\n",
       "errores": ""
     },
     {

@@ -56,7 +56,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Toda el agua sale de aquí, 4 litros hacia Arco y 2 hacia Canal. Esos 6 son lo que vale el reparto.{mit transparencia 7}',
+          'Toda el agua sale de aquí, [4 litros hacia Arco](red/presa-arco) y 2 hacia Canal. Esos 6 son lo que vale el reparto.{mit transparencia 7}',
         ],
       },
       {
@@ -90,7 +90,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'A Arco le llegan 4 litros y tiene dos salidas en las que juntas caben 7, así que aquí hay que elegir. Ahora van 3 hacia Balsa y 1 hacia Dique.',
+          'A Arco le llegan 4 litros y tiene dos salidas en las que juntas caben 7, así que aquí hay que elegir. Ahora van 3 hacia [Balsa](red/balsa) y 1 hacia Dique.',
         ],
       },
       {
@@ -570,7 +570,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los tubos que salen van llenos',
         parrafos: [
-          'Son el de Arco a Balsa y el de Dique a la villa, y no es casualidad. Si en el primero quedara sitio habría una flecha hasta Balsa, se llegaría a Balsa, y Balsa estaría en este lado.',
+          'Son [el de Arco a Balsa](red/arco-balsa) y el de Dique a la villa, y no es casualidad. Si en el primero quedara sitio habría una flecha hasta Balsa, se llegaría a Balsa, y Balsa estaría en este lado.',
         ],
       },
       {

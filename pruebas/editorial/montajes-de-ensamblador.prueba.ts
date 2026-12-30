@@ -4,9 +4,11 @@ import * as anatomia from '#contenido/laminas/lam-anatomia-de-una-instruccion/mo
 import * as banderas from '#contenido/laminas/lam-banderas-y-saltos/montaje.ts';
 import * as nucleos from '#contenido/laminas/lam-isa-frente-a-microarquitectura/montaje.ts';
 import * as pila from '#contenido/laminas/lam-pila-en-una-llamada/montaje.ts';
+import { PARTE_DE_LETRA } from '#dominio/grabado/letra.ts';
+import { cuaternion, girar, resta, suma } from '#dominio/montaje/algebra.ts';
 import { camaraDe, ejesDe, enElMontaje, LUZ, PROPORCION, proyectar } from '#dominio/montaje/camara.ts';
 import type { Camara } from '#dominio/montaje/camara.ts';
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const todos = <E>(reposo: E, pasos: Readonly<Record<string, readonly E[]>>, montar: (estado: E) => Montaje) =>
   Object.entries({ 'en el papel': [reposo], ...pasos }).flatMap(([recorrido, estados]) =>
@@ -24,10 +26,21 @@ const MONTAJES = [
 ] as const;
 
 const CERO: V3 = [0, 0, 0];
-/** Lo que ocupa cada sólido que no es un hilo, contando todas sus copias. */
-function caja(
-  solido: Solido,
-): { readonly desde: readonly number[]; readonly hasta: readonly number[] } | null {
+/** Un punto del mundo, visto desde un sólido girado como si no lo estuviera, y al revés. */
+const sinGiro = ({ en, giro }: Solido, punto: V3): V3 => {
+  if (giro === undefined) return punto;
+  const [x, y, z, w] = cuaternion(giro);
+  return suma(en, girar(resta(punto, en), [-x, -y, -z, w]));
+};
+const conGiro = ({ en, giro }: Solido, punto: V3): V3 =>
+  giro === undefined ? punto : suma(en, girar(resta(punto, en), cuaternion(giro)));
+
+interface Caja {
+  readonly desde: readonly number[];
+  readonly hasta: readonly number[];
+}
+/** Lo que ocupa cada sólido que no es un hilo, contando todas sus copias y antes de girarlo. */
+function caja(solido: Solido): Caja | null {
   if (!('mide' in solido)) return null;
   const { en, mide, copias } = solido;
   const alLado = (eje: 0 | 1 | 2): number => ((copias?.cuantas[eje] ?? 1) - 1) * (copias?.paso[eje] ?? 0);
@@ -39,16 +52,26 @@ function caja(
 
 /** Los puntos entre los que está un sólido, ya apartado si se ha despiezado. */
 function puntos(solido: Solido, despiezado: boolean): readonly V3[] {
-  const [x, y, z] = apartado(solido, despiezado);
   const suya = caja(solido);
   const { en } = solido;
-  const cantos: readonly (readonly number[])[] =
+  const cantos: readonly V3[] =
     suya === null
       ? [en, solido.forma === 'hilo' ? solido.hasta : en]
-      : [0, 1, 2, 3, 4, 5, 6, 7].map((cual) =>
-          [0, 1, 2].map((eje) => ((cual >> eje) % 2 === 0 ? suya.desde : suya.hasta)[eje] ?? 0),
-        );
-  return cantos.map(([a = 0, b = 0, c = 0]): V3 => [a + x, b + y, c + z]);
+      : [0, 1, 2, 3, 4, 5, 6, 7].map((cual): V3 => {
+          const [x = 0, y = 0, z = 0] = [0, 1, 2].map(
+            (eje) => ((cual >> eje) % 2 === 0 ? suya.desde : suya.hasta)[eje],
+          );
+          return conGiro(solido, [x, y, z]);
+        });
+  return cantos.map((canto) => suma(canto, apartado(solido, despiezado)));
+}
+/** La caja derecha más pequeña en la que cabe un sólido, aunque esté girado. */
+function hueco(solido: Solido): Caja | null {
+  if (caja(solido) === null) return null;
+  const suyos = puntos(solido, false);
+  const de = (cual: (...n: readonly number[]) => number): readonly number[] =>
+    [0, 1, 2].map((eje) => cual(...suyos.map((punto) => punto[eje] ?? 0)));
+  return { desde: de(Math.min), hasta: de(Math.max) };
 }
 
 const apartado = ({ aparte }: Solido, despiezado: boolean): V3 => (despiezado ? (aparte ?? CERO) : CERO);
@@ -93,14 +116,12 @@ function estorbo(solido: Solido, despiezado: boolean): Estorbo {
     return { id, tapa: (ojo, donde) => suyos.some((punto) => estaDelante(ojo, donde, punto, radio)) };
   }
   const aparte = apartado(solido, despiezado);
-  const ejes = [0, 1, 2].map((eje) => ({
-    eje,
-    desde: (suya.desde[eje] ?? 0) + (aparte[eje] ?? 0),
-    hasta: (suya.hasta[eje] ?? 0) + (aparte[eje] ?? 0),
-  }));
+  const ejes = [0, 1, 2].map((eje) => ({ eje, desde: suya.desde[eje] ?? 0, hasta: suya.hasta[eje] ?? 0 }));
   return {
     id,
-    tapa: (ojo, donde) => {
+    tapa: (elOjo, laLetra) => {
+      const [ojo, donde] = [elOjo, laLetra].map((punto) => sinGiro(solido, resta(punto, aparte)));
+      if (ojo === undefined || donde === undefined) return false;
       // Entre qué dos momentos del camino, de 0 en el ojo a 1 en la letra, se está dentro de la caja.
       let [entra, sale] = [0, 1 - 1e-4];
       for (const { eje, desde, hasta } of ejes) {
@@ -123,22 +144,50 @@ function estaDelante(ojo: V3, donde: V3, punto: V3, radio: number): boolean {
   return t > 0 && t < 1 - 1e-4 && lejos < radio;
 }
 
+/**
+ * Lo que mide de ancho un texto. El motor escribe a `PARTE_DE_LETRA` de su cuerpo. En la de código todas las letras miden
+ * lo mismo, y las de interfaz están medidas en Chrome 159, con el peso de los letreros.
+ */
+const DE_INTERFAZ = [
+  [/[ ijl]/u, 0.23],
+  [/[ft.,:;]/u, 0.3],
+  [/[r()²³]/u, 0.35],
+  [/[mw]/u, 0.78],
+  [/[ABEFLPRSTVXYZ]/u, 0.6],
+  [/[A-Z]/u, 0.72],
+  [/[−+=<>⁰-⁹]/u, 0.6],
+] as const;
+const DE_LAS_DEMAS = 0.54;
+const anchoDe = ({ texto, cuerpo, letra }: Pick<Impreso, 'texto' | 'cuerpo' | 'letra'>): number =>
+  Array.from(texto).reduce(
+    (suyo, una) =>
+      suyo +
+      (letra === 'codigo' ? 0.6 : (DE_INTERFAZ.find(([cuales]) => cuales.test(una))?.[1] ?? DE_LAS_DEMAS)),
+    0,
+  ) *
+  cuerpo *
+  PARTE_DE_LETRA;
+
 /** El centro de cada letra impresa, su borde de arriba y el de abajo. */
 function letrasDe(solido: Solido, despiezado: boolean): readonly { texto: string; puntos: readonly V3[] }[] {
   if (!('mide' in solido)) return [];
   const [x, y, z] = apartado(solido, despiezado);
   const { en, mide, impresos = [] } = solido;
-  return impresos.map(({ texto, en: [a, b], cuerpo, letra }) => ({
-    texto,
-    puntos: Array.from(texto).flatMap((una, cual) =>
-      // El guion bajo cuelga más que las demás.
-      [-0.37, 0, una === '_' ? 0.55 : 0.37].map((alto): V3 => [
-        x + en[0] + a + (cual - (texto.length - 1) / 2) * cuerpo * (letra === 'codigo' ? 0.6 : 0.5),
-        y + en[1] + mide[1] + 0.001,
-        z + en[2] + b + alto * cuerpo,
-      ]),
-    ),
-  }));
+  return impresos.map(({ texto, en: [a, b], cuerpo, letra }) => {
+    const suyas = Array.from(texto);
+    const cada = anchoDe({ texto, cuerpo, letra }) / suyas.length;
+    return {
+      texto,
+      puntos: suyas.flatMap((una, cual) =>
+        // El guion bajo cuelga más que las demás.
+        [-0.37, 0, una === '_' ? 0.55 : 0.37].map((alto): V3 => [
+          x + en[0] + a + (cual - (suyas.length - 1) / 2) * cada,
+          y + en[1] + mide[1] + 0.001,
+          z + en[2] + b + alto * cuerpo,
+        ]),
+      ),
+    };
+  });
 }
 
 /** El motor dibuja cada texto en una lámina de 2048 puntos, a 64 de alto: lo que pasa de aquí lo recorta. */
@@ -154,7 +203,7 @@ describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
   it('no mete un sólido dentro de otro', () => {
     const mezclados = montajes.flatMap(({ donde, solidos }) => {
       const cajas = solidos.flatMap((solido) => {
-        const suya = caja(solido);
+        const suya = hueco(solido);
         return suya === null ? [] : [{ id: solido.id, ...suya }];
       });
       return cajas.flatMap((una, puesto) =>
@@ -221,7 +270,7 @@ describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
         if (!('mide' in solido)) return [];
         const { en, mide, impresos = [] } = solido;
         return impresos.flatMap(({ texto, en: [a, b], cuerpo, letra }) => {
-          const ancho = texto.length * cuerpo * (letra === 'codigo' ? 0.6 : 0.52);
+          const ancho = anchoDe({ texto, cuerpo, letra });
           return puntas
             .filter(
               ({ punta: [x, y, z], radio }) =>
@@ -240,16 +289,19 @@ describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
     const atravesadas = montajes.flatMap(({ donde, solidos }) => {
       const cajas = solidos.flatMap((solido) => {
         const suya = caja(solido);
-        return suya === null ? [] : [{ id: solido.id, suya, aparte: apartado(solido, despiezado) }];
+        const aparte = apartado(solido, despiezado);
+        return suya === null
+          ? []
+          : [{ id: solido.id, suya, enSuSitio: (punto: V3) => sinGiro(solido, resta(punto, aparte)) }];
       });
       return solidos.flatMap((solido) => {
         // Las puntas sí tocan lo que unen.
         const porDentro = puntosDelHilo(solido, despiezado).slice(3, -3);
         return cajas
-          .filter(({ suya, aparte }) =>
-            porDentro.some((punto) =>
+          .filter(({ suya, enSuSitio }) =>
+            porDentro.map(enSuSitio).some((punto) =>
               [0, 1, 2].every((eje) => {
-                const lugar = (punto[eje] ?? 0) - (aparte[eje] ?? 0);
+                const lugar = punto[eje] ?? 0;
                 return lugar > (suya.desde[eje] ?? 0) && lugar < (suya.hasta[eje] ?? 0);
               }),
             ),
@@ -272,8 +324,7 @@ describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
       solidos.flatMap((solido) =>
         ('mide' in solido ? (solido.impresos ?? []) : []).flatMap(({ texto, en, cuerpo, letra }) => {
           const [ancho, , fondo] = 'mide' in solido ? solido.mide : [0, 0, 0];
-          // Una letra de código ocupa 0,6 veces su cuerpo, y una de interfaz, algo menos de media.
-          const largo = texto.length * cuerpo * (letra === 'codigo' ? 0.6 : 0.52);
+          const largo = anchoDe({ texto, cuerpo, letra });
           const cabe =
             Math.abs(en[0]) + largo / 2 <= ancho / 2 + 0.01 &&
             Math.abs(en[1]) + cuerpo / 2 <= fondo / 2 + 0.01;
@@ -289,9 +340,8 @@ describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
       solidos.flatMap(({ id, impresos = [] }) =>
         impresos.flatMap((uno, puesto) =>
           impresos.slice(puesto + 1).flatMap((otro) => {
-            const medio = ({ texto, cuerpo }: typeof uno): number => (texto.length * cuerpo * 0.6) / 2;
             const seTocan =
-              Math.abs(uno.en[0] - otro.en[0]) < medio(uno) + medio(otro) &&
+              Math.abs(uno.en[0] - otro.en[0]) < (anchoDe(uno) + anchoDe(otro)) / 2 &&
               Math.abs(uno.en[1] - otro.en[1]) < (uno.cuerpo + otro.cuerpo) / 2;
             return seTocan ? [`${donde}: «${uno.texto}» y «${otro.texto}» en ${id}`] : [];
           }),

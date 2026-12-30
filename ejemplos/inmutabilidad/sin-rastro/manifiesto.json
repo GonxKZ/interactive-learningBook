@@ -1,0 +1,20 @@
+{
+  "id": "inmutabilidad/sin-rastro",
+  "titulo": "Un programa compilado con final y sin él",
+  "archivos": ["con/Notas.java", "sin/Notas.java"],
+  "pasos": [
+    {
+      "id": "ordenar",
+      "titulo": "Ordenar la lista de una variable final",
+      "orden": "java con/Notas.java",
+      "espera": { "clase": "exito", "salida": { "contiene": "[4, 5, 7, 8, 9]" } }
+    },
+    {
+      "id": "comparar",
+      "titulo": "Comparar los dos programas compilados",
+      "orden": "javac con/Notas.java && javac sin/Notas.java && cmp con/Notas.class sin/Notas.class && echo iguales",
+      "espera": { "clase": "exito", "salida": { "contiene": "iguales" } }
+    }
+  ],
+  "determinista": true
+}

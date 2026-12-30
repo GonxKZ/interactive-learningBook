@@ -1,0 +1,20 @@
+{
+  "id": "inmutabilidad/mas-larga",
+  "titulo": "Una tupla más larga, y lo que ocupa cada una",
+  "archivos": ["mas_larga.py", "tamanos.py"],
+  "pasos": [
+    {
+      "id": "alargar",
+      "titulo": "Añadir un hueco a una tupla",
+      "orden": "python3 mas_larga.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "llevan la misma lista: True" } }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Lo que ocupan una tupla, una lista y una lista enlazada",
+      "orden": "python3 tamanos.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "en una lista enlazada" } }
+    }
+  ],
+  "determinista": true
+}

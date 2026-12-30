@@ -49,9 +49,11 @@ A esa `struct` se le llama `PyObject`. Detrás de sus 16 bytes va lo propio de c
 
 En el capítulo anterior, ligar un nombre era apuntar en una tabla que se refiere a un objeto. En CPython, lo que se apunta es un `PyObject *`, y el contador del objeto lleva la cuenta de cuántos punteros como ese hay por ahí. Ese es el conteo de referencias que viste en <C id="recolectar-basura">Saber qué memoria sigue viva</C>, y ya se ve quién escribía en los números. Un `for` liga su variable en cada vuelta. Al objeto le suma uno cuando lo coge y le resta uno cuando pasa al siguiente, y para eso tiene que escribir en él aunque el programa solo quiera leerlo.
 
+En la lámina está la memoria entera de una partícula con dos campos, con su clase a un lado y un 5 al otro. Escribe `q = p` y mira cuántos de sus 96 bytes cambian. Después escribe `n = 5`, que también es ligar un nombre, y busca cuál cambia en el 5.
+
 <Lamina id="lam-cabecera-pyobject" />
 
-El contador ocupa solo la mitad de la primera palabra. Por eso, más adelante, los programas leen de ahí cuatro bytes y no ocho. Con la partícula daba igual, porque la otra mitad estaba a cero.
+Con `q = p` cambia un byte, el primero del contador, y con `n = 5` no cambia ninguno. Al 5 no le lleva nadie la cuenta, y la razón está más adelante, en «Objetos que no mueren». En el dibujo se ve también que el contador ocupa solo la mitad de la primera palabra. Con la partícula daba igual leerla entera, porque la otra mitad estaba a cero, pero en la del 5 hay otro número detrás, y el programa de antes habría dicho que su contador vale 1 407 378 104 778 752. De aquí en adelante los programas leen solo esos cuatro bytes.
 
 ### Sumar una referencia es escribir en el objeto
 

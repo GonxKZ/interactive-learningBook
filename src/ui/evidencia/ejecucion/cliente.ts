@@ -21,7 +21,15 @@ import { hebraDe } from './hebra.ts';
 import type { Unidades } from './hebra.ts';
 import { Pelicula, viajar } from './movimiento.ts';
 import type { Fotograma, HojaEnEscena, Lugar } from './movimiento.ts';
-import { atributosDeHoja, cajaEn, contenidoDeHoja, letreroHtml, sueloHtml } from './pintar.ts';
+import {
+  atributosDeHoja,
+  cajaEn,
+  contenidoDeHoja,
+  letreroHtml,
+  rotuloDeAdelante,
+  rotuloDeSalida,
+  sueloHtml,
+} from './pintar.ts';
 
 interface Paso {
   readonly linea: number | null;
@@ -832,7 +840,7 @@ class Ejecucion extends HTMLElement {
       this.querySelector<HTMLElement>('[data-atras]'),
       this.querySelector<HTMLElement>('[data-adelante-largo]'),
     ];
-    if (largo !== null) largo.textContent = siguiente === null ? 'sigue' : `ejecuta la línea ${siguiente}`;
+    if (largo !== null) largo.textContent = rotuloDeAdelante(siguiente);
     for (const [boton, sobra] of [
       [adelante, paso >= this.#ultimo],
       [atras, paso === 0],
@@ -865,9 +873,7 @@ class Ejecucion extends HTMLElement {
     }
     caja.innerHTML = trozos.join('');
     const rotulo = this.querySelector('[data-rotulo-de-salida]');
-    if (rotulo !== null) {
-      rotulo.textContent = trozos.length === 0 ? 'Todavía no ha escrito nada' : 'Ha escrito';
-    }
+    if (rotulo !== null) rotulo.textContent = rotuloDeSalida(trozos.length > 0);
   }
 }
 

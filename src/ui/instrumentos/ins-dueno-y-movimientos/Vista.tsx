@@ -23,6 +23,7 @@ import { cambiar, loQueSePone, sangrar } from '#dominio/instrumentos/ins-dueno-y
 import type { QueCambio } from '#dominio/instrumentos/ins-dueno-y-movimientos/programa.ts';
 import { decirElCambio } from '#dominio/instrumentos/ins-dueno-y-movimientos/textos.ts';
 import { leerPrograma } from '#dominio/laboratorios/lab07/prestamos/leer.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
 import { Mando } from '../comun/Mando.tsx';
@@ -248,7 +249,7 @@ function Cambios({
       <Mando
         key={que}
         clase="formas-caja duenos__cambio"
-        dice={dice.replaceAll('`', '')}
+        dice={aTextoPlano(dice, (id) => id)}
         marca={puede ? undefined : 'apagada'}
         haz={
           puede && actuar !== null

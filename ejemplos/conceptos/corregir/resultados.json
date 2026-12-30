@@ -1,0 +1,138 @@
+{
+  "id": "conceptos/corregir",
+  "huella": "bc18df3109871faed38702345578e01da513b86be19fc711a52e00e9f6606c19",
+  "huellas": {
+    "manifiesto": "bb98767ce2ca575009752382a6d58c3c02835bff531ded62205b7e5851cf2412",
+    "archivos": [
+      {
+        "nombre": "corregir.cpp",
+        "huella": "b791a013ad87a25660e2353fe21550cf70ccd960a1c82a132ad64658dc954af8"
+      },
+      {
+        "nombre": "tabla.cpp",
+        "huella": "3ae12c76687de08f25336dbee06dc31b11bff14d9f59525dcb82d71e9611f5ef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:45:30.745Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cortos-convertible",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTOS -DCONVERTIBLE corregir.cpp -o corregir && ./corregir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37\n",
+      "errores": ""
+    },
+    {
+      "id": "cortos-convertible-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTOS -DCONVERTIBLE corregir.cpp -o corregir && ./corregir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37\n",
+      "errores": ""
+    },
+    {
+      "id": "cortos-no-cabe",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DNO_CABE -DCONVERTIBLE corregir.cpp -o corregir && ./corregir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-30536\n",
+      "errores": ""
+    },
+    {
+      "id": "cortos-no-cabe-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DNO_CABE -DCONVERTIBLE corregir.cpp -o corregir && ./corregir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-30536\n",
+      "errores": ""
+    },
+    {
+      "id": "medidas-crear",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEDIDAS -DCREAR corregir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "corregir.cpp: In function ‘int main()’:\ncorregir.cpp:75:10: error: no matching function for call to ‘total(std::vector<Medida, std::allocator<Medida> >&)’\n   75 |     total(medidas);\n      |     ~~~~~^~~~~~~~~\ncorregir.cpp:75:10: note: there is 1 candidate\ncorregir.cpp:60:3: note: candidate 1: ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&)’\n   60 | T total(std::vector<T> const& v) {\n      |   ^~~~~\ncorregir.cpp:60:3: note: template argument deduction/substitution failed:\ncorregir.cpp:60:3: note: constraints not satisfied\ncorregir.cpp: In substitution of ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&) [with T = Medida]’:\ncorregir.cpp:75:10:   required from here\n   75 |     total(medidas);\n      |     ~~~~~^~~~~~~~~\ncorregir.cpp:47:9:   required for the satisfaction of ‘Sumable<T>’ [with T = Medida]\ncorregir.cpp:47:19:   in requirements with ‘T a’, ‘T b’ [with T = Medida]\ncorregir.cpp:49:5: note: the required expression ‘T{}’ is invalid\n   49 |     T{};\n      |     ^~~\ncc1plus: note: set ‘-fconcepts-diagnostics-depth=’ to at least 2 for more detail\n"
+    },
+    {
+      "id": "medidas-crear-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEDIDAS -DCREAR corregir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "corregir.cpp:75:5: error: no matching function for call to 'total'\n   75 |     total(medidas);\n      |     ^~~~~\ncorregir.cpp:60:3: note: candidate template ignored: constraints not satisfied [with T = Medida]\n   60 | T total(std::vector<T> const& v) {\n      |   ^\ncorregir.cpp:59:11: note: because 'Medida' does not satisfy 'Sumable'\n   59 | template <Sumable T>\n      |           ^\ncorregir.cpp:49:5: note: because 'T{}' would be invalid: no matching constructor for initialization of 'Medida'\n   49 |     T{};\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "botes-como-el-cuerpo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBOTES -DCOMO_EL_CUERPO corregir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "corregir.cpp: In function ‘int main()’:\ncorregir.cpp:78:10: error: no matching function for call to ‘total(std::vector<Bote>&)’\n   78 |     total(botes);\n      |     ~~~~~^~~~~~~\ncorregir.cpp:78:10: note: there is 1 candidate\ncorregir.cpp:60:3: note: candidate 1: ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&)’\n   60 | T total(std::vector<T> const& v) {\n      |   ^~~~~\ncorregir.cpp:60:3: note: template argument deduction/substitution failed:\ncorregir.cpp:60:3: note: constraints not satisfied\ncorregir.cpp: In substitution of ‘template<class T>  requires  Sumable<T> T total(const std::vector<T>&) [with T = Bote]’:\ncorregir.cpp:78:10:   required from here\n   78 |     total(botes);\n      |     ~~~~~^~~~~~~\ncorregir.cpp:42:9:   required for the satisfaction of ‘Sumable<T>’ [with T = Bote]\ncorregir.cpp:42:19:   in requirements with ‘T a’, ‘const T& b’ [with T = Bote]\ncorregir.cpp:43:9: note: the required expression ‘(a + b)’ is invalid\n   43 |     { a + b } -> std::same_as<T>;\n      |       ~~^~~\ncc1plus: note: set ‘-fconcepts-diagnostics-depth=’ to at least 2 for more detail\n"
+    },
+    {
+      "id": "botes-como-el-cuerpo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBOTES -DCOMO_EL_CUERPO corregir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "corregir.cpp:78:5: error: no matching function for call to 'total'\n   78 |     total(botes);\n      |     ^~~~~\ncorregir.cpp:60:3: note: candidate template ignored: constraints not satisfied [with T = Bote]\n   60 | T total(std::vector<T> const& v) {\n      |   ^\ncorregir.cpp:59:11: note: because 'Bote' does not satisfy 'Sumable'\n   59 | template <Sumable T>\n      |           ^\ncorregir.cpp:43:9: note: because 'a + b' would be invalid: invalid operands to binary expression ('Bote' and 'const Bote')\n   43 |     { a + b } -> std::same_as<T>;\n      |         ^\n1 error generated.\n"
+    },
+    {
+      "id": "jarras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DJARRAS -DCOMO_EL_CUERPO corregir.cpp -o corregir && ./corregir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "jarras-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DJARRAS -DCOMO_EL_CUERPO corregir.cpp -o corregir && ./corregir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "bonos-las-tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c corregir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "corregir.cpp: In instantiation of ‘T total(const std::vector<T>&) [with T = Bono]’:\ncorregir.cpp:84:10:   required from here\n   84 |     total(bonos);\n      |     ~~~~~^~~~~~~\ncorregir.cpp:62:33: error: use of deleted function ‘Bono& Bono::operator=(Bono&&)’\n   62 |     for (T const& uno : v) suma = suma + uno;\n      |                            ~~~~~^~~~~~~~~~~~\ncorregir.cpp:30:8: note: ‘Bono& Bono::operator=(Bono&&)’ is implicitly deleted because the default definition would be ill-formed:\n   30 | struct Bono {\n      |        ^~~~\ncorregir.cpp:30:8: error: non-static const member ‘const int Bono::euros’, cannot use default assignment operator\ncorregir.cpp:62:33: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n   62 |     for (T const& uno : v) suma = suma + uno;\n      |                            ~~~~~^~~~~~~~~~~~\n"
+    },
+    {
+      "id": "bonos-las-tres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c corregir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "corregir.cpp:62:33: error: object of type 'Bono' cannot be assigned because its copy assignment operator is implicitly deleted\n   62 |     for (T const& uno : v) suma = suma + uno;\n      |                                 ^\ncorregir.cpp:84:5: note: in instantiation of function template specialization 'total<Bono>' requested here\n   84 |     total(bonos);\n      |     ^\ncorregir.cpp:31:15: note: copy assignment operator of 'Bono' is implicitly deleted because field 'euros' is of const-qualified type 'const int'\n   31 |     int const euros = 0;\n      |               ^\n1 error generated.\n"
+    },
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int    true   true   true   true   true   true   \nstring true   true   true   true   true   true   \nshort  false  true   false  false  false  true   \nint*   false  false  false  false  false  false  \nCompra false  false  false  false  false  false  \nMedida true   true   true   true   false  false  \nBote   true   true   false  false  true   false  \nJarra  true   true   true   false  true   true   \nBono   true   true   true   true   true   true   \n",
+      "errores": ""
+    },
+    {
+      "id": "tabla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int    true   true   true   true   true   true   \nstring true   true   true   true   true   true   \nshort  false  true   false  false  false  true   \nint*   false  false  false  false  false  false  \nCompra false  false  false  false  false  false  \nMedida true   true   true   true   false  false  \nBote   true   true   false  false  true   false  \nJarra  true   true   true   false  true   true   \nBono   true   true   true   true   true   true   \n",
+      "errores": ""
+    }
+  ]
+}

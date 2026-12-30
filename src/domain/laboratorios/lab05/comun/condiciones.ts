@@ -5,6 +5,7 @@
  * N4950 [temp.constr] y [expr.prim.req].
  */
 import type { Analisis } from './analizador.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 import type { Expresion, Requisito } from './arbol.ts';
 import { decltypeDe } from './categorias.ts';
 import { desglosar, deTipo, escribirValor } from './huecos.ts';
@@ -391,7 +392,7 @@ function unRequisito(requisito: Requisito, donde: Donde): Condicion {
       porque:
         fallo?.clase === 'limite'
           ? fallo.mensaje
-          : `Con ${conQue(valores)}, \`${escrita}\` no compila. ${fallo?.mensaje ?? ''}`.trim(),
+          : `Con ${conQue(valores)}, ${citarCodigo(escrita)} no compila. ${fallo?.mensaje ?? ''}`.trim(),
       regla: fallo?.regla ?? '[expr.prim.req.simple] ¶1',
     };
   if (requisito.noLanza)
@@ -406,7 +407,7 @@ function unRequisito(requisito: Requisito, donde: Donde): Condicion {
     return {
       ...base,
       estado: 'cumple',
-      porque: `Con ${conQue(valores)}, \`${escrita}\` compila.`,
+      porque: `Con ${conQue(valores)}, ${citarCodigo(escrita)} compila.`,
       regla: '[expr.prim.req.simple] ¶1',
     };
   const partes = desglosar(requisito.concepto);
@@ -435,7 +436,7 @@ function unRequisito(requisito: Requisito, donde: Donde): Condicion {
   return {
     ...base,
     estado: suya.estado,
-    porque: `\`${escrita}\` compila y da \`${escribirValor(loQueDa)}\`. Eso tiene que cumplir \`${requisito.concepto}\`.`,
+    porque: `${citarCodigo(escrita)} compila y da \`${escribirValor(loQueDa)}\`. Eso tiene que cumplir \`${requisito.concepto}\`.`,
     regla: '[expr.prim.req.compound] ¶1',
     dentro: [suya],
   };

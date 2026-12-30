@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Punto } from '../grabado/geometria.ts';
-import type { Ancla, Bulto, Pagina, Rectangulo } from './llamadas.ts';
+import type { Ancla, Bulto, Pagina, Rectangulo, Suelto } from './llamadas.ts';
 import { medidasDelNombre, nombrar, paginaDeNombres } from './nombrar.ts';
 import type { Medida, Nombre } from './nombrar.ts';
 
@@ -117,6 +117,89 @@ describe('dónde se escribe el nombre de la pieza que se mira', () => {
       const { caja } = nombrar({ pieza: 'chip', medidas: CORTO, anclas: [ancla(x, 60)] }, [chip], pagina);
       expect(cumple(caja), String(x)).toBe(true);
     }
+  });
+
+  describe('sin tachar lo que hay escrito', () => {
+    const texto = (...caja: Rectangulo): Suelto => {
+      const { contorno } = bulto('texto', caja);
+      return { contorno, caja };
+    };
+    const chip = bulto('chip', [90, 100, 170, 160]);
+    const que = { pieza: 'chip', medidas: CORTO, anclas: [ancla(130, 130)] };
+    /** Un letrero por cada lado del punto, sin ningún hueco por el que salir. */
+    const cerco = [
+      texto(95, 105, 162, 118),
+      texto(95, 142, 162, 155),
+      texto(95, 105, 118, 155),
+      texto(142, 105, 162, 155),
+    ];
+
+    it('sale por donde no hay letra', () => {
+      const [arriba] = cerco;
+      const nombre = nombrar(que, [chip], PAGINA, arriba === undefined ? [] : [arriba]);
+      expect(nombre.linea?.[1][1]).toBeGreaterThan(130);
+    });
+
+    it('o de otro punto de la pieza, y solo entonces se buscan los demás', () => {
+      let veces = 0;
+      const otras = (): readonly Ancla[] => {
+        veces += 1;
+        return [ancla(130, 130), ancla(168, 130)];
+      };
+      expect(nombrar({ ...que, otras }, [chip], PAGINA).linea?.[0]).toEqual([130, 130]);
+      expect(veces).toBe(0);
+      const nombre = nombrar({ ...que, otras }, [chip], PAGINA, cerco);
+      expect(veces).toBe(1);
+      expect(nombre.tapa).toBe(0);
+      expect(nombre.linea?.[0]).toEqual([168, 130]);
+    });
+
+    it('si por ninguno se puede, no lleva línea', () => {
+      const otras = (): readonly Ancla[] => [ancla(130, 131), ancla(131, 130)];
+      const nombre = nombrar({ ...que, otras }, [chip], PAGINA, cerco);
+      expect(nombre).toMatchObject({ rumbo: null, linea: null, tapa: 0 });
+      expect(enLaPagina(nombre, PAGINA)).toBe(true);
+      expect(nombrar({ ...que, otras: () => [] }, [chip], PAGINA, cerco)).toEqual(nombre);
+    });
+
+    it('antes tapa un trozo de otra pieza que tacha una letra', () => {
+      // Alrededor, otra pieza. Encima de la suya, un letrero de lado a lado: por arriba no se sale sin tacharlo.
+      const otra = bulto('placa', [0, 0, 260, 247]);
+      const nombre = nombrar(que, [otra, chip], PAGINA, [texto(20, 80, 240, 96), texto(20, 200, 240, 216)]);
+      const [desde, hasta] = nombre.linea ?? [];
+      expect(desde).toEqual([130, 130]);
+      const [y0, y1] = [130, hasta?.[1] ?? 0].toSorted((a, b) => a - b);
+      expect(y0).toBeGreaterThan(96);
+      expect(y1).toBeLessThan(200);
+    });
+
+    it('y arrimado al borde, tampoco', () => {
+      const enorme = bulto('chip', [5, 5, 255, 215]);
+      const pedido = { pieza: 'chip', medidas: CORTO, anclas: [ancla(130, 110)] };
+      const libre = nombrar(pedido, [enorme], PAGINA);
+      const [, [hx, hy] = [0, 0]] = libre.linea ?? [];
+      const [mx, my] = [(130 + hx) / 2, (110 + hy) / 2];
+      const nombre = nombrar(pedido, [enorme], PAGINA, [texto(mx - 8, my - 8, mx + 8, my + 8)]);
+      expect(libre.linea).not.toBeNull();
+      expect(nombre.linea).not.toBeNull();
+      expect(nombre.caja).not.toEqual(libre.caja);
+      expect(nombre.tapa).toBeLessThan(0.25);
+    });
+
+    it('arrimado, cuelga del punto de la pieza con el que menos la tapa', () => {
+      // Tres trozos en columna, cada uno con su letrero. El nombre es tan ancho que solo cabe bien en el hueco de abajo.
+      const columna = [
+        bulto('chip', [118, 33, 142, 82]),
+        bulto('chip', [117, 90, 143, 142]),
+        bulto('chip', [115, 183, 145, 214]),
+      ];
+      const letreros = [texto(126, 66, 134, 74), texto(126, 123, 134, 132), texto(126, 191, 134, 202)];
+      const ancho = { pieza: 'chip', medidas: [{ ancho: 136, alto: 49 }], anclas: [ancla(130, 205)] };
+      const otras = (): readonly Ancla[] => [ancla(130, 70), ancla(120, 128)];
+      const nombre = nombrar({ ...ancho, otras }, columna, PAGINA, letreros);
+      expect(nombre.linea?.[0]).toEqual([120, 128]);
+      expect(nombre.tapa).toBeLessThan(0.1);
+    });
   });
 
   const numero = (min: number, max: number): fc.Arbitrary<number> => fc.double({ min, max, noNaN: true });

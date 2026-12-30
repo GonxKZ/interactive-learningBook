@@ -1,6 +1,7 @@
 /** Las piezas de la mesa `texto`: qué es cada cosa que se ve, cuánto vale y con qué se relaciona. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 import { decimal } from '../comun/bits.ts';
 import { codificar, esSustituto, existe, unidadesDe, type Codificacion } from './codigos.ts';
 import type { EstadoDeTexto, Linea } from './estado.ts';
@@ -434,7 +435,9 @@ function examinarMedidas({ texto }: EstadoDeTexto, id: IdPieza): PiezaViva | nul
   if (cual === undefined) return null;
   const [nombre, explicacion] = MEDIDAS[cual];
   const separadas =
-    cual === 'letras' && texto.length > 0 ? ` (${letrasDe(texto).map(dibujarLetra).join(' · ')})` : '';
+    cual === 'letras' && texto.length > 0
+      ? ` (${literal(letrasDe(texto).map(dibujarLetra).join(' · '))})`
+      : '';
   return pieza(id, 'medidas', nombre, `${medidas[cual]}${separadas}`, explicacion, {
     relaciones: [relacion('describe', 'texto', 'Lo mide.')],
   });

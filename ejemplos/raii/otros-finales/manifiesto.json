@@ -1,0 +1,114 @@
+{
+  "id": "raii/otros-finales",
+  "titulo": "El mismo programa, con otros diez finales",
+  "archivos": [
+    "finales.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-excepcion",
+      "titulo": "Con una masa que no es cero",
+      "orden": "g++ -std=c++23 -Wall -Wextra finales.cpp -o finales && ./finales sin-excepcion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nace aceleración"
+        }
+      }
+    },
+    {
+      "id": "con-return",
+      "titulo": "Con return en lugar de throw",
+      "orden": "./finales con-return",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere ventana"
+        }
+      }
+    },
+    {
+      "id": "atender-en-medio",
+      "titulo": "Con un catch (...) en paso",
+      "orden": "./finales atender-en-medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paso la atiende"
+        }
+      }
+    },
+    {
+      "id": "relanzar",
+      "titulo": "Con un catch (...) que acaba en throw;",
+      "orden": "./finales relanzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "capturada: una partícula sin masa"
+        }
+      }
+    },
+    {
+      "id": "sin-nadie-que-la-atienda",
+      "titulo": "Con una excepción de otro tipo",
+      "orden": "stdbuf -oL ./finales sin-nadie-que-la-atienda",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "noexcept-en-medio",
+      "titulo": "Con paso declarado noexcept",
+      "orden": "stdbuf -oL ./finales noexcept-en-medio",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "un-destructor-que-lanza",
+      "titulo": "Con un destructor que también lanza",
+      "orden": "stdbuf -oL ./finales un-destructor-que-lanza",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "con-exit",
+      "titulo": "Con std::exit",
+      "orden": "./finales con-exit",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nace fuerza"
+        }
+      }
+    },
+    {
+      "id": "con-un-puntero",
+      "titulo": "Con rejilla en el montón",
+      "orden": "./finales con-un-puntero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "capturada: una partícula sin masa"
+        }
+      }
+    },
+    {
+      "id": "un-constructor-que-lanza",
+      "titulo": "Con un constructor que lanza",
+      "orden": "./finales un-constructor-que-lanza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "capturada: un resumen vacío"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -52,7 +52,6 @@ const SIN_CONTAR = [
   'lam-bvh-de-una-escena',
   'lam-bvh-en-memoria',
   'lam-c-y-cpp-se-solapan',
-  'lam-cabecera-pyobject',
   'lam-cache-asociativa-por-conjuntos',
   'lam-cadena-de-cinco-etapas',
   'lam-cambio-de-tarea-cortex-m',

@@ -2,8 +2,10 @@
  * El plano de una lámina con su montaje: un guion como los que se escriben a mano. El plano se calcula al construir el
  * libro, en `plano.ts`, y viaja en la página; aquí está lo único que hace falta en el navegador.
  */
-import type { MontajeLeido } from '../montaje/contrato.ts';
-import type { Guion, Parada } from './recorrido.ts';
+import type { MontajeLeido, Puestos } from '../montaje/contrato.ts';
+import type { Montaje } from '../montaje/montaje.ts';
+import { paradasCon } from './con-otros-numeros.ts';
+import type { ConOtrosNumeros, Guion, Parada, Trazado } from './recorrido.ts';
 
 export interface Plano {
   readonly reposo: Guion['reposo'];
@@ -21,20 +23,35 @@ export const esPlano = (algo: unknown): algo is Plano =>
   Array.isArray(algo.paradas) &&
   'casos' in algo;
 
-export const conSuMontaje = ({ reposo, paradas, casos }: Plano, dibujo: MontajeLeido): Guion => ({
-  reposo,
+/** Un camino en el que cada parada tiene su montaje. Se cambia a mitad, con la cámara ya cerca de lo que va a cambiar. */
+export const aSaltos = (paradas: readonly Parada[], enLaParada: (cual: number) => Montaje): Trazado => ({
   paradas,
-  montajeEn: () => dibujo.enReposo,
-  casos: Object.fromEntries(
-    Object.entries(casos).map(([id, suyas]) => [
-      id,
-      {
-        paradas: suyas,
-        aSaltos: true,
-        // A mitad de camino, con la cámara ya cerca de lo que va a cambiar.
-        montajeEn: (avance: number) =>
-          dibujo.enElPaso(id, Math.min(suyas.length - 1, Math.max(0, Math.round(avance)))),
-      },
-    ]),
-  ),
+  aSaltos: true,
+  montajeEn: (avance) => enLaParada(Math.min(paradas.length - 1, Math.max(0, Math.round(avance)))),
 });
+
+export function conSuMontaje({ reposo, paradas, casos }: Plano, dibujo: MontajeLeido): Guion {
+  const { enReposo, enElPaso, alMirar, contar = {} } = dibujo;
+  return {
+    reposo,
+    enElPapel: enReposo,
+    ...(alMirar === undefined
+      ? { paradas, montajeEn: () => enReposo }
+      : aSaltos(paradas, (cual) => {
+          const pieza = paradas[cual]?.pieza;
+          return pieza === undefined ? enReposo : alMirar(pieza);
+        })),
+    casos: Object.fromEntries(
+      Object.entries(casos).map(([id, suyas]) => [id, aSaltos(suyas, (cual) => enElPaso(id, cual))]),
+    ),
+    contar: Object.fromEntries(
+      Object.entries(contar).map(([id, conOtros]) => [
+        id,
+        (con: Puestos): ConOtrosNumeros => {
+          const { titulo, pasos, enElPaso: enSuPaso } = conOtros(con);
+          return { titulo, pasos, ...aSaltos(paradasCon(pasos, casos[id] ?? [], paradas), enSuPaso) };
+        },
+      ]),
+    ),
+  };
+}

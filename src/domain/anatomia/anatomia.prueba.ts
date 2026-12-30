@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { indexarAnatomia } from './anatomia.ts';
-import type { Anatomia, Caso, Pieza } from './anatomia.ts';
+import type { Anatomia, Caso, Entrada, Pieza } from './anatomia.ts';
 import { defectosDeAnatomia } from './defectos.ts';
 import { defectosDeLaminas, laminasQueAbre } from './lamina.ts';
 import type { Lamina } from './lamina.ts';
@@ -323,6 +323,45 @@ describe('defectos', () => {
       'El recorrido «x» tiene pasos sin explicar',
       'El recorrido «y» tiene pasos sin explicar',
     ]);
+  });
+
+  it('lo que hay que ver a la vez que la pieza de un paso también tiene que existir', () => {
+    const pasos = [
+      { pieza: 'l2', texto: 'Aquí', aLaVista: ['l1d', 'q'] },
+      { pieza: 'l1d', texto: 'Aquí' },
+    ] as const;
+    expect(defectos({ recorridos: [{ id: 'x', titulo: 'X', pasos }] })).toEqual([
+      'El recorrido «x» menciona la pieza inexistente «q»',
+    ]);
+  });
+
+  it('un número que puede cambiar quien lee tiene nombre, dos límites y empieza entre ellos', () => {
+    const conEntradas = (...entradas: readonly Partial<Entrada>[]) => {
+      const [una, ...mas] = entradas.map((suya) => ({
+        id: 'a',
+        nombre: 'El primero',
+        desde: -5,
+        hasta: 5,
+        alEmpezar: 2,
+        ...suya,
+      }));
+      const pasos = [
+        { pieza: 'l2', texto: 'Aquí' },
+        { pieza: 'l1d', texto: 'Aquí' },
+      ] as const;
+      return defectos({
+        recorridos: [{ id: 'x', titulo: 'X', pasos, ...(una && { entradas: [una, ...mas] }) }],
+      });
+    };
+    const numero = 'El número «a» del recorrido «x»';
+    expect(conEntradas({}, { id: 'b', alEmpezar: 5 })).toEqual([]);
+    expect(conEntradas({}, {})).toEqual([`${numero} está repetido`]);
+    expect(conEntradas({ nombre: ' ' })).toEqual([`${numero} no tiene nombre`]);
+    expect(conEntradas({ hasta: 5.5 })).toEqual([`${numero} no es un entero`]);
+    expect(conEntradas({ desde: 2, hasta: 2 })).toEqual([
+      `${numero} no se puede cambiar: sus dos límites son el mismo`,
+    ]);
+    expect(conEntradas({ alEmpezar: 6 })).toEqual([`${numero} empieza fuera de sus límites`]);
   });
 });
 

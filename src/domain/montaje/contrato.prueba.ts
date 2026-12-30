@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { Recorrido } from '../anatomia/anatomia.ts';
 import {
+  comoRecorrido,
   defectosDelMontaje,
+  enLosLimites,
   leerMontaje,
+  losDelLibro,
   pasosDe,
   pasosSinMotivo,
   suNumero,
   suPaso,
   suRecorrido,
 } from './contrato.ts';
-import type { Exportado } from './contrato.ts';
+import type { Contado, Exportado, OtraCuenta, Puestos } from './contrato.ts';
 import type { Montaje, Solido } from './montaje.ts';
 
 const caja = (id: string, altura: number): Solido => ({
@@ -311,6 +314,176 @@ describe('los pasos en los que no ocurre nada', () => {
     expect(dicho({ 'sube/2': 'Se espera.' })).toEqual([]);
     expect(dicho({ 'sube/3': 'x', 'sube/9': 'x' })).toEqual([sobra('sube/3'), sobra('sube/9')]);
     expect(dicho({ 'baja/2': 'x' })).toEqual(['`SIN_CAMBIO` explica «baja/2», que no es ningún recorrido']);
+  });
+});
+
+/** Una caja que sube desde una altura hasta otra, y las alturas las pone quien lee. */
+const subir = ({ de, a }: { readonly de: number; readonly a: number }): Contado<number> => ({
+  titulo: `De ${String(de)} a ${String(a)}`,
+  pasos: [
+    { pieza: 'a', texto: `Está en ${String(de)}.`, estado: de },
+    { pieza: 'b', texto: `Está en ${String(a)}.`, aLaVista: ['a'], estado: a },
+  ],
+});
+const LIMITES = { desde: 0, hasta: 9 } as const;
+const conEntradas = {
+  ...comoRecorrido('sube', subir({ de: 0, a: 1 })),
+  entradas: [
+    { id: 'de', nombre: 'Desde', ...LIMITES, alEmpezar: 0 },
+    { id: 'a', nombre: 'Hasta', ...LIMITES, hasta: 12, alEmpezar: 1 },
+  ],
+} as const satisfies Recorrido;
+const quienCuenta = { ...bueno, CONTAR: { sube: subir } };
+
+const contarCon = (modulo: Exportado, puestos: Puestos): OtraCuenta => {
+  const contado = leerMontaje(modulo).contar?.['sube']?.(puestos);
+  if (contado === undefined) throw new Error('No sabe contarlo con otros números');
+  return contado;
+};
+
+describe('un recorrido con los números que pone quien lee', () => {
+  it('se cuenta con ellos, y cada paso trae lo que se dice y su dibujo', () => {
+    const { titulo, pasos, enElPaso } = contarCon(quienCuenta, { de: 4, a: 6 });
+    expect(titulo).toBe('De 4 a 6');
+    expect(pasos).toEqual([
+      { pieza: 'a', texto: 'Está en 4.' },
+      { pieza: 'b', texto: 'Está en 6.', aLaVista: ['a'] },
+    ]);
+    expect([enElPaso(0), enElPaso(1)]).toEqual([con(4), con(6)]);
+    expect(() => enElPaso(2)).toThrow('no conoce el paso 3');
+  });
+
+  it('cada paso se monta al pedirlo, y una sola vez', () => {
+    const pedidos: number[] = [];
+    const montaje = (altura: number): Montaje => {
+      pedidos.push(altura);
+      return con(altura);
+    };
+    const { enElPaso } = contarCon({ ...quienCuenta, montaje }, { de: 4, a: 6 });
+    expect(pedidos).toEqual([bueno.REPOSO]);
+    expect(enElPaso(1)).toBe(enElPaso(1));
+    expect(pedidos).toEqual([bueno.REPOSO, 6]);
+  });
+
+  it('en `lamina.ts` va sin el dibujo, y con los números del libro', () => {
+    expect(losDelLibro(conEntradas.entradas)).toEqual({ de: 0, a: 1 });
+    expect(conEntradas.pasos).toEqual([
+      { pieza: 'a', texto: 'Está en 0.' },
+      { pieza: 'b', texto: 'Está en 1.', aLaVista: ['a'] },
+    ]);
+  });
+
+  it('se prueba con cada número en sus dos límites y en el del libro', () => {
+    const [de, a] = conEntradas.entradas;
+    // En el primero, el del libro es uno de los límites.
+    expect(enLosLimites([de])).toEqual([{ de: 0 }, { de: 9 }]);
+    expect(enLosLimites([a])).toEqual([{ a: 0 }, { a: 1 }, { a: 12 }]);
+    expect(enLosLimites([de, a])).toHaveLength(6);
+    expect(enLosLimites([de, a])).toContainEqual({ de: 9, a: 12 });
+  });
+
+  it.each<[string, Exportado, RegExp]>([
+    ['`CONTAR` no es un objeto', { ...bueno, CONTAR: subir }, /una función por recorrido/u],
+    ['`alMirar` no es una función', { ...bueno, alMirar: 7 }, /`alMirar` es una función/u],
+  ])('dice qué le falta: %s', (_, modulo, mensaje) => {
+    expect(() => leerMontaje(modulo)).toThrow(mensaje);
+  });
+
+  it.each([
+    ['no trae los pasos', { titulo: 'Nada' }],
+    ['un paso no trae su estado', { titulo: 'Sube', pasos: [{ pieza: 'a', texto: 'Uno.' }] }],
+    ['no trae el título', { pasos: subir({ de: 0, a: 1 }).pasos }],
+  ])('es un error si %s', (_, contado) => {
+    const CONTAR = { sube: () => contado };
+    expect(() => contarCon({ ...bueno, CONTAR }, { de: 1 })).toThrow(
+      'no dice el título y los pasos de «sube» con {"de":1}',
+    );
+  });
+
+  it('un paso que no se puede dibujar dice con qué números', () => {
+    const { enElPaso } = contarCon(
+      { ...quienCuenta, montaje: (altura: number) => (altura === 6 ? null : con(altura)) },
+      { de: 4, a: 6 },
+    );
+    expect(() => enElPaso(1)).toThrow('en el paso 2 de «sube» con {"de":4,"a":6}');
+  });
+});
+
+describe('lo que falta para poder contar con otros números', () => {
+  const defectos = (modulo: Exportado, ...suyos: readonly Recorrido[]) => defectosDelMontaje(modulo, suyos);
+
+  it('nada, si con cualquier número hay pasos y en ellos cambia algo', () => {
+    // De 0 a 0 no se mueve. Si en ese caso la segunda altura es otra, ya no falta nada.
+    expect(defectos(quienCuenta, conEntradas)).toEqual([
+      'En «sube» con {"de":0,"a":0} no cambia nada de un paso a otro',
+    ]);
+    const siempreOtra = ({ de, a }: { de: number; a: number }) => subir({ de, a: a === de ? a + 1 : a });
+    expect(defectos({ ...bueno, CONTAR: { sube: siempreOtra } }, conEntradas)).toEqual([]);
+  });
+
+  it('con un solo paso no hay nada que contar', () => {
+    const [uno] = subir({ de: 0, a: 1 }).pasos;
+    const CONTAR = {
+      sube: (con: { de: number; a: number }) =>
+        con.a === 12 ? { titulo: 'Corto', pasos: [uno] } : subir({ ...con, a: con.a + 20 }),
+    };
+    expect(defectos({ ...bueno, CONTAR }, conEntradas)).toContain(
+      'En «sube» con {"de":0,"a":12} hay menos de dos pasos',
+    );
+  });
+
+  it('las entradas y `CONTAR` van juntas', () => {
+    expect(defectos(bueno, conEntradas)).toEqual([
+      'En «sube» se pueden cambiar los números, y `CONTAR` no dice cómo se cuenta',
+    ]);
+    const { entradas: _, ...sinEntradas } = conEntradas;
+    expect(defectos(quienCuenta, sinEntradas)).toEqual([
+      '`CONTAR` cuenta «sube», que en `lamina.ts` no tiene entradas',
+    ]);
+    expect(defectos({ ...bueno, CONTAR: { viejo: subir } }, sinEntradas)).toEqual([
+      '`CONTAR` cuenta «viejo», que no es ningún recorrido',
+    ]);
+  });
+
+  it('con los números del libro sale lo que está en el libro', () => {
+    const otraCosa = { ...conEntradas, titulo: 'Otra cosa' };
+    expect(defectos(quienCuenta, otraCosa)).toContain(
+      'En «sube», `CONTAR` con los números del libro no dice lo mismo que `lamina.ts`',
+    );
+    const estadoDelPaso = (cual: string, paso: number): number => {
+      suRecorrido(['sube'], cual);
+      return suPaso([0, 5], paso);
+    };
+    expect(defectos({ ...quienCuenta, estadoDelPaso }, conEntradas)).toContain(
+      'En «sube», `CONTAR` con los números del libro no dibuja lo mismo que `estadoDelPaso`',
+    );
+  });
+
+  it('dos sólidos con el mismo nombre se dicen con los números que lo provocan', () => {
+    const montaje = (altura: number): Montaje =>
+      altura === 12 ? { ...con(12), solidos: [caja('una', 1), caja('una', 2)] } : con(altura);
+    expect(defectos({ ...quienCuenta, montaje }, conEntradas)).toContain(
+      'En «sube» con {"de":9,"a":12} hay dos sólidos que se llaman «una»',
+    );
+  });
+});
+
+describe('lo que pasa al tocar una pieza', () => {
+  it('es el montaje que dice `alMirar`, y siempre el mismo objeto', () => {
+    const { alMirar } = leerMontaje({ ...bueno, alMirar: (pieza: string) => (pieza === 'a' ? 1 : 2) });
+    expect(alMirar?.('a')).toEqual(con(1));
+    expect(alMirar?.('a')).toBe(alMirar?.('a'));
+    expect(leerMontaje(bueno).alMirar).toBeUndefined();
+  });
+
+  it('se comprueba con todas las piezas', () => {
+    const alMirar = (pieza: string) => {
+      if (pieza === 'b') throw new RangeError('No conozco «b»');
+      return 1;
+    };
+    const suyos = [recorrido('sube')];
+    expect(defectosDelMontaje({ ...bueno, alMirar }, suyos, ['a'])).toEqual([]);
+    expect(defectosDelMontaje({ ...bueno, alMirar }, suyos, ['a', 'b'])).toEqual(['No conozco «b»']);
   });
 });
 

@@ -15,7 +15,7 @@ En el primer paso, C y D ya caen en la misma casilla. En el segundo, A y B se cr
 
 Ahora coge A, ponla en otra casilla y empieza de nuevo. Desde unas casillas se junta con las otras tres antes del décimo paso. Desde otras no se junta con ninguna. Apunta cuáles son unas y cuáles son otras, porque te van a hacer falta.
 
-Mirar un rato no contesta la pregunta de antes. Si en cien pasos A no se ha juntado con nadie, has visto esos cien y el siguiente no. Sin una razón que valga para todos, solo puedes sospechar que tampoco se juntará.
+Mirar un rato no contesta la pregunta de antes. Si en cien pasos A no se ha juntado con nadie, has visto esos cien y el siguiente no, así que, sin una razón que valga para todos, solo puedes sospechar que tampoco se juntará.
 
 A un programa, que es una receta escrita para que la siga una máquina, le ocurre lo mismo. Uno que suma dos números puede acertar con todas las parejas que le des esta tarde y fallar con la primera que le dé otro. Parejas hay demasiadas para darle todas. Lo que queda es buscar un razonamiento que las abarque de una vez, y Tony Hoare propuso en 1969 unas reglas para hacerlo con programas <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§1, p. 576, y §5, p. 579" />. Al final del capítulo habrás usado esa forma de razonar con un programa y con A.
 
@@ -72,7 +72,7 @@ Hoare las escribía en una línea, P \{Q\} R, que se lee «si P es cierto antes 
 
 Una especificación no cuenta cómo se calcula nada. Dice qué se considera correcto y, con lo que calla, qué no se promete. Si un día se cuelan dos coches pegados por la misma puerta, el letrero no tiene obligación de acertar, porque ya no se cumple la precondición. Es un reparto de responsabilidades. La precondición es lo que el programa le exige a quien lo usa, y la postcondición, lo que le promete a cambio.
 
-Con las dos delante, el fallo del letrero deja de ser cuestión de opiniones. En el tercer instante se cumplía la precondición, con un coche en cada puerta y una plaza libre. No se cumplió la postcondición, porque el letrero marcó 3 y dentro había 2.
+Con las dos delante, el fallo del letrero deja de ser cuestión de opiniones. En el tercer instante se cumplía la precondición, con un coche en cada puerta y una plaza libre, y en cambio no se cumplió la postcondición, porque el letrero marcó 3 y dentro había 2.
 
 ## Una receta que se sigue sin entenderla
 
@@ -80,7 +80,7 @@ Con las dos delante, el fallo del letrero deja de ser cuestión de opiniones. En
 
 Vas a embaldosar un suelo de 1071 centímetros de largo por 462 de ancho. Las baldosas son cuadradas, todas iguales, y no quieres cortar ninguna. ¿Cómo son las más grandes que sirven?
 
-El lado de la baldosa tiene que caber un número exacto de veces en 1071 y también en 462. Buscas, entonces, el mayor número que divide a los dos, su máximo común divisor, que se escribe mcd(1071, 462). Podrías probar con 462, con 461, con 460, y así hacia abajo. Acertarías en el intento 442. Hay una receta mucho más corta:
+El lado de la baldosa tiene que caber un número exacto de veces en 1071 y también en 462. Buscas, entonces, el mayor número que divide a los dos, su máximo común divisor, que se escribe mcd(1071, 462). Podrías probar con 462, con 461, con 460, y así hacia abajo, y acertarías en el intento 442. Hay una receta mucho más corta:
 
 > Divide el primer número entre el segundo y quédate con el resto. Si el resto es cero, la respuesta es el segundo número. Si no, repite con el segundo número y el resto.
 
@@ -106,9 +106,15 @@ No vale cualquier receta. Tiene que estar escrita entera, con un número finito 
 
 Seguro que ya sabes unos cuantos. Multiplicar en una hoja, con las cifras en columnas y llevándote las que sobran, es uno. A esa clase de cuentas les dedicó un libro al-Juarismi, en Bagdad, en el siglo IX, y de su nombre sale la palabra <F id="dpv-2006-ch00" en="§0.1, pp. 11 y 12" />. El algoritmo de las baldosas es bastante más viejo que la palabra. Está en el libro VII de los *Elementos* de Euclides, de hacia el año 300 antes de nuestra era <F id="06-1996-abelson-sussman-sicp-2ed" en="§1.2.5, nota 42, p. 63" />, y lleva su nombre.
 
-La misma receta se puede escribir con palabras, como acabas de leerla, con un dibujo de burbujas y flechas y con un programa. La lámina pone las tres versiones juntas. Toca una parte de cualquiera de ellas y verás cuál hace lo mismo en las otras dos.
+La has seguido con los dos números que venían en el problema. ¿Qué contestaría con los mismos al revés, 462 y 1071? ¿Y si el segundo fuera un 0? Las frases no hablan de ninguno de los dos casos, así que hay que hacer la cuenta para saberlo.
 
-<Lamina id="lam-tres-caras-de-euclides" recorrido="tres-vueltas" />
+La misma receta se puede escribir también con un dibujo de burbujas y flechas y con un programa, y cada manera obliga a decidir algo que las otras se callan. La lámina pone las tres juntas. Toca una parte de cualquiera de ellas y verás cuál hace lo mismo en las otras dos. Después cambia los números. Pon los del revés, un 0 de segundo y alguno negativo, y fíjate en si las tres contestan siempre lo mismo.
+
+<Lamina id="lam-tres-caras-de-euclides" recorrido="la-cuenta" />
+
+Al revés, las tres han dado una vuelta más y han llegado al mismo 21. Con 1071 y 0 se han separado. Las palabras mandaban dividir entre 0, que es imposible, y ahí se acababan las instrucciones, mientras que el dibujo y el programa han contestado 1071 sin dar ninguna vuelta, porque miran `b` antes de dividir. Al escribirlos hubo que decidir cuándo se mira, y con esa decisión quedó resuelto un caso del que las palabras no decían nada.
+
+Son la misma receta y no admiten los mismos números, de modo que cada una necesita su precondición. Las tres piden que no haya negativos. La de las palabras tiene que pedir además que el segundo número no sea 0, mientras que a las otras dos les basta con que no lo sean los dos a la vez, porque a 0 y a 0 los divide cualquier número y ninguno es el mayor. Al programa hay que pedirle todavía una cosa más, que los dos quepan en el sitio que se les ha reservado. La postcondición es la misma para las tres, que lo que contestan sea el mayor número que divide a los dos.
 
 El programa está escrito en C, el lenguaje que más vas a ver en este volumen. No hace falta que sepas leerlo todavía. Eso llega en el capítulo siguiente, <C id="leer-un-programa">Leer un programa en C</C>. Aquí tienes solo el trozo que da las vueltas, que es un <T id="bucle" adelanto="un trozo de programa que se repite mientras se cumple una condición">bucle</T>:
 
@@ -121,9 +127,11 @@ Llama `a` y `b` a los dos números de cada momento. La primera línea, `while (b
 3. `a = b;` pone en `a` el número que hay en `b`. El que había en `a` se pierde.
 4. `b = resto;` pone en `b` lo que sobró.
 
-Las dos últimas hacen lo mismo que tú al pasar los números a la fila siguiente. El resto hay que guardarlo antes, y no se puede dejar para el final. Después de la tercera orden, `a` ya ha cambiado y vale lo mismo que `b`. Un número entre sí mismo no deja resto, así que `b` pasaría a valer 0 en la primera vuelta y la receta contestaría siempre con el segundo número, sea o no la respuesta.
+Las dos últimas hacen lo mismo que tú al pasar los números a la fila siguiente. El resto hay que guardarlo antes, y no se puede dejar para el final, porque después de la tercera orden `a` ya ha cambiado y vale lo mismo que `b`. Un número entre sí mismo no deja resto, así que `b` pasaría a valer 0 en la primera vuelta y la receta contestaría siempre con el segundo número, sea o no la respuesta. En la lámina se le puede quitar esa orden y ver cómo se pierde el 1071.
 
-Aquí está otra vez, para mirarlo pieza a pieza:
+<Lamina id="lam-tres-caras-de-euclides" recorrido="sin-guardar-el-resto" />
+
+Aquí está el bucle otra vez, para mirarlo pieza a pieza:
 
 <Diseccion id="dis-bucle-de-euclides" />
 
@@ -133,9 +141,9 @@ Un <T id="compilador" adelanto="el programa que traduce un programa escrito en C
 
 <Epi c="observacion">Las tres primeras líneas son las parejas de tu tabla, en el mismo orden, y la respuesta es el mismo 21.</Epi> La cuarta pareja no está en tu tabla. Tú te paraste al ver que el resto era cero. El bucle, antes de mirar nada, pasa 21 a `a` y el resto a `b`, y al ir a empezar otra vuelta ve que `b` es 0 y lo deja. Por eso la respuesta acaba en `a`.
 
-<Nota titulo="¿Y con el número pequeño delante?">
+<Nota titulo="Lo que escribe con 462 y 1071">
 
-Prueba con 462 y 1071. El segundo no cabe ninguna vez en el primero, así que el cociente es 0, el resto es 462 y la primera vuelta solo cambia los números de sitio. A partir de ahí todo es igual.
+Con el pequeño delante hay una vuelta más, y el programa la escribe la primera. 1071 no cabe ninguna vez en 462, así que el cociente es 0, el resto es 462 y lo único que hace esa vuelta es cambiar los números de sitio. A partir de ahí todo es igual.
 
 <Salida ejemplo="que-es-calcular/euclides" paso="al-reves" />
 
@@ -254,7 +262,9 @@ La receta de Euclides ha dado 21. ¿Por qué hay que creerla? Cada vuelta tira l
 
 Mira otra vez el suelo. La primera vuelta quita dos cuadrados de 462 y deja una tira de 147 por 462. Una baldosa que cubra justo el suelo entero mide un divisor de 462, así que cubre también esos dos cuadrados, y por tanto la tira que queda. Y al revés, si una baldosa cubre justo la tira, su lado divide a 462, cubre los cuadrados y cubre el suelo. Las baldosas que valen para lo que queda son las mismas que valían para el suelo entero. La más grande, también.
 
-En números, las parejas por las que pasa la cuenta son (1071, 462), (462, 147), (147, 21) y (21, 0), y el máximo común divisor de las cuatro es 21. Una afirmación que es cierta al principio y al final de cada vuelta de un bucle se llama <Define id="invariante">invariante</Define> del bucle <F id="cornell-cs2112-2021-loop-invariants" en="«Loop invariants»" />. El de Euclides, con los nombres del programa, es `mcd(a, b) = mcd(1071, 462)`.
+En números, las parejas por las que pasa la cuenta son (1071, 462), (462, 147), (147, 21) y (21, 0), y el máximo común divisor de las cuatro es 21. Una afirmación que es cierta al principio y al final de cada vuelta de un bucle se llama <Define id="invariante">invariante</Define> del bucle <F id="cornell-cs2112-2021-loop-invariants" en="«Loop invariants»" />. El de Euclides, con los nombres del programa, es `mcd(a, b) = mcd(1071, 462)`. La lámina enseña algo más. En las cuatro parejas no coincide solo el mayor de los divisores, coinciden todos.
+
+<Lamina id="lam-tres-caras-de-euclides" recorrido="lo-que-no-cambia" />
 
 Haberlo visto cumplirse cuatro veces no lo demuestra para otros números. Demostrarlo lleva tres pasos <F id="cornell-cs2112-2021-loop-invariants" en="«Using loop invariants to show code is correct»" />.
 
@@ -301,7 +311,7 @@ No acaba. El menor es el 0, así que la receta le quita 0 al 5 y vuelve a tener 
 
 Para saberlo no hacía falta un programa ni un millón de vueltas. Después de una sola, el estado es otra vez (5, 0). Lo que hace la receta en cada vuelta depende solo del estado, así que, si el estado se repite, se repite también todo lo que viene detrás. Con las restas, lo que debería bajar es la suma `a + b`, y quitar 0 no la baja.
 
-El arreglo va en la especificación. La receta de las restas exige que los dos números sean mayores que cero, y eso tiene que decirlo su precondición. La de los restos, con la misma pareja (5, 0), contesta 5 sin dar ni una vuelta. Son recetas casi iguales que admiten entradas distintas.
+El arreglo va en la especificación. La receta de las restas exige que los dos números sean mayores que cero, y eso tiene que decirlo su precondición. El programa de los restos, con la misma pareja (5, 0), contesta 5 sin dar ni una vuelta. Son recetas casi iguales que admiten entradas distintas.
 
 Que un bucle acabe tampoco quiere decir que acabe pronto. Con restas, la pareja (1 000 000, 1) pide 999 999 vueltas, quitando 1 cada vez. Con restos pide una. Prueba a adivinar esto:
 
@@ -320,6 +330,10 @@ Da 91, y eso que esta pareja está elegida para que tarde mucho. Cada dos vuelta
 </Predice>
 
 Son dos números seguidos de la sucesión de Fibonacci, 1, 1, 2, 3, 5, 8, 13…, en la que cada uno es la suma de los dos anteriores. Al dividir cada uno entre el que lo precede, cabe una sola vez y sobra el que va dos puestos atrás, así que cada vuelta retrocede un puesto nada más. Gabriel Lamé demostró en 1845 que para dar $k$ vueltas el menor de los dos números tiene que ser, por lo menos, el que ocupa el puesto $k$ de la sucesión <F id="06-1996-abelson-sussman-sicp-2ed" en="§1.2.5, teorema de Lamé, pp. 63 y 64" />. Dicho de otra forma, con números de este tamaño no hay manera de llegar a las mil vueltas.
+
+El 13 y el 21 también van seguidos en la sucesión, y por eso gastan seis vueltas con lo pequeños que son. Con números de cuatro cifras y el mayor delante no se pasa de dieciocho, y la pareja más pequeña que las da es 6765 y 4181, otros dos seguidos. Ponlos en la lámina y verás que el segundo cabe una sola vez en todas las vueltas menos en la última.
+
+<Lamina id="lam-tres-caras-de-euclides" recorrido="el-mas-lento" />
 
 ¿Y si buscas la cantidad que baja y no aparece? Mira esta receta. Empieza con un número entero positivo. Si es par, divídelo entre 2. Si es impar, multiplícalo por 3 y súmale 1. Para cuando llegues a 1. Pruébala con 6, que tarda poco, y luego con 27.
 

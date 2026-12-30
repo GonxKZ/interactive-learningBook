@@ -277,7 +277,7 @@ export function elArchivo({ archivo }: Estado): readonly Solido[] {
 /** El renglón del archivo en el que caerá el próximo byte. Con dos escritos, el de debajo, que aún no existe. */
 export function dondeCae(posicion: number): V3 {
   const z = { 0: LINEAS[0], 10: 12.95 }[posicion] ?? LINEAS[1];
-  return [COLUMNA[0] - 4.25, DEL_ARCHIVO.alto + 0.25, z];
+  return [COLUMNA[0] - 4.35, DEL_ARCHIVO.alto + 0.25, z];
 }
 
 export { COLUMNA, DEL_CRISTAL, discoDe, sitioDelAbierto, VENTANA };

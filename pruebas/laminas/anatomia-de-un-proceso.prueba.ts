@@ -6,7 +6,9 @@ import {
   montaje,
   REPOSO,
 } from '../../contenido/laminas/lam-anatomia-de-un-proceso/montaje.ts';
+import { LETRAS, PARTE_DE_LETRA } from '#dominio/grabado/letra.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
+import { medirTexto } from '#ui/dibujo/letra/tipografias.ts';
 import { letrasQueSeSalen } from './solidos.ts';
 
 const PASOS = lamina.recorridos.flatMap(({ id, pasos }) =>
@@ -49,6 +51,23 @@ const llevaA = (estado: Estado, fila: string, sitios: readonly string[]): string
   return sitios.find((sitio) => cae(hilo.hasta, buscar(estado, sitio))) ?? 'a ningún sitio';
 };
 const DESTINOS = ['terminal', 'abierto-suyo', 'abierto-otro'] as const;
+/** Lo que queda debajo de la punta de algún hilo, mirando desde arriba. */
+const letrasConUnaPuntaEncima = (solidos: readonly Solido[]): readonly string[] => {
+  const puntas = solidos.filter((uno) => uno.id.endsWith('-punta') && seVe(uno));
+  return solidos.filter(seVe).flatMap(({ id, en: [x, , z], impresos = [] }) =>
+    impresos.flatMap(({ texto, en: [dx, dz], cuerpo, letra = 'interfaz' }) => {
+      const largo = medirTexto(texto, { letra, peso: LETRAS[letra].peso }, cuerpo) * PARTE_DE_LETRA;
+      return puntas.flatMap((punta) => {
+        const radio = 'mide' in punta ? punta.mide[0] / 2 : 0;
+        // Una letra ocupa a lo alto unas siete décimas de su cuerpo.
+        const tapa =
+          Math.abs(punta.en[0] - x - dx) < largo / 2 + radio &&
+          Math.abs(punta.en[2] - z - dz) < cuerpo * 0.35 + radio;
+        return tapa ? [`${punta.id} sobre «${texto}», en ${id}`] : [];
+      });
+    }),
+  );
+};
 
 describe('el montaje de un proceso', () => {
   it('conserva los mismos sólidos en todos los pasos, para que se muevan y no aparezcan', () => {
@@ -109,6 +128,15 @@ describe('el montaje de un proceso', () => {
   it('la letra cabe en su papel', () => {
     const seSalen = TODOS.flatMap((estado) => letrasQueSeSalen(montaje(estado).solidos));
     expect([...new Set(seSalen)]).toEqual([]);
+  });
+
+  it('ningún hilo acaba encima de una letra', () => {
+    const tapadas = PASOS.flatMap(({ recorrido, paso }) =>
+      letrasConUnaPuntaEncima(montaje(estadoDelPaso(recorrido, paso)).solidos).map(
+        (cual) => `${recorrido} ${String(paso + 1)}: ${cual}`,
+      ),
+    );
+    expect([...letrasConUnaPuntaEncima(montaje(REPOSO).solidos), ...tapadas]).toEqual([]);
   });
 
   it('el procesador lo tiene uno, o nadie, y nunca los dos', () => {

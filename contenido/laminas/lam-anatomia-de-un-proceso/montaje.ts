@@ -109,7 +109,8 @@ function haciaLaCima({ quien, de }: { readonly quien: Quien; readonly de: Proces
     [fuera, alto, suya],
     [fuera, 5.8, POR_DETRAS + 0.4],
     [x, 5.8, POR_DETRAS + 0.4],
-    [x, y + 0.3, z - 1],
+    // Su hoja es estrecha y el nombre la ocupa entera, así que baja por el canto de atrás.
+    [x, y + 0.3, z - 1.25],
   ];
 }
 
@@ -210,7 +211,8 @@ function caminoHacia(destino: Destino, plano: Plano): readonly V3[] {
     return [...entra, [VENTANA, abajo, z], [x, EN_LA_TARJETA + 0.2, z]];
   }
   if (destino === 'dueno' || destino === 'carpeta') {
-    const [x, , z] = enLaTarjeta(plano, destino, 0, -2.6);
+    // Acaba en el canto de la tarjeta, para no caer encima de lo que se compara.
+    const [x, , z] = enLaTarjeta(plano, destino, 0, -2.95);
     return [
       ...entra,
       [VENTANA, abajo, ENTRE_HILERAS],
@@ -220,7 +222,7 @@ function caminoHacia(destino: Destino, plano: Plano): readonly V3[] {
   }
   const z = zDeLaFila(Number(destino.slice(-1)));
   const [x, ancho] = plano.tabla;
-  return [...entra, [VENTANA, abajo, z], [x - ancho / 2 + 0.2, EN_LA_TARJETA + 0.2, z]];
+  return [...entra, [VENTANA, abajo, z], [x - ancho / 2 - 0.05, EN_LA_TARJETA + 0.2, z]];
 }
 
 /** Lo que la biblioteca pide al núcleo, y por dónde va. */

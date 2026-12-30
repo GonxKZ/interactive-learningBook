@@ -43,6 +43,7 @@ const buscar = (estado: Estado, cual: string): Solido => {
 const enFila = (estado: Estado, cual: string): number =>
   solidosDe(estado).find(({ id }) => id === cual)?.copias?.cuantas[0] ?? 0;
 const media = (cuantas: readonly number[]): number => total(cuantas) / cuantas.length;
+const esperanEn = ({ c0 }: Estado): number => (c0 === null ? 0 : total(bolitas(c0)));
 
 describe('la hoja que se mezcla', () => {
   it('lleva las cuentas que salen de los datos del banco', () => {
@@ -134,8 +135,8 @@ describe('lo que espera en C₀', () => {
 
   it('con la quinta parte de memoria hay la quinta parte, y a la hoja le tocan dos', () => {
     const [conMenos] = pasos('menos-memoria');
-    if (conMenos?.c0 == null) throw new Error('falta el paso');
-    const entre = total(bolitas({ va: BLOQUES / 2 })) / total(bolitas(conMenos.c0));
+    if (conMenos === undefined) throw new Error('falta el paso');
+    const entre = esperanEn(REPOSO) / esperanEn(conMenos);
     expect(entre).toBeGreaterThan(4);
     expect(entre).toBeLessThan(6);
     expect(SOLO_DOS).toHaveLength(TRAMO.length / 5);
@@ -204,11 +205,12 @@ describe('si se fuera la luz', () => {
 
   it('de la memoria no queda nada, y con la copia y lo que hay detrás de la señal vuelve a estar todo', () => {
     const [sinLuz, laCopia, conElRegistro, , otraVez] = pasos('se-va-la-luz');
-    if (sinLuz === undefined || laCopia?.c0 == null || conElRegistro?.c0 == null || otraVez === undefined)
+    if (sinLuz === undefined || laCopia === undefined || conElRegistro === undefined || otraVez === undefined)
       throw new Error('faltan pasos');
     const enLaMemoria = solidosDe(sinLuz).filter(({ pieza }) => pieza?.startsWith('memoria') ?? false);
     expect(enLaMemoria.map(({ id }) => id)).toEqual(['memoria', 'c0', 'c0/rotulo']);
-    expect(total(bolitas(conElRegistro.c0)) - total(bolitas(laCopia.c0))).toBe(DESDE_EL_PUNTO);
+    expect(esperanEn(sinLuz)).toBe(0);
+    expect(esperanEn(conElRegistro) - esperanEn(laCopia)).toBe(DESDE_EL_PUNTO);
     expect(enFila(conElRegistro, 'registro/filas')).toBe(DESDE_EL_PUNTO);
     expect(otraVez.va).toBe(REPOSO.va);
     expect(otraVez.c0).toEqual(REPOSO.c0);
@@ -237,7 +239,7 @@ describe('las cifras que se leen', () => {
 
   it.each([
     ['las hojas de C₁', enElLibro(hojas)],
-    ['los bloques de C₁', `${enElLibro(hojas / HOJAS)}`],
+    ['los bloques de C₁', enElLibro(hojas / HOJAS)],
     ['lo que dura una vuelta', `${enElLibro(enUnaVuelta / POR_SEGUNDO / 3600, 1)} horas`],
     ['las filas que esperan', enElLibro(enUnaVuelta / 2)],
     ['lo que ocupa C₀', `${enElLibro((enUnaVuelta / 2) * (FILA / 1e6))} MB`],

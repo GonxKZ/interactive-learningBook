@@ -316,9 +316,9 @@ const DE_FILA = { puntero: 1.35, letra: CUERPO } as const satisfies Readonly<Rec
 const DE_CABECERA = 1.72;
 /** En una ficha, la letra es tan grande como deje el renglón más largo. */
 const cuerpoQueCabe = (renglones: readonly string[], ancho: number, comoMucho: number): number =>
-  Math.min(comoMucho, ancho / (0.6 * Math.max(1, ...renglones.map((texto) => texto.length))));
+  Math.min(comoMucho, ancho / (0.5 * Math.max(1, ...renglones.map((texto) => texto.length))));
 /** Las columnas del tablero: el rótulo y los cuatro pasos. Cada una mide lo que pide su nombre. */
-const ANCHOS = [7.4, 8, 7.2, 9, 11.6] as const;
+const ANCHOS = [7.4, 8, 6.9, 9.8, 11.1] as const;
 const LARGO = ANCHOS.reduce((suma, ancho) => suma + ancho, 0);
 const IZQUIERDA = -27.1;
 const DERECHA = IZQUIERDA + LARGO;
@@ -433,7 +433,7 @@ function conversion(fila: Fila, { haciendo }: Estado): readonly Solido[] {
             ...SUBE,
             luz: suya !== undefined && cual >= 0 && cual === puestas.length - 1 ? 1 : 0,
             impresos: renglones.map((texto, j, todos) =>
-              letra(texto, cuerpo, [0, (j - (todos.length - 1) / 2) * 1.5]),
+              letra(texto, cuerpo, [0, 0.12 + (j - (todos.length - 1) / 2) * 1.5]),
             ),
           },
         ),

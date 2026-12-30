@@ -1,74 +1,52 @@
 /**
  * Un tablero con una columna por posición. En ella está escrito su número en binario, de abajo arriba: el bit del 1, el del
- * 2, el del 4… Encima, una tabla por casilla. Cada una va en el renglón de su último uno, empieza en su columna y se
- * alarga hacia la izquierda tantos números como valga ese uno.
+ * 2, el del 4… Encima, una tabla por casilla, con lo que guarda. Cada una va en el renglón de su último uno, acaba en su
+ * columna y se alarga hacia la izquierda tantos números como valga ese uno.
  *
- * Por eso, para sumar hasta una columna, basta con mirar los unos que tiene: a la izquierda de cada uno está, pegada, la
- * tabla que hace falta. Un marco que corre, como el de una regla de cálculo, dice qué posición se está mirando.
+ * Por eso, para sumar hasta una columna, basta con mirar los unos que tiene: en el renglón de cada uno, la primera tabla
+ * que hay hacia la izquierda es la que hace falta. Un marco que corre, como el de una regla de cálculo, dice qué posición
+ * se está mirando, y en la tira de delante está lo que se pide y lo que se lleva.
  */
-import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { atril, caja, conCamara, letra, pasosDe } from '#dominio/montaje/formas.ts';
-import type { Mas } from '#dominio/montaje/formas.ts';
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { anchoDeLetra } from '#dominio/montaje/camara.ts';
+import { atril, caja, conCamara, letra } from '#dominio/montaje/formas.ts';
+import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { BITS, CUANTAS, hasta, REPOSO, tramoDe, ultimoUno } from './casos.ts';
+import type { Estado } from './casos.ts';
 
-const CUANTAS = 16;
-const BITS = 5;
-const TODAS = Array.from({ length: CUANTAS }, (_, i) => i + 1);
+export { estadoDelPaso, REPOSO } from './casos.ts';
+
+/** Las posiciones, con la 0, que no tiene casilla. */
+const COLUMNAS = hasta(CUANTAS, 0);
+const LOS_BITS = hasta(BITS - 1, 0);
 
 /** En qué renglón está el último uno, contando desde el del 1. */
-const ultimoDe = (posicion: number): number => Math.log2(posicion & -posicion);
+const ultimoDe = (posicion: number): number => Math.log2(ultimoUno(posicion));
 const tieneUno = (posicion: number, bit: number): boolean => (posicion & (1 << bit)) !== 0;
-
-export interface Estado {
-  /** La posición que rodea el marco. */
-  readonly mira: number;
-  /** Lo que se enciende, por el `id` del sólido. */
-  readonly luces: readonly string[];
-}
-
-const tablas = (...cuales: readonly number[]): readonly string[] =>
-  cuales.map((cual) => `tabla-${String(cual)}`);
-const unos = (posicion: number, ...bits: readonly number[]): readonly string[] =>
-  bits.map((bit) => `uno-${String(posicion)}-${String(bit)}`);
-const elUltimo = (posicion: number): readonly string[] => unos(posicion, ultimoDe(posicion));
-const numeros = (hasta: number, desde = 1): readonly string[] =>
-  TODAS.filter((uno) => uno >= desde && uno <= hasta).map((uno) => `numero-${String(uno)}`);
-
-export const REPOSO: Estado = { mira: 13, luces: [] };
-const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  'sumar-trece': [
-    { mira: 13, luces: unos(13, 0, 2, 3) },
-    { mira: 13, luces: [...elUltimo(13), ...tablas(13)] },
-    { mira: 12, luces: [...elUltimo(12), ...tablas(13, 12)] },
-    { mira: 8, luces: [...elUltimo(8), ...tablas(13, 12, 8), ...numeros(13)] },
-  ],
-  'cambiar-el-cinco': [
-    { mira: 5, luces: numeros(5, 5) },
-    { mira: 5, luces: [...numeros(5, 5), ...elUltimo(5), ...tablas(5)] },
-    { mira: 6, luces: [...numeros(5, 5), ...elUltimo(6), ...tablas(5, 6)] },
-    { mira: 8, luces: [...numeros(5, 5), ...elUltimo(8), ...tablas(5, 6, 8)] },
-    { mira: 16, luces: [...numeros(5, 5), ...elUltimo(16), ...tablas(5, 6, 8, 16)] },
-  ],
-};
-export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 /* ---- Las medidas ---- */
 
-const PASO = 2.2;
+const PASO = 2.25;
 /** Lo que se deja a la izquierda para escribir lo que vale cada renglón. */
-const MARGEN = 2.4;
-const LARGO = CUANTAS * PASO;
-const xDe = (posicion: number): number => MARGEN / 2 + (posicion - (CUANTAS + 1) / 2) * PASO;
+const MARGEN = 2.7;
+const LARGO = COLUMNAS.length * PASO + MARGEN;
+const xDe = (posicion: number): number => MARGEN / 2 + (posicion - CUANTAS / 2) * PASO;
 
 const TABLERO = 0.35;
-const { giro, punto } = atril([0, 0, 7]);
-/** Desde el borde de delante, cuesta arriba. En cada renglón, los bits van debajo de las tablas. */
-const NUMERO = { sube: 1.1, fondo: 1.5 } as const;
-const RENGLON = { primero: 2.75, paso: 2.95, tabla: 1.3, bit: 1.3 } as const;
+const { giro, punto } = atril([0, 0, 8]);
+/** Lo que sube cada cosa desde el borde de delante. En cada renglón, los bits van debajo de las tablas. */
+const TIRA = { sube: 1.15, fondo: 2.2, cuerpo: 1.8 } as const;
+const DELANTE = 2.45;
+const SITIO = 3.6;
+const NUMERO = { sube: 5.35, fondo: 1.6 } as const;
+const RENGLON = { primero: 7.05, paso: 2.95, tabla: 1.3, bit: 1.3 } as const;
 const subeDelBit = (bit: number): number => RENGLON.primero + bit * RENGLON.paso;
 const subeDeLaTabla = (bit: number): number => subeDelBit(bit) + (RENGLON.bit + RENGLON.tabla) / 2 + 0.16;
-const FONDO = subeDeLaTabla(BITS - 1) + RENGLON.tabla / 2 + 0.3;
-const GRUESO = { tabla: 0.4, uno: 0.14 } as const;
+const DETRAS = subeDeLaTabla(BITS - 1) + RENGLON.tabla / 2 + 0.45;
+const GRUESO = { tabla: 0.3, chapa: 0.1, uno: 0.14, numero: 0.14, marco: 0.12 } as const;
+/** Las tablas no tocan el tablero. El marco corre por debajo de ellas, y así no pisa ninguna letra. */
+const HUECO = GRUESO.marco + 0.03;
+/** Lo que se levantan las casillas que ya se han cogido. */
+const COGIDA = 0.25;
 
 /** Desde dónde se mira, en grados. */
 const MIRADA = { grados: -8, altura: 40 } as const;
@@ -80,44 +58,51 @@ function hacia(cuanto: number): V3 {
 }
 
 const luzDe = ({ luces }: Estado, id: string): number => (luces.includes(id) ? 1 : 0);
+/** Con el signo menos de verdad, que es más ancho que el guion. */
+const enTexto = (numero: number): string => String(numero).replace('-', '−');
 
 /* ---- El tablero y lo que lleva escrito ---- */
 
-const elTablero = (): Solido =>
-  caja('tablero', 'posicion', punto(0, FONDO / 2), [LARGO + MARGEN + 0.5, TABLERO, FONDO], 'carton', {
+const elTablero = (): Solido => {
+  const [enMedio, fondo] = [(DELANTE + DETRAS) / 2, DETRAS - DELANTE];
+  return caja('tablero', 'posicion', punto(0, enMedio), [LARGO + 0.5, TABLERO, fondo], 'carton', {
     giro,
-    impresos: Array.from({ length: BITS }, (_, bit) => bit).flatMap((bit) => {
-      const z = FONDO / 2 - subeDelBit(bit);
-      return [
-        // Lo que vale el renglón.
-        letra(String(2 ** bit), 1.65, [xDe(1) - PASO / 2 - MARGEN / 2, z - 0.55], { letra: 'interfaz' }),
-        ...TODAS.filter((posicion) => !tieneUno(posicion, bit)).map((posicion) =>
-          letra('0', 1.65, [xDe(posicion), z]),
-        ),
-      ];
-    }),
+    impresos: [
+      ...COLUMNAS.map((posicion) =>
+        letra(String(posicion), 1.75, [xDe(posicion), enMedio - SITIO], { letra: 'interfaz' }),
+      ),
+      ...LOS_BITS.flatMap((bit) => {
+        const z = enMedio - subeDelBit(bit);
+        return [
+          // Lo que vale el renglón.
+          letra(String(2 ** bit), 1.75, [xDe(0) - (PASO + MARGEN) / 2, z - 0.55], { letra: 'interfaz' }),
+          ...COLUMNAS.filter((posicion) => !tieneUno(posicion, bit)).map((posicion) =>
+            letra('0', 1.75, [xDe(posicion), z]),
+          ),
+        ];
+      }),
+    ],
   });
+};
 
 /** Los unos, en su ficha. El último de cada número es de cobre. */
 const losUnos = (estado: Estado): readonly Solido[] =>
-  TODAS.flatMap((posicion) =>
-    Array.from({ length: BITS }, (_, bit) => bit)
-      .filter((bit) => tieneUno(posicion, bit))
-      .map((bit) => {
-        const esElUltimo = bit === ultimoDe(posicion);
-        const id = `uno-${String(posicion)}-${String(bit)}`;
-        return caja(
-          id,
-          esElUltimo ? 'posicion/ultimo-uno' : 'posicion',
-          punto(xDe(posicion), subeDelBit(bit), TABLERO),
-          [1.4, GRUESO.uno, RENGLON.bit],
-          esElUltimo ? 'cobre' : 'papel',
-          {
-            ...{ giro, luz: luzDe(estado, id), impresos: [letra('1', 1.65)] },
-            ...(esElUltimo && { ejemplar: String(posicion) }),
-          },
-        );
-      }),
+  COLUMNAS.flatMap((posicion) =>
+    LOS_BITS.filter((bit) => tieneUno(posicion, bit)).map((bit) => {
+      const esElUltimo = bit === ultimoDe(posicion);
+      const id = `uno-${String(posicion)}-${String(bit)}`;
+      return caja(
+        id,
+        esElUltimo ? 'posicion/ultimo-uno' : 'posicion',
+        punto(xDe(posicion), subeDelBit(bit), TABLERO),
+        [1.4, GRUESO.uno, RENGLON.bit],
+        esElUltimo ? 'cobre' : 'papel',
+        {
+          ...{ giro, luz: luzDe(estado, id), impresos: [letra('1', 1.75)] },
+          ...(esElUltimo && { ejemplar: String(posicion) }),
+        },
+      );
+    }),
   );
 
 /* ---- Lo que va encima ---- */
@@ -129,79 +114,122 @@ const PIEZAS: Readonly<Record<number, string>> = {
   16: 'casillas/dieciseis',
 };
 
-/** Una por casilla, tan larga como lo que suma. */
-const lasTablas = (estado: Estado): readonly Solido[] =>
-  TODAS.map((posicion) => {
-    const bit = ultimoDe(posicion);
-    const larga = 2 ** bit;
-    const desde = posicion - larga + 1;
-    const id = `tabla-${String(posicion)}`;
-    const enMedio = (desde + posicion) / 2;
-    return caja(
-      id,
-      PIEZAS[posicion] ?? (bit === 0 ? 'casillas/impares' : 'casillas'),
-      punto(xDe(enMedio), subeDeLaTabla(bit), TABLERO),
-      [larga * PASO - 0.16, GRUESO.tabla, RENGLON.tabla],
-      'papel',
-      {
-        giro,
-        ejemplar: String(posicion),
-        luz: luzDe(estado, id),
-        impresos: [
-          letra(String(posicion), 1.4, [(posicion - enMedio) * PASO, 0]),
-          // En las cortas no cabe, y se ve por dónde van. A la izquierda, el marco no pasa nunca por encima.
-          ...(larga < 4
-            ? []
-            : [
-                letra(`${String(desde)} a ${String(posicion)}`, 1.4, [(desde + 1 - enMedio) * PASO, 0], {
-                  letra: 'interfaz',
-                }),
-              ]),
-        ],
-        aparte: hacia(0.7 + 0.1 * bit),
-      },
-    );
-  });
+/** La chapa en la que va escrito lo que guarda, en la última columna de su tabla. Es del mismo metal que los números. */
+const laChapa = (tabla: Solido, en: V3, guarda: number): Solido => ({
+  ...caja(
+    `suma-${tabla.id}`,
+    tabla.pieza ?? null,
+    en,
+    [PASO - 0.4, GRUESO.chapa, RENGLON.tabla - 0.2],
+    'aluminio',
+    { giro, luz: tabla.luz ?? 0, impresos: [letra(enTexto(guarda), 1.6)] },
+  ),
+  ...(tabla.ejemplar !== undefined && { ejemplar: tabla.ejemplar }),
+  ...(tabla.aparte !== undefined && { aparte: tabla.aparte }),
+});
 
+/** Una tabla por casilla, tan larga como lo que suma. La suma va en su columna. */
+function unaTabla(estado: Estado, posicion: number, guarda: number): readonly Solido[] {
+  const bit = ultimoDe(posicion);
+  const [desde = posicion, larga] = [tramoDe(posicion)[0], 2 ** bit];
+  const id = `tabla-${String(posicion)}`;
+  const enMedio = (desde + posicion) / 2;
+  const alto = TABLERO + HUECO + (estado.cogidas.includes(posicion) ? COGIDA : 0);
+  const tabla = caja(
+    id,
+    PIEZAS[posicion] ?? (bit === 0 ? 'casillas/impares' : 'casillas'),
+    punto(xDe(enMedio), subeDeLaTabla(bit), alto),
+    [larga * PASO - 0.16, GRUESO.tabla, RENGLON.tabla],
+    'papel',
+    {
+      ...{ giro, ejemplar: String(posicion), luz: luzDe(estado, id), aparte: hacia(0.7 + 0.1 * bit) },
+      // Cada palabra en una columna, y así el marco no pisa ninguna. En las cortas no caben, y se ve por dónde van.
+      impresos: (larga < 4 ? [] : [String(desde), 'a', String(posicion)]).map((palabra, i) =>
+        letra(palabra, 1.5, [(desde + i - enMedio) * PASO, 0], { letra: 'interfaz' }),
+      ),
+    },
+  );
+  return [tabla, laChapa(tabla, punto(xDe(posicion), subeDeLaTabla(bit), alto + GRUESO.tabla), guarda)];
+}
+
+/** En la 0 no se escribe nunca. Si a alguien se le ocurre, no tiene renglón y va en el de abajo. */
+function laCero(estado: Estado): readonly Solido[] {
+  if (estado.enLaCero === null) return [];
+  const [sube, alto] = [subeDeLaTabla(0), TABLERO + HUECO + COGIDA];
+  const tabla = caja(
+    'tabla-0',
+    'casillas',
+    punto(xDe(0), sube, alto),
+    [PASO - 0.16, GRUESO.tabla, RENGLON.tabla],
+    'papel',
+    { giro, luz: luzDe(estado, 'tabla-0') },
+  );
+  return [tabla, laChapa(tabla, punto(xDe(0), sube, alto + GRUESO.tabla), estado.enLaCero)];
+}
+
+const lasTablas = (estado: Estado): readonly Solido[] => [
+  ...estado.guarda.flatMap((guarda, i) => unaTabla(estado, i + 1, guarda)),
+  ...laCero(estado),
+];
+
+/** Una placa por cada vez que se ha contado. */
 const losNumeros = (estado: Estado): readonly Solido[] =>
-  TODAS.map((posicion) => {
+  estado.numeros.map((numero, i) => {
+    const posicion = i + 1;
     const id = `numero-${String(posicion)}`;
+    const placas = Math.max(1, estado.veces[posicion] ?? 1);
     return caja(
       id,
       'numeros',
       punto(xDe(posicion), NUMERO.sube, TABLERO),
-      [PASO - 0.3, 0.12, NUMERO.fondo],
+      [PASO - 0.3, GRUESO.numero + 0.5 * (placas - 1), NUMERO.fondo],
       'aluminio',
-      { giro, ejemplar: String(posicion), luz: luzDe(estado, id), impresos: [letra(String(posicion), 1.5)] },
+      {
+        ...{ giro, ejemplar: String(posicion), luz: luzDe(estado, id) },
+        impresos: numero === null ? [] : [letra(enTexto(numero), 1.6)],
+      },
     );
   });
 
-/** Cuatro listones alrededor de una columna. Corren por encima de todo lo demás. */
+/** Cuatro listones alrededor de una columna. Corren por entre las letras. */
 function elMarco({ mira }: Estado): readonly Solido[] {
-  const [x, encima] = [xDe(mira), TABLERO + GRUESO.tabla + 0.08];
-  const [desde, hasta] = [NUMERO.sube - NUMERO.fondo / 2 - 0.12, FONDO - 0.12];
-  const mas: Mas = { giro, aparte: hacia(1.5) };
+  const [x, desde, hastaDonde] = [xDe(mira), DELANTE + 0.2, DETRAS - 0.2];
   const liston = (lado: string, en: V3, mide: V3): Solido =>
-    caja(`marco-${lado}`, 'posicion', en, mide, 'oro', mas);
+    caja(`marco-${lado}`, 'cuenta', en, mide, 'oro', { giro });
   return [
     ...[-1, 1].map((lado) =>
-      liston(lado < 0 ? 'izquierda' : 'derecha', punto(x + (lado * PASO) / 2, (desde + hasta) / 2, encima), [
-        0.16,
-        0.25,
-        hasta - desde,
-      ]),
+      liston(
+        lado < 0 ? 'izquierda' : 'derecha',
+        punto(x + (lado * PASO) / 2, (desde + hastaDonde) / 2, TABLERO),
+        [0.2, GRUESO.marco, hastaDonde - desde],
+      ),
     ),
-    ...[desde, hasta].map((sube, cual) =>
-      liston(cual === 0 ? 'delante' : 'detras', punto(x, sube, encima), [PASO + 0.16, 0.25, 0.2]),
+    ...[desde, hastaDonde].map((sube, cual) =>
+      liston(cual === 0 ? 'delante' : 'detras', punto(x, sube, TABLERO), [PASO + 0.2, GRUESO.marco, 0.2]),
     ),
   ];
 }
+
+/** Un renglón que empieza siempre en el mismo sitio, mida lo que mida. La letra ocupa siete décimas del sitio que se le guarda. */
+const desdeAhi = (texto: string, x: number, mas: Pick<Impreso, 'letra'> = {}): Impreso =>
+  letra(texto, TIRA.cuerpo, [x + 0.35 * anchoDeLetra(texto, TIRA.cuerpo), 0], mas);
+
+/** Lo que se pide, a la izquierda, y lo que se lleva. Está delante del tablero, y es tan larga como él. */
+const laTira = (estado: Estado): Solido =>
+  caja('cuenta', 'cuenta', punto(0, TIRA.sube), [LARGO + 0.5, TABLERO, TIRA.fondo], 'papel', {
+    giro,
+    impresos: [
+      desdeAhi(estado.pide, 1.1 - LARGO / 2, { letra: 'interfaz' }),
+      ...(estado.cuenta === '' ? [] : [desdeAhi(estado.cuenta, 14 - LARGO / 2)]),
+    ],
+  });
 
 const solidosDe = (estado: Estado): readonly Solido[] => [
   elTablero(),
   ...losUnos(estado),
   ...lasTablas(estado),
   ...losNumeros(estado),
+  laTira(estado),
   ...elMarco(estado),
 ];
 

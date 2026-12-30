@@ -65,6 +65,17 @@
     display: none;
   }
 
+  /*
+   * A otros les falta poco y tienen sitio: esos se agrandan hasta los 9 píxeles, y nunca más de una quinta parte. `--entero`
+   * es la anchura, en píxeles, desde la que se leen tal como son. Un navegador que no sabe dividir dos medidas los deja como
+   * están.
+   */
+  @supports (font-size: calc(1px * tan(atan2(1px, 1cqi)))) {
+    .estampa .crece {
+      font-size: calc(860px * clamp(1, tan(atan2(var(--entero) * 1px, 100cqi)), 1.2));
+    }
+  }
+
   @container estampa (inline-size >= 260px) {
     .estampa [data-desde='260'] {
       display: inline;

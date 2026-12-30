@@ -9,8 +9,10 @@
  */
 import { estaDentro } from '#dominio/grabado/geometria.ts';
 import type { Punto } from '#dominio/grabado/geometria.ts';
+import { aCuanto } from '#dominio/grabado/letra.ts';
 import { fileteDe } from '#dominio/libro/encuadre.ts';
-import { LEGIBLE, letraMinimaEn, SE_QUITA } from '#dominio/libro/legible.ts';
+import { LEGIBLE, letraMinimaEn, SE_QUITA, topeDe } from '#dominio/libro/legible.ts';
+import type { Letrero, Topes } from '#dominio/libro/legible.ts';
 import { letrasALaVista } from '#dominio/libro/letras-a-la-vista.ts';
 import {
   anclasDe,
@@ -435,6 +437,14 @@ class Levantable {
     return caso === null ? (this.guion ?? undefined) : (this.conOtros.get(caso) ?? this.guion?.casos[caso]);
   }
 
+  /**
+   * Lo que puede crecer cada letrero. Con los números que ha puesto quien lee, nada: lo que cabe se ha mirado con los del
+   * libro.
+   */
+  private get topes(): Topes | undefined {
+    return this.conOtros.has(this.sitio?.caso ?? '') ? undefined : this.guion?.topes;
+  }
+
   private paradaDe(sitio: Sitio | null): Parada | undefined {
     return sitio === null ? undefined : this.caminoDe(sitio)[sitio.parada];
   }
@@ -619,6 +629,7 @@ class Levantable {
     const escena = motor.montar(marco, conPoses(montada, this.poses), {
       margen: MARGEN,
       ...(puntos !== null && { puntos }),
+      crece: (solido, cual) => topeDe(this.topes, solido, cual),
     });
     escena.fijar({ levanta: 0, materia: 0, despiece: 0 });
     const { offsetWidth, offsetHeight } = this.estampa;
@@ -830,11 +841,13 @@ class Levantable {
     const clave = [nivel, this.avance, despiece, ...mirada.ojo, ...senales].join();
     if (this.visto.clave === clave) return this.visto;
     const solidos = niveles(montada)[nivel]?.solidos ?? [];
+    const comoSeEnsena = (mide: number, { solido, cual }: Letrero): number | null =>
+      aCuanto(mide, topeDe(this.topes, solido, cual), SE_QUITA);
     let letras: readonly Suelto[] | null = null;
     this.visto = {
       clave,
       bultos: bultosDe(solidos, despiece, mirada),
-      letras: () => (letras ??= letrasALaVista(solidos, despiece, mirada, SE_QUITA)),
+      letras: () => (letras ??= letrasALaVista(solidos, despiece, mirada, comoSeEnsena)),
     };
     return this.visto;
   }

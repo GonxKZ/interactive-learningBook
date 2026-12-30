@@ -7,7 +7,14 @@
  *
  * Cada color sale ya como se verá en pantalla. Así una línea de tinta pesa lo mismo que la que pinta el navegador.
  */
-import { CRUCE, EMPUJE, LUZ_CON_HUECO, PARTE_DE_LETRA, TINTE_DE_LA_LUZ } from '#dominio/grabado/letra.ts';
+import {
+  CRUCE,
+  EMPUJE,
+  LEGIBLE,
+  LUZ_CON_HUECO,
+  PARTE_DE_LETRA,
+  TINTE_DE_LA_LUZ,
+} from '#dominio/grabado/letra.ts';
 import { CONTORNO, PASO_MINIMO, TONO_DE_CRUCE, TONO_MAXIMO } from '#dominio/grabado/rayado.ts';
 import { MATERIALES } from '#dominio/montaje/montaje.ts';
 import { POR_NIVEL } from './nivel.ts';
@@ -559,7 +566,7 @@ ${CONTRASTES}
 layout(location=0) in vec3 a_en; layout(location=1) in vec2 a_uv; layout(location=2) in vec4 a_aparte; layout(location=3) in vec4 a_pieza;   // cuál es, con qué tinta va, de qué cuerpo es y cuánta luz lleva
 layout(location=4) in vec4 a_rotulo;   // desde el centro del texto, y medio texto: en altos de letra
 layout(location=5) in vec3 a_centro; layout(location=6) in vec3 a_lado; layout(location=7) in vec3 a_alto;   // en medio del texto, y de ahí a su derecha y a su borde de arriba
-layout(location=8) in float a_memoria; uniform sampler2D u_tintas;   // dónde se guarda con qué tinta va
+layout(location=8) in vec4 a_memoria; uniform sampler2D u_tintas;   // dónde se guarda con qué tinta va, lo que puede crecer y hasta dónde llega entonces su hueco
 layout(location=9) in mat3x4 a_borde;   // dónde están los textos del borde de su grupo, de dos en dos: a la derecha, en medios textos, y hacia arriba, en medias letras
 uniform mat4 u_vp; uniform vec4 u_nivel; uniform vec4 u_encaje; uniform vec2 u_despiece; uniform sampler2D u_piezas; uniform vec3 u_centro; uniform vec3 u_haciaLuz; uniform vec4 u_desde;
 uniform vec4 u_legible;   // lo que mide el lienzo en la página, la letra más pequeña que se enseña y si se mueve la cámara
@@ -584,34 +591,40 @@ ${NUMERO_DE_CUERPO}
 vec3 girar(vec3 v, vec4 q){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 vec3 visto(vec3 p){ return girar(p, u_encaje) * u_nivel.w + u_nivel.xyz; }
 vec3 enLaImagen(vec3 p){ vec4 q = u_vp * vec4(visto(p), 1.); return q.xyz / max(q.w, 1e-6) * .5 + .5; }
-/* Lo que mide un renglón tal como se ve. El que queda detrás de quien mira no cuenta. */
+/* Lo que mide un renglón tal como se ve. El que tiene un lado detrás de quien mira no cuenta. */
 float altoEn(vec3 centro){
-  if((u_vp * vec4(visto(centro), 1.)).w <= 0.) return 1e9;
-  vec2 ancho = (enLaImagen(centro + a_lado) - enLaImagen(centro - a_lado)).xy * u_legible.xy; vec2 alto = (enLaImagen(centro + a_alto) - enLaImagen(centro - a_alto)).xy * u_legible.xy;
+  vec4 a = u_vp * vec4(visto(centro - a_lado), 1.), b = u_vp * vec4(visto(centro + a_lado), 1.), c = u_vp * vec4(visto(centro - a_alto), 1.), d = u_vp * vec4(visto(centro + a_alto), 1.);
+  if(min(min(a.w, b.w), min(c.w, d.w)) <= 0.) return 1e9;
+  vec2 ancho = (b.xy / b.w - a.xy / a.w) * .5 * u_legible.xy, alto = (d.xy / d.w - c.xy / c.w) * .5 * u_legible.xy;
   return abs(ancho.x * alto.y - ancho.y * alto.x) / max(length(ancho), 1e-6);
 }
-/* Cuánto se enseña un texto, por lo que mide el más pequeño de los renglones que se leen con él. Es la cuenta de altoDeLetra. */
-float seLee(vec3 centro){
+/* Lo que mide la letra del más pequeño de los renglones que se leen a la vez que un texto. Es la cuenta de altoDeLetra. */
+float loQueMide(vec3 centro){
   float mide = 1e9;
   for(int i = 0; i < 3; i++){
     vec4 dos = a_borde[i];
     mide = min(mide, min(altoEn(centro + a_lado * dos.x + a_alto * dos.y), altoEn(centro + a_lado * dos.z + a_alto * dos.w)));
   }
-  mide *= ${PARTE_DE_LETRA};
-  // Con la cámara quieta, está o no está, como en la estampa. En movimiento, entre 9 píxeles y 8 y medio se va apagando.
-  float desde = u_legible.z * (1. - .055 * u_legible.w) - .01; return clamp((mide - desde) / (u_legible.z - desde), 0., 1.);
+  return mide * ${PARTE_DE_LETRA};
 }
+/* Cuánto se enseña un texto con la letra así de grande. Con la cámara quieta, está o no está, como en la estampa. En
+   movimiento, entre 9 píxeles y 8 y medio se va apagando. */
+float seLee(float mide){ float desde = u_legible.z * (1. - .055 * u_legible.w) - .01; return clamp((mide - desde) / (u_legible.z - desde), 0., 1.); }
 void main(){
   float t = clamp(u_despiece.x * u_despiece.y - a_aparte.w, 0., 1.); int pieza = int(a_pieza.x);
-  vec3 lleva = a_aparte.xyz * t * t * (3. - 2. * t) + texelFetch(u_piezas, ivec2(pieza, 1), 0).xyz; v_rel = visto(a_en + lleva);
-  vec3 enMedio = enLaImagen(a_centro + lleva), aLoAncho = enLaImagen(a_centro + a_lado + lleva) - enMedio, aLoAlto = enLaImagen(a_centro + a_alto + lleva) - enMedio;
-  v_uv = a_uv; v_tinta = a_pieza.y; v_rotulo = a_rotulo.xy; v_medio = a_rotulo.zw; vec2 marcas = texelFetch(u_piezas, ivec2(pieza, 0), 0).xy; v_resalte = marcas.x;
+  vec3 lleva = a_aparte.xyz * t * t * (3. - 2. * t) + texelFetch(u_piezas, ivec2(pieza, 1), 0).xyz;
+  // Al que se queda corto se le agranda lo que le falta, si tiene sitio. Es la cuenta de aCuanto.
+  float mide = loQueMide(a_centro + lleva), crece = clamp(${LEGIBLE.toFixed(1)} / max(mide, 1e-3), 1., a_memoria.y); v_medio = a_rotulo.zw * crece;
+  v_rotulo = a_pieza.y > ${DEBAJO - 0.5} ? sign(a_rotulo.xy) * min(abs(a_rotulo.xy) + v_medio - a_rotulo.zw, a_memoria.zw) : a_rotulo.xy * crece;
+  vec2 corre = v_rotulo - a_rotulo.xy; v_rel = visto(a_en + a_lado * corre.x * 2. * length(a_alto) / length(a_lado) + a_alto * corre.y * 2. + lleva);
+  vec3 enMedio = enLaImagen(a_centro + lleva), aLoAncho = (enLaImagen(a_centro + a_lado + lleva) - enMedio) * crece, aLoAlto = (enLaImagen(a_centro + a_alto + lleva) - enMedio) * crece;
+  v_uv = a_uv; v_tinta = a_pieza.y; vec2 marcas = texelFetch(u_piezas, ivec2(pieza, 0), 0).xy; v_resalte = marcas.x;
   v_fase = u_desde.w > 0. ? clamp(length(v_rel - u_desde.xyz) / u_desde.w, 0., 1.) : .5 - .5 * clamp(dot(v_rel - u_centro, u_haciaLuz) / .3, -1., 1.);
   v_cuerpo = numeroDe(uint(a_pieza.z + .5)); v_luz = a_pieza.w * (1. - marcas.y);
-  v_seLee = seLee(a_centro + lleva);
+  v_seLee = seLee(mide * a_memoria.y);
   // Del revés no se lee: es la cara de atrás de una hoja.
   bool seVe = v_seLee > 0. && aLoAncho.x * aLoAlto.y > aLoAncho.y * aLoAlto.x;
-  ivec2 memoria = ivec2(int(a_memoria) % ${LADO_DE_LAS_TINTAS}, int(a_memoria) / ${LADO_DE_LAS_TINTAS}); vec2 tinta = texelFetch(u_tintas, memoria, 0).rg;
+  ivec2 memoria = ivec2(int(a_memoria.x) % ${LADO_DE_LAS_TINTAS}, int(a_memoria.x) / ${LADO_DE_LAS_TINTAS}); vec2 tinta = texelFetch(u_tintas, memoria, 0).rg;
 #ifdef TINTAS
   v_enMedio = enMedio; v_aLoAncho = aLoAncho; v_aLoAlto = aLoAlto; v_antes = tinta.r; gl_PointSize = 1.;
   // Un punto por texto: basta con el primero de sus seis vértices.

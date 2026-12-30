@@ -20,6 +20,18 @@ export const TINTE_DE_LA_LUZ = 0.92;
 /** Lo que mide la letra que se ve. Es lo que tiene que llegar a 9 píxeles. */
 export const tamanoDeLetra = (cuerpo: number): number => cuerpo * PARTE_DE_LETRA;
 
+/** Lo que mide de alto, en píxeles de la pantalla, la letra más pequeña que se puede leer. */
+export const LEGIBLE = 9;
+/** Lo que se agranda como mucho un letrero que se queda corto. */
+export const TOPE = 1.2;
+
+/**
+ * Cuántas veces su tamaño se enseña una letra que se ve de `mide` píxeles, o `null` si no se enseña. A la que se queda corta
+ * por poco se le agranda lo que le falta para leerse, hasta su tope. Al acercarse a ella nunca se ve menor, ni da un salto.
+ */
+export const aCuanto = (mide: number, tope: number, minima = LEGIBLE): number | null =>
+  mide * tope < minima ? null : Math.min(tope, Math.max(1, LEGIBLE / mide));
+
 type Tema = 'claro' | 'oscuro';
 
 /** Con cuánta luz se lee mejor la letra contraria a la del tema. Vale para los ocho volúmenes: cambia el tono, no la claridad. */

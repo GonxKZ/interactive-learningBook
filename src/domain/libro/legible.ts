@@ -8,14 +8,15 @@
 import type { IdPieza } from '../compartido/identificadores.ts';
 import { cuerposDe } from '../grabado/cuerpos.ts';
 import type { Punto } from '../grabado/geometria.ts';
+import type { Anchuras } from '../grabado/grabar.ts';
+import { LEGIBLE, TOPE } from '../grabado/letra.ts';
 import { altoDeLosRenglones } from '../grabado/renglones.ts';
 import { por, punto, resta, suma } from '../montaje/algebra.ts';
 import { anchoDeLetra } from '../montaje/camara.ts';
 import type { Impreso, Pose, Solido, V3 } from '../montaje/montaje.ts';
 import type { Mirada } from './llamadas.ts';
 
-/** Lo que mide de alto, en píxeles de la pantalla, la letra más pequeña que se puede leer. */
-export const LEGIBLE = 9;
+export { LEGIBLE } from '../grabado/letra.ts';
 /** Un letrero que ya se lee se quita por debajo de esto. Es lo mismo, sin que lo decida un redondeo. */
 export const SE_QUITA = LEGIBLE * 0.99;
 
@@ -28,18 +29,17 @@ export const ESCALONES: readonly number[] = [
   1450, 1600,
 ];
 
-/** A partir de qué anchura de la estampa se lee una letra de tantos puntos. */
-export function desdeQueAncho(papel: number): (alto: number) => number | null {
-  return (alto) => {
-    const falta = (LEGIBLE * papel) / alto;
-    if (falta <= (ESCALONES[0] ?? 0)) return 0;
-    return ESCALONES.find((escalon) => escalon >= falta) ?? null;
+/** Con qué anchuras de una estampa de tantos puntos se ve una letra, por lo que mide y por lo que puede crecer. */
+export function enQueAnchuras(papel: number): (alto: number, tope?: number) => Anchuras | null {
+  const [primera = 0] = ESCALONES;
+  return (alto, tope = 1) => {
+    const entero = (LEGIBLE * papel) / alto;
+    const falta = entero / tope;
+    const desde = falta <= primera ? 0 : ESCALONES.find((escalon) => escalon >= falta);
+    if (desde === undefined) return null;
+    return { desde, entero, crece: Math.max(1, entero / Math.max(desde, primera)) };
   };
 }
-
-/** Lo que mide, en puntos de la estampa, el letrero más pequeño que llega a verse, si como mucho se enseña así de ancha. */
-export const menorQueSeImprime = (papel: number, hasta: number): number =>
-  (LEGIBLE * papel) / (ESCALONES.findLast((escalon) => escalon <= hasta) ?? hasta);
 
 /**
  * Lo que mide el letrero más pequeño que enseña una estampa de esa anchura, en píxeles. Va de `LEGIBLE` a un poco más:
@@ -48,9 +48,28 @@ export const menorQueSeImprime = (papel: number, hasta: number): number =>
 export const letraMinimaEn = (anchura: number): number =>
   (LEGIBLE * anchura) / (ESCALONES.findLast((escalon) => escalon <= anchura) ?? anchura);
 
+/**
+ * Lo que puede crecer cada letrero de una lámina sin salirse de su cara ni pisar nada: por el nombre de su sólido, un número
+ * por texto. Los que no están pueden crecer hasta el tope. Lo calcula `crecer.ts` al construir el libro.
+ */
+export type Topes = Readonly<Record<string, readonly number[]>>;
+
+/** Lo que puede crecer el texto número `cual` de un sólido. Si los de su lámina no se han calculado, nada. */
+export const topeDe = (topes: Topes | undefined, solido: string, cual: number): number =>
+  topes === undefined ? 1 : (topes[solido]?.[cual] ?? TOPE);
+
+/** Los textos de un sólido, en el orden en el que se cuentan. */
+export const impresosDe = (solido: Solido): readonly Impreso[] => [
+  ...(solido.impresos ?? []),
+  ...((solido.forma === 'hoja' ? solido.hoja.impresos : undefined) ?? []),
+];
+
 /** Un texto impreso en una pieza, en su sitio del montaje. */
 export interface Letrero {
   readonly pieza: IdPieza | undefined;
+  /** En qué sólido está, y cuál de los suyos es. */
+  readonly solido: string;
+  readonly cual: number;
   readonly texto: string;
   readonly letra: Impreso['letra'];
   readonly centro: V3;
@@ -62,27 +81,28 @@ export interface Letrero {
   readonly extremos: readonly V3[];
 }
 
-const tieneLetra = (solido: Solido): boolean =>
-  (solido.impresos ?? []).length > 0 || (solido.forma === 'hoja' && (solido.hoja.impresos ?? []).length > 0);
-
 /** Todo lo que hay escrito en unos sólidos, juntos o separados. */
 export const letrerosDe = (
   solidos: readonly Solido[],
   como: 'juntas' | 'separadas' = 'juntas',
 ): readonly Letrero[] =>
-  solidos.filter(tieneLetra).flatMap((solido) => {
-    const { aparte, pieza } = solido;
+  solidos.flatMap((solido) => {
+    const suyos = impresosDe(solido);
+    if (suyos.length === 0) return [];
+    const { aparte, pieza, id } = solido;
     const puesto =
       como === 'juntas' || aparte === undefined ? solido : { ...solido, en: suma(solido.en, aparte) };
     return cuerposDe(puesto).flatMap(({ letras }) =>
       letras
         .filter(({ impreso }) => impreso.texto.trim() !== '')
-        .map(({ impreso: { texto, letra }, centro, derecha, abajo, normal, extremos }) => ({
+        .map(({ impreso, centro, derecha, abajo, normal, extremos }) => ({
           pieza,
-          texto,
-          letra,
+          solido: id,
+          cual: suyos.indexOf(impreso),
+          texto: impreso.texto,
+          letra: impreso.letra,
           centro,
-          derecha: por(derecha, anchoDeLetra(texto, 1) / 2),
+          derecha: por(derecha, anchoDeLetra(impreso.texto, 1) / 2),
           abajo: por(abajo, 0.5),
           normal,
           extremos,

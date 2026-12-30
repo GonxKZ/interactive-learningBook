@@ -7,7 +7,7 @@
  * cabe en unas docenas de trazos.
  */
 import { LUZ } from '../montaje/camara.ts';
-import type { Montaje, V3 } from '../montaje/montaje.ts';
+import type { Impreso, Montaje, Solido, V3 } from '../montaje/montaje.ts';
 import { partir } from './convexos.ts';
 import type { Convexo } from './convexos.ts';
 import type { Cara, Cuerpo, Letra, Redondo } from './cuerpos.ts';
@@ -379,6 +379,8 @@ const enTexto = (texto: string): string =>
 
 /** Lo que ocupa hacia dentro el borde de una pieza, en puntos. */
 const BORDE = 0.7;
+/** De la mitad del renglón a la línea en la que se apoya la letra. Va en letras: si una se agranda, la línea baja con ella. */
+const APOYO = `${(LINEA_BASE / tamanoDeLetra(1)).toFixed(4)}em`;
 
 interface ComoSeImprime {
   readonly caras: readonly Cara[];
@@ -386,7 +388,9 @@ interface ComoSeImprime {
   readonly ventanas: readonly (readonly Punto[])[] | null;
   /** La que lleva la pieza. */
   readonly luz: number;
-  readonly desdeQueAncho: OpcionesDeEstampa['desdeQueAncho'] | undefined;
+  readonly solido: Solido;
+  readonly enQueAnchuras: OpcionesDeEstampa['enQueAnchuras'] | undefined;
+  readonly topeDe: OpcionesDeEstampa['topeDe'] | undefined;
 }
 
 /**
@@ -394,7 +398,11 @@ interface ComoSeImprime {
  * pieza encendida cambia de color para que se lea, también la de acento, que sería del color de la pieza. El trazo es el
  * hueco que deja en el rayado, más estrecho si al lado está el borde de la pieza.
  */
-function letrero(c: Camara, letra: Letra, { caras, ventanas, luz, desdeQueAncho }: ComoSeImprime): string {
+function letrero(
+  c: Camara,
+  letra: Letra,
+  { caras, ventanas, luz, solido, enQueAnchuras, topeDe }: ComoSeImprime,
+): string {
   const { impreso, centro, derecha, abajo, normal, extremos } = letra;
   if (punto(normal, mas(c.ojo, centro, -1)) <= 0) return '';
   const [o, x, z] = [
@@ -409,9 +417,13 @@ function letrero(c: Camara, letra: Letra, { caras, ventanas, luz, desdeQueAncho 
   if (aLoAncho < 3) return '';
   const medio = mas([0, 0, 0], abajo, 0.5);
   const ver = (p: V3): Punto | null => (estaDelante(c, p) ? proyectar(c, p) : null);
-  const desde = desdeQueAncho?.(altoDeLosRenglones(ver, { extremos, derecha, medio }));
-  if (desde === null) return '';
-  const siCabe = desde === undefined || desde === 0 ? '' : ` data-desde="${desde}"`;
+  const seVe = enQueAnchuras?.(
+    altoDeLosRenglones(ver, { extremos, derecha, medio }),
+    topeDe?.(solido, impreso) ?? 1,
+  );
+  if (seVe === null) return '';
+  const { desde, entero, crece } = seVe ?? { desde: 0, entero: 0, crece: 1 };
+  const siCabe = desde === 0 ? '' : ` data-desde="${desde}"`;
   const { tinta = 'tinta' } = impreso;
   const deSuLuz = luz > 0 && (tinta === 'tinta' || (tinta === 'acento' && luz > LUZ_CON_HUECO));
   const clases = [
@@ -419,14 +431,27 @@ function letrero(c: Camara, letra: Letra, { caras, ventanas, luz, desdeQueAncho 
     // No `codigo` a secas, que es la clase de los programas del libro y les pone su tamaño de letra.
     impreso.letra === 'codigo' ? 'de-codigo' : '',
     tinta === 'acento' && deSuLuz ? '' : (impreso.tinta ?? ''),
+    crece > 1 ? 'crece' : '',
   ]
     .filter(Boolean)
     .join(' ');
   const relleno = deSuLuz ? `fill:${colorDeLetraEnCss(luz)};` : '';
-  const hueco = huecoDe(letra, caras, BORDE / Math.max(1, Math.min(aLoAncho, aLoAlto)));
+  // Con la letra tan grande como llega a verse. Así, a ninguna anchura pisa el borde.
+  const hueco = huecoDe(letra, caras, BORDE / Math.max(1, Math.min(aLoAncho, aLoAlto)), crece);
   const justo = hueco < HUECO ? `;stroke-width:${Math.round(hueco * 100 * DECIMAS)}` : '';
-  const color = ` style="${relleno}stroke:${colorDelHuecoEnCss(luz, tinta)}${justo}"`;
-  return `<text class="${clases}"${siCabe}${color} transform="matrix(${m.join(' ')} ${decima(o[0])} ${decima(o[1])})" font-size="${decima(tamanoDeLetra(100))}" dy="${decima(LINEA_BASE * 100)}" text-anchor="middle">${enTexto(impreso.texto)}</text>`;
+  const hastaDonde = crece > 1 ? `;--entero:${Math.ceil(entero)}` : '';
+  const estilo = ` style="${relleno}stroke:${colorDelHuecoEnCss(luz, tinta)}${justo}${hastaDonde}"`;
+  return `<text class="${clases}"${siCabe}${estilo} transform="matrix(${m.join(' ')} ${decima(o[0])} ${decima(o[1])})" font-size="${decima(tamanoDeLetra(100))}" dy="${APOYO}" text-anchor="middle">${enTexto(impreso.texto)}</text>`;
+}
+
+/** Con qué anchuras de la estampa, en píxeles, se ve un letrero, y con cuáles más grande de lo que es. */
+export interface Anchuras {
+  /** Se ve desde esta. Con 0, desde cualquiera. */
+  readonly desde: number;
+  /** Desde esta se lee tal como es. Hasta llegar a ella se agranda lo que le falta. */
+  readonly entero: number;
+  /** Cuántas veces su tamaño se ve en la más estrecha, que es donde más se agranda. */
+  readonly crece: number;
 }
 
 export interface OpcionesDeEstampa {
@@ -434,13 +459,18 @@ export interface OpcionesDeEstampa {
   readonly alto: number;
   readonly titulo: string;
   /**
-   * De lo que mide la letra de un letrero, en puntos de la estampa, a qué anchura en píxeles tiene que verse ella para que
-   * se lea: 0, a cualquiera; `null`, a ninguna, y no se imprime. Si falta, se imprimen todos.
+   * Con qué anchuras se ve un letrero, por lo que mide su letra, en puntos de la estampa, y por lo que puede crecer. Con
+   * `null`, con ninguna, y no se imprime. Si falta, se imprimen todos.
    */
-  readonly desdeQueAncho?: (alto: number) => number | null;
+  readonly enQueAnchuras?: (alto: number, tope: number) => Anchuras | null;
+  /** Lo que puede crecer cada letrero. Si falta, ninguno crece. */
+  readonly topeDe?: (solido: Solido, impreso: Impreso) => number;
 }
 
-export function grabar(montaje: Montaje, { ancho, alto, titulo, desdeQueAncho }: OpcionesDeEstampa): Estampa {
+export function grabar(
+  montaje: Montaje,
+  { ancho, alto, titulo, enQueAnchuras, topeDe }: OpcionesDeEstampa,
+): Estampa {
   const c = camaraDeEstampa(montaje.pose, ancho, alto);
   const puntosPorUnidad = (en: V3): number => {
     const [a, b] = [proyectar(c, en), proyectar(c, mas(en, c.delMontaje.ejes.derecha))];
@@ -562,7 +592,7 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo, desdeQueAncho }:
           enAnillos,
         );
       }
-      const como = { caras: cuerpo.caras, ventanas, luz: luzPropia, desdeQueAncho };
+      const como = { caras: cuerpo.caras, ventanas, luz: luzPropia, solido, enQueAnchuras, topeDe };
       letras.push(...cuerpo.letras.map((letra) => letrero(c, letra, como)));
     }
     for (const d of [...aristas.values(), ...manojos.values()]) trazos += d.length;

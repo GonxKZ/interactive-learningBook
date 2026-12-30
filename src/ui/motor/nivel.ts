@@ -79,7 +79,12 @@ export interface Vivo {
 export interface Impresa {
   readonly letrero: Letrero;
   readonly vivo: Vivo;
+  /** Cuántas veces su tamaño puede llegar a medir, si con eso se lee. */
+  readonly tope: number;
 }
+
+/** Lo que puede crecer el texto número `cual` de un sólido. Los de su hoja van detrás de los de su cara de arriba. */
+export type LoQueCrece = (solido: string, cual: number) => number;
 
 export interface MallaArmada {
   readonly vao: WebGLVertexArrayObject;
@@ -266,10 +271,12 @@ export class NivelVivo {
   private readonly taller: Taller;
   /** Cuántos sólidos se reservan para los niveles de fuera. */
   private readonly deFuera: number;
+  private readonly crece: LoQueCrece;
 
-  constructor(taller: Taller, montaje: Montaje, cual = 0) {
+  constructor(taller: Taller, montaje: Montaje, cual = 0, crece: LoQueCrece = () => 1) {
     this.taller = taller;
     this.deFuera = cual * POR_NIVEL;
+    this.crece = crece;
     this.montaje = montaje;
     this.poner(montaje, true);
   }
@@ -617,11 +624,13 @@ export class NivelVivo {
       const v = (i: number): number => ahora[i] ?? 0;
       const q = cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]);
       const en: V3 = [v(EN), v(EN + 1), v(EN + 2)];
-      for (const letrero of vivo.propio?.letreros ?? []) {
+      const { impresos = NINGUNO } = solido;
+      for (const [i, letrero] of (vivo.propio?.letreros ?? []).entries()) {
         const [a, b, c, d] = letrero.esquinas;
         const mover = (p: V3): V3 => suma(en, girar(por(p, v(PRESENCIA)), q));
         salida.push({
           vivo,
+          tope: this.crece(solido.id, impresos.length + i),
           letrero: {
             impreso: letrero.impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],
@@ -631,12 +640,13 @@ export class NivelVivo {
         });
       }
       const arriba = v(SEMI + 1) * 2 * v(PRESENCIA);
-      const hastaDonde = alcancesDe(solido.impresos ?? NINGUNO);
-      for (const [i, impreso] of (solido.impresos ?? NINGUNO).entries()) {
+      const hastaDonde = alcancesDe(impresos);
+      for (const [i, impreso] of impresos.entries()) {
         const [a, b, c, d] = esquinasDeImpreso(impreso, arriba);
         const mover = (p: V3): V3 => suma(en, girar(p, q));
         salida.push({
           vivo,
+          tope: this.crece(solido.id, i),
           letrero: {
             impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],

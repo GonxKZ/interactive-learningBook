@@ -12,6 +12,7 @@ import { camaraDeEstampa } from '../grabado/geometria.ts';
 import { niveles } from '../montaje/montaje.ts';
 import type { Montaje, Pose, Solido, V3 } from '../montaje/montaje.ts';
 import type { Plano } from './con-su-montaje.ts';
+import { topesDe } from './crecer.ts';
 import { conPasoAdelante, encuadrar, PASO_ADELANTE } from './encuadre.ts';
 import type { Hueco } from './encuadre.ts';
 import type { MontajeLeido } from '../montaje/contrato.ts';
@@ -201,6 +202,11 @@ export function planoDe(
 ): Plano {
   const { ascendientes, descendientes } = parentesco(piezas);
   const pisos = pisosDe(enReposo);
+  const topes = topesDe([
+    enReposo,
+    ...recorridos.flatMap(({ id, pasos }) => pasos.map((_, paso) => enElPaso(id, paso))),
+    ...(alMirar === undefined ? [] : piezas.map(({ id }) => alMirar(id))),
+  ]);
   const [fuera] = pisos;
   if (fuera === undefined) throw new Error('Un montaje tiene al menos un nivel');
   const todo = fuera.entero.juntas;
@@ -530,7 +536,8 @@ export function planoDe(
   const nombradasEn = (tamano: Tamano): ReadonlySet<IdPieza> => {
     const { cuantos, suplentes, letras } = NOMBRES[tamano];
     const cortas = dibujadas.filter((id) => Array.from(nombreDe(id)).length <= letras);
-    const nombrar = nombradorDe(enReposo.solidos, poseCorta(reposo[tamano]), tamano, nombreDe);
+    const dibujado = { solidos: enReposo.solidos, pose: poseCorta(reposo[tamano]), topes };
+    const nombrar = nombradorDe(dibujado, tamano, nombreDe);
     /** De unas cuantas, las que no tienen un sitio limpio si se escriben todas. */
     const sinSitio = (cuales: readonly IdPieza[]): readonly IdPieza[] => {
       const limpios = new Set(
@@ -565,6 +572,7 @@ export function planoDe(
       return { ...parada, enLaEstampa: enUna && enOtra ? 'siempre' : enUna ? 'a-lo-ancho' : 'en-estrecho' };
     }),
     casos: Object.fromEntries(recorridos.map((recorrido) => [recorrido.id, casoDe(recorrido)])),
+    topes,
   };
 }
 

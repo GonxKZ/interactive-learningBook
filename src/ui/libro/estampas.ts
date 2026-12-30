@@ -2,7 +2,7 @@
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import { grabar } from '#dominio/grabado/grabar.ts';
 import { nombresDeLaEstampa, PAPELES } from '#dominio/libro/estampas.ts';
-import { desdeQueAncho } from '#dominio/libro/legible.ts';
+import { enQueAnchuras, impresosDe, topeDe } from '#dominio/libro/legible.ts';
 import type { Tamano } from '#dominio/libro/estampas.ts';
 import type { Llamada } from '#dominio/libro/llamadas.ts';
 import { conPoses } from '#dominio/libro/recorrido.ts';
@@ -28,7 +28,8 @@ export function estampasDe({ titulo, piezas }: Lamina, guion: Guion): readonly E
     const { svg, sombra } = grabar(conPoses(guion.montajeEn(0), [guion.reposo[como]]), {
       ancho,
       alto,
-      desdeQueAncho: desdeQueAncho(ancho),
+      enQueAnchuras: enQueAnchuras(ancho),
+      topeDe: (solido, impreso) => topeDe(guion.topes, solido.id, impresosDe(solido).indexOf(impreso)),
       titulo: `${enLlano(titulo)}. ${enLlano(piezas[0]?.queEs ?? '')}`,
     });
     return { como, svg, sombra, llamadas: nombresDeLaEstampa(guion, como, nombreDe) };

@@ -11,7 +11,7 @@ import { suma } from '../montaje/algebra.ts';
 import type { Puestos } from '../montaje/contrato.ts';
 import type { Montaje, Pose, V3 } from '../montaje/montaje.ts';
 import { desdeDondeSeLee, LEGIBLE } from './legible.ts';
-import type { Acercarse } from './legible.ts';
+import type { Acercarse, Topes } from './legible.ts';
 import { alLevantar, alPosar, DURACION_AL_LEVANTAR, DURACION_AL_POSAR } from './levantamiento.ts';
 import type { Mandos } from './levantamiento.ts';
 
@@ -182,6 +182,8 @@ export interface Guion extends Trazado {
   readonly casos: Readonly<Record<string, Trazado>>;
   /** De los casos en los que quien lee puede cambiar los números, quien los cuenta con otros. */
   readonly contar?: Readonly<Record<string, (con: Puestos) => ConOtrosNumeros>>;
+  /** Lo que puede crecer cada letrero que se queda corto. Si falta, ninguno crece. */
+  readonly topes?: Topes;
 }
 
 /** Un caso contado con los números que ha puesto quien lee. */

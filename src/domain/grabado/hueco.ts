@@ -54,8 +54,11 @@ function delRectangulo(
   return Math.min(deFuera(a), deFuera(b), ...esquinas.map((p) => alSegmento(p, a, b)));
 }
 
-/** El ancho del trazo que hace de hueco, en cuerpos. `linea` es lo que ocupa el borde hacia dentro, en cuerpos. */
-export function huecoDe(letra: Letra, caras: readonly Cara[], linea: number): number {
+/**
+ * El ancho del trazo que hace de hueco, en cuerpos. `linea` es lo que ocupa el borde hacia dentro, también en cuerpos, y
+ * `veces`, cuántas veces su tamaño se enseña la letra.
+ */
+export function huecoDe(letra: Letra, caras: readonly Cara[], linea: number, veces = 1): number {
   const { impreso, centro, derecha, abajo, normal } = letra;
   const [cuerpo2, medio] = [punto(derecha, derecha), (Array.from(impreso.texto).length * AVANCE) / 2];
   const baja = CON_RABO.test(impreso.texto) ? CUELGA : BAJA;
@@ -75,7 +78,9 @@ export function huecoDe(letra: Letra, caras: readonly Cara[], linea: number): nu
         suyos ?? esquinas.map((a, i) => [a, esquinas[(i + 1) % esquinas.length] ?? a] as const),
     );
   const libre = Math.min(
-    ...bordes.map(([a, b]) => delRectangulo([-medio, -SUBE, medio, baja], visto(a), visto(b))),
+    ...bordes.map(([a, b]) =>
+      delRectangulo([-medio * veces, -SUBE * veces, medio * veces, baja * veces], visto(a), visto(b)),
+    ),
   );
   return Math.min(HUECO, 2 * Math.max(0, libre - linea));
 }

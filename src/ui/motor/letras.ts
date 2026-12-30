@@ -27,8 +27,11 @@ const ALTO_MINIMO = 8;
  * difumina la letra donde le hace falta un halo.
  */
 const HUECO = 24;
-/** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, su derecha y su alto, dónde se guarda su tinta y los textos del borde de su grupo, de dos en dos. */
-const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3, 1, 4, 4, 4] as const;
+/**
+ * Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, su derecha y su alto,
+ * dónde se guarda su tinta con lo que puede crecer, y los textos del borde de su grupo, de dos en dos.
+ */
+const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3, 4, 4, 4, 4] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
 const VERTICES = [0, 1, 2, 0, 2, 3] as const;
 /** Dónde está un renglón en la lámina, lo que se le guarda a lo ancho y lo que ocupa de verdad. */
@@ -213,7 +216,7 @@ export class Letras {
   }
 
   /** Las cuatro esquinas de un texto. `debajo` es su hueco en el rayado: algo mayor, sin salirse de la cara. */
-  private cuadroDe({ vivo, letrero }: Impresa, debajo: boolean, memoria: number): Cuadro {
+  private cuadroDe({ vivo, letrero, tope }: Impresa, debajo: boolean, memoria: number): Cuadro {
     const { texto, cuerpo, tinta = 'tinta', letra = 'interfaz' } = letrero.impreso;
     const [x, y, ancho, medido] = this.imprimir(texto, letra);
     const medio = anchoDeLetra(texto, cuerpo) / cuerpo / 2;
@@ -238,6 +241,9 @@ export class Letras {
       ...por(resta(alLado, origen), 0.5),
       ...por(resta(encima, origen), 0.5),
     ];
+    /** Hasta dónde llega el hueco si la letra crece: como mucho, al borde de la cara. */
+    const limite = (lejos: number, sobra: number, mide: number): number =>
+      letrero.sobra === undefined ? lejos * tope : Math.max(lejos, sobra / cuerpo + mide);
     const esquina = (a: number, b: number): readonly number[] => {
       const [s, t] = [a / medio / 2 + 0.5, b + 0.5];
       return [
@@ -251,6 +257,9 @@ export class Letras {
         0.5,
         ...entero,
         memoria,
+        tope,
+        limite(Math.abs(a), a < 0 ? izquierda : derecha, medio),
+        limite(Math.abs(b), b < 0 ? abajo : arriba, 0.5),
         ...borde,
       ];
     };

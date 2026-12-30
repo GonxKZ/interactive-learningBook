@@ -2,8 +2,10 @@
 import type { IdPieza } from '../compartido/identificadores.ts';
 import { camaraDeEstampa } from '../grabado/geometria.ts';
 import type { Pose, Solido } from '../montaje/montaje.ts';
-import { menorQueSeImprime } from './legible.ts';
+import { enQueAnchuras, topeDe } from './legible.ts';
+import type { Topes } from './legible.ts';
 import { letrasALaVista } from './letras-a-la-vista.ts';
+import type { ComoSeEnsena } from './letras-a-la-vista.ts';
 import { anclasDe, bultosDe, colocadorDe, fueraDe, miradaDe, sueltosDe } from './llamadas.ts';
 import type { Llamada, Pagina, Pedido } from './llamadas.ts';
 import type { Guion } from './recorrido.ts';
@@ -34,19 +36,34 @@ export const medidaDelNombre = (nombre: string, letra: number): { ancho: number;
   alto: letra * RENGLON,
 });
 
+/** Los letreros que llegan a verse en una estampa, tan grandes como lleguen a verse. */
+function losQueSeImprimen({ ancho, hasta }: Papel, topes: Topes | undefined): ComoSeEnsena {
+  const anchuras = enQueAnchuras(ancho);
+  return (mide, { solido, cual }) => {
+    const seVe = anchuras(mide, topeDe(topes, solido, cual));
+    return seVe === null || seVe.desde > hasta ? null : seVe.crece;
+  };
+}
+
+/** Lo que hay dibujado en una estampa. */
+export interface Dibujado {
+  readonly solidos: readonly Solido[];
+  readonly pose: Pose;
+  readonly topes?: Topes | undefined;
+}
+
 /**
  * Pone nombres en una estampa. Lo que hay dibujado, que no depende de cuáles sean, se mira una sola vez: al elegirlos se
  * prueba varias veces.
  */
 export function nombradorDe(
-  solidos: readonly Solido[],
-  pose: Pose,
+  { solidos, pose, topes }: Dibujado,
   tamano: Tamano,
   nombreDe: (pieza: IdPieza) => string,
 ): (piezas: readonly IdPieza[]) => readonly Llamada[] {
   const papel = PAPELES[tamano];
   const mirada = miradaDe(camaraDeEstampa(pose, papel.ancho, papel.alto));
-  const letras = letrasALaVista(solidos, 0, mirada, menorQueSeImprime(papel.ancho, papel.hasta));
+  const letras = letrasALaVista(solidos, 0, mirada, losQueSeImprimen(papel, topes));
   const colocar = colocadorDe(bultosDe(solidos, 0, mirada), papel, sueltosDe(solidos, 0, mirada), letras);
   const seLibra = fueraDe(letras, papel.punto);
   const vistos = new Map<IdPieza, Pedido>();
@@ -66,11 +83,12 @@ const SOLO_EN = { ancho: 'a-lo-ancho', estrecho: 'en-estrecho' } as const;
 
 /** Los nombres que lleva una estampa, cada uno en su sitio. */
 export function nombresDeLaEstampa(
-  { paradas, reposo, montajeEn }: Guion,
+  { paradas, reposo, montajeEn, topes }: Guion,
   tamano: Tamano,
   nombreDe: (pieza: IdPieza) => string,
 ): readonly Llamada[] {
-  const nombrar = nombradorDe(montajeEn(0).solidos, reposo[tamano], tamano, nombreDe);
+  const { solidos } = montajeEn(0);
+  const nombrar = nombradorDe({ solidos, pose: reposo[tamano], topes }, tamano, nombreDe);
   return nombrar(
     paradas.flatMap(({ pieza, enLaEstampa }) =>
       enLaEstampa === 'siempre' || enLaEstampa === SOLO_EN[tamano] ? [pieza] : [],

@@ -31,7 +31,7 @@ import type { Fase } from '#dominio/montaje/faltar.ts';
 import { niveles as nivelesDe } from '#dominio/montaje/montaje.ts';
 import type { Corta, Corte, Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { NivelVivo } from './nivel.ts';
-import type { Taller, Vivo } from './nivel.ts';
+import type { LoQueCrece, Taller, Vivo } from './nivel.ts';
 import { SENAL_DESDE, SENAL_HASTA } from './sombreadores.ts';
 
 /** Imágenes que se suman en reposo, cada una con la luz desde un sitio. */
@@ -102,6 +102,8 @@ export interface OpcionesDeEscena {
    * del grabado miden y se separan como en ella. Sin ellos, un punto es un píxel de la página.
    */
   readonly puntos?: number;
+  /** Lo que puede crecer cada letrero que se queda corto. Si falta, ninguno crece. */
+  readonly crece?: LoQueCrece;
 }
 
 interface Movil {
@@ -280,6 +282,7 @@ export class Escena {
   private readonly taller: Taller;
   readonly margen: number | 'ventana';
   private readonly puntos: number | null;
+  private readonly crece: LoQueCrece | undefined;
   /** Lo que mide la letra más pequeña que se enseña, en píxeles de la página. */
   letraMinima = 0;
   /**
@@ -304,13 +307,14 @@ export class Escena {
     motor: Pintor,
     figura: HTMLElement,
     montaje: Montaje,
-    { margen = 0.3, puntos }: OpcionesDeEscena,
+    { margen = 0.3, puntos, crece }: OpcionesDeEscena,
   ) {
     this.motor = motor;
     this.figura = figura;
     this.entero = montaje;
     this.margen = margen;
     this.puntos = puntos ?? null;
+    this.crece = crece;
     this.taller = {
       gl: motor.gl,
       // Se piden al armar algo: al levantar la escena puede que aún no estén.
@@ -835,7 +839,7 @@ export class Escena {
     const camino = nivelesDe(montaje);
     camino.forEach((m, k) => {
       const nivel = this.niveles[k];
-      if (nivel === undefined) this.niveles[k] = new NivelVivo(this.taller, m, k);
+      if (nivel === undefined) this.niveles[k] = new NivelVivo(this.taller, m, k, this.crece);
       else if (nivel.montaje !== m) nivel.poner(m, deGolpe);
       const pose = enLista(m.pose);
       const suyo = (this.porNivel[k] ??= {

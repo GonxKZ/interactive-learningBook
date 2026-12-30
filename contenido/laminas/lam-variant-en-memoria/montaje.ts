@@ -103,8 +103,8 @@ const GRADAS: readonly Solido[] = GUARDADOS.flatMap(({ cual, escrito, alternativ
       tono: -0.2 + turno * 0.12,
       // Lo que lleva cada ficha está también escrito debajo, para que se pueda leer cuando la ficha ya ha bajado.
       impresos: [
-        ...bytes.map((texto, i) => letra(texto, 1.42, [enX(i), 0])),
-        letra(String(alternativa), 1.42, [enX(INDICE), 0]),
+        ...bytes.map((texto, i) => letra(texto, 1.5, [enX(i), 0])),
+        letra(String(alternativa), 1.5, [enX(INDICE), 0]),
       ],
       aparte,
       turno: 0,

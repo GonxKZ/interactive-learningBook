@@ -61,7 +61,7 @@ const xDelCodigo = (forma: Forma): number => CAMINOS[forma].x - (forma === 'enum
  * en algunas pantallas se leerían unas sí y otras no. Con esta, o se leen todas o no se lee ninguna hasta que uno se
  * acerca.
  */
-const cuerpoEn = (z: number): number => 1.11 - 0.026 * (z + 2.65);
+const cuerpoEn = (z: number): number => 1.11 - 0.0295 * (z + 2.65);
 const SUELO = 0.12;
 const GRUESO = 0.5;
 const luzDe = ({ luces }: Estado, ...nombres: readonly string[]): number =>
@@ -288,8 +288,8 @@ const llevaCuenta = ({ sigue }: Estado, forma: Forma): boolean => sigue === unde
 function cuenta(id: string, pieza: IdPieza, [x, y, z]: V3, renglones: readonly string[], mas: Mas): Solido {
   const inclinada = renglones.length > 1;
   // Las del fondo, más grandes, para que las tres del `switch` se lean a la vez.
-  const cuerpo = (inclinada ? 0.9 : 1.27) * Math.min(1.18, 1 + 0.03 * Math.max(0, -4 - z));
-  const hondo = (renglones.length * 1.25 + 0.35) * cuerpo;
+  const cuerpo = (inclinada ? 0.9 : 1.3) * Math.min(1.2, 1 + 0.03 * Math.max(0, -4 - z));
+  const hondo = (renglones.length * 1.25 + 0.25) * cuerpo;
   const plana = caja(id, pieza, [x, y, z], [CODIGO.ancho - 0.3, 0.15, hondo], 'papel', {
     impresos: renglones.map((uno, i) =>
       letra(uno, cuerpo, [0, (i - (renglones.length - 1) / 2) * 1.25 * cuerpo]),

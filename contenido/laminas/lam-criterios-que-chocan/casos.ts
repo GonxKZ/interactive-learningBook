@@ -257,7 +257,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       mira: TRADUCCION,
       con: SEGURIDAD,
       sube: { [TRADUCCION]: SOLO_LO_QUE_CAMBIA },
-      baja: { [SEGURIDAD]: ['solo ve', 'un archivo'] },
+      baja: { [SEGURIDAD]: ['ve solo', 'un trozo'] },
     },
     {
       mira: SEGURIDAD,

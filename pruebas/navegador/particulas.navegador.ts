@@ -507,6 +507,20 @@ test.describe('cómo se ve', () => {
       .toBeGreaterThan(6);
   });
 
+  test('partida en varias páginas, anda en la del dibujo aunque empiece mucho antes', async ({ page }) => {
+    await abrir(page, { ancho: 390, props: { memoria: false } });
+    await page.addStyleTag({
+      content: `main { columns: 358px; column-gap: 32px; column-fill: auto; block-size: 420px; overflow: hidden }
+        figcaption, .hojas { break-after: column }`,
+    });
+    const caja = page.locator('.caja');
+    await caja.scrollIntoViewIfNeeded();
+    await expect(page.locator('figcaption')).not.toBeInViewport();
+    await caja.focus();
+    await page.keyboard.press('Space');
+    await expect.poll(() => paso(page)).toBeGreaterThan(5);
+  });
+
   for (const sinGuion of [true, false]) {
     test(`dos cajas en la misma página no se quitan los mandos, ${sinGuion ? 'sin' : 'con'} JavaScript`, async ({
       page,

@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/indireccion",
+  "titulo": "Señalar una cuenta o copiarla",
+  "archivos": [
+    "primero.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuántas veces se multiplica",
+      "orden": "python3 primero.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "señalando la cuenta"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

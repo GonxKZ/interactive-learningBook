@@ -63,7 +63,7 @@ describe('el montaje de los modos del procesador', () => {
 });
 
 describe('la pared', () => {
-  it('tiene 256 puertas, contando las tres que se abren', () => {
+  it('tiene 256 puertas, contando las cuatro que se abren', () => {
     const { solidos } = montaje(REPOSO);
     const cuantas = solidos
       .filter(({ id }) => id.startsWith('puertas-de-'))
@@ -71,27 +71,48 @@ describe('la pared', () => {
         const [x, y, z] = copias?.cuantas ?? [1, 1, 1];
         return x * y * z - (copias?.menos === undefined ? 0 : 1);
       });
-    const sueltas = solidos.filter(({ id }) => /^puerta-(?:13|14|reloj)$/u.test(id));
+    const sueltas = solidos.filter(({ id }) => /^puerta-(?:8|13|14|reloj)$/u.test(id));
     expect(cuantas.reduce((total, una) => total + una, 0) + sueltas.length).toBe(256);
   });
 
-  it('la 13 y la 14 van seguidas en la fila de Intel, y la del reloj está en otra', () => {
-    const [trece, catorce, reloj] = (['13', '14', 'reloj'] as const).map(huecoDe);
+  it('cada fallo tiene la suya en la fila de Intel, contando desde el 0, y la del reloj está en otra', () => {
+    const [ocho, trece, catorce, reloj] = (['8', '13', '14', 'reloj'] as const).map(huecoDe);
+    expect(ocho?.base).toBe(catorce?.base);
     expect(trece?.base).toBe(catorce?.base);
     expect(reloj?.base).toBeLessThan(trece?.base ?? 0);
     const primeras = buscar(REPOSO, 'puertas-de-fallos');
     const paso = primeras.copias?.paso[0] ?? 0;
+    expect(ocho?.x).toBeCloseTo(primeras.en[0] + 8 * paso);
     expect(trece?.x).toBeCloseTo(primeras.en[0] + 13 * paso);
     expect(catorce?.x).toBeCloseTo(primeras.en[0] + 14 * paso);
   });
 
   it('solo se abre la puerta por la que se entra, y con `syscall` ninguna', () => {
     const abiertas = (estado: Estado): readonly string[] =>
-      ['13', '14', 'reloj'].filter((cual) => (buscar(estado, `puerta-${cual}`).giro?.[1] ?? 0) !== 0);
+      ['8', '13', '14', 'reloj'].filter((cual) => (buscar(estado, `puerta-${cual}`).giro?.[1] ?? 0) !== 0);
     expect(abiertas(en('tropezar', 3))).toEqual(['13']);
     expect(abiertas(en('colarse', 3))).toEqual(['14']);
     expect(abiertas(en('interrumpir', 2))).toEqual(['reloj']);
     for (const paso of [1, 2, 3, 4, 5]) expect(abiertas(en('pedir', paso))).toEqual([]);
+    for (const paso of [1, 2, 3, 4]) expect(abiertas(en('volver', paso))).toEqual([]);
+    for (const paso of [1, 2, 3, 4, 5]) expect(abiertas(en('sin-tabla', paso))).toEqual([]);
+  });
+
+  it('llamar con `int` a la 14 no la abre: se mira su nivel y se abre la 13', () => {
+    const abiertas = [1, 2, 3, 4].map((paso) => en('llamar-con-int', paso).puerta);
+    expect(abiertas).toEqual([null, null, null, '13']);
+    const nivel = (paso: number): number => alto(buscar(en('llamar-con-int', paso), 'quien-llama'));
+    expect(nivel(3)).toBeGreaterThan(nivel(2));
+  });
+
+  it('con una tabla que no mide nada, el hilo de `IDTR` no llega a la pared', () => {
+    const llega = (estado: Estado): boolean => {
+      const suyo = buscar(estado, 'de-idtr-a-la-tabla');
+      return suyo.forma === 'hilo' && Math.abs(suyo.hasta[1] - suyo.en[1]) > 1;
+    };
+    expect(llega(REPOSO)).toBe(true);
+    for (const paso of [1, 2, 3, 4]) expect(llega(en('sin-tabla', paso))).toBe(false);
+    expect(buscar(en('sin-tabla', 2), 'lo-que-dice-idtr').impresos?.[0]?.texto).toBe('tabla · 0');
   });
 });
 
@@ -147,16 +168,10 @@ describe('lo que se guarda del programa', () => {
       expect(buscar(dentro, copia).en[0]).toBe(buscar(dentro, registro).en[0]);
   });
   it('se apagan las banderas marcadas, y entre ellas la de las interrupciones', () => {
-    const bajas = (estado: Estado): readonly number[] =>
-      Array.from({ length: 8 }, (_, i) => i).filter(
-        (i) => alto(buscar(estado, `bandera-${String(i)}`)) < 0.2,
-      );
     expect(bajas(en('pedir', 3))).toEqual([]);
     const apagadas = bajas(en('pedir', 4));
-    const laDeInterrupciones = Array.from({ length: 8 }, (_, i) => i).find(
-      (i) => buscar(REPOSO, `bandera-${String(i)}`).impresos?.[0]?.texto === 'IF',
-    );
-    expect(apagadas).toContain(laDeInterrupciones);
+    expect(DE_INTERRUPCIONES).toHaveLength(1);
+    expect(apagadas).toEqual(expect.arrayContaining(DE_INTERRUPCIONES));
     const marcas = [0, 1, 2].map((i) => buscar(REPOSO, `marca-${String(i)}`).en[0]);
     expect(apagadas.map((i) => buscar(REPOSO, `bandera-${String(i)}`).en[0])).toEqual(marcas);
   });
@@ -186,4 +201,130 @@ it('la señal cae sobre la instrucción que la ha causado, y el reloj no manda n
     expect(senal.en[0]).toBe(buscar(estado, `instruccion-${estado.instruccion}`).en[0]);
   }
   expect(buscar(en('interrumpir', 5), 'senal').impresos).toEqual([]);
+});
+
+/** Si una caja está entera dentro de otra. El suelo de cada una es su base. */
+const cabeDentro = (una: Solido, otra: Solido): boolean => {
+  if (!('mide' in una) || !('mide' in otra)) return false;
+  const [ancho, alta, fondo] = una.mide;
+  return (
+    Math.abs(una.en[0] - otra.en[0]) + ancho / 2 <= otra.mide[0] / 2 &&
+    Math.abs(una.en[2] - otra.en[2]) + fondo / 2 <= otra.mide[2] / 2 &&
+    una.en[1] >= otra.en[1] &&
+    una.en[1] + alta <= otra.en[1] + otra.mide[1]
+  );
+};
+/** Las banderas que están bajas, por su sitio. */
+const bajas = (estado: Estado): readonly number[] =>
+  Array.from({ length: 8 }, (_, i) => i).filter((i) => alto(buscar(estado, `bandera-${String(i)}`)) < 0.2);
+const DE_INTERRUPCIONES = Array.from({ length: 8 }, (_, i) => i).filter(
+  (i) => buscar(REPOSO, `bandera-${String(i)}`).impresos?.[0]?.texto === 'IF',
+);
+/** Adónde llega el hilo que dice qué pila se está usando. */
+const pilaEnUso = (estado: Estado): V3 => {
+  const suyo = buscar(estado, 'pila-en-uso');
+  if (suyo.forma !== 'hilo') throw new Error('La pila en uso se dice con un hilo');
+  return suyo.hasta;
+};
+
+describe('la vuelta de una petición', () => {
+  it('la pila la cambia el núcleo antes de salir, y el nivel y la dirección, `sysret` a la vez', () => {
+    const antes = en('volver', 1);
+    expect(estaEnElNucleo(pilaEnUso(antes))).toBe(true);
+    const conSuPila = en('volver', 2);
+    expect(estaEnElNucleo(pilaEnUso(conSuPila))).toBe(false);
+    expect(estaEnElNucleo(buscar(conSuPila, 'bola').en)).toBe(true);
+    expect(bajas(conSuPila)).toEqual(expect.arrayContaining(DE_INTERRUPCIONES));
+    const fuera = en('volver', 3);
+    expect(fuera.nivel).toBe(3);
+    expect(estaEnElNucleo(buscar(fuera, 'bola').en)).toBe(false);
+  });
+  it('al acabar no queda nada en los registros ni en la pila, y las banderas son las de antes', () => {
+    const fin = en('volver', 4);
+    expect(bajas(fin)).toEqual([]);
+    expect(buscar(fin, 'valor-de-copia-de-rip').en).toEqual(buscar(REPOSO, 'valor-de-copia-de-rip').en);
+    expect(buscar(fin, 'de-antes-0').en).toEqual(buscar(REPOSO, 'de-antes-0').en);
+  });
+});
+
+it('un fallo que se arregla no manda ninguna señal, y se vuelve a la misma instrucción', () => {
+  const pasos = [1, 2, 3, 4, 5, 6].map((paso) => en('arreglar', paso));
+  for (const estado of pasos) expect(buscar(estado, 'senal').impresos).toEqual([]);
+  const bola = (estado: Estado | undefined): V3 | undefined => estado && buscar(estado, 'bola').en;
+  expect(bola(pasos[4])).toEqual(bola(pasos[0]));
+  expect(estaEnElNucleo(buscar(en('arreglar', 3), 'pagina-del-disco').en)).toBe(false);
+  expect(estaEnElNucleo(buscar(en('arreglar', 4), 'pagina-del-disco').en)).toBe(true);
+});
+
+it('el código de error dice a qué puerta se llamaba: 14 por 8, más 2', () => {
+  const texto = (estado: Estado): string | undefined =>
+    buscar(estado, 'codigo-de-error').impresos?.[0]?.texto;
+  expect(texto(en('llamar-con-int', 4))).toBe('114');
+  expect(texto(en('tropezar', 5))).toBe('error');
+});
+
+describe('un aviso que llega con las interrupciones apagadas', () => {
+  it('no abre su puerta hasta que `IF` vuelve a estar encendida', () => {
+    for (const paso of [1, 2, 3, 4, 5, 6]) {
+      const estado = en('esperar', paso);
+      const apagada = DE_INTERRUPCIONES.every((i) => bajas(estado).includes(i));
+      if (apagada) expect(estado.puerta, `paso ${String(paso)}`).toBeNull();
+    }
+    expect(en('esperar', 2).suenaElReloj).toBe(true);
+    expect(en('esperar', 4).puerta).toBe('reloj');
+  });
+  it('no cambia de pila ni de nivel: lo que se apunta va encima de lo que había', () => {
+    const [antes, despues] = [en('esperar', 4), en('esperar', 5)];
+    expect(antes.nivel).toBe(0);
+    expect(pilaEnUso(despues)).toEqual(pilaEnUso(antes));
+    const yaEstaba = buscar(despues, 'de-antes-0').en;
+    for (const cual of DEL_PROGRAMA) {
+      const { en: sitio } = buscar(despues, `valor-de-${cual}`);
+      expect(sitio[0]).toBe(yaEstaba[0]);
+      expect(sitio[1]).toBeGreaterThan(yaEstaba[1]);
+    }
+  });
+});
+
+describe('la pila del núcleo, llena', () => {
+  it('los cinco valores no caben en sus escalones, que están todos ocupados', () => {
+    const lleno = en('sin-sitio', 3);
+    const ocupados = [0, 1, 2, 3, 4, 5].map((i) => buscar(lleno, `de-antes-${String(i)}`));
+    expect(ocupados.every(({ impresos }) => impresos?.[0]?.texto === 'antes')).toBe(true);
+    const bandeja = buscar(lleno, 'bandeja-de-la-pila');
+    const borde = bandeja.en[2] - ('mide' in bandeja ? bandeja.mide[2] / 2 : 0);
+    for (const cual of DEL_PROGRAMA) expect(buscar(lleno, `valor-de-${cual}`).en[2]).toBeLessThan(borde);
+  });
+  it('por la puerta 8 van a la pila aparte, y la otra se queda como estaba', () => {
+    expect(en('sin-sitio', 4).puerta).toBe('8');
+    const limpia = en('sin-sitio', 5);
+    const x = buscar(limpia, 'escalon-aparte-0').en[0];
+    for (const cual of DEL_PROGRAMA) expect(buscar(limpia, `valor-de-${cual}`).en[0]).toBe(x);
+    expect(pilaEnUso(limpia)[0]).toBe(x);
+    expect(buscar(limpia, 'de-antes-5').impresos?.[0]?.texto).toBe('antes');
+    expect(buscar(limpia, 'que-pila').impresos?.[0]?.texto).toBe('IST 1');
+    expect(buscar(REPOSO, 'que-pila').impresos?.[0]?.texto).toBe('IST 0');
+  });
+});
+
+it('hasta que hay un programa no asoma nada suyo', () => {
+  for (const paso of [1, 2, 3, 4]) {
+    const estado = en('preparar', paso);
+    const terrazas = ['terraza-del-nivel-3', 'terraza-de-los-aparatos'].map((id) => buscar(estado, id));
+    const suyos = montaje(estado).solidos.filter(({ id }) =>
+      /^(?:instruccion|casilla|bandeja-del-programa|pila-del-programa)/u.test(id),
+    );
+    expect(suyos.length).toBeGreaterThan(10);
+    for (const suyo of suyos)
+      expect(
+        terrazas.some((terraza) => cabeDentro(suyo, terraza)),
+        `${suyo.id}, paso ${String(paso)}`,
+      ).toBe(true);
+  }
+});
+
+it('sin tabla no se entra en ninguna rutina, y se acaba donde empieza el arranque', () => {
+  const pasos = [1, 2, 3, 4, 5].map((paso) => en('sin-tabla', paso));
+  expect(pasos.map(({ va }) => va)).not.toContain('rutina');
+  expect(buscar(en('sin-tabla', 5), 'bola').en).toEqual(buscar(en('preparar', 1), 'bola').en);
 });

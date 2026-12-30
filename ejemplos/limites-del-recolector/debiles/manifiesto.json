@@ -3,7 +3,8 @@
   "titulo": "Mapas que sueltan solos",
   "archivos": [
     "Mapa.java",
-    "debil.py"
+    "debil.py",
+    "Claves.java"
   ],
   "pasos": [
     {
@@ -25,6 +26,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "quedan guardadas: 0"
+        }
+      }
+    },
+    {
+      "id": "claves",
+      "titulo": "Cuatro claves",
+      "orden": "javac Claves.java && java Claves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan [cala, 7]"
         }
       }
     }

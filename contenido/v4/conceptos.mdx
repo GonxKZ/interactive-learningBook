@@ -15,7 +15,7 @@ Este programa le hace la misma pregunta a cinco tipos. Quiere saber si dos valor
 
 Dos punteros no se pueden sumar, y ahí no hay discusión. Con `short` la suma existe, pero el resultado es un `int`, porque los enteros pequeños se agrandan antes de operar con ellos (<C id="conversiones">Conversiones y moldes</C>). La línea 7 pedía un `T`, y un `int` no lo es. Y `std::string` contesta que sí porque tiene un `+`, aunque el suyo pegue textos en lugar de sumarlos.
 
-Los dos últimos casos son el capítulo entero en pequeño. La pregunta se contesta al pie de la letra, y lo que no se haya preguntado no cuenta.
+`short` y `std::string` enseñan lo mismo por los dos lados. La pregunta se contesta al pie de la letra, y lo que no se haya preguntado no cuenta.
 
 ## Una pregunta con nombre
 
@@ -23,7 +23,7 @@ Los dos últimos casos son el capítulo entero en pequeño. La pregunta se conte
 
 Lo que va detrás de `concept` es un <Define id="concepto">concepto</Define>, una condición sobre tipos a la que se le pone nombre. `Sumable<int>` es un `bool` que se sabe al compilar, y se puede usar donde valga uno, como en un `static_assert`, en un `if constexpr` o en los `println` de este programa.
 
-Detrás del `=` cabe cualquier condición. Esta es una <Define id="expresion-requires">expresión `requires`</Define>, que presenta dos objetos y escribe lo que se quiere hacer con ellos. Los objetos son imaginarios. No se construyen, y la suma no se hace <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.1, párrs. 2 y 4" />. El compilador solo mira si esa línea se podría escribir. Si no se puede, la respuesta es `false`, y no hay ningún error.
+Detrás del `=` cabe cualquier condición. Esta es una <Define id="expresion-requires">expresión `requires`</Define>, que presenta dos objetos y escribe lo que se quiere hacer con ellos. Los objetos son imaginarios, porque ni se construyen ni se llega a hacer la suma <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.7.1, párrs. 2 y 4" />. El compilador solo mira si esa línea se podría escribir, y si no se puede, la respuesta es `false` y no hay ningún error.
 
 <Diseccion id="dis-sumable" />
 
@@ -41,7 +41,7 @@ Una `Compra` tiene unos euros y no tiene un `+`. Con `typename`, Clang dice esto
 
 <Salida ejemplo="conceptos/total" paso="sin-clang" />
 
-El error está en la línea 17, dentro de `total`. Quien ha llamado mal tiene que leer una función que no ha escrito para averiguar qué le pedían. Con `Sumable` se queda en la puerta:
+El error está en la línea 17, dentro de `total`, así que quien ha llamado mal tiene que leer una función que no ha escrito para averiguar qué le pedían. Con `Sumable` se queda en la puerta:
 
 <Salida ejemplo="conceptos/total" paso="con-clang" />
 
@@ -49,7 +49,46 @@ Ahora el error es la llamada, y debajo están los porqués, con el tipo, el conc
 
 `total` ha pedido lo mismo las dos veces, porque su cuerpo no ha cambiado. Con el concepto, lo que pide está escrito en la firma, donde lo ven el compilador y quien va a llamar, y por eso el compilador puede contestar antes de ponerse a rellenar el cuerpo. A una condición puesta en una plantilla se le llama <Define id="restriccion">restricción</Define>. Si no se cumple, la función se retira de la lista de candidatas sin que eso sea un error, igual que con el <T id="sfinae">SFINAE</T> de <C id="traits-y-sfinae">Programas que preguntan por tipos</C>, y puede quedar otra que sirva.
 
+### El concepto solo protege de lo que pregunta
+
+`Sumable` hace dos preguntas, si la suma existe y si da el mismo tipo, y el cuerpo de `total` necesita alguna cosa más. Empieza por un `T suma{}`, así que el tipo se tiene que poder crear sin decir nada, y lo que va sumando es un `T const&`, que no se puede cambiar. Con un `int` ni se nota, pero estos dos tipos no son tan cómodos:
+
+<Codigo ejemplo="conceptos/entrada" archivo="situaciones.cpp" region="tipos" resalta="2,11-13" />
+
+Para crear una `Medida` hay que decir cuántos centímetros son. Sumar dos `Bote` los vacía, porque lo que llevaban pasa al nuevo. Los dos tienen su `+`, y falta saber si el concepto los deja entrar y, si entran, en qué línea sale el error. En el dibujo, el tipo es una ficha que va por una carretera, y el concepto, un control con una barrera por cada cosa que pregunta. Se puede cambiar de qué es el vector, cambiar lo que se pregunta o quitar el control entero, y la ficha se para donde se para el compilador:
+
 <Lamina id="lam-anatomia-de-un-concepto" recorrido="preguntar-por-compra" />
+
+A la `Medida` y al `Bote` se les abren las dos barreras y fallan dentro, en una línea que no ha escrito quien llama, igual que las compras cuando no había concepto. Con ellos `Sumable` se queda corto. A un vector de `short`, en cambio, la segunda barrera no lo deja pasar, y conviene mirar qué habría sido de él sin ella:
+
+<Predice id="cortos-sin-concepto" pregunta="Se le quita el concepto a `total` y se la llama con un vector de `short` que lleva un 5, un 20 y un 12. ¿Qué pasa?">
+  <Opcion>No compila, y el error está en la llamada</Opcion>
+  <Opcion>No compila, y el error está en la suma, porque da un `int`</Opcion>
+  <Opcion correcta>Compila y escribe 37</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conceptos/entrada" paso="cortos-sin-concepto" />
+
+  </Respuesta>
+</Predice>
+
+Cada suma da un `int`, y al guardarla en `suma` se convierte otra vez en `short` sin que nadie lo pida. El cuerpo podía con ellos, y era el concepto el que los echaba, por pedir más de lo que hacía falta. Tanto si se queda corto como si se pasa, la pregunta se puede corregir:
+
+<Comparativa titulo="Qué pasa al corregir lo que pide `Sumable`">
+
+| Lo que se cambia | Con quién se nota | Antes | Después |
+|---|---|---|---|
+| Se añade una línea con `T{}` | `Medida` | Falla en `T suma{}` | Falla en la llamada |
+| `T a, T b` pasa a ser `T a, T const& b`, como en el cuerpo | `Bote` | Falla en `suma + uno` | Falla en la llamada |
+| `std::same_as` pasa a ser `std::convertible_to` | `short` | Falla en la llamada | Entra, y sale 37 |
+
+</Comparativa>
+
+El compilador no avisa de ninguna de las tres cosas, porque no compara lo que pide la firma con lo que hace el cuerpo. Eso le toca a quien escribe la plantilla, y es fácil dejarse algo. Con las tres correcciones puestas, el `Bono` del dibujo, que lleva un `int const` dentro, cumple todo lo que se le pide y falla igual:
+
+<Salida ejemplo="conceptos/corregir" paso="bonos-las-tres-clang" />
+
+El cuerpo guarda cada resultado en `suma`, y a un bono ya hecho no se le cambia el valor, cosa que el concepto tampoco había preguntado. Otras veces lo que hay que corregir es el cuerpo, que pide cosas que no necesita.
 
 ## Cuatro sitios para la misma condición
 
@@ -215,7 +254,7 @@ Alguien quiere un concepto para los tipos de más de cuatro bytes. Escribe el pr
   </Respuesta>
 </Predice>
 
-`sizeof(char) > 4` se puede escribir. Vale `false`, y nadie ha preguntado cuánto vale. Es un requisito simple, y solo pide que la expresión compile. Con un `requires` delante pasa a ser anidado y entonces se mira la respuesta. <Epi c="observacion">Ni GCC 15.2 ni Clang 21 avisan, con `-Wall -Wextra`.</Epi>
+`sizeof(char) > 4` se puede escribir, y aunque valga `false`, nadie ha preguntado cuánto vale. Es un requisito simple, que solo pide que la expresión compile, mientras que con un `requires` delante pasa a ser anidado y entonces se mira la respuesta. <Epi c="observacion">Ni GCC 15.2 ni Clang 21 avisan, con `-Wall -Wextra`.</Epi>
 
 Lo mismo ocurre con un concepto o con un rasgo sueltos entre las llaves:
 
@@ -282,7 +321,7 @@ Para repartir los elementos, `sort` toma uno de referencia y avanza mientras los
 
 <Epi c="observacion">Con quince sietes en lugar de cuarenta, el 1 sale delante y el detector no encuentra nada.</Epi> libstdc++ no reparte las listas de dieciséis elementos o menos, y las ordena de otra manera. Un fallo así pasa las pruebas, que suelen tener listas cortas, y aparece el día que alguien usa el programa.
 
-Lo que `sort` necesita se llama <T id="orden-debil-estricto" adelanto="una manera de decir quién va antes en la que puede haber empates">orden débil estricto</T>. Ningún elemento va antes que él mismo. Si `a` va antes que `b` y `b` antes que `c`, `a` va antes que `c`. Y si `a` empata con `b` y `b` con `c`, `a` empata con `c` <F id="08-spec-2026-eel-alg-sorting" en="[alg.sorting.general], párrs. 3 y 4" />. Nada de eso se puede preguntar con una expresión, porque habría que probarlo con todos los valores, y el compilador solo tiene los tipos.
+Lo que `sort` necesita se llama <T id="orden-debil-estricto" adelanto="una manera de decir quién va antes en la que puede haber empates">orden débil estricto</T>. Quiere decir que ningún elemento va antes que él mismo, que si `a` va antes que `b` y `b` antes que `c`, `a` va antes que `c`, y que si `a` empata con `b` y `b` con `c`, `a` empata con `c` <F id="08-spec-2026-eel-alg-sorting" en="[alg.sorting.general], párrs. 3 y 4" />. Nada de eso se puede preguntar con una expresión, porque habría que probarlo con todos los valores, y el compilador solo tiene los tipos.
 
 En la norma, la definición de `std::strict_weak_order<R, T, U>` es `relation<R, T, U>`, y ya está <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.7.7" />. La de `std::equivalence_relation`, el concepto para «ser igual que», es la misma, letra por letra <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.7.6" />. Son dos ideas distintas, y para el compilador son la misma. Lo que las distingue es una frase en inglés, debajo del código.
 
@@ -320,7 +359,7 @@ Una función así, con valores al azar en lugar de tres, es una buena prueba par
 
 <Codigo ejemplo="conceptos/cuerpo" archivo="menor.cpp" resalta="4-5,7-9,12" />
 
-Con un 1 y un 2 compila y funciona. El concepto protege a quien llama, y nadie ha comprobado que el cuerpo se conforme con lo que pone en la firma. El día que alguien llegue con un tipo que tiene `==` y no `<`, el error saldrá otra vez dentro. En Rust no se puede ni escribir la función:
+Con un 1 y un 2 compila y funciona. El concepto protege a quien llama, y nadie ha comprobado que el cuerpo se conforme con lo que pone en la firma. El día que alguien llegue con un tipo que tiene `==` y no `<`, el error saldrá dentro, como con la `Medida`. En Rust no se puede ni escribir la función:
 
 <Codigo ejemplo="conceptos/cuerpo" archivo="menor.rs" />
 
@@ -328,7 +367,7 @@ Con un 1 y un 2 compila y funciona. El concepto protege a quien llama, y nadie h
 
 Allí el cuerpo se comprueba una vez, sin saber qué tipo llegará, y del tipo solo se sabe lo que diga el rasgo. Con las clases de tipos de Haskell pasa lo mismo (<C id="teoria-de-tipos">Lo que dice la teoría de tipos</C>).
 
-Quien escribe una plantilla en C++ puede hacer esa comprobación a mano. `Justo`, en la línea 7, tiene lo que pide el concepto y, aparte de eso, solo lo que trae cualquier clase. A un tipo así se le suele llamar arquetipo. La línea 12 obliga a rellenar la función con él, y el fallo aparece en casa del que la escribe:
+Quien escribe una plantilla en C++ puede hacer esa comprobación a mano. `Justo`, en la línea 7, tiene lo que pide el concepto y, aparte de eso, solo lo que trae cualquier clase. A un tipo así se le suele llamar arquetipo, y `Medida` hacía de arquetipo de `Sumable` sin proponérselo, con su `+` y poco más. La línea 12 obliga a rellenar la función con él, y el fallo aparece en casa del que la escribe:
 
 <Salida ejemplo="conceptos/cuerpo" paso="arquetipo-clang" />
 
@@ -340,7 +379,7 @@ Con el arquetipo se prueba lo que pide el cuerpo de hoy, así que hay que dejarl
 
 A finales de los ochenta, Bjarne Stroustrup quería que las plantillas sirvieran para todo, que no costaran nada al ejecutar y que dijeran en su firma lo que pedían. No encontró la manera de tener las tres cosas, y salieron sin la tercera <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§1, pág. 1" />.
 
-Hacia 2005 había dos propuestas para arreglarlo. En la de un grupo de Indiana, un concepto era una lista de funciones con sus parámetros, y un tipo tenía que tenerlas <F id="08-paper-2005-n1758-concepts-design" en="§3.2.3, pág. 8" />. En la de Stroustrup y Gabriel Dos Reis, en Texas, era una lista de ejemplos de uso, como los de ahora <F id="08-paper-2006-dos-reis-stroustrup-popl06" en="pág. 1" />. En 2006 se juntaron en una sola y había ya un compilador para probarla, ConceptGCC. Al ordenar una lista con él salía un mensaje en la línea de la llamada que nombraba el requisito, `no concept map for requirement` <F id="08-paper-2006-gregor-jarvi-oopsla06" en="fig. 1, pág. 2" />.
+Hacia 2005 había dos propuestas para arreglarlo. Un grupo de Indiana quería que un concepto fuera una lista de funciones con sus parámetros, y que un tipo tuviera que tenerlas <F id="08-paper-2005-n1758-concepts-design" en="§3.2.3, pág. 8" />. Para Stroustrup y Gabriel Dos Reis, en Texas, era una lista de ejemplos de uso, como los de ahora <F id="08-paper-2006-dos-reis-stroustrup-popl06" en="pág. 1" />. En 2006 se juntaron en una sola y había ya un compilador para probarla, ConceptGCC. Al ordenar una lista con él salía un mensaje en la línea de la llamada que nombraba el requisito, `no concept map for requirement` <F id="08-paper-2006-gregor-jarvi-oopsla06" en="fig. 1, pág. 2" />.
 
 <Hito id="ms-2006-dos-reis-stroustrup-concepts-evolution" />
 
@@ -370,19 +409,19 @@ GCC recorre el camino al revés, de dentro afuera, y deja la causa para la últi
 
 <Salida ejemplo="conceptos/diagnostico" paso="final" />
 
-En los dos hay que saltarse las otras candidatas, las que no eran la que querías. <Epi c="observacion">El mensaje entero son 32 líneas en GCC y 24 en Clang. Con `std::sort` eran 29 y 38.</Epi> En GCC el concepto no lo ha acortado, y aun así ahora se puede leer.
+En los dos hay que saltarse las otras candidatas, las que no eran la que querías. <Epi c="observacion">El mensaje entero son 32 líneas en GCC y 24 en Clang, y con `std::sort` eran 29 y 38.</Epi> En GCC el concepto no lo ha acortado, pero ahora se puede leer.
 
 ## Empezar por el concepto
 
 <Desarrolla tema="disenar-con-conceptos" />
 
-`Sumable` dijo que sí a `std::string`. Con él, `total` acepta un vector de nombres y los pega todos, `AnaLuis`, que a lo mejor no es lo que nadie esperaba de una función con ese nombre. Stroustrup pone este mismo concepto, con el nombre de `Addable`, como ejemplo de lo que no hay que hacer <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.1, pág. 9" />. Su prueba es preguntarse qué idea representa. «Lo que tiene un `+`» no es ninguna. «Un número» sí, y un número tiene bastantes cosas más:
+`Sumable` dijo que sí a `std::string`. Con él, `total` acepta un vector de nombres y los pega todos, `AnaLuis`, que a lo mejor no es lo que nadie esperaba de una función con ese nombre. Stroustrup pone uno casi igual, con el nombre de `Addable`, como ejemplo de lo que no hay que hacer <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.1, pág. 9" />. Su prueba es preguntarse qué idea representa. «Lo que tiene un `+`» no es ninguna. «Un número» sí, y un número tiene bastantes cosas más:
 
 <Codigo ejemplo="conceptos/numero" archivo="numero.cpp" resalta="6-15,17-22,24-25" />
 
 <Salida ejemplo="conceptos/numero" paso="textos-clang" />
 
-Un texto ya no pasa por número, y lo que ha fallado es la resta, que `total` ni siquiera usa. Las flechas piden `std::convertible_to` y no `std::same_as` para que `short`, que también es un número, no se quede fuera como al principio.
+Un texto ya no pasa por número, y lo que ha fallado es la resta, que `total` ni siquiera usa. Las flechas piden `std::convertible_to` y no `std::same_as` para que `short`, que también es un número, no se quede fuera como al principio, y la última línea pide poder crear un cero, que es por donde `total` empieza a sumar. Lo de poder copiar un número y guardarlo en otro lo trae `std::regular`. En el de Stroustrup falta, porque lo «olvidó», así, entre comillas, y él mismo avisa de que con un tipo que tenga las cuatro operaciones y no se pueda copiar ni mover volvería a salir uno de los errores de siempre, tarde y embrollado <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.4, pág. 13" />.
 
 Exigir una resta que no se usa parece pedir de más, y tiene una ventaja. La función sumaba antes con `+` y ahora con `+=`, y a quien la llamaba con un `Numero` le da igual. Si el concepto pidiera lo justo para el cuerpo de hoy, cada retoque de ese cuerpo cambiaría lo que se pide, y dejarían de compilar programas de gente que no ha tocado nada <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.3, págs. 11 y 12" />.
 
@@ -392,7 +431,7 @@ Las líneas 24 y 25 son la prueba del concepto. Quien escribe un tipo puede pone
 
 En 2025, Stroustrup escribió un artículo entero de esta manera, empezando cada programa por sus conceptos. Uno de los primeros pregunta por dos tipos a la vez, si al pasar de `T` a `U` se puede perder algo, y con él hace unos números que avisan cuando un valor no cabe <F id="08-paper-2025-stroustrup-concept-based-gp" en="§2.1, págs. 3 y 4" />. La relación entre los tipos se puede escribir antes de haber decidido cómo es ninguna función.
 
-Para uno propio, este orden funciona. Se le pone el nombre de una idea que se pueda explicar a alguien del oficio. Se escriben las operaciones que esa idea tiene, y no solo las que usa la primera función. Se ponen los axiomas en un comentario y se les busca un fallo con un programa como el de antes. Y se comprueba con dos `static_assert`, uno con un tipo que cumple y otro con uno que no.
+Para uno propio, este orden funciona. Lo primero es ponerle el nombre de una idea que se pueda explicar a alguien del oficio, y después, escribir las operaciones que esa idea tiene, aunque la primera función no las use todas. Los axiomas van en un comentario, y se les busca un fallo con un programa como el de antes. Al final se comprueba con dos `static_assert`, uno con un tipo que cumple y otro con uno que no.
 
 ## Ejercicios
 
@@ -412,7 +451,7 @@ En cada línea, ¿se pide que algo compile o que algo sea verdad? ¿De qué tipo
 
 <Salida ejemplo="conceptos/ejercicios" paso="cumplen" />
 
-`B` parece pedir que haya más de cien elementos. Solo pide que se pueda escribir la comparación, y al compilar no hay ningún texto del que contar las letras. `C` falla con los tres. En los dos primeros, `size()` devuelve un `unsigned long`, y `std::same_as` no perdona. Con `std::convertible_to<int>` habría pasado. `D` hace bien la pregunta que se quería hacer en `C`.
+`B` parece pedir que haya más de cien elementos, pero solo pide que se pueda escribir la comparación, porque al compilar no hay ningún texto del que contar las letras. `C` falla con los tres. En los dos primeros, `size()` devuelve un `unsigned long`, y `std::same_as` no lo perdona, aunque con `std::convertible_to<int>` habría pasado. `D` hace bien la pregunta que se quería hacer en `C`.
 
 Con `int` todas contestan que no, sin ningún error, aunque `t.size()` no tenga sentido con un entero.
 
@@ -458,7 +497,7 @@ El último `true` es de `'b'`, que es el número 98. Un `char` es un entero para
 
 <Salida ejemplo="conceptos/ejercicios" paso="agenda" />
 
-`mapped_type` es el tipo de los valores, y un `std::set` no lo tiene. Los corchetes crean la entrada si no está, así que no sirven con un diccionario constante. Por eso hay dos objetos imaginarios, uno que se puede cambiar y otro que no. El último requisito es el que rechaza `SinNada`. Hay que ponerlo porque `d[clave]` no lo descubre. Está declarado, y el fallo solo aparecería al rellenar su cuerpo.
+`mapped_type` es el tipo de los valores, y un `std::set` no lo tiene. Los corchetes crean la entrada si no está, así que no sirven con un diccionario constante, y por eso hay dos objetos imaginarios, uno que se puede cambiar y otro que no. El último requisito es el que rechaza `SinNada`. Hay que ponerlo porque `d[clave]` no lo descubre, ya que está declarado y el fallo solo aparecería al rellenar su cuerpo.
 
 </Solucion>
 

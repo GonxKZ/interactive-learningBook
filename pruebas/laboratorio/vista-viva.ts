@@ -82,6 +82,23 @@ export function loQueSeSale(dibujo: Element): number {
   return dibujo.scrollWidth - dibujo.clientWidth - Math.max(0, ...margenes);
 }
 
+/**
+ * Espera a que los dibujos de la mesa estén quietos. Que no haya ningún dato en camino no basta: entre un paso y el
+ * siguiente tampoco lo hay, y el que sale a continuación vuela por el borde del dibujo y descabala lo que se mida. Al
+ * pararse, `--paso` es un número entero.
+ */
+export const hastaQueSePare = (mesa: Locator): Promise<void> =>
+  expect
+    .poll(() =>
+      mesa.evaluate((elemento) => ({
+        enCamino: elemento.querySelectorAll('.banco-dato').length,
+        aMedias: [...elemento.querySelectorAll('.banco__dibujo')]
+          .map((dibujo) => getComputedStyle(dibujo).getPropertyValue('--paso'))
+          .filter((paso) => !Number.isInteger(Number(paso))),
+      })),
+    )
+    .toEqual({ enCamino: 0, aMedias: [] });
+
 /** Lleva el tiempo de un lado a otro con el ratón y lo suelta. Ni falla nada ni se sale nada. */
 export async function arrastrarLaTira(pagina: Page, mesa: Locator): Promise<void> {
   const errores: string[] = [];
@@ -96,7 +113,7 @@ export async function arrastrarLaTira(pagina: Page, mesa: Locator): Promise<void
   await pagina.mouse.down();
   for (const punto of [0.9, 0.3, 0.6]) await llevar(punto);
   await pagina.mouse.up();
-  await expect.poll(() => mesa.locator('.banco-dato').count()).toBe(0);
+  await hastaQueSePare(mesa);
   for (const dibujo of await mesa.locator('.banco__dibujo').all())
     expect(await dibujo.evaluate(loQueSeSale)).toBeLessThanOrEqual(0);
   expect(errores).toEqual([]);

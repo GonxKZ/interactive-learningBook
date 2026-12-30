@@ -1,0 +1,14 @@
+{
+  "id": "inmutabilidad/olvidada",
+  "titulo": "Una versión antigua que nadie ha soltado",
+  "archivos": ["olvidada.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cambiar todos los valores guardando la primera versión",
+      "orden": "python3 olvidada.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "sin la primera versión: 1023" } }
+    }
+  ],
+  "determinista": true
+}

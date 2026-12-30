@@ -1,0 +1,37 @@
+{
+  "id": "limites-del-recolector/ej-dos-veces",
+  "huella": "9841d0bdb0b5c5bcd9f4f86012407db2698c6ddb21f85faff1fc49f48f9d9fbf",
+  "huellas": {
+    "manifiesto": "6c0711fb2d5ca5f54f7f98c08e17bd79d187bbed30e5c24c453e99bb04a09335",
+    "archivos": [
+      {
+        "nombre": "DosVeces.java",
+        "huella": "e2f1944481d24b4d6a2f7098b33ccf1a7c50642a8aac156fbfcf2c31ead20e40"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:52:23.110Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 64.35
+  },
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "orden": "javac DosVeces.java && java DosVeces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "preguntando dos veces: Cannot invoke \"DosVeces$Foto.nombre()\" because the return value of \"java.lang.ref.WeakReference.get()\" is null\npreguntando una: cala.jpg\n",
+      "errores": ""
+    }
+  ]
+}

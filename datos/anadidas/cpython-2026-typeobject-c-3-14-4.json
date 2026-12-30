@@ -1,0 +1,23 @@
+{
+  "id": "cpython-2026-typeobject-c-3-14-4",
+  "title": "CPython 3.14.4: Objects/typeobject.c",
+  "authors": ["CPython Core Developers"],
+  "year": 2026,
+  "first_year": 2026,
+  "edition": "etiqueta v3.14.4, del 7 de abril de 2026",
+  "opened": "2026-12-30",
+  "chapters": ["pyobject"],
+  "category": "especificacion",
+  "topic_folder": "09_paradigmas_java_gc_y_python",
+  "subtopics": ["cpython", "objetos"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://github.com/python/cpython/blob/23116f998f6789d8c2fbe5ed5b8146854c8c2a4f/Objects/typeobject.c",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_open_source",
+  "license": "PSF License Version 2",
+  "license_family": "Otra licencia abierta",
+  "related_ids": ["cpython-2026-object-layout-3-14-4"],
+  "why_essential": "Es donde están las clases de CPython: cómo se crea un objeto de una clase tuya, cómo se destruye y qué pasa si se cambia de clase.",
+  "web_ready_summary": "El código de las clases en CPython 3.14.4. En él se lee en qué orden se destruye un objeto de una clase escrita en Python, y por qué al cambiarlo de clase sus campos pasan a un diccionario."
+}

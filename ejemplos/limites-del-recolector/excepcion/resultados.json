@@ -1,0 +1,52 @@
+{
+  "id": "limites-del-recolector/excepcion",
+  "huella": "f88f88d0b34641aeec254dac4c11658287e3110f59e1abfffd29b5f964ac8d56",
+  "huellas": {
+    "manifiesto": "7be77d80d22987f8ecdd119b280211a42973b2993fbfba81dbc69b2000e3160e",
+    "archivos": [
+      {
+        "nombre": "apunta.py",
+        "huella": "0b438ff6fdd79e16521b15267bf80dc577c3fb3183a119032c8d4a710f04144e"
+      },
+      {
+        "nombre": "texto.py",
+        "huella": "76c041b63feca6dfb584ef16b04c853f16705226d495bba722d0faa0bc625225"
+      },
+      {
+        "nombre": "saludo.txt",
+        "huella": "133ee989293f92736301280c6f14c89d521200c17dcdcecca30cd20705332d44"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:48:10.589Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 50.54
+  },
+  "pasos": [
+    {
+      "id": "guardada",
+      "orden": "ulimit -n 256 && python3 apunta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abiertos 253, y el siguiente falla: [Errno 24] Too many open files: 'saludo.txt'\nla excepción: invalid literal for int() with base 10: 'hola\\n'\nla función que falló: cuenta\nsus variables: ['nombre', 'archivo']\n¿cerrado? False\n",
+      "errores": ""
+    },
+    {
+      "id": "solo-el-texto",
+      "orden": "ulimit -n 256 && python3 texto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abiertos los 1000\n",
+      "errores": ""
+    }
+  ]
+}

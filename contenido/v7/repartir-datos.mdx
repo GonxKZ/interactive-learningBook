@@ -65,15 +65,15 @@ En Internet había además otra complicación que en la tienda no tenemos. Cada 
 
 <Desarrolla tema="el-anillo" />
 
-Se toma un círculo con todos los números que puede dar la función hash, y detrás del último va otra vez el primero. En él se pone cada máquina, en el hash de su nombre, y cada clave, en el suyo. Una clave es de la primera máquina que haya hacia delante. A repartir así se le llama <Define id="hashing-consistente">hashing consistente</Define>.
+Se toma un círculo con todos los números que puede dar la función hash, y después del último va otra vez el primero. En él se pone cada máquina, en el hash de su nombre, y cada clave, en el suyo. Una clave es de la primera máquina que haya hacia delante. A repartir así se le llama <Define id="hashing-consistente">hashing consistente</Define>.
 
 <Codigo ejemplo="repartir-datos/anillo" archivo="anillo.py" region="anillo" />
 
-`circulo` es una lista ordenada y en ella se busca por mitades. El resto de la última línea cierra el círculo, porque las claves que caen detrás de la última máquina son de la primera. En `entra` cada máquina pone varios puntos, y de momento puedes pensar que es uno. El artículo daba cada clave a la máquina más cercana por cualquiera de los dos lados <F id="16_pap_1997_karger_consistent_hashing_random_trees_stoc" en="§4.2, p. 6" />. Mirar solo hacia delante funciona igual y es más fácil de programar.
+`circulo` es una lista ordenada y en ella se busca por mitades. El resto de la última línea cierra el círculo, porque las claves que caen después de la última máquina son de la primera. En `entra` cada máquina pone varios puntos, y de momento puedes pensar que es uno. El artículo daba cada clave a la máquina más cercana por cualquiera de los dos lados <F id="16_pap_1997_karger_consistent_hashing_random_trees_stoc" en="§4.2, p. 6" />. Mirar solo hacia delante funciona igual y es más fácil de programar.
 
 <Laboratorio id="lab11" escena="anillo/uno-mas-y-se-mudan-pocas" />
 
-Una máquina nueva parte en dos el tramo donde cae y se queda con las claves que hay justo detrás de ella. Las demás máquinas no se enteran. De cuatro a cinco se tendría que mover una de cada cinco claves, y en nuestra prueba se han movido 22 de cada cien porque los tramos no miden lo mismo.
+Una máquina nueva parte en dos el tramo donde cae y se queda con las claves que hay entre la anterior y ella. Las demás máquinas no se enteran. De cuatro a cinco se tendría que mover una de cada cinco claves, y en nuestra prueba se han movido 22 de cada cien porque los tramos no miden lo mismo.
 
 Los autores escribieron qué le pedían a un reparto así, y son cuatro cosas <F id="16_pap_1997_karger_consistent_hashing_random_trees_stoc" en="§4.1, p. 6" />. El equilibrio es que a cada máquina le toque más o menos lo mismo. La monotonía, que al añadir máquinas una clave solo se mueva a una de las nuevas, y nunca de una vieja a otra vieja. Las otras dos son para cuando cada uno tiene su lista. La dispersión es en cuántas máquinas distintas acaba una misma clave, entre lo que piensan unos y otros, y la carga, cuántas claves distintas le acaban pidiendo a una misma máquina. Las dos tienen que ser pequeñas, y en el círculo lo son. Si a mi lista le falta una máquina que está en la tuya, solo dejamos de coincidir en las claves de esa.
 
@@ -114,23 +114,23 @@ En la tienda todas las máquinas conocen a todas. Hacia 2001 la gente compartía
 
 Chord es de ese año y sabe hacer una sola cosa. Se le da una clave y dice en qué nodo está <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§1, p. 1" />. No guarda datos. Quien quiera un almacén lo hace encima, preguntando a qué nodo va cada cosa y llevándola allí.
 
-El círculo es como el de Karger. El dueño de una clave es su sucesor, el primer nodo que hay desde ella hacia delante, contando su mismo sitio <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.2, p. 3" />. Cada nodo sabe cuál es el que va detrás de él, y con eso ya se puede encontrar cualquier clave. Se pregunta al siguiente, y al siguiente, hasta pasar por encima de ella. Con un millón de nodos son medio millón de preguntas, así que hace falta algo más.
+El círculo es como el de Karger. El dueño de una clave es su sucesor, el primer nodo que hay desde ella hacia delante, contando su mismo sitio <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.2, p. 3" />. Cada nodo sabe cuál es el siguiente, y con eso ya se puede encontrar cualquier clave. Se va preguntando de uno en uno hasta pasar por encima de ella. Con un millón de nodos son medio millón de preguntas, así que hace falta algo más.
 
 ### Dedos cada vez más largos
 
 <Desarrolla tema="tabla-de-dedos" />
 
-Además del siguiente, cada nodo apunta quién hay a distancia 2, a distancia 4, a distancia 8 y así, doblando, hasta medio círculo. Esa lista es su <Define id="tabla-de-dedos">tabla de dedos</Define> <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, p. 4" />. En un círculo de dieciséis posiciones tiene cuatro filas:
+Además del siguiente, cada nodo apunta quién hay a distancia 2, a distancia 4, a distancia 8 y así, doblando, hasta medio círculo. Esa lista es su <Define id="tabla-de-dedos">tabla de dedos</Define> <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, p. 4" />. En un círculo de dieciséis posiciones tiene cuatro filas, y al nodo 3 le dan la dirección de otros tres. ¿Cómo sabe quién tiene la clave 15, si es de uno que no conoce? Pídesela y mira por dónde pasa. Luego apaga el 11, que es a quien primero le pregunta. Y pídele la 10, que es del 11, a ver por qué esa vez no va directo a él.
 
 <Lamina id="lam-tabla-de-dedos" />
 
-Para buscar se salta al dedo más largo que no se pase de la clave, y ese nodo hace lo mismo con sus dedos:
+En las tres búsquedas se hace lo mismo. Se salta al dedo más largo que no se pase de la clave, y el nodo al que se llega repite con los suyos. Con el 11 apagado ese dedo era el del 8, y con la 10 también, porque el 11 ya se pasaba. El programa lo cuenta en pocas líneas:
 
 <Codigo ejemplo="repartir-datos/chord" archivo="chord.py" region="busca" />
 
 <Salida ejemplo="repartir-datos/chord" paso="chord" />
 
-Lo que hay que alcanzar es el nodo que va justo delante de la clave, porque su sucesor es el dueño. Con cada salto queda menos de la mitad de lo que faltaba para llegar a él. Si está a 12, el dedo de 8 da a un nodo que estará entre 8 y 12, y quedan 4 como mucho. A fuerza de partir por la mitad se llega a un trozo de círculo tan pequeño que en él ya no hay nadie más, y para eso hacen falta más o menos tantos saltos como veces se pueda partir por dos el número de nodos <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, teorema 2, p. 5" />.
+Lo que hay que alcanzar es el último nodo que hay antes de la clave, porque su sucesor es el dueño. Con cada salto queda menos de la mitad de lo que faltaba para llegar a él. Si está a 12, el dedo de 8 da a un nodo que estará entre 8 y 12, y quedan 4 como mucho. A fuerza de partir por la mitad se llega a un trozo de círculo tan pequeño que en él ya no hay nadie más, y para eso hacen falta más o menos tantos saltos como veces se pueda partir por dos el número de nodos <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, teorema 2, p. 5" />.
 
 <Predice id="saltos-en-chord" pregunta="En un anillo de 4096 nodos, ¿a cuántos se llega de media antes de dar con el dueño, contándolo a él?" ejemplo="repartir-datos/chord" paso="saltos">
   <Opcion salida="4096        6.9">A unos siete</Opcion>
@@ -149,7 +149,7 @@ Los autores midieron lo mismo y dan la misma explicación <F id="16_pap_2001_sto
 
 <Desarrolla tema="entrar-y-salir-del-anillo" />
 
-Para entrar hay que conocer a uno cualquiera de los que están. Se le pide que busque el número del nuevo, y lo que contesta es su sucesor. Falta que se entere el nodo que va delante, y en Chord nadie se encarga de avisarle. Cada nodo le pregunta cada poco a su sucesor quién tiene delante:
+Para entrar hay que conocer a uno cualquiera de los que están. Se le pide que busque el número del nuevo, y lo que contesta es su sucesor. Falta que se entere el nodo anterior, y en Chord nadie se encarga de avisarle. Cada nodo le pregunta cada poco a su sucesor quién va antes que él:
 
 <Codigo ejemplo="repartir-datos/chord" archivo="entrar.py" region="estabiliza" />
 
@@ -159,7 +159,7 @@ Si el sucesor nombra a alguien que está en medio, ese es el sucesor de ahora en
 
 Al principio la mitad de las búsquedas acaban en un nodo que no es el dueño, porque los nuevos no están en el camino de nadie. A la quinta ronda no falla ninguna. Los dedos se ponen al día aparte, uno cada vez, y mientras solo entren nodos, con dedos viejos se tarda un poco más y ya está, porque llevan a uno que también está en el círculo y desde ahí se sigue. Lo que tiene que estar bien es el sucesor.
 
-Por eso lo peor es que se apague justo ese. Cada nodo apunta a varios de los que van detrás, y si el primero no contesta usa el segundo. Hemos apagado de golpe la mitad de un anillo de mil para ver cuántos hacen falta:
+Por eso lo peor es que se apague justo ese. Cada nodo apunta a varios de los que le siguen, y si el primero no contesta usa el segundo. Hemos apagado de golpe la mitad de un anillo de mil para ver cuántos hacen falta:
 
 <Salida ejemplo="repartir-datos/chord" paso="caidas" />
 
@@ -193,7 +193,7 @@ A menudo se puede tener un poco de cada. Si la clave empieza por el cliente y si
 
 En 2007 Amazon contó cómo guardaba los carritos. Querían que un cliente pudiera meter algo en el suyo aunque estuvieran fallando los discos, fuera y viniera la red o un tornado se llevara un centro de datos <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§1, p. 1" />. Con una sola copia de cada cosa no se puede prometer eso.
 
-El almacén se llama Dynamo y está hecho sobre el círculo. De cada clave hay N copias. La primera está en la máquina que le toca, y las otras, en las que van detrás. Esa lista de máquinas es la <Define id="lista-de-preferencia">lista de preferencia</Define> de la clave, y cualquiera la puede calcular <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.3, p. 6" />:
+El almacén se llama Dynamo y está hecho sobre el círculo. De cada clave hay N copias. La primera está en la máquina que le toca, y las otras, en las siguientes. Esa lista de máquinas es la <Define id="lista-de-preferencia">lista de preferencia</Define> de la clave, y cualquiera la puede calcular <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.3, p. 6" />:
 
 <Codigo ejemplo="repartir-datos/anillo" archivo="anillo.py" region="preferencia" />
 

@@ -1,0 +1,83 @@
+---
+/** Lo que la película enseña en medio minuto, despacio: el viaje de una letra desde la tecla hasta el condensador y vuelta. */
+import texto from '#ui/apertura/descenso.mdx?raw';
+import { Content, getHeadings } from '#ui/apertura/descenso.mdx';
+import estilo from '#ui/apertura/descenso.css?inline';
+import Fotograma from '#ui/apertura/Fotograma.astro';
+import { FOTOGRAMAS } from '#ui/apertura/fotogramas.ts';
+import { encuadres, imagenDe } from '#ui/apertura/imagenes.ts';
+import RelojDeLaPelicula from '#ui/apertura/RelojDeLaPelicula.astro';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import { componentes } from '#ui/composicion/componentes.ts';
+import { abrirLibro, evidencia } from '#ui/composicion/libro.ts';
+import Editorial from '#ui/editorial/Editorial.astro';
+import Tabla from '#ui/editorial/Tabla.astro';
+
+const TITULO = 'De la tecla al condensador, y vuelta';
+const raiz = import.meta.env.BASE_URL;
+const libro = await abrirLibro();
+const apartados = getHeadings().filter(({ depth }) => depth === 2);
+const tinta = imagenDe('tecla', 'tinta');
+const piezas = { ...componentes, table: Tabla, Fotograma, RelojDeLaPelicula };
+/** Mientras se escribe, una referencia rota se lista encima del texto y no detiene la construcción. */
+const borrador = import.meta.env.DEV || process.env['ESTRATOS_BORRADOR'] !== undefined;
+---
+
+<Documento
+  titulo={TITULO}
+  descripcion="Todo lo que ocurre entre pulsar Intro y leer «Hola, mundo»: ocho chips, una fila de 65 536 bits, ocho condensadores que son una letra, y cómo se lee sin perderla."
+>
+  <style is:inline set:html={estilo}></style>
+  <Libro leido={0} cabeceras={['Una sola tecla', TITULO]} siguiente={`${raiz}volumenes/`} anterior={raiz}>
+    <header class="portadilla">
+      <p class="portadilla__volumen">
+        <a href={raiz}>Una sola tecla</a>
+      </p>
+      <div
+        class="portadilla__testigo fotograma__imagen"
+        role="img"
+        aria-label={FOTOGRAMAS['tecla']?.seVe}
+        style={encuadres('tecla')}
+      ></div>
+      <img
+        class="fotograma__papel"
+        src={tinta.src}
+        width={tinta.width}
+        height={tinta.height}
+        alt=""
+        loading="lazy"
+      />
+      <h1>{TITULO}</h1>
+      <p class="portadilla__pregunta">
+        Pulsas Intro y el ordenador escribe «Hola, mundo». ¿De dónde ha sacado la H?
+      </p>
+    </header>
+    <section class="guion" aria-label="Qué hay en estas páginas">
+      <p class="guion__promesa">
+        Sabrás seguir una letra desde la tecla hasta los ocho condensadores que la guardan, decir cuánto tarda
+        cada paso y explicar por qué leerla la borra y quién la vuelve a escribir.
+      </p>
+      <nav class="portadilla__indice" aria-label="En estas páginas">
+        <ol>
+          {apartados.map(({ slug, text }) => (
+            <li>
+              <a href={`#${slug}`}>
+                <span>{text}</span>
+                <b data-pagina-de={slug} />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </section>
+    <Editorial
+      libro={libro}
+      evidencia={evidencia}
+      fuente={{ archivo: 'src/ui/apertura/descenso.mdx', texto }}
+      borrador={borrador}
+    >
+      <Content components={piezas} />
+    </Editorial>
+  </Libro>
+</Documento>

@@ -4,13 +4,17 @@ import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-cinco-formas-en-memoria/lamina.ts';
 import {
   BANDEJAS,
+  CLASES,
   DATOS,
   MOLDES,
   MUEVEN,
   REPOSO,
+  SISTEMAS,
   dondeEmpieza,
   estadoDelPaso,
+  moldeDe,
   montaje,
+  quienesHay,
 } from '#contenido/laminas/lam-cinco-formas-en-memoria/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-cinco-formas-en-memoria/montaje.ts';
 import type { V3 } from '#dominio/montaje/montaje.ts';
@@ -141,4 +145,155 @@ it('los nombres de los datos son los de los moldes', () => {
     expect(MOLDES[molde].flatMap(({ dato }) => (dato === undefined ? [] : [dato])).toSorted(), molde).toEqual(
       Object.keys(DATOS).toSorted(),
     );
+});
+
+/** Los pasos de un caso: lo que dicen y cómo está todo. */
+const caso = (id: string): readonly { readonly texto: string; readonly estado: Estado }[] =>
+  (lamina.recorridos.find((uno) => uno.id === id)?.pasos ?? []).map(({ texto }, i) => ({
+    texto,
+    estado: estadoDelPaso(id, i),
+  }));
+const ids = (estado: Estado): readonly string[] => montaje(estado).solidos.map(({ id }) => id);
+
+describe('lo que ocurre en los casos', () => {
+  it.each(['fila', 'variant'] as const)('%s mide lo mismo con las tres clases', (molde) => {
+    const sobran = Object.keys(CLASES).map((clase) => {
+      const huecos = moldeDe(molde, clase === 'chispa' || clase === 'metralla' ? clase : 'humo');
+      expect(
+        huecos.reduce((suma, { palabras }) => suma + 4 * palabras, 0),
+        clase,
+      ).toBe(60);
+      return huecos.reduce((suma, { palabras, sobra }) => suma + (sobra === true ? 4 * palabras : 0), 0);
+    });
+    expect(sobran).toEqual([12, 8, 0]);
+  });
+
+  it('cada fila sobra lo que dice su paso', () => {
+    const [chispa, humo, metralla] = caso('una-fila-para-las-tres');
+    expect(chispa?.texto).toContain('sobran 12');
+    expect(humo?.texto).toContain('Sobran 8');
+    expect(ids(metralla?.estado ?? REPOSO).filter((id) => id.startsWith('nombre-fila-'))).toEqual([]);
+  });
+
+  it('con un 3 el hilo cae fuera de la mesa, y con un 1 no hay nada fuera', () => {
+    const [bien, mal] = caso('un-tres-en-la-tabla');
+    const [, borde] = bordes(caja(REPOSO, 'mesa'));
+    expect(ids(bien?.estado ?? REPOSO)).not.toContain('mas-alla-fila');
+    const [empieza] = bordes(caja(mal?.estado ?? REPOSO, 'mas-alla-fila'));
+    expect(empieza).toBeGreaterThan(borde);
+  });
+
+  it('sube lo que se lee, con los bytes que se dicen', () => {
+    const suben = caso('lo-que-se-lee').map(({ estado }) => {
+      const quietos = new Map(
+        montaje({ en: estado.en, habla: estado.habla }).solidos.map((uno) => [uno.id, uno]),
+      );
+      const subidos = montaje(estado).solidos.filter(
+        (uno) => uno.forma === 'caja' && uno.en[1] > (quietos.get(uno.id)?.en[1] ?? Infinity) + 0.5,
+      );
+      return subidos
+        .filter(({ id }) => !/\/(?:nombre|bombilla)$/u.test(id))
+        .reduce((suma, uno) => suma + (uno.forma === 'caja' ? (uno.mide[0] + 0.12) / 3.1 : 0) * 4, 0);
+    });
+    // El número de la clase de la fila es un byte. En el dibujo se lleva la palabra entera, con su relleno.
+    const [objeto, fila, arrays, ecs] = suben;
+    expect([objeto, (fila ?? 0) - 3, arrays, ecs].map((bytes) => Math.round(bytes ?? 0))).toEqual([
+      36, 29, 28, 40,
+    ]);
+    for (const [i, bytes] of ['36 bytes', '29 de 60', '28', '40'].entries())
+      expect(caso('lo-que-se-lee')[i]?.texto).toContain(bytes);
+  });
+
+  it('un fotograma del ECS da los números que se escriben, con la cuenta hecha en float', () => {
+    const f = Math.fround;
+    const dt = f(1 / 128);
+    const alCaer = f(1 + f(0.5 * dt));
+    const frenada = f(alCaer * f(127 / 128));
+    const y = f(2 + f(frenada * dt));
+    const { caer, frenar, avanzar, rebotar } = SISTEMAS;
+    expect([caer.vy, frenar.vy, avanzar.y, rebotar.brillo].map(f)).toEqual([
+      alCaer,
+      frenada,
+      y,
+      f(127 / 128),
+    ]);
+    const cifra = (n: number): string => n.toFixed(4).replace('.', ',');
+    const textos = caso('un-fotograma-del-ecs').map(({ texto }) => texto);
+    for (const [i, n] of [alCaer, frenada, y, 127 / 128].entries()) expect(textos[i + 1]).toContain(cifra(n));
+  });
+
+  it('las tarjetas de un fotograma están encima de lo suyo, y ninguna tapa el nombre de una columna', () => {
+    for (const { estado } of caso('un-fotograma-del-ecs')) {
+      const cajas = montaje(estado).solidos.flatMap((uno) => (uno.forma === 'caja' ? [uno] : []));
+      const nombres = cajas.filter(({ id }) => id.startsWith('nombre-ecs-'));
+      const tarjetas = cajas.filter(({ id }) => id.startsWith('vale-'));
+      expect(tarjetas.length).toBeGreaterThan(1);
+      for (const una of tarjetas) {
+        const suya = caja(estado, una.id.replace('vale-', 'bandeja-ecs-'));
+        expect(bordes(una)[0], una.id).toBeCloseTo(bordes(suya)[0] + 0.1, 9);
+        for (const otra of [...nombres, ...tarjetas].filter((uno) => uno !== una)) {
+          const seCruzan = ([0, 2] as const).every(
+            (eje) => Math.abs(una.en[eje] - otra.en[eje]) < (una.mide[eje] + otra.mide[eje]) / 2,
+          );
+          expect(seCruzan, `${una.id} y ${otra.id}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('con un 2, el hilo de la fila va a la metralla y los datos siguen siendo los del humo', () => {
+    const { estado = REPOSO } = caso('un-tres-en-la-tabla')[2] ?? {};
+    expect(moldeDe('fila', 'humo', estado.escrito).map(({ texto }) => texto)).toEqual(
+      expect.arrayContaining(['2', 'bulto', 'sobra']),
+    );
+    const punta = montaje(estado).solidos.find(({ id }) => id === 'elige-fila/punta');
+    const [desde, hasta] = bordes(caja(estado, 'clase-fila-2'));
+    expect(punta?.en[0]).toBeGreaterThan(desde);
+    expect(punta?.en[0]).toBeLessThan(hasta);
+    expect(ids(estado)).not.toContain('mas-alla-fila');
+  });
+
+  it('al olvidar un array, los puestos dejan de casar en ese y solo en ese', () => {
+    /** Quién hay en cada array desde el puesto 5, y quién habría si nadie se hubiera olvidado. */
+    const arrays = new Map(MUEVEN.map((dato) => [dato, [0, 1, 2, 3, 4, 5, 6]]));
+    const escrito = (olvido: NonNullable<Estado['olvido']>): readonly (readonly number[])[] =>
+      MUEVEN.map((dato) => quienesHay(olvido, dato));
+    const deVerdad = (): readonly (readonly number[])[] => [...arrays.values()].map((uno) => uno.slice(5));
+    expect(escrito('esta')).toEqual(deVerdad());
+    for (const [dato, quienes] of arrays) if (dato !== 'y') quienes[5] = quienes.pop() ?? -1;
+    expect(escrito('tapado')).toEqual(deVerdad());
+    for (const quienes of arrays.values()) quienes.push(7);
+    expect(escrito('nace')).toEqual(deVerdad());
+    // En el puesto 6 está el humo nuevo, y la altura que hay ahí es la del 6.
+    expect([arrays.get('x')?.[6], arrays.get('y')?.[6]]).toEqual([7, 6]);
+    const dibujado = caso('olvidar-un-array').map(({ estado }) =>
+      montaje(estado).solidos.flatMap(({ id, impresos: [uno] = [] }) =>
+        /^(?:y|el-\d-arrays-y)\/nombre$/u.test(id) && uno !== undefined && 'texto' in uno ? [uno.texto] : [],
+      ),
+    );
+    expect(dibujado).toEqual([
+      ['5', '6'],
+      ['5', '6'],
+      ['5', '6', '7'],
+    ]);
+    // El nombre se arrima al puesto 5 en los siete, para que en un teléfono se lea de qué array es cada fila.
+    const { estado: olvidado = REPOSO } = caso('olvidar-un-array')[1] ?? {};
+    for (const { nombre, datos } of BANDEJAS.arrays.flat().filter(({ datos }) => datos.length > 0)) {
+      const [, acaba] = bordes(caja(olvidado, `nombre-arrays-${nombre}`));
+      const quien = datos.includes('y') ? 'y' : `el-6-arrays-${nombre}`;
+      expect(bordes(caja(olvidado, quien))[0] - acaba, nombre).toBeCloseTo(0.25, 1);
+    }
+  });
+
+  it('al apagarse, el último ocupa el sitio del que se va y queda una fila menos', () => {
+    const [antes, hueco, despues] = caso('se-apaga-un-humo').map(({ estado }) => estado);
+    if (antes === undefined || hueco === undefined || despues === undefined) throw new Error('Faltan pasos');
+    const primero = caja(antes, 'id').en[0];
+    expect(ids(hueco)).not.toContain('id');
+    expect(caja(despues, 'ultimo-ecs-entidad').en[0]).toBeCloseTo(primero, 9);
+    const cuantas = (estado: Estado, id: string): number | undefined =>
+      montaje(estado).solidos.find((uno) => uno.id === id)?.copias?.cuantas[0];
+    expect([antes, despues].map((estado) => cuantas(estado, 'ecs-velocidad/los-demas'))).toEqual([4, 3]);
+    expect([antes, despues].map((estado) => cuantas(estado, 'arrays-y/los-demas'))).toEqual([8, 8]);
+  });
 });

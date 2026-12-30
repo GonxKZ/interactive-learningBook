@@ -11,7 +11,7 @@ import type { Punto } from '../grabado/geometria.ts';
 import { altoDeLosRenglones } from '../grabado/renglones.ts';
 import { por, punto, resta, suma } from '../montaje/algebra.ts';
 import { anchoDeLetra } from '../montaje/camara.ts';
-import type { Pose, Solido, V3 } from '../montaje/montaje.ts';
+import type { Impreso, Pose, Solido, V3 } from '../montaje/montaje.ts';
 import type { Mirada } from './llamadas.ts';
 
 /** Lo que mide de alto, en píxeles de la pantalla, la letra más pequeña que se puede leer. */
@@ -37,6 +37,10 @@ export function desdeQueAncho(papel: number): (alto: number) => number | null {
   };
 }
 
+/** Lo que mide, en puntos de la estampa, el letrero más pequeño que llega a verse, si como mucho se enseña así de ancha. */
+export const menorQueSeImprime = (papel: number, hasta: number): number =>
+  (LEGIBLE * papel) / (ESCALONES.findLast((escalon) => escalon <= hasta) ?? hasta);
+
 /**
  * Lo que mide el letrero más pequeño que enseña una estampa de esa anchura, en píxeles. Va de `LEGIBLE` a un poco más:
  * con el mismo número, el motor enseña los mismos.
@@ -48,6 +52,7 @@ export const letraMinimaEn = (anchura: number): number =>
 export interface Letrero {
   readonly pieza: IdPieza | undefined;
   readonly texto: string;
+  readonly letra: Impreso['letra'];
   readonly centro: V3;
   /** Del centro al borde derecho del texto, y al de abajo. */
   readonly derecha: V3;
@@ -72,9 +77,10 @@ export const letrerosDe = (
     return cuerposDe(puesto).flatMap(({ letras }) =>
       letras
         .filter(({ impreso }) => impreso.texto.trim() !== '')
-        .map(({ impreso: { texto }, centro, derecha, abajo, normal, extremos }) => ({
+        .map(({ impreso: { texto, letra }, centro, derecha, abajo, normal, extremos }) => ({
           pieza,
           texto,
+          letra,
           centro,
           derecha: por(derecha, anchoDeLetra(texto, 1) / 2),
           abajo: por(abajo, 0.5),

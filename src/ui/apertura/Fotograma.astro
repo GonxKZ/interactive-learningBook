@@ -1,0 +1,29 @@
+---
+/** Una imagen de la película, parada. Al imprimir sale en tinta. */
+import { FOTOGRAMAS } from './fotogramas.ts';
+import { encuadres, imagenDe } from './imagenes.ts';
+
+interface Props {
+  readonly id: string;
+  /** La última: llena lo que deja el texto en su página, y si es poco no sale. */
+  readonly final?: boolean;
+}
+const { id, final = false } = Astro.props;
+const fotograma = FOTOGRAMAS[id];
+if (fotograma === undefined) throw new Error(`De la película no se ha sacado «${id}»`);
+const tinta = imagenDe(id, 'tinta');
+---
+
+<figure class="fotograma" data-flota={final ? undefined : ''} data-vineta={final ? '' : undefined}>
+  <div class="fotograma__imagen" role="img" aria-label={fotograma.seVe} style={encuadres(id)}></div>
+  {/* La del papel. Al imprimir, el navegador espera a las imágenes perezosas y no a los fondos. */}
+  <img
+    class="fotograma__papel"
+    src={tinta.src}
+    width={tinta.width}
+    height={tinta.height}
+    alt=""
+    loading="lazy"
+  />
+  <figcaption>{fotograma.pie}</figcaption>
+</figure>

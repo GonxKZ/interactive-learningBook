@@ -159,11 +159,11 @@ Tener niveles y tener buenos módulos son dos cosas distintas, y Parnas insiste 
 
 <Desarrolla tema="niveles-de-the" />
 
-Parnas ponía como ejemplo el sistema THE, de la Universidad Técnica de Eindhoven, que se había publicado en 1968. De la máquina y de los seis que lo hicieron a ratos ya hemos hablado en <C id="nucleo-y-privilegios">Alguien tiene que repartir</C>. Aquí interesa en qué orden pusieron las piezas. <Hito id="ms-1968-dijkstra-the-layered-os">Edsger Dijkstra</Hito> lo cuenta de abajo arriba, y en cada escalón dice qué deja de verse <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-5" />.
+Parnas ponía como ejemplo el sistema THE, de la Universidad Técnica de Eindhoven, que se había publicado en 1968. De la máquina y de los seis que lo hicieron a ratos ya hemos hablado en <C id="nucleo-y-privilegios">Alguien tiene que repartir</C>. Aquí interesa en qué orden pusieron las piezas. <Hito id="ms-1968-dijkstra-the-layered-os">Edsger Dijkstra</Hito> lo cuenta de abajo arriba, y en cada escalón dice qué deja de verse <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-5" />. Sube con él, y antes de pasar al siguiente piensa si ese nivel podría ir uno más abajo.
 
 <Lamina id="lam-niveles-de-the" recorrido="lo-que-desaparece" />
 
-El orden sale de quién necesita a quién. Que las conversaciones con el operador vayan encima de los segmentos parece un capricho, porque los dos son procesos que atienden a un aparato, y sin embargo Dijkstra da una razón. Las frases con las que se habla con el operador pueden llegar a ser muchas. Si ese módulo estuviera al mismo nivel que los segmentos no podría usarlos, y se quedaría para siempre con un trozo de la memoria. Un nivel más arriba las puede tener en segmentos, que pasan casi todo el rato en el tambor <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-6" />.
+El orden sale de quién necesita a quién. Que las conversaciones con el operador vayan encima de los segmentos parece un capricho, porque los dos son procesos que atienden a un aparato, y sin embargo Dijkstra da una razón. Las frases con las que se habla con el operador pueden llegar a ser muchas. Si ese módulo estuviera al mismo nivel que los segmentos no podría usarlos, y se quedaría para siempre con un trozo de la memoria. En uno de los casos de la lámina se le baja ahí, y a los programas les quedan tres de las cuatro páginas. Con más frases, dos. Un nivel más arriba las puede tener en segmentos, que pasan casi todo el rato en el tambor <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-6" />.
 
 Los aparatos van encima de las conversaciones por lo mismo. Cuando a una perforadora se le acaba la cinta hay que decírselo a alguien.
 
@@ -183,7 +183,7 @@ Con números inventados se ve bien. Cuatro piezas con diez situaciones cada una 
 
 <Ecuacion id="ec-estados-juntos" />
 
-A mitad de las pruebas de los niveles 2 y 3, el canal del tambor se estropeó y tardaron bastante en arreglarlo. Pudieron seguir probando porque de ahí para arriba nadie sabía que hubiera un tambor, y bastó con usar menos segmentos para que cupieran todos en la memoria. Dijkstra apunta que si el módulo de la impresora hubiera estado escrito como «guárdalo en el tambor» habrían tenido que parar <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-9" />.
+Estaban probando el nivel 2 o el 3 cuando se estropeó el canal del tambor, que es lo que lo une a la máquina, y tardaron bastante en arreglarlo. Pudieron seguir porque de ahí para arriba nadie sabía que hubiera un tambor, y bastó con usar menos segmentos para que cupieran todos en la memoria. Dijkstra apunta que si el módulo de la impresora hubiera estado escrito como «guárdalo en el tambor» habrían tenido que parar <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-9" />.
 
 Su conclusión le da la vuelta al trabajo de probar. Qué casos hay que mirar depende de cómo esté hecho por dentro lo que se prueba, así que es quien lo diseña quien tiene que dejarlo de manera que sean pocos.
 

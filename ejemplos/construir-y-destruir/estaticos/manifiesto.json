@@ -1,0 +1,14 @@
+{
+  "id": "construir-y-destruir/estaticos",
+  "titulo": "Lo que vive más que main",
+  "archivos": ["avisos.hpp", "estaticos.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos fuera de las funciones, uno dentro de contar y otro dentro de main",
+      "orden": "g++ -std=c++23 -Wall -Wextra estaticos.cpp -o estaticos && ./estaticos",
+      "espera": { "clase": "exito", "salida": { "contiene": "nace el de contar" } }
+    }
+  ],
+  "determinista": true
+}

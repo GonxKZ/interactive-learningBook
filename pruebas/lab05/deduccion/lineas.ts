@@ -1423,6 +1423,80 @@ const DE_ACCESO: readonly (readonly [string, readonly string[]])[] = [
   ],
 ];
 
+const TEXTOS = 'extern std::string cad; extern std::string_view vis; extern std::nullptr_t nada;';
+const DOS = (una: string, otra: string): string =>
+  `${TEXTOS} template <class T> int f(T x, ${una} y); template <class T> long f(T x, ${otra} y);`;
+
+/** `nullptr` y los textos de la biblioteca: qué se convierte solo, qué no, y a quién se prefiere. */
+const DE_NULLPTR_Y_LOS_TEXTOS: readonly (readonly [string, readonly string[]])[] = [
+  [DOS('int *', 'std::string'), ['f(i, nullptr);', 'f(i, nada);', 'f(i, 0);', 'f(i, "hola");']],
+  [DOS('bool', 'int *'), ['f(i, nada);', 'f(i, nullptr);', 'f(i, p);', 'f(i, true);', 'f(i, 0);']],
+  ['template <class T> void f(T x, bool y);', ['f(i, nullptr);', 'f(i, p);']],
+  ['template <class T> void f(T x, const bool &y);', ['f(i, nullptr);', 'f(i, p);']],
+  ['template <class T> void f(T x, int y);', ['f(i, nullptr);']],
+  ['template <class T> void f(T x, std::byte y);', ['f(i, i);', 'f(i, nullptr);']],
+  [
+    'template <class T> void f(T x, std::nullptr_t y);',
+    ['f(i, nullptr);', 'f(i, 0);', 'f(i, i);', 'f(i, p);'],
+  ],
+  [
+    'struct P { P(int *); }; template <class T> int f(T x, P y); template <class T> long f(T x, bool y);',
+    ['f(i, nullptr);', 'f(i, p);'],
+  ],
+  ['struct P { P(bool); }; template <class T> void f(T x, P y);', ['f(i, nullptr);', 'f(i, p);']],
+  [
+    DOS('std::string_view', 'bool'),
+    ['f(i, "hola");', 'f(i, cad);', 'f(i, vis);', 'f(i, pc);', 'f(i, true);'],
+  ],
+  [
+    DOS('std::string', 'std::string_view'),
+    ['f(i, "hola");', 'f(i, cad);', 'f(i, vis);', 'f(i, pc);', 'f(i, nullptr);', 'f(i, 0);'],
+  ],
+  [DOS('const std::string &', 'std::string_view'), ['f(i, "hola");', 'f(i, cad);', 'f(i, vis);']],
+  [DOS('std::string &&', 'const std::string &'), ['f(i, "hola");', 'f(i, cad);', 'f(i, std::move(cad));']],
+  [DOS('const std::string_view &', 'std::string_view'), ['f(i, "hola");', 'f(i, cad);']],
+  [
+    `${TEXTOS} template <class T> int f(T x, std::string y); template <class T> long f(T x, ...);`,
+    ['f(i, vis);', 'f(i, 7);', "f(i, 'a');", 'f(i, nada);', 'f(i, 0);'],
+  ],
+  [
+    `${TEXTOS} template <class T> void f(T x, std::string y);`,
+    ['f(i, nullptr);', 'f(i, nada);', 'f(i, 0);', 'f(i, i);', 'f(i, d);'],
+  ],
+  [
+    `${TEXTOS} template <class T> void f(T x, std::string_view y);`,
+    ['f(i, nullptr);', 'f(i, 0);', 'f(i, i);', 'f(i, s);'],
+  ],
+  [
+    `${TEXTOS} template <class T> void f(T x, std::string &y);`,
+    ['f(i, nullptr);', 'f(i, "hola");', 'f(i, cad);', 'f(i, vis);'],
+  ],
+  [`${TEXTOS} template <class T> void f(T x, std::string_view &y);`, ['f(i, cad);', 'f(i, vis);']],
+  [
+    `${TEXTOS} template <class T> void f(T x, std::string_view &&y);`,
+    ['f(i, cad);', 'f(i, vis);', 'f(i, std::move(vis));'],
+  ],
+  [
+    `${TEXTOS} template <class T> void f(T x, const char *y);`,
+    ['f(i, cad);', 'f(i, vis);', 'f(i, nullptr);'],
+  ],
+  [
+    `${TEXTOS} struct P { P(std::string_view); }; template <class T> void f(T x, P y);`,
+    ['f(i, vis);', 'f(i, cad);', 'f(i, "hola");'],
+  ],
+  [
+    `${TEXTOS} template <class T> void f(std::initializer_list<std::string_view> x, T y);`,
+    ['f({"a", "b"}, i);', 'f({"a", cad, vis}, i);', 'f({"a", 7}, i);', 'f({"a", nullptr}, i);'],
+  ],
+  [
+    `${TEXTOS} template <class T> void f(std::initializer_list<std::string> x, T y);`,
+    ['f({"a", "b"}, i);', 'f({"a", vis}, i);', 'f({"a", 0}, i);'],
+  ],
+  ['template <class T> void f(T x, const volatile int &y);', ['f(i, i);', 'f(i, vi);', 'f(i, 3);']],
+  ['template <class T> void f(T x, const int &y);', ['f(i, vi);', 'f(i, ci);']],
+  ['template <class T> void f(T x, int *const &y);', ['f(i, p);', 'f(i, pc);']],
+];
+
 const queEs = (linea: string): Caso['que'] =>
   /^(?:const )?[A-Z]\w* c\b/u.test(linea) ? 'clase' : /\bauto\b/u.test(linea) ? 'variable' : 'llamada';
 
@@ -1451,6 +1525,7 @@ export const LINEAS: readonly Caso[] = [
   ...DE_CLASES.flatMap(deUnGrupo),
   ...DE_LO_QUE_NO_SE_SABE.flatMap(deUnGrupo),
   ...DE_ACCESO.flatMap(deUnGrupo),
+  ...DE_NULLPTR_Y_LOS_TEXTOS.flatMap(deUnGrupo),
 ];
 
 /** Una línea suelta con lo que necesita, para probarla aparte. */

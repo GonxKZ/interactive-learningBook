@@ -1,6 +1,6 @@
 import { globSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { dibujosAfectados, dibujosAfectadosPor } from './dibujos-afectados.ts';
+import { dibujosAfectados, dibujosAfectadosPor, relacionesDelLibro } from './dibujos-afectados.ts';
 import type { Encargo } from './dibujos-afectados.ts';
 import { idDe } from './mesas-afectadas.ts';
 
@@ -78,6 +78,7 @@ describe('qué dibujos se miran cuando cambian unos archivos', () => {
 
 describe('con los archivos del libro', () => {
   const dibujados = globSync('src/ui/{instrumentos/*,laboratorios/*/*}/Vista.tsx');
+  const relaciones = relacionesDelLibro();
 
   it.each([
     'src/ui/laboratorio/Banco.tsx',
@@ -92,7 +93,7 @@ describe('con los archivos del libro', () => {
     'pruebas/navegador/vistas.navegador.ts',
     'pruebas/navegador/sitio-de-tu-historia.navegador.ts',
   ])('%s obliga a mirarlos todos', (comun) => {
-    expect(dibujosAfectadosPor([comun])).toEqual({
+    expect(dibujosAfectadosPor([comun], relaciones)).toEqual({
       cuales: 'todos',
       porque: `cambia ${comun}, que se usa para mirarlos todos`,
     });
@@ -100,7 +101,7 @@ describe('con los archivos del libro', () => {
 
   it('cambiar una vista obliga a mirar la suya y no todas', () => {
     for (const vista of dibujados.slice(0, 3)) {
-      const { cuales } = dibujosAfectadosPor([vista]);
+      const { cuales } = dibujosAfectadosPor([vista], relaciones);
       expect(cuales).toContain(idDe(vista));
       expect(cuales).not.toBe('todos');
     }
@@ -111,7 +112,7 @@ describe('con los archivos del libro', () => {
       (motor) => !dibujados.some((vista) => idDe(vista) === idDe(motor)),
     );
     if (sinDibujo === undefined) return;
-    expect(dibujosAfectadosPor([sinDibujo])).toEqual({
+    expect(dibujosAfectadosPor([sinDibujo], relaciones)).toEqual({
       cuales: [],
       porque: 'todavía no hay dibujo de lo que cambia',
     });

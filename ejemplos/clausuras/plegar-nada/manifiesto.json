@@ -1,0 +1,19 @@
+{
+  "id": "clausuras/plegar-nada",
+  "titulo": "Plegar una lista vacía",
+  "archivos": [
+    "vacia.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con valor inicial y sin él",
+      "orden": "python3 vacia.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

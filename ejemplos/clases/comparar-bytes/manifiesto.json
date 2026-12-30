@@ -1,0 +1,19 @@
+{
+  "id": "clases/comparar-bytes",
+  "titulo": "Los mismos miembros y otros bytes",
+  "archivos": ["comparar.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Comparar los miembros y comparar los bytes",
+      "orden": "g++ -std=c++23 -Wall -Wextra comparar.cpp -o comparar && ./comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

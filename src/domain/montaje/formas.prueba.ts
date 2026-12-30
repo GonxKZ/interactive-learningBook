@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { cuaternion, girar, suma } from './algebra.ts';
 import { anchoDeLetra, camaraDe, proyectar } from './camara.ts';
 import {
+  atril,
   bandeja,
   caja,
+  carrete,
   cartela,
   celdas,
   conCamara,
@@ -461,5 +463,59 @@ describe('pasosDe', () => {
     expect(estado('ida', 1)).toBe('b');
     expect(() => estado('ida', 2)).toThrow('El montaje no conoce el paso 3 de «ida»');
     expect(() => estado('vuelta', 0)).toThrow('«vuelta»');
+  });
+});
+
+describe('un atril', () => {
+  const { giro, punto } = atril([1, 2, 3], 30);
+
+  it('empieza en su borde de delante y sube hacia atrás', () => {
+    expect(punto(0, 0)).toEqual([1, 2, 3]);
+    const [x, y, z] = punto(-4, 10);
+    expect(x).toBe(-3);
+    expect(y).toBeCloseTo(7);
+    expect(z).toBeCloseTo(3 - 10 * Math.cos(Math.PI / 6));
+  });
+
+  it('lo que se apoya en él queda a ras, esté a la altura que esté de la cuesta', () => {
+    const base = (sube: number, encima: number): Solido =>
+      caja('a', null, punto(0, sube, encima), [2, 0.5, 2], 'papel', { giro });
+    const gira = cuaternion(giro);
+    for (const [sube, encima] of [
+      [1, 0],
+      [6, 0.4],
+    ] as const) {
+      const { en } = base(sube, encima);
+      // Las cuatro esquinas de la base están en el plano que pasa por el borde, a `encima` de él.
+      for (const esquina of [-1, 1].flatMap((x) => [-1, 1].map((z): V3 => [x, 0, z]))) {
+        const [, y, z] = suma(en, girar(esquina, gira));
+        const alPlano = (y - 2) * Math.cos(Math.PI / 6) + (z - 3) * Math.sin(Math.PI / 6);
+        expect(alPlano).toBeCloseTo(encima);
+      }
+    }
+  });
+});
+
+describe('un carrete', () => {
+  it('de pie y tumbado ocupa lo que mide, y se apoya en el suelo', () => {
+    const de = (tumbado: boolean) =>
+      limites(carrete('a', null, 'A', [5, 1, 2], { ancho: 3, alto: 2, tumbado })).flat();
+    [3.5, 1, 0.5, 6.5, 3, 3.5].forEach((borde, i) => {
+      expect(de(false)[i]).toBeCloseTo(borde);
+    });
+    [3.5, 1, 1, 6.5, 4, 3].forEach((borde, i) => {
+      expect(de(true)[i]).toBeCloseTo(borde);
+    });
+  });
+
+  it('las vueltas caben entre las dos tapas', () => {
+    for (const tumbado of [false, true]) {
+      const [abajo, vueltas, arriba] = carrete('a', 'hilo', 'A', [0, 0, 0], { tumbado }).map((uno) =>
+        limites([uno]),
+      );
+      const eje = tumbado ? 2 : 1;
+      expect(vueltas?.[0][eje]).toBeGreaterThan(abajo?.[1][eje] ?? 9);
+      expect(vueltas?.[1][eje]).toBeLessThan(arriba?.[0][eje] ?? 0);
+    }
   });
 });

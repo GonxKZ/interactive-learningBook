@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/valor-que-se-guarda",
+  "huella": "e67fd0ade8526ec6f67f9feb120583bcdc2d63ce30a7ff08afe18f01e3234e3e",
+  "huellas": {
+    "manifiesto": "22c8413a8c3851a5407b83f32818247bd9cd180ccb61b986d37bfbc0c4e46511",
+    "archivos": [
+      {
+        "nombre": "texto.py",
+        "huella": "dec56d06a360c90cd33f3056c9c20c9862108eb4fd4bb4726c5ef48dd8f56083"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:52:05.293Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 texto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{'palabras': ['sol', 'mar', 'sol']}\n  se cuentan\n2\n{'palabras': ['sol', 'mar', 'sol'], 'distintas': 2}\n2\n2\n",
+      "errores": ""
+    }
+  ]
+}

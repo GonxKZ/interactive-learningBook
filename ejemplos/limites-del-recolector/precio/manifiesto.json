@@ -1,0 +1,20 @@
+{
+  "id": "limites-del-recolector/precio",
+  "titulo": "Lo que cuesta despedirse",
+  "archivos": ["Precio.java", "Admision.java"],
+  "pasos": [
+    {
+      "id": "precio",
+      "titulo": "Dos millones de objetos de cada clase",
+      "orden": "javac -Xlint:-removal Precio.java 2> n; for clase in corriente finalizador cleaner; do java -Xmx512m Precio $clase; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "cleaner" } }
+    },
+    {
+      "id": "admision",
+      "titulo": "Una cuenta que el constructor no admitió",
+      "orden": "javac -Xlint:-removal Admision.java 2> n; java Admision",
+      "espera": { "clase": "exito", "salida": { "contiene": "cuentas en la lista: 1, con saldo 0" } }
+    }
+  ],
+  "determinista": false
+}

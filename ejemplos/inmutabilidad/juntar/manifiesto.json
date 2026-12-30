@@ -1,0 +1,14 @@
+{
+  "id": "inmutabilidad/juntar",
+  "titulo": "Alargar un texto cien mil veces",
+  "archivos": ["juntar.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar cuántas veces cambia de sitio",
+      "orden": "python3 juntar.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "sin guardarlo, menos de cien" } }
+    }
+  ],
+  "determinista": true
+}

@@ -166,23 +166,23 @@ De 256 bytes a 1024 la diferencia es pequeña. El de 64 tarda más del doble que
 
 Hay dos razones. La primera se ve abriendo el nodo. Cada hijo necesita un puntero de 8 bytes y cada clave ocupa 4, así que en 64 bytes caben cuatro claves y cinco hijos. Con cinco caminos por nodo el árbol tiene diez pisos. Con 256 bytes caben veinte claves.
 
-En el dibujo hay uno de esos nodos, partido en sus cuatro líneas, y al lado los cuatro nodos de `std::set` que hacen el mismo trabajo. Busca el 39 en los dos y fíjate en cuántos bytes de los que llegan se usan, y en cuándo se puede pedir cada línea.
+La segunda es que las líneas de un nodo no se esperan una detrás de otra, porque en cuanto se sabe dónde empieza se sabe dónde están todas, y no hace falta que llegue una para pedir la siguiente. Ir a buscar cuatro cuesta poco más que ir a buscar una. Lo que no se puede adelantar es el nodo siguiente, porque su dirección está escrita en este.
+
+En el dibujo hay uno de esos nodos, partido en sus cuatro líneas, y al lado los cuatro nodos de `std::set` que hacen el mismo trabajo. Busca el 39 en los dos. Cuenta cuántas veces hay que esperar a la memoria, y mira cuántos bytes se usan de los que llegan.
 
 <Lamina id="lam-nodo-arbol-b-en-lineas" recorrido="en-el-nodo" />
 
-Del nodo ancho han venido tres líneas, y de sus 192 bytes se usan 88, las veinte claves y una dirección. De los cuatro sueltos han venido 256 y se usan 48. Esa es la primera razón. La segunda es que las líneas de un nodo no se esperan una detrás de otra, porque en cuanto se sabe dónde empieza se sabe dónde están todas, y no hace falta que llegue una para pedir la siguiente. Ir a buscar cuatro cuesta poco más que ir a buscar una.
-
-Lo que no se puede adelantar es el nodo siguiente, porque su dirección está escrita en este. En los sueltos pasa tres veces, una en cada nodo que va detrás de la raíz.
+La misma búsqueda, en los cuatro nodos sueltos:
 
 <Lamina id="lam-nodo-arbol-b-en-lineas" recorrido="en-el-binario" />
 
-El modelo de los viajes cuenta líneas, y lo que de verdad hace esperar son los pisos.
-
-Es la cuenta de Bayer y McCreight con otros números, una espera larga al principio y después cada cosa barata. Por eso sale parecida, con un mínimo ancho y bastantes claves por nodo. Pasado el mínimo, el de 4 KiB vuelve a perder, porque leer sesenta y cuatro líneas y comparar cientos de claves también es trabajo. Buscando por mitades dentro del nodo se tocarían muchas menos, pero cada una se pediría cuando hubiera llegado la anterior, y se volvería a esperar en fila.
+El modelo de los viajes cuenta líneas, y lo que de verdad hace esperar son los pisos. Es la cuenta de Bayer y McCreight con otros números, una espera larga al principio y después cada cosa barata. Por eso sale parecida, con un mínimo ancho y bastantes claves por nodo. Pasado el mínimo, el de 4 KiB vuelve a perder, porque leer sesenta y cuatro líneas y comparar cientos de claves también es trabajo. Buscando por mitades dentro del nodo se tocarían muchas menos, pero cada una se pediría cuando hubiera llegado la anterior, y se volvería a esperar en fila.
 
 <Laboratorio id="lab08" escena="arboles/arbol-b-frente-a-binario" />
 
-`std::set` tarda entre cuatro y ocho veces más que el nodo de 512, según cuántas claves haya, y al insertar, unas seis. Mover las claves de una hoja para hacer sitio parecía un gasto, pero están juntas y ya se han traído. `std::set` se ahorra ese trabajo, y a cambio busca el sitio igual de despacio que antes y tiene que pedir memoria para cada clave.
+`std::set` tarda entre cuatro y ocho veces más que el nodo de 512, según cuántas claves haya, y además aprovecha peor lo que trae. En la lámina, del nodo ancho venían tres líneas, y de sus 192 bytes se usaban 88, las veinte claves y una dirección. De los cuatro sueltos venían 256 y se usaban 48.
+
+Al insertar tarda unas seis veces más. Mover las claves de una hoja para hacer sitio parecía un gasto, pero están juntas y ya se han traído. `std::set` se ahorra ese trabajo, y a cambio busca el sitio igual de despacio que antes y tiene que pedir memoria para cada clave.
 
 En los nodos de arriba también hay que correr claves, cuando se parte uno de sus hijos.
 

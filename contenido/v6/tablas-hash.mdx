@@ -78,7 +78,7 @@ En la lámina hay cuatro claves y cinco casillas, así que α es 0,8. Debajo est
 
 <Lamina id="lam-tabla-hash-encadenada-y-abierta" />
 
-Con listas son tres viajes, a la casilla, al nodo de delante y al de la 17. En la tabla de abajo, uno. Fíjate también en cómo han quedado las cinco casillas de arriba. Una tiene dos claves y otras dos no tienen ninguna, y el 0,8 de media no dice nada de eso.
+Fíjate también en cómo han quedado las cinco casillas de arriba. Una tiene dos claves y otras dos no tienen ninguna, y el 0,8 de media no dice nada de eso.
 
 <Predice
   id="casillas-vacias"
@@ -172,7 +172,7 @@ Dos restos por clave salen caros, y se verá cuánto. La multiplicación por un 
 
 <Desarrolla tema="direccionamiento-abierto" />
 
-Las listas necesitan un nodo por clave y seguir punteros, y ya sabes lo que cuesta eso. La otra manera de resolver las colisiones es prescindir de ellas. Las claves van en el propio array y, si la casilla de una está ocupada, se prueba otra. Se llama <Define id="direccionamiento-abierto">direccionamiento abierto</Define>. Al buscar se repite el mismo camino hasta dar con la clave. Si antes se encuentra una casilla vacía, la clave no está, porque al insertarla se habría quedado ahí.
+Las listas necesitan un nodo por clave y seguir punteros, y ya sabes lo que cuesta eso. Para encontrar la 17 de la lámina había que ir tres veces a la memoria, a la casilla, al nodo de delante y al suyo, y en la tabla de abajo, una. Esa tabla resuelve las colisiones sin ninguna lista. Las claves van en el propio array y, si la casilla de una está ocupada, se prueba otra. Se llama <Define id="direccionamiento-abierto">direccionamiento abierto</Define>. Al buscar se repite el mismo camino hasta dar con la clave. Si antes se encuentra una casilla vacía, la clave no está, porque al insertarla se habría quedado ahí.
 
 El factor de carga ya no puede pasar de 1. Queda por elegir en qué orden se prueban las casillas.
 

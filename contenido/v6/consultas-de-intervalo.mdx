@@ -41,11 +41,11 @@ En 1993 Peter Fenwick tenía este mismo problema con un compresor de textos. Par
 
 Su idea es que un número entero se puede escribir como suma de potencias de dos, y que una suma larga se puede partir de la misma manera. Trece es 8 + 4 + 1. Los trece primeros números son un tramo de ocho, otro de cuatro y uno suelto. Si las sumas de esos tres tramos estuvieran guardadas, bastaría con juntarlas.
 
-Queda por decidir dónde se guarda cada tramo. El de 8 acaba en el sitio 8, el de 4 acaba en el 12, y el suelto, en el 13, así que cada uno va en la casilla en la que acaba. En la lámina están las dieciséis casillas de una lista de dieciséis números, cada una encima del tramo que suma. Busca primero las tres que hacen falta para los trece primeros, y después, las de los once. ¿Cómo sabe el programa a cuál tiene que ir cada vez, si no lo pone en ninguna parte?
+Queda por decidir dónde se guarda cada tramo. El de 8 acaba en el sitio 8, el de 4 acaba en el 12, y el suelto, en el 13, así que cada uno va en la casilla en la que acaba. En la lámina están las dieciséis casillas de una lista de dieciséis números, cada una encima del tramo que suma. Busca primero las tres que hacen falta para los trece primeros, y después, las de los once.
 
 <Lamina id="lam-fenwick-por-bits" recorrido="sumar-trece" />
 
-Para los trece son la 13, la 12 y la 8, y para los once, la 11, la 10 y la 8. Escribe la posición en binario y fíjate en el uno que está más a la derecha. En 01100, que es 12, vale 4, y la casilla 12 guarda cuatro números, los que acaban en ella. En 13, que es 01101, vale 1. Ese es el único dato que hace falta, y ya está en el número de la casilla. Es un <Define id="arbol-de-fenwick">árbol de Fenwick</Define>. No hay ningún puntero, y ocupa lo mismo que los datos.
+A cuál hay que ir cada vez no está escrito en ninguna parte. El programa lo sabe por la propia posición. Escríbela en binario y fíjate en el uno que está más a la derecha. En 01100, que es 12, vale 4, y la casilla 12 guarda cuatro números, los que acaban en ella. En 13, que es 01101, vale 1. Ese es el único dato que hace falta, y ya está en el número de la casilla. Es un <Define id="arbol-de-fenwick">árbol de Fenwick</Define>. No hay ningún puntero, y ocupa lo mismo que los datos.
 
 Para sumar los $k$ primeros se coge la casilla $k$, que tiene los últimos. Lo que falta acaba justo donde empieza ese tramo, y esa posición es $k$ sin su último uno. Se repite hasta llegar a cero, y se dan tantos pasos como unos tenga $k$ <F id="fenwick-1993-bit-tr88" en="p. 3" />.
 
@@ -57,7 +57,7 @@ Para cambiar el número que está en el sitio $k$ hay que corregir todas las cas
 
 <Codigo ejemplo="consultas-de-intervalo/fenwick" archivo="fenwick.py" region="dos-funciones" />
 
-Una quita el último uno y la otra lo suma. `k & -k` deja solo el último uno, y es una consecuencia de cómo se escriben los negativos en <T id="complemento-a-dos">complemento a dos</T>. Para cambiar de signo se invierten todos los bits y se suma uno. Los ceros del final pasan a ser unos, el uno que se suma los va volviendo a poner a cero y se para en el primer cero que encuentra, que es donde estaba el último uno. De ahí a la derecha los dos números son iguales, y a la izquierda, contrarios.
+Una quita el último uno y la otra lo suma. Para los once primeros números, la primera lee la casilla 11, la 10 y la 8. `k & -k` deja solo el último uno, y es una consecuencia de cómo se escriben los negativos en <T id="complemento-a-dos">complemento a dos</T>. Para cambiar de signo se invierten todos los bits y se suma uno. Los ceros del final pasan a ser unos, el uno que se suma los va volviendo a poner a cero y se para en el primer cero que encuentra, que es donde estaba el último uno. De ahí a la derecha los dos números son iguales, y a la izquierda, contrarios.
 
 <RayosX id="rx-bit-mas-bajo" />
 

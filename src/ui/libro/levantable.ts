@@ -310,9 +310,11 @@ class Levantable {
   /** Lo mismo, con los números que ha puesto quien lee. Lo que se lee se cambia antes de que se mueva nada. */
   async contarCon(caso: string, con: Puestos, { titulo, pasos }: Escrito): Promise<void> {
     const turno = this.callar();
-    await this.pedirMotor();
+    // «Contar» ya está pulsado, y un color se pinta en el acto. Con las letras del título hay que colocar la lámina, que
+    // en un teléfono se nota: se cambian en la imagen siguiente.
+    await Promise.all([this.pedirMotor(), trasPintar()]);
     const contado = this.guion?.contar?.[caso]?.(con);
-    if (contado === undefined) return;
+    if (contado === undefined) throw new RangeError(`No se sabe contar «${caso}» con otros números`);
     this.pedidos.set(caso, contado);
     titulo(contado);
     await trasPintar();
@@ -322,7 +324,7 @@ class Levantable {
     pasos(contado);
     // Es otra cuenta: se va derecho a su principio, sin deshacer la que se estaba viendo.
     if (this.sitio?.caso === caso) this.avance = 0;
-    if (turno === this.turno) await this.contar(caso);
+    if (turno === this.turno) void this.contar(caso);
   }
 
   callar(): number {
@@ -525,17 +527,21 @@ class Levantable {
       await ratoLibre();
     } while (seEstaPasando(libro));
     abrirMotor();
-    // Y el dibujo, que si no se pide al tocarla. Si ahora no llega, se vuelve a pedir entonces.
+    // Y el dibujo, que si no se pide al tocarla.
     await ratoLibre();
-    await this.pedirMotor().catch(() => {
-      this.pidiendo = null;
-    });
+    await this.pedirMotor().catch(() => null);
   }
 
+  /** Trae el motor y el dibujo. Si no llegan, la próxima vez se vuelven a pedir. */
   private pedirMotor(): Promise<void> {
     return (this.pidiendo ??= (async () => {
-      const [guion] = await Promise.all([this.pedirGuion(), import('#ui/motor/motor.ts')]);
-      this.guion = guion;
+      try {
+        const [guion] = await Promise.all([this.pedirGuion(), import('#ui/motor/motor.ts')]);
+        this.guion = guion;
+      } catch (error) {
+        this.pidiendo = null;
+        throw error;
+      }
     })());
   }
 

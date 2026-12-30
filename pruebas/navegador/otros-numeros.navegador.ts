@@ -289,6 +289,8 @@ for (const viewport of PANTALLAS) {
         await huecoDe(page, 'b').press('Enter');
         await expect(titulo(page)).toHaveText(acaba);
         await expect(pasos(page).first()).toContainText(a);
+        // Al tocar un paso se deja de contar. Si no, la lista vuelve sola a donde vaya la cuenta.
+        await pasos(page).first().click();
         // Se pasa con «sigue» hasta el final, y cada paso tiene que verse entero alguna vez.
         const vistos = await caso(page).evaluate(async (suyo) => {
           const lista = suyo.querySelector('ol');
@@ -345,11 +347,31 @@ test('sin JavaScript, la cuenta con los números del libro y ningún hueco', asy
   await contexto.close();
 });
 
+test('si no llega lo que hace falta para contar, se dice, y después se puede volver a probar', async ({
+  page,
+}) => {
+  await page.route(/\/montaje\.[^/]*\.js/u, (ruta) => ruta.abort());
+  await page.goto(`${servidor.origen}${LAMINA}`);
+  await expect(page.locator('.levantable')).toHaveAttribute('data-viva', '');
+  await page.getByRole('button', { name: 'Prueba con otros números' }).click();
+  await huecoDe(page, 'a').fill('48');
+  await huecoDe(page, 'b').fill('18');
+  await huecoDe(page, 'b').press('Enter');
+  await expect(caso(page).locator('[role="alert"]')).toContainText('No se ha podido contar');
+  await expect(titulo(page)).toHaveText('De 1071 y 462 a 21');
+  await expect(caso(page).locator('form')).not.toHaveAttribute('data-pulsado');
+  await page.unrouteAll();
+  await huecoDe(page, 'b').press('Enter');
+  await expect(titulo(page)).toHaveText('De 48 y 18 a 6');
+});
+
 /**
  * Con el procesador cuatro veces más lento, y pintando con él: es el peor caso, porque la primera imagen del dibujo
- * compite con lo que se lee.
+ * compite con lo que se lee. Lo primero que cambia es «Contar», que se ve pulsado, y después el título, con la respuesta.
  */
-test('desde Intro hasta que cambia lo que se lee pasan menos de 50 milisegundos', async ({ page }) => {
+test('desde Intro hasta el primer cambio pasan menos de 50 milisegundos, y la respuesta llega enseguida', async ({
+  page,
+}) => {
   test.setTimeout(240_000);
   await conElProcesador(page);
   await page.setViewportSize({ width: 1366, height: 768 });
@@ -360,7 +382,7 @@ test('desde Intro hasta que cambia lo que se lee pasan menos de 50 milisegundos'
   await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
   const cliente = await page.context().newCDPSession(page);
   await cliente.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  const tardan: number[] = [];
+  const tardan: { readonly primero: number; readonly respuesta: number }[] = [];
   for (const [a, b] of [
     [6765, 4181],
     [4181, 6765],
@@ -370,9 +392,15 @@ test('desde Intro hasta que cambia lo que se lee pasan menos de 50 milisegundos'
   ] as const) {
     await huecoDe(page, 'a').fill(String(a));
     await huecoDe(page, 'b').fill(String(b));
+    // Nadie escribe otros dos números antes de que se vea la cuenta anterior.
+    await expect(caso(page).locator('form')).not.toHaveAttribute('data-pulsado');
+    await page.evaluate(() => new Promise((listo) => requestIdleCallback(listo)));
     const cuenta = await page.evaluateHandle(() => {
-      const donde = document.querySelector('[data-caso-de="la-cuenta"] h3');
-      if (donde === null) throw new Error('No hay título');
+      const [form, h3] = ['form', 'h3'].map((cual) =>
+        document.querySelector(`[data-caso-de="la-cuenta"] ${cual}`),
+      );
+      if (form === null || form === undefined || h3 === null || h3 === undefined)
+        throw new Error('No hay huecos');
       let pulsada = 0;
       addEventListener(
         'keydown',
@@ -381,25 +409,36 @@ test('desde Intro hasta que cambia lo que se lee pasan menos de 50 milisegundos'
         },
         { capture: true, once: true },
       );
-      const pintado = new Promise<number>((listo) => {
-        new MutationObserver((_vistos, observador) => {
-          observador.disconnect();
-          // Lo que se manda desde un fotograma llega cuando ya se ha pintado.
-          requestAnimationFrame(() => {
-            const { port1, port2 } = new MessageChannel();
-            port1.onmessage = () => {
-              listo(performance.now() - pulsada);
-            };
-            port2.postMessage(null);
-          });
-        }).observe(donde, { childList: true, subtree: true, characterData: true });
-      });
-      return { pintado };
+      const alCambiar = (donde: Element, que: MutationObserverInit): Promise<number> =>
+        new Promise((listo) => {
+          new MutationObserver((_vistos, observador) => {
+            observador.disconnect();
+            // Lo que se manda desde un fotograma llega cuando ya se ha pintado.
+            requestAnimationFrame(() => {
+              const { port1, port2 } = new MessageChannel();
+              port1.onmessage = () => {
+                listo(performance.now() - pulsada);
+              };
+              port2.postMessage(null);
+            });
+          }).observe(donde, que);
+        });
+      return {
+        primero: alCambiar(form, { attributeFilter: ['data-pulsado'] }),
+        respuesta: alCambiar(h3, { childList: true, subtree: true, characterData: true }),
+      };
     });
     await huecoDe(page, 'b').press('Enter');
-    tardan.push(await cuenta.evaluate(({ pintado }) => pintado));
+    tardan.push(
+      await cuenta.evaluate(async ({ primero, respuesta }) => ({
+        primero: await primero,
+        respuesta: await respuesta,
+      })),
+    );
   }
   await cliente.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  const enMedio = [...tardan].sort((x, y) => x - y)[2] ?? Infinity;
-  expect(enMedio, tardan.map((ms) => ms.toFixed(0)).join(' · ')).toBeLessThan(50);
+  const laDeEnMedio = (de: readonly number[]): number => [...de].sort((x, y) => x - y)[2] ?? Infinity;
+  const todas = tardan.map(({ primero, respuesta }) => `${primero.toFixed(0)} y ${respuesta.toFixed(0)}`);
+  expect(laDeEnMedio(tardan.map(({ primero }) => primero)), todas.join(' · ')).toBeLessThan(50);
+  expect(laDeEnMedio(tardan.map(({ respuesta }) => respuesta)), todas.join(' · ')).toBeLessThan(200);
 });

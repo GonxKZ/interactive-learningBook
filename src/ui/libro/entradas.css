@@ -75,6 +75,11 @@
     text-underline-offset: 0.18em;
   }
 
+  /* Desde que se da a Intro hasta que están los pasos nuevos. Solo cambia de tinta, que se pinta sin colocar nada. */
+  .huecos[data-pulsado] [type='submit'] {
+    color: var(--tinta-tenue);
+  }
+
   .huecos .los-del-libro {
     color: var(--tinta-secundaria);
     font-style: italic;

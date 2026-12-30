@@ -11,7 +11,7 @@ import { reescribir } from '#ui/biblioteca/nodos.ts';
 
 /** Lo que cambia en la página al contar un caso con otros números. */
 export interface Escrito {
-  /** Dice en lo que acaba la cuenta. Se llama en cuanto se sabe. */
+  /** Dice en lo que acaba la cuenta. Se llama cuando ya se ha visto que «Contar» está pulsado. */
   readonly titulo: (contado: ConOtrosNumeros) => void;
   /** Escribe los pasos. Se llama con el título ya pintado: son más de veinte, y colocarlos se nota en un teléfono. */
   readonly pasos: (contado: ConOtrosNumeros) => void;
@@ -61,14 +61,14 @@ function ponerPasos(relato: HTMLElement, pasos: ConOtrosNumeros['pasos']): void 
   const faltan = Math.max(0, pasos.length - lista.childElementCount);
   lista.append(...Array.from({ length: faltan }, () => molde.cloneNode(true)));
   [...lista.children].forEach((sitio, i) => {
-    const boton = sitio.querySelector('button');
+    const suyo = sitio.firstElementChild;
     const paso = pasos[i];
     sitio.toggleAttribute('data-sobra', paso === undefined);
     sitio.toggleAttribute('data-ultimo', i === pasos.length - 1);
-    boton?.toggleAttribute('data-paso', paso !== undefined);
-    if (boton === null || paso === undefined) return;
-    reescribir(boton, paso.texto);
-    boton.dataset['de'] = paso.pieza;
+    suyo?.toggleAttribute('data-paso', paso !== undefined);
+    if (suyo === null || paso === undefined) return;
+    reescribir(suyo, paso.texto);
+    suyo.setAttribute('data-de', paso.pieza);
   });
 }
 
@@ -79,48 +79,58 @@ function atenderUno(raiz: HTMLElement, contarCon: ContarCon, relato: HTMLElement
   const aviso = huecos.querySelector('.aviso');
   const entradas = [...huecos.querySelectorAll('input')];
 
-  const delLibro = entradas.map(({ defaultValue }) => defaultValue);
-  /** Los últimos que han servido, escritos como en el libro. */
+  const delLibro = entradas.map(({ defaultValue }) => Number(enteroLeido(defaultValue)));
+  /** Los últimos con los que se ha contado. */
   let buenos = delLibro;
-  const hanCambiado = (): boolean => entradas.some(({ value }, i) => value !== buenos[i]);
-  const poner = (numeros: readonly string[]): void => {
-    entradas.forEach((hueco, i) => {
-      hueco.value = numeros[i] ?? '';
-    });
-  };
+  const hanCambiado = (): boolean => entradas.some((hueco, i) => leido(hueco) !== buenos[i]);
   const avisar = (que: string): void => {
     if (aviso !== null) aviso.textContent = que;
   };
+  const pulsado = (loEsta: boolean): void => {
+    huecos.toggleAttribute('data-pulsado', loEsta);
+  };
 
+  /** Cuenta con lo que haya en los huecos. */
   const contar = (): void => {
     // Lo que no vale se dice y se quita, y ese hueco se queda con el número que tenía.
-    const [mala, ...otras] = entradas.filter((hueco) => leido(hueco) === null);
-    for (const hueco of [mala, ...otras])
-      if (hueco !== undefined) hueco.value = buenos[entradas.indexOf(hueco)] ?? '';
+    const malas = entradas.filter((hueco) => leido(hueco) === null);
+    for (const hueco of malas) hueco.value = numeroEscrito(buenos[entradas.indexOf(hueco)] ?? 0);
+    const [mala] = malas;
     avisar(mala === undefined ? '' : `${mala.dataset['aviso'] ?? ''} Se queda el ${mala.value}.`);
     if (mala !== undefined && document.activeElement === mala) mala.select();
     if (mala !== undefined && !hanCambiado()) return;
     const numeros = entradas.map((hueco) => leido(hueco) ?? 0);
-    buenos = numeros.map(numeroEscrito);
-    poner(buenos);
-    huecos.toggleAttribute(
-      'data-cambiados',
-      buenos.some((uno, i) => uno !== delLibro[i]),
-    );
+    buenos = numeros;
+    pulsado(true);
     const con = Object.fromEntries(
       entradas.map(({ dataset }, i) => [dataset['entrada'] ?? '', numeros[i] ?? 0] as const),
     );
-    void contarCon(caso, con, {
+    contarCon(caso, con, {
       titulo: ({ titulo }) => {
+        // Se escriben como en el libro, si nadie ha seguido escribiendo.
+        entradas.forEach((hueco, i) => {
+          const numero = numeros[i] ?? 0;
+          if (leido(hueco) === numero) hueco.value = numeroEscrito(numero);
+        });
+        huecos.toggleAttribute(
+          'data-cambiados',
+          numeros.some((uno, i) => uno !== delLibro[i]),
+        );
         ponerTitulo(raiz, relato, titulo);
       },
       pasos: ({ pasos }) => {
         ponerPasos(relato, pasos);
+        pulsado(false);
       },
+    }).catch(() => {
+      // Nunca había llegado, así que lo que se lee sigue siendo la cuenta del libro.
+      buenos = delLibro;
+      pulsado(false);
+      avisar('No se ha podido contar, porque falta la conexión. Cuando vuelva, prueba otra vez.');
     });
   };
   const volver = (): boolean => {
-    poner(delLibro);
+    for (const hueco of entradas) hueco.value = hueco.defaultValue;
     const eranOtros = hanCambiado();
     if (eranOtros) contar();
     return eranOtros;

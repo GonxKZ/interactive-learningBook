@@ -69,6 +69,11 @@ const seguidos = (entradas: readonly Entrada[]): string =>
 /** Lo ancho que es un hueco, en cifras: lo que ocupe el más largo de sus dos límites. */
 const cifrasDe = ({ desde, hasta }: Entrada): number =>
   Math.max(numeroEscrito(desde).length, numeroEscrito(hasta).length);
+/**
+ * Los sitios que tiene la lista de un caso con huecos, porque con otros números puede dar más pasos. Los que no hacen
+ * falta no ocupan nada (`entradas.css`). Poner uno con la página abierta obliga a colocar otra vez el capítulo entero.
+ */
+const SITIOS = 24;
 
 const alcance = alcanceDe(Astro.locals);
 /** De dónde sale lo que dice un relato: cada obra una vez, con todos los lugares que se citan de ella. */
@@ -301,14 +306,20 @@ const partesDe = (id: string): string | undefined => {
             </form>
           )}
           <ol class:list={[entradas.length > 0 && 'a-la-vuelta']}>
-            {pasos.map(({ pieza, texto }) => (
-              <li>
+            {pasos.map(({ pieza, texto }, i) => (
+              <li data-ultimo={entradas.length > 0 && i === pasos.length - 1}>
                 {/* Un botón no se parte entre dos hojas. Un enlace sí, y un paso puede no caber en una. */}
                 <a href={`#${lamina.id}-${id}`} data-paso data-de={pieza}>
                   <Marcado texto={texto} />
                 </a>
               </li>
             ))}
+            {entradas.length > 0 &&
+              Array.from({ length: Math.max(0, SITIOS - pasos.length) }, () => (
+                <li data-sobra>
+                  <a href={`#${lamina.id}-${id}`} />
+                </li>
+              ))}
           </ol>
         </article>
       ))}

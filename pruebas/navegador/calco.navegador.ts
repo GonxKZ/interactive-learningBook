@@ -20,7 +20,11 @@ const REGLAS = [
 declare global {
   interface Window {
     /** Las líneas que faltan en alguna copia, o que sobran, y cuántas páginas se han mirado. */
-    copiarTodas: (texto: string) => { readonly paginas: number; readonly distintas: readonly string[] };
+    copiarTodas: (texto: string) => {
+      readonly paginas: number;
+      readonly distintas: readonly string[];
+      readonly enlaces: number;
+    };
   }
 }
 
@@ -54,6 +58,7 @@ const PAGINA = `
       const todas = lineasDe(paginas, marco.left, marco.top);
       const total = Math.max(...bloques.map(({ hasta }) => hasta));
       const distintas = [];
+      let enlaces = 0;
       for (let pagina = 1; pagina <= total; pagina += 1) {
         const donde = document.createElement('div');
         donde.className = 'vuelo';
@@ -61,6 +66,7 @@ const PAGINA = `
         document.querySelector('.libro').append(donde);
         const cara = calcar(paginas, bloques, pagina, ancho, donde);
         const { left, top } = cara.getBoundingClientRect();
+        enlaces += cara.querySelectorAll('link[href]').length;
         const enEsta = ([, x]) => x >= 0 && x < ancho;
         const suyas = lineasDe(cara, left, top).filter(enEsta);
         const buenas = todas.map(([uno, x, y]) => [uno, x - (pagina - 1) * ancho, y]).filter(enEsta);
@@ -68,7 +74,7 @@ const PAGINA = `
           for (const [uno, x, y] of lineas) distintas.push(pagina + ', solo ' + de + ': «' + uno + '» en ' + x.toFixed(1) + ', ' + y.toFixed(1));
         donde.remove();
       }
-      return { paginas: total, distintas };
+      return { paginas: total, distintas, enlaces };
     };
     document.body.dataset.listo = '';
   </script>`;
@@ -125,6 +131,74 @@ const tabla: fc.Arbitrary<Trozo> = fc
       `<div class="tabla"><table><thead><tr><th>${decir(1)}</th><th>${decir(1)}</th></tr></thead><tbody>${filas.map((n) => `<tr><td>${decir(1)}</td><td>${decir(n)}</td></tr>`).join('')}</tbody></table></div>`,
   );
 
+const cita: fc.Arbitrary<Trozo> = fc
+  .array(fc.integer({ min: 3, max: 60 }), { minLength: 1, maxLength: 22 })
+  .map(
+    (parrafos) => (decir) => `<blockquote>${parrafos.map((n) => `<p>${decir(n)}</p>`).join('')}</blockquote>`,
+  );
+const anidada: fc.Arbitrary<Trozo> = fc
+  .array(fc.array(frase, { minLength: 0, maxLength: 24 }), { minLength: 1, maxLength: 5 })
+  .map(
+    (puntos) => (decir) =>
+      `<ul>${puntos.map((hijos) => `<li><p>${decir(12)}</p>${hijos.length === 0 ? '' : `<ul>${hijos.map((n) => `<li>${decir(n)}</li>`).join('')}</ul>`}</li>`).join('')}</ul>`,
+  );
+const figura: fc.Arbitrary<Trozo> = fc
+  .integer({ min: 40, max: 620 })
+  .map(
+    (alto) => (decir) =>
+      `<figure class="lamina" data-caja="ancha"><div style="block-size: ${String(alto)}px"></div><figcaption>${decir(6)}</figcaption></figure>`,
+  );
+const suelto: fc.Arbitrary<Trozo> = fc.constantFrom<Trozo>(
+  () => '<style></style>',
+  () => '<style></style><style></style>',
+  (decir) => `<p hidden>${decir(3)}</p>`,
+  () => '<script type="application/json">{}</script>',
+);
+const notaSuelta: fc.Arbitrary<Trozo> = fc
+  .record({
+    suya: fc.integer({ min: 3, max: 90 }),
+    detras: fc.array(fc.integer({ min: 2, max: 160 }), { maxLength: 3 }),
+  })
+  .map(
+    ({ suya, detras }) =>
+      (decir) =>
+        `<aside class="ed-nota" data-hueco="margen"><p>${decir(suya)}</p></aside>${detras.map((n) => `<p>${decir(n)}</p>`).join('')}`,
+  );
+const definiciones: fc.Arbitrary<Trozo> = fc
+  .array(frase, { minLength: 1, maxLength: 40 })
+  .map(
+    (puntos) => (decir) =>
+      `<dl>${puntos.map((n) => `<dt>${decir(2)}</dt><dd>${decir(n)}</dd>`).join('')}</dl>`,
+  );
+const conDeTodo: fc.Arbitrary<Trozo> = fc
+  .record({
+    antes: frase,
+    puntos: fc.array(frase, { minLength: 1, maxLength: 45 }),
+    filas: fc.array(frase, { maxLength: 12 }),
+  })
+  .map(
+    ({ antes, puntos, filas }) =>
+      (decir) =>
+        `<ed-ejercicio><div class="ed-ejercicio"><div class="ed-ejercicio-cabecera"><p class="ed-ejercicio-titulo">${decir(4)}</p></div><div class="ed-ejercicio-enunciado"><p>${decir(antes)}</p><ol>${puntos.map((n) => `<li>${decir(n)}</li>`).join('')}</ol>${filas.length === 0 ? '' : `<div class="tabla"><table><tbody>${filas.map((n) => `<tr><td>${decir(1)}</td><td>${decir(n)}</td></tr>`).join('')}</tbody></table></div>`}</div></div></ed-ejercicio>`,
+  );
+const programa: fc.Arbitrary<Trozo> = fc
+  .integer({ min: 1, max: 60 })
+  .map(
+    (lineas) => (decir) =>
+      `<p>${decir(9)}</p><pre class="astro-code"><code>${Array.from({ length: lineas }, () => `<span class="line">${decir(3)}</span>`).join('\n')}</code></pre>`,
+  );
+const pequeno: fc.Arbitrary<Trozo> = fc.constant((decir) => `<h4>${decir(3)}</h4>`);
+const desde: fc.Arbitrary<Trozo> = fc
+  .record({
+    start: fc.integer({ min: 2, max: 90 }),
+    puntos: fc.array(frase, { minLength: 15, maxLength: 60 }),
+  })
+  .map(
+    ({ start, puntos }) =>
+      (decir) =>
+        `<ol start="${String(start)}">${puntos.map((n) => `<li>${decir(n)} <i>${decir(1)}</i> <b>${decir(1)}</b></li>`).join('')}</ol>`,
+  );
+
 /** La página que lleva delante todo capítulo: lo que se sabrá al terminar y dónde está cada cosa. */
 const guion: fc.Arbitrary<Trozo> = fc
   .record({
@@ -149,6 +223,16 @@ const capitulo: fc.Arbitrary<string> = fc
         { arbitrary: ejercicio, weight: 1 },
         { arbitrary: nota, weight: 1 },
         { arbitrary: tabla, weight: 1 },
+        { arbitrary: cita, weight: 1 },
+        { arbitrary: anidada, weight: 1 },
+        { arbitrary: figura, weight: 1 },
+        { arbitrary: suelto, weight: 2 },
+        { arbitrary: notaSuelta, weight: 2 },
+        { arbitrary: definiciones, weight: 1 },
+        { arbitrary: conDeTodo, weight: 1 },
+        { arbitrary: programa, weight: 1 },
+        { arbitrary: pequeno, weight: 1 },
+        { arbitrary: desde, weight: 1 },
       ),
       { minLength: 4, maxLength: 22 },
     ),
@@ -161,12 +245,23 @@ const capitulo: fc.Arbitrary<string> = fc
     return [...[primero, ...trozos].map((uno) => uno(decir)), `<p>${decir(8)}</p>`].join('');
   });
 
+/**
+ * El primer párrafo es de una línea, y su letra ocupa tres: les quita sitio a los primeros puntos de la lista de detrás, que
+ * sigue en las páginas siguientes. Al azar sale una vez de cada mil.
+ */
+const LETRA_Y_LISTA = [
+  '<section class="guion"><p class="guion__promesa">Lo que se sabrá al terminar</p></section>',
+  '<p>Una línea</p>',
+  `<ul>${Array.from({ length: 90 }, (_, i) => `<li>Punto ${String(i)}${' y algo más'.repeat(i % 9)}</li>`).join('')}</ul>`,
+  '<p>Y el final</p>',
+].join('');
+
 for (const { nombre, ventana } of [
   { nombre: 'abierto por dos páginas', ventana: { width: 1440, height: 900 } },
   { nombre: 'en un teléfono', ventana: { width: 390, height: 844 } },
 ])
   test(`caiga donde caiga el corte, la copia lleva las líneas de su página, ${nombre}`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const reglas = await Promise.all(
       REGLAS.map((cual) => readFile(new URL(`../../src/ui/${cual}`, import.meta.url), 'utf8')),
     );
@@ -181,7 +276,23 @@ for (const { nombre, ventana } of [
         mayor = Math.max(mayor, paginas);
         expect(distintas).toEqual([]);
       }),
-      { numRuns: 60 },
+      { numRuns: 60, examples: [[LETRA_Y_LISTA]] },
     );
     expect(mayor).toBeGreaterThan(5);
   });
+
+test('la copia no trae hojas de estilo enlazadas', async ({ page }) => {
+  const reglas = await Promise.all(
+    REGLAS.map((cual) => readFile(new URL(`../../src/ui/${cual}`, import.meta.url), 'utf8')),
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await abrirConModulos(page, `<style>${reglas.join('\n')}</style>${PAGINA}`);
+  await page.evaluate(() => document.documentElement.setAttribute('data-js', ''));
+  await expect(page.locator('body')).toHaveAttribute('data-listo', '');
+  const parrafo = `<p>${'Una línea de texto cualquiera. '.repeat(30)}</p>`;
+  const { enlaces } = await page.evaluate(
+    (uno) => window.copiarTodas(uno),
+    `<section class="guion"><p>Guion</p></section>${Array.from({ length: 24 }, () => `${parrafo}<link rel="stylesheet" href="/x.css">`).join('')}${parrafo}`,
+  );
+  expect(enlaces).toBe(0);
+});

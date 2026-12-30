@@ -255,8 +255,8 @@ export function tapaDeLaCasilla(pieza: string, direccion: number, sale: number):
   );
 }
 
-/** Lo que mide el letrero que se pone al lado de un cajón, y cada una de las cifras de la dirección. */
-const LETRERO = { alto: 3.9, echado: 40, cifra: 0.98, cuerpo: 1.2, prefijo: 1.9 } as const;
+/** Lo que mide el letrero que se pone al lado de un cajón, a qué altura van las cifras de la dirección y lo que mide una. */
+const LETRERO = { alto: 4.3, tablillas: 2.2, echado: 40, cifra: 0.98, cuerpo: 1.2, prefijo: 1.9 } as const;
 const ANCHO_DE_LA_DIRECCION = LETRERO.prefijo + 8 * LETRERO.cifra;
 
 /** Qué cifras de una dirección se están mirando: ninguna, una de las tres primeras o las cinco que quedan. */
@@ -286,7 +286,7 @@ export function alLado(pieza: string, direccion: number, texto: string, miradas:
     z - desde * hunde + fuera * sube,
   ];
   const tablilla = (id: string, enX: number, mide: number, pone: string, mirada: boolean): Solido => {
-    const [enY, enZ] = sobreEl(1.75, mirada ? 0.75 : 0.25);
+    const [enY, enZ] = sobreEl(LETRERO.tablillas, mirada ? 0.75 : 0.25);
     return dePie(id, pieza, [enX, enY, enZ], [mide, 1.95, 0.16], mirada ? 'dato' : 'papel', {
       renglones: [pone],
       cuerpo: LETRERO.cuerpo,

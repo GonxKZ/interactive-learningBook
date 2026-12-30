@@ -162,11 +162,12 @@ const DE_LA_OTRA_Z = { detras: 6.7, delante: 12.6, tira: 7.7, fichas: 10.65 } as
 /** El carril de la izquierda de la tabla, donde va la «o» que une los renglones. */
 const CARRIL = 2;
 const PANTALLA = { izquierda: 32.6, ancho: 10.3 } as const;
-/** Dónde está cada función en su calle, y dónde se para la llamada. */
+/** Dónde está cada función en su calle, dónde se para la llamada y lo que miden de fondo sus tarjetas. */
 const EN_LA_CALLE = {
-  corto: { funcion: -10.1, llamada: -6.3 },
-  otra: { funcion: 10.8, llamada: 7 },
+  corto: { funcion: -10, llamada: -6.2 },
+  otra: { funcion: 10.7, llamada: 6.9 },
   medio: 0.35,
+  fondo: 3.7,
 } as const;
 
 interface Renglon {
@@ -776,7 +777,7 @@ function laCalle(escena: Escena): readonly Solido[] {
       'funciones',
       [x, SUELO, EN_LA_CALLE[cual].funcion],
       {
-        mide: [CALLE - 0.3, DE_DOS_RENGLONES],
+        mide: [CALLE - 0.3, EN_LA_CALLE.fondo],
         renglones: [codigo(dice), palabras(queSeSabe(cual, sirve))],
         grosor: 0.5,
       },
@@ -800,7 +801,7 @@ function laCalle(escena: Escena): readonly Solido[] {
       'llamada',
       [x, SUELO, seVaCon],
       {
-        mide: [CALLE - 0.6, DE_DOS_RENGLONES],
+        mide: [CALLE - 0.6, EN_LA_CALLE.fondo],
         renglones: [codigo(`ver(${valor.dice})`), palabras(`${valor.es}, ${String(valor.bytes)} bytes`)],
         grosor: 0.9,
         material: 'dato',

@@ -129,6 +129,34 @@ export function guardado(uno: Solido, donde: V3 = uno.en): Solido {
 }
 export const siEsta = (esta: boolean, uno: Solido, donde?: V3): Solido => (esta ? uno : guardado(uno, donde));
 
+const estaGuardado = (uno: Solido): boolean =>
+  uno.forma === 'hilo' ? uno.radio < PUNTO : 'mide' in uno && uno.mide[0] === PUNTO;
+
+/**
+ * Baja lo guardado hasta meterlo en la base que tenga debajo, que es lo único que no se mueve al separar las piezas. Fuera
+ * de ella se vería como una mota encima de una tarjeta.
+ */
+export function esconder(solidos: readonly Solido[]): readonly Solido[] {
+  const bases = solidos.flatMap((uno) =>
+    uno.forma === 'caja' && uno.aparte === undefined && uno.giro === undefined && !estaGuardado(uno)
+      ? [{ en: uno.en, mide: uno.mide }]
+      : [],
+  );
+  return solidos.map((uno) => {
+    if (!estaGuardado(uno)) return uno;
+    const [x, , z] = uno.en;
+    const debajo = bases.filter(
+      ({ en, mide }) => Math.abs(x - en[0]) < mide[0] / 2 && Math.abs(z - en[2]) < mide[2] / 2,
+    );
+    if (debajo.length === 0) return uno;
+    // Si hay una base encima de otra, dentro de la de más arriba.
+    const y = Math.max(...debajo.map(({ en, mide }) => en[1] + mide[1] / 2));
+    return uno.forma === 'hilo'
+      ? { ...uno, en: [x, y, z], hasta: [x, y + PUNTO, z] }
+      : { ...uno, en: [x, y, z] };
+  });
+}
+
 /* ---- Hilos ---- */
 
 type DeHilo = Pick<Mas, 'luz' | 'aparte' | 'turno' | 'tono'> & {

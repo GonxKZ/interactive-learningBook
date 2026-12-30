@@ -87,7 +87,11 @@ function escrito({ plano, de }: Dibujar, cual: Tarjeta, ancho: number): readonly
     padre: () => [valor(de.padre, ancho, de.padre.length === 1 ? 2.8 * letra : 1.9)],
     dueno: () => [valor(de.dueno, ancho, 1.9)],
     carpeta: () => [valor(de.carpeta, ancho, 1.9, de.busca === '' ? -0.6 : -1.7)],
-    limites: () => [...conUnidad(de.topeDeFilas, 'filas', -1.5), ...conUnidad('8 MiB', 'pila', 0.1)],
+    limites: () => {
+      // Lo que se compara va delante de los topes, sin taparlos.
+      const [filas, pila] = de.noCabe === '' ? [-1.5, 0.1] : [-0.75, 0.6];
+      return [...conUnidad(de.topeDeFilas, 'filas', filas), ...conUnidad('8 MiB', 'pila', pila)];
+    },
   };
   return POR_TARJETA[cual]();
 }
@@ -205,7 +209,7 @@ function loQueSeMira(dibujar: Dibujar): readonly Solido[] {
       ? []
       : [
           enSuTarjeta('dueno', 'compara', de.compara, -2.1),
-          enSuTarjeta('limites', 'no-cabe', de.noCabe, -1.5),
+          enSuTarjeta('limites', 'no-cabe', de.noCabe, -2.15),
         ]),
     enSuTarjeta('carpeta', 'busca', de.busca, 0.1),
   ];

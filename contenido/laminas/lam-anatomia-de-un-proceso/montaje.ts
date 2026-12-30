@@ -50,6 +50,7 @@ import {
   EN_SU_SITIO,
   ENCIMA,
   ESCALON,
+  esconder,
   esfera,
   hilo,
   JUNTO,
@@ -267,6 +268,7 @@ function elChoque({ choca, padre }: Estado): readonly Solido[] {
         'dato',
         { luz: 0.9, aparte: JUNTO, turno: 0.4 },
       ),
+      [plano.pasillo, ORO, DEL_CRISTAL + 0.5],
     ),
   ];
 }
@@ -360,7 +362,7 @@ export function montaje(estado: Estado): Montaje {
   return {
     metros: 0.01,
     pose: { mira: [9.7, 1, 0.8], distancia: 128, grados: -8, altura: 52 },
-    solidos: [
+    solidos: esconder([
       ...elSuelo(),
       ...losTableros(estado),
       elSitioDeLaMemoria(estado),
@@ -381,6 +383,6 @@ export function montaje(estado: Estado): Montaje {
       ...elChoque(estado),
       ...laPalabra(estado, '6'),
       ...laPalabra(estado, '7'),
-    ].map(conLuz),
+    ]).map(conLuz),
   };
 }

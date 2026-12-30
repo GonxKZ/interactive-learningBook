@@ -231,6 +231,8 @@ export const enElArchivo = (linea: 0 | 1, letra: number): V3 => [
 export function elArchivo({ archivo }: Estado): readonly Solido[] {
   const renglones = archivo?.renglones ?? [];
   const enBytes = `${String(archivo?.bytes ?? 0)} bytes`;
+  // Lo crea el núcleo, y por eso sale de debajo del oro.
+  const antesDeCrearlo: V3 = [COLUMNA[0], ORO, DEL_ARCHIVO.z - 3];
   return [
     siEsta(
       archivo !== null,
@@ -258,12 +260,17 @@ export function elArchivo({ archivo }: Estado): readonly Solido[] {
           ],
         },
       ),
+      antesDeCrearlo,
     ),
     // El hueco de cada letra, para que se vea dónde va a caer la siguiente.
-    siEsta(archivo !== null && renglones.length === 0, {
-      ...caja('huecos-del-archivo', 'archivo', enElArchivo(0, 0), [1.16, 0.04, 1.16], 'electrodo'),
-      copias: { cuantas: [5, 1, 2], paso: [1.32, 0, LINEAS[1] - LINEAS[0]] },
-    }),
+    siEsta(
+      archivo !== null && renglones.length === 0,
+      {
+        ...caja('huecos-del-archivo', 'archivo', enElArchivo(0, 0), [1.16, 0.04, 1.16], 'electrodo'),
+        copias: { cuantas: [5, 1, 2], paso: [1.32, 0, LINEAS[1] - LINEAS[0]] },
+      },
+      archivo === null ? antesDeCrearlo : undefined,
+    ),
   ];
 }
 

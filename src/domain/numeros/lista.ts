@@ -1,5 +1,6 @@
 import { deTexto } from './racional.ts';
 import type { Racional } from './racional.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 export interface Cantidad {
   readonly minimo: number;
@@ -20,7 +21,7 @@ export function leerLista(
     const valor = deTexto(trozo);
     if (valor === null) {
       return {
-        fallo: `No se puede leer «${trozo}» como un número. Separa los números con punto y coma, como en 1; 0,5; −3.`,
+        fallo: `No se puede leer «${literal(trozo)}» como un número. Separa los números con punto y coma, como en 1; 0,5; −3.`,
       };
     }
     valores.push(valor);

@@ -1,4 +1,6 @@
 /** Las expresiones que se pueden pasar como argumento, y las que hay en los procedimientos. */
+import { citarCodigo } from '#dominio/texto/marcado.ts';
+
 export type Signo = '+' | '-' | '×' | '/';
 
 export type Expresion =
@@ -83,7 +85,7 @@ export function leer(texto: string, { variables, arrays }: Nombres): Expresion |
     if (variables.includes(ficha)) return variable(ficha);
     return /^[a-z]/u.test(ficha)
       ? falla(`Quien llama no tiene ninguna variable que se llame \`${ficha}\``)
-      : falla(`\`${ficha}\` no puede ir ahí`);
+      : falla(`${citarCodigo(ficha)} no puede ir ahí`);
   };
   const seguidas = (una: (nivel: number) => Expresion, signos: readonly Signo[]) => (nivel: number) => {
     let resultado = una(nivel);
@@ -99,7 +101,7 @@ export function leer(texto: string, { variables, arrays }: Nombres): Expresion |
 
   const leida = suma(0);
   if (fallos.length === 0 && lugar < fichas.length)
-    falla(`Sobra algo a partir de \`${fichas[lugar] ?? ''}\``);
+    falla(`Sobra algo a partir de ${citarCodigo(fichas[lugar] ?? '')}`);
   return fallos[0] ?? leida;
 }
 

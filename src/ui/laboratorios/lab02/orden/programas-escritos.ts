@@ -4,6 +4,7 @@ import { defectosDe } from '#dominio/laboratorios/lab02/orden/motor.ts';
 import { enCodigo } from '#dominio/laboratorios/lab02/orden/textos.ts';
 import { NUCLEOS_COMO_MUCHO } from '#dominio/laboratorios/lab02/orden/tipos.ts';
 import type { Configuracion, Instruccion, Movimiento } from '#dominio/laboratorios/lab02/orden/tipos.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 /** Lo que se lee de un paso, con el nombre de la variable en vez de su lugar. */
 type Escrita =
@@ -102,7 +103,7 @@ export function leerProgramas(
       const leido = leerPaso(paso);
       if (leido === null)
         return {
-          error: `No se entiende «${paso}». Vale \`x = 1\`, \`r1 = x\`, \`mfence\` y \`xchg(x, 1)\`, con una cifra.`,
+          error: `No se entiende «${literal(paso)}». Vale \`x = 1\`, \`r1 = x\`, \`mfence\` y \`xchg(x, 1)\`, con una cifra.`,
         };
       programa.push(leido);
     }

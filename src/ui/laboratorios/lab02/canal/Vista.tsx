@@ -18,6 +18,7 @@ import { palabraEn } from '#dominio/laboratorios/lab02/comun/riscv/memoria.ts';
 import { contar, contarParada, hexadecimal } from '#dominio/laboratorios/lab02/comun/textos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { AtributosDePieza, PropsDeVista } from '#ui/laboratorio/vista.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { ajustes } from './ajustes.ts';
 import {
   ALTO,
@@ -296,7 +297,7 @@ function LoSiguiente({ estado }: Pick<Props, 'estado'>) {
   if (error !== undefined)
     return (
       <p className="canal-siguiente" data-fallo="">
-        Línea {error.linea}: {error.mensaje}
+        Línea {error.linea}: <Marcado texto={error.mensaje} />
       </p>
     );
   if (parada !== null)

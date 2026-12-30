@@ -69,15 +69,7 @@ function loQueNoCabe(programa: Programa): string | null {
     : `El texto de la línea ${String(larga + 1)} pasa de ${String(LETRAS_COMO_MUCHO)} letras.`;
 }
 
-/** El aviso sale tal cual, así que el código va entre comillas y no entre acentos graves. */
-const entreComillas = (texto: string): string => texto.replaceAll(/`([^`]*)`/gu, '«$1»');
-
 export function leerPrograma(texto: string): Programa | Error {
-  const leido = leerRenglones(texto);
-  return 'error' in leido ? { error: entreComillas(leido.error) } : leido;
-}
-
-function leerRenglones(texto: string): Programa | Error {
   const renglones = texto
     .split('\n')
     .map((renglon) => renglon.trim())

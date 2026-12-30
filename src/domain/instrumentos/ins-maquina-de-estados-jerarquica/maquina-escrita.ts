@@ -4,6 +4,7 @@
  */
 import { bajada, linaje, type EstadoEscrito, type Maquina, type Transicion } from './maquina.ts';
 import { SITIOS } from './simulacion.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 export const COMO_MUCHO = { estados: 10, transiciones: 24 } as const;
 const LETRAS = 12;
@@ -43,9 +44,10 @@ const NOMBRE = /^\p{L}[\p{L}\d]*(?: [\p{L}\d]+)*$/u;
 function leerRenglon(renglon: string): Renglon | Mal {
   const [estado = '', reglas = '', ...sobra] = renglon.split(/ ?: ?/u);
   const [nombre = '', ...datos] = estado.split(/ ?, ?/u);
-  const noSeEntiende = mal(`No entiendo «${renglon}». Escríbelo así: ${EJEMPLO}.`);
+  const noSeEntiende = mal(`No entiendo «${literal(renglon)}». Escríbelo así: ${EJEMPLO}.`);
   if (!NOMBRE.test(nombre) || sobra.length > 0) return noSeEntiende;
-  if (nombre.length > LETRAS) return mal(`«${nombre}» no cabe en el dibujo. Usa ${LETRAS} letras o menos.`);
+  if (nombre.length > LETRAS)
+    return mal(`«${literal(nombre)}» no cabe en el dibujo. Usa ${LETRAS} letras o menos.`);
   let madre: string | null = null;
   let inicial: string | null = null;
   for (const dato of datos) {
@@ -58,7 +60,8 @@ function leerRenglon(renglon: string): Renglon | Mal {
   for (const regla of reglas === '' ? [] : reglas.split(/ ?, ?/u)) {
     const [, evento, hacia] = /^(.+?) a (.+)$/u.exec(regla) ?? [];
     if (evento === undefined || hacia === undefined || !NOMBRE.test(evento)) return noSeEntiende;
-    if (evento.length > LETRAS) return mal(`«${evento}» no cabe en el dibujo. Usa ${LETRAS} letras o menos.`);
+    if (evento.length > LETRAS)
+      return mal(`«${literal(evento)}» no cabe en el dibujo. Usa ${LETRAS} letras o menos.`);
     transiciones.push([evento, hacia]);
   }
   return { nombre, madre, inicial, transiciones };
@@ -71,16 +74,18 @@ const repetido = (nombres: readonly string[]): string | undefined =>
 function loQueNoCuadra(renglones: readonly Renglon[]): string | null {
   const nombres = renglones.map(({ nombre }) => nombre);
   const dos = repetido(nombres);
-  if (dos !== undefined) return `Hay dos estados que se llaman «${dos}».`;
+  if (dos !== undefined) return `Hay dos estados que se llaman «${literal(dos)}».`;
   for (const { nombre, madre, inicial, transiciones } of renglones) {
     const falta = [madre, inicial, ...transiciones.map(([, hacia]) => hacia)].find(
       (otro) => otro !== null && !nombres.includes(otro),
     );
-    if (falta !== undefined) return `En «${nombre}» se nombra «${falta ?? ''}», que no está escrito.`;
+    if (falta !== undefined)
+      return `En «${literal(nombre)}» se nombra «${literal(falta ?? '')}», que no está escrito.`;
     const veces = repetido(transiciones.map(([evento]) => evento));
-    if (veces !== undefined) return `En «${nombre}» hay dos salidas para «${veces}». Solo puede haber una.`;
+    if (veces !== undefined)
+      return `En «${literal(nombre)}» hay dos salidas para «${literal(veces)}». Solo puede haber una.`;
     if (inicial !== null && !renglones.some((otro) => otro.nombre === inicial && otro.madre === nombre)) {
-      return `«${nombre}» no puede empezar por «${inicial}», que no está directamente dentro.`;
+      return `«${literal(nombre)}» no puede empezar por «${literal(inicial)}», que no está directamente dentro.`;
     }
   }
   return null;
@@ -118,7 +123,7 @@ export function leerMaquina(escrito: string, empezaba: string): Maquina | Mal {
   const inicial = estados.some(({ id }) => id === empezaba) ? empezaba : primero.nombre;
   const maquina: Maquina = { inicial, estados, transiciones };
   const enCirculo = estados.find(({ id, madre }) => madre !== null && linaje(maquina, madre).includes(id));
-  if (enCirculo !== undefined) return mal(`«${enCirculo.nombre}» acaba estando dentro de sí mismo.`);
+  if (enCirculo !== undefined) return mal(`«${literal(enCirculo.nombre)}» acaba estando dentro de sí mismo.`);
   return { ...maquina, inicial: bajada(maquina, inicial).at(-1) ?? inicial };
 }
 
@@ -133,5 +138,5 @@ export function leerEventos(escrito: string): readonly string[] | Mal {
   const raro = llegan.find((evento) => !NOMBRE.test(evento) || evento.length > LETRAS);
   return raro === undefined
     ? llegan
-    : mal(`«${raro}» no puede ser un evento. Usa letras y números, ${LETRAS} como mucho.`);
+    : mal(`«${literal(raro)}» no puede ser un evento. Usa letras y números, ${LETRAS} como mucho.`);
 }

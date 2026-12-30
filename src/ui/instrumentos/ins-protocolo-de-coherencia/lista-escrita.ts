@@ -2,6 +2,7 @@
 import type { Configuracion } from '#dominio/instrumentos/ins-protocolo-de-coherencia/instrumento.ts';
 import type { Acceso, Variable } from '#dominio/instrumentos/ins-protocolo-de-coherencia/protocolo.ts';
 import { BYTES_POR_LINEA } from '#dominio/instrumentos/ins-protocolo-de-coherencia/protocolo.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 /** `a` y `b` comparten línea, y `c` tiene la suya. */
 export const VARIABLES: readonly Variable[] = [
@@ -32,11 +33,12 @@ export function leerLista(
   const leidos: { readonly nucleo: number; readonly clase: Acceso['clase']; readonly nombre: string }[] = [];
   for (const paso of pasos) {
     const [, nucleo, clase, nombre = ''] = /^(\d)\s+(lee|escribe)\s+([a-z])$/u.exec(paso) ?? [];
-    if (nucleo === undefined) return { error: `No se entiende «${paso}». Se escribe así: \`0 lee a\`.` };
+    if (nucleo === undefined)
+      return { error: `No se entiende «${literal(paso)}». Se escribe así: \`0 lee a\`.` };
     if (Number(nucleo) >= NUCLEOS_COMO_MUCHO)
       return { error: `No hay ningún núcleo ${nucleo}. Van del 0 al ${NUCLEOS_COMO_MUCHO - 1}.` };
     if (!VARIABLES.some((variable) => variable.nombre === nombre))
-      return { error: `No hay ninguna variable «${nombre}». Están a, b y c.` };
+      return { error: `No hay ninguna variable «${literal(nombre)}». Están a, b y c.` };
     leidos.push({ nucleo: Number(nucleo), clase: clase === 'lee' ? 'lee' : 'escribe', nombre });
   }
   const variables = VARIABLES.filter(({ nombre }) => leidos.some((leido) => leido.nombre === nombre));

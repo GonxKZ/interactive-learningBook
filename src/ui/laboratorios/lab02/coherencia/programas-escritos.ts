@@ -6,6 +6,7 @@ import {
   NUCLEOS_COMO_MUCHO,
 } from '#dominio/laboratorios/lab02/coherencia/tipos.ts';
 import type { Configuracion, Operacion } from '#dominio/laboratorios/lab02/coherencia/tipos.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 /** Con más, los programas no caben encima de su caché en un teléfono. */
 export const PASOS_COMO_MUCHO = 6;
@@ -65,7 +66,7 @@ function leerOperacion({ variables }: Configuracion, texto: string): Operacion |
   const cual = (nombre: string | undefined): number =>
     variables.findIndex((variable) => variable.nombre === nombre);
   const desconocida = (nombre: string | undefined): string =>
-    `No hay ninguna variable «${nombre ?? ''}». Están ${variables.map(({ nombre: una }) => una).join(', ')}.`;
+    `No hay ninguna variable «${literal(nombre ?? '')}». Están ${variables.map(({ nombre: una }) => una).join(', ')}.`;
 
   const lee = /^r\s*=\s*(\p{L}+)$/u.exec(texto);
   const suma = /^(\p{L}+)\s*\+\+$/u.exec(texto);
@@ -80,7 +81,8 @@ function leerOperacion({ variables }: Configuracion, texto: string): Operacion |
     return variable === -1 ? desconocida(encontrado[1]) : { tipo, variable };
   }
   const escribe = /^(\p{L}+)\s*=\s*(\d+)$/u.exec(texto);
-  if (escribe === null) return `No se entiende «${texto}». Prueba con «a = 7», «r = a», «a++» o «echa a».`;
+  if (escribe === null)
+    return `No se entiende «${literal(texto)}». Prueba con «a = 7», «r = a», «a++» o «echa a».`;
   const [variable, valor] = [cual(escribe[1]), Number(escribe[2])];
   if (variable === -1) return desconocida(escribe[1]);
   if (valor > VALOR_COMO_MUCHO) return `El número mayor que cabe en el dibujo es ${VALOR_COMO_MUCHO}.`;

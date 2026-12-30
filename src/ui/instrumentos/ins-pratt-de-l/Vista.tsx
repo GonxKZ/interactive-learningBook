@@ -160,7 +160,7 @@ const CABEN = { fichas: 16, letras: 8 } as const;
 
 function revisar(fuente: string): string | null {
   const lexico = partirEnFichas(fuente);
-  const [error] = analizarExpresion(lexico).errores;
+  const [error] = [...lexico.errores, ...analizarExpresion(lexico).errores];
   if (error !== undefined) return error.mensaje;
   if (lexico.fichas.length > CABEN.fichas + 1)
     return `Tiene que ser más corta, de ${CABEN.fichas} fichas como mucho.`;

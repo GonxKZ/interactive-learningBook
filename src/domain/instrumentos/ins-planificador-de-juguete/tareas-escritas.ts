@@ -1,5 +1,6 @@
 /** Las tareas tal como las escribe quien lee, una por renglón: «motor 1 cada 5, prioridad 2». */
 import type { TareaPedida } from './planificador.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 export const COMO_MUCHO = 3;
 const LETRAS = 9;
@@ -22,22 +23,22 @@ function leerTarea(renglon: string): Leida {
     [];
   if (nombre === undefined) {
     return {
-      error: `No entiendo «${renglon}». Escríbelo así: ${EJEMPLO}. O así: calcula siempre, prioridad 1.`,
+      error: `No entiendo «${literal(renglon)}». Escríbelo así: ${EJEMPLO}. O así: calcula siempre, prioridad 1.`,
     };
   }
   if (nombre.length > LETRAS) {
-    return { error: `«${nombre}» no cabe en el dibujo. Usa ${LETRAS} letras o menos.` };
+    return { error: `«${literal(nombre)}» no cabe en el dibujo. Usa ${LETRAS} letras o menos.` };
   }
   const con = { nombre, prioridad: Number(prioridad) };
   if (cuanto === 'siempre') return { tarea: { ...con, ritmo: null } };
   const ritmo = { trabajo: Number(trabajo), periodo: Number(periodo) };
   if (ritmo.periodo < PERIODOS.desde || ritmo.periodo > PERIODOS.hasta) {
     return {
-      error: `A «${nombre}» le puede tocar trabajar cada ${PERIODOS.desde} ms como poco y cada ${PERIODOS.hasta} como mucho.`,
+      error: `A «${literal(nombre)}» le puede tocar trabajar cada ${PERIODOS.desde} ms como poco y cada ${PERIODOS.hasta} como mucho.`,
     };
   }
   if (ritmo.trabajo === 0 || ritmo.trabajo > PERIODOS.hasta) {
-    return { error: `«${nombre}» puede necesitar de 1 a ${PERIODOS.hasta} ms cada vez.` };
+    return { error: `«${literal(nombre)}» puede necesitar de 1 a ${PERIODOS.hasta} ms cada vez.` };
   }
   return { tarea: { ...con, ritmo } };
 }
@@ -56,7 +57,7 @@ export function leerTareas(escrito: string): readonly TareaPedida[] | { readonly
     if ('error' in leida) return leida;
     const { tarea } = leida;
     if (tareas.some(({ nombre }) => nombre === tarea.nombre)) {
-      return { error: `Hay dos tareas que se llaman «${tarea.nombre}».` };
+      return { error: `Hay dos tareas que se llaman «${literal(tarea.nombre)}».` };
     }
     tareas.push(tarea);
   }

@@ -1,5 +1,6 @@
 /** Los archivos de la carpeta escritos en papel, uno por renglón: el nombre, dos puntos y sus líneas separadas por barras. */
 import type { Archivo } from './maquina.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 export const ARCHIVOS_COMO_MUCHO = 3;
 const LINEAS_COMO_MUCHO = 8;
@@ -13,7 +14,7 @@ function leerRenglon(renglon: string): Archivo | { readonly error: string } {
   const nombre = (corte === -1 ? renglon : renglon.slice(0, corte)).trim();
   if (!/^[\w.-]+$/u.test(nombre) || nombre.length > LETRAS_COMO_MUCHO)
     return {
-      error: `«${nombre}» no vale como nombre. Son ${String(LETRAS_COMO_MUCHO)} letras, cifras, puntos o guiones como mucho.`,
+      error: `«${literal(nombre)}» no vale como nombre. Son ${String(LETRAS_COMO_MUCHO)} letras, cifras, puntos o guiones como mucho.`,
     };
   const lineas =
     corte === -1
@@ -27,7 +28,9 @@ function leerRenglon(renglon: string): Archivo | { readonly error: string } {
     return { error: `En \`${nombre}\` caben ${String(LINEAS_COMO_MUCHO)} líneas como mucho.` };
   const larga = lineas.find((linea) => linea.length > LETRAS_COMO_MUCHO);
   if (larga !== undefined)
-    return { error: `«${larga}» es demasiado larga. Caben ${String(LETRAS_COMO_MUCHO)} letras por línea.` };
+    return {
+      error: `«${literal(larga)}» es demasiado larga. Caben ${String(LETRAS_COMO_MUCHO)} letras por línea.`,
+    };
   return { nombre, lineas };
 }
 

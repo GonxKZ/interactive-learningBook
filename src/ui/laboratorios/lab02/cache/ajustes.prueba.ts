@@ -65,7 +65,8 @@ describe('los ajustes', () => {
     // Con otro programa enseña unas de muestra, que también valen.
     expect(texto.poner(mesaLibre(), texto.leer(mesaLibre()))).not.toHaveProperty('error');
     expect(texto.poner(mesa, '3 64')).toEqual({ error: '«64» no es un número del 0 al 63.' });
-    expect(texto.poner(mesa, 'a[3]')).toEqual({ error: '«a[3]» no es un número del 0 al 63.' });
+    // El aviso lleva las marcas del libro, así que los corchetes van protegidos.
+    expect(texto.poner(mesa, 'a[3]')).toEqual({ error: String.raw`«a\[3\]» no es un número del 0 al 63.` });
     expect(texto.poner(mesa, '  ')).toEqual({ error: 'Escribe al menos un número.' });
     expect(texto.poner(mesa, '1 '.repeat(41))).toEqual({ error: 'Caben 40 lecturas, y hay 41.' });
   });

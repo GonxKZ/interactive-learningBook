@@ -45,6 +45,7 @@ describe('los trabajos escritos en papel', () => {
     ['A, 0, 5, billetes 0', 'En el renglón 1, el número de billetes es un número entero de 1 a 1000.'],
     ['A, 0, 5, disco 4', 'En el renglón 1 no se entiende «disco 4». Puede ir «disco 4/12» o «billetes 50».'],
     ['A, 0, 5, prisa', 'En el renglón 1 no se entiende «prisa». Puede ir «disco 4/12» o «billetes 50».'],
+    ['A, 0, 5, ', 'En el renglón 1 hay una coma sin nada detrás. Puede ir «disco 4/12» o «billetes 50».'],
     ['A, 0, 5\nA, 1, 5', 'Hay dos trabajos que se llaman A.'],
     [Array.from('ABCDEFG', (nombre) => `${nombre}, 0, 1`).join('\n'), 'Caben 6 trabajos como mucho.'],
   ])('«%s» dice qué falla', (escrito, dicho) => {

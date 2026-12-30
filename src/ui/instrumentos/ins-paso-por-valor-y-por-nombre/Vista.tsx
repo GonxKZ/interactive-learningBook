@@ -346,10 +346,10 @@ export default registrarVista(mesaDelPaso, {
       leer: escribirLlamada,
       poner: (configuracion, texto) => {
         const leida = leerLlamada(texto);
-        if ('porque' in leida) return { error: `${sinMarcas(leida.porque)}.` };
+        if ('porque' in leida) return { error: `${leida.porque}.` };
         const nueva = { ...configuracion, ...leida };
         const preparado = preparar(nueva);
-        return preparado.tipo === 'no-se-lee' ? { error: `${sinMarcas(preparado.porque)}.` } : nueva;
+        return preparado.tipo === 'no-se-lee' ? { error: `${preparado.porque}.` } : nueva;
       },
     },
     {

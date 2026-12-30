@@ -20,7 +20,6 @@ import {
   escribirCarpeta,
   leerCarpeta,
 } from '#dominio/instrumentos/ins-arbol-de-procesos/carpeta-escrita.ts';
-import { sinMarcas } from '#ui/laboratorio/atributos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import type { Medidas } from '../formas/comun.ts';
@@ -437,7 +436,7 @@ export default registrarVista(mesaDelArbol, {
         if (orden.length > ORDEN_COMO_MUCHO)
           return { error: `Caben ${String(ORDEN_COMO_MUCHO)} letras como mucho.` };
         const leida = leerOrden(orden);
-        return leida.valida ? { ...configuracion, orden } : { error: sinMarcas(leida.motivo) };
+        return leida.valida ? { ...configuracion, orden } : { error: leida.motivo };
       },
     },
     {
@@ -449,7 +448,7 @@ export default registrarVista(mesaDelArbol, {
       leer: ({ archivos }) => escribirCarpeta(archivos),
       poner: (configuracion, escrita) => {
         const archivos = leerCarpeta(escrita);
-        return 'error' in archivos ? { error: sinMarcas(archivos.error) } : { ...configuracion, archivos };
+        return 'error' in archivos ? archivos : { ...configuracion, archivos };
       },
     },
     {

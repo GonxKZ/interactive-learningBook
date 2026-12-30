@@ -5,6 +5,7 @@
  * bus. Sin él, el compilador trata cada registro como una variable corriente: se acuerda de lo que leyó y
  * quita las escrituras que otra tapa.
  */
+import { literal } from '#dominio/texto/marcado.ts';
 
 export const REGISTROS = ['LUCES', 'PONER', 'AVISOS', 'ESTADO', 'DATO'] as const;
 export type Registro = (typeof REGISTROS)[number];
@@ -128,7 +129,7 @@ function interpretarLinea(linea: string): Sentencia | string {
     const [, nombre, ...cifras] = forma.exec(junta) ?? [];
     if (nombre === undefined) continue;
     if (nombre === 'x') return '«x» solo sirve para recoger lo que se lee, como en «x = LUCES;».';
-    if (!esRegistro(nombre)) return `no hay ningún registro que se llame «${nombre}».`;
+    if (!esRegistro(nombre)) return `no hay ningún registro que se llame «${literal(nombre)}».`;
     // Los grupos que no han casado se quedan en blanco al juntarlos.
     const [numero = '0', lugares = '0'] = cifras.join(' ').trim().split(/\s+/u);
     if (enBaseOcho(numero) || enBaseOcho(lugares)) {
@@ -138,7 +139,7 @@ function interpretarLinea(linea: string): Sentencia | string {
     if (valor > MAYOR) return `los registros son de 8 bits, así que el número va de 0 a ${MAYOR}.`;
     return construir(nombre, valor);
   }
-  return /[;}]$/u.test(junta) ? `no entiendo «${linea.trim()}».` : 'falta el punto y coma.';
+  return /[;}]$/u.test(junta) ? `no entiendo «${literal(linea.trim())}».` : 'falta el punto y coma.';
 }
 
 export type Interpretacion = { readonly programa: readonly Sentencia[] } | { readonly error: string };

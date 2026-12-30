@@ -1,4 +1,6 @@
 /** Las palabras de un trozo de Java, con el sitio en el que están. */
+import { citarCodigo } from '#dominio/texto/marcado.ts';
+
 export class NoSeEntiende extends Error {}
 
 export function fallar(porQue: string): never {
@@ -21,7 +23,7 @@ export function trocear(texto: string): readonly Ficha[] {
     const { nombre, numero, texto: comillas, signo, suelto } = groups;
     const sitio = { desde: index, hasta: index + entera.length };
     if (suelto !== undefined)
-      fallar(suelto === '"' ? 'Falta la comilla que cierra un texto.' : `Aquí sobra \`${suelto}\`.`);
+      fallar(suelto === '"' ? 'Falta la comilla que cierra un texto.' : `Aquí sobra ${citarCodigo(suelto)}.`);
     if (nombre !== undefined) fichas.push({ clase: 'nombre', valor: nombre, ...sitio });
     else if (numero !== undefined)
       fichas.push({ clase: 'numero', valor: numero.replaceAll('_', ''), ...sitio });
@@ -70,7 +72,7 @@ export class Cinta {
     fallar(
       viene === undefined
         ? 'Falta un paréntesis que cierre.'
-        : `Aquí va \`${valor}\`, y hay \`${viene.valor}\`.`,
+        : `Aquí va ${citarCodigo(valor)}, y hay ${citarCodigo(viene.valor)}.`,
     );
   }
 

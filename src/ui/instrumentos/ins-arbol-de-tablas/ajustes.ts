@@ -2,6 +2,7 @@
 import { PAGINA, esPagina } from '#dominio/instrumentos/ins-arbol-de-tablas/arbol.ts';
 import type { Configuracion, Orden } from '#dominio/instrumentos/ins-arbol-de-tablas/estado.ts';
 import type { Ajuste } from '#ui/laboratorio/vista.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 /** Con más, la lista no se lee. */
 const PAGINAS_ESCRITAS = 32;
@@ -22,10 +23,12 @@ export function leerDirecciones(texto: string): readonly number[] | { readonly e
     const cifras = /^(?:0x)?([\da-f]{1,12})$/iu.exec(parte)?.[1];
     const pagina = cifras === undefined ? -1 : Math.floor(Number.parseInt(cifras, 16) / PAGINA);
     if (!esPagina(pagina)) {
-      return { error: `«${parte}» no es una dirección del programa. Van de 0x0 a 0x7fffffffffff.` };
+      return { error: `«${literal(parte)}» no es una dirección del programa. Van de 0x0 a 0x7fffffffffff.` };
     }
     if (paginas.includes(pagina)) {
-      return { error: `«${parte}» cae en la página ${hexadecimal(pagina)}, que ya está en la lista.` };
+      return {
+        error: `«${literal(parte)}» cae en la página ${hexadecimal(pagina)}, que ya está en la lista.`,
+      };
     }
     paginas.push(pagina);
   }

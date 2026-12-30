@@ -19,6 +19,7 @@ import {
 import type { Instruccion, Operacion } from './instrucciones.ts';
 import { registroDe } from './registros.ts';
 import type { Banco } from './registros.ts';
+import { literal } from '../../../../texto/marcado.ts';
 
 /** Donde empieza la memoria de instrucciones. */
 export const DIRECCION_DEL_CODIGO = 0x1000;
@@ -51,6 +52,7 @@ export interface Programa {
 
 export interface ErrorDeEnsamblado {
   readonly linea: number;
+  /** Con las marcas del libro. Lo que cita va protegido, para que se lea tal como se escribió. */
   readonly mensaje: string;
 }
 
@@ -85,13 +87,15 @@ function leerNumero(texto: string): number {
   if (/^0x[0-9a-f]+$/iu.test(sinSigno)) return signo * Number.parseInt(sinSigno.slice(2), 16);
   if (/^0b[01]+$/iu.test(sinSigno)) return signo * Number.parseInt(sinSigno.slice(2), 2);
   if (/^[0-9]+$/u.test(sinSigno)) return signo * Number.parseInt(sinSigno, 10);
-  throw new Fallo(`«${texto}» no es un número.`);
+  throw new Fallo(`«${literal(texto)}» no es un número.`);
 }
 
 function leerRegistro(banco: Banco, texto: string): number {
   const numero = registroDe(banco, texto);
   if (numero === null) {
-    throw new Fallo(`«${texto}» no es un registro ${banco === 'x' ? 'entero' : 'de coma flotante'}.`);
+    throw new Fallo(
+      `«${literal(texto)}» no es un registro ${banco === 'x' ? 'entero' : 'de coma flotante'}.`,
+    );
   }
   return numero;
 }
@@ -99,7 +103,7 @@ function leerRegistro(banco: Banco, texto: string): number {
 function enAlcance(valor: number, minimo: number, maximo: number, mnemonico: string): number {
   if (valor < minimo || valor > maximo) {
     throw new Fallo(
-      `${String(valor)} no cabe en «${mnemonico}», que admite de ${String(minimo)} a ${String(maximo)}.`,
+      `${String(valor)} no cabe en «${literal(mnemonico)}», que admite de ${String(minimo)} a ${String(maximo)}.`,
     );
   }
   return valor;
@@ -107,7 +111,8 @@ function enAlcance(valor: number, minimo: number, maximo: number, mnemonico: str
 
 function leerAcceso(texto: string, mnemonico: string): { readonly inmediato: number; readonly rs1: number } {
   const partes = /^(.*)\(\s*([^()\s]+)\s*\)$/u.exec(texto);
-  if (partes === null) throw new Fallo(`«${texto}» no es un acceso a memoria: se escribe como «8(sp)».`);
+  if (partes === null)
+    throw new Fallo(`«${literal(texto)}» no es un acceso a memoria: se escribe como «8(sp)».`);
   const [, desplazamiento = '', base = ''] = partes;
   const inmediato = desplazamiento.trim() === '' ? 0 : leerNumero(desplazamiento.trim());
   return { inmediato: enAlcance(inmediato, -2048, 2047, mnemonico), rs1: leerRegistro('x', base) };
@@ -122,14 +127,15 @@ function leerDestino(
 ): number {
   const etiqueta = etiquetas.get(texto);
   const esNombre = /^[A-Za-z_]/u.test(texto);
-  if (etiqueta === undefined && esNombre) throw new Fallo(`La etiqueta «${texto}» no está definida.`);
+  if (etiqueta === undefined && esNombre)
+    throw new Fallo(`La etiqueta «${literal(texto)}» no está definida.`);
   const distancia = etiqueta === undefined ? leerNumero(texto) : etiqueta.direccion - sentencia.direccion;
   if (distancia % 2 !== 0)
     throw new Fallo(`La distancia de un salto tiene que ser par, y ${String(distancia)} no lo es.`);
   const maximo = 2 ** bitsDeAlcance;
   if (distancia < -maximo || distancia > maximo - 2) {
     throw new Fallo(
-      `El destino queda a ${String(distancia)} bytes, fuera del alcance de «${sentencia.mnemonico}», de ${String(-maximo)} a ${String(maximo - 2)}.`,
+      `El destino queda a ${String(distancia)} bytes, fuera del alcance de «${literal(sentencia.mnemonico)}», de ${String(-maximo)} a ${String(maximo - 2)}.`,
     );
   }
   return distancia;
@@ -138,10 +144,10 @@ function leerDestino(
 function leerModo(operacion: Operacion, texto: string | undefined): number {
   if (texto === undefined) return 7;
   const modo = MODOS_DE_REDONDEO[texto];
-  if (modo === undefined) throw new Fallo(`«${texto}» no es un modo de redondeo.`);
+  if (modo === undefined) throw new Fallo(`«${literal(texto)}» no es un modo de redondeo.`);
   if (redondeoDe(operacion) === 'al-par' && modo !== 0 && modo !== 7) {
     throw new Fallo(
-      `«${operacion}» redondea aquí siempre al par más cercano: el modo «${texto}» solo vale en fcvt.w.s y fcvt.wu.s.`,
+      `«${operacion}» redondea aquí siempre al par más cercano: el modo «${literal(texto)}» solo vale en fcvt.w.s y fcvt.wu.s.`,
     );
   }
   return modo;
@@ -152,7 +158,7 @@ function exigirOperandos(sentencia: Sentencia, ...admitidos: number[]): void {
   if (admitidos.includes(hay)) return;
   const pide = admitidos[0] ?? 0;
   throw new Fallo(
-    `«${sentencia.mnemonico}» lleva ${String(pide)} operando${pide === 1 ? '' : 's'} y aquí hay ${String(hay)}.`,
+    `«${literal(sentencia.mnemonico)}» lleva ${String(pide)} operando${pide === 1 ? '' : 's'} y aquí hay ${String(hay)}.`,
   );
 }
 
@@ -386,13 +392,15 @@ function leerSentencia(resto: string, linea: number, direccion: number): Sentenc
 function expandir(sentencia: Sentencia, etiquetas: ReadonlyMap<string, Etiqueta>): Instruccion[] {
   const { mnemonico, operandos } = sentencia;
   if (mnemonico.startsWith('.')) {
-    throw new Fallo(`Las directivas como «${mnemonico}» no forman parte de este laboratorio.`);
+    throw new Fallo(`Las directivas como «${literal(mnemonico)}» no forman parte de este laboratorio.`);
   }
   if (operandos.includes('')) throw new Fallo('Sobra una coma o falta un operando.');
   const pseudo = PSEUDO[mnemonico];
   if (pseudo !== undefined) return pseudo(sentencia, etiquetas);
   if (esOperacion(mnemonico)) return [leerReal(mnemonico, sentencia, etiquetas)];
-  throw new Fallo(`«${mnemonico}» no es una instrucción del subconjunto de RISC-V de este laboratorio.`);
+  throw new Fallo(
+    `«${literal(mnemonico)}» no es una instrucción del subconjunto de RISC-V de este laboratorio.`,
+  );
 }
 
 /** Cuántas instrucciones ocupa una sentencia, para saber dónde caen las etiquetas antes de leerlas. */
@@ -422,7 +430,7 @@ export function ensamblar(fuente: string): Ensamblado {
       else
         errores.push({
           linea,
-          mensaje: `La etiqueta «${nombre}» ya está definida en la línea ${String(anterior.linea)}.`,
+          mensaje: `La etiqueta «${literal(nombre)}» ya está definida en la línea ${String(anterior.linea)}.`,
         });
     }
     if (partida.resto === '') return;

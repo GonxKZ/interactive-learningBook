@@ -1,6 +1,7 @@
 /** Las cuentas que caben en una lambda de Java, con los enteros de 32 bits y los textos. */
 import { fallar } from './fichas.ts';
 import type { Cinta } from './fichas.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 
 export type Valor = number | string;
 export type Tipo = 'int' | 'String' | 'boolean';
@@ -76,7 +77,7 @@ function leerAtomo(cinta: Cinta, elemento: Elemento): Expresion {
   const { clase, valor } = cinta.coge();
   if (clase === 'numero') return { nodo: { clase: 'valor', valor: Number(valor) | 0 }, tipo: 'int' };
   if (clase === 'texto') return { nodo: { clase: 'valor', valor }, tipo: 'String' };
-  if (clase === 'signo') return fallar(`Aquí sobra \`${valor}\`.`);
+  if (clase === 'signo') return fallar(`Aquí sobra ${citarCodigo(valor)}.`);
   return valor === elemento.nombre
     ? { nodo: { clase: 'elemento' }, tipo: elemento.tipo }
     : fallar(`No se sabe qué es \`${valor}\`. El elemento se llama \`${elemento.nombre}\`.`);

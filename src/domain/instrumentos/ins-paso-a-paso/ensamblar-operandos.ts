@@ -1,5 +1,6 @@
 import { nombreDeRegistro } from '../ins-decodificador/x86-nombres.ts';
 import type { Ancho, EnMemoria, EnRegistro } from '../ins-decodificador/x86-tipos.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 /** Leer los operandos de una línea de ensamblador escrita con la sintaxis de AT&T. */
 
@@ -70,7 +71,7 @@ const ESCALAS: ReadonlyMap<string, EnMemoria['escala']> = new Map([
 function deDireccion(texto: string): Leido<number | null> {
   if (texto === '') return { valor: null };
   const registro = texto.startsWith('%') ? registroDe(texto.slice(1)) : null;
-  if (registro === null) return { error: `«${texto}» no es ningún registro.` };
+  if (registro === null) return { error: `«${literal(texto)}» no es ningún registro.` };
   if (registro.ancho !== 8) {
     return {
       error: `Dentro de los paréntesis van registros de 64 bits, y %${nombreDeRegistro(registro)} no lo es.`,
@@ -83,7 +84,8 @@ function leerMemoria(texto: string): Leido<MemoriaEscrita> {
   const [, segmento, fuera = '', dentro] = /^(?:%(fs|gs):)?([^()]*)(?:\(([^()]*)\))?$/u.exec(texto) ?? [];
   const desplazamiento = fuera.trim() === '' ? 0n : numeroDe(fuera.trim());
   const etiqueta = desplazamiento === null && ETIQUETA.test(fuera.trim()) ? fuera.trim() : null;
-  if (desplazamiento === null && etiqueta === null) return { error: `No entiendo el operando «${texto}».` };
+  if (desplazamiento === null && etiqueta === null)
+    return { error: `No entiendo el operando «${literal(texto)}».` };
   if (desplazamiento !== null && BigInt.asIntN(32, desplazamiento) !== desplazamiento) {
     return { error: `El desplazamiento ${desplazamiento} no cabe en 32 bits.` };
   }
@@ -99,7 +101,7 @@ function leerMemoria(texto: string): Leido<MemoriaEscrita> {
   const [base = '', indice = '', escala = '1', ...sobran] = dentro.split(',').map((trozo) => trozo.trim());
   const cuanto = ESCALAS.get(escala);
   if (cuanto === undefined || sobran.length > 0) {
-    return { error: `La escala solo puede ser 1, 2, 4 u 8, y ahí pone «${escala}».` };
+    return { error: `La escala solo puede ser 1, 2, 4 u 8, y ahí pone «${literal(escala)}».` };
   }
   const suBase = deDireccion(base);
   if ('error' in suBase) return suBase;
@@ -124,12 +126,12 @@ export function leerOperando(texto: string): Leido<OperandoEscrito> {
   if (texto.startsWith('$')) {
     const valor = numeroDe(texto.slice(1));
     return valor === null
-      ? { error: `«${texto.slice(1)}» no es un número.` }
+      ? { error: `«${literal(texto.slice(1))}» no es un número.` }
       : { valor: { tipo: 'inmediato', valor } };
   }
   if (texto.startsWith('%') && !texto.includes(':')) {
     const registro = registroDe(texto.slice(1));
-    return registro === null ? { error: `«${texto}» no es ningún registro.` } : { valor: registro };
+    return registro === null ? { error: `«${literal(texto)}» no es ningún registro.` } : { valor: registro };
   }
   if (ETIQUETA.test(texto)) return { valor: { tipo: 'etiqueta', nombre: texto } };
   return leerMemoria(texto);

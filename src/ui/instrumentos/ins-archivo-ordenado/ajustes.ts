@@ -2,6 +2,7 @@
 import { CASILLAS, MAYOR } from '#dominio/instrumentos/ins-archivo-ordenado/estado.ts';
 import type { Configuracion } from '#dominio/instrumentos/ins-archivo-ordenado/estado.ts';
 import type { Ajuste } from '#ui/laboratorio/vista.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 type Leidas = readonly number[] | { readonly error: string };
 
@@ -9,7 +10,7 @@ type Leidas = readonly number[] | { readonly error: string };
 export function leerClaves(escrito: string): Leidas {
   const trozos = escrito.split(/[\s,;]+/u).filter((trozo) => trozo !== '');
   const mala = trozos.find((trozo) => !/^\d+$/u.test(trozo) || Number(trozo) > MAYOR);
-  if (mala !== undefined) return { error: `«${mala}» no es un número del 0 al ${MAYOR}.` };
+  if (mala !== undefined) return { error: `«${literal(mala)}» no es un número del 0 al ${MAYOR}.` };
   const claves = trozos.map(Number);
   const repetida = claves.find((clave, i) => claves.indexOf(clave) !== i);
   if (repetida !== undefined) return { error: `El ${repetida} está dos veces.` };

@@ -9,6 +9,7 @@
  * Simplificaciones: no hay preprocesador (una línea que empieza por `#` se señala y se salta), ni
  * literales de cadena «en bruto» (`R"(…)"`), ni nombres con caracteres universales (`é`).
  */
+import { literal } from '#dominio/texto/marcado.ts';
 
 export type Lenguaje = 'c' | 'cpp';
 
@@ -327,7 +328,7 @@ export function tokenizar(texto: string, lenguaje: Lenguaje): Tokenizacion {
       } else {
         const [entero = caracter] = resto;
         errores.push({
-          mensaje: `El carácter «${entero}» no forma parte de C ni de C++.`,
+          mensaje: `El carácter «${literal(entero)}» no forma parte de C ni de C++.`,
           desde: posicion,
           hasta: posicion + entero.length,
         });

@@ -16,6 +16,7 @@ import { palabraEn } from '#dominio/laboratorios/lab02/comun/riscv/memoria.ts';
 import { contar, contarParada, hexadecimal } from '#dominio/laboratorios/lab02/comun/textos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { ajustes } from './ajustes.ts';
 import {
   bancosUsados,
@@ -201,7 +202,7 @@ function PorQueSePara({ errores: [error], parada }: Props['estado']) {
   if (error !== undefined)
     return (
       <p className="orden-aviso">
-        Línea {error.linea}: {error.mensaje}
+        Línea {error.linea}: <Marcado texto={error.mensaje} />
       </p>
     );
   return parada === null ? null : <p className="orden-aviso">{contarParada(parada)}</p>;

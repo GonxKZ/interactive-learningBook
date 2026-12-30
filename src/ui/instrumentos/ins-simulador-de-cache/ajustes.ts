@@ -1,6 +1,7 @@
 /** La lista de direcciones, que es lo que pide el ejercicio. Vale para las dos cachés que se comparan. */
 import type { ConfiguracionDeMesa } from '#dominio/laboratorios/lab02/cache/tipos.ts';
 import type { Ajuste } from '#ui/laboratorio/vista.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 const BYTES = 8;
 const LECTURAS = 20;
@@ -17,7 +18,7 @@ function leerDirecciones(escrito: string, ultima: number): readonly number[] | {
   if (trozos.length === 0) return { error: 'Escribe al menos una dirección.' };
   if (trozos.length > LECTURAS) return { error: `Caben ${LECTURAS} direcciones, y hay ${trozos.length}.` };
   const mala = trozos.find((trozo) => !/^(?:\d+|0x[\da-f]+)$/iu.test(trozo) || Number(trozo) > ultima);
-  if (mala !== undefined) return { error: `«${mala}» no es una dirección del 0 al ${ultima}.` };
+  if (mala !== undefined) return { error: `«${literal(mala)}» no es una dirección del 0 al ${ultima}.` };
   const partida = trozos.find((trozo) => Number(trozo) % BYTES !== 0);
   return partida === undefined
     ? trozos.map(Number)

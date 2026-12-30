@@ -1,6 +1,7 @@
 /** Lee una expresión como `f(n + g(n...)...)` o `(x - ... - n)`. */
 import { nombraElPaquete, OPERADORES, PAQUETE } from './arbol.ts';
 import type { Argumento, Nodo, Operador } from './arbol.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 
 type Simbolo = string;
 
@@ -19,8 +20,10 @@ function partir(texto: string): readonly Simbolo[] {
   while (en < limpio.length) {
     SIMBOLO.lastIndex = en;
     const encontrado = SIMBOLO.exec(limpio);
-    if (encontrado === null)
-      throw new NoSeEntiende(`No sé leer \`${limpio.slice(en).trimStart().charAt(0)}\`.`);
+    if (encontrado === null) {
+      const [raro = ''] = limpio.slice(en).trimStart();
+      throw new NoSeEntiende(`No sé leer ${citarCodigo(raro)}.`);
+    }
     simbolos.push(encontrado[0].trim());
     en = SIMBOLO.lastIndex;
   }

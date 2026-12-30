@@ -26,6 +26,7 @@ import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
 import { letrasDeLaTapa, letrasDelPapelito, turnoDe } from './orden.ts';
 import { viajes } from './viajes.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 type Props = PropsDeVista<typeof mesaDeMaquinas>;
 type Con = Pick<Props, 'estado' | 'pieza'>;
@@ -184,9 +185,11 @@ export default registrarVista(mesaDeMaquinas, {
       leer: ({ maquina }) => nombreDe(maquina, maquina.inicial),
       poner: (configuracion, escrito) => {
         const { maquina } = configuracion;
-        const suyo = maquina.estados.find(({ nombre }) => nombre === escrito.trim());
+        const suNombre = escrito.trim();
+        if (suNombre === '') return { error: 'Falta el estado en el que empieza.' };
+        const suyo = maquina.estados.find(({ nombre }) => nombre === suNombre);
         return suyo === undefined
-          ? { error: `La máquina no tiene ningún estado que se llame «${escrito.trim()}».` }
+          ? { error: `La máquina no tiene ningún estado que se llame «${literal(suNombre)}».` }
           : { ...configuracion, maquina: { ...maquina, inicial: suyo.id } };
       },
     },

@@ -1,4 +1,5 @@
 /** Un trozo de C con dos variables, cuatro punteros y cuatro enteros: lo justo para mover direcciones. */
+import { literal } from '#dominio/texto/marcado.ts';
 
 export const VARIABLES = ['x', 'y'] as const;
 export const PUNTEROS = ['p', 'q', 'r', 's'] as const;
@@ -126,12 +127,12 @@ function porPartes(linea: string, programa: string): readonly string[] {
 function motivo(linea: string, programa: string): string {
   const partes = porPartes(linea, programa);
   const cuantos = CUANTOS[partes.length];
-  if (partes.length < 2 || cuantos === undefined) return `«${linea}» no se entiende.`;
+  if (partes.length < 2 || cuantos === undefined) return `«${literal(linea)}» no se entiende.`;
   const dichas = partes.map((parte) => `«${parte}»`);
   const error = /= ?[p-s]\b|[-+^&|] ?[p-s]\b/u.test(linea)
     ? 'hace una cuenta de enteros con un puntero'
     : 'mete en un puntero el resultado de una cuenta con enteros';
-  return `«${linea}» ${error}. Va en ${cuantos}, ${dichas.slice(0, -1).join(', ')} y ${dichas.at(-1) ?? ''}.`;
+  return `«${literal(linea)}» ${error}. Va en ${cuantos}, ${dichas.slice(0, -1).join(', ')} y ${dichas.at(-1) ?? ''}.`;
 }
 
 export function leerPrograma(texto: string): Programa {

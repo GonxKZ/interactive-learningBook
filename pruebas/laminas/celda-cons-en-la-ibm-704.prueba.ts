@@ -45,6 +45,7 @@ describe.each(estados)('%s', (_, estado) => {
     expect(texto(`decremento-${suya}`)).toBe(siguiente === '00000' ? 'NIL' : siguiente);
     expect(texto(`direccion-${suya}`)).toBe(atomo === '00000' ? '' : atomo);
     expect(lleno(`signo-${suya}`)).toBe(lleno('bit-prefijo-0'));
+    expect(texto(`cuenta-${suya}`)).toBe(estado.cuentas === undefined ? '' : enOctal('etiqueta'));
   });
 });
 
@@ -68,4 +69,14 @@ it('una que se usa solo está entre las que sobran cuando se ha devuelto a mano'
     return [...desde(estado, estado.base)].some((una) => sobran.has(una)) ? donde : [];
   });
   expect(lasDos).toEqual(['a-mano 2']);
+});
+
+// En el segundo paso, a la de B le falta todavía que le resten la que tenía de la de A.
+it.each([0, 2])('la cuenta de cada celda son las que la señalan, en el paso %i', (paso) => {
+  const { memoria, base, cuentas = [] } = estadoDelPaso('llevar-la-cuenta', paso);
+  const enUso = memoria.filter((_, cual) => typeof cuentas[cual] === 'number');
+  const quienes = [...base, ...enUso.map(({ decremento }) => decremento)];
+  expect(enUso).toHaveLength(paso === 0 ? 4 : 3);
+  for (const [cual, cuenta] of cuentas.entries())
+    if (cuenta !== null) expect(quienes.filter((una) => una === PRIMERA + cual)).toHaveLength(cuenta);
 });

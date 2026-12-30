@@ -45,9 +45,10 @@ export interface Estado {
   readonly free: number;
   /** Lo que hay en los dos registros base que se usan. */
   readonly base: readonly [number, number];
-  /** Cuál se ve en grande, y lo que pondría en su etiqueta si cada una llevara la cuenta de quién la usa. */
+  /** Cuál se ve en grande. */
   readonly grande: number;
-  readonly cuenta?: number;
+  /** Cuántas señalan a cada una, si se llevara la cuenta: la de A, la de C, la de B y la de D. Las que sobran no la llevan. */
+  readonly cuentas?: readonly (number | null)[];
   readonly habla?: string;
   /** Los hilos encendidos, por su `id`. */
   readonly luces?: readonly string[];
@@ -246,7 +247,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     {
       ...REPOSO,
       grande: CELDA.b,
-      cuenta: 2,
+      cuentas: [1, 1, 2, 1],
       habla: 'etiqueta',
       luces: [`sigue-${String(CELDA.a)}`, `sigue-${String(CELDA.d)}`],
     },
@@ -255,7 +256,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       free: donde(CELDA.a),
       base: [0, donde(CELDA.d)],
       grande: CELDA.a,
-      cuenta: 0,
+      cuentas: [0, 1, 2, 1],
       habla: 'celda-a',
       luces: ['free'],
     },
@@ -264,7 +265,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       free: donde(CELDA.a),
       base: [0, donde(CELDA.d)],
       grande: CELDA.b,
-      cuenta: 1,
+      cuentas: [null, 1, 1, 1],
       habla: 'celda-b',
       luces: [`sigue-${String(CELDA.d)}`],
     },
@@ -391,9 +392,14 @@ const CAMPOS = [
 ] as const;
 const ANCHO_DE_LA_PALABRA = 36 * BIT + 3 * ENTRE_CAMPOS;
 
-function palabra({ memoria: palabras, grande, cuenta = 0 }: Estado, luz: Luz): readonly Solido[] {
+function palabra({ memoria: palabras, grande, cuentas = [] }: Estado, luz: Luz): readonly Solido[] {
   const { decremento, direccion, marca = false } = palabras[grande] ?? { decremento: 0, direccion: 0 };
-  const vale = { prefijo: marca ? 0o4 : 0, decremento, etiqueta: cuenta, direccion } as const;
+  const vale = {
+    prefijo: marca ? 0o4 : 0,
+    decremento,
+    etiqueta: cuentas[grande] ?? 0,
+    direccion,
+  } as const;
   let desde = 1.9 - ANCHO_DE_LA_PALABRA / 2;
   return [
     caja('palabra', 'palabra', [0, 0, Z.palabra - 0.25], [ANCHO_DE_LA_PALABRA + 5.4, SUELO, 6.7], 'carton', {
@@ -472,9 +478,9 @@ function palabra({ memoria: palabras, grande, cuenta = 0 }: Estado, luz: Luz): r
 const PIEZA_DE: readonly string[] = ['celda-a', 'celda-c', 'celda-b', 'celda-d'];
 const piezaDe = (cual: number): string => PIEZA_DE[cual] ?? 'libres';
 
-function celdas({ memoria: palabras }: Estado, luz: Luz): readonly Solido[] {
+function celdas({ memoria: palabras, cuentas = [] }: Estado, luz: Luz): readonly Solido[] {
   return palabras.flatMap(({ decremento, direccion, marca = false }, cual): readonly Solido[] => {
-    const [x, pieza] = [xDe(cual), piezaDe(cual)];
+    const [x, pieza, cuenta] = [xDe(cual), piezaDe(cual), cuentas[cual] ?? null];
     const suya = luz(pieza);
     const mitad = (id: string, vale: number, dx: number): Solido =>
       caja(`${id}-${String(cual)}`, pieza, [x + dx, SUELO + 0.5, Z.celdas], [2.35, 0.3, 1.9], 'papel', {
@@ -494,10 +500,27 @@ function celdas({ memoria: palabras }: Estado, luz: Luz): readonly Solido[] {
         ...SUBE,
         impresos: [letra(enOctal(donde(cual)), 0.95)],
       }),
-      // El signo, que aquí es la marca.
+      // A la derecha del hilo que baja al átomo.
+      ...(cuenta === null
+        ? []
+        : [
+            caja(
+              `cuenta-${String(cual)}`,
+              'etiqueta',
+              [x + 2.35, 0, Z.celdas + 1.95],
+              [0.95, 0.42, 1.1],
+              'papel',
+              {
+                ...SUBE,
+                luz: Math.max(suya, luz('etiqueta')),
+                impresos: [letra(String(cuenta), 0.95)],
+              },
+            ),
+          ]),
+      // El signo, que aquí es la marca. Es del prefijo, como los tres vasos de la grande.
       {
         id: `signo-${String(cual)}`,
-        pieza,
+        pieza: 'prefijo',
         forma: 'vaso',
         en: [x - 2.45, SUELO + 0.5, Z.celdas],
         mide: [0.62, 0.4, 0.62],

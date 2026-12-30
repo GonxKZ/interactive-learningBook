@@ -804,6 +804,11 @@
       gap: var(--e1);
     }
 
+    /* Un nombre largo va de pie, y así su letra no llega al corchete de al lado ni a los números. */
+    .tyt[data-clase]:has(.tyt__ambito > :not([data-corto])) {
+      --ancho-de-ambito: calc(1.6 * var(--cuerpo));
+    }
+
     .tyt[data-clase] .tyt__eje {
       display: none;
     }

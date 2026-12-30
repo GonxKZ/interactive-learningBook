@@ -38,4 +38,15 @@ const accion: fc.Arbitrary<AccionDeAccesos> = fc.oneof(
   }),
 );
 
-probarAccionesDelLector(mesaDeAccesos, accion);
+probarAccionesDelLector(mesaDeAccesos, accion, {
+  guardadas: [
+    {
+      // El warp ya tiene su primer campo, y lee de golpe los otros siete: acaba otra vez con los 32 datos.
+      en: 'escena «la-struct-entera», historia «Un vector por campo»',
+      decisiones: [
+        ...Array.from({ length: 5 }, () => ({ tipo: 'piloto' }) as const),
+        { tipo: 'propia', accion: { tipo: 'terminar' } },
+      ],
+    },
+  ],
+});

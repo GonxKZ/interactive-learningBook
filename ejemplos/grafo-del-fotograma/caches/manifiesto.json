@@ -1,0 +1,24 @@
+{
+  "id": "grafo-del-fotograma/caches",
+  "titulo": "Esperar a que acabe y leer lo de antes",
+  "archivos": [
+    "caches.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "viejos",
+      "titulo": "Los píxeles viejos que encuentra quien lee",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caches.cpp -o caches && ./caches",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1024"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

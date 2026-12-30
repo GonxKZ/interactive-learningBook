@@ -76,6 +76,20 @@
       "limites": {
         "segundos": 600
       }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Un semáforo que cuenta",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json && ./barrera cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
     }
   ],
   "determinista": true

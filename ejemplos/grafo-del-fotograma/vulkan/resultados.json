@@ -1,27 +1,27 @@
 {
   "id": "grafo-del-fotograma/vulkan",
-  "huella": "fe5333f4d5ebce4f2137600c1af9836a878a6ed3b778fde690e5174409a1b6e4",
+  "huella": "3fdf9893b7ed8126dc01195bbc460090d675287187d87d9abf8003d36e15b54c",
   "huellas": {
-    "manifiesto": "3e4c595fbfdebdc1d80f4010e191ae84a8061242e5f5cc9c425e867ae95cd832",
+    "manifiesto": "b971fbf91849e2a67151581f8d488245698f732da4747f4cf9a612dbb68d4e79",
     "archivos": [
       {
         "nombre": "vulkan.h",
-        "huella": "01078841351e25e35c9cffc2d4a1a019055616af84ecf988b50284441d4319dc"
+        "huella": "a44a41bf869d477e684f3b0e1719042d8800506e4bb31034d60e75a0ba1690ae"
       },
       {
         "nombre": "maquina.hpp",
-        "huella": "23c7d7ed1356248397861feab6d6d37d14556bf4ec53bc293342908fd62160af"
+        "huella": "e7631f2ac82918d32986825b045679c0f5da2eba4ea1b5f908517edd03c628d9"
       },
       {
         "nombre": "barrera.cpp",
-        "huella": "e6b4d14f7fdab7756f1a7a65c7f5cffe6aa8568fdbd2f36951ce604b310bb8df"
+        "huella": "5b6b283c510274372350caed9d9af411473cd0c15edbc83cc6ac381916551e7a"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:33:19.012Z",
+  "ejecutado": "2026-12-30T15:19:35.227Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
@@ -63,6 +63,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "nada más mandar 500 pases    no ha acabado\ndespués de esperar           ha acabado\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json && ./barrera cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién creado                  0\nla CPU ha esperado al 2        2\nha puesto un 10 y espera al 11 11\n",
       "errores": ""
     }
   ]

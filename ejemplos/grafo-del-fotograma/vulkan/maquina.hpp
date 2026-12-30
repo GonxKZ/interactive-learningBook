@@ -44,6 +44,11 @@ struct Maquina {
         VkPhysicalDeviceVulkan13Features nuevas{
             .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
         nuevas.dynamicRendering = VK_TRUE;
+        VkPhysicalDeviceTimelineSemaphoreFeatures cuentan{
+            .sType =
+                VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES};
+        cuentan.timelineSemaphore = VK_TRUE;
+        nuevas.pNext = &cuentan;
         VkDeviceCreateInfo dc{.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
         dc.pNext = &nuevas;
         dc.queueCreateInfoCount = 1;

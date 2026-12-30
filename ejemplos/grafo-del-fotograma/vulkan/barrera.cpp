@@ -336,6 +336,72 @@ void valla(const Maquina& m) {
     vkFreeMemory(m.d, sitio, nullptr);
 }
 
+// region: cuenta
+// Un trabajo que empieza cuando la cuenta llega a `desde`. Cuando acaba, la
+// cuenta pasa a `hasta`.
+void manda(const Maquina& m, VkSemaphore cuenta, std::uint64_t desde,
+           std::uint64_t hasta) {
+    VkTimelineSemaphoreSubmitInfo numeros{
+        .sType = VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO};
+    numeros.waitSemaphoreValueCount = 1;
+    numeros.pWaitSemaphoreValues = &desde;
+    numeros.signalSemaphoreValueCount = 1;
+    numeros.pSignalSemaphoreValues = &hasta;
+
+    const VkPipelineStageFlags todo = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+    VkSubmitInfo si{.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO};
+    si.pNext = &numeros;
+    si.waitSemaphoreCount = 1;
+    si.pWaitSemaphores = &cuenta;
+    si.pWaitDstStageMask = &todo;
+    si.signalSemaphoreCount = 1;
+    si.pSignalSemaphores = &cuenta;
+    exige(vkQueueSubmit(m.cola, 1, &si, nullptr), "mandar");
+}
+// endregion
+
+void cuenta(const Maquina& m) {
+    VkSemaphoreTypeCreateInfo clase{
+        .sType = VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO};
+    clase.semaphoreType = VK_SEMAPHORE_TYPE_TIMELINE;
+    VkSemaphoreCreateInfo ci{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+    ci.pNext = &clase;
+    VkSemaphore s{};
+    exige(vkCreateSemaphore(m.d, &ci, nullptr, &s), "semáforo");
+
+    const auto vale = [&] {
+        std::uint64_t n = 0;
+        exige(vkGetSemaphoreCounterValue(m.d, s, &n), "mirar la cuenta");
+        return n;
+    };
+    const auto espera = [&](std::uint64_t n) {
+        VkSemaphoreWaitInfo wi{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO};
+        wi.semaphoreCount = 1;
+        wi.pSemaphores = &s;
+        wi.pValues = &n;
+        exige(vkWaitSemaphores(m.d, &wi, UINT64_MAX), "esperar");
+    };
+    const auto pon = [&](std::uint64_t n) {
+        VkSemaphoreSignalInfo si{
+            .sType = VK_STRUCTURE_TYPE_SEMAPHORE_SIGNAL_INFO};
+        si.semaphore = s;
+        si.value = n;
+        exige(vkSignalSemaphore(m.d, &si), "poner la cuenta");
+    };
+    // region: tres
+    std::println("recién creado                 {:>2}", vale());
+    manda(m, s, 0, 1);
+    manda(m, s, 1, 2);
+    manda(m, s, 10, 11);  // el 10 no lo pone ningún trabajo
+    espera(2);
+    std::println("la CPU ha esperado al 2       {:>2}", vale());
+    pon(10);
+    espera(11);
+    std::println("ha puesto un 10 y espera al 11 {}", vale());
+    // endregion
+    vkDestroySemaphore(m.d, s, nullptr);
+}
+
 void campos() {
     using B = VkImageMemoryBarrier;
     std::println("sType                 {:>2}", offsetof(B, sType));
@@ -359,4 +425,5 @@ int main(int cuantos, char** palabras) {
     if (que == "compartir") compartir(m);
     if (que == "sombras") sombras(m);
     if (que == "valla") valla(m);
+    if (que == "cuenta") cuenta(m);
 }

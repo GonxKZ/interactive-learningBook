@@ -1,0 +1,29 @@
+{
+  "id": "grafo-del-fotograma/caches",
+  "huella": "8c5e431c593c55f9e217e46ddec66e298d0054abb6b1d1f2c0e38e71b3e09212",
+  "huellas": {
+    "manifiesto": "85fc0f6068eebe874ab39e4b2e62c04361ee92b714d7725a18d717b27d923110",
+    "archivos": [
+      {
+        "nombre": "caches.cpp",
+        "huella": "c064300f70fec1862e44ee37266a7bf944fdc8d395d86ba1aac212bcee479058"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T15:17:52.538Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "viejos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caches.cpp -o caches && ./caches",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                64 × 64   1920 × 1080\nesperar                            4096          1024\nesperar y sacar                    4096             0\nesperar y olvidar                  1024          1024\nesperar, sacar y olvidar              0             0\n",
+      "errores": ""
+    }
+  ]
+}

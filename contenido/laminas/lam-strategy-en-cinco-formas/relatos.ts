@@ -76,7 +76,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '8 bytes con la dirección [del objeto](virtual/objeto). Es todo lo que la capa del dibujo guarda de su mezcla, y lo que se le pasa a la fila cuando hay que pintarla.',
+          'Todo lo que la capa del dibujo guarda de su mezcla son estos 8 bytes, que dicen dónde está [el objeto](virtual/objeto). Cuando hay que pintar la fila, es también lo único que se le pasa.',
         ],
       },
       {
@@ -216,7 +216,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '8 bytes con la dirección de `Opacidad::con`. El procesador los lee y salta allí en la misma instrucción, el `call` del bucle, y con eso [se acaba el camino](caso:dos-lecturas).',
+          'Aquí [se acaba el camino](caso:dos-lecturas). En esta casilla está la dirección de `Opacidad::con`, y el `call` del bucle la lee y salta allí en la misma instrucción.',
         ],
       },
       {
@@ -244,7 +244,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '8 bytes con la dirección de una función. Es lo mismo que hay en [la casilla de la tabla](virtual/tabla/con), pero sin la tabla y sin el objeto, y por eso no se pide memoria ni hay que leer nada por el camino.',
+          'Lo mismo que hay en [la casilla de la tabla](virtual/tabla/con), la dirección de una función, pero sin la tabla y sin el objeto. Por eso no se pide memoria ni hay que leer nada por el camino.',
         ],
       },
       {
@@ -334,13 +334,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '8 bytes con la dirección de una función que sabe qué hay en [el hueco](function/bufer). Cuando hay que copiarlo, moverlo o destruirlo, se le pide a ella.',
+          'Un `std::function` mide lo mismo lleve lo que lleve, y mirándolo no hay manera de saber qué tiene dentro. Lo sabe la función a la que llevan estos 8 bytes, y cuando hay que copiar, mover o destruir lo que hay en [el hueco](function/bufer), se le pide a ella.',
         ],
       },
       {
         titulo: 'Se escribe cuando todavía se sabe qué es',
         parrafos: [
-          'Un `std::function` mide lo mismo lleve lo que lleve, y mirándolo no hay manera de saber qué tiene dentro. En el momento de guardarlo sí se sabe, así que el compilador aprovecha para escribir una función a medida y deja aquí su dirección.',
+          'Quien lo guarda es el único momento del programa en el que se ve qué es, así que el compilador aprovecha para escribir ahí una función a medida y deja aquí su dirección.',
         ],
       },
       {
@@ -363,7 +363,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '8 bytes con la dirección de la función que hace la llamada. Se parece a [la casilla de `con`](virtual/tabla/con), como si la tabla tuviera una sola casilla y fuera dentro del propio objeto.',
+          'Es como si [la tabla](virtual/tabla) tuviera una sola casilla y fuera dentro del propio objeto. En estos 8 bytes está la dirección de la función que hace la llamada.',
         ],
       },
       {
@@ -528,7 +528,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con una cuenta larga da igual el camino',
         parrafos: [
-          'Un desenfoque que lee 25 colores para sacar uno gasta cien instrucciones o más en cada vuelta, y entre tantas, diez de camino apenas se notan. Aquí se notan porque mezclar cuesta muy poco.',
+          'Un desenfoque que lee 25 colores para sacar uno hace 25 lecturas, 25 multiplicaciones y 25 sumas. Son ya 75 instrucciones, y al lado de tantas, diez de camino apenas se notan. Aquí se notan porque mezclar cuesta muy poco.',
         ],
       },
     ],

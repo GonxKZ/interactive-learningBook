@@ -11,7 +11,7 @@ const lamina: Lamina = {
   pregunta: '¿Qué hay en la memoria en cada caso, y cuántas veces hay que ir a mirar antes de mezclar?',
   omite: [
     'Los bytes son los de GCC 15 y su biblioteca en x86-64. Otra biblioteca puede dar a `std::function` otro tamaño y otro sitio para lo pequeño.',
-    'Cada petición ocupa en el montículo algo más de lo que se pide, porque `malloc` añade su propia cabecera.',
+    'Cada petición ocupa en el montón algo más de lo que se pide, porque `malloc` añade su propia cabecera.',
     'Cada listón de un camino es una instrucción por color, y van contadas también las de mezclar. Son las de multiplicar una fila de un millón con `-O3`. Con la opacidad o con otro compilador salen otras.',
     'En las cuentas no se escribe la división entre 255, que la llevan todas menos la curva y la suma.',
   ],

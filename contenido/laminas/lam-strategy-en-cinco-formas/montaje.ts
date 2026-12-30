@@ -287,7 +287,8 @@ const llevaCuenta = ({ sigue }: Estado, forma: Forma): boolean => sigue === unde
  */
 function cuenta(id: string, pieza: IdPieza, [x, y, z]: V3, renglones: readonly string[], mas: Mas): Solido {
   const inclinada = renglones.length > 1;
-  const cuerpo = (inclinada ? 0.9 : 1.2) * (z < -10 ? 1.18 : 1);
+  // Las del fondo, más grandes, para que las tres del `switch` se lean a la vez.
+  const cuerpo = (inclinada ? 0.9 : 1.27) * Math.min(1.18, 1 + 0.03 * Math.max(0, -4 - z));
   const hondo = (renglones.length * 1.25 + 0.35) * cuerpo;
   const plana = caja(id, pieza, [x, y, z], [CODIGO.ancho - 0.3, 0.15, hondo], 'papel', {
     impresos: renglones.map((uno, i) =>
@@ -634,7 +635,8 @@ function conVirtual(estado: Estado): readonly Solido[] {
             'virtual-al-objeto',
             'virtual/puntero',
             [x, SUELO + GRUESO, atras(puntero)],
-            [x, y + GRUESO, delante(objeto[0])],
+            // A la cara de delante, para no rozar lo que pone encima.
+            [x, y + GRUESO / 2, delante(objeto[0]) + 0.1],
             { arco: 0.5, radio: 0.09 },
             { luz: luz('virtual-puntero'), turno: 0.4 },
           ),
@@ -840,7 +842,8 @@ function conPlantilla(estado: Estado): readonly Solido[] {
             'plantilla/dato',
             [x, CODIGO.alto, z + 0.75],
             { desde: 2, cuantos: 4, dice: '128' },
-            { alto: 0.3, luz, aparte: [0, 2.2, 0], turno: 0.8 },
+            // Al separarlo sale hacia delante, porque ahí arriba taparía la cuenta, y por encima del peine.
+            { alto: 0.3, luz, aparte: [0, 2, 2.3], turno: 0.8 },
           ),
         ]
       : [

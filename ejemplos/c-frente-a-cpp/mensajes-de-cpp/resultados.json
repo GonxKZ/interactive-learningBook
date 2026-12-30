@@ -1,0 +1,29 @@
+{
+  "id": "c-frente-a-cpp/mensajes-de-cpp",
+  "huella": "57eb143fbac1f761f22ff7dd319cd0c5a4263e5f42b717d83445bd308988ad8f",
+  "huellas": {
+    "manifiesto": "f4d965b65ac0d26b27527d2b94108c3373005a124b229e95bdeecb3911a28ee6",
+    "archivos": [
+      {
+        "nombre": "probar.sh",
+        "huella": "a34d7bbb3b45e8c29867fd715a7d4e16548d7457693edaf296e783f325094630"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T10:11:31.337Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "char lado[4] = \"este\";\n    error: initializer-string for ‘char [4]’ is too long [-fpermissive]\nint notas[] = {7.5, 9};\n    error: narrowing conversion of ‘7.5e+0’ from ‘double’ to ‘int’ [-Wnarrowing]\nenum modo { leer = 1, escribir = 2 } m = leer | escribir;\n    error: invalid conversion from ‘int’ to ‘modo’ [-fpermissive]\nstruct mesa { int n; }; typedef int mesa;\n    error: conflicting declaration ‘typedef int mesa’\nvoid apagar(bool luz) { luz--; }\n    error: use of an operand of type ‘bool’ in ‘operator--’ is forbidden\nvoid contar(void) { register int n = 0; n++; }\n    error: ISO C++17 does not allow ‘register’ storage class specifier [-Wregister]\nint f(int n) { switch (n) { case 1: int a = 3; return a; default: return 0; } }\n    error: jump to case label\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "c-frente-a-cpp/mensajes-de-cpp",
+  "titulo": "Siete líneas de C y lo que dice G++ de cada una",
+  "archivos": ["probar.sh"],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Las siete",
+      "orden": "bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "error: jump to case label"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

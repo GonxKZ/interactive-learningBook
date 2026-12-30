@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/corchetes",
+  "titulo": "Mirar todos o parar en cuanto se pueda",
+  "archivos": [
+    "corchetes.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con corchetes y sin ellos",
+      "orden": "python3 corchetes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de mirar 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

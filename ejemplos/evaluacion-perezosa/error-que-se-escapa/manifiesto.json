@@ -1,0 +1,19 @@
+{
+  "id": "evaluacion-perezosa/error-que-se-escapa",
+  "titulo": "Un error que sale fuera del try",
+  "archivos": [
+    "numeros.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un texto que no es un número",
+      "orden": "python3 numeros.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

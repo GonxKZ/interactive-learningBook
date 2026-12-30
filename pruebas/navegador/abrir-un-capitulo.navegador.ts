@@ -1,7 +1,7 @@
 /**
- * Lo que tiene que estar hecho antes de repartir un capítulo en páginas: las letras y el corte de cada figura de Rayos X. Lo
- * que llega después obliga a colocarlo entero otra vez, que es lo que más tarda al abrirlo. Se mira en el sitio ya
- * construido, que es lo que se publica.
+ * Lo que tiene que estar hecho antes de repartir un capítulo en páginas: las letras, el corte de cada figura de Rayos X y las
+ * láminas fuera del texto. Lo que cambia después obliga a colocarlo entero otra vez, que es lo que más tarda al abrirlo. Se
+ * mira en el sitio ya construido, que es lo que se publica.
  */
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -74,3 +74,42 @@ for (const capitulo of ['raii', 'memoria-virtual'])
     expect(golpes).toContain('corte y libro');
     expect(golpes).not.toContain('corte');
   });
+
+test('hasta que el libro no se reparte, una lámina no ocupa sitio en ninguna de sus dos páginas', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.addInitScript(() => {
+    const vistas = new Map<string, string>();
+    Object.assign(globalThis, { vistas });
+    new MutationObserver(() => {
+      for (const una of document.querySelectorAll(
+        '.paginas:not([data-compuesto]) > :is(.levantable, .otra-mitad)',
+      ))
+        vistas.set(una.className, getComputedStyle(una).display);
+    }).observe(document, { subtree: true, childList: true });
+  });
+  await page.goto(`${servidor?.origen ?? ''}/libro/raii/`);
+  await expect(page.locator('[data-libro]')).toHaveAttribute('data-abierto', '');
+  const vistas = await page.evaluate(() => {
+    const suyas: unknown = Reflect.get(globalThis, 'vistas');
+    return suyas instanceof Map ? [...suyas].toSorted() : [];
+  });
+  expect(vistas).toEqual([
+    ['levantable', 'none'],
+    ['otra-mitad', 'none'],
+  ]);
+  // Y repartido, sí: la página de al lado es suya.
+  await expect(page.locator('.paginas > .otra-mitad').first()).toHaveCSS('display', 'block');
+});
+
+test('con el libro ya abierto, el navegador no vuelve a pedir las letras', async ({ page }) => {
+  await page.goto(`${servidor?.origen ?? ''}/libro/raii/`);
+  await expect(page.locator('[data-libro]')).toHaveAttribute('data-abierto', '');
+  // Con cada `<link>` que entra en la página, Chrome puede dar por nuevas todas las letras y colocarla desde cero.
+  const enlaces = await page.evaluate(async () => {
+    for (let i = 0; i < 90; i += 1) await new Promise((listo) => requestAnimationFrame(listo));
+    return [...document.querySelectorAll('link[rel="modulepreload"]')].map((uno) => uno.getAttribute('href'));
+  });
+  expect(enlaces).toEqual([]);
+});

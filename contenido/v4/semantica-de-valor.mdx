@@ -84,7 +84,7 @@ El número se copia bien. La dirección también, y ahí está el problema, porq
 
 <Lamina id="lam-copia-superficial-y-profunda" />
 
-Con dos trozos no habría problema, y aquí hay uno solo, que comparten también las copias que no se ven. `mirar` escribe las alturas de una estela sin cambiar ninguna, y la recibe por valor. ¿Qué le queda a `real` después de llamarla?
+También se hacen copias sin escribir ningún `=`. `mirar` escribe en la pantalla las alturas de una estela y no cambia ninguna, pero la recibe por valor. ¿Qué le queda a `real` después de llamarla?
 
 <Lamina id="lam-copia-superficial-y-profunda" recorrido="pasarla-a-una-funcion" />
 
@@ -305,7 +305,7 @@ struct Particula {
 };
 ```
 
-Es la <Define id="regla-del-cero">regla del cero</Define>. Si puedes no escribir ninguna de las seis, no escribas ninguna <F id="07-guide-2026-isocpp-core-guidelines" en="C.20" />. Casi todas las clases de un programa deberían ser así, y lo que hay que cuidar es de qué están hechas. `std::string` y los contenedores tienen valor, y `std::unique_ptr` libera él solo y no se deja copiar, así que la clase que lleve uno tampoco, y el compilador avisa el día que alguien lo intente. Con un puntero corriente no avisa nadie.
+Es la <Define id="regla-del-cero">regla del cero</Define>. Si puedes no escribir ninguna de las seis, no escribas ninguna <F id="07-guide-2026-isocpp-core-guidelines" en="C.20" />. Casi todas las clases de un programa deberían ser así, y lo que hay que cuidar es de qué están hechas. `std::string` y los contenedores ya se copian como valores. `std::unique_ptr` libera él solo y no se deja copiar, así que la clase que lleve uno tampoco, y el compilador avisa el día que alguien lo intente. Con un puntero corriente no avisa nadie.
 
 ## Si escribes una, mira las demás
 
@@ -495,7 +495,7 @@ Con la cadena de hoy escribe una x. Con la antigua:
 
 <Salida ejemplo="semantica-de-valor/copiar-al-escribir" paso="puntero-antes" />
 
-Al hacer `a[1]`, `a` se ha llevado sus letras a otro sitio y le ha dejado las viejas a `b`. Al morir `b` se han liberado, y `primera` señalaba a esas. A `a` nadie le ha hecho nada que parezca peligroso, solo cambiarle una letra a una cadena que otra persona, en otra línea, había copiado.
+Al hacer `a[1]`, `a` se ha llevado sus letras a otro sitio y le ha dejado las viejas a `b`. Al morir `b` se han liberado, y `primera` señalaba a esas. A `a` solo se le ha cambiado una letra, y en esa línea no hay nada que parezca peligroso. Para verlo hay que saber que otra persona, en otra línea, había copiado la cadena.
 
 C++11 dijo que pedir una letra con `[]` no puede dejar inservibles los punteros que ya hubiera <F id="07-spec-2012-wg21-cpp11-n3337" en="§21.4.1, párr. 6" />, y con eso esta cadena dejó de ser posible. La norma lo reconoce en su lista de cambios, donde dice que sus reglas ya no permiten las cadenas con cuenta de referencias <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.5.11, párr. 1" />. El párrafo siguiente cuenta otro cambio de aquel año, hecho para permitir las cadenas cortas de la sección anterior.
 

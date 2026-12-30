@@ -343,7 +343,7 @@ const lamina: Lamina = {
       tipo: 'precede',
       desde: 'ordenador/linux',
       hacia: 'ordenador/cargador',
-      explicacion: 'La primera instrucción a la que salta Linux es del cargador, no del programa.',
+      explicacion: 'La primera instrucción a la que salta Linux es del cargador.',
       cita: execve('«Description»'),
     },
     {
@@ -510,7 +510,8 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'ordenador/programa',
-          texto: 'El programa quiere leer `quietas`, que para él está en `0x4840`.',
+          texto:
+            'El programa quiere leer `quietas`, la variable que va detrás de la caja. Para él está en `0x4840`.',
         },
         {
           pieza: 'ordenador/mmu',
@@ -601,7 +602,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'ordenador/memoria',
-          texto: 'Ahí está `quietas`. Como la página es del programa, la MMU deja pasar y Linux no lo ve.',
+          texto:
+            'Ahí está la variable `quietas`. Como la página es del programa, la MMU deja pasar y Linux no lo ve.',
         },
         {
           pieza: 'chip/sram',

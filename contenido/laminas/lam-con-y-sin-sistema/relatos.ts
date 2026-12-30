@@ -56,7 +56,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que le falta va apuntado',
         parrafos: [
-          'En el archivo hay también dos nombres. Uno es el del [cargador](ordenador/cargador), que será el primero en ejecutarse, y el otro, `libc.so.6`, el de la [biblioteca](ordenador/biblioteca). De ella no va nada más, y por eso el archivo es tan pequeño. A cambio depende de lo que haya en el ordenador en el que se ejecute, y en uno que no tenga la biblioteca [no llega a empezar](caso:sin-la-biblioteca), aunque esté bien escrito.',
+          'En el archivo van también unos cuantos nombres. Uno es el del [cargador](ordenador/cargador), que será el primero en ejecutarse, y otro, `libc.so.6`, el de la [biblioteca](ordenador/biblioteca). De lo que hay dentro de ella solo van los nombres de las funciones que se usan, y por eso el archivo es tan pequeño. A cambio depende de lo que haya en el ordenador en el que se ejecute, y en uno que no tenga la biblioteca [no llega a empezar](caso:sin-la-biblioteca), aunque esté bien escrito.',
         ],
       },
       {
@@ -79,7 +79,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Mientras el procesador ejecuta tu programa, no está ejecutando a Linux. Suena raro del que manda, pero los dos son listas de instrucciones, y cuando el procesador va por una no va por la otra.{ejecucion p. 7}',
+          'Mientras el procesador ejecuta tu programa, no está ejecutando a Linux. Suena raro para ser el que manda, pero los dos son listas de instrucciones, y cuando el procesador va por una no va por la otra.{ejecucion p. 7}',
           'Manda porque siempre acaban llamándolo. Entra cuando el programa [le pide algo](caso:escribir-una-linea), cuando [salta el reloj](caso:turnos) o cuando una instrucción no puede seguir porque [no hay página en la que escribir](caso:la-pila-crece). Al encender el ordenador, él mismo le dejó dicho al procesador a qué función tenía que ir en cada caso,{ejecucion p. 4} y ningún programa puede cambiarlo.',
         ],
       },
@@ -126,14 +126,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Llegan en blanco',
         parrafos: [
-          '`dibujar` prepara una pantalla de 6144 bytes en la pila y [no le cabe en la página que tenía](caso:la-pila-crece), así que Linux añade otra, llena de ceros. Puede que esa hoja fuera antes de otro programa, y si no la borrara se podría leer lo que dejó escrito.{completa p. 7}',
+          'La función `dibujar` pinta las partículas en una pantalla de 6144 bytes. La prepara en la pila y [no le cabe en la página que tenía](caso:la-pila-crece), así que Linux añade otra, llena de ceros. Puede que esa hoja fuera antes de otro programa, y si no la borrara se podría leer lo que dejó escrito.{completa p. 7}',
           'La pila va ganando páginas así, sin pedirlas, hasta que son 2048, que hacen 8 MiB. El tope está para los errores. [Una función que no deja de llamarse](caso:la-pila-se-acaba) lo gasta entero enseguida, y sin él seguiría hasta dejar sin memoria a los demás.',
         ],
       },
       {
-        titulo: 'Dentro de una página no mira nadie',
+        titulo: 'El permiso es de la página entera',
         parrafos: [
-          'Las partículas van de la 0 a la 255, y si el programa escribe en la 256 [cambia la variable que viene detrás](caso:un-puntero-que-cae-cerca). La página es suya y tiene permiso, de modo que la escritura pasa y Linux ni se entera. Los permisos son de la página entera, y de dónde acaba un array no hay nada apuntado en ninguna parte.',
+          'La caja de este programa tiene 256 partículas, de la 0 a la 255. Si escribe en la 256 [cambia `quietas`](caso:un-puntero-que-cae-cerca), la variable que viene detrás, en la que cuenta las que están paradas. La página es suya, de modo que la escritura pasa y Linux ni se entera. De dónde acaba un array no hay nada apuntado en ninguna parte.',
         ],
       },
     ],
@@ -143,7 +143,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Todas las direcciones que usa el programa pasan por este circuito antes de llegar a la memoria. [La lectura de `quietas`](caso:leer-una-variable) sale hacia `0x4840`. La MMU busca en su tabla la página 4, encuentra un 9 y sigue con `0x9840`. Las otras tres cifras no cambian, porque dicen en qué byte de la página está, y para contar 4096 bytes, que son 16 × 16 × 16, hacen falta justo tres.',
+          'Todas las direcciones que usa el programa pasan por este circuito antes de llegar a la memoria. [La lectura de `quietas`](caso:leer-una-variable), la variable que va detrás de la caja, sale hacia `0x4840`. La MMU busca en su tabla la página 4, encuentra un 9 y sigue con `0x9840`. Las otras tres cifras no cambian, porque dicen en qué byte de la página está, y para contar 4096 bytes, que son 16 × 16 × 16, hacen falta justo tres. Las direcciones de verdad llegan a doce cifras, que en el dibujo no caben, y las que no cambian siguen siendo las tres últimas.',
         ],
       },
       {
@@ -189,7 +189,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un hueco para cada función',
         parrafos: [
-          'La biblioteca cae cada vez en una dirección distinta, y por eso el programa no puede llevar escrita la de `printf`. Lleva un hueco con ese nombre, y el cargador lo rellena cuando ya la sabe. Hemos contado las instrucciones que se ejecutan antes de la primera de `main`, que solo tiene nueve. Son 100 407, casi todas del cargador, y eso sin las de Linux.',
+          'La biblioteca cae cada vez en una dirección distinta, y por eso el programa no puede llevar escrita la de `printf`. Lleva un hueco con el nombre de la que busca, y el cargador lo rellena cuando ya sabe dónde ha caído. Hemos contado las instrucciones que se ejecutan antes de la primera de `main`, que solo tiene nueve. Son 100 407, casi todas del cargador, y eso sin las de Linux.',
         ],
       },
       {
@@ -211,7 +211,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La torre de cartón del fondo son 535 hojas con 2725 funciones dentro, y este programa solo nombra una, `printf`. Las demás están para otros. Sale menos cara de lo que parece, porque las instrucciones no cambian y con una copia en la memoria tienen bastante todos los programas que la usan.',
+          'La torre de cartón del fondo son 535 hojas con 2725 funciones dentro, y en lo que has escrito solo sale una, `printf`. Las demás están para otros. Sale menos cara de lo que parece, porque las instrucciones no cambian y con una copia en la memoria tienen bastante todos los programas que la usan.',
         ],
       },
       {
@@ -230,7 +230,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quien llama a `main`',
         parrafos: [
-          'La función que llama a `main` también es de la biblioteca, y sin ella no enlaza ni un programa que solo diga `return 0`. Gracias a eso `main` tiene adónde volver. [Al volver](caso:el-programa-acaba), esa función llama a `exit`, que entrega lo que quedara por escribir y avisa a Linux de que el programa ha terminado.{ejecucion p. 7}',
+          'La función que llama a `main` también es de la biblioteca, y gracias a eso `main` tiene adónde volver. [Al volver](caso:el-programa-acaba), esa función llama a `exit`, que entrega lo que quedara por escribir y avisa a Linux de que el programa ha terminado.{ejecucion p. 7}',
+          'Con la opción `-nostdlib` se enlaza sin ella, y entonces el programa empieza directamente en `main`. Hemos probado con uno que solo dice `return 0`. Al acabar toma por dirección de vuelta lo que hay en lo alto de la pila, que es el número de argumentos, un 1. El procesador salta a la dirección 1 y Linux lo mata. En el chip, que tampoco tiene esa función, [ocurre algo parecido](caso:main-vuelve).',
         ],
       },
     ],
@@ -274,7 +275,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Donde el ordenador tiene a Linux, aquí hay un hueco. El chip lleva un solo programa, siempre el mismo, y con eso sobra casi todo lo que hacía el sistema, porque no hay a quién turnar, ni de quién separar a nadie, ni quien vaya a ocupar la memoria después.',
+          'Donde el ordenador tiene a Linux, aquí hay un hueco, y en toda la mesa no queda ningún atril de cartón. Lo que no es un circuito lo has escrito tú. El chip lleva un solo programa, siempre el mismo, y con eso sobra casi todo lo que hacía el sistema, porque no hay a quién dar el turno, ni de quién separar a nadie, ni quien vaya a ocupar la memoria después.',
           'Otras cosas hacen falta igual. Las variables tienen que empezar con su valor, alguien tiene que copiar una caja entera cuando el programa lo pide y la luz hay que encenderla. De eso se encarga el mismo programa, y lo que no haga él se queda sin hacer.',
         ],
       },
@@ -326,7 +327,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En el ordenador, la pila la preparaba Linux, y el sitio por el que empezar iba apuntado en el ejecutable. Aquí el procesador está solo cuando llega la corriente, y lo único que sabe hacer es leer dos palabras de un sitio fijo. La primera es la dirección donde empieza la pila, y la segunda, la de la instrucción a la que hay que ir.{arm §2.1, p. 2-4} Con ellas [arranca](caso:en-el-chip), y a ellas vuelve [después de cada apagón](caso:se-va-la-corriente).',
+          'La pila la preparaba Linux, y el sitio por el que empezar iba apuntado en el ejecutable. Aquí el procesador está solo cuando llega la corriente, y lo único que sabe hacer es leer dos palabras de un sitio fijo. La primera es la dirección donde empieza la pila, y la segunda, la de la instrucción a la que hay que ir.{arm §2.1, p. 2-4} Con ellas [arranca](caso:en-el-chip), y a ellas vuelve [después de cada apagón](caso:se-va-la-corriente).',
         ],
       },
       {
@@ -345,7 +346,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Nadie las comprueba',
         parrafos: [
-          'Las escribe el programa, así que pueden estar mal. Hemos probado a poner en la primera el final de una SRAM de 64 KiB, como si el chip fuera otro. En el emulador arranca sin quejarse y ejecuta unas 4100 instrucciones, hasta que `dibujar` va a guardar dos registros en la pila. Entonces escribe en `0x2000FFF8`, donde este chip no tiene nada, y el fallo sale en una función que no tiene la culpa.',
+          'Las escribe el programa, así que pueden estar mal. Hemos probado a poner en la primera el final de una SRAM de 64 KiB, como si el chip fuera otro. En un emulador, que imita al chip instrucción a instrucción, arranca sin quejarse y ejecuta unas 4100, hasta que la función `dibujar` va a guardar dos registros en la pila. Entonces escribe en `0x2000FFF8`, donde este chip no tiene nada, y el fallo sale en una función que no tiene la culpa.',
         ],
       },
     ],
@@ -360,9 +361,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Un valor que nadie ha escrito',
+        titulo: 'Una variable sin preparar',
         parrafos: [
-          'Con [un arranque que solo llama a `main`](caso:sin-el-arranque), `pasos` vale lo que haya salido al encender. En el primer encendido fue 2 127 877 499, y el bucle, que va hasta 10, no dio ni una vuelta. En el segundo salió un número negativo, y le quedaban más de 700 millones cuando dejamos de mirar.',
+          'Con [un arranque que solo llama a `main`](caso:sin-el-arranque), la variable `pasos`, que tenía que empezar en 0, vale lo que haya salido al encender. Lo hemos probado en un emulador, un programa que imita al chip, llenándole antes la SRAM de ruido. La primera vez valía 2 127 877 499, y el bucle, que va hasta 10, no dio ni una vuelta. La segunda salió un número negativo, y al bucle le quedaban más de 700 millones de vueltas cuando dejamos de mirar.',
         ],
       },
       {
@@ -390,7 +391,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando se encuentran',
         parrafos: [
-          'La caja y `quietas` ocupan 2052 bytes y dejan 6140 para la pila. `dibujar` necesita 6152. En el ordenador, la misma función [recibía otra página](caso:la-pila-crece) y seguía. Aquí no hay quien se la dé, y [la pantalla pasa por encima de la última partícula](caso:la-pila-no-cabe). Esos bytes son memoria como los demás, así que el procesador los escribe sin protestar.',
+          'La caja de 256 partículas y `quietas`, la variable que cuenta las que están paradas, ocupan 2052 bytes y dejan 6140 para la pila. `dibujar`, que prepara ahí la pantalla, necesita 6152. A esa misma función Linux le ponía [otra página](caso:la-pila-crece). Aquí no hay quien se la dé, y [la pantalla pasa por encima de la última partícula](caso:la-pila-no-cabe). Esos bytes son memoria como los demás, así que el procesador los escribe sin protestar.',
         ],
       },
       {
@@ -418,7 +419,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '[Copiar una caja entera con un `=`](caso:copiar-una-caja) es una llamada en las dos mesas. En el ordenador la función estaba en la biblioteca. Aquí el compilador pide `__aeabi_memcpy4`, y no hay biblioteca en la que buscarla.',
+          '[Copiar una caja entera con un `=`](caso:copiar-una-caja) es una llamada en las dos mesas. Allí contestaba la biblioteca, y aquí no hay. El compilador pide una función que se llama `__aeabi_memcpy4`, y la tiene que traer quien hace el programa.',
         ],
       },
       {
@@ -459,7 +460,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'También llaman ellos',
         parrafos: [
-          'Un botón no espera a que le pregunten. Cuando alguien lo pulsa, su circuito puede hacer que el procesador deje `main` a medias, ejecute otra función y vuelva, como hacía el reloj con los [turnos](caso:turnos). En el ordenador esos avisos los recibe Linux, y aquí van derechos al programa. Cómo se atienden se cuenta en «Que el hardware te avise».',
+          'Un botón no espera a que le pregunten. Cuando alguien lo pulsa, su circuito puede hacer que el procesador deje `main` a medias, ejecute otra función y vuelva, como hacía el reloj con los [turnos](caso:turnos). En la otra mesa esos avisos los recibe Linux, y aquí van derechos al programa. Cómo se atienden se cuenta en «Que el hardware te avise».',
         ],
       },
     ],
@@ -487,7 +488,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quién responde al fallo',
         parrafos: [
-          'En el ordenador, después de algo así Linux mataba al programa y seguía con los otros. Aquí no hay otros. El procesador salta a una función que también ha tenido que escribir quien hace el programa, y en ella se decide si reiniciar, parar el motor o quedarse quieto. Si no la hay, va a la de los fallos graves,{arm §2.4.2, p. 2-30} y si esa también falla, el procesador se bloquea y deja de ejecutar instrucciones.{arm §2.4.4, p. 2-31}',
+          'Después de algo así, Linux mataba al programa y seguía con los otros. Aquí no hay otros. El procesador salta a una función que también ha tenido que escribir quien hace el programa, y en ella se decide si reiniciar, parar el motor o quedarse quieto. Además de escribirla hay que activarla. Si no, el procesador va a la de los fallos graves,{arm §2.4.2, p. 2-30} y si esa también falla, se bloquea y deja de ejecutar instrucciones.{arm §2.4.4, p. 2-31}',
         ],
       },
     ],
@@ -498,13 +499,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Son las funciones que escribiste para el ordenador y, con ellas, casi todo lo que allí hacían otros. Las variables las prepara el [arranque](chip/arranque), lo que pide el compilador [se añade a mano](chip/ayudas), la luz [se enciende desde aquí](caso:encender-una-luz), y si se quiere un vigilante hay que [ponerlo](chip/mpu). Todo va grabado junto, y lo ha traído quien hace el programa.',
-          'Cargarlo, turnarlo con otros y cambiarle las direcciones ya no hace falta. Y queda un trabajo que en el ordenador hacía Linux y aquí no ha heredado nadie, que es mirar si la pila cabe. Esa cuenta [hay que echarla antes](caso:la-pila-no-cabe).',
+          'Cargarlo, darle turnos y cambiarle las direcciones ya no hace falta. Y queda un trabajo que en el ordenador hacía Linux y aquí no ha heredado nadie, que es mirar si la pila cabe. Esa cuenta [hay que echarla antes](caso:la-pila-no-cabe).',
         ],
       },
       {
         titulo: 'Un programa que no acaba',
         parrafos: [
-          'En el ordenador, [`return 0`](caso:el-programa-acaba) le devolvía el procesador a Linux. [Aquí no hay a quién](caso:main-vuelve). Si `main` vuelve, el procesador salta a `0xFFFFFFFF`, que es lo que deja al encenderse en `lr`, el registro de la dirección de vuelta,{arm §2.1.3, p. 2-4} y da un fallo. Por eso el programa de un chip se escribe como un bucle que no termina, y dentro va todo su trabajo, una vuelta detrás de otra hasta que se corta la corriente.',
+          'Con Linux debajo, [`return 0`](caso:el-programa-acaba) le devolvía el procesador para que se lo diera a otro. [Aquí no hay a quién](caso:main-vuelve). Si `main` vuelve, el procesador salta a `0xFFFFFFFF`, que es lo que deja al encenderse en `lr`, el registro de la dirección de vuelta,{arm §2.1.3, p. 2-4} y da un fallo. Por eso el programa de un chip se escribe como un bucle que no termina, y dentro va todo su trabajo, una vuelta detrás de otra hasta que se corta la corriente.',
         ],
       },
       {

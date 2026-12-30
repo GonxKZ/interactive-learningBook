@@ -212,6 +212,7 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
         {
           renglones: [texto],
           ancho: lados.length === 1 ? 8.6 : 4.1,
+          margen: 0.35,
           alza: SOBRE.variable,
           ...siSeUsa(usa(estado, texto === 'pila' ? 'pila' : 'variables')),
           ...FUERA_CON_SU_NOMBRE,
@@ -237,7 +238,7 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
               'sram/variable/tope',
               'bus-privado/mpu',
               [x, MESA.alto + SOBRE.variable - 0.1, FILAS.variable],
-              [0.34, 0.9, 1.85],
+              [0.34, 0.9, 1.6],
               'cobre',
               FUERA_CON_SU_NOMBRE,
             ),

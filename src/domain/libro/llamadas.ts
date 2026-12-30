@@ -668,6 +668,12 @@ export function tachados(desde: Punto, hasta: Punto, letras: readonly Suelto[], 
   return cuantos;
 }
 
+/** Si un punto no cae en ningún texto. Del que cae no sale ninguna línea sin tacharlo. */
+export const fueraDe =
+  (letras: readonly Suelto[], punto = PUNTO) =>
+  (en: Punto): boolean =>
+    tachados(en, en, letras, punto) === 0;
+
 const cubre = (caja: Rectangulo, otro: Suelto): boolean =>
   sePisan(caja, otro.caja) && Math.abs(area(recortar(enPuntos(caja), otro.contorno))) > 0.5;
 
@@ -738,7 +744,7 @@ function partidaDe(pedido: Pedido, ancla: Ancla, dibujado: Dibujado): Partida {
   const { alto, rumbo: antes } = pedido;
   const { en, quien } = ancla;
   const terreno = unaVez(() => terrenoDe(ancla, bultos));
-  const enTexto = unaVez(() => tachados(en, en, letras, pagina.punto) > 0);
+  const enTexto = unaVez(() => !fueraDe(letras, pagina.punto)(en));
   const tacha = ({ visto, desde, hasta }: Salida): number =>
     (visto.tacha ??= tachados(desde, hasta, letras, pagina.punto));
   const pisa = ({ visto, desde, hasta }: Salida): number => (visto.pisa ??= pisadas(desde, hasta, terreno()));

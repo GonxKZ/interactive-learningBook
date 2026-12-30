@@ -185,6 +185,21 @@ describe('dónde se escribe el nombre de la pieza que se mira', () => {
       expect(nombre.caja).not.toEqual(libre.caja);
       expect(nombre.tapa).toBeLessThan(0.25);
     });
+
+    it('arrimado, cuelga del punto de la pieza con el que menos la tapa', () => {
+      // Tres trozos en columna, cada uno con su letrero. El nombre es tan ancho que solo cabe bien en el hueco de abajo.
+      const columna = [
+        bulto('chip', [118, 33, 142, 82]),
+        bulto('chip', [117, 90, 143, 142]),
+        bulto('chip', [115, 183, 145, 214]),
+      ];
+      const letreros = [texto(126, 66, 134, 74), texto(126, 123, 134, 132), texto(126, 191, 134, 202)];
+      const ancho = { pieza: 'chip', medidas: [{ ancho: 136, alto: 49 }], anclas: [ancla(130, 205)] };
+      const otras = (): readonly Ancla[] => [ancla(130, 70), ancla(120, 128)];
+      const nombre = nombrar({ ...ancho, otras }, columna, PAGINA, letreros);
+      expect(nombre.linea?.[0]).toEqual([120, 128]);
+      expect(nombre.tapa).toBeLessThan(0.1);
+    });
   });
 
   const numero = (min: number, max: number): fc.Arbitrary<number> => fc.double({ min, max, noNaN: true });

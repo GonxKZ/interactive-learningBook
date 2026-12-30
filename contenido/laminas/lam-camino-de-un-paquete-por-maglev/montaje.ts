@@ -192,6 +192,7 @@ const caminos = (): readonly Solido[] => {
     z: readonly [number, number],
   ): Solido => caja(id, pieza, [medio(x), 0, medio(z)], [mide(x), 0.12, mide(z)], 'carton');
   const alrededorDe = (z: number): readonly [number, number] => [z - 2.6, z + 2.6];
+  const bajoElSobre = [FILA.ida - SOBRE.fondo / 2, FILA.ida + SOBRE.fondo / 2] as const;
   const punta = (id: string, x: number, sube: boolean): Solido => ({
     id,
     forma: 'hoja',
@@ -216,8 +217,9 @@ const caminos = (): readonly Solido[] => {
   return [
     cinta('camino-al-router', null, [izquierda, antes], alrededorDe(FILA.ida)),
     cinta('camino-a-maglev', null, [ROUTER.x - 1.7, ROUTER.x + 1.7], [deMaglev, BORDE.detras]),
-    cinta('camino-desde-maglev', null, [SOBRE.x - 1.7, SOBRE.x + 1.7], [deMaglev, FILA.ida]),
-    cinta('camino-al-servidor', null, [SOBRE.x, despues], alrededorDe(FILA.ida)),
+    // Las dos hacen esquina debajo del sobre. Sin él se ve entera, y con él no asoma por delante.
+    cinta('camino-desde-maglev', null, [SOBRE.x - 1.7, SOBRE.x + 1.7], [deMaglev, bajoElSobre[0]]),
+    cinta('camino-al-servidor', null, [SOBRE.x - 1.7, despues], bajoElSobre),
     cinta('camino-de-vuelta', 'respuesta', [izquierda, despues], alrededorDe(FILA.vuelta)),
     punta('sube-a-maglev', ROUTER.x, true),
     punta('baja-de-maglev', SOBRE.x, false),

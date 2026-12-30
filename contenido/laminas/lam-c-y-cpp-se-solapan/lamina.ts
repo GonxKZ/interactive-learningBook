@@ -8,19 +8,27 @@ const lamina: Lamina = {
   titulo: 'Dónde se tocan C y C++',
   pregunta: '¿En cuál de los dos lenguajes vale este programa, y significa lo mismo?',
   omite: [
-    'La mayor parte de las diferencias. El anexo de la norma de C++ apunta 34.',
+    'La mayor parte de las diferencias. El anexo C de la norma de C++ apunta 34.',
     'Las clases, las plantillas y las excepciones, que son solo de C++ y nadie confunde con C.',
     'Las ediciones anteriores a C23 y a C++23, salvo donde se dice.',
   ],
   fuentes: [
-    { recurso: N4950, lugar: '§C.6' },
-    { recurso: C23, lugar: '§6.2.3, §6.6, §6.7 y §7.24.6.1' },
+    {
+      recurso: N4950,
+      lugar:
+        '§6.3, §6.9.3.1, §7.6.1.9, §8.7.4, §9.2.8, §9.4.5, §9.7.1, §9.11, §12.2.4.1, §15.11, §28.7.2 y §C.6',
+    },
+    {
+      recurso: C23,
+      lugar:
+        '§5.1.2.3.4, §6.2.2, §6.2.3, §6.3.2.3, §6.4.4.5, §6.5.2.1, §6.5.10, §6.6, §6.7, §6.9.2, §6.10.10, §7.12.7.3, §7.24.6.1 y §M.2',
+    },
     { recurso: '07-paper-2002-stroustrup-sibling-rivalry', lugar: 'pp. 5 a 12' },
     {
       recurso: '04-especificacion-2003-wg14-c99-rationale',
       lugar: '§6.3.2.3, §6.7.3.1, §6.7.4, §6.7.5.2 y §6.7.8',
     },
-    { recurso: '07-spec-2018-wg14-c17-n2310', lugar: '§6.11.6' },
+    { recurso: '07-spec-2018-wg14-c17-n2310', lugar: '§6.10.8.3 y §6.11.6' },
     { recurso: '05-1993-ritchie-hopl2-development-of-c-language-pdf', lugar: 'pp. 10 y 12' },
   ],
   piezas: [
@@ -29,7 +37,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Solo en C',
       categoria: 'ilustracion',
-      queEs: 'Programas correctos en C que un compilador de C++ rechaza.',
+      queEs: 'Programas correctos en C que la norma de C++ no admite.',
       porQue: 'C++ comprueba más y ha dicho que no a algunas cosas de C99.',
       cita: { recurso: N4950, lugar: '§C.6' },
     },
@@ -84,7 +92,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Solo en C++',
       categoria: 'ilustracion',
-      queEs: 'Programas correctos en C++ que un compilador de C rechaza.',
+      queEs: 'Programas correctos en C++ que la norma de C no admite.',
       porQue: 'Son líneas que parecen de C, y al que viene de C++ se le escapan en un archivo `.c`.',
       cita: { recurso: N4950, lugar: '§C.6' },
     },
@@ -123,7 +131,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Igual en los dos',
       categoria: 'ilustracion',
-      queEs: 'Compila en C y en C++ y hace lo mismo.',
+      queEs: 'Compila en C y en C++ y, fuera del tablero oscuro, hace lo mismo.',
       porQue: 'Aquí tienen que caber las cabeceras que leen los dos lenguajes.',
       sinElla: 'No se podría usar una biblioteca de C desde C++ sin traducirla.',
     },
@@ -144,7 +152,7 @@ const lamina: Lamina = {
       queEs: 'Una línea de la cabecera que solo ve C++, para que busque las funciones por su nombre de C.',
       porQue: 'C++ mete los tipos en el nombre de cada función, y C no.',
       sinElla: 'El enlazador no encontraría las funciones de una biblioteca de C.',
-      cita: { recurso: N4950, lugar: '§9.11, párr. 7' },
+      cita: { recurso: N4950, lugar: '§9.11, párrs. 1 a 3' },
     },
     {
       id: 'comun/typedef',
@@ -179,7 +187,7 @@ const lamina: Lamina = {
       nombre: 'Distinto en cada uno',
       categoria: 'ilustracion',
       queEs: 'Compila en los dos y no hace lo mismo.',
-      porQue: 'Ningún compilador avisa, porque para los dos el programa es correcto.',
+      porQue: 'Cada norma lo entiende a su manera, y el compilador casi nunca avisa.',
       cita: { recurso: N4950, lugar: '§C.6' },
     },
     {
@@ -298,7 +306,8 @@ const lamina: Lamina = {
       tipo: 'compite',
       desde: 'solo-c/restrict',
       hacia: 'solo-c/variable',
-      explicacion: 'Una está en cabeceras de C y hay que esconderla de C++. La otra pasa inadvertida en GCC.',
+      explicacion:
+        'Las dos llegaron con C99 y la norma de C++ no tiene ninguna. A `restrict` la rechazan GCC y Clang, y el array se cuela en GCC.',
     },
     {
       tipo: 'alimenta',
@@ -341,7 +350,8 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'comun',
-          texto: 'Lo de en medio pisa las dos chapas. Compila en C y en C++, y hace lo mismo.',
+          texto:
+            'Lo de en medio pisa las dos chapas, así que compila en C y en C++. Fuera del tablero oscuro hace además lo mismo.',
         },
         {
           pieza: 'solo-c/malloc',
@@ -601,7 +611,7 @@ const lamina: Lamina = {
     },
     {
       id: 'area',
-      titulo: 'Un 3 y un 4 que `area` no encuentra',
+      titulo: 'Un 3 y un 4 para una función que espera decimales',
       pasos: [
         {
           pieza: 'comun/vacio',

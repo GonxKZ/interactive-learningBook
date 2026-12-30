@@ -19,11 +19,11 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo que hay sobre el cobre es C correcto que un compilador de C++ no acepta. Son cinco líneas de las que salen en cualquier proyecto de C, y al cambiarle a un archivo la terminación por `.cpp` dejan de compilar.',
+          'Lo que hay sobre el cobre es C correcto que la norma de C++ no admite. Son cinco líneas de las que salen en cualquier proyecto de C, y las cinco hay que cambiarlas el día que a su archivo se le pone la terminación `.cpp`.',
         ],
       },
       {
-        titulo: 'Dos son de los ochenta y tres llegaron después',
+        titulo: 'Dos son de los años ochenta y las otras tres, de C99',
         parrafos: [
           'A mediados de los ochenta C++ ya quería saber de qué tipo es cada cosa, y por eso no deja que [un `void*`](solo-c/malloc) se convierta solo en otro puntero ni que [un `enum`](solo-c/color) guarde un número cualquiera.',
           '[Los miembros con nombre](solo-c/orden), [`restrict`](solo-c/restrict) y [el array de tamaño variable](solo-c/variable) son de C99, y la primera norma de C++ se había cerrado el año antes. Los primeros han acabado entrando en C++20, con una condición, y los otros dos siguen fuera.',
@@ -32,7 +32,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La norma de C++ lleva la lista, con lo que cuesta cada una',
         parrafos: [
-          'Está en su anexo C y tiene 34 cambios.{cpp23 §C.6, pp. 1926 a 1934} En cada uno pone por qué se hizo, qué le pasa a un programa de C y cómo se arregla. De unos dice que basta con cambiar unas letras y de otros que hay que pensar, y del [`void*`](solo-c/malloc), que lo puede arreglar un programa.{cpp23 §C.6.4, párr. 1, p. 1928}',
+          'Está en su anexo C y tiene 34 cambios.{cpp23 §C.6, pp. 1926 a 1934} En cada uno pone por qué se hizo, qué le pasa a un programa de C y cómo se arregla. De unos dice que basta con cambiar unas letras y de otros que hay que pensar, y del [`void*`](solo-c/malloc), que lo puede arreglar un programa.{cpp23 §C.6.4, párr. 1, p. 1928} No están todos. [`restrict`](solo-c/restrict) y [el array de tamaño variable](solo-c/variable), por ejemplo, no salen.',
         ],
       },
       {
@@ -91,7 +91,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Sumarle uno a un color',
         parrafos: [
           '`c++` tampoco compila en C++. Al sumar, el color se convierte en un `int`, y ese `int` no vuelve a ser un color si no lo escribes con `c = static_cast<color>(c + 1);`.',
-          'Con el molde nadie mira si ese color existe. En estos tres caben los números del 0 al 3, los que se escriben con dos bits{cpp23 §9.7.1, párr. 8, p. 234}, y con un 5 la norma ya no dice qué ocurre.{cpp23 §7.6.1.9, párr. 10, p. 129}',
+          'Con el molde nadie mira si ese color existe. En un `enum` con estos tres caben los números del 0 al 3, los que se escriben con dos bits{cpp23 §9.7.1, párr. 8, p. 234}, y con un 5 la norma ya no dice qué ocurre.{cpp23 §7.6.1.9, párr. 10, p. 129}',
         ],
       },
       {
@@ -123,7 +123,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Los pedía quien venía de Fortran',
+        titulo: 'Para que nadie de Fortran los echara de menos',
         parrafos: [
           'Al comité de C le interesaban sobre todo para los arrays con casi todo a cero, que en cálculo numérico salen mucho. Con `{[3] = 90}` rellenas una posición y las demás se quedan a cero, como ya se podía en Fortran. El primer compilador de C que los entendió lo escribió Ken Thompson en los Bell Labs.{razones §6.7.8, p. 89}',
           'La forma de los arrays no ha entrado en C++, donde unos corchetes en ese sitio son el principio de una lambda.{cpp23 §C.6.6, párr. 9, p. 1931}',
@@ -161,7 +161,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En C++ se escribe `__restrict`',
         parrafos: [
-          'La norma no la ha adoptado. En C es la segunda versión de otra palabra, `noalias`, que se había llevado muchas críticas.{rival p. 11} GCC y Clang la tienen en C++ con dos guiones delante, y en [una cabecera para los dos](comun) se esconde detrás de una macro que vale una cosa en cada lenguaje.',
+          'La norma de C++ no la ha adoptado. En C es la segunda versión de otra palabra, `noalias`, que se había llevado muchas críticas.{rival p. 11} GCC y Clang la tienen en C++ con dos guiones bajos delante, y en [una cabecera para los dos](comun) se esconde detrás de una macro que vale una cosa en cada lenguaje.',
         ],
       },
     ],
@@ -183,20 +183,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Salen de la pila, y la pila tiene un fondo',
         parrafos: [
-          'En la pila viven las variables de las funciones, y en el Linux donde se ha probado esto mide 8 MiB. [Dos millones de `int` caben y con tres millones el programa muere](caso:tres-millones), sin que haya manera de preguntarlo antes. `malloc`, si no puede, al menos devuelve un puntero nulo.',
+          'En la pila viven las variables de las funciones, y en el Linux donde se ha probado esto mide 8 MiB. [Dos millones de `int` caben y con tres millones el programa muere](caso:tres-millones), y la norma de C no da ninguna manera de preguntar antes si va a caber. En Linux, `getrlimit` dice cuánto puede medir la pila, pero no cuánto llevas gastado. `malloc`, si no puede, al menos devuelve un puntero nulo.',
           'Si `n` llega de un archivo o de la red, quien lo manda decide cuánta pila gastas. Con un cero o con un número negativo la norma ya no dice qué pasa.{c23 §6.7.7.3, párr. 5, p. 128}',
         ],
       },
       {
         titulo: 'C++ ya tenía `std::vector`',
         parrafos: [
-          'Pide la memoria en otro sitio, la suelta solo y, si no la hay, lanza una excepción. GCC compila el array variable también como C++ sin una palabra, y es fácil usarlos sin saber que no son C++ hasta que un día se compila con `-pedantic-errors` y aparece el error.',
+          'Pide la memoria en otro sitio, la suelta solo y, si no la hay, lanza una excepción. GCC compila el array variable también como C++ sin una palabra, y es fácil usarlo sin saber que no es C++ hasta que un día se compila con `-pedantic-errors` y aparece el error.',
         ],
       },
       {
         titulo: 'Desde C11 un compilador puede no tenerlos',
         parrafos: [
-          'Entonces lo dice con una macro, `__STDC_NO_VLA__`. Lo que sí tiene que admitir es el tamaño en un parámetro, `int mapa[filas][columnas]`, porque ahí no se reserva nada y lo que llega es una dirección.{c23 §6.10.10.4, párr. 1, p. 189}',
+          'Entonces lo dice con una macro, `__STDC_NO_VLA__`.{c17 §6.10.8.3, párr. 1, p. 130} C23 ha vuelto a exigir una parte, que el tamaño pueda ir en un parámetro, como en `int mapa[filas][columnas]`, porque ahí no se reserva nada y lo que llega es una dirección.{c23 §6.10.10.4, párr. 1, p. 189}',
         ],
       },
     ],
@@ -206,7 +206,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Sobre el aluminio hay tres líneas que parecen de C y que un compilador de C no entiende. No se han puesto ni clases ni plantillas, porque con esas nadie se equivoca de lenguaje. Estas se escriben sin pensar en cuanto alguien que viene de C++ abre un archivo `.c`.',
+          'Sobre el aluminio hay tres líneas que parecen de C y no lo son. No se han puesto ni clases ni plantillas, porque con esas nadie se equivoca de lenguaje. Estas se escriben sin pensar en cuanto alguien que viene de C++ abre un archivo `.c`.',
         ],
       },
       {
@@ -263,7 +263,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En el archivo objeto tienen nombres distintos',
         parrafos: [
-          'Los archivos objeto los junta el enlazador, que solo entiende de nombres, así que el compilador de C++ mete los tipos en el nombre para que no las confunda. Salen `_Z1fi`, con la i de `int`, y `_Z1fd`, con la de de `double`. El de C lo deja como lo has escrito. De ahí viene que un programa en C++ [no encuentre una función de C](caso:una-cabecera) si nadie le avisa de que lo es.',
+          'Los archivos objeto los junta el enlazador, que solo entiende de nombres, así que el compilador de C++ mete los tipos en el nombre para que no las confunda. Salen `_Z1fi`, con la `i` de `int`, y `_Z1fd`, con la `d` de `double`. El de C lo deja como lo has escrito. De ahí viene que un programa en C++ [no encuentre una función de C](caso:una-cabecera) si nadie le avisa de que lo es.',
         ],
       },
       {
@@ -275,7 +275,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En C se cambia de nombre o se elige con `_Generic`',
         parrafos: [
-          'Lo normal es que haya un nombre para cada tipo, y así la biblioteca tiene `abs`, `labs` y `llabs`.{c23 §7.24.6.1, p. 371} Desde C11 se puede también escribir una lista de tipos con una función al lado de cada uno. `_Generic` mira el tipo al compilar y se queda con la suya. Para añadir un tipo hay que ir a esa lista y tocarla, mientras que en C++ basta con declarar otra función.',
+          'Lo normal es que haya un nombre para cada tipo, y así la biblioteca tiene `abs`, `labs` y `llabs`.{c23 §7.24.6.1, p. 371} Desde C11 se puede también escribir una lista de tipos con una función al lado de cada uno. `_Generic` mira el tipo al compilar y se queda con la suya. Si el tipo no está en la lista [no prueba con otro](caso:dos-funciones){c23 §6.5.2.1, párr. 2, p. 74}, y para añadirlo hay que ir a ella y tocarla, mientras que en C++ basta con declarar otra función.',
         ],
       },
     ],
@@ -285,7 +285,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Se le pone nombre a un cuatro y se usa como tamaño de un array que está fuera de las funciones. C++ ve que `N` nace valiendo 4 y que no puede cambiar, así que la lee como si hubieras escrito el número. Para C es una variable en la que no se puede escribir, y [el tamaño de ese array](caso:una-constante) tiene que salir de una cuenta que se pueda hacer sin ejecutar nada.{c23 §6.6, párr. 8, p. 95}',
+          'Se le pone nombre a un cuatro y se usa como tamaño de un array que está fuera de las funciones. C++ ve que `N` nace valiendo 4 y que no puede cambiar, así que la lee como si hubieras escrito el número. Para C es una variable en la que no se puede escribir, y [el tamaño de ese array](caso:una-constante) tiene que salir de una cuenta que se pueda hacer sin ejecutar nada.{c23 §6.6, párr. 8, p. 95} GCC rechaza la línea, y Clang la deja pasar como añadido suyo, con un aviso.',
         ],
       },
       {
@@ -313,7 +313,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las dos chapas encajan por los dientes, y [lo que se apoya aquí](caso:las-cuatro-zonas) pisa las dos. Compila en C y en C++ y hace lo mismo. Casi todo lo que se escribe al empezar cae en esta zona, los `if`, los `for`, los punteros, las `struct` y las llamadas a `printf`.',
+          'Las dos chapas encajan por los dientes, y [lo que se apoya aquí](caso:las-cuatro-zonas) pisa las dos, así que compila en C y en C++. Lo que está fuera del tablero oscuro hace además lo mismo. Casi todo lo que se escribe al empezar cae en esta zona, los `if`, los `for`, los punteros, las `struct` y las llamadas a `printf`.',
         ],
       },
       {
@@ -323,7 +323,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'A muchas cosas se las trae cambiando unas letras',
+        titulo: 'Muchas líneas se pueden traer aquí cambiando unas letras',
         parrafos: [
           'Las flechas doradas salen de tres líneas que valen en un solo lenguaje y llegan a la misma línea escrita para los dos. Se consigue [con un molde](comun/molde), [con un alias](comun/typedef) y [con `constexpr` en vez de `const`](comun/constexpr), y aquí las tienes [una detrás de otra](caso:llevar-a-lo-comun).',
         ],
@@ -397,7 +397,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`constexpr` promete que el valor se sabe al compilar, así que `N` vale donde haga falta un número escrito, en el tamaño de un array o detrás de un `case`. C++ la tiene desde 2011, y C, desde 2023.',
+          '`constexpr` promete que el valor se sabe al compilar, así que `N` vale donde haga falta un número escrito, en el tamaño de un array o detrás de un `case`. C++ la tiene desde C++11, y C, desde C23.',
         ],
       },
       {
@@ -425,7 +425,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`f` no recibe nada y devuelve un `int`. En C++ siempre se ha leído así, y en C solo desde 2023.{c23 §6.7.7.4, párr. 13, p. 130}',
+          '`f` no recibe nada y devuelve un `int`. En C++ siempre se ha leído así, y en C solo desde C23.{c23 §6.7.7.4, párr. 13, p. 130}',
         ],
       },
       {
@@ -437,7 +437,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Acertar con los tipos era cosa tuya',
         parrafos: [
-          'En el C del primer libro ningún compilador comprobaba los argumentos, y Ritchie dice que arreglarlo fue lo más atrevido y lo más doloroso que hizo el comité. Hasta entonces se pasaba aparte otro programa, `lint`, que leía todos los archivos y comparaba cada llamada con su función.{ritchie p. 12}',
+          'En el C del libro de Kernighan y Ritchie ningún compilador comprobaba los argumentos, y Ritchie dice que arreglarlo fue lo más atrevido y lo más doloroso que hizo el comité. Hasta entonces se pasaba aparte otro programa, `lint`, que leía todos los archivos y comparaba cada llamada con su función.{ritchie p. 12}',
           'La forma vieja se quedó para que siguiera compilando lo que ya estaba escrito, y en C17 aún figuraba en la lista de lo que algún día se quitaría.{c17 §6.11.6, p. 131}',
         ],
       },
@@ -480,13 +480,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo que hay en el tablero oscuro compila en los dos lenguajes y no hace lo mismo. A la izquierda está el programa, y al lado, lo que sale en C, sobre cobre, y lo que sale en C++, sobre aluminio. De los 34 cambios que apunta la norma de C++, once son de esta clase.{cpp23 §C.6, pp. 1926 a 1934}',
+          'Lo que hay en el tablero oscuro compila en los dos lenguajes y no hace lo mismo. A la izquierda está el programa, y al lado, lo que sale en C, sobre cobre, y lo que sale en C++, sobre aluminio. De los 34 cambios que apunta la norma de C++, a once los llama cambios de significado{cpp23 §C.6, pp. 1926 a 1934}, y con unos cuantos de esos el programa además deja de compilar.',
         ],
       },
       {
-        titulo: 'Las opciones para avisar tampoco los ven',
+        titulo: 'Con `-Wc++-compat` no sale ninguno de los seis',
         parrafos: [
-          "GCC y Clang tienen `-Wc++-compat`, que se le pone a un programa de C para que diga lo que C++ no aceptaría. Avisa con [el `void*`](solo-c/malloc) y con [el `enum`](solo-c/color). Con [`sizeof('a')`](distinto/letra) o con [una `const` fuera de las funciones](distinto/const) se calla, porque C++ las acepta.",
+          'Es una opción de GCC y de Clang para los programas de C, y dice lo que C++ no aceptaría. Avisa con [el `void*`](solo-c/malloc) y con [el `enum`](solo-c/color), y con los del tablero se calla, porque C++ los acepta.',
+          'De dos te enteras por otro lado. Del [`abs`](distinto/abs) avisa Clang siempre y GCC con `-Wextra`, y de [la función que no devuelve nada](distinto/return), los dos con `-Wall`.',
         ],
       },
       {
@@ -626,7 +627,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'C lo admite porque al principio no había `void`',
         parrafos: [
-          'El primer libro de C no lo mencionaba.{ritchie p. 10} Una función que no devolvía nada se declaraba igual que las demás, y la norma de C++ dice que esa es la única razón por la que se toleraba.{cpp23 §C.6.5, párr. 2, p. 1929}',
+          'El libro de Kernighan y Ritchie no lo mencionaba en su primera edición.{ritchie p. 10} Una función que no devolvía nada se declaraba igual que las demás, y la norma de C++ dice que esa es la única razón por la que se toleraba.{cpp23 §C.6.5, párr. 2, p. 1929}',
         ],
       },
       {
@@ -654,7 +655,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'C++ deja una en cada archivo y luego tira las que sobran',
         parrafos: [
-          'Cada archivo que incluye la cabecera lleva la suya, con una marca que dice que puede haber más, y [el enlazador se queda con una](caso:inline). A cambio, tienen que ser iguales en todos.{cpp23 §9.2.8, párr. 6, p. 182}',
+          'Cada archivo que incluye la cabecera lleva la suya, con una marca que dice que puede haber más, y [el enlazador se queda con una](caso:inline).{cpp23 §9.2.8, párr. 6, p. 182} A cambio, tienen que ser iguales en todos, palabra por palabra.{cpp23 §6.3, párr. 14.4, p. 37}',
         ],
       },
       {

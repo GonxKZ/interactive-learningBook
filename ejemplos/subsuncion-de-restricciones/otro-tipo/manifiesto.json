@@ -1,0 +1,50 @@
+{
+  "id": "subsuncion-de-restricciones/otro-tipo",
+  "titulo": "La misma pregunta para dos tipos",
+  "determinista": true,
+  "archivos": [
+    "otro-tipo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con-t",
+      "titulo": "Las dos preguntan por T, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCUAL=T otro-tipo.cpp -o otro-tipo && ./otro-tipo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "corto el primero"
+        }
+      }
+    },
+    {
+      "id": "con-u",
+      "titulo": "Una pregunta por T y la otra por U, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCUAL=U otro-tipo.cpp -o otro-tipo",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "con-t-clang",
+      "titulo": "Las dos preguntan por T, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCUAL=T otro-tipo.cpp -o otro-tipo && ./otro-tipo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "corto el primero"
+        }
+      }
+    },
+    {
+      "id": "con-u-clang",
+      "titulo": "Una pregunta por T y la otra por U, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCUAL=U otro-tipo.cpp -o otro-tipo",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    }
+  ]
+}

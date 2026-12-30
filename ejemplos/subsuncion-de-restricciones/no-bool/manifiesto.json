@@ -1,0 +1,28 @@
+{
+  "id": "subsuncion-de-restricciones/no-bool",
+  "titulo": "Una condición que contesta con un número",
+  "determinista": true,
+  "archivos": [
+    "no-bool.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "no-bool",
+      "titulo": "El error de GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra no-bool.cpp -o no-bool",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not have type ‘bool’"
+      }
+    },
+    {
+      "id": "no-bool-clang",
+      "titulo": "El error de Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra no-bool.cpp -o no-bool",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "must be of type 'bool'"
+      }
+    }
+  ]
+}

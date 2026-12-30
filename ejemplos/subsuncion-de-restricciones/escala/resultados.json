@@ -1,0 +1,38 @@
+{
+  "id": "subsuncion-de-restricciones/escala",
+  "huella": "0f565433a61c31f70d103b3c57c229e2c0bc2a81501186d8f33f4243eba71e87",
+  "huellas": {
+    "manifiesto": "290df2a89fd1d1e0ee610e14e9ce8929afd6aac4072e9670623a6e711c739964",
+    "archivos": [
+      {
+        "nombre": "escala.cpp",
+        "huella": "f12dd9e09994078d636b83d133e02764b9b31af834fc85c716e673941ec1e417"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T11:32:57.105Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "escala",
+      "orden": "g++ -std=c++23 -Wall -Wextra escala.cpp -o escala && ./escala",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se mueve\ny se copia\ny se crea sin decir nada\ny se compara\n",
+      "errores": ""
+    },
+    {
+      "id": "escala-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escala.cpp -o escala && ./escala",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se mueve\ny se copia\ny se crea sin decir nada\ny se compara\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "subsuncion-de-restricciones/versiones",
+  "titulo": "Tres versiones de una clase, elegidas por lo que piden",
+  "determinista": true,
+  "archivos": [
+    "versiones.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "versiones",
+      "titulo": "Lo que escribe, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra versiones.cpp -o versiones && ./versiones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int       un entero con signo"
+        }
+      }
+    },
+    {
+      "id": "versiones-clang",
+      "titulo": "Lo que escribe, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra versiones.cpp -o versiones && ./versiones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int       un entero con signo"
+        }
+      }
+    }
+  ]
+}

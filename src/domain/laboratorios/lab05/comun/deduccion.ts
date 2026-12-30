@@ -8,6 +8,7 @@
  * N4950 [temp.deduct.call] para las parejas, [temp.deduct.type] para juntarlas y [temp.deduct.general] para
  * el orden de los pasos.
  */
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 import type { Expresion, IdNodo } from './arbol.ts';
 import { decltypeDe, juzgar } from './categorias.ts';
 import type { Juicio } from './categorias.ts';
@@ -94,7 +95,7 @@ export function leerArgumentoDado(expresion: Expresion, taller: Taller): Leido {
       ok: false,
       fallo: fallo(
         'limite',
-        `Dentro de \`${texto}\` hay otra cosa que deducir, y esta mesa deduce una sola.`,
+        `Dentro de ${citarCodigo(texto)} hay otra cosa que deducir, y esta mesa deduce una sola.`,
       ),
     };
   if (juicio === undefined || suyo !== null) {
@@ -109,7 +110,7 @@ export function leerArgumentoDado(expresion: Expresion, taller: Taller): Leido {
       ok: false,
       fallo: fallo(
         'argumento',
-        `\`${texto}\` es de tipo \`void\`: no hay nada que pasar.`,
+        `${citarCodigo(texto)} es de tipo \`void\`: no hay nada que pasar.`,
         '[basic.fundamental] ¶14',
       ),
     };
@@ -160,7 +161,7 @@ export const esDeReenvio = (molde: Tipo, huecos: ReadonlyMap<string, Hueco>): bo
 /** Una referencia no llega nunca a la deducción: al nombrarla se habla de lo que hay detrás. */
 const alNombrarla = (texto: string, declarada: Tipo, tipo: Tipo): Arreglo => ({
   clase: 'al-nombrarla',
-  texto: `\`${texto}\` se declaró como ${comoSeEscribe(declarada)}. Al usarla se habla de lo que hay detrás, que es de tipo ${comoSeEscribe(tipo)}.`,
+  texto: `${citarCodigo(texto)} se declaró como ${comoSeEscribe(declarada)}. Al usarla se habla de lo que hay detrás, que es de tipo ${comoSeEscribe(tipo)}.`,
   regla: '[expr.type] ¶1',
 });
 
@@ -961,7 +962,7 @@ function loQueDevuelve(
           clase: 'fallo',
           fallo: fallo(
             'sustitucion',
-            `Con ${listar(valores)}, \`${expresion}\` no compila, y de ahí sale lo que devuelve. ${suyo?.mensaje ?? ''}`.trim(),
+            `Con ${listar(valores)}, ${citarCodigo(expresion)} no compila, y de ahí sale lo que devuelve. ${suyo?.mensaje ?? ''}`.trim(),
             suyo?.regla ?? null,
           ),
         };
@@ -1075,8 +1076,8 @@ function noLlega(texto: string, { tipo, categoria }: Operando, parametro: Tipo):
       ? ' Un puntero sí lo haría, pero `std::nullptr_t` es un tipo aparte.'
       : '';
   if (parametro.clase !== 'referencia')
-    return `\`${texto}\` ${loQueEs}, y no se convierte en ${comoSeEscribe(parametro)}.${porSerNulo(parametro)}`;
-  const queda = `El parámetro queda en ${comoSeEscribe(parametro)}, y \`${texto}\``;
+    return `${citarCodigo(texto)} ${loQueEs}, y no se convierte en ${comoSeEscribe(parametro)}.${porSerNulo(parametro)}`;
+  const queda = `El parámetro queda en ${comoSeEscribe(parametro)}, y ${citarCodigo(texto)}`;
   const motivo = noSeLiga(parametro, tipo, categoria);
   const referido = sinCv(parametro.a);
   return motivo === null
@@ -1108,7 +1109,7 @@ function ligarLista(
   if (elementos === null)
     return fallo(
       'limite',
-      `Esta mesa no sabe si \`${texto}\` vale para ${comoSeEscribe(parametro)}.`,
+      `Esta mesa no sabe si ${citarCodigo(texto)} vale para ${comoSeEscribe(parametro)}.`,
       null,
       parejas,
     );
@@ -1118,7 +1119,7 @@ function ligarLista(
   )
     return fallo(
       'ligadura',
-      `De \`${texto}\` sale un temporal, y ${comoSeEscribe(parametro)} no se liga a un temporal.`,
+      `De ${citarCodigo(texto)} sale un temporal, y ${comoSeEscribe(parametro)} no se liga a un temporal.`,
       '[dcl.init.ref] ¶5',
       parejas,
     );
@@ -1153,7 +1154,7 @@ function elElemento(
       ? sinSaber(operando, hacia, parejas)
       : fallo(
           'ligadura',
-          `\`${texto}\` no se convierte en ${comoSeEscribe(hacia)}.`,
+          `${citarCodigo(texto)} no se convierte en ${comoSeEscribe(hacia)}.`,
           '[dcl.init.list] ¶3',
           parejas,
         );
@@ -1177,13 +1178,13 @@ export function siSeEstrecha(
   return cabe === 'no-se-sabe'
     ? fallo(
         'limite',
-        `Esta mesa no sabe si \`${texto}\` cabe en ${comoSeEscribe(hacia)} sin perder nada.`,
+        `Esta mesa no sabe si ${citarCodigo(texto)} cabe en ${comoSeEscribe(hacia)} sin perder nada.`,
         null,
         parejas,
       )
     : fallo(
         'ligadura',
-        `Entre llaves, \`${texto}\` no se puede convertir en ${comoSeEscribe(hacia)}: podría perder algo por el camino.`,
+        `Entre llaves, ${citarCodigo(texto)} no se puede convertir en ${comoSeEscribe(hacia)}: podría perder algo por el camino.`,
         regla,
         parejas,
       );

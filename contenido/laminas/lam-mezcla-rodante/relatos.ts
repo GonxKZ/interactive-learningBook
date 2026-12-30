@@ -15,12 +15,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Es la parte de atrás del dibujo, y todo lo que hay en ella se borra [si se va la luz](caso:se-va-la-luz). Al fondo está [C₀](memoria/c0), con las filas que han ido llegando y todavía no han pasado al disco. Más cerca, en la mesa, están las dos hojas que se juntan ahora, cada una al lado de su bloque.',
+          'Cada fila es un pago en un banco, y lleva el número de la cuenta y la hora. Llegan mil por segundo durante ocho horas al día, y en C₁, que está en el [disco](disco), se guardan las de los últimos veinte días, que son 576 millones.{oneil ejemplo 1.2, p. 3}',
         ],
       },
       {
         titulo: 'Con medio megabyte se mezclan nueve gigabytes',
         parrafos: [
-          'C₁ ocupa 9,2 GB, y para escribirlo entero otra vez no hace falta tener aquí más de dos bloques suyos, que son 512 KB. Basta con eso porque las filas están en orden. Si la [hoja que se lee](memoria/se-vacia/hoja) termina en la cuenta 50 283 059, las que vienen detrás son de esa cuenta o de otra mayor, y ninguna de sus filas tendrá que colarse entre las que ya se han escrito.',
+          'A 16 bytes por fila, C₁ ocupa 9,2 GB, y para escribirlo entero otra vez no hace falta tener aquí más de dos bloques suyos, que son 512 KB. Basta con eso porque las filas están en orden. Si la [hoja que se lee](memoria/se-vacia/hoja) termina en la cuenta 50 283 059, las que vienen detrás son de esa cuenta o de otra mayor, y ninguna de sus filas tendrá que colarse entre las que ya se han escrito.',
           'Con las filas en desorden habría que mirar el disco entero solo para saber cuál va la primera.',
         ],
       },
@@ -53,21 +54,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuánta memoria hace falta',
+        titulo: 'Qué tamaño se le da',
         parrafos: [
-          'Al llegar a una hoja de C₁, el cursor encuentra diez filas para ella, y al irse no deja ninguna. De media hay cinco por hoja, que en 2 304 000 hojas suman 11 520 000 filas, y a 16 bytes cada una son 184 MB. El artículo hace la cuenta como si hubiera las mismas por todas partes, y le sale más o menos el doble.{oneil §3.2, p. 13}',
+          'Cuanta más memoria tenga, más filas se juntan para cada hoja, y aquí se ha puesto la que hace falta para que sean diez. El cursor se las encuentra al llegar a la hoja y al irse no deja ninguna, así que de media hay cinco. C₁ tiene 2 304 000 hojas de 250 filas, y a cinco por hoja son 11 520 000 filas en C₀, que a 16 bytes cada una ocupan 184 MB. El artículo hace la cuenta como si hubiera las mismas por todas partes, y le sale más o menos el doble.{oneil §3.2, p. 13}',
         ],
       },
       {
         titulo: 'Cuánto espera una fila depende de su cuenta',
         parrafos: [
-          'Parece que en C₀ tendría que estar lo último que ha llegado, y en C₁ lo demás. Pero mira lo que pasa cuando [Eva y Leo pagan a la vez](caso:dos-filas). La cuenta de Eva está un poco por delante del cursor, y su fila se va enseguida. La de Leo está un poco por detrás, y le toca esperar a que el cursor dé casi la vuelta entera. De media son 3,2 horas, la mitad de lo que dura una vuelta.',
+          'Parece que en C₀ tendría que estar lo último que ha llegado, y en C₁ lo demás. Pero mira lo que pasa cuando [Eva y Leo pagan a la vez](caso:dos-filas). La cuenta de Eva está un poco por delante del cursor, y su fila se va enseguida. La de Leo está un poco por detrás, y le toca esperar a que el cursor dé casi la vuelta entera. Una fila espera de media 3,2 horas, la mitad de lo que dura una vuelta.',
         ],
       },
       {
         titulo: 'Para borrar también se mete algo',
         parrafos: [
-          'Una [fila que ya está en el disco](caso:borrar) se borra sin ir a buscarla, metiendo en C₀ una marca con la misma clave, que espera al cursor como cualquier otra fila. Si alguien pregunta antes por la borrada se encuentra primero con la marca, porque las búsquedas empiezan siempre por C₀.{oneil §2.3, p. 8}',
+          'Si a alguien le han apuntado dos veces el mismo pago, hay que borrar uno que quizá lleve días en el disco. No se va a buscarlo. [Se mete en C₀ una marca](caso:borrar) con su misma clave, que espera al cursor como cualquier otra fila. Si mientras tanto alguien pregunta por el pago borrado, se encuentra primero con la marca, porque las búsquedas empiezan siempre por C₀.{oneil §2.3, p. 8}',
         ],
       },
       {
@@ -83,13 +84,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Son las filas de C₀ que caen entre la primera cuenta de la [hoja vieja](memoria/se-vacia/hoja) y la última. En cada ficha están las tres últimas cifras de la cuenta. La 020 sale dos veces, porque ha pagado dos veces desde que el cursor pasó por ella.',
+          'De todo lo que espera en C₀, ahora se cogen las filas que caen entre la primera cuenta de la [hoja vieja](memoria/se-vacia/hoja) y la última. En cada ficha están las tres últimas cifras de la cuenta. La 020 sale dos veces, porque ha pagado dos veces desde que el cursor pasó por ella.',
         ],
       },
       {
         titulo: 'De dónde sale que sean diez',
         parrafos: [
-          'En una hoja están los movimientos de unas 43 cuentas. El cursor tarda 6,4 horas en dar la vuelta, y en ese tiempo llegan 23 millones de filas para cien millones de cuentas, así que a cada una le tocan 0,23. A las 43 juntas les tocan diez. Es una media, y habrá hojas con siete y hojas con catorce.',
+          'La memoria de C₀ es lo que se elige, y lo demás sale de ella. En sus 184 MB caben 11,5 millones de filas, que son las que llegan en media vuelta, porque eso es lo que espera de media cada una. En la vuelta entera llegan 23 millones. A mil por segundo son 6,4 horas, y entre los cien millones de cuentas del banco tocan a 0,23. En esta hoja están los movimientos de 43 cuentas, así que a todas juntas les tocan diez. Es una media, y habrá hojas con siete y hojas con catorce.',
         ],
       },
       {
@@ -112,7 +113,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es un trozo de C₁ que se ha traído del disco de una vez, con 64 hojas seguidas. Ya se han gastado 25, otra está [en la mesa](memoria/se-vacia/hoja) y en el cajón quedan 38.',
+          'Es un trozo de C₁ que se ha traído del disco de una vez, con 64 hojas seguidas de 4096 bytes. Ya se han gastado 25, otra está [en la mesa](memoria/se-vacia/hoja) y en el cajón quedan 38.',
         ],
       },
       {
@@ -124,7 +125,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué no se traen bloques más grandes',
         parrafos: [
-          'De esos 95 milisegundos, 80 se van en leer y el resto en colocar el brazo.{oneil §3.1, p. 11} Si cada bloque tuviera 128 hojas habría que colocarlo la mitad de veces, y aun así se ahorraría menos de un 8 %, porque lo que más tarda es leer, y eso no cambia. A cambio, cada viaje duraría casi el doble, y es lo que tendría que esperar [quien quisiera leer otra cosa](disco/por-mezclar) del mismo disco.',
+          'De esos 95 milisegundos, 80 se van en leer y el resto en colocarse.{oneil §3.1, p. 11} Si cada bloque tuviera 128 hojas habría que colocarse la mitad de veces, y aun así se ahorraría menos de un 8 %, porque lo que más tarda es leer, y eso no cambia. A cambio, cada viaje duraría casi el doble, y es lo que tendría que esperar [quien quisiera leer otra cosa](disco/por-mezclar) del mismo disco.',
         ],
       },
       {
@@ -140,7 +141,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Tiene 250 filas de C₁ en orden, desde la cuenta acabada en 017 hasta la acabada en 059. Son los movimientos de los últimos veinte días, unos seis por cuenta, y están como los dejó el cursor en la vuelta anterior.',
+          'De las 64 hojas del bloque, la que está ahora en la mesa es esta. Tiene 250 filas en orden, desde la cuenta acabada en 017 hasta la acabada en 059. Son los movimientos de los últimos veinte días, unos seis por cuenta, y están como los dejó el cursor en la vuelta anterior.',
         ],
       },
       {
@@ -181,7 +182,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Qué se gana esperando a tener 64',
         parrafos: [
-          'Si cada hoja se escribiera al acabarla serían cien viajes por segundo, y un disco de entonces daba para unos 40.{oneil ejemplo 1.1, p. 2} De 64 en 64 son tres cada dos segundos, y entre uno y otro el brazo puede atender a [quien pregunta](caso:buscar).',
+          'Si cada hoja se escribiera al acabarla serían cien viajes por segundo, y un disco de 1995 daba para unos 40.{oneil ejemplo 1.1, p. 2} De 64 en 64 son tres cada dos segundos, y entre uno y otro el brazo puede atender a [quien pregunta](caso:buscar).',
         ],
       },
       {
@@ -231,20 +232,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es una clave, la última que ha pasado a una hoja nueva. En el dibujo lo cruza todo de atrás adelante, porque la mezcla va por la misma cuenta en C₀, en la mesa y en el disco.',
+          'Por dónde va todo esto lo dice una clave, la última que ha pasado a una hoja nueva. En el dibujo lo cruza todo de atrás adelante, porque la mezcla va por la misma cuenta en [C₀](memoria/c0), en [la mesa](memoria/se-vacia/hoja) y en [el disco](disco).',
         ],
       },
       {
-        titulo: 'Qué hay a cada lado',
+        titulo: 'Entre los dos árboles están siempre todas las filas',
         parrafos: [
-          'A su izquierda C₁ está recién escrito, y en C₀ solo queda lo que ha llegado desde que pasó. A su derecha C₁ sigue como lo dejó la vuelta anterior, y lo que le falta está en C₀. Con los dos árboles se tienen siempre todas las filas, esté el cursor donde esté.',
+          'Un pago está en C₀ hasta que el cursor llega a su cuenta, y desde entonces está en C₁. Por eso [Ada](caso:buscar) puede preguntar antes de que pase y volver a preguntar después, y las dos veces encuentra todos sus movimientos, aunque repartidos de otra manera.',
           'En C₁ hay también unas páginas por encima de las hojas, que dicen dónde está cada una, y en ellas el cursor tiene su sitio igual que aquí.{oneil §2.1, p. 6}',
         ],
       },
       {
         titulo: 'Por qué no se mezcla todo de una vez',
         parrafos: [
-          'Escribir C₁ de nuevo son 72 000 viajes de 95 milisegundos, casi dos horas de disco. Si se esperara a que C₀ estuviera llena para hacerlo de un tirón, en esas dos horas llegarían 6,8 millones de filas más y no habría dónde ponerlas. Yendo poco a poco, cada vez que llegan diez se van otras diez.',
+          'Leer y escribir C₁ entero son 72 000 viajes de 95 milisegundos, que repartidos entre [los diez discos](disco) del banco duran más de once minutos. Si se esperara a que C₀ estuviera llena para hacerlo de un tirón, en ese rato llegarían otras 684 000 filas y no habría dónde ponerlas. Yendo poco a poco, cada vez que llegan diez se van otras diez.',
         ],
       },
       {
@@ -272,7 +273,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Al principio no hay nada',
         parrafos: [
-          'C₁ nace cuando C₀ se llena por primera vez. Sus primeras filas se empaquetan en una hoja, las siguientes en otra, y al tener 64 se escribe el primer bloque. En esa primera vuelta no hay hojas viejas que leer.{oneil §2.1, p. 6}',
+          'C₁ nace cuando C₀ se llena por primera vez. Las primeras filas de C₀ se empaquetan en una hoja, las siguientes en otra, y al tener 64 se escribe el primer bloque. En esa primera vuelta no hay hojas viejas que leer.{oneil §2.1, p. 6}',
         ],
       },
       {
@@ -300,13 +301,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Son los bloques que se han escrito en esta vuelta. Llevan las filas que ya había en C₁ y las que esperaban en C₀, que son las rayas de cobre.',
+          'A este lado del [cursor](cursor) están los bloques que se han escrito en esta vuelta. Llevan las filas que ya había en C₁ y las que esperaban en C₀, que son las rayas de cobre.',
         ],
       },
       {
         titulo: 'Cómo se encuentran si han cambiado de sitio',
         parrafos: [
-          'Encima de las hojas hay otras páginas que dicen dónde está cada una. En una de ellas caben unas 200 direcciones,{oneil ejemplo 3.3, p. 19} así que para 2 304 000 hojas hacen falta 11 520 páginas, que son 47 MB y pueden estar en la memoria. Según se van haciendo las hojas nuevas se cambian ahí sus direcciones, y desde ese momento las búsquedas van a ellas.{oneil §2, p. 5}',
+          'Encima de las hojas hay otras páginas que dicen dónde está cada una. En una de ellas caben unas 200 direcciones,{oneil ejemplo 3.3, p. 19} así que para 2 304 000 hojas hacen falta 11 520 páginas de 4096 bytes, que son 47 MB y pueden estar en la memoria. Según se van haciendo las hojas nuevas se cambian ahí sus direcciones, y desde ese momento las búsquedas van a ellas.{oneil §2, p. 5}',
         ],
       },
       {
@@ -318,7 +319,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Qué se perdería al escribir encima de los viejos',
         parrafos: [
-          'Escribir uno lleva 95 milisegundos, y la luz se puede ir en cualquiera de ellos. Supón que [se va a la mitad](caso:encima-de-lo-viejo), con 32 hojas nuevas escritas sobre 32 viejas. En las nuevas hay 8000 filas, pero 308 han venido de C₀, así que viejas solo hay 7692, y en ese sitio había 8000. Las 308 que faltan iban en la hoja siguiente, que no llegó a escribirse.',
+          'Escribir uno lleva 95 milisegundos, y la luz se puede ir en cualquiera de ellos. Supón que [se va a la mitad](caso:encima-de-lo-viejo), con 32 hojas nuevas escritas sobre 32 viejas. De cada 260 filas que se juntan, diez son nuevas, así que de las 8000 que hay escritas 308 han venido de C₀ y viejas solo hay 7692, cuando debajo había 8000. Las 308 que faltan iban en las dos hojas siguientes, que no llegaron a escribirse.',
           'Tampoco están ya en el registro, porque llevaban días en C₁ y sus apuntes se habían tirado. Cuando se escribe en otro sitio, el bloque que se queda a medias se da por perdido y se hace otra vez con el viejo, que sigue entero.',
         ],
       },
@@ -335,7 +336,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Son los bloques a los que el cursor no ha llegado. Los escribió la vuelta anterior, y al último le quedan todavía 3,2 horas de espera.',
+          'Estos bloques los escribió la vuelta anterior, y el [cursor](cursor) no ha llegado todavía a ellos. Al último le quedan 3,2 horas de espera.',
         ],
       },
       {
@@ -347,13 +348,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La mezcla lee 64 hojas y Ada, una',
         parrafos: [
-          'Los movimientos de Ada son media docena y están juntos, casi siempre en la misma hoja. Leerla sola son 16 milisegundos. Con el bloque entero serían 95, y habría que hacer sitio en la memoria a 63 hojas que nadie ha pedido.{oneil §2.1, p. 6}',
+          'Los movimientos de Ada son media docena y están juntos, casi siempre en la misma hoja. Leerla sola son 16 milisegundos. Con [el bloque entero](memoria/se-vacia) serían 95, y habría que hacer sitio en la memoria a 63 hojas que nadie ha pedido.{oneil §2.1, p. 6}',
         ],
       },
       {
         titulo: 'Cuando coinciden en el mismo brazo',
         parrafos: [
-          'Si Ada pregunta justo cuando la mezcla empieza a leer un bloque de ese disco, le toca esperar a que acabe. Son 95 milisegundos, que casi no se notan, y es una de las razones para que [los bloques no sean mucho más grandes](memoria/se-vacia).',
+          'Si Ada pregunta justo cuando la mezcla empieza a leer un bloque de ese disco, le toca esperar a que acabe. Son 95 milisegundos, que casi no se notan.',
         ],
       },
     ],
@@ -363,7 +364,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Todo lo que tenían está ya en los bloques nuevos, y aun así no se tiran enseguida. En el dibujo quedan dos, y a su izquierda se ven los sitios que han dejado libres los otros diez.',
+          'El [cursor](cursor) ya ha pasado por estos bloques, y aun así no se tiran enseguida. En el dibujo quedan dos, y a su izquierda se ven los sitios que han dejado libres los otros diez.',
         ],
       },
       {
@@ -379,9 +380,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Una fila borrada sigue aquí un tiempo',
+        titulo: 'Lo que se borra sigue aquí un tiempo',
         parrafos: [
-          '[Al borrar una fila](caso:borrar) deja de salir en las búsquedas mucho antes de desaparecer. En su bloque viejo está entera, y lo estará hasta que se escriba otro en ese sitio. El índice ya no la enseña, pero quien se llevara el disco podría leerla.',
+          'Una [fila borrada](caso:borrar) deja de salir en las búsquedas mucho antes de desaparecer. En su bloque viejo está entera, y lo estará hasta que se escriba otro en ese sitio. El índice ya no la enseña, pero quien se llevara el disco podría leerla.',
         ],
       },
     ],
@@ -391,25 +392,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es un archivo al que solo se le añade por el final. Cada fila se apunta aquí antes de entrar en [C₀](memoria/c0), y van en el orden en que han llegado, sean de la cuenta que sean.',
+          'Antes de entrar en [C₀](memoria/c0), cada fila se apunta en este archivo, al que solo se le añade por el final, así que aquí están en el orden en que han llegado y no por cuentas.',
         ],
       },
       {
-        titulo: 'Lo tiene todo y no sirve para buscar',
+        titulo: 'Aunque se guardara entero no serviría para buscar',
         parrafos: [
-          'Los movimientos de Ada están repartidos entre los de todo el mundo, y para dar con ellos habría que leerlo entero. A 50 bytes por fila,{oneil ejemplo 1.1, p. 2} el de veinte días ocupa 28,8 GB, y leerlo de corrido son casi tres horas. Con el índice, la hoja de Ada se lee en 16 milisegundos.',
+          'Los movimientos de Ada están repartidos entre los de todo el mundo, y para dar con ellos habría que leerlo entero. A 50 bytes por fila,{oneil ejemplo 1.1, p. 2} el de veinte días ocuparía 28,8 GB, y leerlo en bloques de 256 KB, a 95 milisegundos cada uno, serían casi tres horas. Con el índice, la hoja de Ada se lee en 16 milisegundos.',
         ],
       },
       {
         titulo: 'Dos filas que aquí están juntas y en los árboles no',
         parrafos: [
-          'Las de [Eva y Leo](caso:dos-filas) llegan una detrás de otra. La de Eva está en C₁ al cabo de un segundo, y la de Leo pasa seis horas en la memoria. Si en ese tiempo [se va la luz](caso:se-va-la-luz), la de Leo se saca de aquí, o de la copia del [punto de control](disco/punto-de-control) si se ha hecho alguno entre medias.',
+          'Las de [Eva y Leo](caso:dos-filas) llegan una detrás de otra y se separan en cuanto entran en C₀. Si [se va la luz](caso:se-va-la-luz) un par de horas después, la de Eva ya está en C₁, pero la de Leo hay que sacarla de aquí, o de la copia del [punto de control](disco/punto-de-control) si se ha hecho alguno entre medias.',
         ],
       },
       {
         titulo: 'Desde dónde se lee',
         parrafos: [
-          'La señal que lo cruza está donde acababa cuando se hizo el último punto de control. Lo de su izquierda está ya en esa copia o en C₁, y se puede tirar. Lo de su derecha es lo que habría que leer después de un corte. Con un punto cada cinco minutos son 300 000 filas como mucho, 15 MB, que se leen en unos cinco segundos.',
+          'La señal que lo cruza está donde acababa cuando se hizo el último punto de control. Lo de su izquierda está ya en esa copia o en C₁, y se puede tirar. Lo de su derecha es lo que habría que leer después de un corte. Con un punto cada cinco minutos son 300 000 filas como mucho, 15 MB, y esos 58 bloques se leen en cinco segundos y medio.',
         ],
       },
       {
@@ -425,25 +426,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es una copia de [C₀](memoria/c0) tal como estaba en un momento, con una nota para poder seguir desde ahí. La del dibujo se hizo hace dos bloques, y por eso la raya que marca el cursor está un poco más a la izquierda que el de arriba.',
+          'Para no tener que leer el [registro](disco/registro) desde el primer día se guarda esta copia de [C₀](memoria/c0), con una nota para poder seguir desde ahí. La del dibujo se hizo hace dos bloques, cuando el cursor no había llegado todavía a la mitad, y así lo marca la raya que la cruza.',
         ],
       },
       {
         titulo: 'Qué dice la nota',
         parrafos: [
-          'Dice cuál era la última fila del [registro](disco/registro) que había entrado en C₀, por qué cuenta iba el [cursor](cursor), dónde estaba la raíz de C₁ y qué sitios del disco quedaban libres.{oneil §4.2, p. 24} De la raíz se baja a todas las hojas que había entonces, y ninguna se ha pisado, porque lo que se ha escrito después está en sitios que entonces estaban libres.',
+          'Lleva apuntada la última fila del registro que había entrado en C₀, la cuenta por la que iba el [cursor](cursor), dónde estaba la raíz de C₁ y qué sitios del disco quedaban libres.{oneil §4.2, p. 24} De la raíz se baja a todas las hojas que había entonces, y ninguna se ha pisado, porque lo que se ha escrito después está en sitios que entonces estaban libres.',
         ],
       },
       {
         titulo: 'Mientras se copia no entra nadie',
         parrafos: [
-          '[Se empieza](caso:guardar) cuando están acabadas las dos hojas de la mesa, y desde ese momento no entra ninguna fila en C₀, porque unas saldrían en la copia y otras no, y después no se sabría por qué apunte continuar. La copia son 703 bloques, que tardan 67 segundos en un disco, o siete si se reparten entre diez. Al terminar vuelven a entrar filas, y la mezcla sigue en cuanto se escriben los dos bloques de la mesa y la nota.',
+          '[Se empieza](caso:guardar) en cuanto se gasta la hoja vieja que hay en la mesa. A la nueva casi siempre le faltan filas, y se escribirá como esté. Desde ese momento no entra ninguna fila en C₀, porque unas saldrían en la copia y otras no, y después no se sabría por qué apunte continuar. Los 184 MB de C₀ son 703 bloques, que tardan 67 segundos en un disco, o siete si se reparten entre diez. Al terminar vuelven a entrar filas, y la mezcla sigue en cuanto se escriben los dos bloques de la mesa y la nota.',
         ],
       },
       {
         titulo: 'Cada cuánto conviene hacerlo',
         parrafos: [
-          'Si se hace cada cinco minutos, copiar C₀ ocupa a un disco el 22 % del tiempo. Si se hace cada hora no llega al 2 %, pero después de [un corte](caso:se-va-la-luz) hay que repetir una hora de mezcla. Los autores contaban con hacerlos lo bastante a menudo como para que recuperarse fuera cosa de unos minutos.{oneil §4.2, p. 25}',
+          'Copiar C₀ cada cinco minutos ocupa a un disco el 22 % del tiempo. Si se hace cada hora no llega al 2 %, pero después de [un corte](caso:se-va-la-luz) hay que repetir hasta una hora de mezcla. Los autores contaban con hacerlos lo bastante a menudo como para que recuperarse fuera cosa de unos minutos.{oneil §4.2, p. 25}',
         ],
       },
       {

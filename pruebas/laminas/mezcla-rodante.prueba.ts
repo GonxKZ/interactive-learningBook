@@ -292,6 +292,11 @@ describe('las cifras que se leen', () => {
     ],
     ['las páginas que dicen dónde está cada hoja', `${enElLibro(hojas / 200)} páginas`],
     ['lo que se lee del registro', `${enElLibro(300 * POR_SEGUNDO)} filas`],
+    ['y en cuántos bloques', `${enElLibro(Math.ceil((300 * POR_SEGUNDO * 50) / (HOJAS * PAGINA)))} bloques`],
+    [
+      'las que llegarían si se mezclara todo de una vez',
+      `${enElLibro(((2 * hojas) / HOJAS) * (LEER / 10) * POR_SEGUNDO)} filas`,
+    ],
     ['lo que ocupa el registro de veinte días', `${enElLibro((576e6 * 50) / 1e9, 1)} GB`],
   ])('%s: %s', (_, cifra) => {
     expect(texto).toContain(cifra);
@@ -302,5 +307,7 @@ describe('las cifras que se leen', () => {
     const viejas = Math.round((escritas * POR_HOJA) / (POR_HOJA + TRAMO.length));
     expect(texto).toContain(`${enElLibro(escritas - viejas)} han venido de C₀`);
     expect(texto).toContain(`viejas solo hay ${enElLibro(viejas)}`);
+    expect(Math.ceil((escritas - viejas) / POR_HOJA)).toBe(2);
+    expect(texto).toContain('iban en las dos hojas siguientes');
   });
 });

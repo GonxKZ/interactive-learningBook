@@ -1,0 +1,566 @@
+{
+"main": [
+{
+"capitulo": "v1/dram",
+"lamina": "lam-celda-dram",
+"antes": "uáldelasdosnecesitaquelaayuden",
+"despues": "despuésdelempujónladesei",
+"contesta": ""
+},
+{
+"capitulo": "v1/mover-datos",
+"lamina": "lam-caminos-de-un-byte",
+"antes": "scaenquémomentotrabajaunnúcleo",
+"despues": "elnúcleohacopiadocadalín",
+"contesta": ""
+},
+{
+"capitulo": "v2/nucleo-y-privilegios",
+"lamina": "lam-modos-del-procesador-y-puertas-de-entrada",
+"antes": "enlaláminaybuscadóndehaquedado",
+"despues": "consyscallladirecciónseq",
+"contesta": ""
+},
+{
+"capitulo": "v2/nucleo-y-privilegios",
+"lamina": "lam-donde-vive-cada-servicio",
+"antes": "cuestaatuprogramallegarhastaél",
+"despues": "enelmonolíticoloteníaeln",
+"contesta": ""
+},
+{
+"capitulo": "v3/compiladores-que-se-compilan",
+"lamina": "lam-diagramas-en-t",
+"antes": "scondicioneshafalladoencadauno",
+"despues": "elcompiladorquesecopiade",
+"contesta": ""
+},
+{
+"capitulo": "v3/criterios-de-diseno-de-lenguajes",
+"lamina": "lam-criterios-que-chocan",
+"antes": "ibalasdosquéhanhechoenesostres",
+"despues": "enlostreselcompiladortie",
+"contesta": ""
+},
+{
+"capitulo": "v4/clases",
+"lamina": "lam-clase-por-dentro",
+"antes": "ollevaleunbyteencualquiersitio",
+"despues": "sondieciséisaunquelosmie",
+"contesta": ""
+},
+{
+"capitulo": "v4/especializar-y-sobrecargar",
+"lamina": "lam-embudo-de-la-sobrecarga",
+"antes": "daunaantesdetocarlasenlalámina",
+"despues": "conenviarcartaseenvíaun3",
+"contesta": ""
+},
+{
+"capitulo": "v4/historia-de-cpp",
+"lamina": "lam-como-trabaja-wg21",
+"antes": "emesaenmesahastaquesepuedeusar",
+"despues": "ladelaempresanollegatanl",
+"contesta": ""
+},
+{
+"capitulo": "v4/nombres-dependientes",
+"lamina": "lam-donde-busca-el-compilador",
+"antes": "eneldibujoestácadaunaensusitio",
+"despues": "sehallamadoaladegeo",
+"contesta": ""
+},
+{
+"capitulo": "v4/raii",
+"lamina": "lam-desenrollado-de-pila",
+"antes": "eadelprogramaymiraquiénsesalva",
+"despues": "losdossitiosvacíosseaban",
+"contesta": ""
+},
+{
+"capitulo": "v4/traits-y-sfinae",
+"lamina": "lam-sfinae-poda-candidatas",
+"antes": "cribeenladeclaracióndeenvolver",
+"despues": "alcambiarlodesitiosevequ",
+"contesta": ""
+},
+{
+"capitulo": "v5/evaluacion-perezosa",
+"lamina": "lam-reduccion-de-grafos",
+"antes": "odoantesdeentrarenlasfunciones",
+"despues": "conlasumacopiadahayquesu",
+"contesta": ""
+},
+{
+"capitulo": "v5/inmutabilidad",
+"lamina": "lam-tres-inmutabilidades",
+"antes": "econcuálhabríaconservadoanasu7",
+"despues": "conelnombrefijolohabríap",
+"contesta": ""
+},
+{
+"capitulo": "v5/inmutabilidad",
+"lamina": "lam-hamt",
+"antes": "paranhastaencontrarcadapalabra",
+"despues": "enlarama18nopuedehaberun",
+"contesta": ""
+},
+{
+"capitulo": "v5/limites-del-recolector",
+"lamina": "lam-fuerza-de-las-referencias",
+"antes": "davíahastaqueelarchivosecierra",
+"despues": "tienenquepasarcuatrofalt",
+"contesta": ""
+},
+{
+"capitulo": "v5/logica-flujos-y-actores",
+"lamina": "lam-variable-de-flujo-de-datos",
+"antes": "cuandobasetodavíanohadadosu200",
+"despues": "sinelcerrojopuedensalir3",
+"contesta": ""
+},
+{
+"capitulo": "v5/nombres-en-python",
+"lamina": "lam-tres-modelos-de-variable",
+"antes": "probarenlaláminaenlaqdecadauno",
+"despues": "enchayquedeclararqcomoun",
+"contesta": ""
+},
+{
+"capitulo": "v5/paradigmas",
+"lamina": "lam-mapa-de-conceptos-de-van-roy",
+"antes": "ocidadesvacambiandoderespuesta",
+"despues": "aclefaltanlasclausurasya",
+"contesta": ""
+},
+{
+"capitulo": "v5/pyobject",
+"lamina": "lam-cabecera-pyobject",
+"antes": "runnombreybuscacuálcambiaenel5",
+"despues": "conqpcambiaunbyteelprime",
+"contesta": ""
+},
+{
+"capitulo": "v5/recoleccion-concurrente",
+"lamina": "lam-invariante-tricolor",
+"antes": "yquiéntendríaquehaberhechoalgo",
+"despues": "elrecolectornopodíahacer",
+"contesta": ""
+},
+{
+"capitulo": "v6/arboles-para-la-cache",
+"lamina": "lam-nodo-arbol-b-en-lineas",
+"antes": "yencuándosepuedepedircadalínea",
+"despues": "delnodoanchohanvenidotre",
+"contesta": ""
+},
+{
+"capitulo": "v6/arrays-vectores-y-listas",
+"lamina": "lam-vector-y-lista-en-memoria",
+"antes": "torycuántasalsumarlosdelalista",
+"despues": "enelvectorsondosyenlalis",
+"contesta": ""
+},
+{
+"capitulo": "v6/caminos-y-flujos",
+"lamina": "lam-red-residual",
+"antes": "síqueporéltambiénsepasaalrevés",
+"despues": "sellegaacanaladiqueydand",
+"contesta": ""
+},
+{
+"capitulo": "v6/consultas-de-intervalo",
+"lamina": "lam-fenwick-por-bits",
+"antes": "adavezsinoloponeenningunaparte",
+"despues": "paralostrecesonla13la12y",
+"contesta": ""
+},
+{
+"capitulo": "v6/grafos",
+"lamina": "lam-grafo-en-csr",
+"antes": "unatablaoconunvectorporvértice",
+"despues": "parasabercuántosvecinost",
+"contesta": ""
+},
+{
+"capitulo": "v6/ordenar",
+"lamina": "lam-arbol-de-decision",
+"antes": "biandesitiolosdosquesecomparan",
+"despues": "tresnúmerospuedenestarde",
+"contesta": ""
+},
+{
+"capitulo": "v6/swisstables",
+"lamina": "lam-swisstable-grupo-de-control",
+"antes": "ántascajassedestapanconcadauna",
+"despues": "conla7unaconla13ningunap",
+"contesta": ""
+},
+{
+"capitulo": "v6/tablas-hash",
+"lamina": "lam-tabla-hash-encadenada-y-abierta",
+"antes": "cuántasveceshayqueiralamemoria",
+"despues": "conlistassontresviajesal",
+"contesta": ""
+},
+{
+"capitulo": "v7/ecs",
+"lamina": "lam-arquetipos-y-dispersos",
+"antes": "overseencadaunaademásdelbarril",
+"despues": "enlastablassemueveeltone",
+"contesta": ""
+},
+{
+"capitulo": "v7/limites-de-lo-distribuido",
+"lamina": "lam-particion-en-dos-grupos",
+"antes": "ayalgunamaneradeacertarsiempre",
+"despues": "nolahayylademostraciónes",
+"contesta": ""
+},
+{
+"capitulo": "v7/maquinas-de-8-y-16-bits",
+"lamina": "lam-memoria-de-video-vga",
+"antes": "sescribeelprocesadorencadacaso",
+"despues": "unpíxelhacostadounaescri",
+"contesta": ""
+},
+{
+"capitulo": "v7/maquinas-de-8-y-16-bits",
+"lamina": "lam-sprite-con-mascara",
+"antes": "lprogramaycuántosacabapintando",
+"despues": "mira256parapintar106ypre",
+"contesta": ""
+},
+{
+"capitulo": "v7/patrones-clasicos-de-comportamiento",
+"lamina": "lam-strategy-en-cinco-formas",
+"antes": "adaunasinadielehapuestoninguna",
+"despues": "enlastresprimerassecambi",
+"contesta": ""
+},
+{
+"capitulo": "v7/patrones-de-la-nube",
+"lamina": "lam-saga-con-pivote",
+"antes": "ncoquemiralaclaveyconotroqueno",
+"despues": "ningunadelastresaveríasd",
+"contesta": ""
+},
+{
+"capitulo": "v7/paxos",
+"lamina": "lam-dos-fases-de-paxos",
+"antes": "aporquéahorasípuedeponerelazul",
+"despues": "concapagadacontestanadye",
+"contesta": ""
+},
+{
+"capitulo": "v7/registro-y-recuperacion",
+"lamina": "lam-registro-y-paginas",
+"antes": "rlastresquélespasaalasotrasdos",
+"despues": "lasotrasdostienencosasde",
+"contesta": ""
+},
+{
+"capitulo": "v7/repartir-datos",
+"lamina": "lam-tabla-de-dedos",
+"antes": "averporquéesaveznovadirectoaél",
+"despues": "enlastresbúsquedassehace",
+"contesta": ""
+},
+{
+"capitulo": "v7/resiliencia-entre-servicios",
+"lamina": "lam-estados-del-disyuntor",
+"antes": "dassehabránperdidoparaentonces",
+"despues": "sepierdenquincelascincoq",
+"contesta": ""
+},
+{
+"capitulo": "v7/transacciones-distribuidas",
+"lamina": "lam-espera-de-commit",
+"antes": "odeesostrescasossalemalelorden",
+"despues": "laesperaaguantaqueseapag",
+"contesta": ""
+}
+],
+"ahora": [
+{
+"capitulo": "v1/dram",
+"lamina": "lam-celda-dram",
+"antes": "uáldelasdosnecesitaquelaayuden",
+"despues": "enlaceldadeuntransistore",
+"contesta": ""
+},
+{
+"capitulo": "v1/mover-datos",
+"lamina": "lam-caminos-de-un-byte",
+"antes": "ememoriafijadaymiraquéseahorra",
+"despues": "porquéalagráficanolevale",
+"contesta": ""
+},
+{
+"capitulo": "v2/nucleo-y-privilegios",
+"lamina": "lam-modos-del-procesador-y-puertas-de-entrada",
+"antes": "enlaláminaybuscadóndehaquedado",
+"despues": "enlapiladelprogramanopue",
+"contesta": ""
+},
+{
+"capitulo": "v2/nucleo-y-privilegios",
+"lamina": "lam-donde-vive-cada-servicio",
+"antes": "cuestaatuprogramallegarhastaél",
+"despues": "tambiénsediferenciancuan",
+"contesta": ""
+},
+{
+"capitulo": "v3/compiladores-que-se-compilan",
+"lamina": "lam-diagramas-en-t",
+"antes": "scondicioneshafalladoencadauno",
+"despues": "enlasotrastreshistoriasn",
+"contesta": ""
+},
+{
+"capitulo": "v3/criterios-de-diseno-de-lenguajes",
+"lamina": "lam-criterios-que-chocan",
+"antes": "ibalasdosquéhanhechoenesostres",
+"despues": "enlosdemáshayqueelegiryl",
+"contesta": "enlostrescasosdelaláminaenqueacabanarriba"
+},
+{
+"capitulo": "v4/clases",
+"lamina": "lam-clase-por-dentro",
+"antes": "ollevaleunbyteencualquiersitio",
+"despues": "sieneldibujohaymásbytesd",
+"contesta": ""
+},
+{
+"capitulo": "v4/especializar-y-sobrecargar",
+"lamina": "lam-embudo-de-la-sobrecarga",
+"antes": "daunaantesdetocarlasenlalámina",
+"despues": "laprimerapreguntavadeloq",
+"contesta": "conenviarcartanoestabaladecorreo"
+},
+{
+"capitulo": "v4/historia-de-cpp",
+"lamina": "lam-como-trabaja-wg21",
+"antes": "emesaenmesahastaquesepuedeusar",
+"despues": "supónahoraqueunaempresam",
+"contesta": "el40a10sequedaen1a10"
+},
+{
+"capitulo": "v4/nombres-dependientes",
+"lamina": "lam-donde-busca-el-compilador",
+"antes": "dasymiracuálesencuentracadauna",
+"despues": "saberquehaydosbúsquedass",
+"contesta": ""
+},
+{
+"capitulo": "v4/raii",
+"lamina": "lam-desenrollado-de-pila",
+"antes": "eadelprogramaymiraquiénsesalva",
+"despues": "undestructorsoloseejecut",
+"contesta": ""
+},
+{
+"capitulo": "v4/traits-y-sfinae",
+"lamina": "lam-sfinae-poda-candidatas",
+"antes": "cribeenladeclaracióndeenvolver",
+"despues": "paracontestarhacenfaltad",
+"contesta": "enlaláminaelmismo7retiraba"
+},
+{
+"capitulo": "v5/evaluacion-perezosa",
+"lamina": "lam-reduccion-de-grafos",
+"antes": "afunciónquenohaceningunacuenta",
+"despues": "laquenohaceningunacuenta",
+"contesta": "enelgrafodelcuadradosesuma"
+},
+{
+"capitulo": "v5/inmutabilidad",
+"lamina": "lam-tres-inmutabilidades",
+"antes": "uedadoquietoyquésemuevetodavía",
+"despues": "silaclaseesunatuplaconla",
+"contesta": ""
+},
+{
+"capitulo": "v5/inmutabilidad",
+"lamina": "lam-hamt",
+"antes": "paranhastaencontrarcadapalabra",
+"despues": "paraponerunaclavesebajai",
+"contesta": "sielhuecoestáocupadoporotrapareja"
+},
+{
+"capitulo": "v5/limites-del-recolector",
+"lamina": "lam-fuerza-de-las-referencias",
+"antes": "davíahastaqueelarchivosecierra",
+"despues": "uncleanerhechoamano",
+"contesta": "enlaláminateníanquepasarcuatrocosas"
+},
+{
+"capitulo": "v5/logica-flujos-y-actores",
+"lamina": "lam-variable-de-flujo-de-datos",
+"antes": "cuandobasetodavíanohadadosu200",
+"despues": "ningunodelosdosfallosdau",
+"contesta": "losdoshilosestánparados"
+},
+{
+"capitulo": "v5/nombres-en-python",
+"lamina": "lam-tres-modelos-de-variable",
+"antes": "dalenguajeyquéhaydentrodecadaq",
+"despues": "sepuedeconseguirqueptamb",
+"contesta": ""
+},
+{
+"capitulo": "v5/paradigmas",
+"lamina": "lam-mapa-de-conceptos-de-van-roy",
+"antes": "ocidadesvacambiandoderespuesta",
+"despues": "vistoasípreguntardequépa",
+"contesta": "acambioconelestadoconnombre"
+},
+{
+"capitulo": "v5/pyobject",
+"lamina": "lam-cabecera-pyobject",
+"antes": "runnombreybuscacuálcambiaenel5",
+"despues": "elcontadorocupasololamit",
+"contesta": "enlaláminaconqpcambiabaunbyte"
+},
+{
+"capitulo": "v5/recoleccion-concurrente",
+"lamina": "lam-invariante-tricolor",
+"antes": "dosmomentossepodíahaberevitado",
+"despues": "elrecolectornopodíahacer",
+"contesta": "elprogramapuedeavisarendosmomentos"
+},
+{
+"capitulo": "v6/arboles-para-la-cache",
+"lamina": "lam-nodo-arbol-b-en-lineas",
+"antes": "ántosbytesseusandelosquellegan",
+"despues": "lamismabúsquedaenloscuat",
+"contesta": "stdsettardaentrecuatroyochoveces"
+},
+{
+"capitulo": "v6/arrays-vectores-y-listas",
+"lamina": "lam-vector-y-lista-en-memoria",
+"antes": "torycuántasalsumarlosdelalista",
+"despues": "enellaboratorioson1024nú",
+"contesta": "enlaláminaelvectoresperabados"
+},
+{
+"capitulo": "v6/caminos-y-flujos",
+"lamina": "lam-red-residual",
+"antes": "síqueporéltambiénsepasaalrevés",
+"despues": "losnudosalosquesellegafo",
+"contesta": ""
+},
+{
+"capitulo": "v6/consultas-de-intervalo",
+"lamina": "lam-fenwick-por-bits",
+"antes": "ceprimerosydespuéslasdelosonce",
+"despues": "acuálhayqueircadaveznoes",
+"contesta": "unaquitaelúltimounoylaotralosuma"
+},
+{
+"capitulo": "v6/grafos",
+"lamina": "lam-grafo-en-csr",
+"antes": "unatablaoconunvectorporvértice",
+"despues": "parasabercuántosvecinost",
+"contesta": ""
+},
+{
+"capitulo": "v6/ordenar",
+"lamina": "lam-arbol-de-decision",
+"antes": "biandesitiolosdosquesecomparan",
+"despues": "tresnúmerospuedenestarde",
+"contesta": "contresnúmeroshacenfaltatrescomparaciones"
+},
+{
+"capitulo": "v6/swisstables",
+"lamina": "lam-swisstable-grupo-de-control",
+"antes": "ántascajassedestapanconcadauna",
+"despues": "cadacomparaciónconelgrup",
+"contesta": "albuscarla13enlalámina"
+},
+{
+"capitulo": "v6/tablas-hash",
+"lamina": "lam-tabla-hash-encadenada-y-abierta",
+"antes": "cuántasveceshayqueiralamemoria",
+"despues": "fíjatetambiénencómohanqu",
+"contesta": "laslistasnecesitanunnodoporclave"
+},
+{
+"capitulo": "v7/ecs",
+"lamina": "lam-arquetipos-y-dispersos",
+"antes": "overseencadaunaademásdelbarril",
+"despues": "nosiempresecopianlosmism",
+"contesta": "enlaláminaocurríalomismo"
+},
+{
+"capitulo": "v7/limites-de-lo-distribuido",
+"lamina": "lam-particion-en-dos-grupos",
+"antes": "scrituradeanayvuelveapreguntar",
+"despues": "lademostraciónesladelpri",
+"contesta": ""
+},
+{
+"capitulo": "v7/maquinas-de-8-y-16-bits",
+"lamina": "lam-memoria-de-video-vga",
+"antes": "sescribeelprocesadorencadacaso",
+"despues": "lomaloesquehayquellevarl",
+"contesta": ""
+},
+{
+"capitulo": "v7/maquinas-de-8-y-16-bits",
+"lamina": "lam-sprite-con-mascara",
+"antes": "lprogramaycuántosacabapintando",
+"despues": "preguntarencadapíxelsiha",
+"contesta": "doomnopregunta"
+},
+{
+"capitulo": "v7/patrones-clasicos-de-comportamiento",
+"lamina": "lam-strategy-en-cinco-formas",
+"antes": "adaunasinadielehapuestoninguna",
+"despues": "elobjetovirtualtieneunpe",
+"contesta": ""
+},
+{
+"capitulo": "v7/patrones-de-la-nube",
+"lamina": "lam-saga-con-pivote",
+"antes": "ncoquemiralaclaveyconotroqueno",
+"despues": "queelviajenosequedeamedi",
+"contesta": ""
+},
+{
+"capitulo": "v7/paxos",
+"lamina": "lam-dos-fases-de-paxos",
+"antes": "aporquéahorasípuedeponerelazul",
+"despues": "cuandocvuelvasurojodel1s",
+"contesta": ""
+},
+{
+"capitulo": "v7/registro-y-recuperacion",
+"lamina": "lam-registro-y-paginas",
+"antes": "iollegaaldiscoantesquesuapunte",
+"despues": "variasconfirmacionesenla",
+"contesta": "asíelregistroserecorreunasolavez"
+},
+{
+"capitulo": "v7/repartir-datos",
+"lamina": "lam-tabla-de-dedos",
+"antes": "averporquéesaveznovadirectoaél",
+"despues": "enlastresbúsquedassehace",
+"contesta": "sesaltaaldedomáslargo"
+},
+{
+"capitulo": "v7/resiliencia-entre-servicios",
+"lamina": "lam-estados-del-disyuntor",
+"antes": "dassehabránperdidoparaentonces",
+"despues": "eseprimergolpenoloevitan",
+"contesta": ""
+},
+{
+"capitulo": "v7/transacciones-distribuidas",
+"lamina": "lam-espera-de-commit",
+"antes": "odeesostrescasossalemalelorden",
+"despues": "aloqueseconsigueconlaesp",
+"contesta": ""
+}
+]
+}

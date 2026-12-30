@@ -15,22 +15,22 @@ import type { Escena, Estado, Mitad, Numero, Objeto, Trozo } from './casos.ts';
 export { estadoDelPaso, REPOSO } from './casos.ts';
 
 /** Lo que mide una unidad de altura. */
-const POR_UNIDAD = 0.36;
+const POR_UNIDAD = 0.3;
 /** Lo que pasa de aquí se corta. */
 const CABE = 12;
 
-const CELDA = 4.4;
+const CELDA = 4.2;
 const OBJETO = 2 * CELDA + 0.6;
-const PASO = OBJETO + 1;
+const PASO = OBJETO + 0.8;
 const COLUMNA = 2.95;
 const SUELO = 0.5;
 const BANDEJA = 0.4;
 const ENCIMA = SUELO + BANDEJA;
-const Z = { trozo: -4.8, objeto: 3, clase: 7.1, linea: 8.9 } as const;
+const Z = { trozo: -4.3, objeto: 2.5, clase: 6.4, linea: 8 } as const;
 /** Desde detrás de los trozos hasta delante de la línea de código. */
-const MESA = { desde: -7.9, hasta: 10 } as const;
+const MESA = { desde: -7, hasta: 9 } as const;
 
-const CENTRO: Readonly<Record<Mitad, number>> = { superficial: -11.3, profunda: 11.3 };
+const CENTRO: Readonly<Record<Mitad, number>> = { superficial: -PASO - 0.7, profunda: PASO + 0.7 };
 const MITADES = ['superficial', 'profunda'] as const satisfies readonly Mitad[];
 
 /** Los sitios de cada mitad, de izquierda a derecha. El trozo 1 está detrás del primero, y así los tres. */
@@ -62,10 +62,10 @@ function estela(mitad: Mitad, quien: Quien, uno: Objeto, estado: Estado): readon
   const x = enX(mitad, PUESTO[quien]);
   if (es === 'muerto')
     return [
-      caja(`${id}/bandeja`, pieza, [x, SUELO, Z.objeto], [OBJETO, BANDEJA, 5.4], 'carton', {
+      caja(`${id}/bandeja`, pieza, [x, SUELO, Z.objeto], [OBJETO, BANDEJA, 5.2], 'carton', {
         tono: -0.6,
         luz: luz * 0.5,
-        impresos: [letra(nombre, 1.4)],
+        impresos: [letra(nombre, 1.45, [0, 1.9])],
         ...DELANTE,
       }),
     ];
@@ -94,40 +94,40 @@ function estela(mitad: Mitad, quien: Quien, uno: Objeto, estado: Estado): readon
         [x + corre, ENCIMA, Z.objeto + 0.45],
         [ancho - 0.12, 0.06, 1.3],
         'papel',
-        { impresos: [letra(cual, 1.1)], ...DELANTE },
+        { impresos: [letra(cual, 1.3)], ...DELANTE },
       ),
     ];
   };
   const [trozo] = y === undefined ? [undefined] : [estado[mitad].trozos[y]];
   const direccion = es === 'a medias' ? '' : (trozo?.donde ?? 'nulo');
   return [
-    caja(`${id}/bandeja`, pieza, [x, SUELO, Z.objeto], [OBJETO, BANDEJA, 5.4], 'carton', {
+    caja(`${id}/bandeja`, pieza, [x, SUELO, Z.objeto], [OBJETO, BANDEJA, 5.2], 'carton', {
       tono: 0.2,
       luz,
-      impresos: [letra(nombre, 1.4, [tambien === undefined ? 0 : -2.6, 1.95])],
+      impresos: [letra(nombre, 1.45, [tambien === undefined ? 0 : -2.6, 1.9])],
       ...DELANTE,
     }),
     ...(es === 'vector'
       ? miembro(deY, 'y_', [0, 2 * CELDA], 'std::vector', 1.2)
       : [
-          ...miembro(deN, 'n_', [-CELDA / 2, CELDA], n, n.length > 3 ? 0.75 : 1.35),
-          ...miembro(deY, 'y_', [CELDA / 2, CELDA], direccion, 1.35),
+          ...miembro(deN, 'n_', [-CELDA / 2, CELDA], n, 1.4),
+          ...miembro(deY, 'y_', [CELDA / 2, CELDA], direccion, 1.4),
         ]),
     // El otro nombre es una chapa pegada en la misma bandeja.
     ...(tambien === undefined
       ? []
       : [
-          caja(`${id}/tambien`, pieza, [x + 2, ENCIMA, Z.objeto + 1.95], [5.2, 0.2, 1.4], 'cobre', {
+          caja(`${id}/tambien`, pieza, [x + 1.9, ENCIMA, Z.objeto + 1.9], [5, 0.2, 1.4], 'cobre', {
             luz,
             tono: 0.2,
-            impresos: [letra(tambien, 1.2)],
+            impresos: [letra(tambien, 1.25)],
             ...DELANTE,
           }),
         ]),
   ];
 }
 
-/** Lo que ocupa, tal como se le pidió a \`new\`. */
+/** Lo que ocupa, tal como se le pidió a `new`. */
 const bytesDe = (alturas: Trozo['alturas']): string =>
   alturas === 'un millón' ? '8 MB' : `${String(8 * alturas.length)} bytes`;
 
@@ -182,7 +182,7 @@ function trozo(mitad: Mitad, cual: Numero, que: Trozo, estado: Estado): readonly
     caja(`${id}/bandeja`, pieza, [x, SUELO, Z.trozo], [OBJETO, BANDEJA, 5], 'carton', {
       tono: devuelto > 0 ? -0.75 : -0.3,
       luz: devuelto > 0 ? luz * 0.6 : luz,
-      impresos: [letra(donde, 1.1, [-2.95, 1.55]), letra(como, 1.1, [1.6, 1.55], { letra: 'interfaz' })],
+      impresos: [letra(donde, 1.2, [-2.85, 1.6]), letra(como, 1.2, [1.6, 1.6], { letra: 'interfaz' })],
       ...DETRAS,
     }),
     ...(alturas === 'un millón'
@@ -204,7 +204,7 @@ function trozo(mitad: Mitad, cual: Numero, que: Trozo, estado: Estado): readonly
             if (una === null) return [];
             const mide = Number(una.replace(',', '.'));
             return mide > CABE
-              ? [columna(i, ENCIMA, 4.6, null), columna(i, ENCIMA + 4.95, 1, una, '/encima')]
+              ? [columna(i, ENCIMA, 3.5, null), columna(i, ENCIMA + 3.8, 0.75, una, '/encima')]
               : [columna(i, ENCIMA, mide * POR_UNIDAD, una)];
           }),
         ]),
@@ -225,27 +225,34 @@ function hilo(mitad: Mitad, quien: Quien, { nombre, y }: Objeto, estado: Estado)
     pieza,
     desde,
     hasta,
-    { arco: 0.2, radio: 0.1 },
+    { arco: 0.2, radio: 0.13 },
     { luz: enciende(estado, pieza, quien === 'tercero' ? `${mitad}/${nombre}` : suya), ...DELANTE },
   );
 }
 
-/** Dónde sale cada aviso: detrás del trozo, en el sitio de la copia o en el del trozo que no se ha podido pedir. */
-const SITIO_DEL_AVISO: Readonly<Record<string, readonly [donde: V3, alza: number]>> = {
-  'superficial/real/y': [[enX('superficial', 1), 0, MESA.desde - 2], 3],
-  'superficial/prueba': [[enX('superficial', 2), SUELO, Z.objeto + 0.4], 0.3],
-  'profunda/prueba/alturas': [[enX('profunda', 2), SUELO, Z.trozo + 0.6], 0.6],
+/** Dónde sale cada aviso: en el hueco que deja la copia al morir o al no nacer, o en el del trozo que no se ha podido pedir. */
+const SITIO_DEL_AVISO: Readonly<
+  Record<string, { readonly en: V3; readonly alza: number; readonly cuerpo: number }>
+> = {
+  'superficial/alturas': { en: [enX('superficial', 2), ENCIMA, Z.objeto - 0.6], alza: 0, cuerpo: 1.1 },
+  'superficial/prueba': { en: [enX('superficial', 2), SUELO, Z.objeto + 0.4], alza: 0.3, cuerpo: 1.2 },
+  'profunda/prueba/alturas': {
+    en: [enX('profunda', 2) + 0.3, SUELO, Z.trozo + 0.3],
+    alza: 0.4,
+    cuerpo: 0.95,
+  },
 };
 
-function aviso({ aviso: que }: Escena, estado: Estado): readonly Solido[] {
+function aviso({ aviso: que }: Escena): readonly Solido[] {
   if (que === undefined) return [];
-  const [donde, alza] = SITIO_DEL_AVISO[que.pieza] ?? [[0, 0, 0], 0];
+  const { en, ...como } = SITIO_DEL_AVISO[que.pieza] ?? { en: [0, 0, 0], alza: 0, cuerpo: 1 };
+  // Cuando sale es lo que acaba de pasar, así que siempre va encendido.
   return cartela(
     `aviso/${que.pieza}`,
     que.pieza,
-    donde,
-    { renglones: que.renglones, cuerpo: 1.15, alza },
-    { luz: 0.8 * enciende(estado, que.pieza), ...DETRAS },
+    en,
+    { renglones: que.renglones, ...como },
+    { luz: 0.8, ...DETRAS },
   );
 }
 
@@ -260,8 +267,8 @@ function mitad(cual: Mitad, estado: Estado): readonly Solido[] {
       tono: -0.15,
       luz: enciende(estado, cual),
       impresos: [
-        letra(escena.clase, 1.4, [enXdelLetrero, Z.clase - enZ], { letra: 'interfaz' }),
-        letra(escena.linea, escena.linea.length > 26 ? 1 : 1.2, [enXdelLetrero, Z.linea - enZ]),
+        letra(escena.clase, 1.5, [enXdelLetrero, Z.clase - enZ], { letra: 'interfaz' }),
+        letra(escena.linea, escena.linea.length > 26 ? 0.95 : 1.3, [enXdelLetrero, Z.linea - enZ]),
       ],
     }),
     ...estelasDe(escena).flatMap(([quien, uno]) => [
@@ -272,12 +279,12 @@ function mitad(cual: Mitad, estado: Estado): readonly Solido[] {
       const suyo = escena.trozos[numero];
       return suyo === undefined ? [] : trozo(cual, numero, suyo, estado);
     }),
-    ...aviso(escena, estado),
+    ...aviso(escena),
   ];
 }
 
 const solidosDe = (estado: Estado): readonly Solido[] => MITADES.flatMap((cual) => mitad(cual, estado));
 
-const { metros, pose } = conCamara(solidosDe(REPOSO), { grados: -8, altura: 44 });
+const { metros, pose } = conCamara(solidosDe(REPOSO), { grados: -8, altura: 50 });
 
 export const montaje = (estado: Estado): Montaje => ({ metros, pose, solidos: solidosDe(estado) });

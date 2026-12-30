@@ -126,7 +126,7 @@ function devolver(cual: Numero, escena: Escena): Escena {
 /** Lo que pasa cuando `real` devuelve un trozo que ya estaba devuelto. */
 const dosVeces = (escena: Escena): Escena => ({
   ...devolver(1, escena),
-  aviso: { pieza: 'superficial/real/y', renglones: ['double free detected', 'in tcache 2'] },
+  aviso: { pieza: 'superficial/alturas', renglones: ['double free', 'detected'] },
 });
 
 function probarConLaDelCompilador(): readonly Estado[] {
@@ -197,7 +197,11 @@ function asignarlaASiMisma(): readonly Estado[] {
   return [
     aLaDerecha(antes, 'profunda/real'),
     aLaDerecha(soltada, 'profunda/real/alturas'),
-    aLaDerecha({ ...antes, trozos: { 1: con(1, pisadas(MEDIDAS)) } }, 'profunda/real/alturas'),
+    aLaDerecha(
+      { ...antes, trozos: { 1: con(1, pisadas(MEDIDAS)) } },
+      'profunda/real',
+      'profunda/real/alturas',
+    ),
   ];
 }
 
@@ -288,7 +292,7 @@ function copiaProhibida(): readonly Estado[] {
 }
 
 function unMillonDeAlturas(): readonly Estado[] {
-  const n = '1\u202F000\u202F000';
+  const n = '10⁶';
   const muchas = (donde: string): Trozo => ({ donde, alturas: 'un millón', devuelto: 0 });
   const uno = { 1: muchas('…e010') };
   const izquierda: Escena = { ...SOLA, real: estela('real', 1, n), trozos: uno };

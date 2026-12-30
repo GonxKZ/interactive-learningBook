@@ -231,25 +231,25 @@ const lamina: Lamina = {
       titulo: 'Probar una altura con la copia del compilador',
       pasos: [
         {
-          pieza: 'superficial/real',
+          pieza: 'superficial',
           texto: '`real` tiene sus tres alturas en un trozo de memoria, y en `y_` guarda dónde empieza.',
         },
         {
-          pieza: 'superficial/prueba/y',
+          pieza: 'superficial',
           texto:
             'Al copiarla se copian el 3 y la dirección. Ahora hay dos estelas y sigue habiendo un trozo.',
         },
         {
-          pieza: 'superficial/alturas/ultima',
+          pieza: 'superficial',
           texto: 'Se escribe un 99 en la tercera altura de `prueba`, que es también la tercera de `real`.',
         },
         {
-          pieza: 'superficial/alturas',
+          pieza: 'superficial',
           texto:
             'Se acaba el bloque de `prueba` y su destructor devuelve el trozo. glibc aprovecha los 16 primeros bytes para sus apuntes, y `real` sigue guardando la dirección.',
         },
         {
-          pieza: 'superficial/real/y',
+          pieza: 'superficial',
           texto:
             'Muere `real`, y su destructor devuelve la misma dirección. glibc ve que ese trozo ya se lo habían devuelto y para el programa.',
         },
@@ -260,24 +260,24 @@ const lamina: Lamina = {
       titulo: 'La misma prueba con una copia de verdad',
       pasos: [
         {
-          pieza: 'profunda/real',
+          pieza: 'profunda',
           texto: 'El principio es el mismo, una estela que tiene sus tres alturas en un trozo.',
         },
         {
-          pieza: 'profunda/prueba/alturas',
+          pieza: 'profunda',
           texto:
             'El constructor de copia pide otros 24 bytes, que le tocan en …2d0, y pasa a ellos los tres números.',
         },
         {
-          pieza: 'profunda/prueba/alturas/ultima',
+          pieza: 'profunda',
           texto: 'El 99 se escribe en el trozo nuevo, así que la tercera altura de `real` sigue siendo 8,1.',
         },
         {
-          pieza: 'profunda/prueba',
+          pieza: 'profunda',
           texto: '`prueba` muere y devuelve su trozo. El de `real` no lo toca, porque no tiene su dirección.',
         },
         {
-          pieza: 'profunda/real',
+          pieza: 'profunda',
           texto:
             'Cuando muere `real`, devuelve el otro. Se han pedido dos trozos y se han devuelto los dos, una vez cada uno.',
         },
@@ -288,20 +288,20 @@ const lamina: Lamina = {
       titulo: 'Asignar con la función del compilador',
       pasos: [
         {
-          pieza: 'superficial/prueba',
+          pieza: 'superficial',
           texto: 'Esta vez `prueba` ya existe, y tiene sus propias alturas en el trozo de …2d0.',
         },
         {
-          pieza: 'superficial/prueba/y',
+          pieza: 'superficial',
           texto:
             'Al asignar se escribe …2b0 encima de …2d0. Como nadie más guardaba esa dirección, el segundo trozo se ha perdido.',
         },
         {
-          pieza: 'superficial/alturas',
+          pieza: 'superficial',
           texto: 'Se acaba el bloque de las dos. Muere primero `prueba`, y devuelve el trozo de `real`.',
         },
         {
-          pieza: 'superficial/real/y',
+          pieza: 'superficial',
           texto:
             'Muere `real`, devuelve el mismo y el programa se para. El de …2d0 sigue pedido, y ya no hay quien lo devuelva.',
         },
@@ -311,7 +311,7 @@ const lamina: Lamina = {
       id: 'asignar-con-una-de-verdad',
       titulo: 'Asignar copiando antes de soltar',
       pasos: [
-        { pieza: 'profunda/prueba', texto: 'Cada una tiene sus alturas, y toca ejecutar `prueba = real;`.' },
+        { pieza: 'profunda', texto: 'Cada una tiene sus alturas, y toca ejecutar `prueba = real;`.' },
         {
           pieza: 'profunda/prueba',
           texto:
@@ -323,7 +323,7 @@ const lamina: Lamina = {
             'Dentro, `prueba` y `otra` se cambian la dirección, y no hace falta copiar ninguna altura más.',
         },
         {
-          pieza: 'profunda/prueba/alturas',
+          pieza: 'profunda/prueba',
           texto: 'Al acabar la función muere `otra`, que devuelve las alturas viejas de `prueba`.',
         },
       ],
@@ -333,16 +333,16 @@ const lamina: Lamina = {
       titulo: 'Asignarla a sí misma',
       pasos: [
         {
-          pieza: 'profunda/real',
+          pieza: 'profunda',
           texto:
             'Aquí la asignación está escrita en otro orden y empieza devolviendo lo viejo. A la izquierda y a la derecha está `real`.',
         },
         {
-          pieza: 'profunda/real/alturas',
+          pieza: 'profunda',
           texto: 'Devuelve sus alturas, que eran también las que tenía que copiar.',
         },
         {
-          pieza: 'profunda/real/alturas',
+          pieza: 'profunda',
           texto:
             'Pide un trozo, le dan el que acaba de soltar y lo copia encima de sí mismo. El programa sigue como si nada, y dos de las alturas ya no están.',
         },
@@ -353,16 +353,16 @@ const lamina: Lamina = {
       titulo: 'Pasarla por valor a una función',
       pasos: [
         {
-          pieza: 'superficial/real',
+          pieza: 'superficial',
           texto: '`mirar` recibe una estela por valor, escribe sus alturas y no cambia ninguna.',
         },
         {
-          pieza: 'superficial/prueba',
+          pieza: 'superficial',
           texto:
             'Su parámetro, `e`, es una variable más, y nace copiando `real` aunque en la llamada no se vea ningún `=`.',
         },
         {
-          pieza: 'superficial/alturas',
+          pieza: 'superficial',
           texto:
             '`mirar` acaba, `e` muere y devuelve el trozo. A `real` solo la han mirado, y ha perdido sus dos primeras alturas.',
         },
@@ -373,21 +373,21 @@ const lamina: Lamina = {
       titulo: 'Otra estela pide memoria',
       pasos: [
         {
-          pieza: 'superficial/real/y',
+          pieza: 'superficial',
           texto: '`prueba` ya ha muerto y el trozo está devuelto, pero `real` sigue guardando su dirección.',
         },
         {
-          pieza: 'superficial/prueba',
+          pieza: 'superficial',
           texto:
             'Nace `otra`, que no tiene nada que ver con ellas, y pide 24 bytes. glibc le da lo último que le han devuelto de ese tamaño.',
         },
         {
-          pieza: 'superficial/real',
+          pieza: 'superficial',
           texto:
             'Quien lea ahora las alturas de `real` verá las de `otra`, y si escribe un 7 en la primera se lo cambia a las dos.',
         },
         {
-          pieza: 'superficial/real/y',
+          pieza: 'superficial',
           texto:
             'Muere `otra` y devuelve su trozo. Después muere `real`, devuelve el mismo, y es entonces cuando se para el programa.',
         },
@@ -398,16 +398,16 @@ const lamina: Lamina = {
       titulo: 'Copiar cuando no queda memoria',
       pasos: [
         {
-          pieza: 'profunda/prueba',
+          pieza: 'profunda',
           texto:
             'El constructor de copia ya ha copiado el 3 y va a pedir 24 bytes. `prueba` está a medio hacer.',
         },
         {
-          pieza: 'profunda/prueba/alturas',
+          pieza: 'profunda',
           texto: 'No los hay. `new` lanza `std::bad_alloc`, y el constructor no llega a acabar.',
         },
         {
-          pieza: 'profunda/real',
+          pieza: 'profunda',
           texto: '`prueba` no ha llegado a nacer y no hay nada que destruir. A `real` no le ha pasado nada.',
         },
       ],
@@ -417,16 +417,16 @@ const lamina: Lamina = {
       titulo: 'Una referencia en lugar de una copia',
       pasos: [
         {
-          pieza: 'superficial/real',
+          pieza: 'superficial',
           texto:
             'Con `&` no se hace otra estela. `prueba` es un segundo nombre de la que ya hay, y no se ha copiado ni un byte.',
         },
         {
-          pieza: 'superficial/alturas/ultima',
+          pieza: 'superficial',
           texto: 'El 99 que se escribe en `prueba` se escribe en `real`, y esta vez es lo que se ha pedido.',
         },
         {
-          pieza: 'superficial/real',
+          pieza: 'superficial',
           texto:
             'Se acaba el bloque, y con él el segundo nombre. No ha muerto ninguna estela, así que el trozo sigue siendo de `real`.',
         },
@@ -437,21 +437,21 @@ const lamina: Lamina = {
       titulo: 'Con un vector en lugar del puntero',
       pasos: [
         {
-          pieza: 'superficial/real',
+          pieza: 'superficial',
           texto:
             'El único miembro es ahora un `std::vector`, y es él quien guarda la dirección de las alturas.',
         },
         {
-          pieza: 'superficial/prueba',
+          pieza: 'superficial',
           texto:
             'El compilador copia ese miembro como se copian los vectores, y la copia de un vector pide otro trozo y pasa los números.',
         },
         {
-          pieza: 'superficial/alturas/ultima',
+          pieza: 'superficial',
           texto: 'El 99 se queda en la copia, y en la clase no hay escrita ninguna función que copie.',
         },
         {
-          pieza: 'superficial/alturas',
+          pieza: 'superficial',
           texto: 'Con cada estela muere su vector, y cada vector devuelve lo suyo.',
         },
       ],
@@ -461,12 +461,12 @@ const lamina: Lamina = {
       titulo: 'Copiar lo que no se deja',
       pasos: [
         {
-          pieza: 'superficial/prueba',
+          pieza: 'superficial',
           texto:
             'La clase ha prohibido la copia con `= delete`, y la línea que la pide no compila. Sin programa no hay nada que pueda abortar.',
         },
         {
-          pieza: 'superficial/real',
+          pieza: 'superficial',
           texto:
             'A una función que solo quiera mirarla se le pasa por referencia, y entonces `e` es un segundo nombre de `real`.',
         },
@@ -477,15 +477,15 @@ const lamina: Lamina = {
       titulo: 'Copiar un millón de alturas',
       pasos: [
         {
-          pieza: 'profunda/real/alturas',
+          pieza: 'profunda',
           texto: 'En las dos mitades `real` tiene ahora un millón de alturas, que ocupan 8 MB.',
         },
         {
-          pieza: 'profunda/prueba/alturas',
+          pieza: 'profunda',
           texto: 'La copia de verdad pide otros 8 MB y los llena, altura por altura.',
         },
         {
-          pieza: 'superficial/prueba/y',
+          pieza: 'superficial',
           texto: 'La del compilador escribe 16 bytes, los mismos que cuando las alturas eran tres.',
         },
       ],
@@ -495,16 +495,16 @@ const lamina: Lamina = {
       titulo: 'Copiar una estela vacía',
       pasos: [
         {
-          pieza: 'profunda/real',
+          pieza: 'profunda',
           texto:
             'Una estela sin ninguna altura también ha llamado a `new`, y guarda la dirección de un trozo de 0 bytes.',
         },
         {
-          pieza: 'profunda/prueba/alturas',
+          pieza: 'profunda',
           texto: 'Su copia pide otro, también de 0 bytes, y le toca otra dirección.',
         },
         {
-          pieza: 'profunda/real/alturas',
+          pieza: 'profunda',
           texto: 'En ninguno de los dos se podía leer nada, y aun así había que devolverlos.',
         },
       ],
@@ -514,17 +514,17 @@ const lamina: Lamina = {
       titulo: 'Mover en lugar de copiar',
       pasos: [
         {
-          pieza: 'profunda/real',
+          pieza: 'profunda',
           texto:
             '`std::move` avisa de que `real` ya no hace falta, y con eso se elige el constructor de movimiento en lugar del de copia.',
         },
         {
-          pieza: 'profunda/prueba',
+          pieza: 'profunda',
           texto:
             '`prueba` se queda con el trozo, y a `real` le deja un 0 y un puntero nulo. No se ha pedido memoria ni se ha copiado ninguna altura.',
         },
         {
-          pieza: 'profunda/real/alturas',
+          pieza: 'profunda',
           texto:
             'Al final mueren las dos, y el trozo lo devuelve `prueba`. `real` suelta un puntero nulo, que es no soltar nada.',
         },

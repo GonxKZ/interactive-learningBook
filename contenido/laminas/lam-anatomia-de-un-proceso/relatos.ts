@@ -24,8 +24,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La lámina es un programa parado en un instante concreto. `hola` ha llamado a `printf`, `printf` ha vuelto diciendo que todo ha ido bien y en `salida.txt` no hay todavía ni un byte. En algún sitio tiene que estar la palabra, y como no la ha visto nadie más habrá que buscarla dentro del propio programa.',
-          'Un proceso tiene dos mitades. Esta es la suya, donde lee y escribe por su cuenta sin pedir nada. La otra la lleva el núcleo del sistema operativo, que es el programa que reparte la máquina entre todos, y está sobre el oro, al otro lado de [la frontera](frontera).{xv6 §1.1, p. 10}',
+          'La lámina es un programa parado en un instante concreto. `hola` ha llamado a `printf`, `printf` ha vuelto diciendo que todo ha ido bien y en `salida.txt` no hay todavía ni un byte. En algún sitio tiene que estar la palabra, y como no ha salido todavía habrá que buscarla dentro del propio programa.',
+          'Un proceso tiene dos mitades. En esta el programa lee y escribe por su cuenta, sin pedirle nada a nadie. La otra la lleva el núcleo del sistema operativo, que es el programa que reparte la máquina entre todos, y está sobre el oro, al otro lado de [la frontera](frontera).{xv6 §1.1, p. 10}',
         ],
       },
       {
@@ -38,7 +38,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Casi tres megas para escribir cuatro letras',
         parrafos: [
-          'En este instante `hola` tiene apuntados 2776 KiB, y 2128 son de la biblioteca de C, que está casi toda sin usar. Linux da también otro número bastante menor, 1692, porque no cuenta lo mismo. El primero son las direcciones que el programa puede usar y el segundo, las que ya tienen detrás memoria de verdad, que se reparte en páginas de 4096 bytes. [En el montón se ve la diferencia](caso:pedir-mas-memoria), con 136 KiB apuntados y solo 8 gastados.',
+          'En este instante `hola` tiene apuntados 2776 KiB, y 2128 son de la biblioteca de C, de la que aprovecha muy poco. Linux da también otro número bastante menor, 1692, porque no cuenta lo mismo. El primero son las direcciones que el programa puede usar y el segundo, las que ya tienen detrás memoria de verdad, que se reparte en páginas de 4096 bytes. [En el montón se ve la diferencia](caso:pedir-mas-memoria), con 136 KiB apuntados y solo 8 gastados.',
           'Los dos están en `/proc/6/status`, en las líneas `VmSize` y `VmRSS`. Y de los 1692 solo 104 KiB son de `hola` y de nadie más, porque el resto son páginas sacadas de archivos, que se comparten con todos los programas que usan la misma biblioteca.',
         ],
       },
@@ -46,7 +46,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'La memoria se cambia y el proceso sigue',
         parrafos: [
           '[Un momento antes](caso:como-llego-aqui), en este mismo proceso, aquí había una copia de `bash`, el intérprete donde has escrito la orden, y se tiró entera para poner lo de `hola`. Si ahora `hola` pidiera [cargar otro programa](caso:lo-que-tira-exec) se iría lo suyo, con la palabra dentro, y el proceso seguiría siendo el 6.',
-          'Todo empieza en el primer tramo, [las instrucciones](memoria/instrucciones).',
+          'De los cuatro tramos, el que lo pone todo en marcha es el de [las instrucciones](memoria/instrucciones).',
         ],
       },
     ],
@@ -57,7 +57,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'El procesador no sabe leer un archivo. Va a una dirección de la memoria, lee la instrucción que haya y la ejecuta, así que el código de `hola` ha tenido que venir del disco hasta aquí antes de poder hacer nada.',
-          'En la tarjeta están el texto que se va a imprimir y las tres llamadas de `main`. Compilada sin optimizar, `main` son 12 instrucciones que ocupan 45 bytes, y solo tres son llamadas. Las otras nueve colocan los datos donde cada llamada los espera y dejan la pila como estaba.',
+          'En la tarjeta están el texto que se va a imprimir y las tres llamadas de `main`. Compilada sin optimizar, `main` son 12 instrucciones que ocupan 45 bytes. Quitando las llamadas quedan nueve, que colocan los datos donde cada una los espera y dejan la pila como estaba.',
         ],
       },
       {
@@ -69,7 +69,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Aquí no puede escribir nadie',
         parrafos: [
-          'Cambiar la `h` por una `H` parece inocente. `char *p = "hola\\n"; p[0] = \'H\';` compila sin un solo aviso, ni siquiera con `-Wall -Wextra`, y al ejecutarlo el programa se cierra en la segunda instrucción. Estas páginas están marcadas de solo lectura, y el procesador rechaza la escritura.',
+          'Cambiar la `h` por una `H` parece inocente. `char *p = "hola\\n"; p[0] = \'H\';` compila sin un solo aviso, ni siquiera con `-Wall -Wextra`, y al ejecutarlo el programa se cierra en cuanto llega a `p[0]`. Estas páginas están marcadas de solo lectura, y el procesador rechaza la escritura.',
           'La marca sirve también para ahorrar. Si lanzas diez `hola` a la vez, los diez procesos usan las mismas páginas de instrucciones, y se puede porque ninguno las va a cambiar.{unix §5, p. 370}',
         ],
       },
@@ -87,7 +87,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En `hola.c` no hay ningún `malloc`, y sin embargo aquí hay un montón de 136 KiB. Lo ha pedido `printf` la primera vez que se la ha llamado, porque necesitaba dejar la palabra en un sitio que siguiera ahí después de volver.',
+          'En `hola.c` no hay ningún `malloc`, y aun así `hola` tiene un montón de 136 KiB. Lo ha pedido `printf` la primera vez que se la ha llamado, porque necesitaba dejar la palabra en un sitio que siguiera ahí después de volver.',
           'El compilador puede reservar sitio para lo que ya conoce, como el texto `hola`, pero no sabe cuántas líneas tendrá un archivo que todavía no ha visto. Lo que solo se sabe con el programa en marcha se pide en ese momento con `malloc`, y se devuelve con `free`.',
         ],
       },
@@ -107,7 +107,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si el núcleo dice que no',
         parrafos: [
-          'Se puede probar poniéndole a `hola` un límite de memoria tan bajo que `brk` falle, y `printf` no protesta. La biblioteca lleva dentro un búfer de un solo byte para estos apuros. Con él, el archivo acaba con 6 bytes en lugar de 10, que son `hola` y dos saltos de línea, porque las cuatro letras salieron antes de [copiar el proceso](caso:lo-que-copia-fork) y lo único que quedaba en aquel byte era el salto.',
+          'Con un límite de memoria tan bajo que `brk` falle, `printf` no protesta y la palabra sale igual. La biblioteca lleva dentro un búfer de un solo byte para estos apuros. Con él, el archivo acaba con 6 bytes en lugar de 10, que son `hola` y dos saltos de línea, porque las cuatro letras salieron antes de [copiar el proceso](caso:lo-que-copia-fork) y lo único que quedaba en aquel byte era el salto.',
           'De este montón ha salido [el búfer](memoria/monton/bufer), y quien decide cuándo se llena y cuándo se vacía es [la biblioteca](memoria/biblioteca).',
         ],
       },
@@ -124,14 +124,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos viajes en lugar de dos mil',
         parrafos: [
-          '[Mil `printf`](caso:mil-veces) son 5000 bytes y salen en dos viajes al núcleo. En el búfer entran 819 palabras de cinco, que hacen 4095, y queda sitio para la `h` de la siguiente. Se vacía. Faltan los otros cuatro bytes de esa palabra y 180 palabras más, que son 904, y salen cuando el programa acaba.',
+          'Un programa que imprime [la palabra mil veces](caso:mil-veces) tiene que sacar 5000 bytes. En el búfer entran 819 palabras de cinco, que hacen 4095, y queda sitio para la `h` de la siguiente. Entonces se vacía por primera vez. Faltan los otros cuatro bytes de esa palabra y 180 palabras más, que son 904, y salen cuando el programa acaba.',
           'El mismo programa con el búfer quitado hace 2000 viajes, porque la palabra va en uno y el salto de línea en otro.',
         ],
       },
       {
         titulo: 'La pregunta sale aunque no acabe en salto de línea',
         parrafos: [
-          'Cuando la salida es [una terminal](caso:con-la-pantalla), el búfer se vacía en cada salto de línea. Según eso, `printf("¿Cuántos años tienes? ")` seguido de `scanf` tendría que dejarte delante de una pantalla vacía, y la pregunta se ve. La biblioteca vacía también la salida cuando el programa va a ponerse a leer,{c §7.23.3, párr. 3} porque para contestar hay que haberla leído.',
+          'Cuando la salida es [una terminal](caso:con-la-pantalla), el búfer se vacía en cada salto de línea. Según eso, `printf("¿Cuántos años tienes? ")` seguido de `scanf` tendría que dejarte delante de una pantalla vacía, y la pregunta se ve. La biblioteca vacía también la salida cuando el programa va a ponerse a leer,{c §7.23.3, párr. 3} porque para contestar hay que haber leído la pregunta.',
         ],
       },
       {
@@ -149,8 +149,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`hola` llama a tres funciones y lleva puestas unas 2700. Están todas en un archivo, la biblioteca de C, que se coloca entero en la memoria de cada programa que la usa y que en esta máquina son 2 190 608 bytes.',
-          'Se instala con el sistema operativo y está siempre en medio, pero no forma parte de él. Corre en la memoria de `hola` y con sus mismos permisos, de modo que no puede hacer nada que `main` no pudiera hacer por su cuenta. Cuando necesita algo del núcleo, se lo pide como cualquier otro.',
+          '`hola` llama a tres funciones y lleva puestas unas 2700. Están todas en un archivo, la biblioteca de C, que se coloca entero en la memoria de cada programa que la usa y que en esta máquina son 2 190 608 bytes.',
+          'Como viene con el sistema y casi todo pasa por ella, es fácil tomarla por un trozo del núcleo. Corre en la memoria de `hola` y con sus mismos permisos, así que no puede hacer nada que `main` no pudiera hacer por su cuenta, y cuando necesita algo del núcleo se lo tiene que pedir.',
         ],
       },
       {
@@ -169,7 +169,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los errores de `hola` se notan aquí',
         parrafos: [
-          'Sus apuntes están en la misma memoria que los datos del programa, sin nada que los separe. Si pides 24 bytes y escribes 40, los que sobran caen encima de esos apuntes y no se queja nadie. El programa se cierra más tarde, en un `printf` que solo quería su búfer, con el mensaje `malloc(): corrupted top size`. Quien lee eso y se pone a mirar el `printf` está mirando la línea equivocada.',
+          'La biblioteca guarda sus apuntes en la misma memoria que los datos del programa, sin nada que los separe. Si pides 24 bytes y escribes 40, los que sobran caen encima de esos apuntes y no se queja nadie. El programa se cierra más tarde, en un `printf` que solo quería su búfer y no tiene la culpa, con el mensaje `malloc(): corrupted top size`.',
           'Mientras ella trabaja, `main` espera a que vuelva, y eso se apunta en [la pila](memoria/pila). Por dónde va el programa en cada momento lo dicen [los registros](registros).',
         ],
       },
@@ -204,7 +204,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ocho mebibytes y ni una hoja más',
         parrafos: [
-          '[Una función que se llama a sí misma sin parar](caso:la-pila-se-llena) pone hojas hasta llegar al límite, que en Linux son 8 MiB si nadie lo cambia. Cuántas caben depende de lo que ocupen. Con 1000 bytes de variables en cada una son unas 8000. La función más corta que se puede escribir gasta 16 bytes por llamada, y 8 388 608 entre 16 son 524 288, que es casi exactamente lo que aguantó al probarla, 523 575.',
+          '[Una función que se llama a sí misma sin parar](caso:la-pila-se-llena) pone hojas hasta llegar al límite, que en Linux son 8 MiB si nadie lo cambia. Cuántas caben depende de lo que ocupen. Con 1000 bytes de variables en cada una son unas 8000. La función más corta que se puede escribir gasta 16 bytes por llamada, y 8 388 608 entre 16 son 524 288, que es casi exactamente lo que aguantó al probarla, 523 575.',
         ],
       },
     ],
@@ -221,7 +221,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Prestados mientras dure el turno',
         parrafos: [
-          'Hay un solo juego por procesador, y lo usa el programa que esté corriendo. [Cuando le quitan el turno a `hola`](caso:le-quitan-el-turno), el núcleo copia todos sus números en [la ficha](ficha/registros-guardados), pone los del siguiente y, cuando le vuelve a tocar, los deja como estaban. Pueden haber pasado unos milisegundos o [una tarde entera](caso:ctrl-z), y el programa solo podría notarlo mirando el reloj.',
+          'Cada procesador tiene un solo juego de registros, y lo usa el programa que esté corriendo. [Cuando le quitan el turno a `hola`](caso:le-quitan-el-turno), el núcleo copia todos sus números en [la ficha](ficha/registros-guardados), pone los del siguiente y, cuando le vuelve a tocar, los deja como estaban. Pueden haber pasado unos milisegundos o [una tarde entera](caso:ctrl-z), y el programa solo podría notarlo mirando el reloj.',
         ],
       },
       {
@@ -332,7 +332,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Tres veces al otro lado',
         parrafos: [
-          'Se pasa pidiéndolo, con una llamada al sistema. Desde que empezó `main`, `hola` lo ha hecho tres veces, una para [saber qué hay detrás del 1](caso:el-viaje-de-la-palabra) y dos para [conseguir el montón](caso:pedir-mas-memoria). Ninguna de las tres era para escribir la palabra.',
+          'Para pasar hay que pedirlo, con una llamada al sistema. Desde que empezó `main`, `hola` lo ha hecho tres veces, una para [saber qué hay detrás del 1](caso:el-viaje-de-la-palabra) y dos para [conseguir el montón](caso:pedir-mas-memoria). Ninguna de las tres era para escribir la palabra.',
         ],
       },
       {
@@ -383,19 +383,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Se dan por orden. `hola` es el 6 porque el anterior fue el 5, y [su hijo será el 7](caso:lo-que-copia-fork) si nadie crea otro proceso entre medias. En un ordenador con cosas en marcha suele haber alguien, y los números saltan. Tres programas lanzados aquí uno detrás de otro fueron el 1 066 046, el 1 066 061 y el 1 066 072.',
+          'Los números se dan por orden. `hola` es el 6 porque el anterior fue el 5, y [su hijo será el 7](caso:lo-que-copia-fork) si nadie crea otro proceso entre medias. En un ordenador con cosas en marcha suele haber alguien, y los números saltan. Tres programas lanzados aquí uno detrás de otro fueron el 1 066 046, el 1 066 061 y el 1 066 072.',
         ],
       },
       {
         titulo: 'Para hablar de él desde fuera',
         parrafos: [
-          'Otros programas lo nombran así. [`kill -USR1 6`](caso:con-un-manejador) le manda una señal desde otra terminal, y `cat /proc/6/status` enseña lo que el núcleo quiera contar. Saberse el número no da ningún permiso, porque antes de hacer caso el núcleo compara [los dueños](ficha/dueno).',
+          'Otros programas lo nombran con este número. [`kill -USR1 6`](caso:con-un-manejador) le manda una señal desde otra terminal, y `cat /proc/6/status` enseña lo que el núcleo quiera contar. Saberse el número no da ningún permiso, porque antes de hacer caso el núcleo compara [los dueños](ficha/dueno).',
         ],
       },
       {
         titulo: 'El número se vuelve a usar',
         parrafos: [
-          'Cuando el 6 acabe y su [padre](ficha/padre) lo recoja, el número quedará libre, y algún día lo llevará un programa que no tendrá nada que ver. Aquí no pasan de 4 194 304, así que tarda. Pero un programa que apunta un número en un archivo, y semanas después le manda una señal, puede estar cerrando al que no era.',
+          'Cuando el 6 acabe y su [padre](ficha/padre) lo recoja, el número quedará libre, y algún día lo llevará un programa que no tendrá nada que ver. Aquí no pasan de 4 194 304, así que tarda. Pero un programa que apunta un número en un archivo, y semanas después le manda una señal, puede estar cerrando al que no era.',
         ],
       },
     ],
@@ -411,13 +411,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'A quién avisar',
         parrafos: [
-          'El núcleo necesita saberlo para el día en que `hola` termine. Tendrá que despertar a alguien y guardarle el código de salida, y ese alguien solo puede ser el padre, porque `wait` recoge a los hijos de quien la llama y a nadie más.{xv6 §1.1, p. 12} El código espera en [la ficha](ficha), con [el estado](ficha/estado) en `Z`.',
+          'El núcleo necesita saber quién es para el día en que `hola` termine. Tendrá que despertar a alguien y guardarle el código de salida, y ese alguien solo puede ser el padre, porque `wait` recoge a los hijos de quien la llama y a nadie más.{xv6 §1.1, p. 12} El código espera en [la ficha](ficha), con [el estado](ficha/estado) en `Z`.',
         ],
       },
       {
-        titulo: 'Si el padre se va antes',
+        titulo: 'Otro padre para el que se queda solo',
         parrafos: [
-          '[El núcleo escribe aquí otro número](caso:se-queda-sin-padre), el 1 si ningún otro se ha ofrecido. El 1 está siempre en marcha y llama a `wait` una y otra vez.{xv6 §9.4, p. 85} Sin ese cambio, la ficha del hijo se quedaría ocupando sitio al terminar, a la espera de alguien que ya no existe.',
+          'Si es el padre el que acaba primero, [el núcleo escribe aquí otro número](caso:se-queda-sin-padre), el 1 si ningún otro se ha ofrecido. El 1 está siempre en marcha y llama a `wait` una y otra vez.{xv6 §9.4, p. 85} Sin ese cambio, la ficha del hijo se quedaría ocupando sitio al terminar, a la espera de alguien que ya no existe.',
         ],
       },
       {
@@ -433,13 +433,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Una letra, que mira sobre todo el planificador, la parte del núcleo que reparte los turnos. Solo elige entre los que están en `R`, y en los demás ni se fija.',
+          'Es una letra, y quien más la mira es el planificador, la parte del núcleo que reparte los turnos. Solo elige entre los que están en `R`, y en los demás ni se fija.',
         ],
       },
       {
         titulo: 'Quién cambia la letra',
         parrafos: [
-          'A veces el propio programa, sin pretenderlo. [`hola` llama a `wait`](caso:esperar-al-hijo), el hijo no ha acabado y el núcleo lo pasa a `S`. De ahí no puede salir solo, porque no está ejecutando nada, y lo saca lo que estaba esperando, que aquí es el final del 7.',
+          'A veces la cambia el propio programa, sin pretenderlo. [`hola` llama a `wait`](caso:esperar-al-hijo), el hijo no ha acabado y el núcleo lo pasa a `S`. De ahí no puede salir solo, porque no está ejecutando nada, y lo saca lo que estaba esperando, que aquí es el final del 7.',
           'La `T` la ponen otros, por ejemplo [quien pulsa Control-Z](caso:ctrl-z), y la `Z` es la última, la del que ha terminado y no ha recogido nadie.{estado «State»}',
         ],
       },
@@ -476,13 +476,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La memoria no hay que guardarla',
         parrafos: [
-          'Los registros ocupan unos miles de bytes como mucho, y la memoria de `hola`, 2776 KiB. Copiarla en cada cambio de turno sería imposible de pagar, y no hace falta, porque se queda donde está y lo que se cambia son [las tablas](ficha/tablas).',
+          'Los registros ocupan unos miles de bytes como mucho, y la memoria de `hola`, 2776 KiB. Copiarla a otro sitio en cada cambio de turno y traerla de vuelta en el siguiente sería un trabajo enorme, y no hace falta, porque se queda donde está y lo que se cambia son [las tablas](ficha/tablas).',
         ],
       },
       {
         titulo: 'Hay otra copia que sí está a su alcance',
         parrafos: [
-          'Con [una señal](caso:con-un-manejador) se hace una parecida, pero en [la pila](memoria/pila) del programa. Allí la puede leer y hasta cambiar, y cuando la función del aviso acaba, el núcleo pone en el procesador lo que encuentre.',
+          'Cuando llega [una señal](caso:con-un-manejador) se hace otra copia parecida, y esa se deja en [la pila](memoria/pila) del programa. Allí `hola` la puede leer y hasta cambiar, y cuando la función del aviso acaba, el núcleo pone en el procesador lo que encuentre.',
         ],
       },
     ],
@@ -493,13 +493,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Las direcciones que usa `hola` no dicen en qué sitio de los chips está cada cosa. Eso lo dicen estas tablas, que tienen una línea por cada página de 4096 bytes con el número de la página de memoria que le ha tocado.',
-          'Pon que su página 100 está en la 7. La dirección 409 605 es 100 × 4096 + 5, es decir, el byte 5 de la página 100, y acaba en 7 × 4096 + 5, que es la 28 677. Esa cuenta la hace el procesador en cada acceso. El núcleo solo rellena las líneas.',
+          'Pon que su página 100 está en la 7. La dirección 409 605 es 100 × 4096 + 5, es decir, el byte 5 de la página 100, y acaba en 7 × 4096 + 5, que es la 28 677. Esa cuenta la hace el procesador en cada acceso. El núcleo solo rellena las líneas.',
         ],
       },
       {
         titulo: 'Cambiar de proceso es cambiar de tablas',
         parrafos: [
-          'El procesador sabe cuáles tiene que usar porque su dirección está en un registro que solo puede tocar el núcleo. [Al darle el turno a otro](caso:le-quitan-el-turno) se cambia ese registro, y con eso la misma dirección lleva a la memoria del otro sin haber copiado nada.',
+          'El procesador sabe qué tablas tiene que usar porque su dirección está en un registro que solo puede tocar el núcleo. [Al darle el turno a otro](caso:le-quitan-el-turno) se cambia ese registro, y con eso la misma dirección lleva a la memoria del otro sin haber copiado nada.',
         ],
       },
       {
@@ -511,7 +511,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: '52 KiB en vez de 256 GiB',
         parrafos: [
-          'En x86-64 un programa puede usar 128 TiB de direcciones, que son 34 359 738 368 páginas. Con 8 bytes por línea harían falta 256 GiB de tablas, más memoria de la que tiene casi cualquier ordenador, y por eso se guardan en forma de árbol, donde lo vacío no ocupa. Las de `hola` son 52 KiB.',
+          'En x86-64 un programa puede usar 128 TiB de direcciones, que son 34 359 738 368 páginas. Con 8 bytes por línea harían falta 256 GiB de tablas, más memoria de la que tiene casi cualquier ordenador, y por eso se guardan en forma de árbol, donde lo vacío no ocupa. Las de `hola` son 52 KiB.',
           'Las tarjetas de hasta aquí cambian cuando `hola` pide algo o pierde el turno. [Las señales](ficha/senales) llegan de fuera.',
         ],
       },
@@ -535,7 +535,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos números para un solo programa',
         parrafos: [
-          'En la ficha van dos, el de quien lo ha lanzado y el que se usa para comparar.{estado «Uid, Gid»} Casi siempre son iguales. En [`passwd`](caso:abrir-lo-de-otro), el programa con el que se cambia la contraseña, el primero es el tuyo y el segundo es 0, porque tiene que escribir en un archivo que tú no puedes ni leer. El primero le hace falta para no dejarte cambiar la de otro.',
+          'En la ficha hay dos números de dueño, el de quien ha lanzado el programa y el que se usa para comparar.{estado «Uid, Gid»} Casi siempre son iguales. En [`passwd`](caso:abrir-lo-de-otro), el programa con el que se cambia la contraseña, el primero es el tuyo y el segundo es 0, porque tiene que escribir en un archivo que tú no puedes ni leer. El primero le hace falta para no dejarte cambiar la de otro.',
           'Junto a esto va otra manera de poner freno, que es [cuánto puede gastar](ficha/limites).',
         ],
       },
@@ -580,9 +580,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Qué hacer con cada una',
+        titulo: 'El programa puede pedir otra cosa',
         parrafos: [
-          'La ficha lo tiene apuntado también. Si el programa no ha dicho nada vale lo que venga de serie, que para la 2 es acabar y para la 20, [quedarse parado](caso:ctrl-z). Puede pedir que no se le haga caso, o dejar preparada [una función suya](caso:con-un-manejador) para que se ejecute cuando llegue.{senales «Signal dispositions»}',
+          'La ficha guarda también qué hacer cuando llegue cada una. Si el programa no ha dicho nada vale lo que venga de serie, que para la 2 es acabar y para la 20, [quedarse parado](caso:ctrl-z). Con casi todas puede pedir que no se le haga caso, o dejar preparada [una función suya](caso:con-un-manejador) para que se ejecute cuando llegue. Las dos que no lo admiten son la 9 y la 19.{senales «Signal dispositions» y «Standard signals»}',
         ],
       },
       {
@@ -725,19 +725,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Delante hay una persona',
         parrafos: [
-          '[La biblioteca lo tiene en cuenta](caso:con-la-pantalla) y enseña cada línea en cuanto está completa. También se nota al leer. Lo que tecleas se queda en el núcleo hasta que pulsas Intro, y por eso puedes borrar antes de que el programa vea nada.{xv6 §6.1, p. 57}',
+          'Al otro lado de un archivo no espera nadie, y al otro lado de la terminal estás tú. [La biblioteca lo tiene en cuenta](caso:con-la-pantalla) y enseña cada línea en cuanto está completa. También se nota al leer. Lo que tecleas se queda en el núcleo hasta que pulsas Intro, y por eso puedes borrar antes de que el programa vea nada.{xv6 §6.1, p. 57}',
         ],
       },
       {
         titulo: 'A `hola` no le llega ningún Control-C',
         parrafos: [
-          '[Esa tecla](caso:ctrl-c) y [Control-Z](caso:ctrl-z) no se guardan con las demás. El núcleo las reconoce y, en vez de dárselas al programa, manda [una señal](ficha/senales) a los procesos que estén usando la terminal en ese momento.{senales «Standard signals»} Por eso funcionan con un programa que no lee nunca el teclado, y si lo que has lanzado es `ls | wc`, les llega a los dos.',
+          '[Control-C](caso:ctrl-c) y [Control-Z](caso:ctrl-z) no se guardan con las demás teclas. El núcleo las reconoce y, en vez de dárselas al programa, manda [una señal](ficha/senales) a los procesos que estén usando la terminal en ese momento.{senales «Standard signals»} Por eso funcionan con un programa que no lee nunca el teclado, y si lo que has lanzado es `ls | wc`, les llega a los dos.',
         ],
       },
       {
         titulo: 'Si cierras la ventana',
         parrafos: [
-          'La terminal deja de existir, y a los programas que quedaran en ella les llega otra señal, la 1, `SIGHUP`, que de serie los cierra.{senales «Standard signals»}',
+          'Con la ventana desaparece la terminal, y a los programas que quedaran en ella les llega otra señal, la 1, `SIGHUP`, que de serie los cierra.{senales «Standard signals»}',
           'La fila 1 lleva a otro sitio, [a `salida.txt`](archivo-abierto).',
         ],
       },
@@ -755,7 +755,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una para los dos o una para cada uno',
         parrafos: [
-          '[`fork` no la copia](caso:lo-que-copia-fork). Las filas de los dos procesos llevan a esta, y la posición es de ambos.{fork «DESCRIPTION»} [Si el hijo abre el archivo por su cuenta](caso:cada-uno-abre) hay dos fichas con dos posiciones, las dos en el 0, y lo que escribe el segundo tapa lo del primero.',
+          '[`fork` no copia esta ficha](caso:lo-que-copia-fork). Las filas de los dos procesos llevan a ella, y la posición es de ambos.{fork «DESCRIPTION»} [Si el hijo abre el archivo por su cuenta](caso:cada-uno-abre) hay dos fichas con dos posiciones, las dos en el 0, y lo que escribe el segundo tapa lo del primero.',
         ],
       },
       {
@@ -779,7 +779,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El próximo byte se puede elegir',
         parrafos: [
-          'Con `lseek` un programa pone aquí el número que quiera. Si lo lleva al 1 000 000 en un archivo vacío y escribe un byte, el archivo pasa a medir 1 000 001 bytes. Al leer lo de en medio salen ceros, aunque en el disco solo se hayan gastado 4096 bytes.{tlpi §4.7, p. 83}',
+          'Con `lseek` un programa pone aquí el número que quiera. Si lo lleva al 1 000 000 en un archivo vacío y escribe un byte, el archivo pasa a medir 1 000 001 bytes. Al leer lo de en medio salen ceros, aunque en el disco solo se hayan gastado 4096 bytes.{tlpi §4.7, p. 83}',
         ],
       },
       {
@@ -881,15 +881,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Con la pantalla se copia lo mismo',
+        titulo: 'Una copia que no se nota',
         parrafos: [
-          'Y [no se nota](caso:con-la-pantalla). El búfer ya se había vaciado en el salto de línea, así que el hijo recibe uno sin nada pendiente.',
+          'Cuando la salida es la terminal, `fork` copia el búfer igual que aquí. Pero ya se había vaciado en el salto de línea, y [el hijo recibe uno sin nada pendiente](caso:con-la-pantalla).',
         ],
       },
       {
-        titulo: 'Si fuera la misma para los dos',
+        titulo: 'Lo que pasaría sin copiarla',
         parrafos: [
-          'El primero en acabar vaciaría el único búfer que hay, al otro no le quedaría nada y saldría una línea. También podría cualquiera de los dos cambiarle las variables al otro en mitad de una cuenta.',
+          'Con una sola memoria para los dos, el primero en acabar vaciaría el único búfer que hay, al otro no le quedaría nada y saldría una línea. También podría cualquiera de los dos cambiarle las variables al otro en mitad de una cuenta.',
           'Lo que sí comparten está al final de [los hilos de su tabla](hijo/descriptores).',
         ],
       },

@@ -67,7 +67,7 @@ export const estadoDelPaso = pasosDe<Estado>({
   ],
   p0847: [
     { carpeta: elObjeto(0, 'origen', 'X& this'), edicion: 'C++23', mira: ['papel/version'] },
-    { carpeta: elObjeto(0, 'ewg', 'this Self&&'), edicion: 'C++23', por: 'directa', mira: ['diseno/ewg'] },
+    { carpeta: elObjeto(0, 'ewg', 'this X&'), edicion: 'C++23', por: 'directa', mira: ['diseno/ewg'] },
     { carpeta: elObjeto(1, 'origen', '4 formas'), edicion: 'C++23', mira: ['papel'] },
     {
       carpeta: elObjeto(2, 'estudio'),

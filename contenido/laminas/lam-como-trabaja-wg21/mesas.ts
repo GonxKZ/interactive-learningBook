@@ -62,7 +62,7 @@ const ALTO = 0.3;
 const HUELLA = 0.04;
 /** La letra más pequeña que se lee en un teléfono, y la de la carpeta, que se lee con la lámina entera. */
 const CUERPO = 1.25;
-const GRANDE = 1.45;
+const GRANDE = 1.47;
 /** La cámara se acerca hasta que se lee el rótulo. Si fuera mayor, los nombres de las mesas se quedarían por debajo. */
 const DE_ROTULO = 1.55;
 /** Lo de atrás se ve más pequeño, así que lleva la letra algo mayor, y todos los nombres se leen a la vez. */

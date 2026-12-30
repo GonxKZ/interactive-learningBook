@@ -110,6 +110,8 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'El primer filtro. Se discute si la idea merece la pena y cómo debería usarse.',
       porQue: 'Escribir el texto exacto de algo que nadie quiere sería perder el tiempo.',
+      sinElla:
+        'Los grupos que repasan el texto tendrían que mirar palabra por palabra también lo que nadie quiere.',
       cita: { recurso: HOPL4, lugar: 'p. 19' },
     },
     {

@@ -219,8 +219,9 @@ export const losAbiertos = ({ abierto, otro }: Estado): readonly Solido[] => [
 
 /* ---- El archivo ---- */
 
-const DEL_ARCHIVO = { z: 10.35, ancho: 9, fondo: 4.1, alto: 0.3 } as const;
-const LINEAS = [10.38, 11.72] as const;
+const DEL_ARCHIVO = { z: 10.45, ancho: 9, fondo: 4.3, alto: 0.3 } as const;
+/** Las dos quedan lejos del nombre: en el teléfono se mira desde más abajo, y las letras de la primera lo taparían. */
+const LINEAS = [10.68, 11.96] as const;
 /** Dónde cae cada letra en el archivo. */
 export const enElArchivo = (linea: 0 | 1, letra: number): V3 => [
   COLUMNA[0] - 3.55 + letra * 1.32,
@@ -244,8 +245,8 @@ export function elArchivo({ archivo }: Estado): readonly Solido[] {
         {
           tono: 0.1,
           impresos: [
-            codigo(SALIDA, 1.1, [-1.95, -1.48]),
-            codigo(enBytes, paraQueQuepa(enBytes, 3.3, 1.1), [2.65, -1.48]),
+            codigo(SALIDA, 1.1, [-1.95, -1.58]),
+            codigo(enBytes, paraQueQuepa(enBytes, 3.3, 1.1), [2.65, -1.58]),
             ...renglones.flatMap((texto, i) =>
               texto === ''
                 ? []
@@ -275,7 +276,7 @@ export function elArchivo({ archivo }: Estado): readonly Solido[] {
 
 /** El renglón del archivo en el que caerá el próximo byte. Con dos escritos, el de debajo, que aún no existe. */
 export function dondeCae(posicion: number): V3 {
-  const z = { 0: LINEAS[0], 10: 12.8 }[posicion] ?? LINEAS[1];
+  const z = { 0: LINEAS[0], 10: 12.95 }[posicion] ?? LINEAS[1];
   return [COLUMNA[0] - 4.25, DEL_ARCHIVO.alto + 0.25, z];
 }
 

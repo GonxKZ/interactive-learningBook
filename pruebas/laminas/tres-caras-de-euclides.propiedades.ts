@@ -125,7 +125,7 @@ describe('la cuenta con los números que ponga quien lee', () => {
       fc.property(pareja, ([a, b]) => {
         const lleva = new Map<string, number>();
         for (const { memoria } of estados(a, b)) {
-          const fichas = Object.values(memoria).flatMap((una) => una ?? []);
+          const fichas = [memoria.a, memoria.b, memoria.resto].flatMap((una) => una ?? []);
           expect(new Set(fichas.map(({ ficha }) => ficha)).size).toBe(fichas.length);
           for (const { ficha, vale } of fichas) {
             expect(lleva.get(ficha) ?? vale).toBe(vale);

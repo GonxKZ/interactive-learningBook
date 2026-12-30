@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { CASOS, contar, restosDe } from '#contenido/laminas/lam-tres-caras-de-euclides/casos.ts';
 import type { Estado } from '#contenido/laminas/lam-tres-caras-de-euclides/casos.ts';
 import lamina from '#contenido/laminas/lam-tres-caras-de-euclides/lamina.ts';
@@ -88,16 +89,14 @@ describe('el dibujo', () => {
 
 /** Lo que escribió cada programa al ejecutarlo de verdad, por el nombre de su paso. */
 const grabado = new Map(
-  (
-    JSON.parse(readFileSync('ejemplos/que-es-calcular/euclides-cambiado/resultados.json', 'utf8')) as {
-      readonly pasos: readonly {
-        readonly id: string;
-        readonly salida: string;
-        readonly errores: string;
-        readonly senal: string | null;
-      }[];
-    }
-  ).pasos.map((paso) => [paso.id, paso]),
+  z
+    .object({
+      pasos: z.array(
+        z.object({ id: z.string(), salida: z.string(), errores: z.string(), senal: z.string().nullable() }),
+      ),
+    })
+    .parse(JSON.parse(readFileSync('ejemplos/que-es-calcular/euclides-cambiado/resultados.json', 'utf8')))
+    .pasos.map((paso) => [paso.id, paso]),
 );
 
 describe('lo que se ve hacer al programa es lo que hizo al ejecutarlo', () => {

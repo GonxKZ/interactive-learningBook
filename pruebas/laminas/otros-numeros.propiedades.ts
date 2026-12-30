@@ -87,7 +87,7 @@ test.each(conHuecos)(
       fc.property(cualesquiera(entradas), (con) => {
         expect(queFalla(con)).toEqual([]);
       }),
-      { numRuns: 100, interruptAfterTimeLimit: 200_000 },
+      { numRuns: 100, plugins: [fc.interruptAfterTimeLimit(200_000)] },
     );
   },
 );

@@ -450,7 +450,10 @@ describe('lo que falta para poder contar con otros números', () => {
     expect(defectos(quienCuenta, otraCosa)).toContain(
       'En «sube», `CONTAR` con los números del libro no dice lo mismo que `lamina.ts`',
     );
-    const estadoDelPaso = (cual: string, paso: number) => suPaso([0, 5], suRecorrido(['sube'], cual) && paso);
+    const estadoDelPaso = (cual: string, paso: number): number => {
+      suRecorrido(['sube'], cual);
+      return suPaso([0, 5], paso);
+    };
     expect(defectos({ ...quienCuenta, estadoDelPaso }, conEntradas)).toContain(
       'En «sube», `CONTAR` con los números del libro no dibuja lo mismo que `estadoDelPaso`',
     );

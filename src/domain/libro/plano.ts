@@ -348,7 +348,7 @@ export function planoDe(
           : { ...deTodo, distancia: Math.max(enSuPapel.distancia, deTodo.distancia / (1 - PASO_ADELANTE)) };
       const conElla = (paso?.aLaVista ?? []).flatMap((una) => {
         const suya = dondeEsta(una, como, suyos);
-        return suya === null || suya.nivel !== hallada.nivel ? [] : [suya];
+        return suya?.nivel === hallada.nivel ? [suya] : [];
       });
       const aLaVez = [...hallada.puntos, ...conElla.flatMap(({ puntos }) => puntos)];
       const deTodas = encuadrar(aLaVez, enSuPapel, papel, PIEZA[tamano]) ?? entera;

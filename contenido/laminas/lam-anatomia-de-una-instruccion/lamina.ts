@@ -583,7 +583,7 @@ const lamina: Lamina = {
         {
           pieza: 'marca',
           texto:
-            'El primer byte empieza por `0100`. Eso no es ninguna orden, es un prefijo que cambia lo que diga la que viene detrás.',
+            'El primer byte empieza por `0100`, así que es un prefijo. No ordena nada por su cuenta, y cambia lo que diga la orden que viene detrás.',
         },
         { pieza: 'w', texto: 'W vale 1, así que la cuenta va a ser de 64 bits.' },
         {

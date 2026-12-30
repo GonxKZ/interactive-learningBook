@@ -371,7 +371,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La elige el compilador',
         parrafos: [
-          'Hay cuatro, por 1, por 2, por 4 y por 8, que es lo que miden un `char`, un `short`, un `int` y un `long` en este ordenador. Al compilar `v[i]` se pone la del tipo de `v`. El procesador no sabe qué hay en la lista, y [con una escala que no es la suya](caso:otra-escala) lee otro número, o un trozo de dos, y no da ningún error.',
+          'Hay cuatro escalas, por 1, por 2, por 4 y por 8, que es lo que miden un `char`, un `short`, un `int` y un `long` en este ordenador. Al compilar `v[i]` se pone la del tipo de `v`. El procesador no sabe qué hay en la lista, y [con una escala que no es la suya](caso:otra-escala) lee otro número, o un trozo de dos, y no da ningún error.',
         ],
       },
       {
@@ -496,7 +496,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El viaje largo',
         parrafos: [
-          'De los dos sumandos, el 12 ya está dentro del procesador y al 9 hay que ir a buscarlo. Es lo que más tarda de toda la instrucción, y cuánto más se cuenta en «El muro de memoria».',
+          'De los dos sumandos, el 12 ya está dentro del procesador y al 9 hay que ir a buscarlo. Es lo que más tarda de toda la instrucción, y en «El muro de memoria» se ve cuánto puede llegar a tardar.',
         ],
       },
       {
@@ -587,7 +587,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Guardar apretado',
         parrafos: [
-          'Un millón de edades ocupa ocho megabytes si cada una lleva ocho bytes, y uno si lleva un solo byte, que para una edad sobra. Por eso conviene tener cada número en el tamaño más pequeño que valga y ensancharlo al traerlo, porque las sumas entre estos registros son siempre de 32 o de 64 bits.',
+          'Un millón de edades ocupa ocho megabytes si cada una lleva ocho bytes, y uno si lleva un solo byte, que para una edad sobra. En la memoria conviene tenerlas así y ensancharlas al traerlas, porque las sumas entre estos registros son siempre de 32 o de 64 bits.',
         ],
       },
     ],
@@ -597,7 +597,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Está partido. Son seis bits seguidos, `111000`, y uno suelto más a la derecha, el 21. Dicen que la instrucción va a la memoria y que lleva dentro un número de nueve bits para [mover el puntero](a-modo). Hasta que no se sabe eso, los 25 que quedan no quieren decir nada, porque en una suma están repartidos de otra forma.',
+          'En AArch64, el código de operación está partido. Son seis bits seguidos, `111000`, y uno suelto más a la derecha, el 21. Dicen que la instrucción va a la memoria y que lleva dentro un número de nueve bits para [mover el puntero](a-modo). Hasta que no se sabe eso, los 25 que quedan no quieren decir nada, porque en una suma están repartidos de otra forma.',
         ],
       },
       {
@@ -835,7 +835,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los ocho que caben',
         parrafos: [
-          'Van de `x8` a `x15`, que son `s0`, `s1` y de `a0` a `a5`. No están ahí por suerte. Se cambió qué registro sirve para cada cosa hasta que los más usados cayeron en esos números.{riscv §7.1.1, p. 158} Entre ellos están los seis primeros argumentos de una función, que es donde llega un puntero cuando se le pasa a otra.',
+          'Los registros que se pueden nombrar van de `x8` a `x15`, que son `s0`, `s1` y de `a0` a `a5`. No están ahí por suerte. Se cambió qué registro sirve para cada cosa hasta que los más usados cayeron en esos números.{riscv §7.1.1, p. 158} Entre ellos están los seis primeros argumentos de una función, que es donde llega un puntero cuando se le pasa a otra.',
         ],
       },
       {
@@ -885,7 +885,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Se escriben los últimos y llegan los primeros, porque en la memoria va delante el byte que menos pesa. Si son `11`, la instrucción mide cuatro bytes, y [con cualquier otra cosa](caso:cuanto-mide), dos.{riscv §1.5, pp. 23 y 24} El procesador ya sabe dónde empieza la siguiente, y todavía no tiene ni idea de lo que hace esta.',
+          'Estos dos bits se escriben los últimos y llegan los primeros, porque en la memoria va delante el byte que menos pesa. Si son `11`, la instrucción mide cuatro bytes, y [con cualquier otra cosa](caso:cuanto-mide), dos.{riscv §1.5, pp. 23 y 24} El procesador ya sabe dónde empieza la siguiente, y todavía no tiene ni idea de lo que hace esta.',
         ],
       },
       {

@@ -26,7 +26,11 @@ En las otras dos filas se compila un solo archivo. Son la misma clase escrita co
 
 Casi todos se explican por lo que evitan, y lo que cuestan se dice de pasada, aunque es fácil de contar. Cada uno deja unos bytes en la memoria, obliga a seguir unas cuantas direcciones y pide memoria más o menos veces.
 
+Aquí hay nueve objetos, seis de C++ y tres de Rust, hechos con ladrillos en los que cada tetón es un byte. Con ellos se puede hacer lo mismo que con cualquier objeto, que es usarlo, copiarlo, moverlo, guardarlo para luego u olvidarse de él, y ver qué cambia en la memoria. A varios les sienta mal que los traten como a un número corriente. Busca cuáles son y qué tienen todos en común.
+
 <Lamina id="lam-idiomas-en-memoria" recorrido="una-chispa-por-dentro" />
+
+Los que dan problemas guardan la dirección de algo que puede desaparecer antes que ellos. La chispa copiada se queda con la de un bloque que ya se ha borrado, y la división, con las de dos cuentas que han muerto en el punto y coma. En cambio, lo que el compilador sabe de antemano, como el estado del pin, no ocupa nada, y ahí no hay ninguna dirección que se pueda quedar vieja. A partir de aquí van uno por uno, con el código delante, y el primero es el truco de las otras dos filas de la tabla.
 
 ## Un miembro privado también se ve desde fuera
 
@@ -443,7 +447,7 @@ La <T id="guarda-de-ambito">guarda de ámbito</T> de <C id="raii">Liberar al sal
 
 <Salida ejemplo="idiomas-de-cpp-y-rust/guarda" paso="ocupa" />
 
-`scope_exit` lleva un `bool`, y con el relleno son 8 bytes. `scope_fail` lleva además un entero, el número de excepciones que había en marcha cuando nació, y cabe en el mismo hueco <F id="07-paper-2019-sommerlad-p0052r10-scope-guard" en="§7.5.2, pp. 15 a 17" />. Todo está en la pila. Si en vez de una plantilla se usa una clase corriente con un `std::function` dentro, <Epi c="implementacion">en la biblioteca de GCC ocupa siempre 32, y en cuanto lo capturado pasa de 16 bytes hay que pedir memoria</Epi>. Es una petición que puede fallar, hecha precisamente para tratar un fallo.
+`scope_exit` lleva un `bool`, y con el relleno son 8 bytes. `scope_fail` necesita saber cuántas excepciones había en marcha cuando nació, y ese entero cabe en el mismo hueco <F id="07-paper-2019-sommerlad-p0052r10-scope-guard" en="§7.5.2, pp. 15 a 17" />. Todo está en la pila. Si en vez de una plantilla se usa una clase corriente con un `std::function` dentro, <Epi c="implementacion">en la biblioteca de GCC ocupa siempre 32, y en cuanto lo capturado pasa de 16 bytes hay que pedir memoria</Epi>. Es una petición que puede fallar, hecha precisamente para tratar un fallo.
 
 El camino en el que no falla nada es el que se recorre casi siempre. Aquí hay tres maneras de llevar la cuenta de los archivos abiertos:
 

@@ -1,0 +1,20 @@
+{
+  "id": "traits-y-sfinae/consultas-del-instrumento",
+  "titulo": "Ocho preguntas a cincuenta y seis tipos",
+  "archivos": ["consultas.cpp"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra consultas.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "int const&: 00100001" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra consultas.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "int const&: 00100001" } }
+    }
+  ],
+  "determinista": true
+}

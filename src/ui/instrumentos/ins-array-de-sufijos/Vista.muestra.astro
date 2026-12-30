@@ -1,0 +1,12 @@
+---
+/** Las escenas del array de sufijos, cada una como sale en el capítulo. */
+import { mesaDeLosFinales } from '#dominio/instrumentos/ins-array-de-sufijos/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-finales">
+  <h2 id="muestra-finales">Todos los finales, en orden</h2>
+  {mesaDeLosFinales.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLosFinales.ficha.id} escena={id} />
+  ))}
+</section>

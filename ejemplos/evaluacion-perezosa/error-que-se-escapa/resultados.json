@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/error-que-se-escapa",
+  "huella": "cccb92e5625b3f220fc6215aec64aaa9de5c162c49e5b0792234e05b80cd1b79",
+  "huellas": {
+    "manifiesto": "69bb8a227da3fdc121d4565eb722faee49aa73a1b062e25f3a9fb2c9da3a4779",
+    "archivos": [
+      {
+        "nombre": "numeros.py",
+        "huella": "8858c02858b89cbed765cf7edeac7764625c850c917397323f832b8e26abf930"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:51:58.958Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 numeros.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Traceback (most recent call last):\n  File \"numeros.py\", line 7, in <module>\n    print(list(numeros([\"3\", \"cuatro\"])))\n          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"numeros.py\", line 3, in <genexpr>\n    return (int(texto) for texto in textos)\n            ~~~^^^^^^^\nValueError: invalid literal for int() with base 10: 'cuatro'\n"
+    }
+  ]
+}

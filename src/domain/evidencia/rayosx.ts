@@ -3,6 +3,7 @@
  * código que señalan las notas. Lo que depende de las capas generadas se mira al leer `capas.json`.
  */
 import { esNombreEstable } from '../compartido/identificadores.ts';
+import { ARQUITECTURAS } from './evidencia.ts';
 import type { CapaGenerable, CapaGeneradaPedida, ManifiestoDeRayosX } from './evidencia.ts';
 import { analizarRegiones } from './region.ts';
 import { buscarTrozo, describirHallazgo } from './trozo.ts';
@@ -57,10 +58,15 @@ const SEGUN_ARQUITECTURA: ReadonlySet<CapaGenerable> = new Set([
   'codigo-maquina',
   'disposicion',
 ]);
+/** Lo que se compila para una GPU. */
+const DE_GPU: ReadonlySet<CapaGenerable> = new Set(['ptx', 'sass']);
 
 /** Qué se genera y con cuánta depuración lo decide la clase de la capa. */
 const LAS_PONE_LA_HERRAMIENTA =
   /^(?:-[cdSEo]|-g.*|-emit-llvm|--emit.*|(?:-C)?debuginfo=.*|-Xjcov|--target=.*|--target|-target|-fsyntax-only)$/u;
+/** Lo mismo en nvcc: qué escribe, para qué GPU, con qué líneas y con cuánta depuración. */
+const LAS_PONE_EN_CUDA =
+  /^(?:--?(?:ptx|cubin|fatbin|lineinfo|li|arch|gencode|keep)(?:=.*)?|--(?:generate-line-info|gpu-architecture|gpu-code|generate-code|device-debug)(?:=.*)?|-G)$/u;
 
 /** El procesador de quien genera, que no es el de quien lee. */
 const DE_ESTA_MAQUINA = /^-m(?:arch|tune|cpu)=native$/u;
@@ -118,9 +124,10 @@ function defectosDeLasCapas(manifiesto: ManifiestoDeRayosX, lenguaje: LenguajeDe
         `la capa «${capa.id}» pide GCC para ${String(capa.arquitectura)}, y solo Clang sabe compilar para otra arquitectura: quita «compilador»`,
       );
     }
+    const enGpu = DE_GPU.has(capa.genera);
     const propias = (capa.opciones ?? '')
       .split(/\s+/u)
-      .filter((opcion) => LAS_PONE_LA_HERRAMIENTA.test(opcion));
+      .filter((opcion) => LAS_PONE_LA_HERRAMIENTA.test(opcion) || (enGpu && LAS_PONE_EN_CUDA.test(opcion)));
     if (propias.length > 0) {
       defectos.push(
         `la capa «${capa.id}» pasa ${enumerar(propias, 'y')}, y eso lo decide la herramienta según la capa: quítalo de «opciones»`,
@@ -143,9 +150,20 @@ function defectosDeLasCapas(manifiesto: ManifiestoDeRayosX, lenguaje: LenguajeDe
         `la capa «${capa.id}» pide las fichas «dbg», que son las de la depuración, y con tus opciones no están: quítala de «fichas»`,
       );
     }
-    if (capa.arquitectura !== undefined && !SEGUN_ARQUITECTURA.has(capa.genera)) {
+    if (enGpu) {
+      if (capa.arquitectura?.startsWith('sm_') !== true) {
+        const dicha = capa.arquitectura === undefined ? 'no dice para cuál' : `dice «${capa.arquitectura}»`;
+        defectos.push(
+          `la capa «${capa.id}» pide «${capa.genera}», que cambia de una GPU a otra, y ${dicha}: pon en «arquitectura» una como «sm_89»`,
+        );
+      }
+    } else if (capa.arquitectura !== undefined && !SEGUN_ARQUITECTURA.has(capa.genera)) {
       defectos.push(
         `la capa «${capa.id}» pide «${capa.genera}», que no depende de la arquitectura: quita «arquitectura»`,
+      );
+    } else if (capa.arquitectura?.startsWith('sm_') === true) {
+      defectos.push(
+        `la capa «${capa.id}» pide «${capa.genera}» para ${capa.arquitectura}, que es una GPU: elige ${enumerar(ARQUITECTURAS, 'o')}`,
       );
     }
   }

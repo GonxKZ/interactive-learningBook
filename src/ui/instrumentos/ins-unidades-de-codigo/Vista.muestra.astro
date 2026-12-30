@@ -1,0 +1,12 @@
+---
+/** La escena de los tres lenguajes, como sale en el capítulo. */
+import { mesaDeLasUnidades } from '#dominio/instrumentos/ins-unidades-de-codigo/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-unidades-de-codigo">
+  <h2 id="muestra-ins-unidades-de-codigo">Un texto en tres lenguajes</h2>
+  {mesaDeLasUnidades.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLasUnidades.ficha.id} escena={id} />
+  ))}
+</section>

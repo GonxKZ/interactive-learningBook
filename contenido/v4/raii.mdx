@@ -58,6 +58,8 @@ Para guardar la nube de partículas hacen falta tres recursos a la vez. Uno es u
 
 (`fsync` espera hasta que los datos están en el disco. `write` solo se los deja al sistema operativo, que los escribirá cuando le venga bien <F id="03-libro-2023-ostep-39-file-intro" en="§39.7, pág. 12" />.)
 
+<Instrumento id="ins-caminos-de-salida" escena="las-seis-salidas" />
+
 Hay seis maneras de salir de esta función, y cuanto más lejos se ha llegado, más cosas hay que liberar:
 
 | Se sale porque | Cerrojo | Búfer | Archivo | Limpiezas |
@@ -73,7 +75,7 @@ Con un `return` en cada sitio habría que escribir doce limpiezas. Las etiquetas
 
 En C, hoy, no hay nada mucho mejor sin salirse de la norma. En C++ además no basta, porque hay salidas que no se ven. Cualquier función a la que se llame en medio puede lanzar una excepción, y una excepción no pasa por las etiquetas.
 
-<Instrumento id="ins-caminos-de-salida" />
+<Instrumento id="ins-caminos-de-salida" escena="una-que-no-se-ve" />
 
 ## Dárselo a un objeto
 
@@ -112,6 +114,8 @@ Con tres recursos, la función de C entera pasa a ser esta:
 <Codigo ejemplo="raii/con-goto" archivo="guardar.cpp" region="guardar" />
 
 `std::vector` ya es una clase así para la memoria, y `std::lock_guard`, para un cerrojo. No queda ninguna línea de limpieza. Las seis salidas siguen estando, y quien añada otra no tendrá que pensar en qué hay abierto en ese punto, porque de eso se ocupa cada objeto.
+
+<Instrumento id="ins-caminos-de-salida" escena="tres-maneras" />
 
 (`std::ssize` es el tamaño como número con signo, para poder compararlo con lo que da `write`, que puede ser −1.)
 

@@ -2,5 +2,37 @@
   "id": "rx-clausura-python",
   "titulo": "Una función que recuerda, en las instrucciones de CPython",
   "archivo": "recuerda.py",
-  "capas": [{ "id": "bytecode", "genera": "bytecode-cpython" }]
+  "capas": [
+    {
+      "id": "bytecode",
+      "genera": "bytecode-cpython"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "contiene": "MAKE_CELL",
+      "texto": "Antes de que empiece `recuerda`, su `n` pasa a una celda. El compilador ha visto en el texto que la usa otra función."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "BUILD_TUPLE",
+      "texto": "La tupla con las celdas que va a llevar `suma`. Aquí solo hay una."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "SET_FUNCTION_ATTRIBUTE",
+      "texto": "Le cuelga la tupla a la función que acaba de crear. Es lo que luego se ve en `__closure__`."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "COPY_FREE_VARS",
+      "texto": "Esto ya es de `suma`, y ocurre en cada llamada. Las celdas de la tupla se copian en su marco."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "LOAD_DEREF",
+      "texto": "Abre la celda y coge lo que haya dentro en ese momento."
+    }
+  ]
 }

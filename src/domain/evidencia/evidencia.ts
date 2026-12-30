@@ -461,6 +461,8 @@ export const PROFUNDIDAD_DE_CAPA: Readonly<Record<CapaGenerable, Profundidad>> =
 
 export const ARQUITECTURAS = ['x86-64', 'aarch64', 'riscv64'] as const;
 export type Arquitectura = (typeof ARQUITECTURAS)[number];
+/** Una generación de GPU de NVIDIA, como la llama nvcc: «sm_89» es Ada. Cada una tiene sus propias instrucciones. */
+export type ArquitecturaDeGpu = `sm_${string}`;
 
 /** Una capa que escribe una herramienta. La orden exacta la compone `pnpm rayosx` y se guarda con ella. */
 export interface CapaGeneradaPedida {
@@ -472,8 +474,11 @@ export interface CapaGeneradaPedida {
    * x86-64 solo lo da Clang.
    */
   readonly compilador?: 'gcc' | 'clang';
-  /** Por omisión, x86-64. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. */
-  readonly arquitectura?: Arquitectura;
+  /**
+   * Por omisión, x86-64. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. En CUDA hay que
+   * decir siempre la de la GPU, porque la que pone nvcc por su cuenta cambia de una versión a otra.
+   */
+  readonly arquitectura?: Arquitectura | ArquitecturaDeGpu;
   /** Lo que se añade a la orden: «-O2», «-std=c++23 -O2 -march=x86-64-v3». La depuración la pide la herramienta. */
   readonly opciones?: string;
   /** En el LLVM IR, qué etiquetas se enseñan, como `tbaa`, con las fichas a las que llevan. Por omisión, ninguna. */

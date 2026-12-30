@@ -186,6 +186,7 @@ const lamina: Lamina = {
   titulo: 'Del texto de mitad.py a su bytecode',
   pregunta: '¿En qué momento se convierte `2 * 3` en un 6?',
   omite: [
+    'De las piezas y del árbol solo están los de la línea del `if`, que es donde se hace la cuenta.',
     'Falta la tabla de símbolos, que se hace con el árbol y decide qué nombres son locales, globales o de una función de fuera.',
     'Los bloques del grafo se han deducido comparando la primera secuencia con el bytecode. No se han leído de la memoria del compilador.',
     'Es CPython 3.14.4. En otras versiones algunas de estas cuentas se hacen en otra etapa.',

@@ -100,6 +100,12 @@ export function escalaPara(historias: readonly Historia[], alMenos = APENAS): Es
   return { minima, ventana, salto };
 }
 
+/** La de una línea que no se desliza y se encoge hasta caber entera. En la página más estrecha los números no se tocan. */
+export function escalaEntera(hasta: number): Escala {
+  const ventana = primeroDesde(VENTANAS, hasta);
+  return { minima: 0, ventana, salto: primeroDesde(REDONDOS, (NUMERO * ventana) / ESTRECHA) };
+}
+
 /** Los números del eje, hasta donde llega el papel. */
 export const numerosDelEje = (hasta: number, salto: number): readonly number[] =>
   Array.from({ length: Math.floor(hasta / salto) + 1 }, (_, lugar) => lugar * salto);

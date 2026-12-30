@@ -1510,6 +1510,11 @@ export const volumen5: PlanDeVolumen = {
             'Cómo mueven ZGC y Shenandoah objetos mientras el programa los usa, y por qué hace falta una tabla de reenvío fuera del objeto o un puntero dentro.',
         },
         {
+          id: 'leer-el-registro',
+          compromiso:
+            'Qué dice cada línea del registro de G1, ZGC y Shenandoah, cuáles son pausas y cuáles no, y en qué se nota que el recolector no ha llegado a tiempo.',
+        },
+        {
           id: 'generaciones-en-zgc',
           compromiso:
             'Por qué ZGC añadió generaciones en JDK 21 (JEP 439), pasó a usarlas por defecto (JEP 474) y quitó el modo sin generaciones (JEP 490), y qué hace Shenandoah (JEP 404).',
@@ -1545,6 +1550,8 @@ export const volumen5: PlanDeVolumen = {
         '09-2011-tene-iyengar-wolf-c4-continuously-concurrent-compacting-collecto',
         '09-2018-jep-333-zgc-experimental',
         '09-2023-jep-439-generational-zgc',
+        '09-2025-jep-450-compact-object-headers-exp',
+        '09-2026-hotspot-gc-tuning-guide-se25',
         '09-2019-jep-189-shenandoah-experimental',
         '09-1992-wilson-uniprocessor-garbage-collection-techniques',
         '09-2024-jep-474-zgc-generational-default',
@@ -1658,6 +1665,9 @@ export const volumen5: PlanDeVolumen = {
         '08-guide-2026-python-datamodel',
         '09-2013-pep-0442-safe-object-finalization',
         '09-2026-python-library-weakref',
+        '09-2026-hotspot-gc-tuning-guide-se25',
+        '09-2026-jls27',
+        '03-libro-2010-tlpi-04',
       ],
       hilos: ['mini-lenguaje'],
     }),

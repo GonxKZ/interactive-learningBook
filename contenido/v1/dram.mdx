@@ -47,9 +47,11 @@ La memoria principal gasta uno. Cada <Define id="celda-dram">celda de DRAM</Defi
 
 El transistor es la puerta de ese depósito. Lo gobierna un cable, la *línea de palabra*, y cuando el cable tiene tensión el transistor conduce y une el condensador con otro cable, la *línea de bit*. Por ella entra la carga al escribir y por ella sale al leer.
 
+Al pasar de seis transistores a uno tiene que haber quedado trabajo sin hacer. En la lámina están las dos celdas, con un 1 en cada una. Dales un empujón, córtales la corriente, léelas a la vez, y fíjate en cuál de las dos necesita que la ayuden.
+
 <Lamina id="lam-celda-dram" />
 
-Toca las piezas de las dos celdas de la lámina y busca en cada una qué hace el trabajo de la otra. En la de seis transistores hay algo que empuja, el anillo, que recibe corriente todo el tiempo y sostiene el bit. En la de uno no empuja nadie. El bit es una cantidad de electrones quietos en un rincón, y Drepper calcula que con el condensador lleno son unas pocas decenas de miles <F id="drepper-2007-memory" en="§2.1.2, p. 6" />.
+Después del empujón, la de seis vuelve sola a su sitio y la de uno se queda como la han dejado. En la primera hay algo que empuja, el anillo, que recibe corriente todo el tiempo y sostiene el bit. En la segunda no empuja nadie. El bit es una cantidad de electrones quietos en un rincón, y Drepper calcula que con el condensador lleno son unas pocas decenas de miles <F id="drepper-2007-memory" en="§2.1.2, p. 6" />.
 
 Esa pobreza es su mérito, porque ocupa poquísimo. Un chip de 2 gigabits, con tecnología de 55 nanómetros, mide 73 mm² <F id="kim-mutlu-2012-salp-dram" en="§6.1, p. 8" />. Si repartes toda esa superficie entre sus $2^{31}$ bits, incluida la que gastan los cables y los circuitos de alrededor, a cada bit le toca un cuadrado de 184 nanómetros de lado. En las clases de Carnegie Mellon lo resumen con dos números redondos. Por cada bit, la SRAM cuesta unas cien veces más que la DRAM y se lee en una décima parte del tiempo <F id="cmu-15213-2015-11-memory-hierarchy" en="p. 4" />.
 
@@ -78,11 +80,11 @@ Lo que queda del dato es ese «un poco por encima». Si la celda hubiera estado 
 
 Y como el transistor de la celda sigue conduciendo, al empujar la línea empuja también el condensador, que vuelve a llenarse o a vaciarse del todo. El dato que se había perdido queda escrito otra vez.
 
-Así que toda lectura de una DRAM termina en una escritura. Al chip no le queda más remedio, y se paga en tiempo. Desde que se da la orden pasan unos 15 ns hasta que el amplificador tiene el bit y se puede usar, y unos 35 hasta que la celda ha recuperado su carga <F id="kim-mutlu-2012-salp-dram" en="figura 4 y §2.1, p. 3" />. Síguelo en la lámina, despacio, y para en el momento en que el dato no está en la celda.
+Así que toda lectura de una DRAM termina en una escritura. Al chip no le queda más remedio, y se paga en tiempo. Desde que se da la orden pasan unos 15 ns hasta que el amplificador tiene el bit y se puede usar, y unos 35 hasta que la celda ha recuperado su carga <F id="kim-mutlu-2012-salp-dram" en="figura 4 y §2.1, p. 3" />. Síguelo en la lámina, despacio, y para en el momento en que el dato no está en la celda. Luego prueba a cerrar antes de tiempo y a abrir sin precargar, y busca en qué paso se pierde el 1.
 
 <Lamina id="lam-celda-dram" recorrido="leer" />
 
-¿Por qué tarda? Un condensador no se vacía de golpe. Al principio la carga sale deprisa, y cuanta menos queda, más despacio sale la siguiente. La curva es una exponencial <F id="drepper-2007-memory" en="§2.1.2, p. 6" />:
+Las dos veces el amplificador ha escrito lo que leía, y lo que leía estaba mal porque alguien no había esperado bastante. ¿Por qué hay que esperar tanto? Un condensador no se vacía de golpe. Al principio la carga sale deprisa, y cuanta menos queda, más despacio sale la siguiente. La curva es una exponencial <F id="drepper-2007-memory" en="§2.1.2, p. 6" />:
 
 <Ecuacion id="ec-descarga-de-un-condensador" />
 
@@ -132,7 +134,7 @@ Lo que no podemos decirte es de dónde sale esa cifra. Si las celdas de DDR5 tuv
 
 <Nota titulo="¿Y si se va la luz un momento?">
 
-Con la alimentación cortada nadie refresca, y la DRAM se va descargando. Pero 64 milisegundos es lo que se les exige a las celdas peores. De los 32 GB que analizaba uno de los trabajos de Mutlu, solo unas mil filas necesitaban repasarse antes de 256 milisegundos <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />. Las demás aguantan más. Con un corte de un cuarto de segundo se perderían algunos bits y casi todo lo demás seguiría en su sitio, sin que nada avisara de cuáles faltan.
+Con la alimentación cortada nadie refresca, y la DRAM se va descargando. Pero 64 milisegundos es lo que se les exige a las celdas peores. De los 32 GB que analizaba uno de los trabajos de Mutlu, solo unas mil filas necesitaban repasarse antes de 256 milisegundos <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />. Las demás aguantan más. Con un corte de un cuarto de segundo se perderían algunos bits y casi todo lo demás seguiría en su sitio, sin que nada avisara de cuáles faltan. En las cachés no quedaría nada. En la lámina de las dos celdas puedes cortar la corriente y ver cuál de las dos lo nota antes.
 
 </Nota>
 
@@ -447,7 +449,7 @@ En todo el capítulo, los datos han viajado de los chips al procesador y vuelta.
 
 ## Ejercicios
 
-<Ejercicio id="cuatro-y-cuatro" titulo="Cuatro lecturas, dos maneras" tipo="lapiz">
+<Ejercicio id="cuatro-y-cuatro" titulo="Cuatro lecturas de una fila, o de cuatro filas" tipo="lapiz">
 
 Un banco tarda 15 ns en abrir una fila, 15 en entregar una columna y 15 en cerrar. Está cerrado, y cada petición espera a que termine la anterior. ¿Cuánto tardan cuatro lecturas de la misma fila? ¿Y cuatro de cuatro filas distintas? Haz la cuenta primero sin el `tRAS`, y después di qué cambia si es de 35 ns.
 

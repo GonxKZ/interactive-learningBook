@@ -1,0 +1,31 @@
+{
+  "id": "evaluacion-perezosa/cambiar-mientras",
+  "titulo": "Quitar elementos de lo que se está recorriendo",
+  "archivos": [
+    "quita.py",
+    "Quita.java"
+  ],
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 quita.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[4, 7]"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Quita.java && java Quita",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

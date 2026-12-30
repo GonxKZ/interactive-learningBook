@@ -240,17 +240,21 @@ GCC abrevia los tipos con `[...]` y deja lo que los distingue, `ratio<…,1000>`
   </Respuesta>
 </Predice>
 
+<Instrumento id="ins-unidades-chrono" escena="solo-los-tipos" />
+
 Cuando la cuenta de destino es entera, una duración se convierte sola si no se puede perder nada. Eso pasa al ir de una unidad a otra que la divide exactamente, como de segundos a milisegundos, y contando las dos con enteros. Si la cuenta de destino es de coma flotante, se permite siempre <F id="07-spec-2023-wg21-cpp23-n4950" en="§29.5.2, párr. 3" />, y por eso `duration<double> s = 1500ms;` ha dado 1,5. Ahí sí se puede perder algo, porque a una cuenta muy larga no le caben todas las cifras. Con `float`, 16 777 217 nanosegundos se quedan en 16 777 216, y ningún compilador avisa. El compilador lo decide mirando los tipos. Con `milliseconds{2000}` tampoco compila, aunque salgan dos segundos justos, porque el número no se mira.
 
 Para pasar a una cuenta entera perdiendo algo hay que decirlo, y se puede elegir cómo:
 
 <Codigo ejemplo="tipos-con-significado/duraciones" archivo="cortar.cpp" resalta="8-9" />
 
+<Instrumento id="ins-unidades-chrono" escena="con-signo" />
+
 <Salida ejemplo="tipos-con-significado/duraciones" paso="cortar" />
 
 `duration_cast` corta hacia el cero, como la división de enteros. `floor` va siempre hacia abajo, y `round`, al más cercano. Con −1500 se ve la diferencia. (Con 1500, los dos segundos más cercanos están igual de lejos, y `round` elige el par.)
 
-<Instrumento id="ins-unidades-chrono" />
+<Instrumento id="ins-unidades-chrono" escena="tu-tiempo" />
 
 La biblioteca separa también los tiempos de los instantes, que es la diferencia entre distancia y posición de la tabla de antes. Dos instantes se pueden restar, y sale un tiempo. Sumarlos no compila:
 

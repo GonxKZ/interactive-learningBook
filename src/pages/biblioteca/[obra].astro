@@ -5,6 +5,7 @@ import { cifra } from '#aplicacion/biblioteca/nombres.ts';
 import { obrasAnadidas, obrasPublicables, prepararObra } from '#aplicacion/biblioteca/paginas.ts';
 import type { PaginaDeObra } from '#aplicacion/biblioteca/paginas.ts';
 import { direccionDe } from '#aplicacion/direcciones.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import { avisoDeAnadida } from '#ui/biblioteca/avisos.ts';
 import { enlaceDeHito, enlaceDeRuta, enlaceDeTema } from '#ui/biblioteca/enlaces.ts';
 import '#ui/biblioteca/biblioteca.css';
@@ -37,6 +38,10 @@ interface Props {
 const { pagina, capitulos, enElMapa } = Astro.props;
 const { recurso } = pagina;
 const base = import.meta.env.BASE_URL;
+/** Una referencia de pago puede no tener resumen. Entonces se dice al menos qué obra es. */
+const seDescribe =
+  aTextoPlano(recurso.resumen, (id) => id).trim() ||
+  `«${recurso.titulo}», una de las obras en las que se apoya Estratos.`;
 
 const detallesDeArchivo = [
   pagina.formato,
@@ -54,6 +59,7 @@ const detallesDeArchivo = [
     <meta name="viewport" content="width=device-width" />
     <PrecargaDeLetra />
     <title>{recurso.titulo} · Biblioteca · Estratos</title>
+    <meta name="description" content={seDescribe} />
   </head>
   <body class="biblioteca">
     <main class="biblioteca__pagina biblioteca__pagina--ficha">

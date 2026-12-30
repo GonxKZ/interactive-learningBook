@@ -153,7 +153,7 @@ const lamina: Lamina = {
     {
       id: 'estropeada',
       padre: null,
-      nombre: 'Estropeada',
+      nombre: 'Rota',
       categoria: 'norma',
       queEs: 'Su inicialización acabó con una excepción. La máquina lo apunta y no lo vuelve a intentar.',
       porQue:

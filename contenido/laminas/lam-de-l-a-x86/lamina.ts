@@ -59,13 +59,16 @@ const enIr: readonly Pieza[] = [
   {
     id: 'intrinseca',
     padre: 'ir',
-    nombre: '`llvm.smul.with.overflow.i64`',
+    nombre: '`smul.with.overflow`',
     ingles: 'intrinsic function',
     categoria: 'implementacion',
     termino: 'funcion-intrinseca',
     queEs: 'Multiplica y devuelve una pareja, el producto y un bit que dice si no ha cabido.',
     porQue: 'Un `mul` corriente da la vuelta sin avisar, y en L eso es un error.',
     sinElla: '`cuadrado(4000000000)` devolvería un número negativo.',
+    detalle: [
+      'Su nombre entero es `llvm.smul.with.overflow.i64`. El final dice de cuántos bits son los números.',
+    ],
     cita: MANUAL,
   },
   {

@@ -1,0 +1,33 @@
+{
+  "id": "limites-del-recolector/ej-pila",
+  "titulo": "Una pila vacía que pesa",
+  "archivos": [
+    "Pila.java",
+    "PilaQueSuelta.java"
+  ],
+  "pasos": [
+    {
+      "id": "pesa",
+      "titulo": "Tras sacar los cuarenta",
+      "orden": "javac Pila.java PilaQueSuelta.java && java -XX:+UseSerialGC -Xmx256m Pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en la pila hay 0"
+        }
+      }
+    },
+    {
+      "id": "suelta",
+      "titulo": "Borrando el sitio al sacar",
+      "orden": "javac Pila.java PilaQueSuelta.java && java -XX:+UseSerialGC -Xmx256m Pila suelta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en la pila hay 0"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

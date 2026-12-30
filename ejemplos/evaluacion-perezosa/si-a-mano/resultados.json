@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/si-a-mano",
+  "huella": "7f9cf497405113be0cdc46bdf5e49d9520cf0ec4e18820c227f827a625f0fcd1",
+  "huellas": {
+    "manifiesto": "e2ddf8a8363be352976a41f7839cd78b02db2c897a97c0d469f49af23ab2161a",
+    "archivos": [
+      {
+        "nombre": "si.py",
+        "huella": "35962906397e6495256a16fa151ab462d739ea2795510338e49dafccf675ac89"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:52:00.642Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 si.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con si, factorial(5) da RecursionError\ncon si_hace_falta da 120\n",
+      "errores": ""
+    }
+  ]
+}

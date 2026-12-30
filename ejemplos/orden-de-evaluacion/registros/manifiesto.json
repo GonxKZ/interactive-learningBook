@@ -1,0 +1,43 @@
+{
+  "id": "orden-de-evaluacion/registros",
+  "titulo": "Lo que hay que guardar entre llamada y llamada",
+  "archivos": [
+    "registros.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "de-un-tiron",
+      "titulo": "Toda la cuenta en una línea",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S registros.cpp -o - | sed -n '/^_Z11de_un_tironv:/,/ret/p' | grep -P '^\\t[a-z]' | sed 's/@PLT//' | c++filt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tpush\trbp\n\tpush\trbx\n\tsub\trsp, 8\n\tcall\ta()"
+        }
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Con el producto en su propia línea",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S registros.cpp -o - | sed -n '/^_Z17el_producto_antesv:/,/ret/p' | grep -P '^\\t[a-z]' | sed 's/@PLT//' | c++filt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tpush\trbx\n\tcall\tb()\n\tmov\tebx, eax\n\tcall\tc()\n\timul\tebx, eax\n\tcall\ta()"
+        }
+      }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Cuántas instrucciones salen",
+      "orden": "for c in g++ clang++; do for f in de_un_tiron el_producto_antes; do n=$($c -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -S registros.cpp -o - | sed -n \"/^_Z[0-9]*$f/,/ret/p\" | grep -cP '^\\t[a-z]'); echo \"$c, $f: $n\"; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++, de_un_tiron: 14\ng++, el_producto_antes: 9\nclang++, de_un_tiron: 14\nclang++, el_producto_antes: 14"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

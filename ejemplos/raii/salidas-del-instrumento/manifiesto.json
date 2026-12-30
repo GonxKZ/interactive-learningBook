@@ -1,0 +1,20 @@
+{
+  "id": "raii/salidas-del-instrumento",
+  "titulo": "Lo que se devuelve y lo que se deja por cada salida, de tres maneras",
+  "archivos": ["salidas.cpp"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra salidas.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "goto avisar: devuelve [] y deja [CBA]" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra salidas.cpp -o p && ./p",
+      "espera": { "clase": "exito", "salida": { "contiene": "goto avisar: devuelve [] y deja [CBA]" } }
+    }
+  ],
+  "determinista": true
+}

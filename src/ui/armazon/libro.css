@@ -5,6 +5,14 @@
  * El texto se compone en columnas del tamaño de una página (.paginas). Eso lo hace el navegador al
  * maquetar, sin JavaScript, y por eso nada se mueve al cargar. Sin JavaScript se pasa de página deslizando.
  */
+
+/* Dónde acaba el último pliego. No la hereda nadie: si no, al cambiar habría que repasar los estilos del capítulo entero. */
+@property --tope-del-libro {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer armazon {
   html,
   body {
@@ -249,12 +257,15 @@
    * libro.ts.
    */
   .paginas::after {
+    --tope-del-libro: inherit;
+
     content: '';
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
     inline-size: 1px;
     block-size: 1px;
+    translate: var(--tope-del-libro);
   }
 
   /* — Cabecera, número y notas al pie: una por página ————————————————————— */
@@ -268,8 +279,11 @@
     padding-inline: var(--blanco);
     pointer-events: none;
     color: var(--tinta-secundaria);
-    /* Cambiar un número o una nota no obliga a maquetar el capítulo. */
-    contain: strict;
+    /*
+     * Cambiar un número o una nota no obliga a maquetar el capítulo. Es `strict` sin el estilo: al quitar algo que lo aísla,
+     * como la copia de un adorno, Chrome vuelve a contar todas las listas de la página y compone el capítulo entero.
+     */
+    contain: size layout paint;
   }
 
   .adorno[data-lado='derecha'] {
@@ -474,6 +488,14 @@
     --pliegue: 38px;
   }
 
+  /* Se ha pedido pasar y la hoja aún se está montando. De golpe: es lo primero que se ve. */
+  .libro[data-pasando='siguiente'] .agarre[data-paso='siguiente']::after,
+  .libro[data-pasando='anterior'] .agarre[data-paso='anterior']::after {
+    --pliegue: 38px;
+
+    transition: none;
+  }
+
   .agarre:focus-visible {
     outline: var(--trazo-firme) solid var(--foco);
     outline-offset: -4px;
@@ -568,7 +590,8 @@
   .cara {
     inset-inline-start: 0;
     overflow: clip;
-    contain: strict;
+    /* Sin el estilo, por lo mismo que en los adornos: al caer la hoja, sus copias se esconden y se quitan. */
+    contain: size layout paint;
     background: var(--papel);
   }
 
@@ -580,6 +603,40 @@
 
   .cara > .paginas::after {
     content: none;
+  }
+
+  /*
+   * La copia sale como está su página: lo que se anima al aparecer, como el final de una respuesta larga o una nota, no
+   * empieza otra vez. Con ese retraso ya ha acabado, y a lo que se mueve según por dónde vaya algo no le hace nada.
+   */
+  .cara :is(.paginas, .paginas *),
+  .cara .paginas *::before,
+  .cara .paginas *::after {
+    transition: none !important;
+    animation-delay: -3600s !important;
+  }
+
+  /* Por dónde se parte la copia lo decide la página, digan lo que digan las reglas de cada bloque (calco.ts). */
+  .cara [data-corte-de-pagina~='fuera'] {
+    display: none !important;
+  }
+
+  .cara [data-corte-de-pagina~='antes'] {
+    break-before: auto !important;
+  }
+
+  .cara [data-corte-de-pagina~='dentro'] {
+    break-inside: auto !important;
+  }
+
+  .cara :is([data-corte-de-pagina~='empezado'], [data-corte-de-pagina~='empezado-con-borde']) {
+    margin-block-start: 0 !important;
+    break-before: auto !important;
+  }
+
+  .cara [data-corte-de-pagina~='empezado'] {
+    padding-block-start: 0 !important;
+    border-block-start-width: 0 !important;
   }
 
   .franja {

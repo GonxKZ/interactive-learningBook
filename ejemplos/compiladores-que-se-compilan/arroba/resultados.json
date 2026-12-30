@@ -1,8 +1,8 @@
 {
   "id": "compiladores-que-se-compilan/arroba",
-  "huella": "376c13630fc98302a41f7d87309634d27ba8b8eb0652631b44a6a56be2932200",
+  "huella": "35bbc41e1de54cf4eeb09d60d1036c5b3850c31db45048a1130179b0102b27ec",
   "huellas": {
-    "manifiesto": "026f0b8f00dc5f929ae01f50ebc5d33883d81ebcaefce1262215da0e6f0225f2",
+    "manifiesto": "549428f8dd6a7094edb842980bf9427cea440fb3730b689278511421e1ac6420",
     "archivos": [
       {
         "nombre": "cero.c",
@@ -46,11 +46,11 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:38:17.817Z",
+  "ejecutado": "2026-12-28T14:07:04.773Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "python3": "Python 3.14.4"
   },
@@ -125,6 +125,46 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "aparte y tres son distintos\ncomprobado y tres son iguales, byte a byte\ncomprobado y bisnieto son distintos\n",
+      "errores": ""
+    },
+    {
+      "id": "version-de-antes",
+      "orden": "sed 's/^int main(void) {/int main(void) { puts(\"char version[] = \\\\\"arroba 2\\\\\";\");/' arroba.arr > segunda.arr && sh compila.sh tres segunda.arr nuevo && ./nuevo < hola.arr | head -1 && sh compila.sh nuevo segunda.arr el-mismo && sh compara.sh nuevo el-mismo && sh compila.sh aparte segunda.arr por-fuera && sh compara.sh nuevo por-fuera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "char version[] = \"arroba 2\";\nnuevo y el-mismo son distintos\nnuevo y por-fuera son iguales, byte a byte\n",
+      "errores": ""
+    },
+    {
+      "id": "mal-copiado",
+      "orden": "sed 's/return 10/return 13/' cero.c > salida.c && gcc salida.c -o torpe && sh compila.sh torpe arroba.arr hijo && sh compila.sh hijo arroba.arr nieto2 && sh compara.sh hijo nieto2 && ./nieto2 < hola.arr | grep hola && echo \"veces que sale 13 en arroba.arr: $(grep -c 13 arroba.arr)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hijo y nieto2 son iguales, byte a byte\n  printf(\"hola%c\", 13);\nveces que sale 13 en arroba.arr: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "no-lo-usa",
+      "orden": "sed 's/return 11/return 12/' ensena.arr > con-error.arr && sh compila.sh tres con-error.arr v1 && sh compila.sh v1 con-error.arr v2 && sh compila.sh v2 con-error.arr v3 && sh compara.sh v2 v3 && echo 'char salto = @v;' | ./v3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "v2 y v3 son iguales, byte a byte\nchar salto = 12;\n",
+      "errores": ""
+    },
+    {
+      "id": "cada-vez-otra",
+      "orden": "sed 's/^int main(void) {/int getpid(void); int main(void) { printf(\"int sello = %d;\", getpid()); puts(\"\");/' arroba.arr > con-numero.arr && sh compila.sh tres con-numero.arr n1 && sh compila.sh n1 con-numero.arr n2 && sh compila.sh n2 con-numero.arr n3 && sh compara.sh n2 n3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n2 y n3 son distintos\n",
+      "errores": ""
+    },
+    {
+      "id": "a-la-vista",
+      "orden": "sed 's/putchar(\\*t);/putchar(*t == 107 ? 120 : *t);/' arroba.arr > a-la-vista.arr && sh compila.sh tres a-la-vista.arr w1 && sh compila.sh w1 a-la-vista.arr dudoso && python3 otro.py < a-la-vista.arr > salida.c && clang salida.c -o aparte2 && sh compila.sh aparte2 a-la-vista.arr comprobado2 && sh compara.sh comprobado2 dudoso && echo 'char k;' | ./dudoso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "comprobado2 y dudoso son iguales, byte a byte\nchar x;\n",
       "errores": ""
     }
   ]

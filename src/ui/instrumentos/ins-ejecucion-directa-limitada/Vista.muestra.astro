@@ -1,0 +1,12 @@
+---
+/** Las escenas del reloj, los dos modos y las puertas, cada una como sale en el capítulo. */
+import { mesaDeLasTresPiezas } from '#dominio/instrumentos/ins-ejecucion-directa-limitada/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-tres">
+  <h2 id="muestra-tres">Tres piezas para no perder el procesador</h2>
+  {mesaDeLasTresPiezas.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLasTresPiezas.ficha.id} escena={id} />
+  ))}
+</section>

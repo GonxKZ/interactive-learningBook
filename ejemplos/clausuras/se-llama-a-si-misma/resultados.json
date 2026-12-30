@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/se-llama-a-si-misma",
+  "huella": "bbd94ea3b4f596b463c15a8e6a7f9f56fc16ddb080fbfa41a1bb19062ec8e260",
+  "huellas": {
+    "manifiesto": "9ffeb5fb05e754ff0619d36553b00d1af691abe2757324dc2599c5fd15781807",
+    "archivos": [
+      {
+        "nombre": "baja.py",
+        "huella": "f06a02ea8a78bf3a77b33c693d686492a1937ec7325b861da6879ec4d7e2c4d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:40:45.951Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 baja.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en su celda está ella misma: True\nsin nadie que la guarde, sigue en memoria: True\ndespués del recolector: False\n",
+      "errores": ""
+    }
+  ]
+}

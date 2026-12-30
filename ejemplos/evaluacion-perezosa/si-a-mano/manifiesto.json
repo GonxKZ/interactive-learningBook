@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/si-a-mano",
+  "titulo": "Un `if` escrito como una función",
+  "archivos": [
+    "si.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un factorial con cada uno",
+      "orden": "python3 si.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con si_hace_falta da 120"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

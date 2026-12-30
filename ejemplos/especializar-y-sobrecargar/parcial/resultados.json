@@ -1,8 +1,8 @@
 {
   "id": "especializar-y-sobrecargar/parcial",
-  "huella": "0a73ca32902d23d9cfd5e57181a5a5b24cbeb7e2d268b49a5d9380f4f89ab3e1",
+  "huella": "cca16cc69d5768e1fd39946cd0aaba0abb2cc0924c5e443b8ff06617a7aeadb2",
   "huellas": {
-    "manifiesto": "c983d56659cb9ecc0f2897bd3a7c70f0d5ab5e7ffe072683b764c52f2fd080e9",
+    "manifiesto": "0ab49cf22ff9c11aa35f2aad01e67e01c082135bc03fd9527493b76861e7c214",
     "archivos": [
       {
         "nombre": "tipo.cpp",
@@ -15,14 +15,18 @@
       {
         "nombre": "heredan.cpp",
         "huella": "2e5e1258d243077cb0d177473b7e14d5c133d352ddda1f4b105f200913d3c654"
+      },
+      {
+        "nombre": "desmontar.cpp",
+        "huella": "a4197fc5d98e0e666d492508410addff5a02dab25408768bda8fd5f554198b4b"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:17:13.889Z",
+  "ejecutado": "2026-12-28T11:45:30.709Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
@@ -88,6 +92,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "algo Luna\n",
+      "errores": ""
+    },
+    {
+      "id": "desmontar",
+      "orden": "g++ -std=c++23 -Wall -Wextra desmontar.cpp -o desmontar && ./desmontar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int               nada que separar\nint[3]            3 sitios de 4 bytes\ndouble(int, char) función de 2 parámetros\nvector<short>     lleva dentro algo de 2 bytes\narray<int, 4>     nada que separar\n",
+      "errores": ""
+    },
+    {
+      "id": "desmontar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra desmontar.cpp -o desmontar && ./desmontar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int               nada que separar\nint[3]            3 sitios de 4 bytes\ndouble(int, char) función de 2 parámetros\nvector<short>     lleva dentro algo de 2 bytes\narray<int, 4>     nada que separar\n",
       "errores": ""
     }
   ]

@@ -1,0 +1,21 @@
+{
+  "id": "limites-del-recolector/ej-dos-veces",
+  "titulo": "Preguntar dos veces",
+  "archivos": [
+    "DosVeces.java"
+  ],
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "titulo": "Una recogida entre dos preguntas",
+      "orden": "javac DosVeces.java && java DosVeces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "preguntando una: cala.jpg"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

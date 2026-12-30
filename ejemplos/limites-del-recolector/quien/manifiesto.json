@@ -1,0 +1,22 @@
+{
+  "id": "limites-del-recolector/quien",
+  "titulo": "Quién tiene las páginas",
+  "archivos": [
+    "Tienda.java",
+    "quien.sh"
+  ],
+  "pasos": [
+    {
+      "id": "camino",
+      "titulo": "Desde una página hasta la variable",
+      "orden": "javac Tienda.java && for vez in 1 2 3 4 5; do bash quien.sh > camino.txt; grep -q hechas camino.txt && break; done; cat camino.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hechas"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

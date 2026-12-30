@@ -3,7 +3,7 @@
  * saltan: allí se comprueba lo generado, no se genera.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -663,4 +663,54 @@ fn main() {
     },
     PACIENCIA,
   );
+
+  describe.skipIf(!hay('nvcc', '--version') || !hay('nvdisasm', '--version'))('un kernel', () => {
+    const KERNEL = `__global__ void suma(const float *a, const float *b, float *c, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) c[i] = a[i] + b[i];
+}
+`;
+
+    it(
+      'el PTX y el SASS salen de las mismas sentencias, y no guardan nada de esta máquina',
+      async () => {
+        const desenlace = await generar('rx-kernel', 'suma.cu', KERNEL, {
+          capas: [
+            { id: 'ptx', genera: 'ptx', arquitectura: 'sm_89', opciones: '-std=c++20' },
+            { id: 'sass', genera: 'sass', arquitectura: 'sm_89', opciones: '-std=c++20' },
+          ],
+          notas: [{ capa: 'sass', contiene: 'FADD', texto: 'La suma.' }],
+        });
+        expect(desenlace).toEqual({ clase: 'guardado', cambios: true });
+        const suyas = await capas('rx-kernel');
+        expect(conTexto(KERNEL, suyas.get('ptx'), 'add.f32')).toEqual([['if (i < n) c[i] = a[i] + b[i]']]);
+        expect(conTexto(KERNEL, suyas.get('sass'), 'FADD')).toEqual([['if (i < n) c[i] = a[i] + b[i]']]);
+        expect(suyas.get('sass')?.variante).toMatch(/^sm_89 · nvcc \d+\.\d+$/u);
+        const escrito = await readFile(join(raiz, 'rayosx', 'rx-kernel', 'capas.json'), 'utf8');
+        expect(escrito).toMatch(/"nvcc":"[^"]+","nvdisasm":"[^"]+"/u);
+        expect(escrito).not.toMatch(/\/(?:tmp|home|var|run)\//u);
+      },
+      PACIENCIA,
+    );
+
+    it(
+      'si no compila, o la GPU no existe, se dice lo que dice nvcc',
+      async () => {
+        const capa = { id: 'sass', genera: 'sass', arquitectura: 'sm_89' } as const;
+        const roto = await generar('rx-roto', 'suma.cu', KERNEL.replace('+ b[i]', '+ d[i]'), {
+          capas: [capa],
+        });
+        expect(roto.clase === 'fallo' ? roto.errores.join('\n') : '').toMatch(
+          /la capa «sass»: «nvcc -arch=sm_89 -cubin .*» ha fallado:\nsuma\.cu\(3\): error: identifier "d" is undefined/u,
+        );
+        const inventada = await generar('rx-inventada', 'suma.cu', KERNEL, {
+          capas: [{ ...capa, arquitectura: 'sm_12' }],
+        });
+        expect(inventada.clase === 'fallo' ? inventada.errores.join('\n') : '').toMatch(
+          /ha fallado:\nnvcc fatal\s*: Unsupported gpu architecture 'sm_12'/u,
+        );
+      },
+      PACIENCIA,
+    );
+  });
 });

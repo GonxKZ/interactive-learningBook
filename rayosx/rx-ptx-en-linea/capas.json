@@ -1,0 +1,35 @@
+{"id":"rx-ptx-en-linea","huella":"bb81197ff32ea14cd0d5ef4d4bd2b572e140f53de8af07de81e7b3f38bc58772","huellas":{"manifiesto":"e2c0c7d49812820690f743de8fa7f22a1dd7f50987bb7e1b32622a8b5ea03fb5","archivos":[{"nombre":"carril.cu","huella":"5492da62a57cde45cbdc23ab29ad5de1afe7eba4879c0c8cf6945480c77ca0a0"}]},"generado":"2026-12-25T07:32:04.369Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43","linux":"Linux 7.0.0-48-generic","nvcc":"Cuda compilation tools, release 13.4, V13.4.92","nvdisasm":"Cuda compilation tools, release 13.4, V13.4.92"},"capas":[
+{"id":"ptx","profundidad":"intermedia","variante":"sm_89 · nvcc 13.4","gramatica":"texto","procedencia":{"clase":"generada","orden":"nvcc -std=c++20 -arch=sm_89 -ptx -o - carril.cu"},"lineas":[
+{"texto":".visible .entry _Z5marcaPi(","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]},
+{"texto":"\t.param .u64 _Z5marcaPi_param_0","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]},
+{"texto":")","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]},
+{"texto":"{","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]},
+{"texto":"\t.reg .b32 \t%r<4>;","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]},
+{"texto":"\t.reg .b64 \t%rd<5>;","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]},
+{"texto":"\tld.param.u64 \t%rd1, [_Z5marcaPi_param_0];","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]},
+{"texto":"\tcvta.to.global.u64 \t%rd2, %rd1;","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":48},{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"\t// begin inline asm","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":48},{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"\tmov.u32 %r1, %laneid;","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":48},{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"\t// end inline asm","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":48},{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"\tmad.lo.s32 \t%r2, %r1, 7, 1;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"\tmov.u32 \t%r3, %tid.x;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"\tmul.wide.u32 \t%rd3, %r3, 4;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"\tadd.s64 \t%rd4, %rd2, %rd3;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"\tst.global.u32 \t[%rd4], %r2;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"\tret;","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"}","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]}
+]},
+{"id":"sass","profundidad":"ensamblador","variante":"sm_89 · nvcc 13.4","gramatica":"texto","procedencia":{"clase":"generada","orden":"nvcc -std=c++20 -arch=sm_89 -cubin -o carril.cubin carril.cu && nvdisasm -c carril.cubin"},"lineas":[
+{"texto":"_Z5marcaPi:","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]},
+{"texto":"/*0000*/      MOV R1, c[0x0][0x28] ;","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]},
+{"texto":"/*0010*/      S2R R5, SR_LANEID ;","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":48},{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"/*0020*/      MOV R0, 0x7 ;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"/*0030*/      ULDC.64 UR4, c[0x0][0x118] ;","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":30}]},
+{"texto":"/*0040*/      MOV R3, 0x4 ;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"/*0050*/      S2R R2, SR_TID.X ;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"/*0060*/      IMAD R5, R5, R0, 0x1 ;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"/*0070*/      IMAD.WIDE.U32 R2, R2, R3, c[0x0][0x160] ;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"/*0080*/      STG.E [R2.64], R5 ;","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":38}]},
+{"texto":"/*0090*/      EXIT ;","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]}
+]}
+]}

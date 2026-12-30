@@ -198,10 +198,37 @@ describe('defectos de unos rayos X', () => {
     expect(defectos({ capas: [{ id: 'o2', genera: 'ensamblador', arquitectura: 'riscv64' }] })).toEqual([]);
     expect(
       defectos(
-        { archivo: 'k.cu', capas: [{ id: 'ptx', genera: 'ptx', arquitectura: 'aarch64' }] },
-        { presentes: ['manifiesto.json', 'k.cu'] },
+        { archivo: 'suma.py', capas: [{ id: 'b', genera: 'bytecode-cpython', arquitectura: 'aarch64' }] },
+        { presentes: ['manifiesto.json', 'suma.py'] },
       ),
-    ).toEqual(['la capa «ptx» pide «ptx», que no depende de la arquitectura: quita «arquitectura»']);
+    ).toEqual([
+      'la capa «b» pide «bytecode-cpython», que no depende de la arquitectura: quita «arquitectura»',
+    ]);
+  });
+
+  describe('en CUDA', () => {
+    const enCuda = (...capas: ManifiestoDeRayosX['capas']): readonly string[] =>
+      defectos({ archivo: 'k.cu', capas }, { presentes: ['manifiesto.json', 'k.cu'] });
+
+    it('hay que decir para qué GPU, y tiene que ser una GPU', () => {
+      expect(enCuda({ id: 'sass', genera: 'sass', arquitectura: 'sm_89' })).toEqual([]);
+      expect(enCuda({ id: 'sass', genera: 'sass' })).toEqual([
+        'la capa «sass» pide «sass», que cambia de una GPU a otra, y no dice para cuál: pon en «arquitectura» una como «sm_89»',
+      ]);
+      expect(enCuda({ id: 'ptx', genera: 'ptx', arquitectura: 'aarch64' })).toEqual([
+        'la capa «ptx» pide «ptx», que cambia de una GPU a otra, y dice «aarch64»: pon en «arquitectura» una como «sm_89»',
+      ]);
+      expect(defectos({ capas: [{ id: 'o2', genera: 'ensamblador', arquitectura: 'sm_89' }] })).toEqual([
+        'la capa «o2» pide «ensamblador» para sm_89, que es una GPU: elige x86-64, aarch64 o riscv64',
+      ]);
+    });
+
+    it('la GPU, la salida y las líneas las pone la herramienta', () => {
+      const opciones = '-std=c++20 -arch=sm_90 --fmad=false -lineinfo -ptx -G';
+      expect(enCuda({ id: 'ptx', genera: 'ptx', arquitectura: 'sm_89', opciones })).toEqual([
+        'la capa «ptx» pasa -arch=sm_90, -lineinfo, -ptx y -G, y eso lo decide la herramienta según la capa: quítalo de «opciones»',
+      ]);
+    });
   });
 
   it('la región tiene que existir', () => {

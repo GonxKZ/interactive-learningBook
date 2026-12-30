@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
+import { arrastrarLaTira } from '../laboratorio/vista-viva.ts';
 
 test.describe.configure({ mode: 'default', timeout: 120_000 });
 let sitio: Sitio | null = null;
@@ -56,29 +57,12 @@ async function dosHistorias(mesa: Locator): Promise<readonly [Locator, Locator]>
   return [historias.nth(0), historias.nth(1)];
 }
 
-/** Lleva el tiempo de un lado a otro con el ratón y lo suelta en medio. */
-async function arrastrar(pagina: Page, mesa: Locator): Promise<void> {
-  const tira = mesa.locator('.tira__cuerpo');
-  await tira.scrollIntoViewIfNeeded();
-  const caja = await tira.boundingBox();
-  if (caja === null) throw new Error('La tira no se ve');
-  const alPunto = (punto: number) =>
-    pagina.mouse.move(caja.x + caja.width * punto, caja.y + caja.height / 2, { steps: 8 });
-  await alPunto(0.02);
-  await pagina.mouse.down();
-  for (const punto of [0.9, 0.3, 0.6]) await alPunto(punto);
-  await pagina.mouse.up();
-  await expect
-    .poll(() => mesa.evaluate((elemento) => elemento.querySelectorAll('.banco-dato').length))
-    .toBe(0);
-}
-
 for (const ancho of [320, 390, 1366]) {
   test(`a ${ancho} px, al arrastrar el tiempo no falla nada ni se sale nada`, async ({ page }) => {
     const errores: string[] = [];
     page.on('pageerror', ({ message }) => errores.push(message));
     const mesa = await abrir(page, LIBRE, ancho);
-    await arrastrar(page, mesa);
+    await arrastrarLaTira(page, mesa);
     for (const dibujo of await mesa.locator('.banco__dibujo').all()) {
       expect(await dibujo.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
     }

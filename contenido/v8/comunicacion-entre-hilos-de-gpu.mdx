@@ -103,7 +103,7 @@ La cola se acorta repartiendo a los hilos entre más contadores. En la primera c
 
 Con dos contadores no se gana nada, con 32 se va seis veces más rápido y con mil la cola casi ha desaparecido. A partir de 16 384 contadores seguidos el tiempo es el de lanzar los bloques.
 
-La segunda columna sorprende más. En una CPU pondríamos cada contador en su <T id="linea-de-cache">línea</T> para que los núcleos no se la quitasen unos a otros. En la GPU no se gana en ninguna fila, y desde dos contadores suele ir peor, a veces varias veces peor. Un warp hace los 32 atómicos con una instrucción. Con las direcciones seguidas les basta una línea, y con los contadores separados tocan 32. Es lo mismo que contamos para las lecturas en <C id="memoria-global-de-gpu">memoria global</C>. En la última fila hay además 128 MiB de contadores, que no caben en los 32 MiB de la L2, y muchas sumas tienen que esperar a que el suyo venga de la memoria de la tarjeta.
+La segunda columna sorprende más. En una CPU pondríamos cada contador en su <T id="linea-de-cache">línea</T> para que los núcleos no se la quitasen unos a otros. En la GPU casi nunca se gana. Con 32 contadores son dos décimas de milisegundo, y en las demás filas se empata o va peor, a veces varias veces peor. Un warp hace los 32 atómicos con una instrucción. Con las direcciones seguidas les basta una línea, y con los contadores separados tocan 32. Es lo mismo que contamos para las lecturas en <C id="memoria-global-de-gpu">memoria global</C>. En la última fila hay además 128 MiB de contadores, que no caben en los 32 MiB de la L2, y muchas sumas tienen que esperar a que el suyo venga de la memoria de la tarjeta.
 
 Así que un atómico cuesta por dos motivos distintos. Uno es que muchos hilos quieran la misma dirección. El otro es el de cualquier lectura, que los carriles de un warp pidan cosas que están lejos unas de otras. Lo primero se alivia con más contadores. Ponerlos lejos unos de otros no ayuda a nadie y empeora lo segundo.
 
@@ -127,7 +127,7 @@ Es un <Define id="atomico-agregado-por-warp">atómico agregado por warp</Define>
 
 <Ecuacion id="ec-cola-de-un-contador" />
 
-Si el programa usa el valor devuelto, también lo hace. Un solo carril coge del contador tantos números como carriles hay, y luego se los reparten. Está en la segunda función de estos rayos X:
+Si el programa usa el valor devuelto, también lo hace. Un solo carril coge del contador tantos números como carriles hay, y luego se los reparten. Es lo que hace `coge_turno` en estos rayos X:
 
 <RayosX id="rx-atomico-agregado" />
 
@@ -527,7 +527,7 @@ El contador tiene que empezar en el mayor entero de 64 bits, y se consigue llena
 
 Busca en el instrumento cuántos contadores hacen falta para que la cola deje de mandar, primero con ellos seguidos y después con uno por línea. ¿Por qué el mejor reparto no es el mismo?
 
-<Instrumento id="ins-contencion-de-atomicos" />
+<Instrumento id="ins-contencion-de-atomicos" escena="libre" />
 
 <Solucion>
 

@@ -1,0 +1,149 @@
+/* Cinco datos y sus versiones, con la marca de la transacción y el margen en el que duda por encima. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .dudas {
+    --letra: 1.125rem;
+
+    display: grid;
+  }
+
+  .dudas-barras {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding-block: 1.25rem 6px;
+  }
+
+  /* — Un dato ————————————————————————————————————————————————————————————————————————— */
+
+  .dudas-fila {
+    display: grid;
+    grid-template-columns: var(--letra) minmax(0, 1fr);
+    align-items: center;
+    block-size: max(26px, 1.625rem);
+  }
+
+  .dudas-fila > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .dudas-fila > div {
+    position: relative;
+    block-size: 100%;
+    background: linear-gradient(var(--linea-firme) 0 0) 0 50% / 100% 1px no-repeat;
+  }
+
+  /* Cada versión, desde su marca hasta la siguiente. Una recién escrita ocupa al menos lo que su número. */
+  .dudas-fila i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * 100%);
+    inline-size: max((var(--hasta) - var(--desde)) * 100%, 1.875rem);
+    border-radius: 0;
+  }
+
+  /* El número va por encima de la franja y de la raya de la marca, con el fondo de su caja. */
+  .dudas-fila small {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--desde) * 100% + 3px);
+    padding-inline: 2px;
+    background: var(--papel-elevado);
+    translate: 0 -50%;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    white-space: nowrap;
+  }
+
+  .dudas-fila small[data-marca='usada'] {
+    background: var(--acento-suave);
+  }
+
+  .dudas-fila small[data-marca='activa'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — La marca y su margen, encima de las cinco ———————————————————————————————————————— */
+
+  .dudas-encima {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--letra) 0;
+    pointer-events: none;
+  }
+
+  .dudas-encima > i {
+    position: absolute;
+    inset-block: 1rem 0;
+    inset-inline: calc(var(--desde) * 100%) calc((1 - var(--hasta)) * 100%);
+    border-inline-end: 1.5px dashed var(--acento);
+    background: var(--acento);
+    opacity: 0.16;
+  }
+
+  /* Pasa de lo que se ve. */
+  .dudas-encima[data-sigue] > i {
+    border-inline-end: 0;
+    mask: linear-gradient(90deg, #000 70%, transparent);
+  }
+
+  .dudas-encima > b {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * 100% - 1px);
+    padding-inline-start: 5px;
+    border-inline-start: 2px solid var(--acento);
+    color: var(--acento);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 1.2;
+  }
+
+  /* — Lo de debajo ———————————————————————————————————————————————————————————————————— */
+
+  .dudas-eje {
+    position: relative;
+    block-size: 1.25rem;
+    margin-inline-start: var(--letra);
+    border-block-start: 1px solid var(--linea-firme);
+  }
+
+  .dudas-eje > small {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: calc(var(--desde) * 100%);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    /* Cuanto más a la derecha, más hacia dentro: así el último no se sale. La rayita cae siempre en su sitio. */
+    translate: calc(var(--desde) * -100%) 0;
+    white-space: nowrap;
+  }
+
+  .dudas-eje > small::before {
+    position: absolute;
+    inset-block-start: -3px;
+    inset-inline-start: calc(var(--desde) * 100%);
+    block-size: 4px;
+    border-inline-start: 1px solid var(--linea-firme);
+    content: '';
+  }
+
+  .dudas-dato {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: max(var(--dedo), 1.75rem);
+    border-block-end: var(--trazo) dotted var(--linea);
+  }
+
+  .dudas-dato > b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+}

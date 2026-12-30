@@ -1,0 +1,12 @@
+---
+/** Las escenas de la disposición por perfil, cada una como sale en el capítulo. */
+import { mesaDeLaDisposicion } from '#dominio/instrumentos/ins-disposicion-por-perfil/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-disposicion">
+  <h2 id="muestra-disposicion">Dónde pone GCC cada trozo</h2>
+  {mesaDeLaDisposicion.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaDisposicion.ficha.id} escena={id} />
+  ))}
+</section>

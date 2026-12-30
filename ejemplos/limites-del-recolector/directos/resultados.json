@@ -1,0 +1,37 @@
+{
+  "id": "limites-del-recolector/directos",
+  "huella": "32f5cf38cdf54d0d1db294f27e98cb90a6e5f0bf5159f2beb19b118ad7e21055",
+  "huellas": {
+    "manifiesto": "72477c3de24cbc11b401fcf412673b092beda50da071e32c48d988ad34157e47",
+    "archivos": [
+      {
+        "nombre": "Directos.java",
+        "huella": "6ba2fd8adcd143d1c36d3cee69ed5ce408e83f23a5694a4b82b5491411f9abc2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T14:00:28.133Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 67.02
+  },
+  "pasos": [
+    {
+      "id": "directos",
+      "orden": "javac Directos.java && java -XX:MaxDirectMemorySize=64m -Xlog:gc:file=r:none Directos && echo \"recogidas por un System.gc(): $(grep -c 'Pause.*System.gc()' r)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pedidos 1000 trozos de 1 MiB\nrecogidas por un System.gc(): 15\n",
+      "errores": ""
+    }
+  ]
+}

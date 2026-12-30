@@ -36,6 +36,25 @@ describe('de qué clase es cada una', () => {
     expect(DATOS.filter((dato) => OPERACIONES[operacion].responder(dato).vale)).toEqual(buenos);
   });
 
+  it.each([
+    ['suma', ['int', 'double', 'string']],
+    ['ultimo', ['lo que sea']],
+    ['mitad', ['un `double`']],
+    ['describe', ['una `Figura`']],
+    ['al-cuadrado', ['un `Numero`']],
+  ] as const)(
+    'cada trozo de %s dice lo que pide, y no se ejecuta ninguno que no esté escrito',
+    (id, pide) => {
+      const { trozos, responder } = OPERACIONES[id];
+      expect(trozos.map((trozo) => trozo.pide.replaceAll('`', ''))).toEqual(
+        pide.map((uno) => uno.replaceAll('`', '')),
+      );
+      const escritos = trozos.map(({ cuerpo }) => cuerpo);
+      for (const respuesta of DATOS.map(responder))
+        if (respuesta.vale) expect(escritos).toContain(respuesta.cuerpo);
+    },
+  );
+
   it('solo convierte `mitad`, y solo el entero', () => {
     expect(conversionesDe(historia({ operacion: 'mitad', guion: DATOS }).estado)).toBe(1);
     expect(conversionesDe(historia({ operacion: 'describe', guion: DATOS }).estado)).toBe(0);
@@ -46,10 +65,23 @@ describe('lo que cuenta', () => {
   it('distingue el trozo que se repite, el que se convierte y el que no vale', () => {
     expect(historia({ operacion: 'mitad', guion: ['real', 'entero', 'texto'] }).textos).toEqual([
       '`mitad(3.5)` ejecuta el cuerpo de `mitad`.',
-      'El 3 se convierte antes en 3,0. `mitad(3)` ejecuta el cuerpo de `mitad`, el mismo de antes.',
+      'El 3 se convierte antes en `3.0`. `mitad(3)` ejecuta el cuerpo de `mitad`, el mismo de antes.',
       '`mitad(nombre)` no compila, porque no hay manera de convertir un texto en un real.',
       'Hay un solo trozo que solo sabe de un tipo, y lo demás se convierte antes de llegar. Para Strachey, ad hoc. Para Cardelli y Wegner, coerción, de los ad hoc.',
     ]);
+  });
+
+  it('las clases de tipos no las tenían ni Strachey ni Cardelli y Wegner, y lo dice de los dos', () => {
+    const { textos, estado } = historia({ operacion: 'al-cuadrado', guion: ['real'] });
+    expect(textos.at(-1)).toMatch(/no la tenían ni Strachey ni Cardelli y Wegner/u);
+    expect(motor.examinar(estado, 'clase')?.valor).toMatch(/^Es de 1989/u);
+  });
+
+  it('de un trozo se dice lo que pide', () => {
+    const { estado } = historia({ operacion: 'describe', guion: ['circulo', 'cuadrado'] });
+    expect(motor.examinar(estado, 'cuerpos/1')?.explicacion).toBe(
+      'Lo ha escrito alguien una vez, y pide una `Figura`. Se ha ejecutado con un círculo, un cuadrado.',
+    );
   });
 
   it('con un trait dice de dónde sale la operación', () => {
@@ -64,6 +96,21 @@ describe('lo que se puede cambiar', () => {
     const { estado } = historia({ operacion: 'suma', guion: ['entero', 'real'] });
     const { estado: otro } = motor.reducir(estado, { tipo: 'cambia-la-operacion', operacion: 'ultimo' });
     expect(otro).toEqual({ operacion: 'ultimo', guion: ['entero', 'real'], hechas: [], clasificada: false });
+  });
+
+  it('lo que le da quien lee se quita de la lista', () => {
+    const antes = motor.iniciar({ operacion: 'suma', guion: ['entero', 'real', 'texto'] });
+    const { estado } = motor.reducir(antes, { tipo: 'llama', dato: 'real' });
+    expect(estado).toMatchObject({ hechas: ['real'], guion: ['entero', 'texto'] });
+  });
+
+  it('dos veces lo mismo no cambia nada, y lo dice', () => {
+    const { estado } = historia({ operacion: 'mitad', guion: ['entero'] });
+    const otra = motor.reducir(estado, { tipo: 'llama', dato: 'entero' });
+    expect(otra.estado).toBe(estado);
+    expect(otra.sucesos.map((suceso) => motor.narrar(suceso).texto)).toEqual([
+      'Ya se le había dado un entero, y volvería a hacer lo mismo.',
+    ]);
   });
 
   it('acabada, se le puede dar otra cosa', () => {

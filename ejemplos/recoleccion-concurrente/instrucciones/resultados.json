@@ -1,0 +1,50 @@
+{
+  "id": "recoleccion-concurrente/instrucciones",
+  "huella": "c8050d8f31cadae666d7c36157a195d5e80c4881fed4318532aef9b638e9bea7",
+  "huellas": {
+    "manifiesto": "65954f6dea0ab388668501235e08ee3d8ade27df75df9ee8670be6e7f53e8587",
+    "archivos": [
+      {
+        "nombre": "Caja.java",
+        "huella": "7eb9ed9dbc1a117bee905c4642f60174dc9d938ec9ea0a225a001effcc10a3e1"
+      },
+      {
+        "nombre": "desarma.sh",
+        "huella": "99acb9f40b443f523c835557f474393563cf18531cb50c2c9ceebe98a0283262"
+      },
+      {
+        "nombre": "desarma.py",
+        "huella": "2cac5713ac8404c76472b02ec9fd7569fda3689313f4cf1cfb0b6c34ec88c29c"
+      },
+      {
+        "nombre": "al-leer.sh",
+        "huella": "526a3627e54f842b7c9ea3b821c33d74ef1bbe20153734d29bf5ccf05f291a06"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:26:31.753Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "al-quitar",
+      "orden": "javac Caja.java && bash desarma.sh pon -XX:+UseG1GC",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cmp    BYTE PTR [r15+0x40],0x0\njne    0x77\n\nmov    r11d,DWORD PTR [rsi+0x10]\ntest   r11d,r11d\nje     0x30\nmov    r10,QWORD PTR [r15+0x28]\nmov    rdi,r11\ntest   r10,r10\nje     0xfc\nmov    r11,QWORD PTR [r15+0x38]\nmov    QWORD PTR [r11+r10*1-0x8],rdi\nadd    r10,0xfffffffffffffff8\nmov    QWORD PTR [r15+0x28],r10\n",
+      "errores": ""
+    },
+    {
+      "id": "al-leer",
+      "orden": "javac Caja.java && bash al-leer.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-XX:+UseParallelGC\nmov    rax,QWORD PTR [rsi+0x10]\n\n-XX:+UseShenandoahGC\nmov    rax,QWORD PTR [rsi]\ntest   BYTE PTR [r15+0x28],0x1\njne    0x40\n\n-XX:+UseZGC\nmov    rax,QWORD PTR [rsi+0x10]\ntest   QWORD PTR [r15+0x28],rax\njne    0x54\n\n-XX:+UseZGC -XX:+ZGenerational\nmov    rax,QWORD PTR [rsi+0x10]\nshr    rax,0xd\nja     0x54\n\n",
+      "errores": ""
+    }
+  ]
+}

@@ -27,8 +27,10 @@
     }
   }
 
-  /* Lo que no se ve entre dos párrafos, como las marcas de los temas, no los separa. */
-  .paginas > p + [hidden] + p {
+  /* Lo que no se ve entre dos párrafos, como la marca de un tema o el guion de un dibujo que se ha ido a su pliego, no
+     los separa. */
+  .paginas > p + :is([hidden], script) + p,
+  .paginas > p + [hidden] + script + p {
     margin-block-start: 0;
     text-indent: 1.4em;
   }

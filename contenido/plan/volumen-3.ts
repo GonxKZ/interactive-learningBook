@@ -2096,7 +2096,7 @@ const bajarALlvm = planificar({
   ],
   hitos: ['ms-2004-llvm-framework'],
   laminas: ['lam-de-l-a-x86'],
-  instrumentos: ['ins-emisor-llvm-de-l', 'ins-taller-de-l'],
+  instrumentos: ['ins-emisor-llvm-de-l'],
   rayosx: ['rx-mem2reg-crea-phi', 'rx-l-bajado-a-x86'],
   terminos: ['registro-virtual', 'funcion-intrinseca'],
   fuentes: [

@@ -1,0 +1,53 @@
+{
+  "id": "cpython-en-marcha/compilar",
+  "titulo": "Lo que queda en cada etapa al compilar una función, con diecisiete maneras de escribirla",
+  "archivos": ["compilar.py", "llamar.py", "saltos.py", "guardar.py", "preguntas.py"],
+  "pasos": [
+    {
+      "id": "etapas",
+      "titulo": "Lo que queda en cada etapa",
+      "orden": "python3 compilar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "\"lineas\": \"8000d8070888358479d80f1090318d75880cd90b0c\"" }
+      }
+    },
+    {
+      "id": "llamar",
+      "titulo": "Lo que falla al llamarla",
+      "orden": "python3 llamar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "línea 2, de la columna 7 a la 16" }
+      }
+    },
+    {
+      "id": "saltos",
+      "titulo": "Un salto que no cabe en un byte",
+      "orden": "python3 saltos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "29 líneas: salta 262 huecos y se escribe 45 01 64 06" }
+      }
+    },
+    {
+      "id": "guardar",
+      "titulo": "Importarla otra vez",
+      "orden": "python3 guardar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "bytecode is stale for 'mitad'" }
+      }
+    },
+    {
+      "id": "preguntas",
+      "titulo": "Lo que se cuenta al lado de cada pieza",
+      "orden": "python3 preguntas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "con la lista vacía, mitad(7) da 3.5" }
+      }
+    }
+  ],
+  "determinista": true
+}

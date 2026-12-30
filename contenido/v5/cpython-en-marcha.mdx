@@ -76,7 +76,11 @@ CPython guarda de cada instrucción el trozo de archivo del que salió, y con es
 
 <RayosX id="rx-mitad-en-bytecode" />
 
+Eso es lo que sale de cada etapa con este archivo. Para ver qué decide cada una hay que cambiar algo en él y mirar dónde se nota. ¿Cuál se da cuenta de que `2 / 0` no se puede calcular, de que sobra una comilla o de que se ha borrado el último `return`? En esta mesa están las cinco a la vez, con lo que sale de `2 * 3` en oro, y se puede probar con esos tres cambios y con unos cuantos más:
+
 <Lamina id="lam-de-texto-a-bytecode" />
+
+Delante de un error, lo primero que conviene mirar es en qué momento ha salido. Con un `SyntaxError` no se ha ejecutado ni una línea de ese archivo. Con un `ZeroDivisionError` se ha ejecutado todo lo de antes, y si el programa ya había guardado algo en el disco, ahí se ha quedado.
 
 ### Compilar una vez y guardarlo
 
@@ -86,7 +90,7 @@ Compilar lleva un rato, así que CPython guarda el resultado de los archivos que
 
 <Salida ejemplo="cpython-en-marcha/etapas" paso="guardado" />
 
-Está el de `mitad.py`, que se ha importado, y no el de `guardado.py`, que es el que se ha lanzado. El nombre lleva la versión de Python, y dentro hay además un número que cambia cada vez que cambia el bytecode, porque el de una versión no tiene por qué servirle a otra <F id="09-2026-cpython-interpreter" en="«Introducing a new bytecode instruction»" />.
+Está el de `mitad.py`, que se ha importado, y no el de `guardado.py`, que es el que se ha lanzado. El nombre lleva la versión de Python, y dentro hay además un número que cambia cada vez que cambia el bytecode, porque el de una versión no tiene por qué servirle a otra <F id="09-2026-cpython-interpreter" en="«Introducing a new bytecode instruction»" />. Con él van la hora en que se guardó `mitad.py` y los bytes que tenía. Al importarlo otra vez se comparan con los del archivo, y si alguno ha cambiado se vuelve a compilar <F id="python-2026-import-3-14-4" en="«Cached bytecode invalidation»" />.
 
 ## Dos funciones con las mismas instrucciones
 

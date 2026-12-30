@@ -1961,6 +1961,7 @@ export const volumen5: PlanDeVolumen = {
         '09-2023-pep-0703-making-gil-optional',
         '09-2025-pep-0779-free-threaded-supported',
         '09-2026-python-howto-free-threading',
+        'python-2026-import-3-14-4',
       ],
       lecturas: [
         '09-2026-cpython-qsbr',

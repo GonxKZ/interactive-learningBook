@@ -1,0 +1,23 @@
+{
+  "id": "python-2026-lexical-analysis-3-14-4",
+  "title": "The Python Language Reference: Lexical analysis",
+  "authors": ["Python Software Foundation"],
+  "year": 2026,
+  "first_year": 2026,
+  "edition": "documentación de Python 3.14.4",
+  "opened": "2026-12-30",
+  "chapters": ["cpython-en-marcha"],
+  "category": "especificacion",
+  "topic_folder": "09_paradigmas_java_gc_y_python",
+  "subtopics": ["python", "lexico", "sangrado"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://docs.python.org/release/3.14.4/reference/lexical_analysis.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_free_docs",
+  "license": "PSF License Version 2",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Dice cómo se corta un archivo de Python en piezas y cómo se cuentan los espacios del principio de cada línea para saber qué va dentro de qué.",
+  "web_ready_summary": "Las reglas con las que el texto de un programa se convierte en nombres, números, signos y marcas de sangrado, con los casos en que un espacio hace falta y los que son un error."
+}

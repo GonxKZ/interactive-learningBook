@@ -103,7 +103,6 @@ const SIN_CONTAR = [
   'lam-de-operador-a-llamada',
   'lam-de-plantilla-a-instancias',
   'lam-de-secciones-a-segmentos',
-  'lam-de-texto-a-bytecode',
   'lam-decoradores-de-e-s',
   'lam-defensas-sobre-un-marco-de-llamada',
   'lam-del-encendido-a-main',

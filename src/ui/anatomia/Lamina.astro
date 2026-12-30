@@ -81,7 +81,8 @@ const estilos = compuesta?.estampa?.estilos ?? '';
       />
     </anatomia-viva>
     <script>
-      import './anatomia-viva.ts';
+      import { traerAlAcercarse } from '#ui/armazon/al-acercarse.ts';
+      traerAlAcercarse('anatomia-viva', () => import('./anatomia-viva.ts'));
     </script>
   </>
 )}

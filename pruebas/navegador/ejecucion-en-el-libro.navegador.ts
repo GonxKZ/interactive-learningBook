@@ -61,8 +61,51 @@ async function abrir(
   await pagina.setViewportSize({ width: ventana.width, height: ventana.height });
   await pagina.goto(`${servidor.origen}/libro/${capitulo}/`);
   await expect(pagina.locator('[data-libro][data-abierto]')).toBeAttached();
+  // Los programas despiertan al acercarse, o con un toque. Aquí se miran todos, estén en la página que estén.
+  await pagina.locator('es-ejecucion').first().dispatchEvent('click');
   await expect(pagina.locator('es-ejecucion:not(.con-vida)')).toHaveCount(0);
 }
+
+test('el código de los programas llega al acercarse a uno, y un toque adelantado no se pierde', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const pedidos: string[] = [];
+  let soltar = (): void => undefined;
+  const espera = new Promise<void>((listo) => {
+    soltar = listo;
+  });
+  // El que define `es-ejecucion`, se llame como se llame al construir.
+  await page.route('**/_astro/*.js', async (ruta) => {
+    const respuesta = await ruta.fetch();
+    const texto = await respuesta.text();
+    if (/define\(\s*["'`]es-ejecucion/u.test(texto)) {
+      pedidos.push(ruta.request().url());
+      await espera;
+    }
+    await ruta.fulfill({ response: respuesta, body: texto });
+  });
+  await page.goto(`${servidor.origen}/libro/errores-de-memoria/`);
+  await expect(page.locator('[data-libro][data-abierto]')).toBeAttached();
+  await page.waitForLoadState('networkidle');
+  expect(pedidos).toEqual([]);
+
+  const camara = page.locator('.hojas > .paginas > es-ejecucion', {
+    has: page.locator('[data-elemento="ejemplo:errores-de-memoria/camara"]'),
+  });
+  await camara.locator('figure').evaluate((figura) => {
+    if (figura.id === '') figura.id = 'el-de-la-camara';
+    location.hash = figura.id;
+  });
+  await expect.poll(() => pedidos.length).toBe(1);
+  await camara.locator('.ej-listado .ej-linea[data-linea="31"]').dispatchEvent('click');
+  await expect(camara).not.toHaveClass(/con-vida/u);
+  soltar();
+  await expect(camara).toHaveClass(/con-vida/u);
+  await expect(camara.locator('[data-frase] .ej-paso-linea')).toHaveText('línea 31', { timeout: 20_000 });
+});
 
 /** Lo que se sale de su sitio en alguno de los pasos de una ejecución. */
 const recorrer = (una: Locator) =>

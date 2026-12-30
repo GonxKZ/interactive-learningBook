@@ -188,5 +188,6 @@ const datos = JSON.stringify(
 </es-ejecucion>
 
 <script>
-  import './cliente.ts';
+  import { traerAlAcercarse } from '#ui/armazon/al-acercarse.ts';
+  traerAlAcercarse('es-ejecucion', () => import('./cliente.ts'));
 </script>

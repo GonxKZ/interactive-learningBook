@@ -125,6 +125,7 @@ export const estadoDelPaso = pasosDe<Estado>({
   'escrito-a-mano': pasos('escrito-a-mano', ['rival'], AL_REVES, LAS_DOS_A_LA_VEZ, EMPATE),
   encerrado: pasos('encerrado', ['y'], AL_REVES, LAS_DOS_A_LA_VEZ, EMPATE),
   'ocho-bytes': pasos('ocho-bytes', ['rival'], AL_REVES, LAS_DOS_A_LA_VEZ, EMPATE),
+  'mediano-dentro': pasos('mediano-dentro', ['tamano'], AL_REVES, LAS_DOS_A_LA_VEZ, GANA),
   'sin-coma': pasos('sin-coma', ['coma'], AL_REVES, PRIMERA, SEGUNDA, EMPATE),
   'al-reves': pasos('al-reves', ['y'], AL_REVES, LAS_DOS_A_LA_VEZ, GANA),
 }) satisfies EstadoDelPaso<Estado>;
@@ -407,6 +408,11 @@ const tapa = (
 
 /* Las partes del dibujo ---------------------------------------------------------------------------------- */
 
+/** De qué pieza es la caja de cada concepto que puede ir dentro de `Corto`. */
+const PIEZA_DEL_NOMBRE = new Map([
+  ['Entero', 'entero'],
+  ['Mediano', 'tamano'],
+]);
 const PIEZA_DE_LA_LINEA = new Map([
   [5, 'entero'],
   [7, 'coma'],
@@ -481,7 +487,7 @@ function laDeCorto(escena: Escena): readonly Solido[] {
     ...cosas.flatMap((cosa): readonly Solido[] => {
       if (cosa.clase === 'ficha') return [deFicha(cosa, SUELO)];
       if (cosa.clase === 'signo') return [deSigno(cosa, SUELO)];
-      const pieza = cosa.nombre === 'Entero' ? 'entero' : 'numero';
+      const pieza = PIEZA_DEL_NOMBRE.get(cosa.nombre) ?? 'numero';
       return [
         caja(
           `corto/${pieza}/suelo`,

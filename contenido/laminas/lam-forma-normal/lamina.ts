@@ -391,17 +391,41 @@ const lamina: Lamina = {
       id: 'ocho-bytes',
       titulo: 'Contra una que pide ocho bytes o menos',
       pasos: [
-        { pieza: 'rival', texto: 'Ahora la otra pide ocho bytes o menos, y lo pregunta en la línea 13.' },
+        { pieza: 'rival', texto: 'Ahora la otra pide ocho bytes o menos, y lo pregunta en la línea 3.' },
         { pieza: 'rival', texto: 'Con esa ficha no se llena ningún hueco de `Corto`.' },
         {
           pieza: 'primera',
           texto:
-            'Lo que cabe en cuatro bytes cabe en ocho, pero el compilador no echa esa cuenta. Busca la ficha de la línea 13, y `Corto` no la tiene.',
+            'Lo que cabe en cuatro bytes cabe en ocho, pero el compilador no echa esa cuenta. Busca la ficha de la línea 3, y `Corto` no la tiene.',
         },
         {
           pieza: 'resultado',
           texto:
             'Son dos preguntas distintas, así que ninguna función pide lo de la otra y la llamada es ambigua.',
+        },
+      ],
+    },
+    {
+      id: 'mediano-dentro',
+      titulo: 'Con `Mediano` dentro de `Corto`',
+      pasos: [
+        {
+          pieza: 'tamano',
+          texto:
+            '`Corto` lleva ahora dentro la condición de la otra, aunque para saber qué tipos entran no haría falta.',
+        },
+        {
+          pieza: 'rival',
+          texto: '`Mediano` no pregunta si cabe en cuatro bytes, y ese hueco se queda vacío.',
+        },
+        {
+          pieza: 'primera',
+          texto: 'La ficha de `Mediano` es la de la línea 3 en las dos funciones, y entra en el suyo.',
+        },
+        {
+          pieza: 'funciones',
+          texto:
+            'Gana `Corto`, y eso que el compilador sigue sin saber que lo que cabe en cuatro cabe en ocho.',
         },
       ],
     },
@@ -423,7 +447,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'resultado',
-          texto: 'Por culpa de ese renglón a `Corto` le falta algo, y la llamada es ambigua.',
+          texto:
+            'Por culpa de ese renglón a `Corto` le falta algo. La llamada es ambigua, y lo sería también si se pidiera además el tamaño.',
         },
       ],
     },

@@ -1,10 +1,11 @@
 {
   "id": "subsuncion-de-restricciones/deshacer",
-  "titulo": "Dos arreglos para una llamada ambigua",
+  "titulo": "Dos arreglos para una llamada ambigua, y uno que no lo es",
   "determinista": true,
   "archivos": [
     "tercera.cpp",
-    "mediano.cpp"
+    "mediano.cpp",
+    "sin-coma.cpp"
   ],
   "pasos": [
     {
@@ -39,6 +40,15 @@
       }
     },
     {
+      "id": "sin-coma",
+      "titulo": "Prohibiendo los números con coma, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-coma.cpp -o sin-coma",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
       "id": "tercera-clang",
       "titulo": "Con una tercera función, en Clang",
       "orden": "clang++ -std=c++23 -Wall -Wextra tercera.cpp -o tercera && ./tercera",
@@ -67,6 +77,15 @@
         "salida": {
           "contiene": "la de Corto"
         }
+      }
+    },
+    {
+      "id": "sin-coma-clang",
+      "titulo": "Prohibiendo los números con coma, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sin-coma.cpp -o sin-coma",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
       }
     }
   ]

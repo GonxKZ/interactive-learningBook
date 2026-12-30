@@ -1,8 +1,8 @@
 {
   "id": "subsuncion-de-restricciones/deshacer",
-  "huella": "211d8db947304c6a56f4e47aefc315f7ea79a951880c415e06d9eb3bba27c71b",
+  "huella": "df12b8ff888a2604e7e5e0431d03a29f8afdfb4c2dcf1da1e06bfe205faec863",
   "huellas": {
-    "manifiesto": "100328b330d6ca6579f7fb63c32ec6c4009b2dbd56530ed133b405d7f111d275",
+    "manifiesto": "33f3caabd568b270fdf57dc7d029e928fbf888070e6147faa21b6e243e1b390d",
     "archivos": [
       {
         "nombre": "tercera.cpp",
@@ -11,10 +11,14 @@
       {
         "nombre": "mediano.cpp",
         "huella": "e1706169458b25cde344ae2d6fadefdb10c91422c3acbb95dd5bcf1e3aed1236"
+      },
+      {
+        "nombre": "sin-coma.cpp",
+        "huella": "9fc49e0f61d29ccbf8359bf095729e39aedee0283a110c21b7fe080a527ccb3d"
       }
     ]
   },
-  "ejecutado": "2026-12-30T11:10:53.557Z",
+  "ejecutado": "2026-12-30T13:09:20.706Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -47,6 +51,14 @@
       "errores": ""
     },
     {
+      "id": "sin-coma",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-coma.cpp -o sin-coma",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-coma.cpp: In function ‘int main()’:\nsin-coma.cpp:16:17: error: call of overloaded ‘ver(int)’ is ambiguous\n   16 | int main() { ver(7); }\n      |              ~~~^~~\nsin-coma.cpp:16:17: note: there are 2 candidates\nsin-coma.cpp:13:6: note: candidate 1: ‘void ver(auto:11) [with auto:11 = int]’\n   13 | void ver(Entero auto) { std::println(\"la de Entero\"); }\n      |      ^~~\nsin-coma.cpp:14:6: note: candidate 2: ‘void ver(auto:12) [with auto:12 = int]’\n   14 | void ver(Corto auto) { std::println(\"la de Corto\"); }\n      |      ^~~\n"
+    },
+    {
       "id": "tercera-clang",
       "orden": "clang++ -std=c++23 -Wall -Wextra tercera.cpp -o tercera && ./tercera",
       "codigoDeSalida": 0,
@@ -69,6 +81,14 @@
       "senal": null,
       "salida": "la de Corto\n",
       "errores": ""
+    },
+    {
+      "id": "sin-coma-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sin-coma.cpp -o sin-coma",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-coma.cpp:16:14: error: call to 'ver' is ambiguous\n   16 | int main() { ver(7); }\n      |              ^~~\nsin-coma.cpp:13:6: note: candidate function [with auto:1 = int]\n   13 | void ver(Entero auto) { std::println(\"la de Entero\"); }\n      |      ^\nsin-coma.cpp:14:6: note: candidate function [with auto:1 = int]\n   14 | void ver(Corto auto) { std::println(\"la de Corto\"); }\n      |      ^\n1 error generated.\n"
     }
   ]
 }

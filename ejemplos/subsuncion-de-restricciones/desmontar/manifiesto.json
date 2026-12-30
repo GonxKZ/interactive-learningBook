@@ -1,6 +1,6 @@
 {
   "id": "subsuncion-de-restricciones/desmontar",
-  "titulo": "Dos funciones y lo que pide cada una, cambiado de doce maneras",
+  "titulo": "Dos funciones y lo que pide cada una, cambiado de trece maneras",
   "determinista": true,
   "archivos": [
     "desmontar.cpp"
@@ -200,6 +200,28 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "call to 'ver' is ambiguous"
+      }
+    },
+    {
+      "id": "mediano-dentro",
+      "titulo": "Corto lleva dentro lo que pide la otra, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTO='Mediano<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Mediano auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
+      }
+    },
+    {
+      "id": "mediano-dentro-clang",
+      "titulo": "Corto lleva dentro lo que pide la otra, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTO='Mediano<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Mediano auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de Corto"
+        }
       }
     },
     {

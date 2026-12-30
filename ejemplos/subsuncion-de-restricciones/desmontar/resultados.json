@@ -1,16 +1,16 @@
 {
   "id": "subsuncion-de-restricciones/desmontar",
-  "huella": "cf1e5bad2fb7d88bb3a94b1e279c6e81c87aa30bcf8f221585457ac36301331c",
+  "huella": "e966c0d2afeddbee7050023faf14beb0fc6009844e825d024de5b90205e561c2",
   "huellas": {
-    "manifiesto": "cbb3dd941ad4c6c9e74e0bfef43f8c8ee40409cff73f917e3a07b35fffe3be26",
+    "manifiesto": "595bebbac06e143f6bcae379141b3e434873bc7e6a28feaca4ee6939411b242f",
     "archivos": [
       {
         "nombre": "desmontar.cpp",
-        "huella": "b005d49158c68dd335454f2d6564f901c590caffb91520fad0c579654ebfe078"
+        "huella": "44df66961691cebcbe5139cde1029506245da4bfdcb6b25d0e2403c320b90ad6"
       }
     ]
   },
-  "ejecutado": "2026-12-30T10:17:17.393Z",
+  "ejecutado": "2026-12-30T13:03:38.789Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -177,6 +177,22 @@
       "senal": null,
       "salida": "",
       "errores": "desmontar.cpp:18:14: error: call to 'ver' is ambiguous\n   18 | int main() { ver(CON); }\n      |              ^~~\ndesmontar.cpp:16:1: note: candidate function [with auto:1 = int]\n   16 | OTRA { std::println(\"la otra\"); }\n      | ^\n<command line>:2:19: note: expanded from macro 'OTRA'\n    2 | #define OTRA void ver(Mediano auto)\n      |                   ^\ndesmontar.cpp:17:6: note: candidate function [with auto:1 = int]\n   17 | void ver(Corto auto) { std::println(\"la de Corto\"); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "mediano-dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTO='Mediano<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Mediano auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la de Corto\n",
+      "errores": ""
+    },
+    {
+      "id": "mediano-dentro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTO='Mediano<T> && (sizeof(T) <= 4)' -DOTRA='void ver(Mediano auto)' -DCON='7' desmontar.cpp -o desmontar && ./desmontar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la de Corto\n",
+      "errores": ""
     },
     {
       "id": "sin-coma",

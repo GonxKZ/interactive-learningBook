@@ -96,7 +96,7 @@ const { condicion } = fc.letrec<{ condicion: Condicion }>((tambien) => ({
         ['entero', 5] as const,
         ['con coma', 7] as const,
         ['≤ 4 bytes', 11] as const,
-        ['≤ 8 bytes', 13] as const,
+        ['≤ 8 bytes', 3] as const,
         ['entero', 16] as const,
       )
       .map(([pregunta, linea]) => ({ clase: 'suelta' as const, pregunta, linea })),
@@ -158,6 +158,13 @@ describe('lo que se cuenta de pedir más y pedir menos', () => {
     }
     for (const id of lasDos('sin-decirlo')) expect(grabado('deshacer', id).codigoDeSalida).not.toBe(0);
     for (const id of lasDos('dicho')) expect(grabado('deshacer', id).salida).toBe('la de Corto\n');
+  });
+
+  it('pedir además el tamaño no arregla la que prohíbe los números con coma', () => {
+    const { corto, otra } = SITUACIONES['sin-coma'];
+    const conElTamano = une('&&', corto, { clase: 'suelta', pregunta: '≤ 4 bytes', linea: 11 });
+    expect([pideTodoLoDe(conElTamano, otra), pideTodoLoDe(otra, conElTamano)]).toEqual([false, false]);
+    for (const id of lasDos('sin-coma')) expect(grabado('deshacer', id).codigoDeSalida).not.toBe(0);
   });
 });
 

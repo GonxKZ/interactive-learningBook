@@ -60,7 +60,7 @@ const NUMERO = nombre('Numero', o(ENTERO, CON_COMA));
 const HASTA_CUATRO = suelta('≤ 4 bytes', 11);
 const CORTO = y(NUMERO, HASTA_CUATRO);
 const SOLO_ENTEROS = y(ENTERO, HASTA_CUATRO);
-const MEDIANO = nombre('Mediano', suelta('≤ 8 bytes', 13));
+const MEDIANO = nombre('Mediano', suelta('≤ 8 bytes', 3));
 /** Lo mismo que pregunta `Entero`, escrito otra vez en la línea de la función. */
 const A_MANO = suelta('entero', 16);
 
@@ -149,6 +149,7 @@ export const SITUACIONES = {
   'escrito-a-mano': { corto: SOLO_ENTEROS, otra: A_MANO, valor: SIETE },
   encerrado: { corto: { clase: 'encerrada', dentro: CORTO, linea: 11 }, otra: NUMERO, valor: SIETE },
   'ocho-bytes': { corto: CORTO, otra: MEDIANO, valor: SIETE },
+  'mediano-dentro': { corto: y(MEDIANO, HASTA_CUATRO), otra: MEDIANO, valor: SIETE },
   'sin-coma': { corto: y(NUMERO, suelta('sin coma', 11)), otra: ENTERO, valor: SIETE },
   'al-reves': { corto: y(HASTA_CUATRO, NUMERO), otra: NUMERO, valor: SIETE },
 } as const satisfies Readonly<Record<string, Situacion>>;

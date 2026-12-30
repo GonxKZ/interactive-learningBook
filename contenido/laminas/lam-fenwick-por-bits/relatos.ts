@@ -75,7 +75,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En cuántas está cada número',
         parrafos: [
-          'Cada renglón tiene la mitad de casillas que el de abajo y son el doble de largas, de modo que en los cuatro primeros se cubre siempre la mitad de los números. El de arriba los cubre todos con una sola. Cada número está, por eso, en tres casillas de media, y esas son las que hay que corregir cuando cambia.',
+          'Hasta el cuarto renglón, cada uno tiene la mitad de casillas que el de abajo y son el doble de largas, de modo que todos cubren la mitad de los números. El de arriba los cubre todos con una sola. Cada número está, por eso, en tres casillas de media, y esas son las que hay que corregir cuando cambia.',
         ],
       },
     ],
@@ -239,7 +239,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con un año de minutos',
         parrafos: [
-          'Las posiciones llegan hasta 525 600, que son veinte bits. Para sumar se leen diecinueve casillas como mucho, y para cambiar un minuto se corrigen veinte. Con la lista habría que leer hasta 525 600 números, y con los totales, corregir otros tantos.',
+          'Las posiciones llegan hasta 525 600, que son veinte bits. Para sumar se leen diecinueve casillas como mucho, y para cambiar un minuto se corrigen veinte, también como mucho. Con la lista habría que leer hasta 525 600 números, y con los totales, corregir otros tantos.',
         ],
       },
       {

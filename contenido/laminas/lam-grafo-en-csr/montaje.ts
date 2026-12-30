@@ -253,10 +253,12 @@ const CASILLA = 2.3;
 const HUECO = 1.2;
 const PAPEL_DE_ARISTA: V3 = [2.1, 0.8, 2.3];
 /**
- * Los números de papel son los vértices a los que se llega, y los de este otro color, lo que se sabe de los vértices de los
- * que se sale. No es un metal, que cambiaría de color según dónde cayera la casilla.
+ * En papel van los vértices a los que se llega, y en este gris, lo que se sabe de los vértices de los que se sale. Con un metal
+ * cada casilla sería de un color, según le diera la luz. El tono es lo que hay que oscurecer el óxido para que no se confunda
+ * con el papel.
  */
 const DE_DONDE_SALE = 'oxido';
+const GRIS = { suyo: -0.7, deMas: -0.85 } as const;
 
 const alza = ({ alzadas }: Estado, cosa: Cosa): 0 | 1 => (alzadas.includes(cosa) ? 1 : 0);
 const seLlama = ([de, a]: Arista): `${number}-${number}` => `${de}-${a}`;
@@ -340,7 +342,7 @@ function inicio(estado: Estado): readonly Solido[] {
           ...comun,
           ...(!deMas && { ejemplar: String(i) }),
           luz,
-          tono: deMas ? -0.25 : 0,
+          tono: deMas ? GRIS.deMas : GRIS.suyo,
           impresos: [letra(String(empieza), 1.9)],
         },
       );
@@ -436,7 +438,7 @@ const deDondeSalen = ({ porRepartir }: Estado): readonly Solido[] =>
             [enLlegada(i) - 0.7, 0, Z.llegada],
             [1.34, 0.8, 2.1],
             DE_DONDE_SALE,
-            { ejemplar: `la de ${seLlama(una)}`, impresos: [letra(String(una[0]), 1.6)] },
+            { ejemplar: `la de ${seLlama(una)}`, tono: GRIS.suyo, impresos: [letra(String(una[0]), 1.6)] },
           ),
         ]
       : [],
@@ -455,13 +457,14 @@ function tabla(estado: Estado): readonly Solido[] {
     [x, z]: readonly [number, number],
   ) => {
     const luz = alza(estado, id);
+    const deFila = id.startsWith('fila');
     return caja(
       id,
       'tabla',
       [x, EN_LA_TABLA.alza * luz, z],
       [CELDA, SUELO + EN_LA_TABLA.alto, CELDA],
-      id.startsWith('fila') ? DE_DONDE_SALE : 'papel',
-      { luz, impresos: [letra(String(n), 1.6)] },
+      deFila ? DE_DONDE_SALE : 'papel',
+      { luz, tono: deFila ? GRIS.suyo : 0, impresos: [letra(String(n), 1.6)] },
     );
   };
   return [
@@ -530,6 +533,7 @@ function vectores(estado: Estado): readonly Solido[] {
       return [
         caja(`vector-${String(v)}`, 'vectores', [x, alto, Z.inicio], [3.05, 0.8, 2.3], DE_DONDE_SALE, {
           luz,
+          tono: GRIS.suyo,
           impresos: [letra(`${String(susAristas(v, estado).length)}/${String(suyo?.caben ?? 0)}`, 1.45)],
         }),
         cual(`cual-vector-${String(v)}`, 'vectores', v, [x, ALZA * luz, Z.inicio + Z.cualDetras]),

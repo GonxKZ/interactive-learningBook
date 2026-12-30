@@ -416,44 +416,34 @@ function unaRacion(estado: Estado): readonly Solido[] {
       cuerpo: 1.22,
       letra: 'interfaz',
     }),
-    laSiguiente(siguiente),
+    ...laSiguiente(siguiente),
   ];
 }
 
-/** La ración siguiente, puesta donde empezaría. Mientras no hace falta, está tumbada detrás del relleno. */
-function laSiguiente(donde: Estado['siguiente']): Solido {
+/** La ración siguiente, puesta donde empezaría. */
+function laSiguiente(donde: Estado['siguiente']): readonly Solido[] {
+  if (donde === undefined) return [];
   const [izquierda, derecha] = tramoDe('relleno');
-  if (donde === undefined) {
-    const detras = Z_DEL_OBJETO.bytes - BYTE.fondo / 2 - 0.15;
-    return caja(
-      'siguiente',
-      'objeto/relleno',
-      [enMedio([izquierda, derecha]), SUELO, detras],
-      [5, HUELLA, 0.2],
-      'laca',
-    );
-  }
   const x = donde === 13 ? izquierda : derecha + BYTE.paso - BYTE.ancho;
   const ancho = 8.8;
-  return enCuesta(
-    tarjeta(
-      'siguiente',
-      'objeto/relleno',
-      [x + 0.5 + ancho / 2, SUELO + HUELLA, Z_DEL_OBJETO.bytes + BYTE.fondo / 2],
-      {
-        renglones: [`empieza en ${String(donde)}`],
-        cuerpo: 1.25,
-        ancho,
-        fondo: BYTE.fondo,
-        grosor: 0.25,
-        material: 'laca',
-        letra: 'interfaz',
-        tinta: 'claro',
-      },
-      DEL_OBJETO,
-    ),
-    25,
+  const cartel = tarjeta(
+    'siguiente',
+    'objeto/relleno',
+    // Levantado como está, desde aquí se ve más a la izquierda, y no puede quedar encima del byte anterior.
+    [x + 1.4 + ancho / 2, SUELO + HUELLA, Z_DEL_OBJETO.bytes + BYTE.fondo / 2],
+    {
+      renglones: [`empieza en ${String(donde)}`],
+      cuerpo: 1.25,
+      ancho,
+      fondo: BYTE.fondo,
+      grosor: 0.25,
+      material: 'laca',
+      letra: 'interfaz',
+      tinta: 'claro',
+    },
+    DEL_OBJETO,
   );
+  return [enCuesta(cartel, 25)];
 }
 
 const X_DEL_NOMBRE = -20.4;
@@ -681,12 +671,7 @@ const SUELOS = [
     enReposo.clase.filter(({ id }) => id !== 'mirado'),
     BORDE,
   ),
-  bandeja(
-    'suelo-del-objeto',
-    'objeto',
-    enReposo.objeto.filter(({ id }) => id !== 'siguiente'),
-    BORDE,
-  ),
+  bandeja('suelo-del-objeto', 'objeto', enReposo.objeto, BORDE),
   bandeja('suelo-del-nombre', 'objeto', enReposo.nombre, { ...BORDE, margen: 0.25 }),
   bandeja('suelo-de-rdi', 'programa/rdi', enReposo.direccion.slice(0, 1), { ...BORDE, margen: 0.25 }),
   bandeja(

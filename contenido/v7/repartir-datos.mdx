@@ -124,11 +124,13 @@ Además del siguiente, cada nodo apunta quién hay a distancia 2, a distancia 4,
 
 <Lamina id="lam-tabla-de-dedos" />
 
-En las tres búsquedas se hace lo mismo. Se salta al dedo más largo que no se pase de la clave, y el nodo al que se llega repite con los suyos. Con el 11 apagado ese dedo era el del 8, y con la 10 también, porque el 11 ya se pasaba. El programa lo cuenta en pocas líneas:
+En las tres búsquedas se hace lo mismo, y el programa lo cuenta en pocas líneas:
 
 <Codigo ejemplo="repartir-datos/chord" archivo="chord.py" region="busca" />
 
 <Salida ejemplo="repartir-datos/chord" paso="chord" />
+
+Se salta al dedo más largo que no se pase de la clave, y el nodo al que se llega repite con los suyos. Con el 11 apagado ese dedo era el del 8, y con la 10 también, porque el 11 ya se pasaba.
 
 Lo que hay que alcanzar es el último nodo que hay antes de la clave, porque su sucesor es el dueño. Con cada salto queda menos de la mitad de lo que faltaba para llegar a él. Si está a 12, el dedo de 8 da a un nodo que estará entre 8 y 12, y quedan 4 como mucho. A fuerza de partir por la mitad se llega a un trozo de círculo tan pequeño que en él ya no hay nadie más, y para eso hacen falta más o menos tantos saltos como veces se pueda partir por dos el número de nodos <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, teorema 2, p. 5" />.
 

@@ -176,15 +176,17 @@ Aquí están las dos maneras, una al lado de la otra. La patada es la misma. ¿Q
 
 <Lamina id="lam-arquetipos-y-dispersos" recorrido="la-patada" />
 
-En las tablas se mueve el tonel, al que no le ha dado nadie, y en los almacenes no se mueve ni el barril. No siempre salen 56 bytes contra ninguno. Si la patada se la lleva el tonel son 28, y si el barril se rompe hay que copiar los mismos en los dos sitios.
+No siempre se copian los mismos bytes. Prueba también a darle la patada al tonel, que es el último de su tabla, y a romper el barril.
 
-De las dos líneas de `muda` que corrigen `sitio`, la que se olvida es la primera, la de quien tapa el hueco. En la lámina hay un caso sin ella. El tonel no nota los golpes que le dan, y en cuanto el barril se para y vuelve a su tabla, los nota él.
+De las dos líneas de `muda` que corrigen `sitio`, la que se olvida es la primera, la de quien tapa el hueco. En la lámina hay un caso sin ella, en el que los golpes le hacen daño a quien no es.
 
 Para saber qué pasa a la larga contamos mil cambios seguidos en un mundo de 10 000 entidades. En cada uno se le pone veneno, que son 4 bytes, a una que no lo tenía, o se le quita a una que sí:
 
 <Salida ejemplo="ecs/mundo" paso="cambios" />
 
 Las líneas son las que trae la caché de 32 KB en cada cambio, contadas con `valgrind`. Las tablas mueven de un sitio a otro la posición, la vida y el dibujo de esa entidad y los de la que tapa el hueco, que no tienen nada que ver con el veneno. Los almacenes copian como mucho los 4 bytes del último veneno, y al ponerlo no copian ninguno.
+
+En la lámina ocurría lo mismo. La patada al barril movía 56 bytes en las tablas y ninguno en los almacenes. La del tonel movía 28, porque detrás del último no queda hueco que tapar. Solo al romper el barril había que copiar lo mismo en los dos sitios, otros 28.
 
 ## Buscar a las que tienen las dos cosas
 

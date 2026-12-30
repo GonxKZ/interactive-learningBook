@@ -205,11 +205,11 @@ Seth Gilbert y Nancy Lynch, la L de FLP, le pusieron definiciones en 2002 y lo d
 - **Disponible** es que toda petición que le llegue a una máquina viva acabe teniendo respuesta. No se dice cuándo.
 - **Tolerante a particiones** es que lo anterior se cumpla aunque la red pierda todos los mensajes que se quiera entre dos grupos de máquinas.
 
-El teorema dice que ningún sistema asíncrono puede tener un dato que se lee y se escribe que cumpla las tres. En la lámina, el cable está partido y Bea pregunta en el sur. Ponte en el lugar de esa copia, que solo puede contestar lo que tiene o callarse. Prueba las dos cosas, y después quita la escritura de Ana. ¿Hay alguna manera de acertar siempre?
+El teorema dice que ningún sistema asíncrono puede tener un dato que se lee y se escribe que cumpla las tres. En la lámina, el cable está partido y Bea pregunta en el sur. Ponte en el lugar de esa copia, que solo puede contestar lo que tiene o callarse. Prueba las dos cosas, y después quita la escritura de Ana y vuelve a preguntar.
 
 <Lamina id="lam-particion-en-dos-grupos" />
 
-No la hay, y la demostración es la del principio del capítulo. Las máquinas están en dos grupos y no pasa ningún mensaje de uno a otro. En la primera historia Ana escribe un 1 en el norte. Como el sistema es disponible, la escritura acaba, y le contestan. En la segunda no escribe nadie y Bea lee en el sur. También tiene que acabar, y tiene que salir 0. Ahora se ponen seguidas, primero la escritura entera y después la lectura. Para el sur no ha cambiado nada respecto a la segunda, porque no le ha llegado ningún mensaje, y contesta 0. Pero la escritura había acabado antes de que Bea preguntara, y con una sola copia le habría salido 1 <F id="16_pap_2002_gilbert_lynch_brewers_conjecture_cap" en="teorema 1, pp. 4-5" />.
+La demostración es la del principio del capítulo. Las máquinas están en dos grupos y no pasa ningún mensaje de uno a otro. En la primera historia Ana escribe un 1 en el norte. Como el sistema es disponible, la escritura acaba, y le contestan. En la segunda no escribe nadie y Bea lee en el sur. También tiene que acabar, y tiene que salir 0. Ahora se ponen seguidas, primero la escritura entera y después la lectura. Para el sur no ha cambiado nada respecto a la segunda, porque no le ha llegado ningún mensaje, y contesta 0. Pero la escritura había acabado antes de que Bea preguntara, y con una sola copia le habría salido 1 <F id="16_pap_2002_gilbert_lynch_brewers_conjecture_cap" en="teorema 1, pp. 4-5" />.
 
 Con relojes tampoco se puede. El sur puede medir cuánto lleva sin oír al norte y sospechar que hay un corte, pero sospechar no le dice si alguien ha escrito <F id="16_pap_2002_gilbert_lynch_brewers_conjecture_cap" en="teorema 2, p. 7" />.
 

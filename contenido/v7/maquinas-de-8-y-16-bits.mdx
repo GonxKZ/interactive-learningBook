@@ -124,9 +124,7 @@ Parece un estorbo, pero gracias a eso un solo encargo puede valer por muchos, qu
 
 <Lamina id="lam-memoria-de-video-vga" />
 
-Un píxel ha costado una escritura, y cuatro iguales, también una. A cambio hay que llevar la cuenta de los planos.
-
-El modo 13h la lleva por ti y esconde todo lo demás. La tarjeta elige el plano ella sola según la dirección, y el programa ve 64 000 bytes seguidos. Es muy cómodo, y deja 192 KiB a los que no se puede llegar <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 31, «Reading and Writing Pixels»" />.
+Lo malo es que hay que llevar la cuenta de los planos. El modo 13h la lleva por ti y esconde todo lo demás. La tarjeta elige el plano ella sola según la dirección, y el programa ve 64 000 bytes seguidos. Es muy cómodo, y deja 192 KiB a los que no se puede llegar <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 31, «Reading and Writing Pixels»" />.
 
 Si se le quita esa ayuda, los píxeles quedan repartidos. Los cuatro primeros de una línea están en la misma dirección, cada uno en su plano, y el quinto empieza la dirección siguiente. En una pantalla de 320 de ancho, una línea ocupa 80 direcciones:
 
@@ -223,9 +221,9 @@ En la lámina hay una nave más grande con un paisaje detrás, y se ven los núm
 
 <Lamina id="lam-sprite-con-mascara" />
 
-Mira 256 para pintar 106, y preguntar en cada uno sale caro. Un 386 copia una fila sin mirar a cuatro ciclos por cada cuatro bytes, uno por píxel, con `REP MOVSD` <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, REP" />. Para mirarlo antes, lo menos que se puede hacer en ensamblador es leerlo, que son 4 ciclos, compararlo, 2, no saltar, 3, y escribirlo, otros 2. Son 11, y si es transparente salen más, porque un salto que se da cuesta 7 y lo que se tarde en cargar la instrucción siguiente <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, MOV, CMP y Jcc" />.
+Preguntar en cada píxel si hay que pintarlo sale caro. Un 386 copia una fila sin mirar a cuatro ciclos por cada cuatro bytes, uno por píxel, con `REP MOVSD` <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, REP" />. Para mirarlo antes, lo menos que se puede hacer en ensamblador es leerlo, que son 4 ciclos, compararlo, 2, no saltar, 3, y escribirlo, otros 2. Son 11, y si es transparente salen más, porque un salto que se da cuesta 7 y lo que se tarde en cargar la instrucción siguiente <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, MOV, CMP y Jcc" />.
 
-DOOM no pregunta. Guarda cada figura por columnas, y cada columna es una lista de tramos. De cada tramo se apunta en qué fila empieza, cuántos píxeles tiene y cuáles son. Los huecos no están en ningún sitio. `V_DrawPatch` va de tramo en tramo y copia <F id="id-software-1997-linuxdoom-1-10" en="v_video.c, V_DrawPatch" />. La decisión se tomó una vez, cuando se preparó el dibujo.
+DOOM no pregunta. Guarda cada figura por columnas, y cada columna es una lista de tramos. De cada tramo se apunta en qué fila empieza, cuántos píxeles tiene y cuáles son. Los huecos no están en ningún sitio. `V_DrawPatch` va de tramo en tramo y copia <F id="id-software-1997-linuxdoom-1-10" en="v_video.c, V_DrawPatch" />. La decisión se tomó una vez, cuando se preparó el dibujo. En la lámina se hace igual, aunque por filas, y la nave son dieciséis tramos. Con la máscara hay que mirar 256 píxeles para pintar 106.
 
 En un C64, los sprites los pone el circuito de vídeo. Hay ocho, de 24 × 21 puntos, que ocupan 63 bytes cada uno. Para mover uno se cambia su posición en un registro y no se toca nada más, porque el circuito lo coloca encima mientras lee la imagen. El orden es fijo, con el 0 delante de todos y el 7 detrás <F id="commodore-1982-c64-programmers-reference-guide" en="cap. 3, «Sprites» y «Sprite Display Priorities»" />. En un PC el sprite se escribe en la imagen, y para moverlo hay que acordarse de qué había debajo.
 

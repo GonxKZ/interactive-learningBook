@@ -1,10 +1,9 @@
 {
   "id": "paquetes-y-lambdas/a-un-algoritmo",
-  "titulo": "Una lambda que llama std::for_each, y otra que olvida una captura",
+  "titulo": "Una lambda que llama std::for_each",
   "determinista": true,
   "archivos": [
-    "repasar.cpp",
-    "olvidada.cpp"
+    "repasar.cpp"
   ],
   "pasos": [
     {
@@ -30,15 +29,6 @@
       }
     },
     {
-      "id": "olvidada",
-      "titulo": "Una variable que no está entre los corchetes, en GCC",
-      "orden": "g++ -std=c++23 -Wall -Wextra olvidada.cpp -o olvidada",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "is not captured"
-      }
-    },
-    {
       "id": "referencia-clang",
       "titulo": "Se le da a for_each la que suma fuera, en Clang",
       "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= repasar.cpp -o repasar && ./repasar",
@@ -58,15 +48,6 @@
         "salida": {
           "contiene": "sumar va por 0\nla que ha usado for_each va por 27"
         }
-      }
-    },
-    {
-      "id": "olvidada-clang",
-      "titulo": "Una variable que no está entre los corchetes, en Clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra olvidada.cpp -o olvidada",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "cannot be implicitly captured"
       }
     }
   ]

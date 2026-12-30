@@ -38,6 +38,15 @@
       }
     },
     {
+      "id": "olvidada",
+      "titulo": "Sin tope entre los corchetes, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&total]\" -DDETRAS= sumar.cpp -o sumar",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘tope’ is not captured"
+      }
+    },
+    {
       "id": "mutable",
       "titulo": "Las dos copiadas, con mutable, en GCC",
       "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable sumar.cpp -o sumar && ./sumar",
@@ -110,6 +119,15 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "cannot assign to a variable captured by copy in a non-mutable lambda"
+      }
+    },
+    {
+      "id": "olvidada-clang",
+      "titulo": "Sin tope entre los corchetes, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&total]\" -DDETRAS= sumar.cpp -o sumar",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "variable 'tope' cannot be implicitly captured in a lambda with no capture-default specified"
       }
     },
     {

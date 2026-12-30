@@ -9,8 +9,8 @@ const lamina: Lamina = {
     'Las tablas de funciones virtuales se guardan una vez por clase, con el código, y aquí se dibujan pegadas al objeto. Tampoco se dibujan las dos casillas que llevan delante de las funciones.',
     'Los tamaños son los de GCC 15 y rustc 1.98 en una máquina de 64 bits. Las direcciones son las tres últimas cifras de las que salieron en una ejecución, y en otra pueden ser distintas.',
     'Los ladrillos guardan la proporción, a un tetón por byte. Los números de los vectores y las casillas de las tablas van en cajas lisas, que no están a escala, y falta el `Vec` de 24 bytes que lleva a cada fila de números.',
-    'Los bloques de las fuerzas llevan también sus 8 bytes de `malloc` y sus huecos, y solo se dibujan en los de las chispas.',
-    'De la escena se dibujan las chispas y la caja, y del registro, los 8 bits de abajo.',
+    'De cerca, a los bloques de las fuerzas les faltan los 8 bytes de `malloc` y el hueco del final, que en la mesa con los nueve sí están.',
+    'De la escena se dibujan las chispas y la caja, con el suelo cortado antes del 50, y del registro, los 8 bits de abajo.',
   ],
   fuentes: [
     { recurso: '07-guide-2011-sutter-gotw100', lugar: '«1. What is the Pimpl Idiom, and why is it useful?»' },

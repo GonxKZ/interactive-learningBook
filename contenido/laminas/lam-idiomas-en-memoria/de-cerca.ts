@@ -324,32 +324,67 @@ function lasFichas(
   return [una('enteras', enteras, 0, 3.5), ...(parte > 0.05 ? [una('parte', 1, enteras, 3.5 * parte)] : [])];
 }
 
-/** De un extremo al otro del suelo, en las unidades de la escena. */
-const SUELO = { desde: -7, hasta: 55 } as const;
+/** Lo que mide en la mesa un número del suelo, y a cuánto de su borde cae el 0. */
+const SUELO = { uno: 2.05, cero: 5.4 } as const;
+/** Lo que está más allá de este número no cabe. Se corta el suelo y sale en otro trozo, al final. */
+const HASTA_AQUI = 11;
+const TROZO_DE_LEJOS = { ancho: 4.4, corte: 0.9 } as const;
 function elSuelo(
   { pieza, chispas, caja: [desde, hasta] }: Suelo,
   { x, y, z, ancho, hondo }: Sitio,
   luces: readonly string[],
 ): readonly Solido[] {
-  const en = (donde: number): number => x + ((donde - SUELO.desde) / (SUELO.hasta - SUELO.desde)) * ancho;
+  const hayLejos = chispas.some((donde) => donde > HASTA_AQUI);
+  const hastaElCorte = ancho - (hayLejos ? TROZO_DE_LEJOS.ancho + TROZO_DE_LEJOS.corte : 0);
+  const en = (donde: number): number =>
+    x + (donde > HASTA_AQUI ? ancho - TROZO_DE_LEJOS.ancho / 2 : SUELO.cero + donde * SUELO.uno);
   const luzDe = (id: string): number => (luces.includes(id) ? 0.6 : 0);
-  const [a, b] = [en(desde), en(hasta)];
   const encima = y + 0.5;
-  return [
-    caja('suelo', pieza, [x + ancho / 2, y, z + hondo / 2], [ancho, 0.5, hondo], 'papel', {
+  /** Un trozo de suelo con el número de cada una de sus chispas delante de ella. */
+  const placa = (cual: string, desdeX: number, suAncho: number, suyas: readonly number[]): Solido => {
+    const centro = desdeX + suAncho / 2;
+    return caja(cual, pieza, [centro, y, z + hondo / 2], [suAncho, 0.5, hondo], 'papel', {
       tono: 0.3,
-      // El signo queda fuera de la cuenta, y así la cifra cae justo delante de su chispa.
-      impresos: chispas.map((donde) =>
+      impresos: suyas.map((donde) =>
         letra(String(donde).replace('-', '−'), CUERPO.valor, [
-          en(donde) - x - ancho / 2 - (donde < 0 ? anchoDeLetra('−', CUERPO.valor) / 2 : 0),
+          // El signo queda fuera de la cuenta, y así la cifra cae justo delante de su chispa.
+          en(donde) - centro - (donde < 0 ? anchoDeLetra('−', CUERPO.valor) / 2 : 0),
           hondo / 2 - 1.35,
         ]),
       ),
-    }),
-    // Algo más ancha que lo que rodea, para que se la vea también cuando no mide nada.
-    caja('suelo/caja', pieza, [(a + b) / 2, encima, z + 2.75], [b - a + 2, 2.5, 3.75], 'vidrio', {
+    });
+  };
+  /** El borde de la caja por dentro. Deja sitio para la chispa que hay en cada extremo. */
+  const [a, b] = [en(desde) - 0.95, en(hasta) + 0.95];
+  const [fondo, frente] = [z + 1.2, z + 4.3];
+  const GRUESO = 0.35;
+  const liston = (cual: string, [xa, xb]: readonly [number, number], [za, zb]: readonly [number, number]) =>
+    caja(cual, pieza, [(xa + xb) / 2, encima, (za + zb) / 2], [xb - xa, 0.9, zb - za], 'laca', {
+      tono: 0.35,
       luz: luzDe('suelo/caja'),
-    }),
+    });
+  return [
+    placa(
+      'suelo',
+      x,
+      hastaElCorte,
+      chispas.filter((donde) => donde <= HASTA_AQUI),
+    ),
+    ...(hayLejos
+      ? [
+          placa(
+            'suelo/lejos',
+            x + ancho - TROZO_DE_LEJOS.ancho,
+            TROZO_DE_LEJOS.ancho,
+            chispas.filter((donde) => donde > HASTA_AQUI),
+          ),
+        ]
+      : []),
+    // Cuatro listones, y no un bloque, para que se vean las chispas que deja dentro.
+    liston('suelo/caja', [a - GRUESO, b + GRUESO], [frente, frente + GRUESO]),
+    liston('suelo/caja-fondo', [a - GRUESO, b + GRUESO], [fondo - GRUESO, fondo]),
+    liston('suelo/caja-desde', [a - GRUESO, a], [fondo, frente]),
+    liston('suelo/caja-hasta', [b, b + GRUESO], [fondo, frente]),
     ...chispas.map((donde, i): Solido => ({
       id: `suelo/chispa-${String(i)}`,
       pieza,

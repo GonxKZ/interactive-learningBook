@@ -5,6 +5,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { estadoDelPaso } from '#contenido/laminas/lam-idiomas-en-memoria/casos.ts';
+import { deCerca } from '#contenido/laminas/lam-idiomas-en-memoria/de-cerca.ts';
 import type { Bandeja, Cosa, Escena } from '#contenido/laminas/lam-idiomas-en-memoria/de-cerca.ts';
 import { bloqueDe } from '#contenido/laminas/lam-idiomas-en-memoria/escenas-de-cpp.ts';
 import { BITS } from '#contenido/laminas/lam-idiomas-en-memoria/escenas-de-rust.ts';
@@ -261,5 +262,30 @@ describe('los de Rust', () => {
     expect(caja('editar-y-soltar', 2)).toEqual(numerosTras('la caja va de', usa));
     expect(caja('olvidar-al-guardian', 1)).toEqual(numerosTras('y ahora, de', usa));
     expect(escenaDe('olvidar-al-guardian', 1).suelo?.chispas).toContain(50);
+  });
+
+  it('la caja es un marco bajo, y dentro caen las chispas que rodea y ninguna más', () => {
+    const escenas = lamina.recorridos
+      .filter(({ pasos }) => pasos.some(({ pieza }) => pieza === 'edicion'))
+      .flatMap(({ id, pasos }) => pasos.map((_, paso) => escenaDe(id, paso)));
+    expect(escenas.length).toBeGreaterThan(5);
+    for (const escena of escenas) {
+      const { chispas = [], caja: [desde, hasta] = [0, 0] } = escena.suelo ?? {};
+      const solidos = deCerca(escena);
+      const el = (id: string) => {
+        const hallado = solidos.find((solido) => solido.id === id);
+        if (hallado === undefined || !('mide' in hallado)) throw new Error(`no está «${id}»`);
+        return { x: hallado.en[0], medio: hallado.mide[0] / 2, alto: hallado.mide[1] };
+      };
+      const [izquierda, derecha] = [el('suelo/caja-desde'), el('suelo/caja-hasta')];
+      chispas.forEach((donde, i) => {
+        const chispa = el(`suelo/chispa-${String(i)}`);
+        const dentro =
+          chispa.x - chispa.medio >= izquierda.x + izquierda.medio &&
+          chispa.x + chispa.medio <= derecha.x - derecha.medio;
+        expect(dentro).toBe(donde >= desde && donde <= hasta);
+        expect(izquierda.alto).toBeLessThan(chispa.alto);
+      });
+    }
   });
 });

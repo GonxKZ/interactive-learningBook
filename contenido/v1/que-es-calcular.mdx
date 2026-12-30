@@ -112,11 +112,7 @@ La misma receta se puede escribir también con un dibujo de burbujas y flechas y
 
 <Lamina id="lam-tres-caras-de-euclides" recorrido="la-cuenta" />
 
-Al revés, las tres han dado una vuelta más y han llegado al mismo 21. Con 1071 y 0 se han separado. Las palabras mandaban dividir entre 0, que es imposible, y ahí se acababan las instrucciones, mientras que el dibujo y el programa han contestado 1071 sin dar ninguna vuelta, porque miran `b` antes de dividir. Al escribirlos hubo que decidir cuándo se mira, y con esa decisión quedó resuelto un caso del que las palabras no decían nada.
-
-Son la misma receta y no admiten los mismos números, de modo que cada una necesita su precondición. Las tres piden que no haya negativos. La de las palabras tiene que pedir además que el segundo número no sea 0, mientras que a las otras dos les basta con que no lo sean los dos a la vez, porque a 0 y a 0 los divide cualquier número y ninguno es el mayor. Al programa hay que pedirle todavía una cosa más, que los dos quepan en el sitio que se les ha reservado. La postcondición es la misma para las tres, que lo que contestan sea el mayor número que divide a los dos.
-
-El programa está escrito en C, el lenguaje que más vas a ver en este volumen. No hace falta que sepas leerlo todavía. Eso llega en el capítulo siguiente, <C id="leer-un-programa">Leer un programa en C</C>. Aquí tienes solo el trozo que da las vueltas, que es un <T id="bucle" adelanto="un trozo de programa que se repite mientras se cumple una condición">bucle</T>:
+El programa de la lámina está escrito en C, el lenguaje que más vas a ver en este volumen. No hace falta que sepas leerlo todavía. Eso llega en el capítulo siguiente, <C id="leer-un-programa">Leer un programa en C</C>. Aquí tienes solo el trozo que da las vueltas, que es un <T id="bucle" adelanto="un trozo de programa que se repite mientras se cumple una condición">bucle</T>:
 
 <Codigo ejemplo="que-es-calcular/euclides" archivo="euclides.c" region="bucle" />
 
@@ -148,6 +144,10 @@ Con el pequeño delante hay una vuelta más, y el programa la escribe la primera
 <Salida ejemplo="que-es-calcular/euclides" paso="al-reves" />
 
 </Nota>
+
+Con 1071 y 0, el programa contesta 1071 sin dar ninguna vuelta, porque mira `b` antes de dividir, y lo mismo hace el dibujo. Las palabras mandan dividir primero. Entre 0 no se puede, y ahí se acaban sus instrucciones. Al escribir las otras dos hubo que decidir cuándo se mira, y con esa decisión quedó resuelto un caso del que las palabras no decían nada.
+
+Son la misma receta y no admiten los mismos números, de modo que cada una necesita su precondición. Las tres piden que no haya negativos. La de las palabras tiene que pedir además que el segundo número no sea 0, mientras que a las otras dos les basta con que no lo sean los dos a la vez, porque a 0 y a 0 los divide cualquier número y ninguno es el mayor. Al programa hay que pedirle todavía una cosa más, que los dos quepan en el sitio que se les ha reservado. La postcondición es la misma para las tres, que lo que contestan sea el mayor número que divide a los dos.
 
 A cualquier algoritmo se le hacen tres preguntas, si es correcto, cuánto tarda y si se puede hacer mejor <F id="dpv-2006-ch00" en="§0.2, p. 13" />. Este capítulo se queda en la primera, que ya tiene bastante dentro. Las otras dos son de <C id="coste-y-complejidad">Cuánto cuesta calcular</C>.
 
@@ -182,7 +182,7 @@ Se dibuja con una burbuja por estado y una flecha por cada cambio posible. Las f
 
 <Lamina id="lam-contador-del-aparcamiento" pieza="guarda-de-entrada" />
 
-Aquí cada burbuja es un peldaño con el aparcamiento encima, y las guardas son dos barreras de cartón, una para las flechas que suman y otra para las que restan. Cada mitad de una guarda es una solapa, que se levanta cuando es cierta. Tócalas y verás qué pasaría sin ellas. Al letrero del principio le faltaba «y no sale ninguno». El recorrido «Sin mirar la salida» lo enseña con 2 coches dentro y uno en cada puerta.
+En la lámina, cada burbuja es un peldaño con el aparcamiento encima, y las guardas son dos barreras de cartón, una para las flechas que suman y otra para las que restan. Cada mitad de una guarda es una solapa, que se levanta cuando es cierta. Tócalas y verás qué pasaría sin ellas. Al letrero del principio le faltaba «y no sale ninguno». El recorrido «Sin mirar la salida» lo enseña con 2 coches dentro y uno en cada puerta.
 
 El dibujo se puede escribir como una tabla. Hay una fila por estado y una columna por entrada, y en cada casilla está el estado al que se pasa. Esta es la del letrero bien hecho:
 

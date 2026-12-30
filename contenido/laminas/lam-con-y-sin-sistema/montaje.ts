@@ -211,7 +211,7 @@ function paginas({ paginas: puestas, nuevas, pila, quietas }: EstadoDeLasDos): r
           {
             luz: nueva ? 0.6 : 0,
             impresos: [
-              letra(`pág. ${EN_LA[una]}`, 1.12, [0, 1.33], { letra: 'interfaz' }),
+              letra(`pág. ${EN_LA[una]}`, 1.2, [0, 1.33], { letra: 'interfaz' }),
               // La que Linux añade a la pila más tarde llega a cero. A las otras las llena él al empezar.
               ...(nueva && una === 'e' ? [letra('ceros', 1.1, [0, -0.3], { letra: 'interfaz' })] : []),
             ],

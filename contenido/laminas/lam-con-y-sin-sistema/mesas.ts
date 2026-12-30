@@ -246,9 +246,9 @@ export const ATRILES = {
     pieza: 'chip/perifericos',
     nombre: 'periféricos',
     material: 'aluminio',
-    x: 8.1,
+    x: 7.8,
     z: -0.9,
-    ancho: 7.2,
+    ancho: 8,
   },
   mpu: {
     maquina: 'chip',
@@ -338,7 +338,7 @@ export const xDe = (byte: number): number => TIRA.x + (byte / BYTES_DE_HOJA) * H
 const mesa = (maquina: Maquina, nombre: string, tono: number, impresos: readonly Impreso[] = []): Solido =>
   caja(maquina, maquina, [MESA[maquina], 0, 0], [MESA.ancho, MESA.alto, MESA.fondo], 'laca', {
     tono,
-    impresos: [{ texto: nombre, en: [8.8, 9.6], cuerpo: 1.05, tinta: 'claro' }, ...impresos],
+    impresos: [{ texto: nombre, en: [8, 9.5], cuerpo: 1.3, tinta: 'claro' }, ...impresos],
   });
 
 export const MESAS: readonly Solido[] = [

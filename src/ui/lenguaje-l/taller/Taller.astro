@@ -7,8 +7,9 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { HOJAS, type EtapaDeCodigo, type NombreDeHoja } from '#dominio/lenguaje-l/taller/nombres-de-hojas.ts';
+import { alcanceDe } from '#ui/editorial/alcance.ts';
 import { TallerDeL } from './TallerDeL.tsx';
-import './taller.css';
+import hojaDelTaller from './taller.css?url';
 
 interface Props {
   /** Uno de los de `PROGRAMAS_DEL_TALLER`. */
@@ -27,6 +28,11 @@ const pintado = renderToString(createElement(TallerDeL, { programa, hojas, abier
 });
 ---
 
+{/* Astro pondría en todos los capítulos la hoja que importe un componente: esta va solo donde hay un taller. Marcada como
+    escondida no separa los párrafos entre los que se queda cuando el libro se lleva el taller a su pliego. */}
+{alcanceDe(Astro.locals)?.estrenar('hoja:taller') !== false && (
+  <link rel="stylesheet" href={hojaDelTaller} hidden />
+)}
 <estratos-taller
   data-programa={programa}
   data-hojas={hojas.join(' ')}

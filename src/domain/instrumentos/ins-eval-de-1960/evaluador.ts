@@ -53,7 +53,8 @@ export type Fallo =
   | { readonly tipo: 'no-es-una-funcion'; readonly expresion: Expresion }
   | { readonly tipo: 'mal-escrita'; readonly expresion: Expresion }
   | { readonly tipo: 'ningun-caso' }
-  | { readonly tipo: 'demasiado-largo' };
+  | { readonly tipo: 'demasiado-largo' }
+  | { readonly tipo: 'demasiado-grande' };
 
 export interface Apunte {
   readonly hecho: Hecho | { readonly tipo: 'falla'; readonly fallo: Fallo };
@@ -65,6 +66,20 @@ export interface Apunte {
 /** Con más pasos o más niveles que estos no se aprende nada nuevo. */
 const PASOS = 400;
 const NIVELES = 60;
+/** Un valor con más átomos no cabe en ninguna página. Si se dobla en cada vuelta, escribirlo entero cuelga el navegador. */
+const ATOMOS = 300;
+
+/** Deja de contar en cuanto sabe que se pasa. */
+function noCabe(valor: Expresion): boolean {
+  const quedan = [valor];
+  for (let vistos = 0; vistos <= ATOMOS;) {
+    const una = quedan.pop();
+    if (una === undefined) return false;
+    if (esAtomo(una)) vistos += 1;
+    else quedan.push(una.cdr, una.car);
+  }
+  return true;
+}
 
 class SeAcaba extends Error {
   readonly fallo: Fallo;
@@ -104,7 +119,9 @@ function elemental(orden: string, valores: readonly Valor[]): Valor {
   if (orden === 'ATOM') return deVerdad(esAtomo(uno));
   if (orden === 'CAR' || orden === 'CDR') return parte(orden, primero);
   const otro = segundo === undefined ? NIL : comoExpresion(segundo);
-  return orden === 'EQ' ? deVerdad(iguales(uno, otro)) : deExpresion(cons(uno, otro));
+  if (orden === 'EQ') return deVerdad(iguales(uno, otro));
+  const junta = cons(uno, otro);
+  return noCabe(junta) ? acabar({ tipo: 'demasiado-grande' }) : deExpresion(junta);
 }
 
 export interface Definicion {

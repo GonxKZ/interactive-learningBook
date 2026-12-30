@@ -36,7 +36,7 @@ describe('lo que da cada programa', () => {
   it.each([
     ['X', 'Se busca `X` hasta el final de la lista, y no está. Aquí se para.'],
     ["(CAR 'B)", 'A `CAR` le llega `B`, que es un átomo y no tiene partes. Aquí se para.'],
-    ['((LAMBDA (X) X))', 'La función pide un valor, y le llegan 0. Aquí se para.'],
+    ['((LAMBDA (X) X))', 'La función pide un valor, y no le llega ninguno. Aquí se para.'],
     ["((A B) 'C)", 'Se quiere usar `(A B)` como función, y no lo es. Aquí se para.'],
     ['(QUOTE)', 'A `(QUOTE)` le falta algo dentro. Aquí se para.'],
     [
@@ -44,11 +44,21 @@ describe('lo que da cada programa', () => {
       'No se cumple ninguna de las condiciones, y no hay nada que devolver. Aquí se para.',
     ],
     ['((LABEL F (LAMBDA () (F))))', 'Son demasiados pasos para verlos aquí, y puede que no acabe nunca.'],
+    [
+      "((LABEL F (LAMBDA (X) (F (CONS X X)))) 'A)",
+      'El valor ha crecido tanto que ya no cabe en la página. Aquí se para.',
+    ],
   ])('%s se para y dice por qué', (programa, porque) => {
     const { textos, da } = historia({ programa });
     expect(textos.at(-1)).toBe(porque);
     expect(da).toBeNull();
   });
+});
+
+it('lo que se cuenta de un paso no pasa de unas páginas, aunque el valor se doble en cada vuelta', () => {
+  const { textos } = historia({ programa: "((LABEL F (LAMBDA (X) (F (CONS X X)))) 'A)" });
+  expect(textos.length).toBeGreaterThan(20);
+  expect(Math.max(...textos.map((texto) => texto.length))).toBeLessThan(3000);
 });
 
 describe('las dos listas', () => {

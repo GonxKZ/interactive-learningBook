@@ -39,7 +39,7 @@ entra en 1
       sí: `n > 0` es `Bool`
   ERROR falta-devuelve
   no [funcion] fn promete(n: Ent) -> Ent { si n > 0 { devuelve 1; } }: fn(Ent) -> Ent
-      no: todos los caminos devuelven `Ent`
+      no: en todos los caminos hay un `devuelve`
   promete: fn(Ent) -> Ent
 entra en fn cruzadas() { devuelve 1; }
 entra en devuelve 1;
@@ -58,7 +58,7 @@ entra en devuelve;
   no [devolucion] devuelve;
       no: la función devuelve `Ent`
   sí [funcion] fn sin_valor() -> Ent { devuelve; }: fn() -> Ent
-      sí: todos los caminos devuelven `Ent`
+      sí: en todos los caminos hay un `devuelve`
   sin_valor: fn() -> Ent
 entra en fn mal_valor() -> Ent { devuelve 1.0; }
 entra en devuelve 1.0;
@@ -69,7 +69,7 @@ entra en 1.0
       sí: la función devuelve `Ent`
       no: `1.0` es `Num`, y aquí va `Ent`
   sí [funcion] fn mal_valor() -> Ent { devuelve 1.0; }: fn() -> Ent
-      sí: todos los caminos devuelven `Ent`
+      sí: en todos los caminos hay un `devuelve`
   mal_valor: fn() -> Ent
 entra en fn devuelve_nada() -> Ent { devuelve vacia(); }
 entra en devuelve vacia();
@@ -85,7 +85,7 @@ entra en vacia
       sí: la función devuelve `Ent`
       no: `vacia()` es `Nada`, y aquí va `Ent`
   sí [funcion] fn devuelve_nada() -> Ent { devuelve vacia(); }: fn() -> Ent
-      sí: todos los caminos devuelven `Ent`
+      sí: en todos los caminos hay un `devuelve`
   devuelve_nada: fn() -> Ent
 entra en fn devuelve_nada_sin_prometer() { devuelve vacia(); }
 entra en devuelve vacia();
@@ -559,7 +559,7 @@ entra en 1
       sí: la función devuelve `Ent`
       sí: `1` es `Ent`
   sí [funcion] fn(p: Nada) -> Ent { devuelve 1; }: fn(?) -> Ent
-      sí: todos los caminos devuelven `Ent`
+      sí: en todos los caminos hay un `devuelve`
   ii: fn(?) -> Ent
   sí [ligadura] sea ii = fn(p: Nada) -> Ent { devuelve 1; };
       sí: `fn(p: Nada) -> Ent { devuelve 1…` es `fn(?) -> Ent`
@@ -570,7 +570,7 @@ entra en 2
       sí: la función devuelve `?`
       sí: `2` es `Ent`
   sí [funcion] fn principal(n: Ent) -> Ent { var g = fn() {}; no_esta = 1; : fn(Ent) -> ?
-      sí: todos los caminos devuelven `?`
+      sí: en todos los caminos hay un `devuelve`
   principal: fn(Ent) -> ?
   ERROR firma-de-principal
 entra en regla mala(p: Particula) -> Particula { devuelve p; }
@@ -583,7 +583,7 @@ entra en p
       sí: la función devuelve `Particula`
       sí: `p` es `Particula`
   sí [funcion] regla mala(p: Particula) -> Particula { devuelve p; }: fn(Particula) -> Particula
-      sí: todos los caminos devuelven `Particula`
+      sí: en todos los caminos hay un `devuelve`
   mala: fn(Particula) -> Particula
   ERROR firma-de-regla
 entra en sea despues: Ultima = 1;

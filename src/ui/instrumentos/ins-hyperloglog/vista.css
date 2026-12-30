@@ -1,0 +1,293 @@
+@import '../formas/formas.css';
+/*
+ * Los registros van en dos filas de ocho, y si caben en una de dieciséis. Una columna tiene un cuadrito por cada número
+ * apuntado, y lo que ha subido en este paso lleva la tinta de lo que cambia.
+ */
+@layer componentes {
+  .contar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e2);
+    font-size: var(--letra-de-dato);
+    --celda: 0.3125rem;
+  }
+
+  .contar > * {
+    min-inline-size: 0;
+  }
+
+  .contar b {
+    font-weight: 600;
+  }
+
+  .contar svg {
+    display: block;
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  /* — El hash ————————————————————————————————————————————————————————————————— */
+
+  .contar__hash {
+    display: grid;
+    justify-items: start;
+    font-family: var(--letra-codigo);
+  }
+
+  .contar__hash > span {
+    font-size: var(--letra-chica);
+    line-height: 1.5rem;
+    color: var(--tinta-secundaria);
+    overflow-wrap: anywhere;
+  }
+
+  .contar__hash i {
+    font-style: normal;
+  }
+
+  /* La raya de papel separa los trozos: sin ella, el primer uno parece otro bit del registro. Los 32 ocupan lo mismo. */
+  .contar__hash[data-leido] i[data-dice] {
+    color: var(--tinta);
+    font-weight: 600;
+    box-shadow:
+      inset -2px 0 var(--papel-elevado),
+      inset 0 -2px var(--acento);
+    print-color-adjust: exact;
+  }
+
+  .contar__hash[data-leido] i[data-dice='registro'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — Los registros ——————————————————————————————————————————————————————————— */
+
+  .contar__registros {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--e1) 0;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1.125rem;
+  }
+
+  .contar__registro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1.125rem calc(var(--tope) * var(--celda)) 1.125rem;
+    justify-items: center;
+  }
+
+  /* El número se apoya en su columna. */
+  .contar__registro > b {
+    translate: 0 calc((var(--tope) - var(--mide)) * var(--celda));
+  }
+
+  .contar__registro > small {
+    font-size: inherit;
+    color: var(--tinta-secundaria);
+  }
+
+  .contar__registro[data-toca] > small {
+    color: var(--acento);
+    font-weight: 600;
+  }
+
+  .contar__barras {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    align-items: end;
+    justify-content: center;
+    align-self: stretch;
+    justify-self: stretch;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .contar__barras > i {
+    box-sizing: border-box;
+    inline-size: 50%;
+    max-inline-size: 1rem;
+    block-size: calc(var(--mide) * var(--celda));
+    background:
+      repeating-linear-gradient(
+        to top,
+        transparent 0 calc(var(--celda) - 1px),
+        var(--papel-elevado) 0 var(--celda)
+      ),
+      linear-gradient(to top, var(--tinta-secundaria) calc(var(--antes) * var(--celda)), var(--acento) 0);
+    print-color-adjust: exact;
+  }
+
+  /* — Dos días —————————————————————————————————————————————————————————————————— */
+
+  .contar__barras > i[data-dia] {
+    inline-size: 36%;
+    max-inline-size: 0.75rem;
+  }
+
+  .contar__barras > i[data-dia='martes'],
+  .contar__dato[data-es='martes'] > span::before {
+    border: 1.5px solid var(--tinta-secundaria);
+    background: repeating-linear-gradient(
+      to top,
+      transparent 0 calc(var(--celda) - 1px),
+      var(--tinta-secundaria) 0 var(--celda)
+    );
+  }
+
+  .contar__registro[data-queda] i {
+    opacity: 0.4;
+  }
+
+  .contar__registro[data-queda='iguales'] i,
+  .contar__registro[data-queda='lunes'] i[data-dia='lunes'],
+  .contar__registro[data-queda='martes'] i[data-dia='martes'] {
+    border-color: var(--acento);
+    background:
+      repeating-linear-gradient(
+        to top,
+        transparent 0 calc(var(--celda) - 1px),
+        var(--papel-elevado) 0 var(--celda)
+      ),
+      var(--acento);
+    opacity: 1;
+  }
+
+  /* El que los ha visto a todos es una raya por encima. */
+  .contar__barras > u {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--mide) * var(--celda) - 1px);
+    block-size: 2px;
+    background: var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  .contar__datos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--e4);
+  }
+
+  .contar__dato {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: max(var(--dedo), 1.625rem);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .contar__dato > b {
+    font-family: var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  .contar[data-modo='dias'] .contar__dato > span::before {
+    content: '';
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: 0.625rem;
+    block-size: 0.75rem;
+    margin-inline-end: var(--e2);
+    vertical-align: -0.0625rem;
+    print-color-adjust: exact;
+  }
+
+  .contar__dato[data-es='lunes'] > span::before {
+    background: var(--tinta-secundaria);
+  }
+
+  .contar__dato[data-es='juntos'] > span::before {
+    background: var(--acento);
+  }
+
+  .contar[data-modo='dias'] .contar__dato[data-es='todos'] > span::before {
+    block-size: 2px;
+    vertical-align: 0.25rem;
+    background: var(--tinta);
+  }
+
+  /* — Veinte cuentas ——————————————————————————————————————————————————————————— */
+
+  .contar__vistos {
+    display: grid;
+    gap: var(--e1);
+    color: var(--tinta-secundaria);
+  }
+
+  .contar__vistos > svg {
+    block-size: 3.5rem;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .contar__vistos path {
+    fill: var(--tinta-secundaria);
+  }
+
+  .contar__errores {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--e1) var(--e2);
+  }
+
+  .contar__errores > p {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1;
+    text-align: end;
+    color: var(--tinta-secundaria);
+  }
+
+  .contar__errores > b {
+    grid-column: 1 / -1;
+    font-weight: inherit;
+    color: var(--tinta-secundaria);
+  }
+
+  .contar__errores rect {
+    fill: var(--acento-suave);
+  }
+
+  .contar__errores path {
+    stroke: var(--linea-firme);
+    stroke-width: 0.08;
+  }
+
+  .contar__errores circle {
+    fill: var(--tinta-secundaria);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 0.14;
+  }
+
+  .contar__errores circle[data-ahora] {
+    fill: var(--acento);
+    stroke: var(--acento);
+  }
+
+  .contar__errores circle[data-fuera] {
+    fill: var(--papel-elevado);
+  }
+
+  @container vista (min-width: 25rem) {
+    .contar {
+      --celda: 0.5rem;
+    }
+
+    .contar__registros {
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+    }
+
+    .contar__hash > span {
+      font-size: var(--letra-de-dato);
+    }
+
+    .contar__datos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

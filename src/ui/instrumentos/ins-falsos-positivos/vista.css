@@ -1,0 +1,221 @@
+@import '../formas/formas.css';
+/*
+ * Los bits y las preguntas son cuadritos en un dibujo que se estira con la página. Un uno es un cuadro lleno, y los que
+ * acaban de subir llevan la tinta de lo que cambia. Una pregunta que el filtro contesta bien es un punto pequeño, y la que
+ * lo engaña, uno grande.
+ */
+@layer componentes {
+  .llenar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e2) var(--e4);
+    font-size: var(--letra-de-dato);
+    /* Lo que miden de ancho, como mucho, los dos dibujos. */
+    --dibujo: 13rem;
+  }
+
+  .llenar > * {
+    min-inline-size: 0;
+  }
+
+  .llenar svg {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: var(--dibujo);
+    overflow: visible;
+  }
+
+  .llenar__filtro > p,
+  .llenar__preguntas > p {
+    min-block-size: var(--dedo);
+    align-content: center;
+    color: var(--tinta-secundaria);
+  }
+
+  .llenar__filtro b,
+  .llenar__preguntas b {
+    font-weight: inherit;
+  }
+
+  .llenar__cero {
+    fill: none;
+    stroke: var(--linea);
+    stroke-width: 0.06;
+  }
+
+  .llenar__uno {
+    fill: var(--tinta-secundaria);
+  }
+
+  .llenar__nuevo {
+    fill: var(--acento);
+  }
+
+  .llenar circle {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 0.3;
+  }
+
+  /* El que ha hecho decir que no. */
+  .llenar circle[data-cero] {
+    stroke: var(--tinta);
+    stroke-dasharray: 0.55 0.4;
+  }
+
+  /* La raya de en medio es la mitad, que es donde menos falla. */
+  .llenar__medidor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5ch;
+    gap: var(--e2);
+    align-items: center;
+    max-inline-size: var(--dibujo);
+    min-block-size: var(--dedo);
+    font-family: var(--letra-codigo);
+  }
+
+  .llenar__medidor > i {
+    block-size: 0.625rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background:
+      linear-gradient(var(--tinta), var(--tinta)) 50% / 1.5px 100% no-repeat,
+      linear-gradient(var(--acento), var(--acento)) 0 / calc(var(--lleno) * 100%) 100% no-repeat;
+    print-color-adjust: exact;
+  }
+
+  .llenar__medidor > b {
+    font-weight: 600;
+    text-align: end;
+  }
+
+  .llenar__por-hacer {
+    fill: var(--linea-firme);
+  }
+
+  .llenar__no {
+    fill: var(--linea-firme);
+  }
+
+  .llenar__quiza {
+    fill: var(--acento);
+  }
+
+  .llenar__dato {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: max(var(--dedo), 1.625rem);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .llenar__dato > b {
+    font-family: var(--letra-codigo);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* — Lo que da cada número de sitios ————————————————————————————————————————— */
+
+  .llenar__probados > p {
+    color: var(--tinta);
+  }
+
+  .llenar__probados > p > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .llenar__probados > div {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    display: grid;
+    /* Con la letra al doble hace falta más, y entonces se desliza. */
+    grid-auto-columns: minmax(max(var(--dedo), 3.75ch), 1fr);
+    grid-auto-flow: column;
+    gap: 1px;
+    overflow-x: auto;
+  }
+
+  .llenar__prueba {
+    display: grid;
+    grid-template-rows: 1.125rem 3.5rem 1.125rem;
+    justify-items: center;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    line-height: 1.125rem;
+  }
+
+  .llenar__prueba > b {
+    align-self: end;
+    font-weight: 600;
+    /* El número se apoya en su barra. */
+    translate: 0 calc((1 - var(--mide)) * 3.5rem);
+  }
+
+  .llenar__prueba > i {
+    align-self: end;
+    box-sizing: border-box;
+    inline-size: 70%;
+    block-size: max(1px, var(--mide) * 100%);
+    background: var(--tinta-secundaria);
+    print-color-adjust: exact;
+  }
+
+  .llenar__prueba:not([data-probado]) > b,
+  .llenar__prueba > small {
+    color: var(--tinta-secundaria);
+  }
+
+  .llenar__prueba:not([data-probado]) > i {
+    background: var(--linea-firme);
+  }
+
+  .llenar__prueba[data-puesto] > i {
+    background: var(--acento);
+  }
+
+  .llenar__prueba[data-puesto] > small {
+    color: var(--acento);
+    font-weight: 600;
+  }
+
+  .llenar__prueba > small {
+    font-size: inherit;
+  }
+
+  /* Con la letra al doble no caben el nombre y el número en un renglón. Van en dos en todos los pasos. */
+  @container vista (max-width: 12rem) {
+    .llenar__dato {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .llenar__dato > b {
+      text-align: end;
+    }
+  }
+
+  /* En un teléfono, con esto caben a la vez los dos dibujos y los dos datos. */
+  @container vista (min-width: 16rem) and (max-width: 19.99rem) {
+    .llenar {
+      --dibujo: 11.5rem;
+    }
+  }
+
+  @container vista (min-width: 20rem) {
+    .llenar {
+      --dibujo: 16rem;
+    }
+  }
+
+  @container vista (min-width: 25rem) {
+    .llenar[data-libre] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .llenar__probados {
+      grid-column: 1 / -1;
+    }
+  }
+}

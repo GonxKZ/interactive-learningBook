@@ -11,8 +11,8 @@ import type { BloqueLeido, Regla } from './regla.ts';
 
 const LARGA = 30;
 /** Con menos frases, un par de largas cambian la cuenta por casualidad. */
-const MINIMO_DE_FRASES = 100;
-/** Una de cada treinta. De dónde sale la cifra está en docs/guias/revision-de-estilo.md. */
+const MINIMO_DE_FRASES = 60;
+/** Una de cada treinta. De dónde salen las dos cifras está en docs/guias/revision-de-estilo.md. */
 const UNA_DE_CADA = 30;
 
 /** Las palabras que se leen en cada frase de un párrafo, con las que van en código o entre comillas. */
@@ -24,7 +24,7 @@ export const faltanFrasesLargas: Regla = {
   gravedad: 'aviso',
   familia: 'ritmo',
   detecta:
-    'Un texto de cien frases o más en el que menos de una de cada treinta pasa de 30 palabras. Sale una vez, al principio.',
+    'Un texto de sesenta frases o más en el que menos de una de cada treinta pasa de 30 palabras. Sale una vez, al principio.',
   porQue:
     'Un razonamiento con su causa, su condición y su consecuencia no cabe en doce palabras. Si todo va en frases cortas, el lector tiene que adivinar qué relación hay entre una y la siguiente.',
   arreglo:

@@ -1,0 +1,401 @@
+{
+  "id": "nombres-dependientes/alarma",
+  "titulo": "Una alarma que avisa",
+  "determinista": true,
+  "archivos": [
+    "alarma.cpp",
+    "situaciones.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "alarma",
+      "titulo": "La llamada del dibujo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra alarma.cpp -o alarma && ./alarma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(Punto)"
+        }
+      }
+    },
+    {
+      "id": "alarma-clang",
+      "titulo": "La llamada del dibujo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra alarma.cpp -o alarma && ./alarma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(Punto)"
+        }
+      }
+    },
+    {
+      "id": "metodo",
+      "titulo": "Con un método en medio, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMETODO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot convert ‘geo::Punto’ to ‘int’"
+      }
+    },
+    {
+      "id": "metodo-clang",
+      "titulo": "Con un método en medio, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMETODO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable conversion from 'geo::Punto' to 'int'"
+      }
+    },
+    {
+      "id": "bloque",
+      "titulo": "Con una declarada en el bloque, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBLOQUE situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot convert ‘geo::Punto’ to ‘int’"
+      }
+    },
+    {
+      "id": "bloque-clang",
+      "titulo": "Con una declarada en el bloque, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBLOQUE situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable conversion from 'geo::Punto' to 'int'"
+      }
+    },
+    {
+      "id": "variable",
+      "titulo": "Con una variable que se llama igual, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DVARIABLE situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘avisar’ cannot be used as a function"
+      }
+    },
+    {
+      "id": "variable-clang",
+      "titulo": "Con una variable que se llama igual, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DVARIABLE situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "called object type 'bool' is not a function or function pointer"
+      }
+    },
+    {
+      "id": "using",
+      "titulo": "Con un `using` en el bloque, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DUSING situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(Punto)"
+        }
+      }
+    },
+    {
+      "id": "using-clang",
+      "titulo": "Con un `using` en el bloque, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DUSING situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(Punto)"
+        }
+      }
+    },
+    {
+      "id": "using-texto",
+      "titulo": "Con un `using` en el bloque y un texto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DUSING -DTEXTO situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lib::avisar(char const*)"
+        }
+      }
+    },
+    {
+      "id": "using-texto-clang",
+      "titulo": "Con un `using` en el bloque y un texto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DUSING -DTEXTO situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lib::avisar(char const*)"
+        }
+      }
+    },
+    {
+      "id": "nadie",
+      "titulo": "Sin nadie alrededor, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DNADIE situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(Punto)"
+        }
+      }
+    },
+    {
+      "id": "nadie-clang",
+      "titulo": "Sin nadie alrededor, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DNADIE situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(Punto)"
+        }
+      }
+    },
+    {
+      "id": "nada",
+      "titulo": "Con un 7 y sin ninguna por ningún lado, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNADIE -DSIETE situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘avisar’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "nada-clang",
+      "titulo": "Con un 7 y sin ninguna por ningún lado, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNADIE -DSIETE situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'avisar'"
+      }
+    },
+    {
+      "id": "mas-abajo",
+      "titulo": "Con la de `app` más abajo y un 7, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DMAS_ABAJO -DSIETE situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "::avisar(int)"
+        }
+      }
+    },
+    {
+      "id": "mas-abajo-clang",
+      "titulo": "Con la de `app` más abajo y un 7, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DMAS_ABAJO -DSIETE situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "::avisar(int)"
+        }
+      }
+    },
+    {
+      "id": "siete",
+      "titulo": "Con un 7, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DSIETE situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::avisar(double)"
+        }
+      }
+    },
+    {
+      "id": "siete-clang",
+      "titulo": "Con un 7, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DSIETE situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::avisar(double)"
+        }
+      }
+    },
+    {
+      "id": "dos-juntas",
+      "titulo": "Con un 7 y dos en `app`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOS_JUNTAS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::avisar(int)"
+        }
+      }
+    },
+    {
+      "id": "dos-juntas-clang",
+      "titulo": "Con un 7 y dos en `app`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDOS_JUNTAS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::avisar(int)"
+        }
+      }
+    },
+    {
+      "id": "plantilla",
+      "titulo": "Con una base que depende de `T`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPLANTILLA situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::avisar(double)\nBase::avisar(int)"
+        }
+      }
+    },
+    {
+      "id": "plantilla-clang",
+      "titulo": "Con una base que depende de `T`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPLANTILLA situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::avisar(double)\nBase::avisar(int)"
+        }
+      }
+    },
+    {
+      "id": "parentesis",
+      "titulo": "Con el nombre entre paréntesis, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPARENTESIS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot convert ‘geo::Punto’ to ‘double’"
+      }
+    },
+    {
+      "id": "parentesis-clang",
+      "titulo": "Con el nombre entre paréntesis, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPARENTESIS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable conversion from 'geo::Punto' to 'double'"
+      }
+    },
+    {
+      "id": "base",
+      "titulo": "Con la función en la biblioteca de la base, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DBASE situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mapa::avisar(Marca)"
+        }
+      }
+    },
+    {
+      "id": "base-clang",
+      "titulo": "Con la función en la biblioteca de la base, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DBASE situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mapa::avisar(Marca)"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Con un vector de puntos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(vector)"
+        }
+      }
+    },
+    {
+      "id": "lista-clang",
+      "titulo": "Con un vector de puntos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(vector)"
+        }
+      }
+    },
+    {
+      "id": "apellido",
+      "titulo": "Con `geo::` delante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAPELLIDO situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(Punto)"
+        }
+      }
+    },
+    {
+      "id": "apellido-clang",
+      "titulo": "Con `geo::` delante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DAPELLIDO situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::avisar(Punto)"
+        }
+      }
+    },
+    {
+      "id": "amiga",
+      "titulo": "La amiga, por el argumento, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DAMIGA situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la amiga de Punto"
+        }
+      }
+    },
+    {
+      "id": "amiga-clang",
+      "titulo": "La amiga, por el argumento, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DAMIGA situaciones.cpp -o caso && ./caso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la amiga de Punto"
+        }
+      }
+    },
+    {
+      "id": "amiga-con-apellido",
+      "titulo": "La amiga, con `geo::` delante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DAMIGA_CON_APELLIDO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "too many arguments to function ‘void geo::avisar(Punto)’"
+      }
+    },
+    {
+      "id": "amiga-con-apellido-clang",
+      "titulo": "La amiga, con `geo::` delante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DAMIGA_CON_APELLIDO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "too many arguments to function call, expected 1, have 2"
+      }
+    },
+    {
+      "id": "dos-iguales",
+      "titulo": "Con dos iguales, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDOS_IGUALES situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘avisar(geo::Punto&)’ is ambiguous"
+      }
+    },
+    {
+      "id": "dos-iguales-clang",
+      "titulo": "Con dos iguales, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDOS_IGUALES situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'avisar' is ambiguous"
+      }
+    }
+  ]
+}

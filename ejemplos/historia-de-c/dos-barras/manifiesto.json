@@ -1,0 +1,32 @@
+{
+  "id": "historia-de-c/dos-barras",
+  "titulo": "La misma línea vale 4 en una edición y 13 en la siguiente",
+  "archivos": [
+    "barras.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con cada edición, en GCC",
+      "orden": "for e in c90 iso9899:199409 c99 c11 c17 c23; do gcc -std=$e -Wall -Wextra barras.c -o barras && printf '%-16s' \"$e\" && ./barras; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c99             13"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con cada edición, en Clang",
+      "orden": "for e in c90 iso9899:199409 c99 c11 c17 c23; do clang -std=$e -Wall -Wextra barras.c -o barras && printf '%-16s' \"$e\" && ./barras; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c99             13"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

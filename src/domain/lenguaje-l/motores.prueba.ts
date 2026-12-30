@@ -183,7 +183,8 @@ describe('las acciones', () => {
       motorDescensoRecursivo.iniciar({ fuente: 'sea a = 1;' }),
       'salir',
     );
-    for (const id of ['ficha-0', 'nodo-1']) expect(motorDescensoRecursivo.examinar(estado, id)?.id).toBe(id);
+    for (const id of [`ficha-${estado.vista.lugar}`, 'nodo-1'])
+      expect(motorDescensoRecursivo.examinar(estado, id)?.id).toBe(id);
     for (const id of ['ficha-00', 'ficha-', 'ficha-1x', 'ficha-x1', 'ficha', 'nodo-01']) {
       expect(motorDescensoRecursivo.examinar(estado, id)).toBeNull();
     }

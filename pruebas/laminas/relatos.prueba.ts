@@ -80,7 +80,6 @@ const SIN_CONTAR = [
   'lam-concepto-y-modelo',
   'lam-contador-del-aparcamiento',
   'lam-conteo-y-trazado',
-  'lam-copia-superficial-y-profunda',
   'lam-cosas-que-se-llaman-nucleo-o-hilo',
   'lam-coste-sah',
   'lam-cpp26-por-estado',

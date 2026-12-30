@@ -107,16 +107,16 @@ const PROCESADOR: readonly Solido[] = [
   bloque(
     'controlador-de-memoria',
     'controlador-de-memoria',
-    [CONTROLADOR.x, DADO, CONTROLADOR.z],
-    [15, 0.7, 3.8],
+    [CONTROLADOR.x - 0.35, DADO, CONTROLADOR.z],
+    [15.7, 0.7, 3.8],
     'silicio',
     {
       tono: 0.25,
       // En dos renglones y a un lado: por el otro cruzan las líneas, y una letra con algo encima no se lee.
       impresos: ['controlador', 'de memoria'].map((texto, i) => ({
         texto,
-        en: [-3.2, i * 1.5 - 0.75] as const,
-        cuerpo: 1.2,
+        en: [-3.02, i * 1.6 - 0.8] as const,
+        cuerpo: 1.25,
         tinta: 'tinta' as const,
       })),
       ...ALZA.borde,

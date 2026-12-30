@@ -524,7 +524,7 @@ interface Letrero extends Pick<Parada, 'en' | 'tope'> {
 const LETREROS: Readonly<Record<ConLetrero, Letrero>> = {
   nucleo: { en: [-6.2, 0, -16.7], cuerpo: 1.7, tope: -4.9 },
   'bufer-de-escritura': { en: [8, 0, -19.2], cuerpo: 1.75 },
-  'controlador-de-memoria': { en: [-26.9, 0, 4], cuerpo: 1.8 },
+  'controlador-de-memoria': { en: [-24, 0, 4], cuerpo: 1.8, tope: -19.7 },
   memoria: { en: [PAGINA.x, 0, 20.4], cuerpo: 1.8 },
   'otro-procesador': { en: [OTRO.x, 0, -13.8] },
   'memoria-lejana': { en: [OTRO.x, 0, 21] },

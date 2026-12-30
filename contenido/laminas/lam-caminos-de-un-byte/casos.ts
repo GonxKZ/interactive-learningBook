@@ -261,7 +261,7 @@ export const PASOS = {
     {
       ...DE_CERCA,
       lineas: [origen('caches'), destino('caches-al-lado')],
-      dice: { nucleo: 'escribe 32 B' },
+      dice: { nucleo: 'escribe 32 B', ...SIN_CUENTA },
     },
     {
       tema: 'copia',

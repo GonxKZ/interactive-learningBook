@@ -24,7 +24,7 @@ const PASO = 1.6;
 const CARACTERES = 31;
 const CUERPO = 2.63;
 /** Con menos, en un teléfono la línea se quedaría sin letras por su lado de la derecha, que está más lejos. */
-const CUERPO_DE_LA_LINEA = 2.73;
+const CUERPO_DE_LA_LINEA = 2.82;
 const columna = (n: number): number => (n - (CARACTERES - 1) / 2) * PASO;
 const ANCHO = CARACTERES * PASO;
 

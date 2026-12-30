@@ -323,6 +323,8 @@ function laParticula(estado: Estado): readonly Solido[] {
   });
 
   const { corriente } = dice.hay;
+  const deLaLista = enLaLista ? '_gc_prev' : '_gc_prev 0';
+  const loQueDiceAnterior = copia === null ? deLaLista : `copia ${copia}`;
   return [
     caja(
       'pagina',
@@ -354,7 +356,7 @@ function laParticula(estado: Estado): readonly Solido[] {
       esta: dice.hay.delante,
       trozo: 'delante',
     }),
-    ...palabra('anterior', -8, NIVEL.delante, copia === null ? '_gc_prev' : `copia ${copia}`, {
+    ...palabra('anterior', -8, NIVEL.delante, loQueDiceAnterior, {
       esta: dice.hay.delante,
       trozo: 'delante',
     }),

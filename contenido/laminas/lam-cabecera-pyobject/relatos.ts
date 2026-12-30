@@ -14,6 +14,7 @@ export const OBRAS: Readonly<Record<string, string>> = {
   tipos: 'cpython-2026-typeobject-c-3-14-4',
   campos: 'cpython-2026-dictobject-c-3-14-4',
   compila: 'cpython-2026-compile-c-3-14-4',
+  instrucciones: 'cpython-2026-bytecodes-c-3-14-4',
   enteros: 'cpython-2026-longintrepr-h-3-14-4',
   sumas: 'cpython-2026-longobject-c-3-14-4',
   compartidos: 'shannon-2012-pep-0412-key-sharing-dictionary',
@@ -28,37 +29,37 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Sale de una clase corriente, que en su `__init__` pone `self.x = 0.5` y `self.v = 3`. Cada listón del dibujo son ocho bytes de su memoria, y el número que lleva a la derecha dice a qué distancia está de la dirección que da `id(p)`. Al 0 llegan [todos los que la tienen](contador), y antes del 0 hay [cuatro palabras más](delante), con números negativos.',
+          'Sale de una clase corriente, que en su `__init__` pone `self.x = 0.5` y `self.v = 3`. Cada listón es una palabra, o sea, ocho bytes de su memoria, y el número que tiene a la derecha dice a qué distancia está de la dirección que da `id(p)`. En el 0 está [el contador](contador), que es adonde llegan los nombres, y antes hay [cuatro palabras más](delante) con números negativos.',
         ],
       },
       {
         titulo: 'Lo que tiene alrededor',
         parrafos: [
-          'A su izquierda están los nombres que llevan a ella y los objetos a los que lleva ella, cada uno a la altura de su palabra. A la derecha está [su clase](clase), y en la otra punta hay [un 5](cinco), que es mucho más corto y empieza por los mismos 16 bytes.',
+          'A su izquierda están los nombres que llevan a ella y los objetos a los que lleva ella, cada uno a la altura de su palabra. A la derecha está [su clase](clase), y en la otra punta, para comparar, hay [un 5](cinco), que también es un objeto y empieza por una cabecera como la suya, aunque sea mucho más corto.',
         ],
       },
       {
         titulo: 'De 48 a 96 bytes',
         parrafos: [
-          '`getsizeof` dice que ocupa 48. Si [se monta a trozos](caso:lo-que-mide) se ve de dónde sale esa cifra y qué le falta. El tipo contesta que sus objetos miden 16, que es la cabecera, y `getsizeof` le suma los 32 de delante. Los campos son otros 40 que nadie cuenta, y al final quedan 8 sin usar.',
+          '`getsizeof` dice que ocupa 48, y si [se monta a trozos](caso:lo-que-mide) se ve de dónde sale esa cifra y qué le falta. El tipo contesta que sus objetos miden 16, porque solo cuenta la cabecera, y `getsizeof` le suma los 32 de delante. Los campos son otros 40, que nadie cuenta, y al final quedan 8 sin usar.',
         ],
       },
       {
         titulo: 'La misma partícula en C',
         parrafos: [
-          'Una `struct` con un `double` y un `int` se queda en 16 bytes, contando los cuatro que hacen falta para que el siguiente `double` empiece en un múltiplo de ocho. Un millón de partículas son entonces 16 MB en C y 96 en CPython, donde además los números están fuera. Si cada `x` es distinta hay que añadir otros 32 MB.',
+          'Una `struct` con un `double` y un `int` se queda en 16 bytes, contando los cuatro que se dejan vacíos para que el `double` de la siguiente empiece en un múltiplo de ocho. Un millón de partículas son entonces 16 MB en C y 96 en CPython, y ahí faltan los números, que en Python van aparte. Si cada una tiene una `x` distinta hay que añadir otros 32 MB, porque un `float` son 24 bytes y la memoria [se reparte de 16 en 16](relleno).',
         ],
       },
       {
         titulo: 'Ni se mueve ni crece',
         parrafos: [
-          'Desde que se crea hasta que se destruye está en la misma dirección y mide lo mismo.{objeto comentario del principio} Justo detrás empieza otro objeto, y todo el que tenga apuntado dónde está la partícula la buscaría aquí. Por eso al crearla se aparta [un hueco de más](valor-libre), y cuando los campos no caben [se van a otro sitio](caso:el-cuarto-campo).',
+          'Desde que se crea hasta que se destruye está en la misma dirección y mide lo mismo.{objeto comentario del principio} No tiene por dónde crecer, porque justo detrás puede empezar otro objeto, y si se mudara a un sitio mayor habría que ir a corregir la dirección en todos los que la tienen apuntada. Por eso al crearla se aparta [un hueco de más](valor-libre), y cuando los campos no caben [se van a otro sitio](caso:el-cuarto-campo) y ella se queda.',
         ],
       },
       {
         titulo: 'Con `__slots__` se queda en la mitad',
         parrafos: [
-          "Si la clase declara de antemano [qué campos hay](caso:con-slots), sus valores van detrás de la cabecera y casi todo lo demás sobra. Son 48 bytes de verdad. A cambio, `p.masa = 1` contesta `'Particula' object has no attribute 'masa' and no __dict__ for setting new attributes`.",
+          "Una clase puede decir de antemano [qué campos va a haber](caso:con-slots), con `__slots__ = ('x', 'v')`. Sus valores van entonces detrás de la cabecera, casi todo lo demás sobra y el objeto son 48 bytes, esta vez de verdad. A cambio no se le pueden poner otros, y `p.masa = 1` contesta `'Particula' object has no attribute 'masa' and no __dict__ for setting new attributes`.",
         ],
       },
     ],
@@ -68,13 +69,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'En una misma lista puede haber un número, una función y una partícula, y el intérprete la recorre sin saber qué se va a encontrar. Puede hacerlo porque los 16 primeros bytes son iguales en todos los objetos. En los cuatro primeros está siempre [cuántas referencias hay](contador), y ocho bytes después del principio, [de qué tipo es](puntero-al-tipo).',
+          'En una misma lista puede haber un número, una función y una partícula, y el intérprete la recorre sin saber qué se va a encontrar. Puede hacerlo porque los 16 primeros bytes dicen lo mismo en todos los objetos. En los cuatro del principio está siempre [cuántas referencias hay](contador), y a ocho bytes de ellos, [de qué tipo es](puntero-al-tipo).',
         ],
       },
       {
         titulo: 'Un objeto que es solo esto',
         parrafos: [
-          '`object()` son [estos 16 bytes y nada más](caso:lo-que-mide). No tiene campos ni se le pueden poner, pero su dirección es distinta de la de cualquier otro, y hay funciones que lo aprovechan. Con `FALTA = object()` y `def busca(clave, si_no=FALTA)`, al preguntar `si_no is FALTA` se sabe si quien ha llamado se ha dejado el parámetro sin poner o ha pasado un `None`.',
+          '`object()` son [estos 16 bytes y nada más](caso:lo-que-mide). No tiene campos ni se le pueden poner, pero mientras exista su dirección no la tiene ningún otro, y eso ya sirve de algo. Con `FALTA = object()` y `def busca(clave, si_no=FALTA)`, al preguntar `si_no is FALTA` se sabe si quien ha llamado se ha dejado el parámetro sin poner o ha pasado un `None`.',
         ],
       },
       {
@@ -90,9 +91,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuánto pesa',
+        titulo: 'Cuánto pesa en un número',
         parrafos: [
-          'En una lista de mil elementos, 16 bytes no se notan. En el 0.5 de la partícula sí, porque el número son ocho y el objeto entero, 24.',
+          'En una lista de mil elementos, 16 bytes no se notan. En el 0.5 de la partícula sí, porque el número son ocho bytes y el objeto entero, 24, así que dos terceras partes de lo que ocupa son cabecera.',
         ],
       },
     ],
@@ -102,37 +103,37 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Son cuatro bytes, y ahora dicen que hay una sola referencia a la partícula. Cuentan los nombres, las casillas de las listas y los campos de otros objetos. [Una referencia débil](debiles) también sabe dónde está, y no cuenta.',
+          'Son cuatro bytes, y ahora dicen que a la partícula solo la tiene uno. Cuentan los nombres, las casillas de las listas y los campos de otros objetos, mientras que [una referencia débil](debiles) sabe dónde está y no cuenta.',
         ],
       },
       {
         titulo: 'Lo que escribe `q = p`',
         parrafos: [
-          '[El igual](caso:una-referencia-mas) copia la dirección en `q` y viene hasta aquí a sumar uno. De los 96 bytes cambia uno solo, que pasa de `01` a `02`, y con `del q` vuelve a ser `01`. Aunque sea un byte, el procesador tiene que traerse la partícula a su caché y dejarla escrita.',
+          '[El igual](caso:una-referencia-mas) copia la dirección en `q` y viene hasta aquí a sumar uno. De los 96 bytes cambia uno solo, que pasa de `01` a `02` y con `del q` vuelve a ser `01`, pero para escribirlo el procesador tiene que traerse a la caché la línea en la que está, aunque el programa no vaya a mirar nada más de la partícula.',
         ],
       },
       {
         titulo: 'Un proceso que solo quería leer',
         parrafos: [
-          'Después de un `fork`, el padre y el hijo usan las mismas páginas de memoria mientras ninguno cambie nada. [En cuanto el hijo pasa por la partícula en un `for`](caso:un-proceso-que-lee) el contador sube a 2, y antes de dejarle escribir, el sistema copia los 4096 bytes de la página, en la que caben 42 partículas. Al acabar la vuelta el contador es otra vez 1 y las dos páginas dicen lo mismo, pero ya no vuelven a ser una.',
+          'Un `fork` crea un proceso igual que el que lo pide, y los dos usan las mismas páginas de memoria mientras ninguno cambie nada. [En cuanto el hijo pasa por la partícula en un `for`](caso:un-proceso-que-lee) el contador sube a 2, y antes de dejarle escribir, el sistema copia los 4096 bytes de la página, en la que caben 42 partículas. Al acabar la vuelta el contador es otra vez 1 y las dos páginas dicen lo mismo, pero ya no vuelven a ser una.',
         ],
       },
       {
         titulo: 'Cuando llega a cero',
         parrafos: [
-          'No queda nadie que la pueda usar, y [se destruye en ese momento](caso:hasta-la-funcion), antes de que el programa pase a la línea siguiente.',
+          'Ya no queda nadie que la pueda usar, y [se destruye en ese momento](caso:hasta-la-funcion), antes de que el programa pase a la línea siguiente.',
         ],
       },
       {
         titulo: 'Quién la tiene no lo sabe',
         parrafos: [
-          'Si la partícula [se guarda a sí misma en un campo](caso:un-circulo), al borrar `p` todavía queda una referencia, la suya, y el contador se para en 1. El número está bien, y aun así nadie puede llegar ya a la partícula. Para encontrar esos casos hay que saber de dónde sale cada referencia, y de eso se ocupa [el recolector](recorrer).',
+          'Si la partícula [se guarda a sí misma en un campo](caso:un-circulo), al borrar `p` todavía queda una referencia, la suya, y el contador se para en 1. La cuenta está bien, y aun así nadie puede llegar ya a la partícula. Para encontrar esos casos hay que saber de dónde sale cada referencia, y de eso se ocupa [el recolector](recorrer).',
         ],
       },
       {
         titulo: 'Con dos mil millones de referencias',
         parrafos: [
-          'Los números de 2³¹ en adelante son para los [objetos inmortales](contador-del-cinco). Una partícula corriente también puede llegar ahí si [una lista la tiene en todas sus casillas](caso:el-contador-lleno), y entonces CPython deja de restarle.{cuentas comentario sobre `_Py_IMMORTAL_INITIAL_REFCNT`} Haría falta una lista de 16 GiB, y todo lo que ocurre es que esa partícula ya no se destruye.',
+          'Un contador de 2³¹ o más quiere decir que el objeto es inmortal, que es como llama CPython a los que no va a destruir, y [el 5](contador-del-cinco) es uno. Una partícula corriente también puede llegar ahí si [una lista la tiene en todas sus casillas](caso:el-contador-lleno). Desde ese momento se la toma por uno de ellos, así que al vaciar la lista no se le resta nada.{cuentas comentario sobre `_Py_IMMORTAL_INITIAL_REFCNT`} Hace falta una lista de 16 GiB para verlo, y lo peor que pasa es que la partícula se queda en la memoria hasta que acaba el programa.',
         ],
       },
     ],
@@ -142,25 +143,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Detrás del contador hay dos bytes que casi nunca dejan de ser cero. Se llaman así por *overflow*, que es lo que le ocurre a un número cuando se le suma más de lo que cabe en su sitio.',
+          'Detrás del contador hay dos bytes que casi siempre están a cero. Su nombre viene de *overflow*, que es lo que le ocurre a un número cuando se le suma más de lo que cabe en su sitio.',
         ],
       },
       {
         titulo: 'A quién se le puede llenar',
         parrafos: [
-          'El código de CPython mira el contador antes de sumar y lo deja quieto cuando es muy alto. Una extensión compilada para la 3.11 o para una versión anterior no conoce ese límite, y suma uno a los ocho bytes de la palabra como si fueran un solo número.{inmortales «Stable ABI»} [Con el contador lleno](caso:sumar-sin-mirar), el uno que sobra cae en estos dos bytes.',
+          'El código de CPython mira el contador antes de sumar y, si es muy alto, lo deja quieto. Una extensión escrita en C y compilada para la 3.11 o para una versión anterior puede seguir usándose en la 3.14, pero no conoce ese límite, y suma uno a los ocho bytes de la palabra como si fueran un solo número.{inmortales «Stable ABI»} [Con el contador lleno](caso:sumar-sin-mirar), el uno que sobra cae en estos dos bytes.',
         ],
       },
       {
         titulo: 'Tres días sumando',
         parrafos: [
-          'Para que el contador dé una vuelta hacen falta 2³² sumas, y aquí se pueden apuntar 65\u202f535 vueltas. La siguiente llegaría ya a [las marcas](marcas). En total son 2⁴⁸ sumas, y a mil millones por segundo se tardaría algo más de tres días.',
+          'Para que el contador dé una vuelta entera hacen falta 2³² sumas, y aquí se pueden apuntar 65\u202f535 vueltas antes de que la siguiente llegue a [las marcas](marcas). En total son 2⁴⁸ sumas, y haciendo mil millones por segundo se tardaría algo más de tres días.',
         ],
       },
       {
-        titulo: 'A la partícula no le da tiempo',
+        titulo: 'Con la partícula cuesta más',
         parrafos: [
-          'Antes de llenarse, su contador tendría que pasar por 2³¹, y desde ahí CPython [ya la trata como a un inmortal](caso:el-contador-lleno). Donde esto puede ocurrir es en [un 5](desborde-del-cinco), que empieza mucho más arriba.',
+          'Su contador empieza en 1, así que harían falta más de cuatro mil millones de sumas, sin ninguna resta, para que aquí cayera algo. [En un 5](desborde-del-cinco) bastan mil millones, porque su contador ya nace muy alto.',
         ],
       },
     ],
@@ -170,7 +171,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cada bit es una pregunta de sí o no sobre el objeto, y en la partícula todas se contestan que no. Su memoria ha salido del asignador, como la de casi todo lo que crea un programa, y cuando se quede sin referencias se podrá devolver.',
+          'Cada bit es una pregunta de sí o no sobre el objeto, y en la partícula todas se contestan que no. Su memoria la ha dado el asignador, como la de casi todo lo que crea un programa, y cuando se quede sin referencias se podrá devolver.',
         ],
       },
       {
@@ -182,7 +183,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sitio que ya estaba',
         parrafos: [
-          'Al contador le basta con 32 bits, así que en la primera palabra sobraba la mitad. Ponerlas en una palabra nueva habría hecho crecer a todos los objetos, y en un programa con cien millones serían 800 MB.',
+          'Al contador le basta con 32 bits, así que en la primera palabra sobraba la mitad. Ponerlas en una palabra nueva habría hecho crecer ocho bytes a todos los objetos, y en un programa con cien millones serían 800 MB.',
         ],
       },
       {
@@ -198,25 +199,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los bytes de un objeto no dicen por sí solos qué significan. Con esta dirección se llega a [la clase](clase), y la clase sabe que detrás de la cabecera hay unos campos. Es lo que devuelve `type(p)`.',
+          'Los bytes de un objeto no dicen por sí solos qué significan. Con esta dirección se llega a [la clase](clase), que sabe que detrás de la cabecera hay unos campos y qué se puede hacer con ellos. Es lo que devuelve `type(p)`.',
         ],
       },
       {
         titulo: 'Por aquí pasa todo lo que se le hace',
         parrafos: [
-          'Cuando el programa dice `p + p` o `p()`, el intérprete lee esta palabra, va a la clase y busca allí la función que le toca. [Al destruirla](caso:hasta-la-funcion) hace el mismo recorrido. Un compilador de C lo tiene resuelto antes de empezar, porque allí el tipo es de la variable y no cambia.',
+          'Cuando el programa dice `p + p` o `p()`, el intérprete lee esta palabra, va a la clase y busca allí la función que le toca, y [al destruirla](caso:hasta-la-funcion) hace el mismo recorrido. Un compilador de C lo tiene resuelto antes de que el programa empiece, porque allí el tipo es de la variable y no cambia.',
         ],
       },
       {
         titulo: 'Cambiarla de clase',
         parrafos: [
-          'Un comentario de CPython dice que el tipo de un objeto queda fijado al crearlo{objeto comentario del principio}, y con los números es verdad. A la partícula se le puede poner [otra clase](caso:otra-clase) con `p.__class__ = Otra`, siempre que las dos guarden las cosas en los mismos sitios. Entonces cambia esta dirección, el contador de una clase baja y el de la otra sube, y los campos se van a un diccionario, porque los huecos seguían el orden de la clase vieja.{tipos `object_set_class_world_stopped`}',
+          'Un comentario de CPython dice que el tipo de un objeto queda fijado al crearlo{objeto comentario del principio}, y con los números es verdad. A la partícula se le puede poner [otra clase](caso:otra-clase) con `p.__class__ = Otra`, siempre que las dos guarden las cosas en los mismos sitios. Entonces cambia esta dirección, el contador de una clase baja, el de la otra sube, y los campos se van a un diccionario, porque los huecos seguían el orden de la clase vieja.{tipos `object_set_class_world_stopped`}',
         ],
       },
       {
         titulo: 'Los unos que cambiaron de tipo',
         parrafos: [
-          'Mientras se preparaba la 3.5 se permitió con más clases, y poco antes de publicarla alguien vio lo que hacía `(1).__class__ = MiEntero`. Cambiaba de tipo a todos los unos del programa, también a los que aún no se habían escrito, porque son [el mismo objeto](cinco).{tipos `object_set_class_world_stopped`} Ahora contesta `__class__ assignment only supported for mutable types or ModuleType subclasses`.',
+          'Mientras se preparaba la 3.5 se permitió con más clases, y poco antes de publicarla se vio lo que hacía `(1).__class__ = MiEntero`. Cambiaba de tipo a todos los unos del programa, también a los que aún no se habían escrito, porque [todos son el mismo objeto](cinco).{tipos `object_set_class_world_stopped`} Ahora contesta `__class__ assignment only supported for mutable types or ModuleType subclasses`.',
         ],
       },
       {
@@ -232,25 +233,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Al ejecutar `class Particula:` se crea un objeto más, y es este. Mide 1720 bytes, casi lo que dieciocho partículas, y del principio se ven su cabecera y las 22 palabras que van detrás.',
+          'Al ejecutar `class Particula:` se crea un objeto más, y es este. Mide 1720 bytes, casi lo que dieciocho partículas, aunque aquí solo se ven su cabecera y las 22 palabras que van detrás.',
         ],
       },
       {
         titulo: 'A cada función, su sitio',
         parrafos: [
-          'La que [destruye](destruir) está a 48 bytes del principio, la que se usa para [llamar](llamar), a 128, y la que dice [a quién se refiere](recorrer) un objeto, a 184. Es así en `Particula`, en `int` y en `list`, de manera que al intérprete le basta con sumar 48 a la dirección de la clase para saber dónde mirar.',
+          'La que [destruye](destruir) está a 48 bytes del principio, la que se usa para [llamar](llamar), a 128, y la que dice [a quién se refiere](recorrer) un objeto, a 184. Es así en `Particula`, en `int` y en `list`, de manera que al intérprete le basta con sumar 48 a la dirección de cualquier clase para saber dónde está la función que destruye sus objetos.',
         ],
       },
       {
         titulo: 'Donde hay un cero, no se puede',
         parrafos: [
-          'En `int` la palabra 184 vale 0, porque un número no se refiere a nadie. En `Particula` vale 0 la 128, y [al escribir `p()`](caso:llamar-a-la-particula) el intérprete se encuentra ese cero y lanza un `TypeError`.',
+          'La clase `int` tiene un cero en el byte 184, porque un número no se refiere a nadie. `Particula` lo tiene en el 128, y [al escribir `p()`](caso:llamar-a-la-particula) el intérprete se lo encuentra y lanza un `TypeError`.',
         ],
       },
       {
         titulo: 'Tus métodos están en otra parte',
         parrafos: [
-          'Un `def mueve(self)` no saldría en esta fila. Iría al diccionario `Particula.__dict__`, donde se busca por su nombre. Los que tienen un nombre reservado, como `__call__`, van también al diccionario, pero además CPython pone en su palabra una función suya, que cuando le toca busca la tuya y la llama.{tipos `slot_tp_call`}',
+          'Un `def mueve(self)` va al diccionario `Particula.__dict__`, donde se busca por su nombre, y en esta fila no sale. Los que tienen un nombre reservado, como `__call__`, van también al diccionario, pero además CPython pone en su palabra una función suya, que cuando le toca busca la tuya y la llama.{tipos `slot_tp_call`}',
         ],
       },
       {
@@ -278,13 +279,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Borrar el nombre no borra la clase',
         parrafos: [
-          '[Con `del Particula`](caso:la-clase-sin-nombre) el contador baja a 4 y `type(p)` sigue contestando lo mismo. La partícula no se entera, porque para llegar a su clase usa [su segunda palabra](puntero-al-tipo), y ahí hay una dirección y ningún nombre.',
+          '[Con `del Particula`](caso:la-clase-sin-nombre) el contador baja a 4 y `type(p)` sigue contestando lo mismo. La partícula no se entera, porque para llegar a su clase usa [su segunda palabra](puntero-al-tipo), en la que hay una dirección y ningún nombre.',
         ],
       },
       {
         titulo: 'Por qué no llega sola a cero',
         parrafos: [
-          'Cuando se va también la partícula quedan las tres de dentro, y esas no las va a soltar nadie. Toda clase es un círculo, y se queda en la memoria hasta que pasa [el recolector](siguiente). Una función que defina una clase dentro y se llame mil veces va dejando mil, y hay que esperar a que las recoja.',
+          'Cuando se va también la partícula quedan las tres de dentro, y esas no las va a soltar nadie, porque salen de la misma clase que habría que destruir. Hay que esperar a que pase [el recolector](siguiente), y si una función define una clase dentro y se la llama mil veces, mientras tanto se van juntando mil clases.',
         ],
       },
     ],
@@ -300,13 +301,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ponerla en la partícula no sirve',
         parrafos: [
-          '`p.__call__ = f` crea un campo como los demás, y `p()` vuelve a fallar, porque nadie ha mirado en la partícula. Con `Particula.__call__ = f` el cero desaparece, y desde ese momento se puede llamar a esta y a todas las otras, también a las que ya estaban hechas.',
+          '`p.__call__ = f` crea un campo como los demás, y `p()` vuelve a fallar porque en la partícula no ha mirado nadie. Con `Particula.__call__ = f` el cero desaparece, y desde ese momento se puede llamar a esta y a todas las otras, también a las que ya estaban hechas.',
         ],
       },
       {
         titulo: 'Las clases también se llaman',
         parrafos: [
-          'Al escribir `Particula()`, el objeto al que se llama es la clase, y hay que mirar por tanto en la clase de la clase, que es `type`. Allí esta palabra está llena, con una función que crea el objeto y después llama a su `__init__`.{tipos `type_call`}',
+          'Al escribir `Particula()` el objeto al que se llama es la clase, así que hay que mirar en la clase de la clase, que es `type`. Allí esta palabra está llena, con una función que crea el objeto y después llama a su `__init__`.{tipos `type_call`}',
         ],
       },
     ],
@@ -316,7 +317,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cuando una resta deja [el contador](contador) a cero, CPython llama a la función que hay en esta palabra y le pasa la partícula.{destruye `_Py_Dealloc`} Es la misma para todas las clases escritas en Python. `list` tiene la suya, que suelta sus elementos, y la de `int` apenas tiene trabajo, porque un número no guarda a nadie.',
+          'Cuando una resta deja [el contador](contador) a cero, CPython llama a la función que hay en esta palabra y le pasa la partícula.{destruye `_Py_Dealloc`} Es la misma para todas las clases escritas en Python. `list` tiene otra, que suelta sus elementos, y a la de `int` le queda poco que hacer, porque un número no guarda a nadie.',
         ],
       },
       {
@@ -328,7 +329,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Salvarse en el último momento',
         parrafos: [
-          'Un `__del__` puede [guardar la partícula en una lista](caso:guardarse-al-morir). Al volver, CPython mira otra vez el contador, ve que ya no es cero y lo deja estar. Solo sirve una vez, porque `__del__` se llama una sola vez por objeto{finales «Predictability»}, y cuando el contador llegue de nuevo a cero la partícula se destruirá sin avisar.',
+          'Un `__del__` puede [guardar la partícula en una lista](caso:guardarse-al-morir). Al volver, CPython mira otra vez el contador, ve que ya no es cero y la deja estar. Solo sirve una vez, porque `__del__` se llama una sola vez por objeto{finales «Predictability»}, y cuando el contador llegue de nuevo a cero la partícula se destruirá sin avisar.',
         ],
       },
       {
@@ -350,7 +351,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Antes había un diccionario en cada objeto',
         parrafos: [
-          'Hasta la 3.2, cada partícula llevaba el suyo, con los nombres `x` y `v` repetidos una y otra vez. La 3.3 pasó los nombres a la clase, y los programas con muchos objetos gastaron entre un 10 % y un 20 % menos de memoria.{compartidos «Memory Usage»} En la 3.11 el diccionario dejó de crearse mientras nadie lo pidiera, y desde la 3.13 los valores van dentro del propio objeto, con una lectura menos cada vez.{sitios «3.13»}',
+          'Hasta la 3.2 cada partícula llevaba el suyo, y en todos ellos volvían a estar apuntados los nombres `x` y `v`. La 3.3 pasó los nombres a la clase, y los programas con muchos objetos gastaron entre un 10 % y un 20 % menos de memoria.{compartidos «Memory Usage»} En la 3.11 el diccionario dejó de crearse mientras nadie lo pidiera, y desde la 3.13 los valores van dentro del propio objeto, donde llegar a ellos cuesta una lectura menos.{sitios «3.13»}',
         ],
       },
       {
@@ -362,7 +363,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando se quedan sin usar',
         parrafos: [
-          'Si los campos [pasan a un diccionario](caso:el-cuarto-campo), estas cinco palabras siguen aquí sin que nadie las lea, porque el objeto tampoco puede encoger.',
+          'Si los campos [pasan a un diccionario](caso:el-cuarto-campo), estas cinco palabras siguen aquí aunque ya no guarden nada, porque el objeto tampoco puede encoger.',
         ],
       },
     ],
@@ -378,13 +379,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Qué cambia con `p.x = 1.5`',
         parrafos: [
-          '[Cambia la dirección](caso:cambiar-un-campo), y el 0.5 se queda como estaba. Si no lo tenía nadie más, se destruye. Con `p.x = p.x + 1` pasa igual, porque de la suma sale un número nuevo, y un bucle que mueva un millón de partículas crea y destruye un millón de objetos en cada vuelta.',
+          '[Cambia la dirección](caso:cambiar-un-campo), y el 0.5 se queda como estaba o, si no lo tenía nadie más, se destruye. Con `p.x = p.x + 1` pasa igual, porque de la suma sale un número nuevo, y por eso un bucle que mueva un millón de partículas crea un millón de objetos en cada vuelta y se deshace de otros tantos.',
         ],
       },
       {
         titulo: 'Un campo borrado y un campo a `None`',
         parrafos: [
-          "[`del p.x`](caso:borrar-un-campo) deja un cero en el hueco, y ese cero significa que no hay campo. Al leerlo salta `AttributeError: 'Particula' object has no attribute 'x'`. Si el campo valiera `None`, aquí estaría la dirección de `None`, que es un objeto como otro cualquiera, y leerlo no daría ningún error.",
+          "[`del p.x`](caso:borrar-un-campo) deja un cero en el hueco, y ese cero significa que no hay campo, así que al leerlo salta `AttributeError: 'Particula' object has no attribute 'x'`. Si el campo valiera `None`, aquí estaría la dirección de `None`, que es un objeto como otro cualquiera, y leerlo no daría ningún error.",
         ],
       },
       {
@@ -400,19 +401,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Está en el byte 24, antes que [`x`](valor-x), aunque `__init__` puso `x` primero. El sitio lo deciden [los nombres de la clase](nombres), y el compilador los deja apuntados por orden alfabético antes de que exista ninguna partícula.{compila `_PyCompile_StaticAttributesAsTuple`}',
+          'Está en el byte 24, antes que [`x`](valor-x), aunque `__init__` puso `x` primero. El sitio lo deciden [los nombres de la clase](nombres), que el compilador deja apuntados por orden alfabético antes de que exista ninguna partícula.{compila `_PyCompile_StaticAttributesAsTuple`}',
         ],
       },
       {
         titulo: 'El mismo 3 para todas',
         parrafos: [
-          'CPython tiene hechos de antemano [los enteros pequeños](cinco), y en un millón de partículas con `v` a 3 este hueco lleva siempre al mismo objeto. El 0.5 no está entre los que vienen hechos, y puede haber uno por cada partícula.',
+          'CPython tiene hechos de antemano [los enteros pequeños](cinco), y en un millón de partículas con `v` a 3 este hueco lleva siempre al mismo objeto. A los números con decimales no los tiene, y en cuanto cada partícula calcule su `x` habrá un millón de ellos.',
         ],
       },
       {
         titulo: 'Leerlo no escribe en ninguna parte',
         parrafos: [
-          'Para usar `p.x` hay que sumar uno en el contador del 0.5, y al acabar, restarlo. El 3 [es inmortal](contador-del-cinco), y leer `p.v` deja la memoria como estaba.',
+          'Para usar `p.x` hay que sumar uno en el contador del 0.5 y, al acabar, restarlo. Como el 3 [es inmortal](contador-del-cinco), leer `p.v` deja la memoria tal como estaba.',
         ],
       },
       {
@@ -428,13 +429,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Dicen a qué campo corresponde cada hueco. El primero es `v`, el segundo es `x`, y el tercero está por decidir. El bloque en el que están es un trozo de memoria aparte, y la clase solo tiene su dirección.',
+          'Dicen a qué campo corresponde cada hueco. El primero es `v`, el segundo es `x`, y el tercero está por decidir. Están en un trozo de memoria aparte, y la clase solo tiene su dirección.',
         ],
       },
       {
         titulo: 'Cómo se busca un campo',
         parrafos: [
-          'Para [escribir en `p.x`](caso:cambiar-un-campo) hay que encontrar `x` entre los nombres, ver que es el segundo e ir al segundo hueco de la partícula. No hace falta mirarlos uno a uno, porque llevan una tabla de dispersión como la de las claves de cualquier diccionario.{compartidos «Implementation»}',
+          'Para [escribir en `p.x`](caso:cambiar-un-campo) hay que encontrar `x` entre los nombres, ver que es el segundo e ir al segundo hueco de la partícula. No se miran uno a uno, porque llevan una tabla de dispersión como la de cualquier diccionario.{compartidos «Implementation»} En una línea que se repite mucho ni siquiera se busca, porque la instrucción se acuerda de la clase que vio la última vez y de en qué byte estaba el campo.{instrucciones `LOAD_ATTR_INSTANCE_VALUE`}',
         ],
       },
       {
@@ -480,7 +481,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un 1 que pasa a 0',
         parrafos: [
-          'Con [un cuarto campo](caso:el-cuarto-campo) se van todos a un diccionario, y el último de los cuatro bytes se pone a cero. Quien lea después `p.x` lo ve y va [al diccionario](diccionario) a buscarlo. Los otros tres siguen diciendo que caben tres y hay tres, pero ya no los mira nadie.',
+          'Con [un cuarto campo](caso:el-cuarto-campo) se van todos a un diccionario, y el último de los cuatro bytes se pone a cero. Quien lea después `p.x` lo ve y va [al diccionario](diccionario) a buscarlo, aunque los otros tres sigan diciendo que hay sitio para tres valores y que los tres están dentro.',
         ],
       },
     ],
@@ -508,7 +509,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un campo que lleva a ella misma',
         parrafos: [
-          'Aquí cabe la dirección de cualquier objeto, también la de la partícula. [Con `p.yo = p`](caso:un-circulo) una de sus palabras lleva a su propia cabecera y el contador sube a 2. Al borrar `p` queda la de dentro, y la partícula sigue ocupando sus 96 bytes sin que ningún nombre llegue a ella. Dos objetos que se guarden el uno al otro acaban igual.',
+          'Aquí cabe la dirección de cualquier objeto, también la de la partícula. [Con `p.yo = p`](caso:un-circulo) una de sus palabras lleva a su propia cabecera y el contador sube a 2, así que al borrar `p` todavía queda uno, y la partícula sigue ocupando sus 96 bytes sin que ningún nombre llegue a ella. Dos objetos que se guarden el uno al otro acaban igual.',
         ],
       },
     ],
@@ -518,7 +519,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Se lee `01 00`, un byte por campo. El primero que se puso está en el hueco 1, que es el de `x`, y el segundo, en el 0, que es el de `v`.',
+          'Se lee `01 00`, un byte por campo. Los huecos se cuentan desde cero, así que el primer campo que se puso está en el 1, que es el de `x`, y el segundo, en el 0, que es el de `v`.',
         ],
       },
       {
@@ -530,7 +531,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quitar `x` y volver a ponerla',
         parrafos: [
-          '[Al borrarla](caso:borrar-un-campo) desaparece su byte y queda el de `v`. Cuando vuelve va al hueco de siempre, pero su byte se añade al final, y en el diccionario saldrá la segunda. Si lo que se hace es cambiarle el valor, sin borrarla, aquí no se toca nada.',
+          '[Al borrarla](caso:borrar-un-campo) desaparece su byte y queda el de `v`. Cuando vuelve va al hueco de siempre, pero su byte se añade al final, y en el diccionario saldrá la segunda. Si solo se le cambia el valor, sin borrarla, aquí no se toca nada.',
         ],
       },
     ],
@@ -546,7 +547,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El tercer campo no cuesta nada',
         parrafos: [
-          'Una clase con tres campos aparta cuatro huecos, que son justo los ocho bytes que aquí sobran, y sus objetos ocupan los mismos 96. Con un campo son 80, y con cuatro o con cinco, 112. `getsizeof` contesta 48 en todos los casos.',
+          'Una clase con tres campos aparta cuatro huecos, el último ocupa justo los ocho bytes que aquí sobran, y sus objetos miden los mismos 96. Con un campo son 80, y con cuatro o con cinco, 112. `getsizeof` contesta 48 en todos los casos.',
         ],
       },
       {
@@ -562,7 +563,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`id(p)` no da el principio de la partícula. Su memoria empieza 32 bytes antes, con cuatro direcciones que solo usan unas pocas partes de CPython. Quien las necesita, resta.',
+          'La memoria de la partícula empieza 32 bytes antes de lo que dice `id(p)`, con cuatro direcciones que solo usan unas pocas partes de CPython. Quien las necesita coge la dirección de siempre y resta.',
         ],
       },
       {
@@ -574,7 +575,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Detrás habrían estorbado',
         parrafos: [
-          'A los 16 bytes del principio empieza lo propio de cada tipo, y hay mucho código escrito contando con eso. Puestas delante no mueven nada. [El contador](contador) está siempre en el 0, lleve el objeto estas palabras o no.',
+          'A los 16 bytes del principio empieza lo propio de cada tipo, y hay mucho código escrito contando con eso. Puestas delante no mueven nada, y [el contador](contador) está siempre en el 0, lleve el objeto estas palabras o no.',
         ],
       },
       {
@@ -608,13 +609,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quién no la admite',
         parrafos: [
-          "`weakref.ref(5)` falla con `cannot create weak reference to 'int' object`, y con un `str`, una tupla, una lista o un diccionario ocurre lo mismo. No tienen esta palabra, y sin ella no habría manera de avisar a nadie. [Con `__slots__`](caso:con-slots) tampoco la tiene la partícula.",
+          "`weakref.ref(5)` falla con `cannot create weak reference to 'int' object`, y con un `str`, una tupla, una lista o un diccionario ocurre lo mismo, porque no tienen esta palabra y sin ella no habría manera de avisar a nadie. [Con `__slots__`](caso:con-slots) tampoco la tiene la partícula.",
         ],
       },
       {
         titulo: 'Una caché que no estorbe',
         parrafos: [
-          'Es para lo que más se usan.{debiles principio} La caché guarda los objetos grandes por si alguien los vuelve a pedir, y deja que se vayan en cuanto no los usa nadie más.',
+          'Es uno de sus usos principales.{debiles principio} La caché guarda los objetos grandes por si alguien los vuelve a pedir, y deja que se vayan en cuanto no los usa nadie más.',
         ],
       },
     ],
@@ -630,7 +631,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Al escribir `p.__dict__`',
         parrafos: [
-          "[Se crea en ese momento](caso:pedir-el-diccionario), y su dirección se queda apuntada en esta palabra. No copia los valores, porque usa los de la partícula, y al escribir `p.__dict__['x'] = 7.5` cambia también `p.x`. `vars(p)` hace lo mismo. Son 88 bytes, y si se llama una vez con cada una de un millón de partículas aparecen 88 MB que no se van hasta que se vayan ellas.",
+          "[Se crea en ese momento](caso:pedir-el-diccionario), y su dirección se queda apuntada en esta palabra. Los valores siguen en la partícula y el diccionario los usa desde allí, así que al escribir `p.__dict__['x'] = 7.5` cambia también `p.x`.",
+        ],
+      },
+      {
+        titulo: 'Lo que deja `vars(p)`',
+        parrafos: [
+          '`vars(p)` es otra manera de pedirlo. `getsizeof` le pone 88 bytes, pero cuenta también los tres huecos, que ya estaban, y de memoria nueva son 64. Como no se va hasta que se vaya la partícula, llamar una vez a `vars` con cada una de un millón, aunque sea para escribirlas en un archivo, deja 64 MB más ocupados.',
         ],
       },
       {
@@ -652,7 +659,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El recolector tiene en una lista a todos los objetos que vigila, y la lista está hecha con ellos mismos. Desde aquí se va al siguiente, que es `b`, y desde [la palabra de al lado](anterior), al anterior, que es `a`.',
+          'El recolector tiene en una lista a todos los objetos que vigila, y la lista está hecha con ellos mismos. Desde aquí se va al siguiente, que en el dibujo es `b`, y desde [la palabra de al lado](anterior), al anterior, que es `a`.',
         ],
       },
       {
@@ -664,13 +671,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El cero dice que no está',
         parrafos: [
-          'Es lo que mira `gc.is_tracked`. Una tupla de números tiene también estas dos palabras, y las tiene a cero, porque con ella no se puede cerrar ningún círculo y el recolector la ha dejado fuera.',
+          'Es lo que mira `gc.is_tracked`. Una tupla de números tiene también estas dos palabras y las tiene a cero, porque con ella no se puede cerrar ningún círculo y no hace falta vigilarla.',
         ],
       },
       {
         titulo: 'Otra cola con la misma palabra',
         parrafos: [
-          'Cuando [una cadena muy larga](destruir) se destruye poco a poco, los objetos que esperan su turno ya han salido de la lista. Esta palabra les sobra, y CPython los engancha por ella.{destruye `_PyTrash_thread_deposit_object`}',
+          'Cuando [una cadena muy larga](destruir) se destruye poco a poco, los objetos que esperan su turno ya han salido de la lista. Como esta palabra les sobra, CPython los engancha por ella.{destruye `_PyTrash_thread_deposit_object`}',
         ],
       },
     ],
@@ -726,7 +733,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En `int` hay un cero',
         parrafos: [
-          'Un entero no se refiere a nadie. El recolector no lo vigila, y [el 5](cinco) no lleva nada delante.',
+          'Un entero no se refiere a nadie, y como el recolector no tiene que vigilarlo, [el 5](cinco) no lleva nada delante.',
         ],
       },
     ],
@@ -736,7 +743,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Empieza por los mismos 16 bytes que la partícula, detrás van [una etiqueta](etiqueta) y [un dígito](digito), y delante no hay nada. Debajo está la cuenta de cuánto vale, con la etiqueta partida en los tres datos que lleva.',
+          'Empieza por 16 bytes de cabecera, como la partícula, detrás van [una etiqueta](etiqueta) y [un dígito](digito), y delante no hay nada. Debajo está la cuenta de cuánto vale, con la etiqueta partida en los tres datos que lleva.',
         ],
       },
       {
@@ -776,7 +783,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué tres veces 2³⁰',
         parrafos: [
-          'Se toma por inmortal a todo el que llegue a 2³¹, y en cuatro bytes cabe algo menos de 2³². 3 · 2³⁰ está justo en medio. [Una extensión antigua](caso:sumar-sin-mirar), que suma y resta sin mirar, puede equivocarse unos mil millones de veces en cualquiera de los dos sentidos antes de que se note.{cuentas comentario sobre `_Py_IMMORTAL_INITIAL_REFCNT`}',
+          'Se toma por inmortal a todo el que llegue a 2³¹, y en cuatro bytes cabe algo menos de 2³². 3 · 2³⁰ está justo en medio, de manera que [una extensión antigua](caso:sumar-sin-mirar), que suma y resta sin mirar, puede equivocarse unos mil millones de veces en cualquiera de los dos sentidos antes de que se note.{cuentas comentario sobre `_Py_IMMORTAL_INITIAL_REFCNT`}',
         ],
       },
       {
@@ -824,7 +831,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un 5 que vuelve a ser inmortal',
         parrafos: [
-          'Si [una extensión ha dejado el contador a cero](caso:sumar-sin-mirar), el siguiente que coja el 5 y lo suelte pondrá en marcha [su destrucción](destruir). La función de `int` mira [la etiqueta](etiqueta), ve que es de los que vienen hechos y le pone otra vez el contador alto en lugar de liberarlo.{sumas `long_dealloc`} De las marcas vuelve solo la de inmortal, y donde había un 5 queda un 1.',
+          'Si [una extensión ha dejado el contador a cero](caso:sumar-sin-mirar), el siguiente que coja el 5 y lo suelte pondrá en marcha [su destrucción](destruir). La función de `int` mira [la etiqueta](etiqueta), ve que es de los que vienen hechos y, en lugar de liberarlo, le pone otra vez el contador alto.{sumas `long_dealloc`} De las marcas vuelve solo la de inmortal, y donde había un 5 queda un 1.',
         ],
       },
     ],
@@ -902,7 +909,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Como nuestras cifras, en otra base',
         parrafos: [
-          'Nosotros escribimos 1234 con cuatro cifras, y cada una vale diez veces más que la de su derecha. Aquí cada dígito vale 2³⁰ veces más que el anterior, y se guarda primero el pequeño. 2³⁰ son dos dígitos, un 0 y un 1, y el objeto crece cuatro bytes, hasta 32.',
+          'Nosotros escribimos 1234 con cuatro cifras, y cada una vale diez veces más que la de su derecha. Aquí cada dígito vale 2³⁰ veces más que el anterior, y se guarda primero el pequeño, así que 2³⁰ son dos dígitos, un 0 y un 1. El objeto crece cuatro bytes, hasta 32.',
         ],
       },
       {

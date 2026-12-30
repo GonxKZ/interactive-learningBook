@@ -235,8 +235,10 @@ export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 const SUELO = 0.4;
 /** La loseta de cada casilla. Donde no hay nada encima, se ve que está libre. */
 const LOSETA = 0.15;
-/** Lo que se levanta aquello de lo que se habla. En la tabla, la mitad, para no tapar la fila de detrás. */
+/** Lo que se levanta aquello de lo que se habla. */
 const ALZA = 0.7;
+/** En la tabla las filas van pegadas: las cajas son más bajas y se levantan menos, para no tapar el número de detrás. */
+const EN_LA_TABLA = { alto: 0.55, alza: 0.25 } as const;
 const RADIO = 1.5;
 const Z = {
   atras: -12.4,
@@ -250,6 +252,11 @@ const Z = {
 const CASILLA = 2.3;
 const HUECO = 1.2;
 const PAPEL_DE_ARISTA: V3 = [2.1, 0.8, 2.3];
+/**
+ * Los números de papel son los vértices a los que se llega, y los de este otro color, lo que se sabe de los vértices de los
+ * que se sale. No es un metal, que cambiaría de color según dónde cayera la casilla.
+ */
+const DE_DONDE_SALE = 'oxido';
 
 const alza = ({ alzadas }: Estado, cosa: Cosa): 0 | 1 => (alzadas.includes(cosa) ? 1 : 0);
 const seLlama = ([de, a]: Arista): `${number}-${number}` => `${de}-${a}`;
@@ -328,7 +335,7 @@ function inicio(estado: Estado): readonly Solido[] {
         deMas ? 'inicio/total' : 'inicio/empieza',
         [enInicio(i), SUELO + ALZA * luz, Z.inicio],
         [2.8, 0.8, 2.3],
-        'cobre',
+        DE_DONDE_SALE,
         {
           ...comun,
           ...(!deMas && { ejemplar: String(i) }),
@@ -375,7 +382,8 @@ function vecinos(estado: Estado): readonly Solido[] {
         'vecinos',
         [enVecinos(k, estado), SUELO, Z.vecinos],
         [PAPEL_DE_ARISTA[0], LOSETA, PAPEL_DE_ARISTA[2]],
-        'aluminio',
+        'papel',
+        { tono: -0.35 },
       ),
       cual(`cual-vecino-${String(k)}`, 'vecinos', k, [enVecinos(k, estado), 0, Z.vecinos + Z.cualDelante]),
     ]),
@@ -427,7 +435,7 @@ const deDondeSalen = ({ porRepartir }: Estado): readonly Solido[] =>
             'vecinos/arista',
             [enLlegada(i) - 0.7, 0, Z.llegada],
             [1.34, 0.8, 2.1],
-            'cobre',
+            DE_DONDE_SALE,
             { ejemplar: `la de ${seLlama(una)}`, impresos: [letra(String(una[0]), 1.6)] },
           ),
         ]
@@ -440,7 +448,7 @@ const CELDA = 1.95;
 
 /** Una fila por vértice del que se sale y una columna por vértice al que se llega. */
 function tabla(estado: Estado): readonly Solido[] {
-  // Tan altas como los unos, para que los de la primera fila no tapen el número de su columna.
+  // Llegan tan arriba como los unos, para que los de la primera fila no tapen el número de su columna.
   const cabecera = (
     id: `fila-${number}` | `columna-${number}`,
     n: number,
@@ -450,9 +458,9 @@ function tabla(estado: Estado): readonly Solido[] {
     return caja(
       id,
       'tabla',
-      [x, (ALZA / 2) * luz, z],
-      [CELDA, 1.2, CELDA],
-      id.startsWith('fila') ? 'cobre' : 'papel',
+      [x, EN_LA_TABLA.alza * luz, z],
+      [CELDA, SUELO + EN_LA_TABLA.alto, CELDA],
+      id.startsWith('fila') ? DE_DONDE_SALE : 'papel',
       { luz, impresos: [letra(String(n), 1.6)] },
     );
   };
@@ -468,10 +476,10 @@ function tabla(estado: Estado): readonly Solido[] {
       return caja(
         `cero-${seLlama(una)}`,
         'tabla',
-        [enColumna(a), SUELO + (ALZA / 2) * luz, enFilaDe(de)],
+        [enColumna(a), SUELO + EN_LA_TABLA.alza * luz, enFilaDe(de)],
         [CELDA, 0.25, CELDA],
-        'aluminio',
-        { luz, impresos: [letra('0', 1.6)] },
+        'papel',
+        { luz, tono: -0.35, impresos: [letra('0', 1.6)] },
       );
     }),
     rotulo('llega', 'llega a', [enColumna(-1.2) - 4.6, 0, enFilaDe(-1.1)], 6.6),
@@ -520,7 +528,7 @@ function vectores(estado: Estado): readonly Solido[] {
       const suyo = elDe(v, estado);
       const [x, alto] = [enInicio(v), SUELO + ALZA * luz];
       return [
-        caja(`vector-${String(v)}`, 'vectores', [x, alto, Z.inicio], [3.05, 0.8, 2.3], 'cobre', {
+        caja(`vector-${String(v)}`, 'vectores', [x, alto, Z.inicio], [3.05, 0.8, 2.3], DE_DONDE_SALE, {
           luz,
           impresos: [letra(`${String(susAristas(v, estado).length)}/${String(suyo?.caben ?? 0)}`, 1.45)],
         }),
@@ -545,7 +553,8 @@ function vectores(estado: Estado): readonly Solido[] {
           'vectores',
           enElTrozo(uno, i, SUELO),
           [PAPEL_DE_ARISTA[0], LOSETA, PAPEL_DE_ARISTA[2]],
-          'aluminio',
+          'papel',
+          { tono: -0.35 },
         ),
       ),
     ]),
@@ -557,7 +566,7 @@ function lasAristas(estado: Estado): readonly Solido[] {
   const { guardado, vecinos: casillas, porRepartir, flechas, ceros, delReves } = estado;
   const poner = (una: Arista, [x, y, z]: V3, mide: V3, dice: string): Solido => {
     const luz = alza(estado, `vecino-${seLlama(una)}`);
-    const sube = (guardado === 'tabla' ? ALZA / 2 : ALZA) * luz;
+    const sube = (guardado === 'tabla' ? EN_LA_TABLA.alza : ALZA) * luz;
     return caja(`vecino-${seLlama(una)}`, 'vecinos/arista', [x, y + sube, z], mide, 'papel', {
       ejemplar: seLlama(una),
       luz,
@@ -569,7 +578,12 @@ function lasAristas(estado: Estado): readonly Solido[] {
   if (guardado === 'tabla')
     return flechas.map((una) => {
       const [de, a] = una;
-      return poner(una, [enColumna(a), SUELO, enFilaDe(de)], [CELDA, 0.8, CELDA], ceros ? '1' : String(a));
+      return poner(
+        una,
+        [enColumna(a), SUELO, enFilaDe(de)],
+        [CELDA, EN_LA_TABLA.alto, CELDA],
+        ceros ? '1' : String(a),
+      );
     });
   if (guardado === 'vectores')
     return losQueHay(estado).flatMap((trozo) =>

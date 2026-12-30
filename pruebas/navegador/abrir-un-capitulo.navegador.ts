@@ -20,23 +20,29 @@ test.afterAll(() => servidor?.cerrar());
 // Uno con ecuaciones y exponentes, otro con un apellido de fuera, y dos con Rayos X y «C++» en cada página.
 for (const capitulo of ['dram', 'coherencia', 'raii', 'memoria-virtual'])
   test(`en «${capitulo}», las letras están antes de repartirlo en páginas`, async ({ page }) => {
+    // Se apunta cuáles faltan en el momento en que el libro queda repartido, y luego se mira cuáles de esas han llegado.
     await page.addInitScript(() => {
-      // Las que llegan con el libro ya abierto, con su familia y sus caracteres.
-      const tarde = new Set<string>();
-      Object.assign(globalThis, { tarde });
-      document.fonts.addEventListener('loadingdone', ({ fontfaces }) => {
+      const faltan = new Set<FontFace>();
+      Object.assign(globalThis, { faltan });
+      const ojo = new MutationObserver(() => {
         if (document.querySelector('[data-libro][data-abierto]') === null) return;
-        for (const { family, weight, style, unicodeRange } of fontfaces)
-          tarde.add([family, weight, style, unicodeRange.slice(0, 40)].join(' '));
+        ojo.disconnect();
+        for (const letra of document.fonts) if (letra.status !== 'loaded') faltan.add(letra);
       });
+      ojo.observe(document, { subtree: true, childList: true, attributeFilter: ['data-abierto'] });
     });
     await page.goto(`${servidor?.origen ?? ''}/libro/${capitulo}/`);
     await expect(page.locator('[data-libro]')).toHaveAttribute('data-abierto', '');
     const tarde = await page.evaluate(async () => {
       for (let i = 0; i < 20; i += 1) await new Promise((listo) => requestAnimationFrame(listo));
       await document.fonts.ready;
-      const vistas: unknown = Reflect.get(globalThis, 'tarde');
-      return vistas instanceof Set ? [...vistas].map(String) : ['no se ha mirado'];
+      const faltaban: unknown = Reflect.get(globalThis, 'faltan');
+      if (!(faltaban instanceof Set) || faltaban.size === 0) return ['no se ha mirado'];
+      return [...faltaban].flatMap((letra) =>
+        letra instanceof FontFace && letra.status === 'loaded'
+          ? [[letra.family, letra.weight, letra.style, letra.unicodeRange.slice(0, 40)].join(' ')]
+          : [],
+      );
     });
     expect(tarde).toEqual([]);
   });

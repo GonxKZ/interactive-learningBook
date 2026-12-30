@@ -1,0 +1,23 @@
+{
+  "id": "python-2026-import-3-14-4",
+  "title": "The Python Language Reference: The import system",
+  "authors": ["Python Software Foundation"],
+  "year": 2026,
+  "first_year": 2026,
+  "edition": "documentación de Python 3.14.4",
+  "opened": "2026-12-30",
+  "chapters": ["cpython-en-marcha"],
+  "category": "especificacion",
+  "topic_folder": "09_paradigmas_java_gc_y_python",
+  "subtopics": ["python", "import", "pyc"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://docs.python.org/release/3.14.4/reference/import.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_free_docs",
+  "license": "PSF License Version 2",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Cuenta cuándo se usa el bytecode que hay guardado en un `.pyc` y cuándo se vuelve a compilar el archivo.",
+  "web_ready_summary": "Lo que pasa al importar un módulo, desde buscarlo hasta ejecutarlo, y las dos maneras de saber si lo que hay guardado en el disco sigue valiendo."
+}

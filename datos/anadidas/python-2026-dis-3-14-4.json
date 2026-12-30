@@ -1,0 +1,23 @@
+{
+  "id": "python-2026-dis-3-14-4",
+  "title": "The Python Standard Library: dis, Disassembler for Python bytecode",
+  "authors": ["Python Software Foundation"],
+  "year": 2026,
+  "first_year": 2026,
+  "edition": "documentación de Python 3.14.4",
+  "opened": "2026-12-30",
+  "chapters": ["cpython-en-marcha"],
+  "category": "especificacion",
+  "topic_folder": "09_paradigmas_java_gc_y_python",
+  "subtopics": ["python", "bytecode", "dis"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://docs.python.org/release/3.14.4/library/dis.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_free_docs",
+  "license": "PSF License Version 2",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Explica qué hace cada instrucción del bytecode de la 3.14 y qué quiere decir su dato, versión a versión.",
+  "web_ready_summary": "El módulo que enseña las instrucciones de una función compilada, y la lista de todas ellas con lo que ponen y lo que quitan de la pila."
+}

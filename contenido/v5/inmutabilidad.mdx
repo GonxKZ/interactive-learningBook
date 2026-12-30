@@ -43,11 +43,11 @@ La segunda es un *objeto* que no cambia desde que se termina de crear, como una 
 
 La tercera es una *estructura* de la que se conservan las versiones. Se le puede añadir un elemento, y lo que se obtiene es otra versión, mientras la de antes sigue ahí, sin el elemento nuevo.
 
-En la lámina están las tres. Busca en cada una qué se ha quedado quieto y qué se mueve todavía, y decide con cuál habría conservado Ana su 7.
+En la lámina están las tres, con las notas de la clase. Ordénalas en cada una y busca qué se ha quedado quieto y qué se mueve todavía.
 
 <Lamina id="lam-tres-inmutabilidades" />
 
-Con el nombre fijo lo habría perdido igual, porque `notas` señala a la misma lista durante todo el programa y lo que ha cambiado está dentro. Con la tupla también, y ahí la sorpresa es mayor, porque no ha cambiado ninguno de sus huecos y las notas ya no son las que guardaba. Para que no se muevan hay que copiarlas al crear la clase:
+Si la clase es una tupla con la lista de notas dentro, le puede pasar lo del principio del capítulo, que cambie la lista sin que cambie la tupla. Para que las notas no se muevan hay que copiarlas al crear la clase:
 
 <Codigo ejemplo="inmutabilidad/una-copia" archivo="copia.py" />
 
@@ -300,13 +300,11 @@ En la lámina hay una palabra más, «taza». Sus cinco primeros bits dan 18, co
 
 <Lamina id="lam-hamt" />
 
-En la rama 18 no puede haber una pareja, porque son dos, y lo que hay es otro nodo. En él «mesa» va por la 23 y «taza» por la 11, y ya no se estorban. Se busque la que se busque de las cinco, solo se compara una clave, la que hay al final del camino.
-
 Para poner una clave se baja igual y se rehace el camino al volver:
 
 <Codigo ejemplo="inmutabilidad/trie" archivo="trie.py" region="pone" />
 
-Si el hueco está ocupado por otra pareja, las dos bajan juntas un nivel y se separan con los cinco bits siguientes, y si tampoco se separan, bajan otro.
+Si el hueco está ocupado por otra pareja, las dos bajan juntas un nivel y se separan con los cinco bits siguientes, y si tampoco se separan, bajan otro. Es lo que hacen «mesa» y «taza» en la rama 18, donde hay otro nodo en el que una va por la 23 y la otra por la 11. Se busque la que se busque de las cinco, solo se compara una clave, la que hay al final del camino.
 
 La salida de antes acaba con las cuentas. Con cien mil claves, una versión nueva son cuatro nodos, y mil versiones ocupan 1,4 millones de bytes, cuando una sola copia del diccionario de Python ocupa 3,8 millones.
 

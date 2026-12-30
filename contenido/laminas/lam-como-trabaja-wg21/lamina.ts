@@ -25,14 +25,14 @@ const lamina: Lamina = {
   ],
   fuentes: [
     { recurso: HOPL4, lugar: 'pp. 18 a 23, 87, 88, 112 y 126 a 128' },
-    { recurso: INDICE, lugar: '«P3668R4», «P3856R8» y «P0876R24»' },
-    { recurso: P0847, lugar: '§2, §6.5 y §8' },
-    { recurso: P2900, lugar: '«Revision History», pp. 4 a 7' },
+    { recurso: INDICE, lugar: '«P3668R4», «P3856R8», «P0876R24» y «P5000R1»' },
+    { recurso: P0847, lugar: '§2, §6.2, §6.5 y §8' },
+    { recurso: P2900, lugar: 'p. 1 y «Revision History», pp. 4 a 7' },
     { recurso: P2996, lugar: '«Revision History» y §4.1.1' },
     { recurso: N5055, lugar: '«Core working group polls» y «Library working group polls»' },
     { recurso: N5051, lugar: '«New papers»' },
     { recurso: N5050, lugar: '§6.10.2.2, §15.12, §16.3.2.4, §21.4.1 y el anexo C' },
-    { recurso: N5054, lugar: '§12.4.7.2, p. 411' },
+    { recurso: N5054, lugar: '§12.4.7.2, p. 411, y §24.5.1.7, p. 1227' },
     { recurso: GCC, lugar: 'las filas de P0734R0, P0847R7, P2900R14, P2996R13 y P3668R4' },
     { recurso: CLANG, lugar: 'las mismas filas' },
   ],
@@ -336,7 +336,7 @@ const lamina: Lamina = {
         {
           pieza: 'diseno/ewg',
           texto:
-            'EWG discute si C++ la quiere. Vota cada persona que está en la sala, y salen 36 a favor y 4 en contra, de sobra para seguir.',
+            'EWG discute si C++ la quiere. Vota cada persona que está en la sala. Pongamos que salen 36 a favor y 4 en contra, de sobra para seguir.',
         },
         {
           pieza: 'texto/cwg',
@@ -346,7 +346,7 @@ const lamina: Lamina = {
         {
           pieza: 'pleno',
           texto:
-            'Vota la reunión entera, y ahora cada organización tiene un solo voto. Los cuarenta de antes son de veinte organizaciones, y salen 18 a 2.',
+            'Vota la reunión entera, y ahora cada organización tiene un solo voto. Si los cuarenta de antes son de veinte organizaciones, puede salir 18 a 2.',
         },
         {
           pieza: 'borrador',
@@ -385,7 +385,7 @@ const lamina: Lamina = {
         {
           pieza: 'estudio',
           texto:
-            'La R2 se queda con `this` delante. En enero de 2019 la mira en Kona EWGI, un grupo previo a EWG, y gusta.',
+            'La R2 se queda con `this` delante. A principios de 2019 la mira en Kona EWGI, un grupo previo a EWG, y gusta.',
         },
         {
           pieza: 'diseno/ewg',
@@ -424,7 +424,7 @@ const lamina: Lamina = {
         {
           pieza: 'texto/lwg',
           texto:
-            'La biblioteca tiene 48 de esas funciones, y cambiarlas va en otro papel, P3785, que repasa LWG.',
+            'La biblioteca tiene casi cincuenta de esas funciones, y cambiarlas va en otro papel, P3785, que repasa LWG.',
         },
         {
           pieza: 'pleno',

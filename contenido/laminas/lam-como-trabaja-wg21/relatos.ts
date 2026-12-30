@@ -36,13 +36,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El comité no encarga nada',
         parrafos: [
-          'No publica una lista de lo que le falta a C++ ni tiene a nadie contratado para diseñarlo. Trabaja con lo que le traen, y por eso una carencia que molesta a todo el mundo puede seguir ahí muchos años si nadie se sienta a escribirla. Quien se anime no necesita un título ni experiencia, porque no los piden ni para hablar ni para votar.{hopl4 p. 22}',
+          'No pide propuestas ni tiene a nadie contratado para diseñar C++. Trabaja con lo que le traen, y por eso una carencia que molesta a todo el mundo puede seguir ahí muchos años si nadie se sienta a escribirla.{hopl4 p. 22} Hay un grupo pequeño, el de dirección, que escribe hacia dónde cree que habría que ir y que en mayo de 2026 sacó su papel para C++29{indice «P5000R1»}, aunque solo aconseja.{hopl4 p. 20}',
+          'Quien se anime a proponer algo no necesita un título ni experiencia. En los grupos puede hablar y votar desde el primer día, y para votar en [la reunión entera](pleno) tiene que haber ido a dos y pagar la cuota, que en Estados Unidos eran 1280 dólares en 2018.{hopl4 p. 22}',
         ],
       },
       {
         titulo: 'Una idea puede necesitar dos papeles',
         parrafos: [
-          'Que `turno++` se pueda escribir con `= default` cambia el lenguaje. Usarlo después en las 48 funciones de la biblioteca que podían llevarlo es otro trabajo y lo mira otra gente, así que [fueron en dos papeles](caso:dos-papeles), que se votaron por separado en la misma reunión.{n5055 «Core working group polls» y «Library working group polls»}',
+          'Que `turno++` se pueda escribir con `= default` cambia el lenguaje. Usarlo después en la biblioteca, que tiene casi cincuenta funciones de esas, es otro trabajo y lo mira otra gente, así que [fueron en dos papeles](caso:dos-papeles), que se votaron por separado en la misma reunión.{n5055 «Core working group polls» y «Library working group polls»}',
         ],
       },
     ],
@@ -121,13 +122,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Alguno se abre porque algo ha salido mal',
         parrafos: [
-          'Los contratos estuvieron un año en el borrador de C++20 y [se quitaron antes de publicarlo](caso:contratos). Para volver a intentarlo se creó el SG21, que tardó hasta 2025 en llevar otros a votar.{hopl4 pp. 19 y 126 a 128}',
+          'Los contratos estuvieron un año en el borrador de C++20 y [se quitaron antes de publicarlo](caso:contratos). Para volver a intentarlo se creó el SG21, que tardó hasta 2025 en llevar otros a votar.{hopl4 pp. 19 y 126 a 128}{p2900 p. 1}',
         ],
       },
       {
         titulo: 'EWGI mira lo que todavía está verde',
         parrafos: [
-          'Es la incubadora de EWG, y no lleva ningún tema en concreto. [La R2 de P0847](caso:p0847) pasó por ella antes de volver a EWG, y salió con ánimos y con una pregunta más que contestar.{p0847 §2}',
+          'Es la incubadora de EWG, y no lleva ningún tema en concreto. [La R2 de P0847](caso:p0847) pasó por ella antes de volver a EWG, y salió con ánimos y con dos preguntas más que contestar.{p0847 §2 y §6.2}',
         ],
       },
     ],
@@ -149,7 +150,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Casi todo lo suyo acaba en la biblioteca',
         parrafos: [
-          '`std::thread`, `std::mutex` y `std::atomic` son clases que se traen con un `#include`, y por eso el papel suele ir de aquí [a LEWG](diseno/lewg). Lo que pasa cuando dos hilos tocan el mismo `int` sin ponerse de acuerdo lo dice, en cambio, el lenguaje, y lo que dice es que el comportamiento no está definido.{n5050 §6.10.2.2, p. 96}',
+          '`std::thread`, `std::mutex` y `std::atomic` son clases que se traen con un `#include`, y por eso el papel suele ir de aquí [a LEWG](diseno/lewg). En cambio, lo que pasa cuando un hilo escribe en un `int` mientras otro lo está leyendo lo dice el lenguaje, y lo que dice es que el comportamiento no está definido.{n5050 §6.10.2.2, párr. 2 y 17, pp. 94 y 96}',
           'En agosto de 2026 las colas para varios hilos, P0260, iban por la R21, y las tenían a la vez este grupo y LEWG.{indice «P0260R21»}',
         ],
       },
@@ -294,7 +295,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La idea ya ha gustado. Ahora hay que escribirla de manera que dos personas que no se conocen, cada una en su empresa, hagan con ella el mismo compilador. A C++ lo programan por separado al menos cuatro equipos, y lo que tienen en común es este texto.{hopl4 p. 18}',
+          'La idea ya ha gustado. Ahora hay que escribirla de manera que dos personas que no se conocen, cada una en su empresa, hagan dos compiladores con los que el mismo programa haga lo mismo. A C++ lo programan por separado al menos cuatro equipos, y lo que tienen en común es este texto.{hopl4 p. 18}',
         ],
       },
       {
@@ -326,9 +327,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Más de la mitad de lo que vota son arreglos',
+        titulo: 'En Brno, más de la mitad fueron arreglos',
         parrafos: [
-          'En Brno llevó veinte asuntos, y once iban marcados como *Defect Report*, que es como se llama a corregir algo que ya estaba en la norma.{n5055 «Core working group polls»} El primero era una lista de fallos pequeños que se habían ido encontrando. El comité resuelve cientos al año, y se llevan entre un tercio y dos tercios de su tiempo.{hopl4 p. 22}',
+          'En esa reunión, la de junio de 2026, llevó a votar veinte asuntos, y once iban marcados como *Defect Report*, que es como se llama a corregir algo que ya estaba en la norma.{n5055 «Core working group polls»} El primero era una lista de fallos pequeños que se habían ido encontrando. El comité resuelve cientos al año, y se llevan entre un tercio y dos tercios de su tiempo.{hopl4 p. 22}',
         ],
       },
     ],
@@ -350,7 +351,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un cambio en el lenguaje le puede dar trabajo',
         parrafos: [
-          'Cuando se pudo escribir `turno++` con `= default`, hubo que buscar todos los `operator++(int)` y los `operator--(int)` que la biblioteca describía a mano. [Eran 48](caso:dos-papeles), y en el borrador siguiente ya lo llevan todos.',
+          'Cuando se pudo escribir `turno++` con `= default`, hubo que buscar todos los `operator++(int)` y los `operator--(int)` que la biblioteca describía a mano. [Eran cerca de cincuenta](caso:dos-papeles), y en el borrador siguiente ya lo llevan casi todos, aunque el de `reverse_iterator` sigue escrito a mano.{n5054 §24.5.1.7, p. 1227}',
         ],
       },
     ],
@@ -396,7 +397,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hasta copiar tiene sus problemas',
         parrafos: [
-          'Las mociones aprobadas las aplican quien edita la norma y otras tres personas. En Brno, dos mociones le cambiaban la fecha a la misma macro, `__cpp_lib_bitops`, y con una sola fecha no se sabría si un compilador tiene la primera o las dos. Pusieron 202606 en una y 202607 en la otra, aunque la reunión había sido la misma, y lo contaron en su informe.{n5055 «Multiple feature test macro increments»}',
+          'Las mociones aprobadas las aplican quien edita la norma y otras tres personas. Cada novedad lleva una macro con una fecha, que es lo que mira un programa para saber qué trae su compilador. En Brno, dos mociones le cambiaban la fecha a la misma, `__cpp_lib_bitops`, y con una sola no se sabría si están las dos o solo la primera. Pusieron 202606 en una y 202607 en la otra, aunque la reunión había sido la misma, y lo contaron en su informe.{n5055 «Multiple feature test macro increments»}',
         ],
       },
       {
@@ -424,7 +425,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Leen la edición entera y mandan una lista de pegas',
         parrafos: [
-          'Cada comentario lleva un número, y hay que contestarlos antes de publicar. [El 49 de Estados Unidos](caso:comentario-49) pedía una función más para la reflexión, se convirtió en un papel, pasó por las mismas mesas que los demás y está en C++26.{indice «P3856R8»}{n5050 p. 770}',
+          'Cada comentario lleva un número, y hay que contestarlos antes de publicar. [El 49 de Estados Unidos](caso:comentario-49) pedía una función más para la reflexión, la que dice si los valores de un tipo se le pueden dar a una plantilla, como el 5 de `std::array<int, 5>`. Se convirtió en un papel, pasó por las mismas mesas que los demás y está en C++26.{indice «P3856R8»}{n5050 p. 770}',
         ],
       },
       {
@@ -458,7 +459,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Al tuyo se le puede preguntar',
         parrafos: [
-          'Cada novedad trae una macro con una fecha, que suele ser la de la votación. Si `__cpp_explicit_this_parameter` vale 202110, tu compilador tiene P0847 como se aprobó en octubre de 2021. Si no existe, o el compilador es más viejo, o le estás pidiendo una edición anterior, que es lo que pasa con GCC 15 y `-std=c++20`.',
+          'Cada novedad trae una macro con una fecha, que suele ser la de la votación. Si `__cpp_explicit_this_parameter` vale 202110, tu compilador tiene P0847 como se aprobó en octubre de 2021. Si no existe, puede que el compilador sea más viejo, que todavía no dé la novedad por acabada o que le estés pidiendo una edición anterior, que es lo que pasa con GCC 15 y `-std=c++20`.',
         ],
       },
     ],
@@ -497,7 +498,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que está a medias se pide con una opción',
         parrafos: [
-          '[La reflexión](caso:reflexion) no va incluida en `-std=c++26`, y hay que añadir `-freflection`.{gcc «P2996R13»} Con los conceptos pasó algo parecido. Desde la versión 6 tenía, con `-fconcepts`, los de [aquel documento aparte](caso:conceptos) que perdió la votación, y los de C++20 llegaron en la 10.{gcc «N4377» y «P0734R0»}',
+          'En la 16, [la reflexión](caso:reflexion) no va incluida en `-std=c++26` y hay que añadir `-freflection`, que en la 17 ya no hace falta.{gcc «P2996R13»} Con los conceptos pasó algo parecido. Desde la versión 6 tenía, con `-fconcepts`, los de [aquel documento aparte](caso:conceptos) que perdió la votación, y los de C++20 llegaron en la 10.{gcc «N4377» y «P0734R0»}',
         ],
       },
       {

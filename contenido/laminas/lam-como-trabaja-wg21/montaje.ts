@@ -21,7 +21,7 @@ const papel =
 
 const unaIdea = papel('P····', 'tu idea');
 const elTurno = papel('P3668', '= default');
-const laBiblioteca = papel('P3785', '48 cambios');
+const laBiblioteca = papel('P3785', 'casi 50');
 const elObjeto = papel('P0847', 'this auto&');
 const elComentario = papel('P3856', 'US NB 49');
 const losContratos = papel('P2900', 'pre(n > 0)');
@@ -207,7 +207,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     },
     {
       carpeta: papel('P0542', '[[expects]]')(undefined, 'borrador'),
-      otra: papel('P····', 'y docenas')(undefined, 'ewg'),
+      otra: papel('P····', 'docenas más')(undefined, 'ewg'),
       edicion: 'C++20',
       mira: ['diseno/ewg'],
     },

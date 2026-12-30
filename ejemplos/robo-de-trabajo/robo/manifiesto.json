@@ -60,7 +60,7 @@
     },
     {
       "id": "umbral",
-      "titulo": "Ordenar 131 072 números con tareas de distinto tamaño",
+      "titulo": "Ordenar 131 072 números con tareas de distinto tamaño",
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra ordena.cpp -o ordena && ./ordena",
       "espera": {
         "clase": "exito",

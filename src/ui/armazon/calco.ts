@@ -212,6 +212,15 @@ function vaciarLoQueNoSeVe(elemento: Element, copia: Element): void {
   });
 }
 
+/** Un lienzo se copia en blanco: lo que tiene pintado hay que pasarlo aparte. */
+export function pintarLosLienzos(elemento: Element, copia: Element): void {
+  const suyos = copia.querySelectorAll('canvas');
+  elemento.querySelectorAll('canvas').forEach((original, i) => {
+    // De uno que no mide nada no se puede copiar, y el navegador lo da por error.
+    if (original.width > 0 && original.height > 0) suyos[i]?.getContext('2d')?.drawImage(original, 0, 0);
+  });
+}
+
 /** Lo que se ha elegido en una lista desplegable no viaja con el nodo. */
 function elegirLoMismo(elemento: Element, copia: Element): void {
   const suyas = copia.querySelectorAll('option');
@@ -247,6 +256,7 @@ export function correr(copia: Element): void {
 function copiaDe(elemento: Element): Element {
   const copia = elemento.cloneNode(true);
   if (!(copia instanceof Element)) throw new TypeError('Un bloque del texto es un elemento');
+  pintarLosLienzos(elemento, copia);
   elegirLoMismo(elemento, copia);
   vaciarLoQueNoSeVe(elemento, copia);
   sinEstilos(copia);

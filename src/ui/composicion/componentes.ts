@@ -31,6 +31,7 @@ import RayosX from '#ui/evidencia/RayosX.astro';
 import Salida from '#ui/evidencia/Salida.astro';
 import Instrumento from '#ui/laboratorio/Instrumento.astro';
 import Laboratorio from '#ui/laboratorio/Laboratorio.astro';
+import TallerDeL from '#ui/lenguaje-l/taller/Taller.astro';
 import CajaDeParticulas from '#ui/particulas/CajaDeParticulas.astro';
 
 export const componentes = {
@@ -64,4 +65,5 @@ export const componentes = {
   Secuencia,
   Solucion,
   T,
+  TallerDeL,
 };

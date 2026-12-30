@@ -7,13 +7,13 @@
  * estarlo con ella en medio y el texto caería en otra página. Y después de ponerla se mira dónde ha quedado.
  *
  * Lo mismo se hace con un programa grabado cuando la ventana es baja y su lámina ocupa las dos páginas. Si la ventana
- * crece y vuelve a caber en una, regresa a donde lo puso el autor.
+ * crece y vuelve a caber en una, regresa a donde lo puso el autor. El taller de L ocupa siempre las dos.
  *
  * Y con las imágenes del texto que llevan `data-flota`. La que no cabe en lo que queda de página sale al principio de la
  * siguiente, sea izquierda o derecha, y en la que deja sigue el texto. La última puede ser una viñeta, con `data-vineta`:
  * llena lo que haya quedado de la página en la que acaba el texto, y si queda poco no sale.
  */
-import { medirBloques, vaConElSiguiente } from '../armazon/calco.ts';
+import { correr, medirBloques, vaConElSiguiente } from '../armazon/calco.ts';
 import type { Bloque } from '../armazon/calco.ts';
 import { juntarParrafo, juntarParrafos, partirParrafo } from './partir.ts';
 
@@ -66,8 +66,9 @@ const laminasDe = (paginas: HTMLElement): readonly HTMLElement[] => [
   ...paginas.querySelectorAll<HTMLElement>(':scope > .levantable'),
 ];
 
+/** Lo que no es una lámina y puede pedir un pliego: un programa grabado y el taller de L. */
 const grabadosDe = (paginas: HTMLElement): readonly HTMLElement[] => [
-  ...paginas.querySelectorAll<HTMLElement>(':scope > es-ejecucion'),
+  ...paginas.querySelectorAll<HTMLElement>(':scope > :is(es-ejecucion, estratos-taller)'),
 ];
 
 const imagenesDe = (paginas: HTMLElement): readonly HTMLElement[] => [
@@ -263,7 +264,8 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
     pieza.primera.before(enBlanco);
   }
   if (vineta !== null) llenarElFinal(vineta, paginas, ancho);
-  // Al cambiarla de sitio, el navegador quita el foco de lo que hubiera dentro.
+  // Al cambiarla de sitio, el navegador devuelve al principio lo que se había corrido dentro, y le quita el foco.
+  correr(paginas);
   if (enfocado instanceof HTMLElement && document.activeElement !== enfocado)
     enfocado.focus({ preventScroll: true });
 }

@@ -134,6 +134,13 @@ export const COMPONENTES: Readonly<Record<string, Readonly<Record<string, Atribu
   Secuencia: { id: obligatorio() },
   Solucion: {},
   T: { id: obligatorio(), adelanto: opcional() },
+  TallerDeL: {
+    programa: obligatorio(),
+    hojas: opcional('lista'),
+    abierta: opcional(),
+    conProgramas: opcional('logico'),
+    prefijo: opcional(),
+  },
 };
 
 /** «a», «a y b», «a, b y c». */

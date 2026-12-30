@@ -101,7 +101,7 @@ function contarLlevadas(funcion: FuncionIr, conCuentas: FuncionIr): readonly Suc
         const ahorro = ahorroDe(cuenta);
         const gana = {
           'una-instruccion': 'Una sola instrucción de la máquina hará las dos cosas.',
-          'guardar-el-resultado': `${salta ? 'El salto' : 'El `no`'} mirará lo que deja la comparación en los indicadores. No hace falta guardar antes un \`cierto\` o un \`falso\`.`,
+          'guardar-el-resultado': `${salta ? 'El salto' : 'El `no`'} mirará lo que deja la comparación en las banderas. No hace falta guardar antes un \`cierto\` o un \`falso\`.`,
           'el-no': `No hace falta ninguna instrucción: ${salta ? 'se salta' : 'se mira'} al revés.`,
         }[ahorro];
         return [
@@ -275,7 +275,7 @@ function examinar(vista: VistaDeX86, id: IdPieza): PiezaViva | null {
         const hacia = llevada.por === null ? idDeFinal(llevada.bloque) : idDeInstruccion(llevada.por);
         const explicacion = {
           'una-instruccion': 'La hará la misma instrucción de la máquina.',
-          'guardar-el-resultado': 'Ahí se mira lo que deja en los indicadores.',
+          'guardar-el-resultado': 'Ahí se mira lo que deja en las banderas.',
           'el-no': 'No necesita ninguna instrucción: ahí se mira al revés.',
         }[llevada.ahorro];
         return { relaciones: [{ tipo: 'alimenta', hacia, explicacion }] };

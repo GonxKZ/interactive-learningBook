@@ -255,7 +255,7 @@ const SALTOS = {
   MAYOR_E: ['g', 'le'],
   MAYOR_IG_E: ['ge', 'l'],
   IGUAL_B: ['e', 'ne'],
-  // Con coma flotante se miran otros indicadores. Los de «menor» comparan al revés, para que `nan` dé falso.
+  // Con coma flotante se miran otras banderas. Las de «menor» comparan al revés, para que `nan` dé falso.
   MENOR_N: ['a', 'be'],
   MAYOR_N: ['a', 'be'],
   MENOR_IG_N: ['ae', 'b'],
@@ -565,7 +565,7 @@ class GeneradorDeFuncion {
     }
   }
 
-  /** Compara y deja el resultado en los indicadores. Devuelve con qué se salta si se cumple y si no. */
+  /** Compara y deja el resultado en las banderas. Devuelve con qué se salta si se cumple y si no. */
   private comparar({ operacion, operandos }: Instruccion): readonly [string, string] {
     const [a = CERO, b = CERO] = operandos;
     if (operacion === 'IGUAL_N') {
@@ -807,7 +807,7 @@ class GeneradorDeFuncion {
     const donde = segundo.usa.includes(destino) && !enDestino(a) ? paso : destino;
     this.llevar(a, donde);
     this.pon(`${mnemonico} ${nombreDeFisico(donde)}, ${segundo.texto}`);
-    // Una copia no toca los indicadores, así que después todavía se puede mirar si no ha cabido.
+    // Una copia no toca las banderas, así que después todavía se puede mirar si no ha cabido.
     this.copiar(destino, donde);
   }
 

@@ -1,0 +1,82 @@
+{
+  "id": "c-frente-a-cpp/la-carrera",
+  "huella": "bd4550cf468b8a7b9f031808a270a2941de0a5415b0bce567b089eefebdf0828",
+  "huellas": {
+    "manifiesto": "878975e8805f80452c4ecc0bb99315bd2a372082789a5589c7bcb5032de9e74f",
+    "archivos": [
+      {
+        "nombre": "carrera.c",
+        "huella": "42a6c80352376276e7c0d290be685539f7e77fd3d0e6d1020fb91d2856e62c60"
+      },
+      {
+        "nombre": "sin-avisos.c",
+        "huella": "a20f32363c78949454b50610810d868fb6bc223778fb07aa2a2897128d2f80ef"
+      },
+      {
+        "nombre": "carrera.cpp",
+        "huella": "70bad37cc6fd3c505edabe743fe53a5d9f1d96bb6c4761238ebb694dbb199777"
+      },
+      {
+        "nombre": "con-double.cpp",
+        "huella": "e26925d975ffecc8992f2221b7050b8435a1f9d64edc571b1319ed35b0eac9bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T10:11:25.266Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "avisos",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wc++-compat -fno-diagnostics-show-caret -c carrera.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "carrera.c: In function ‘main’:\ncarrera.c:18:18: warning: identifier ‘virtual’ conflicts with C++ keyword [-Wc++-compat]\ncarrera.c:23:22: warning: request for implicit conversion from ‘void *’ to ‘double *’ not permitted in C++ [-Wc++-compat]\ncarrera.c:25:45: warning: increment of enumeration value is invalid in C++ [-Wc++-compat]\ncarrera.c:26:41: warning: identifier ‘virtual’ conflicts with C++ keyword [-Wc++-compat]\ncarrera.c:27:45: warning: increment of enumeration value is invalid in C++ [-Wc++-compat]\n"
+    },
+    {
+      "id": "sin-avisos",
+      "orden": "gcc -std=c23 carrera.c -o p -lm && ./p > antes.txt; for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wc++-compat -Werror sin-avisos.c -o p -lm && ./p | diff -s antes.txt -; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Files antes.txt and - are identical\nFiles antes.txt and - are identical\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "cp sin-avisos.c prueba.cpp && g++ -std=c++23 -Wall -fmax-errors=1 -fno-diagnostics-show-caret prueba.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prueba.cpp: In function ‘int main()’:\nprueba.cpp:22:5: error: designator order for field ‘punto::x’ does not match declaration order in ‘punto’\ncompilation terminated due to -fmax-errors=1.\n"
+    },
+    {
+      "id": "comparar",
+      "orden": "gcc -std=c23 carrera.c -o p -lm && ./p > en-c.txt && g++ -std=c++23 -Wall -Wextra carrera.cpp -o p && ./p > en-cpp.txt; diff --side-by-side --width=48 --expand-tabs en-c.txt en-cpp.txt; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "parque: 7.280110 m        parque: 7.280110 m\npuente: 41.340053 m    |  puente: 41.340054 m\nmeta: 98.488578 m      |  meta: 98.488579 m\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "g++ -std=c++23 carrera.cpp -o p && ./p > en-cpp.txt; for o in -O0 -O2; do for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -pedantic-errors -Werror $o carrera.cpp -o p && ./p | diff -s en-cpp.txt -; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Files en-cpp.txt and - are identical\nFiles en-cpp.txt and - are identical\nFiles en-cpp.txt and - are identical\nFiles en-cpp.txt and - are identical\n",
+      "errores": ""
+    },
+    {
+      "id": "con-double",
+      "orden": "gcc -std=c23 carrera.c -o p -lm && ./p > en-c.txt; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra con-double.cpp -o p && ./p | diff -s en-c.txt -; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Files en-c.txt and - are identical\nFiles en-c.txt and - are identical\n",
+      "errores": ""
+    }
+  ]
+}

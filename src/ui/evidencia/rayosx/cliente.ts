@@ -85,6 +85,18 @@ const HUECO_APRETADO = '0.25rem';
 const altoCon = (nodo: HTMLElement): number =>
   nodo.offsetHeight + Number.parseFloat(getComputedStyle(nodo).marginTop);
 
+/**
+ * De un código que no cabe en una página, lo que ocupan sus últimos renglones en la de las hojas. Cada página se queda con
+ * los renglones enteros que le caben, así que puede faltarle a cada una casi uno.
+ */
+function resto(fuente: HTMLElement, pagina: number): number {
+  const llenas = pagina === 0 ? 0 : Math.floor(fuente.offsetHeight / pagina);
+  if (llenas === 0) return 0;
+  const linea = fuente.querySelector<HTMLElement>('.rx-linea');
+  const renglon = linea === null ? 0 : Number.parseFloat(getComputedStyle(linea).lineHeight);
+  return (fuente.offsetHeight % pagina) + llenas * renglon;
+}
+
 type Marcha = ((ms: number) => number | null) | null;
 
 /** El corte que se imprime: cuántas líneas de cada capa, cuánto se separan las hojas y qué se va a otra página. */
@@ -92,6 +104,8 @@ interface Impreso {
   readonly tope: number;
   readonly hueco: string;
   readonly partida: boolean;
+  /** Las hojas empiezan en otra página, aunque en la del código quede sitio. */
+  readonly aparte: boolean;
   readonly suelta: boolean;
 }
 
@@ -343,12 +357,13 @@ class RayosX extends HTMLElement {
       tiras.style.height = '';
       // Con sus enlaces, que en la página aún no están si la figura no se ha encendido.
       this.#rotular(pie);
-      const caben = (juntos: readonly HTMLElement[], hueco: string): number => {
+      const caben = (juntos: readonly HTMLElement[], hueco: string, ocupado: number): number => {
         mesa.style.setProperty('--hueco', hueco);
         mesa.toggleAttribute('data-apretada', hueco === HUECO_APRETADO);
         for (let tope = this.#tope; tope > 0; tope--) {
           this.#componer(tiras, this.#inicial, tope);
-          if (pagina === 0 || juntos.reduce((suma, nodo) => suma + altoCon(nodo), 0) <= pagina) return tope;
+          const alto = juntos.reduce((suma, nodo) => suma + altoCon(nodo), ocupado);
+          if (pagina === 0 || alto <= pagina) return tope;
         }
         return 0;
       };
@@ -363,11 +378,18 @@ class RayosX extends HTMLElement {
         ),
         ...[todo, sinCodigo].map((juntos) => ({ juntos, hueco: HUECO_APRETADO })),
       ];
-      for (const { juntos, hueco } of maneras) {
-        const tope = caben(juntos, hueco);
-        if (tope > 0) return { tope, hueco, partida: juntos !== todo, suelta: false };
+      // Los últimos renglones de un código muy largo están en la página de las hojas, y también ocupan. Si no dejan sitio
+      // ni apretando, las hojas empiezan en otra.
+      const quedan = resto(fuente, pagina);
+      for (const ocupado of quedan === 0 ? [0] : [quedan, 0]) {
+        const aparte = ocupado !== quedan;
+        for (const { juntos, hueco } of maneras) {
+          if (aparte && juntos === todo) continue;
+          const tope = caben(juntos, hueco, juntos === todo ? 0 : ocupado);
+          if (tope > 0) return { tope, hueco, partida: juntos !== todo, aparte, suelta: false };
+        }
       }
-      return { tope: 1, hueco: HUECO_APRETADO, partida: true, suelta: true };
+      return { tope: 1, hueco: HUECO_APRETADO, partida: true, aparte: false, suelta: true };
     });
   }
 
@@ -381,6 +403,7 @@ class RayosX extends HTMLElement {
       mesa.style.setProperty('--hueco', impreso.hueco);
     mesa.toggleAttribute('data-apretada', impreso.hueco === HUECO_APRETADO);
     mesa.toggleAttribute('data-partida', impreso.partida);
+    mesa.toggleAttribute('data-aparte', impreso.aparte);
     mesa.toggleAttribute('data-suelta', impreso.suelta);
     this.#cortar(this.#inicial, impreso.tope);
   }

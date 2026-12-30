@@ -40,9 +40,9 @@ const ABIERTO = 2.2;
 
 const MESA = { alto: 0.4, delante: 15.4, detras: 2.4, ancho: 54.2 } as const;
 /** Lo que se levanta cada fila, para que la de delante no le tape la letra. */
-const SOBRE = { nombre: 0.46, variable: 0.38, tecla: 0.15 } as const;
+const SOBRE = { nombre: 0.46, dentro: 0.35, variable: 0.38, tecla: 0.15 } as const;
 /** El canto de delante de cada fila de fichas, y el eje de cada camino. */
-const FILAS = { nombre: 5.2, variable: 7.1, teclas: 8.6, valores: 10.2, suelo: 10.5 } as const;
+const FILAS = { nombre: 5.2, variable: 7.1, teclas: 8.7, valores: 10.4, suelo: 10.7 } as const;
 const CAMINOS = { sistema: 11.7, codigo: 14.2 } as const;
 
 interface Bloque {
@@ -65,6 +65,8 @@ interface Ficha extends Mas {
   readonly cuerpo?: number;
   readonly material?: Material;
   readonly alza?: number;
+  /** Lo que sobra por arriba y por abajo de los renglones, sumado. */
+  readonly margen?: number;
 }
 
 const RENGLON = 1.25;
@@ -76,9 +78,9 @@ function ficha(
   pieza: string,
   x: number,
   z: number,
-  { renglones, ancho, cuerpo = 1, material = 'papel', alza = 0, ...mas }: Ficha,
+  { renglones, ancho, cuerpo = 1, material = 'papel', alza = 0, margen = 0.6, ...mas }: Ficha,
 ): Solido {
-  const fondo = (renglones.length * RENGLON + 0.6) * cuerpo;
+  const fondo = (renglones.length * RENGLON + margen) * cuerpo;
   return enCuesta(
     caja(id, pieza, [x, MESA.alto + alza, z], [ancho, 0.22, fondo], material, {
       ...mas,
@@ -183,6 +185,8 @@ function flash(estado: EstadoDelMapa): readonly Solido[] {
 }
 
 const BIT = 1.26;
+/** Las teclas y los bits van en dos filas seguidas y son más bajos que las demás fichas, para no taparse la cifra. */
+const DE_UN_BIT = { ancho: 1.14, margen: 0.35 } as const;
 const xDelBit = (bit: number): number => mitad(BLOQUES.sram) + (3.5 - bit) * BIT;
 
 function sram(estado: EstadoDelMapa): readonly Solido[] {
@@ -243,8 +247,7 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
     ...Array.from({ length: 8 }, (_, bit): readonly Solido[] => [
       ficha(`sram/tecla/${String(bit)}`, 'sram/alias', xDelBit(bit), FILAS.teclas, {
         renglones: [String(bit)],
-        ancho: 1.14,
-        cuerpo: 1,
+        ...DE_UN_BIT,
         tono: 0.15,
         alza: tecla === bit ? 0 : SOBRE.tecla,
         ...siSeUsa(tecla === bit, 'carton'),
@@ -252,7 +255,7 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
       }),
       ficha(`sram/bit/${String(bit)}`, 'sram/bits', xDelBit(bit), FILAS.valores, {
         renglones: [((bits >> bit) & 1) === 1 ? '1' : '0'],
-        ancho: 1.14,
+        ...DE_UN_BIT,
         ...siSeUsa(((bits >> bit) & 1) === 1),
         ...FUERA_LA_FILA,
       }),
@@ -299,7 +302,7 @@ function puerto({ chip, patas, teclaDelPuerto, conReloj }: EstadoDelMapa): reado
       ];
     }).flat(),
     ...patas.map((pata): Solido =>
-      ficha(`puerto/numero/${String(pata)}`, pieza, xDeLaPata(pata), FILAS.valores, {
+      ficha(`puerto/numero/${String(pata)}`, pieza, xDeLaPata(pata), FILAS.valores - 0.4, {
         renglones: [String(pata)],
         ancho: pata > 9 ? 1.7 : 1.1,
         ...FUERA_LA_FILA,
@@ -394,6 +397,7 @@ function porDentro({ cerrada, vtor, guardado, mpu, dato }: EstadoDelMapa): reado
       renglones: ['MPU', mpu],
       ancho: mpu.length > 9 ? 7.5 : 6.2,
       cuerpo: DE_NOMBRE,
+      alza: SOBRE.dentro,
       ...siSeUsa(escribe(0xe000ed90, 0xe000eda3), mpu === 'apagada' ? 'papel' : 'cobre'),
       ...FUERA,
     }),
@@ -401,6 +405,7 @@ function porDentro({ cerrada, vtor, guardado, mpu, dato }: EstadoDelMapa): reado
       renglones: ['VTOR', enHexadecimal(vtor)],
       ancho: 6.9,
       cuerpo: DE_NOMBRE,
+      alza: SOBRE.dentro,
       ...siSeUsa(escribe(0xe000ed08, 0xe000ed0b)),
       ...FUERA,
     }),
@@ -411,6 +416,7 @@ function porDentro({ cerrada, vtor, guardado, mpu, dato }: EstadoDelMapa): reado
             renglones: guardado,
             ancho: 6.9,
             cuerpo: DE_NOMBRE,
+            alza: SOBRE.dentro,
             material: 'cobre',
             ...FUERA,
           }),
@@ -522,13 +528,30 @@ const tira = (id: string, pieza: string, [x0, z0]: [number, number], [x1, z1]: [
     { aparte: [0, 0.4, 0.6], turno: 0.5 },
   );
 
-/** Lo que lleva un viaje, en una vagoneta. Va cerca de donde se carga, donde no tape lo que hay detrás. */
+/** Con quién habla el procesador en cada viaje dentro del chip. */
+const DE_QUIEN: Readonly<Record<Exclude<Destino, 'fuera' | 'nadie'>, string>> = {
+  tabla: 'codigo/flash',
+  programa: 'codigo/flash',
+  variables: 'sram/memoria',
+  pila: 'sram/memoria',
+  tecla: 'sram/alias',
+  bits: 'sram/bits',
+  'puerto-a': 'perifericos/puerto-a',
+};
+
+/**
+ * Lo que lleva un viaje, en una vagoneta. Va cerca de donde se carga, donde no tape lo que hay detrás, y es de la pieza que
+ * lo recibe o lo manda, para que al hablar de ella quede dentro del encuadre. Si no contesta nadie o hay que salir del
+ * chip, es del camino.
+ */
 function vagoneta(id: string, { por, a, lleva }: Viaje): readonly Solido[] {
   if (lleva === '') return [];
+  const camino = por === 'codigo' ? 'codigo' : 'sram';
+  const pieza = a === 'nadie' || a === 'fuera' ? camino : DE_QUIEN[a];
   const ancho = anchoDeLetra(lleva, 1) + 1;
   const x = por === 'codigo' ? -13.5 : a === 'puerto-a' || a === 'fuera' ? 1.5 - ancho / 2 : -5.5 + ancho / 2;
   return [
-    ficha(`${id}/lleva`, por === 'codigo' ? 'codigo' : 'sram', x, CAMINOS[por] + 0.8, {
+    ficha(`${id}/lleva`, pieza, x, CAMINOS[por] + (por === 'codigo' ? 0.5 : 0.8), {
       renglones: [lleva],
       ancho,
       alza: 0.5,
@@ -768,7 +791,7 @@ export function montaje(estado: EstadoDelMapa): Montaje {
         [MESA.ancho, 0.45, MESA.delante - MESA.detras + 0.8],
         'laca',
       ),
-      ficha('mesa/nombre', 'fabricante', -24.1, FILAS.suelo + 2.4, {
+      ficha('mesa/nombre', 'fabricante', -24.1, 12.9, {
         renglones: [estado.chip],
         ancho: 5.6,
         cuerpo: 0.95,

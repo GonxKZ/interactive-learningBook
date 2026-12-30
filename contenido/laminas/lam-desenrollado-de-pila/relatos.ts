@@ -35,7 +35,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con `std::exit` no se llega a la llave',
         parrafos: [
-          '[Llamada desde `mover`](caso:con-exit), acaba el programa allí mismo. `main` no sigue por ninguna parte, y los cuatro objetos se quedan como estaban{cpp23 §17.5, párr. 9, p. 525}, de modo que si alguno tenía que guardar algo al destruirse, no lo guarda.',
+          '[Cuando `mover` llama a `std::exit`](caso:con-exit), el programa acaba allí mismo. `main` no sigue por ninguna parte, y los cuatro objetos se quedan como estaban{cpp23 §17.5, párr. 9, p. 525}, de modo que si alguno tenía que guardar algo al destruirse, no lo guarda.',
         ],
       },
     ],
@@ -57,13 +57,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El `catch` todavía puede usarla',
         parrafos: [
-          'Lo que haga falta para contar qué ha fallado o para volver a intentarlo, como el nombre del archivo que se estaba leyendo, se declara donde está ella. Con [`simulacion`](main/try/simulacion) no valdría, porque al llegar al `catch` ya no existe.',
+          'Lo que haga falta para contar qué ha fallado o para volver a intentarlo, como el nombre del archivo que se estaba leyendo, se declara donde está ella, porque lo que hay dentro del `try`, como [`simulacion`](main/try/simulacion), ya no existe al llegar al `catch`.',
         ],
       },
       {
         titulo: 'Muere la última, si el programa llega a la llave',
         parrafos: [
-          'Fue la primera en nacer y es la última en irse, [con excepción](caso:sube-la-excepcion) y [sin ella](caso:sin-excepcion). Se queda sin destruir cuando el programa acaba antes de esa llave, y eso pasa si alguien llama a [`std::exit`](caso:con-exit) o si [nadie atiende](caso:sin-nadie-que-la-atienda) la excepción.',
+          'Fue la primera en nacer y es la última en irse, [con excepción](caso:sube-la-excepcion) y [sin ella](caso:sin-excepcion). Se queda sin destruir cuando el programa acaba antes de esa llave, y eso pasa si alguien llama a [`std::exit`](caso:con-exit) o si la excepción se queda sin atender, porque [nadie la espera](caso:sin-nadie-que-la-atienda), porque [`paso` había prometido](caso:noexcept-en-medio) que de ella no saldría ninguna o porque por el camino [se ha juntado con otra](caso:un-destructor-que-lanza).',
         ],
       },
     ],
@@ -147,7 +147,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una tabla dice qué hay que destruir en cada línea',
         parrafos: [
-          'Koenig y Stroustrup propusieron que cada función fuera contando los objetos que construye, y que al pasar una excepción se mirase la cuenta.{koenig §5, pp. 10 y 11} Eso se paga siempre, aunque no falle nada. GCC y Clang lo dejan resuelto al compilar, en una tabla. La que hace GCC para `paso` tiene tres renglones: si se estaba construyendo `rejilla` no hay nada que destruir, si se estaba en la llamada a `mover` o [construyendo `resumen`](caso:un-constructor-que-lanza) hay que destruir la rejilla, y desde el propio trozo de limpieza ya no queda nada por hacer.',
+          'Koenig y Stroustrup contaron dos maneras de saberlo. En una, cada función va contando los objetos que construye{koenig §5, pp. 10 y 11}, y eso se paga siempre, aunque no falle nada. En la otra, que tomaron de dos lenguajes anteriores, Clu y Modula-2+, el compilador deja escrita una tabla que solo se mira cuando se lanza algo{koenig §16.5, p. 25}, y es la que usan GCC y Clang. La que hace GCC para `paso` tiene tres renglones: si se estaba construyendo `rejilla` no hay nada que destruir, si se estaba en la llamada a `mover` o [construyendo `resumen`](caso:un-constructor-que-lanza) hay que destruir la rejilla, y desde el propio trozo de limpieza ya no queda nada por hacer.',
         ],
       },
       {
@@ -182,7 +182,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Con dos excepciones a la vez no se sabe cuál seguir',
         parrafos: [
           'Cerrar un archivo puede fallar, y lo primero que se le ocurre a uno es lanzar desde el destructor. [Si ya estaba subiendo otra](caso:un-destructor-que-lanza), ahora hay dos. Koenig y Stroustrup no encontraron ninguna regla general para elegir entre la de antes y la nueva, y decidieron que el programa acabara.{koenig §5.2, p. 11}',
-          'Hoy un destructor que lanza para el programa también cuando no hay ninguna otra, porque es `noexcept` mientras no se le escriba lo contrario.{cpp23 §14.5, párr. 8, p. 458} Al de este caso hubo que ponerle `noexcept(false)`.',
+          'Hoy un destructor que lanza para el programa también cuando no hay ninguna otra, porque es `noexcept` mientras no se le escriba lo contrario a él o al de algo que lleve dentro.{cpp23 §14.5, párr. 8, p. 458} Al de este caso hubo que ponerle `noexcept(false)`.',
         ],
       },
       {
@@ -316,7 +316,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'A partir de aquí la masa no puede ser cero',
         parrafos: [
-          'Con el `if` y [su `throw`](mover/lanzar) hechos, en cualquier línea de detrás se puede dividir por la masa sin volver a mirarla. Eso vale porque de un `throw` no se vuelve. En PL/I y en Mesa, quien atendía el error podía mandar seguir desde donde se había lanzado, y Koenig y Stroustrup lo descartaron porque entonces, aquí debajo, ya no se podría dar nada por hecho.{koenig §7, p. 13}',
+          'Con el `if` y [su `throw`](mover/lanzar) hechos, en cualquier línea de detrás se puede dividir por la masa sin volver a mirarla, porque de un `throw` no se vuelve. En PL/I y en Mesa, quien atendía el error podía mandar seguir desde donde se había lanzado, y Koenig y Stroustrup lo descartaron porque entonces, aquí debajo, ya no se podría dar nada por hecho.{koenig §7, p. 13}',
         ],
       },
       {
@@ -390,7 +390,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si hay varios, se queda con ella el primero que valga',
         parrafos: [
-          'Se prueban en el orden en que están escritos.{cpp23 §14.4, párr. 4, p. 456} De `std::exception` derivan todas las de la biblioteca, así que su `catch` tiene que ir detrás de los demás. Puesto delante se quedaría con todas y los de debajo no se ejecutarían nunca. De eso sí avisan GCC y Clang.',
+          'Se prueban en el orden en que están escritos.{cpp23 §14.4, párr. 4, p. 456} De `std::exception` derivan todas las de la biblioteca, y su `catch` tiene que ir detrás de los demás, porque puesto delante se quedaría con todas y los de debajo no se ejecutarían nunca. De eso sí avisan GCC y Clang.',
         ],
       },
       {

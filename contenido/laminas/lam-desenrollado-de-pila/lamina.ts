@@ -15,7 +15,7 @@ const lamina: Lamina = {
   ],
   fuentes: [
     cpp23('§14.2 a §14.6 y §17.5'),
-    { recurso: '07-paper-1989-koenig-stroustrup-exceptions', lugar: '§1, §2, §4 a §7 y §13' },
+    { recurso: '07-paper-1989-koenig-stroustrup-exceptions', lugar: '§1, §2, §4 a §7, §13 y §16.5' },
     { recurso: '06-2026-itanium-cxx-abi-exception-handling', lugar: '§1.1, §2.4 y §3.3.1' },
     { recurso: '07-guide-2026-isocpp-core-guidelines', lugar: 'E.17 y E.18' },
   ],
@@ -425,7 +425,7 @@ const lamina: Lamina = {
         {
           pieza: 'paso/rejilla',
           texto:
-            'Al destruir `rejilla` se cierra su archivo. El disco está lleno, y el destructor lanza otra excepción.',
+            'En esta versión `rejilla` guarda un archivo y lo cierra al destruirse. El disco está lleno, así que su destructor lanza otra excepción.',
         },
         {
           pieza: 'excepcion',

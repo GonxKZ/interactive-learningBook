@@ -10,6 +10,7 @@ struct Compra {
     int euros;
 };
 
+// region: tipos
 struct Medida {
     explicit Medida(int cuantos) : cm(cuantos) {}
     int cm;
@@ -23,6 +24,7 @@ struct Bote {
 Bote operator+(Bote& a, Bote& b) {
     return {std::exchange(a.litros, 0) + std::exchange(b.litros, 0)};
 }
+// endregion
 
 template <typename T>
 #if defined NADA

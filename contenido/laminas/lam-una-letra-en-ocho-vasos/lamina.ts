@@ -140,6 +140,12 @@ const lamina: Lamina = {
       explicacion: 'De cada vaso sale una cifra.',
     },
     {
+      tipo: 'transforma',
+      desde: 'vaso-vacio',
+      hacia: 'cifras',
+      explicacion: 'Sale un 0, y lo que vale su sitio no se suma.',
+    },
+    {
       tipo: 'controla',
       desde: 'nivel',
       hacia: 'cifras',

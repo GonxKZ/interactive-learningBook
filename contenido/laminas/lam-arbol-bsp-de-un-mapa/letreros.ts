@@ -18,14 +18,18 @@ export const POR_ENCIMA = ALTA + 0.12;
 export const ALFILER = ALTA + 0.65;
 /** El punto en el que la recta de B parte a E, que es donde se clava. */
 export const DONDE_SE_PARTE: Punto = [11, 6];
-/** Lo que levantan los letreros, y lo que miden. */
+/** Lo que levantan los letreros de las paredes, que van tumbados, y lo que miden. */
 export const LETRERO = 0.3;
-export const LETRA: Punto = [1.3, 1.25];
-export const medidaDelRotulo = (texto: string): Punto => [texto.length * 0.62 + 0.25, 1.3];
+export const LETRA: Punto = [1.4, 1.38];
+/** El del ojo se apoya casi en la mesa y sube en cuesta, de cara a quien mira, porque tumbado y al fondo no se leería. */
+export const AL_PIE = 0.06;
+export const CUESTA = 35;
+export const medidaDelRotulo = (texto: string): Punto => [texto.length * 0.62 + 0.45, 1.2];
 /** Lo ancho que es el ojo. */
-export const OJO = 1.35;
+export const OJO = 1.25;
 /** Lo inclinada que se mira la lámina, en grados. */
 export const ALTURA = 54;
+const enRadianes = (grados: number): number => (grados * Math.PI) / 180;
 
 export const corrido = ([x, y]: Punto, [dx, dy]: Punto, cuanto: number): Punto => [
   x + dx * cuanto,
@@ -53,7 +57,7 @@ export const cabe = ([x, y]: Punto, [dx, dy]: Punto): number =>
   );
 
 /** Hasta dónde llegan las dos rayas entre las que cae la imagen: la de la izquierda y la de la derecha. */
-const LARGO_DE_LA_MIRADA = 1.4;
+const LARGO_DE_LA_MIRADA = 1.2;
 export const mirada = ({ ojo, hacia }: Pick<Estado, 'ojo' | 'hacia'>): readonly [Punto, Punto] => {
   const punta = (grados: number): Punto => {
     const d = rumbo(grados);
@@ -130,40 +134,70 @@ const cabeEntero = ({ en, mide }: Letrero): boolean =>
   en[1] - mide[1] / 2 >= BORDES.abajo &&
   en[1] + mide[1] / 2 <= BORDES.arriba;
 
+/** Lo que se corre hacia arriba en la vista algo que está un centímetro por encima de un letrero. */
+const HACIA_ARRIBA = 1 / Math.tan(enRadianes(ALTURA)) / UNO;
 /**
- * Lo que se corre en la vista algo que está un centímetro por encima de los letreros: hacia arriba si se mira el mapa, y
- * también a la izquierda si se mira el árbol, que lo deja a un lado.
+ * Eso es mirando de frente. Lo que está lejos se corre más y lo que está a un lado se va también hacia ese lado, así que al ir
+ * de una parte a otra de la lámina, en un ordenador o en un teléfono, lo alto se mueve entre estas cuatro puntas.
  */
-const HACIA_ARRIBA = 1 / Math.tan((ALTURA * Math.PI) / 180) / UNO;
-const SE_CORRE: readonly Punto[] = [
-  [0, HACIA_ARRIBA],
-  [-0.39, HACIA_ARRIBA],
-];
-/** Donde se ve algo que está a esa altura, puesto en el plano de los letreros. */
-function vista({ de, a, margen }: Raya, altura: number): readonly Raya[] {
-  const sube = Math.max(0, altura - LETRERO);
-  return SE_CORRE.map((d) => ({ de: corrido(de, d, sube), a: corrido(a, d, sube), margen }));
-}
+const SE_MUEVE: readonly Punto[] = [-0.3, 0.25].flatMap((dx) =>
+  [0.8, 1.5].map((veces): Punto => [dx, veces * HACIA_ARRIBA]),
+);
+/** Donde se ve algo que está tan alto por encima de un letrero, puesto en el plano del letrero. */
+const vista = ({ de, a, margen }: Raya, alto: number, d: Punto = [0, HACIA_ARRIBA]): Raya => {
+  const sube = Math.max(0, alto);
+  return { de: corrido(de, d, sube), a: corrido(a, d, sube), margen };
+};
+const seMueve = (raya: Raya, alto: number): readonly Raya[] => SE_MUEVE.map((d) => vista(raya, alto, d));
 
-/** Todo lo que no se mueve de su sitio. De un rayo se cuenta el camino entero, para que la letra no salte mientras avanza. */
-function fijo(estado: Estado): readonly Raya[] {
+/** Lo que no se mueve de su sitio. */
+interface Fijo {
+  /** Lo que no tapa a un letrero que tenga delante, y se le puede apoyar encima. */
+  readonly detras: readonly Raya[];
+  /** Lo que tiene que verse entero, esté donde esté el letrero. */
+  readonly encima: readonly Raya[];
+}
+/** Visto por un letrero que está a esa altura. De un rayo se cuenta el camino entero, para que la letra no salte mientras avanza. */
+function fijo(estado: Estado, altura: number): Fijo {
   const { ojo, rayo, paredes, alfiler } = estado;
   const alBorde = (hacia: Punto): Punto => {
     const largo = Math.hypot(hacia[0] - ojo[0], hacia[1] - ojo[1]);
     const d: Punto = [(hacia[0] - ojo[0]) / largo, (hacia[1] - ojo[1]) / largo];
     return corrido(ojo, d, cabe(ojo, d));
   };
-  return [
-    ...vista({ de: ojo, a: ojo, margen: OJO / 2 / UNO + AIRE }, OJO / 2),
-    ...mirada(estado).map((punta): Raya => ({ de: ojo, a: punta, margen: 0.05 + AIRE })),
-    ...(rayo === null ? [] : vista({ de: ojo, a: alBorde(rayo.hacia), margen: 0.2 + AIRE }, POR_ENCIMA)),
-    ...(alfiler ? vista({ de: DONDE_SE_PARTE, a: DONDE_SE_PARTE, margen: 0.35 + AIRE }, ALFILER) : []),
-    ...paredes.flatMap(({ de, a }) => [
-      { de, a, margen: 0.15 + AIRE },
-      // Una pared levantada tapa también lo que tiene justo detrás.
-      ...[0.5, 1].flatMap((parte) => vista({ de, a, margen: 0.15 }, parte * ALTA)),
-    ]),
-  ];
+  // Una bola se ve igual de ancha desde cualquier sitio, y como el suelo se ve achatado, tapa más de lo que mide.
+  const bola = OJO / 2 / UNO / Math.sin(enRadianes(ALTURA));
+  return {
+    detras: [
+      ...mirada(estado).map((punta): Raya => ({ de: ojo, a: punta, margen: 0.05 + AIRE })),
+      ...paredes.flatMap(({ de, a }) => [
+        { de, a, margen: 0.15 + AIRE },
+        // Una pared levantada tapa también lo que tiene justo detrás.
+        ...[0.5, 1].map((parte) => vista({ de, a, margen: 0.15 }, parte * ALTA - altura)),
+      ]),
+    ],
+    encima: [
+      ...seMueve({ de: ojo, a: ojo, margen: bola + AIRE }, OJO / 2 - altura),
+      ...(rayo === null
+        ? []
+        : seMueve({ de: ojo, a: alBorde(rayo.hacia), margen: 0.1 + AIRE }, POR_ENCIMA - altura)),
+      ...(alfiler
+        ? seMueve({ de: DONDE_SE_PARTE, a: DONDE_SE_PARTE, margen: 0.35 + AIRE }, ALFILER - altura)
+        : []),
+    ],
+  };
+}
+
+/** El letrero del ojo, por el medio de su borde de abajo: lo que pisa en la mesa y lo que ocupa a la vista. */
+interface EnCuesta {
+  readonly pisa: Letrero;
+  readonly seVe: Letrero;
+}
+function enCuesta([x, y]: Punto, [ancho, largo]: Punto): EnCuesta {
+  const pisa = (largo * Math.cos(enRadianes(CUESTA))) / UNO;
+  const seVe = pisa + largo * Math.sin(enRadianes(CUESTA)) * HACIA_ARRIBA;
+  const hasta = (fondo: number): Letrero => ({ en: [x, y + fondo / 2], mide: [ancho / UNO, fondo] });
+  return { pisa: hasta(pisa), seVe: hasta(seVe) };
 }
 
 const enPasos = (de: number, a: number, paso: number): readonly number[] =>
@@ -177,15 +211,15 @@ interface Candidato {
 function sitiosA(distancia: number): readonly Candidato[] {
   const cuesta = ({ parte, lejos }: Candidato): number => Math.abs(parte - 0.5) + Math.abs(lejos - distancia);
   return enPasos(0, 1, 0.05)
-    .flatMap((parte) => enPasos(1, 2.3, 0.1).map((lejos) => ({ parte, lejos })))
+    .flatMap((parte) => enPasos(0.9, 2.3, 0.1).map((lejos) => ({ parte, lejos })))
     .toSorted((uno, otro) => cuesta(uno) - cuesta(otro));
 }
 const PEGADA = sitiosA(1.1);
 /** La letra que queda justo detrás de su pared se aleja un poco más, porque la pared la tapa al levantarse. */
 const APARTADA = sitiosA(1.5);
-const JUNTO_AL_OJO = enPasos(-2.4, 2.4, 0.1)
-  .flatMap((dx) => enPasos(-2, 2, 0.1).map((dy): Punto => [dx, dy]))
-  // Mejor debajo que encima, donde lo taparía el ojo, y mejor a la izquierda, que por la derecha pasa la recta de G.
+const JUNTO_AL_OJO = enPasos(-3, 3, 0.1)
+  .flatMap((dx) => enPasos(-2.6, 2.6, 0.05).map((dy): Punto => [dx, dy]))
+  // Mejor debajo que encima, donde queda detrás del ojo, y mejor a la izquierda, que por la derecha pasa la recta de G.
   .toSorted((uno, otro) => delOjo(uno) - delOjo(otro));
 function delOjo([dx, dy]: Punto): number {
   return Math.hypot(0.6 * dx, dy) + (dy > 0 ? 0.3 : 0) + (dx > 0 ? 0.1 : 0);
@@ -200,44 +234,81 @@ const conLetra = ({ paredes, partidas }: Estado): readonly Pared[] =>
     return pared.id === letra ? PAREDES.filter(({ id }) => id === letra) : [];
   });
 
+/** El sitio de una letra: el punto de la pared del que sale su palito y el sitio en el que está. */
+interface Sitio {
+  readonly pie: Punto;
+  readonly en: Punto;
+}
 export interface Letreros {
+  /** El medio del borde de abajo del letrero del ojo, que es donde se apoya. */
   readonly rotulo: Punto;
-  /** De cada letra, el punto de la pared del que sale su palito y el sitio en el que está. */
-  readonly letras: ReadonlyMap<Quien, { readonly pie: Punto; readonly en: Punto }>;
+  readonly letras: ReadonlyMap<Quien, Sitio>;
 }
 
 export const rotuloDe = ({ ojo }: Pick<Estado, 'ojo'>): string => ojo.map(String).join(', ');
 
-export function letrerosDe(estado: Estado): Letreros {
-  const rayas = fijo(estado);
-  const puestos: Letrero[] = [];
-  const vale = (letrero: Letrero): boolean =>
-    cabeEntero(letrero) &&
-    !rayas.some((raya) => pisa(raya, letrero)) &&
-    !puestos.some((otro) => juntos(letrero, otro));
-  const enUnidades = ([ancho, fondo]: Punto): Punto => [ancho / UNO, fondo / UNO];
+const DE_LA_LETRA: Punto = [LETRA[0] / UNO, LETRA[1] / UNO];
+const deLaLetra = ({ en }: Sitio): Letrero => ({ en, mide: DE_LA_LETRA });
 
-  const delRotulo = enUnidades(medidaDelRotulo(rotuloDe(estado)));
-  const alLado = JUNTO_AL_OJO.map((d) => corrido(estado.ojo, d, 1));
-  const rotulo = alLado.find((en) => vale({ en, mide: delRotulo })) ?? estado.ojo;
-  puestos.push({ en: rotulo, mide: delRotulo });
-
-  const deLaLetra = enUnidades(LETRA);
-  const paredes = conLetra(estado);
-  const letras = new Map<Quien, { pie: Punto; en: Punto }>();
-  for (const quien of QUIENES) {
-    const suya = paredes.find(({ id }) => id === quien);
-    if (suya === undefined) continue;
-    const delante = haciaDelante(suya);
-    const letraEn = ({ parte, lejos }: Candidato): Letrero => ({
-      en: corrido(puntoDe(suya, parte), delante, lejos),
-      mide: deLaLetra,
-    });
-    const sitios = delante[1] > 0.9 ? APARTADA : PEGADA;
-    const sitio = sitios.find((uno) => vale(letraEn(uno))) ?? { parte: 0.5, lejos: 1.1 };
-    const letrero = letraEn(sitio);
-    puestos.push(letrero);
-    letras.set(quien, { pie: puntoDe(suya, sitio.parte), en: letrero.en });
+/** Los sitios que tiene libres cada letra. */
+type Libres = readonly (readonly [Quien, readonly Sitio[]])[];
+/** Pone cada letra en el primero de sus sitios que no pisa a las que ya están. Si alguna se queda sin sitio, no vale. */
+function reparto(sitios: Libres, elDelOjo: Letrero): ReadonlyMap<Quien, Sitio> | null {
+  const puestos = [elDelOjo];
+  const letras = new Map<Quien, Sitio>();
+  for (const [quien, suyos] of sitios) {
+    const sitio = suyos.find((uno) => !puestos.some((otro) => juntos(deLaLetra(uno), otro)));
+    if (sitio === undefined) return null;
+    puestos.push(deLaLetra(sitio));
+    letras.set(quien, sitio);
   }
-  return { rotulo, letras };
+  return letras;
+}
+
+function buscarSitio(estado: Estado): Letreros {
+  const libre = (letrero: Letrero, rayas: readonly Raya[]): boolean =>
+    !rayas.some((raya) => pisa(raya, letrero));
+
+  const porLasLetras = fijo(estado, LETRERO);
+  const estorba = [...porLasLetras.detras, ...porLasLetras.encima];
+
+  const paredes = conLetra(estado);
+  // Escoge primero la que menos sitios tiene, que si no se queda sin ninguno.
+  const sitios = QUIENES.flatMap((quien): Libres => {
+    const suya = paredes.find(({ id }) => id === quien);
+    if (suya === undefined) return [];
+    const delante = haciaDelante(suya);
+    const suyos = (delante[1] > 0.9 ? APARTADA : PEGADA)
+      .map(({ parte, lejos }): Sitio => {
+        const pie = puntoDe(suya, parte);
+        return { pie, en: corrido(pie, delante, lejos) };
+      })
+      .filter((uno) => cabeEntero(deLaLetra(uno)) && libre(deLaLetra(uno), estorba));
+    return [[quien, suyos]];
+  }).toSorted(([, unos], [, otros]) => unos.length - otros.length);
+
+  const { detras, encima } = fijo(estado, AL_PIE);
+  const mide = medidaDelRotulo(rotuloDe(estado));
+  const mitad = enCuesta([0, 0], mide).seVe.mide[1] / 2;
+  for (const [dx, dy] of JUNTO_AL_OJO) {
+    const rotulo: Punto = [estado.ojo[0] + dx, estado.ojo[1] + dy - mitad];
+    const { pisa: suelo, seVe } = enCuesta(rotulo, mide);
+    // Puede apoyarse en la cara de una pared, que no dice nada, y por eso con ellas solo cuenta lo que pisa.
+    if (!cabeEntero(seVe) || !libre(seVe, encima) || !libre(suelo, detras)) continue;
+    const letras = reparto(sitios, seVe);
+    if (letras !== null) return { rotulo, letras };
+  }
+  throw new RangeError(`Con el ojo en ${rotuloDe(estado)} no caben todos los letreros`);
+}
+
+const YA_BUSCADOS = new Map<string, Letreros>();
+/** Muchos pasos tienen el mismo mapa, y buscar sitio lleva su tiempo: se busca una vez. */
+export function letrerosDe(estado: Estado): Letreros {
+  const { ojo, hacia, rayo, paredes, partidas, alfiler } = estado;
+  const mapa = JSON.stringify([ojo, hacia, rayo?.hacia, paredes, partidas, alfiler]);
+  const antes = YA_BUSCADOS.get(mapa);
+  if (antes !== undefined) return antes;
+  const letreros = buscarSitio(estado);
+  YA_BUSCADOS.set(mapa, letreros);
+  return letreros;
 }

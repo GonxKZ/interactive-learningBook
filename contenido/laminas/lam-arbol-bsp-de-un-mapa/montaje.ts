@@ -9,7 +9,7 @@
  * Quién sale, qué columnas pinta y por dónde pasa cada recta lo calcula `casos.ts`. Una unidad es un centímetro de papel.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, enCuesta, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import {
@@ -29,11 +29,13 @@ import {
 } from './casos.ts';
 import type { Estado, Lado, Mancha, Pared, Pieza, Punto, Quien, Sitio } from './casos.ts';
 import {
+  AL_PIE,
   ALFILER,
   ALTA,
   ALTURA,
   cabe,
   corrido,
+  CUESTA,
   DONDE_SE_PARTE,
   LETRA,
   letrerosDe,
@@ -192,7 +194,7 @@ function pared(quien: Quien, estado: Estado, { letras }: Letreros): readonly Sol
     letrero !== undefined
       ? caja(`letra-${quien}`, pieza, [lx, MESA + 0.06, lz], [LETRA[0], 0.24, LETRA[1]], 'papel', {
           luz,
-          impresos: [letra(letraDe(quien), 1.38)],
+          impresos: [letra(letraDe(quien), 1.54)],
           aparte: [0, 2.2, 0],
           turno: 0.2,
         })
@@ -300,11 +302,14 @@ function ojo(estado: Estado, { rotulo }: Letreros): readonly Solido[] {
     },
     vista('vista-izquierda', porLaIzquierda),
     vista('vista-derecha', porLaDerecha),
-    caja('ojo-donde', pieza, [rx, MESA + 0.06, rz], [ancho, 0.24, fondo], 'papel', {
-      luz,
-      impresos: [letra(donde, 1.1)],
-      ...junto,
-    }),
+    enCuesta(
+      caja('ojo-donde', pieza, [rx, MESA + AL_PIE, rz], [ancho, 0.16, fondo], 'papel', {
+        luz,
+        impresos: [letra(donde, 1.03)],
+        ...junto,
+      }),
+      CUESTA,
+    ),
     elRayo(),
     ...[0, 1, 2, 3].map((i): Solido => {
       const golpe = golpes[i];
@@ -541,7 +546,7 @@ function enElArbol(sitios: readonly Sitio[]): ReadonlyMap<Quien, Planta> {
   );
 }
 
-const NODO = { ancho: 1.9, fondo: 1.6 } as const;
+const NODO = { ancho: 2, fondo: 1.62 } as const;
 const [SIN_MIRAR, ESPERA, YA_ESTA] = [0.55, 1.5, 0.24];
 /** Las ramas pasan por debajo de la cara de los nodos, también de los que ya están hundidos. */
 const RAMA = 0.11;
@@ -570,8 +575,8 @@ function nodo(quien: Quien, donde: Planta | undefined, estado: Estado): Solido {
       luz: 0.5 * luzDe(estado, quien, pieza),
       impresos:
         signo === ''
-          ? [letra(letraDe(quien), 1.4, [0, 0], tinta)]
-          : [letra(letraDe(quien), 1.4, [-0.42, 0], tinta), letra(signo, 1.4, [0.46, 0], tinta)],
+          ? [letra(letraDe(quien), 1.54, [0, 0], tinta)]
+          : [letra(letraDe(quien), 1.54, [-0.46, 0], tinta), letra(signo, 1.54, [0.48, 0], tinta)],
       aparte: [0, 1.2, 0],
       turno: 0.3,
     },
@@ -633,10 +638,10 @@ function arbol(estado: Estado): readonly Solido[] {
   const letrero = (que: Lado, texto: string, [corre, baja]: Planta): Solido => {
     const { material, tinta } = FONDO[que];
     if (!caben) return guardada(`letrero-${que}`, que, [x, z], material);
-    const mide: V3 = [texto.length * 0.8 + 0.05, 0.12, 1.3];
+    const mide: V3 = [texto.length * 0.88 + 0.1, 0.12, 1.4];
     return caja(`letrero-${que}`, que, [bx + corre, MESA, bz + baja], mide, material, {
       luz: 0.5 * luzDe(estado, que),
-      impresos: [letra(texto, 1.33, [0, 0], { tinta })],
+      impresos: [letra(texto, 1.46, [0, 0], { tinta })],
       aparte: [0, 1.5, 0],
       turno: 0.3,
     });
@@ -650,19 +655,13 @@ function arbol(estado: Estado): readonly Solido[] {
     const sitio = hijo === null || hijo === undefined ? undefined : donde.get(hijo.pared.id);
     if (suyo === undefined || sitio === undefined) return guardada(`monton-${que}`, que, [x, z], material);
     const texto = suyo.paredes.map(letraDe).join(' ');
-    const mide = Math.max(1.8, texto.length * 0.62 * 1.1 + 0.6);
-    const borde = ancho / 2 - mide / 2 - 0.3;
-    return caja(
-      `monton-${que}`,
-      que,
-      [Math.min(x + borde, Math.max(x - borde, sitio[0])), MESA, sitio[1]],
-      [mide, 0.5, NODO.fondo],
-      material,
-      {
-        luz: 0.5 * luzDe(estado, que),
-        impresos: texto === '' ? [] : [letra(texto, 1.1, [0, 0], { tinta })],
-      },
-    );
+    const mide = Math.max(1.8, texto.length * 0.82 + 0.7);
+    // Empieza donde irá su primer nodo, si no se sale por la derecha.
+    const desde = Math.min(sitio[0] - NODO.ancho / 2, x + ancho / 2 - 0.3 - mide);
+    return caja(`monton-${que}`, que, [desde + mide / 2, MESA, sitio[1]], [mide, 0.5, NODO.fondo], material, {
+      luz: 0.5 * luzDe(estado, que),
+      impresos: texto === '' ? [] : [letra(texto, 1.36, [0, 0], { tinta })],
+    });
   };
   return [
     caja('mesa-del-arbol', 'arbol', [x, 0, z], [ancho, MESA, fondo], 'carton', {
@@ -670,8 +669,8 @@ function arbol(estado: Estado): readonly Solido[] {
       luz: POCA * luzDe(estado, 'arbol'),
       turno: 0,
     }),
-    letrero('delante', 'delante', [-4.1, 0.25]),
-    letrero('detras', 'detrás', [4.4, 0.1]),
+    letrero('delante', 'delante', [-4.25, 0.25]),
+    letrero('detras', 'detrás', [4.5, -0.1]),
     ...LADOS.map(monton),
     ...QUIENES.flatMap((quien): readonly Solido[] => {
       const sitio = sitios.find(({ nodo: { pared: suya } }) => suya.id === quien);
@@ -698,7 +697,7 @@ const cuenta = (estado: Estado): Solido => {
   });
 };
 
-const SALIDA = { x: 24.1, z: -0.3, ancho: 3.8, fondo: 21.4, primero: -8.15, paso: 1.93 } as const;
+const SALIDA = { x: 24.1, z: -0.3, ancho: 3.8, fondo: 21.4, primero: -8.05, paso: 1.92 } as const;
 
 function salida(estado: Estado): readonly Solido[] {
   const pieza = 'salida';
@@ -707,8 +706,15 @@ function salida(estado: Estado): readonly Solido[] {
     caja('mesa-de-salida', pieza, [x, 0, z], [ancho, MESA, fondo], 'plastico', {
       tono: 0.3,
       luz: POCA * luzDe(estado, pieza),
-      impresos: [letra('sale', 1.5, [0, -9.75], { tinta: 'claro' })],
       turno: 0,
+    }),
+    // Aparte de la mesa, para que al separar las piezas suba con las fichas y no se quede debajo de la primera.
+    caja('titulo-de-salida', pieza, [x, MESA, z - 9.85], [3.64, 0.05, 1.4], 'plastico', {
+      tono: 0.3,
+      luz: POCA * luzDe(estado, pieza),
+      impresos: [letra('sale', 1.5, [0, 0], { tinta: 'claro' })],
+      aparte: [0, 1.1, 0],
+      turno: 0.4,
     }),
     {
       ...caja('huecos', pieza, [x, MESA, primero], [3.1, 0.04, 1.68], 'resina', { turno: 0 }),

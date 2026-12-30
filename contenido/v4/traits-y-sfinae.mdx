@@ -106,7 +106,7 @@ También puede ser constante el propio puntero, y entonces no se le puede hacer 
   </Respuesta>
 </Predice>
 
-El tipo de `fijo` es `int* const`. El patrón `T*` es el de un puntero que se puede cambiar, y este no se puede, así que la especialización no encaja y se usa la general, que lo deja todo igual. No hay ningún aviso, porque para el compilador no ha fallado nada. Se arregla con otra especialización para `T* const`, que en el programa está entre las líneas 8 y 11, y para dejarlo completo harían falta dos más, con `volatile`. El `std::remove_pointer` de la biblioteca las tiene en cuenta todas <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.8.6, tabla 54" />, y por eso el segundo renglón dice que sí. Antes de escribir un rasgo a mano compensa mirar si ya lo trae la biblioteca.
+El tipo de `fijo` es `int* const`. El patrón `T*` es el de un puntero que se puede cambiar, y este no se puede, así que la especialización no encaja y se usa la general, que lo deja todo igual. No hay ningún aviso, porque para el compilador no ha fallado nada. `EsPuntero` está escrito con el mismo patrón, y de un `int* const` diría que no es un puntero. Se arregla con otra especialización para `T* const`, que en el programa está entre las líneas 8 y 11, y para dejarlo completo harían falta dos más, con `volatile`. El `std::remove_pointer` de la biblioteca las tiene en cuenta todas <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.8.6, tabla 54" />, y por eso el segundo renglón dice que sí. Antes de escribir un rasgo a mano compensa mirar si ya lo trae la biblioteca.
 
 En `<type_traits>` hay unos cuantos de estos <F id="08-spec-2026-eel-meta-trans-other" en="tabla de «Other transformations»" />, y los que más se ven son cinco:
 
@@ -333,11 +333,11 @@ En <C id="especializar-y-sobrecargar">Sobrecargar y especializar</C> quedó una 
 
 <Salida ejemplo="traits-y-sfinae/enable-if" paso="lista" />
 
-Con un 3 y un 7, `I` es `int`, la condición es falsa, `enable_if_t` no da ningún tipo y el constructor se retira. Con dos iteradores da un `int`, que vale 0 y que nadie usa. `std::vector` tenía este mismo problema con los mismos dos constructores, y la norma le pedía que se diera cuenta de cuándo le daban dos enteros. Las bibliotecas solían resolverlo por dentro, eligiendo con un objeto vacío, que es lo que se cuenta más abajo, y con `enable_if` se pudo decir en la declaración <F id="08-paper-2005-n1758-concepts-design" en="apéndice B.5, págs. 37 y 38" />.
+Con un 3 y un 7, `I` es `int`, la condición es falsa, `enable_if_t` no da ningún tipo y el constructor se retira. Con dos iteradores da un `int`, que vale 0 y que nadie usa. `std::vector` tenía este mismo problema con los mismos dos constructores, y la norma de entonces le pedía que se diera cuenta de cuándo le daban dos enteros. Las bibliotecas solían resolverlo por dentro, eligiendo con un objeto vacío, que es lo que se cuenta más abajo, y con `enable_if` se pudo decir en la declaración <F id="08-paper-2005-n1758-concepts-design" en="apéndice B.5, págs. 37 y 38" />. La norma de hoy pide que, con algo que no sea un iterador, ese constructor no cuente <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.2.4, párr. 68.1" />.
 
 ### La condición cabe en tres sitios
 
-Vale cualquiera de la declaración, y los que se usan son estos:
+Para que la función se retire, la condición tiene que estar en la declaración, y se suele poner en uno de estos:
 
 <Comparativa titulo="Tres sitios para la misma condición">
 
@@ -375,7 +375,7 @@ No hay un rasgo que pregunte por `clear`. `TieneClear` lo fabrica con una especi
 
 ### Los dos `void` tienen que coincidir
 
-En la línea 7 hay un segundo hueco, `typename = void`, que nadie rellena y que no se usa para nada.
+En la línea 7 hay un segundo hueco, `typename = void`, que nadie rellena y que parece que sobra.
 
 <Predice id="otro-tipo-por-defecto" pregunta="Si ahí se pone `int` en vez de `void`, ¿qué contesta `TieneClear<std::string>`?">
   <Opcion>Que sí, porque un texto tiene `clear`</Opcion>
@@ -475,7 +475,7 @@ Lo que depende de `N`, que son las preguntas, las divisiones y las llamadas, se 
 
 Son las que saldrían a lápiz. Un cuadrado da x², otro da x⁴, con una x más se llega a x⁵ y con el último cuadrado, a x¹⁰.
 
-Con una función corriente a la que se le pasa el 10, que queden cuatro o más depende de lo que decida el optimizador:
+Con una función corriente a la que se le pasa el 10, que todo lo demás desaparezca depende de lo que decida el optimizador:
 
 <Codigo ejemplo="traits-y-sfinae/cuentas" archivo="corriente.cpp" resalta="1-8,10" />
 
@@ -545,7 +545,7 @@ Con un concepto, el compilador dice qué se pedía, por su nombre:
 
 <Salida ejemplo="traits-y-sfinae/coste" paso="concepto-clang" />
 
-## El programa del principio, con todo lo anterior
+## Se escriba como se escriba, queda el mismo programa
 
 `ocupa` se puede escribir ya de cuatro maneras, tres con lo que se ha visto en el capítulo y la última con un concepto:
 

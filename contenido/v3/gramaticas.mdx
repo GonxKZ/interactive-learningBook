@@ -42,9 +42,13 @@ La parte del compilador que saca las fichas es el <Define id="analizador-lexico"
 
 Se podría describir un lenguaje entero letra a letra, sin este paso, aunque entonces cada regla tendría que decir en qué puntos se admite un espacio o un comentario. La especificación de Java lo reparte en dos gramáticas. La léxica está hecha de caracteres y termina en las fichas, y la sintáctica está hecha de fichas y termina en el programa <F id="06-2023-jls-se21-chapter-2-grammars" en="§2.2 y §2.3" />. Este capítulo sigue ese orden.
 
+Falta saber cómo se decide dónde cortar, porque en el archivo no hay nada que diga que `0.0` es una sola cosa y `p.y` son tres. Además, en esa línea hay dos `y` que no quieren decir lo mismo. Una es un campo de la partícula, y la otra, que se tienen que cumplir las dos condiciones. ¿En qué momento las distingue el compilador?
+
 <Lamina id="lam-del-texto-a-las-fichas" pieza="operador-y" />
 
-Fíjate en las dos `y` de la línea. Una es el nombre de un campo y la otra quiere decir que se tienen que cumplir las dos condiciones. Para el analizador léxico son iguales, dos nombres. Quién las distingue se cuenta más abajo.
+Al cortar no las distingue. Las dos salen como nombres, con la misma clase y el mismo texto, y es la gramática la que mira después qué hay delante de cada una. Gracias a eso L tiene un operador que se llama `y` y cualquier programa puede llamar `y` a una altura. En «Palabras que no puedes usar» está lo que han hecho otros lenguajes con las suyas.
+
+De los cortes se encarga una tabla que nadie ha escrito a mano. Se calcula a partir de una descripción de cada clase de palabra, y por esas descripciones hay que empezar.
 
 ## Cómo se describe una palabra
 

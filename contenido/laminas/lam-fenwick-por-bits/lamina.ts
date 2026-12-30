@@ -39,21 +39,21 @@ const piezas: readonly Pieza[] = [
     cita: TABLA,
   },
   {
-    id: 'casillas/seis',
+    id: 'casillas/de-dos',
     padre: 'casillas',
-    nombre: 'La 6',
+    nombre: 'Las de dos',
     categoria: 'ilustracion',
-    queEs: 'Es 00110. Su último uno vale 2 y guarda lo que suman el 5 y el 6.',
-    porQue: 'Junta la impar que tiene delante con su propio número.',
+    queEs: 'La 2, la 6, la 10 y la 14. Su último uno vale 2, y guardan lo que suman dos números.',
+    porQue: 'Cada una junta la impar que tiene delante con su propio número.',
     cita: TABLA,
   },
   {
-    id: 'casillas/doce',
+    id: 'casillas/de-cuatro',
     padre: 'casillas',
-    nombre: 'La 12',
+    nombre: 'Las de cuatro',
     categoria: 'ilustracion',
-    queEs: 'Es 01100. Su último uno vale 4 y guarda del 9 al 12.',
-    porQue: 'Empieza justo donde acaba el tramo de la 8.',
+    queEs: 'La 4 y la 12. Su último uno vale 4, y guardan del 1 al 4 y del 9 al 12.',
+    porQue: 'El tramo de la 12 empieza justo donde acaba el de la 8.',
     cita: TABLA,
   },
   {
@@ -119,12 +119,12 @@ const lamina: Lamina = {
     {
       tipo: 'alimenta',
       desde: 'casillas/impares',
-      hacia: 'casillas/seis',
+      hacia: 'casillas/de-dos',
       explicacion: 'Lo que cambie en la 5 cambia también en la 6.',
     },
     {
       tipo: 'alimenta',
-      desde: 'casillas/seis',
+      desde: 'casillas/de-dos',
       hacia: 'casillas/ocho',
       explicacion: 'Y de la 6 se pasa a la 8.',
     },
@@ -137,7 +137,7 @@ const lamina: Lamina = {
     {
       tipo: 'precede',
       desde: 'casillas/ocho',
-      hacia: 'casillas/doce',
+      hacia: 'casillas/de-cuatro',
       explicacion: 'El tramo de la 12 empieza donde acaba el de la 8.',
     },
     {

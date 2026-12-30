@@ -110,12 +110,14 @@ const losUnos = (estado: Estado): readonly Solido[] =>
 
 /* ---- Lo que va encima ---- */
 
-const PIEZAS: Readonly<Record<number, string>> = {
-  6: 'casillas/seis',
-  8: 'casillas/ocho',
-  12: 'casillas/doce',
-  16: 'casillas/dieciseis',
-};
+/** La pieza de cada renglón, del más corto al más largo. */
+const PIEZAS = [
+  'casillas/impares',
+  'casillas/de-dos',
+  'casillas/de-cuatro',
+  'casillas/ocho',
+  'casillas/dieciseis',
+] as const;
 
 /** La chapa en la que va escrito lo que guarda, en la última columna de su tabla. Es del mismo color que los números. */
 const laChapa = (tabla: Solido, en: V3, guarda: number): Solido => ({
@@ -140,7 +142,7 @@ function unaTabla(estado: Estado, posicion: number, guarda: number): readonly So
   const alto = TABLERO + HUECO + (estado.cogidas.includes(posicion) ? COGIDA : 0);
   const tabla = caja(
     id,
-    PIEZAS[posicion] ?? (bit === 0 ? 'casillas/impares' : 'casillas'),
+    PIEZAS[bit] ?? 'casillas',
     punto(xDe(enMedio), subeDeLaTabla(bit), alto),
     [larga * PASO - 0.16, GRUESO.tabla, RENGLON.tabla],
     'papel',

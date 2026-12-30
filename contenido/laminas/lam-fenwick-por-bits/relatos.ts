@@ -51,7 +51,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Dieciséis casillas, una por número, así que no ocupan más que la lista. En cada una está la suma de un tramo que acaba en ella, y ese tramo es de 1, de 2, de 4, de 8 o de 16 números.{tr88 figura 1, p. 1} [La 12](casillas/doce), por ejemplo, lleva los cuatro que van del noveno al duodécimo.',
+          'Dieciséis casillas, una por número, así que no ocupan más que la lista. En cada una está la suma de un tramo que acaba en ella, y ese tramo es de 1, de 2, de 4, de 8 o de 16 números.{tr88 figura 1, p. 1} [La 12](casillas/de-cuatro), por ejemplo, lleva los cuatro que van del noveno al duodécimo.',
         ],
       },
       {
@@ -109,35 +109,39 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     ],
   },
 
-  'casillas/seis': {
+  'casillas/de-dos': {
     apartados: [
-      { parrafos: ['Lleva dos números, el quinto y el sexto, que valen 5 y 9. Juntos son 14.'] },
       {
-        titulo: 'Los otros cuatro están en la 4',
         parrafos: [
-          'Parece que aquí tendrían que estar los seis primeros, que suman 23. Pero cuatro de ellos ya están juntos en otra casilla, y si se repitieran en esta habría que corregir las dos cada vez que cambiara uno. Cuando hacen falta los seis se suman la 6 y la 4, que son 14 + 9.',
+          'La 2, la 6, la 10 y la 14 llevan dos números cada una. La 6 lleva el quinto y el sexto, que valen 5 y 9 y juntos son 14.',
+        ],
+      },
+      {
+        titulo: 'En la 6 no están los seis primeros',
+        parrafos: [
+          'De los seis primeros, cuatro ya están juntos en [la 4](casillas/de-cuatro), y si se repitieran en la 6 habría que corregir las dos cada vez que cambiara uno. Cuando hacen falta los seis, que suman 23, se juntan la 6 y la 4, 14 + 9.',
         ],
       },
       {
         titulo: 'Cómo se sabe que son dos',
         parrafos: [
-          '6 es 00110, y [su último uno](posicion/ultimo-uno) vale 2. Ese 2 es el largo del tramo, que empieza por tanto en el 5. A la 2, a la 10 y a la 14 les pasa lo mismo, y por eso están las cuatro en el mismo renglón.',
+          '6 es 00110, y [su último uno](posicion/ultimo-uno) vale 2. Ese 2 es el largo del tramo, que empieza por tanto en el 5. A la 2, que es 00010, a la 10 y a la 14 les pasa lo mismo, y por eso están las cuatro en el mismo renglón.',
         ],
       },
       {
         titulo: 'Cuando le llega un cambio',
         parrafos: [
-          '[El quinto sube 3](caso:cambiar-el-cinco) y la primera que se corrige es la 5. Detrás va esta, porque 5 más su último uno son 6, y después [la 8](casillas/ocho), porque 6 más el suyo son 8. A la 7 no se va. Está en medio, pero solo lleva el séptimo.',
+          '[El quinto sube 3](caso:cambiar-el-cinco) y la primera que se corrige es la 5. Detrás va la 6, porque 5 más su último uno son 6, y después [la 8](casillas/ocho), porque 6 más el suyo son 8. A la 7 no se va. Está en medio, pero solo lleva el séptimo. De las otras tres se pasa a la 4, a la 12 y a la 16.',
         ],
       },
     ],
   },
 
-  'casillas/doce': {
+  'casillas/de-cuatro': {
     apartados: [
       {
         parrafos: [
-          'Cuatro números, del noveno al duodécimo, que suman 21. Los doce primeros suman 52, y para tenerlos [hay que añadirle los de la 8](caso:sumar-doce).',
+          'Aquí cada casilla lleva cuatro números. En la 4 están los cuatro primeros, que suman 9, y en la 12, los que van del noveno al duodécimo, que suman 21. Los doce primeros suman 52, y para tenerlos [hay que añadirle a la 12 lo de la 8](caso:sumar-doce).',
         ],
       },
       {
@@ -147,15 +151,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Las cuatro sumas que la usan',
+        titulo: 'Cada una entra en cuatro sumas',
         parrafos: [
-          'La leen las que acaban en el 12, el 13, el 14 y el 15. Para los once primeros no sirve, porque lleva también el duodécimo, y hay que ir a la 11, a la 10 y a [la 8](casillas/ocho).',
+          'A la 4 la leen las sumas que acaban entre el 4 y el 7, y a la 12, las que acaban entre el 12 y el 15. Para los once primeros la 12 no sirve, porque lleva también el duodécimo, y hay que ir a la 11, a la 10 y a [la 8](casillas/ocho).',
         ],
       },
       {
         titulo: 'Cuatro sitios descartados con una lectura',
         parrafos: [
-          '[Se busca dónde se llega a 40](caso:buscar-la-mitad), que es la mitad de todo. En los ocho primeros van 31 y faltan 9. En esta casilla hay 21, más de los que faltan, así que el sitio es uno de los cuatro que lleva. Los que van detrás, del decimotercero en adelante, ya no se miran.',
+          '[Se busca dónde se llega a 40](caso:buscar-la-mitad), que es la mitad de todo. En los ocho primeros van 31 y faltan 9. En la 12 hay 21, más de los que faltan, así que el sitio es uno de los cuatro que lleva. Los que van detrás, del decimotercero en adelante, ya no se miran.',
         ],
       },
     ],
@@ -211,7 +215,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando no está',
         parrafos: [
-          '[Si solo hay doce números](caso:doce-casillas) no existe la casilla 16, y el total se saca de [la 12](casillas/doce) y la 8. El programa es el mismo. Al corregir, detrás de la 8 tocaría la 16, y como cae fuera, el bucle se acaba ahí. En el artículo las posiciones van de la 0 a la 15, y el 16 solo aparece en el dibujo de los cambios, como una raíz imaginaria de la que cuelga todo.{tr88 p. 4}',
+          '[Si solo hay doce números](caso:doce-casillas) no existe la casilla 16, y el total se saca de [la 12](casillas/de-cuatro) y la 8. El programa es el mismo. Al corregir, detrás de la 8 tocaría la 16, y como cae fuera, el bucle se acaba ahí. En el artículo las posiciones van de la 0 a la 15, y el 16 solo aparece en el dibujo de los cambios, como una raíz imaginaria de la que cuelga todo.{tr88 p. 4}',
         ],
       },
     ],

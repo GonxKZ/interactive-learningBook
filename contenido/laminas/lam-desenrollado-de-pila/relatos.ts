@@ -29,7 +29,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Más arriba ya no hay a quién preguntar',
         parrafos: [
-          '[Una excepción que no encaja](caso:sin-nadie-que-la-atienda) en este `catch` ha llegado al final, y el programa se para. Muchos programas ponen además un `catch (...)`, que vale para cualquiera y hace que la pila se recoja siempre. A cambio se pierde una pista, porque si nadie la atiende un depurador enseña todavía `mover`, `paso` y `main`, y se ve desde dónde se lanzó, mientras que con ese `catch`, cuando llega el depurador, solo queda `main`.',
+          '[Una excepción que no encaja](caso:sin-nadie-que-la-atienda) en este `catch` ha llegado al final, y el programa se para. Muchos programas ponen además un `catch (...)`, que vale para cualquiera y hace que la pila se recoja siempre. A cambio se pierde una pista, porque si nadie la atiende un depurador enseña todavía `mover`, `paso` y `main`, y se ve desde dónde se lanzó, mientras que dentro de ese `catch` ya solo queda `main`.',
         ],
       },
       {
@@ -135,7 +135,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Llama a [`mover`](mover), espera a que vuelva y construye `resumen`. En su código no hay ni una palabra de excepciones, y así es la mayoría de las funciones de un programa. Esta vez `mover` no vuelve, y a `paso` [la abandonan](caso:sube-la-excepcion) por la mitad.',
+          'Llama a [`mover`](mover), espera a que vuelva y construye `resumen`. En su código no hay ni una palabra de excepciones, pero esta vez `mover` no vuelve, y a `paso` [la abandonan](caso:sube-la-excepcion) por la mitad.',
         ],
       },
       {
@@ -151,9 +151,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Puede quedársela o dejarla seguir',
+        titulo: 'Con un `try` suyo decide si la excepción pasa',
         parrafos: [
-          'Con un `try` suyo, `paso` puede [atenderla](caso:atender-en-medio), y entonces `main` no se entera de que algo haya fallado. Si dentro de ese `catch` escribe `throw;`, [la excepción continúa](caso:relanzar) cuando `paso` ha hecho lo que tuviera que hacer, como quitar un dato que se había quedado a medias. Atenderla y soltarla sin haber hecho nada es como no haber escrito el `try`, y las Core Guidelines lo ponen de ejemplo de lo que no hay que hacer.{guias E.17}',
+          'Puede [atenderla](caso:atender-en-medio), y entonces `main` no se entera de que algo haya fallado. Si dentro de su `catch` escribe `throw;`, [la excepción continúa](caso:relanzar) cuando `paso` ha hecho lo que tuviera que hacer, como quitar un dato que se había quedado a medias. Atenderla y soltarla sin haber hecho nada es como no haber escrito el `try`, y las Core Guidelines lo ponen de ejemplo de lo que no hay que hacer.{guias E.17}',
         ],
       },
       {
@@ -169,7 +169,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Estaba viva cuando `paso` llamó a `mover`, así que se destruye al pasar la excepción, la segunda, detrás de [`fuerza`](mover/fuerza). Aquí solo escribe una línea. Si guardara un archivo abierto o un cerrojo echado los soltaría en este momento, sin que `paso` lo haya pedido en ninguna parte.',
+          'Estaba viva cuando `paso` llamó a `mover`, así que se destruye al pasar la excepción, la segunda, detrás de [`fuerza`](mover/fuerza). Aquí solo escribe una línea. Si guardara un archivo abierto o un cerrojo echado, los soltaría en este momento, sin que `paso` lo haya pedido en ninguna parte.',
         ],
       },
       {
@@ -182,7 +182,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Con dos excepciones a la vez no se sabe cuál seguir',
         parrafos: [
           'Cerrar un archivo puede fallar, y lo primero que se le ocurre a uno es lanzar desde el destructor. [Si ya estaba subiendo otra](caso:un-destructor-que-lanza), ahora hay dos. Koenig y Stroustrup no encontraron ninguna regla general para elegir entre la de antes y la nueva, y decidieron que el programa acabara.{koenig §5.2, p. 11}',
-          'Hoy un destructor que lanza lo para también cuando no hay ninguna otra, porque es `noexcept` mientras no se le escriba lo contrario.{cpp23 §14.5, párr. 8, p. 458} Al de este caso hubo que ponerle `noexcept(false)`.',
+          'Hoy un destructor que lanza para el programa también cuando no hay ninguna otra, porque es `noexcept` mientras no se le escriba lo contrario.{cpp23 §14.5, párr. 8, p. 458} Al de este caso hubo que ponerle `noexcept(false)`.',
         ],
       },
       {
@@ -300,7 +300,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sale caro, y está pensado para usarse poco',
         parrafos: [
-          'En una cadena de dieciséis llamadas, llevar un error hasta arriba con códigos cuesta 217 instrucciones, y con una excepción, 50\u202F873. Cuando no falla nada pasa lo contrario, porque con los códigos hay que mirar en cada nivel y con la excepción no se mira en ninguno. Quienes las diseñaron contaban con que se lanzaran muy pocas, y no querían que sirvieran como otra manera de [volver](caso:con-return).{koenig §1, p. 1}',
+          'En una cadena de dieciséis llamadas, medida con GCC, llevar un error hasta arriba con códigos cuesta 217 instrucciones, y con una excepción, 50\u202F873. Cuando no falla nada pasa lo contrario, porque con los códigos hay que mirar en cada nivel y con la excepción no se mira en ninguno. Quienes las diseñaron contaban con que se lanzaran muy pocas, y no querían que sirvieran como otra manera de [volver](caso:con-return).{koenig §1, p. 1}',
         ],
       },
     ],
@@ -350,7 +350,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se puede lanzar aunque no quede memoria',
         parrafos: [
-          'Si no le dan los bytes que pide, la biblioteca los saca de una reserva que tenía guardada para eso.{abi §3.3.1} Sin ella no se podría lanzar `std::bad_alloc`, que es la excepción que dice que la memoria se ha acabado.',
+          'Si no le dan los bytes que pide, la biblioteca los saca de una reserva que tenía guardada para eso.{abi §3.3.1} Está sobre todo para `std::bad_alloc`, que avisa de que la memoria se ha acabado y tiene que poder salir justo entonces.{abi §2.4.2}',
         ],
       },
       {
@@ -390,7 +390,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si hay varios, se queda con ella el primero que valga',
         parrafos: [
-          'Se prueban en el orden en que están escritos.{cpp23 §14.4, párr. 4, p. 456} De `std::exception` derivan todas las de la biblioteca, así que su `catch` tiene que ir detrás de los demás. Puesto delante se quedaría con todas, y los de debajo no se ejecutarían nunca, y de eso sí avisan GCC y Clang.',
+          'Se prueban en el orden en que están escritos.{cpp23 §14.4, párr. 4, p. 456} De `std::exception` derivan todas las de la biblioteca, así que su `catch` tiene que ir detrás de los demás. Puesto delante se quedaría con todas y los de debajo no se ejecutarían nunca. De eso sí avisan GCC y Clang.',
         ],
       },
       {

@@ -29,19 +29,6 @@ Bote operator+(Bote& a, Bote& b) {
 template <typename T>
 #if defined NADA
 concept Sumable = true;
-#elif defined CONVERTIBLE
-concept Sumable = requires(T a, T b) {
-    { a + b } -> std::convertible_to<T>;
-};
-#elif defined FIJOS
-concept Sumable = requires(T const& a, T const& b) {
-    { a + b } -> std::same_as<T>;
-};
-#elif defined CREAR
-concept Sumable = requires(T a, T b) {
-    { a + b } -> std::same_as<T>;
-    T{};
-};
 #else
 concept Sumable = requires(T a, T b) {
     { a + b } -> std::same_as<T>;

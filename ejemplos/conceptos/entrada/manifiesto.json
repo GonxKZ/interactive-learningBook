@@ -1,10 +1,9 @@
 {
   "id": "conceptos/entrada",
-  "titulo": "La misma total, con siete tipos y seis condiciones",
+  "titulo": "La misma total con siete tipos, con concepto y sin él",
   "determinista": true,
   "archivos": [
-    "situaciones.cpp",
-    "tabla.cpp"
+    "situaciones.cpp"
   ],
   "pasos": [
     {
@@ -103,28 +102,6 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "no matching function for call to"
-      }
-    },
-    {
-      "id": "cortos-convertible",
-      "titulo": "Los mismos short, si basta con que la suma se pueda convertir, con GCC",
-      "orden": "g++ -std=c++23 -Wall -Wextra -DCORTOS -DCONVERTIBLE situaciones.cpp -o situaciones && ./situaciones",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "37"
-        }
-      }
-    },
-    {
-      "id": "cortos-convertible-clang",
-      "titulo": "Los mismos short, si basta con que la suma se pueda convertir, con Clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -DCORTOS -DCONVERTIBLE situaciones.cpp -o situaciones && ./situaciones",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "37"
-        }
       }
     },
     {
@@ -248,24 +225,6 @@
       }
     },
     {
-      "id": "medidas-crear",
-      "titulo": "Las mismas medidas, si el concepto pide también T{}, con GCC",
-      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEDIDAS -DCREAR situaciones.cpp",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "no matching function for call to"
-      }
-    },
-    {
-      "id": "medidas-crear-clang",
-      "titulo": "Las mismas medidas, si el concepto pide también T{}, con Clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEDIDAS -DCREAR situaciones.cpp",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "no matching function for call to"
-      }
-    },
-    {
       "id": "botes",
       "titulo": "Botes, que se vacían al sumarlos, con GCC",
       "orden": "g++ -std=c++23 -Wall -Wextra -c -DBOTES situaciones.cpp",
@@ -281,46 +240,6 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "invalid operands to binary expression"
-      }
-    },
-    {
-      "id": "botes-fijos",
-      "titulo": "Los mismos botes, preguntando con T const&, con GCC",
-      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBOTES -DFIJOS situaciones.cpp",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "no matching function for call to"
-      }
-    },
-    {
-      "id": "botes-fijos-clang",
-      "titulo": "Los mismos botes, preguntando con T const&, con Clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBOTES -DFIJOS situaciones.cpp",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "no matching function for call to"
-      }
-    },
-    {
-      "id": "tabla",
-      "titulo": "Lo que contesta cada pregunta con cada tipo, con GCC",
-      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "Bote   true   true   false  true"
-        }
-      }
-    },
-    {
-      "id": "tabla-clang",
-      "titulo": "Lo que contesta cada pregunta con cada tipo, con Clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "Bote   true   true   false  true"
-        }
       }
     }
   ]

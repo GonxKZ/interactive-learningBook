@@ -22,6 +22,18 @@ Bote operator+(Bote& a, Bote& b) {
     return {std::exchange(a.litros, 0) + std::exchange(b.litros, 0)};
 }
 
+struct Jarra {
+    int litros;
+};
+Jarra operator+(Jarra& a, Jarra const& b) {
+    return {std::exchange(a.litros, 0) + b.litros};
+}
+
+struct Bono {
+    int const euros = 0;
+};
+Bono operator+(Bono const& a, Bono const& b) { return {a.euros + b.euros}; }
+
 template <typename T>
 concept ElMismo = requires(T a, T b) {
     { a + b } -> std::same_as<T>;
@@ -31,7 +43,11 @@ concept Convertible = requires(T a, T b) {
     { a + b } -> std::convertible_to<T>;
 };
 template <typename T>
-concept Fijos = requires(T const& a, T const& b) {
+concept ComoElCuerpo = requires(T a, T const& b) {
+    { a + b } -> std::same_as<T>;
+};
+template <typename T>
+concept LosDosFijos = requires(T const& a, T const& b) {
     { a + b } -> std::same_as<T>;
 };
 template <typename T>
@@ -39,10 +55,16 @@ concept Crear = requires(T a, T b) {
     { a + b } -> std::same_as<T>;
     T{};
 };
+template <typename T>
+concept LasTres = requires(T a, T const& b) {
+    { a + b } -> std::convertible_to<T>;
+    T{};
+};
 
 template <typename T>
 void fila(char const* nombre) {
-    std::println("{:7}{:7}{:7}{:7}{:7}", nombre, ElMismo<T>, Convertible<T>, Fijos<T>, Crear<T>);
+    std::println("{:7}{:7}{:7}{:7}{:7}{:7}{:7}", nombre, ElMismo<T>, Convertible<T>,
+                 ComoElCuerpo<T>, LosDosFijos<T>, Crear<T>, LasTres<T>);
 }
 
 int main() {
@@ -53,4 +75,6 @@ int main() {
     fila<Compra>("Compra");
     fila<Medida>("Medida");
     fila<Bote>("Bote");
+    fila<Jarra>("Jarra");
+    fila<Bono>("Bono");
 }

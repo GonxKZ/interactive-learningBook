@@ -208,7 +208,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Cuatro marcas, cuatro turnos',
+        titulo: 'Qué se puede hacer en cada marca',
         parrafos: [
           'En el 0 [se abre](caso:era-un-uno). A los 13,75 se puede leer lo que hay en el [amplificador](amplificador), y a los 35 el [vaso](vaso) está repuesto y se puede cerrar. A los 48,75 los cables vuelven a estar a la mitad y [se puede abrir otra](caso:preparar-la-siguiente).',
         ],

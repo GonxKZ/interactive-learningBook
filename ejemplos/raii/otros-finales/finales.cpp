@@ -33,7 +33,7 @@ void mover(double masa) {
 
 void paso() {
     Aviso rejilla{"rejilla"};
-    mover(caso == "un-constructor-que-lanza" ? 2 : 0);
+    mover(caso == "sin-excepcion" || caso == "un-constructor-que-lanza" ? 2 : 0);
     Aviso resumen{"resumen"};
 }
 

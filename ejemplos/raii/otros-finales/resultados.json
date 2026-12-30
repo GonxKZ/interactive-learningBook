@@ -1,16 +1,16 @@
 {
   "id": "raii/otros-finales",
-  "huella": "d9d40fdc4a3a289dfcbc7e9bcec1f6660355678b716eb896b93e1473a4b4e63c",
+  "huella": "cb19c2d75e60bb1609b91ddf9f31dbc1045eee57ae41236a8d15630481017c1b",
   "huellas": {
-    "manifiesto": "5fbbf9272097fa96b8a2b1b01322fbf3e3e6da0ed08b52142ba7ebd5528230d7",
+    "manifiesto": "da6a6991456203f8f49442246b5f4d1a917e963b3b61a130b9aa324b8bd0fc1b",
     "archivos": [
       {
         "nombre": "finales.cpp",
-        "huella": "0fe5680420806cabf7ad78994ecb442257ce0ade13aad618cf5050aa3b949160"
+        "huella": "d9039d6b84435dbf42c58b519d8daf97299ea5ad76d93a9262a752e0cba780d9"
       }
     ]
   },
-  "ejecutado": "2026-12-30T09:32:53.299Z",
+  "ejecutado": "2026-12-30T09:39:19.549Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
@@ -18,8 +18,16 @@
   },
   "pasos": [
     {
+      "id": "sin-excepcion",
+      "orden": "g++ -std=c++23 -Wall -Wextra finales.cpp -o finales && ./finales sin-excepcion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace ventana\nnace simulación\nnace rejilla\nnace fuerza\nnace aceleración\nmuere aceleración\nmuere fuerza\nnace resumen\nmuere resumen\nmuere rejilla\nmuere simulación\nmuere ventana\n",
+      "errores": ""
+    },
+    {
       "id": "con-return",
-      "orden": "g++ -std=c++23 -Wall -Wextra finales.cpp -o finales && ./finales con-return",
+      "orden": "./finales con-return",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "nace ventana\nnace simulación\nnace rejilla\nnace fuerza\nmuere fuerza\nnace resumen\nmuere resumen\nmuere rejilla\nmuere simulación\nmuere ventana\n",

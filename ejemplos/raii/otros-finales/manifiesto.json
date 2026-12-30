@@ -1,14 +1,25 @@
 {
   "id": "raii/otros-finales",
-  "titulo": "El mismo programa, con otros nueve finales",
+  "titulo": "El mismo programa, con otros diez finales",
   "archivos": [
     "finales.cpp"
   ],
   "pasos": [
     {
+      "id": "sin-excepcion",
+      "titulo": "Con una masa que no es cero",
+      "orden": "g++ -std=c++23 -Wall -Wextra finales.cpp -o finales && ./finales sin-excepcion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nace aceleración"
+        }
+      }
+    },
+    {
       "id": "con-return",
       "titulo": "Con return en lugar de throw",
-      "orden": "g++ -std=c++23 -Wall -Wextra finales.cpp -o finales && ./finales con-return",
+      "orden": "./finales con-return",
       "espera": {
         "clase": "exito",
         "salida": {

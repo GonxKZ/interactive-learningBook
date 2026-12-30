@@ -123,7 +123,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un mensaje que ya no hacía falta',
         parrafos: [
-          'La red puede entregar tarde un mensaje. [Este trae siete entradas que b ya tiene](caso:llega-tarde), así que contesta que sí y no cambia nada, porque solo se borra cuando en una posición hay dos mandatos distintos.{raft figura 2, p. 4}',
+          'La red puede tardar en entregar un mensaje, y a b le puede llegar uno [con siete entradas que ya tiene](caso:llega-tarde). Contesta que sí y no cambia nada, porque solo se borra cuando en una posición hay dos mandatos distintos.{raft figura 2, p. 4}',
           'Es fácil programarlo mal. Si se corta el registro por donde acaba el mensaje, b tira la 12. Se la había confirmado al líder, y el líder puede haberle dicho ya a un cliente que está hecha.',
         ],
       },

@@ -106,7 +106,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Todas las búsquedas acaban igual',
         parrafos: [
-          'La última pregunta se la lleva el último nodo que hay antes de la clave. Como sabe cuál es su siguiente, puede asegurar que la clave cae entre los dos y que ese es el dueño{chord §4.3, p. 4}, así que el último salto se da siempre con [la primera fila](dedos/uno) de una tabla.',
+          'La última pregunta se la lleva el nodo anterior a la clave. Como sabe cuál es su siguiente, puede asegurar que la clave cae entre los dos y que ese es el dueño{chord §4.3, p. 4}, así que el último salto se da siempre con [la primera fila](dedos/uno) de una tabla.',
         ],
       },
     ],

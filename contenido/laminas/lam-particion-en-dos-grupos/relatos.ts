@@ -83,9 +83,10 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Con un reloj tampoco',
+        titulo: 'Con un reloj se gana algo',
         parrafos: [
-          'Las máquinas podrían medir cuánto llevan sin oír al norte y sospechar que hay un corte, pero seguirían sin saber si alguien ha escrito. Los autores suponen relojes en todas y vuelven a demostrarlo.{cap teorema 2, p. 7}',
+          'En la demostración, el sur no puede medir el tiempo. Si tuviera un reloj y supiera lo que tarda como mucho un mensaje, podría preguntar al norte y esperar lo que duran la ida, la respuesta y la vuelta. Con 50 milisegundos por viaje y 10 para responder son 110. Si pasa ese rato y no ha llegado nada es que se ha perdido algún mensaje, y entonces contesta con lo que tiene.{cap §4.3, p. 8}',
+          'Así acierta siempre que la red no pierda nada, y [sin reloj ni eso se podía](sur/copia). En un corte dirá 0 igual que antes, porque el reloj no le cuenta si alguien ha escrito.{cap teorema 2, p. 7}',
         ],
       },
     ],
@@ -102,13 +103,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Contestar o callarse',
         parrafos: [
           'Si [contesta con lo que tiene](caso:contestar), Bea leerá un 0 que ya es viejo. Si [no dice nada](caso:callarse) hasta que consiga hablar con el norte, Bea esperará lo que dure el corte.',
-          'Las dos cosas están bien en algún sitio. Para enseñar cuántas visitas tiene una página sirve un número de hace un rato, y para decidir si queda dinero en una cuenta es mejor esperar.',
+          'Las dos cosas están bien en algún sitio. Para enseñar cuántas visitas tiene una página sirve un número de hace un rato. Para decir si un nombre de usuario está libre es mejor callarse, porque durante el corte se lo podrían quedar dos personas, una en cada lado.',
         ],
       },
       {
         titulo: 'Un aviso perdido y uno que tarda',
         parrafos: [
-          'Desde aquí [se ven igual](caso:solo-tarda). Por eso tampoco se puede hacer un sistema que conteste siempre y que acierte al menos los días en que la red no pierde nada, porque tendría que saber qué día es, y no hay manera.{cap corolario 1.1, p. 5}',
+          'Desde aquí [se ven igual](caso:solo-tarda). Por eso, si no hay relojes, tampoco se puede hacer un sistema que conteste siempre y que acierte al menos los días en que la red no pierde nada, porque tendría que saber qué día es, y no hay manera.{cap corolario 1.1, p. 5} [Con uno](sur) sí se puede.',
         ],
       },
       {

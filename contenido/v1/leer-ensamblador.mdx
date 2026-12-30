@@ -264,11 +264,11 @@ Las letras son las iniciales de *less* y *greater* para los números con signo, 
   </Respuesta>
 </Predice>
 
-Al salto no le llega ninguno de los dos números. En `jg` va escrito a dónde hay que ir y nada más, y lo único que pasa de la comparación a él son las banderas. Queda por ver de dónde sale cada una, y cómo una misma resta puede servir para contestar que sí y que no. Con 64 columnas sería largo, y en la lámina se hace con ocho. `cmpb` compara los últimos bytes de los mismos registros, `dil` y `sil`, y se empieza por el mismo −1 y el mismo 1. Mientras la recorres, busca en qué momento queda decidido que en `dil` hay un −1 y no un 255.
+En `jg` no va escrito ningún número, solo el sitio al que hay que ir. Contesta fiándose de las banderas, y falta por ver de dónde sale cada una y cómo una misma resta puede servir para decir que sí y que no. Con 64 columnas sería largo, y en la lámina se hace con ocho. `cmpb` compara los últimos bytes de los mismos registros, `dil` y `sil`, y se empieza por el mismo −1 y el mismo 1. Mientras la recorres, busca en qué momento queda decidido que en `dil` hay un −1 y no un 255.
 
 <Lamina id="lam-banderas-y-saltos" />
 
-Lo decide la letra del salto, cuando la resta ya está hecha. Antes de seguir, prueba con una función que contesta a una pregunta en vez de elegir un camino.
+Es un −1 porque `jg` lo trata como tal, y a esas alturas la resta ya está hecha. Con un `ja` habría sido un 255. Prueba ahora con una función que no elige ningún camino, solo contesta con un 1 o con un 0.
 
 <Predice id="donde-va-el-cero" pregunta="GCC traduce `return a > b;`, con dos `int`, por tres instrucciones y un `ret`. `cmpl` compara, `setg` escribe un 1 o un 0 en `al`, que es solo el último byte de `eax`, y `xorl %eax, %eax` pone a cero los cuatro. ¿En qué orden van?">
   <Opcion>`cmpl`, `xorl` y `setg`</Opcion>

@@ -23,8 +23,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El salto de este programa, `jg destino`, lleva escrito a dónde hay que ir y nada más. No nombra ningún número, y aun así salta solo cuando el primero es mayor que el segundo, porque la instrucción de delante le ha dejado dicho cómo ha ido la comparación en [cuatro bits](banderas), que son lo único que pasa de una a otra.',
-          'La función contesta en `eax`, con un 1 si `dil` es mayor que `sil` y con un 0 si no lo es. En C sería `return a > b;`, con `a` y `b` de un byte. [Un −1 y un 1](caso:con-signo) son buenos para empezar, porque la respuesta cambia si se leen [sin signo](caso:sin-signo).',
+          'Es una función que contesta si un número es mayor que otro. Los dos son de un byte y le llegan en `dil` y en `sil`, y la respuesta, un 1 o un 0, se queda en `eax`. En C sería `return a > b;`.',
+          'La comparación la hace `cmpb`, y `jg`, que es quien decide, no nombra ninguno de los dos números. De una instrucción a la otra pasan solo [cuatro bits](banderas). [Un −1 y un 1](caso:con-signo) son buenos para empezar, porque la respuesta cambia si se leen [sin signo](caso:sin-signo).',
         ],
       },
       {
@@ -160,7 +160,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Al salto no le llegan ni los números ni el resultado. Le llegan estos cuatro bits, que están en un registro aparte y dicen cómo ha salido la última cuenta. Los que valen 1 están izados.',
+          'Todo lo que el salto va a saber de los dos números cabe en estos cuatro bits, que están en un registro aparte y dicen cómo ha salido la última cuenta. Los que valen 1 están izados.',
           '[CF](cf) dice si se ha quedado algo a deber; [OF](of), si con signo no cabía; [SF](sf), si el resultado empieza por un 1, y [ZF](zf), si no tiene ninguno. Para saber cuál de los dos números es mayor hay que juntar dos, o tres si llevan signo.',
         ],
       },
@@ -315,7 +315,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Cada renglón es una instrucción que puede saltar o no. Lo que pide está debajo de [la bandera](banderas) a la que se lo pide, y se enciende si se cumple. Cuando se enciende todo el renglón, salta.',
-          'Los dos miran la misma resta. Para un −1 y un 1, `jg` [contesta que no](caso:con-signo) y `ja` [contesta que sí](caso:sin-signo), y aciertan los dos. Al primero se le pregunta por números con signo, y al otro, por números que no lo llevan.',
+          '`jg` y `ja` miran la misma resta. Para un −1 y un 1, el primero [contesta que no](caso:con-signo) y el segundo [contesta que sí](caso:sin-signo), y aciertan los dos, porque a uno se le pregunta por números con signo y al otro, por números que no lo llevan.',
         ],
       },
       {
@@ -384,7 +384,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El mismo salto en Arm',
         parrafos: [
-          'En AArch64 es `b.hi`, de *higher*, y [con los mismos números](caso:en-arm) salta o no salta igual que este. En RISC-V no hay nada que se les parezca, porque no hay banderas que mirar, y lo que se usa es [un salto que compara](blt).',
+          'En AArch64 es `b.hi`, de *higher*, y [con los mismos números](caso:en-arm) salta o no salta igual que este. RISC-V no tiene banderas que mirar, y para los números sin signo usa `bltu`, [un salto que los compara él mismo](blt).',
         ],
       },
     ],

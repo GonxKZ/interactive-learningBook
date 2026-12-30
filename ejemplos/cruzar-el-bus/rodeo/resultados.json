@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/rodeo",
+  "huella": "e2790a93d961aee83e6cb93502690473b8e3df20c5254fa51b73f2995d2a77ae",
+  "huellas": {
+    "manifiesto": "6fd99df4f80fb7541f9d6b5b692bc89a94841af77aa71f4b09099ff33b030b67",
+    "archivos": [
+      {
+        "nombre": "rodeo.cu",
+        "huella": "cbdda821aab2325b3e8931837567c82801bd4519e37d1e0712239cd9a90b50f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:58:17.821Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 76.62
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 rodeo.cu -o rodeo && ./rodeo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primera mitad, de malloc a la fijada     44.4 ms\nsegunda mitad, de la fijada a la GPU     20.9 ms\npor turnos, con un trozo de 1 MiB        63.9 ms\na la vez, con dos trozos de 1 MiB        44.3 ms\ncudaMemcpy desde malloc                  41.7 ms\n",
+      "errores": ""
+    }
+  ]
+}

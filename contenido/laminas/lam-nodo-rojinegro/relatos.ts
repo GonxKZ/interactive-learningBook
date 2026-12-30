@@ -83,7 +83,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que se paga por poder subir',
         parrafos: [
-          'Guardar el padre son ocho bytes en cada nodo y una cosa más que escribir en [cada giro](caso:meter-la-5). También impide que dos árboles compartan una rama, porque aquí solo cabe uno.',
+          'Guardar el padre son ocho bytes en cada nodo y una cosa más que escribir en [cada giro](caso:meter-la-5). También impide que dos árboles compartan una rama, porque aquí solo cabe un padre.',
         ],
       },
     ],

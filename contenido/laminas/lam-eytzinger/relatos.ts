@@ -50,7 +50,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En el otro array va la primera',
         parrafos: [
-          'Allí el 16 está en [la casilla 1](pisos/uno), y a su lado se ponen [las que más se usan después de él](caso:colocar).',
+          'En el array por pisos, el 16 está en [la casilla 1](pisos/uno), y a su lado se ponen [las que más se usan después de él](caso:colocar).',
         ],
       },
     ],
@@ -85,7 +85,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una más lo descoloca',
         parrafos: [
-          'Prueba a [meter el 22](caso:meter-una) cuando hay diez, que es mayor que todas ellas. En el array ordenado iría al final y no molestaría a nadie, y aquí cuatro de las diez cambian de casilla. En general hay que volver a colocarlas desde el principio.{slotin «Construction»}',
+          'Con diez claves dentro, prueba a [meter el 22](caso:meter-una), que es mayor que todas. En el array ordenado iría al final y no molestaría a nadie, y aquí cuatro de las diez cambian de casilla. En general hay que volver a colocarlas desde el principio.{slotin «Construction»}',
         ],
       },
     ],

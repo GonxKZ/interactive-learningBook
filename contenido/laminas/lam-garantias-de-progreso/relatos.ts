@@ -138,7 +138,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se paga aunque nadie lo necesite',
         parrafos: [
-          'Hay que mirar los apuntes de los demás en cada operación, también cuando no hay nadie esperando.{h03 p. 2} Con [la caja anterior](cualquiera/sin-obstruccion/sin-cerrojos) suele ser suficiente, siempre que quedarse sin acabar sea allí algo que podría pasar y que en la práctica no pasa.{h03 p. 1} Esta se deja para cuando hay un plazo que cumplir, como en un programa que toca música.',
+          'Hay que mirar los apuntes de los demás en cada operación, también cuando no hay nadie esperando.{h03 p. 2} Con [la caja anterior](cualquiera/sin-obstruccion/sin-cerrojos) suele ser suficiente, siempre que en la práctica nadie se quede sin acabar.{h03 p. 1} Esta se deja para cuando hay un plazo que cumplir, como en un programa que toca música.',
         ],
       },
       {

@@ -52,7 +52,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cualquier otro número tiene encima a uno que no es mayor que él, ese tiene encima a otro, y siguiendo se llega siempre a la casilla 0. El menor de todos no puede estar en ningún otro sitio, así que para saber cuál es basta con leer una casilla.',
+          'Cualquier número que no sea el 3 tiene encima a uno que no es mayor que él, ese tiene encima a otro, y siguiendo se llega siempre a la casilla 0. El menor de todos no puede estar en ningún otro sitio, así que para saber cuál es basta con leer una casilla.',
         ],
       },
       {

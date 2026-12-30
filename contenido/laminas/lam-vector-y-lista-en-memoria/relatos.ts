@@ -221,7 +221,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Qué hay dentro',
         parrafos: [
-          'En una casilla libre está lo que hubiera antes en esa memoria, y [se puede leer](caso:leer-una-casilla-libre) porque es del vector. Lo he probado también con AddressSanitizer, que vigila cada lectura, compilando con `-O1`, y se calla. Para él el trozo está pedido, y qué parte de él está en uso solo lo sabe [el vector](vector/fin).',
+          'En una casilla libre está lo que hubiera antes en esa memoria, y al [leer una](caso:leer-una-casilla-libre) no salta nada, porque la memoria es del vector. Lo he probado también con AddressSanitizer, que vigila cada lectura, compilando con `-O1`, y se calla. Para él el trozo está pedido, y qué parte de él está en uso solo lo sabe [el vector](vector/fin).',
         ],
       },
     ],

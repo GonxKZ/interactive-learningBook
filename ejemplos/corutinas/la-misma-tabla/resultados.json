@@ -1,8 +1,8 @@
 {
   "id": "corutinas/la-misma-tabla",
-  "huella": "d9e1969be9c22dd8f9d1d84274c404a355a2830fc9b488e59dade8146d00c040",
+  "huella": "f34bcf79584a405425fb8e5df9144aca2691eed7ace7fb96fdb08be6deb2ab01",
   "huellas": {
-    "manifiesto": "66c74d0086d68f6198dcb2f31ff82dc5fe679b63466bd992a0e735444b51a0b9",
+    "manifiesto": "cf27ccb0bdfc85b52f4cb67ee25333de71085ffcd17e5887b8a40b7db4b92591",
     "archivos": [
       {
         "nombre": "tabla.py",
@@ -10,11 +10,19 @@
       },
       {
         "nombre": "enlace.py",
-        "huella": "a3a031aa9e366823b37d03fbadd700908c0fdf01b40190e78f1496db6f2eb37d"
+        "huella": "56cc393cea8208dabceaf141d158d7feba3b2ca50b70bd70af88eda281ac49fb"
+      },
+      {
+        "nombre": "olvido.py",
+        "huella": "358f10037b96bbf1a5e963d73a8fc5d6319fa031037678589be2360ad91c9bad"
       },
       {
         "nombre": "soltarla.py",
-        "huella": "129efefd0aa15c90caee566836bd5d07de3cb65f6580492cc0bd0e7f5136a487"
+        "huella": "7b7dd1d72ac84dd22d634cf20a4014ce88e901f66c94230f9f41a96153554426"
+      },
+      {
+        "nombre": "sin_guardar.c",
+        "huella": "a656f8593b2b863e4a0daa1fec6458a478bdf62055f3eab3f3094d862b3e4518"
       },
       {
         "nombre": "corutina.h",
@@ -26,7 +34,11 @@
       },
       {
         "nombre": "registros.c",
-        "huella": "9202c4ba40193c286fc4a338487a03ce813d45be1654465efb26ffc431c73755"
+        "huella": "612cc8eec77aec631a1214d3c00f7520835d7083621d8e3d177fce9d036f1c3d"
+      },
+      {
+        "nombre": "borrador.c",
+        "huella": "86a9b9456ca6a7f1cf173dd1f2274345322d096850bfe4b00d827f455c89b482"
       },
       {
         "nombre": "soltarla.c",
@@ -34,11 +46,15 @@
       },
       {
         "nombre": "a_mano.c",
-        "huella": "7d293c99d29ea886fcd58023ac0f9dd4474a43dc46081a743bfae4de1e5acd78"
+        "huella": "d309460e2a8d73240e30fd716ffd4902dae74316546a35c3dc7bc36cf4352660"
       },
       {
         "nombre": "Tabla.java",
         "huella": "349ddee7c65e1bbda19e780208dec09f47caeb169e676b6f33191205a486b1e5"
+      },
+      {
+        "nombre": "Clavada.java",
+        "huella": "6b34aa090f23c9c621f3ebffa5c70f55748369423942eaa78e3e4588787cc8d2"
       },
       {
         "nombre": "tabla.cpp",
@@ -50,7 +66,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-30T14:16:41.395Z",
+  "ejecutado": "2026-12-30T15:14:44.747Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -64,6 +80,14 @@
   },
   "pasos": [
     {
+      "id": "sin-guardar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 sin_guardar.c -o sin_guardar && ./sin_guardar",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "cuenta para con un 2\nal seguir, i vale 7\n",
+      "errores": ""
+    },
+    {
       "id": "python",
       "orden": "python3 tabla.py",
       "codigoDeSalida": 0,
@@ -76,7 +100,23 @@
       "orden": "python3 enlace.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "cuenta corre, y detrás de ella están: cuenta, tabla, <module>\nparada, detrás de cuenta está: None\ny detrás de tabla: None\nsin yield from, tabla devuelve: None\n",
+      "salida": "para cuenta y detrás están: cuenta, tabla, main\npara tabla y detrás están: tabla, main\nparada, detrás de cuenta está: None\ny detrás de tabla: None\n",
+      "errores": ""
+    },
+    {
+      "id": "olvido",
+      "orden": "python3 olvido.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fila 0: cuenta está en la línea 3, sin empezar, y sus variables son {}\nfila 1: cuenta está en la línea 3, sin empezar, y sus variables son {}\ntabla devuelve: None\n",
+      "errores": ""
+    },
+    {
+      "id": "soltar-python",
+      "orden": "python3 soltarla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la suelto\n  cuenta se acaba, y todavía iba por el 2\n  tabla se acaba, y todavía iba por la fila 0\nya no queda nada\n",
       "errores": ""
     },
     {
@@ -92,7 +132,31 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 registros.c -o registros && ./registros",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "para con un 0, y en el sitio de %rbx hay un 1\npara con un 1, y en el sitio de %rbx hay un 2\npara con un 2, y en el sitio de %rbx hay un 3\n",
+      "salida": "para con un 0, y en el sitio de %rbx hay un 1\npara con un 1, y en el sitio de %rbx hay un 2\npara con un 2, y en el sitio de %rbx hay un 3\npara con un 0, y en el sitio de %rbx hay un 1\npara con un 1, y en el sitio de %rbx hay un 2\npara con un 2, y en el sitio de %rbx hay un 3\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador",
+      "orden": "gcc -std=gnu23 -O2 -S -fcf-protection=none -fno-asynchronous-unwind-tables -o - registros.c | sed -n '/^tabla:/,/jmp/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tabla:\n\tsubq\t$8, %rsp\n\tcall\tcuenta\n\taddq\t$8, %rsp\n\tjmp\tcuenta\n",
+      "errores": ""
+    },
+    {
+      "id": "borrador",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 borrador.c -o borrador && ./borrador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en su pila hay 1192 bytes\na mano, la cuenta sigue ocupando 8\n",
+      "errores": ""
+    },
+    {
+      "id": "soltar-c",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltarla.c -o soltarla && ./soltarla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la que ha acabado deja 0 peticiones sin devolver\nla que se ha tirado a medias deja 1\n",
       "errores": ""
     },
     {
@@ -100,7 +164,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O2 a_mano.c -o a_mano && ./a_mano",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "estado 1, fila 0, estado 1, i 0: 16 bytes\nestado 1, fila 0, estado 1, i 1: 16 bytes\nestado 1, fila 0, estado 1, i 2: 16 bytes\nestado 1, fila 1, estado 1, i 0: 16 bytes\nestado 1, fila 1, estado 1, i 1: 16 bytes\nestado 1, fila 1, estado 1, i 2: 16 bytes\nal acabar, estado 2\n",
+      "salida": "ocupa 16 bytes\nsin empezar: estado 0, fila 0, estado 0, i 0\npara: estado 1, fila 0, estado 1, i 0\npara: estado 1, fila 0, estado 1, i 1\npara: estado 1, fila 0, estado 1, i 2\npara: estado 1, fila 1, estado 1, i 0\npara: estado 1, fila 1, estado 1, i 1\npara: estado 1, fila 1, estado 1, i 2\nacabada: estado 2, fila 2, estado 2, i 3\nsi se la llama otra vez, contesta 0\n",
       "errores": ""
     },
     {
@@ -117,6 +181,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "compilada, la primera parada pide 200 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "clavada",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Clavada.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Clavada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no se ha parado: Pinned: NATIVE\n  onPinned\n  onPinned0\n  cuenta\n  <clinit>\n  tabla\n  run\n  main\n",
       "errores": ""
     },
     {
@@ -141,22 +213,6 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "cuenta ocupa 12 bytes, y tabla, que la lleva dentro, 24\nha parado 6 veces\n",
-      "errores": ""
-    },
-    {
-      "id": "soltar-c",
-      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltarla.c -o soltarla && ./soltarla",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "la que ha acabado deja 0 peticiones sin devolver\nla que se ha tirado a medias deja 1\n",
-      "errores": ""
-    },
-    {
-      "id": "soltar-python",
-      "orden": "python3 soltarla.py",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "la suelto\n  cuenta: se acaba, y todavía iba por el 1\nya no queda nada\n",
       "errores": ""
     }
   ]

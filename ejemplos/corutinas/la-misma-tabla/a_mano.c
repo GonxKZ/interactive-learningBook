@@ -34,9 +34,15 @@ int sigue_tabla(tabla *t) {
     return 0;
 }
 
+static void escribe(const char *cuando, const tabla *t) {
+    printf("%s: estado %d, fila %d, estado %d, i %d\n", cuando, t->estado, t->fila, t->columna.estado, t->columna.i);
+}
+
 int main(void) {
     tabla t = {0};
-    while (sigue_tabla(&t))
-        printf("estado %d, fila %d, estado %d, i %d: %zu bytes\n", t.estado, t.fila, t.columna.estado, t.columna.i, sizeof t);
-    printf("al acabar, estado %d\n", t.estado);
+    printf("ocupa %zu bytes\n", sizeof t);
+    escribe("sin empezar", &t);
+    while (sigue_tabla(&t)) escribe("para", &t);
+    escribe("acabada", &t);
+    printf("si se la llama otra vez, contesta %d\n", sigue_tabla(&t));
 }

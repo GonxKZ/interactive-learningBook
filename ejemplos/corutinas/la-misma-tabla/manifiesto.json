@@ -4,88 +4,205 @@
   "archivos": [
     "tabla.py",
     "enlace.py",
+    "olvido.py",
     "soltarla.py",
+    "sin_guardar.c",
     "corutina.h",
     "pila.c",
     "registros.c",
+    "borrador.c",
     "soltarla.c",
     "a_mano.c",
     "Tabla.java",
+    "Clavada.java",
     "tabla.cpp",
     "tabla.rs"
   ],
   "pasos": [
     {
+      "id": "sin-guardar",
+      "titulo": "Volver a `main` sin guardar los marcos en ninguna parte",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 sin_guardar.c -o sin_guardar && ./sin_guardar",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
       "id": "python",
       "titulo": "Lo que hay en los dos generadores en cada parada",
       "orden": "python3 tabla.py",
-      "espera": { "clase": "exito", "salida": { "contiene": "fila 1, i 2: dos objetos, de 208 y 200 bytes" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fila 1, i 2: dos objetos, de 208 y 200 bytes"
+        }
+      }
     },
     {
       "id": "enlace",
-      "titulo": "A quién vuelve un generador mientras corre y cuando está parado",
+      "titulo": "Quién para, y a quién vuelve cada uno",
       "orden": "python3 enlace.py",
-      "espera": { "clase": "exito", "salida": { "contiene": "parada, detrás de cuenta está: None" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "para cuenta y detrás están: cuenta, tabla, main\npara tabla y detrás están: tabla, main"
+        }
+      }
     },
     {
-      "id": "pila",
-      "titulo": "Lo que hay en su pila en cada parada, sin optimizar",
-      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 pila.c -o pila && ./pila",
-      "espera": { "clase": "exito", "salida": { "contiene": "En total, 184 bytes" } }
-    },
-    {
-      "id": "registros",
-      "titulo": "Optimizado, `i` está en un registro",
-      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 registros.c -o registros && ./registros",
-      "espera": { "clase": "exito", "salida": { "contiene": "para con un 2, y en el sitio de %rbx hay un 3" } }
-    },
-    {
-      "id": "a-mano",
-      "titulo": "Lo que hay en el `struct` en cada parada",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 a_mano.c -o a_mano && ./a_mano",
-      "espera": { "clase": "exito", "salida": { "contiene": "estado 1, fila 1, estado 1, i 2: 16 bytes" } }
-    },
-    {
-      "id": "java",
-      "titulo": "Los marcos que guarda Java en cada parada, sin compilar",
-      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Tabla.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED -Xint Tabla 5",
-      "espera": { "clase": "exito", "salida": { "contiene": "fila 0, i 0: ha pedido 816 bytes" } }
-    },
-    {
-      "id": "java-compilada",
-      "titulo": "Lo que pide cuando ya está compilada",
-      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Tabla.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED -Xbatch Tabla 100000",
-      "espera": { "clase": "exito", "salida": { "contiene": "la primera parada pide 200 bytes" } }
-    },
-    {
-      "id": "gcc",
-      "titulo": "Los marcos que pide GCC en C++",
-      "orden": "g++ -std=c++23 -O2 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
-      "espera": { "clase": "exito", "salida": { "contiene": "un marco de 48 bytes\nun marco de 40 bytes" } }
-    },
-    {
-      "id": "clang",
-      "titulo": "Y los de Clang, sin optimizar",
-      "orden": "clang++ -std=c++23 -O0 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
-      "espera": { "clase": "exito", "salida": { "contiene": "un marco de 40 bytes\nun marco de 32 bytes" } }
-    },
-    {
-      "id": "rust",
-      "titulo": "En Rust, una dentro de otra",
-      "orden": "rustc --edition 2024 -O tabla.rs && ./tabla",
-      "espera": { "clase": "exito", "salida": { "contiene": "que la lleva dentro, 24" } }
-    },
-    {
-      "id": "soltar-c",
-      "titulo": "Tirar la pila de una corutina de C que estaba a medias",
-      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltarla.c -o soltarla && ./soltarla",
-      "espera": { "clase": "exito", "salida": { "contiene": "tirado a medias deja 1" } }
+      "id": "olvido",
+      "titulo": "Lo que pasa si `tabla` se olvida del `yield from`",
+      "orden": "python3 olvido.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tabla devuelve: None"
+        }
+      }
     },
     {
       "id": "soltar-python",
       "titulo": "Soltar un generador que estaba a medias",
       "orden": "python3 soltarla.py",
-      "espera": { "clase": "exito", "salida": { "contiene": "todavía iba por el 1" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuenta se acaba, y todavía iba por el 2\n  tabla se acaba"
+        }
+      }
+    },
+    {
+      "id": "pila",
+      "titulo": "Lo que hay en su pila en cada parada, sin optimizar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 pila.c -o pila && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "En total, 184 bytes"
+        }
+      }
+    },
+    {
+      "id": "registros",
+      "titulo": "Optimizado, `i` está en un registro",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 registros.c -o registros && ./registros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "para con un 2, y en el sitio de %rbx hay un 3"
+        }
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "Lo que hace GCC con las dos vueltas de `tabla`",
+      "orden": "gcc -std=gnu23 -O2 -S -fcf-protection=none -fno-asynchronous-unwind-tables -o - registros.c | sed -n '/^tabla:/,/jmp/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call\tcuenta"
+        }
+      }
+    },
+    {
+      "id": "borrador",
+      "titulo": "Mil bytes que solo hacen falta antes de parar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 borrador.c -o borrador && ./borrador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en su pila hay 1192 bytes"
+        }
+      }
+    },
+    {
+      "id": "soltar-c",
+      "titulo": "Tirar la pila de una corutina de C que estaba a medias",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltarla.c -o soltarla && ./soltarla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tirado a medias deja 1"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Lo que hay en el `struct` al empezar, en cada parada y al acabar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 a_mano.c -o a_mano && ./a_mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "para: estado 1, fila 0, estado 1, i 2"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Los marcos que guarda Java en cada parada, sin compilar",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Tabla.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED -Xint Tabla 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fila 0, i 0: ha pedido 816 bytes"
+        }
+      }
+    },
+    {
+      "id": "java-compilada",
+      "titulo": "Lo que pide cuando ya está compilada",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Tabla.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED -Xbatch Tabla 100000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la primera parada pide 200 bytes"
+        }
+      }
+    },
+    {
+      "id": "clavada",
+      "titulo": "Con un marco que no es de Java entre los dos",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Clavada.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Clavada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no se ha parado: Pinned: NATIVE"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Los marcos que pide GCC en C++",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un marco de 48 bytes\nun marco de 40 bytes"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Y los de Clang, sin optimizar",
+      "orden": "clang++ -std=c++23 -O0 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un marco de 40 bytes\nun marco de 32 bytes"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust, una dentro de otra",
+      "orden": "rustc --edition 2024 -O tabla.rs && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "que la lleva dentro, 24"
+        }
+      }
     }
   ],
   "determinista": true

@@ -1,0 +1,70 @@
+{
+  "id": "que-es-un-tipo/distinto-cada-vez",
+  "huella": "df35f2f0148dcd1e9a4e3c45c9789ef68efe5682e2dd6fa938ac32abe894ab35",
+  "huellas": {
+    "manifiesto": "aae70409b4090d0b673414210c590573e029612b3c6dc7d990f628df01da40da",
+    "archivos": [
+      {
+        "nombre": "texto.c",
+        "huella": "7217824247a0b1079e9fbcc5b942301bd1a711bb5550626008f1a9a747a727c4"
+      },
+      {
+        "nombre": "quien-llama.c",
+        "huella": "22701ae5460216b7d7c8bd28851f48a1ff22005a06e739b4283e8d592e3393ea"
+      },
+      {
+        "nombre": "mitad-de-otro.c",
+        "huella": "851dab5deabe1587ce677b3d63eb9e57fcd46f4fd61fb55e7e488153e1dc96d5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T14:26:02.430Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 72.57
+  },
+  "pasos": [
+    {
+      "id": "texto",
+      "orden": "gcc -std=c23 -fpermissive -w texto.c -o texto && for vez in 1 2 3; do ./texto; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1590796292\n1368231940\n1213140996\n",
+      "errores": ""
+    },
+    {
+      "id": "otra-firma",
+      "orden": "gcc -std=c23 -Wall -Wextra quien-llama.c mitad-de-otro.c -o mitad && for vez in 1 2 3; do ./mitad; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.07286e-310\n3.43196e-310\n3.22787e-310\n",
+      "errores": ""
+    },
+    {
+      "id": "otra-firma-cpp",
+      "orden": "g++ -x c++ -std=c++23 quien-llama.c mitad-de-otro.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: in function `main':\nquien-llama.c:(.text+0x19): undefined reference to `mitad(int)'\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "otra-firma-nombres",
+      "orden": "g++ -x c++ -std=c++23 -c quien-llama.c mitad-de-otro.c && nm quien-llama.o mitad-de-otro.o | grep mitad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 U _Z5mitadi\nmitad-de-otro.o:\n0000000000000000 T _Z5mitadd\n",
+      "errores": ""
+    }
+  ]
+}

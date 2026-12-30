@@ -1,0 +1,304 @@
+{
+  "id": "que-es-un-tipo/edad",
+  "titulo": "Lo que se puede hacer con `int edad = 25;`",
+  "archivos": [
+    "guardada.cpp",
+    "partir.cpp",
+    "resto.cpp",
+    "el-mayor.cpp",
+    "sin-signo.cpp",
+    "texto.cpp",
+    "decimales.cpp",
+    "llaves.cpp",
+    "sin-cuerpo.cpp",
+    "llamada.cpp",
+    "resto-de-la-mitad.cpp",
+    "instrucciones.cpp",
+    "sin-nada-a-la-derecha.cpp",
+    "otra-edad.cpp",
+    "edad.py",
+    "escritos.cpp",
+    "errata.cpp",
+    "errata.py",
+    "sin-valor.cpp",
+    "de-antes.c"
+  ],
+  "pasos": [
+    {
+      "id": "guardada",
+      "titulo": "El mismo número, con otros tipos delante",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardada.cpp -o guardada && ./guardada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "double edad = 25;  00 00 00 00 00 00 39 40"
+        }
+      }
+    },
+    {
+      "id": "partir",
+      "titulo": "Partir 25 entre 2",
+      "orden": "g++ -std=c++23 -Wall -Wextra partir.cpp -o partir && ./partir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "edad / 2 da 12\nedad % 2 da 1\nedad / 2.0 da 12.5"
+        }
+      }
+    },
+    {
+      "id": "resto",
+      "titulo": "El resto de un `double`",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c resto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands"
+      }
+    },
+    {
+      "id": "el-mayor",
+      "titulo": "Uno más que el mayor",
+      "orden": "g++ -std=c++23 -Wall -Wextra el-mayor.cpp -o el-mayor && ./el-mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647 + 1 > 2147483647 da true"
+        }
+      }
+    },
+    {
+      "id": "el-mayor-clang",
+      "titulo": "Con Clang, sin optimizar",
+      "orden": "clang++ -std=c++23 -O0 el-mayor.cpp -o el-mayor && ./el-mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647 + 1 > 2147483647 da false"
+        }
+      }
+    },
+    {
+      "id": "el-mayor-vigilado",
+      "titulo": "Con alguien que vigile",
+      "orden": "g++ -std=c++23 -fsanitize=undefined -fno-sanitize-recover=undefined el-mayor.cpp -o el-mayor && ./el-mayor",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "signed integer overflow"
+      }
+    },
+    {
+      "id": "sin-signo",
+      "titulo": "Los mismos cuatro bytes, con signo y sin él",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-signo.cpp -o sin-signo && ./sin-signo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "unsigned, 4294967295 < 1 da false"
+        }
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "Un texto en un `int`",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion"
+      }
+    },
+    {
+      "id": "texto-clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incompatible type"
+      }
+    },
+    {
+      "id": "decimales",
+      "titulo": "Un 25,9 en un `int`",
+      "orden": "g++ -std=c++23 -Wall -Wextra decimales.cpp -o decimales && ./decimales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "edad = 25.9 guarda 25\nmitad(25.9) da 12.5"
+        }
+      }
+    },
+    {
+      "id": "decimales-clang",
+      "titulo": "Clang avisa",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c decimales.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "changes value from 25.9 to 25"
+      }
+    },
+    {
+      "id": "decimales-avisando",
+      "titulo": "GCC, si se le pide",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -c decimales.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "changes value from"
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Un 25,9 entre llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "narrowing conversion"
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot be narrowed"
+      }
+    },
+    {
+      "id": "sin-cuerpo",
+      "titulo": "Una función que no está en ninguna parte",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-cuerpo.cpp -o sin-cuerpo && ./sin-cuerpo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sizeof(mitad(edad)) da 8"
+        }
+      }
+    },
+    {
+      "id": "llamada",
+      "titulo": "La función, llamada de verdad",
+      "orden": "g++ -std=c++23 -Wall -Wextra llamada.cpp -o llamada && ./llamada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mitad(edad) da 12.5"
+        }
+      }
+    },
+    {
+      "id": "resto-de-la-mitad",
+      "titulo": "El resto de lo que devuelve",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c resto-de-la-mitad.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands"
+      }
+    },
+    {
+      "id": "instrucciones",
+      "titulo": "Lo que escribe el compilador",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -o - instrucciones.cpp | grep -vE '^\\s+\\.|^\\.L'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cvttsd2si"
+        }
+      }
+    },
+    {
+      "id": "sin-nada-a-la-derecha",
+      "titulo": "`auto` sin valor",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-nada-a-la-derecha.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has no initializer"
+      }
+    },
+    {
+      "id": "otra-edad",
+      "titulo": "Dos variables con el mismo nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra otra-edad.cpp -o otra-edad && ./otra-edad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dentro, veinticinco\nfuera, 25"
+        }
+      }
+    },
+    {
+      "id": "en-python",
+      "titulo": "En Python",
+      "orden": "python3 edad.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "str 52 bytes"
+        }
+      }
+    },
+    {
+      "id": "escritos",
+      "titulo": "Lo que vale cada cosa escrita",
+      "orden": "g++ -std=c++23 -Wall -Wextra escritos.cpp -o escritos && ./escritos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::stoi(\"25\") da 25"
+        }
+      }
+    },
+    {
+      "id": "errata",
+      "titulo": "Un nombre mal escrito",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c errata.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "did you mean"
+      }
+    },
+    {
+      "id": "errata-en-python",
+      "titulo": "El mismo nombre mal escrito, en Python",
+      "orden": "python3 errata.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "25"
+        }
+      }
+    },
+    {
+      "id": "sin-valor",
+      "titulo": "Una variable sin valor",
+      "orden": "g++ -std=c++23 -O0 sin-valor.cpp -o sin-valor && ./sin-valor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1234"
+        }
+      }
+    },
+    {
+      "id": "sin-valor-avisando",
+      "titulo": "Los dos avisan si se les pide",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-valor.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "uninitialized"
+      }
+    },
+    {
+      "id": "de-antes",
+      "titulo": "Una declaración de las de antes",
+      "orden": "gcc -std=c17 -Wall -Wextra -c de-antes.c && echo compila sin avisos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila sin avisos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,316 @@
+{
+  "id": "que-es-un-tipo/edad",
+  "huella": "aeb0224fa826c9d1c1ab05af50d53c46f2724cb6ea7d0229114426cb53dda49d",
+  "huellas": {
+    "manifiesto": "7969b167c6e6fd7332a090ff3d423c3dee3b263eb2dde96018a12ef3156bf548",
+    "archivos": [
+      {
+        "nombre": "guardada.cpp",
+        "huella": "67e197cf8d0820b75c3036b0259d1cdb78666596e72617e745af2b8e0af9636d"
+      },
+      {
+        "nombre": "partir.cpp",
+        "huella": "7218acd8c62047777530e5e1144070b8926820d4b26d6245fe91511af6956901"
+      },
+      {
+        "nombre": "resto.cpp",
+        "huella": "f990e8436b849c822164f10dcce4433fba76b70bf4407fe1fc8eaf4ccc33ea56"
+      },
+      {
+        "nombre": "el-mayor.cpp",
+        "huella": "80074c873c2547b2c362e5f7e53afe081599712f027e10e340de7c5d08448db8"
+      },
+      {
+        "nombre": "sin-signo.cpp",
+        "huella": "b9525f7b1a1debf43ccc294c21458e36bfc82c1c0126ea476a2f0870b894c2f4"
+      },
+      {
+        "nombre": "texto.cpp",
+        "huella": "09b11b9662e7e6cbc268661dbaba0abd61a1da3b6dfaf4c3536613755612719f"
+      },
+      {
+        "nombre": "decimales.cpp",
+        "huella": "4b6bee93cc014efbdde1eacda15520ae88ac460ec9941ce9852c13b5e709585e"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "87d7bf34fe141687c29211e447245ec7e35f8fcda77f8473afc991ffba2651a7"
+      },
+      {
+        "nombre": "sin-cuerpo.cpp",
+        "huella": "16133cf24a4e180350c9706dd2b635f8199b9d9ac5932a0106e00b8643b9ec30"
+      },
+      {
+        "nombre": "llamada.cpp",
+        "huella": "43df2419d84732c5c675e60a690bb954f627280fe9b87091db88f183cb5df706"
+      },
+      {
+        "nombre": "resto-de-la-mitad.cpp",
+        "huella": "0c67db85ebeebbb508d5cd003adf6a23da7d47f59742b6910f75874e30c26665"
+      },
+      {
+        "nombre": "instrucciones.cpp",
+        "huella": "2df5d814a31796f0c11a9d767fabe818e746100ebf466d0971708d98784d1564"
+      },
+      {
+        "nombre": "sin-nada-a-la-derecha.cpp",
+        "huella": "56c51fba311981edecce192c64b0b18f06129a6ec3e8aa50dcfd352fc68ebd70"
+      },
+      {
+        "nombre": "otra-edad.cpp",
+        "huella": "67ac8fe26dcd1b6170b43656c1e6e5063d0695f9e1167a0a355a1f3aab6478ec"
+      },
+      {
+        "nombre": "edad.py",
+        "huella": "8d9b857dd1447c133319dc0580b7fd2379d72d7333cd4c2177535c7b4e3b54ac"
+      },
+      {
+        "nombre": "escritos.cpp",
+        "huella": "dded37cea0a3a9405ca1f330bd3e0f884dc8c3229b9e263e1a699ad80a7fc321"
+      },
+      {
+        "nombre": "errata.cpp",
+        "huella": "b6100f5c95b1a99479c6d25ba02e60ff803f9add2d341977c8a147ecee7cb62b"
+      },
+      {
+        "nombre": "errata.py",
+        "huella": "c417bf9166de2d1be414aad16d8fef1e46932d169f7d6f01681b0f1a08ca6b4f"
+      },
+      {
+        "nombre": "sin-valor.cpp",
+        "huella": "f2bef9af67b44527276f065ac730b5a75ca5e50569920913b16715549ace7fbf"
+      },
+      {
+        "nombre": "de-antes.c",
+        "huella": "3b1f7503b2db56f4ac0d29875e78608183b9a1a4ded7a26c69715a99f3d6c8fc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T14:35:57.193Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "guardada",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardada.cpp -o guardada && ./guardada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int edad = 25;  19 00 00 00\nshort edad = 25;  19 00\nchar edad = 25;  19\ndouble edad = 25;  00 00 00 00 00 00 39 40\nfloat edad = 25;  00 00 c8 41\nauto edad = 25;  19 00 00 00\nauto altura = 1.75;  00 00 00 00 00 00 fc 3f\nint edad = 1000;  e8 03 00 00\nint edad = 2147483647;  ff ff ff 7f\nint edad = -1;  ff ff ff ff\nunsigned edad = -1;  ff ff ff ff\n",
+      "errores": ""
+    },
+    {
+      "id": "partir",
+      "orden": "g++ -std=c++23 -Wall -Wextra partir.cpp -o partir && ./partir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "edad / 2 da 12\nedad % 2 da 1\nedad / 2.0 da 12.5\n-7 / 2 da -3\n-7 % 2 da -1\nstd::fmod(25.0, 2) da 1\nsizeof(corto) da 2\nsizeof(corto + corto) da 4\n",
+      "errores": ""
+    },
+    {
+      "id": "resto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c resto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "resto.cpp: In function ‘int main()’:\nresto.cpp:3:17: error: invalid operands of types ‘double’ and ‘int’ to binary ‘operator%’\n    3 |     return edad % 2 > 0;\n      |            ~~~~ ^ ~\n      |            |      |\n      |            double int\n"
+    },
+    {
+      "id": "el-mayor",
+      "orden": "g++ -std=c++23 -Wall -Wextra el-mayor.cpp -o el-mayor && ./el-mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2147483647 + 1 da -2147483648\n2147483647 + 1 > 2147483647 da true\n4294967295 + 1 da 0\n",
+      "errores": ""
+    },
+    {
+      "id": "el-mayor-clang",
+      "orden": "clang++ -std=c++23 -O0 el-mayor.cpp -o el-mayor && ./el-mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2147483647 + 1 da -2147483648\n2147483647 + 1 > 2147483647 da false\n4294967295 + 1 da 0\n",
+      "errores": ""
+    },
+    {
+      "id": "el-mayor-vigilado",
+      "orden": "g++ -std=c++23 -fsanitize=undefined -fno-sanitize-recover=undefined el-mayor.cpp -o el-mayor && ./el-mayor",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "el-mayor.cpp:3:57: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'\n"
+    },
+    {
+      "id": "sin-signo",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-signo.cpp -o sin-signo && ./sin-signo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int, -1 < 1 da true\nunsigned, 4294967295 < 1 da false\n",
+      "errores": ""
+    },
+    {
+      "id": "texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "texto.cpp: In function ‘int main()’:\ntexto.cpp:3:12: error: invalid conversion from ‘const char*’ to ‘int’ [-fpermissive]\n    3 |     edad = \"veinticinco\";\n      |            ^~~~~~~~~~~~~\n      |            |\n      |            const char*\n"
+    },
+    {
+      "id": "texto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "texto.cpp:3:12: error: assigning to 'int' from incompatible type 'const char[12]'\n"
+    },
+    {
+      "id": "decimales",
+      "orden": "g++ -std=c++23 -Wall -Wextra decimales.cpp -o decimales && ./decimales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "edad = 25.9 guarda 25\nmitad(25.9) da 12.5\n",
+      "errores": ""
+    },
+    {
+      "id": "decimales-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c decimales.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "decimales.cpp:7:12: warning: implicit conversion from 'double' to 'int' changes value from 25.9 to 25 [-Wliteral-conversion]\ndecimales.cpp:9:45: warning: implicit conversion from 'double' to 'int' changes value from 25.9 to 25 [-Wliteral-conversion]\n"
+    },
+    {
+      "id": "decimales-avisando",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -c decimales.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "decimales.cpp: In function ‘int main()’:\ndecimales.cpp:7:12: warning: conversion from ‘double’ to ‘int’ changes value from ‘2.5899999999999999e+1’ to ‘25’ [-Wfloat-conversion]\n    7 |     edad = 25.9;\n      |            ^~~~\ndecimales.cpp:9:45: warning: conversion from ‘double’ to ‘int’ changes value from ‘2.5899999999999999e+1’ to ‘25’ [-Wfloat-conversion]\n    9 |     std::println(\"mitad(25.9) da {}\", mitad(25.9));\n      |                                             ^~~~\n"
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp: In function ‘int main()’:\nllaves.cpp:2:14: error: narrowing conversion of ‘2.5899999999999999e+1’ from ‘double’ to ‘int’ [-Wnarrowing]\n    2 |     int edad{25.9};\n      |              ^~~~\n"
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp:2:14: error: type 'double' cannot be narrowed to 'int' in initializer list [-Wc++11-narrowing]\nllaves.cpp:2:14: note: insert an explicit cast to silence this issue\nllaves.cpp:2:14: warning: implicit conversion from 'double' to 'int' changes value from 25.9 to 25 [-Wliteral-conversion]\n"
+    },
+    {
+      "id": "sin-cuerpo",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-cuerpo.cpp -o sin-cuerpo && ./sin-cuerpo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sizeof(mitad(edad)) da 8\n",
+      "errores": ""
+    },
+    {
+      "id": "llamada",
+      "orden": "g++ -std=c++23 -Wall -Wextra llamada.cpp -o llamada && ./llamada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mitad(edad) da 12.5\nmitad(edad) * 2 da 25\nguardada en un int, 12\nmitad('2') da 25\nmitad(true) da 0.5\n",
+      "errores": ""
+    },
+    {
+      "id": "resto-de-la-mitad",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c resto-de-la-mitad.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "resto-de-la-mitad.cpp: In function ‘int main()’:\nresto-de-la-mitad.cpp:5:24: error: invalid operands of types ‘double’ and ‘int’ to binary ‘operator%’\n    5 |     return mitad(edad) % 2 > 0;\n      |            ~~~~~~~~~~~ ^ ~\n      |                 |        |\n      |                 double   int\n"
+    },
+    {
+      "id": "instrucciones",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -o - instrucciones.cpp | grep -vE '^\\s+\\.|^\\.L'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_Z9entre_dosi:\n\tmov\teax, edi\n\tshr\teax, 31\n\tadd\teax, edi\n\tsar\teax\n\tret\n_Z5entreii:\n\tmov\teax, edi\n\tcdq\n\tidiv\tesi\n\tret\n_Z13menor_que_unoi:\n\ttest\tedi, edi\n\tsetle\tal\n\tret\n_Z13menor_que_unoj:\n\ttest\tedi, edi\n\tsete\tal\n\tret\n_Z18guardada_en_un_inti:\n\tsub\trsp, 8\n\tcall\t_Z5mitadi@PLT\n\tadd\trsp, 8\n\tcvttsd2si\teax, xmm0\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-nada-a-la-derecha",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-nada-a-la-derecha.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-nada-a-la-derecha.cpp: In function ‘int main()’:\nsin-nada-a-la-derecha.cpp:2:5: error: declaration of ‘auto peso’ has no initializer\n    2 |     auto peso;\n      |     ^~~~\n"
+    },
+    {
+      "id": "otra-edad",
+      "orden": "g++ -std=c++23 -Wall -Wextra otra-edad.cpp -o otra-edad && ./otra-edad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dentro, veinticinco\nfuera, 25\n",
+      "errores": ""
+    },
+    {
+      "id": "en-python",
+      "orden": "python3 edad.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "int 28 bytes\nstr 52 bytes\n",
+      "errores": "Traceback (most recent call last):\n  File \"edad.py\", line 7, in <module>\n    print(edad / 2)\n          ~~~~~^~~\nTypeError: unsupported operand type(s) for /: 'str' and 'int'\n"
+    },
+    {
+      "id": "escritos",
+      "orden": "g++ -std=c++23 -Wall -Wextra escritos.cpp -o escritos && ./escritos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3000000000 es un long: true\nsizeof(\"25\") da 3\nsizeof(\"veinticinco\") da 12\nint{'2'} da 50\nstd::stoi(\"25\") da 25\nstd::stoi(\"veinticinco\") lanza std::invalid_argument\n\"hola\" leído como un int, 1634496360\nel 25 de un int leído como un float, 3.5e-44\nel 25 de un float leído como un int, 1103626240\n25 y 2 con divss, leído como un int, 1095237632\naño da 3\n",
+      "errores": ""
+    },
+    {
+      "id": "errata",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c errata.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "errata.cpp: In function ‘int main()’:\nerrata.cpp:3:5: error: ‘edda’ was not declared in this scope; did you mean ‘edad’?\n    3 |     edda = 30;\n      |     ^~~~\n      |     edad\n"
+    },
+    {
+      "id": "errata-en-python",
+      "orden": "python3 errata.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "25\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-valor",
+      "orden": "g++ -std=c++23 -O0 sin-valor.cpp -o sin-valor && ./sin-valor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1234\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-valor-avisando",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-valor.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-valor.cpp: In function ‘int leer()’:\nsin-valor.cpp:10:12: warning: ‘edad’ is used uninitialized [-Wuninitialized]\n   10 |     return edad;\n      |            ^~~~\nsin-valor.cpp:9:9: note: ‘edad’ was declared here\n    9 |     int edad;\n      |         ^~~~\n"
+    },
+    {
+      "id": "de-antes",
+      "orden": "gcc -std=c17 -Wall -Wextra -c de-antes.c && echo compila sin avisos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila sin avisos\n",
+      "errores": ""
+    }
+  ]
+}

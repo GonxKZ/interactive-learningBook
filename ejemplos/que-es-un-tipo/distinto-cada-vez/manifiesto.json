@@ -1,0 +1,54 @@
+{
+  "id": "que-es-un-tipo/distinto-cada-vez",
+  "titulo": "Dos programas de C que cada vez dan un número",
+  "archivos": [
+    "texto.c",
+    "quien-llama.c",
+    "mitad-de-otro.c"
+  ],
+  "pasos": [
+    {
+      "id": "texto",
+      "titulo": "Un texto en un `int`, dejando que pase",
+      "orden": "gcc -std=c23 -fpermissive -w texto.c -o texto && for vez in 1 2 3; do ./texto; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "-?\\d+\\n-?\\d+\\n-?\\d+"
+        }
+      }
+    },
+    {
+      "id": "otra-firma",
+      "titulo": "Dos archivos que no dicen lo mismo, en C",
+      "orden": "gcc -std=c23 -Wall -Wextra quien-llama.c mitad-de-otro.c -o mitad && for vez in 1 2 3; do ./mitad; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "e-310\\n.*e-310\\n.*e-310"
+        }
+      }
+    },
+    {
+      "id": "otra-firma-cpp",
+      "titulo": "Los mismos dos archivos, en C++",
+      "orden": "g++ -x c++ -std=c++23 quien-llama.c mitad-de-otro.c",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined reference"
+      }
+    },
+    {
+      "id": "otra-firma-nombres",
+      "titulo": "Lo que pide uno y lo que tiene el otro",
+      "orden": "g++ -x c++ -std=c++23 -c quien-llama.c mitad-de-otro.c && nm quien-llama.o mitad-de-otro.o | grep mitad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_Z5mitadd"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

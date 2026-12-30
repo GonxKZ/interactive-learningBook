@@ -20,7 +20,8 @@ interface Orden {
 interface EnVentana {
   readonly tamano: 'ancho' | 'estrecho';
   readonly anchura: number;
-  readonly filas: number;
+  /** Dónde va cada renglón: en qué columna y en qué fila. */
+  readonly sitios: readonly (readonly [columna: number, fila: number])[];
   readonly grados: number;
   readonly altura: number;
   /** Lo que mide el renglón de en medio, en veces la letra más pequeña que se enseña. */
@@ -85,7 +86,7 @@ const PAGINA = `
       const escrito = puntos('███', como, mide * parte);
       return { mide, tinta: escrito.reduce((peor, x, i) => Math.max(peor, Math.abs(x - nada[i])), 0) };
     };
-    globalThis.renglones = ({ tamano, anchura, filas, grados, altura, parte }) => {
+    globalThis.renglones = ({ tamano, anchura, sitios, grados, altura, parte }) => {
       const papel = PAPELES[tamano];
       const alto = (anchura * papel.alto) / papel.ancho;
       Object.assign(document.querySelector('#lamina').style, { width: anchura + 'px', height: alto + 'px' });
@@ -93,8 +94,8 @@ const PAGINA = `
       const conCuerpo = (cuerpo) => ({
         metros: 1e-3, pose,
         solidos: [{ id: 'pieza', pieza: 'pieza', forma: 'caja', en: [0, -1, 0], mide: [30, 1, 30], material: 'papel',
-          impresos: Array.from({ length: filas }, (_, i) => ({
-            texto: '█'.repeat(3 + i), en: [0, (i - (filas - 1) / 2) * cuerpo * 1.5], cuerpo })) }],
+          impresos: sitios.map(([columna, fila], i) => ({
+            texto: '█'.repeat(2 + (i % 3)), en: [columna * cuerpo * 4, fila * cuerpo * 1.5], cuerpo })) }],
       });
       const mide = (letreros, ancho, alto) => {
         const mirada = miradaDe(camaraDeEstampa(pose, ancho, alto));
@@ -118,7 +119,7 @@ const PAGINA = `
       const altos = mide(letrerosDe(elegido.solidos), anchura, alto);
       return {
         motor: entera > 0 && suya === entera ? 'todos' : suya === 0 ? 'ninguno' : 'a medias',
-        estampa: cuantos(Array.from({ length: filas }, (_, i) => i < enLaEstampa.length)),
+        estampa: cuantos(sitios.map((_, i) => i < enLaEstampa.length)),
         cuenta: cuantos(altos.map((uno) => uno >= letraMinima)),
         holgura: Math.min(...altos.map((uno) => Math.abs(uno - letraMinima))),
       };
@@ -153,11 +154,22 @@ for (const altura of [88, 30])
   });
 
 const entre = (min: number, max: number): fc.Arbitrary<number> => fc.double({ min, max, noNaN: true });
+/** Una columna de renglones, o una tabla a la que le faltan casillas. */
+const sitios: fc.Arbitrary<EnVentana['sitios']> = fc.oneof(
+  fc
+    .integer({ min: 2, max: 5 })
+    .map((filas) => Array.from({ length: filas }, (_, i) => [0, i - (filas - 1) / 2] as const)),
+  fc.uniqueArray(fc.tuple(fc.integer({ min: -1, max: 1 }), fc.integer({ min: -2, max: 2 })), {
+    minLength: 2,
+    maxLength: 9,
+    selector: String,
+  }),
+);
 const letrero = (tamano: EnVentana['tamano'], anchura: fc.Arbitrary<number>): fc.Arbitrary<EnVentana> =>
   fc.record({
     tamano: fc.constant(tamano),
     anchura,
-    filas: fc.integer({ min: 2, max: 5 }),
+    sitios,
     grados: entre(-40, 40),
     altura: entre(25, 80),
     parte: entre(0.93, 1.12),
@@ -186,4 +198,27 @@ test('los renglones de un letrero salen todos o ninguno, los mismos en el motor 
     { numRuns: 24 },
   );
   expect([...salieron].toSorted()).toEqual(['ninguno', 'todos']);
+});
+
+// Los nombres de las filas a la izquierda y los de las columnas detrás. Donde se cruzarían no hay ninguno, y mirado desde
+// la derecha es lo que queda más lejos: con «parte» entre 1,15 y 1,22, un texto puesto ahí no se leería, y los que hay, sí.
+test('donde no hay texto no se mira: una ele sale en cuanto se lee su texto más pequeño', async ({
+  page,
+}) => {
+  const ele: EnVentana['sitios'] = [
+    [-1, 0],
+    [-1, 2],
+    [0, -2],
+    [1, -2],
+  ];
+  const casos: readonly (readonly [parte: number, salen: Salen])[] = [
+    [1.12, 'ninguno'],
+    [1.16, 'todos'],
+    [1.2, 'todos'],
+  ];
+  for (const [parte, salen] of casos) {
+    const como: EnVentana = { tamano: 'ancho', anchura: 900, sitios: ele, grados: 40, altura: 35, parte };
+    const { motor, estampa, cuenta } = await page.evaluate((uno) => window.renglones(uno), como);
+    expect({ parte, motor, estampa, cuenta }).toEqual({ parte, motor: salen, estampa: salen, cuenta: salen });
+  }
 });

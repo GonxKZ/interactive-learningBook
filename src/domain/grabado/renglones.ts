@@ -7,16 +7,21 @@
  */
 import { por, resta, suma } from '../montaje/algebra.ts';
 import type { Impreso, V3 } from '../montaje/montaje.ts';
+import { envolvente } from './geometria.ts';
 import type { Punto } from './geometria.ts';
 import { tamanoDeLetra } from './letra.ts';
 
 /**
- * Hasta dónde llegan los que se leen con un texto, desde el centro de ese texto: hacia la izquierda, hacia la derecha,
- * hacia arriba y hacia abajo. En las medidas de la pieza.
+ * Dónde están los textos del borde de su grupo, desde el centro de un texto: hacia la derecha y hacia abajo, en las medidas
+ * de la pieza. El más pequeño de los que se leen a la vez es uno de ellos.
  */
-export type Alcance = readonly [x0: number, x1: number, z0: number, z1: number];
+export type Alcance = readonly Punto[];
 
-const SOLO: Alcance = [0, 0, 0, 0];
+/** Los que caben en el borde. Una tabla de hasta tres columnas, con casillas vacías o sin ellas, no pasa de seis. */
+export const EN_EL_BORDE = 6;
+
+/** El de un texto que se lee por su cuenta. */
+export const SOLO: Alcance = [[0, 0]];
 
 /** El alcance de cada texto de una pieza. `caraDe` dice en qué cara está cada uno, si la pieza es una hoja doblada. */
 export function alcances(
@@ -29,23 +34,32 @@ export function alcances(
   );
   const suyos = new Map<Impreso, Alcance>();
   for (const grupo of grupos.values()) {
-    const [xs, zs] = [grupo.map(({ en }) => en[0]), grupo.map(({ en }) => en[1])];
-    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    const borde = bordeDe(grupo.map(({ en }) => en));
     for (const uno of grupo) {
       const [x, z] = uno.en;
-      suyos.set(uno, [x0 - x, x1 - x, z0 - z, z1 - z]);
+      suyos.set(uno, borde.length === 0 ? SOLO : borde.map(([bx, bz]) => [bx - x, bz - z]));
     }
   }
   return impresos.map((uno) => suyos.get(uno) ?? SOLO);
 }
 
-/**
- * Los centros de las cuatro esquinas del grupo, o de menos si es una fila, una columna o un texto solo: el más pequeño es
- * uno de ellos. `derecha` y `abajo` miden uno.
- */
-export function extremosDe(centro: V3, derecha: V3, abajo: V3, [x0, x1, z0, z1]: Alcance): readonly V3[] {
-  const [xs, zs] = [new Set([x0, x1]), new Set([z0, z1])];
-  return [...xs].flatMap((x) => [...zs].map((z) => suma(centro, suma(por(derecha, x), por(abajo, z)))));
+/** Los del borde o, si son más de los que caben, las esquinas del rectángulo en el que están todos. */
+function bordeDe(centros: readonly Punto[]): readonly Punto[] {
+  const borde = envolvente(centros);
+  if (borde.length <= EN_EL_BORDE) return borde;
+  const [xs, zs] = [borde.map(([x]) => x), borde.map(([, z]) => z)];
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  return [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1],
+  ];
+}
+
+/** Los centros de los textos del borde, en el montaje. `derecha` y `abajo` miden uno. */
+export function extremosDe(centro: V3, derecha: V3, abajo: V3, alcance: Alcance): readonly V3[] {
+  return alcance.map(([x, z]) => suma(centro, suma(por(derecha, x), por(abajo, z))));
 }
 
 /** Un texto en su sitio, con los que se leen con él. */

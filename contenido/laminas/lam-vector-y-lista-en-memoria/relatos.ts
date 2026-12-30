@@ -1,7 +1,8 @@
 /**
  * Lo que se lee de cada pieza. Los tamaños salen de `arrays-vectores-y-listas/por-dentro` y las capacidades, de
- * `arrays-vectores-y-listas/capacidades`; el orden de los pasos, del código de libstdc++ 15. Las demás cuentas se rehacen
- * con los nueve números del dibujo.
+ * `arrays-vectores-y-listas/capacidades`; el orden de los pasos, del código de libstdc++ 15. Lo que hace `v[12]` está probado
+ * con GCC 15.2, y lo que hace `free` con una cabecera pisada, con glibc 2.43 y sin optimizar. Las demás cuentas se rehacen con
+ * los nueve números del dibujo.
  */
 import type { Relato } from '#dominio/anatomia/relato.ts';
 
@@ -40,7 +41,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un trozo sin nadie que diga dónde está',
         parrafos: [
-          'El trozo son solo bytes. Sin estas tres direcciones, el programa no sabría dónde encontrarlo ni cuántos números hay en él, y tampoco podría devolverlo.',
+          'El trozo son solo bytes. Sin estas tres direcciones, el programa no sabría dónde encontrarlo ni cuántos números hay en él, y tampoco podría liberarlo.',
         ],
       },
     ],
@@ -50,21 +51,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La dirección del primer número. Con ella se llega a cualquiera, porque el de la posición `i` está `8 · i` bytes más allá. [El cuarto](caso:el-cuarto-en-cada-una), que es el de la posición 3, está 24 bytes detrás del primero, y la cuenta es la misma con nueve números o con nueve millones.',
+          'Con la dirección del primer número se llega a cualquiera, porque el de la posición `i` está `8 · i` bytes más allá. [El cuarto](caso:el-cuarto-en-cada-una), que es el de la posición 3, está 24 bytes detrás del primero, y la cuenta es la misma con nueve números o con nueve millones.',
           'Por eso se empieza a contar en 0. La posición dice cuántos números hay que saltarse, y para llegar al primero no hay que saltarse ninguno.',
         ],
       },
       {
-        titulo: 'Nadie mira si esa posición existe',
+        titulo: 'Pedir una posición que no existe',
         parrafos: [
           '[Con `v[12]`](caso:leer-una-casilla-libre) y nueve números dentro sale la dirección de [una casilla](trozo/libres) que nadie ha escrito. La norma pide que la posición sea menor que `size()`.{norma §23.2.4, párr. 122} Una biblioteca de las llamadas endurecidas tiene que comprobarlo y parar el programa, y en las demás el comportamiento queda sin definir.{norma §16.3.2.4, párr. 3.5}',
-          'Lo he probado con GCC 15. Sin más, `v[12]` da un número cualquiera y el programa sigue, y compilando con `-D_GLIBCXX_ASSERTIONS` se para ahí. `v.at(12)` compara antes de leer y lanza `std::out_of_range`.{norma §23.2.4, párr. 127}',
+          'Lo he probado con GCC 15.2. Si no se le pide que optimice, su biblioteca lo comprueba y el programa se para ahí mismo. Con `-O2` ya no lo mira, así que `v[12]` da lo que hubiera en la casilla y el programa sigue, a no ser que se compile también con `-D_GLIBCXX_ASSERTIONS`. `v.at(12)` compara siempre antes de leer, y lanza `std::out_of_range`.{norma §23.2.4, párr. 127}',
         ],
       },
       {
         titulo: 'Solo cambia en una mudanza',
         parrafos: [
-          'Quien la hubiera guardado por su cuenta [se queda entonces con la antigua](caso:el-noveno-no-cabe), que lleva a un trozo ya liberado.',
+          'Meter y sacar números no cambia esta dirección mientras quepan. Una mudanza sí, y quien la hubiera guardado por su cuenta [se queda con la antigua](caso:el-noveno-no-cabe), que lleva a un trozo ya liberado.',
         ],
       },
     ],
@@ -74,7 +75,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La dirección que va justo detrás del último número. Es la de la primera [casilla libre](trozo/libres) y lo que devuelve `end()`, y aquí está 9 · 8 = 72 bytes detrás del [principio](vector/inicio).',
+          'Justo detrás del último número está la primera [casilla libre](trozo/libres), y esta es su dirección, la que devuelve `end()`. Con nueve números queda 9 · 8 = 72 bytes detrás del [principio](vector/inicio).',
           'El objeto no guarda en ningún sitio cuántos números hay. Cuando el programa pide `size()`, se resta el principio de esta dirección, salen 72 bytes, y entre 8 son 9.',
         ],
       },
@@ -87,7 +88,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué señala un sitio en el que no hay nada',
         parrafos: [
-          'Porque así es fácil saber cuándo parar. El recorrido suma 8 cada vez y [acaba cuando llega a esta dirección](caso:recorrer-el-vector), sin llevar la cuenta de por cuántos va, y si el vector está vacío, el principio y el fin son la misma y el bucle no da ni una vuelta.',
+          'Señalando al sitio de detrás es fácil saber cuándo parar. El recorrido suma 8 cada vez y [acaba cuando llega a esta dirección](caso:recorrer-el-vector), sin llevar la cuenta de por cuántos va. Si el vector está vacío, el principio y el fin son la misma y el bucle no da ni una vuelta.',
           'Se puede comparar con ella, pero leer lo que hay ahí es el error de quien escribe `<=` donde iba `<`.',
         ],
       },
@@ -98,7 +99,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La dirección en la que acaba lo reservado. Desde el [fin de lo usado](vector/fin) hasta aquí están las [casillas libres](trozo/libres). Si se le resta el [principio](vector/inicio) salen 128 bytes, que entre 8 son 16, y eso es `capacity()`.',
+          'Aquí acaba lo reservado, y desde el [fin de lo usado](vector/fin) hasta esta dirección están las [casillas libres](trozo/libres). Si se le resta el [principio](vector/inicio) salen 128 bytes, que entre 8 son 16, y eso es `capacity()`.',
         ],
       },
       {
@@ -134,7 +135,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cada vez el doble',
         parrafos: [
-          'Es lo que hace libstdc++. [Para llegar a nueve números](caso:desde-cero) ha habido trozos de 1, 2, 4, 8 y 16 casillas, y se han copiado 15 números en total, menos de dos por cada uno. Pidiendo cada vez una sola casilla más habrían sido 1 + 2 + 3 + … + 8, que son 36, y con mil números la diferencia es de 1023 copias a casi medio millón.',
+          'Cuando se queda sin sitio, libstdc++ pide el doble del que tenía. [Para llegar a nueve números](caso:desde-cero) ha habido trozos de 1, 2, 4, 8 y 16 casillas, y se han copiado 15 números en total, menos de dos por cada uno. Pidiendo cada vez una sola casilla más habrían sido 1 + 2 + 3 + … + 8, que son 36, y con mil números la diferencia es de 1023 copias a casi medio millón.',
         ],
       },
       {
@@ -156,7 +157,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La memoria manda líneas de 64 bytes, y la caché guarda la línea entera aunque el programa haya pedido un solo byte.{zen4 §2.6.2, p. 17} Aquí caben ocho números de 8.',
+          'La memoria manda líneas de 64 bytes, y la caché guarda la línea entera aunque el programa haya pedido un solo byte.{zen4 §2.2, figura 2, p. 13} Aquí caben ocho números de 8.',
         ],
       },
       {
@@ -174,7 +175,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dónde empieza de verdad',
         parrafos: [
-          'El dibujo la hace empezar en el primer número. En la memoria puede caer corrida unas casillas, porque quien reparte los trozos no mira dónde empiezan las líneas, aunque los nueve números seguirían siendo dos.',
+          'En el dibujo, la primera línea empieza en el primer número. En la memoria puede caer corrida unas casillas, porque quien reparte los trozos no mira dónde empiezan las líneas, aunque los nueve números seguirían siendo dos.',
         ],
       },
     ],
@@ -213,14 +214,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para qué tener casillas vacías',
         parrafos: [
-          'Para que meter otro número sea [una sola escritura](caso:meter-uno-al-final), porque sin ellas habría una mudanza con cada número nuevo.',
+          'Mientras quede una libre, meter otro número es [una sola escritura](caso:meter-uno-al-final). Sin ninguna habría una mudanza con cada número nuevo.',
           'Es memoria que se paga por adelantado. Doblando, [un vector recién mudado](caso:desde-cero) tiene vacías casi la mitad de sus casillas, y con millones de números eso son muchos megas.',
         ],
       },
       {
         titulo: 'Qué hay dentro',
         parrafos: [
-          'Lo que hubiera antes en esa memoria. Son del vector, y por eso [leer una](caso:leer-una-casilla-libre) no hace saltar nada. Lo he probado también con AddressSanitizer, que vigila cada lectura, y se calla, porque el trozo está pedido y qué parte de él está en uso solo lo sabe [el vector](vector/fin).',
+          'En una casilla libre está lo que hubiera antes en esa memoria, y al [leer una](caso:leer-una-casilla-libre) no salta nada, porque la memoria es del vector. Lo he probado también con AddressSanitizer, que vigila cada lectura, compilando con `-O1`, y se calla. Para él el trozo está pedido, y qué parte de él está en uso solo lo sabe [el vector](vector/fin).',
         ],
       },
     ],
@@ -259,19 +260,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La dirección del nodo con el que empieza la lista. Por delante no hay otra entrada: al segundo se llega [desde este](nodo/siguiente), al tercero desde el segundo, y así todos.',
+          'Por aquí se entra en la lista. En el objeto solo está la dirección del primer nodo. La del segundo está [en el primero](nodo/siguiente), la del tercero en el segundo, y así todas.',
         ],
       },
       {
         titulo: 'Con la lista vacía',
         parrafos: [
-          'Lleva al propio objeto, que hace de [centinela](lista). Como un recorrido se para al llegar al centinela, [en este caso](caso:lista-vacia) acaba antes de empezar, sin haberlo preguntado aparte.',
+          'Si no hay ningún nodo, esta dirección [lleva al propio objeto](caso:lista-vacia), que hace de [centinela](lista). Como un recorrido se para al llegar al centinela, este acaba antes de empezar, sin haberlo preguntado aparte.',
         ],
       },
       {
         titulo: 'Meter por delante',
         parrafos: [
-          'Cuesta lo mismo que en medio, porque los vecinos del que entra son el centinela y el que era primero. En un vector sería lo más caro de todo, ya que habría que correr los nueve.',
+          'Un número que entra el primero cuesta lo mismo que uno que entra en medio, porque también tiene dos vecinos, el centinela y el que era primero. En un vector sería lo más caro de todo, ya que habría que correr los nueve.',
         ],
       },
     ],
@@ -281,7 +282,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La dirección del último nodo. Aquí es uno de los cinco que no están dibujados, el del 32. Con ella se mete y se saca por el final sin pasar por los demás, mientras que una lista que solo supiera cuál es el primero tendría que dar ocho saltos para llegar hasta él.',
+          'El último nodo es aquí uno de los cinco que no están dibujados, el del 32. Con su dirección se mete y se saca por el final sin pasar por los demás, mientras que una lista que solo supiera cuál es el primero tendría que dar ocho saltos para llegar hasta él.',
           '[Si solo hay un nodo](caso:lista-vacia), es el mismo que [el primero](lista/primero).',
         ],
       },
@@ -305,7 +306,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué se guarda',
         parrafos: [
-          'Porque la norma pide que `size()` cueste siempre lo mismo,{norma §23.2.2.2, párr. 54} y sin este número habría que contar los nodos de uno en uno cada vez que alguien preguntara.',
+          'La norma pide que `size()` cueste siempre lo mismo,{norma §23.2.2.2, párr. 54} y sin este número habría que contar los nodos de uno en uno cada vez que alguien preguntara.',
           'La `std::forward_list`, que solo guarda el nodo siguiente, no lo lleva, y tampoco tiene `size()`.{norma §23.3.7.1, párr. 2}',
         ],
       },
@@ -328,7 +329,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Treinta y dos bytes para guardar ocho',
         parrafos: [
-          'Eso es lo que hay de un nodo al siguiente, porque delante de cada uno va [una cabecera](cabecera). En una línea de caché caben dos nodos, y del vector [cabían ocho números](trozo/linea). Además, cada número que entra es una llamada a `malloc`, y cada uno que sale, una a `free`.',
+          'Un nodo mide 24 bytes, pero de uno al siguiente hay 32, porque delante de cada uno va [una cabecera](cabecera). En una línea de caché caben dos, y del vector [cabían ocho números](trozo/linea). Además, cada número que entra es una llamada a `malloc`, y cada uno que sale, una a `free`.',
         ],
       },
       {
@@ -344,7 +345,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La dirección del nodo que va detrás. Nadie más sabe dónde está el próximo número. En el último nodo lleva al [centinela](lista), y así se sabe que la lista se ha acabado.',
+          'Dónde está el próximo número se lee aquí, porque cada nodo guarda la dirección del que va detrás. En el último lleva al [centinela](lista), y así se sabe que la lista se ha acabado.',
         ],
       },
       {
@@ -372,8 +373,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se paga cada vez que entra uno',
         parrafos: [
-          'Son 8 bytes más por nodo, y cuatro direcciones que escribir en vez de dos, [las dos suyas y una de cada vecino](caso:meter-en-medio-de-la-lista).',
-          'Quien nunca va hacia atrás puede ahorrársela. La `std::forward_list` es la misma idea con solo el [siguiente](nodo/siguiente), y está pensada para no gastar más que una lista simple escrita a mano en C.{norma §23.3.7.1, párr. 1}',
+          'Al meter un nodo hay que escribir cuatro direcciones en vez de dos, [las suyas y una de cada vecino](caso:meter-en-medio-de-la-lista). Quien nunca va hacia atrás puede ahorrárselas con `std::forward_list`, que es la misma idea con solo el [siguiente](nodo/siguiente) y está pensada para no gastar más que una lista simple escrita a mano en C.{norma §23.3.7.1, párr. 1}',
+          'Con números de 8 bytes no se gana memoria. Un nodo sin esta dirección mediría 16 bytes, y glibc aparta para él los mismos 32.',
         ],
       },
     ],
@@ -411,7 +412,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quien la pisa no se entera',
         parrafos: [
-          'Justo detrás de un nodo está la cabecera del siguiente. Un programa que escriba un número de más, pasado el final de su trozo, la pisa, y en ese momento no ocurre nada. Al probarlo, el programa se paró más tarde, al liberar el trozo de al lado, con «munmap_chunk(): invalid pointer», un mensaje que señala a uno que no había hecho nada malo.',
+          'Justo detrás de un nodo está la cabecera del siguiente. Un programa que escriba un número de más, pasado el final de su trozo, la pisa, y en ese momento no ocurre nada. Si se nota, es más tarde, al liberar el trozo de al lado, y depende de qué número fuera.',
+          'Lo he probado. Con un 14, `free` lee que el trozo mide 8 bytes, que son menos de los que puede medir, y para el programa con «free(): invalid size», aunque el que se estaba liberando no había hecho nada malo. Con un 65 lee que mide 64, lo da por bueno y no se queja nadie, pero al próximo que pida 56 bytes le entrega este trozo, en el que solo caben 24.',
         ],
       },
     ],

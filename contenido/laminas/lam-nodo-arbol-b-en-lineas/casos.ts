@@ -17,7 +17,7 @@ export const CON_UN_PUNTERO = (256 - 8 - 4) / 4;
 export type Linea = 0 | 1 | 2 | 3;
 
 export interface Nodo {
-  /** Las claves, en su casilla. Una vacía es `null`. */
+  /** Las claves, en su casilla. Donde se está haciendo sitio para una hay `null`, y detrás de la última están las vacías. */
   readonly claves: readonly (number | null)[];
   /** Los hijos, por la clave que tienen a la izquierda. El primero no tiene ninguna, y es el 0. */
   readonly hijos: readonly (number | null)[];
@@ -29,6 +29,8 @@ export interface Nodo {
 
 export interface Estado {
   readonly nodo: Nodo;
+  /** Si el nodo se ha partido: la clave que ha subido y las que se ha llevado el nuevo. */
+  readonly partido: { readonly sube: number; readonly nuevo: readonly number[] } | null;
   /** El hijo que se acaba de pedir, por la clave que tiene a la izquierda, y lo que cuelga de él. */
   readonly pide: { readonly hijo: number; readonly guarda: string } | null;
   /** Cuántos de los cuatro nodos sueltos han llegado. */
@@ -50,10 +52,15 @@ const nodoCon = (claves: Nodo['claves']): Nodo => ({
   ...{ claves, hijos: [0, ...claves], estan: [0, 1, 2, 3], conUnPuntero: null },
 });
 const LLENO = nodoCon(LAS_CLAVES);
-/** El de la izquierda, al partirse uno lleno. */
+/** Uno lleno se parte por la mitad: diez se quedan, la undécima sube y las nueve de detrás van a un nodo nuevo. */
 const LA_MITAD = nodoCon(LAS_CLAVES.slice(0, CLAVES / 2));
+const [SUBE = 0, ...SE_VAN] = LAS_CLAVES.slice(CLAVES / 2);
+const PARTIDO = { sube: SUBE, nuevo: SE_VAN } as const satisfies Estado['partido'];
 
-export const REPOSO: Estado = { nodo: LLENO, pide: null, sueltos: SUELTOS.length, luces: [] };
+export const REPOSO: Estado = {
+  ...{ nodo: LLENO, partido: null, pide: null, sueltos: SUELTOS.length },
+  luces: [],
+};
 
 const menoresQue = (x: number, { claves }: Nodo): readonly number[] =>
   claves.filter((una) => una !== null).filter((una) => una < x);
@@ -85,12 +92,6 @@ const DE_DETRAS = [24, 28, 32, 36, 40];
 const CORRIDAS = [4, 8, 12, 16, 20, null, ...DE_DETRAS];
 const CON_EL_22 = nodoCon([4, 8, 12, 16, 20, 22, ...DE_DETRAS]);
 
-/** Al partirse el nodo, las casillas que se quedan sin clave y las que se quedan sin hijo. */
-const SE_VACIAN = [
-  ...Array.from({ length: CLAVES / 2 }, (_, i) => `libre-${String(CLAVES / 2 + i)}`),
-  ...Array.from({ length: CLAVES / 2 }, (_, i) => `vacio-${String(CLAVES / 2 + 1 + i)}`),
-];
-
 const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'en-el-nodo': [
     delNodo({ estan: [] }, 'linea-0', 'linea-1'),
@@ -113,8 +114,8 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   ],
   'no-cabe': [
     delNodo({}, 'cuenta', elHijo(20)),
-    delNodo(LA_MITAD, ...SE_VACIAN),
-    delNodo(CON_EL_22, ...lasClaves(22), elHijo(22), 'cuenta'),
+    { ...delNodo(LA_MITAD, ...lasClaves(SUBE, ...SE_VAN)), partido: PARTIDO },
+    { ...delNodo(CON_EL_22, ...lasClaves(22), elHijo(22), 'cuenta'), partido: PARTIDO },
   ],
   'un-solo-puntero': [
     delNodo({}, ...LLENO.hijos.map((uno) => elHijo(uno ?? 0))),

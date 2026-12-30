@@ -168,6 +168,25 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'se-paran-dos',
+      titulo: 'Se paran dos, y el tercero acaba',
+      pasos: [
+        {
+          pieza: 'cualquiera/sin-obstruccion',
+          texto: 'A pone su nombre en el turno, lee el 5 y se para.',
+        },
+        {
+          pieza: 'cualquiera/sin-obstruccion',
+          texto: 'B escribe el suyo encima, lee el mismo 5 y también se para.',
+        },
+        {
+          pieza: 'cualquiera/sin-obstruccion',
+          texto:
+            'C se los encuentra a los dos a medias, y no le estorban. Pone su nombre, lee, suma y acaba. Van 6.',
+        },
+      ],
+    },
+    {
       id: 'se-quitan-el-turno',
       titulo: 'Se quitan el turno el uno al otro',
       pasos: [
@@ -179,6 +198,50 @@ const lamina: Lamina = {
           texto: 'Lo vuelve a poner, y ahora es B quien falla. Pueden seguir así siempre, y van 5.',
         },
         { pieza: 'cualquiera/sin-obstruccion', texto: 'Si B se queda quieto un momento, A acaba.' },
+      ],
+    },
+    {
+      id: 'los-tres-leen-lo-mismo',
+      titulo: 'Los tres quieren cambiar el mismo 5',
+      pasos: [
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
+          texto: 'Leen la cuenta los tres, y cada uno se guarda un 5.',
+        },
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
+          texto: 'B es el primero en probar. Sigue habiendo un 5, lo cambia por un 6 y acaba.',
+        },
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
+          texto: 'A y C buscan el 5 que leyeron y ya no está. Les falla a los dos.',
+        },
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
+          texto: 'Vuelven a leer, y ahora es A quien cambia el 6 por un 7. En cada ronda acaba uno.',
+        },
+      ],
+    },
+    {
+      id: 'se-para-con-un-5',
+      titulo: 'Se para con un 5 que ya no vale',
+      pasos: [
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
+          texto: 'A lee el 5 y se para. En lo que comparten no ha tocado nada.',
+        },
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
+          texto: 'B y C suman sin esperarlo. Van 7, y A sigue con el 5 que leyó.',
+        },
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
+          texto: 'Vuelve, quiere cambiar un 5 que ya no está y falla.',
+        },
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
+          texto: 'Lee el 7 y pone un 8. Solo ha perdido tiempo quien se paró.',
+        },
       ],
     },
     {
@@ -220,6 +283,24 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'se-para-y-no-estorba',
+      titulo: 'Se para uno, y no ha dejado nada a medias',
+      pasos: [
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos/sin-esperas',
+          texto: 'A se para antes de su instrucción. Después sería lo mismo, porque en medio no se puede.',
+        },
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos/sin-esperas',
+          texto: 'B y C suman, cada uno en un paso. Van 7.',
+        },
+        {
+          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos/sin-esperas',
+          texto: 'A vuelve, da el suyo y también ha acabado. Van 8.',
+        },
+      ],
+    },
+    {
       id: 'se-ayudan',
       titulo: 'Quien pasa hace lo del que se ha parado',
       pasos: [
@@ -251,16 +332,8 @@ const lamina: Lamina = {
         },
         { pieza: 'cualquiera', texto: 'A vuelve, suma y lo suelta. B lo coge por fin.' },
         {
-          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
-          texto: 'Aquí nadie lo ha esperado. Van 7, y A sigue con el 5 que leyó.',
-        },
-        {
-          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
-          texto: 'Vuelve, quiere cambiar un 5 que ya no está y falla.',
-        },
-        {
-          pieza: 'cualquiera/sin-obstruccion/sin-cerrojos',
-          texto: 'Lee el 7 y pone un 8. Solo ha perdido tiempo quien se paró.',
+          pieza: 'cualquiera',
+          texto: 'B suma y le toca a C. Todos han perdido el tiempo que A estuvo fuera.',
         },
       ],
     },

@@ -54,7 +54,9 @@ const DEL_OBJETO = [IZQUIERDA, IZQUIERDA + 0.9 + 3 * PASO] as const;
 const xDelObjeto = (cual: number): number => IZQUIERDA + 0.45 + (cual + 0.5) * PASO;
 const xDe = (columna: number): number => IZQUIERDA + 9.2 + (columna + 1.5) * PASO;
 const ENCIMA = TABLA + CASILLA.alto;
+/** Un cordel sale de encima de la casilla que guarda la dirección, y acaba en el cartón, al lado de la que tiene escrita. */
 const enElBorde = CASILLA.fondo / 2 - 0.15;
+const AL_LADO = CASILLA.fondo / 2 + 0.2;
 
 const luzDe = ({ luces }: Estado, id: string): number => (luces.includes(id) ? 1 : 0);
 
@@ -158,13 +160,13 @@ function cordel(
   pieza: string,
   { de, a, arco, vuelve = false, ejemplar, luzMinima = 0 }: Cordel,
 ): readonly Solido[] {
-  const donde = ([x, renglon, borde]: Lugar): V3 =>
-    en(renglon, x, borde === 'de-delante' ? enElBorde : -enElBorde, ENCIMA);
+  const donde = ([x, renglon, borde]: Lugar, baja: number, encima: number): V3 =>
+    en(renglon, x, borde === 'de-delante' ? baja : -baja, encima);
   return flecha(
     `cordel-${id}`,
     pieza,
-    donde(de),
-    donde(a),
+    donde(de, enElBorde, ENCIMA),
+    donde(a, AL_LADO, TABLA + 0.25),
     { arco, radio: vuelve ? 0.07 : 0.1, material: vuelve ? 'aluminio' : 'electrodo' },
     {
       luz: Math.max(luzMinima, luzDe(estado, `cordel-${id}`)),

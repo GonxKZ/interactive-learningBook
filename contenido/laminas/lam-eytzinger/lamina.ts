@@ -145,7 +145,7 @@ const lamina: Lamina = {
         {
           pieza: 'pisos/cuatro',
           texto:
-            'Antes de rellenar una casilla rellena lo que cuelga a su izquierda. De la 1 baja a la 2, a la 4 y a la 8, y ahí deja la primera clave, el 2.',
+            'Antes de rellenar una casilla, rellena lo que cuelga a su izquierda. De la 1 baja a la 2, a la 4 y a la 8, y ahí deja la primera clave, el 2.',
         },
         {
           pieza: 'pisos/tres',

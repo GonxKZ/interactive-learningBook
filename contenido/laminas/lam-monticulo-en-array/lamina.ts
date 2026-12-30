@@ -289,7 +289,7 @@ const lamina: Lamina = {
         {
           pieza: 'dos/raiz',
           texto:
-            'Sale, y no hay nadie que poner en su lugar. Eso hay que preguntarlo antes de sacarlo, porque la casilla 0 ya no existe.',
+            'Sale, y no hay nadie que poner en su lugar. Quien pida ahora el menor leerá una casilla que ya no es de la cola.',
         },
       ],
     },

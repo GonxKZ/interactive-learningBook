@@ -77,7 +77,8 @@ function elArmazon(estado: Estado): readonly Solido[] {
   const aro = (clave: number, piso: number, pieza: string): Solido => {
     const [x, y, z] = enElArmazon(clave, piso);
     return {
-      ...{ id: `aro-${String(clave)}`, pieza, forma: 'cilindro', material: 'aluminio' },
+      // Mate, para que se vea igual de gris en los de delante que en los de atrás.
+      ...{ id: `aro-${String(clave)}`, pieza, forma: 'cilindro', material: 'papel', tono: -0.35 },
       ...{ en: [x, y - 0.12, z - 0.08], giro },
       mide: [FICHA.ancho + 0.3, 0.14, FICHA.ancho + 0.3],
     };
@@ -100,9 +101,10 @@ function elArmazon(estado: Estado): readonly Solido[] {
           : [
               {
                 ...{ id, pieza, forma: 'hilo', ...ALAMBRE[color], luz: luzDe(estado, id) },
+                // Por debajo de los aros: también el grueso, que si no se asomaría por los que se quedan sin ficha.
                 ...{
-                  en: [deArriba[0], deArriba[1] - 0.2, deArriba[2] - 0.15],
-                  hasta: [x, y - 0.2, z - 0.15],
+                  en: [deArriba[0], deArriba[1] - 0.26, deArriba[2] - 0.18],
+                  hasta: [x, y - 0.26, z - 0.18],
                 },
               } satisfies Solido,
             ]),
@@ -160,7 +162,7 @@ interface Bandeja {
 const DE_ARRIBA = { x: CENTRO, sube: 5.5 } as const;
 const HOJAS = 1.45;
 
-/** Arriba, el negro de la raíz con sus rojos. Debajo, una bandeja por cada hueco entre sus claves, aunque esté vacía. */
+/** Arriba, la raíz con sus rojas. Debajo, una bandeja por cada hueco entre sus claves, aunque esté vacía. */
 function lasBandejas({ arbol }: Estado): readonly Bandeja[] {
   const { claves, huecos } = anchoDe(arbol);
   return [

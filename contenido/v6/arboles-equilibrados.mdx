@@ -154,7 +154,7 @@ La 5 llega a uno en el que hay sitio, y basta con un giro.
 
 <Lamina id="lam-nodo-rojinegro" recorrido="meter-la-5" />
 
-Al quitar una clave, el árbol solo se descuadra si el nodo que deja su sitio era negro, porque por ese lado se pasa por uno menos. En el 2-3-4 es una hoja que se ha quedado sin claves. Si la de al lado tiene dos o tres, la clave que las separa baja a rellenar el hueco y su sitio lo ocupa una de la otra hoja. Si solo tiene una, la que las separa baja y se junta con ella, con lo que falta una clave en el nodo de arriba, y si era la única que tenía hay que repetirlo un piso más arriba.
+Al quitar una clave, el árbol solo se descuadra si el nodo que deja su sitio era negro y no le colgaba ninguno rojo, porque entonces por ese lado se pasa por un negro menos. Si le colgaba uno rojo, ese ocupa su sitio, se pinta de negro y ya está. En el 2-3-4, el caso malo es una hoja que se ha quedado sin claves. Si la de al lado tiene dos o tres, la clave que las separa baja a rellenar el hueco y su sitio lo ocupa una de la otra hoja. Si solo tiene una, la que las separa baja y se junta con ella, con lo que falta una clave en el nodo de arriba, y si era la única que tenía hay que repetirlo un piso más arriba.
 
 <Lamina id="lam-nodo-rojinegro" recorrido="quitar-la-1" />
 

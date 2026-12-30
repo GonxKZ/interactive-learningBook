@@ -38,7 +38,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que un cerrojo sí puede prometer',
         parrafos: [
-          'Que si no se para nadie, siempre entra alguno, y los que atienden por orden de llegada, que entran todos.{perf §14.2, p. 322 del PDF} [Las otras tres cajas](cualquiera/sin-obstruccion) añaden lo que pasa cuando alguien se para.',
+          '[Si no se para nadie](caso:nadie-se-para), siempre entra alguno, y con un cerrojo que atienda por orden de llegada acaban entrando todos.{perf §14.2, p. 322 del PDF} [Las otras tres cajas](cualquiera/sin-obstruccion) añaden lo que pasa cuando alguien se para.',
         ],
       },
       {
@@ -54,7 +54,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Un hilo acaba si durante un rato no se mueve ningún otro, estén donde estén.{h03 p. 1} En [la caja de fuera](cualquiera) C se quedaba esperando a que A volviera. Aquí [se han parado A y B](caso:uno-se-para), cada uno a la mitad de lo suyo, y C acaba.',
+          'Un hilo acaba si durante un rato no se mueve ningún otro, estén donde estén.{h03 p. 1} En [la caja de fuera](cualquiera) C se quedaba esperando a que A volviera. Aquí [se han parado A y B](caso:se-paran-dos), cada uno a la mitad de lo suyo, y C acaba.',
         ],
       },
       {
@@ -74,7 +74,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué pedir tan poco',
         parrafos: [
-          'Porque es más fácil de escribir. Quienes lo propusieron en 2003 tenían hecho así un árbol rojinegro, y decían no conocer nada tan complicado que cumpliera lo de [la caja siguiente](cualquiera/sin-obstruccion/sin-cerrojos).{h03 p. 2}',
+          'Una estructura que promete menos es más fácil de escribir. Quienes propusieron esta en 2003 tenían hecho así un árbol rojinegro, y decían no conocer nada tan complicado que cumpliera lo de [la caja siguiente](cualquiera/sin-obstruccion/sin-cerrojos).{h03 p. 2}',
         ],
       },
     ],
@@ -91,13 +91,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Cada fallo es el acierto de otro',
         parrafos: [
           'Cada hilo lee la cuenta, calcula la siguiente y la pone con una instrucción que compara antes de cambiar. Si el número ya no es el que leyó, no toca nada y le dice que ha fallado.',
-          '[Los tres han leído 5](caso:nadie-se-para). El primero en llegar pone un 6 y acaba, y a los otros dos les falla porque la cuenta ha cambiado. Como solo la cambia quien acaba de sumar, mientras alguno falle hay otro que avanza.',
+          '[Los tres han leído 5](caso:los-tres-leen-lo-mismo). El primero en llegar pone un 6 y acaba, y a los otros dos les falla porque la cuenta ha cambiado. Como solo la cambia quien acaba de sumar, mientras alguno falle hay otro que avanza.',
         ],
       },
       {
         titulo: 'Para los demás, el que se para no existe',
         parrafos: [
-          '[A se ha parado](caso:uno-se-para) después de leer. El 5 lo tiene en un registro suyo, así que nadie nota que haya pasado por allí. [Cuando vuelva](caso:vuelve-el-parado) le fallará, leerá el 7 que se encuentre y pondrá un 8.',
+          '[A se ha parado](caso:se-para-con-un-5) después de leer. El 5 lo tiene en un registro suyo, así que nadie nota que haya pasado por allí. Cuando vuelva le fallará, leerá el 7 que se encuentre y pondrá un 8.',
         ],
       },
       {
@@ -125,26 +125,26 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Todo en una instrucción',
         parrafos: [
-          'Cuando lo que hay que hacer cabe en una sola, ya está. [Llegan los tres a la vez](caso:de-una-vez) y cada uno lee, suma y guarda de un golpe, sin un momento a medias en el que se pueda colar otro y sin nada que repetir. Un hilo que [se pare](caso:uno-se-para) habrá sumado del todo o no habrá empezado.',
+          'Sumar uno a una cuenta lo hace el procesador de una vez. [Llegan los tres juntos](caso:de-una-vez) y cada uno lee, suma y guarda sin un momento a medias en el que se pueda colar otro, así que no hay nada que repetir. Un hilo que [se pare](caso:se-para-y-no-estorba) habrá sumado del todo o no habrá empezado.',
         ],
       },
       {
         titulo: 'Hacer también lo del que se ha parado',
         parrafos: [
-          'Cuando no cabe en una instrucción, se ayudan. [A apunta lo que quiere](caso:se-ayudan) donde lo vean todos y se para. B viene a lo suyo, ve el apunte y hace antes lo de A, de modo que al que siempre le ganaban en [la caja anterior](cualquiera/sin-obstruccion/sin-cerrojos) lo acaban ahora los que le ganan.',
+          'Si lo que hay que hacer no cabe en una instrucción, unos hilos hacen lo de otros. [A apunta lo que quiere](caso:se-ayudan) donde lo vean todos y se para. B viene a lo suyo, ve el apunte y hace antes lo de A. En [la caja anterior](cualquiera/sin-obstruccion/sin-cerrojos) había uno al que siempre se le adelantaban, y aquí los que se le adelantan le van haciendo lo suyo.',
           'Herlihy demostró que así se puede hacer cualquier estructura, y que con n hilos nadie da más de n + 1 vueltas. Si al mismo método se le quita la ayuda, se queda en la caja anterior.{h91 pp. 21 a 23}',
         ],
       },
       {
         titulo: 'Se paga aunque nadie lo necesite',
         parrafos: [
-          'Hay que mirar los apuntes de los demás en cada operación, también cuando no hay nadie esperando.{h03 p. 2} Por eso casi siempre basta con la caja anterior, y esta se deja para quien tiene un plazo, como un programa que toca música.',
+          'Hay que mirar los apuntes de los demás en cada operación, también cuando no hay nadie esperando.{h03 p. 2} Con [la caja anterior](cualquiera/sin-obstruccion/sin-cerrojos) suele ser suficiente, siempre que en la práctica nadie se quede sin acabar.{h03 p. 1} Esta se deja para cuando hay un plazo que cumplir, como en un programa que toca música.',
         ],
       },
       {
         titulo: 'La promesa se cuenta en pasos',
         parrafos: [
-          'Un hilo que está parado no da pasos, así que tampoco acaba. Nadie lo estorba, pero alguien tiene que ponerlo en marcha, y para cumplir un plazo en segundos hace falta también que el sistema le dé un núcleo a tiempo.',
+          'Mientras un hilo está parado no da ninguno. Puede que otro le haya hecho [lo que dejó apuntado](caso:se-ayudan), pero no se entera hasta que lo ponen otra vez en marcha, y por eso para cumplir un plazo en segundos hace falta también que el sistema le dé un núcleo a tiempo.',
         ],
       },
     ],

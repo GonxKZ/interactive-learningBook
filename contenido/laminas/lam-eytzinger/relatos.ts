@@ -1,7 +1,6 @@
 /**
  * Lo que se lee de cada pieza. Las casillas y los caminos salen de `arboles-para-la-cache/eytzinger` y los ciclos, de
- * `arboles-para-la-cache/busquedas`. Lo que cuesta empezar fuera de sitio está medido con esa misma búsqueda y el array
- * corrido 16 bytes.
+ * `arboles-para-la-cache/busquedas`.
  */
 import type { Relato } from '#dominio/anatomia/relato.ts';
 
@@ -15,7 +14,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Quince claves de menor a mayor, una detrás de otra. No hay punteros ni nada que no sean las claves, y aun así se busca en él como en un árbol, con la raíz en la clave del centro y sus dos hijas en el centro de cada mitad.',
+          'Un array con quince claves de menor a mayor. No lleva punteros ni nada que no sean las claves, y aun así se busca en él como en un árbol, con la raíz en la clave del centro y sus dos hijas en el centro de cada mitad.',
           '[Buscando el 13](caso:en-el-ordenado) se mira el 16, luego el 8, el 12 y el 14, y cada salto es la mitad de largo que el de antes.',
         ],
       },
@@ -23,7 +22,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Las vecinas no sirven',
         parrafos: [
           'La memoria entrega líneas de 64 bytes, que son dieciséis claves de estas. En un array de millones los primeros saltos son enormes, así que cada clave que se mira está en una línea distinta, y de las dieciséis que llegan se usa una. Las otras quince son sus vecinas en el orden, que [casi nunca se miran](caso:las-que-mas-se-miran).{slotin «Optimizing the Layout»}',
-          'Solo cambia al final, cuando los saltos son ya de unas pocas casillas y las cuatro últimas preguntas caen en la misma línea.',
+          'Solo cambia al final, cuando los saltos son ya de unas pocas casillas y las tres o cuatro últimas preguntas suelen caer en la misma línea.{slotin «Optimizing the Layout»}',
         ],
       },
       {
@@ -51,7 +50,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'En el otro array va la primera',
         parrafos: [
-          'Es [la casilla 1](pisos/uno), y a su lado se ponen [las que más se usan después de ella](caso:colocar).',
+          'En el array por pisos, el 16 está en [la casilla 1](pisos/uno), y a su lado se ponen [las que más se usan después de él](caso:colocar).',
         ],
       },
     ],
@@ -74,7 +73,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cómo se llena',
         parrafos: [
-          'El programa lee el array ordenado una sola vez, de principio a fin, y [va saltando de casilla](caso:como-lo-llena). Antes de rellenar una rellena todo lo que cuelga a su izquierda, de modo que cuando le llega el turno ya se han gastado las claves menores que la suya, y la siguiente es justo la que le toca.',
+          'El programa lee el array ordenado una sola vez, de principio a fin, y [va saltando de casilla](caso:como-lo-llena). Antes de rellenar una, rellena todo lo que cuelga a su izquierda, de modo que cuando le llega el turno ya se han gastado las claves menores que la suya, y la siguiente es justo la que le toca.',
         ],
       },
       {
@@ -86,7 +85,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una más lo descoloca',
         parrafos: [
-          'Prueba a [meter el 22](caso:meter-una), que es mayor que todas. Cuatro de las diez que había cambian de casilla, y en general hay que volver a colocarlas desde el principio.{slotin «Construction»}',
+          'Con diez claves dentro, prueba a [meter el 22](caso:meter-una), que es mayor que todas. En el array ordenado iría al final y no molestaría a nadie, y aquí cuatro de las diez cambian de casilla. En general hay que volver a colocarlas desde el principio.{slotin «Construction»}',
         ],
       },
     ],
@@ -96,19 +95,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La casilla 1, con el 16. Por aquí empiezan todas las búsquedas, y según lo que salga se va a [la 2 o a la 3](pisos/dos).',
+          'Todas las búsquedas empiezan por el 16, que está en la casilla 1, y según lo que salga se va a [la 2 o a la 3](pisos/dos).',
         ],
       },
       {
         titulo: 'Por qué no la 0',
         parrafos: [
-          'Porque el doble de 0 es 0, y con esa cuenta no se saldría de ella. Se puede empezar en la 0 si la cuenta se cambia a 2k + 1 y 2k + 2, y los montículos de la biblioteca de C++ se guardan así. Pero empezando en la 1 cada piso arranca en una potencia de dos, en la 1, la 2, la 4 y la 8, y gracias a eso salen los otros dos trucos, el de [saber la respuesta](pisos/cuatro) y el de [pedir una línea](linea) que contenga justo lo que hace falta.',
+          'El doble de 0 es 0, así que con esa cuenta no se saldría nunca de ella. Se puede empezar en la 0 si la cuenta se cambia a 2k + 1 y 2k + 2, y los montículos de la biblioteca de C++ se guardan así. Pero empezando en la 1 cada piso arranca en una potencia de dos, en la 1, la 2, la 4 y la 8, y gracias a eso salen los otros dos trucos, el de [saber la respuesta](pisos/cuatro) y el de [pedir una línea](linea) que contenga justo lo que hace falta.',
         ],
       },
       {
         titulo: 'La casilla que sobra',
         parrafos: [
-          'Tampoco se desperdicia. [Buscando el 31](caso:buscar-el-31), que es mayor que todas, el resultado es la casilla 0, y si en ella está escrito lo que hay que contestar cuando no hay ninguna, el programa la lee como cualquier otra y no tiene que preguntar nada.{slotin «Construction»}',
+          'La 0 se queda libre, y también se aprovecha. [Buscando el 31](caso:buscar-el-31), que es mayor que todas, el resultado es la casilla 0, y si en ella está escrito lo que hay que contestar cuando no hay ninguna, el programa la lee como cualquier otra y no tiene que preguntar nada.{slotin «Construction»}',
         ],
       },
     ],
@@ -118,7 +117,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Las casillas 2 y 3, con el 8 y el 24, que son los centros de las dos mitades. Cada búsqueda mira una de las dos.',
+          'Después del 16 toca el 8 o el 24, que son los centros de las dos mitades y están en las casillas 2 y 3. Cada búsqueda mira uno de los dos.',
         ],
       },
       {
@@ -140,7 +139,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'De la 4 a la 7, con el 4, el 12, el 20 y el 28. Son las cuatro nietas de la casilla 1, y también van seguidas.',
+          'El 4, el 12, el 20 y el 28 son las cuatro nietas del 16, y también van seguidas, de la casilla 4 a la 7.',
         ],
       },
       {
@@ -162,7 +161,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'De la 8 a la 15. Son ocho claves de quince, las que en el array ordenado ocupan los puestos impares.',
+          'En el último piso están ocho de las quince claves, las que en el array ordenado ocupan los puestos impares. Aquí van de la casilla 8 a la 15.',
         ],
       },
       {
@@ -175,7 +174,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que se pierde aquí',
         parrafos: [
-          'En [el array ordenado](orden) las cuatro últimas preguntas caían en la misma línea, mientras que en los pisos de abajo cada una cae en una distinta. Lo que se gana arriba se va por aquí, y con diez millones de claves este array tarda 2379 ciclos por búsqueda, casi lo mismo que los 2565 del ordenado. Falta [pedir las líneas con tiempo](caso:pedir-la-linea).',
+          'En [el array ordenado](orden) las tres o cuatro últimas preguntas solían caer en la misma línea, mientras que en los pisos de abajo cada una cae en una distinta. Lo que se gana arriba se va por aquí. Con diez millones de claves, y buscando en los dos sin saltos que adivinar, este tarda 2379 ciclos por búsqueda y el ordenado 2565, que es casi lo mismo. Falta [pedir las líneas con tiempo](caso:pedir-la-linea).',
         ],
       },
       {
@@ -203,14 +202,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuatro viajes a la vez',
         parrafos: [
-          'Después de pedir una línea el programa sigue bajando sin esperarla, y en cada casilla pide otra. Cuando llega a la 22, la suya lleva cuatro pasos de camino. Con diez millones de claves la búsqueda baja de 2379 ciclos a 678.',
+          'Después de pedir una línea el programa sigue bajando sin esperarla, y en cada casilla pide otra. Cuando llega a la 22, la suya lleva cuatro pasos de camino. Con diez millones de claves la búsqueda baja de 2379 ciclos a 678. En [el array ordenado](orden) también se puede pedir por adelantado, pero las dos claves que pueden tocar están lejos una de otra, hay que traer las dos líneas y se queda en 1252.',
           'Con más adelanto no va mejor. Seis pisos más abajo son sesenta y cuatro casillas, que ocupan cuatro líneas, y como se pide solo la primera, tres veces de cada cuatro la que hace falta es otra. Tarda 1602.',
         ],
       },
       {
         titulo: 'Si el array no empieza donde una línea',
         parrafos: [
-          'Las dieciséis solo caben en una línea si la casilla 0 está al principio de otra, y eso hay que pedirlo, porque `malloc` da direcciones que son múltiplos de 16. Un `std::vector` de diez millones de enteros me empieza [16 bytes después](caso:mal-alineado), y entonces, de cada dieciséis descendientes, cuatro caen en la línea siguiente. Lo he medido con esta misma búsqueda y tarda alrededor de un 15 % más. El resultado es correcto, así que nadie se entera.',
+          'Las dieciséis solo caben en una línea si la casilla 0 está al principio de otra, y eso hay que pedirlo, porque `malloc` da direcciones que son múltiplos de 16. Un `std::vector` de diez millones de enteros me empieza [16 bytes después](caso:mal-alineado), y entonces, de cada dieciséis descendientes, cuatro caen en la línea siguiente, que nadie ha pedido. El resultado sale bien de todas formas, y lo único que se nota es que tarda más.',
         ],
       },
       {

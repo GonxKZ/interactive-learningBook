@@ -193,6 +193,11 @@ export const estadoDelPaso = pasosDe<Estado>({
     tras(CON_AVISO, { pasos: 'BCA', parados: 'A', luces: ['cuenta', 'A'] }),
     tras(CON_AVISO, { pasos: 'BCAABC', luces: ['placa', 'B', 'C'] }),
   ].map(enLaDeFuera),
+  'se-paran-dos': [
+    tras(CON_TURNO, { pasos: 'AA', parados: 'A', luces: ['placa', 'A'] }),
+    tras(CON_TURNO, { pasos: 'AABB', parados: 'AB', luces: ['placa', 'B'] }),
+    tras(CON_TURNO, { pasos: 'AABBCCC', parados: 'AB', luces: ['cuenta', 'C'] }),
+  ].map(enSinObstruccion),
   'se-quitan-el-turno': [
     tras(CON_TURNO, { pasos: 'AA', luces: ['placa', 'A'] }),
     tras(CON_TURNO, { pasos: 'AAB', luces: ['placa', 'B'] }),
@@ -200,6 +205,18 @@ export const estadoDelPaso = pasosDe<Estado>({
     tras(CON_TURNO, { pasos: 'AABAABB', luces: ['placa', 'B'] }),
     tras(CON_TURNO, { pasos: 'AABAABBAA', parados: 'B', luces: ['cuenta', 'A'] }),
   ].map(enSinObstruccion),
+  'los-tres-leen-lo-mismo': [
+    tras(CON_CAS, { pasos: 'ABC', luces: ['A', 'B', 'C'] }),
+    tras(CON_CAS, { pasos: 'ABCB', luces: ['cuenta', 'B'] }),
+    tras(CON_CAS, { pasos: 'ABCBAC', luces: ['A', 'C'] }),
+    tras(CON_CAS, { pasos: 'ABCBACACA', luces: ['cuenta', 'A'] }),
+  ].map(enSinCerrojos),
+  'se-para-con-un-5': [
+    tras(CON_CAS, { pasos: 'A', parados: 'A', luces: ['A'] }),
+    tras(CON_CAS, { pasos: 'ABBCC', parados: 'A', luces: ['cuenta', 'B', 'C'] }),
+    tras(CON_CAS, { pasos: 'ABBCCA', luces: ['A'] }),
+    tras(CON_CAS, { pasos: 'ABBCCAAA', luces: ['cuenta', 'A'] }),
+  ].map(enSinCerrojos),
   'uno-pierde-siempre': [
     tras(CON_CAS, { pasos: 'A', luces: ['A'] }),
     tras(CON_CAS, { pasos: 'ABB', luces: ['cuenta', 'B'] }),
@@ -212,6 +229,11 @@ export const estadoDelPaso = pasosDe<Estado>({
     tras(DE_UNA_VEZ, { pasos: 'A', luces: ['cuenta', 'A'] }),
     tras(DE_UNA_VEZ, { pasos: 'ABC', luces: ['cuenta', 'B', 'C'] }),
   ].map(enSinEsperas),
+  'se-para-y-no-estorba': [
+    tras(DE_UNA_VEZ, { parados: 'A', luces: ['A'] }),
+    tras(DE_UNA_VEZ, { pasos: 'BC', parados: 'A', luces: ['cuenta', 'B', 'C'] }),
+    tras(DE_UNA_VEZ, { pasos: 'BCA', luces: ['cuenta', 'A'] }),
+  ].map(enSinEsperas),
   'se-ayudan': [
     tras(AYUDANDO, { pasos: 'A', parados: 'A', luces: ['A'] }),
     loAcabaB(tras(AYUDANDO, { pasos: 'AB', parados: 'A', luces: ['cuenta', 'A', 'B'] })),
@@ -219,10 +241,8 @@ export const estadoDelPaso = pasosDe<Estado>({
     loAcabaB(tras(AYUDANDO, { pasos: 'ABB', luces: ['A'] })),
   ].map(enSinEsperas),
   'vuelve-el-parado': [
-    enLaDeFuera(tras(CON_CERROJO, { pasos: 'ABC', parados: 'A', luces: ['placa', 'A'] })),
-    enLaDeFuera(tras(CON_CERROJO, { pasos: 'ABCAAB', luces: ['cuenta', 'A', 'B'] })),
-    enSinCerrojos(tras(CON_CAS, { pasos: 'ABBCC', parados: 'A', luces: ['cuenta', 'B', 'C'] })),
-    enSinCerrojos(tras(CON_CAS, { pasos: 'ABBCCA', luces: ['A'] })),
-    enSinCerrojos(tras(CON_CAS, { pasos: 'ABBCCAAA', luces: ['cuenta', 'A'] })),
-  ],
+    tras(CON_CERROJO, { pasos: 'ABC', parados: 'A', luces: ['placa', 'A'] }),
+    tras(CON_CERROJO, { pasos: 'ABCAAB', luces: ['cuenta', 'A', 'B'] }),
+    tras(CON_CERROJO, { pasos: 'ABCAABBBC', luces: ['cuenta', 'B', 'C'] }),
+  ].map(enLaDeFuera),
 }) satisfies EstadoDelPaso<Estado>;

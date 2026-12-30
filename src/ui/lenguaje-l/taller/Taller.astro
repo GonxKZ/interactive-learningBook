@@ -44,5 +44,6 @@ const pintado = renderToString(createElement(TallerDeL, { programa, hojas, abier
 </estratos-taller>
 
 <script>
-  import './cliente.ts';
+  import { traerAlAcercarse } from '#ui/armazon/al-acercarse.ts';
+  traerAlAcercarse('estratos-taller', () => import('./montar.tsx'));
 </script>

@@ -1,6 +1,6 @@
 {
   "id": "pyobject/situaciones",
-  "huella": "57a4f5505e729e0f501f518046ba82a7cd37ee3fd525ac7fbda3d26122a0f925",
+  "huella": "9b319cd322bc1fd9040f42fed203af9f1ef984f15c62d19428ae97776edcaebf",
   "huellas": {
     "manifiesto": "792a6c8ef028aa441ff031fdc83a64773c9bd5535de6485303601ab9d2822f13",
     "archivos": [
@@ -26,11 +26,11 @@
       },
       {
         "nombre": "sueltos.py",
-        "huella": "17228cfe3ead32532c9527c89b5ad62959f86fc43c32329c6f305cb0d20c449b"
+        "huella": "4bc2efe2c36e79fa6f8c91e210e6b0ad656c87d21cd6a33cd52e8d521d5ae6d8"
       }
     ]
   },
-  "ejecutado": "2026-12-30T08:34:10.277Z",
+  "ejecutado": "2026-12-30T08:45:46.206Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -74,7 +74,7 @@
       "orden": "python3 sueltos.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "[por_campos]\n0 campos · 80 bytes · getsizeof dice 48\n1 campos · 80 bytes · getsizeof dice 48\n2 campos · 96 bytes · getsizeof dice 48\n3 campos · 96 bytes · getsizeof dice 48\n4 campos · 112 bytes · getsizeof dice 48\n5 campos · 112 bytes · getsizeof dice 48\n[el_limite_de_nombres]\n29 campos · 29 nombres en la clase · nace con diccionario: no\n30 campos · 30 nombres en la clase · nace con diccionario: no\n31 campos · 30 nombres en la clase · nace con diccionario: sí\n[la_particula_y_su_clase]\n__static_attributes__ ('v', 'x')\np.__sizeof__() 16 · getsizeof(p) 48 · la clase 1720\nse refiere a [3, 0.5, 'Particula']\ncallable(p) False · callable(Particula) True\n[en_la_lista]\nParticula · gc.is_tracked True · _gc_next lleno\ntuple · gc.is_tracked False · _gc_next 0\n[quien_admite_una_debil]\nParticula · sí\nset · sí\ntype · sí\nint · cannot create weak reference to 'int' object\nfloat · cannot create weak reference to 'float' object\nstr · cannot create weak reference to 'str' object\ntuple · cannot create weak reference to 'tuple' object\nlist · cannot create weak reference to 'list' object\ndict · cannot create weak reference to 'dict' object\n[una_cadena_larga]\n1000001 partículas en cadena · sigue viva la última: True\ndel cadena · sigue viva la última: False\n[otra_clase_para_un_5]\n__class__ assignment only supported for mutable types or ModuleType subclasses\n[otros_enteros]\nTrue | contador 3221225472 | marcas 5 | tipo bool | dígito 1 | 28 bytes\n1 | contador 3221225472 | marcas 5 | tipo int | dígito 1 | 28 bytes\n1 << 1000 | 34 dígitos | 160 bytes\n",
+      "salida": "[por_campos]\n0 campos · 80 bytes · getsizeof dice 48\n1 campos · 80 bytes · getsizeof dice 48\n2 campos · 96 bytes · getsizeof dice 48\n3 campos · 96 bytes · getsizeof dice 48\n4 campos · 112 bytes · getsizeof dice 48\n5 campos · 112 bytes · getsizeof dice 48\n[el_limite_de_nombres]\n29 campos · 29 nombres en la clase · nace con diccionario: no\n30 campos · 30 nombres en la clase · nace con diccionario: no\n31 campos · 30 nombres en la clase · nace con diccionario: sí\n[la_particula_y_su_clase]\n__static_attributes__ ('v', 'x')\np.__sizeof__() 16 · getsizeof(p) 48 · la clase 1720\nse refiere a [3, 0.5, 'Particula']\ncallable(p) False · callable(Particula) True\n[con_slots]\n48 bytes · getsizeof dice 48\n'Particula' object has no attribute 'masa' and no __dict__ for setting new attributes\n[la_x_de_la_clase]\np.x 0.5\ndel p.x, y p.x da 7\n[sin_vuelta_atras]\ncon dos campos · caben, hay, dentro, valen [3, 2, 1, 1] · diccionario no\ncon cuatro · caben, hay, dentro, valen [3, 3, 1, 0] · diccionario sí\notra vez con dos · caben, hay, dentro, valen [3, 3, 1, 0] · diccionario sí\n[en_la_lista]\nParticula · gc.is_tracked True · _gc_next lleno\ntuple · gc.is_tracked False · _gc_next 0\n[quien_admite_una_debil]\nParticula · sí\nset · sí\ntype · sí\nint · cannot create weak reference to 'int' object\nfloat · cannot create weak reference to 'float' object\nstr · cannot create weak reference to 'str' object\ntuple · cannot create weak reference to 'tuple' object\nlist · cannot create weak reference to 'list' object\ndict · cannot create weak reference to 'dict' object\n[varias_debiles]\nsin aviso, la misma: True · con aviso, la misma: False\nen la lista hay 3\n[una_cadena_larga]\n1000001 partículas en cadena · sigue viva la última: True\ndel cadena · sigue viva la última: False\n[otra_clase_para_un_5]\n__class__ assignment only supported for mutable types or ModuleType subclasses\n[otros_enteros]\nNone | contador 3221225472 | marcas 5\n3 | contador 3221225472 | marcas 5\nTrue | contador 3221225472 | marcas 5 | tipo bool | dígito 1 | 28 bytes\n1 | contador 3221225472 | marcas 5 | tipo int | dígito 1 | 28 bytes\n1 << 1000 | 34 dígitos | 160 bytes\n",
       "errores": ""
     }
   ]

@@ -4,7 +4,7 @@ import gc
 import sys
 import weakref
 
-from mirar import contador, corto, nombres, objeto, palabra
+from mirar import contador, corto, nombres, objeto, octeto, palabra
 
 
 class Particula:
@@ -54,6 +54,47 @@ def la_particula_y_su_clase():
     print("callable(p)", callable(p), "· callable(Particula)", callable(Particula))
 
 
+def con_slots():
+    class Particula:
+        __slots__ = ("x", "v")
+
+    p = Particula()
+    print(cuanto_ocupa(Particula), "bytes · getsizeof dice", sys.getsizeof(p))
+    try:
+        p.masa = 1
+    except AttributeError as error:
+        print(error)
+
+
+def la_x_de_la_clase():
+    class Particula:
+        x = 7
+
+        def __init__(self):
+            self.x = 0.5
+
+    p = Particula()
+    print("p.x", p.x)
+    del p.x
+    print("del p.x, y p.x da", p.x)
+
+
+def sin_vuelta_atras():
+    for _ in range(60):
+        p = Particula()
+
+    def cuenta(que):
+        cuatro = [octeto(id(p) + 16 + i) for i in range(4)]
+        print(que, "· caben, hay, dentro, valen", cuatro, "· diccionario", "sí" if palabra(id(p) - 24) else "no")
+
+    cuenta("con dos campos")
+    p.masa = 1
+    p.carga = 2
+    cuenta("con cuatro")
+    del p.masa, p.carga
+    cuenta("otra vez con dos")
+
+
 def en_la_lista():
     for cosa in (Particula(), tuple([1, 2])):
         gc.collect()
@@ -68,6 +109,18 @@ def quien_admite_una_debil():
             print(type(cosa).__name__, "· sí")
         except TypeError as error:
             print(type(cosa).__name__, "·", error)
+
+
+def varias_debiles():
+    p = Particula()
+
+    def avisa(_):
+        pass
+
+    una, otra = weakref.ref(p), weakref.ref(p)
+    primera, segunda = weakref.ref(p, avisa), weakref.ref(p, avisa)
+    print("sin aviso, la misma:", una is otra, "· con aviso, la misma:", primera is segunda)
+    print("en la lista hay", weakref.getweakrefcount(p))
 
 
 def una_cadena_larga():
@@ -94,6 +147,8 @@ def otra_clase_para_un_5():
 
 
 def otros_enteros():
+    for cosa in (None, 3):
+        print(f"{cosa!r} | contador {contador(id(cosa))} | marcas {corto(id(cosa) + 6)}")
     for cosa in (True, 1):
         donde = id(cosa)
         print(
@@ -108,8 +163,12 @@ for caso in (
     por_campos,
     el_limite_de_nombres,
     la_particula_y_su_clase,
+    con_slots,
+    la_x_de_la_clase,
+    sin_vuelta_atras,
     en_la_lista,
     quien_admite_una_debil,
+    varias_debiles,
     una_cadena_larga,
     otra_clase_para_un_5,
     otros_enteros,

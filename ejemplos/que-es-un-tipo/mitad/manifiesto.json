@@ -1,0 +1,123 @@
+{
+  "id": "que-es-un-tipo/mitad",
+  "titulo": "Lo que entra en un `int` y lo que se le da a una función",
+  "archivos": [
+    "texto.cpp",
+    "decimales.cpp",
+    "llaves.cpp",
+    "sin-cuerpo.cpp",
+    "llamada.cpp",
+    "resto-de-la-mitad.cpp",
+    "de-antes.c"
+  ],
+  "pasos": [
+    {
+      "id": "texto",
+      "titulo": "Un texto en un `int`",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion"
+      }
+    },
+    {
+      "id": "texto-clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incompatible type"
+      }
+    },
+    {
+      "id": "decimales",
+      "titulo": "Un 25,9 en un `int`",
+      "orden": "g++ -std=c++23 -Wall -Wextra decimales.cpp -o decimales && ./decimales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "edad = 25.9 guarda 25\nmitad(25.9) da 12.5"
+        }
+      }
+    },
+    {
+      "id": "decimales-clang",
+      "titulo": "Clang avisa",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c decimales.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "changes value from 25.9 to 25"
+      }
+    },
+    {
+      "id": "decimales-avisando",
+      "titulo": "GCC, si se le pide",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -c decimales.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "changes value from"
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Un 25,9 entre llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "narrowing conversion"
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot be narrowed"
+      }
+    },
+    {
+      "id": "sin-cuerpo",
+      "titulo": "Una función que no está en ninguna parte",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-cuerpo.cpp -o sin-cuerpo && ./sin-cuerpo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sizeof(mitad(edad)) da 8"
+        }
+      }
+    },
+    {
+      "id": "llamada",
+      "titulo": "La función, llamada de verdad",
+      "orden": "g++ -std=c++23 -Wall -Wextra llamada.cpp -o llamada && ./llamada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mitad(edad) da 12.5"
+        }
+      }
+    },
+    {
+      "id": "resto-de-la-mitad",
+      "titulo": "El resto de lo que devuelve",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c resto-de-la-mitad.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands"
+      }
+    },
+    {
+      "id": "de-antes",
+      "titulo": "Una declaración de las de antes",
+      "orden": "gcc -std=c17 -Wall -Wextra -c de-antes.c && echo compila sin avisos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila sin avisos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

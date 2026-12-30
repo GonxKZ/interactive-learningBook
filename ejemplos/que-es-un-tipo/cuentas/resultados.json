@@ -1,0 +1,130 @@
+{
+  "id": "que-es-un-tipo/cuentas",
+  "huella": "bae6048bf835ad4c3de4c6c3c0025a529653ab5250851c55fa9d08b925e83163",
+  "huellas": {
+    "manifiesto": "7b801c477796316d399e811887e9fc770266829a90e8c062d368bd859738550a",
+    "archivos": [
+      {
+        "nombre": "partir.cpp",
+        "huella": "7218acd8c62047777530e5e1144070b8926820d4b26d6245fe91511af6956901"
+      },
+      {
+        "nombre": "cifras.cpp",
+        "huella": "cb5145b9a16929fedcf49fd65fdbbc75ffa3ea659288aee4d9ca475def283d3c"
+      },
+      {
+        "nombre": "resto.cpp",
+        "huella": "f990e8436b849c822164f10dcce4433fba76b70bf4407fe1fc8eaf4ccc33ea56"
+      },
+      {
+        "nombre": "instrucciones.cpp",
+        "huella": "2df5d814a31796f0c11a9d767fabe818e746100ebf466d0971708d98784d1564"
+      },
+      {
+        "nombre": "el-mayor.cpp",
+        "huella": "80074c873c2547b2c362e5f7e53afe081599712f027e10e340de7c5d08448db8"
+      },
+      {
+        "nombre": "hora.cpp",
+        "huella": "e046534da80a0e03eaa3df4d13157a4bb6afa5d14e7411ebe1cdecf0d0e6b84e"
+      },
+      {
+        "nombre": "sin-signo.cpp",
+        "huella": "b9525f7b1a1debf43ccc294c21458e36bfc82c1c0126ea476a2f0870b894c2f4"
+      },
+      {
+        "nombre": "escritos.cpp",
+        "huella": "dded37cea0a3a9405ca1f330bd3e0f884dc8c3229b9e263e1a699ad80a7fc321"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T15:12:30.455Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "partir",
+      "orden": "g++ -std=c++23 -Wall -Wextra partir.cpp -o partir && ./partir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "edad / 2 da 12\nedad % 2 da 1\nedad / 2.0 da 12.5\n-7 / 2 da -3\n-7 % 2 da -1\nstd::fmod(25.0, 2) da 1\nsizeof(corto) da 2\nsizeof(corto + corto) da 4\n",
+      "errores": ""
+    },
+    {
+      "id": "cifras",
+      "orden": "g++ -std=c++23 -Wall -Wextra cifras.cpp -o cifras && ./cifras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "25 da 25, 00011001\n25 >> 1 da 12, 00001100\n-25 da -25, 11100111\n-25 >> 1 da -13, 11110011\n-25 + 1 da -24, 11101000\n(-25 + 1) >> 1 da -12, 11110100\n-25 / 2 da -12, 11110100\n",
+      "errores": ""
+    },
+    {
+      "id": "resto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c resto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "resto.cpp: In function ‘int main()’:\nresto.cpp:3:17: error: invalid operands of types ‘double’ and ‘int’ to binary ‘operator%’\n    3 |     return edad % 2 > 0;\n      |            ~~~~ ^ ~\n      |            |      |\n      |            double int\n"
+    },
+    {
+      "id": "instrucciones",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -o - instrucciones.cpp | grep -vE '^\\s+\\.|^\\.L'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_Z9entre_dosi:\n\tmov\teax, edi\n\tshr\teax, 31\n\tadd\teax, edi\n\tsar\teax\n\tret\n_Z5entreii:\n\tmov\teax, edi\n\tcdq\n\tidiv\tesi\n\tret\n_Z13menor_que_unoi:\n\ttest\tedi, edi\n\tsetle\tal\n\tret\n_Z13menor_que_unoj:\n\ttest\tedi, edi\n\tsete\tal\n\tret\n_Z18guardada_en_un_inti:\n\tsub\trsp, 8\n\tcall\t_Z5mitadi@PLT\n\tadd\trsp, 8\n\tcvttsd2si\teax, xmm0\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "el-mayor",
+      "orden": "g++ -std=c++23 -Wall -Wextra el-mayor.cpp -o el-mayor && ./el-mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2147483647 + 1 da -2147483648\n2147483647 + 1 > 2147483647 da true\n4294967295 + 1 da 0\n",
+      "errores": ""
+    },
+    {
+      "id": "el-mayor-clang",
+      "orden": "clang++ -std=c++23 -O0 el-mayor.cpp -o el-mayor && ./el-mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2147483647 + 1 da -2147483648\n2147483647 + 1 > 2147483647 da false\n4294967295 + 1 da 0\n",
+      "errores": ""
+    },
+    {
+      "id": "el-mayor-vigilado",
+      "orden": "g++ -std=c++23 -fsanitize=undefined -fno-sanitize-recover=undefined el-mayor.cpp -o el-mayor && ./el-mayor",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "el-mayor.cpp:3:57: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'\n"
+    },
+    {
+      "id": "hora",
+      "orden": "g++ -std=c++23 -Wall -Wextra hora.cpp -o hora && ./hora",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 es 01/01/1970 00:00:00\n2147483647 es 19/01/2038 03:14:07\n-2147483648 es 13/12/1901 20:45:52\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-signo",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-signo.cpp -o sin-signo && ./sin-signo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int, -1 < 1 da true\nunsigned, 4294967295 < 1 da false\n",
+      "errores": ""
+    },
+    {
+      "id": "escritos",
+      "orden": "g++ -std=c++23 -Wall -Wextra escritos.cpp -o escritos && ./escritos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3000000000 es un long: true\nsizeof(\"25\") da 3\nsizeof(\"veinticinco\") da 12\nint{'2'} da 50\nstd::stoi(\"25\") da 25\nstd::stoi(\"veinticinco\") lanza std::invalid_argument\n\"hola\" leído como un int, 1634496360\nel 25 de un int leído como un float, 3.5e-44\nel 25 de un float leído como un int, 1103626240\n25 y 2 con divss, leído como un int, 1095237632\naño da 3\n",
+      "errores": ""
+    }
+  ]
+}

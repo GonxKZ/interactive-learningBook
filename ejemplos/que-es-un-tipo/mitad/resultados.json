@@ -1,0 +1,135 @@
+{
+  "id": "que-es-un-tipo/mitad",
+  "huella": "5bed5aa7e428adbbc406ba6a71c972933bf024cf1819fcb6eef16712c9aa5214",
+  "huellas": {
+    "manifiesto": "7495c0cc632e811ed5e7cbcc091e38716bc4baf6508f87391ed491bd85cecf29",
+    "archivos": [
+      {
+        "nombre": "texto.cpp",
+        "huella": "09b11b9662e7e6cbc268661dbaba0abd61a1da3b6dfaf4c3536613755612719f"
+      },
+      {
+        "nombre": "decimales.cpp",
+        "huella": "4b6bee93cc014efbdde1eacda15520ae88ac460ec9941ce9852c13b5e709585e"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "87d7bf34fe141687c29211e447245ec7e35f8fcda77f8473afc991ffba2651a7"
+      },
+      {
+        "nombre": "sin-cuerpo.cpp",
+        "huella": "16133cf24a4e180350c9706dd2b635f8199b9d9ac5932a0106e00b8643b9ec30"
+      },
+      {
+        "nombre": "llamada.cpp",
+        "huella": "43df2419d84732c5c675e60a690bb954f627280fe9b87091db88f183cb5df706"
+      },
+      {
+        "nombre": "resto-de-la-mitad.cpp",
+        "huella": "0c67db85ebeebbb508d5cd003adf6a23da7d47f59742b6910f75874e30c26665"
+      },
+      {
+        "nombre": "de-antes.c",
+        "huella": "3b1f7503b2db56f4ac0d29875e78608183b9a1a4ded7a26c69715a99f3d6c8fc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T15:13:38.545Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "texto.cpp: In function ‘int main()’:\ntexto.cpp:3:12: error: invalid conversion from ‘const char*’ to ‘int’ [-fpermissive]\n    3 |     edad = \"veinticinco\";\n      |            ^~~~~~~~~~~~~\n      |            |\n      |            const char*\n"
+    },
+    {
+      "id": "texto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "texto.cpp:3:12: error: assigning to 'int' from incompatible type 'const char[12]'\n"
+    },
+    {
+      "id": "decimales",
+      "orden": "g++ -std=c++23 -Wall -Wextra decimales.cpp -o decimales && ./decimales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "edad = 25.9 guarda 25\nmitad(25.9) da 12.5\n",
+      "errores": ""
+    },
+    {
+      "id": "decimales-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c decimales.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "decimales.cpp:7:12: warning: implicit conversion from 'double' to 'int' changes value from 25.9 to 25 [-Wliteral-conversion]\ndecimales.cpp:9:45: warning: implicit conversion from 'double' to 'int' changes value from 25.9 to 25 [-Wliteral-conversion]\n"
+    },
+    {
+      "id": "decimales-avisando",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -c decimales.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "decimales.cpp: In function ‘int main()’:\ndecimales.cpp:7:12: warning: conversion from ‘double’ to ‘int’ changes value from ‘2.5899999999999999e+1’ to ‘25’ [-Wfloat-conversion]\n    7 |     edad = 25.9;\n      |            ^~~~\ndecimales.cpp:9:45: warning: conversion from ‘double’ to ‘int’ changes value from ‘2.5899999999999999e+1’ to ‘25’ [-Wfloat-conversion]\n    9 |     std::println(\"mitad(25.9) da {}\", mitad(25.9));\n      |                                             ^~~~\n"
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp: In function ‘int main()’:\nllaves.cpp:2:14: error: narrowing conversion of ‘2.5899999999999999e+1’ from ‘double’ to ‘int’ [-Wnarrowing]\n    2 |     int edad{25.9};\n      |              ^~~~\n"
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp:2:14: error: type 'double' cannot be narrowed to 'int' in initializer list [-Wc++11-narrowing]\nllaves.cpp:2:14: note: insert an explicit cast to silence this issue\nllaves.cpp:2:14: warning: implicit conversion from 'double' to 'int' changes value from 25.9 to 25 [-Wliteral-conversion]\n"
+    },
+    {
+      "id": "sin-cuerpo",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-cuerpo.cpp -o sin-cuerpo && ./sin-cuerpo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sizeof(mitad(edad)) da 8\n",
+      "errores": ""
+    },
+    {
+      "id": "llamada",
+      "orden": "g++ -std=c++23 -Wall -Wextra llamada.cpp -o llamada && ./llamada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mitad(edad) da 12.5\nmitad(edad) * 2 da 25\nguardada en un int, 12\nmitad('2') da 25\nmitad(true) da 0.5\n",
+      "errores": ""
+    },
+    {
+      "id": "resto-de-la-mitad",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c resto-de-la-mitad.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "resto-de-la-mitad.cpp: In function ‘int main()’:\nresto-de-la-mitad.cpp:5:24: error: invalid operands of types ‘double’ and ‘int’ to binary ‘operator%’\n    5 |     return mitad(edad) % 2 > 0;\n      |            ~~~~~~~~~~~ ^ ~\n      |                 |        |\n      |                 double   int\n"
+    },
+    {
+      "id": "de-antes",
+      "orden": "gcc -std=c17 -Wall -Wextra -c de-antes.c && echo compila sin avisos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila sin avisos\n",
+      "errores": ""
+    }
+  ]
+}

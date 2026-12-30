@@ -1,56 +1,32 @@
 {
   "id": "que-es-un-tipo/edad",
-  "huella": "aeb0224fa826c9d1c1ab05af50d53c46f2724cb6ea7d0229114426cb53dda49d",
+  "huella": "66baebc7b40734a522fdf668d7116d4a168eb024640d62b60ee9477841d89a8a",
   "huellas": {
-    "manifiesto": "7969b167c6e6fd7332a090ff3d423c3dee3b263eb2dde96018a12ef3156bf548",
+    "manifiesto": "a3e995724413ffeb2709683c15c3d12e66c37c602d2b4cff1a8530822a06642c",
     "archivos": [
       {
         "nombre": "guardada.cpp",
-        "huella": "67e197cf8d0820b75c3036b0259d1cdb78666596e72617e745af2b8e0af9636d"
+        "huella": "1f723f06859a32c7ab596ee9e59e182cfec369a5f391f661de9e70371b315d8b"
       },
       {
-        "nombre": "partir.cpp",
-        "huella": "7218acd8c62047777530e5e1144070b8926820d4b26d6245fe91511af6956901"
+        "nombre": "guardar.cpp",
+        "huella": "6ac1db37b612d9ccf6164431bf96444c3a02b872f84690928daa471327f2e7ba"
       },
       {
-        "nombre": "resto.cpp",
-        "huella": "f990e8436b849c822164f10dcce4433fba76b70bf4407fe1fc8eaf4ccc33ea56"
+        "nombre": "corto.cpp",
+        "huella": "fd162bdd9d137a6460148d354a22075b35733ec2761ebd63ea3cf039b5fd1118"
       },
       {
-        "nombre": "el-mayor.cpp",
-        "huella": "80074c873c2547b2c362e5f7e53afe081599712f027e10e340de7c5d08448db8"
+        "nombre": "escrita.cpp",
+        "huella": "e4a8e3cdb1ec8e4cdc9873716e92926789447efb69f1f43f57beabfc41102c94"
       },
       {
-        "nombre": "sin-signo.cpp",
-        "huella": "b9525f7b1a1debf43ccc294c21458e36bfc82c1c0126ea476a2f0870b894c2f4"
+        "nombre": "literales.cpp",
+        "huella": "65411568c6b9f2991c261a6243963e1ddd5cc6e3e1fce95da04ab5e3a97bb829"
       },
       {
-        "nombre": "texto.cpp",
-        "huella": "09b11b9662e7e6cbc268661dbaba0abd61a1da3b6dfaf4c3536613755612719f"
-      },
-      {
-        "nombre": "decimales.cpp",
-        "huella": "4b6bee93cc014efbdde1eacda15520ae88ac460ec9941ce9852c13b5e709585e"
-      },
-      {
-        "nombre": "llaves.cpp",
-        "huella": "87d7bf34fe141687c29211e447245ec7e35f8fcda77f8473afc991ffba2651a7"
-      },
-      {
-        "nombre": "sin-cuerpo.cpp",
-        "huella": "16133cf24a4e180350c9706dd2b635f8199b9d9ac5932a0106e00b8643b9ec30"
-      },
-      {
-        "nombre": "llamada.cpp",
-        "huella": "43df2419d84732c5c675e60a690bb954f627280fe9b87091db88f183cb5df706"
-      },
-      {
-        "nombre": "resto-de-la-mitad.cpp",
-        "huella": "0c67db85ebeebbb508d5cd003adf6a23da7d47f59742b6910f75874e30c26665"
-      },
-      {
-        "nombre": "instrucciones.cpp",
-        "huella": "2df5d814a31796f0c11a9d767fabe818e746100ebf466d0971708d98784d1564"
+        "nombre": "con-auto.cpp",
+        "huella": "43807789a0b86eab921f6a2966110fd7b334eba3eb83036fbb82931152dedea2"
       },
       {
         "nombre": "sin-nada-a-la-derecha.cpp",
@@ -61,12 +37,16 @@
         "huella": "67ac8fe26dcd1b6170b43656c1e6e5063d0695f9e1167a0a355a1f3aab6478ec"
       },
       {
-        "nombre": "edad.py",
-        "huella": "8d9b857dd1447c133319dc0580b7fd2379d72d7333cd4c2177535c7b4e3b54ac"
+        "nombre": "dos-veces.cpp",
+        "huella": "2dda245fa4ae5940446a98f01ce320775b5caaa49be675639e4db358df716ab8"
       },
       {
-        "nombre": "escritos.cpp",
-        "huella": "dded37cea0a3a9405ca1f330bd3e0f884dc8c3229b9e263e1a699ad80a7fc321"
+        "nombre": "usa.cpp",
+        "huella": "29cb6abdc4ffb439974c15aac44ee9f4a66e383543552513f8b6a7690f9fea3b"
+      },
+      {
+        "nombre": "tiene.cpp",
+        "huella": "9a82857cea04f6a5896e27c1b0bcb62f3bda7be7e972a65b52f1c9e92c9f2d6f"
       },
       {
         "nombre": "errata.cpp",
@@ -81,16 +61,15 @@
         "huella": "f2bef9af67b44527276f065ac730b5a75ca5e50569920913b16715549ace7fbf"
       },
       {
-        "nombre": "de-antes.c",
-        "huella": "3b1f7503b2db56f4ac0d29875e78608183b9a1a4ded7a26c69715a99f3d6c8fc"
+        "nombre": "edad.py",
+        "huella": "8d9b857dd1447c133319dc0580b7fd2379d72d7333cd4c2177535c7b4e3b54ac"
       }
     ]
   },
-  "ejecutado": "2026-12-30T14:35:57.193Z",
+  "ejecutado": "2026-12-30T15:19:26.776Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "python3": "Python 3.14.4"
@@ -101,143 +80,47 @@
       "orden": "g++ -std=c++23 -Wall -Wextra guardada.cpp -o guardada && ./guardada",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "int edad = 25;  19 00 00 00\nshort edad = 25;  19 00\nchar edad = 25;  19\ndouble edad = 25;  00 00 00 00 00 00 39 40\nfloat edad = 25;  00 00 c8 41\nauto edad = 25;  19 00 00 00\nauto altura = 1.75;  00 00 00 00 00 00 fc 3f\nint edad = 1000;  e8 03 00 00\nint edad = 2147483647;  ff ff ff 7f\nint edad = -1;  ff ff ff ff\nunsigned edad = -1;  ff ff ff ff\n",
+      "salida": "int edad = 25;  19 00 00 00\nshort edad = 25;  19 00\nchar edad = 25;  19\ndouble edad = 25;  00 00 00 00 00 00 39 40\ndouble edad = 25.5;  00 00 00 00 00 80 39 40\nfloat edad = 25;  00 00 c8 41\nauto edad = 25;  19 00 00 00\nauto peso = 70.5;  00 00 00 00 00 a0 51 40\nint edad = 1000;  e8 03 00 00\nint edad = 2147483647;  ff ff ff 7f\nint edad = 1234;  d2 04 00 00\nint edad = -1;  ff ff ff ff\nunsigned edad = -1;  ff ff ff ff\n",
       "errores": ""
     },
     {
-      "id": "partir",
-      "orden": "g++ -std=c++23 -Wall -Wextra partir.cpp -o partir && ./partir",
+      "id": "guardar",
+      "orden": "g++ -std=c++23 -O0 -S -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -fno-stack-protector -o - guardar.cpp | grep PTR",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "edad / 2 da 12\nedad % 2 da 1\nedad / 2.0 da 12.5\n-7 / 2 da -3\n-7 % 2 da -1\nstd::fmod(25.0, 2) da 1\nsizeof(corto) da 2\nsizeof(corto + corto) da 4\n",
+      "salida": "\tmov\tDWORD PTR -4[rbp], 25\n\tmov\tWORD PTR -2[rbp], 25\n\tmov\tBYTE PTR -1[rbp], 25\n\tmovsd\txmm0, QWORD PTR .LC0[rip]\n\tmovsd\tQWORD PTR -8[rbp], xmm0\n",
       "errores": ""
     },
     {
-      "id": "resto",
-      "orden": "g++ -std=c++23 -Wall -Wextra -c resto.cpp",
-      "codigoDeSalida": 1,
-      "senal": null,
-      "salida": "",
-      "errores": "resto.cpp: In function ‘int main()’:\nresto.cpp:3:17: error: invalid operands of types ‘double’ and ‘int’ to binary ‘operator%’\n    3 |     return edad % 2 > 0;\n      |            ~~~~ ^ ~\n      |            |      |\n      |            double int\n"
-    },
-    {
-      "id": "el-mayor",
-      "orden": "g++ -std=c++23 -Wall -Wextra el-mayor.cpp -o el-mayor && ./el-mayor",
+      "id": "corto",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics corto.cpp -o corto && ./corto",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "2147483647 + 1 da -2147483648\n2147483647 + 1 > 2147483647 da true\n4294967295 + 1 da 0\n",
+      "salida": "-25536  40 9c\n",
+      "errores": "corto.cpp:5:12: warning: implicit conversion from 'int' to 'short' changes value from 40000 to -25536 [-Wconstant-conversion]\n"
+    },
+    {
+      "id": "escrita",
+      "orden": "g++ -std=c++23 -Wall -Wextra escrita.cpp -o escrita && ./escrita",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«\u0019»\n",
       "errores": ""
     },
     {
-      "id": "el-mayor-clang",
-      "orden": "clang++ -std=c++23 -O0 el-mayor.cpp -o el-mayor && ./el-mayor",
+      "id": "literales",
+      "orden": "g++ -std=c++23 -Wall -Wextra literales.cpp -o literales && ./literales",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "2147483647 + 1 da -2147483648\n2147483647 + 1 > 2147483647 da false\n4294967295 + 1 da 0\n",
+      "salida": "25 es int  19 00 00 00\n25.0 es double  00 00 00 00 00 00 39 40\n'2' es char  32\n\"25\" es const char[3]  32 35 00\n3000000000 es long  00 5e d0 b2 00 00 00 00\n",
       "errores": ""
     },
     {
-      "id": "el-mayor-vigilado",
-      "orden": "g++ -std=c++23 -fsanitize=undefined -fno-sanitize-recover=undefined el-mayor.cpp -o el-mayor && ./el-mayor",
-      "codigoDeSalida": 1,
-      "senal": null,
-      "salida": "",
-      "errores": "el-mayor.cpp:3:57: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'\n"
-    },
-    {
-      "id": "sin-signo",
-      "orden": "g++ -std=c++23 -Wall -Wextra sin-signo.cpp -o sin-signo && ./sin-signo",
+      "id": "con-auto",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-auto.cpp -o con-auto && ./con-auto",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "int, -1 < 1 da true\nunsigned, 4294967295 < 1 da false\n",
-      "errores": ""
-    },
-    {
-      "id": "texto",
-      "orden": "g++ -std=c++23 -Wall -Wextra -c texto.cpp",
-      "codigoDeSalida": 1,
-      "senal": null,
-      "salida": "",
-      "errores": "texto.cpp: In function ‘int main()’:\ntexto.cpp:3:12: error: invalid conversion from ‘const char*’ to ‘int’ [-fpermissive]\n    3 |     edad = \"veinticinco\";\n      |            ^~~~~~~~~~~~~\n      |            |\n      |            const char*\n"
-    },
-    {
-      "id": "texto-clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c texto.cpp",
-      "codigoDeSalida": 1,
-      "senal": null,
-      "salida": "",
-      "errores": "texto.cpp:3:12: error: assigning to 'int' from incompatible type 'const char[12]'\n"
-    },
-    {
-      "id": "decimales",
-      "orden": "g++ -std=c++23 -Wall -Wextra decimales.cpp -o decimales && ./decimales",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "edad = 25.9 guarda 25\nmitad(25.9) da 12.5\n",
-      "errores": ""
-    },
-    {
-      "id": "decimales-clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c decimales.cpp",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "",
-      "errores": "decimales.cpp:7:12: warning: implicit conversion from 'double' to 'int' changes value from 25.9 to 25 [-Wliteral-conversion]\ndecimales.cpp:9:45: warning: implicit conversion from 'double' to 'int' changes value from 25.9 to 25 [-Wliteral-conversion]\n"
-    },
-    {
-      "id": "decimales-avisando",
-      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -c decimales.cpp",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "",
-      "errores": "decimales.cpp: In function ‘int main()’:\ndecimales.cpp:7:12: warning: conversion from ‘double’ to ‘int’ changes value from ‘2.5899999999999999e+1’ to ‘25’ [-Wfloat-conversion]\n    7 |     edad = 25.9;\n      |            ^~~~\ndecimales.cpp:9:45: warning: conversion from ‘double’ to ‘int’ changes value from ‘2.5899999999999999e+1’ to ‘25’ [-Wfloat-conversion]\n    9 |     std::println(\"mitad(25.9) da {}\", mitad(25.9));\n      |                                             ^~~~\n"
-    },
-    {
-      "id": "llaves",
-      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
-      "codigoDeSalida": 1,
-      "senal": null,
-      "salida": "",
-      "errores": "llaves.cpp: In function ‘int main()’:\nllaves.cpp:2:14: error: narrowing conversion of ‘2.5899999999999999e+1’ from ‘double’ to ‘int’ [-Wnarrowing]\n    2 |     int edad{25.9};\n      |              ^~~~\n"
-    },
-    {
-      "id": "llaves-clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c llaves.cpp",
-      "codigoDeSalida": 1,
-      "senal": null,
-      "salida": "",
-      "errores": "llaves.cpp:2:14: error: type 'double' cannot be narrowed to 'int' in initializer list [-Wc++11-narrowing]\nllaves.cpp:2:14: note: insert an explicit cast to silence this issue\nllaves.cpp:2:14: warning: implicit conversion from 'double' to 'int' changes value from 25.9 to 25 [-Wliteral-conversion]\n"
-    },
-    {
-      "id": "sin-cuerpo",
-      "orden": "g++ -std=c++23 -Wall -Wextra sin-cuerpo.cpp -o sin-cuerpo && ./sin-cuerpo",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "sizeof(mitad(edad)) da 8\n",
-      "errores": ""
-    },
-    {
-      "id": "llamada",
-      "orden": "g++ -std=c++23 -Wall -Wextra llamada.cpp -o llamada && ./llamada",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "mitad(edad) da 12.5\nmitad(edad) * 2 da 25\nguardada en un int, 12\nmitad('2') da 25\nmitad(true) da 0.5\n",
-      "errores": ""
-    },
-    {
-      "id": "resto-de-la-mitad",
-      "orden": "g++ -std=c++23 -Wall -Wextra -c resto-de-la-mitad.cpp",
-      "codigoDeSalida": 1,
-      "senal": null,
-      "salida": "",
-      "errores": "resto-de-la-mitad.cpp: In function ‘int main()’:\nresto-de-la-mitad.cpp:5:24: error: invalid operands of types ‘double’ and ‘int’ to binary ‘operator%’\n    5 |     return mitad(edad) % 2 > 0;\n      |            ~~~~~~~~~~~ ^ ~\n      |                 |        |\n      |                 double   int\n"
-    },
-    {
-      "id": "instrucciones",
-      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -o - instrucciones.cpp | grep -vE '^\\s+\\.|^\\.L'",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "_Z9entre_dosi:\n\tmov\teax, edi\n\tshr\teax, 31\n\tadd\teax, edi\n\tsar\teax\n\tret\n_Z5entreii:\n\tmov\teax, edi\n\tcdq\n\tidiv\tesi\n\tret\n_Z13menor_que_unoi:\n\ttest\tedi, edi\n\tsetle\tal\n\tret\n_Z13menor_que_unoj:\n\ttest\tedi, edi\n\tsete\tal\n\tret\n_Z18guardada_en_un_inti:\n\tsub\trsp, 8\n\tcall\t_Z5mitadi@PLT\n\tadd\trsp, 8\n\tcvttsd2si\teax, xmm0\n\tret\n",
+      "salida": "edad = 30.9 guarda 30\n",
       "errores": ""
     },
     {
@@ -257,20 +140,28 @@
       "errores": ""
     },
     {
-      "id": "en-python",
-      "orden": "python3 edad.py",
+      "id": "dos-veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c dos-veces.cpp",
       "codigoDeSalida": 1,
       "senal": null,
-      "salida": "int 28 bytes\nstr 52 bytes\n",
-      "errores": "Traceback (most recent call last):\n  File \"edad.py\", line 7, in <module>\n    print(edad / 2)\n          ~~~~~^~~\nTypeError: unsupported operand type(s) for /: 'str' and 'int'\n"
+      "salida": "",
+      "errores": "dos-veces.cpp: In function ‘int main()’:\ndos-veces.cpp:3:9: error: redeclaration of ‘int edad’\n    3 |     int edad = 30;\n      |         ^~~~\ndos-veces.cpp:2:9: note: ‘int edad’ previously declared here\n    2 |     int edad = 25;\n      |         ^~~~\ndos-veces.cpp:2:9: warning: unused variable ‘edad’ [-Wunused-variable]\n"
     },
     {
-      "id": "escritos",
-      "orden": "g++ -std=c++23 -Wall -Wextra escritos.cpp -o escritos && ./escritos",
+      "id": "en-otro-archivo",
+      "orden": "g++ -std=c++23 -Wall -Wextra usa.cpp tiene.cpp -o usa && ./usa",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "3000000000 es un long: true\nsizeof(\"25\") da 3\nsizeof(\"veinticinco\") da 12\nint{'2'} da 50\nstd::stoi(\"25\") da 25\nstd::stoi(\"veinticinco\") lanza std::invalid_argument\n\"hola\" leído como un int, 1634496360\nel 25 de un int leído como un float, 3.5e-44\nel 25 de un float leído como un int, 1103626240\n25 y 2 con divss, leído como un int, 1095237632\naño da 3\n",
+      "salida": "edad / 2 da 12\n",
       "errores": ""
+    },
+    {
+      "id": "en-ninguno",
+      "orden": "g++ -std=c++23 -Wall -Wextra usa.cpp -o usa",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: warning: relocation against `edad' in read-only section `.text'\n/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: in function `main':\nusa.cpp:(.text+0x1d): undefined reference to `edad'\n/usr/bin/x86_64-linux-gnu-ld.bfd: warning: creating DT_TEXTREL in a PIE\ncollect2: error: ld returned 1 exit status\n"
     },
     {
       "id": "errata",
@@ -305,12 +196,12 @@
       "errores": "sin-valor.cpp: In function ‘int leer()’:\nsin-valor.cpp:10:12: warning: ‘edad’ is used uninitialized [-Wuninitialized]\n   10 |     return edad;\n      |            ^~~~\nsin-valor.cpp:9:9: note: ‘edad’ was declared here\n    9 |     int edad;\n      |         ^~~~\n"
     },
     {
-      "id": "de-antes",
-      "orden": "gcc -std=c17 -Wall -Wextra -c de-antes.c && echo compila sin avisos",
-      "codigoDeSalida": 0,
+      "id": "en-python",
+      "orden": "python3 edad.py",
+      "codigoDeSalida": 1,
       "senal": null,
-      "salida": "compila sin avisos\n",
-      "errores": ""
+      "salida": "int 28 bytes\nstr 52 bytes\n",
+      "errores": "Traceback (most recent call last):\n  File \"edad.py\", line 7, in <module>\n    print(edad / 2)\n          ~~~~~^~~\nTypeError: unsupported operand type(s) for /: 'str' and 'int'\n"
     }
   ]
 }

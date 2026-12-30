@@ -1,0 +1,124 @@
+{
+  "id": "que-es-un-tipo/cuentas",
+  "titulo": "Las cuentas que se pueden hacer con un `int`",
+  "archivos": [
+    "partir.cpp",
+    "cifras.cpp",
+    "resto.cpp",
+    "instrucciones.cpp",
+    "el-mayor.cpp",
+    "hora.cpp",
+    "sin-signo.cpp",
+    "escritos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "partir",
+      "titulo": "Partir 25 entre 2",
+      "orden": "g++ -std=c++23 -Wall -Wextra partir.cpp -o partir && ./partir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "edad / 2 da 12\nedad % 2 da 1\nedad / 2.0 da 12.5"
+        }
+      }
+    },
+    {
+      "id": "cifras",
+      "titulo": "Correr las cifras en vez de dividir",
+      "orden": "g++ -std=c++23 -Wall -Wextra cifras.cpp -o cifras && ./cifras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(-25 + 1) >> 1 da -12"
+        }
+      }
+    },
+    {
+      "id": "resto",
+      "titulo": "El resto de un `double`",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c resto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands"
+      }
+    },
+    {
+      "id": "instrucciones",
+      "titulo": "Lo que escribe el compilador",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -o - instrucciones.cpp | grep -vE '^\\s+\\.|^\\.L'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cvttsd2si"
+        }
+      }
+    },
+    {
+      "id": "el-mayor",
+      "titulo": "Uno más que el mayor",
+      "orden": "g++ -std=c++23 -Wall -Wextra el-mayor.cpp -o el-mayor && ./el-mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647 + 1 > 2147483647 da true"
+        }
+      }
+    },
+    {
+      "id": "el-mayor-clang",
+      "titulo": "Con Clang, sin optimizar",
+      "orden": "clang++ -std=c++23 -O0 el-mayor.cpp -o el-mayor && ./el-mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647 + 1 > 2147483647 da false"
+        }
+      }
+    },
+    {
+      "id": "el-mayor-vigilado",
+      "titulo": "Con alguien que vigile",
+      "orden": "g++ -std=c++23 -fsanitize=undefined -fno-sanitize-recover=undefined el-mayor.cpp -o el-mayor && ./el-mayor",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "signed integer overflow"
+      }
+    },
+    {
+      "id": "hora",
+      "titulo": "Los segundos que caben en un `int`",
+      "orden": "g++ -std=c++23 -Wall -Wextra hora.cpp -o hora && ./hora",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647 es 19/01/2038 03:14:07"
+        }
+      }
+    },
+    {
+      "id": "sin-signo",
+      "titulo": "Los mismos cuatro bytes, con signo y sin él",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-signo.cpp -o sin-signo && ./sin-signo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "unsigned, 4294967295 < 1 da false"
+        }
+      }
+    },
+    {
+      "id": "escritos",
+      "titulo": "Lo que vale cada cosa escrita",
+      "orden": "g++ -std=c++23 -Wall -Wextra escritos.cpp -o escritos && ./escritos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::stoi(\"25\") da 25"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,27 +1,22 @@
 {
   "id": "que-es-un-tipo/edad",
-  "titulo": "Lo que se puede hacer con `int edad = 25;`",
+  "titulo": "Lo que pasa al declarar una variable",
   "archivos": [
     "guardada.cpp",
-    "partir.cpp",
-    "resto.cpp",
-    "el-mayor.cpp",
-    "sin-signo.cpp",
-    "texto.cpp",
-    "decimales.cpp",
-    "llaves.cpp",
-    "sin-cuerpo.cpp",
-    "llamada.cpp",
-    "resto-de-la-mitad.cpp",
-    "instrucciones.cpp",
+    "guardar.cpp",
+    "corto.cpp",
+    "escrita.cpp",
+    "literales.cpp",
+    "con-auto.cpp",
     "sin-nada-a-la-derecha.cpp",
     "otra-edad.cpp",
-    "edad.py",
-    "escritos.cpp",
+    "dos-veces.cpp",
+    "usa.cpp",
+    "tiene.cpp",
     "errata.cpp",
     "errata.py",
     "sin-valor.cpp",
-    "de-antes.c"
+    "edad.py"
   ],
   "pasos": [
     {
@@ -36,172 +31,55 @@
       }
     },
     {
-      "id": "partir",
-      "titulo": "Partir 25 entre 2",
-      "orden": "g++ -std=c++23 -Wall -Wextra partir.cpp -o partir && ./partir",
+      "id": "guardar",
+      "titulo": "La instrucción que escribe el 25",
+      "orden": "g++ -std=c++23 -O0 -S -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -fno-stack-protector -o - guardar.cpp | grep PTR",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "edad / 2 da 12\nedad % 2 da 1\nedad / 2.0 da 12.5"
+          "contiene": "mov\tDWORD PTR -4[rbp], 25"
         }
       }
     },
     {
-      "id": "resto",
-      "titulo": "El resto de un `double`",
-      "orden": "g++ -std=c++23 -Wall -Wextra -c resto.cpp",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "invalid operands"
-      }
-    },
-    {
-      "id": "el-mayor",
-      "titulo": "Uno más que el mayor",
-      "orden": "g++ -std=c++23 -Wall -Wextra el-mayor.cpp -o el-mayor && ./el-mayor",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "2147483647 + 1 > 2147483647 da true"
-        }
-      }
-    },
-    {
-      "id": "el-mayor-clang",
-      "titulo": "Con Clang, sin optimizar",
-      "orden": "clang++ -std=c++23 -O0 el-mayor.cpp -o el-mayor && ./el-mayor",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "2147483647 + 1 > 2147483647 da false"
-        }
-      }
-    },
-    {
-      "id": "el-mayor-vigilado",
-      "titulo": "Con alguien que vigile",
-      "orden": "g++ -std=c++23 -fsanitize=undefined -fno-sanitize-recover=undefined el-mayor.cpp -o el-mayor && ./el-mayor",
-      "espera": {
-        "clase": "detectado-por",
-        "herramienta": "undefined",
-        "aviso": "signed integer overflow"
-      }
-    },
-    {
-      "id": "sin-signo",
-      "titulo": "Los mismos cuatro bytes, con signo y sin él",
-      "orden": "g++ -std=c++23 -Wall -Wextra sin-signo.cpp -o sin-signo && ./sin-signo",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "unsigned, 4294967295 < 1 da false"
-        }
-      }
-    },
-    {
-      "id": "texto",
-      "titulo": "Un texto en un `int`",
-      "orden": "g++ -std=c++23 -Wall -Wextra -c texto.cpp",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "invalid conversion"
-      }
-    },
-    {
-      "id": "texto-clang",
-      "titulo": "Lo mismo, con Clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c texto.cpp",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "incompatible type"
-      }
-    },
-    {
-      "id": "decimales",
-      "titulo": "Un 25,9 en un `int`",
-      "orden": "g++ -std=c++23 -Wall -Wextra decimales.cpp -o decimales && ./decimales",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "edad = 25.9 guarda 25\nmitad(25.9) da 12.5"
-        }
-      }
-    },
-    {
-      "id": "decimales-clang",
-      "titulo": "Clang avisa",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c decimales.cpp",
+      "id": "corto",
+      "titulo": "Un 40 000 en un `short`",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics corto.cpp -o corto && ./corto",
       "espera": {
         "clase": "avisa",
-        "diagnostico": "changes value from 25.9 to 25"
+        "diagnostico": "changes value from 40000 to -25536"
       }
     },
     {
-      "id": "decimales-avisando",
-      "titulo": "GCC, si se le pide",
-      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -c decimales.cpp",
-      "espera": {
-        "clase": "avisa",
-        "diagnostico": "changes value from"
-      }
-    },
-    {
-      "id": "llaves",
-      "titulo": "Un 25,9 entre llaves",
-      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "narrowing conversion"
-      }
-    },
-    {
-      "id": "llaves-clang",
-      "titulo": "Lo mismo, con Clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -c llaves.cpp",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "cannot be narrowed"
-      }
-    },
-    {
-      "id": "sin-cuerpo",
-      "titulo": "Una función que no está en ninguna parte",
-      "orden": "g++ -std=c++23 -Wall -Wextra sin-cuerpo.cpp -o sin-cuerpo && ./sin-cuerpo",
+      "id": "escrita",
+      "titulo": "Un `char` con un 25, escrito en la pantalla",
+      "orden": "g++ -std=c++23 -Wall -Wextra escrita.cpp -o escrita && ./escrita",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "sizeof(mitad(edad)) da 8"
+          "contiene": "»"
         }
       }
     },
     {
-      "id": "llamada",
-      "titulo": "La función, llamada de verdad",
-      "orden": "g++ -std=c++23 -Wall -Wextra llamada.cpp -o llamada && ./llamada",
+      "id": "literales",
+      "titulo": "El tipo de un número o de un texto escrito en el programa",
+      "orden": "g++ -std=c++23 -Wall -Wextra literales.cpp -o literales && ./literales",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "mitad(edad) da 12.5"
+          "contiene": "3000000000 es long"
         }
       }
     },
     {
-      "id": "resto-de-la-mitad",
-      "titulo": "El resto de lo que devuelve",
-      "orden": "g++ -std=c++23 -Wall -Wextra -c resto-de-la-mitad.cpp",
-      "espera": {
-        "clase": "no-compila",
-        "diagnostico": "invalid operands"
-      }
-    },
-    {
-      "id": "instrucciones",
-      "titulo": "Lo que escribe el compilador",
-      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -o - instrucciones.cpp | grep -vE '^\\s+\\.|^\\.L'",
+      "id": "con-auto",
+      "titulo": "Un `auto` no cambia después",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-auto.cpp -o con-auto && ./con-auto",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "cvttsd2si"
+          "contiene": "edad = 30.9 guarda 30"
         }
       }
     },
@@ -226,26 +104,32 @@
       }
     },
     {
-      "id": "en-python",
-      "titulo": "En Python",
-      "orden": "python3 edad.py",
+      "id": "dos-veces",
+      "titulo": "Dos con el mismo nombre en el mismo sitio",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c dos-veces.cpp",
       "espera": {
-        "clase": "termina-con",
-        "codigo": 1,
+        "clase": "no-compila",
+        "diagnostico": "redeclaration of"
+      }
+    },
+    {
+      "id": "en-otro-archivo",
+      "titulo": "La variable está en otro archivo",
+      "orden": "g++ -std=c++23 -Wall -Wextra usa.cpp tiene.cpp -o usa && ./usa",
+      "espera": {
+        "clase": "exito",
         "salida": {
-          "contiene": "str 52 bytes"
+          "contiene": "edad / 2 da 12"
         }
       }
     },
     {
-      "id": "escritos",
-      "titulo": "Lo que vale cada cosa escrita",
-      "orden": "g++ -std=c++23 -Wall -Wextra escritos.cpp -o escritos && ./escritos",
+      "id": "en-ninguno",
+      "titulo": "La variable no está en ninguno",
+      "orden": "g++ -std=c++23 -Wall -Wextra usa.cpp -o usa",
       "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "std::stoi(\"25\") da 25"
-        }
+        "clase": "no-enlaza",
+        "diagnostico": "undefined reference"
       }
     },
     {
@@ -289,13 +173,14 @@
       }
     },
     {
-      "id": "de-antes",
-      "titulo": "Una declaración de las de antes",
-      "orden": "gcc -std=c17 -Wall -Wextra -c de-antes.c && echo compila sin avisos",
+      "id": "en-python",
+      "titulo": "En Python",
+      "orden": "python3 edad.py",
       "espera": {
-        "clase": "exito",
+        "clase": "termina-con",
+        "codigo": 1,
         "salida": {
-          "contiene": "compila sin avisos"
+          "contiene": "str 52 bytes"
         }
       }
     }

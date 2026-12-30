@@ -1,0 +1,219 @@
+{
+  "id": "c-frente-a-cpp/en-los-dos",
+  "titulo": "Los quince casos de la lámina, compilados como C y como C++",
+  "archivos": [
+    "absoluto.c",
+    "alias.c",
+    "area-tipos.c",
+    "area.c",
+    "azul.c",
+    "byte.c",
+    "bytes.c",
+    "cinco.c",
+    "cuerpo.c",
+    "doble-static.h",
+    "doble.h",
+    "dos.c",
+    "efes.c",
+    "elige.c",
+    "exacto-f.c",
+    "exacto.c",
+    "fila.c",
+    "juego.c",
+    "juego.cpp",
+    "larga.c",
+    "limite-constexpr.h",
+    "limite-fuera.h",
+    "limite.h",
+    "marcador-extern.h",
+    "marcador-para-dos.h",
+    "marcador.c",
+    "marcador.h",
+    "mesa.c",
+    "miembros.cpp",
+    "nodo.c",
+    "orden.c",
+    "ordenado.c",
+    "poner-guiones.c",
+    "poner.c",
+    "probar.sh",
+    "punto.c",
+    "sala.c",
+    "saludar-bien.c",
+    "saludar.c",
+    "tamano.c",
+    "tamano23.c",
+    "uno.c",
+    "vecinos-molde.c",
+    "vecinos.c",
+    "vector.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuatro-bytes",
+      "titulo": "La dirección de un char, guardada en un int*",
+      "orden": "bash probar.sh cuatro-bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 0 0 0\nC++\n    no: invalid conversion from ‘void*’ to ‘int*’"
+        }
+      }
+    },
+    {
+      "id": "un-seis",
+      "titulo": "Un color que no existe",
+      "orden": "bash probar.sh un-seis",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C++\n    no: invalid conversion from ‘int’ to ‘color’"
+        }
+      }
+    },
+    {
+      "id": "escrito-al-reves",
+      "titulo": "Los miembros, en otro orden",
+      "orden": "bash probar.sh escrito-al-reves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nace x\n    nace y\n    muere y\n    muere x"
+        }
+      }
+    },
+    {
+      "id": "la-promesa",
+      "titulo": "La misma dirección dos veces",
+      "orden": "bash probar.sh la-promesa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C -O2\n    poner(&a, &b) da 1\n    poner(&a, &a) da 1, y en a hay un 2"
+        }
+      }
+    },
+    {
+      "id": "tres-millones",
+      "titulo": "Un array que no cabe en la pila",
+      "orden": "bash probar.sh tres-millones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "== fila.c con 3000000\nC\n    (se cae)"
+        }
+      }
+    },
+    {
+      "id": "dos-listas",
+      "titulo": "Los nombres, con struct y sin ella",
+      "orden": "bash probar.sh dos-listas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "== mesa.c\nC\n    396\nC++\n    4"
+        }
+      }
+    },
+    {
+      "id": "dos-funciones",
+      "titulo": "Dos funciones con el mismo nombre",
+      "orden": "bash probar.sh dos-funciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no: call of overloaded ‘f(long int)’ is ambiguous"
+        }
+      }
+    },
+    {
+      "id": "una-constante",
+      "titulo": "Una constante como tamaño",
+      "orden": "bash probar.sh una-constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no: variably modified ‘t’ at file scope"
+        }
+      }
+    },
+    {
+      "id": "area",
+      "titulo": "Un 3 y un 4 para una función que espera decimales",
+      "orden": "bash probar.sh area",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "== area.c con area(3, 4)\nC17\n    0"
+        }
+      }
+    },
+    {
+      "id": "una-cabecera",
+      "titulo": "Una biblioteca de C y un programa de C++",
+      "orden": "bash probar.sh una-cabecera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no: undefined reference to `sumar_puntos(int)"
+        }
+      }
+    },
+    {
+      "id": "cuanto-ocupa",
+      "titulo": "Lo que ocupa una letra, y sus bytes",
+      "orden": "bash probar.sh cuanto-ocupa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sizeof('a') da 4, con 97 0 0 0"
+        }
+      }
+    },
+    {
+      "id": "menos-dos-y-medio",
+      "titulo": "El valor absoluto de −2,5",
+      "orden": "bash probar.sh menos-dos-y-medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C++\n    abs(-2) da 2\n    abs(-2.5) da 2.5"
+        }
+      }
+    },
+    {
+      "id": "dos-archivos",
+      "titulo": "La misma constante en dos archivos",
+      "orden": "bash probar.sh dos-archivos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no: multiple definition of `LIMITE"
+        }
+      }
+    },
+    {
+      "id": "sin-return",
+      "titulo": "Llegar a la última llave",
+      "orden": "bash probar.sh sin-return",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C++ -O2\n    hola\n    otra\n    (se cae)"
+        }
+      }
+    },
+    {
+      "id": "inline",
+      "titulo": "Una función en una cabecera",
+      "orden": "bash probar.sh inline",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C -O0\n    no: undefined reference to `doble"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

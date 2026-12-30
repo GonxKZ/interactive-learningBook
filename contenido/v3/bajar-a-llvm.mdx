@@ -401,13 +401,27 @@ Este es el camino de `n * n`, desde que se escribe hasta que lo ejecuta el proce
 
 </Comparativa>
 
-En el instrumento están todas a la vez. Cambia algo en el programa y fíjate en cuáles se enteran.
+El texto solo lo mira el analizador léxico. El sintáctico lee las fichas, el comprobador de tipos lee el árbol, y el bytecode y el IR salen los dos de ese árbol con los tipos apuntados, sin saber nada el uno del otro. Por eso un cambio en el programa puede llegar hasta la última fila o quedarse por el camino. ¿Hasta dónde llega poner dos espacios más? ¿Y cambiar el `*` por un `+`?
 
-<Instrumento id="ins-taller-de-l" escena="cuadrado" />
+En el taller se puede probar con un programa que mueve dos mil partículas. Cada una va a la columna que le toca por su número y sube hasta donde diga `cuadrado`, de modo que entre todas dibujan una curva. Lo que escribas las mueve en el momento, y al tocar un trozo del programa se ve lo que ha dado en todas las etapas. Prueba los cuatro cambios que propone y fíjate en cuáles se enteran.
 
-Prueba primero a poner más espacios alrededor del `*`. Las fichas y el árbol son los mismos, y el código también, salvo un número. Es la columna del error, que ha pasado de 16 a 17.
+<TallerDeL
+  programa="cuadrado"
+  abierta="llvm"
+  hojas={['fichas', 'arbol', 'pila', 'llvm', 'procesador', 'navegador']}
+/>
 
-Después cambia los dos `Ent` de `cuadrado` por `Num` y el `12` por `12.0`. El árbol tiene la misma forma. El bytecode pasa a usar `MUL_N`, y del IR desaparecen dos de los tres bloques, porque un producto de decimales que no cabe vale `inf` y no hay nada que comprobar. Queda un `fmul`.
+Los espacios no pasan del analizador léxico. Salen las mismas fichas, y con ellas el mismo árbol y el mismo bytecode. Solo ha cambiado un número, la columna del `*`, que era la 16 y ahora es la 17. El IR, el x86-64 y WebAssembly la llevan entre sus instrucciones, en la llamada que avisa del error, y el bytecode la guarda en una tabla aparte, que en el taller no se ve.
+
+La suma sí llega hasta la última etapa, aunque en ninguna cambia mucho. Hay otra ficha y otro nombre en el nodo, `SUMA_E` donde estaba `MUL_E` y `add` donde estaba `imul`. El `jo` se queda, porque una suma de enteros tampoco cabe siempre.
+
+Con el número que no cabe se ve trabajar a ese `jo`. De la columna 1 a la 92 el producto entra en 64 bits, y es tan grande que las partículas suben hasta el techo. De la 93 en adelante no entra, la función se para sin devolver nada y la partícula se queda donde estaba.
+
+Con los decimales el árbol conserva la forma y cambia todo lo que viene detrás, porque la instrucción se elige mirando los tipos. El bytecode usa `MUL_N`. Del IR desaparecen dos de los tres bloques y quedan dos `load` y un `fmul`, ya que un producto de decimales que no cabe vale `inf` y no hay nada que comprobar. La curva es la misma, porque los cuadrados de 0 a 100 son exactos en los dos tipos.
+
+Lo que mueve las partículas es la última etapa. Un navegador no deja que una página ejecute x86-64, así que el taller traduce el programa a <C id="maquina-virtual">WebAssembly</C> cada vez que lo cambias, y el navegador lo compila para el procesador que tengas. A la partícula 7 la sigue además el <C id="interprete">intérprete</C>, y de él salen los valores del margen y los del árbol, porque el código compilado ya no sabe de qué trozo del programa es cada cuenta.
+
+El x86-64 del taller no lo escribe LLVM, sino un generador del libro que trabaja como el de <C id="generar-codigo" />. Usa la sintaxis de Intel, y por eso donde la tabla dice `imulq %rsi, %rsi` él dice `imul rsi, rsi`.
 
 ## Ejercicios
 

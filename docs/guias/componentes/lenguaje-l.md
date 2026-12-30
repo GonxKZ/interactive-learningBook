@@ -304,34 +304,33 @@ Las tres funciones aceptan también otras gramáticas, así que un instrumento p
 
 ## Poner el taller en un capítulo
 
-`Taller` es una doble página. En la primera está un programa que se puede cambiar y la caja con las partículas que mueve; en la segunda, lo que ha dado el trozo elegido en cada etapa, desde las fichas hasta el código máquina.
+El taller ocupa un pliego. En la primera página están un programa que se puede cambiar, los cambios que propone y la caja con las partículas que mueve; en la segunda, lo que ha dado el trozo elegido en cada etapa, de las fichas al código máquina. Con la ventana baja o en los teléfonos más pequeños ocupa cuatro.
 
-```astro
----
-import Taller from '#ui/lenguaje-l/taller/Taller.astro';
----
-
-<Taller programa="viento" hojas={['arbol', 'pila', 'navegador']} conProgramas={false} />
+```mdx
+<TallerDeL programa="viento" hojas={['arbol', 'pila', 'navegador']} conProgramas={false} />
 ```
 
 | Propiedad | Qué hace |
 | --- | --- |
-| `programa` | Con cuál empieza: `rebotan`, `giran`, `fuente`, `viento` o `se-para` |
-| `hojas` | Las etapas que se enseñan: `fichas`, `arbol`, `pila`, `intermedio`, `procesador` y `navegador`. Si no se dice, las seis |
-| `conProgramas` | Si se pueden poner los demás programas desde las lengüetas |
+| `programa` | Con cuál empieza: `cuadrado`, `rebotan`, `giran`, `fuente`, `viento` o `se-para` |
+| `hojas` | Las etapas que se enseñan: `fichas`, `arbol`, `pila`, `llvm`, `intermedio`, `procesador` y `navegador`. Si no se dice, todas |
+| `abierta` | La que aparece abierta, con cada línea explicada: cualquiera menos `fichas` y `arbol`, que se dibujan siempre. Si no se dice, la primera que haya |
+| `conProgramas` | Si se pueden poner los demás programas desde las lengüetas. Si no se dice, sí |
 | `prefijo` | Hace falta cuando hay más de un taller en la página, y tiene que ser distinto en cada uno |
 
-Al construir la página queda impreso con el programa, el principio del camino de cuarenta partículas y las líneas de cada etapa, y así se lee sin JavaScript y en papel. El compilador y React se descargan cuando el lector se acerca.
+El texto de alrededor no puede decir «a la izquierda» ni «a la derecha», porque en un teléfono las dos páginas van una detrás de otra.
 
-El nombre de una etapa la abre a toda la página. Entonces cada línea lleva al lado lo que hace, y si no caben todas se pasa de hoja.
+Cada programa lleva sus cambios en `variaciones`, dentro de `src/domain/lenguaje-l/taller/programas.ts`. Para añadir uno hacen falta los trozos que cambian, cada uno una sola vez en el programa, el que queda elegido y lo que ha pasado, en 180 letras como mucho. `programas.prueba.ts` comprueba que se puede poner y quitar, y ahí se añade la prueba de lo que cuenta.
 
-Las partículas las mueve el programa del lector compilado a WebAssembly, y hay hasta 20 000. A la que se sigue la ejecuta además el intérprete, y de ahí salen los valores del margen y los del árbol. Si el programa tiene una función `principal`, se ejecuta cada vez que cambia y lo que escribe sale junto a la caja.
+Al construir la página, el taller queda impreso con el programa, el principio del camino de cuarenta partículas y las líneas de cada etapa, y así se lee sin JavaScript y en papel. El compilador y React se descargan cuando el lector está a una página de él.
+
+Las partículas las mueve el programa del lector compilado a WebAssembly, y hay hasta 20 000. A la que se sigue la ejecuta además el intérprete, y de ahí salen los valores del margen y los del árbol. Si el programa tiene una función `principal`, se ejecuta cada vez que cambia y lo que escribe se lee debajo.
 
 ### Las piezas por separado
 
 Un instrumento que solo necesite una parte puede usar los motores del taller, que están en `src/domain/lenguaje-l/taller/` y `src/domain/lenguaje-l/wasm/`:
 
-- `ponerEnHojas` da un programa en las seis etapas, con cada línea unida al trozo del que sale, y `extraer` saca lo que ha dado un trozo;
+- `ponerEnHojas` da un programa en todas las etapas, con cada línea unida al trozo del que sale, y `extraer` saca lo que ha dado un trozo;
 - `seguirParticula` y `seguirPrincipal` ejecutan y apuntan lo que ha valido cada trozo y por dónde se ha pasado;
 - `ejecutarEnWasm` es otra manera de ejecutar L, y `abrirCaja` mueve muchas partículas sin salir del módulo. Las dos necesitan la función `instanciar` de `src/ui/lenguaje-l/instanciar-wasm.ts`.
 

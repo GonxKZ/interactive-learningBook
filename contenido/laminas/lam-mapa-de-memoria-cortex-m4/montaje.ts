@@ -40,7 +40,7 @@ const ABIERTO = 2.2;
 
 const MESA = { alto: 0.4, delante: 15.4, detras: 2.4, ancho: 54.2 } as const;
 /** Lo que se levanta cada fila, para que la de delante no le tape la letra. */
-const SOBRE = { nombre: 0.4, variable: 0.5, tecla: 0.15 } as const;
+const SOBRE = { nombre: 0.46, variable: 0.38, tecla: 0.15 } as const;
 /** El canto de delante de cada fila de fichas, y el eje de cada camino. */
 const FILAS = { nombre: 5.2, variable: 7.1, teclas: 8.6, valores: 10.2, suelo: 10.5 } as const;
 const CAMINOS = { sistema: 11.7, codigo: 14.2 } as const;
@@ -189,6 +189,7 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
   const { pieza } = BLOQUES.sram;
   const { chip, enLaSram, bits, tecla, mpu } = estado;
   const x = mitad(BLOQUES.sram);
+  const lados = enLaSram.split(' | ');
   return [
     suelo(BLOQUES.sram, FILAS.suelo, 'silicio'),
     ficha('sram/nombre', pieza, x, FILAS.nombre, {
@@ -198,13 +199,21 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
       alza: SOBRE.nombre,
       ...FUERA,
     }),
-    ficha('sram/variable', pieza, x, FILAS.variable, {
-      renglones: [enLaSram],
-      ancho: 8.6,
-      alza: SOBRE.variable,
-      ...siSeUsa(usa(estado, 'variables')),
-      ...FUERA,
-    }),
+    ...lados.map((texto, i) =>
+      ficha(
+        i === 0 ? 'sram/variable' : 'sram/variable/otra',
+        pieza,
+        x + (i - (lados.length - 1) / 2) * 4.5,
+        FILAS.variable,
+        {
+          renglones: [texto],
+          ancho: lados.length === 1 ? 8.6 : 4.1,
+          alza: SOBRE.variable,
+          ...siSeUsa(usa(estado, texto === 'pila' ? 'pila' : 'variables')),
+          ...FUERA,
+        },
+      ),
+    ),
     ...(mpu === 'guarda pasos'
       ? [
           caja(
@@ -217,15 +226,14 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
           ),
         ]
       : []),
-    // Entre las dos palabras de la ficha, que es donde se encontrarían los datos y la pila.
     ...(mpu === 'pone un tope'
       ? [
           enCuesta(
             caja(
               'sram/variable/tope',
               'bus-privado/mpu',
-              [x + 0.31, MESA.alto + SOBRE.variable + 0.1, FILAS.variable],
-              [0.32, 0.7, 1.85],
+              [x, MESA.alto + SOBRE.variable - 0.1, FILAS.variable],
+              [0.34, 0.9, 1.85],
               'cobre',
               FUERA,
             ),
@@ -238,7 +246,7 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
         ancho: 1.14,
         cuerpo: 1,
         tono: 0.15,
-        alza: tecla === bit ? -0.15 : SOBRE.tecla,
+        alza: tecla === bit ? 0 : SOBRE.tecla,
         ...siSeUsa(tecla === bit, 'carton'),
         ...FUERA_LAS_TECLAS,
       }),
@@ -466,7 +474,8 @@ const DE_FUERA = {
 >;
 
 /** Los puntos por los que va un viaje, de quien lo empieza a quien contesta. */
-function ruta({ por, a, de }: Viaje, { tecla, teclaDelPuerto, fuera }: EstadoDelMapa): readonly V3[] {
+function ruta({ por, a, de }: Viaje, estado: EstadoDelMapa): readonly V3[] {
+  const { tecla, teclaDelPuerto, fuera, enLaSram } = estado;
   const z = CAMINOS[por];
   const sale: readonly V3[] =
     de === 'dma'
@@ -483,6 +492,8 @@ function ruta({ por, a, de }: Viaje, { tecla, teclaDelPuerto, fuera }: EstadoDel
       return llega(SUBE.codigo, FILAS.valores + 0.1);
     case 'variables':
       return llega(-17.2, FILAS.variable + 0.2);
+    case 'pila':
+      return llega(enLaSram.startsWith('pila') ? -17.2 : -7.15, FILAS.variable + 0.2);
     case 'tecla':
       return llega(xDelBit(tecla ?? 0), FILAS.valores + 0.3);
     case 'bits':
@@ -757,7 +768,7 @@ export function montaje(estado: EstadoDelMapa): Montaje {
         [MESA.ancho, 0.45, MESA.delante - MESA.detras + 0.8],
         'laca',
       ),
-      ficha('mesa/nombre', 'fabricante', -24.1, MESA.delante, {
+      ficha('mesa/nombre', 'fabricante', -24.1, FILAS.suelo + 2.4, {
         renglones: [estado.chip],
         ancho: 5.6,
         cuerpo: 0.95,

@@ -223,14 +223,17 @@ export function cajonAbierto({ armario, cajon, sale, pieza, ocupado }: Cajon): r
   ];
 }
 
-/** La casilla de una dirección, encendida: una ficha de su ancho que sobresale del cajón. */
+/**
+ * La casilla de una dirección, encendida: una ficha de su ancho que sobresale del cajón. En los de abajo sobresale más,
+ * porque lo que hay en la mesa los tapa.
+ */
 export function casillaEncendida(id: string, pieza: string, direccion: number, sale: number): Solido {
   const { armario, cajon, casilla } = sitioDe(direccion);
   return caja(
     id,
     pieza,
     [xDe(armario) - FRENTE.ancho / 2 + (casilla + 0.5) * CASILLA, yDe(cajon) + 0.08, sale / 2 + 0.1],
-    [CASILLA * 0.9, FRENTE.alto * 1.5, sale * 0.8],
+    [CASILLA * 0.9, FRENTE.alto * (cajon > 12 ? 4 : 1.5), sale * 0.8],
     'dato',
     { luz: 1, minimo: 3, ...SE_ADELANTA },
   );
@@ -264,15 +267,17 @@ export type Miradas = (cual: number) => boolean;
  * con una tablilla para cada cifra, y debajo lo que se dice de ella.
  */
 export function alLado(pieza: string, direccion: number, texto: string, miradas: Miradas): readonly Solido[] {
-  const { armario, cajon } = sitioDe(direccion);
+  const { armario, cajon, casilla } = sitioDe(direccion);
   const ancho = Math.max(ANCHO_DE_LA_DIRECCION, anchoDeLetra(texto, 1.1)) + 0.8;
   const lado = armario > 11 ? -1 : 1;
-  const x = xDe(armario) + lado * (ARMARIO / 2 + ancho / 2 + 0.2);
-  const alto = TECHO - 3.4;
-  const y = Math.max(Math.min(yDe(cajon) - 1.6, alto), 3.4);
+  // Cuanto más cerca de ese lado está la casilla, más se aparta, para no taparla.
+  const deEseLado = lado === 1 ? casilla - 7 : 8 - casilla;
+  const hueco = Math.min(0.2 + Math.max(deEseLado, 0) * 0.5, 3);
+  const x = xDe(armario) + lado * (ARMARIO / 2 + ancho / 2 + hueco);
+  const y = Math.max(Math.min(yDe(cajon) - 1.6, TECHO - 3.4), 5.2);
   const atras = (LETRERO.echado * Math.PI) / 180;
-  // Cuanto más abajo, más hacia delante: por delante de los hilos que cuelgan de otros cajones.
-  const [z, sube, hunde] = [2.8 + (alto - y) * 0.5, Math.cos(atras), Math.sin(atras)];
+  // Entero por delante de los hilos que cuelgan de otros cajones, y por encima de lo que hay en la mesa.
+  const [z, sube, hunde] = [5.1, Math.cos(atras), Math.sin(atras)];
   const primera = x - ANCHO_DE_LA_DIRECCION / 2 + LETRERO.prefijo + LETRERO.cifra / 2;
   const cifras = direccion.toString(16).toUpperCase().padStart(8, '0');
   /** Un punto del letrero, contado desde su canto de abajo. */

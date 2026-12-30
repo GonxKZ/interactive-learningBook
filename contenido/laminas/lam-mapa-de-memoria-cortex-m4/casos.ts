@@ -11,7 +11,8 @@ export type Camino = 'codigo' | 'sistema';
 export type Puerta = Camino | 'dentro';
 
 /** Hasta dónde llega un viaje. */
-export type Destino = 'tabla' | 'programa' | 'variables' | 'tecla' | 'bits' | 'puerto-a' | 'fuera' | 'nadie';
+export type Destino =
+  'tabla' | 'programa' | 'variables' | 'pila' | 'tecla' | 'bits' | 'puerto-a' | 'fuera' | 'nadie';
 
 /** Qué cifras se están mirando cuando una dirección se lee cifra a cifra. */
 export type Cifras = 1 | 2 | 3 | 'resto';
@@ -44,7 +45,7 @@ export interface EstadoDelMapa {
   readonly espera: string | null;
   /** Un letrero al lado del cajón de una dirección. */
   readonly cartel: { readonly direccion: number; readonly texto: string; readonly cifras?: Cifras } | null;
-  /** Lo que se mira de la SRAM. */
+  /** Lo que se mira de la SRAM. Si son dos cosas, van en el orden de sus direcciones, con una raya en medio. */
   readonly enLaSram: string;
   /** El byte de las banderas, y la tecla que se ha pulsado en su alias. */
   readonly bits: number;
@@ -184,8 +185,8 @@ export const PASOS = {
     {
       instruccion: SIN_INSTRUCCION,
       dato: pide('pila', 0x20000000, 'guarda r0'),
-      viajes: [va('sistema', 'variables', 'r0')],
-      enLaSram: 'pila y datos',
+      viajes: [va('sistema', 'pila', 'r0')],
+      enLaSram: 'pila | datos',
     },
     {
       dato: pide('pila', 0x1ffffffc, 'guarda lr'),
@@ -430,8 +431,8 @@ export const PASOS = {
     {
       instruccion: SIN_INSTRUCCION,
       dato: pide('pila', 0x20000060, 'guarda r4'),
-      viajes: [va('sistema', 'variables', 'r4')],
-      enLaSram: 'datos pila',
+      viajes: [va('sistema', 'pila', 'r4')],
+      enLaSram: 'datos | pila',
       mpu: 'pone un tope',
     },
     {

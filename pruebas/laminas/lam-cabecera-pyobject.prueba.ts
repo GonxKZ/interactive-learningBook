@@ -69,7 +69,7 @@ const SUPER = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const cuantoVale = (texto: string): number => {
   const [, veces = '1', base = '', exponente = '', menos = '0'] =
     /^(?:(\d+)·)?(−?\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]*)(?:−(\d+))?$/u.exec(texto) ?? [];
-  const elevado = [...exponente].map((cifra) => SUPER.indexOf(cifra)).join('');
+  const elevado = Array.from(exponente, (cifra) => SUPER.indexOf(cifra)).join('');
   return (
     Number(veces) * Number(base.replace('−', '-')) ** (elevado === '' ? 1 : Number(elevado)) - Number(menos)
   );

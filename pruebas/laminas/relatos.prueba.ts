@@ -184,7 +184,6 @@ const SIN_CONTAR = [
   'lam-mapa-de-errores-de-memoria',
   'lam-mapa-de-especialidades',
   'lam-mapa-de-lo-decidible',
-  'lam-mapa-de-memoria-cortex-m4',
   'lam-mapa-de-un-espacio',
   'lam-mapa-no-lineal-de-lenguajes',
   'lam-maquina-de-estados-de-un-futuro',

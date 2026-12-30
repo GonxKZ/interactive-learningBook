@@ -80,24 +80,29 @@ De todo eso, en el programa solo se ve `printf`.
 
 Y falta lo que `strace` no enseña. Mientras tu programa corre hay cientos más en marcha, y el <T id="sistema-operativo" adelanto="el programa que reparte la máquina entre los demás: les da memoria, archivos y turnos de procesador, y no les deja pisarse">sistema operativo</T> reparte el procesador entre todos. Si uno escribe en una dirección que no es suya, lo mata y los demás siguen. Cuando termina, recoge su memoria aunque se la haya dejado sin liberar. Todo eso lo cuenta <C id="nucleo-y-privilegios" />. Aquí interesa lo que pasa cuando no hay quien lo haga.
 
-En la lámina hay dos mesas, y en cada una, un programa a punto de empezar. El de la izquierda está en tu ordenador y el de la derecha, en un chip sin sistema operativo. Acompáñalos hasta la primera línea de `main`, primero a uno y luego al otro. ¿Quién ha trabajado antes en cada mesa, y cuánto de eso tendrías que escribir tú?
+<Predice id="lo-que-te-toca" pregunta="Cuando empieza `main`, el programa ya está en la memoria, tiene una pila y sus variables valen lo que tienen que valer. En un chip sin sistema operativo, ¿de cuánto de eso tienes que ocuparte tú?">
+  <Opcion>De nada. El procesador lo deja preparado al encenderse</Opcion>
+  <Opcion correcta>De que las variables tengan su valor</Opcion>
+  <Opcion>De las tres cosas, porque allí no hay nadie más</Opcion>
+  <Respuesta>Su valor se lo dan unas líneas tuyas que se ejecutan antes que `main`, y a esa parte del programa se le llama arranque. Al programa no hay que llevarlo a ningún sitio, porque se grabó en el chip antes de encenderlo, y de la pila solo eliges en qué dirección empieza. En tu ordenador no tienes que ocuparte de nada. Linux lee el ejecutable del disco y prepara la pila, y entre él y el cargador dejan las variables como tienen que estar.</Respuesta>
+</Predice>
+
+En la lámina hay dos mesas, y en cada una, un programa a punto de empezar. El de la izquierda está en tu ordenador y el de la derecha, en un chip sin sistema operativo. Acompáñalos hasta la primera línea de `main`, primero a uno y luego al otro. ¿Quién da el primer paso en cada mesa, y qué es lo primero que lee?
 
 <Lamina id="lam-con-y-sin-sistema" recorrido="en-el-ordenador" />
 
-En tu ordenador, nada. Linux, el cargador y la biblioteca ya estaban hechos. En el chip, el procesador lee dos palabras y lo demás lo hace el arranque, que va dentro del programa, así que es cosa tuya. Con los otros trabajos ocurre algo parecido. Unos pasan al propio programa y otros se quedan sin hacer.
+Con el programa en marcha también hay trabajo que repartir. En el chip, una parte le toca al propio programa y el resto se queda sin hacer.
 
-<Comparativa titulo="Quién se ocupa de cada cosa">
+<Comparativa titulo="Quién se ocupa de cada cosa mientras el programa corre">
 
-| Qué hace falta                             | En tu ordenador                                       | En un chip sin sistema operativo                                      |
-| ------------------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------- |
-| Que las instrucciones estén en la memoria  | Linux lee el ejecutable del disco                     | Se grabaron en el chip antes de encenderlo                            |
-| Que las variables empiecen con su valor    | Linux y el cargador, antes de `main`                  | Unas líneas del propio programa, antes de `main`                      |
-| Una pila                                   | Linux, que además la agranda hasta el límite          | Una dirección que elige quien enlaza. Nadie mira si se queda corta    |
-| `memcpy`, `printf`, `malloc`               | La biblioteca de C                                    | No están, salvo que alguien los escriba o los traiga                  |
-| Escribir en una pantalla                   | Se le pide a Linux                                    | Se escribe en las direcciones donde está conectada                    |
-| Que un puntero perdido no estropee nada    | Linux mata el programa                                | Según la dirección, un fallo del procesador o nada                    |
-| Que otro programa use el procesador        | Linux les va dando el turno                           | No hay otro programa                                                  |
-| Lo que ocurre cuando `main` acaba          | Linux recoge la memoria y pasa a otra cosa            | No hay adónde volver                                                  |
+| Qué hace falta                          | En tu ordenador                            | En un chip sin sistema operativo                     |
+| --------------------------------------- | ------------------------------------------ | ---------------------------------------------------- |
+| `memcpy`, `printf`, `malloc`            | La biblioteca de C                         | No están, salvo que alguien los escriba o los traiga |
+| Escribir en una pantalla                | Se le pide a Linux                         | Se escribe en las direcciones donde está conectada   |
+| Que la pila no se quede corta           | Linux la agranda hasta el límite           | Nadie lo mira                                        |
+| Que un puntero perdido no estropee nada | Linux mata el programa                     | Según la dirección, un fallo del procesador o nada   |
+| Que otro programa use el procesador     | Linux va dando el turno a todos            | No hay otro programa                                 |
+| Lo que ocurre cuando `main` acaba       | Linux recoge la memoria y pasa a otra cosa | No hay adónde volver                                 |
 
 </Comparativa>
 
@@ -285,7 +290,7 @@ La primera es que puede hacer dos viajes a la vez. El Cortex-M4 tiene caminos di
 
 La segunda es que cada región tiene sus reglas. En la de las variables puede cambiar el orden de los accesos si el programa no lo nota. En la de los periféricos no, porque a un motor sí le importa si la orden de parar llega antes o después que la de girar. Desde la región de los periféricos tampoco se pueden ejecutar instrucciones, y si un salto equivocado lleva allí, el procesador da un fallo <F id="arm-2010-cortex-m4-dgug" en="§2.2.3, tabla 2-11, p. 2-14" />.
 
-En la lámina está el mapa entero, con las memorias de un STM32F429 a escala dentro de sus regiones. Busca la de las variables. Son 192 KiB en medio gigabyte.
+Con tantas direcciones de sobra, un puntero estropeado casi nunca señala a algo que exista. ¿Qué hace el procesador cuando no hay nadie que le conteste? En la lámina, de cada cosa que lleva un STM32F429 sale un hilo hasta las direcciones en las que contesta. Busca una a la que no llegue ninguno y mira qué pasa cuando el programa la lee y cuando la escribe. Prueba también con un puntero que valga 0, que aquí no hace lo mismo que en tu ordenador.
 
 <Lamina id="lam-mapa-de-memoria-cortex-m4" />
 
@@ -314,7 +319,7 @@ Hay dos tablas iguales, así que alguien ha tenido que copiar una de otra. Busca
 
 <Lamina id="lam-con-y-sin-sistema" recorrido="una-tabla-en-las-dos" />
 
-La copia la hace el arranque cada vez que se enciende el chip, antes de `main`. Con `const` se la ahorra, porque quien escribe el programa promete que la tabla no va a cambiar, y entonces se puede leer siempre de la flash. La diferencia ya está en el archivo compilado, antes de grabar nada. Sin `const`, la tabla va en un apartado que se llama `.data`, el de las variables que empiezan con un valor. Con `const` pasa a otro.
+La copia la hace el arranque, las líneas que van antes de `main`, cada vez que se enciende el chip. Con `const` se la ahorra, porque quien escribe el programa promete que la tabla no va a cambiar, y entonces se puede leer siempre de la flash. La diferencia ya está en el archivo compilado, antes de grabar nada. Sin `const`, la tabla va en un apartado que se llama `.data`, el de las variables que empiezan con un valor. Con `const` pasa a otro.
 
 <Salida ejemplo="sin-sistema-operativo/tabla-sin-const" paso="con-const" />
 
@@ -348,6 +353,12 @@ Cada bit gasta una palabra, que son 4 bytes, y cada byte tiene 8 bits, así que 
 
 La segunda función del programa escribe allí con una sola instrucción, `str`, y entre la lectura y la escritura ya no cabe ninguna interrupción. Ojo, porque la lectura sigue existiendo. <Epi c="implementacion">El manual de Arm dice que el hardware lee la palabra, cambia el bit y la escribe</Epi> <F id="arm-2010-cortex-m4-dgug" en="§2.2.5, tabla 2-13, p. 2-16" />, pero lo hace de un tirón y sin que el programa lo vea.
 
+En la otra zona, la de los periféricos, el bit que se cambia puede ser una pata del chip. La palabra `0x40020014` de un STM32F429 dice lo que sale por las dieciséis patas del puerto A, y a cada una le toca un bit. ¿En qué dirección hay que escribir para encender la 5 sin tocar las demás? Echa la cuenta con la fórmula de antes, con los alias empezando en `0x42000000`, y compruébala en la lámina.
+
+<Lamina id="lam-mapa-de-memoria-cortex-m4" recorrido="encender-una-pata" />
+
+En `0x42400294`. La distancia que pide la fórmula es `0x20014`, lo que hay desde `0x40000000` hasta la palabra, y el programa enciende la pata con un solo `str`. Sin el alias tendría que leer la palabra, cambiarla y volver a escribirla, con el mismo hueco en medio en el que se perdió la bandera.
+
 Un megabyte de bits necesita 32 MiB de alias, y por eso el truco no cubre todo el mapa. Además es opcional, y quien fabrica el chip puede no ponerlo. <Epi c="observacion">Nosotros hemos compilado estas dos funciones y hemos comprobado la dirección a mano, pero no las hemos ejecutado, porque el emulador que usamos no imita el alias.</Epi>
 
 ## Quién para a un puntero perdido
@@ -376,7 +387,7 @@ La pila empieza en `0x20002000`, el final de la SRAM, y crece hacia abajo. Los d
   </Respuesta>
 </Predice>
 
-No ha avisado el compilador, ni el enlazador, que ve 2052 bytes de variables en un chip de 8192 y no sabe cuánta pila va a hacer falta. Tampoco el procesador, porque todas esas direcciones son de SRAM y escribir en ellas es legítimo.
+No ha avisado el compilador, ni el enlazador, que ve 2052 bytes de variables en un chip de 8192 y no sabe cuánta pila va a hacer falta. Tampoco el procesador. Da un fallo cuando no le contesta nadie, en la misma instrucción si estaba leyendo y un poco después si escribía, porque a las escrituras no las espera. Pero aquí contesta la SRAM, que es la dueña de todas esas direcciones, y para el procesador es lo mismo escribir la última partícula que un punto de la pantalla.
 
 En tu ordenador, esa misma función también puede llevar la pila hasta un sitio en el que no había estado nunca, y la caja no se estropea. Mira en la lámina quién se da cuenta de que la pila ha llegado allí, y qué pasa después con la instrucción que lo ha hecho.
 
@@ -401,6 +412,12 @@ Ponle a la pantalla una región sin permisos en su camino.
 La región más baja que cabe después de las variables empieza en `0x20000820`, porque tiene que ser múltiplo de 32. `puntos` la pisa al llegar a la columna 40 de la primera fila, y ahí salta el fallo. La partícula ya estaba borrada, 40 bytes antes. La MPU ha convertido un dibujo raro, que alguien vería semanas después, en un fallo que señala la instrucción culpable. No lo deshace.
 
 Se parece a la MMU en que mira cada acceso, y hay quien las confunde. La MMU cambia la dirección y la MPU la deja igual. Con la MPU, dos programas siguen viendo la misma memoria con las mismas direcciones, y lo único que se puede hacer es prohibirle a uno el trozo del otro.
+
+También arregla el puntero nulo, que en este chip no falla, porque la 0 es de la flash y al programa le llega lo primero que hay grabado en ella. Basta una región de 32 bytes que empiece en la 0 y en la que no se pueda ni leer, con el mapa de fondo activo para todo lo demás. En esos bytes está el principio de la tabla de vectores, donde el procesador busca qué función ejecutar en cada interrupción, y podrá seguir haciéndolo, porque la tabla es de lo que se libra. Pero la 0 y `0x08000000` llevan a la misma memoria. ¿Podrá leerla el programa desde la segunda?
+
+<Lamina id="lam-mapa-de-memoria-cortex-m4" recorrido="una-region-prohibida" />
+
+Puede. La MPU compara el número que se le pide con los de sus regiones, y no sabe a dónde lleva. Para el puntero nulo es suficiente. Quien no quiera que esos bytes se lean desde ningún sitio tendrá que gastar otra región en `0x08000000`.
 
 Dos cosas se le escapan. Una función que reserve un array enorme y escriba solo en la otra punta salta por encima de la región sin tocarla. Y un <T id="dma">DMA</T> no pasa por ella, así que un periférico que escriba por su cuenta en la dirección equivocada no encuentra a nadie que lo pare <F id="st-2020-pm0214-stm32-cortex-m4" en="§4.2.4, p. 199" />.
 

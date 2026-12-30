@@ -45,6 +45,17 @@ describe('un producto', () => {
   });
 });
 
+describe('una división', () => {
+  it.each([
+    ['pasa de 40,5 / 0,127', 'pasa de 40,5~/~0,127'],
+    ['16 × 128 / 130 = 15,75', '16~×~128~/~130 = 15,75'],
+    ['fijas / móviles', 'fijas / móviles'],
+    ['4 / cada uno', '4 / cada uno'],
+  ])('%s', (texto, esperado) => {
+    expect(unido(texto)).toBe(esperado);
+  });
+});
+
 describe('«página» y su número', () => {
   it.each([
     ['en la página 31', 'en la página~31'],

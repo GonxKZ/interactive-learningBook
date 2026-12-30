@@ -390,6 +390,28 @@ La PEG con memoria va letra a letra y no usa fichas. Esto es lo que le queda apu
 
 El `13` de la fila `producto`, en la columna 7, dice que desde la `G` hasta el final hay un producto. En la columna 0 hay un `5`, que es `p.vy` con el espacio de detrás. La `suma` está hecha de esos dos trozos.
 
+Las tres listas no se parecen en nada y acaban en el mismo árbol. Con una línea bien escrita siempre va a pasar eso, así que para verlos contestar cosas distintas hay que darles una que no lo esté.
+
+<Predice
+  id="sin-la-g"
+  pregunta="Se olvida la `G` y queda `p.vy - * dt`. ¿Quién la da por buena?"
+  ejemplo="analisis-sintactico/de-l"
+  paso="mal-escritas"
+>
+  <Opcion>Ninguno de los tres</Opcion>
+  <Opcion>El método de Pratt</Opcion>
+  <Opcion salida="lee 5 de 11 letras">La PEG</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="mal-escritas" />
+
+En la segunda línea lo que se ha olvidado es el asterisco. Los dos primeros se paran en la ficha que no encaja, y por eso pueden decir qué esperaban. La PEG se queda con `p.vy` y con `p.vy - G`, que encajan, y no protesta por lo que viene detrás. Para que lo haga, su regla de arriba tiene que acabar en `!.`, que quiere decir que ahí ya no puede haber ninguna letra <F id="06-2004-ford-parsing-expression-grammars" en="§2.4, pág. 4" />.
+
+  </Respuesta>
+</Predice>
+
+La lámina lee esa línea, y otras, de las tres maneras, y también deja cambiar las reglas. ¿Qué árbol saldría si `suma` y `producto` se cambiaran de sitio en la escalera? ¿Habría algún aviso?
+
 <Lamina id="lam-un-arbol-tres-metodos" pieza="nodo-resta" />
 
 Para comprobar que los tres dan siempre el mismo árbol, hemos inventado mil expresiones al azar y las hemos leído con cada uno.

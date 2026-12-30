@@ -5,6 +5,8 @@
     "ambigua.ebnf",
     "arboles.ts",
     "automata.ts",
+    "camina.ts",
+    "casillas.ts",
     "comparadas.l",
     "con-parentesis.l",
     "con-potencias.ebnf",
@@ -19,6 +21,7 @@
     "l-expresiones.ebnf",
     "l-programa.ebnf",
     "l-sentencias.ebnf",
+    "lineas.txt",
     "pares.ts",
     "pasea.ts",
     "pegadas.l",
@@ -66,6 +69,28 @@
       "espera": {
         "clase": "termina-con",
         "codigo": 1
+      }
+    },
+    {
+      "id": "camina",
+      "titulo": "Por dónde pasa el autómata en la línea 5 y en otras parecidas",
+      "orden": "node camina.ts lineas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "31 caracteres, 13 fichas, 52 consultas"
+        }
+      }
+    },
+    {
+      "id": "camina-corta",
+      "titulo": "La línea 5, si se cortara en cuanto lo leído valiera",
+      "orden": "node camina.ts lineas.txt corta | sed '/^$/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "31 caracteres, 19 fichas"
+        }
       }
     },
     {
@@ -131,6 +156,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "todas a la vez"
+        }
+      }
+    },
+    {
+      "id": "casillas",
+      "titulo": "Lo que ocupa la tabla de L, con las palabras reservadas y sin ellas",
+      "orden": "node casillas.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "57 estados"
         }
       }
     },
@@ -343,6 +379,17 @@
       },
       "limites": {
         "segundos": 60
+      }
+    },
+    {
+      "id": "con-signo",
+      "titulo": "La misma resta, si el signo formara parte del número",
+      "orden": "sed -i \"s/'0|\\[1-9\\]/'-?0|-?[1-9]/\" reglas.ts\nnode camina.ts lineas.txt | grep -A 11 'n-1'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entero     -1"
+        }
       }
     }
   ]

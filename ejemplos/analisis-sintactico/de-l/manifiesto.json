@@ -12,6 +12,7 @@
     "cuantas.ts",
     "cuelga.ts",
     "dos-errores.l",
+    "dos-formas.peg",
     "ebnf.ts",
     "en-la-condicion.l",
     "expresa.ts",
@@ -24,6 +25,8 @@
     "l-sentencias.ebnf",
     "l.peg",
     "lector.ts",
+    "hondo.ts",
+    "lineas.ts",
     "lista-arreglada.ebnf",
     "lista.ebnf",
     "niveles.peg",
@@ -35,7 +38,8 @@
     "recupera.ts",
     "sentencias.ts",
     "suelo.l",
-    "tres.ts"
+    "tres.ts",
+    "veces.ts"
   ],
   "determinista": true,
   "pasos": [
@@ -265,7 +269,7 @@
     },
     {
       "id": "a-ab",
-      "titulo": "A <- 'a' / 'a' 'b'",
+      "titulo": "`A <- 'a' / 'a' 'b'`",
       "orden": "node reconoce.ts a-ab.peg a ab",
       "espera": {
         "clase": "exito",
@@ -279,7 +283,7 @@
     },
     {
       "id": "ab-a",
-      "titulo": "A <- 'a' 'b' / 'a'",
+      "titulo": "`A <- 'a' 'b' / 'a'`",
       "orden": "node reconoce.ts ab-a.peg a ab",
       "espera": {
         "clase": "exito",
@@ -327,6 +331,146 @@
         "clase": "exito",
         "salida": {
           "contiene": "mismo árbol: 1000"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "otras-por-niveles",
+      "titulo": "Otras cuatro líneas, por niveles",
+      "orden": "for linea in p 'a - b - c' '(p.vy - G) * dt' 'p.vy - -G'\ndo node niveles.ts \"$linea\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llamadas: 27"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "otras-con-fuerzas",
+      "titulo": "Las mismas, con el método de Pratt",
+      "orden": "for linea in p 'a - b - c' '(p.vy - G) * dt' 'p.vy - -G'\ndo node pratt.ts \"$linea\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "60 < 61, se queda fuera"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "otras-con-apuntes",
+      "titulo": "Las mismas y dos mal escritas, con la PEG",
+      "orden": "for linea in p 'a - b - c' '(p.vy - G) * dt' 'p.vy - -G' 'p.vy - * dt' 'p.vy - G dt'\ndo node apuntes.ts l.peg \"$linea\" suma,producto; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llamadas: 50"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "mal-escritas",
+      "titulo": "Lo que dice cada método de una línea mal escrita",
+      "orden": "node lineas.ts 'p.vy - * dt' 'p.vy - G dt'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "falta una expresión y hay «*»"
+        }
+      },
+      "limites": {
+        "segundos": 30
+      }
+    },
+    {
+      "id": "mismo-escalon",
+      "titulo": "Operadores del mismo escalón, y unos paréntesis que sobran",
+      "orden": "node lineas.ts '10 - 2 + 5' '12 / 2 * 3' 'p.vy - G * dt - 1' '(p.vy) - G * dt'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "((10 - 2) + 5)"
+        }
+      },
+      "limites": {
+        "segundos": 30
+      }
+    },
+    {
+      "id": "muy-hondo",
+      "titulo": "Muchos paréntesis, unos dentro de otros",
+      "orden": "node hondo.ts 63 10000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "63 paréntesis: 640 llamadas"
+        }
+      },
+      "limites": {
+        "segundos": 30
+      }
+    },
+    {
+      "id": "escalones-cambiados",
+      "titulo": "Con suma y producto cambiados de sitio",
+      "orden": "sed -e 's/suma producto/producto suma/' \\\n  -e '/^function orden/,/^}/s/suma(l)/producto(l)/g' \\\n  -e '/^function suma/,/^}/s/producto(l)/unario(l)/g' \\\n  -e '/^function producto/,/^}/s/unario(l)/suma(l)/g' \\\n  niveles.ts > cambiados.ts\nsed 's/niveles.ts/cambiados.ts/' lineas.ts > con-el-cambio.ts\nnode cambiados.ts 'p.vy - G * dt'\nnode con-el-cambio.ts 'p.vy - G * dt'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "((p.vy - G) * dt)"
+        }
+      },
+      "limites": {
+        "segundos": 30
+      }
+    },
+    {
+      "id": "menos-fuerza",
+      "titulo": "Con el asterisco a 50",
+      "orden": "node pratt.ts 'p.vy - G * dt' '*=50:izquierda'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "((p.vy - G) * dt)"
+        }
+      },
+      "limites": {
+        "segundos": 30
+      }
+    },
+    {
+      "id": "veces",
+      "titulo": "Con apuntes y sin ellos",
+      "orden": "node veces.ts 'p.vy - G * dt' l.peg dos-formas.peg",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin ellos 88"
+        }
+      },
+      "limites": {
+        "segundos": 30
+      }
+    },
+    {
+      "id": "veces-con-parentesis",
+      "titulo": "Con apuntes y sin ellos, y cada vez más paréntesis",
+      "orden": "for linea in 1 '(1)' '((1))' '(((1)))'\ndo node veces.ts \"$linea\" l.peg dos-formas.peg | grep con; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin ellos 4816"
         }
       },
       "limites": {

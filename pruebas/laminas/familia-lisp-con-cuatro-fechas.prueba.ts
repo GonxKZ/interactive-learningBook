@@ -87,23 +87,19 @@ describe('el orden por una sola fecha', () => {
           return cual === undefined ? [] : [[cual, uno.en[0]] as const];
         }),
       );
-      const puestos = Object.entries(estado?.contesta ?? {});
-      // Quien no tiene esa ficha no tiene puesto, y al revés.
-      expect(
-        puestos
-          .filter(([, { no }]) => no !== true)
-          .map(([cual]) => cual)
-          .sort(),
-      ).toEqual([...suya.keys()].sort());
-      for (const [cual, { texto, no }] of puestos) {
-        if (no === true) continue;
+      const orden = estado?.orden ?? [];
+      expect(orden.map(([cual]) => cual).toSorted()).toEqual([...LOS_SEIS].toSorted());
+      const puestos = orden.filter(([, puesto]) => puesto.endsWith('.º'));
+      // Quien no tiene esa ficha no tiene puesto, y al revés. Los que lo tienen van delante.
+      expect(puestos.map(([cual]) => cual).toSorted()).toEqual([...suya.keys()].toSorted());
+      expect(orden.slice(0, puestos.length)).toEqual(puestos);
+      for (const [cual, puesto] of puestos) {
         const mia = Math.floor(anoEn(suya.get(cual) ?? Number.NaN));
         const antes = [...suya.values()].filter((x) => Math.floor(anoEn(x)) < mia).length;
         // Dos del mismo año empatan, salvo que se sepa el mes.
         const empatan = [...suya.values()].filter((x) => Math.floor(anoEn(x)) === mia).length;
-        const puesto = Number(texto.replace('.º', ''));
-        expect(puesto).toBeGreaterThan(antes);
-        expect(puesto).toBeLessThanOrEqual(antes + empatan);
+        expect(Number.parseInt(puesto, 10)).toBeGreaterThan(antes);
+        expect(Number.parseInt(puesto, 10)).toBeLessThanOrEqual(antes + empatan);
       }
     },
   );

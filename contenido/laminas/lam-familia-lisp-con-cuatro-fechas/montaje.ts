@@ -4,7 +4,8 @@
  * una norma. La que falta en una tira es la que no dan las fuentes.
  *
  * La hoja se puede ver hasta un año, y entonces las tiras no han llegado más allá. También con una sola clase de fechas: el
- * Lisp que no la tiene se queda sin tira. En los casos en los que se les pregunta algo, cada uno contesta con una tarjeta.
+ * Lisp que no la tiene se queda sin tira, y donde estaba la leyenda salen los seis por orden. En los casos en los que se
+ * les pregunta algo, cada uno contesta con una tarjeta.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
@@ -36,7 +37,7 @@ interface Tira {
   readonly fila: number;
   readonly desde: number;
   readonly hasta: number;
-  /** El año en el que cae el centro de su nombre, si va encima de la tira o en su fila. */
+  /** El año en el que cae el centro de su nombre. Si la tira todavía no llega hasta ahí, el nombre va detrás de ella. */
   readonly rotulo: number;
   /** El año en el que cae el centro de lo que contesta. */
   readonly contesta: number;
@@ -132,6 +133,8 @@ interface Contesta {
   /** No es código: se para, o no tiene esa fecha. */
   readonly no?: true;
 }
+/** Cada uno con su puesto. El que no lo tiene lleva un signo de interrogación si no se sabe, y un «no» si no la tuvo. */
+export type Orden = readonly (readonly [Cual, string])[];
 export interface Estado {
   readonly hay: readonly Cual[];
   /** Hasta qué año ha pasado. */
@@ -142,6 +145,8 @@ export interface Estado {
   readonly contesta?: Readonly<Partial<Record<Cual, Contesta>>>;
   /** Lo que se les da a todos, en dos renglones como mucho. */
   readonly programa?: readonly string[];
+  /** Los seis, del primero al último, si solo valiera esa clase de fechas. */
+  readonly orden?: Orden;
   readonly grupos?: 'juntos' | 'separados' | 'en-uno';
 }
 const HOY = 1993;
@@ -150,49 +155,48 @@ export const REPOSO: Estado = { hay: TODOS, ano: HOY };
 const no = (texto: string): Contesta => ({ texto, no: true });
 const si = (texto: string): Contesta => ({ texto });
 
+/** El año del libro del que salen las respuestas de Common Lisp, que es el último de los que se han usado. */
+const PREGUNTAN = 1990;
 /** Una pregunta que se les hace a todos. En cada paso contesta uno más, y los de antes se quedan. */
 const preguntar = (
   programa: readonly string[],
   contestan: readonly (readonly [Cual, Contesta])[],
 ): readonly Estado[] =>
   contestan.map(([habla], i) => ({
-    ...REPOSO,
+    hay: TODOS,
+    ano: PREGUNTAN,
     habla,
     programa,
     fechas: 'ninguna',
     contesta: Object.fromEntries(contestan.slice(0, i + 1)),
   }));
 
-const NO_CONSTA = no('sin fecha');
-/** Los seis, puestos en orden por una sola clase de fecha. */
-const porOrden = (fechas: Que | 'norma', contesta: Readonly<Record<Cual, Contesta>>): Estado => ({
-  ...REPOSO,
-  fechas,
-  contesta,
-});
+const porOrden = (fechas: Que | 'norma', orden: Orden): Estado => ({ ...REPOSO, fechas, orden });
 
-const [NACEN, UN_AÑO] = [['lisp', 'maclisp', 'interlisp', 'maquinas-lisp', 'scheme'], 1981.4] as const;
+/** Los que ya había cuando se juntan, en abril de 1981. */
+const LOS_CINCO = ['lisp', 'maclisp', 'interlisp', 'maquinas-lisp', 'scheme'] as const;
+const LA_REUNION = 1981.4;
 export const estadoDelPaso = pasosDe<Estado>({
   'separarse-y-juntarse': [
     { hay: ['lisp'], ano: 1965, habla: 'lisp' },
     { hay: ['lisp', 'maclisp'], ano: 1973, habla: 'maclisp' },
     { hay: ['lisp', 'maclisp', 'interlisp'], ano: 1974, habla: 'interlisp' },
     { hay: ['lisp', 'maclisp', 'interlisp', 'maquinas-lisp'], ano: 1975, habla: 'maquinas-lisp' },
-    { hay: NACEN, ano: 1980, habla: 'scheme' },
+    { hay: LOS_CINCO, ano: 1980, habla: 'scheme' },
     { ...REPOSO, habla: 'common-lisp' },
   ],
   'cuatro-direcciones': [
     {
-      hay: NACEN,
-      ano: UN_AÑO,
+      hay: LOS_CINCO,
+      ano: LA_REUNION,
       habla: 'interlisp',
       fechas: 'ninguna',
       grupos: 'juntos',
       contesta: { interlisp: no('un grupo') },
     },
     {
-      hay: NACEN,
-      ano: UN_AÑO,
+      hay: LOS_CINCO,
+      ano: LA_REUNION,
       habla: 'maclisp',
       fechas: 'ninguna',
       grupos: 'separados',
@@ -252,46 +256,46 @@ export const estadoDelPaso = pasosDe<Estado>({
     ).slice(1),
   ],
   'una-sola-fecha': [
-    porOrden('pensado', {
-      lisp: si('1.º'),
-      scheme: si('2.º'),
-      'common-lisp': si('3.º'),
-      maclisp: NO_CONSTA,
-      interlisp: NO_CONSTA,
-      'maquinas-lisp': NO_CONSTA,
-    }),
-    porOrden('hecho', {
-      lisp: si('1.º'),
-      'maquinas-lisp': si('2.º'),
-      scheme: si('3.º'),
-      'common-lisp': NO_CONSTA,
-      maclisp: NO_CONSTA,
-      interlisp: NO_CONSTA,
-    }),
-    porOrden('escrito', {
-      lisp: si('1.º'),
-      maclisp: si('2.º'),
-      interlisp: si('2.º'),
-      scheme: si('4.º'),
-      'maquinas-lisp': si('5.º'),
-      'common-lisp': si('6.º'),
-    }),
-    porOrden('usado', {
-      lisp: si('1.º'),
-      maclisp: si('2.º'),
-      'maquinas-lisp': si('3.º'),
-      'common-lisp': si('4.º'),
-      interlisp: NO_CONSTA,
-      scheme: NO_CONSTA,
-    }),
-    porOrden('norma', {
-      scheme: si('1.º'),
-      'common-lisp': no('aún no'),
-      lisp: no('no tuvo'),
-      maclisp: no('no tuvo'),
-      interlisp: no('no tuvo'),
-      'maquinas-lisp': no('no tuvo'),
-    }),
+    porOrden('pensado', [
+      ['lisp', '1.º'],
+      ['scheme', '2.º'],
+      ['common-lisp', '3.º'],
+      ['maclisp', '?'],
+      ['interlisp', '?'],
+      ['maquinas-lisp', '?'],
+    ]),
+    porOrden('hecho', [
+      ['lisp', '1.º'],
+      ['maquinas-lisp', '2.º'],
+      ['scheme', '3.º'],
+      ['maclisp', '?'],
+      ['interlisp', '?'],
+      ['common-lisp', '?'],
+    ]),
+    porOrden('escrito', [
+      ['lisp', '1.º'],
+      ['maclisp', '2.º'],
+      ['interlisp', '2.º'],
+      ['scheme', '4.º'],
+      ['maquinas-lisp', '5.º'],
+      ['common-lisp', '6.º'],
+    ]),
+    porOrden('usado', [
+      ['lisp', '1.º'],
+      ['maclisp', '2.º'],
+      ['maquinas-lisp', '3.º'],
+      ['common-lisp', '4.º'],
+      ['interlisp', '?'],
+      ['scheme', '?'],
+    ]),
+    porOrden('norma', [
+      ['scheme', '1.º'],
+      ['common-lisp', '?'],
+      ['lisp', 'no'],
+      ['maclisp', 'no'],
+      ['interlisp', 'no'],
+      ['maquinas-lisp', 'no'],
+    ]),
   ],
 }) satisfies EstadoDelPaso<Estado>;
 
@@ -312,10 +316,11 @@ const SUBE: Mas = { aparte: [0, 0.9, 0.9], turno: 0.3 };
 /** Una ficha con la forma de lo que dice: redonda, cuadrada, una página con la esquina cortada o de seis lados. */
 function ficha(id: string, pieza: string, que: Que, en: V3, texto: string, mas: Mas = {}): Solido {
   const impresos = texto === '' ? [] : [letra(texto, CUERPO)];
-  const comun = { id, pieza, en, material: 'papel' as const, impresos, ...SUBE, ...mas };
+  const comun = { id, pieza, en, material: 'papel' as const, ...SUBE, ...mas };
   const [m, q, alto] = [LADO / 2, LADO * 0.27, 0.4];
-  if (que === 'pensado') return { ...comun, forma: 'cilindro', mide: [LADO, alto, LADO] };
-  if (que === 'hecho') return { ...comun, forma: 'caja', mide: [LADO - 0.1, alto + 0.25, LADO - 0.1] };
+  if (que === 'pensado') return { ...comun, impresos, forma: 'cilindro', mide: [LADO, alto, LADO] };
+  if (que === 'hecho')
+    return { ...comun, impresos, forma: 'caja', mide: [LADO - 0.1, alto + 0.25, LADO - 0.1] };
   const contorno: readonly (readonly [number, number])[] =
     que === 'escrito'
       ? [
@@ -336,6 +341,17 @@ function ficha(id: string, pieza: string, que: Que, en: V3, texto: string, mas: 
   return { ...comun, forma: 'hoja', grosor: alto, hoja: { contorno, impresos } };
 }
 
+/** El sello dorado de una norma votada, en la esquina de su página. `en` es el centro de la página. */
+const sello = (id: string, pieza: string, [x, y, z]: V3): Solido => ({
+  id,
+  pieza,
+  forma: 'cilindro',
+  en: [x + 0.5, y, z + 0.62],
+  mide: [0.55, 0.12, 0.55],
+  material: 'oro',
+  ...SUBE,
+});
+
 /** Las fechas que se ven de una tira, ya en su sitio. Sola, una ficha no tiene a quién pisar y va en su año. */
 function fechasDe(cual: Cual, { ano, fechas: clase }: Estado): readonly (Fecha & { readonly x: number })[] {
   if (clase === 'ninguna') return [];
@@ -351,8 +367,16 @@ function fechasDe(cual: Cual, { ano, fechas: clase }: Estado): readonly (Fecha &
     .map((una) => ({ ...una, x: xDe(una.ano + (clase === undefined ? (una.corre ?? 0) : 0)) }));
 }
 
+const anchoDelNombre = (nombre: string): number => 0.5 * DE_NOMBRE * nombre.length + 0.8;
+/** Dónde va un nombre cuando su tira llega hasta ese año. */
+function xDelNombre({ nombre, desde, rotulo }: Tira, hasta: number): number {
+  const medio = anchoDelNombre(nombre) / 2;
+  const cabe = rotulo < desde || xDe(rotulo) + medio <= xDe(hasta);
+  return cabe ? xDe(rotulo) : xDe(hasta) + 0.35 + medio;
+}
+
 function tira(cual: Cual, estado: Estado): readonly Solido[] {
-  const { nombre, fila, rotulo } = TIRAS[cual];
+  const { nombre, fila } = TIRAS[cual];
   const luz = estado.habla === cual ? 1 : 0;
   const [z, arriba] = [zDe(fila), SUELO + GRUESO];
   const suyas = fechasDe(cual, estado);
@@ -380,8 +404,8 @@ function tira(cual: Cual, estado: Estado): readonly Solido[] {
     caja(
       `nombre-${cual}`,
       cual,
-      [xDe(rotulo), SUELO, zNombre],
-      [0.5 * DE_NOMBRE * nombre.length + 0.8, 0.4, 1.55],
+      [xDelNombre(TIRAS[cual], hasta), SUELO, zNombre],
+      [anchoDelNombre(nombre), 0.4, 1.55],
       'carton',
       { tono: 0.35, luz: luz * 0.4, impresos: [letra(nombre, DE_NOMBRE, [0, 0], { letra: 'interfaz' })] },
     ),
@@ -405,41 +429,24 @@ function tira(cual: Cual, estado: Estado): readonly Solido[] {
             ]),
         ficha(`fecha-${id}`, cual, que, [x, y, z], norma === 'pendiente' ? '?' : pone, {
           tono: norma === 'pendiente' ? -0.5 : 0,
-          luz,
+          luz: porUna ? 1 : luz,
         }),
-        ...(norma === 'votada'
-          ? [
-              {
-                id: `sello-${id}`,
-                pieza: cual,
-                forma: 'cilindro',
-                en: [x + 0.5, y + 0.4, z + 0.62],
-                mide: [0.55, 0.12, 0.55],
-                material: 'oro',
-                ...SUBE,
-              } satisfies Solido,
-            ]
-          : []),
+        ...(norma === 'votada' ? [sello(`sello-${id}`, cual, [x, y + 0.4, z])] : []),
       ];
     }),
   ];
 }
 
-/** Lo que contesta cada uno, encima de su tira. Si es su número de orden, delante de su ficha. */
-function contestaciones(estado: Estado): readonly Solido[] {
-  const { contesta = {}, habla } = estado;
+/** Lo que contesta cada uno, encima de su tira. */
+function contestaciones({ contesta = {}, habla }: Estado): readonly Solido[] {
   return TODOS.flatMap((cual) => {
     const suya = contesta[cual];
     if (suya === undefined) return [];
-    const [primera] = fechasDe(cual, estado);
-    // El nombre de Common Lisp está justo delante de su primera fecha.
-    const lado = cual === 'common-lisp' ? 1 : -1;
-    const x = primera === undefined ? xDe(TIRAS[cual].contesta) : primera.x + lado * 2.25;
     return [
       tarjeta(
         `contesta-${cual}`,
         cual,
-        [x, SUELO + GRUESO, zDe(TIRAS[cual].fila)],
+        [xDe(TIRAS[cual].contesta), SUELO + GRUESO, zDe(TIRAS[cual].fila)],
         {
           renglones: [suya.texto],
           cuerpo: 1.1,
@@ -471,16 +478,17 @@ const SALEN: readonly Salida[] = [
   { de: 'maquinas-lisp', a: 'common-lisp', sale: 1981.8, llega: 1983.6 },
   { de: 'scheme', a: 'common-lisp', sale: 1986.9, llega: 1986.9 },
 ];
-const hilos = ({ hay, habla, ano, fechas = 'ninguna' }: Estado): readonly Solido[] =>
+const hilos = ({ hay, habla, ano, programa, fechas = 'ninguna' }: Estado): readonly Solido[] =>
   SALEN.flatMap(({ de, a, sale, llega }) => {
     // Con una sola clase de fechas las tiras empiezan en otro sitio, y ya no salen unas de otras.
     if (!hay.includes(de) || !hay.includes(a) || fechas !== 'ninguna') return [];
     const [z0, z1] = [zDe(TIRAS[de].fila), zDe(TIRAS[a].fila)];
     const baja = Math.sign(z1 - z0);
-    const encendido = habla === a;
+    // Mientras se les pregunta algo, de dónde venían da igual: solo se enciende el que contesta.
+    const encendido = habla === a && programa === undefined;
     return flecha(
       `sale-${de}-${a}`,
-      a,
+      programa === undefined ? a : null,
       [xDe(Math.min(sale, ano)), SUELO + GRUESO, z0 + baja * 0.95],
       [xDe(Math.min(llega, ano)), SUELO + GRUESO, z1 - baja * 0.95],
       { arco: 0.4 + Math.abs(z1 - z0) * 0.09, radio: encendido ? 0.13 : 0.08 },
@@ -561,31 +569,78 @@ const hoja = (): readonly Solido[] => [
   ),
 ];
 
+/** Una de las cuatro clases de fecha, con su nombre al lado. */
+const clase = (que: Que, [x, y, z]: V3, dice: string, luz: 0 | 1 = 0): readonly Solido[] => {
+  const ancho = 0.5 * DE_NOMBRE * dice.length;
+  return [
+    ficha(`leyenda-${que}`, que, que, [x, y, z], '', { luz }),
+    caja(`leyenda-${que}-dice`, que, [x + 1.5 + ancho / 2, y, z], [ancho, 0.02, 1.5], 'carton', {
+      tono: 0.4,
+      impresos: [letra(dice, DE_NOMBRE, [0, 0], { letra: 'interfaz' })],
+      ...SUBE,
+    }),
+  ];
+};
+
 /** Qué quiere decir cada forma. Va en la esquina en la que no hay ningún Lisp. */
-function leyenda({ fechas }: Estado): readonly Solido[] {
+function leyenda(): readonly Solido[] {
   const [x, z] = [xDe(1960.4), zDe(3.55)];
   return [
     caja('leyenda', null, [x, SUELO, z], [15.6, 0.15, 4.9], 'carton', { tono: 0.4 }),
-    ...(['pensado', 'hecho', 'escrito', 'usado'] as const).flatMap((que, i): readonly Solido[] => {
-      const [dx, dz] = [(i % 2) * 7.5 - 6.5, Math.floor(i / 2) * 2.3 - 1.15];
-      const luz = fechas === que || (que === 'escrito' && fechas === 'norma') ? 1 : 0;
-      const ancho = 0.5 * DE_NOMBRE * que.length;
-      return [
-        ficha(`leyenda-${que}`, que, que, [x + dx, SUELO + 0.15, z + dz], '', { luz }),
-        caja(
-          `leyenda-${que}-dice`,
-          que,
-          [x + dx + 1.5 + ancho / 2, SUELO + 0.15, z + dz],
-          [ancho, 0.02, 1.5],
-          'carton',
-          {
-            tono: 0.4,
-            impresos: [letra(que, DE_NOMBRE, [0, 0], { letra: 'interfaz' })],
-            ...SUBE,
-          },
-        ),
-      ];
+    ...(['pensado', 'hecho', 'escrito', 'usado'] as const).flatMap((que, i) =>
+      clase(que, [x + (i % 2) * 7.5 - 6.5, SUELO + 0.15, z + Math.floor(i / 2) * 2.3 - 1.15], que),
+    ),
+  ];
+}
+
+/**
+ * Los seis por orden, en dos columnas que se leen de arriba abajo, con la clase de fecha que cuenta encima. Al pasar a otra
+ * clase, cada nombre se va a su puesto nuevo. En la línea de los años queda un punto por cada una de sus fechas.
+ */
+function puestos(orden: Orden, estado: Estado): readonly Solido[] {
+  const { fechas } = estado;
+  const que = fechas === undefined || fechas === 'ninguna' || fechas === 'norma' ? 'escrito' : fechas;
+  const [ancho, entre, izquierda, y] = [12, 0.3, xDe(1955) - 0.9, SUELO + 0.15];
+  const arriba: V3 = [izquierda + 1.3, y, 1.45];
+  return [
+    caja(
+      'leyenda',
+      null,
+      [izquierda + ancho + entre / 2, SUELO, 3.78],
+      [2 * ancho + 3 * entre, 0.15, 6.6],
+      'carton',
+      { tono: 0.4 },
+    ),
+    ...clase(que, arriba, fechas === 'norma' ? 'norma votada' : que, 1),
+    ...(fechas === 'norma' ? [sello('sello-leyenda', que, [arriba[0], y + 0.4, arriba[2]])] : []),
+    ...orden.map(([cual, puesto], i) => {
+      const [columna, fila] = [Math.floor(i / 3), i % 3];
+      return caja(
+        `puesto-${cual}`,
+        que,
+        [izquierda + ancho * (columna + 0.5) + entre * columna, y, 3.1 + fila * 1.55],
+        [ancho, 0.4, 1.4],
+        puesto.endsWith('.º') ? 'papel' : 'carton',
+        {
+          impresos: [
+            letra(puesto, CUERPO, [1.7 - ancho / 2, 0]),
+            letra(TIRAS[cual].nombre, CUERPO, [1.3, 0], { letra: 'interfaz' }),
+          ],
+          ...SUBE,
+        },
+      );
     }),
+    ...TODOS.flatMap((cual) =>
+      fechasDe(cual, estado).map(({ x }): Solido => ({
+        id: `punto-${cual}`,
+        pieza: que,
+        forma: 'esfera',
+        en: [x, SUELO, EJE - 0.72],
+        mide: [0.5, 0.5, 0.5],
+        material: 'papel',
+        luz: 1,
+      })),
+    ),
   ];
 }
 
@@ -605,7 +660,7 @@ const elPrograma = ({ programa }: Estado): readonly Solido[] =>
 function todos(estado: Estado): readonly Solido[] {
   return [
     ...hoja(),
-    ...leyenda(estado),
+    ...(estado.orden === undefined ? leyenda() : puestos(estado.orden, estado)),
     ...estado.hay.flatMap((cual) => tira(cual, estado)),
     ...contestaciones(estado),
     ...hilos(estado),

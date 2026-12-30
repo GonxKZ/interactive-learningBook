@@ -125,8 +125,8 @@ export const vaEnFila = (cuenta: Cuenta): boolean =>
       .every((derecho) => !esSigno(derecho)),
   );
 
-/** Los 8 primeros bytes de una suma, leídos como un `double`: el signo más y siete a cero. Lo dice `union.cpp`. */
-export const LEIDO_COMO_NUMERO = '2.1e-322';
+/** Los 8 primeros bytes de una suma, leídos como un `double`: el signo más y siete a cero, que son 2,1 × 10⁻³²². */
+export const LEIDO_COMO_NUMERO = 'casi 0';
 
 const preguntando = (saben: Partial<Record<Quien, string>>, luces: readonly string[]): Estado =>
   con({}, { saben: { objetos: saben }, luces });

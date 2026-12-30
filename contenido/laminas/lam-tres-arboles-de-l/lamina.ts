@@ -102,7 +102,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Un byte que dice cuál de las tres cosas hay.',
       porQue: '`std::visit` la mira para saber a qué función llamar.',
-      sinElla: 'La letra de un signo se podría leer como un número, y daría 2.1e-322.',
+      sinElla: 'La letra de un signo se podría leer como un número, y daría uno que es casi 0.',
       cabida: [{ cuantos: 1, de: 'bytes' }],
     },
     {
@@ -343,7 +343,7 @@ const lamina: Lamina = {
         {
           pieza: 'variante/nodo',
           texto:
-            'Leer la suma como un número es peor. Sus 8 primeros bytes dan 2.1e-322, y la cuenta sigue adelante.',
+            'Leer la suma como un número es peor. Sus 8 primeros bytes dan un número que es casi 0, y la cuenta sigue adelante.',
         },
       ],
     },

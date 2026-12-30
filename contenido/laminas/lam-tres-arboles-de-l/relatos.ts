@@ -18,7 +18,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'La cuenta está partida en siete objetos, los cuatro números y los tres signos. Los paréntesis no salen por ningún lado, porque lo único que decían era qué va con qué, y eso ya se ve en quién señala a quién.',
-          'Todos saben contestar a una pregunta, cuánto vales. [El de arriba se la hace a los dos de debajo](caso:de-llamada-en-llamada), que si son signos se la hacen a los suyos, y así se va bajando hasta los números, que ya no preguntan a nadie.',
+          'Todos saben contestar a una misma pregunta, «¿cuánto vales?». [El de arriba se la hace a los dos de debajo](caso:de-llamada-en-llamada), que si son signos se la hacen a los suyos, y así se va bajando hasta los números, que contestan sin preguntar.',
         ],
       },
       {
@@ -80,7 +80,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Aquí se deja de bajar. Son dos bloques, la dirección de su tabla y el número, y [cuando le preguntan contesta lo que tiene](caso:de-llamada-en-llamada) sin llamar a nadie.',
+          'Aquí se deja de bajar. Son dos bloques, la dirección de su tabla y el número, y [lo que contesta cuando le preguntan](caso:de-llamada-en-llamada) lo tiene ahí mismo.',
         ],
       },
       {
@@ -92,7 +92,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cambiar el 4 por un 5',
         parrafos: [
-          '[Se escribe encima](caso:otro-numero) y no hay que avisar a nadie. Tampoco se entera nadie. La resta y la multiplicación no guardaron lo que les salió la otra vez, así que para saber cuánto vale ahora la cuenta hay que volver a preguntar a los siete.',
+          '[Se escribe encima](caso:otro-numero) y no hay que avisar a nadie. La resta y la multiplicación ni se enteran, y como tampoco guardaron lo que les salió la otra vez, para saber cuánto vale ahora la cuenta hay que volver a preguntar a los siete.',
         ],
       },
       {
@@ -114,11 +114,11 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cómo sabe la multiplicación a quién llamar',
         parrafos: [
-          '[Tiene dos direcciones y no sabe de qué son](caso:de-llamada-en-llamada). Va a la primera, lee los 8 bytes del principio, llega aquí y salta a lo que ponga. Si hubiera encontrado un número, esos 8 bytes la habrían llevado a otra tabla, donde `evalua` es una función que contesta lo que tiene y no pregunta a nadie más.',
+          '[Tiene dos direcciones y no sabe de qué son](caso:de-llamada-en-llamada). Va a la primera, lee los 8 bytes del principio, llega aquí y salta a lo que ponga. Si hubiera encontrado un número, esos 8 bytes la habrían llevado a otra tabla, y la `evalua` de esa se limita a contestar lo que tiene.',
         ],
       },
       {
-        titulo: 'La división que nadie ha escrito todavía',
+        titulo: 'La división que aún no se ha escrito',
         parrafos: [
           'Con una lista de `if` también se podría calcular, pero estaría metida en cada signo y habría que abrirla con cada clase nueva. Pasando por la tabla, la multiplicación que se compiló hoy sirve para la división que alguien escriba el año que viene.',
         ],
@@ -182,7 +182,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Leer uno como lo que no es',
         parrafos: [
-          'Los 8 primeros bytes de la suma son la letra `+`, que es un 43, y siete de relleno, que en la prueba estaban a cero. [Leídos como un número](caso:sin-mirar-la-marca) dan 2.1e-322, y la multiplicación lo da por bueno y contesta otra cosa que también es casi 0. Con `std::get` no puede pasar, porque antes mira la marca y, si no es la que se le ha pedido, lanza una excepción.',
+          'Los 8 primeros bytes de la suma son la letra `+`, que es un 43, y siete de relleno, que en la prueba estaban a cero. [Leídos como un número](caso:sin-mirar-la-marca) dan 2,1 × 10⁻³²², y la multiplicación lo da por bueno y contesta otra cosa que también es casi 0. Con `std::get` no puede pasar, porque antes mira la marca y, si no es la que se le ha pedido, lanza una excepción.',
         ],
       },
     ],
@@ -341,7 +341,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un sitio antes de lo debido',
         parrafos: [
-          'Su lado derecho [pasa a ser lo que haya delante](caso:el-signo-antes-de-tiempo), que es el 1, y hace 1 + 1. Nadie lo nota, y la cuenta da −2. Lo tiene que cuidar quien llena el array, y le basta con no poner nunca un signo sin haber puesto antes sus dos lados.',
+          'Su lado derecho [pasa a ser lo que haya delante](caso:el-signo-antes-de-tiempo), que es el 1, y hace 1 + 1. No salta ningún error, y la cuenta da −2. Lo tiene que cuidar quien llena el array, y le basta con no poner nunca un signo sin haber puesto antes sus dos lados.',
         ],
       },
       {
@@ -391,7 +391,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con objetos esto estaba en la pila',
         parrafos: [
-          'Allí [cada signo](objetos/signo) guardaba la primera respuesta mientras esperaba la segunda. Aquí no espera nadie, y las respuestas tienen que quedar en alguna parte.',
+          'Allí [cada signo](objetos/signo) guardaba la primera respuesta mientras esperaba la segunda. Aquí no hay signos esperando, y las respuestas tienen que quedar en alguna parte.',
         ],
       },
       {
@@ -403,7 +403,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Casi todos sobran enseguida',
         parrafos: [
-          'Después de la suma, el 1 y el 2 no los vuelve a leer nadie. Si se cuentan los que todavía hacen falta en cada momento, nunca hay más de tres, y guardándolos en una pila de tres huecos los signos no tendrían que decir ni dónde está su izquierda. Es lo que se hace en el apartado que viene.',
+          'Después de la suma, el 1 y el 2 no se vuelven a leer. Si se cuentan los que todavía hacen falta en cada momento, nunca hay más de tres, y guardándolos en una pila de tres huecos los signos no tendrían que decir ni dónde está su izquierda. Es lo que se hace en el apartado que viene.',
         ],
       },
     ],

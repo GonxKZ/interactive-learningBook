@@ -313,5 +313,6 @@ const encendido = (campo: (typeof CAMPOS)[number], bit: number): boolean =>
 </caja-de-particulas>
 
 <script>
-  import './elemento.ts';
+  import { traerAlAcercarse } from '#ui/armazon/al-acercarse.ts';
+  traerAlAcercarse('caja-de-particulas', () => import('./elemento.ts'));
 </script>

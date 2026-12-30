@@ -560,7 +560,7 @@ layout(location=0) in vec3 a_en; layout(location=1) in vec2 a_uv; layout(locatio
 layout(location=4) in vec4 a_rotulo;   // desde el centro del texto, y medio texto: en altos de letra
 layout(location=5) in vec3 a_centro; layout(location=6) in vec3 a_lado; layout(location=7) in vec3 a_alto;   // en medio del texto, y de ahí a su derecha y a su borde de arriba
 layout(location=8) in float a_memoria; uniform sampler2D u_tintas;   // dónde se guarda con qué tinta va
-layout(location=9) in vec4 a_renglones;   // hasta dónde llegan los que se leen con él: a los lados, en medios textos, y hacia arriba, en medias letras
+layout(location=9) in mat3x4 a_borde;   // dónde están los textos del borde de su grupo, de dos en dos: a la derecha, en medios textos, y hacia arriba, en medias letras
 uniform mat4 u_vp; uniform vec4 u_nivel; uniform vec4 u_encaje; uniform vec2 u_despiece; uniform sampler2D u_piezas; uniform vec3 u_centro; uniform vec3 u_haciaLuz; uniform vec4 u_desde;
 uniform vec4 u_legible;   // lo que mide el lienzo en la página, la letra más pequeña que se enseña y si se mueve la cámara
 flat out float v_seLee;
@@ -592,8 +592,12 @@ float altoEn(vec3 centro){
 }
 /* Cuánto se enseña un texto, por lo que mide el más pequeño de los renglones que se leen con él. Es la cuenta de altoDeLetra. */
 float seLee(vec3 centro){
-  vec3 izquierda = centro + a_lado * a_renglones.x, derecha = centro + a_lado * a_renglones.y, atras = a_alto * a_renglones.z, delante = a_alto * a_renglones.w;
-  float mide = min(min(altoEn(izquierda + atras), altoEn(derecha + atras)), min(altoEn(izquierda + delante), altoEn(derecha + delante))) * ${PARTE_DE_LETRA};
+  float mide = 1e9;
+  for(int i = 0; i < 3; i++){
+    vec4 dos = a_borde[i];
+    mide = min(mide, min(altoEn(centro + a_lado * dos.x + a_alto * dos.y), altoEn(centro + a_lado * dos.z + a_alto * dos.w)));
+  }
+  mide *= ${PARTE_DE_LETRA};
   // Con la cámara quieta, está o no está, como en la estampa. En movimiento, entre 9 píxeles y 8 y medio se va apagando.
   float desde = u_legible.z * (1. - .055 * u_legible.w) - .01; return clamp((mide - desde) / (u_legible.z - desde), 0., 1.);
 }

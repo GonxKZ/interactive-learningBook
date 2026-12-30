@@ -912,6 +912,10 @@ function sinEstropear(
 /** Las veces que se cambia el orden, como mucho, para que quepan todos. */
 const VUELTAS = 3;
 
+/** Lo que estropea un nombre. El que no se escribe es peor que cualquiera. */
+const estropicio = (una: Llamada | null): number =>
+  una === null ? 1e9 : una.tacha * CUESTA.tachar + una.pisa * CUESTA.pisar + una.tapa * CUESTA.tapar;
+
 /**
  * Quien coloca los nombres en un dibujo, todos los que se le den a la vez. Si uno se queda sin un sitio limpio porque otro
  * se lo ha quitado, pasa delante y se empieza de nuevo. A los que aun así estropean algo se les busca sitio más despacio,
@@ -946,7 +950,7 @@ export function colocadorDe(
         const llamada = colocarUna(pedido, partidasDe(pedido), dibujado, puestas);
         if (llamada !== null) puestas.push(llamada);
         if (llamada === null || estropea(llamada)) sinSitio.push(pedido);
-        nota += llamada === null ? 1e6 : llamada.pisa * 1e3 + llamada.tapa + llamada.tacha / 10;
+        nota += estropicio(llamada);
       }
       if (nota < menosMala) [mejor, menosMala] = [puestas, nota];
       if (sinSitio.length === 0) break;

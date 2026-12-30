@@ -38,9 +38,9 @@ const TIRA = { sube: 1.15, fondo: 2.2, cuerpo: 1.8 } as const;
 const DELANTE = 2.45;
 const SITIO = 3.6;
 const NUMERO = { sube: 5.35, fondo: 1.6 } as const;
-const RENGLON = { primero: 7.05, paso: 2.95, tabla: 1.3, bit: 1.3 } as const;
+const RENGLON = { primero: 7.05, paso: 3.15, tabla: 1.35, bit: 1.3 } as const;
 const subeDelBit = (bit: number): number => RENGLON.primero + bit * RENGLON.paso;
-const subeDeLaTabla = (bit: number): number => subeDelBit(bit) + (RENGLON.bit + RENGLON.tabla) / 2 + 0.16;
+const subeDeLaTabla = (bit: number): number => subeDelBit(bit) + (RENGLON.bit + RENGLON.tabla) / 2 + 0.24;
 const DETRAS = subeDeLaTabla(BITS - 1) + RENGLON.tabla / 2 + 0.45;
 const GRUESO = { tabla: 0.3, chapa: 0.1, uno: 0.14, numero: 0.14, marco: 0.12 } as const;
 /** Las tablas no tocan el tablero. El marco corre por debajo de ellas, y así no pisa ninguna letra. */
@@ -69,7 +69,7 @@ const elTablero = (): Solido => {
     giro,
     impresos: [
       ...COLUMNAS.map((posicion) =>
-        letra(String(posicion), 1.75, [xDe(posicion), enMedio - SITIO], { letra: 'interfaz' }),
+        letra(String(posicion), 1.6, [xDe(posicion), enMedio - SITIO], { letra: 'interfaz' }),
       ),
       ...LOS_BITS.flatMap((bit) => {
         const z = enMedio - subeDelBit(bit);
@@ -85,7 +85,7 @@ const elTablero = (): Solido => {
   });
 };
 
-/** Los unos, en su ficha. El último de cada número es de cobre. */
+/** Los unos, en su ficha. El último de cada número va en una negra. */
 const losUnos = (estado: Estado): readonly Solido[] =>
   COLUMNAS.flatMap((posicion) =>
     LOS_BITS.filter((bit) => tieneUno(posicion, bit)).map((bit) => {
@@ -96,7 +96,7 @@ const losUnos = (estado: Estado): readonly Solido[] =>
         esElUltimo ? 'posicion/ultimo-uno' : 'posicion',
         punto(xDe(posicion), subeDelBit(bit), TABLERO),
         [1.4, GRUESO.uno, RENGLON.bit],
-        esElUltimo ? 'cobre' : 'papel',
+        esElUltimo ? 'plastico' : 'papel',
         {
           ...{ giro, luz: luzDe(estado, id), impresos: [letra('1', 1.75)] },
           ...(esElUltimo && { ejemplar: String(posicion) }),
@@ -114,14 +114,14 @@ const PIEZAS: Readonly<Record<number, string>> = {
   16: 'casillas/dieciseis',
 };
 
-/** La chapa en la que va escrito lo que guarda, en la última columna de su tabla. Es del mismo metal que los números. */
+/** La chapa en la que va escrito lo que guarda, en la última columna de su tabla. Es del mismo color que los números. */
 const laChapa = (tabla: Solido, en: V3, guarda: number): Solido => ({
   ...caja(
     `suma-${tabla.id}`,
     tabla.pieza ?? null,
     en,
     [PASO - 0.4, GRUESO.chapa, RENGLON.tabla - 0.2],
-    'aluminio',
+    'oxido',
     { giro, luz: tabla.luz ?? 0, impresos: [letra(enTexto(guarda), 1.6)] },
   ),
   ...(tabla.ejemplar !== undefined && { ejemplar: tabla.ejemplar }),
@@ -142,10 +142,10 @@ function unaTabla(estado: Estado, posicion: number, guarda: number): readonly So
     [larga * PASO - 0.16, GRUESO.tabla, RENGLON.tabla],
     'papel',
     {
-      ...{ giro, ejemplar: String(posicion), luz: luzDe(estado, id), aparte: hacia(0.7 + 0.1 * bit) },
+      ...{ giro, ejemplar: String(posicion), luz: luzDe(estado, id), aparte: hacia(0.4) },
       // Cada palabra en una columna, y así el marco no pisa ninguna. En las cortas no caben, y se ve por dónde van.
       impresos: (larga < 4 ? [] : [String(desde), 'a', String(posicion)]).map((palabra, i) =>
-        letra(palabra, 1.5, [(desde + i - enMedio) * PASO, 0], { letra: 'interfaz' }),
+        letra(palabra, 1.65, [(desde + i - enMedio) * PASO, 0], { letra: 'interfaz' }),
       ),
     },
   );
@@ -183,7 +183,7 @@ const losNumeros = (estado: Estado): readonly Solido[] =>
       'numeros',
       punto(xDe(posicion), NUMERO.sube, TABLERO),
       [PASO - 0.3, GRUESO.numero + 0.5 * (placas - 1), NUMERO.fondo],
-      'aluminio',
+      'oxido',
       {
         ...{ giro, ejemplar: String(posicion), luz: luzDe(estado, id) },
         impresos: numero === null ? [] : [letra(enTexto(numero), 1.6)],

@@ -255,7 +255,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El uno que está más a la derecha, que aquí es el de cobre y queda el más bajo de su columna. Con los ceros que lleva detrás vale 1, 2, 4, 8 o 16, y esos son los números que suma [la casilla](casillas) que tiene encima.',
+          'En cada número, el uno que está más a la derecha va en una ficha negra. Como aquí se escriben de abajo arriba, es el más bajo de su columna. Con los ceros que lleva detrás vale 1, 2, 4, 8 o 16, y esos son los números que suma [la casilla](casillas) que tiene encima.',
         ],
       },
       {

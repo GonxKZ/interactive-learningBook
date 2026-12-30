@@ -18,20 +18,60 @@ env:
   ASTRO_TELEMETRY_DISABLED: '1'
 
 jobs:
-  revisar:
-    name: Revisar el ${{ matrix.parte }}
+  texto:
+    name: Revisar el texto
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      partes: ${{ steps.revisar.outputs.partes }}
+    steps:
+      - &traer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.rama }}
+          fetch-depth: 0
+      # La orden es la de la rama desde la que se lanza, que casi siempre es `main`: así vale para una que se abrió antes de que
+      # existiera. Si la que se comprueba cambia algo de ella, va la suya.
+      - &orden
+        name: Con qué orden se comprueba
+        run: |
+          orden=(herramientas/entrega herramientas/calidad vitest.config.ts)
+          if git diff --quiet "$(git merge-base origin/main HEAD)" HEAD -- "${orden[@]}"; then
+            git checkout "$GITHUB_SHA" -- "${orden[@]}"
+            echo "La de $GITHUB_REF_NAME."
+          else
+            echo 'La suya, porque la cambia.'
+          fi
+      - &preparar
+        uses: ./.github/actions/preparar
+      - id: revisar
+        run: herramientas/entrega/revisar.sh texto
+
+  codigo:
+    name: Revisar el código
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - *traer
+      - *orden
+      - *preparar
+      - run: herramientas/entrega/revisar.sh codigo
+
+  # Cuando cambia algo que usan todas las láminas o todos los simuladores, las pruebas no caben en una máquina.
+  pruebas:
+    name: Pasar las pruebas (${{ matrix.parte }} de ${{ strategy.job-total }})
+    needs: texto
+    if: ${{ !cancelled() && needs.texto.outputs.partes != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        parte: [texto, codigo]
+        parte: ${{ fromJSON(needs.texto.outputs.partes) }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.rama }}
-          fetch-depth: 0
-      # La orden sale siempre de `main`: así vale también para una rama que se abrió antes de que existiera.
-      - run: git checkout origin/main -- herramientas/entrega
-      - uses: ./.github/actions/preparar
-      - run: herramientas/entrega/revisar.sh ${{ matrix.parte }}
+      - *traer
+      - *orden
+      - *preparar
+      - run: node herramientas/entrega/pruebas.ts "$PARTE"
+        env:
+          PARTE: ${{ matrix.parte }}/${{ strategy.job-total }}

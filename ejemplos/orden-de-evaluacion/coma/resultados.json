@@ -1,0 +1,37 @@
+{
+  "id": "orden-de-evaluacion/coma",
+  "huella": "c866ea961f754410154ca00046fa6bbb97217948be3d80ba24ac398dd00c9878",
+  "huellas": {
+    "manifiesto": "0779f443239827fe0fc294723220bfc6b28afcf0efd92880aa8e4e2388063221",
+    "archivos": [
+      {
+        "nombre": "coma.cpp",
+        "huella": "1dcf8097150bf41d35ed5f6ee3281914e7f3bc84b41bb537e04814f83a06e2f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:31:36.681Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ediciones",
+      "orden": "for c in g++ clang++; do for e in 17 20 23; do if $c -std=c++$e -w coma.cpp -o p 2> /dev/null; then echo \"$c, C++$e: $(./p)\"; else echo \"$c, C++$e: no compila\"; fi; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++, C++17: 30\ng++, C++20: 30\ng++, C++23: 30\nclang++, C++17: 30\nclang++, C++20: 30\nclang++, C++23: no compila\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "g++ -std=c++20 -c coma.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "coma.cpp: In function ‘int main()’:\ncoma.cpp:7:35: warning: top-level comma expression in array subscript is deprecated [-Wcomma-subscript]\n    7 |     std::printf(\"%d\\n\", notas[fila, columna]);\n      |                                   ^\n"
+    }
+  ]
+}

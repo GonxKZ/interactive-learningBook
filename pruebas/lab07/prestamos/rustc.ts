@@ -41,19 +41,24 @@ function lineaEn(archivo: string, lugar: Lugar): number | null {
 
 const ORDEN = ['--edition', '2024', '--emit', 'metadata', '--error-format', 'json', '-A', 'warnings'];
 
+/** Con la cuenta de siempre, o con la que `rustc` lleva dentro apagada. Para encenderla hay que forzarlo. */
+export type Cuenta = 'usos' | 'polonius';
+const CON_POLONIUS = { opciones: ['-Zpolonius=next'], entorno: { ...process.env, RUSTC_BOOTSTRAP: '1' } };
+
 export const versionDeRustc = (): string =>
   spawnSync('rustc', ['--version'], { encoding: 'utf8' }).stdout.trim();
 
 /** Compila un archivo y dice qué errores salen en él, cada uno en su línea. */
-function compilar(codigo: string, que: 'lib' | 'bin'): readonly ErrorDeRustc[] {
+function compilar(codigo: string, que: 'lib' | 'bin', cuenta: Cuenta): readonly ErrorDeRustc[] {
+  const { opciones, entorno } = cuenta === 'polonius' ? CON_POLONIUS : { opciones: [], entorno: process.env };
   const carpeta = mkdtempSync(join(tmpdir(), 'prestamos-'));
   const archivo = join(carpeta, 'todos.rs');
   try {
     writeFileSync(archivo, codigo);
     const { stderr } = spawnSync(
       'rustc',
-      [...ORDEN, '--crate-type', que, archivo, '-o', join(carpeta, 'todos.rmeta')],
-      { encoding: 'utf8', maxBuffer: 1 << 30 },
+      [...ORDEN, ...opciones, '--crate-type', que, archivo, '-o', join(carpeta, 'todos.rmeta')],
+      { encoding: 'utf8', maxBuffer: 1 << 30, env: entorno },
     );
     return stderr.split('\n').flatMap((dicho) => {
       if (!dicho.startsWith('{')) return [];
@@ -69,11 +74,14 @@ function compilar(codigo: string, que: 'lib' | 'bin'): readonly ErrorDeRustc[] {
 }
 
 /** Un programa suelto, tal como lo escribiría el lector. Si no tiene `main`, se le pone uno vacío detrás. */
-export const preguntarPorUno = (programa: string): readonly ErrorDeRustc[] =>
-  compilar(/\bfn main\b/u.test(programa) ? programa : `${programa}\nfn main() {}\n`, 'bin');
+export const preguntarPorUno = (programa: string, cuenta: Cuenta = 'usos'): readonly ErrorDeRustc[] =>
+  compilar(/\bfn main\b/u.test(programa) ? programa : `${programa}\nfn main() {}\n`, 'bin', cuenta);
 
 /** Cada programa va en su propio módulo. Los préstamos se comprueban función a función, y un error no tapa a otro. */
-export function preguntarARustc(programas: readonly string[]): readonly (readonly ErrorDeRustc[])[] {
+export function preguntarARustc(
+  programas: readonly string[],
+  cuenta: Cuenta = 'usos',
+): readonly (readonly ErrorDeRustc[])[] {
   const empiezan: number[] = [];
   const lineas = ['#![allow(warnings)]'];
   programas.forEach((programa, cual) => {
@@ -82,7 +90,7 @@ export function preguntarARustc(programas: readonly string[]): readonly (readonl
     lineas.push(...programa.split('\n'), '}');
   });
   const errores: ErrorDeRustc[][] = programas.map(() => []);
-  for (const error of compilar(`${lineas.join('\n')}\n`, 'lib')) {
+  for (const error of compilar(`${lineas.join('\n')}\n`, 'lib', cuenta)) {
     const cual = empiezan.findLastIndex((empieza) => empieza < error.linea);
     errores[cual]?.push({ ...error, linea: error.linea - (empiezan[cual] ?? 0) });
   }

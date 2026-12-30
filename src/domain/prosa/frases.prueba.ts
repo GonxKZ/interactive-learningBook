@@ -39,6 +39,57 @@ describe('frases', () => {
     ]);
   });
 
+  it('una letra es una inicial si detrás va un apellido, y si no es el final de la frase', () => {
+    expect(textos('Lo cuentan P. J. Plauger y C. Lattner. Brian W. Kernighan también.')).toEqual([
+      'Lo cuentan P. J. Plauger y C. Lattner.',
+      'Brian W. Kernighan también.',
+    ]);
+    expect(
+      textos('Está escrito en C. Los otros dos van de camino. Va de A a B. ¿Y luego? Es la C. 3 más.'),
+    ).toEqual([
+      'Está escrito en C.',
+      'Los otros dos van de camino.',
+      'Va de A a B.',
+      '¿Y luego?',
+      'Es la C.',
+      '3 más.',
+    ]);
+    expect(textos('Se cambia por una H. Perder el otro es peor. Es el K&R. Kernighan lo firma.')).toEqual([
+      'Se cambia por una H.',
+      'Perder el otro es peor.',
+      'Es el K&R.',
+      'Kernighan lo firma.',
+    ]);
+  });
+
+  it('una frase puede empezar por lo que va tapado, que es un código o una cita', () => {
+    const original =
+      'Falla en la primera. malloc devuelve cero. «No queda» pone. free no. Fin de C. main acaba. x';
+    const tapado = original.replaceAll(/malloc|«No queda»|free|main|x$/gu, (codigo) =>
+      ' '.repeat(codigo.length),
+    );
+    expect(frases(tapado, original).map(({ inicio, fin }) => original.slice(inicio, fin))).toEqual([
+      'Falla en la primera.',
+      'malloc devuelve cero.',
+      '«No queda» pone.',
+      'free no.',
+      'Fin de C.',
+      'main acaba.',
+    ]);
+    expect(frases('      ', 'codigo')).toEqual([]);
+  });
+
+  it('una cita que va entera entre dos frases no es el principio de la segunda', () => {
+    const original = '«Aquí sí.» Lo dijo ayer. «No lo sé.» Y se fue. «Ya.» ¿Y luego? «Tal vez» dijo.';
+    const tapado = original.replaceAll(/«[^»]*»/gu, (cita) => ' '.repeat(cita.length));
+    expect(frases(tapado, original).map(({ inicio, fin }) => original.slice(inicio, fin))).toEqual([
+      'Lo dijo ayer.',
+      'Y se fue.',
+      '¿Y luego?',
+      '«Tal vez» dijo.',
+    ]);
+  });
+
   it('no corta si después del punto sigue una minúscula', () => {
     expect(textos('Usa p. ej. el método, etc. y sigue. Fin')).toEqual([
       'Usa p. ej. el método, etc. y sigue.',

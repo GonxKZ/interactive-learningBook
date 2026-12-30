@@ -20,14 +20,25 @@ const montadas = Object.entries(montajes).map(([ruta, modulo]) => ({
 }));
 
 /**
- * Los recorridos en los que no se mueve nada, uno a uno. Un programa no puede saber si el motivo que da la lámina es
- * bueno, así que quien añada otro tiene que escribirlo también aquí, donde se ve al revisar.
+ * Los recorridos en los que no se mueve nada, y los pasos sueltos, uno a uno. Un programa no puede saber si el motivo que da
+ * la lámina es bueno, así que quien añada otro tiene que escribirlo también aquí, donde se ve al revisar.
  */
 const SIN_CAMBIO = [
-  'lam-celda-dram/comparar',
   'lam-mesh-dos-paginas-en-una/leer-a-leo',
   'lam-organizacion-de-la-dram/bajar',
+  'lam-organizacion-de-la-dram/leer-con-el-banco-cerrado/6',
   'lam-que-ve-cada-detector/los-que-pasan',
+];
+/** Las piezas en las que encenderse cuenta como que ocurra algo, porque su luz es el dato. Constan por lo mismo. */
+const LA_LUZ_ES = [
+  'lam-celda-dram/accesos',
+  'lam-celda-dram/linea-de-palabra',
+  'lam-organizacion-de-la-dram/amplificador',
+  'lam-organizacion-de-la-dram/bufer-de-fila',
+  'lam-organizacion-de-la-dram/canal/datos',
+  'lam-organizacion-de-la-dram/descodificador-de-columnas',
+  'lam-organizacion-de-la-dram/linea-de-bit',
+  'lam-organizacion-de-la-dram/patas-de-datos',
 ];
 
 describe('todas las láminas montadas cumplen su contrato', () => {
@@ -36,12 +47,12 @@ describe('todas las láminas montadas cumplen su contrato', () => {
     expect(defectosDelMontaje(modulo, lamina?.recorridos ?? [])).toEqual([]);
   });
 
-  test('ninguna calla un recorrido sin que conste aquí', () => {
-    const callados = montadas.flatMap(({ id, modulo: { SIN_CAMBIO: motivos } }) =>
-      typeof motivos === 'object' && motivos !== null
-        ? Object.keys(motivos).map((recorrido) => `${id}/${recorrido}`)
-        : [],
-    );
-    expect(callados).toEqual(SIN_CAMBIO);
+  test('ninguna calla un paso, ni toma la luz por un dato, sin que conste aquí', () => {
+    const lasDe = (tabla: 'SIN_CAMBIO' | 'LA_LUZ_ES'): readonly string[] =>
+      montadas
+        .flatMap(({ id, modulo }) => Object.keys(modulo[tabla] ?? {}).map((uno) => `${id}/${uno}`))
+        .toSorted();
+    expect(lasDe('SIN_CAMBIO')).toEqual(SIN_CAMBIO);
+    expect(lasDe('LA_LUZ_ES')).toEqual(LA_LUZ_ES);
   });
 });

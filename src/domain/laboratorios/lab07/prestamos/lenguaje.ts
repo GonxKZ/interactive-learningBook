@@ -96,7 +96,10 @@ export type Sentencia = { readonly linea: number } & (
 
 export interface Bloque {
   readonly sentencias: readonly Sentencia[];
-  /** La expresión final sin punto y coma: el valor del bloque. Solo se admite en el cuerpo de una función. */
+  /**
+   * La expresión final sin punto y coma: el valor del bloque. Solo se admite en el cuerpo de una función y en las ramas
+   * del `if` con el que acaba.
+   */
   readonly valor: Expresion | null;
   /** Línea de la llave que lo cierra. */
   readonly cierra: number;
@@ -108,9 +111,26 @@ export interface Parametro {
   readonly tipo: TipoEscrito;
 }
 
+/** ¿Da un valor esta sentencia? Solo lo hace un `if` con una expresión sin punto y coma al final de sus ramas. */
+export const daValor = (sentencia: Sentencia): boolean =>
+  sentencia.clase === 'si' &&
+  (acabaEnValor(sentencia.entonces) || (sentencia.siNo !== null && acabaEnValor(sentencia.siNo)));
+export const acabaEnValor = ({ sentencias, valor }: Bloque): boolean => {
+  const ultima = sentencias.at(-1);
+  return valor !== null || (ultima !== undefined && daValor(ultima));
+};
+
+/** `'b: 'a`, que se lee «`'b` dura por lo menos lo que `'a`». */
+export interface Cota {
+  readonly mayor: NombreDeRegion;
+  readonly menor: NombreDeRegion;
+}
+
 export interface Funcion {
   readonly nombre: string;
   readonly regiones: readonly NombreDeRegion[];
+  /** Las que se escriben al declarar los tiempos de vida. Solo está si hay alguna. */
+  readonly cotas?: readonly Cota[];
   readonly parametros: readonly Parametro[];
   readonly devuelve: TipoEscrito;
   readonly cuerpo: Bloque;

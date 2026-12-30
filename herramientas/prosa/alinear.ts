@@ -49,3 +49,9 @@ export function alinear(visible: string, fuente: string, desde: number): TramoVi
   }
   return tramos;
 }
+
+/** Dónde está en el archivo cada carácter del texto. */
+export const sitiosDe = (visible: string, fuente: string, desde: number): number[] =>
+  alinear(visible, fuente, desde).flatMap(({ texto, inicio }) =>
+    Array.from({ length: texto.length }, (_, indice) => inicio + indice),
+  );

@@ -51,7 +51,11 @@ Al buscador le basta con el número. Si lo que quieres es enseñar los cambios, 
 
 Dibuja una flecha desde cada casilla hasta las que la necesitan. De cada una salen tres, hacia abajo, hacia la derecha y en diagonal. Ahora pon en cada flecha lo que cuesta. Quitar y poner valen 1, y la diagonal vale 1 si las letras son distintas y 0 si son la misma. La distancia de edición es el camino más corto desde la esquina de arriba hasta la de abajo <F id="dpv-2006-ch06" en="«The underlying dag», p. 9" />.
 
+El programa ha escrito una lista de tres cambios, y ese es un camino. ¿Habrá otro que también cueste 3? Búscalo en la lámina antes de seguir leyendo.
+
 <Lamina id="lam-dag-de-subproblemas" recorrido="el-mas-corto" />
+
+Hay otro, que cambia la ce por una erre y pone después la pe. Los dos se juntan en la casilla de «mac» y «carp», donde sale un 3 tanto si se llega desde la izquierda como si se llega en diagonal. De una esquina a la otra se puede ir por 19 825 caminos, y para saber que ninguno baja de 3 no se ha recorrido entero ni uno.
 
 Ninguna flecha vuelve hacia atrás, y no podría. Si una casilla necesitara a otra y esa otra, dando un rodeo, a la primera, no habría manera de calcular ninguna de las dos. Un <T id="grafo">grafo</T> con flechas y sin vueltas se llama DAG, por *directed acyclic graph*, y siempre se puede poner en fila de manera que todas las flechas vayan en el mismo sentido. En <C id="grafos" /> vimos que esa fila se llama <T id="orden-topologico">orden topológico</T>. Rellenar por filas es uno. Por columnas también vale, y más adelante habrá uno que le gusta mucho más al procesador.
 

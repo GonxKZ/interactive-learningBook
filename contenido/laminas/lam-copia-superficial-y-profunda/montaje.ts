@@ -1,245 +1,282 @@
 /**
- * La misma escena dos veces, una al lado de otra. Delante están los dos objetos, con sus 16 bytes, y detrás las alturas:
- * tres columnas que miden lo que dicen. A la izquierda los dos hilos acaban en el mismo trozo. A la derecha cada objeto
- * tiene el suyo, y la columna que crece solo crece en uno.
+ * La misma escena dos veces, una al lado de otra y con la misma planta. Delante están las estelas, con sus 16 bytes, y
+ * detrás de cada una, el trozo de memoria que le corresponde, con tres columnas que miden lo que dicen. A la izquierda, detrás
+ * de la copia no hay nada, y su hilo cruza hasta el trozo de la otra. A la derecha cada una tiene el suyo.
  *
- * El 99 no cabe a escala, y su columna va cortada. Al devolver un trozo se llevan las columnas y queda la bandeja, así que
- * el hilo de quien todavía tiene la dirección acaba donde ya no hay nada.
+ * El 99 no cabe a escala, y su columna va cortada. Al devolver un trozo, glibc escribe en los 16 primeros bytes, así que las
+ * dos primeras columnas se van y la tercera se queda donde estaba.
  */
-import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
+import { caja, cartela, conCamara, flecha, letra } from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { REPOSO } from './casos.ts';
+import type { Escena, Estado, Mitad, Numero, Objeto, Trozo } from './casos.ts';
 
-type Copia = 'superficial' | 'profunda';
-type Quien = 'real' | 'prueba';
+export { estadoDelPaso, REPOSO } from './casos.ts';
 
-interface Escena {
-  readonly prueba: 'no' | 'viva' | 'muerta';
-  readonly corregida: boolean;
-  /** Cuántas veces se ha devuelto el trozo en el que escribe `prueba`. */
-  readonly devuelto: 0 | 1 | 2;
-}
-
-export interface Estado extends Readonly<Record<Copia, Escena>> {
-  readonly luz: readonly string[];
-}
-
-const SOLA: Escena = { prueba: 'no', corregida: false, devuelto: 0 };
-const COPIADA: Escena = { ...SOLA, prueba: 'viva' };
-const CORREGIDA: Escena = { ...COPIADA, corregida: true };
-const SIN_PRUEBA: Escena = { prueba: 'muerta', corregida: true, devuelto: 1 };
-
-export const REPOSO: Estado = { superficial: CORREGIDA, profunda: CORREGIDA, luz: [] };
-
-export const estadoDelPaso = pasosDe<Estado>({
-  'probar-con-la-del-compilador': [
-    { ...REPOSO, superficial: SOLA, luz: ['superficial/real'] },
-    { ...REPOSO, superficial: COPIADA, luz: ['superficial/prueba/y'] },
-    { ...REPOSO, superficial: CORREGIDA, luz: ['superficial/alturas/ultima'] },
-    { ...REPOSO, superficial: SIN_PRUEBA, luz: ['superficial/alturas'] },
-    { ...REPOSO, superficial: { ...SIN_PRUEBA, devuelto: 2 }, luz: ['superficial/real/y'] },
-  ],
-  'probar-con-una-de-verdad': [
-    { ...REPOSO, profunda: SOLA, luz: ['profunda/real/alturas'] },
-    { ...REPOSO, profunda: COPIADA, luz: ['profunda/prueba/alturas'] },
-    { ...REPOSO, profunda: CORREGIDA, luz: ['profunda/prueba/alturas/ultima'] },
-    { ...REPOSO, profunda: SIN_PRUEBA, luz: ['profunda/prueba'] },
-    { ...REPOSO, profunda: SIN_PRUEBA, luz: ['profunda/real'] },
-  ],
-}) satisfies EstadoDelPaso<Estado>;
-
-/** Lo que mide una unidad de altura. El 99 mediría 36, y se corta. */
+/** Lo que mide una unidad de altura. */
 const POR_UNIDAD = 0.36;
-const ALTURAS = [
-  { texto: '10', alto: 10 * POR_UNIDAD },
-  { texto: '9,5', alto: 9.5 * POR_UNIDAD },
-  { texto: '8,1', alto: 8.1 * POR_UNIDAD },
-] as const;
-const ULTIMA = ALTURAS.length - 1;
+/** Lo que pasa de aquí se corta. */
+const CABE = 12;
 
 const CELDA = 4.4;
 const OBJETO = 2 * CELDA + 0.6;
-const SEPARADOS = OBJETO + 1;
+const PASO = OBJETO + 1;
 const COLUMNA = 2.95;
 const SUELO = 0.5;
-const Z = { trozo: -4.8, objeto: 3, nombre: 7.3 } as const;
-const CENTRO: Readonly<Record<Copia, number>> = { superficial: -11.3, profunda: 11.3 };
-const TITULO: Readonly<Record<Copia, string>> = {
-  superficial: 'copia del compilador',
-  profunda: 'copia de verdad',
-};
+const BANDEJA = 0.4;
+const ENCIMA = SUELO + BANDEJA;
+const Z = { trozo: -4.8, objeto: 3, clase: 7.1, linea: 8.9 } as const;
+/** Desde detrás de los trozos hasta delante de la línea de código. */
+const MESA = { desde: -7.9, hasta: 10 } as const;
 
-const enX = (copia: Copia, quien: Quien): number =>
-  CENTRO[copia] + (quien === 'real' ? -SEPARADOS / 2 : SEPARADOS / 2);
-/** El único trozo de la copia superficial está entre los dos objetos. */
-const delTrozo = (copia: Copia, quien: Quien): number =>
-  copia === 'superficial' ? CENTRO.superficial : enX(copia, quien);
+const CENTRO: Readonly<Record<Mitad, number>> = { superficial: -11.3, profunda: 11.3 };
+const MITADES = ['superficial', 'profunda'] as const satisfies readonly Mitad[];
 
-const enciende = ({ luz }: Estado, pieza: string): number => (luz.includes(pieza) ? 1 : 0);
+/** Los sitios de cada mitad, de izquierda a derecha. El trozo 1 está detrás del primero, y así los tres. */
+type Quien = 'real' | 'otro' | 'tercero';
+const PUESTO: Readonly<Record<Quien, Numero>> = { real: 1, otro: 2, tercero: 3 };
+const enX = (mitad: Mitad, puesto: Numero): number => CENTRO[mitad] + (puesto - 1.5) * PASO;
 
-const OBJETOS: Mas = { aparte: [0, 1.6, 0.4], turno: 0.3 };
-const TROZOS: Mas = { aparte: [0, 1.6, -2.6], turno: 0.3 };
+const enciende = ({ luz }: Estado, ...claves: readonly string[]): number =>
+  claves.some((una) => luz.includes(una)) ? 1 : 0;
+
+const DELANTE: Mas = { aparte: [0, 1.6, 0.4], turno: 0.3 };
+const DETRAS: Mas = { aparte: [0, 1.6, -2.6], turno: 0.3 };
+
+const estelasDe = ({ real, otro, tercero }: Escena): readonly (readonly [Quien, Objeto])[] => [
+  ['real', real],
+  ...(otro === undefined ? [] : [['otro', otro] as const]),
+  ...(tercero === undefined ? [] : [['tercero', tercero] as const]),
+];
+/** De quién es la dirección que guarda cada estela viva. */
+const guardadas = (escena: Escena): readonly (Numero | undefined)[] =>
+  estelasDe(escena).map(([, { y }]) => y);
 
 /** Una estela: cuántas alturas hay y dónde está la primera. */
-function objeto(copia: Copia, quien: Quien, estado: Estado): readonly Solido[] {
-  const { prueba } = estado[copia];
-  if (quien === 'prueba' && prueba === 'no') return [];
-  const id = `${copia}/${quien}`;
-  const vivo = quien === 'real' || prueba === 'viva';
-  const x = enX(copia, quien);
-  const luz = enciende(estado, id);
-  const direccion = copia === 'profunda' && quien === 'prueba' ? '…2d0' : '…2b0';
-  // De las dos copias, solo la primera tiene explicados sus miembros por separado.
-  const deN = copia === 'superficial' && quien === 'real' ? `${id}/n` : id;
-  const deY = copia === 'superficial' ? `${id}/y` : id;
+function estela(mitad: Mitad, quien: Quien, uno: Objeto, estado: Estado): readonly Solido[] {
+  const { nombre, tambien, n, y, es } = uno;
+  const id = `${mitad}/${nombre}`;
+  const pieza = `${mitad}/${quien === 'real' ? 'real' : 'prueba'}`;
+  const luz = enciende(estado, quien === 'tercero' ? id : pieza);
+  const x = enX(mitad, PUESTO[quien]);
+  if (es === 'muerto')
+    return [
+      caja(`${id}/bandeja`, pieza, [x, SUELO, Z.objeto], [OBJETO, BANDEJA, 5.4], 'carton', {
+        tono: -0.6,
+        luz: luz * 0.5,
+        impresos: [letra(nombre, 1.4)],
+        ...DELANTE,
+      }),
+    ];
+  // A la izquierda están explicados aparte los miembros de `real` y la dirección de la copia.
+  const deN = mitad === 'superficial' && quien === 'real' ? `${pieza}/n` : pieza;
+  const deY = mitad === 'superficial' ? `${pieza}/y` : pieza;
+  const alto = es === 'a medias' ? 0.4 : 0.8;
   const miembro = (
-    nombre: string,
-    pieza: string,
-    lado: -1 | 1,
+    suya: string,
+    cual: string,
+    [corre, ancho]: readonly [number, number],
     valor: string,
-    suya: number,
-  ): readonly Solido[] => [
-    caja(
-      `${id}/${nombre}`,
-      pieza,
-      [x + (lado * CELDA) / 2, SUELO + 0.4, Z.objeto - 1.35],
-      [CELDA - 0.12, 0.8, 2.2],
-      'papel',
-      {
-        luz: suya,
-        tono: lado < 0 ? 0.25 : -0.05,
-        impresos: [letra(valor, 1.35)],
-        ...OBJETOS,
-      },
-    ),
-    caja(
-      `${id}/${nombre}/pie`,
-      pieza,
-      [x + (lado * CELDA) / 2, SUELO + 0.4, Z.objeto + 0.45],
-      [CELDA - 0.12, 0.06, 1.3],
-      'papel',
-      {
-        impresos: [letra(nombre, 1.1)],
-        ...OBJETOS,
-      },
-    ),
-  ];
+    cuerpo: number,
+  ): readonly Solido[] => {
+    const encendida = Math.max(luz, enciende(estado, suya));
+    return [
+      caja(`${id}/${cual}`, suya, [x + corre, ENCIMA, Z.objeto - 1.35], [ancho - 0.12, alto, 2.2], 'papel', {
+        luz: encendida,
+        tono: corre < 0 ? 0.25 : -0.05,
+        impresos: valor === '' ? [] : [letra(valor, cuerpo)],
+        ...DELANTE,
+      }),
+      caja(
+        `${id}/${cual}/pie`,
+        suya,
+        [x + corre, ENCIMA, Z.objeto + 0.45],
+        [ancho - 0.12, 0.06, 1.3],
+        'papel',
+        { impresos: [letra(cual, 1.1)], ...DELANTE },
+      ),
+    ];
+  };
+  const [trozo] = y === undefined ? [undefined] : [estado[mitad].trozos[y]];
+  const direccion = es === 'a medias' ? '' : (trozo?.donde ?? 'nulo');
   return [
-    caja(`${id}/bandeja`, id, [x, SUELO, Z.objeto], [OBJETO, 0.4, 5.4], 'carton', {
-      tono: vivo ? 0.2 : -0.6,
-      luz: vivo ? luz : luz * 0.5,
-      impresos: [letra(quien, 1.4, [0, vivo ? 1.95 : 0])],
-      ...OBJETOS,
+    caja(`${id}/bandeja`, pieza, [x, SUELO, Z.objeto], [OBJETO, BANDEJA, 5.4], 'carton', {
+      tono: 0.2,
+      luz,
+      impresos: [letra(nombre, 1.4, [tambien === undefined ? 0 : -2.6, 1.95])],
+      ...DELANTE,
     }),
-    ...(vivo
-      ? [
-          ...miembro('n_', deN, -1, '3', Math.max(luz, enciende(estado, deN))),
-          ...miembro('y_', deY, 1, direccion, Math.max(luz, enciende(estado, deY))),
-        ]
-      : []),
+    ...(es === 'vector'
+      ? miembro(deY, 'y_', [0, 2 * CELDA], 'std::vector', 1.2)
+      : [
+          ...miembro(deN, 'n_', [-CELDA / 2, CELDA], n, n.length > 3 ? 0.75 : 1.35),
+          ...miembro(deY, 'y_', [CELDA / 2, CELDA], direccion, 1.35),
+        ]),
+    // El otro nombre es una chapa pegada en la misma bandeja.
+    ...(tambien === undefined
+      ? []
+      : [
+          caja(`${id}/tambien`, pieza, [x + 2, ENCIMA, Z.objeto + 1.95], [5.2, 0.2, 1.4], 'cobre', {
+            luz,
+            tono: 0.2,
+            impresos: [letra(tambien, 1.2)],
+            ...DELANTE,
+          }),
+        ]),
   ];
 }
 
-/** Las alturas de un trozo, o lo que queda de él cuando se ha devuelto. */
-function trozo(copia: Copia, quien: Quien, estado: Estado): readonly Solido[] {
-  const { prueba, corregida, devuelto } = estado[copia];
-  if (quien === 'prueba' && (copia === 'superficial' || prueba === 'no')) return [];
-  const id = copia === 'superficial' ? 'superficial/alturas' : `profunda/${quien}/alturas`;
-  const esElDePrueba = copia === 'superficial' || quien === 'prueba';
-  const x = delTrozo(copia, quien);
-  const luz = enciende(estado, id);
-  const libre = esElDePrueba && devuelto > 0;
-  const ultima = esElDePrueba ? `${id}/ultima` : id;
-  const enLaUltima = Math.max(luz, enciende(estado, ultima));
-  const columna = (i: number, y: number, alto: number, texto: string | null, cual = ''): Solido => ({
-    id: `${id}/${String(i)}${cual}`,
-    pieza: i === ULTIMA ? ultima : id,
+/** Lo que ocupa, tal como se le pidió a \`new\`. */
+const bytesDe = (alturas: Trozo['alturas']): string =>
+  alturas === 'un millón' ? '8 MB' : `${String(8 * alturas.length)} bytes`;
+
+/** Un millón de alturas no caben, ni a escala ni contadas. Se plantan unas pocas, finas y apretadas. */
+const bosque = (id: string, pieza: string, x: number, luz: number): Solido => {
+  const [cuantas, paso] = [[22, 1, 7], 0.4] as const;
+  const hastaElCentro = (eje: 0 | 2): number => ((cuantas[eje] - 1) / 2) * paso;
+  return {
+    id,
+    pieza,
     forma: 'cilindro',
-    en: [x + (i - 1) * COLUMNA, y, Z.trozo - 0.6],
-    mide: [COLUMNA - 0.2, alto, COLUMNA - 0.2],
+    en: [x - hastaElCentro(0), ENCIMA, Z.trozo - 0.6 - hastaElCentro(2)],
+    mide: [0.28, 2.4, 0.28],
+    copias: { cuantas, paso: [paso, 0, paso] },
     material: 'resina',
-    luz: i === ULTIMA ? enLaUltima : luz,
-    impresos: texto === null ? [] : [letra(texto, 1.5, [0, 0], { letra: 'interfaz' })],
-    ...TROZOS,
-  });
-  const base = SUELO + 0.4;
+    luz,
+    ...DETRAS,
+  };
+};
+
+/** Un trozo de memoria: su bandeja, con la dirección en la que empieza, y las alturas que queden en él. */
+function trozo(mitad: Mitad, cual: Numero, que: Trozo, estado: Estado): readonly Solido[] {
+  const escena = estado[mitad];
+  const { donde, alturas, devuelto } = que;
+  const id = `${mitad}/trozo/${String(cual)}`;
+  const pieza =
+    mitad === 'superficial'
+      ? 'superficial/alturas'
+      : cual === 1
+        ? 'profunda/real/alturas'
+        : 'profunda/prueba/alturas';
+  const luz = enciende(estado, pieza, id);
+  const x = enX(mitad, cual);
+  // La altura que se corrige es la tercera del trozo que tiene la copia.
+  const seCorrige = cual === (escena.otro?.y ?? 1) && (mitad === 'superficial' || cual !== 1);
+  const como = devuelto > 0 ? 'devuelto' : guardadas(escena).includes(cual) ? bytesDe(alturas) : 'perdido';
+  const columna = (i: number, y: number, alto: number, texto: string | null, resto = ''): Solido => {
+    const suya = i === 2 && seCorrige ? `${pieza}/ultima` : pieza;
+    return {
+      id: `${id}/${String(i)}${resto}`,
+      pieza: suya,
+      forma: 'cilindro',
+      en: [x + (i - 1) * COLUMNA, y, Z.trozo - 0.6],
+      mide: [COLUMNA - 0.2, alto, COLUMNA - 0.2],
+      material: 'resina',
+      luz: Math.max(luz, enciende(estado, suya)),
+      impresos: texto === null ? [] : [letra(texto, 1.5, [0, 0], { letra: 'interfaz' })],
+      ...DETRAS,
+    };
+  };
   return [
-    caja(`${id}/bandeja`, id, [x, SUELO, Z.trozo], [OBJETO, 0.4, 5], 'carton', {
-      tono: libre ? -0.75 : -0.3,
-      luz: libre ? luz * 0.6 : luz,
-      impresos: [
-        libre
-          ? letra(devuelto === 2 ? 'devuelto otra vez' : 'devuelto', 1.25, [0, 0], { letra: 'interfaz' })
-          : letra('24 bytes', 1.3, [1.7, 1.7], { letra: 'interfaz' }),
-      ],
-      ...TROZOS,
+    caja(`${id}/bandeja`, pieza, [x, SUELO, Z.trozo], [OBJETO, BANDEJA, 5], 'carton', {
+      tono: devuelto > 0 ? -0.75 : -0.3,
+      luz: devuelto > 0 ? luz * 0.6 : luz,
+      impresos: [letra(donde, 1.1, [-2.95, 1.55]), letra(como, 1.1, [1.6, 1.55], { letra: 'interfaz' })],
+      ...DETRAS,
     }),
-    ...(libre
-      ? []
-      : ALTURAS.flatMap(({ texto, alto }, i) =>
-          i === ULTIMA && esElDePrueba && corregida
-            ? [columna(i, base, 4.6, null), columna(i, base + 4.95, 1, '99', '/encima')]
-            : [columna(i, base, alto, texto)],
-        )),
+    ...(alturas === 'un millón'
+      ? [bosque(`${id}/muchas`, pieza, x, luz)]
+      : [
+          ...(alturas.includes(null)
+            ? [
+                caja(
+                  `${id}/glibc`,
+                  pieza,
+                  [x - COLUMNA / 2, ENCIMA, Z.trozo - 0.6],
+                  [2 * COLUMNA - 0.2, 0.3, COLUMNA - 0.2],
+                  'aluminio',
+                  { luz: luz * 0.6, tono: 0.2, impresos: [letra('glibc', 1.4)], ...DETRAS },
+                ),
+              ]
+            : []),
+          ...alturas.flatMap((una, i) => {
+            if (una === null) return [];
+            const mide = Number(una.replace(',', '.'));
+            return mide > CABE
+              ? [columna(i, ENCIMA, 4.6, null), columna(i, ENCIMA + 4.95, 1, una, '/encima')]
+              : [columna(i, ENCIMA, mide * POR_UNIDAD, una)];
+          }),
+        ]),
   ];
 }
 
 /** El hilo va de `y_` a la primera altura. Cuando el trozo se ha devuelto, el hilo no lo sabe. */
-function hilo(copia: Copia, quien: Quien, estado: Estado): readonly Solido[] {
-  const { prueba } = estado[copia];
-  if (quien === 'prueba' && prueba !== 'viva') return [];
-  const id = `${copia}/${quien}`;
-  const pieza = copia === 'superficial' ? `${id}/y` : id;
-  const desde: V3 = [enX(copia, quien) + CELDA / 2, SUELO + 1.2, Z.objeto - 2.2];
-  const hasta: V3 = [
-    delTrozo(copia, quien) - COLUMNA + (copia === 'superficial' && quien === 'prueba' ? 0.5 : -0.5),
-    SUELO + 0.3,
-    Z.trozo + 2.6,
-  ];
+function hilo(mitad: Mitad, quien: Quien, { nombre, y }: Objeto, estado: Estado): readonly Solido[] {
+  if (y === undefined) return [];
+  const suya = `${mitad}/${quien === 'real' ? 'real' : 'prueba'}`;
+  const pieza = mitad === 'superficial' ? `${suya}/y` : suya;
+  const desde: V3 = [enX(mitad, PUESTO[quien]) + CELDA / 2, SUELO + 1.2, Z.objeto - 2.2];
+  // Donde acaban dos, cada uno se para a un lado.
+  const alLado = quien === 'real' ? -0.5 : 0.5;
+  const hasta: V3 = [enX(mitad, y) - COLUMNA + alLado, SUELO + 0.2, Z.trozo + 2.78];
   return flecha(
-    `${id}/hilo`,
+    `${mitad}/hilo/${nombre}/${String(y)}`,
     pieza,
     desde,
     hasta,
     { arco: 0.2, radio: 0.1 },
-    {
-      luz: enciende(estado, pieza),
-      ...OBJETOS,
-    },
+    { luz: enciende(estado, pieza, quien === 'tercero' ? `${mitad}/${nombre}` : suya), ...DELANTE },
   );
 }
 
-function escena(copia: Copia, estado: Estado): readonly Solido[] {
+/** Dónde sale cada aviso: detrás del trozo, en el sitio de la copia o en el del trozo que no se ha podido pedir. */
+const SITIO_DEL_AVISO: Readonly<Record<string, readonly [donde: V3, alza: number]>> = {
+  'superficial/real/y': [[enX('superficial', 1), 0, MESA.desde - 2], 3],
+  'superficial/prueba': [[enX('superficial', 2), SUELO, Z.objeto + 0.4], 0.3],
+  'profunda/prueba/alturas': [[enX('profunda', 2), SUELO, Z.trozo + 0.6], 0.6],
+};
+
+function aviso({ aviso: que }: Escena, estado: Estado): readonly Solido[] {
+  if (que === undefined) return [];
+  const [donde, alza] = SITIO_DEL_AVISO[que.pieza] ?? [[0, 0, 0], 0];
+  return cartela(
+    `aviso/${que.pieza}`,
+    que.pieza,
+    donde,
+    { renglones: que.renglones, cuerpo: 1.15, alza },
+    { luz: 0.8 * enciende(estado, que.pieza), ...DETRAS },
+  );
+}
+
+function mitad(cual: Mitad, estado: Estado): readonly Solido[] {
+  const escena = estado[cual];
+  // La función que recibe un parámetro más necesita más mesa, y el letrero no se mueve por eso.
+  const demas = escena.tercero === undefined ? 0 : PASO;
+  const fondo = MESA.hasta - MESA.desde;
+  const [enXdelLetrero, enZ] = [-demas / 2, (MESA.hasta + MESA.desde) / 2];
   return [
-    caja(copia, copia, [CENTRO[copia], 0, 0.3], [2 * OBJETO + 2, SUELO, 16.4], 'carton', {
+    caja(cual, cual, [CENTRO[cual] + demas / 2, 0, enZ], [2 * PASO + demas, SUELO, fondo], 'carton', {
       tono: -0.15,
-      luz: enciende(estado, copia),
-      impresos: [letra(TITULO[copia], 1.4, [0, Z.nombre - 0.3], { letra: 'interfaz' })],
+      luz: enciende(estado, cual),
+      impresos: [
+        letra(escena.clase, 1.4, [enXdelLetrero, Z.clase - enZ], { letra: 'interfaz' }),
+        letra(escena.linea, escena.linea.length > 26 ? 1 : 1.2, [enXdelLetrero, Z.linea - enZ]),
+      ],
     }),
-    ...(['real', 'prueba'] as const).flatMap((quien) => [
-      ...objeto(copia, quien, estado),
-      ...trozo(copia, quien, estado),
-      ...hilo(copia, quien, estado),
+    ...estelasDe(escena).flatMap(([quien, uno]) => [
+      ...estela(cual, quien, uno, estado),
+      ...hilo(cual, quien, uno, estado),
     ]),
-    ...(estado[copia].devuelto === 2
-      ? [
-          tarjeta(
-            'aborta',
-            'superficial/real/y',
-            [CENTRO[copia], SUELO + 3.2, Z.trozo - 1.4],
-            { renglones: ['double free detected', 'in tcache 2'], cuerpo: 1.15, grosor: 0.35 },
-            { luz: 0.6, giro: [35, 0, 0] },
-          ),
-        ]
-      : []),
+    ...([1, 2, 3] as const).flatMap((numero) => {
+      const suyo = escena.trozos[numero];
+      return suyo === undefined ? [] : trozo(cual, numero, suyo, estado);
+    }),
+    ...aviso(escena, estado),
   ];
 }
 
-const solidosDe = (estado: Estado): readonly Solido[] => [
-  ...escena('superficial', estado),
-  ...escena('profunda', estado),
-];
+const solidosDe = (estado: Estado): readonly Solido[] => MITADES.flatMap((cual) => mitad(cual, estado));
 
 const { metros, pose } = conCamara(solidosDe(REPOSO), { grados: -8, altura: 44 });
 

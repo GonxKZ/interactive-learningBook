@@ -1,6 +1,7 @@
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
+const BUENOS = '08-paper-2017-stroustrup-p0557r1-good-concepts';
 
 const lamina: Lamina = {
   id: 'lam-forma-normal',
@@ -14,6 +15,7 @@ const lamina: Lamina = {
     { recurso: CPP23, lugar: '§13.5.2' },
     { recurso: CPP23, lugar: '§13.5.4' },
     { recurso: CPP23, lugar: '§13.5.5' },
+    { recurso: BUENOS, lugar: '§6' },
   ],
   piezas: [
     {

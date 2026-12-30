@@ -169,7 +169,6 @@ const SIN_CONTAR = [
   'lam-fenwick-por-bits',
   'lam-fila-de-bytes',
   'lam-filtro-de-bloom',
-  'lam-forma-normal',
   'lam-formato-glb',
   'lam-fuerza-de-las-referencias',
   'lam-funcion-de-fallo',

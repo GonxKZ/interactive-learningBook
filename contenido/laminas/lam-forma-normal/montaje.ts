@@ -160,7 +160,7 @@ const DE_CORTO_Z = {
 const TABLA_Z = { cabecera: -2.4, renglones: [0.55, 4.4], fondo: 3.7 } as const;
 const DE_LA_OTRA_Z = { detras: 6.7, delante: 12.6, tira: 7.7, fichas: 10.65 } as const;
 /** El carril de la izquierda de la tabla, donde va la «o» que une los renglones. */
-const CARRIL = 1.8;
+const CARRIL = 2;
 const PANTALLA = { izquierda: 32.6, ancho: 10.3 } as const;
 /** Dónde está cada función en su calle, y dónde se para la llamada. */
 const EN_LA_CALLE = {
@@ -577,7 +577,7 @@ const nexo = (id: string, pieza: string, en: V3, dice: 'y' | 'o', luz: number): 
     id,
     pieza,
     en,
-    { mide: [NEXO, NEXO], renglones: [palabras(dice)], grosor: 0.3 },
+    { mide: [NEXO, NEXO], renglones: [palabras(dice)], grosor: 0.1 },
     { ...DE_LOS_RENGLONES, luz },
   );
 

@@ -268,22 +268,20 @@ En `jg` no va escrito ningún número, solo el sitio al que hay que ir. Contesta
 
 <Lamina id="lam-banderas-y-saltos" />
 
-Es un −1 porque `jg` lo trata como tal, y a esas alturas la resta ya está hecha. Con un `ja` habría sido un 255. Prueba ahora con una función que no elige ningún camino, solo contesta con un 1 o con un 0.
-
-<Predice id="donde-va-el-cero" pregunta="GCC traduce `return a > b;`, con dos `int`, por tres instrucciones y un `ret`. `cmpl` compara, `setg` escribe un 1 o un 0 en `al`, que es solo el último byte de `eax`, y `xorl %eax, %eax` pone a cero los cuatro. ¿En qué orden van?">
+<Predice id="donde-va-el-cero" pregunta="Para `return a > b;`, con dos `int`, GCC no escribe ningún salto. Pone tres instrucciones y un `ret`: `cmpl`, que compara; `setg`, que deja un 1 o un 0 en `al`, el último byte de `eax`, y `xorl %eax, %eax`, que pone a cero los cuatro. ¿En qué orden van las tres?">
   <Opcion>`cmpl`, `xorl` y `setg`</Opcion>
   <Opcion>`cmpl`, `setg` y `xorl`</Opcion>
   <Opcion correcta>`xorl`, `cmpl` y `setg`</Opcion>
   <Respuesta>
 
-El `xorl` va el primero. Entre las otras dos pisaría las banderas, como en la lámina, y detrás de `setg` borraría la respuesta.
+El `xorl` va el primero. Entre las otras dos pisaría las banderas, como en el recorrido «Una instrucción en medio» de la lámina, y detrás de `setg` borraría la respuesta.
 
 <Salida ejemplo="leer-ensamblador/el-cero-delante" paso="gcc" />
 
   </Respuesta>
 </Predice>
 
-En los listados que quedan hay también saltos sin ningún `cmp` cerca. Son como el del bucle de la lámina que cuenta hacia atrás, porque la instrucción de antes, que suele ser un `decq`, ya ha dejado puestas las banderas que hacen falta.
+En los listados que quedan hay también saltos sin ningún `cmp` cerca. Se fían de las banderas que ha dejado una cuenta, como el `decq` que resta una vuelta, y en la lámina hay un bucle que acaba así.
 
 ## En Arm hay que pedirlo y en RISC-V no las hay
 
@@ -293,7 +291,7 @@ Aquí están las dos versiones de `mayor`, con signo y sin él. En C solo cambia
 
 <Codigo ejemplo="leer-ensamblador/con-y-sin-signo" archivo="dos.c" />
 
-En x86-64 la diferencia es una letra, `cmovg` o `cmova`:
+En x86-64 la diferencia es una letra, `cmovg` o `cmova`. Hasta llegar a ella no hay nada en el programa que diga si los números llevan signo:
 
 <Salida ejemplo="leer-ensamblador/con-y-sin-signo" paso="x86-64" />
 

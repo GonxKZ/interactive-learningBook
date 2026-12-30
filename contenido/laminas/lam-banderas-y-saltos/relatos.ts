@@ -36,13 +36,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un 0 puesto a destiempo',
         parrafos: [
-          'Entre la comparación y el salto cabe otra instrucción, siempre que no toque las banderas. [`movl $0, %eax` y `xorl %eax, %eax`](caso:una-en-medio) dejan el mismo 0, pero la segunda lo saca de una cuenta, y al hacerla borra lo que esperaba el salto. Los compiladores prefieren el `xorl`, que ocupa dos bytes y no cinco, y para poder usarlo lo ponen delante de la comparación.',
+          'Entre la comparación y el salto cabe otra instrucción, siempre que no toque las banderas. [`movl $0, %eax` y `xorl %eax, %eax`](caso:una-en-medio) dejan el mismo 0, pero la segunda lo saca de una cuenta, y al hacerla borra lo que esperaba el salto. Los compiladores prefieren el `xorl`, que ocupa dos bytes y no cinco, y tienen que andarse con ojo al colocarlo.',
         ],
       },
       {
         titulo: 'Un compilador no saltaría',
         parrafos: [
-          'Este programa está escrito a mano para que haya un salto que mirar. De `return a > b;`, GCC y Clang sacan un `xorl`, la misma comparación y un `setg`, que mira lo mismo que `jg` y en vez de saltar escribe un 1 o un 0 en un byte. Saltar hace falta cuando los dos caminos hacen cosas distintas, como llamar a una función o no llamarla.',
+          'Este programa está escrito a mano para que haya un salto que mirar. De `return a > b;`, GCC y Clang sacan la misma comparación y un `setg`, que mira lo mismo que `jg` y en vez de saltar escribe un 1 o un 0 en un byte. Saltar hace falta cuando los dos caminos hacen cosas distintas, como llamar a una función o no llamarla.',
         ],
       },
     ],

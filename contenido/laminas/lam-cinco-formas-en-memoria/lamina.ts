@@ -6,7 +6,7 @@ const lamina: Lamina = {
   pregunta: '¿Dónde está lo que hace falta para moverlo?',
   omite: [
     'Los tamaños son los de los programas de esta página con GCC 15 en una máquina de 64 bits.',
-    'De los tres primeros moldes se dibuja uno solo. El objeto siguiente puede estar en cualquier parte, y la fila siguiente va justo detrás.',
+    'De las tres primeras formas se dibuja una partícula sola. El objeto siguiente puede estar en cualquier parte, y la fila siguiente va justo detrás.',
     'De cada array y de cada columna se ve un trozo, y faltan los que el movimiento no toca.',
     'El vector de punteros de los objetos, con 8 bytes por partícula, no se dibuja.',
     'El bloque «color» son dos números de cuatro bytes, el color y la edad.',

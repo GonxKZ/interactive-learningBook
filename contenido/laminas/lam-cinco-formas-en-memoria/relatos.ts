@@ -17,7 +17,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los 56 bytes de un objeto de la clase `Humo`. Cada partícula se pide por separado al montón, que es la parte de la memoria que se va repartiendo con el programa en marcha, y lo que hay en el vector es una lista de dónde ha caído cada una.',
+          'Los 56 bytes de un objeto de la clase `Humo`. Cada partícula se pide por separado al montón, que es la parte de la memoria que se va repartiendo con el programa en marcha. El programa las tiene todas en un vector, y lo que hay en él es dónde ha caído cada una.',
         ],
       },
       {
@@ -126,7 +126,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las cuentas de un fotograma',
         parrafos: [
-          'Un segundo tiene aquí 128 fotogramas, y en cada uno se hace la parte que le toca. A la velocidad se le suma lo que empujan las vecinas y se le quita la gravedad, las dos cosas divididas entre 128. Luego se frena, y con la velocidad que ha quedado se cambia la posición. En los cinco moldes son las mismas cuentas, pero donde mejor se ven, y [con números](caso:un-fotograma-del-ecs), es en el ECS, que las hace por separado.',
+          'Un segundo tiene aquí 128 fotogramas, y en cada uno se hace la parte que le toca. A la velocidad se le suma lo que empujan las vecinas y se le quita la gravedad, las dos cosas divididas entre 128. Luego se frena, y con la velocidad que ha quedado se cambia la posición. En las cinco formas son las mismas cuentas, pero donde mejor se ven, y [con números](caso:un-fotograma-del-ecs), es en el ECS, que las hace por separado.',
         ],
       },
       {
@@ -142,7 +142,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Los mismos bits en otros moldes',
+        titulo: 'Los mismos bits en las otras formas',
         parrafos: [
           'Estos siete números están también en [la fila](fila/datos) y en [los arrays](arrays/otros), y no cambia ni uno de sus bits. Lo que cambia es qué tienen al lado y cómo se sabe que son de un humo.',
         ],
@@ -166,7 +166,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ocho megas de paseo en cada fotograma',
         parrafos: [
-          'Es lo que suman con un millón de partículas, y [nadie los aprovecha](caso:lo-que-se-lee) al mover. Si el color y la edad se llevan a un array aparte, el bucle deja de traerlos, y eso es lo que hace [el molde de los arrays](arrays) con todo lo que no necesita.',
+          'Es lo que suman con un millón de partículas, y [nadie los aprovecha](caso:lo-que-se-lee) al mover. Si el color y la edad se llevan a un array aparte, el bucle deja de traerlos, y eso es lo que hacen [los arrays](arrays) con todo lo que no necesita.',
           'Quitarlos del todo no se puede. La partícula se movería igual, pero al llegar el momento de pintarla no se sabría de qué color es.',
         ],
       },
@@ -290,7 +290,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Los otros moldes lo dicen de otra manera',
+        titulo: 'Las otras formas lo dicen de otra manera',
         parrafos: [
           'En un objeto son [8 bytes que escribe el constructor](objeto/tabla), y en un variant, [otro byte](variant/indice) que escribe la biblioteca. En los arrays y en el ECS no se guarda, porque [lo dice el sitio donde está cada cosa](caso:de-la-suelta-a-la-repartida).',
         ],
@@ -655,7 +655,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuatro sistemas hacen el trabajo de una función',
         parrafos: [
-          'Cada uno pide unas columnas y recorre todas las tablas que las tengan, sin saber qué partículas hay en ellas. [En un fotograma pasan cuatro](caso:un-fotograma-del-ecs), caer, frenar, avanzar y rebotar, y entre todos hacen las mismas cuentas que [en los otros moldes](objeto/movimiento) se hacían de una vez.',
+          'Cada uno pide unas columnas y recorre todas las tablas que las tengan, sin saber qué partículas hay en ellas. [En un fotograma pasan cuatro](caso:un-fotograma-del-ecs), caer, frenar, avanzar y rebotar, y entre todos hacen las mismas cuentas que [en las otras formas](objeto/movimiento) se hacían de una vez.',
         ],
       },
       {

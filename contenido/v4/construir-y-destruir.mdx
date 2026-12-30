@@ -57,11 +57,25 @@ Casi siempre se usan juntas, y por eso es fácil creer que son la misma.
 
 <Mito n={5} />
 
-La memoria aguanta más que los objetos, porque en el mismo sitio pueden vivir muchos, uno detrás de otro, y puede haber sitio sin que viva ninguno. Pinta en un papel una raya que vaya desde que se piden los 8 bytes hasta que se devuelven, y debajo otra, desde que la partícula nace hasta que muere. Después marca en qué trozos de la primera se podría escribir `p->x()` y en cuáles se podría escribir `delete p`.
+La memoria aguanta más que los objetos, porque en el mismo sitio pueden vivir muchos, uno detrás de otro, y puede haber sitio sin que viva ninguno. Pinta en un papel una raya que vaya desde que se piden los 8 bytes hasta que se devuelven, y debajo otra, desde que la partícula nace hasta que muere.
+
+<Predice
+  id="las-dos-rayas"
+  pregunta="Marca en la primera raya dónde se podría escribir `p->x()` y dónde `delete p`. ¿Qué trozos te salen?"
+>
+  <Opcion>La raya de arriba entera para los dos, porque los bytes son tuyos</Opcion>
+  <Opcion>Para `p->x()`, lo que ocupa la de abajo, y para `delete p`, la de arriba entera</Opcion>
+  <Opcion correcta>Para los dos, lo que ocupa la de abajo</Opcion>
+  <Respuesta>
+
+El trozo es el mismo. Fuera de él, la dirección sirve para poco más que construir otra partícula, y solo mientras los bytes sean tuyos.
+
+  </Respuesta>
+</Predice>
+
+En el dibujo, las dos rayas son una regleta de bytes y el bloque de cobre que lleva encima. Quítale una de las cuatro operaciones, o hazla dos veces, y mira qué queda:
 
 <Lamina id="lam-vida-de-un-objeto" />
-
-Los dos trozos son el mismo, el de la raya de abajo. Fuera de él, la dirección sirve para poco más que construir otra partícula, y solo mientras los bytes sean tuyos.
 
 ## Un `delete` de menos no se nota, y uno de más sí
 

@@ -214,7 +214,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Copiarla antes',
         parrafos: [
-          'Para las que chocan consigo mismas, el curso del MIT da dos salidas.{mit p. 8} Una es copiar la tesela a una matriz pequeña, con sus líneas seguidas, y de ahí llevarla a su sitio. En esta caché harían falta 137 viajes, y cada número se copiaría dos veces. La otra es [añadir algo al final de cada fila](relleno), y no hay que copiar nada.',
+          'Para las que chocan consigo mismas, el curso del MIT da dos salidas.{mit p. 8} Una es copiar la tesela a una matriz pequeña, con sus líneas seguidas, y de ahí llevarla a su sitio llenando una línea detrás de otra. En esta caché harían falta 137 viajes, y cada número se copiaría dos veces. La otra es [añadir algo al final de cada fila](relleno), y no hay que copiar nada.',
         ],
       },
     ],

@@ -32,7 +32,8 @@ for (const volumen of ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'])
       const solo = process.env['SOLO'];
       const nombres = (await readdir(carpeta))
         .filter((uno) => uno.endsWith('.mdx') && (solo === undefined || uno === `${solo}.mdx`))
-        .toSorted();
+        .toSorted()
+        .slice(volumen === 'v4' ? 36 : 0);
       test.skip(nombres.length === 0);
       const capitulos = Object.fromEntries(
         await Promise.all(

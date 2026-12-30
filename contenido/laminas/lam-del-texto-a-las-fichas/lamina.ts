@@ -188,13 +188,290 @@ const lamina: Lamina = {
         { pieza: 'campo-y', texto: 'Detrás de `p` y del punto hay una `y`. Sale un nombre.' },
         {
           pieza: 'real',
-          texto: 'Después del `<` hay un `0`, que ya vale. Detrás hay un punto y otro `0`, y vale más largo.',
+          texto:
+            'Después del `<` hay un `0`, que ya vale. Detrás hay un punto y otro `0`, y los tres juntos también valen.',
         },
         {
           pieza: 'operador-y',
           texto: 'Otra `y`, entre dos espacios. Sale otro nombre, igual que el anterior.',
         },
         { pieza: 'fichas', texto: 'Trece fichas. La gramática mirará qué hay delante de cada `y`.' },
+      ],
+    },
+    {
+      id: 'letra-a-letra',
+      titulo: 'El `si`, letra a letra',
+      pasos: [
+        {
+          pieza: 'automata',
+          texto:
+            'Todas las fichas empiezan en el estado 0. Llega la `s`, se mira qué dice de ella la fila del 0, y dice 20.',
+        },
+        {
+          pieza: 'automata',
+          texto: 'En la fila del 20, la `i` lleva al 37. La marca se corre, porque `si` también vale.',
+        },
+        {
+          pieza: 'automata',
+          texto: 'Llega el espacio, y en la fila del 37 no hay nada para él. Ahí se acaba.',
+        },
+        {
+          pieza: 'ultimo-bueno',
+          texto:
+            'Se corta por la marca, cae la ficha y se vuelve al 0. El espacio se mira otra vez, ahora como principio de lo siguiente.',
+        },
+      ],
+    },
+    {
+      id: 'el-mismo-sitio',
+      titulo: 'Dos palabras que pasan por el mismo estado',
+      pasos: [
+        { pieza: 'automata', texto: 'En `sino`, la `s`, la `i` y la `n` llevan al 20, al 37 y al 17.' },
+        { pieza: 'automata', texto: 'Más adelante hay un `no`, y su `n` va del 0 al 17 directamente.' },
+        {
+          pieza: 'automata',
+          texto:
+            'A los dos les falta una `o`, y con ella los dos acaban en el 31. De por dónde se vino al 17 no queda nada apuntado.',
+        },
+      ],
+    },
+    {
+      id: 'los-que-sobran',
+      titulo: 'Quitar los espacios que sobran',
+      pasos: [
+        { pieza: 'huecos', texto: 'La línea del principio tiene doce, en nueve huecos.' },
+        {
+          pieza: 'huecos',
+          texto: 'Fuera los de alrededor de cada `<` y el de delante de la `{`. Quedan siete.',
+        },
+        {
+          pieza: 'fichas',
+          texto:
+            'Salen las trece de antes y en el mismo orden. Lo único que cambia es la columna de casi todas.',
+        },
+      ],
+    },
+    {
+      id: 'sin-ninguno',
+      titulo: 'Quitarlos todos menos el sangrado',
+      pasos: [
+        { pieza: 'huecos', texto: 'Solo quedan los cuatro del principio.' },
+        {
+          pieza: 'automata',
+          texto:
+            'Detrás de `si` viene ahora una `p`, y hay por dónde seguir. Se acaba en el 12, el de los nombres corrientes.',
+        },
+        {
+          pieza: 'fichas',
+          texto:
+            'Once fichas. `si` y `p` han hecho juntas un nombre, `sip`, y la segunda `y` ha hecho otro con la `p` que tenía detrás.',
+        },
+      ],
+    },
+    {
+      id: 'comentada',
+      titulo: 'La línea, comentada',
+      pasos: [
+        {
+          pieza: 'automata',
+          texto: 'La `#` lleva al 4, y del 4 no se sale hasta que se acaba la línea, se lea lo que se lea.',
+        },
+        { pieza: 'huecos', texto: 'Los 31 caracteres son un solo hueco. No cae ninguna ficha.' },
+      ],
+    },
+    {
+      id: 'volver-atras',
+      titulo: 'Pasarse y volver',
+      pasos: [
+        { pieza: 'ultimo-bueno', texto: 'El `0` ya vale como entero, y la marca se pone detrás.' },
+        {
+          pieza: 'ultimo-bueno',
+          texto:
+            'Viene un punto. Con una cifra detrás sería un real, así que hay que seguir, aunque en el 24 lo leído no valga.',
+        },
+        {
+          pieza: 'ultimo-bueno',
+          texto: 'Lo que viene es otro punto, y el 24 no tiene nada para él. Hay que volver a la marca.',
+        },
+        {
+          pieza: 'punto',
+          texto:
+            'Cae el `0`. Los dos puntos se leen otra vez desde el principio, y juntos son el símbolo `..`.',
+        },
+      ],
+    },
+    {
+      id: 'ceros-delante',
+      titulo: 'Un siete con dos ceros delante',
+      pasos: [
+        { pieza: 'ultimo-bueno', texto: 'El primer cero ya es un entero completo.' },
+        {
+          pieza: 'ultimo-bueno',
+          texto:
+            'Con el otro cero y con el siete se está en el 25, donde nada vale. Se sigue leyendo porque `007.5` sí que es un número de L.',
+        },
+        {
+          pieza: 'ultimo-bueno',
+          texto: 'Pero detrás viene un `;`. Hay que volver hasta la marca, que sigue en el primer cero.',
+        },
+        { pieza: 'real', texto: 'Con el segundo cero pasa lo mismo. Salen tres enteros: `0`, `0` y `7`.' },
+      ],
+    },
+    {
+      id: 'si-cortara-antes',
+      titulo: 'Cortar en cuanto lo leído valga',
+      pasos: [
+        { pieza: 'ultimo-bueno', texto: 'De `si` saldría la `s` sola, porque una `s` ya vale como nombre.' },
+        { pieza: 'real', texto: 'De `0.0`, un entero, un punto y otro entero.' },
+        {
+          pieza: 'fichas',
+          texto: 'Diecinueve fichas de un carácter. No hay ninguna palabra reservada ni ningún real.',
+        },
+      ],
+    },
+    {
+      id: 'una-letra-mas',
+      titulo: 'Cuatro palabras que empiezan igual',
+      pasos: [
+        {
+          pieza: 'reservada-si',
+          texto: '`si` acaba en el 37, que es de los que valen, y detrás hay un espacio.',
+        },
+        {
+          pieza: 'reservada-si',
+          texto: '`sino` pasa por el 37 y sigue. En el 31 vuelve a valer, otra vez como palabra reservada.',
+        },
+        {
+          pieza: 'reservada-si',
+          texto:
+            '`sinónimo` va por el mismo camino hasta la `ó`, que lleva al 12. De ahí en adelante ya solo puede ser un nombre.',
+        },
+        { pieza: 'reservada-si', texto: 'Y a `siesta` la saca del camino la `e`.' },
+      ],
+    },
+    {
+      id: 'nadie-la-conoce',
+      titulo: 'Un carácter que no está en ninguna regla',
+      pasos: [
+        {
+          pieza: 'automata',
+          texto: 'En la fila del 0 no hay nada para la `&`. Tampoco hay una marca a la que volver.',
+        },
+        { pieza: 'texto', texto: 'L lo dice, con la línea y la columna.' },
+        {
+          pieza: 'texto',
+          texto:
+            'Después se salta ese carácter y sigue por el siguiente, por si más adelante hay otro error.',
+        },
+      ],
+    },
+    {
+      id: 'comillas-sin-cerrar',
+      titulo: 'Un texto al que le falta la segunda comilla',
+      pasos: [
+        {
+          pieza: 'automata',
+          texto: 'La comilla lleva al 3, y en el 3 se queda con cada letra. Nada de eso vale todavía.',
+        },
+        {
+          pieza: 'automata',
+          texto: 'También se ha leído el `;`, que iba fuera. Se acaba la línea y no ha habido ninguna marca.',
+        },
+        {
+          pieza: 'texto',
+          texto: 'L señala la comilla que abre, porque la que falta podría ir en muchos sitios.',
+        },
+      ],
+    },
+    {
+      id: 'revueltas',
+      titulo: 'Las mismas trece, en otro orden',
+      pasos: [
+        { pieza: 'texto', texto: 'Son los 31 caracteres de antes, con las palabras cambiadas de sitio.' },
+        {
+          pieza: 'fichas',
+          texto: 'Cada ficha cae en su surco y no hay ningún error. A quien corta, el orden le da igual.',
+        },
+        {
+          pieza: 'fichas',
+          texto: 'A la gramática, no. Se para en la primera, que es una `{` sin nada delante que abrir.',
+        },
+      ],
+    },
+    {
+      id: 'que-hay-delante',
+      titulo: 'Lo que hay delante de cada `y`',
+      pasos: [
+        {
+          pieza: 'campo-y',
+          texto: 'Delante de la primera hay un punto, y ahí solo puede ir el nombre de un campo.',
+        },
+        {
+          pieza: 'operador-y',
+          texto: 'Delante de la segunda está `0.0`, que ya es un valor. Lo que cabe ahí es un operador.',
+        },
+      ],
+    },
+    {
+      id: 'tres-y',
+      titulo: 'Una variable que se llama `y`',
+      pasos: [
+        {
+          pieza: 'operador-y',
+          texto: 'Detrás de `si` hace falta un valor, así que la primera `y` es la variable.',
+        },
+        { pieza: 'operador-y', texto: '`1.0` ya es un valor. La segunda `y` es el operador.' },
+        {
+          pieza: 'operador-y',
+          texto: 'Un operador pide otro valor detrás, y la tercera vuelve a ser la variable.',
+        },
+      ],
+    },
+    {
+      id: 'sin-el-punto',
+      titulo: 'Se olvida el punto',
+      pasos: [
+        {
+          pieza: 'fichas',
+          texto: 'Donde estaba el punto hay un espacio. Salen doce fichas, todas correctas.',
+        },
+        {
+          pieza: 'campo-y',
+          texto:
+            'Delante de la primera `y` está ahora la `p`, que ya es un valor, y la gramática toma la `y` por el operador.',
+        },
+        {
+          pieza: 'fichas',
+          texto:
+            'Un operador pide un valor detrás, y hay un `<`. El error sale ahí, tres columnas más allá del punto que falta.',
+        },
+      ],
+    },
+    {
+      id: 'el-signo-aparte',
+      titulo: '`n-1`, sin espacios',
+      pasos: [
+        {
+          pieza: 'real',
+          texto: 'Tres fichas: un nombre, un símbolo y un entero. El signo va por su cuenta.',
+        },
+        {
+          pieza: 'real',
+          texto:
+            'Si formara parte del número, la ficha más larga sería `-1`, y quedarían dos valores seguidos sin nada en medio.',
+        },
+      ],
+    },
+    {
+      id: 'un-cero-entero',
+      titulo: 'Comparar con `0` en vez de con `0.0`',
+      pasos: [
+        { pieza: 'real', texto: 'Sin el punto y sin la otra cifra es un entero, y cae en otro surco.' },
+        {
+          pieza: 'real',
+          texto:
+            'Las fichas están bien y la frase también. Quien protesta es la etapa de los tipos, que viene más tarde.',
+        },
       ],
     },
   ],

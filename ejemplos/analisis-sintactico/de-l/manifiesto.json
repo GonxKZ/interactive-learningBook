@@ -269,7 +269,7 @@
     },
     {
       "id": "a-ab",
-      "titulo": "A <- 'a' / 'a' 'b'",
+      "titulo": "`A <- 'a' / 'a' 'b'`",
       "orden": "node reconoce.ts a-ab.peg a ab",
       "espera": {
         "clase": "exito",
@@ -283,7 +283,7 @@
     },
     {
       "id": "ab-a",
-      "titulo": "A <- 'a' 'b' / 'a'",
+      "titulo": "`A <- 'a' 'b' / 'a'`",
       "orden": "node reconoce.ts ab-a.peg a ab",
       "espera": {
         "clase": "exito",

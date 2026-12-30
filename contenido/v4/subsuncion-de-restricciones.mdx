@@ -34,7 +34,7 @@ template <class T>
 concept signed_integral = integral<T> && is_signed_v<T>;
 ```
 
-Lo primero que hace el compilador con una condición es desmontarla. Donde pone el nombre de un concepto coloca su definición, y repite hasta que no quedan nombres. Los `&&` y los `||` se quedan como uniones entre trozos, y los paréntesis desaparecen. Al acabar tiene la <Define id="forma-normal-de-una-restriccion">forma normal</Define> de la restricción <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.4, párr. 1" />.
+Lo primero que hace el compilador con una condición es desmontarla. Donde pone el nombre de un concepto coloca su definición, y repite hasta que no quedan nombres. Los `&&` y los `||` se quedan como uniones entre trozos, los paréntesis desaparecen, y lo que tiene al acabar es la <Define id="forma-normal-de-una-restriccion">forma normal</Define> de la restricción <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.4, párr. 1" />.
 
 Cada trozo que ya no se puede partir es una <Define id="restriccion-atomica">restricción atómica</Define>, o átomo. La de `signed_integral<T>` tiene dos, `is_integral_v<T>` y `is_signed_v<T>`, y han de cumplirse los dos. La de `integral<T>` tiene uno, que es el primero de la otra.
 
@@ -52,9 +52,9 @@ Aquí se desmonta `Corto` nombre a nombre. Fíjate en cuántas maneras de cumpli
 
 <Lamina id="lam-forma-normal" recorrido="desmontar-corto" />
 
-Quedan dos, una para los enteros y otra para los números con coma, y las dos llevan el tamaño porque lo pide el `&&` de fuera. De comparar esas maneras con lo que pida la otra función saldrá quién gana.
+Quedan dos, una para los enteros y otra para los números con coma, y en ninguna falta el tamaño, que se pide siempre. De comparar esas maneras con lo que pida la otra función saldrá quién gana.
 
-En un `&&`, el orden también cuenta, aunque para otra cosa. Al comprobarlo se mira primero lo de la izquierda, y si no se cumple, lo de la derecha ni se rellena <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.2, párr. 2" />. Casi siempre da igual. Si un átomo no se puede escribir con ese tipo, no se cumple, y el compilador sigue. Deja de dar igual cuando el átomo llama a una función, porque lo que falla entonces es el cuerpo de la función:
+Con un tipo delante, un `&&` se comprueba de izquierda a derecha, y si lo primero no se cumple, lo segundo ni se rellena <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.2, párr. 2" />. Casi siempre da igual en qué orden se escriban, porque un átomo que no se puede escribir con ese tipo simplemente no se cumple, y el compilador sigue. Deja de dar igual cuando el átomo llama a una función, porque lo que falla entonces es el cuerpo de la función:
 
 <Codigo ejemplo="subsuncion-de-restricciones/forma" archivo="proteger.cpp" resalta="3-4,8-11,14,16" />
 
@@ -154,7 +154,7 @@ A `Entero` le falta el tamaño. A `Corto` le falta ser entero en una de sus dos 
 
 <Salida ejemplo="subsuncion-de-restricciones/deshacer" paso="tercera" />
 
-La nueva lleva los átomos de las otras dos, así que las subsume y se queda con el 7. El `1.5f` y el `7LL` van adonde iban, porque el primero no es un entero y el segundo no es corto.
+En la tercera están los átomos de las otras dos, así que subsume a cualquiera de ellas, y el 7 ya tiene adónde ir. El `1.5f` y el `7LL` no notan el cambio, porque el primero no es un entero y el segundo no es corto.
 
 <Instrumento id="ins-calculadora-de-subsuncion" />
 
@@ -202,7 +202,7 @@ Las dos últimas dicen `Clase<T>` sin concretar nada del tipo, y lo único que l
 
 ### Una función nueva se lleva llamadas que ya funcionaban
 
-Quien añade una función que pide más se queda con llamadas que iban a otra, aunque nadie las haya tocado. En `uno.cpp` se incluye solo la cabecera que tiene la función para enteros. En `dos.cpp` se incluye esta otra, que añade una para los cortos, y los dos archivos dicen `ver(7)`:
+En `uno.cpp` se incluye solo la cabecera que tiene la función para enteros. En `dos.cpp` se incluye esta otra, que trae además una para los cortos, y los dos archivos llaman con `ver(7)`:
 
 <Codigo ejemplo="subsuncion-de-restricciones/dos-archivos" archivo="corto.hpp" resalta="2,7" />
 
@@ -501,7 +501,7 @@ Un `int` cumple los cuatro.
 
 <Salida ejemplo="subsuncion-de-restricciones/escala" paso="escala" />
 
-En cualquier orden sale lo mismo. Cada concepto lleva dentro el nombre del anterior <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.6, párr. 1" />, así que lo subsume, y a cada tipo le toca el más exigente de los que cumple. Si `copyable` hubiera copiado las condiciones de `movable` en lugar de usar su nombre, un `int` empataría.
+En cualquier orden sale lo mismo. Cada concepto lleva dentro el nombre del anterior <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.6, párr. 1" />, así que lo subsume, y a cada tipo le toca el más exigente de los que cumple. Si `copyable` hubiera copiado las condiciones de `movable` en lugar de usar su nombre, la llamada con un `int` sería ambigua.
 
 </Solucion>
 
@@ -509,7 +509,7 @@ En cualquier orden sale lo mismo. Cada concepto lleva dentro el nombre del anter
 
 <Ejercicio id="una-copia-facil" titulo="Copiar sin hacer nada" tipo="codigo">
 
-A `Quizas` le falta poder copiarse. Escribe sus constructores de copia para que haya tres casos. Con un `int`, la copia la hace el compilador, y es trivial. Con un `std::string`, se copia lo de dentro si lo hay. Con un `std::unique_ptr`, no se puede copiar, y `std::copy_constructible` tiene que decir que no.
+A `Quizas` le falta poder copiarse. Escribe sus constructores de copia de manera que la de un `int` la haga el compilador y sea trivial, la de un `std::string` copie lo de dentro si lo hay, y la de un `std::unique_ptr` no exista, para que `std::copy_constructible` diga que no.
 
 <Pista>
 
@@ -533,7 +533,7 @@ Si solo estuviera el segundo sin condición, `Quizas<std::unique_ptr<int>>` dir�
 
 <Ejercicio id="mostrar-cualquier-cosa" titulo="Mostrar cualquier cosa" tipo="diseno">
 
-Quieres una función `mostrar` que escriba lo que le den. Los textos van entre comillas, las listas, entre paréntesis y con comas, y lo demás, tal cual. Una lista puede tener listas dentro. Un `std::string` se puede recorrer letra a letra. ¿Cómo lo repartes para que salga entre comillas?
+Quieres una función `mostrar` que escriba lo que le den, con los textos entre comillas, las listas entre paréntesis y con comas, y lo demás tal cual. Una lista puede tener listas dentro. Un `std::string` también se puede recorrer letra a letra, como si fuera una lista. ¿Cómo lo repartes para que salga entre comillas?
 
 <Pista>
 
@@ -549,7 +549,7 @@ Ninguna de las dos cosas incluye a la otra. Un vector de números es una lista y
 
 <Salida ejemplo="subsuncion-de-restricciones/ejercicios" paso="mostrar" />
 
-La negación está una sola vez y dentro de un concepto, y las dos condiciones ya no coinciden en ningún tipo. La función sin condición se queda con lo demás. El `for` lleva delante una variable que solo vive dentro de él, y la usa para no poner una coma antes del primero. La otra salida es una tercera función para lo que sea las dos cosas, con `Texto<T> && Lista<T>`, y con las dos sin negar. Funciona, y habría que escribir su cuerpo otra vez.
+La negación está una sola vez y dentro de un concepto. Con ella, las dos condiciones ya no coinciden en ningún tipo, y lo que no cumpla ninguna se lo queda la función sin condición. El `for` lleva delante una variable que solo vive dentro de él, y la usa para no poner una coma antes del primero. También se podría escribir una tercera función para lo que sea las dos cosas, con `Texto<T> && Lista<T>`, y dejar las otras sin negar. Funciona, pero habría que escribir su cuerpo otra vez.
 
 </Solucion>
 

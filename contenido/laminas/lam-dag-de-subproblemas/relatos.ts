@@ -82,9 +82,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'De la cuarta en adelante pueden sobrar',
+        titulo: 'Con un tope de tres sobran cinco',
         parrafos: [
-          'En la cuarta casilla se han puesto tres letras. De «maceta» quedan por mirar las seis y de «carpeta» solo cuatro, así que habrá que quitar dos como poco, y ningún camino que pase por ahí baja de cinco cambios. Con [un tope de tres](caso:con-un-tope) el programa ni siquiera la escribe.',
+          'En la casilla del 3 se han puesto tres letras. De «maceta» quedan por mirar las seis y de «carpeta» solo cuatro, así que habrá que quitar dos como poco, y ningún camino que pase por ahí baja de cinco cambios. Si solo interesan las palabras que están [a tres o menos](caso:con-un-tope), el programa no escribe ni esa casilla ni las cuatro que le siguen.',
         ],
       },
     ],
@@ -218,7 +218,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Siempre se ponen más de las que se quitan',
         parrafos: [
-          'Se empieza con seis letras y hay que acabar con siete. Cada vez que se quita una hay que poner otra para compensarla, además de la que ya faltaba, y por eso en los dos caminos más cortos no se quita ninguna.',
+          'Se empieza con seis letras y hay que acabar con siete, así que por cada una que se quita hay que poner otra, además de la que ya faltaba. Quitando una sola son ya 3 cambios, y las otras cinco tendrían que estar todas en «carpeta» y en el mismo orden. Se quite la que se quite no lo están, y por eso los dos caminos más cortos no quitan ninguna.',
         ],
       },
       {
@@ -240,7 +240,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hay nombres que se descartan contando letras',
         parrafos: [
-          'Si uno tiene cuatro letras más que el otro habrá que poner cuatro por lo menos, se parezcan lo que se parezcan en lo demás. «maceta» tiene seis, y un buscador que admita hasta tres cambios puede dejar fuera, sin calcular una sola casilla, los nombres de más de nueve letras y los de menos de tres.',
+          'Si un nombre tiene cuatro letras más que otro, habrá que poner cuatro por lo menos, se parezcan lo que se parezcan en lo demás. «maceta» tiene seis, y un buscador que admita hasta tres cambios puede dejar fuera, sin calcular una sola casilla, los nombres de más de nueve letras y los de menos de tres.',
         ],
       },
       {
@@ -296,7 +296,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La que está delante se coge sin mirar más',
         parrafos: [
-          'Si las dos letras son iguales, llegar por arriba o por la izquierda nunca sale mejor que por la diagonal. Como [entre casillas que se tocan nunca hay más de uno](tabla/dentro), esas dos pueden tener como mucho uno menos que la de la diagonal, y desde ellas hay que pagar 1. El programa puede ahorrarse dos de las tres sumas.',
+          'Si las dos letras son iguales, llegar por arriba o por la izquierda nunca sale mejor que por la diagonal. Como [entre casillas que se tocan la diferencia nunca pasa de 1](tabla/dentro), esas dos pueden tener como mucho uno menos que la de la diagonal, y desde ellas hay que pagar 1. El programa puede ahorrarse dos de las tres sumas.',
         ],
       },
       {
@@ -324,7 +324,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hay 19\u202f825 y solo dos cuestan 3',
         parrafos: [
-          'Entre los peores está el que quita las seis letras de «maceta» y pone las siete de «carpeta», que son 13. Los mejores son este y [otro que se separa de él en una casilla](caso:el-otro-camino). La tabla no ha recorrido ninguno de principio a fin. En cada casilla se ha quedado solo con lo que costaba el mejor hasta allí, y con eso le ha bastado.',
+          'Uno de los peores caminos es quitar las seis letras de «maceta» y poner las siete de «carpeta», que son 13. Los mejores son este y [otro que se separa de él en una casilla](caso:el-otro-camino). La tabla no ha recorrido ninguno de principio a fin. En cada casilla se ha quedado solo con lo que costaba el mejor hasta allí, y con eso le ha bastado.',
         ],
       },
       {

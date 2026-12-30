@@ -497,6 +497,7 @@ function narrar(suceso: SucesoDeAccesos): Narracion {
           'carga',
           `viaje-${suceso.numero}`,
           idSector(suceso.sector),
+          'l2',
           ...suceso.carriles.map((carril) => idCarril(suceso.warp, carril)),
         ],
       };
@@ -650,17 +651,21 @@ function servidosDe(estado: EstadoDeAccesos, warp: number): number {
   return peticion === peticionActual(estado) ? CARRILES - carrilesQueEsperan(estado).length : CARRILES;
 }
 
+/** Lo que tiene ya un warp. Si lee varios campos, de cuál: al pasar al siguiente vuelven a esperar los 32. */
+function loQueTiene(estado: EstadoDeAccesos, warp: number): string {
+  const peticion = peticionDe(estado, warp);
+  if (peticion === null) return 'No ha lanzado su carga';
+  const servidos = `${servidosDe(estado, warp)} de ${CARRILES} carriles con su dato`;
+  return peticion.campo === null ? servidos : `Lee «${peticion.campo}»: ${servidos}`;
+}
+
 function examinarWarp(estado: EstadoDeAccesos, warp: number): PiezaViva | null {
   if (!warpsDe(estado).includes(warp)) return null;
-  const peticion = peticionDe(estado, warp);
   return {
     id: `warp-${warp}`,
     padre: null,
     nombre: `Warp ${warp}`,
-    valor:
-      peticion === null
-        ? 'No ha lanzado su carga'
-        : `${servidosDe(estado, warp)} de ${CARRILES} carriles con su dato`,
+    valor: loQueTiene(estado, warp),
     explicacion:
       'Sus 32 carriles ejecutan a la vez la misma carga, cada uno con su dirección. El warp no puede usar lo que lee hasta que ha llegado todo.',
     partes: Array.from({ length: CARRILES }, (_, carril) => idCarril(warp, carril)),

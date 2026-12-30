@@ -400,15 +400,15 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Por otro camino',
+        titulo: 'Acaba como la lectura confirmada',
         parrafos: [
           'En la [primera columna](confirmada/final) la base de datos no vigilaba lo leído. Aquí lo ha congelado, y Alba y Bruno han decidido con una imagen que era exacta cuando se hizo sin que [ninguno viera cómo el otro la cambiaba](caso:la-que-no-se-entera).',
         ],
       },
       {
-        titulo: 'Dos mezclas buenas de setenta',
+        titulo: 'Volver a mirar antes de escribir',
         parrafos: [
-          'Son las dos en que [va uno entero detrás del otro](caso:una-detras-de-otra). En cuanto coinciden un instante, se quedan sin guardia.',
+          'Un programa más precavido leería otra vez la fila de la otra persona justo antes de ponerse libre. Con lectura confirmada, algunas noches eso salvaría la guardia, porque si la otra ya ha confirmado se ve el cambio. Con una foto no la salva ninguna, y ya puede mirar diez veces, que le contestarán siempre lo que había al empezar.',
         ],
       },
       {
@@ -492,13 +492,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una sola no molesta',
         parrafos: [
-          'Si [Bruno solo mira](caso:bruno-solo-mira) no hay más que una flecha, y se cumple poniéndolo a él delante, así que confirman los dos. En la columna de los cerrojos, Alba habría tenido que esperar a que él acabase.{postgres §3.3, p. 4}',
+          'Si [Bruno solo mira](caso:bruno-solo-mira) no hay más que una flecha, y se cumple poniéndolo a él delante, así que confirman los dos. En lectura repetible, Alba habría tenido que esperar a que él acabase.{postgres §3.3, p. 4}',
         ],
       },
       {
-        titulo: 'Algo más fácil de ver que un círculo',
+        titulo: 'Con dos flechas seguidas ya se aborta',
         parrafos: [
-          'Buscar círculos en cada escritura saldría caro. Pero está demostrado que en todos hay dos flechas de estas seguidas, así que en cuanto a una transacción le llega una y le sale otra se aborta a alguien.{postgres §3.2 y §3.3, p. 4} A veces se aborta de más, porque dos flechas seguidas no siempre cierran un círculo.',
+          'A la base de datos le basta con que a una transacción le llegue una flecha y le salga otra, y no comprueba si entre las dos cierran un círculo.{postgres §3.3, p. 4} Por eso a veces deshace de más. Imagina que Alba mira la fila de Bruno y que, mientras se lo piensa, él cambia el teléfono que hay en la suya y confirma. Después llega Carla, que solo mira la de Alba.',
+          'Cuando Alba se ponga libre, a su transacción le llegará una flecha desde la de Carla y le saldrá otra hacia la de Bruno, y con eso se deshace.{postgres §5.4, p. 8} No hacía falta, porque con Carla delante, Alba en medio y Bruno al final cuadra todo.',
         ],
       },
     ],
@@ -518,9 +519,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'La segunda vez sale bien',
+        titulo: 'Se elige a quien pueda repetir',
         parrafos: [
-          'A Bruno le toca [volver a empezar](caso:bruno-otra-vez). En la foto que se lleva ahora Alba ya libra, y con eso el programa de siempre decide bien.',
+          'Deshacer a alguien para que vuelva a chocar con la misma transacción en cuanto lo repita sería perder el tiempo. Por eso PostgreSQL espera a que una de las que chocan haya confirmado, y entonces deshace a otra.{postgres §5.4, p. 8} Aquí ha confirmado Alba, así que cuando Bruno [vuelva a empezar](caso:bruno-otra-vez) ella ya estará en su foto, y entre los dos no puede salir ninguna flecha.',
         ],
       },
       {

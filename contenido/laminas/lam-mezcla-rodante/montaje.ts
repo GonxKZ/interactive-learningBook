@@ -151,7 +151,11 @@ const recienHecho = (va: number): Punto => ({ copia: va, cursor: va, despues: 0 
 const DESDE_LA_COPIA: Estado = { ...REPOSO, va: DEL_PUNTO, c0: { va: DEL_PUNTO }, mesa: null };
 const LO_DE_DESPUES = { va: DEL_PUNTO, despues: MEDIA - DEL_PUNTO } as const;
 const SIN_LUZ = { apagada: true, c0: null, mesa: null } as const;
-const CON_MENOS = { va: MEDIA, entre: 5 } as const;
+/** Con la quinta parte de memoria, dos bloques se mezclan en la quinta parte del tiempo. */
+const CON_MENOS = {
+  c0: { va: MEDIA, entre: 5 },
+  punto: { ...PUNTO, despues: Math.round(DESDE_EL_PUNTO / 5) },
+} as const;
 
 export const estadoDelPaso = pasosDe<Estado>({
   'un-paso': [
@@ -236,10 +240,10 @@ export const estadoDelPaso = pasosDe<Estado>({
     { ...REPOSO, ...SIN_LUZ, disco: { ...DISCO, roto: true }, luz: 'viejo' },
   ],
   'menos-memoria': [
-    conLaMesa(EN_BLANCO, { c0: CON_MENOS, luz: 'c0' }),
-    conLaMesa({ tramo: 'dos', nueva: 0 }, { c0: CON_MENOS, luz: 'tramo' }),
-    conLaMesa({ tramo: 'dos' }, { c0: CON_MENOS, luz: 'nueva' }),
-    conLaMesa({ tramo: 'dos' }, { c0: CON_MENOS, disco: { ...DISCO, pocas: true } }),
+    conLaMesa(EN_BLANCO, { ...CON_MENOS, luz: 'c0' }),
+    conLaMesa({ tramo: 'dos', nueva: 0 }, { ...CON_MENOS, luz: 'tramo' }),
+    conLaMesa({ tramo: 'dos' }, { ...CON_MENOS, luz: 'nueva' }),
+    conLaMesa({ tramo: 'dos' }, { ...CON_MENOS, disco: { ...DISCO, pocas: true } }),
   ],
 }) satisfies EstadoDelPaso<Estado>;
 
@@ -260,7 +264,7 @@ const xDelCursor = (va: number): number => IZQUIERDA + va * LARGO + HUECO / 2;
 const xDelBloque = (cual: number, va: number): number =>
   IZQUIERDA + (cual + 0.5) * LARGO + (cual >= va ? HUECO : 0);
 const xDelTrozo = (i: number): number => -ANCHO / 2 + ((i + 0.5) * ANCHO) / TROZOS;
-const Z = { detras: 6.2, delante: 9, registro: 11.4, punto: 13.95 } as const;
+const Z = { detras: 6.2, delante: 9, registro: 11.4, punto: 14.2 } as const;
 const laOtra = (fila: Fila): Fila => (fila === 'detras' ? 'delante' : 'detras');
 
 /* — C₀ ———————————————————————————————————————————————————————————————————————————————— */
@@ -350,7 +354,18 @@ function c0({ c0: hay, mesa, sinTramo, luz, eva, leo, marca, busca, apagada }: E
         ]),
     ...(eva === 'c0' ? [granoSuelto('c0/eva', TROZO.eva, NUEVO, 0.9)] : []),
     ...(leo === 'c0' ? [granoSuelto('c0/leo', TROZO.leo, NUEVO, 0.9)] : []),
-    ...(marca === true ? [granoSuelto('c0/marca', TROZO.eva, BORRADO, 0)] : []),
+    ...(marca === true
+      ? [
+          granoSuelto('c0/marca', TROZO.eva, BORRADO, 0),
+          cartel(
+            'c0/marca/rotulo',
+            'memoria/c0',
+            [4.4, 0, -10.3],
+            { renglones: ['−035'], cuerpo: 1.5, material: BORRADO[0], tinta: 'claro' },
+            { tono: BORRADO[1] },
+          ),
+        ]
+      : []),
     ...(busca?.quien === 'Ada' && busca.hasta === 'c0' ? [granoSuelto('c0/ada', TROZO.ada, NUEVO, 0.9)] : []),
     cartel('c0/rotulo', 'memoria/c0', [17.4, 0, -11.2], { renglones: ['C₀'], cuerpo: 1.9 }),
   ];
@@ -734,14 +749,14 @@ function registro({ punto, luz, eva, leo }: Estado): readonly Solido[] {
 }
 
 /** La copia de C₀, en pequeño, con el cursor donde estaba entonces, y hasta dónde del registro llega. */
-function puntoDeControl({ punto, luz }: Estado): readonly Solido[] {
+function puntoDeControl({ punto, luz, c0: hay }: Estado): readonly Solido[] {
   const escala = 0.38;
   const x0 = 1.2;
   const pieza = 'disco/punto-de-control';
   const encendido = luz === 'punto' ? 0.8 : 0.35;
   return [
     caja('punto', pieza, [x0, 0, Z.punto], [ANCHO * escala + 0.5, 0.25, 2.3], 'resina', { tono: 0.3 }),
-    granos('punto/copia', pieza, bolitas({ va: punto.copia }), {
+    granos('punto/copia', pieza, bolitas({ va: punto.copia, entre: hay?.entre ?? 1 }), {
       x0,
       y: 0.25,
       z: Z.punto + 0.95,
@@ -763,7 +778,7 @@ function puntoDeControl({ punto, luz }: Estado): readonly Solido[] {
       'dato',
       { luz: encendido },
     ),
-    cartel('punto/rotulo', pieza, [-11.7, 0, Z.punto + 1.1], {
+    cartel('punto/rotulo', pieza, [-11.7, 0, Z.punto + 1.95], {
       renglones: ['punto de', 'control'],
       cuerpo: 1.05,
     }),
@@ -817,7 +832,7 @@ function cursor({ va, apagada, mesa, luz }: Estado): readonly Solido[] {
 /** La fila de cada persona lleva su nombre, y va por donde va su fila. */
 function susFilas({ eva, leo }: Estado): readonly Solido[] {
   const cuerpo = 1.5;
-  const enElDisco: V3 = [xDelBloque(MEDIA - 1, MEDIA) - 1.35, MIDE[1] + 0.07, Z.delante + 0.9];
+  const suBloque = xDelBloque(MEDIA - 1, MEDIA);
   const fila = (id: 'eva' | 'leo', nombre: string, donde: Lugar | undefined): readonly Solido[] => {
     const lado = id === 'eva' ? 1 : -1;
     const que = { renglones: [nombre], cuerpo, material: NUEVO[0] } as const;
@@ -848,10 +863,25 @@ function susFilas({ eva, leo }: Estado): readonly Solido[] {
     const sitio: Readonly<Record<Exclude<Lugar, 'hoja'>, readonly [string, V3]>> = {
       registro: ['disco/registro', [8.2 - lado * 2.7, 0, 10.65]],
       c0: ['memoria/c0', [lado * 4.4, 0, -10.3]],
-      disco: ['disco/recien-escritos', enElDisco],
+      disco: ['disco/recien-escritos', [suBloque - 0.9, 1.8, Z.delante - 0.2]],
     };
     const [pieza, en] = sitio[donde];
-    return [cartel(`fila/${id}`, pieza, en, que, { tono: 0.35 })];
+    return [
+      cartel(`fila/${id}`, pieza, en, que, { tono: 0.35 }),
+      // En el disco es una bandera, que deja ver el bloque en el que se ha clavado.
+      ...(donde === 'disco'
+        ? [
+            caja(
+              `fila/${id}/mastil`,
+              pieza,
+              [suBloque, MIDE[1], Z.delante - 0.2],
+              [0.16, 1, 0.16],
+              'aluminio',
+              { tono: 0.2 },
+            ),
+          ]
+        : []),
+    ];
   };
   return [...fila('eva', 'Eva', eva), ...fila('leo', 'Leo', leo)];
 }
@@ -861,12 +891,13 @@ function pregunta({ busca, va }: Estado): readonly Solido[] {
   if (busca === undefined) return [];
   const { quien, hasta } = busca;
   const deLejos = hasta === 'c0' || hasta === 'por-mezclar' || hasta === 'nuevo';
-  const x = deLejos ? xDelTrozo(TROZO.ada) : 4.6;
+  const deAda = xDelTrozo(TROZO.ada);
+  const x = deLejos ? 11.2 : hasta === 'marca' ? 9.8 : 4.6;
   const bloqueDeAda = Math.floor((TROZO.ada / TROZOS) * BLOQUES) - 1;
   const xDeAda = xDelBloque(bloqueDeAda, va);
   const enC0 = C0.delante - 0.6;
   const acaba: Readonly<Record<Busca['hasta'], readonly [pieza: string, donde: V3, arco: number]>> = {
-    c0: ['memoria/c0', [x, 1.75, enC0], 1.2],
+    c0: ['memoria/c0', [deAda, 1.75, enC0], 1.2],
     marca: ['memoria/c0', [xDelTrozo(TROZO.eva), 1.75, enC0], 1.2],
     'por-mezclar': ['disco/por-mezclar', [xDeAda, 2.9, Z.detras], 3.4],
     nuevo: ['disco/recien-escritos', [xDeAda, 2.9, Z.delante], 3.4],
@@ -880,9 +911,15 @@ function pregunta({ busca, va }: Estado): readonly Solido[] {
   };
   const [pieza, donde, arco] = acaba[hasta];
   const unaHoja = hasta === 'por-mezclar' || hasta === 'nuevo';
+  // El camino sale de al lado del cartel, por la parte que le pilla de paso: encima taparía el nombre.
+  const deUnLado = x + (donde[0] < x - 3 ? -1 : 1) * (anchoDeLetra(quien, 1.5) / 2 + 0.75);
   return [
     cartel('pregunta', pieza, [x, 0, -10.3], { renglones: [quien], cuerpo: 1.5 }, { tono: 0.35 }),
-    ...flecha('pregunta/camino', pieza, [x, 1.6, -10.4], donde, { radio: 0.13, arco, material: 'dato' }),
+    ...flecha('pregunta/camino', pieza, [deUnLado, 0.7, -10.6], donde, {
+      radio: 0.13,
+      arco,
+      material: 'dato',
+    }),
     // Del disco se trae una hoja suelta, que asoma del bloque en el que está.
     ...(unaHoja
       ? [
@@ -902,7 +939,7 @@ const solidosDe = (estado: Estado): readonly Solido[] => [
     tono: estado.apagada === true ? -0.8 : -0.15,
     impresos: [letra('memoria', 3, [-20.6 + anchoDeLetra('memoria', 3) / 2, -7.5], { tinta: 'claro' })],
   }),
-  caja('disco', 'disco', [0, -0.35, 9.9], [48, 0.35, 10.6], 'resina', {
+  caja('disco', 'disco', [0, -0.35, 10.5], [48, 0.35, 11.8], 'resina', {
     tono: 0.1,
     impresos: [letra('disco', 2.7, [-23.4 + anchoDeLetra('disco', 2.7) / 2, 3.7], { tinta: 'claro' })],
   }),

@@ -8,7 +8,7 @@
  * La mesa está cortada por donde menos cabe, y ahí se separa.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
+import { caja, conCamara, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 type Punto = readonly [x: number, z: number];
@@ -18,12 +18,12 @@ interface Nudo {
   readonly alto: number;
 }
 const NUDOS = {
-  presa: { nombre: 'Presa', en: [-13, 0], alto: 2.3 },
-  arco: { nombre: 'Arco', en: [-5.5, -7], alto: 1.8 },
-  canal: { nombre: 'Canal', en: [-5.5, 7], alto: 1.7 },
+  presa: { nombre: 'Presa', en: [-12.2, 0], alto: 2.3 },
+  arco: { nombre: 'Arco', en: [-5.3, -7], alto: 1.8 },
+  canal: { nombre: 'Canal', en: [-5.3, 7], alto: 1.7 },
   balsa: { nombre: 'Balsa', en: [5, -7], alto: 1.4 },
   dique: { nombre: 'Dique', en: [5, 7], alto: 1.1 },
-  villa: { nombre: 'Villa', en: [15, 0], alto: 0.6 },
+  villa: { nombre: 'Villa', en: [14.4, 0], alto: 0.6 },
 } as const satisfies Record<string, Nudo>;
 type IdNudo = keyof typeof NUDOS;
 const TODOS = ['presa', 'arco', 'canal', 'balsa', 'dique', 'villa'] as const satisfies readonly IdNudo[];
@@ -36,14 +36,14 @@ interface Tubo {
 }
 /** De dónde sale cada uno, adónde llega y dónde va su cartel. */
 const TUBOS = [
-  { id: 'presa-arco', de: 'presa', a: 'arco', cartel: [-12.9, -6.4] },
-  { id: 'presa-canal', de: 'presa', a: 'canal', cartel: [-12.9, 6.4] },
-  { id: 'arco-dique', de: 'arco', a: 'dique', cartel: [-4.9, 0.6] },
-  { id: 'arco-balsa', de: 'arco', a: 'balsa', cartel: [-3, -11] },
-  { id: 'canal-dique', de: 'canal', a: 'dique', cartel: [-0.2, 10.9] },
-  { id: 'balsa-dique', de: 'balsa', a: 'dique', cartel: [8.6, 0] },
-  { id: 'dique-villa', de: 'dique', a: 'villa', cartel: [13.4, 6.4] },
-  { id: 'balsa-villa', de: 'balsa', a: 'villa', cartel: [13.4, -6.4] },
+  { id: 'presa-arco', de: 'presa', a: 'arco', cartel: [-12.2, -6.6] },
+  { id: 'presa-canal', de: 'presa', a: 'canal', cartel: [-12.2, 6.6] },
+  { id: 'arco-dique', de: 'arco', a: 'dique', cartel: [-4.6, 0.6] },
+  { id: 'arco-balsa', de: 'arco', a: 'balsa', cartel: [-0.3, -11.3] },
+  { id: 'canal-dique', de: 'canal', a: 'dique', cartel: [-0.6, 11.2] },
+  { id: 'balsa-dique', de: 'balsa', a: 'dique', cartel: [8.25, 0] },
+  { id: 'dique-villa', de: 'dique', a: 'villa', cartel: [12.5, 6.6] },
+  { id: 'balsa-villa', de: 'balsa', a: 'villa', cartel: [12.5, -6.6] },
 ] as const satisfies readonly Tubo[];
 type IdTubo = (typeof TUBOS)[number]['id'];
 /** Litros por segundo en cada tubo: los que lleva o los que caben. */
@@ -91,73 +91,81 @@ const CORTES = {
   menor: {
     conLaPresa: ['presa', 'arco', 'canal', 'dique'],
     cuerda: [
-      [0.6, -FONDO],
-      [0.6, -4],
+      [2.6, -FONDO],
+      [2.6, -10],
+      [1, -8.6],
+      [1, -4.4],
       [2.6, -1.4],
-      [6.4, 2.5],
-      [8.8, 3],
-      [9.8, 6],
-      [9.8, FONDO],
+      [4, 2],
+      [8.2, 2.6],
+      [8.75, 5.6],
+      [8.75, FONDO],
     ],
   },
   'solo-la-presa': {
     conLaPresa: ['presa'],
     cuerda: [
-      [-9.4, -FONDO],
-      [-9.4, -6.4],
-      [-9.4, -3],
-      [-9.4, 0],
-      [-9.4, 3],
-      [-9.4, 6.4],
-      [-9.4, FONDO],
+      [-8.85, -FONDO],
+      [-8.85, -6.4],
+      [-8.6, -3],
+      [-8.4, 0],
+      [-8.6, 3],
+      [-8.85, 6.4],
+      [-8.85, FONDO],
     ],
   },
   'con-canal': {
     conLaPresa: ['presa', 'canal'],
     cuerda: [
-      [-9.4, -FONDO],
-      [-9.4, -6.4],
-      [-9.4, -1.6],
-      [-8.4, 2.4],
-      [-1.8, 3.4],
-      [-0.2, 6],
-      [-0.2, FONDO],
+      [-8.85, -FONDO],
+      [-8.85, -6.4],
+      [-8.4, -1.6],
+      [-8.1, 2.2],
+      [-2.8, 2.3],
+      [-0.1, 5.4],
+      [-0.1, 8.6],
+      [2.7, 9.9],
+      [2.7, FONDO],
     ],
   },
   'con-arco': {
     conLaPresa: ['presa', 'arco'],
     cuerda: [
-      [0.6, -FONDO],
+      [2.6, -FONDO],
+      [2.6, -10],
+      [1, -8.6],
       [0.6, -5.6],
-      [-2.4, -2.6],
-      [-8.2, -1.8],
-      [-9.4, 2],
-      [-9.4, 6.4],
-      [-9.4, FONDO],
+      [-2.4, -2.9],
+      [-7.8, -1.6],
+      [-8.3, 1.8],
+      [-8.85, 6.4],
+      [-8.85, FONDO],
     ],
   },
   'con-canal-y-dique': {
     conLaPresa: ['presa', 'canal', 'dique'],
     cuerda: [
-      [-9.4, -FONDO],
-      [-9.4, -3.6],
-      [-8.2, -1.8],
-      [2, -1.8],
-      [8.8, 3],
-      [9.8, 6],
-      [9.8, FONDO],
+      [-8.85, -FONDO],
+      [-8.85, -6],
+      [-8.2, -2.2],
+      [-7.4, -1.6],
+      [2, -1.6],
+      [4, 2],
+      [8.2, 2.6],
+      [8.75, 5.6],
+      [8.75, FONDO],
     ],
   },
   'todos-menos-la-villa': {
     conLaPresa: ['presa', 'arco', 'canal', 'dique', 'balsa'],
     cuerda: [
-      [9.8, -FONDO],
-      [9.8, -6],
-      [10.4, -3.6],
-      [11.66, 0],
-      [10.4, 3.6],
-      [9.8, 6],
-      [9.8, FONDO],
+      [8.45, -FONDO],
+      [8.45, -6.2],
+      [10.2, -2.6],
+      [11.05, 0],
+      [10.2, 2.6],
+      [8.75, 5.6],
+      [8.75, FONDO],
     ],
   },
 } as const satisfies Record<string, Corte>;
@@ -377,9 +385,9 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.35;
-const RADIO = 2.9;
+const RADIO = 3.1;
 /** Lo que se aparta el lado de la villa. */
-const SEPARA = 2.4;
+const SEPARA = 2;
 
 const encendida = ({ luz }: Estado, pieza: string): number => (luz.includes(pieza) ? 1 : 0);
 /** El lado de la mesa en el que está cada nudo no cambia, aunque la cuerda se tienda por otro sitio. */
@@ -413,8 +421,8 @@ const nudos = (estado: Estado): readonly Solido[] =>
       material: llega ? 'dato' : 'papel',
       luz: Math.max(encendida(estado, `red/${id}`), llega ? 0.45 : 0),
       impresos: [
-        letra(NUDOS[id].nombre, 1.7, [0, -0.95], { letra: 'interfaz' }),
-        letra(loQuePasa(id, estado), 1.8, [0, 1.15]),
+        letra(NUDOS[id].nombre, 1.9, [0, -1], { letra: 'interfaz' }),
+        letra(loQuePasa(id, estado), 2, [0, 1.25]),
       ],
     };
   });
@@ -478,18 +486,18 @@ function tubo(cual: Tubo & { readonly id: IdTubo }, estado: Estado): readonly So
         { ...suyo, id: `${id}/resto`, en: hasta, hasta: alSuelo(entre(desde, hasta, 0.64)) },
       ];
     }).flat(),
-    tarjeta(
+    caja(
       `${pieza}/cartel`,
       pieza,
       [x + corrido(estado, x > 5), SUELO, z],
+      [cual.id === 'balsa-dique' ? 5.1 : 5.8, 0.25, 2.7],
+      'papel',
       {
-        renglones: [roto ? 'roto' : `${String(lleva)} de ${String(caben)}`],
-        cuerpo: 1.65,
-        ancho: 5.5,
-        grosor: 0.25,
-        letra: 'interfaz',
+        luz,
+        impresos: [
+          letra(roto ? 'roto' : `${String(lleva)} de ${String(caben)}`, 1.85, [0, 0], { letra: 'interfaz' }),
+        ],
       },
-      { luz },
     ),
     ...(roto ? [] : flechasDe(cual, estado, (cano) => alLado([0, 0, 0], lado, enHaz(cano)))),
   ];
@@ -538,7 +546,7 @@ function flechasDe(
   ];
 }
 
-const BORDE = { izquierda: -17, derecha: 18.6 } as const;
+const BORDE = { izquierda: -15.9, derecha: 17.9 } as const;
 
 const mesa = (estado: Estado): readonly Solido[] => {
   const { cuerda } = CORTES.menor;
@@ -590,9 +598,9 @@ function corte(estado: Estado): readonly Solido[] {
         luz,
       };
     }),
-    caja('tablilla', 'corte', [13 + corrido(estado, true), SUELO, -10.9], [9.6, 0.4, 2.5], 'papel', {
+    caja('tablilla', 'corte', [13.2 + corrido(estado, true), SUELO, -11.1], [8.6, 0.4, 2.6], 'papel', {
       luz,
-      impresos: [letra(estado.cuenta ?? `caben ${String(caben)}`, 1.65, [0, 0], { letra: 'interfaz' })],
+      impresos: [letra(estado.cuenta ?? `caben ${String(caben)}`, 1.85, [0, 0], { letra: 'interfaz' })],
     }),
   ];
 }
@@ -605,7 +613,7 @@ const solidosDe = (estado: Estado): readonly Solido[] => [
 ];
 
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
-const POSE = conCamara(solidosDe(REPOSO), { grados: -6, altura: 52 }).pose;
+const POSE = conCamara(solidosDe(REPOSO), { grados: -6, altura: 62 }).pose;
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 1e-2,

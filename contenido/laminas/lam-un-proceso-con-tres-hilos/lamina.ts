@@ -8,10 +8,13 @@ const lamina: Lamina = {
   titulo: 'El programa `cuenta`, a mitad de dos sumas',
   pregunta: '¿Qué tiene cada hilo para él solo, y qué están tocando los tres?',
   omite: [
-    'Los tamaños no están a escala. Entre las pilas hay 8 MiB y el contador ocupa cuatro bytes.',
+    'Los tamaños no están a escala. Cada pila mide 8 MiB y el contador, cuatro bytes.',
+    'Las funciones y la variable están donde menos estorban. En la memoria van las dos funciones seguidas y después el contador.',
     'El 41 es un número cualquiera. Dos hilos pueden leer el mismo valor con el contador en cualquier punto.',
-    'De los registros se dibujan tres. En x86-64 son dieciséis de uso general, el contador de programa, las banderas y los vectoriales.',
-    'La ficha del núcleo se ha partido en lo común y lo de cada hilo. En Linux son un `struct` por hilo, con punteros a unos cuantos más que pueden ser compartidos.',
+    'Faltan el montón, la biblioteca y las funciones suyas que han llamado a `suma` y a `main`.',
+    'De los registros se dibujan cuatro. En x86-64 son dieciséis de uso general, el contador de programa, las banderas, los vectoriales y alguno más.',
+    'Cada hilo tiene otra pila, pequeña, que usa el núcleo mientras lo atiende. Tampoco sale.',
+    'Lo que apunta el núcleo se ha partido en lo de cada hilo y lo de todos. En Linux hay un `struct` por hilo, con punteros a unos cuantos más que pueden ser compartidos.',
   ],
   fuentes: [
     { recurso: OSTEP, lugar: '§26.1 a §26.4, figuras 26.1 y 26.7' },
@@ -24,9 +27,10 @@ const lamina: Lamina = {
       nombre: 'La memoria del proceso',
       ingles: 'address space',
       categoria: 'implementacion',
-      queEs: 'Una sola para los tres. Una dirección significa lo mismo en cualquiera de ellos.',
+      queEs:
+        'Un solo espacio de direcciones para los tres. La misma dirección lleva al mismo byte, la use quien la use.',
       porQue: 'Para pasarse un dato basta con escribirlo. No hay que copiarlo ni pedírselo al núcleo.',
-      sinElla: 'Serían tres procesos.',
+      sinElla: 'Serían tres procesos, y cada uno sumaría en su propio contador.',
       capitulo: 'memoria-virtual',
     },
     {
@@ -34,8 +38,8 @@ const lamina: Lamina = {
       padre: 'memoria',
       nombre: 'Las instrucciones',
       categoria: 'implementacion',
-      queEs: '`main` y `suma`. Los hilos A y B ejecutan la misma función.',
-      porQue: 'Cada uno lleva apuntado por dónde va, así que con una copia del código sobra.',
+      queEs: '`suma` y `main`. A y B ejecutan la misma función, y cada uno va por su renglón.',
+      porQue: 'Nadie las cambia mientras el programa corre, así que con una copia hay para todos.',
       detalle: [
         'Sin optimizar, cada suma son tres instrucciones: cargar el contador, sumarle uno y guardarlo.',
       ],
@@ -43,10 +47,10 @@ const lamina: Lamina = {
     {
       id: 'memoria/contador',
       padre: 'memoria',
-      nombre: '`contador`',
+      nombre: 'La variable global, `contador`',
       categoria: 'implementacion',
-      queEs: 'La variable en la que suman los dos. Ahora vale 41.',
-      porQue: 'Es global, y las variables globales son del proceso.',
+      queEs: 'Donde suman los dos. Ahora vale 41.',
+      porQue: 'Está declarada fuera de las funciones, y de esas hay una para todo el proceso.',
       cifras: [
         {
           nombre: 'Vale',
@@ -60,23 +64,12 @@ const lamina: Lamina = {
       cita: { recurso: OSTEP, lugar: '§26.3 y §26.4' },
     },
     {
-      id: 'memoria/pila-main',
-      padre: 'memoria',
-      nombre: 'La pila de `main`',
-      categoria: 'implementacion',
-      queEs: 'La que el núcleo prepara al cargar el programa. Aquí están los números de los otros dos hilos.',
-      porQue: '`main` está dentro de `pthread_join`, y en algún sitio pone adónde volver.',
-      detalle: ['Es la única que puede crecer mientras el programa corre.'],
-      termino: 'pila',
-    },
-    {
       id: 'memoria/pila-a',
       padre: 'memoria',
       nombre: 'La pila de A',
       categoria: 'implementacion',
       queEs: 'Un trozo de memoria corriente que ha pedido `pthread_create`. Dentro está la `i` de A.',
-      porQue:
-        'A y B están dentro de llamadas distintas. Con una pila para los dos se pisarían las variables.',
+      porQue: 'A y B están dentro de llamadas distintas, y cada uno tiene que acordarse de las suyas.',
       sinElla: 'El primer `call` de B escribiría encima de las variables de A.',
       cifras: [
         {
@@ -86,6 +79,7 @@ const lamina: Lamina = {
           matiz: 'glibc 2.43 toma el límite de la pila del proceso',
         },
       ],
+      termino: 'pila',
       cita: { recurso: OSTEP, lugar: 'pág. 2, figura 26.1' },
     },
     {
@@ -101,12 +95,11 @@ const lamina: Lamina = {
     {
       id: 'memoria/propio-a',
       padre: 'memoria',
-      nombre: 'Las variables `thread_local` de A',
+      nombre: 'El bloque propio de A',
       ingles: 'thread-local storage',
       categoria: 'implementacion',
-      queEs: 'Un bloque pequeño, en lo alto de la pila de A, con su copia de cada una. `errno` es de estas.',
-      porQue:
-        'Hay variables con un solo nombre que cada hilo necesita para él, como el último error que le ha dado el sistema.',
+      queEs: 'Las variables que tienen un nombre para todos y un valor para cada hilo. `errno` es de estas.',
+      porQue: 'El último error que le ha dado el sistema a A no le sirve a nadie más.',
       sinElla: 'Un hilo leería en `errno` el error de otro.',
       capitulo: 'del-archivo-al-proceso',
     },
@@ -115,9 +108,25 @@ const lamina: Lamina = {
       padre: 'memoria',
       nombre: 'La pila de B',
       categoria: 'implementacion',
-      queEs: 'Otro trozo igual, 8 392 704 bytes más abajo.',
-      porQue: 'La `i` de B no es la de A, aunque en el programa se llamen igual.',
-      detalle: ['También tiene su página prohibida y sus variables propias, que aquí no se dibujan.'],
+      queEs: 'Otro trozo igual, pegado al de A por debajo, con su página prohibida y su bloque propio.',
+      porQue: 'La `i` de B es otra variable, aunque en el programa se llame igual.',
+      cifras: [
+        {
+          nombre: 'De la `i` de A a la de B',
+          valor: '8 392 704 bytes',
+          categoria: 'observacion',
+          matiz: 'una pila de 8 MiB y una página de 4096 bytes',
+        },
+      ],
+    },
+    {
+      id: 'memoria/pila-main',
+      padre: 'memoria',
+      nombre: 'La pila de `main`',
+      categoria: 'implementacion',
+      queEs: 'La que preparó el núcleo al cargar el programa. `main` está dentro de `pthread_join`.',
+      porQue: 'Un proceso nace con un hilo, y ese hilo ya necesitaba una pila antes de crear a los demás.',
+      detalle: ['Es la única que crece según hace falta. Las otras dos se piden enteras.'],
     },
     {
       id: 'procesador-1',
@@ -125,7 +134,7 @@ const lamina: Lamina = {
       nombre: 'Un procesador, con A',
       categoria: 'implementacion',
       queEs: 'Un juego de registros con los valores de A.',
-      porQue: 'Mientras A tenga el turno son suyos, y ningún otro hilo puede verlos.',
+      porQue: 'Mientras A tenga el turno son suyos, y ningún otro hilo puede leerlos.',
       termino: 'registro',
     },
     {
@@ -133,8 +142,8 @@ const lamina: Lamina = {
       padre: 'procesador-1',
       nombre: 'Por dónde va A',
       categoria: 'implementacion',
-      queEs: 'La dirección de `addl $1, %eax`, la segunda de las tres.',
-      porQue: 'Es lo que hace que A sea una línea de ejecución distinta de B.',
+      queEs: 'La dirección de lo que A va a hacer ahora, que es sumarle uno a lo que ha leído.',
+      porQue: 'Con un número así cada uno, A y B pueden ir por renglones distintos de la misma función.',
       termino: 'contador-de-programa',
     },
     {
@@ -142,9 +151,17 @@ const lamina: Lamina = {
       padre: 'procesador-1',
       nombre: 'La cima de la pila de A',
       categoria: 'implementacion',
-      queEs: 'Una dirección de su trozo de 8 MiB.',
-      porQue: 'Con cambiar este número y el de al lado se pasa de un hilo a otro.',
+      queEs: 'La dirección de la última hoja que se ha puesto en su pila.',
+      porQue: 'El procesador no sabe cuántas pilas hay. Trabaja en la que diga este registro.',
       termino: 'puntero-de-pila',
+    },
+    {
+      id: 'procesador-1/propio',
+      padre: 'procesador-1',
+      nombre: 'La dirección del bloque propio de A',
+      categoria: 'implementacion',
+      queEs: 'El registro `fs`, que en Linux señala el bloque de lo que es solo de ese hilo.',
+      porQue: 'La misma instrucción tiene que encontrar en A el `errno` de A, y en B, el de B.',
     },
     {
       id: 'procesador-1/eax',
@@ -153,7 +170,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Un 41, que A acaba de leer del contador.',
       porQue:
-        'El procesador no suma en la memoria con estas instrucciones. Trae el número, lo cambia y lo devuelve.',
+        'Con estas instrucciones no se suma en la memoria. Se trae el número, se cambia aquí y se devuelve.',
     },
     {
       id: 'procesador-2',
@@ -162,7 +179,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Otro juego de registros, con los valores de B, en este mismo instante.',
       porQue: 'Con dos procesadores, dos hilos avanzan a la vez de verdad.',
-      sinElla: 'A y B se turnarían, y el problema sería el mismo con menos frecuencia.',
+      sinElla: 'A y B se turnarían, y las sumas se perderían igual, aunque menos veces.',
     },
     {
       id: 'procesador-2/eax',
@@ -173,37 +190,20 @@ const lamina: Lamina = {
       porQue: 'Nada le ha dicho a B que A tiene una suma a medias.',
     },
     {
-      id: 'procesador-2/pila',
-      padre: 'procesador-2',
-      nombre: 'La cima de la pila de B',
-      categoria: 'implementacion',
-      queEs: 'Una dirección del otro trozo.',
-      porQue: 'Cada procesador trabaja sobre la pila del hilo que le ha tocado.',
-    },
-    {
       id: 'comun',
       padre: null,
-      nombre: 'Lo que el núcleo guarda una vez',
+      nombre: 'Lo que el núcleo apunta una vez',
       categoria: 'implementacion',
-      queEs: 'Lo que es del proceso. Las fichas de los tres hilos llevan aquí.',
+      queEs: 'Lo que es del proceso. Las tres fichas llevan aquí.',
       porQue: 'Si un hilo abre un archivo, los otros tienen que poder usarlo.',
       termino: 'proceso',
-    },
-    {
-      id: 'comun/numero',
-      padre: 'comun',
-      nombre: 'El PID',
-      categoria: 'implementacion',
-      queEs: 'Uno para los tres. Es lo que devuelve `getpid` en cualquiera de ellos.',
-      porQue: 'Desde fuera, esto es un programa.',
-      cita: { recurso: CLONE, lugar: '«CLONE_THREAD»' },
     },
     {
       id: 'comun/tablas',
       padre: 'comun',
       nombre: 'Las tablas de páginas',
       categoria: 'implementacion',
-      queEs: 'Dicen dónde está cada página de la memoria. Los dos procesadores usan las mismas.',
+      queEs: 'Dicen en qué sitio de la memoria está cada página. Los dos procesadores usan las mismas.',
       porQue: 'De aquí sale que los tres vean lo mismo.',
       detalle: ['Al pasar de un hilo a otro del mismo proceso no hay que tocarlas.'],
       capitulo: 'traducir-direcciones',
@@ -214,23 +214,12 @@ const lamina: Lamina = {
       padre: 'comun',
       nombre: 'Los descriptores',
       categoria: 'implementacion',
-      queEs: 'Una sola tabla. El 3 de A es el 3 de B.',
+      queEs: 'Una sola tabla de lo que está abierto. El 3 de A es el 3 de B.',
       porQue: 'Uno acepta una conexión y otro la atiende con el mismo número.',
-      sinElla: 'Habría que mandar cada archivo de un hilo a otro.',
-      detalle: ['Si A cierra el 3 mientras B lo está usando, B se queda sin él.'],
+      sinElla: 'Habría que mandar cada archivo abierto de un hilo a otro.',
+      detalle: ['Si A cierra el 3, se cierra para todos, y la próxima vez que B lo use le dará un error.'],
       termino: 'descriptor-de-archivo',
       cita: { recurso: CLONE, lugar: '«CLONE_FILES»' },
-    },
-    {
-      id: 'comun/manejadores',
-      padre: 'comun',
-      nombre: 'Los manejadores de señales',
-      categoria: 'implementacion',
-      queEs: 'Qué función atiende cada señal. Lo que diga uno vale para todos.',
-      porQue: 'Son funciones del programa, y el programa es uno.',
-      sinElla: 'Lo que haría una señal dependería de qué hilo la recibiera, y eso lo decide el núcleo.',
-      termino: 'senal',
-      cita: { recurso: CLONE, lugar: '«CLONE_SIGHAND»' },
     },
     {
       id: 'comun/carpeta',
@@ -238,25 +227,59 @@ const lamina: Lamina = {
       nombre: 'La carpeta de trabajo',
       categoria: 'implementacion',
       queEs: 'También es una. Si A llama a `chdir`, se mueven los tres.',
-      porQue: 'Viene de cuando un proceso tenía un solo hilo, y se dejó como estaba.',
-      sinElla: 'La ruta `datos.txt` sería un archivo distinto en cada hilo.',
+      porQue: 'Cuando se pensó, un proceso tenía un solo hilo, y así se ha quedado.',
       cita: { recurso: CLONE, lugar: '«CLONE_FS»' },
+    },
+    {
+      id: 'comun/manejadores',
+      padre: 'comun',
+      nombre: 'Qué hacer con cada señal',
+      categoria: 'implementacion',
+      queEs: 'Qué función atiende cada señal. Lo que diga un hilo vale para todos.',
+      porQue: 'Una señal al proceso la atiende el hilo que elija el núcleo, y tiene que dar igual cuál sea.',
+      termino: 'senal',
+      cita: { recurso: CLONE, lugar: '«CLONE_SIGHAND»' },
+    },
+    {
+      id: 'comun/numero',
+      padre: 'comun',
+      nombre: 'El número del proceso',
+      ingles: 'PID',
+      categoria: 'implementacion',
+      queEs: 'Uno para los tres. Es lo que devuelve `getpid` en cualquiera de ellos.',
+      porQue: 'Desde fuera, esto es un solo programa.',
+      cita: { recurso: CLONE, lugar: '«CLONE_THREAD»' },
     },
     {
       id: 'fichas',
       padre: null,
-      nombre: 'Lo que el núcleo guarda por hilo',
+      nombre: 'Lo que el núcleo apunta de cada hilo',
       categoria: 'implementacion',
-      queEs:
-        'Una ficha para cada uno. El planificador reparte el procesador entre fichas y no entre programas.',
-      porQue: 'Uno puede estar esperando mientras los otros dos siguen.',
+      queEs: 'Una ficha para cada uno. El núcleo reparte los procesadores entre fichas.',
+      porQue: 'Así uno puede estar esperando mientras los otros dos siguen.',
+    },
+    {
+      id: 'fichas/a',
+      padre: 'fichas',
+      nombre: 'La de A',
+      categoria: 'implementacion',
+      queEs: 'Dice que está corriendo. Su número, el 9, es el del hilo, y no el del proceso.',
+      porQue: 'Cada hilo tiene su estado, su turno y sus señales bloqueadas.',
+    },
+    {
+      id: 'fichas/b',
+      padre: 'fichas',
+      nombre: 'La de B',
+      categoria: 'implementacion',
+      queEs: 'También corriendo, en el otro procesador.',
+      porQue: 'Para repartir los turnos, A y B son tan distintos como dos programas.',
     },
     {
       id: 'fichas/main',
       padre: 'fichas',
       nombre: 'La de `main`',
       categoria: 'implementacion',
-      queEs: 'Bloqueado. Está en `pthread_join`, esperando a que A termine.',
+      queEs: 'Está esperando a que A termine, y el núcleo no le da turno mientras tanto.',
       porQue: 'El `printf` del final tiene que salir cuando ya no sume nadie.',
     },
     {
@@ -265,24 +288,8 @@ const lamina: Lamina = {
       nombre: 'Los registros de `main`',
       categoria: 'implementacion',
       queEs: 'Guardados aquí desde que dejó el procesador.',
-      porQue: 'Es todo lo que hace falta para seguirlo. Su memoria no se ha movido.',
+      porQue: 'Con esto basta para seguirlo donde estaba. Su pila no se ha movido.',
       termino: 'cambio-de-contexto',
-    },
-    {
-      id: 'fichas/a',
-      padre: 'fichas',
-      nombre: 'La de A',
-      categoria: 'implementacion',
-      queEs: 'En ejecución. Tiene su propio número, el TID.',
-      porQue: 'Cada hilo tiene su estado, su turno y sus señales bloqueadas.',
-    },
-    {
-      id: 'fichas/b',
-      padre: 'fichas',
-      nombre: 'La de B',
-      categoria: 'implementacion',
-      queEs: 'En ejecución, en otro procesador.',
-      porQue: 'Para el planificador, A y B son tan distintos como dos programas.',
     },
   ],
   relaciones: [
@@ -290,7 +297,7 @@ const lamina: Lamina = {
       tipo: 'apunta',
       desde: 'procesador-1/siguiente',
       hacia: 'memoria/instrucciones',
-      explicacion: 'Los dos hilos apuntan a la misma función, cada uno a su instrucción.',
+      explicacion: 'A y B van por la misma función, cada uno por su instrucción.',
     },
     {
       tipo: 'apunta',
@@ -300,15 +307,21 @@ const lamina: Lamina = {
     },
     {
       tipo: 'apunta',
-      desde: 'procesador-2/pila',
+      desde: 'procesador-1/propio',
+      hacia: 'memoria/propio-a',
+      explicacion: 'De ahí saca A su `errno`.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'procesador-2',
       hacia: 'memoria/pila-b',
-      explicacion: 'Lo mismo para B.',
+      explicacion: 'Los registros de B señalan la pila de B, su bloque propio y su renglón de `suma`.',
     },
     {
       tipo: 'copia',
       desde: 'procesador-1/eax',
       hacia: 'memoria/contador',
-      explicacion: 'Lo que había al leerlo. Si el contador cambia, este no se entera.',
+      explicacion: 'Lo que había al leerlo. Si el contador cambia, este se queda como estaba.',
     },
     {
       tipo: 'copia',
@@ -326,20 +339,13 @@ const lamina: Lamina = {
       tipo: 'protege',
       desde: 'memoria/guarda-a',
       hacia: 'memoria/pila-b',
-      explicacion: 'Está entre las dos. A no puede llegar a la pila de B sin tropezar con ella.',
-    },
-    {
-      tipo: 'posee',
-      desde: 'fichas/a',
-      hacia: 'memoria/propio-a',
-      explicacion:
-        'El núcleo guarda la dirección de este bloque y la pone en un registro cuando le toca a A.',
+      explicacion: 'Está entre las dos. Si A se pasa de la suya, tropieza aquí antes de llegar a la de B.',
     },
     {
       tipo: 'traduce',
       desde: 'comun/tablas',
       hacia: 'memoria',
-      explicacion: 'Una sola traducción para los tres.',
+      explicacion: 'La misma traducción para los tres.',
     },
     {
       tipo: 'describe',
@@ -369,19 +375,19 @@ const lamina: Lamina = {
       tipo: 'describe',
       desde: 'fichas/a',
       hacia: 'procesador-1',
-      explicacion: 'Dice que A está en marcha y dónde.',
+      explicacion: 'Dice que A está corriendo. Sus registros están ahí, y el sitio de la ficha, vacío.',
     },
     {
       tipo: 'describe',
       desde: 'fichas/b',
       hacia: 'procesador-2',
-      explicacion: 'Dice que B está en marcha y dónde.',
+      explicacion: 'Lo mismo para B.',
     },
     {
       tipo: 'espera',
       desde: 'fichas/main',
-      hacia: 'fichas/a',
-      explicacion: 'Con `pthread_join`. Después esperará a B.',
+      hacia: 'memoria/propio-a',
+      explicacion: 'Al lado del `errno` de A hay una casilla que dirá cuándo ha terminado.',
     },
     {
       tipo: 'apunta',
@@ -393,45 +399,459 @@ const lamina: Lamina = {
   recorridos: [
     {
       id: 'una-suma-perdida',
-      titulo: 'Cómo se pierde una suma',
+      titulo: 'Dos sumas, y el contador sube una',
       pasos: [
-        { pieza: 'memoria/contador', texto: 'El contador vale 41.' },
-        { pieza: 'procesador-1/eax', texto: 'A lo carga en su registro.' },
+        {
+          pieza: 'procesador-1/eax',
+          texto:
+            'Los dos han leído ya un 41. A le suma uno y en su `eax` queda un 42. La memoria sigue diciendo 41, porque la suma se hace aquí.',
+        },
+        {
+          pieza: 'memoria/contador',
+          texto: 'A guarda su 42. Hasta aquí todo está bien: había 41 sumas hechas y esta es la siguiente.',
+        },
         {
           pieza: 'procesador-2/eax',
-          texto: 'B también, antes de que A haya terminado. Los dos tienen un 41.',
+          texto: 'B le suma uno a su 41, el que leyó antes. Nadie le ha dicho que el contador va ya por 42.',
         },
-        { pieza: 'procesador-1/siguiente', texto: 'A suma uno y guarda un 42.' },
-        { pieza: 'procesador-2', texto: 'B hace lo mismo con el suyo, y guarda otro 42 encima.' },
-        { pieza: 'memoria/contador', texto: 'Dos sumas hechas, y el contador ha subido una.' },
-      ],
-    },
-    {
-      id: 'lo-de-uno-solo',
-      titulo: 'Lo que A no comparte',
-      pasos: [
-        { pieza: 'procesador-1', texto: 'Los registros. Mientras tenga el turno, nadie más los ve.' },
+        {
+          pieza: 'memoria/contador',
+          texto: 'Y guarda otro 42 encima del de A. Mirando la memoria no se nota que haya pasado nada.',
+        },
         {
           pieza: 'memoria/pila-a',
-          texto: 'La pila, por acuerdo. Si A le da a B la dirección de una variable suya, B puede cambiarla.',
+          texto:
+            'Cada uno apunta en su `i` que ha hecho una más: 21 A y 22 B. Son 43 sumas, y el contador se ha quedado en 42.',
         },
-        { pieza: 'memoria/guarda-a', texto: 'La página prohibida del final, que lo separa del siguiente.' },
-        { pieza: 'memoria/propio-a', texto: 'Su copia de las variables `thread_local`.' },
-        { pieza: 'fichas/a', texto: 'Su ficha en el núcleo, con su número, su estado y su turno.' },
       ],
     },
     {
-      id: 'si-a-deja-el-procesador',
-      titulo: 'Lo que se movería si le tocara a `main`',
+      id: 'una-detras-de-otra',
+      titulo: 'Si B llega un poco más tarde',
       pasos: [
-        { pieza: 'procesador-1', texto: 'Los registros de A se guardan en su ficha.' },
-        { pieza: 'fichas/main/registros', texto: 'Los de `main` se cargan en el procesador.' },
+        {
+          pieza: 'procesador-2/eax',
+          texto:
+            'Esta vez B se retrasa y no ha leído todavía. En su `eax` queda un 39 de la suma anterior, que ya no le sirve.',
+        },
+        { pieza: 'memoria/contador', texto: 'A suma y guarda su 42.' },
+        { pieza: 'procesador-2/eax', texto: 'Ahora lee B, y se lleva el 42.' },
+        {
+          pieza: 'memoria/contador',
+          texto: 'Le suma uno y guarda un 43. Las dos `i` dicen 21 y 22, que también suman 43.',
+        },
+      ],
+    },
+    {
+      id: 'con-un-solo-procesador',
+      titulo: 'Con un solo procesador también se pierde',
+      pasos: [
+        {
+          pieza: 'procesador-1',
+          texto:
+            'Solo hay un procesador y lo tiene A, que ha leído un 41 y le ha sumado uno. Le falta guardarlo. B espera su turno.',
+        },
+        {
+          pieza: 'fichas/a',
+          texto: 'El reloj interrumpe justo ahí. El 42 se va con A a su ficha, y el contador se queda en 41.',
+        },
+        {
+          pieza: 'memoria/contador',
+          texto: 'Le toca a B, y en su turno le da tiempo a hacer 350 000 sumas. El contador va por 350 041.',
+        },
+        {
+          pieza: 'procesador-1/eax',
+          texto:
+            'Se acaba el turno de B y vuelve A. Sus registros salen de la ficha como entraron, con el 42.',
+        },
+        {
+          pieza: 'memoria/contador',
+          texto:
+            'A hace lo que le faltaba, que era guardarlo. El contador vuelve a 42, y todo el turno de B se ha perdido.',
+        },
+      ],
+    },
+    {
+      id: 'entra-otro-programa',
+      titulo: 'Le toca a un programa distinto',
+      pasos: [
+        {
+          pieza: 'fichas/a',
+          texto:
+            'A se ha quedado sin turno y sus registros bajan a la ficha. Le toca a `hola`, que es otro proceso.',
+        },
+        {
+          pieza: 'comun/tablas',
+          texto:
+            'Las direcciones de `hola` llevan a otra memoria, así que lo primero es cambiar las tablas de este procesador.',
+        },
+        {
+          pieza: 'procesador-1',
+          texto: 'Después se ponen sus registros, como se habrían puesto los de cualquier hilo.',
+        },
+        {
+          pieza: 'memoria/contador',
+          texto: 'El otro procesador tiene todavía las tablas de `cuenta`. Ahí B ha hecho veinte sumas más.',
+        },
+      ],
+    },
+    {
+      id: 'uno-espera-al-teclado',
+      titulo: 'A espera una tecla y B sigue',
+      pasos: [
+        {
+          pieza: 'memoria/instrucciones',
+          texto: 'En este programa las sumas las hace B solo. A va a leer una tecla con `read`.',
+        },
+        {
+          pieza: 'fichas/a',
+          texto:
+            'Nadie ha pulsado nada, así que el núcleo duerme a A y lo apunta en su ficha. El procesador queda libre.',
+        },
+        { pieza: 'memoria/contador', texto: 'B tiene la suya, y ha seguido. Lleva mil sumas más.' },
+        {
+          pieza: 'procesador-1/eax',
+          texto:
+            'Se pulsa una tecla. A sigue donde estaba y encuentra en `eax` un 1, los bytes que ha leído.',
+        },
+      ],
+    },
+    {
+      id: 'a-abre-un-archivo',
+      titulo: 'A abre un archivo y escribe B',
+      pasos: [
+        {
+          pieza: 'comun/descriptores',
+          texto:
+            'A abre `uno.txt` y el núcleo lo apunta en la primera fila libre, la 3. B duerme hasta que haya archivo.',
+        },
+        {
+          pieza: 'memoria/contador',
+          texto: 'A deja el 3 en una variable global, `f`, y despierta a B. No tiene que darle nada más.',
+        },
+        {
+          pieza: 'comun/descriptores',
+          texto: 'B escribe diez bytes en el 3. Como la tabla es la misma, van a parar a `uno.txt`.',
+        },
+      ],
+    },
+    {
+      id: 'a-cierra-el-3',
+      titulo: 'A cierra el archivo que usa B',
+      pasos: [
+        { pieza: 'comun/descriptores', texto: 'B escribe de vez en cuando en el 3, y todo va bien.' },
+        { pieza: 'comun/descriptores', texto: 'A lo cierra. La fila 3 se queda vacía para los tres.' },
+        {
+          pieza: 'memoria/pila-b',
+          texto:
+            'La siguiente escritura de B devuelve −1. En su `errno` hay un 9: ese descriptor no está abierto.',
+        },
+        {
+          pieza: 'comun/descriptores',
+          texto: 'A abre `dos.txt`. El núcleo da siempre la primera fila libre, que vuelve a ser la 3.',
+        },
+        {
+          pieza: 'comun/descriptores',
+          texto: 'B escribe otra vez en el 3. Ahora funciona, y sus diez bytes acaban en `dos.txt`.',
+        },
+      ],
+    },
+    {
+      id: 'dos-errores-a-la-vez',
+      titulo: 'Los dos fallan a la vez',
+      pasos: [
+        {
+          pieza: 'memoria/propio-a',
+          texto: 'A abre un archivo que no existe. `open` devuelve −1 y en el `errno` de A queda un 2.',
+        },
+        {
+          pieza: 'memoria/pila-b',
+          texto:
+            'Antes de que A lo mire, B escribe en el descriptor 7, que no está abierto. Su error es el 9, y va a su bloque.',
+        },
+        {
+          pieza: 'procesador-1/propio',
+          texto: 'A mira `errno`. Su registro `fs` lo lleva a su bloque, y ahí sigue el 2.',
+        },
+      ],
+    },
+    {
+      id: 'un-errno-para-todos',
+      titulo: 'Si solo hubiera un `errno`',
+      pasos: [
+        {
+          pieza: 'memoria/contador',
+          texto:
+            'Aquí `errno` es una variable global como las demás. A no encuentra su archivo, y queda apuntado un 2.',
+        },
+        { pieza: 'procesador-2', texto: 'B falla por otra cosa y escribe un 9 encima.' },
+        {
+          pieza: 'procesador-1/eax',
+          texto:
+            'A lo mira ahora y lee el 9. Cree que ha usado un descriptor cerrado, y va a buscar el fallo donde no está.',
+        },
+      ],
+    },
+    {
+      id: 'a-cambia-de-carpeta',
+      titulo: 'A cambia de carpeta y se mueven todos',
+      pasos: [
+        {
+          pieza: 'comun/carpeta',
+          texto: 'A llama a `chdir("/")`. Como la carpeta es una, ha cambiado la de los tres.',
+        },
+        {
+          pieza: 'comun/carpeta',
+          texto: 'B abre `datos.txt`, que estaba en `/tmp`. El núcleo lo busca en `/`, y no está.',
+        },
+      ],
+    },
+    {
+      id: 'llega-un-aviso',
+      titulo: 'Llega una señal al proceso',
+      pasos: [
+        {
+          pieza: 'comun/manejadores',
+          texto:
+            'El programa ha dicho que la señal 10 la atiende su función `avisa`. Llega una para el proceso 8.',
+        },
+        {
+          pieza: 'fichas/main',
+          texto:
+            'Tiene que atenderla uno de los tres. El núcleo se la ofrece primero a `main`, que estaba dormido, y lo despierta.',
+        },
         {
           pieza: 'memoria/pila-main',
-          texto: 'La cima de la pila vuelve a estar aquí, dentro de `pthread_join`.',
+          texto:
+            'Con el procesador que tenía A, `main` ejecuta `avisa`. Lo hace en su propia pila, encima de lo que ya tenía a medias.',
         },
-        { pieza: 'comun/tablas', texto: 'Las tablas se quedan. Siguen siendo las del mismo proceso.' },
-        { pieza: 'memoria', texto: 'En la memoria no se ha movido ni un byte.' },
+        {
+          pieza: 'fichas/main',
+          texto: 'Al acabar vuelve a dormirse en `pthread_join`, y A sigue con su suma.',
+        },
+      ],
+    },
+    {
+      id: 'main-no-la-quiere',
+      titulo: '`main` ha bloqueado la señal',
+      pasos: [
+        {
+          pieza: 'fichas/main',
+          texto: '`main` ha pedido que no le llegue la 10. Esa lista es suya, y A y B tienen otra cada uno.',
+        },
+        { pieza: 'comun/manejadores', texto: 'Llega una para el proceso, igual que antes.' },
+        { pieza: 'fichas/a', texto: 'A no la ha bloqueado, así que el núcleo se la da a A.' },
+        {
+          pieza: 'memoria/pila-a',
+          texto:
+            'Guarda en su pila los registros que tenía, con el 41, y le pone encima una llamada a `avisa`.',
+        },
+        {
+          pieza: 'procesador-1/eax',
+          texto: 'Cuando `avisa` vuelve, el núcleo se los devuelve. A sigue por donde iba, con su 41.',
+        },
+      ],
+    },
+    {
+      id: 'a-le-da-su-i',
+      titulo: 'A le da a B la dirección de su `i`',
+      pasos: [
+        {
+          pieza: 'memoria/pila-a',
+          texto:
+            'Aquí solo suma A, que lleva veinte. En `p`, que es global, ha guardado la dirección de su `i`.',
+        },
+        {
+          pieza: 'memoria/pila-a',
+          texto:
+            'B escribe un 0 en el sitio que dice `p`. La pila de A está en la misma memoria, y nada se lo impide.',
+        },
+        {
+          pieza: 'memoria/contador',
+          texto: 'A sigue sumando. El contador dice que van 21, y su `i`, que ha hecho una.',
+        },
+      ],
+    },
+    {
+      id: 'a-se-pasa-del-final',
+      titulo: 'A llega al final de su pila',
+      pasos: [
+        {
+          pieza: 'memoria/pila-a',
+          texto:
+            'La función `baja` se llama a sí misma. Cada llamada ocupa algo más de 1 KiB de la pila, y ninguna ha vuelto.',
+        },
+        {
+          pieza: 'memoria/guarda-a',
+          texto:
+            'Con casi ocho mil a medias no queda sitio. La siguiente escribe en la página prohibida, y el procesador la para.',
+        },
+        { pieza: 'fichas/a', texto: 'El núcleo le da la señal 11 a A, que es quien se ha salido.' },
+        {
+          pieza: 'fichas/main',
+          texto:
+            'Nadie ha dicho qué hacer con ella, y entonces se acaba el proceso entero, con B sumando y `main` a la espera.',
+        },
+      ],
+    },
+    {
+      id: 'salta-por-encima',
+      titulo: 'Una variable que pasa por encima',
+      pasos: [
+        {
+          pieza: 'memoria/pila-a',
+          texto:
+            'A está casi al final de su pila y llama a `grande`, que tiene un vector de 65 536 bytes. Empieza en la pila de A y acaba en la de B.',
+        },
+        {
+          pieza: 'memoria/pila-b',
+          texto:
+            'Escribe en `v[0]`, que es la punta de abajo. Por la página prohibida, que mide 4096 bytes, ha pasado sin tocarla.',
+        },
+        {
+          pieza: 'memoria/guarda-a',
+          texto:
+            'Si el compilador reserva el vector página a página y toca cada una, la primera que se sale es la prohibida, y ahí se para.',
+        },
+      ],
+    },
+    {
+      id: 'como-nace-b',
+      titulo: 'Cómo nace B',
+      pasos: [
+        {
+          pieza: 'memoria/pila-b',
+          texto:
+            '`main` llama a `pthread_create`, y la biblioteca pide sitio para una pila de 8 MiB y una página más. A existe ya, y no para de sumar.',
+        },
+        {
+          pieza: 'memoria/pila-b',
+          texto:
+            'En un extremo prohíbe la última página, y en el otro prepara el bloque propio de B, con un `errno` a cero.',
+        },
+        {
+          pieza: 'fichas/b',
+          texto:
+            'Entonces pide al núcleo la ficha, con `clone3`. B ya existe. Espera su turno, y empezará por el principio de `suma`.',
+        },
+        {
+          pieza: 'procesador-2',
+          texto: '`main` se duerme en `pthread_join` y le deja el procesador. B empieza con su `i` a cero.',
+        },
+      ],
+    },
+    {
+      id: 'a-acaba',
+      titulo: 'A acaba y `main` lo recoge',
+      pasos: [
+        {
+          pieza: 'memoria/pila-a',
+          texto:
+            'A ha dado diez millones de vueltas y sale de `suma`. En su pila no queda ninguna llamada. B va por la 6 127 388.',
+        },
+        {
+          pieza: 'memoria/propio-a',
+          texto:
+            'El núcleo tira su ficha y pone a cero la casilla `vivo`, que es la que estaba mirando `main`.',
+        },
+        {
+          pieza: 'fichas/main',
+          texto: '`main` se despierta. `pthread_join` vuelve, y toca la línea siguiente.',
+        },
+        {
+          pieza: 'fichas/main',
+          texto: 'Ahora espera a B, al que le quedan 3 872 612 sumas. Las hará sin que nadie lo estorbe.',
+        },
+        {
+          pieza: 'memoria/contador',
+          texto:
+            'Ya no suma nadie, y `main` lee el contador para escribirlo. De veinte millones, 11 690 645.',
+        },
+      ],
+    },
+    {
+      id: 'nace-otro-en-su-sitio',
+      titulo: 'Un hilo nuevo en la pila de A',
+      pasos: [
+        {
+          pieza: 'memoria/pila-a',
+          texto:
+            'A se ha acabado, y en `p` sigue la dirección de su `i`. La biblioteca no devuelve la pila: se la guarda para otro.',
+        },
+        {
+          pieza: 'memoria/pila-a',
+          texto: '`main` crea un hilo más, C, y le toca la pila que había guardada.',
+        },
+        {
+          pieza: 'procesador-1/eax',
+          texto:
+            '`main` lee lo que señala `p` y encuentra un 300. Es la `i` de C, que está en la misma dirección.',
+        },
+      ],
+    },
+    {
+      id: 'main-no-espera',
+      titulo: '`main` vuelve sin esperar',
+      pasos: [
+        {
+          pieza: 'memoria/instrucciones',
+          texto:
+            'En este programa no hay ningún `pthread_join`. `main` acaba de crear a B y su siguiente línea es `return`.',
+        },
+        {
+          pieza: 'fichas/main',
+          texto:
+            'Cuando `main` vuelve se acaba el proceso. A llevaba veinte sumas, y B no había hecho ninguna.',
+        },
+      ],
+    },
+    {
+      id: 'main-se-va',
+      titulo: '`main` se acaba y los otros siguen',
+      pasos: [
+        {
+          pieza: 'fichas/main',
+          texto:
+            '`main` llama a `pthread_exit` y se acaba él solo. Su ficha no se puede tirar todavía, porque lleva el número del proceso.',
+        },
+        {
+          pieza: 'comun',
+          texto:
+            'Al acabar el último de los otros dos se acaba el proceso, y el núcleo suelta lo que quedaba.',
+        },
+      ],
+    },
+    {
+      id: 'b-llama-a-execve',
+      titulo: 'B llama a `execve`',
+      pasos: [
+        { pieza: 'procesador-2', texto: 'B va a convertir el proceso en otro programa, con `execve`.' },
+        {
+          pieza: 'fichas/b',
+          texto:
+            'Lo primero que hace el núcleo es acabar con los demás hilos. El que queda se lleva el número del proceso, el 8.',
+        },
+        { pieza: 'memoria', texto: 'Después suelta toda la memoria, y con ella las tres pilas.' },
+        {
+          pieza: 'memoria/instrucciones',
+          texto: 'Y carga `pwd`, que empieza como todos: con un hilo y con la pila que prepara el núcleo.',
+        },
+      ],
+    },
+    {
+      id: 'a-llama-a-fork',
+      titulo: 'A llama a `fork`',
+      pasos: [
+        {
+          pieza: 'fichas/a',
+          texto:
+            'Este es el hijo, el proceso 11. La memoria está copiada entera, y hay un solo hilo: el que ha llamado a `fork`.',
+        },
+        {
+          pieza: 'memoria/contador',
+          texto:
+            'A hace diez sumas en su copia. De B ha quedado la pila, con una suma a medias que nadie va a acabar.',
+        },
       ],
     },
   ],

@@ -151,11 +151,11 @@ Por eso basta con comparar una entrada para saber si dos registros de un millón
 
 Mientras el líder no cambia, la comprobación nunca falla. Los líos vienen de los que se apagaron con órdenes a medio copiar. En la lámina el líder acaba de ganar el mandato 8, y tres de los otros registros no se parecen al suyo. El número de cada entrada es el mandato en el que se apuntó.
 
-Tú ves los cuatro a la vez y encuentras enseguida dónde se separan. El líder solo puede preguntar por una posición cada vez. ¿Por cuál empezarías? Pruébalo con «f», que tiene tantas entradas como él, y luego apaga «b» y mira qué hace el líder mientras no contesta.
+Tú ves los cuatro a la vez y encuentras enseguida dónde se separan. El líder solo puede preguntar por una posición cada vez. Para cada seguidora lleva apuntado qué entrada le toca. Empieza probando por el final, y cada vez que le contestan que no retrocede una. Cuando por fin le dicen que sí, manda desde ahí todo lo suyo, y lo que hubiera en su lugar se borra <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.3, pp. 7-8" />. ¿Con cuál de las tres tendrá que retroceder más veces? Di una antes de probarlas, y después apaga «b» y mira qué hace el líder mientras no contesta.
 
 <Lamina id="lam-registros-divergentes" />
 
-El líder arregla los registros de los demás, y el suyo no lo toca nunca. Para cada seguidora lleva apuntado qué entrada le toca. Empieza probando por el final, y cada vez que le contestan que no retrocede una. Cuando por fin le dicen que sí, manda desde ahí todo lo suyo, y lo que hubiera en su lugar se borra. Lo hace con los mismos mensajes con los que copia entradas nuevas, sin ningún modo especial para reparar <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.3, pp. 7-8" />. Con «b» retrocede seis veces, con «f» siete y con «d» ninguna, aunque «d» sea la que más entradas tiene. Lo que cuenta es dónde coinciden.
+El líder arregla los registros de los demás, y el suyo no lo toca nunca. Lo hace con los mismos mensajes con los que copia entradas nuevas, sin ningún modo especial para reparar <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.3, pp. 7-8" />.
 
 De una en una puede ser lento. Si la seguidora dice además qué mandato tiene en esa posición y dónde empieza, el líder se salta el mandato entero:
 
@@ -164,6 +164,8 @@ De una en una puede ser lento. Si la seguidora dice además qué mandato tiene e
 Probamos las dos maneras con los seis casos que dibuja el artículo. En cada columna está cuántas veces le dicen que no:
 
 <Salida ejemplo="raft/servidor" paso="reparar" />
+
+De una en una, con `b` retrocede seis veces, con `f` siete y con `d` ninguna, aunque `d` sea la que más entradas tiene. Lo que cuenta es dónde coinciden.
 
 A `f` le van ocho de once. Mandó en el 2 y en el 3, apuntó esas órdenes y se apagó sin que las copiara nadie. Como no llegaron a la mitad, no se le dijo a ningún cliente que estuvieran hechas, y se pueden borrar.
 

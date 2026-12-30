@@ -144,13 +144,11 @@ De la segunda línea a la tercera las dos sumas han pasado a 7 a la vez, aunque 
 
 Falta decir quién empieza. Un programa perezoso no calcula nada por su cuenta, y lo que lo pone en marcha es que haya que imprimir un resultado <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 196" />. Quien imprime pide el valor de un nodo, la *raíz*. Para calcularlo puede hacer falta el de otro, y entonces la raíz se queda esperando en una pila hasta que el otro esté listo <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 203" />. Por eso aquí se empieza por fuera, por `cuadrado`, y a la suma no se llega hasta que la multiplicación la necesita.
 
-Hay funciones que no acaban en ninguna cuenta. `primero(x, y)` da `x` tal como le ha llegado, y si alguien pide `primero(2 * 8, 1 / 0)`, lo que habría que escribir en la raíz es una multiplicación que ya tiene su propio nodo y que a lo mejor está usando otro. ¿Qué se escribe entonces? ¿Y qué es de la división? En la lámina están los dos grafos, este y el del cuadrado, con la pila en medio. Prueba a cambiarles las reglas, de una en una, y ve contando cuántas veces se suma y se multiplica: que cada `x` se lleve su copia de la suma, que nadie apunte el 7, que se calcule todo antes de entrar en las funciones.
+En la lámina está el grafo de `cuadrado(3 + 4)`, con la pila al lado. Prueba a cambiarle las reglas, de una en una, y ve contando cuántas veces se suma y se multiplica: que cada `x` se lleve su copia de la suma, que nadie apunte el 7, que se calcule todo antes de entrar en las funciones. El otro grafo que hay es de una función que no hace ninguna cuenta.
 
 <Lamina id="lam-reduccion-de-grafos" />
 
-Con la suma copiada hay que sumar dos veces, y sin apuntar el 7, también, que es lo que hacía ALGOL 60 con sus argumentos. Hacen falta las dos cosas a la vez, porque las flechas consiguen que haya un solo nodo, y escribir encima, que el segundo que llegue lo encuentre hecho.
-
-En la raíz de `primero` ha quedado un nodo que solo dice dónde está el valor, y a eso se le llama *indirección*. Este programa hace el mismo grafo dos veces, una con la indirección y otra copiando la cuenta en la raíz, y después pide las dos cosas, la raíz y la cuenta:
+La que no hace ninguna cuenta se llama `primero(x, y)`, y da `x` tal como le ha llegado. Si alguien pide `primero(2 * 8, 1 / 0)`, lo que habría que escribir en la raíz es una multiplicación que ya tiene su propio nodo y que a lo mejor está usando otro. Se puede copiar allí la cuenta entera, o dejar un nodo que solo diga dónde está el valor, y a eso se le llama *indirección*. Este programa hace el mismo grafo de las dos maneras, y después pide las dos cosas, la raíz y la cuenta:
 
 <Codigo ejemplo="evaluacion-perezosa/indireccion" archivo="primero.py" region="reduce" />
 
@@ -159,6 +157,8 @@ En la raíz de `primero` ha quedado un nodo que solo dice dónde está el valor,
 Con la copia se ha multiplicado dos veces, así que se ha perdido una de las dos condiciones, la de calcular cada cosa una sola vez <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 215" />. La indirección la conserva y cuesta un salto cada vez que se pasa por ella, y si se juntan muchas seguidas, muchos. Peyton Jones da dos maneras de que eso no pase. Una es calcular la cuenta antes de tocar la raíz, porque quien ha pedido la raíz la va a necesitar de todos modos, y entonces lo que se copia es un 16, que ya no da trabajo a nadie <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="pp. 216 y 217" />. La otra la hace el <T id="recoleccion-de-basura" adelanto="la parte de un lenguaje que busca la memoria que ya no usa nadie y la libera">recolector de basura</T>. Como tiene que pasar por todos los nodos que están en uso, aprovecha para quitar las indirecciones y dejar cada flecha apuntando al valor <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 217" />.
 
 La división se ha ido sin hacer. Desde que se aplicó `primero` no la señala nadie, y el recolector se la lleva sin que se sepa siquiera que no se podía calcular.
+
+En el grafo del cuadrado se suma una sola vez gracias a dos cosas. Las flechas consiguen que haya un solo nodo, y escribir encima, que el segundo que llegue lo encuentre hecho. Con la suma copiada hay que sumar dos veces, y sin apuntar el 7, también, que es lo que hacía ALGOL 60 con sus argumentos.
 
 ### Una lista sin fin en un solo nodo
 

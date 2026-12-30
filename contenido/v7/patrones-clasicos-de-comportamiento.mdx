@@ -88,7 +88,7 @@ Aquí están las cinco, una al lado de otra, con lo que hay en la memoria y lo q
 
 <Lamina id="lam-strategy-en-cinco-formas" recorrido="dos-lecturas" />
 
-En las tres primeras se cambia una dirección y en el `enum`, un número. La plantilla no se puede cambiar en marcha. Con el hueco sin rellenar, el objeto y el puntero paran el programa, `std::function` lanza una excepción y la plantilla ni siquiera compila. El `enum` con un número que no conoce no hace nada, y tampoco lo dice. El objeto tiene además un peligro suyo, que es que alguien lo destruya mientras una capa lo sigue señalando. Entonces el programa se para o, si en el hueco que ha quedado libre ha caído otra mezcla, pinta con ella.
+El objeto virtual tiene un peligro suyo. Si alguien lo destruye mientras una capa lo sigue señalando, el programa se para o, si en el hueco que ha quedado libre ha caído otra mezcla, pinta con ella. En lo demás se diferencian así:
 
 <Comparativa titulo="Qué permite cada forma de guardar una mezcla">
 

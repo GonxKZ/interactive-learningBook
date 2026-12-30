@@ -634,11 +634,11 @@ Y en Python:
 
 <Salida ejemplo="nombres-en-python/tres-modelos" paso="python" />
 
-Las tres veces se ha escrito lo mismo, y en C `p.x` sigue a 0 mientras que en Java y en Python vale 9. ¿Qué habría que cambiar en el programa de C para que `p` también viera el 9? ¿Y en el de Python, para que no lo viera? Las dos cosas se pueden probar en la lámina, en la `q` de cada uno.
+Las tres veces se ha escrito lo mismo, y en C `p.x` sigue a 0 mientras que en Java y en Python vale 9. Busca en la lámina cuántas partículas hay en cada lenguaje y qué hay dentro de cada `q`.
 
 <Lamina id="lam-tres-modelos-de-variable" />
 
-En C hay que declarar `q` como un puntero y guardar en él dónde está `p`:
+Se puede conseguir que `p` también vea el 9 en C, y que no lo vea en Python. En C hay que declarar `q` como un puntero y guardar en él dónde está `p`:
 
 <Codigo ejemplo="nombres-en-python/tres-modelos" archivo="con-puntero.c" region="particula" resalta="2, 3" />
 

@@ -402,8 +402,6 @@ Entonces se puede preguntar al revés. ¿Qué le falta a C para tener objetos? �
 
 <Lamina id="lam-mapa-de-conceptos-de-van-roy" />
 
-A C le faltan las clausuras y a Scheme las variables que cambian, y los dos acaban con los mismos cuatro libros. Por eso Van Roy pone en la misma casilla la programación con objetos y la funcional con estado. Su figura tiene 27, y otras siete llevan también dos nombres, porque son dos estilos con los mismos conceptos <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 13" />. El objeto de JavaScript de antes ya lo insinuaba: un poco de estado y unas funciones que lo conocen.
-
 Visto así, preguntar de qué paradigma es un lenguaje tiene poco sentido. Python ha salido en este capítulo con bucles, con funciones sueltas y con objetos. Van Roy va más lejos y dice que, por los conceptos que tienen, Java, JavaScript, C#, Ruby y Python son casi el mismo lenguaje <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 12" />.
 
 <Nota titulo="Los helados de Van Roy">
@@ -435,6 +433,8 @@ Sin ella, la cuenta tiene que entrar por los argumentos y salir con los resultad
 Van Roy cuenta este mismo problema, con tres programadores: uno quiere saber cuántas veces se llama a una función, y otro que no había pedido nada tiene que cambiar su programa <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="pp. 27 a 29" />. Cuando para hacer algo pequeño hay que tocar el programa de punta a punta, falta un concepto en el lenguaje. Es la regla que usa para saber cuándo conviene añadir uno, y se la atribuye a Matthias Felleisen. El estado con nombre es uno de sus tres ejemplos, y las excepciones, otro <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="pp. 16 y 17" />.
 
 Ahora mira lo que se ha perdido con esas cuatro líneas. `cuadrado(3)` ya no se puede cambiar por 9, porque la cuenta saldría distinta. Un solo `global` le ha quitado la transparencia a `cuadrado`, a `energia` y a `informe`, y en las dos últimas no se ve ningún cambio.
+
+A cambio, el estado con nombre permite hacer objetos. Es lo que le faltaba a Scheme en la lámina, igual que a C le faltaban las clausuras, y los dos acaban con los mismos cuatro libros. Por eso Van Roy pone en la misma casilla la programación con objetos y la funcional con estado. Su figura tiene 27, y otras siete llevan también dos nombres, porque son dos estilos con los mismos conceptos <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 13" />. El objeto de JavaScript de antes ya lo insinuaba: un poco de estado y unas funciones que lo conocen.
 
 ### Lo que pasa cuando el orden lo elige otro
 

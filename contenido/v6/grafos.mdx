@@ -72,7 +72,7 @@ Aquí está guardado así un grafo de seis vértices. Con esos dos arrays y nada
 
 <Lamina id="lam-grafo-en-csr" recorrido="los-del-tres" />
 
-Para saber cuántos vecinos tiene uno se restan dos casillas. Al 3 le salen 7 − 5, que son dos, y al 2 le salen 5 − 5, así que el bucle no da ninguna vuelta y no hace falta preguntar antes si hay alguno.
+Para saber cuántos vecinos tiene un vértice se restan dos casillas seguidas de `inicio`. Si sale cero, el bucle que los recorre no da ninguna vuelta, y no hace falta preguntar antes si hay alguno.
 
 Las aristas suelen llegar en cualquier orden, leídas de un archivo. Hay que ponerlas seguidas por el vértice del que salen, y eso ya se ha hecho en <C id="ordenar">Ordenar</C>. Es repartir en montones, con un montón por vértice:
 

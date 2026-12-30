@@ -393,9 +393,7 @@ Casi siempre sube una y baja la otra. Pero en el del índice, en el del tamaño 
 
 <Lamina id="lam-criterios-que-chocan" />
 
-En los tres, el compilador tiene a mano un dato que en los demás le falta. El trozo de Rust lleva la cuenta al lado de la dirección. El módulo de Modula-2 deja apuntados los tipos de lo que ofrece. En el `for` que llega hasta `len()` está a la vista hasta dónde va a llegar el índice, y el compilador puede mirarlo una vez y olvidarse. Sabiéndolo, comprobar sale casi gratis y ya no hay nada que elegir.
-
-En los demás sí hay que elegir, y lo que queda es decir bien qué se elige. «C es inseguro» no dice gran cosa. Este dice más: C no comprueba los índices, con lo que gana en cada acceso las instrucciones de la comparación y el salto, y pierde que el error salga donde está. Lo gana quien escribe el bucle de dentro de un programa de cálculo, y lo pierde quien recibe datos de desconocidos. Están la decisión, lo que se gana, lo que se pierde y a quién le toca cada cosa. Con eso se puede estar en desacuerdo, y buscar un caso que lo desmienta.
+En los demás hay que elegir, y lo que queda es decir bien qué se elige. «C es inseguro» no dice gran cosa. Este dice más: C no comprueba los índices, con lo que gana en cada acceso las instrucciones de la comparación y el salto, y pierde que el error salga donde está. Lo gana quien escribe el bucle de dentro de un programa de cálculo, y lo pierde quien recibe datos de desconocidos. Están la decisión, lo que se gana, lo que se pierde y a quién le toca cada cosa. Con eso se puede estar en desacuerdo, y buscar un caso que lo desmienta.
 
 En la mesa hay siete decisiones como esa. Los criterios se ponen en orden, y en cada decisión manda el que esté más arriba.
 
@@ -407,7 +405,7 @@ Con la seguridad arriba sale Pascal entero. Con el orden de la historia siguient
 
 Hay puestos en los que no cambia nada. Darle más importancia a algo solo se nota cuando adelanta a lo que le llevaba la contraria, y por eso las discusiones sobre lenguajes en las que todos dicen que la seguridad es muy importante no llevan a ningún sitio. Hay que preguntar más importante que qué.
 
-La mesa simplifica a propósito. Nadie obedece un orden a rajatabla, y en ella siempre hay que elegir. Las tres ideas de antes, la del trozo, la del módulo y la del `for`, son de las que quitan la decisión de en medio.
+La mesa simplifica a propósito. Nadie obedece un orden a rajatabla, y en ella siempre hay que elegir. En los tres casos de la lámina en que acaban arriba las dos columnas no hizo falta, porque el compilador tiene a mano un dato que en los demás le falta. El trozo de Rust lleva la cuenta al lado de la dirección. El módulo de Modula-2 deja apuntados los tipos de lo que ofrece. En el `for` que llega hasta `len()` está a la vista hasta dónde va a llegar el índice, y el compilador puede mirarlo una vez y olvidarse. Sabiéndolo, comprobar sale casi gratis y ya no hay nada que elegir.
 
 Queda una trampa. C está en todas partes y Oberon casi en ninguna, y de ahí no se sigue que C esté mejor diseñado. Se usan los lenguajes que venían con una máquina, que ya sabía la gente o que se podían llevar pronto a cualquier sitio, como explica Gabriel, a quien C no le parecía bien hecho. Tampoco se sigue que esté peor. El éxito dice que a mucha gente le compensó, y para saber por qué hay que volver a mirar las decisiones de una en una.
 

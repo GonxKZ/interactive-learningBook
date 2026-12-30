@@ -214,7 +214,7 @@ Alguien tiene que saber, de todas formas, qué había vivo en `paso` cuando lleg
 
 <Lamina id="lam-desenrollado-de-pila" />
 
-Los dos sitios vacíos se abandonan sin tocarlos, porque un destructor solo se ejecuta si el objeto llegó a construirse del todo. Un constructor que lanza a mitad de camino deja también un sitio sin objeto, y lo que hubiera conseguido hasta ese momento se pierde, salvo que ya lo tenga guardado un miembro suyo, porque los miembros terminados sí se destruyen <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.3, párr. 3" />:
+Un destructor solo se ejecuta si el objeto llegó a construirse del todo. Cuando un constructor lanza a mitad de camino no hay objeto que destruir, y lo que hubiera conseguido hasta ese momento se pierde, salvo que ya lo tenga guardado un miembro suyo, porque los miembros terminados sí se destruyen <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.3, párr. 3" />:
 
 <Lamina id="lam-desenrollado-de-pila" recorrido="un-constructor-que-lanza" />
 

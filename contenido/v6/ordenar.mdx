@@ -25,7 +25,7 @@ Ordena tres números, `a`, `b` y `c`, preguntando solo cuál de dos es menor. Se
 
 <Lamina id="lam-arbol-de-decision" recorrido="tres-preguntas" />
 
-Tres números pueden estar de seis maneras, y cada una tiene que acabar en una hoja distinta. Si dos acabaran en la misma, el programa habría movido los números igual en los dos casos, y uno de los dos estaría mal, que es lo que pasa al quitar las terceras preguntas del dibujo. Con dos preguntas solo hay cuatro hojas, así que aunque a veces basten, porque las respuestas han sido buenas, alguna de las seis maneras necesita la tercera.
+Tres números pueden estar de seis maneras, y cada una tiene que acabar en una hoja distinta. Si dos acabaran en la misma, el programa habría movido los números igual en los dos casos, y uno de los dos estaría mal.
 
 El mismo dibujo vale para cualquier programa que ordene comparando, por raro que sea. Pon una pregunta en cada bifurcación y una respuesta en cada rama. Si en el peor caso hace C preguntas, el árbol tiene 2ᶜ hojas como mucho, y hace falta una por cada manera de colocar n números, que son n! <F id="dpv-2006-ch02" en="p. 63" />.
 
@@ -34,6 +34,8 @@ El mismo dibujo vale para cualquier programa que ordene comparando, por raro que
 Este programa ordena todas las permutaciones de hasta nueve números de tres formas, y apunta la que más comparaciones ha costado:
 
 <Salida ejemplo="ordenar/cota" paso="contar" />
+
+Con tres números hacen falta tres comparaciones. A veces bastan dos, porque las respuestas han sido buenas, pero dos preguntas dan cuatro hojas, y hay seis maneras de empezar.
 
 La inserción y la mezcla son las que se contaron en <C id="coste-y-complejidad">Cuánto cuesta calcular</C>. Con nueve números hacen falta 19 comparaciones. La mezcla se queda a dos de ese mínimo. La inserción hace 36, una por cada pareja. `std::sort` hace todavía ocho más, porque con tan pocos también va por inserción y además compara cada número con el primero de todos antes de buscarle sitio, que tiene su motivo y se ve más adelante.
 

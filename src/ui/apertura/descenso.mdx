@@ -39,8 +39,8 @@ Lo primero que hace `puts` es contar las letras, y como para contarlas hay que l
 Una caché no pide letras sueltas. Pide la _línea_ en la que están, 64 bytes que empiezan en un múltiplo de 64, porque quien lee un byte casi siempre quiere también los de al lado (<C id="cache" />). La línea de la H empieza en `0x1EFF6000` y trae esto, de ocho en ocho bytes:
 
 ```txt
-6000   01 00 02 00 48 6f 6c 61    · · · · H o l a
-6008   2c 20 6d 75 6e 64 6f 00    ,   m u n d o ·
+6000   01 00 02 00 48 6f 6c 61   ····Hola
+6008   2c 20 6d 75 6e 64 6f 00   , mundo·
 6010   01 1b 03 3b 34 00 00 00
 6018   05 00 00 00 10 f0 ff ff
 6020   68 00 00 00 30 f0 ff ff

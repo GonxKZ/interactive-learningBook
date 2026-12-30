@@ -11,7 +11,7 @@ import type { Punto } from '../grabado/geometria.ts';
 import { altoDeLosRenglones } from '../grabado/renglones.ts';
 import { por, punto, resta, suma } from '../montaje/algebra.ts';
 import { anchoDeLetra } from '../montaje/camara.ts';
-import type { Pose, Solido, V3 } from '../montaje/montaje.ts';
+import type { Impreso, Pose, Solido, V3 } from '../montaje/montaje.ts';
 import type { Mirada } from './llamadas.ts';
 
 /** Lo que mide de alto, en píxeles de la pantalla, la letra más pequeña que se puede leer. */
@@ -48,6 +48,7 @@ export const letraMinimaEn = (anchura: number): number =>
 export interface Letrero {
   readonly pieza: IdPieza | undefined;
   readonly texto: string;
+  readonly letra: Impreso['letra'];
   readonly centro: V3;
   /** Del centro al borde derecho del texto, y al de abajo. */
   readonly derecha: V3;
@@ -72,9 +73,10 @@ export const letrerosDe = (
     return cuerposDe(puesto).flatMap(({ letras }) =>
       letras
         .filter(({ impreso }) => impreso.texto.trim() !== '')
-        .map(({ impreso: { texto }, centro, derecha, abajo, normal, extremos }) => ({
+        .map(({ impreso: { texto, letra }, centro, derecha, abajo, normal, extremos }) => ({
           pieza,
           texto,
+          letra,
           centro,
           derecha: por(derecha, anchoDeLetra(texto, 1) / 2),
           abajo: por(abajo, 0.5),

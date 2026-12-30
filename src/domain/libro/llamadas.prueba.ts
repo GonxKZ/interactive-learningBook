@@ -3,7 +3,7 @@ import { camaraDeEstampa } from '../grabado/geometria.ts';
 import type { Punto } from '../grabado/geometria.ts';
 import type { Hoja, Solido, V3 } from '../montaje/montaje.ts';
 import { anclasDe, bultosDe, colocar, duenoDe, llevados, miradaDe } from './llamadas.ts';
-import type { Ancla, Bulto, Llamada, Pagina, Pedido, Proyector, Rectangulo } from './llamadas.ts';
+import type { Ancla, Bulto, Llamada, Pagina, Pedido, Proyector, Rectangulo, Suelto } from './llamadas.ts';
 
 /** Se mira desde arriba, a diez puntos por unidad, y lo alto se ve además un poco más arriba. */
 const proyector: Proyector = ([x, y, z]) => ({ x: x * 10, y: z * 10 - y, fondo: 100 - y });
@@ -139,6 +139,8 @@ describe('a qué puntos de una pieza puede llegar su línea', () => {
   const sitios = (solidos: readonly Solido[], despiece = 0): readonly (readonly number[] | undefined)[] =>
     anclas(solidos, despiece).map(({ en }) => redondos(en));
   const tapa: Solido = { ...comun, id: 'tapa', pieza: 'tapa', forma: 'caja', en: [0, 4, 0], mide: [1, 1, 1] };
+  /** Los que se miran en una cara que se ve entera. */
+  const TODOS = 11;
 
   it('a los de su cara de arriba, del centro hacia fuera', () => {
     expect(sitios([caja])).toEqual([
@@ -154,42 +156,86 @@ describe('a qué puntos de una pieza puede llegar su línea', () => {
       [-15.2, -24.8],
       [15.2, -24.8],
     ]);
-    expect(anclas([caja]).map(({ peor = 0 }) => redondo(peor))).toEqual([
-      0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5,
-    ]);
+    const cuanto = anclas([caja]).map(({ peor = 0 }) => redondo(peor));
+    expect(cuanto).toEqual(Array.from({ length: TODOS }, (_, i) => redondo(i / 20)));
+  });
+
+  it('en una cara escrita, además, a la mitad de cada margen y a las esquinas', () => {
+    // Un letrero en código de cuatro letras a cuerpo 1: ocupa de -0,86 a 0,86 y, sin rabos, de -0,36 a 0,30.
+    const escrita: Solido = {
+      ...caja,
+      impresos: [{ texto: '0100', en: [0, 0], cuerpo: 1, letra: 'codigo' }],
+    };
+    const margenes = anclas([escrita]).slice(TODOS);
+    const [izquierda, derecha, arriba, abajo] = [-1.43, 1.43, -1.678, 1.652];
+    expect(
+      margenes.map(({ lugar }) => [lugar?.[0], lugar?.[2]].map((n = 0) => Number(n.toFixed(2)))),
+    ).toEqual(
+      [
+        [0, abajo],
+        [0, arriba],
+        [izquierda, -0.03],
+        [derecha, -0.03],
+        [izquierda, abajo],
+        [izquierda, arriba],
+        [derecha, abajo],
+        [derecha, arriba],
+      ].map((par) => par.map((n = 0) => Number(n.toFixed(2)))),
+    );
+    expect(margenes.every(({ peor = 0 }) => peor < 1)).toBe(true);
+    // Si lo escrito llega de lado a lado, por ahí no hay margen. Y de muchas copias no se sabe en cuál se está.
+    const deLadoALado: Solido = {
+      ...caja,
+      impresos: [{ texto: '0100', en: [0, 0], cuerpo: 3, letra: 'codigo' }],
+    };
+    expect(anclas([deLadoALado]).slice(TODOS)).toHaveLength(2);
+    const copias = { cuantas: [2, 1, 1], paso: [10, 0, 0] } as const;
+    expect(anclas([{ ...escrita, copias }])).toHaveLength(TODOS);
+    const enBlanco: Solido = { ...caja, impresos: [{ texto: ' ', en: [0, 0], cuerpo: 1 }] };
+    expect(anclas([enBlanco])).toHaveLength(TODOS);
+  });
+
+  it('de algo redondo, a los que quedan dentro de su círculo', () => {
+    const redonda: Solido = { ...caja, forma: 'cilindro', mide: [4, 2, 4] };
+    const lejos = anclas([redonda]).map(({ lugar }) => Math.hypot(lugar?.[0] ?? 9, lugar?.[2] ?? 9));
+    expect(Math.max(...lejos)).toBeLessThan(2);
+    expect(lejos).toHaveLength(TODOS - 4);
+    // De una fila de ellas se va al centro de una, que está dentro siempre.
+    const fila: Solido = { ...redonda, copias: { cuantas: [3, 1, 3], paso: [10, 0, 10] } };
+    expect(anclas([fila])).toHaveLength(TODOS);
   });
 
   it('no a los que tapa otra, aunque esté girada o se haya apartado hasta ahí', () => {
     expect(sitios([caja, tapa])).not.toContainEqual([0, -2]);
-    expect(sitios([caja, tapa])).toHaveLength(10);
-    // Un listón cruzado: girado tapa los dos de los lados y, sin girar, los de arriba y abajo.
+    expect(sitios([caja, tapa])).toHaveLength(TODOS - 1);
+    // Un listón cruzado: girado tapa los de los lados y, sin girar, los de arriba y abajo.
     const liston: Solido = { ...tapa, forma: 'caja', mide: [1, 1, 40] };
-    expect(sitios([caja, liston])).toHaveLength(8);
+    expect(sitios([caja, liston])).toHaveLength(TODOS - 3);
     expect(sitios([caja, liston])).toContainEqual([-8.8, -2]);
     expect(sitios([caja, { ...liston, giro: [0, 90, 0] }])).not.toContainEqual([-8.8, -2]);
     expect(sitios([caja, { ...liston, giro: [0, 90, 0] }])).toContainEqual([0, 16]);
     const aparte: Solido = { ...tapa, en: [30, 4, 0], aparte: [-30, 0, 0] };
-    expect(sitios([caja, aparte], 0)).toHaveLength(11);
-    expect(sitios([caja, aparte], 1)).toHaveLength(10);
+    expect(sitios([caja, aparte], 0)).toHaveLength(TODOS);
+    expect(sitios([caja, aparte], 1)).toHaveLength(TODOS - 1);
   });
 
   it('lo que está debajo no la tapa, y lo que la toca por un lado, tampoco', () => {
-    expect(sitios([caja, { ...tapa, en: [0, -3, 0], mide: [50, 1, 50] }])).toHaveLength(11);
-    expect(sitios([caja, { ...tapa, en: [27, 0, 0], mide: [50, 9, 50] }])).toHaveLength(11);
+    expect(sitios([caja, { ...tapa, en: [0, -3, 0], mide: [50, 1, 50] }])).toHaveLength(TODOS);
+    expect(sitios([caja, { ...tapa, en: [27, 0, 0], mide: [50, 9, 50] }])).toHaveLength(TODOS);
   });
 
   it('ni el vidrio ni un hilo la tapan', () => {
     const encima = { ...tapa, forma: 'caja', mide: [50, 1, 60] } as const;
     expect(sitios([caja, encima])).toEqual([]);
-    expect(sitios([caja, { ...encima, material: 'vidrio' }])).toHaveLength(11);
-    expect(sitios([caja, { ...tapa, forma: 'hilo', hasta: [0, 9, 0], radio: 2 }])).toHaveLength(11);
+    expect(sitios([caja, { ...encima, material: 'vidrio' }])).toHaveLength(TODOS);
+    expect(sitios([caja, { ...tapa, forma: 'hilo', hasta: [0, 9, 0], radio: 2 }])).toHaveLength(TODOS);
   });
 
   it('si está casi tapada, a la rendija que quede de su cara de arriba', () => {
-    const encima: Solido = { ...tapa, forma: 'caja', en: [0.65, 4, 0], mide: [4.7, 1, 80] };
-    const enLaRendija = anclas([caja, encima]);
+    const encima = { ...tapa, forma: 'caja', mide: [50, 1, 80] } as const;
+    const enLaRendija = anclas([caja, { ...encima, en: [-25.7, 4, 0] }, { ...encima, en: [24.5, 4, 0] }]);
     expect(enLaRendija.map(({ lugar }) => redondos(lugar)?.slice(0, 2))).toEqual(
-      Array.from({ length: 7 }, () => [-1.8, 2]),
+      Array.from({ length: 7 }, () => [-0.6, 2]),
     );
     // Peor que cualquiera de las que se ven a la primera.
     expect(Math.min(...enLaRendija.map(({ peor = 0 }) => peor))).toBeGreaterThanOrEqual(0.5);
@@ -245,11 +291,11 @@ describe('a qué puntos de una pieza puede llegar su línea', () => {
   it('lo menudo de una pieza no la representa, y entre dos se prefiere la mayor', () => {
     const letra: Solido = { ...caja, id: 'letra', en: [20, 0, 0], mide: [1, 0, 1] };
     const media: Solido = { ...caja, id: 'media', en: [20, 0, 0], mide: [2, 2, 6] };
-    expect(sitios([letra, caja])).toHaveLength(11);
+    expect(sitios([letra, caja])).toHaveLength(TODOS);
     const deLas = anclas([media, caja]);
-    expect(deLas).toHaveLength(22);
+    expect(deLas).toHaveLength(2 * TODOS);
     expect(deLas[0]?.peor).toBeGreaterThan(0.2);
-    expect(deLas[11]?.peor).toBe(0);
+    expect(deLas[TODOS]?.peor).toBe(0);
   });
 
   it('de muchas iguales se miran doce, repartidas', () => {
@@ -461,6 +507,107 @@ describe('dónde se escribe un nombre', () => {
       enGrados(colocar([pedir([200, 200], { rumbo })], [chip, fondo], pagina)[0]);
     expect(desde(rumboA(90, 2.3))).toBe(90);
     expect(desde(rumboA(90, 6))).toBe(270);
+  });
+});
+
+describe('la línea no tacha lo que hay escrito', () => {
+  const texto = (caja: Rectangulo): Suelto => {
+    const { contorno } = rectangulo('texto', caja);
+    return { contorno, caja };
+  };
+  const conLetras = (letras: readonly Rectangulo[], pedido = pedir([200, 200]), bultos = [chip]) =>
+    colocar([pedido], bultos, pagina, [], letras.map(texto))[0];
+
+  it('sale por el lado en el que no hay letra', () => {
+    expect(enGrados(conLetras([]))).toBe(270);
+    const llamada = conLetras([[150, 180, 250, 190]]);
+    expect(enGrados(llamada)).toBe(90);
+    expect(llamada).toMatchObject({ pisa: 0, tapa: 0, tacha: 0 });
+  });
+
+  it('o de otro punto de la misma pieza', () => {
+    const cerco: readonly Rectangulo[] = [
+      [150, 150, 250, 190],
+      [150, 210, 250, 250],
+      [150, 150, 190, 250],
+      [210, 150, 250, 250],
+    ];
+    const enMedio: Ancla = { quien: 'chip', en: [200, 200] };
+    const enLaEsquina: Ancla = { quien: 'chip', en: [300, 200], peor: 0.9 };
+    const llamada = conLetras(cerco, pedir([0, 0], { anclas: [enMedio, enLaEsquina] }));
+    expect(llamada?.desde).toEqual([300, 200]);
+    expect(llamada?.tacha).toBe(0);
+  });
+
+  it('o más larga, si así pasa por un hueco', () => {
+    // Una placa escrita por los dos lados y por arriba. Encima no cabe el nombre, y se sale por la calle de en medio.
+    const placa = rectangulo('placa', [130, 150, 270, 262]);
+    const escrito: readonly Rectangulo[] = [
+      [132, 152, 268, 190],
+      [132, 196, 192, 260],
+      [208, 196, 268, 260],
+    ];
+    const llamada = conLetras(escrito, pedir([200, 200], { pieza: 'placa' }), [placa]);
+    expect(enGrados(llamada)).toBe(90);
+    expect(llamada?.rumbo.lejos).toBeGreaterThan(6);
+    expect(llamada).toMatchObject({ pisa: 0, tapa: 0, tacha: 0 });
+  });
+
+  it('el borde blanco que lleva también borra', () => {
+    expect(enGrados(conLetras([[202, 180, 260, 190]]))).not.toBe(270);
+    expect(enGrados(conLetras([[204, 180, 260, 190]]))).toBe(270);
+  });
+
+  it('si no hay manera, tacha lo menos que puede y dice cuánto', () => {
+    const anillo = (a: number, b: number): readonly Rectangulo[] => [
+      [200 - b, 200 - b, 200 + b, 200 - a],
+      [200 - b, 200 + a, 200 + b, 200 + b],
+      [200 - b, 200 - a, 200 - a, 200 + a],
+      [200 + a, 200 - a, 200 + b, 200 + a],
+    ];
+    expect(conLetras(anillo(5, 8))).toMatchObject({ pisa: 0, tapa: 0, tacha: 1 });
+    // Con otro anillo que solo se abre por la derecha, por ahí tacha uno y por los demás lados, dos.
+    const llamada = conLetras([...anillo(5, 8), ...anillo(10, 14).slice(0, 3)]);
+    expect(llamada?.tacha).toBe(1);
+    expect([345, 0, 15]).toContain(enGrados(llamada));
+  });
+
+  it('pero antes tacha un letrero que pisa otra pieza o la tapa con el nombre', () => {
+    const muros = [
+      rectangulo('muro', [150, 205, 250, 300]),
+      rectangulo('muro', [100, 150, 190, 300]),
+      rectangulo('muro', [210, 150, 300, 300]),
+    ];
+    const llamada = conLetras([[191, 180, 209, 190]], pedir([200, 200]), [chip, ...muros]);
+    expect(enGrados(llamada)).toBe(270);
+    expect(llamada).toMatchObject({ pisa: 0, tapa: 0, tacha: 1 });
+  });
+
+  it('donde ya estaba, solo si ahí no tacha nada', () => {
+    const rumbo = rumboA(0, 6);
+    const pedido = pedir([200, 200], { rumbo });
+    expect(conLetras([], pedido)?.rumbo).toEqual(rumbo);
+    expect(conLetras([[220, 190, 240, 210]], pedido)?.tacha).toBe(0);
+  });
+
+  it('el que se queda sin salida limpia porque otro se la ha quitado pasa delante', () => {
+    // Las dos quieren salir por el mismo hueco, y la primera tiene además otro.
+    const techo: readonly Rectangulo[] = [
+      [0, 150, 180, 190],
+      [220, 150, 400, 190],
+    ];
+    const suelo: Rectangulo = [205, 210, 400, 250];
+    const llamadas = colocar(
+      [
+        pedir([190, 200], { pieza: 'primera', ancho: 60 }),
+        pedir([210, 200], { pieza: 'segunda', ancho: 60 }),
+      ],
+      [],
+      pagina,
+      [],
+      [...techo, suelo].map(texto),
+    );
+    expect(llamadas.map(({ tacha }) => tacha)).toEqual([0, 0]);
   });
 });
 

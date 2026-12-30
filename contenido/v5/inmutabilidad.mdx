@@ -14,26 +14,50 @@ En Python, una tupla no se puede cambiar después de crearla. Esta tiene dos cos
   <Respuesta>
   <Salida ejemplo="inmutabilidad/tupla" paso="dentro" />
 
-  Las dos cosas a la vez. `t[0] += [4]` hace dos trabajos. Primero alarga la lista, y la lista lo admite. Después guarda el resultado en el hueco 0 de la tupla, y la tupla no. Cuando llega el error, el 4 ya está puesto.
+  Pasan las dos cosas, porque `t[0] += [4]` hace dos trabajos. Primero alarga la lista, que lo admite, y después guarda el resultado en el hueco 0 de la tupla, que no lo admite. Cuando llega el error, el 4 ya está puesto.
 
   </Respuesta>
 </Predice>
 
-La tupla no ha cambiado, porque en su primer hueco sigue estando la dirección de la misma lista que al principio. Pero al imprimirla sale otra cosa, y a quien la estuviera usando le han cambiado los datos sin avisar.
+La tupla no ha cambiado, porque en su primer hueco sigue estando la dirección de la misma lista que al principio. Aun así, al imprimirla sale otra cosa, y a quien la estuviera usando le han cambiado los datos sin avisar.
 
-«No se puede cambiar» quiere decir cosas distintas según de qué se hable, y las tres que hay en este capítulo se llaman igual. La última es la que da más juego. Es una manera de guardar todas las versiones de un dato, desde la primera, sin copiarlo entero cada vez.
+«No se puede cambiar» quiere decir cosas distintas según de qué se hable, y en este capítulo hay tres que se llaman igual. La última es la que da más juego, porque sirve para guardar todas las versiones de un dato, desde la primera, sin copiarlo entero cada vez.
 
 ## Tres cosas que se llaman inmutable
 
 <Desarrolla tema="tres-inmutabilidades" />
 
-La primera es un *nombre* al que no se le puede dar otro valor. Es lo que hace `final` en Java. El nombre señala siempre al mismo objeto, y del objeto no se dice nada.
+Que algo cambie solo es un problema cuando lo está usando alguien más. Esta función busca la mediana de unas notas, la que queda en medio al ponerlas de menor a mayor, y para encontrarla las ordena:
 
-La segunda es un *objeto* que no cambia desde que se termina de crear. Una tupla de Python es así, y un texto también. A eso se le llama <Define id="inmutabilidad">inmutabilidad</Define>, y es lo que casi todo el mundo entiende por la palabra.
+<Codigo ejemplo="inmutabilidad/mediana" archivo="lista.py" />
 
-La tercera es una *estructura* de la que se conservan las versiones. Se le puede añadir un elemento, y lo que se obtiene es otra versión. La de antes sigue ahí, sin el elemento nuevo.
+<Salida ejemplo="inmutabilidad/mediana" paso="lista" />
+
+La mediana está bien. Pero Ana tenía un 7 y ahora tiene un 4, porque la función ha ordenado la misma lista de la que salían las notas de la clase, y al moverse los números cada uno ha acabado con la nota de otro. No ha saltado ningún error. En las tres últimas líneas tampoco hay nada raro, así que para encontrar el fallo hay que abrir `mediana`, y todo lo que `mediana` llame.
+
+Con algo inmutable no habría pasado, aunque la palabra se usa para tres cosas y no todas habrían servido.
+
+La primera es un *nombre* al que no se le puede dar otro valor, que es lo que hace `final` en Java. El nombre señala siempre al mismo objeto, y del objeto no se dice nada.
+
+La segunda es un *objeto* que no cambia desde que se termina de crear, como una tupla de Python o un texto. A eso se le llama <Define id="inmutabilidad">inmutabilidad</Define>, y es lo que casi todo el mundo entiende por la palabra.
+
+La tercera es una *estructura* de la que se conservan las versiones. Se le puede añadir un elemento, y lo que se obtiene es otra versión, mientras la de antes sigue ahí, sin el elemento nuevo.
+
+En la lámina están las tres. Busca en cada una qué se ha quedado quieto y qué se mueve todavía, y decide con cuál habría conservado Ana su 7.
 
 <Lamina id="lam-tres-inmutabilidades" />
+
+Con el nombre fijo lo habría perdido igual, porque `notas` señala a la misma lista durante todo el programa y lo que ha cambiado está dentro. Con la tupla también, y ahí la sorpresa es mayor, porque no ha cambiado ninguno de sus huecos y las notas ya no son las que guardaba. Para que no se muevan hay que copiarlas al crear la clase:
+
+<Codigo ejemplo="inmutabilidad/una-copia" archivo="copia.py" />
+
+<Salida ejemplo="inmutabilidad/una-copia" paso="ordenar" />
+
+La segunda clase no se ha enterado de nada. Y si `mediana` recibe las notas en una tupla, no puede ordenarlas aunque quiera, y el error sale en la línea que lo intenta:
+
+<Salida ejemplo="inmutabilidad/mediana" paso="tupla" />
+
+Con la tercera no hay que acordarse de copiar, porque ordenar es hacer otra versión y las notas de la clase siguen como estaban. En Python se puede hacer algo parecido con `sorted`, que devuelve una lista nueva. Pero al lado está `sort`, que cambia la que hay, y es fácil escribir uno por otro.
 
 Las tres son independientes. En la tabla hay un ejemplo de cada una y lo que todavía se puede mover:
 
@@ -42,6 +66,14 @@ Las tres son independientes. En la tabla hay un ejemplo de cada una y lo que tod
 | Nombre | A qué objeto señala | `final var puntos` en Java, `let` en Rust | En Java, el objeto. En Rust, nada si la variable es la dueña del objeto |
 | Objeto | Lo que tiene en sus huecos | Una tupla de Python, un `record` de Java | Los objetos a los que señalan esos huecos |
 | Estructura | Cada una de sus versiones | Una <T id="lista-enlazada" adelanto="una lista en la que cada nodo guarda un elemento y la dirección del siguiente">lista enlazada</T> a la que solo se añade por delante | Cuál es la última |
+
+Que el objeto no cambie no dice nada del nombre. Por eso aquí parece que a una tupla se le añade un hueco, y no salta ningún error:
+
+<Codigo ejemplo="inmutabilidad/mas-larga" archivo="mas_larga.py" />
+
+<Salida ejemplo="inmutabilidad/mas-larga" paso="alargar" />
+
+La tupla de dos huecos sigue igual, y se sabe porque `antes` la tiene todavía. `+=` ha hecho otra con tres y le ha dado a `clase` su dirección, así que en una línea que parece alargar la tupla lo que se ha movido es el nombre.
 
 ## `final` protege el nombre y deja cambiar la lista
 
@@ -59,7 +91,15 @@ Compila y funciona. Lo que no se puede es darle otro valor a `puntos`:
 
 La especificación lo dice sin rodeos. Una variable `final` señala siempre al mismo objeto, y el estado de ese objeto se puede cambiar llamando a sus métodos <F id="09-2026-jls27" en="§4.12.4, p. 103" />.
 
-En Rust las variables no se pueden cambiar si no se pide <F id="10-2026-the-rust-programming-language-print" en="«Variables and Mutability»" />, y ahí la lista también queda protegida. `puntos` es la dueña de sus números, y sin `mut` no se puede cambiar nada a través de ella:
+De que nadie le dé otro valor se ocupa el compilador, y cuando el programa se pone en marcha ya no queda ni rastro de la palabra. Este ordena una lista que está en una variable `final`, y se ha compilado dos veces, con `final` y sin él:
+
+<Codigo ejemplo="inmutabilidad/sin-rastro" archivo="con/Notas.java" />
+
+<Salida ejemplo="inmutabilidad/sin-rastro" paso="comparar" />
+
+Los dos archivos tienen los mismos bytes, así que mirándolos no se puede saber de cuál de los dos salió cada uno. Con los campos de un objeto es distinto, porque en ellos sí queda apuntado, y más adelante se ve para qué.
+
+En Rust las variables no se pueden cambiar si no se pide <F id="10-2026-the-rust-programming-language-print" en="«Variables and Mutability»" />, y ahí la lista también queda protegida, porque `puntos` es la dueña de sus números y sin `mut` no se puede cambiar nada a través de ella:
 
 <Codigo ejemplo="inmutabilidad/solo-el-nombre" archivo="nombre.rs" />
 
@@ -71,19 +111,52 @@ En <C id="type-id-y-const" /> viste el `const` de C++. Una referencia `const` pr
 
 <Codigo ejemplo="inmutabilidad/solo-el-nombre" archivo="constante.cpp" region="referencia" />
 
-`vista` da un 4. Lo mismo pasa en Java con las listas que no se dejan modificar. `Collections.unmodifiableList` da una lista a la que no se le puede añadir nada, y lo que hay debajo es la de siempre:
+`vista` da un 4. En Java pasa lo mismo con las listas que no se dejan modificar. `Collections.unmodifiableList` da una a la que no se le puede añadir nada, y lo que hay debajo es la de siempre:
 
 <Codigo ejemplo="inmutabilidad/solo-el-nombre" archivo="Final.java" region="vista" />
 
 <Salida ejemplo="inmutabilidad/solo-el-nombre" paso="java" />
 
-La vista ha pasado a tener cinco números sin que nadie escribiera por ella. La copia se quedó con los cuatro que había al hacerla. Si vas a guardar una lista que te han dado, guarda la copia, porque quien te la dio puede seguir cambiando la suya y tú no te vas a enterar.
+La vista ha pasado a tener cinco números sin que nadie escribiera por ella, y la copia se quedó con los cuatro que había al hacerla. Si vas a guardar una lista que te han dado, guarda la copia, porque quien te la dio puede seguir cambiando la suya y tú no te vas a enterar.
+
+### Una constante que se queda vieja
+
+Al compilador también le interesa que un nombre no cambie, porque entonces puede poner el valor en su lugar. Estas son las reglas de un juego y el programa que las usa:
+
+<Codigo ejemplo="inmutabilidad/constante" archivo="Reglas.java" />
+
+<Codigo ejemplo="inmutabilidad/constante" archivo="Juego.java" />
+
+<Salida ejemplo="inmutabilidad/constante" paso="antes" />
+
+Un mes después, alguien sube las dos a 5 y vuelve a compilar `Reglas.java`. Compila solo ese archivo, porque en `Juego.java` no ha tocado nada.
+
+<Predice
+  id="una-constante-vieja"
+  pregunta="¿Qué escribe ahora el juego?"
+  ejemplo="inmutabilidad/constante"
+  paso="despues"
+>
+  <Opcion salida="vidas: 5, botas: 5">Cinco vidas y cinco botas</Opcion>
+  <Opcion salida="vidas: 3, botas: 3">Tres vidas y tres botas, como antes</Opcion>
+  <Opcion salida="vidas: 3, botas: 5">Tres vidas y cinco botas</Opcion>
+  <Respuesta>
+  <Salida ejemplo="inmutabilidad/constante" paso="despues" />
+
+  `VIDAS` es un `int` con el número escrito ahí mismo, y a eso la especificación lo llama variable constante <F id="09-2026-jls27" en="§4.12.4, p. 104" />. Como no puede cambiar, el compilador ha copiado el 3 dentro de `Juego`, que ya no vuelve a mirar en `Reglas`. `BOTAS` es un `Integer`, un objeto, y sí va a buscarlo. Se ve en lo que hay escrito dentro de `Juego.class`:
+
+  <Salida ejemplo="inmutabilidad/constante" paso="bytecode" />
+
+  </Respuesta>
+</Predice>
+
+Con un texto en lugar de un `int` habría pasado lo mismo. La especificación avisa de ello y recomienda usar muy pocas constantes así en el código que se reparte a otros, salvo las que lo sean de verdad, como las matemáticas <F id="09-2026-jls27" en="§13.4.9, pp. 482 y 483" />. `final` dice que el nombre no va a cambiar mientras el programa está en marcha, y de la versión del mes que viene no dice nada.
 
 ## Un objeto quieto puede señalar a otro que cambia
 
 <Desarrolla tema="inmutabilidad-superficial" />
 
-La última línea de esa salida es la de un `record`, una clase de Java cuyos campos no cambian. Sus objetos se cuentan en <C id="objetos-en-java" />:
+Del programa de la vista y la copia queda una línea por contar, la última. Es la de un `record`, una clase de Java cuyos campos no cambian (sus objetos se explican en <C id="objetos-en-java" />):
 
 <Codigo ejemplo="inmutabilidad/solo-el-nombre" archivo="Final.java" region="record" />
 
@@ -95,23 +168,39 @@ Python pregunta por esto cuando se usa un valor como clave de un diccionario:
 
 <Salida ejemplo="inmutabilidad/tupla" paso="clave" />
 
-Un diccionario coloca cada clave según su *hash*, un número que se calcula a partir de su contenido. Si el contenido cambiase después, el hash sería otro y el diccionario iría a buscarla a un sitio en el que no está, así que Python prefiere que una lista no tenga hash. El de una tupla se calcula con los de sus elementos, así que una tupla con una lista dentro tampoco lo tiene, por muy tupla que sea.
+Un diccionario coloca cada clave según su *hash*, un número que se calcula a partir de su contenido. Si el contenido cambiase después, el hash sería otro y el diccionario iría a buscarla a un sitio en el que no está, así que Python prefiere que una lista no tenga hash. El de una tupla se calcula con los de sus elementos, de modo que una tupla con una lista dentro tampoco lo tiene, por muy tupla que sea.
+
+### Un camino que se pierde dentro de su conjunto
+
+Java sí da un hash a las listas, y deja meterlas en un `HashSet`, un conjunto que las coloca de la misma manera. En este se guarda un camino, y después el camino crece:
+
+<Codigo ejemplo="inmutabilidad/perdida" archivo="Perdida.java" region="pierde" />
+
+<Salida ejemplo="inmutabilidad/perdida" paso="ejecutar" />
+
+El camino está dentro, y el conjunto contesta las dos veces que no. Al meterlo se eligió el sitio con su hash, que era 1059, y ahora que es 32 837, el camino de tres números se busca en otro, donde no hay nada. El de dos lleva al sitio bueno, pero lo que hay allí tiene un 8 de más y no es igual. Y al meterlo otra vez, el conjunto acaba con dos elementos iguales, lo único que un conjunto no debería tener.
+
+Aleksey Shipilëv dice que es un fallo frecuente <F id="09-2021-shipilev-quark-26-identity-hash-code" en="«Theory»" />. Según la referencia de Python, si los objetos de una clase se pueden cambiar y ella dice cuándo son iguales dos de ellos, no debe tener hash <F id="08-guide-2026-python-datamodel" en="§3.3.1, `__hash__`" />. Así da un error al meter el objeto, y no una respuesta falsa al buscarlo.
 
 ## Guardar la versión de antes
 
 <Desarrolla tema="persistente-frente-a-efimera" />
 
-Añadir un elemento a una lista de Python borra la lista que había. La de tres elementos ya no está en ninguna parte, y si alguien la necesitaba tenía que haberla copiado. Chris Okasaki llama *efímeras* a las estructuras así, de las que solo hay una versión en cada momento. Si se pueden usar varias, la estructura es <Define id="estructura-persistente">persistente</Define> <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="p. 2" />.
+Queda lo más práctico, cómo se le añade algo a un dato que no puede cambiar. Con una lista de Python no hay que pensarlo, porque añadir un elemento borra la lista que había. La de tres elementos ya no está en ninguna parte, y quien la necesitara tenía que haberla copiado antes. Chris Okasaki llama *efímeras* a las estructuras así, de las que solo hay una versión en cada momento. Si se pueden usar varias, la estructura es <Define id="estructura-persistente">persistente</Define> <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="p. 2" />.
 
-Copiar la lista entera antes de cada cambio ya la hace persistente. Con cien mil elementos y mil cambios son cien millones de elementos copiados, y casi todos eran iguales en las dos versiones.
+De las versiones viejas se puede querer más o menos. A una tienda que solo pregunta a cuánto vendía algo el mes pasado le basta con mirarlas, porque los precios se cambian siempre en la última, y eso se llama persistencia *parcial*. Si también se puede seguir a partir de una vieja, como quien escribe dos finales para el mismo cuento, es *total*, y las versiones forman un árbol. Y si además se pueden juntar dos en una, es *confluente* <F id="mit-6851-lec1" en="§2.2, p. 2" />.
 
-En un lenguaje en el que nada cambia no hay otra opción. Si no se puede escribir encima de lo que había, lo que había sigue estando. Okasaki lo señala como una propiedad curiosa de los lenguajes funcionales, que todas sus estructuras son persistentes sin que nadie haga nada <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="p. 2" />. El trabajo está en que además sean rápidas. Su tesis, <Hito id="ms-1996-okasaki-persistent-structures">de 1996</Hito>, trata de eso.
+Copiar la lista entera antes de cada cambio ya da las tres cosas. Con cien mil elementos y mil cambios son cien millones de elementos copiados, y casi todos eran iguales en las dos versiones.
+
+Para copiar menos hay dos maneras. En una se sigue escribiendo encima, y cada nodo lleva apuntados los cambios que ha tenido y en qué versión se hizo cada uno. Quien quiere leer la versión 7 busca entre esos apuntes el último que no pase de la 7, y cuando a un nodo no le caben más se hace otro <F id="mit-6851-lec1" en="§3, pp. 2 a 4" />. La otra, que es la de este capítulo, no toca ningún nodo que ya exista. Cada cambio crea los que hagan falta y deja los demás como estaban, y con eso basta para mirar, seguir y juntar <F id="mit-6851-lec1" en="§2.2, p. 2" />.
+
+En un lenguaje en el que nada cambia no hay otra opción, porque si no se puede escribir encima de lo que había, lo que había sigue estando. Okasaki señala como una propiedad curiosa de los lenguajes funcionales que todas sus estructuras sean persistentes sin que nadie haga nada <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="p. 2" />. El trabajo está en que además sean rápidas, y de eso trata su tesis, <Hito id="ms-1996-okasaki-persistent-structures">de 1996</Hito>.
 
 ## Dos listas con el mismo final
 
 <Desarrolla tema="comparticion-estructural" />
 
-Una lista enlazada sirve para empezar. Cada nodo tiene un elemento y la dirección del resto. Añadir por delante es crear un nodo que señale a la lista que ya había:
+Una lista enlazada sirve para empezar. Cada nodo tiene un elemento y la dirección del resto, y añadir por delante es crear un nodo que señale a la lista que ya había:
 
 <Codigo ejemplo="inmutabilidad/lista" archivo="lista.py" region="delante" />
 
@@ -119,19 +208,29 @@ Una lista enlazada sirve para empezar. Cada nodo tiene un elemento y la direcci�
 
 <Salida ejemplo="inmutabilidad/lista" paso="ejecutar" />
 
-Hay siete elementos en pantalla entre las dos primeras líneas, y en la memoria hay cuatro nodos. Que dos versiones usen los mismos nodos allí donde son iguales se llama <Define id="comparticion-estructural">compartición estructural</Define>. No hay peligro en compartirlos porque ninguna de las dos va a escribir en ellos.
+Hay siete elementos en pantalla entre las dos primeras líneas, y en la memoria hay cuatro nodos. Que dos versiones usen los mismos nodos allí donde son iguales se llama <Define id="comparticion-estructural">compartición estructural</Define>, y no hay peligro en ello porque ninguna de las dos va a escribir en esos nodos.
 
 Por detrás no sale tan bien:
 
 <Codigo ejemplo="inmutabilidad/lista" archivo="lista.py" region="detras" />
 
-El 3 tendría que pasar a señalar al 4, y el 3 no se puede cambiar porque lo está usando `vieja`. Hace falta otro 3. Entonces el 2, que señalaba al 3 viejo, tampoco vale, y hay que hacer otro 2 que señale al 3 nuevo, y así hasta el principio. Un nodo solo se puede compartir si todo lo que cuelga de él es igual en las dos versiones. En una lista, del primer nodo cuelga todo.
+El 3 tendría que pasar a señalar al 4, y el 3 no se puede cambiar porque lo está usando `vieja`. Hace falta otro 3. Entonces el 2, que señalaba al 3 viejo, tampoco vale, y hay que hacer otro 2 que señale al 3 nuevo, y así hasta el principio. Un nodo solo se puede compartir si él y todo lo que cuelga de él son iguales en las dos versiones, y en una lista, del primer nodo cuelga todo.
+
+Hay listas que se recorren en los dos sentidos, porque cada nodo guarda también dónde está el anterior. Con esas no se puede compartir nada, ni siquiera por delante. Al poner un 0 antes del 1, el 1 tiene que apuntarse que ya no es el primero, así que se copia. Como el 2 señalaba al 1 de antes, también hay que copiarlo, y así hasta el último. Para que dos versiones compartan nodos, las direcciones tienen que ir todas de los nuevos a los viejos.
+
+Lo que se ahorra al hacer otra versión se paga al guardar cada una. Aquí cada elemento es un objeto entero, una tupla con sus dos huecos, mientras que en una lista corriente es una dirección al lado de otra:
+
+<Codigo ejemplo="inmutabilidad/mas-larga" archivo="tamanos.py" region="enlazada" />
+
+<Salida ejemplo="inmutabilidad/mas-larga" paso="tamanos" />
+
+Las cinco notas ocupan el triple, y para leer la última hay que pasar antes por las otras cuatro. Compensa cuando se van a usar varias versiones, y si solo interesa la última, una lista corriente sale mejor.
 
 ## Cambiar un árbol copiando el camino
 
 <Desarrolla tema="copia-del-camino" />
 
-En un árbol, de cada nodo cuelga una parte. Si se inserta una clave cerca del suelo, los nodos que ven el cambio son los que hay entre ella y la raíz. Los demás se pueden compartir, porque lo que cuelga de ellos es igual en las dos versiones. Toca el código para ver qué lado se rehace y cuál se comparte:
+En un árbol, de cada nodo cuelga solo una parte. Si se inserta una clave cerca del suelo, los nodos que ven el cambio son los que hay entre ella y la raíz. Los demás se pueden compartir, porque lo que cuelga de ellos es igual en las dos versiones. Toca el código para ver qué lado se rehace y cuál se comparte:
 
 <Diseccion id="dis-insertar-sin-tocar" />
 
@@ -139,9 +238,11 @@ El programa mete los números del 1 al 15 de manera que el árbol quede lleno, c
 
 <Salida ejemplo="inmutabilidad/arbol" paso="ejecutar" />
 
-En la primera línea, el árbol nuevo tiene dieciséis nodos, once son los del viejo y los otros cinco son nuevos. Son el 16 y los cuatro que tiene encima, 15, 14, 12 y 8. Con cien mil claves, una versión nueva cuesta de media entre veintitrés y veinticuatro nodos. El árbol es cien veces mayor que el de mil claves y no llega al doble de nodos por versión, porque lo que se copia es un camino y lo que cuenta es la altura.
+En la primera línea, el árbol nuevo tiene dieciséis nodos, y once son los del viejo. Los otros cinco son el 16 y los cuatro que tiene encima, 15, 14, 12 y 8, que se han hecho de nuevo. Con cien mil claves, una versión nueva cuesta de media entre veintitrés y veinticuatro nodos. El árbol es cien veces mayor que el de mil claves y no llega al doble de nodos por versión, porque lo que se copia es un camino y lo que cuenta es la altura.
 
 La última línea enseña el caso malo. Metiendo las claves en orden, cada una va a la derecha de la anterior y el árbol acaba siendo una lista, así que novecientas claves son novecientos niveles y hay que copiarlos todos. Los árboles que se reequilibran solos evitan que ocurra, y su manera de girar funciona igual sin cambiar ningún nodo. Están en <C id="arboles-equilibrados" />.
+
+En el instrumento puedes meter tú las claves y ver qué nodos estrena cada versión. Mete el 1, el 2, el 3 y el 4, y después prueba con los mismos números en otro orden:
 
 <Instrumento id="ins-arbol-persistente" />
 
@@ -155,13 +256,35 @@ El árbol tiene cien mil claves, y entre una versión y la otra se han insertado
 
 Han bastado 73 comparaciones. Con dos árboles construidos cada uno por su lado habría que mirar las cien mil claves aunque fuesen iguales, porque no compartirían ningún nodo y no habría manera de saberlo antes de llegar al final.
 
+### Las carpetas de un proyecto también son un árbol
+
+Git guarda los proyectos de esta manera. Un archivo es una hoja, y una carpeta es un nodo con los nombres de lo que tiene dentro y a qué objeto lleva cada uno. Encima de todo está la versión, que señala a la carpeta principal y a la versión anterior. Este programa guarda mil archivos repartidos en diez carpetas, añade una línea a uno y vuelve a guardar:
+
+<Codigo ejemplo="inmutabilidad/git" archivo="versiones.sh" region="cambia" />
+
+<Predice id="objetos-de-git" pregunta="La primera versión son 1012 objetos: los mil archivos, las diez carpetas, la principal y la propia versión. ¿Cuántos más hay después de cambiar un archivo?">
+  <Opcion>Uno, el archivo que ha cambiado</Opcion>
+  <Opcion correcta>Cuatro</Opcion>
+  <Opcion>Otros 1012</Opcion>
+  <Respuesta>
+  <Salida ejemplo="inmutabilidad/git" paso="ejecutar" />
+
+  Son el archivo, su carpeta, la principal y la versión, el camino entero desde la hoja <F id="16_lib_2012_aosa_v2_git" en="§6.3" />. Los otros 999 archivos y las otras nueve carpetas son los de antes.
+
+  </Respuesta>
+</Predice>
+
+Detrás de cada carpeta sale el principio de su nombre en la primera versión y en la segunda. Git los calcula a partir del contenido, de modo que dos objetos con lo mismo dentro se llaman igual y son uno solo <F id="16_lib_2012_aosa_v2_git" en="§6.6" />. La carpeta 3 ha cambiado de nombre porque tiene un archivo distinto, y la 4 conserva el suyo. Con eso Git compara deprisa dos versiones de un proyecto enorme, porque donde los nombres coinciden no entra a mirar <F id="16_lib_2012_aosa_v2_git" en="§6.3" />, igual que el programa de las 73 comparaciones.
+
+El archivo se ha guardado entero, aunque solo tuviera una línea más. En muchos proyectos eso ocupa más que apuntar las diferencias, y Git lo compensa juntando los objetos en paquetes comprimidos <F id="16_lib_2012_aosa_v2_git" en="§6.6 y §6.7" />. Y en <C id="motor-de-almacenamiento" /> hay una base de datos que cambia así sus árboles en el disco, sin escribir encima de nada más que de la dirección de la raíz.
+
 ## Un árbol de treinta y dos ramas
 
 <Desarrolla tema="hamt" />
 
-Con dos ramas por nodo, un árbol equilibrado de cien mil claves tiene diecisiete niveles. Con treinta y dos ramas bastan cuatro, y para cambiar algo se copian cuatro nodos. Son nodos más grandes, eso sí.
+Con dos ramas por nodo, un árbol equilibrado de cien mil claves tiene diecisiete niveles. Con treinta y dos ramas bastan cuatro, y para cambiar algo se copian cuatro nodos, más grandes, eso sí. Contando huecos, el camino del primero son 34 y el del segundo, 128. Con 1024 ramas se llegaría en dos pasos y habría que copiar 2048 huecos cada vez, así que ensanchar los nodos deja de compensar enseguida.
 
-Falta saber por qué rama bajar. En lugar de comparar la clave, se mira su hash, que aquí es un número de 32 bits. Cinco bits dan un número del 0 al 31, y con ellos se elige la rama del primer nivel. Los cinco siguientes eligen la del segundo. Estos son los tres primeros grupos de cuatro palabras, y lo que sale al meterlas en un árbol vacío:
+Falta saber por qué rama bajar. En lugar de comparar la clave, se mira su hash, que aquí es un número de 32 bits. Cinco bits dan un número del 0 al 31, con el que se elige la rama del primer nivel, y los cinco siguientes eligen la del segundo. Estos son los tres primeros grupos de cuatro palabras, y lo que sale al meterlas en un árbol vacío:
 
 <Salida ejemplo="inmutabilidad/trie" paso="ejecutar" />
 
@@ -173,15 +296,49 @@ Para encontrar el hueco de la rama 10 se cuentan los unos que hay a la derecha d
 
 `mapa & (bit - 1)` deja solo los bits que hay por debajo. Un hueco puede tener una pareja, con la clave y el valor, o un nodo del nivel siguiente. Al llegar a una pareja hay que comparar la clave, porque otra puede tener el hash parecido y haber llegado al mismo sitio.
 
+En la lámina hay una palabra más, «taza». Sus cinco primeros bits dan 18, como los de «mesa», y las dos quieren el mismo hueco. ¿Qué tiene que haber en él? ¿Y cuántas claves se comparan hasta encontrar cada palabra?
+
+<Lamina id="lam-hamt" />
+
+En la rama 18 no puede haber una pareja, porque son dos, y lo que hay es otro nodo. En él «mesa» va por la 23 y «taza» por la 11, y ya no se estorban. Se busque la que se busque de las cinco, solo se compara una clave, la que hay al final del camino.
+
 Para poner una clave se baja igual y se rehace el camino al volver:
 
 <Codigo ejemplo="inmutabilidad/trie" archivo="trie.py" region="pone" />
 
-Si el hueco está ocupado por otra pareja, las dos bajan juntas un nivel y se separan con los cinco bits siguientes. En un caso no se separarían nunca, el de dos claves con el mismo hash entero, y este programa no lo resuelve.
+Si el hueco está ocupado por otra pareja, las dos bajan juntas un nivel y se separan con los cinco bits siguientes, y si tampoco se separan, bajan otro.
 
-La salida de antes acaba con las cuentas. Con cien mil claves, una versión nueva son cuatro nodos. Mil versiones ocupan 1,4 millones de bytes. Una sola copia del diccionario de Python ocupa 3,8 millones.
+La salida de antes acaba con las cuentas. Con cien mil claves, una versión nueva son cuatro nodos, y mil versiones ocupan 1,4 millones de bytes, cuando una sola copia del diccionario de Python ocupa 3,8 millones.
 
-Lo que se ahorra al escribir se paga al leer. El diccionario va derecho al sitio de la clave, y aquí hay que pasar por tres o cuatro nodos que están repartidos por la memoria. Si solo va a haber una versión, el diccionario es mejor.
+Leer cuesta más que en un diccionario, que va derecho al sitio de la clave. Aquí hay que pasar por tres o cuatro nodos que están repartidos por la memoria. Si solo va a haber una versión, el diccionario es mejor.
+
+### Dos palabras con el mismo hash
+
+Hay parejas que no se separan nunca, porque sus 32 bits son iguales. En un diccionario de español de 86 014 palabras hay una, «descosido» y «limosnador». Con tantas palabras se pueden formar casi 3700 millones de parejas, y un hash de 32 bits solo tiene 4295 millones de valores posibles, así que lo más probable es que salga alguna. Estos son sus grupos de cinco bits, y lo que pasa al meter las dos en el árbol:
+
+<Salida ejemplo="inmutabilidad/trie" paso="choque" />
+
+En el octavo ya no quedan bits, y sale 0 en las dos. A partir de ahí siguen bajando juntas, nivel tras nivel, hasta que Python corta porque hay demasiadas llamadas a medias. Con todas las demás palabras de ese diccionario el programa funciona, y quien lo pruebe con unas pocas no se entera de que está mal.
+
+Se arregla con otra clase de nodo. Cuando se acaban los bits no quedan ramas que elegir, y las parejas se guardan en fila. Esto es lo que se añade al empezar `pone`:
+
+<Codigo ejemplo="inmutabilidad/trie" archivo="arreglo.py" region="pone" />
+
+Y esto, en cada vuelta de `busca`, que ahora lleva también la cuenta del nivel:
+
+<Codigo ejemplo="inmutabilidad/trie" archivo="arreglo.py" region="busca" />
+
+En esa fila sí hay que ir clave por clave, que es lo que se quería evitar, pero casi siempre serán dos.
+
+### Con la posición en lugar del hash
+
+Una lista también se puede guardar en un árbol de estos. El sitio de un elemento es un número que ya se sabe, su posición, y de ella salen los grupos de cinco bits. Aquí se empieza por los de más peso, para que los elementos que van seguidos caigan en el mismo nodo:
+
+<Codigo ejemplo="inmutabilidad/por-posicion" archivo="lista.py" region="usa" />
+
+<Salida ejemplo="inmutabilidad/por-posicion" paso="ejecutar" />
+
+70 000 es 2 · 32 768 + 4 · 1024 + 11 · 32 + 16, y esos cuatro números son las ramas por las que se baja. Cambiar un elemento cuesta cuatro nodos, y añadir uno por detrás, otros cuatro, cuando en la lista enlazada había que rehacerlo todo. Por delante es al revés. Un elemento nuevo al principio corre de sitio a todos los demás, cada uno pasa a otra rama, y no queda ni un nodo que se pueda aprovechar.
 
 Esto es lo que crea un cambio en cada una de las estructuras que han salido, con cien mil elementos:
 
@@ -190,12 +347,14 @@ Esto es lo que crea un cambio en cada una de las estructuras que han salido, con
 | Copia completa | 100 000 huecos | Nada |
 | Lista enlazada, por delante | 1 nodo | Toda la lista vieja |
 | Lista enlazada, por detrás | 100 001 nodos | Nada |
+| Lista por posiciones, por detrás o en medio | 4 nodos de hasta 32 huecos | Lo que cuelga a los lados del camino |
+| Lista por posiciones, por delante | Unos 3200 nodos de 32 huecos | Nada |
 | Árbol de dos ramas, equilibrado | Unos 17 nodos | Lo que cuelga a los lados del camino |
 | Trie de treinta y dos ramas | 4 nodos de hasta 32 huecos | Lo que cuelga a los lados del camino |
 
-<Lamina id="lam-hamt" />
+### El que lleva CPython dentro
 
-A esta estructura se la conoce como HAMT, por las siglas de *hash array mapped trie*. CPython lleva una. No la usa para sus diccionarios. Está en los contextos, el mecanismo que permite que cada tarea vea su propio valor de una variable. Copiar un contexto tiene que ser barato, porque se hace en cada tarea que empieza. En la lista de clases que CPython prepara al arrancar están las tres clases de nodo <F id="09-2026-cpython-objects-object" en="líneas 2652 a 2658" />, y se pueden encontrar en un programa en marcha. Este crea mil variables de contexto y sigue las direcciones desde el contexto hacia dentro:
+A la estructura de las claves se la conoce como HAMT, por las siglas de *hash array mapped trie*. CPython lleva una, aunque no la usa para sus diccionarios. Está en los contextos, el mecanismo que permite que cada tarea vea su propio valor de una variable, y ahí copiar tiene que ser barato, porque se hace en cada tarea que empieza. En la lista de clases que CPython prepara al arrancar están las tres clases de nodo <F id="09-2026-cpython-objects-object" en="líneas 2652 a 2658" />, y se pueden encontrar en un programa en marcha. Este crea mil variables de contexto y sigue las direcciones desde el contexto hacia dentro:
 
 <Codigo ejemplo="inmutabilidad/contextvars" archivo="dentro.py" />
 
@@ -203,21 +362,29 @@ A esta estructura se la conoce como HAMT, por las siglas de *hash array mapped t
 
 `hamt_bitmap_node` es el nodo que acabas de ver. `hamt_array_node` tiene siempre los treinta y dos huecos, y por eso todos ocupan lo mismo. Hay más de seiscientos objetos, y al cambiar una de las mil variables casi siempre se crean cuatro: el `hamt`, que guarda la raíz, y un nodo por nivel.
 
+Falta la tercera clase, y saber cuándo se usa cada una. CPython trae un módulo para sus propias pruebas con el que se puede crear uno de estos árboles suelto. Si se le dan claves con el hash que uno quiera, se ve cuándo cambia de nodo:
+
+<Codigo ejemplo="inmutabilidad/nodos-de-cpython" archivo="nodos.py" />
+
+<Salida ejemplo="inmutabilidad/nodos-de-cpython" paso="ejecutar" />
+
+Con dieciséis ramas ocupadas la raíz lleva su mapa y ocupa 304 bytes. Con la diecisiete se cambia por un nodo de los de treinta y dos huecos, y las parejas, que antes estaban en la raíz, pasan cada una a un nodo propio. A partir de ahí ya no hay que contar bits para saber en qué hueco se mira. La tercera clase es `hamt_collision_node`, la fila de las parejas que tienen el mismo hash.
+
 ## Lo ahorrado solo se puede gastar una vez
 
 <Desarrolla tema="pereza-y-amortizacion" />
 
-Una cola se llena por un lado y se vacía por el otro, y con una sola lista enlazada uno de los dos sale caro. La solución conocida usa dos. De la primera se saca. En la segunda se mete, por delante, así que tiene los elementos del revés. Cuando la primera se vacía, se le da la vuelta a la segunda y ocupa su sitio:
+Con las listas y los árboles, guardar las versiones ha salido barato. Con una cola, la cuenta tiene trampa. Se llena por un lado y se vacía por el otro, y con una sola lista enlazada uno de los dos sale caro. La solución conocida usa dos, una de la que se saca y otra en la que se mete, por delante, así que la segunda tiene los elementos del revés. Cuando la primera se vacía, se le da la vuelta a la segunda y ocupa su sitio:
 
 <Codigo ejemplo="inmutabilidad/cola" archivo="cola.py" region="dos-listas" />
 
-Dar la vuelta a mil elementos son mil pasos, pero antes ha habido que meter esos mil, así que se puede repartir el coste entre ellos y a cada uno le toca un paso al entrar y otro cuando se le da la vuelta. A esa manera de contar, en la que las operaciones baratas van pagando la cara, se le llama *coste amortizado*. Se cuentan aquí las vueltas de una cola con mil elementos. Primero se vacía entera, y después se le quita el primero mil veces a la misma versión:
+Dar la vuelta a mil elementos son mil pasos, pero antes ha habido que meter esos mil, así que se puede repartir el coste entre ellos y a cada uno le toca un paso al entrar y otro cuando se le da la vuelta. A esa manera de contar, en la que las operaciones baratas van pagando la cara, se le llama <T id="analisis-amortizado" adelanto="repartir lo que cuesta una operación cara entre las baratas que la preparan">coste amortizado</T>. Se cuentan aquí las vueltas de una cola con mil elementos. Primero se vacía entera, y después se le quita el primero mil veces a la misma versión:
 
 <Salida ejemplo="inmutabilidad/cola" paso="dos-listas" />
 
-La primera cuenta sale como se esperaba, 999 pasos para vaciarla. La segunda da casi un millón. La versión que tiene un elemento en la primera lista y 999 en la segunda está a punto de dar la vuelta, y cada vez que se parte de ella se da la vuelta otra vez.
+La primera cuenta sale como se esperaba, 999 pasos para vaciarla, y la segunda da casi un millón. La versión que tiene un elemento en la primera lista y 999 en la segunda está a punto de dar la vuelta, y cada vez que se parte de ella se da la vuelta otra vez.
 
-Okasaki explica qué ha fallado en la cuenta. Las operaciones baratas habían ahorrado lo justo para una vuelta, y ese ahorro solo se puede gastar una vez. Con una estructura efímera es suficiente, porque de cada versión sale una sola. Si de una versión pueden salir muchas, todas quieren gastar lo mismo <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="§3.2, p. 19" />.
+Okasaki explica qué ha fallado en la cuenta. Las operaciones baratas habían ahorrado lo justo para una vuelta, y ese ahorro solo se puede gastar una vez. Con una estructura efímera es suficiente, porque de cada versión sale una sola, pero si de una pueden salir muchas, todas quieren gastar lo mismo <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="§3.2, p. 19" />.
 
 Lo arregla la <T id="evaluacion-perezosa">evaluación perezosa</T>. En la cola nueva la vuelta se encarga antes, cuando la segunda lista pasa a ser más larga que la primera, y se deja pendiente al final de la primera:
 
@@ -229,13 +396,13 @@ Lo arregla la <T id="evaluacion-perezosa">evaluación perezosa</T>. En la cola n
 
 Vaciarla entera cuesta 2000 pasos, el doble que antes, porque ahora también cuenta calcular cada nodo pendiente. A cambio, en la peor de todas las versiones son 490 pasos para las mil veces. La primera llamada da la vuelta a 489 elementos y las otras 999 se la encuentran dada, porque todas parten de la misma versión y llegan al mismo `Pendiente`. Si en cambio se parte de una versión anterior al encargo, cada una hace el suyo, y para que alguno llegue a calcularse antes hay que sacar casi quinientos elementos <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="§3.4.2, pp. 25 y 26" />. Da tiempo a pagarlo.
 
-Hasta entonces se creía que el coste amortizado y las versiones no se podían juntar. Lo que las reconcilia es recordar el resultado <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="p. 4" />. Por fuera la cola no cambia nunca. Por dentro sí, porque un cálculo pendiente se sustituye por su valor, y da igual quién lo haga primero.
+Hasta entonces se creía que el coste amortizado y las versiones no se podían juntar. Lo que las reconcilia es recordar el resultado <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="p. 4" />. Por fuera la cola no cambia nunca, y por dentro sí, porque un cálculo pendiente se sustituye por su valor, y da igual quién lo haga primero.
 
 ## Copiar solo si alguien escribe
 
 <Desarrolla tema="copiar-al-escribir" />
 
-Hay un arreglo intermedio. Se da el mismo objeto a todos los que lo pidan, y el que quiera cambiarlo se hace su copia en ese momento. Si nadie lo cambia, no se copia nada. Es la <T id="copia-en-escritura">copia en escritura</T> que usa `fork` con la memoria de un proceso, hecha ahora con objetos.
+Entre copiarlo todo en cada cambio y repartirlo en nodos hay un arreglo intermedio. Se da el mismo objeto a todos los que lo pidan, y el que quiera cambiarlo se hace su copia en ese momento, así que si nadie lo cambia no se copia nada. Es la <T id="copia-en-escritura">copia en escritura</T> que usa `fork` con la memoria de un proceso, hecha ahora con objetos.
 
 En Rust, `Rc` es un puntero que lleva la cuenta de cuántos lo están usando, y se explica en <C id="mutabilidad-interior" />. Su función `make_mut` mira esa cuenta antes de dejar escribir:
 
@@ -245,7 +412,21 @@ En Rust, `Rc` es un puntero que lleva la cuenta de cuántos lo están usando, y 
 
 La primera vez solo la usaba uno, y el 4 se ha añadido sin hacer otra lista. La segunda la usaban dos, y `a` se ha llevado una copia. El coste depende de cuánta gente esté mirando.
 
-Java hace algo parecido con `List.copyOf`. Copiar una lista que ya es inmutable no sirve para nada, y en Java 21 devuelve la misma:
+### Cuando no lo tiene nadie más
+
+Philip Wadler puso la condición en una frase en 1990. Para escribir encima de un valor sin peligro, en el momento de escribir solo puede haber una referencia a él <F id="10-1990-wadler-linear-types-can-change-the-world" en="§4, p. 13" />. CPython también lleva la cuenta de cuántos tienen cada objeto, y la aprovecha con los textos, que en Python no se pueden cambiar. Este programa alarga uno cien mil veces, letra a letra, y cuenta en cuántas cambia de sitio en la memoria. Después lo repite guardando en otra variable el texto de antes:
+
+<Codigo ejemplo="inmutabilidad/juntar" archivo="juntar.py" />
+
+<Salida ejemplo="inmutabilidad/juntar" paso="ejecutar" />
+
+Si el texto no lo tiene nadie más, CPython le añade la letra al mismo objeto, que solo se muda cuando ya no cabe donde está. Nadie puede descubrirlo, porque el único que lo tenía es quien ha pedido el cambio. Con `antes` de por medio sí se notaría, y las cien mil veces hace otro texto y copia todas las letras.
+
+No conviene contar con ello. La documentación dice que juntar textos así cuesta un tiempo que crece con el cuadrado de su longitud, y recomienda guardar los trozos en una lista y unirlos al final con `join` <F id="09-2026-python-library-stdtypes" en="«Common Sequence Operations»" />.
+
+### El mismo objeto para todos
+
+Copiar una lista que ya es inmutable no sirve para nada, y `List.copyOf`, en Java 21, devuelve la misma:
 
 <Codigo ejemplo="inmutabilidad/al-escribir" archivo="Copia.java" />
 
@@ -253,13 +434,29 @@ Java hace algo parecido con `List.copyOf`. Copiar una lista que ya es inmutable 
 
 Así que se puede llamar a `List.copyOf` siempre que haya una duda, y solo se paga la primera vez. Los textos de Java tampoco cambian nunca, y de ahí salen varios ahorros que están en <C id="cadenas-en-java" />.
 
-La diferencia con el árbol está en el tamaño de lo que se copia. Aquí, el que escribe copia la lista entera.
+En Python pasa algo parecido con las tuplas que están escritas en el programa. De estas dos funciones, una devuelve tres días en una tupla y la otra, en una lista. Se llama dos veces a cada una, se pregunta si ha dado el mismo objeto, y al final salen las instrucciones de las dos:
+
+<Codigo ejemplo="inmutabilidad/mismo" archivo="mismo.py" />
+
+<Salida ejemplo="inmutabilidad/mismo" paso="ejecutar" />
+
+La tupla se hizo una vez, al compilar, y la función solo tiene que darla. La lista se construye en cada llamada, porque a quien la reciba se le puede ocurrir cambiarla y la siguiente tiene que salir como nueva. La referencia de Python lo tiene por norma. Al crear una lista se da siempre un objeto que no tenía nadie, y con los que no cambian vale devolver uno que ya existiera <F id="08-guide-2026-python-datamodel" en="§3.1" />.
+
+### Una copia por cada cambio
+
+Con `make_mut`, el que escribe copia la lista entera, y en eso se diferencia del árbol. Java tiene una clase que copia todos sus elementos en cada cambio, haya alguien mirando o no, `CopyOnWriteArrayList`. Quien la está recorriendo sigue con la lista que había cuando empezó:
+
+<Codigo ejemplo="inmutabilidad/cada-cambio" archivo="Foto.java" region="recorre" />
+
+<Salida ejemplo="inmutabilidad/cada-cambio" paso="ejecutar" />
+
+El bucle añade dos nombres a la lista que está recorriendo y no los ve, porque están en copias que se hicieron después de empezar. Con un `ArrayList` se habría parado antes de la segunda vuelta con una `ConcurrentModificationException`. Lo que cuesta sale en las otras dos líneas. Para añadir diez mil elementos de uno en uno se han pedido 200 millones de bytes, unas mil veces más que con un `ArrayList`, así que solo compensa cuando la lista se recorre mucho y no cambia casi nunca.
 
 ## Dárselo a otro hilo
 
 <Desarrolla tema="inmutables-entre-hilos" />
 
-Un marcador de fútbol tiene dos números. Un hilo mete un gol a cada equipo, una y otra vez, y otro lee los dos números y comprueba que sean iguales. Aquí está de dos maneras, con un objeto que cambia y con uno que no:
+Donde más se agradece que un dato no cambie es entre dos hilos. Un marcador de fútbol, por ejemplo, tiene dos números. Un hilo mete un gol a cada equipo, una y otra vez, mientras otro lee los dos y comprueba que sean iguales. Aquí está de dos maneras, con un objeto que cambia y con uno que no:
 
 <Codigo ejemplo="inmutabilidad/dos-hilos" archivo="Marcador.java" region="cambia" />
 
@@ -273,7 +470,24 @@ Un marcador de fútbol tiene dos números. Un hilo mete un gol a cada equipo, un
 
 El que cambia se ha leído mientras uno de los números estaba puesto y el otro no. Entre una lectura y la otra puede pasar de todo, y ningún `volatile` lo evita, porque cada uno vale para un número. Con el fijo se lee una dirección, y lo que hay al otro lado ya no se va a mover. Puede ser un marcador antiguo, porque el otro hilo ya habrá guardado el siguiente, pero los dos números son del mismo.
 
-Queda un detalle. ¿Puede el otro hilo ver el objeto antes de que el constructor haya terminado de rellenarlo? En este programa no, porque `fijo` es `volatile`, y quien lee en ella una dirección ve también todo lo que se escribió antes de guardarla. Si la variable fuese corriente y los campos del objeto también, la especificación de Java permite que se vea un campo todavía a cero. No obliga a que pase, y puedes probar mucho tiempo sin verlo. Con campos `final` no puede pasar ni siquiera con una variable corriente. La especificación garantiza que quien llegue al objeto cuando el constructor ha terminado verá los valores correctos de esos campos, aunque los dos hilos no se hayan puesto de acuerdo en nada <F id="09-2026-jls27" en="§17.5, pp. 796 y 797" />. Los campos de un `record` son `final`. La condición es que el constructor no le haya dado el objeto a nadie antes de acabar.
+Para eso el programa guarda antes `fijo` en `f`, y mira los dos números en `f`. Parece un paso de más, y se podría escribir sin él:
+
+<Codigo ejemplo="inmutabilidad/dos-lecturas" archivo="DosLecturas.java" region="lee" />
+
+<Predice id="leer-dos-veces" pregunta="Ningún marcador cambia después de crearse. ¿Puede `leyendoDos` encontrar los dos números distintos?">
+  <Opcion>No, porque los dos números son de un marcador que no cambia</Opcion>
+  <Opcion correcta>Sí, si se le da un rato</Opcion>
+  <Respuesta>
+  <Salida ejemplo="inmutabilidad/dos-lecturas" paso="ejecutar" />
+
+  `leyendoDos` lee la variable dos veces, y entre una y otra el otro hilo ha podido poner el marcador siguiente. Los goles de unos salen de una versión y los de los otros, de la de después. Cada marcador está quieto, pero cuál es el último no, así que se lee una vez y se trabaja con lo que se ha leído.
+
+  </Respuesta>
+</Predice>
+
+Queda un detalle. ¿Puede el otro hilo ver el objeto antes de que el constructor haya terminado de rellenarlo? En este programa no, porque `fijo` es `volatile`, y quien lee en ella una dirección ve también todo lo que se escribió antes de guardarla. Si la variable fuese corriente y los campos del objeto también, la especificación de Java permite que se vea un campo todavía a cero. No obliga a que pase, y puedes probar mucho tiempo sin verlo.
+
+Con campos `final` no puede pasar ni siquiera con una variable corriente. La especificación garantiza que quien llegue al objeto cuando el constructor ha terminado verá los valores correctos de esos campos, aunque los dos hilos no se hayan puesto de acuerdo en nada <F id="09-2026-jls27" en="§17.5, pp. 796 y 797" />. Los campos de un `record` son `final`, así que con ellos no hay que hacer nada, siempre que el constructor no le haya dado el objeto a nadie antes de acabar.
 
 Que el objeto no cambie no arregla quién escribe el último. Aquí dos hilos suman un millón de goles cada uno, de dos maneras a la vez:
 
@@ -281,7 +495,7 @@ Que el objeto no cambie no arregla quién escribe el último. Aquí dos hilos su
 
 <Salida ejemplo="inmutabilidad/dos-hilos" paso="goles" />
 
-En `suelto = suelto.gol()`, los dos hilos pueden partir de la misma versión y hacer cada uno la siguiente. La que se guarde segunda tapa a la primera, y se ha perdido un gol. `updateAndGet` calcula la versión nueva y solo la guarda si la variable sigue señalando a la versión de la que partió. Si no, vuelve a empezar con la que haya. Puede repetir el cálculo cuantas veces haga falta porque hacer una versión no estropea nada.
+En `suelto = suelto.gol()`, los dos hilos pueden partir de la misma versión y hacer cada uno la siguiente. La que se guarde segunda tapa a la primera, y se ha perdido un gol. `updateAndGet` calcula la versión nueva y solo la guarda si la variable sigue señalando a la versión de la que partió, y si no, vuelve a empezar con la que haya. Puede repetir el cálculo cuantas veces haga falta porque hacer una versión no estropea nada.
 
 Y si las dos versiones se hacen en dos máquinas que no se hablan hasta el día siguiente, no hay ninguna variable común que mirar. Hay que saber juntarlas, y de eso va <C id="crdt" />.
 
@@ -289,7 +503,7 @@ Y si las dos versiones se hacen en dos máquinas que no se hablan hasta el día 
 
 <Desarrolla tema="inmutabilidad-y-memoria" />
 
-Nadie borra nada, así que alguien tiene que limpiar. Este programa cuenta los nodos que hay vivos. Parte de un árbol equilibrado de 1023 claves y hace cien versiones, todas a partir de la primera:
+Nadie borra nada, así que alguien tiene que limpiar. Este programa parte de un árbol equilibrado de 1023 claves, hace cien versiones, todas a partir de la primera, y va contando los nodos que hay vivos:
 
 <Codigo ejemplo="inmutabilidad/versiones" archivo="versiones.py" region="versiones" />
 
@@ -297,11 +511,21 @@ Nadie borra nada, así que alguien tiene que limpiar. Este programa cuenta los n
 
 Cien versiones más son mil cien nodos más, once por versión. Al quedarse con una de las nuevas se van las otras cien, con lo que cada una tenía de suyo. De la primera se van los diez nodos del camino que la versión 50 había rehecho. El resto sigue vivo, porque se llega a él desde la que queda.
 
-Así que un nodo se puede liberar cuando no lo usa ninguna versión, y ninguna versión sabe si es la última. Con `free` a mano habría que llevar la cuenta de cuántas usan cada nodo. CPython la lleva en todos sus objetos. Java deja que su recolector lo averigüe siguiendo las direcciones que hay en uso, y cómo lo hace está en <C id="recolectar-basura" />.
+Así que un nodo se puede liberar cuando no lo usa ninguna versión, y ninguna versión sabe si es la última. Con `free` a mano habría que llevar la cuenta de cuántas usan cada nodo, y CPython la lleva en todos sus objetos. Java deja que su recolector lo averigüe siguiendo las direcciones que hay en uso, y cómo lo hace está en <C id="recolectar-basura" />.
 
-Este estilo le da mucho trabajo de una clase concreta. Con `updateAndGet`, dos millones de goles son por lo menos dos millones de marcadores, y todos menos el último han durado un suspiro. Hay recolectores pensados para eso, los de <C id="recoleccion-generacional" />, y con estos objetos tienen una facilidad más. Un nodo solo puede señalar a otros que existían antes que él, de modo que los viejos no señalan nunca a los nuevos. Los cálculos pendientes son la excepción. Un `Pendiente` viejo, cuando por fin se calcula, pasa a señalar a un resultado recién hecho.
+Este estilo le da mucho trabajo de una clase concreta. Con `updateAndGet`, dos millones de goles son por lo menos dos millones de marcadores, y todos menos el último han durado un suspiro. Hay recolectores pensados para eso, los de <C id="recoleccion-generacional" />, y con estos objetos tienen una facilidad más. Un nodo solo puede señalar a otros que existían antes que él, de modo que los viejos no señalan nunca a los nuevos. Los cálculos pendientes son la excepción, porque un `Pendiente` viejo, cuando por fin se calcula, pasa a señalar a un resultado recién hecho.
 
-También es fácil retener más de la cuenta. Guardar una versión antigua de un árbol grande sale barato mientras la actual se le parezca, pero cuando la actual haya cambiado del todo, esa versión olvidada será un árbol entero que nadie más usa y que el recolector no puede tocar.
+### La versión que nadie ha soltado
+
+También es fácil retener más de la cuenta. Aquí hay otro árbol de 1023 claves, esta vez con un valor en cada una. Se van cambiando todos los valores, de uno en uno y en desorden, mientras una variable se ha quedado con la versión del principio:
+
+<Codigo ejemplo="inmutabilidad/olvidada" archivo="olvidada.py" region="olvida" />
+
+<Salida ejemplo="inmutabilidad/olvidada" paso="ejecutar" />
+
+Al principio sale casi gratis. Con un valor cambiado hay nueve nodos más, y con cien, 293. Pero cuanto menos se parecen las dos versiones menos comparten, y al cambiar el último valor hay dos árboles enteros. Las versiones de en medio se han ido solas, y de los 10 240 nodos creados quedan 2046. La mitad los sostiene una variable que nadie usa, y ningún recolector puede tocarlos, porque no tiene manera de saber que ya no hacen falta. Al soltarla se van de golpe.
+
+Que se vayan de golpe también tiene lo suyo. Liberar un nodo libera al que solo dependía de él, y ese, al siguiente. En una lista de un millón de nodos son un millón de llamadas, una dentro de otra, y la pila de un programa no da para tanto. En <C id="mutabilidad-interior" /> verás una lista de Rust que acaba así. CPython lo evita. Cuando ve que le queda poca pila aparta los objetos en una lista, y los suelta después, según va volviendo de las llamadas <F id="09-2026-cpython-objects-object" en="líneas 3329 a 3335" />.
 
 ## Ejercicios
 
@@ -346,6 +570,32 @@ Cada clave crea tantos nodos como niveles hay hasta ella. Piensa en qué árbol 
 
 1. El que menos crea va llenando el árbol nivel por nivel, por ejemplo 8, 4, 12, 2, 6, 10, 14 y después los impares. La primera clave crea un nodo, las dos siguientes dos cada una, las cuatro siguientes tres y las ocho últimas cuatro. Son 1 + 4 + 12 + 32 = 49. El que más crea es el orden de menor a mayor, o de mayor a menor: 1 + 2 + … + 15 = 120.
 2. Quince en los dos. Lo que cambia es cuántos nodos se han quedado por el camino, 34 en el primero y 105 en el segundo. Si se guardan todas las versiones, esos nodos siguen en uso.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-lista-llena" titulo="Uno más, y la lista no cabe" tipo="lapiz">
+
+Una lista de 1024 elementos está guardada por posiciones, con treinta y dos huecos en cada nodo, como en el programa del capítulo.
+
+1. ¿Cuántos nodos tiene, y en cuántos niveles?
+2. ¿Por qué ramas se baja hasta la posición 1000?
+3. Se cambia la 1000, y en la versión que sale se cambia la 1001. ¿Cuántos nodos se han creado? ¿Y cuántos habrían bastado si solo hace falta la última versión?
+4. ¿Qué hay que crear para añadir un elemento por detrás? ¿Qué haría la función `cambia` del capítulo si se le pide la posición 1024 con las ramas de dos niveles?
+
+<Pista>
+
+1024 es 32 por 32. Para la última pregunta, escribe 1024 en binario y quédate con los diez bits de abajo.
+
+</Pista>
+
+<Solucion>
+
+1. Treinta y dos nodos de treinta y dos elementos y la raíz, que lleva a todos. Son 33 nodos en dos niveles.
+2. 1000 es 31 · 32 + 8. Por la rama 31 en la raíz y por la 8 en el nodo de abajo.
+3. Cuatro, dos por cada cambio, el nodo de abajo y la raíz. Las dos posiciones están en el mismo nodo, así que con hacer los dos cambios en una sola copia habrían bastado dos.
+4. En dos niveles ya no cabe ninguno más, así que hace falta un tercero. Son tres nodos: una raíz nueva, que en la rama 0 lleva a la raíz de antes entera, y en la 1, un nodo que lleva a otro con el elemento nuevo. De la lista vieja se comparte todo. La función `cambia` no se daría cuenta. Los diez bits de abajo de 1024 son ceros, y con dos niveles bajaría por la rama 0 y la 0, así que cambiaría el primer elemento sin avisar.
 
 </Solucion>
 

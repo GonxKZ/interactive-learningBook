@@ -1,0 +1,14 @@
+{
+  "id": "inmutabilidad/cada-cambio",
+  "titulo": "Una lista que se copia con cada cambio",
+  "archivos": ["Foto.java"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Añadir mientras se recorre, y diez mil veces seguidas",
+      "orden": "javac Foto.java && java Foto",
+      "espera": { "clase": "exito", "salida": { "contiene": "[Ada, Alan, Grace, ADA, ALAN]" } }
+    }
+  ],
+  "determinista": true
+}

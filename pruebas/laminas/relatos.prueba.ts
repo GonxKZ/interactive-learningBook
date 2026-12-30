@@ -272,7 +272,6 @@ const SIN_CONTAR = [
   'lam-tres-formas-de-aislar',
   'lam-tres-formas-de-enmarcar',
   'lam-tres-formas-de-reciclar',
-  'lam-tres-inmutabilidades',
   'lam-tres-maneras-de-dar-significado',
   'lam-tres-modelos-de-coste',
   'lam-tres-puertas-al-nucleo',

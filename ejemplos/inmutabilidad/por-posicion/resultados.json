@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/por-posicion",
+  "huella": "f817c25a49d4f3a2ec3a79ae42ea9c01678f3a20153b313487d8cb7328848897",
+  "huellas": {
+    "manifiesto": "6293f410a516dd20717890f9208c2bd464d3dcb6d8bbc8e00f94043aadc2daef",
+    "archivos": [
+      {
+        "nombre": "lista.py",
+        "huella": "617d8d60253fa0e0ffd1e275eda193c71689c274e746caf76f6ef971e798497c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:37:19.252Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 lista.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3228 nodos en 4 niveles\nel 70000 está bajando por 2 4 11 16 y vale 70000\ncambiarlo crea 4 nodos\nahora vale otro y en la versión vieja, 70000\nañadir uno por detrás crea 4\n",
+      "errores": ""
+    }
+  ]
+}

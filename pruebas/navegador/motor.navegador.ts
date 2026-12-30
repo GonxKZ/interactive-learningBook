@@ -462,6 +462,26 @@ test('cuando se mueve una pieza, a la tarjeta solo va esa', async ({ page }) => 
   });
 });
 
+test('la que se manda encender antes de que salga en el dibujo se enciende al salir', async ({ page }) => {
+  await abrir(page);
+  const encendidas = await page.evaluate(() => {
+    const { escena } = window;
+    const conTapa = (alto: number): Montaje => {
+      const { solidos, ...resto } = window.montaje(0);
+      const tapa = { id: 'tapa', pieza: 'tapa', forma: 'caja', material: 'resina' } as const;
+      return { ...resto, solidos: [...solidos, { ...tapa, en: [0, 0.4, -2], mide: [2, alto, 2] }] };
+    };
+    escena.destacar(['tapa']);
+    const antes = escena.hayDestacadas;
+    escena.poner(conTapa(1), 'de-golpe');
+    const alSalir = escena.hayDestacadas;
+    escena.destacar([]);
+    escena.poner(conTapa(2), 'de-golpe');
+    return { antes, alSalir, yaNo: escena.hayDestacadas };
+  });
+  expect(encendidas).toEqual({ antes: false, alSalir: true, yaNo: false });
+});
+
 test('quieto deja de dibujar', async ({ page }) => {
   await abrir(page);
   await pinta(page, 0);

@@ -93,15 +93,6 @@ const estampas = (guion === undefined || dibujada ? [] : estampasDe(lamina, guio
     return { como, ancho, alto, letra: letra / alto, svg, sombra, nombres };
   },
 );
-const grabadas = new Set(
-  estampas.flatMap(({ svg }) => Array.from(svg.matchAll(/data-pieza="([^"]+)"/gu), ([, id = '']) => id)),
-);
-/** Las partes grabadas de una pieza que no lo está ella. De la que las contiene a todas, ninguna. */
-const partesDe = (id: string): string | undefined => {
-  if (grabadas.has(id)) return undefined;
-  const suyas = [...grabadas].filter((una) => indice.ancestros(una).some((madre) => madre.id === id));
-  return suyas.length === 0 || suyas.length === grabadas.size ? undefined : suyas.join(' ');
-};
 ---
 
 <section
@@ -204,7 +195,7 @@ const partesDe = (id: string): string | undefined => {
           data-pieza={pieza.id}
           data-nombre={enLlano(pieza.nombre)}
           data-se-ve-en={relato.seVeEn}
-          data-partes={partesDe(pieza.id)}
+          data-padre={pieza.padre}
         >
           <h3>
             {cual !== undefined && <span class="numero-de-pieza">{cual}</span>}

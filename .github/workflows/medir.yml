@@ -1,69 +1,45 @@
 name: Medir en Chrome
 
-# Una prueba suelta en una rama, sin abrir un PR ni esperar turno en la máquina de nadie:
-#   gh workflow run medir.yml -f rama=feat/dibujo-de-la-dram -f cuales='ins-banco-de-dram:'
+# Temporal: en qué se va el tiempo al abrir un capítulo, con un libro ya construido por otra ejecución.
 on:
   workflow_dispatch:
     inputs:
-      rama:
-        description: La rama o el commit que se mide
+      ejecucion:
+        description: La ejecución que construyó el libro
         required: true
-      cuales:
-        description: Qué pruebas, como en `playwright test -g`
-        required: true
-      archivos:
-        description: En qué archivos de `pruebas/navegador`, separados por espacios
-        default: vistas.navegador.ts
-      fotos:
-        description: Además, las fotos de los simuladores que se midan
-        type: boolean
-        default: false
+      paginas:
+        description: Qué páginas
+        default: 'dram'
 
-run-name: Medir ${{ inputs.cuales }} en ${{ inputs.rama }}
+run-name: Perfil de ${{ inputs.ejecucion }}
 
 permissions:
   contents: read
+  actions: read
 
 env:
   ASTRO_TELEMETRY_DISABLED: '1'
 
 jobs:
   medir:
-    name: Medir en Chrome
+    name: Perfil
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          ref: ${{ inputs.rama }}
-      - uses: ./.github/actions/preparar
-      # De esta misma versión: así valen también para una rama que se abrió antes de que existieran.
-      - name: Traer las fotos
-        if: inputs.fotos
-        run: |
-          git fetch --quiet --depth=1 origin "$GITHUB_SHA"
-          git checkout FETCH_HEAD -- pruebas/navegador/fotos.navegador.ts
-      # Lo que se escribe en el formulario llega como variables: así nunca se ejecuta como parte de la orden.
-      - name: Medir
-        shell: bash
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - shell: bash
         env:
-          CUALES: ${{ inputs.cuales }}
-          ARCHIVOS: ${{ inputs.archivos }}${{ inputs.fotos && ' fotos.navegador.ts' || '' }}
-          FOTOS: ${{ inputs.fotos && format('{0}/fotos', runner.temp) || '' }}
+          GH_TOKEN: ${{ github.token }}
+          EJECUCION: ${{ inputs.ejecucion }}
+          PAGINAS: ${{ inputs.paginas }}
         run: |
-          read -ra nombres <<<"$ARCHIVOS"
-          pnpm navegador --workers=3 --grep="$CUALES" "${nombres[@]/#/pruebas/navegador/}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: fallos
-          path: test-results
-          if-no-files-found: ignore
-          retention-days: 2
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always() && inputs.fotos
-        with:
-          name: fotos
-          path: ${{ runner.temp }}/fotos
-          if-no-files-found: ignore
-          retention-days: 2
+          gh run download "$EJECUCION" -n libro -D bajado
+          mkdir dist && tar --zstd -xf bajado/libro.tar.zst -C dist
+          read -ra cuales <<<"$PAGINAS"
+          node --no-warnings perfil-al-abrir.mts "${cuales[@]}"

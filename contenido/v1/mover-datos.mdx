@@ -28,13 +28,11 @@ En la primera línea trabaja de principio a fin. En la tercera, una décima de m
 
 En los capítulos anteriores un dato cambiaba de sitio porque una instrucción lo leía y otra lo escribía. Lo que acabas de medir no encaja en esa idea. Alguien ha leído esa memoria, y no ha sido el programa.
 
-En la lámina están los sitios por los que puede pasar un byte. Empieza por la segunda línea del programa, la que lleva a la gráfica lo que había en memoria corriente, y busca en qué momento trabaja un núcleo.
+En la lámina están los sitios por los que puede pasar un byte. Empieza por la segunda línea del programa, la que lleva a la gráfica lo que había en memoria corriente, y busca en qué momento trabaja un núcleo. Sigue después la tercera, que lleva lo mismo desde memoria *fijada*, y mira qué se ahorra.
 
 <Lamina id="lam-caminos-de-un-byte" recorrido="llevar-a-la-gpu" />
 
-El núcleo ha copiado cada línea a otra parte de la memoria, y de ahí en adelante no ha vuelto a hacer nada. En la tercera línea del programa esa copia no hace falta, porque los datos ya salían de memoria *fijada*. Por qué la gráfica no puede leerlos de cualquier sitio lo sabrás al llegar a ella, que es el final del camino.
-
-Antes vamos a recorrer los demás, del más corto al más largo, y en cada uno preguntaremos lo mismo. Quién lleva los bytes, cuántos caben por segundo y qué hay que preparar antes.
+Por qué a la gráfica no le vale cualquier memoria lo sabrás al llegar a ella, que va la última. Antes vamos a recorrer los demás caminos, del más corto al más largo, y en cada uno preguntaremos lo mismo. Quién lleva los bytes, cuántos caben por segundo y qué hay que preparar antes.
 
 ## Copiar no es mover
 

@@ -314,7 +314,7 @@ Hay dos tablas iguales, así que alguien ha tenido que copiar una de otra. Busca
 
 <Lamina id="lam-con-y-sin-sistema" recorrido="una-tabla-en-las-dos" />
 
-Con `const` no hay nada que copiar, porque quien escribe el programa promete que la tabla no va a cambiar y se puede leer siempre de la flash. La diferencia ya está en el archivo compilado, antes de grabar nada. Sin `const`, la tabla va en un apartado que se llama `.data`, el de las variables que empiezan con un valor. Con `const` pasa a otro.
+La copia la hace el arranque cada vez que se enciende el chip, antes de `main`. Con `const` se la ahorra, porque quien escribe el programa promete que la tabla no va a cambiar, y entonces se puede leer siempre de la flash. La diferencia ya está en el archivo compilado, antes de grabar nada. Sin `const`, la tabla va en un apartado que se llama `.data`, el de las variables que empiezan con un valor. Con `const` pasa a otro.
 
 <Salida ejemplo="sin-sistema-operativo/tabla-sin-const" paso="con-const" />
 
@@ -382,7 +382,7 @@ En tu ordenador, esa misma función también puede llevar la pila hasta un sitio
 
 <Lamina id="lam-con-y-sin-sistema" recorrido="la-pila-crece" />
 
-La instrucción falla, Linux pone una página en ese sitio y la instrucción se repite. Para que alguien se entere tiene que fallar primero, y falla porque la dirección no está en la tabla de la MMU. En Linux, la pila y las variables del programa están muy lejos una de otra, y entre las dos hay muchísimas direcciones así, que no se pueden tocar.
+Se da cuenta la MMU, que no encuentra esa dirección en su tabla. La instrucción falla, Linux pone allí una página y la instrucción se repite, esta vez sin fallar. En Linux, la pila y las variables del programa están muy lejos una de otra, y entre las dos hay muchísimas direcciones que no se pueden tocar.
 
 El Cortex-M4 no tiene MMU, pero puede llevar un circuito que hace la parte de prohibir. Es la <Define id="mpu">MPU</Define>, *memory protection unit*, y es opcional, como el alias de los bits <F id="arm-2010-cortex-m4-dgug" en="§4.5, p. 4-37" />. Tiene ocho regiones, de la 0 a la 7. En cada una se escribe dónde empieza, cuánto mide y qué se permite hacer en ella, que puede ser leer y escribir, solo leer o nada, y si se pueden ejecutar instrucciones. A partir de ahí mira cada acceso del programa. Si no está permitido, no lo deja pasar y provoca un fallo del procesador, que ejecuta la función que hayas preparado para eso y le dice qué dirección se quiso tocar.
 

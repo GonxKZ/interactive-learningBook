@@ -217,6 +217,21 @@ function sram(estado: EstadoDelMapa): readonly Solido[] {
           ),
         ]
       : []),
+    // Entre las dos palabras de la ficha, que es donde se encontrarían los datos y la pila.
+    ...(mpu === 'pone un tope'
+      ? [
+          enCuesta(
+            caja(
+              'sram/variable/tope',
+              'bus-privado/mpu',
+              [x + 0.31, MESA.alto + SOBRE.variable + 0.1, FILAS.variable],
+              [0.32, 0.7, 1.85],
+              'cobre',
+              FUERA,
+            ),
+          ),
+        ]
+      : []),
     ...Array.from({ length: 8 }, (_, bit): readonly Solido[] => [
       ficha(`sram/tecla/${String(bit)}`, 'sram/alias', xDelBit(bit), FILAS.teclas, {
         renglones: [String(bit)],
@@ -305,6 +320,7 @@ function tablero(
     ficha(`${id}/titulo`, 'procesador', COLUMNAS.titulo, z, {
       renglones: [titulo, dice],
       ancho: 8.4,
+      cuerpo: 1.04,
       material: mal ? 'cobre' : 'papel',
       ...FUERA_LA_FILA,
     }),
@@ -368,7 +384,7 @@ function porDentro({ cerrada, vtor, guardado, mpu, dato }: EstadoDelMapa): reado
     caja('dentro/suelo', 'bus-privado', [16.95, 0.3, 3.85], [19.3, 0.16, 3], 'aluminio', FUERA),
     ficha('dentro/mpu', 'bus-privado/mpu', 10.6, z, {
       renglones: ['MPU', mpu],
-      ancho: 6.2 + (mpu === 'guarda pasos' ? 1.3 : 0),
+      ancho: mpu.length > 9 ? 7.5 : 6.2,
       cuerpo: DE_NOMBRE,
       ...siSeUsa(escribe(0xe000ed90, 0xe000eda3), mpu === 'apagada' ? 'papel' : 'cobre'),
       ...FUERA,
@@ -401,13 +417,56 @@ function porDentro({ cerrada, vtor, guardado, mpu, dato }: EstadoDelMapa): reado
 
 /** Donde empieza un viaje, los codos por los que se sube a cada memoria y la altura a la que va. */
 const PUERTA = 2.1;
-const SUBE = { codigo: -20.4, sistema: -14.7, puerto: -5.6, fuera: -2 } as const;
+const SUBE = { codigo: -20.4, sistema: -14.7, puerto: -5.6 } as const;
 const Y = 0.75;
 /** El DMA, que sale al camino sin pasar por ninguna puerta. */
 const DMA = { x: 5.65, z: 9 } as const;
 
+/** Lo que se suelda fuera del chip: dónde está su placa, por dónde le llega lo que se le manda y por dónde baja su hilo. */
+const DE_FUERA = {
+  memoria: {
+    pieza: 'ram-externa',
+    nombre: 'memoria',
+    material: 'silicio',
+    desde: 0x60000000,
+    x: -2,
+    llega: -0.5,
+    baja: [
+      [-6.7, 2.8, 2.6],
+      [-6.7, 1, 16.7],
+    ],
+  },
+  pantalla: {
+    pieza: 'dispositivos-externos',
+    nombre: 'pantalla',
+    material: 'aluminio',
+    desde: 0xa0000000,
+    x: 5.5,
+    llega: 0.2,
+    baja: [
+      [5.65, 2.8, 2.6],
+      [5.65, 1, 10.7],
+      [1.9, 1, 10.7],
+      [1.9, 1, 16.7],
+    ],
+  },
+} as const satisfies Readonly<
+  Record<
+    NonNullable<EstadoDelMapa['fuera']>['que'],
+    {
+      pieza: string;
+      nombre: string;
+      material: Material;
+      desde: number;
+      x: number;
+      llega: number;
+      baja: readonly V3[];
+    }
+  >
+>;
+
 /** Los puntos por los que va un viaje, de quien lo empieza a quien contesta. */
-function ruta({ por, a, de }: Viaje, { tecla, teclaDelPuerto }: EstadoDelMapa): readonly V3[] {
+function ruta({ por, a, de }: Viaje, { tecla, teclaDelPuerto, fuera }: EstadoDelMapa): readonly V3[] {
   const z = CAMINOS[por];
   const sale: readonly V3[] =
     de === 'dma'
@@ -433,8 +492,10 @@ function ruta({ por, a, de }: Viaje, { tecla, teclaDelPuerto }: EstadoDelMapa): 
         teclaDelPuerto === null ? SUBE.puerto : xDeLaPata(teclaDelPuerto),
         teclaDelPuerto === null ? FILAS.suelo : FILAS.teclas + 0.3,
       );
-    case 'fuera':
-      return [...sale, [SUBE.fuera, Y, z], [SUBE.fuera, 2.2, CAMINOS.codigo], [SUBE.fuera, Y, 16.9]];
+    case 'fuera': {
+      const { llega: x } = DE_FUERA[fuera?.que ?? 'memoria'];
+      return [...sale, [x, Y, z], [x, 2.2, CAMINOS.codigo], [x, Y, 16.3]];
+    }
     case 'nadie':
       return [...sale, [por === 'codigo' ? SUBE.codigo : -17.2, Y, z]];
   }
@@ -509,42 +570,19 @@ function caminos(estado: EstadoDelMapa): readonly Solido[] {
 
 /* ---- Lo de fuera ---- */
 
-const DE_FUERA = {
-  memoria: {
-    pieza: 'ram-externa',
-    nombre: 'memoria',
-    material: 'silicio',
-    desde: 0x60000000,
-    baja: [
-      [-6.7, 2.8, 2.6],
-      [-6.7, 1, 17.2],
-    ],
-  },
-  pantalla: {
-    pieza: 'dispositivos-externos',
-    nombre: 'pantalla',
-    material: 'aluminio',
-    desde: 0xa0000000,
-    baja: [
-      [5.65, 2.8, 2.6],
-      [5.65, 1, 10.7],
-      [1.9, 1, 10.7],
-      [1.9, 1, 17.2],
-    ],
-  },
-} as const satisfies Readonly<
-  Record<
-    NonNullable<EstadoDelMapa['fuera']>['que'],
-    { pieza: string; nombre: string; material: Material; desde: number; baja: readonly V3[] }
-  >
->;
-
-function deFuera({ fuera }: EstadoDelMapa): readonly Solido[] {
+function deFuera(estado: EstadoDelMapa): readonly Solido[] {
+  const { fuera } = estado;
   if (fuera === null) return [];
-  const { pieza, nombre, material } = DE_FUERA[fuera.que];
+  const { pieza, nombre, material, x } = DE_FUERA[fuera.que];
   return [
-    caja('fuera/placa', pieza, [SUBE.fuera, -0.3, 18.4], [11, 0.6, 3.6], material),
-    ficha('fuera/nombre', pieza, SUBE.fuera, 19.9, { renglones: [nombre, fuera.pone], ancho: 7.4 }),
+    caja('fuera/placa', pieza, [x, -0.3, 17.2], [13.2, 0.6, 2.2], material),
+    ficha('fuera/nombre', pieza, x - 3.1, 18, { renglones: [nombre], ancho: 5.8, alza: -0.1 }),
+    ficha('fuera/pone', pieza, x + 3.1, 18, {
+      renglones: [fuera.pone],
+      ancho: 6,
+      alza: -0.1,
+      ...siSeUsa(usa(estado, 'fuera')),
+    }),
   ];
 }
 

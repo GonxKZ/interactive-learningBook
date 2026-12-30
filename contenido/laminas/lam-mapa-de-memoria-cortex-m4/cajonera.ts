@@ -60,6 +60,8 @@ interface Region {
   readonly cuantos: number;
   readonly material: Material;
   readonly tono: number;
+  /** El cuerpo de su nombre: algo mayor donde queda más lejos de quien mira. */
+  readonly cuerpo?: number;
 }
 
 /** Blanco es memoria, de la que se pueden ejecutar instrucciones, y metal, circuitos. */
@@ -75,8 +77,17 @@ export const REGIONES: readonly Region[] = [
     cuantos: 4,
     material: 'aluminio',
     tono: -0.12,
+    cuerpo: 1.035,
   },
-  { pieza: 'fabricante', nombre: 'fabricante', desde: 14, cuantos: 2, material: 'aluminio', tono: 0.1 },
+  {
+    pieza: 'fabricante',
+    nombre: 'fabricante',
+    desde: 14,
+    cuantos: 2,
+    material: 'aluminio',
+    tono: 0.1,
+    cuerpo: 1.07,
+  },
 ];
 
 const regionDe = (armario: number): Region | undefined =>
@@ -87,9 +98,7 @@ const SE_ADELANTA = { aparte: [0, 0, 1.6], turno: 0.6 } as const;
 
 /** Los armarios de una región: el mueble, los frentes de sus cajones, su nombre arriba y una cifra en cada uno. */
 function armarios(region: Region, encendidos: readonly number[]): readonly Solido[] {
-  const { pieza, nombre, desde, cuantos, material, tono } = region;
-  // El que está más lejos de quien mira, un poco mayor.
-  const cuerpo = desde === 14 ? 1.07 : 1.02;
+  const { pieza, nombre, desde, cuantos, material, tono, cuerpo = 1.02 } = region;
   const centro = xDe(desde + (cuantos - 1) / 2);
   const ancho = cuantos * ARMARIO - 0.12;
   return [

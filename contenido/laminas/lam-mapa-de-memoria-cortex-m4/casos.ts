@@ -58,8 +58,8 @@ export interface EstadoDelMapa {
   readonly apunta: boolean;
   /** Un registro del procesador en el que ha quedado apuntado algo de un fallo. */
   readonly guardado: readonly [registro: string, valor: string] | null;
-  /** Lo que tapa la MPU: nada, los 32 bytes de la dirección 0 o la variable. */
-  readonly mpu: 'apagada' | 'tapa la 0' | 'guarda pasos';
+  /** Lo que hace la MPU: nada, tapar los 32 bytes de la dirección 0, guardar la variable o ponerle un tope a la pila. */
+  readonly mpu: 'apagada' | 'tapa la 0' | 'guarda pasos' | 'pone un tope';
   /** La puerta que no ha dejado pasar un acceso. */
   readonly cerrada: Puerta | null;
   readonly dma: boolean;
@@ -180,6 +180,20 @@ export const PASOS = {
       viajes: [vuelve('sistema', 'variables', 'cmp')],
     },
   ),
+  'la-pila-por-delante': seguidos(
+    {
+      instruccion: SIN_INSTRUCCION,
+      dato: pide('pila', 0x20000000, 'guarda r0'),
+      viajes: [va('sistema', 'variables', 'r0')],
+      enLaSram: 'pila y datos',
+    },
+    {
+      dato: pide('pila', 0x1ffffffc, 'guarda lr'),
+      viajes: [va('codigo', 'nadie', 'lr')],
+      cartel: { direccion: 0x1ffffffc, texto: 'casilla vacía' },
+    },
+    { dato: pide('pila', 0x1ffffffc, 'fallo de bus', MAL) },
+  ),
   'encender-el-chip': seguidos(
     {
       instruccion: SIN_INSTRUCCION,
@@ -298,6 +312,7 @@ export const PASOS = {
       bits: 0x21,
       enLaSram: 'banderas 0x21',
     },
+    { dato: pide('programa', TECLA_5, 'la lee'), viajes: [vuelve('sistema', 'tecla', '1')], tecla: 5 },
   ),
   'saltar-a-un-periferico': seguidos(
     {
@@ -363,6 +378,8 @@ export const PASOS = {
       instruccion: SIN_INSTRUCCION,
       dato: pide('dato', 0xa0000000, 'orden'),
       viajes: [va('sistema', 'fuera', 'borra')],
+      chip: 'LM3S8962',
+      enLaSram: 'variables',
       fuera: { que: 'pantalla', pone: 'en blanco' },
     },
     {
@@ -407,6 +424,20 @@ export const PASOS = {
     {
       dato: pide('dato', 0x08000000, 'lee la tabla'),
       viajes: [vuelve('codigo', 'tabla', '0x20002000')],
+    },
+  ),
+  'la-pila-llega-al-tope': seguidos(
+    {
+      instruccion: SIN_INSTRUCCION,
+      dato: pide('pila', 0x20000060, 'guarda r4'),
+      viajes: [va('sistema', 'variables', 'r4')],
+      enLaSram: 'datos pila',
+      mpu: 'pone un tope',
+    },
+    {
+      dato: pide('pila', 0x2000005c, 'guarda r3', MAL),
+      cerrada: 'sistema',
+      guardado: ['MMFAR', '0x2000005C'],
     },
   ),
   'el-dma-no-pregunta': seguidos(

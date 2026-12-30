@@ -12,6 +12,7 @@ const sitio = (desde: string, hasta: string, mide: string, cita: Cita): readonly
 ];
 
 const MAPA = arm('§2.2, p. 2-12');
+const CAMINOS: Cita = { recurso: 'brown-2016-discovering-stm32', lugar: 'cap. 2, p. 36' };
 const REGLAS = arm('§2.2.3, tabla 2-11, p. 2-14');
 const ALIAS_DE_LA_SRAM = arm('§2.2.5, tabla 2-13, p. 2-16');
 const ALIAS_DE_LOS_PERIFERICOS = arm('§2.2.5, tabla 2-14, p. 2-16');
@@ -21,13 +22,24 @@ const lamina: Lamina = {
   titulo: 'Los 4 GiB de direcciones de un Cortex-M4',
   pregunta: '¿Qué contesta en cada dirección, y cuántas de ellas llevan a algo?',
   omite: [
-    'Las regiones están a escala entre ellas y las memorias están a escala dentro de su región. La flash ocupa la parte que le toca de su medio gigabyte, y por eso casi no se ve.',
-    'El puerto A, el VTOR y la MPU se dibujan mucho más grandes de lo que les toca, porque a su escala no se verían. El puerto A es 32 veces más ancho.',
-    'Del STM32F429 solo salen la flash, la SRAM y el puerto A. Lleva muchos más periféricos.',
-    'La flash aparece repetida desde la dirección 0 cuando el chip arranca, y aquí no se dibuja.',
+    'Los cajones y las casillas están a escala, y la flash llena las dos que le tocan. La SRAM, el puerto A y las memorias del otro chip serían más finas que un pelo, así que se dibujan más anchas.',
+    'Del STM32F429 solo salen la flash, la SRAM y el puerto A. Lleva muchos más periféricos, y otros 64 KiB de memoria en otra parte del mapa.',
+    'El camino del código son dos en el chip, uno para las instrucciones y otro para los datos que hay en la flash.',
+    'En la mesa hay ocho teclas de la SRAM y dieciséis del puerto. En el chip hay una para cada bit del primer megabyte de cada región.',
+    'Los pasos no dicen cuánto tarda cada viaje. Depende de la memoria y de la velocidad a la que vaya el chip.',
     'Los alias de los bits y la MPU son opcionales. Quien fabrica el chip puede no ponerlos.',
   ],
-  fuentes: [MAPA, REGLAS, st],
+  fuentes: [
+    MAPA,
+    REGLAS,
+    CAMINOS,
+    st,
+    { recurso: 'lee-seshia-2025-embedded-systems-2ed', lugar: '§9.2.1, pp. 239-241' },
+    { recurso: 'memfault-2019-cortex-m-hardfault', lugar: 'Bad Address Read' },
+    { recurso: 'st-2020-pm0214-stm32-cortex-m4', lugar: '§4.2.4, p. 199' },
+    { recurso: 'valvano-2014-ebook-c02-fundamental-concepts', lugar: '§2.3' },
+    { recurso: '03-libro-2023-ostep-36-file-devices', lugar: '§36.6, p. 8' },
+  ],
   piezas: [
     {
       id: 'procesador',
@@ -62,7 +74,7 @@ const lamina: Lamina = {
       nombre: 'Flash del STM32F429',
       categoria: 'implementacion',
       queEs: 'La memoria que no pierde los bits al apagar. Aquí se graba el programa.',
-      porQue: 'Es la única parte del chip que sabe qué hacer cuando vuelve la corriente.',
+      porQue: 'Cuando vuelve la corriente, es la única memoria del chip que todavía tiene algo.',
       sinElla: 'El chip se encendería sin ninguna instrucción que ejecutar.',
       cifras: sitio('0x08000000', '0x081FFFFF', '2 MiB', st),
       termino: 'memoria-flash',
@@ -75,7 +87,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'El segundo medio gigabyte, para lo que cambia mientras el programa corre.',
       porQue:
-        'Al ser memoria normal, el procesador puede cambiar el orden de los accesos o adelantar lecturas si el programa no lo nota.',
+        'El procesador puede cambiar el orden de los accesos o adelantar lecturas si el programa no lo nota.',
       sinElla: 'No habría dónde guardar las variables ni la pila.',
       cifras: sitio('0x20000000', '0x3FFFFFFF', '512 MiB', MAPA),
       cita: REGLAS,
@@ -113,7 +125,8 @@ const lamina: Lamina = {
       nombre: 'Alias de los bits de la SRAM',
       ingles: 'bit-band alias',
       categoria: 'implementacion',
-      queEs: 'Una palabra de 4 bytes por cada bit del primer megabyte. No es otra memoria.',
+      queEs:
+        'Una palabra de 4 bytes por cada bit del primer megabyte. Es una tecla, y detrás no hay más memoria.',
       porQue: 'Escribir en una de ellas cambia un bit con una sola instrucción.',
       sinElla: 'Entre la lectura y la escritura de la palabra podría colarse una interrupción.',
       cifras: sitio('0x22000000', '0x23FFFFFF', '32 MiB', ALIAS_DE_LA_SRAM),
@@ -287,11 +300,17 @@ const lamina: Lamina = {
       explicacion: 'Si está encendida, para los accesos del programa que no permita ninguna región.',
     },
     {
+      tipo: 'posee',
+      desde: 'procesador',
+      hacia: 'bus-privado',
+      explicacion: 'Los lleva dentro, y para llegar a ellos no sale por ninguna puerta.',
+    },
+    {
       tipo: 'apunta',
       desde: 'bus-privado/vtor',
       hacia: 'codigo/flash',
       explicacion: 'Al empezar vale 0, y en un STM32 la flash se ve también desde ahí.',
-      cita: { recurso: 'brown-2016-discovering-stm32', lugar: 'cap. 2, p. 36' },
+      cita: CAMINOS,
     },
     {
       tipo: 'equivale',
@@ -382,6 +401,27 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'la-pila-por-delante',
+      titulo: 'Quedarse sin pila con las variables detrás',
+      pasos: [
+        {
+          pieza: 'sram/memoria',
+          texto:
+            'La pila está al principio de la SRAM y crece hacia la primera dirección. En `0x20000000` cabe todavía un registro.',
+        },
+        {
+          pieza: 'codigo',
+          texto:
+            'El siguiente va cuatro bytes antes, en `0x1FFFFFFC`. Es la última casilla del armario 1, y allí no hay ninguna memoria.',
+        },
+        {
+          pieza: 'procesador',
+          texto:
+            'Salta un fallo de bus. Las variables están al otro lado de la pila y no se ha pisado ninguna.',
+        },
+      ],
+    },
+    {
       id: 'encender-el-chip',
       titulo: 'Lo primero que se lee al encender',
       pasos: [
@@ -393,7 +433,7 @@ const lamina: Lamina = {
         {
           pieza: 'codigo/flash',
           texto:
-            'La segunda palabra, en la 4, dice dónde está la primera función. El 1 con el que acaba no es de la dirección.',
+            'La segunda palabra, en la 4, dice dónde está la primera función. El último 1 no es de la dirección, es una marca que llevan todas las funciones de este procesador.',
         },
         {
           pieza: 'codigo/flash',
@@ -511,6 +551,10 @@ const lamina: Lamina = {
           texto: 'Solo se mira el último bit, que es un 0, así que la bandera 5 se apaga.',
         },
         { pieza: 'sram/alias', texto: '`0xFF` acaba en 1 y la vuelve a encender.' },
+        {
+          pieza: 'sram/alias',
+          texto: 'Si se lee la tecla, llega un 1. De las otras banderas de la palabra no trae nada.',
+        },
       ],
     },
     {
@@ -610,7 +654,8 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'dispositivos-externos',
-          texto: 'A una pantalla conectada a partir de `0xA0000000` se le manda primero que borre.',
+          texto:
+            'La placa del LM3S8962, otro chip, lleva fuera una pantalla. Contesta a partir de `0xA0000000`, y lo primero que se le manda es que borre.',
         },
         {
           pieza: 'dispositivos-externos',
@@ -676,6 +721,22 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'la-pila-llega-al-tope',
+      titulo: 'Una pila que llega al trozo prohibido',
+      pasos: [
+        {
+          pieza: 'sram/memoria',
+          texto:
+            'Detrás de las variables hay 32 bytes prohibidos, de `0x20000040` a `0x2000005F`. La pila viene bajando y ya va por `0x20000060`.',
+        },
+        {
+          pieza: 'bus-privado/mpu',
+          texto:
+            'El registro siguiente iría a `0x2000005C`, que está dentro. La MPU lo para, y las variables se quedan como estaban.',
+        },
+      ],
+    },
+    {
       id: 'el-dma-no-pregunta',
       titulo: 'Escribir sin pasar por la MPU',
       pasos: [
@@ -696,12 +757,12 @@ const lamina: Lamina = {
       titulo: 'El mismo mapa en otro chip',
       pasos: [
         {
-          pieza: 'fabricante',
+          pieza: 'codigo/flash',
           texto:
             'En el STM32F429, la flash llena dos casillas a partir de `0x08000000`, y la SRAM, un trozo de otra.',
         },
         {
-          pieza: 'fabricante',
+          pieza: 'codigo/flash',
           texto:
             'En el LM3S8962 la flash empieza en la 0 y no llena ni una. La SRAM y los circuitos del procesador siguen donde estaban.',
         },

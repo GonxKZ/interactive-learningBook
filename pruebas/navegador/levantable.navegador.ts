@@ -4,7 +4,7 @@
  */
 import { fileURLToPath } from 'node:url';
 import { devices, expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
@@ -38,6 +38,8 @@ test.beforeAll(async () => {
     'v1/fuera-de-orden.mdx': `${PARRAFO}\n\n<Lamina id="lam-nucleo-superescalar-zen-4" />\n`,
     // La que levanta ocho piezas iguales a la vez.
     'v1/coherencia.mdx': `${PARRAFO}\n\n<Lamina id="lam-organizacion-de-la-dram" />\n`,
+    // La que tiene una pieza que no está dibujada: «alrededor de la llamada» son las cuatro terrazas.
+    'v4/nombres-dependientes.mdx': `${PARRAFO}\n\n<Lamina id="lam-donde-busca-el-compilador" />\n`,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/levantable/dist/', RAIZ)));
@@ -685,4 +687,115 @@ test('con el teclado, volver a pedir los ocho chips acerca uno, y otra vez los d
   await expect(dicho).toHaveText(`${losOcho ?? ''}, de cerca`);
   await page.keyboard.press('Enter');
   await expect(dicho).toHaveText(losOcho ?? '');
+});
+
+/**
+ * Apunta lo que el motor manda encender a la tarjeta, y cuánto apaga lo demás. Las piezas van en una tabla con una columna
+ * para cada una, por el número que les ha puesto, y lo primero de la columna es cuánto está encendida.
+ */
+async function apuntarLoQueSeEnciende(page: Page): Promise<void> {
+  await cambiar(page, ['WebGL2RenderingContext', 'texSubImage2D'], (subir, ...orden) => {
+    const tabla = orden.at(-1);
+    if (tabla instanceof Float32Array && orden[5] === 2) {
+      const luces = Array.from({ length: tabla.length / 8 }, (_, pieza) => tabla[pieza * 4] ?? 0);
+      document.documentElement.dataset['encendidas'] = luces
+        .flatMap((luz, pieza) => (luz === 0 ? [] : [luz === 1 ? String(pieza) : `${String(pieza)}-a-medias`]))
+        .join(' ');
+    }
+    return subir(...orden);
+  });
+  await cambiar(page, ['WebGL2RenderingContext', 'getUniformLocation'], (pedir, programa, nombre) => {
+    const donde = pedir(programa, nombre);
+    return nombre === 'u_foco' && donde instanceof WebGLUniformLocation
+      ? Object.assign(donde, { apaga: true })
+      : donde;
+  });
+  await cambiar(page, ['WebGL2RenderingContext', 'uniform1f'], (poner, donde, valor) => {
+    if (donde instanceof WebGLUniformLocation && 'apaga' in donde)
+      document.documentElement.dataset['apaga'] = String(valor);
+    return poner(donde, valor);
+  });
+}
+
+test('de una pieza que solo agrupa a otras se encienden todas ellas, al leerla y al señalarla', async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  await conElProcesador(page);
+  await apuntarLoQueSeEnciende(page);
+  await page.goto(`${servidor.origen}/libro/nombres-dependientes/#lam-donde-busca-el-compilador`);
+  const lamina = page.locator('.levantable');
+  await expect(lamina).toHaveAttribute('data-viva', '');
+  const enElHilo = (pieza: string): Locator => lamina.locator(`.hilo-de-paradas a[data-senala="${pieza}"]`);
+  const alrededor = lamina.locator('.relato[data-presente] a[data-senala="fuera"]').first();
+  const apartarse = (): Promise<void> => page.mouse.move(5, 5);
+  const queHay = (): Promise<{ readonly encendidas: readonly string[]; readonly apaga: string }> =>
+    page.evaluate(() => {
+      const { encendidas = '', apaga = '' } = document.documentElement.dataset;
+      return { encendidas: encendidas.split(' ').filter(Boolean), apaga };
+    });
+
+  // «La llamada» es la primera, y con ella se enseña la lámina entera.
+  await enElHilo('llamada').click();
+  await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
+  /** De quién es cada número: de la única que se enciende al señalarla. */
+  const nombres = new Map<string, string>();
+  const terrazas = ['fuera/bloque', 'fuera/clase', 'fuera/espacio', 'fuera/global'];
+  for (const pieza of [...terrazas, 'llamada/nombre']) {
+    await enElHilo(pieza).focus();
+    const laNueva = async (): Promise<string | undefined> => {
+      const [una, ...mas] = (await queHay()).encendidas;
+      return mas.length > 0 || una === undefined || nombres.has(una) ? undefined : una;
+    };
+    await expect.poll(laNueva, { timeout: 30_000 }).toMatch(/^\d+$/u);
+    nombres.set((await laNueva()) ?? '', pieza);
+  }
+  const seVen = (encendidas: readonly string[], apaga: '0' | '0.35'): Promise<void> =>
+    expect
+      .poll(
+        async () => {
+          const hay = await queHay();
+          return {
+            encendidas: hay.encendidas.map((una) => nombres.get(una) ?? una).toSorted(),
+            apaga: hay.apaga,
+          };
+        },
+        { timeout: 30_000 },
+      )
+      .toEqual({ encendidas, apaga });
+
+  await alrededor.click();
+  await apartarse();
+  await seVen(terrazas, '0.35');
+
+  // Mientras se lee otra, basta con señalarla. En la estampa, que sigue debajo, son las mismas.
+  await enElHilo('llamada/nombre').click();
+  await apartarse();
+  await seVen(['llamada/nombre'], '0.35');
+  await alrededor.hover();
+  await seVen(terrazas, '0.35');
+  const enLaEstampa = await lamina
+    .locator('.estampa [data-encendida]')
+    .evaluateAll((grupos) => [...new Set(grupos.map((grupo) => grupo.getAttribute('data-pieza')))].sort());
+  expect(enLaEstampa).toEqual(terrazas);
+  await apartarse();
+  await seVen(['llamada/nombre'], '0.35');
+  await alrededor.focus();
+  await seVen(terrazas, '0.35');
+
+  // Con la lámina entera delante no se enciende ninguna, ni se apaga nada.
+  await enElHilo('llamada').click();
+  await apartarse();
+  await seVen([], '0');
+
+  // Al volver al papel se va soltando todo por el camino, porque lo que hay debajo es la estampa. De ese viaje aquí se
+  // pintan tres o cuatro imágenes: basta con que en la última no quede ninguna encendida del todo, ni lo demás apagado.
+  await alrededor.click();
+  await apartarse();
+  await seVen(terrazas, '0.35');
+  await page.keyboard.press('Escape');
+  await expect(lamina).not.toHaveAttribute('data-en-el-aire', { timeout: 60_000 });
+  const alPosarse = await queHay();
+  expect(alPosarse.encendidas.filter((una) => !una.endsWith('-a-medias'))).toEqual([]);
+  expect(Number(alPosarse.apaga)).toBeLessThan(0.35);
 });

@@ -9,6 +9,7 @@
  */
 import { estaDentro } from '#dominio/grabado/geometria.ts';
 import type { Punto } from '#dominio/grabado/geometria.ts';
+import { dibujadasEn, loQueSeEnciende } from '#dominio/libro/encender.ts';
 import { fileteDe } from '#dominio/libro/encuadre.ts';
 import { LEGIBLE, letraMinimaEn, SE_QUITA } from '#dominio/libro/legible.ts';
 import { letrasALaVista } from '#dominio/libro/letras-a-la-vista.ts';
@@ -154,6 +155,8 @@ class Levantable {
   private readonly raiz: HTMLElement;
   private readonly plancha: HTMLElement;
   private readonly relatos: readonly HTMLElement[];
+  /** De qué es parte cada pieza. */
+  private readonly padres: ReadonlyMap<string, string>;
   /** El texto del capítulo que va con la lámina. En una sola página ocupa el sitio de los relatos. */
   private readonly texto: HTMLElement | null;
   private readonly vuelta: Vuelta;
@@ -205,6 +208,11 @@ class Levantable {
     this.plancha = pedir(raiz, '.plancha', HTMLElement);
     this.dicho = pedir(raiz, '.dicho', HTMLElement);
     this.relatos = [...raiz.querySelectorAll<HTMLElement>('.relato')];
+    this.padres = new Map(
+      this.relatos.flatMap(({ dataset: { pieza, padre } }) =>
+        pieza === undefined || padre === undefined ? [] : [[pieza, padre] as const],
+      ),
+    );
     this.texto = raiz.querySelector<HTMLElement>('.texto');
     this.vuelta = ponerVuelta(raiz, pedir(raiz, '.relatos', HTMLElement), () => this.leyendo);
     this.entera = pedir(raiz, '.entera', HTMLButtonElement);
@@ -353,13 +361,20 @@ class Levantable {
     const cual = pieza ?? this.fija;
     if (this.senalada === cual) return;
     this.senalada = cual;
-    // De la que solo está dibujada por sus partes se encienden todas ellas.
-    const partes = this.relatos.find((uno) => uno.dataset['pieza'] === cual)?.dataset['partes']?.split(' ');
-    for (const grupo of this.plancha.querySelectorAll<SVGElement>('[data-pieza]')) {
-      const { pieza: suya = '' } = grupo.dataset;
-      grupo.toggleAttribute('data-encendida', partes?.includes(suya) ?? suya === cual);
-    }
+    const grupos = [...this.plancha.querySelectorAll<SVGElement>('[data-pieza]')];
+    const suyas = this.lasQueEnciende(cual, new Set(grupos.map(({ dataset }) => dataset['pieza'] ?? '')));
+    for (const grupo of grupos)
+      grupo.toggleAttribute('data-encendida', suyas.includes(grupo.dataset['pieza'] ?? ''));
     this.destacar();
+  }
+
+  /** De lo que hay dibujado, lo que se enciende al hablar de una pieza o de una sola de varias iguales, como `chip#4`. */
+  private lasQueEnciende(quien: string | null, dibujadas: ReadonlySet<string>): readonly string[] {
+    if (quien === null) return [];
+    const [pieza = '', ejemplar] = quien.split('#');
+    const seVeEn = this.relatos.find((uno) => uno.dataset['pieza'] === pieza)?.dataset['seVeEn'];
+    const suyas = loQueSeEnciende(pieza, { dibujadas, padres: this.padres, seVeEn });
+    return ejemplar === undefined ? suyas : suyas.map((una) => `${una}#${ejemplar}`);
   }
 
   /** Hasta que se levanta, y si no hay con qué, la pieza se señala en la estampa: se ve en cuanto se toca. */
@@ -380,14 +395,23 @@ class Levantable {
     this.senalar(null);
   }
 
-  /** En el aire se destaca lo que se señala y, si no se señala nada, la pieza de la que se habla. */
+  /**
+   * En el aire se destaca lo que se señala y, si no se señala nada, la pieza de la que se habla. Al leer una, lo demás se
+   * apaga, si es que hay algo que encender. Al volver al papel se deja todo como en la estampa, que es lo que hay debajo.
+   */
   private destacar(): void {
-    const suya = this.paradaDe(this.sitio)?.pieza;
-    const una = this.sitio?.ejemplar === undefined ? '' : `#${this.sitio.ejemplar}`;
+    const { aire, sitio } = this;
+    if (aire === null || sitio === null) return;
+    const leida = this.volviendo ? undefined : this.paradaDe(sitio)?.pieza;
+    const una = sitio.ejemplar === undefined ? '' : `#${sitio.ejemplar}`;
     const cual =
       this.senalada ??
-      (suya === undefined || suya === this.guion?.paradas[0]?.pieza ? undefined : `${suya}${una}`);
-    this.aire?.escena.destacar(cual === undefined ? [] : [cual]);
+      (leida === undefined || leida === this.guion?.paradas[0]?.pieza ? null : `${leida}${una}`);
+    const montado = this.trazadoDe(sitio)?.montajeEn(sitio.parada) ?? aire.montada;
+    const encendidas = this.lasQueEnciende(cual, dibujadasEn(montado));
+    const seApagan = !this.volviendo && sitio.caso === null && sitio.parada > 0 && encendidas.length > 0;
+    aire.escena.destacar(encendidas);
+    aire.escena.ir({ foco: seApagan ? 0.35 : 0 });
   }
 
   private trazadoDe({ caso }: Sitio): Trazado | undefined {
@@ -715,10 +739,9 @@ class Levantable {
       aire.escena.poner(visto, 'moviendo');
     aire.escena.poner(visto, 'de-golpe');
     aire.montada = toca;
-    const foco = sitio.caso === null && sitio.parada > 0 ? 0.35 : 0;
     // En el papel se ven los letreros que ha dejado la estampa. En el aire, todo el que se lee.
     const letraMinima = mezcla(this.letraImpresa, SE_QUITA, levanta);
-    aire.escena.fijar({ levanta, materia, hondura, foco, letraMinima, ...this.giro });
+    aire.escena.fijar({ levanta, materia, hondura, letraMinima, ...this.giro });
     const pisos = niveles(toca);
     despieces.forEach((despiece, nivel) => {
       // En el papel no hay nada cortado: el corte se abre según se levanta la lámina.

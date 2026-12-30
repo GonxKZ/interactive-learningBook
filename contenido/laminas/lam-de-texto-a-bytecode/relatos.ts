@@ -15,6 +15,7 @@ export const OBRAS: Readonly<Record<string, string>> = {
   importar: 'python-2026-import-3-14-4',
   arreglos: 'cpython-2026-flowgraph-c-3-14-4',
   ejecuta: 'cpython-2026-bytecodes-c-3-14-4',
+  optimizador: 'cpython-2026-optimizer-c-3-14-4',
   ejecucion: '09-2026-python-executionmodel',
 };
 
@@ -63,11 +64,11 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Escribir el 6 no ahorra nada',
         parrafos: [
-          '[Con el resultado puesto a mano](caso:un-seis-a-mano) salen las mismas doce instrucciones, en los mismos 38 bytes, y solo es distinta [la constante que sobra](constantes), un 6 donde había un 2. Por eso se puede escribir `24 * 60 * 60` en lugar de 86400 sin que el programa lo note, y quien lo lea verá de dónde sale.',
+          '[Con el resultado puesto a mano](caso:un-seis-a-mano) salen las mismas doce instrucciones, en los mismos 38 bytes, y solo cambian [la constante que sobra](constantes), un 6 donde había un 2, y las columnas que hay apuntadas [al lado](lineas). Por eso se puede escribir `24 * 60 * 60` en lugar de 86400 sin que el programa lo note, y quien lo lea verá de dónde sale.',
         ],
       },
       {
-        titulo: 'Una cuenta que no se puede hacer',
+        titulo: 'Dividir entre cero también compila',
         parrafos: [
           '[Con `2 / 0`](caso:entre-cero) el compilador prueba, le da un error y deja las tres instrucciones como estaban. No dice nada porque dividir entre cero es algo que le pasa a un programa mientras se ejecuta, y quien lo escribió puede haberlo metido en un `try` precisamente para recogerlo. El mensaje, `ZeroDivisionError: division by zero`, sale la primera vez que se llama a la función.',
         ],
@@ -95,7 +96,7 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Un texto que no se acaba',
+        titulo: 'Si falta la segunda comilla',
         parrafos: [
           '[Con una comilla de más](caso:una-comilla) delante del 2 empieza un texto, y los textos duran hasta la comilla siguiente. Como en ese renglón no hay otra, se llega al final con once piezas cortadas y ahí se deja, con el mensaje `unterminated string literal (detected at line 2)`, que quiere decir que hay un texto sin cerrar.',
         ],
@@ -147,7 +148,7 @@ const delTextoAlArbol: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De dónde sale la forma',
         parrafos: [
-          'Python tiene una gramática, que es una lista de reglas con lo que puede ir en cada sitio. La de la comparación pide una cuenta a cada lado, y la de la multiplicación está varias reglas más adentro, de modo que cuando se llega al `>` las tres piezas de `2 * 3` ya están cogidas.{gramatica reglas `comparison` y `term`}',
+          'Python tiene una gramática, que es una lista de reglas con lo que puede ir en cada sitio. La de la comparación pide una cuenta entera a cada lado del `>`. A la izquierda la cuenta es la `x` sola, y a la derecha, `2 * 3`, así que esas tres piezas se juntan antes de que la comparación esté completa.{gramatica reglas `comparison` y `term`}',
         ],
       },
       {
@@ -317,11 +318,11 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De 17 a 12',
         parrafos: [
-          '[Se hace por pasadas](caso:arreglar). Primero se quita el bloque al que no se llega, que son dos. Después, `2 * 3` [se queda en una](cuenta-hecha) y la comparación [se junta con la pregunta de detrás](bloque-condicion). Las que sobran se van cambiando por un `NOP`, sin mover las demás, y al final se quitan todas de una vez, junto con el `NOP` que ya traía el `return 0`. Son 17 − 2 − 2 − 1 − 1, y detrás del salto sale una nueva, así que quedan 12.{arreglos `optimize_cfg` y `normalize_jumps_in_block`}',
+          '[Se hace por pasadas](caso:arreglar). Primero se quita el bloque al que no se llega, con sus dos instrucciones. Después, `2 * 3` [se queda en una](cuenta-hecha) y sobran dos, y al juntarse la comparación [con la pregunta de detrás](bloque-condicion) sobra otra. Las que sobran se van cambiando por un `NOP`, sin mover las demás, y al final se quitan todas de una vez, junto con el `NOP` que ya traía el `return 0`. Son 17 − 2 − 2 − 1 − 1, y detrás del salto sale una nueva, así que quedan 12.{arreglos `optimize_cfg` y `normalize_jumps_in_block`}',
         ],
       },
       {
-        titulo: 'Un `if` que no se cumple nunca',
+        titulo: 'Si la condición ya se sabe',
         parrafos: [
           '[Con `if 0:`](caso:si-nunca) hay un valor fijo delante de un salto, y el compilador ya sabe por dónde se sigue. Al bloque del `return x / 2` no llega nadie y se quita entero, con lo que quedan 4 instrucciones en 8 bytes. Con `if False:`, que se usa a veces para apagar un trozo de programa, pasa lo mismo.',
         ],
@@ -349,9 +350,9 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Una que se añade y no hace nada',
+        titulo: 'Una marca para los depuradores',
         parrafos: [
-          '`NOT_TAKEN` no calcula nada. Está en el camino de quien no salta, y gracias a ella un programa que vigile a este, como un depurador, se entera de por cuál de los dos lados se ha ido.{instruccion `NOT_TAKEN`}',
+          '`NOT_TAKEN` no calcula nada. Está en el camino de quien no salta, para que un programa que vigile a este, como un depurador, se entere de por cuál de los dos lados se ha ido.{instruccion `NOT_TAKEN`} Mientras no vigile nadie, el salto pasa por encima de ella y no se ejecuta.{ejecuta `_POP_JUMP_IF_FALSE`}',
         ],
       },
     ],
@@ -383,7 +384,7 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Un resultado que no cabe',
+        titulo: 'El 300 no cabe en un byte',
         parrafos: [
           '[De `100 * 3`](caso:cien-por-tres) sale 300, y en un byte solo se llega a 255. El número va a [las constantes](constantes), y la instrucción es otra, `LOAD_CONST`, que en lugar del número lleva su casilla.',
         ],
@@ -411,7 +412,7 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Un bloque que puede no estar',
+        titulo: 'No siempre llega a los bytes',
         parrafos: [
           '[Con un `if 0:`](caso:si-nunca) desaparece entero. El intérprete no tiene que saltárselo en cada llamada, porque sus instrucciones no llegan a escribirse, y el `return x / 2` queda solo en el archivo.',
         ],
@@ -423,7 +424,7 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Aquí llega quien salta, y lo único que se hace es poner un 0 y devolverlo. Con un 5 se ejecutan siete de las doce instrucciones, y con un 7, diez.',
+          'Aquí llega quien salta, y lo único que se hace es poner un 0 y devolverlo. Con un 5 se ejecutan siete de las doce instrucciones, y con un 7, nueve, porque [el salto se deja atrás `NOT_TAKEN`](bloque-condicion).',
         ],
       },
       {
@@ -439,7 +440,7 @@ const deLaFilaAlGrafo: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Un 0 que tampoco está en la tabla',
+        titulo: 'El 0 tampoco está en la tabla',
         parrafos: [
           'Como el 6 y el 2, el 0 va [dentro de la instrucción](seis). La función usa tres números y [ninguno](constantes) sale de sus constantes.',
         ],
@@ -521,7 +522,7 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cómo se leen',
         parrafos: [
-          'El intérprete coge dos bytes, hace lo que digan y pasa a los dos siguientes, sin tener que buscar dónde acaba cada una. Del 20 pasa al 32, porque detrás de la división hay diez bytes vacíos, y si no se cumple la condición [salta del 14 al 34](caso:contar-el-salto).',
+          'El intérprete coge dos bytes, hace lo que digan y pasa a los dos siguientes, sin tener que buscar dónde acaba cada una. Del 20 pasa al 32, porque detrás de la división hay diez bytes vacíos, y si no se cumple la condición [salta del 10 al 34](caso:contar-el-salto).',
         ],
       },
       {
@@ -571,13 +572,19 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sitio para apuntar',
         parrafos: [
-          'Las reserva el compilador y las usa el intérprete.{interprete «Inline cache entries»} La primera es un contador, y cuando llega a cero el intérprete mira de qué tipo son los valores que están pasando por ahí y, si tiene una versión de la instrucción hecha para ellos, la cambia. En las demás parejas apunta lo que esa versión necesite.{interprete «Specialization»}',
+          'Las reserva el compilador y las usa el intérprete.{interprete «Inline cache entries»} En la comparación y en la división, la primera es un contador que baja cada vez que se pasa por ahí. Cuando llega a cero, el intérprete mira de qué tipo son los valores que están pasando y, si tiene una versión de la instrucción hecha para ellos, la cambia. En las demás parejas apunta lo que esa versión necesite.{interprete «Specialization»}',
         ],
       },
       {
         titulo: 'Por qué cinco',
         parrafos: [
           'La división gasta una en el contador, y las otras cuatro son ocho bytes, lo que mide una dirección de memoria. Hay una versión especial que guarda en ellas la dirección de una ficha, y en la ficha está la función que hace esa cuenta.{ejecuta `BINARY_OP_EXTEND`} Como los huecos tienen que medir lo mismo en todas las versiones de una instrucción, los llevan todas, los usen o no.{interprete «Inline cache entries»}',
+        ],
+      },
+      {
+        titulo: 'Por qué lado se ha ido',
+        parrafos: [
+          'En la del salto no hay ningún contador. Cada vez que se pasa se apunta un 1 si se ha saltado y un 0 si no, y caben las dieciséis últimas.{ejecuta `_POP_JUMP_IF_FALSE`} Después de llamar a la función con 7, 5, 7 y 7, las cuatro del final son 0, 1, 0 y 0. Le sirve al compilador a código máquina, que en Python 3.14 viene apagado, para saber por qué lado se va más a menudo.{optimizador `translate_bytecode_to_trace`}',
         ],
       },
       {
@@ -735,7 +742,7 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un `True` que vale 1',
         parrafos: [
-          '[Con `(x > 2) * 3` y un 5](caso:parentesis), la comparación deja un `True`, y en Python `True * 3` son 3. Un 3 en un `if` cuenta como sí, y la función devuelve 2.5. Si la `x` es menor sale `False * 3`, que es 0 y cuenta como no, de modo que ese `if` acaba preguntando lo mismo que un `if x > 2:`.',
+          '[Con `(x > 2) * 3` y un 5](caso:parentesis), la comparación deja un `True`, y en Python `True * 3` son 3. Un 3 en un `if` cuenta como sí, y la función devuelve 2.5. Si la `x` no es mayor que 2, sale `False * 3`, que es 0 y cuenta como no, de modo que ese `if` acaba preguntando lo mismo que un `if x > 2:`.',
         ],
       },
     ],
@@ -745,19 +752,19 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cada instrucción lleva al lado de dónde salió. La del 6 es de la línea 2, de la columna 11 a la 16, que es donde pone `2 * 3`, aunque en ella ya no quede ni el 2 ni el 3.',
+          'Cada instrucción lleva apuntado al lado el trozo del que salió. La del 6 es de la línea 2, de la columna 11 a la 16, que es donde pone `2 * 3`, aunque en ella ya no quede ni el 2 ni el 3.',
         ],
       },
       {
         titulo: 'Para subrayar el trozo',
         parrafos: [
-          "[Con `mitad('a')`](caso:un-texto), la comparación se encuentra con un texto y un número. El intérprete sabe en qué byte iba, lo busca aquí y ve que es de la línea 2, de la 7 a la 16. Por eso en el mensaje puede subrayar `x > 2 * 3`. Con el número de línea solo, quien lo leyera no sabría si lo que ha fallado es la comparación o la multiplicación.",
+          "[Con `mitad('a')`](caso:un-texto), la comparación se encuentra con un texto y un número. El intérprete sabe en qué byte iba, lo busca aquí y ve que es de la línea 2, de la 7 a la 16. Por eso en el mensaje puede subrayar `x > 2 * 3`. Donde más falta hace es en un renglón con dos sitios que puedan dar el mismo error. En `a / b + c / d`, `division by zero` no dice cuál de las dos divisiones ha sido, y el subrayado sí.",
         ],
       },
       {
         titulo: 'Veintiún bytes',
         parrafos: [
-          'En el dibujo están escritas enteras, y en el objeto van apretadas. [El apunte del 6](caso:leer-un-apunte) es `88 35`. El `88` en bits es 1 0001 000. El primer 1 avisa de que empieza un apunte, el `0001` se multiplica por 8, y el `000` quiere decir que vale para una sola pareja de bytes, porque se guarda una menos. Del `35`, el 3 se suma al 8 y da la columna 11, y el 5 es lo que mide el trozo.{codigo «Format of the locations table» y «The short forms»}',
+          'En el dibujo están escritas enteras, y en el objeto van apretadas. [El apunte del 6](caso:leer-un-apunte) es `88 35`. El `88` en bits es 1 0001 000. El primer 1 avisa de que empieza un apunte, el `0001` se multiplica por 8, y el `000` quiere decir que vale para una sola pareja de bytes, porque se guarda una menos. Del `35`, el 3 se suma al 8 y da la columna 11, y el 5 es lo que mide el trozo. La línea no aparece, porque es la misma que la del apunte de antes.{codigo «Format of the locations table» y «The short forms»}',
         ],
       },
       {
@@ -789,7 +796,7 @@ const loQueSeGuarda: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Un cambio que no se nota',
+        titulo: 'Dos versiones en un mismo segundo',
         parrafos: [
           'La hora se apunta en segundos. [Si se cambia el 3 por un 4 en el mismo segundo](caso:en-el-mismo-segundo) en que se había guardado, el archivo sigue midiendo 66 bytes, la hora es la misma, y se da por bueno lo de antes. En el archivo pone `2 * 4`, y `mitad(7)` da 3.5, como con un 6. A una persona no le da tiempo, pero a un programa que escribe archivos y los importa enseguida, sí. Se arregla guardándolo otra vez, porque la hora ya será distinta.',
         ],

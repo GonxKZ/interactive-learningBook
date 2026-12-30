@@ -80,9 +80,7 @@ Eso es lo que sale de cada etapa con este archivo. Para ver qué decide cada una
 
 <Lamina id="lam-de-texto-a-bytecode" />
 
-Con la comilla se para la primera etapa, y el archivo no llega a tener árbol. El `2 / 0` pasa por las cinco sin que salga nada en la pantalla, porque el compilador intenta la cuenta, le da un error y la deja como estaba, y el fallo espera a que alguien llame a `mitad`. Sin el último `return` no se queja nadie. La función contesta `None`, y el mensaje sale más tarde, en la línea que quiera sumarle algo.
-
-Por eso, delante de un error, lo primero que conviene mirar es en qué momento ha salido. Con un `SyntaxError` no se ha ejecutado ni una línea de ese archivo. Con un `ZeroDivisionError` se ha ejecutado todo lo de antes, y si el programa ya había guardado algo en el disco, ahí se ha quedado.
+Delante de un error, lo primero que conviene mirar es en qué momento ha salido. Con un `SyntaxError` no se ha ejecutado ni una línea de ese archivo. Con un `ZeroDivisionError` se ha ejecutado todo lo de antes, y si el programa ya había guardado algo en el disco, ahí se ha quedado.
 
 ### Compilar una vez y guardarlo
 

@@ -14,6 +14,7 @@ const instruccion = (lugar: string): Cita => ({ recurso: 'python-2026-dis-3-14-4
 const importar = (lugar: string): Cita => ({ recurso: 'python-2026-import-3-14-4', lugar });
 const arreglos = (lugar: string): Cita => ({ recurso: 'cpython-2026-flowgraph-c-3-14-4', lugar });
 const ejecuta = (lugar: string): Cita => ({ recurso: 'cpython-2026-bytecodes-c-3-14-4', lugar });
+const optimizador = (lugar: string): Cita => ({ recurso: 'cpython-2026-optimizer-c-3-14-4', lugar });
 const ejecucion = (lugar: string): Cita => ({ recurso: '09-2026-python-executionmodel', lugar });
 
 const delTextoAlArbol: readonly Pieza[] = [
@@ -77,7 +78,7 @@ const delTextoAlArbol: readonly Pieza[] = [
     ingles: 'BinOp',
     categoria: 'implementacion',
     queEs: 'Un nodo con dos hojas, y las dos son números.',
-    porQue: 'El compilador puede hacer una cuenta por su cuenta si en el árbol sus números están juntos.',
+    porQue: 'El compilador puede adelantar una cuenta si en el árbol sus números están juntos.',
     sinElla: 'Al `>` le faltaría uno de sus dos lados.',
     cita: gramatica('reglas `comparison` y `term`'),
   },
@@ -324,7 +325,8 @@ const lamina: Lamina = {
     instruccion('«Python Bytecode Instructions»'),
     importar('«Cached bytecode invalidation»'),
     arreglos('`optimize_cfg`, `fold_const_binop` y `remove_unused_consts`'),
-    ejecuta('`LOAD_SMALL_INT` y `BINARY_OP_EXTEND`'),
+    ejecuta('`LOAD_SMALL_INT`, `BINARY_OP_EXTEND` y `_POP_JUMP_IF_FALSE`'),
+    optimizador('`translate_bytecode_to_trace`'),
     ejecucion('§4.2.2'),
   ],
   piezas: [...delTextoAlArbol, ...deLaFilaAlGrafo, ...loQueSeGuarda],
@@ -340,7 +342,7 @@ const lamina: Lamina = {
       tipo: 'necesita',
       desde: 'arbol',
       hacia: 'sangrado',
-      explicacion: 'De cada flecha hacia la derecha a la que la cierra cuelga todo del mismo sitio.',
+      explicacion: 'Lo que hay entre una flecha de entrar y la que la cierra cuelga del mismo nodo.',
     },
     {
       tipo: 'transforma',
@@ -424,7 +426,7 @@ const lamina: Lamina = {
       tipo: 'posee',
       desde: 'bloque-mitad',
       hacia: 'huecos',
-      explicacion: 'Su división lleva los cinco huecos más largos.',
+      explicacion: 'Su división lleva cinco, y es la que más.',
     },
     {
       tipo: 'compite',
@@ -549,7 +551,7 @@ const lamina: Lamina = {
         {
           pieza: 'objeto',
           texto:
-            'Y al final, las mismas 12, en los mismos 38 bytes. Solo es distinta la constante que sobra.',
+            'Y al final, las mismas 12, en los mismos 38 bytes. Solo cambian la constante que sobra y las columnas que hay apuntadas al lado.',
         },
       ],
     },
@@ -877,7 +879,7 @@ const lamina: Lamina = {
         {
           pieza: 'lineas',
           texto:
-            'El `88` dice que vale para una pareja y que hay que sumar 8. El `35`, que son 3 más y que mide 5.',
+            'El `88` dice que vale para una pareja y que hay que sumar 8. El `35`, que son 3 más y que mide 5. La línea es la del apunte de antes.',
         },
       ],
     },

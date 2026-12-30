@@ -14,13 +14,15 @@ import { camaraDeEstampa } from '#dominio/grabado/geometria.ts';
 import { LETRAS, PARTE_DE_LETRA } from '#dominio/grabado/letra.ts';
 import { conPasoAdelante } from '#dominio/libro/encuadre.ts';
 import { PAPELES } from '#dominio/libro/estampas.ts';
-import { esquinasDelLetrero, letrerosDe } from '#dominio/libro/legible.ts';
+import { altoDeLetra, esquinasDelLetrero, letrerosDe, SE_QUITA } from '#dominio/libro/legible.ts';
 import { miradaDe } from '#dominio/libro/llamadas.ts';
 import { planoDe } from '#dominio/libro/plano.ts';
+import { aSuTamano } from '#dominio/libro/recorrido.ts';
 import { leerMontaje } from '#dominio/montaje/contrato.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { medirTexto } from '#ui/dibujo/letra/tipografias.ts';
 import medido from '../../ejemplos/cpython-en-marcha/compilar/resultados.json';
+import { ANCHOS } from './anchos.ts';
 
 /* ---- Lo que ha escrito CPython ---- */
 
@@ -282,8 +284,11 @@ function ejecutar(
     if (orden === 'LOAD_FAST_BORROW') pila.push(x);
     else if (orden === 'LOAD_SMALL_INT') pila.push(Number.parseInt(bytes.slice(2), 16));
     else if (orden === 'TO_BOOL') pila.push(Boolean(saca()));
-    else if (orden === 'POP_JUMP_IF_FALSE') siguiente = saca() === false ? destino - 1 : fila;
-    else if (orden === 'COMPARE_OP') {
+    else if (orden === 'POP_JUMP_IF_FALSE') {
+      // Si no salta, pasa por encima de `NOT_TAKEN`, que solo se ejecuta cuando alguien vigila la función.
+      const primera = bytecode[fila + 1]?.[0] === 'NOT_TAKEN' ? fila + 1 : fila;
+      siguiente = saca() === false ? destino - 1 : primera;
+    } else if (orden === 'COMPARE_OP') {
       const [derecha, izquierda] = [saca(), saca()];
       pila.push(izquierda > derecha);
     } else if (orden === 'BINARY_OP') {
@@ -304,6 +309,10 @@ const comoEnPython = (valor: Valor): string =>
 const enLaPila = (estado: Estado): readonly string[] => lasDe('valor', estado).map(pone);
 const filaEncendida = (estado: Estado): number =>
   lasDe('bytes', estado).findIndex(({ luz = 0 }) => luz === 1);
+
+const relatos = Object.values(RELATOS)
+  .flatMap(({ apartados }) => apartados.flatMap(({ parrafos }) => parrafos))
+  .join('\n');
 
 describe('lo que va pasando', () => {
   it('al recorrer el árbol, cada nodo se enciende con las instrucciones que deja', () => {
@@ -381,7 +390,8 @@ describe('lo que va pasando', () => {
       expect(`mitad(${String(x)}) da ${ejecutado.da}`).toBe(da);
       expect(salidaDe('llamar')).toContain(da);
     }
-    expect([5, 7].map((x) => ejecutar(elDeSiempre, x).pasos.length)).toEqual([7, 10]);
+    expect([5, 7].map((x) => ejecutar(elDeSiempre, x).pasos.length)).toEqual([7, 9]);
+    expect(relatos).toContain('Con un 5 se ejecutan siete de las doce instrucciones, y con un 7, nueve');
   });
 
   it('en el archivo guardado están los números que lee Python en el suyo', () => {
@@ -415,9 +425,6 @@ describe('lo que va pasando', () => {
 });
 
 describe('lo que se cuenta', () => {
-  const relatos = Object.values(RELATOS)
-    .flatMap(({ apartados }) => apartados.flatMap(({ parrafos }) => parrafos))
-    .join('\n');
   const pasos = lamina.recorridos.flatMap((uno) => uno.pasos.map(({ texto }) => texto)).join('\n');
   const dicho = medido.pasos.map(({ salida }) => salida).join('\n');
 
@@ -459,6 +466,8 @@ describe('lo que se cuenta', () => {
     ['hubiera 28 renglones con una división cada uno, habría que saltar 253', '28 líneas: salta 253 huecos'],
     ['Con 29 son 262', '29 líneas: salta 262 huecos y se escribe 45 01 64 06'],
     ['En el archivo pone `2 * 4`, y `mitad(7)` da 3.5', 'en el archivo pone if x > 2 * 4:\n'],
+    ['En `a / b + c / d`, `division by zero` no dice', 'a / b + c / d con la d a cero, se subraya c / d'],
+    ['con 7, 5, 7 y 7, las cuatro del final son 0, 1, 0 y 0', 'llamarla con 7, 5, 7 y 7: 0101010101010100'],
   ])('«%s»', (escrito, impreso) => {
     expect(relatos).toContain(escrito);
     expect(dicho).toContain(impreso);
@@ -491,6 +500,21 @@ describe('lo que se cuenta', () => {
     ]);
   });
 
+  it('el apunte del 6 se lee a mano como se cuenta', () => {
+    const fila = elDeSiempre.bytecode.findIndex(([, , bytes]) => bytes === '5e06');
+    const [, , , , linea, de, a] = elDeSiempre.bytecode[fila] ?? [];
+    const apuntado = lasDe('apunte', { ...hecho('como está'), enBytes: true }).map(pone);
+    expect(apuntado).toContain('88 35');
+    expect(relatos).toContain('es `88 35`');
+    const [primero = 0, segundo = 0] = ['88', '35'].map((byte) => Number.parseInt(byte, 16));
+    expect(primero.toString(2)).toBe('10001000');
+    const columna = 8 * ((primero >> 3) & 0b1111) + (segundo >> 4);
+    expect([columna, columna + (segundo & 0b1111)]).toEqual([de, a]);
+    expect((primero & 0b111) + 1).toBe(1);
+    // En los apuntes de esta clase no va la línea, y es la misma que la de la instrucción de antes.
+    expect(elDeSiempre.bytecode[fila - 1]?.[4]).toBe(linea);
+  });
+
   it('sin el archivo, el mensaje da la línea y no enseña el renglón', () => {
     const [, mensajes = ''] = salidaDe('preguntas').split('[sin el archivo]\n');
     const dos = mensajes.split('ya no está mitad.py:\n');
@@ -509,24 +533,28 @@ describe('se lee', () => {
   const quedaAlLado = ({ id }: Solido, pieza: string): boolean =>
     id.startsWith('tira-') && DEL_OBJETO.includes(pieza);
 
-  it.each(lamina.recorridos)('«$id»: lo que se enciende no lo corta el borde', ({ id: caso, pasos }) => {
-    const cortados = (casos[caso] ?? []).flatMap(({ pose, poseEstrecha = pose }, paso) =>
-      (['ancho', 'estrecho'] as const).flatMap((tamano) => {
-        const [desde, pieza = ''] = [tamano === 'ancho' ? pose : poseEstrecha, pasos[paso]?.pieza];
-        if (desde === undefined) throw new RangeError(`El paso ${String(paso + 1)} no tiene cámara`);
-        const { ancho, alto } = PAPELES[tamano];
-        const { proyector } = miradaDe(camaraDeEstampa(conPasoAdelante(desde), ancho, alto));
-        const fuera = (lugar: V3): boolean => {
-          const { x, y } = proyector(lugar);
-          return x < 0 || y < 0 || x > ancho || y > alto;
+  it.each(lamina.recorridos)('«$id»: lo que se enciende se ve entero y se lee', ({ id: caso, pasos }) => {
+    const mal = Object.entries(ANCHOS).flatMap(([ventana, { tamano, ancho, alto }]) =>
+      aSuTamano(casos[caso] ?? [], tamano, alto / PAPELES[tamano].alto).flatMap(({ pose }, paso) => {
+        if (pose === undefined) throw new RangeError(`El paso ${String(paso + 1)} no tiene cámara`);
+        const mirada = miradaDe(camaraDeEstampa(conPasoAdelante(pose), ancho, alto));
+        const dentro = (lugar: V3): boolean => {
+          const { x, y } = mirada.proyector(lugar);
+          return x > -1 && y > -1 && x < ancho + 1 && y < alto + 1;
         };
         const encendidos = montaje(estadoDelPaso(caso, paso)).solidos.filter(({ luz = 0 }) => luz === 1);
-        const enteros = encendidos.filter((solido) => tamano === 'ancho' || !quedaAlLado(solido, pieza));
-        return letrerosDe(enteros)
-          .filter((letrero) => esquinasDelLetrero(letrero).some(fuera))
-          .map(({ texto }) => `${tamano}, paso ${String(paso + 1)}: ${texto}`);
+        return encendidos.flatMap((solido) => {
+          const alLado = tamano === 'estrecho' && quedaAlLado(solido, pasos[paso]?.pieza ?? '');
+          return letrerosDe([solido])
+            .filter(
+              (letrero) =>
+                altoDeLetra(letrero, mirada) < SE_QUITA ||
+                (!alLado && !esquinasDelLetrero(letrero).every(dentro)),
+            )
+            .map(({ texto }) => `${ventana}, paso ${String(paso + 1)}: ${texto}`);
+        });
       }),
     );
-    expect(cortados).toEqual([]);
+    expect(mal).toEqual([]);
   });
 });

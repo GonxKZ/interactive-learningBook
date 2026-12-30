@@ -128,8 +128,11 @@ const renglonesDe = (tendidas: readonly CapaTendida[]): number =>
 
 /** Las del capítulo. Un solo vigía para todas: el navegador le cuenta de una vez todo lo que ha cambiado. */
 const figuras = new Set<RayosX>();
+/** La que está en un libro sin abrir espera al aviso. */
+const espera = (una: Element): boolean => una.closest('[data-libro]:not([data-abierto])') !== null;
 const revisarTodas = (): void => {
-  for (const escribir of [...figuras].map((una) => una.revisar())) escribir?.();
+  const listas = [...figuras].filter((una) => !espera(una));
+  for (const escribir of listas.map((una) => una.revisar())) escribir?.();
 };
 const vigia = new ResizeObserver(revisarTodas);
 // Mientras el libro se abre esperan todas a que avise, justo antes de repartirse. Miden y luego escriben, y el capítulo se
@@ -180,7 +183,7 @@ class RayosX extends HTMLElement {
 
   connectedCallback(): void {
     figuras.add(this);
-    if (this.closest('[data-libro]:not([data-abierto])') !== null) return;
+    if (espera(this)) return;
     if (this.leer()) this.encender();
     else this.#vigilar();
   }
@@ -848,6 +851,6 @@ class RayosX extends HTMLElement {
 
 if (customElements.get('es-rayosx') === undefined) {
   customElements.define('es-rayosx', RayosX);
-  // Antes de que el libro reparta sus páginas, cada figura tiene ya el alto con el que se va a quedar.
+  // Fuera de un libro, o si ya estaba abierto, cada figura tiene desde el principio el alto con el que se va a quedar.
   revisarTodas();
 }

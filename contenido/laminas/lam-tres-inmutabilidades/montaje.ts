@@ -394,8 +394,8 @@ const chincheta = (id: string, pieza: string | null, en: V3, mas: Mas): readonly
   ).map(([cual, mide, sube]) => ({
     ...mas,
     ...TUMBADA,
+    ...(pieza !== null && { pieza }),
     id: `${id}/chincheta${cual}`,
-    pieza,
     forma: 'cilindro',
     en: [en[0], en[1] + sube * COSENO, en[2] + sube * SENO],
     mide,

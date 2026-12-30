@@ -47,11 +47,17 @@ En la lámina están las tres. Busca en cada una qué se ha quedado quieto y qu�
 
 <Lamina id="lam-tres-inmutabilidades" />
 
-Con el nombre fijo lo habría perdido igual, porque `notas` señala a la misma lista durante todo el programa y lo que ha cambiado está dentro. Con una tupla, `mediana` no llega a ordenar nada, y el error sale en la línea que lo intenta:
+Con el nombre fijo lo habría perdido igual, porque `notas` señala a la misma lista durante todo el programa y lo que ha cambiado está dentro. Con la tupla también, y ahí la sorpresa es mayor, porque no ha cambiado ninguno de sus huecos y las notas ya no son las que guardaba. Para que no se muevan hay que copiarlas al crear la clase:
+
+<Codigo ejemplo="inmutabilidad/una-copia" archivo="copia.py" />
+
+<Salida ejemplo="inmutabilidad/una-copia" paso="ordenar" />
+
+La segunda clase no se ha enterado de nada. Y si `mediana` recibe las notas en una tupla, no puede ordenarlas aunque quiera, y el error sale en la línea que lo intenta:
 
 <Salida ejemplo="inmutabilidad/mediana" paso="tupla" />
 
-Con la tercera tampoco se pierde nada, porque ordenar sería hacer otra versión y las notas de la clase seguirían como estaban. En Python lo hace `sorted`, que devuelve una lista nueva. La diferencia es que con una lista corriente hay que acordarse de usarlo, y con una estructura de estas no existe otra manera de ordenar.
+Con la tercera no hay que acordarse de copiar, porque ordenar es hacer otra versión y las notas de la clase siguen como estaban. En Python se puede hacer algo parecido con `sorted`, que devuelve una lista nueva. Pero al lado está `sort`, que cambia la que hay, y es fácil escribir uno por otro.
 
 Las tres son independientes. En la tabla hay un ejemplo de cada una y lo que todavía se puede mover:
 
@@ -60,6 +66,14 @@ Las tres son independientes. En la tabla hay un ejemplo de cada una y lo que tod
 | Nombre | A qué objeto señala | `final var puntos` en Java, `let` en Rust | En Java, el objeto. En Rust, nada si la variable es la dueña del objeto |
 | Objeto | Lo que tiene en sus huecos | Una tupla de Python, un `record` de Java | Los objetos a los que señalan esos huecos |
 | Estructura | Cada una de sus versiones | Una <T id="lista-enlazada" adelanto="una lista en la que cada nodo guarda un elemento y la dirección del siguiente">lista enlazada</T> a la que solo se añade por delante | Cuál es la última |
+
+Que el objeto no cambie no dice nada del nombre, y por eso a una tupla se le puede añadir un hueco sin que salte ningún error:
+
+<Codigo ejemplo="inmutabilidad/mas-larga" archivo="mas_larga.py" />
+
+<Salida ejemplo="inmutabilidad/mas-larga" paso="alargar" />
+
+La tupla de dos huecos sigue igual, y se sabe porque `antes` la tiene todavía. `+=` ha hecho otra con tres y le ha dado a `clase` su dirección, así que en una línea que parece alargar la tupla lo que se ha movido es el nombre.
 
 ## `final` protege el nombre y deja cambiar la lista
 
@@ -76,6 +90,14 @@ Compila y funciona. Lo que no se puede es darle otro valor a `puntos`:
 <Salida ejemplo="inmutabilidad/solo-el-nombre" paso="java-otra-vez" />
 
 La especificación lo dice sin rodeos. Una variable `final` señala siempre al mismo objeto, y el estado de ese objeto se puede cambiar llamando a sus métodos <F id="09-2026-jls27" en="§4.12.4, p. 103" />.
+
+De que nadie le dé otro valor se ocupa el compilador, y cuando el programa se pone en marcha ya no queda ni rastro de la palabra. Este ordena una lista que está en una variable `final`, y se ha compilado dos veces, con `final` y sin él:
+
+<Codigo ejemplo="inmutabilidad/sin-rastro" archivo="con/Notas.java" />
+
+<Salida ejemplo="inmutabilidad/sin-rastro" paso="comparar" />
+
+Los dos archivos tienen los mismos bytes, así que mirándolos no se puede saber de cuál de los dos salió cada uno. Con los campos de un objeto es distinto, porque en ellos sí queda apuntado, y más adelante se ve para qué.
 
 En Rust las variables no se pueden cambiar si no se pide <F id="10-2026-the-rust-programming-language-print" en="«Variables and Mutability»" />, y ahí la lista también queda protegida, porque `puntos` es la dueña de sus números y sin `mut` no se puede cambiar nada a través de ella:
 
@@ -195,6 +217,14 @@ Por detrás no sale tan bien:
 El 3 tendría que pasar a señalar al 4, y el 3 no se puede cambiar porque lo está usando `vieja`. Hace falta otro 3. Entonces el 2, que señalaba al 3 viejo, tampoco vale, y hay que hacer otro 2 que señale al 3 nuevo, y así hasta el principio. Un nodo solo se puede compartir si todo lo que cuelga de él es igual en las dos versiones, y en una lista, del primer nodo cuelga todo.
 
 Hay listas que se recorren en los dos sentidos, porque cada nodo guarda también dónde está el anterior. Con esas no se puede compartir nada, ni siquiera por delante. Al poner un 0 antes del 1, el 1 tiene que apuntarse que ya no es el primero, así que se copia. Como el 2 señalaba al 1 de antes, también hay que copiarlo, y así hasta el último. Para que dos versiones compartan nodos, las direcciones tienen que ir todas de los nuevos a los viejos.
+
+Lo que se ahorra al hacer otra versión se paga al guardar cada una. Aquí cada elemento es un objeto entero, una tupla con sus dos huecos, mientras que en una lista corriente es una dirección al lado de otra:
+
+<Codigo ejemplo="inmutabilidad/mas-larga" archivo="tamanos.py" region="enlazada" />
+
+<Salida ejemplo="inmutabilidad/mas-larga" paso="tamanos" />
+
+Las cinco notas ocupan el triple, y para leer la última hay que pasar antes por las otras cuatro. Compensa cuando se van a usar varias versiones, y si solo interesa la última, una lista corriente sale mejor.
 
 ## Cambiar un árbol copiando el camino
 

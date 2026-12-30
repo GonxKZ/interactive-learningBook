@@ -1,0 +1,14 @@
+{
+  "id": "inmutabilidad/mismo",
+  "titulo": "Una tupla que se da y una lista que se construye",
+  "archivos": ["mismo.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Llamar dos veces a cada función",
+      "orden": "python3 mismo.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "tupla: True" } }
+    }
+  ],
+  "determinista": true
+}

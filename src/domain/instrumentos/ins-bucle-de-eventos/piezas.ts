@@ -1,6 +1,7 @@
 /** Las piezas: el programa, lo que está en marcha, las dos colas, las que aún no están en ninguna y lo escrito. */
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import type { PiezaViva } from '../../laboratorios/nucleo/motor.ts';
+import { literal } from '../../texto/marcado.ts';
 import { sentenciaDe } from './bucle.ts';
 import type { Estado, Tarea } from './bucle.ts';
 import { nombrar, nombreDeFuncion } from './textos.ts';
@@ -184,7 +185,7 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
     ...suelta,
     padre: 'escrito',
     nombre: `Línea ${lugar + 1}`,
-    valor: texto === '' ? 'en blanco' : texto,
+    valor: texto === '' ? 'en blanco' : literal(texto),
     explicacion: 'Ya está escrita. Lo que venga después irá debajo.',
   };
 }

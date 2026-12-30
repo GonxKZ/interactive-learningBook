@@ -1,0 +1,14 @@
+{
+  "id": "inmutabilidad/por-posicion",
+  "titulo": "Una lista de cien mil elementos repartida en nodos",
+  "archivos": ["lista.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer, cambiar y añadir por detrás",
+      "orden": "python3 lista.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "cambiarlo crea 4 nodos" } }
+    }
+  ],
+  "determinista": true
+}

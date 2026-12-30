@@ -1,0 +1,20 @@
+{
+  "id": "inmutabilidad/mediana",
+  "titulo": "Una función que ordena la lista que le dan",
+  "archivos": ["lista.py", "tupla.py"],
+  "pasos": [
+    {
+      "id": "lista",
+      "titulo": "Con las notas en una lista",
+      "orden": "python3 lista.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "la mediana es 7" } }
+    },
+    {
+      "id": "tupla",
+      "titulo": "Con las notas en una tupla",
+      "orden": "python3 tupla.py",
+      "espera": { "clase": "termina-con", "codigo": 1 }
+    }
+  ],
+  "determinista": true
+}

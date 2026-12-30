@@ -45,6 +45,21 @@ describe('lo que se mueve en cada paso', () => {
     expect(primero).toEqual(['texto/punto-1 → bytes/byte-0: f1', 'texto/punto-1 → bytes/byte-1: 00']);
   });
 
+  it('una letra que en las frases del libro sería una marca viaja como la que es', () => {
+    const pasos = contar({
+      entrada: { clase: 'texto', texto: '*\\`a' },
+      lineas: [
+        { clase: 'escribe', codificacion: 'latin-1' },
+        { clase: 'lee', codificacion: 'latin-1', alFallar: 'parar' },
+      ],
+    });
+    expect(pasos.at(-1)?.filter((viaje) => viaje.startsWith('lector/'))).toEqual([
+      'lector/trozo-1 → texto/punto-1: *',
+      'lector/trozo-2 → texto/punto-2: \\',
+      'lector/trozo-3 → texto/punto-3: `',
+    ]);
+  });
+
   test.prop([
     fc.oneof(
       fc.string({ unit: 'binary', maxLength: 8 }).map((texto) => ({ clase: 'texto', texto }) as const),

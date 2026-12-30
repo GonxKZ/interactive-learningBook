@@ -6,6 +6,7 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 
 export type Manera = 'ingenua' | 'kmp' | 'horspool';
 
@@ -137,8 +138,8 @@ const miradas = (cuantas: number): string => (cuantas === 1 ? '1 mirada' : `${St
 const sitios = (cuantos: number): string => (cuantos === 1 ? 'un sitio' : `${String(cuantos)} sitios`);
 
 /** Un espacio no se ve entre comillas. */
-const laLetra = (letra: string): string => (letra === ' ' ? 'el espacio' : `la «${letra}»`);
-const unaLetra = (letra: string): string => (letra === ' ' ? 'un espacio' : `una «${letra}»`);
+const laLetra = (letra: string): string => (letra === ' ' ? 'el espacio' : `la «${literal(letra)}»`);
+const unaLetra = (letra: string): string => (letra === ' ' ? 'un espacio' : `una «${literal(letra)}»`);
 
 function contarPatron({ configuracion: { patron, texto } }: Estado, carril: Carril): string {
   const { manera, casan, sabidas, ultima, fin } = carril;
@@ -202,7 +203,7 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   const cuantas = carril.miradas[letra] ?? 0;
   return {
     ...comun,
-    nombre: `Letra ${String(letra + 1)} del texto, ${texto[letra] === ' ' ? 'un espacio' : `«${texto[letra] ?? ''}»`}`,
+    nombre: `Letra ${String(letra + 1)} del texto, ${texto[letra] === ' ' ? 'un espacio' : `«${literal(texto[letra] ?? '')}»`}`,
     valor: cuantas === 0 ? 'sin mirar' : `mirada ${veces(cuantas)}`,
     explicacion: contarLetra(carril, letra),
   };

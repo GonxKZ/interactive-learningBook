@@ -14,6 +14,7 @@ import {
   laMasPequena,
   LEGIBLE,
   letraMinimaEn,
+  menorQueSeImprime,
   letrerosDe,
   letrerosDePieza,
 } from './legible.ts';
@@ -145,6 +146,15 @@ describe('los letreros de una estampa', () => {
     expect(desdeCual(9.01)).toBe(1000);
     expect(desdeCual(8.99)).toBe(1095);
     expect(desdeCual(3)).toBeNull();
+  });
+
+  it('por debajo de un tamaño no sale en ninguna pantalla, y eso depende de lo ancha que llegue a verse', () => {
+    // A 1600 píxeles, una letra de 5,625 puntos mide nueve. En una sola página no se pasa del escalón de 695.
+    expect(menorQueSeImprime(1000, 1600)).toBeCloseTo(5.625, 9);
+    expect(menorQueSeImprime(1000, 720)).toBeCloseTo(9000 / 695, 9);
+    expect(menorQueSeImprime(1000, 200)).toBeCloseTo(45, 9);
+    const minima = menorQueSeImprime(1000, 1600);
+    expect([minima * 1.001, minima * 0.999].map((alto) => desdeCual(alto))).toEqual([1600, null]);
   });
 
   it('el motor enseña los mismos que la estampa, y ninguno que no se lea', () => {

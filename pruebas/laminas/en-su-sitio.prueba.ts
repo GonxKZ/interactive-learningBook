@@ -81,12 +81,13 @@ describe.each(montadas)('$id', (una) => {
   const { lamina, guion } = una;
   const nombreDe = (id: string): string => lamina.piezas.find((pieza) => pieza.id === id)?.nombre ?? id;
 
-  test.each(TAMANOS)('impresa (%s), todo cabe en su papel y ningún nombre pisa el dibujo', (tamano) => {
+  test.each(TAMANOS)('impresa (%s), todo cabe en su papel y ningún nombre estropea el dibujo', (tamano) => {
     const papel = PAPELES[tamano];
     const mirada = miradaDe(camaraDeEstampa(guion.reposo[tamano], papel.ancho, papel.alto));
     expect(loQueSeSale(guion.montajeEn(0).solidos, 0, mirada, papel)).toBe(0);
+    // Ni la línea pisa otra pieza o tacha lo que hay escrito, ni el nombre tapa nada.
     const nombres = nombresDeLaEstampa(guion, tamano, nombreDe);
-    expect(nombres.filter(({ pisa, tapa }) => pisa + tapa > 0)).toEqual([]);
+    expect(nombres.filter(({ pisa, tapa, tacha }) => pisa + tapa + tacha > 0)).toEqual([]);
   });
 
   test('impresa, cada pieza que se nombra tiene su tinta', { timeout: 60_000 }, () => {

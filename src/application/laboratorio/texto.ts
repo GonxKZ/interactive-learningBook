@@ -82,6 +82,13 @@ function prosa(texto: string): { readonly legible: string; readonly errores: rea
   return { legible, errores };
 }
 
+/**
+ * Lo que va entre comillas es de otro: puede ser una letra que escribe quien lee, y ser un «?» suelto o una «,». Acaba en
+ * la primera comilla que no lleva nada pegado detrás, porque lo citado también puede tener las suyas. Si tras un espacio
+ * se abre otra, tiene que cerrarse dentro: así una comilla nuestra sin cerrar no se esconde en la cita siguiente.
+ */
+const CITADO = /«(?:\s«[^«»]*»|(?!\s«).)*?»(?=[\s.,;:)?!…]|$)/gsu;
+
 function contar(texto: string, signo: string): number {
   return texto.split(signo).length - 1;
 }
@@ -114,13 +121,15 @@ function faltasDeEscritura(texto: string): string[] {
   if (pegado !== null) faltas.push(`no deja espacio después de «${pegado[1] ?? ''}»`);
   const repetida = /(?<![\p{L}\p{N}])(\p{L}+)\s+\1(?![\p{L}\p{N}])/iu.exec(texto);
   if (repetida !== null) faltas.push(`repite «${repetida[0]}»`);
-  for (const [palabra] of texto.matchAll(/\p{L}+/gu)) {
-    const minuscula = palabra.toLowerCase();
-    if (CON_TILDE.has(minuscula) || /..(?:c|[^s]s|x)ion$/u.test(minuscula)) {
-      faltas.push(`escribe «${palabra}» sin tilde`);
-    }
-  }
   return faltas;
+}
+
+function faltasDeTilde(texto: string): string[] {
+  return [...texto.matchAll(/\p{L}+/gu)].flatMap(([palabra]) => {
+    const minuscula = palabra.toLowerCase();
+    const leFalta = CON_TILDE.has(minuscula) || /..(?:c|[^s]s|x)ion$/u.test(minuscula);
+    return leFalta ? [`escribe «${palabra}» sin tilde`] : [];
+  });
 }
 
 /**
@@ -170,10 +179,13 @@ export function faltasDeTexto(texto: string, forma: FormaDeTexto): string[] {
     (error) => `tiene mal el marcado: ${error.charAt(0).toLowerCase()}${error.slice(1)}`,
   );
   if (texto !== texto.trim()) faltas.push('empieza o acaba con espacios');
-  if (/\s{2}/u.test(legible)) faltas.push('tiene dos espacios seguidos');
-  if (texto.includes('—')) faltas.push('usa la raya (—), que el libro no usa');
+  const propio = legible.replace(CITADO, '«»');
+  if (/\s{2}/u.test(propio)) faltas.push('tiene dos espacios seguidos');
+  if (propio.includes('—')) faltas.push('usa la raya (—), que el libro no usa');
   faltas.push(...faltasDePlantilla(legible));
-  if (forma !== 'valor') faltas.push(...faltasDeParejas(legible), ...faltasDeEscritura(legible));
+  // Las tildes se miran también en lo citado: ahí suele haber palabras nuestras.
+  if (forma !== 'valor')
+    faltas.push(...faltasDeParejas(propio), ...faltasDeEscritura(propio), ...faltasDeTilde(legible));
   faltas.push(...faltasDeForma(legible.trim(), forma));
   return faltas;
 }

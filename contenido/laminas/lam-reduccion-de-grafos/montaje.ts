@@ -233,7 +233,8 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
       luce: ['s/1', 'pila/1'],
     },
     { pila: [PIDE, multiplica('7 * 7')], luce: ['r/der', 'pila/1'] },
-    { ...HECHA, hechas: [1, 1], luce: ['r/2', 'pila/0'] },
+    { ...HECHA, pila: [PIDE], hechas: [1, 1], luce: ['r/2'] },
+    { pila: [imprime('49')], luce: ['pila/0', 'pila/izq'] },
   ),
   'nadie-la-pide': seguir(
     SIN_EMPEZAR,

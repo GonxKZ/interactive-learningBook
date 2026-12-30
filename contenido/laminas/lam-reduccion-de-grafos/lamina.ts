@@ -18,6 +18,7 @@ const lamina: Lamina = {
   omite: [
     'En el libro cada operación recibe sus argumentos de uno en uno, con un nodo para cada uno. Aquí van los dos juntos.',
     'Los números sueltos, como el 3 y el 4, también podrían ir en nodos aparte.',
+    'En el papel se ven juntas las fichas de varios momentos. La multiplicación sigue en la pila aunque el 49 ya esté puesto.',
   ],
   fuentes: [
     imprime,
@@ -31,7 +32,7 @@ const lamina: Lamina = {
     { recurso: LIBRO, lugar: '§12.4.3 y §12.4.4, pp. 216 a 218' },
     { recurso: LIBRO, lugar: '§12.5, p. 219' },
     agujero,
-    { recurso: STG, lugar: 'pp. 12, 13 y 48' },
+    { recurso: STG, lugar: 'pp. 11, 12, 13 y 48' },
   ],
   piezas: [
     {
@@ -194,13 +195,18 @@ const lamina: Lamina = {
         },
         {
           pieza: 'suma',
-          texto: 'Para multiplicar hace falta un número. La multiplicación se queda esperando en la pila.',
+          texto:
+            'Para multiplicar hacen falta dos números, y lo que hay es una suma. La multiplicación espera en la pila.',
         },
         { pieza: 'siete', texto: 'Se suma, y el 7 se escribe encima de la suma.' },
         { pieza: 'flecha-derecha', texto: 'El otro `x` lleva al mismo sitio y encuentra el 7 puesto.' },
         {
           pieza: 'raiz',
           texto: '7 por 7. El 49 se escribe en la raíz, y el nodo de la suma ya no hace falta.',
+        },
+        {
+          pieza: 'quien-pide',
+          texto: 'El `print` ya puede escribir el 49. En total, una suma y un producto.',
         },
       ],
     },
@@ -260,7 +266,10 @@ const lamina: Lamina = {
           pieza: 'siete',
           texto: 'Como en C o en Python, primero se calcula el argumento. A `cuadrado` le llega un 7.',
         },
-        { pieza: 'quien-pide', texto: 'Sale 49 en los mismos tres pasos, con la suma por delante.' },
+        {
+          pieza: 'quien-pide',
+          texto: 'Sale 49 con la misma suma y el mismo producto. La suma se ha hecho antes de entrar.',
+        },
         { pieza: 'primero', texto: 'A `primero` hay que llegar con los dos argumentos hechos. Uno son 16.' },
         {
           pieza: 'division',
@@ -284,7 +293,7 @@ const lamina: Lamina = {
         { pieza: 'siete', texto: '7, y enseguida 49. El de dentro ya está hecho para las dos flechas.' },
         {
           pieza: 'quien-pide',
-          texto: '49 por 49, que son 2401. Cinco pasos en total. Copiando serían diez.',
+          texto: '49 por 49, que son 2401. El grafo ha cambiado cinco veces, y copiando habrían sido diez.',
         },
       ],
     },
@@ -381,7 +390,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'indireccion',
-          texto: 'El recolector lleva la flecha derecha al valor, y los dos nodos sobran.',
+          texto: 'El recolector pone la flecha directamente en el valor, y los dos nodos sobran.',
         },
       ],
     },

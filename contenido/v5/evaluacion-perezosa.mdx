@@ -136,7 +136,7 @@ En un lenguaje en el que todo es perezoso, un programa en marcha son muchas cuen
 
 <Codigo ejemplo="evaluacion-perezosa/grafo" archivo="grafo.py" region="reduce" />
 
-`cuadrado(x)` se convierte en `x * x`, y las dos `x` son el mismo nodo, `(x, x)`. La suma está una sola vez y la señalan dos flechas <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 208" />. Cuando se calcula, el 7 se escribe en el propio nodo, encima de la suma, y así lo encuentra hecho quien llegue por la otra flecha <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 209" />. Las primeras líneas de la salida son los pasos:
+`ve` es una función a la que se llama después de cada cambio, y aquí escribe cómo va quedando la cuenta. `cuadrado(x)` se convierte en `x * x`, y las dos `x` son el mismo nodo, `(x, x)`. La suma está una sola vez y la señalan dos flechas <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 208" />. Cuando se calcula, el 7 se escribe en el propio nodo, encima de la suma, y así lo encuentra hecho quien llegue por la otra flecha <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="p. 209" />. Las primeras líneas de la salida son los pasos:
 
 <Salida ejemplo="evaluacion-perezosa/grafo" paso="ejecutar" />
 

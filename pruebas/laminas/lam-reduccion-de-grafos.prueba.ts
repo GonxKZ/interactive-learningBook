@@ -351,9 +351,11 @@ describe('las cifras que se cuentan de cada pieza', () => {
       const { sumas, productos, llamadas } = calcular(anidados(cuantos), [String(cuantos)], reglas);
       return sumas + productos + llamadas;
     };
+    const copiando = (cuantos: number): string => String(pasos(cuantos, { copia: true }));
     expect(pasos(5) - pasos(4)).toBe(2);
+    expect(contado('raiz')).toContain(`y con cinco se llega a ${String(pasos(5))}.`);
     expect(contado('raiz')).toContain(
-      `con cinco cuadrados se pasaría de ${String(pasos(5))} pasos a ${String(pasos(5, { copia: true }))}.`,
+      `Un cuadrado solo serían ${copiando(1)} pasos, dos serían ${copiando(2)}, y los cinco, ${copiando(5)}.`,
     );
   });
 

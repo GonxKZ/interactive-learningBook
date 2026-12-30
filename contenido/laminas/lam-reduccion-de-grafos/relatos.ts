@@ -17,20 +17,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'En casi todos los lenguajes, una línea se ejecuta cuando le toca, sirva o no para algo. En uno perezoso, escribir `cuadrado(3 + 4)` deja en la memoria los dos nodos de la izquierda y nada más, y así se pueden quedar para siempre si nadie quiere saber cuánto vale.',
-          'Lo que pone las cosas en marcha es un `print`, que no puede escribir un número mientras no lo tenga y por eso pide el valor de [la raíz](raiz).{libro §11.2.1, p. 196} [Pídelo](caso:tres-pasos) y mira cómo se llega al 49 en tres pasos. Después [no lo pidas](caso:nadie-la-pide), y verás en qué acaban las dos cuentas cuando termina la función que las había guardado.',
+          'Lo que pone las cosas en marcha es un `print`, que no puede escribir un número mientras no lo tenga y por eso pide el valor de [la raíz](raiz).{libro §11.2.1, p. 196} [Pídelo](caso:tres-pasos) y mira cómo se llega al 49 con una suma y un producto. Después [no lo pidas](caso:nadie-la-pide), y verás en qué acaban las dos cuentas cuando termina la función que las había guardado.',
         ],
       },
       {
         titulo: 'Cada escalón espera al de más abajo',
         parrafos: [
-          'Para multiplicar hacen falta dos números, y al ir a por el primero lo que hay es una suma. La multiplicación se apunta en un escalón de la pila y deja que se haga la suma, que al acabar le entrega el 7 para que siga por donde iba. Así funcionan también las llamadas a funciones de cualquier lenguaje.',
+          'Un cuadrado es una multiplicación, que necesita dos números, y al ir a por el primero se encuentra con una suma. Entonces se apunta en un escalón de la pila y espera a la suma, que al acabar le entrega el 7 para que siga por donde iba. Así funcionan también las llamadas a funciones de cualquier lenguaje.',
           'La pila crece un escalón por cada cuenta que está esperando a otra. [Con cuatro sumas en fila](caso:cuatro-que-esperan) son tres, porque la primera ya se puede hacer, y con cien mil serían casi cien mil. De antemano no hay manera de saber hasta dónde va a llegar,{libro §11.6, p. 203} así que el lenguaje le reserva un sitio y, si se llena, el programa acaba con un error. A [una suma que se necesita a sí misma](caso:se-necesita-a-si-misma) no le basta ninguno.',
         ],
       },
       {
         titulo: 'Nadie va adelantando trabajo',
         parrafos: [
-          'Las cuentas pendientes no se van haciendo por detrás para tenerlas listas. Se hacen cuando alguien las pide, y ese alguien espera. Por eso un programa perezoso puede preparar en un momento una cuenta enorme y quedarse parado un minuto en la línea que escribe el resultado, que es la primera que lo necesita.',
+          'Un programa perezoso puede preparar en un momento una cuenta enorme y quedarse parado un minuto en la línea que escribe el resultado, porque las cuentas se hacen cuando alguien las pide, y ese alguien espera.',
         ],
       },
       {
@@ -46,7 +46,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La raíz es el nodo cuyo valor ha pedido alguien, y los demás están en el dibujo porque hacen falta para calcularlo. Este empieza siendo una llamada a `cuadrado`, luego es una multiplicación y al final un 49. En la mesa se dejan las tres fichas, una delante de otra, para que puedas ver por dónde ha pasado, pero en la memoria cada una ha borrado a la anterior.',
+          'La raíz es el nodo cuyo valor ha pedido alguien, y los demás están en el dibujo porque hacen falta para calcularlo. Este empieza siendo una llamada a `cuadrado`, luego es [una multiplicación](multiplicacion) y al final un 49. En la mesa se dejan las tres fichas, una delante de otra, para que puedas ver por dónde ha pasado, pero en la memoria cada una ha borrado a la anterior.',
         ],
       },
       {
@@ -65,7 +65,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Se empieza por fuera',
         parrafos: [
           'Lo primero que se hace es aplicar `cuadrado`, aunque su argumento siga siendo una suma. [Con un cuadrado dentro de otro](caso:cuadrado-de-cuadrado) se nota más, porque se aplica el de fuera, después el de dentro, y a la suma no se llega hasta que una multiplicación la pide. En C y en Python se va al revés, [del argumento hacia la función](caso:por-valor). Con esta cuenta sale lo mismo y en los mismos pasos, y la ventaja de empezar por fuera está en las funciones que no llegan a usar su argumento, porque nadie habrá perdido el tiempo en él.{libro §11.1.3, p. 195}',
-          'Cada cuadrado que se ponga encima son dos pasos más, uno para aplicarlo y otro para multiplicar. Si en vez de señalar el argumento se copiara, el trabajo se doblaría con cada uno, y con cinco cuadrados se pasaría de 11 pasos a 94.',
+          'Cada cuadrado que se ponga encima son dos pasos más, uno para aplicarlo y otro para multiplicar, y con cinco se llega a 11. Si en vez de señalar el argumento se copiara, habría que hacer dos veces todo lo que hay dentro. Un cuadrado solo serían 4 pasos, dos serían 10, y los cinco, 94.',
         ],
       },
     ],
@@ -75,7 +75,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`cuadrado` está definida como `x * x`. Aplicarla consiste en escribir eso en el sitio de la llamada, poniendo en cada `x` una flecha al argumento, y es [el primero de los tres pasos](caso:tres-pasos). Todavía no se ha calculado nada. La función se queda como estaba, porque lo que se escribe es una copia de su cuerpo, y cada llamada tendrá la suya.{libro §12.1.3, p. 209}',
+          '`cuadrado` está definida como `x * x`. Aplicarla consiste en escribir eso en el sitio de la llamada, poniendo en cada `x` una flecha al argumento, y es lo primero que ocurre cuando [alguien pide el valor](caso:tres-pasos). Todavía no se ha calculado nada. La función se queda como estaba, porque lo que se escribe es una copia de su cuerpo, y cada llamada tendrá la suya.{libro §12.1.3, p. 209}',
         ],
       },
       {
@@ -116,7 +116,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con señalar no basta',
         parrafos: [
-          '[Usa el 7 sin apuntarlo en el nodo](caso:sin-escribirlo) y verás que sigue habiendo una sola suma, y que aun así se hace dos veces. Es lo que ocurría en ALGOL 60, donde la función tenía la dirección de la cuenta y la rehacía entera cada vez que aparecía el parámetro. Lo que falta para no repetir el trabajo es [escribir el resultado](siete) donde lo vayan a encontrar.',
+          '[Usa el 7 sin apuntarlo en el nodo](caso:sin-escribirlo) y verás que sigue habiendo una sola suma, y que aun así se hace dos veces. Es lo que ocurría en ALGOL 60, donde la función tenía la dirección de la cuenta y la rehacía entera cada vez que aparecía el parámetro.{stg p. 11} Lo que falta para no repetir el trabajo es [escribir el resultado](siete) donde lo vayan a encontrar.',
         ],
       },
     ],
@@ -126,7 +126,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lleva la misma dirección que la otra, y con eso el dibujo ha dejado de ser un árbol. En un árbol, a cada nodo le llega una flecha como mucho, y a esta suma le llegan dos.{libro §10.2, p. 187} Cuando le toca el turno [encuentra un 7 ya puesto](caso:tres-pasos), así que solo cuesta leerlo.',
+          'Lleva la misma dirección que [la otra](flecha-izquierda), y con eso el dibujo ha dejado de ser un árbol. En un árbol, a cada nodo le llega una flecha como mucho, y a esta suma le llegan dos.{libro §10.2, p. 187} Cuando le toca el turno [encuentra un 7 ya puesto](caso:tres-pasos), así que solo cuesta leerlo.',
         ],
       },
       {
@@ -149,7 +149,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es una suma que nadie ha hecho todavía. En su nodo pone qué operación es y dónde están los dos números, y a una cuenta guardada así se la llama *thunk*. Se puede pasar a una función, meter en una lista o tener en dos sitios a la vez, y a quien la recibe le da igual que sea esto o un 7, salvo porque la primera vez que la use tardará más.',
+          'En este nodo pone qué hay que sumar y dónde están los dos números, y nadie lo ha hecho todavía. A una cuenta guardada así se la llama *thunk*. Se puede pasar a una función, meter en una lista o tener en dos sitios a la vez, y a quien la recibe le da igual que sea esto o [un 7](siete), salvo porque la primera vez que la use tardará más.',
         ],
       },
       {
@@ -253,7 +253,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hay que estar siempre preguntando',
         parrafos: [
-          'El salto cuesta poco. Lo que se nota más es que puede haber una en cualquier parte, y cada vez que se llega a un nodo hay que comprobar si es una indirección antes de usarlo. Para Peyton Jones es el único argumento en contra, y le parece de peso.{libro §12.4.4, p. 218} La máquina que diseñó después se lo ahorra, porque en ella cada nodo lleva la dirección del código que hay que ejecutar al llegar, y el de una indirección es saltar al otro nodo.{stg p. 12}',
+          'El salto cuesta poco. Sale más caro que pueda haber una en cualquier parte, porque cada vez que se llega a un nodo hay que comprobar si es una indirección antes de usarlo. Para Peyton Jones es el único argumento en contra, y le parece de peso.{libro §12.4.4, p. 218} La máquina que diseñó después se lo ahorra, porque en ella cada nodo lleva la dirección del código que hay que ejecutar al llegar, y el de una indirección es saltar al otro nodo.{stg p. 12}',
         ],
       },
       {
@@ -291,7 +291,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          '`1 / 0` no se puede calcular, pero mientras nadie lo intente es un nodo como los demás, con su operación y sus dos números. `primero` no lo necesita, así que [el programa escribe un 16 y acaba bien](caso:por-la-indireccion), sin saber que llevaba dentro una cuenta imposible.',
+          '`1 / 0` no se puede calcular, pero mientras nadie lo intente es un nodo como los demás, con su operación y sus dos números. [`primero`](primero) no lo necesita, así que [el programa escribe un 16 y acaba bien](caso:por-la-indireccion), sin saber que llevaba dentro una cuenta imposible.',
         ],
       },
       {

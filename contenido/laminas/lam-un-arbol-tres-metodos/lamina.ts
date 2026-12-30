@@ -2,12 +2,27 @@ import type { Pieza } from '#dominio/anatomia/anatomia.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import type { Cita } from '#dominio/compartido/identificadores.ts';
 
-const NYSTROM: Cita = {
+const nystrom = (lugar: string): Cita => ({
   recurso: '06-2021-nystrom-crafting-interpreters-06-parsing-expressions',
-  lugar: '§6.2.1',
+  lugar,
+});
+const pratt = (lugar: string): Cita => ({
+  recurso: '06-1973-pratt-top-down-operator-precedence',
+  lugar,
+});
+const ford = (lugar: string): Cita => ({
+  recurso: '06-2004-ford-parsing-expression-grammars',
+  lugar,
+});
+const MOGENSEN: Cita = {
+  recurso: '06-2010-mogensen-basics-of-compiler-design',
+  lugar: '§3.4, pág. 63 a 65',
 };
-const PRATT: Cita = { recurso: '06-1973-pratt-top-down-operator-precedence', lugar: '§3' };
-const FORD: Cita = { recurso: '06-2004-ford-parsing-expression-grammars', lugar: 'pág. 1 y 2' };
+const NYSTROM_17: Cita = {
+  recurso: '06-2021-nystrom-crafting-interpreters-17-compiling-expressions',
+  lugar: '§17.5',
+};
+const C23: Cita = { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§5.2.5.2, pág. 22' };
 
 const niveles: readonly Pieza[] = [
   {
@@ -20,7 +35,7 @@ const niveles: readonly Pieza[] = [
     queEs: 'Diez funciones, de `expresion` a `primario`. Para esta línea se hacen 17 llamadas.',
     porQue: 'Cada una copia una regla de la gramática, y se escriben casi sin pensar.',
     detalle: ['Diez de las 17 llamadas son para leer la `p`.'],
-    cita: NYSTROM,
+    cita: nystrom('§6.2.1'),
   },
   {
     id: 'llamada-suma',
@@ -42,7 +57,7 @@ const niveles: readonly Pieza[] = [
   },
 ];
 
-const pratt: readonly Pieza[] = [
+const deFuerzas: readonly Pieza[] = [
   {
     id: 'pratt',
     padre: null,
@@ -52,7 +67,7 @@ const pratt: readonly Pieza[] = [
     queEs: 'Una sola función, `expresion`, con el mínimo que tiene que atraer un operador para entrar.',
     porQue: 'Un número suelto se lee con una llamada, haya los operadores que haya.',
     detalle: ['Aquí se llama tres veces, con 0, con 61 y con 71.'],
-    cita: PRATT,
+    cita: pratt('§3'),
   },
   {
     id: 'minimo-61',
@@ -63,7 +78,7 @@ const pratt: readonly Pieza[] = [
     queEs: 'La llamada que hace el menos para leer su lado derecho. El menos atrae con 60, y pide uno más.',
     porQue: 'Con 61, otro menos se quedaría fuera y la resta se agruparía por la izquierda.',
     sinElla: 'No se sabría dónde acaba el lado derecho.',
-    cita: PRATT,
+    cita: pratt('§3'),
   },
   {
     id: 'compara-por',
@@ -73,7 +88,7 @@ const pratt: readonly Pieza[] = [
     categoria: 'implementacion',
     queEs: 'Dentro de esa llamada aparece `*`, que atrae con 70. Como es más que 61, entra.',
     porQue: 'Es la comparación que da la `G` al producto y no a la resta.',
-    cita: PRATT,
+    cita: pratt('§3'),
   },
 ];
 
@@ -87,7 +102,7 @@ const peg: readonly Pieza[] = [
     queEs: 'Prueba las formas de cada regla en orden, letra a letra. Empieza 36 reglas en esta línea.',
     porQue: 'No le hacen falta las fichas, y puede volver atrás sin repetir trabajo.',
     detalle: ['De las 36, muchas son reglas pequeñas, como la de los espacios.'],
-    cita: FORD,
+    cita: ford('pág. 1 y 2'),
   },
   {
     id: 'apunte-producto',
@@ -97,8 +112,9 @@ const peg: readonly Pieza[] = [
     categoria: 'implementacion',
     queEs: 'Dice que desde la `G` hay un producto y que llega hasta el final.',
     porQue: 'Si otra regla lo vuelve a pedir en esa letra, ya está hecho.',
-    sinElla: 'Con paréntesis dentro de paréntesis, el trabajo se multiplicaría en cada uno.',
-    cita: FORD,
+    sinElla:
+      'Con reglas que tengan dos formas que empiezan igual, cada paréntesis multiplicaría el trabajo por ocho.',
+    cita: ford('pág. 1 y 2'),
   },
 ];
 
@@ -158,7 +174,7 @@ const lamina: Lamina = {
       porQue: 'Es la velocidad de una partícula después de que la gravedad actúe un momento.',
     },
     ...niveles,
-    ...pratt,
+    ...deFuerzas,
     ...peg,
     ...arbol,
   ],
@@ -526,8 +542,9 @@ const lamina: Lamina = {
   omite: [
     'Las reglas de la PEG que no salen en el texto, como la de los nombres y la de los espacios.',
     'La línea y la columna que lleva cada nodo.',
+    'Lo que mide de verdad el uno de más de `expresion(61)`, que se ha dibujado tres veces más ancho para que se vea.',
   ],
-  fuentes: [NYSTROM, PRATT, FORD],
+  fuentes: [nystrom('§6.2.1 y §6.3.3'), NYSTROM_17, pratt('§3 y §4'), ford('pág. 1, 2 y 4'), MOGENSEN, C23],
 };
 
 export default lamina;

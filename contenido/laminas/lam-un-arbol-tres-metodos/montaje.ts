@@ -205,7 +205,7 @@ function escalera({ linea, llamadas, abiertas, decide, cambiadas }: Estado): rea
 const FUERZAS = { izquierda: 14.7, atras: -10.9, entre: 3.2, filas: 6 } as const;
 /** Una barra de 70 mide setenta veces esto. Todas empiezan en la misma raya. */
 const LARGO = 0.19;
-/** El uno de más de `expresion(61)` y `expresion(71)`, cuatro veces más ancho de lo que le toca. */
+/** El uno de más de `expresion(61)` y `expresion(71)`, tres veces más ancho de lo que le toca. */
 const UNO_DE_MAS = 0.6;
 const largoDe = (fuerza: number): number => {
   const suelto = fuerza % 10;

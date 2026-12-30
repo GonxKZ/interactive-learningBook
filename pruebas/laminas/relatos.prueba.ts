@@ -278,7 +278,6 @@ const SIN_CONTAR = [
   'lam-tuberia-de-fotogramas',
   'lam-tuberia-de-stream',
   'lam-tuberia-de-vistas',
-  'lam-un-arbol-tres-metodos',
   'lam-un-camino-de-luz',
   'lam-un-malloc-de-principio-a-fin',
   'lam-un-paso-en-la-gpu',

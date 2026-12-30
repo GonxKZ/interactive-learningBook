@@ -38,6 +38,8 @@ test.beforeAll(async () => {
     'v1/fuera-de-orden.mdx': `${PARRAFO}\n\n<Lamina id="lam-nucleo-superescalar-zen-4" />\n`,
     // La que levanta ocho piezas iguales a la vez.
     'v1/coherencia.mdx': `${PARRAFO}\n\n<Lamina id="lam-organizacion-de-la-dram" />\n`,
+    // La que cuenta con los números de quien lee.
+    'v1/que-es-calcular.mdx': `${PARRAFO}\n\n<Lamina id="lam-tres-caras-de-euclides" recorrido="la-cuenta" />\n`,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/levantable/dist/', RAIZ)));
@@ -685,4 +687,97 @@ test('con el teclado, volver a pedir los ocho chips acerca uno, y otra vez los d
   await expect(dicho).toHaveText(`${losOcho ?? ''}, de cerca`);
   await page.keyboard.press('Enter');
   await expect(dicho).toHaveText(losOcho ?? '');
+});
+
+/** Se cumple cuando el dibujo deja de moverse. Aquí lo pinta el procesador, y cada imagen suya tarda cientos de milisegundos. */
+const quieto = (): Promise<void> =>
+  new Promise((listo) => {
+    let [seguidas, antes] = [0, performance.now()];
+    const otra = (ahora: number): void => {
+      seguidas = ahora - antes < 40 ? seguidas + 1 : 0;
+      antes = ahora;
+      if (seguidas < 20) requestAnimationFrame(otra);
+      else listo();
+    };
+    requestAnimationFrame(otra);
+  });
+
+/**
+ * Con el procesador cuatro veces más lento, y pintando con él: es el peor caso, porque la primera imagen del dibujo
+ * compite con lo que se lee. Lo primero que cambia es «Contar», que se ve pulsado, y después el título, con la respuesta.
+ */
+test('desde Intro hasta el primer cambio pasan menos de 50 milisegundos, y la respuesta llega enseguida', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await conElProcesador(page);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/libro/que-es-calcular/#lam-tres-caras-de-euclides`);
+  const lamina = page.locator('.levantable');
+  const caso = page.locator('[data-caso-de="la-cuenta"]');
+  const huecoDe = (cual: 'a' | 'b') => caso.locator(`[data-entrada="${cual}"]`);
+  await expect(lamina).toHaveAttribute('data-viva', '');
+  await page.getByRole('button', { name: 'Prueba con otros números' }).click();
+  await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
+  const cliente = await page.context().newCDPSession(page);
+  await cliente.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const tardan: { readonly primero: number; readonly respuesta: number }[] = [];
+  for (const [a, b] of [
+    [6765, 4181],
+    [4181, 6765],
+    [9999, 1],
+    [-6765, -4181],
+    [1071, 462],
+  ] as const) {
+    await huecoDe('a').fill(String(a));
+    await huecoDe('b').fill(String(b));
+    // Nadie escribe otros dos números antes de que se vea la cuenta anterior.
+    await expect(caso.locator('form')).not.toHaveAttribute('data-pulsado');
+    // Al escribir se ha dejado de contar. Quien lee tarda en acabar más que el dibujo en llegar adonde iba.
+    await page.evaluate(quieto);
+    const cuenta = await page.evaluateHandle(() => {
+      const [form, h3] = ['form', 'h3'].map((cual) =>
+        document.querySelector(`[data-caso-de="la-cuenta"] ${cual}`),
+      );
+      if (form === null || form === undefined || h3 === null || h3 === undefined)
+        throw new Error('No hay huecos');
+      let pulsada = 0;
+      addEventListener(
+        'keydown',
+        ({ timeStamp }) => {
+          pulsada = timeStamp;
+        },
+        { capture: true, once: true },
+      );
+      const alCambiar = (donde: Element, que: MutationObserverInit): Promise<number> =>
+        new Promise((listo) => {
+          new MutationObserver((_vistos, observador) => {
+            observador.disconnect();
+            // Lo que se manda desde un fotograma llega cuando ya se ha pintado.
+            requestAnimationFrame(() => {
+              const { port1, port2 } = new MessageChannel();
+              port1.onmessage = () => {
+                listo(performance.now() - pulsada);
+              };
+              port2.postMessage(null);
+            });
+          }).observe(donde, que);
+        });
+      return {
+        primero: alCambiar(form, { attributeFilter: ['data-pulsado'] }),
+        respuesta: alCambiar(h3, { childList: true, subtree: true, characterData: true }),
+      };
+    });
+    await huecoDe('b').press('Enter');
+    tardan.push(
+      await cuenta.evaluate(async ({ primero, respuesta }) => ({
+        primero: await primero,
+        respuesta: await respuesta,
+      })),
+    );
+  }
+  await cliente.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const todas = tardan.map(({ primero, respuesta }) => `${primero.toFixed(0)} y ${respuesta.toFixed(0)}`);
+  expect(enMedio(tardan.map(({ primero }) => primero)), todas.join(' · ')).toBeLessThan(50);
+  expect(enMedio(tardan.map(({ respuesta }) => respuesta)), todas.join(' · ')).toBeLessThan(200);
 });

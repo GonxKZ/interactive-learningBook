@@ -13,7 +13,6 @@ import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
 import type { Marca, Medidas } from '../formas/comun.ts';
 import { Cede, Dibujo } from '../formas/Dibujo.tsx';
 import { Rueda } from './Rueda.tsx';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDeLasCeldas>;
 

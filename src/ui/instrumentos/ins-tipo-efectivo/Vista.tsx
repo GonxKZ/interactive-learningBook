@@ -6,7 +6,6 @@ import { EN_C } from '#dominio/instrumentos/ins-tipo-efectivo/tipos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import type { ReactNode } from 'react';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDelTipoEfectivo>;
 

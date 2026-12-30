@@ -182,6 +182,18 @@ export default tseslint.config(
     // enfocan y responden a Intro; cualquier otro elemento, no.
     files: ['src/ui/{laboratorios,instrumentos}/**/*.tsx', 'src/ui/laboratorio/_muestra/**/*.tsx'],
     rules: {
+      // Todos los capítulos comparten los componentes: una hoja importada aquí acaba en los que no llevan esta vista.
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['*.css'],
+              message: 'La hoja `vista.css` de una vista ya la pone la página que la enseña: no la importes.',
+            },
+          ],
+        },
+      ],
       'no-restricted-syntax': [
         'error',
         {

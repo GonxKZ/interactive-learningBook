@@ -66,11 +66,11 @@ describe('las glosas de x86-64', () => {
       'Avisa del fallo. De aquí no se vuelve.',
     ]);
     expect(() => glosarX86(['hlt'])).toThrow('No hay glosa para `hlt`');
-    expect(() => glosarX86(['jb .L1'])).toThrow('No hay glosa para `jb .L1` con los indicadores de nada.');
-    expect(() => glosarX86(['neg rax', 'jb .L1'])).toThrow('con los indicadores de cuenta.');
+    expect(() => glosarX86(['jb .L1'])).toThrow('No hay glosa para `jb .L1` con las banderas de nada.');
+    expect(() => glosarX86(['neg rax', 'jb .L1'])).toThrow('con las banderas de cuenta.');
   });
 
-  it('tienen una frase para cada condición, según lo que haya cambiado los indicadores', () => {
+  it('tienen una frase para cada condición, según lo que haya cambiado las banderas', () => {
     const LETRAS = {
       'cmp rax, rcx': ['e', 'ne', 'l', 'le', 'g', 'ge', 'b'],
       'comisd xmm0, xmm1': ['e', 'ne', 'b', 'be', 'a', 'ae', 'p', 'np'],

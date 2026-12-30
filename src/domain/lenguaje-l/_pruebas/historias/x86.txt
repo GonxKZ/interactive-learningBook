@@ -1,7 +1,7 @@
 Ver qué cabe en `si %4, para.1.vuelta, para.1.fin`
-  `%4 = menor_e i.cuenta.2, tope.1` cabe dentro de `si %4, para.1.vuelta, para.1.fin`. El salto mirará lo que deja la comparación en los indicadores. No hace falta guardar antes un `cierto` o un `falso`.
+  `%4 = menor_e i.cuenta.2, tope.1` cabe dentro de `si %4, para.1.vuelta, para.1.fin`. El salto mirará lo que deja la comparación en las banderas. No hace falta guardar antes un `cierto` o un `falso`.
 Ver qué cabe en `si %7, si.1.cierto, para.1.vuelta.camino.1`
-  `%7 = igual_e %6, 0` cabe dentro de `si %7, si.1.cierto, para.1.vuelta.camino.1`. El salto mirará lo que deja la comparación en los indicadores. No hace falta guardar antes un `cierto` o un `falso`.
+  `%7 = igual_e %6, 0` cabe dentro de `si %7, si.1.cierto, para.1.vuelta.camino.1`. El salto mirará lo que deja la comparación en las banderas. No hace falta guardar antes un `cierto` o un `falso`.
 Repartir los registros de la máquina
   Se usan 4 registros: `rsi, rdi, r8, r9`.
 Empezar `"f.suma"`
@@ -23,13 +23,13 @@ Escribir `xor esi, esi`
 Empezar `.L24_1`
   Empieza `.L24_1`.
 Escribir `cmp rsi, r9`
-  Escribe `cmp rsi, r9`. Compara los dos y deja el resultado en los indicadores.
+  Escribe `cmp rsi, r9`. Compara los dos y deja el resultado en las banderas.
 Escribir `jge .L24_3`
   Escribe `jge .L24_3`. Salta a `.L24_3` si el primero era mayor o igual.
 Empezar `.L24_2`
   Empieza `.L24_2`.
 Escribir `cmp qword ptr l_presupuesto[rip], 0`
-  Escribe `cmp qword ptr l_presupuesto[rip], 0`. Compara los dos y deja el resultado en los indicadores.
+  Escribe `cmp qword ptr l_presupuesto[rip], 0`. Compara los dos y deja el resultado en las banderas.
 Escribir `je .L24_p4_3_3`
   Escribe `je .L24_p4_3_3`. Salta a `.L24_p4_3_3` si eran iguales.
 Escribir `sub qword ptr l_presupuesto[rip], 1`
@@ -45,7 +45,7 @@ Escribir `idiv rcx`
 Escribir `mov r8, rdx`
   Escribe `mov r8, rdx`. Copia `rdx` en `r8`.
 Escribir `cmp r8, 0`
-  Escribe `cmp r8, 0`. Compara los dos y deja el resultado en los indicadores.
+  Escribe `cmp r8, 0`. Compara los dos y deja el resultado en las banderas.
 Escribir `je .L24_4`
   Escribe `je .L24_4`. Salta a `.L24_4` si eran iguales.
 Empezar `.L24_6`
@@ -114,7 +114,7 @@ bloque-1: Bloque `para.1.mira` = 2 líneas
       [sale de: línea 3, columna 3]
       necesita -> instruccion-14: Ahí recibe su valor `i.cuenta.2`.
       necesita -> instruccion-18: Ahí recibe su valor `i.cuenta.2`.
-      alimenta -> final-1: Ahí se mira lo que deja en los indicadores.
+      alimenta -> final-1: Ahí se mira lo que deja en las banderas.
     final-1: Última línea del bloque = `si %4, para.1.vuelta, para.1.fin`
       Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `para i en 0..tope { si i % 3 == 0 { tot…`.
       [sale de: línea 3, columna 3]
@@ -135,7 +135,7 @@ bloque-2: Bloque `para.1.vuelta` = 4 líneas
       `cierto` si los dos enteros son iguales.
       [sale de: línea 3, columna 26]
       necesita -> instruccion-6: Ahí recibe su valor `%6`.
-      alimenta -> final-2: Ahí se mira lo que deja en los indicadores.
+      alimenta -> final-2: Ahí se mira lo que deja en las banderas.
     final-2: Última línea del bloque = `si %7, si.1.cierto, para.1.vuelta.camino.1`
       Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `si i % 3 == 0 { total = total + i; }`.
       [sale de: línea 3, columna 23]
@@ -224,7 +224,7 @@ trozo-2: Trozo `.L24_1` = 2 instrucciones
   Un salto solo puede caer en su principio.
   traduce -> bloque-1: Hace lo mismo que ese bloque.
     x86-6: Instrucción `cmp` = `cmp rsi, r9`
-      Compara los dos y deja el resultado en los indicadores.
+      Compara los dos y deja el resultado en las banderas.
       [sale de: línea 3, columna 3]
       traduce -> instruccion-3: Hace su trabajo.
       traduce -> final-1: Compara y salta por ella.
@@ -237,7 +237,7 @@ trozo-3: Trozo `.L24_2` = 10 instrucciones
   Un salto solo puede caer en su principio.
   traduce -> bloque-2: Hace lo mismo que ese bloque.
     x86-8: Instrucción `cmp` = `cmp qword ptr l_presupuesto[rip], 0`
-      Compara los dos y deja el resultado en los indicadores.
+      Compara los dos y deja el resultado en las banderas.
       [sale de: línea 3, columna 3]
       traduce -> instruccion-4: Hace su trabajo.
     x86-9: Instrucción `je` = `je .L24_p4_3_3`
@@ -269,7 +269,7 @@ trozo-3: Trozo `.L24_2` = 10 instrucciones
       [sale de: línea 3, columna 26]
       traduce -> instruccion-6: Hace su trabajo.
     x86-16: Instrucción `cmp` = `cmp r8, 0`
-      Compara los dos y deja el resultado en los indicadores.
+      Compara los dos y deja el resultado en las banderas.
       [sale de: línea 3, columna 23]
       traduce -> instruccion-7: Hace su trabajo.
       traduce -> final-2: Compara y salta por ella.

@@ -42,7 +42,7 @@ const DE_UNO: Readonly<Record<string, string>> = {
   abs: 'Quita el signo al número de encima.',
   sqrt: 'Cambia el número de encima por su raíz cuadrada.',
   floor: 'Cambia el número de encima por el entero que queda justo debajo.',
-  convert_i64_s: 'Pasa el entero de encima a real. Con más de 53 bits redondea.',
+  convert_i64_s: 'Pasa el entero de encima a coma flotante. Con más de 53 bits redondea.',
   trunc_f64_s: 'Quita los decimales al número de encima y lo pasa a entero.',
   promote_f32: 'Pasa el número de encima de 32 bits a 64.',
   demote_f64: 'Redondea el número de encima a 32 bits.',

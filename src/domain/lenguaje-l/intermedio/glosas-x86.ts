@@ -25,13 +25,13 @@ const copiarSi =
   (a, b) =>
     `Copia ${codigo(b)} en ${codigo(a)} solo si ${cuando}. No hay ningún salto.`;
 
-const COMPARAR = 'Compara los dos y deja el resultado en los indicadores.';
+const COMPARAR = 'Compara los dos y deja el resultado en las banderas.';
 
-/** Qué ha dejado como están los indicadores. Una misma letra quiere decir cosas distintas según lo que haya sido. */
-export type Indicadores = 'enteros' | 'reales' | 'cero' | 'cuenta';
+/** Qué ha dejado como están las banderas. Una misma letra quiere decir cosas distintas según lo que haya sido. */
+export type Banderas = 'enteros' | 'reales' | 'cero' | 'cuenta';
 
 /** Lo que miran los saltos, los `set` y los `cmov`, por las letras en las que acaban. */
-const CONDICIONES: Readonly<Record<Indicadores, Readonly<Record<string, string>>>> = {
+const CONDICIONES: Readonly<Record<Banderas, Readonly<Record<string, string>>>> = {
   /** Detrás de `cmp`. */
   enteros: {
     e: 'eran iguales',
@@ -42,7 +42,7 @@ const CONDICIONES: Readonly<Record<Indicadores, Readonly<Record<string, string>>
     ge: 'el primero era mayor o igual',
     b: 'el primero era menor, contándolos como números sin signo',
   },
-  /** Detrás de `comisd` y de `ucomisd`, que con un `nan` encienden los indicadores de «menor» y de «iguales». */
+  /** Detrás de `comisd` y de `ucomisd`, que con un `nan` encienden las banderas de «menor» y de «iguales». */
   reales: {
     e: 'eran iguales o alguno es `nan`',
     ne: 'eran distintos y ninguno es `nan`',
@@ -59,8 +59,8 @@ const CONDICIONES: Readonly<Record<Indicadores, Readonly<Record<string, string>>
   cuenta: { o: 'la cuenta anterior no ha cabido en 64 bits', s: 'el resultado ha sido negativo' },
 };
 
-/** Las instrucciones que cambian los indicadores. Las demás los dejan como estaban. */
-const CAMBIAN: Readonly<Record<string, Indicadores>> = {
+/** Las instrucciones que cambian las banderas. Las demás las dejan como estaban. */
+const CAMBIAN: Readonly<Record<string, Banderas>> = {
   cmp: 'enteros',
   comisd: 'reales',
   ucomisd: 'reales',
@@ -98,7 +98,7 @@ const GLOSAS: Readonly<Record<string, Glosa>> = {
   cmp: () => COMPARAR,
   comisd: () => COMPARAR,
   ucomisd: () => COMPARAR,
-  test: () => 'Mira si es cero y lo deja en los indicadores.',
+  test: () => 'Mira si es cero y lo deja en las banderas.',
   neg: (a) => `Le cambia el signo a ${codigo(a)}.`,
   cqo: () => 'Repite el signo de `rax` por todo `rdx`, porque la división toma los dos juntos.',
   idiv: (a) => `Divide entre ${codigo(a)}. El cociente queda en \`rax\` y el resto, en \`rdx\`.`,
@@ -112,7 +112,7 @@ const GLOSAS: Readonly<Record<string, Glosa>> = {
   ret: () => 'Vuelve a quien llamó, por la dirección que hay en la pila.',
 };
 
-function glosar(texto: string, indicadores: Indicadores | null): string {
+function glosar(texto: string, banderas: Banderas | null): string {
   const [mnemonico = '', ...trozos] = texto.split(' ');
   const [a = '', b = ''] = trozos.join(' ').split(', ');
   const fija = GLOSAS[mnemonico];
@@ -122,11 +122,11 @@ function glosar(texto: string, indicadores: Indicadores | null): string {
     ['cmov', copiarSi],
     ['j', saltar],
   ] as const) {
-    if (indicadores === null || !mnemonico.startsWith(prefijo)) continue;
-    const cuando = CONDICIONES[indicadores][mnemonico.slice(prefijo.length)];
+    if (banderas === null || !mnemonico.startsWith(prefijo)) continue;
+    const cuando = CONDICIONES[banderas][mnemonico.slice(prefijo.length)];
     if (cuando !== undefined) return glosa(cuando)(a, b);
   }
-  throw new TypeError(`No hay glosa para \`${texto}\` con los indicadores de ${indicadores ?? 'nada'}.`);
+  throw new TypeError(`No hay glosa para \`${texto}\` con las banderas de ${banderas ?? 'nada'}.`);
 }
 
 /** Lo que se le dice a `l_error`, en el orden en que lo pone el generador, y la llamada. */
@@ -142,11 +142,11 @@ const AVISO = [
  * que tenga delante, y un número suelto, de a quién se le da. Se escriben como las del generador: `add rax, [rbx + 8]`.
  */
 export function glosarX86(textos: readonly string[]): readonly string[] {
-  let indicadores: Indicadores | null = null;
+  let banderas: Banderas | null = null;
   return textos.map((texto, lugar) => {
     const falta = textos.slice(lugar, lugar + AVISO.length).indexOf('call l_error');
-    const glosa = falta === -1 ? glosar(texto, indicadores) : (AVISO.at(-1 - falta) ?? '');
-    indicadores = CAMBIAN[texto.split(' ')[0] ?? ''] ?? indicadores;
+    const glosa = falta === -1 ? glosar(texto, banderas) : (AVISO.at(-1 - falta) ?? '');
+    banderas = CAMBIAN[texto.split(' ')[0] ?? ''] ?? banderas;
     return glosa;
   });
 }

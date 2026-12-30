@@ -95,9 +95,11 @@ const CLASE_DE_FICHA: Readonly<Partial<Record<Ficha['clase'], string>>> = {
   texto: 'Un texto entre comillas.',
 };
 const PALABRA_DE_L = 'Una palabra de L. Nada del programa se puede llamar así.';
-const TITULOS_DE_NODO: Readonly<Partial<Record<ClaseDeNodo, string>>> = {
+const ESCRITO = 'Un valor escrito tal cual.';
+const TITULOS_DE_NODO: Readonly<Record<ClaseDeNodo, string>> = {
   programa: 'El programa entero.',
-  estructura: 'Una estructura nueva con sus campos.',
+  estructura: 'Da nombre a una estructura y dice qué campos tiene.',
+  'campo-declarado': 'Un campo, con lo que se puede guardar en él.',
   funcion: 'Una función.',
   regla: 'Una regla que mueve cada partícula.',
   parametro: 'Un parámetro: lo que recibe la función.',
@@ -114,6 +116,15 @@ const TITULOS_DE_NODO: Readonly<Partial<Record<ClaseDeNodo, string>>> = {
   llamada: 'Llama a una función.',
   campo: 'Lee una parte de una estructura.',
   con: 'Una copia con algo cambiado.',
+  inicializador: 'Lo que se guarda en un campo.',
+  'literal-estructura': 'Una estructura con un valor en cada campo.',
+  'funcion-anonima': 'Una función sin nombre.',
+  'tipo-con-nombre': 'Un tipo.',
+  'tipo-funcion': 'El tipo de una función.',
+  entero: ESCRITO,
+  real: ESCRITO,
+  texto: ESCRITO,
+  bool: ESCRITO,
 };
 
 /** El nodo de cada ficha. Es el que daría `nodoEn`, sin recorrer el árbol entero para cada una. */
@@ -152,7 +163,7 @@ function hojaDelArbol({ arbol, comprobado }: Pick<ProgramaEnHojas, 'arbol' | 'co
       nodo: id,
       texto: `${'  '.repeat(profundidad)}${rotuloDe(nodo)}`,
       margen: tipo === undefined ? '' : escribirTipoDeL(tipo),
-      glosa: TITULOS_DE_NODO[nodo.clase] ?? 'Un valor escrito tal cual.',
+      glosa: TITULOS_DE_NODO[nodo.clase],
     };
   });
   return [{ titulo: 'El árbol', nodo: comprobado.programa.id, renglones }];

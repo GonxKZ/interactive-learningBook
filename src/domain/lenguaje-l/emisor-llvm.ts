@@ -790,7 +790,7 @@ class EmisorDeFuncion {
     const lugar = lugarDeCampo(tipo, nombre);
     const donde = this.registro(
       `getelementptr inbounds ${suyo}, ptr ${base}, i32 0, i32 ${lugar}`,
-      `Dónde está \`${nombre}\` dentro del \`${tipo.nombre}\`. Es una cuenta con direcciones, y no lee nada.`,
+      `Dónde está \`${nombre}\` dentro de \`${tipo.nombre}\`. Es una cuenta con direcciones, y no lee nada.`,
     );
     const campo = tipo.campos[lugar];
     if (campo === undefined) throw new RangeError(`\`${tipo.nombre}\` no tiene \`${nombre}\`.`);

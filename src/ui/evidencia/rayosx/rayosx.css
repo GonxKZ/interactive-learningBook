@@ -48,6 +48,10 @@
   .rx-mesa[data-partida] .rx-tira:first-child::before {
     content: none;
   }
+  /* Los últimos renglones de un código muy largo caen en la página del corte. Si no le dejan sitio, empieza en otra. */
+  .rx-mesa[data-aparte] .rx-fondo {
+    break-before: column;
+  }
   /* Y si ni así caben el corte y lo que se lee debajo, eso va entero en otra. */
   .rx-mesa[data-suelta] + .rx-pie {
     break-before: column;

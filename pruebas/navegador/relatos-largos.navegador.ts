@@ -189,7 +189,8 @@ async function leerEntero(page: Page): Promise<readonly Hoja[]> {
   const hojas = [await leer(page)];
   while ((await sigue(page).innerText()) === 'sigue') {
     // Si no se llega nunca al final, la prueba lo dice en vez de quedarse pulsando.
-    expect(hojas.length, 'no se acaba').toBeLessThan(80);
+    const dichas = Number((await cuenta(page).innerText()).split(' de ')[1]);
+    expect(hojas.length, 'no se acaba').toBeLessThan(dichas);
     await tocar(page, sigue(page));
     hojas.push(await leer(page));
   }
@@ -740,6 +741,11 @@ test('al pasar a otra pieza se empieza por el principio, y si cabe entera no se 
   await abrir(page, [1366, 768], 100);
   const [primera] = await leerEntero(page);
   const nombres = page.locator(`${LAMINA} .hilo-de-paradas a[data-senala]`).filter({ visible: true });
+  const otra = (await nombres.first().getAttribute('data-senala')) ?? '';
+  // Lo que cuenta la lámina puede no caber en una hoja. Con el nombre y un párrafo sobra sitio.
+  await page.locator(`${LAMINA} .relato[data-pieza="${otra}"]`).evaluate((suyo) => {
+    suyo.replaceChildren(...[...suyo.children].slice(0, 2));
+  });
   await nombres.first().click();
   await expect(sigue(page)).toBeHidden();
   await nombres.last().click();

@@ -195,7 +195,7 @@ Los autores conocían Paxos Commit y no lo usaron, porque manda más mensajes y 
 
 <Desarrolla tema="truetime" />
 
-Spanner guarda las versiones anteriores de cada dato, y con cada una la hora a la que se confirmó. Con eso se puede leer la base de datos entera tal como estaba a las doce, sin coger ningún cerrojo. Para que lo leído tenga sentido, las horas tienen que ir en el mismo orden que las cosas. Si tu transferencia termina y tu hermana saca después el dinero, su retirada tiene que llevar una hora mayor, aunque la haya puesto otra máquina en otro continente.
+Spanner guarda las versiones anteriores de cada dato, y con cada una la hora a la que se confirmó. Con eso se puede leer la base de datos entera tal como estaba a las doce, sin coger ningún cerrojo. Para que lo leído tenga sentido, las horas tienen que ir en el mismo orden que las cosas. Si ingresas dinero en tu cuenta de Madrid, llamas a tu hermana para decírselo y ella saca después de la suya, que está en Bogotá, su retirada tiene que llevar una hora mayor, aunque la haya puesto otra máquina en otro continente.
 
 <Predice id="la-hora-de-cada-una" pregunta="En los centros de datos de Google un reloj se equivoca normalmente en menos de 7 ms. Una máquina confirma una transacción, medio milisegundo después otra confirma la siguiente, y cada una apunta la hora de su reloj. ¿Cuántas veces lleva la segunda una hora menor?" ejemplo="transacciones-distribuidas/relojes" paso="espera">
   <Opcion>Una de cada mil</Opcion>
@@ -222,7 +222,7 @@ Con el intervalo se pueden poner dos reglas. La marca de una transacción es la 
 
 <Salida ejemplo="transacciones-distribuidas/relojes" paso="espera" />
 
-La primera regla sola no mejora nada. Lo que lo arregla es la segunda, la <Define id="espera-de-confirmacion">espera de confirmación</Define>. Quien se entera de que tu transferencia está hecha se entera cuando su marca ya es una hora pasada, así que cualquier cosa que haga después llevará una mayor.
+La primera regla sola no mejora nada. Lo que lo arregla es la segunda, la <Define id="espera-de-confirmacion">espera de confirmación</Define>. Quien se entera de que tu ingreso está hecho se entera cuando su marca ya es una hora pasada, así que cualquier cosa que haga después llevará una mayor.
 
 En la lámina se ve también la hora de verdad, la que ninguna de las dos máquinas sabe. Quítale la espera a Madrid y mira qué marca pone Bogotá. Después prueba a apagar Madrid mientras espera, a que las dos estén a medias a la vez y a que el reloj de Bogotá se equivoque más de lo que dice. Solo en uno de esos tres casos sale mal el orden.
 

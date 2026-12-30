@@ -14,7 +14,7 @@ const piezas: readonly Pieza[] = [
     nombre: 'La hora de verdad',
     categoria: 'ilustracion',
     queEs:
-      'Los milisegundos que han pasado desde que se confirma la transferencia. La ventana está en el de ahora.',
+      'Los milisegundos que han pasado desde que se confirma el ingreso. La ventana está en el de ahora.',
     porQue: 'Ninguna de las dos máquinas la sabe. Solo saben entre qué dos valores está.',
     sinElla: 'Con un reloj que la diera exacta bastaría con apuntarla, y no habría que esperar.',
     cita: RELOJ,
@@ -22,9 +22,9 @@ const piezas: readonly Pieza[] = [
   {
     id: 'primera',
     padre: null,
-    nombre: 'La transferencia',
+    nombre: 'El ingreso',
     categoria: 'ilustracion',
-    queEs: 'La primera transacción, que se confirma en Madrid en el milisegundo 0.',
+    queEs: 'La primera transacción, sobre una cuenta de Madrid. Se confirma allí en el milisegundo 0.',
     porQue: 'Termina antes de que empiece la otra, y su marca tiene que ser menor.',
     cita: REGLAS,
   },
@@ -74,7 +74,7 @@ const piezas: readonly Pieza[] = [
     padre: 'primera',
     nombre: 'Se contesta, en el 8',
     categoria: 'ilustracion',
-    queEs: 'La primera vez que alguien de fuera puede saber que la transferencia está hecha.',
+    queEs: 'La primera vez que alguien de fuera puede saber que el ingreso está hecho.',
     porQue: 'La hora 5 ha pasado ya en todas partes, también en las máquinas que no se han enterado.',
     cita: REGLAS,
   },
@@ -83,7 +83,7 @@ const piezas: readonly Pieza[] = [
     padre: null,
     nombre: 'La llamada',
     categoria: 'ilustracion',
-    queEs: 'Alguien ve en Madrid que la transferencia está hecha, coge el teléfono y lo cuenta en Bogotá.',
+    queEs: 'Alguien ve en Madrid que el ingreso está hecho, coge el teléfono y lo cuenta en Bogotá.',
     porQue: 'Es lo único que une las dos transacciones, y Spanner no la ha visto.',
     cita: REGLAS,
   },
@@ -92,7 +92,8 @@ const piezas: readonly Pieza[] = [
     padre: null,
     nombre: 'La retirada',
     categoria: 'ilustracion',
-    queEs: 'La segunda transacción. Empieza en Bogotá en el milisegundo 9, tras ver la primera.',
+    queEs:
+      'La segunda transacción, sobre otra cuenta. Empieza en Bogotá en el 9, cuando la primera ya ha terminado.',
     porQue: 'Quien la hace sabe que la primera ha terminado. Spanner no.',
     cita: REGLAS,
   },
@@ -125,7 +126,7 @@ const piezas: readonly Pieza[] = [
     ingles: 'snapshot read',
     categoria: 'implementacion',
     queEs: 'Pide las dos cuentas tal como estaban a la hora 10, sin cerrojos.',
-    porQue: 'Ve la transferencia, que es del 5, y no la retirada, que es del 14.',
+    porQue: 'Ve el ingreso, que es del 5, y no la retirada, que es del 14.',
     cita: LECTURA,
   },
 ];
@@ -194,7 +195,7 @@ const lamina: Lamina = {
       tipo: 'alimenta',
       desde: 'primera/marca',
       hacia: 'lectura',
-      explicacion: 'Un 5 es menor que 10, así que la transferencia se ve.',
+      explicacion: 'Un 5 es menor que 10, así que el ingreso se ve.',
     },
     {
       tipo: 'precede',
@@ -250,7 +251,7 @@ const lamina: Lamina = {
           pieza: 'lectura',
           texto: 'Un rato después, alguien pide las dos cuentas tal como estaban a la hora 10.',
         },
-        { pieza: 'primera/marca', texto: 'El 5 cae antes. La transferencia se ve.' },
+        { pieza: 'primera/marca', texto: 'El 5 cae antes. El ingreso se ve.' },
         { pieza: 'segunda/marca', texto: 'El 14 cae después. La retirada no se ve, aunque ya esté hecha.' },
       ],
     },
@@ -296,7 +297,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'primera',
-          texto: 'Se apaga en el 4. La marca está escrita en las copias, y nadie ha recibido respuesta.',
+          texto: 'Se apaga en el 4. La marca ya había llegado a las copias, y nadie ha recibido respuesta.',
         },
         {
           pieza: 'primera/respuesta',
@@ -339,7 +340,7 @@ const lamina: Lamina = {
     },
   ],
   omite: [
-    'Los votos y las copias. Las dos transacciones pasan por la confirmación en dos fases y por Paxos.',
+    'Las copias. Cada transacción se escribe con Paxos en varias máquinas, y aquí solo se ve la que manda.',
     'Lo que tarda la segunda en confirmarse, que también tiene que esperar.',
   ],
   fuentes: [RELOJ, REGLAS, LECTURA],

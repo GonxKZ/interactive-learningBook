@@ -226,7 +226,7 @@ function nombre(una: Orilla, renglones: readonly string[], ancho: number, apagad
   );
 }
 const QUIEN_EN_MADRID = {
-  sigue: ['Madrid', 'transfiere'],
+  sigue: ['Madrid', 'ingresa'],
   apagada: ['Madrid', 'apagada'],
   'en otra copia': ['otra copia', 'contesta'],
 } as const;

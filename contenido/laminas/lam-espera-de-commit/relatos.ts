@@ -14,20 +14,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La ventana rosa señala la hora que es de verdad, en milisegundos contados desde que se confirma la transferencia. Tú la estás viendo, pero las dos máquinas no la ven nunca.',
+          'La ventana rosa señala la hora que es de verdad, en milisegundos contados desde que se confirma tu ingreso. Tú la estás viendo, pero las dos máquinas no la ven nunca.',
         ],
       },
       {
         titulo: 'Cada reloj se va por su lado',
         parrafos: [
-          'Un ordenador lleva dentro uno de cuarzo, que adelanta o atrasa un poco. Google cuenta con que se desvíe hasta 200 microsegundos cada segundo{spanner §3, p. 5}, y en medio minuto son 6 ms.',
-          'Preguntar la hora por la red ayuda, pero no la deja exacta, porque la respuesta tarda en llegar y mientras viaja la hora ya ha cambiado.',
+          'Un ordenador lleva dentro un reloj de cuarzo, que adelanta o atrasa un poco. Google cuenta con que se desvíe hasta 200 microsegundos cada segundo{spanner §3, p. 5}, y en medio minuto son 6 ms.',
+          'Preguntar la hora por la red ayuda, pero no la deja exacta, porque la respuesta tarda en llegar y, mientras viaja, la hora ya ha cambiado.',
         ],
       },
       {
         titulo: 'Con dos máquinas hace falta',
         parrafos: [
-          'Una sola sabe en qué orden ha hecho las cosas, porque las ha hecho ella. Aquí la primera transacción la confirma Madrid y la segunda, Bogotá, y si cada una apunta la hora de su reloj, [la que ha ocurrido después puede quedar delante](caso:sin-esperar).',
+          'Una máquina sola sabe en qué orden ha hecho las cosas, porque las ha hecho ella. Aquí la primera transacción la confirma Madrid y la segunda, Bogotá, y si cada una apunta la hora de su reloj, [la que ha ocurrido después puede quedar delante](caso:sin-esperar).',
           'La hora exacta no se puede tener. Lo que sí se puede saber es [entre qué dos horas está](primera/intervalo), y resulta que con eso basta.',
         ],
       },
@@ -38,21 +38,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Mueves dinero de tu cuenta de Madrid a la de tu hermana, que vive en Bogotá. Hasta que la transacción se confirma se puede echar atrás, y la confirma la máquina de Madrid, en el 0.',
-          'Los saldos nuevos no borran los viejos. Se guardan al lado, con una hora puesta, que es [su marca](primera/marca).',
+          'Ingresas dinero en tu cuenta, que está en Madrid. Tu hermana vive en Bogotá, tiene allí la suya, y habéis quedado en que no saque nada hasta que la avises. Mientras no se confirma, la transacción se puede echar atrás, y la confirma la máquina de Madrid, en el 0.',
+          'El saldo nuevo no borra el viejo. Se guarda al lado, con una hora puesta, que es [su marca](primera/marca).',
         ],
       },
       {
         titulo: 'Lo que tiene que cumplir esa marca',
         parrafos: [
-          'Si una transacción ha terminado antes de que empiece otra, la suya tiene que ser menor.{spanner §4.1.2, p. 7} Vale para cualquier par, aunque cada una se haga en un continente y no toquen ningún dato en común.',
+          'Si una transacción ha terminado antes de que empiece otra, su marca tiene que ser menor.{spanner §4.1.2, p. 7} Con estas dos cuesta más que con otras, porque cada una toca una cuenta distinta y la confirma una máquina de otro continente.',
         ],
       },
       {
         titulo: 'Madrid se apaga a mitad',
         parrafos: [
-          'La decisión y su marca se escriben también en otras máquinas que tienen copia, así que [cuando Madrid se va en el 4](caso:se-apaga-madrid) una de ellas termina lo que faltaba. Antes tiene que asegurarse de que Madrid ya no manda, y eso puede tardar hasta diez segundos.{spanner §4.1.1, p. 6}',
-          'Para entonces el 5 ha pasado de sobra y no hay que esperar. Quien se queda a medias eres tú, que no sabes si la transferencia se ha hecho hasta que vuelvas a preguntar.',
+          'La decisión y su marca se escriben también en otras máquinas, que tienen copia de la cuenta. [Cuando Madrid se apaga en el 4](caso:se-apaga-madrid) ya les han llegado, así que una de ellas termina lo que faltaba. Antes tiene que asegurarse de que Madrid ya no manda, y eso puede tardar hasta diez segundos{spanner §4.1.1, p. 6}, de manera que el 5 ha pasado de sobra y no hay que esperar.',
+          'Si se hubiera apagado antes de que llegaran, el ingreso no estaría hecho, y nadie había dicho que lo estuviera. En los dos casos quien se queda a medias eres tú, que no sabes en qué ha quedado hasta que vuelves a preguntar.',
         ],
       },
     ],
@@ -75,13 +75,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Sin red, el margen no para de crecer',
         parrafos: [
-          'Cada 30 segundos Madrid pregunta a varias máquinas que llevan un receptor GPS o un reloj atómico, y vuelve a bajar a 1. Si no le contesta ninguna sigue subiendo.{spanner §3, p. 6} Al minuto va por 13 ms, y todo lo que se confirme en Madrid tarda más, aunque las marcas siguen saliendo en orden.',
+          'Cada 30 segundos Madrid pregunta a varias máquinas que llevan un receptor GPS o un reloj atómico, y el margen vuelve a bajar a 1. Si no le contesta ninguna sigue subiendo.{spanner §3, p. 6} Al minuto va por 13 ms, y todo lo que se confirme en Madrid tarda más, aunque las marcas siguen saliendo en orden.',
         ],
       },
       {
         titulo: 'Contestar con dos horas',
         parrafos: [
-          'Parece peor que decir una. Pero una sola casi siempre estaría un poco mal y quien la recibe no se enteraría, mientras que con dos lo que se contesta es verdad, y además se ve cuánto falta por saber.',
+          'Un reloj corriente da una sola hora, que casi siempre está un poco mal, y quien la recibe no se entera. Con dos, lo que se contesta es verdad, y además se ve cuánto falta por saber.',
         ],
       },
     ],
@@ -91,7 +91,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es la hora que se guarda con los saldos nuevos. De las dos que le han contestado, Madrid se queda con la más tardía, el 5.',
+          'Es la hora que se guarda con el saldo nuevo. De las dos que le han contestado, Madrid se queda con la más tardía, el 5.',
         ],
       },
       {
@@ -103,7 +103,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una hora que está por llegar',
         parrafos: [
-          'La clavija está en el 5 y la ventana sigue en el 0. Los saldos llevan puesta una hora que todavía no es, y si se enseñaran ahora alguien los vería antes de tiempo, que es lo que evita [la espera](primera/espera). Cuanto menor es el margen, [más cerca del 0 cae la marca](caso:crece-el-margen) y menos rato falta.',
+          '[Al poner la clavija en el 5](caso:el-orden), la ventana sigue en el 0. El saldo lleva puesta una hora que todavía no es, y si se enseñara ahora alguien lo vería antes de tiempo, que es lo que evita [la espera](primera/espera). Cuanto menor es el margen, [más cerca del 0 cae la marca](caso:crece-el-margen) y menos rato falta.',
         ],
       },
       {
@@ -125,13 +125,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué son ocho',
         parrafos: [
-          'La temprana empieza en −3 y tiene que llegar al 5. Son 8 ms, lo mismo que hay entre una mordaza y la otra, y dos veces el margen.{spanner §4.2.1, p. 8} Por eso el canal es siempre igual de largo que el pie de rey, y [se alarga con él](caso:crece-el-margen).',
+          'La hora más temprana empieza en −3 y tiene que llegar al 5. Son 8 ms, lo mismo que hay entre una mordaza y la otra, y dos veces el margen.{spanner §4.2.1, p. 8} Por eso el canal que se va llenando al fondo mide siempre lo que se abren las mordazas, y [se alarga con ellas](caso:crece-el-margen).',
         ],
       },
       {
         titulo: 'Contestar sin esperar',
         parrafos: [
-          'Madrid diría «hecho» [en el 0](caso:sin-esperar) y la retirada empezaría en el 1. Como el reloj de Bogotá va uno atrasado, le contesta que son entre −4 y 4, y se queda con el 4, que es menor que 5. En las cuentas, el dinero sale antes de haber entrado.',
+          'Madrid diría «hecho» [en el 0](caso:sin-esperar) y la retirada empezaría en el 1. Si el reloj de Bogotá fuera uno atrasado, contestaría que son entre −4 y 4, y se quedaría con el 4, que es menor que 5. Yendo uno adelantado le saldría un 6, y las dos quedarían bien puestas de casualidad.',
         ],
       },
       {
@@ -143,7 +143,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Quién nota los ocho milisegundos',
         parrafos: [
-          'El que espera la respuesta casi no los nota, porque a la vez se está escribiendo la decisión en las otras copias y eso suele tardar más.{spanner §4.2.1, p. 8} Las que los notan son las dos cuentas, que siguen cerradas para los demás hasta el final, así que si todas las transferencias tocaran la misma, a 8 ms cada una no se podrían hacer más de 125 por segundo.',
+          'La espera casi no la nota nadie, porque a la vez se está escribiendo la decisión en las otras copias.{spanner §4.2.1, p. 8} A los autores les salían unos 5 ms de espera y unos 9 de escritura{spanner §5.1, p. 9}, así que cuando se ha terminado de escribir ya no queda nada que esperar.',
+          'Se nota cuando la espera es la más larga de las dos. [Con un margen de 5](caso:crece-el-margen) son 10 ms en los que tu cuenta sigue cerrada, y lo que venga detrás a esa misma cuenta tiene que aguardar.',
         ],
       },
     ],
@@ -153,7 +154,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La tarjeta estaba boca abajo y ahora pone «hecho». Hasta aquí no había salido ninguna noticia de Madrid, y tampoco se podían ver los saldos nuevos.{spanner §4.1.2, p. 7}',
+          'La tarjeta estaba boca abajo y ahora pone «hecho». Hasta aquí no había salido ninguna noticia de Madrid, y tampoco se podía ver el saldo nuevo.{spanner §4.1.2, p. 7}',
         ],
       },
       {
@@ -165,7 +166,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Las dos a medias',
         parrafos: [
-          'La retirada podría empezar [cuando esta tarjeta sigue boca abajo](caso:a-la-vez). Entonces puede quedar delante cualquiera, porque nadie ha visto terminar una antes de empezar la otra. Aquí Bogotá saca un 4, y es un orden tan bueno como el contrario.',
+          'Tu hermana podría no esperar a que la llames y sacar lo suyo [cuando esta tarjeta sigue boca abajo](caso:a-la-vez). Entonces puede quedar delante cualquiera, porque nadie ha visto terminar una antes de empezar la otra. Aquí Bogotá saca un 4, y es un orden tan bueno como el contrario.',
         ],
       },
     ],
@@ -175,7 +176,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lees «hecho» en la pantalla, coges el teléfono y se lo cuentas a tu hermana, que va a [sacar el dinero](segunda). [De la primera marca a la segunda](caso:el-orden) no hay nada más que las una.',
+          'Lees «hecho» en la pantalla, coges el teléfono y le dices a tu hermana que ya puede [sacar lo suyo](segunda). [De la primera marca a la segunda](caso:el-orden) no hay nada más que las una.',
         ],
       },
       {
@@ -188,7 +189,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ocho milisegundos y una llamada de un minuto',
         parrafos: [
-          'Con una de verdad nunca se vería el problema, porque para cuando cuelgas ha pasado de sobra lo que se equivocan los relojes. Pero quien llama suele ser otro programa, que lee la respuesta y en menos de un milisegundo ya le está pidiendo la siguiente a otra máquina. En la simulación del capítulo pasa medio, y sin espera la segunda sale delante más de cuatro de cada diez veces.',
+          'Con una persona al teléfono nunca se vería el problema, porque para cuando cuelgas ha pasado de sobra lo que se equivocan los relojes. Pero quien llama suele ser otro programa, que lee la respuesta y en menos de un milisegundo ya le está pidiendo la siguiente a otra máquina. En la simulación del capítulo pasa medio, y sin espera la segunda sale delante más de cuatro de cada diez veces.',
         ],
       },
     ],
@@ -198,13 +199,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Tu hermana saca el dinero, y se lo confirma una máquina de Bogotá en el 9. Ella sabe que [la transferencia](primera) está hecha porque se lo has contado. La máquina no sabe ni que existe.',
+          'Tu hermana saca dinero de su cuenta, y se lo confirma una máquina de Bogotá en el 9. Ella sabe que [tu ingreso](primera) está hecho porque se lo has contado. La máquina no sabe ni que existe, porque tu cuenta la lleva otra.',
         ],
       },
       {
         titulo: 'Con las marcas al revés',
         parrafos: [
-          'Si la retirada llevara un 4 y la transferencia un 5, [que es lo que sale sin esperar](caso:sin-esperar), quien pidiera las cuentas tal como estaban a la hora 4,5 encontraría la primera y no la segunda. Vería una cuenta de la que ha salido dinero que nadie había metido.',
+          'Si la retirada llevara un 4 y el ingreso un 5, [que es lo que sale sin esperar](caso:sin-esperar), quien pidiera las dos cuentas tal como estaban a la hora 4 encontraría la retirada y no el ingreso. Vería un momento que no ha existido, porque ella no sacó nada hasta que tú habías ingresado.',
         ],
       },
       {
@@ -232,8 +233,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cuando el margen es mentira',
         parrafos: [
-          'Todo se apoya en que ningún reloj se equivoque más de lo que dice. [Este va nueve milisegundos atrasado](caso:reloj-estropeado) y sigue diciendo que son cuatro como mucho, así que contesta que entre −4 y 4. La hora buena queda fuera, y la marca sale mal aunque Madrid haya esperado.',
-          'Contra eso, la máquina a la que se le va el reloj más de la cuenta se quita de en medio.{spanner §3, p. 5} Google miró cuántas veces pasa, y es seis veces más corriente que se estropee un procesador.{spanner §5.3, p. 10}',
+          'Todo se apoya en que ningún reloj se equivoque más de lo que dice. Pon aquí [uno que vaya nueve milisegundos atrasado](caso:reloj-estropeado) y siga diciendo que son cuatro como mucho. En el 9 contesta que entre −4 y 4, así que la hora buena queda fuera y la marca sale mal, aunque Madrid haya esperado.',
+          'Contra eso, la máquina a la que se le va el reloj más de la cuenta se quita de en medio{spanner §3, p. 5}, y en las de Google se estropea bastante más a menudo el procesador.{spanner §5.3, p. 10}',
         ],
       },
     ],
@@ -267,7 +268,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Alguien quiere las dos cuentas tal como estaban a la hora 10. De cada una se guardan las versiones de antes, y se le da la última que no pase del 10.',
-          '[Ve la transferencia y no ve la retirada](caso:leer), porque una lleva [un 5](primera/marca) y la otra [un 14](segunda/marca). Cuando lo pide están hechas las dos, y eso no cambia nada.',
+          '[Ve el ingreso y no ve la retirada](caso:leer), porque uno lleva [un 5](primera/marca) y la otra [un 14](segunda/marca). Cuando lo pide ya se han hecho las dos cosas, y eso no cambia nada.',
         ],
       },
       {

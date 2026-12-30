@@ -12,7 +12,7 @@ import { Historia } from './cambios.ts';
 import { compartir } from './compartir.ts';
 import hojaDeEjecucion from './ejecucion.css?inline';
 import { Pelicula } from './movimiento.ts';
-import { hiloHtml, hojaHtml, letreroHtml, sueloHtml } from './pintar.ts';
+import { hiloHtml, hojaHtml, letreroHtml, rotuloDeAdelante, rotuloDeSalida, sueloHtml } from './pintar.ts';
 import { mesasDe, renglonesDeFrase } from './mesas.ts';
 import type { EjecucionPreparada } from './preparar.ts';
 
@@ -95,9 +95,7 @@ const datos = JSON.stringify(
           </div>
         ))}
         <div class="ej-salida" style={`--renglones:${renglonesDeSalida}`} hidden={!escribe}>
-          <p class="ej-salida-rotulo" data-rotulo-de-salida>
-            Todavía no ha escrito nada
-          </p>
+          <p class="ej-salida-rotulo" data-rotulo-de-salida set:text={rotuloDeSalida(false)} />
           <pre class="ej-salida-texto" data-salida></pre>
         </div>
       </div>
@@ -160,9 +158,7 @@ const datos = JSON.stringify(
             />
           </div>
           <button type="button" class="ej-cita" data-adelante hidden>
-            <span class="ej-largo" data-adelante-largo>
-              ejecuta la línea {primera}
-            </span>
+            <span class="ej-largo" data-adelante-largo set:text={rotuloDeAdelante(primera)} />
             <span class="ej-corto">sigue</span>
           </button>
         </div>

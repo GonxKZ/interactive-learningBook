@@ -120,11 +120,19 @@ test('quien vuelve con la dirección a la página del dibujo lo encuentra en mar
   await expect(abierto).toBeAttached();
   const programa = page.locator('.hojas > .paginas > es-ejecucion').first();
   const dibujo = programa.locator('.ej-lamina');
+  const letras = () =>
+    page.locator('es-ejecucion').evaluateAll((todos) => todos.map((uno) => uno.textContent.length));
+  const dormidos = await letras();
   await dibujo.evaluate((lamina) => {
     lamina.id ||= 'el-dibujo';
     location.hash = lamina.id;
   });
   await expect(dibujo).toBeInViewport();
+  await expect(programa).toHaveClass(/con-vida/u);
+  expect(
+    await letras(),
+    'la dirección de una página cuenta letras, y al despertar no cambia ninguna',
+  ).toEqual(dormidos);
   // Al pasar la hoja y volver, la dirección es la de la página, como cuando se llega leyendo.
   await page.keyboard.press('ArrowRight');
   await expect(dibujo).not.toBeInViewport();

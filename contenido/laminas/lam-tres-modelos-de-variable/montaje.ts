@@ -318,8 +318,9 @@ function enC({ c: { q, enP, enQ, m }, mira }: Estado): readonly Solido[] {
       'q-c-cordel',
       'q-c',
       [medio, SUELO + 0.3, Z.q],
-      [medio, SUELO + 0.9, Z.p + FONDO / 2 - PARED / 2],
-      { tendida: apunta, arco: 1.5, radio: 0.13 },
+      // La dirección de una estructura es la de su primer byte, y ahí empieza `x`.
+      [enX(0) - FICHA.ancho / 2 + 0.15, SUELO + 0.9, Z.p + FONDO / 2 - PARED / 2],
+      { tendida: apunta, arco: 0.7, radio: 0.13 },
       { luz: cobre },
     ),
     ...losNumeros('c', X_C, m, { mira }),

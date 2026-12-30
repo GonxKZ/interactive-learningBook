@@ -115,6 +115,15 @@ describe('en C', () => {
     );
     expect(loQuePone('q-c-0', estado)).toBe('');
   });
+
+  it('la flecha llega al primer byte de `p`, que es donde empieza `x`', () => {
+    const estado = alFinal('c-con-un-puntero');
+    const [hilo, equis] = [el('q-c-cordel', estado), el('p-c-0', estado)];
+    if (hilo.forma !== 'hilo' || equis.forma !== 'caja') throw new TypeError('Falta la flecha o el campo');
+    const desdeElPrincipio = hilo.hasta[0] - (equis.en[0] - equis.mide[0] / 2);
+    // Un campo de cuatro bytes, repartido a lo ancho de su ficha.
+    expect(Math.floor((desdeElPrincipio / equis.mide[0]) * 4)).toBe(0);
+  });
 });
 
 describe('en Java', () => {

@@ -86,6 +86,16 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'cabeza',
+      padre: null,
+      nombre: 'La cabeza de la lista',
+      categoria: 'implementacion',
+      queEs: 'La dirección del primer nodo de todos. Va aparte del array, en el propio objeto de la tabla.',
+      porQue:
+        'Todos los nodos forman una sola lista, y de algún sitio hay que partir para recorrerla. Hace además de nodo de delante para la casilla que va la primera.',
+      sinElla: 'El primer nodo no tendría a nadie delante, y meterlo o quitarlo sería un caso aparte.',
+    },
+    {
       id: 'nodo',
       padre: null,
       nombre: 'Un nodo',
@@ -159,10 +169,10 @@ const lamina: Lamina = {
     {
       id: 'abierta/ajena',
       padre: 'abierta',
-      nombre: 'Una clave de otra casilla',
+      nombre: 'Una clave desplazada',
       categoria: 'ilustracion',
-      queEs: 'Llegó antes, o venía desplazada, y ocupa un sitio por el que hay que pasar.',
-      porQue: 'La clave buscada puede estar más allá, porque cuando entró se encontró con esta.',
+      queEs: 'La que encontró ocupada su casilla y se quedó en la primera libre que venía detrás.',
+      porQue: 'En cada casilla solo cabe una clave, y a dos distintas les puede tocar la misma.',
       detalle: [
         'Con la regla de Robin Hood, si está más cerca de su casilla que la buscada, se puede parar.',
       ],
@@ -203,6 +213,19 @@ const lamina: Lamina = {
       hacia: 'nodo',
       explicacion:
         'Al nodo de delante del primero de la casilla. Hasta que no llega esta dirección no se puede pedir el nodo.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'casillas/llena',
+      hacia: 'cabeza',
+      explicacion:
+        'La casilla de la primera clave de la lista lleva aquí, porque no hay ningún nodo delante del suyo.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'cabeza',
+      hacia: 'nodo',
+      explicacion: 'Al primero de la lista. Por aquí se empieza a recorrer la tabla entera.',
     },
     {
       tipo: 'equivale',
@@ -258,49 +281,287 @@ const lamina: Lamina = {
   recorridos: [
     {
       id: 'acierto-con-listas',
-      titulo: 'Encontrar una clave en la tabla con listas',
+      titulo: 'Buscar la 17 con listas',
       pasos: [
-        { pieza: 'eleccion', texto: 'Se divide la clave entre el número de casillas y se toma el resto.' },
-        { pieza: 'casillas/llena', texto: 'Primera lectura, la dirección que hay en esa casilla.' },
+        {
+          pieza: 'eleccion',
+          texto:
+            'Se divide la 17 entre las cinco casillas y se toma el resto, 2. Lo que está en blanco no se ha leído todavía.',
+        },
+        { pieza: 'casillas/llena', texto: 'Primera lectura, la casilla 2. Trae la dirección de un nodo.' },
         {
           pieza: 'nodo/siguiente',
-          texto: 'Segunda lectura. Es el nodo de delante, y de él solo interesa a cuál lleva.',
+          texto:
+            'Segunda lectura, ese nodo. Es el de delante, el de la 24, y de él solo interesa a cuál lleva.',
         },
         {
           pieza: 'nodo/clave',
-          texto: 'Tercera lectura, la clave del primer nodo de la casilla. Se compara.',
+          texto:
+            'Tercera lectura, el primer nodo de la casilla. Se compara su clave, y es la 17. El valor ha venido con ella, el 52.',
         },
-        { pieza: 'nodo/valor', texto: 'Si es la buscada, su valor está detrás.' },
+      ],
+    },
+    {
+      id: 'casilla-vacia-con-listas',
+      titulo: 'Caer en una casilla vacía',
+      pasos: [
+        { pieza: 'eleccion', texto: 'Se busca la 13. Entre cinco deja 3 de resto.' },
+        {
+          pieza: 'casillas/vacia',
+          texto: 'Se lee la casilla 3 y no hay ninguna dirección. La 13 no está, y ha bastado una lectura.',
+        },
+      ],
+    },
+    {
+      id: 'fallo-con-listas',
+      titulo: 'Buscar una clave que no está',
+      pasos: [
+        { pieza: 'eleccion', texto: 'A la 34 le toca la casilla 4.' },
+        {
+          pieza: 'casillas/llena',
+          texto: 'La dirección que hay en ella lleva al nodo de la 30, que va justo delante de los suyos.',
+        },
+        {
+          pieza: 'nodo/siguiente',
+          texto: 'La 30 no se compara, porque es de otra casilla. De su nodo solo se lee a cuál lleva.',
+        },
+        { pieza: 'nodo/clave', texto: 'La 29 es de la casilla 4, y no es la que se busca.' },
+        { pieza: 'nodo/clave', texto: 'Detrás va la 24, de la misma casilla. Tampoco es.' },
+        {
+          pieza: 'nodo/clave',
+          texto:
+            'La siguiente es la 17, que deja 2 de resto. Las de la casilla 4 se han acabado, así que la 34 no está. Han sido cinco lecturas.',
+        },
+      ],
+    },
+    {
+      id: 'cambiar-un-valor',
+      titulo: 'Cambiar un valor',
+      pasos: [
+        { pieza: 'nodo/valor', texto: 'Se ha buscado la 17, y ahí está su valor, el 52.' },
+        {
+          pieza: 'nodo/valor',
+          texto: 'Se escribe el 60 encima. Ni la clave ni ninguna dirección han cambiado.',
+        },
+      ],
+    },
+    {
+      id: 'meter-con-listas',
+      titulo: 'Meter una clave más',
+      pasos: [
+        {
+          pieza: 'casillas/llena',
+          texto:
+            'A la 44 le toca la casilla 4. Se ha buscado en ella, y no estaba. La casilla lleva al nodo de la 30, que va delante de los suyos.',
+        },
+        {
+          pieza: 'nodo/siguiente',
+          texto:
+            'Se pide un nodo para la 44. Como siguiente se le pone el que tenía la 30, que es el de la 29.',
+        },
+        {
+          pieza: 'nodo/siguiente',
+          texto:
+            'Y el de la 30 pasa a llevar al nuevo. Se han escrito dos direcciones, y la casilla sigue como estaba.',
+        },
+      ],
+    },
+    {
+      id: 'estrenar-una-casilla',
+      titulo: 'Estrenar una casilla',
+      pasos: [
+        {
+          pieza: 'casillas/vacia',
+          texto:
+            'A la 13 le toca la casilla 3, que está vacía. No hay ningún nodo suyo junto al que ponerse.',
+        },
+        {
+          pieza: 'nodo',
+          texto:
+            'Se pide un nodo, con un cero de valor. Va a ser el primero de toda la lista, así que se le pone como siguiente el de la 30.',
+        },
+        {
+          pieza: 'casillas/llena',
+          texto:
+            'Quedan tres direcciones por escribir. La cabeza lleva ahora a la 13 y la casilla 3, a la cabeza. Y la 0, que llevaba a la cabeza, pasa a llevar al nodo de la 13, el que tiene delante la 30.',
+        },
+      ],
+    },
+    {
+      id: 'quitar-con-listas',
+      titulo: 'Quitar una clave de la lista',
+      pasos: [
+        {
+          pieza: 'nodo/clave',
+          texto:
+            'La 30 es de la casilla 0, y está sola en ella. La que viene detrás, la 29, ya es de la casilla 4.',
+        },
+        {
+          pieza: 'casillas/llena',
+          texto:
+            'La casilla 0 se vacía. Y la 4, que llevaba al nodo de la 30, pasa a llevar a la cabeza, que es lo que habrá delante de los suyos.',
+        },
+        {
+          pieza: 'cabeza',
+          texto:
+            'La cabeza se cambia para que lleve a la 29. Al nodo de la 30 ya no llega ninguna dirección, y se libera.',
+        },
+      ],
+    },
+    {
+      id: 'crecer-con-listas',
+      titulo: 'Crecer sin mover los nodos',
+      pasos: [
+        { pieza: 'casillas', texto: 'Cinco casillas para cuatro claves. Se le piden once.' },
+        { pieza: 'casillas', texto: 'Se reserva otro array, con las once vacías.' },
+        {
+          pieza: 'eleccion',
+          texto:
+            'Hay que volver a dividir todas las claves, ahora entre once. La 17, que estaba en la casilla 2, va a la 6.',
+        },
+        {
+          pieza: 'nodo',
+          texto:
+            'Se escriben las direcciones en el array nuevo, y el de antes se libera. Los cuatro nodos siguen donde estaban, pero cada uno lleva ahora a otro, y la lista va al revés.',
+        },
+      ],
+    },
+    {
+      id: 'acierto-en-la-abierta',
+      titulo: 'Buscar la 24 en la abierta',
+      pasos: [
+        {
+          pieza: 'eleccion',
+          texto: 'A la 24 le toca la casilla 1, igual que a la 17. En blanco, lo que no se ha leído.',
+        },
+        {
+          pieza: 'abierta/suya',
+          texto:
+            'Se pide la casilla 1 y llega su línea entera, con las cuatro primeras. En la 1 está la 17, que no es.',
+        },
+        {
+          pieza: 'abierta/ajena',
+          texto:
+            'Se pasa a la de al lado, que ya había llegado. Ahí está la 24, con su valor. La otra línea se ha quedado sin pedir.',
+        },
       ],
     },
     {
       id: 'fallo-en-la-abierta',
-      titulo: 'Saber que una clave no está en la tabla abierta',
+      titulo: 'Parar en una vacía',
       pasos: [
-        { pieza: 'eleccion', texto: 'Se multiplica la clave y se toman los bits de arriba.' },
-        { pieza: 'abierta/suya', texto: 'La casilla está ocupada por otra clave. Hay que seguir.' },
+        {
+          pieza: 'eleccion',
+          texto: 'Se busca la 10. Se multiplica y se toman los tres bits de arriba. Le toca la casilla 1.',
+        },
+        { pieza: 'abierta/suya', texto: 'Llega la primera línea. La casilla 1 la tiene ocupada la 17.' },
+        { pieza: 'abierta/ajena', texto: 'La 24, en la 2, tampoco es.' },
+        {
+          pieza: 'abierta/vacia',
+          texto: 'La 3 está vacía. Si la 10 estuviera, estaría aquí o antes. Ha bastado una línea.',
+        },
+      ],
+    },
+    {
+      id: 'juntar-dos-tramos',
+      titulo: 'Juntar dos tramos',
+      pasos: [
+        {
+          pieza: 'abierta/vacia',
+          texto: 'La 10 quiere la casilla 1. Están ocupadas la 1 y la 2, y le queda la 3.',
+        },
         {
           pieza: 'abierta/ajena',
-          texto: 'La de al lado tampoco es. Ha llegado con la misma línea que la primera.',
+          texto:
+            'Entra en ella. La 3 separaba dos tramos ocupados, y ahora forman uno solo, de la casilla 1 a la 4.',
         },
-        { pieza: 'abierta/vacia', texto: 'Una vacía. Si la clave estuviera, estaría aquí o antes.' },
+        {
+          pieza: 'abierta/vacia',
+          texto:
+            'La 35 también quiere la 1. Para saber que no está hay que mirar cinco casillas, y las dos últimas son de otra línea. Sin la 10 habrían bastado tres.',
+        },
+      ],
+    },
+    {
+      id: 'llenar-la-abierta',
+      titulo: 'Llenar la abierta',
+      pasos: [
+        {
+          pieza: 'abierta/suya',
+          texto:
+            'Han entrado también la 10, la 35 y la 11, y solo queda libre la casilla 0. Llega la 18. Le toca la 7, que es la última, y ya la tiene la 11.',
+        },
+        {
+          pieza: 'abierta/ajena',
+          texto: 'Detrás de la última va la primera. La 18 se queda en la 0, y ya no hay ninguna vacía.',
+        },
+        {
+          pieza: 'abierta/suya',
+          texto:
+            'Se busca la 42, que no está. Se miran las ocho casillas, se vuelve a la 1, y no ha aparecido nada que diga que hay que parar.',
+        },
+      ],
+    },
+    {
+      id: 'vaciar-sin-mas',
+      titulo: 'Vaciar una casilla y perder otra clave',
+      pasos: [
+        {
+          pieza: 'abierta/suya',
+          texto: 'La 17 está en su casilla. Para quitarla se vacía, y no se toca nada más.',
+        },
+        {
+          pieza: 'abierta/vacia',
+          texto:
+            'Alguien busca la 24. Le toca la casilla 1, que está vacía, y la búsqueda acaba ahí. La 24 está en la de al lado, y ya no la encuentra nadie.',
+        },
+        {
+          pieza: 'abierta/suya',
+          texto:
+            'Como parece que no está, se vuelve a meter, y entra en la 1. Ahora hay dos veces la 24, y cada una tiene un valor distinto.',
+        },
+      ],
+    },
+    {
+      id: 'dejar-una-lapida',
+      titulo: 'Dejar una lápida',
+      pasos: [
+        {
+          pieza: 'abierta/suya',
+          texto: 'Al sacar la 17 se deja una marca en su casilla, que dice que ahí hubo algo.',
+        },
+        {
+          pieza: 'abierta/ajena',
+          texto:
+            'Quien busca la 24 pasa por encima de la marca, como si la casilla estuviera ocupada, y la encuentra.',
+        },
+        {
+          pieza: 'abierta/vacia',
+          texto:
+            'Llega la 10, que también quiere la 1. Antes de meterla se busca, y hay que seguir hasta una vacía para saber que no está.',
+        },
+        { pieza: 'abierta/suya', texto: 'La 10 se queda con el sitio de la marca.' },
       ],
     },
     {
       id: 'borrar-en-la-abierta',
-      titulo: 'Quitar una clave de la tabla abierta',
+      titulo: 'Cerrar el hueco',
       pasos: [
-        { pieza: 'abierta/suya', texto: 'Se encuentra la clave. Vaciar su casilla sin más sería un error.' },
+        { pieza: 'abierta/suya', texto: 'Se quiere quitar la 17, que está en su casilla.' },
         {
           pieza: 'abierta/ajena',
           texto:
-            'Detrás hay claves que pasaron por aquí al entrar. Si se encuentran un hueco antes de llegar a su sitio, se darán por perdidas.',
+            'Al sacarla queda un hueco, y se mira la de detrás. La 24 pasó por esa casilla al entrar, así que puede volver a ella.',
         },
         {
           pieza: 'abierta/linea',
-          texto: 'O se deja una lápida, o se corren hacia atrás las que lo necesiten, que están al lado.',
+          texto:
+            'Se corre a la casilla 1. El hueco queda en la 2, y detrás ya hay una vacía. No hay que mover nada más.',
         },
-        { pieza: 'abierta/vacia', texto: 'El hueco acaba quedando delante de otra casilla vacía.' },
+        {
+          pieza: 'abierta/suya',
+          texto: 'La tabla está como si la 17 no hubiera entrado nunca, y la 24 se encuentra a la primera.',
+        },
       ],
     },
   ],

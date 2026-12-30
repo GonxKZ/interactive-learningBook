@@ -165,59 +165,10 @@ pila: Reglas abiertas = 6
     regla-7: Regla `expresion` = desde `2`
       Está leyendo una expresión. Es la que trabaja ahora.
       [fuerza mínima: 51]
-ficha-0: Ficha 1 = `fn`
-  Ya está leída.
-ficha-1: Ficha 2 = `f`
-  Ya está leída.
-ficha-2: Ficha 3 = `(`
-  Ya está leída.
-ficha-3: Ficha 4 = `a`
-  Ya está leída.
-ficha-4: Ficha 5 = `:`
-  Ya está leída.
-ficha-5: Ficha 6 = `Ent`
-  Ya está leída.
-  transforma -> nodo-1: La hoja del árbol que sale de ella.
-ficha-6: Ficha 7 = `)`
-  Ya está leída.
-ficha-7: Ficha 8 = `{`
-  Ya está leída.
-ficha-8: Ficha 9 = `si`
-  Ya está leída.
-ficha-9: Ficha 10 = `a`
-  Ya está leída.
-  transforma -> nodo-3: La hoja del árbol que sale de ella.
-ficha-10: Ficha 11 = `<`
-  Ya está leída.
-ficha-11: Ficha 12 = `2`
-  Ya está leída.
-  transforma -> nodo-4: La hoja del árbol que sale de ella.
 ficha-12: Ficha 13 = `*`
   Es la que está mirando.
   [fuerza: 70]
   [hacen falta: 51]
-ficha-13: Ficha 14 = `3`
-  Queda por leer.
-ficha-14: Ficha 15 = `{`
-  Queda por leer.
-ficha-15: Ficha 16 = `}`
-  Queda por leer.
-ficha-16: Ficha 17 = `b`
-  Queda por leer.
-ficha-17: Ficha 18 = `(`
-  Queda por leer.
-ficha-18: Ficha 19 = `;`
-  Queda por leer.
-ficha-19: Ficha 20 = `c`
-  Queda por leer.
-ficha-20: Ficha 21 = `=`
-  Queda por leer.
-ficha-21: Ficha 22 = `1`
-  Queda por leer.
-ficha-22: Ficha 23 = `}`
-  Queda por leer.
-ficha-23: Ficha 24 = el final del programa
-  Queda por leer.
 nodo-2: Parámetro = `a`
   Todavía no cuelga de ningún otro nodo.
   [empieza en: línea 1, columna 6]
@@ -234,59 +185,6 @@ nodo-4: Entero = `2`
 --- Al final
 pila: Reglas abiertas = 0
   Cada regla de la gramática es una función del analizador. Las que están abiertas forman su pila de llamadas.
-ficha-0: Ficha 1 = `fn`
-  Ya está leída.
-ficha-1: Ficha 2 = `f`
-  Ya está leída.
-ficha-2: Ficha 3 = `(`
-  Ya está leída.
-ficha-3: Ficha 4 = `a`
-  Ya está leída.
-ficha-4: Ficha 5 = `:`
-  Ya está leída.
-ficha-5: Ficha 6 = `Ent`
-  Ya está leída.
-  transforma -> nodo-1: La hoja del árbol que sale de ella.
-ficha-6: Ficha 7 = `)`
-  Ya está leída.
-ficha-7: Ficha 8 = `{`
-  Ya está leída.
-ficha-8: Ficha 9 = `si`
-  Ya está leída.
-ficha-9: Ficha 10 = `a`
-  Ya está leída.
-  transforma -> nodo-3: La hoja del árbol que sale de ella.
-ficha-10: Ficha 11 = `<`
-  Ya está leída.
-ficha-11: Ficha 12 = `2`
-  Ya está leída.
-  transforma -> nodo-4: La hoja del árbol que sale de ella.
-ficha-12: Ficha 13 = `*`
-  Ya está leída.
-ficha-13: Ficha 14 = `3`
-  Ya está leída.
-  transforma -> nodo-5: La hoja del árbol que sale de ella.
-ficha-14: Ficha 15 = `{`
-  Ya está leída.
-  transforma -> nodo-8: La hoja del árbol que sale de ella.
-ficha-15: Ficha 16 = `}`
-  Ya está leída.
-ficha-16: Ficha 17 = `b`
-  Ya está leída.
-  transforma -> nodo-10: La hoja del árbol que sale de ella.
-ficha-17: Ficha 18 = `(`
-  Ya está leída.
-ficha-18: Ficha 19 = `;`
-  Ya está leída.
-ficha-19: Ficha 20 = `c`
-  Ya está leída.
-ficha-20: Ficha 21 = `=`
-  Ya está leída.
-ficha-21: Ficha 22 = `1`
-  Ya está leída.
-  transforma -> nodo-11: La hoja del árbol que sale de ella.
-ficha-22: Ficha 23 = `}`
-  Ya está leída.
 ficha-23: Ficha 24 = el final del programa
   Es la que está mirando.
 nodo-10: Nombre = `b`

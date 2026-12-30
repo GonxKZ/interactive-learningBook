@@ -57,7 +57,7 @@ El sitio de los nombres no se escribe. Lo busca `#dominio/libro/llamadas.ts`, en
 
 ## Los relatos
 
-Se escriben a mano, uno por pieza, también para las que no se dibujan (con `seVeEn` se dice cuál se mira mientras). Hay cuatro marcas:
+Se escriben a mano, uno por pieza, también para las que no se dibujan (con `seVeEn` se dice cuál se mira mientras). Hay seis marcas:
 
 | Se escribe | Qué hace |
 |---|---|
@@ -65,16 +65,38 @@ Se escriben a mano, uno por pieza, también para las que no se dibujan (con `seV
 | `[sale en 13,75 ns](caso:leer-de-la-fila-abierta)` | Hace ocurrir un caso |
 | `{rowhammer §2.1, p. 2}` | Cita de dónde sale lo que se acaba de decir |
 | `*wordline*` | Una palabra en inglés |
+| `` `free(p)` `` | Lo que se escribe tal cual, como el código |
+| `‹está dentro de›` | Qué es para esta pieza la que se acaba de nombrar. La pone el programa cuando compone un relato con los datos, y a mano no hace falta |
 
 Un relato está completo cuando contesta a cinco preguntas: qué es, de qué está hecha, qué la pone en marcha y qué provoca, qué puede ocurrirle en cada situación y qué pasaría si faltara. Todas las cifras llevan su cita o se pueden rehacer con las que la llevan.
 
 No compongas frases con los datos de la ficha («Contiene a», «Depende de»). Se nota, y no explica nada.
+
+`pruebas/laminas/relatos.prueba.ts` mira que no falte ninguna pieza, que los enlaces lleven a donde dicen, que a todos los casos se llegue desde alguna y que las citas sean de obras de la lámina. Las que todavía no tienen relatos están en su lista, `SIN_CONTAR`. Al escribir los de una se quita su renglón. En la misma prueba, `SIN_OCURRIR` lleva los pasos de láminas ya contadas en los que aún no pasa nada. Las dos listas solo pueden menguar.
 
 ## Los casos
 
 `casos.ts` tiene una función, `estadoEn(caso, avance)`, que devuelve cómo está todo en un punto: `2` es el tercer paso, y `2,5`, a mitad del siguiente. Los estados salen de una fuente. Si algo se dibuja exagerado para que se vea, el texto del paso lo dice.
 
 Los pasos se cuentan en `lamina.ts`, en `recorridos`. Tiene que haber una parada por paso, y una prueba lo comprueba.
+
+En cada paso tiene que ocurrir algo, como que se mueva una pieza, cambie un número o se vacíe una casilla. Encender la que se nombra ayuda a encontrarla, pero no cuenta, porque el dibujo sigue diciendo lo mismo que antes. Si un paso solo puede mirar, `montaje.ts` explica por qué en `SIN_CAMBIO`, con el caso y el número del paso:
+
+```ts
+export const SIN_CAMBIO: SinCambio = {
+  'leer/3': 'La orden viaja por los cables de la placa, que no están en el dibujo.',
+};
+```
+
+Hay piezas en las que la luz es el dato, como los transistores de una celda de SRAM, que encendidos conducen. En esas encenderse sí cuenta, y `montaje.ts` lo dice en `LA_LUZ_ES`, una a una:
+
+```ts
+export const LA_LUZ_ES: LaLuzEs = {
+  transistor: 'Encendido, deja pasar la corriente.',
+};
+```
+
+Un programa no puede saber si el motivo es bueno. Por eso las dos tablas se escriben también en `pruebas/laminas/contrato.prueba.ts`, donde se ven todas juntas al revisar.
 
 ## Qué hay que mirar antes de darla por buena
 

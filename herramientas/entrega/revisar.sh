@@ -52,6 +52,12 @@ else
     prueba src/ui/anatomia/disecciones.prueba.ts pruebas/editorial/tablas.prueba.ts -t "($piezas)"
   laminas=$(de '^contenido/laminas/([^/]+)/.*' | une)
   [ -z "$laminas" ] || pasa 'las láminas' prueba pruebas/laminas -t "($laminas|calla un recorrido)"
+  # Y enteras, las pruebas que cambian y las propias de esas láminas, que no llevan su nombre en el título.
+  mapfile -t propias < <({
+    printf '%s\n' "${cambian[@]}" | grep -E '\.prueba\.tsx?$'
+    de '^contenido/laminas/([^/]+)/.*' | sed -E 'p; s/^lam-//' | sed 's#.*#pruebas/laminas/&.prueba.ts#' | xargs -r ls -d 2>/dev/null
+  } | sort -u)
+  [ "${#propias[@]}" = 0 ] || pasa 'las pruebas que cambian' prueba "${propias[@]}"
   ejecuciones=$(de '^ejemplos/(.+)/ejecucion\.json$' | une)
   [ -z "$ejecuciones" ] || pasa 'los programas paso a paso' \
     prueba src/ui/evidencia/ejecucion/libro.prueba.ts -t "($ejecuciones) "

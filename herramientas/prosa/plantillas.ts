@@ -5,13 +5,14 @@
  */
 import type { Pieza } from '#dominio/prosa/documento.ts';
 import type ts from 'typescript';
-import { alinear } from './alinear.ts';
-import { piezasDeMarcado } from './piezas.ts';
+import { sitiosDe } from './alinear.ts';
+import { enSuSitio, piezasDeMarcado } from './piezas.ts';
 
 /** El carácter que Unicode reserva para «aquí va otra cosa». Nadie lo escribe en un texto. */
 const HUECO = '\uFFFC';
+const ENTRE_HUECOS = /(\uFFFC)/u;
 /** Cómo se cita un hueco en un aviso. */
-const HUECO_CITADO = '${…}';
+export const HUECO_CITADO = '${…}';
 
 interface Colocado {
   readonly texto: string;
@@ -24,10 +25,8 @@ function seguido(plantilla: ts.TemplateExpression, fuente: string, desde: number
   let texto = '';
   const sitios: number[] = [];
   const parte = (nodo: ts.TemplateLiteralLikeNode): void => {
-    for (const tramo of alinear(nodo.text, fuente, desde + nodo.getStart() + 1)) {
-      texto += tramo.texto;
-      for (let indice = 0; indice < tramo.texto.length; indice += 1) sitios.push(tramo.inicio + indice);
-    }
+    texto += nodo.text;
+    sitios.push(...sitiosDe(nodo.text, fuente, desde + nodo.getStart() + 1));
   };
   parte(plantilla.head);
   for (const { expression, literal } of plantilla.templateSpans) {
@@ -38,24 +37,23 @@ function seguido(plantilla: ts.TemplateExpression, fuente: string, desde: number
   return { texto, sitios };
 }
 
-/** Las piezas de una plantilla, con su marcado, colocadas en el archivo. */
-export function piezasDePlantilla(plantilla: ts.TemplateExpression, fuente: string, desde: number): Pieza[] {
+/** Las piezas de una plantilla, con sus marcas, colocadas en el archivo. */
+export function piezasDePlantilla(
+  plantilla: ts.TemplateExpression,
+  fuente: string,
+  desde: number,
+  partir = piezasDeMarcado,
+): Pieza[] {
   const { texto, sitios } = seguido(plantilla, fuente, desde);
-  // El marcado se lee sobre el texto seguido: un código puede abrirse antes de un hueco y cerrarse después.
-  return piezasDeMarcado(texto, texto, 0).flatMap((pieza) => {
-    const trozos: Pieza[] = [];
-    for (const [indice, caracter] of pieza.texto.split('').entries()) {
-      const inicio = sitios[pieza.inicio + indice] ?? 0;
-      const ultimo = trozos.at(-1);
-      if (caracter === HUECO) trozos.push({ ...pieza, clase: 'codigo', texto: HUECO_CITADO, inicio });
-      else if (
-        ultimo !== undefined &&
-        ultimo.texto !== HUECO_CITADO &&
-        ultimo.inicio + ultimo.texto.length === inicio
-      )
-        trozos[trozos.length - 1] = { ...ultimo, texto: ultimo.texto + caracter };
-      else trozos.push({ ...pieza, texto: caracter, inicio });
-    }
-    return trozos;
+  // Las marcas se leen sobre el texto seguido: un código puede abrirse antes de un hueco y cerrarse después.
+  return partir(texto, texto, 0).flatMap((pieza) => {
+    let siguiente = pieza.inicio;
+    return pieza.texto.split(ENTRE_HUECOS).flatMap((trozo): Pieza[] => {
+      const suyos = sitios.slice(siguiente, siguiente + trozo.length);
+      siguiente += trozo.length;
+      return trozo === HUECO
+        ? suyos.map((inicio) => ({ ...pieza, clase: 'codigo', texto: HUECO_CITADO, inicio }))
+        : enSuSitio({ ...pieza, texto: trozo }, suyos);
+    });
   });
 }

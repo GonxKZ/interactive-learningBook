@@ -1,7 +1,7 @@
 /** Un programa entero: se lee, se baja y se comprueba, o se dice por qué la mesa no lo entiende. */
 import { bajarFuncion } from './bajar.ts';
 import { comprobarCuerpo } from './comprobar.ts';
-import type { Codigo, Comprobacion, Reglas } from './comprobar.ts';
+import type { Codigo, Comprobacion, Cuenta } from './comprobar.ts';
 import { declarar } from './firmas.ts';
 import type { ErrorDeDeclaracion } from './firmas.ts';
 import { leerPrograma } from './leer.ts';
@@ -29,14 +29,14 @@ export const erroresDe = ({
   readonly linea: number;
 }[] => [...deDeclaraciones, ...funciones.flatMap(({ comprobacion }) => comprobacion.errores)];
 
-export function comprobarPrograma(codigo: string, reglas: Reglas = 'usos'): Veredicto | NoSeEntiende {
+export function comprobarPrograma(codigo: string, cuenta: Cuenta = 'usos'): Veredicto | NoSeEntiende {
   const programa = leerPrograma(codigo);
   if ('porque' in programa) return programa;
   try {
     const declaraciones = declarar(programa);
     const funciones = programa.funciones.flatMap((funcion) => {
       const cuerpo = bajarFuncion(funcion, declaraciones);
-      return cuerpo.estropeado ? [] : [{ cuerpo, comprobacion: comprobarCuerpo(cuerpo, reglas) }];
+      return cuerpo.estropeado ? [] : [{ cuerpo, comprobacion: comprobarCuerpo(cuerpo, cuenta) }];
     });
     return { funciones, deDeclaraciones: declaraciones.errores };
   } catch (error) {

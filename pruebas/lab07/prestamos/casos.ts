@@ -195,9 +195,66 @@ const ENTEROS = [
 const repartir = (cuerpo: string): string =>
   cuerpo.replaceAll('; ', ';\n').replaceAll(/\{ (?=[a-z*]+(?: |\(|\.|;))/gu, '{\n');
 
+/** Los de `lifetimes.mdx`, y lo que se puede hacer con un `&str`, con un `if` que da un valor y con `'b: 'a`. */
+const LA_LARGA =
+  "fn la_larga<'a>(a: &'a str, b: &'a str) -> &'a str {\n if a.len() >= b.len() { a } else { b }\n}\n";
+const FUERA = `fn main() {
+ let una = String::from("cinco");
+ let mejor;
+ {
+ let otra = String::from("seis");
+ mejor = la_larga(&una, &otra);
+ }
+ println!("{mejor}");
+}`;
+const TEXTOS = [
+  LA_LARGA + FUERA,
+  LA_LARGA + FUERA.replace(' }\n println!("{mejor}");', ' println!("{mejor}");\n }'),
+  LA_LARGA.replaceAll(": &'a str, b: &'a str", ": &'a str, b: &str").replace('{ b }', '{ a }') + FUERA,
+  LA_LARGA.replace("-> &'a str", '-> String')
+    .replace('{ a }', '{ a.to_string() }')
+    .replace('{ b }', '{ b.to_string() }') + FUERA,
+  LA_LARGA.replace("<'a>", "<'a, 'b: 'a>").replace("b: &'a", "b: &'b") + FUERA,
+  LA_LARGA.replace("<'a>", "<'a, 'b>").replace("b: &'a", "b: &'b") + FUERA,
+  LA_LARGA.replace("<'a>", '').replaceAll("&'a", '&') + FUERA,
+  "fn f<'a, 'b: 'a>(a: &'a str, b: &'b str) -> &'a str { b }",
+  "fn f<'a, 'b: 'a, 'c: 'b>(a: &'a str, b: &'b str, c: &'c str) -> &'a str { c }",
+  "fn f<'a, 'b, 'c: 'a + 'b>(a: &'a str, b: &'b str, c: &'c str) -> &'b str { c }",
+  "fn f<'a, 'b, 'c: 'a>(a: &'a str, b: &'b str, c: &'c str) -> &'b str { c }",
+  "fn f<'a: 'static>(a: &'a str) -> &'static str { a }",
+  "fn f<'a: 'static>(a: &'a str) {}\nfn g(b: &str) { f(b); }",
+  "fn f<'a: 'static>(a: &'a String) {}\nfn main() { let s = String::new(); f(&s); }",
+  "fn f<'a, 'b: 'a>(a: &'a mut &'a str, b: &'b str) { *a = b; }",
+  "fn f<'a, 'b: 'c>(a: &'a str, b: &'b str) {}",
+  "fn f<'a>(x: &'a str) -> &'static str { x }",
+  'fn f() -> &\'static str { "hola" }',
+  'fn f(n: usize) -> &\'static str { if n > 1 { "varias" } else if n == 1 { "una" } else { "ninguna" } }',
+  'fn f(s: &str) -> usize { if s.is_empty() { 0 } else { s.len() } }',
+  'fn f(s: &str) -> String { let mut n = s.to_string(); n.push_str(s); n }',
+  'fn f() -> &str { "hola" }',
+  'fn f(s: String) -> &str { &s }',
+  "fn f<'a>(v: &'a mut Vec<i32>) -> &'a mut i32 {\n if v.len() > 0 { &mut v[0] } else {\n v.push(1);\n &mut v[0] }\n}",
+  "fn f<'a>(v: &'a mut Vec<i32>) -> &'a mut i32 {\n let r = &mut v[0];\n if *r > 0 { r } else {\n v.push(1);\n &mut v[0] }\n}",
+  'fn f(n: i32) -> String { let s = String::from("a"); if n > 1 { s } else { drop(s); s } }',
+  'fn main() { let s = "hola"; println!("{s} {} {s}", s.len()); }',
+  'fn main() { let s: &str = &String::from("a"); println!("{s}"); }',
+  'fn main() {\n let s: &str;\n {\n let t = String::from("a");\n s = &t;\n }\n println!("{s}");\n}',
+  'fn main() {\n let mut s = String::from("a");\n let r: &str = &s;\n s.push_str("b");\n println!("{r}");\n}',
+  'fn main() {\n let mut s = String::from("a");\n let r = "b";\n s.push_str(r);\n println!("{s}");\n}',
+  'fn main() {\n let mut s = String::from("a");\n s.push_str(&s);\n}',
+  'fn main() {\n let mut s = String::from("a");\n let t = s.to_string();\n s.push_str(&t);\n drop(t);\n println!("{t}");\n}',
+  'fn main() {\n let mut v: Vec<&str> = Vec::new();\n {\n let s = String::from("a");\n v.push(&s);\n }\n println!("{}", v.len());\n}',
+  'fn main() {\n let v = vec!["a", "b"];\n let w = v.clone();\n println!("{} {}", v[0], w[1]);\n}',
+  'struct T<\'a> { t: &\'a str }\nfn main() {\n let t;\n {\n let s = String::from("a");\n t = T { t: &s };\n }\n println!("{}", t.t);\n}',
+  'struct T<\'a> { t: &\'a str }\nfn main() {\n let mut t = T { t: "a" };\n let s = String::from("b");\n t.t = &s;\n drop(s);\n println!("{}", t.t);\n}',
+  'fn f(s: &str) {}\nfn main() {\n let s = String::from("a");\n f(&s);\n f("b");\n let r = &s;\n f(r);\n let t = s;\n f(r);\n}',
+  'fn main() {\n let a = String::from("a");\n let b = a;\n println!("{b} {a}");\n}',
+];
+
 export const CASOS: readonly string[] = [
   ...EN_MAIN.map((cuerpo) => `${DECLARACIONES}fn main() {\n${repartir(cuerpo)}\n}`),
   ...ENTEROS,
+  ...TEXTOS,
 ];
 
 /** Lo que `rustc` rechaza sin llegar a mirar los préstamos. La mesa tiene que decir que tampoco compila. */
@@ -252,4 +309,11 @@ export const NEGADOS: readonly string[] = [
   'fn main(x: i32) {}',
   'fn main() -> i32 { 3 }',
   "fn main<'a>() {}",
+  'fn f(s: str) {}',
+  'fn f() { let s: str = "a"; }',
+  "fn f<'a>(s: &'a str) -> &'a str { if s.is_empty() { s } }",
+  'fn f(n: i32) -> i32 { if n > 1 { n } else { } }',
+  'fn f(n: i32) { if n > 1 { n } else { n } n; }',
+
+  'fn main() { println!("{s}"); }',
 ];

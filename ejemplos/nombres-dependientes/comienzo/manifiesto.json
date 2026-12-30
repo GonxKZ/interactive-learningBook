@@ -1,0 +1,72 @@
+{
+  "id": "nombres-dependientes/comienzo",
+  "titulo": "Dónde mira `std::ranges::begin`",
+  "determinista": true,
+  "archivos": [
+    "comienzo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comienzo",
+      "titulo": "Compilarlo y ejecutarlo con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra comienzo.cpp -o comienzo && ./comienzo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8\n7\n1"
+        }
+      }
+    },
+    {
+      "id": "comienzo-clang",
+      "titulo": "Compilarlo y ejecutarlo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra comienzo.cpp -o comienzo && ./comienzo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8\n7\n1"
+        }
+      }
+    },
+    {
+      "id": "temporal",
+      "titulo": "Con un vector recién hecho, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DTEMPORAL -c comienzo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for call to ‘(const std::ranges::__access::_Begin) (std::vector<int"
+      }
+    },
+    {
+      "id": "temporal-clang",
+      "titulo": "Con un vector recién hecho, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DTEMPORAL -c comienzo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to object of type 'const ranges::__access::_Begin'"
+      }
+    },
+    {
+      "id": "la-de-siempre",
+      "titulo": "Con `std::begin` y un vector recién hecho, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLA_DE_SIEMPRE comienzo.cpp -o comienzo && ./comienzo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8\n7\n1"
+        }
+      }
+    },
+    {
+      "id": "la-de-siempre-clang",
+      "titulo": "Con `std::begin` y un vector recién hecho, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLA_DE_SIEMPRE comienzo.cpp -o comienzo && ./comienzo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8\n7\n1"
+        }
+      }
+    }
+  ]
+}

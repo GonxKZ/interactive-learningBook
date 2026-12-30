@@ -23,14 +23,24 @@ const tipos: fc.Arbitrary<Tipo> = fc.letrec<{ readonly uno: Tipo }>((atar) => ({
   ),
 })).uno;
 
-test.prop([tipos])('se enseñan tantos valores como dice la cuenta, y todos distintos', (tipo) => {
-  fc.pre(cuantos(tipo) <= 256n);
-  const todos = valores(tipo);
-  expect(BigInt(todos.length)).toBe(cuantos(tipo));
-  expect(new Set(todos).size).toBe(todos.length);
-  const enLaFigura = figuraDe(tipo)?.filas.flatMap((fila) => fila.valores) ?? [];
-  expect(enLaFigura.toSorted()).toEqual(todos.toSorted());
-});
+const fallo: Tipo = { clase: 'suelto', nombre: 'Fallo' };
+/** Una suma dentro de otra, con un «el 2.º» en cada una. */
+const dosSumas: Tipo = {
+  clase: 'suma',
+  partes: [{ clase: 'suma', partes: [fallo, fallo] }, { clase: 'opcional', de: fallo }, fallo],
+};
+
+test.prop([tipos], { examples: [[dosSumas]] })(
+  'se enseñan tantos valores como dice la cuenta, y todos distintos',
+  (tipo) => {
+    fc.pre(cuantos(tipo) <= 256n);
+    const todos = valores(tipo);
+    expect(BigInt(todos.length)).toBe(cuantos(tipo));
+    expect(new Set(todos).size).toBe(todos.length);
+    const enLaFigura = figuraDe(tipo)?.filas.flatMap((fila) => fila.valores) ?? [];
+    expect(enLaFigura.toSorted()).toEqual(todos.toSorted());
+  },
+);
 
 test.prop([tipos])('lo que se escribe se vuelve a leer igual', (tipo) => {
   fc.pre(!('error' in leer(escribir(tipo))));

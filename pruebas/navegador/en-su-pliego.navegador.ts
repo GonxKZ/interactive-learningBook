@@ -130,6 +130,9 @@ const bloque: fc.Arbitrary<Bloque> = fc.oneof(
   },
 );
 
+const laminaCual = (cual: number): string =>
+  `<div class="levantable" data-cual="${String(cual)}"></div><div class="otra-mitad"></div>`;
+
 /** Cada lámina va detrás de su bloque, contado desde 1. Con el mismo sitio, una detrás de otra. */
 function escribir(bloques: readonly Bloque[], donde: readonly number[]): string {
   let van = 0;
@@ -143,13 +146,7 @@ function escribir(bloques: readonly Bloque[], donde: readonly number[]): string 
   });
   const enOrden = donde.toSorted((a, b) => a - b);
   const laminasDe = (sitio: number): string =>
-    enOrden
-      .flatMap((suyo, cual) =>
-        suyo === sitio
-          ? [`<div class="levantable" data-cual="${String(cual)}"></div><div class="otra-mitad"></div>`]
-          : [],
-      )
-      .join('');
+    enOrden.flatMap((suyo, cual) => (suyo === sitio ? [laminaCual(cual)] : [])).join('');
   return suyos.map((uno, i) => `${uno}${laminasDe(i + 1)}`).join('');
 }
 
@@ -206,6 +203,36 @@ for (const [libro, hojas] of [
       { numRuns: 400 },
     );
     expect(partidos).toBeGreaterThan(100);
+  });
+
+/** Con los renglones justos, para saber dónde acaba cada página. */
+const deRenglones = (etiqueta: 'p' | 'pre', cuantos: number): string =>
+  `<${etiqueta}>${Array.from({ length: cuantos }, (_, i) => `renglón ${String(i + 1)}`).join('<br>')}</${etiqueta}>`;
+
+// La página de antes de la lámina acaba con un listado, y en ella empieza otro que sigue en la siguiente. La lámina no lo
+// puede partir: o lo hace pasar entero, y su sitio se queda en blanco, o espera a que acabe el pliego de detrás.
+for (const { delPrimero, yaCaben, antes, libres } of [
+  { delPrimero: 4, yaCaben: 8, antes: 'P', libres: 0 },
+  { delPrimero: 9, yaCaben: 3, antes: 'PRE', libres: 3 },
+])
+  test(`si de un listado ya caben ${String(yaCaben)} renglones, la lámina ${libres === 0 ? 'espera al pliego siguiente' : 'va delante de él'}`, async ({
+    page,
+  }) => {
+    await abrir(page);
+    const parrafo = deRenglones('p', 10);
+    const html = [
+      parrafo,
+      laminaCual(0),
+      parrafo,
+      deRenglones('p', 8),
+      deRenglones('pre', delPrimero),
+      deRenglones('pre', 12),
+      ...Array.from({ length: 12 }, () => parrafo),
+    ].join('');
+    const { laminas } = await componer(page, html, 2);
+    expect(laminas.map((una) => ({ antes: una.antes?.etiqueta, libres: una.libres }))).toEqual([
+      { antes, libres },
+    ]);
   });
 
 test('con solo párrafos, el capítulo se reparte las mismas veces con dos láminas que con ocho', async ({

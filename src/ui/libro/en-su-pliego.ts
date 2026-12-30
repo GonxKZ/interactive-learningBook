@@ -39,8 +39,13 @@ interface Sitio {
   readonly bloque: Bloque;
   readonly lugar: number;
   readonly parte: Parte | null;
-  /** Si la página ya acababa ahí. Entonces, con la lámina puesta, lo de detrás sigue a la misma altura de la suya. */
-  readonly yaAcababa: boolean;
+  /** La página que acaba ahí. */
+  readonly pagina: number;
+  /**
+   * Los renglones que deja en blanco en ella lo que pasa entero al otro lado. Si la página ya acababa ahí, ninguno, y con la
+   * lámina puesta lo de detrás sigue a la misma altura de la suya.
+   */
+  readonly vacios: number;
 }
 
 /** Un párrafo que se parte, y qué letras suyas pasan al otro lado. */
@@ -145,6 +150,10 @@ const paginaEn = (x: number, paginas: HTMLElement, ancho: number): number =>
 /** A qué altura de su última página acaba algo. */
 const alturaA = (algo: Range | Element): number => [...algo.getClientRects()].at(-1)?.bottom ?? 0;
 
+/** A qué altura acaba el texto de una página llena. */
+const sueloDe = (paginas: HTMLElement): number =>
+  paginas.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(paginas).paddingBlockEnd);
+
 /** De un párrafo, lo que queda delante de un corte. Sigue valiendo cuando ya se ha partido por él. */
 function loDeDelante(parrafo: HTMLElement, corte: Range): Range {
   const delante = document.createRange();
@@ -164,9 +173,7 @@ function llenarElFinal(vineta: HTMLElement, paginas: HTMLElement, ancho: number)
   const fin = [...(loDeAntes(vineta)?.getClientRects() ?? [])].at(-1);
   const cabeElPie =
     fin !== undefined && paginaEn(fin.left, paginas, ancho) === paginaDe(vineta, paginas, ancho);
-  const suelo =
-    paginas.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(paginas).paddingBlockEnd);
-  const queda = cabeElPie ? Math.floor(suelo - vineta.getBoundingClientRect().bottom) : 0;
+  const queda = cabeElPie ? Math.floor(sueloDe(paginas) - vineta.getBoundingClientRect().bottom) : 0;
   if (queda < VINETA) vineta.style.display = 'none';
   else vineta.style.setProperty('--queda', `${String(queda)}px`);
 }
@@ -204,7 +211,12 @@ function susDosUltimos(bloque: Bloque, pagina: number, caeEn: DondeCae): Parte |
 }
 
 /** Lo último que queda delante de una lámina que se ponga al acabar una página. */
-function alFinalDe(pagina: number, bloques: readonly Bloque[], caeEn: DondeCae): Sitio | null {
+function alFinalDe(
+  pagina: number,
+  bloques: readonly Bloque[],
+  caeEn: DondeCae,
+  libres: (bloque: Bloque) => number,
+): Sitio | null {
   const siguiente = bloques.findIndex(({ hasta }) => hasta > pagina);
   const pasa = bloques[siguiente];
   const ultimo = (siguiente === -1 ? bloques.length : siguiente) - 1;
@@ -214,34 +226,57 @@ function alFinalDe(pagina: number, bloques: readonly Bloque[], caeEn: DondeCae):
     if (bloque === undefined || !sePuedePartir(pasa)) return null;
     // Con su primera mitad se queda lo que va con él, como su título.
     const parte = porDondeAcaba(pasa, pagina, caeEn);
-    if (parte !== null) return { bloque, lugar: ultimo, parte, yaAcababa: true };
+    if (parte !== null) return { bloque, lugar: ultimo, parte, pagina, vacios: 0 };
   }
   // Lo que va con lo que pasa se va también.
   for (let lugar = ultimo; ; lugar -= 1) {
     const [antes, bloque] = [bloques[lugar - 1], bloques[lugar]];
     if (bloque?.hasta !== pagina) return null;
-    if (!seVaConLoSiguiente(bloque.elemento))
-      return { bloque, lugar, parte: null, yaAcababa: lugar === ultimo && !empezado };
+    if (!seVaConLoSiguiente(bloque.elemento)) {
+      const yaAcababa = lugar === ultimo && !empezado;
+      return { bloque, lugar, parte: null, pagina, vacios: yaAcababa ? 0 : libres(bloque) };
+    }
     const parte = antes !== undefined && sePuedePartir(bloque) ? susDosUltimos(bloque, pagina, caeEn) : null;
     if (antes !== undefined && parte !== null)
-      return { bloque: antes, lugar: lugar - 1, parte, yaAcababa: false };
+      return { bloque: antes, lugar: lugar - 1, parte, pagina, vacios: libres(bloque) + 2 };
   }
 }
 
 /** Los finales de página, de `cada` en `cada`: con dos, los de una derecha, y detrás de cada uno empieza un pliego. */
-function finales(bloques: readonly Bloque[], cada: number, caeEn: DondeCae): readonly Sitio[] {
+function finales(
+  bloques: readonly Bloque[],
+  cada: number,
+  caeEn: DondeCae,
+  paginas: HTMLElement,
+): readonly Sitio[] {
+  const suelo = sueloDe(paginas);
+  const renglon = Number.parseFloat(getComputedStyle(paginas).lineHeight);
+  const libres = ({ elemento }: Bloque): number => Math.max(0, (suelo - alturaA(elemento)) / renglon);
   const ultima = Math.max(0, ...bloques.map(({ hasta }) => hasta));
   return Array.from({ length: Math.floor(ultima / cada) }, (_, i) =>
-    alFinalDe((i + 1) * cada, bloques, caeEn),
+    alFinalDe((i + 1) * cada, bloques, caeEn, libres),
   ).filter((sitio) => sitio !== null);
 }
 
-/** Del que más conviene al que menos. Delante de donde la puso el autor, para que no salga antes de que se la nombre. */
+/** Cuál es el último bloque que hay delante de algo. */
+const antesDe = (algo: Node, bloques: readonly Bloque[]): number =>
+  bloques.findLastIndex(({ elemento }) => !vieneDespues(algo, elemento));
+
+/** Alejarla una página de donde se la nombra se nota tanto como dejar dos renglones en blanco. */
+const ALEJARLA = 2;
+const cuesta = ({ pagina, vacios }: Sitio): number => vacios + ALEJARLA * pagina;
+
+/**
+ * Del que más conviene al que menos. Delante de donde la puso el autor, para que no salga antes de que se la nombre, y ahí,
+ * donde la página se quede más llena sin alejarla demasiado.
+ */
 function sitiosPara(origen: Node, bloques: readonly Bloque[], todos: readonly Sitio[]): readonly Sitio[] {
-  const siguiente = bloques.findIndex(({ elemento }) => vieneDespues(origen, elemento));
-  const desde = (siguiente === -1 ? bloques.length : siguiente) - 1;
+  const desde = antesDe(origen, bloques);
   return [
-    ...todos.filter(({ lugar }) => lugar >= desde).slice(0, PRUEBAS.delante),
+    ...todos
+      .filter(({ lugar }) => lugar >= desde)
+      .slice(0, PRUEBAS.delante)
+      .toSorted((a, b) => cuesta(a) - cuesta(b)),
     ...todos
       .filter(({ lugar }) => lugar < desde)
       .slice(-PRUEBAS.detras)
@@ -341,19 +376,25 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
       return false;
     });
 
-  /** Desde dónde se le busca sitio. Se leen en el orden en que se escribieron: no puede quedar antes de la última puesta. */
-  const desdeDonde = ({ origen }: Pieza, anterior: Node | null): Node =>
-    anterior !== null && vieneDespues(origen, anterior) ? anterior : origen;
+  /** Dónde ha caído cada bloque, y los sitios que quedan. Se leen en el orden en que se escribieron, detrás de la última. */
+  const medir = (
+    cada: number,
+    anterior: Node | null = null,
+  ): { readonly bloques: readonly Bloque[]; readonly primero: number; readonly sitios: readonly Sitio[] } => {
+    const bloques = medirBloques(paginas, ancho);
+    const primero = anterior === null ? 0 : antesDe(anterior, bloques);
+    const sitios = finales(bloques, cada, caeEn, paginas).filter(({ lugar }) => lugar >= primero);
+    return { bloques, primero, sitios };
+  };
 
   /** Lo que se puede poner con lo que se ve en una sola medida. Aquí solo se mira: no se cambia nada. */
   const planear = (lista: readonly Pieza[], anterior: Node | null): readonly Plan[] => {
-    const bloques = medirBloques(paginas, ancho);
-    const todos = finales(bloques, hojas, caeEn);
+    const { bloques, sitios } = medir(hojas, anterior);
     const planes: Plan[] = [];
     for (const pieza of lista) {
-      const [sitio] = sitiosPara(desdeDonde(pieza, anterior), bloques, todos);
+      const [sitio] = sitiosPara(pieza.origen, bloques, sitios);
       if (sitio === undefined) break;
-      const { bloque, parte, yaAcababa } = sitio;
+      const { bloque, parte, vacios } = sitio;
       const yaPartido = planes.some(
         ({ sitio: otro }) => otro !== sitio && parte !== null && otro.parte?.parrafo === parte.parrafo,
       );
@@ -363,7 +404,7 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
       const antes = parte === null || corte === null ? bloque.elemento : loDeDelante(parte.parrafo, corte);
       planes.push({ pieza, sitio, corte, antes, acaba: alturaA(antes) });
       // Lo que va detrás de esta cambia de altura, y hay que volver a medirlo. Un programa grabado no acaba con su pliego.
-      if (!yaAcababa || (parte !== null && corte === null) || pieza.todas.length === 1) break;
+      if (vacios > 0 || (parte !== null && corte === null) || pieza.todas.length === 1) break;
     }
     return planes;
   };
@@ -398,12 +439,10 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
 
   /** Pone una sola, midiendo cada vez. */
   const ponerla = (pieza: Pieza, anterior: Node | null): void => {
-    const bloques = medirBloques(paginas, ancho);
-    const desde = desdeDonde(pieza, anterior);
-    const sitios = sitiosPara(desde, bloques, finales(bloques, hojas, caeEn));
-    if (colocarla(pieza, sitios, () => empiezaPliego(pieza))) return;
+    const { bloques, primero, sitios } = medir(hojas, anterior);
+    if (colocarla(pieza, sitiosPara(pieza.origen, bloques, sitios), () => empiezaPliego(pieza))) return;
     // Un capítulo que no llega a llenar un pliego: se deja una página en blanco, como en cualquier libro.
-    const ultimo = bloques.findLast(({ elemento }) => !vieneDespues(desde, elemento)) ?? bloques.at(-1);
+    const ultimo = bloques[Math.max(primero, antesDe(pieza.origen, bloques))];
     if (ultimo === undefined) return;
     ponerDetras(ultimo.elemento, pieza);
     if (empiezaPliego(pieza)) return;
@@ -425,9 +464,9 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
     const suya = paginaDe(imagen.primera, paginas, ancho);
     if (fin === undefined || paginaEn(fin.left, paginas, ancho) === suya) continue;
     apartar(imagen);
-    const bloques = medirBloques(paginas, ancho);
-    const sitios = sitiosPara(imagen.origen, bloques, finales(bloques, 1, caeEn));
-    if (!colocarla(imagen, sitios, () => true)) ponerDetras(imagen.origen, imagen);
+    const { bloques, sitios } = medir(1);
+    if (!colocarla(imagen, sitiosPara(imagen.origen, bloques, sitios), () => true))
+      ponerDetras(imagen.origen, imagen);
   }
   // En el orden en que se leen, que es el de sus orígenes: la que se movió ya no está donde estaba.
   let quedan: readonly Pieza[] = piezas.toSorted((a, b) => (vieneDespues(a.origen, b.origen) ? -1 : 1));

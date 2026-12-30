@@ -69,7 +69,7 @@ Estos balanceadores eran unos aparatos que se compraban. Se ponían de dos en do
 
 Todas las máquinas Maglev de un centro de datos le dicen al router que la dirección virtual es suya. Para él son varios caminos igual de buenos, y cuando le pasa eso reparte entre ellos con un hash, una función que traen los routers y que se llama ECMP. Cada Maglev recibe su parte de las conexiones y trabajan todas a la vez. Al principio las tenían también por parejas, con la mitad de las máquinas sin hacer nada <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§4.1.1, p. 8" />. Si el programa de una deja de ir bien, la propia máquina retira el anuncio, y el router deja de contar con ella.
 
-Una Maglev es un ordenador corriente con un cable de 10 Gb/s, y por ella pasa todo lo que la gente le pide a la web. ¿Cómo puede dar abasto? En la lámina hay una conexión entera, desde el navegador hasta el servidor que la atiende. Síguela primero sin tocar nada y después estropéala. Puedes apagar la Maglev por la que iba, o el servidor. Puedes escribir la dirección nueva encima de la vieja en vez de envolver el paquete, y hacer que la respuesta vuelva por donde vino.
+Una Maglev es un ordenador corriente con un cable de 10 Gb/s, y por ella pasa todo lo que la gente le pide a la web. ¿Cómo puede dar abasto? En la lámina hay una conexión entera, desde el navegador hasta el servidor que la atiende. Síguela primero sin tocar nada y después estropéala. Puedes apagar la Maglev por la que iba, o el servidor, escribir la dirección nueva encima de la vieja en vez de envolver el paquete, y hacer que la respuesta vuelva por donde vino.
 
 <Lamina id="lam-camino-de-un-paquete-por-maglev" />
 
@@ -105,18 +105,18 @@ Este programa abre diez mil conexiones a cien servidores, a través de ocho máq
 
 <Codigo ejemplo="repartir-carga-y-maquinas/maglev" archivo="conexiones.py" region="elige" />
 
-<Predice id="se-cae-uno-y-falta-un-maglev" pregunta="Las casillas se han repartido con el resto de dividir, y las conexiones se apuntan. Se cae un servidor y a la vez falta un Maglev. De cada cien conexiones, ¿cuántas se cortan sin que fueran al que se ha caído?" ejemplo="repartir-carga-y-maquinas/maglev" paso="conexiones">
+<Predice id="se-cae-uno-y-falta-un-maglev" pregunta="Las casillas se han repartido con el resto de dividir, y las conexiones se apuntan. Se cae un servidor y a la vez falta una Maglev. De cada cien conexiones, ¿cuántas se cortan sin que fueran al que se ha caído?" ejemplo="repartir-carga-y-maquinas/maglev" paso="conexiones">
   <Opcion>Ninguna, porque están apuntadas</Opcion>
-  <Opcion>Unas doce, las que llevaba el Maglev que falta</Opcion>
+  <Opcion>Unas doce, las que llevaba la Maglev que falta</Opcion>
   <Opcion salida="el resto, y apuntando                 0.0 %     0.0 %   85.8 %">Unas 86</Opcion>
   <Respuesta>
-  Unas 86. El router también divide, y al pasar de ocho a siete le cambia el Maglev a casi todas. En el nuevo no están apuntadas, y su lista de servidores ya es otra.
+  Unas 86. El router también divide, y al pasar de ocho a siete le cambia la Maglev a casi todas. En la nueva no están apuntadas, y su lista de servidores ya es otra.
   </Respuesta>
 </Predice>
 
 <Salida ejemplo="repartir-carga-y-maquinas/maglev" paso="conexiones" />
 
-Si se apuntan las conexiones, una sola de las dos cosas no corta nada. Si se cae un servidor, las demás conexiones están apuntadas donde siempre. Si falta un Maglev, los otros echan la misma cuenta con la misma lista y les sale lo mismo. Hace falta que coincidan, y con cien servidores y una actualización que dura una hora acaban coincidiendo.
+Si se apuntan las conexiones, una sola de las dos cosas no corta nada. Si se cae un servidor, las demás conexiones están apuntadas donde siempre. Si falta una Maglev, las otras echan la misma cuenta con la misma lista y les sale lo mismo. Hace falta que coincidan, y con cien servidores y una actualización que dura una hora acaban coincidiendo.
 
 Se podría tener una sola tabla para todas las máquinas. Los autores lo descartan porque habría que ir a preguntar por la red, y ellos no la comparten ni entre los hilos de una misma máquina <F id="16_pap_2016_eisenbud_maglev_software_load_balancer_nsdi" en="§3.4, p. 6" />. Lo que buscan es que cada una por su lado elija el mismo servidor, aunque haya cambiado la lista. Es lo que hacen las dos últimas filas.
 

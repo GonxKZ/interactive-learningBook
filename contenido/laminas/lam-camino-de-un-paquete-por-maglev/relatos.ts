@@ -33,13 +33,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo que se quiere mandar se parte en trozos de 1500 bytes como mucho, y cada trozo lleva delante una cabecera de 20 bytes con lo que necesita para llegar solo. Este lleva la petición de la página, que cabe en uno y todavía sobra sitio.',
+          'Lo que se quiere mandar se parte en paquetes de 1500 bytes como mucho, contando los 20 de la cabecera que lleva cada uno delante con lo que necesita para llegar solo. En este va la petición de la página, que cabe entera y todavía sobra sitio.',
         ],
       },
       {
         titulo: 'Pequeños y a montones',
         parrafos: [
-          'Que las peticiones sean pequeñas lo hace más difícil. Con 100 bytes de media, por un cable de 10 Gb/s llegan más de nueve millones por segundo.{maglev §3.2, p. 5} Hay unos 110 ns para decidir adónde va cada una antes de que llegue la siguiente.',
+          'Casi todos los que entran son pequeños, y cuanto más pequeños, más caben por el mismo cable. Con 100 bytes de media, por uno de 10 Gb/s llegan más de nueve millones por segundo{maglev §3.2, p. 5}, así que hay unos 110 ns para decidir adónde va cada uno antes de que llegue el siguiente.',
         ],
       },
       {
@@ -55,14 +55,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La 198.51.100.7, que es la del navegador, y detrás un puerto, un número con el que él distingue esta conexión de las demás que tiene abiertas.',
+          'Aquí va la dirección del navegador, la 198.51.100.7, y detrás un puerto, un número con el que él distingue esta conexión de las demás que tiene abiertas.',
         ],
       },
       {
         titulo: 'El nombre de una conexión',
         parrafos: [
-          'Una conexión no lleva ningún número propio. Se reconoce porque todos sus paquetes traen iguales las dos direcciones, los dos puertos y el protocolo, y no hay otra que tenga los cinco. Con esos cinco datos hacen sus cuentas el router y Maglev.{maglev §3.1, p. 5}',
-          'Dos pestañas abiertas en la misma web tienen puertos distintos, así que son dos conexiones y cada una puede acabar en un servidor.',
+          'Una conexión no lleva ningún número propio. Se la reconoce por cinco datos que se repiten en todos sus paquetes, y son de dónde viene, adónde va, el puerto de cada lado y el protocolo. No hay dos conexiones abiertas que coincidan en los cinco, así que con ellos hacen sus cuentas el router y Maglev.{maglev §3.1, p. 5}',
+          'Si abres la misma web con dos navegadores distintos, cada uno abre su conexión con su puerto, y aunque salgan del mismo ordenador pueden acabar en dos servidores.',
         ],
       },
       {
@@ -78,7 +78,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Se llama virtual porque la 203.0.113.1 no está puesta en la tarjeta de red de ninguna máquina.{google «Load Balancing at the Virtual IP Address»} Las Maglev le dicen al router que lleva a ellas, el router se lo dice a la red de fuera, y desde cualquier parte del mundo los paquetes acaban aquí.{maglev §2.1, p. 3}',
+          'Se llama virtual porque ninguna máquina tiene puesta la 203.0.113.1 en su tarjeta de red.{google «Load Balancing at the Virtual IP Address»} Las Maglev le dicen al router que lleva a ellas, el router se lo dice a la red de fuera, y desde cualquier parte del mundo los paquetes acaban aquí.{maglev §2.1, p. 3}',
         ],
       },
       {
@@ -91,7 +91,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'La tentación de borrarla',
         parrafos: [
           'Parece más fácil [tacharla y escribir la del servidor](caso:sin-sobre) que meter un paquete dentro de otro. Prueba y verás que llega bien, pero el servidor contesta con la dirección a la que le han escrito, y el navegador tira la respuesta.',
-          'El router de tu casa hace ese cambio, y a la vuelta lo deshace. Para poder deshacerlo tiene que apuntar todas las conexiones y ver todo lo que vuelve{google «Load Balancing at the Virtual IP Address»}, y aquí no se quiere ni lo uno ni lo otro.',
+          'El router de tu casa también cambia direcciones, y a la vuelta lo deshace. Por eso tiene que pasar por él todo lo que vuelve, y sin tener apuntada la conexión no sabría de cuál de tus aparatos es. Maglev [también las apunta](maglev/conexiones), pero puede trabajar sin esa fila, porque si le falta vuelve a echar la cuenta.{google «Load Balancing at the Virtual IP Address»}',
         ],
       },
     ],
@@ -101,7 +101,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Por aquí entra todo lo que llega de fuera. Todas las máquinas [Maglev](maglev) le han dicho que por ellas se va a la 203.0.113.1, y para él son varios caminos igual de buenos al mismo sitio.{maglev §2.1, p. 3}',
+          'Por aquí entra todo lo que llega de fuera. Todas las máquinas [Maglev](maglev) le han dicho que por ellas se va a la 203.0.113.1, y como por cualquiera le cuesta lo mismo, las usa todas.{maglev §2.1, p. 3} No sabe qué hacen después con los paquetes.',
         ],
       },
       {
@@ -113,7 +113,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una máquina menos',
         parrafos: [
-          'Cada Maglev vigila su propio programa, y si deja de ir bien retira lo que había anunciado.{maglev §2.2, p. 4} [Apaga una](caso:falta-un-maglev) y verás que el router vuelve a echar la cuenta con las que quedan y le manda el paquete a otra, que de esta conexión no sabe nada.',
+          'Cada Maglev vigila su propio programa, y si deja de ir bien retira lo que había anunciado.{maglev §2.2, p. 4} Cuando [falta una](caso:falta-un-maglev), el router vuelve a echar la cuenta con las que quedan y le manda el paquete a otra, que de esta conexión no sabe nada.',
         ],
       },
     ],
@@ -141,7 +141,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Qué se pierde si se apaga',
         parrafos: [
-          'Lo que tenía apuntado. En [el caso que puedes provocar](caso:falta-un-maglev) no se corta nada, porque otra máquina echa la misma cuenta y le sale el mismo servidor. Más abajo en el capítulo hay un día en que sí se corta.',
+          'Con ella se van las conexiones que tenía apuntadas. En [el caso que puedes provocar](caso:falta-un-maglev) no se corta ninguna, porque otra máquina echa la misma cuenta y le sale el mismo servidor. Más abajo en el capítulo hay un día en que sí se cortan.',
         ],
       },
     ],
@@ -208,7 +208,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que abulta',
         parrafos: [
-          'Son 24 bytes más. En un paquete de 100 es casi la cuarta parte, y en uno de 1500 no se notarían si no fuera porque ya no cabe. Los cables suelen admitir hasta 1500, y uno de 1524 hay que partirlo, o preparar la red de dentro para que pasen más largos.{google «Load Balancing at the Virtual IP Address»}',
+          'Envolverlo añade 24 bytes, que en un paquete de 100 son casi una cuarta parte más. En uno de 1500 apenas se notarían, pero los cables suelen admitir hasta 1500 y este ya mide 1524, así que hay que partirlo, o preparar la red de dentro para que pasen más largos.{google «Load Balancing at the Virtual IP Address»}',
         ],
       },
       {
@@ -247,7 +247,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una matrioska con etiqueta',
         parrafos: [
-          'La cabecera de fuera solo puede decir una cosa de lo que lleva, y es de qué protocolo es. Pone un 47, que quiere decir GRE. El servidor ve el 47, lee estos cuatro bytes y sabe que lo siguiente es otra cabecera de IP. [Hasta aquí](caso:de-ida) nadie había tenido que saberlo.',
+          'La cabecera de fuera solo puede decir una cosa de lo que lleva, y es de qué protocolo es. Pone un 47, que quiere decir GRE. El servidor ve el 47, lee estos cuatro bytes y sabe que lo siguiente es otra cabecera de IP. [Por el camino](caso:de-ida) nadie había tenido que saberlo.',
         ],
       },
     ],
@@ -279,7 +279,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que solo sabe él',
         parrafos: [
-          'Por qué byte va la conexión y qué le han pedido. Por eso tienen que llegarle a él todos los paquetes. [Si se apaga](caso:se-cae-el-servidor), el siguiente le toca a otro, que no conoce la conexión y la corta.',
+          'Nadie más tiene apuntado por qué byte va la conexión ni qué le han pedido, y por eso tienen que llegarle a él todos los paquetes. [Si se apaga](caso:se-cae-el-servidor), el siguiente le toca a otro, que no conoce la conexión y la corta.',
         ],
       },
       {
@@ -295,14 +295,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La petición cabía en un paquete, y la página no. Si ocupa 73 000 bytes y en cada paquete caben 1460, que son 1500 menos las cabeceras, hacen falta cincuenta. Salen del servidor hacia el router y [de ahí a la persona](caso:de-vuelta).{maglev §2.1, p. 4}',
+          'La petición cabía en un paquete, y la página no. Si ocupa 73 000 bytes y en cada paquete caben 1460, que son los 1500 menos 20 de la cabecera de IP y otros 20 de la de TCP, hacen falta cincuenta. Salen del servidor hacia el router y [de ahí a la persona](caso:de-vuelta).{maglev §2.1, p. 4}',
         ],
       },
       {
         titulo: 'El camino que se ahorran',
         parrafos: [
-          'Prueba a [hacerlos volver por Maglev](caso:vuelve-por-maglev). Cincuenta paquetes de 1500 bytes son 600 000 bits, y su cable de 10 Gb/s se llenaría con las páginas de unas 16 000 personas por segundo.',
-          'Yendo derechas, de cada página solo ve la petición y los acuses de recibo que manda el navegador. Aunque mandara uno por paquete serían 51, todos pequeños, y de esos caben más de nueve millones por segundo. Son más de 170 000 personas con el mismo cable.',
+          'Prueba a [hacerlos volver por Maglev](caso:vuelve-por-maglev). Con cada página pasarían por ella cincuenta paquetes de 1500 bytes, que son 75 000. Ahora solo pasa lo que manda el navegador, que es la petición y los avisos de que los paquetes le van llegando. Aunque avisara de todos, uno por uno, serían 51 paquetes pequeños. Con 100 bytes cada uno salen 5100, unas quince veces menos.',
+          'Sale a cuenta porque se pide poco y se contesta mucho.{google «Load Balancing at the Virtual IP Address»} Cuando alguien sube un vídeo es al revés, y todo lo que pesa tiene que pasar por Maglev.',
         ],
       },
     ],

@@ -6,11 +6,12 @@
  * El texto se lee desde el primer momento con un respaldo del sistema que ocupa lo mismo, y cambia a la
  * letra del libro en cuanto llega. Precargada, casi siempre llega antes de que se pinte nada.
  *
- * `ademas` añade otros archivos de ARCHIVOS_DE_LETRA (letra.ts), si la página lleva caracteres de una
- * parte que no es esencial.
+ * `ademas` añade otros archivos: los de ARCHIVOS_DE_LETRA (letra.ts), si la página lleva caracteres de una
+ * parte que no es esencial, y los de las fórmulas.
  */
 import letra from './letra.css?inline';
 import { LETRA_ESENCIAL } from './letra.ts';
+import { letrasSueltas } from './sueltas.ts';
 
 interface Props {
   readonly ademas?: readonly string[];
@@ -18,9 +19,13 @@ interface Props {
 
 const { ademas = [] } = Astro.props;
 const archivos = [...new Set([...LETRA_ESENCIAL, ...ademas])];
+const sueltas = letrasSueltas(ademas);
 ---
 
 {archivos.map((ruta) => (
   <link rel="preload" href={ruta} as="font" type="font/woff2" crossorigin />
 ))}
 <style is:inline set:html={letra}></style>
+<script is:inline define:vars={{ sueltas }}>
+  for (const [letra, caracter] of sueltas) document.fonts.load(letra, caracter);
+</script>

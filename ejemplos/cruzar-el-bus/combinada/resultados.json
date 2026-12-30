@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/combinada",
+  "huella": "2c3572adb9750aac668731fa0eac34c3d5824d019d9ac66c05caa57eaecab583",
+  "huellas": {
+    "manifiesto": "3ccf7907f170f72f17471f6155f85da1cf5a5cd1151b03d75e478cd934a8c901",
+    "archivos": [
+      {
+        "nombre": "combinada.cu",
+        "huella": "65fb57c64a5609a099832007ccfded4d6259928afc842acb4f27bfd2b92908bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:56:12.122Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 87.23
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 combinada.cu -o combinada && ./combinada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "64 MiB, en ms                  fijada    y combinada\nla CPU los escribe                5.9            3.8\nla GPU se los lleva               5.0            5.1\nla CPU los lee                    9.5         1135.3\n",
+      "errores": ""
+    }
+  ]
+}

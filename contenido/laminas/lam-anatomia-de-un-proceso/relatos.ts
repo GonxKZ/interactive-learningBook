@@ -423,7 +423,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Tirando del hilo se llega al 1',
         parrafos: [
-          'Todos los procesos tienen padre menos el 1, así que siguiendo esta tarjeta de ficha en ficha se acaba siempre en él. `pstree -ps $$` te enseña el camino desde tu terminal, que suele pasar por el programa de la ventana y por el que lleva tu sesión.',
+          'Cada programa en marcha tiene un padre, menos el 1, así que siguiendo esta tarjeta de ficha en ficha se acaba siempre en él. `pstree -ps $$` te enseña el camino desde tu terminal, que suele pasar por el programa de la ventana y por el que lleva tu sesión.',
         ],
       },
     ],

@@ -92,7 +92,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     { ...CERRADO, contesta: false, fallos: 1, errores: 1, llamadas: [0.92], luces: ['cerrado/fallos'] },
     { ...CERRADO, luces: ['cerrado/fallos'] },
     { ...CERRADO, contesta: false, fallos: 2, errores: 2, llamadas: [0.92], luces: ['cerrado/fallos'] },
-    { ...CERRADO, luces: ['servicio'] },
+    { ...CERRADO, luces: ['cerrado/fallos'] },
   ],
   'tarjeta-caducada': [
     { ...CERRADO, llamadas: [0.97], luces: ['servicio'] },
@@ -100,7 +100,7 @@ export const estadoDelPaso = pasosDe<Estado>({
     { ...ABIERTO, contesta: true, errores: 2 },
   ],
   'cinco-son-quince': [
-    { ...CERRADO, contesta: false, llamadas: PARADAS, luces: ['cerrado/fallos'] },
+    { ...CERRADO, contesta: false, llamadas: PARADAS, luces: ['quien-llama'] },
     { ...ABIERTO, llamadas: PARADAS, errores: 2, luces: ['cerrado/umbral'] },
   ],
   'se-corta-la-red': [

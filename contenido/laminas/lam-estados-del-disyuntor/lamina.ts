@@ -35,7 +35,8 @@ const piezas: readonly Pieza[] = [
     nombre: 'Los fallos',
     ingles: 'failure count',
     categoria: 'implementacion',
-    queEs: 'Cuántas llamadas han fallado. Las seguidas, en unos, y en otros las de los últimos segundos.',
+    queEs:
+      'Cuántas llamadas han fallado. Unos disyuntores cuentan las seguidas y otros, las de los últimos segundos.',
     porQue: 'Un fallo suelto pasa todos los días y no significa nada.',
     sinElla: 'Se abriría con el primer error, o no se abriría nunca.',
     cita: SOLUCION,
@@ -91,7 +92,7 @@ const piezas: readonly Pieza[] = [
     ingles: 'success count',
     categoria: 'implementacion',
     queEs: 'Cuántas pruebas seguidas han contestado. Fowler se conforma con una.',
-    porQue: 'Con pedir dos o tres no basta con un golpe de suerte para darlo por arreglado.',
+    porQue: 'Si se piden dos o tres, un golpe de suerte ya no basta para darlo por arreglado.',
     cita: SOLUCION,
   },
   {
@@ -234,8 +235,8 @@ const lamina: Lamina = {
         { pieza: 'cerrado/fallos', texto: 'La siguiente sale bien, y la cuenta vuelve a cero.' },
         { pieza: 'cerrado/fallos', texto: 'Ahora fallan dos seguidas. Faltan tres para abrirse.' },
         {
-          pieza: 'servicio',
-          texto: 'Contesta otra vez y se borran las dos. Así puede estar más de un minuto sin abrirse.',
+          pieza: 'cerrado/fallos',
+          texto: 'Pagos contesta otra vez y se borran las dos. Así puede estar más de un minuto sin abrirse.',
         },
       ],
     },
@@ -256,7 +257,7 @@ const lamina: Lamina = {
       titulo: 'Para contar cinco fallos',
       pasos: [
         {
-          pieza: 'cerrado/fallos',
+          pieza: 'quien-llama',
           texto:
             'Pagos lleva medio segundo caído. Han salido diez llamadas y no se ha apuntado ni un fallo, porque aún no ha vencido ningún plazo.',
         },

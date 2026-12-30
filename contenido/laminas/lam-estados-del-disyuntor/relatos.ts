@@ -23,7 +23,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Un objeto delante de la llamada',
         parrafos: [
           'En el programa no hay cables. La tienda le pide el cobro al disyuntor, que llama a pagos y devuelve lo que le contesten.{fowler «Circuit Breaker»} Como pagos no nota que está en medio, se puede poner sin pedirle permiso al equipo que lo lleva.',
-          'Mientras todo va bien cuesta muy poco. Antes de llamar compara dos números, y el que está escrito en Rust más abajo ocupa 24 bytes.',
+          'Mientras todo va bien cuesta muy poco, porque antes de cada llamada solo compara dos números. El que está escrito en Rust más abajo ocupa, todo él, 24 bytes.',
         ],
       },
       {
@@ -165,7 +165,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Con cuántas pruebas buenas se da a pagos por arreglado. A Fowler le basta con una.{fowler «Circuit Breaker»} En la guía de Microsoft hay que juntar unas cuantas seguidas, y si falla cualquiera de ellas se abre otra vez y la próxima vez se cuenta desde cero.{patron «Solution»}',
+          'Con cuántas pruebas buenas se da a pagos por arreglado. A Fowler le basta con una.{fowler «Circuit Breaker»} En la guía de Microsoft hay que juntar unas cuantas seguidas, y si falla cualquiera de ellas vuelve a abrirse y la cuenta empieza de cero.{patron «Solution»}',
         ],
       },
       {
@@ -188,7 +188,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La tienda le da el cobro al disyuntor y le puede volver la respuesta de pagos, un plazo vencido o un error que dice que está [abierto](abierto). Los dos últimos dejan al cliente sin pagar, pero no cuentan lo mismo. Si ha vencido el plazo, quizá el cobro se hizo y lo que se perdió fue la respuesta. Con el disyuntor abierto no ha salido ninguna llamada, así que seguro que no se ha cobrado.',
+          'La tienda le da el cobro al disyuntor y le puede volver la respuesta de pagos, un plazo vencido o un error que dice que está [abierto](abierto). Los dos últimos dejan la compra sin cerrar, pero no cuentan lo mismo. Si ha vencido el plazo, quizá el cobro se hizo y lo que se perdió fue la respuesta. Con el disyuntor abierto no ha salido ninguna llamada, así que seguro que no se ha cobrado.',
         ],
       },
       {
@@ -217,7 +217,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Doscientas pruebas en el mismo segundo',
         parrafos: [
-          'Una tienda grande se reparte en muchos servidores, y cada uno lleva su disyuntor sin contarles nada a los demás. Si son doscientos, se abren casi a la vez cuando pagos se cae, sus pausas se cumplen casi a la vez, y la llamada de prueba, que tenía que ser una, son doscientas en el mismo segundo.',
+          'Una tienda grande se reparte en muchos servidores, y cada uno lleva su disyuntor sin contarles nada a los demás. Si son doscientos, se abren casi a la vez cuando pagos se cae y sus pausas se cumplen también casi a la vez, así que en vez de una llamada de prueba salen doscientas en el mismo segundo.',
           'Se arregla como con los reintentos, sumando a la pausa de cada uno un rato al azar.{reintentos p. 5}',
         ],
       },

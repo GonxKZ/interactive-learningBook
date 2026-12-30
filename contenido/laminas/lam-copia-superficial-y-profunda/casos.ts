@@ -174,6 +174,7 @@ function asignarConUnaDeVerdad(): readonly Estado[] {
   const antes: Escena = { ...CADA_UNA_LA_SUYA, clase: DE_VERDAD };
   const conOtra: Escena = {
     ...antes,
+    linea: 'operator=(Estela otra)',
     tercero: estela('otra', 3),
     trozos: { ...antes.trozos, 3: con(3, MEDIDAS) },
   };
@@ -192,7 +193,7 @@ function asignarConUnaDeVerdad(): readonly Estado[] {
 
 /** Con una asignación que devuelve lo viejo antes de copiar. */
 function asignarlaASiMisma(): readonly Estado[] {
-  const antes: Escena = { ...SOLA, clase: 'soltar antes de copiar', linea: 'real = real;' };
+  const antes: Escena = { ...SOLA, clase: 'suelta y copia', linea: 'real = real;' };
   const soltada = devolver(1, antes);
   return [
     aLaDerecha(antes, 'profunda/real'),

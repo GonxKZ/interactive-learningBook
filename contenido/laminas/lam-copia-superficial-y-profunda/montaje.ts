@@ -42,7 +42,7 @@ const enciende = ({ luz }: Estado, ...claves: readonly string[]): number =>
   claves.some((una) => luz.includes(una)) ? 1 : 0;
 
 const DELANTE: Mas = { aparte: [0, 1.6, 0.4], turno: 0.3 };
-const DETRAS: Mas = { aparte: [0, 1.6, -2.6], turno: 0.3 };
+const DETRAS: Mas = { aparte: [0, 0.8, 0.2], turno: 0.3 };
 
 const estelasDe = ({ real, otro, tercero }: Escena): readonly (readonly [Quien, Objeto])[] => [
   ['real', real],
@@ -230,22 +230,19 @@ function hilo(mitad: Mitad, quien: Quien, { nombre, y }: Objeto, estado: Estado)
   );
 }
 
-/** Dónde sale cada aviso: en el hueco que deja la copia al morir o al no nacer, o en el del trozo que no se ha podido pedir. */
-const SITIO_DEL_AVISO: Readonly<
-  Record<string, { readonly en: V3; readonly alza: number; readonly cuerpo: number }>
-> = {
-  'superficial/alturas': { en: [enX('superficial', 2), ENCIMA, Z.objeto - 0.6], alza: 0, cuerpo: 1.1 },
-  'superficial/prueba': { en: [enX('superficial', 2), SUELO, Z.objeto + 0.4], alza: 0.3, cuerpo: 1.2 },
-  'profunda/prueba/alturas': {
-    en: [enX('profunda', 2) + 0.3, SUELO, Z.trozo + 0.3],
-    alza: 0.4,
-    cuerpo: 0.95,
-  },
-};
-
-function aviso({ aviso: que }: Escena): readonly Solido[] {
+/** Lo que contestan sale en el sitio que haya quedado libre: el del segundo trozo o, si está ocupado, el de la copia. */
+function aviso(mitad: Mitad, { aviso: que, trozos }: Escena): readonly Solido[] {
   if (que === undefined) return [];
-  const { en, ...como } = SITIO_DEL_AVISO[que.pieza] ?? { en: [0, 0, 0], alza: 0, cuerpo: 1 };
+  const x = enX(mitad, 2);
+  const deTrozo = que.pieza.endsWith('/alturas');
+  const [en, como]: readonly [V3, { readonly alza: number; readonly cuerpo: number }] = !deTrozo
+    ? [[x, SUELO, Z.objeto + 0.4], { alza: 0.3, cuerpo: 1.2 }]
+    : trozos[2] === undefined
+      ? [
+          [x + 0.3, SUELO, Z.trozo + 0.3],
+          { alza: 0.4, cuerpo: que.renglones.some((uno) => uno.length > 11) ? 0.95 : 1.15 },
+        ]
+      : [[x, ENCIMA, Z.objeto - 0.6], { alza: 0, cuerpo: 1.1 }];
   // Cuando sale es lo que acaba de pasar, así que siempre va encendido.
   return cartela(
     `aviso/${que.pieza}`,
@@ -256,21 +253,33 @@ function aviso({ aviso: que }: Escena): readonly Solido[] {
   );
 }
 
+/** El tablero en el que están las estelas. La función que recibe un parámetro más tiene el suyo, con quien la llama dentro. */
+function tableros(cual: Mitad, estado: Estado): readonly Solido[] {
+  const { clase, linea, tercero } = estado[cual];
+  const enZ = (MESA.hasta + MESA.desde) / 2;
+  const tablero = (id: string, pieza: string, x: number, ancho: number, escrito: boolean): Solido =>
+    caja(id, pieza, [x, 0, enZ], [ancho, SUELO, MESA.hasta - MESA.desde], 'carton', {
+      tono: -0.15,
+      luz: enciende(estado, id),
+      impresos: escrito
+        ? [
+            letra(clase, 1.5, [0, Z.clase - enZ], { letra: 'interfaz' }),
+            letra(linea, linea.length > 26 ? 0.95 : 1.3, [0, Z.linea - enZ]),
+          ]
+        : [],
+    });
+  if (tercero === undefined) return [tablero(cual, cual, CENTRO[cual], 2 * PASO, true)];
+  const entreLosDos = (enX(cual, 2) + enX(cual, 3)) / 2;
+  return [
+    tablero(cual, cual, enX(cual, 1) - 0.1, PASO - 0.2, false),
+    tablero(`${cual}/funcion`, `${cual}/prueba`, entreLosDos, 2 * PASO, true),
+  ];
+}
+
 function mitad(cual: Mitad, estado: Estado): readonly Solido[] {
   const escena = estado[cual];
-  // La función que recibe un parámetro más necesita más mesa, y el letrero no se mueve por eso.
-  const demas = escena.tercero === undefined ? 0 : PASO;
-  const fondo = MESA.hasta - MESA.desde;
-  const [enXdelLetrero, enZ] = [-demas / 2, (MESA.hasta + MESA.desde) / 2];
   return [
-    caja(cual, cual, [CENTRO[cual] + demas / 2, 0, enZ], [2 * PASO + demas, SUELO, fondo], 'carton', {
-      tono: -0.15,
-      luz: enciende(estado, cual),
-      impresos: [
-        letra(escena.clase, 1.5, [enXdelLetrero, Z.clase - enZ], { letra: 'interfaz' }),
-        letra(escena.linea, escena.linea.length > 26 ? 0.95 : 1.3, [enXdelLetrero, Z.linea - enZ]),
-      ],
-    }),
+    ...tableros(cual, estado),
     ...estelasDe(escena).flatMap(([quien, uno]) => [
       ...estela(cual, quien, uno, estado),
       ...hilo(cual, quien, uno, estado),
@@ -279,7 +288,7 @@ function mitad(cual: Mitad, estado: Estado): readonly Solido[] {
       const suyo = escena.trozos[numero];
       return suyo === undefined ? [] : trozo(cual, numero, suyo, estado);
     }),
-    ...aviso(escena),
+    ...aviso(cual, escena),
   ];
 }
 

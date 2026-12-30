@@ -29,7 +29,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con un vector dentro, la misma función acierta',
         parrafos: [
-          'Desde la versión 2.0 de C++, que salió en junio de 1989, copiar un objeto es copiar sus miembros, y si uno es a su vez un objeto, copiar los suyos.{hopl2 §4.1, p. 32} Así que basta con que en lugar del puntero haya [un `std::vector`](caso:con-un-vector) para que se llame a la copia del vector, que sí pide otro trozo, y el programa salga bien sin que nadie haya escrito cómo se copia.',
+          'Desde la versión 2.0 de C++, que salió en junio de 1989, copiar un objeto es copiar sus miembros, y si uno es a su vez un objeto, copiar los suyos.{hopl2 §4.1, p. 32} Así que si el puntero se cambia por [un `std::vector`](caso:con-un-vector) y se quita el destructor, que ya no tiene nada que devolver, se llama a la copia del vector, que sí pide otro trozo, y el programa sale bien sin que nadie haya escrito cómo se copia.',
         ],
       },
       {
@@ -80,7 +80,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De los dos miembros, este se copia bien',
         parrafos: [
-          'Un número no lleva a ningún otro sitio, así que al copiarlo hay dos, y ya no tienen nada que ver uno con otro. Si la clase dejara añadir alturas, `prueba` pasaría a tener cuatro y aquí seguiría poniendo 3, con las dos mirando el mismo trozo y sin ponerse de acuerdo en cuánto mide.',
+          'Un número no lleva a ningún otro sitio, así que al copiarlo hay dos, y ya no tienen nada que ver uno con otro. Si la clase dejara quitar la última altura, `prueba` pasaría a tener dos y aquí seguiría poniendo 3, con las dos mirando el mismo trozo y sin ponerse de acuerdo en cuántas hay.',
         ],
       },
       {
@@ -114,7 +114,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La dirección sigue ahí cuando ya no hay nada',
         parrafos: [
-          'Cuando [`prueba`](superficial/prueba) devuelve el trozo, estos 8 bytes no cambian. Sigue poniendo …2b0, y compararla con `nullptr` no sirve para saber si todavía vale. La norma la llama entonces puntero no válido, y si se usa para leer ya no promete nada del programa.{cpp23 §6.7.5.1, párr. 4, p. 68} [En cuanto otra estela pide 24 bytes](caso:el-trozo-para-otra) le dan ese trozo, y `real` lee las alturas de la otra y se las cambia sin que nada proteste.',
+          'Cuando [`prueba`](superficial/prueba) devuelve el trozo, estos 8 bytes no cambian. Sigue poniendo …2b0, y compararla con `nullptr` no sirve para saber si todavía vale. La norma la llama entonces puntero no válido, y si se usa para leer ya no promete nada del programa.{cpp23 §6.7.5.1, párr. 4, p. 68} [En cuanto otra estela pide 24 bytes](caso:el-trozo-para-otra) le dan ese trozo, y `real` lee las alturas de la otra y se las cambia.',
         ],
       },
     ],
@@ -165,7 +165,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Asignar pierde, además, lo que hubiera antes',
         parrafos: [
           '`prueba = real;` se parece a la línea que la creó y llama a otra función, porque ahora `prueba` ya existe y tiene sus propias alturas en otro trozo. [La que pone el compilador](caso:asignar-con-la-del-compilador) escribe esta dirección encima de la que había, y como de la vieja no queda copia en ninguna parte, aquel trozo ya no lo puede devolver nadie.',
-          'Con glibc son 32 bytes cada vez, 24 de las alturas y 8 en los que apunta cuánto mide el trozo. Un bucle que asigne un millón de veces deja perdidos 32 MB.',
+          'Con glibc son 32 bytes, 24 de las alturas y 8 en los que apunta cuánto mide el trozo. Repetir la misma línea no pierde más, porque desde la segunda vez `prueba` ya guarda la dirección de `real`, pero asignar `real` a un millón de estelas que tuvieran cada una sus alturas deja perdidos 32 MB.',
         ],
       },
     ],
@@ -221,7 +221,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Aguanta aunque el trozo se haya devuelto',
         parrafos: [
-          'Sus 8 bytes van del 16 al 23, justo detrás de los que usa glibc, y por eso sigue valiendo 99 cuando [`prueba`](superficial/prueba) ya ha muerto. Un programa que solo mirase esta altura pasaría todas sus pruebas, y fallaría el día en que otro pidiera 24 bytes en medio.',
+          'Sus 8 bytes van del 16 al 23, justo detrás de los que usa glibc, y por eso sigue valiendo 99 cuando [`prueba`](superficial/prueba) ya ha muerto. Quien mirase solo esta altura no notaría que el trozo ya está devuelto, y se enteraría al morir `real`, cuando se parase el programa.',
         ],
       },
       {
@@ -301,7 +301,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los tres números pasan de una vez',
         parrafos: [
-          'La línea es `std::copy_n(otra.y_, n_, y_)`, y para un `double` copiar el número y copiar sus 8 bytes es lo mismo.{cpp23 §6.8.1, párr. 3, p. 75} GCC se aprovecha, y en lugar de dar una vuelta por altura llama a `memmove`, que pasa los 24 bytes seguidos. Si fueran textos habría que copiar cada uno con su propio constructor, y los largos pedirían también su trozo.',
+          'La línea es `std::copy_n(otra.y_, n_, y_)`, y para un `double` copiar el número y copiar sus 8 bytes es lo mismo.{cpp23 §6.8.1, párr. 3, p. 75} GCC se aprovecha, y en lugar de dar una vuelta por altura llama a `memmove`, que pasa los 24 bytes seguidos. Si fueran textos habría que asignarlos de uno en uno, y los largos pedirían también su trozo.',
         ],
       },
       {

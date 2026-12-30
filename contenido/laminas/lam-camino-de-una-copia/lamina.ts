@@ -266,6 +266,13 @@ const lamina: Lamina = {
       explicacion: 'Un kernel la puede leer por el bus, sin copiarla antes.',
       cita: guia('§2.6.3.1'),
     },
+    {
+      tipo: 'describe',
+      desde: 'reloj',
+      hacia: 'orden',
+      explicacion: 'Cuenta lo que pasa desde que el programa la da hasta que se ha cumplido.',
+      cita: { recurso: HARRIS.recurso, lugar: '§Measuring Data Transfer Times' },
+    },
   ],
   recorridos: [
     {
@@ -544,7 +551,7 @@ const lamina: Lamina = {
     },
     {
       id: 'cuatro-bytes',
-      titulo: 'Cuatro bytes, ocho microsegundos',
+      titulo: 'Traer un solo número',
       pasos: [
         {
           pieza: 'orden',

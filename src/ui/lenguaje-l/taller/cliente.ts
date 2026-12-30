@@ -1,22 +1,21 @@
 /**
  * `<estratos-taller>`: pone en marcha un taller que ya está impreso en la página. El compilador de L y React se
- * piden cuando está a punto de verse, así que un lector que no llega hasta él no los descarga.
+ * piden con el taller en las páginas de al lado, así que un lector que no llega hasta él no los descarga.
  */
-import { HOJAS, type NombreDeHoja } from '#dominio/lenguaje-l/taller/nombres-de-hojas.ts';
-
-const ANTES_DE_VERSE = '600px';
+import { esDeCodigo, HOJAS, type NombreDeHoja } from '#dominio/lenguaje-l/taller/nombres-de-hojas.ts';
 
 const esHoja = (nombre: string): nombre is NombreDeHoja => HOJAS.some((hoja) => hoja === nombre);
 
 async function arrancar(elemento: HTMLElement): Promise<void> {
   const isla = elemento.querySelector<HTMLElement>(':scope > [data-isla]');
-  const { programa, hojas = '', prefijo = '', conProgramas } = elemento.dataset;
+  const { programa, hojas = '', abierta = '', prefijo = '', conProgramas } = elemento.dataset;
   if (isla === null || programa === undefined) return;
   const { montar } = await import('./montar.tsx');
   if (!elemento.isConnected) return;
   const props = {
     programa,
     hojas: hojas.split(' ').filter(esHoja),
+    abierta: esHoja(abierta) && esDeCodigo(abierta) ? abierta : undefined,
     conProgramas: conProgramas !== undefined,
   };
   montar(isla, props, prefijo);
@@ -31,13 +30,15 @@ if (typeof customElements !== 'undefined' && customElements.get('estratos-taller
 
       connectedCallback(): void {
         if (this.dataset['vivo'] !== undefined || this.#vigia !== null) return;
+        // En el libro las páginas van una al lado de otra: a un ancho a cada lado están la de antes y la de después.
+        const paginas = this.closest('.paginas');
         this.#vigia = new IntersectionObserver(
           (entradas) => {
             if (!entradas.some(({ isIntersecting }) => isIntersecting)) return;
             this.disconnectedCallback();
             arrancar(this).catch(reportError);
           },
-          { rootMargin: ANTES_DE_VERSE },
+          { root: paginas, rootMargin: paginas === null ? '600px' : '0px 100%' },
         );
         this.#vigia.observe(this);
       }

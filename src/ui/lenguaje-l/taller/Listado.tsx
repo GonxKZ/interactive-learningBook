@@ -9,11 +9,12 @@ import type { AccionDeTaller, EstadoDeTaller } from './estado.ts';
 import { Folio } from './Folio.tsx';
 import type { Observacion } from './simulacion.ts';
 
-type ClaseDeMarca = 'elegido' | 'senalado' | 'error' | 'sin-pasar';
+type ClaseDeMarca = 'elegido' | 'senalado' | 'nueva' | 'error' | 'sin-pasar';
 
 function marcasDe(
   { analisis, programa, elegido, senalado }: EstadoDeTaller,
   observacion: Observacion,
+  cambiadas: ReadonlySet<string>,
 ): readonly Marca<ClaseDeMarca>[] {
   const errores = analisis.errores.map(({ tramo }) => ({
     clase: 'error' as const,
@@ -30,6 +31,11 @@ function marcasDe(
   return [
     ...deNodo('elegido', elegido),
     ...(senalado === null ? [] : deNodo('senalado', senalado.nodo)),
+    ...programa.fichas.flatMap(({ tramo: { inicio, fin } }, lugar) =>
+      cambiadas.has(`ficha-${lugar}`)
+        ? [{ clase: 'nueva' as const, desde: inicio.indice, hasta: fin.indice }]
+        : [],
+    ),
     ...sinPasar(programa.arbol, observacion.seguimiento),
   ];
 }
@@ -45,6 +51,8 @@ function RetalImpreso({ retal }: { readonly retal: Retal<ClaseDeMarca> }): React
 interface PropsDeListado {
   readonly estado: EstadoDeTaller;
   readonly observacion: Observacion;
+  /** Las fichas que no estaban en el programa de partida, por su identificador en la hoja de fichas. */
+  readonly cambiadas?: ReadonlySet<string> | undefined;
   readonly hacer: Dispatch<AccionDeTaller>;
   readonly idDeErrores: string;
 }
@@ -53,15 +61,24 @@ interface PropsDeListado {
 interface Vista {
   readonly primero: number;
   readonly caben: number;
+  /** Si cabría entero sin el folio. Se mira así para que ponerlo y quitarlo no dependa de que esté puesto. */
+  readonly entero: boolean;
 }
+const NINGUNA: ReadonlySet<string> = new Set();
 
-export function Listado({ estado, observacion, hacer, idDeErrores }: PropsDeListado): ReactElement {
+export function Listado({
+  estado,
+  observacion,
+  cambiadas = NINGUNA,
+  hacer,
+  idDeErrores,
+}: PropsDeListado): ReactElement {
   const { analisis, programa } = estado;
   const { texto, fichas, errores } = analisis;
   const alDia = analisis.comprobado === programa.comprobado;
   const renglones = useMemo(
-    () => enRenglones(texto, fichas, marcasDe(estado, observacion)),
-    [texto, fichas, estado, observacion],
+    () => enRenglones(texto, fichas, marcasDe(estado, observacion, cambiadas)),
+    [texto, fichas, estado, observacion, cambiadas],
   );
   const valores = useMemo(
     () => (!alDia ? new Map<number, never>() : valoresPorRenglon(programa.arbol, observacion.seguimiento)),
@@ -73,6 +90,7 @@ export function Listado({ estado, observacion, hacer, idDeErrores }: PropsDeList
   useEffect(() => {
     const suya = ventana.current;
     if (suya === null) return undefined;
+    const papel = suya.parentElement;
     const mirar = (): void => {
       const filas = Array.from(suya.querySelectorAll<HTMLElement>('.tl-renglon'));
       const { scrollTop, clientHeight } = suya;
@@ -80,11 +98,17 @@ export function Listado({ estado, observacion, hacer, idDeErrores }: PropsDeList
         offsetTop + offsetHeight / 2 >= scrollTop && offsetTop + offsetHeight / 2 <= scrollTop + clientHeight;
       const primero = Math.max(0, filas.findIndex(seVe));
       const caben = filas.filter(seVe).length;
-      setVista((antes) => (antes?.primero === primero && antes.caben === caben ? antes : { primero, caben }));
+      const libre = (papel?.clientHeight ?? 0) - 2 * suya.offsetTop;
+      const entero = (suya.querySelector('.tl-impreso')?.clientHeight ?? 0) <= libre;
+      setVista((antes) =>
+        antes?.primero === primero && antes.caben === caben && antes.entero === entero
+          ? antes
+          : { primero, caben, entero },
+      );
     };
     const vigia = new ResizeObserver(mirar);
     vigia.observe(suya);
-    if (suya.firstElementChild !== null) vigia.observe(suya.firstElementChild);
+    for (const otra of [papel, suya.firstElementChild]) if (otra !== null) vigia.observe(otra);
     // Al escribir, el navegador mueve la hoja lo justo para que se vea el cursor. Se deja en un renglón entero.
     const cuadrar = (): void => {
       const alto = Number.parseFloat(getComputedStyle(suya).lineHeight);
@@ -110,7 +134,17 @@ export function Listado({ estado, observacion, hacer, idDeErrores }: PropsDeList
 
   return (
     <div className="tl-listado">
-      <div className="tl-ventana" ref={ventana}>
+      <div
+        className="tl-ventana"
+        ref={ventana}
+        data-corre=""
+        onWheel={(evento) => {
+          // La rueda pasa la página del libro. Mientras quede programa por ver, corre el programa.
+          const { scrollTop, scrollHeight, clientHeight } = evento.currentTarget;
+          const queda = evento.deltaY > 0 ? scrollHeight - clientHeight - scrollTop : scrollTop;
+          if (queda > 1) evento.stopPropagation();
+        }}
+      >
         <div className="tl-papel">
           <pre className="tl-impreso" aria-hidden="true">
             {renglones.map((retales, lugar) => (
@@ -147,13 +181,15 @@ export function Listado({ estado, observacion, hacer, idDeErrores }: PropsDeList
           />
         </div>
       </div>
-      <Folio
-        que="Renglones"
-        primero={(vista?.primero ?? 0) + 1}
-        ultimo={ultimo}
-        total={renglones.length}
-        pasar={pasar}
-      />
+      {vista?.entero === false && (
+        <Folio
+          que="Renglones"
+          primero={vista.primero + 1}
+          ultimo={ultimo}
+          total={renglones.length}
+          pasar={pasar}
+        />
+      )}
     </div>
   );
 }

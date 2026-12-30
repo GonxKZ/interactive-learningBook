@@ -11,11 +11,11 @@ interface PropsDeFolio {
   readonly pasar: (hacia: 1 | -1) => void;
 }
 
-/** Si cabe todo no se ve, pero guarda su sitio: así la página no se mueve al cambiar de programa. */
-export function Folio({ que, primero, ultimo, total, pasar }: PropsDeFolio): ReactElement {
-  const seCorta = primero > 1 || ultimo < total;
+/** Si cabe todo, no hay nada que pasar. */
+export function Folio({ que, primero, ultimo, total, pasar }: PropsDeFolio): ReactElement | null {
+  if (primero <= 1 && ultimo >= total) return null;
   return (
-    <div className="tl-folio" data-cabe={!seCorta}>
+    <span className="tl-folio">
       <button
         type="button"
         className="tl-pasa"
@@ -39,6 +39,6 @@ export function Folio({ que, primero, ultimo, total, pasar }: PropsDeFolio): Rea
       >
         <span className="tl-oculto">{que} siguientes</span>
       </button>
-    </div>
+    </span>
   );
 }

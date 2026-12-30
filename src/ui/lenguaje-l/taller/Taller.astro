@@ -1,25 +1,28 @@
 ---
 /**
- * El taller de L en una página: impreso al construir y en marcha en cuanto se acerca el lector. Sin JavaScript
+ * El taller de L en dos páginas: impreso al construir y en marcha en cuanto se acerca el lector. Sin JavaScript
  * se leen el programa, sus primeras trayectorias y lo que da el trozo elegido en cada etapa.
+ * Ver docs/guias/componentes/lenguaje-l.md
  */
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { HOJAS, type NombreDeHoja } from '#dominio/lenguaje-l/taller/nombres-de-hojas.ts';
+import { HOJAS, type EtapaDeCodigo, type NombreDeHoja } from '#dominio/lenguaje-l/taller/nombres-de-hojas.ts';
 import { TallerDeL } from './TallerDeL.tsx';
 import './taller.css';
 
 interface Props {
   /** Uno de los de `PROGRAMAS_DEL_TALLER`. */
-  programa?: string;
+  programa: string;
   /** Las etapas que se enseñan. */
   hojas?: readonly NombreDeHoja[];
+  /** La que aparece abierta, con cada línea explicada. */
+  abierta?: EtapaDeCodigo;
   conProgramas?: boolean;
   /** Distinto para cada taller de una misma página. */
   prefijo?: string;
 }
-const { programa = 'rebotan', hojas = HOJAS, conProgramas = true, prefijo = 'taller-' } = Astro.props;
-const pintado = renderToString(createElement(TallerDeL, { programa, hojas, conProgramas }), {
+const { programa, hojas = HOJAS, abierta, conProgramas = true, prefijo = 'taller-' } = Astro.props;
+const pintado = renderToString(createElement(TallerDeL, { programa, hojas, abierta, conProgramas }), {
   identifierPrefix: prefijo,
 });
 ---
@@ -27,6 +30,7 @@ const pintado = renderToString(createElement(TallerDeL, { programa, hojas, conPr
 <estratos-taller
   data-programa={programa}
   data-hojas={hojas.join(' ')}
+  data-abierta={abierta}
   data-con-programas={conProgramas ? '' : undefined}
   data-prefijo={prefijo}
 >

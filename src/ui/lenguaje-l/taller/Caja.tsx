@@ -1,13 +1,5 @@
 /** La caja: las partículas que mueve el programa, y una elegida a la que se sigue de cerca. */
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type Dispatch,
-  type PropsWithChildren,
-  type ReactElement,
-} from 'react';
+import { useEffect, useMemo, useRef, type Dispatch, type ReactElement } from 'react';
 import type { Particula } from '#dominio/lenguaje-l/anfitrion.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { escribirCorto } from '#dominio/lenguaje-l/taller/al-margen.ts';
@@ -24,19 +16,11 @@ interface PropsDeCaja {
   readonly alObservar: (observacion: Observacion) => void;
 }
 
-/** Dentro va la hoja de avisos, que se posa sobre los datos de la partícula. */
-export function Caja({
-  estado,
-  observacion,
-  hacer,
-  alObservar,
-  children,
-}: PropsWithChildren<PropsDeCaja>): ReactElement {
-  const { programa, cuantas, siguiendo, enMarcha, partida } = estado;
+export function Caja({ estado, observacion, hacer, alObservar }: PropsDeCaja): ReactElement {
+  const { programa, cuantas, siguiendo, enMarcha, empezada, partida } = estado;
   const { comprobado } = programa;
   const lienzo = useRef<HTMLCanvasElement>(null);
   const controlador = useRef<Controlador | null>(null);
-  const [pintada, setPintada] = useState(false);
   const estelas = useMemo(() => grabar(comprobado), [comprobado]);
 
   // El orden importa: primero se abre la caja, y los demás efectos le dicen qué hacer.
@@ -62,7 +46,7 @@ export function Caja({
   return (
     <div className="tl-caja">
       <div className="tl-marco">
-        <svg className="tl-grabado" viewBox={`0 0 ${LADO} ${LADO}`} aria-hidden="true" data-tapado={pintada}>
+        <svg className="tl-grabado" viewBox={`0 0 ${LADO} ${LADO}`} aria-hidden="true" data-tapado={empezada}>
           {estelas.map(({ trazo, x, y }) => (
             <g key={`${x} ${y}`}>
               <path d={trazo} />
@@ -79,7 +63,7 @@ export function Caja({
             const donde = enCaja(currentTarget.getBoundingClientRect(), evento);
             const cual = controlador.current?.coger(donde, timeStamp);
             currentTarget.setPointerCapture(pointerId);
-            setPintada(true);
+            hacer({ tipo: 'descubrir' });
             if (cual !== undefined) hacer({ tipo: 'seguir', cual });
           }}
           onPointerMove={(evento) => {
@@ -97,7 +81,6 @@ export function Caja({
             className="tl-rueda"
             aria-pressed={enMarcha}
             onClick={() => {
-              setPintada(true);
               hacer({ tipo: 'marcha', enMarcha: !enMarcha });
             }}
           >
@@ -107,26 +90,28 @@ export function Caja({
             </svg>
             <span className="tl-oculto">Poner en marcha</span>
           </button>
-          <button
-            type="button"
-            className="tl-paso"
-            disabled={enMarcha}
-            onClick={() => {
-              setPintada(true);
-              controlador.current?.darUnPaso();
-            }}
-          >
-            un paso
-          </button>
-          <button
-            type="button"
-            className="tl-paso"
-            onClick={() => {
-              hacer({ tipo: 'reiniciar' });
-            }}
-          >
-            desde el principio
-          </button>
+          <p>
+            <button
+              type="button"
+              className="tl-paso"
+              disabled={enMarcha}
+              onClick={() => {
+                hacer({ tipo: 'descubrir' });
+                controlador.current?.darUnPaso();
+              }}
+            >
+              un paso
+            </button>{' '}
+            <button
+              type="button"
+              className="tl-paso"
+              onClick={() => {
+                hacer({ tipo: 'reiniciar' });
+              }}
+            >
+              desde el principio
+            </button>
+          </p>
         </div>
         <label className="tl-cuantas">
           <span>Partículas</span>
@@ -146,17 +131,14 @@ export function Caja({
           />
           <output>{numeroEscrito(cuantas)}</output>
         </label>
-        <div className="tl-bajo-mandos">
-          <DatosDeParticula
-            cual={siguiendo}
-            cuantas={cuantas}
-            observacion={observacion}
-            alCambiar={(cual) => {
-              hacer({ tipo: 'seguir', cual });
-            }}
-          />
-          {children}
-        </div>
+        <DatosDeParticula
+          cual={siguiendo}
+          cuantas={cuantas}
+          observacion={observacion}
+          alCambiar={(cual) => {
+            hacer({ tipo: 'seguir', cual });
+          }}
+        />
       </div>
     </div>
   );

@@ -81,7 +81,6 @@ const SIN_CONTAR = [
   'lam-cinco-formas-en-memoria',
   'lam-cinco-maneras-de-buscar',
   'lam-cinco-servidores',
-  'lam-clase-por-dentro',
   'lam-cola-mcs',
   'lam-colapso-de-referencias',
   'lam-colas-de-mlfq',

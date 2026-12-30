@@ -474,7 +474,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Cuánto cabe',
         parrafos: [
           '[El de la gráfica](caso:a-que-ritmo-va) va a 16 GT/s, que aquí son 16 000 millones de bits por segundo en cada carril. Con ocho carriles salen 128 000 millones de bits, que son 16 GB, y una parte la gasta el propio enlace en entenderse con el otro lado. Quedan 15,75 GB/s en cada sentido.',
-          'Al lado de lo que tiene en las puntas es estrecho. La memoria del ordenador da 89,6 GB/s, y la de una gráfica como la V100, 898.{cuda §10.1, p. 31}',
+          'Al lado de lo que tiene en las puntas es estrecho. La memoria del ordenador da 89,6 GB/s, casi seis veces lo que cabe por aquí, y [la de la gráfica](memoria-de-gpu) da todavía más.',
         ],
       },
       {
@@ -537,7 +537,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que tarda en llegar un paquete',
         parrafos: [
-          'Los de una red corriente llevan hasta 1500 bytes. Por un cable de 1 Gbit/s, uno así tarda 12 microsegundos, porque son 12 000 bits y pasan mil millones por segundo. En ese rato un núcleo a 1,4 GHz tiene casi 17 000 ciclos, y sería una pena gastarlos en mirar cómo llega.',
+          'Los de una red corriente llevan hasta 1500 bytes. Por un cable de 1 Gbit/s, uno así tarda 12 microsegundos, porque son 12 000 bits y pasan mil millones por segundo. Para un núcleo es mucho tiempo, y sería una pena que lo pasara mirando cómo llega.',
         ],
       },
       {
@@ -698,9 +698,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que no hace',
+        titulo: 'Lo que le queda al núcleo',
         parrafos: [
-          'Reservar el búfer, conseguir su dirección, escribir la ficha, tocar el timbre y atender el aviso. Todo eso sigue siendo de un núcleo, y cuesta lo mismo para 64 bytes que para 64 000. El DMA se lleva la parte que crece con el tamaño.',
+          'Un núcleo sigue teniendo que reservar el búfer, conseguir su dirección, escribir la ficha, tocar el timbre y atender el aviso, y todo eso cuesta lo mismo para 64 bytes que para 64 000. El DMA se lleva la parte que crece con el tamaño.',
         ],
       },
       {
@@ -732,9 +732,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Lo que no está en la tabla',
+        titulo: 'Lo que no deja pasar',
         parrafos: [
-          '[No pasa](caso:direccion-equivocada). La escritura se queda delante del arco, y el sistema apunta qué tarjeta ha sido y qué pedía. En la página que iba a pisar no ha cambiado nada.',
+          'Si la tarjeta pide una página que no está en la tabla, [la escritura se queda delante del arco](caso:direccion-equivocada) y el sistema apunta qué tarjeta ha sido y qué pedía. En la página que iba a pisar no ha cambiado nada.',
         ],
       },
       {
@@ -815,7 +815,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: '¿Y si los leyera de donde están?',
         parrafos: [
-          'Puede hacerlo, a través del [enlace](enlace), aunque entonces le llegan como mucho a 15,75 GB/s. Una V100 lee los de su memoria a 898.{cuda §10.1, p. 31} Con miles de unidades pidiendo, casi siempre sale a cuenta traerlos primero.',
+          'Puede hacerlo, a través del [enlace](enlace), aunque entonces le llegan como mucho a 15,75 GB/s, y una como la V100 lee [su memoria](memoria-de-gpu) cincuenta y siete veces más deprisa.{cuda §10.1, p. 31} Con miles de unidades pidiendo, casi siempre sale a cuenta traerlos primero.',
         ],
       },
       {

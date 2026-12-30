@@ -344,7 +344,7 @@ export const PASOS = {
       lineas: [pide('arriba', { pieza: 'salida-pcie' }), linea('salida', 'paquete', { viene: 'dma-de-red' })],
       dice: { nucleo: '' },
     },
-    { tema: 'copia', lineas: [pide('arriba'), linea('controlador', 'paquete')], dice: { nucleo: 'espera' } },
+    { tema: 'copia', lineas: [pide('abajo'), linea('controlador', 'paquete')], dice: { nucleo: 'espera' } },
     {
       ...DE_CERCA,
       lineas: [linea('caches', 'lo pedido', { id: 'suya', viene: 'bufer' })],

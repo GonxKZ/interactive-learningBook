@@ -39,7 +39,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es una llamada a `operator new(8)`, una función que recibe cuántos bytes hacen falta y contesta con la dirección del primero. No le han dicho que sean para una partícula. [A `malloc` tampoco](caso:con-malloc), y por eso con ninguna de las dos basta para tener un objeto.',
+          'Es una llamada a `operator new(8)`, una función que recibe cuántos bytes hacen falta y contesta con la dirección del primero. No le han dicho que sean para una partícula. [A `malloc` tampoco](caso:con-malloc), y por eso con ninguna de las dos basta para [tener un objeto](new/construir).',
           'Lo que garantiza es que esos bytes no son de nadie más.{cpp23 §6.7.5.5.2, párr. 2, p. 69} Quién tiene cada trozo lo lleva apuntado el gestor de memoria, que en este programa es el de la biblioteca de C.',
         ],
       },
@@ -370,7 +370,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'La dirección es buena y en ella no hay nadie. Ocurre [antes de construir](sitio/antes) y otra vez [después de destruir](sitio/despues), y en los dos momentos está permitido lo mismo.',
-          'Se puede guardar, comparar con otra y pasar a una función que espere un `void*`, que es una dirección de la que no se sabe el tipo.{cpp23 §6.7.3, párr. 6, p. 64} Y se puede [construir ahí](new/construir), que es para lo que se tiene.',
+          'Se puede guardar, comparar con otra y pasar a una función que espere un `void*`, que es una dirección de la que no se sabe el tipo.{cpp23 §6.7.3, párr. 6, p. 64} Y se puede [construir ahí](new/construir), que es para lo que se tiene, y [volver a hacerlo](caso:un-pool) cada vez que el sitio se quede libre.',
         ],
       },
       {
@@ -402,7 +402,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Valen todas las copias, y la que importa es la última',
         parrafos: [
-          'La misma dirección puede estar en diez variables, y se puede usar cualquiera mientras la partícula viva. Cuando [desaparece la última](caso:sin-delete) sin que nadie haya escrito el `delete`, el sitio queda ocupado para siempre. Eso es una fuga de memoria.',
+          'La misma dirección puede estar en diez variables, y se puede usar cualquiera [mientras la partícula viva](sitio/vida). Cuando [desaparece la última](caso:sin-delete) sin que nadie haya escrito el `delete`, el sitio queda ocupado para siempre. Eso es una fuga de memoria.',
         ],
       },
       {
@@ -424,7 +424,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Los bytes han vuelto al gestor de memoria, que se los puede dar a cualquiera en la petición siguiente. `p` conserva el número y ya no sirve para nada, ni siquiera para construir. A un puntero así se le llama colgante.',
+          'Los bytes [han vuelto al gestor de memoria](delete/liberar), que se los puede dar a cualquiera en la petición siguiente. `p` conserva el número y ya no sirve para nada, ni siquiera para construir. A un puntero así se le llama colgante.',
         ],
       },
       {

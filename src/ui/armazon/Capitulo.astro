@@ -20,6 +20,7 @@ import { Marcado } from '#ui/texto/Marcado.tsx';
 import { titularHtml } from '#ui/texto/titular.ts';
 import Documento from './Documento.astro';
 import { letrasDeKatex } from './formulas.ts';
+import { letrasDelTexto } from './letras-del-texto.ts';
 import type { LetraDeKatex } from './formulas.ts';
 import Libro from './Libro.astro';
 import Otros from './Otros.astro';
@@ -42,9 +43,9 @@ const KATEX: Readonly<Record<LetraDeKatex, string>> = {
 };
 
 const { ficha, apartados } = Astro.props;
-// El texto se dibuja antes que la cabeza para saber qué letras de las fórmulas hay que precargar.
+// El texto se dibuja antes que la cabeza para saber qué letras hay que precargar, las suyas y las de las fórmulas.
 const texto = await Astro.slots.render('default');
-const letras = letrasDeKatex(texto).map((letra) => KATEX[letra]);
+const letras = [...letrasDelTexto(texto), ...letrasDeKatex(texto).map((letra) => KATEX[letra])];
 
 const raiz = import.meta.env.BASE_URL;
 const irA = (vecino: Vecino | null) =>

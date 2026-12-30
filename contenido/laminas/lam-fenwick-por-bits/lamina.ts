@@ -96,7 +96,7 @@ const piezas: readonly Pieza[] = [
   {
     id: 'cuenta',
     padre: null,
-    nombre: 'El marco y la cuenta',
+    nombre: 'El recuadro y la cuenta',
     categoria: 'ilustracion',
     queEs: 'Dónde está el programa y lo que lleva sumado. Son dos variables.',
     porQue: 'El siguiente sitio sale del de ahora, así que no hay que acordarse de nada más.',
@@ -150,7 +150,7 @@ const lamina: Lamina = {
       tipo: 'controla',
       desde: 'posicion/ultimo-uno',
       hacia: 'cuenta',
-      explicacion: 'Al quitarlo o al sumarlo sale el sitio al que va el marco después.',
+      explicacion: 'Al quitarlo o al sumarlo sale el sitio al que va el recuadro después.',
     },
   ],
   recorridos: [

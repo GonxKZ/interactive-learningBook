@@ -114,7 +114,7 @@ La misma receta se puede escribir también con un dibujo de burbujas y flechas y
 
 Al revés, las tres han dado una vuelta más y han llegado al mismo 21. Con 1071 y 0 se han separado. Las palabras mandaban dividir entre 0, que es imposible, y ahí se acababan las instrucciones, mientras que el dibujo y el programa han contestado 1071 sin dar ninguna vuelta, porque miran `b` antes de dividir. Al escribirlos hubo que decidir cuándo se mira, y con esa decisión quedó resuelto un caso del que las palabras no decían nada.
 
-Son la misma receta y no admiten los mismos números, de modo que cada una necesita su precondición. La de las palabras tiene que pedir que el segundo número no sea 0. A las otras dos les basta con que no lo sean los dos a la vez, porque a 0 y a 0 los divide cualquier número y ninguno es el mayor. Y las tres piden que no haya negativos. La postcondición es la misma para las tres, que lo que contestan sea el mayor número que divide a los dos.
+Son la misma receta y no admiten los mismos números, de modo que cada una necesita su precondición. Las tres piden que no haya negativos. La de las palabras tiene que pedir además que el segundo número no sea 0, mientras que a las otras dos les basta con que no lo sean los dos a la vez, porque a 0 y a 0 los divide cualquier número y ninguno es el mayor. Al programa hay que pedirle todavía una cosa más, que los dos quepan en el sitio que se les ha reservado. La postcondición es la misma para las tres, que lo que contestan sea el mayor número que divide a los dos.
 
 El programa está escrito en C, el lenguaje que más vas a ver en este volumen. No hace falta que sepas leerlo todavía. Eso llega en el capítulo siguiente, <C id="leer-un-programa">Leer un programa en C</C>. Aquí tienes solo el trozo que da las vueltas, que es un <T id="bucle" adelanto="un trozo de programa que se repite mientras se cumple una condición">bucle</T>:
 
@@ -141,9 +141,9 @@ Un <T id="compilador" adelanto="el programa que traduce un programa escrito en C
 
 <Epi c="observacion">Las tres primeras líneas son las parejas de tu tabla, en el mismo orden, y la respuesta es el mismo 21.</Epi> La cuarta pareja no está en tu tabla. Tú te paraste al ver que el resto era cero. El bucle, antes de mirar nada, pasa 21 a `a` y el resto a `b`, y al ir a empezar otra vuelta ve que `b` es 0 y lo deja. Por eso la respuesta acaba en `a`.
 
-<Nota titulo="¿Y con el número pequeño delante?">
+<Nota titulo="Lo que escribe con 462 y 1071">
 
-Prueba con 462 y 1071. El segundo no cabe ninguna vez en el primero, así que el cociente es 0, el resto es 462 y la primera vuelta solo cambia los números de sitio. A partir de ahí todo es igual.
+Con el pequeño delante hay una vuelta más, y el programa la escribe la primera. 1071 no cabe ninguna vez en 462, así que el cociente es 0, el resto es 462 y lo único que hace esa vuelta es cambiar los números de sitio. A partir de ahí todo es igual.
 
 <Salida ejemplo="que-es-calcular/euclides" paso="al-reves" />
 
@@ -311,7 +311,7 @@ No acaba. El menor es el 0, así que la receta le quita 0 al 5 y vuelve a tener 
 
 Para saberlo no hacía falta un programa ni un millón de vueltas. Después de una sola, el estado es otra vez (5, 0). Lo que hace la receta en cada vuelta depende solo del estado, así que, si el estado se repite, se repite también todo lo que viene detrás. Con las restas, lo que debería bajar es la suma `a + b`, y quitar 0 no la baja.
 
-El arreglo va en la especificación. La receta de las restas exige que los dos números sean mayores que cero, y eso tiene que decirlo su precondición. La de los restos, con la misma pareja (5, 0), contesta 5 sin dar ni una vuelta. Son recetas casi iguales que admiten entradas distintas.
+El arreglo va en la especificación. La receta de las restas exige que los dos números sean mayores que cero, y eso tiene que decirlo su precondición. El programa de los restos, con la misma pareja (5, 0), contesta 5 sin dar ni una vuelta. Son recetas casi iguales que admiten entradas distintas.
 
 Que un bucle acabe tampoco quiere decir que acabe pronto. Con restas, la pareja (1 000 000, 1) pide 999 999 vueltas, quitando 1 cada vez. Con restos pide una. Prueba a adivinar esto:
 

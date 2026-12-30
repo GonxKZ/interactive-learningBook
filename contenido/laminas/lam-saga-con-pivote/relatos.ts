@@ -28,7 +28,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El peor momento para apagarse',
         parrafos: [
-          'Es [justo después de cobrar](caso:corte). El viaje se queda donde estaba, y los servicios no saben que hay algo a medias. Al volver a arrancar, el coordinador no se acuerda de nada, así que lee [la libreta](coordinador/registro) y sigue por donde ponga.',
+          'Imagina que el ordenador se apaga [justo después de cobrar](caso:corte). El viaje se queda donde estaba, y los servicios no saben que hay algo a medias. Al volver a arrancar, el coordinador no se acuerda de nada, así que lee [la libreta](coordinador/registro) y sigue por donde ponga.',
           'Mientras está apagado no avanza ningún viaje, y eso es lo que se paga por que mande uno.{guia «Orchestration»}',
         ],
       },
@@ -74,7 +74,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué van delante del pago',
         parrafos: [
-          'Son los que pueden decir que no, porque los aviones se llenan y los hoteles también. [Si no quedan habitaciones](caso:hotel-lleno) se cancela el vuelo, y a Ana no se le ha cobrado nada. Con el hotel detrás del pago habría que devolverle el dinero.',
+          'Los dos pueden decir que no, porque los aviones se llenan y los hoteles también. [Si no quedan habitaciones](caso:hotel-lleno) se cancela el vuelo, y a Ana no se le ha cobrado nada. Con el hotel detrás del pago habría que devolverle el dinero.',
         ],
       },
       {
@@ -103,7 +103,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Ya no se puede abortar',
         parrafos: [
-          'La transacción de la compañía ha terminado, y para ella ese asiento está vendido. Si dentro de un rato [el banco rechaza la tarjeta](caso:no-paga), no hay nada a medias que tirar, y lo que queda es pedirle [otra operación](compensaciones) que lo ponga a la venta.',
+          'La transacción de la compañía ha terminado, y para ella ese asiento ya no está libre. Si dentro de un rato [el banco rechaza la tarjeta](caso:no-paga), no hay nada a medias que tirar, y lo que queda es pedirle [otra operación](compensaciones) que lo ponga de nuevo a la venta.',
         ],
       },
     ],
@@ -141,7 +141,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'El camino de vuelta tiene una parada delante de cada paso. En C2 se cancela el hotel y en C1, el vuelo.',
+          'El camino de vuelta tiene una parada delante de cada paso que se puede deshacer. En C2 se cancela el hotel y en C1, el vuelo.',
         ],
       },
       {
@@ -159,7 +159,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Tampoco salen siempre',
         parrafos: [
-          'Una compensación es otro mensaje a otra máquina, y [el hotel puede no contestar](caso:no-se-puede-cancelar). Se repite, con su clave para que no sume dos veces, y hasta que salga la cama sigue apartada para alguien que no va a dormir en ella. Si no sale nunca, hace falta [una persona](persona).',
+          'Una compensación es otro mensaje a otra máquina, y [el hotel puede no contestar](caso:no-se-puede-cancelar). Se repite, con su clave para que no sume dos veces, y mientras no salga, la cama sigue apartada para alguien que no va a dormir en ella. Si no sale nunca, hace falta [una persona](persona).',
         ],
       },
     ],
@@ -276,7 +276,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que tiene que decir el aviso',
         parrafos: [
-          'Qué viaje es, en qué paso está y qué ha fallado.{compensar «Solution»} Las dos primeras cosas están en [la libreta](coordinador/registro), y cuando lo arregla, la saga sigue sola desde ahí.',
+          'Qué viaje es, en qué paso está y qué ha fallado.{compensar «Solution» y «Example»} Las dos primeras cosas están en [la libreta](coordinador/registro), y cuando lo arregla, la saga sigue sola desde ahí.',
         ],
       },
       {

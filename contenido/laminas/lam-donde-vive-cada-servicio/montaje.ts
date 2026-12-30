@@ -379,7 +379,8 @@ const enElBorde = (donde: Sitio, dx: number): V3 =>
 /** Un mensaje que ya ha llegado. */
 const PASADO = { radio: 0.07, luz: 0.3 } as const;
 /** Por dónde pasa cada mensaje dentro del núcleo. */
-const buzon = (i: number): V3 => sobre(MICRO.mensajes, -2.2 + i * 1.1, -0.3);
+const alBuzon = (i: number): number => -2.75 + i * 1.375;
+const buzon = (i: number): V3 => sobre(MICRO.mensajes, alBuzon(i), -0.3);
 const SOBRE = { corto: [2.1, 0.3, 1.7], largo: [2.4, 0.3, 1.7] } as const;
 
 function sobres({ sobres: mandados, controlador }: Micro): readonly Solido[] {
@@ -393,14 +394,14 @@ function sobres({ sobres: mandados, controlador }: Micro): readonly Solido[] {
     const sitios = {
       // Los dos del servidor de archivos esperan uno encima de otro.
       'sin-mandar': [quien.x, quien.base + (id === 'mensaje-4' ? 0.37 : 0.05), quien.z],
-      // Encima de los hilos, que entran y salen por debajo.
-      dentro: [enElNucleo[0], enElNucleo[1] + 1.1, enElNucleo[2]],
+      // Encima de los hilos, que entran y salen por debajo, y sin salirse de la tarjeta.
+      dentro: sobre(MICRO.mensajes, Math.max(-2.1, Math.min(2.1, alBuzon(i))), -0.3, 1.1),
       entregado: sobre(MICRO[a], dx, dz, dy + (a === 'controlador' && controlador === 'roto' ? 0.35 : 0)),
     } as const satisfies Readonly<Record<string, V3>>;
     // El hilo de cada mensaje va del que lo manda al núcleo y del núcleo al que lo recibe.
     const desde =
-      de === 'disco' ? sobre(quien, 1, 2.2) : enElBorde(quien, borde * (de === 'programa' ? 1 : 0.6));
-    const hasta = enElBorde(MICRO[a], borde * (a === 'programa' ? 0.6 : 1));
+      de === 'disco' ? sobre(quien, 1, 2.2) : enElBorde(quien, borde * (de === 'programa' ? 1.12 : 0.6));
+    const hasta = enElBorde(MICRO[a], borde * (a === 'programa' ? 0.95 : 1));
     const tramos = [
       ['sale', [desde, enElNucleo], de === 'disco' ? 2.1 : 1.2],
       ['llega', [enElNucleo, hasta], 1.2],
@@ -635,7 +636,7 @@ function micronucleo({ micro }: Estado): readonly Solido[] {
     paginador: enLaEsquina(MICRO.paginador),
     // Al otro lado del sobre que hay en ese momento.
     mensajes: sobre(MICRO.mensajes, enCamino <= 2 && micro.falta === 'no' ? 2.3 : -2.3, -0.7),
-    nucleo: enElSuelo('micro', 2.9, 3.1),
+    nucleo: enElSuelo('micro', 1.6, 3.1),
     espacios: sobre(MICRO.espacios, 0.95, -0.5, 0.4),
     disco: sobre(placaDelDisco('micro'), 3.6, -1.5),
   };
@@ -681,7 +682,7 @@ function micronucleo({ micro }: Estado): readonly Solido[] {
       micro.archivos === 'roto' ? ENCIMA : EN_SU_SITIO,
     ),
     ...paginasDelMicro(micro),
-    tarjeta('tarjeta-mensajes', 'micro-mensajes', MICRO.mensajes, 'mensajes', 1.45, { dz: 0.95 }),
+    tarjeta('tarjeta-mensajes', 'micro-mensajes', MICRO.mensajes, 'mensajes', 1.4, { dz: 0.95 }),
     tarjeta('tarjeta-turnos', 'micro-hilos', MICRO.hilos, 'turnos', 1.45, { dz: 1 }),
     tarjeta('tarjeta-separacion', 'micro-espacios', MICRO.espacios, 'separación', 1, { dz: 1.1 }),
     ...turnos(micro),
@@ -775,7 +776,7 @@ function laLista(exo: Exo): readonly Solido[] {
   const deAlto = (dueno: string): number => (dueno === '-' ? 0.1 : 0.3);
   const mirada = (i: number): boolean => i === bloque && hilos.includes('mira');
   return [
-    tarjeta('tarjeta-duenos', 'exo-duenos', EXO.duenos, 'dueños', NOMBRE, { dx: 0.8 }),
+    tarjeta('tarjeta-duenos', 'exo-duenos', EXO.duenos, 'dueños', NOMBRE, { dx: 0.35 }),
     ...Array.from(reparto, (dueno, i): Solido =>
       caja(
         `dueno-${String(i)}`,
@@ -937,7 +938,7 @@ function vigilancia(exo: Exo): readonly Solido[] {
     ...tumbar(
       [caja('barrera', 'exo-comprobar', sobre(comprobar, 0, -0.7, 0.9), [4.4, 0.3, 0.3], 'cobre', BAJA)],
       sobre(comprobar, -2.2, -0.7, 1),
-      [0, 0, exo.levantada ? 62 : 0],
+      [0, 0, exo.levantada ? 84 : 0],
     ),
     cartel(
       'exo-no',

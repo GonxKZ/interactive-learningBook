@@ -1,0 +1,54 @@
+{
+  "id": "historia-de-cpp/una-lambda-con-nombre",
+  "huella": "1998b5d2065e09f0117294a8eaca48de1cefc6d7b5d33b85e943e9b936c3fcc7",
+  "huellas": {
+    "manifiesto": "661fc696f2e051febeef75109d6acd2d7e23e9406d6b420803d8a0cd842a451b",
+    "archivos": [
+      {
+        "nombre": "hasta.cpp",
+        "huella": "4b01b13a5fbf6cb4a6f954435a7c0a0df3cde4b8bd86607eadc201bf97c1342f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T05:55:42.381Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "veintitres",
+      "orden": "for cc in g++ clang++; do $cc -std=c++23 -Wall -Wextra hasta.cpp -o hasta && ./hasta; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n10\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-20",
+      "orden": "g++ -std=c++20 -Wall -Wextra hasta.cpp -o hasta && ./hasta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": "hasta.cpp: In function ‘int main()’:\nhasta.cpp:4:36: warning: explicit object member function only available with ‘-std=c++23’ or ‘-std=gnu++23’ [-Wc++23-extensions]\n    4 |     auto suma_hasta = [](this auto self, int n) -> int {\n      |                          ~~~~~~~~~~^~~~\n"
+    },
+    {
+      "id": "gcc-estricto",
+      "orden": "g++ -std=c++20 -pedantic-errors hasta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "hasta.cpp: In function ‘int main()’:\nhasta.cpp:4:36: error: explicit object member function only available with ‘-std=c++23’ or ‘-std=gnu++23’ [-Wc++23-extensions]\n    4 |     auto suma_hasta = [](this auto self, int n) -> int {\n      |                          ~~~~~~~~~~^~~~\n"
+    },
+    {
+      "id": "clang-20",
+      "orden": "clang++ -std=c++20 -Wall -Wextra hasta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "hasta.cpp:4:26: error: explicit object parameters are incompatible with C++ standards before C++2b\n    4 |     auto suma_hasta = [](this auto self, int n) -> int {\n      |                          ^~~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
 import type { Mesa, Motor, PiezaViva } from '../../laboratorios/nucleo/motor.ts';
+import { citarCodigo } from '../../texto/marcado.ts';
 import { registro64 } from '../ins-decodificador/x86-nombres.ts';
 import { enBytes } from '../ins-paso-a-paso/ensamblar.ts';
 import { ejecutar, encender, valorDe } from '../ins-paso-a-paso/maquina.ts';
@@ -226,7 +227,7 @@ function deByte({ maquina }: Estado, id: string): PiezaViva | null {
     `El byte que hay en ${comoDireccion(direccion)}.`,
     ...(lugar === '0' ? ['Es el de menos peso de los ocho.'] : []),
     ...(lugar === '7' ? ['Es el de más peso de los ocho.'] : []),
-    ...(byte > 32 && byte < 127 ? [`Leído como texto es \`${String.fromCodePoint(byte)}\`.`] : []),
+    ...(byte > 32 && byte < 127 ? [`Leído como texto es ${citarCodigo(String.fromCodePoint(byte))}.`] : []),
   ];
   return {
     id,

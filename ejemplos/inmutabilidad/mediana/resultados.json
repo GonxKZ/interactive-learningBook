@@ -1,0 +1,41 @@
+{
+  "id": "inmutabilidad/mediana",
+  "huella": "62e0f489fe3ed17bf999a12f56687a8f83b7015dc10b4000a202e617c7e34101",
+  "huellas": {
+    "manifiesto": "45cc1c2be640486c4115101f56426aa8b42c7893a2a32094a9b328bfce225761",
+    "archivos": [
+      {
+        "nombre": "lista.py",
+        "huella": "809840e6517f5e120eee8243c73f8e91f7703a3a9cfd1af61890e2b254f78c0d"
+      },
+      {
+        "nombre": "tupla.py",
+        "huella": "a8b342fda9805f3b6f280afc079ae7a01d4a91d80c0a33a702c9d459180b9c97"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:37:17.452Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "lista",
+      "orden": "python3 lista.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{'Ana': 7, 'Leo': 4, 'Eva': 9, 'Iris': 5, 'Hugo': 8}\nla mediana es 7\n{'Ana': 4, 'Leo': 5, 'Eva': 7, 'Iris': 8, 'Hugo': 9}\n",
+      "errores": ""
+    },
+    {
+      "id": "tupla",
+      "orden": "python3 tupla.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Traceback (most recent call last):\n  File \"tupla.py\", line 7, in <module>\n    print(\"la mediana es\", mediana(notas))\n                           ~~~~~~~^^^^^^^\n  File \"tupla.py\", line 2, in mediana\n    notas.sort()\n    ^^^^^^^^^^\nAttributeError: 'tuple' object has no attribute 'sort'\n"
+    }
+  ]
+}

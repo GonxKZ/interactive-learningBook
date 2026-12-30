@@ -5,6 +5,7 @@
  * Cada paso es una llamada de un proceso. Los números de los descriptores salen de la misma regla que en
  * Unix, el más pequeño que esté libre, y por eso coinciden con los que se ven al seguir a bash.
  */
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 import { leerOrden } from './orden.ts';
 import type { OrdenSimple } from './orden.ts';
 import { alAbrir, alEscribir, alLeer, alListar, cargar, pedir } from './programa.ts';
@@ -519,7 +520,7 @@ function escribir(estado: Estado, proceso: Proceso, fd: number, lineas: readonly
     const abiertos = estado.abiertos.map((otro) =>
       otro.id === abierto.id ? { ...abierto, posicion } : otro,
     );
-    return anotar({ ...estado, archivos, abiertos }, lineas.length, `\`${abierto.nombre}\``);
+    return anotar({ ...estado, archivos, abiertos }, lineas.length, citarCodigo(abierto.nombre));
   }
   return anotar({ ...estado, terminal: [...estado.terminal, ...lineas] }, lineas.length, 'la terminal');
 }

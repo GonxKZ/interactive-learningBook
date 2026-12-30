@@ -149,7 +149,8 @@ export function analizarMarcado(fuente: string): Marcado {
   return { fragmentos, errores };
 }
 
-const conEscapes = (texto: string): string => texto.replace(ESPECIALES, '\\$&');
+/** Un texto ajeno tal cual, para ponerlo entre comillas: un asterisco suyo no se toma por una marca del libro. */
+export const literal = (texto: string): string => texto.replace(ESPECIALES, '\\$&');
 
 function escribirCodigo(texto: string): string {
   if (texto.includes('`')) throw new RangeError(`Un código no puede contener un acento grave: ${texto}`);
@@ -160,13 +161,13 @@ function escribirRealce(marca: '*' | '**', texto: string): string {
   if (texto === '' || texto.trim() !== texto) {
     throw new RangeError(`Un realce no puede estar vacío ni empezar o acabar en blanco: «${texto}»`);
   }
-  return `${marca}${conEscapes(texto)}${marca}`;
+  return `${marca}${literal(texto)}${marca}`;
 }
 
 function escribirFragmento(fragmento: Fragmento): string {
   switch (fragmento.clase) {
     case 'texto':
-      return conEscapes(fragmento.texto);
+      return literal(fragmento.texto);
     case 'codigo':
       return escribirCodigo(fragmento.texto);
     case 'fuerza':
@@ -176,7 +177,7 @@ function escribirFragmento(fragmento: Fragmento): string {
     case 'termino':
       return fragmento.texto === null
         ? `[[${fragmento.id}]]`
-        : `[[${fragmento.id}|${conEscapes(fragmento.texto)}]]`;
+        : `[[${fragmento.id}|${literal(fragmento.texto)}]]`;
   }
 }
 

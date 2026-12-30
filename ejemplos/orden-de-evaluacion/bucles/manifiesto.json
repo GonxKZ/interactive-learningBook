@@ -1,0 +1,43 @@
+{
+  "id": "orden-de-evaluacion/bucles",
+  "titulo": "Tres bucles y lo que queda de ellos",
+  "archivos": [
+    "bucles.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "suma",
+      "titulo": "La suma, en Clang con -O2",
+      "orden": "clang++ -std=c++23 -O2 -fno-asynchronous-unwind-tables -masm=intel -S bucles.cpp -o - | sed -n '/^_Z11sumar_hastai:/,/^[.]Lfunc_end/p' | grep -P '^\\t[a-z]|^[.]LBB' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "imul"
+        }
+      }
+    },
+    {
+      "id": "espera",
+      "titulo": "La espera, en GCC con -O2",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S bucles.cpp -o - | sed -n '/^_Z7esperari:/,/^[.]LFE/p' | grep -P '^\\t[a-z]|^[.]L[0-9]'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tret"
+        }
+      }
+    },
+    {
+      "id": "volatil",
+      "titulo": "La espera con volatile, en GCC con -O2",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S bucles.cpp -o - | sed -n '/^_Z17esperar_de_verdadi:/,/^[.]LFE/p' | grep -P '^\\t[a-z]|^[.]L[0-9]'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jl"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

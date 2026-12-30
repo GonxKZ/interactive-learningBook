@@ -8,7 +8,7 @@ Comprobar un Pull Request entero ocupa unas veinte máquinas de GitHub durante c
 
 ## Decisión
 
-Cada rama pasa primero una comprobación corta, que GitHub hace en unos cinco minutos (`entrega.yml`): el formato, los tipos, las capas, el contenido, la prosa y las pruebas de los dibujos, los simuladores y los programas que cambia. Con eso y la lectura de otra persona, el cambio está listo.
+Cada rama pasa primero una comprobación corta, que GitHub hace en unos cinco minutos (`entrega.yml`): el formato, los tipos, las capas, el contenido, la prosa y las pruebas de los dibujos, las láminas, los simuladores y los programas que cambia. Con eso y la lectura de otra persona, el cambio está listo.
 
 Los que están listos se mezclan en una rama aparte, `test/lote-31` por ejemplo, con un *merge commit* para cada uno. Esa rama tiene su propio PR y pasa una sola vez todas las comprobaciones. Al fusionarla, GitHub ve en `main` los commits de cada PR y los da a todos por fusionados, así que ninguno pierde su historia ni su conversación.
 

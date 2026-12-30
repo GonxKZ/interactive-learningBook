@@ -185,6 +185,10 @@ Hay que escribirlas del revés, porque cada una necesita conocer a la siguiente.
   </Respuesta>
 </Predice>
 
+En esta otra hay un `map` detrás de `sorted`. Pasa los pasos de uno en uno y mira a cuántos números llega:
+
+<Instrumento id="ins-tuberia-perezosa" escena="ordenar-para-el-primero" />
+
 La documentación separa las operaciones intermedias en dos clases, según tengan que acordarse o no de los elementos que ya han pasado <F id="09-2026-java-util-stream-package-javadoc" en="«Stream operations and pipelines»" />. Esta es la tabla, con las que han salido y alguna más:
 
 <Comparativa titulo="Lo que guarda cada operación mientras los elementos pasan">
@@ -230,7 +234,9 @@ Si se puede parar, la fuente no tiene por qué acabarse. `iterate` empieza en un
 
 <Salida ejemplo="dos-streams/parar" paso="infinitos" />
 
-Las dos últimas tuberías tienen las mismas operaciones. `limit` cuenta los que pasan por donde está él. Delante del filtro deja pasar seis números, y tres son pares. Detrás, espera hasta que hayan salido seis pares.
+Las dos últimas tuberías tienen las mismas operaciones. `limit` cuenta los que pasan por donde está él. Delante del filtro deja pasar seis números, y tres son pares. Detrás, espera hasta que hayan salido seis pares. Con un `limit` de tres se puede seguir a cada número:
+
+<Instrumento id="ins-tuberia-perezosa" escena="limite-delante-o-detras" />
 
 Esta pide cinco números menores que 4, empezando en el 1:
 

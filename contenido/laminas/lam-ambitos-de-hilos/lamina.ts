@@ -135,7 +135,7 @@ const lamina: Lamina = {
       categoria: 'observacion',
       queEs: 'Más de 2000 ciclos.',
       porQue:
-        'Unas diez veces lo que cuesta la de la GPU. Solo compensa si de verdad mira la CPU u otra tarjeta.',
+        'Unas once veces lo que cuesta la de la GPU. Solo compensa si de verdad mira la CPU u otra tarjeta.',
       cita: VALLAS,
     },
   ],

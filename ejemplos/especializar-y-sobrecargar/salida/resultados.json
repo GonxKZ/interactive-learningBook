@@ -1,0 +1,29 @@
+{
+  "id": "especializar-y-sobrecargar/salida",
+  "huella": "6decac9b520247c85994874d40c15fb973d59bf5bfc82657bab533457bbc2eeb",
+  "huellas": {
+    "manifiesto": "a59075d156ea4e29363a14aa85fe6bd343e79bef0897e3bb1671606b9cc1710a",
+    "archivos": [
+      {
+        "nombre": "escribe.cpp",
+        "huella": "795ca8b318866e017c5d4e3f860310a3dbe76b5fc51ac250f6bb63d70139bec0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:54:52.968Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuantas",
+      "orden": "g++ -std=c++23 escribe.cpp 2>&1 | grep -E 'no match|there are'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribe.cpp:5:24: error: no match for ‘operator<<’ (operand types are ‘std::ostream’ {aka ‘std::basic_ostream<char>’} and ‘Caja’)\nescribe.cpp:5:24: note: there are 52 candidates\n",
+      "errores": ""
+    }
+  ]
+}

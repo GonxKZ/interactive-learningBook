@@ -1,0 +1,32 @@
+{
+  "id": "historia-de-cpp/bucle-que-espera",
+  "titulo": "Un bucle que termina con una edición y con la otra no",
+  "archivos": [
+    "candado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "veinte",
+      "titulo": "Con C++20, en los dos",
+      "orden": "for cc in g++ clang++; do\n  $cc -std=c++20 -Wall -Wextra candado.cpp -o candado\n  echo \"$cc: $(timeout 2 ./candado | tr '\\n' ' ')\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang++: 7 4 9"
+        }
+      }
+    },
+    {
+      "id": "veintitres",
+      "titulo": "Con C++23, en los dos",
+      "orden": "for cc in g++ clang++; do\n  $cc -std=c++23 -Wall -Wextra candado.cpp -o candado\n  echo \"$cc: $(timeout 2 ./candado || echo 'a los dos segundos sigue esperando')\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang++: a los dos segundos sigue esperando"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

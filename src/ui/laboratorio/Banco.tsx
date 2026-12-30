@@ -126,7 +126,9 @@ function colocarNota(lamina: HTMLElement | null, nota: HTMLElement | null, elecc
     nota: nota.offsetHeight,
     cinta: Math.max(0, -cinta),
     pieza: enSuColumna(pieza),
-    mandos: ['.tira', '.rueda'].flatMap((mando) => enSuColumna(cajaDe(lamina.querySelector(mando))) ?? []),
+    mandos: ['.tira', '.rueda', '[data-mandos]'].flatMap(
+      (mando) => enSuColumna(cajaDe(lamina.querySelector(mando))) ?? [],
+    ),
   });
   nota.style.setProperty('--arriba', `${antes + arriba}px`);
 }

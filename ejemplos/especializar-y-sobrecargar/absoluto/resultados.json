@@ -1,0 +1,71 @@
+{
+  "id": "especializar-y-sobrecargar/absoluto",
+  "huella": "762990ddabb6c01c8afee7299e99b4641671a7270878eb52152d20889b207f1a",
+  "huellas": {
+    "manifiesto": "36d9c65fc7bf890ec70fe7fdd913fef4e9d8ce2e427d03288658f56c6b970d98",
+    "archivos": [
+      {
+        "nombre": "absoluto.c",
+        "huella": "5def925de80a71db294b3fe0c887a81af2a7e395754a424dfa94c31afd4130db"
+      },
+      {
+        "nombre": "absoluto.cpp",
+        "huella": "4b348eca484357ee26eb599bf5413fa218faef5852d8be4c9d4b19d3ecac505c"
+      },
+      {
+        "nombre": "sin-std.cpp",
+        "huella": "12c7b0f9059b0b5ca09be8c7d54679130ca76215e1927ecf92acc7371e50fc4b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:43:19.335Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra absoluto.c -o absoluto -lm && ./absoluto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abs:  2\nfabs: 2.7\n",
+      "errores": "absoluto.c: In function ‘main’:\nabsoluto.c:6:26: warning: using integer absolute value function ‘abs’ when argument is of floating-point type ‘double’ [-Wabsolute-value]\n    6 |     printf(\"abs:  %d\\n\", abs(-2.7));\n      |                          ^~~\n"
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra absoluto.cpp -o absoluto && ./absoluto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 y 2.7\n2 y 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra absoluto.cpp -o absoluto && ./absoluto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 y 2.7\n2 y 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-std",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-std.cpp -o sin-std && ./sin-std",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-std-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sin-std.cpp -o sin-std && ./sin-std",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": "sin-std.cpp:4:33: warning: using integer absolute value function 'abs' when argument is of floating point type [-Wabsolute-value]\n    4 | int main() { std::println(\"{}\", abs(-2.7)); }\n      |                                 ^\nsin-std.cpp:4:33: note: use function 'std::abs' instead\n    4 | int main() { std::println(\"{}\", abs(-2.7)); }\n      |                                 ^~~\n      |                                 std::abs\nsin-std.cpp:4:37: warning: implicit conversion from 'double' to 'int' changes value from -2.7 to -2 [-Wliteral-conversion]\n    4 | int main() { std::println(\"{}\", abs(-2.7)); }\n      |                                 ~~~ ^~~~\n2 warnings generated.\n"
+    }
+  ]
+}

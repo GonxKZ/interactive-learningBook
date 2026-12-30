@@ -60,7 +60,7 @@ Y las dos juntas, en nanosegundos por lectura:
 
 La GPU pierde en las tres filas, y donde más pierde es en sus propias cachés. La L1 de la CPU contesta en 1,4 nanosegundos. La de la GPU tarda 16, el doble de lo que tarda la otra con una cadena de un mega. Para lo que se hizo la GPU, eso da casi igual, y el resto del capítulo explica por qué.
 
-<Instrumento id="ins-escalera-de-latencias" />
+<Instrumento id="ins-escalera-de-latencias" escena="tres-cadenas" />
 
 ## Los que salen por segundo
 
@@ -164,7 +164,7 @@ Hasta ahora la GPU ya estaba en marcha y los datos ya estaban en su memoria. Lle
 
 Un programa que usa la GPU empieza en la CPU. Es ella la que le dice qué tiene que ejecutar, y el recado tarda. <C id="memoria-global-de-gpu">Lanzar algo que no hace nada</C> y enterarse de que ha acabado son 5,5 microsegundos. Llevarle cuatro bytes por el cable que las une son <C id="cruzar-el-bus">otros 10</C>, y traer el resultado, 10 más.
 
-Son unos 25 microsegundos sin haber calculado nada, y los puedes comparar con esta función, que calcula un seno sumando términos:
+Son 25,5 microsegundos sin haber calculado nada, y los puedes comparar con esta función, que calcula un seno sumando términos:
 
 <Codigo ejemplo="latencia-o-caudal/seno" archivo="seno.h" region="seno" />
 
@@ -249,9 +249,11 @@ Vuelve a la salida del kernel. En la segunda fila calcula diez veces seguidas el
 
 Un hilo de la CPU necesita 63 milisegundos por cada seno. Con diez por número, repartidos perfectamente entre los ocho núcleos, serían unos 80, y la GPU acaba en 57. Con cien, casi 800 contra 164. Y eso escribiendo muy bien el programa de la CPU, porque si se meten las diez vueltas dentro del bucle, como en el kernel, el compilador no sabe vectorizarlo y tarda muchísimo más. Hay que ir por trozos de unos miles de números y llamar diez veces a `fijo` con cada uno. En cuanto hay bastante que hacer con cada dato, el viaje se paga solo.
 
-<Instrumento id="ins-cuando-gana-la-gpu" />
+<Instrumento id="ins-cuando-gana-la-gpu" escena="diez-senos" />
 
 En las clases de Stanford lo resumen en tres condiciones <F id="17-2025-stanford-cs149-multicore-simd" en="diap. 94" />. Tiene que haber trabajo de sobra que se pueda hacer a la vez. Los trabajos tienen que ir en grupos que sigan las mismas instrucciones. Y tiene que haber muchos más trabajos que unidades, para que siempre haya alguno que pueda seguir. Yo añadiría una cuarta, que los datos ya estén allí o que hagan bastante cuando lleguen.
+
+<Instrumento id="ins-cuando-gana-la-gpu" escena="ya-estan-alli" />
 
 La tercera es la que más se olvida. Un trabajo que se reparte en mil partes iguales parece hecho para una GPU, y con mil hilos esta no llega ni al 7 % de los bytes que su memoria podría dar, como enseñaba la tabla del caudal.
 
@@ -284,11 +286,15 @@ Otra GPU tiene un bus de 256 cables y una memoria que mueve 20 000 millones de
 Con los números del capítulo, los senos de una lista que está en la memoria de la CPU cuestan:
 
 - en la CPU con ocho hilos, 0,25 nanosegundos por número;
-- en la GPU, 25 microsegundos fijos y 0,74 nanosegundos por número, viajes incluidos.
+- en la GPU, 25,5 microsegundos fijos y 0,74 nanosegundos por número, viajes incluidos.
 
 1. ¿A partir de cuántos números conviene la GPU?
 2. ¿Y si los números ya están en la memoria de la GPU y el resultado se queda allí? El kernel solo tarda 0,036 nanosegundos por número, y lanzarlo, 5,5 microsegundos. Calcula el corte y di si te lo crees.
 3. ¿Qué le cambiarías al problema para que conviniera aunque hubiera que viajar?
+
+Haz las cuentas primero y compruébalas aquí:
+
+<Instrumento id="ins-cuando-gana-la-gpu" escena="libre" />
 
 <Pista>
 
@@ -300,7 +306,7 @@ En la primera, compara antes que nada los dos costes por número.
 
 1. Con ninguno. La GPU cuesta más por cada número y además tiene un coste fijo, así que cuantos más haya, más pierde.
 2. Hay que igualar 0,25 · n y 5500 + 0,036 · n, y sale n ≈ 25 700. No es de fiar. Esos 0,25 nanosegundos salieron de una lista de 64 millones, que no cabe en ninguna caché, y con 25 700 números cabe entera en la L2. Allí manda la cuenta y no la memoria. Además había ocho hilos, y crearlos cuesta más que lanzar el kernel. Con el hilo que ya está en marcha, que tarda casi 1 nanosegundo por número, el corte baja a unos 5800. Un número medido en un sitio no se puede llevar a otro sin pensarlo.
-3. Más cuentas por número. Con diez senos por cada uno, la CPU pasa a 1,2 nanosegundos, si se reparte bien, y la GPU a 0,89, y entonces gana la GPU desde unos 80 000 números. También sirve pedirle otras cosas a los mismos datos cuando ya están allí, y viajar solo una vez.
+3. Más cuentas por número. Con diez senos por cada uno, la CPU pasa a 1,23 nanosegundos, si se reparte bien, y la GPU a 0,893, y entonces gana la GPU desde unos 75 500 números. También sirve pedirle otras cosas a los mismos datos cuando ya están allí, y viajar solo una vez.
 
 </Solucion>
 

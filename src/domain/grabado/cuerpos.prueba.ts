@@ -393,6 +393,7 @@ describe('la letra impresa', () => {
         derecha: [0.5, 0, 0],
         abajo: [0, 0, 0.5],
         normal: [0, 1, 0],
+        extremos: [[3, 3, 2]],
       },
     ]);
     const [girada] = uno({ ...chip, giro: [0, 90, 0] }).letras;

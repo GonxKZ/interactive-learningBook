@@ -1,0 +1,234 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  /* El árbol a un lado y los que han salido al otro. Si no caben, uno debajo de otro. */
+  .cuenta {
+    display: grid;
+    gap: var(--e3);
+    align-items: start;
+  }
+
+  .cuenta-uno {
+    --nivel: 3rem;
+    --nudo: 1.625rem;
+
+    min-inline-size: 0;
+  }
+
+  /* Un ancho por ficha de la frase, y un alto por nivel. Cada operador cae encima de su sitio. */
+  .cuenta-arbol {
+    position: relative;
+    block-size: calc(var(--niveles) * var(--nivel));
+  }
+
+  .cuenta-arbol > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .cuenta path {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .cuenta path[data-suelta] {
+    stroke-dasharray: 3 3;
+  }
+
+  .cuenta path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.5px;
+  }
+
+  .cuenta-nudo {
+    position: absolute;
+    inset-block-start: calc((var(--hondo) + 0.36) * var(--nivel) - var(--nudo) / 2);
+    inset-inline-start: calc(100% * var(--x) / var(--fichas));
+    display: grid;
+    justify-items: center;
+    translate: -50% 0;
+  }
+
+  .cuenta-nudo > b,
+  .cuenta-posible {
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: var(--nudo);
+    block-size: var(--nudo);
+    border: 2px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font: var(--peso-fuerte) 0.9375rem / 1 var(--letra-codigo);
+  }
+
+  /* Lo que vale va debajo, sobre el papel, para que la rama no lo cruce. */
+  .cuenta-nudo > small {
+    min-inline-size: 1rem;
+    padding-inline: 2px;
+    background: var(--papel-elevado);
+    font: var(--letra-de-dato) / 1.1 var(--letra-codigo);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .cuenta-nudo[data-cambiada] > b {
+    border-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  /* Un trozo del que falta decir quién va encima. */
+  .cuenta-hueco {
+    position: absolute;
+    inset-block: calc(var(--hondo) * var(--nivel)) 0;
+    inset-inline-start: calc(100% * var(--desde) / var(--fichas));
+    box-sizing: border-box;
+    inline-size: calc(100% * var(--fichas-dentro) / var(--fichas));
+    border: var(--trazo) dashed var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel-hundido);
+  }
+
+  .cuenta-hueco > small {
+    position: absolute;
+    inset-block-end: 0.375rem;
+    inset-inline: 0;
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+    text-align: center;
+  }
+
+  .cuenta-posible {
+    position: absolute;
+    inset-block-start: calc(0.36 * var(--nivel) - var(--nudo) / 2);
+    inset-inline-start: calc(100% * var(--x) / var(--fichas-dentro));
+    padding: 0;
+    border-style: dashed;
+    translate: -50% 0;
+  }
+
+  button.cuenta-posible {
+    cursor: pointer;
+  }
+
+  /* El círculo es más pequeño que un dedo. Alrededor también responde. */
+  button.cuenta-posible::before {
+    position: absolute;
+    inset: calc((var(--nudo) - 2.75rem) / 2 - 2px);
+    /* Por arriba lo corta el borde del dibujo. */
+    inset-block-end: calc((var(--nudo) - 2.75rem) / 2 - 8px);
+    content: '';
+  }
+
+  button.cuenta-posible:hover {
+    border-style: solid;
+    border-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  .cuenta-frase {
+    display: grid;
+    grid-template-columns: repeat(var(--fichas), minmax(0, 1fr));
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .cuenta-frase > * {
+    display: grid;
+    place-content: center;
+    min-block-size: max(var(--dedo), 1.75rem);
+    font: 1rem / 1 var(--letra-codigo);
+  }
+
+  .cuenta-frase > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cuenta-frase > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .cuenta-escrito {
+    display: grid;
+    place-content: center;
+    min-block-size: var(--dedo);
+  }
+
+  .cuenta-escrito > code {
+    padding: 0;
+    background: none;
+    font: var(--letra-de-dato) / 1.3 var(--letra-codigo);
+  }
+
+  /* — Los que han salido ————————————————————————————————————————————————————————— */
+
+  /* Hay sitio para todos desde el principio: los que faltan son marcos vacíos. */
+  .cuenta-hechos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+    gap: 0.375rem;
+  }
+
+  .cuenta-hecho {
+    position: relative;
+    box-sizing: border-box;
+    block-size: 3.25rem;
+    padding: 0.25rem 0.375rem 1.125rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .cuenta-hecho[data-falta] {
+    border-style: dashed;
+    background: none;
+  }
+
+  .cuenta-hecho > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .cuenta-hecho > i {
+    position: absolute;
+    inset-block-start: calc(0.25rem + (3.25rem - 1.375rem) * (var(--hondo) + 0.36) / var(--niveles));
+    inset-inline-start: calc(0.375rem + (100% - 0.75rem) * var(--x) / var(--fichas));
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: var(--tinta);
+    translate: -50% -50%;
+  }
+
+  .cuenta-hecho > b {
+    position: absolute;
+    inset-block-end: 1px;
+    inset-inline: 0;
+    font: var(--peso-fuerte) var(--letra-de-dato) / 1.2 var(--letra-codigo);
+    text-align: center;
+  }
+
+  .cuenta-hecho[data-cambiada] {
+    border-color: var(--acento);
+    background: var(--acento-tenue);
+  }
+
+  @container vista (min-width: 30rem) {
+    .cuenta {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: var(--e5);
+    }
+
+    .cuenta-uno {
+      --nivel: 3.5rem;
+      --nudo: 1.875rem;
+    }
+  }
+}

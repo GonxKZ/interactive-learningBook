@@ -1,0 +1,21 @@
+{
+  "id": "especializar-y-sobrecargar/salida",
+  "titulo": "Cuántas funciones hay detrás de `<<`",
+  "determinista": true,
+  "archivos": [
+    "escribe.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuantas",
+      "titulo": "Las que dice GCC que ha mirado",
+      "orden": "g++ -std=c++23 escribe.cpp 2>&1 | grep -E 'no match|there are'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "candidates"
+        }
+      }
+    }
+  ]
+}

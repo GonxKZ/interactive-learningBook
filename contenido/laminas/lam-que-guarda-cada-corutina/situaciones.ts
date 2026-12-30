@@ -41,8 +41,11 @@ export interface Marco {
   readonly variable?: string;
   /** Por dónde tiene que seguir. Mientras corre no está apuntado en ninguna parte. */
   readonly sigue?: string;
-  /** Un marco que no es de una función del programa, o uno sobre el que ha escrito otra. */
-  readonly clase?: 'ajeno' | 'pisado';
+  /**
+   * Un marco que no es de una función del programa, uno sobre el que ha escrito otra, o uno que sigue escrito y ya no es de
+   * nadie.
+   */
+  readonly clase?: 'ajeno' | 'pisado' | 'libre';
   /** Los renglones que ocupa, si son más de uno. */
   readonly ocupa?: number;
 }
@@ -57,6 +60,8 @@ const deCuenta = ({ i }: Parada, corre = false): Marco => ({
   ...(!corre && { sigue: String(LINEA.cuenta) }),
 });
 const losDos = (va: Parada, corre = false): readonly Marco[] => [deTabla(va), deCuenta(va, corre)];
+const deNadie = (marcos: readonly Marco[]): readonly Marco[] =>
+  marcos.map((marco) => ({ ...marco, clase: 'libre' }));
 
 /** La de C, con su propia pila. */
 interface ConPila {
@@ -112,6 +117,8 @@ export interface Estado {
   readonly mano: AMano;
   /** Lo que hay debajo de `main` y no es de ninguna de las cuatro. */
   readonly debajoDeMain: readonly Marco[];
+  /** Lo que queda escrito más allá de donde señala `%rsp`. */
+  readonly masAlla: readonly Marco[];
   /** De cuál se ha llenado la página. En el papel están empezadas las cuatro, una encima de otra. */
   readonly llena: Manera | null;
   /** Lo que se enciende, por el principio de su nombre. */
@@ -158,6 +165,7 @@ const todasEn = (va: Parada): Estado => ({
   python: enDosObjetos(va),
   mano: enSuStruct(va),
   debajoDeMain: [],
+  masAlla: [],
   llena: null,
   luce: [],
 });
@@ -171,6 +179,7 @@ interface Cambio {
   readonly python?: Partial<DePython>;
   readonly mano?: Partial<AMano>;
   readonly debajoDeMain?: readonly Marco[];
+  readonly masAlla?: readonly Marco[];
   readonly llena?: Manera;
   readonly luce: readonly string[];
 }
@@ -211,6 +220,7 @@ const SIN_VARIABLES: readonly Marco[] = losDos(TERCERA).map(({ nombre, sigue }) 
   ...(sigue !== undefined && { sigue }),
 }));
 const DE_CPP: Marco = { nombre: 'C++', clase: 'ajeno' };
+const SIN_EMPEZAR: Marco = { nombre: 'cuenta', sigue: String(LINEA.empieza) };
 
 const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'cuatro-paradas': [0, 1, 2, 3].map((cual) => ({
@@ -228,8 +238,14 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'sin-guardar': seguir(
     REPOSO,
     { debajoDeMain: losDos(TERCERA), luce: ['hilo/tabla', 'hilo/cuenta'] },
-    { debajoDeMain: [OTRA], luce: ['hilo/otra'] },
+    { debajoDeMain: [], masAlla: deNadie(losDos(TERCERA)), luce: ['hilo/main', 'rsp'] },
+    { debajoDeMain: [OTRA], masAlla: [], luce: ['hilo/otra'] },
     { debajoDeMain: PISADOS, luce: ['hilo/tabla', 'hilo/cuenta'] },
+  ),
+  'con-suerte': seguir(
+    REPOSO,
+    { masAlla: deNadie(losDos(TERCERA)), luce: ['hilo/main'] },
+    { debajoDeMain: losDos(TERCERA, true), masAlla: [], luce: ['hilo/tabla', 'hilo/cuenta'] },
   ),
   'parar-en-c': seguir(
     REPOSO,
@@ -279,8 +295,11 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   ),
   'parar-en-java': seguir(
     REPOSO,
-    { java: { marcos: losDos(PRIMERA, true), estan: 'hilo', objeto: false }, luce: ['java'] },
-    { java: enSuObjeto(PRIMERA), luce: ['java'] },
+    {
+      java: { marcos: losDos(PRIMERA, true), estan: 'hilo', objeto: false },
+      luce: ['java/tabla', 'java/cuenta'],
+    },
+    { java: enSuObjeto(PRIMERA), luce: ['java/tabla', 'java/cuenta'] },
     { debajoDeMain: [OTRA], luce: ['hilo/otra'] },
   ),
   'seguir-en-java': seguir(
@@ -291,10 +310,15 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   anclada: seguir(
     REPOSO,
     {
-      java: { marcos: [deTabla(PRIMERA), DE_CPP, deCuenta(PRIMERA, true)], estan: 'hilo' },
+      java: { marcos: [deTabla(PRIMERA), DE_CPP, deCuenta(PRIMERA, true)], estan: 'hilo', objeto: false },
       luce: ['java/C++'],
     },
     { java: { anclada: true }, luce: ['java/anclada', 'java/C++'] },
+  ),
+  'soltar-en-java': seguir(
+    REPOSO,
+    { java: { marcos: deNadie(losDos(TERCERA)) }, luce: ['java/objeto'] },
+    { java: { marcos: [], objeto: false }, luce: ['hilo/main'] },
   ),
   'parar-en-python': seguir(
     REPOSO,
@@ -311,10 +335,11 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'sin-yield-from': seguir(
     REPOSO,
     {
-      python: { tabla: null, cuenta: { nombre: 'cuenta', sigue: String(LINEA.empieza) }, delega: false },
+      python: { tabla: null, cuenta: null, delega: false },
       debajoDeMain: [{ nombre: 'tabla', variable: 'fila 0' }],
-      luce: ['hilo/tabla', 'python/cuenta'],
+      luce: ['hilo/tabla'],
     },
+    { python: { cuenta: SIN_EMPEZAR }, luce: ['python/cuenta'] },
     {
       python: { ejemplar: 1 },
       debajoDeMain: [{ nombre: 'tabla', variable: 'fila 1' }],
@@ -341,6 +366,15 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     REPOSO,
     { mano: { corren: LAS_DOS }, luce: ['mano/llama'] },
     { mano: enSuStruct(CUARTA), luce: ['mano/tabla/variable', 'mano/cuenta/variable'] },
+  ),
+  'sin-apuntar': seguir(
+    REPOSO,
+    { mano: { va: PRIMERA, estados: { tabla: 0, cuenta: 1 } }, luce: ['mano/tabla/estado'] },
+    { mano: { estados: { tabla: 0, cuenta: 0 }, corren: LAS_DOS }, luce: ['mano/llama'] },
+    {
+      mano: { estados: { tabla: 0, cuenta: 1 }, corren: [] },
+      luce: ['mano/tabla/variable', 'mano/cuenta/variable'],
+    },
   ),
   acabada: seguir(
     REPOSO,

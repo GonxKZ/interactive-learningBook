@@ -258,12 +258,32 @@ const lamina: Lamina = {
         {
           pieza: 'hilo',
           texto:
-            'Se vuelve a `main` y se dejan ahí. `main` llama a otra función, que cae en el mismo sitio y lo llena de sietes.',
+            'Se vuelve a `main` sin hacer nada más. `%rsp` ha subido, y los dos marcos siguen escritos en un sitio que ya está libre.',
+        },
+        {
+          pieza: 'hilo',
+          texto: '`main` llama a otra función, que cae ahí mismo y lo llena todo de sietes.',
         },
         {
           pieza: 'hilo',
           texto:
-            'Se intenta seguir con `cuenta`, y donde estaba el 2 hay un 7. La dirección de vuelta es otro 7, y el programa muere.',
+            'Se intenta seguir con `cuenta`, y donde estaba el 2 hay un 7. La dirección de vuelta también está hecha de sietes, y el programa muere.',
+        },
+      ],
+    },
+    {
+      id: 'con-suerte',
+      titulo: 'El mismo fallo cuando no se nota',
+      pasos: [
+        {
+          pieza: 'hilo',
+          texto:
+            'Otra vez se vuelve a `main` sin guardar nada, y ahora `main` no llama a nadie. Los marcos están en sitio libre, pero nadie escribe en él.',
+        },
+        {
+          pieza: 'hilo',
+          texto:
+            'Se sigue con `cuenta`, que encuentra su 2. El programa acaba bien, y dejará de hacerlo cuando alguien añada una llamada en medio.',
         },
       ],
     },
@@ -438,6 +458,21 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'soltar-en-java',
+      titulo: 'Una de Java con la que no se va a seguir',
+      pasos: [
+        {
+          pieza: 'trozo',
+          texto: '`main` se ha olvidado de ella, y no hay nadie más que sepa dónde está el objeto.',
+        },
+        {
+          pieza: 'hilo',
+          texto:
+            'El recolector se lo lleva con los dos marcos dentro. Si `cuenta` tenía un `finally`, no se ejecuta.',
+        },
+      ],
+    },
+    {
       id: 'parar-en-python',
       titulo: 'Parar en Python',
       pasos: [
@@ -483,9 +518,14 @@ const lamina: Lamina = {
       titulo: 'Olvidarse del `yield from`',
       pasos: [
         {
+          pieza: 'hilo',
+          texto:
+            'Sin ningún `yield`, `tabla` es una función corriente, y está en la pila del hilo como cualquier otra.',
+        },
+        {
           pieza: 'delegado',
           texto:
-            'Sin ningún `yield`, `tabla` es una función corriente. Llama a `cuenta()`, y sale un generador que nadie pone a correr.',
+            'Llama a `cuenta()`, y sale un generador que nadie pone a correr. Está parado antes de su primera línea.',
         },
         {
           pieza: 'delegado',
@@ -541,6 +581,27 @@ const lamina: Lamina = {
           pieza: 'vivas',
           texto:
             'Un `switch` mira el estado y salta a la mitad del bucle. Acaban la fila, empiezan la otra y vuelven.',
+        },
+      ],
+    },
+    {
+      id: 'sin-apuntar',
+      titulo: 'Volver sin haber apuntado el estado',
+      pasos: [
+        {
+          pieza: 'numero',
+          texto:
+            'A `sigue_tabla` se le ha olvidado poner el 1 antes de volver a `main`. Su estado es un 0, que quiere decir que no ha empezado.',
+        },
+        {
+          pieza: 'maquina',
+          texto:
+            '`main` la llama otra vez, y ella entra por el principio. Vuelve a la fila 0 y pone `cuenta` a cero.',
+        },
+        {
+          pieza: 'vivas',
+          texto:
+            'Para con un 0 y un 0, igual que la vez anterior. Se la llame las veces que se la llame, no acaba.',
         },
       ],
     },

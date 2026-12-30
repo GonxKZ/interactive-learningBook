@@ -66,13 +66,27 @@ export async function cambiar(
 /**
  * Deja que el motor pinte con el procesador. En el libro no lo hace: sin tarjeta gráfica se queda la estampa. Hay que
  * llamarla antes de abrir la página.
+ *
+ * Quien pinta entonces es SwiftShader, y con las cuatro muestras por píxel que pide el motor se equivoca: la profundidad de
+ * cada una la toma al otro lado del centro. En una pared vista de canto, eso cae fuera de ella y la pone por delante de lo que
+ * la tapa. Por eso se le deja una sola, que está en el centro, y los bordes los alisan las imágenes que el motor suma en
+ * reposo. Con `muestras: 4` se quedan las del motor.
  */
-export async function conElProcesador(pagina: Page): Promise<void> {
+export async function conElProcesador(
+  pagina: Page,
+  { muestras }: { readonly muestras: 1 | 4 } = { muestras: 1 },
+): Promise<void> {
   await cambiar(pagina, ['HTMLCanvasElement', 'getContext'], (pedir, tipo, opciones) =>
     pedir(tipo, Object.assign({}, opciones, { failIfMajorPerformanceCaveat: false })),
   );
   // Sin la ficha, el navegador solo dice que pinta «WebKit WebGL».
   await cambiar(pagina, ['WebGL2RenderingContext', 'getExtension'], (pedir, cual) =>
     cual === 'WEBGL_debug_renderer_info' ? null : pedir(cual),
+  );
+  if (muestras === 4) return;
+  await cambiar(
+    pagina,
+    ['WebGL2RenderingContext', 'renderbufferStorageMultisample'],
+    (pedir, donde, _cuatro, ...lienzo) => pedir(donde, 0, ...lienzo),
   );
 }

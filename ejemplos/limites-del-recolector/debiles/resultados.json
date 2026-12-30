@@ -1,8 +1,8 @@
 {
   "id": "limites-del-recolector/debiles",
-  "huella": "f75855af5042c9d5f0ec9241eb0f0228f95f9815df25c62572bd18c45f06b0dd",
+  "huella": "451109e750fa74470b20f7d3798d0fe3e7ae224482b8063d84c35e9ee8412066",
   "huellas": {
-    "manifiesto": "7caed44f0b52d9e4070b885799d9e08b6bd5612b9ec15cdef60280f402ea4667",
+    "manifiesto": "8ebfa6d090fd80e7d54f2ae71e8a2bd22d62d04a77564dfe5b80572376e6c514",
     "archivos": [
       {
         "nombre": "Mapa.java",
@@ -11,23 +11,27 @@
       {
         "nombre": "debil.py",
         "huella": "75112e9cc396d0ac08090c7f5973f7c3cb8f5a18952f495abff4f673bb053ee2"
+      },
+      {
+        "nombre": "Claves.java",
+        "huella": "b465ae33ded325344bba62099e47e04902fafa3aefc6307cef001cf8528aa885"
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:59:09.592Z",
+  "ejecutado": "2026-12-28T13:42:02.651Z",
   "herramientas": {
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
     "javac": "javac 21.0.13.1",
     "linux": "Linux 7.0.0-48-generic",
     "python3": "Python 3.14.4"
   },
   "estado": {
-    "perfil": "low-power",
+    "perfil": "balanced",
     "megahercios": 1398,
-    "megaherciosPermitidos": 4001,
+    "megaherciosPermitidos": 5263,
     "turbo": true,
-    "carga": 61.33
+    "carga": 60.07
   },
   "pasos": [
     {
@@ -44,6 +48,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "  se lee cala.jpg del disco\nes la misma: True\nquedan guardadas: 0\n  se lee cala.jpg del disco\n",
+      "errores": ""
+    },
+    {
+      "id": "claves",
+      "orden": "javac Claves.java && java Claves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan [cala, 7]\n",
       "errores": ""
     }
   ]

@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/mismo",
+  "huella": "e098fbbc6616aa652ebd7474b2ed54cb113c918aa640d96cf9584c3e58a9a5a8",
+  "huellas": {
+    "manifiesto": "d7780df07c7a834ff2dc709c0b907ab7db78fa54766333d013843cd9ed498800",
+    "archivos": [
+      {
+        "nombre": "mismo.py",
+        "huella": "6b8f75e9342811d9475b98502ca580d11348a06a1bcc84f1b4c8e8c75a8acdc7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:37:16.782Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 mismo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tupla: True\nlista: False\ntupla RESUME LOAD_CONST RETURN_VALUE\nlista RESUME BUILD_LIST LOAD_CONST LIST_EXTEND RETURN_VALUE\n",
+      "errores": ""
+    }
+  ]
+}

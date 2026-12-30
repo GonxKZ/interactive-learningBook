@@ -2,9 +2,12 @@ import { readFileSync } from 'node:fs';
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { analizarMarcado } from '#dominio/texto/marcado.ts';
+import { revisarRecorrido } from '#aplicacion/laboratorio/revision.ts';
+import { faltasDeTexto } from '#aplicacion/laboratorio/texto.ts';
+import type { FormaDeTexto } from '#aplicacion/laboratorio/texto.ts';
 import { thompson } from './automata.ts';
 import { leerExpresion } from './expresion.ts';
+import { mesaDeThompson } from './instrumento.ts';
 import { deCasilla, listasDe, luces, motor, nombradosPor, nombreDeFila, valeLaFila } from './motor.ts';
 import type { Accion, Estado } from './motor.ts';
 
@@ -238,24 +241,36 @@ it('un espacio se dice con su nombre, y en medio de una expresión se ve', () =>
   );
 });
 
-/** Letras de las que rompen un texto: acentos graves, asteriscos, corchetes y espacios. */
-const rara = fc.constantFrom('a', ' ', '`', '\\*', '\\[', '\\]', '\\\\', '.', '^', '$', '«');
+/** Letras de las que rompen un texto: acentos graves, asteriscos, paréntesis, comillas y espacios. */
+const rara = fc.constantFrom(
+  ...['a', ' ', '`', '\\*', '\\[', '\\]', '\\\\', '\\(', '\\)', '.', '^', '$', '«', '»'],
+);
 test.prop([fc.array(rara, { minLength: 1, maxLength: 4 }), fc.constantFrom('', '*', '+', '?', '|')])(
   'todo lo que se cuenta se puede escribir en la página, con cualquier letra',
   (letras, signo) => {
     const escrita = signo === '|' ? letras.join('|') : letras.map((letra) => `${letra}${signo}`).join('');
-    const { cuenta, estados } = entera(con(escrita, 'a` *'));
-    const dichos = estados.flatMap((estado) => {
+    const { cuenta, estados } = entera(con(escrita, 'a` *(»'));
+    // Casi todo se repite de un estado al siguiente, y con mirarlo una vez basta.
+    const dichos = new Map(cuenta.map((texto): readonly [string, FormaDeTexto] => [texto, 'frase']));
+    for (const estado of estados) {
       const accion = motor.siguiente(estado);
-      const piezas = motor.piezas(estado).flatMap(function todas(id): readonly string[] {
+      if (accion !== null) dichos.set(motor.describir(accion, estado), 'rotulo');
+      motor.piezas(estado).forEach(function mira(id): void {
         const una = motor.examinar(estado, id);
-        return una === null ? [] : [una.nombre, una.valor, una.explicacion, ...una.partes.flatMap(todas)];
+        if (una === null) return;
+        dichos.set(una.nombre, 'rotulo').set(una.valor, 'valor').set(una.explicacion, 'frase');
+        una.partes.forEach(mira);
       });
-      return [...(accion === null ? [] : [motor.describir(accion, estado)]), ...piezas];
-    });
-    for (const texto of [...cuenta, ...dichos]) expect(analizarMarcado(texto).errores, texto).toEqual([]);
+    }
+    for (const [texto, forma] of dichos) expect(faltasDeTexto(texto, forma), texto).toEqual([]);
   },
 );
+
+// Las encontraron las semillas 56216496 y 700343357: el acento salía bien, y el paréntesis se le contaba a la frase.
+it.each(['`(', '(`', '«', '»`', '('])('se puede querer leer %s, y se cita entero', (letra) => {
+  const lee = { tipo: 'propia', accion: { tipo: 'letra', letra } } as const;
+  expect(revisarRecorrido(mesaDeThompson, 0, [lee, { tipo: 'piloto' }, lee])).toEqual([]);
+});
 
 it('antes de montarlo no se lee nada', () => {
   const uno = con('ab');

@@ -1,0 +1,30 @@
+{
+  "id": "inmutabilidad/cada-cambio",
+  "huella": "2fc0f5ded0801bd634a402e0ede1fb508ec38b0a5c8f21b87f8d8aa62c0dd753",
+  "huellas": {
+    "manifiesto": "77cd032058724792052a939ae2ab76da81cf56cf11d5de090df33e036b834c74",
+    "archivos": [
+      {
+        "nombre": "Foto.java",
+        "huella": "d2bb26c815612f0c9defb341e42511570124aa073b579b72b09e74344178cc5b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:37:00.974Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "javac Foto.java && java Foto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Ada, Alan, Grace, ADA, ALAN]\ndiez mil en ArrayList: 0.2 millones de bytes\ndiez mil en CopyOnWriteArrayList: 200.2 millones de bytes\n",
+      "errores": ""
+    }
+  ]
+}

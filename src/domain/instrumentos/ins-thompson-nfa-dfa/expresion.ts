@@ -1,4 +1,5 @@
 /** Lee una expresión regular y la deja en un árbol. Es la de `ejemplos/gramaticas/de-l/expresion.ts`, sin excepciones. */
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 
 /** Del primero al último, los dos incluidos, en escalares Unicode. */
 export type Rango = readonly [desde: number, hasta: number];
@@ -172,8 +173,5 @@ export const escribirExpresion = (e: Expresion): string => escribir(e).texto;
 
 /** Con los espacios a la vista. */
 export const conEspacios = (texto: string): string => texto.replace(/\s/gu, '␣');
-/** Entre marcas de código, para contarlo. Lo que lleva un acento grave va entre comillas, que si no las rompe. */
-export const enCodigo = (texto: string): string => {
-  const visto = conEspacios(texto);
-  return visto.includes('`') ? `«${visto.replace(/[\\`*[\]]/gu, '\\$&')}»` : `\`${visto}\``;
-};
+/** Como código, para contarlo. */
+export const enCodigo = (texto: string): string => citarCodigo(conEspacios(texto));

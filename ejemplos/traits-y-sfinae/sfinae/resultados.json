@@ -1,20 +1,24 @@
 {
   "id": "traits-y-sfinae/sfinae",
-  "huella": "05656c4c42affa007bbd932a988fe279abbf7a93d68cf3c0f3c8ff1bc4c3a60e",
+  "huella": "a0e7ca4df251e2d65feb5f9b7449a882d595a3e2fb738176c8f0f453e0a4390b",
   "huellas": {
-    "manifiesto": "f8f04c5998bf378547c29e73c8346d2445bffca60248ce4621ed510de5430f14",
+    "manifiesto": "639f8e58153057eaf9bf26d622b05535ab2269eb4671f87fc6568769e3af7257",
     "archivos": [
       {
         "nombre": "sfinae.cpp",
         "huella": "b8282ed875ab1f69a6d34593f16da16a9464fbd3f678f6f072cfe5c01c1664db"
+      },
+      {
+        "nombre": "situaciones.cpp",
+        "huella": "1208ef57289fb2959c218cca1ec63e54211bc3f3ece6b62031caad5b58384bfa"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:08:12.610Z",
+  "ejecutado": "2026-12-30T06:42:47.247Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
@@ -49,6 +53,246 @@
       "senal": null,
       "salida": "",
       "errores": "sfinae.cpp:11:19: error: static assertion failed due to requirement 'sizeof(int) >= 8': solo tipos grandes\n   11 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ^~~~~~~~~~~~~~\nsfinae.cpp:16:10: note: in instantiation of template class 'Envoltorio<int>' requested here\n   16 | typename Envoltorio<T>::tipo envolver(T x) { return x; }\n      |          ^\nsfinae.cpp:24:5: note: while substituting deduced template arguments into function template 'envolver' [with T = int]\n   24 |     envolver(7);\n      |     ^\nsfinae.cpp:11:29: note: expression evaluates to '4 >= 8'\n   11 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\n1 error generated.\n"
+    },
+    {
+      "id": "un-siete",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DNADA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "un-siete-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DNADA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "vector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DVECTOR situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la plantilla\n",
+      "errores": ""
+    },
+    {
+      "id": "vector-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DVECTOR situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la plantilla\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOS_TIPOS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-tipos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDOS_TIPOS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "en-la-lista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "en-la-lista-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "en-lo-que-devuelve",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDEVUELVE situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "en-lo-que-devuelve-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDEVUELVE situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "una-expresion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DEXPRESION situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "una-expresion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DEXPRESION situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "privado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPRIVADO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "privado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPRIVADO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-otra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_OTRA situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:86:10: error: no matching function for call to ‘medir(int)’\n   86 |     medir(7);\n      |     ~~~~~^~~\nsituaciones.cpp:86:10: note: there is 1 candidate\nsituaciones.cpp:37:6: note: candidate 1: ‘template<class T> void medir(const T&, const typename T::value_type*)’\n   37 | void medir(T const&, typename T::value_type const* = nullptr) DICE(\"la plantilla\")\n      |      ^~~~~\nsituaciones.cpp:37:6: note: template argument deduction/substitution failed:\nsituaciones.cpp: In substitution of ‘template<class T> void medir(const T&, const typename T::value_type*) [with T = int]’:\nsituaciones.cpp:86:10:   required from here\n   86 |     medir(7);\n      |     ~~~~~^~~\nsituaciones.cpp:37:6: error: ‘int’ is not a class, struct, or union type\n   37 | void medir(T const&, typename T::value_type const* = nullptr) DICE(\"la plantilla\")\n      |      ^~~~~\n"
+    },
+    {
+      "id": "sin-otra-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_OTRA situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:86:5: error: no matching function for call to 'medir'\n   86 |     medir(7);\n      |     ^~~~~\nsituaciones.cpp:37:6: note: candidate template ignored: substitution failure [with T = int]: type 'int' cannot be used prior to '::' because it has no members\n   37 | void medir(T const&, typename T::value_type const* = nullptr) DICE(\"la plantilla\")\n      |      ^                        ~\n1 error generated.\n"
+    },
+    {
+      "id": "en-el-cuerpo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCUERPO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In instantiation of ‘void medir(const T&) [with T = int]’:\nsituaciones.cpp:86:10:   required from here\n   86 |     medir(7);\n      |     ~~~~~^~~\nsituaciones.cpp:29:28: error: ‘int’ is not a class, struct, or union type\n   29 |     typename T::value_type uno{};\n      |                            ^~~\n"
+    },
+    {
+      "id": "en-el-cuerpo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCUERPO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:29:14: error: type 'int' cannot be used prior to '::' because it has no members\n   29 |     typename T::value_type uno{};\n      |              ^\nsituaciones.cpp:86:5: note: in instantiation of function template specialization 'medir<int>' requested here\n   86 |     medir(7);\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "por-defecto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPOR_DEFECTO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘void medir(const T&, int) [with T = int]’:\nsituaciones.cpp:34:31: error: ‘cuantos’ is not a member of ‘int’\n   34 | void medir(T const&, int = T::cuantos) DICE(\"la plantilla\")\n      |                               ^~~~~~~\nsituaciones.cpp:86:10: note:   when instantiating default argument for call to ‘void medir(const T&, int) [with T = int]’\n   86 |     medir(7);\n      |     ~~~~~^~~\n"
+    },
+    {
+      "id": "por-defecto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPOR_DEFECTO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:34:28: error: type 'int' cannot be used prior to '::' because it has no members\n   34 | void medir(T const&, int = T::cuantos) DICE(\"la plantilla\")\n      |                            ^\nsituaciones.cpp:86:5: note: in instantiation of default function argument expression for 'medir<int>' required here\n   86 |     medir(7);\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "con-el-segundo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPOR_DEFECTO -DCON_EL_SEGUNDO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la plantilla\n",
+      "errores": ""
+    },
+    {
+      "id": "con-el-segundo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPOR_DEFECTO -DCON_EL_SEGUNDO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la plantilla\n",
+      "errores": ""
+    },
+    {
+      "id": "envolver",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DENVOLVER situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In instantiation of ‘struct Envoltorio<int>’:\nsituaciones.cpp:64:30:   required by substitution of ‘template<class T> typename Envoltorio<T>::tipo envolver(T) [with T = int]’\n   64 | typename Envoltorio<T>::tipo envolver(T x) {\n      |                              ^~~~~~~~\nsituaciones.cpp:82:13:   required from here\n   82 |     envolver(7);\n      |     ~~~~~~~~^~~\nsituaciones.cpp:55:29: error: static assertion failed: solo tipos grandes\n   55 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\nsituaciones.cpp:55:29: note: the comparison reduces to ‘(4 >= 8)’\n"
+    },
+    {
+      "id": "envolver-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DENVOLVER situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:55:19: error: static assertion failed due to requirement 'sizeof(int) >= 8': solo tipos grandes\n   55 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ^~~~~~~~~~~~~~\nsituaciones.cpp:64:10: note: in instantiation of template class 'Envoltorio<int>' requested here\n   64 | typename Envoltorio<T>::tipo envolver(T x) {\n      |          ^\nsituaciones.cpp:82:5: note: while substituting deduced template arguments into function template 'envolver' [with T = int]\n   82 |     envolver(7);\n      |     ^\nsituaciones.cpp:55:29: note: expression evaluates to '4 >= 8'\n   55 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\n1 error generated.\n"
+    },
+    {
+      "id": "ocho-bytes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DOCHO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la plantilla\n",
+      "errores": ""
+    },
+    {
+      "id": "ocho-bytes-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DOCHO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la plantilla\n",
+      "errores": ""
+    },
+    {
+      "id": "vacia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DVACIA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "vacia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DVACIA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "condicion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCONDICION situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
+    },
+    {
+      "id": "condicion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCONDICION situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la otra\n",
+      "errores": ""
     }
   ]
 }

@@ -20,7 +20,7 @@ import type { Anotar, DefectoDeVista } from './defectos.ts';
 import { leerDibujo } from './dibujado.ts';
 import { momentosDe } from './momentos.ts';
 import type { Momento } from './momentos.ts';
-import { escenasConAjustes, probarAjuste } from './revisar-ajustes.ts';
+import { escenasConAjustes, esDeOtraEscena, probarAjuste } from './revisar-ajustes.ts';
 import { revisarDibujo, revisarIdentificadores } from './revisar-dibujo.ts';
 
 export interface OpcionesDeRevisionDeVista {
@@ -292,7 +292,7 @@ function crearRevisorDeVista<Configuracion, Estado, Accion, Suceso>(
     for (const ajuste of dibujo.ajustes ?? []) {
       const lugar = `escena «${escena.id}», ajuste «${ajuste.id}»`;
       const intento = intentar(() => {
-        ajuste.disponible?.(configuracion);
+        if (esDeOtraEscena(ajuste, configuracion)) return [];
         return probarAjuste(ajuste, configuracion, (mensaje) => {
           anotar('ajustes', lugar, mensaje);
         });

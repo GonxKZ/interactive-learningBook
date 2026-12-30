@@ -1,13 +1,14 @@
 /**
  * El nombre de la pieza que se mira en el aire. Es lo que dice de qué se está hablando, así que siempre está: si no cabe en
- * un renglón, se parte en varios, y si tampoco, se arrima al borde. De la que no se ve ningún punto, porque es toda
- * la lámina o queda detrás de otra, se escribe en una esquina y sin línea.
+ * un renglón, se parte en varios, y si tampoco, se arrima al borde. Se escribe en una esquina y sin línea el de la pieza de
+ * la que no se ve ningún punto, porque es toda la lámina o queda detrás de otra, y el de la que está tan rodeada de letra
+ * que cualquier línea tacharía algo.
  */
 import type { IdPieza } from '../compartido/identificadores.ts';
 import { area, recortar } from '../grabado/geometria.ts';
 import type { Punto } from '../grabado/geometria.ts';
-import { colocar } from './llamadas.ts';
-import type { Ancla, Bulto, Pagina, Rectangulo, Rumbo } from './llamadas.ts';
+import { colocadorDe, fueraDe, tachados } from './llamadas.ts';
+import type { Ancla, Bulto, Pagina, Rectangulo, Rumbo, Suelto } from './llamadas.ts';
 
 /** Lo ancho que puede ser un renglón del nombre, en veces la letra: entero, y partido en cada vez más renglones. */
 export const RENGLONES: readonly number[] = [Infinity, 12, 7];
@@ -68,7 +69,15 @@ interface PorNombrar {
   /** Una por cada forma de escribirlo, de la que menos renglones tiene a la que más. */
   readonly medidas: readonly Medida[];
   readonly anclas: readonly Ancla[];
+  /** Los demás puntos de la pieza que se ven, por si desde esos la línea tacha algo. Solo se buscan si hacen falta. */
+  readonly otras?: () => readonly Ancla[];
   readonly antes?: Puesto | null;
+}
+
+/** Lo que hay dibujado: lo que ocupa cada pieza y lo que hay escrito en ellas. */
+interface Dibujado {
+  readonly bultos: readonly Bulto[];
+  readonly letras: readonly Suelto[];
 }
 
 const enPuntos = ([x0, y0, x1, y1]: Rectangulo): readonly Punto[] => [
@@ -77,25 +86,33 @@ const enPuntos = ([x0, y0, x1, y1]: Rectangulo): readonly Punto[] => [
   [x1, y1],
   [x0, y1],
 ];
-const cubierto = (caja: Rectangulo, contorno: readonly Punto[]): number =>
-  Math.abs(area(recortar(enPuntos(caja), contorno)));
+const seTocan = (a: Rectangulo, b: Rectangulo): boolean =>
+  a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const cubierto = (caja: Rectangulo, bulto: Bulto): number =>
+  seTocan(caja, bulto.caja) ? Math.abs(area(recortar(enPuntos(caja), bulto.contorno))) : 0;
 
-/** Para saber cuánto tapa una caja, de una pieza en concreto y de la que más de las otras. */
-function balanza(quien: string, bultos: readonly Bulto[], { ancho, alto }: Medida) {
-  const papel: Rectangulo = [0, 0, ancho, alto];
+/** Lo que tapa una caja, de 0 a 1. */
+interface Balanza {
+  /** De todo lo que se ve de la pieza, la parte que queda debajo. */
+  readonly suya: (caja: Rectangulo) => number;
+  /** De la caja, la parte que cae encima de otra pieza. Si son varias, la de la que más. */
+  readonly ajena: (caja: Rectangulo) => number;
+}
+
+function balanzaDe(quien: string, bultos: readonly Bulto[], { ancho, alto }: Medida): Balanza {
   const suyos = bultos.filter((bulto) => bulto.quien === quien);
-  const seVe = suyos.reduce((total, { contorno }) => total + cubierto(papel, contorno), 0);
   // De lo menudo que tiene alrededor no se nota si lo tapa.
   const ajenos = bultos.filter(
     (bulto) => bulto.quien !== quien && Math.abs(area(bulto.contorno)) > (ancho * alto) / 200,
   );
-  return (caja: Rectangulo): { readonly suya: number; readonly ajena: number } => {
-    const suyo = suyos.reduce((total, { contorno }) => total + cubierto(caja, contorno), 0);
-    const ajeno = Math.max(0, ...ajenos.map(({ contorno }) => cubierto(caja, contorno)));
-    return {
-      suya: seVe > 0 ? suyo / seVe : 0,
-      ajena: ajeno / ((caja[2] - caja[0]) * (caja[3] - caja[1])),
-    };
+  const deLoSuyo = (caja: Rectangulo): number =>
+    suyos.reduce((total, bulto) => total + cubierto(caja, bulto), 0);
+  const seVe = deLoSuyo([0, 0, ancho, alto]);
+  return {
+    suya: (caja) => (seVe > 0 ? deLoSuyo(caja) / seVe : 0),
+    ajena: (caja) =>
+      Math.max(0, ...ajenos.map((bulto) => cubierto(caja, bulto))) /
+      ((caja[2] - caja[0]) * (caja[3] - caja[1])),
   };
 }
 
@@ -125,16 +142,23 @@ const DESPEGADO = 6;
 const VUELTA = Array.from({ length: 16 }, (_, i) => (i / 16) * 2 * Math.PI);
 const LEJOS = [1.2, 2.2, 3.4, 5, 7] as const;
 
-/** Un nombre que no cabe donde le toca: se arrima al borde, por donde menos tape. */
-function arrimado(
-  { medidas }: PorNombrar,
-  ancla: Ancla,
-  bultos: readonly Bulto[],
-  pagina: Pagina,
-): Nombre | null {
-  let mejor: { readonly nombre: Nombre; readonly nota: number } | null = null;
-  const [x, y] = ancla.en;
-  const tapado = balanza(ancla.quien, bultos, pagina);
+/** La parte de una pieza que puede tapar su nombre sin que se busque otro sitio. */
+const DEMASIADO = 0.15;
+
+/** Un nombre y su nota: cuanto más baja, mejor puesto está. */
+interface Calificado {
+  readonly nombre: Nombre;
+  readonly nota: number;
+}
+
+/** Un sitio pegado al borde para el nombre que cuelga de un punto. */
+interface Arrimo extends Pick<Nombre, 'forma' | 'rumbo' | 'caja'> {
+  readonly hasta: Punto;
+  /** Lo feo que queda, sin contar lo que tape. */
+  readonly fea: number;
+}
+
+function* arrimosDe([x, y]: Punto, medidas: readonly Medida[], pagina: Pagina): Generator<Arrimo> {
   const renglon = medidas[0]?.alto ?? 0;
   for (const [forma, medida] of medidas.entries()) {
     if (!entra(medida, pagina)) continue;
@@ -145,7 +169,7 @@ function arrimado(
         const caja = arrimar(
           medida,
           [x + dx * (hacia + medida.ancho / 2), y + dy * (hacia + medida.alto / 2)],
-          ancla.en,
+          [x, y],
           pagina,
         );
         const hasta: Punto = [
@@ -154,78 +178,126 @@ function arrimado(
         ];
         const largo = Math.hypot(hasta[0] - x, hasta[1] - y);
         if (largo < DESPEGADO) continue;
-        const fea = forma * 0.4 + largo / renglon / 6;
-        if (mejor !== null && fea >= mejor.nota) continue;
-        const { suya, ajena } = tapado(caja);
-        const nota = fea + suya * 12 + ajena * 2;
-        if (mejor !== null && nota >= mejor.nota) continue;
-        mejor = {
-          nota,
-          nombre: { forma, rumbo: { angulo, lejos }, caja, linea: [ancla.en, hasta], tapa: suya },
-        };
+        yield { forma, rumbo: { angulo, lejos }, caja, hasta, fea: forma * 0.4 + largo / renglon / 6 };
       }
     }
+  }
+}
+
+/**
+ * Un nombre que no cabe donde le toca: se arrima al borde, por donde menos tape. Se empieza por el primer punto de la pieza
+ * y, si desde él la tapa demasiado, se sigue con los demás. `null`, si por todas partes tacharía algo.
+ */
+function arrimado(
+  { medidas }: PorNombrar,
+  anclas: readonly Ancla[],
+  { bultos, letras }: Dibujado,
+  pagina: Pagina,
+): Nombre | null {
+  const balanzas = new Map<string, Balanza>();
+  let mejor: Calificado | null = null;
+  for (const { quien, en } of anclas) {
+    const balanza = balanzas.get(quien) ?? balanzaDe(quien, bultos, pagina);
+    balanzas.set(quien, balanza);
+    for (const { forma, rumbo, caja, hasta, fea } of arrimosDe(en, medidas, pagina)) {
+      // Primero lo que menos cuesta mirar: medir lo que tapa es lo más lento.
+      const tope = mejor?.nota ?? Infinity;
+      if (fea >= tope || tachados(en, hasta, letras) > 0) continue;
+      const tapa = balanza.suya(caja);
+      const sinLoAjeno = fea + tapa * 12;
+      if (sinLoAjeno >= tope) continue;
+      const nota = sinLoAjeno + balanza.ajena(caja) * 2;
+      if (nota < tope) mejor = { nombre: { forma, rumbo, caja, linea: [en, hasta], tapa }, nota };
+    }
+    if (mejor !== null && mejor.nombre.tapa < DEMASIADO) break;
   }
   return mejor?.nombre ?? null;
 }
 
-/** De una pieza de la que no se ve ningún punto, en la esquina que menos tape. */
+/** Sin línea, en la esquina que menos tape o, si en todas tapa bastante de su pieza, en otro punto del borde. */
 function enUnaEsquina({ medidas, pieza }: PorNombrar, bultos: readonly Bulto[], pagina: Pagina): Nombre {
   const { ancho, alto, borde } = pagina;
-  const tapado = balanza(pieza, bultos, pagina);
+  const { suya, ajena } = balanzaDe(pieza, bultos, pagina);
   const cual = medidas.findIndex((medida) => entra(medida, pagina));
   const forma = cual < 0 ? medidas.length - 1 : cual;
   const medida = medidas[forma] ?? { ancho: 0, alto: 0 };
-  const esquinas = [0, alto].flatMap((y) => [0, ancho].map((x): Punto => [x, y]));
-  const [mejor] = esquinas
-    .map((esquina) => {
-      const caja = arrimar(medida, esquina, esquina, pagina);
-      const { suya, ajena } = tapado(caja);
-      return { caja, suya, nota: suya + ajena };
-    })
-    .toSorted((a, b) => a.nota - b.nota);
+  const enElBorde = (partes: readonly number[]): readonly Punto[] => [
+    ...[0, alto].flatMap((y) => partes.map((parte): Punto => [ancho * parte, y])),
+    ...[0, ancho].flatMap((x) => partes.map((parte): Punto => [x, alto * parte])),
+  ];
+  const probar = (puntos: readonly Punto[]) =>
+    puntos
+      .map((punto) => {
+        const caja = arrimar(medida, punto, punto, pagina);
+        const tapa = suya(caja);
+        return { caja, tapa, nota: tapa + ajena(caja) };
+      })
+      .toSorted((a, b) => a.nota - b.nota)[0];
+  const esquina = probar(enElBorde([0, 1]));
+  const otro =
+    esquina === undefined || esquina.tapa < DEMASIADO ? undefined : probar(enElBorde([0.25, 0.5, 0.75]));
+  const mejor = (otro?.tapa ?? Infinity) < (esquina?.tapa ?? 0) ? otro : esquina;
   return {
     forma,
     rumbo: null,
     caja: mejor?.caja ?? [borde, borde, borde + medida.ancho, borde + medida.alto],
     linea: null,
-    tapa: mejor?.suya ?? 0,
+    tapa: mejor?.tapa ?? 0,
   };
 }
 
-/** La parte de una pieza que puede tapar su nombre sin que se busque otro sitio. */
-const DEMASIADO = 0.15;
-
-/** El sitio del nombre de una pieza. Lo hay siempre. */
-export function nombrar(que: PorNombrar, bultos: readonly Bulto[], pagina: Pagina): Nombre {
+/** El sitio del nombre si cuelga de alguno de estos puntos. `null`, si por todas partes tacharía algo. */
+function desdeEstos(
+  que: PorNombrar,
+  puntos: readonly Ancla[],
+  dibujado: Dibujado,
+  pagina: Pagina,
+): Nombre | null {
   const { pieza, medidas, antes } = que;
-  const anclas = que.anclas.filter(
-    ({ en: [x, y] }) => x >= 0 && y >= 0 && x <= pagina.ancho && y <= pagina.alto,
+  const { bultos, letras } = dibujado;
+  const seLibra = fueraDe(letras);
+  const anclas = puntos.filter(
+    ({ en }) => en[0] >= 0 && en[1] >= 0 && en[0] <= pagina.ancho && en[1] <= pagina.alto && seLibra(en),
   );
-  const [primera] = anclas;
-  if (primera === undefined) return enUnaEsquina(que, bultos, pagina);
-  let mejor: { readonly nombre: Nombre; readonly nota: number } | null = null;
+  if (anclas.length === 0) return null;
+  const colocar = colocadorDe(bultos, pagina, [], letras, 'deprisa');
+  let mejor: Calificado | null = null;
   const formas = [...medidas.entries()].toSorted(
     ([a], [b]) => Number(b === antes?.forma) - Number(a === antes?.forma) || a - b,
   );
   for (const [forma, medida] of formas) {
     const rumbo = forma === antes?.forma ? (antes.rumbo ?? undefined) : undefined;
-    const [llamada] = colocar(
-      [{ pieza, ...medida, anclas, ...(rumbo === undefined ? {} : { rumbo }) }],
-      bultos,
-      pagina,
-    );
-    if (llamada === undefined) continue;
+    const [llamada] = colocar([{ pieza, ...medida, anclas, ...(rumbo === undefined ? {} : { rumbo }) }]);
+    if (llamada === undefined || llamada.tacha > 0) continue;
     const { caja, desde, hasta, pisa, tapa } = llamada;
     const quien = anclas.find(({ en }) => en[0] === desde[0] && en[1] === desde[1])?.quien ?? pieza;
-    const { suya } = tapa === 0 ? { suya: 0 } : balanza(quien, bultos, pagina)(caja);
+    const suya = tapa === 0 ? 0 : balanzaDe(quien, bultos, pagina).suya(caja);
     const nombre: Nombre = { forma, rumbo: llamada.rumbo, caja, linea: [desde, hasta], tapa: suya };
     if (pisa + tapa === 0) return nombre;
     const nota = pisa * 4 + tapa + suya * 12 + forma * 0.4;
     if (mejor === null || nota < mejor.nota) mejor = { nombre, nota };
   }
   if (mejor !== null && mejor.nombre.tapa < DEMASIADO) return mejor.nombre;
-  const alBorde = arrimado(que, primera, bultos, pagina);
-  if (alBorde === null) return mejor?.nombre ?? enUnaEsquina(que, bultos, pagina);
-  return mejor === null || alBorde.tapa < mejor.nombre.tapa ? alBorde : mejor.nombre;
+  const alBorde = arrimado(que, anclas, dibujado, pagina);
+  if (mejor === null || alBorde === null) return mejor?.nombre ?? alBorde;
+  return alBorde.tapa < mejor.nombre.tapa ? alBorde : mejor.nombre;
+}
+
+/** El sitio del nombre de una pieza. Lo hay siempre. */
+export function nombrar(
+  que: PorNombrar,
+  bultos: readonly Bulto[],
+  pagina: Pagina,
+  letras: readonly Suelto[] = [],
+): Nombre {
+  let mejor: Nombre | null = null;
+  for (const puntos of [() => que.anclas, que.otras ?? (() => [])]) {
+    const nombre = desdeEstos(que, puntos(), { bultos, letras }, pagina);
+    if (nombre === null) continue;
+    if (nombre.tapa < DEMASIADO) return nombre;
+    if (mejor === null || nombre.tapa < mejor.tapa) mejor = nombre;
+  }
+  const sinLinea = enUnaEsquina(que, bultos, pagina);
+  // Quedarse sin línea también cuesta: solo compensa si así se ve bastante más de la pieza.
+  return mejor === null || sinLinea.tapa + DEMASIADO < mejor.tapa ? sinLinea : mejor;
 }

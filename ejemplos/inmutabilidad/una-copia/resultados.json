@@ -1,0 +1,41 @@
+{
+  "id": "inmutabilidad/una-copia",
+  "huella": "6f1877ac5a65e65c0ef48b9dae99403d48e4067de44853ab28c2172f2306b387",
+  "huellas": {
+    "manifiesto": "a8e06b4cf06df77d90a89be45ed65b2fc7cd037ccf31041ec7e097a929cc58fa",
+    "archivos": [
+      {
+        "nombre": "copia.py",
+        "huella": "8b4e012fa66689d719b479485c0ee8bdbb015a2e718473f9ec21c1dea080441b"
+      },
+      {
+        "nombre": "iguales.py",
+        "huella": "3085289c1173222dc9bc3beccd17c50d18957110f404117134be0e008db29e56"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T09:17:30.305Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ordenar",
+      "orden": "python3 copia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "('3B', [4, 5, 7, 8, 9])\n('3B', (7, 4, 9, 5, 8))\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "python3 iguales.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iguales: True\niguales: False\n",
+      "errores": ""
+    }
+  ]
+}

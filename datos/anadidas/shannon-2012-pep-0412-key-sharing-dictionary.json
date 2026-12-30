@@ -1,0 +1,23 @@
+{
+  "id": "shannon-2012-pep-0412-key-sharing-dictionary",
+  "title": "PEP 412 – Key-Sharing Dictionary",
+  "authors": ["Mark Shannon"],
+  "year": 2012,
+  "first_year": 2012,
+  "edition": "estado Final, de febrero de 2012",
+  "opened": "2026-12-30",
+  "chapters": ["pyobject"],
+  "category": "especificacion",
+  "topic_folder": "09_paradigmas_java_gc_y_python",
+  "subtopics": ["cpython", "diccionarios"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://peps.python.org/pep-0412/",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_free_spec",
+  "license": "Public Domain / CC0 (Python PEPs)",
+  "license_family": "CC0 / Public Domain",
+  "related_ids": ["cpython-2026-object-layout-3-14-4"],
+  "why_essential": "Explica por qué los objetos de una misma clase no repiten los nombres de sus campos, que es de donde sale el ahorro de memoria de CPython 3.3.",
+  "web_ready_summary": "La propuesta de que los diccionarios de campos de una clase compartan los nombres y guarden cada uno solo sus valores. Mide entre un 10 % y un 20 % menos de memoria en programas con muchos objetos."
+}

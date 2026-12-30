@@ -1,4 +1,5 @@
 /** Lo que se cuenta de cada cosa que ocurre. */
+import { literal } from '#dominio/texto/marcado.ts';
 import type { Accion, Estado, Quien, Suceso } from './cronograma.ts';
 import { proximo, quien } from './cronograma.ts';
 
@@ -7,7 +8,7 @@ export const unidades = (cuantas: number): string => `${cuantas} ${cuantas === 1
 export const ORDINARIO = 'el programa';
 
 const conArticulo = (de: Quien | null): string =>
-  de === null ? ORDINARIO : `el manejador de «${de.nombre}»`;
+  de === null ? ORDINARIO : `el manejador de «${literal(de.nombre)}»`;
 
 const POR_QUE_ESPERA = {
   cerrado: 'Las interrupciones están cerradas, así que se queda apuntada.',
@@ -49,25 +50,25 @@ export function deQuienHabla(suceso: Suceso): readonly string[] {
 export function contar(suceso: Suceso): string {
   switch (suceso.tipo) {
     case 'pide':
-      return `«${suceso.quien.nombre}» pide paso.`;
+      return `«${literal(suceso.quien.nombre)}» pide paso.`;
     case 'se-pierde':
-      return `«${suceso.quien.nombre}» vuelve a pedir paso y la vez anterior sigue sin atender. Solo hay un bit para apuntarlo, así que las dos quedan en una.`;
+      return `«${literal(suceso.quien.nombre)}» vuelve a pedir paso y la vez anterior sigue sin atender. Solo hay un bit para apuntarlo, así que las dos quedan en una.`;
     case 'espera':
       return POR_QUE_ESPERA[suceso.porque];
     case 'apila':
       return `El procesador deja a medias ${conArticulo(suceso.deja)} y apila sus ocho palabras.`;
     case 'empieza': {
       const { espera, adelantaA, durante } = suceso;
-      const tarda = `Empieza el manejador de «${suceso.quien.nombre}», ${unidades(espera)} después de que lo pidiera.`;
+      const tarda = `Empieza el manejador de «${literal(suceso.quien.nombre)}», ${unidades(espera)} después de que lo pidiera.`;
       if (adelantaA === null) return tarda;
       return durante === 'apila'
-        ? `${tarda} Aprovecha el apilado que se había empezado para «${adelantaA.nombre}», que sigue esperando.`
-        : `${tarda} Se cuela por delante de «${adelantaA.nombre}», que iba a entrar y sigue esperando.`;
+        ? `${tarda} Aprovecha el apilado que se había empezado para «${literal(adelantaA.nombre)}», que sigue esperando.`
+        : `${tarda} Se cuela por delante de «${literal(adelantaA.nombre)}», que iba a entrar y sigue esperando.`;
     }
     case 'encadena':
-      return `Acaba el manejador de «${suceso.acaba.nombre}» y «${suceso.quien.nombre}» está esperando. Las ocho palabras se quedan en la pila, y el procesador pasa de uno a otro.`;
+      return `Acaba el manejador de «${literal(suceso.acaba.nombre)}» y «${literal(suceso.quien.nombre)}» está esperando. Las ocho palabras se quedan en la pila, y el procesador pasa de uno a otro.`;
     case 'desapila':
-      return `Acaba el manejador de «${suceso.acaba.nombre}». El procesador saca las ocho palabras de la pila.`;
+      return `Acaba el manejador de «${literal(suceso.acaba.nombre)}». El procesador saca las ocho palabras de la pila.`;
     case 'vuelve':
       return `Sigue ${conArticulo(suceso.a)} por donde iba.`;
     case 'cierra':
@@ -85,7 +86,7 @@ export function describir(accion: Accion, estado: Estado): string {
   if (accion.tipo === 'pedir') {
     return estado.fuentes[accion.fuente] === undefined
       ? 'Pide paso una fuente que no está conectada'
-      : `«${quien(estado, accion.fuente).nombre}» pide paso ahora`;
+      : `«${literal(quien(estado, accion.fuente).nombre)}» pide paso ahora`;
   }
   const hasta = proximo(estado);
   return hasta === null ? 'El programa sigue solo' : `Pasa el tiempo hasta el instante ${hasta}`;

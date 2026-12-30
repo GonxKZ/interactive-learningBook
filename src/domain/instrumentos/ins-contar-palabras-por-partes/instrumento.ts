@@ -4,6 +4,7 @@
  */
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Escenario, Mesa, Motor, PiezaViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 import {
   dentro,
   esBlanco,
@@ -76,7 +77,7 @@ const nombreDeLetra = (letra: string): string =>
       ? 'el salto de línea'
       : letra === '\t'
         ? 'el tabulador'
-        : `la \`${letra}\``;
+        : `la ${citarCodigo(letra)}`;
 /** «12 450». */
 export const enMiles = (n: number): string => String(n).replace(/\B(?=(?:\d{3})+$)/gu, '\u202F');
 const conComa = (n: number): string => String(n).replace('.', ',');

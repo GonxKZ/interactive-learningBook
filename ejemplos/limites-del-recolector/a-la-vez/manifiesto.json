@@ -1,0 +1,45 @@
+{
+  "id": "limites-del-recolector/a-la-vez",
+  "titulo": "Al soltar la última",
+  "archivos": [
+    "cerrojo.py",
+    "fuera.py",
+    "salva.py"
+  ],
+  "pasos": [
+    {
+      "id": "cerrojo",
+      "titulo": "Con el cerrojo echado",
+      "orden": "python3 cerrojo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no ha podido"
+        }
+      }
+    },
+    {
+      "id": "fuera",
+      "titulo": "Fuera del cerrojo",
+      "orden": "python3 fuera.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "números libres: [7]"
+        }
+      }
+    },
+    {
+      "id": "salva",
+      "titulo": "Uno que salva a los dos",
+      "orden": "python3 salva.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la segunda vez recoge 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

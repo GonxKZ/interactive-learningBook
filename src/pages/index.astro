@@ -1,11 +1,11 @@
 ---
-/** La tapa y el primer pliego: el libro empieza por aquí. Pasando la página se llega al índice general. */
+/** La tapa, el primer pliego y la pregunta que abre. Pasando la página se llega al viaje de la letra. */
 import Derecha from '#ui/apertura/Derecha.astro';
-import Descenso from '#ui/apertura/Descenso.astro';
 import estilo from '#ui/apertura/apertura.css?inline';
 import Izquierda from '#ui/apertura/Izquierda.astro';
 import { NOMBRES } from '#ui/apertura/nombres.ts';
 import Tapa from '#ui/apertura/Tapa.astro';
+import Viaje from '#ui/apertura/Viaje.astro';
 import Documento from '#ui/armazon/Documento.astro';
 import Libro from '#ui/armazon/Libro.astro';
 ---
@@ -40,11 +40,11 @@ import Libro from '#ui/armazon/Libro.astro';
   <Libro
     leido={0}
     cabeceras={['Estratos', 'Una sola tecla']}
-    siguiente={`${import.meta.env.BASE_URL}volumenes/`}
+    siguiente={`${import.meta.env.BASE_URL}descenso/`}
   >
     <Izquierda />
     <Derecha />
-    <Descenso />
+    <Viaje />
   </Libro>
   <Tapa />
   <div class="escenario" data-escenario data-solo-js></div>

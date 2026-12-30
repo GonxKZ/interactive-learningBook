@@ -73,6 +73,16 @@ describe('la orden de revisión', () => {
     ]);
   });
 
+  it('revisa el texto de la portada como el de un capítulo, con el título puesto por la página', () => {
+    escribir('src/ui/apertura/descenso.mdx', '## Una fila\n\nCabe destacar que se abre entera.\n');
+    escribir('src/ui/apertura/pelicula.ts', "export const x = 'Cabe destacar que dura poco.';\n");
+    const { salida, codigo } = ejecutar(['--todo'], raiz);
+    expect(codigo).toBe(1);
+    expect(salida.match(/^src\S+ {2}error {2}\S+/gmu)).toEqual([
+      'src/ui/apertura/descenso.mdx:3:1  error  cubrirse',
+    ]);
+  });
+
   it('revisa los textos de laboratorios e instrumentos y los manifiestos de los ejemplos, y nada más de ahí', () => {
     const mal = "export const x = () => 'Son 40 000 bytes';\n";
     escribir('src/domain/laboratorios/lab02/comun/textos.ts', mal);
@@ -152,7 +162,7 @@ describe('la orden de revisión', () => {
 
   it('una opción que no existe se explica sin traza y con el uso', () => {
     const uso =
-      'Uso: pnpm prosa [--json] [--todo | archivo o carpeta…]\nSin rutas revisa los textos que cambia esta rama. Con --todo, el libro entero: contenido/, las fichas de\ndatos/textos/ y de datos/anadidas/, los manifiestos de ejemplos/ y los textos de laboratorios e instrumentos.\nCon --json da el resultado en JSON.\n';
+      'Uso: pnpm prosa [--json] [--todo | archivo o carpeta…]\nSin rutas revisa los textos que cambia esta rama. Con --todo, el libro entero: contenido/, las fichas de\ndatos/textos/ y de datos/anadidas/, los manifiestos de ejemplos/ y los textos de la portada, de los laboratorios y\nde los instrumentos.\nCon --json da el resultado en JSON.\n';
     expect(ejecutar(['--libro'], raiz)).toEqual({
       salida: `pnpm prosa no tiene la opción --libro.\n${uso}`,
       codigo: 1,

@@ -429,9 +429,57 @@ Los miembros nacen en el orden de la clase, se ejecuta el cuerpo del constructor
 
 C++ tiene otra forma de aprovechar una clase, que es heredar de ella. Si `Racion` heredase de `Fraccion`, todo lo que se le puede pedir a una fracción se le podría pedir a la ración, también `repartir`, y quien la escribió tendría que pensar qué significa cada una de esas funciones para ella. Con un miembro privado, `Racion` ofrece lo que decide ofrecer. Por eso se suele empezar por componer. Cuándo compensa lo otro se cuenta en <C id="herencia-y-despacho">Herencia y funciones virtuales</C>.
 
-La lámina junta lo que llevamos visto en una `Racion` que además recuerda si se ha servido y cuenta cuántas se han creado. Arriba está la clase como se escribe. Debajo, los bytes de un objeto y lo que hay una sola vez en el ejecutable.
+La lámina junta lo que llevamos visto en una `Racion` que además recuerda si se ha servido y cuenta cuántas se han creado. Arriba está la clase como se escribe y, debajo, los bytes de un objeto y lo que hay una sola vez en el ejecutable.
+
+Antes de tocarla, haz la cuenta en un papel con la ración de la comida, que son 3/4 de 250 gramos y ya se ha servido. ¿Cuántos bytes ocupa, y qué número hay en cada uno? Para saberlo hace falta un dato más, que un `int` tiene que empezar en un múltiplo de 4 y a un `bool` le vale un byte en cualquier sitio.
 
 <Lamina id="lam-clase-por-dentro" />
+
+Son dieciséis, aunque los miembros solo suman trece. Los tres del final no los pide ninguna línea de la clase, y están ahí por la ración que venga detrás en un array:
+
+<Lamina id="lam-clase-por-dentro" recorrido="la-siguiente" />
+
+Con los bytes delante se entiende mejor el `3/0` que salió de `std::bit_cast`. Aquella fracción nació ya rota, y a una ración que ha nacido bien se le puede hacer lo mismo llenando de ceros el sitio donde está:
+
+<Lamina id="lam-clase-por-dentro" recorrido="por-detras" />
+
+A `std::memset` se le dan una dirección y un número de bytes, y como no nombra a ningún miembro, `private` no puede impedirle nada. GCC, por lo menos, lo ve venir si se compila con `-Wall`:
+
+<Salida ejemplo="clases/bytes-de-una-racion" paso="aviso" />
+
+Clang 21 compila la misma línea sin decir nada de ella.
+
+Entrando por la puerta también hay un momento en que se ve un 0. Si se pide una ración de 0 gramos, ese 0 se guarda en su sitio igual que se guardaría un 250, porque el constructor no lo mira hasta que los miembros están hechos:
+
+<Lamina id="lam-clase-por-dentro" recorrido="sin-gramos" />
+
+La promesa no se ha roto en ningún momento, porque habla de raciones y hasta que el constructor no termina no hay ninguna. Lo que sí había ya era una fracción entera, y por eso se destruye antes de devolver los bytes.
+
+A `servir` se la puede llamar aunque no haya ninguna ración. En `rdi` va la dirección que tenga el puntero, y si es nulo va un 0:
+
+<Lamina id="lam-clase-por-dentro" recorrido="con-un-nulo" />
+
+En un programa es una línea que compila sin un aviso:
+
+<Codigo ejemplo="clases/con-un-nulo" archivo="ninguna.cpp" region="llamada" />
+
+Sin optimizar, el sistema lo para dentro de `servir`, al ir a escribir el 1:
+
+<Salida ejemplo="clases/con-un-nulo" paso="sin-optimizar" />
+
+Con `-O1`, GCC ve que nadie va a leer ese 1 y no lo escribe, así que el programa llega hasta el final y dice que ha servido algo:
+
+<Salida ejemplo="clases/con-un-nulo" paso="con-o1" />
+
+Con `-O2` vuelve a pararse. Los tres resultados valen, porque una función miembro solo se puede llamar para un objeto de su clase <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.3, párr. 1" /> y llamarla sin ninguno es comportamiento indefinido.
+
+Con raciones de verdad, este programa hace en el ordenador lo mismo que has visto en la lámina, y de cada una escribe los trece bytes que son de algún miembro:
+
+<Codigo ejemplo="clases/bytes-de-una-racion" archivo="mirar.cpp" region="uso" />
+
+<Salida ejemplo="clases/bytes-de-una-racion" paso="ejecutar" />
+
+En la tercera línea hay algo que todavía no hemos explicado. `otra` es una copia de la comida, así que con ella ya son tres raciones, y el contador dice 2.
 
 ## La misma clase en cuatro sitios
 
@@ -477,7 +525,11 @@ Si se compila con la línea que crea una desde `main`, no hay ejecutable:
 
 La amistad la da quien se deja mirar, en su propia declaración, y nadie puede apuntarse desde fuera. No se hereda, y las amigas de una amiga no cuentan <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.8.4, párr. 10" />. La lista de líneas que pueden romper la invariante crece con las de `Caja`, y se sabe exactamente cuáles son. Por eso no va contra la encapsulación, si se usa poco. La alternativa era un constructor público, y con él la lista vuelve a ser el programa entero.
 
-Queda un agujero. `Particula c = a;` hace una copia de `a`, con su mismo número, y no pasa por la caja. Que una clase decida si se deja copiar es asunto de <C id="semantica-de-valor">Copiar un objeto</C>.
+Queda un agujero. `Particula c = a;` hace una copia de `a`, con su mismo número, y no pasa por la caja. Es lo que ocurrió antes con `otra`, que nació copiando a la comida sin que el contador se enterase:
+
+<Lamina id="lam-clase-por-dentro" recorrido="una-copia" />
+
+Que una clase decida si se deja copiar es asunto de <C id="semantica-de-valor">Copiar un objeto</C>.
 
 ## Tipos con nombre dentro de una clase
 
@@ -531,6 +583,18 @@ La tercera está mal, y el fallo es nuestro. Un medio y dos cuartos son el mismo
 <Salida ejemplo="clases/iguales" paso="reducida" />
 
 La comparación no la hemos tocado. Con una invariante más fuerte ha empezado a dar la respuesta buena, porque ya no puede haber dos fracciones que valgan lo mismo con enteros distintos.
+
+Dos fracciones iguales tienen ahora los mismos ocho bytes, y dan ganas de compararlos de una vez con `std::memcmp`. Con la fracción saldría bien, pero este pedido lleva un `bool` detrás del `int`, y detrás del `bool` hay bytes de los que no se ocupa nadie:
+
+<Codigo ejemplo="clases/comparar-bytes" archivo="comparar.cpp" resalta="14-15,24" />
+
+Los dos piden 250 gramos y ninguno se ha servido, así que son el mismo pedido. Las dos llamadas a `std::memset` están para dejar en cada sitio unos restos distintos, como los que habría en un programa que llevara un rato en marcha.
+
+<Salida ejemplo="clases/comparar-bytes" paso="ejecutar" />
+
+Al guardar los gramos y el `bool` se han escrito cinco bytes, y en los otros tres, que son relleno, siguen los restos. `==` compara los miembros y ni los mira, mientras que `std::memcmp` compara los ocho.
+
+<Lamina id="lam-clase-por-dentro" pieza="objeto/relleno" />
 
 Todo esto ha salido bien porque una fracción está entera en sus 8 bytes. Copiarla es copiar dos números, y crearla ha sido siempre hacerle sitio y construirla de una vez, aunque sean dos cosas. `new Fraccion{1, 2}` las separa. Primero pide memoria y después construye, y entre un paso y otro hay unos bytes que todavía no son una fracción. De lo que pasa ahí se ocupa <C id="construir-y-destruir">el capítulo siguiente</C>.
 

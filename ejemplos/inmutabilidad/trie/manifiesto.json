@@ -2,7 +2,9 @@
   "id": "inmutabilidad/trie",
   "titulo": "Un árbol de treinta y dos ramas",
   "archivos": [
-    "trie.py"
+    "trie.py",
+    "choque.py",
+    "arreglo.py"
   ],
   "pasos": [
     {
@@ -13,6 +15,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "silla vale 5"
+        }
+      }
+    },
+    {
+      "id": "choque",
+      "titulo": "Dos palabras con el mismo hash",
+      "orden": "python3 choque.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "RecursionError"
+        }
+      }
+    },
+    {
+      "id": "arreglo",
+      "titulo": "Las parejas que comparten hash, en fila",
+      "orden": "python3 arreglo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "limosnador 10"
         }
       }
     }

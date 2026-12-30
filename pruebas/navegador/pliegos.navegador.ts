@@ -3,6 +3,7 @@
  * que si empezara en una derecha se vería la mitad. Y cómo se parte el párrafo que la rodea: con dos renglones a cada lado y
  * sin separar una nota de su palabra. Se mira en el sitio ya construido, que es lo que se publica.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -10,6 +11,7 @@ import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 
 const SITIO = fileURLToPath(new URL('../../dist/', import.meta.url));
+if (!existsSync(`${SITIO}libro/`)) execFileSync('pnpm', ['build'], { stdio: 'inherit' });
 const LIBRO = `${SITIO}libro/`;
 const conLamina = (existsSync(LIBRO) ? readdirSync(LIBRO) : []).filter((capitulo) => {
   const pagina = `${LIBRO}${capitulo}/index.html`;

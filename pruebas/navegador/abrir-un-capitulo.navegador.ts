@@ -3,6 +3,7 @@
  * láminas fuera del texto. Lo que cambia después obliga a colocarlo entero otra vez, que es lo que más tarda al abrirlo. Se
  * mira en el sitio ya construido, que es lo que se publica.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -19,6 +20,7 @@ const SUCESO = z.object({
 });
 
 const SITIO = fileURLToPath(new URL('../../dist/', import.meta.url));
+if (!existsSync(`${SITIO}libro/`)) execFileSync('pnpm', ['build'], { stdio: 'inherit' });
 
 test.skip(!existsSync(`${SITIO}libro/`), 'El sitio no está construido: `pnpm build`');
 let servidor: Servidor | null = null;

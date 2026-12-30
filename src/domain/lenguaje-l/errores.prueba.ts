@@ -99,7 +99,7 @@ describe('las palabras de los mensajes', () => {
   it('citan código aunque lleve un acento grave o esté vacío', () => {
     expect(codigo('a[1]')).toBe('`a[1]`');
     expect(codigo('')).toBe('«»');
-    expect(codigo('`*a*`')).toBe(String.raw`«\`\*a\*\`»`);
+    expect(codigo('`*a*`')).toBe(String.raw`«\`${'`*a*`'}\`»`);
   });
 
   it('dicen dónde está algo', () => {

@@ -8,10 +8,13 @@
 /** Cómo se lleva la lambda una variable: copiada, por referencia, o con un número que se le da ahí mismo. */
 export type Captura = 'copia' | 'referencia' | { readonly vale: number };
 export interface Lambda {
-  readonly tope: Captura;
+  /** Con `null`, a quien la ha escrito se le ha olvidado ponerlo entre los corchetes. */
+  readonly tope: Captura | null;
   readonly total: Captura;
   readonly mutable: boolean;
 }
+/** Una lambda que compila. De las otras no hay objeto ni llamadas. */
+export type Valida = Lambda & { readonly tope: Captura };
 export type Variable = 'tope' | 'total';
 
 /** Lo que va en ocho bytes del objeto: un número suyo, o dónde está la variable de fuera. */
@@ -26,12 +29,13 @@ export interface Mundo extends Readonly<Record<Variable, number>> {
 /** Con 10 y con 0 empieza el programa. */
 const [TOPE, TOTAL] = [10, 0];
 
-/** Una captura copiada solo se puede cambiar con `mutable`, y esta lambda cambia `total`. */
-export const compila = ({ total, mutable }: Lambda): boolean => total === 'referencia' || mutable;
+/** La función usa las dos variables, y a `total` le suma. Una captura copiada solo se puede cambiar con `mutable`. */
+export const compila = (lambda: Lambda): lambda is Valida =>
+  lambda.tope !== null && (lambda.total === 'referencia' || lambda.mutable);
 
 const alCrearla = (como: Captura, ahora: number): Dentro =>
   como === 'copia' ? ahora : como === 'referencia' ? 'fuera' : como.vale;
-export const crear = (lambda: Lambda): Mundo => ({
+export const crear = (lambda: Valida): Mundo => ({
   tope: TOPE,
   total: TOTAL,
   objetos: [{ tope: alCrearla(lambda.tope, TOPE), total: alCrearla(lambda.total, TOTAL) }],
@@ -75,7 +79,7 @@ export function tras(mundo: Mundo, suceso: Suceso): Mundo {
     ? { ...antes, total: queda }
     : { ...antes, objetos: antes.objetos.map((uno, i) => (i === a ? { ...uno, total: queda } : uno)) };
 }
-export const mundoTras = (lambda: Lambda, sucesos: readonly Suceso[]): Mundo =>
+export const mundoTras = (lambda: Valida, sucesos: readonly Suceso[]): Mundo =>
   sucesos.reduce(tras, crear(lambda));
 
 /** La función acaba con `return total;`, así que devuelve lo que vea en él. */
@@ -87,8 +91,8 @@ export interface Situacion {
   readonly sucesos: readonly Suceso[];
 }
 const con = (numero: number, a: Llamada['a'] = 0): Llamada => ({ con: numero, a });
-const BASE: Lambda = { tope: 'copia', total: 'referencia', mutable: false };
-const CON_LA_CUENTA_DENTRO: Lambda = { tope: 'copia', total: 'copia', mutable: true };
+const BASE: Valida = { tope: 'copia', total: 'referencia', mutable: false };
+const CON_LA_CUENTA_DENTRO: Valida = { tope: 'copia', total: 'copia', mutable: true };
 /** El mismo programa para todas las que se comparan: se llama con 12, se sube el tope y se llama con 15. */
 const EL_PROGRAMA: readonly Suceso[] = [con(12), { nuevoTope: 20 }, con(15)];
 const CON_COPIA: readonly Suceso[] = ['se copia', con(12), con(15, 1)];
@@ -100,6 +104,7 @@ export const SITUACIONES = {
   'tope-nuevo': { lambda: BASE, sucesos: EL_PROGRAMA },
   'por-referencia': { lambda: { ...BASE, tope: 'referencia' }, sucesos: EL_PROGRAMA },
   'por-copia': { lambda: { ...BASE, total: 'copia' }, sucesos: [con(12)] },
+  olvidada: { lambda: { ...BASE, tope: null }, sucesos: [con(12)] },
   'con-mutable': { lambda: CON_LA_CUENTA_DENTRO, sucesos: EL_PROGRAMA },
   'un-valor-nuevo': { lambda: { ...BASE, tope: { vale: 20 } }, sucesos: [con(12)] },
   copiarla: { lambda: BASE, sucesos: CON_COPIA },

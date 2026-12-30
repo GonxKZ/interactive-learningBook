@@ -323,6 +323,32 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'olvidada',
+      titulo: 'Olvidarse de `tope`',
+      pasos: [
+        {
+          pieza: 'lambda/copia',
+          texto:
+            'Entre los corchetes solo se ha puesto `&total`. En el cuerpo se usan las dos variables, así que falta una.',
+        },
+        {
+          pieza: 'clase/miembro-copia',
+          texto:
+            'El compilador hace un miembro por cada captura, y para el tope no hay ninguna. Si lo añadiera por su cuenta tendría que elegir entre una copia y la variable de fuera, y eso le toca a quien escribe la lambda.',
+        },
+        {
+          pieza: 'clase/operador',
+          texto:
+            'En `x > tope`, la `x` es el parámetro. `tope` no es un parámetro ni un miembro, y la función no sabe a qué se refiere.',
+        },
+        {
+          pieza: 'llamada',
+          texto:
+            'El programa no compila, y GCC dice el nombre de la que falta. Se arregla poniendo entre los corchetes `tope` o `&tope`, según se quiera la copia o la de fuera.',
+        },
+      ],
+    },
+    {
       id: 'con-mutable',
       titulo: 'Con `total` sin el `&` y con `mutable`',
       pasos: [

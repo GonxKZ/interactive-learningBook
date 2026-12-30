@@ -46,8 +46,8 @@ export const REPOSO: Estado = { ...SITUACIONES['tope-nuevo'], ...HECHA, hechos: 
 type Paso = readonly [mira: string, hechos: Estado['hechos'], va?: Estado['va']];
 const pasos = (cual: Cual, ...suyos: readonly Paso[]): readonly Estado[] =>
   suyos.map(([mira, hechos, va = 'no']) => ({ ...SITUACIONES[cual], ...HECHA, hechos, va, mira }));
-const alCompilar = (mira: string, clase: Hasta): Estado => ({
-  ...SITUACIONES.compilarla,
+const alCompilar = (mira: string, clase: Hasta, cual: 'compilarla' | 'olvidada' = 'compilarla'): Estado => ({
+  ...SITUACIONES[cual],
   ...{ clase, objeto: null, hechos: 0, va: 'no', mira },
 });
 const alCrear = (mira: string, objeto: Hasta): Estado => ({
@@ -86,6 +86,11 @@ export const estadoDelPaso = pasosDe<Estado>({
     ['llamada', 3],
   ),
   'por-copia': pasos('por-copia', ['lambda/referencia', 0], ['clase/operador', 0, 'compara'], ['llamada', 1]),
+  olvidada: [
+    alCompilar('lambda/copia', 0, 'olvidada'),
+    alCompilar('clase/miembro-copia', 2, 'olvidada'),
+    ...pasos('olvidada', ['clase/operador', 0, 'compara'], ['llamada', 1]),
+  ],
   'con-mutable': pasos(
     'con-mutable',
     ['lambda/parametros', 0],
@@ -265,9 +270,9 @@ const ESCALONES: readonly Solido[] = [
   ),
 ];
 
-/** Lo que se pone entre los corchetes para llevarse una variable, y qué quiere decir. */
-function entreCorchetes(cual: Variable, como: Captura): readonly Renglon[] {
-  const [abre, cierra] = cual === 'tope' ? ['[', ','] : ['', ']'];
+/** Lo que se pone entre los corchetes para llevarse una variable, y qué quiere decir. Si es la única, abre y cierra. */
+function entreCorchetes(cual: Variable, como: Captura, sola: boolean): readonly Renglon[] {
+  const [abre, cierra] = [cual === 'tope' || sola ? '[' : '', cual === 'tope' ? ',' : ']'];
   if (typeof como === 'object')
     return [codigo(`${abre}${cual} =`), codigo(`${como.vale.toFixed(1)}${cierra}`), palabras('un valor')];
   return [
@@ -277,6 +282,12 @@ function entreCorchetes(cual: Variable, como: Captura): readonly Renglon[] {
 }
 
 const FONDO = { lambda: 5.6, clase: 3.8 } as const;
+/** El sitio de una captura que se ha olvidado. */
+const elHueco = (pieza: string, en: V3, fondo: number, dice: string, mas: Mas): Solido =>
+  caja(`${pieza}/hueco`, pieza, en, [OCHO, 0.05, fondo], 'carton', {
+    ...{ tono: -0.7, impresos: dice === '' ? [] : escritos([palabras(dice)]) },
+    ...mas,
+  });
 /** Las de abajo son más finas, para que no tapen lo que pone en la pared que tienen detrás. */
 const GROSOR = { lambda: 0.5, clase: 0.35 } as const;
 
@@ -304,9 +315,14 @@ function escrita(estado: Estado): readonly Solido[] {
             'lambda/corchetes',
           ),
         ]
-      : LAS_DOS.map((cual) =>
-          una(PIEZA_DE.lambda[cual], X[cual], OCHO, escritos(entreCorchetes(cual, lambda[cual]))),
-        )),
+      : LAS_DOS.map((cual) => {
+          const [pieza, como] = [PIEZA_DE.lambda[cual], lambda[cual]];
+          return como === null
+            ? elHueco(pieza, [X[cual], Y.lambda, FILA.lambda], FONDO.lambda, `falta ${cual}`, {
+                ...{ ...ARRIBA, luz: luz(pieza) },
+              })
+            : una(pieza, X[cual], OCHO, escritos(entreCorchetes(cual, como, lambda.tope === null)));
+        })),
     una(
       'lambda/parametros',
       enLaFuncion(0, PARAMETROS),
@@ -340,10 +356,14 @@ const mundoDe = ({ lambda, objeto, sucesos, hechos }: Estado): Mundo | null =>
   lambda !== null && objeto !== null && compila(lambda) ? mundoTras(lambda, sucesos.slice(0, hechos)) : null;
 
 /** Lo que se lee al final de la función mientras dura una llamada: si el número pasa del tope, o si no se puede sumar. */
-function loQueContesta({ va }: Estado, mundo: Mundo | null, llamada: Llamada | null): readonly Renglon[] {
+function loQueContesta(
+  { va, lambda }: Estado,
+  mundo: Mundo | null,
+  llamada: Llamada | null,
+): readonly Renglon[] {
   if (va === 'llega' || llamada === null) return [];
   if (va === 'entra') return [palabras('¿pasa?')];
-  if (mundo === null) return [palabras('no puede')];
+  if (mundo === null) return [palabras(lambda?.tope === null ? 'no está' : 'no puede')];
   return [palabras(pasaDelTope(alLlegar(mundo, llamada), llamada) ? 'pasa' : 'no pasa')];
 }
 
@@ -379,13 +399,18 @@ function generada(estado: Estado): readonly Solido[] {
             'clase/sin-miembros',
           ),
         ]
-      : LAS_DOS.map((cual) =>
-          una(
-            PIEZA_DE.clase[cual],
-            { x: X[cual], ancho: OCHO, escrita: yaEsta(clase, cual) },
-            escritos([codigo(lambda[cual] === 'referencia' ? 'double&' : 'double'), codigo(`${cual};`)]),
-          ),
-        )),
+      : LAS_DOS.map((cual) => {
+          const [pieza, ya] = [PIEZA_DE.clase[cual], yaEsta(clase, cual)];
+          return lambda[cual] === null
+            ? elHueco(pieza, [X[cual], Y.clase, FILA.clase], FONDO.clase, ya ? 'sin miembro' : '', {
+                ...{ ...EN_MEDIO, luz: luz(pieza) },
+              })
+            : una(
+                pieza,
+                { x: X[cual], ancho: OCHO, escrita: ya },
+                escritos([codigo(lambda[cual] === 'referencia' ? 'double&' : 'double'), codigo(`${cual};`)]),
+              );
+        })),
     una(
       'clase/operador',
       {
@@ -617,12 +642,15 @@ function loDeLaVacia(estado: Estado): readonly Solido[] {
 
 /* La pizarra y lo que se mueve -------------------------------------------------------------------------- */
 
-/** Lo que dice Clang cuando `total` se copia sin `mutable`, repartido en renglones. */
-export const EL_ERROR = [
-  'error: cannot assign to a',
-  'variable captured by copy',
-  'in a non-mutable lambda',
-] as const;
+/** Lo que dice el compilador, en renglones: Clang cuando `total` se copia sin `mutable`, y GCC cuando falta `tope`. */
+export const ERRORES = {
+  'por-copia': ['error: cannot assign to a', 'variable captured by copy', 'in a non-mutable lambda'],
+  olvidada: ['error: ‘tope’', 'is not captured'],
+} as const;
+function elError({ lambda }: Situacion): readonly string[] | null {
+  if (lambda === null || compila(lambda)) return null;
+  return ERRORES[lambda.tope === null ? 'olvidada' : 'por-copia'];
+}
 
 /** Un renglón del programa. De una llamada que ha acabado se dice también lo que devuelve. */
 function renglonDe({ lambda, sucesos }: Situacion, i: number, acabado: boolean): string {
@@ -632,28 +660,25 @@ function renglonDe({ lambda, sucesos }: Situacion, i: number, acabado: boolean):
   if (suceso === 'acaba el bloque') return '}';
   if (!esLlamada(suceso)) return `tope = ${String(suceso.nuevoTope)};`;
   const llama = `${nombreDe(lambda, suceso.a)}(${String(suceso.con)})`;
-  if (!acabado) return llama;
+  if (!acabado || (lambda !== null && !compila(lambda))) return llama;
   const devuelve =
     lambda === null ? suceso.con > 10 : loQueDevuelve(mundoTras(lambda, sucesos.slice(0, i + 1)), suceso);
   return `${llama} → ${String(devuelve)}`;
 }
 
-const noCompila = ({ lambda }: Situacion): boolean => lambda !== null && !compila(lambda);
 /** Dónde va la pizarra. El error es más largo que el programa, y pide más sitio. */
 const enLaPizarra = (estado: Situacion): readonly [x: number, z: number, ancho: number] =>
-  noCompila(estado)
-    ? [enLaFuncion(0, FUNCION.ancho), 4.4, FUNCION.ancho]
-    : [PIZARRA.x, FILA.fuera, PIZARRA.ancho];
+  elError(estado) === null
+    ? [PIZARRA.x, FILA.fuera, PIZARRA.ancho]
+    : [enLaFuncion(0, FUNCION.ancho), 4.4, FUNCION.ancho];
 
 function laPizarra(estado: Estado): readonly Solido[] {
   const { sucesos, hechos } = estado;
   const [x, z, ancho] = enLaPizarra(estado);
   const empezados = sucesos.slice(0, hechos + (enMarcha(estado) === null ? 0 : 1));
-  const renglones = !noCompila(estado)
-    ? empezados.map((_, i) => renglonDe(estado, i, i < hechos))
-    : hechos === 0
-      ? []
-      : EL_ERROR;
+  const error = elError(estado);
+  const renglones =
+    error === null ? empezados.map((_, i) => renglonDe(estado, i, i < hechos)) : hechos === 0 ? [] : error;
   return [
     caja('pizarra/marco', 'llamada', [x, Y.mesa, z], [ancho, 0.5, PIZARRA.fondo], 'aluminio', {
       luz: luzDe(estado)('llamada'),
@@ -692,15 +717,17 @@ function losNumeros(estado: Estado, mundo: Mundo | null): readonly Solido[] {
     const quieto = (en: V3): readonly Solido[] => [caja(id, 'llamada', en, [3, 0.3, 1.6], 'resina')];
     if (i > hechos || (i === hechos && va === 'no')) return quieto(guardado);
     if (i < hechos) {
+      if (mundo === null || !compila(lambda)) return quieto(guardado);
       const antes = mundoTras(lambda, sucesos.slice(0, i));
-      if (mundo === null || !pasaDelTope(alLlegar(antes, suceso), suceso)) return quieto(guardado);
+      if (!pasaDelTope(alLlegar(antes, suceso), suceso)) return quieto(guardado);
       if (antes.objetos[suceso.a]?.total !== 'fuera') return quieto(enElObjeto(suceso.a, 'total'));
       // Lo que se sumó en una variable se ha ido con ella.
       return mundo.acabado && !estaOcupado(estado, mundo) ? [] : quieto(enLaDeFuera('total'));
     }
     if (va === 'llega')
       return [ficha(id, 'llamada', [-1.5, Y.mesa, FILA.fuera], caida(String(suceso.con), 'resina'))];
-    const dice = mundo === null ? 'total += x' : `x = ${String(suceso.con)}`;
+    const noPuede = lambda.tope === null ? 'x > tope' : 'total += x';
+    const dice = mundo === null ? noPuede : `x = ${String(suceso.con)}`;
     return [ficha(id, 'clase/operador', enLaFicha(0.5, dice), caida(dice, 'resina'), EN_MEDIO)];
   });
 }

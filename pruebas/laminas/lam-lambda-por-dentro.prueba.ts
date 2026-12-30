@@ -1,13 +1,13 @@
 /**
- * Lo que se lee en la pizarra y en las variables es lo que escriben los programas grabados con GCC y con Clang, y el error,
- * el que da Clang. Lo que se cuenta de copiar, de usar por referencia y de `mutable` se comprueba además con llamadas al azar.
+ * Lo que se lee en la pizarra y en las variables es lo que escriben los programas grabados con GCC y con Clang, y los dos
+ * errores, los que dan ellos. Lo que se cuenta de copiar, de usar por referencia y de `mutable` se comprueba además con llamadas al azar.
  */
 import { readFileSync } from 'node:fs';
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import lamina from '#contenido/laminas/lam-lambda-por-dentro/lamina.ts';
-import { EL_ERROR, estadoDelPaso, montaje } from '#contenido/laminas/lam-lambda-por-dentro/montaje.ts';
+import { ERRORES, estadoDelPaso, montaje } from '#contenido/laminas/lam-lambda-por-dentro/montaje.ts';
 import {
   compila,
   crear,
@@ -17,7 +17,7 @@ import {
   pasaDelTope,
   SITUACIONES,
 } from '#contenido/laminas/lam-lambda-por-dentro/situaciones.ts';
-import type { Cual, Lambda, Suceso } from '#contenido/laminas/lam-lambda-por-dentro/situaciones.ts';
+import type { Cual, Suceso, Valida } from '#contenido/laminas/lam-lambda-por-dentro/situaciones.ts';
 
 const RESULTADOS = z.object({
   pasos: z.array(
@@ -84,7 +84,11 @@ describe('lo que se ve en «Una lambda por dentro»', () => {
     }
   });
 
-  it.each([...COMPILADAS, ['por-copia', 'por-dentro', 'copias'] as const])(
+  const NO_COMPILAN = [
+    ['por-copia', 'por-dentro', 'copias'],
+    ['olvidada', 'por-dentro', 'olvidada'],
+  ] as const;
+  it.each([...COMPILADAS, ...NO_COMPILAN])(
     'la lambda de %s se escribe como en %s/%s',
     (cual, ejemplo, paso) => {
       const [tope, total, parametros] = ['copia', 'referencia', 'parametros'].map((parte) =>
@@ -135,9 +139,26 @@ describe('lo que se ve en «Una lambda por dentro»', () => {
   it('al copiar `total` sin `mutable`, el error es el de Clang, y GCC tampoco lo compila', () => {
     const { lambda } = SITUACIONES['por-copia'];
     expect([compila(lambda), compila({ ...lambda, mutable: true })]).toEqual([false, true]);
-    expect(alAcabar('por-copia', 'pizarra')).toEqual([...EL_ERROR]);
-    expect(grabado('por-dentro', 'copias-clang').errores).toContain(EL_ERROR.join(' '));
+    expect(alAcabar('por-copia', 'pizarra')).toEqual([...ERRORES['por-copia']]);
+    expect(grabado('por-dentro', 'copias-clang').errores).toContain(ERRORES['por-copia'].join(' '));
     expect(grabado('por-dentro', 'copias').errores).toContain('assignment of read-only variable');
+  });
+
+  it('sin `tope` entre los corchetes, el error es el de GCC, y Clang tampoco lo compila', () => {
+    const { lambda } = SITUACIONES.olvidada;
+    // Con `mutable` tampoco: lo que le falta no es permiso, es la variable.
+    expect([lambda, { ...lambda, total: 'copia', mutable: true } as const].map(compila)).toEqual([
+      false,
+      false,
+    ]);
+    expect(alAcabar('olvidada', 'pizarra')).toEqual([...ERRORES.olvidada]);
+    expect(grabado('por-dentro', 'olvidada').errores).toContain(ERRORES.olvidada.join(' '));
+    expect(grabado('por-dentro', 'olvidada-clang').errores).toContain(
+      "variable 'tope' cannot be implicitly captured in a lambda with no capture-default specified",
+    );
+    // En la clase hay un sitio sin miembro, y la función pregunta por él.
+    expect(alAcabar('olvidada', 'clase/miembro-copia')).toEqual([]);
+    expect(escritoEn('olvidada', 2, 'numero/0')).toEqual(['x > tope']);
   });
 
   it('demasiado tarde sale 30 con GCC y `-O2`, y 27 si nadie ha usado el sitio', () => {
@@ -167,7 +188,7 @@ const llamadas = fc.record({ con: numeros, a: fc.constantFrom(0 as const, 1 as c
 const programas = fc
   .array(fc.oneof(llamadas, fc.record({ nuevoTope: numeros })), { maxLength: 12 })
   .map((sucesos): readonly Suceso[] => ['se copia', ...sucesos]);
-const loQueDevuelven = (lambda: Lambda, sucesos: readonly Suceso[]): readonly number[] =>
+const loQueDevuelven = (lambda: Valida, sucesos: readonly Suceso[]): readonly number[] =>
   sucesos.flatMap((suceso, i) =>
     esLlamada(suceso) ? [loQueDevuelve(mundoTras(lambda, sucesos.slice(0, i + 1)), suceso)] : [],
   );
@@ -176,7 +197,7 @@ describe('lo que se cuenta de las capturas', () => {
   test.prop([lambdas, programas])(
     'a lo que se ha copiado no le llega lo que cambia fuera',
     (una, programa) => {
-      const lambda: Lambda = { ...una, tope: 'copia' };
+      const lambda: Valida = { ...una, tope: 'copia' };
       const sinCambios = programa.filter((suceso) => typeof suceso === 'string' || esLlamada(suceso));
       expect(loQueDevuelven(lambda, programa)).toEqual(loQueDevuelven(lambda, sinCambios));
     },
@@ -191,7 +212,7 @@ describe('lo que se cuenta de las capturas', () => {
   });
 
   test.prop([lambdas, programas])('si suman fuera, da igual a cuál de las dos se llame', (una, programa) => {
-    const lambda: Lambda = { ...una, total: 'referencia' };
+    const lambda: Valida = { ...una, total: 'referencia' };
     const soloLaPrimera = programa.map((suceso) =>
       esLlamada(suceso) ? { ...suceso, a: 0 as const } : suceso,
     );
@@ -220,7 +241,6 @@ describe('lo que se cuenta de las capturas', () => {
 
 describe('lo que se cuenta y no tiene caso', () => {
   it.each([
-    ['a-un-algoritmo', 'olvidada'],
     ['despues', 'desde-fuera'],
     ['despues', 'reasignar'],
   ])('%s/%s no compila ni con GCC ni con Clang', (ejemplo, paso) => {

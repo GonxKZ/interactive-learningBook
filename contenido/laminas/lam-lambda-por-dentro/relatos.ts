@@ -1,7 +1,7 @@
 /**
  * Lo que se lee de cada pieza. Lo que devuelve cada llamada está grabado con GCC y con Clang en
- * `ejemplos/paquetes-y-lambdas/por-dentro` y en `despues`. En `a-un-algoritmo` están la lambda que se le da a
- * `std::for_each` y la que olvida una captura, y en `medidas`, lo que ocupan.
+ * `ejemplos/paquetes-y-lambdas/por-dentro` y en `despues`. En `a-un-algoritmo` está la lambda que se le da a
+ * `std::for_each`, y en `medidas`, lo que ocupan.
  */
 import type { Relato } from '#dominio/anatomia/relato.ts';
 
@@ -140,7 +140,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que no se ha capturado no se puede usar',
         parrafos: [
-          'Si se quita `tope` de los corchetes, la comparación no compila. GCC dice que no está capturado, y Clang, que no puede cogerlo por su cuenta si no hay un `=` o un `&`. Con los nombres puestos uno a uno, al leer los corchetes ya se sabe de qué depende lo que hay aquí.',
+          '[Si se quita `tope` de los corchetes](caso:olvidada), la comparación no compila. GCC dice que no está capturado, y Clang, que no puede cogerlo por su cuenta si no hay un `=` o un `&`. A cambio de esa molestia, con los nombres puestos uno a uno basta con leer los corchetes para saber de qué depende lo que hay aquí.',
         ],
       },
       {
@@ -168,13 +168,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'No tiene nombre, y la lambda se guarda con `auto`',
         parrafos: [
-          'Su tipo no se puede escribir, así que lo tiene que averiguar el compilador. Lo hace con `auto sumar = …`, y también cuando la lambda se le da a una plantilla como `std::for_each`. En un vector de tareas sí hay que poner un tipo, y entonces se usa `std::function<double(double)>`, donde cabe cualquier cosa que reciba un `double` y devuelva otro.',
+          'Su tipo no se puede escribir, así que lo tiene que averiguar el compilador, con `auto sumar = …` o cuando la lambda se le da a una plantilla como `std::for_each`. En un vector de tareas sí hay que poner un tipo, y entonces se usa `std::function<double(double)>`, donde cabe cualquier cosa que reciba un `double` y devuelva otro.',
         ],
       },
       {
         titulo: 'Desde fuera no se llega a lo que lleva dentro',
         parrafos: [
-          '`sumar.tope` no compila. Al miembro de una captura no se le pone nombre{norma §7.5.5.3, párr. 10}, y `tope` solo vale entre las llaves. Quien tiene la lambda puede llamarla, copiarla, ver cuánto ocupa y poco más.',
+          '`sumar.tope` no compila. Al miembro de una captura no se le pone nombre{norma §7.5.5.3, párr. 10}, y si en el dibujo lleva el de su variable es para poder señalarlo. `tope` solo vale entre las llaves. Quien tiene la lambda puede llamarla, copiarla, ver cuánto ocupa y poco más.',
         ],
       },
       {
@@ -224,7 +224,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El `const` de la función no llega hasta la variable',
         parrafos: [
-          '[`operator()`](clase/operador) acaba en `const` y aun así [suma en `total`](caso:llamarla). Lo que tiene prohibido es cambiar su objeto, y al sumar, la dirección que hay en él se queda como estaba. Lo que cambia está fuera.',
+          '[`operator()`](clase/operador) acaba en `const` y aun así [suma en `total`](caso:llamarla). Lo que tiene prohibido es cambiar su objeto, y al sumar, la dirección que hay en él se queda como estaba, porque lo que cambia está fuera.',
         ],
       },
       {
@@ -292,7 +292,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: '`std::for_each` trabaja con una copia',
         parrafos: [
-          'La recibe por valor, como casi todos los algoritmos. Si la cuenta va dentro y se repasa un vector con 12, 3 y 15, la copia llega a 27 y la que se le ha dado sigue a 0. `std::for_each` devuelve la suya al acabar, y ahí está el 27. Con `&total` da igual cuál se mire, porque las dos suman fuera.',
+          'La recibe por valor, como casi todos los algoritmos. Si la cuenta va dentro y se repasa un vector con 12, 3 y 15, la copia llega a 27 y la que se le ha dado sigue a 0, igual que [al copiarla a mano](caso:copiar-la-mutable). `std::for_each` devuelve la suya al acabar, y ahí está el 27. Con `&total` da igual cuál se mire, porque las dos suman fuera.',
         ],
       },
       {
@@ -354,7 +354,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'No sabe si la variable sigue existiendo',
         parrafos: [
-          'Cuando [`total` desaparece](caso:demasiado-tarde), la dirección se queda como estaba. No hay nada en ella que diga que ya no vale, y la función la usa igual que antes.',
+          'Cuando [`total` desaparece](caso:demasiado-tarde), la dirección se queda como estaba, y como no hay nada en ella que diga que ya no vale, la función la usa igual que antes.',
         ],
       },
     ],
@@ -376,13 +376,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Muchas veces la llama otro',
         parrafos: [
-          'Se le da a un algoritmo o a un botón, que la llamará cuando le toque. Quien llama pone el número, y todo lo demás tiene que ir [en el objeto](objeto).',
+          'Se le da a un algoritmo o a un botón, que la llamará cuando le toque, y como solo pondrá el número, todo lo demás tiene que ir [en el objeto](objeto).',
         ],
       },
       {
         titulo: 'Con un error de compilación no llega a haber programa',
         parrafos: [
-          'Si la lambda intenta [cambiar lo que ha copiado](caso:por-copia), aquí sale lo que dice Clang. GCC lo cuenta de otra manera, y habla de una variable de solo lectura.',
+          'Si la lambda intenta [cambiar lo que ha copiado](caso:por-copia), aquí sale lo que dice Clang. GCC lo cuenta de otra manera, y habla de una variable de solo lectura. Cuando usa algo que [no está entre los corchetes](caso:olvidada) el mensaje más corto es el de GCC, que nombra la variable y nada más.',
         ],
       },
     ],
@@ -392,13 +392,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La lambda [saca de aquí su copia](caso:crearla), y hasta ahí llega la relación entre las dos. Después se le puede poner [un 20](caso:tope-nuevo) a esta variable, y la lambda no se entera.',
+          'La lambda [saca de aquí su copia](caso:crearla), y hasta ahí llega la relación entre las dos, así que después se le puede poner [un 20](caso:tope-nuevo) a esta variable sin que la lambda se entere.',
         ],
       },
       {
         titulo: 'Dentro de las llaves, `tope` es otro',
         parrafos: [
-          'Se llaman igual, y es fácil creer que son el mismo. Entre las llaves, el nombre lleva [al del objeto](objeto/copia), y fuera de ellas, a este. Con [`tope = 20.0`](caso:un-valor-nuevo) se nota más, porque la lambda compara con 20 mientras aquí sigue el 10.',
+          'Como se llaman igual es fácil creer que son el mismo, pero entre las llaves el nombre lleva [al del objeto](objeto/copia), y fuera de ellas, a este. Con [`tope = 20.0`](caso:un-valor-nuevo) se nota más, porque la lambda compara con 20 mientras aquí sigue el 10.',
         ],
       },
       {

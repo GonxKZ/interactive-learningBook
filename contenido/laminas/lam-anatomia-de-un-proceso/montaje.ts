@@ -1,479 +1,403 @@
 /**
- * El proceso `hola`, en dos alturas.
+ * El proceso `hola` abierto por la mitad, un instante antes de `fork`.
  *
- * Arriba y al fondo, lo que el programa toca por su cuenta: su memoria, con las direcciones bajas a la izquierda, y el
- * trozo de silicio con sus registros. Abajo y delante, lo que apunta el núcleo, tapado por un cristal. Se ve, y no se
- * puede meter la mano. El archivo queda fuera del cristal, porque está en el disco.
+ * Detrás, sobre un escalón, lo que un programa toca por su cuenta. Delante, sobre el oro, lo que apunta el núcleo. A la
+ * izquierda está el proceso 6. A la derecha, el sitio de su hijo, el 7. En la columna de en medio, lo que usan los dos.
  *
- * La palabra es lo único que brilla. En el primer recorrido va del programa al archivo, y en el segundo se copia con
- * todo lo demás. Las copias que hace `fork` aparecen encima de su original.
- *
- * Una unidad es un centímetro de papel.
+ * Ejes: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
-import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
-import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { caja } from '#dominio/montaje/formas.ts';
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { estadoDelPaso, NOTAS, REPOSO, SALIDA, TERMINAL } from './casos.ts';
+import type { Destino, Estado, Proceso } from './casos.ts';
+import {
+  bordeDeLaTabla,
+  COLUMNA,
+  DEL_CRISTAL,
+  discoDe,
+  dondeCae,
+  elArchivo,
+  elCristal,
+  elProcesador,
+  elSitioDeLaMemoria,
+  elSuelo,
+  enElArchivo,
+  laTerminal,
+  losAbiertos,
+  losTableros,
+  PLANOS,
+  sitioDelAbierto,
+  VENTANA,
+} from './comun.ts';
+import { fichaDe, huecosDe } from './ficha.ts';
 import lamina from './lamina.ts';
+import { arribaDeLaTorre, cimaDeLaPila, memoriaDe } from './memoria.ts';
+import {
+  DE_LA_MEMORIA,
+  enElBufer,
+  enElRenglon,
+  enLaTarjeta,
+  enSuHueco,
+  ENTRE_HILERAS,
+  REGISTROS,
+  suPieza,
+  zDeLaFila,
+  zDelRenglon,
+} from './planos.ts';
+import type { Dibujar, Plano, Quien } from './planos.ts';
+import {
+  codigo,
+  conCodos,
+  EN_LA_TARJETA,
+  EN_SU_SITIO,
+  ENCIMA,
+  ESCALON,
+  esconder,
+  esfera,
+  hilo,
+  JUNTO,
+  ORO,
+  paraQueQuepa,
+  siEsta,
+} from './solidos.ts';
+import type { Pieza } from './solidos.ts';
 
-export interface Estado {
-  readonly recorrido: string;
-  /** Paso del recorrido en el que se está. `null` en reposo. */
-  readonly paso: number | null;
+export { estadoDelPaso, REPOSO };
+
+/* ---- Los hilos del procesador ---- */
+
+/** Quién tiene el procesador, si lo tiene alguno de los dos. */
+function quienCorre({ padre, hijo }: Estado): { readonly quien: Quien; readonly de: Proceso } | null {
+  if (padre.registros === 'procesador') return { quien: '6', de: padre };
+  return hijo.tiene.registros && hijo.registros === 'procesador' ? { quien: '7', de: hijo } : null;
 }
 
-export const REPOSO: Estado = { recorrido: 'el-viaje-de-la-palabra', paso: null };
+/** Los hilos van por detrás de la memoria, por encima de todo lo que hay en ella. */
+const POR_DETRAS = -12.5;
 
-/** Cada paso de los recorridos de la lámina, contado desde 0. */
-export const estadoDelPaso = ((recorrido, paso) => ({
-  recorrido: suRecorrido(
-    lamina.recorridos.map(({ id }) => id),
-    recorrido,
-  ),
-  paso: suNumero(pasosDe(lamina, recorrido), paso),
-})) satisfies EstadoDelPaso<Estado>;
-
-const impreso = (texto: string, cuerpo: number, en: Impreso['en'] = [0, 0]): readonly Impreso[] => [
-  { texto, en, cuerpo, letra: 'codigo' },
-];
-
-const ALTO = 7;
-const FONDO = -9;
-const SUELO = ALTO + 0.4;
-const DELANTE = 8;
-const EN_LA_FICHA = 0.4;
-
-/** En qué paso de cada recorrido se está, o `null` si es otro el recorrido. */
-const pasoDe = ({ recorrido, paso }: Estado, cual: string): number | null =>
-  recorrido === cual ? paso : null;
-const haLlegadoA = (paso: number | null, cual: number): boolean => paso !== null && paso >= cual;
-
-const BUFER: V3 = [-9, SUELO + 0.2, FONDO];
-const REGISTROS: V3 = [18, ALTO, FONDO];
-
-function arriba(programa: string): readonly Solido[] {
-  return [
-    {
-      id: 'escalon',
-      pieza: 'memoria',
-      forma: 'caja',
-      en: [-4.5, 0, FONDO],
-      mide: [35, ALTO, 12],
-      material: 'carton',
-      tono: -0.2,
-      turno: 0,
-    },
-    {
-      id: 'memoria',
-      pieza: 'memoria',
-      forma: 'caja',
-      en: [-4.5, ALTO, FONDO],
-      mide: [34, 0.4, 11],
-      material: 'papel',
-      aparte: [0, 1, 0],
-      turno: 0.02,
-    },
-    {
-      id: 'instrucciones',
-      pieza: 'memoria/instrucciones',
-      forma: 'caja',
-      en: [-18, SUELO, FONDO],
-      mide: [5.4, 0.5, 9],
-      material: 'papel',
-      tono: 0.3,
-      aparte: [0, 3, 0],
-      turno: 0.05,
-      impresos: impreso(programa, 1, [0, -2.8]),
-    },
-    {
-      id: 'monton',
-      pieza: 'memoria/monton',
-      forma: 'vaso',
-      en: [-9, SUELO, FONDO],
-      mide: [9, 1.4, 9],
-      pared: 0.2,
-      material: 'carton',
-      tono: 0.2,
-      aparte: [0, 3, 0],
-      turno: 0.1,
-    },
-    {
-      id: 'bufer',
-      pieza: 'memoria/monton/bufer',
-      forma: 'vaso',
-      en: BUFER,
-      mide: [7, 1, 4],
-      pared: 0.15,
-      material: 'resina',
-      aparte: [0, 6, 0],
-      turno: 0.13,
-    },
-    {
-      id: 'biblioteca',
-      pieza: 'memoria/biblioteca',
-      forma: 'caja',
-      en: [0.6, SUELO, FONDO],
-      mide: [7, 2.4, 9],
-      material: 'resina',
-      tono: -0.3,
-      aparte: [0, 3, 0],
-      turno: 0.16,
-      impresos: impreso('libc', 1.4),
-    },
-    {
-      id: 'pila',
-      pieza: 'memoria/pila',
-      forma: 'caja',
-      en: [7.2, SUELO, FONDO],
-      mide: [0.3, 2.6, 8],
-      material: 'papel',
-      tono: -0.2,
-      copias: { cuantas: [5, 1, 1], paso: [1, 0, 0] },
-      aparte: [0, 3, 0],
-      turno: 0.2,
-    },
-    {
-      id: 'procesador',
-      pieza: 'registros',
-      forma: 'caja',
-      en: [REGISTROS[0], 0, REGISTROS[2]],
-      mide: [8, ALTO, 10],
-      material: 'silicio',
-      aparte: [3, 0, 0],
-      turno: 0.25,
-    },
-    {
-      id: 'siguiente',
-      pieza: 'registros/siguiente',
-      forma: 'caja',
-      en: [REGISTROS[0], ALTO, FONDO - 2.4],
-      mide: [6, 0.8, 3],
-      material: 'silicio',
-      tono: 0.5,
-      aparte: [3, 2.4, 0],
-      turno: 0.28,
-      impresos: impreso('rip', 1.1),
-    },
-    {
-      id: 'cima',
-      pieza: 'registros/cima',
-      forma: 'caja',
-      en: [REGISTROS[0], ALTO, FONDO + 2.4],
-      mide: [6, 0.8, 3],
-      material: 'silicio',
-      tono: 0.5,
-      aparte: [3, 3.6, 0],
-      turno: 0.3,
-      impresos: impreso('rsp', 1.1),
-    },
-    {
-      id: 'hilo-de-la-siguiente',
-      pieza: 'registros/siguiente',
-      forma: 'hilo',
-      en: [REGISTROS[0] - 3, ALTO + 0.6, FONDO - 2.4],
-      hasta: [-17, SUELO + 0.5, FONDO - 3],
-      radio: 0.08,
-      arco: 5,
-      material: 'papel',
-      turno: 0.28,
-    },
-    {
-      id: 'hilo-de-la-cima',
-      pieza: 'registros/cima',
-      forma: 'hilo',
-      en: [REGISTROS[0] - 3, ALTO + 0.6, FONDO + 2.4],
-      hasta: [7.2, SUELO + 2.6, FONDO + 2],
-      radio: 0.08,
-      arco: 1.6,
-      material: 'papel',
-      turno: 0.3,
-    },
+/** De la siguiente instrucción a donde está escrita: un renglón de `main`, o la biblioteca. */
+function haciaLaSiguiente({ quien, de }: { readonly quien: Quien; readonly de: Proceso }): readonly V3[] {
+  const plano = PLANOS[quien];
+  const [x, y] = [15.2, 5.1];
+  const sale: readonly V3[] = [
+    [x, 2.3, POR_DETRAS],
+    [x, y, POR_DETRAS],
   ];
-}
-
-const CARTAS = [
-  { pieza: 'numero', texto: 'PID' },
-  { pieza: 'padre', texto: 'padre' },
-  { pieza: 'estado', texto: 'R' },
-  { pieza: 'registros-guardados', texto: 'regs' },
-  { pieza: 'tablas', texto: 'tablas' },
-  { pieza: 'dueno', texto: 'uid' },
-  { pieza: 'limites', texto: 'max' },
-  { pieza: 'senales', texto: 'SIG' },
-  { pieza: 'carpeta', texto: '/' },
-] as const;
-const POR_FILA = 5;
-const sitioDeLaCarta = (lugar: number): V3 => [
-  -18.6 + (lugar % POR_FILA) * 4.4,
-  EN_LA_FICHA,
-  DELANTE - 2.6 + Math.floor(lugar / POR_FILA) * 5.4,
-];
-/** La décima casilla queda libre a la derecha de la carpeta. */
-const DESCRIPTORES: V3 = [5.4, EN_LA_FICHA, DELANTE];
-const filaDelDescriptor = (numero: number): V3 => [
-  DESCRIPTORES[0],
-  EN_LA_FICHA + 0.4,
-  DELANTE - 3 + numero * 3,
-];
-
-const TERMINAL: V3 = [14.4, 0, DELANTE - 3.4];
-const ABIERTO: V3 = [14.4, 0, DELANTE + 2.6];
-const POSICION: V3 = [ABIERTO[0], 0.8, ABIERTO[2]];
-const ARCHIVO: V3 = [24.5, 0, DELANTE + 2.6];
-
-const hiloDelDescriptor = (id: string, numero: number, subida: number, hasta: V3, arco: number): Solido => ({
-  id,
-  pieza: `ficha/descriptores/${numero}`,
-  forma: 'hilo',
-  en: [DESCRIPTORES[0] + 2.8, filaDelDescriptor(numero)[1] + 0.3 + subida, filaDelDescriptor(numero)[2]],
-  hasta: [hasta[0] - 3, 0.8, hasta[2]],
-  radio: 0.1,
-  arco,
-  material: 'cobre',
-  turno: 0.62,
-});
-
-function abajo(estado: Estado): readonly Solido[] {
-  const { posicion, lineas } = loEscrito(estado);
-  const sinManejadores = haLlegadoA(pasoDe(estado, 'lo-que-tira-exec'), 2);
-  return [
-    {
-      id: 'cristal',
-      pieza: 'frontera',
-      forma: 'caja',
-      en: [-1.6, 3.6, DELANTE],
-      mide: [42, 0.35, 13],
-      material: 'vidrio',
-      aparte: [0, 3, 6],
-      turno: 0.35,
-    },
-    {
-      id: 'ficha',
-      pieza: 'ficha',
-      forma: 'caja',
-      en: [-6, 0, DELANTE],
-      mide: [31, EN_LA_FICHA, 12],
-      material: 'carton',
-      turno: 0.4,
-    },
-    ...CARTAS.map(({ pieza, texto }, lugar): Solido => ({
-      id: `ficha-${pieza}`,
-      pieza: `ficha/${pieza}`,
-      forma: 'caja',
-      en: sitioDeLaCarta(lugar),
-      mide: [3.9, 0.45, 4.6],
-      material: 'papel',
-      tono: lugar % 2 === 0 ? 0.25 : -0.05,
-      aparte: [0, 1.2 + (lugar % POR_FILA) * 0.6, lugar < POR_FILA ? 0 : 3],
-      turno: 0.45 + lugar * 0.015,
-      impresos: impreso(pieza === 'senales' && sinManejadores ? 'nada' : texto, 0.9),
-    })),
-    {
-      id: 'tabla',
-      pieza: 'ficha/descriptores',
-      forma: 'caja',
-      en: DESCRIPTORES,
-      mide: [6, 0.4, 10],
-      material: 'carton',
-      tono: 0.3,
-      aparte: [0, 1.4, 1],
-      turno: 0.58,
-    },
-    ...[0, 1, 2].map((numero): Solido => ({
-      id: `descriptor-${numero}`,
-      pieza: `ficha/descriptores/${numero}`,
-      forma: 'caja',
-      en: filaDelDescriptor(numero),
-      mide: [5, 0.5, 2.4],
-      material: 'papel',
-      aparte: [0, 2.6, 1],
-      turno: 0.6 + numero * 0.01,
-      impresos: impreso(String(numero), 1.3, [-1.4, 0]),
-    })),
-    hiloDelDescriptor('hilo-del-0', 0, 0, TERMINAL, 0.6),
-    hiloDelDescriptor('hilo-del-1', 1, 0, ABIERTO, 0.6),
-    hiloDelDescriptor('hilo-del-2', 2, 0, TERMINAL, 1.6),
-    {
-      id: 'terminal',
-      pieza: 'terminal-abierta',
-      forma: 'caja',
-      en: TERMINAL,
-      mide: [6, 0.8, 4.4],
-      material: 'papel',
-      tono: -0.3,
-      aparte: [2, 1, 0],
-      turno: 0.7,
-      impresos: impreso('tty', 1.2),
-    },
-    {
-      id: 'abierto',
-      pieza: 'archivo-abierto',
-      forma: 'caja',
-      en: ABIERTO,
-      mide: [6, 0.8, 5],
-      material: 'papel',
-      tono: 0.1,
-      aparte: [2, 1, 2],
-      turno: 0.75,
-    },
-    {
-      id: 'posicion',
-      pieza: 'archivo-abierto/posicion',
-      forma: 'cilindro',
-      en: POSICION,
-      mide: [3.4, 0.6, 3.4],
-      material: 'cobre',
-      aparte: [2, 2.6, 2],
-      turno: 0.78,
-      impresos: impreso(String(posicion), 1.6),
-    },
-    {
-      id: 'archivo',
-      pieza: 'archivo',
-      forma: 'caja',
-      en: ARCHIVO,
-      mide: [6.4, 0.4 + 0.3 * lineas.length, 8],
-      material: 'papel',
-      tono: 0.4,
-      aparte: [4, 0, 2],
-      turno: 0.85,
-      impresos: lineas.flatMap((linea, lugar) => impreso(linea, 1.2, [0, -2.4 + lugar * 1.8])),
-    },
-  ];
-}
-
-/** Lo que hay en el archivo, y por qué byte va el núcleo. */
-function loEscrito(estado: Estado): { readonly posicion: number; readonly lineas: readonly string[] } {
-  const viaje = pasoDe(estado, 'el-viaje-de-la-palabra');
-  if (haLlegadoA(viaje, 5)) return { posicion: 5, lineas: ['hola'] };
-  if (haLlegadoA(viaje, 4)) return { posicion: 5, lineas: [] };
-  if (haLlegadoA(pasoDe(estado, 'lo-que-copia-fork'), 5)) return { posicion: 10, lineas: ['hola', 'hola'] };
-  return { posicion: 0, lineas: [] };
-}
-
-const encima = (en: V3, cuanto: number): V3 => [en[0], en[1] + cuanto, en[2]];
-
-/** Por dónde va la palabra en cada paso de su viaje. En reposo está parada en el búfer. */
-const EN_EL_BUFER: V3 = encima(BUFER, 0.15);
-const VIAJE: readonly V3[] = [
-  [-18, SUELO + 0.5, FONDO + 1.4],
-  [0.6, SUELO + 2.4, FONDO + 2.6],
-  EN_EL_BUFER,
-  encima(filaDelDescriptor(1), 0.5),
-  [POSICION[0], POSICION[1] + 0.6, POSICION[2] + 1.6],
-  [ARCHIVO[0], 0.7, ARCHIVO[2] + 2.6],
-];
-
-const palabra = (id: string, pieza: string, en: V3): Solido => ({
-  id,
-  pieza,
-  forma: 'caja',
-  en: [en[0] - 1.6, en[1], en[2]],
-  mide: [0.6, 0.6, 0.6],
-  material: 'dato',
-  copias: { cuantas: [5, 1, 1], paso: [0.8, 0, 0] },
-  luz: 1,
-});
-
-function laPalabra(estado: Estado): readonly Solido[] {
-  const viaje = pasoDe(estado, 'el-viaje-de-la-palabra');
-  if (viaje !== null) {
-    const pieza = lamina.recorridos.find(({ id }) => id === estado.recorrido)?.pasos[viaje]?.pieza;
-    return [palabra('palabra', pieza ?? 'memoria/monton/bufer', VIAJE[viaje] ?? EN_EL_BUFER)];
+  if (de.enLaBiblioteca) {
+    const [suya] = plano.biblioteca;
+    return [...sale, [suya, y, POR_DETRAS], [suya, ESCALON + plano.altoDeLaBiblioteca + 0.15, -11.7]];
   }
-  // Con `exec` se pierde, y al acabar los dos procesos ya está en el archivo.
-  if (haLlegadoA(pasoDe(estado, 'lo-que-tira-exec'), 1)) return [];
-  if (haLlegadoA(pasoDe(estado, 'lo-que-copia-fork'), 5)) return [];
-  return [palabra('palabra', 'memoria/monton/bufer', EN_EL_BUFER)];
+  if (de.renglon === null) return [];
+  const [marca, alto, z] = enElRenglon(plano, de.renglon);
+  const suya = plano.pasillo;
+  return [...sale, [suya, y, POR_DETRAS], [suya, alto + 0.3, z], [marca + 0.2, alto + 0.3, z]];
 }
 
-const SUBE = 5;
-
-/** Lo que `fork` ha copiado hasta ahora, flotando encima de lo que copia. */
-function lasCopias(estado: Estado): readonly Solido[] {
-  const paso = pasoDe(estado, 'lo-que-copia-fork');
-  const bufer = encima(BUFER, SUBE);
-  const pendiente = paso !== null && paso < 5;
+/** De la cima de la pila a la última hoja que se ha puesto. */
+function haciaLaCima({ quien, de }: { readonly quien: Quien; readonly de: Proceso }): readonly V3[] {
+  const plano = PLANOS[quien];
+  const [x, y, z] = cimaDeLaPila(plano, de);
+  const [suya, alto] = [-8.95, 2.7];
+  if (quien === '6')
+    return [
+      [COLUMNA[0] - 4, alto, suya],
+      [x + plano.pila[1] / 2 - 0.3, y + 0.3, z],
+    ];
+  const fuera = COLUMNA[0] + 5.1;
   return [
-    ...(haLlegadoA(paso, 0)
-      ? [
-          {
-            id: 'copia-del-numero',
-            pieza: 'ficha/numero',
-            forma: 'caja',
-            en: encima(sitioDeLaCarta(0), SUBE),
-            mide: [3.9, 0.45, 4.6],
-            material: 'papel',
-            tono: 0.5,
-            impresos: impreso('PID + 1', 0.8),
-          } satisfies Solido,
-        ]
-      : []),
-    ...(haLlegadoA(paso, 1)
-      ? [
-          {
-            id: 'copia-de-los-registros',
-            pieza: 'registros/siguiente',
-            forma: 'caja',
-            en: [REGISTROS[0], ALTO + SUBE, FONDO - 2.4],
-            mide: [6, 0.8, 3],
-            material: 'silicio',
-            tono: 0.7,
-            impresos: impreso('rip', 1.1),
-          } satisfies Solido,
-        ]
-      : []),
-    ...(haLlegadoA(paso, 2)
-      ? [
-          {
-            id: 'copia-del-bufer',
-            pieza: 'memoria/monton/bufer',
-            forma: 'vaso',
-            en: bufer,
-            mide: [7, 1, 4],
-            pared: 0.15,
-            material: 'resina',
-            tono: 0.4,
-          } satisfies Solido,
-          ...(pendiente ? [palabra('copia-de-la-palabra', 'memoria/monton/bufer', encima(bufer, 0.15))] : []),
-        ]
-      : []),
-    ...(haLlegadoA(paso, 3)
-      ? [
-          {
-            id: 'copia-del-descriptor',
-            pieza: 'ficha/descriptores/1',
-            forma: 'caja',
-            en: encima(filaDelDescriptor(1), SUBE),
-            mide: [5, 0.5, 2.4],
-            material: 'papel',
-            tono: 0.5,
-            impresos: impreso('1', 1.3, [-1.4, 0]),
-          } satisfies Solido,
-          // Las dos copias llevan al mismo sitio, y por eso la posición es una sola.
-          hiloDelDescriptor('hilo-de-la-copia', 1, SUBE, ABIERTO, 1),
-        ]
-      : []),
+    [COLUMNA[0] + 4, alto, suya],
+    [fuera, alto, suya],
+    [fuera, 5.8, POR_DETRAS + 0.4],
+    [x, 5.8, POR_DETRAS + 0.4],
+    // Su hoja es estrecha y el nombre la ocupa entera, así que baja por el canto de atrás.
+    [x, y + 0.3, z - 1.25],
   ];
 }
 
-/** Entera en la pieza de la que se habla, y un rastro en las que ya han salido. */
-function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
-  const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
-  const recorridas = paso === null ? [] : pasos.slice(0, paso + 1);
-  return new Map(recorridas.map(({ pieza }, lugar) => [pieza, lugar === paso ? 1 : 0.25]));
+function hilosDelProcesador(estado: Estado): readonly Solido[] {
+  const corre = quienCorre(estado);
+  const mapa = estado.mapa === 'nadie' ? null : PLANOS[estado.mapa === 'padre' ? '6' : '7'];
+  const enSuMapa = mapa === null ? null : enLaTarjeta(mapa, 'tablas', 0, -2.5);
+  return [
+    ...conCodos('hilo-rip', null, corre === null ? [] : haciaLaSiguiente(corre), 4),
+    ...conCodos('hilo-rsp', null, corre === null ? [] : haciaLaCima(corre), 4),
+    ...conCodos(
+      'hilo-del-mapa',
+      mapa === null ? null : suPieza(mapa.quien, 'ficha/tablas'),
+      enSuMapa === null
+        ? []
+        : [
+            [14.2, 1.1, -4.2],
+            [14.2, 1.1, -2.95],
+            [enSuMapa[0], 1.1, -2.95],
+            [enSuMapa[0], enSuMapa[1] + 0.1, enSuMapa[2]],
+          ],
+      3,
+    ),
+  ];
 }
+
+/* ---- Los hilos de las tablas ---- */
+
+/** La pantalla está inclinada: cuanto más atrás, más alta. */
+const enLaPantalla = (z: number): number => ORO + 0.2 + (2.1 - z) * 0.7;
+
+/** Adónde lleva una fila, por el lado de la columna que le toca a ese proceso. */
+function adondeLleva(
+  { abierto, otro }: Estado,
+  quien: Quien,
+  { filas, loAbreEl }: Proceso,
+  fila: 0 | 1 | 2 | 3,
+) {
+  const que = filas[fila];
+  const x = COLUMNA[0] + (quien === '6' ? -4.1 : 4.1);
+  if (que === TERMINAL) {
+    const z = -1.1 + fila * 0.8;
+    return [x, enLaPantalla(z), z] as const;
+  }
+  const enElOtro = otro?.nombre === que && (que === NOTAS || loAbreEl);
+  if (!enElOtro && (que !== SALIDA || abierto === null)) return null;
+  const { z } = sitioDelAbierto(enElOtro ? 'otro' : 'suyo', otro !== null);
+  return [x, ORO + 0.35, z + (fila - 1) * 0.35] as const;
+}
+
+/** Lo que se levanta el hilo de cada fila. El 2 salta por encima del 1, que va más abajo. */
+const SALTO = { '6': [0.4, 0.4, 1.7, 0.4], '7': [0.3, 0.3, 0.9, 0.3] } as const;
+const hilosDeLaTabla = (estado: Estado, quien: Quien): readonly Solido[] => {
+  const proceso = quien === '6' ? estado.padre : estado.hijo;
+  const borde = bordeDeLaTabla(PLANOS[quien]);
+  return ([0, 1, 2, 3] as const).map((fila) => {
+    const hasta = adondeLleva(estado, quien, proceso, fila);
+    const desde: V3 = [borde, EN_LA_TARJETA - 0.1, zDeLaFila(fila)];
+    const pieza = suPieza(quien, fila < 3 ? `ficha/descriptores/${String(fila)}` : 'ficha/descriptores');
+    return siEsta(
+      proceso.tiene.hilos && hasta !== null,
+      hilo(`hilo-${String(fila)}-${quien}`, pieza, desde, hasta ?? desde, { arco: SALTO[quien][fila] }),
+      desde,
+    );
+  });
+};
+
+/** De la posición al renglón del archivo en el que va a caer lo próximo que se escriba. */
+const hilosDeLaPosicion = ({ abierto, otro, archivo }: Estado): readonly Solido[] =>
+  (['suyo', 'otro'] as const).flatMap((cual, i) => {
+    const posicion = cual === 'suyo' ? abierto : otro?.nombre === SALIDA ? otro.posicion : null;
+    const [x, y, z] = discoDe(cual, otro !== null);
+    const pasillo = COLUMNA[0] - 4.95 + i * 0.35;
+    const cae = posicion === null ? null : dondeCae(posicion);
+    return conCodos(
+      `hilo-de-la-posicion-${cual}`,
+      'archivo-abierto/posicion',
+      cae === null || archivo === null
+        ? []
+        : [[x - 1.1, y + 0.1, z + 0.3], [pasillo, y, z + 0.3], [pasillo, cae[1], cae[2]], cae],
+      3,
+      { radio: 0.08 },
+    );
+  });
+
+/* ---- Lo que se pide ---- */
+
+/** Por dónde llega una petición, desde la ventana de la frontera hasta lo que tiene que mirar. */
+function caminoHacia(destino: Destino, plano: Plano): readonly V3[] {
+  const [alto, abajo] = [ESCALON + 0.45, 1.35];
+  const entra: readonly V3[] = [
+    [VENTANA, alto, -5],
+    [VENTANA, alto, DEL_CRISTAL],
+    [VENTANA, abajo, DEL_CRISTAL + 0.6],
+  ];
+  if (destino === 'tablas') {
+    const [x, , z] = enLaTarjeta(plano, 'tablas', 2.1);
+    return [...entra, [VENTANA, abajo, z], [x, EN_LA_TARJETA + 0.2, z]];
+  }
+  if (destino === 'dueno' || destino === 'carpeta') {
+    // Acaba en el canto de la tarjeta, para no caer encima de lo que se compara.
+    const [x, , z] = enLaTarjeta(plano, destino, 0, -2.95);
+    return [
+      ...entra,
+      [VENTANA, abajo, ENTRE_HILERAS],
+      [x, abajo, ENTRE_HILERAS],
+      [x, EN_LA_TARJETA + 0.2, z],
+    ];
+  }
+  const z = zDeLaFila(Number(destino.slice(-1)));
+  const [x, ancho] = plano.tabla;
+  return [...entra, [VENTANA, abajo, z], [x - ancho / 2 - 0.05, EN_LA_TARJETA + 0.2, z]];
+}
+
+/** Lo que la biblioteca pide al núcleo, y por dónde va. */
+function laPeticion({ peticion }: Estado): readonly Solido[] {
+  const texto = peticion?.texto ?? '';
+  const plano = PLANOS['6'];
+  const [x] = plano.biblioteca;
+  return [
+    siEsta(
+      peticion !== null,
+      caja('peticion', 'memoria/biblioteca', [x, ESCALON, -5], [7.6, 0.35, 1.5], 'papel', {
+        tono: 0.35,
+        aparte: ENCIMA,
+        turno: 0.3,
+        impresos: [codigo(texto, paraQueQuepa(texto, 7.1, 1.2))],
+      }),
+    ),
+    ...conCodos('hilo-de-la-peticion', null, peticion === null ? [] : caminoHacia(peticion.hacia, plano), 5, {
+      radio: 0.12,
+      luz: 0.6,
+    }),
+  ];
+}
+
+/** Contra qué se choca quien se sale de lo suyo: el cristal, o el tope de la pila. */
+function elChoque({ choca, padre }: Estado): readonly Solido[] {
+  const plano = PLANOS['6'];
+  const [marca, alto, z] = enElRenglon(plano, padre.renglon ?? 0);
+  const enElCristal: V3 = [plano.pasillo, alto - 0.4, DEL_CRISTAL - 0.2];
+  const arriba = arribaDeLaTorre({ plano });
+  const donde = choca === 'pila' ? arriba : enElCristal;
+  return [
+    ...conCodos(
+      'hilo-del-choque',
+      'frontera',
+      choca === 'frontera' ? [[marca, alto + 0.3, z], [plano.pasillo, alto + 0.3, z], enElCristal] : [],
+      2,
+      { punta: false, radio: 0.12 },
+    ),
+    siEsta(
+      choca !== null,
+      esfera(
+        'choque',
+        choca === 'pila' ? 'memoria/pila' : 'frontera',
+        [donde[0], donde[1] + (choca === 'pila' ? 0.3 : -0.4), donde[2]],
+        [1.1, 1.1, 1.1],
+        'dato',
+        { luz: 0.9, aparte: JUNTO, turno: 0.4 },
+      ),
+      [plano.pasillo, ORO, DEL_CRISTAL + 0.5],
+    ),
+  ];
+}
+
+/* ---- La palabra ---- */
+
+const LETRAS = [0, 1, 2, 3, 4] as const;
+/** Adónde se ha ido la palabra cuando ya no está en ninguno de los sitios que se dibujan. */
+function adondeSeHaIdo({ pantalla, archivo }: Estado, plano: Plano, letra: number): V3 {
+  if (pantalla.includes('hola')) return [COLUMNA[0] - 3 + letra * 0.6, 2, 0];
+  if ((archivo?.bytes ?? 0) > 100) return enElArchivo(1, letra);
+  return enElBufer(plano, letra);
+}
+
+function laPalabra(estado: Estado, quien: Quien): readonly Solido[] {
+  const { letras, palabra, tiene, estado: comoEsta } = quien === '6' ? estado.padre : estado.hijo;
+  const plano = PLANOS[quien];
+  const [, lado] = plano.letras;
+  const fila: V3 = [plano.tabla[0], EN_LA_TARJETA + 2.2, zDeLaFila(1)];
+  // Quien todavía no ha nacido no tiene la suya: saldrá de la de su padre.
+  const porNacer = quien === '7' && !tiene.memoria && comoEsta !== 'Z';
+  return LETRAS.map((i) => {
+    const SITIOS = {
+      texto: [plano.instrucciones[0] - 0.35 + (i - 2) * 0.7, ESCALON + 0.5, DE_LA_MEMORIA.z + zDelRenglon(0)],
+      bufer: enElBufer(plano, i),
+      fila: [fila[0] + (i - 2) * 1.2, fila[1], fila[2]],
+      'primera-linea': enElArchivo(0, i),
+      'segunda-linea': enElArchivo(1, i),
+      tapada: enElArchivo(0, i),
+      fuera: adondeSeHaIdo(estado, plano, i),
+    } as const satisfies Readonly<Record<Proceso['palabra'], V3>>;
+    const DE_QUE_PIEZA: Readonly<Record<Proceso['palabra'], Pieza>> = {
+      texto: null,
+      bufer: suPieza(quien, 'memoria/monton/bufer'),
+      fila: 'ficha/descriptores/1',
+      'primera-linea': 'archivo',
+      'segunda-linea': 'archivo',
+      tapada: null,
+      fuera: null,
+    };
+    const pieza = DE_QUE_PIEZA[palabra];
+    const mide = palabra === 'bufer' ? lado : 1.1;
+    const texto = letras[i] ?? '';
+    const uno = caja(`letra-${String(i)}-${quien}`, pieza, SITIOS[palabra], [mide, 0.55, mide], 'dato', {
+      luz: 0.75,
+      aparte: pieza === 'archivo' ? EN_SU_SITIO : ENCIMA,
+      turno: 0.3,
+      impresos: [codigo(texto, Math.min(1.1, mide * 0.85), [0, 0], 'claro')],
+    });
+    // Lo que ya está en el archivo se queda ahí, aunque quien lo escribió no exista.
+    const esta = texto !== '' && pieza !== null && (tiene.memoria || pieza === 'archivo');
+    return siEsta(esta, uno, porNacer ? enElBufer(PLANOS['6'], i) : uno.en);
+  });
+}
+
+/* ---- El conjunto ---- */
+
+/** La pieza de la que se habla lleva la luz entera, y las que ya se han visto, un rastro. */
+function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
+  const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos.slice(0, paso + 1) ?? [];
+  return new Map(pasos.map(({ pieza }, lugar) => [pieza, lugar === paso ? 0.8 : 0.12]));
+}
+/**
+ * Lo que no se enciende aunque se hable de su pieza: los huecos vacíos y lo que hay debajo de todo. El escalón del 6 sí,
+ * porque de la memoria entera no hay otra cosa.
+ */
+const APAGADOS = /^(?:hueco|sitio-(?:7|de-)|tablero|escalon-7|letra-)/;
+/**
+ * Los hilos que cruzan media lámina se encienden con su registro, pero no son de su pieza. Si lo fueran, para ir a ver el
+ * registro habría que alejarse hasta que cupiera el hilo entero.
+ */
+const DE_LEJOS: Readonly<Record<string, string>> = {
+  'hilo-rip': 'registros/siguiente',
+  'hilo-rsp': 'registros/cima',
+};
 
 export function montaje(estado: Estado): Montaje {
-  const luz = luces(estado);
-  const conLuz = (solido: Solido): Solido => {
-    const cuanta = solido.pieza === undefined ? undefined : luz.get(solido.pieza);
-    // La palabra brilla siempre: es lo que hay que seguir.
-    return cuanta === undefined || solido.material === 'dato' ? solido : { ...solido, luz: cuanta };
+  const { padre, hijo } = estado;
+  const delPadre: Dibujar = { plano: PLANOS['6'], de: padre, donde: ({ en }) => en };
+  const los6 = [...memoriaDe(delPadre), ...fichaDe(delPadre)];
+  const sitios = new Map([
+    ...los6.map(({ id, en }) => [id, en] as const),
+    // Los registros se copian de los que hay guardados en la ficha, y no del procesador.
+    ...REGISTROS.map(({ nombre }, fila) => [`${nombre}-6`, enSuHueco(PLANOS['6'], fila)] as const),
+  ]);
+  const delHijo: Dibujar = {
+    plano: PLANOS['7'],
+    de: hijo,
+    // Al nacer, cada cosa sale de la de su padre. Al acabar, se apaga donde está.
+    donde: ({ id, en }) => (hijo.estado === 'Z' ? en : (sitios.get(id.replace(/7$/, '6')) ?? en)),
   };
-  const programa = haLlegadoA(pasoDe(estado, 'lo-que-tira-exec'), 0) ? 'otro' : 'hola';
+  const luz = luces(estado);
+  // De la ficha del hijo, cuando se queda libre, no hay otra cosa que encender que sus huecos.
+  const esLibre = ({ id, pieza }: Solido): boolean =>
+    pieza === 'hijo' && !hijo.tiene.numero && id.startsWith('hueco-');
+  const conLuz = (uno: Solido): Solido => {
+    const pieza = DE_LEJOS[uno.id.slice(0, 'hilo-rip'.length)] ?? uno.pieza;
+    const apagada = APAGADOS.test(uno.id) && !esLibre(uno);
+    const suya = pieza === undefined || apagada ? undefined : luz.get(pieza);
+    return suya === undefined ? uno : { ...uno, luz: Math.max(suya, uno.luz ?? 0) };
+  };
   return {
     metros: 0.01,
-    pose: { mira: [1, 3, 0], distancia: 78, grados: -14, altura: 44 },
-    solidos: [...arriba(programa), ...abajo(estado), ...lasCopias(estado), ...laPalabra(estado)].map(conLuz),
+    pose: { mira: [9.7, 1, 0.8], distancia: 128, grados: -8, altura: 52 },
+    solidos: esconder([
+      ...elSuelo(),
+      ...losTableros(estado),
+      elSitioDeLaMemoria(estado),
+      ...los6,
+      ...huecosDe(delHijo),
+      ...memoriaDe(delHijo),
+      ...fichaDe(delHijo),
+      ...elCristal(estado),
+      ...elProcesador(),
+      ...laTerminal(estado),
+      ...losAbiertos(estado),
+      ...elArchivo(estado),
+      ...hilosDelProcesador(estado),
+      ...hilosDeLaTabla(estado, '6'),
+      ...hilosDeLaTabla(estado, '7'),
+      ...hilosDeLaPosicion(estado),
+      ...laPeticion(estado),
+      ...elChoque(estado),
+      ...laPalabra(estado, '6'),
+      ...laPalabra(estado, '7'),
+    ]).map(conLuz),
   };
 }

@@ -692,10 +692,13 @@ function losRenglones(escena: Escena, de: DeQuien, laCaja: readonly Solido[]): r
           [xDeHueco(k, exigencias.length), SUELO, z],
           {
             mide: [HUECO, 3.55],
+            // Lleno no pone nada, porque ya lo pone la ficha que lleva encima.
             renglones:
-              exigencia.length === 1
-                ? exigencia.flatMap(deLaLinea)
-                : exigencia.map((una, n) => palabras(n === 0 ? loQuePone(una) : `o ${loQuePone(una)}`)),
+              valen[k] !== undefined
+                ? []
+                : exigencia.length === 1
+                  ? exigencia.flatMap(deLaLinea)
+                  : exigencia.map((una, n) => palabras(n === 0 ? loQuePone(una) : `o ${loQuePone(una)}`)),
             grosor: 0.06,
             material: 'resina',
           },

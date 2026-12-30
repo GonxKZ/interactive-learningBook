@@ -8,10 +8,10 @@ public class Perdida {
         var camino = new ArrayList<>(List.of(3, 5));
         var caminos = new HashSet<List<Integer>>();
         caminos.add(camino);
-        System.out.println(camino + " da " + camino.hashCode());
+        System.out.println("el hash de " + camino + " es " + camino.hashCode());
 
         camino.add(8);
-        System.out.println(camino + " da " + camino.hashCode());
+        System.out.println("el hash de " + camino + " es " + camino.hashCode());
         System.out.println("dentro hay " + caminos);
         System.out.println("¿está [3, 5, 8]? " + caminos.contains(camino));
         System.out.println("¿está [3, 5]? " + caminos.contains(List.of(3, 5)));

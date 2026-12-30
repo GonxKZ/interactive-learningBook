@@ -1,16 +1,16 @@
 {
   "id": "inmutabilidad/perdida",
-  "huella": "334454ff24ff8387e877ddc0d4af194a4e5cd8df79556b6d2525b14cab31cc5b",
+  "huella": "9ab2022859f738c02af76a380e89fc7247242d32feec2db3d91c2baef7d51e1a",
   "huellas": {
     "manifiesto": "220bc19d70c287798b7b332ffc2f7513107cdaafa53e5db9bb27b6feeb348d6d",
     "archivos": [
       {
         "nombre": "Perdida.java",
-        "huella": "78815882121a990cac4df499d773dc8ae0cbe6d15d409f68925b5384df2a9b0d"
+        "huella": "5d599779b221ff57de28fc75f5bb19aae125c12ae3a171edd5296178578f904c"
       }
     ]
   },
-  "ejecutado": "2026-12-30T07:37:29.002Z",
+  "ejecutado": "2026-12-30T07:48:06.072Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -23,7 +23,7 @@
       "orden": "javac Perdida.java && java Perdida",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "[3, 5] da 1059\n[3, 5, 8] da 32837\ndentro hay [[3, 5, 8]]\n¿está [3, 5, 8]? false\n¿está [3, 5]? false\ny al volver a meterlo, [[3, 5, 8], [3, 5, 8]]\n",
+      "salida": "el hash de [3, 5] es 1059\nel hash de [3, 5, 8] es 32837\ndentro hay [[3, 5, 8]]\n¿está [3, 5, 8]? false\n¿está [3, 5]? false\ny al volver a meterlo, [[3, 5, 8], [3, 5, 8]]\n",
       "errores": ""
     }
   ]

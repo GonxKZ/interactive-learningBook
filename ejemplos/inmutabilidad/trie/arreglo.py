@@ -9,7 +9,7 @@ def busca(nodo, clave):
         mapa, huecos = nodo
         # region: busca
         if nivel == 7:
-            return dict(huecos).get(clave)
+            return next((valor for otra, valor in huecos if otra == clave), None)
         # endregion
         bit = 1 << (h >> 5 * nivel & 31)
         if not mapa & bit:

@@ -1,6 +1,6 @@
 {
   "id": "inmutabilidad/trie",
-  "huella": "62ebd03cfa32f1a3d40ba1b019c66aefde2db6984ad23e326b58f267431feb0c",
+  "huella": "e13fc9c4258560bf2f2408fe0418efb7b081fe9a41602fc3b1c5a301a383320b",
   "huellas": {
     "manifiesto": "06d6d5a8f64e9143e93e7010eca461da49cdd493b3d5510ba3d6036b5049f6b3",
     "archivos": [
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "arreglo.py",
-        "huella": "a00565f50b8856ed7427d4ec6d68df3a4332bf958cda1d9a8f2aef1ec8f864e2"
+        "huella": "64f718a98a555f9ae89b1cddbea30bcd0303b1e6bb3a54aca14230e3b52a3f36"
       }
     ]
   },
-  "ejecutado": "2026-12-30T07:37:26.655Z",
+  "ejecutado": "2026-12-30T07:56:02.113Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic",

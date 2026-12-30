@@ -90,6 +90,12 @@ const SIN_ROJO: Estado = {
   promesas: [['C', null], ...NADA_EN_D_NI_E],
   luces: [],
 };
+/** El rojo ha llegado a las tres de Ana. */
+const EL_ROJO_ELEGIDO: Pick<Estado, 'aceptado' | 'deCamino' | 'elegidos'> = {
+  aceptado: { A: [ROJO], B: [ROJO], C: [ROJO] },
+  deCamino: [],
+  elegidos: ['rojo'],
+};
 const ROJO_DE_BEA = deBea(2, 'rojo');
 const AZUL = deBea(2, 'azul');
 const LAS_DE_BEA = ['mayoria-de-bea/d', 'mayoria-de-bea/e', 'comun/aceptado'] as const;
@@ -119,6 +125,11 @@ export const estadoDelPaso = pasosDe<Estado>({
       elegidos: ['rojo'],
       luces: LAS_DE_BEA,
     },
+  ],
+  'ya-estaba-elegido': [
+    { ...ANTES_DE_BEA, ...EL_ROJO_ELEGIDO, luces: LAS_DE_ANA },
+    { ...REPOSO, ...EL_ROJO_ELEGIDO, va: 'promesas', luces: ['promesas'] },
+    { ...REPOSO, ...EL_ROJO_ELEGIDO, propone: ROJO_DE_BEA, va: 'acepta', luces: ['aceptar'] },
   ],
   'cerrar-el-paso': [
     {

@@ -27,13 +27,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Qué ha sido de ella',
         parrafos: [
-          'No se sabe. Puede que se haya apagado o que su red vaya lenta, y como desde fuera es lo mismo, nadie la va a esperar. Lo que hizo sigue contando, porque está escrito en C.',
+          'De Ana no se ha vuelto a saber. Puede que se haya apagado o que su red vaya lenta, y como desde fuera es lo mismo, nadie la va a esperar. Lo que hizo sigue contando, porque está escrito en C.',
         ],
       },
       {
         titulo: 'Dos que se quitan el turno',
         parrafos: [
-          'Si vuelve tendrá que preguntar otra vez, con un número más alto. [Con el 3](caso:quitarse-el-turno) le cierra el paso a Bea, Bea vuelve con el 4 y se lo cierra a ella, y pueden seguir así sin acabar nunca aunque ninguna haga nada mal. Se arregla si cada una espera un rato al azar antes de volver, o si se encarga de proponer una sola.',
+          'Si vuelve tendrá que preguntar otra vez, con un número más alto. [Con el 3](caso:quitarse-el-turno) le cierra el paso a Bea, Bea vuelve con el 4 y se lo cierra a ella, y pueden seguir así sin acabar nunca aunque ninguna haga nada mal. Se arregla si cada una espera un rato al azar antes de volver, o si se encarga de proponer una sola.{sencillo §2.4, p. 10}',
         ],
       },
     ],
@@ -49,7 +49,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué tres y no dos',
         parrafos: [
-          'Con dos votos, Ana podría conseguir los de A y B, y Bea los de D y E, y habría dos colores elegidos. Con tres para cada una harían falta seis máquinas. Hay cinco, así que alguna tiene que estar en los dos grupos, y aquí es [C](comun).',
+          'Si valieran dos votos, bastaría con que cada una fuera por su lado para que salieran dos colores. Al pedir tres, el grupo de Ana y el de [Bea](mayoria-de-bea) no caben separados en cinco máquinas, así que alguna está en los dos, y aquí es [C](comun).',
         ],
       },
       {
@@ -89,7 +89,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La primera de la reserva',
         parrafos: [
-          'Le toca contestar [cuando C está apagada](caso:se-apaga-c). Sube el muro al 2, dice que no tiene nada, y el rojo que venía de camino ya no entra.',
+          'A Bea le contesta A [cuando C está apagada](caso:se-apaga-c). Sube el muro al 2, dice que no tiene nada, y el rojo que venía de camino ya no entra.',
         ],
       },
     ],
@@ -128,7 +128,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Tenía que haber una',
         parrafos: [
-          'Tres y tres son seis, y solo hay cinco máquinas. Si el rojo de Ana estuviera elegido lo tendrían tres, y al menos una de ellas estaría entre las tres que contestan a Bea, así que Bea se entera siempre, pregunte a las que pregunte.',
+          'Si el rojo de Ana estuviera elegido lo tendrían tres máquinas, y solo dos podrían no tenerlo. Bea necesita tres respuestas, así que por lo menos una se la da alguien que lo tiene. Por eso se entera siempre, pregunte a las que pregunte.',
         ],
       },
       {
@@ -156,7 +156,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué se promete algo del futuro',
         parrafos: [
-          'Al preguntar, Bea se entera de lo que C ha aceptado hasta ahora, pero lo que vaya a aceptar un momento después no se lo puede decir nadie. Por eso pide que no se acepte nada más con un número menor que el suyo, y así lo que le han contado seguirá siendo verdad cuando lo use.{sencillo §2.2, p. 7}',
+          'Al preguntar, Bea se entera de lo que C ha aceptado hasta ahora. Si un momento después le llegara a C otro mensaje viejo de Ana y lo aceptara, lo que le ha contado a Bea ya no valdría, y ella no lo sabría. Con el muro en el 2 eso no puede pasar, y lo que le han dicho seguirá siendo verdad cuando lo use.{sencillo §2.2, p. 7}',
         ],
       },
       {
@@ -168,7 +168,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Solo sube',
         parrafos: [
-          'Si llegara un «prepara 1» atrasado, C no contestaría. Le puede avisar de que ya va por el 2, para que lo deje, pero no es obligatorio.{sencillo §2.2, pp. 8-9} En cambio, si [Ana vuelve con el 3](caso:quitarse-el-turno), el muro sube y es el «acepta» de Bea el que se queda fuera.',
+          'Si llegara un «prepara 1» atrasado, C no contestaría. A quien lo mandó le puede avisar de que ya va por el 2, para que lo deje, pero no es obligatorio.{sencillo §2.2, pp. 8-9} En cambio, si [Ana vuelve con el 3](caso:quitarse-el-turno), el muro sube y es el «acepta» de Bea el que se queda fuera.',
         ],
       },
     ],
@@ -185,7 +185,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Para qué quiere Bea el número',
         parrafos: [
-          'Le pueden contar [dos colores distintos](caso:dos-colores), y entonces vale el del número más alto.{sencillo §2.2, p. 7} Antes de proponer ese azul con el 2 tuvo que preguntar a tres, que no tenían nada y le prometieron no aceptar ya ningún 1. Así que el rojo del 1 no pudo reunir tres votos, ni los va a reunir.',
+          'Le pueden contar [dos colores distintos](caso:dos-colores), y entonces vale el del número más alto.{sencillo §2.2, p. 7} En el caso que puedes ver, Bea ha vuelto con el 4. C le cuenta un rojo con el 1, y D, un azul con el 2 que propuso ella misma la vez anterior.',
+          'Para proponer aquel azul había preguntado a A, a D y a E, que no tenían nada y le prometieron no aceptar ya ningún 1. Quedaban B y C, así que el rojo del 1 no pudo reunir tres votos, ni los va a reunir. Del azul del 2 no puede decir lo mismo, y por eso es el que propone.',
         ],
       },
       {
@@ -247,7 +248,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Trabaja para el color de otra',
         parrafos: [
-          'Va a proponer el rojo. Si le importa el azul tendrá que pedirlo en la decisión siguiente, porque en esta lo que hace falta es que salga uno solo, y da igual cuál.',
+          'Va a proponer el rojo, que no es el que quería. A las cinco máquinas les vale cualquiera con tal de que sea uno solo, y el azul se podrá pedir cuando haya que decidir otra cosa.',
         ],
       },
     ],
@@ -269,7 +270,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Perdido, o repetido',
         parrafos: [
-          'Cuando se pierde, esa máquina no contesta y Bea prueba con otra. Cuando llega dos veces, la segunda encuentra el muro ya en el 2 y la máquina no hace nada.',
+          'Si un «prepara» se pierde, la máquina a la que iba no contesta y Bea prueba con otra. Si llega dos veces, el segundo encuentra el muro ya en el 2 y la máquina no hace nada.',
         ],
       },
       {
@@ -292,18 +293,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El rojo puede estar elegido',
         parrafos: [
-          'Bea ha oído a tres de cinco. Si A y B también lo tuvieran, con C serían tres votos, y a ella le habrían contestado exactamente lo mismo. Como no distingue un caso del otro, hace lo que vale en los dos.',
+          'Bea no sabe nada de A ni de B, porque no les ha preguntado. [Pon el rojo también en esas dos](caso:ya-estaba-elegido) y mira las tres respuestas, que son las mismas de ahora. Con un solo voto o con tres, ella ve lo mismo, así que propone lo que vale en los dos casos.',
         ],
       },
       {
         titulo: 'Con las tres vacías podría elegir ella',
         parrafos: [
-          'Entonces [pondría el azul](caso:nadie-tenia-nada). No habría nada elegido con el 1, porque una de estas tres lo tendría, y tampoco se podría elegir más tarde, porque las tres han prometido el 2 y quedan dos.',
+          'Si ninguna tuviera nada, Bea [pondría el azul](caso:nadie-tenia-nada). No habría nada elegido con el 1, porque una de estas tres lo tendría, y tampoco se podría elegir más tarde, porque las tres han prometido el 2 y quedan dos.',
         ],
       },
       {
         titulo: 'Dos respuestas no dicen nada',
-        parrafos: ['Aunque vinieran vacías las dos, las tres que faltan podrían tener el rojo.'],
+        parrafos: [
+          'Con dos no basta para proponer. Aunque vinieran vacías, las tres que faltan podrían tener el rojo.',
+        ],
       },
     ],
   },

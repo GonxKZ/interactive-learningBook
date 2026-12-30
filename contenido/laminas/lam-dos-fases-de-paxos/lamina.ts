@@ -271,6 +271,24 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'ya-estaba-elegido',
+      titulo: 'Si el rojo ya estaba elegido',
+      pasos: [
+        {
+          pieza: 'mayoria-de-ana',
+          texto: 'El rojo de Ana ha llegado también a A y a B. Son tres votos, y está elegido.',
+        },
+        {
+          pieza: 'promesas',
+          texto: 'Bea pregunta a C, a D y a E, y le contestan lo mismo que si solo lo tuviera C.',
+        },
+        {
+          pieza: 'aceptar',
+          texto: 'Propone el rojo. Era lo único que se podía proponer, y ella no se entera.',
+        },
+      ],
+    },
+    {
       id: 'cerrar-el-paso',
       titulo: 'Si el rojo de Ana llega tarde',
       pasos: [

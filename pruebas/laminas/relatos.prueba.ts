@@ -21,7 +21,6 @@ const SIN_CONTAR = [
   'lam-ambitos-de-hilos',
   'lam-ambitos-y-ranuras',
   'lam-anatomia-de-un-double',
-  'lam-anatomia-de-un-proceso',
   'lam-anatomia-de-una-funcion',
   'lam-anillo-de-eventos',
   'lam-anillo-del-disruptor',

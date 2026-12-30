@@ -12,6 +12,7 @@ import type {
   Prediccion,
   Transicion,
 } from '../../laboratorios/nucleo/motor.ts';
+import { citarCodigo } from '../../texto/marcado.ts';
 import { ENTORNO, ESCENAS } from './escenas.ts';
 import type { Escena } from './escenas.ts';
 import { balance, comparten, ejecutar } from './maquina.ts';
@@ -147,7 +148,7 @@ export const motor: Motor<Configuracion, Situacion, Accion, Suceso> = {
     const codigo = textoDe(programa)[linea - 1];
     return codigo === undefined
       ? `Ejecuta la línea ${String(linea)}, que no existe`
-      : `Ejecuta la línea ${String(linea)}, \`${codigo}\``;
+      : `Ejecuta la línea ${String(linea)}, ${citarCodigo(codigo)}`;
   },
   narrar: (suceso) => {
     if (suceso.cuenta === 'ninguna') return { texto: suceso.texto };

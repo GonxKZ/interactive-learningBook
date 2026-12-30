@@ -5,6 +5,7 @@
 import type { Cifra } from '../../anatomia/anatomia.ts';
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
+import { literal } from '../../texto/marcado.ts';
 import {
   BLOQUES_DEL_DISCO,
   BYTES_DE_UN_BLOQUE,
@@ -85,9 +86,9 @@ function queBusca(estado: Estado): string {
           : `Ha llegado a «${vista}», en el byte ${posicion}`;
       }
       case 'no-existe':
-        return `No hay ningún «${desenlace.nombre}» en «${desenlace.en}»`;
+        return `No hay ningún «${literal(desenlace.nombre)}» en «${literal(desenlace.en)}»`;
       case 'no-es-directorio':
-        return `«${desenlace.nombre}» no es un directorio`;
+        return `«${literal(desenlace.nombre)}» no es un directorio`;
     }
   }
   const bloque = bloqueNecesario(estado) ?? 0;
@@ -97,7 +98,7 @@ function queBusca(estado: Estado): string {
     case 'inodo':
       return `Necesita el inodo ${necesita.inodo}`;
     case 'nombre':
-      return `Busca «${necesita.nombre}» en el bloque ${bloque}`;
+      return `Busca «${literal(necesita.nombre)}» en el bloque ${bloque}`;
     case 'datos':
       return `Necesita el bloque ${bloque}, con los datos`;
     case 'superbloque':
@@ -118,7 +119,7 @@ function nucleo(estado: Estado): PiezaViva {
     padre: null,
     nombre: 'El núcleo',
     valor: queBusca(estado),
-    explicacion: `Le han pedido abrir «${estado.ruta}» y leer su primer byte. Solo sabe leer bloques enteros, y cada uno le dice cuál es el siguiente.`,
+    explicacion: `Le han pedido abrir «${literal(estado.ruta)}» y leer su primer byte. Solo sabe leer bloques enteros, y cada uno le dice cuál es el siguiente.`,
     cifras: [
       cifra('lecturas del disco', estado.lecturas),
       cifra('bloques en la memoria', estado.enMemoria.length),
@@ -165,7 +166,7 @@ function contenidoVivo({ nombre, contenido }: Escalon, lugar: number, hayMas: bo
   return {
     id: `camino/${lugar}/contenido`,
     padre: `camino/${lugar}`,
-    nombre: nombre === '/' ? 'Lo que lleva la raíz dentro' : `Lo que lleva «${nombre}» dentro`,
+    nombre: nombre === '/' ? 'Lo que lleva la raíz dentro' : `Lo que lleva «${literal(nombre)}» dentro`,
     ...loQueSeSabe(contenido),
     partes: [],
     relaciones: [
@@ -199,7 +200,7 @@ function escalonVivo(estado: Estado, { nombre, inodo, falta }: Escalon, lugar: n
   const comun = {
     id,
     padre: 'camino',
-    nombre: nombre === '/' ? 'La raíz' : `El nombre «${nombre}» de la ruta`,
+    nombre: nombre === '/' ? 'La raíz' : `El nombre «${literal(nombre)}» de la ruta`,
     partes: [`${id}/contenido`],
   } as const;
   const contenido: RelacionViva = {
@@ -224,7 +225,7 @@ function escalonVivo(estado: Estado, { nombre, inodo, falta }: Escalon, lugar: n
     explicacion:
       nombre === '/'
         ? 'La raíz no está apuntada en ningún directorio. Su inodo es siempre el 2.'
-        : `En el directorio, al lado de «${nombre}», pone ${inodo}.`,
+        : `En el directorio, al lado de «${literal(nombre)}», pone ${inodo}.`,
     // Sin el descriptor no se sabe dónde está la tabla, así que tampoco el inodo.
     relaciones: estado.enMemoria.includes(1)
       ? [
@@ -246,7 +247,7 @@ function camino(estado: Estado): readonly PiezaViva[] {
       id: 'camino',
       padre: null,
       nombre: 'El camino',
-      valor: estado.ruta,
+      valor: literal(estado.ruta),
       explicacion:
         'Un nombre lleva a un inodo, y el inodo, al bloque donde está el nombre siguiente. Así hasta el archivo.',
       partes: escalones.map((_, lugar) => `camino/${lugar}`),

@@ -13,6 +13,7 @@ import type {
   PiezaViva,
   RelacionViva,
 } from '../../laboratorios/nucleo/motor.ts';
+import { citarCodigo } from '../../texto/marcado.ts';
 import { leerPrograma } from './programa.ts';
 import type { Duelo, Funcion, Llegada, Programa } from './programa.ts';
 
@@ -270,20 +271,19 @@ const reducir = (estado: Estado, accion: Accion): Hecho =>
 
 /* — Lo que se cuenta ———————————————————————————————————————————————————————————————————— */
 
-const enCodigo = (texto: string): string => `\`${texto}\``;
 const CANTIDADES = ['ninguna función', 'una función', 'dos', 'tres', 'cuatro', 'cinco', 'seis'] as const;
 
 function comoLlega(texto: string, { rango, hacia }: Llegada): string {
-  const dado = enCodigo(texto);
+  const dado = citarCodigo(texto);
   switch (rango) {
     case 'exacta':
       return `${dado} llega tal cual`;
     case 'promocion':
-      return `${dado} se agranda a ${enCodigo(hacia)}`;
+      return `${dado} se agranda a ${citarCodigo(hacia)}`;
     case 'conversion':
-      return `${dado} se convierte en ${enCodigo(hacia)}`;
+      return `${dado} se convierte en ${citarCodigo(hacia)}`;
     case 'constructor':
-      return `con ${dado} se construye un ${enCodigo(hacia)}`;
+      return `con ${dado} se construye un ${citarCodigo(hacia)}`;
     case 'puntos':
       return `${dado} cae en los \`...\``;
   }
@@ -297,18 +297,18 @@ const conMayuscula = (frase: string): string => frase.replace(/^\p{Ll}/u, (letra
 function enQueQueda(final: Final): string {
   if (final.clase === 'ninguna') return 'no compila, porque no queda ninguna a la que se pueda llamar';
   if (final.clase === 'ambigua') return 'no compila, porque no hay una mejor que todas';
-  return `la llamada es a ${enCodigo(final.firma)}${final.borrada ? '. Está borrada, y no compila' : ''}`;
+  return `la llamada es a ${citarCodigo(final.firma)}${final.borrada ? '. Está borrada, y no compila' : ''}`;
 }
 
 function narrarReunion({ nombre, cuantas, otras, todas }: Extract<Suceso, { tipo: 'reunidas' }>): Narracion {
   const hay =
     cuantas === 1
-      ? `Hay una función que se llama ${enCodigo(nombre)}.`
-      : `Hay ${CANTIDADES[cuantas] ?? String(cuantas)}${cuantas > 1 ? ' funciones' : ''} que se llaman ${enCodigo(nombre)}.`;
+      ? `Hay una función que se llama ${citarCodigo(nombre)}.`
+      : `Hay ${CANTIDADES[cuantas] ?? String(cuantas)}${cuantas > 1 ? ' funciones' : ''} que se llaman ${citarCodigo(nombre)}.`;
   const fuera =
     otras.length === 0
       ? ''
-      : ` ${enLista(otras.map(enCodigo))} se ${otras.length === 1 ? 'queda' : 'quedan'} fuera, aunque ${otras.length === 1 ? 'le' : 'les'} viniera bien.`;
+      : ` ${enLista(otras.map(citarCodigo))} se ${otras.length === 1 ? 'queda' : 'quedan'} fuera, aunque ${otras.length === 1 ? 'le' : 'les'} viniera bien.`;
   return { texto: `${hay}${fuera}`, piezas: todas.map(idDeFuncion) };
 }
 
@@ -316,8 +316,8 @@ function narrarMirada({ cual, funcion, dados, final }: Extract<Suceso, { tipo: '
   const { firma, huecos, llegadas, fallo } = funcion;
   const dice =
     fallo === null
-      ? `${enCodigo(firma)} se puede llamar${huecos === null ? '' : `, con ${enCodigo(huecos)}`}. ${conMayuscula(enLista(llegadas.map((llegada, i) => comoLlega(dados[i] ?? '', llegada))))}.`
-      : `${enCodigo(firma)} no se puede llamar. ${fallo.largo}`;
+      ? `${citarCodigo(firma)} se puede llamar${huecos === null ? '' : `, con ${citarCodigo(huecos)}`}. ${conMayuscula(enLista(llegadas.map((llegada, i) => comoLlega(dados[i] ?? '', llegada))))}.`
+      : `${citarCodigo(firma)} no se puede llamar. ${fallo.largo}`;
   const fin =
     final === null
       ? ''
@@ -341,7 +341,7 @@ function narrarComparacion({
   final,
 }: Extract<Suceso, { tipo: 'comparadas' }>): Narracion {
   const { gana, porque } = duelo;
-  const [laUna, laOtra] = [enCodigo(una), enCodigo(otra)];
+  const [laUna, laOtra] = [citarCodigo(una), citarCodigo(otra)];
   const quien =
     repesca === null
       ? ''
@@ -381,14 +381,14 @@ function narrar(suceso: Suceso): Narracion {
       return {
         texto:
           final === null
-            ? `${enCodigo(firma)} ${aparta ? 'se queda aparte, y ya no cuenta' : 'vuelve con las demás'}.`
-            : `${aparta ? 'Sin' : 'Con'} ${enCodigo(firma)}, ${enQueQueda(final)}.`,
+            ? `${citarCodigo(firma)} ${aparta ? 'se queda aparte, y ya no cuenta' : 'vuelve con las demás'}.`
+            : `${aparta ? 'Sin' : 'Con'} ${citarCodigo(firma)}, ${enQueQueda(final)}.`,
         piezas: tocadas,
       };
     }
     case 'no-cuenta':
       return {
-        texto: `${enCodigo(suceso.firma)} no se llama ${enCodigo(suceso.nombre)}. Esté o no, da lo mismo.`,
+        texto: `${citarCodigo(suceso.firma)} no se llama ${citarCodigo(suceso.nombre)}. Esté o no, da lo mismo.`,
       };
     case 'nada-mas':
       return { texto: 'Ya está decidido. No queda nada por comparar.' };
@@ -399,11 +399,11 @@ function describir(accion: Accion, estado: Estado): string {
   const { programa, quitadas, reunidas, miradas, comparadas } = estado;
   const firmaDe = (cual: number): string => {
     const firma = programa.funciones[cual]?.firma;
-    return firma === undefined ? 'una función que no está' : enCodigo(firma);
+    return firma === undefined ? 'una función que no está' : citarCodigo(firma);
   };
   if (accion.tipo === 'quitar')
     return `${quitadas.includes(accion.cual) ? 'Devolver' : 'Apartar'} ${firmaDe(accion.cual)}`;
-  if (!reunidas) return `Reunir las que se llaman ${enCodigo(programa.nombre)}`;
+  if (!reunidas) return `Reunir las que se llaman ${citarCodigo(programa.nombre)}`;
   const cual = candidatas(estado)[miradas];
   if (cual !== undefined) return `Mirar si se puede llamar a ${firmaDe(cual)}`;
   const siguiente = comparaciones(estado)[comparadas]?.duelo;
@@ -491,13 +491,13 @@ function examinarFuncion(estado: Estado, cual: number): PiezaViva | null {
   return {
     id: idDeFuncion(cual),
     padre: null,
-    nombre: enCodigo(firma),
+    nombre: citarCodigo(firma),
     valor: como === 'no-vale' ? (fallo?.corto ?? '') : VALOR[como],
     explicacion:
       como === 'no-vale'
         ? (fallo?.largo ?? '')
         : [
-            huecos === null ? '' : `Es una plantilla, y aquí queda con ${enCodigo(huecos)}.`,
+            huecos === null ? '' : `Es una plantilla, y aquí queda con ${citarCodigo(huecos)}.`,
             borrada ? 'Está borrada, y puede ganar igual. Que no se pueda usar se mira después.' : '',
             como === 'otro-nombre' ? 'Solo se miran las que se llaman como la llamada.' : '',
           ]
@@ -517,8 +517,8 @@ function examinarLlegada(estado: Estado, cual: number, argumento: number): Pieza
   return {
     id: idDeLlegada(cual, argumento),
     padre: idDeFuncion(cual),
-    nombre: `${enCodigo(dado.texto)} en ${suya.nombre}`,
-    valor: `${rotuloDe(llegada.rango)}${llegada.rango === 'exacta' || llegada.rango === 'puntos' ? '' : `, a ${enCodigo(llegada.hacia)}`}`,
+    nombre: `${citarCodigo(dado.texto)} en ${suya.nombre}`,
+    valor: `${rotuloDe(llegada.rango)}${llegada.rango === 'exacta' || llegada.rango === 'puntos' ? '' : `, a ${citarCodigo(llegada.hacia)}`}`,
     explicacion: QUE_HAY_QUE_HACER[llegada.rango].que,
     partes: [],
     relaciones: [],
@@ -528,7 +528,7 @@ function examinarLlegada(estado: Estado, cual: number, argumento: number): Pieza
 
 function examinarElegida(estado: Estado): PiezaViva {
   const final = comoAcaba(estado);
-  const firmaDe = (cual: number): string => enCodigo(estado.programa.funciones[cual]?.firma ?? '');
+  const firmaDe = (cual: number): string => citarCodigo(estado.programa.funciones[cual]?.firma ?? '');
   const quedan = quedanEnPie(estado);
   return {
     id: 'elegida',
@@ -563,7 +563,7 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       id,
       padre: null,
       nombre: 'La llamada',
-      valor: enCodigo(`${nombre}(${argumentos.map(({ texto }) => texto).join(', ')})`),
+      valor: citarCodigo(`${nombre}(${argumentos.map(({ texto }) => texto).join(', ')})`),
       explicacion: 'Dice cómo se llama lo que se busca y qué se le da.',
       partes: argumentos.map((_, cual) => idDeArgumento(cual)),
       relaciones: [],
@@ -575,8 +575,8 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
     return {
       id,
       padre: 'llamada',
-      nombre: enCodigo(suyo.texto),
-      valor: enCodigo(suyo.tipo),
+      nombre: citarCodigo(suyo.texto),
+      valor: citarCodigo(suyo.tipo),
       explicacion: suyo.lvalue
         ? 'El tipo de lo que se da. Está guardado en algún sitio, y una referencia con `&` puede apuntar a él.'
         : 'El tipo de lo que se da. Es un valor de paso, y una referencia con `&` a secas no puede apuntar a él.',

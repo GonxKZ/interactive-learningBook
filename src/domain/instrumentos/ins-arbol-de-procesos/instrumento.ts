@@ -4,6 +4,7 @@
  */
 import { haCambiado, registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { FichaDeMesa, Mesa, Motor } from '#dominio/laboratorios/nucleo/motor.ts';
+import { citarCodigo } from '#dominio/texto/marcado.ts';
 import {
   avanzar,
   escribirLlamada,
@@ -50,7 +51,7 @@ function describir({ tipo, pid }: Accion, estado: Estado): string {
   const llamada = llamadaPendiente(proceso);
   return llamada === null
     ? `El ${pid} (${proceso.nombre}) no tiene nada que hacer`
-    : `El ${pid} (${proceso.nombre}) llama a \`${escribirLlamada(llamada)}\``;
+    : `El ${pid} (${proceso.nombre}) llama a ${citarCodigo(escribirLlamada(llamada))}`;
 }
 
 const motor: Motor<Configuracion, Estado, Accion, SucesoConPiezas> = {

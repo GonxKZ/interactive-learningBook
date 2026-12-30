@@ -22,6 +22,7 @@ import { instrumento } from '#dominio/instrumentos/ins-del-nombre-al-byte/instru
 import { examinar, letra } from '#dominio/instrumentos/ins-del-nombre-al-byte/piezas.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
+import { Marcado } from '../../texto/Marcado.tsx';
 import { bloqueDelInodo, bloqueQueSeSabe, inodoALaVista, leerRuta, principioDe } from './geometria.ts';
 
 type Props = PropsDeVista<typeof instrumento>;
@@ -53,7 +54,7 @@ function Nucleo({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
       {...pieza('nucleo')}
     >
       <span className="nombre__busca" data-valor>
-        {valorDe(estado, 'nucleo')}
+        <Marcado texto={valorDe(estado, 'nucleo')} />
       </span>
       <span className="nombre__cuentas">
         {cuenta(lecturas, 'viaje', 'viajes')} al disco, {enMemoria.length} en la memoria

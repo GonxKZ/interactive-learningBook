@@ -2,6 +2,7 @@
  * Los errores que da L antes de ejecutar nada. Cada uno dice qué ha pasado, dónde, por qué y qué se puede
  * escribir en su lugar. Cuando el cambio es claro, trae además el arreglo hecho.
  */
+import { citarCodigo } from '../texto/marcado.ts';
 import { decirPosicion, type Tramo } from './posicion.ts';
 
 /** Las cuatro etapas del frente común, en el orden en que se recorren. */
@@ -132,6 +133,5 @@ export function enumerar(partes: readonly string[], union: 'y' | 'o' = 'y'): str
   return `${resto.join(', ')} ${choca ? { y: 'e', o: 'u' }[union] : union} ${ultima}`;
 }
 
-/** Un trozo de programa dentro de un mensaje. Un código no puede llevar un acento grave: entonces, comillas. */
-export const codigo = (trozo: string): string =>
-  trozo === '' || trozo.includes('`') ? `«${trozo.replace(/[\\`*[\]]/gu, '\\$&')}»` : `\`${trozo}\``;
+/** Un trozo de programa dentro de un mensaje. */
+export const codigo = citarCodigo;

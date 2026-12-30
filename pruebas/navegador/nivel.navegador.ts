@@ -1,6 +1,7 @@
 /** Lo que un nivel guarda en la tarjeta gráfica. Se lee de vuelta de una de verdad, que aquí hace el procesador. */
 import { expect, test } from '@playwright/test';
-import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { cuerposDe } from '#dominio/grabado/cuerpos.ts';
+import type { Copias, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import type { NivelVivo } from '#ui/motor/nivel.ts';
 import { abrirConModulos } from './modulos.ts';
 
@@ -295,6 +296,37 @@ test('dice lo que ocupa cada cosa, también doblada, girada, en fila o vacía', 
   });
   expect(visto.alto).toBeGreaterThan(0.9);
   expect(visto.vacia.flat().every(Number.isFinite)).toBe(true);
+});
+
+test('lo que está girado y tiene copias queda en el mismo sitio en el motor y en el grabado', async ({
+  page,
+}) => {
+  const fila = (giro: V3, cuantas: Copias['cuantas'], paso: V3): Solido => ({
+    ...{ id: 'fila', forma: 'caja', en: [1, 2, 3], mide: [4, 1, 2], material: 'cobre' },
+    ...{ giro, copias: { cuantas, paso } },
+  });
+  const filas = [
+    fila([90, 0, 0], [1, 1, 4], [0, 0, 3]),
+    fila([35, 0, 0], [5, 1, 1], [6, 0, 0]),
+    fila([0, 30, 0], [3, 2, 4], [6, 2, 5]),
+    fila([20, -40, 65], [2, 3, 2], [-7, 3, 4]),
+  ];
+  const enElMotor = await page.evaluate(
+    (solidos) =>
+      solidos.map((solido) => {
+        const nivel = window.nivelCon([solido]);
+        return [...nivel.vivos.values()].flatMap((vivo) => nivel.esquinas(vivo, 0));
+      }),
+    filas,
+  );
+  /** De dónde a dónde llegan unos puntos, a lo ancho, a lo alto y a lo hondo. */
+  const hasta = (puntos: readonly V3[]): readonly number[] =>
+    ([0, 1, 2] as const).flatMap((k) => {
+      const suyos = puntos.map((p) => p[k]);
+      return [Math.min(...suyos), Math.max(...suyos)].map((x) => Math.round(x * 1e6) / 1e6 + 0);
+    });
+  const grabadas = filas.map((una) => cuerposDe(una).flatMap(({ vertices }) => vertices));
+  expect(enElMotor.map(hasta)).toEqual(grabadas.map(hasta));
 });
 
 test('una retícula con luces puede cambiar de tamaño', async ({ page }) => {

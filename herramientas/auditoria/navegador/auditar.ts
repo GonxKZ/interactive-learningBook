@@ -69,8 +69,8 @@ export interface OpcionesDeCondicion {
 /** Lo que las capturas de contraste esconden o vacían. Ninguna regla cambia la disposición. */
 const ESCONDER_FIJOS = `[data-auditoria-fijo], [data-auditoria-fijo] * { visibility: hidden !important; }`;
 /**
- * Sin `::first-line`: con ella, Chrome deja de pintar el fondo de lo que va dentro de la primera línea, y las letras se
- * medían sobre lo que ese fondo tapa. La primera línea hereda el relleno de su párrafo, que ya es transparente.
+ * Sin `::first-line`: con ella, Chrome deja de pintar los degradados que llevan una variable dentro de la primera línea, y
+ * las letras se medían sobre lo que tapan. La primera línea hereda el relleno de su párrafo, que ya es transparente.
  */
 const TEXTO_TRANSPARENTE = `
 *, *::before, *::after, *::placeholder, *::first-letter { -webkit-text-fill-color: transparent !important; }

@@ -11,18 +11,21 @@
  * la ranura «dibujo», se señalan sus piezas y se leen sus relatos.
  */
 import { indexarAnatomia } from '#dominio/anatomia/anatomia.ts';
+import type { Entrada } from '#dominio/anatomia/anatomia.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import { PAPELES } from '#dominio/libro/estampas.ts';
 import type { Guion } from '#dominio/libro/recorrido.ts';
 import { partir, relatoDe } from '#dominio/anatomia/relato.ts';
 import type { Relato } from '#dominio/anatomia/relato.ts';
 import type { Plano } from '#dominio/libro/con-su-montaje.ts';
+import { alrededorDeLosNumeros, numeroEscrito } from '#dominio/texto/numeros.ts';
 import { enLlano } from '#ui/anatomia/en-llano.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceDe, numeroSinLibro } from '#ui/editorial/alcance.ts';
 import { conSusMarcas } from '#ui/editorial/copiados.ts';
 import './estampa.css';
 import './levantable.css';
+import './entradas.css';
 import './vuelta.css';
 import { estampasDe } from './estampas.ts';
 import Parrafo from './Parrafo.astro';
@@ -57,6 +60,22 @@ const contadas = [...paradas, ...lamina.piezas.filter(({ id }) => !conParada.has
   return { pieza, relato, cual: conParada.get(pieza.id) };
 });
 const casos = lamina.recorridos.filter(({ id }) => guion === undefined || guion.casos[id] !== undefined);
+/** El primero en el que se pueden cambiar los números: se ofrece al lado del título. */
+const conHuecos = casos.find(({ entradas }) => entradas !== undefined);
+const PROBAR = 'Prueba con otros números';
+/** Los números del libro, dichos seguidos: «1071 y 462». */
+const seguidos = (entradas: readonly Entrada[]): string =>
+  new Intl.ListFormat('es').format(entradas.map(({ alEmpezar }) => numeroEscrito(alEmpezar)));
+/** Lo ancho que es un hueco: lo que ocupe el más largo de sus dos límites. El signo menos es casi el doble que una cifra. */
+const anchoDe = ({ desde, hasta }: Entrada): string => {
+  const cifras = Math.max(...[desde, hasta].map((uno) => numeroEscrito(Math.abs(uno)).length));
+  return `${cifras}ch${desde < 0 ? ' + 1em' : ''}`;
+};
+/**
+ * Los sitios que tiene la lista de un caso con huecos, porque con otros números puede dar más pasos. Los que no hacen
+ * falta no ocupan nada (`entradas.css`). Poner uno con la página abierta obliga a colocar otra vez el capítulo entero.
+ */
+const SITIOS = 24;
 
 const alcance = alcanceDe(Astro.locals);
 /** De dónde sale lo que dice un relato: cada obra una vez, con todos los lugares que se citan de ella. */
@@ -167,6 +186,11 @@ const partesDe = (id: string): string | undefined => {
               {numero === undefined ? 'Lámina.' : `Lámina ${numero}.`}
             </button>{' '}
             <Marcado texto={lamina.titulo} />.
+            {conHuecos && (
+              <button type="button" class="con-otros" data-con-otros={conHuecos.id}>
+                {PROBAR}
+              </button>
+            )}
           </p>
           <ul class="casos" aria-label="Casos que se pueden ver ocurrir">
             {casos.map(({ id, titulo }) => (
@@ -234,31 +258,76 @@ const partesDe = (id: string): string | undefined => {
           )}
         </article>
       ))}
-      {casos.map(({ id, titulo, pasos }) => (
+      {casos.map(({ id, titulo, pasos, entradas = [] }) => (
         <article
-          class="relato caso a-la-vuelta"
+          class:list={['relato caso', entradas.length > 0 ? 'con-huecos' : 'a-la-vuelta']}
           data-a-ratos
           id={`${lamina.id}-${id}`}
           data-caso-de={id}
           data-nombre={enLlano(titulo)}
         >
           <h3>
-            <Marcado texto={titulo} />
+            {entradas.length > 0 ? (
+              <output>
+                <Marcado texto={titulo} />
+              </output>
+            ) : (
+              <Marcado texto={titulo} />
+            )}
           </h3>
-          <ol>
-            {pasos.map(({ pieza, texto }) => (
-              <li>
+          {/* El mismo título, con un hueco en el sitio de cada número que se puede cambiar. */}
+          {entradas.length > 0 && (
+            <form class="huecos" method="dialog" autocomplete="off" aria-label={PROBAR}>
+              {alrededorDeLosNumeros(titulo, entradas.length).map((palabras, i) => (
+                <span class="con-su-hueco">
+                  <span class="alrededor" aria-hidden="true">
+                    <Marcado texto={palabras} />
+                  </span>
+                  {entradas.slice(i, i + 1).map((una) => (
+                    <>
+                      <input
+                        type="text"
+                        inputmode="numeric"
+                        enterkeyhint="go"
+                        aria-label={una.nombre}
+                        value={numeroEscrito(una.alEmpezar)}
+                        data-entrada={una.id}
+                        data-desde={una.desde}
+                        data-hasta={una.hasta}
+                        data-aviso={`Aquí va un número entero, del ${numeroEscrito(una.desde)} al ${numeroEscrito(una.hasta)}.`}
+                        style={`--ancho: ${anchoDe(una)}`}
+                      />
+                      {una.desde < 0 && (
+                        <button type="button" class="signo" aria-label={`Cambiar de signo «${una.nombre}»`}>
+                          ±
+                        </button>
+                      )}
+                    </>
+                  ))}
+                </span>
+              ))}
+              <button type="submit">Contar</button>
+              <button type="button" class="los-del-libro" aria-label={`Volver a ${seguidos(entradas)}`}>
+                Volver<span class="a-cuales"> a {seguidos(entradas)}</span>
+              </button>
+              <p class="aviso" role="alert" />
+            </form>
+          )}
+          <ol class:list={[entradas.length > 0 && 'a-la-vuelta']}>
+            {pasos.map(({ pieza, texto }, i) => (
+              <li data-ultimo={entradas.length > 0 && i === pasos.length - 1}>
                 {/* Un botón no se parte entre dos hojas. Un enlace sí, y un paso puede no caber en una. */}
-                <a
-                  href={`#${lamina.id}-${id}`}
-                  data-paso
-                  data-de={pieza}
-                  data-nombre={enLlano(piezaDe(pieza).nombre)}
-                >
+                <a href={`#${lamina.id}-${id}`} data-paso data-de={pieza}>
                   <Marcado texto={texto} />
                 </a>
               </li>
             ))}
+            {entradas.length > 0 &&
+              Array.from({ length: Math.max(0, SITIOS - pasos.length) }, () => (
+                <li data-sobra>
+                  <a href={`#${lamina.id}-${id}`} />
+                </li>
+              ))}
           </ol>
         </article>
       ))}

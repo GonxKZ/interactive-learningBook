@@ -1,18 +1,31 @@
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import { comoRecorrido } from '#dominio/montaje/contrato.ts';
+import { BALDOSA, CASOS } from './casos.ts';
 
 const C23 = '04-especificacion-2024-wg14-c23-n3220';
 const DPV = { recurso: 'dpv-2006-ch01', lugar: '§1.2.3, p. 30' };
 
+const { 'la-cuenta': LA_CUENTA, ...OTROS } = CASOS;
+
 const lamina: Lamina = {
   id: 'lam-tres-caras-de-euclides',
   titulo: 'La misma receta con palabras, con un dibujo y con un programa',
-  pregunta: '¿Qué parte de cada versión hace lo mismo que las otras dos?',
+  pregunta: '¿Qué hace lo mismo en las tres, y con qué números dejan de estar de acuerdo?',
   omite: [
-    'El programa no lleva la línea que escribe los números en la pantalla, porque para calcular no hace falta. Tampoco las llaves que abren y cierran la función.',
-    'Los números de cada vuelta solo salen al contar la cuenta. Los estados de verdad son las parejas (a, b), y con números sin tope hay infinitas.',
-    'Las palabras se paran cuando el resto es 0 y las otras dos dan un paso más y miran si b es 0. El resultado es el mismo.',
+    'El programa no lleva la línea que escribe los números en la pantalla, porque para calcular no hace falta. Tampoco las llaves que lo abren y lo cierran.',
+    'En la hoja solo se ven las tres últimas filas, y en una de verdad quedan todas.',
+    'Los sitios de la memoria están dibujados juntos y en orden. El compilador, que es quien traduce el programa para el procesador, puede repartirlos de otra manera, o no llegar a usar la memoria.',
   ],
-  fuentes: [DPV, { recurso: 'lee-seshia-2025-embedded-systems-2ed', lugar: '§3.4, p. 60' }],
+  fuentes: [
+    DPV,
+    { recurso: 'lee-seshia-2025-embedded-systems-2ed', lugar: '§3.3.1, p. 49, y §3.4, pp. 60 y 61' },
+    { recurso: '06-1996-abelson-sussman-sicp-2ed', lugar: '§1.2.5, nota 42, p. 63' },
+    { recurso: '08-book-2009-stepanov-elements-of-programming', lugar: '§5.4, p. 75' },
+    { recurso: C23, lugar: '§6.5.6, p. 84, y §6.8, pp. 155 a 158' },
+    { recurso: '06-2026-gcc-using-gnu-compiler-collection', lugar: '§3.9, pp. 121 y 123, y §4.5, p. 575' },
+    { recurso: 'intel-2025-sdm-vol2a', lugar: 'IDIV, pp. 3-441 a 3-443' },
+    { recurso: 'riscv-2026-isa-spec', lugar: '§4.5, tabla 22, p. 69' },
+  ],
   piezas: [
     {
       id: 'palabras',
@@ -41,15 +54,6 @@ const lamina: Lamina = {
       sinElla: 'Los números no bajarían y no se llegaría a ninguna respuesta.',
     },
     {
-      id: 'palabras/repite',
-      padre: 'palabras',
-      nombre: '«Repite con el segundo y el resto»',
-      categoria: 'ilustracion',
-      queEs: 'Los dos números que pasan a la vuelta siguiente.',
-      porQue: 'Buscar el divisor común de esa pareja es el mismo problema, con números más pequeños.',
-      sinElla: 'La receta acabaría en la primera división, casi nunca con la respuesta.',
-    },
-    {
       id: 'palabras/para',
       padre: 'palabras',
       nombre: '«Si el resto es cero»',
@@ -65,6 +69,24 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'Lo que se entrega al acabar. Con 1071 y 462, 21.',
       porQue: 'De todos los números que han pasado por la cuenta, es el que divide a los dos del principio.',
+    },
+    {
+      id: 'palabras/repite',
+      padre: 'palabras',
+      nombre: '«Repite con el segundo y el resto»',
+      categoria: 'ilustracion',
+      queEs: 'Los dos números que pasan a la vuelta siguiente.',
+      porQue: 'Buscar el divisor común de esa pareja es el mismo problema, con números más pequeños.',
+      sinElla: 'La receta acabaría en la primera división, casi nunca con la respuesta.',
+    },
+    {
+      id: 'palabras/cuenta',
+      padre: 'palabras',
+      nombre: 'La hoja de las cuentas',
+      categoria: 'ilustracion',
+      queEs: 'Donde se apuntan los números de cada vuelta, una fila debajo de otra.',
+      porQue:
+        'La receta usa dos números en cada vuelta y luego otros dos. Hay que tenerlos escritos en algún sitio.',
     },
     {
       id: 'dibujo',
@@ -125,7 +147,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'El camino hacia el final. Lleva la condición contraria a la de la otra flecha.',
       porQue: 'Con las dos guardas, siempre se puede seguir una flecha, y nunca las dos.',
-      sinElla: 'Al llegar `b` a 0 la máquina se quedaría parada en la burbuja sin entregar nada.',
+      sinElla: 'Al llegar `b` a 0 no se podría salir de la burbuja, y nadie entregaría la respuesta.',
     },
     {
       id: 'dibujo/final',
@@ -194,6 +216,15 @@ const lamina: Lamina = {
       porQue: 'Al salir del bucle, `b` es 0 y la respuesta está en `a`.',
       cita: { recurso: C23, lugar: '§6.8.7.5' },
     },
+    {
+      id: 'programa/sitios',
+      padre: 'programa',
+      nombre: 'Los sitios de `a`, `b` y `resto`',
+      categoria: 'norma',
+      queEs: 'Los tres huecos de la memoria en los que el programa guarda sus números.',
+      porQue: 'El programa solo puede usar lo que tiene guardado, y en cada hueco cabe un número.',
+      cita: { recurso: C23, lugar: '§6.2.4, párr. 6, p. 38' },
+    },
   ],
   relaciones: [
     {
@@ -253,6 +284,19 @@ const lamina: Lamina = {
       explicacion: 'Las dos entregan lo que vale `a` cuando `b` es 0.',
     },
     {
+      tipo: 'equivale',
+      desde: 'palabras/cuenta',
+      hacia: 'dibujo/burbuja',
+      explicacion:
+        'Las dos llevan la pareja de cada vuelta. En la hoja quedan escritas todas, y en la burbuja solo se ve la última.',
+    },
+    {
+      tipo: 'equivale',
+      desde: 'dibujo/burbuja',
+      hacia: 'programa/sitios',
+      explicacion: 'Al empezar cada vuelta, en los sitios de `a` y `b` hay lo mismo que en la burbuja.',
+    },
+    {
       tipo: 'controla',
       desde: 'dibujo/vuelta/guarda',
       hacia: 'dibujo/vuelta/accion',
@@ -273,42 +317,13 @@ const lamina: Lamina = {
   ],
   recorridos: [
     {
-      id: 'tres-vueltas',
-      titulo: 'De 1071 y 462 a 21',
-      pasos: [
-        { pieza: 'dibujo/inicio', texto: 'Se entra con a = 1071 y b = 462.' },
-        { pieza: 'dibujo/vuelta/guarda', texto: 'b es 462, que no es 0. Se puede dar la vuelta.' },
-        { pieza: 'dibujo/vuelta/accion', texto: '1071 entre 462 deja 147. Ahora a = 462 y b = 147.' },
-        {
-          pieza: 'dibujo/burbuja',
-          texto: 'La pareja ha cambiado y el mayor divisor común de las dos sigue siendo 21.',
-        },
-        {
-          pieza: 'dibujo/vuelta',
-          texto: 'Segunda vuelta. 462 entre 147 deja 21, y quedan a = 147 y b = 21.',
-        },
-        { pieza: 'dibujo/vuelta', texto: 'Tercera. 147 entre 21 no deja nada, y quedan a = 21 y b = 0.' },
-        {
-          pieza: 'dibujo/salida',
-          texto: 'b es 0. La guarda de la vuelta ya no se cumple y la de esta flecha sí.',
-        },
-        { pieza: 'dibujo/final', texto: 'La respuesta es a, 21 centímetros de baldosa.' },
+      ...comoRecorrido('la-cuenta', LA_CUENTA),
+      entradas: [
+        { id: 'a', nombre: 'El primero', desde: -9999, hasta: 9999, alEmpezar: BALDOSA.a },
+        { id: 'b', nombre: 'El segundo', desde: -9999, hasta: 9999, alEmpezar: BALDOSA.b },
       ],
     },
-    {
-      id: 'del-papel-al-programa',
-      titulo: 'La misma vuelta en las tres versiones',
-      pasos: [
-        { pieza: 'palabras/divide', texto: 'Quien la hace a mano divide y apunta el resto.' },
-        { pieza: 'programa/resto', texto: 'El programa hace esa cuenta y la guarda con un nombre.' },
-        { pieza: 'palabras/repite', texto: 'A mano, basta con escribir la pareja nueva en otra fila.' },
-        { pieza: 'dibujo/vuelta/accion', texto: 'En el dibujo es lo que va escrito en la flecha.' },
-        {
-          pieza: 'programa/pasar',
-          texto: 'La máquina no tiene otra fila. Escribe los números nuevos encima de los viejos.',
-        },
-      ],
-    },
+    ...Object.entries(OTROS).map(([id, caso]) => comoRecorrido(id, caso)),
   ],
 };
 

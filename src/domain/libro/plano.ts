@@ -112,6 +112,14 @@ interface EnUnPaso {
   /** Todo lo que se llega a ver sin mover la cámara: lo de todos los pasos del caso. */
   readonly entero: readonly V3[];
   readonly relacionadas: ReadonlySet<IdPieza>;
+  /** Lo que hay que ver a la vez que su pieza, de más a menos importante. */
+  readonly aLaVista: readonly IdPieza[];
+}
+
+/** Una pieza y dónde está. */
+interface LoQueOcupa {
+  readonly cual: IdPieza;
+  readonly puntos: readonly V3[];
 }
 
 /** Las piezas en las que cambia algo de un montaje a otro: se mueven, se encienden o dicen otra cosa. */
@@ -189,7 +197,7 @@ function lasIguales(solidos: readonly Solido[], pieza: IdPieza, despiece: number
 
 export function planoDe(
   { piezas, recorridos, relaciones = [] }: Explicada,
-  { enReposo, enElPaso }: MontajeLeido,
+  { enReposo, enElPaso, alMirar }: MontajeLeido,
 ): Plano {
   const { ascendientes, descendientes } = parentesco(piezas);
   const pisos = pisosDe(enReposo);
@@ -224,10 +232,11 @@ export function planoDe(
 
   /**
    * Hasta dónde hay que acercarse para leer lo que lleva escrito una pieza. Nada, si ya se lee o no lleva nada. Si son
-   * varias iguales y con todas a la vista no se llega, se lee una sola y las demás asoman.
+   * varias iguales y con todas a la vista no se llega, se lee una sola y las demás asoman. De lo que hay que ver a la vez
+   * que ella se queda en la vista todo lo que se pueda, empezando por lo primero.
    */
   const paraLeer = (
-    { cual, puntos }: { readonly cual: IdPieza; readonly puntos: readonly V3[] },
+    { cual, puntos }: LoQueOcupa,
     letreros: readonly Letrero[],
     relacionadas: ReadonlySet<IdPieza>,
     {
@@ -235,14 +244,21 @@ export function planoDe(
       tamano,
       tope,
       unaSola = [],
+      aLaVista = [],
     }: {
       readonly abierta: Pose;
       readonly tamano: Tamano;
       readonly tope: number;
       readonly unaSola?: readonly Letrero[];
+      readonly aLaVista?: readonly LoQueOcupa[];
     },
   ): Acercarse | null => {
-    const suyos = letrerosDePieza(letreros, { pieza: cual, puntos, deDentro: descendientes(cual) });
+    const losDe = (una: LoQueOcupa): readonly Letrero[] =>
+      letrerosDePieza(letreros, { pieza: una.cual, puntos: una.puntos, deDentro: descendientes(una.cual) });
+    const [primera] = aLaVista;
+    const propios = losDe({ cual, puntos });
+    // Una flecha no lleva nada escrito: se lee lo primero de lo que hay que ver con ella.
+    const suyos = propios.length === 0 && primera !== undefined ? losDe(primera) : propios;
     const papel = PAPELES[tamano];
     const minimo = LEGIBLE / LO_MENOS[tamano];
     const mideDesde = (pose: Pose, cuales = suyos): number =>
@@ -258,7 +274,14 @@ export function planoDe(
       ]),
     ];
     let mejor = { pose: abierta, mide: lejos, lejos };
+    const conEllas = aLaVista.map((_, i) => {
+      const juntas = [{ cual, puntos }, ...aLaVista.slice(0, aLaVista.length - i)];
+      const escritos = [...new Set(juntas.flatMap(losDe))];
+      const caben = [...juntas.flatMap((una) => una.puntos), ...escritos.flatMap(esquinasDelLetrero)];
+      return [caben, escritos, abierta.altura] as const;
+    });
     const intentos: readonly (readonly [readonly V3[], readonly Letrero[], number])[] = [
+      ...conEllas,
       [conLasSuyas.flatMap(esquinasDelLetrero), conLasSuyas, abierta.altura],
       [[...puntos, ...esquinas], suyos, abierta.altura],
       [esquinas, suyos, abierta.altura],
@@ -323,7 +346,12 @@ export function planoDe(
         deTodo === null || seVenTodos(visto, conPasoAdelante(enSuPapel), papel)
           ? enSuPapel
           : { ...deTodo, distancia: Math.max(enSuPapel.distancia, deTodo.distancia / (1 - PASO_ADELANTE)) };
-      const deTodas = encuadrar(hallada.puntos, enSuPapel, papel, PIEZA[tamano]) ?? entera;
+      const conElla = (paso?.aLaVista ?? []).flatMap((una) => {
+        const suya = dondeEsta(una, como, suyos);
+        return suya?.nivel === hallada.nivel ? [suya] : [];
+      });
+      const aLaVez = [...hallada.puntos, ...conElla.flatMap(({ puntos }) => puntos)];
+      const deTodas = encuadrar(aLaVez, enSuPapel, papel, PIEZA[tamano]) ?? entera;
       const lejana = { ...deTodas, distancia: Math.max(deTodas.distancia, enSuPapel.distancia / cerca) };
       const una = sePierde(lejana, tamano) ? deEnMedio : undefined;
       const suya =
@@ -335,8 +363,9 @@ export function planoDe(
       const veces = Math.min(lasDeElla, Math.max(cerca, alMenos));
       const deCerca = { ...suya, distancia: enSuPapel.distancia / Math.max(DE_CERCA.hasta, veces) };
       // Al acercarse hasta donde ya hay filete, lo que ocupa casi toda la lámina se saldría con sus letreros.
+      const seMiran = new Set([id, ...conElla.map(({ cual }) => cual)]);
       const caben = seVenTodos(
-        letreros.filter(({ pieza }) => pieza === id).flatMap(esquinasDelLetrero),
+        letreros.filter(({ pieza }) => pieza !== undefined && seMiran.has(pieza)).flatMap(esquinasDelLetrero),
         conPasoAdelante(deCerca),
         papel,
       );
@@ -350,6 +379,7 @@ export function planoDe(
         tamano,
         tope,
         unaSola,
+        aLaVista: conElla,
       });
       return { pose: poseCorta(abierta), acercarse, deUna: una !== undefined };
     };
@@ -424,9 +454,22 @@ export function planoDe(
   };
   const primera = piezas[0]?.id;
   const delHilo = principales(dibujadas, comparar, EN_EL_HILO);
+  /** Si al tocar una pieza cambian otras, como las que hacen lo mismo que ella, hay que verlas a la vez. */
+  const alTocarla = (id: IdPieza): EnUnPaso | undefined => {
+    if (alMirar === undefined) return undefined;
+    const suyo = alMirar(id);
+    const cambian = [...new Set(lasQueCambian(enReposo, suyo))].filter((una) => una !== id);
+    if (cambian.length === 0) return undefined;
+    return {
+      pisos: pisosDe(suyo),
+      entero: todoDe(suyo.solidos, 1),
+      relacionadas: new Set(cambian),
+      aLaVista: cambian,
+    };
+  };
   const sinNombres = piezas.map(({ id }): Parada => {
     const enElHilo = id === primera || delHilo.has(id) ? {} : { enElHilo: false };
-    if (id !== primera) return { ...paradaEn(id, 'separadas', VECES.pieza), ...enElHilo };
+    if (id !== primera) return { ...paradaEn(id, 'separadas', VECES.pieza, alTocarla(id)), ...enElHilo };
     // Se empieza por la lámina entera, tal como está en el papel.
     const { ancla } = paradaEn(id, 'juntas', 1);
     return { pieza: id, nivel: 0, despiece: 0, ...(ancla === undefined ? {} : { ancla }) };
@@ -465,7 +508,7 @@ export function planoDe(
     const entero = [...new Set(montajes)].flatMap(({ solidos }) => todoDe(solidos, 0));
     const paradas: Parada[] = [];
     let antes: EnUnaParada | null = null;
-    for (const [paso, { pieza }] of pasos.entries()) {
+    for (const [paso, { pieza, aLaVista = [] }] of pasos.entries()) {
       const ahora = montajes[paso] ?? enReposo;
       const relacionadas = relacionadasEn(pieza, montajes[paso - 1] ?? enReposo, ahora);
       const suyos = pisosDe(ahora);
@@ -473,6 +516,7 @@ export function planoDe(
         pisos: suyos,
         entero,
         relacionadas,
+        aLaVista,
       });
       const suya: EnUnaParada = { parada: sola, ...loQueSeLeeEn(pieza, suyos) };
       const parada: Parada = antes === null ? sola : siguiendo(antes, suya);

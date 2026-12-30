@@ -493,7 +493,7 @@
   }
 
   /* La línea que une un paso con el siguiente. */
-  .relato li:not(:last-child) [data-paso]::after {
+  .relato li:not(:last-child, [data-ultimo]) [data-paso]::after {
     content: '';
     position: absolute;
     inset: 1.5em auto 0.1em 0.27em;
@@ -595,8 +595,8 @@
     clip-path: inset(50%);
   }
 
-  /* Si no cabe todo, la última línea es para decirlo. */
-  :root[data-js] .levantable[data-sigue] .relato {
+  /* Si no cabe todo, la última línea es para decirlo. Solo en el que se lee: los demás también habría que colocarlos. */
+  :root[data-js] .levantable[data-sigue] .relato[data-presente] {
     inset-block-end: 1.5em;
   }
 

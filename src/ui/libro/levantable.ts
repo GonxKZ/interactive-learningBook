@@ -25,15 +25,17 @@ import type { Ancla, Bulto, Mirada, Rectangulo, Suelto } from '#dominio/libro/ll
 import { nombrar, paginaDeNombres, RENGLONES } from '#dominio/libro/nombrar.ts';
 import type { Medida, Puesto } from '#dominio/libro/nombrar.ts';
 import { aSuTamano, conPoses, deCerca, impresa, viajar, vistaDe, yendoA } from '#dominio/libro/recorrido.ts';
-import type { Guion, Parada, Trazado, Viaje, Vista } from '#dominio/libro/recorrido.ts';
+import type { ConOtrosNumeros, Guion, Parada, Trazado, Viaje, Vista } from '#dominio/libro/recorrido.ts';
 import { conSuMontaje, esPlano } from '#dominio/libro/con-su-montaje.ts';
-import type { Exportado } from '#dominio/montaje/contrato.ts';
+import type { Exportado, Puestos } from '#dominio/montaje/contrato.ts';
 import { mezcla } from '#dominio/montaje/algebra.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
 import type { Montaje, Pose, V3 } from '#dominio/montaje/montaje.ts';
 import type { Agarre, Escena, Hallazgo } from '#ui/motor/motor.ts';
 import { prefiereMenosMovimiento } from '#ui/movimiento/movil.ts';
 import { laminaDe } from './al-acercarse.ts';
+import { atenderHuecos } from './entradas.ts';
+import type { Escrito, Huecos } from './entradas.ts';
 import { hayQueGastarPoco } from './gastar-poco.ts';
 import { escribir, ponerVuelta } from './vuelta.ts';
 import type { Vuelta } from './vuelta.ts';
@@ -161,8 +163,18 @@ class Levantable {
   private readonly entera: HTMLButtonElement;
   private readonly dicho: HTMLElement;
   private guion: Guion | null = null;
+  /** Los casos que se han contado con los números que ha puesto quien lee. */
+  private readonly conOtros = new Map<string, ConOtrosNumeros>();
+  /** De cada caso, lo último que se ha pedido con otros números. */
+  private readonly pedidos = new Map<string, ConOtrosNumeros>();
   private poses: readonly Pose[] = [];
-  private pidiendo: Promise<void> | null = null;
+  /** Lo que hay en cada paso, y cómo se cuenta con otros números. */
+  private readonly pedirDibujo = unaVez(async () => {
+    this.guion = await this.leerGuion();
+  });
+  private readonly pedirMotor = unaVez(async () => {
+    await Promise.all([this.pedirDibujo(), import('#ui/motor/motor.ts')]);
+  });
   private aire: EnElAire | null = null;
   private vista: Vista | null = null;
   private viaje: Viaje | null = null;
@@ -206,7 +218,7 @@ class Levantable {
     this.dicho = pedir(raiz, '.dicho', HTMLElement);
     this.relatos = [...raiz.querySelectorAll<HTMLElement>('.relato')];
     this.texto = raiz.querySelector<HTMLElement>('.texto');
-    this.vuelta = ponerVuelta(raiz, pedir(raiz, '.relatos', HTMLElement), () => this.leyendo);
+    this.vuelta = ponerVuelta(raiz, pedir(raiz, '.relatos', HTMLElement), () => this.columnas);
     this.entera = pedir(raiz, '.entera', HTMLButtonElement);
     this.entera.addEventListener('click', () => {
       // Al papel, si está levantada; si no, a verla entera.
@@ -301,6 +313,35 @@ class Levantable {
     }
   }
 
+  /**
+   * Lo mismo, con los números que ha puesto quien lee. Lo que se lee se cambia antes de que se mueva nada. Contesta que no
+   * si no ha llegado el dibujo, que es quien sabe hacer la cuenta.
+   */
+  async contarCon(caso: string, con: Puestos, { titulo, pasos }: Escrito): Promise<boolean> {
+    const turno = this.callar();
+    // «Contar» ya está pulsado, y un color se pinta en el acto. Con las letras del título hay que colocar la lámina, que
+    // en un teléfono se nota: se cambian en la imagen siguiente.
+    const llega = this.pedirDibujo().then(
+      () => true,
+      () => false,
+    );
+    const [haLlegado] = await Promise.all([llega, trasPintar()]);
+    if (!haLlegado) return false;
+    const contado = this.guion?.contar?.[caso]?.(con);
+    if (contado === undefined) throw new RangeError(`No se sabe contar «${caso}» con otros números`);
+    this.pedidos.set(caso, contado);
+    titulo(contado);
+    await trasPintar();
+    // Dos veces seguidas: el título ya es el de la segunda, y ella escribe sus pasos.
+    if (this.pedidos.get(caso) !== contado) return true;
+    this.conOtros.set(caso, contado);
+    pasos(contado);
+    // Es otra cuenta: se va derecho a su principio, sin deshacer la que se estaba viendo.
+    if (this.sitio?.caso === caso) this.avance = 0;
+    if (turno === this.turno) void this.contar(caso);
+    return true;
+  }
+
   callar(): number {
     this.turno += 1;
     return this.turno;
@@ -391,7 +432,7 @@ class Levantable {
   }
 
   private trazadoDe({ caso }: Sitio): Trazado | undefined {
-    return caso === null ? (this.guion ?? undefined) : this.guion?.casos[caso];
+    return caso === null ? (this.guion ?? undefined) : (this.conOtros.get(caso) ?? this.guion?.casos[caso]);
   }
 
   private paradaDe(sitio: Sitio | null): Parada | undefined {
@@ -435,7 +476,8 @@ class Levantable {
     const hasta =
       sitio === null ? impresa(this.poses) : vistaDe(sitio.parada, this.paradasDe(sitio), this.poses);
     if (sitio !== null) {
-      const seguido = this.sitio?.caso === sitio.caso;
+      // De una pieza a otra no se pasa por las que hay en medio, si cada una tiene su montaje.
+      const seguido = this.sitio?.caso === sitio.caso && (sitio.caso !== null || guion.aSaltos !== true);
       this.tramo = [seguido ? this.avance : sitio.parada, sitio.parada];
       this.sitio = sitio;
     } else this.tramo = [this.avance, this.avance];
@@ -500,21 +542,12 @@ class Levantable {
       await ratoLibre();
     } while (seEstaPasando(libro));
     abrirMotor();
-    // Y el dibujo, que si no se pide al tocarla. Si ahora no llega, se vuelve a pedir entonces.
+    // Y el dibujo, que si no se pide al tocarla.
     await ratoLibre();
-    await this.pedirMotor().catch(() => {
-      this.pidiendo = null;
-    });
+    await this.pedirMotor().catch(() => null);
   }
 
-  private pedirMotor(): Promise<void> {
-    return (this.pidiendo ??= (async () => {
-      const [guion] = await Promise.all([this.pedirGuion(), import('#ui/motor/motor.ts')]);
-      this.guion = guion;
-    })());
-  }
-
-  private async pedirGuion(): Promise<Guion | null> {
+  private async leerGuion(): Promise<Guion | null> {
     const carpeta = `/contenido/laminas/${this.raiz.dataset['lamina'] ?? ''}`;
     const escrito = GUIONES[`${carpeta}/guion.ts`];
     if (escrito !== undefined) return (await escrito()).guion;
@@ -558,7 +591,7 @@ class Levantable {
       return;
     }
     const { ancho, estrecho } = guion.reposo;
-    const montada = guion.montajeEn(0);
+    const montada = guion.enElPapel ?? guion.montajeEn(0);
     const [, ...deDentro] = niveles(montada).map(({ pose }) => pose);
     const estrecha = this.estampa.dataset['como'] === 'estrecho';
     this.poses = [estrecha ? estrecho : ancho, ...deDentro];
@@ -708,7 +741,9 @@ class Levantable {
   private poner({ levanta, materia, hondura, despieces, poses }: Vista): void {
     const { aire, sitio } = this;
     if (aire === null || sitio === null) return;
-    const toca = this.trazadoDe(sitio)?.montajeEn(this.avance) ?? aire.montada;
+    // Al volver se recoge lo que se había movido: abajo espera la estampa, que está como en el papel.
+    const enElPapel = this.volviendo ? this.guion?.enElPapel : undefined;
+    const toca = enElPapel ?? this.trazadoDe(sitio)?.montajeEn(this.avance) ?? aire.montada;
     const visto = conPoses(toca, poses);
     // Entre piezas, lo que cambia lo llevan los resortes. En un caso, cada instante trae ya sus números.
     if (toca !== aire.montada && (sitio.caso === null || this.trazadoDe(sitio)?.aSaltos === true))
@@ -961,12 +996,12 @@ class Levantable {
   }
 
   /** En cuántas hojas cae lo que se está leyendo, y si en el papel queda alto para leerlo. */
-  private medirLoLeido(): void {
+  medirLoLeido(): void {
     this.vuelta.medir();
-    const { leyendo, raiz } = this;
-    if (leyendo === undefined || raiz.dataset['contando'] !== undefined) return;
-    const renglon = Number.parseFloat(getComputedStyle(leyendo).lineHeight);
-    const cabePoco = leyendo.clientHeight < PARA_LEER * renglon;
+    const { columnas, raiz } = this;
+    if (columnas === undefined || raiz.dataset['contando'] !== undefined) return;
+    const renglon = Number.parseFloat(getComputedStyle(columnas).lineHeight);
+    const cabePoco = columnas.clientHeight < PARA_LEER * renglon;
     raiz.toggleAttribute('data-sin-sitio', cabePoco && raiz.hasAttribute('data-sigue'));
   }
 
@@ -1004,6 +1039,11 @@ class Levantable {
     return relato !== undefined && texto !== null && getComputedStyle(relato).visibility === 'hidden'
       ? texto
       : relato;
+  }
+
+  private get columnas(): HTMLElement | undefined {
+    const { leyendo } = this;
+    return leyendo && columnasDe(leyendo);
   }
 
   /**
@@ -1330,6 +1370,16 @@ const sinHojaEnElAire = (libro: HTMLElement | null): Promise<void> =>
     else libro.addEventListener('libro:pagina-quieta', acabar, { once: true });
   });
 
+/** Trae algo una sola vez, aunque se pida varias. Si no llega, la próxima se vuelve a pedir. */
+function unaVez(traer: () => Promise<void>): () => Promise<void> {
+  let trayendo: Promise<void> | null = null;
+  return () =>
+    (trayendo ??= traer().catch((error: unknown) => {
+      trayendo = null;
+      throw error;
+    }));
+}
+
 /** Se cumple cuando la página no tiene nada que hacer. Safari no sabe decirlo. */
 const ratoLibre = (): Promise<void> =>
   new Promise((listo) => {
@@ -1384,9 +1434,13 @@ function ir(suceso: Event, palabra: HTMLElement, raiz: HTMLElement, llegar: () =
   libro.addEventListener('libro:pagina-quieta', llegar, { once: true });
 }
 
-/** Lo que se puede tocar fuera del dibujo: nombres, palabras del texto, casos y sus pasos. */
-function atender(lamina: Levantable, raiz: HTMLElement, palabra: HTMLElement): void {
-  const { senala, caso } = palabra.dataset;
+/** Lo que se pasa cuando un relato no cabe: él entero o, si lleva huecos, solo sus pasos. */
+const columnasDe = (relato: HTMLElement): HTMLElement =>
+  relato.querySelector<HTMLElement>(':scope > .a-la-vuelta') ?? relato;
+
+/** Lo que se puede tocar fuera del dibujo: nombres, palabras del texto y casos. */
+function atender(lamina: Levantable, huecos: Huecos, raiz: HTMLElement, palabra: HTMLElement): void {
+  const { senala, caso = '' } = palabra.dataset;
   if (senala !== undefined) {
     const senalar = (suceso: Event): void => {
       // El dedo no pasa por encima de nada: toca.
@@ -1400,18 +1454,27 @@ function atender(lamina: Levantable, raiz: HTMLElement, palabra: HTMLElement): v
     });
     return;
   }
-  if (caso !== undefined) {
-    palabra.addEventListener('click', (suceso) => {
-      ir(suceso, palabra, raiz, () => void lamina.contar(caso));
-    });
-    return;
-  }
-  const relato = palabra.closest<HTMLElement>('[data-caso-de]');
-  const puesto = [...(relato?.querySelectorAll('[data-paso]') ?? [])].indexOf(palabra);
+  // El pie dice con qué números está cada caso. Lo demás está escrito para los del libro.
+  const comoEste = palabra.closest('figcaption') !== null;
   palabra.addEventListener('click', (suceso) => {
+    ir(suceso, palabra, raiz, () => {
+      if (comoEste || !huecos.volver(caso)) void lamina.contar(caso);
+    });
+  });
+}
+
+/** Los pasos de un caso. Se atienden desde fuera, porque con otros números hay más o hay menos. */
+function atenderPasos(lamina: Levantable, relato: HTMLElement): void {
+  relato.addEventListener('click', (suceso) => {
+    const { target } = suceso;
+    const paso = target instanceof Element ? target.closest('[data-paso]') : null;
+    if (paso === null) return;
     suceso.preventDefault();
     lamina.callar();
-    void lamina.irAlPaso(relato?.dataset['casoDe'] ?? '', puesto);
+    void lamina.irAlPaso(
+      relato.dataset['casoDe'] ?? '',
+      [...relato.querySelectorAll('[data-paso]')].indexOf(paso),
+    );
   });
 }
 
@@ -1419,8 +1482,22 @@ function atender(lamina: Levantable, raiz: HTMLElement, palabra: HTMLElement): v
 export function prepararLevantable(raiz: HTMLElement): void {
   if (raiz.dataset['viva'] !== undefined) return;
   const lamina = new Levantable(raiz);
-  for (const palabra of document.querySelectorAll<HTMLElement>('[data-senala], [data-caso], [data-paso]'))
-    if (laminaDe(palabra) === raiz.dataset['lamina']) atender(lamina, raiz, palabra);
+  const huecos = atenderHuecos(raiz, lamina);
+  for (const palabra of document.querySelectorAll<HTMLElement>('[data-senala], [data-caso]'))
+    if (laminaDe(palabra) === raiz.dataset['lamina']) atender(lamina, huecos, raiz, palabra);
+  for (const relato of raiz.querySelectorAll<HTMLElement>('[data-caso-de]')) atenderPasos(lamina, relato);
+  // Quien escribe otros números ya no sigue la cuenta de antes. Se para donde esté: con el dibujo quieto, las teclas y la
+  // cuenta nueva se ven en el acto.
+  raiz.addEventListener('input', () => {
+    lamina.callar();
+  });
+  for (const boton of raiz.querySelectorAll<HTMLElement>('[data-con-otros]'))
+    boton.addEventListener('click', () => {
+      const { conOtros: caso = '' } = boton.dataset;
+      lamina.callar();
+      void lamina.irAlPaso(caso, 0);
+      huecos.enfocar(caso);
+    });
   // El aviso se da en el libro y no sube de ahí.
   const libro = raiz.closest<HTMLElement>('[data-libro]');
   libro?.addEventListener('libro:antes-de-pasar', ({ detail }) => {

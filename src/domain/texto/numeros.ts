@@ -39,3 +39,17 @@ export function enteroLeido(texto: string): bigint | null {
   const llano = texto.replaceAll(/\s/gu, '').replaceAll('−', '-');
   return /^[+-]?\d+$/u.test(llano) ? BigInt(llano) : null;
 }
+
+/** Un número dentro de una frase, tal como lo deja `numeroEscrito`. */
+const NUMERO = /−?\d+(?:\u202F\d{3})*(?:,\d+)?/gu;
+
+/**
+ * Lo que hay escrito alrededor de los primeros números de una frase: lo que va delante de cada uno y lo que queda detrás
+ * del último. «De 1071 y 462 a 21», con dos, da «De », « y » y « a 21».
+ */
+export function alrededorDeLosNumeros(frase: string, cuantos: number): readonly string[] {
+  const numeros = [...frase.matchAll(NUMERO)].slice(0, cuantos);
+  if (numeros.length < cuantos) throw new RangeError(`En «${frase}» no hay ${String(cuantos)} números`);
+  const finales = [0, ...numeros.map(({ index, 0: numero }) => index + numero.length)];
+  return finales.map((desde, i) => frase.slice(desde, numeros[i]?.index));
+}

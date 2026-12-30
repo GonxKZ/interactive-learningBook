@@ -153,7 +153,7 @@ export function leerMontaje(modulo: Modulo, caminos: readonly Camino[]): Montaje
   if (leido === null) return null;
   const hechos = new Map<string, Montaje>();
   return {
-    enReposo: leido.enReposo,
+    ...leido,
     enElPaso: (recorrido, paso) => {
       const clave = `${recorrido}/${String(paso)}`;
       const hecho = hechos.get(clave) ?? leido.enElPaso(recorrido, paso);

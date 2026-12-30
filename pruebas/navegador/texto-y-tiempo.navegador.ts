@@ -2,9 +2,9 @@
  * El visor de texto y tiempo en Chrome: que las barras crecen con el dedo, que cada nombre enciende su objeto y que
  * las seis escenas caben, del teléfono a la pantalla grande.
  */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -241,7 +241,6 @@ for (const tema of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: tema });
     await abrir(page, ESCENAS);
     await irAl(escena(page, 'dos-llamadas'), 5);
-    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+    expect(await fallosDeAccesibilidad(page)).toEqual([]);
   });
 }

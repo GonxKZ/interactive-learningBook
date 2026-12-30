@@ -81,15 +81,19 @@ function Linea({ fila, maquina, pieza }: Repartir & { readonly fila: Fila; reado
     >
       <span className="tyt__numero" data-numero={numero} />
       <code>
-        {trozos.map(({ texto, clase: suya, ocurrencia }, lugar) => (
-          <span
-            key={lugar}
-            data-clase={suya}
-            {...(ocurrencia !== undefined && ocurrencia in resoluciones ? pieza(piezaDeUso(ocurrencia)) : {})}
-          >
-            {sinPartirFlechas(texto)}
-          </span>
-        ))}
+        <span className="tyt__renglon">
+          {trozos.map(({ texto, clase: suya, ocurrencia }, lugar) => (
+            <span
+              key={lugar}
+              data-clase={suya}
+              {...(ocurrencia !== undefined && ocurrencia in resoluciones
+                ? pieza(piezaDeUso(ocurrencia))
+                : {})}
+            >
+              {sinPartirFlechas(texto)}
+            </span>
+          ))}
+        </span>
       </code>
     </p>
   );
@@ -133,6 +137,11 @@ function Objeto({ barra, pieza }: Repartir & { readonly barra: Barra }) {
       className="tyt__barra"
       data-abierta={marca(abierta)}
       data-dentro={marca(objeto.dentroDe !== null)}
+      data-auditoria={
+        objeto.dentroDe === null
+          ? undefined
+          : 'permite-solape: un objeto construido en el sitio de otro se dibuja dentro de él'
+      }
       style={con({ a: sitio.desde, w: largoDe(sitio) }, enFilas(carril, carril))}
       {...pieza(piezaDeObjeto(objeto.id))}
     >
@@ -167,6 +176,7 @@ function Puntero({
   return (
     <span
       className="tyt__flecha"
+      data-auditoria="permite-solape: su caja está vacía, y lo que se dibuja es solo el trazo de tres lados"
       data-sube={marca(hasta < desde)}
       data-colgante={marca(colgante)}
       // Del pie de una fila al pie de la otra: así da igual lo alta que sea cada una.

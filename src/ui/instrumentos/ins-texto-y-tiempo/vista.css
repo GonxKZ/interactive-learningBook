@@ -182,7 +182,7 @@
 
   /* Los nombres del margen, que van de pie, sobresalen un poco por la izquierda. */
   .tyt > .tyt__hoja {
-    --a-los-lados: 8px;
+    --a-los-lados: calc(1.6 * var(--contorno));
 
     margin-inline: calc(-1 * var(--a-los-lados));
     padding-inline: var(--a-los-lados);
@@ -293,7 +293,7 @@
   }
 
   /* En el hueco entre dos palabras, un trozo de trazo tan alto como una letra parecería una barra del programa. */
-  .tyt__linea > code > span {
+  .tyt__renglon {
     background: linear-gradient(var(--papel-elevado) 0 0) 0 0.2em / 100% 0.8em no-repeat;
   }
 
@@ -307,7 +307,7 @@
   }
 
   /* Un nombre lleva a algo: se subraya como lo que se puede tocar en el resto del libro. */
-  .tyt__linea code > [data-pieza] {
+  .tyt__linea code [data-pieza] {
     text-decoration: underline dotted 1px var(--linea-firme);
     text-underline-offset: 0.2em;
   }

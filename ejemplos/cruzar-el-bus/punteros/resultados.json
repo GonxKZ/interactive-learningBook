@@ -1,8 +1,8 @@
 {
   "id": "cruzar-el-bus/punteros",
-  "huella": "6ad088552fc0ac26deb21b70592de095100f6c9809e6808858526f06a92754d3",
+  "huella": "d02d0b6d45bef61b45748681fae053ed1d77cf459219f2debf958c6da69dc7c2",
   "huellas": {
-    "manifiesto": "938fe6195a0731d822bd740173a4ec7d933d8848399e679628ddde770b6b79a4",
+    "manifiesto": "1d6f7c238b8e1f94cc302d7a6cf01872f5cfa888e9b9197f8881fc61fc877353",
     "archivos": [
       {
         "nombre": "punteros.cu",
@@ -11,10 +11,14 @@
       {
         "nombre": "tramos.cu",
         "huella": "02fc21cd2e79fc7516c4b8ff31804f53e3f4d7ec16d919324fb94485081b0369"
+      },
+      {
+        "nombre": "nadie.cu",
+        "huella": "f520ae22ea80e24d9a296085839fa153dda85f72562c012a82048e42446f2ffa"
       }
     ]
   },
-  "ejecutado": "2026-12-30T11:40:39.594Z",
+  "ejecutado": "2026-12-30T14:56:15.778Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -23,10 +27,10 @@
   },
   "estado": {
     "perfil": "balanced",
-    "megahercios": 1397,
+    "megahercios": 545,
     "megaherciosPermitidos": 5263,
     "turbo": true,
-    "carga": 92.06
+    "carga": 81.08
   },
   "pasos": [
     {
@@ -43,6 +47,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "                  Linux   CUDA            CUDA, 4 bytes después\nmalloc            rw-p    no es de CUDA   no es de CUDA\ncudaHostRegister  rw-p    CPU, fijada     no es de CUDA\ncudaMallocHost    rw-s    CPU, fijada     no es de CUDA\ncudaMalloc        ---p    GPU             no es de CUDA\n\ncon el sentido al revés, a la GPU le llega un 5\nla CPU lee la dirección que ha dado cudaMalloc: SEGV_ACCERR\n",
+      "errores": ""
+    },
+    {
+      "id": "de-nadie",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 nadie.cu -o nadie && ./nadie",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con un número que no ha dado nadie\n  preguntar a CUDA            no es de CUDA\n  copiar desde esa memoria    SEGV_MAPERR\n  leerlo desde la CPU         SEGV_MAPERR\n  leerlo desde un kernel      \n    al lanzarlo               cudaSuccess\n    al esperar a que acabe    cudaErrorIllegalAddress\n    en la llamada siguiente   cudaErrorIllegalAddress\n\nsoltando cada uno con la función del otro\n  cudaFree, uno de malloc     cudaErrorInvalidValue\n  free, uno de cudaMalloc     SEGV_ACCERR\n",
       "errores": ""
     }
   ]

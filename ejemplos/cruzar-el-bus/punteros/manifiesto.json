@@ -3,7 +3,8 @@
   "titulo": "De quién es un puntero",
   "archivos": [
     "punteros.cu",
-    "tramos.cu"
+    "tramos.cu",
+    "nadie.cu"
   ],
   "pasos": [
     {
@@ -29,6 +30,21 @@
         "clase": "exito",
         "salida": {
           "contiene": "SEGV_ACCERR"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "de-nadie",
+      "titulo": "Un número que no ha dado nadie, y las funciones de soltar cambiadas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 nadie.cu -o nadie && ./nadie",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^    al esperar a que acabe +cudaErrorIllegalAddress$"
         }
       },
       "limites": {
